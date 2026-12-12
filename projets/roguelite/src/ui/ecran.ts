@@ -1,22 +1,13 @@
 /**
- * Ce que Grisefosse pose sur le gabarit d'écran du kit (`hotes/kit/ecran`) : ses rectangles propres, le carton à
+ * Ce que Grisefosse pose sur le gabarit d'écran du kit (`hotes/kit/ecran`) : le carton à
  * vignette de salle, le socle de la compagnie (ses héros triés, leur visée), et la taille de l'interface.
  */
 import { stockageWeb } from '../../../../src/hote/stockageWeb';
 import * as J from '../jeu';
 import type { Visee } from '../noyau';
 import { vignetteDeSalle, type Vignette } from '../vignettes';
-import { CADRES, cadreA, ecran as gabarit, fondDeCarton, type FondDeCarton, type Rect } from '../../../../hotes/kit/ecran';
+import { CADRES, cadreA, ecran as gabarit, fondDeCarton, type FondDeCarton } from '../../../../hotes/kit/ecran';
 import { carteDeHeros, icone } from './pieces';
-
-/** Les rectangles propres à l'hôte, faute de rôle dans les maquettes : un bâtiment s'ouvre sur toute la largeur
- *  au-dessus du socle, à la manière de Darkest Dungeon, sans rien cacher qu'on doive voir en même temps ; étiré
- *  (`data-etire`), il descend jusqu'au socle. Au hameau, la chronique et les réglages montent au coin haut-droit
- *  (place du système des maquettes), le coin bas-droit étant à l'action de partir ; le carnet (bourse, maîtres vaincus, dernière
- *  ligne de la chronique) pend sous le cartouche, à sa largeur. */
-export const CADRES_DE_L_HOTE = {
-  batiment: [24, 20, 1232, 524], 'coins-du-hameau': [1150, 18, 108, 52], 'carnet-du-hameau': [30, 124, 360, 112],
-} satisfies Record<string, Rect>;
 
 /** Un carton : récit, confirmation, sa vignette de salle rendue au fond du kit (`fondDeCarton`). Il s'ouvre au-dessus
  *  du socle, qui reste ; la scène du lieu ne garde que son cartouche. */
@@ -46,7 +37,7 @@ export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle: 
   const cartes = offertes.map(({ h, visee, cle }, i) => carteDeHeros(h, voies ? i === preselection : o.socle.choisi(h), o.socle.geste, {
     refus: o.socle.refus?.(h), progresse: o.socle.progresse?.(h), visee, meilleur: !!meilleures && visee?.chances === meilleures, cle,
   }));
-  return gabarit({ nom: o.nom, classe: o.classe, cadres: o.cadres, socle: { cartes, consigne: o.socle.consigne, vide: o.vide }, fermer: icone('interface/fermer') });
+  return gabarit({ nom: o.nom, classe: o.classe, cadres: o.cadres, socle: { cartes, consigne: o.socle.consigne, vide: o.vide }, ...(o.classe === 'lieu' ? {} : { fermer: icone('interface/fermer') }) });
 }
 
 /** La taille de l'interface, réglage du joueur : la hauteur de vue, en pixels logiques, que l'écran montre (les
@@ -57,7 +48,7 @@ const CLE_DE_TAILLE = 'grisefosse-taille';
 let taille: Taille = (() => {
   try {
     const t = stockageWeb('localStorage')?.getItem(CLE_DE_TAILLE);
-    return t && t in TAILLES ? (t as Taille) : 'moyenne';
+    return t && Object.hasOwn(TAILLES, t) ? (t as Taille) : 'moyenne';
   } catch { return 'moyenne'; }
 })();
 export const tailleChoisie = (): Taille => taille;

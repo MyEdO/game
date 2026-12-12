@@ -1,10 +1,14 @@
 /* Le gabarit d'écran de gestion du kit (`ecran.ts`, MyEdO/game#5805) : la scène fixe de 1280 × 720, dans la police
    courante des maquettes (`#ecran`, `gestes.css`), ses cadres placés,
    le socle des cartes en rangée, la croix ; la scène d'un lieu (`lieu`) laisse voir et toucher son décor entre ses pièces ;
-   sur un écran étroit, les cadres s'empilent. */
+   sur un écran étroit, les cadres s'empilent. L'écran à surface (`ecranDeLaCarte.ts`, MyEdO/game#6789) : la surface
+   vivante plein écran, sœur de l'écran plein qui la couvre, jamais dans sa scène fixe. */
 .ecran-plein { position: fixed; inset: 0; z-index: 20; font-family: "Spectral", serif; background: radial-gradient(120% 90% at 50% 30%, #2a1d14, #0d0907 70%); }
 .ecran-plein.lieu { background: none; pointer-events: none; }
-.ecran-plein.lieu [data-rect] { pointer-events: auto; }
+.ecran-plein.lieu :is([data-rect], .scene-fixe > .croix) { pointer-events: auto; }
+.ecran-a-surface { position: fixed; inset: 0; overflow: hidden; background: var(--chene-nuit); }
+.surface-de-l-ecran { position: absolute; inset: 0; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
+.ecran-a-surface .ecran-plein { position: absolute; }
 .scene-fixe { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
 .place-cadre { position: absolute; display: flex; }
 .place-cadre > .cadre { flex: 1; display: flex; min-height: 0; min-width: 0; }

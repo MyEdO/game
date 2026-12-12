@@ -1,8 +1,5 @@
-/**
- * Ce que le roguelite donne aux survols de sa page (`installerLaPage`, `hotes/pions/page.ts`) : le rendu du texte du
- * livre dans un aperçu (`texteDuLivre`).
- */
-import { estLigneDeTable, parseTable } from '../noyau';
+/** Le texte du livre dans un aperçu de la page. MyEdO/game#5236 */
+import { tableDuLivre } from '../../src/hote/texteDuLivre';
 
 /** Le texte d'une ligne, son gras (`**…**`) et son italique (`*…*`, `_…_`) en éléments, sans HTML injecté. */
 function enLigne(texte: string): Node[] {
@@ -16,8 +13,8 @@ function enLigne(texte: string): Node[] {
   });
 }
 
-/** Une table du texte du livre (`parseTable`) : son titre, ses en-têtes et ses rangées. */
-function tableDuTexte(table: NonNullable<ReturnType<typeof parseTable>>): HTMLTableElement {
+/** Une table du texte du livre (`tableDuLivre`) : son titre, ses en-têtes et ses rangées. */
+function tableDuTexte(table: NonNullable<ReturnType<typeof tableDuLivre>>): HTMLTableElement {
   const el = document.createElement('table');
   if (table.titre) el.createCaption().append(...enLigne(table.titre));
   const rangee = (cellules: string[], balise: 'th' | 'td') => {
@@ -34,7 +31,7 @@ function tableDuTexte(table: NonNullable<ReturnType<typeof parseTable>>): HTMLTa
 export function texteDuLivre(texte: string): Node[] {
   return texte.split(/\n{2,}/).map((bloc) => {
     const lignes = bloc.split('\n');
-    const table = lignes.every(estLigneDeTable) ? parseTable(bloc) : null;
+    const table = tableDuLivre(bloc);
     if (table) return tableDuTexte(table);
     if (lignes.every((l) => /^\s*[-*] /.test(l))) {
       const ul = document.createElement('ul');

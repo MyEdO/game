@@ -31,9 +31,9 @@ import {
 import { apercuDe, caseObjet, esc, medaillon, onglets, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
 import { ligneDeListe, puce } from '../../../../hotes/kit/listes';
 import { glose } from '../../../../hotes/kit/textes';
-import { cadreA } from '../../../../hotes/kit/ecran';
+import { CADRES, cadreA } from '../../../../hotes/kit/ecran';
 import { caseDeCarac, fiche, type CaseDeCarac, type Identite } from '../../../../hotes/kit/fiche';
-import { CADRES_DE_L_HOTE, ecran } from './ecran';
+import { ecran } from './ecran';
 import {
   achat, apercuDePiece, ditLePrix, apercuDeProvision, busteDuHeros, carriereDe, casesDuSac, encombrementDe, essentielDe, etats, herosEnTete, portraitDeHeros,
   etiquettesDeSequelles, etiquettesDeSouillure, icone, iconeDArme, iconeDeProvision, sejourDe,
@@ -293,7 +293,7 @@ function ongletEquipement(e: J.PartieDuRoguelite, h: J.Heros) {
 }
 
 /** La fiche : quand la salle d’armes est ouverte au héros, l’onglet Progression pose son bloc à la place de la salle
- *  d’armes (`CADRES_DE_L_HOTE.batiment`), étiré comme elle. */
+ *  d’armes (`CADRES.batiment`), étiré comme elle. */
 export function ecranDuHeros(ctx: Contexte, id: string, onglet: Onglet | null): string {
   const { e } = ctx;
   const h = e.roster.find((x) => x.c.id === id);
@@ -307,7 +307,7 @@ export function ecranDuHeros(ctx: Contexte, id: string, onglet: Onglet | null): 
   const droite = actif === 'talents' ? ongletTalents(e, h, progresse) : actif === 'sorts' ? ongletSorts(h) : ongletEquipement(e, h);
   return ecran({
     nom: h.c.label,
-    cadres: actif === 'progression' ? cadreA(CADRES_DE_L_HOTE.batiment, progressionDuHeros(e, h), { classe: 'progresser', tete: onglets(noms, actif), etire: true })
+    cadres: actif === 'progression' ? cadreA(CADRES.batiment, progressionDuHeros(e, h), { classe: 'progresser', tete: onglets(noms, actif), etire: true })
       : fiche({
         identite: identite(ctx, h, progresse), bande: caracteristiques(h, o, true, false),
         gauche: { contenu: panneauGauche(e, h, o, enRoute, progresse), ruban: enRoute ? 'Entre deux salles' : 'Compétences' },

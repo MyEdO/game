@@ -15,8 +15,8 @@ import { apercuDe, croix, esc, medaillon, picto, plaque } from '../../../../hote
 import { cartouche } from '../../../../hotes/kit/figures';
 import { rangDePas } from '../../../../hotes/kit/marques';
 import { glose } from '../../../../hotes/kit/textes';
-import { cadreA } from '../../../../hotes/kit/ecran';
-import { CADRES_DE_L_HOTE, type Socle } from './ecran';
+import { CADRES, cadreA } from '../../../../hotes/kit/ecran';
+import { type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
 import {
   achat, sejours, apercuDeProvision, carriereDe, casesDuSac, encombrementDe, etats, etiquettesDeQualites, etiquettesDeSequelles, herosEnTete,
@@ -341,7 +341,7 @@ export function panneauDeService(ctx: Contexte, service: Service): PanneauDeServ
       <div class="paliers"><p class="effet">${esc(destination.recit)}</p></div>${plaque('Autre route', 'data-a="batiment" data-id="cartographe"', { icone: icone('expedition/cartographie') })}`
     : `<div class="enseigne-service">${cartouche({ icone: icone('navigation/journal'), nom: `Jour ${e.jour}`, sous: 'ce que la compagnie a vécu' })}</div><div class="paliers"></div>`;
   return {
-    cadre: cadreA(CADRES_DE_L_HOTE.batiment, `<div class="tete-service">${tete}<div class="ressources bourse-service"><span class="etiquette compte or">${formatMoney(J.bourseDe(e.roster))}</span><span class="etiquette compte or">${pluriel(e.trophees, 'trophée')}</span></div>
+    cadre: cadreA(CADRES.batiment, `<div class="tete-service">${tete}<div class="ressources bourse-service"><span class="etiquette compte or">${formatMoney(J.bourseDe(e.roster))}</span><span class="etiquette compte or">${pluriel(e.trophees, 'trophée')}</span></div>
       ${croix(icone('interface/fermer'), 'data-a="fermer-panneau"', 'petit')}</div>
       ${destination || e.expedition ? '' : railDesEtablissements(e, service)}<div class="corps-service ${page.classe}">${page.corps}</div>${page.pied ? `<div class="pied-service">${page.pied}</div>` : ''}`, { ruban: esc(b ? b.nom : destination ? destination.nom : 'Chronique'), classe: 'page-service', etire: true }),
     socle,

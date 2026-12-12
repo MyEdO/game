@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { apercuDe } from '../../../../hotes/kit/kit';
 import { installerLesSurvols } from '../../../../hotes/kit/survols';
-import { texteDuLivre } from './bulles';
+import { texteDuLivre } from '../../../../hotes/pions/bulles';
 import { achat } from './pieces';
 import { texteDuTalent } from '../noyau';
 

@@ -886,3 +886,12 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     pied: (x, y, n) => point(x + (n - 1) / 2, y + (n - 1) / 2),
   };
 }
+
+/** Pose le dessin `contenu` dans `cadre` à l'échelle `k`, cadré sur la fenêtre `boite` de son repère (`Plateau.cadrage`) :
+ *  le cadre à la taille de la fenêtre fois `k`, le contenu mis à l'échelle depuis son coin, le coin de la fenêtre au coin
+ *  du cadre. */
+export function poserALEchelle(cadre: HTMLElement, contenu: HTMLElement, { x, y, largeur, hauteur }: Boite, k: number): void {
+  cadre.style.width = `${largeur * k}px`;
+  cadre.style.height = `${hauteur * k}px`;
+  contenu.style.transform = `scale(${k}) translate(${-x}px, ${-y}px)`;
+}

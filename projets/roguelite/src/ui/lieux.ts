@@ -23,16 +23,15 @@ import {
   type Epreuve,
   type IconId,
 } from '../noyau';
-import { figurine } from '../../../../hotes/pions/figures';
+import { fondDeGroupe } from '../../../../hotes/pions/fondDeGroupe';
 import { apparenceDuCombattant, terrainDeLaScene } from '../../../../src/hote/projection';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
 import { actionDeCoin, caseObjet, esc, jauge, medaillon, picto, plaque, portrait, rond } from '../../../../hotes/kit/kit';
 import { glose, nom } from '../../../../hotes/kit/textes';
 import { rangDePas } from '../../../../hotes/kit/marques';
 import type { Vignette } from '../vignettes';
 import { CADRES, cadreA, cartoucheAuTitre, place } from '../../../../hotes/kit/ecran';
-import { CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
+import { carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
 import { dessinerLeSon } from '../../../../hotes/pions/son';
 import { busteDuHeros, casesDuSac, herosEnLigne, icone } from './pieces';
 import type { PanneauDeService } from './services';
@@ -43,37 +42,10 @@ const FOND = { w: 7, h: 4 };
 /** Le fond de l'expédition vers la destination `d` : une arène de son terrain entourée de sa lisière semée (`sceneEnJeu`), toute en vue
  *  (`terrainDeLaScene`), sur son hors-carte, où se tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
 export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
-  const plateau = dessinerLePlateau(terrainDeLaScene(sceneEnJeu(avecLaLisiere({ ...arena({ id: `fond-${d.id}`, label: d.nom, ...FOND, terrain: d.terrain }), ambientLight: d.lumiere }, d.lisiere))));
-  const { x: x0, y: y0 } = plateau.terrain.zoneJouable;
-  const places = heros.map((_, i) => placeDuPion(plateau, x0 + 2 + (i % 2) * 2, y0 + i, 1, 0));
-  const pions = heros.map((h, i) => {
-    const q = places[i];
-    return `<div class="pion camp-heros${J.valide(h) ? '' : ' gisant'}" style="left:${q.gauche}px;top:${q.haut}px;z-index:${q.rang};--s:${q.echelle}">${figurine(apparenceDuCombattant(h.c), 'heros')}</div>`;
-  }).join('');
-  const { x, y, largeur, hauteur } = plateau.cadrage;
-  const [gx, gy] = places.length ? [places.reduce((t, q) => t + q.px, 0) / places.length, places.reduce((t, q) => t + q.py, 0) / places.length - 50 * places[0].echelle] : [x + largeur / 2, y + hauteur / 2];
-  return `<div class="fond-expe" data-cadrage="${x} ${y} ${largeur} ${hauteur}" data-groupe="${gx} ${gy}" aria-hidden="true"><div class="plateau">${plateau.svg}<div class="pions">${pions}</div></div></div>`;
-}
-
-/** Où se tient le groupe d'un fond, en part de la place au-dessus du socle : entre les colonnes des cadres. */
-const CENTRE_DU_GROUPE = [0.5, 0.5];
-/** La hauteur d'une figurine du fond, en part de la place libre. */
-const HAUTEUR_DE_FIGURINE = 0.24;
-
-/** Cadre le fond de l'expédition : il couvre l'écran, le groupe au centre de la place libre. */
-export function ajusterLeFond(): void {
-  const t = document.querySelector<HTMLElement>('.fond-expe');
-  if (!t) return;
-  const [x, y, l, h] = (t.dataset.cadrage ?? '').split(' ').map(Number);
-  const [gx, gy] = (t.dataset.groupe ?? '').split(' ').map(Number);
-  const W = t.clientWidth;
-  const H = t.clientHeight;
-  const libre = H - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bas')) || 0);
-  // Une figurine (150 px de haut à son échelle) ne passe pas le quart de la place libre ; le plateau couvre l'écran quand il le peut.
-  const k = Math.min(Math.max(W / l, H / h), (libre * HAUTEUR_DE_FIGURINE) / (150 * ECHELLE_DES_FIGURINES));
-  const tx = W * CENTRE_DU_GROUPE[0] - (gx - x) * k;
-  const ty = libre * CENTRE_DU_GROUPE[1] - (gy - y) * k;
-  t.querySelector<HTMLElement>('.plateau')!.style.transform = `translate(${tx}px, ${ty}px) scale(${k}) translate(${-x}px, ${-y}px)`;
+  const terrain = terrainDeLaScene(sceneEnJeu(avecLaLisiere({ ...arena({ id: `fond-${d.id}`, label: d.nom, ...FOND, terrain: d.terrain }), ambientLight: d.lumiere }, d.lisiere)));
+  return fondDeGroupe(terrain, heros.map((h, i) => ({
+    x: 2 + (i % 2) * 2, y: i, apparence: apparenceDuCombattant(h.c), gisant: !J.valide(h),
+  })));
 }
 
 const ressources = (...e: string[]) => `<div class="ressources">${e.map((x) => `<span class="etiquette compte or">${x}</span>`).join('')}</div>`;
@@ -127,8 +99,8 @@ export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: string, service: Pa
   const scene = (!carte && fiche) || ecran({
     nom: 'Grisefosse', classe: 'lieu',
     cadres: carte ? titre + carte : service ? service.cadre : `${titre}
-      <div class="recit-lieu" ${place(CADRES_DE_L_HOTE['carnet-du-hameau'])}>${ressources(formatMoney(J.bourseDe(e.roster)), `${e.trophees} trophée${e.trophees > 1 ? 's' : ''}`)}${maitres(e)}<p>${esc(e.journal[0]?.replace(/^Jour \d+ — /, '') ?? '')}</p></div>
-      <div class="coins haut" ${place(CADRES_DE_L_HOTE['coins-du-hameau'])}>${rond(icone('navigation/journal'), 'Chronique', 'data-a="chronique"')}${rond(icone('interface/reglages'), 'Réglages', 'data-a="reglages"')}</div>
+      <div class="recit-lieu" ${place(CADRES['carnet-du-hameau'])}>${ressources(formatMoney(J.bourseDe(e.roster)), `${e.trophees} trophée${e.trophees > 1 ? 's' : ''}`)}${maitres(e)}<p>${esc(e.journal[0]?.replace(/^Jour \d+ — /, '') ?? '')}</p></div>
+      <div class="coins haut" ${place(CADRES['coins-du-hameau'])}>${rond(icone('navigation/journal'), 'Chronique', 'data-a="chronique"')}${rond(icone('interface/reglages'), 'Réglages', 'data-a="reglages"')}</div>
       ${noteDeQuete(e)}
       ${actionDuHameau(e)}`,
     socle: !carte && service ? service.socle : socleDuHameau,

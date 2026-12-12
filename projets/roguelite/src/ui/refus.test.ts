@@ -8,7 +8,7 @@ import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
 import { poserLesReglesDuRoguelite } from '../noyau';
 import type { Apercu } from '../../../../hotes/kit/kit';
 import { installerLesSurvols } from '../../../../hotes/kit/survols';
-import { texteDuLivre } from './bulles';
+import { texteDuLivre } from '../../../../hotes/pions/bulles';
 import { ecranDuHeros, type Onglet } from './fiche';
 import { ecranDeLExpedition, ecranDuHameau, type ChoixDeSalle } from './lieux';
 import { panneauDeService, type Emplacement, type Service } from './services';

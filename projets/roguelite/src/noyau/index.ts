@@ -28,8 +28,6 @@ export {
   gesteDeLaisserPasserLeTemps,
   MINUTES_PER_DAY,
   memeSpecialisation,
-  parseTable,
-  estLigneDeTable,
   gesteDeDetermination,
   makeRNG,
   idDObjet,

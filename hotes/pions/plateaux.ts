@@ -10,7 +10,7 @@ import { plateauxDesProjets, type PaquetLu, type PlateauDuProjet, type ProjetDes
 import { cadre, esc, plaque, poserLesTextures } from '../kit/kit';
 import { champ } from '../kit/saisies';
 import { glose, rubrique, titre } from '../kit/textes';
-import { dessinerLePlateau } from './plateau';
+import { dessinerLePlateau, poserALEchelle } from './plateau';
 
 /** La largeur d'un plateau sur sa carte, en pixels. */
 const LARGEUR_DU_PLATEAU = 420;
@@ -37,10 +37,8 @@ export const pageDesPlateaux = (projets: readonly ProjetDesPlateaux[], designe =
 /** Dessine dans `vue` le plateau de `scene`, cadré à la largeur d'une carte. */
 function dessiner(vue: HTMLElement, { scene }: PlateauDuProjet): void {
   const plateau = dessinerLePlateau(terrainDeLaScene(scene));
-  const { x, y, largeur, hauteur } = plateau.cadrage;
-  const k = LARGEUR_DU_PLATEAU / largeur;
-  vue.style.height = `${hauteur * k}px`;
-  vue.innerHTML = `<div class="plateau" style="transform:scale(${k}) translate(${-x}px, ${-y}px)">${plateau.svg}</div>`;
+  vue.innerHTML = `<div class="plateau">${plateau.svg}</div>`;
+  poserALEchelle(vue, vue.querySelector<HTMLElement>('.plateau')!, plateau.cadrage, LARGEUR_DU_PLATEAU / plateau.cadrage.largeur);
 }
 
 /** Monte dans `racine` la page des `projets`, sa recherche, et le dessin de chaque plateau quand sa carte paraît ; en
