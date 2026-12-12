@@ -28,7 +28,7 @@ try {
     };
     try {
       assert.equal(await p.locator('.rang-heros > [data-entite]').count(), 4);
-      assert.ok(await p.locator('.decor-du-marche svg.figurine').count() >= 2);
+      assert.equal(await p.locator('.decor-du-marche svg.figurine').count(), 0);
       assert.equal(await p.locator('.rang-heros .buste-fig').count(), 4);
       if (cas === 'achat') {
         await capture('halle-achat');
@@ -65,6 +65,17 @@ try {
         for (const id of ['negoce', 'chantier', 'recrutement', 'avitaillement']) {
           await clic(`[data-negoce="${id}"]`);
           await capture('port-' + id);
+          if (id === 'chantier' || id === 'recrutement') {
+            const lignes = p.locator('.registre-du-port button');
+            const derniere = lignes.last();
+            await derniere.click();
+            assert.equal(await derniere.getAttribute('aria-pressed'), 'true');
+            assert.ok(await derniere.evaluate((b) => b.getBoundingClientRect().bottom <= b.parentElement.getBoundingClientRect().bottom + 1));
+            await redimensionner(390, 844);
+            await lignes.first().click();
+            await capture('port-' + id + '-mobile');
+            await redimensionner(1280, 720);
+          }
         }
       }
       if (cas === 'port') {
@@ -77,7 +88,18 @@ try {
         const membres = p.locator('[data-bord-heros]');
         await membres.nth(1).click();
         assert.equal(await membres.count(), 4);
+        assert.ok(!(await p.locator('.le-bord').innerText()).includes('[object Object]'));
+        const nom = await membres.nth(1).locator('.n').first().innerText();
+        await clic('[data-id="poste/capitaine"]');
+        await p.locator('[data-id="poste/capitaine"][aria-pressed="true"]').waitFor();
+        assert.equal(await p.locator('[data-id="poste/capitaine"] .tenants').textContent(), nom);
+        await clic('[data-id="station/pont"]');
+        assert.equal(await membres.nth(1).getAttribute('aria-pressed'), 'true');
+        await p.mouse.move(3, 3);
         await capture('bord');
+        await redimensionner(390, 844);
+        await capture('bord-mobile');
+        await redimensionner(1280, 720);
         await clic('[data-bord="retour"]');
         await p.locator('[data-bord="postes"]').waitFor();
       }

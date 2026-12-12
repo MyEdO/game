@@ -13,15 +13,16 @@
 .halte-de-nuit .passer-la-nuit .plaque > div,.halte-de-nuit .etape-de-nuit .plaque > div { min-height:32px; white-space:normal; padding-block:6px; }
 .halte-de-nuit .passer-la-nuit .armee > div { min-height:42px; }
 .halte-de-nuit .couchage { display:grid; grid-template-columns:30% 1fr; gap:6px; align-items:center; padding:5px 2px; border-bottom:1px solid var(--filet-or-vif); }
-.halte-de-nuit .couchage > div { display:flex; gap:6px; flex-wrap:wrap; }
-.halte-de-nuit .dormeur { position:relative; border:none; padding:0; background:var(--chene); color:var(--ivoire); cursor:pointer; opacity:.55; }
-.halte-de-nuit .dormeur,.halte-de-nuit .dormeur .portrait { width:37px; height:46px; }
-.halte-de-nuit .dormeur:disabled { filter:grayscale(1); cursor:not-allowed; }
-.halte-de-nuit .dormeur:is(:hover,:focus-visible,[aria-pressed=true]) { opacity:1; outline:2px solid var(--or-eclat); }
-.halte-de-nuit .dormeur[aria-pressed=true]::after {
-  content:"✓"; position:absolute; bottom:-2px; right:-2px; border-radius:50%; font:bold 13px/16px serif; width:16px;
-  color:var(--trait-encre); background:var(--or-eclat);
+.halte-de-nuit .couchage > div { display:grid; gap:5px; min-width:0; }
+.halte-de-nuit .dormeur {
+  display:flex; align-items:center; justify-content:space-between; gap:5px; text-align:left; overflow-wrap:anywhere;
+  border:1px solid var(--filet-or); padding:4px 8px; background:var(--chene); color:var(--ivoire);
+  font:inherit; font-size:15px; min-height:32px; cursor:pointer;
 }
+.halte-de-nuit .dormeur:disabled { opacity:.6; cursor:not-allowed; }
+.halte-de-nuit .dormeur:is(:hover:enabled,:focus-visible) { outline:2px solid var(--or-eclat); }
+.halte-de-nuit .dormeur[aria-pressed=true] { color:var(--or-eclat); border-color:currentColor; }
+.halte-de-nuit .dormeur[aria-pressed=true]::after { content:"✓"; }
 .halte-de-nuit .socle-compagnie > .fond { padding:5px 8px; }
 .halte-de-nuit .carte-du-soir .libelle-valeur.mesure { row-gap:1px; }
 .halte-de-nuit .carte-du-soir [data-element="liste"] { display:flex; align-items:center; gap:4px; }

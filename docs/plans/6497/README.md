@@ -17,13 +17,13 @@ Depuis l’accueil, **Lustrie** ouvre le roguelite dans `roguelite/`. Le menu de
 
 ## Reconnaître la compagnie
 
-Les quatre héros gardent leur apparence entre les portraits des cartes, la marche, le bivouac et le combat. Les personnages anonymes empruntent un pion de leur métier à la galerie. Le marchandage utilise le portrait du négociant quand il est identifié.
+Les portraits identifient les héros sur les cartes et les négociants pendant le marchandage. La route, les relais et le bivouac gardent leur paysage sans figurines superposées. Les couchages portent le nom des héros.
 
 | Marche sur la piste | Bivouac |
 | --- | --- |
-| [![Compagnie en route](terre.jpg)](terre.jpg) | [![Les quatre héros autour du feu](nuit.jpg)](nuit.jpg) |
+| [![Compagnie en route](terre.jpg)](terre.jpg) | [![Répartition des couchages](nuit.jpg)](nuit.jpg) |
 
-Comparer le [récit à l’entrée du site](recit.jpg) et l’[arrivée à Swamp Town sur téléphone](arrivee.jpg). La cour du relais est réservée aux destinations hors site. Pendant la [traversée](mer.jpg), ouvrir les [postes de bord](bord.jpg), choisir un héros dans le socle puis son poste et sa station. La flèche de retour reprend le voyage.
+Comparer le [récit à l’entrée du site](recit.jpg) et l’[arrivée à Swamp Town sur téléphone](arrivee.jpg). La cour du relais est réservée aux destinations hors site. Pendant la [traversée](mer.jpg), ouvrir les [postes de bord](bord.jpg), choisir un héros dans le socle puis son poste et sa station. Sur [téléphone](bord-mobile.jpg), les quatre noms sont disposés sur deux rangées. Le poste occupé porte le nom de son titulaire. La flèche de retour reprend le voyage.
 
 ## Acheter et vendre
 
@@ -35,7 +35,7 @@ La halle et le port partagent le même registre de cargaison. Choisir le négoci
 
 La [recette de commerce](../../../projets/roguelite/recette/commerce.mjs) utilise la graine 2 et une avance de test de 100 CO pour montrer l’achat de 20 Enc. de bois à Swamp Town. La partie normale ne reçoit pas cette avance. Le [jet opposé](marchandage.jpg) prend la place du groupe. Les décisions du [résultat](marchandage-jet.jpg) restent jouables sur la même scène.
 
-Au port de la colonie, la cogue donne accès au [négoce](port-negoce.jpg), au [chantier](port-chantier.jpg), au [recrutement](port-recrutement.jpg) et à [l’avitaillement](port-avitaillement.jpg).
+Au port de la colonie, la cogue donne accès au [négoce](port-negoce.jpg), au [chantier](port-chantier.jpg), au [recrutement](port-recrutement.jpg) et à [l’avitaillement](port-avitaillement.jpg). Le chantier indique le prix, l’encombrement et le motif d’un refus. Le recrutement indique la solde et l’effectif par poste.
 
 ## Progression
 

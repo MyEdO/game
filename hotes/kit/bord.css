@@ -13,11 +13,12 @@
 .le-bord .poste-du-bord .gothique { font-size:17px; }
 .le-bord .poste-du-bord small { font-size:12px; }
 .le-bord .tenants {
-  display:flex; position:absolute; bottom:calc(100% + 7px); left:0; width:100%; justify-content:center;
-  text-shadow:0 2px 3px #000; color:var(--or-eclat); font-size:30px;
+  margin-top:4px; padding-top:3px; border-top:1px solid currentColor;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;
+  font:15px/1.2 "Fell", serif; letter-spacing:0;
 }
-.le-bord .tenants .portrait { width:37px; height:46px; }
-.le-bord .tenants .portrait + .portrait { margin-left:-6px; }
+.le-bord .poste-du-bord .plaque > div > span { grid-template-columns:minmax(0,1fr); }
+.le-bord .billet-du-bord strong { font-size:19px; }
 .le-bord .place-cadre .registre-du-bord > .fond { gap:8px; overflow-wrap:anywhere; }
 .le-bord .registre-du-bord .fond > * { flex:none; }
 .le-bord .registre-du-bord .stations { display:flex; flex-wrap:wrap; gap:4px; }
@@ -36,8 +37,16 @@
   .le-bord .mer-du-bord { position:fixed; }
   .le-bord .mer-du-bord > .cogue { width:100%; }
   .le-bord .postes-du-bord { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:6px; padding:0 14px; }
-  .le-bord .poste-du-bord { position:relative; inset:auto !important; width:auto !important; }
-  .le-bord .poste-du-bord .plaque > div { padding:3px; }
+  .le-bord .poste-du-bord { position:relative; inset:auto !important; width:auto !important; height:auto !important; min-width:0; align-items:stretch; }
+  .le-bord .poste-du-bord .plaque { min-width:0; }
+  .le-bord .poste-du-bord .plaque > div { padding:5px; height:100%; box-sizing:border-box; }
+  .le-bord .place-cadre:has(.billet-du-bord) { order:-1; }
+  .le-bord .socle-compagnie .rang-heros { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto; height:auto; }
+  .le-bord .socle-compagnie .rang-heros .carte { height:auto; min-height:80px; }
+  .le-bord .socle-compagnie .carte > div { padding:5px; }
+  .le-bord .socle-compagnie .carte :is(.portrait,.c) { display:none; }
+  .le-bord .socle-compagnie .carte .n { font-size:16px; }
+  .le-bord .poste-du-bord small { letter-spacing:0; }
   .le-bord .place-cadre:has(.socle-compagnie) { order:-1; }
   .le-bord .retour { position:relative; inset:auto !important; margin-inline:16px; }
 }

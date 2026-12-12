@@ -2,7 +2,7 @@
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Entite } from '../../src/hote/elements';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
-import { dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { carte } from './figures';
 import { esc, plaque, retour } from './kit';
 import { ligne, rubrique } from './textes';
@@ -58,20 +58,22 @@ export function bordDuNavire(z: ZonesDuBord, d: DessinsDeLHote, disposition: str
     const pos = (semaine ? ACTIVITES : PLACES)[id];
     if (!pos) return '';
     const occupants = membres.filter((h) => choisi(h, base)?.id === b.id);
-    const visages = occupants.map((h) => d.portrait(idDe(h))).join('');
+    const noms = occupants.map((h) => h.nom).join(', ');
+    const affectation = occupants.length ? `<span class="tenants">${esc(noms)}</span>` : '';
     const competence = actif.elements.find((e) => e.id === 'competence/' + id);
     const texte = competence?.type === 'ligne' ? competence.texte : '';
     const largeur = semaine ? 218 : 158;
-    const aide = b.refus ?? b.detail ?? '';
+    const aide = [b.refus ?? b.detail, noms].filter(Boolean).join(' · ');
     return `<div class="poste-du-bord" ${place([pos[0] - largeur / 2, pos[1], largeur, 108])}>
-      ${plaque(`<span class="tenants">${visages || d.icone('voyage/ancre')}</span><b class="gothique">${esc(b.libelle)}</b><small>${esc(texte)}</small>`,
+      ${plaque(`<b class="gothique">${esc(b.libelle)}</b>${texte ? `<small>${esc(texte)}</small>` : ''}${affectation}`,
         gesteDuBouton(b) + ` aria-pressed="${b.presse}"`, { taille: 'petite', armee: b.presse, fermee: b.refus !== null, titre: esc(aide) })}</div>`;
   };
   const postes = boutons(actif, base);
   const pont = `<div class="postes-du-bord">${postes.map(placeDuPoste).join('')}</div>`;
   const restant = postes.filter((b) => !(semaine ? ACTIVITES : PLACES)[b.id.slice(base.length)]);
   const selection = choisi(actif, base);
-  const billet = cadreA([75, 123, 320, 155], rubrique({ texte: esc(selection?.libelle ?? actif.nom) })
+  const billet = cadreA([25, 123, 385, 166], rubrique({ texte: esc(actif.nom) })
+    + (selection ? `<strong>${esc(selection.libelle)}</strong>` : '')
     + `<p>${esc(selection?.detail ?? (semaine ? 'Une activité par héros.' : 'Choisissez un héros puis son poste.'))}</p>`, { classe: 'billet-du-bord' });
   const stats = navire.elements.flatMap((e) => e.type === 'puce' && !['jour', 'marins'].includes(e.id)
     ? [ligne({ libelle: esc(e.libelle), valeur: esc(e.valeur ?? '') })] : []).join('');
@@ -86,7 +88,8 @@ export function bordDuNavire(z: ZonesDuBord, d: DessinsDeLHote, disposition: str
         return dessinerLesElements([f], d) + (nombre ? ligne({ libelle: 'Plafond', valeur: nombre.max + ' CO' }) : '');
       }).join('');
   }).join('') + `<div data-zone="fenetre.gestes">${dessinerLesElements(z['fenetre.gestes'].filter((e) => e.id.startsWith('fenetreValider')), d)}</div>`
-    : `<div class="stations">${dessinerLesElements(stations, d)}</div><p>${esc(station?.detail ?? '')}</p>
+    : `<div class="stations">${stations.map((b) => bouton({ ...b, focus: b.presse, detail: b.presse ? null : b.detail }, d)).join('')}</div>
+      ${station?.detail ? `<p>${esc(station.detail)}</p>` : ''}
       <details class="dossier-du-navire"><summary>Dossier du navire</summary>${stats}</details>`;
   const droite = cadreA(CADRES['colonne-droite'], avis + panneau + dessinerLesElements(restant, d),
     { fond: 'bois', classe: 'registre-du-bord', ruban: semaine ? 'La semaine' : 'Station · ' + esc(actif.nom) });

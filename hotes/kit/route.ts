@@ -116,13 +116,8 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     const accueil = arrivee(corps, d, vignette, { titre, avis, suite: etape + reglages + postes + suite, gestes, cartes });
     if (accueil) return accueil;
   }
-  // Les pions en pied prennent la place du calque des marcheurs anonymes.
-  const pions = course?.id === 'poursuite/terre' || couches.some((c) => c === 'equipage-pied' || c === 'equipage-monture') ? z['groupe.heros'].map((h) => {
-    const portrait = h.elements.find((e) => e.type === 'portrait');
-    return portrait ? d.figurine?.(portrait.combattant) : '';
-  }).join('') : '';
-  const decor = pions ? couches.filter((c) => !['equipage-pied', 'lanterne-pied', 'equipage-monture', 'lanterne-monture'].includes(c)) : couches;
-  const fond = `<div class="paysage-route">${calque(d.paysage(decor))}${pions ? `<div aria-hidden="true" class="pions-route">${pions}</div>` : ''}</div>`;
+  const decor = couches.filter((c) => !['equipage-pied', 'lanterne-pied', 'equipage-monture', 'lanterne-monture'].includes(c));
+  const fond = `<div class="paysage-route">${calque(d.paysage(decor))}</div>`;
   const date = cadreA(CADRES.cartouche, entete, { fond: 'bois', classe: 'temps-du-jour' });
   const progression = bande?.type === 'plan' ? frise(bande, d) : '';
   const details = zone('fenetre.corps', autre);

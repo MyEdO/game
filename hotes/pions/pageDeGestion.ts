@@ -74,7 +74,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
       if (cible && !cible.matches(':disabled') && !cible.closest('[inert]')) {
         negoce.selection = cible.dataset.negoce ?? '';
         afficher(negoce.page);
-        if (window.innerWidth < 900) vue.querySelector('.compte')?.scrollIntoView({ block: 'nearest' });
+        const ligne = vue.querySelector<HTMLElement>('.registre-du-port [aria-pressed=true]');
+        if (ligne && negoce.selection.startsWith('escale/')) ligne.focus({ preventScroll: true });
+        ligne?.scrollIntoView({ block: 'nearest' });
+        if (window.innerWidth < 900) {
+          const cible = ligne && !negoce.selection.startsWith('escale/') ? '.negociants' : '.compte';
+          vue.querySelector(cible)?.scrollIntoView({ block: 'nearest' });
+        }
       }
       return;
     }
@@ -102,7 +108,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
       if (type) negoce = { type, page: v, selection: negoce?.type === type ? negoce.selection : '' };
       if (type || bas) {
         vue.innerHTML = negoce ? lieuDeCommerce(negoce.type, negoce.page.zones, dessins, negoce.selection, message, bas)
-          : repriseDuMarche(bas, dessins);
+          : repriseDuMarche(bas);
         if (bas) {
           vue.querySelectorAll<HTMLElement>('.commerce .scene-fixe > :not(.marchandage)').forEach((el) => { el.inert = true; });
           (vue.querySelector<HTMLElement>('.marchandage [data-jeu].armee:enabled') ?? vue.querySelector<HTMLElement>('.marchandage [data-jeu]:enabled'))?.focus();

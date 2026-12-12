@@ -84,8 +84,6 @@
 .route-voyage .recit-route [data-zone="fenetre.corps"] .glose { font-size:17px; line-height:1.35; }
 .route-voyage .postes-route { align-self:flex-start; max-height:100%; }
 .route-voyage .postes-route > .fond { min-height:84px; }
-.route-voyage .pions-route { position:absolute; inset:auto 32% 30%; height:18%; display:flex; justify-content:center; filter:drop-shadow(0 5px 3px #160c0c80); }
-.route-voyage .pions-route > svg { width:auto; max-width:32%; height:100%; }
 .route-voyage [data-zone="bord.navire"] { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; }
 .route-voyage .incident-route > .fond { text-align:center; justify-content:safe center; padding:24px 24px 12px; }
 .route-voyage .incident-route [data-zone="fenetre.etape"] .glose,

@@ -22,11 +22,14 @@ const choix = (id: string, actif: boolean) => `data-negoce="${esc(id)}" aria-pre
 function registre(liste: Entite[], selection: string, d: DessinsDeLHote) {
   const elu = liste.find((e) => e.id === selection) ?? liste[0];
   const lignes = liste.map((e) => {
-    const infos = e.elements.filter((x): x is Puce => x.type === 'puce').map((x) => x.valeur);
+    const infos = e.elements.filter((x): x is Puce => x.type === 'puce').map((x) =>
+      x.id === 'enc' ? x.valeur + ' Enc' : x.id === 'inscrits' ? x.valeur + ' à bord' : x.valeur);
     return plaque(esc(e.nom), choix(e.id, e === elu), { taille: 'petite', gauche: true, armee: e === elu, prix: esc(infos.join(' · ')) });
   }).join('');
+  const refus = elu?.elements.find((e) => e.type === 'bouton' && e.refus);
   const corps = elu ? rubrique({ texte: esc(elu.nom) }) + faits(elu.elements)
-    + dessinerLesElements(elu.elements.filter((e) => e.type !== 'puce'), d) : '';
+    + dessinerLesElements(elu.elements.filter((e) => e.type !== 'puce'), d)
+    + (refus?.type === 'bouton' && refus.refus ? glose({ texte: esc(refus.refus), variante: 'avertissement' }) : '') : '';
   return { liste: `<div class="registre-du-port">${lignes}</div>`, corps };
 }
 
@@ -53,8 +56,11 @@ export function pagesDuPort(z: ZonesDeLEcran, d: DessinsDeLHote, selection: stri
     const pose = registre(entites.filter((e) => e.id.startsWith('escale/pose/')), selection, d);
     const centre = entete('objet/marteau', 'Le constructeur naval', 'Améliorations à poser') + pose.liste + bord(['coque', 'salissures']);
     const travaux = entites.find((e) => e.id === 'escale/chantier')?.elements ?? [];
-    const detail = titre(navire.nom) + travaux.map((e) => e.type === 'bouton' ? bouton(e, d) : '').join('')
-      + pose.corps + glose({ texte: 'Le temps du travail passe à quai.' }) + autres;
+    const entretien = travaux.map((e) => e.type === 'bouton' ? bouton(e, d)
+      + (e.refus ? glose({ texte: esc(e.refus), variante: 'avertissement' }) : '') : '').join('');
+    const detail = titre(navire.nom) + pose.corps + '<details class="autres-gestes"'
+      + (travaux.some((e) => e.type === 'bouton' && !e.refus) ? ' open' : '')
+      + '><summary>Réparations et carénage</summary>' + entretien + '</details>' + autres;
     return { ...commun, centre, detail, ruban: 'Le chantier' };
   }
   if (service === 'recrutement') {

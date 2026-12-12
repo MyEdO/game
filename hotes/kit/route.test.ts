@@ -28,7 +28,7 @@ function zones(paysage: Paysage['paysage']): Parameters<typeof routeDeVoyage>[0]
 }
 
 it('la route et la mer gardent leurs calques, la cadence et les commandes des deux zones de la recette', () => {
-  for (const couche of ['equipage-pied', 'relief-mer'] as const) {
+  for (const couche of ['relief-collines-ombre', 'relief-mer'] as const) {
     const page = document.createElement('div');
     page.innerHTML = routeDeVoyage(zones(['ciel-jour', couche]), dessins, 'voyage', '<span role="alert">Refus</span>');
     expect(page.querySelector(`[data-couche="${couche}"]`)).not.toBeNull();
@@ -104,11 +104,11 @@ it('la fuite de vapeur remplace le socle par le jet et conserve les fiches et le
   expect(jeuDuClic(page.querySelector('[data-zone="fenetre.gestes"] [data-jeu]'))).toEqual(partir.jeu);
 });
 
-it('le pion du héros remplace les marcheurs anonymes', () => {
+it('la marche réserve les personnages aux cartes de la compagnie', () => {
   const z = zones(['ciel-jour', 'equipage-pied']);
   const html = routeDeVoyage({ ...z, 'groupe.heros': [{ ...z['groupe.heros'][0], elements: [fiche, { type: 'portrait', id: 'portrait', combattant: 'soldat' }] }] },
     { ...dessins, figurine: (id) => `<svg data-pion="${id}"></svg>` }, 'voyage', '');
-  expect(html).toContain('data-pion="soldat"');
+  expect(html).not.toContain('data-pion="soldat"');
   expect(html).not.toContain('equipage-pied');
 });
 

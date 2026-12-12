@@ -37,8 +37,7 @@ it('projette trois cours distinctes et ne propose que les gestes ouverts par le 
     expect(jeuDuClic(page.querySelector('[data-zone="fenetre.gestes"] [data-jeu]'))).toEqual(suite.jeu);
     expect(jeuDuClic(page.querySelector('[data-zone="groupe.heros"] [data-jeu]'))).toEqual(fiche.jeu);
     const cour = page.querySelector('.paysage-route svg svg')!;
-    expect(cour.querySelector('[data-role="marchand"]')).not.toBeNull();
-    expect(cour.querySelectorAll('[data-role="soldat"]')).toHaveLength(enceinte === 'palissade' ? 3 : 2);
+    expect(cour.querySelector('[data-role]')).toBeNull();
     cours.add(cour.innerHTML.replace(/relais-\w+-/g, ''));
   }
   expect(cours.size).toBe(3);

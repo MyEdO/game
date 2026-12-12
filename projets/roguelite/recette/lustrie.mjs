@@ -22,7 +22,7 @@ try {
       const nom = scene ?? (await p.locator('.halte-de-nuit').count() ? 'nuit' : '');
       if (nom && !vues.has(nom)) {
         if (nom === 'terre' || nom === 'nuit' || nom === 'arrivee') {
-          assert.ok(await p.locator('svg.figurine').count(), nom);
+          assert.equal(await p.locator('svg.figurine').count(), 0, nom);
         }
         await capture(nom);
         vues.add(nom);

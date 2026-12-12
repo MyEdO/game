@@ -10,3 +10,13 @@
 .commerce[data-commerce="port"] .compte .champ .rubrique { white-space: normal; }
 .commerce[data-commerce="port"] .compte .champ input[type="number"] { width: 100%; min-width: 0; }
 .commerce[data-commerce="port"] .services .glose { margin-top: auto; text-align: center; }
+.registre-du-port .plaque > div { text-align:left; }
+.registre-du-port .plaque:focus-visible { outline:2px solid var(--creme); outline-offset:-2px; }
+@media (max-width:899px) {
+  .commerce[data-commerce="port"] .services.pan > .fond {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .commerce[data-commerce="port"] .services [data-negoce] > div { padding-inline:5px; gap:4px; font-size:14px; }
+  .commerce[data-commerce="port"] .negociants .registre-du-port { max-height:36vh; }
+  .commerce[data-commerce="port"] .registre-du-port .plaque > div { flex-wrap:wrap; gap:4px; }
+}

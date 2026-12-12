@@ -7,23 +7,20 @@ import { bouton, carteDeLEntite, dessinerLesElements, gesteDuBouton, type Dessin
 import { esc, retour } from './kit';
 import { hasard, melange } from './peinture';
 import { vignette, frise } from './route';
-import { pionDuDecor } from './personnages';
 import { rubrique } from './textes';
 
 const choix = (e: Element): e is Choix => e.type === 'liste' || e.type === 'choix';
 
-/** Une ligne par couchage offert. Chaque portrait porte la commande et le refus propres à ce dormeur. */
-function couchages(heros: Entite[], d: DessinsDeLHote): string {
+/** Une ligne par couchage offert. Chaque nom porte la commande et le refus propres à ce dormeur. */
+function couchages(heros: Entite[]): string {
   const lits = new Map<string, string[]>();
   for (const h of heros) {
-    const portrait = h.elements.find((e) => e.type === 'portrait');
-    const image = portrait ? d.portrait(portrait.combattant) : '';
     for (const c of h.elements.filter(choix).filter((e) => e.id === 'couchage')) {
       for (const v of c.valeurs) {
         const nom = esc(h.nom + ' · ' + v.libelle);
         const cible = `<button type="button" class="dormeur" ${gesteDuBouton(v)} aria-label="${nom}"
           aria-pressed="${v.presse}" title="${v.refus ? esc(v.refus) : nom}"${v.refus !== null ? ' disabled' : ''}>
-          ${image || esc(h.nom.slice(0, 1))}</button>`;
+          <span>${esc(h.nom)}</span></button>`;
         const chambre = v.detail ?? v.libelle;
         const ligne = lits.get(chambre) ?? [];
         ligne.push(cible);
@@ -32,7 +29,7 @@ function couchages(heros: Entite[], d: DessinsDeLHote): string {
     }
   }
   if (!lits.size) return '';
-  const lignes = [...lits].map(([nom, portraits]) => `<div class="couchage"><span class="rubrique">${esc(nom)}</span><div>${portraits.join('')}</div></div>`);
+  const lignes = [...lits].map(([nom, noms]) => `<div class="couchage"><span class="rubrique">${esc(nom)}</span><div>${noms.join('')}</div></div>`);
   return rubrique({ texte: 'Qui dort où' }) + `<div data-zone="groupe.heros">${lignes.join('')}</div>`;
 }
 
@@ -58,8 +55,7 @@ export function halteDeNuit(z: Halte, d: DessinsDeLHote, disposition: string | u
   const qualite = corps.some((e) => e.id === 'repos/qualite/pietre') ? 'pietre'
     : corps.some((e) => e.id === 'repos/qualite/grande') ? 'grande' : 'normale';
   const decor = jeux ? 'taverne' : camp ? 'bivouac' : auberge ? qualite : null;
-  const portraits = z['groupe.heros'].flatMap((h) => h.elements.flatMap((e) => e.type === 'portrait' ? [e.combattant] : []));
-  const fond = decor ? decorDeNuit(decor, d, portraits) : d.paysage(couches);
+  const fond = decor ? decorDeNuit(decor) : d.paysage(couches);
   const elements = (es: Element[]) => dessinerLesElements(es, d);
   const nom = z['fenetre.titre'].map((l) => l.texte).join(' · ');
   const moment = corps.flatMap((e) => e.type === 'ligne' && e.id === 'scene/moment' ? [e.texte] : []).join('');
@@ -89,7 +85,7 @@ export function halteDeNuit(z: Halte, d: DessinsDeLHote, disposition: string | u
   }).join('');
   const nuit = cadreA(CADRES['colonne-droite'], `<div class="choix-de-nuit">
     ${avis}${elements(z['fenetre.etape'])}<div data-zone="fenetre.reglages">${elements(z['fenetre.reglages'])}</div>
-    ${parties}${couchages(z['groupe.heros'], d)}${elements(corps.filter(aDroite))}</div>
+    ${parties}${couchages(z['groupe.heros'])}${elements(corps.filter(aDroite))}</div>
     <div data-zone="fenetre.gestes">${suite}</div>`, { ruban: jeux ? 'À la table' : 'La nuit', fond: 'bois', classe: 'passer-la-nuit' });
   const cadres = `<div class="decor-de-nuit" aria-hidden="true">${fond}</div>${titre}${progression}${recit}${nuit}<div data-zone="fenetre.gestes">${sortie}</div>`;
   const cartes = z['groupe.heros'].map((h) => dormeur(h, d));
@@ -98,17 +94,17 @@ export function halteDeNuit(z: Halte, d: DessinsDeLHote, disposition: string | u
 
 /** Dessins de lieux-et-nuit, #4411. Un seul tracé en mémoire par halte, sans écriture sur la page. */
 type Attributs = Record<string, string | number>;
-interface Forme { tag: string; attrs: Attributs; enfants: Forme[]; extra?: string }
+interface Forme { tag: string; attrs: Attributs; enfants: Forme[] }
 function el(parent: Forme, tag: string, attrs: Attributs = {}): Forme {
   const enfant = { tag, attrs, enfants: [] };
   parent.enfants.push(enfant);
   return enfant;
 }
 
-function tracer({ tag, attrs, enfants, extra = '' }: Forme): string {
+function tracer({ tag, attrs, enfants }: Forme): string {
   const attributs = Object.entries(attrs).map(([k, v]) => ` ${k}="${v}"`).join('');
-  return enfants.length || extra
-    ? `<${tag}${attributs}>${enfants.map(tracer).join('')}${extra}</${tag}>`
+  return enfants.length
+    ? `<${tag}${attributs}>${enfants.map(tracer).join('')}</${tag}>`
     : `<${tag}${attributs}/>`;
 }
 
@@ -127,17 +123,10 @@ function flammes(g: Forme, x: number, y: number, s = 1) {
 }
 
 type Decor = 'bivouac' | 'pietre' | 'normale' | 'grande' | 'taverne';
-type Role = Parameters<typeof pionDuDecor>[4];
-const nuits = new Map<Decor, (d: DessinsDeLHote, groupe: string[]) => string>();
-function decorDeNuit(qualite: Decor, d: DessinsDeLHote, groupe: string[]): string {
+const nuits = new Map<Decor, string>();
+function decorDeNuit(qualite: Decor): string {
   const cache = nuits.get(qualite);
-  if (cache) return cache(d, groupe);
-  // Seul le décor reste en mémoire. Les figurines de la compagnie viennent du rendu en cours.
-  const places: { x: number; y: number; h: number; role: Role; index?: number; vers: number }[] = [];
-  function placeDuPion(g: Forme, x: number, y: number, h: number, role: Role, index?: number, vers = 1) {
-    const repere = places.push({ x, y, h, role, index, vers }) - 1;
-    el(g, 'g').extra = `<!--place-${repere}-->`;
-  }
+  if (cache) return cache;
   const W = 1280, H = 720;
   const S: Forme = { tag: 'svg', attrs: { xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 1280 720', preserveAspectRatio: 'xMidYMid slice' }, enfants: [] };
   const defs = el(S, 'defs');
@@ -233,12 +222,7 @@ function decorDeNuit(qualite: Decor, d: DessinsDeLHote, groupe: string[]): strin
     el(G, 'ellipse', { cx: 342, cy: 556, rx: 11, ry: 8, fill: '#6a5038' });
     el(G, 'path', { d: 'M771,560L771,486M748,504L794,504M771,486a9,9 0 1 0 .1,0', stroke: '#1a100a', 'stroke-width': 7, 'stroke-linecap': 'round', fill: '#1a100a' });
     el(G, 'path', { d: 'M767,560L767,490M748,501L770,501', stroke: '#c98a48', 'stroke-width': 1.6, opacity: .8 });
-    // les héros dans la clairière
 
-    placeDuPion(G, 550, 525, 116, 'soldat', 0);
-    placeDuPion(G, 729, 525, 115, 'soldat', 1, -1);
-    placeDuPion(G, 484, 492, 103, 'soldat', 2);
-    placeDuPion(G, 809, 498, 108, 'soldat', 3, -1);
     // premier plan : lisière sombre
     {
       const g = el(S, 'g', { fill: '#030305' });
@@ -277,8 +261,6 @@ function decorDeNuit(qualite: Decor, d: DessinsDeLHote, groupe: string[]): strin
       }
       { // la table du bras de fer, au fond
         const x = 452, y = 432;
-        placeDuPion(G, x - 42, y + 8, 120, 'marin');
-        placeDuPion(G, x + 42, y + 8, 128, 'artisan', undefined, -1);
         el(G, 'rect', { x: x - 56, y: y - 44, width: 112, height: 8, fill: '#5a3a20' }); el(G, 'rect', { x: x - 5, y: y - 36, width: 10, height: 44, fill: '#0c0705' });
       }
       // la lanterne au-dessus de la table
@@ -288,8 +270,6 @@ function decorDeNuit(qualite: Decor, d: DessinsDeLHote, groupe: string[]): strin
       el(G, 'path', { d: 'M736,210h48v6h-48zM730,258h60v6h-60zM760,214v44', fill: '#0c0604', stroke: '#0c0604', 'stroke-width': 2 });
       // les joueurs de derrière, la table, puis ceux de devant
       const TY = 500;
-      placeDuPion(G, 640, TY + 6, 218, 'soldat', 0);
-      placeDuPion(G, 850, TY - 4, 200, 'marin', undefined, -1);
       el(G, 'ellipse', { cx: 770, cy: TY + 120, rx: 290, ry: 30, fill: '#000', opacity: .55, filter: 'url(#f8)' });
       el(G, 'ellipse', { cx: 770, cy: TY + 12, rx: 262, ry: 62, fill: '#140c07' });
       el(G, 'ellipse', { cx: 770, cy: TY, rx: 262, ry: 62, fill: 'url(#plateau)' });
@@ -302,7 +282,6 @@ function decorDeNuit(qualite: Decor, d: DessinsDeLHote, groupe: string[]): strin
         for (const [x, y] of [[640, TY - 4], [900, TY + 18]]) { el(G, 'path', { d: `M${x},${y}h18v-22h-18zM${x + 18},${y - 17}h6v11h-6`, fill: '#3a2414', stroke: '#150c07', 'stroke-width': 1.5 }); el(G, 'rect', { x: x + 1, y: y - 25, width: 16, height: 4, fill: '#e9dcc0' }); }
         for (const [x, y] of [[690, TY + 30], [706, TY + 36]]) el(G, 'ellipse', { cx: x, cy: y, rx: 7, ry: 2.8, fill: '#e2c06a', stroke: '#5d4313', 'stroke-width': .7 });
       }
-      placeDuPion(G, 1016, TY + 118, 204, 'soldat', 1, -1);
       // la place libre, devant
       el(G, 'ellipse', { cx: 690, cy: 612, rx: 62, ry: 14, fill: '#ffe2a6', opacity: .55, filter: 'url(#f4)' });
       el(G, 'path', { d: 'M640,604h100v12h-100z', fill: '#0c0705' });
@@ -344,7 +323,6 @@ function decorDeNuit(qualite: Decor, d: DessinsDeLHote, groupe: string[]): strin
           if (!ouverte) el(g, 'circle', { cx: x + 60, cy: 196, r: 2.5, fill: '#c9a44c' });
         }
         el(g, 'circle', { cx: 1298, cy: 190, r: 120, fill: 'url(#chandelle)', style: 'mix-blend-mode:screen', opacity: .55 });
-        placeDuPion(g, 1298, 248, 78, 'marin');
         // la lanterne du palier
         el(g, 'path', { d: 'M1220,52v52', stroke: '#0c0604', 'stroke-width': 2 });
         el(g, 'path', { d: 'M1211,104h18l3,22h-24z', fill: '#ffd98a' });
@@ -379,39 +357,32 @@ function decorDeNuit(qualite: Decor, d: DessinsDeLHote, groupe: string[]): strin
       {
         const g = el(G, 'g');
         for (const cx of [540, 640]) { el(g, 'circle', { cx, cy: 356, r: 40, fill: '#20130a', stroke: '#0c0604', 'stroke-width': 5 }); el(g, 'circle', { cx, cy: 356, r: 27, fill: 'none', stroke: '#0c0604', 'stroke-width': 2 }); el(g, 'circle', { cx, cy: 368, r: 4.5, fill: '#9c2a1a' }); }
-        placeDuPion(g, 600, 470, 150, 'marchand');
         el(g, 'rect', { x: 484, y: 398, width: 300, height: 12, fill: '#5a3a20' });
         el(g, 'path', { d: `M484,410h300l14,${H - 410}h-314z`, fill: 'url(#comptoir)' });
         for (const x of [560, 636, 712]) el(g, 'path', { d: `M${x},414v230`, stroke: '#0c0604', 'stroke-width': 2, opacity: .6 });
         for (const x of [520, 742]) { el(g, 'path', { d: `M${x},380h15v18h-15zM${x + 15},384h5v9h-5`, fill: '#d9b98a', stroke: '#d9b98a', 'stroke-width': 1.5 }); }
         el(g, 'path', { d: 'M668,366v32M668,366', stroke: '#f3ecd4', 'stroke-width': 4 }); el(g, 'circle', { cx: 668, cy: 356, r: 44, fill: 'url(#chandelle)', style: 'mix-blend-mode:screen' }); el(g, 'path', { d: 'M668,366c-4,-6 0,-9 0,-14c4,5 4,8 0,14z', fill: '#ffe7a8' });
-        placeDuPion(g, 716, 560, 146, 'marin', 0);
       }
-      // une table ronde, ses convives, sa chandelle
-      const table = (x: number, y: number, rx: number, compagnie: boolean) => {
+      // une table ronde, sa chandelle
+      const table = (x: number, y: number, rx: number) => {
         el(G, 'ellipse', { cx: x, cy: y + 62, rx: rx * 1.1, ry: 14, fill: '#000', opacity: .5, filter: 'url(#f4)' });
-        placeDuPion(G, x - 56, y + 26, 132, 'artisan', compagnie ? 1 : undefined);
-        placeDuPion(G, x + 52, y + 26, 126, 'marin', compagnie ? 2 : undefined, -1);
         el(G, 'path', { d: `M${x - 6},${y}h12v58h20v5h-52v-5h20z`, fill: '#0c0705' });
         el(G, 'ellipse', { cx: x, cy: y + 5, rx, ry: rx * .2, fill: '#0c0705' });
         el(G, 'ellipse', { cx: x, cy: y, rx, ry: rx * .2, fill: '#5a3a20' });
         el(G, 'ellipse', { cx: x, cy: y, rx: rx * .8, ry: rx * .14, fill: '#8a5a30', opacity: .6 });
         el(G, 'circle', { cx: x, cy: y - 22, r: 46, fill: 'url(#chandelle)', style: 'mix-blend-mode:screen' });
         el(G, 'path', { d: `M${x},${y - 2}v-16`, stroke: '#f3ecd4', 'stroke-width': 3.5 }); el(G, 'path', { d: `M${x},${y - 18}c-4,-6 0,-9 0,-13c4,4 4,7 0,13z`, fill: '#ffe7a8' });
-        if (compagnie) placeDuPion(G, x + 95, y + 70, 127, 'soldat', 3, -1);
       };
       // le box du barbier, sous la galerie
       {
         el(G, 'rect', { x: 1408, y: 300, width: 150, height: SOL - 300, fill: '#150c07', opacity: .55 });
-        placeDuPion(G, 1492, 470, 104, 'artisan');
-        placeDuPion(G, 1612, 470, 100, 'marin', undefined, -1);
         el(G, 'circle', { cx: 1552, cy: 404, r: 50, fill: 'url(#chandelle)', style: 'mix-blend-mode:screen' });
         el(G, 'rect', { x: 1522, y: 424, width: 62, height: 6, fill: '#5a3a20' }); el(G, 'rect', { x: 1548, y: 430, width: 8, height: 40, fill: '#0c0705' });
         el(G, 'path', { d: 'M1552,424v-14', stroke: '#f3ecd4', 'stroke-width': 3 }); el(G, 'path', { d: 'M1552,410c-4,-6 0,-9 0,-13c4,4 4,7 0,13z', fill: '#ffe7a8' });
         el(G, 'path', { d: 'M1528,424v-10h20v10zM1533,414c0,-7 10,-7 10,0', fill: '#2a1810', stroke: '#2a1810', 'stroke-width': 2 });
       }
-      table(1010, 540, 84, true);
-      table(1290, 566, 78, false);
+      table(1010, 540, 84);
+      table(1290, 566, 78);
       { // les dés et les pièces, le tabouret libre
         const g = el(G, 'g', { fill: '#f1e6cc' });
         el(g, 'rect', { x: 1262, y: 560, width: 7, height: 7, transform: 'rotate(18 1265 563)' }); el(g, 'rect', { x: 1276, y: 566, width: 7, height: 7, transform: 'rotate(-12 1279 569)' });
@@ -437,11 +408,6 @@ function decorDeNuit(qualite: Decor, d: DessinsDeLHote, groupe: string[]): strin
   }
   const prefixe = qualite + '-';
   const svg = tracer(S).replace(/ id="/g, ' id="' + prefixe).replace(/url\(#/g, 'url(#' + prefixe);
-  const peindre = (dessins: DessinsDeLHote, heros: string[]) => svg.replace(/<!--place-(\d+)-->/g, (_, i: string) => {
-    const { x, y, h, role, index, vers } = places[Number(i)];
-    if (index !== undefined && !heros[index]) return '';
-    return pionDuDecor(dessins, x, y, h, role, index === undefined ? undefined : heros[index], vers);
-  });
-  nuits.set(qualite, peindre);
-  return peindre(d, groupe);
+  nuits.set(qualite, svg);
+  return svg;
 }

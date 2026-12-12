@@ -3,7 +3,6 @@ import type { Element, Entite, Plan } from '../../src/hote/elements';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
 import { dessinerLesElements, type DessinsDeLHote } from './elements';
 import { esc } from './kit';
-import { pionDuDecor } from './personnages';
 import { rubrique } from './textes';
 
 const enceintes = { aucune: 'Sans enceinte', palissade: 'Palissade de bois', rempart: 'Rempart de pierre' };
@@ -37,23 +36,8 @@ export function arrivee(corps: Element[], d: DessinsDeLHote, vignette: (plan: Pl
     + (routes.length ? rubrique({ texte: 'Départs' }) + elements(routes) : '');
   const journal = cadreA(CADRES['colonne-droite-basse'], carnet, { fond: 'bois', ruban: esc(vue.titre), classe: 'journal-arrivee' });
   const sortie = `<div class="sortie-arrivee" ${place(CADRES.retour)}>${vue.gestes}</div>`;
-  const cadres = `<div class="paysage-route" aria-hidden="true">${courDuRelais(enceinte, d)}</div>${titre}${recit}${accueil}${carte}${sortie}${journal}`;
+  const cadres = `<div class="paysage-route" aria-hidden="true">${decorDeLArrivee(enceinte)}</div>${titre}${recit}${accueil}${carte}${sortie}${journal}`;
   return `<div class="route-voyage arrivee" data-enceinte="${enceinte}">${ecran({ nom: lieu.nom, classe: 'lieu', cadres, socle: { cartes: vue.cartes } })}</div>`;
-}
-
-/** Le décor commun est mis en cache. Les pions dépendent des dessins que fournit la partie. */
-function courDuRelais(enceinte: Enceinte, d: DessinsDeLHote): string {
-  const cour = [
-    pionDuDecor(d, 960, 668, 66, 'marchand', undefined, -1),
-    pionDuDecor(d, 790, 640, 52, 'artisan'),
-    pionDuDecor(d, 905, 590, 36, 'soldat'),
-    pionDuDecor(d, 1270, 640, 54, 'marchand', undefined, -1),
-    pionDuDecor(d, 700, 650, 54, 'soldat'),
-  ].join('');
-  return decorDeLArrivee(enceinte)
-    .replace('<!--cour-->', () => cour)
-    .replace('<!--veilleur-->', () => pionDuDecor(d, 880, 368, 36, 'soldat'))
-    .replace(/<!--cocher-->/g, () => pionDuDecor(d, 225, -120, 68, 'artisan'));
 }
 
 const decors = new Map<Enceinte, string>();
@@ -87,7 +71,7 @@ const nuages = (n: number, y0: number, y1: number, fill: string, seed = 5) => { 
 const ciel = (horizon = 520) => { const c = ['#141a3f', '#3b3568', '#8a5f86', '#e9a063']; return `<defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".45" stop-color="${c[1]}"/><stop offset=".8" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".95"/><stop offset=".25" stop-color="#ffc878" stop-opacity=".5"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient></defs><rect width="1707" height="${horizon + 20}" fill="url(#ciel)"/>`; };
 const diligence = (x: number, y: number, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
     <g fill="#07050a"><rect x="0" y="-150" width="200" height="118" rx="10"/><rect x="18" y="-172" width="44" height="24"/><rect x="74" y="-166" width="50" height="18"/><rect x="134" y="-178" width="34" height="30"/><path d="M-6 -152h212v10H-6z"/>
-    <path d="M200 -120h46v60h-46z"/><!--cocher-->
+    <path d="M200 -120h46v60h-46z"/>
     <path d="M246 -70l150 4v6l-150 2z"/></g>
     <g fill="#f1c56a"><path d="M40 -128a16 16 0 0 1 32 0v34H40z"/><rect x="92" y="-128" width="34" height="34" rx="2"/></g>
     <g fill="none" stroke="#07050a" stroke-width="5"><circle cx="48" cy="-14" r="38"/><circle cx="172" cy="-22" r="30"/></g><g stroke="#07050a" stroke-width="3"><path d="M48 -52v76M10 -14h76M21 -41l54 54M21 13l54-54M172 -52v60M142 -22h60M151 -43l42 42M151 -1l42-42"/></g>
@@ -108,7 +92,7 @@ const relais = (enceinte: Enceinte) => {
     <g fill="#1d1626">${Array.from({ length: 96 }, (_, i) => `<path d="M${i * 18} 540V${448 + (i % 3) * 4}l9 -16 9 16V540z"/>`).join('')}
       <path d="M806 540V380h16v160zM938 540V380h16v160z"/><path d="M790 380h180v-12H790z"/><path d="M796 368l84-36 84 36z"/></g>
     <path d="M822 540V430h116v110z" fill="#f0b869"/><path d="M822 540V430h116v110z" fill="url(#halo)"/>
-    <g stroke="#1d1626" stroke-width="4"><path d="M822 430h116"/></g><!--veilleur-->`,
+    <g stroke="#1d1626" stroke-width="4"><path d="M822 430h116"/></g>`,
     aucune: `${collines(470, 40, '#3a2c44', 21)}${sapins(1180, 1707, 474, 70, '#2a2038', 5, 22)}
     <g fill="#2a2038"><path d="M120 470v-34l40-26 40 26v34zM1380 470v-30l34-22 34 22v30z"/></g><rect x="1394" y="446" width="9" height="12" fill="#d9a44e"/>
     <path d="M826 540L874 462h12L934 540z" fill="#4a3a40"/><path d="M826 540L874 462h12L934 540z" fill="url(#halo)" opacity=".6"/>
@@ -135,6 +119,6 @@ const relais = (enceinte: Enceinte) => {
     ${diligence(40, 700, 1.05)}
     ${diligence(1040, 652, 0.62)}
     ${diligence(1420, 672, 0.8)}
-    ${cheval(860, 668, 0.62)}<!--cour-->
+    ${cheval(860, 668, 0.62)}
     <g fill="#06040a"><path d="M1560 780V420h14v360z"/><path d="M1574 440h96l18 14-18 14h-96zM1560 500h-90l-18 14 18 14h90z"/></g></g>`;
 };

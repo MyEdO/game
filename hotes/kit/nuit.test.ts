@@ -40,7 +40,7 @@ it.each(['halte-feu', 'halte-toit'] as const)('conserve tous les gestes et le re
   expect(jeuDuClic(page.querySelector('[data-zone="fenetre.gestes"] .retour'))).toEqual(partir.jeu);
   const cibles = page.querySelectorAll('[data-zone="groupe.heros"] [data-jeu]');
   expect(cibles).toHaveLength(6);
-  expect(jeuDuClic(page.querySelector('.dormeur[aria-pressed=true] i'))).toEqual(chambre('a').jeu);
+  expect(jeuDuClic(page.querySelector('.dormeur[aria-pressed=true] span'))).toEqual(chambre('a').jeu);
   expect(page.querySelector('.dormeur:disabled')?.getAttribute('title')).toBe('Pleine');
   expect([...cibles].map(jeuDuClic)).toContainEqual(ration('b').jeu);
   expect(page.querySelector('button button')).toBeNull();
@@ -71,7 +71,7 @@ it('cadre les deux lieux de la halte, avec le repère du groupe et la frise', ()
   expect(page.querySelectorAll('.jalons-route span')).toHaveLength(3);
 });
 
-it.each(['pietre', 'normale', 'grande'])('la salle %s conserve son décor et renouvelle ses pions', (qualite) => {
+it.each(['pietre', 'normale', 'grande'])('la salle %s conserve son décor et indique les couchages par nom', (qualite) => {
   const z = zones('halte-toit');
   z['fenetre.corps'].push(ligne('repos/qualite/' + qualite, qualite));
   const d = { ...dessins, figurine: (id: string) => `<svg data-pion="${id}"></svg>` };
@@ -80,11 +80,8 @@ it.each(['pietre', 'normale', 'grande'])('la salle %s conserve son décor et ren
   expect(page.firstElementChild?.getAttribute('data-decor')).toBe(qualite);
   expect(!!page.querySelector('path[d="M1060,46v70"]')).toBe(qualite === 'grande');
   expect(!!page.querySelector('rect[fill="#2b2a28"]')).toBe(qualite === 'pietre');
-  expect(page.querySelector('[data-pion=a]')).not.toBeNull();
-  z['groupe.heros'] = [heros('c')];
-  page.innerHTML = halteDeNuit(z, d, 'repos', '');
-  expect(page.querySelector('[data-pion=a]')).toBeNull();
-  expect(page.querySelector('[data-pion=c]')).not.toBeNull();
+  expect(page.querySelector('[data-pion]')).toBeNull();
+  expect(page.querySelector('.dormeur')?.textContent?.trim()).toBe('a');
 });
 
 it('à la table conserve le réglage de la partie et la sortie', () => {
