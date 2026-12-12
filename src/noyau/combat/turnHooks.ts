@@ -100,11 +100,11 @@ function tombeSurDesCadavresRecents(etat: ReturnType<Get>, c: Combatant): boolea
 function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, trigger: 'onTurnStart' | 'onCorpseFound' | 'onTurnEnd'): void {
   const etat = get();
   if (!c || isOutOfAction(c, catalogueDu(etat))) return;
-  const { battle } = etat;
-  if (!battle) return;
+  if (!etat.battle) return;
   const onOpposingAdvantage = trigger === 'onTurnStart' ? (n: number) => creditOpposingAdvantage(get, c, n) : undefined;
-  for (const entree of fireTriggers(get, c, trigger, { rng: battleRng(), set, onOpposingAdvantage })) battle.log.push(ev('detail', entree, c.id));
-  battle.log.push(...drainPendingLog(get, set));
+  const entrees = fireTriggers(get, c, trigger, { rng: battleRng(), set, onOpposingAdvantage });
+  const suite = drainPendingLog(get, set);
+  get().battle?.log.push(...entrees.map((entree) => ev('detail', entree, c.id)), ...suite);
 }
 
 const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
