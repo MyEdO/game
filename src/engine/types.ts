@@ -475,6 +475,8 @@ export type ArmourPoints = Record<HitLocation, number>;
 export type ConditionId = string;
 
 export interface ConditionInstance {
+  /** Le dernier saignement retient seul ce pion Inconscient. CRB 042 l.55+135 */
+  reveilALArretDuSaignement?: true;
   /** Tous les critiques partageant ce pion non cumulable. CRB 038 l.202 */
   critiquesLies?: string[];
   /** Rangs des seuls pions natifs qui ont leur propre suite. CRB 038 l.111+114+117+132 */
@@ -1749,6 +1751,12 @@ export interface Combatant {
   /** Trauma psychologique « Cauchemars » (LDB 21 l.95) : chaque nuit, Test de Calme Facile (+40) ou
    *  Exténué. Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
   nightmares?: boolean;
+  /** CRB 038 l.31. Perte réelle encore sans soin depuis la dernière clôture de journée. */
+  plaieOuverte?: boolean;
+  /** CRB 039 l.173-175. Infections de plaies, indépendantes des maladies. */
+  infectionsDePlaie?: number;
+  /** CRB 038 l.13. Blessures encore dues à chaque clôture dont le Test de récupération attend sa résolution. */
+  recuperationsEnAttente?: { jour: number; manque: number }[];
   /** Maladies et infections en cours (LDB 20) — incubation/durée décomptées au repos ; symptômes =
    *  donnée (`symptoms.json`) lus par `diseasePassiveOps` (fièvre…) / `rest.ts` (Malaise→Exténué, Blessé). */
   diseases?: import('./disease').Disease[];
@@ -1993,7 +2001,7 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
 }
 
 /** VOCABULAIRE FERMÉ des étapes qui se jettent en bande par la machinerie de nuit (`nightBands`, #1117) — la cascade
- *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 20 `kind` réellement émis : 9 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont l'entretien des bêtes `animal-neglige` et
+ *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 22 `kind` réellement émis : 11 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont l'entretien des bêtes `animal-neglige` et
  *  `soin-des-animaux`, `upkeep.ts`), 7 construits par le flux de nuit (l'abri de fortune, Test de groupe, n'en est pas :
  *  LDB 12 l.187-200),
  *  2 par le camp d'une compagnie au monde (`campement`, `campement-resistance`, `upkeep.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
@@ -2003,6 +2011,7 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
  *  second rideau. Ajouter une étape qui se jette en bande = l'ajouter ICI et lui authorer son entrée d'enjeu. */
 export const NIGHT_TEST_KINDS = [
   'faim', 'soif', 'recuperation', 'cauchemar', 'exposition-nocturne', 'merExposition', 'exposition-delestage',
+  'plaie-ouverte', 'infection-plaie',
   'marche-forcee', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene', 'maladie-persistance',
   'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
   'etapeExposition',

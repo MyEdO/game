@@ -36,7 +36,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { bankWithdraw } from './interludeFlow';
 import { traumaById } from '../engine/trauma';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { composer, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -90,7 +90,7 @@ import { findSeaHazard } from '../engine/seaPerils';
 import { shipSizeOfLength } from '../engine/coque';
 import { overspeedRow, foulingEffects } from '../engine/seaNavigation';
 import type { RegleOptionnelleId } from '../engine/policy';
-import { isOutOfAction, stacks } from '../engine/conditions';
+import { COND, isOutOfAction, stacks } from '../engine/conditions';
 import { WORLD_STEP_OWNER } from './pendings';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
 import type { NetState } from './etat';
@@ -2079,6 +2079,29 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
   // reste l’effectif nominal, sans bruit d’un crewLost aléatoire du palier.
   const benign = { manann: { score: 1000, applied: [] } };
 
+  // CRB 038 l.13. Même sans risque infectieux, le deuxième jour dépend du résultat du premier.
+  it('en 5e sous Aux Armes sans maladies ni suivi des vivres, la traversée rapide suspend le premier minuit avant de poursuivre', () => {
+    banc.recomposer(composer(livreDe(get().catalogue), { coeur: '5e', regles: { 'maladie-mode': 'off', 'combat-aa-blessures': 'aa' } }));
+    const h = get().party[0];
+    h.wounds.current = h.wounds.max - 1;
+    get().party.forEach(feedFromMeal);
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000 } });
+    const debut = get().gameTime;
+    get().partirEnVoyage('r1', 'mer', { fast: true, cadence: 'jourParJour' });
+    driveFast();
+    expect(get().gameTime).toBe(MINUTES_PER_DAY);
+    expect(get().lastUpkeepDay).toBe(1);
+    expect(get().pendingCascade?.purpose).toBe('seaHealth');
+    expect(get().pendingShoreLeave).toBeNull();
+    set({ pendingCascade: structuredClone(get().pendingCascade), travelPlan: structuredClone(get().travelPlan) });
+    const joues = draineEtapes(get, 200, () => 1);
+    expect(joues.filter((e) => e.kind === 'recuperation' && e.participants?.some((r) => r.id === h.id))).toHaveLength(1);
+    expect(get().party[0].wounds.current).toBe(h.wounds.max);
+    expect(get().gameTime - debut).toBe(7 * MINUTES_PER_DAY);
+    expect(get().lastUpkeepDay).toBe(7);
+    expect(get().pendingShoreLeave).toBeTruthy();
+  });
+
   it.each(['jourParJour', 'commande'] as const)('la traversée rapide reprend après Résistance au poison (%s)', (cadence) => {
     const [h, ...reste] = get().party;
     const blesse = blessuresSurLeProfil({ ...h, characteristics: { ...h.characteristics, endurance: 65 }, conditions: [{ id: 'empoisonne', value: 1 }] });
@@ -2473,6 +2496,61 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       expect(get().party.map((h) => (h.diseases ?? []).some((d) => d.id === 'scorbut'))).toEqual([true, true, true]);
       expect((get().vessel!.porteurDeLEquipage!.diseases ?? []).some((d) => d.id === 'scorbut')).toBe(false);
       expect(get().pendingShoreLeave).toBeTruthy();
+    });
+
+    // CRB 038 l.92. L'agonie du PNJ d'une autre scène n'empêche pas l'appareillage.
+    it('en mer détaillée 5e, les Rounds de la fiche gardée précèdent la récupération à bord', () => {
+      banc.recomposer(composer(livreDe(get().catalogue), { coeur: '5e', regles: { 'maladie-mode': 'off' } }));
+      const fiche = combattantDeTest({
+        id: 'agonisant', kind: 'pnj', progression: '5e', fate: 0, wounds: blessuresDeBase(12, 5),
+        criticalWounds: 4, roundsAvantMortParCritiques: 2, conditions: [{ id: COND.inconscient, value: 1 }],
+      });
+      const h = get().party[0];
+      h.wounds.current = h.wounds.max - 1;
+      get().party.forEach(feedFromMeal);
+      set({
+        gameTime: 22 * 60, vessel: { ...get().vessel!, ...benign, daysToEvent: 99 },
+        fichesDesPnj: [{ sceneId: 'ailleurs', fiche }],
+      });
+      get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+      const heures: number[] = [];
+      draineEtapes(get, 100, (etape, ligne) => {
+        if (etape.kind !== 'recuperation') return de(etape, ligne);
+        // #5350. Une mort hors scène retire le PNJ du registre des fiches vivantes.
+        expect(get().sceneInstances.ailleurs?.removedEntityIds).toContain(fiche.id);
+        expect(get().fichesDesPnj.some((g) => g.fiche.id === fiche.id)).toBe(false);
+        if (ligne?.id === h.id) heures.push(get().gameTime);
+        return 1;
+      });
+      expect(heures).toEqual([MINUTES_PER_DAY]);
+      expect(get().pendingRest?.travelHalt).toBe(true);
+    });
+
+    // CRB 038 l.13. La halte à venir n’est pas le repos du jour passé en mer.
+    it.each(['halte de jour', 'halte après minuit', 'accostage'])('5e jour par jour, le voyage joue les seuls minuits franchis avant la suite (%s)', (issue) => {
+      banc.recomposer(composer(livreDe(get().catalogue), { coeur: '5e', regles: { 'maladie-mode': 'off' } }));
+      const depart = (issue === 'halte après minuit' ? 22 : 8) * 60;
+      const arrivee = issue === 'accostage';
+      const minuit = issue !== 'halte de jour';
+      const h = get().party[0];
+      h.wounds.current = h.wounds.max - 1;
+      get().party.forEach(feedFromMeal);
+      set({
+        gameTime: depart, vessel: { ...get().vessel!, ...benign, daysToEvent: 99 },
+        worldMap: arrivee ? { ...seaMap, routes: [{ ...seaMap.routes[0], km: 1 }] } : seaMap,
+      });
+      get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+      const heures: number[] = [];
+      draineEtapes(get, 100, (etape, ligne) => {
+        if (etape.kind !== 'recuperation') return de(etape, ligne);
+        if (ligne?.id === h.id) heures.push(get().gameTime);
+        return 1;
+      });
+      expect(heures).toEqual(minuit ? [MINUTES_PER_DAY] : []);
+      expect(get().lastUpkeepDay).toBe(minuit ? 1 : 0);
+      expect(get().gameTime).toBe((minuit ? MINUTES_PER_DAY : 0) + (arrivee ? depart : duskMinute(get().catalogue)));
+      if (arrivee) expect(get().pendingShoreLeave).toBeTruthy();
+      else expect(get().pendingRest?.travelHalt).toBe(true);
     });
 
     it('jour par jour, un départ de nuit ne joue pas l’entretien en route : la halte le joue, soins du soignant compris (LDB 09 ; #4453)', () => {

@@ -26,6 +26,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
 import { applyOps, type GameOp } from '../engine/ops';
+import { panserLaPlaie, plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { applyHealWounds, cappedHealAmount } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
 import { COND, pionsRetirables, removeCondition, stacks } from '../engine/conditions';
@@ -615,7 +616,12 @@ export const TABLES = {
         const plan = get().travelPlan;
         // EDOC 08 l.176
         if (plan?.stage && !plan.stage.relevesDuCamp.includes(patientId)) set({ travelPlan: { ...plan, stage: { ...plan.stage, relevesDuCamp: [...plan.stage.relevesDuCamp, patientId] } } });
-      } else applyHealWounds(patient, soinDuCamp(campeur, patient, soignes, get().catalogue), lignes, {}, get().catalogue);
+      } else {
+        // EDOC 08 l.180, CRB 038 l.31. Seuls les PB effectivement rendus soignent la plaie du jour.
+        const { catalogue } = get();
+        const gain = applyHealWounds(patient, soinDuCamp(campeur, patient, soignes, catalogue), lignes, {}, catalogue);
+        if (gain > 0 && plaiesOuvertesActives(catalogue)) lignes.push(...panserLaPlaie(patient));
+      }
       set({ party: [...get().party] });
       const patientsSoignes = usage === 'guerison' && !soignes.includes(patientId) ? [...soignes, patientId] : soignes;
       const prochainChoix = dr > 1

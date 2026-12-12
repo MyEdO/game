@@ -19293,8 +19293,85 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 314,
-      "note": "CRB 097 l.37"
-    }
+      "note": "CRB 097 l.15+37 ; CRB 038 l.31 ; CRB 039 l.175+207+213"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "097",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "quack-remedies",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "153db41fa1c7c184"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 2,
+          "brass": 0
+        },
+        "dose": "jour",
+        "consumableDuration": {
+          "hours": 24
+        },
+        "consumable": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible",
+            "label": "Remède (Infection)"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "suppressSymptom",
+                  "symptom": {
+                    "id": "infection-5e"
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -6
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "contractDisease",
+                    "disease": {
+                      "id": "courante-galopante"
+                    },
+                    "incubation": "raw"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "panier",

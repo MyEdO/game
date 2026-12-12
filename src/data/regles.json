@@ -814,7 +814,33 @@
       "book": "livre-de-base",
       "page": 181,
       "note": "LDB 18 « Faim et Soif »"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "037",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "thirst-and-starvation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "4c4fe4cf63ac38d6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 170,
+          "note": "CRB 037 l.63-67"
+        }
+      }
+    ]
   },
   {
     "id": "tableau-augure",
@@ -3211,7 +3237,35 @@
       "book": "livre-de-base",
       "page": 181,
       "note": "LDB 18 l.294-300"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "healing-wounds",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "magic-alchemy-and-healing",
+              "finSecOcc": 1,
+              "b1": 0,
+              "sum": "ea0af3520fb91969"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 170,
+          "note": "CRB 038 l.13-35"
+        }
+      }
+    ]
   },
   {
     "id": "exposition",

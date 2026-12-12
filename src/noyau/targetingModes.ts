@@ -532,7 +532,7 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   const mode = modesDOuverture(target, active, cat)[0];
   if (!mode) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
   const test = garanti(soinDOuverture(active, mode, target, cat), mode, 'soin ouvert').test;
-  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(test, cat), base: 0, mod: 0, dmg: null };
+  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(test, cat, null, mode), base: 0, mod: 0, dmg: null };
 }
 
 /** Sorts permanents dissipables PORTÉS par un combattant donné (regroupés par (sort, lanceur) —
