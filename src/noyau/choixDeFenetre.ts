@@ -651,6 +651,11 @@ export const OUVERTS_DU_CHOIX = {
   },
   // Les gestes offerts du brouillon en cours, chacun fermé par sa raison (#6048).
   creation: {
+    renommer: (s): Reglage => ({
+      geste: { verbe: VERBE_DE_CHOIX, fenetre: 'creation', axe: 'renommer' },
+      libelle: libelleDuChoix('creation', 'renommer'), courant: s.creation?.brouillon.label ?? null,
+      valeurs: null, bornes: null, note: null, texteLibre: true,
+    }),
     jouer: reglage('creation', 'jouer', (s, _pid, cat) => (s.creation ? gestesOfferts(s.creation.brouillon, cat).map((g) => ouverte(g.cle, g.geste.geste, g.refus)) : [])),
   },
   // LDB 05 l.793-841, LDB 17 l.81, CRB 017 l.23-25, l.70 : chaque case que le modèle d'un héros porte se coche ou se
@@ -748,6 +753,7 @@ export function refusDuChoixNomme(
   if (duMonde) return duMonde;
   if (declaration.portee === 'rangee' && declaration.qui === 'proprietaire' && !seatOwns(s, decidingSeat(s), pid as IdDeHeros)) return t('choix.refus.autreSiege');
   const lu = reglageDuChoixDeFenetre(s, fenetre, axe, pid, cat);
+  if (lu.texteLibre) return typeof valeur === 'string' && valeur.trim() ? null : t('choix.refus.valeur');
   if (lu.bornes) return dansLesBornes(valeur, lu.bornes) ? null : t('choix.refus.bornes');
   const lue = lu.valeurs?.find((v) => v.valeur === valeur);
   return lue ? lue.refus : t('choix.refus.valeur');

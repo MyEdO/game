@@ -52,3 +52,10 @@ Les [quatre postes et les carrières](../../../projets/roguelite/CATALOGUE.md), 
 Le [projet](../../../projets/roguelite/src/lustrie.ts) configure le [contrôleur](../../../hotes/pions/colonie.ts). Le [gabarit du comptoir](../../../hotes/kit/comptoir.ts) reçoit le lieu, les héros, les décisions et les actions disponibles. Le [panorama](../../../hotes/kit/cote.ts) est commun à l’interlude et au [registre des domaines](../../../hotes/kit/domaines.ts). Chroniques et Ubersreik ouvrent les mêmes fiches en observation. Les ordres de joueur attendent l’activation du groupe dans ces campagnes.
 
 Lancer `npm run roguelite:construire` puis `npm run roguelite:recette`. Les captures de revue sont dans `dist/roguelite-recette/`. Elles ne valent pas approbation visuelle.
+
+## Rejouer les deux fins de partie
+
+La [recette Lustrie](../../../projets/roguelite/recette/lustrie.mjs) joue les décisions à l’écran, sans modifier la caisse ni les jets.
+
+- **Graine 86.** Fouiller les Pyramides et [vendre les ornements](lustrie-vente-butin.jpg) à Swamp Town pour 9 CO. Après deux déforestations, construire la fortification et le lieu de divertissement. La [victoire](lustrie-victoire.jpg) survient à Taille 2 et Richesse 2. Recharger et repartir pour vérifier que la partie continue.
+- **Graine 37.** Vérifier l’avertissement de ruine pendant les activités. Rejoindre Swamp Town, puis revenir au comptoir. La [destruction de la colonie](lustrie-ruine.jpg) reste acquise au rechargement. Commencer une nouvelle partie pour retrouver le choix de la graine.

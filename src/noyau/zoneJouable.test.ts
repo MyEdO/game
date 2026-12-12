@@ -9,7 +9,7 @@ import { pathTo, reachable } from './monde/path';
 import { isOverhang } from './monde/volume/floors';
 import { translaterFormation } from './monde/shipPostes';
 import { decalage } from './translationDeLaScene';
-import { combatantsWithinRadius, formationDeCombat } from './monde/combatGeometry';
+import { capDeLaFormation, combatantsWithinRadius, formationDeCombat } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
 import { addEnemyMember, addStation, borneALaCarte, editEntry, moveSel, pasteEntity, patchStation, placeEntity, placeEntry } from './sceneEdit';
 import { validateScene } from './validateScene';
@@ -65,6 +65,65 @@ describe('zone jouable — les deux prédicats', () => {
 });
 
 describe('zone jouable — navires et formation', () => {
+  it('oriente le front côte à côte sans réordonner les porteurs, et garde la file sans rang (#4990)', () => {
+    const s = dehors();
+    const depart = { x: 4, y: 3 };
+    const avant = { rangDeCombat: 'devant' } as const;
+    const arriere = { rangDeCombat: 'derriere' } as const;
+    const cap = capDeLaFormation(depart, [{ x: 7, y: 3 }], 'N');
+    expect(cap).toBe('E');
+    expect(capDeLaFormation(depart, [], 'NO')).toBe('NO');
+    expect(formationDeCombat(s, depart, [arriere, avant, avant], new Set(), cap)).toEqual([
+      { x: 3, y: 3 }, { x: 4, y: 3 }, { x: 4, y: 4 },
+    ]);
+    expect(formationDeCombat(s, depart, [{}, {}, {}], new Set(), cap)).toEqual(formationDeCombat(s, depart, 3));
+  });
+
+  it.each([ZONE, { ...ZONE, x: 4, w: 1 }])('au bord sud du plan de largeur $w, les deux rangs se décalent ensemble vers le nord (#4990)', (zoneJouable) => {
+    const s = dehors({ zoneJouable });
+    const groupe = { x: 4, y: 5 };
+    const avant = { rangDeCombat: 'devant' } as const;
+    const arriere = { rangDeCombat: 'derriere' } as const;
+    expect(formationDeCombat(s, groupe, [avant, arriere], new Set(), 'N')).toEqual([{ x: 4, y: 4 }, groupe]);
+    expect(formationDeCombat(s, groupe, [arriere, avant], new Set(), 'N')).toEqual([groupe, { x: 4, y: 4 }]);
+  });
+
+  it('dans un couloir, les avant prennent les cases les plus avancées même quand leur ligne déborde (#4990)', () => {
+    const s = dehors({ zoneJouable: { ...ZONE, x: 4, w: 1 } });
+    const groupe = { x: 4, y: 5 };
+    const avant = { rangDeCombat: 'devant' } as const;
+    const arriere = { rangDeCombat: 'derriere' } as const;
+    const nord = { x: 4, y: 3 }, milieu = { x: 4, y: 4 };
+    expect(formationDeCombat(s, groupe, [avant, avant, arriere], new Set(), 'N')).toEqual([nord, milieu, groupe]);
+    expect(formationDeCombat(s, groupe, [arriere, avant, {}], new Set(), 'N')).toEqual([groupe, nord, milieu]);
+    expect(formationDeCombat(s, groupe, [{}, {}, {}], new Set(), 'N')).toEqual(formationDeCombat(s, groupe, 3));
+  });
+
+  it('le repli garde la profondeur au cap opposé et les indices des deux rangs malgré une case prise (#4990)', () => {
+    const s = dehors({ zoneJouable: { ...ZONE, x: 4, w: 1 } });
+    const avant = { rangDeCombat: 'devant' } as const;
+    const arriere = { rangDeCombat: 'derriere' } as const;
+    expect(formationDeCombat(s, { x: 4, y: 1 }, [arriere, avant, arriere, avant], new Set(['4,3']), 'S')).toEqual([
+      { x: 4, y: 2 }, { x: 4, y: 5 }, { x: 4, y: 1 }, { x: 4, y: 4 },
+    ]);
+  });
+
+  it('en diagonale, essaie aussi les lignes intermédiaires avant de séparer les rangs (#4990)', () => {
+    const s = dehors({ zoneJouable: { ...ZONE, x: 4, w: 1 } });
+    const groupe = { x: 4, y: 5 };
+    const poses = formationDeCombat(s, groupe, [{}, { rangDeCombat: 'derriere' }], new Set(['4,3']), 'NE');
+    expect(poses).toEqual([{ x: 4, y: 2 }, { x: 4, y: 4 }]);
+  });
+
+  it('reste à son étage dans la zone, sur des cases libres distinctes malgré un obstacle et une place prise (#4990)', () => {
+    const s = dehors();
+    s.layers = [s.layers[0], { z: 1, tiles: s.layers[0].tiles.map((t, i) => i === 4 + 3 * 12 ? 'mur' : t) }];
+    const poses = formationDeCombat(s, { x: 3, y: 3, z: 1 }, [{ rangDeCombat: 'devant' }, {}, {}], new Set(['3,3,1']), 'N');
+    expect(poses.map((p) => p.z)).toEqual([1, 1, 1]);
+    expect(poses.map((p) => p.y)).toEqual([3, 3, 3]);
+    expect(poses.map((p) => p.x)).toEqual([2, 5, 6]);
+  });
+
   const coque = combattantDeTest({ id: 'coque', kind: 'pnj', pos: { x: 6, y: 3 }, conditions: [], weapons: [] });
   const matelot = combattantDeTest({ id: 'm1', kind: 'pnj', pos: { x: 5, y: 3 }, conditions: [], weapons: [] });
 

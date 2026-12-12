@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { avancerJusquALaMain, basculer, jouerAuClic, mainPosee, PLAQUE_DE_LA_FENETRE, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
+import {
+  ouvrirLesOptions,
+  avancerJusquALaMain,
+  basculer,
+  jouerAuClic,
+  mainPosee,
+  PLAQUE_DE_LA_FENETRE,
+  presserLaFenetre,
+} from '../../../hotes/pions/ecranDeCombat.testkit';
 import {
   candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
@@ -101,7 +109,7 @@ function page(stockage: Stockage) {
     expect(combat.hidden, 'l’écran de combat posé').toBe(false);
     const adverses = [...combat.querySelectorAll<HTMLElement>('.camp-ennemi')].map((e) => e.dataset.bulle!);
     for (let n = 0; n < 10 && !combat.hidden; n++) {
-      cliquer(combat.querySelector<HTMLElement>('[data-v="0"]'));
+      cliquer(ouvrirLesOptions(combat).querySelector<HTMLElement>('[data-v="0"]'));
       if (!combat.hidden) cliquer(combat.querySelector<HTMLElement>(PLAQUE_DE_LA_FENETRE));
     }
     expect(combat.hidden, 'l’écran de combat fermé').toBe(true);
@@ -124,6 +132,21 @@ function stockageDUneBande(graine: number, membres: number, avant: (o: PartieDeL
 describe('la page du projet malepierre jouée au clic (#5205)', () => {
   poserLEcranDeJsdom();
   sousLaCadence('auto');
+
+  it('le rang de chaque membre se prépare sans changer le meneur et se retire après rechargement (#4990)', () => {
+    const stockage = stockageDUneBande(12, MEMBRES_POUR_LIVRER);
+    const p = page(stockage);
+    const ids = p.gardee().party.map((h) => h.id);
+    const rang = (i: number, choix: string) => `.vue [data-id="rang/${ids[i]}/${choix}"]`;
+    p.cliquer(p.$(rang(0, 'derriere')));
+    p.cliquer(p.$(rang(1, 'devant')));
+    const reprise = page(stockage);
+    expect(reprise.gardee().party.map((h) => h.id)).toEqual(ids);
+    expect(reprise.gardee().party.slice(0, 2).map((h) => h.rangDeCombat)).toEqual(['derriere', 'devant']);
+    expect(reprise.$(rang(0, 'derriere'))?.getAttribute('aria-pressed')).toBe('true');
+    reprise.cliquer(reprise.$(rang(0, 'derriere')));
+    expect(reprise.gardee().party[0].rangDeCombat).toBeUndefined();
+  });
 
   it('la bande se crée par la création générique, chef puis membres à gages liés à lui ; rouverte, un membre ouvre sa fiche', () => {
     const stockage = stockageEnMemoire();
@@ -525,7 +548,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
       vi.runAllTimers();
     }
     expect([combat.hidden, remontes()], 'la bataille finie, aucun clic remonté à la page').toEqual([true, 0]);
-    const choix = () => p.racine.querySelector<HTMLElement>('.preparation .cadence [data-id="preference/combat-cadence/manuel"]');
+    const choix = () => p.racine.querySelector<HTMLElement>('.choix-de-partie .cadence [data-id="preference/combat-cadence/manuel"]');
     expect(choix()?.getAttribute('aria-pressed'), 'la page n’offre pas le choix de la cadence').toBe('false');
     p.cliquer(choix());
     expect(choix()?.getAttribute('aria-pressed'), 'manuel non tenu').toBe('true');

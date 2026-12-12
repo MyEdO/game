@@ -62,6 +62,10 @@ extends Node
 ## une silhouette (`silhouette`, chaque zone le bouton de sa valeur, par l'id de la valeur, `art/silhouette.tres`) ; l'écran de Défense
 ## (`projet/ecrans/cascade/defense.tscn`),
 ## sa réaction à gauche, son score à atteindre avant le dé, face au jet de l'attaquant, révélé une fois le dé tombé.
+## En opposition de cascade (`projet/ecrans/cascade/oppose.tscn`), les deux camps suivent l'ordre du pont :
+## héros à gauche, même si son rôle est le jet figé. Au centre, les enjeux du Marchandage et l'estimation
+## cèdent la place au verdict, au DR net et au prix conclu, l'ancien prix barré. Les tarifs par classe restent
+## groupés avec leurs paliers, dans le défilement du centre qui laisse libres les gestes et les camps.
 ## Le bandeau d'incantation (`projet/ecrans/cascade/incantation.tscn`) n'a qu'un camp, le lanceur avec sa Compétence.
 ## Au centre, le NI effectif en rubrique au-dessus du sort et de sa cible, la zone et le budget de Surincantation en
 ## pastilles, l'issue, puis chaque axe que le sort ouvre en choix de pas, de 0 au budget, chaque pas de trop refusé avec

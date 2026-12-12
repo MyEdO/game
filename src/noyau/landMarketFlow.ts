@@ -525,6 +525,24 @@ function ouvrirLeMarchandageDeVente(get: Get, set: Set, lotId: IdDeCargaison, se
 const LAND_SELL_BARGAIN_KIND = 'halle-vente-marchandage';
 const LAND_SELL_CONCLUSION_KIND = 'halle-vente-conclusion';
 
+// Le devis du jet, y compris à la reprise sans sélection locale. Même barème que la décision.
+export function devisMarchandeALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue) {
+  const st = s.landMarket;
+  if (!st) return;
+  if (step.kind === LAND_BUY_BARGAIN_KIND) {
+    const { cargoId, want } = achatDeLEtape(step);
+    const offre = st.offers.find((o) => o.cargoId === cargoId);
+    if (!offre) return;
+    const { prixGoldAu } = termesDAchatALaHalle(s, offre, want, cat);
+    return { sens: 'achat' as const, lot: offre.label, enc: want, estimation: fromBrass(prixGoldAu(0) * PA_PER_CO) };
+  }
+  if (step.kind !== LAND_SELL_BARGAIN_KIND) return;
+  const v = venteDeLEtape(step);
+  const lot = lotDeCargaison(s, v.lotId, cat)?.lot;
+  if (!lot) return;
+  return { sens: 'vente' as const, lot: findCargoById(lot.cargoId, cat)?.label, enc: v.sellEnc, estimation: termesDeVenteALaHalle(s, st, v, lot, cat).prixAu(0) };
+}
+
 /** Refus de brader le lot `cargoId` à la halle ouverte : lieu sans Commerce en Produits (`landDumpingPct` nul,
  *  MSRC 13 l.160) ; `null` sinon. Tombe dans `jeterALaHalle`, lu par l'écran. */
 function termesDeBradageALaHalle(s: Jeu, st: LandMarketState, cargoId: string, cat: Catalogue) {

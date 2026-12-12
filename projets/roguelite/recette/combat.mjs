@@ -3,7 +3,7 @@
 // raconte au carton ; « Échap » pendant le combat ne quitte pas la rencontre ouverte. Captures en cours de combat, un
 // héros à terre si possible, à 1280 × 720 et 1920 × 1080.
 // Usage : node projets/roguelite/recette/combat.mjs <dossier-des-captures> <partie-fixe.json>
-import { CAPTURES, erreurs, fenetreDuCombat, jouerLeCombat, lancer, page, recharger, surLaPartieFixe, contenu } from './commun.mjs';
+import { automatiser, CAPTURES, erreurs, fenetreDuCombat, jouerLeCombat, lancer, page, recharger, surLaPartieFixe, contenu } from './commun.mjs';
 
 const fixe = surLaPartieFixe();
 const b = await lancer();
@@ -19,8 +19,7 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
   }, '[data-a="avancer"]');
   await p.click('[data-a="avancer"]');
   await p.waitForSelector('#combat:not([hidden])');
-  await p.click('#combat .combat-tete .cadence [data-id="preference/combat-cadence/auto"]');
-  await p.click('[data-v="4"]');
+  await automatiser(p, 4);
   let capture = false;
   for (let t = 0; t < 600 && await p.isVisible('#combat'); t++) {
     if (!capture && await p.$('.ordre li.hors')) { capture = true; await p.screenshot({ path: `${CAPTURES}/combat-a-terre-${l}.png` }); }
@@ -37,6 +36,9 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
 const p = await page(b, [1366, 768], fixe);
 for (const a of ['ouvrir-depart', 'preparer', 'partir', 'avancer']) await p.evaluate((x) => document.querySelector(`[data-a="${x}"]`).click(), a);
 if (await p.isVisible('#combat')) {
+  await p.click('#combat [popovertarget="menu-du-combat"]:not([popovertargetaction])');
+  await p.keyboard.press('Escape');
+  constater(await p.isHidden('#menu-du-combat') && await p.isVisible('#combat'), 'Échap referme le menu du combat');
   await p.keyboard.press('Escape');
   constater(await p.isVisible('#combat'), 'Échap pendant le combat ne quitte pas la rencontre ouverte');
   constater(await jouerLeCombat(p), 'la rencontre jouée ensuite rend la main à la page');

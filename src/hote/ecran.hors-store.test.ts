@@ -147,7 +147,10 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     const jets = ecran['groupe.heros'].flatMap((h) => h.elements.filter((e) => e.type === 'jet'));
     expect(jets).toHaveLength(2);
     for (const part of orientation!.participants!) {
-      expect(jets.find((j) => j.combattant === part.id)).toMatchObject({ cible: `≤ ${part.target}`, modificateurs: [] });
+      const jet = jets.find((j) => j.combattant === part.id)!;
+      expect(jet.cible).toBe(`≤ ${part.target}`);
+      expect(jet.modificateurs.map(m => m.libelle)).toEqual((part.mods ?? []).map(m => m.label));
+      expect(jet.modificateurs.some(m => m.libelle === 'Brouillard')).toBe(false);
     }
   });
 

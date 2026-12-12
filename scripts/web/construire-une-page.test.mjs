@@ -20,7 +20,10 @@ test('la page et la façade lisent le même état d’un module qu’elles tiren
     const html = readFileSync(join(sortie, 'index.html'), 'utf8')
     assert.ok(html.includes('<title>A &amp; &lt;B&gt;</title>'))
     assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['kit.css', 'pions.css'])
-    assert.match(readFileSync(join(sortie, 'pions.css'), 'utf8'), /\.page-de-campagne/)
+    const styles = readFileSync(join(sortie, 'pions.css'), 'utf8')
+    assert.match(styles, /\.page-de-campagne/)
+    assert.match(styles, /main\[data-theme="gestion"\]/)
+    assert.match(styles, /\.interlude \.ecran-plein\.lieu/)
     const { compte } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     assert.deepEqual(compte(), [1, 2])
   } finally {

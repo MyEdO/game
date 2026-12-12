@@ -132,5 +132,13 @@ export const presserLaFenetre = (racine: HTMLElement) => {
   cliquer(plaque!);
 };
 
-/** Bascule la cadence de combat sur `cadence` dans l'en-tête de l'écran de combat. */
-export const basculer = (racine: HTMLElement, cadence: Entete['cadence']) => cliquer(racine.querySelector(`.combat-tete .cadence [data-id="preference/combat-cadence/${cadence}"]`)!);
+// jsdom ne déclenche pas automatiquement beforetoggle sur le popover de partie.
+export function ouvrirLesOptions(racine: Element) {
+  cliquer(racine.querySelector('[popovertarget="menu-du-combat"]:not([popovertargetaction])')!);
+  const menu = racine.querySelector<HTMLElement>('#menu-du-combat')!;
+  if (!menu.querySelector('.mixage')) menu.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
+  return menu;
+}
+
+export const basculer = (racine: HTMLElement, cadence: Entete['cadence']) =>
+  cliquer(ouvrirLesOptions(racine).querySelector(`[data-id="preference/combat-cadence/${cadence}"]`)!);

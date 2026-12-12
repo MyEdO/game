@@ -82,7 +82,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // `TOUJOURS` : épingle de groupe, nouveauté vue par siège), et le geste d'un héros du groupe hors combat, au siège de ce
   // héros (1ᵉʳ argument) : son Activité de marche (EDOC 05), sa mise à la table de jeu. ═══
   recruterLeHeros: 'invité', renvoyerLeHeros: 'invité', remplacerLeHeros: 'invité', epinglerLIndice: 'invité',
-  marquerLesIndices: 'invité', affecterAuRoleDeMarche: 'invité', jouerALaTaverne: 'invité',
+  affecterAuRang: 'invité', marquerLesIndices: 'invité', affecterAuRoleDeMarche: 'invité', jouerALaTaverne: 'invité',
   engagerLeHeros: 'invité', mettreEnReserve: 'invité',
   // L'ouverture de la création en cours (#6048) : tout siège, le corps refusant une seconde (`netOwnership.ROUTES`).
   ouvrirLaCreation: 'invité',

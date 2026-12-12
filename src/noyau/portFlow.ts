@@ -485,6 +485,23 @@ function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellE
 
 const PORT_SELL_BARGAIN_KIND = 'port-vente-marchandage';
 const PORT_SELL_CONCLUSION_KIND = 'port-vente-conclusion';
+// Le devis du jet tient compte de la remise du port et de la fraction vendue.
+export function devisMarchandeAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep) {
+  if (step.kind === PORT_BUY_BARGAIN_KIND) {
+    const a = achatDeLEtape(step);
+    const offre = s.port?.offers.find((o) => o.cargoId === a.cargoId);
+    if (!offre || !s.vessel) return;
+    const enc = Math.min(a.want, offre.enc, encEmbarquable(s.vessel, catalogueDu(s)));
+    const { prixGoldAu } = termesDAchatAuPort(s, enc, { ...offre, basePrice: a.basePrice });
+    return { sens: 'achat' as const, lot: offre.label, enc, estimation: toMoney({ gold: prixGoldAu(0) }) };
+  }
+  if (step.kind !== PORT_SELL_BARGAIN_KIND) return;
+  const v = venteDeLEtape(step);
+  const lot = lotALaCale(s, v.lotId)?.lot;
+  if (!lot) return;
+  return { sens: 'vente' as const, lot: findCargoById(lot.cargoId, catalogueDu(s))?.label, enc: v.sellEnc, estimation: termesDeVenteAuPort(s, v, lot).prixAu(0) };
+}
+
 const PORT_SELL_HALF_KIND = 'port-vente-moitie';
 
 /** 2. Trouver un acheteur (dé de MONDE par `openWorldTest`, MDG 15 l.362) : cible = `chance.cible`.

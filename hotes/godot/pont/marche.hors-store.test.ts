@@ -62,7 +62,7 @@ describe('le marché de cargaison par le pont', () => {
     expect(Object.keys(reglages), 'le porteur, l’Enc, la conclusion').toEqual([CHOIX_PORTEUR, 'fenetreChoisir@marcheDeTerre#encombrement', 'fenetreChoisir@marcheDeTerre#acheter']);
   });
 
-  it('un lot acheté : son porteur et son Enc, sa vente, son bradage, son transfert vers la mule', () => {
+  function composerLAchat() {
     const { suite, jouer } = marche('commerce-fluvial', 'marche', 'marcheDeTerre');
     const compose = jouer((dans(corps(suite)['offre/laine-terre'], 'acheter') as Bouton).jeu);
     const porteurs = compose.vue.zones['fenetre.reglages'].find((e) => e.id === CHOIX_PORTEUR) as Choix;
@@ -71,11 +71,41 @@ describe('le marché de cargaison par le pont', () => {
     expect(marchande.vue.projection.fenetre?.cle, 'l’achat du lot se tranche dans sa fenêtre de jet').toBe('cascade');
     const choix = marchande.vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix' && e.id === 'jetRegler@cascade#choix')!;
     expect(choix.valeurs.map((v) => v.libelle), 'marchander, ou acheter au prix plein (MSRC 13 l.127)').toEqual(['Marchander', expect.stringMatching(/^Acheter à /)]);
+    expect(marchande.vue.disposition).not.toBe('cascade/oppose');
     jouer(choix.valeurs[0].jeu);
-    const jete = jouer({ type: 'jetLancer', args: ['cascade'] });
-    const prixDe = (x: Suite) => x.vue.projection.jets.flatMap((j) => j.lignes.flatMap((l) => l.consequences ?? [])).filter((f) => f.genre === 'prix');
+    return { jouer, choix };
+  }
+
+  const prixDe = (x: Suite) => x.vue.projection.jets.flatMap((j) => j.lignes.flatMap((l) => l.consequences ?? [])).filter((f) => f.genre === 'prix');
+
+  it('le duel de la halle, avant et après le lancer par le bouton du joueur', () => {
+    const { jouer } = composerLAchat();
+    const avant = jouer({ type: 'jetValider', args: ['cascade'] });
+    expect(avant.vue.disposition).toBe('cascade/oppose');
+    expect(avant.vue.zones['fenetre.corps'].filter(e => e.type === 'jet')).toMatchObject([
+      { id: 'jets/0/reponse', marchandage: true }, { id: 'jets/0/fige', cible: null, verdict: null, dr: null },
+    ]);
+    expect(corps(avant)['jets/0/enjeu/0']).toMatchObject({ enjeu: { pourcent: -10 } });
+    expect(corps(avant)['jets/0/consequence/0']).toBeUndefined();
+    const lancer = avant.vue.zones['fenetre.gestes'].find((e): e is Bouton => e.type === 'bouton' && e.focus)!;
+    const jete = jouer(lancer.jeu);
     const prevu = prixDe(jete);
     expect(prevu, 'le prix que la validation appliquera, projeté avant elle, du prix plein au prix conclu').toEqual([expect.objectContaining({ genre: 'prix', detail: { sens: 'achat', prix: { de: expect.any(Object), vers: expect.any(Object) } } })]);
+    const { de, vers } = (prevu[0].detail as DetailDePrix).prix!;
+    expect(corps(avant)['jets/0/estimation']).toMatchObject({ texte: expect.stringContaining(formatMoney(de)) });
+    expect(jete.vue.disposition).toBe('cascade/oppose');
+    expect(jete.vue.zones['fenetre.gestes'][0]).toMatchObject({ libelle: 'Conclure', focus: true });
+    expect(corps(jete)['jets/0/enjeu/0']).toBeUndefined();
+    expect(corps(jete)['jets/0/issue']).toMatchObject({ type: 'ligne' });
+    expect(corps(jete)['jets/0/drNet']).toMatchObject({ type: 'ligne' });
+    expect(corps(jete)['jets/0/consequence/0']).toMatchObject({ prix: { de: formatMoney(de), vers: formatMoney(vers) } });
+  });
+
+  it('un lot acheté : son porteur et son Enc, sa vente, son bradage, son transfert vers la mule', () => {
+    const { jouer, choix } = composerLAchat();
+    const jete = jouer({ type: 'jetLancer', args: ['cascade'] });
+    const prevu = prixDe(jete);
+    expect(prevu).toHaveLength(1);
     const { de } = (prevu[0].detail as DetailDePrix).prix!;
     expect(choix.valeurs[1].libelle, 'le prix de départ est le prix plein du choix « Acheter »').toBe(t('cargo.acheterA', { prix: formatMoney(de) }));
     expect(prixDe(jouer({ type: 'jetValider', args: ['cascade'] })), 'le prix appliqué, au bilan de la fenêtre, est le prix prévu').toEqual(prevu);

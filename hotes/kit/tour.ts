@@ -51,18 +51,25 @@ export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): strin
     return c === action || !valeurs.length ? [] : [{ ...c, valeurs }];
   });
   const elements = actif?.elements ?? [];
-  const portrait = dessinerLesElements(elements.filter((e) => e.type === 'portrait' || e.type === 'jauge'), d);
+  const portrait = dessinerLesElements(elements.filter((e) => e.type === 'portrait'), d);
+  // Les raccourcis remplacent la jauge dans combat.actif. Le rang visible de ce même
+  // personnage conserve ses blessures, sans lire les fiches des adversaires.
+  const courant = z['combat.ordre']?.find((r) => r.type === 'entite' && r.ton === 'alerte');
+  const pv = elements.find((e) => e.type === 'jauge')
+    ?? (courant?.type === 'entite' ? courant.elements.find((e) => e.type === 'jauge') : undefined);
+  const blessures = pv ? mesureDesBlessures(pv.courant, pv.max) : '';
   const compte = elements.map((e) => {
     if (e.type === 'entite' && e.id === 'mouvement') return mouvement(e);
     return e.type === 'portrait' || e.type === 'jauge' ? '' : dessinerLesElements([e], d);
   }).join('');
-  const raccourcis = (z[cases] ?? []).map((e, i) => rapide(e, i, d)).join('');
+  const emplacements = z[cases] ?? [];
+  const raccourcis = emplacements.some((e) => e.type === 'bouton') ? emplacements.map((e, i) => rapide(e, i, d)).join('') : '';
   const menu = autres.length ? `<details class="gestes-du-tour"><summary>${esc(socle.ruban)}</summary>${cadre(dessinerLesElements(autres, d), { fond: 'parchemin' })}</details>` : '';
   const principal = action?.valeurs.filter((b) => b !== fin).map((b) => bouton(b, d, 'petite')).join('') ?? '';
   const actions = `<div class="actions-du-tour">${menu}<b class="rubrique">${esc(action?.libelle ?? '')}</b><div>${principal}</div></div>`;
   const infos = [avis, apercu].map((zone) => `<div data-zone="${zone}">${dessinerLesElements(z[zone] ?? [], d)}</div>`).join('');
   const panneau = cadre(`<div class="etat-du-tour">${compte}<div data-zone="${cases}">${raccourcis}</div></div>
-    <div data-zone="${qui}">${portrait}<b class="gothique">${esc(actif?.nom ?? '')}</b></div>${actions}`, { classe: 'socle-du-tour' });
+    <div data-zone="${qui}">${portrait}<div><b class="gothique">${esc(actif?.nom ?? '')}</b>${blessures}</div></div>${actions}`, { classe: 'socle-du-tour' });
   return `<div class="barre-du-tour"><div class="avis-du-tour">${infos}</div><div data-zone="${offres}">${panneau}${finDuTour(fin, d)}</div></div>`;
 }
 

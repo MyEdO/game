@@ -118,11 +118,15 @@ function queteDeSemaine(s: Etat): [string, string] {
     'Préparer les provisions', 'Consultez les échoppes pour ravitailler la compagnie, puis passez aux activités.',
   ];
   const vue = interludeEnVue(s);
-  const or = vue?.gaspille;
+  if (!vue) return [
+    'Terminer l’activité en cours',
+    'Résolvez les choix et les jets de cette activité. Vous retrouverez ensuite la liste des héros et leurs activités restantes.',
+  ];
+  const or = vue.gaspille;
   const perte = or ? ' À la clôture, la compagnie perdra ' + formatMoney(or) + '.' : '';
-  const planque = vue?.heros.find(({ depot }) => !depot.refus && depot.max >= depot.pas &&
+  const planque = vue.heros.find(({ depot }) => !depot.refus && depot.max >= depot.pas &&
     depot.genres.some((g) => g.valeur === 'planque' && !g.refus));
-  const actif = vue?.heros.find((h) => h.restantes && h.pratiquer);
+  const actif = vue.heros.find((h) => h.restantes && h.pratiquer);
   if (actif?.pratiquer) return [
     'Confier une activité à ' + actif.nom,
     (actif.pratiquer.refus ?? 'Validez avec « ' + actif.pratiquer.libelle + ' », puis passez au héros suivant.') + perte,
@@ -131,7 +135,7 @@ function queteDeSemaine(s: Etat): [string, string] {
     'Mettre l’or à l’abri',
     'À la clôture, la compagnie perdra ' + formatMoney(or) + '. Pour ' + planque.nom + ', choisissez « Planquer » dans Dépôt, indiquez le montant en sous de cuivre et validez. Une cache peut être découverte.',
   ];
-  const prochain = vue?.heros.find((h) => h.restantes > 0);
+  const prochain = vue.heros.find((h) => h.restantes > 0);
   if (!prochain) return ['Clore la semaine', 'Les activités sont terminées. Clôturez l’interlude pour retrouver la carte.' + perte];
   const relais: string = RELAIS_DU_COMPTOIR;
   const bati = lieuDuGroupe(s)?.services?.some((sv) => sv.kind.id === relais);
@@ -156,8 +160,11 @@ export function cycle(o: PartieDeLHote): Cycle {
   const libres = !fenetre && !s.battle && s.mode === 'exploration';
   const actions = libres ? commandes(o, s, comptoir) : [];
   const ici = lieuDuGroupe(s);
+  // L’établissement dure au-delà de la victoire. En expédition, le titre guide de nouveau le joueur.
+  const annoncer = etablie && ici?.id === COLONIE && !s.travelPlan && !s.travelRecap &&
+    (libres || fenetre === 'interlude');
   const etape = (objectif: string, aide: string): Cycle => ({
-    objectif: etablie ? 'Victoire · Colonie établie' : objectif,
+    objectif: annoncer ? 'Victoire · Colonie établie' : objectif,
     aide: (comptoir?.colonie?.ruine ? 'La colonie sera détruite au prochain interlude si la menace subsiste. ' : '') + aide,
     issue: etablie ? 'victoire' : null, commandes: actions,
   });
@@ -205,10 +212,10 @@ export function cycle(o: PartieDeLHote): Cycle {
     const releve = actions.find((a) => a.id.startsWith('recruter/'));
     return etape('Reconstituer la compagnie', releve?.refus ?? 'Au relais, choisissez un rôle pour remplacer un compagnon mort.');
   }
-  if (etablie) return etape('Poursuivre les expéditions', 'Taille 2 et Richesse 2 atteintes. Les routes restent ouvertes.');
+  if (etablie) return etape('Poursuivre les expéditions', 'Taille 2 et Richesse 2 atteintes. Ouvrez la carte pour poursuivre les expéditions avec cette compagnie.');
   const site = s.worldMap?.places.find((p) => p.site && actions.some((a) => a.destination === p.id && !a.refus));
   if (site && !Object.keys(s.sitesVisites).length) return etape('Partir en expédition', 'Ouvrez la carte et choisissez un site, par exemple ' + site.label + '. Sélectionnez un trajet pour partir.');
-  const taille = (comptoir?.taille ?? 0) < 2 ? ' Bâtissez cinq structures pour atteindre Taille 2.' : '';
+  const taille = (comptoir?.taille ?? 0) < 2 ? ' Il faut cinq structures au total pour atteindre Taille 2.' : '';
   const richesse = (comptoir?.richesse ?? 0) < 2
     ? ' Pour atteindre Richesse 2, comptez trois ports, monuments ou lieux de divertissement au total, ou deux avec un mécène.' : '';
   return etape('Partir en expédition', 'Choisissez un site sur la carte.' + taille + richesse);

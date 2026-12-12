@@ -1,24 +1,22 @@
 /* La barre du tour vit au pied du plateau. Les fenêtres et le récit prennent la main à leur tour. MyEdO/game#5209 */
-.combat-ecran:has(.barre-du-tour) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(260px, 1fr) auto; }
-.combat-ecran:has(.barre-du-tour) > :is(.champ-de-bataille, .ronds-du-zoom) { grid-area: 2 / 1; }
-.combat-ecran:has(.barre-du-tour) > .tour { position: absolute; clip-path: inset(100%); pointer-events: none; }
-.combat-ecran:has(.barre-du-tour) > .main { contain: none; overflow: visible; grid-area: 3 / 1; z-index: 4; }
-.combat-ecran:has(.barre-du-tour) .ordre { flex-wrap: nowrap; overflow-x: auto; padding: 6px; justify-content: safe center; }
-.combat-ecran:has(.barre-du-tour) .combat-pied { display: contents; }
-.combat-ecran:has(.barre-du-tour) .rang-heros.vivant { position: absolute; left: 14px; bottom: 190px; max-height: calc(100% - 340px); width: 150px; flex-direction: column; overflow: auto; }
-.combat-ecran:has(.barre-du-tour) .rang-heros.vivant > .rang { flex: none; }
-.combat-ecran:has(.barre-du-tour) .panneau-journal { position: absolute; right: 12px; top: 130px; width: min(320px, 30vw); z-index: 3; }
-.combat-ecran:has(.barre-du-tour) .panneau-journal:not(.ouvert) { width: 52px; height: 46px; }
-.combat-ecran:has(.barre-du-tour) .panneau-journal:not(.ouvert) .journal { display: none; }
 .barre-du-tour { position: relative; margin: auto; width: min(100%, 1090px); }
 .barre-du-tour [data-zone="combat.offres"] { display: flex; align-items: center; gap: 20px; }
 .barre-du-tour #fin { position: static; flex: none; }
 .barre-du-tour .socle-du-tour { flex: 1; min-width: 0; }
-.barre-du-tour .socle-du-tour > .fond { display: grid; grid-template-columns: minmax(300px, 1fr) 135px minmax(310px, 1.35fr); gap: 10px; padding: 10px 16px; overflow: visible; }
+.barre-du-tour .socle-du-tour > .fond { display: grid; grid-template-columns: minmax(300px, 1fr) 164px minmax(310px, 1.35fr); gap: 10px; padding: 10px 16px; overflow: visible; }
 .barre-du-tour [data-zone="combat.actif"] { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; text-align: center; }
-.barre-du-tour [data-zone="combat.actif"] .portrait { width: 70px; height: 87px; }
+.barre-du-tour [data-zone="combat.actif"] .portrait { width: 87px; height: 109px; margin-top: -56px; margin-bottom: 5px; }
+.barre-du-tour [data-zone="combat.actif"] .mesure { margin-top: 6px; text-align: left; gap: 3px 8px; }
+.barre-du-tour [data-zone="combat.actif"] .gothique { font-size: 18px; }
 .barre-du-tour [data-zone="combat.rapides"] { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding-top: 6px; }
-.etat-du-tour { font-size: 13px; }
+.etat-du-tour { font-size: 15px; align-self: center; }
+.barre-du-tour [data-zone="combat.rapides"]:empty { display: none; }
+.barre-du-tour .etat-du-tour > .pas-du-tour { margin-bottom: 10px; }
+.barre-du-tour .etat-du-tour > .etiquette { margin: 2px; }
+.barre-du-tour .actions-du-tour .rubrique, .gestes-du-tour summary { font: bold 17px "Fell SC", serif; }
+.barre-du-tour .actions-du-tour > div > .plaque { flex: 1 1 0; min-height: 42px; }
+.barre-du-tour .actions-du-tour > div > .plaque > div { font-size: 16px; }
+.barre-du-tour .actions-du-tour { align-self: center; }
 .pas-du-tour { display: flex; align-items: center; gap: 8px; }
 .raccourci { position: relative; }
 .raccourci > span { position: absolute; z-index: 1; pointer-events: none; left: 1px; top: -4px; color: var(--or); font-size: 10px; }
@@ -35,33 +33,19 @@
 .gestes-du-tour .plaque { margin: 2px; }
 .avis-du-tour > :not(:empty) { text-align: center; }
 .raccourci [aria-pressed=true] { outline: 2px solid var(--or); }
-@media (min-width: 960px) {
-  .combat-ecran:has(.barre-du-tour) > .champ-de-bataille { margin-left: 154px; }
-  .combat-ecran:has(.barre-du-tour) .vivant .portrait { width: 36px; height: 45px; }
-  .combat-ecran:has(.barre-du-tour) .vivant .nom-propre { white-space: normal; font-size: 15px; line-height: 1.05; }
-  .combat-ecran:has(.barre-du-tour) .vivant .mesure .rub { visibility: hidden; }
-  .combat-ecran:has(.barre-du-tour) .vivant .mesure { row-gap: 2px; }
-}
 @media (max-width: 959px) {
-  .combat-ecran:has(.barre-du-tour) .combat-tete { gap: 5px; }
-  .combat-ecran:has(.barre-du-tour) .combat-tete .de-titre { width: 100%; }
-  .combat-ecran:has(.barre-du-tour) .ordre { margin: 0; }
-  .combat-ecran:has(.barre-du-tour) .de-titre .fond { padding-block: 4px; }
-  .combat-ecran:has(.barre-du-tour) .de-titre .n { font-size: 22px; line-height: 28px; }
-  .combat-ecran:has(.barre-du-tour) .combat-tete .plaque > div { padding: 0 6px; font-size: 12px; }
-  .combat-ecran:has(.barre-du-tour) .vitesse .plaque { min-width: 32px; }
-  .combat-ecran:has(.barre-du-tour) .combat-tete { grid-area: 1 / 1; }
-  .combat-ecran:has(.barre-du-tour) .ordre .portrait { width: 30px; height: 38px; }
-  .combat-ecran:has(.barre-du-tour) .rang-heros.vivant > .rang { min-width: 220px; }
-  .combat-ecran:has(.barre-du-tour) .rang-heros.vivant { position: static; width: auto; max-width: 100%; max-height: none; flex-direction: row; }
-  .combat-ecran:has(.barre-du-tour) .panneau-journal { top: 40%; width: 85vw; }
   .barre-du-tour [data-zone="combat.offres"] { flex-wrap: wrap; gap: 6px; justify-content: center; }
-  .barre-du-tour .socle-du-tour > .fond { grid-template-columns: minmax(0, 1fr); }
+  .barre-du-tour .socle-du-tour > .fond { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 10px; }
+  .barre-du-tour .actions-du-tour > div > .plaque > div { font-size: 13px; }
+  .barre-du-tour .actions-du-tour > div > .plaque { min-height: 34px; }
+  .barre-du-tour .etat-du-tour .pas-du-tour { margin-bottom: 2px; }
+  .barre-du-tour .actions-du-tour > div { margin-top: 6px; }
+  .barre-du-tour .actions-du-tour .rubrique, .gestes-du-tour summary { font-size: 14px; }
   .barre-du-tour .socle-du-tour { flex: 1 0 100%; }
   .barre-du-tour [data-zone="combat.actif"] { grid-row: 1; flex-direction: row; gap: 6px; }
-  .barre-du-tour [data-zone="combat.actif"] .portrait { width: 34px; height: 42px; }
+  .barre-du-tour [data-zone="combat.actif"] .portrait { width: 49px; height: 61px; margin: 0; }
   .barre-du-tour [data-zone="combat.offres"] { position: relative; }
-  .barre-du-tour [data-zone="combat.actif"] { padding-right: 88px; }
+  .barre-du-tour [data-zone="combat.actif"] { padding-right: 88px; text-align: left; justify-content: flex-start; }
   .barre-du-tour #fin { position: absolute; inset: 9px 10px auto auto !important; width: 84px !important; height: auto !important; gap: 0; }
   .barre-du-tour #fin .bouton-rond { width: 44px; height: 44px; padding: 2px; }
   .barre-du-tour #fin svg { width: 23px; height: 23px; }
@@ -71,7 +55,7 @@
 /* Le socle sans main des pas animés cède sa place à la décision du joueur. */
 .combat-ecran > .attente-du-tour:empty,
 .combat-ecran > .main:empty:has(+ .attente-du-tour:not(:empty)) { display: none; }
-.combat-ecran > .attente-du-tour { grid-area: 3 / 1; pointer-events: none; }
+
 .attente-du-tour .socle-du-tour > .fond { align-items: center; }
 .attente-du-tour .actions-du-tour { text-align: center; font-style: italic; }
 
@@ -102,9 +86,6 @@
 .fenetre-du-tour .duel [data-place="fenetre/droite"] .camp-du-jet { direction: rtl; text-align: right; }
 .fenetre-du-tour .duel [data-place="fenetre/droite"] .camp-du-jet > * { direction: ltr; }
 .fenetre-du-tour .duel [data-place="fenetre/droite"] .des-du-jet { justify-content: flex-end; }
-@media (min-width: 960px) {
-  .combat-ecran:has(.fenetre-du-tour) .rang-heros.vivant { bottom: 238px; max-height: calc(100% - 370px); }
-}
 @media (max-width: 1119px) {
   .fenetre-du-tour { flex-direction: column; gap: 4px; }
   .fenetre-du-tour > [data-zone]:not([data-zone="combat.offres"]) { flex-basis: auto; }
@@ -210,3 +191,9 @@
   .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])) > [data-place="fenetre/centre"] { border-right:0; }
   .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/centre"])) > [data-place="fenetre/gauche"] { grid-column:1/3; justify-self:center; }
 }
+
+/* Les enjeux se partagent la largeur disponible au centre du duel. */
+.fenetre-du-tour [data-zone="fenetre.corps"]:has(> [data-enjeu]) { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
+.fenetre-du-tour [data-zone="fenetre.corps"]:has(> [data-enjeu]) > :not([data-enjeu]) { flex-basis:100%; }
+.fenetre-du-tour [data-enjeu] .etiquette { white-space:normal; }
+.fenetre-du-tour [data-zone="fenetre.corps"] del { color:var(--sang); }

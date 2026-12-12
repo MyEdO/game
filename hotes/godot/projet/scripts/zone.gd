@@ -35,6 +35,9 @@ signal geste(jeu: Dictionary)
 @export var pied := false
 ## Sans initialiseur : l'export Web de Godot 4.7 perd la valeur posée d'un `PackedStringArray` initialisé par `[]`.
 @export var ids: PackedStringArray
+## Dans les éléments retenus par ids, un seul à ce rang, en ordre de source. -1 les garde tous.
+## Deux zones peuvent ainsi séparer les deux camps sans déduire le camp du joueur du rôle du jet.
+@export var rang := -1
 ## La forme d'un type d'élément dans cette zone, `<type>:<forme>` : le composant `res://composants/<forme>.tscn` ;
 ## `<type>.<ton>:<forme>`, celle d'un élément de ce type à ce ton, qui prime.
 @export var formes: PackedStringArray
@@ -185,7 +188,8 @@ static func montrer_toutes(zones: Array[Zone], sources: Dictionary) -> void:
 static func elements_de(zones: Array[Zone], zone: Zone, sources: Dictionary) -> Array:
 	var elements: Array = sources.get(zone.source, [])
 	if not zone.ids.is_empty():
-		return elements.filter(func(e: Dictionary) -> bool: return Zone._nomme(zone.ids, e.id))
+		var retenus := elements.filter(func(e: Dictionary) -> bool: return Zone._nomme(zone.ids, e.id))
+		return retenus if zone.rang < 0 else retenus.slice(zone.rang, zone.rang + 1)
 	var nommes := PackedStringArray()
 	for autre in zones:
 		if autre.source == zone.source:

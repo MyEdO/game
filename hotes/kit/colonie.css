@@ -22,12 +22,6 @@
 .tableau-colonie .colons .carte { width:100%; min-width:0; }
 .tableau-colonie .champ { display:block; margin-top:12px; }
 .tableau-colonie .champ input { max-width:110px; }
-.coin-de-partie { position:absolute; right:8px; top:8px; z-index:12; }
-#menu-de-partie { width:min(340px,100%); background:none; border:none; padding:38px 12px 20px; box-sizing:border-box; margin:auto; }
-#menu-de-partie::backdrop { background:rgba(12,7,3,.78); }
-.choix-de-partie { display:grid; gap:12px; padding:12px 2px; }
-.choix-de-partie a { color:var(--ivoire); text-align:center; padding:8px; }
-.choix-de-partie .plaque { width:100%; }
 .etape-comptoir { display:grid; grid-template-columns:minmax(0, 760px); justify-content:center; gap:30px 16px; }
 .etape-comptoir.au-comptoir { grid-template-columns:minmax(0, 1.4fr) minmax(340px,1fr); align-items:start; }
 .decision { display:grid; gap:34px; min-width:0; margin-bottom:24px; }

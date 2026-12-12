@@ -26,6 +26,7 @@ import type { EffetDuChoix, PorteeDuReglage } from './reglagesDuJet';
 import type { Reglage } from './reglages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Jeu } from './etat';
+import type { TexteLibre } from '../data/schemas/grammaire/ref';
 
 /** Le verbe qui choisit dans une fenêtre (`ActionsDuNoyau.fenetreChoisir`). */
 export const VERBE_DE_CHOIX = 'fenetreChoisir' as const satisfies keyof VerbeDeChoix;
@@ -212,6 +213,8 @@ export interface ChoixDesFenetres {
   creation: {
     /** Un geste offert du brouillon en cours (`gestesOfferts`). #6048 */
     jouer: IdDeGesteDeCreation;
+    /** Nom libre du héros. LDB 05 l.701-768 */
+    renommer: TexteLibre;
   };
   finDeSeance: {
     /** LDB 05 l.837 */
@@ -319,7 +322,7 @@ export const CHOIX_DES_FENETRES = {
   port: marche,
   marcheDeTerre: marche,
   ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde },
-  creation: { jouer: reprenable },
+  creation: { jouer: reprenable, renommer: reprenable },
   finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleProgres: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };
 

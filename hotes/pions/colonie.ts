@@ -76,7 +76,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
       racine.querySelector('.vue')!.insertAdjacentHTML('afterend', outilsDuComptoir());
       const contenu = { ...zones, 'journal.lignes': lieu ? lignes : [], 'groupe.gestes': [] };
       const fond = etat.interlude && !panneau ? domainesDeLaPartie(etat).find((d) => d.ici && d.colonie) : undefined;
-      return lieu ? afficher({ type: 'lieu', zones: contenu, colonie: fond, refus })
+      return lieu ? afficher({ type: 'lieu', zones: contenu, colonie: fond, consigne: { objectif, aide }, refus })
         : afficher({ type: 'panneau', disposition, zones: contenu, refus, etape: { fond } });
     }
     const { zones } = vue(o, panneau, () => null, true);

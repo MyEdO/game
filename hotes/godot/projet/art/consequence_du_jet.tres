@@ -1,0 +1,10 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[ext_resource type="FontVariation" path="res://art/police_a_empattements.tres" id="3_corps"]
+[ext_resource type="FontVariation" path="res://art/police_des_rubriques.tres" id="4_fort"]
+
+[resource]
+RichTextLabel/fonts/normal_font = ExtResource("3_corps")
+RichTextLabel/fonts/bold_font = ExtResource("4_fort")
+RichTextLabel/font_sizes/normal_font_size = 15
+RichTextLabel/font_sizes/bold_font_size = 16

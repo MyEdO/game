@@ -2,7 +2,7 @@
 // franchir les salles en utilisant les sacs, rentrer. Chaque geste doit être visible, cliquable, et son effet constaté.
 // Usage : node projets/roguelite/recette/partie.mjs <dossier-des-captures> <partie-fixe.json>
 import {
-  CAPTURES,
+  passer, CAPTURES,
   enSous,
   erreurs,
   geste,
@@ -217,7 +217,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
         revu = true;
         await p.click('.carton [data-a="revoir"]');
         constater(await p.isVisible('#combat') && !(await p.$('#combat .main')), '« Revoir le combat » rouvre l’écran du combat en source figée');
-        await p.waitForTimeout(400); await p.click('#combat [data-v="0"]'); await p.click(GESTE_DU_RECIT);
+        await p.waitForTimeout(400); await passer(p); await p.click(GESTE_DU_RECIT);
         constater(await p.isVisible('.carton [data-a="fermer"]'), 'revoir le combat rend le carton');
       }
     }

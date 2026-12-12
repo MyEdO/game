@@ -7,7 +7,10 @@
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
-import { installerLaPage, racineDeLaPage } from './page';
+import { joueurDeCampagne } from './joueurDeCampagne';
+import type { JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import type { Stockage } from '../../src/lib/stockage';
+import { installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { cadre, esc, plaque } from '../kit/kit';
 import { glose } from '../kit/textes';
 import { ligneDeListe, puce } from '../kit/listes';
@@ -117,14 +120,15 @@ interface Campagne {
   partie: PartieDeCampagne;
   titre: string;
   adresse: string;
+  joueur?: JeuQuiRelitSesSauvegardes;
 }
 
 /** Le module de la campagne se charge dans les deux fils. Le même lancement monte la page dans le navigateur
  *  et sert les demandes de la partie dans le fil de fond. Importer la configuration ne lance aucun des deux. */
-export function pageDeCampagne({ partie, titre, adresse }: Campagne): (page?: HTMLElement) => void {
-  return (page) => {
-    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), partie, titre, adresse);
-    const servir = servirLaPartie(partie);
+export function pageDeCampagne(config: Campagne) {
+  return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE) => {
+    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage);
+    const servir = servirLaPartie(config.partie);
     addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => postMessage(servir(data)));
   };
 }
@@ -134,10 +138,10 @@ export function pageDeCampagne({ partie, titre, adresse }: Campagne): (page?: HT
  *  rechargement, comme les rencontres jouées et la chronique. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, partie: PartieDeCampagne, titre: string, adresse: string): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur }: Campagne, stockage: Stockage | null): void {
   page.classList.add('page-de-campagne');
   page.innerHTML = '<div class="monde"></div><div class="combat" hidden></div>';
-  installerLaPage();
+  const poser = installerLaPage();
   const racine = page.querySelector<HTMLElement>('.monde')!;
   const combat = page.querySelector<HTMLElement>('.combat')!;
   const combats: IssueDuCombat[] = [];
@@ -155,6 +159,9 @@ function demarrerLaPageDeCampagne(page: HTMLElement, partie: PartieDeCampagne, t
     racine.removeAttribute('aria-busy');
     combats.push(...rendu.combats);
     dernier = rendu.modele;
+    if (joueur) for (const p of dernier.panneaux) {
+      if (typeof p.contenu !== 'string') p.contenu.joueur = true;
+    }
     if (!ecran) {
       ecran = ouvrirLEcranDeLaCarte(racine, modele);
       return;
@@ -187,8 +194,26 @@ function demarrerLaPageDeCampagne(page: HTMLElement, partie: PartieDeCampagne, t
     }
   };
   demander({ ouvrir: titre });
+  const jouer = joueur && joueurDeCampagne(partie, joueur, stockage, poser);
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
+    const ici = cible.closest<HTMLElement>('[data-jouer-ici]');
+    if (ici && jouer && !enCours && !racine.hidden) {
+      const theme = page.dataset.theme;
+      const section = document.createElement('section');
+      section.className = 'joueur-de-campagne';
+      page.append(section);
+      page.dataset.theme = 'gestion';
+      racine.hidden = true;
+      return jouer(section, ici.dataset.jouerIci!, ici.dataset.nomDepart!, () => {
+        section.remove();
+        if (theme) page.dataset.theme = theme;
+        else delete page.dataset.theme;
+        racine.hidden = false;
+        ecran?.redessiner();
+        racine.querySelector<HTMLElement>('[data-jouer-ici]')?.focus();
+      });
+    }
     if (cible.closest('[data-recommencer]')) {
       if (ecran) return location.reload();
       interrompue = false;

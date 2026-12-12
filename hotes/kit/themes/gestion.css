@@ -24,8 +24,13 @@ main[data-theme="gestion"] .vue:has(> .coin-de-partie) { grid-template-columns: 
 .vue > .compagnie { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); gap: 34px 22px; align-items: start; }
 .etapes { display: grid; gap: 34px; min-width: 0; }
 .preparation { display: grid; gap: 14px; }
-.preparation .cadence [data-element="choix"], .comptes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.preparation .cadence [data-element="choix"] > :first-child { flex-basis: 100%; }
+.preparation .formation summary { cursor: pointer; font: 17px "Fell SC", serif; color: var(--or); padding: 4px 0; }
+.preparation .formation > div {
+  display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 8px; align-items: center;
+  padding: 6px 2px; border-bottom: 1px solid var(--filet-or); font: 16px/1.05 "Fell", serif; color: var(--creme); overflow-wrap: anywhere;
+}
+.preparation .formation .segments > button { padding: 5px 7px; min-height: 32px; letter-spacing: .3px; }
+.comptes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .comptes { justify-content: space-between; }
 .renforts { display: flex; justify-content: end; }
 .vue :is(.effectif, .recrutement) .rang { flex-wrap: wrap; row-gap: 6px; margin-block: 10px; padding-block: 6px; border-bottom: 1px solid var(--trait-encre); }

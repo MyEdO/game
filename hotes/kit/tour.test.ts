@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // MyEdO/game#5236, #5742, #5209
 import { describe, expect, it } from 'vitest';
-import { bouton, choix, ligne, puce, type Bouton, type Jet, type Ligne } from '../../src/hote/elements';
+import { bouton, choix, jauge, ligne, puce, type Bouton, type Jet, type Ligne } from '../../src/hote/elements';
 import { CADRES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
-import { attenteDuTour, fenetreDeCombat } from './tour';
+import { attenteDuTour, barreDuTour, fenetreDeCombat } from './tour';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i data-portrait="${id}"></i>`,
@@ -32,6 +32,19 @@ function poser(html: string) {
 }
 
 describe('la fenêtre de combat du kit', () => {
+  it('le socle garde les blessures du personnage actif même avec les raccourcis', () => {
+    const mira = { type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] } as const;
+    const page = poser(barreDuTour({
+      'combat.actif': [{ ...mira, elements: [{ type: 'portrait', id: 'portrait', combattant: 'mira' }] }],
+      'combat.ordre': [{ ...mira, id: 'ordre/mira', ton: 'alerte', elements: [jauge('blessures', 'Blessures', [9, 14])] }],
+      'combat.rapides': [geste],
+    }, dessins));
+    const actif = page.querySelector('[data-zone="combat.actif"]')!;
+    expect(actif.textContent).toContain('Blessures');
+    expect(actif.textContent).toContain('9 / 14');
+    expect(actif.querySelector('.mesure')).not.toBeNull();
+  });
+
   it('porte chaque jet du duel dans son camp, les réglages au centre et les gestes jouables au pied', () => {
     const adverse: Jet = { ...jet, id: 'defense', combattant: 'kurt', qui: 'Kurt', resultat: '05' };
     const page = poser(monterLeGabarit('fenetreDeCombat', { ...zones, 'fenetre.corps': [jet, adverse] }, dessins));

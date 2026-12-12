@@ -58,8 +58,11 @@ try {
       if (await p.locator(jusqua).count()) return;
       const gestes = p.locator('.vue :is([data-zone="fenetre.gestes"],[data-zone="groupe.heros"]) [data-jeu]:visible:enabled:not([data-id^="fiche/"])');
       const arme = gestes.and(p.locator('.armee'));
-      assert.ok(await gestes.count(), (await vue()).slice(0, 380));
-      await (await arme.count() ? arme : gestes).first().click();
+      // En Déforestation, répondre au double quart et à la conduite des bûcherons avant de lancer les dés.
+      const options = p.locator('.vue [data-zone="fenetre.reglages"] [data-jeu]:visible:enabled:not([aria-pressed=true])');
+      const suivant = await arme.count() ? arme : await gestes.count() ? gestes : options;
+      if (!await suivant.count()) assert.fail((await vue()).slice(0, 380));
+      await suivant.first().click();
     }
     assert.fail(await vue());
   };
@@ -69,9 +72,28 @@ try {
     await clic(`[data-lieu-cotier="${lieu}"]`);
     await commande('depart/');
   };
-  try {
-    await p.locator('[data-graine]').fill('7');
+  const activites = '[data-service="activites"]:visible';
+  const fonder = async (graine) => {
+    await p.locator('[data-graine]').fill(String(graine));
     await clic('[data-colonie=fonder]');
+  };
+  const recommencer = async (graine) => {
+    await clic('[popovertarget="menu-de-partie"]');
+    await clic('#menu-de-partie [data-colonie=nouvelle]');
+    await fonder(graine);
+    await avancer(activites);
+  };
+  const travailler = async (rang, nom, batiment) => {
+    await p.locator('.habitant[data-membre-du-lieu]').nth(rang).click();
+    await clic('[data-service=activites]');
+    await p.locator('[data-id^="activite/"]:visible').filter({ hasText: nom }).click();
+    if (batiment) await p.locator('[data-id^="batiment/"]:visible').filter({ hasText: batiment }).click();
+    await clic('[data-id=pratiquer]:enabled');
+    await avancer(activites);
+  };
+  const objectif = () => p.locator('h1').first().textContent();
+  try {
+    await fonder(7);
     await avancer('.interlude');
     await capture('semaine');
     await avancer();
@@ -107,7 +129,84 @@ try {
     await partir('colonie-de-lustrie');
     await avancer('.interlude');
     await capture('retour');
+    // L’interlude occupe tout l’écran. Revenir au comptoir avant d’ouvrir son menu.
+    await avancer();
     for (const nom of ['terre', 'nuit', 'recit', 'arrivee']) assert.ok(vues.has(nom), nom);
+
+    // #6509. Depuis la fondation, sans modifier la sauvegarde, les ressources ou le résultat des dés.
+    // Deux fermes, un port. Les deux coupes de bois financent les constructions avec le stock de départ.
+    await p.setViewportSize({ width: 1280, height: 800 });
+    await recommencer(86);
+    await travailler(0, 'Déforestation');
+    await travailler(1, 'Courtiser un mécène');
+    await avancer();
+    await partir('pyramides-des-lianes');
+    await avancer();
+    await commande('entrerAuSite');
+    await avancer();
+    await commande('fouille/excaver-la-pyramide/');
+    await avancer();
+    if (await p.locator('[data-commande^="fouille/fuir-la-patrouille/"]:enabled').count()) {
+      await commande('fouille/fuir-la-patrouille/');
+      await avancer();
+    }
+    await commande('quitterLeSite');
+    await avancer();
+    await partir('swamp-town');
+    await avancer();
+    await commande('boutique/');
+    await clic('[data-negoce^="vente/"]');
+    const ornements = p.getByRole('button', { name: /Ajouter.*Ornements d’or/ });
+    await ornements.click();
+    const compte = p.locator('.compte');
+    assert.match(await compte.innerText(), /Vendre le lot · 9 CO/);
+    await capture('vente-butin');
+    await clic('[data-id="vendre"]:enabled');
+    assert.match(await compte.innerText(), /Bourse\s+9 CO 2\/2/);
+    assert.equal(await ornements.count(), 0);
+    await clic('[data-id="fenetreFermer@marchand"]');
+    await avancer();
+    await partir('colonie-de-lustrie');
+    await avancer(activites);
+    await travailler(2, 'Déforestation');
+    await travailler(0, /^Construction$/, 'Fortification');
+    assert.doesNotMatch(await objectif(), /Victoire/);
+    await travailler(1, /^Construction$/, 'Lieu de divertissement');
+    const victoire = 'Victoire · Colonie établie';
+    assert.equal(await objectif(), victoire);
+    await avancer();
+    await capture('victoire');
+    await p.reload();
+    await p.locator('.tableau-colonie [data-colonie=carte]').first().waitFor();
+    assert.equal(await objectif(), victoire);
+    assert.match(await vue(), /Taille\s+2\s+Richesse\s+2/);
+    await partir('swamp-town');
+    await avancer();
+    assert.equal(await objectif(), 'Faire commerce');
+
+    // Lustria 87 l.15. La ruine menace dès le tirage, mais la compagnie peut partir avant la destruction.
+    await recommencer(37);
+    const menace = p.locator('.interlude .services .glose').filter({ hasText: 'La colonie sera détruite au prochain interlude' });
+    assert.ok(await menace.isVisible());
+    assert.ok(await menace.evaluate((e) => {
+      const { x, y, width, height } = e.getBoundingClientRect();
+      return e.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    }));
+    await avancer();
+    await partir('swamp-town');
+    await avancer();
+    await partir('colonie-de-lustrie');
+    const nouvelle = '.tableau-colonie [data-colonie="nouvelle"]';
+    await avancer(nouvelle + ':visible');
+    const defaite = 'Défaite · La colonie est détruite';
+    assert.equal(await objectif(), defaite);
+    await capture('ruine');
+    await p.reload();
+    await p.locator(nouvelle).waitFor();
+    assert.equal(await objectif(), defaite);
+    assert.equal(await p.locator('[data-commande]').count(), 0);
+    await clic(nouvelle);
+    await p.locator('[data-graine]').waitFor();
     assert.deepEqual(erreurs, []);
   } catch (e) {
     console.error((await vue()).slice(0, 480), erreurs);

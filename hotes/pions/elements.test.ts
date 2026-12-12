@@ -238,6 +238,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const e = ecran(o);
     /** Les éléments posés à même le corps de la page. */
     const corps = () => [...e.racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] > [data-element]')];
+    const nom = 'Eva <de la Lune> & Étoiles';
     const libre = (b: HTMLElement) => !b.hasAttribute('disabled') && b.getAttribute('aria-pressed') !== 'true';
     const valeurs = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('button[data-jeu]')];
     const choix = () => corps().filter((c) => c.dataset.element === 'choix' || c.dataset.element === 'liste');
@@ -249,7 +250,20 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     };
     e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="groupe.gestes"] [data-id="creation"]'));
     for (let page = 0; page < 12 && suivante(); page++) {
-      for (const id of ['tirage', 'defaut', 'bourse', 'nom', 'physique']) {
+      const formulaire = corps().find((c) => c.dataset.id === 'nomDuHeros');
+      if (formulaire) {
+        const champ = formulaire.querySelector<HTMLInputElement>('[data-saisie="saisieTexte"] input')!;
+        expect(champ.value).toBe('');
+        champ.value = 'Eva';
+        e.cliquer(formulaire.querySelector<HTMLElement>('[data-a="formulaire"]'));
+        const reprise = corps().find((c) => c.dataset.id === 'nomDuHeros')!;
+        const saisie = reprise.querySelector<HTMLInputElement>('[data-saisie="saisieTexte"] input')!;
+        expect(saisie.value).toBe('Eva');
+        saisie.value = nom;
+        expect(reprise.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))).toBe(false);
+        expect(o.partie.etat().creation?.brouillon.label).toBe(nom);
+      }
+      for (const id of ['tirage', 'defaut', 'bourse', 'physique']) {
         const tirage = corps().find((c) => c.dataset.element === 'bouton' && c.dataset.id === id && !c.hasAttribute('disabled'));
         if (tirage) e.cliquer(tirage);
         e.viderLesFenetres();
@@ -263,6 +277,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     }
     e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="creation.gestes"] [data-id="engager"]:not([disabled])'));
     expect(o.partie.etat().party).toHaveLength(2);
+    expect(o.partie.etat().party.map(h => h.label)).toContain(nom);
     expect(e.panneau()).toBeNull();
   });
 

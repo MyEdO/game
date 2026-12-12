@@ -425,6 +425,11 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   const article = s.vue.zones['fenetre.corps'].filter((e): e is Entite => e.id.startsWith('etal/')).flatMap((f) => f.elements as Bouton[]).find((b) => !b.refus)!;
   s = voyage.jouer('jouer', article.jeu);
   figer(voyage, 'echoppe-panier', 'échoppe : un article au panier, son total à payer', s);
+  const marchander = s.vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix' && e.id.endsWith('#marchander'))!;
+  s = voyage.jouer('jouer', marchander.valeurs.find((b) => !b.refus && b.id.endsWith('/"achat"'))!.jeu);
+  figer(voyage, 'marchandage-avant-le-de', 'marchandage : les deux camps et les enjeux avant le dé', s);
+  s = voyage.jouer('jouer', focus(s));
+  figer(voyage, 'marchandage', 'marchandage : les deux dés et le verdict', s);
   voyage.fermer();
 
   const fluvial = unPont([]);

@@ -35,6 +35,37 @@ try {
       await page.locator('[data-resultats] [data-domaine]:visible').first().click()
       await page.locator('[data-fiche-domaine]').waitFor()
       await capturer(registre)
+      if (registre === 'lieux') {
+        const fil = page.workers()[0]
+        const joueur = page.locator('.joueur-de-campagne')
+        const clic = (sel) => joueur.locator(sel).first().click()
+        await page.locator('[data-jouer-ici]').click()
+        assert.ok(await page.locator('.monde').isHidden())
+        await clic('[data-jeu*="recruterLeHeros"]:enabled')
+        await capturer('groupe')
+        await clic('[data-geste=commencer]:enabled')
+        await clic('[data-jeu*="fenetreFermer"]')
+        await clic('[data-interlude]')
+        for (let n = 0; n < 10 && !await joueur.locator('[data-service=activites]').count(); n++) {
+          const activites = '.interlude [data-id="fenetreValider@interlude"]'
+          if (await joueur.locator(activites).count()) {
+            await clic(activites)
+            continue
+          }
+          const valider = '[data-jeu*="jetValider"]:enabled'
+          await clic(await joueur.locator(valider).count() ? valider : '[data-jeu*="jetLancer"]:enabled')
+        }
+        await clic('[data-service=activites]')
+        assert.match(await joueur.locator('.services').innerText(), /Fonder une Entreprise/)
+        await capturer('activites')
+        await clic('[data-observer]')
+        assert.equal(page.workers()[0], fil)
+        assert.match(await cartouche.innerText(), /Tour 1/)
+        await page.locator('[data-jouer-ici]').click()
+        await clic('[data-reprendre]')
+        await joueur.locator('[data-service=activites]').waitFor()
+        await clic('[data-observer]')
+      }
       await page.locator('[data-registre]').click()
       assert.equal(await filtre.inputValue(), nom)
       await page.locator('[data-resultats] [data-domaine]:visible').first().click()

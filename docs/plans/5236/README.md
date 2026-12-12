@@ -23,13 +23,20 @@ Exemple complet de Chroniques, à côté du module de partie du projet.
 ```ts
 import { pageDeCampagne } from '../../hotes/pions/pageDeCampagne';
 import { partie } from './partie';
+import { contenu } from './contenu';
 
-export const demarrer = pageDeCampagne({ partie, titre: 'Le Reikland', adresse: import.meta.url });
+export const demarrer = pageDeCampagne({ partie, joueur: contenu, titre: 'Le Reikland', adresse: import.meta.url });
 
 if (import.meta.main) demarrer();
 ```
 
 Dans le script de construction du projet, passer à [construireUnePage](../../../scripts/web/construire-une-page.mjs) le dossier racine, la sortie, le module de façade, le point d’entrée, le titre et la clé de thème. La construction produit le document et ses feuilles de style. Le thème édition sert aussi à la recette de l’éditeur.
+
+### Jouer depuis une campagne
+
+Dans Chroniques et Ubersreik, ouvrir la fiche d’un lieu depuis la carte ou le registre. Choisir la partie joueur, recruter un personnage puis commencer. Le groupe démarre sur la carte initiale du projet. Les décisions du groupe ne modifient pas le monde en observation. Le retour à la carte conserve la chronique et le tour observé.
+
+La propriété facultative `joueur` apporte le contenu de la partie. Chaque projet conserve sa propre sauvegarde joueur. Reprendre cette partie pour retrouver le groupe et ses activités. Les possibilités de fondation et de développement dépendent du lieu et des ressources du groupe.
 
 ## Ajouter une vue
 

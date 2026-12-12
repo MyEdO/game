@@ -205,6 +205,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  compagnie (#5303), à gages selon `options` (#5236). */
   creerLaCompagnie: (label: TexteLibre, profil?: IdDeProfil, o?: OptionsDeCreationDeCompagnie) => void;
   engagerLeHeros: (membreId: IdDeMembre) => void;
+  /** Place un héros dans la formation d'entrée, ou retire la consigne (#4990). */
+  affecterAuRang: (heroId: IdDeHeros, rang: 'devant' | 'derriere' | null) => void;
   mettreEnReserve: (heroId: IdDeHeros) => void;
   changerDeCompagnie: (herosPlaceId: IdDeHerosPlace, compagnie: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
   /** Lie un héros placé au patron dont il devient l'Homme de main, ou l'en délie (`null`) ; refusé et dit par

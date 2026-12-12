@@ -73,3 +73,8 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
   .ecran-de-la-carte .scene-fixe { grid-template-columns: minmax(0, 1fr) auto 120px; }
   .ecran-de-la-carte .de-titre .sous-titre { font-size: 11px; }
 }
+
+.page-de-campagne[data-theme="gestion"] { height: 100dvh; overflow-y: auto; }
+.joueur-de-campagne > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.joueur-de-campagne > header .glose { color: var(--ivoire); flex: 1 1 260px; }
+.joueur-de-campagne:has(.ecran-plein) > header { display: none; }

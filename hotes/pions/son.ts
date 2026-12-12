@@ -27,7 +27,10 @@ const dessins = () => dessinsDeLaPage(() => {
 });
 
 /** Les réglages du son, dans leur place (`data-son`) où `brancherLeSon` les joue. */
-export const dessinerLeSon = (): string => `<div class="reglages-du-son" data-son>${dessinerLesElements(elementsDuSon(), dessins())}</div>`;
+export function dessinerLeSon({ avecCoupure = true } = {}): string {
+  const elements = elementsDuSon().filter((e) => avecCoupure || e.id !== COUPURE);
+  return `<div class="reglages-du-son" data-son>${dessinerLesElements(elements, dessins())}</div>`;
+}
 
 /** La bascule de la coupure en une plaque : pressée quand le son est coupé, son jeu règle la coupure à l'inverse ;
  *  elle se joue dans une place `data-son`. */

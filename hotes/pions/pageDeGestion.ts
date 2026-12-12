@@ -2,9 +2,9 @@
 import { t } from '../../src/i18n';
 import type { ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Bouton, Jeu } from '../../src/hote/elements';
+import type { Bouton, Choix, Jeu } from '../../src/hote/elements';
 import { ajusterLaScene } from '../kit/ecran';
-import { bouton, brancherLesElements, dessinerLesElements, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
+import { bouton, brancherLesElements, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { cadre, esc, onglets } from '../kit/kit';
 import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commerce } from '../kit/commerce';
@@ -13,6 +13,7 @@ import { routeDeVoyage } from '../kit/route';
 import { bordDuNavire } from '../kit/bord';
 import { dossier } from '../kit/dossier';
 import { etapeDuComptoir } from '../kit/comptoir';
+import { segments } from '../kit/saisies';
 import { menuDePartie } from '../kit/menuDePartie';
 import { glose, rubrique } from '../kit/textes';
 import { ecranDeLaBande, type BandeAMontrer } from './bande';
@@ -25,15 +26,16 @@ type ZonesDuPanneau = Parameters<typeof dessinerLesZones>[0];
 
 type Vue = { refus: string | null } & (
   | { type: 'repos' }
-  | { type: 'gestion'; menu: Bouton; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
+  | { type: 'gestion'; menu?: Bouton; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes; confirmation: string }
-  | { type: 'lieu'; zones: ZonesDuPanneau; colonie?: import('../../src/hote/domaines').DomaineEnVue }
+  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: { objectif: string; aide: string }; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
   | { type: 'panneau'; disposition?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue } }
   | {
     type: 'onglets';
     ouvrir: Bouton;
     menu: Bouton;
     bataille: GesteDePage;
+    formation: { nom: string; rang: Choix }[];
     gestes: GesteDePage[];
     onglets: [string, string][];
     onglet: string;
@@ -42,8 +44,7 @@ type Vue = { refus: string | null } & (
 );
 
 /** Une seule installation des gestes et des survols pour toutes les vues de la page. */
-export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
-  const poserLaVue = installerLaPage();
+export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, poserLaVue = installerLaPage()) {
   racine.innerHTML = '<div class="vue"></div><div class="combat" hidden></div>';
   const cadence = document.createElement('div');
   cadence.className = 'cadence';
@@ -137,7 +138,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
         return poserLaVue(vue);
       }
       if (v.type === 'lieu') {
-        vue.innerHTML = monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection: { ...selection, colonie: v.colonie }, avis });
+        const consigne = v.consigne ? glose({ texte: '<strong>' + esc(v.consigne.objectif) + '</strong> · ' + esc(v.consigne.aide) }) : '';
+        vue.innerHTML = monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection: { ...selection, colonie: v.colonie }, avis: (v.retour ?? '') + avis + consigne });
         taille?.observe(vue.querySelector('.ecran-plein')!);
         return poserLaVue(vue, 720);
       }
@@ -157,9 +159,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
       }
       const compagnie = {
         titre: v.titre, raccourci: 'Commencez avec un chef et ses hommes. Vous pourrez modifier la bande avant de partir.',
-        aide: 'Créez votre chef, puis engagez vos hommes de main dans le registre.',
+        aide: v.aide ?? 'Créez votre chef, puis engagez vos hommes de main dans le registre.',
       };
-      vue.innerHTML = menuDePartie(bouton(v.menu, dessins), dessins) + message
+      vue.innerHTML = (v.menu ? menuDePartie(bouton(v.menu, dessins), dessins) : '') + message
         + monterLeGabarit('gestion', { ...v.zones, 'salon.sieges': [] }, dessins, { compagnie, geste: v.geste, raccourcis: v.raccourcis });
       return poserLaVue(vue);
     }
@@ -179,7 +181,14 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
     const equipe = cadre(`<div class="comptes">${comptes}</div><div data-zone="groupe.heros">${membres}</div>${recrutement}`,
       { classe: 'effectif', ruban: 'La bande', fond: 'parchemin' });
     const aide = v.bataille.refus ? glose({ texte: esc(v.bataille.refus), variante: 'avertissement' }) : '';
-    const combatSuivant = cadre(`<div class="preparation">${aide}${bouton(v.bataille, dessins, 'appel')}</div>`,
+    const deployee = vue.querySelector<HTMLDetailsElement>('.formation')?.open ?? window.innerWidth >= 900;
+    const rangs = v.formation.map(({ nom, rang }) => {
+      const options = segments(rang.valeurs.map((b, i) => [String(i), esc(b.libelle), b.refus]),
+        String(rang.valeurs.findIndex((b) => b.presse)), (cle) => gesteDuBouton(rang.valeurs[Number(cle)]));
+      return `<div data-element="choix" data-id="${esc(rang.id)}"><span>${esc(nom)}</span>${options}</div>`;
+    }).join('');
+    const formation = rangs ? `<details class="formation"${deployee ? ' open' : ''}><summary>${esc(v.formation[0].rang.libelle)}</summary>${rangs}</details>` : '';
+    const combatSuivant = cadre(`<div class="preparation">${formation}${aide}${bouton(v.bataille, dessins, 'appel')}</div>`,
       { fond: 'bois', ruban: 'Prochaine bataille' });
     const halte = cadre(`<div class="gestes">${v.gestes.map((g) => bouton(g, dessins, 'petite')).join('')}</div>`
       + (z['exploration.gestes'].length ? rubrique({ texte: 'Sur place' }) + dessinerLesElements(z['exploration.gestes'], dessins) : ''),
@@ -187,9 +196,11 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
     const journal = z['journal.lignes']?.length ? cadre(`<div data-zone="journal.lignes">${dessinerLesElements(z['journal.lignes'], dessins)}</div>`,
       { ruban: t('ecran.journal'), fond: 'parchemin' }) : '';
     const plan = `<div class="compagnie">${equipe}<div class="etapes">${combatSuivant}${halte}</div></div>`;
+    const menuOuvert = 'showPopover' in vue && vue.querySelector('#menu-de-partie')?.matches(':popover-open');
     vue.innerHTML = menu + navigation + message + panneaux + plan + journal;
     cadence.innerHTML = dessinerLaCadence(dessins);
-    vue.querySelector('.preparation')!.prepend(cadence);
+    vue.querySelector('.choix-de-partie')!.append(cadence);
+    if (menuOuvert) vue.querySelector<HTMLElement>('#menu-de-partie')!.showPopover();
     poserLaVue(vue);
   };
 

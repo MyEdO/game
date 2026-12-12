@@ -843,7 +843,7 @@ export function selectionDuLieu(s: EtatDeLEchoppe, heroId: string): SelectionDuJ
  *  fenêtre est influençable (Chance/Résilience) et le siège MJ la voit ; la continuation (avance de la
  *  journée + réassort visible/inline) vit ICI, keyée par `kind`. */
 const MERCHANT_RAGOT_KIND = 'marchand-ragot';
-const MERCHANT_BARGAIN_KIND = 'marchand-marchandage';
+export const MERCHANT_BARGAIN_KIND = 'marchand-marchandage';
 const MERCHANT_APPRAISE_KIND = 'marchand-evaluation';
 
 /** Continuation PARTAGÉE (jet réussi/raté OU absence de candidat au Ragot) : avance la journée (« journée

@@ -68,7 +68,6 @@ import {
   gestesDeLObjet,
   libelleDuDepot,
   porteurParId,
-  surUnePieceDArmure,
   membreParId,
   placeDuHeros,
   autresCarrieres,
@@ -425,10 +424,9 @@ const verdictDuTest = (reussi: boolean) => ({ verdict: t(reussi ? 'ecran.jet.reu
 /** Une rangée du duel, avec le détail de la cible quand elle est publiée. */
 function jetDuDuel(etat: Jeu, id: string, l: LigneDeTest, enPlus: readonly string[] = []): Jet {
   const element = jetDeLaLigne(etat, id, l);
-  if (l.etat === 'masque') return element;
+  if (l.etat === 'masque' || l.porteurHorsDeVue) return element;
   return {
     ...element,
-    modificateurs: puces(id, l.mods, l.modsDR, l.sources),
     detail: detailDuJet(l, enPlus),
   };
 }
@@ -517,7 +515,7 @@ function jetDeLaLigne(etat: Jeu, id: string, l: LigneDeJet): Jet {
     case 'test':
       if (l.etat === 'masque') return jet(id, { ...qui, libelle: l.test, resultat: t('ecran.jet.cache') });
       return jet(id, {
-        ...qui, ...(l.poste ? { poste: l.poste } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: puces(id, undefined, l.modsDR, l.sources),
+        ...qui, ...(l.poste ? { poste: l.poste } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: l.porteurHorsDeVue ? [] : puces(id, l.mods, l.modsDR, l.sources),
         ...(l.jet ? {
           resultat: String(l.jet.d100),
           dr: l.jet.dr === null || l.seuil ? null : t('ecran.jet.dr', { dr: avecSigne(l.jet.dr) }),
@@ -531,12 +529,78 @@ function jetDeLaLigne(etat: Jeu, id: string, l: LigneDeJet): Jet {
   }
 }
 
-const elementsDuJet = (etat: Jeu, j: JetEnVue, i: number): Element[] => [
-  ...puces(`jets/${i}`, undefined, j.modsDR),
-  ...j.lignes.map((l, k) => j.flux === 'defense' && l.genre === 'test' && l.id === 'defenseur' && l.etat === 'aJouer'
-    ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `jets/${i}/${k}`, l)),
-  ...(j.oppose ? [drNet(`jets/${i}/drNet`, j.oppose.drNet)] : []),
-];
+/** Les enjeux du négoce sont les variations du résolveur métier. Ni le libellé de l'étape
+ * ni la sélection qui restait ouverte derrière le jet ne déterminent le lot. */
+function termesDuJet(id: string, j: JetEnVue): Ligne[] {
+  const m = j.marchandage;
+  if (!m) return [];
+  const lignes: Ligne[] = [];
+  const lot = [m.lot, m.enc === undefined ? null : t('ecran.marche.enc', { enc: m.enc })].filter(Boolean).join(t('ecran.separateur'));
+  const estimation = !j.oppose && m.estimation ? t('ecran.jet.estimation', { prix: formatMoney(m.estimation) }) : '';
+  if (lot || estimation) lignes.push(ligne(`${id}/estimation`, [lot, estimation].filter(Boolean).join(t('ecran.separateur'))));
+  for (const [i, b] of (m.billets ?? []).entries()) {
+    const de = formatMoney(b.de);
+    const prix = b.vers && { de, vers: formatMoney(b.vers) };
+    const texte = t('ecran.jet.billet', { classe: b.classe, prix: prix ? t('ecran.jet.prix', prix) : de });
+    lignes.push({ ...ligne(`${id}/${prix ? 'consequence' : 'estimation'}/${i}`, texte), ...(prix && prix.de !== prix.vers ? { prix, libellePrix: b.classe } : {}) });
+    b.paliers.forEach((p, k) => lignes.push(ligne(`${id}/billet/${i}/${k}`, t('ecran.jet.palier', { seuil: p.seuil, prix: formatMoney(p.prix) }))));
+  }
+  for (const [i, e] of m.enjeux.entries()) {
+    const issue = e.issue === 'stupefiant' ? libelleDuStupefiant('reussite')
+      : 'seuil' in e ? t(`ecran.jet.${e.issue}`, { seuil: e.seuil }) : t(`ecran.jet.${e.issue}`);
+    const enPlus = e.issue === 'negociateur';
+    const pourcent = enPlus ? Math.abs(e.pourcent) : e.pourcent;
+    const texte = e.issue === 'mefiance' ? issue : t(enPlus ? 'ecran.jet.supplement' : 'ecran.jet.variation', { issue, pourcent: enPlus || !pourcent ? String(pourcent) : avecSigne(pourcent) });
+    const perte = e.issue === 'perdu' || 'seuil' in e;
+    const enjeu = { issue, pourcent, enPlus, ...('seuil' in e ? { seuil: e.seuil } : {}), ...(e.issue === 'mefiance' ? { mefiance: true } : {}) };
+    lignes.push({ ...ligne(`${id}/enjeu/${i}`, texte, perte ? 'echec' : 'reussite'), enjeu });
+  }
+  return lignes;
+}
+
+/** Le groupe est normalement la réponse. Quand son jet est figé et l'autre camp répond,
+ * sa place et le verdict restent ceux du groupe, sans permuter les rangées du noyau. */
+function elementsDuJet(etat: Jeu, j: JetEnVue, i: number): Element[] {
+  const id = `jets/${i}`;
+  const duel = j.flux === 'cascade' && j.sorte === 'oppose' && j.lignes.length === 2;
+  const heros = (l: LigneDeJet) => l.qui !== null && porteurParId(etat, l.qui)?.kind === 'heros';
+  const gauche = duel && heros(j.lignes[0]) && !heros(j.lignes[1]) ? 0 : 1;
+  const jets = j.lignes.map((l, k) => j.flux === 'defense' && l.genre === 'test' && l.id === 'defenseur' && l.etat === 'aJouer'
+    ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
+  if (duel && gauche === 1) jets.reverse();
+  if (j.marchandage) jets[0].marchandage = true;
+  const elements: Element[] = [...puces(id, undefined, j.modsDR), ...jets, ...termesDuJet(id, j)];
+  if (j.oppose) {
+    if (duel) {
+      const gagne = j.oppose.gagnante === gauche;
+      const nul = j.oppose.gagnante === null;
+      const texte = nul ? t('ecran.jet.nul') : j.marchandage ? t(gagne ? 'ecran.jet.marcheGagne' : 'ecran.jet.marchePerdu') : t(gagne ? 'ecran.jet.gagne' : 'ecran.jet.perdu');
+      elements.push(ligne(`${id}/issue`, texte, nul ? 'neutre' : gagne ? 'reussite' : 'echec'));
+    }
+    elements.push(drNet(`${id}/drNet`, j.oppose.drNet));
+  }
+  // Une révélation porte déjà ses faits en puces dans revelationDeLEtape.
+  const pc = etat.pendingCascade;
+  if ((j.flux === 'cascade' || j.flux === 'cascadeEnBande') && pc?.participants[pc.cursor]?.reveal) return elements;
+  let n = 0;
+  if (j.marchandage?.mefiance) elements.push(ligne(`${id}/consequence/${n++}`, t('mefiance.marchand', { marchand: j.marchandage.mefiance }), 'echec'));
+  for (const l of j.lignes) {
+    if (l.etat !== 'revele' || l.porteurHorsDeVue) continue;
+    for (const c of l.consequences ?? []) {
+      if (!c.qui || c.porteurHorsDeVue) continue;
+      // Inverse de consequenceEnVue : le détail porte toutes les données du fait sauf le
+      // camp privé, déjà traduit en ton. Jamais de relecture de l'état caché du jet.
+      const fait = { ...c.detail, genre: c.genre, valeur: c.valeur, cible: c.qui } as FaitVisible;
+      const p = puceDuFait(etat, id, fait, n, c.ton);
+      const prix = fait.genre === 'prix' && fait.prix && { de: formatMoney(fait.prix.de), vers: formatMoney(fait.prix.vers) };
+      const qui = j.lignes.length > 1 && !duel ? nomEnVue(etat, c.qui) : null;
+      const libellePrix = [qui, p.libelle, p.valeur].filter(Boolean).join(t('ecran.separateur'));
+      const texte = [libellePrix, prix && t('ecran.jet.prix', prix)].filter(Boolean).join(t('ecran.separateur'));
+      elements.push({ ...ligne(`${id}/consequence/${n++}`, texte, c.ton, p.detail), ...(prix ? { prix, libellePrix } : {}) });
+    }
+  }
+  return elements;
+}
 
 /** Ce que la fenêtre dit d'un héros du groupe, porté par sa carte (`herosDuGroupe`) plutôt que par son corps : en
  *  route (`Projection.voyage`), chaque jet qu'il jette, sans redire son nom ; à la halte (`Projection.repos`), son couchage et sa
@@ -1388,8 +1452,8 @@ function destinEnJeu(etat: Jeu, cle: string): Element[] {
 }
 
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
-function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
-  const ton = tonDuFait(f);
+type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
+function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
   switch (f.genre) {
     case 'localisation': return puce(`${cle}/localisation`, t('ecran.critique.localisation'), locationLabel(f.valeur, porteurParId(etat, f.cible)?.bodyShape), null, ton);
     case 'blessures': return puce(`${cle}/blessures/${i}`, t('ecran.jauge.blessures'), avecSigne(f.valeur), null, ton);
@@ -1431,7 +1495,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     }
     case 'prix': return puce(`${cle}/prix/${i}`, t(`ecran.prix.${f.sens}`), t('ecran.prix.pourcent', { variation: avecSigne(f.valeur) }), null, ton);
     case 'possession': return puce(`${cle}/possession/${i}`, libelleDeLObjetPossede(f.objet), avecSigne(f.valeur), null, ton);
-    case 'objet': return puce(`${cle}/objet/${i}`, surUnePieceDArmure(f) ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, f.forme) }) : f.objet.nom, t(`ecran.objet.${f.issue}`), null, ton);
+    case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom, t(`ecran.objet.${f.issue}`), null, ton);
   }
 }
 
@@ -1444,7 +1508,7 @@ function revelationDeLEtape(etat: Jeu): Element[] {
   const r = etape?.reveal;
   if (!etape || !r) return [];
   return [
-    ...faitsDeLEtape(etat, etape).map((f, i) => puceDuFait(etat, r.kind, f, i)),
+    ...faitsDeLEtape(etat, etape).map((f, i) => puceDuFait(etat, r.kind, f, i, tonDuFait(f))),
     ...r.lines.flatMap((l, i) => {
       const rangee = rangeeDuCritique(l);
       if (rangee) return [ligne(`${r.kind}/effet/${i}`, garanti(codexLookupById(rangee.category, rangee.id)?.desc, rangee.id, 'prose de la rangée de Critique au Codex'), 'neutre', redigerSansRattache(l))];

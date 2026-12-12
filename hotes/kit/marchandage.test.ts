@@ -67,3 +67,24 @@ it('les autres oppositions et les fenêtres de composition du lot conservent leu
   expect(marchandage(zones([action('jetLancer', 'Lancer', 'halle-achat-choix-1')]), d)).toBe('');
   expect(marchandage(zones([]), d)).toBe('');
 });
+
+it('à la reprise les rôles et les termes du pont priment sur le dernier lot sélectionné', () => {
+  const z = zones([]);
+  const camps: Jet[] = [{ ...jet, id: 'jets/0/reponse', marchandage: true }, { ...marchand, id: 'jets/0/fige' }];
+  const contexte = { lot: 'ancien lot', prix: 'ancien prix', enjeux: ['ancienne remise'] };
+  const avant = poser(marchandage({ ...z, 'fenetre.corps': [
+    ...camps, ligne('jets/0/estimation', 'Bois · 10 CO'),
+    { ...ligne('jets/0/enjeu/0', 'Gagné −10 %', 'reussite'), enjeu: { issue: 'Gagné', pourcent: -10, enPlus: false } },
+  ] }, d, contexte));
+  expect(avant.querySelector('[data-place="fenetre/gauche"]')?.textContent).toContain('Soldat');
+  expect(avant.querySelector('[data-enjeu]')?.textContent).toBe('Gagné −10 %');
+  expect(avant.textContent).not.toContain('ancien');
+  const apres = poser(marchandage({ ...z, 'fenetre.corps': [
+    ...camps, ligne('jets/0/issue', 'Marchandage gagné'),
+    { ...ligne('jets/0/consequence/0', 'Achat · 10 CO → 9 CO'), libellePrix: 'Achat', prix: { de: '10 CO', vers: '9 CO' } },
+  ] }, d, contexte));
+  expect(apres.querySelector('del')?.textContent).toBe('10 CO');
+  expect(apres.querySelector('del + strong')?.textContent).toBe('9 CO');
+  expect(apres.textContent?.match(/10 CO/g)).toHaveLength(1);
+  expect(apres.textContent).not.toContain('ancien');
+});

@@ -23,7 +23,7 @@ type Fenetre = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.
 function etapeDuMarche(b: Bouton): boolean {
   const { jeu } = b;
   return 'args' in jeu && jeu.args[0] === 'cascade' && jeu.args.some((arg) =>
-    typeof arg === 'string' && /^(?:(?:halle|port)-(?:achat|vente)|marchand)-marchandage-\d+$/.test(arg));
+    typeof arg === 'string' && /^(?:(?:halle|port|offre)-(?:achat|vente)|marchand)-marchandage-\d+$/.test(arg));
 }
 
 /** La fenêtre reste jouable à la reprise sans devis local. Le prix et les enjeux sont ceux de la
@@ -33,20 +33,21 @@ export function marchandage(z: Fenetre, d: DessinsDeLHote, contexte: Contexte = 
   const reglages = z['fenetre.reglages'];
   const reconnu = [...gestes, ...reglages].some((e) => e.type === 'bouton' ? etapeDuMarche(e)
     : e.type !== 'formulaire' && e.valeurs.some(etapeDuMarche));
-  if (!reconnu) return '';
   const corps = z['fenetre.corps'];
   const jets = corps.filter((e) => e.type === 'jet');
-  if (jets.length !== 2) return '';
+  const projete = jets.some(j => j.marchandage);
+  if (jets.length !== 2 || (!projete && !reconnu)) return '';
   // Le marchand jette en premier, mais la compagnie occupe toujours le camp gauche.
-  const [vendeur, heros] = jets;
+  const heros = jets.find(j => j.id.endsWith('/reponse')) ?? jets[1];
+  const vendeur = jets.find(j => j.id.endsWith('/fige')) ?? jets[0];
   const titre = z['fenetre.titre'].map((l) => esc(l.texte)).join(' ');
   const sous = [contexte.lot, contexte.prix ? null : contexte.estimation].filter(Boolean).join(' · ');
   const autres = corps.filter((e) => e.type !== 'jet');
   const centre = [
-    sous && sousTitre({ texte: esc(sous) }),
-    `<div data-zone="fenetre.etape">${dessinerLesElements(z['fenetre.etape'], d)}</div>`,
-    contexte.prix && nom({ texte: esc(contexte.prix) }),
-    !heros.resultat && contexte.enjeux?.map((e) => etiquette({ texte: esc(e) })).join(' '),
+    !projete && sous && sousTitre({ texte: esc(sous) }),
+    !projete && `<div data-zone="fenetre.etape">${dessinerLesElements(z['fenetre.etape'], d)}</div>`,
+    !projete && contexte.prix && nom({ texte: esc(contexte.prix) }),
+    !projete && !heros.resultat && contexte.enjeux?.map((e) => etiquette({ texte: esc(e) })).join(' '),
     `<div data-zone="fenetre.corps">${dessinerLesElements(autres, d)}</div>`,
     `<div data-zone="fenetre.reglages">${dessinerLesElements(reglages, d)}</div>`,
   ].filter(Boolean).join('');

@@ -95,8 +95,6 @@ export const refusDeDepart = (h: Heros): string | null => sejourDit(h) ?? (!vali
 const estUneRencontre = (t: TypeDeSalle): boolean => (RENCONTRES as readonly TypeDeSalle[]).includes(t);
 /** Le rang du héros à l'entrée d'une rencontre : celui où le joueur l'a placé, sinon celui du rôle de sa carrière. */
 export const rangDe = (h: Heros): Rang => h.rang ?? RANG_DU_ROLE[roleDe(h.c.career) ?? 'front'];
-/** Le groupe dans l'ordre où il entre en rencontre : ceux qui vont devant, puis ceux qui vont derrière. */
-export const ordreDEntree = (groupe: readonly Heros[]): Heros[] => [...groupe.filter((h) => rangDe(h) === 'devant'), ...groupe.filter((h) => rangDe(h) === 'derriere')];
 /** Place le héros `id` au rang `rang`. */
 export function placer(e: PartieDuRoguelite, id: string, rang: Rang): void {
   const h = heros(e, id);
@@ -130,7 +128,7 @@ export function partir(e: PartieDuRoguelite, destinationId: string, groupe: stri
     salles.push({ type, ennemis: type === 'combat' ? choisir(rng, d.meutes) : type === 'elite' ? choisir(rng, d.elites) : [], faite: false });
   }
   salles.push({ type: 'boss', ennemis: d.boss, faite: false });
-  composerLeGroupe(e, ordreDEntree(choisis).map((h) => h.c.id));
+  composerLeGroupe(e, choisis);
   const engages = e.engages;
   e.modifierContenu((contenu) => { contenu.expedition = {
     destination: d.id, salles, index: 0, bourseAuDepart: bourseDe(engages), tropheesAuDepart: tropheesDuGroupe(e), px: 0, prieres: [],
@@ -169,12 +167,18 @@ export const herosDuGroupe = (e: PartieDuRoguelite): Heros[] => e.expedition ? e
 const tropheesDuGroupe = (e: PartieDuRoguelite): number => unitesDuTrapping(e.etat.party, TROPHEE);
 export const tropheesDeLExpedition = (e: PartieDuRoguelite): number => Math.max(0, tropheesDuGroupe(e) - (e.expedition?.tropheesAuDepart ?? 0));
 
-/** MyEdO/game#5251 */
-function composerLeGroupe(e: PartieDuRoguelite, ids: readonly string[]): void {
+/** La sélection garde son ordre. Le rang, explicite ou issu du rôle, s'applique aussi entre deux salles. #4990 */
+function composerLeGroupe(e: PartieDuRoguelite, groupe: readonly Heros[]): void {
   const avant = e.etat.party.map((h) => h.id);
-  if (avant.length === ids.length && ids.every((id, i) => avant[i] === id)) return;
-  for (const id of avant) e.envoyer({ type: NOM_DE_VERBE.mettreEnReserve, args: [id] });
-  for (const id of ids) e.envoyer({ type: NOM_DE_VERBE.engagerLeHeros, args: [id] });
+  const ids = groupe.map((h) => h.c.id);
+  if (avant.length !== ids.length || ids.some((id, i) => avant[i] !== id)) {
+    for (const id of avant) e.envoyer({ type: NOM_DE_VERBE.mettreEnReserve, args: [id] });
+    for (const id of ids) e.envoyer({ type: NOM_DE_VERBE.engagerLeHeros, args: [id] });
+  }
+  for (const h of groupe) {
+    const rang = rangDe(h);
+    if (!h.c.dead && h.c.rangDeCombat !== rang) e.envoyer({ type: NOM_DE_VERBE.affecterAuRang, args: [h.c.id, rang] });
+  }
 }
 
 export const destinationCourante = (e: PartieDuRoguelite) => DESTINATIONS.find((d) => d.id === e.expedition?.destination);
@@ -414,7 +418,7 @@ function soldeDuCombat(e: PartieDuRoguelite): CombatDeSalle['solder'] {
 /** Le groupe valide entre en combat contre les `ennemis` de la salle courante, la victoire lui octroyant son butin
  *  (`victoire`), et sa solde (`soldeDuCombat`). */
 function combattre(e: PartieDuRoguelite, ennemis: string[], victoire?: FlowDeScene): CombatDeSalle {
-  composerLeGroupe(e, ordreDEntree(herosDuGroupe(e)).map((h) => h.c.id));
+  composerLeGroupe(e, herosDuGroupe(e));
   const solder = soldeDuCombat(e);
   return { entree: entrerEnCombat(e.session, ennemis, destinationCourante(e)!, victoire), solder };
 }

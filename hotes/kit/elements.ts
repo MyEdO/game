@@ -156,7 +156,10 @@ function plan(p: Plan, d: DessinsDeLHote): string {
 /** Un élément dans les primitives du kit. */
 function element(e: Element, d: DessinsDeLHote): string {
   switch (e.type) {
-    case 'ligne': return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
+    case 'ligne':
+      if (e.enjeu) return `<span ${nomme('ligne', e.id, e.ton, e.detail)} data-enjeu>${etiquette({ texte: esc(e.texte), teinte: TEINTE[e.ton] })}</span>`;
+      if (e.prix) return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: `${esc(e.libellePrix ?? '')} <del>${esc(e.prix.de)}</del> → <strong>${esc(e.prix.vers)}</strong>` })}</div>`;
+      return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
     case 'puce': return e.jeu
       ? plaque(esc(e.libelle), `${nomme('puce', e.id, e.ton)} ${joue(e.jeu)}`, { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
       : `<span ${nomme('puce', e.id, e.ton, e.detail)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
@@ -308,6 +311,13 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
       ev.preventDefault();
       jouer(jeu);
     }
+  });
+  // Entrée dans une saisie unique soumet le formulaire HTML, sans cliquer la plaque du kit.
+  racine.addEventListener('submit', (ev) => {
+    const form = ev.target;
+    if (!(form instanceof HTMLFormElement) || !form.dataset.verbe) return;
+    ev.preventDefault();
+    if (form.querySelector('[data-a="formulaire"]:enabled')) jouer(appelDuFormulaire(form));
   });
   racine.addEventListener('change', (ev) => {
     const jeu = jeuDuCurseur(ev.target);

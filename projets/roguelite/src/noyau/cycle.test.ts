@@ -100,6 +100,20 @@ it('après la mise à l’abri des pièces, guide vers le relais puis propose un
   } finally { o.partie.fermer(); }
 }, 60_000);
 
+it('garde le choix de Déforestation au premier plan tant que le double quart reste à décider', () => {
+  const o = ouvrir(86);
+  const { passer, agir } = pilote(o);
+  try {
+    passer(() => o.partie.etat().interlude?.phase === 'activities');
+    const id = o.partie.etat().party[0].id;
+    agir({ type: 'fenetreChoisir', args: ['interlude', 'activite', 'deforestation', id] });
+    agir({ type: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, id] });
+    expect(fenetreDuJeu(o.partie.etat())?.cle).toBe('cascade');
+    expect(cycle(o).objectif).toBe('Terminer l’activité en cours');
+    expect(cycle(o).commandes).toEqual([]);
+  } finally { o.partie.fermer(); }
+}, 60_000);
+
 it('suspend la reprise quand un héros ne marche plus puis reprend après une nuit', () => {
   const o = ouvrir(10);
   const { passer, choisir } = pilote(o);
@@ -194,17 +208,17 @@ it('part, fouille, passe au marché et ne rouvre la semaine qu’après le réci
 }, 60_000);
 
 it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () => {
-  const o = ouvrir(7);
-  const { passer, agir } = pilote(o);
+  // Lustria 87 l.15. Cette compagnie tire « Ruine des cités » à la première semaine.
+  const o = ouvrir(37);
+  const { passer, choisir } = pilote(o);
   try {
     passer();
-    agir(o.partie.jouerLeFlowDeScene({
-      label: 'La ruine menace',
-      flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'annoncerLaRuine' }] }]),
-    }));
     expect(o.partie.etat().ruinesAnnoncees[COLONIE]).toBeTruthy();
     expect(cycle(o).issue).toBeNull();
-    agir(ouvrirLInterlude(o));
+    expect(cycle(o).aide).toContain('au prochain interlude');
+    choisir('swamp-town');
+    choisir(COLONIE);
+    passer(() => cycle(o).issue === 'defaite');
     expect(o.partie.etat().ruinesAnnoncees[COLONIE]).toBeFalsy();
     expect(cycle(o)).toMatchObject({ issue: 'defaite', commandes: [] });
   } finally { o.partie.fermer(); }
@@ -261,7 +275,11 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
     expect(domainesEnVue(o.partie.etat()).find((d) => d.ici)).toMatchObject({ taille: 2, richesse: 2 });
     expect(cycle(o).issue).toBe('victoire');
     passer();
-    expect(cycle(o).commandes.some((c) => c.destination && !c.refus)).toBe(true);
+    expect(cycle(o).objectif).toBe('Victoire · Colonie établie');
+    const trajet = cycle(o).commandes.find((c) => c.destination && !c.refus)!;
+    agir(trajet.jouer());
+    expect(cycle(o).issue).toBe('victoire');
+    expect(cycle(o).objectif).not.toContain('Victoire');
   } finally { o.partie.fermer(); }
 }, 60_000);
 

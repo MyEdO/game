@@ -36,7 +36,14 @@ export type Ton = 'neutre' | (typeof TONS_DU_THEME)[number] | 'ferme';
 
 /** Une ligne de texte. `detail` : ce qu'elle tait, montré à la demande ; `touche` : la touche qu'elle imprime sans la
  *  jouer (la case libre d'un emplacement rapide). */
-export interface Ligne { type: 'ligne'; id: string; ton: Ton; texte: string; detail: string | null; touche: Touche | null }
+export interface Ligne {
+  type: 'ligne'; id: string; ton: Ton; texte: string; detail: string | null; touche: Touche | null;
+  /** Une issue du prix avant le dé, en points de pourcentage. Le texte reste lisible seul. */
+  enjeu?: { issue: string; pourcent: number; enPlus: boolean; seuil?: number; mefiance?: boolean };
+  /** Les deux montants déjà libellés, pour barrer le prix initial. */
+  prix?: { de: string; vers: string };
+  libellePrix?: string;
+}
 
 /** Les touches des emplacements rapides, rang par rang : des actions d'entrée de l'hôte. */
 export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 'rapide_5', 'rapide_6'] as const;
@@ -58,6 +65,7 @@ export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; c
  * dé). À l'écran, le nombre à atteindre, le dé et ses modificateurs.
  */
 export interface Jet {
+  marchandage?: true;
   /** Activité du voyage motivant ce test, lorsque la rangée la précise. */
   poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> };
   /** `jet`. */

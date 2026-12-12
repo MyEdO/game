@@ -21,7 +21,7 @@ import {
   type CompagnieAMontrer, type RencontreAMarquer,
 } from './compagnies';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
-import { filtrerLesDomaines, registreDesDomaines, type Consultation, type Registre } from '../kit/domaines';
+import { accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Consultation, type Registre } from '../kit/domaines';
 import { carte, cartouche } from '../kit/figures';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import { croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
@@ -158,6 +158,7 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
   const voisins = [...new Set(monde.routes.flatMap((r) => (r.de === id ? [r.vers] : r.vers === id ? [r.de] : [])))]
     .map((v) => monde.lieux.find((x) => x.id === v)!).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
   const registre = m.panneaux.find((p) => typeof p.contenu !== 'string' && p.contenu.entree === 'lieux' && p.contenu.domaines.some((d) => d.id === id));
+  const jouer = registre && typeof registre.contenu !== 'string' && registre.contenu.joueur ? accesDuJoueur(l) : '';
   const consulter = registre ? plaque('Ouvrir le registre', `data-ouvrir-registre="${esc(registre.id)}" data-domaine="${esc(id)}"`, { taille: 'petite' }) : '';
   const etablissements = l.etablissements.length
     ? `${rubrique({ texte: 'Établissements' })}${l.etablissements.map((e) => ligneDeListe({ marque: puce(), nom: esc(e), cle: 'etablissement' })).join('')}`
@@ -166,7 +167,7 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
     ? `${rubrique({ texte: 'Routes vers' })}${voisins.map((v) => ligneDeListe({ marque: puce(), nom: esc(v.nom), precision: esc(v.taille ?? ''), fin: plaque('Voir', `data-choisir-lieu="${esc(v.id)}"`, { taille: 'petite' }) })).join('')}`
     : '';
   return `<div class="fiche-de-la-carte">${centrerLaVue(m)}${ligne({ libelle: 'Taille', valeur: esc(l.taille ?? 'Hors agglomération') })}${ligne({ libelle: 'Tenu par', valeur: esc(l.tenant?.nom ?? 'Personne') })}`
-    + consulter + etablissements
+    + consulter + jouer + etablissements
     + (ici.length || viennent.length ? liste('Compagnies ici', ici) + liste('En route vers lui', viennent) : `<p class="aucun">${glose({ texte: 'Aucune compagnie ici ni en route.' })}</p>`)
     + routes
     + (rencontres.length ? `${rubrique({ texte: 'Rencontres' })}${rencontres.map((r) => ligneDeListe({ marque: puce(), nom: esc(r.apercu.nom), precision: esc(r.apercu.nature ?? ''), fin: plaque(esc(r.geste), r.attrs, { taille: 'petite' }) })).join('')}` : '')

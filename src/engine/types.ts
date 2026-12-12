@@ -1585,6 +1585,8 @@ export interface Combatant {
    *  voyage) ; l'assignation d'un trajet en est initialisée. Absent ⇒ inféré des compétences
    *  (`defaultTravelRole`). Le joueur l'épingle/le change. */
   travelRole?: StagePosting;
+  /** Rang demandé à l'entrée en combat. Sans consigne dans le groupe, la formation reste la file. #4990 */
+  rangDeCombat?: 'devant' | 'derriere';
   /** Rôle d'ÉQUIPAGE naval ÉPINGLÉ (`id` de `crew-roles.json` : timonier/artilleur/mousse…) — le poste que ce membre
    *  tient lors des Tests d'équipage du navire (MDG 14). ABSENT ⇒ le Test décide : `shipDefaultRoles`
    *  (`noyau/shipCrew`) affecte l'équipage au moment du jet, selon le TYPE de Test joué. Aucune surface

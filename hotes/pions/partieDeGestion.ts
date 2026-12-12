@@ -1,7 +1,7 @@
 /** La boucle d'une compagnie locale. Le projet fournit ses gestes, le recrutement et le solde de ses rencontres.
  *  L'hôte tient la partie, le journal, les panneaux, les sauvegardes et le passage au combat. MyEdO/game#5236, #5742 */
 import { refaireLesZones, zonesDeLEcran } from '../../src/hote/ecran';
-import { bouton, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
+import { bouton, choix, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
@@ -112,13 +112,23 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     const exploration = zones['exploration.gestes'];
     const meneur = (b: typeof exploration[number]) => 'suite' in b.jeu && b.jeu.suite.length === 1
       && b.jeu.suite[0].type === NOM_DE_VERBE.designerLeMeneur ? b.jeu.suite[0].args[0] : null;
+    const formation = etat.creation ? [] : zones['groupe.heros'].flatMap((h) => {
+      const heros = etat.party.find((c) => h.id === 'heros/' + c.id && !c.dead);
+      if (!heros) return [];
+      const rangs = (['devant', 'derriere'] as const).map((rang) => {
+        const presse = heros.rangDeCombat === rang;
+        return bouton(`rang/${heros.id}/${rang}`, t(`formation.${rang}`),
+          { type: NOM_DE_VERBE.affecterAuRang, args: [heros.id, presse ? null : rang] }, presse);
+      });
+      return [{ nom: h.nom, rang: choix(`rang/${heros.id}`, t('formation.rang'), rangs) }];
+    });
     zones['groupe.heros'] = zones['groupe.heros'].map((h) => {
-      const choix = exploration.find((b) => h.id === 'heros/' + meneur(b));
-      return choix ? { ...h, elements: [...h.elements, { ...choix, libelle: 'Mener', detail: choix.libelle }] } : h;
+      const mener = exploration.find((b) => h.id === 'heros/' + meneur(b));
+      return mener ? { ...h, elements: [...h.elements, { ...mener, libelle: 'Mener', detail: mener.libelle }] } : h;
     });
     zones['exploration.gestes'] = exploration.filter((b) => !meneur(b));
     afficher({
-      type: 'onglets', refus, onglet, menu,
+      type: 'onglets', refus, onglet, menu, formation,
       ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
       bataille: geste(config.bataille), gestes: config.gestes.map(geste),
       onglets: Object.entries(config.onglets).map(([id, titre]) => [id, t(titre)]),

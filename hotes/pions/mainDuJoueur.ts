@@ -29,8 +29,8 @@ import { glose } from '../kit/textes';
 /** Pose sur le plateau `plateau` et dans la zone `main` de l'écran de combat la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
  *  chaque case atteignable (`jouable`) et chaque combattant désigné portant son jeu (`data-jeu`), les cibles marquées (`ciblable`),
  *  dans `.main` le récit de la fenêtre de fin du combat qui tient la main (`recitDeLaFenetre`), monté au gabarit du kit, ou
- *  sinon les zones de la main, dessinés par `dessins`, `refus` dit au-dessus. */
-export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote): void {
+ *  sinon les zones de la main, dessinés par `dessins`, `refus` dit au-dessus. Rend les identifiants visibles des participants au jet. */
+export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote): string[] {
   const etat = o.partie.etat();
   const projection = projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE);
   const champ = champDuClic(etat, projection);
@@ -53,12 +53,13 @@ export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDe
   const avis = refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '';
   if (recit) {
     main.innerHTML = avis + monterLeGabarit('recit', recit, dessins);
-    return;
+    return [];
   }
   const fenetre = fenetreADessiner(etat);
   const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
   const tour = !fenetre && !panneau && projection.combat?.barre.forme === 'ouverte';
   main.innerHTML = avis + monterLeGabarit(tour ? 'combat' : 'fenetreDeCombat', zones, dessins);
+  return zones['fenetre.corps'].flatMap((e) => e.type === 'jet' && e.combattant ? [e.combattant] : []);
 }
 
 /** Retire du plateau `plateau` et de la zone `main` la main du joueur : aucun jeu sur le plateau, aucune cible marquée, les

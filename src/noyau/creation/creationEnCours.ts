@@ -27,6 +27,7 @@ import {
   rangeesDuTirageDEspece,
   varianteDuJet,
   variantesOffertes,
+  withEtatCivil,
   withVariante,
   type CreatorDraft,
 } from './brouillon';
@@ -131,6 +132,7 @@ const enCours = (get: Get): CreationEnCours => garanti(get().creation, 'creation
 export function choixDeLaCreation(get: Get, set: Set) {
   return {
     creation: {
+      renommer: (nom) => ecrire(get, set, 'creation', withEtatCivil(enCours(get).brouillon, { label: nom.trim() })),
       jouer: (cle) => {
         const { geste } = garanti(gestesOfferts(enCours(get).brouillon, get().catalogue).find((g) => g.cle === cle), cle, 'geste offert');
         jouerLeGeste(get, set, 'creation', geste);

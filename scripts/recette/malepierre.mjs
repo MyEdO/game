@@ -1,5 +1,5 @@
 // Exécuter npm run malepierre:construire puis node scripts/recette/malepierre.mjs. MyEdO/game#5742
-// Deux parties reproductibles sur la page construite, sans serveur. La façade publiée prépare seulement l'état initial.
+// Trois parties reproductibles sur la page construite, sans serveur. La façade publiée prépare seulement l'état initial.
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { dirname, resolve, sep } from 'node:path'
@@ -93,7 +93,10 @@ async function fondation(page, clic) {
   await largeurDeLaVue(page, '[data-id="recruter"]')
   assert.equal(await page.locator('main > .tete, .vue > .gestes').count(), 0)
   await largeurDeLaVue(page, '.preparation [data-geste="bataille"]')
-  await clic('.preparation .cadence [data-id="preference/combat-cadence/auto"]')
+  assert.equal(await page.locator('.preparation .cadence').count(), 0)
+  await clic('.vue [popovertarget="menu-de-partie"]:not([popovertargetaction])')
+  await clic('#menu-de-partie [data-id="preference/combat-cadence/auto"]')
+  await clic('#menu-de-partie [popovertargetaction="hide"]')
   await clic('[data-geste="bataille"]')
   const effectif = (camp) => page.locator('.combat .pion.camp-' + camp).count()
   const adversaires = await effectif('ennemi')
@@ -105,7 +108,8 @@ async function fondation(page, clic) {
   assert.equal(await effectif('ennemi'), adversaires)
   const fin = '.main .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]'
   for (let n = 0; n < 20 && await page.locator('.combat').isVisible(); n++) {
-    await clic('.combat [data-v="0"]')
+    await clic('.combat [popovertarget="menu-du-combat"]:not([popovertargetaction])')
+    await clic('#menu-du-combat [data-v="0"]')
     if (await page.locator('.combat').isVisible()) await clic('.main [data-zone^="fenetre."] .plaque.armee[data-jeu], ' + fin)
   }
   assert.equal(await page.locator('.combat').isVisible(), false, 'la bataille reste ouverte')
@@ -151,11 +155,55 @@ async function interlude(page, clic) {
   await page.locator('.etapes [data-geste="interlude"]').waitFor()
 }
 
+// Le groupe laisse venir les adversaires jusqu'au premier jet de défense.
+async function defenseEnPaysage(page, clic) {
+  const rangs = page.locator('.preparation [data-element="choix"][data-id^="rang/"]')
+  await rangs.first().waitFor()
+  assert.equal(await page.locator('.preparation .formation summary').count(), 1)
+  assert.equal(await rangs.count(), MEMBRES_POUR_LIVRER)
+  const devant = rangs.first().locator('[data-id$="/devant"]')
+  const derriere = rangs.first().locator('[data-id$="/derriere"]')
+  await devant.click()
+  assert.equal(await devant.getAttribute('aria-pressed'), 'true')
+  await derriere.click()
+  assert.equal(await devant.getAttribute('aria-pressed'), 'false')
+  assert.equal(await derriere.getAttribute('aria-pressed'), 'true')
+  for (const [width, height] of [[390, 820], [1280, 720]]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => document.fonts.ready)
+    const cadre = await rangs.first().boundingBox()
+    assert.ok(cadre && cadre.x >= 0 && cadre.x + cadre.width <= width)
+  }
+  await derriere.click()
+  assert.equal(await derriere.getAttribute('aria-pressed'), 'false')
+  await clic('.vue [popovertarget="menu-de-partie"]:not([popovertargetaction])')
+  await clic('#menu-de-partie [data-id="preference/combat-cadence/manuel"]')
+  await clic('#menu-de-partie [popovertargetaction="hide"]')
+  await clic('[data-geste="bataille"]')
+  const jet = page.locator('.main .fenetre-du-tour')
+  // Un round commence par un choix collectif avant les tours individuels.
+  const suite = page.locator('.main [data-zone="fenetre.gestes"] .plaque.armee:enabled, .main [data-id="fin-de-tour"]:enabled').first()
+  for (let n = 0; n < 60; n++) {
+    await suite.waitFor()
+    if (await jet.count()) break
+    await suite.click()
+  }
+  await jet.waitFor()
+  await page.setViewportSize({ width: 667, height: 320 })
+  const geste = jet.locator('[data-zone="fenetre.gestes"] .plaque.armee:enabled').first()
+  await geste.scrollIntoViewIfNeeded()
+  const b = await geste.boundingBox()
+  assert.ok(b && b.y >= 0 && b.y + b.height <= 320, 'geste de défense inaccessible en paysage')
+  await geste.click({ trial: true })
+}
+
 try {
   await partie(1, (o) => leverLesCandidats(o, 9), fondation)
   console.log('Fondation, sauvegarde manuelle, reprise, combat et retour à la bande vérifiés.')
   await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), interlude)
   console.log('Bourg, marchand, banque, fiche, activité reprise et clôture vérifiés.')
+  await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), defenseEnPaysage)
+  console.log('Défense accessible à 667 × 320.')
 } finally {
   await navigateur.close()
 }

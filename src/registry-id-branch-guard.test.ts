@@ -48,7 +48,7 @@ const KNOWN: Record<string, number> = {
   // Sortie : l'Arène intégrée devient une ENTRÉE de `builtinCampaigns` (une seule boucle de rangées,
   // plus de rangée en dur) — refonte d'ÉCRAN, donc recette navigateur exigée au commit.
   // #6056 — stock révélé par l'élargissement de la portée aux hôtes et aux projets (`ZONES_HOTES_ET_PROJETS`), GELÉ.
-  'src/hote/creation.ts': 2,
+  'src/hote/creation.ts': 1,
   'src/hote/ecran.ts': 7,
   'src/hote/editeur.ts': 1,
   'src/hote/journal.ts': 5,
@@ -130,7 +130,6 @@ const RAW_KNOWN: Record<string, number> = {
   // (`'__pinned__'`) est une SENTINELLE de sélection d'écran (la rangée « Épinglés », qui n'est pas une
   // affaire), jamais l'identité d'une entrée de registre — famille du `''` d'`OP_VOCABULARY`.
   // #6056 — stock révélé par l'élargissement de la portée aux hôtes et aux projets (`ZONES_HOTES_ET_PROJETS`), GELÉ.
-  'src/hote/creation.ts': 1,
   'src/hote/ecran.ts': 8,
   'src/hote/journal.ts': 1,
   'src/hote/projection.ts': 1,

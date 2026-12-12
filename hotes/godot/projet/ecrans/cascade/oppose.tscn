@@ -1,0 +1,122 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://cadres/fenetre_de_jet.tscn" id="0_cadre"]
+[ext_resource type="Script" path="res://scripts/zone.gd" id="1_zone"]
+[ext_resource type="Theme" path="res://art/issue_du_jet.tres" id="3_issue"]
+[ext_resource type="Theme" path="res://art/dr_net.tres" id="2_titre"]
+[ext_resource type="Theme" path="res://art/bandeau_de_jet.tres" id="4_bandeau"]
+
+[node name="Cadre" instance=ExtResource("0_cadre")]
+
+[node name="Duel" type="HBoxContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps"]
+theme_type_variation = &"Duel"
+
+[node name="Gauche" type="VBoxContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel"]
+size_flags_horizontal = 3
+
+[node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Gauche"]
+script = ExtResource("1_zone")
+source = "fenetre.corps"
+ids = PackedStringArray("jets/0/reponse", "jets/0/fige")
+rang = 0
+formes = PackedStringArray("jet:jetDuCamp")
+
+[node name="Avant" type="VSeparator" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel"]
+
+[node name="Defile" type="ScrollContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel"]
+custom_minimum_size = Vector2(268, 112)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+horizontal_scroll_mode = 0
+
+[node name="Centre" type="VBoxContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"PileSerree"
+alignment = 1
+
+[node name="Etape" type="HFlowContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre"]
+theme = ExtResource("4_bandeau")
+alignment = 1
+
+[node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre/Etape"]
+script = ExtResource("1_zone")
+source = "fenetre.etape"
+repli = true
+formes = PackedStringArray("ligne:rubrique")
+
+[node name="Estimation" type="VBoxContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre"]
+
+[node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre/Estimation"]
+script = ExtResource("1_zone")
+source = "fenetre.corps"
+repli = true
+ids = PackedStringArray("jets/0/estimation")
+formes = PackedStringArray("ligne:ligneAuCentre")
+
+[node name="Enjeux" type="GridContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre"]
+columns = 2
+
+[node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre/Enjeux"]
+script = ExtResource("1_zone")
+source = "fenetre.corps"
+repli = true
+ids = PackedStringArray("jets/0/enjeu/")
+formes = PackedStringArray("ligne:enjeuDuJet")
+
+[node name="Verdict" type="VBoxContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre"]
+theme = ExtResource("3_issue")
+
+[node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre/Verdict"]
+script = ExtResource("1_zone")
+source = "fenetre.corps"
+repli = true
+ids = PackedStringArray("jets/0/issue")
+formes = PackedStringArray("ligne:ligneAuCentre")
+
+[node name="DrNet" type="VBoxContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre"]
+theme = ExtResource("2_titre")
+
+[node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre/DrNet"]
+script = ExtResource("1_zone")
+source = "fenetre.corps"
+repli = true
+ids = PackedStringArray("jets/0/drNet")
+formes = PackedStringArray("ligne:ligneAuCentre")
+
+[node name="Termes" type="VBoxContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre"]
+
+[node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre/Termes"]
+script = ExtResource("1_zone")
+source = "fenetre.corps"
+repli = true
+ids = PackedStringArray("jets/0/estimation/", "jets/0/billet/", "jets/0/consequence/")
+formes = PackedStringArray("ligne:consequenceDuJet")
+
+[node name="Autres" type="VBoxContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre"]
+
+[node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre/Autres"]
+script = ExtResource("1_zone")
+source = "fenetre.corps"
+repli = true
+formes = PackedStringArray("ligne:ligneAuCentre")
+
+[node name="Reglages" type="VBoxContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre"]
+
+[node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Defile/Centre/Reglages"]
+script = ExtResource("1_zone")
+source = "fenetre.reglages"
+repli = true
+formes = PackedStringArray("choix:choixEnLigne")
+
+[node name="Apres" type="VSeparator" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel"]
+
+[node name="Droite" type="VBoxContainer" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel"]
+size_flags_horizontal = 3
+
+[node name="Zone" type="Node" parent="Fond/Chene/Parchemin/Marge/Pile/Corps/Duel/Droite"]
+script = ExtResource("1_zone")
+source = "fenetre.corps"
+ids = PackedStringArray("jets/0/reponse", "jets/0/fige")
+rang = 1
+formes = PackedStringArray("jet:jetDuCampEnMiroir")
