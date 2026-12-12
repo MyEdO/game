@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach, expect } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -134,6 +134,7 @@ interface OffreDAubergeDuBanc {
 function catalogueAuberge(offre: OffreDAubergeDuBanc, avecEnjeu = true): Catalogue {
   const refs = catalogueDeTest({});
   return catalogueDeTest({
+    'reglesOptionnelles.json': REGLES_DES_FLUX,
     'regles.json': LIVRE_DES_COMPETENCES['regles.json'],
     'skills.json': [{
       id: competence, type: 'skills', label: offre.skillLabel, desc: 'Compétence du banc',
