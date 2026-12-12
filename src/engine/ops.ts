@@ -54,6 +54,7 @@ import type {
   senseSchema,
 } from '../data/schemas/grammaire/mecanique';
 import { bypassedAP } from './armourBypass';
+import { bouclierQuiCompte } from './qualities/dispatch';
 import { dernierIndex, grantTrait, grantPsychTrait, memeTraitPsy, removeGrantedTrait, sameInstance, traitsAccordesPar } from './grantedTraits';
 import { caracDuCombattant, evaluer, referentDuLancer, resolveFormula, slBonus, valeurSansTirage } from './formule';
 import { choixDuTrait, tablesDuTirage, traitsOctroyes, type ChoixDuTrait } from './traitOctroye';
@@ -63,6 +64,7 @@ import { easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corrupt
 import { catalogueDu } from './catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { deDeTirageDe } from '../data/schemas/rangees';
 import {
@@ -1553,7 +1555,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'ap': {
         // Signe PRÉSERVÉ : un `amount` négatif RETIRE des PA (VDM 05). Le plancher 0 est celui du TOTAL,
         // appliqué par `effectiveArmourAt` — jamais à la pose.
-        const n = formuleDuCtx(o.amount, sujets, ctx);
+        // CRB 021 l.592 ; CRB 087 l.38
+        const bouclier = typeof o.amount === 'object' && 'paDuBouclier' in o.amount ? bouclierQuiCompte(ref, undefined, cat) : undefined;
+        const n = bouclier?.pa ?? formuleDuCtx(o.amount, sujets, ctx);
         // « à la Localisation touchée » (VDM 05) : la Localisation vient du COUP courant. Hors contexte
         // de touche, rien n'est posé — jamais un repli silencieux sur « toutes les Localisations ».
         const loc = o.atHitLocation ? ctx.location : o.loc;
@@ -1561,14 +1565,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           lines.push(ligneDeTexte(t('op.paSansLocalisation', { name: nomDe(target) })));
           break;
         }
+        if (loc && bouclier?.localisations && !bouclier.localisations.includes(loc)) break;
+        const lieux = loc ? [loc] : bouclier?.localisations;
         const dur = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
-          label: nomDeSource(ctx), bonus: 0, duration: dur, ...(loc ? { apAt: { [loc]: n } } : { apAll: n }),
+          label: nomDeSource(ctx), bonus: 0, duration: dur, ...(lieux ? { apAt: tableTotale(lieux, () => n) } : { apAll: n }),
           ...(o.noDeviation ? { noDeviation: true } : {}), ...(o.attackType ? { apContre: o.attackType } : {}),
         });
         const { atHitLocation: _aLaTouche, loc: _loc, durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, ...charge } = o;
-        appliquer({ ...charge, amount: n, ...(loc ? { loc } : {}) }, dur);
+        if (lieux) for (const lieu of lieux) appliquer({ ...charge, amount: n, loc: lieu }, dur);
+        else appliquer({ ...charge, amount: n }, dur);
         break;
       }
       case 'corruption': {

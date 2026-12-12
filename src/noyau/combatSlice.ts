@@ -127,6 +127,8 @@ import {
   attaqueImmediate,
   startBattement,
   startDistraire,
+  startDesarmer,
+  adversairesADesarmer,
   meilleurTestDuDistraire,
   battementFoes,
   distraireFoes,
@@ -134,7 +136,7 @@ import {
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
-import { hasBattement, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
+import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { smokeOf, captureMoveSnapshot, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
@@ -217,6 +219,7 @@ import {
   unloadWeapon,
   choisirLaMunition,
   loadoutSetActive,
+  setCompatibleAvecSangle,
   loadoutLabel,
   bouclierUtilisable,
 } from '../engine/items';
@@ -411,9 +414,12 @@ function refusDuTourDe(s: Jeu, acteurId: string, horsDuTour: string): string | n
 /** Refus de prendre le set d'armes `loadoutId` de `hero` : en combat, le tour (`refusDuTourDe`), puis le set déjà
  *  changé ce tour (`refusSetDejaChange`) ; puis le set introuvable. Verdict UNIQUE de `prendreLaPanoplie` et de son offre
  *  (`gesteDeLaPanoplie`). LDB 13 l.106 */
-export function refusDePrendreLaPanoplie(s: Jeu, hero: Combatant, loadoutId: string): string | null {
+export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, loadoutId: string): string | null {
   const enCombat = s.battle ? refusDuTourDe(s, hero.id, t('cs.horsDuTour', { name: nomDe(hero) })) ?? refusSetDejaChange(s.battle) : null;
-  return enCombat ?? (hero.loadouts?.some((l) => l.id === loadoutId) ? null : t('pf.loadoutNotFound'));
+  if (enCombat) return enCombat;
+  const lo = hero.loadouts?.find((l) => l.id === loadoutId);
+  if (!lo) return t('pf.loadoutNotFound');
+  return setCompatibleAvecSangle(hero, lo, catalogueDu(s)) ? null : t('pf.sangleIncompatible');
 }
 
 /** Refus d'incanter `spell` de `lanceur`. En combat : le tour (`refusDuTourDe`), l'Action dépensée, le sort de
@@ -1311,6 +1317,16 @@ export function createCombatSlice(get: Get, set: Set) {
       startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
 
+    // LDB 10 l.306
+    tenterDeDesarmer: (foeId?: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over || battle.acted) return;
+      const active = activeCombatant(battle);
+      if (!active || !canTakeAction(active, get().catalogue) || !hasDesarmer(active, get().catalogue)) return;
+      const foes = adversairesADesarmer(active, battle.combatants, get().catalogue);
+      startDesarmer(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+    },
+
 
     // ── Course (LDB 15 l.41) : utilise l'Action + le Test de la fiche `course` → déplacement
     //    étendu (Mouvement restant + Course + DR) vers la destination cliquée dans la zone de Course. « Un jet = une
@@ -1552,7 +1568,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       const cat = get().catalogue;
-      const cout = active && prixDeLaReaction(spendableAdvantage(battle, active), active, bouclierUtilisable(active), 'porteBouclierPreteSesPa', cat);
+      const cout = active && prixDeLaReaction(spendableAdvantage(battle, active), active, bouclierUtilisable(active, cat), 'porteBouclierPreteSesPa', cat);
       const allie = active && alliesSansBouclier(get().scene, battle, active, cat).find((c) => c.id === allieId);
       if (!active || cout == null || !allie) return;
       payerLaReaction(get, active, cout);

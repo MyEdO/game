@@ -19,6 +19,12 @@ export const qualiteDeFixture = (id: string, capabilities: object, variante?: ob
 /** Protectrice au 4e, Shield au 5e. */
 export const QUALITE_SHIELD_FX = qualiteDeFixture(SHIELD_FX, { parryAP: true }, { subType: 'armure', capabilities: { paDeBouclier: true } });
 
+/** CRB 087 l.38 */
+export const HAST_FX = { id: 'hast-de-fixture', type: 'weaponGroups', label: 'Hast de fixture', kind: 'weapon', combat: 'melee', source: CRB } as const;
+export const QUALITE_SANGLE_FX = qualiteDeFixture(SHIELD_FX, { parryAP: true }, {
+  subType: 'armure', capabilities: { paDeBouclier: true, sangle: { groupe: { id: HAST_FX.id }, targe: { id: 'targe' } } },
+});
+
 /** Porte-Bouclier au 4e, Shieldsman au 5e. */
 export const TALENT_SHIELDSMAN_FX = {
   id: SHIELDSMAN_FX, type: 'talents', label: SHIELDSMAN_FX, max: { bonusOf: 'force' }, specs: [], source: { book: 'livre-de-base', page: 144 },

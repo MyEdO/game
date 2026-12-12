@@ -26,8 +26,10 @@ import {
   canStow,
   isOffHandEligible,
   setADeuxMains,
+  setCompatibleAvecSangle,
   unitesDeLObjet,
 } from '../engine/items';
+import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
 import type { Possession } from '../engine/possession';
 import { possessionLabel } from '../engine/possession';
 import {
@@ -236,6 +238,7 @@ function herosPorteur(get: Get, set: Set, uid: string): string | undefined {
  *  un gantelet dans chaque main (`ganteletsAuxMains`). AA 08 l.234 */
 export function refusDePorter(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): string | null {
   const it = c.items?.find((i) => i.uid === uid);
+  if (it && peutSeSangler(it, cat) && !maniementAvecSangle(c, it, cat)) return t('pf.sangleIncompatible');
   return it && estUnGanteletVerrouille(it) && ganteletsAuxMains(c, it, cat).tenus >= MAINS.length
     ? t('pf.mainsGantelees', { name: nomDe(c) }) : null;
 }
@@ -357,13 +360,15 @@ export function creerLaPanoplie(get: Get, set: Set, heroId: string): void {
 /** Refus de supprimer le set `id` de `hero` : la raison affichée, ou `null`. Combat (`refusDInventaire`), set
  *  introuvable, set d'une arme invoquée (le sort le gère), dernier set (le héros en garde toujours un).
  *  Verdict UNIQUE de `supprimerLaPanoplie` et du bouton Supprimer d'`EquipmentPanel`. */
-export function refusDeSupprimerSet(s: Pick<Jeu, 'battle'>, hero: Combatant, id: string): string | null {
+export function refusDeSupprimerSet(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, hero: Combatant, id: string): string | null {
   const verrou = refusDInventaire(s);
   if (verrou) return verrou;
   const lo = hero.loadouts?.find((l) => l.id === id);
   if (!lo) return t('pf.loadoutNotFound');
   if ((hero.items ?? []).find((it) => it.uid === lo.main)?.conjured) return t('pf.loadoutConjured');
-  return (hero.loadouts?.length ?? 0) > 1 ? null : t('pf.loadoutLast');
+  const suivant = hero.loadouts?.find((l) => l.id !== id);
+  if (!suivant) return t('pf.loadoutLast');
+  return hero.activeLoadoutId === id && !setCompatibleAvecSangle(hero, suivant, catalogueDu(s)) ? t('pf.sangleIncompatible') : null;
 }
 
 export function supprimerLaPanoplie(get: Get, set: Set, heroId: string, id: string): void {
@@ -388,8 +393,10 @@ export function refusEmplacementDeMain(
   if (uid == null) return null;
   const it = (hero.items ?? []).find((i) => i.uid === uid);
   if (!it) return t('pf.loadoutItemNotFound');
-  if (it.equipped && isWearable(it)) return t('pf.loadoutWorn');
-  if (slot === 'secondaire' && !isOffHandEligible(it, cat)) return t('pf.offHandIneligible');
+  if (it.equipped && isWearable(it, cat)) return t('pf.loadoutWorn');
+  const sangle = bouclierSangle(hero, cat);
+  if (slot === 'secondaire' && !isOffHandEligible(it, cat, sangle)) return t('pf.offHandIneligible');
+  if (sangle && !setCompatibleAvecSangle(hero, lo, cat, { main: slot, objet: it })) return t('pf.sangleIncompatible');
   const autre = (hero.items ?? []).find((i) => i.uid !== uid && i.uid === lo[slot === 'main' ? 'secondaire' : 'main']);
   const gantelees = ganteletsAuxMains(hero, it, cat).portes.length + (autre && estUnGanteletVerrouille(autre) ? 1 : 0);
   return estUnGanteletVerrouille(it) && gantelees >= MAINS.length ? t('pf.mainsGantelees', { name: nomDe(hero) }) : null;

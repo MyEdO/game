@@ -22,7 +22,7 @@ import { weaponsFromTraits } from '../engine/creatureEquip';
 import { findCritEntrySuffered } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -63,7 +63,7 @@ function monte(o: { pbAttaquant: number; important?: boolean; armes?: Weapon[]; 
 
 /** Test opposé GAGNÉ par la défense, au jet `roll` (réussi sauf `success: false`), parade à `parade`. */
 const defenseGagnee = (parade: Weapon, roll = 12, success = true): AttackResult => ({
-  hit: false, attackerRoll: 64, defenderRoll: roll, netSL: 4, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  hit: false, attackerRoll: 64, defenderRoll: roll, netSL: 4, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: MANQUE_DE_TEST,
   parryWeapon: parade,
   defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll, success, sl: success ? 5 : -1, mods: [], mode: 'parade' },
   attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [] },
@@ -174,7 +174,7 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
 
 /** Test opposé GAGNÉ par une ESQUIVE au jet `roll`, DR opposé `dr`. */
 const esquiveGagnee = (roll = 12, dr = 4): AttackResult => ({
-  hit: false, attackerRoll: 64, defenderRoll: roll, netSL: dr, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  hit: false, attackerRoll: 64, defenderRoll: roll, netSL: dr, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: MANQUE_DE_TEST,
   defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 60, target: 60, roll, success: true, sl: 5, mods: [], mode: 'esquive' },
   attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [] },
 } as unknown as AttackResult);

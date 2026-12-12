@@ -8,7 +8,7 @@ import { evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -102,7 +102,7 @@ describe('flux `attaque` (LDB 23 l.209 — Corps à corps/Projectiles, jusqu’i
         attackerId: 'A', targetId: 'B', location: null,
         result: {
           hit: false, attackerRoll: 82, netSL: -4, critical: false, advantageTo: 'defenseur',
-          defenderDefeated: false, issue: TOUCHE_DE_TEST,
+          defenderDefeated: false, issue: MANQUE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 82, success: false, sl: -4 },
         } as never,
       },
@@ -140,7 +140,7 @@ describe('flux `attaque` (LDB 23 l.209 — Corps à corps/Projectiles, jusqu’i
         attackerId: 'A', targetId: 'B', location: null,
         result: {
           hit: false, attackerRoll: 82, netSL: -4, critical: false, advantageTo: 'defenseur',
-          defenderDefeated: false, issue: TOUCHE_DE_TEST,
+          defenderDefeated: false, issue: MANQUE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 82, success: false, sl: -4 },
         } as never,
       },

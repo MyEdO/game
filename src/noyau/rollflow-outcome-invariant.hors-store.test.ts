@@ -18,7 +18,7 @@ import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { issueDuCoupDeTest, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const sort: SpellData = {
@@ -126,7 +126,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   // ── Attaque / défense / piétinement (issue = `attackerDetail.success` / `def.success`) ──
   attaque: { make: (win) => ({
     battle: arena(), scene: testScene(), // resolveAttack (re-résolution) lit la scène (LdV/couvert) sans garde
-    pendingAttack: { attackerId: 'A', targetId: 'B', location: null, result: { hit: win, attackerRoll: win ? 20 : 88, netSL: win ? 2 : -4, critical: false, advantageTo: win ? 'attaquant' : 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: atkDetail(win) } },
+    pendingAttack: { attackerId: 'A', targetId: 'B', location: null, result: { hit: win, attackerRoll: win ? 20 : 88, netSL: win ? 2 : -4, critical: false, advantageTo: win ? 'attaquant' : 'defenseur', defenderDefeated: false, issue: issueDuCoupDeTest(win), attackerDetail: atkDetail(win) } },
   }) },
   defense: { plancherOppose: 2, make: (win) => ({
     battle: { combatants: [hero({ pos: { x: 1, y: 0 } }), foe({ pos: { x: 0, y: 0 } })], log: [] },
@@ -134,7 +134,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
       attackerId: 'B', defenderId: 'A', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
       location: null, atk: { roll: 30, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, mode: 'esquive',
       def: win ? WIN : LOSE,
-      result: { hit: !win, attackerRoll: 30, netSL: win ? -1 : 5, critical: false, advantageTo: win ? 'defenseur' : 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 30, success: verdictFixe(true), sl: drFixe(1) }, defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: win ? 8 : 95, success: verdictFixe(win), sl: drFixe(win ? 3 : -5) } },
+      result: { hit: !win, attackerRoll: 30, netSL: win ? -1 : 5, critical: false, advantageTo: win ? 'defenseur' : 'attaquant', defenderDefeated: false, issue: issueDuCoupDeTest(!win), attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 30, success: verdictFixe(true), sl: drFixe(1) }, defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: win ? 8 : 95, success: verdictFixe(win), sl: drFixe(win ? 3 : -5) } },
       suite: { mode: 'machine', coup: {} },
     },
   }) },

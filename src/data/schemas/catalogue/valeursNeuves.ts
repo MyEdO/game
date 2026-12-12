@@ -7,7 +7,7 @@ import { LIEU_NEUF } from '../grammaire/lieu';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique';
 import { armeAdverseSchema, hitLocationSchema } from '../grammaire/valeurs';
 import type { Catalogue, EntreeDuDataset } from './catalogue';
-import { classeSemee, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee } from './semences';
+import { actionSemee, classeSemee, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee } from './semences';
 
 /** La Condition « Toujours » : l'absence de condition d'un `when`. */
 export const CONDITION_TOUJOURS: Condition = { kind: 'always' };
@@ -50,6 +50,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'horsDeSonTerrain': return { kind: 'horsDeSonTerrain' };
     case 'etapeEnSaisonFroide': return { kind: 'etapeEnSaisonFroide' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
+    case 'testDAction': {
+      if (cond.kind === kind) return cond;
+      const id = actionSemee(cat);
+      return id === undefined ? undefined : { kind, action: { id } };
+    }
     case 'crewTest': return { kind: 'crewTest' };
     case 'roundDeCombat': return { kind: 'roundDeCombat' };
     case 'nearestFoe': return cond.kind === 'nearestFoe' ? cond : { kind: 'nearestFoe', op: '<=', value: 3 };

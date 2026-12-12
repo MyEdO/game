@@ -1455,6 +1455,9 @@
     "max": {
       "bonusOf": "initiative"
     },
+    "combat": {
+      "desarmer": true
+    },
     "test": {
       "raw": "Tests de Corps à corps concernant ce Talent",
       "matches": [
@@ -1462,7 +1465,12 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "when": {
+            "kind": "testDAction",
+            "action": {
+              "id": "desarmer"
+            }
+          }
         }
       ]
     },
@@ -1472,6 +1480,41 @@
       "book": "livre-de-base",
       "page": 135
     },
+    "effects": [
+      {
+        "trigger": "onDesarmement",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "disarm"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onSaisieEnLAir",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "disarm",
+                "saisie": true
+              }
+            ]
+          }
+        }
+      }
+    ],
     "variants": [
       {
         "when": {
@@ -1553,7 +1596,8 @@
           }
         ]
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "destinee",
