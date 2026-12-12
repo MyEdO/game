@@ -14,7 +14,7 @@ export function escale(etat: Jeu): Entite[] {
   if (!bord) return [];
   const { chantier: c, equipage: e, avitaillement: a } = bord;
   const poste = (role: string, verbe: string, libelle: string, max: number, refus: string | null): Formulaire => ({
-    type: 'formulaire', id: verbe + '/' + role, verbe, libelle, refus, focus: verbe === NOM_DE_VERBE.recruterLEquipage,
+    type: 'formulaire', id: verbe + '/' + role, verbe, libelle, refus, focus: false, principal: verbe === NOM_DE_VERBE.recruterLEquipage,
     champs: [{ type: 'fixe', id: 'roleId', nom: 'roleId', valeur: role, optionnel: false },
       nombre('count', libelle, 1, max)],
   });
@@ -51,7 +51,7 @@ export function escale(etat: Jeu): Entite[] {
     ])),
     groupe('escale/avitaillement', t('ecran.escale.avitailler'), [{
       type: 'formulaire', id: 'avitailler', libelle: t('ecran.escale.avitailler'), verbe: NOM_DE_VERBE.avitaillerLeNavire,
-      focus: true, refus: a.refus, champs: [
+      focus: false, principal: true, refus: a.refus, champs: [
         { type: 'saisieObjet', id: 'quantites', nom: 'quantites', ton: 'neutre', optionnel: false, libelle: t('ecran.escale.rations'), champs: provisions },
         tonneaux,
       ],

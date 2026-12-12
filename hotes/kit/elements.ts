@@ -103,7 +103,7 @@ function saisie(s: Saisie): string {
 
 /** Un formulaire : son libellé, ses saisies dans l'ordre des arguments de son verbe, puis la plaque qui le joue. */
 const formulaire = (f: Formulaire) =>
-  `<form ${nomme('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), 'data-a="formulaire"', { armee: f.focus, fermee: f.refus !== null, titre: esc(f.refus ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
+  `<form ${nomme('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), 'data-a="formulaire"', { armee: f.focus || f.principal, fermee: f.refus !== null, titre: esc(f.refus ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
 
 /** Un curseur : son libellé et le nombre réglé, son verbe et ses arguments posés sur sa place. */
 const curseur = (c: Curseur) =>

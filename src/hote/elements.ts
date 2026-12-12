@@ -201,8 +201,8 @@ export type Saisie =
   | { type: 'saisieObjet'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; champs: Saisie[] };
 
 /** Un formulaire : ses saisies dans l'ordre des arguments du verbe, puis son bouton ; `refus` : pourquoi il ne se joue
- *  pas. */
-export interface Formulaire { type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; refus: string | null; champs: Saisie[] }
+ *  pas. Un formulaire `principal` se distingue dans sa section sans prendre le `focus` clavier de la fenêtre. */
+export interface Formulaire { type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; principal?: boolean; refus: string | null; champs: Saisie[] }
 
 /**
  * @contrat Vue

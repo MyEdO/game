@@ -1,4 +1,5 @@
 /** Les porteurs et le navire dans la fiche partagée du groupe. MyEdO/game#5236, #614, #267 */
+import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
@@ -105,4 +106,20 @@ it('renomme la bête du propriétaire et la débarque par le dossier du navire q
   ]) }));
   actions.debarquer(bete);
   expect(getState().possessions.find((x) => x.uid === bete)?.location.kind).toBe('avec-son-proprietaire');
+});
+
+it('à quai, Entrée reste sur la fermeture du port malgré les formulaires de recrutement et de vivres', () => {
+  const { getState, setState, actions } = ouvrirLeBanc();
+  lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
+  for (let i = 0; i < 20 && getState().pendingCascade; i++) avanceEtapeCascade(getState);
+  actions.ouvrirLePort();
+  if (getState().pendingEtalLot) actions.jetValider('etalLot');
+  const etat = getState();
+  const p = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+  const zones = zonesDeLEcran(etat, p, fenetreADessiner(etat), null, null, []);
+  const services = zones['fenetre.corps'].flatMap((e) => e.type === 'entite' ? e.elements : []);
+  expect(services.flatMap((e) => e.type === 'formulaire' && e.principal ? [e.verbe] : []))
+    .toEqual(expect.arrayContaining(['recruterLEquipage', 'avitaillerLeNavire']));
+  expect([...zones['fenetre.gestes'], ...services].filter((e) => 'focus' in e && e.focus).map((e) => e.id))
+    .toEqual(['fenetreFermer@port']);
 });
