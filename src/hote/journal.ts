@@ -139,6 +139,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'incantation': return texteDeLIncantation(e);
     case 'focalisation': return texteDeLaFocalisation(e);
     case 'fiasco': return texteDuTirage(e.tirage);
+    case 'plaie': return texteDeLaPlaie(e);
     case 'critique': return texteDuCritique(e.critique);
     case 'critiqueDeNavire': return texteDuCritiqueDeNavire(e.critique);
     case 'critiqueDeStructure': return texteDuCritiqueDeStructure(e.critique);
@@ -440,6 +441,15 @@ const texteDuTirage = (f: TirageDeFiasco): string =>
 /** La phrase ponctuée une fois : un point, sauf si elle finit déjà sur une ponctuation forte. */
 const ponctuee = (phrase: string): string => (/[!?…]$/.test(phrase) ? phrase : `${phrase}.`);
 
+function texteDeLaPlaie(e: Extract<EntreeDuJournal, { sorte: 'plaie' }>): string {
+  switch (e.issue) {
+    case 'infectee': return t('plaie.infectee', { name: e.nom });
+    case 'pansee': return t('plaie.pansee', { name: e.nom });
+    case 'traitee': return t('plaie.traitee', { name: e.nom });
+    case 'persiste': return t('heal.infectionPersiste');
+  }
+}
+
 /** La ligne d'une Blessure critique : sa Localisation, sa rangée, sa létalité. LDB 18 l.53 ; AA 07 l.32 */
 function texteDuCritique(c: CritiqueDuCombattant): string {
   const phrase = t('critique.ligne', { lieu: locationLabel(c.localisation, c.forme), rangee: refLabel(c.rangee.category, { id: c.rangee.id }) });
@@ -561,6 +571,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
+    case 'plaie': return 'neutre';
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'consequencePerdue': case 'narration': return 'neutre';

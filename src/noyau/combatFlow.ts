@@ -8482,7 +8482,7 @@ function decideCombatEndHeroTests(
   const diseases: CombatEndDiseaseTest[] = [];
   // Infection Mineure post-critique (LDB 20 l.90) : Résistance Très Facile (+60) — sauf blessure PANSÉE
   // (LDB 18 l.298). Règle « Utilisation des Maladies » : seul 'full' (RAW) applique l'Infection Mineure.
-  if (c.tookCriticalThisFight) {
+  if (c.tookCriticalThisFight && coeurDeLaPartie(cat) !== '5e') {
     const dressed = c.woundDressed;
     if (!c.dead && !dressed && dm === 'full' && contractionDue(c, 'infection-mineure', cat))
       diseases.push({ entry: 'infection', disease: 'infection-mineure', difficulty: 'tresFacile', label: stepPrecision(refLabel('maladies', { id: 'infection-mineure' }, undefined, cat), tr('step.blessureCritique')) });

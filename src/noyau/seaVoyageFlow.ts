@@ -85,6 +85,7 @@ import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 import { provenanceDesNavires } from './planDeNavire';
 import { sceneEnJeu } from './lisiere';
 import { freeTilesNear } from './summonFlow';
+import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -1645,7 +1646,8 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
       const porteurs = porteursABord(get, set);
       const exposes = [...porteurs, ...porteursDesBetes(get, set)];
       const restantes = temps.fin - debut;
-      const avantEntretien = sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null) ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
+      // CRB 038 l.31, CRB 039 l.173-175. La validation du jour peut exposer le suivant même sans contagion à bord.
+      const avantEntretien = sea.fast && (plaiesOuvertesActives(catalogue) || contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null) ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
       const avantEcheance = prochaineEcheance(get(), restantes);
       const avantScorbut = sea.fast ? avantLeProchainMoisSansFrais(porteurs, debut) : restantes;
       const maximum = bornerParLeCycleDeLEquipage(porteurs, debut, Math.min(restantes, avantEntretien, avantEcheance, avantScorbut), catalogue);

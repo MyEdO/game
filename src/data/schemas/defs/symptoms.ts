@@ -13,6 +13,7 @@ export const famille = 'entite';
 /** Sac de flags CLOS d'un symptôme. */
 export const symptomCapabilitiesSchema = nommerChamps(z.strictObject({
   blocksHealing: z.boolean().optional(),
+  infectionDePlaie: z.boolean().optional(),
   amputation: z.boolean().optional(),
   contagious: z.boolean().optional(),
   nausea: z.boolean().optional(),
@@ -20,6 +21,7 @@ export const symptomCapabilitiesSchema = nommerChamps(z.strictObject({
   persistentActive: z.boolean().optional(),
 }), {
   blocksHealing: { label: 'Soins bloqués' },
+  infectionDePlaie: { label: 'Infection (5e)' },
   amputation: { label: 'Amputation' },
   contagious: { label: 'Contagieux' },
   nausea: { label: 'Nausée' },

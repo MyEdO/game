@@ -46,6 +46,7 @@ import { diseasePassiveOps, maladieDeclaree, severiteEffective, srcSymptome, sym
 import type { DiseaseSymptom, DiseaseTime, DureeDeMaladie } from '../data/schemas/defs/maladies';
 import type { SymptomCapabilities } from '../data/schemas/defs/symptoms';
 import type { SujetContextualise } from './skills';
+import { infectionsDePlaie, plaiesOuvertesActives } from './plaiesOuvertes';
 import { nomDe } from './nom';
 import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { garanti } from '../lib/garanti';
@@ -776,4 +777,40 @@ export function tickDisease(
       return false;
     },
   }, cat);
+}
+
+/** CRB 039 l.173-175. La plaie porte sa propre Infection. Celle d'une maladie cesse
+ *  avec la maladie et ne se soigne pas en pansant la plaie. */
+export function infectionsActives(c: Combatant, cat: Catalogue): number {
+  if (!plaiesOuvertesActives(cat)) return 0;
+  let nombre = infectionsDePlaie(c);
+  for (const s of activeSymptoms(c)) if (symptomHasCapability(s.symptomId, 'infectionDePlaie', cat)) nombre++;
+  return nombre;
+}
+
+/** CRB 038 l.31. L'exposition est consommée à la mise en file. La validation
+ *  ne doit surtout pas effacer une nouvelle perte intervenue après minuit. */
+export function issueDeLaPlaie(c: Combatant, reussite: boolean): Applique {
+  if (reussite || c.dead) return [];
+  c.infectionsDePlaie = infectionsDePlaie(c) + 1;
+  return [{ sorte: 'plaie', issue: 'infectee', nom: nomDe(c) }];
+}
+
+/** CRB 039 l.63-69+173. Une Blessure Purulente déjà contractée compte aussi en incubation. */
+export function aggravationDeLInfection(c: Combatant, cat: Catalogue): string | undefined {
+  for (const maladie of c.diseases ?? []) {
+    const aggravation = entreeDe('maladies', maladie.id, cat)?.aggravationInfection;
+    if (aggravation) return aggravation.id;
+  }
+}
+
+/** CRB 039 l.173-175. Seule la formation effective d'une Blessure Purulente
+ *  résorbe une Infection de plaie. Une Infection de maladie persiste. */
+export function issueDeLInfection(c: Combatant, reussite: boolean, rng: RNG, cat: Catalogue): Applique {
+  if (reussite || c.dead || !infectionsActives(c, cat)) return [];
+  const aggravation = aggravationDeLInfection(c, cat);
+  if (aggravation) return contractDiseaseOnce(c, aggravation, rng, undefined, cat);
+  const sortie = contractDiseaseOnce(c, 'blessure-purulente-5e', rng, undefined, cat);
+  if (sortie.length && c.infectionsDePlaie) c.infectionsDePlaie--;
+  return sortie;
 }

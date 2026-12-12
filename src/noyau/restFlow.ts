@@ -49,7 +49,7 @@ import {
   type RestRoll,
   nuitDuDormeur,
 } from '../engine/rest';
-import { contractionDue, applyDiseaseGangrene } from '../engine/disease';
+import { contractionDue, applyDiseaseGangrene, infectionsActives, issueDeLaPlaie, issueDeLInfection } from '../engine/disease';
 import { applyOps } from '../engine/ops';
 import { applyFractureEnd } from '../engine/trauma';
 import type { DeferredUpkeepTest } from './upkeep';
@@ -65,7 +65,7 @@ import {
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { applyForcedMarch } from '../engine/travel';
 import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
-import { nightBands, bandeDeNuit, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
+import { nightBands, bandeDeNuit, type NightRowApplier, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { idDansLaSequence, monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
@@ -87,7 +87,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
-import { runDailyUpkeep, testDeLaBeteNegligee } from './upkeep';
+import { runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
@@ -425,6 +425,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
 
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */
 const UPKEEP_STEP_ICON: Record<string, IconId> = {
+  'plaie-ouverte': 'medical/infection', 'infection-plaie': 'medical/infection',
   faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-gangrene': 'medical/infection', 'maladie-persistance': 'medical/infection',
   'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
   'animal-neglige': 'voyage/en-selle', 'soin-des-animaux': 'voyage/en-selle',
@@ -442,6 +443,27 @@ export const etapeDeMarcheForcee = (h: Combatant, cat: Catalogue): BuiltCascadeS
   monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: t('step.marcheForcee'), icon: 'voyage/a-pied',
     rollLabel: SKILL_RESISTANCE(cat), difficulty: 'intermediaire', stake: stakeRef('nuit', 'marche-forcee', undefined, cat),
     ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } } }, cat);
+
+/** CRB 038 l.31, CRB 039 l.173-175. Les avances sans repos peuvent franchir plusieurs
+ *  minuits. Recalculer le jet du lendemain après l'issue validée du jour, y compris
+ *  à la reprise de la cascade. Une Infection résorbée n'appelle plus de jet. */
+const denouerLaPlaie: NightRowApplier = (get, _set, band, row, hero) => {
+  const cat = get().catalogue;
+  const applique = band.kind === 'plaie-ouverte'
+    ? issueDeLaPlaie(hero, row.result!.success)
+    : issueDeLInfection(hero, row.result!.success, battleRng(), cat);
+  const jour = Number(row.meta?.day ?? band.meta?.day);
+  const fin = Number(row.meta?.dernierJour);
+  if (!(jour < fin) || hero.dead || !infectionsActives(hero, cat)) return { applique };
+  const spec = testDeLInfection(hero, fin, cat);
+  const etape = monoStep({
+    id: `infection-${hero.id}-j${jour + 1}`, kind: spec.kind, actor: hero, label: spec.label,
+    icon: 'medical/infection', rollLabel: SKILL_RESISTANCE(cat), difficulty: spec.difficulty,
+    stake: stakeRef('nuit', spec.kind, undefined, cat), ligne: { test: spec.test },
+    meta: { ...spec.meta, day: jour + 1 },
+  }, cat);
+  return { applique, insert: etape ? [etape] : [] };
+};
 
 const SURVIE = { skill: { id: 'survie-en-exterieur' } } as const;
 
@@ -1137,6 +1159,7 @@ const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
+  'plaie-ouverte', 'infection-plaie',
   'soif', 'dessoulage', 'dessoulage-gueule-de-bois', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene',
   'maladie-persistance', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
@@ -1306,6 +1329,8 @@ export const TABLES = {
       const lignes = applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), String(row.meta?.traumaLabel ?? t('rf.fractureFallback')), get().catalogue, applique, row.meta?.crb === true ? true : undefined);
       return { applique: [...applique, ...lignes.map((x) => ligneDeTexte(x))] };
     }),
+    'plaie-ouverte': bandeDeNuit(denouerLaPlaie),
+    'infection-plaie': bandeDeNuit(denouerLaPlaie),
     'maladie-test-quotidien': bandeDeNuit((get, _set, _band, row, hero) => {
       // Échec d'un Test de cycle quotidien → applique ses ops d'échec (`meta.opsEchec`), via applyOps. Couvre
       // les DEUX porteurs de ce canal : le Test d'un SYMPTÔME (`onTick` — Blessé → contractDisease

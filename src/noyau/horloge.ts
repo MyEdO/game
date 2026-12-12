@@ -1,6 +1,7 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
 import { comptePorteursDeSuite, confierLaSuite, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { purgeSurAvanceDHorloge } from './upkeep';
+import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
@@ -52,11 +53,42 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
   return { steps: [...nightBands(restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), get), ...bandesDeContagion(get, set, contagion)], log };
 }
 
-function reprendreEntretienDeLHorloge(get: Get, set: Set, minutes: number, apresLesRounds?: true): void {
-  if (!apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes, get().gameTime) === MAIN_RENDUE) {
-    confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, apresLesRounds: true }]);
-    return;
+/** CRB 038 l.31, CRB 039 l.173-175. Une avance directe (chantier naval, par
+ *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les effets
+ *  programmés et les Rounds peuvent rendre la main avant l'entretien du jour.
+ *  La reprise distingue les minutes déjà avancées de celles encore à jouer. */
+function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): void {
+  while (reprise || restantes > 0) {
+    const s = get();
+    const avant = comptePorteursDeSuite(s);
+    const entretien = compteurDeSequence(s, 'upkeep');
+    const jour = dayIndex(s.gameTime);
+    // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée.
+    const minuit = (jour + 1) * MINUTES_PER_DAY;
+    const couper = !s.battle && s.gameTime + restantes > minuit && plaiesOuvertesActives(s.catalogue);
+    const minutes = reprise?.minutes ?? (couper ? minuit - s.gameTime : restantes);
+    if (!reprise) {
+      restantes -= minutes;
+      get().avancerLHorloge(minutes);
+      if (comptePorteursDeSuite(get()) > avant) {
+        confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, ...(restantes ? { restantes } : {}) }]);
+        return;
+      }
+    }
+    if (!reprise?.apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes, get().gameTime) === MAIN_RENDUE) {
+      confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, apresLesRounds: true, ...(restantes ? { restantes } : {}) }]);
+      return;
+    }
+    reprise = undefined;
+    terminerLePasDHorloge(get, set, minutes);
+    if (restantes > 0 && (comptePorteursDeSuite(get()) > avant || compteurDeSequence(get(), 'upkeep') > entretien)) {
+      confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: restantes }]);
+      return;
+    }
   }
+}
+
+function terminerLePasDHorloge(get: Get, set: Set, minutes: number): void {
   const { steps, log } = preparerLEntretienQuotidien(get, set, minutes);
   if (get().battle) {
     // #253
@@ -99,11 +131,16 @@ function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: E
   const { temps } = meteoDuLieu(s);
   const id = temps && weatherCondition(temps, s.catalogue).temperature?.id;
   const def = id && temperatureDef(id, s.catalogue);
-  if (!id || !def || !def.exposure || !def.testEveryHours) return { duree: minutes };
+  // CRB 038 l.31. Même à l'abri, laisser la validation de la Faim ou de la Soif
+  // exposer une plaie pour le jour suivant avant d'en préparer la clôture.
+  const prochainMinuit = (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY;
+  if (!id || !def || !def.exposure || !def.testEveryHours) {
+    return { duree: plaiesOuvertesActives(s.catalogue) ? Math.min(minutes, prochainMinuit - s.gameTime) : minutes };
+  }
   const intervalle = def.testEveryHours * 60;
   const groupe = groupeEnJeu(s);
   // L'entretien du jour précède le prochain Test d'Exposition, même à heure égale.
-  let fin = Math.min(s.gameTime + minutes, (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY);
+  let fin = Math.min(s.gameTime + minutes, prochainMinuit);
   for (const h of groupe) {
     if (isWeatherWarded(h)) {
       delete h.attenteExposee;
@@ -165,16 +202,7 @@ export function creerActionsDHorloge(get: Get, set: Set) {
       if (refus) return void refuserGeste(get, set, refus);
       poursuivreLAttente(get, set, minutes);
     },
-    avancerLeTemps: (minutes) => {
-      if (minutes <= 0) return;
-      const avant = comptePorteursDeSuite(get());
-      get().avancerLHorloge(minutes);
-      if (comptePorteursDeSuite(get()) > avant) {
-        confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes }]);
-        return;
-      }
-      reprendreEntretienDeLHorloge(get, set, minutes);
-    },
+    avancerLeTemps: (minutes) => avancerAvecEntretien(get, set, minutes),
   } satisfies FabriqueDuNoyau;
 }
 
@@ -185,6 +213,6 @@ export const TABLES = {
     avancerHorloge: (get, _set, c) => get().avancerLeTemps(c.minutes),
     reprendreEntretienDesRounds: (get, set, { reprise }) => { reprendreEntretienDesRounds(get, set, reprise); },
     poursuivreLAttente: (get, set, c) => poursuivreLAttente(get, set, c.minutes, c.echeance),
-    reprendreEntretienDeLHorloge: (get, set, { minutes, apresLesRounds }) => reprendreEntretienDeLHorloge(get, set, minutes, apresLesRounds),
+    reprendreEntretienDeLHorloge: (get, set, c) => avancerAvecEntretien(get, set, c.restantes ?? 0, c),
   },
 } satisfies FragmentDeTables;

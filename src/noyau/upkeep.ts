@@ -44,7 +44,8 @@ import { reglerLesGages } from './gages';
 import { payerLeTravail } from './travailDesCompagnies';
 import { WORLD_STEP_OWNER } from './pendings';
 import { estBateauFluvial } from './worldMap';
-import { avancerLesMaladies } from '../engine/disease';
+import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
+import { avancerLesMaladies, infectionsActives, aggravationDeLInfection } from '../engine/disease';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
 import {
   dailyFoodUpkeep,
@@ -354,6 +355,30 @@ function contracte(get: Get, set: Set, onContagion: (c: ContagionSpec) => void):
 /** Le Test de Résistance de l'entretien quotidien. LDB 18 l.338 ; AA 09 l.15 */
 const RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
+/** CRB 038 l.31, CRB 039 l.173-175. Un seul jet d'évolution, quel que soit le nombre
+ *  d'Infections. Son issue décide si un autre jet est dû le lendemain. */
+export function testDeLInfection(c: Combatant, dernierJour: number, cat: Catalogue) {
+  const purulente = aggravationDeLInfection(c, cat);
+  return {
+    kind: 'infection-plaie', label: t('upkeep.infection'), test: RESISTANCE,
+    difficulty: purulente ? 'facile' : 'tresFacile', meta: { dernierJour, kind: purulente ? 'sang' : 'plaie' },
+  } as const;
+}
+
+/** CRB 038 l.31. On fige le risque avant les pertes de clôture. L'évolution de
+ *  l'Infection nouvelle commence seulement le lendemain. Si deux jets sont dus,
+ *  le dernier reprend seul un éventuel saut de plusieurs jours. */
+export function cloreLesPlaiesDuJour(c: Combatant, jour: number, dernierJour: number, defer: UpkeepDeferTest, cat: Catalogue): void {
+  if (c.dead || !plaiesOuvertesActives(cat)) return;
+  const ouverte = c.plaieOuverte;
+  if (ouverte) delete c.plaieOuverte;
+  if (infectionsActives(c, cat)) defer(testDeLInfection(c, ouverte ? jour : dernierJour, cat));
+  if (ouverte) defer({
+    kind: 'plaie-ouverte', label: t('upkeep.plaieOuverte'), test: RESISTANCE,
+    difficulty: 'accessible', meta: { dernierJour },
+  });
+}
+
 /** Le Test de la bête dont les soins sont négligés un jour, différé à la cascade de nuit. AA 09 l.15 */
 export const testDeLaBeteNegligee = () => ({ kind: 'animal-neglige', label: t('step.animalNeglige'), test: RESISTANCE, difficulty: 'intermediaire' }) as const;
 
@@ -438,6 +463,13 @@ export function runDailyUpkeep(
   const today = dayIndex(gameTime);
   const entretienDu = today > last;
   if (!entretienDu && today <= derniereAube) return [];
+  // CRB 038 l.31. Une chaîne par porteur et par avance, sur la copie vivante du combat.
+  const plaiesVues = new Set<string>();
+  const entretienDesPlaies = (h: Combatant, d: number, defer: UpkeepDeferTest): void => {
+    if (plaiesVues.has(h.id)) return;
+    plaiesVues.add(h.id);
+    cloreLesPlaiesDuJour(inBattleId(etat.battle, h.id) ?? h, d, today, defer, cat);
+  };
   const reserve = reserveSoumiseALEntretien(etat);
   const idsDeLaReserveDuGroupe = new Set(reserveDuGroupe(etat).map(({ heros }) => heros.id));
   const idsAuMonde = new Set(etat.compagnies.flatMap((c) => (compagnieAuMonde(etat, c) ? c.reserve.map(({ heros }) => heros.id) : [])));
@@ -532,6 +564,8 @@ export function runDailyUpkeep(
       };
       for (const h of party) {
         if (h.dead) continue;
+        const present = inBattleId(etat.battle, h.id) ?? h;
+        entretienDesPlaies(present, d, differe(get, set, present, d, opts.onDeferTest, cat));
         // Période NOURRIE (interlude « Entre deux aventures » : gîte et couvert payés par l'Argent
         // à gaspiller, LDB 23) : chaque jour est un repas — la Faim ne s'installe jamais.
         if (opts.fedDaily) feedFromMeal(h);
@@ -564,6 +598,7 @@ export function runDailyUpkeep(
       const soignees = new Set([...soins.values()].flat().map((b) => b.id));
       for (const b of betesHorsRencontre(get())) {
         if (b.dead) continue;
+        entretienDesPlaies(b, d, differe(get, set, b, d, opts.onDeferTest, cat));
         const peutDeclarer = incubation ? (maladieId: string) => incubation(b.id, maladieId) : undefined;
         const lignes = maladiesEtConvalescence(b, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe') || soignees.has(b.id), peutDeclarer, cat);
         lines.push(...lignesDEntretien(lignes, b.id));
@@ -571,6 +606,7 @@ export function runDailyUpkeep(
       set({ possessions: possessionsDesBetesTouchees(get()) });
       for (const { entree, heros: h, lieu: borne, services } of reserveDuJour) {
         if (h.dead) continue;
+        entretienDesPlaies(h, d, differe(get, set, h, d, opts.onDeferTest, cat));
         const service = borne ? services.get(borne) : undefined;
         const prise = service?.pitance ? { lodging: 'dehors', food: service.pitance } as const : null;
         const lieu = borne && prise && !paieLaNote(entree, borne, prise, minuit) ? null : borne;
@@ -641,6 +677,7 @@ export function runDailyUpkeep(
     if (fiche.dead) continue;
     for (let d = last + 1; d <= today; d++) {
       const defer: UpkeepDeferTest = (spec) => { if (horsBataille) { hebergerLePnjGarde(get, set, sceneId, fiche); differe(get, set, fiche, d, opts.onDeferTest, cat)(spec); } };
+      if (horsBataille) entretienDesPlaies(fiche, d, defer);
       reposDesPnj.push(...maladiesEtConvalescence(fiche, defer, false, undefined, cat));
       if (horsBataille && needsRecoveryRoll(fiche)) defer(testDeRecuperation());
       else applyRecoveryDay(fiche, null, reposDesPnj, cat);

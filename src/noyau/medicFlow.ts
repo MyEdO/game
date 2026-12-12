@@ -23,6 +23,8 @@ import { extendedTestStep } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { COND, faitsDesPoses, hasCondition, poserEtatAAuteur, releaseConditionLocks } from '../engine/conditions';
 import { entreeDeFait } from '../engine/faits';
+import { panserLaPlaie } from '../engine/plaiesOuvertes';
+import { catalogueDu } from '../engine/catalogueDu';
 import { isHealable, maladresseDeSoin } from '../engine/healing';
 import { solderLesCritiques } from '../engine/suiviDesCritiques';
 import { removeSurgicalTrauma, recoverDisabledLimb, receiveMedicalAid } from '../engine/trauma';
@@ -70,7 +72,7 @@ export function refusDeSoins(s: EtatDesPatients, patientId?: string, npc?: Medic
   if (enCombat) return enCombat;
   if (patientId != null) return refusDuPatient(s, patientId, { npc });
   if (patientParDefaut(s, npc)) return null;
-  const blesse = porteursDuGroupe(s).find((c) => isHealable(c));
+  const blesse = porteursDuGroupe(s).find((c) => isHealable(c, catalogueDu(s)));
   return blesse ? refusDuPatient(s, blesse.id, { npc }) : t('medic.personneASoigner');
 }
 
@@ -121,6 +123,7 @@ function appliquerLaPasse(get: Get, set: Set): void {
     }];
     if (ps.success) {
       reparerLaPlaie(get, patient, sg, log);
+      log.push(...panserLaPlaie(patient)); // CRB 038 l.31
       log.push(...receiveMedicalAid(patient), ...releaseConditionLocks(patient, 'medicalAid', catalogue));
     } else {
       maladresseDeSoin(patient, { test: ps.test ?? 'guerison', roll: ps.roll, bandages: false }, battleRng(), log, catalogue, 'chirurgie');
