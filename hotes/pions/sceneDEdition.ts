@@ -1,10 +1,9 @@
-/** La scène isométrique de l'éditeur et son pointeur, sous les cadres du gabarit. MyEdO/game#6548, #6789 */
-import {
-  calqueAffiche, surcoucheDeLEdition, terrainDeLEdition, type SorteDeZone,
-} from '../../src/hote/editeur';
+/** La scène de l’éditeur et son pointeur, sous les cadres du gabarit. MyEdO/game#6548, #6789 */
+import { calqueAffiche, surcoucheDeLEdition, terrainDeLEdition } from '../../src/hote/editeur';
 import { diamondPath, screenToTileF, type Dims } from '../../src/geometry/iso';
 import type { DessinsDeLHote } from '../kit/elements';
 import { brancherLePointeur, monterLeZoom, planDeLEditeur, poserLaPlanche } from './surfaceDEdition';
+import { monterLePlanDeScene, TEINTES_DES_ZONES } from './planDeScene';
 import { esc } from '../kit/kit';
 import { ouvertureDuPlateau } from './ecranDeCombat';
 import { dessinerLePlateau, poserALEchelle, type Plateau } from './plateau';
@@ -15,10 +14,6 @@ type Jouer = (jeu: object) => void;
 /** Le point de la carte qu'un geste du pointeur vise : sa case, et le point en cases continues. */
 type Point = { case: { x: number; y: number }; f: { x: number; y: number } };
 
-/** La teinte de chaque sorte de zone de la surcouche, et du défaut de plan suivi. */
-const TEINTES_DES_ZONES: Record<SorteDeZone | 'defaut', string> = {
-  declencheur: '#e0b04a', repos: '#7fb87a', piece: '#8fa8d8', zone: '#c98ad8', partie: '#d8c48f', masse: '#a0a0a0', defaut: '#e0553a',
-};
 /** Le trait de ce que la surcouche désigne, et celui de ce qui est choisi. */
 const TRAIT = '#efe2bd';
 const CHOISI = '#ffe2a6';
@@ -115,16 +110,32 @@ export function monterLaSceneDEdition(surface: HTMLElement, dessins: DessinsDeLH
   const champ = surface.querySelector<HTMLElement>('.champ-de-la-scene')!;
   const cadre = champ.querySelector<HTMLElement>('.cadre-de-la-scene')!;
   const contenu = cadre.querySelector<HTMLElement>('.plateau')!;
-  const scene = monterLeDessin(contenu, champ, jouer);
+  type Dessin = ReturnType<typeof monterLeDessin | typeof monterLePlanDeScene>;
+  let scene: Dessin | undefined;
   const bornes = { loin: 0.01, pres: 8 };
-  let plateau: Plateau | undefined;
+  let plateau: ReturnType<Dessin['rendre']> | undefined;
   let sceneId: string | undefined;
   const zoom = monterLeZoom(surface, champ, dessins, bornes, (k) => {
     if (plateau) poserALEchelle(cadre, contenu, plateau.cadrage, k);
   });
   const cadrer = () => {
     if (!plateau) return;
-    const { terrain: { w, h }, cadrage: boite, pied } = plateau;
+    const { terrain: { w, h }, cadrage: boite } = plateau;
+    if (!('pied' in plateau)) {
+      const plan = planDeLEditeur();
+      const largeur = champ.clientWidth || plan.largeur;
+      const hauteur = champ.clientHeight || plan.hauteur;
+      const tout = Math.min(largeur / boite.largeur, hauteur / boite.hauteur);
+      const k = zoom.cadrer(plateau.ouverture ? Math.max(tout, 1) : tout);
+      const defilement = (champ: number, taille: number, centre?: number) => {
+        if (taille * k <= champ || centre === undefined) return (champ + taille * k) / 2;
+        return champ + Math.min(taille * k - champ, Math.max(0, centre * k - champ / 2));
+      };
+      champ.scrollLeft = defilement(largeur, boite.largeur, plateau.ouverture?.[0]);
+      champ.scrollTop = defilement(hauteur, boite.hauteur, plateau.ouverture?.[1]);
+      return;
+    }
+    const { pied } = plateau;
     const plan = planDeLEditeur();
     const coins = [pied(0, 0, 1), pied(w - 1, 0, 1), pied(0, h - 1, 1), pied(w - 1, h - 1, 1)];
     const { emprise, k } = ouvertureDuPlateau(coins, plan, bornes);
@@ -135,6 +146,7 @@ export function monterLaSceneDEdition(surface: HTMLElement, dessins: DessinsDeLH
   window.addEventListener('resize', cadrer);
   return {
     rendre(s: SessionDEdition, url?: string) {
+      scene ??= (s.placementDePersonnages ? monterLeDessin : monterLePlanDeScene)(contenu, champ, jouer);
       const precedent = plateau;
       const autre = sceneId !== s.historique.present.sceneId;
       sceneId = s.historique.present.sceneId;
@@ -145,7 +157,7 @@ export function monterLaSceneDEdition(surface: HTMLElement, dessins: DessinsDeLH
     },
     fermer() {
       window.removeEventListener('resize', cadrer);
-      scene.fermer();
+      scene?.fermer();
       zoom.fermer();
       surface.replaceChildren();
     },

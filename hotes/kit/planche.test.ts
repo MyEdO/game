@@ -12,6 +12,7 @@ const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.
  *  du type de l'hôte qui composent les primitives : les éléments de la vue (`Element`), un bouton et les attributs de
  *  son jeu, la carte et le rang d'une entité, les symboles et le décor d'un plan, et le gabarit d'un écran. */
 const OUTILS = new Set([
+  'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',
   'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom',
   'refDesMotifs', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',

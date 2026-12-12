@@ -86,8 +86,13 @@ export function monterLeZoom(surface: HTMLElement, champ: HTMLElement, dessins: 
   const ronds = { zoomAvant: dessins.icone('interface/zoom-avant'), zoomArriere: dessins.icone('interface/zoom-arriere') };
   surface.insertAdjacentHTML('beforeend', rondsDuZoom(ronds));
   const zoom = zoomDuChamp(champ, { bornes, poser, ronds });
+  const emplacement = () => {
+    if (!surface.closest('.edition-complete')) return planDeLEditeur();
+    const { x, y, width, height } = surface.getBoundingClientRect();
+    return { x, y, largeur: width, hauteur: height };
+  };
   const cadrer = (ouverture: number) => {
-    const plan = planDeLEditeur();
+    const plan = emplacement();
     const r = surface.getBoundingClientRect();
     surface.style.setProperty('--droite-du-plan', `${plan.x + plan.largeur - r.left}px`);
     surface.style.setProperty('--bas-du-plan', `${plan.y + plan.hauteur - r.top}px`);
@@ -96,7 +101,7 @@ export function monterLeZoom(surface: HTMLElement, champ: HTMLElement, dessins: 
   const cliquer = (ev: MouseEvent) => {
     const rond = ev.target instanceof Element && ev.target.closest<HTMLButtonElement>('.ronds-du-zoom [data-zoom]');
     if (!rond || rond.disabled) return;
-    const p = planDeLEditeur();
+    const p = emplacement();
     zoom.zoomer(Number(rond.dataset.zoom), { x: p.x + p.largeur / 2, y: p.y + p.hauteur / 2 });
   };
   surface.addEventListener('click', cliquer);

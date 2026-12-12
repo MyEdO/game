@@ -883,13 +883,21 @@ export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
 
 /** Le terrain de `scene` tout en vue, chaque case à sa couche la plus haute (le regard `immersion` ne retire rien,
  *  `masqueDuRegard`), tous ses décors posés compris, sous son éclairage ambiant à l'heure où commence une partie
- *  (`campaignStart`), sous le catalogue `cat` : ce qu'un écran montre d'un lieu hors de la partie. */
-export function terrainDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): TerrainEnVue {
+ *  (`campaignStart`), sous le catalogue `cat` : ce qu'un écran montre d'un lieu hors de la partie. La coupe de l’éditeur
+ *  à la couche indiquée retire les autres étages et les toits. */
+export function terrainDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus(), couche?: number): TerrainEnVue {
   const { w, h } = scene.dimensions;
   const decors = scene.entities.filter((e) => e.kind === 'prop')
     .map((e): EntiteProjetee => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
   const vue = new Uint8Array(2 * scene.layers.length * w * h).fill(255);
-  return terrainConnu(scene, depuisBase64(masqueDuRegard(scene, [], 'immersion', cat).masque), new Set(), vue, decors, ambientScalar(scene, campaignStart(), null, cat), cat);
+  const retire = couche === undefined ? depuisBase64(masqueDuRegard(scene, [], 'immersion', cat).masque) : new Uint8Array(vue.length);
+  if (couche !== undefined) {
+    vue.fill(0, scene.layers.length * w * h);
+    scene.layers.forEach(({ z }, r) => {
+      if (z !== couche) retire.fill(1, 2 * r * w * h, 2 * (r + 1) * w * h);
+    });
+  }
+  return terrainConnu(scene, retire, new Set(), vue, decors, ambientScalar(scene, campaignStart(), null, cat), cat);
 }
 
 /** Le terrain de `scene` (`TerrainEnVue`) que montre le masque du regard `retire` (`RetraitDuMonde.masque`, ses octets)

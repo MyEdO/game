@@ -307,7 +307,7 @@ import { terrainDeLaScene, type TerrainEnVue } from './projection';
  * @contrat Éditeur
  */
 export interface ZonesDeLEditeur {
-  /** la scène éditée */
+  /** Le document ouvert, avec le nom du projet en détail. */
   'editeur.titre': Ligne[];
   /**
    * les scènes du projet en liste, l'éditée pressée, chacune jouant `{ geste: 'scenes', quoi: 'aller', id }` ;
@@ -2484,6 +2484,18 @@ const historique = (s: SessionDEdition): Bouton[] => [
   boutonDEdition('retablir', t('ecran.editeur.retablir'), { geste: 'retablir' }, false, s.historique.futur.length ? null : t('ecran.editeur.rien.retablir')),
 ];
 
+/** Les repères du plan de travail, à la mesure du document ouvert. MyEdO/game#6789 */
+export function reperesDuPlan(s: SessionDEdition) {
+  if (s.document === 'scene') {
+    const { northDeg, dimensions: { w, h }, entities } = sceneEditee(s);
+    return { nord: northDeg ?? 0, taille: `${w} × ${h} cases · ${entities.length} entité${entities.length > 1 ? 's' : ''}` };
+  }
+  const carte = s.document === 'carte' && projetEdite(s).worldMap;
+  if (!carte) return {};
+  const { places, routes, label, id } = carte;
+  return { titre: label || id, routes, taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
+}
+
 /** Les zones natives d'une composition. Le projet fournit le choix de la rencontre et l'inspecteur de ce pion. */
 export function zonesDuPlacement(s: SessionDEdition): ZonesDeLEditeur {
   return { ...ZONES_VIDES, 'editeur.historique': historique(s), 'editeur.presse': presse(s) };
@@ -2492,6 +2504,9 @@ export function zonesDuPlacement(s: SessionDEdition): ZonesDeLEditeur {
 /** Les zones de l'éditeur de la session `s` : l'historique, le menu Fichier, la logique, l'inspecteur et la validation,
  *  communs aux documents, puis celles du document ouvert (`ZONES_DES_DOCUMENTS`), les autres vides (`ZONES_VIDES`). */
 export function zonesDeLEditeur(s: SessionDEdition): ZonesDeLEditeur {
+  const document = ZONES_DES_DOCUMENTS[s.document](s);
+  const projet = projetEdite(s);
+  const nom = projet.label || projet.id;
   return {
     ...ZONES_VIDES,
     'editeur.historique': historique(s),
@@ -2503,7 +2518,8 @@ export function zonesDeLEditeur(s: SessionDEdition): ZonesDeLEditeur {
     'editeur.logique': logique(s),
     'editeur.inspecteur': inspecteurDeLaSession(s),
     'editeur.validation': validation(s),
-    ...ZONES_DES_DOCUMENTS[s.document](s),
+    ...document,
+    'editeur.titre': document['editeur.titre']?.map((l) => ({ ...l, detail: nom || null })) ?? [ligne('projet', nom)],
   };
 }
 
@@ -2734,7 +2750,7 @@ const terrainDeLaVue = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
 
 /** Le terrain de la scène éditée de la session `s`, telle qu'elle se joue (`vueDeLaScene`), tout en vue sous le catalogue
  *  de la session : le même objet tant que ni la scène ni le catalogue ne changent. #6548 */
-export const terrainDeLEdition = (s: SessionDEdition): TerrainEnVue => {
+export const terrainDeLEdition = (s: SessionDEdition, couche?: number): TerrainEnVue => {
   const scene = vueDeLaScene(s);
-  return terrainDeLaVue(scene, [s.catalogue], () => terrainDeLaScene(scene, s.catalogue));
+  return terrainDeLaVue(scene, [s.catalogue, couche], () => terrainDeLaScene(scene, s.catalogue, couche));
 };

@@ -5,10 +5,10 @@
 import { esc, picto, type DessinDIcone } from './kit';
 import { ligneDeListe, puce } from './listes';
 
-/** Un choix parmi quelques valeurs nommées (`[clé, nom, refus]`) : chacune un bouton qui porte `attrs` et sa clé
+/** Un choix parmi quelques valeurs nommées (`[clé, nom, refus]`) : chacune un bouton qui porte `attrs` (communs ou par clé) et sa clé
  *  (`data-k`), la valeur tenue (`la`) dorée, une valeur refusée fermée, son refus en bulle ; `egaux` : cases de 46. */
-export const segments = (options: (readonly [string, string, (string | null)?])[], la: string, attrs: string, { egaux = false } = {}) =>
-  `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus]) => `<button type="button"${k === la ? ' class="la"' : ''} ${attrs} data-k="${k}" aria-pressed="${k === la}"${refus ? ` disabled data-bulle="${esc(refus)}"` : ''}>${n}</button>`).join('')}</span>`;
+export const segments = (options: (readonly [string, string, (string | null)?])[], la: string, attrs: string | ((cle: string) => string), { egaux = false } = {}) =>
+  `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus]) => `<button type="button"${k === la ? ' class="la"' : ''} ${typeof attrs === 'string' ? attrs : attrs(k)} data-k="${esc(k)}" aria-pressed="${k === la}"${refus ? ` disabled data-bulle="${esc(refus)}"` : ''}>${n}</button>`).join('')}</span>`;
 
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
  *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état que dessinent

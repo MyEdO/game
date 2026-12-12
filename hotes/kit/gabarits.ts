@@ -11,9 +11,12 @@ import type { ZonesDeLEditeur } from '../../src/hote/editeur';
 import type { Bouton, Choix, Element, Entite } from '../../src/hote/elements';
 import type { ZonesDuRecit } from '../../src/hote/recit';
 import type { ZonesDuSalon } from '../../src/hote/salon';
+import { barreDEdition } from './barreDEdition';
+import { voletsDEdition } from './voletsDEdition';
+import { inspecteurDEdition } from './inspecteurDEdition';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, rondDeFin } from './ecran';
 import { bouton, carteDeLEntite, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from './elements';
-import { actionDeCoin, esc, plaque } from './kit';
+import { actionDeCoin, cadre, esc, picto, plaque } from './kit';
 import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
 import { listeAChoisir } from './saisies';
@@ -74,9 +77,10 @@ export const GABARITS = {
   edition: {
     cadres: [
       { role: 'barre-d-outils', fond: 'bois', rangee: true, ruban: '', zones: ['editeur.titre', 'editeur.fichier', 'editeur.historique', 'editeur.presse'] },
-      { role: 'volets', fond: 'bois', ruban: 'Scène', zones: ['editeur.outils', 'editeur.couches', 'editeur.scenes', 'editeur.calque', 'editeur.logique'] },
+      { role: 'volets', fond: 'bois', ruban: 'Scène', zones: ['editeur.scenes', 'editeur.outils', 'editeur.calque'] },
+      { role: 'plan', ruban: '', zones: ['editeur.couches'] },
       { role: 'pied', fond: 'bois', rangee: true, ruban: '', zones: ['editeur.pointee'] },
-      { role: 'inspecteur', ruban: 'Inspecteur', zones: ['editeur.options', 'editeur.inspecteur', 'editeur.validation'] },
+      { role: 'inspecteur', ruban: 'Inspecteur', zones: ['editeur.options', 'editeur.inspecteur', 'editeur.logique', 'editeur.validation'] },
     ],
     socle: [],
     classe: 'lieu',
@@ -168,6 +172,31 @@ const gesteDeFin = (b: Bouton, sousLaBanniere: boolean, d: DessinsDeLHote): stri
   ? plaque(esc(b.libelle), gesteDuBouton(b), { armee: true, fermee: b.refus !== null, taille: 'appel', titre: esc(b.refus ?? '') })
   : rondDeFin(d.icone('interface/jouer'), esc(b.libelle), { ferme: b.refus !== null, attrs: gesteDuBouton(b) }));
 
+interface PlanDEdition {
+  routes?: readonly { id: string; km: number; from?: { id: string }; modes: readonly string[] }[];
+  nord?: number;
+  taille?: string;
+}
+
+/** Le décor du plan et ses gestes sont posés au-dessus de la surface vivante. Le cadre laisse
+ *  traverser le pointeur, sauf sur les boutons de couche. */
+function commandesDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDEdition): string {
+  const couches = (z['editeur.couches'] ?? []).map((e) => e.type === 'bouton' ? bouton(e, d, 'petite')
+    : `<div data-element="choix" data-id="${esc(e.id)}">${e.valeurs.map((v) =>
+      bouton({ ...v, focus: v.presse, icone: v.presse ? 'outil-de-carte/couches' : undefined }, d, 'petite')).join('')}</div>`).join('');
+  const nord = plan.nord === undefined ? '' : `<span class="rubrique ombre">Nord · ${plan.nord}° dans le sens horaire</span>`;
+  const tete = couches ? `<div class="couches-du-plan"><div>${couches}</div>${nord}</div>` : '';
+  return cadre('', { classe: 'tour-du-plan', tete });
+}
+
+function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDEdition): string {
+  const lignes = z['editeur.pointee'] ?? [];
+  const outil = z['editeur.outils']?.[0]?.valeurs.find((v) => v.presse);
+  const icone = z['editeur.carte']?.length ? 'epingle' : outil?.id === 'outil/tile' ? 'peindre' : 'selection';
+  const pointe = lignes.length ? dessinerLesElements(lignes, d) : esc(outil?.libelle ?? '');
+  return `${picto(d.icone('outil-de-carte/' + icone), 16)}<div>${pointe}</div><span>${esc(plan.taille ?? '')}</span>`;
+}
+
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
  *  quelque chose, à son fond, son contenu dans la rangée du kit s'il est `rangee`, en liste qui défile (`defile`) sinon, ou, place par place, dans la fenêtre du bas (`fenetreDuBas`) ; les cases de
@@ -175,7 +204,7 @@ const gesteDeFin = (b: Bouton, sousLaBanniere: boolean, d: DessinsDeLHote): stri
  *  `o.geste`, le geste local qui fait avancer l'écran et dont le projet écoute
  *  le clic, en action de coin (`actionDeCoin`) ; la croix si l'appelant a de quoi fermer l'écran (`o.fermer`). */
 export function monterLeGabarit<N extends keyof Gabarits>(
-  nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o: { geste?: GesteDePage; fermer?: true } = {},
+  nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o: { geste?: GesteDePage; fermer?: true; plan?: PlanDEdition } = {},
 ): string {
   const g: Gabarit = GABARITS[nom];
   const lues: Partial<Zones> = zones;
@@ -192,6 +221,19 @@ export function monterLeGabarit<N extends keyof Gabarits>(
   const cadres = g.cadres.flatMap((c) => {
     if ('places' in c) {
       return aPlaces ? [fenetreDuBas(esc(c.ruban), Object.fromEntries(Object.entries(c.places).map(([p, x]) => [p, placeDuGabarit(x, zone(x.zone), d)])), [])] : [];
+    }
+    if (nom === 'edition' && o.plan) {
+      const poser = (contenu: string, axes: string, classe: string) =>
+        `<div class="place-cadre ${classe}" ${place(CADRES[c.role])} data-extension="${axes}">${contenu}</div>`;
+      switch (c.role) {
+        case 'barre-d-outils':
+          return [poser(cadre(barreDEdition(lues, d), { classe: 'pan edition-barre-d-outils', fond: c.fond }), 'x', '')];
+        case 'volets': return [poser(voletsDEdition(lues, d, o.plan.routes), 'y', 'colonne-edition')];
+        case 'inspecteur':
+          return [poser(cadre(inspecteurDEdition(lues, d, o.plan.routes), { classe: 'pan edition-inspecteur', fond: 'parchemin', ruban: c.ruban }), 'y', '')];
+        case 'plan': return [poser(commandesDuPlan(lues, d, o.plan), 'xy', 'edition-plan')];
+        case 'pied': return [poser(piedDuPlan(lues, d, o.plan), 'x', 'bois pied-du-plan')];
+      }
     }
     const corps = c.zones.map((z) => dessinerLaZone(zone(z), d)).join('');
     return corps ? [cadreA(CADRES[c.role], c.rangee ? `<div class="gestes">${corps}</div>` : defile(corps, { liste: true }), { ruban: esc(c.ruban), ...(nom === 'edition' ? { classe: `edition-${c.role}` } : {}), ...(c.fond ? { fond: c.fond } : {}) })] : [];

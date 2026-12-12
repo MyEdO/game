@@ -106,3 +106,21 @@ it('un changement de document annule la prise du pointeur précédent', () => {
   expect(jouer.mock.calls.length).toBe(1);
   expect(surface.querySelector('[data-element="plan"]')).toBeNull();
 });
+
+it('présente le titre et les distances du document sur parchemin, et garde les noms et la direction réels', () => {
+  const champ = ouvrir();
+  const zone: Plan = {
+    ...plan,
+    points: [...plan.points, { ...plan.points[0], id: 'gare', ton: 'neutre', nom: 'Gare', x: .8 }],
+    traits: [{ id: 'voie', de: 'port', vers: 'gare', ton: 'neutre' }],
+  };
+  carte.rendre([zone], null, undefined, { titre: 'Vue <du port>', routes: [{ id: 'voie', km: 35, from: { id: 'gare' } }] });
+  expect(champ.closest('.parchemin')?.querySelector('[data-primitive="titre"]')?.textContent).toBe('Vue <du port>');
+  expect(champ.querySelector('.rose-des-vents text')?.textContent).toBe('N');
+  expect(svg().querySelector('.distance-du-plan text')?.textContent).toBe('35 km ←');
+  expect(svg().querySelectorAll('.halo-du-lieu').length).toBe(1);
+  expect(svg().querySelectorAll('.cartouche-du-plan').length).toBe(3);
+  carte.rendre([zone]);
+  expect(champ.querySelector('.titre-de-la-carte')).toBeNull();
+  expect(svg().querySelector('.distance-du-plan')).toBeNull();
+});

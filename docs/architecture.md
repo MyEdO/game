@@ -812,6 +812,9 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             La page de gestion de compagnie (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion,
                             le panneau ou les onglets et transmet les gestes au projet.
                             `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.
+                            En campagne, le kit compose la barre, les volets, les couches du plan et l'inspecteur.
+                            La vue de dessus (`planDeScene.ts`) montre la couche active, la carte (`carteDEdition.ts`)
+                            affiche les lieux et les distances. Le placement de rencontre conserve la vue isométrique.
                             Les cadres se renouvellent sans perdre la surface. Les planches de référence passent par
                             `hotes/kit/fichier.ts` et restent dans le stockage local du navigateur via `calquesDEdition.ts`.
                             Pour une rencontre, l'Atelier demande une session `placementDePersonnages`. Le noyau limite

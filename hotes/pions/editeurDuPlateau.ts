@@ -1,6 +1,6 @@
 /** L'éditeur 2D et le placement de personnages sur le gabarit d'édition. MyEdO/game#6789, #6787 */
 import {
-  calqueAffiche, jouerDansLEdition, VERBES_DE_FORMULAIRE, zonesDeLEditeur, zonesDuPlacement, type ZonesDeLEditeur,
+  calqueAffiche, jouerDansLEdition, reperesDuPlan, VERBES_DE_FORMULAIRE, zonesDeLEditeur, zonesDuPlacement, type ZonesDeLEditeur,
 } from '../../src/hote/editeur';
 import { ligne } from '../../src/hote/elements';
 import { ErreurDeGeste } from '../../src/hote/partie';
@@ -42,7 +42,19 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
   let s = depart;
   let refus = '';
   let ferme = false;
-  const ajuster = () => ajusterLaScene(720);
+  const complet = !depart.placementDePersonnages;
+  racine.firstElementChild!.classList.toggle('edition-complete', complet);
+  const ajuster = () => {
+    ajusterLaScene(720);
+    if (!complet) return;
+    const plan = hud.querySelector<HTMLElement>('.tour-du-plan > .fond');
+    if (!plan || window.innerWidth < 900) {
+      Object.assign(surface.style, { left: '', top: '', width: '', height: '' });
+      return;
+    }
+    const { x, y, width, height } = plan.getBoundingClientRect();
+    Object.assign(surface.style, { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px` });
+  };
 
   function fermer(): void {
     if (ferme) return;
@@ -66,8 +78,11 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
     }
     const avis = refus || calques.avertissement();
     if (avis) zones['editeur.pointee'] = [...zones['editeur.pointee'], ligne('refus', avis, 'echec')];
+    const plan = complet ? reperesDuPlan(s) : undefined;
+    const sections = new Set([...hud.querySelectorAll<HTMLDetailsElement>('details[data-section][open]')].map((e) => e.dataset.section));
     const defilements = [...hud.querySelectorAll('.fond, .defile')].map((e) => [e.scrollLeft, e.scrollTop]);
-    hud.innerHTML = monterLeGabarit('edition', zones, o.dessins, o.fermer ? { fermer: true } : {});
+    hud.innerHTML = monterLeGabarit('edition', zones, o.dessins, { fermer: o.fermer ? true : undefined, plan });
+    hud.querySelectorAll<HTMLDetailsElement>('details[data-section]').forEach((el) => { if (sections.has(el.dataset.section)) el.open = true; });
     ajuster();
     hud.querySelectorAll('.fond, .defile').forEach((el, i) => {
       if (defilements[i]) [el.scrollLeft, el.scrollTop] = defilements[i];
@@ -79,7 +94,7 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
       scene.rendre(s, calques.url(s));
     } else if (s.document === 'carte') {
       carte ??= monterLaCarteDEdition(surface, o.dessins, jouer);
-      carte.rendre(zones['editeur.carte'], calqueAffiche(s), calques.url(s));
+      carte.rendre(zones['editeur.carte'], calqueAffiche(s), calques.url(s), { titre: plan?.titre, routes: plan?.routes });
     }
   }
 

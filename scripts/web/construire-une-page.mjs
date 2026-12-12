@@ -24,7 +24,7 @@ const SORTIE = { emptyOutDir: false, target: 'es2022', minify: true, reportCompr
 const page = 'page.css';
 const pions = '../pions/pions.css';
 const cadres = [page, 'ecran.css', pions];
-const edition = ['../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
+const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
 const atelier = [...cadres, ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', 'themes/atelier/encadre.css', 'themes/atelier/impression.css'];
 const THEMES = {
   edition: [...cadres, ...edition],

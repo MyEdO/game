@@ -289,6 +289,21 @@ const idsDesElements = (el: globalThis.Element) =>
   [...el.querySelectorAll<HTMLElement>('[data-element]')].filter((e) => !e.parentElement!.closest('[data-element]')).map((e) => e.dataset.id);
 
 describe('le gabarit de l’édition', () => {
+  it('le plan de campagne sépare les outils, les couches, la barre et les propriétés', () => {
+    const page = edition({ plan: { nord: 15, taille: '4 × 4 cases' } });
+    const plan = cadreAuRole(page, 'plan')!;
+    const volets = cadreAuRole(page, 'volets')!;
+    expect(plan.textContent).toContain('15°');
+    expect(plan.querySelector('[data-id="couche/ajouter"]')).toBeTruthy();
+    expect(volets.querySelector('[data-id="couche/ajouter"]')).toBeNull();
+    expect(volets.querySelectorAll('.palette-d-edition button')).toHaveLength(EDITION['editeur.outils'][0].valeurs.length);
+    expect(cadreAuRole(page, 'pied')!.textContent).toContain('4 × 4 cases');
+    expect(cadreAuRole(page, 'inspecteur')!.querySelector('.inspecteur-d-edition')).toBeTruthy();
+    const barre = cadreAuRole(page, 'barre-d-outils')!;
+    expect(barre.querySelector('[data-id="document/carte"]')).toBeTruthy();
+    expect(barre.querySelector('[data-id="tester"]')!.hasAttribute('disabled')).toBe(true);
+  });
+
   it('chaque zone se pose dans le cadre de son rôle, dans l’ordre de la table', () => {
     const page = edition();
     for (const c of GABARITS.edition.cadres) {

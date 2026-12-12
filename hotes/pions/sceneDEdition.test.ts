@@ -16,9 +16,9 @@ const dessins: DessinsDeLHote = {
 const dimensions = { w: 6, h: 12 };
 const fermetures: (() => void)[] = [];
 
-function monter() {
+function monter(placementDePersonnages = false) {
   const projet = { id: 'test', scenes: [emptyScene('arene', dimensions.w, dimensions.h)], narratif: emptyNarratif() } as ProjetDEdition;
-  const session = ouvrirLEdition(projet, { duDepot: false });
+  const session = ouvrirLEdition(projet, { duDepot: false, placementDePersonnages });
   const surface = document.body.appendChild(document.createElement('div'));
   const jouer = vi.fn();
   const scene = monterLaSceneDEdition(surface, dessins, jouer);
@@ -38,7 +38,7 @@ afterEach(() => {
 it('cale les quatre coins au plan ancré, sans perdre le cran de zoom à la sélection ou au redimensionnement', () => {
   vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1280);
   const hauteur = vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(720);
-  const { surface, session, scene, champ, plateau } = monter();
+  const { surface, session, scene, champ, plateau } = monter(true);
   const k = () => Number(/^scale\(([^)]+)\)/.exec(plateau.style.transform)![1]);
   expect(planDeLEditeur()).toEqual({ x: 264, y: 84, largeur: 692, hauteur: 576 });
   const initial = k();
@@ -95,7 +95,7 @@ it('projette la planche dans le repère du sol, dessus ou dessous, sans masquer 
   const sol = plateau.querySelector('.plateau-sol')!;
   const image = sol.querySelector('image[data-editeur="calque"]')!;
   expect(image.getAttribute('href')).toBe(url);
-  expect(image.getAttribute('transform')).toBe('matrix(192 96 -384 192 384 144)');
+  expect(image.getAttribute('transform')).toBe('matrix(180 0 0 360 0 0)');
   expect(image.getAttribute('pointer-events')).toBe('none');
   expect(image.nextElementSibling?.getAttribute('data-editeur')).toBe('surcouche');
   scene.rendre(editer(s, { geste: 'calque', reglage: { dessus: false, opacite: 0.4 } }), url);
@@ -103,4 +103,40 @@ it('projette la planche dans le repère du sol, dessus ou dessous, sans masquer 
   expect(image.getAttribute('opacity')).toBe('0.4');
   scene.rendre(editer(s, { geste: 'calque', reglage: { visible: false } }), url);
   expect(sol.querySelector('[data-editeur="calque"]')).toBeNull();
+});
+
+it('cadre la grille orthogonale et conserve le zoom quand la coupe passe à l’étage', () => {
+  const { surface, scene, plateau, champ, jouer } = monter();
+  const cour = emptyScene('cour', 6, 12);
+  cour.layers.push({ ...cour.layers[0], z: 1, height: Array(72).fill(4) });
+  cour.walls = [{ x: 1, y: 1, side: 'E', door: true, closed: true }];
+  const projet = { id: 'test', scenes: [cour], narratif: emptyNarratif() } as ProjetDEdition;
+  const session = ouvrirLEdition(projet, { duDepot: false });
+  Object.defineProperties(champ, { clientWidth: { value: 500 }, clientHeight: { value: 540 } });
+  scene.rendre(session);
+  expect(plateau.style.transform).toContain('scale(1.5)');
+  expect(champ.scrollLeft).toBe(385);
+  expect(champ.scrollTop).toBe(540);
+  expect(plateau.querySelectorAll('.case')).toHaveLength(72);
+  expect(plateau.querySelector('[data-piece="porte-fermee"]')).toBeTruthy();
+  expect(plateau.querySelector('.case')!.getAttribute('data-hauteur')).toBe('0');
+  surface.querySelector<HTMLButtonElement>('[data-zoom="1"]')!.click();
+  scene.rendre(editer(session, { geste: 'couche', z: 1 }));
+  expect(plateau.style.transform).toContain('scale(1.875)');
+  expect(plateau.querySelector('[data-piece="porte-fermee"]')).toBeNull();
+  expect(plateau.querySelector('.case')!.getAttribute('data-hauteur')).toBe('4');
+  pointer('pointerdown', plateau, [57, 45]);
+  expect(jouer).toHaveBeenCalledWith({ edition: { geste: 'appui', point: { case: { x: 1, y: 1 }, f: { x: 1.4, y: 1 } } } });
+});
+
+it('montre l’emprise du pinceau autour de la case survolée sans peindre avant l’appui', () => {
+  const { session, scene, plateau, champ, jouer } = monter();
+  const hauteur = editer(session, { geste: 'outil', outil: { mode: 'hauteur', metres: 1 } });
+  scene.rendre(editer(hauteur, { geste: 'pinceau', taille: 3 }));
+  pointer('pointermove', plateau, [75, 105], 0);
+  const cadre = plateau.querySelector('[data-pinceau="3"]')!;
+  expect(['x', 'y', 'width', 'height'].map((a) => cadre.getAttribute(a))).toEqual(['30', '60', '90', '90']);
+  expect(jouer).not.toHaveBeenCalled();
+  champ.dispatchEvent(new PointerEvent('pointerleave'));
+  expect(plateau.querySelector('[data-pinceau]')).toBeNull();
 });

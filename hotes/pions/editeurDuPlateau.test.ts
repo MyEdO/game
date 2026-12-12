@@ -12,7 +12,7 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../../src/data/schem
 import { decorBoiteDeTest } from '../../src/noyau/monde/sceneCatalogue.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
 import { monterLEditeurDuPlateau } from './editeurDuPlateau';
-import { centre as centreDuPlateau, pointer, poserLePointeurDeJsdom } from './editeurDuPlateau.testkit';
+import { pointer, poserLePointeurDeJsdom } from './editeurDuPlateau.testkit';
 
 /** La fiche de personnage que la suite déclare. */
 const FICHE = 'fiche-de-l-editeur-du-plateau';
@@ -58,9 +58,7 @@ function monte(depart: SessionDEdition) {
   return { racine, editees, derniere, pointer, jouer };
 }
 
-/** La levée en pixels d'un élément du plateau : le `translate` vertical de son groupe levé. */
-const leveeDe = (el: Element) => -Number(/translate\(0,(-?[\d.]+)\)/.exec(el.closest('.levee')?.getAttribute('transform') ?? 'translate(0,0)')![1]);
-const centre = (x: number, y: number): [number, number] => centreDuPlateau(x, y, { w: W, h: H });
+const centre = (x: number, y: number): [number, number] => [(x + 0.5) * 30, (y + 0.5) * 30];
 
 describe('l’éditeur du plateau des pions (#6548)', () => {
   it('conserve le plateau au changement d’outil et remplace la surface au changement de document (#6789)', () => {
@@ -83,15 +81,15 @@ describe('l’éditeur du plateau des pions (#6548)', () => {
 
   it('l’appui sur une case levée y pose l’entité, et son repère se dessine à sa place', () => {
     const { racine, derniere, pointer } = monte(editer(ouverte(), { geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: FICHE } }));
-    const losange = racine.querySelector('.case[data-cle="2,1"]')!;
-    const leve = leveeDe(losange);
+    const caseLevee = racine.querySelector('.case[data-cle="2,1"]')!;
+    const leve = Number(caseLevee.getAttribute('data-hauteur'));
     expect(leve, 'la case est levée').toBeGreaterThan(0);
     const [cx, cy] = centre(2, 1);
-    pointer('pointerdown', losange, [cx, cy - leve]);
-    pointer('pointerup', losange, [cx, cy - leve], 0);
+    pointer('pointerdown', caseLevee, [cx, cy]);
+    pointer('pointerup', caseLevee, [cx, cy], 0);
     const posee = sceneEditee(derniere()).entities.find((e) => e.kind === 'personnage' && e.id !== 'garde')!;
     expect(posee.pos).toEqual({ x: 2, y: 1 });
-    expect(racine.querySelector(`[data-repere="${posee.id}"]`)!.getAttribute('transform')).toBe(`translate(${cx},${cy - leve})`);
+    expect(racine.querySelector(`[data-repere="${posee.id}"]`)!.getAttribute('transform')).toBe(`translate(${cx},${cy})`);
   });
 
   it('l’appui sur un décor vise la case du décor, où qu’on touche son dessin', () => {

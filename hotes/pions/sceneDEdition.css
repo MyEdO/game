@@ -12,3 +12,12 @@
 }
 /* Le voile d'ambiance couvre toute la scène. Les gestes doivent atteindre la case levée ou le décor dessous. */
 .champ-de-la-scene .plateau-sol :is(.ambiance, .lueur) { pointer-events: none; }
+.champ-de-la-scene.plan-de-scene {
+  background: #22291c;
+  cursor: crosshair;
+}
+.plan-de-scene.glisse { cursor: grabbing; }
+.surface-de-l-ecran > .plan-de-scene ~ .ronds-du-zoom {
+  inset: auto 8px 8px auto;
+  transform: none;
+}

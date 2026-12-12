@@ -47,23 +47,57 @@
 
 /* Les deux barres du gabarit d'édition laissent le centre du plateau au pointeur. */
 .edition .place-cadre > .edition-barre-d-outils > .fond { padding: 3px 55px 3px 6px; }
-.edition .edition-barre-d-outils .gestes { gap: 5px; }
-.edition .edition-barre-d-outils .plaque { height: 36px; min-height: 36px; }
-.edition .edition-barre-d-outils .plaque > div { font-size: 13px; letter-spacing: .3px; padding: 0 7px; }
+.edition:not(.edition-complete) .edition-barre-d-outils .gestes { gap: 5px; }
+.edition:not(.edition-complete) .edition-barre-d-outils .plaque { height: 36px; min-height: 36px; }
+.edition:not(.edition-complete) .edition-barre-d-outils .plaque > div { font-size: 13px; letter-spacing: .3px; padding: 0 7px; }
 .edition .place-cadre > .edition-pied { padding-block: 4px; }
 .edition .place-cadre > .edition-pied > .fond { padding: 2px 9px; }
 .edition .edition-pied .glose { color: var(--parchemin); margin: 0; line-height: 21px; }
 .edition .edition-pied .glose.avertissement { color: var(--or); }
 .edition .edition-pied .gestes { gap: 0 10px; }
 .edition .edition-volets [data-element="choix"], .edition .edition-inspecteur [data-element="choix"] { margin-bottom: 10px; }
-.edition :is(.edition-volets, .edition-inspecteur) button.plaque { max-width: 100%; margin-bottom: 3px; height: auto; }
-.edition :is(.edition-volets, .edition-inspecteur) button.plaque > div { min-height: 24px; padding-block: 4px; white-space: normal; overflow-wrap: anywhere; }
+.edition:not(.edition-complete) :is(.edition-volets, .edition-inspecteur) button.plaque { max-width: 100%; margin-bottom: 3px; height: auto; }
+.edition:not(.edition-complete) :is(.edition-volets, .edition-inspecteur) button.plaque > div { min-height: 24px; padding-block: 4px; white-space: normal; overflow-wrap: anywhere; }
 .edition .place-cadre .champ { min-width: 0; max-width: 100%; }
 .edition .place-cadre :is(input, textarea, select) { box-sizing: border-box; max-width: 100%; }
 @media (max-width: 899px) {
   .edition .surface-de-l-ecran { bottom: 52%; }
   .edition .ecran-plein.lieu { top: 48%; pointer-events: auto; background: var(--chene-nuit); overscroll-behavior: contain; }
   .edition .place-cadre > .edition-barre-d-outils > .fond { padding-right: 6px; }
-  .edition .edition-barre-d-outils .plaque { max-width: 100%; height: auto; }
-  .edition .edition-barre-d-outils .plaque > div { white-space: normal; min-height: 32px; }
+  .edition:not(.edition-complete) .edition-barre-d-outils .plaque { max-width: 100%; height: auto; }
+  .edition:not(.edition-complete) .edition-barre-d-outils .plaque > div { white-space: normal; min-height: 32px; }
+}
+
+/* Le plan de travail de campagne laisse le dessin vivant sous le cadre et les commandes de couche. */
+.edition-complete { background: radial-gradient(110% 100% at 50% 20%, #321f14, #0d0907 80%); }
+.edition-complete .surface-de-l-ecran { overflow: hidden; }
+.edition-complete .ecran-plein.lieu .scene-fixe .edition-plan { pointer-events: none; }
+.edition-complete .tour-du-plan.cadre {
+  background: none;
+  border: 9px solid #342419;
+  padding: 0;
+  box-shadow: inset 0 0 2px var(--filet-or), 0 0 0 1px var(--contour), 0 10px 24px var(--ombre);
+}
+.edition-complete .tour-du-plan > .fond { background: none; }
+.couches-du-plan {
+  position: absolute; inset: 9px 11px auto; display: flex; align-items: flex-start; justify-content: space-between;
+  flex-wrap: wrap; gap: 6px; color: var(--parchemin);
+}
+.couches-du-plan > div { display: flex; gap: 4px; pointer-events: auto; overflow-x: auto; scrollbar-width: thin; }
+.couches-du-plan [data-id="couches"] { display: contents; }
+.couches-du-plan .plaque { flex: none; }
+.couches-du-plan .rubrique { color: #f0e2c2; margin: 0 0 0 auto; font-size: 12px; }
+.pied-du-plan {
+  gap: 10px; align-items: center; padding: 0 14px; border-radius: 3px; white-space: nowrap;
+  box-shadow: 0 0 0 1px var(--contour), inset 0 0 0 1px var(--filet-or); font-size: 13.5px; color: #f0e2c2;
+}
+.pied-du-plan > div { display: flex; align-items: center; gap: 10px; overflow-x: auto; scrollbar-width: thin; }
+.pied-du-plan > span { margin-left: auto; color: var(--creme-2); }
+.pied-du-plan .glose { color: inherit; margin: 0; font-size: inherit; }
+.pied-du-plan .glose.avertissement { color: var(--or); }
+@media (max-width: 899px) {
+  .edition-complete .tour-du-plan.cadre { position: static; border: 0; box-shadow: none; }
+  .edition-complete .tour-du-plan > :is(.fond, .ferrure) { display: none; }
+  .edition-complete .couches-du-plan { position: static; }
+  .edition-complete .pied-du-plan { flex-wrap: wrap; padding-block: 6px; }
 }

@@ -257,6 +257,18 @@ function ajuster(s: HTMLElement, k: number): void {
   Object.assign(s.style, { transform: `scale(${k})`, width: `${largeur}px`, height: `${hauteur}px` });
   s.querySelectorAll<HTMLElement>('[data-rect]').forEach((el) => {
     const [x, y, l = 0, h = 0] = (el.dataset.rect ?? '').split(' ').map(Number);
+    const extension = el.dataset.extension;
+    if (extension) {
+      const dx = largeur - 1280;
+      const dy = hauteur - 720;
+      const etendX = extension.includes('x');
+      const etendY = extension.includes('y');
+      Object.assign(el.style, {
+        left: `${!etendX && x + l / 2 > 640 ? x + dx : x}px`, top: `${!etendY && y + h / 2 > 360 ? y + dy : y}px`,
+        width: `${etendX ? l + dx : l}px`, height: `${etendY ? h + dy : h}px`,
+      });
+      return;
+    }
     const [gauche, haut, w, hEtiree] = ancrerLeCadre([x, y, l, h], largeur, hauteur, ancreLaLargeur, el.dataset.etire != null);
     if (el.dataset.etire != null) Object.assign(el.style, { width: `${w}px`, height: `${hEtiree}px` });
     el.style.left = `${gauche}px`;

@@ -1,28 +1,41 @@
 /* Le plan du kit dans la surface de l'éditeur. MyEdO/game#6789 */
-.carte-d-edition { position: absolute; inset: 0; }
+.carte-d-edition {
+  position: absolute; inset: 0;
+  box-shadow: inset 0 0 26px var(--brou), inset 0 0 4px var(--ombre-forte);
+}
 .carte-d-edition .champ-de-la-carte {
-  position: absolute; overflow: hidden; overscroll-behavior: contain; cursor: crosshair;
+  position: absolute; inset: 0; overflow: hidden; overscroll-behavior: contain; cursor: crosshair;
 }
 .carte-d-edition .champ-de-la-carte.glisse { cursor: grabbing; }
-.carte-d-edition .cadre-de-la-carte { position: relative; }
-.carte-d-edition [data-element="plan"] {
-  position: absolute; inset: 0; margin: auto;
-  background: var(--carte-parchemin); color: var(--carte-encre);
-}
+.carte-d-edition .cadre-de-la-carte { position: relative; container-type: size; }
+.carte-d-edition [data-element="plan"] { position: absolute; inset: 0; margin: auto; }
 .carte-d-edition [data-element="plan"] > svg { display: block; width: 100%; height: 100%; }
-/* Quand la planche passe dessous, le sol opaque du décor devient le fond du dessin. */
-.carte-d-edition image[data-editeur="calque"] ~ .decor > rect:first-child[fill="var(--carte-terre)"] { fill: none; }
-.carte-d-edition svg:has(> image[data-editeur="calque"] ~ .decor) { background: var(--carte-terre); }
+/* Le parchemin fournit le fond du plan. Les motifs et les tracés restent sur la planche de référence. */
+.carte-d-edition .decor > rect:first-child[fill="var(--carte-terre)"] { fill: none; }
+.carte-d-edition .titre-de-la-carte {
+  position: absolute; top: 4%; left: 3.8%; min-width: 26%; max-width: 80%; pointer-events: none;
+}
+.carte-d-edition .titre-de-la-carte .titre {
+  margin: 0; font-size: 3.6cqw; line-height: 1.35; overflow: hidden; text-overflow: ellipsis;
+}
+.carte-d-edition .titre-de-la-carte .filet { color: var(--encre-2); }
+.carte-d-edition .rose-des-vents {
+  position: absolute; width: 8.6%; right: max(62px, 5%); bottom: 7%; pointer-events: none;
+}
 .carte-d-edition svg > g > line[data-id], .carte-d-edition [data-esquisse] {
-  vector-effect: non-scaling-stroke; stroke-width: 2; fill: none; stroke: var(--encre-2);
+  fill: none; stroke: var(--sepia); stroke-width: .3; stroke-dasharray: .9 .6;
 }
 .carte-d-edition svg > g > line[data-ton="reussite"], .carte-d-edition [data-esquisse] {
-  stroke: var(--cire); stroke-width: 3;
+  stroke: var(--cire); stroke-width: .45;
 }
-.carte-d-edition svg > g > g[data-id] { fill: var(--carte-encre); }
-.carte-d-edition svg > g > g[data-ton="alerte"] { fill: var(--cire); }
+.carte-d-edition .cartouche-du-plan { fill: var(--parchemin-clair); stroke: var(--encre-2); stroke-width: .1; }
+.carte-d-edition .sceau-du-lieu { fill: var(--parchemin-clair); stroke: var(--sepia); stroke-width: .2; }
+.carte-d-edition .halo-du-lieu { fill: var(--ivoire); stroke: var(--or-sombre); stroke-width: .3; }
+.carte-d-edition svg > g > g[data-id] { fill: var(--sepia); }
 .carte-d-edition svg > g > g[data-id] > text {
-  text-anchor: middle; font: bold 2px "Spectral", serif; stroke: var(--carte-parchemin);
-  stroke-width: .4px; paint-order: stroke;
+  text-anchor: middle; font: 1.55px "Fell SC", serif; letter-spacing: .06px;
 }
-.carte-d-edition svg > g > g[data-ton="alerte"] > use { filter: drop-shadow(0 0 .4px var(--cire)); }
+.carte-d-edition .distance-du-plan > text { text-anchor: middle; font: 1.3px "DejaVu Sans", Arial, sans-serif; fill: var(--encre); }
+.carte-d-edition g[data-ton="alerte"] > .cartouche-du-plan { fill: var(--lie-sombre); stroke: var(--or); }
+.carte-d-edition g[data-ton="alerte"] > text { fill: var(--ivoire); }
+.carte-d-edition .poteau-du-lieu { fill: none; stroke: var(--sepia); stroke-width: .25; }
