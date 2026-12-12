@@ -161,6 +161,8 @@ test('options sensibles, globals readonly et directives nommées gardent leurs e
 
 test('les murs mordent dans leur portée et passent leurs témoins neutres ou exemptés', () => {
   const cas = [
+    ['projets/roguelite/parite-rendu.ts','import { rendre } from "../../hotes/pions/renduDAventure";','murs/balisage-projet',1],
+    ['projets/roguelite/parite-rendu.test.ts','import { rendre } from "../../hotes/pions/renduDAventure";','murs/balisage-projet',0],
     ['projets/roguelite/parite-html.ts','const vue = `<div>${nom}</div>`; const clic = "data-a=jouer";','murs/balisage-projet',2],
     ['projets/atelier-pnj/parite-html.ts','const vue = "<button>Test</button>";','murs/balisage-projet',1],
     ['projets/atelier-pnj/parite-html-neutre.ts','const vue = { nom: "6 < 10", geste: "ouvrir" };','murs/balisage-projet',0],

@@ -23,6 +23,7 @@ import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { ajusterLaScene } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
+import { attenteDuTour } from '../kit/tour';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { recitDeLIssue } from '../../src/hote/recit';
 import { brancherLaCadence, dessinerLaCadence } from './cadence';
@@ -423,7 +424,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     <div class="tour" id="tour" aria-live="polite"></div>
     <div class="champ-de-bataille"><div class="plateau-cadre"><div class="plateau"></div></div></div>
     ${rondsDuZoom(DESSINS_DU_ZOOM)}
-    ${vivante ? '<div class="main"></div>' : ''}
+    ${vivante ? '<div class="main"></div><div class="attente-du-tour"></div>' : ''}
     <div class="combat-pied">
       ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto(icones.journal, 16)}</button><ol class="journal"></ol>`, { fond: 'parchemin', classe: 'panneau-journal' })}
       <div class="rang-heros vivant"></div>
@@ -548,6 +549,7 @@ function rattraper() {
   const v = r.vivant;
   if (!v) return terminerLeCombat();
   if (!v.close) {
+    $('.attente-du-tour').replaceChildren();
     poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins);
     garderLActifEnVue();
     return ajusterLeRecit();
@@ -913,7 +915,14 @@ function poserLePasALEcran(p: Pas, anime = true) {
     champ.scrollTo({ left: (px - plateau.cadrage.x) * k - champ.clientWidth / 2, top: (py - TETE / 2 - plateau.cadrage.y) * k - champ.clientHeight / 2, behavior: anime ? 'smooth' : 'auto' });
   }
   $('#round').textContent = `Round ${p.round}`;
-  $('#tour').innerHTML = actif ? ruban(`${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${esc(actif.label)}`) : '';
+  const annonce = actif ? `${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${actif.label}` : '';
+  $('#tour').innerHTML = annonce ? ruban(esc(annonce)) : '';
+  if (r.vivant) {
+    $('.attente-du-tour').innerHTML = actif ? attenteDuTour({
+      nom: actif.label, portrait: portrait(buste(actif, actif.camp), actif.camp), pv: actif.pv, max: actif.max, annonce,
+      attente: r.vivant.dessins.icone('interface/attendre'), fin: t('raccourci.finDeTour'),
+    }) : '';
+  }
   $('#tour').className = `tour ${actif?.camp ?? ''}`;
   if (anime) {
     bouclerLesMarques(p, pions);

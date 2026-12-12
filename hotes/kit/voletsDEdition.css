@@ -1,63 +1,34 @@
 /* Colonne gauche de l'éditeur de campagne. MyEdO/game#6789 */
-.volets-d-edition {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--ivoire);
-}
-.volets-d-edition > .volet-d-edition {
-  position: relative;
-  min-height: 0;
-  flex: 1;
-}
-.volets-d-edition > .scenes-du-projet { flex: 0 1 239px; }
-.volets-d-edition > .outils-du-projet { flex: 1.5; }
-.volets-d-edition > .volet-d-edition > .ruban {
-  top: 0;
-  padding: 2px 24px 3px;
-  font: 14px/18px "Fell SC", serif;
-  letter-spacing: 1px;
-}
-.volets-d-edition > .volet-d-edition > .fond {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 18px 8px 7px;
-  gap: 6px;
-  min-height: 0;
-}
-.volet-d-edition > .fond > .defile { flex: 1; padding: 1px; }
-.volet-d-edition button:not(:disabled) { cursor: pointer; }
-.volet-d-edition button:disabled { cursor: not-allowed; }
-.volet-d-edition button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.volets-d-edition { width: 100%; color: var(--ivoire); }
+.volets-d-edition > .fond { height: 100%; padding: 34px 10px 10px; }
+.volets-d-edition > .onglets { left: 10px; right: 10px; top: -8px; justify-content: center; gap: 4px; }
+.volets-d-edition > .onglets .ruban { padding-inline: 24px; }
+.volets-d-edition.avec-carte > .onglets .ruban { padding-inline: 16px; }
+.volets-d-edition.avec-carte > .onglets .plaque > div { padding-inline: 7px; }
+.volets-d-edition [data-volet]:not([hidden]) { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+.volets-d-edition [data-volet] > .defile { flex: 1; padding: 1px; }
+.volets-d-edition button:not(:disabled) { cursor: pointer; }
+.volets-d-edition button:disabled { cursor: not-allowed; }
+.volets-d-edition button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
 .liste-du-volet { display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); }
 .liste-du-volet > button { border: 0; padding: 0; text-align: left; background: none; color: var(--or); }
-.liste-du-volet .ligne-de-liste { border: none; font: 14px/18px "Spectral", serif; }
+.liste-du-volet .ligne-de-liste { height: auto; min-height: 28px; padding-block: 4px; }
+.liste-du-volet .ligne-de-liste > .n { white-space: normal; overflow-wrap: anywhere; }
 .liste-du-volet .ligne-de-liste > svg { color: var(--or); }
 .liste-du-volet .ligne-de-liste.choisie { border-radius: 0; }
 .liste-du-volet .choisie > :is(svg, .n .precision) { color: var(--encre); }
 .liste-du-volet button:hover:enabled { background: var(--reflet); }
-.gestes-de-scene {
-  display: grid;
-  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
-  gap: 6px;
-}
-.gestes-de-scene > .plaque:first-child { grid-column: 1 / -1; justify-self: start; }
-.gestes-de-scene > .plaque.petite { min-width: 0; }
-.gestes-de-scene > .plaque.petite > div { padding: 0 4px; font-size: 11px; letter-spacing: .3px; }
-.gestes-de-scene > .plaque.petite:first-child > div { padding-inline: 8px; font-size: 13px; }
+.gestes-de-scene { display: flex; flex-direction: column; gap: 6px; }
+.gestes-de-scene > .plaque { flex: none; }
 .repertoire-de-carte .plaque, .calque-du-volet .plaque { max-width: 100%; margin-top: 5px; height: auto; }
 .repertoire-de-carte .plaque > div, .calque-du-volet .plaque > div {
   padding: 4px 7px;
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.volet-d-edition .glose { color: var(--creme-2); }
-.volet-d-edition .glose.avertissement { color: var(--or); }
+.volets-d-edition .glose { color: var(--creme-2); }
+.volets-d-edition .glose.avertissement { color: var(--or); }
 
 /* La palette d'outils de la scène, et celle de la carte. */
 .palette-d-edition { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
@@ -95,10 +66,6 @@
 .calque-du-volet { margin-top: 6px; }
 .calque-du-volet > summary { cursor: pointer; color: var(--or); font: 13px/23px "Fell SC", serif; letter-spacing: .5px; }
 @media (max-width: 899px) {
-  .volets-d-edition { height: auto; }
-  .volets-d-edition > .volet-d-edition { flex: auto; }
-  .volets-d-edition > .volet-d-edition > .fond { height: auto; }
-  .volet-d-edition > .fond > .defile { max-height: 330px; }
+  .volets-d-edition > .fond, .volets-d-edition [data-volet]:not([hidden]) { height: auto; }
+  .volets-d-edition [data-volet] > .defile { flex: auto; max-height: 330px; }
 }
-.repertoire-de-carte .ligne-de-liste.a-precision > .n > span { overflow: hidden; text-overflow: ellipsis; }
-.repertoire-de-carte .ligne-de-liste.choisie .precision { color: var(--encre-2); }

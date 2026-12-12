@@ -13,8 +13,8 @@ import {
 import {
   apercuDesPaliers, cadreDeService, carteDArticle, carteDeRecrue, carteDeRoute, carteDeService, enseigneDeRoute, enseigneDeService,
   enseigneDuJournal, gesteDuService, offreFermee, placard, provisionsEnVente, tuileDEquipement,
-  type ActionDuService, type Mesure, type PageDeService as Page,
-} from '../../../../hotes/pions/servicesDeCompagnie';
+  type Piece, type ActionDuService, type Mesure, type PageDeService as Page,
+} from '../../../../hotes/pions/compositionDAventure';
 import { type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
 import {
@@ -70,7 +70,7 @@ function teteDeLEtablissement(e: J.PartieDuRoguelite, b: J.Etablissement) {
 interface Lecture { e: J.PartieDuRoguelite; servi: J.Heros | undefined; emplacement: Emplacement; choix: ReadonlySet<string>; congediement: string | null }
 
 /** Le renvoi du héros servi, confirmé avant d'agir. */
-function renvoiDuRelais(e: J.PartieDuRoguelite, h: J.Heros, congediement: string | null): string {
+function renvoiDuRelais(e: J.PartieDuRoguelite, h: J.Heros, congediement: string | null): Piece {
   const refus = J.refusDeRenvoi(e, h);
   return carteDeService({
     icone: 'ressource/bourse', nom: 'Renvoyer', clos: !!refus,
@@ -187,7 +187,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
 
 /** Les provisions `vente` vendues au héros `h`, une ligne chacune avec son achat, ou rien : les potions et remèdes de
  *  l'hospice (l'hospice en ruine n'en vend pas), lus à l'hospice et au départ ; les vivres, lus au départ seul. */
-function provisions(e: J.PartieDuRoguelite, h: J.Heros, vente: readonly J.Article[]): string {
+function provisions(e: J.PartieDuRoguelite, h: J.Heros, vente: readonly J.Article[]): Piece {
   const refus = J.sejourDit(h);
   return provisionsEnVente(vente.map((a) => ({
     nom: a.label, icone: iconeDeProvision(a.id), apercu: apercuDeProvision(a.id),
@@ -215,7 +215,7 @@ function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
   });
   const test = `Test de Guérison des sœurs (${J.SOEUR_DE_L_HOSPICE.guerison})`;
   return {
-    type: 'soins', porteur: herosEnTete(h, 'affiche') + etats(h.c) + etiquettesDeSequelles(h.c),
+    type: 'soins', porteur: herosEnTete(h, 'affiche'), etats: etats(h.c), sequelles: etiquettesDeSequelles(h.c),
     sejours: e.roster.some((x) => x.sejour) ? sejours(e) : undefined, remedes: provisions(e, h, J.provisionsEnVente(e)),
     soins: [
       soin({ icone: 'journal/soin', nom: 'Soigner', effet: 'Les sœurs soignent les Blessures, arrêtent le saignement, retirent une munition logée.', duree: test, gestes: [acte('blessures', 'Blessures'), acte('hemorragie', 'Hémorragie'), acte('munition', 'Munition')] }),
@@ -276,7 +276,7 @@ const railDesEtablissements = (e: J.PartieDuRoguelite, actif: Service) => [
 ];
 
 /** Le panneau d'un service, et le socle qui le sert. */
-export interface PanneauDeService { cadre: string; socle: Socle }
+export interface PanneauDeService { cadre: Piece; socle: Socle }
 
 export function panneauDeService(ctx: Contexte, service: Service): PanneauDeService {
   const { e } = ctx;

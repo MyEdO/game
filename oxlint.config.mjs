@@ -691,6 +691,7 @@ const BLOCS_LINT = [
     rules: {
       'murs/balisage-projet': ['error', ...[
         'JSXOpeningElement',
+        'Literal[value=/hotes\\/pions\\/(?:renduDAventure|piecesDAventure|ficheDAventure|marquesDuMembre|servicesDeCompagnie|recitDAventure|lieuxDAventure|vignettesDAventure)(?:\\.[cm]?[jt]s)?$/]',
         ...['Literal[value', 'TemplateElement[value.cooked'].map((debut) =>
           `${debut}=/<(?:a|article|aside|b|br|button|canvas|code|details|dialog|div|em|fieldset|figure|footer|form|h[1-6]|header|i|img|input|label|li|main|nav|ol|option|p|section|select|small|span|strong|style|summary|svg|table|tbody|td|textarea|th|thead|tr|ul)\\b|\\b(?:data-a|style|class)\\s*=/i]`),
       ].map((selector) => ({ selector, message: 'Déclarer la vue et ses gestes. Le kit et l’hôte fournissent le balisage (#5236).' }))],

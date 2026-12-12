@@ -27,8 +27,8 @@ import {
 } from '../noyau';
 import {
   achatEnPX, ficheDAventure, progressionDAventure,
-  type Augmentations, type CaracDAventure, type CompetenceDAventure, type ConditionDuNiveau,
-} from '../../../../hotes/pions/ficheDAventure';
+  type Piece, type Augmentations, type CaracDAventure, type CompetenceDAventure, type ConditionDuNiveau,
+} from '../../../../hotes/pions/compositionDAventure';
 import { ecran } from './ecran';
 import {
   achat, apercuDePiece, ditLePrix, apercuDeProvision, busteDuHeros, carriereDe, casesDuSac, encombrementDe, essentielDe, etats, herosEnTete, portraitDeHeros,
@@ -46,7 +46,7 @@ const CARACS_A_BONUS: ReadonlySet<CharKey> = new Set(['force', 'endurance', 'for
 /** Les points d'une Caractéristique ou d'une Compétence de carrière tiennent-ils l'exigence `completion` du niveau ? */
 const tient = (points: number, x: Exigence | null): boolean => x?.type === 'completion' && points >= x.points;
 
-const augmentations = (points: number, x: Exigence | null, achat?: string): Augmentations =>
+const augmentations = (points: number, x: Exigence | null, achat?: Piece): Augmentations =>
   ({ points, objectif: x?.type === 'completion' ? x.points : undefined, pas: PAS, achat });
 
 /** Ce qu'un avancement change en combat (`J.effetDeLAvancement`), une ligne par valeur qui bouge : chaque Test et l'écart
@@ -65,10 +65,10 @@ function lignesDeLEffet(h: J.Heros, a: J.Avancement): string[] | null {
 
 /** Le geste d'un pas (« +gain · prix ») : ce qu'il achète (`J.pasDe`), et en aperçu ce qu'il change en combat
  *  (`lignesDeLEffet`). */
-function pasAAcheter(h: J.Heros, cible: J.CibleDuPas, nom: string): string {
+function pasAAcheter(h: J.Heros, cible: J.CibleDuPas, nom: string): Piece | undefined {
   const pas = J.pasDe(h, cible);
   const lignes = lignesDeLEffet(h, cible);
-  if (!pas || !lignes) return '';
+  if (!pas || !lignes) return undefined;
   return achatEnPX(achat, h.c.id, {
     verbe: `+${pas.points}`, prix: pas.prix, avoir: h.c.xp ?? 0,
     geste: cible.genre === 'carac' ? { action: 'pas', genre: 'carac', cle: cible.id }
@@ -157,7 +157,7 @@ const competences = (e: J.PartieDuRoguelite, h: J.Heros, o: Offres, achats: bool
 
 /** Le geste d'un Talent du niveau (« Apprendre · prix »), et en aperçu ce qu'il change en combat (`lignesDeLEffet`) quand
  *  il bouge une valeur de combat. */
-function achatDuTalent(h: J.Heros, t: Offres['talents'][number], i: number): string {
+function achatDuTalent(h: J.Heros, t: Offres['talents'][number], i: number): Piece {
   const lignes = lignesDeLEffet(h, { genre: 'talent', ref: t.ref });
   return achatEnPX(achat, h.c.id, {
     verbe: t.possede ? 'Renforcer' : 'Apprendre', prix: t.cout, avoir: h.c.xp ?? 0, refus: t.refus,
@@ -171,7 +171,7 @@ const talentsDuNiveau = (h: J.Heros, o: Offres) => o.talents.map((t, i) => ({
   apercu: { nom: t.label, nature: 'Talent', texte: texteDuTalent(t.ref.id) },
 }));
 
-function sort(id: string, acheter?: string) {
+function sort(id: string, acheter?: Piece) {
   const f = ficheDuSort(id);
   return { acquis: !acheter, precision: acheter ? '' : f.nature, achat: acheter, apercu: { nom: f.label, nature: f.nature, texte: f.texte } };
 }
@@ -191,7 +191,7 @@ function sortsAApprendre(h: J.Heros) {
   return { titre, liste: liste.length ? liste : voie.sorts.every((s) => (h.c.spells ?? []).includes(s.id)) ? 'Tout est appris.' : 'Rien d’autre à ce niveau de carrière.' };
 }
 
-export function progressionDuHeros(e: J.PartieDuRoguelite, h: J.Heros): string {
+export function progressionDuHeros(e: J.PartieDuRoguelite, h: J.Heros): Piece {
   const o = J.offresDeCarriere(h);
   return progressionDAventure({
     porteur: herosEnTete(h), pxDisponibles: h.c.xp ?? 0, carriere: `${nomDeCarriere(h.c)} · niveau ${o.niveau} : ${o.titre}`,
@@ -214,7 +214,7 @@ function identite(ctx: Contexte, h: J.Heros, progresse: boolean) {
   return {
     portrait: portraitDeHeros(h, 'grand'), nom: c.label, lignes: [h.espece, carriereDe(h), `Destin ${c.fate ?? 0} · ${h.expeditions} expédition${h.expeditions > 1 ? 's' : ''}`],
     precision: J.deviseDe(h.c.career), blessures: { pv: Math.max(0, c.wounds.current), max: c.wounds.max },
-    marques: [h.sejour ? sejourDe(h.sejour) : '', etats(c), etiquettesDeSequelles(c), etiquettesDeSouillure(c)],
+    marques: [...(h.sejour ? [sejourDe(h.sejour)] : []), etats(c), etiquettesDeSequelles(c), etiquettesDeSouillure(c)],
     conseil: progresse || e.expedition ? undefined : 'Relevez la salle d’armes pour dépenser les PX.',
     renvoi: e.expedition ? undefined : { confirmer: ctx.congediement === c.id, refus: J.refusDeRenvoi(e, h) },
   };
@@ -281,7 +281,7 @@ function ongletEquipement(e: J.PartieDuRoguelite, h: J.Heros) {
   };
 }
 
-export function ecranDuHeros(ctx: Contexte, id: string, onglet: Onglet | null): string {
+export function ecranDuHeros(ctx: Contexte, id: string, onglet: Onglet | null): Piece | '' {
   const { e } = ctx;
   const h = e.roster.find((x) => x.c.id === id);
   if (!h) return '';

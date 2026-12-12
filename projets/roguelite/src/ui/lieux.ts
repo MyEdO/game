@@ -1,16 +1,7 @@
-/**
- * Les deux lieux où l'on se tient, au gabarit commun (`./ecran`, classe `lieu`) posé sur leur décor : le hameau (son
- * panorama et ses enseignes) et l'expédition (le plateau de son terrain, le groupe debout). Le cartouche, la route, la salle,
- * les sacs et le socle de la compagnie sont aux rectangles des maquettes, les mêmes que ceux des services et de la
- * fiche : rien ne saute d'un écran à l'autre. Un service ouvert se pose en panneau sur le hameau, une fiche couvre le
- * lieu ; un carton (récit d'une salle, Recommencer) n'y laisse que le cartouche et le socle.
- */
+/** La compagnie au hameau ou en voyage, ses destinations, ses services et les choix de sa quête. MyEdO/game#5236 */
 import { avecSigne } from '../../../../src/lib/avecSigne';
 import * as J from '../jeu';
 import {
-  arena,
-  avecLaLisiere,
-  sceneEnJeu,
   deElide,
   ficheDuSort,
   formatMoney,
@@ -23,47 +14,31 @@ import {
   type Epreuve,
   type IconId,
 } from '../noyau';
-import { fondDeGroupe } from '../../../../hotes/pions/fondDeGroupe';
-import { apparenceDuCombattant, terrainDeLaScene } from '../../../../src/hote/projection';
-import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../../../../hotes/pions/panoramaDuHameau';
-import { lieuDAventure, type ActionDuSac } from '../../../../hotes/pions/lieuxDAventure';
 import {
+  type Piece, type ActionDuSac, carton,
   choixDAventure,
   confirmationDeReprise,
   epreuveEnPieces,
   gestesDuRecit,
   recitEnLignes,
   reglagesDAventure,
-} from '../../../../hotes/pions/recitDAventure';
-import type { Vignette } from '../../../../hotes/pions/vignettesDAventure';
+} from '../../../../hotes/pions/compositionDAventure';
+import type { Vignette } from '../../../../hotes/pions/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from '../vignettes';
-import { carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
+import { lieuDAventure, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
 import { busteDuHeros, casesDuSac, herosEnLigne } from './pieces';
 import type { PanneauDeService } from './services';
-
-/** Les cases jouables du fond de l'expédition. */
-const FOND = { w: 7, h: 4 };
-
-/** Le fond de l'expédition vers la destination `d` : une arène de son terrain entourée de sa lisière semée (`sceneEnJeu`), toute en vue
- *  (`terrainDeLaScene`), sur son hors-carte, où se tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
-export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
-  const terrain = terrainDeLaScene(sceneEnJeu(avecLaLisiere({ ...arena({ id: `fond-${d.id}`, label: d.nom, ...FOND, terrain: d.terrain }), ambientLight: d.lumiere }, d.lisiere)));
-  return fondDeGroupe(terrain, heros.map((h, i) => ({
-    x: 2 + (i % 2) * 2, y: i, apparence: apparenceDuCombattant(h.c), gisant: !J.valide(h),
-  })));
-}
 
 const VICTOIRE = 'L’Autel du Chaos est tombé';
 const trophees = (n: number) => `${n} trophée${n > 1 ? 's' : ''}`;
 
 function enseigne(e: J.PartieDuRoguelite, b: J.Etablissement) {
-  const [x, y] = ANCRES[b.id];
   const suivant = J.palierSuivant(e, b.id);
   const peutBatir = !!suivant && !refusDuMontant(e.etat, J.enCouronnes(suivant.cout), 'compagnie') && e.trophees >= suivant.trophees;
   const ruine = J.enRuine(e.niveaux, b.id);
   const etape = etablissementDeQuete(e) === b.id ? J.etapeCourante(e)! : null;
   return {
-    id: b.id, x, y, nom: b.nom, role: b.role, icone: b.icone, ruine, etape: etape?.titre, peutBatir,
+    id: b.id, nom: b.nom, role: b.role, icone: b.icone, ruine, etape: etape?.titre, peutBatir,
     soins: b.id === 'hospice' && !ruine && e.roster.some(J.aSoigner),
   };
 }
@@ -96,9 +71,9 @@ function maitres(e: J.PartieDuRoguelite) {
 /** Le hameau : son panorama et ses enseignes, et par-dessus sa scène (cartouche, dernier récit, départ, coins,
  *  socle). Un bâtiment ouvert s'y pose en grand au-dessus du socle ; une fiche le couvre ; un carton n'y laisse que
  *  le cartouche et le socle. */
-export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: string, service: PanneauDeService | null, carte: string): string {
+export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: Piece | '', service: PanneauDeService | null, carte: Piece | ''): Piece {
   const socleDuHameau = { heros: e.roster, geste: 'heros', choisi: () => false, progresse: (h: J.Heros) => J.peutProgresser(e, h) };
-  return lieuDAventure(ecran, {
+  return lieuDAventure({
     type: 'hameau', nom: 'Grisefosse', sous: `Hameau du Reikland · jour ${e.jour}`, fiche: carte ? '' : fiche, carte, service,
     carnet: () => ({
       ressources: [formatMoney(J.bourseDe(e.roster)), trophees(e.trophees)],
@@ -110,7 +85,7 @@ export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: string, service: Pa
     socle: !carte && service ? service.socle : socleDuHameau,
     vide: 'La compagnie est vide. Engagez des voyageurs à l’auberge relais : ils s’engagent sans frais.',
     panorama: {
-      dessin: sceneDuHameau('Le hameau de Grisefosse', e.niveaux, (id) => J.enRuine(e.niveaux, id)), largeur: LARGEUR, hauteur: HAUTEUR,
+      nom: 'Le hameau de Grisefosse', niveaux: e.niveaux,
       enseignes: J.ETABLISSEMENTS.map((b) => enseigne(e, b)),
       victoire: J.victoireFinale(e) ? VICTOIRE : undefined,
     },
@@ -205,7 +180,7 @@ function offresDeLaSalle(e: J.PartieDuRoguelite): { titre: string; annonce: stri
 /** La salle à choix ouverte, en carton : son annonce, puis une pièce par action, qui est son geste — son Test
  *  (Compétence, Difficulté), ce que rapporte sa réussite et ce que coûte son échec ; combien du groupe savent la
  *  tenter, en bulle, que le socle détaille héros par héros ; `choix` : l'action qui attend son héros au socle. */
-function salleAChoixEnCarton(e: J.PartieDuRoguelite, choix: ChoixDeSalle | null): string {
+function salleAChoixEnCarton(e: J.PartieDuRoguelite, choix: ChoixDeSalle | null): Piece {
   const x = e.expedition!;
   const type = x.salles[x.index].type;
   const groupe = J.herosDuGroupe(e);
@@ -213,7 +188,7 @@ function salleAChoixEnCarton(e: J.PartieDuRoguelite, choix: ChoixDeSalle | null)
   const quiPeut = (savent: number) => (savent === groupe.length ? 'Tous savent le tenter' : savent ? `${savent} sur ${groupe.length} sait le tenter`.replace(/^([2-9].*) sait/, '$1 savent') : 'Personne ne sait le tenter');
   return carton({
     ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], titre, surTitre: routeDeLaSalle(e),
-    ...choixDAventure(annonce, offres.map((o) => ({
+    contenu: choixDAventure(annonce, offres.map((o) => ({
       ...o, pictogramme: PICTO_D_ACTION[o.id],
       disponibilite: o.savent === undefined ? undefined : { bulle: quiPeut(o.savent), possible: o.savent > 0 },
     })), choix?.action),
@@ -248,7 +223,7 @@ export function routeDeLaSalle(e: J.PartieDuRoguelite): string {
  *  chronique) s'y pose sur la salle, le socle restant au groupe. Tant qu'aucune action n'est prise, le socle
  *  ouvre les fiches ; puis il demande qui tente l'action `choix`, ou qui reçoit le soin (`socleDuChoix`), chaque carte fermée disant
  *  pourquoi elle l'est. `relire` : le récit de la dernière salle se rouvre, son combat compris. */
-export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, service: PanneauDeService | null, recit: string, choix: ChoixDeSalle | null, relire = false): string {
+export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: Piece | '', service: PanneauDeService | null, recit: Piece | '', choix: ChoixDeSalle | null, relire = false): Piece {
   const x = e.expedition!;
   const d = J.destinationCourante(e)!;
   const salle = x.salles[x.index];
@@ -261,9 +236,10 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, servic
     : salle.type === 'camp' ? J.CAMP.annonce : J.EPREUVES[salle.type as J.SalleAJet].annonce;
   const appel = salle.type === 'boss' ? 'Affronter le maître' : salle.ennemis.length ? 'Engager le combat' : salle.type === 'camp' ? 'Camper' : 'Approcher';
 
-  return lieuDAventure(ecran, {
+  return lieuDAventure({
     type: 'voyage', nom: d.nom, sous: `Salle ${x.index + 1} sur ${x.salles.length} · jour ${e.jour}`,
-    fiche: recit ? '' : fiche, carte, service, fond: fondDeLExpedition(d, groupe),
+    fiche: recit ? '' : fiche, carte, service,
+    fond: { destination: d, groupe: groupe.map((h) => ({ c: h.c, gisant: !J.valide(h) })) },
     carnet: () => ({
       sacs: sacsDuGroupe(e, groupe, choix), annonce, appel, relire, etape: noteDeQuete(e),
       ressources: [formatMoney(J.gainDeLExpedition(e)), trophees(J.tropheesDeLExpedition(e)), `${x.px} PX chacun`],
@@ -276,7 +252,7 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, servic
   });
 }
 
-function bilanDeLEpreuve(x: J.EpreuveDuRecit, heros: readonly J.Heros[]): string {
+function bilanDeLEpreuve(x: J.EpreuveDuRecit, heros: readonly J.Heros[]): Piece {
   return epreuveEnPieces({
     dr: avecSigne(x.dr), nom: x.nom, test: `Test ${deElide(x.competence)}`, reussite: x.reussite, difficulte: x.difficulte, dit: x.dit,
     victimes: x.victimes.map((v) => {
@@ -293,7 +269,7 @@ function bilanDeLEpreuve(x: J.EpreuveDuRecit, heros: readonly J.Heros[]): string
 /** Le récit d'une salle franchie, ou du retour, en carton : une épreuve en pièces (`heros` : le groupe, qui lui donne
  *  ses portraits), tout autre récit en lignes ; la défaite colore sa première ligne. L'épreuve qui tourne au combat
  *  n'offre que « Combattre », qui le livre (`avancer`). */
-export function recitEnCarton(r: J.RecitDeSalle, o: { ruban: string; vignette: Vignette; surTitre: string }, heros: readonly J.Heros[]): string {
+export function recitEnCarton(r: J.RecitDeSalle, o: { ruban: string; vignette: Vignette; surTitre: string }, heros: readonly J.Heros[]): Piece {
   return carton({
     ruban: o.ruban, vignette: o.vignette, titre: r.titre, surTitre: o.surTitre,
     texte: r.epreuve ? bilanDeLEpreuve(r.epreuve, heros) : recitEnLignes(r.lignes, r.fin),
@@ -302,20 +278,20 @@ export function recitEnCarton(r: J.RecitDeSalle, o: { ruban: string; vignette: V
 }
 
 /** Les réglages : la taille de l'interface, le son (`dessinerLeSon`), passer le tutoriel s'il court, et Recommencer. */
-export function reglagesEnCarton(e: J.PartieDuRoguelite): string {
+export function reglagesEnCarton(e: J.PartieDuRoguelite): Piece {
   const noms: Record<Taille, string> = { petite: 'Petite', moyenne: 'Moyenne', grande: 'Grande' };
   const actuelle = tailleChoisie();
   return carton({
     ruban: 'Réglages', vignette: 'reglages', titre: 'Réglages', surTitre: 'Grisefosse',
-    ...reglagesDAventure((Object.keys(TAILLES) as Taille[]).map((cle) => ({ cle, nom: noms[cle], active: cle === actuelle })), J.tutorielEnCours(e)),
+    contenu: reglagesDAventure((Object.keys(TAILLES) as Taille[]).map((cle) => ({ cle, nom: noms[cle], active: cle === actuelle })), J.tutorielEnCours(e)),
   });
 }
 
 /** Recommencer : la partie effacée, ou gardée. */
-export function recommencerEnCarton(): string {
+export function recommencerEnCarton(): Piece {
   return carton({
     ruban: 'Recommencer', titre: 'Recommencer ?', surTitre: 'Grisefosse',
     vignette: 'recommencer',
-    ...confirmationDeReprise('Le hameau et la compagnie seront effacés.'),
+    contenu: confirmationDeReprise('Le hameau et la compagnie seront effacés.'),
   });
 }

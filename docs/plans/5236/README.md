@@ -1,0 +1,52 @@
+# Configurer une page avec le kit commun
+
+Ticket: #5236
+
+Le projet fournit des données typées et les actions de jeu. L’hôte monte la page, gère les événements du navigateur et interprète les choix. Le kit fournit les gabarits, les primitives et les styles. Les actions peuvent exécuter du TypeScript. Les tables de gabarits sont sérialisables.
+
+## Choisir une page
+
+| Projet | Configuration | Contrat ou fonction de montage | Thème |
+| --- | --- | --- | --- |
+| Chroniques | [page.ts](../../../projets/chroniques/page.ts) | [pageDeCampagne](../../../hotes/pions/pageDeCampagne.ts) | campagne |
+| Ubersreik | [page.ts](../../../projets/ubersreik/page.ts) | pageDeCampagne | campagne |
+| Malepierre | [page.ts](../../../projets/malepierre/page.ts) | [GestionDeCompagnie](../../../hotes/pions/partieDeGestion.ts) | gestion |
+| Atelier des PNJ | [page.ts](../../../projets/atelier-pnj/page.ts) | [vueDAtelier](../../../hotes/pions/vueDAtelier.ts) | atelier-classique ou atelier |
+| Grisefosse | [main.ts](../../../projets/roguelite/src/main.ts) et [projections](../../../projets/roguelite/src/ui) | [compositionDAventure](../../../hotes/pions/compositionDAventure.ts) | aventure |
+
+Exemple complet de Chroniques, à côté du module de partie du projet.
+
+```ts
+import { pageDeCampagne } from '../../hotes/pions/pageDeCampagne';
+import { partie } from './partie';
+
+export const demarrer = pageDeCampagne({ partie, titre: 'Le Reikland', adresse: import.meta.url });
+
+if (import.meta.main) demarrer();
+```
+
+Dans le script de construction du projet, passer à [construireUnePage](../../../scripts/web/construire-une-page.mjs) le dossier racine, la sortie, le module de façade, le point d’entrée, le titre et la clé de thème. La construction produit le document et ses feuilles de style. Le thème édition sert aussi à la recette de l’éditeur.
+
+## Ajouter une vue
+
+1. Choisir la famille de page et fournir ses données, ses libellés, ses conditions de refus et ses actions. Dans une aventure, chaque emplacement composé attend une pièce opaque. Seul l’hôte en produit le rendu.
+2. Si une zone manque, étendre le contrat de l’hôte et le [gabarit](../../../hotes/kit/gabarits.ts). Pour un nouveau dessin, ajouter la primitive et ses états à la [planche](../../../hotes/kit/planche.ts). Définir les variations graphiques dans le thème commun.
+3. Vérifier les gestes du projet et le rendu de l’hôte séparément. Le contrôle des couches interdit l’import direct du kit par les projets. Les règles de lint contrôlent le balisage, la manipulation du DOM et l’accès au rendu interne des aventures.
+
+## Rejouer les contrôles
+
+Depuis la racine, avec les dépendances et Chromium de Playwright installés, lancer `node scripts/recette/kit-commun.mjs`. La commande construit les cinq projets puis joue les parcours suivants.
+
+- [Éditeur](../6789/README.md) sur La Diligence, avec sept captures dans `dist/recette-editeur/`.
+- Atelier avec les deux thèmes, fiche courte et fiche longue dans `dist/impression-atelier/<thème>/`. Les deux thèmes partagent la charte imprimée.
+- Deux tours de chaque campagne avec les workers réels, journal et commandes sur mobile.
+- [Malepierre](../5742/README.md) avec fondation, sauvegardes, bataille et interlude.
+- Les six recettes de Grisefosse avec comparaison aux étalons dans le parcours images.
+
+Les captures de revue et les étalons approuvés restent distincts. La recette ne met pas à jour le registre de validation.
+
+## Impression de l’Atelier
+
+Extrait du haut du PDF A4 portrait de la recette à 144 ppp. Les douze caractéristiques sont sur une seule rangée. Les titres centrés, les filets et le fond gris-vert sont communs aux deux thèmes. La fiche longue utilise deux colonnes en paysage.
+
+![Statbloc de Greta Holzmann, extrait de la fiche imprimée](statbloc.jpg)

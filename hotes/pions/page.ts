@@ -18,6 +18,12 @@ import { portrait, poserLesTextures } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
 import { buste } from './figures';
 
+/** Le conteneur monté par `construireUnePage`, commun aux thèmes ordinaires et au jeu en plein écran. */
+export function racineDeLaPage(): HTMLElement {
+  const cible = 'main[data-theme], #jeu';
+  return garanti(document.querySelector<HTMLElement>(cible), cible, 'racine de la page');
+}
+
 /** Les dessins des éléments d'une page : l'icône du catalogue (`dessinDeLIcone`), ni fond ni paysage, le portrait du
  *  combattant de la partie que lit `etat` (`combattantDeLEcran`) au buste de son pion, les symboles des plans
  *  (`motifsDesPlans`) et le cadre de leur décor. */

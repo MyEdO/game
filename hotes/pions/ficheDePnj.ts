@@ -79,7 +79,7 @@ const tableauDuProfil = (cols: Profil) =>
 
 export type FaitDuCatalogue = [string, string | Parameters<typeof pieces>[0]];
 export type SectionsDuCatalogue = readonly ({ titre: string; texte: string } | { titre: string; lignes: [string, string][] })[];
-interface FicheDuCatalogue {
+export interface FicheDuCatalogue {
   titre: string;
   faits: FaitDuCatalogue[];
   profil?: Profil;

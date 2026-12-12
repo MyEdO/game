@@ -7,7 +7,7 @@
 import * as J from './jeu';
 import { suivreLePlan, voiesTentables, type CharKey, type SujetDuJet } from './noyau';
 import { charger, effacer, sauver } from './sauvegarde';
-import type { Vignette } from '../../../hotes/pions/vignettesDAventure';
+import type { Vignette } from '../../../hotes/pions/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from './vignettes';
 import { monterLAventure, toast } from '../../../hotes/pions/pageDAventure';
 import { choisirLaTaille, hauteurDeVue, type Taille } from './ui/ecran';
@@ -89,7 +89,7 @@ const combattreDansLaSalle = (combat: Parameters<typeof ouvrirLeCombatDeSalle>[1
   ouvrirLeCombatDeSalle(etat, combat, (recit) => raconterLaSalle(recit, salle));
 
 /** La fiche ouverte, plein écran ; ou le panneau du service ouvert, posé sur le lieu (hameau, ou salle de l'expédition). */
-const ficheOuverte = (): string => (panneau?.type === 'heros' ? ecranDuHeros({ e: etat, congediement }, panneau.id, panneau.onglet) : '');
+const ficheOuverte = () => (panneau?.type === 'heros' ? ecranDuHeros({ e: etat, congediement }, panneau.id, panneau.onglet) : '');
 function serviceOuvert() {
   if (!panneau || panneau.type === 'heros') return null;
   const ctx = { e: etat, client, emplacement, dest: panneau.type === 'depart' ? panneau.dest : null, choix: panneau.type === 'depart' ? panneau.choix : new Set<string>(), congediement };
@@ -98,7 +98,7 @@ function serviceOuvert() {
 
 // ─── Écrans ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-const vueDuCarton = (): string => (!ouvert ? '' : ouvert.type === 'reset' ? recommencerEnCarton() : ouvert.type === 'reglages' ? reglagesEnCarton(etat) : recitEnCarton(ouvert.recit, ouvert, J.herosDuGroupe(etat)));
+const vueDuCarton = () => (!ouvert ? '' : ouvert.type === 'reset' ? recommencerEnCarton() : ouvert.type === 'reglages' ? reglagesEnCarton(etat) : recitEnCarton(ouvert.recit, ouvert, J.herosDuGroupe(etat)));
 
 function rendre() {
   afficher(etat.expedition ? ecranDeLExpedition(etat, ficheOuverte(), serviceOuvert(), vueDuCarton(), choixDAction, !!derniereSalle) : ecranDuHameau(etat, ficheOuverte(), serviceOuvert(), vueDuCarton()));

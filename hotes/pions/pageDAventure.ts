@@ -1,10 +1,11 @@
 /** La page d'aventure en plein écran, son panorama, ses messages et les gestes de son carton. MyEdO/game#5236 */
+import { rendre as renduDe, type Piece } from './renduDAventure';
 import { ajusterLaScene } from '../kit/ecran';
 import { texteDuLivre } from './bulles';
 import { combatOuvert, fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import { DEGRADES_DES_FIGURINES } from './figures';
 import { ajusterLeFond } from './fondDeGroupe';
-import { installerLaPage, STOCKAGE_DE_LA_PAGE } from './page';
+import { installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { brancherLeSon } from './son';
 
 export function combatDAventure(source: Parameters<typeof ouvrirLeCombat>[1]): void {
@@ -31,7 +32,7 @@ interface Aventure {
 
 /** Monte une page et rend la fonction qui y pose la vue suivante, en conservant la position du panorama. */
 export function monterLAventure({ hauteurDeVue, rendre, cartonOuvert, echapper, agir }: Aventure) {
-  const jeu = document.getElementById('jeu')!;
+  const jeu = racineDeLaPage();
   const panorama = () => jeu.querySelector<HTMLElement>('.panorama');
   const centrer = (p: HTMLElement) => (p.scrollWidth - p.clientWidth) * 0.42;
   document.addEventListener('click', (ev) => {
@@ -53,9 +54,9 @@ export function monterLAventure({ hauteurDeVue, rendre, cartonOuvert, echapper, 
   const poserLaVue = installerLaPage(texteDuLivre);
   brancherLeSon(jeu, STOCKAGE_DE_LA_PAGE, rendre);
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
-  return (vue: string) => {
+  return (vue: Piece) => {
     const avant = panorama()?.scrollLeft;
-    jeu.innerHTML = vue;
+    jeu.innerHTML = renduDe(vue);
     const pano = panorama();
     if (pano) pano.scrollLeft = avant ?? centrer(pano);
     poserLaVue(jeu, hauteurDeVue());

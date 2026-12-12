@@ -20,7 +20,8 @@ import { actionDeCoin, cadre, esc, picto, plaque } from './kit';
 import { LIEU, lieu, type ChoixDuLieu } from './lieu';
 import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
-import { TOUR, barreDuTour } from './tour';
+import { TOUR, barreDuTour, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
+import { HAMEAU, VOYAGE, hameauDuKit, voyageDuKit, type DessinsDuVoyage, type VuesDuVoyage } from './voyage';
 import { listeAChoisir } from './saisies';
 import { glose, releve, rubrique } from './textes';
 
@@ -54,9 +55,10 @@ export interface Gabarit {
 /** Les gabarits d'écran. `gestion` : la compagnie à composer (`nouvelle-partie`), créer le sien avant de recruter.
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
-export const GABARITS = {
+const GABARITS_PAR_ZONES = {
   lieu: LIEU,
   combat: TOUR,
+  fenetreDeCombat: FENETRE_DE_COMBAT,
   gestion: {
     titre: { icone: 'repos/chope', zone: 'groupe.titre' },
     cadres: [
@@ -91,6 +93,8 @@ export const GABARITS = {
   },
 } as const satisfies Record<string, Gabarit>;
 
+/** Les deux carnets d'aventure nomment leurs données propres dans chaque cadre. */
+export const GABARITS = { ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE };
 type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
 type ZonesDuCadre<C> = C extends { zones: readonly (infer Z)[] } ? Z : C extends { places: infer P } ? P[keyof P] extends infer Q ? Q extends { zone: infer Z } ? Z : never : never : never;
@@ -177,6 +181,7 @@ const gesteDeFin = (b: Bouton, sousLaBanniere: boolean, d: DessinsDeLHote): stri
   : rondDeFin(d.icone('interface/jouer'), esc(b.libelle), { ferme: b.refus !== null, attrs: gesteDuBouton(b) }));
 
 interface PlanDEdition {
+  volet?: string;
   routes?: readonly { id: string; km: number; from?: { id: string }; modes: readonly string[] }[];
   nord?: number;
   taille?: string;
@@ -201,19 +206,26 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
   return `${picto(d.icone('outil-de-carte/' + icone), 16)}<div>${pointe}</div><span>${esc(plan.taille ?? '')}</span>`;
 }
 
+type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
+  ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string }];
+
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
  *  quelque chose, à son fond, son contenu dans la rangée du kit s'il est `rangee`, en liste qui défile (`defile`) sinon, ou, place par place, dans la fenêtre du bas (`fenetreDuBas`) ; les cases de
  *  son socle (`casesDuSocle`) ; le geste de sa zone (`gesteDeFin`), sous la bannière quand aucune place n'a de contenu ;
  *  `o.geste`, le geste local qui fait avancer l'écran et dont le projet écoute
- *  le clic, en action de coin (`actionDeCoin`) ; la croix si l'appelant a de quoi fermer l'écran (`o.fermer`). */
-export function monterLeGabarit<N extends keyof Gabarits>(
-  nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o: { geste?: GesteDePage; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string } = {},
-): string {
+ *  le clic, en action de coin (`actionDeCoin`) ; les raccourcis de la compagnie dans son cadre de recrutement, la croix si l'appelant a de quoi fermer l'écran (`o.fermer`). */
+export function monterLeGabarit<N extends keyof Gabarits>(...montage: Montage<N>): string;
+export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
+  if (montage[0] === 'hameau') return hameauDuKit(montage[1], montage[2]);
+  if (montage[0] === 'voyage') return voyageDuKit(montage[1], montage[2]);
+  const [nom, zones, d, o = {}] = montage;
   const g: Gabarit = GABARITS[nom];
   const lues: Partial<Zones> = zones;
   if (nom === 'lieu') return lieu(lues, d, o.selection, o.avis);
   if (nom === 'combat') return barreDuTour(lues, d);
+  if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];
@@ -234,14 +246,15 @@ export function monterLeGabarit<N extends keyof Gabarits>(
       switch (c.role) {
         case 'barre-d-outils':
           return [poser(cadre(barreDEdition(lues, d), { classe: 'pan edition-barre-d-outils', fond: c.fond }), 'x', '')];
-        case 'volets': return [poser(voletsDEdition(lues, d, o.plan.routes), 'y', 'colonne-edition')];
+        case 'volets': return [poser(voletsDEdition(lues, d, o.plan.routes, o.plan.volet), 'y', 'colonne-edition')];
         case 'inspecteur':
           return [poser(cadre(inspecteurDEdition(lues, d, o.plan.routes), { classe: 'pan edition-inspecteur', fond: 'parchemin', ruban: c.ruban }), 'y', '')];
         case 'plan': return [poser(commandesDuPlan(lues, d, o.plan), 'xy', 'edition-plan')];
         case 'pied': return [poser(piedDuPlan(lues, d, o.plan), 'x', 'bois pied-du-plan')];
       }
     }
-    const corps = c.zones.map((z) => dessinerLaZone(zone(z), d)).join('');
+    const raccourcis = c.zones.includes('groupe.gestes') ? o.raccourcis ?? [] : [];
+    const corps = raccourcis.map((g) => bouton(g, d)).join('') + c.zones.map((z) => dessinerLaZone(zone(z), d)).join('');
     return corps ? [cadreA(CADRES[c.role], c.rangee ? `<div class="gestes">${corps}</div>` : defile(corps, { liste: true }), { ruban: esc(c.ruban), ...(nom === 'edition' ? { classe: `edition-${c.role}` } : {}), ...(c.fond ? { fond: c.fond } : {}) })] : [];
   });
   return ecran({

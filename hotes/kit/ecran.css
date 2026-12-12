@@ -87,6 +87,10 @@
 .couches-du-plan [data-id="couches"] { display: contents; }
 .couches-du-plan .plaque { flex: none; }
 .couches-du-plan .rubrique { color: #f0e2c2; margin: 0 0 0 auto; font-size: 12px; }
+@media (min-width: 900px) {
+  .edition-complete .couches-du-plan { bottom: 9px; }
+  .edition-complete .couches-du-plan .rubrique { position: absolute; bottom: 0; right: 52px; }
+}
 .pied-du-plan {
   gap: 10px; align-items: center; padding: 0 14px; border-radius: 3px; white-space: nowrap;
   box-shadow: 0 0 0 1px var(--contour), inset 0 0 0 1px var(--filet-or); font-size: 13.5px; color: #f0e2c2;

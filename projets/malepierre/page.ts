@@ -1,198 +1,85 @@
-/** La page du projet malepierre, jouée en local (MyEdO/game#5205) : la fondation de la bande, phase où ouvre une partie
- *  neuve ou reprise sans membre vivant, au gabarit `gestion` du kit (`monterLeGabarit`), le chef créé, les candidats
- *  hommes de main (`leverLesCandidats`) engagés, entrés à la bande s'il y a place (`entrerALaBande`) et liés au chef (`lierAuChef`), « Livrer la bataille » en action de
- *  coin, refusé tant que la bande n'aligne pas ses membres (`refusDeLivrer`), l'écran seul, ni tête ni cadence ni onglets,
- *  sa scène posée à l'écran, ses survols et le glossaire du livre (`installerLaPage`) (MyEdO/game#5742) ; puis la partie de sa
- *  façade (`partie.ts`) dessinée par les éléments communs (`dessinerLesZones`), où se créent les membres de la bande (le premier en chef, les suivants à
- *  gages, à l'ouverture de leur création, `optionsDuMembre`) ; l'écran de la bande (`ecranDeLaBande`), dont chaque membre ouvre sa fiche ; la bataille
- *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`), engagée (`entrerEnBataille`) puis jouée dans
- *  l'écran de combat des pions en source vivante (`ouvrirLeCombat`), au clic ou pas à pas selon la cadence, soldée à sa fin, ses
- *  morts et la bande adverse renvoyés ; tant que l'écran de combat tient la main, la page n'accepte aucun geste ; la nuit, le bourg, l'interlude ; le choix de la cadence de combat
- *  (`dessinerLaCadence`, `brancherLaCadence`) ; les préférences et la partie gardées dans le stockage du navigateur après
- *  chaque geste, la partie reprise à l'ouverture. */
-import { bouton, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+/** Les données et gestes de la page de compagnie de Malepierre. MyEdO/game#5236, #5742, #5201 */
+import { demarrerLaGestion, type GestionDeCompagnie } from '../../hotes/pions/partieDeGestion';
+import { racineDeLaPage } from '../../hotes/pions/page';
 import { graineDEntropie } from '../../src/hote/entropie';
-import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
-import { chargerLesPreferences } from '../../src/hote/preferences';
+import { jouerLeJeu, jouerLeResultat } from '../../src/hote/jouerLeJeu';
 import { stockageWeb } from '../../src/hote/stockageWeb';
+import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import type { Stockage } from '../../src/lib/stockage';
-import { t, type MsgKey } from '../../src/i18n';
 import {
-  creationDuSiege,
-  fenetreDuJeu,
-  formatMoney,
-  gesteDuRepos,
-  membresDeLaCompagnieDuGroupe,
-  totalDesBourses,
-  type AdversaireDuCombat,
-  type ResultatDeLAppel,
+  candidatsOfferts, creationDuSiege, fenetreDuJeu, formatMoney, gesteDuRepos, membresDeLaCompagnieDuGroupe, partieEnCours, totalDesBourses, type Jeu,
 } from '../../src/noyau';
-import { monterLaGestion } from '../../hotes/pions/pageDeGestion';
-import { brancherLaCadence } from '../../hotes/pions/cadence';
-import { dessinsDeLaPage } from '../../hotes/pions/page';
-import { combatOuvert, ouvrirLeCombat } from '../../hotes/pions/ecranDeCombat';
 import { entrerEnBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
 import {
-  ecranDe, entrerALaBande, garder, leverLaBandeAdverse, leverLesCandidats, lierAuChef, optionsDuMembre, ouvrir, ouvrirLInterlude, refusDeLivrer, refusDuJeu, renvoyerLaBandeAdverse,
-  reprendre, titreDeLaFondation,
+  ecranDe, entrerALaBande, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, lierAuChef, MEMBRES_POUR_LIVRER, optionsDuMembre,
+  ouvrir, ouvrirLInterlude, refusDeLivrer, refusDuJeu, renvoyerLaBandeAdverse, reprendre, sauvegardes, titreDeLaFondation,
 } from './partie';
 
-/** Le nombre de candidats hommes de main levés à l'ouverture d'une partie neuve, valeur d'adaptation.
- *  MyEdO/game#5201 § 7 */
+/** Hommes de main à louer à l'ouverture, valeur d'adaptation. MyEdO/game#5201 § 7 */
 const CANDIDATS = 9;
+const sansMembre = (etat: Jeu) => (membresDeLaCompagnieDuGroupe(etat).some((h) => !h.dead) ? null : '');
 
-/** Les onglets de la page, par la clé de leur titre. */
-const ONGLETS = { partie: 'malepierre.onglet.partie', bande: 'malepierre.onglet.bande' } as const satisfies Record<string, MsgKey>;
-type Onglet = keyof typeof ONGLETS;
-
-/** Les gestes propres à la page, par la clé de leur libellé. */
-const GESTES = {
-  bataille: 'malepierre.geste.bataille', dormir: 'usable.dormir', bourg: 'malepierre.geste.bourg', interlude: 'malepierre.interlude',
-} as const satisfies Record<string, MsgKey>;
-type Geste = keyof typeof GESTES;
-
-/** Rouvre sous `racine` la partie que `stockage` garde (`reprendre`), ou ouvre une partie neuve aux dés de la graine
- *  `graine` et lève ses candidats, aux préférences que `stockage` garde, et la joue au clic ; `stockage` garde la partie
- *  après chaque geste joué. */
-export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine: number): void {
-  chargerLesPreferences(stockage);
-  const reprise = reprendre(stockage);
-  const o: PartieDeLHote = reprise ?? ouvrir(graine);
-  /** Les dessins de la page, chaque portrait au combattant de la partie. */
-  const dessins = dessinsDeLaPage(() => o.partie.etat());
-  let panneau: PanneauDeLHote = null;
-  let onglet: Onglet = 'partie';
-  let lignes: Ligne[] = reprise ? [] : leverLesCandidats(o, CANDIDATS);
-  /** La page est-elle à la fondation de la bande : aucun membre vivant. */
-  let fonder = !membresDeLaCompagnieDuGroupe(o.partie.etat()).some((h) => !h.dead);
-  let refus: string | null = null;
-  const { afficher, combat, cadence, brancher, ecouter } = monterLaGestion(racine, dessins);
-
-  /** Le coup `coup` posé : son panneau tenu, ses lignes au journal. */
-  const poser = (coup: CoupJoue): void => {
-    panneau = coup.panneau;
-    lignes = [...lignes, ...coup.journal];
-  };
-
-  /** Le résultat `r` d'un appel que la page a joué posé (`poser`) ; son refus levé. */
-  const resoudre = (r: ResultatDeLAppel): void => {
-    if (r.refus) throw new Error(r.refus);
-    poser(jouerLeResultat(o, r, panneau));
-  };
-
-  /** Les zones de l'écran à la fondation (`ecranDe`), le titre du groupe à sa phase (`titreDeLaFondation`). */
-  const zonesDeLaFondation = (): ZonesDeLEcran => {
-    const z = ecranDe(o, panneau);
-    return { ...z, 'groupe.titre': z['groupe.titre'].map(titreDeLaFondation) };
-  };
-
-  const rendre = (): void => {
-    const etat = o.partie.etat();
-    if (etat.interlude) {
-      const zones = { ...ecranDe(o, panneau), 'journal.lignes': lignes };
-      return afficher(panneau === null && fenetreDuJeu(etat)?.cle === 'interlude'
-        ? { type: 'lieu', zones, refus }
-        : { type: 'panneau', zones, refus });
-    }
-    const membres = membresDeLaCompagnieDuGroupe(etat);
-    const aucun = !membres.some((h) => !h.dead);
-    const repos = gesteDuRepos(etat);
-    const bataille = refusDeLivrer(etat);
-    const sansMembre = aucun ? '' : null;
-    const raisons: Record<Geste, string | null> = {
-      bataille, dormir: repos.refus ?? sansMembre, bourg: sansMembre, interlude: sansMembre,
-    };
-    if (fonder) {
-      const zones = zonesDeLaFondation();
-      return afficher(panneau !== null
-        ? { type: 'panneau', zones: { ...zones, 'journal.lignes': lignes }, refus }
-        : { type: 'gestion', zones, geste: { id: 'bataille', libelle: t(GESTES.bataille), refus: bataille }, refus });
-    }
-    afficher({
-      type: 'onglets', refus, onglet,
-      ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
-      gestes: Object.entries(GESTES).map(([geste, cle]) => ({ id: geste, libelle: t(cle), refus: raisons[geste as Geste] })),
-      onglets: Object.entries(ONGLETS).map(([onglet, cle]) => [onglet, t(cle)]),
-      contenu: onglet === 'bande'
-        ? { membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) }
-        : { ...ecranDe(o, panneau), 'journal.lignes': lignes },
-    });
-  };
-
-  /** Joue `faire`, puis garde la partie dans `stockage` (`garder`) ; le refus qu'il lève dit en tête de la page, ou au rôle
-   *  `avis` de l'écran de la fondation ; puis redessine. Rien tant qu'un écran de combat tient la main. */
-  const tenter = (faire: () => void): void => {
-    if (combatOuvert()) return;
-    refus = null;
-    try {
-      faire();
-      if (!garder(o, stockage, new Date().toISOString())) refus = t('saveload.error.save');
-    } catch (e) {
-      refus = e instanceof Error ? e.message : String(e);
-    }
-    rendre();
-  };
-
-  /** Solde la bataille contre la bande `adversaire` de chef `chefAdverse`, renvoie les morts du groupe, leur bien à sa
-   *  compagnie, puis la bande adverse (`renvoyerLaBandeAdverse`). */
-  const apresLaBataille = (adversaire: AdversaireDuCombat, chefAdverse: string): void => tenter(() => {
-    resoudre(solderLaBataille(o, chefAdverse));
-    const morts = o.partie.etat().party.filter((h) => h.dead).map((h) => h.id);
-    if (morts.length) resoudre(o.partie.renvoyerLesHeros(morts, 'compagnie'));
-    resoudre(renvoyerLaBandeAdverse(o, adversaire));
-  });
-
-  /** Lève une bande adverse à l'effectif vivant du groupe, l'engage et ouvre la bataille dans l'écran de combat en source vivante. */
-  const livrer = (): void => {
-    const refusDeLaBataille = refusDeLivrer(o.partie.etat());
-    if (refusDeLaBataille) throw new Error(refusDeLaBataille);
-    fonder = false;
-    const effectif = o.partie.etat().party.filter((h) => !h.dead).length;
-    const { adversaire, journal } = leverLaBandeAdverse(o, effectif);
-    lignes = [...lignes, ...journal];
-    const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
-    ouvrirLeCombat(combat, { partie: o, recus: [entree], dessins, stockage, fin: () => apresLaBataille(adversaire, chefAdverse) });
-  };
-
-  const gestes: Record<Geste, () => void> = {
-    bataille: livrer,
-    dormir: () => {
-      const { geste } = gesteDuRepos(o.partie.etat());
-      poser(jouerLeJeu(o, { type: geste.verbe, args: geste.args }, panneau));
+const gestion: GestionDeCompagnie = {
+  ouvrir, reprendre, garder, sauvegardes, zones: ecranDe, titre: titreDeLaFondation,
+  candidats: (o) => leverLesCandidats(o, CANDIDATS),
+  fondation: (etat) => !partieEnCours(etat) && (sansMembre(etat) !== null
+    || (etat.party.length < MEMBRES_POUR_LIVRER && candidatsOfferts(etat).length > 0)),
+  composer: { id: 'composer', titre: 'malepierre.fonder.prete', jouer: (o) => leverLaBande(o, MEMBRES_POUR_LIVRER) },
+  onglets: { partie: 'malepierre.onglet.partie', bande: 'malepierre.onglet.bande' },
+  bande: (etat) => ({ membres: membresDeLaCompagnieDuGroupe(etat), bourseDe: (c) => formatMoney(totalDesBourses([c])) }),
+  lieu: (etat) => etat.interlude ? (fenetreDuJeu(etat)?.cle === 'interlude' ? 'lieu' : 'panneau') : null,
+  bataille: {
+    id: 'bataille', titre: 'malepierre.geste.bataille', refus: refusDeLivrer,
+    ouvrir(o) {
+      const effectif = o.partie.etat().party.filter((h) => !h.dead).length;
+      const { adversaire, journal } = leverLaBandeAdverse(o, effectif);
+      const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
+      return {
+        journal, entree,
+        terminer(resoudre) {
+          resoudre(solderLaBataille(o, chefAdverse));
+          const morts = o.partie.etat().party.filter((h) => h.dead).map((h) => h.id);
+          if (morts.length) resoudre(o.partie.renvoyerLesHeros(morts, 'compagnie'));
+          resoudre(renvoyerLaBandeAdverse(o, adversaire));
+        },
+      };
     },
-    bourg: () => resoudre(o.partie.entrer({ scene: bourg() })),
-    interlude: () => resoudre(ouvrirLInterlude(o)),
-  };
-
-  brancher((jeu) => tenter(() => {
-    const refusDuGeste = refusDuJeu(o.partie.etat(), jeu);
-    if (refusDuGeste) throw new Error(refusDuGeste);
+  },
+  gestes: [
+    {
+      id: 'dormir', titre: 'usable.dormir', refus: (etat) => gesteDuRepos(etat).refus ?? sansMembre(etat),
+      jouer(o, panneau) {
+        const { geste } = gesteDuRepos(o.partie.etat());
+        return jouerLeJeu(o, { type: geste.verbe, args: geste.args }, panneau);
+      },
+    },
+    { id: 'bourg', titre: 'malepierre.geste.bourg', refus: sansMembre, jouer: (o, p) => jouerLeResultat(o, o.partie.entrer({ scene: bourg() }), p) },
+    { id: 'interlude', titre: 'malepierre.interlude', refus: sansMembre, jouer: (o, p) => jouerLeResultat(o, ouvrirLInterlude(o), p) },
+  ],
+  jouer(o, jeu, panneau) {
+    const refus = refusDuJeu(o.partie.etat(), jeu);
+    if (refus) throw new Error(refus);
+    const journal = [];
     if ('creation' in jeu && jeu.creation?.geste === 'ouvrir' && !creationDuSiege(o.partie.etat())) {
       const compagnie = o.partie.etat().compagnieDuGroupe;
-      poser(jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(o, compagnie) }] }, panneau));
+      const ouverture = jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(o, compagnie) }] }, panneau);
+      panneau = ouverture.panneau;
+      journal.push(...ouverture.journal);
     }
+    const coup = jouerLeJeu(o, jeu, panneau);
+    journal.push(...coup.journal);
     const candidat = 'type' in jeu && jeu.type === NOM_DE_VERBE.changerDeCompagnie ? jeu.args[0] : undefined;
-    poser(jouerLeJeu(o, jeu, panneau));
+    let raison;
     if (typeof candidat === 'string') {
       const entree = entrerALaBande(o, candidat);
-      if ('refus' in entree) refus = entree.refus;
-      else lignes = [...lignes, ...entree.journal];
+      if ('refus' in entree) raison = entree.refus;
+      else journal.push(...entree.journal);
     }
-    lignes = [...lignes, ...lierAuChef(o)];
-  }));
-  brancherLaCadence(cadence, stockage, null, (regler) => tenter(() => void regler()));
-  ecouter({
-    onglet: (id) => { onglet = id as Onglet; rendre(); },
-    geste: (id) => tenter(gestes[id as Geste]),
-    membre: (porteur) => {
-      onglet = 'partie';
-      tenter(() => poser(jouerLeJeu(o, { fiche: { porteur } }, panneau)));
-    },
-  });
-  rendre();
-}
+    journal.push(...lierAuChef(o));
+    return { ...coup, journal, refus: raison };
+  },
+};
 
-if (import.meta.main) demarrer(document.getElementById('malepierre')!, stockageWeb('localStorage'), graineDEntropie());
+export const demarrer = (racine: HTMLElement, stockage: Stockage | null, graine: number): void => demarrerLaGestion(racine, stockage, graine, gestion);
+if (import.meta.main) demarrer(racineDeLaPage(), stockageWeb('localStorage'), graineDEntropie());

@@ -22,6 +22,10 @@ export interface OffreEnPX {
 type Achat = (o: Pick<OffreEnPX, 'verbe' | 'prix' | 'avoir' | 'refus' | 'suite'> & { attrs: string; taille?: 'petite' }) => string;
 
 export function achatEnPX(achat: Achat, id: string, { geste, apercu, ...offre }: OffreEnPX): string {
+  return achat({ ...offre, ...gesteEnPX(id, { geste, apercu }) });
+}
+
+export function gesteEnPX(id: string, { geste, apercu }: Pick<OffreEnPX, 'geste' | 'apercu'>) {
   const champs: Record<string, string | number> = { id };
   if (geste.action === 'pas') {
     champs.g = geste.genre;
@@ -30,7 +34,7 @@ export function achatEnPX(achat: Achat, id: string, { geste, apercu, ...offre }:
   } else if (geste.action === 'sort') champs.k = geste.cle;
   else if (geste.action === 'talent') champs.i = geste.indice;
   const attrs = attributsDAventure(geste.action, champs) + (apercu ? apercuDe(apercu) : '');
-  return achat({ ...offre, attrs, taille: geste.action === 'niveau' || geste.action === 'plan' ? undefined : 'petite' });
+  return { attrs, taille: geste.action === 'niveau' || geste.action === 'plan' ? undefined : 'petite' as const };
 }
 
 export interface Augmentations { points: number; objectif?: number; pas: number; achat?: string }

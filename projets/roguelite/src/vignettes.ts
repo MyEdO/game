@@ -1,4 +1,4 @@
-import type { Vignette } from '../../../hotes/pions/vignettesDAventure';
+import type { Vignette } from '../../../hotes/pions/compositionDAventure';
 import type { TypeDeSalle } from './jeu';
 
 /** La gravure d'une salle : la rencontre et le blessé se tiennent au bord du chemin, l'autel et le puits gardent un

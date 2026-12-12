@@ -67,3 +67,54 @@
   .barre-du-tour #fin svg { width: 23px; height: 23px; }
   .barre-du-tour #fin span { font-size: 12px; }
 }
+
+/* Le socle sans main des pas animés cède sa place à la décision du joueur. */
+.combat-ecran > .attente-du-tour:empty,
+.combat-ecran > .main:empty:has(+ .attente-du-tour:not(:empty)) { display: none; }
+.combat-ecran > .attente-du-tour { grid-area: 3 / 1; pointer-events: none; }
+.attente-du-tour .socle-du-tour > .fond { align-items: center; }
+.attente-du-tour .actions-du-tour { text-align: center; font-style: italic; }
+
+/* La fenêtre du bas du kit, dans la grille du plateau. Les longues listes d'options défilent
+   sans repousser le bouton qui résout le jet. */
+.fenetre-du-tour { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+.fenetre-du-tour > [data-zone]:not([data-zone="combat.offres"]) { flex: 1 0 100%; text-align: center; }
+.fenetre-du-tour #jet { position: relative; inset: auto !important; min-width: 0; max-width: 100%; }
+.fenetre-du-tour #jet > .duel { height: 100%; padding: 0; }
+.fenetre-du-tour .duel > .place { overflow: auto; scrollbar-width: thin; line-height: 1.15; font-size: 14px; }
+.fenetre-du-tour .duel [data-place="fenetre/centre"] { text-align: center; }
+.fenetre-du-tour #suites > .place { inset: 0 !important; width: auto !important; }
+.fenetre-du-tour [data-zone="fenetre.gestes"] { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; max-height: 100%; overflow: auto; scrollbar-width: thin; }
+.fenetre-du-tour .duel .plaque { height: auto; min-width: 0; flex: 0 1 auto; max-width: 100%; }
+.fenetre-du-tour .duel .plaque > div { white-space: normal; font-size: 13px; line-height: 1.1; padding: 3px 6px; }
+.fenetre-du-tour .duel .plaque[aria-pressed=true] { outline: 2px solid var(--or); }
+.fenetre-du-tour .duel .glose { margin: 0; }
+.fenetre-du-tour .duel .plaque.armee { order: -1; }
+.fenetre-du-tour .camp-du-jet { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; }
+.camp-du-jet .portrait { width: 74px; height: 92px; }
+.camp-du-jet .lecture-du-jet:first-child, .camp-du-jet .issue-du-jet { grid-column: 1 / -1; }
+.camp-du-jet .nom-propre { white-space: normal; }
+.camp-du-jet .des-du-jet { display: flex; gap: 4px; align-items: center; font-size: 18px; }
+.camp-du-jet .issue-du-jet { font-weight: bold; }
+.camp-du-jet[data-ton="echec"] .issue-du-jet { color: var(--sang); }
+.fenetre-du-tour .duel [data-place="fenetre/droite"] .camp-du-jet { direction: rtl; text-align: right; }
+.fenetre-du-tour .duel [data-place="fenetre/droite"] .camp-du-jet > * { direction: ltr; }
+.fenetre-du-tour .duel [data-place="fenetre/droite"] .des-du-jet { justify-content: flex-end; }
+@media (min-width: 960px) {
+  .combat-ecran:has(.fenetre-du-tour) .rang-heros.vivant { bottom: 238px; max-height: calc(100% - 370px); }
+}
+@media (max-width: 1119px) {
+  .fenetre-du-tour { flex-direction: column; gap: 4px; }
+  .fenetre-du-tour > [data-zone]:not([data-zone="combat.offres"]) { flex-basis: auto; }
+  .fenetre-du-tour #jet { height: auto !important; }
+  .fenetre-du-tour #jet > .duel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px 8px 8px; }
+  .fenetre-du-tour #jet .place, .fenetre-du-tour #jet #suites { position: static !important; width: auto !important; height: auto !important; max-height: 180px; }
+  .fenetre-du-tour #jet #suites { grid-column: 1 / -1; overflow: auto; }
+  .fenetre-du-tour #fin { flex-direction: row; width: auto !important; height: auto !important; }
+  .fenetre-du-tour #fin .bouton-rond { width: 44px; height: 44px; }
+}
+@media (max-width: 959px) {
+  .fenetre-du-tour #fin { position: static; }
+  .fenetre-du-tour #jet > .duel { grid-template-columns: minmax(0, 1fr); }
+  .fenetre-du-tour .camp-du-jet .portrait { width: 42px; height: 52px; }
+}

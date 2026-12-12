@@ -784,7 +784,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `jeuDuClic`, `jeuDuCurseur`, `appelDuFormulaire` : le `Jeu` que joue un clic ou un réglage ;
                             `carteDeLEntite` : une `Entite` en carte du kit, son premier bouton pour geste, ses autres
                             boutons à sa suite ; `rangDeLEntite` : une `Entite` au rang du kit, tous ses boutons au bout
-                            du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans : `gestion`,
+                            du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans : `lieu`, `combat`,
+                            `fenetreDeCombat`, `hameau`, `voyage`, `gestion`,
                             `recit` et `edition`, l'outil d'édition sur `ZonesDeLEditeur`, sans titre ; chaque cadre
                             à son rôle de `CADRES`, son ruban (vide, aucun), son `fond` (celui de `cadreA`) et les zones de
                             `ZonesDeLEcran`, `ZonesDuSalon`, `ZonesDuRecit` et `ZonesDeLEditeur` qu'il porte,
@@ -806,7 +807,7 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
                             primitive à ses tailles et ses états, sur bois et sur parchemin, aux icônes que l'appelant lui
                             donne (sa page `index.html`, montée par `hotes/pions/plancheDuKit.ts`, construite par
-                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Un projet web déclare son titre et son thème
+                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Le [guide du kit](plans/5236/README.md) recense les cinq configurations et leurs recettes. Un projet web déclare son titre et son thème
                             à `construireUnePage` (`scripts/web/construire-une-page.mjs`). Elle produit le document et
                             sert `kit.css`, ses polices et `pions.css` selon le thème (`themes/`, campagne dans `pions/`).
                             La page de gestion de compagnie (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion,

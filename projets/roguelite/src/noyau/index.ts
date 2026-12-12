@@ -19,9 +19,6 @@ export type {
   SujetDuJet,
 } from '../../../../src/noyau';
 export {
-  arena,
-  avecLaLisiere,
-  sceneEnJeu,
   aubeApresNuits,
   dayIndex,
   EMPTY_FLOW,

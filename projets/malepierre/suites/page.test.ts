@@ -313,6 +313,30 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect([geste.textContent, geste.disabled, geste.dataset.bulle]).toEqual([t('malepierre.geste.bataille'), true, t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER })]);
   });
 
+  it('Bande prête compose une bande modifiable et le menu recharge sa sauvegarde après un renvoi (#5742)', () => {
+    const stockage = stockageEnMemoire();
+    const p = page(stockage);
+    expect(p.$('.vue [data-geste="composer"]')?.textContent).toContain(t('malepierre.fonder.prete'));
+    p.geste('composer');
+    const [chef, ...suite] = p.gardee().party;
+    expect(suite).toHaveLength(MEMBRES_POUR_LIVRER - 1);
+    expect(suite.every((c) => c.patron === chef!.id && !!c.gages)).toBe(true);
+    expect(p.$('.vue [data-geste="composer"]')).toBeNull();
+    expect(livrer(p)?.disabled).toBe(false);
+    p.cliquer(p.$('.vue [data-id="sauvegardes"]'));
+    p.cliquer(p.$('.vue [data-id="sauvegarder/2"]'));
+    expect(p.$('.vue [role="status"]')?.textContent).toBe(t('store.saveOk', { slot: 2 }));
+    p.cliquer(p.$('.vue [data-id="fermer"]'));
+    p.cliquer(p.$(`.vue [data-id="renvoyer/${suite[0]!.id}"]`));
+    expect(p.gardee().party).toHaveLength(MEMBRES_POUR_LIVRER - 1);
+    const q = page(stockage);
+    expect(livrer(q)?.disabled).toBe(true);
+    q.cliquer(q.$('.vue [data-id="sauvegardes"]'));
+    q.cliquer(q.$('.vue [data-id="charger/2"]'));
+    expect(q.gardee().party.map((h) => h.id)).toEqual([chef!.id, ...suite.map((h) => h.id)]);
+    expect(q.$('.tete [data-geste="bataille"]')?.hasAttribute('disabled')).toBe(false);
+  }, 60_000);
+
   it('le chef créé puis quatre candidats engagés : la bourse payée de leurs gages, chacun lié au chef ; « Livrer la bataille » se livre et la page quitte la fondation', () => {
     const p = page(stockageEnMemoire());
     p.creer(p.$('.vue [data-element="bouton"][data-id="creation"]'));

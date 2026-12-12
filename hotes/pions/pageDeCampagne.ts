@@ -6,7 +6,7 @@
  *  et les rencontres jouées. Feuille : `pageDeCampagne.css`. */
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
-import { installerLaPage } from './page';
+import { installerLaPage, racineDeLaPage } from './page';
 import { esc, plaque } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
 import type { PartieAuGroupe } from '../../src/hote/partie';
@@ -108,21 +108,28 @@ export function servirLaPartie(partie: PartieDeCampagne): (demande: DemandeALaPa
   };
 }
 
-/** Le point d'entrée de la page d'un jeu de campagne, dans les deux fils où son module se charge : dans la page,
- *  `demarrer` la démarre ; dans le fil de fond qu'elle lance depuis ce même module (`demarrerLaPageDeCampagne`), la
- *  partie de `partie` y sert ses demandes (`servirLaPartie`). */
-export function lancerLaPageDeCampagne(partie: PartieDeCampagne, demarrer: () => void): void {
-  if (typeof document !== 'undefined') return demarrer();
-  const servir = servirLaPartie(partie);
-  addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => postMessage(servir(data)));
+interface Campagne {
+  partie: PartieDeCampagne;
+  titre: string;
+  adresse: string;
+}
+
+/** Le module de la campagne se charge dans les deux fils. Le même lancement monte la page dans le navigateur
+ *  et sert les demandes de la partie dans le fil de fond. Importer la configuration ne lance aucun des deux. */
+export function pageDeCampagne({ partie, titre, adresse }: Campagne): (page?: HTMLElement) => void {
+  return (page) => {
+    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), partie, titre, adresse);
+    const servir = servirLaPartie(partie);
+    addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => postMessage(servir(data)));
+  };
 }
 
 /** Ouvre une partie du jeu de campagne `partie` à la graine 1 et la montre sous `page`, sur l'écran de la carte de
  *  `titre`, redessiné à chaque tour, les pions en marche ; la vue et le choix survivent au tour, et se perdent au
  *  rechargement, comme les rencontres jouées et la chronique. La partie se joue hors du fil de l'image, dans un fil de
- *  fond lancé depuis le module `adresse` (`lancerLaPageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
+ *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-export function demarrerLaPageDeCampagne(page: HTMLElement, partie: PartieDeCampagne, titre: string, adresse: string): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, partie: PartieDeCampagne, titre: string, adresse: string): void {
   page.classList.add('page-de-campagne');
   page.innerHTML = '<div class="monde"></div><div class="combat" hidden></div>';
   installerLaPage();

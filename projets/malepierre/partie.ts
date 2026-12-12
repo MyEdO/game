@@ -7,7 +7,7 @@ import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../../src/hote/partie';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
-import { ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiSauvegarde } from '../../src/hote/sauvegardes';
+import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, zonesDesSauvegardes, type AnySlot, type JeuQuiSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { t } from '../../src/i18n';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
@@ -45,17 +45,20 @@ export const sauver = (o: PartieDeLHote, date: string): SaveGame => snapshotSave
  *  préférences. */
 export const recharger = (save: SaveGame): PartieDeLHote => tenue(rouvrirLaSauvegarde(save, JEU, sansPersistance));
 
-/** L'emplacement où la page garde sa partie. */
-const EMPLACEMENT = 1;
-
 /** Garde dans `stockage` la sauvegarde de la partie `o`, datée de `date` ; `true` si sa relecture la confirme. */
-export const garder = (o: PartieDeLHote, stockage: Stockage | null, date: string): boolean => ecrireLaSauvegarde(stockage, JEU, EMPLACEMENT, sauver(o, date));
+export const garder = (o: PartieDeLHote, stockage: Stockage | null, date: string, slot: AnySlot = AUTO_SLOT): boolean => ecrireLaSauvegarde(stockage, JEU, slot, sauver(o, date));
 
 /** La partie que `stockage` garde, rechargée (`recharger`), `null` sans sauvegarde lisible. */
-export function reprendre(stockage: Stockage | null): PartieDeLHote | null {
-  const save = lireLaSauvegarde(stockage, JEU, EMPLACEMENT);
+export function reprendre(stockage: Stockage | null, slot?: AnySlot): PartieDeLHote | null {
+  // Avant l'ouverture du menu, la page écrivait sa partie au premier emplacement.
+  const save = slot === undefined
+    ? lireLaSauvegarde(stockage, JEU, AUTO_SLOT) ?? lireLaSauvegarde(stockage, JEU, 1)
+    : lireLaSauvegarde(stockage, JEU, slot);
   return save && recharger(save);
 }
+
+/** Le menu du jeu et ses emplacements communs à tous les hôtes. */
+export const sauvegardes = (stockage: Stockage | null, etat: Partie) => zonesDesSauvegardes(stockage, JEU, etat);
 
 /** Les zones de l'écran de la partie `o` (`zonesDeLEcran`), le panneau `panneau` ouvert, sans borne, chaque bouton refusé
  *  d'abord du refus de son jeu (`refusDuJeu`) ; le projet n'a pas de roster. */

@@ -1,10 +1,12 @@
 /** La page de gestion d'une compagnie, son panneau, ses onglets et la place du combat. MyEdO/game#5236 */
+import { t } from '../../src/i18n';
+import type { ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Jeu } from '../../src/hote/elements';
 import { ajusterLaScene, CADRES, place } from '../kit/ecran';
-import { bouton, brancherLesElements, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
+import { bouton, brancherLesElements, dessinerLesElements, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
-import { esc, onglets } from '../kit/kit';
+import { cadre, esc, onglets } from '../kit/kit';
 import { glose } from '../kit/textes';
 import { ecranDeLaBande, type BandeAMontrer } from './bande';
 import { dessinerLaCadence } from './cadence';
@@ -15,12 +17,14 @@ import { installerLaPage } from './page';
 type ZonesDuPanneau = Parameters<typeof dessinerLesZones>[0];
 
 type Vue = { refus: string | null } & (
-  | { type: 'gestion'; zones: ZonesDeLEcran; geste: GesteDePage }
+  | { type: 'gestion'; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
+  | { type: 'sauvegardes'; zones: ZonesDesSauvegardes; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau }
   | { type: 'panneau'; zones: ZonesDuPanneau }
   | {
     type: 'onglets';
     ouvrir: Bouton;
+    menu: Bouton;
     gestes: GesteDePage[];
     onglets: [string, string][];
     onglet: string;
@@ -59,6 +63,14 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
     if (v.type !== 'onglets') {
       tete.replaceChildren();
       cadence.replaceChildren();
+      if (v.type === 'sauvegardes') {
+        const z = v.zones;
+        const statut = `<div role="status">${esc(v.confirmation)}</div>`;
+        vue.innerHTML = message + cadre(statut + dessinerLesElements(z['sauvegardes.avis'], dessins)
+          + z['sauvegardes.emplacements'].map((e) => rangDeLEntite(e, dessins)).join('')
+          + dessinerLesElements(z['sauvegardes.gestes'], dessins), { fond: 'parchemin', ruban: esc(t('ecran.partie.sauvegardes')) });
+        return poserLaVue(vue);
+      }
       if (v.type === 'lieu') {
         vue.innerHTML = monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection, avis });
         taille?.observe(vue.querySelector('.ecran-plein')!);
@@ -68,13 +80,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
         vue.innerHTML = message + dessinerLesZones(v.zones, dessins);
         return poserLaVue(vue);
       }
-      vue.innerHTML = monterLeGabarit('gestion', { ...v.zones, 'salon.sieges': [] }, dessins, { geste: v.geste });
+      vue.innerHTML = monterLeGabarit('gestion', { ...v.zones, 'salon.sieges': [] }, dessins, { geste: v.geste, raccourcis: v.raccourcis });
       if (avis) vue.querySelector('.scene-fixe')!.insertAdjacentHTML('beforeend', `<div class="place-cadre refus" ${place(CADRES.avis)}>${avis}</div>`);
       taille?.observe(vue.querySelector('.ecran-plein')!);
       return poserLaVue(vue, 720);
     }
     const ouvrir = bouton(v.ouvrir, dessins, 'petite');
-    tete.innerHTML = `<div class="gestes">${ouvrir}${v.gestes.map((g) => bouton(g, dessins, 'petite')).join('')}</div>${message}`;
+    tete.innerHTML = `<div class="gestes">${ouvrir}${v.gestes.map((g) => bouton(g, dessins, 'petite')).join('')}${bouton(v.menu, dessins, 'petite')}</div>${message}`;
     cadence.innerHTML = dessinerLaCadence(dessins);
     vue.innerHTML = onglets(v.onglets.map(([id, titre]) => [id, esc(titre)]), v.onglet)
       + ('membres' in v.contenu ? ecranDeLaBande(v.contenu) : dessinerLesZones(v.contenu, dessins));

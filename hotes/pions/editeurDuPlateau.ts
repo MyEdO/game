@@ -7,6 +7,7 @@ import { ErreurDeGeste } from '../../src/hote/partie';
 import { ajusterLaScene } from '../kit/ecran';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
+import { esc, onglets } from '../kit/kit';
 import { calquesDEdition } from './calquesDEdition';
 import { monterLaCarteDEdition } from './carteDEdition';
 import { monterLaSceneDEdition } from './sceneDEdition';
@@ -42,6 +43,7 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
   let s = depart;
   let refus = '';
   let ferme = false;
+  const voletParDocument = new Map<Session['document'], string>();
   const complet = !depart.placementDePersonnages;
   racine.firstElementChild!.classList.toggle('edition-complete', complet);
   const ajuster = () => {
@@ -78,7 +80,7 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
     }
     const avis = refus || calques.avertissement();
     if (avis) zones['editeur.pointee'] = [...zones['editeur.pointee'], ligne('refus', avis, 'echec')];
-    const plan = complet ? reperesDuPlan(s) : undefined;
+    const plan = complet ? { ...reperesDuPlan(s), volet: voletParDocument.get(s.document) } : undefined;
     const sections = new Set([...hud.querySelectorAll<HTMLDetailsElement>('details[data-section][open]')].map((e) => e.dataset.section));
     const defilements = [...hud.querySelectorAll('.fond, .defile')].map((e) => [e.scrollLeft, e.scrollTop]);
     hud.innerHTML = monterLeGabarit('edition', zones, o.dessins, { fermer: o.fermer ? true : undefined, plan });
@@ -141,7 +143,19 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
   window.addEventListener('resize', ajuster);
   brancherLesElements(hud, jouer);
   hud.addEventListener('click', (ev) => {
-    if ((ev.target as HTMLElement).closest('[data-a="fermer-panneau"]')) o.fermer?.();
+    const cible = ev.target as HTMLElement;
+    const volet = cible.closest<HTMLElement>('.volets-d-edition [data-a="onglet"]')?.dataset.k;
+    if (volet) {
+      // Garder les saisies de l’inspecteur et le défilement de chaque volet.
+      voletParDocument.set(s.document, volet);
+      const cadre = cible.closest<HTMLElement>('.volets-d-edition')!;
+      const pages = [...cadre.querySelectorAll<HTMLElement>('[data-volet]')];
+      for (const page of pages) page.hidden = page.dataset.volet !== volet;
+      cadre.querySelector('.onglets')!.outerHTML = onglets(pages.map((page) => [page.dataset.volet!, esc(page.getAttribute('aria-label')!)]), volet);
+      cadre.querySelector<HTMLElement>('[data-volet]:not([hidden]) button:enabled')?.focus({ preventScroll: true });
+      return;
+    }
+    if (cible.closest('[data-a="fermer-panneau"]')) o.fermer?.();
   });
   effets(null);
   o.quandEdite(s);

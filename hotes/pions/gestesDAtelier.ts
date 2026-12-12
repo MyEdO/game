@@ -1,5 +1,6 @@
 /** Les gestes de l'Atelier et les valeurs au moment du geste. MyEdO/game#5236 */
 import { installerLesListesAChoisir } from '../kit/saisies';
+import { ficheDuCatalogue, type FicheDuCatalogue } from './ficheDePnj';
 import { combatOuvert } from './ecranDeCombat';
 
 export interface SaisieDAtelier {
@@ -7,7 +8,7 @@ export interface SaisieDAtelier {
   rang: number;
   cochee: boolean;
   nombre: boolean;
-  fichier?: File;
+  montants?: Record<string, string>;
   i: number;
   k?: string;
   champ?: string;
@@ -23,12 +24,15 @@ export interface SourceDeListe { carriere?: string; aide: boolean; codex?: strin
 
 interface Gestes {
   saisir: (action: string, saisie: SaisieDAtelier) => void;
-  fiche: (source: SourceDeListe, cle: string) => string;
+  fiche: (source: SourceDeListe, cle: string) => FicheDuCatalogue | undefined;
   consulter: (categorie: string, id: string) => void;
   dialogueOuvert: () => boolean;
   options: (ouvert: boolean) => void;
   reserve: (liste: string, ouvert: boolean) => void;
   poser: () => void;
+  importer: (texte: string) => void;
+  convertir: (texte: string) => void;
+  erreur: (texte: string) => void;
 }
 
 function lire(el: HTMLElement): SaisieDAtelier {
@@ -37,7 +41,8 @@ function lire(el: HTMLElement): SaisieDAtelier {
   const champ = el instanceof HTMLInputElement ? el : undefined;
   return {
     valeur: el instanceof HTMLButtonElement ? d.k ?? '' : (el as HTMLInputElement).value ?? '',
-    cochee: champ?.checked ?? false, nombre: champ?.type === 'number', fichier: champ?.files?.[0],
+    cochee: champ?.checked ?? false, nombre: champ?.type === 'number',
+    montants: d.a === 'bourse' ? Object.fromEntries([...el.closest('.atelier-corps')!.querySelectorAll<HTMLInputElement>('[data-a="bourse"]')].map((x) => [x.dataset.k!, x.value])) : undefined,
     i: Number(d.i), rang: Number(ligne?.rang), sorte: ligne?.sorte ?? d.sorte,
     k: d.k, champ: d.champ, cle: d.cle, ref: d.ref, id: d.id, carriere: d.carriere, rencontre: d.rencontre,
   };
@@ -46,7 +51,8 @@ function lire(el: HTMLElement): SaisieDAtelier {
 export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElement, g: Gestes): void {
   installerLesListesAChoisir({ fiche: (liste, cle) => {
     const lu = (nom: string) => new RegExp(`data-${nom}="([^"]*)"`).exec(liste.dataset.attrs!)?.[1];
-    return g.fiche({ carriere: lu('carriere-du-niveau'), aide: lu('a') === 'aide', codex: lu('codex') }, cle);
+    const fiche = g.fiche({ carriere: lu('carriere-du-niveau'), aide: lu('a') === 'aide', codex: lu('codex') }, cle);
+    return fiche ? ficheDuCatalogue(fiche) : '';
   } });
   const consulter = (el: HTMLElement) => {
     const [categorie, id] = el.dataset.renvoi!.split(':');
@@ -64,11 +70,21 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
     if (terme) return consulter(terme);
     const el = cible.closest<HTMLElement>('button[data-a]');
     el?.closest('details')?.removeAttribute('open');
+    if (el?.dataset.a === 'importerFichier' || el?.dataset.a === 'convertirFichier') {
+      const action = el.dataset.a === 'importerFichier' ? 'importer' : 'convertir';
+      return racine.querySelector<HTMLInputElement>(`[data-a="${action}"]`)!.click();
+    }
     if (el) g.saisir(el.dataset.a!, lire(el));
   });
   racine.addEventListener('change', (ev) => {
     const el = ev.target as HTMLElement;
     if (el.closest('.editeur-de-la-rencontre, .plateaux-a-choisir')) return;
+    if (el instanceof HTMLInputElement && (el.dataset.a === 'importer' || el.dataset.a === 'convertir')) {
+      const lireLeFichier = el.dataset.a === 'importer' ? g.importer : g.convertir;
+      const fichier = el.files?.[0];
+      if (fichier) void fichier.text().then(lireLeFichier, () => g.erreur('La lecture du fichier a échoué.'));
+      return;
+    }
     if (el.dataset.a && el.dataset.a !== 'recherche') g.saisir(el.dataset.a, lire(el));
   });
   racine.addEventListener('keydown', (ev) => {

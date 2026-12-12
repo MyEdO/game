@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../../../src/noyau';
 import { nomTire, personnageDuProfil } from '../atelier';
 import { coupe, LONGUEURS } from '../../../src/hote/ficheDePnj';
+import { ficheDuCatalogue } from '../../../hotes/pions/ficheDePnj';
 import { ficheDuCodex, termeDuCodex } from '../listes';
 import { cat, choisir, cles, ecrite, ficheDuNoyau, gardes, garderEnTroupe, montreLaFiche, page, presser, recharger } from './page.testkit';
 
@@ -60,7 +61,7 @@ describe('l’encadré', () => {
     expect(JSON.parse(terme.dataset.apercu!)).toMatchObject({ nom: terme.textContent, texte: nu(coupe(texte, 'paragraphe')) });
     terme.click();
     const dialogue = racine.querySelector('[role="dialog"]')!;
-    expect(dialogue.querySelector('.corps')!.innerHTML).toBe(ficheDuCodex('talents', id));
+    expect(dialogue.querySelector('.corps')!.innerHTML).toBe(ficheDuCatalogue(ficheDuCodex('talents', id)!));
     dialogue.querySelector<HTMLElement>('[data-a="fermerDialogue"]')!.click();
     expect(racine.querySelector('[role="dialog"]')).toBeNull();
   });
@@ -124,6 +125,30 @@ describe('Mes PNJ et la troupe', () => {
     garderEnTroupe(racine, 3);
     expect(gardes().slice(4).map((p) => p.entite.label), 'le seul nom tirable pris : le nom du PNJ numéroté à la suite')
       .toEqual([nomTire(personnageDuProfil(sansNoms, 'pnj-0'), 1), 'Nom de test 5', 'Nom de test 6']);
+  });
+
+  it('le groupe sélectionne uniquement les PNJ que la recherche montre, même sans rencontre (#5236)', () => {
+    const racine = page();
+    choisir(racine, 'nom', 'Kurt');
+    choisir(racine, 'description', '<em>Texte</em> & test');
+    const fiche = racine.querySelector('.atelier-corps .fiche')!;
+    expect(fiche.textContent).toContain('<em>Texte</em> & test');
+    presser(racine, 'garder');
+    presser(racine, 'nouveau');
+    choisir(racine, 'nom', 'Mira');
+    presser(racine, 'garder');
+    presser(racine, 'voirMesPnj');
+    const chercher = (nom: string) => {
+      const champ = racine.querySelector<HTMLInputElement>('[data-a="recherche"]')!;
+      champ.value = nom;
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    chercher('Mira');
+    racine.querySelector<HTMLInputElement>('[data-a="choisirGroupe"]')!.click();
+    chercher('');
+    const choix = [...racine.querySelectorAll<HTMLInputElement>('[data-a="choisir"]')];
+    expect(choix.map((c) => c.checked)).toEqual([false, true]);
+    expect(racine.querySelector<HTMLInputElement>('[data-a="choisirGroupe"]')!.indeterminate).toBe(true);
   });
 
   it('« Ranger » met la seule sélection dans la rencontre, « Retirer de la rencontre » l’en sort ; chaque geste dit son compte', () => {

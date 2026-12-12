@@ -1,8 +1,8 @@
 /** Les volets de l'éditeur de campagne. MyEdO/game#6789, #5236 */
 import type { ZonesDeLEditeur } from '../../src/hote/editeur';
-import type { Bouton, Choix, Ligne, Plan } from '../../src/hote/elements';
+import type { Bouton, Choix, Plan } from '../../src/hote/elements';
 import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
-import { cadre, esc, picto } from './kit';
+import { cadre, esc, onglets, picto } from './kit';
 import { ligneDeListe } from './listes';
 import { defile } from './pages';
 import { glose } from './textes';
@@ -25,10 +25,12 @@ function iconeDeLOutil(b: Bouton): string {
   return PICTOS[o.mode === 'entite' ? o.kind : o.mode];
 }
 
-const volet = (titre: string | Ligne, classe: string, corps: string) => cadre(corps, {
-  fond: 'bois', classe: `volet-d-edition ${classe}`,
-  ruban: typeof titre === 'string' ? esc(titre) : `<span data-element="ligne" data-id="${esc(titre.id)}">${esc(titre.texte)}</span>`,
-});
+interface Volet {
+  cle: string;
+  titre: string;
+  classe: string;
+  contenu: string;
+}
 
 /** Un choix de la palette ou d'une liste. L'intention, son refus et l'état pressé suivent le bouton de la zone. */
 function choisir(c: Choix, classe: string, rendre: (b: Bouton) => string): string {
@@ -57,16 +59,14 @@ function liste(c: Choix, d: DessinsDeLHote, plan?: Plan, distances?: Distances):
   });
 }
 
-function scenes(elements: ZonesDeLEditeur['editeur.scenes'], d: DessinsDeLHote): string {
+function scenes(elements: ZonesDeLEditeur['editeur.scenes'], d: DessinsDeLHote): Volet {
   const listes = elements.filter((e) => e.type !== 'bouton');
   const gestes = elements.filter((e) => e.type === 'bouton').map((b) => {
     const g = 'edition' in b.jeu ? b.jeu.edition : null;
     return bouton(g?.geste === 'scenes' && g.quoi === 'ajouter' ? { ...b, icone: 'interface/ajouter' } : b, d, 'petite');
   });
   const noms = defile(listes.map((c) => liste(c, d)).join(''), { liste: true });
-  const nombre = listes[0]?.valeurs.length ?? 0;
-  const titre = `${nombre} scène${nombre > 1 ? 's' : ''} au projet`;
-  return volet(titre, 'scenes-du-projet', `${noms}<div class="gestes-de-scene">${gestes.join('')}</div>`);
+  return { cle: 'scenes', titre: 'Scènes', classe: 'scenes-du-projet', contenu: `${noms}<div class="gestes-de-scene">${gestes.join('')}</div>` };
 }
 
 type Logique = ZonesDeLEditeur['editeur.logique'][number];
@@ -78,19 +78,20 @@ function rubriqueDe(e: Logique) {
 /** Ces deux rubriques de la carte ont leur propre volet, les autres restent dans l'inspecteur. */
 export const logiqueDuVoletDeCarte = (e: Logique): boolean => rubriqueDe(e) !== undefined;
 
-function voletsDeCarte(plan: Plan, logique: Logique[], d: DessinsDeLHote, distances?: Distances): string {
-  return rubriques.map((r) => {
+function voletsDeCarte(plan: Plan, logique: Logique[], d: DessinsDeLHote, distances?: Distances): Volet[] {
+  return rubriques.flatMap((r) => {
     const items = logique.filter((e) => rubriqueDe(e) === r);
-    if (!items.length) return '';
-    const titre = items.find((e): e is Ligne => e.type === 'ligne');
+    if (!items.length) return [];
+    const titre = items.find((e) => e.type === 'ligne');
     const contenu = items.map((e) => {
       if (e === titre) return '';
       if (e.type === 'liste' && e.id.endsWith('/liste')) return liste(e, d, plan, distances);
       if (e.type === 'bouton') return bouton(e, d, 'petite');
       return dessinerLesElements([e], d);
     }).join('');
-    return volet(titre ?? (r === 'lieu' ? 'Lieux' : 'Routes'), 'repertoire-de-carte', defile(contenu, { liste: true }));
-  }).join('');
+    const groupe = titre ? `<div data-element="ligne" data-id="${esc(titre.id)}" role="group" aria-label="${esc(titre.texte)}">${contenu}</div>` : contenu;
+    return [{ cle: r, titre: r === 'lieu' ? 'Lieux' : 'Routes', classe: 'repertoire-de-carte', contenu: defile(groupe, { liste: true }) }];
+  });
 }
 
 function calque(elements: ZonesDeLEditeur['editeur.calque'], d: DessinsDeLHote): string {
@@ -99,17 +100,20 @@ function calque(elements: ZonesDeLEditeur['editeur.calque'], d: DessinsDeLHote):
   return `<details data-section="calque" class="calque-du-volet"${courant ? ' open' : ''}><summary>Calque de référence</summary>${dessinerLesElements(elements, d)}</details>`;
 }
 
-export function voletsDEdition(zones: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, distances?: Distances): string {
+export function voletsDEdition(zones: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, distances?: Distances, ouvert?: string): string {
   const plan = zones['editeur.carte']?.[0];
   const projet = zones['editeur.scenes'] ?? [];
   const outils = zones['editeur.outils'] ?? [];
   const palettes = outils.map((c) => choisir(c, 'palette-d-edition', (b) =>
     `${picto(d.icone(iconeDeLOutil(b)), 19, '', 1.5)}<span>${esc(b.libelle)}</span>`)).join('');
   const reference = calque(zones['editeur.calque'] ?? [], d);
-  const cadres = [
-    projet.length ? scenes(projet, d) : '',
-    plan ? voletsDeCarte(plan, zones['editeur.logique'] ?? [], d, distances) : '',
-    palettes || reference ? volet(outils[0]?.libelle ?? 'Outil', 'outils-du-projet', defile(palettes + reference, { liste: true })) : '',
-  ].join('');
-  return cadres ? `<div class="volets-d-edition${plan ? ' avec-carte' : ''}">${cadres}</div>` : '';
+  const volets: Volet[] = [];
+  if (projet.length) volets.push(scenes(projet, d));
+  if (plan) volets.push(...voletsDeCarte(plan, zones['editeur.logique'] ?? [], d, distances));
+  if (palettes || reference) volets.push({ cle: 'outil', titre: outils[0]?.libelle ?? 'Outil', classe: 'outils-du-projet', contenu: defile(palettes + reference, { liste: true }) });
+  if (!volets.length) return '';
+  const actif = volets.find((v) => v.cle === ouvert) ?? volets[0];
+  const tete = onglets(volets.map((v) => [v.cle, esc(v.titre)]), actif.cle);
+  const pages = volets.map((v) => `<div class="${v.classe}" role="region" aria-label="${esc(v.titre)}" data-volet="${v.cle}"${v === actif ? '' : ' hidden'}>${v.contenu}</div>`).join('');
+  return cadre(pages, { fond: 'bois', classe: `volets-d-edition${plan ? ' avec-carte' : ''}`, tete });
 }

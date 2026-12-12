@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { determinationDe, varierLaReserve } from '../../../../src/engine/talentEffects';
 import * as J from '../jeu';
@@ -36,16 +37,16 @@ const ONGLETS: Onglet[] = ['progression', 'talents', 'sorts', 'equipement'];
 function ecransDuHameau(e: J.PartieDuRoguelite): [string, string][] {
   const ctx = (client: string, emplacement: Emplacement = 'main') => ({ e, client, emplacement, dest: J.DESTINATIONS[0].id, choix: new Set([e.roster[0].c.id]), congediement: null });
   return e.roster.flatMap((h) => [
-    ...SERVICES.flatMap((s) => (s === 'forge' ? EMPLACEMENTS : ['main' as const]).map((k): [string, string] => [`${s} ${k} · ${h.c.label}`, ecranDuHameau(e, '', panneauDeService(ctx(h.c.id, k), s), '')])),
-    ...ONGLETS.map((o): [string, string] => [`fiche ${o} · ${h.c.label}`, ecranDuHameau(e, ecranDuHeros({ e, congediement: null }, h.c.id, o), null, '')]),
-  ]).concat([['départ', ecranDuHameau(e, '', panneauDeService(ctx(e.roster[0].c.id), 'depart'), '')]]);
+    ...SERVICES.flatMap((s) => (s === 'forge' ? EMPLACEMENTS : ['main' as const]).map((k): [string, string] => [`${s} ${k} · ${h.c.label}`, rendre(ecranDuHameau(e, '', panneauDeService(ctx(h.c.id, k), s), ''))])),
+    ...ONGLETS.map((o): [string, string] => [`fiche ${o} · ${h.c.label}`, rendre(ecranDuHameau(e, ecranDuHeros({ e, congediement: null }, h.c.id, o), null, ''))]),
+  ]).concat([['départ', rendre(ecranDuHameau(e, '', panneauDeService(ctx(e.roster[0].c.id), 'depart'), ''))]]);
 }
 
 /** La fiche du dernier héros d'une compagnie, qui ne se renvoie pas. */
 function ficheDuDernier(): [string, string] {
   const e = J.nouvellePartie(3);
   for (const h of e.roster.slice(1)) e.envoyer({ type: 'renvoyerLeHeros', args: [h.c.id] });
-  return ['fiche · dernier héros', ecranDuHameau(e, ecranDuHeros({ e, congediement: null }, e.roster[0].c.id, 'talents'), null, '')];
+  return ['fiche · dernier héros', rendre(ecranDuHameau(e, ecranDuHeros({ e, congediement: null }, e.roster[0].c.id, 'talents'), null, ''))];
 }
 
 /** Chaque écran d'une expédition dont le seul héros qui sait désarmer est hors de combat, dans une salle à choix de
@@ -65,9 +66,9 @@ function ecransDeLExpedition(type: J.TypeDeSalle | null): [string, string][] {
   const actions: ChoixDeSalle[] = !type ? [{ action: 'soigner', soigneur: groupe[1].c.id }]
     : type === 'camp' ? [] : (Object.keys(J.EPREUVES[type as J.SalleAJet].actions) as J.IdActionAJet[]).map((action) => ({ action }));
   return [
-    [`salle ${type ?? 'à venir'}`, ecranDeLExpedition(e, '', null, '', null)],
-    ...actions.map((c): [string, string] => [`salle ${type ?? 'à venir'} · ${c.action}`, ecranDeLExpedition(e, '', null, '', c)]),
-    ...groupe.map((h): [string, string] => [`fiche en route · ${h.c.label}`, ecranDeLExpedition(e, ecranDuHeros({ e, congediement: null }, h.c.id, null), null, '', null)]),
+    [`salle ${type ?? 'à venir'}`, rendre(ecranDeLExpedition(e, '', null, '', null))],
+    ...actions.map((c): [string, string] => [`salle ${type ?? 'à venir'} · ${c.action}`, rendre(ecranDeLExpedition(e, '', null, '', c))]),
+    ...groupe.map((h): [string, string] => [`fiche en route · ${h.c.label}`, rendre(ecranDeLExpedition(e, ecranDuHeros({ e, congediement: null }, h.c.id, null), null, '', null))]),
   ];
 }
 
@@ -124,12 +125,12 @@ describe('entre deux salles, la Guérison refusée dit la raison du noyau au sur
     const hote = document.createElement('div');
     document.body.append(hote);
     const survol = (selecteur: string) => ditAuSurvol(hote.querySelector<HTMLElement>(`${selecteur}:disabled`)!);
-    hote.innerHTML = ecranDeLExpedition(e, '', null, '', null);
+    hote.innerHTML = rendre(ecranDeLExpedition(e, '', null, '', null));
     expect(survol(`.sacs [data-a="soigneur"][data-id="${soigneur.c.id}"]`)).toBe('Personne à soigner.');
 
     const blesse = groupe.find((h) => h !== soigneur)!;
     blesse.c.wounds.current = 1;
-    hote.innerHTML = ecranDeLExpedition(e, '', null, '', { action: 'soigner', soigneur: soigneur.c.id });
+    hote.innerHTML = rendre(ecranDeLExpedition(e, '', null, '', { action: 'soigner', soigneur: soigneur.c.id }));
     const refuses = groupe.filter((h) => J.refusDuPatient(soigneur, h, e));
     expect(refuses.map((h) => h.c.id)).toEqual(groupe.filter((h) => h !== blesse).map((h) => h.c.id));
     for (const h of refuses) expect(survol(`.socle-compagnie [data-a="tenter"][data-id="${h.c.id}"]`), h.c.label).toBe(J.refusDuPatient(soigneur, h, e));
@@ -146,7 +147,7 @@ describe('entre deux salles, « Se relever » sans Détermination dit la raison 
     varierLaReserve(h.c, 'determination', 0 - determinationDe(h.c));
     const hote = document.createElement('div');
     document.body.append(hote);
-    hote.innerHTML = ecranDeLExpedition(e, '', null, '', null);
+    hote.innerHTML = rendre(ecranDeLExpedition(e, '', null, '', null));
     const raison = J.refusDeSeRelever(h);
     expect(raison).toBeTruthy();
     expect(ditAuSurvol(hote.querySelector<HTMLElement>(`.sacs [data-a="relever"][data-id="${h.c.id}"]:disabled`)!)).toBe(raison);

@@ -6,7 +6,7 @@ import type { ListeDAtelier as Branche } from '../../hotes/pions/saisieDAtelier'
 import { t } from '../../src/i18n';
 import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import { entreesDuCodex, libelleDe, prixDeLaPossession, type CodexItem } from './atelier';
-import { ficheDuCatalogue, type FaitDuCatalogue, type SectionsDuCatalogue } from '../../hotes/pions/ficheDePnj';
+import type { FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from '../../hotes/pions/ficheDePnj';
 import type { PieceDArmure, Terme } from '../../src/hote/ficheDePnj';
 
 /** Les catégories du Compendium dont une liste de la page montre les fiches. */
@@ -63,13 +63,13 @@ export const arbreDesProfils = (): Branche => {
 /** Le folio d'une source du Compendium, à la suite de son livre ; rien sous un livre sans folio. */
 const folioDe = ({ page }: { page?: number }): string => (page === undefined ? '' : ` p.${page}`);
 
-function ficheDe(x: CodexItem, faits: FaitDuCatalogue[], sections?: SectionsDuCatalogue): string {
-  return ficheDuCatalogue({
+function ficheDe(x: CodexItem, faits: FaitDuCatalogue[], sections?: SectionsDuCatalogue): FicheDuCatalogue {
+  return {
     titre: x.label, faits, sections, texte: x.desc,
     profil: x.statblock?.profile.map((f) => [f.label, f.value]),
     traits: x.statblock?.traits.flatMap((r) => (r.t === 'ref' ? [r.show] : [])),
     source: x.source ? `${x.source.book}${folioDe(x.source)}` : undefined,
-  });
+  };
 }
 
 /** Les rangées d'une section du Compendium, rangées sous leurs sous-titres : « Compétences : a, b ». */
@@ -83,9 +83,9 @@ function rangees(rows: NonNullable<CodexItem['sections']>[number]['rows']): [str
 }
 
 /** La fiche de l'entrée `id` du Compendium de `cle` ; `niveaux` : d'une carrière, ces seuls Niveaux. */
-export function ficheDuCodex(cle: CleDuCodex, id: string, niveaux?: readonly number[]): string {
+export function ficheDuCodex(cle: CleDuCodex, id: string, niveaux?: readonly number[]): FicheDuCatalogue | undefined {
   const x = entreeDuCodex(cle, id);
-  if (!x) return '';
+  if (!x) return undefined;
   const prix = cle === 'trappings' ? prixDeLaPossession(id) : undefined;
   const faits: FaitDuCatalogue[] = [
     ...(cle === 'trappings' ? (x.sub?.split(' · ') ?? []).map((v, i): [string, string] => [i ? 'Groupe' : 'Catégorie', v]) : []),
@@ -112,7 +112,7 @@ const competence = (c: CompetenceDAide): string => `${libelleDe('skills', c.id)}
 const caracteristique = (k: string): string => entreeDuCodex('characteristics', k)?.label ?? k;
 
 /** La fiche de l'aide de création `a` : ce qu'elle donne, et le passage du livre qui la donne. */
-export function ficheDeLAide(a: Aide): string {
+export function ficheDeLAide(a: Aide): FicheDuCatalogue {
   const liste = (cle: 'talents' | 'traits' | 'trappings', ids: readonly string[] = []) => ids.map((id) => libelleDe(cle, id)).join(', ');
   const faits: [string, string][] = a.sorte === 'modele'
     ? [['Caractéristiques', a.caracteristiques.map(caracteristique).join(', ')], ['Compétences', a.competences.map(competence).join(', ')], ['Talents', liste('talents', a.talents)],
@@ -121,9 +121,9 @@ export function ficheDeLAide(a: Aide): string {
       ? [['Caractéristiques', Object.entries(a.profil).filter(([, n]) => n).map(([k, n]) => `${caracteristique(k)} +${n}`).join(', ')], ['Arme', a.arme ? `+${a.arme}` : ''], ['Armure', a.armure ? `+${a.armure}` : ''], ['Traits', liste('traits', a.traits)], ['Talents', liste('talents', a.talents)]]
       : [['Compétence', competence(a.competence)], ['Talent', libelleDe('talents', a.talent)]];
   const ref = REFERENCE_DES_AIDES;
-  return ficheDuCatalogue({
+  return {
     titre: a.label, faits: faits.filter(([, v]) => v), source: `${libelleDe('books', ref.book)} p.${ref.page}-${ref.pageFin}`,
-  });
+  };
 }
 
 /** Le terme du Compendium que désigne le renvoi `r` : sa nature (son sous-titre), son texte, sa source. MyEdO/game#5817 */
