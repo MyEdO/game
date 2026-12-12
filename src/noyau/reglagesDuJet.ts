@@ -314,7 +314,8 @@ export const reglagesDuFlux = (flux: string): readonly ReglageDuJet[] => (estFlu
  *  les phases ; `null` : il se joue. */
 export function fermetureDeLaPhase(phase: PhaseDuReglage, roll: FermetureDuJet | null): FermetureDuJet | null {
   if (roll === 'sansJet' || roll === 'etapesDues') return roll;
-  if (phase === 'avantLeJet') return roll;
+  // L’acte sans dé (CRB 042 l.57) se règle jusqu’à sa validation.
+  if (phase === 'avantLeJet') return roll === 'nonOffert' ? null : roll;
   if (phase === 'apresLeJet') return roll === 'jetLance' ? null : 'jetNonLance';
   return null;
 }

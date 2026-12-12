@@ -8,6 +8,7 @@
  * `netOwnership.jetFigeRevele` sur `JET_FIGE` gouverne les faits du dé figé et de l'opposition (#990).
  */
 import type { Jeu } from './etat';
+import { bandageSeul, type TestDeSoin } from '../engine/healing';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
@@ -552,6 +553,9 @@ export type TestFixe = keyof typeof TESTS_FIXES;
 /** Le libellé de ligne d'un Test fixé par la situation. */
 export const libelleDeTest = (cle: TestFixe, cat: Catalogue = catalogueDuProcessus()): string => TESTS_FIXES[cle].libelle(cat);
 
+/** CRB 042 l.57 */
+export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, roll: number | null = null): string => bandageSeul(test, cat, roll) ? t('heal.bandageSeul') : libelleDeTest(test, cat);
+
 /** Le libellé de ligne d'un Test que nomme une règle (`TestNomme`) : sa Compétence. */
 const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>, cat: Catalogue): string => refLabel('skills', test.skill, undefined, cat);
 
@@ -890,6 +894,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   },
   soins: (s, cat) => {
     const p = s.pendingHeal;
+    if (p && bandageSeul(p.test, cat, p.roll)) return vue('soins', [ligne(p.healerId, libelleDuSoin(p.test, cat), null, null, {}, cat)]);
     return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
   },
   chirurgie: (s, cat) => {

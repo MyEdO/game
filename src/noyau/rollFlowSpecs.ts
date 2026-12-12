@@ -59,7 +59,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, type Condition } from '../engine/flowCore';
-import { HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
+import { bandageSeul, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, fluxAccepte, rangeeFacultative, viseUneRangee, type FlowKey, type FluxDuVerbe, type RollVerb } from './flowVerbs';
 import { refuserGeste } from './refusVisible';
@@ -2067,6 +2067,8 @@ export const FLOWS = paresseux({
    *  multi-passes) a son propre flux `chirurgie` ci-dessous (une passe = une modale influençable). */
   soins: () => makeRollFlow<PendingHeal>({
     key: 'pendingHeal',
+    sansJet: (p, s) => bandageSeul(p.test, catalogueDu(s), p.roll), // CRB 042 l.57
+    cloture: (p, s) => bandageSeul(p.test, catalogueDu(s), p.roll) && !p.bandagesDe ? 'nonOffert' : null,
     // Hors combat, le premier jet, quel que soit le geste qui le pose, part de l'infirmerie (`lancerLActeDeSoin` : refus
     // de l'acte, tarif du PNJ, opération armée) ; son brouillon se change d'acte (`soins.mode`) et ne s'annule pas.
     premierJet: (get, set, p) => !!get().battle || lancerLActeDeSoin(get, set, p),

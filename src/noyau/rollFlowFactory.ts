@@ -429,6 +429,8 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   annulation?: (p: P, s: Jeu) => FermetureDuJet | null;
   /** Ce qui ferme la clôture (`valider`) du jet posé, lu sur l'état `s` (`null` : rien). Absent : rien. */
   cloture?: (p: P, s: Jeu & Partial<CatalogueDeLaPartie>) => FermetureDuJet | null;
+  /** L’acte déclaré se valide sans jet. Il reste réglable et annulable selon les règles de la fenêtre. */
+  sansJet?: (p: P, s: Jeu & Partial<CatalogueDeLaPartie>) => boolean;
   /** Test OPPOSÉ : le slot PERD l'opposition, jet propre réussi compris (`RollInfluenceView.lost`, LDB 17 l.68). */
   perdu?: (slot: Slot) => boolean;
 }
@@ -650,10 +652,14 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   const touch = spec.touch ?? touchActors;
   /** Le pending, quand son flux a la main : l'étape-hôte de son slot hors du curseur (`hoteHorsDuCurseur`) ferme tous
    *  ses verbes, la même fermeture que `fermetures` dit (`etapesDues`). */
-  const pendingJouable = (s: Jeu): P | null | undefined => (hoteHorsDuCurseur(s, spec.key) ? null : pendingOf(s));
+  const pendingJouable = (s: Jeu & Partial<CatalogueDeLaPartie>, annulation = false): P | null | undefined => {
+    const p = pendingOf(s);
+    if (!p || hoteHorsDuCurseur(s, spec.key) || (!annulation && spec.sansJet?.(p, s))) return null;
+    return p;
+  };
   /** Le pending jouable dont le jet peut encore changer : un jet figé (`jetFige`) refuse le geste, et le dit. */
-  const pendingInfluencable = (get: Get, set: Set): P | null | undefined => {
-    const p = pendingJouable(get());
+  const pendingInfluencable = (get: Get, set: Set, annulation = false): P | null | undefined => {
+    const p = pendingJouable(get(), annulation);
     if (p && spec.jetFige?.(p)) { refuserGesteDuSiege(get, set, libelleDeLaFermeture('jetFige')); return null; }
     return p;
   };
@@ -857,6 +863,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const partout = (f: FermetureDuJet): FermeturesDuJet => tableTotale(VERBES_DE_JET, () => f);
       if (!p) return partout('sansJet');
       if (hoteHorsDuCurseur(s, spec.key)) return partout('etapesDues');
+      if (spec.sansJet?.(p, s)) return { ...partout('nonOffert'), annuler: fermetureDeLAnnulation(s, p), valider: spec.cloture?.(p, s) ?? null };
       const fenetre = !!spec.multi && pid == null;
       const valider = spec.clotures?.valider === 'toujours' || jetPose(p, s) ? spec.cloture?.(p, s) ?? null : 'jetNonLance';
       const slot = fenetre ? slotDe(p, s) : slotLu(get, p, pid);
@@ -1021,7 +1028,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       opResist(slot, actor, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), resolveResist, loc.commit, get().catalogue);
     },
     annuler(get, set) {
-      const p = pendingInfluencable(get, set);
+      const p = pendingInfluencable(get, set, true);
       if (!p) return; // rien d'ouvert : no-op (pas d'undo à jouer, pas de cascade à toucher)
       const refus = spec.refusDAnnuler?.(get(), p);
       if (refus) { refuserGeste(get, set, refus); return; }

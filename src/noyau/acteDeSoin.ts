@@ -15,10 +15,13 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import { cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { type SupportDetail } from '../engine/skills';
+import { peutTenter, testValue, type SupportDetail } from '../engine/skills';
+import { catalogueDu } from '../engine/catalogueDu';
 import { testeurDOffice } from './rollSeam';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
+  bandageSeul,
+  porteDesBandages,
   besoinDuMode,
   difficulteDuSoin,
   estUnAnimal,
@@ -104,15 +107,24 @@ export const TESTS_DE_L_INFIRMERIE = ['guerison', 'soin-aux-animaux'] as const s
 /** Le soigneur du groupe pour l'acte `act` sur `patient`, soutenu par les autres (LDB 12 l.187-200), et le Test qu'il
  *  jette : le premier des `TESTS_DE_L_INFIRMERIE` qu'un héros qui pratique l'acte (`pratiqueLActe`) ouvre sur le patient
  *  (`refusDuTestDeSoin`) ; le héros `soigneurId` s'il le jette, sinon le testeur d'office (`testeurDOffice`). */
-function bestHealerFor(party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHeros): { actor: Combatant; value: number; support: SupportDetail; test: TestDeSoin } | null {
-  const ouvre = (h: Combatant, test: TestDeSoin) => pratiqueLActe(h, act) && refusDuTestDeSoin(h, act, { test, bandages: false }, patient) === null;
+function bestHealerFor(party: Combatant[], act: HealMode, patient: Combatant, cat: Catalogue, soigneurId?: IdDeHeros): { actor: Combatant; value: number; support?: SupportDetail; test: TestDeSoin } | null {
+  const ouvre = (h: Combatant, test: TestDeSoin) => pratiqueLActe(h, act) && refusDuTestDeSoin(h, act, { test, bandages: false }, patient, cat) === null;
   const test = TESTS_DE_L_INFIRMERIE.find((x) => party.some((h) => ouvre(h, x)));
-  if (!test) return null;
-  const ids = IDS_DU_TEST_DE_SOIN[test];
-  const pool = party.filter((h) => ouvre(h, test));
-  const membres = soigneurId === undefined ? pool : pool.filter((h) => h.id === soigneurId);
-  const soigneur = testeurDOffice({ membres, soutiens: () => pool }, ids, 'role');
-  return soigneur && { actor: soigneur.actor, value: soigneur.value, support: soigneur.support, test };
+  if (test) {
+    const ids = IDS_DU_TEST_DE_SOIN[test];
+    const pool = party.filter((h) => ouvre(h, test));
+    const membres = soigneurId === undefined ? pool : pool.filter((h) => h.id === soigneurId);
+    const soigneur = testeurDOffice({ membres, soutiens: () => pool }, ids, 'role', cat);
+    if (soigneur) return { actor: soigneur.actor, value: soigneur.value, support: soigneur.support, test };
+  }
+  // CRB 042 l.57. Même sans Guérison, le porteur peut proposer de panser. Il doit encore engager son Bandage.
+  if (act !== 'hemorragie' || !bandageSeul('dexterite', cat)) return null;
+  const actor = party.find((h) => (soigneurId === undefined || h.id === soigneurId) && poseurDeBandage(h, cat));
+  return actor ? { actor, value: testValue(actor, IDS_DU_TEST_DE_SOIN.dexterite, undefined, cat), test: 'dexterite' } : null;
+}
+
+export function poseurDeBandage(h: Combatant, cat: Catalogue): boolean {
+  return bandageSeul('dexterite', cat) && porteDesBandages(h) && peutTenter(h, {}, cat);
 }
 
 /** Enjeu servi par chaque acte de soin ; `chirurgie`/`reeducation` : celui de l'opération que l'acte arme. */
@@ -134,23 +146,23 @@ interface Soigneur { id?: string; actor?: Combatant; label: PlayerText; skill: n
  *  `pendingSurgery`), montée par le monteur canonique (`rollLine`, #1153) : la valeur est DÉCOMPOSABLE quand le
  *  soigneur est un héros (Guérison + Soutien LDB 12), et sans fiche pour un PNJ payant — la cible est alors le seuil
  *  fourni, écrêté comme `rollTest` l'écrêtera. */
-function ligneDuSoigneur(healer: { actor?: Combatant; skill: number; support?: SupportDetail; test: TestDeSoin }, difficulty: Difficulty): RollLineParts {
+function ligneDuSoigneur(healer: { actor?: Combatant; skill: number; support?: SupportDetail; test: TestDeSoin }, difficulty: Difficulty, cat: Catalogue): RollLineParts {
   return rollLine({
     actor: healer.actor,
     ...(healer.actor ? { test: IDS_DU_TEST_DE_SOIN[healer.test] } : {}),
     valeur: healer.skill, soutien: healer.support, difficulty,
-  });
+  }, cat);
 }
 
 /** Le soigneur de l'acte `act` sur `patient` : le chirurgien figé de l'opération armée qu'il reprend, le PNJ payant
  *  (sa Guérison imprimée), sinon le meilleur du groupe (`bestHealerFor`) ; `null` : personne. */
-function soigneurDeLActe(s: Pick<Jeu, 'medic' | 'party'>, act: HealMode, patient: Combatant): Soigneur | null {
+function soigneurDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMode, patient: Combatant): Soigneur | null {
   const m = s.medic;
   const sg = m?.surgery;
   if (sg?.kind === act) return { id: sg.healerId, label: sg.healerName, skill: sg.skill, intBonus: sg.intBonus, support: sg.support, test: 'guerison' };
   if (m?.npc) return { id: m.npc.id, label: m.npc.label, skill: m.npc.skill.value, intBonus: m.npc.intBonus, test: 'guerison' };
-  const best = bestHealerFor(s.party, act, patient, m?.soigneurId);
-  return best && { id: best.actor.id, actor: best.actor, label: nomDe(best.actor), skill: best.value, intBonus: bonus(effectiveChar(best.actor, 'intelligence')), support: best.support, test: best.test };
+  const best = bestHealerFor(s.party, act, patient, catalogueDu(s), m?.soigneurId);
+  return best && { id: best.actor.id, actor: best.actor, label: nomDe(best.actor), skill: best.value, intBonus: bonus(effectiveChar(best.actor, 'intelligence', catalogueDu(s))), support: best.support, test: best.test };
 }
 
 /** Les Blessures Critiques qu'une opération de genre `act` peut viser sur `patient` : à rééduquer
@@ -159,7 +171,7 @@ const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
   (act === 'reeducation' ? recoverableTraumas(patient) : surgeryTraumas(patient));
 
 /** L'état où l'infirmerie trouve ses patients : la compagnie du groupe et les bêtes qui le suivent. */
-export type EtatDesPatients = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>;
+export type EtatDesPatients = { readonly catalogue?: Catalogue } & Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>;
 
 /** Le patient `id` de l'infirmerie : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251), ou une bête qui suit le
  *  groupe (#6145). */
@@ -235,7 +247,7 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
   if (m.surgery && !reprise && !estActeImmediat(act)) return t('medic.operationEnCours');
   const patient = patientDe(s, m.patientId);
   if (!patient) return t('medic.patientIntrouvable');
-  const duPatient = raisonDeModeDeSoin(patient, act);
+  const duPatient = raisonDeModeDeSoin(patient, act, catalogueDu(s));
   if (duPatient || reprise) return duPatient;
   if (act === 'reeducation' && !recoverableTraumas(patient).length) return t('medic.aidRequired'); // LDB 18 l.120/179
   if (m.npc) {
@@ -243,7 +255,7 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
     if (!offer) return t('medic.acteNonPropose', { pnj: m.npc.label });
     return offer.montant ? refusDuMontant(s, offer.montant, m.npc.portee) : null;
   }
-  if (bestHealerFor(s.party, act, patient, m.soigneurId)) return null;
+  if (bestHealerFor(s.party, act, patient, catalogueDu(s), m.soigneurId)) return null;
   if (m.soigneurId !== undefined) return t('medic.soigneurSansActe', { name: nomOuAbsence(s.party.find((h) => h.id === m.soigneurId), 'heros', m.soigneurId) });
   if (act === 'chirurgie') return t('medic.aucunChirurgien');
   return estUnAnimal(patient) ? t('medic.aucunSoigneurDAnimal') : t('medic.aucunSoigneur');
@@ -269,9 +281,9 @@ export function soinDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMo
   const soigneur = garanti(soigneurDeLActe(s, act, patient), act, 'soigneur de l’acte');
   const reprise = m.surgery?.kind === act ? m.surgery : undefined;
   // Chirurgie : Intermédiaire +0 (LDB 10). Récupération d'usage : Accessible +20 (LDB 18 l.120/179).
-  const difficulty: Difficulty = reprise ? reprise.difficulty : act === 'reeducation' ? 'accessible' : act === 'chirurgie' ? 'intermediaire' : difficulteDuSoin(soigneur.test, act);
+  const difficulty: Difficulty = reprise ? reprise.difficulty : act === 'reeducation' ? 'accessible' : act === 'chirurgie' ? 'intermediaire' : difficulteDuSoin(soigneur.test, act, catalogueDu(s));
   const plaie = estOperation(act) && !reprise ? plaiesDeLActe(patient, act)[0]?.uid : undefined;
-  const ligne = ligneDuSoigneur(soigneur, difficulty);
+  const ligne = ligneDuSoigneur(soigneur, difficulty, catalogueDu(s));
   return {
     healerId: soigneur.id ?? 'pnj-soigneur', healerName: soigneur.label, targetId: patient.id,
     mode: act, intBonus: soigneur.intBonus, test: soigneur.test, bandagesDe: null, skillValue: soigneur.skill, support: soigneur.support,
@@ -303,7 +315,7 @@ export function passeDeLOperation(s: EtatDesPatients & Pick<Jeu, 'medic'>): Pend
   const m = garanti(s.medic, 'medic', 'infirmerie de la passe');
   const sg = garanti(m.surgery, m.patientId ?? undefined, 'opération armée');
   const patient = garanti(patientDe(s, m.patientId), m.patientId ?? undefined, 'patient opéré');
-  const ligne = ligneDuSoigneur({ skill: sg.skill, support: sg.support, test: 'guerison' }, sg.difficulty);
+  const ligne = ligneDuSoigneur({ skill: sg.skill, support: sg.support, test: 'guerison' }, sg.difficulty, catalogueDu(s));
   return {
     healerId: sg.healerId ?? 'pnj-soigneur', targetId: patient.id,
     intBonus: sg.intBonus, ligne, ...cibleMesuree(ligne), roll: null, ...ISSUE_AVANT_LE_JET, drCible: sg.drCible, cumDR: sg.cumDR,

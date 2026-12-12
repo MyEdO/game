@@ -8,8 +8,10 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
+import { jetsEnVue, libelleDeTest } from './jetsEnVue';
+import { fenetreDuSoin } from './soin';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { applyOps } from '../engine/ops';
@@ -55,6 +57,102 @@ function jete(roll: number, success: boolean, sl: number) {
   const ph = garanti(banc.getState().pendingHeal, 'heal', 'soin');
   banc.setState({ pendingHeal: { ...ph, roll, success: verdictFixe(success), sl: drFixe(sl) } });
 }
+
+describe('Hémorragie et Bandage en régime CRB (038 l.23 et 042 l.57, 100 l.44)', () => {
+  beforeEach(() => banc.recomposer(catalogueDuJeu5e()));
+
+  const patient = () => hero({ id: 'al', label: 'Al', conditions: [{ id: 'hemorragique', value: 8 }], pos: { x: 2, y: 1 } });
+
+  it.each([
+    { mode: 'hemorragie', succes: true, engage: true, reste: 2, pb: 10 },
+    { mode: 'hemorragie', succes: true, engage: false, reste: 3, pb: 10 },
+    { mode: 'hemorragie', succes: false, engage: true, reste: 7, pb: 10 },
+    { mode: 'blessures', succes: true, engage: true, reste: 5, pb: 12 },
+    { mode: 'blessures', succes: false, engage: true, reste: 7, pb: 10 },
+  ] as const)('$mode, réussite $succes, Bandage engagé $engage', ({ mode, succes, engage, reste, pb }) => {
+    const al = patient();
+    al.soinRencontreUtilise = mode === 'hemorragie';
+    combat([hero({ id: 'doc', skills: GUERISON, items: [bandage('b1')] }), al]);
+    banc.getState().ouvrirLaGuerison('al');
+    expect(banc.getState().pendingHeal?.mode).toBe(mode);
+    if (engage) banc.getState().jetRegler('soins', 'bandages', 'doc');
+    jete(succes ? 10 : 80, succes, succes ? 1 : -1);
+    banc.getState().jetValider('soins');
+    expect(hemorragie('al')).toBe(reste);
+    expect(enCombat('al').wounds.current).toBe(pb);
+    expect(enCombat('doc').items).toHaveLength(engage ? 0 : 1);
+  });
+
+  it.each([
+    { contexte: 'combat', succes: true },
+    { contexte: 'infirmerie', succes: false },
+  ])('reprise en $contexte du Test de Dextérité déjà lancé, réussite $succes (LDB 74 l.41)', ({ contexte, succes }) => {
+    const doc = hero({ id: 'doc', items: [bandage('b1'), bandage('b2')], skills: GUERISON });
+    const al = patient();
+    al.soinRencontreUtilise = true;
+    const g = banc.getState;
+    if (contexte === 'combat') {
+      combat([doc, al]);
+      g().ouvrirLaGuerison('al');
+    } else {
+      banc.setState({ mode: 'exploration', battle: null, party: [doc, al], medic: null, pendingHeal: null });
+      g().ouvrirLeMedecin('al');
+    }
+    const ph = garanti(g().pendingHeal, 'al', 'soin');
+    const roll = succes ? 21 : 76;
+    banc.setState({ pendingHeal: { ...ph, test: 'dexterite', bandagesDe: 'doc', skillValue: 35, target: 35,
+      roll, sl: drFixe(succes ? 1 : -4), success: verdictFixe(succes) } });
+    expect(FLOWS.soins.fermetures(g)).toMatchObject({ lancer: 'jetLance', valider: null });
+    expect(fenetreDuSoin(g())?.test.options.find((o) => o.valeur === 'dexterite')?.libelle).toBe(libelleDeTest('dexterite'));
+    expect(jetsEnVue(g()).find((j) => j.flux === 'soins')?.lignes[0]).toMatchObject({
+      reference: { genre: 'caracteristique', id: 'dexterite' }, jet: { d100: roll, reussi: succes },
+    });
+    g().jetValider('soins');
+    expect(g().pendingHeal?.roll ?? null).toBeNull();
+    g().jetValider('soins');
+    const groupe = g().battle?.combatants ?? g().party;
+    expect(groupe.find((c) => c.id === 'doc')?.items).toHaveLength(1);
+    expect(groupe.find((c) => c.id === 'al')?.conditions.find((c) => c.id === 'hemorragique')?.value).toBe(succes ? 7 : 8);
+    if (contexte === 'combat') expect(g().battle?.acted).toBe(true);
+    else {
+      g().fenetreFermer('infirmerie');
+      expect(g().medic).toBeNull();
+    }
+  });
+
+  it.each(['combat', 'infirmerie'])('Bandage seul en %s, sans Guérison, sans dé ni dépense de Résilience', (contexte) => {
+    const doc = hero({ id: 'doc', items: [bandage('b1')], resilience: 1 });
+    const al = patient();
+    if (contexte === 'combat') {
+      combat([doc, al]);
+      banc.getState().ouvrirLaGuerison('al');
+    } else {
+      banc.setState({ mode: 'exploration', battle: null, party: [doc, al], medic: null, pendingHeal: null });
+      banc.getState().ouvrirLeMedecin('al');
+    }
+    const g = banc.getState;
+    expect(g().pendingHeal).toMatchObject({ mode: 'hemorragie', bandagesDe: null });
+    expect(FLOWS.soins.fermetures(g)).toMatchObject({ lancer: 'nonOffert', valider: 'nonOffert', forcerLaReussite: 'nonOffert' });
+    g().jetValider('soins');
+    expect(g().pendingHeal?.bandagesDe).toBeNull();
+    g().jetRegler('soins', 'bandages', 'doc');
+    expect(FLOWS.soins.fermetures(g).valider).toBeNull();
+    g().jetLancer('soins');
+    g().jetImposerLeResultat('soins', 5);
+    g().jetForcerLaReussite('soins');
+    expect(g().pendingHeal?.roll).toBeNull();
+    expect(fenetreDuSoin(g())?.bandages?.choisie).toBe('doc');
+    expect(jetsEnVue(g()).find((j) => j.flux === 'soins')?.lignes[0]).toMatchObject({ cible: null, reference: null });
+    g().jetValider('soins');
+    const groupe = g().battle?.combatants ?? g().party;
+    const soigne = groupe.find((c) => c.id === 'al')!;
+    expect(soigne.conditions.find((c) => c.id === 'hemorragique')?.value).toBe(7);
+    expect(soigne.soinRencontreUtilise).toBeFalsy();
+    expect(groupe.find((c) => c.id === 'doc')).toMatchObject({ items: [], resilience: 1 });
+    if (contexte === 'combat') expect(g().battle?.acted).toBe(true);
+    else expect(g().medic).not.toBeNull();
+  });
+});
 
 describe('Hémorragie sous Bandages (LDB 09 l.261 ; LDB 74 l.41)', () => {
   it('Guérison réussie DR 1 sur 4 États : 1 restant avec Bandages, 2 sans', () => {

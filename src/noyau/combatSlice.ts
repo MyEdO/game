@@ -248,6 +248,7 @@ import {
   faitsDesPoses,
 } from '../engine/conditions';
 import {
+  bandageSeul,
   modesDOuverture,
   HEAL_MODES,
   raisonDeModeDeSoinEnCombat,
@@ -2179,17 +2180,18 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!target) return void refuserGesteDuSiege(get, set, t('medic.patientIntrouvable'));
       if (!campAuContact(get().scene, battle, healer).some((c) => c.id === target.id)) return void refuserGesteDuSiege(get, set, t('cf.horsDePortee'));
       // L'acte d'ouverture : le premier que le soigneur ouvre sur la cible ; il se change par `jetRegler('soins', 'mode')`.
-      const mode = modesDOuverture(target, healer)[0] ?? HEAL_MODES[0];
-      const ouverture = soinDOuverture(healer, mode, target);
-      const raison = raisonDeModeDeSoinEnCombat(target, mode) ?? (ouverture ? null : refusDuTestDeSoin(healer, mode, { test: 'guerison', bandages: false }, target));
+      const cat = get().catalogue;
+      const mode = modesDOuverture(target, healer, cat)[0] ?? HEAL_MODES[0];
+      const ouverture = soinDOuverture(healer, mode, target, cat);
+      const raison = raisonDeModeDeSoinEnCombat(target, mode, cat) ?? (ouverture ? null : refusDuTestDeSoin(healer, mode, { test: 'guerison', bandages: false }, target, cat));
       if (raison || !ouverture) return void refuserGesteDuSiege(get, set, garanti(raison, mode, 'refus du soin'));
-      const { skillValue, difficulty, ligne } = jetDuSoigneur(healer, ouverture.test, mode);
+      const { skillValue, difficulty, ligne } = jetDuSoigneur(healer, ouverture.test, mode, cat);
       set({
         pendingHeal: {
           healerId: healer.id, healerName: nomDe(healer), targetId: target.id,
           mode, intBonus: bonus(effectiveChar(healer, 'intelligence', get().catalogue)),
           // Le siège du soigneur ouvre : il n'engage que les Bandages de son héros (réglage `soins.bandages`).
-          test: ouverture.test, bandagesDe: ouverture.bandages ? healer.id : null,
+          test: ouverture.test, bandagesDe: ouverture.bandages && !bandageSeul(ouverture.test, cat) ? healer.id : null,
           skillValue, difficulty, roll: null, ...ISSUE_AVANT_LE_JET,
           ligne, ...cibleMesuree(ligne),
         },
@@ -2578,7 +2580,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const bandagesDe = actePanse(mode) ? ph.bandagesDe : null;
         if (!get().battle) return void set({ pendingHeal: { ...soinDeLActe(get(), mode), bandagesDe } });
         const soigneur = actorIn(get(), ph.healerId);
-        const difficulty = difficulteDuSoin(ph.test, mode);
+        const difficulty = difficulteDuSoin(ph.test, mode, get().catalogue);
         const ligne = rollLine({
           actor: soigneur, ...(soigneur ? { test: IDS_DU_TEST_DE_SOIN[ph.test] } : {}),
           difficulty, valeur: ph.skillValue, soutien: ph.test === 'guerison' ? ph.support : undefined,
@@ -2592,7 +2594,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (!ph) return;
         if (refuseSi(get, set, () => refusDuTestDuSoin(get(), test))) return;
         const soigneur = garanti(actorIn(get(), ph.healerId), ph.healerId, 'soigneur combattant');
-        const { skillValue, difficulty, ligne } = jetDuSoigneur(soigneur, test, ph.mode, ph.support);
+        const { skillValue, difficulty, ligne } = jetDuSoigneur(soigneur, test, ph.mode, get().catalogue, ph.support);
         set({ pendingHeal: { ...ph, test, skillValue, difficulty, clamped: undefined, ligne, ...cibleMesuree(ligne) } });
       },
       /** Jugé par `refusDesBandages` ; la route coop n'admet que le siège du porteur (`porteurDeLaValeur`). */
@@ -3155,6 +3157,11 @@ export function cloturesDuCombat(get: Get, set: Set) {
     soins: () => {
       const ph = get().pendingHeal;
       if (!ph) return;
+      if (bandageSeul(ph.test, get().catalogue, ph.roll)) {
+        // CRB 042 l.57. Valider directement, sans jet et sans consommer une Action si la pose est devenue impossible.
+        const refus = refusDuModeDuSoin(get(), ph.mode) ?? refusDesBandages(get(), ph.bandagesDe);
+        if (refus) return void refuserGesteDuSiege(get, set, refus);
+      }
       set({ pendingHeal: null });
       const st = get();
       const target = patientDuSoin(st, ph.targetId);
@@ -3164,15 +3171,15 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const porteur = ph.bandagesDe ? actorIn(st, ph.bandagesDe) : undefined;
       const pansement = porteur && structuredClone(porteur);
       const panse = !!pansement && retirerUnBandage(pansement, log, { entite: entiteDAction('soins')! }, st.catalogue);
-      const params = { test: ph.test, bandages: panse };
+      const params = { test: ph.test, bandages: panse, roll: ph.roll };
       if (ph.mode === 'blessures') {
-        const r = resolveWoundsHeal(target, ph.intBonus, ph.sl, ph.success, battleRng(), params);
+        const r = resolveWoundsHeal(target, ph.intBonus, ph.sl, ph.success, battleRng(), params, st.catalogue);
         log.push(...r.log);
         if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
       } else if (ph.mode === 'hemorragie') {
-        log.push(...resolveBleedHeal(target, ph.sl, ph.success, params));
+        log.push(...resolveBleedHeal(target, ph.sl, ph.success, params, st.catalogue, ph.intBonus));
       } else if (ph.mode === 'munition') {
-        log.push(...resolveExtractLodgedAmmo(target, ph.success)); // LDB 62 l.250 — Test de Guérison Intermédiaire
+        log.push(...resolveExtractLodgedAmmo(target, ph.success, st.catalogue)); // LDB 62 l.250 — Test de Guérison Intermédiaire
       } else {
         log.push(...treatTrauma(target, ph.sl, ph.success, get().catalogue).map((l) => ligneDeTexte(l))); // mode 'traumatisme' — l'échec consomme aussi le jet (LDB 18 l.222)
       }
