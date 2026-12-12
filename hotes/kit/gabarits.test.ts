@@ -289,6 +289,18 @@ const idsDesElements = (el: globalThis.Element) =>
   [...el.querySelectorAll<HTMLElement>('[data-element]')].filter((e) => !e.parentElement!.closest('[data-element]')).map((e) => e.dataset.id);
 
 describe('le gabarit de l’édition', () => {
+  it.each(['narratif', 'projet'] as const)('le document %s déploie les formulaires et la validation à la place du plan', (nom) => {
+    const session = ouvrirLEdition({ scenes: [emptyScene('atelier', 4, 4)], narratif: emptyNarratif() } as ProjetDEdition, { duDepot: false });
+    const z = zonesDeLEditeur({ ...session, document: nom });
+    document.body.innerHTML = monterLeGabarit('edition', z, DESSINS, { plan: {} });
+    expect(document.querySelector('.tour-du-plan, .pied-du-plan, .colonne-edition')).toBeNull();
+    expect(document.querySelector('.edition-barre-d-outils')).toBeTruthy();
+    for (const [selecteur, zone] of [['.registres', 'editeur.logique'], ['.fiche-du-document', 'editeur.inspecteur'], ['.bilan-du-document', 'editeur.validation']] as const) {
+      const ids = [...document.querySelectorAll<HTMLElement>(selecteur + ' [data-id]')].map((e) => e.dataset.id);
+      for (const element of z[zone]) expect(ids).toContain(element.id);
+    }
+  });
+
   it('le plan de campagne sépare les outils, les couches, la barre et les propriétés', () => {
     const page = edition({ plan: { nord: 15, taille: '4 × 4 cases' } });
     const plan = cadreAuRole(page, 'plan')!;

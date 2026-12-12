@@ -81,3 +81,26 @@
 .inspecteur-d-edition :is(.identite-du-personnage, .troupe) .champ { width: 100%; }
 .inspecteur-d-edition [data-place="pied"] { padding: 6px 1px 1px; }
 .inspecteur-d-edition [data-place="pied"] > button { width: 100%; }
+
+/* Le narratif et les réglages s'éditent sur toute la page, sans carte. */
+.edition-complete:has(.document-sans-plan) .ecran-plein.lieu { top: 0; }
+.contenu-du-document { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; }
+.contenu-du-document:has(.registres) { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1.3fr); }
+.contenu-du-document > section { min-height: 0; min-width: 0; padding: 0 8px; }
+.contenu-du-document > section + section { border-left: 1px solid var(--filet-encre); padding-left: 20px; }
+.contenu-du-document .registres button { cursor: pointer; }
+.contenu-du-document .registres .ligne-de-liste.choisie { background: var(--voile); font-weight: 600; }
+.contenu-du-document .fiche-du-document [data-saisie="fixe"] { display: none; }
+.contenu-du-document .champ { width: 100%; }
+.contenu-du-document .plaque { max-width: 100%; height: auto; margin-block: 4px; }
+.contenu-du-document .plaque > div { min-height: 28px; padding-block: 4px; white-space: normal; overflow-wrap: anywhere; }
+.contenu-du-document .bilan-du-document .glose { font-size: 15px; line-height: 1.4; margin-top: 6px; }
+.contenu-du-document .bilan-du-document .plaque { margin-bottom: 14px; align-self: flex-start; }
+.contenu-du-document .fiche-du-document form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.contenu-du-document .fiche-du-document form > [data-saisie]:not([data-saisie="fixe"]) { flex: 1 1 240px; min-width: 0; }
+@media (max-width: 899px) {
+  .edition-complete:has(.document-sans-plan) .surface-de-l-ecran { display: none; }
+  .contenu-du-document, .contenu-du-document:has(.registres) { display: block; height: auto; }
+  .contenu-du-document > section + section { padding: 18px 8px 0; border-left: 0; }
+  .contenu-du-document .registres .defile { max-height: 200px; }
+}

@@ -36,7 +36,7 @@ try {
   async function capturer(nom) {
     if (nom !== 'tile') await page.mouse.move(2, 2)
     const dimensions = await page.evaluate(() => {
-      const surface = document.querySelector('.surface-de-l-ecran').getBoundingClientRect()
+      const surface = (document.querySelector('.document-sans-plan') ?? document.querySelector('.surface-de-l-ecran')).getBoundingClientRect()
       const depasse = [...document.querySelectorAll('.edition-barre-d-outils .fond, .volets-d-edition .fond, .edition-inspecteur .fond')]
         .filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className)
       return { depasse, largeur: surface.width, hauteur: surface.height, page: document.documentElement.scrollWidth - innerWidth }
@@ -129,7 +129,40 @@ try {
     await page.waitForFunction((l) => innerWidth === l, width)
     await capturer(`carte-${width}`)
   }
-  console.log(`Éditeur de campagne, 8 captures dans ${fileURLToPath(dossier)}`)
+  const main = page.getByRole('button', { name: 'Déplacer le plan' })
+  await main.click()
+  await page.locator('[data-zoom="1"]').click()
+  const carte = page.locator('.champ-de-la-carte')
+  const origine = await carte.evaluate((e) => e.scrollLeft)
+  await page.mouse.move(110, 150)
+  await page.mouse.down()
+  await page.mouse.move(90, 150, { steps: 4 })
+  await page.mouse.up()
+  assert.ok(await carte.evaluate((e) => e.scrollLeft) > origine)
+  assert.deepEqual((await etat()).sel, resultat.sel)
+  await main.click()
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: width === 390 ? 820 : 720 })
+    for (const doc of ['narratif', 'projet']) {
+      await cliquer('document/' + doc)
+      assert.equal((await etat()).document, doc)
+      assert.equal(await page.locator('.tour-du-plan').count(), 0)
+      assert.ok(await page.locator('.fiche-du-document').isVisible())
+      assert.ok(await page.locator('.bilan-du-document [data-id="validation"]').isVisible())
+      assert.ok((await page.locator('.edition-barre-d-outils').boundingBox()).y < 50)
+      await capturer(`${doc}-${width}`)
+      if (doc === 'narratif') {
+        const registre = page.locator('.registres details:has(.liste-du-volet)').first()
+        await registre.locator('summary').first().click()
+        await registre.locator('.liste-du-volet button:enabled').first().click()
+        assert.ok((await etat()).sel)
+        assert.equal(await registre.locator('button[aria-pressed="true"]').count(), 1)
+      }
+    }
+  }
+  await cliquer('document/scene')
+  assert.ok(await champ.isVisible())
+  console.log(`Éditeur de campagne, 12 captures dans ${fileURLToPath(dossier)}`)
 } finally {
   await navigateur.close()
 }

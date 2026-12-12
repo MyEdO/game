@@ -46,7 +46,7 @@ function choisir(c: Choix, classe: string, rendre: (b: Bouton) => string): strin
 
 type Distances = readonly { id: string; km: number; modes: readonly string[] }[];
 
-function liste(c: Choix, d: DessinsDeLHote, plan?: Plan, distances?: Distances): string {
+export function listeDuVolet(c: Choix, d: DessinsDeLHote, plan?: Plan, distances?: Distances): string {
   const noms = new Map(plan?.points.map((p) => [p.id, p.nom]));
   const routes = new Map(plan?.traits.map((t) => [t.id, `${noms.get(t.de) ?? t.de} – ${noms.get(t.vers) ?? t.vers}`]));
   return choisir(c, 'liste-du-volet', (b) => {
@@ -66,7 +66,7 @@ function scenes(elements: ZonesDeLEditeur['editeur.scenes'], d: DessinsDeLHote):
     const g = 'edition' in b.jeu ? b.jeu.edition : null;
     return bouton(g?.geste === 'scenes' && g.quoi === 'ajouter' ? { ...b, icone: 'interface/ajouter' } : b, d, 'petite');
   });
-  const noms = defile(listes.map((c) => liste(c, d)).join(''), { liste: true });
+  const noms = defile(listes.map((c) => listeDuVolet(c, d)).join(''), { liste: true });
   return { cle: 'scenes', titre: 'Scènes', classe: 'scenes-du-projet', contenu: `${noms}<div class="gestes-de-scene">${gestes.join('')}</div>` };
 }
 
@@ -86,7 +86,7 @@ function voletsDeCarte(plan: Plan, logique: Logique[], d: DessinsDeLHote, distan
     const titre = items.find((e) => e.type === 'ligne');
     const contenu = items.map((e) => {
       if (e === titre) return '';
-      if (e.type === 'liste' && e.id.endsWith('/liste')) return liste(e, d, plan, distances);
+      if (e.type === 'liste' && e.id.endsWith('/liste')) return listeDuVolet(e, d, plan, distances);
       if (e.type === 'bouton') return bouton(e, d, 'petite');
       return dessinerLesElements([e], d);
     }).join('');

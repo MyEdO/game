@@ -14,7 +14,7 @@ import { bordDuNavire } from '../kit/bord';
 import { dossier } from '../kit/dossier';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { segments } from '../kit/saisies';
-import { menuDePartie } from '../kit/menuDePartie';
+import { ACCES_AU_MENU_DU_LIEU, menuDePartie } from '../kit/menuDePartie';
 import { glose, rubrique } from '../kit/textes';
 import { ecranDeLaBande, type BandeAMontrer } from './bande';
 import { dessinerLaCadence } from './cadence';
@@ -28,7 +28,7 @@ type Vue = { refus: string | null } & (
   | { type: 'repos' }
   | { type: 'gestion'; menu?: Bouton; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes; confirmation: string }
-  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: { objectif: string; aide: string }; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
+  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: { objectif: string; aide: string }; retour?: string; menu?: Bouton; colonie?: import('../../src/hote/domaines').DomaineEnVue }
   | { type: 'panneau'; disposition?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue } }
   | {
     type: 'onglets';
@@ -133,13 +133,18 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
         const z = v.zones;
         const statut = `<div role="status">${esc(v.confirmation)}</div>`;
         vue.innerHTML = message + cadre(statut + dessinerLesElements(z['sauvegardes.avis'], dessins)
-          + z['sauvegardes.emplacements'].map((e) => rangDeLEntite(e, dessins)).join('')
-          + dessinerLesElements(z['sauvegardes.gestes'], dessins), { fond: 'parchemin', ruban: esc(t('ecran.partie.sauvegardes')) });
+          + z['sauvegardes.emplacements'].map((e) =>
+            `<div role="group" aria-label="${esc(e.nom)}">${rangDeLEntite(e, dessins)}</div>`).join('')
+          + dessinerLesElements(z['sauvegardes.gestes'], dessins), {
+            classe: 'registre-sauvegardes', fond: 'parchemin', ruban: esc(t('ecran.partie.sauvegardes')),
+          });
         return poserLaVue(vue);
       }
       if (v.type === 'lieu') {
         const consigne = v.consigne ? glose({ texte: '<strong>' + esc(v.consigne.objectif) + '</strong> · ' + esc(v.consigne.aide) }) : '';
-        vue.innerHTML = monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection: { ...selection, colonie: v.colonie }, avis: (v.retour ?? '') + avis + consigne });
+        const retour = v.menu ? ACCES_AU_MENU_DU_LIEU : v.retour ?? '';
+        vue.innerHTML = monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection: { ...selection, colonie: v.colonie }, avis: retour + avis + consigne });
+        if (v.menu) vue.insertAdjacentHTML('beforeend', menuDePartie(bouton(v.menu, dessins), dessins, 'lieu'));
         taille?.observe(vue.querySelector('.ecran-plein')!);
         return poserLaVue(vue, 720);
       }

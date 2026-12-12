@@ -57,6 +57,9 @@
 .combat-ecran > .main:empty:has(+ .attente-du-tour:not(:empty)) { display: none; }
 
 .attente-du-tour .socle-du-tour > .fond { align-items: center; }
+@media (min-width: 960px) {
+  .attente-du-tour [data-zone="combat.actif"] { grid-column: 2; }
+}
 .attente-du-tour .actions-du-tour { text-align: center; font-style: italic; }
 
 /* La fenêtre du bas du kit, dans la grille du plateau. Les longues listes d'options défilent

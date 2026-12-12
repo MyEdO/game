@@ -3,7 +3,7 @@ import type { CalqueAffiche } from '../../src/hote/editeur';
 import { ancrerLeCadre, CADRES, echelleDeLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
-import { rondsDuZoom } from '../kit/kit';
+import { rond, rondsDuZoom } from '../kit/kit';
 
 /** Le cadre du plan en pixels d'écran, après l'ancrage du lieu. */
 export function planDeLEditeur() {
@@ -54,7 +54,7 @@ export function brancherLePointeur(champ: HTMLElement, pointDe: (ev: MouseEvent)
     jouer({ edition: { geste: 'relache', point } });
   };
   const appui = (ev: PointerEvent) => {
-    if (ev.button !== 0 || tenue) return;
+    if (ev.button !== 0 || tenue || champ.classList.contains('main-active')) return;
     ev.preventDefault();
     const point = pointDe(ev);
     if (!point) return;
@@ -84,7 +84,17 @@ export function brancherLePointeur(champ: HTMLElement, pointDe: (ev: MouseEvent)
  *  La molette zoome sous le pointeur et les ronds autour du centre du plan. */
 export function monterLeZoom(surface: HTMLElement, champ: HTMLElement, dessins: DessinsDeLHote, bornes: { loin: number; pres: number }, poser: (k: number) => void) {
   const ronds = { zoomAvant: dessins.icone('interface/zoom-avant'), zoomArriere: dessins.icone('interface/zoom-arriere') };
-  surface.insertAdjacentHTML('beforeend', rondsDuZoom(ronds));
+  const boutons = [1];
+  const main = rond(dessins.icone('objet/main'), 'Déplacer le plan', 'data-main-du-plan aria-pressed="false"', 'moyen');
+  surface.insertAdjacentHTML('beforeend', main + rondsDuZoom(ronds));
+  const commande = surface.querySelector<HTMLButtonElement>('[data-main-du-plan]')!;
+  commande.addEventListener('click', () => {
+    const active = champ.classList.toggle('main-active');
+    commande.setAttribute('aria-pressed', String(active));
+    commande.classList.toggle('arme', active);
+    if (active) boutons.push(0);
+    else boutons.pop();
+  });
   const zoom = zoomDuChamp(champ, { bornes, poser, ronds });
   const emplacement = () => {
     if (!surface.closest('.edition-complete')) return planDeLEditeur();
@@ -106,10 +116,10 @@ export function monterLeZoom(surface: HTMLElement, champ: HTMLElement, dessins: 
   };
   surface.addEventListener('click', cliquer);
   champ.addEventListener('pointerdown', (ev) => {
-    if (ev.button === 1) ev.preventDefault();
+    if (boutons.includes(ev.button)) ev.preventDefault();
   });
   reconnaitreLesGestes(champ, {
-    boutons: [1],
+    boutons,
     glisser(dx, dy) {
       champ.scrollLeft -= dx;
       champ.scrollTop -= dy;

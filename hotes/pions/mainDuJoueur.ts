@@ -57,6 +57,10 @@ export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDe
   }
   const fenetre = fenetreADessiner(etat);
   const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
+  // Pendant une défense au tour adverse, la barre fermée ne fournit que la fin de tour indisponible.
+  if (projection.combat?.actif?.camp === 'ennemi' && projection.combat.offres === null && projection.jets.some((j) => j.flux === 'defense')) {
+    zones['combat.offres'] = [];
+  }
   const tour = !fenetre && !panneau && projection.combat?.barre.forme === 'ouverte';
   main.innerHTML = avis + monterLeGabarit(tour ? 'combat' : 'fenetreDeCombat', zones, dessins);
   return zones['fenetre.corps'].flatMap((e) => e.type === 'jet' && e.combattant ? [e.combattant] : []);

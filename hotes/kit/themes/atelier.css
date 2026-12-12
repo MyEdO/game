@@ -86,6 +86,7 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0
 .dialogues .dialogue > [role="status"] { max-height: 25vh; overflow-y: auto; overflow-wrap: anywhere; padding: 8px 16px; }
 .dialogues .dialogue > .repli { margin: 0 16px 8px; }
 .dialogues .dialogue { width: min(760px, 100%); }
+.dialogues .mes-pnj { overflow-wrap: anywhere; }
 .dialogues .rencontre + .rencontre { margin-top: 12px; }
 .dialogues .compte-de-la-selection { align-self: center; color: var(--encre-2); }
 .dialogues .qui { display: flex; flex-direction: column; min-width: 0; flex: 1 1 200px; }

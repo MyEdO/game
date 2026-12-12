@@ -69,3 +69,8 @@
 @media (min-width:900px) {
   .commerce .socle-compagnie .portrait { width:64px; height:82px; }
 }
+.commerce .transfert-du-lot { border-top:1px solid var(--trait-encre); padding-top:8px; }
+.commerce .transfert-du-lot form { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.commerce .transfert-du-lot .plaque { width:100%; }
+.commerce .ligne-de-liste { height:auto; min-height:36px; white-space:normal; padding-block:4px; }
+.commerce .ligne-de-liste > .n { overflow-wrap:anywhere; }

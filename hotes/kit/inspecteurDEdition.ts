@@ -7,7 +7,7 @@ import { filet } from './listes';
 import { colonne } from './pages';
 import { segments } from './saisies';
 import { glose, ligne, rubrique, sousTitre, titre } from './textes';
-import { logiqueDuVoletDeCarte } from './voletsDEdition';
+import { listeDuVolet, logiqueDuVoletDeCarte } from './voletsDEdition';
 
 type Propriete = ZonesDeLEditeur['editeur.inspecteur'][number];
 const edition = (b: Bouton) => ('edition' in b.jeu ? b.jeu.edition : undefined);
@@ -61,7 +61,7 @@ function propriete(e: Propriete, d: DessinsDeLHote): string {
 }
 
 /** Chaque ligne ouvre la liste et les commandes de sa famille de porteurs, sans modifier leur ordre. */
-function logique(els: ZonesDeLEditeur['editeur.logique'], d: DessinsDeLHote): string {
+function logique(els: ZonesDeLEditeur['editeur.logique'], d: DessinsDeLHote, registres = false): string {
   let resultat = '';
   for (let i = 0; i < els.length; i++) {
     const e = els[i];
@@ -71,7 +71,8 @@ function logique(els: ZonesDeLEditeur['editeur.logique'], d: DessinsDeLHote): st
     }
     const debut = i + 1;
     while (i + 1 < els.length && els[i + 1].type !== 'ligne') i++;
-    const suite = els.slice(debut, i + 1).map((x) => propriete(x, d)).join('');
+    const suite = els.slice(debut, i + 1).map((x) =>
+      registres && x.type === 'liste' ? listeDuVolet(x, d) : propriete(x, d)).join('');
     const intitule = `<span data-element="ligne" data-id="${esc(e.id)}">${esc(e.texte)}</span>`;
     resultat += suite ? section(e.id, intitule, suite) : `<div class="sans-renvoi">${intitule}</div>`;
   }
@@ -165,7 +166,7 @@ function proprietesDuPersonnage(els: Propriete[], d: DessinsDeLHote) {
   return { champs, pied };
 }
 
-export function inspecteurDEdition(zones: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, routes: readonly Route[] = []): string {
+export function inspecteurDEdition(zones: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, routes: readonly Route[] = [], sansPlan = false): string {
   const options = zones['editeur.options'] ?? [];
   const inspecteur = zones['editeur.inspecteur'] ?? [];
   const plan = zones['editeur.carte']?.[0];
@@ -197,6 +198,14 @@ export function inspecteurDEdition(zones: Partial<ZonesDeLEditeur>, d: DessinsDe
   const champs = personnage ? personnage.champs : lieu && plan
     ? proprietesDuLieu(inspecteur, d, routesDuLieu(plan, lieu, zones['editeur.logique'] ?? [], routes))
     : inspecteur.map((e) => propriete(e, d)).join('');
+  if (sansPlan) {
+    const panneau = (nom: string, enTete: string, contenu: string) =>
+      `<section class="${nom}">${colonne({ tete: enTete, corps: contenu, liste: true })}</section>`;
+    const registres = renvois.length ? panneau('registres', titre({ texte: 'Registres' }) + filet(), logique(renvois, d, true)) : '';
+    const fiche = panneau('fiche-du-document', tete, dessinerLesElements(zones['editeur.pointee'] ?? [], d) + champs);
+    const bilan = panneau('bilan-du-document', titre({ texte: 'Validation' }) + filet(), validation(controle, d));
+    return `<div class="inspecteur-d-edition contenu-du-document">${registres}${fiche}${bilan}</div>`;
+  }
   const corps = options.map((e) => propriete(e, d)).join('')
     + (options.length && champs ? section('proprietes', 'Propriétés', champs) : champs)
     + ((lieu || personnage) && renvois.length ? section('logique', carte ? 'Logique de la carte' : 'Logique de la scène', logique(renvois, d)) : annexes('logique', carte ? 'Logique de la carte' : 'Logique de la scène', logique(renvois, d)))

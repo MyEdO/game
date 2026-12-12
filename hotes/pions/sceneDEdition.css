@@ -5,19 +5,32 @@
 }
 .champ-de-la-scene.glisse { cursor: grabbing; }
 .champ-de-la-scene > .cadre-de-la-scene { grid-area: 2 / 2; position: relative; }
-:is(.surface-de-l-ecran, .carte-d-edition) > .ronds-du-zoom {
+:is(.surface-de-l-ecran, .carte-d-edition) > :is(.ronds-du-zoom, [data-main-du-plan]) {
   position: absolute;
   left: calc(var(--droite-du-plan) - 8px); top: calc(var(--bas-du-plan) - 8px);
   transform: translate(-100%, -100%);
 }
 /* Le voile d'ambiance couvre toute la scène. Les gestes doivent atteindre la case levée ou le décor dessous. */
 .champ-de-la-scene .plateau-sol :is(.ambiance, .lueur) { pointer-events: none; }
+.champ-de-la-scene [data-repere] > text { font-size: 14px; paint-order: stroke; stroke: #15131a; stroke-width: 3px; stroke-linejoin: round; }
+.champ-de-la-scene [data-repere] .figurine { overflow: visible; }
+.champ-de-la-scene:not(.main-active) [data-case-pion] .figurine :is(.corps, .socle) { pointer-events: visiblePainted; }
+.champ-de-la-scene [data-repere] .halo { fill: transparent; }
+.champ-de-la-scene [data-repere][data-choisi] .halo { fill: #ffe2a668; }
+@media (max-width: 700px) {
+  .champ-de-la-scene [data-repere] > text { font-size: 19px; }
+}
 .champ-de-la-scene.plan-de-scene {
   background: #22291c;
   cursor: crosshair;
 }
 .plan-de-scene.glisse { cursor: grabbing; }
-.surface-de-l-ecran > .plan-de-scene ~ .ronds-du-zoom {
+.surface-de-l-ecran > .plan-de-scene ~ :is(.ronds-du-zoom, [data-main-du-plan]) {
   inset: auto 8px 8px auto;
   transform: none;
 }
+
+.edition :is(.champ-de-la-scene, .champ-de-la-carte) { touch-action: none; }
+.edition [data-main-du-plan] { translate: 0 -104px; }
+.edition .main-active:not(.glisse) { cursor: grab; }
+.edition .main-active [data-pinceau] { display: none; }

@@ -210,7 +210,7 @@ import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import { ErreurDeGeste, valider } from './partie';
-import { terrainDeLaScene, type TerrainEnVue } from './projection';
+import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
 
 /**
  * L'éditeur de carte (#3508) est un état du pont, qu'aucune partie ne touche : la session d'édition du noyau
@@ -2545,6 +2545,23 @@ function validation(s: SessionDEdition): (Ligne | Bouton)[] {
     ]),
     ...(ws.length > AVERTISSEMENTS_MONTRES ? [ligne('validation/reste', t('ecran.editeur.validation.reste', { n: ws.length - AVERTISSEMENTS_MONTRES }))] : []),
   ];
+}
+
+/** Les personnages dessinables de la couche de placement, par id d’entité. MyEdO/game#5236 */
+export function pionsDuPlacement(s: SessionDEdition) {
+  const scene = sceneEditee(s);
+  const narratif = projetEdite(s).narratif;
+  const pions = new Map<string, { apparence: ReturnType<typeof apparenceDuCombattant>; camp: 'heros' | 'ennemi' }>();
+  for (const e of scene.entities) {
+    if (e.kind !== 'personnage' || (e.z ?? 0) !== s.z) continue;
+    const fiche = ficheEditee(e, narratif, s.catalogue);
+    if (!fiche) continue;
+    const apparence = apparenceDuCombattant(fiche, s.catalogue);
+    if (!apparence.forme && !apparence.portee) continue;
+    const allie = scene.encounters.some((r) => r.members?.some((m) => m.entityId.id === e.id && m.side === 'allie'));
+    pions.set(e.id, { apparence, camp: allie ? 'heros' : 'ennemi' });
+  }
+  return pions;
 }
 
 /** Les repères de la couche éditée de la session `s` : ses entités, puis ses entrées. */

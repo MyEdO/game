@@ -58,6 +58,12 @@ async function partie(graine, preparer, jouer) {
   }
 }
 
+async function capture(page, nom) {
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: resolve(racine, `recette-${nom}.jpg`), quality: 92, animations: 'disabled' })
+}
+
 async function largeurDeLaVue(page, commande) {
   for (const [width, height] of [[320, 568], [390, 820], [568, 320], [1280, 720]]) {
     await page.setViewportSize({ width, height })
@@ -73,6 +79,7 @@ async function fondation(page, clic) {
   const membres = '.vue [data-entite][data-id^="heros/"]'
   await largeurDeLaVue(page, '[data-geste="bataille"]')
   await largeurDeLaVue(page, '.choix-du-chef [data-geste="composer"]')
+  await capture(page, 'fondation')
   await clic('[data-geste="composer"]')
   assert.equal(await page.locator(membres).count(), MEMBRES_POUR_LIVRER)
   await page.setViewportSize({ width: 320, height: 568 })
@@ -81,6 +88,7 @@ async function fondation(page, clic) {
   await clic('.vue [popovertarget="menu-de-partie"]:not([popovertargetaction])')
   await clic('#menu-de-partie [data-id="sauvegardes"]')
   await largeurDeLaVue(page, '[data-id="sauvegarder/2"]')
+  await capture(page, 'sauvegardes')
   await clic('[data-id="sauvegarder/2"]')
   assert.match(await page.getByRole('status').innerText(), /sauvegardée/)
   await clic('[data-id="fermer"]')
@@ -108,15 +116,24 @@ async function fondation(page, clic) {
   assert.equal(await effectif('ennemi'), adversaires)
   const fin = '.main .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]'
   for (let n = 0; n < 20 && await page.locator('.combat').isVisible(); n++) {
-    await clic('.combat [popovertarget="menu-du-combat"]:not([popovertargetaction])')
-    await clic('#menu-du-combat [data-v="0"]')
+    if (!await page.locator(fin).isVisible()) {
+      await clic('.combat [popovertarget="menu-du-combat"]:not([popovertargetaction])')
+      if (await page.locator(fin).isVisible()) await clic('#menu-du-combat [popovertargetaction="hide"]')
+      else {
+        const debut = performance.now()
+        await clic('#menu-du-combat [data-v="0"]')
+        console.log('Passer :', Math.round(performance.now() - debut), 'ms')
+      }
+    }
     if (await page.locator('.combat').isVisible()) await clic('.main [data-zone^="fenetre."] .plaque.armee[data-jeu], ' + fin)
   }
   assert.equal(await page.locator('.combat').isVisible(), false, 'la bataille reste ouverte')
   await clic('[data-a="onglet"][data-k="bande"]')
   assert.ok(await page.locator('.membre').count())
+  await capture(page, 'bande')
   await clic('.membre')
   await largeurDeLaVue(page, '[data-zone="fiche.gestes"] [data-id="fermer"]')
+  await capture(page, 'fiche')
   await clic('[data-zone="fiche.gestes"] [data-id="fermer"]')
   await clic('[data-a="onglet"][data-k="bande"]')
   await clic('[data-id="recruter"]')
@@ -131,11 +148,16 @@ async function interlude(page, clic) {
     await clic('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee')
   }
   await clic('[data-id^="repit/achats/"]')
+  await capture(page, 'marchand')
   await clic('[data-zone="fenetre.gestes"] [data-id^="fenetreFermer"]')
   await clic(avancer)
   await page.locator('.carte[data-membre-du-lieu]').nth(1).click()
   await clic('[data-service="banque"]')
+  await clic('.interlude [popovertarget="menu-de-partie"]:not([popovertargetaction])')
+  await clic('#menu-de-partie [data-id="sauvegardes"]')
+  await clic('[data-id="fermer"]')
   const depot = await page.locator('form[data-id^="depot/"]').getAttribute('data-id')
+  await capture(page, 'banque')
   await clic('.visiteur [data-id^="fiche/"]')
   await clic('[data-zone="fiche.gestes"] [data-id="fermer"]')
   assert.equal(await page.locator('form[data-id^="depot/"]').getAttribute('data-id'), depot)
@@ -149,6 +171,7 @@ async function interlude(page, clic) {
   for (const [width, height] of [[1280, 720], [1707, 780], [390, 820]]) {
     await page.setViewportSize({ width, height })
     await page.evaluate(() => document.fonts.ready)
+    if (width !== 1707) await capture(page, width === 390 ? 'activites-mobile' : 'activites')
     assert.equal(await page.locator('.interlude .lieu').evaluate((el) => el.scrollWidth - el.clientWidth), 0, 'débordement du lieu à ' + width)
   }
   await clic(avancer)
@@ -171,6 +194,7 @@ async function defenseEnPaysage(page, clic) {
   for (const [width, height] of [[390, 820], [1280, 720]]) {
     await page.setViewportSize({ width, height })
     await page.evaluate(() => document.fonts.ready)
+    await capture(page, width === 390 ? 'preparation-mobile' : 'preparation')
     const cadre = await rangs.first().boundingBox()
     assert.ok(cadre && cadre.x >= 0 && cadre.x + cadre.width <= width)
   }
@@ -183,18 +207,35 @@ async function defenseEnPaysage(page, clic) {
   const jet = page.locator('.main .fenetre-du-tour')
   // Un round commence par un choix collectif avant les tours individuels.
   const suite = page.locator('.main [data-zone="fenetre.gestes"] .plaque.armee:enabled, .main [data-id="fin-de-tour"]:enabled').first()
+  let tour = false
   for (let n = 0; n < 60; n++) {
     await suite.waitFor()
     if (await jet.count()) break
+    if (!tour && await page.locator('.main .socle-du-tour').isVisible()) {
+      assert.ok(await page.locator('.main [data-id="fin-de-tour"]:enabled').isVisible())
+      await capture(page, 'combat')
+      await page.setViewportSize({ width: 390, height: 820 })
+      await capture(page, 'combat-mobile')
+      await page.setViewportSize({ width: 1280, height: 720 })
+      tour = true
+    }
     await suite.click()
   }
+  assert.ok(tour, 'aucun tour de héros')
   await jet.waitFor()
+  assert.ok(await page.locator('.pion.actif.camp-ennemi').isVisible())
+  assert.equal(await jet.locator('#fin').count(), 0, 'la fin du tour adverse reste proposée en défense')
+  await capture(page, 'defense')
+  await page.setViewportSize({ width: 390, height: 820 })
+  assert.ok(await page.locator('.ordre .heros.au-jet .mesure-des-blessures').first().isVisible())
+  await capture(page, 'defense-mobile')
   await page.setViewportSize({ width: 667, height: 320 })
   const geste = jet.locator('[data-zone="fenetre.gestes"] .plaque.armee:enabled').first()
   await geste.scrollIntoViewIfNeeded()
   const b = await geste.boundingBox()
   assert.ok(b && b.y >= 0 && b.y + b.height <= 320, 'geste de défense inaccessible en paysage')
   await geste.click({ trial: true })
+  await capture(page, 'defense-paysage')
 }
 
 try {

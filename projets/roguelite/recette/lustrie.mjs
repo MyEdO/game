@@ -1,7 +1,7 @@
 // Une expédition par les commandes du jeu publié. MyEdO/game#6497, #5236
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { CAPTURES, erreurs, lancer, page, polices } from './commun.mjs';
+import { CAPTURES, erreurs, lancer, page, polices, stockage } from './commun.mjs';
 
 const navigateur = await lancer();
 try {
@@ -93,9 +93,32 @@ try {
   };
   const objectif = () => p.locator('h1').first().textContent();
   try {
+    await p.locator('[data-graine]').fill('65536');
+    await clic('[data-colonie=fonder]');
+    assert.equal(await p.locator('[data-graine]:invalid').inputValue(), '65536');
     await fonder(7);
     await avancer('.interlude');
     await capture('semaine');
+    await clic('.interlude [popovertarget="menu-de-partie"]');
+    await clic('#menu-de-partie [data-id=sauvegardes]');
+    await clic('[data-id="sauvegarder/1"]');
+    await clic('[data-id=fermer]');
+    await p.locator('.interlude .ecran-plein').waitFor();
+    // Récupérer la sauvegarde manuelle depuis l'accueil, même sans la partie automatique.
+    const cle = 'wfrp4.save.lustrie.1';
+    const manuelle = (await stockage(p))[cle];
+    assert.ok(manuelle);
+    const reprise = await page(navigateur, [390, 844], { [cle]: manuelle }, '[data-graine]', 'recette.html');
+    try {
+      await reprise.click('[popovertarget="menu-de-partie"]');
+      await reprise.click('#menu-de-partie [data-id=sauvegardes]');
+      assert.equal(await reprise.locator('[data-id^="sauvegarder/"]').count(), 0);
+      await reprise.click('[data-id="charger/1"]');
+      await reprise.click('.interlude [popovertarget="menu-de-partie"]');
+      await reprise.click('#menu-de-partie [data-colonie=carte]');
+      await reprise.click('.tableau-colonie [data-colonie=jeu]');
+      await reprise.locator('.interlude .ecran-plein').waitFor();
+    } finally { await reprise.context().close(); }
     await avancer();
     await capture('comptoir');
     await clic('[popovertarget="menu-de-partie"]');
@@ -104,6 +127,12 @@ try {
     await clic('[data-colonie=carte]');
     assert.equal(await p.locator('[data-lieu-cotier]').count(), 14);
     await capture('carte');
+    await clic('[data-lieu-cotier="pyramides-des-lianes"]');
+    await clic('.tableau-colonie [data-colonie=journal]');
+    await clic('.tableau-colonie [data-colonie=jeu]');
+    assert.ok(await p.locator('[data-commande^="depart/"]:enabled').count());
+    await p.keyboard.press('Escape');
+    await p.locator('.tableau-colonie [data-colonie=carte]').first().waitFor();
     await partir('pyramides-des-lianes');
     await avancer();
     await commande('entrerAuSite');

@@ -78,3 +78,8 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
 .joueur-de-campagne > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .joueur-de-campagne > header .glose { color: var(--ivoire); flex: 1 1 260px; }
 .joueur-de-campagne:has(.ecran-plein) > header { display: none; }
+.outils-du-joueur { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.outils-du-joueur .coin-de-partie { position: static; }
+.registre-du-joueur { width: min(660px, 100%); margin: 20px auto; }
+.registre-du-joueur .gestes { margin-bottom: 12px; }
+.registre-du-joueur .segments { max-width: 100%; flex-wrap: wrap; }

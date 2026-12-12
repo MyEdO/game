@@ -31,7 +31,7 @@ const erreurs = [];
 const lancer = () => lancerLeNavigateurEpingle({ env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('./polices.conf', import.meta.url)) } });
 
 /** Le stockage local de la page `p`, entrée par entrée (`{ clé: valeur }`). */
-async function stockage(p) {
+export async function stockage(p) {
   const { origins } = await p.context().storageState();
   return Object.fromEntries((origins.find((o) => o.origin === BASE)?.localStorage ?? []).map(({ name, value }) => [name, value]));
 }

@@ -90,6 +90,22 @@ describe('l’éditeur du plateau des pions (#6548)', () => {
     expect(racine.childElementCount).toBe(0);
   });
 
+  it('au placement une fiche absente garde son repère nommé et le départ reste distinct', () => {
+    const plateau = scenes();
+    plateau[0].entities.push(
+      { id: 'brouillon', kind: 'personnage', label: 'Inconnu', pos: { x: 1, y: 1 } },
+      { id: 'depart', kind: 'heroStart', pos: { x: 2, y: 3 } },
+    );
+    const depart = ouvrirLEdition({ scenes: plateau, narratif: emptyNarratif() } as ProjetDEdition,
+      { duDepot: false, placementDePersonnages: true }, CATALOGUE);
+    const { racine } = monte(depart);
+    const repere = racine.querySelector('[data-repere="brouillon"]')!;
+    expect(repere.querySelector('circle')).not.toBeNull();
+    expect(repere.querySelector('text')?.textContent).toBe('Inconnu');
+    expect(repere.querySelector('.figurine')).toBeNull();
+    expect(racine.querySelector('[data-repere="depart"] > circle')).not.toBeNull();
+  });
+
   it('l’appui sur une case levée y pose l’entité, et son repère se dessine à sa place', () => {
     const { racine, derniere, pointer } = monte(editer(ouverte(), { geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: FICHE } }));
     const caseLevee = racine.querySelector('.case[data-cle="2,1"]')!;

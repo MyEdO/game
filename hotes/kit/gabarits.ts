@@ -251,6 +251,8 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   const titres = t ? titre.map((e) => (t.au === 'issue'
     ? issueAuxPlaces(esc(e.nom), { suite: lignesDe(e).join(separateur()), geste: sousLaBanniere ? fin : '' })
     : cartoucheAuTitre(cartoucheDuTitre(e, t.icone, d)))) : [];
+  const sansPlan = nom === 'edition' && o.plan && lues['editeur.fichier']?.some((b) =>
+    b.presse && 'edition' in b.jeu && b.jeu.edition.geste === 'document' && ['narratif', 'projet'].includes(b.jeu.edition.document));
   const cadres = g.cadres.flatMap((c) => {
     if ('places' in c) {
       return aPlaces ? [fenetreDuBas(esc(c.ruban), Object.fromEntries(Object.entries(c.places).map(([p, x]) => [p, placeDuGabarit(x, zone(x.zone), d)])), [])] : [];
@@ -258,6 +260,13 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
     if (nom === 'edition' && o.plan) {
       const poser = (contenu: string, axes: string, classe: string) =>
         `<div class="place-cadre ${classe}" ${place(CADRES[c.role])} data-extension="${axes}">${contenu}</div>`;
+      if (sansPlan && c.role !== 'barre-d-outils') {
+        if (c.role !== 'inspecteur') return [];
+        const [x, , largeur] = CADRES['barre-d-outils'];
+        const [, y, , hauteur] = CADRES.inspecteur;
+        const contenu = cadre(inspecteurDEdition(lues, d, [], true), { classe: 'pan edition-inspecteur', fond: 'parchemin' });
+        return [`<div class="place-cadre document-sans-plan" ${place([x, y, largeur, hauteur])} data-extension="xy">${contenu}</div>`];
+      }
       switch (c.role) {
         case 'barre-d-outils':
           return [poser(cadre(barreDEdition(lues, d), { classe: 'pan edition-barre-d-outils', fond: c.fond }), 'x', '')];

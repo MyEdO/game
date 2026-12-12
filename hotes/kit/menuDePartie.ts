@@ -2,9 +2,15 @@
 import type { DessinsDeLHote } from './elements';
 import { cadre, plaque, rond } from './kit';
 
-export function menuDePartie(contenu: string, dessins: Pick<DessinsDeLHote, 'icone'>, id: 'menu-de-partie' | 'menu-du-combat' = 'menu-de-partie'): string {
-  const ouvrir = rond(dessins.icone('interface/reglages'), 'Menu de la partie', `popovertarget="${id}"`);
+/** Dans un lieu, l’accès est rangé au fil des services, loin du bouton de fiche du visiteur. */
+export const ACCES_AU_MENU_DU_LIEU = plaque('Menu de la partie', 'popovertarget="menu-de-partie"', { taille: 'petite' });
+
+export function menuDePartie(contenu: string, dessins: Pick<DessinsDeLHote, 'icone'>, emplacement: 'coin' | 'lieu' | 'combat' = 'coin'): string {
+  const id = emplacement === 'combat' ? 'menu-du-combat' : 'menu-de-partie';
   const retour = plaque('Reprendre', `popovertarget="${id}" popovertargetaction="hide" autofocus`, { armee: true });
   const choix = cadre(`<div class="choix-de-partie">${retour}${contenu}</div>`, { ruban: 'Menu de la partie', fond: 'bois' });
-  return `<div class="coin-de-partie">${ouvrir}<div popover class="menu-de-partie" id="${id}" aria-label="Menu de la partie">${choix}</div></div>`;
+  const menu = `<div popover class="menu-de-partie" id="${id}" aria-label="Menu de la partie">${choix}</div>`;
+  if (emplacement === 'lieu') return menu;
+  const ouvrir = rond(dessins.icone('interface/reglages'), 'Menu de la partie', `popovertarget="${id}"`);
+  return `<div class="coin-de-partie">${ouvrir}${menu}</div>`;
 }

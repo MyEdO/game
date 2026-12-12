@@ -1,6 +1,6 @@
 /** La halle, le port et l'échoppe sur la scène commune de lieu. MyEdO/game#4411, #5236, #6506 */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import { halle } from './halle';
+import { contexteDuMarche, halle } from './halle';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
 import { carteDeLEntite, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { cadre, esc, retour } from './kit';
@@ -56,18 +56,6 @@ export function suiteDuCommerce(z: ZonesDeLEcran, d: DessinsDeLHote, disposition
   return `<div class="place-cadre marchandage decision-commerciale" ${place(CADRES.fenetre)}>${cadre(contenu, {
     ruban: titre, fond: 'parchemin', classe: 'pan',
   })}</div>`;
-}
-
-/** Le dernier devis affiché, conservé pendant les jets. Aucune estimation n’est recalculée par le dessin. */
-export function contexteDuMarche(z: ZonesDeLEcran, choix: string) {
-  const corps = z['fenetre.corps'];
-  const vente = choix === 'vente' || choix.startsWith('lot/');
-  const lot = corps.find((e) => e.type === 'entite' && (vente
-    ? choix === 'vente' ? e.id.startsWith('lot/') : e.id === choix
-    : e.id.startsWith('offre/') && e.elements.some((x) => x.id === 'acheter' && x.type === 'bouton' && x.presse)));
-  if (lot?.type !== 'entite') return {};
-  const devis = lot.elements.find((e) => e.id === 'estimation');
-  return { lot: lot.nom, estimation: devis?.type === 'puce' && devis.valeur ? devis.libelle + ' ' + devis.valeur : undefined };
 }
 
 export function repriseDuMarche(bas: string) {

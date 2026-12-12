@@ -38,6 +38,14 @@ Dans Chroniques et Ubersreik, ouvrir la fiche d’un lieu depuis la carte ou le 
 
 La propriété facultative `joueur` apporte le contenu de la partie. Chaque projet conserve sa propre sauvegarde joueur. Reprendre cette partie pour retrouver le groupe et ses activités. Les possibilités de fondation et de développement dépendent du lieu et des ressources du groupe.
 
+Dans le menu de la partie, **Registres du groupe** affiche les lieux, les colonies et les entreprises dans leur état actuel pour ce groupe. **Reprendre** revient à l’activité en cours. **Sauvegardes** permet de conserver plusieurs étapes de la partie. Pour retrouver le monde observé, choisir **Retour à la carte**.
+
+### Reprendre en Lustrie
+
+Depuis l’accueil, ouvrir le menu de la partie puis **Sauvegardes** pour charger un emplacement manuel, même en l’absence de sauvegarde automatique. Pendant l’interlude, ouvrir le menu depuis le lieu. Les vues de la colonie, de la carte et du journal permettent de consulter la situation sans terminer l’activité en cours.
+
+Dans la halle, sélectionner **Vendre** puis le lot de son porteur. Vérifier la quantité et l’estimation avant de négocier. Le transfert à un autre porteur et la vente à prix réduit ont leurs propres commandes.
+
 ## Ajouter une vue
 
 1. Choisir la famille de page et fournir ses données, ses libellés, ses conditions de refus et ses actions. Dans une aventure, chaque emplacement composé attend une pièce opaque. Seul l’hôte en produit le rendu.
@@ -59,10 +67,11 @@ Les deux campagnes démarrent en observation, sans groupe joueur (#5993). Les op
 Depuis la racine, avec les dépendances et Chromium de Playwright installés, lancer `node scripts/recette/kit-commun.mjs`. La commande construit les cinq projets puis joue les parcours suivants.
 
 - Échec de chargement du module et reprise au clavier ou au clic sur les cinq projets web et la page historique à 320 px.
-- [Éditeur](../6789/README.md) sur La Diligence, avec sept captures dans `dist/recette-editeur/`.
+- [Éditeur](../6789/README.md) sur La Diligence, avec les documents narratifs et les réglages du projet dans `dist/recette-editeur/`.
 - Atelier avec les deux thèmes, fiche courte et fiche longue dans `dist/impression-atelier/<thème>/`. Les deux thèmes partagent la charte imprimée.
-- Deux tours de chaque campagne avec les workers réels, journal, registres et commandes sur mobile.
-- [Malepierre](../5742/README.md) avec fondation, sauvegardes, bataille et interlude.
+- Placement et retrait d’un PNJ dans une rencontre, puis retour à l’Atelier, à 1280 et 390 px. Les captures sont dans `dist/recette-placement/`.
+- Deux tours de chaque campagne avec les workers réels, journal, registres, sauvegardes du joueur et commandes sur mobile. Les captures sont dans `dist/chroniques/` et `dist/ubersreik/`.
+- [Malepierre](../5742/README.md) avec fondation, sauvegardes, bataille et interlude. Les captures sont dans `dist/malepierre/`.
 - Colonie de Lustrie sur le scénario de contrôle du noyau, avec achat de bois et fondation d’une entreprise.
 - Lustrie avec interlude, départ, reprise dans les ruines, fouille, marché et retour au comptoir.
 - Les six recettes de Grisefosse avec comparaison aux étalons dans le parcours images.

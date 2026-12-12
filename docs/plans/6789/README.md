@@ -6,7 +6,7 @@ Décision visuelle en attente de Clément. Les captures viennent de Chromium. L�
 
 ## Éditeur de campagne
 
-Avec les dépendances du dépôt et le Chromium de Playwright installés, lancer `node scripts/recette/editeur-campagne.mjs` depuis la racine. Le script monte le module web sur La Diligence et produit sept captures dans `dist/recette-editeur/`.
+Avec les dépendances du dépôt et le Chromium de Playwright installés, lancer `node scripts/recette/editeur-campagne.mjs` depuis la racine. Le script monte le module web sur La Diligence et produit douze captures dans `dist/recette-editeur/`. Les onglets Narratif et Réglages du projet utilisent le centre de l’écran pour le document et sa validation. Sur le plan, activer la main pour déplacer la vue sans modifier la scène.
 
 Les quatre paires ci-dessous comparent la maquette et le rendu interactif à 1280 × 720. La colonne de gauche reprend les PNG de `dist/maquettes-systeme/png/`, réduits de 1920 × 1080 et convertis en JPEG après vérification des empreintes du [registre de validation](../../../hotes/godot/cibles/validees.json). [La première proposition](https://github.com/MyEdO/game/tree/b39f84b892169f3bf38fff843e9f62d612667367/docs/plans/6789) montrait une arène isométrique vide.
 
@@ -29,10 +29,10 @@ Le parcours sélectionne une porte, ouvre l’onglet Outil, choisit les pavés, 
 
 ## Rencontre dans l’Atelier
 
-À 1280 × 720, la surface du plateau passait à 0 × 0. Le gabarit d’édition cadre désormais la scène derrière les panneaux. Le clic de contrôle en (608, 355) pose Greta sur la case (0, 3). Le cadre de droite permet de changer de camp et de retirer le pion. Pour changer de plateau, il faut d’abord retirer les participants. Sur téléphone, les commandes défilent sous le plan.
+À 1280 × 720, la surface du plateau passait à 0 × 0. Le gabarit d’édition cadre désormais la scène derrière les panneaux. Après la construction de l’Atelier, `node scripts/recette/placement-atelier.mjs` pose Greta sur la case (4, 4), vérifie son socle et son changement de camp, puis la retire. Un personnage sans fiche conserve un repère nommé. Le cadre de droite permet de changer de camp et de retirer le pion. Pour changer de plateau, il faut d’abord retirer les participants. Sur téléphone, les commandes défilent sous le plan.
 
 | Avant placement | Après placement |
 | --- | --- |
 | ![Ancien écran sans plateau utilisable](avant-1280.png) | ![Placement d’un PNJ dans une rencontre](apres-1280.jpg) |
 
-[Voir le placement à 390 × 820](apres-390.jpg)
+[Voir le placement à 390 × 844](apres-390.jpg)

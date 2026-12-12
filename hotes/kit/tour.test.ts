@@ -45,6 +45,20 @@ describe('la fenêtre de combat du kit', () => {
     expect(actif.querySelector('.mesure')).not.toBeNull();
   });
 
+  it('conserve les enjeux du premier jet au centre quand la droite porte un opposant', () => {
+    const poste = { nom: 'Marchandage', enjeux: [{ genre: 'reussite' as const, titre: 'Réussite', effet: 'Le prix baisse' }] };
+    const adverse: Jet = { ...jet, id: 'adverse', combattant: 'kurt', qui: 'Kurt' };
+    const page = poser(fenetreDeCombat({ ...zones, 'fenetre.corps': [{ ...jet, poste }, adverse] }, dessins));
+    expect(page.querySelector('[data-place="fenetre/centre"] .enjeu-du-jet')?.textContent).toContain('Le prix baisse');
+    expect(page.querySelector('[data-place="fenetre/droite"] [data-portrait="kurt"]')).not.toBeNull();
+    expect(page.querySelectorAll('.enjeu-du-jet')).toHaveLength(1);
+  });
+
+  it('ne donne pas de jauge fictive au tour d’une structure sans Blessures', () => {
+    const page = poser(attenteDuTour({ nom: 'Structure', portrait: '', pv: 0, max: 0, annonce: 'Tour adverse', attente: dessins.icone('interface/attendre'), fin: 'Fin du tour' }));
+    expect(page.querySelector('.mesure-des-blessures')).toBeNull();
+  });
+
   it('porte chaque jet du duel dans son camp, les réglages au centre et les gestes jouables au pied', () => {
     const adverse: Jet = { ...jet, id: 'defense', combattant: 'kurt', qui: 'Kurt', resultat: '05' };
     const page = poser(monterLeGabarit('fenetreDeCombat', { ...zones, 'fenetre.corps': [jet, adverse] }, dessins));
@@ -80,7 +94,7 @@ describe('la fenêtre de combat du kit', () => {
   it('le pas adverse affiche le combattant et ses blessures sans aucun geste actif', () => {
     const page = poser(attenteDuTour({ nom: 'Orc', portrait: dessins.portrait('orc'), pv: 3, max: 14, annonce: 'Tour adverse', attente: dessins.icone('interface/attendre'), fin: 'Fin du tour' }));
     expect(page.querySelector('[data-portrait="orc"]')).not.toBeNull();
-    expect(page.textContent).toContain('3 / 14');
+    expect(page.querySelector('[data-zone="combat.actif"] .mesure')?.textContent).toContain('3 / 14');
     expect(page.querySelector('[data-jeu], button:enabled')).toBeNull();
     expect(page.querySelector('#fin button:disabled')).not.toBeNull();
   });

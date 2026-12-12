@@ -21,13 +21,14 @@ interface Entete {
   journal: boolean;
   objectif: string;
   vueDuJeu: boolean;
+  lieu?: boolean;
   aide: string;
 }
 
-export function enTeteDuComptoir({ titre, anciennePartie, menu, fondee, accueil, journal, objectif, vueDuJeu, aide }: Entete, dessins: DessinsDeLHote) {
+export function enTeteDuComptoir({ titre, anciennePartie, menu, fondee, accueil, journal, objectif, vueDuJeu, aide, lieu }: Entete, dessins: DessinsDeLHote) {
   const ancien = `<a href="./${encodeURIComponent(anciennePartie.page)}/index.html">${esc(anciennePartie.titre)}</a>`;
-  const options = (fondee && !accueil ? menu + lien('nouvelle', 'Recommencer…') : '') + ancien;
-  return menuDePartie(options, dessins)
+  const options = menu + (fondee && !accueil ? lien('nouvelle', 'Recommencer…') : '') + ancien;
+  return menuDePartie(options, dessins, lieu ? 'lieu' : 'coin')
     + `<h1>${esc(accueil ? titre : journal ? 'Journal' : objectif)}</h1>`
     + (vueDuJeu ? glose({ texte: esc(aide) }) : '');
 }

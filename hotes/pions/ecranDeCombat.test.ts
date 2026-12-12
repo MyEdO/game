@@ -24,7 +24,7 @@ import { TH, TW } from '../../src/geometry/iso';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
-import { libelleDeLEntite, texteDeLaMarque } from '../../src/hote/journal';
+import { libelleDeLEntite, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
@@ -362,6 +362,20 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     });
   });
 
+  it('les options signalent la vitesse du rejeu et retirent les commandes de lecture à son issue', () => {
+    ouvrir([]);
+    const menu = ouvrirLesOptions(ecran);
+    const choix = () => [...menu.querySelectorAll<HTMLElement>('[data-v][aria-pressed=true]')].map((e) => e.dataset.v);
+    expect(choix()).toEqual(['1']);
+    cliquer(menu.querySelector('[data-primitive="plaque"][data-v="4"]')!);
+    expect(choix()).toEqual(['4']);
+    vi.runAllTimers();
+    expect(menu.querySelector('[data-v]')).toBeNull();
+    menu.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
+    expect(menu.querySelector('[data-v]')).toBeNull();
+    expect(menu.querySelector('[data-coupure]')).not.toBeNull();
+  });
+
   it('« Passer » pendant un coup ne laisse aucune cible marquée', () => {
     ouvrir([coup()]);
     vi.advanceTimersByTime(20);
@@ -566,6 +580,22 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     expect(lus(), 'la marque dure : sa boucle continue, sans seconde').toEqual([['crepitement.ogg', true]]);
     vi.advanceTimersToNextTimer();
     expect(lus()).toEqual([['crepitement.ogg', false]]);
+  });
+
+  it('« Passer » ne repeint que le dernier plateau et garde tout le journal du rejeu une seule fois', () => {
+    const pas = issue.pas;
+    expect(pas.length).toBeGreaterThan(3);
+    ouvrir(pas);
+    vi.advanceTimersToNextTimer();
+    const poses = new MutationObserver(() => {});
+    poses.observe(ecran.querySelector('.ordre')!, { childList: true });
+    cliquer(ouvrirLesOptions(ecran).querySelector('[data-v="0"]')!);
+    expect(poses.takeRecords()).toHaveLength(1);
+    poses.disconnect();
+    expect(ecran.querySelector('#round')?.textContent).toBe(`Round ${pas[pas.length - 1].round}`);
+    const lignes = pas.flatMap((p) => p.journal.flatMap((e) => redigerLEntree(e) ?? []));
+    expect(lignes.length).toBeGreaterThan(1);
+    expect([...ecran.querySelectorAll('.journal li')].map((e) => e.textContent)).toEqual(lignes);
   });
 
   it('« Passer » coupe ce qui joue et ne joue plus rien ; la fermeture coupe la boucle d’une marque de l’issue', () => {

@@ -12,7 +12,7 @@ lancer('scripts/recette/cibles.mjs')
 for (const projet of ['atelier-pnj', 'chroniques', 'ubersreik', 'malepierre', 'roguelite']) {
   lancer(`projets/${projet}/construire.mjs`)
 }
-for (const recette of ['demarrage', 'editeur-campagne', 'impression-atelier', 'pages-de-campagne', 'malepierre', 'gestion-domaines']) {
+for (const recette of ['demarrage', 'editeur-campagne', 'impression-atelier', 'placement-atelier', 'pages-de-campagne', 'malepierre', 'gestion-domaines']) {
   lancer(`scripts/recette/${recette}.mjs`)
 }
 lancer('projets/roguelite/recette/lot.mjs')

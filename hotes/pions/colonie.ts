@@ -9,6 +9,7 @@ import { zonesDesSauvegardes, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
 import { bouton } from '../kit/elements';
+import { ACCES_AU_MENU_DU_LIEU } from '../kit/menuDePartie';
 import { enTeteDuComptoir, outilsDuComptoir, tableauDuComptoir } from '../kit/comptoir';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { dessinsDeLaPage } from './page';
@@ -42,6 +43,8 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   let panneau: PanneauDeLHote = null;
   let lignes: Ligne[] = [];
   let page = 'jeu';
+  let journal = false;
+  let sauvegardes = false;
   let destination: string | undefined;
   let batiment: string | undefined;
   let refus: string | null = null;
@@ -62,21 +65,22 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const fin = issue === 'defaite';
     const fenetre = fenetreADessiner(etat);
     const jouer = !!(fenetre || panneau || etat.creation);
-    const vueDuJeu = jouer && page === 'jeu' && fondee && !fin;
-    const sauve = page === 'sauvegardes';
+    const vueDuJeu = jouer && page === 'jeu' && fondee && !fin && !journal;
     const accueil = !fondee || page === 'nouvelle';
-    barre.innerHTML = sauve ? '' : enTeteDuComptoir({
-      titre: config.titre, anciennePartie: config.anciennePartie, menu, fondee, accueil, journal: page === 'journal', objectif, vueDuJeu, aide,
+    const projection = vueDuJeu && !sauvegardes ? vue(o, panneau, () => null) : null;
+    barre.innerHTML = sauvegardes ? '' : enTeteDuComptoir({
+      titre: config.titre, anciennePartie: config.anciennePartie, menu: projection?.lieu ? menu + outilsDuComptoir() : menu,
+      fondee, accueil, journal, objectif, vueDuJeu, aide, lieu: !!projection?.lieu,
     }, dessins);
-    if (sauve || vueDuJeu) tableau.replaceChildren();
-    tableau.hidden = sauve || vueDuJeu;
-    if (sauve) return afficher({ type: 'sauvegardes', zones: zonesDesSauvegardes(stockage, config.jeu, etat), confirmation, refus });
-    if (vueDuJeu) {
-      const { lieu, zones, disposition } = vue(o, panneau, () => null);
-      racine.querySelector('.vue')!.insertAdjacentHTML('afterend', outilsDuComptoir());
+    if (sauvegardes || vueDuJeu) tableau.replaceChildren();
+    tableau.hidden = sauvegardes || vueDuJeu;
+    if (sauvegardes) return afficher({ type: 'sauvegardes', zones: zonesDesSauvegardes(stockage, config.jeu, fondee ? etat : null), confirmation, refus });
+    if (projection) {
+      const { lieu, zones, disposition } = projection;
+      if (!lieu) racine.querySelector('.vue')!.insertAdjacentHTML('afterend', outilsDuComptoir());
       const contenu = { ...zones, 'journal.lignes': lieu ? lignes : [], 'groupe.gestes': [] };
       const fond = etat.interlude && !panneau ? domainesDeLaPartie(etat).find((d) => d.ici && d.colonie) : undefined;
-      return lieu ? afficher({ type: 'lieu', zones: contenu, colonie: fond, consigne: { objectif, aide }, refus })
+      return lieu ? afficher({ type: 'lieu', zones: contenu, colonie: fond, consigne: { objectif, aide }, retour: ACCES_AU_MENU_DU_LIEU, refus })
         : afficher({ type: 'panneau', disposition, zones: contenu, refus, etape: { fond } });
     }
     const { zones } = vue(o, panneau, () => null, true);
@@ -88,7 +92,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const plan = carte && planDesDomaines(etat);
     const lieu = carte ? domaines.find((d) => d.id === destination) ?? ici : base;
     tableau.innerHTML = tableauDuComptoir({
-      nom: config.titre, introduction: config.introduction, aide, accueil, fondee, fin, jouer, page, depart,
+      nom: config.titre, introduction: config.introduction, aide, accueil, fondee, fin, jouer, page: journal ? 'journal' : page, depart,
       plan: plan || undefined, domaines, base, ici, lieu, carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
     }, dessins);
   }
@@ -106,6 +110,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     lignes.push(...coup.journal);
     refus = coup.resultats.find((x) => x.refus)?.refus ?? null;
     page = 'jeu';
+    journal = false;
     destination = batiment = undefined;
     if (refus) return;
     const suite = config.apres(o, jeu, avant);
@@ -125,7 +130,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   }
 
   brancher((jeu) => tenter(() => {
-    if ('sauvegardes' in jeu) { page = jeu.sauvegardes ? 'sauvegardes' : 'jeu'; return; }
+    if ('sauvegardes' in jeu) { sauvegardes = jeu.sauvegardes; return; }
     if ('sauvegarder' in jeu) {
       enregistrer(jeu.sauvegarder);
       if (!refus) confirmation = t('store.saveOk', { slot: jeu.sauvegarder });
@@ -145,6 +150,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     o = nouvelle;
     panneau = null;
     lignes = [];
+    journal = sauvegardes = false;
     destination = batiment = undefined;
     page = 'jeu';
     fondee = true;
@@ -157,17 +163,17 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const saisie = tableau.querySelector<HTMLInputElement>('[data-graine]');
     if (saisie?.validity.valid) depart = saisie.valueAsNumber;
     const { colonie, commande, lieuCotier, batiment: id } = el.dataset;
+    if (colonie === 'fonder' && !saisie!.reportValidity()) return;
     tenter(() => {
       if (commande) {
         const c = config.cycle(o).commandes.find((x) => x.id === commande);
         if (!c || c.refus) { refus = c?.refus ?? null; return; }
         agir(c.jouer);
       } else if (colonie === 'fonder') {
-        const champ = tableau.querySelector<HTMLInputElement>('[data-graine]')!;
-        if (!champ.reportValidity()) return;
-        depart = champ.valueAsNumber;
         if (fondee || depart !== graine) remplacer(config.ouvrir(depart));
         else { fondee = true; enregistrer(); }
+      } else if (colonie === 'journal' || (journal && colonie === 'jeu')) {
+        journal = !journal;
       } else if (lieuCotier) {
         destination = lieuCotier;
         page = 'carte';
@@ -175,8 +181,18 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
         batiment = id;
         if (colonie === 'colonie') page = colonie;
       }
-      else if (colonie) { if (colonie === 'nouvelle') depart = graineDEntropie(); page = colonie; destination = batiment = undefined; }
+      else if (colonie) { if (colonie === 'nouvelle') depart = graineDEntropie(); journal = false; page = colonie; destination = batiment = undefined; }
     });
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || ev.defaultPrevented || !racine.isConnected || combatOuvert()) return;
+    if ('showPopover' in barre && document.querySelector(':popover-open')) return;
+    if (sauvegardes) sauvegardes = false;
+    else if (journal) journal = false;
+    else if (batiment) batiment = undefined;
+    else if (page !== 'jeu') { page = 'jeu'; destination = undefined; }
+    else return;
+    rendre();
   });
   rendre();
 }

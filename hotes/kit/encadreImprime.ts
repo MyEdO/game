@@ -4,7 +4,7 @@ import type { EncadreImprime } from '../../src/hote/ficheDePnj';
 import { esc } from './kit';
 
 const STYLE = {
-  box: 'font-family:Georgia,serif;background:#f5f6f1;color:#181b16;border:2px solid #bec3b8;padding:0;font-size:10.5pt;line-height:1.3',
+  box: 'font-family:Georgia,serif;background-color:#f5f6f1;overflow-wrap:anywhere;color:#181b16;border:2px solid #bec3b8;padding:0;font-size:10.5pt;line-height:1.3',
   h: 'font-size:15pt;font-weight:bold;text-align:center;text-transform:uppercase;letter-spacing:.02em;padding:6px 8px 0;margin:0',
   sub: 'font-style:italic;padding:0 8px',
   desc: 'font-style:italic;padding:2px 8px;margin:0',

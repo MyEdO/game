@@ -30,7 +30,7 @@ import { brancherLaCadence, combatAutomatique, dessinerLaCadence } from './caden
 import { poserLaMain, retirerLaMain } from './mainDuJoueur';
 import { libelleDeLEntite, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
-import { cadre, esc, picto, portrait, rondsDuZoom, ruban, type DessinDIcone } from '../kit/kit';
+import { cadre, esc, picto, plaque, portrait, rondsDuZoom, ruban, type DessinDIcone } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { TH, TW } from '../../src/geometry/iso';
 import {
@@ -419,7 +419,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
   ecran.innerHTML = `<div class="combat-ecran">
     <header class="combat-tete">
       ${cadre('<span id="round" class="gothique"></span><span id="tour" aria-live="polite"></span>', { classe: 'compte-du-round' })}
-      ${menuDePartie('<div class="options-du-son"></div>', { icone: dessinDeLIcone }, 'menu-du-combat')}
+      ${menuDePartie('<div class="options-du-son"></div>', { icone: dessinDeLIcone }, 'combat')}
     </header>
     <div class="annonce-du-coup" aria-live="polite"></div>
     <aside class="initiative">
@@ -506,8 +506,13 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
   planifier();
 }
 
-function commandesDeLecture(lecture: boolean): string {
-  return lecture ? `<div class="vitesse" role="group" aria-label="Vitesse">${[1, 2, 4].map((v) => `<button type="button" class="plaque petite laiton${v === enCours?.vitesse ? ' armee' : ''}" data-v="${v}"><div>×${v}</div></button>`).join('')}<button type="button" class="plaque petite laiton" data-v="0"><div>Passer</div></button></div>` : '';
+function commandesDeLecture() {
+  const r = enCours!;
+  if (recitPose() || (r.vivant && !combatAutomatique())) return '';
+  const vitesses = [1, 2, 4].map((v) => plaque(`×${v}`, `data-v="${v}" aria-pressed="${v === r.vitesse}"`, {
+    taille: 'petite', armee: v === r.vitesse,
+  })).join('');
+  return `<div class="vitesse" role="group" aria-label="Vitesse">${vitesses}${plaque('Passer', 'data-v="0"', { taille: 'petite' })}</div>`;
 }
 
 /** Le menu est monté à la demande. Les commandes de lecture quittent le DOM dès le retour en manuel. */
@@ -548,7 +553,7 @@ function poserLesOptions() {
   const options = $('.options-du-son');
   const place = options.querySelector<HTMLElement>('.mode-de-jeu');
   if (place && enCours?.vivant) place.innerHTML = dessinerLaCadence(enCours.vivant.dessins);
-  options.insertAdjacentHTML('beforeend', `${commandesDeLecture(!enCours?.vivant || combatAutomatique())}<div class="mixage">${mixage()}</div>`);
+  options.insertAdjacentHTML('beforeend', `${commandesDeLecture()}<div class="mixage">${mixage()}</div>`);
 }
 
 /** La durée d'un pas : le temps de ses effets, un mouvement, ou un battement bref. */
@@ -596,13 +601,20 @@ function rattraper() {
   v.fin(v.releve.issue(v.close));
 }
 
-/** Pose le pas de rang `i` de la file (`poserLePasALEcran`), ou, déjà posé, la queue de journal, de coups et d'effets que
- *  le relevé y a fusionnée depuis (`releveDesPas`) ; `anime` faux le pose sans jouer ses effets ni ses sons. */
+/** Pose un pas ou la suite d’un pas fusionné. « Passer » rassemble le journal restant mais ne pose
+ *  que le dernier plateau. Les compteurs restent ceux du dernier pas, pour sa prochaine fusion. */
 function poserDeLaFile(anime = true) {
   const r = enCours!;
-  const p = r.pas[r.i];
   const v = r.vus;
-  poserLePasALEcran(v.pas === p ? { ...p, journal: p.journal.slice(v.journal), coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p, anime);
+  const debut = r.i;
+  if (!anime) r.i = r.pas.length - 1;
+  const p = r.pas[r.i];
+  if (!anime) {
+    const journal = r.pas.slice(debut).flatMap((pas, i) => i === 0 && v.pas === pas ? pas.journal.slice(v.journal) : pas.journal);
+    poserLePasALEcran({ ...p, journal }, false);
+  } else {
+    poserLePasALEcran(v.pas === p ? { ...p, journal: p.journal.slice(v.journal), coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p);
+  }
   r.vus = { pas: p, journal: p.journal.length, coups: p.coups.length, effets: p.effets.length };
 }
 
@@ -999,7 +1011,10 @@ const recitPose = (): boolean => !!enCours?.scene.querySelector('.combat-ecran .
 function ajusterLeRecit() {
   const pose = recitPose();
   $('.combat-ecran').classList.toggle('recit-pose', pose);
-  if (pose) ajusterLaScene(HAUTEUR_DU_RECIT);
+  if (pose) {
+    $('.options-du-son').querySelector('.vitesse')?.remove();
+    ajusterLaScene(HAUTEUR_DU_RECIT);
+  }
 }
 
 /** Les dessins du récit d'une issue figée : ceux de la page, sans partie dont tirer un portrait, que le récit d'une issue
@@ -1038,10 +1053,7 @@ function arreterLesEffets() {
 function passer() {
   const r = enCours!;
   arreterLesEffets();
-  while (r.i < r.pas.length - 1) {
-    r.i++;
-    poserDeLaFile(false);
-  }
+  if (r.i < r.pas.length - 1) poserDeLaFile(false);
   planifier();
 }
 
@@ -1078,7 +1090,10 @@ function cliquer(cible: Element) {
     }
     r.vitesse = n;
     if (r.calque) r.calque.vitesse = n;
-    r.scene.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('armee', b === v));
+    r.scene.querySelectorAll('[data-v][aria-pressed]').forEach((b) => {
+      b.classList.toggle('armee', b === v);
+      b.setAttribute('aria-pressed', String(b === v));
+    });
     return planifier();
   }
   const ordre = cible.closest<HTMLElement>('.ouvrir-ordre');

@@ -10,14 +10,15 @@ import { glose, ligne, rubrique, titre } from './textes';
 const articles = (e: Entite) => e.elements.filter((b): b is Bouton => b.type === 'bouton');
 
 /** Un exemplaire par clic. Le même objet peut se retirer depuis son porteur ou depuis le lot. */
-function article(b: Bouton, d: DessinsDeLHote, sens: 'achat' | 'vente' | 'retrait') {
+function article(b: Bouton, d: DessinsDeLHote, sens: 'achat' | 'vente' | 'retrait', porteur?: string) {
   const retirer = sens === 'retrait' || (sens === 'vente' && b.presse);
   const action = retirer ? 'Retirer' : 'Ajouter';
-  const libelle = esc([action + ' · ' + b.libelle, b.refus ?? b.detail].filter(Boolean).join(' · '));
+  const precision = [porteur, b.refus ?? b.detail].filter(Boolean).join(' · ');
+  const libelle = esc([action + ' · ' + b.libelle, precision].filter(Boolean).join(' · '));
   return ligneDeListe({
     marque: puce(b.presse ? d.icone('interface/fait') : undefined),
     nom: esc(b.libelle), choisie: b.presse, refusee: !!b.refus,
-    precision: esc(b.refus ?? b.detail ?? ''),
+    precision: esc(precision),
     fin: rond(d.icone(retirer ? 'interface/retirer' : 'interface/ajouter'), libelle,
       gesteDuBouton(b) + ' aria-pressed="' + b.presse + '"', 'petit', { ferme: b.refus !== null }),
   });
@@ -35,7 +36,7 @@ export function pagesDeLEchoppe(z: Zones, d: DessinsDeLHote, selection: string) 
   const achats = panier ? articles(panier).filter((b) => b.id !== 'payer') : [];
   const payer = panier?.elements.find((e) => e.id === 'payer');
   const vendre = corps.find((e) => e.id === 'vendre');
-  const lot = porteurs.flatMap(articles).filter((b) => b.presse);
+  const lot = porteurs.flatMap((p) => articles(p).filter((b) => b.presse).map((b) => article(b, d, 'retrait', p.nom)));
   const reglages = z['fenetre.reglages'];
   const repartition = reglages.filter((e) => e.id.startsWith('fenetreChoisir@marchand#repartition'));
   const services = reglages.filter((e) => !repartition.includes(e));
@@ -66,7 +67,7 @@ export function pagesDeLEchoppe(z: Zones, d: DessinsDeLHote, selection: string) 
     + (achats.map((b) => article(b, d, 'retrait')).join('') || glose({ texte: 'Ajoutez un article de l’étal avec +.' }))
     + conclure(payer);
   const panierDeVente = rubrique({ texte: 'Lot à vendre' })
-    + (lot.map((b) => article(b, d, 'retrait')).join('') || glose({ texte: 'Choisissez un objet chez son porteur avec +.' }))
+    + (lot.join('') || glose({ texte: 'Choisissez un objet chez son porteur avec +.' }))
     + conclure(vendre);
   const detail = (bourse?.type === 'puce' ? ligne({ libelle: esc(bourse.libelle), valeur: esc(bourse.valeur ?? ''), format: 'nombre' }) : '')
     + dessinerLesElements(repartition, d)

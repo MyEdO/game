@@ -28,6 +28,11 @@ export function verifierLaPartieJoueur(demarrer: ReturnType<typeof pageDeCampagn
       clic('[data-jeu*="recruterLeHeros"]:enabled');
       clic('[data-geste=commencer]:enabled');
       expect(stockage.getItem(cle)).toBeTruthy();
+      clic('[data-id=sauvegardes]');
+      clic('[data-id="sauvegarder/1"]');
+      const manuelle = 'wfrp4.save.' + projet + '-joueur.1';
+      expect(stockage.getItem(manuelle)).toBeTruthy();
+      clic('[data-id=fermer]');
       clic('[data-interlude]');
       for (let i = 0; i < 10 && !$('[data-service=activites]'); i++) {
         const suite = Array.from(page.querySelectorAll<HTMLElement>('.joueur-de-campagne [data-jeu]:enabled'));
@@ -40,6 +45,21 @@ export function verifierLaPartieJoueur(demarrer: ReturnType<typeof pageDeCampagn
         suivant.click();
       }
       clic('[data-service=activites]');
+      clic('[data-registres-joueur]');
+      const registre = $('.registre-du-joueur')!;
+      expect(registre.textContent).toContain(lieu);
+      const champ = registre.querySelector<HTMLInputElement>('[data-recherche-domaine]')!;
+      champ.value = lieu;
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+      clic('.registre-du-joueur [data-resultats] > :not([hidden]) [data-domaine]');
+      expect(registre.querySelector('[data-fiche-domaine]')?.textContent).toContain(lieu);
+      expect(registre.querySelector('[data-jouer-ici]')).toBeNull();
+      clic('.registre-du-joueur [data-registre]');
+      expect(registre.querySelector<HTMLInputElement>('[data-recherche-domaine]')?.value).toBe(lieu);
+      clic('[data-livre][data-k=etablissements]');
+      expect(registre.querySelector('[data-etablissement]')).toBeTruthy();
+      clic('[data-fermer-registre]');
+      expect($('[data-service=activites]')?.getAttribute('aria-pressed')).toBe('true');
       const fonder = Array.from(page.querySelectorAll<HTMLButtonElement>('.services button')).find((b) => b.textContent?.trim() === 'Fonder une Entreprise')!;
       expect(fonder.disabled).toBe(false);
       fonder.click();
@@ -55,6 +75,10 @@ export function verifierLaPartieJoueur(demarrer: ReturnType<typeof pageDeCampagn
       clic('[data-jouer-ici]');
       clic('[data-reprendre]');
       expect($('[data-service=activites]')).toBeTruthy();
+      clic('[data-id=sauvegardes]');
+      clic('[data-id="charger/1"]');
+      expect($('[data-service=activites]')).toBeNull();
+      expect($('[data-interlude]')).toBeTruthy();
       clic('[data-observer]');
       page.remove();
     }, 120000);

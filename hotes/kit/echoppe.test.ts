@@ -65,6 +65,8 @@ it('garde le lot de tous les vendeurs, y compris les exemplaires homonymes de de
   expect(el.querySelector('img')).toBeNull();
   expect(el.querySelector('section')?.textContent).toContain('<img src=x>');
   expect(clic('section [data-id="j2"]')).toEqual(geste('ajouterALaVente', 'j2'));
+  expect(el.querySelector('aside [data-id="j1"]')?.getAttribute('aria-label')).toContain('Anne');
+  expect(el.querySelector('aside .precision')?.textContent).toBe('Anne');
   expect(clic('aside [data-id="j1"]')).toEqual(geste('retirerDeLaVente', 'j1'));
   expect(clic('aside [data-id="vendre"]')).toEqual(geste('vendre', true));
   expect(clic('aside [data-id="payer"]')).toEqual(geste('payer', true));

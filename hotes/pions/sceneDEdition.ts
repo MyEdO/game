@@ -1,12 +1,13 @@
 /** La scène de l’éditeur et son pointeur, sous les cadres du gabarit. MyEdO/game#6548, #6789 */
-import { calqueAffiche, surcoucheDeLEdition, terrainDeLEdition } from '../../src/hote/editeur';
+import { calqueAffiche, pionsDuPlacement, surcoucheDeLEdition, terrainDeLEdition } from '../../src/hote/editeur';
 import { diamondPath, screenToTileF, type Dims } from '../../src/geometry/iso';
 import type { DessinsDeLHote } from '../kit/elements';
 import { brancherLePointeur, monterLeZoom, planDeLEditeur, poserLaPlanche } from './surfaceDEdition';
 import { monterLePlanDeScene, TEINTES_DES_ZONES } from './planDeScene';
 import { esc } from '../kit/kit';
 import { ouvertureDuPlateau } from './ecranDeCombat';
-import { dessinerLePlateau, poserALEchelle, type Plateau } from './plateau';
+import { figurine, hauteurDeLaFigurine } from './figures';
+import { cadreDuDessin, dessinerLePlateau, ECHELLE_DES_FIGURINES, poserALEchelle, type Plateau } from './plateau';
 
 type SessionDEdition = Parameters<typeof terrainDeLEdition>[0];
 type Jouer = (jeu: object) => void;
@@ -46,11 +47,22 @@ function surcouche(p: Plateau, s: SessionDEdition): string {
     const [px, py] = p.centre(poignee.x, poignee.y, 1, poignee.z);
     return `<rect x="${px - 4}" y="${py - 4}" width="8" height="8" fill="${CHOISI}" stroke="#15131a"/>`;
   })();
-  const lesReperes = reperes.map((r) => {
+  const pions = pionsDuPlacement(s);
+  const lesReperes = reperes.sort((a, b) => Number(a.sorte !== 'personnage') - Number(b.sorte !== 'personnage') || a.x + a.y - b.x - b.y).map((r) => {
     const [px, py] = p.centre(r.x, r.y, 1, r.z);
     const teinte = r.choisi ? CHOISI : TRAIT;
-    return `<g data-repere="${esc(r.id)}"${r.choisi ? ' data-choisi' : ''} transform="translate(${px},${py})"><circle r="${r.choisi ? 7 : 5}" fill="none" stroke="${teinte}" stroke-width="2"/>`
-      + `<text y="-10" text-anchor="middle" font-size="11" fill="${teinte}">${esc(r.nom)}</text></g>`;
+    const pion = r.sorte === 'personnage' && pions.get(r.id);
+    let dessin = `<circle r="${r.choisi ? 7 : 5}" fill="none" stroke="${teinte}" stroke-width="2"/>`;
+    let hauteur = 12;
+    if (pion) {
+      const svg = figurine(pion.apparence, pion.camp);
+      const [x, y, largeur, h] = cadreDuDessin(svg);
+      const k = ECHELLE_DES_FIGURINES;
+      dessin = `<svg data-case-pion="${r.x},${r.y}" x="${x * k}" y="${y * k}" width="${largeur * k}" height="${h * k}" overflow="visible">${svg}</svg>`;
+      hauteur = hauteurDeLaFigurine(pion.apparence) * k + 6;
+    }
+    return `<g data-repere="${esc(r.id)}"${r.choisi ? ' data-choisi' : ''} transform="translate(${px},${py})">${dessin}`
+      + `<text y="${-hauteur}" text-anchor="middle" fill="${teinte}">${esc(r.nom)}</text></g>`;
   }).join('');
   return `${bord}${lesZones}${geste}${trait ?? ''}${laPoignee ?? ''}${lesReperes}`;
 }
@@ -88,6 +100,11 @@ function monterLeDessin(plateauEl: HTMLElement, champ: HTMLElement, jouer: Jouer
     const { x: px, y: py } = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(matrice.inverse());
     const dims: Dims = { w: p.terrain.w, h: p.terrain.h };
     const cible = ev.target instanceof Element && sol.contains(ev.target) ? ev.target : null;
+    const pion = cible?.closest<SVGElement>('[data-case-pion]');
+    if (pion) {
+      const [x, y] = pion.dataset.casePion!.split(',').map(Number);
+      return { case: { x, y }, f: { x, y } };
+    }
     const losange = cible?.closest<SVGElement>('.case[data-cle], .hors-zone[data-cle]');
     if (losange) {
       const [x, y, z = 0] = losange.dataset.cle!.split(',').map(Number);

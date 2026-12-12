@@ -75,8 +75,8 @@
 .vue.atelier .fiche, .impression article.fiche > div {
   background-image: linear-gradient(90deg, #cdd3c97a, transparent 12%, #ffffff99 50%, transparent 88%, #cdd3c97a),
     linear-gradient(#c4cbbfa8, transparent 6em, transparent 90%, #d2d7cd66);
-  mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Cfilter id='grain'%3E%3CfeTurbulence baseFrequency='.37' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
-  mask-clip: padding-box, border-box;
+  background-clip: padding-box;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Cfilter id='grain'%3E%3CfeTurbulence baseFrequency='.37' numOctaves='3' stitchTiles='stitch' result='bruit'/%3E%3CfeFlood flood-color='%23bec3b8'/%3E%3CfeComposite in2='bruit' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E") 2 repeat;
 }
 .vue.atelier .fiche .ligne-de-liste, .vue.atelier .fiche .ligne-de-liste.a-precision > .n,
 .vue.atelier .fiche .ligne-de-liste .precision { display: inline; }

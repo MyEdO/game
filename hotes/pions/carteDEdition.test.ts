@@ -66,6 +66,28 @@ it('garde le zoom et la position, le bouton du milieu déplace le champ sans éd
   expect(jouer).not.toHaveBeenCalled();
 });
 
+it('déplace au doigt avec la main active et rend le plan à son outil sans éditer le trajet', () => {
+  const champ = ouvrir();
+  svg().getBoundingClientRect = () => new DOMRect(10, 20, 1000, 640);
+  const main = surface.querySelector<HTMLButtonElement>('[data-main-du-plan]')!;
+  main.click();
+  surface.querySelector<HTMLButtonElement>('[data-zoom="1"]')!.click();
+  expect(main.getAttribute('aria-pressed')).toBe('true');
+  champ.scrollLeft = 100;
+  const toucher = (type: string, clientX: number) => champ.dispatchEvent(new PointerEvent(type, {
+    bubbles: true, clientX, clientY: 100, button: 0, buttons: 1, pointerId: 7, pointerType: 'touch',
+  }));
+  toucher('pointerdown', 120);
+  toucher('pointermove', 150);
+  toucher('pointerup', 150);
+  expect(champ.scrollLeft).toBe(70);
+  expect(jouer).not.toHaveBeenCalled();
+  main.click();
+  pointer(champ, 'pointerdown', 150, 100);
+  pointer(champ, 'pointerup', 150, 100);
+  expect(jouer).toHaveBeenCalledTimes(2);
+});
+
 it('tend la planche dans le repère du décor, à son opacité et au côté demandé', () => {
   ouvrir();
   const calque: CalqueAffiche = {

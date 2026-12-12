@@ -38,6 +38,11 @@ function finDuTour(fin: Bouton | undefined, d: DessinsDeLHote): string {
   return rondDeFin(d.icone('interface/attendre'), esc(fin.libelle), { attrs, ferme: fin.refus !== null });
 }
 
+function portraitDuTour(portrait: string, nom: string, pv?: { courant: number; max: number }) {
+  const blessures = pv && pv.max > 0 ? mesureDesBlessures(pv.courant, pv.max) : '';
+  return `<div data-zone="combat.actif">${portrait}<div><b class="gothique">${esc(nom)}</b>${blessures}</div></div>`;
+}
+
 /** Toutes les offres restent jouables. Le geste de fin sort du menu et reste dans sa zone d'origine. */
 export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): string {
   const [socle] = TOUR.cadres;
@@ -57,7 +62,6 @@ export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): strin
   const courant = z['combat.ordre']?.find((r) => r.type === 'entite' && r.ton === 'alerte');
   const pv = elements.find((e) => e.type === 'jauge')
     ?? (courant?.type === 'entite' ? courant.elements.find((e) => e.type === 'jauge') : undefined);
-  const blessures = pv ? mesureDesBlessures(pv.courant, pv.max) : '';
   const compte = elements.map((e) => {
     if (e.type === 'entite' && e.id === 'mouvement') return mouvement(e);
     return e.type === 'portrait' || e.type === 'jauge' ? '' : dessinerLesElements([e], d);
@@ -69,7 +73,7 @@ export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): strin
   const actions = `<div class="actions-du-tour">${menu}<b class="rubrique">${esc(action?.libelle ?? '')}</b><div>${principal}</div></div>`;
   const infos = [avis, apercu].map((zone) => `<div data-zone="${zone}">${dessinerLesElements(z[zone] ?? [], d)}</div>`).join('');
   const panneau = cadre(`<div class="etat-du-tour">${compte}<div data-zone="${cases}">${raccourcis}</div></div>
-    <div data-zone="${qui}">${portrait}<div><b class="gothique">${esc(actif?.nom ?? '')}</b>${blessures}</div></div>${actions}`, { classe: 'socle-du-tour' });
+    ${portraitDuTour(portrait, actif?.nom ?? '', pv)}${actions}`, { classe: 'socle-du-tour' });
   return `<div class="barre-du-tour"><div class="avis-du-tour">${infos}</div><div data-zone="${offres}">${panneau}${finDuTour(fin, d)}</div></div>`;
 }
 
@@ -137,7 +141,7 @@ export function bandeauDeJet(d: DessinsDeLHote, config: {
   const camp = (html: string) => `<div data-zone="fenetre.corps">${html}</div>`;
   return fenetreDuBas(titre || esc(premier.libelle), {
     gauche: camp(campDuJet(seul ? { ...premier, verdict: null, dr: null } : premier, d)),
-    centre: (premier.poste ? `<div class="motif-jet">${esc(premier.poste.nom)}</div>` : '') + verdict + centre,
+    centre: (premier.poste ? `<div class="motif-jet">${esc(premier.poste.nom)}</div>` : '') + verdict + centre + (suite.length ? enjeux : ''),
     droite: suite.length ? camp(suite.map((j) => campDuJet(j, d, marchand)).join('')) : enjeux + (droite ?? ''),
   }, [gestes], { classe: attaque ? 'duel attaque' : seul ? 'duel simple' : 'duel oppose' });
 }
@@ -196,8 +200,7 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
 
 /** Le pas se joue sans main. Le personnage vient du pas courant, même si la partie a déjà avancé. */
 export function attenteDuTour(a: { nom: string; portrait: string; pv: number; max: number; annonce: string; fin: string; attente: DessinDIcone }): string {
-  const panneau = cadre(`<div class="etat-du-tour">${mesureDesBlessures(a.pv, a.max)}</div>
-    <div data-zone="combat.actif">${a.portrait}<b class="gothique">${esc(a.nom)}</b></div>
+  const panneau = cadre(`${portraitDuTour(a.portrait, a.nom, { courant: a.pv, max: a.max })}
     <div class="actions-du-tour">${esc(a.annonce)}</div>`, { classe: 'socle-du-tour' });
   return `<div class="barre-du-tour"><div data-zone="combat.offres">${panneau}${rondDeFin(a.attente, esc(a.fin), { ferme: true })}</div></div>`;
 }

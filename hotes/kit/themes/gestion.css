@@ -4,6 +4,25 @@ main[data-theme="gestion"] .gestes { display: flex; flex-wrap: wrap; gap: 8px; }
 main[data-theme="gestion"] .refus { flex-basis: 100%; }
 main[data-theme="gestion"] .vue { position: relative; display: grid; gap: 12px; padding-top: 28px; }
 
+/* Chaque commande garde sa colonne, même sur une ligne vide ou automatique. */
+.registre-sauvegardes { min-width: 0; overflow-wrap: anywhere; }
+.registre-sauvegardes [role="status"]:not(:empty) { padding-block: 8px; color: var(--sepia); }
+.registre-sauvegardes .rang {
+  display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, 9rem);
+  padding-block: 12px; border-bottom: 1px solid var(--trait-encre);
+}
+.registre-sauvegardes .rang :is(.nom-propre, .sous-titre) { white-space: normal; }
+.registre-sauvegardes .sous-titre { line-height: 1.4; }
+.registre-sauvegardes [data-id^="sauvegarder/"] { grid-column: -2; }
+.registre-sauvegardes .plaque { height: auto; min-height: 44px; min-width: 0; }
+.registre-sauvegardes .plaque > div { min-height: 40px; white-space: normal; overflow-wrap: anywhere; padding-block: 5px; }
+.registre-sauvegardes .fond > .plaque { margin-top: 16px; width: min(100%, 9rem); }
+@media (max-width: 680px) {
+  .registre-sauvegardes .rang { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .registre-sauvegardes .qui { grid-column: 1 / -1; }
+  .registre-sauvegardes .fond > .plaque { width: 100%; }
+}
+
 /* À la fondation, le registre reste à gauche, la bande et le départ à droite. */
 main[data-theme="gestion"] .vue:has(> .coin-de-partie) { grid-template-columns: minmax(0, 1fr); row-gap: 34px; }
 .vue > .coin-de-partie { top: -16px; right: 0; }

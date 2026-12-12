@@ -264,7 +264,15 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
 
   /** Ctrl+P sans passage par le menu imprime la fiche en cours. */
   function brancherImpression(courante: () => readonly FicheDAtelier[]): void {
-    addEventListener('beforeprint', () => { if (racine.isConnected) preparer(selection ?? courante()); });
+    addEventListener('beforeprint', () => {
+      if (!racine.isConnected) return;
+      const champ = vue.querySelector<HTMLElement>('.atelier-corps :is(input, textarea)[data-a]:focus');
+      if (!selection && champ) {
+        champ.blur();
+        champ.focus({ preventScroll: true });
+      }
+      preparer(selection ?? courante());
+    });
     addEventListener('afterprint', () => {
       selection = undefined;
       impression.replaceChildren();
