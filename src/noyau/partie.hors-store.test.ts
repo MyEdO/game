@@ -126,7 +126,7 @@ describe('creerPartie — une attaque jouée par la seule surface du noyau', () 
       expect(sansArmement.journal).toEqual([]);
       expect(partie.etat().refus).toBeNull();
       expect(partie.etat().localIntent, 'le clic du siège a dissous l’intention du propriétaire').toEqual({ actionId: 'course' });
-      expect(partie.etat().pendingRun ?? partie.etat().pendingCascade, 'le siège a couru sur la case du propriétaire').toBeFalsy();
+      expect(partie.etat().pendingCascade, 'le siège a couru sur la case du propriétaire').toBeNull();
       expect(combattant(partie, H.id).pos).toEqual({ x: 10, y: 10 });
     } finally {
       partie.fermer();

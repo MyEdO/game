@@ -1423,6 +1423,23 @@
     }
   },
   {
+    "id": "chute-test-groupe",
+    "type": "stakes",
+    "label": "Chute volontaire — hauteurs individuelles",
+    "cascade": "flux",
+    "template": "{hauteurs} Chaque DR réduit la chute du sauteur de 1 m. À 0 m, aucun Dégât. Sinon, 3 Dégâts par mètre restant +1d10, réduits par le Bonus d’Endurance et non par les PA. Perdre plus de PB que son Bonus d’Endurance inflige l’État À Terre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "chute",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 166,
+      "note": "LDB 15 l.80-84"
+    }
+  },
+  {
     "id": "course-test",
     "type": "stakes",
     "label": "Course",
@@ -1726,6 +1743,23 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 46 l.128-132"
+    }
+  },
+  {
+    "id": "approche-test",
+    "type": "stakes",
+    "label": "Approche d'une source de Peur",
+    "cascade": "flux",
+    "template": "Réussi : tu peux te rapprocher de la source de ta Peur. Raté : tu ne peux pas t'en rapprocher.",
+    "form": "descripteur",
+    "rule": {
+      "id": "calme-d-approche",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 190,
+      "note": "LDB 21 l.27"
     }
   },
   {

@@ -69,7 +69,9 @@ describe('#1015 — le porteur déclaré (`FLOW_VERBS.jetOwner`) EST l’acteur 
     // 16 → 15 (#6639, 2026-12-11) : `auContact` devient une étape de la cascade (LDB 62 l.176).
     // 15 → 14 (#6639, 2026-12-11) : `empoignade` devient une étape de la cascade (LDB 14 l.161).
     // 14 → 13 (#6639, 2026-12-12) : `focalisation` devient une étape de la cascade (LDB 46 l.128-132).
-    expect(MONO.length).toBeGreaterThanOrEqual(13);
+    // 13 → 12 (#6639, 2026-12-12) : `approche` devient une étape de la cascade (LDB 21 l.27).
+    // 12 → 11 (#6639, 2026-12-12) : `course` devient une étape de la cascade (LDB 15 l.41).
+    expect(MONO.length).toBeGreaterThanOrEqual(11);
     expect(MONO.filter(([, w]) => !w.jetOwner).map(([k]) => k)).toEqual([]);
   });
 

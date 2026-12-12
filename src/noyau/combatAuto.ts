@@ -7,7 +7,7 @@
  *
  * Deux couches de politique (cf. critique : la granularité réelle des jets de combat est l'étape de
  * cascade, pas une clé modale) :
- *  - `MODAL_DEFS.auto` (modalArbiter) pour les modales STANDALONE (frénésie, course, focalisation, Destin…) ;
+ *  - `MODAL_DEFS.auto` (modalArbiter) pour les modales STANDALONE ;
  *  - `JET_AUTO` (ici) pour les étapes-JET de la `cascade` de COMBAT (attaque/défense/… bespoke) — leur
  *    résolution passe par leur propre flux (`jetLancer(flux)`→`jetValider(flux)`, qui fait avancer la cascade), PAS par le
  *    résolveur générique « tout résoudre » (`jetLancer('cascade')`, réservé aux jets de NUIT/VOYAGE, qui ont un `target`).

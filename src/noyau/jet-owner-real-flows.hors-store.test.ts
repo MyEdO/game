@@ -5,7 +5,6 @@
  *  1. `corruption` sous une modale PRIORITAIRE d'un autre siège (le défaut d'origine : `corruption`
  *     est la DERNIÈRE entrée de `MODAL_DEFS`, donc toute autre fenêtre lui volait la possession) ;
  *  2. `heal` par un SOIGNEUR PNJ hors `actorIn` — refus assumé (cf. la sonde dédiée) ;
- *  3. `run` en cadence NON manuelle (Rapide puis Auto) : le porteur dépense encore ;
  *  4. `disengage`, Test OPPOSÉ : le porteur est le MOVER, pas le foe (le mauvais champ donnerait la
  *     Chance du fuyard à son adversaire) ;
  *  5. `activity` (hors combat) : la route par porteur et la route `interlude*` d'`intentAllowedFor`
@@ -26,7 +25,6 @@ import { intentAllowedFor, withActingSeat } from './netOwnership';
 import { NOM_DU_VERBE_DE_JET, type RollVerb } from './flowVerbs';
 import { modalOwnerOf } from './modalArbiter';
 import { seedBattleRng } from './battleRng';
-import { setCadence, cadenceAuto } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
 import { createHero } from '../engine/character';
 import type { Combatant, Weapon } from '../engine/types';
@@ -57,18 +55,20 @@ const NET_SOLO = { ...NET0, mode: 'local' as const, mySeat: 0, gmSeat: 0, owners
 const g = () => banc.getState();
 /** Les gestes de jet `list` sur le flux `flux`, par leur identité `verbe@flux` (`cleDuGeste`). */
 const verbs = (flux: string, list: RollVerb[]) => list.map((v) => `${NOM_DU_VERBE_DE_JET[v]}@${flux}`);
-/** Le verbe et les arguments du geste `verbe@flux` (`VerbesDeJet`). */
-const geste = (cle: string): [string, unknown[]] => {
+/** Le verbe et les arguments du geste `verbe@flux` (`VerbesDeJet`), sur l'étape `etape` d'une cascade. */
+const geste = (cle: string, etape?: string): [string, unknown[]] => {
   const [verbe, flux] = cle.split('@');
-  return [verbe, verbe === 'jetImposerLeResultat' ? [flux, 42] : [flux]];
+  return [verbe, [...(verbe === 'jetImposerLeResultat' ? [flux, 42] : [flux]), ...(etape ? [etape] : [])]];
 };
 /** Verdict des 3 sièges pour un geste : [hôte, joueur, MJ]. */
-const seats = (cle: string) => [0, 1, 2].map((seat) => intentAllowedFor(g(), seat, ...geste(cle)));
+const seats = (cle: string, etape?: string) => [0, 1, 2].map((seat) => intentAllowedFor(g(), seat, ...geste(cle, etape)));
+/** L'étape de Course ouverte. */
+const etapeDeCourse = () => g().pendingCascade?.participants.find((e) => e.kind === 'course');
 
 const INFLUENCE: RollVerb[] = ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat'];
 const CORRUPTION_VERBS = verbs('corruption', [...INFLUENCE, 'resister']);
 const HEAL_VERBS = verbs('soins', INFLUENCE);
-const RUN_VERBS = verbs('course', ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser']);
+const RUN_VERBS = verbs('cascade', ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser']);
 const DISENGAGE_VERBS = verbs('desengagement', ['relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat']);
 const ACTIVITY_VERBS = verbs('activite', INFLUENCE);
 
@@ -109,21 +109,6 @@ describe('#1015 — sonde 2 : `heal` par un SOIGNEUR PNJ (hors `actorIn`)', () =
     // Le lancer ne dépense rien : sans siège au porteur, il suit le repli universel — l'infirmerie, à tous tant
     // qu'aucun jet n'est lancé (`decideurDuSoin`).
     expect(seats('jetLancer@soins')).toEqual([true, true, true]);
-  });
-});
-
-describe('#1015 — sonde 3 : `run` en cadence NON manuelle', () => {
-  it('Rapide puis Auto : le porteur du jet garde ses dépenses (la cadence ne redistribue rien)', () => {
-    setCadence('rapide');
-    expect(cadenceAuto(), 'précondition : cadence non manuelle').toBe(true);
-    const a = mk('a', 'heros', { x: 0, y: 0 });
-    const e = mk('e', 'ennemi', { x: 6, y: 0 });
-    banc.setState({ battle: arena([a, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [a] });
-    g().ouvrirLaCourse({ x: 3, y: 0 });
-    expect(g().pendingRun?.combatantId, 'précondition : la Course du héros `a` est ouverte').toBe('a');
-    for (const i of RUN_VERBS) expect(seats(i), `${i} (Rapide)`).toEqual([true, false, false]);
-    setCadence('auto');
-    for (const i of RUN_VERBS) expect(seats(i), `${i} (Auto)`).toEqual([true, false, false]);
   });
 });
 
@@ -168,8 +153,8 @@ describe('#1015 — sonde 6 : SOLO bit-à-bit', () => {
     const e = mk('e', 'ennemi', { x: 6, y: 0 });
     banc.setState({ battle: arena([a, e]), mode: 'battle', scene: testScene(), net: NET_SOLO, party: [] });
     g().ouvrirLaCourse({ x: 3, y: 0 });
-    expect(g().pendingRun?.combatantId).toBe('a');
-    for (const i of RUN_VERBS) expect(intentAllowedFor(g(), 0, ...geste(i)), i).toBe(true);
+    expect(etapeDeCourse()?.actorId).toBe('a');
+    for (const i of RUN_VERBS) expect(intentAllowedFor(g(), 0, ...geste(i, etapeDeCourse()!.id)), i).toBe(true);
   });
 
   it('HORS COMBAT (Activité d’interlude) : idem', () => {

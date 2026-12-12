@@ -1143,7 +1143,9 @@ export interface ChoiceSpec {
   options: readonly { key: string; label: PlayerText; detail?: string; refus?: string }[];
   /** Clé retenue d'office par une résolution IMMÉDIATE (`runCascadeImmediate`) — l'une des `options`. */
   defaultChoice?: string;
-  /** Fiche de RÈGLE qui encadre le choix (une étape sans jet n'a pas d'enjeu à dériver). */
+  /** Enjeu annoncé avant le choix, lorsque les options modifient un test à venir. */
+  stake?: StakeRef;
+  /** Fiche de règle encadrant le choix. */
   stakeRule?: { category: string; id: string };
   /** HYBRIDE choix + RÉVÉLATION (#1262 B5) : la décision se prend DEVANT la charge riche qui la motive
    *  (le Critique pré-tiré d'une déviation). Recopiée telle quelle sur l'étape — l'hôte la rend
@@ -1196,6 +1198,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...(spec.actorId ? { actorId: spec.actorId } : {}),
     options: spec.options.map((o) => ({ ...o })),
     ...(defaut != null ? { defaultChoice: defaut } : {}),
+    ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.stakeRule ? { stakeRule: spec.stakeRule } : {}),
     ...(spec.reveal ? { reveal: spec.reveal } : {}),
     ...(spec.outcome ? { outcome: spec.outcome } : {}),

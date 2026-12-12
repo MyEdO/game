@@ -6,7 +6,6 @@ import { sousLeBanc } from './persistance/save.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { etatInitialDuJeu } from './etat';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import { OPTIONAL_RULES } from '../engine/policy';
@@ -29,8 +28,6 @@ import { pruneSeatAssignments } from './monde/seating';
 import { capDuGroupe, poserCapDuGroupe } from './monde/combatants';
 import type { Dir8 } from '../geometry/dir8';
 import { entityBlockedAt } from './monde/sceneRules';
-import { phaseDeChute } from './fallMove';
-import type { PendingFall } from './pendings';
 import { findPropById, findSpellById } from '../data/index';
 import { spellEffectOps } from '../engine/flowCore';
 import { applyOps } from '../engine/ops';
@@ -88,13 +85,6 @@ describe('forme persistée — ce que le chargement lit', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     expect(() => applyOps(h, [{ op: 'grantTalent', talentId: 'chanceux' } as never], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) })).toThrow();
   });
-  it('une chute se dérive de ses `participants` ; une chute à tombant unique lève (#700)', () => {
-    const tombantUnique = { combatantId: 'h', to: { x: 1, y: 1 }, metres: 4, attempt: null, phase: 'choix', result: null };
-    // LE DÉFAUT, sur le chemin réel : `FallModal` dérive sa phase par `phaseDeChute` à l'ouverture.
-    expect(() => phaseDeChute(tombantUnique as never)).toThrow(TypeError);
-    const courante: PendingFall = { test: testDeRegle('chute', 'tenter'), to: { x: 1, y: 1 }, metres: 4, initiateurId: 'h', participants: [{ id: 'h', attempt: null, result: null }] };
-    expect(phaseDeChute(courante)).toBe('choix');
-  });
   it('l’empreinte d’un décor à recette TOURNE avec son cap (#1509)', () => {
     const scene = emptyScene('scene-test', 12, 12);
     scene.entities = [{ id: 'table-1', kind: 'prop', decor: { id: 'table-2x1' }, pos: { x: 5, y: 5 }, facing: 'E' }] as typeof scene.entities;
@@ -144,12 +134,6 @@ describe('forme persistée — ce que le chargement lit', () => {
   it('les étapes d’entretien se servent par l’applier de la porte (#1657 B3-3)', () => {
     ouvrirLeBanc(); // les tables du jeu posées
     expect(applierDe('maladie-test-quotidien'), 'l’applier du cycle de maladie doit exister').toBeDefined();
-  });
-
-  it('le jet d’Approche en attente se sauve tel quel (#1882, #1906)', () => {
-    const approche = { combatantId: 'H', sourceId: 'E', intent: { kind: 'entity' as const, id: 'E' }, result: null };
-    const s = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), pendingApproach: approche as never }), 'x');
-    expect((s.data as { pendingApproach?: unknown }).pendingApproach, 'la forme neuve est PERSISTÉE').toEqual(approche);
   });
 
   it('le cap d’exploration est une entrée de GROUPE (#1362)', () => {

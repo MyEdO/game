@@ -117,16 +117,19 @@ describe('le groupe en exploration', () => {
     expect(t.fichier()).toBe(avant);
   });
 
-  it('la chute de groupe : le jet attend que chaque tombant ait déclaré, le refus les nomme, et le pid de la fenêtre est le prochain à déclarer', () => {
+  it('la chute de groupe se déclare tombant par tombant : la fenêtre est l’étape du déclarant, sa voie se joue par `jetRegler@cascade#choix`, puis le pid passe au tombant suivant (LDB 15 l.82 ; EDO 01 l.231)', () => {
     const [saut] = gestesDuTexte(fixture('croisee-ecuries.jsonl')).filter((g) => g.gestes.length === 1 && g.gestes[0].verbe === 'franchirLArete');
     const t = table(fixture('croisee-ecuries.jsonl'));
     t.jouer(...saut.gestes.map((x) => verbe(x.verbe, ...x.args)));
-    const pid = /pid (\S+)\)/.exec(t.lire('vue').texte)![1];
-    const r = t.jouer(verbe('jetLancer', 'chute', pid));
-    expect(r.erreur, r.texte).toBe('regle');
-    expect(r.texte.split('\n  ').join(' ')).toMatch(new RegExp(`chaque tombant déclare d’abord s’il tente le Test et s’il se suspend d’abord ; reste à déclarer : [^(]+ \\(${pid}\\)`));
-    expect(t.jouer(verbe('jetRegler', 'chute', 'suspendre', false, pid), verbe('jetRegler', 'chute', 'tenter', false, pid)).erreur).toBeNull();
-    expect(/pid (\S+)\)/.exec(t.lire('vue').texte)?.[1], 'le pid passe au tombant suivant').not.toBe(pid);
+    const vue = t.lire('vue').texte;
+    const pid = /pid (\S+)\)/.exec(vue)![1];
+    expect(vue).toMatch(new RegExp(`^fenêtre cascade \\(à [^)]+\\) · étape ${pid} declaration-de-chute, choix \\[[^\\]]*\\bsauter\\]`, 'm'));
+    const r = t.jouer(verbe('jetValider', 'cascade'));
+    expect(r.erreur, 'la clôture attend la voie du déclarant').toBe('regle');
+    expect(t.jouer(verbe('jetRegler', 'cascade', 'choix', 'sauter', pid), verbe('jetValider', 'cascade')).erreur).toBeNull();
+    const suivante = t.lire('vue').texte;
+    expect(suivante, 'la déclaration du tombant suivant').toMatch(/^fenêtre cascade .* declaration-de-chute, choix/m);
+    expect(/pid (\S+)\)/.exec(suivante)?.[1], 'le pid passe au tombant suivant').not.toBe(pid);
   });
 
   it('la carte d’exploration nomme les héros du groupe avec leur id', () => {

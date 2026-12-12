@@ -42,7 +42,7 @@ function poser(netMode: 'hote' | 'local'): void {
   banc.setState({
     mode: 'battle', scene: testScene(), party: [doc, al],
     battle: { combatants: [doc, al], order, baseOrder: order, turn: 0, round: 1, action: 'soins', selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: true, log: [], over: null } as never,
-    pendingHeal: null, pendingRun: null, refus: null,
+    pendingHeal: null, refus: null,
     net: netMode === 'hote'
       ? { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { doc: 1, al: 0 }, slots: [1, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } }
       : NET0,

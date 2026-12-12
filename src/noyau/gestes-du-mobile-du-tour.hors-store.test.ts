@@ -8,7 +8,7 @@ import { createHero } from '../engine/character';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
 import { scenario as pontVitrine } from '../scenes/test-scenarios/pont-vitrine';
@@ -43,13 +43,13 @@ describe('gestesDuMobileDuTour — le bord du tablier en combat (#5217)', () => 
     expect(offre?.gestes, 'le saut du bord nord du tablier').toEqual([{ verbe: 'franchirLArete', args: [{ x: 7, y: 5, z: 1 }] }]);
     const [geste] = offre!.gestes;
     g().franchirLArete(geste.args[0] as never);
-    expect(g().pendingFall).toMatchObject({ metres: 2, initiateurId: H.id });
+    const p = g().pendingCascade!;
+    expect(p.participants[p.cursor]).toMatchObject({ kind: 'declaration-de-chute', actorId: H.id, meta: { chute: { metres: 2, initiateurId: H.id } } });
     const avant = H.wounds.current;
-    g().jetRegler('chute', 'tenter', false, H.id);
-    expect(g().pendingFall).toBeNull();
+    avanceEtapeCascade(g, undefined, () => 'sauter');
     const { x, y, z = 0 } = g().battle!.combatants.find((c) => c.id === H.id)!.pos!;
     expect([x, y, z], 'au sol, sous le bord du tablier').toEqual([7, 5, 0]);
-    for (let i = 0; i < 50 && g().pendingCascade; i++) avanceEtapeCascade(g);
+    draineCascade(g);
     expect(g().battle!.combatants.find((c) => c.id === H.id)!.wounds.current, '3 × 2 m + 1d10 − BE').toBeLessThan(avant);
   });
 
@@ -65,7 +65,7 @@ describe('gestesDuMobileDuTour — le bord du tablier en combat (#5217)', () => 
     banc.setState({ battle: { ...g().battle!, movementUsed: 999 } });
     expect(gestesDuMobileDuTour(g())).toEqual([]);
     g().franchirLArete({ x: 7, y: 5, z: 1 });
-    expect(g().pendingFall).toBeNull();
+    expect(g().pendingCascade).toBeNull();
     expect(g().refus?.texte).toBe(t('geste.refus.mouvementEpuise', { name: nomDe(H) }));
   });
 });

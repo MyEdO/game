@@ -14,6 +14,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { appliquerIssueActivite } from './activityIssue';
+import { retenuParLaPeur } from './combatFlow';
 import { applyOps, type GameOp } from '../engine/ops';
 import { activityById, travelActivitySpec } from '../engine/activities';
 import { unarmedWeapon } from '../engine/items';
@@ -119,17 +120,19 @@ describe('dé fixé sur une rangée à +DR de Talent (MDG 09 l.54)', () => {
 });
 
 describe('Calme d’approche (LDB 21 l.27)', () => {
-  it('jeton de Convalescence : offert, aperçu 46', () => {
+  it('jeton de Convalescence sur l’étape d’approche : offert, aperçu 46 ; le clic inverse le jet', () => {
     const banc = ouvrirLeBanc();
-    const h = jeton(heros('H', { skills: [{ skillId: 'calme', advances: 0 }] as never }), JETON_CONVALESCENCE);
-    banc.setState({
-      battle: { combatants: [h], log: [] } as never,
-      pendingApproach: {
-        combatantId: 'H', test: { skill: { id: 'calme' }, difficulty: 'intermediaire', label: 'Calme' } as never, sourceId: 'x',
-        intent: { kind: 'tile', pt: { x: 1, y: 1 } }, result: { roll: 64, target: 55, sl: drFixe(-1), success: verdictFixe(false) },
-      },
-    });
-    expect(FLOWS.approche.reversePreview(banc.getState)).toEqual({ roll: 46, sl: 1, success: true });
+    const h = jeton(heros('H', { skills: [{ skillId: 'calme', advances: 0 }] as never, psychState: [{ type: 'peur', sourceId: 'E', indice: 1, calmeDR: 0 }] }), JETON_CONVALESCENCE);
+    const e = heros('E', { kind: 'ennemi', pos: { x: 3, y: 0 } });
+    banc.setState({ battle: { combatants: [h, e], order: ['H', 'E'], turn: 0, round: 1, log: [] } as never, pendingCascade: null });
+    retenuParLaPeur(banc.getState, banc.setState, h, { x: 1, y: 0 }, { kind: 'tile', pt: { x: 1, y: 0 } });
+    const id = banc.getState().pendingCascade!.participants[0].id;
+    banc.getState().jetLancer('cascade', id);
+    banc.getState().jetImposerLeResultat('cascade', 64, id);
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, id)).toBe(true);
+    expect(FLOWS.cascade.reversePreview(banc.getState, id)).toEqual({ roll: 46, sl: 1, success: true });
+    banc.getState().jetInverser('cascade', id);
+    expect(banc.getState().pendingCascade!.participants[0].result).toMatchObject({ roll: 46, success: true });
   });
 });
 

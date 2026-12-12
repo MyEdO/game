@@ -126,12 +126,6 @@ export interface ReglagesDuJet {
     /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
     acrobaties: boolean;
   };
-  chute: {
-    /** LDB 15 l.82 ; `false` : la chute pleine, sans Test. */
-    tenter: boolean;
-    /** EDO 01 l.231 */
-    suspendre: boolean;
-  };
   chirurgie: {
     /** CRB 021 l.680 */
     unites: boolean;
@@ -270,10 +264,6 @@ export const REGLAGES_DU_JET = {
     sacrifier: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canSacrifice ? null : 'nonOffert') },
     fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
     acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
-  },
-  chute: {
-    tenter: { ...horsDuJet, portee: 'rangee', effet: 'fige' },
-    suspendre: { ...horsDuJet, portee: 'rangee', effet: 'fige', offre: (s) => (s.pendingFall?.suspendu !== undefined ? null : 'nonOffert') },
   },
   chirurgie: {
     unites: { ...apres, offre: (s) => unitesOffertes(s, s.pendingSurgery) == null ? 'nonOffert' : null },

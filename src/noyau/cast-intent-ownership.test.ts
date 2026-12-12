@@ -25,14 +25,13 @@
  * structure — seule l'assertion nominative la rattrape.
  */
 import { describe, it, expect } from 'vitest';
-import { estVerbeDeFenetre, FLOW_VERBS, NOM_DU_VERBE_DE_JET, type JetOwnerRef, type RollVerb } from './flowVerbs';
+import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type JetOwnerRef, type RollVerb } from './flowVerbs';
 import { intentAllowedFor, seatInfluences } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import { cascadeDeTest } from './cascade.testkit';
 import { PENDING_BY_JET, type HostJet } from './slotsDeJet';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { REGLAGES_DU_JET, type DeclarationDuReglage } from './reglagesDuJet';
 
@@ -58,9 +57,7 @@ const INVENTORY: Record<string, readonly RollVerb[]> = {
   defense:    ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'valider'],
   incantation:       ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   desengagement:  ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  course:        ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],
   mainEnsanglantee:   ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  approche:   ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'inverser', 'annuler', 'valider'],
   soins:       ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'],
   chirurgie:    ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   corruption: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'valider'],
@@ -108,29 +105,6 @@ describe('#1005/#1015 — flux MONO : la dépense suit le PORTEUR du jet', () =>
     // déclare (une ligne retirée = un flux qui sort de l'itération, sans échec). Cette liste NOMME les
     // verbes attendus → toute ligne `jetOwner` disparue (ou ajoutée sans garde de flux réel) est rouge.
     expect(Object.fromEntries(JET_OWNED.map(([p, w]) => [p, [...w.verbs].sort()]))).toEqual(Object.fromEntries(Object.entries(INVENTORY).map(([p, vs]) => [p, [...vs].sort()])));
-  });
-
-  /**
-   * #700 — la CHUTE est un flux MULTI (`MultiPending<TombantParticipant>`) : ses gestes sortent de la
-   * route par porteur mono et passent par le TOMBANT de la rangée (`pid` = son id) ; sa déclaration
-   * `jetRegler('chute', 'tenter', …)` suit la même possession (`seatInfluences`). Liste littérale.
-   */
-  it('#700 — la chute (multi) : ses intents suivent le TOMBANT de la rangée, jamais le porteur mono', () => {
-    const verbes: RollVerb[] = ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser'];
-    expect([...FLOW_VERBS.chute.verbs].filter((v) => !estVerbeDeFenetre(v)).sort()).toEqual([...verbes].sort());
-    const s = state(CAST_JET, H_HOST, {
-      pendingCascade: null,
-      pendingFall: { test: testDeRegle('chute', 'tenter'), to: { x: 0, y: 1 }, metres: 4, initiateurId: H_HOST, participants: [
-        { id: H_HOST, interactive: true, attempt: true, result: null },
-        { id: H_GUEST, interactive: true, attempt: null, result: null },
-      ] },
-    } as unknown as Partial<Jeu>);
-    for (const v of verbes) {
-      expect(intentAllowedFor(s, 1, ...geste('chute', v, H_GUEST)), `${v} : le siège du tombant`).toBe(true);
-      expect(intentAllowedFor(s, 0, ...geste('chute', v, H_GUEST)), `${v} : l’initiateur ne joue pas la rangée d’un autre siège`).toBe(false);
-    }
-    expect(intentAllowedFor(s, 1, 'jetRegler', ['chute', 'tenter', true, H_GUEST]), 'le siège du tombant déclare sa rangée').toBe(true);
-    expect(intentAllowedFor(s, 0, 'jetRegler', ['chute', 'tenter', true, H_GUEST]), 'l’hôte ne déclare pas pour le héros d’un autre siège').toBe(false);
   });
 
   it('(e) SURFACE RÉSEAU : chaque geste d’un flux mono est atteignable par un INVITÉ (#1017)', () => {
