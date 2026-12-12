@@ -67,7 +67,7 @@ import { echoirLesEffets, echoirPionsLies, echuAHorloge, purgerEtats, removeActi
 import { nomDe } from '../engine/nom';
 import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { openSequence, rollStep } from './rollSeam';
 import type { LigneDeDR, ModLine } from '../engine/types';
@@ -158,7 +158,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
     h.castPenalties = h.castPenalties!.filter((p) => !(p.untilTime != null && p.untilTime <= a));
   }
   // CRB 037 l.57-59 ; #6164 c.7652158286. La protection peut elle-même expirer dans le lot.
-  if (h.activeEffects?.some(perilDExposition)) {
+  if (coeurDeLaPartie(cat) === '5e' && h.activeEffects?.some(perilDExposition)) {
     const { scene, party, battle } = get();
     const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id);
     const { temps } = meteoDuLieu(get());
