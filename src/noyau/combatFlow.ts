@@ -9,7 +9,9 @@ import { maxBy } from '../engine/pick';
 import type { IconId } from '../data/schemas/icons';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
-import { porteurEnVue } from './visionDuGroupe';
+import { nomEnVue, porteurEnVue } from './visionDuGroupe';
+import type { IdDIntention } from './designations';
+import { chainStep } from './enchainerEtape';
 import type { Jeu, BattleState, ShootingStanceKey, GesteDeSuite, TourEnCours, AllureDeLIA } from './etat';
 import { cleDeTour, pointeurDeplace, tourEnCoursDe } from './etat';
 import type { Get, PatchDeFlux, Set as SetFn } from './flowTypes';
@@ -773,7 +775,7 @@ import {
   type AiCandTrace,
 } from './monde/ai';
 import { HORIZON_DE_BENEFICE, cloneSousLesOps, spellActionValue, spellIsOffensive } from './monde/aiSpellValue';
-import { chargeReach } from '../engine/movement';
+import { chargeReach, testDuCavalier } from '../engine/movement';
 import type { DiceSpec, RNG } from '../engine/dice';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
@@ -834,8 +836,8 @@ import {
 } from './combatEffects';
 import { teamCommandMod } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
-import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, refuserAuSiegeAgissant } from './netOwnership';
-import { jetSurfaced, tenuParUnHumain } from './sieges';
+import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, refuserAuSiegeAgissant, withActingSeat } from './netOwnership';
+import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
 import { appliquerLaRecuperation, resolveRecoverTest } from './combat/recover';
 // effets de bord de tour (onTurnStart/onTurnEnd, dont la sortie de Frénésie en données) + gate d'action (Mandragore)
 import {
@@ -929,7 +931,7 @@ import type {
   QueueDuCoup,
   Suite,
 } from './pendings';
-import { APRES_COUP, type JetDuGroupe, type DispersionDifferee, type FuiteDuCRB, type IssueOpposee, type PendingApproach } from './pendings';
+import { APRES_COUP, type JetDuGroupe, type DispersionDifferee, type FuiteDuCRB, type IssueOpposee } from './pendings';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import {
   rollStep,
@@ -2487,7 +2489,7 @@ export function displayedReach(get: Get<JeuAvecCatalogue>): Map<string, number> 
 /**
  * L'ALLURE de l'approche de l'IA (LDB 15 l.35-41), sa DÉCISION seule : la Marche si elle amène au contact ; sinon une
  * CHARGE dans la zone du joueur (`budgets.charge`) qui y amène ; sinon une COURSE dans sa zone nominale
- * (`budgets.course`), dont le Test se joue au geste (`ouvrirLaCourse`), plus loin que la Marche. Un budget `null` :
+ * (`budgets.course`), dont l'étape se joue au geste (`ouvrirLaCourse`), plus loin que la Marche. Un budget `null` :
  * l'allure que la porte du joueur refuse (`budgetsDAllure`). `auContact` : le plan finit au contact de sa cible. Pure.
  */
 export function aiApproachPlan(
@@ -2548,21 +2550,31 @@ function fearedSourceTowards(get: Get, battle: BattleState, active: Combatant, d
   return null;
 }
 
-/** Peur (LDB 21 l.27), Test `se-rapprocher` de la fiche `calme-d-approche` : SEULE porte des gestes qui
- *  rapprochent `active` d'une source de Peur (clic-sol, charge, déplacement-attaque), vérifiée au COMMIT.
- *  Une tentative par Tour (`battle.fearGate`). Rend `true` quand le geste est retenu : refusé, ou différé
- *  derrière le Test (`pendingApproach`, dont `intent` est relancée après un succès). */
-export function retenuParLaPeur(get: Get, set: SetFn, active: Combatant, dest: Pt, intent: PendingApproach['intent']): boolean {
+/** Le geste de `active` vers `dest` est-il retenu par sa Peur : refusé au `battle.fearGate` raté, ou différé derrière
+ *  l'étape `etapeDApproche`, qui rejoue `intent` sur une réussite ? Lu par le clic-sol, la Charge et le
+ *  déplacement-attaque. LDB 21 l.27 */
+export function retenuParLaPeur(
+  get: Get, set: SetFn, active: Combatant, dest: Pt,
+  intent: { kind: 'tile'; pt: Pt; intentionId?: IdDIntention } | { kind: 'entity'; id: string; intentionId?: IdDIntention },
+): boolean {
   const battle = get().battle;
   if (!battle || battle.fearGate === 'passed') return false;
   const feared = fearedSourceTowards(get, battle, active, dest);
   if (!feared) return false;
   if (battle.fearGate === 'failed') return refuserGeste(get, set, tr('cs.fearNoApproach', { name: nomDe(active), feared: feared.nom }));
-  set({
-    pendingApproach: { combatantId: active.id, test: testDeRegle('calme-d-approche', 'se-rapprocher', get().catalogue), sourceId: feared.id, intent, result: null },
-    battle: { ...battle, preview: null },
-  });
-  bus.emit(EVT.SCENE_DIRTY);
+  const cat = get().catalogue;
+  const test = testDeRegle('calme-d-approche', 'se-rapprocher', cat);
+  const geste = intent.kind === 'tile' ? { x: intent.pt.x, y: intent.pt.y, ...(intent.pt.z != null ? { z: intent.pt.z } : {}) } : { adversaire: intent.id };
+  const step = monoStep({
+    id: idDansLaSequence(get, APPROCHE_KIND), kind: APPROCHE_KIND, label: tr('fenetre.approche'), actor: active,
+    ligne: { test }, difficulty: test.difficulty,
+    contexte: 'psych', // ADE II 09 l.33
+    stake: stakeRef('flux', 'approche-test', undefined, cat),
+    meta: { source: { kind: 'psychologie', id: PSY.peur }, sourcePsy: feared.id, ...geste, ...(intent.intentionId ? { intentionId: intent.intentionId } : {}) },
+    annulable: {},
+  }, cat);
+  set({ battle: { ...battle, preview: null } });
+  if (step) ouvrirLEtape(get, set, step, tr('fenetre.approche'));
   return true;
 }
 
@@ -9834,6 +9846,10 @@ const DISSIPATION_KIND = 'dissipation';
 const FRENESIE_KIND = 'frenesie';
 /** Le genre d'étape d'un Round de Test étendu de Focalisation. LDB 46 l.128-132 */
 const FOCALISATION_KIND = 'focalisation';
+/** Le genre d'étape du Test de Calme qui laisse approcher une source de Peur. LDB 21 l.27 */
+const APPROCHE_KIND = 'approche';
+/** Le genre d'étape du Test de Course. LDB 15 l.41 */
+const COURSE_KIND = 'course';
 
 /** `c` a-t-il encore une Action à donner ce Round : son tour n'est pas passé, son Action n'est pas déjà due, et il n'est
  *  pas déjà engagé sur une coque. LDB 13 l.23 ; MDG 14 l.53 */
@@ -10077,6 +10093,82 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
   const enCombat = get().battle;
   if (enCombat) set({ battle: { ...enCombat, reserveTenue: true } }); // VDM 02 l.139
   return [...lignes, ...payerLesActions(get, set, [caster.id, ...participantsDuJet(step)], step.meta?.source)];
+}
+
+/** Applique le Test d'approche jeté `step` : son verdict au journal, `battle.fearGate`, et sur une réussite le geste
+ *  retenu (`retenuParLaPeur`) rejoué par son clic, au siège du porteur, une fois l'étape close (`chainStep`). LDB 21 l.27 */
+function appliquerLApproche(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
+  const battle = garanti(get().battle, step.id, 'combat de l’Approche');
+  const porteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de l’Approche');
+  const sourceId = String(step.meta?.sourcePsy);
+  const src = sourcePsyAuCombat(battle, sourceId, get().catalogue);
+  const ok = step.result.success;
+  const nom = src.genre === 'objet' ? src.nom : garanti(nomEnVue(get(), sourceId), sourceId, 'source de l’Approche');
+  const lignes = [ligneDeTexte(tr(ok ? 'cs.courageYes' : 'cs.courageNo', { name: nomDe(porteur), src: nom }))];
+  const cible = src.genre === 'combattant' ? src.ancre?.id : undefined;
+  journaliser(get, set, lignes, 'peur', { actorId: porteur.id, ...(cible ? { targetId: cible } : {}), entite: { kind: 'psychologie', id: PSY.peur } });
+  set({ battle: { ...garanti(get().battle, step.id, 'combat de l’Approche'), fearGate: ok ? 'passed' : 'failed' } });
+  if (ok) {
+    const { adversaire, intentionId, x, y, z } = step.meta ?? {};
+    const opts = { confirm: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
+    chainStep(get, () => withActingSeat(siegeDe(get(), porteur.id), () => {
+      if (typeof adversaire === 'string') get().cliquerLeCombattant(adversaire, opts);
+      else get().cliquerLaCaseDuCombat({ x: Number(x), y: Number(y), ...(z != null ? { z: Number(z) } : {}) }, opts);
+    }));
+  }
+  return lignes;
+}
+
+/** L'étape du Test de Course de `active` le long de `chemin`, au Test du cavalier quand il est monté (`testDuCavalier`).
+ *  Lue par `ouvrirLaCourse`. LDB 15 l.41 ; LDB 14 l.179 */
+export function etapeDeCourse(get: Get, active: Combatant, chemin: readonly Pt[]): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  const test = testDuCavalier(active, testDeRegle('course', 'courir', cat));
+  return monoStep({
+    id: idDansLaSequence(get, COURSE_KIND), kind: COURSE_KIND, label: tr('fenetre.course'), actor: active,
+    ligne: { test }, difficulty: test.difficulty,
+    stake: stakeRef('flux', 'course-test', undefined, cat),
+    meta: { source: entiteDAction('course'), chemin: chemin.map((p) => tileKey(p.x, p.y, p.z ?? 0)) },
+    annulable: {},
+  }, cat);
+}
+
+/** Applique le Test de Course jeté `step` : le couple court `meta.chemin` jusqu'à son dernier point dans le budget du Tour
+ *  de Course (`budgetDuTourDeCourse`, au DR du jet), et l'Action est prise. LDB 15 l.41 ; LDB 15 l.18-31 ; LDB 21 l.27 */
+function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
+  const battle = garanti(get().battle, step.id, 'combat de la Course');
+  const scene = garanti(get().scene, step.id, 'scène de la Course');
+  const c = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de la Course');
+  const from = garanti(c.pos, step.id, 'case du porteur de la Course');
+  const chemin = (Array.isArray(step.meta?.chemin) ? step.meta.chemin.filter((k): k is string => typeof k === 'string') : []).map(tileFromKey);
+  const geom = mountOf(battle, c) ?? c;
+  const runBudget = budgetDuTourDeCourse(battle, c, step.result.sl, sceneMetresPerTile(scene));
+  const range = Math.max(0, runBudget - (battle.movementUsed ?? 0));
+  const reach = moveReachFor(geom, scene, from, range, moveEnv(battle, geom, get().catalogue), get().catalogue);
+  let stopIdx = -1;
+  for (let i = chemin.length - 1; i >= 0; i--) {
+    if (reach.has(`${chemin[i].x},${chemin[i].y}`)) { stopIdx = i; break; }
+  }
+  const stop = stopIdx >= 0 ? chemin[stopIdx] : null;
+  let cost = 0;
+  let ligne = tr('cs.runStumble', { name: nomDe(c) });
+  if (stop && (stop.x !== from.x || stop.y !== from.y)) {
+    const sub = chemin.slice(0, stopIdx + 1);
+    cost = reach.get(`${stop.x},${stop.y}`) ?? sub.length;
+    const corps = corpsDuCouple(battle, c);
+    placerLeCouple(battle, scene, c, stop, get().catalogue);
+    noteApproachMove(c, from); // LDB 21 l.27
+    displaceSmaller(get, geom);
+    for (const k of corps) get().orienterSelonLeChemin(k.id, sub);
+    for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: sub, allure: 'course' });
+    const dest = chemin[chemin.length - 1];
+    ligne = tr('cs.run', { name: nomDe(c), cost, short: stop.x !== dest.x || stop.y !== dest.y ? tr('cs.fragRunShort') : '' });
+  }
+  const lignes = [ligneDeTexte(ligne)];
+  const b = markActed(get, set);
+  set({ battle: { ...b, action: null, runBudget, movementUsed: (battle.movementUsed ?? 0) + cost, reachable: new Map(), preview: null } });
+  journaliser(get, set, lignes, 'deplacement', { actorId: c.id, entite: entiteDAction('course') });
+  return lignes;
 }
 
 /** L'étape du Test de Force Mentale d'entrée en Frénésie de `porteur`, à la Difficulté de `frenesie-difficulte`. Lue par
@@ -10911,7 +11003,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, 'liberation', 'distraire', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10925,6 +11017,8 @@ export const TABLES = {
     [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
     [FRENESIE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFrenesie(get, set, { ...step, result: step.result }) } : {}),
     [FOCALISATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFocalisation(get, set, { ...step, result: step.result }) } : {}),
+    [APPROCHE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLApproche(get, set, { ...step, result: step.result }), dejaDites: true } : {}),
+    [COURSE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaCourse(get, set, { ...step, result: step.result }), dejaDites: true } : {}),
     // L'État `meta.etat` retiré (`appliquerLaRecuperation`) au verdict du DR requis (`auDRRequis`) et aux DR nets de
     // l'opposition (`oppositionDeLEtape`), puis l'Action du porteur (`payerLesActions`). LDB 16 l.66, l.84 ; ZI 02 l.176
     liberation: (get, set, step) => {
@@ -10960,8 +11054,8 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: [ligne, ...payerLesActions(get, set, [attaquant.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
-    // Réussi, l'attaque déclarée sur la cible bénie reprend par son clic, la garde franchie (`wardCleared`) ; raté,
-    // rien n'est consommé. LDB 41 l.142
+    // Réussi, l'attaque déclarée sur la cible bénie reprend par son clic, au siège de l'attaquant, la garde franchie
+    // (`wardCleared`), une fois l'étape close (`chainStep`) ; raté, rien n'est consommé. LDB 41 l.142
     protection: (get, _set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat de la Protection');
@@ -10970,7 +11064,8 @@ export const TABLES = {
       const ok = step.result.success;
       const ligne = ligneDeTexte(tr(ok ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attaquant), foe: nomDe(cible) }));
       const intentionId = step.meta?.intentionId;
-      if (ok) get().cliquerLeCombattant(cible.id, { confirm: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) });
+      const opts = { confirm: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
+      if (ok) chainStep(get, () => withActingSeat(siegeDe(get(), attaquant.id), () => get().cliquerLeCombattant(cible.id, opts)));
       return { applique: [ligne] };
     },
     // `resolveManeuver` au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé, puis l'Attaque gratuite comptée

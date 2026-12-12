@@ -14,12 +14,14 @@ import { intentAllowedFor } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { libelleDeLaFermeture } from './libelles';
 import { testScene } from '../scenes/test-fixture';
-import { testDeRegle } from '../engine/reglesChiffrees';
+import { emptyScene } from './monde/scene';
 import { t } from '../i18n';
 import type { Jeu } from './etat';
 
 let banc: Banc;
 const g = () => banc.getState();
+/** L'étape courante de la séquence. */
+const courante = () => { const p = g().pendingCascade!; return p.participants[p.cursor]; };
 
 describe('frontière : un geste de jet que son flux refuse se dit, et ne change rien', () => {
   beforeEach(() => {
@@ -30,7 +32,7 @@ describe('frontière : un geste de jet que son flux refuse se dit, et ne change 
   it.each([
     ['un flux inconnu', () => (g().jetLancer as (flux: string) => void)('zz-inconnu'), 'jet.refus.gesteAbsent'],
     ['un flux qui n’a pas ce verbe (Résistance sur l’incantation)', () => (g().jetResister as (flux: string) => void)('incantation'), 'jet.refus.gesteAbsent'],
-    ['une rangée absente sur un flux à plusieurs jets', () => (g().jetRelancer as (flux: string) => void)('chute'), 'jet.refus.rangee'],
+    ['une rangée absente sur un flux à plusieurs jets', () => (g().jetRelancer as (flux: string) => void)('cascadeEnBande'), 'jet.refus.rangee'],
     ['une rangée posée sur un flux à un jet', () => g().jetLancer('attaque', 'x'), 'jet.refus.rangee'],
   ] as const)('%s', (_cas, geste, cle) => {
     const avant = g();
@@ -52,15 +54,17 @@ describe('Résilience AVANT le jet (LDB 17 l.68) : le dé du flux tombe, puis la
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     const resilience = H.resilience ?? 0;
     expect(resilience, 'témoin : le héros a de la Résilience').toBeGreaterThan(0);
-    banc.setState({
-      pendingFall: { test: testDeRegle('chute', 'tenter'), to: { x: 0, y: 1 }, metres: 4, initiateurId: H.id, participants: [
-        { id: H.id, interactive: true, attempt: true, result: null },
-      ] },
-    } as unknown as Partial<Jeu>);
-    g().jetForcerLaReussite('chute', H.id);
-    const rangee = g().pendingFall!.participants.find((p) => p.id === H.id)!;
-    expect(rangee.result, 'le jet de la rangée est tombé').not.toBeNull();
-    expect(g().battle!.combatants.find((c) => c.id === H.id)!.resilience).toBe(resilience - 1);
+    const falaise = emptyScene('scene-test', 4, 4);
+    falaise.layers[0].height = Array.from({ length: 16 }, (_, i) => (i === 2 ? 4 : 0));
+    banc.setState({ battle: null, mode: 'exploration', party: [H], partyPos: { x: 2, y: 0 }, scene: falaise, pendingCascade: null });
+    g().franchirLArete({ x: 2, y: 1 });
+    g().jetRegler('cascade', 'choix', 'tenter', courante().id);
+    g().jetValider('cascade');
+    expect(courante(), 'prémisse : la bande de la chute (LDB 15 l.82)').toMatchObject({ kind: 'chute-volontaire' });
+    g().jetForcerLaReussite('cascadeEnBande', H.id);
+    const rangee = courante().participants!.find((p) => p.id === H.id)!;
+    expect(rangee.result, 'le jet de la rangée est tombé').toMatchObject({ success: true });
+    expect(g().party.find((c) => c.id === H.id)!.resilience).toBe(resilience - 1);
   });
 });
 
@@ -105,19 +109,5 @@ describe('la clôture `jetValider(flux)` (#3324) : jugée sur la fenêtre, comme
     g().jetValider('opposition');
     expect(g().refus?.texte).toBe(libelleDeLaFermeture('oppositionsDues'));
     expect(g().pendingCastOpposition).toBe(avant);
-  });
-
-  it('une chute dont une rangée n’a pas déclaré : la fenêtre et le verbe disent la même fermeture', () => {
-    const { H } = heroFaceAUnEnnemi(banc, testScene());
-    banc.setState({
-      pendingFall: { test: testDeRegle('chute', 'tenter'), to: { x: 0, y: 1 }, metres: 4, initiateurId: H.id, participants: [
-        { id: H.id, interactive: true, attempt: null, result: null },
-      ] },
-    } as unknown as Partial<Jeu>);
-    const avant = g().pendingFall;
-    expect(fermeturesDuFlux(g(), 'chute').valider).toBe('declarationsDues');
-    g().jetValider('chute');
-    expect(g().refus?.texte).toBe(libelleDeLaFermeture('declarationsDues'));
-    expect(g().pendingFall).toBe(avant);
   });
 });

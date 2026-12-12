@@ -7,7 +7,6 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { mountMovement } from './mount';
 import { reachable, tileFromKey } from './monde/path';
-import { jouerLesFenetresDuPiloteIA } from './cascade';
 import { avanceEtapeCascade } from './cascade.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { type Scene } from './monde/scene';
@@ -85,7 +84,7 @@ describe('#5043 — l’IA sous Peur s’approche par la porte du joueur (`reten
     tourDe('e', 1);
     expect(lignes(), 'le Test a été joué, et raté').toContain(t('cs.courageNo', { name: 'e', src: 'h' }));
     expect(chebyshev(ici('e').pos!, ici('h').pos!), 'retenue').toBeGreaterThanOrEqual(avant);
-    expect([g().pendingApproach, g().battle!.turn], 'aucune fenêtre ne reste, le tour a passé').toEqual([null, 1]);
+    expect([g().pendingCascade, g().battle!.turn], 'aucune fenêtre ne reste, le tour a passé').toEqual([null, 1]);
   });
 
   it('la réussite relance le geste : elle rejoint sa cible', () => {
@@ -102,7 +101,7 @@ describe('cadence manuelle : le geste de l’IA ne bloque jamais son tour (Cours
     tourDe('e', 1);
     expect(lignes()).toContain(t('cs.courageYes', { name: 'e', src: 'h' }));
     expect(ici('e').pos!.x - 2, 'au-delà de la Marche : elle a Couru').toBeGreaterThan(4);
-    expect([g().pendingApproach, g().pendingRun, g().battle!.turn]).toEqual([null, null, 1]);
+    expect([g().pendingCascade, g().battle!.turn]).toEqual([null, 1]);
   });
 });
 
@@ -140,18 +139,6 @@ describe('#5045 — le Vol de l’IA se plie aux États (`mouvementDeVol`, LDB 1
   });
 });
 
-describe('non-régression : la fenêtre d’un héros manuel reste à lui, en Rapide', () => {
-  it('le jeu d’office du pilote IA ne touche pas la Course ouverte d’un héros qu’il ne conduit pas', () => {
-    banc = ouvrirLeBanc({ cadence: 'rapide' });
-    const h = C('heros', 'h', 2);
-    poser([h, C('ennemi', 'e', 25)], ['h', 'e']);
-    g().ouvrirLaCourse({ x: 12, y: 10 });
-    expect(g().pendingRun, 'témoin : la Course du héros est ouverte').toMatchObject({ combatantId: 'h', result: null });
-    jouerLesFenetresDuPiloteIA(g);
-    expect(g().pendingRun).toMatchObject({ combatantId: 'h', result: null });
-  });
-});
-
 /** Le héros `H` d'un combat de la scène de test, seul à son tour en (10,10), Vol `vol` s'il en a un. */
 function heroAuTour(vol: number | null): Combatant {
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
@@ -166,7 +153,7 @@ function heroAuTour(vol: number | null): Combatant {
   H.pos = { x: 10, y: 10 };
   H.engagedWith = [];
   for (const e of b.combatants) if (e.kind === 'ennemi') e.pos = { x: 28, y: 1 };
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0, action: null, preview: null }, pendingRun: null });
+  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0, action: null, preview: null }, pendingCascade: null });
   return H;
 }
 
@@ -185,9 +172,11 @@ describe('le Vol porte le Déplacement, pas la Course ni la Charge (LDB 85 l.433
     const [cle] = [...computeRunReach(g)].sort((a, b) => b[1] - a[1])[0];
     const [x, y] = cle.split(',').map(Number);
     g().cliquerLaCase({ x, y }, undefined, { confirm: true, intentionId: 'course' });
-    const pr = g().pendingRun!;
-    banc.setState({ pendingRun: { ...pr, result: { success: false, roll: 96, target: 40, dr: -3 } } as never });
-    g().jetValider('course');
+    const st = g().pendingCascade!.participants.find((e) => e.kind === 'course')!;
+    g().jetLancer('cascade', st.id);
+    g().jetImposerLeResultat('cascade', 96, st.id);
+    expect(g().pendingCascade!.participants.find((e) => e.id === st.id)!.result, 'précondition : un échec').toMatchObject({ success: false });
+    g().jetValider('cascade');
     const h = ici(H.id);
     expect(chebyshev(h.pos!, { x: 10, y: 10 }), 'il a avancé sur sa ligne').toBeGreaterThan(0);
     expect(lignes()).not.toContain(t('cs.runStumble', { name: 'H' }));

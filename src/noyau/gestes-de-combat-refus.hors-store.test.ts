@@ -56,14 +56,14 @@ const vif = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 
 /** Ce que chaque geste change quand il joue : refusé, rien de tout cela ne bouge. */
 const empreinte = () => ({
-  pendings: [g().pendingRun, g().pendingCascade].map((p) => p ?? null),
+  pendings: g().pendingCascade ?? null,
   action: g().battle!.action, armee: g().battle!.endTurnArmed ?? null, set: vif('a').activeLoadoutId, swap: g().battle!.loadoutSwapped,
 });
 
 const GESTES = [
   ['ouvrirLAuContact', () => g().ouvrirLAuContact('e')],
   ['ouvrirLEmpoignade', () => g().ouvrirLEmpoignade('e')],
-  ['ouvrirLaCourse', () => g().ouvrirLaCourse({ x: 1, y: 3 }, { path: [{ x: 1, y: 2 }, { x: 1, y: 3 }], cost: 2 })],
+  ['ouvrirLaCourse', () => g().ouvrirLaCourse({ x: 1, y: 3 }, [{ x: 1, y: 2 }, { x: 1, y: 3 }])],
   ['armerLaFinDuTour', () => g().armerLaFinDuTour()],
   ['prendreLaPanoplie', () => g().prendreLaPanoplie('a', 'lo-hache')],
   ['armerLeMode', () => g().armerLeMode('dissipation')],
@@ -191,8 +191,8 @@ describe('admis, chaque geste joue encore', () => {
 
   it('ouvrirLaCourse ouvre le Test de Course', () => {
     enBataille({}, { engagedWith: [], grapplingWith: [] });
-    g().ouvrirLaCourse({ x: 1, y: 3 }, { path: [{ x: 1, y: 2 }, { x: 1, y: 3 }], cost: 2 });
-    expect([refus() ?? null, g().pendingRun?.combatantId]).toEqual([null, 'a']);
+    g().ouvrirLaCourse({ x: 1, y: 3 }, [{ x: 1, y: 2 }, { x: 1, y: 3 }]);
+    expect([refus() ?? null, etapeDuGenre(g, 'course')?.actorId]).toEqual([null, 'a']);
   });
 
   it('armerLaFinDuTour arme la fin', () => {

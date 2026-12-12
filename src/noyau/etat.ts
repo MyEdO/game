@@ -50,12 +50,9 @@ import type {
   PendingSiegeAim,
   PendingCleave,
   PendingDualStrike,
-  PendingRun,
-  PendingFall,
   PendingShipManeuver,
   PendingShipBattery,
   PendingShanty,
-  PendingApproach,
   PendingRenounce,
   PendingDefense,
   PendingDisengage,
@@ -299,11 +296,10 @@ export interface BattleState {
    *  positions de TOUS les combattants (un grand a pu en déplacer d'autres), orientation et
    *  `movedPreAction`. Effacé à l'annulation ou écrasé au 1ᵉʳ segment du Tour suivant. */
   moveSnapshot?: MoveSnapshot | null;
-  /** Budget de Mouvement ÉTENDU du Tour après une Course (Marche + Course + DR, LDB 15 l.41) :
-   *  le reliquat non parcouru reste dépensable en segments. Null hors Course ; purgé au Tour/Round. */
+  /** Budget de Mouvement du Tour de Course (`budgetDuTourDeCourse`), posé par l'étape de Course, lu par
+   *  `movementRemaining` ; null hors Course, purgé au Tour/Round. LDB 15 l.41 */
   runBudget?: number | null;
-  /** Test `calme-d-approche` d'une source de Peur (LDB 21 l.27) — une tentative par Tour :
-   *  'passed' = approches libres ce Tour ; 'failed' = aucune approche ce Tour. Purgé au Tour/Round. */
+  /** Verdict du Test `calme-d-approche` › `se-rapprocher` du Tour (`retenuParLaPeur`), purgé au Tour/Round. LDB 21 l.27 */
   fearGate?: 'passed' | 'failed' | null;
   /** COOP : les SIÈGES qui demandent la PAUSE du prochain début de Round (fenêtre Chance « agir en
    *  premier ») — sinon les rounds s'enchaînent sans gate (arbitrage). Un siège n'ajoute et ne retire
@@ -850,18 +846,12 @@ export interface EtatDeJeu {
   /** File d'effets PROGRAMMÉS (minuteries `delayedEffect`) — déclenchés au franchissement de
    *  leur échéance dans `avancerLeTemps`. */
   scheduledEffects: ScheduledEffect[];
-  /** Course en cours (modale du Test `course` → déplacement étendu). */
-  pendingRun: PendingRun | null;
-  /** Chute VOLONTAIRE en cours (LDB 15 l.82 — choix Sauter/Tenter, puis modale du Test `chute` → chute). */
-  pendingFall: PendingFall | null;
   /** Manœuvre navale en cours (MDG 13 : Test de Navigation du barreur → vire le cap + avance). */
   pendingShipManeuver: PendingShipManeuver | null;
   /** Tir de batterie en cours (MDG 14 : Test d'équipage des Artilleurs → volée sur la cible). */
   pendingShipBattery: PendingShipBattery | null;
   /** Chanson de marin en cours (Talent, MDG 09 l.32-40 : choix de la chanson + Test de Divertissement (Chant)). */
   pendingShanty: PendingShanty | null;
-  /** Approche d'une source de Peur en cours (Test différant le clic — LDB 21 l.27). */
-  pendingApproach: PendingApproach | null;
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
   /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative). */
   pendingRoundStart: { round: number; readyBySeat?: Record<number, boolean> } | null;
@@ -919,7 +909,7 @@ export interface EtatDeJeu {
   finDeSeance: FinDeSeance | null;
   /** Combat monté (AA 9 l.36) : clic sur un couple cavalier+monture (deux ennemis) → choisir lequel
    *  frapper (le cavalier −10 si l'on est plus petit que la monture ; abattre la monture désarçonne).
-   *  `intentionId` = l'intention du clic qui a ouvert ce choix (cf. `PendingApproach`). */
+   *  `intentionId` = l'intention du clic qui a ouvert ce choix (cf. `OptionsDuClic`). */
   pendingMountTarget: { riderId: string; mountId: string; intentionId?: IdDIntention } | null;
   /** Temps de jeu : minutes depuis l'époque (Hexenstag 2512 00:00, cf. clock.ts). « Tout est horodaté ». */
   gameTime: number;

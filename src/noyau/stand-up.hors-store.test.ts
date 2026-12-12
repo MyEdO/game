@@ -56,8 +56,8 @@ describe('À Terre — se relever / pas de Course (LDB 16 l.37, 18 l.15)', () =>
     const { H } = setup();
     H.conditions = [{ id: 'a-terre', value: 1 }];
     H.wounds = blessuresDeBase(12, 5, H);
-    banc.setState({ battle: { ...banc.getState().battle! }, pendingRun: null });
-    banc.getState().ouvrirLaCourse();
-    expect(banc.getState().pendingRun).toBeNull();
+    banc.setState({ battle: { ...banc.getState().battle! }, pendingCascade: null });
+    banc.getState().ouvrirLaCourse({ x: H.pos!.x + 6, y: H.pos!.y });
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 });

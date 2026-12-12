@@ -1627,6 +1627,23 @@
     }
   },
   {
+    "id": "approche-test",
+    "type": "stakes",
+    "label": "Approche d'une source de Peur",
+    "cascade": "flux",
+    "template": "Réussi : tu peux te rapprocher de la source de ta Peur. Raté : tu ne peux pas t'en rapprocher.",
+    "form": "descripteur",
+    "rule": {
+      "id": "calme-d-approche",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 190,
+      "note": "LDB 21 l.27"
+    }
+  },
+  {
     "id": "battement-test",
     "type": "stakes",
     "label": "Battement",

@@ -48,6 +48,8 @@ const cible = (c: Combatant, regle: keyof typeof FICHE_DE_TEST, cle: string) => 
 
 let banc: Banc;
 const g = () => banc.getState();
+const etapeDApproche = () => g().pendingCascade?.participants.find((e) => e.kind === 'approche');
+const etapeDeCourse = () => g().pendingCascade?.participants.find((e) => e.kind === 'course');
 
 function heros(): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1, talentsRolled: false });
@@ -57,7 +59,7 @@ function heros(): Combatant {
 
 /** Combat de la scène de test, tour du héros, rien d'engagé. */
 function auCombat(): { H: Combatant; E: Combatant } {
-  banc.setState({ party: [heros()], pendingRun: null, pendingApproach: null, pendingDisengage: null, pendingCascade: null });
+  banc.setState({ party: [heros()], pendingDisengage: null, pendingCascade: null });
   g().lancerLaScene(testScene());
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');
@@ -103,7 +105,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     banc = ouvrirLeBanc();
     poserFicheDeTest();
     banc.recomposer(catalogueDeTest({ ...livreDe(g().catalogue), 'regles.json': [...regles] }));
-    banc.setState({ battle: null, journal: [], pendingCorruption: null, pendingRenounce: null, corruptionQueue: [], pendingFall: null });
+    banc.setState({ battle: null, journal: [], pendingCorruption: null, pendingRenounce: null, corruptionQueue: [] });
     g().ensemencerLeTirage(4);
   });
   afterEach(() => {
@@ -111,12 +113,13 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     restaurerFiche();
   });
 
-  it('Course : `ouvrirLaCourse` pose le Test de `course`, `jetLancer@course` le jette', () => {
+  it('Course : `ouvrirLaCourse` ouvre l’étape du Test de `course`, qui se jette', () => {
     const { H } = auCombat();
     g().ouvrirLaCourse({ x: 16, y: 10 });
-    expect(g().pendingRun!.test).toMatchObject(testDeFiche('course', 'courir'));
-    g().jetLancer('course');
-    expect(g().pendingRun!.result!.target).toBe(cible(H, 'course', 'courir'));
+    const { skill, difficulty } = testDeFiche('course', 'courir');
+    expect(etapeDeCourse()).toMatchObject({ actorId: H.id, teste: { skill }, difficulty });
+    g().jetLancer('cascade', etapeDeCourse()!.id);
+    expect(etapeDeCourse()!.result!.target).toBe(cible(H, 'course', 'courir'));
   });
 
   it('Course d’un cavalier : le clic de case au-delà de la Marche, Course armée, ouvre le Test de `course` sur Chevaucher (LDB 14 l.179), Difficulté de la fiche', () => {
@@ -124,8 +127,8 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     const cible = caseDeCourse();
     g().cliquerLaCase(cible, undefined, { intentionId: 'course' });
     g().cliquerLaCase(cible, undefined, { intentionId: 'course' });
-    expect(g().pendingRun, 'la Course s’ouvre').toMatchObject({ combatantId: R.id, dest: cible });
-    expect(g().pendingRun!.test).toMatchObject({ skill: { id: 'chevaucher' }, difficulty: testDeFiche('course', 'courir').difficulty });
+    expect(etapeDeCourse(), 'la Course s’ouvre').toMatchObject({ actorId: R.id, teste: { skill: { id: 'chevaucher' } }, difficulty: testDeFiche('course', 'courir').difficulty });
+    expect((etapeDeCourse()!.meta!.chemin as string[]).slice(-1)[0]).toBe(`${cible.x},${cible.y}`);
   });
 
   it('Course d’un cavalier qui vient de monter : « Monter » a pris le Mouvement du Tour, la Course vient en plus (LDB 15 l.41) et s’ouvre sur Chevaucher', () => {
@@ -138,20 +141,23 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     const cible = { x, y };
     g().cliquerLaCase(cible, undefined, { intentionId: 'course' });
     g().cliquerLaCase(cible, undefined, { intentionId: 'course' });
-    expect(g().pendingRun, 'la Course s’ouvre').toMatchObject({ combatantId: R.id, dest: cible });
-    expect(g().pendingRun!.test).toMatchObject({ skill: { id: 'chevaucher' } });
+    expect(etapeDeCourse(), 'la Course s’ouvre').toMatchObject({ actorId: R.id, teste: { skill: { id: 'chevaucher' } } });
+    expect((etapeDeCourse()!.meta!.chemin as string[]).slice(-1)[0]).toBe(`${cible.x},${cible.y}`);
   });
 
-  it('Chute volontaire : `franchirLArete` pose le Test de `chute`, `jetLancer@chute` le jette', () => {
+  it('Chute volontaire : `franchirLArete` pose la bande du Test de `chute`, `jetLancer@cascadeEnBande` le jette', () => {
     const s = emptyScene('scene-test', 4, 4);
     s.layers[0].height = Array.from({ length: 16 }, (_, i) => (i === 2 ? 4 : 0));
     const hero = heros();
     banc.setState({ party: [hero], mode: 'exploration', partyPos: { x: 2, y: 0 }, scene: s, pendingCascade: null });
     g().franchirLArete({ x: 2, y: 1 });
-    expect(g().pendingFall!.test).toMatchObject(testDeFiche('chute', 'tenter'));
-    g().jetRegler('chute', 'tenter', true, hero.id);
-    g().jetLancer('chute', hero.id);
-    expect(g().pendingFall!.participants[0].result!.target).toBe(cible(hero, 'chute', 'tenter'));
+    const courante = () => { const p = g().pendingCascade!; return p.participants[p.cursor]; };
+    g().jetRegler('cascade', 'choix', 'tenter', courante().id);
+    g().jetValider('cascade');
+    expect(courante()).toMatchObject({ kind: 'chute-volontaire' });
+    expect(courante().participants![0].difficulty).toBe(testDeFiche('chute', 'tenter').difficulty);
+    g().jetLancer('cascadeEnBande', hero.id);
+    expect(courante().participants![0].result!.target).toBe(cible(hero, 'chute', 'tenter'));
   });
 
   it('Saut : le Test du plan est celui de `saut` à la clé de l’élan', () => {
@@ -183,9 +189,10 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     H.psychState = [{ type: 'peur', sourceId: E.id, indice: 2, calmeDR: 0 }];
     banc.setState({ battle: { ...g().battle!, reachable: new Map([['11,10', 1]]) } });
     g().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
-    expect(g().pendingApproach!.test).toMatchObject(testDeFiche('calme-d-approche', 'se-rapprocher'));
-    g().jetLancer('approche');
-    expect(g().pendingApproach!.result!.target).toBe(cible(H, 'calme-d-approche', 'se-rapprocher'));
+    const { skill, difficulty } = testDeFiche('calme-d-approche', 'se-rapprocher');
+    expect(etapeDApproche()).toMatchObject({ teste: { skill }, difficulty });
+    g().jetLancer('cascade', etapeDApproche()!.id);
+    expect(etapeDApproche()!.result!.target).toBe(cible(H, 'calme-d-approche', 'se-rapprocher'));
   });
 
   it('Se rapprocher d’une Peur, charge : le même Test `se-rapprocher`', () => {
@@ -193,7 +200,8 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     H.psychState = [{ type: 'peur', sourceId: E.id, indice: 2, calmeDR: 0 }];
     E.pos = { x: 13, y: 10 };
     cliquerSurLeCombattant(g, E.id, { confirm: true, intentionId: 'charge' });
-    expect(g().pendingApproach!.test).toMatchObject(testDeFiche('calme-d-approche', 'se-rapprocher'));
+    const { skill, difficulty } = testDeFiche('calme-d-approche', 'se-rapprocher');
+    expect(etapeDApproche()).toMatchObject({ teste: { skill }, difficulty });
   });
 
   it('La source de Peur se rapproche : la rangée du craintif porte le Test `source-se-rapproche`', () => {

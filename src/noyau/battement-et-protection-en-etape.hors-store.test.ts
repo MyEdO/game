@@ -8,6 +8,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import { engage } from '../engine/engagement';
+import { chebyshev } from '../engine/grid';
 import type { Combatant } from '../engine/types';
 import { runEnemyAI } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -52,11 +53,11 @@ function combattant(p: Partial<Combatant> & { id: string }): Combatant {
 }
 const ennemi = (id: string, x: number, p: Partial<Combatant> = {}): Combatant => combattant({ id, kind: 'ennemi', pos: { x, y: 2 }, advantage: elanFixe(3), ...p });
 
-/** `combatants` en bataille, le premier à son tour ; chaque ennemi engagé avec le héros `h`. */
+/** `combatants` en bataille, le premier à son tour ; chaque ennemi au contact engagé avec le héros `h`. */
 function bataille(...combatants: Combatant[]): void {
   const order = combatants.map((c) => c.id);
   const h = combatants.find((c) => c.id === 'h');
-  if (h) for (const c of combatants) if (c.kind === 'ennemi') engage(h, c);
+  if (h) for (const c of combatants) if (c.kind === 'ennemi' && chebyshev(h.pos!, c.pos!) <= 1) engage(h, c);
   banc.setState({
     mode: 'battle', party: combatants.filter((c) => c.kind === 'heros'), scene: emptyScene('battement'), pendingCascade: null,
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
@@ -199,5 +200,13 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
     banc.jusquA((st) => !!st.pendingAttack);
     expect(banc.getState().pendingAttack).toMatchObject({ attackerId: 'h', targetId: 'e' });
     expect(journal()).toMatch(/surmonte sa honte/);
+  });
+
+  it('Charge armée vers la cible bénie, Test réussi : la Charge a lieu', () => {
+    bataille(heros(), combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 2 }, activeEffects: BENI }));
+    cliquerSurLeCombattant(banc.getState, 'e', { confirm: true, intentionId: 'charge' });
+    jeter(10);
+    banc.jusquA((st) => !!st.pendingAttack);
+    expect([banc.getState().refus, banc.getState().pendingAttack?.fromCharge]).toEqual([null, true]);
   });
 });

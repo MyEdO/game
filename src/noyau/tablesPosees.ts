@@ -24,6 +24,7 @@ import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffec
 import type { PerilInterruptHandler } from './authorPerils';
 import type { EtalGenerateur, CibleDEtal } from './etalLotFlow';
 import type * as sites from './sites';
+import type * as gesteDArete from './gesteDArete';
 import type * as authorPerils from './authorPerils';
 import type * as roundHooks from './combat/roundHooks';
 import type * as triggeredTest from './combat/triggeredTest';
@@ -117,7 +118,8 @@ export type GenreDEtape =
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
-  | (typeof creationEnCours.GENRES_D_ETAPE)[number];
+  | (typeof creationEnCours.GENRES_D_ETAPE)[number]
+  | (typeof gesteDArete.GENRES_D_ETAPE)[number];
 /** Les genres d'étape SANS applier, que l'hôte ou le jet traite : l'union des `GENRES_HOTES` des
  *  modules, et les genres de révélation (`RevealEntry['kind']`, minteur `revealToStep`). */
 export type GenreHote =

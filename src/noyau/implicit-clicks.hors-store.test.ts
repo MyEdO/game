@@ -5,7 +5,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { movementRemaining } from './mount';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { computeMoveReach, computeRunReach, displayedReach } from './combatFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
@@ -16,6 +15,17 @@ import { refusDeCharge } from './refusDuTour';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+
+const etapeDeCourse = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'course');
+/** La Course vers `dest` ouverte, son jet posé au d100 qui donne `dr` DR, puis validée. */
+function courirAuDR(dest: { x: number; y: number }, dr: number): void {
+  banc.getState().ouvrirLaCourse(dest);
+  const st = etapeDeCourse()!;
+  banc.getState().jetLancer('cascade', st.id);
+  banc.getState().jetImposerLeResultat('cascade', (Math.floor(st.target! / 10) - dr) * 10 + 5, st.id);
+  expect(etapeDeCourse()!.result!.sl, `précondition : DR ${dr}`).toBe(dr);
+  banc.getState().jetValider('cascade');
+}
 
 /**
  * Modèle de clic IMPLICITE (spec 2026-06-10) : déplacement par défaut au clic-case, attaque au
@@ -91,7 +101,7 @@ describe('clic-sol implicite — tap 1 aperçu, tap 2 déplace', () => {
 });
 
 describe('Course implicite — zone au-delà de la Marche, jet au commit (LDB 15 l.41)', () => {
-  it('clic case au-delà de la Marche, COURSE ARMÉE : aperçu run, re-clic ouvre pendingRun avec destination', () => {
+  it('clic case au-delà de la Marche, COURSE ARMÉE : aperçu run, re-clic ouvre l’étape de Course vers la destination', () => {
     const { H } = setup();
     const p = { ...banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos! };
     const M = effectiveMovement(H);
@@ -100,10 +110,10 @@ describe('Course implicite — zone au-delà de la Marche, jet au commit (LDB 15
     // Course s'ARME, et son intention voyage avec le geste (`intentionId`), comme `confirm`.
     banc.getState().cliquerLaCase(dest, undefined, { intentionId: 'course' });
     expect(banc.getState().battle!.preview).toMatchObject({ kind: 'course', tile: dest });
-    expect(banc.getState().pendingRun).toBeNull(); // pas encore de jet
+    expect(etapeDeCourse()).toBeUndefined();
     banc.getState().cliquerLaCase(dest, undefined, { intentionId: 'course' });
-    const pr = banc.getState().pendingRun;
-    expect(pr).toMatchObject({ combatantId: H.id, dest });
+    expect(etapeDeCourse()).toMatchObject({ actorId: H.id, result: null });
+    expect((etapeDeCourse()!.meta!.chemin as string[]).slice(-1)[0]).toBe(`${dest.x},${dest.y}`);
     expect(banc.getState().battle!.preview).toBeNull();
   });
 
@@ -128,17 +138,16 @@ describe('Course implicite — zone au-delà de la Marche, jet au commit (LDB 15
     expect(computeRunReach(banc.getState).size).toBe(0);
   });
 
-  it('jetValider@course : jet généreux → arrive à destination, Action consommée', () => {
+  it('jet généreux → arrive à destination, Action consommée', () => {
     const { H } = setup();
     const p = { ...banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos! };
     const M = effectiveMovement(H);
     const dest = { x: p.x + M + 2, y: p.y };
-    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: true, roll: 10, target: 60, dr: 0 } } });
-    banc.getState().jetValider('course');
+    courirAuDR(dest, 0);
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(dest);
     expect(st.battle!.acted).toBe(true);
-    expect(st.pendingRun).toBeNull();
+    expect(st.pendingCascade).toBeNull();
   });
 
   it('jet généreux : le reliquat de Course reste dépensable en segments après l’arrivée (l.80)', () => {
@@ -146,8 +155,7 @@ describe('Course implicite — zone au-delà de la Marche, jet au commit (LDB 15
     const p = { ...banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos! };
     const M = effectiveMovement(H);
     const dest = { x: p.x + M + 2, y: p.y }; // coût M+2 ; budget (2M + 4M) m à 2 m par case = 3M → reliquat 2M−2
-    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: true, roll: 10, target: 60, dr: 0 } } });
-    banc.getState().jetValider('course');
+    courirAuDR(dest, 0);
     let st = banc.getState();
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(st.battle!.runBudget).toBe(3 * M);
@@ -165,8 +173,7 @@ describe('Course implicite — zone au-delà de la Marche, jet au commit (LDB 15
     const M = effectiveMovement(H);
     const dest = { x: p.x + 3 * M, y: p.y };
     // LDB 15 l.41
-    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: false, roll: 96, target: 60, dr: -3 } } });
-    banc.getState().jetValider('course');
+    courirAuDR(dest, -3);
     const st = banc.getState();
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.pos).toEqual({ x: p.x + 3 * M - 2, y: p.y });
