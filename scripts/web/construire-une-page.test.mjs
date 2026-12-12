@@ -49,3 +49,21 @@ test('le projet choisit un thème du kit sans fournir de chemin de feuille', () 
     assert.throws(() => construireUnePage({ theme }), /Thème de page inconnu/)
   }
 })
+
+test('un module de la page ne peut pas réintroduire de feuille ou de document par Vite', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'habillage-'))
+  try {
+    writeFileSync(join(racine, 'facade.ts'), 'export const n = 1')
+    writeFileSync(join(racine, 'page.ts'), "import './commun'")
+    writeFileSync(join(racine, 'local.css'), 'body { color: red }')
+    writeFileSync(join(racine, 'local.html'), '<article></article>')
+    for (const fichier of ['local.css', 'local.html?raw']) {
+      writeFileSync(join(racine, 'commun.ts'), `import './${fichier}'`)
+      await assert.rejects(construireUnePage({
+        racine, sortie: join(racine, 'dist'), facade: 'facade.ts', entree: 'page.ts', titre: 'Test', theme: 'gestion',
+      }), /Habillage réservé au kit/)
+    }
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})

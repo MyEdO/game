@@ -1,7 +1,7 @@
 // Les constructions web du kit commun (`hotes/kit`), par vite. `construireUnePage` construit la page web d'un projet
 // pour le navigateur, sous `sortie` : `noyau.js` (la façade du noyau du projet, et tout module du dépôt qu'elle tire, une
 // seule fois avec ses états de module), `jeu.js` (l'entrée de la page), qui en importe la façade et ces modules par
-// `./noyau.js`, la page `index.html`, sa feuille `pions.css` (les `feuilles` recollées dans l'ordre de la cascade), le kit
+// `./noyau.js`, la page `index.html`, sa feuille `pions.css` (les feuilles du thème recollées dans l'ordre de la cascade), le kit
 // commun (`hotes/kit` : `kit.css`, les feuilles qu'il importe, dont sa tête `jetons.css`, et ses polices, sous
 // `polices/`) et la page de recette `recette.html`, la page enveloppée en document complet (`enveloppe`). Lu par
 // l'exception `outillage` de la ligne de `COUCHES` du projet. #5582
@@ -52,7 +52,7 @@ ${pleinEcran ? '<meta name="claude:viewport-fit-sides" content="cover">\n' : ''}
 ${corps}
 <script type="module" src="jeu.js"></script>
 `;
-  return construire({ racine, sortie, facade, entree }, html, 'pions.css', THEMES[theme].map((f) => join(KIT, f)));
+  return construire({ racine, sortie, facade, entree }, html, 'pions.css', THEMES[theme].map((f) => join(KIT, f)), [habillageDuKit]);
 }
 
 /** Les planches de l'hôte et l'accueil du site fournissent leur propre document. */
@@ -60,12 +60,24 @@ export function construireUnePlanche({ racine, sortie, entree, feuilles }) {
   return construire({ racine, sortie, entree }, readFileSync(join(racine, 'index.html'), 'utf8'), 'jeu.css', feuilles.map((f) => join(racine, f)));
 }
 
-async function construire({ racine, sortie, facade, entree }, html, feuilleDePage, feuilles) {
+/** Le projet ne peut pas réintroduire sa feuille ou sa page par un import Vite, y compris via un module
+ * intermédiaire ou une requête `?raw`. Les planches restent indépendantes. @type {import('vite').Plugin} */
+const habillageDuKit = {
+  name: 'habillage-du-kit',
+  enforce: 'pre',
+  load(id) {
+    if (/\.(?:html?|css|less|s[ac]ss|styl(?:us)?|pcss|postcss)$/i.test(id.split('?')[0])) {
+      this.error(`Habillage réservé au kit, choisir un thème au lieu d’importer ${id}`);
+    }
+  },
+};
+
+async function construire({ racine, sortie, facade, entree }, html, feuilleDePage, feuilles, greffons = []) {
   mkdirSync(sortie, { recursive: true });
   // Un seul paquet aux deux entrées, dont la façade exporte de plus ce que la page tire du dépôt avec elle. #5547
   await build({
     ...options(racine),
-    plugins: [pointDEntree(resolve(racine, entree))],
+    plugins: [pointDEntree(resolve(racine, entree)), ...greffons],
     build: {
       lib: { entry: { ...(facade && { noyau: join(racine, facade) }), jeu: join(racine, entree) }, formats: ['es'], fileName: (_format, nom) => `${nom}.js` },
       rolldownOptions: { preserveEntrySignatures: 'allow-extension' },
