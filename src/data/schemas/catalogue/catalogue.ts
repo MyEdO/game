@@ -99,6 +99,17 @@ export function coeurDeLaPartie(cat: Catalogue | null): Coeur {
 /** La règle optionnelle `regle` est-elle offerte sous le cœur `coeur` : sans cœur, elle l'est sous tous. #6161 */
 export const regleOffertePour = (regle: OptionalRule, coeur: Coeur): boolean => regle.coeur === undefined || regle.coeur === coeur;
 
+/** AA 06 l.556 ; CRB 116 l.7 ; #6164 */
+export function blessuresAuxArmesOffertes(cat: Catalogue): boolean {
+  const option = entreeDe('reglesOptionnelles', 'combat-aa-blessures', cat);
+  return !!option && regleOffertePour(option, coeurDeLaPartie(cat)) && !!entreeDe('books', 'aux-armes', cat);
+}
+
+/** La clé historique ldb désigne les tables du cœur de partie. AA 06 l.556 ; CRB 116 l.7 ; #6164 */
+export function varianteDesBlessures(cat: Catalogue): 'aa' | 'ldb' {
+  return cat.composition.regles['combat-aa-blessures'] === 'aa' && blessuresAuxArmesOffertes(cat) ? 'aa' : 'ldb';
+}
+
 /** La règle `id` du registre de `cat`, offerte sous son cœur : un id hors du registre, ou une règle d'un autre cœur, LÈVE.
  *  #6162 */
 function regleOfferte(id: RegleOptionnelleId, cat: Catalogue): EntreeDuDataset<'reglesOptionnelles'> {
@@ -176,7 +187,7 @@ const modificationsParFichier = (modifications: ModificationsJugees | undefined)
 export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition): Catalogue {
   const documents = avecLeLivre(bibliotheque, composition.livre);
   const brut = enCatalogue(documents, composition);
-  const lire: LectureDeRegle = (id) => regleActive(id, brut);
+  const lire: LectureDeRegle = (id) => id === 'combat-aa-blessures' ? varianteDesBlessures(brut) : regleActive(id, brut);
   const coeur = coeurDeLaPartie(brut);
   const modificationsDu = modificationsParFichier(composition.modifications);
   function projeter(entree: unknown, modifications: ReadonlyMap<string, Champs> | undefined): unknown {

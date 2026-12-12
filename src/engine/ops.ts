@@ -22,6 +22,7 @@ import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import {
+  type PoseDEtat,
   poserEtatAAuteur,
   sourceDeLEtat,
   removeCondition,
@@ -771,6 +772,8 @@ export interface OpsCtx {
   /** KIND de l'attaque courante (`creatureAttackKind` : 'morsure'/'cornes'/…) — lu par la Condition Flow
    *  `attackKind` (Vampirique : Vol de vie sur Morsure seulement). */
   attackKind?: string;
+  /** CRB 038 l.92 */
+  origineDuCoup?: ActiveEffect['origineDuCoup'];
   /** Matière de l'arme qui touche le porteur (`onHitTaken`, `onAttacked`) — lue par la Condition Flow `armeAdverse`. */
   matiereAdverse?: MatiereDArmure;
   /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`, `onAttacked`) — lue par la Condition Flow `armeAdverse`. */
@@ -955,6 +958,7 @@ function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRoun
   target.activeEffects.push({
     label: nomDeSource(ctx), bonus: 0,
     duration: duration ?? durationFromCtx(ctx),
+    ...(ctx.origineDuCoup ? { origineDuCoup: ctx.origineDuCoup } : {}),
     ...porte,
   });
 }
@@ -1008,7 +1012,7 @@ export const OPS_CTX_GELES = [
   'sourceSpell', 'sourceSpellId', 'conjureForm', 'label', 'source', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'sl', 'drDIncantation', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
-  'engagedAdvantageLead', 'location', 'attackKind', 'matiereAdverse', 'contactDuCorps', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
+  'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'matiereAdverse', 'contactDuCorps', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
   'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
@@ -1428,7 +1432,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const clockMin = minutesDHorloge(o, sujets, ctx);
         const rounds = clockMin == null && o.durationRounds != null ? formuleDuCtx(o.durationRounds, sujets, ctx) : undefined;
         const avantageAvant = elanDe(target);
-        const poseDeLOp = { escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulte: o.difficulte };
+        const suitesDeLaPose: Applique = [];
+        const poseDeLOp: PoseDEtat = {
+          suites: suitesDeLaPose,
+          escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulte: o.difficulte,
+          causeDInconscience: ctx.origineDuCoup ?? (sourceDuCtx(ctx)?.kind === 'sort' ? 'sort' : undefined),
+        };
         if (o.perRound) {
           // État récurrent = cas particulier de l'effet récurrent général (op `perRound`) : la
           // valeur est figée maintenant, l'op `condition` littérale est re-jouée chaque fin de Round,
@@ -1451,6 +1460,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             emettre(target, { ...f, ...(o.finDeRencontre ? { duree: { rencontre: true } } : {}) });
         }
         if (avantageAvant > 0 && !elanDe(target)) emettre(target, faitDElan(target, -avantageAvant, 0, cat)); // LDB 16 l.7
+        absorber(suitesDeLaPose);
         // Empoignade (LDB 14 l.159) : le flag `grapple` pose la relation symétrique entre l'attaquant
         // (`ctx.caster`) et la cible — UNE seule fois (les ré-applications perRound ne portent pas le flag).
         if (o.grapple && ctx.caster && ctx.caster.id !== target.id) empoigner(ctx.caster, target, ctx.attackKind);

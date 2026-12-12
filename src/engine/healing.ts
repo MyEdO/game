@@ -243,8 +243,8 @@ export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogu
 }
 
 /** SOURCE UNIQUE de gain de Blessures (mutation), plafonné par `cappedHealAmount`. LDB 18 l.15 ; LDB 62 l.250 ;
- *  LDB 16 l.107. Émet dans `a`, dans l'ordre, le fait de Blessures des PB réellement regagnés (0 pour un soin qui
- *  n'apporte rien, rien d'un drain vain), ceux de l'Hémorragie retirée et de sa sortie (`magique`), ceux du réveil et
+ *  LDB 16 l.107 ; AA 07 l.9 ; CRB 042 l.57. Émet dans `a`, dans l'ordre, le fait de Blessures des PB réellement regagnés (0 pour un soin qui
+ *  n'apporte rien, rien d'un drain vain), ceux de l'Hémorragie retirée et de sa sortie, ceux du réveil et
  *  de ses suites, puis la réconciliation. Un `delta` négatif est une perte (`loseWounds`, LDB 09 l.263). Rend la
  *  variation réelle des PB. */
 export function applyHealWounds(
@@ -257,7 +257,8 @@ export function applyHealWounds(
   target.wounds.current += healed;
   if (healed > 0 || !vol) a.push(entreeDeFait(target, { genre: 'blessures', cible: target.id, camp: campOf(target), valeur: healed, ...(vol ? { vol } : {}) }, source));
   if (delta === 0) return 0;
-  if (magique) {
+  // CRB 042 l.57 : tout PB regagné compte, quelle qu’en soit la source. Un Sort ou une Prière ne compte qu’une fois.
+  if (healed > 0 && (magique || regimeDesBlessures(cat).regime === 'crb') && target.conditions.some((c) => c.id === COND.hemorragique)) {
     const sortieDuSaignement: Applique = [];
     for (const f of faitsDesPoses(target, [COND.hemorragique], () => removeCondition(target, COND.hemorragique, healed, sortieDuSaignement, cat))) a.push(entreeDeFait(target, f, source));
     a.push(...sortieDuSaignement);

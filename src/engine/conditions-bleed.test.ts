@@ -1,10 +1,11 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { bleedDeathRoll, loseWounds, applyZeroWounds, hasCondition, removeCondition } from './conditions';
+import { raisonVerrouDe, bleedDeathRoll, loseWounds, applyZeroWounds, hasCondition, removeCondition } from './conditions';
 import { applyOps } from './ops';
 import { applyHealWounds } from './healing';
 import type { Combatant } from './types';
-import { deFixe, desDuTest } from './dice.testkit';
+import { composer, bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { aucunDe, deFixe, deMax, desDuTest } from './dice.testkit';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
 import { faitsDe, type Applique } from './faits';
@@ -148,5 +149,54 @@ describe('Inconscient du saignement : verrou et jet de mort (LDB 16 l.105 ; AA 0
   it('mode aa : soignée à 1 PB, Inconsciente et Hémorragique → jet de mort', () => {
     const c = soigneeA1PB();
     expect(bleedDeathRoll(c, fixed(15), catAuxArmes).died).toBe(true);
+  });
+});
+
+describe('Hémorragie à la fin du Round (CRB 042 l.53-57)', () => {
+  const crb = composer(bibliothequeDe(cat), { coeur: '5e', regles: {} });
+
+  it.each([[3, true], [4, false]] as const)('trois pions, jet de %i', (face, mort) => {
+    const c = mk(3);
+    expect(bleedDeathRoll(c, fixed(face), crb).died).toBe(mort);
+    expect(c.conditions.find((e) => e.id === 'hemorragique')?.value).toBe(3);
+  });
+
+  it('la face haute du d10 coagule une seule plaie, même avec neuf pions', () => {
+    const c = mk(9);
+    const resultat = bleedDeathRoll(c, deMax, crb);
+    expect(resultat.died).toBe(false);
+    expect(c.conditions.find((e) => e.id === 'hemorragique')?.value).toBe(8);
+    expect(texteDe(resultat.log[0])).toContain('10');
+  });
+
+  it('avec des Blessures restantes, aucun jet, mais un réveil toujours interdit tant que le sang coule', () => {
+    const c = mk(10);
+    c.wounds.current = 1;
+    expect(bleedDeathRoll(c, aucunDe, crb)).toEqual({ died: false, log: [] });
+    expect(raisonVerrouDe(c, 'inconscient', crb)).toBeDefined();
+    removeCondition(c, 'hemorragique', 10, [], crb);
+    expect(raisonVerrouDe(c, 'inconscient', crb)).toBeUndefined();
+  });
+
+  it.each(['dixième pion', 'inconscience', 'zéro Blessure'])('le dernier fait suffit immédiatement, sans jet (%s)', (dernier) => {
+    const c = mk(dernier === 'dixième pion' ? 9 : 10);
+    c.fate = 0;
+    if (dernier === 'inconscience') c.conditions = c.conditions.filter((e) => e.id !== 'inconscient');
+    if (dernier === 'zéro Blessure') c.wounds.current = 1;
+    const sortie: Applique = [];
+    if (dernier === 'zéro Blessure') loseWounds(c, 1, 'source', sortie, null, crb);
+    else sortie.push(...applyOps(c, [{ op: 'condition', id: { id: dernier === 'inconscience' ? 'inconscient' : 'hemorragique' } }],
+      { catalogue: crb, auteurId: 'source', idNeuf: idsDeTest, rng: aucunDe }));
+    expect(c.dead).toBe(true);
+    expect(c.deces).toEqual({ genre: 'hemorragie' });
+    expect(faitsDe(sortie).map((f) => f.genre)).toEqual([dernier === 'zéro Blessure' ? 'blessures' : 'etat', 'mort']);
+    expect(bleedDeathRoll(c, aucunDe, crb)).toEqual({ died: false, log: [] });
+  });
+
+  it.each([10, 11])('à %i pions aucun dé, même lorsque la mort est suspendue', (n) => {
+    const c = mk(n);
+    expect(bleedDeathRoll(c, aucunDe, crb).died).toBe(true);
+    applyOps(c, [{ op: 'deathWard' }], { catalogue: crb, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort de fixture', defaultDurationRounds: 3 });
+    expect(bleedDeathRoll(c, aucunDe, crb).died).toBe(false);
   });
 });

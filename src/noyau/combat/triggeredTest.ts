@@ -462,7 +462,7 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
   const fins = echus.flatMap((e) => (e.flowAtExpiry ? [{ e, flow: e.flowAtExpiry }] : []));
   if (!fins.length) return [];
   for (const { e, flow } of fins) {
-    const opsCtx: ContexteDOps = { label: e.label, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}) };
+    const opsCtx: ContexteDOps = { label: e.label, origineDuCoup: e.origineDuCoup, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}) };
     runCombatFlow({ get, set, target: c, caster: c, label: e.label, opsCtx }, flow);
   }
   return drainPendingLog(get, set).map((e) => e.entree);

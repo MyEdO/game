@@ -69,6 +69,7 @@ import {
   poursuivreLaSerie,
   advanceTurn,
   franchirLeTour,
+  reprendreLaMortaliteDuRound,
   resolveRoundBoundary,
   enterRoundStartPause,
   lancerLeRound,
@@ -833,6 +834,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // Chemin sans producteur mesuré aujourd'hui : `combatGate` bloque la fusion pendant un combat.
   else if (done?.maneuverResume) { resumeManeuverDefense(get, set, done.maneuverResume); handled = true; } // défense de manœuvre de zone close → reprendre le tour de la créature (attaques gratuites restantes / avance)
   else if (done?.turnBoundary) { franchirLeTour(get, set); handled = true; }
+  else if (done?.mortaliteDuRound) { reprendreLaMortaliteDuRound(get, set, done.mortaliteDuRound); handled = true; }
   else if (done?.roundBoundary) { enterRoundStartPause(get, set); handled = true; } // Peur de fin de Round close → pause de début de Round (PAS resolveRoundBoundary : décomptes déjà appliqués)
   // REPRISE DE L'IA à la clôture — fondée sur l'ÉTAT (un combat tourne), jamais sur le `purpose` de
   // la séquence close : une séquence `'test'`/`'affichage'` peut s'ouvrir EN COMBAT (Test déclenché
@@ -2413,7 +2415,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       set({ pendingFateSave: null });
       if (!hero) return;
       const sortie: Applique = [];
-      if (!survivreParLeDestin(hero, auteurDeLaCause(p.cause), !!get().battle, sortie)) return; // #237
+      if (!survivreParLeDestin(hero, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), !!get().battle, sortie, get().catalogue)) return; // #237
       const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
       journaliser(get, set, sortie, 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
@@ -2427,7 +2429,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       set({ pendingFateSave: null });
       if (hero) {
         const mort: Applique = [];
-        constaterDeces(hero, p.cause, auteurDeLaCause(p.cause), mort);
+        constaterDeces(hero, p.cause, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), mort, get().catalogue);
         journaliser(get, set, mort, 'mort', { actorId: hero.id });
       }
       if (get().battle) reprendreApresLeDestin(get, set, p.source);

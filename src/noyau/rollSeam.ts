@@ -1968,7 +1968,8 @@ export function openSequence(get: Get, set: Set, opts: {
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary';
+  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary' | { mortaliteDuRound: NonNullable<PendingCascade['mortaliteDuRound']> };
+  mortaliteDuRound?: never;
   travelHalt?: never;
   restNights?: never;
   turnBoundary?: never;
@@ -1981,7 +1982,7 @@ export function openSequence(get: Get, set: Set, opts: {
   if (borne === undefined && surfaceDesEtapes(get, steps) === 'I') {
     return runCascadeImmediate(get, set, steps, { title: sequence.title, purpose: sequence.purpose, arret: 'tenues' });
   }
-  startCascade(get, set, { ...sequence, steps, ...(borne === undefined ? {} : { [borne]: true }) });
+  startCascade(get, set, { ...sequence, steps, ...(typeof borne === 'string' ? { [borne]: true } : borne) });
   return undefined;
 }
 

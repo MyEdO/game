@@ -772,6 +772,8 @@ export interface ActiveEffect {
    *  sans avoir besoin du lanceur. La durée (donc le nombre de répétitions) suit `duration`, qui
    *  intègre la Surincantation de Durée (LDB 47). */
   opsPerRound?: import('./ops').GameOp[];
+  /** Origine des ops différées portée jusqu'à leur exécution. CRB 038 l.92 */
+  origineDuCoup?: 'attaque' | 'critique';
   /** Flow joué sur le porteur quand CET effet s'achève (op `atExpiry`) : fin de Rounds (`tickDurations`), purge
    *  d'horloge (`purgeClockEffects`) ou Dissipation (`dissipateSpell`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
   flowAtExpiry?: import('./flowCore').Flow;
@@ -1756,6 +1758,10 @@ export interface Combatant {
   actLastNextRound?: boolean;
   /** Rounds consécutifs passés à 0 PB sans soin (→ Inconscient après BE rounds). */
   roundsAtZero?: number;
+  /** Délai d'agonie fixé à l'entrée dans l'Inconscient. CRB 038 l.92 */
+  roundsAvantMortParCritiques?: number;
+  /** Le dixième pion a déjà été atteint, le choix du Destin reste à rendre. CRB 042 l.55 */
+  hemorragieFatale?: { auteur: string | null };
   /** Suffocation (LDB 18 l.346) : Rounds restants avant la MORT une fois Inconscient à 0 PB
    *  en suffoquant (posé à BE, décrémenté par Round de suffocation continue ; 0 → mort). */
   suffocationCountdown?: number;

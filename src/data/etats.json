@@ -599,7 +599,37 @@
     "severity": 52,
     "aiThreat": 4,
     "marqueCouleur": "#d02828",
-    "marqueVisuel": "saignement"
+    "marqueVisuel": "saignement",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "combat-aa-blessures",
+          "equals": "ldb"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bleeding",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "36ba4c0fb869ad1c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 185,
+          "note": "CRB 042 l.53-57"
+        },
+        "passive": [],
+        "aLaSortie": []
+      }
+    ]
   },
   {
     "id": "inconscient",

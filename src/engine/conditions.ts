@@ -35,7 +35,7 @@ import { type Applique, type FaitDEtat, type MitigationDesBlessures, entreeDeFai
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
-import { d100, RNG } from './dice';
+import { d10, d100, RNG } from './dice';
 import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { memeSource } from './suspension';
 import type { GameOp, PairedSense } from './ops';
@@ -244,7 +244,13 @@ function durcirDifficulte(existing: ConditionInstance, difficulte: Difficulty | 
   else delete existing.difficulte;
 }
 
-export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & ConditionLocks;
+export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & ConditionLocks & {
+  /** CRB 042 l.55. L'appelant qui raconte la pose joint ses conséquences après le fait d'État. */
+  suites?: Applique;
+  enRencontre?: boolean;
+  /** Origine de la pose, distincte de l'identité de son auteur. CRB 038 l.92 */
+  causeDInconscience?: ActiveEffect['origineDuCoup'] | 'sort' | 'hemorragie';
+};
 export type DureeDEtat = { roundsLeft: number } | { untilTime: number } | { finDeRencontre: true };
 
 /** Les États dont la pose, ou les ops qu'ils jouent sur leur porteur, peuvent le mettre hors de combat, dérivés de
@@ -303,6 +309,13 @@ function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId:
       ...(derivedFrom ? { derivedFrom } : {}),
       ...(sourceId != null ? { sourceId } : {}),
     });
+    if (id === COND.inconscient && pose.causeDInconscience && !isInanimate(c) && regimeDesBlessures(cat).regime === 'crb') {
+      const be = limiteDeCritiques(c, cat);
+      if ((c.criticalWounds ?? 0) > be) c.roundsAvantMortParCritiques = be;
+    }
+  }
+  if (id === COND.hemorragique || id === COND.inconscient) {
+    resoudreHemorragieImmediate(c, pose.suites ?? [], cat);
   }
   onConditionGained?.(c, id, faits);
 }
@@ -349,6 +362,8 @@ export function isConditionLocked(inst: ConditionInstance, c: Combatant, cat: Ca
  *  (`EtatData.lockedUntil`, dont la raison est la donnée `lockedReason`). `isConditionLocked` lit ce
  *  même verdict : une seule évaluation, jamais deux copies du OU. */
 export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  // CRB 042 l.55. L'ordre des deux poses n'importe pas et le verrou individuel reste intact.
+  if (inst.id === COND.inconscient && pionsPortes(c, COND.hemorragique) > 0 && regimeDesBlessures(cat).regime === 'crb') return t('cond.locked');
   const acte = acteQuiLeve(inst);
   if (acte != null) return t(inst.unlockBy == null ? 'cond.lockedJusquALaFinDeLaRencontre' : 'cond.lockedByAct', { acte: libelleDeValeur(acteDeDeverrouillageSchema, acte) });
   const type = entreeDe('etats', inst.id, cat);
@@ -463,6 +478,7 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
     // Main ensanglantée (AA 07 l.117) : les gates de main (op `handGate`) durent « tant que vous êtes sous
     // l'effet de cet État ».
     if (id === COND.hemorragique) delete c.handGates;
+    if (id === COND.inconscient) delete c.roundsAvantMortParCritiques; // CRB 038 l.92
     for (const pose of posesDeSortie(id, portesAvant, cat)) {
       if (!garde({ id: pose, value: 1 })) continue;
       for (const f of faitsDesPoses(c, [pose], () => poserEtat(c, pose, 1, null, {}, undefined, cat))) a.push(entreeDeFait(c, f));
@@ -643,10 +659,12 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
     const fait = { genre: 'etat', cible: c.id, camp: campOf(c), id, porte: src ? { src } : {} } as const;
     if (cibleN > porteN) {
       c.conditions = portees; // la liste EXISTE dès qu'on y pose (porteur forgé sans `conditions`)
-      poserEtat(c, id, cibleN - porteN, null, { derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } }, undefined, cat);
+      const suites: Applique = [];
+      poserEtat(c, id, cibleN - porteN, null, { suites, derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } }, undefined, cat);
       // #4948
       const r = voulu?.rounds;
       sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN, ...(r != null ? { duree: { rounds: r } } : {}) }));
+      sortie.push(...suites);
       continue;
     }
     const consequences: Applique = [];
@@ -1009,10 +1027,12 @@ export function endOfRound(
   cat: Catalogue = catalogueDuProcessus(),
 ): RetraitDEffets {
   const log: EntreeDuJournal[] = [];
+  // CRB 038 l.92. Les effets de cette fin de Round peuvent ouvrir un nouveau délai.
+  if (regimeDesBlessures(cat).regime === 'crb') tickDeath(c, log, cat);
   // Hémorragique : dégâts par-round (« 1 Blessure par pion, en ignorant les modificateurs », l.104) MIGRÉS
   // en données — etats.json hemorragique `effects: onRoundEnd → wounds {stacks:'self'}` (défaut : ignore
   // BE+PA), avec `stacksReducedBy:'bleedIgnore'` pour l'Endurci (LDB 10), joué par fireConditionEffects.
-  // Le jet de MORT par hémorragie (d100 ≤ 10×pions, coagulation) reste `bleedDeathRoll` (règle de mort).
+  // LDB 16 l.105 ; AA 07 l.7 ; CRB 042 l.55
   // Empoisonné : dégâts par-round (« 1 PB/pion, en ignorant les modificateurs ») MIGRÉS en DONNÉES —
   // `etats.json` empoisonne `effects: onRoundEnd → wounds {stacks:'self'}` (le défaut de `wounds` ignore
   // BE+PA), joués par `fireConditionEffects` au hook order-10. Le Test de Résistance qui élimine l'État
@@ -1032,7 +1052,7 @@ export function endOfRound(
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
     applyOps(c, e.opsPerRound, {
-      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, catalogue: cat, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId,
+      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, catalogue: cat, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup,
     }).forEach((l) => log.push(l));
   }
   // Décrément des durées (effets/États de sort/contrecoups) — SOURCE UNIQUE extraite, même emplacement
@@ -1267,31 +1287,50 @@ export function nightmareCheck(
   return [t('cond.nightmare', { name: nomDe(c) })];
 }
 
-/** LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31. */
+const seuilHemorragique = 10;
+
+/** CRB 042 l.55. Le dernier des trois faits déclenche la mort, quel que soit leur ordre. */
+export function hemorragieImmediate(c: Combatant, cat: Catalogue): boolean {
+  if (c.dead || c.outOfRencontre) return false;
+  if (c.hemorragieFatale) return true;
+  return c.wounds?.current === 0 && pionsPortes(c, COND.hemorragique) >= seuilHemorragique
+    && porteEtat(c, COND.inconscient) && regimeDesBlessures(cat).regime === 'crb' && !hasActiveFlag(c, 'mortSuspendue');
+}
+
+/** CRB 042 l.55. Avec Destin, le balayage de la résolution offre le choix avant de constater la mort. */
+function resoudreHemorragieImmediate(c: Combatant, sortie: Applique, cat: Catalogue): void {
+  if (!hemorragieImmediate(c, cat)) return;
+  const auteur = sourceDeLEtat(c, COND.hemorragique);
+  if ((c.fate ?? 0) > 0) c.hemorragieFatale ??= { auteur };
+  else constaterDeces(c, { genre: 'hemorragie' }, auteur, sortie, cat);
+}
+
+/** LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31 ; CRB 042 l.55. */
 export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { died: boolean; log: EntreeDuJournal[] } {
+  if (hemorragieImmediate(c, cat)) return { died: true, log: [ligneDeTexte(t('cond.dixHemorragies', { name: nomDe(c) }))] };
   const n = pionsPortes(c, COND.hemorragique);
   const eligible = !c.dead && !c.outOfRencontre && n > 0 && porteEtat(c, COND.inconscient); // AA 07 l.7 ; LDB 16 l.105 ; #2915
   if (!eligible) return { died: false, log: [] };
-  const r = d100(rng);
-  const double = isDoubleRoll(r);
-  const threshold = 10 * n;
-  if (r <= threshold && (!double || regimeDesBlessures(cat).regime === 'aa') && !hasActiveFlag(c, 'mortSuspendue')) { // ISS 14 l.31
+  const { regime } = regimeDesBlessures(cat);
+  const crb = regime === 'crb';
+  if (crb && c.wounds.current > 0) return { died: false, log: [] };
+  if (crb && n >= seuilHemorragique) return { died: false, log: [] }; // ISS 14 l.31
+  const r = crb ? d10(rng) : d100(rng);
+  const coagulation = crb ? r === 10 : isDoubleRoll(r);
+  const threshold = crb ? n : 10 * n;
+  if (r <= threshold && (!coagulation || regime === 'aa') && !hasActiveFlag(c, 'mortSuspendue')) { // ISS 14 l.31
     return { died: true, log: [ligneDeTexte(t('cond.bleedDeath', { name: nomDe(c), roll: r, threshold }))] };
   }
-  if (double) {
-    const sortie: Applique = [ligneDeTexte(t('cond.coagulate', { name: nomDe(c), roll: r === 100 ? '00' : r }))];
+  if (coagulation) {
+    const sortie: Applique = [ligneDeTexte(crb ? t('cond.coagulationCrb', { name: nomDe(c) }) : t('cond.coagulate', { name: nomDe(c), roll: r === 100 ? '00' : r }))];
     removeCondition(c, COND.hemorragique, 1, sortie, cat);
     return { died: false, log: sortie };
   }
+  if (r <= threshold) return { died: false, log: [ligneDeTexte(t('cond.hemorragieSuspendue', { name: nomDe(c), roll: r, threshold }))] };
   return { died: false, log: [ligneDeTexte(t('cond.bleedSurvive', { name: nomDe(c), roll: r, threshold }))] };
 }
 
-/** Mort Subite : LDB 18 l.42-46 ; variante `combat-aa-blessures: 'aa'` : AA 07 l.65-67 (AA 06 l.556).
- *  Portée réglable (`combat-mort-subite`) — JAMAIS les PJ : 'figurants' (défaut) = hors PNJ importants
- *  (`ldb`, `crb`) ou hors PNJ à Talent Chanceux (`aa`) ; 'tous' = tout PNJ ; 'off' = personne.
- *  Le CRB épargne les Chanceux dans les deux modes (CRB 038 l.98). Objets inanimés exclus :
- *  AA 10 l.114, MDG 13 l.656, MSRC 07 l.74, EDOC 07 l.334. SOURCE UNIQUE (consommée par
- *  `isOutOfAction` et la résolution de Blessure critique). */
+/** LDB 18 l.42-46 ; AA 07 l.65-67 ; CRB 038 l.96-98 ; MDG 13 l.656 ; MSRC 07 l.74 ; EDOC 07 l.334. */
 export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (estUnHeros(c) || campOf(c) === 'groupe') return false; // LDB 18 l.46 (PJ ; adversaires) ; AA 07 l.67
   if (isInanimate(c)) return false;
@@ -1360,6 +1399,7 @@ export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProc
 export function inDeathCondition(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (c.dead || c.outOfRencontre || hasActiveFlag(c, 'mortSuspendue')) return false; // ISS 14 l.31
   if (c.suffocationCountdown != null && c.suffocationCountdown <= 0) return true;
+  if (regimeDesBlessures(cat).regime === 'crb') return c.roundsAvantMortParCritiques === 0;
   return aaDeathByCriticalCount(porteEtat(c, COND.inconscient), c.wounds.current, c.criticalWounds ?? 0, limiteDeCritiques(c, cat));
 }
 
@@ -1371,9 +1411,12 @@ export const causeDeLaMortLente = (c: Combatant): Extract<CauseDuDeces, { genre:
 export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   if (isInanimate(c) || c.wounds.current > 0) return;
   const { coeur, regime } = regimeDesBlessures(cat);
-  // CRB 038 l.9 et l.96-98 ; CRB 042 l.53. À zéro, seule la Mort subite tranche immédiatement.
+  // CRB 038 l.9 et l.96-98 ; CRB 042 l.53-55.
   if (coeur === 'crb') {
-    if (regime === 'crb' && usesSuddenDeath(c, cat)) appliquerMortSubite(c, auteur, a, cat);
+    if (regime === 'crb') {
+      resoudreHemorragieImmediate(c, a, cat);
+      if (!c.dead && c.wounds.current <= 0 && usesSuddenDeath(c, cat)) appliquerMortSubite(c, auteur, a, cat);
+    }
     return;
   }
   const faits = faitsDesPoses(c, [COND.aTerre, COND.inconscient], () => {
@@ -1409,8 +1452,8 @@ export function reprendreConnaissance(c: Combatant, a: Applique, source: SourceD
 const VERROU_DU_SAIGNEMENT: ConditionLocks = { lockedUntil: { kind: 'compare', subject: { who: 'target', condition: COND.hemorragique }, op: '==', value: 0 } };
 
 /** LDB 16 l.105 ; AA 07 l.5, l.7. */
-export function poserInconscientDeSaignement(c: Combatant, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): void {
-  poserInconscient(c, auteur, VERROU_DU_SAIGNEMENT, cat);
+export function poserInconscientDeSaignement(c: Combatant, auteur: string | null, cat: Catalogue = catalogueDuProcessus(), suites?: Applique): void {
+  poserEtatAAuteur(c, COND.inconscient, 1, auteur, { ...VERROU_DU_SAIGNEMENT, suites, causeDInconscience: 'hemorragie' }, undefined, cat);
 }
 
 /** Perte de Blessures : LDB 18 l.13, l.15 ; LDB 14 l.219 ; AA 11 l.44. Rend les PB réellement perdus et émet dans `a`,
@@ -1450,7 +1493,12 @@ export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogu
 /** Upkeep de mort en fin de Round, émis dans `a` : LDB 18 l.15 ; MDG 13 l.656, l.674. */
 export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.dead || c.outOfRencontre || isInanimate(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
-  if (regimeDesBlessures(cat).coeur === 'crb') return; // CRB 038 l.9 et l.92
+  const { coeur, regime } = regimeDesBlessures(cat);
+  if (coeur === 'crb') {
+    // CRB 038 l.9 et l.92
+    if (regime === 'crb' && c.roundsAvantMortParCritiques != null && c.roundsAvantMortParCritiques > 0) c.roundsAvantMortParCritiques--;
+    return;
+  }
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
     return;
