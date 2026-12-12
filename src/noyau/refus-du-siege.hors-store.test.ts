@@ -81,6 +81,7 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
   it('l’invité reçoit les refus d’incantation et de focalisation hors combat', () => {
     poser('hote');
     const [doc] = banc.getState().party;
+    doc.skills = [...doc.skills, { id: 'focalisation', advances: 10, characteristic: 'force-mentale' }];
     doc.castPenalties = [
       { label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 },
       { label: 'Propos ésotériques', skill: 'langue', blocked: true, roundsLeft: 3 },
@@ -93,8 +94,8 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
     appliquerLIntentionDUnSiege(banc.getState, 1, 'incanterLeSort', [doc.id, 'arme-aethyrique'], refus);
     expect(refus.mock.calls).toEqual([
       [t('cs.magicMissileNeedsTarget', { spell: findSpellById('flechette')!.label })],
-      [t('cs.cannotFocus')],
-      [t('cs.focusBlocked', { name: nomDe(doc), reason: 'Vue assombrie' })],
+      [t('agate.spellNotFocusable')],
+      [t('agate.focusBlocked', { reason: 'Vue assombrie' })],
       [t('cf.incantationImpossible', { name: nomDe(doc), reason: 'Propos ésotériques' })],
     ]);
     expect(banc.getState().journal).toEqual([]);

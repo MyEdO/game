@@ -40,7 +40,7 @@ import type {
   RevealEntry,
 } from './pendings';
 import { parryWeaponOf } from './rollFlowSpecs';
-import { actionGate, offresDeLActif } from './actionRegistry';
+import { actionGate, offresDeLActif, refusDeFocalisation } from './actionRegistry';
 import {
   Combatant,
   HitLocation,
@@ -306,13 +306,11 @@ import {
   formeDeLaZdE,
   porteeDeLaVisee,
   type FormeDeZdE,
-  isArcaneSpell,
   composantLie,
   prendUnComposant,
   castInfoIsPrayer,
   focusDRExpectation,
   niRestantAFocaliser,
-  reserveDUnAutreVent,
   castLandProbability,
   malevolentInfluenceSeverity,
   malepierreItemOf,
@@ -6797,7 +6795,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La `target.kind='area'` d'un
     // tel sort (Réanimation) est COSMÉTIQUE — `applySummon` place les invoqués près du lanceur.
     const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && o.allyOfCaster !== false);
-    const drParRound = !ready && !hasAllySummon && isArcaneSpell(data) && !reserveDUnAutreVent(enemy, data, get().catalogue) ? focusDRExpectation(enemy, data, get().catalogue) : null;
+    const drParRound = !ready && !hasAllySummon && !refusDeFocalisation(enemy, data, get().catalogue) ? focusDRExpectation(enemy, data, get().catalogue) : null;
     const focusState: CastableSpell['focusState'] = ready ? 'ready'
       : drParRound ? { rounds: Math.ceil(niRestantAFocaliser(enemy, data, get().catalogue) / drParRound), landProbNI0: castLandProbability({ ...enemy, focus: { spell: data.id, dr: niSansFocalisation(data, enemy, get().catalogue) } }, data, undefined, undefined, undefined, get().catalogue) }
         : 'none';
@@ -7009,14 +7007,11 @@ export function applyCounterspellOutcome(get: Get, set: SetFn, counter: Combatan
   const spell = effectiveSpellOf(pc, catalogue);
   if (!caster || !target || !spell) return false;
   const res = pc.result;
-  // Zone NON POSÉE (flux « jet puis pose ») : re-dériver le jet PUR (Dégâts par cible dérivés du DR
-  // net à la pose), jamais un Projectile contre l'ancre.
-  const unplacedZone = !!pc.zone && !pc.zone.center;
   let next: typeof pc.result;
   if (out.dispelled) {
     next = { ...res, cast: false, dispelled: true, hit: false, damage: undefined, woundsLost: undefined, defenderDefeated: false };
   } else {
-    next = rederiveCastSL(caster, target, spell, res, pc.missile && !unplacedZone, out.casterNetSL - res.sl, catalogue);
+    next = rederiveCastSL(caster, target, spell, res, jetNaturelDIncantation(get(), pc, caster, target, spell, catalogue).missile, out.casterNetSL - res.sl, catalogue);
   }
   next = { ...next, slPropre: res.slPropre ?? res.sl };
   // Surincantation : le surplus a changé — re-plan IA (lanceur ennemi), remise à zéro sinon.
@@ -9896,13 +9891,13 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
 
 /** L'étape d'un Round de Test étendu de Focalisation de `spell` par `lanceur`, vers le NI du Sort sans sa réserve
  *  (`niSansFocalisation`) : sa valeur (`focalisationValue`), les Vents Tourbillonnants, et au DR les modificateurs de
- *  tout jet (`castTestDRModsInconditionnels`) et d'une réussite (`castTestDRModsSurReussite`). `undefined` sans la
- *  Compétence. Lue par `focaliserLeSort` et le tour de l'IA. LDB 46 l.128-132, l.179-190 ; LDB 10 l.19 ; CRB 024 l.58-63 */
+ *  tout jet (`castTestDRModsInconditionnels`) et d'une réussite (`castTestDRModsSurReussite`). `undefined` quand
+ *  la porte des jets la refuse (`monoStep`). Lue par `focaliserLeSort` après le verdict `refusDeFocalisation`, et par le tour
+ *  de l'IA. LDB 46 l.128-132, l.179-190 ; LDB 10 l.19 ; CRB 024 l.58-63 */
 export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellData): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
-  const skill = focalisationTestee(lanceur, spell);
-  if (!skill) return undefined;
+  const skill = garanti(focalisationTestee(lanceur, spell), lanceur.id, 'Compétence Focalisation du lanceur');
   const ni = niSansFocalisation(spell, lanceur, cat);
   const ctx = { spell, sea: { atSea: seaMagicContext(s).atSea } };
   const toujours = castTestDRModsInconditionnels(lanceur, 'focalisation', ctx, cat);

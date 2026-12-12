@@ -367,8 +367,8 @@ export function focusSpecOf(spell: SpellLike): string | undefined {
   return spell.domainId?.id;
 }
 
-/** VENT à AFFICHER pour la Focalisation de ce sort (id de domaine « bete » → « Ghur »), lu par la gate
- *  `sort-focalisable` (`noyau/actionRegistry.ts`). Aucun Vent pour un Sort d'Arcane commun. */
+/** VENT à AFFICHER pour la Focalisation de ce sort (id de domaine « bete » → « Ghur »), lu par le verdict
+ *  `refusDeFocalisation` (`noyau/actionRegistry.ts`). Aucun Vent pour un Sort d'Arcane commun. */
 export function focusWindLabel(spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   return ventDuDomaine(focusSpecOf(spell), cat);
 }
@@ -408,8 +408,8 @@ export function focalisationPour(c: Combatant, spell: SpellLike, cat: Catalogue 
 }
 
 /** Sous `magie-vdm-incantation`, le Vent de la réserve de `c` quand elle ne sert pas `spell` (`focalisationPour`),
- *  sinon `null` : une seule réserve, d'un seul Vent. Lu par la gate `sort-focalisable`, `focaliserLeSort` et l'offre
- *  de l'IA. VDM 02 l.131 */
+ *  sinon `null` : une seule réserve, d'un seul Vent. Lu par le verdict `refusDeFocalisation`
+ *  (`noyau/actionRegistry.ts`). VDM 02 l.131 */
 export function reserveDUnAutreVent(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): string | null {
   const focus = c.focus;
   if (regle('magie-vdm-incantation', cat) !== true || !focus || focus.dr <= 0 || focalisationPour(c, spell, cat)) return null;

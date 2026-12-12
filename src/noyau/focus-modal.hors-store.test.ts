@@ -11,6 +11,10 @@ import { jetsEnVue } from './jetsEnVue';
 import { extendedTestStep, evaluateTest, cibleDuTest, estJete } from '../engine/tests';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
+import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
+import { ligneDeTexte } from '../engine/journal';
+import { buildAiInput } from './combatFlow';
 
 /** Sort d'Arcane de la fixture, à NI 7. */
 const SORT = 'sort-a-focaliser-de-la-fixture';
@@ -110,6 +114,29 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     expect(focusDe(E.id)).toEqual({ spell: SORT_DE_VOIE, dr: evaluateTest(23, cibleDuTest(VALEUR, 'intermediaire')).sl });
     expect(banc.getState().pendingCascade ?? null).toBeNull();
     expect(banc.getState().battle!.order[banc.getState().battle!.turn], 'le tour de l’IA s’est poursuivi jusqu’à passer la main').not.toBe(E.id);
+  });
+
+  it('l’ennemi sous un contrecoup qui bloque la Focalisation ne focalise pas, et son tour passe (LDB 46 l.128)', () => {
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    H.engagedWith = [];
+    Object.assign(E, { pos: { x: H.pos!.x, y: H.pos!.y + 6 }, engagedWith: [], weapons: [], spells: [SORT_DE_VOIE] });
+    E.characteristics['force-mentale'] = 40;
+    E.skills = [...E.skills.filter((s) => s.id !== 'focalisation' && s.id !== 'langue'), { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }];
+    E.castPenalties = [{ label: 'Contrecoup de la fixture', skill: 'focalisation', blocked: true }];
+    expect(buildAiInput(E, banc.getState).spells.find((s) => s.id === SORT_DE_VOIE)?.focusState, 'l’offre de l’IA ne propose pas la Focalisation').toBe('none');
+    imposerLesD100(23);
+    jouerLeTourDeLIA(banc, H.id, E.id);
+    expect(focusDe(E.id), 'aucune réserve de Focalisation').toBeUndefined();
+    expect(banc.getState().pendingCascade ?? null).toBeNull();
+    expect(banc.getState().battle!.order[banc.getState().battle!.turn], 'le tour de l’IA a passé la main').not.toBe(E.id);
+  });
+
+  it('hors combat, le lanceur sans la Compétence Focalisation est refusé, sans étape (LDB 09 l.30)', () => {
+    const profane = combattantDeTest({ id: 'profane', label: 'Profane', kind: 'heros', characteristics: { 'force-mentale': 40 } });
+    banc.setState({ party: [profane], journal: [] });
+    banc.getState().focaliserLeSort(profane.id, SORT);
+    expect(banc.getState().journal).toEqual([ligneDeTexte(t('agate.noFocusSkill', { name: nomDe(profane) }))]);
+    expect(banc.getState().pendingCascade ?? null).toBeNull();
   });
 
   it('un sort non focalisable (hors Arcane) n’ouvre aucune étape', () => {

@@ -19,6 +19,7 @@ import {
   actionGate,
   armeADistanceParDefaut,
   etatDeLaBarre,
+  refusDeFocalisation,
   refusDeLOffreHorsDuTour,
   type ContexteDOffre,
   type EtatDeLaBarre,
@@ -182,11 +183,8 @@ import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBoucl
 import { adversairesEngages } from './combat/desengagement';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
 import {
-  isArcaneSpell,
-  reserveDUnAutreVent,
   reserveAEvacuer,
   isMagicMissile,
-  castBlockedBy,
   spellTargetCount,
   castAfterCrit,
   incantationArcane,
@@ -2236,7 +2234,8 @@ export function createCombatSlice(get: Get, set: Set) {
 
     /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` (Test étendu de Focalisation, LDB 46) : OUVRE
      *  son étape (`etapeDeFocalisation`). En combat, l'actif à sa barre, au verdict de l'entrée `focalisation` ; hors combat,
-     *  un lanceur du groupe, le sort de Domaine indisponible lu au grimoire (`canCastFromGrimoire`, LDB 47 l.21). */
+     *  un lanceur du groupe, au verdict `refusDeFocalisation`, le sort de Domaine indisponible lu au grimoire
+     *  (`canCastFromGrimoire`, LDB 47 l.21). */
     focaliserLeSort: (lanceurId: string, spellId: string) => {
       const s = get();
       const battle = s.battle;
@@ -2249,17 +2248,13 @@ export function createCombatSlice(get: Get, set: Set) {
         // Action, sort focalisable, Compétence, contrecoup (LDB 46/40) : le verdict de l'entrée `focalisation`.
         if (refuseParSonEntree(get, set, 'focalisation', lanceur, battle, { spellId })) return;
       } else {
-        if (!isArcaneSpell(spell)) return void refuserGeste(get, set, t('cs.cannotFocus'));
-        const fblocked = castBlockedBy(lanceur, 'focalisation', get().catalogue);
-        if (fblocked) return void refuserGeste(get, set, t('cs.focusBlocked', { name: nomDe(lanceur), reason: fblocked }));
-        const vent = reserveDUnAutreVent(lanceur, spell, get().catalogue);
-        if (vent) return void refuserGeste(get, set, t('agate.reserveDUnAutreVent', { wind: vent }));
+        const refusDuLanceur = refusDeFocalisation(lanceur, spell, s.catalogue);
+        if (refusDuLanceur) return void refuserGeste(get, set, refusDuLanceur);
       }
       const refus = !battle && canCastFromGrimoire(lanceur, spell, s.catalogue) ? null : refusDuSortDeDomaine(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       const step = etapeDeFocalisation(get, lanceur, spell);
-      if (!step) return void refuserGesteDuSiege(get, set, t('cs.cannotFocus'));
-      ouvrirLEtape(get, set, step, t('fenetre.focalisation'));
+      if (step) ouvrirLEtape(get, set, step, t('fenetre.focalisation')); // sinon refusé par la porte des jets (`refusePorte`)
     },
 
     /** Évacue la réserve de Focalisation de `lanceurId` (VDM 02 l.141), pour son Action : en combat, l'actif à sa barre, au
