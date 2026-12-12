@@ -9,6 +9,8 @@ import { poserLaCarriereDeTest } from '../../src/data/carriereDeTest.testkit';
 import { objetDeTest } from '../../src/engine/objetsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
 import { CLIC_DU_CHAMP, creerPartie, etatInitialDuJeu, type EtatDeJeu } from '../../src/noyau/index';
+import { narratif } from '../../src/noyau/monde/clues.fixture';
+import { revealClue } from '../../src/noyau/monde/clues';
 import { avecLaPosition } from '../../src/noyau/compagnies';
 import { sceneDuColporteur } from '../../src/noyau/marchand.testkit';
 import { composerLeJeu } from '../../src/hote/catalogue';
@@ -86,6 +88,25 @@ function ecran(o: PartieDeLHote) {
 }
 
 describe('les éléments de la vue joués aux clics dans les pions (#5205)', () => {
+  it('le carnet affiche les pistes et pièces révélées et transmet les clics de lecture et d’épingle (#4411)', () => {
+    const dossier = structuredClone(narratif);
+    dossier.documents.push({ id: 'pli', titre: 'Pli du soir', prose: 'Le rendez-vous est à minuit.' });
+    const [indice, cache] = dossier.indices;
+    indice.stades[0].documentId = 'pli';
+    const o = auBourg({ lieuOuvert: false, campaignNarratif: dossier, clues: revealClue({}, indice, 0) });
+    const e = ecran(o);
+    const affaires = e.racine.querySelector('[data-zone="carnet.affaires"]')!;
+    expect(affaires.closest('.cadre')?.querySelector('.ruban')?.textContent).toContain(t('pont.carnetNouveau'));
+    expect(affaires.textContent).toContain(indice.titre);
+    expect(affaires.textContent).not.toContain(cache.titre);
+    expect(affaires.textContent).not.toContain(indice.stades[1].prose);
+    expect(e.racine.querySelector('[data-zone="carnet.documents"]')?.textContent).toContain(dossier.documents[0].prose);
+    e.cliquer(e.jouant(e.appel('epinglerLIndice', indice.id, true))[0]);
+    expect(o.partie.etat().clues[indice.id].épinglé).toBe(true);
+    e.cliquer(e.jouant(e.appel('marquerLesIndices'))[0]);
+    expect(e.jouant(e.appel('marquerLesIndices'))).toHaveLength(0);
+  });
+
   it('l’échoppe d’un marchand de la scène : acheter puis vendre, la bourse change', () => {
     const o = auBourg();
     const e = ecran(o);
@@ -217,6 +238,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const e = ecran(o);
     /** Les éléments posés à même le corps de la page. */
     const corps = () => [...e.racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] > [data-element]')];
+    const nom = 'Eva <de la Lune> & Étoiles';
     const libre = (b: HTMLElement) => !b.hasAttribute('disabled') && b.getAttribute('aria-pressed') !== 'true';
     const valeurs = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('button[data-jeu]')];
     const choix = () => corps().filter((c) => c.dataset.element === 'choix' || c.dataset.element === 'liste');
@@ -228,7 +250,20 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     };
     e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="groupe.gestes"] [data-id="creation"]'));
     for (let page = 0; page < 12 && suivante(); page++) {
-      for (const id of ['tirage', 'defaut', 'bourse', 'nom', 'physique']) {
+      const formulaire = corps().find((c) => c.dataset.id === 'nomDuHeros');
+      if (formulaire) {
+        const champ = formulaire.querySelector<HTMLInputElement>('[data-saisie="saisieTexte"] input')!;
+        expect(champ.value).toBe('');
+        champ.value = 'Eva';
+        e.cliquer(formulaire.querySelector<HTMLElement>('[data-a="formulaire"]'));
+        const reprise = corps().find((c) => c.dataset.id === 'nomDuHeros')!;
+        const saisie = reprise.querySelector<HTMLInputElement>('[data-saisie="saisieTexte"] input')!;
+        expect(saisie.value).toBe('Eva');
+        saisie.value = nom;
+        expect(reprise.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))).toBe(false);
+        expect(o.partie.etat().creation?.brouillon.label).toBe(nom);
+      }
+      for (const id of ['tirage', 'defaut', 'bourse', 'physique']) {
         const tirage = corps().find((c) => c.dataset.element === 'bouton' && c.dataset.id === id && !c.hasAttribute('disabled'));
         if (tirage) e.cliquer(tirage);
         e.viderLesFenetres();
@@ -242,6 +277,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     }
     e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="creation.gestes"] [data-id="engager"]:not([disabled])'));
     expect(o.partie.etat().party).toHaveLength(2);
+    expect(o.partie.etat().party.map(h => h.label)).toContain(nom);
     expect(e.panneau()).toBeNull();
   });
 

@@ -4,6 +4,7 @@
  * zone, ses textes déjà traduits et son ton ; un hôte range chaque type dans un composant à lui et n'écrit aucun
  * libellé. Les gestes sont des éléments aussi : chacun porte l'intention qu'il joue (`Jeu`), prête à envoyer.
  */
+import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
 import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, formatMoney, gardeRobe, memoByRef } from '../noyau/index';
 import type {
@@ -35,7 +36,15 @@ export type Ton = 'neutre' | (typeof TONS_DU_THEME)[number] | 'ferme';
 
 /** Une ligne de texte. `detail` : ce qu'elle tait, montré à la demande ; `touche` : la touche qu'elle imprime sans la
  *  jouer (la case libre d'un emplacement rapide). */
-export interface Ligne { type: 'ligne'; id: string; ton: Ton; texte: string; detail: string | null; touche: Touche | null }
+export interface Ligne {
+  type: 'ligne'; id: string; ton: Ton; texte: string; detail: string | null; touche: Touche | null;
+  /** Une issue du prix avant le dé, en points de pourcentage. Le texte reste lisible seul. */
+  enjeu?: { issue: string; pourcent: number; enPlus: boolean; seuil?: number; mefiance?: boolean };
+  /** Les deux montants déjà libellés, pour barrer le prix initial. */
+  prix?: { de: string; vers: string };
+  /** Le libellé qui accompagne le prix, notamment la classe du billet. */
+  libellePrix?: string;
+}
 
 /** Les touches des emplacements rapides, rang par rang : des actions d'entrée de l'hôte. */
 export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 'rapide_5', 'rapide_6'] as const;
@@ -57,6 +66,10 @@ export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; c
  * dé). À l'écran, le nombre à atteindre, le dé et ses modificateurs.
  */
 export interface Jet {
+  /** Le premier jet du duel porte ce marqueur quand le noyau fournit les enjeux du marchandage. */
+  marchandage?: true;
+  /** Activité du voyage motivant ce test, lorsque la rangée la précise. */
+  poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> };
   /** `jet`. */
   type: 'jet';
   /** stable dans sa zone. */
@@ -198,8 +211,8 @@ export type Saisie =
   | { type: 'saisieObjet'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; champs: Saisie[] };
 
 /** Un formulaire : ses saisies dans l'ordre des arguments du verbe, puis son bouton ; `refus` : pourquoi il ne se joue
- *  pas. */
-export interface Formulaire { type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; refus: string | null; champs: Saisie[] }
+ *  pas. Un formulaire `principal` se distingue dans sa section sans prendre le `focus` clavier de la fenêtre. */
+export interface Formulaire { type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; principal?: boolean; refus: string | null; champs: Saisie[] }
 
 /**
  * @contrat Vue

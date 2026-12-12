@@ -4,6 +4,7 @@
  * intention chez l'invité : `src/hote/coop/salon.hors-store.test.ts`.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
+import { carnetEnVue } from '../campagne';
 import { estNouveauPour } from './clues';
 import { affichés, narratif, hero, fixtureScene } from './clues.fixture';
 import { applyEffects } from '../combatEffects';
@@ -17,6 +18,28 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 describe('clues — câblage noyau (#670)', () => {
+  it('le carnet ne dévoile que les stades atteints et leurs pièces, les épingles et les lectures récentes en tête', () => {
+    const dossier = structuredClone(narratif);
+    dossier.documents.push({ id: 'pli', titre: 'Pli du soir', prose: 'Le rendez-vous est à minuit.' });
+    dossier.indices[0].stades[1].documentId = 'pli';
+    banc.setState({ party: [hero()] });
+    banc.getState().chargerLeProjet({ scenes: [fixtureScene('scene-a')], entryId: 'scene-a', narratif: dossier, projet: null });
+    const vue = () => carnetEnVue(banc.getState());
+    expect(vue()).toEqual([]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'revealClue', indiceId: 'ind-lettre' }]);
+    expect(vue()[0].indices.map((i) => i.lectures)).toEqual([[{ stade: 's1', texte: dossier.indices[0].stades[0].prose, document: null }]]);
+    expect(vue()[0].lire).toEqual({ verbe: 'marquerLesIndices', args: [affichés(banc.getState().clues, ['ind-lettre'])] });
+    applyEffects(banc.getState, banc.setState, [{ type: 'revealClue', indiceId: 'ind-lettre', stade: 's2' }, { type: 'revealClue', indiceId: 'ind-mono' }]);
+    banc.getState().epinglerLIndice('ind-mono', true);
+    banc.getState().marquerLesIndices(affichés(banc.getState().clues, ['ind-lettre', 'ind-mono']));
+    const [affaire] = vue();
+    expect(affaire.lire).toBeNull();
+    expect(affaire.indices.map((i) => i.id)).toEqual(['ind-mono', 'ind-lettre']);
+    expect(affaire.indices[1].lectures.map((l) => l.stade)).toEqual(['s2', 's1']);
+    expect(affaire.indices[1].lectures[0].document).toEqual({ id: 'pli', titre: 'Pli du soir', texte: dossier.documents[0].prose });
+    expect(banc.getState().document).toBeNull();
+  });
+
   it('applyEffects « revealClue » pose state.clues et journalise une ligne', () => {
     banc.setState({ party: [hero()] });
     banc.getState().chargerLeProjet({ scenes: [fixtureScene('scene-a')], entryId: 'scene-a', narratif, projet: null });

@@ -753,6 +753,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     }],
     // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu, sa fouille
     // d'un site (Lustria 84 l.44).
+    ['affecterAuRang', PAR_ARG0],
     ['affecterAuRoleDeMarche', PAR_ARG0],
     ['jouerALaTaverne', PAR_ARG0],
     ['fouillerLeSite', PAR_ARG0],

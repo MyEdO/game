@@ -372,6 +372,14 @@ function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDu
   return etapeDeMarchandage(s, marchandeursDe(s, id), genre, priseDuService(s, id).libelle, combatStakeRef(genre, undefined, cat), meta, annulable, cat);
 }
 
+// Le prix écrit de l’offre de l’établissement, avant le jet de Marchandage.
+export function devisMarchandeDuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep) {
+  if (step.kind !== OFFRE_ACHAT_MARCHANDAGE && step.kind !== OFFRE_VENTE_MARCHANDAGE) return;
+  const sens: SensDuPrix = step.kind === OFFRE_ACHAT_MARCHANDAGE ? 'achat' : 'vente';
+  const prise = priseDuService(s, identiteDuMeta(step.meta));
+  return { sens, estimation: prixDeLaPrise(prise)(0) };
+}
+
 /** Prend l'offre d'établissement de la prise `id` : sans `negoce`, au prix écrit (`conclureLaPrise`) ; sans marchandeur
  *  parmi les héros de la compagnie qui la prend, au prix écrit, dit ; sinon l'opposition d'un marchand de MDG figée à
  *  l'ouverture, puis le choix du marchandeur, qui marchande ou prend au prix écrit (`etapeDAchat` à l'achat,

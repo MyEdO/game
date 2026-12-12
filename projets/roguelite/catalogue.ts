@@ -1,4 +1,4 @@
-// Le catalogue du roguelite : la vue lisible de ce que le jeu offre (`src/jeu/valeurs.ts`), écrite dans `CATALOGUE.md`.
+// Le catalogue du roguelite, de la côte de Lustrie au hameau historique de Grisefosse.
 // Usage : npx tsx projets/roguelite/catalogue.ts
 import { writeFileSync } from 'node:fs';
 import { composerLeJeu } from '../../src/hote/catalogue';
@@ -23,7 +23,7 @@ import {
 } from './src/jeu';
 import {
   articleDuCatalogue, carteDuHameau, formatMoney, JEU_DU_ROGUELITE, LOGEMENT_DU_RELAIS, nomDeCarriere, nomDeCompetence, nomDeCreature, nomDeGroupe, nomDeTalent, refLabel, SORTES_DU_HAMEAU,
-  sortsDuPlan,
+  carteDeLustrie, entreeDe, jeuDeLustrie, METIERS, POSTES, RELAIS, rencontreDuSite, sortsDuPlan,
 } from './src/noyau';
 
 export const CHEMIN_DU_CATALOGUE = fileURLToPath(new URL('./CATALOGUE.md', import.meta.url));
@@ -39,7 +39,49 @@ const creatures = (ids: readonly string[]): string => ids.map((id) => nomme(nomD
 const tableau = (entete: readonly string[], lignes: readonly (readonly string[])[]): string =>
   [`| ${entete.join(' | ')} |`, `|${entete.map(() => '---').join('|')}|`, ...lignes.map((l) => `| ${l.join(' | ')} |`)].join('\n');
 
-/** Le contenu de `CATALOGUE.md`, produit des tables de `valeurs.ts`. */
+/** Les postes du relais et les rencontres sont lus sur les tables qui servent à lancer la colonie. */
+function catalogueDeLustrie(): string[] {
+  const cat = composerLeJeu(jeuDeLustrie.composition);
+  const colonnes = ['humain', 'norse', 'nain', 'halfling', 'haut-elfe', 'elfe-sylvain'] as const;
+  const carrieres = tableau(
+    ['Poste', 'Carrière', 'Humain', 'Nordique', 'Nain', 'Halfling', 'Haut Elfe', 'Elfe Sylvain', 'Complément de départ'],
+    POSTES.flatMap((poste) => RELAIS[poste].map(({ id, poids, complement }) => {
+      const carriere = entreeDe('careers', id, cat);
+      if (!carriere) throw new Error('Carrière absente du catalogue de Lustrie ' + id);
+      return [
+        METIERS[poste], nomme(carriere.label, id), ...colonnes.map((origine) => String(poids[origine] ?? '–')),
+        complement?.map(({ ref, n }) => (n && n > 1 ? n + ' × ' : '') + objet(ref.id)).join(', ') ?? '–',
+      ];
+    })),
+  );
+  const carte = carteDeLustrie(cat);
+  const sites = carte.places.filter((p) => p.site);
+  const rangees = new Set(sites.map((p) => p.site?.rangee ?? 'rien-ne-subsiste'));
+  const decouvertes = [...rangees].map((id) => {
+    const rangee = entreeDe('citesTemples', id, cat);
+    if (!rangee) throw new Error('Rangée absente du catalogue de Lustrie ' + id);
+    return rangee;
+  }).sort((a, b) => (a.min ?? 0) - (b.min ?? 0));
+  const maitres = tableau(['Découverte', 'Site connu', 'Maître facultatif'], decouvertes.map(({ id, label }) => {
+    const lieux = sites.filter((p) => p.site?.rangee === id).map((p) => p.label);
+    const combat = rencontreDuSite(id, POSTES.length, cat);
+    return [nomme(label, id), lieux.join(', ') || '–', combat?.nom ?? '–'];
+  }));
+  return [
+    '## Lustrie', '',
+    '### Carrières et rôles au relais', '',
+    'Le groupe de départ comprend une recrue par poste. Au relais, choisissez le poste à pourvoir. L’origine est tirée parmi celles qui donnent accès à ce poste, puis la carrière est tirée selon le poids indiqué dans la colonne de cette origine. Un tiret exclut la carrière du tirage.', '',
+    carrieres, '',
+    // Lustria 82, lignes 39 à 114.
+    'La compagnie fournit les compléments de départ manquants et quatre rations par recrue.', '',
+    '### Sites et maîtres', '',
+    // Lustria 84, lignes 44 à 51.
+    'La piste inconnue révèle sa découverte à la première visite. Les autres sites ont une découverte fixe. Le combat contre le maître est facultatif.', '',
+    maitres, '',
+  ];
+}
+
+/** Le contenu de `CATALOGUE.md`, produit des tables des deux campagnes. */
 export function catalogue(): string {
   const carrieres = tableau(['Carrière', 'Relais', 'Niveau', 'Rôle', 'Identité', 'Possessions de carrière', 'Désignations', 'Voie'], PROFILS.map((p) => [
     nomme(nomDeCarriere({ career: p.id }), p.id), String(p.relais), String(p.niveau), ROLES[p.role].nom, talent(p.identite.talent),
@@ -63,21 +105,23 @@ export function catalogue(): string {
   return [
     '# Catalogue du roguelite',
     '',
-    '> GÉNÉRÉ par `npx tsx projets/roguelite/catalogue.ts` depuis `projets/roguelite/src/jeu/valeurs.ts` : ne pas éditer à la main.',
+    '> Ce fichier est généré par `npx tsx projets/roguelite/catalogue.ts`. Modifiez les tables du jeu puis relancez cette commande.',
     '',
-    '## Carrières', '', carrieres, '',
-    '## Voies et sorts', '', voies, '',
+    ...catalogueDeLustrie(),
+    '## Grisefosse (historique)', '',
+    '### Carrières', '', carrieres, '',
+    '### Voies et sorts', '', voies, '',
     `Sorts mineurs d’un lanceur de Collège : ${SORTS_MINEURS.map(sort).join(', ')}. Prière entre deux salles : ${sort(PRIERE_DE_SOIN)}.`, '',
-    '## Compétences utiles', '', [...COMPETENCES_UTILES].map(competence).join(', '), '',
-    '## Talents de carrière écartés de la salle d’armes', '', [...TALENTS_HORS_DU_COMBAT].map((id) => talent({ id })).join(', '), '',
-    '## Forge', '', forge, '', `Armures : ${ARMURES_DE_LA_FORGE.map(objet).join(', ')}.`, '',
-    '## Auberge relais', '', 'Les personnes restées au hameau sont nourries et logées gratuitement.', '', tableau(['Palier', 'Chambre'], chambres.map((q, i) => [String(i), q])), '',
-    '## Hospice', '', tableau(['Acte', ...[1, 2, 3].map((i) => `Palier ${i}`)], [
+    '### Compétences utiles', '', [...COMPETENCES_UTILES].map(competence).join(', '), '',
+    '### Talents de carrière écartés de la salle d’armes', '', [...TALENTS_HORS_DU_COMBAT].map((id) => talent({ id })).join(', '), '',
+    '### Forge', '', forge, '', `Armures : ${ARMURES_DE_LA_FORGE.map(objet).join(', ')}.`, '',
+    '### Auberge relais', '', 'Les personnes restées au hameau sont nourries et logées gratuitement.', '', tableau(['Palier', 'Chambre'], chambres.map((q, i) => [String(i), q])), '',
+    '### Hospice', '', tableau(['Acte', ...[1, 2, 3].map((i) => `Palier ${i}`)], [
       ...Object.entries(TARIFS_DE_L_HOSPICE).map(([acte, tarifs]) => [acte, ...tarifs.slice(1).map(prixALHospice)]),
       ['Larmes de Shallya', ...PRIX_DES_LARMES.slice(1).map(prixALHospice)],
     ]), '', REMEDES_DE_L_HOSPICE.map(objet).join(', '), '',
-    '## Départ', '', `Vivres pour la route : ${VIVRES_DU_DEPART.map((id) => `${objet(id)}, ${formatMoney(article(id).prix)}`).join(' ; ')}.`, '',
-    '## Destinations et adversaires', '', destinations, '',
+    '### Départ', '', `Vivres pour la route : ${VIVRES_DU_DEPART.map((id) => `${objet(id)}, ${formatMoney(article(id).prix)}`).join(' ; ')}.`, '',
+    '### Destinations et adversaires', '', destinations, '',
   ].join('\n');
 }
 

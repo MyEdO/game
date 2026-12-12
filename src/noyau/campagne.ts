@@ -1,9 +1,11 @@
 /** Mémoire de campagne : carnet d'indices, documents remis, héros désignés. */
-import { poserLEpingle, marquerVus } from './monde/clues';
+import { affichageDe, estNouveauPour, poserLEpingle, marquerVus } from './monde/clues';
+import { documentDuNarratif } from './monde/resolveursDuNarratif';
+import type { GesteDuNoyau } from './actionsDuNoyau';
 import { decidingSeat } from './netOwnership';
 import { coupleDIdentite } from './monde/identites';
 import { jouerLesClotures, refuserUnSecondGeste } from './combatEffects';
-import { fenetreDuJeu } from './combatAuto';
+import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -101,4 +103,56 @@ export function documentEnVue(s: Jeu): DocumentEnVue | null {
   if (!doc || fenetreDuJeu(s)?.cle !== 'document') return null;
   if (doc.genre === 'naufrage') return { genre: doc.genre, navire: doc.navire, cargaison: doc.cargaison, heros: doc.heros, rivage: doc.rivage };
   return { genre: 'auteur', titre: doc.title, texte: doc.text };
+}
+
+/**
+ * Carnet d'enquête (#4411). Seules les étapes effectivement franchies donnent accès à leur prose et au document
+ * qu'elles croisent. Une lecture ne rejoue jamais la suite du document. La nouveauté appartient au siège.
+ */
+export function carnetEnVue(s: Pick<Jeu, 'campaignNarratif' | 'clues' | 'net'>) {
+  const n = s.campaignNarratif;
+  if (!n || !Object.keys(s.clues).length) return [];
+  const document = documentDuNarratif(n);
+  const siege = decidingSeat(s);
+  return n.affaires.flatMap((affaire) => {
+    const indices = n.indices.flatMap((indice) => {
+      const { id } = indice;
+      const etat = s.clues[id];
+      if (!etat || indice.affaireId !== affaire.id) return [];
+      const lectures = [...etat.historique].reverse().map(({ stade }) => {
+        const lu = garanti(indice.stades.find((e) => e.id === stade), stade, 'stade de l’indice révélé');
+        const doc = lu.documentId ? document(lu.documentId) : null;
+        return { stade, texte: lu.prose, document: doc && { id: doc.id, titre: doc.titre, texte: doc.prose } };
+      });
+      return [{
+        id, titre: indice.titre, genre: indice.kind, ecarte: etat.statut === 'refute', epingle: !!etat.épinglé, lectures,
+        epingler: { verbe: 'epinglerLIndice', args: [id, !etat.épinglé] } satisfies GesteDuNoyau,
+        nouveau: estNouveauPour(etat, siege) ? affichageDe(id, etat) : null,
+      }];
+    }).sort((a, b) => Number(b.epingle) - Number(a.epingle));
+    const nouveaux = indices.flatMap((i) => i.nouveau ? [i.nouveau] : []);
+    const lire: GesteDuNoyau | null = nouveaux.length ? { verbe: 'marquerLesIndices', args: [nouveaux] } : null;
+    return indices.length ? [{ id: affaire.id, titre: affaire.titre, indices, lire }] : [];
+  });
+}
+
+/** Ne projette que la fenêtre arbitrée. L'invite de désignation ne révèle jamais la clé d'état de l'auteur. */
+export function chapitreEnVue(s: Jeu, cle: FenetreDuJeu['cle']) {
+  switch (cle) {
+    case 'designationHeros': {
+      const invite = s.pendingDesignationHeros?.invite;
+      return invite ? { genre: 'invite' as const, texte: invite } : null;
+    }
+    case 'ouverture': {
+      const o = s.pendingOuverture;
+      return o && { genre: 'debut' as const, surtitre: o.surtitre, chapitre: o.chapitre, titre: o.titre, sousTitre: o.sousTitre?.texte, texte: o.pitch };
+    }
+    case 'finDeChapitre': {
+      const r = s.pendingChapterRecap;
+      // deriveChapterRecap range les objectifs puis les tombés dans la même chronique.
+      return r && { genre: 'bilan' as const, titre: r.titre, sousTitre: r.sousTitre, px: r.px,
+        objectifs: r.chronique.slice(0, r.chronique.length - r.tombes.length), tombes: r.tombes.map((h) => h.label), lieux: r.lieux };
+    }
+    default: return null;
+  }
 }

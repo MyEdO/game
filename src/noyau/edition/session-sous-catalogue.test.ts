@@ -29,7 +29,7 @@ import { choixDuChamp, entiteDeLaSelection, fichesDePersonnage, type ProjetDEdit
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { buildScene } from '../mapSpec';
 import type { Scene, SceneEntity } from '../monde/scene';
-import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession, zonesDeLEditeur } from '../../hote/editeur';
+import { boutonDeLEdition, gesteDuFormulaire, gesteDuJeuDeLEdition, inspecteurDeLaSession, zonesDeLEditeur } from '../../hote/editeur';
 import { t } from '../../i18n';
 import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
@@ -79,6 +79,20 @@ const valeur = (id: string, chemin: (string | number)[], v: unknown): Extract<Ge
 const entite = (s: SessionDEdition) => entiteDeLaSelection(sceneEditee(s), s.sel)!;
 /** Les ids des éléments de l'inspecteur de l'hôte, et de leurs valeurs. */
 const idsDeLInspecteur = (s: SessionDEdition) => inspecteurDeLaSession(s).flatMap((el) => [el.id, ...('valeurs' in el ? el.valeurs.map((v) => v.id) : [])]);
+
+it.each([false, true])('l’essai est une capacité de l’hôte, indépendante du dépôt (duDepot = %s)', (duDepot) => {
+  const projet = projetDe(bassin());
+  const edition = { geste: 'tester' } as const;
+  const sans = ouvrirLEdition(projet, { duDepot });
+  const raison = t('ecran.editeur.tester.indisponible');
+  expect(boutonDeLEdition(zonesDeLEditeur(sans), edition)?.refus).toBe(raison);
+  expect(() => gesteDuJeuDeLEdition(sans, { edition })).toThrow(raison);
+
+  const avec = ouvrirLEdition(projet, { duDepot, tester: true });
+  expect(boutonDeLEdition(zonesDeLEditeur(avec), edition)?.refus).toBeNull();
+  expect(gesteDuJeuDeLEdition(avec, { edition })).toEqual(edition);
+  expect(editer(avec, edition)).toBe(avec);
+});
 
 it('l’inspecteur offre un véhicule du catalogue de la session et le geste valeur l’écrit', () => {
   const id = 'vehicule-du-quai';

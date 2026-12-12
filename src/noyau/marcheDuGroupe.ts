@@ -1,7 +1,7 @@
 /** Marche du groupe en exploration : pas, pivot, pas relatif au regard, saut et porte. */
 import { groupePosable, toggleDoorIn, type Scene } from './monde/scene';
 import { releaseSeat, RANG_MENEUR, memeCase } from './monde/seating';
-import { poserCapDuGroupe, meneurDuMonde, capDuGroupe, estDebout } from './monde/combatants';
+import { ecrireActeur, poserCapDuGroupe, meneurDuMonde, capDuGroupe, estDebout } from './monde/combatants';
 import { facingToward, rotateDir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
 import { checkTriggers, jouerFlowEntier, runFlow } from './combatEffects';
@@ -9,7 +9,7 @@ import { mouvementDuGroupe, optionsDeCheminDuGroupe, povStepDest } from './monde
 import { atterrissagesDeSaut, walkNeighbors, type Pt } from './monde/path';
 import { planJump } from './monde/jumpMove';
 import { chebyshev } from '../engine/grid';
-import { refuserGeste } from './refusVisible';
+import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
@@ -147,6 +147,12 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         return void refuserGeste(get, set, etage ? t('marche.autreEtage', { z: etage.z ?? 0 }) : t('marche.horsDePas'));
       }
       poserLeGroupe(get, set, pt);
+    },
+    affecterAuRang: (heroId, rang) => {
+      const etat = get();
+      if (etat.battle) return void refuserGesteDuSiege(get, set, t('formation.enCombat'));
+      if (!etat.party.some((h) => h.id === heroId && !h.dead)) return void refuserGesteDuSiege(get, set, t('formation.horsGroupe'));
+      set((s) => ecrireActeur(s, heroId, (h) => ({ ...h, rangDeCombat: rang ?? undefined })));
     },
     designerLeMeneur: (heroId) => {
       const etat = get();

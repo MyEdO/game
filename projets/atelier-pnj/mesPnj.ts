@@ -20,7 +20,7 @@ import {
   type SceneEntity,
 } from './atelier';
 import { CLE_DU_PNJ_EN_COURS_V2, CLE_DU_STOCKAGE_V2, convertirLeDocumentV2 } from './conversion-v2';
-import { LONGUEURS, SORTES_DE_DESCRIPTIONS, type Descriptions } from './fiche';
+import { LONGUEURS, SORTES_DE_DESCRIPTIONS, type Descriptions } from '../../src/hote/ficheDePnj';
 
 /** La marque du document de l'atelier. */
 export const FORMAT = 'atelier-des-pnj';

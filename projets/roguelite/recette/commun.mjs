@@ -67,7 +67,7 @@ function surLaPartieFixe(regler = () => {}) {
 
 /** Une page de la recette dans un contexte neuf, à la vue `[largeur, hauteur]`, sur le stockage `entrees`
  *  (`{ clé: valeur }`, vide par défaut : une partie neuve), prête quand `attendre` paraît. */
-async function page(navigateur, [width, height], entrees = {}, attendre = '.enseigne') {
+async function page(navigateur, [width, height], entrees = {}, attendre = '.enseigne', chemin = 'grisefosse/recette.html') {
   const contexte = await navigateur.newContext({
     viewport: { width, height },
     storageState: { cookies: [], origins: [{ origin: BASE, localStorage: Object.entries(entrees).map(([name, value]) => ({ name, value })) }] },
@@ -78,7 +78,7 @@ async function page(navigateur, [width, height], entrees = {}, attendre = '.ense
   });
   const p = await contexte.newPage();
   p.on('pageerror', (e) => erreurs.push(e.message));
-  await p.goto(`${BASE}/recette.html`);
+  await p.goto(`${BASE}/${chemin}`);
   await p.waitForSelector(attendre);
   return p;
 }
@@ -113,22 +113,37 @@ const GESTE_DU_RECIT = '#combat .ecran-plein :is(#fin, [data-piece="issue"]) [da
 const fenetreDuCombat = async (p) => await p.$(`#combat .main [data-zone^="fenetre."] .plaque.armee[data-jeu]:not([disabled]), ${GESTE_DU_RECIT}:not([disabled])`)
   ?? p.$('#combat .main [data-zone="fenetre.gestes"] [data-jeu]:not([disabled])');
 
+const menuDuCombat = '#combat [popovertarget="menu-du-combat"]:not([popovertargetaction])';
+
+async function automatiser(p, vitesse) {
+  await p.click(menuDuCombat);
+  const auto = '#menu-du-combat [data-id="preference/combat-cadence/auto"]';
+  if (await p.$(`${auto}[aria-pressed="false"]`)) await p.click(auto);
+  if (vitesse) await p.click(`#menu-du-combat [data-v="${vitesse}"]`);
+  await p.click('#menu-du-combat [popovertargetaction="hide"]');
+}
+
+async function passer(p) {
+  await p.click(menuDuCombat);
+  await p.click('#menu-du-combat [data-v="0"]');
+}
+
 /** Joue jusqu'à son issue le combat ouvert dans l'écran vivant des pions (`#combat`) : la cadence `auto` pressée dans
- *  son en-tête, qui la garde aux préférences du joueur, chaque fenêtre qui rend la main pressée (`fenetreDuCombat`), la
+ *  son menu, qui la garde aux préférences du joueur, chaque fenêtre qui rend la main pressée (`fenetreDuCombat`), la
  *  file passée (« Passer »), jusqu'à ce que l'écran se cache et rende la main à la page ; rend s'il s'est caché. */
 async function jouerLeCombat(p) {
-  const auto = '#combat .combat-tete .cadence [data-id="preference/combat-cadence/auto"]';
-  if (await p.$(`${auto}[aria-pressed="false"]`)) await p.click(auto);
+  await automatiser(p);
   for (let t = 0; t < 600 && await p.isVisible('#combat'); t++) {
     const fenetre = await fenetreDuCombat(p);
     if (fenetre) await fenetre.click();
-    else if (await p.isVisible('#combat [data-v="0"]')) await p.click('#combat [data-v="0"]');
+    else await passer(p);
     await p.waitForTimeout(100);
   }
   return p.isHidden('#combat');
 }
 
 export {
+  automatiser, passer,
   CAPTURES,
   contenu,
   enSous,

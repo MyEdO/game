@@ -568,6 +568,10 @@ export interface SessionDEdition {
   /** Le dépôt d'où le projet s'est ouvert : le projet tel qu'il le porte, et celui qu'un enregistrement en cours lui
    *  écrit. `null` : le projet vient du jeu, il ne s'enregistre pas. */
   depot: { enregistre: ProjetDEdition; enCours: ProjetDEdition | null } | null;
+  /** L'hôte sait lancer l'essai de la scène éditée. MyEdO/game#6789 */
+  tester: boolean;
+  /** Le plateau reste fixe, seuls ses personnages sont à placer et à enrôler. MyEdO/game#6787 */
+  placementDePersonnages: boolean;
   /** Les calques de référence du projet, par scène et par couche, et celui de sa carte du monde, hors de l'historique. */
   calques: CalquesDuProjet;
   /** Le calage du calque du plan ouvert (`emplacementOuvert`) : `idle` hors du calage. */
@@ -718,15 +722,16 @@ function avecLeLieuPatche(s: SessionDEdition, patch: (lieu: MapPlace) => PatchDe
 }
 
 /** La session qui édite la première scène du projet `projet`, à l'outil de sélection, sur la couche 0 ; `duDepot` :
- *  le projet est celui que le dépôt porte, où il s'enregistre ; `gardes`, s'il est donné, les calques que l'hôte
- *  gardait pour lui (`calquesLus`), retirés s'ils sont d'un autre format ; `manifeste`, l'index des chapitres du
- *  `Source/` que l'hôte sert, sans aucun chapitre chargé ; `entreesDeFiche`, les entrées des fiches de dossier que
- *  l'hôte sert ; `catalogue`, le catalogue que l'hôte sert. */
-export function ouvrirLEdition(projet: ProjetDEdition, { duDepot, gardes, manifeste = null, entreesDeFiche = [] }: { duDepot: boolean; gardes?: unknown; manifeste?: Manifeste | null; entreesDeFiche?: readonly EntreeNommee[] }, catalogue: Catalogue = catalogueDuProcessus()): SessionDEdition {
+ *  le projet est celui que le dépôt porte, où il s'enregistre ; `tester`, l'hôte sert l'essai de la scène ;
+ *  `placementDePersonnages`, seuls les gestes de placement sont ouverts ;
+ *  `gardes`, les calques que l'hôte gardait pour lui (`calquesLus`), retirés s'ils sont d'un autre format ;
+ *  `manifeste`, l'index des chapitres du `Source/` que l'hôte sert, sans aucun chapitre chargé ;
+ *  `entreesDeFiche`, les entrées des fiches de dossier que l'hôte sert ; `catalogue`, le catalogue que l'hôte sert. */
+export function ouvrirLEdition(projet: ProjetDEdition, { duDepot, tester = false, placementDePersonnages = false, gardes, manifeste = null, entreesDeFiche = [] }: { duDepot: boolean; tester?: boolean; placementDePersonnages?: boolean; gardes?: unknown; manifeste?: Manifeste | null; entreesDeFiche?: readonly EntreeNommee[] }, catalogue: Catalogue = catalogueDuProcessus()): SessionDEdition {
   const calques = gardes === undefined ? SANS_CALQUE : calquesLus(gardes);
   return {
     historique: historiqueDe({ projet, sceneId: projet.scenes[0].id }), document: 'scene', outil: { mode: 'selection' }, z: 0, pinceau: 1, rectangle: false, sel: null, geste: null, volee: [], brouillon: null, pointee: null, presse: null,
-    depot: duDepot ? { enregistre: projet, enCours: null } : null,
+    tester, placementDePersonnages, depot: duDepot ? { enregistre: projet, enCours: null } : null,
     calques: calques ?? SANS_CALQUE, calage: { step: 'idle' }, chargement: null, ecartes: calques === null, defaut: null,
     source: sourceServie(manifeste), entreesDeFiche, catalogue, planDuLieu: null,
   };
@@ -845,7 +850,7 @@ function contexte(s: SessionDEdition): ContexteDuPointeur {
   const outil = s.outil;
   const architecture = outil.mode === 'crenelage' ? { z: s.z, action: 'facade' as const, bodyId: corpsActif(s)?.id ?? null, apparence: outil.apparence }
     : outil.mode === 'architecture' ? { z: s.z, action: outil.action === 'facade' ? 'facade' as const : 'selection' as const, bodyId: corpsActif(s)?.id ?? null } : null;
-  return { tool: outil.mode === 'architecture' || outil.mode === 'crenelage' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' || outil.mode === 'region' || estOutilDuDecor(outil) ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)) };
+  return { tool: outil.mode === 'architecture' || outil.mode === 'crenelage' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' || outil.mode === 'region' || estOutilDuDecor(outil) ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, placementDePersonnages: s.placementDePersonnages, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)) };
 }
 
 /** Si le clic de la session `s` tire une exclusion de toiture du corps actif. */
@@ -1524,10 +1529,34 @@ function avecSonChapitreDemande(s: SessionDEdition): SessionDEdition {
   return source === s.source ? s : { ...s, source };
 }
 
+/** Gestes du placement, y compris les raccourcis et les sélections hors du pointeur. MyEdO/game#6787 */
+function gesteDePlacement(s: SessionDEdition, g: GesteDEdition): boolean {
+  switch (g.geste) {
+    case 'appui':
+    case 'glisse':
+    case 'relache':
+    case 'annuler':
+    case 'retablir':
+      return true;
+    case 'selectionner':
+      return entiteDeLaSelection(sceneEditee(s), selDuPorteur(g.porteur.sorte, g.porteur.id))?.kind === 'personnage';
+    case 'coller':
+      return (g.entite ?? s.presse)?.kind === 'personnage';
+    case 'copier':
+    case 'dupliquer':
+    case 'membre':
+    case 'supprimer':
+      return (g.geste !== 'supprimer' || g.element === undefined) && entiteDeLaSelection(sceneEditee(s), s.sel)?.kind === 'personnage';
+    default:
+      return false;
+  }
+}
+
 /** La session après le geste `g` (`editerLaCouche`), son plan du lieu fermé sans son lieu sélectionné (`avecSonPlanDuLieu`),
  *  le chapitre qu'elle attend demandé (`avecSonChapitreDemande`) ; le
  *  calage est celui du plan ouvert, changer de couche l'abandonne. */
 export function editer(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
+  if (s.placementDePersonnages && !gesteDePlacement(s, g)) return s;
   const suite = avecSonChapitreDemande(avecSonPlanDuLieu(editerLaCouche(s, g)));
   const apres = sceneEditee(suite);
   const avant = projetEdite(s).scenes.find((sc) => sc.id === apres.id);

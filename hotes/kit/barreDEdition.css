@@ -1,0 +1,32 @@
+/* Barre de campagne, dispositions.md § 8. La largeur disponible est celle du cadre avant la mise à l'échelle. */
+.barre-d-edition {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 100%;
+  padding: 0 6px;
+}
+.barre-d-edition .projet-edite { min-width: 0; margin-right: 9px; }
+.barre-d-edition .projet-edite > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barre-d-edition .titre.ecran { margin: -4px 0 -2px; }
+.barre-d-edition .sous-titre { font-size: 12px; letter-spacing: 1px; line-height: 15px; }
+.barre-d-edition .segments { flex: none; }
+.barre-d-edition .segments > button { padding: 6px 10px 7px; font-size: 13px; }
+.barre-d-edition .segments > button svg { display: block; }
+.barre-d-edition .segments > button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.barre-d-edition .espace { flex: 1; }
+.barre-d-edition .lot-de-gestes { display: flex; align-items: center; gap: 8px; }
+.barre-d-edition .lot-de-gestes + .lot-de-gestes { margin-left: 9px; }
+.barre-d-edition .lot-de-gestes .plaque.petite { flex: none; height: 34px; min-height: 34px; }
+.barre-d-edition .lot-de-gestes .plaque.petite > div { padding: 0 9px; letter-spacing: .8px; }
+.barre-d-edition .plaque:not([data-principal]) > div:has(svg) > span { display: none; }
+@media (max-width: 899px) {
+  .barre-d-edition { flex-wrap: wrap; min-height: auto; padding: 4px; }
+  .barre-d-edition .projet-edite { flex: 1 1 calc(100% - 60px); }
+  .barre-d-edition .titre.ecran { font-size: 22px; }
+  .barre-d-edition .espace { display: none; }
+  .barre-d-edition .segments { max-width: 100%; flex-wrap: wrap; }
+  .barre-d-edition .segments > button { flex: auto; padding-inline: 5px; text-align: center; }
+  .barre-d-edition .lot-de-gestes + .lot-de-gestes { margin-left: 0; }
+}

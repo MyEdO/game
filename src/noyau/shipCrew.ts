@@ -791,7 +791,7 @@ export function bornerLesRegistresDuBord(vessel: CampaignVessel, catalogue: Cata
 }
 
 /** MDG 12 l.85 ; MDG 14 l.293-302 */
-function postesRecrutables(vessel: CampaignVessel, catalogue: Catalogue): number {
+export function postesRecrutables(vessel: CampaignVessel, catalogue: Catalogue): number {
   return Math.max(0, effectifNominal(vessel, catalogue) - nombreDInscrits(vessel));
 }
 

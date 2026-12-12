@@ -1,3 +1,4 @@
+import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { addCondition, COND } from '../../../../src/engine/conditions';
 import { poserLesReglesDuRoguelite, probabiliteDeReussite, voiesTentables } from '../noyau';
@@ -23,7 +24,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
     const groupe = herosDuGroupe(e);
     addCondition(groupe[1].c, COND.extenue, 2);
     const { epreuve } = ACTIONS_A_JET.intimider;
-    const html = ecranDeLExpedition(e, '', null, '', { action: 'intimider' });
+    const html = rendre(ecranDeLExpedition(e, '', null, '', { action: 'intimider' }));
     expect(html).toContain('Qui intimide ?');
     let tentables = 0;
     for (const h of groupe) {
@@ -46,8 +47,8 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
     const medecin = groupe.find((h) => h.c.career === 'medecin')!;
     groupe[0].c.wounds.current = 2;
     const v = viseeDuSoigneur(e, medecin)!;
-    expect(ecranDeLExpedition(e, '', null, '', null)).toContain(`${v.chances} % au mieux`);
-    const html = ecranDeLExpedition(e, '', null, '', { action: 'soigner', soigneur: medecin.c.id });
+    expect(rendre(ecranDeLExpedition(e, '', null, '', null))).toContain(`${v.chances} % au mieux`);
+    const html = rendre(ecranDeLExpedition(e, '', null, '', { action: 'soigner', soigneur: medecin.c.id }));
     expect(html).toContain(SOIN_EN_ROUTE.patient);
     let soignables = 0;
     for (const h of groupe) {
@@ -66,7 +67,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
     expect(voies.map((v) => v.skill?.id)).toEqual(['piegeage', 'crochetage']);
     const visees = voies.map((v) => viseeDAction(e, h, 'desarmer', v)!);
     expect(visees.map((v) => v.competence)).toEqual(['Piégeage', 'Crochetage']);
-    const html = ecranDeLExpedition(e, '', null, '', { action: 'desarmer', heros: h.c.id });
+    const html = rendre(ecranDeLExpedition(e, '', null, '', { action: 'desarmer', heros: h.c.id }));
     expect(visees[0].chances).toBeGreaterThan(visees[1].chances);
     visees.forEach((v, i) => {
       const c = carte(html, h.c.id, 'voie', i);
@@ -82,7 +83,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
     const h = herosDuGroupe(e).find((g) => g.c.career === 'chasseur')!;
     expect(voiesTentables(h.c, ACTIONS_A_JET.desarmer.epreuve.flux).map((v) => v.skill?.id)).toEqual(['piegeage']);
     const v = viseeDAction(e, h, 'desarmer')!;
-    expect(carte(ecranDeLExpedition(e, '', null, '', { action: 'desarmer' }), h.c.id)).toContain(`Piégeage ${v.cible} · <b class="chiffres">${v.chances}\u00a0%</b>`);
+    expect(carte(rendre(ecranDeLExpedition(e, '', null, '', { action: 'desarmer' })), h.c.id)).toContain(`Piégeage ${v.cible} · <b class="chiffres">${v.chances}\u00a0%</b>`);
     expect(recit(agirDansLaSalle(e, 'desarmer', h.c.id)).epreuve!.competence).toBe('Piégeage');
   });
 });

@@ -15,6 +15,7 @@
  * Le chapitre cité se lit au lecteur que rend la porte du Source (`violationsDuLecteur`, #5573) ; les FAIL-CLOSED, à un
  * livre FORGÉ (`avecLivresForges`) au dossier que le registre déclare, prose inventée.
  */
+import { texteDesIssues } from './schemas/catalogue/enjeux';
 import { describe, it, expect } from 'vitest';
 import type { LecteurDesFolios } from '../../scripts/source/lieux.mjs';
 import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
@@ -127,7 +128,7 @@ describe('activities — la FORME de chaque enjeu d’Activité est déclarée e
 
   it('tout `stake` déclaré VERBATIM est localisable ET contigu au chapitre cité, bloc par bloc', () => {
     const defauts = defautsDeContiguite(avecEnjeu.filter((x) => x.stakeForm === 'verbatim')
-      .map((a) => ({ id: a.id, book: a.source.book, note: (a.source as { note?: string }).note, texte: a.stake! })));
+      .map((a) => ({ id: a.id, book: a.source.book, note: (a.source as { note?: string }).note, texte: texteDesIssues(a.stake!) })));
     expect(defauts, 'le déclarer `descripteur` ou le rendre contigu').toEqual([]);
   });
 

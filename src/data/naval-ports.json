@@ -748,7 +748,8 @@
     "richesse": 3,
     "production": [
       "bois-mer",
-      "produits-de-luxe-mer"
+      "produits-de-luxe-mer",
+      "commerce-mer"
     ],
     "demande": {
       "armes": 1,
@@ -758,6 +759,99 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 139
+    },
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 211,
+        "note": "Lustria 86 l.58, production de commerce"
+      }
+    ]
+  },
+  {
+    "id": "citadelle-du-crepuscule",
+    "type": "naval-ports",
+    "label": "Citadelle du Crépuscule",
+    "region": "Lustrie",
+    "taille": 2,
+    "richesse": 2,
+    "production": [
+      "pieces-detachees-de-navire",
+      "commerce-mer"
+    ],
+    "demande": {
+      "bois-mer": 1
+    },
+    "dirigeant": "Amiral Jahuthryn Seagleam",
+    "source": {
+      "book": "lustria",
+      "page": 211,
+      "note": "Lustria 86 l.59"
+    }
+  },
+  {
+    "id": "port-reaver",
+    "type": "naval-ports",
+    "label": "Port Reaver",
+    "region": "Lustrie",
+    "taille": 2,
+    "richesse": 2,
+    "production": [
+      "produits-de-luxe-mer",
+      "bois-mer"
+    ],
+    "demande": {
+      "armes": 1,
+      "pieces-detachees-de-navire": 1
+    },
+    "dirigeant": "Capitaine en chef Philipp Billings",
+    "source": {
+      "book": "lustria",
+      "page": 211,
+      "note": "Lustria 86 l.60"
+    }
+  },
+  {
+    "id": "swamp-town",
+    "type": "naval-ports",
+    "label": "Swamp Town",
+    "region": "Lustrie",
+    "taille": 1,
+    "richesse": 1,
+    "production": [
+      "produits-de-luxe-mer",
+      "bois-mer"
+    ],
+    "demande": {
+      "cereales": 1
+    },
+    "dirigeant": "Général Helmut Nussbacker",
+    "source": {
+      "book": "lustria",
+      "page": 211,
+      "note": "Lustria 86 l.61"
+    }
+  },
+  {
+    "id": "santa-magritta",
+    "type": "naval-ports",
+    "label": "Santa Magritta",
+    "region": "Lustrie",
+    "taille": 2,
+    "richesse": 2,
+    "production": [
+      "bois-mer",
+      "commerce-mer"
+    ],
+    "demande": {
+      "armes": 1,
+      "cereales": 1
+    },
+    "dirigeant": "Comandante Blas Elcano",
+    "source": {
+      "book": "lustria",
+      "page": 211,
+      "note": "Lustria 86 l.62"
     }
   },
   {

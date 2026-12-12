@@ -685,6 +685,25 @@ const BLOCS_LINT = [
     },
   },
   {
+    // #5236 — Les projets fournissent les données de l'écran. L'hôte monte le DOM.
+    files: ['projets/**'],
+    excludeFiles: ['**/*.test.*', '**/*.testkit.*', ...PILOTES_DE_NAVIGATEUR],
+    rules: {
+      'murs/balisage-projet': ['error', ...[
+        'JSXOpeningElement',
+        'Identifier[name=/^(?:HTMLElement|HTML[A-Z][a-zA-Z]+Element|SVGElement|CSSStyleSheet|DOMParser)$/]',
+        ...['Literal[value', 'TemplateElement[value.cooked'].map((debut) =>
+          `${debut}=/<(?:a|article|aside|b|br|button|canvas|code|details|dialog|div|em|fieldset|figure|footer|form|h[1-6]|header|i|img|input|label|li|main|nav|ol|option|p|section|select|small|span|strong|style|summary|svg|table|tbody|td|textarea|th|thead|tr|ul)\\b|\\b(?:data-a|style|class)\\s*=/i]`),
+      ].map((selector) => ({ selector, message: 'Déclarer la vue et ses gestes. Le kit et l’hôte fournissent le balisage (#5236).' }))],
+      'murs/navigateur-projet': ['error', 'document', 'window'],
+      'murs/dom-projet': ['error', ...['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'createElement', 'createElementNS', 'cssText', 'style', 'classList', 'querySelector', 'querySelectorAll',
+        'className', 'textContent', 'innerText', 'getElementById', 'setAttribute', 'removeAttribute', 'appendChild',
+        'replaceChildren', 'insertAdjacentElement', 'getContext', 'attachShadow', 'adoptedStyleSheets', 'dataset'].map((property) => ({
+        property, message: 'Confier le rendu au kit et à l’hôte, et fournir les données de la vue (#5236).',
+      }))],
+    },
+  },
+  {
     // #6561
     files: ['src/**', 'hotes/**', 'projets/**', 'server/**'],
     excludeFiles: ['src/noyau/rollSeam.ts', '**/*.test.*', '**/*.testkit.*'],

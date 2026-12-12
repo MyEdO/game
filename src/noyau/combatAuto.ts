@@ -254,7 +254,8 @@ export const SURFACES_A_ISSUE: readonly SurfaceHorsPendingDef<(typeof SURFACES_H
  *  `fenetreDuJeu` ne rend pas : le choix d'un geste offert du brouillon (`choixDe`), son engagement (sa validation) et
  *  son abandon (sa sortie, `issueDe`). */
 export const GESTES_DE_LA_CREATION = ((def: SurfaceHorsPendingDef) => ({
-  jouer: choixDe(def.key)[0],
+  jouer: choixDe(def.key).find((g) => g.axe === 'jouer')!,
+  renommer: choixDe(def.key).find((g) => g.axe === 'renommer')!,
   engager: issueDe(def, 'validation')[0],
   abandonner: issueDe(def, 'sortie')[0],
 }))(SURFACES_A_ISSUE.find((d) => d.key === 'creation')!);

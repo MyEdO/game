@@ -105,8 +105,8 @@ const ligne = (n: number, largeur: number, y: number) => (i: number) => ({ x: 1 
 /** L'arène d'un combat des `camps`, à leur mesure, et sa rencontre (`RENCONTRE_DE_L_ARENE`). Chaque camp des
  *  adversaires tient sa ligne, à sa propre largeur : les ennemis (sans `side` ou `side: 'ennemi'`) au nord, tournés vers
  *  le sud ; les alliés (`side: 'allie'`) devant la tête du groupe, tournés vers le nord ; un `facing` d'auteur prime. Le
- *  noyau pose le groupe dans son ordre en file depuis son départ (`formationDeCombat`), une rangée au sud des alliés,
- *  que l'arène tourne vers le nord, le premier du groupe en tête. Une `lisiere` entoure l'arène de son décor
+ *  noyau oriente les rangs du groupe face à l'adversaire (`formationDeCombat`) ou garde sa file en l'absence de rang.
+ *  Une `lisiere` entoure l'arène de son décor
  *  extérieur (`avecLaLisiere`), semé à son entrée en jeu (`sceneEnJeu`). MyEdO/game#5786 MyEdO/game#6441 MyEdO/game#6459 */
 export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoire, lisiere }: CampsDuCombat): Scene {
   const allie = (a: Adversaire) => a.side === 'allie';

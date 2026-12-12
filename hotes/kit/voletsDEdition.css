@@ -1,0 +1,76 @@
+/* Colonne gauche de l'éditeur de campagne. MyEdO/game#6789 */
+.volets-d-edition { width: 100%; color: var(--ivoire); }
+.volets-d-edition > .fond { height: 100%; padding: 34px 10px 10px; }
+.volets-d-edition > .onglets { left: 10px; right: 10px; top: -8px; justify-content: center; gap: 4px; }
+.volets-d-edition > .onglets .ruban { padding-inline: 24px; }
+.volets-d-edition.avec-carte > .onglets .ruban { padding-inline: 16px; }
+.volets-d-edition.avec-carte > .onglets .plaque > div { padding-inline: 7px; }
+.volets-d-edition [data-volet]:not([hidden]) { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+.volets-d-edition [data-volet] > .defile { flex: 1; padding: 1px; }
+.volets-d-edition button:not(:disabled) { cursor: pointer; }
+.volets-d-edition button:disabled { cursor: not-allowed; }
+.volets-d-edition button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+.liste-du-volet { display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); }
+.liste-du-volet > button { border: 0; padding: 0; text-align: left; background: none; color: var(--or); }
+.liste-du-volet .ligne-de-liste { height: auto; min-height: 28px; padding-block: 4px; }
+.liste-du-volet .ligne-de-liste > .n { white-space: normal; overflow-wrap: anywhere; }
+.liste-du-volet .ligne-de-liste > svg { color: var(--or); }
+.liste-du-volet .ligne-de-liste.choisie { border-radius: 0; }
+.liste-du-volet .choisie > :is(svg, .n .precision) { color: var(--encre); }
+.liste-du-volet button:hover:enabled { background: var(--reflet); }
+.gestes-de-scene { display: flex; flex-direction: column; gap: 6px; }
+.gestes-de-scene > .plaque { flex: none; }
+.repertoire-de-carte .plaque, .calque-du-volet .plaque { max-width: 100%; margin-top: 5px; height: auto; }
+.repertoire-de-carte .plaque > div, .calque-du-volet .plaque > div {
+  padding: 4px 7px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.volets-d-edition .glose { color: var(--creme-2); }
+.volets-d-edition .glose.avertissement { color: var(--or); }
+
+/* La palette d'outils de la scène, et celle de la carte. */
+.palette-d-edition { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.avec-carte .palette-d-edition:not(:has(> :nth-child(5))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.palette-d-edition > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  padding: 2px 0;
+  border: none;
+  border-radius: 2px;
+  color: var(--or);
+  background: radial-gradient(120% 140% at 50% 0%, var(--chene), var(--chene-nuit) 75%);
+  box-shadow: 0 0 0 1px var(--lit), inset 0 0 0 1px var(--filet-or);
+}
+.palette-d-edition > button > span {
+  font: 10px/11px "Fell SC", serif;
+  letter-spacing: -.15px;
+  color: var(--creme);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.liste-du-volet .ligne-de-liste.choisie, .palette-d-edition > button[aria-pressed="true"] {
+  color: var(--encre);
+  background: linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 55%,var(--or-sombre));
+  box-shadow: 0 0 0 1px var(--contour), inset 0 0 0 1px var(--trait-encre), 0 0 10px var(--halo);
+}
+.palette-d-edition > button[aria-pressed="true"] > span { color: inherit; }
+.palette-d-edition > button:hover:enabled { filter: brightness(1.2); box-shadow: 0 0 0 1px var(--or); }
+.palette-d-edition > button:disabled { filter: grayscale(1); opacity: .63; }
+
+.calque-du-volet { margin-top: 6px; }
+.calque-du-volet > summary { cursor: pointer; color: var(--or); font: 13px/23px "Fell SC", serif; letter-spacing: .5px; }
+@media (max-width: 899px) {
+  .volets-d-edition > .fond, .volets-d-edition [data-volet]:not([hidden]) { height: auto; }
+  .volets-d-edition [data-volet] > .defile { flex: auto; max-height: 330px; }
+}
+
+.volets-d-edition [data-filtre-volet] { box-sizing:border-box; background:var(--creme); }
+.volets-d-edition [data-filtre-volet]:focus { outline:2px solid var(--or); }
+.volets-d-edition .resultat-du-volet:empty, .volets-d-edition button[hidden] { display:none; }
+.volets-d-edition .resultat-du-volet { color:var(--creme); font-style:italic; }

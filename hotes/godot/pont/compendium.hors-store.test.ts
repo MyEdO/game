@@ -51,6 +51,7 @@ describe('compendium', () => {
     const { appel } = table();
     expect(erreurDe(appel('compendium', { compendium: { geste: 'modifier' } })).message).toBe('compendium : aucun Compendium ouvert, compendium { ouvrir } d’abord');
     const zones = zonesDe(appel('compendium', { ouvrir: true, categorie: 'careerLevels', id: NIVEAU.id }));
+    expect(boutonDe(zones, 'compendium/fermer')).toMatchObject({ libelle: 'Fermer', jeu: { compendium: null } });
     expect(zones['compendium.fiche'][0].nom).toBe(libelleDe('careerLevels', NIVEAU.id));
     const suivre = Object.values(zones['compendium.fiche']).flatMap((e) => e.elements).find((x): x is Bouton => x.type === 'bouton' && JSON.stringify(x.jeu).includes(`"id":"${TALENT}"`))!;
     const talent = zonesDe(appel('compendium', suivre.jeu));

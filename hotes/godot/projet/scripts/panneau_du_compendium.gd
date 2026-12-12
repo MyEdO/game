@@ -47,7 +47,6 @@ func _ready() -> void:
 		zone.geste.connect(_jouer)
 	_poste = PosteDEdition.new(_pont)
 	(%Atelier as Control).visible = not consultation
-	(%Fermer as Button).pressed.connect(_fermer)
 	for defilement in _cadre.find_children("*", "ScrollContainer", true, false):
 		(defilement as ScrollContainer).get_v_scroll_bar().value_changed.connect(change.emit.unbind(1))
 	_pont.suivre_les_listes(_cadre, change.emit)
@@ -93,13 +92,12 @@ func dire_la_panne(texte: String) -> void:
 	_panne.text = texte
 
 
-func _fermer() -> void:
-	_cadre.visible = false
-	change.emit()
-	ferme.emit()
-
-
 func _jouer(jeu: Dictionary) -> void:
+	if jeu.has("compendium") and jeu.compendium == null:
+		_cadre.visible = false
+		change.emit()
+		ferme.emit()
+		return
 	_suivre(_pont.appeler("compendium", jeu))
 
 

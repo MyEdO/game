@@ -119,13 +119,13 @@ déclare les seules zones du dépôt.
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` ; `godot`, de plus, le kit (`kit`) |
 | `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat et son seul écran, figé ou joué au clic, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`) et les feuilles |
-| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, les projets web et les maquettes (`godot`) | `hote` en type seul |
-| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
+| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions` et les maquettes (`godot`) | `hote` en type seul |
+| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
-| `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
-| `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
-| `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
-| `ubersreik` (`projets/ubersreik/`) | projet : ubersreik | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
+| `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
+| `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
+| `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
+| `ubersreik` (`projets/ubersreik/`) | projet : ubersreik | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
 
 - **Un projet est fermé** (#4903 H3) : aucune autre zone ne l'importe, ni en exécution ni en type, ni par
@@ -760,7 +760,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             le projet donne à lire (`combattantDeLEcran`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
                             non au kit, qui n'écrit aucun libellé ; `installerLaPage`, les survols de la page et ce qui
                             pose chaque vue rendue, son glossaire et sa scène à la hauteur d'un gabarit,
-                            `ajusterLaScene`), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
+                            `ajusterLaScene`), `pions.css` (assemblé selon le thème de la page).
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import hors des types de `hote`, l'union du kit du
                             roguelite et de celui des maquettes. `jetons.css` (la tête du kit, sa seule source :
                             polices, jetons de teinte, remise à zéro, matières), `ronds.css` (les ronds : disque, bouton rond, médaillon, sceau, réserves),
@@ -784,13 +784,19 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `jeuDuClic`, `jeuDuCurseur`, `appelDuFormulaire` : le `Jeu` que joue un clic ou un réglage ;
                             `carteDeLEntite` : une `Entite` en carte du kit, son premier bouton pour geste, ses autres
                             boutons à sa suite ; `rangDeLEntite` : une `Entite` au rang du kit, tous ses boutons au bout
-                            du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans, chaque cadre
-                            à son rôle de `CADRES`, son ruban et les zones de `ZonesDeLEcran` et `ZonesDuSalon` qu'il porte,
-                            chaque entité d'un cadre à son rang, son contenu en liste qui défile, puis les zones de son
-                            socle, chaque entité en carte ;
-                            `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre par
-                            `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et la plaque (`plaque`) du geste
-                            qui fait avancer l'écran, que le projet dessine, lui passe et écoute, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
+                            du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans : `lieu`, `combat`,
+                            `fenetreDeCombat`, `hameau`, `voyage`, `gestion`,
+                            `recit` et `edition`, l'outil d'édition sur `ZonesDeLEditeur`, sans titre ; chaque cadre
+                            à son rôle de `CADRES`, son ruban (vide, aucun), son `fond` (celui de `cadreA`) et les zones de
+                            `ZonesDeLEcran`, `ZonesDuSalon`, `ZonesDuRecit` et `ZonesDeLEditeur` qu'il porte,
+                            chaque entité d'un cadre à son rang, son contenu en liste qui défile ou, cadre `rangee`, dans
+                            la rangée du kit (`.gestes`, `page.css`), puis les zones de son socle, chaque entité en carte ;
+                            `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre, s'il
+                            en a un, par `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et la plaque (`plaque`) du geste
+                            qui fait avancer l'écran, que le projet décrit par son id, son libellé et son refus, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran, lieu compris).
+                            `ecran.css` porte aussi l'écran à surface (`.ecran-a-surface`, `.surface-de-l-ecran`) : une
+                            surface vivante plein écran, sœur de l'écran plein `lieu` qui la couvre et jamais dans sa scène
+                            fixe, que la carte des pions monte (`hotes/pions/ecranDeLaCarte.ts`) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
                             de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `sons.ts` (#5792, le
                             lecteur de sons de toute page web, qui lit chaque son sous le dossier `sons/` du site) ; leur pictogramme est le
@@ -801,8 +807,39 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
                             primitive à ses tailles et ses états, sur bois et sur parchemin, aux icônes que l'appelant lui
                             donne (sa page `index.html`, montée par `hotes/pions/plancheDuKit.ts`, construite par
-                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Un projet web le déclare en affichage, recolle `kit.css` et
-                            `page.css` à sa page et sert `jetons.css` et `polices/` à côté. Les maquettes le chargent
+                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Le [guide du kit](plans/5236/README.md) recense les cinq configurations web, le projet natif et leurs recettes. Un projet web déclare son titre et son thème
+                            à `construireUnePage` (`scripts/web/construire-une-page.mjs`). Elle produit le document et
+                            sert `kit.css`, ses polices et `pions.css` selon le thème (`themes/`, campagne dans `pions/`).
+                            La page de gestion de compagnie (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion,
+                            le panneau ou les onglets et transmet les gestes au projet.
+                            `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.
+                            En campagne, le kit compose la barre, les volets, les couches du plan et l'inspecteur.
+                            La vue de dessus (`planDeScene.ts`) montre la couche active, la carte (`carteDEdition.ts`)
+                            affiche les lieux et les distances. Le placement de rencontre conserve la vue isométrique.
+                            Les cadres se renouvellent sans perdre la surface. Les planches de référence passent par
+                            `hotes/kit/fichier.ts` et restent dans le stockage local du navigateur via `calquesDEdition.ts`.
+                            Pour une rencontre, l'Atelier demande une session `placementDePersonnages`. Le noyau limite
+                            les gestes aux personnages. L'hôte ajoute les commandes de rencontre par `placementDeRencontre.ts`.
+                            La page d'aventure (`hotes/pions/pageDAventure.ts`) garde la position du panorama, pose
+                            les aperçus du livre (`bulles.ts`), cadre le groupe sur son plateau (`fondDeGroupe.ts`)
+                            et transmet les gestes du carton ouvert ou de la page.
+                            L'hôte monte le socle (`ecranDAventure.ts`), les membres (`piecesDAventure.ts`), la fiche
+                            (`ficheDAventure.ts`), les services (`servicesDeCompagnie.ts`), les lieux et les récits
+                            (`lieuxDAventure.ts`, `recitDAventure.ts`). `lieuDAventure` choisit les cadres de la fiche, du
+                            carton, du service ou du carnet sur le panorama du hameau ou le fond du voyage. Les gravures et le décor du hameau sont dans
+                            `vignettesDAventure.ts` et `panoramaDuHameau.ts`. Le projet choisit la gravure et les paliers.
+                            L'Atelier déclare ses données de saisie (`saisieDAtelier.ts`), ses listes (`catalogueDAtelier.ts`)
+                            et ses dialogues (`dialoguesDAtelier.ts`). Les sélecteurs et les événements de la page sont
+                            interprétés par `gestesDAtelier.ts` qui fournit au projet les valeurs et la ligne touchée.
+                            Les fiches de PNJ et du catalogue (`hotes/pions/ficheDePnj.ts`) rendent le profil et les
+                            sections. Le texte, le Markdown et la vue imprimée lisent les mêmes données de la fiche
+                            (`src/hote/ficheDePnj.ts`). L'Atelier (`hotes/pions/pageDAtelier.ts`) affiche l'encadré en
+                            Alegreya. Dans `projets/atelier-pnj/construire.mjs`, `atelier-classique` choisit la palette
+                            claire de la v1 et `atelier` garde les cadres communs. L'impression et la copie Word emportent la charte Georgia de la v1 (`7ce0a72a6`,
+                            `SBI`) par `hotes/kit/encadreImprime.ts`. À 196 mm de large, au-delà de 60 % des 283 mm utiles,
+                            la fiche passe en paysage sur deux colonnes. La recette `node scripts/recette/impression-atelier.mjs`
+                            compare les encadrés des deux thèmes et écrit leurs PDF dans `dist/impression-atelier/`.
+                            Les maquettes chargent le kit
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
                             `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`
                             importe les feuilles que `kit.css` importe.

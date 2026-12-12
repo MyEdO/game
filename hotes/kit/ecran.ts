@@ -26,6 +26,8 @@ export type Rect = [number, number, number, number];
  *  `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`, `hotes/godot/cibles/propositions/dispositions.md`). Ce qui suit ce
  *  qu'il désigne n'y figure pas (`data-mobile` des maquettes). */
 export const CADRES = {
+  /* l'aventure : le bâtiment au-dessus du socle, le carnet sous le cartouche et les gestes en haut à droite */
+  batiment: [24, 20, 1232, 524], 'coins-du-hameau': [1150, 18, 108, 52], 'carnet-du-hameau': [30, 124, 360, 112],
   /* le bas : le socle (bandeau, barre de l'actif), la fenêtre qui le remplace, le carton et l'issue au-dessus ; les coins */
   socle: [160, 560, 960, 152], fenetre: [160, 500, 960, 212], carton: [160, 222, 960, 278], issue: [360, 190, 560, 150],
   retour: [30, 592, 124, 94], coins: [1198, 579, 52, 118], 'action-de-coin': [1120, 603, 136, 89],
@@ -218,18 +220,18 @@ function socleAuPied({ cartes, consigne, vide }: Socle): string {
 
 /** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle s'il en a un et, si
  *  l'écran se ferme, la croix, dont `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même
- *  d'un lieu, posée sur son décor, sans croix ni dialogue. */
+ *  d'un lieu ou d'une surface vivante (`.ecran-a-surface`), posée sur ce qu'elle couvre, sans dialogue. */
 export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
   const lieu = o.classe === 'lieu';
   return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran"><div class="scene-fixe">
     ${o.cadres}
     ${o.socle ? socleAuPied(o.socle) : ''}
-    ${lieu || o.fermer === undefined ? '' : croix(o.fermer, 'data-a="fermer-panneau"')}
+    ${o.fermer === undefined ? '' : croix(o.fermer, 'data-a="fermer-panneau"')}
   </div></div>`;
 }
 
 /** L'échelle de la scène fixe sur l'écran, à la `hauteur` de vue (1 sous 900 px de large, où les cadres s'empilent). */
-const echelleDeLaScene = (hauteur: number): number => (window.innerWidth < 900 ? 1 : Math.min(window.innerWidth / 1280, window.innerHeight / 720, window.innerHeight / hauteur));
+export const echelleDeLaScene = (hauteur: number): number => (window.innerWidth < 900 ? 1 : Math.min(window.innerWidth / 1280, window.innerHeight / 720, window.innerHeight / hauteur));
 
 /** Pose la scène fixe sur l'écran, à l'échelle où il montre `hauteur` pixels logiques (les maquettes visent 720), sans
  *  jamais dépasser la vue de référence 1280 × 720. La scène prend toute la vue ; chaque pièce à `data-rect` s'ancre en
@@ -255,10 +257,32 @@ function ajuster(s: HTMLElement, k: number): void {
   Object.assign(s.style, { transform: `scale(${k})`, width: `${largeur}px`, height: `${hauteur}px` });
   s.querySelectorAll<HTMLElement>('[data-rect]').forEach((el) => {
     const [x, y, l = 0, h = 0] = (el.dataset.rect ?? '').split(' ').map(Number);
-    const cx = x + l / 2;
-    const gain = el.dataset.etire == null ? 0 : Math.min(largeur - 1280, ETIREMENT_EN_LARGEUR);
-    if (el.dataset.etire != null) Object.assign(el.style, { width: `${l + gain}px`, height: `${h + hauteur - 720}px` });
-    el.style.left = `${!ancreLaLargeur || cx === 640 ? x + (largeur - 1280 - gain) / 2 : cx > 640 ? x + largeur - 1280 : x}px`;
-    el.style.top = `${y + h / 2 > 360 ? y + hauteur - 720 : y}px`;
+    const extension = el.dataset.extension;
+    if (extension) {
+      const dx = largeur - 1280;
+      const dy = hauteur - 720;
+      const etendX = extension.includes('x');
+      const etendY = extension.includes('y');
+      Object.assign(el.style, {
+        left: `${!etendX && x + l / 2 > 640 ? x + dx : x}px`, top: `${!etendY && y + h / 2 > 360 ? y + dy : y}px`,
+        width: `${etendX ? l + dx : l}px`, height: `${etendY ? h + dy : h}px`,
+      });
+      return;
+    }
+    const [gauche, haut, w, hEtiree] = ancrerLeCadre([x, y, l, h], largeur, hauteur, ancreLaLargeur, el.dataset.etire != null);
+    if (el.dataset.etire != null) Object.assign(el.style, { width: `${w}px`, height: `${hEtiree}px` });
+    el.style.left = `${gauche}px`;
+    el.style.top = `${haut}px`;
   });
+}
+
+/** Le rectangle logique après l'ancrage de la scène fixe, y compris pour le plan d'une surface sœur. */
+export function ancrerLeCadre([x, y, l, h]: Rect, largeur: number, hauteur: number, lieu: boolean, etire = false): Rect {
+  const cx = x + l / 2;
+  const gain = etire ? Math.min(largeur - 1280, ETIREMENT_EN_LARGEUR) : 0;
+  return [
+    !lieu || cx === 640 ? x + (largeur - 1280 - gain) / 2 : cx > 640 ? x + largeur - 1280 : x,
+    y + h / 2 > 360 ? y + hauteur - 720 : y,
+    l + gain, etire ? h + hauteur - 720 : h,
+  ];
 }

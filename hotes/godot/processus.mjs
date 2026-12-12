@@ -17,8 +17,8 @@ export const API_DU_NAVIGATEUR = ['structuredClone', 'console', 'performance', '
 /** Les noms de navigateur que le bundle lit en identifiant libre sans que le processus les porte : par nom, le nombre de
  *  ses lectures (`lecturesDuBundle`, `construire.mjs`) et ce qui les garde. */
 export const HORS_DU_PROCESSUS = {
-  document: { lectures: 2, garde: '`choisirUnFichier` (`pont/fichier.ts`), que le processus n’appelle pas' },
-  FileReader: { lectures: 1, garde: '`choisirUnFichier` (`pont/fichier.ts`), que le processus n’appelle pas' },
+  document: { lectures: 2, garde: '`choisirUnFichier` (`hotes/kit/fichier.ts`), que le processus n’appelle pas' },
+  FileReader: { lectures: 1, garde: '`choisirUnFichier` (`hotes/kit/fichier.ts`), que le processus n’appelle pas' },
   self: { lectures: 5, garde: '`typeof self`, l’enveloppe de Vite de `pile.worker?worker&inline` (`pont/pileEnFond.ts`)' },
   Worker: { lectures: 2, garde: '`typeof Worker`, l’enveloppe de Vite de `pile.worker?worker&inline` (`pont/pileEnFond.ts`)' },
   navigator: { lectures: 1, garde: '`typeof navigator`, une sonde de zod' },

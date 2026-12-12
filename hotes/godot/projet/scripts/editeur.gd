@@ -48,7 +48,7 @@ extends Node
 ## et réécrit à chaque `memoire`,
 ## dont il efface les planches à oublier et déplace les planches à déplacer ; chaque planche dans `user://<image>.png`.
 ## Une réponse qui porte `planche` ouvre le choix d'un fichier (`PontDuNoyau.choisir_un_fichier`) : dans la page, par
-## `wfrpPont.choisirUnFichier` (`hotes/godot/pont/fichier.ts` : un `<input type=file>` marqué `data-fichier`, posé au
+## `wfrpPont.choisirUnFichier` (`hotes/kit/fichier.ts` : un `<input type=file>` marqué `data-fichier`, posé au
 ## document le temps du choix) ; hors d'une page, par le dialogue de fichier natif (section « Transport ») ; l'image
 ## lue, PNG, JPEG ou WebP, s'écrit au chemin de la planche, et sa taille revient
 ## au pont, ou `null` si l'auteur renonce ou si elle ne se lit pas. Il envoie le geste de l'élément pressé, et le

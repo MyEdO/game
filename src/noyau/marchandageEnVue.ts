@@ -1,0 +1,97 @@
+/** Les termes du Marchandage visibles avant le dé et à la reprise de la fenêtre (#6674).
+ * Aucun tirage. Les montants conclus d'un négoce sont les faits de prix de la réponse. */
+import { type Catalogue, coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
+import { type BargainOutcome, type SensDuPrix, variationDuMarchandage, variationDuNegoce } from '../engine/bargain';
+import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
+import { type Money, fromBrass } from '../engine/money';
+import { seuilsDesPaliers } from '../engine/tests';
+import { prixParPassager, vehicleTravel } from '../engine/travel';
+import { billetDAuteur } from './billetFlow';
+import type { Jeu } from './etat';
+import { devisMarchandeALaHalle } from './landMarketFlow';
+import { devisMarchandeDuLieu } from './lieuFlow';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { MERCHANT_BARGAIN_KIND, prixDuMarchandage } from './merchantFlow';
+import { porteurParId } from './monde/combatants';
+import type { CascadeStep } from './pendings';
+import { devisMarchandeAuPort } from './portFlow';
+import { nomEnVue, porteurEnVue } from './visionDuGroupe';
+import { lieuDuGroupe } from './worldMap';
+
+type EnjeuDuPrix = { pourcent: number } & (
+  | { issue: 'gagne' | 'stupefiant' | 'perdu' | 'negociateur' }
+  | { issue: 'perteMajoree' | 'mefiance'; seuil: number }
+);
+interface PrixDuBillet {
+  classe: string;
+  de: Money;
+  vers?: Money;
+  paliers: { seuil: number; prix: Money }[];
+}
+export interface MarchandageEnVue {
+  sens: SensDuPrix;
+  lot?: string;
+  enc?: number;
+  estimation?: Money;
+  enjeux: EnjeuDuPrix[];
+  billets?: PrixDuBillet[];
+  /** Marchand dont la méfiance interdira un nouveau Marchandage si le joueur conclut. */
+  mefiance?: string;
+}
+
+// Le billet se marchande AVANT de choisir la classe et les passagers. Montrer les tarifs de chaque
+// classe, jamais un total pour une composition encore inconnue. EDO 01 l.142
+function tarifsDuBillet(s: Jeu, step: CascadeStep, issue: BargainOutcome | undefined, negotiator: boolean, cat: Catalogue) {
+  const { routeId, vehicule } = step.meta ?? {};
+  const route = s.worldMap?.routes.find((r) => r.id === routeId);
+  const ici = lieuDuGroupe(s);
+  if (!route || !ici || typeof vehicule !== 'string') return;
+  const billet = billetDAuteur(route, vehicule, ici.id);
+  if (!billet) return;
+  const tarif = { prix: billet.prix, paliers: billet.marchandage?.paliers };
+  const classes = vehicleTravel(vehicule, cat)?.classes ?? [];
+  return Object.keys(tarif.prix).map((id) => {
+    const prix = (drNet: number) => fromBrass(prixParPassager(tarif, id, { won: true, drNet, negotiator }));
+    const de = fromBrass(prixParPassager(tarif, id));
+    return {
+      classe: classes.find((c) => c.id === id)?.label ?? id,
+      de,
+      ...(issue ? { vers: fromBrass(prixParPassager(tarif, id, issue)) } : {}),
+      paliers: issue ? [] : (tarif.paliers ?? []).filter((p) => p.prix[id] !== undefined).map(({ seuil }) => ({ seuil, prix: prix(seuil) })),
+    };
+  });
+}
+
+/** Le groupe répond au jet figé. Un prix de cargaison varie dans les deux sens, une échoppe
+ * garde son prix sur une défaite (LDB 59 l.43 et LDB 59 l.54). Le Talent n'est compté qu'une fois. */
+export function marchandageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, revele: boolean, cat: Catalogue): MarchandageEnVue | undefined {
+  const acteur = step.actorId && porteurParId(s, step.actorId);
+  if (!acteur || !porteurEnVue(s, acteur.id)) return;
+  const devis = devisMarchandeALaHalle(s, step, cat) ?? devisMarchandeAuPort(s, step) ?? devisMarchandeDuLieu(s, step);
+  if (!devis && step.kind !== MERCHANT_BARGAIN_KIND) return;
+  const sens = devis?.sens ?? (step.meta?.mode === 'vente' ? 'vente' : 'achat');
+  const talent = hasBargainBonus(acteur, cat);
+  const billet = step.meta?.routeId !== undefined;
+  const resultat = !devis && revele ? prixDuMarchandage(s, step, cat) : undefined;
+  const opposition = step.meta?.opposed;
+  const mefiance = resultat?.mefiance && opposition
+    ? opposition.attackerId ? nomEnVue(s, opposition.attackerId) : opposition.attackerName
+    : undefined;
+  const billets = billet ? tarifsDuBillet(s, step, resultat?.issue, talent, cat) : undefined;
+  const variation = (won: boolean, drNet: number, negotiator = false) => devis
+    ? variationDuNegoce({ winner: won ? 'attaquant' : 'defenseur', netSL: drNet }, sens, { joueur: negotiator, marchand: !!step.meta?.merchantNegotiator })
+    : variationDuMarchandage({ won, drNet, negotiator }, sens);
+  const enjeux: EnjeuDuPrix[] = [];
+  if (!revele && !billets?.some((b) => b.paliers.length)) {
+    const seuil = seuilsDesPaliers(coeurDeLaPartie(cat)).stupefiant;
+    const gain = variation(true, 0);
+    enjeux.push({ issue: 'gagne', pourcent: gain },
+      { issue: 'stupefiant', pourcent: variation(true, seuil) },
+      { issue: 'perdu', pourcent: variation(false, 0) });
+    // Le DR net est absolu. Le même palier profite au marchand de cargaison qui gagne.
+    // À l'échoppe, il clôt le Marchandage de la visite. Le vendeur de billet n'est pas concerné.
+    if (!billet) enjeux.push({ issue: devis ? 'perteMajoree' : 'mefiance', seuil, pourcent: variation(false, seuil) });
+    if (talent) enjeux.push({ issue: 'negociateur', pourcent: variation(true, 0, true) - gain });
+  }
+  return { ...devis, ...(revele ? { estimation: undefined } : {}), sens, enjeux, ...(mefiance ? { mefiance } : {}), ...(billets ? { billets } : {}) };
+}

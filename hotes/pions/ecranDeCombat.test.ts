@@ -4,9 +4,9 @@ import { SLOTS } from '../../src/lib/palette';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
-import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { cliquer, GESTE_DU_RECIT } from './ecranDeCombat.testkit';
+import { ouvrirLesOptions, cliquer, GESTE_DU_RECIT } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
 import {
   combatOuvert,
@@ -19,7 +19,7 @@ import {
   poserLePas,
   type CombatDuProjet,
 } from './ecranDeCombat';
-import { ECHELLE_DES_FIGURINES, TETE } from './plateau';
+import { ECHELLE_DES_FIGURINES, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { MARQUES, type NomDeMarque } from '../kit/etats';
@@ -182,6 +182,15 @@ describe('l’ouverture du plateau de l’écran de combat (#6549)', () => {
 
   it('elle ne descend pas sous la taille dessinée des figurines, ni ne monte au-delà de 1,8 fois', () => {
     expect([dans(10, 10).k, dans(1e6, 1e6).k]).toEqual([1 / E, 1.8 / E]);
+  });
+});
+
+describe('la pose à l’échelle d’un dessin cadré (`poserALEchelle`, #6789)', () => {
+  it('le cadre prend la taille de la fenêtre fois l’échelle, le contenu l’échelle et le coin de la fenêtre', () => {
+    const cadre = document.createElement('div');
+    const contenu = document.createElement('div');
+    poserALEchelle(cadre, contenu, { x: -40, y: 12, largeur: 300, hauteur: 150 }, 1.5);
+    expect([cadre.style.width, cadre.style.height, contenu.style.transform]).toEqual(['450px', '225px', 'scale(1.5) translate(40px, -12px)']);
   });
 });
 
@@ -357,7 +366,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrir([coup()]);
     vi.advanceTimersByTime(20);
     expect(pion(b.id).classList.contains('cible'), 'la cible est marquée pendant le coup').toBe(true);
-    cliquer(ecran.querySelector('[data-v="0"]')!);
+    cliquer(ouvrirLesOptions(ecran).querySelector('[data-v="0"]')!);
     expect(ecran.querySelectorAll('.pion.cible')).toHaveLength(0);
   });
 
@@ -454,6 +463,7 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     expect([JSON.parse(geste.dataset.jeu!), document.activeElement === geste], 'le geste en focus, qui finit le combat').toEqual([{ finDuCombat: true }, true]);
     cliquer(geste);
     expect([rendue.mock.calls.length, ecran.hidden, combatOuvert()]).toEqual([1, true, false]);
+    expect(ecran.querySelector('#menu-du-combat, [popovertarget="menu-du-combat"]')).toBeNull();
   });
 
   it('rouvert par-dessus un écran de combat en vol, il ne garde que les minuteurs de l’écran neuf', () => {
@@ -537,7 +547,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
 
   it('un son joue `fois` fois à `ecartS` d’écart, au temps de l’écran de combat : deux fois plus serrés à ×2', () => {
     ouvrir([pasAvec([]), pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }]), pasAvec([])]);
-    cliquer(ecran.querySelector('[data-v="2"]')!);
+    cliquer(ouvrirLesOptions(ecran).querySelector('[data-v="2"]')!);
     const instants: number[] = [];
     for (let ms = 1; ms <= 1000; ms++) {
       vi.advanceTimersByTime(1);
@@ -564,7 +574,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     ouvrir([pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }], enFeu), pasAvec([], enFeu), pasAvec([], enFeu)]);
     vi.advanceTimersByTime(1);
     expect(lus()).toEqual([['crepitement.ogg', true], ['pas.ogg', true]]);
-    cliquer(ecran.querySelector('[data-v="0"]')!);
+    cliquer(ouvrirLesOptions(ecran).querySelector('[data-v="0"]')!);
     vi.runAllTimers();
     expect(lus()).toEqual([['crepitement.ogg', false], ['pas.ogg', false]]);
     fermerLeCombat();
@@ -579,8 +589,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([], enFeu), pasAvec([{ quoi: 'son', son: son('pas'), fois: 1, ecartS: 0 }], enFeu), pasAvec([], enFeu)], stockage);
-    cliquer(ecran.querySelector('[data-options-du-son]')!);
-    expect(ecran.querySelector('[data-options-du-son]')!.getAttribute('aria-expanded')).toBe('true');
+    ouvrirLesOptions(ecran);
     const curseur = ecran.querySelector<HTMLInputElement>('.options-du-son [data-id="preference/volume-effets"] input')!;
     expect([curseur.min, curseur.max, curseur.step, curseur.value]).toEqual(['0', '100', '5', '100']);
     curseur.value = '40';
@@ -603,14 +612,18 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([], enFeu), pasAvec([], enFeu)], stockage);
     expect(audio.lus.map((l) => [l.volume, l.joue])).toEqual([[0.5, true]]);
-    ecran.querySelector<HTMLElement>('[data-coupure]')!.click();
+    const options = ouvrirLesOptions(ecran);
+    expect(options.querySelectorAll('[data-coupure], [data-id="preference/son-coupe"]')).toHaveLength(1);
+    options.querySelector<HTMLElement>('[data-coupure]')!.click();
     expect(gainDuSon(son('pas'))).toBe(0);
     expect(audio.lus.map((l) => l.volume), 'la boucle se tait').toEqual([0]);
     expect(ecran.querySelector('[data-coupure]')!.getAttribute('aria-pressed')).toBe('true');
     reglerUnePreference(null, 'son-coupe', false);
     chargerLesPreferences(stockage);
     expect(gainDuSon(son('pas')), 'rechargée depuis le stockage').toBe(0);
-    ecran.querySelector<HTMLElement>('[data-coupure]')!.click();
+    options.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'closed' }));
+    expect(options.querySelector('.mixage')).toBeNull();
+    ouvrirLesOptions(ecran).querySelector<HTMLElement>('[data-coupure]')!.click();
     expect([gainDuSon(son('pas')), audio.lus.map((l) => l.volume)]).toEqual([0.5, [0.5]]);
     expect(ecran.querySelector('[data-coupure]')!.getAttribute('aria-pressed')).toBe('false');
   });

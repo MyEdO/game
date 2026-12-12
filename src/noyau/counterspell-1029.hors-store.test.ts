@@ -195,7 +195,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
       declarants.push(auCurseur().actorId!);
       declarer(choix);
     }
-    expect(declarants.sort()).toEqual([h1.id, h2.id].sort());
+    expect([...declarants].sort()).toEqual([h1.id, h2.id].sort());
     const chanteur = cur().find((c) => c.id === declarants[0])!;
     const passeur = cur().find((c) => c.id === declarants[1])!;
     expect(auCurseur().participants!.map((p) => p.id), 'la bande ne porte que le déclaré').toEqual([chanteur.id]);

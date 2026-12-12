@@ -41,6 +41,12 @@ const base = (over: Partial<Jeu>): Jeu =>
     ...over,
   }) as unknown as Jeu;
 
+it('seul le siège du héros règle son rang avant le combat (#4990)', () => {
+  const etat = base({ battle: null });
+  expect(intentAllowedFor(etat, 1, 'affecterAuRang', ['h2', 'devant'])).toBe(true);
+  expect(intentAllowedFor(etat, 1, 'affecterAuRang', ['h1', 'derriere'])).toBe(false);
+});
+
 describe('fermerLeSiege — le départ définitif d’un siège rend ses héros, ses emplacements et le rôle MJ', () => {
   it('héros et emplacements reviennent à l’hôte, le rôle MJ tombe, les autres sièges restent', () => {
     const s = base({});

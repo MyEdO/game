@@ -32,7 +32,7 @@ export const fretDuLieu = (s: Pick<Jeu, 'fretDesLieux'>, lieu: IdDeLieu, cargo: 
 /** Le lieu dont le groupe lit et écrit le fret : celui de sa position ; `undefined` en route ou hors carte. */
 const lieuDuFret = (s: EtatDuFret): IdDeLieu | undefined => positionDuGroupe(s)?.lieu;
 
-const nomDeLaMarchandise = (s: EtatDuFret, cargo: string): string => entreeDe('cargoes', cargo, catalogueDu(s))?.label ?? cargo;
+export const nomDeLaMarchandise = (s: EtatDuFret, cargo: string): string => entreeDe('cargoes', cargo, catalogueDu(s))?.label ?? cargo;
 
 /** Pourquoi le fret du lieu du groupe ne fournit pas les lignes `lignes`, chaque marchandise sommée : sans position, ou la
  *  première marchandise qu'il ne tient pas en assez d'Encombrement ; `null` s'il les fournit. */

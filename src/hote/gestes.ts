@@ -261,7 +261,11 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
   });
   const pc = fenetre.etape ? etat.pendingCascade : null;
   const etape = fenetre.etape ? (fenetre.etape.label ?? (fenetre.etape.jet ? libelleDuJet(fenetre.etape.jet) : null)) : null;
-  const disposition = fenetre.etape?.jet ? `${fenetre.cle}/${fenetre.etape.jet}` : fenetre.etape && voyageEnVue(etat) ? DISPOSITION_DU_VOYAGE : fenetre.cle;
+  const duel = fenetre.etape?.meta?.opposed && !fenetre.etape.participants && fenetre.etape.target != null && !fenetre.etape.second;
+  const disposition = fenetre.etape?.jet ? `${fenetre.cle}/${fenetre.etape.jet}` : duel ? 'cascade/oppose'
+    : fenetre.etape && voyageEnVue(etat) ? DISPOSITION_DU_VOYAGE : fenetre.cle;
+  // Le geste que joue Entrée reste aussi le premier à l’écran, sans déplacer les autres entre eux.
+  if (gestes.some((g) => verbeDeJetDe(g.verbe))) gestes.sort((a, b) => Number(b.attendu) - Number(a.attendu));
   const doc = documentEnVue(etat);
   return { disposition, titre: pc?.title ?? (doc && redigerLeDocument(doc).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre'), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
 }

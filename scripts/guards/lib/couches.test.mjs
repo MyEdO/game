@@ -2,6 +2,9 @@
 // `couvre`, `paquetFerme` et `outillageAtteint` puis sur le mur réel (`murs/purete-imports`, `couchesLint.mjs`), un
 // paquet de l'hôte web déclaré pour un outillage passe sous lui seul ; hors de lui, dans la même zone, il reste refusé,
 // et aucun module de la zone hors de lui ne l'importe. Le banc complet des murs : `src/eslint-ordre-total-et-purete.test.ts`.
+import { fileURLToPath } from 'node:url'
+import { listerArbre } from './lister.mjs'
+import { porteDeTousLesProjets } from './porteDesProjets.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -107,4 +110,29 @@ test('ORACLE : `porteeDeGarde` rend les dossiers des zones déclarées et refuse
   for (const z of ['racine', 'zz-inconnue', 'constructor']) {
     assert.throws(() => porteeDeGarde([z]), /porteeDeGarde/, z)
   }
+})
+
+test('les six projets ne passent que par les portes de configuration de leur hôte (#5236)', () => {
+  const fixtures = []
+  for (const [projet, porte, interne] of [
+    ['chroniques', 'pions/pageDeCampagne', 'pions/ecranDeLaCarte'],
+    ['ubersreik', 'pions/pageDeCampagne', 'pions/figures'],
+    ['atelier-pnj', 'pions/pageDAtelier', 'pions/ficheDePnj'],
+    ['malepierre', 'pions/partieDeGestion', 'pions/pageDeGestion'],
+    ['roguelite', 'pions/compositionDAventure', 'pions/renduDAventure'],
+    ['jeu-de-role', 'godot/pont/entree', 'godot/pont/pont'],
+  ]) {
+    for (const [i, code] of [
+      `import '../../hotes/${porte}';`,
+      `export * from '../../hotes/${interne}.ts';`,
+      `const vue = import('../../hotes/kit/../${interne}');`,
+    ].entries()) fixtures.push({ filePath: `projets/${projet}/zz-vue-${i}.ts`, code })
+  }
+  assert.deepEqual(verdicts(fixtures, 'Porte de couche'), fixtures.map((_, i) => i % 3 ? 'murs/purete-imports' : 'passe'))
+})
+
+test('les projets ne livrent ni documents web, ni feuilles de style, ni scènes et thèmes Godot (#5236)', () => {
+  const sources = listerArbre(fileURLToPath(new URL('projets/', RACINE)), { porte: porteDeTousLesProjets })
+  assert.ok(sources.length)
+  assert.deepEqual(sources.filter((chemin) => /\.(?:html?|css|less|s[ac]ss|styl(?:us)?|pcss|postcss|gd|tscn|scn|tres|theme)$/i.test(chemin)), [])
 })

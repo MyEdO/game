@@ -1,0 +1,16 @@
+/* Atelier v1, 7ce0a72a6, PRINT_CSS. Le format est propre à chaque personnage. */
+@media print {
+  @page { margin: 7mm; }
+  @page paysage { size: landscape; }
+  html, body, main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { margin: 0; padding: 0; min-height: 0; max-width: none; overflow: visible; background: white; }
+  main:is([data-theme="atelier"], [data-theme="atelier-classique"]) > :not(.impression), .apercu-du-jeu, .bulle-du-jeu { display: none; }
+  main:is([data-theme="atelier"], [data-theme="atelier-classique"]) > .impression { display: block; background: none; padding: 0; }
+  .impression, .impression * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .impression article { break-inside: avoid; margin: 0 0 8mm; }
+  .impression article > div { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .impression :is(p, table) { break-inside: avoid; }
+  .impression article.deux-colonnes > div > div > p { break-inside: auto; orphans: 2; widows: 2; }
+  .impression p:has(+ div) { break-after: avoid; }
+  .impression article.deux-colonnes { page: paysage; }
+  .impression article.deux-colonnes > div { column-count: 2; column-gap: 0; column-rule: 2px solid #4a463f; }
+}

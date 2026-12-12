@@ -7,7 +7,7 @@
  * le gel du catalogue (`scripts/entree-d-hote.mjs`) ; l'import de ce module ne démarre rien.
  */
 import { creerPont, type Pont } from './pont';
-import { choisirUnFichier } from './fichier';
+import { choisirUnFichier } from '../../kit/fichier';
 import { resoudreLaPile } from './pileEnFond';
 import { telecharger } from './telechargement';
 import { stockageWeb } from '../../../src/hote/stockageWeb';

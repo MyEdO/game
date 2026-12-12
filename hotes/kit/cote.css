@@ -1,0 +1,81 @@
+/* Panorama de la colonie et carte de la côte. MyEdO/game#6508 */
+.vue-cotiere { container-type:inline-size; width:100%; min-width:0; color:var(--ivoire); }
+.vue-cotiere > div { position:relative; isolation:isolate; box-shadow:inset 0 0 0 1px var(--filet-or-vif); }
+.vue-cotiere .paysage { display:block; width:100%; height:auto; pointer-events:none; }
+.vue-cotiere > div::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  box-shadow:inset 0 0 19px var(--trait-encre), inset 0 0 0 2px var(--filet-encre);
+  background:var(--tex-parchemin); opacity:.52; mix-blend-mode:multiply;
+}
+.vue-cotiere button {
+  position:absolute; left:var(--abscisse); top:var(--ordonnee); transform:translate(-50%, -50%);
+  display:flex; align-items:center; justify-content:center; border:none; margin:0; padding:0;
+  background:none; cursor:pointer; font:600 clamp(12px, 2cqw, 18px)/1.07 "Spectral",serif; color:inherit;
+}
+.vue-cotiere button:focus-visible { outline:2px solid var(--ivoire); outline-offset:2px; z-index:2; }
+.vue-cotiere button:hover { z-index:1; }
+.vue-cotiere .comptoir-dessine {
+  aspect-ratio:960 / var(--hauteur); background:linear-gradient(#ba7c50, #f8d994 27cqw, #9e9950 28cqw);
+}
+.comptoir-dessine [data-batiment] { flex-direction:column; width:17.2%; transform:translate(-50%, -12.15cqw); }
+.comptoir-dessine [data-batiment] svg { width:100%; height:auto; pointer-events:none; }
+.comptoir-dessine [data-batiment] span {
+  margin-top:-1.6cqw; padding:.38em .6em; border:1px solid var(--or-moyen); box-shadow:0 2px 3px var(--ombre);
+  color:var(--ivoire); max-width:100%; overflow-wrap:anywhere; text-wrap:balance;
+}
+.comptoir-dessine [data-batiment] small { display:block; font-size:.94em; font-style:italic; color:var(--or-eclat); }
+.comptoir-dessine [data-batiment]:has(small) svg { opacity:.76; filter:grayscale(.95); }
+.comptoir-dessine [data-batiment]:is(:focus-visible,:hover,[aria-pressed=true]) span {
+  background:var(--cire-sombre); color:var(--or-eclat); border-color:var(--or-eclat);
+}
+.comptoir-dessine [data-batiment]:is(:focus-visible,:hover,[aria-pressed=true]) svg { filter:drop-shadow(0 0 5px var(--or-eclat)); }
+.cote-dessinee [data-lieu-cotier] { width:5cqw; height:5cqw; font-size:clamp(11px, 2cqw, 21px); }
+.cote-dessinee .jalon {
+  display:grid; place-items:center; width:100%; height:100%; border-radius:50%;
+  background:var(--chene); border:2px solid var(--or); color:var(--ivoire);
+  box-shadow:0 0 0 1px var(--encre), 0 2px 4px var(--ombre);
+}
+.cote-dessinee .jalon svg { width:75%; height:75%; }
+.cote-dessinee [data-genre=port] .jalon { background:var(--carte-teinte-2); }
+.cote-dessinee [data-genre=colonie] .jalon { background:var(--cire-sombre); }
+.cote-dessinee [aria-current] .jalon { box-shadow:0 0 0 2px var(--cire),0 0 0 4px var(--or-eclat); }
+.cote-dessinee .escale {
+  position:absolute; top:calc(100% + 3px); left:50%; transform:translateX(-50%); width:max-content;
+  max-width:15.75cqw; padding:.14em .42em; background:var(--parchemin-clair); color:var(--encre);
+  border:1px solid var(--chene); text-wrap:balance; box-shadow:0 2px 3px var(--filet-encre);
+}
+.cote-dessinee [data-genre=port] .escale, .cote-dessinee [data-genre=colonie] .escale {
+  top:50%; left:calc(100% + 4px); transform:translateY(-50%); max-width:23cqw;
+}
+.cote-dessinee [data-genre=site] .escale { top:auto; bottom:calc(100% + 3px); }
+.cote-dessinee b { display:none; }
+.cote-dessinee [data-genre=site] .escale { top:auto; bottom:calc(100% + 3px); }
+.cote-dessinee button:is(:hover, :focus-visible, [aria-pressed=true]) .escale { background:var(--cire-sombre); color:var(--ivoire); border-color:var(--or); }
+.cote-dessinee [data-genre=site] .escale { top:auto; bottom:calc(100% + 3px); }
+.cote-dessinee button:is(:hover, :focus-visible, [aria-pressed=true]) .jalon { background:var(--or-eclat); color:var(--encre); }
+
+/* En lecture étroite les noms sont la légende. Le numéro sur la carte et son nom font partie du même bouton. */
+@container (max-width: 535px) {
+  .vue-cotiere .cote-dessinee, .vue-cotiere .comptoir-dessine {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding-bottom:6px; aspect-ratio:auto;
+  }
+  .vue-cotiere .paysage { grid-column:1 / -1; margin-bottom:6px; }
+  .vue-cotiere .comptoir-dessine .paysage { margin-bottom:calc((var(--hauteur) - 540) / 9.6 * 1cqw + 6px); }
+  .vue-cotiere .cote-dessinee button, .vue-cotiere .comptoir-dessine button {
+    position:static; width:100%; height:auto; min-height:36px; transform:none; padding:0 4px; font-size:14px;
+  }
+  .vue-cotiere .cote-dessinee .jalon {
+    position:absolute; left:var(--abscisse); top:var(--ordonnee);
+    font-size:clamp(10px, 3.75cqw, 14px);
+    width:clamp(14px, 5.85cqw, 30px); height:auto; aspect-ratio:1; transform:translate(-50%, -50%); border-width:1px;
+  }
+  .vue-cotiere .cote-dessinee .escale {
+    position:static; width:100%; max-width:none; transform:none; height:100%; padding:6px; overflow-wrap:anywhere;
+  }
+  .vue-cotiere .cote-dessinee .jalon svg { display:none; }
+  .vue-cotiere .cote-dessinee b { display:inline; }
+  .vue-cotiere .comptoir-dessine [data-batiment] svg {
+    position:absolute; left:var(--abscisse); top:var(--ordonnee); width:17.2%; transform:translate(-50%, -12.15cqw); pointer-events:auto;
+  }
+  .vue-cotiere .comptoir-dessine [data-batiment] span { width:100%; margin-top:0; height:100%; }
+}

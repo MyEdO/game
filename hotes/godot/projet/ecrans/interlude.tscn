@@ -35,7 +35,7 @@ masque = NodePath("../../..")
 [node name="Zone" type="Node" parent="Colonne/Semaines"]
 script = ExtResource("1_zone")
 source = "fenetre.corps"
-ids = PackedStringArray("repit/semaines")
+ids = PackedStringArray("repit/semaines", "repit/regional", "repit/cloture")
 
 [node name="Etape" type="VBoxContainer" parent="Colonne"]
 

@@ -8,10 +8,10 @@ import type { Entete } from '../../src/hote/partieDeTest';
 import { gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import type { RencontreClose } from '../../src/hote/rencontre';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
-import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
 import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
-import { avancerJusquALaMain, basculer, cliquer, GESTE_DU_RECIT, jouerAuClic, mainPosee, presserLaFenetre } from './ecranDeCombat.testkit';
+import { ouvrirLesOptions, avancerJusquALaMain, basculer, cliquer, GESTE_DU_RECIT, jouerAuClic, mainPosee, presserLaFenetre } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
 import { partieDuScenario, type Variante } from './partie.testkit';
 
@@ -85,7 +85,15 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
         vi.runAllTimers();
       }
       expect(t.racine.querySelector('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])'), 'le tour n’est pas celui d’un héros').toBeTruthy();
+      const barre = t.racine.querySelector('.main .barre-du-tour');
+      expect(barre?.querySelector('[data-zone="combat.actif"]')?.textContent).toBeTruthy();
+      expect(barre?.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
+      expect(barre?.querySelector('.gestes-du-tour [data-id="fin-de-tour"]')).toBeNull();
+      expect(barre?.querySelector('[data-id="attaque"]')).not.toBeNull();
+      expect(t.racine.querySelector('[data-v], [data-id^="preference/combat-cadence"]')).toBeNull();
+      expect(ouvrirLesOptions(t.racine).querySelector('[data-v]')).toBeNull();
       basculer(t.racine, 'auto');
+      expect(t.racine.querySelector('#menu-du-combat [data-v="0"]')).not.toBeNull();
       expect(mainPosee(t.racine), 'la main reste posée sur un pas périmé').toBe(false);
       expect(avancerJusquALaMain(t.ecran, t.racine), 'les pas ne se posent pas un à un').toBeGreaterThanOrEqual(3);
       expect(t.close(), 'la rencontre saute à sa fin').toBeNull();
@@ -184,7 +192,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       const observateur = new MutationObserver((rs) => touchee.push(...rs));
       observateur.observe(main, { childList: true, subtree: true, attributes: true });
       const pas = { id: 'pas', fichiers: ['pas.ogg'], volume: 0.5, canal: 'effets' as const };
-      cliquer(t.racine.querySelector('[data-options-du-son]')!);
+      ouvrirLesOptions(t.racine);
       const curseur = t.racine.querySelector<HTMLInputElement>('.options-du-son [data-id="preference/volume-effets"] input')!;
       curseur.value = '40';
       curseur.dispatchEvent(new Event('change', { bubbles: true }));
@@ -196,6 +204,11 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       observateur.disconnect();
       expect([t.racine.querySelector('[data-coupure]')!.getAttribute('aria-pressed'), gainDuSon(pas)], 'la coupure réglée').toEqual(['true', 0]);
       expect(touchee.length, 'la main retouchée par un réglage du son').toBe(0);
+      const mixage = t.racine.querySelector('.mixage');
+      basculer(t.racine, 'rapide');
+      expect(t.racine.querySelector('.mixage')).not.toBe(mixage);
+      cliquer(t.racine.querySelector('[data-coupure]')!);
+      expect(t.racine.querySelector('[data-coupure]')!.getAttribute('aria-pressed')).toBe('false');
     } finally {
       reglerUnePreference(null, 'volume-effets', 1);
       t.fermer();
@@ -294,7 +307,9 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       ouvrirLeCombat(ecran, { partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
       vi.runAllTimers();
       const racine = ecran.firstElementChild as HTMLElement;
-      const presses = ['[data-v="2"]', '.main [data-jeu]', '.cadence [data-jeu]', '[data-options-du-son]', '.options-du-son [data-jeu]', '[data-coupure]', '[data-j]', '[data-v="0"]'].map((sel) => {
+      expect(racine.querySelector('[data-v], .cadence, [data-id^="preference/"]')).toBeNull();
+      ouvrirLesOptions(racine);
+      const presses = ['.main [data-jeu]', '.mode-de-jeu [data-jeu]', '.options-du-son [data-jeu]', '[data-coupure]', '[data-j]'].map((sel) => {
         const el = racine.querySelector(sel);
         if (el) cliquer(el);
         vi.runAllTimers();

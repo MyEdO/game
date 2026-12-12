@@ -19478,6 +19478,7 @@
         }
       ]
     },
+    "valeurDeRevente": true,
     "consequences": [
       "consequences-de-l-or"
     ]
@@ -19560,6 +19561,7 @@
         }
       ]
     },
+    "valeurDeRevente": true,
     "consequences": [
       "consequences-de-l-or",
       "consequences-des-gemmes"
@@ -19604,6 +19606,7 @@
         }
       ]
     },
+    "valeurDeRevente": true,
     "consequences": [
       "consequences-de-l-or",
       "consequences-des-gemmes"
@@ -19648,6 +19651,7 @@
         }
       ]
     },
+    "valeurDeRevente": true,
     "consequences": [
       "consequences-de-l-obsinite"
     ]
@@ -19691,6 +19695,7 @@
         }
       ]
     },
+    "valeurDeRevente": true,
     "consequences": [
       "consequences-des-restes-de-monstres"
     ]
@@ -19734,6 +19739,7 @@
         }
       ]
     },
+    "valeurDeRevente": true,
     "consequences": [
       "consequences-des-restes-de-monstres"
     ]
@@ -19777,6 +19783,7 @@
         }
       ]
     },
+    "valeurDeRevente": true,
     "consequences": [
       "consequences-des-tablettes-de-pierre"
     ]
@@ -19820,6 +19827,7 @@
         }
       ]
     },
+    "valeurDeRevente": true,
     "consequences": [
       "consequences-des-tablettes-de-pierre"
     ]

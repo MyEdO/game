@@ -7,6 +7,7 @@
  * chaque lieu montré posé sans chevauchement à chaque niveau de zoom (`placerLesEtiquettes`, #5651) et le plan cadré sur
  * les lieux qu'il montre (#5642, #5644). Lecteurs PURS, lus par la projection des hôtes (`hote/projection.ts`).
  */
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -491,8 +492,13 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
 /** La tenue du lieu `lieu`, lue par `tenantDe` et `factionsPresentes` et le catalogue de la partie (`catalogueDu`). PUR.
  *  #5473 */
 export function tenueDuLieu(s: Pick<Jeu, 'worldMap' | 'tenants' | 'compagnies'> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): TenueEnVue {
+  return tenueDuNoeud(s, { lieu });
+}
+
+/** Le détenteur et les présences, sur le lieu ou directement sur son établissement. */
+export function tenueDuNoeud(s: Parameters<typeof tenueDuLieu>[0], ref: RefDeLieu): TenueEnVue {
   const nomDeLaFaction = (id: Id<'faction'>): string | null => entreeDe('factions', id, catalogueDu(s))?.label ?? null;
-  const tenant = tenantDe(s, { lieu });
+  const tenant = tenantDe(s, ref);
   const enVue = (): TenantEnVue | null => {
     if (!tenant) return null;
     if ('faction' in tenant) return { genre: 'faction', id: tenant.faction.id, nom: nomDeLaFaction(tenant.faction.id) };
@@ -500,7 +506,7 @@ export function tenueDuLieu(s: Pick<Jeu, 'worldMap' | 'tenants' | 'compagnies'> 
     if ('pnj' in tenant) return { genre: 'pnj', id: tenant.pnj.id, nom: null };
     return { genre: 'heros', id: tenant.heros.id, nom: null };
   };
-  return { tenant: enVue(), presentes: factionsPresentes(s, { lieu }).map((id) => ({ id, nom: nomDeLaFaction(id) })) };
+  return { tenant: enVue(), presentes: factionsPresentes(s, ref).map((id) => ({ id, nom: nomDeLaFaction(id) })) };
 }
 
 /** Le plan mis en page de la carte de la partie, vu du lieu du groupe ; `null` : la partie n'a pas de carte. PUR. */

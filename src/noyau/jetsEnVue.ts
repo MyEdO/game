@@ -7,7 +7,10 @@
  * Une ligne sépare la cible annoncée, le résultat du dé et son état de présentation. Le calendrier de révélation
  * `netOwnership.jetFigeRevele` sur `JET_FIGE` gouverne les faits du dé figé et de l'opposition (#990).
  */
+import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, type IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { Jeu } from './etat';
+import { marchandageEnVue, type MarchandageEnVue } from './marchandageEnVue';
+import { activityById } from '../engine/activities';
 import { drDuSoin } from './drDuSoin';
 import { bandageSeul, type HealMode, type TestDeSoin } from '../engine/healing';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -133,7 +136,7 @@ export interface CompositionDeJet {
 }
 
 type DonneesDeLigne =
-  | { genre: 'test'; qui: string | null; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[] }
+  | { genre: 'test'; qui: string | null; poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> }; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[] }
   | { genre: 'table'; qui: string | null; table: string; jet: { d100: number; effectif: number; ligne: string } | null }
   | { genre: 'de'; qui: string | null; de: string; jet: { naturel: number; total: number; lecture: string } | null };
 
@@ -514,6 +517,8 @@ export type SorteDeJet = 'simple' | 'oppose' | 'etendu' | 'multiple' | 'table' |
 
 /** Les jets d'UN flux de la fenêtre (ou d'une étape de cascade), dans l'ordre où la fenêtre les range. */
 export interface JetEnVue {
+  /** Le devis et les issues publiques du Marchandage. Aucun dé ni seuil du marchand. */
+  marchandage?: MarchandageEnVue;
   flux: FlowKey;
   sorte: SorteDeJet;
   lignes: LigneDeJet[];
@@ -949,6 +954,25 @@ function faitsPublies(s: Jeu, step: CascadeStep, faits: FaitApplique[] | undefin
   return masquee ? {} : { faits };
 }
 
+function posteDeLEtape(ref: CascadeStep['stake'], cat: Catalogue) {
+  if (!ref || !('key' in ref)) return undefined;
+  if (ref.key.dataset === 'activite') return posteDeLActivite(ref.key.kind, cat);
+  if (!ref.key.entryId || categorieDeLEntreeDeLEnjeu(ref.key, cat) !== 'psychologies') return undefined;
+  const psy = entreeDe('psychologies', ref.key.entryId, cat);
+  if (!psy?.stake || typeof psy.stake === 'string') return undefined;
+  return { nom: psy.label, enjeux: psy.stake.map((issue) => ({
+    ...issue, effet: interpolerLEnjeu(ref, issue.effet) ?? issue.effet,
+  })) };
+}
+
+function posteDeLActivite(id: string, cat: Catalogue) {
+  const activite = activityById(id, cat);
+  if (!activite) return undefined;
+  const enjeu = activite.stake;
+  const enjeux = typeof enjeu === 'string' ? [{ genre: 'regle' as const, titre: '', effet: enjeu }] : enjeu;
+  return { nom: activite.label, enjeux };
+}
+
 /** Les lignes d'une rangée de bande (`BatchParticipant`), avec les faits que son étape publie : appliqués, sinon, tant
  *  que sa bande attend sa validation, prévus (`faitsPrevusDeLaRangee`). Un Test combiné y ajoute sa seconde lecture
  *  (`secondReadOf`). LDB 12 l.206 */
@@ -956,7 +980,13 @@ function ligneDeBande(s: Jeu, step: CascadeStep, part: BatchParticipant, cat: Ca
   const r = jete(part.result);
   const libelle = libelleDeRangee(part.teste, cat) ?? (porteurEnVue(s, part.id) ? part.label : undefined) ?? nomEnVue(s, part.id);
   const faits = part.faits ?? (step.committed ? undefined : faitsPrevusDeLaRangee(s, step, part));
-  return [{ ...ligne(part.id, libelle ?? '', r, part.target, { reference: referenceDuSujet(part.teste), mods: part.mods, modsDR: part.modsDR, sources: cibleMesuree(part).sources, forcee: part.forcee }, cat), ...faitsPublies(s, step, faits) },
+  // L'activité qui motive le test est celle de cette rangée, y compris en activité supplémentaire.
+  const visible = porteurEnVue(s, part.id);
+  const activite = visible && typeof part.meta?.activityId === 'string' ? posteDeLActivite(part.meta.activityId, cat) : undefined;
+  const role = visible && part.roleId ? libelleDeRole({ roleId: part.roleId, essential: part.essential }, cat) : '';
+  const poste = activite ?? (role ? { nom: role } : undefined);
+  return [{ ...(poste ? { poste } : {}),
+    ...ligne(part.id, libelle ?? '', r, part.target, { reference: referenceDuSujet(part.teste), mods: part.mods, modsDR: part.modsDR, sources: cibleMesuree(part).sources, forcee: part.forcee }, cat), ...faitsPublies(s, step, faits) },
     ...(part.second ? [ligne(part.id, part.second.label, secondReadOf(part.second, r) ?? null, part.second.target, { reference: referenceDuSujet(part.second.teste), forcee: part.forcee }, cat)] : [])];
 }
 
@@ -979,8 +1009,13 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const taverne = mancheOpposeeDeTaverneEnVue(s, step, cat);
   const issue = taverne?.issue;
   const gagnante = issue?.gagnant === 'joueur' ? 1 : issue?.gagnant === 'adversaire' ? 0 : null;
-  return vue(flux, [adversaire, reponse, ...seconde], revele && issue ? { gagnante, drNet: issue.drNet } : opposition, undefined,
+  const duel = vue(flux, [adversaire, reponse, ...seconde], revele && issue ? { gagnante, drNet: issue.drNet } : opposition, undefined,
     estEtendue(step) ? 'etendu' : 'oppose');
+  if (s.pendingCascade?.participants[s.pendingCascade.cursor] === step && !step.participants) {
+    const marchandage = marchandageEnVue(s, step, revele && !!r, cat);
+    if (marchandage) duel.marchandage = marchandage;
+  }
+  return duel;
 }
 
 function jetPropre(r: CascadeRoll | null, oppose: boolean, forcee: boolean | undefined, cat: Catalogue): CascadeRoll | null {
@@ -1004,7 +1039,8 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   if (step.refus != null) return [];
   if (step.target != null) {
     const r = jete(step.result);
-    const reponse = [{ ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step.target, { reference: referenceDuSujet(step.teste), mods: step.mods, modsDR: step.modsDR, sources: cibleMesuree(step).sources, forcee: step.forcee }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
+    const poste = step.actorId && porteurEnVue(s, step.actorId) ? posteDeLEtape(step.stake, cat) : undefined;
+    const reponse = [{ ...(poste ? { poste } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step.target, { reference: referenceDuSujet(step.teste), mods: step.mods, modsDR: step.modsDR, sources: cibleMesuree(step).sources, forcee: step.forcee }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
       ...(step.second ? [ligne(step.actorId, step.second.label, secondReadOf(step.second, r) ?? null, step.second.target, { reference: referenceDuSujet(step.second.teste), forcee: step.forcee }, cat)] : [])];
     return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base, cat) : vue('cascade', reponse, null, undefined, estEtendue(step) ? 'etendu' : undefined)];
   }

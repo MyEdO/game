@@ -1,0 +1,72 @@
+/* L'interlude au bourg, les enseignes du plan et les membres de la compagnie. MyEdO/game#5742 */
+.interlude .ecran-plein.lieu { pointer-events: auto; background: radial-gradient(ellipse at center, var(--chene-nuit), #090705); }
+.interlude .ville .fond { position: relative; flex: 1; padding: 0; }
+.interlude .ville svg[data-primitive="planDeVille"] { position: absolute; inset: 0; width: 100%; height: 100%; }
+.interlude .enseigne {
+  position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 4px; font: inherit; font-weight: bold; color: var(--ivoire); border: 2px solid var(--chene-nuit);
+  box-shadow: inset 0 0 0 1px var(--filet-or-vif), 1px 5px 9px #28160c99; cursor: pointer;
+}
+.interlude .enseigne::after { content: ''; position: absolute; top: 100%; left: 50%; width: 5px; height: 10px; background: var(--chene-nuit); border-radius: 0 0 4px 4px; }
+.interlude .enseigne:is(:hover, [aria-pressed=true]) { border-color: var(--laiton); color: var(--laiton); }
+.interlude :is(.visiteur, .habitant) { display: flex; align-items: center; gap: 8px; padding: 2px; }
+.interlude :is(.visiteur, .habitant) .portrait { flex: none; width: 30px; height: 38px; }
+.interlude :is(.visiteur, .habitant) > span { flex: 1; line-height: 1.15; }
+.interlude small { display: block; font-size: 13px; }
+.interlude .habitant { background: transparent; color: inherit; font: inherit; cursor: pointer; border: 1px solid transparent; text-align: left; }
+.interlude .habitant:is(:hover, [aria-pressed=true]) { border-color: var(--filet-or-vif); background: #e6b96818; }
+.interlude .habitant strong { color: var(--or); font-size: 13px; }
+.interlude :is(.services,.habitants) > .fond > * { flex: none; }
+.interlude .services > .fond { gap: 8px; }
+.interlude .services .defile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+/* Un nom de créancier, une prestation ou une description peuvent prendre plusieurs lignes. */
+.interlude .services [data-id^="domaine/"] .etiquette {
+  max-width: 100%; height: auto; min-height: 19px; flex-wrap: wrap; row-gap: 1px; white-space: normal; overflow-wrap: anywhere;
+}
+.interlude .services [data-id^="etablissement/"] { margin-top: 7px; }
+.interlude .services summary { cursor: pointer; color: var(--or); padding: 10px; border: 1px solid var(--filet-or-vif); }
+.interlude .services summary span { color: var(--ivoire); font-size: 18px; }
+.interlude .services [data-id="pratiquer"] { margin-top: auto; }
+.interlude .services .plaque { height: auto; min-width: 0; max-width: 100%; }
+.interlude .services .plaque > div { white-space: normal; min-height: 24px; padding: 3px 6px; }
+.interlude .nouvelles { display: block; font-size: 14px; overflow: auto; }
+.interlude .perte { display: flex; align-items: center; gap: 10px; font-style: italic; margin-bottom: 5px; }
+.interlude .perte > :first-child { flex: none; }
+.interlude .habitants > .fond > b { font-size: 21px; }
+.interlude .enseigne[aria-pressed=true] { color: var(--or-eclat); }
+@media (max-width: 899px) {
+  .interlude .scene-fixe { display: flex; flex-direction: column; }
+  .interlude .ville { height: 280px !important; }
+  .interlude .enseigne { font-size: 13px; }
+  .interlude .services > .fond { max-height: 340px; }
+  .interlude .retour { position: static; margin: 0 16px; }
+  .interlude [data-zone="fenetre.gestes"] { order: 1; }
+  .interlude .de-titre .n { font-size: clamp(18px, 6vw, 26px); }
+  .interlude .coins-de-l-ecran { position: static; height: auto !important; margin: 0 16px 12px; }
+}
+.interlude .ville .fond:has(.enseignes-colonie) { overflow:auto; background:var(--chene-nuit); }
+.interlude .ville .vue-cotiere { flex:none; }
+.enseignes-colonie { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:12px 4px; }
+.interlude .enseignes-colonie .enseigne { position:static; transform:none; }
+.interlude .enseignes-colonie .enseigne::after { display:none; }
+@media (max-width:899px) {
+  .interlude .ville:has(.enseignes-colonie) { height:auto !important; }
+}
+
+/* Sur le terrain les pions portent une ombre, le halo de sélection reste au plateau. */
+:is(.route-voyage,.halte-de-nuit,.commerce,.silhouette) .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }
+:is(.route-voyage,.halte-de-nuit,.commerce,.silhouette) .figurine .socle { display:none; }
+
+/* Le dossier reste lisible pendant le choix. Les boutons de validation viennent en dernier. */
+.decision-du-groupe > .fond { display:grid; gap:14px; align-items:start; overflow-wrap:anywhere; }
+.decision-du-groupe .faits { display:grid; gap:8px; }
+.decision-du-groupe [data-zone="fenetre.gestes"] { display:flex; flex-wrap:wrap; gap:8px; align-items:start; }
+.decision-du-groupe :is(form,[data-element="choix"],[data-element="liste"]) { display:flex; gap:6px; flex-wrap:wrap; min-width:0; max-width:100%; align-items:end; }
+.decision-du-groupe :is(.plaque,input,select) { max-width:100%; height:auto; }
+.decision-du-groupe .plaque > div { min-height:32px; white-space:normal; }
+.decision-du-groupe.seance [data-zone="fenetre.reglages"] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:14px; }
+.decision-du-groupe.consequence .faits { border-left:3px solid var(--cire); padding-left:12px; }
+@media (min-width:900px) {
+  .decision-du-groupe:is(.soins,.butin) > .fond:has(.faits):has([data-zone="fenetre.reglages"]) { grid-template-columns:1fr 2fr; }
+  .decision-du-groupe:is(.soins,.butin) [data-zone="fenetre.gestes"] { grid-column:1/-1; }
+}

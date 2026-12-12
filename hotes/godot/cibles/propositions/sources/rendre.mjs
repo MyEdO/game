@@ -340,7 +340,10 @@ if (!page) {
   await construireLePaquetDuKit(fileURLToPath(new URL('./paquet-du-kit.ts', import.meta.url)), fileURLToPath(new URL(paquet, rendu)))
 }
 /** Le navigateur épinglé des planches (`lancerLeNavigateurEpingle`), qui montre les barres de défilement comme le jeu. */
-const b = await lancerLeNavigateurEpingle({ args: ['--allow-file-access-from-files'], ignoreDefaultArgs: ['--hide-scrollbars'] })
+const b = await lancerLeNavigateurEpingle({
+  args: ['--allow-file-access-from-files'], ignoreDefaultArgs: ['--hide-scrollbars'],
+  env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('./polices.conf', import.meta.url)) },
+})
 /** Le dossier du relevé `contenu` (`RELEVE_CONTENUS`), un fichier par état, que `contenus.mjs` agrège. */
 const CONTENUS = process.env.RELEVE_CONTENUS
 if (CONTENUS) mkdirSync(CONTENUS, { recursive: true })

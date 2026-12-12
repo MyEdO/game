@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#5805
 import { afterEach, describe, expect, it } from 'vitest';
-import { ajusterLaScene, CADRES, cadreA, ecran, fenetreDuBas } from './ecran';
+import { ajusterLaScene, CADRES, cadreA, ecran, fenetreDuBas, place } from './ecran';
 
 const poser = (html: string) => {
   document.body.innerHTML = html;
@@ -11,6 +11,21 @@ const vue = (largeur: number, hauteur: number) => Object.assign(window, { innerW
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('le gabarit d’écran du kit', () => {
+  it('étend le plan de travail entre ses colonnes fixes et au-dessus de son pied (#6789)', () => {
+    const cadres = `<div ${place(CADRES.plan)} data-extension="xy"></div><div ${place(CADRES.inspecteur)} data-extension="y"></div>
+      <div ${place(CADRES.pied)} data-extension="x"></div>`;
+    const page = poser(ecran({ nom: 'Campagne', classe: 'lieu', cadres }));
+    for (const [w, h] of [[1600, 720], [1280, 960], [1280, 720]]) {
+      vue(w, h);
+      ajusterLaScene(720);
+      const [plan, panneau, pied] = [...page.querySelectorAll<HTMLElement>('[data-extension]')].map((e) => e.style);
+      expect(parseFloat(plan.left) + parseFloat(plan.width) + 12).toBe(parseFloat(panneau.left));
+      expect(parseFloat(plan.top) + parseFloat(plan.height) + 12).toBe(parseFloat(pied.top));
+      expect(plan.width).toBe(pied.width);
+      expect(parseFloat(panneau.left) + parseFloat(panneau.width)).toBe(w - 12);
+    }
+  });
+
   it('la fenêtre du bas pose sa rangée de gestes quand elle porte une plaque ou sa réserve, rien sinon : la rangée vide ne couvre pas le bas de ses places', () => {
     const rangee = (plaques: string[], reserve = '') => poser(fenetreDuBas('Butin', { 'pleine-droite': 'objets' }, plaques, { reserve })).querySelector('#jet [data-place="fenetre/gestes"]');
     expect([rangee([]), !!rangee(['<button class="plaque">Lancer</button>']), !!rangee([], '<span>réserve</span>')]).toEqual([null, true, true]);
@@ -29,10 +44,12 @@ describe('le gabarit d’écran du kit', () => {
     expect(page.querySelector<HTMLElement>('.croix button')!.dataset.a).toBe('fermer-panneau');
   });
 
-  it('un lieu n’est ni dialogue ni fermable ; un socle sans carte dit son vide', () => {
-    const page = poser(ecran({ nom: 'Hameau', classe: 'lieu', fermer: { trace: '<path/>' }, cadres: '', socle: { cartes: [], vide: 'Personne.' } }));
+  it('un lieu n’est pas un dialogue ; sa croix ne tient qu’à `fermer` ; un socle sans carte dit son vide', () => {
+    const lieu = (fermer?: { trace: string }) => poser(ecran({ nom: 'Hameau', classe: 'lieu', ...(fermer ? { fermer } : {}), cadres: '', socle: { cartes: [], vide: 'Personne.' } }));
+    expect(lieu().querySelector('.croix')).toBeNull();
+    const page = lieu({ trace: '<path/>' });
     expect(page.querySelector('[role="dialog"]')).toBeNull();
-    expect(page.querySelector('.croix')).toBeNull();
+    expect(page.querySelector<HTMLElement>('.lieu .croix button')!.dataset.a).toBe('fermer-panneau');
     expect(page.querySelector('.socle-compagnie .vide')!.textContent).toBe('Personne.');
   });
 

@@ -6,7 +6,7 @@
 import { campOf } from '../../engine/relations';
 import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
-import type { Dir8 } from '../../geometry/dir8';
+import { DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
 import { Scene, isWalkable, rectJouable } from './scene';
 import { Pt, MoveEnv, tileKey, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
 import { footprintTiles, footprintN, occupiesTile, distanceDeContact, porteParLaScene } from './footprint';
@@ -156,13 +156,86 @@ export function tientDebout(scene: Scene, depart: Pt, tenues: ReadonlySet<string
 /** `v` ramené dans les `n` entiers depuis `debut`. */
 const dansLIntervalle = (v: number, debut: number, n: number): number => Math.max(debut, Math.min(debut + n - 1, v));
 
+// Le cap de la formation vise le milieu des adversaires. La grille quantifie l'angle
+// au huitième de tour le plus proche, pour qu'un décalage d'une case ne fasse pas pivoter tout le front.
+export function capDeLaFormation(depart: Pt, cibles: readonly Pt[], defaut: Dir8): Dir8 {
+  const x = cibles.reduce((s, p) => s + p.x - depart.x, 0);
+  const y = cibles.reduce((s, p) => s + p.y - depart.y, 0);
+  return x || y ? DIR8_ORDER[(Math.round(Math.atan2(x, -y) * 4 / Math.PI) + 8) % 8] : defaut;
+}
+
+type MembreDuRang = Pick<Combatant, 'rangDeCombat'>;
+
+/** #4990. Les deux rangs s'étendent de part et d'autre du départ, perpendiculairement
+ * au cap. Un membre sans consigne rejoint le front. Les sorties restent indexées dans
+ * l'ordre des membres, même quand un arrière précède un avant dans le groupe. */
+function enRangs(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], cap: Dir8, prises: ReadonlySet<string>): Pt[] {
+  const { gx, gy } = DIR8_DELTA[cap];
+  const z = groupe.z ?? 0;
+  const tenues = new Set(prises);
+  const tient = tientDebout(scene, groupe, tenues);
+  const rayon = Math.max(scene.dimensions.w, scene.dimensions.h);
+  const zone = rectJouable(scene);
+  const rangs = [false, true].map((arriere) =>
+    membres.flatMap((m, index) => (m.rangDeCombat === 'derriere') === arriere ? [index] : []));
+  // Chaque rang garde la priorité aux places proches de son centre, sur la même ligne.
+  const places = (centre: Pt, n: number): Pt[] => {
+    const libres: Pt[] = [];
+    for (let i = 0; i <= 2 * rayon && libres.length < n; i++) {
+      const ecart = i % 2 ? (i + 1) / 2 : -i / 2;
+      const x = centre.x - gy * ecart, y = centre.y + gx * ecart;
+      if (tient(x, y)) libres.push({ x, y });
+    }
+    return libres;
+  };
+  const centreDuRang = (depart: Pt, profondeur: number) => ({ x: depart.x - profondeur * gx, y: depart.y - profondeur * gy });
+  // Chercher une paire de lignes libres avant de poser le premier membre. Au bord,
+  // avancer toute la formation d'une case peut suffire à dégager le second rang.
+  const tientEnEntier = (depart: Pt) => rangs.every((rang, i) => places(centreDuRang(depart, i), rang.length).length === rang.length);
+  let depart = groupe;
+  let repli = false;
+  if (rangs.every((rang) => rang.length) && !tientEnEntier(groupe)) {
+    repli = true;
+    // Un pas diagonal entier franchit deux lignes de la grille.
+    const pas = gx && gy ? 0.5 : 1;
+    for (let d = pas; d <= rayon; d += pas) {
+      const libre = [d, -d].map((avance) => ({
+        x: groupe.x + gx * Math.ceil(avance), y: groupe.y + gy * Math.floor(avance),
+      })).find(tientEnEntier);
+      if (libre) { depart = libre; repli = false; break; }
+    }
+  }
+  const poses: Pt[] = [];
+  for (const [profondeur, rang] of rangs.entries()) {
+    const centre = centreDuRang(depart, profondeur);
+    const libres = places(centre, rang.length);
+    for (const [i, index] of rang.entries()) {
+      const p = libres[i] ?? premiereCaseEnAnneaux(centre, 0, rayon + 1, tient)
+        ?? { x: dansLIntervalle(centre.x, zone.x, zone.w), y: dansLIntervalle(centre.y, zone.y, zone.h) };
+      tenues.add(tileKey(p.x, p.y, z));
+      poses[index] = z ? { ...p, z } : p;
+    }
+  }
+  if (repli) {
+    // Sans deux lignes complètes, les anneaux ont pu trouver une case d'arrière devant le front.
+    // Répartir les cases retenues par avance sur le cap, à égalité dans l'ordre de recherche.
+    const avance = (p: Pt) => p.x * gx + p.y * gy;
+    const indices = rangs.flat();
+    const cases = indices.map((i) => poses[i]).sort((a, b) => avance(b) - avance(a));
+    indices.forEach((index, i) => { poses[index] = cases[i]; });
+  }
+  return poses;
+}
+
 /**
- * FORMATION des héros au début d'un combat : la colonne (`x − 1`, `y + i`) à côté de la position du groupe,
+ * FORMATION des héros sans rang déclaré au début d'un combat : la colonne (`x − 1`, `y + i`) à côté de la position du groupe,
  * à son étage, bornée des deux côtés de chaque axe au rectangle jouable (`rectJouable`). Chaque héros tient debout
  * (`tientDebout`) sur une case distincte, hors des cases `prises` (adversaires posés). Une case de la colonne qui ne l'est pas cède la place à la case valable la plus proche du
  * groupe (`premiereCaseEnAnneaux`) ; aucune case valable à l'étage : la case de la colonne. PUR.
  */
-export function formationDeCombat(scene: Scene, groupe: Pt, n: number, prises: ReadonlySet<string> = new Set()): Pt[] {
+export function formationDeCombat(scene: Scene, groupe: Pt, effectif: number | readonly MembreDuRang[], prises: ReadonlySet<string> = new Set(), cap: Dir8 = 'S'): Pt[] {
+  if (typeof effectif !== 'number' && effectif.some((m) => m.rangDeCombat)) return enRangs(scene, groupe, effectif, cap, prises);
+  const n = typeof effectif === 'number' ? effectif : effectif.length;
   const z = groupe.z ?? 0;
   const r = rectJouable(scene);
   const tenues = new Set(prises);

@@ -140,7 +140,7 @@ import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
 import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
-import { smokeOf, captureMoveSnapshot, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
+import { smokeOf, captureMoveSnapshot, capDeLaFormation, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { campOf } from '../engine/relations';
 import { endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
@@ -333,7 +333,7 @@ import { navalTestTypeDR, hullNavalTraits } from '../engine/navalTraits';
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
-import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId, porteurParId } from './monde/combatants';
+import { capDuGroupe, acteursEnJeu, actorIn, corpsDuCouple, inBattleId, porteurParId } from './monde/combatants';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { refusDImmunite } from './determinationDuJet';
 import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
@@ -1906,8 +1906,10 @@ export function createCombatSlice(get: Get, set: Set) {
       // lieu de la perdre au `resetFields('combatStart')` ci-dessous — jamais un cas spécial « mer ».
       suspendActiveCascade(get, set);
       // Les cases des membres de la rencontre ne reçoivent aucun héros (`formationDeCombat`).
+      const adversaires: Pt[] = [];
       const prises = new Set((enc.members ?? []).flatMap((m) => {
         const ent = scene.entities.find((e) => e.id === m.entityId.id);
+        if (m.side !== 'allie' && ent?.pos) adversaires.push(ent.pos);
         return ent?.pos ? [tileKey(ent.pos.x, ent.pos.y, ent.z ?? 0)] : [];
       }));
       const { campaignNarratif } = get();
@@ -1927,20 +1929,21 @@ export function createCombatSlice(get: Get, set: Set) {
         const effectif = effectifDeLaCompagnie(get(), compagnie);
         return membres.map((id) => garanti(effectif.find((h) => h.id === id), id, 'membre engagé'));
       });
+      const ancre = camps ? garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire') : null;
       // Un camp : ses héros vivants (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), sous `kind`, formés
       // depuis `depart` hors des cases prises (`formationDeCombat`), qu'ils prennent à leur tour.
       const former = (heros: readonly Combatant[], kind: Combatant['kind'], depart: Pt): Combatant[] => {
         const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
-        const cases = formationDeCombat(scene, depart, vivants.length, prises);
+        const cibles = kind === 'ennemi' ? [partyPos] : ancre ? [ancre] : adversaires;
+        const cap = capDeLaFormation(depart, cibles, capDuGroupe(get()) ?? 'S');
+        const cases = formationDeCombat(scene, depart, vivants, prises, cap);
         for (const p of cases) prises.add(tileKey(p.x, p.y, p.z ?? 0));
         return vivants.map((h, i) => entree(h, { kind, pos: cases[i] }));
       };
       // Le camp du groupe, au départ de la scène : le groupe engagé, ou les compagnies de son camp ; le camp adverse, à
       // l'ancre de la rencontre.
       const heroes = former(camps?.groupe ? engages(camps.groupe) : party, 'heros', partyPos);
-      const adverses = camps
-        ? former(engages(camps.adverses), 'ennemi', garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire'))
-        : [];
+      const adverses = camps && ancre ? former(engages(camps.adverses), 'ennemi', ancre) : [];
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :
       // identité UNIFIÉE explo↔combat (Combatant.id === SceneEntity.id),

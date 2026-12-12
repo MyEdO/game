@@ -91,13 +91,14 @@ describe('le Marchandage joué par le pont (LDB 59 l.43 ; maquettes `marchandage
   /** Les boutons de `fenetre.gestes` : leur libellé, `*` pour celui de l'Entrée. */
   const boutonsDeLaFenetre = (suite: Suite) => gestesDessines(suite.vue).filter((g): g is Bouton => g.type === 'bouton').map((g) => `${g.libelle}${g.focus ? ' *' : ''}`);
   /** La ligne du marchand dans le corps. */
-  const leMarchand = (suite: Suite) => suite.vue.zones['fenetre.corps'].find((e) => e.id === 'jets/0/0');
+  const leMarchand = (suite: Suite) => suite.vue.zones['fenetre.corps'].find((e) => e.id === 'jets/0/fige');
   const geste = (suite: Suite, libelle: string) => gestesDessines(suite.vue).find((g): g is Bouton => g.type === 'bouton' && g.libelle === libelle)!;
 
   it.each(['achat', 'vente'] as const)('un testeur et le Soutien du groupe contre le seuil masqué du marchand, puis le prix (%s)', (sens) => {
     const { jouer } = echoppe();
     imposerLesD100(29);
     let s = jouer({ type: 'fenetreChoisir', args: ['marchand', 'marchander', sens] });
+    expect(s.vue.disposition).toBe('cascade/oppose');
     expect(s.vue.projection.fenetre?.cle, 'le Marchandage dans le bandeau de jet').toBe('cascade');
     expect(jet(s), 'le marchand masqué, un seul testeur du côté des héros').toMatchObject({ sorte: 'oppose', lignes: [
       { id: 'adversaire', etat: 'masque', cible: null, jet: null, reference: { genre: 'competence', id: 'marchandage' } },
@@ -109,8 +110,8 @@ describe('le Marchandage joué par le pont (LDB 59 l.43 ; maquettes `marchandage
     expect(soutien?.by?.map((b) => b.id), 'le Soutien du groupe, porté par les autres héros').toEqual(expect.arrayContaining([expect.any(String)]));
     expect(soutien?.by?.map((b) => b.id)).not.toContain(testeur.qui);
     expect(s.vue.zones['fenetre.corps'].filter((e) => e.type === 'jet'), 'le seuil du marchand caché avant le dé').toMatchObject([
-      { cible: null, resultat: 'jet caché' },
-      { combattant: testeur.qui, cible: '≤ ' + testeur.cible, resultat: null },
+      { id: 'jets/0/reponse', combattant: testeur.qui, cible: '≤ ' + testeur.cible, resultat: null, modificateurs: expect.arrayContaining([expect.objectContaining({ libelle: soutien?.label })]) },
+      { id: 'jets/0/fige', cible: null, resultat: 'jet caché' },
     ]);
     expect(boutonsDeLaFenetre(s), 'avant le dé : lancer, forcer la réussite, ou ne pas marchander').toEqual(['Lancer *', 'Résilience', 'Annuler']);
     imposerLesD100(5);
@@ -121,7 +122,7 @@ describe('le Marchandage joué par le pont (LDB 59 l.43 ; maquettes `marchandage
     ] });
     expect(leMarchand(s), 'le dé et le DR du marchand, son seuil masqué').toMatchObject({ resultat: '29', cible: null, dr: expect.stringMatching(/^DR /) });
     expect(jet(s).lignes[1].consequences, 'le prix que « Conclure » appliquera').toEqual([expect.objectContaining({ genre: 'prix', qui: testeur.qui, detail: expect.objectContaining({ sens }) })]);
-    expect(boutonsDeLaFenetre(s), 'après le dé : conclure, les influences ouvertes, ou refuser le marché').toEqual(['Chance : +1 DR', 'Pacte', 'Conclure *', 'Refuser le marché']);
+    expect(boutonsDeLaFenetre(s), 'après le dé : conclure, les influences ouvertes, ou refuser le marché').toEqual(['Conclure *', 'Chance : +1 DR', 'Pacte', 'Refuser le marché']);
     expect(s.vue.zones['fenetre.gestes'].some((e) => e.type === 'bouton' && e.libelle === 'Refuser le marché'), '« Refuser le marché » en bouton de la fenêtre').toBe(true);
     s = jouer(geste(s, 'Conclure').jeu);
     expect(s.vue.projection.fenetre?.cle, 'l’échoppe reprend la main').toBe('marchand');

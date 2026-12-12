@@ -1,0 +1,115 @@
+/** Le comptoir, sa carte et la compagnie. Le jeu ne livre que des données et ses actions. MyEdO/game#5236, #6508 */
+import type { DomaineEnVue } from '../../src/hote/domaines';
+import type { Entite, Ligne } from '../../src/hote/elements';
+import { carteDeLaCote, panoramaDeLaColonie } from './cote';
+import { menuDePartie } from './menuDePartie';
+import { champ } from './saisies';
+import { type DessinsDeLHote, carteDeLEntite, dessinerLesElements } from './elements';
+import { cadre, esc, plaque } from './kit';
+import { glose, ligne, rubrique } from './textes';
+
+const lien = (id: string, nom: string, actif = false) => plaque(esc(nom), `data-colonie="${esc(id)}" aria-pressed="${actif}"`, { taille: 'petite', armee: actif });
+const faits = (liste: { libelle: string; valeur: string }[]) =>
+  liste.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur) })).join('');
+
+interface Entete {
+  titre: string;
+  anciennePartie: { page: string; titre: string };
+  menu: string;
+  fondee: boolean;
+  accueil: boolean;
+  journal: boolean;
+  objectif: string;
+  vueDuJeu: boolean;
+  aide: string;
+}
+
+export function enTeteDuComptoir({ titre, anciennePartie, menu, fondee, accueil, journal, objectif, vueDuJeu, aide }: Entete, dessins: DessinsDeLHote) {
+  const ancien = `<a href="./${encodeURIComponent(anciennePartie.page)}/index.html">${esc(anciennePartie.titre)}</a>`;
+  const options = (fondee && !accueil ? menu + lien('nouvelle', 'Recommencer…') : '') + ancien;
+  return menuDePartie(options, dessins)
+    + `<h1>${esc(accueil ? titre : journal ? 'Journal' : objectif)}</h1>`
+    + (vueDuJeu ? glose({ texte: esc(aide) }) : '');
+}
+
+export const outilsDuComptoir = () => `<div class="outils-colonie">${lien('colonie', 'Colonie')}${lien('carte', 'Carte')}${lien('journal', 'Journal')}</div>`;
+
+interface Action { choix?: { activite: string; membre: string }; id: string; titre: string; destination?: string; refus: string | null }
+interface Tableau {
+  nom: string;
+  introduction: string;
+  aide: string;
+  accueil: boolean;
+  fondee: boolean;
+  fin: boolean;
+  jouer: boolean;
+  page: string;
+  depart: number;
+  plan?: Parameters<typeof carteDeLaCote>[0];
+  domaines: DomaineEnVue[];
+  base?: DomaineEnVue;
+  ici?: DomaineEnVue;
+  lieu?: DomaineEnVue;
+  carte: boolean;
+  batiment?: string;
+  commandes: Action[];
+  lignes: Ligne[];
+  heros: Entite[];
+  refus: string | null;
+}
+
+export function tableauDuComptoir({
+  nom, introduction, aide, accueil, fondee, fin, jouer, page, depart, plan, domaines, base, ici, lieu, carte,
+  batiment, commandes, lignes, heros, refus,
+}: Tableau, dessins: DessinsDeLHote) {
+  const service = !carte && lieu?.etablissements.find((e) => e.id === batiment);
+  const dessin = plan ? carteDeLaCote(plan, domaines, lieu?.id) : base ? panoramaDeLaColonie(base, batiment) : '';
+  const action = (c: Action) => plaque(esc(c.titre), `data-commande="${esc(c.id)}"`, { fermee: c.refus !== null, titre: esc(c.refus ?? '') })
+    + (c.refus ? glose({ texte: esc(c.refus) }) : '');
+  const disponibles = commandes.filter((c) => c.destination ? carte && c.destination === lieu?.id : !ici || ici === lieu);
+  const activites = [...new Set(disponibles.flatMap((c) => c.choix ? [c.choix.activite] : []))];
+  const activite = (nom: string) => {
+    const membres = disponibles.filter((c) => c.choix?.activite === nom);
+    return `<fieldset class="choix-du-groupe"><legend>${esc(nom)}</legend>${membres.map((c) =>
+      action({ ...c, titre: c.choix!.membre })).join('')}</fieldset>`;
+  };
+  const actions = activites.map(activite).join('') + disponibles.filter((c) => !c.choix).map(action).join('');
+  const retour = page !== 'jeu' ? lien('jeu', 'Revenir sur place') : '';
+  const route = carte && !disponibles.length && ici !== lieu
+    ? glose({ texte: 'Aucun départ direct depuis ' + esc(ici?.nom ?? '') + '. Choisissez une étape reliée ou quittez le site.' }) : '';
+  const boutons = accueil
+    ? lien('fonder', fondee ? 'Remplacer la partie automatique' : 'Fonder la colonie', true) + (fondee ? lien('jeu', 'Annuler') : '')
+    : fin ? lien('nouvelle', 'Nouvelle partie') : jouer ? lien('jeu', 'Reprendre la partie', true)
+      : actions + route + (!carte ? lien('carte', 'Choisir une destination', true) : retour);
+  const note = accueil ? (fondee ? 'La sauvegarde automatique sera remplacée. Les sauvegardes manuelles sont conservées.'
+    : introduction) : aide;
+  const graineDuDepart = accueil ? champ('Graine de la partie', 'data-graine min="0" max="65535" step="1" required', { nature: 'nombre', valeur: String(depart) }) : '';
+  const titre = accueil ? 'Fondation de la colonie' : lieu?.ici ? 'Sur place' : 'Destination';
+  const texte = `<div class="but-colonie">${rubrique({ texte: esc(titre) })}${glose({ texte: esc(note) })}</div>`;
+  const detail = service ? rubrique({ texte: esc(service.nom), fin: lien('retour', 'Retour') }) + faits(service.faits) : faits(lieu?.faits ?? []);
+  const legende = carte ? 'Choisissez un lieu sur la carte.' : 'Sélectionnez un bâtiment pour le consulter.';
+  const consulter = !fondee || accueil || fin ? '' : `<div class="outils-colonie">${carte ? lien('colonie', 'Voir la colonie') : ''}${lien('journal', 'Journal')}</div>`;
+  const surPlace = carte && page === 'jeu' && ici && ici !== base;
+  const paysage = surPlace
+    ? `<details class="itineraire"><summary>Consulter la carte</summary>${dessin}</details>`
+    : dessin + glose({ texte: legende });
+  const contenu = page === 'journal' ? cadre(lien('jeu', 'Retour à la partie') + (dessinerLesElements(lignes, dessins) || glose({ texte: 'Aucun événement consigné.' })), { ruban: 'Journal', fond: 'parchemin' })
+    : `<div class="paysage-colonie${surPlace ? ' escale' : ''}">${cadre(paysage + consulter, { ruban: carte ? 'Carte de la côte' : 'La colonie', fond: 'bois' })}
+      ${cadre(texte + graineDuDepart + '<div class="gestes">' + boutons + '</div>' + detail, { ruban: esc(lieu?.nom ?? nom), fond: 'parchemin' })}</div>`;
+  const cartes = heros.map((h) => carteDeLEntite({
+    ...h, elements: h.elements.filter((e) => e.type === 'portrait' || e.type === 'ligne' || e.type === 'jauge' ||
+      (!accueil && !fin && !jouer && e.type === 'bouton' && 'fiche' in e.jeu)),
+  }, dessins)).join('');
+  return (refus ? `<p role="alert">${esc(refus)}</p>` : '') + contenu
+    + (cartes ? cadre('<div class="colons">' + cartes + '</div>', { ruban: 'La compagnie', fond: 'bois' }) : '');
+}
+
+/** Les événements gardent la vue du lieu. La main reste jouable pendant les étapes de route. */
+export function etapeDuComptoir(panneaux: string, heros: Entite[], dessins: DessinsDeLHote, fond?: DomaineEnVue) {
+  const decor = fond ? cadre(panoramaDeLaColonie(fond, undefined, () => 'data-colonie="colonie"'), {
+    ruban: esc(fond.nom), fond: 'bois',
+  }) : '';
+  const main = heros.length ? cadre(`<div data-zone="groupe.heros" class="cartes-du-groupe">${heros.map((h) =>
+    carteDeLEntite(h, dessins)).join('')}</div>`, { ruban: 'La compagnie', fond: 'bois' }) : '';
+  return `<div class="etape-comptoir${fond ? ' au-comptoir' : ''}">${decor}<div class="decision">${panneaux}</div></div>${main}`;
+}

@@ -5,12 +5,12 @@
 import { cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { construireUnePage } from '../../../scripts/web/construire-une-page.mjs';
+import { construireUnePlanche } from '../../../scripts/web/construire-une-page.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
 
 if (import.meta.main) {
   const sortie = join(ici, '../../../dist/pions-avant-apres');
-  await construireUnePage({ racine: ici, sortie, entree: '../avantApres.ts', feuilles: ['../../kit/page.css', 'avant-apres.css'] });
+  await construireUnePlanche({ racine: ici, sortie, entree: '../avantApres.ts', feuilles: ['../../kit/page.css', 'avant-apres.css'] });
   cpSync(join(ici, 'avant'), join(sortie, 'avant'), { recursive: true, filter: (f) => !f.endsWith('.json') });
 }

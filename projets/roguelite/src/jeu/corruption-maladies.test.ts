@@ -1,3 +1,4 @@
+import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { contractDisease } from '../../../../src/engine/disease';
 import { HEAL_SKILL, maladieDeclaree, MINUTES_PER_DAY } from '../../../../src/noyau';
@@ -100,7 +101,7 @@ describe('la fiche montre la Corruption et les maladies', () => {
     const h = e.roster[0];
     h.c.corruption = 3;
     contracter(h.c, 'fievre-du-rongeur', 4, 20);
-    const fiche = ecranDuHeros({ e, congediement: null }, h.c.id, null);
+    const fiche = rendre(ecranDuHeros({ e, congediement: null }, h.c.id, null));
     const [m] = maladies(h.c);
     expect(fiche).toContain(`Corruption 3 / ${souillure(h.c).seuil}`);
     expect(fiche).toContain(`${m.label} · incubation · 4 j`);

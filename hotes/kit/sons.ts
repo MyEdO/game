@@ -50,7 +50,7 @@ export function lecteurDeSons(gain: (son: Son) => number): LecteurDeSons {
     if ((volume <= 0 && !boucle) || typeof Lecteur !== 'function') return null;
     const el = new Lecteur();
     if (!el.canPlayType(OGG_VORBIS)) return null;
-    el.src = DOSSIER_DES_SONS + varianteDuSon(son);
+    el.src = (typeof document !== 'undefined' && document.querySelector('[data-sous-page]') ? '../' : '') + DOSSIER_DES_SONS + varianteDuSon(son);
     el.volume = volume;
     el.loop = boucle;
     const oublier = () => enCours.delete(el);

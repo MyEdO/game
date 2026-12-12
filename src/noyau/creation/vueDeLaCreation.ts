@@ -231,6 +231,7 @@ type DonneeDeValeur =
 /** Une rubrique d'une page : un geste (pressé quand il dit l'état courant) et ce qu'il tire, un jet tombé, un choix,
  *  ce qu'il règle et ses options, une valeur et sa description. */
 export type RubriqueDeCreation =
+  | { genre: 'nomDuHeros'; id: string; valeur: string }
   | { genre: 'geste'; id: string; geste: GesteDuBrouillon; donnees: DonneesDuGeste | null; presse: boolean; refus: string | null }
   | { genre: 'jet'; id: string; jet: JetDeCreation }
   | { genre: 'choix'; id: string; sujet: SujetDuChoix | null; options: OptionDeCreation[] }
@@ -578,7 +579,7 @@ function pageDeLIdentite(d: CreatorDraft, contexte: ContexteDeCreation, cat: Cat
     choix('sexe', null, sexeSchema.options.map((s) => nomme(dataLabel(libelleDeValeur(sexeSchema, s)), geste('sexe', s), s === d.apparence.sex))),
     gesteDe('nom', geste('tirerUnNom', graineDuNom), { genre: 'nom', race: race && emprunt ? dataLabel(race.individu) : null }),
     ...(emprunt ? [gesteDe('nom-d-emprunt', geste('tirerUnNom', graineDuNom, true), { genre: 'nom', race: dataLabel(emprunt.individu) })] : []),
-    ...(d.label ? [valeur('nomTire', { genre: 'nom', nom: d.label })] : []),
+    { genre: 'nomDuHeros', id: 'nomDuHeros', valeur: d.label },
     ...(d.age === undefined
       ? [gesteDe('physique', geste('tirerLePhysique'))]
       : [

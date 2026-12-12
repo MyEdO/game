@@ -9,7 +9,7 @@ import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, J
 import { carte, rang } from './figures';
 import { esc, jauge, picto, plaque, type DessinDIcone } from './kit';
 import { separateur } from './listes';
-import { d10 } from './marques';
+import { d10, sceau } from './marques';
 import { defile } from './pages';
 import { champ, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
@@ -45,6 +45,8 @@ export interface DessinsDeLHote {
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
   portrait: (combattant: string) => string;
+  figurine?: (combattant: string) => string;
+  pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;
   decor: { largeur: number; hauteur: number };
 }
@@ -62,11 +64,18 @@ const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id et son jeu (`jeuDuClic`). */
 export const gesteDuBouton = (b: Bouton) => `${nomme('bouton', b.id)} ${joue(b.jeu)}`;
 
-/** Un bouton en plaque : son jeu, pressé, en focus (armé), fermé de son refus, dit dans sa bulle (`./survols`). */
-export const bouton = (b: Bouton, d: DessinsDeLHote, taille: 'petite' | 'moyenne' = 'moyenne') =>
-  plaque(esc(b.libelle), `${gesteDuBouton(b)} aria-pressed="${b.presse}"`, {
-    armee: b.focus, fermee: b.refus !== null, titre: esc(b.refus ?? b.detail ?? ''), icone: b.icone ? d.icone(b.icone) : undefined, taille,
+/** Le geste local à une page, sans commande du noyau à sérialiser. */
+export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
+
+/** Le bouton joue une commande de l'hôte ou signale un geste local à la page. */
+export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'petite' | 'moyenne' | 'appel' = 'moyenne'): string {
+  const jeu = 'jeu' in b ? b : null;
+  const attrs = jeu ? `${gesteDuBouton(jeu)} aria-pressed="${jeu.presse}"` : `data-geste="${esc(b.id)}"`;
+  return plaque(esc(b.libelle), attrs, {
+    armee: jeu ? jeu.focus : taille === 'appel', fermee: b.refus !== null, titre: esc(b.refus ?? jeu?.detail ?? ''),
+    icone: jeu?.icone ? d.icone(jeu.icone) : undefined, taille,
   });
+}
 
 /** Un choix : son libellé, puis chacune de ses valeurs en plaque ; une liste défile. */
 const choix = (c: Choix, d: DessinsDeLHote) => {
@@ -94,19 +103,30 @@ function saisie(s: Saisie): string {
 
 /** Un formulaire : son libellé, ses saisies dans l'ordre des arguments de son verbe, puis la plaque qui le joue. */
 const formulaire = (f: Formulaire) =>
-  `<form ${nomme('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), 'data-a="formulaire"', { armee: f.focus, fermee: f.refus !== null, titre: esc(f.refus ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
+  `<form ${nomme('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), 'data-a="formulaire"', { armee: f.focus || f.principal, fermee: f.refus !== null, titre: esc(f.refus ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
 
 /** Un curseur : son libellé et le nombre réglé, son verbe et ses arguments posés sur sa place. */
 const curseur = (c: Curseur) =>
   `<div ${nomme('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments }))}">${champ(esc(c.libelle), `min="${c.min}" max="${c.max}" step="${c.pas}"${c.refus ? ' disabled' : ''}`, { valeur: String(c.valeur), nature: 'nombre' })}</div>`;
 
-/** Un jet : qui jette et ce qu'il jette, le nombre à atteindre, le dé tombé, les DR et le verdict, puis ses
- *  modificateurs ; la composition de la cible en bulle. */
-const jet = (j: Jet, d: DessinsDeLHote) =>
-  `<div ${nomme('jet', j.id, j.ton, j.detail)}>${j.combattant ? d.portrait(j.combattant) : ''}${rubrique({ texte: esc(j.libelle), note: j.qui ? esc(j.qui) : '' })}`
-  + `${j.cible === null ? '' : etiquette({ texte: esc(j.cible), variante: 'compte' })}${j.resultat === null ? '' : d10(esc(j.resultat))}`
-  + `${j.dr === null ? '' : etiquette({ texte: esc(j.dr), variante: 'compte' })}${j.verdict === null ? '' : etiquette({ texte: esc(j.verdict), teinte: TEINTE[j.ton] })}`
-  + `${dessinerLesElements(j.modificateurs, d)}</div>`;
+/** À gauche le premier testeur, à droite son opposant. Le dé masqué, les tables et les dés autres que
+ *  le d100 gardent la lecture que sert la projection. */
+export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
+  const de = j.resultat;
+  const deNumerique = de !== null && /^(?:\d{1,2}|100)$/.test(de);
+  const resultat = de === null && (j.cible !== null || j.id === 'defense')
+    ? d10('') + d10('') + sceau('', 'moyen', { etat: 'vide' })
+    : deNumerique && (j.cible !== null || marchand)
+    ? de.padStart(2, '0').slice(-2).split('').map(d10).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
+    : deNumerique ? d10(de) : marchand ? '' : esc(de ?? '');
+  const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
+  return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
+    ${j.combattant ? d.portrait(j.combattant) : marchand ? d.pnj?.('marchand') ?? '' : ''}
+    <div class="lecture-du-jet">${qui}${rubrique({ texte: esc(j.libelle) })}
+      <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${esc(j.cible)}</span>` : ''}${resultat}</div></div>
+    <div class="issue-du-jet">${esc([marchand && !resultat && de, j.verdict, j.dr].filter(Boolean).join(' · '))}${dessinerLesElements(j.modificateurs, d)}</div>
+  </div>`;
+}
 
 /** Un plan : son décor, ses traits et ses points dans le cadre de son décor, l'esquisse et le surlignage de l'éditeur ;
  *  puis, sous le plan, les éléments de chaque point. */
@@ -136,12 +156,15 @@ function plan(p: Plan, d: DessinsDeLHote): string {
 /** Un élément dans les primitives du kit. */
 function element(e: Element, d: DessinsDeLHote): string {
   switch (e.type) {
-    case 'ligne': return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
+    case 'ligne':
+      if (e.enjeu) return `<span ${nomme('ligne', e.id, e.ton, e.detail)} data-enjeu>${etiquette({ texte: esc(e.texte), teinte: TEINTE[e.ton] })}</span>`;
+      if (e.prix) return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: `${esc(e.libellePrix ?? '')} <del>${esc(e.prix.de)}</del> → <strong>${esc(e.prix.vers)}</strong>` })}</div>`;
+      return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
     case 'puce': return e.jeu
       ? plaque(esc(e.libelle), `${nomme('puce', e.id, e.ton)} ${joue(e.jeu)}`, { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
       : `<span ${nomme('puce', e.id, e.ton, e.detail)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
     case 'jauge': return `<div ${nomme('jauge', e.id, e.ton)}>${ligne({ libelle: esc(e.libelle), valeur: esc(e.texte), variante: 'mesure', format: 'nombre', dessous: jauge(e.courant / Math.max(1, e.max)) })}</div>`;
-    case 'jet': return jet(e, d);
+    case 'jet': return campDuJet(e, d);
     case 'entite': return `<div ${nomme('entite', e.id, e.ton)}>${nom({ texte: esc(e.nom), taille: 'petit' })}${dessinerLesElements(e.elements, d)}</div>`;
     case 'plan': return plan(e, d);
     case 'portrait': return `<div ${nomme('portrait', e.id)}>${d.portrait(e.combattant)}</div>`;
@@ -182,11 +205,15 @@ function partsDeLEntite(e: Entite, d: DessinsDeLHote) {
  *  pressé, fermé de son refus en bulle) ; son portrait ou son icône au portrait, ses lignes en sous-titre, ses autres
  *  éléments au corps ; ses boutons suivants en plaques petites, hors de la carte. MyEdO/game#5236 */
 export function carteDeLEntite(e: Entite, d: DessinsDeLHote): string {
-  const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite(e, d);
+  // Une puce interactive est elle-même un bouton. Dans le bouton de la carte, le navigateur
+  // fermerait le socle prématurément. Les gestes annexes se posent à côté de la carte.
+  const puces = e.elements.filter((x) => x.type === 'puce' && x.jeu);
+  const elements = e.elements.filter((x) => !puces.includes(x));
+  const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite({ ...e, elements }, d);
   const geste = principal
     ? { attrs: gesteDuBouton(principal), armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
     : { attrs: '' };
-  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}</div>`;
+  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}${dessinerLesElements(puces, d)}</div>`;
 }
 
 /** L'entité `e` au `rang` du kit, une ligne compacte : son portrait ou son icône, son nom, ses lignes en sous-titre, ses
@@ -285,8 +312,17 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
       jouer(jeu);
     }
   });
+  // Entrée dans une saisie unique soumet le formulaire HTML, sans cliquer la plaque du kit.
+  racine.addEventListener('submit', (ev) => {
+    const form = ev.target;
+    if (!(form instanceof HTMLFormElement) || !form.dataset.verbe) return;
+    ev.preventDefault();
+    if (form.querySelector('[data-a="formulaire"]:enabled')) jouer(appelDuFormulaire(form));
+  });
   racine.addEventListener('change', (ev) => {
     const jeu = jeuDuCurseur(ev.target);
     if (jeu) jouer(jeu);
   });
 }
+
+export type RoleDuDecor = 'marchand' | 'marin' | 'artisan' | 'batelier' | 'soldat';

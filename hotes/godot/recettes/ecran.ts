@@ -33,13 +33,14 @@ import { creerPontFige, type MondeDuPont, type Suite } from '../pont/pont';
 import { clicDuCombattant } from '../../../src/hote/projection';
 import { garanti } from '../../../src/lib/garanti';
 import { enFocus, gestesDessines } from '../pont/dessines';
-import { CLIC_DU_CHAMP, VERBE_DE_REGLAGE, cleDuGeste, horlogeVirtuelle, type DecorDeCarte, type WorldMap } from '../../../src/noyau/index';
+import { CLIC_DU_CHAMP, VERBE_DE_REGLAGE, cleDuGeste, horlogeVirtuelle, type DecorDeCarte, type FenetreDuJeu, type WorldMap } from '../../../src/noyau/index';
 import { contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { scenario as voyageDuCommun } from '../../../src/scenes/test-scenarios/voyage';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../../src/hote/ecran';
 import {
+  bouton,
   elementsDesGestes,
   ligne,
   type Bouton,
@@ -61,6 +62,7 @@ export interface VueFigee {
   nom: string;
   disposition: string | null;
   combat: boolean;
+  defilement?: boolean;
   zones: ZonesDeLEcran & ZonesDeLaSuite;
   attendus: Record<string, Jeu>;
 }
@@ -423,6 +425,11 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   const article = s.vue.zones['fenetre.corps'].filter((e): e is Entite => e.id.startsWith('etal/')).flatMap((f) => f.elements as Bouton[]).find((b) => !b.refus)!;
   s = voyage.jouer('jouer', article.jeu);
   figer(voyage, 'echoppe-panier', 'échoppe : un article au panier, son total à payer', s);
+  const marchander = s.vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix' && e.id.endsWith('#marchander'))!;
+  s = voyage.jouer('jouer', marchander.valeurs.find((b) => !b.refus && b.id.endsWith('/"achat"'))!.jeu);
+  figer(voyage, 'marchandage-avant-le-de', 'marchandage : les deux camps et les enjeux avant le dé', s);
+  s = voyage.jouer('jouer', focus(s));
+  figer(voyage, 'marchandage', 'marchandage : les deux dés et le verdict', s);
   voyage.fermer();
 
   const fluvial = unPont([]);
@@ -482,6 +489,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   port.p.fermer();
 
   const vides: ZonesDeLEcran = {
+    'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [],
     'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [],
     'combat.tour': [], 'combat.ordre': [], 'combat.actif': [], 'combat.avis': [], 'combat.apercu': [], 'combat.offres': [], 'combat.rapides': [], 'exploration.gestes': [], 'dialogue.orateur': [], 'dialogue.replique': [], 'dialogue.reponses': [], 'journal.titre': [],
     'groupe.heros': [], 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [],
@@ -510,6 +518,20 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   for (const [zone, id] of [['groupe.gestes', 'creation'], ['creation.corps', 'tirage'], ['creation.gestes', 'suivante'], ['creation.corps', 'tirage']] as const) s = viderLesFenetres(variante.jouer, variante.appeler('creation', deLaCreation(zone, id)));
   figer(variante, 'creation-carriere-second-lancer', 'création, la carrière tirée et son second lancer', s);
   variante.fermer();
+
+  // Un chapitre long défile sans emporter le geste de sortie, même pour la seule invite de désignation.
+  const lectures = ['ouverture', 'designationHeros', 'finDeChapitre'] satisfies FenetreDuJeu['cle'][];
+  for (const disposition of lectures) {
+    vues.push({
+      nom: `lecture longue : ${disposition}`, disposition, combat: false, defilement: true, attendus: {},
+      zones: {
+        ...vides, 'fenetre.titre': [ligne('titre', 'Chapitre de recette')],
+        'fenetre.corps': [ligne('chapitre/recit', 'Une ligne de lecture.\n'.repeat(80))],
+        'fenetre.gestes': [bouton('suite', 'Continuer', { type: 'verbeDeRecette', args: [] })],
+        'journal.lignes': [...lignes],
+      },
+    });
+  }
 
   vues.push({
     nom: 'formulaire de chaque saisie',

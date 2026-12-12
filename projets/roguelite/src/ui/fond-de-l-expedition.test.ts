@@ -3,7 +3,7 @@ import { poserLeDataset } from '../../../../src/data/datasetDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../../../src/data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../../../src/data/schemas/props.types';
 import type * as J from '../jeu';
-import { fondDeLExpedition } from './lieux';
+import { fondDuVoyage } from '../../../../hotes/pions/lieuxDAventure';
 
 const VIDE = catalogueDeTest({});
 /** Un arbre d'un mètre, le décor que la lisière de la fixture sème. */
@@ -26,7 +26,7 @@ const DESTINATION: J.Destination = {
 
 describe('le fond de l’expédition (#6459)', () => {
   it('dessine la lisière de sa destination semée sur chaque case au-delà du nord et de l’ouest de son arène', () => {
-    const semes = [...fondDeLExpedition(DESTINATION, []).matchAll(/data-cle="lisiere-\d+-\d+"/g)];
+    const semes = [...fondDuVoyage({ destination: DESTINATION, groupe: [] }).matchAll(/data-cle="lisiere-\d+-\d+"/g)];
     expect(semes).toHaveLength(17 * 5 + 9 * 5);
   });
 });

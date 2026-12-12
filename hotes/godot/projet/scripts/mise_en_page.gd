@@ -157,6 +157,11 @@ static func premier_des_derniers(nombre: int, derniers: int) -> float:
 	return maxf(0.0, nombre - derniers) if derniers else 0.0
 
 
+## Les bornes de la tranche à montrer pour Zone.rang (fin exclue). Un rang négatif garde tous les éléments.
+static func bornes_du_rang(nombre: int, rang: int) -> Vector2i:
+	return Vector2i(0, nombre) if rang < 0 else Vector2i(rang, rang + 1)
+
+
 ## Le diamètre d'une sphère de rayon `rayon` (`SphereMesh.height`).
 static func diametre(rayon: float) -> float:
 	return 2.0 * rayon

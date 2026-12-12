@@ -57,7 +57,9 @@
         ]
       },
       "fouilles": [
-        "excaver-la-pyramide"
+        "excaver-la-pyramide",
+        "fuir-la-patrouille",
+        "defendre-la-colonie"
       ]
     },
     {
@@ -80,7 +82,10 @@
         ]
       },
       "fouilles": [
-        "plonger-dans-les-ruines"
+        "eviter-la-patrouille",
+        "plonger-dans-les-ruines",
+        "fuir-la-patrouille",
+        "proteger-la-plaque"
       ]
     },
     {
@@ -103,7 +108,11 @@
         ]
       },
       "fouilles": [
-        "butin-des-profanateurs"
+        "contourner-la-garnison",
+        "deloger-la-garnison",
+        "butin-des-profanateurs",
+        "semer-les-cameleons",
+        "defendre-la-colonie"
       ]
     },
     {
@@ -127,7 +136,10 @@
       },
       "maison": "Bornes 41-55 : le livre imprime 41-45 (Lustria 84 l.29), laissant 46-55 sans rangée entre 41-45 et 56-70 ; lu comme une coquille d’un chiffre (#5274, arbitrage A1, vérification au folio 207 inscrite au ticket).",
       "fouilles": [
-        "fouiller-apres-les-pillards"
+        "parlementer-avec-les-saurus",
+        "affronter-les-saurus",
+        "fouiller-apres-les-pillards",
+        "semer-les-cameleons"
       ]
     },
     {
@@ -150,9 +162,12 @@
         ]
       },
       "fouilles": [
+        "detourner-la-meute",
         "restes-de-monstres",
         "chercher-les-oeufs",
-        "creuser-l-or"
+        "creuser-l-or",
+        "distancer-la-cohorte",
+        "fuir-la-patrouille"
       ]
     },
     {
@@ -175,7 +190,15 @@
         ]
       },
       "fouilles": [
-        "fouiller-la-cite"
+        "eviter-les-guetteurs",
+        "eviter-les-renforts",
+        "eviter-les-kroxigors",
+        "eviter-les-stegadons",
+        "fouiller-la-cite",
+        "fuir-la-patrouille",
+        "semer-les-cameleons",
+        "defendre-la-colonie",
+        "proteger-la-plaque"
       ],
       "repetable": true
     },
@@ -199,7 +222,9 @@
         ]
       },
       "fouilles": [
-        "piller-la-cite-vivante"
+        "infiltrer-la-cite",
+        "piller-la-cite-vivante",
+        "fuir-la-patrouille"
       ],
       "repetable": true
     }

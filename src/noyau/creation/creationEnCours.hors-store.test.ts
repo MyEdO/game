@@ -58,6 +58,20 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     expect([journal, banc.getState().creation], 'la seconde refusée, dite, la première intacte').toEqual([[t('creation.refus.ouverte', { siege: 'Invité' })], c]);
   });
 
+  it('le nom libre appartient au siège du brouillon, en dehors des clés de gestes offertes', () => {
+    const banc = ouverteAuSiege(1);
+    const avant = banc.getState().creation!;
+    const nom = 'Anja von Bär, dite « la Rousse »';
+    expect(refusDuChoix(banc.getState(), 'creation', 'jouer', nom)).not.toBeNull();
+    for (const saisie of [null, 42, false, ' ', { label: 'Usurpé' }]) {
+      expect(refusDuChoix(banc.getState(), 'creation', 'renommer', saisie)).not.toBeNull();
+    }
+    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'fenetreChoisir', ['creation', 'renommer', `  ${nom}  `])).toBe('appliquee');
+    expect(banc.getState().creation).toEqual({ ...avant, brouillon: { ...avant.brouillon, label: nom } });
+    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'fenetreFermer', ['creation'])).toBe('appliquee');
+    expect(refusDuChoix(banc.getState(), 'creation', 'renommer', nom)).not.toBeNull();
+  });
+
   it('un geste offert se joue par la fenêtre ; un geste non offert se refuse', () => {
     const banc = ouverteAuSiege(0);
     const avant = banc.getState().creation!.brouillon;
@@ -263,7 +277,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     const banc = ouverteAuSiege(1);
     const c = banc.getState().creation!;
     const offert = premierOuvert(banc);
-    for (const [action, args] of [['fenetreChoisir', ['creation', 'jouer', offert.cle]], ['fenetreValider', ['creation']], ['fenetreFermer', ['creation']]] as const) {
+    for (const [action, args] of [['fenetreChoisir', ['creation', 'jouer', offert.cle]], ['fenetreChoisir', ['creation', 'renommer', 'Usurpé']], ['fenetreValider', ['creation']], ['fenetreFermer', ['creation']]] as const) {
       expect(appliquerLIntentionDUnSiege(banc.getState, 0, action, args), `${action} par l’hôte`).toBe('refusee');
     }
     expect(banc.getState().creation, 'intacte').toEqual(c);

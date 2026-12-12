@@ -34,6 +34,7 @@ import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
 import { conclureLaPrise } from './interactionsDExploration';
 import { offreDEtablissementSchema } from '../data/schemas/grammaire/offre';
 import { lesDesA } from './battleRng.testkit';
+import { jetsEnVue } from './jetsEnVue';
 import { etapeCourante, marchander, poserLeDeDuMarchandeur, prixEnVue, trancher } from './cargaison.testkit';
 import { echoppesDInterlude } from './interludeFlow';
 import { texteDe } from '../engine/journal.testkit';
@@ -577,8 +578,11 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
   function jeter(banc: Banc, offreId: string, issue: typeof GAGNE): number {
     ouvrir(banc, offreId, issue.marchand);
     marchander(banc.getState);
+    const devis = jetsEnVue(banc.getState())[0].marchandage;
+    expect(devis?.sens).toBe(offreId === 'importer-du-bois' ? 'achat' : 'vente');
     poserLeDeDuMarchandeur(banc.getState, issue.colon);
     const [prevu] = prixEnVue(banc.getState);
+    expect(prevu?.detail).toMatchObject({ prix: { de: devis?.estimation } });
     if (typeof prevu?.valeur !== 'number') throw new Error('le Marchandage prévoit sa variation');
     return prevu.valeur;
   }

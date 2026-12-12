@@ -303,6 +303,8 @@ const doc = document(
     gatedByRule: ref('regleOptionnelle').optional(),
     /** LDB 63 l.97 ; #4208 */
     remplace: refs('weaponGroup', { sousListe: 'armour' }).optional(),
+    /** Lustria 85 l.7, l.15-21 */
+    valeurDeRevente: z.literal(true).optional(),
     /** Lustria 85 l.23-51 */
     consequences: refs('regle', { min: 1 }).optional(),
     /** VDM 12 l.147 ; MSRC 04 l.17, l.30-51 */
@@ -408,6 +410,7 @@ const doc = document(
       hint: 'Licence dont la Guilde émettrice est identifiée',
     },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
+    valeurDeRevente: { label: 'Valeur de revente', hint: 'Le prix est le montant que paie le premier acheteur avant Marchandage' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
     milieux: { label: 'Emplacement', inverseCodex: true, hint: 'Les milieux où pousse l’herbe, ou où se récoltent les ingrédients de la potion' },
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },

@@ -7,12 +7,12 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lireLesPaquets } from '../../../scripts/source/projetLivre.mjs';
-import { construireUnePage } from '../../../scripts/web/construire-une-page.mjs';
+import { construireUnePlanche } from '../../../scripts/web/construire-une-page.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
 
 if (import.meta.main) {
   const sortie = join(ici, '../../../dist/plateaux');
-  await construireUnePage({ racine: ici, sortie, entree: '../plateaux.ts', feuilles: ['../../kit/page.css', 'plateaux.css'] });
+  await construireUnePlanche({ racine: ici, sortie, entree: '../plateaux.ts', feuilles: ['../../kit/page.css', 'plateaux.css'] });
   writeFileSync(join(sortie, 'paquets.json'), JSON.stringify(lireLesPaquets()));
 }

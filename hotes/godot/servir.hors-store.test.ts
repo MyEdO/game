@@ -105,6 +105,16 @@ describe('servir', () => {
     expect(osDesRigides).toEqual({ humanoide: [], epee: ['root'], masse: ['root'] });
   });
 
+  it('la sonde sert le listage déjà validé de ses vues et les vrais fichiers du modèle', async () => {
+    const listageFige = JSON.stringify({ manifestes: {}, osDesRigides: {}, erreurs: ['modèle de la sonde'], forme: 'glb' });
+    const s = await servir({ modeles, listageFige });
+    serveurs.push(s);
+    const reponse = await fetch(`${s.url}modeles/${LISTAGE}`);
+    expect(await reponse.text()).toBe(listageFige);
+    const glb = await fetch(`${s.url}modeles/masse.glb`);
+    expect(Buffer.from(await glb.arrayBuffer())).toEqual(Buffer.from(GLB_TENU));
+  });
+
   it('un modèle déposé après le lancement entre au listage suivant', async () => {
     const vivant = join(racine, 'vivant');
     cpSync(modeles, vivant, { recursive: true });

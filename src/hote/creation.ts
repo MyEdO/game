@@ -8,6 +8,8 @@
  */
 import {
   creationDuSiege,
+  GESTES_DE_LA_CREATION,
+  libelleDuChoix,
   CHAR_LABELS,
   charAbr,
   formatDice,
@@ -145,7 +147,7 @@ const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
 /** Le libellé d'un choix : ce qu'il règle (une Caractéristique, le jet écarté, son Augmentation, une Compétence, sa spécialisation,
  *  un Talent, son utilisation, les sorts et leur quota, une branche, un emplacement de dotation), sinon son id
  *  (`LIBELLE_DU_CHOIX`). */
-function libelleDuChoix(r: Rubrique<'choix'>): string {
+function libelleDuChoixDeCreation(r: Rubrique<'choix'>): string {
   const s = r.sujet;
   if (!s) return t(LIBELLE_DU_CHOIX[r.id]);
   switch (s.genre) {
@@ -181,7 +183,7 @@ function libelleDOption(o: Rubrique<'choix'>['options'][number]): string {
 /** Une valeur en puce : son libellé, sa valeur, son détail (la Caractéristique en toutes lettres, la description). Une
  *  part du gain d'une page se dit par sa part (`partDuGain`), le total de la présentation un nombre, les premiers tirages
  *  gardés leur Destin, une langue courante ses points, un astre du thème son signe ; une entité, un Talent ou le nom du
- *  héros (`nom`) se nomment au libellé, le nom tiré (`nomTire`) à la valeur. */
+ *  héros (`nom`) se nomment au libellé. */
 function puceDeValeur(r: Rubrique<'valeur'>): Puce {
   const v = r.donnee;
   const [libelle, valeur, detail] = ((): [string, string | null, string | null] => {
@@ -194,7 +196,7 @@ function puceDeValeur(r: Rubrique<'valeur'>): Puce {
       case 'entite': return [v.nom, null, null];
       case 'astre': return [v.astre, v.signe, null];
       case 'talent': return [v.nom, v.etat && t(`crea.vue.${v.etat}`), null];
-      case 'nom': return r.id === 'nomTire' ? [t('crea.vue.nom'), v.nom, null] : [v.nom, null, null];
+      case 'nom': return [v.nom, null, null];
       case 'age': return [t('crea.vue.age'), String(v.ans), null];
       case 'taille': return [t('crea.vue.taille'), t('crea.vue.centimetres', { n: v.cm }), null];
       case 'yeux': return [t('crea.vue.yeux'), v.couleurs.length ? listeEt(v.couleurs.map((c) => c.nom)) : null, null];
@@ -208,10 +210,21 @@ function puceDeValeur(r: Rubrique<'valeur'>): Puce {
  *  un bouton, la choisie pressée), une valeur en puce, son détail résumé (`resume`). */
 function element(r: RubriqueDeCreation): Element {
   switch (r.genre) {
+    case 'nomDuHeros': {
+      const { verbe, fenetre, axe } = GESTES_DE_LA_CREATION.renommer;
+      return {
+        type: 'formulaire', id: r.id, verbe, libelle: libelleDuChoix(fenetre!, axe!), focus: false, refus: null,
+        champs: [
+          { type: 'fixe', id: 'fenetre', nom: 'fenetre', optionnel: false, valeur: fenetre },
+          { type: 'fixe', id: 'axe', nom: 'axe', optionnel: false, valeur: axe },
+          { type: 'saisieTexte', id: 'nom', nom: 'valeur', optionnel: false, ton: 'neutre', libelle: t('crea.vue.nom'), valeur: r.valeur },
+        ],
+      };
+    }
     case 'geste': return bouton(r.id, libelleDuGeste(r), r.geste, r.refus, r.presse);
     case 'jet': return jetTombe(r);
     case 'choix': return {
-      type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle: libelleDuChoix(r), focus: false, refus: null,
+      type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle: libelleDuChoixDeCreation(r), focus: false, refus: null,
       valeurs: r.options.map((o, i) => bouton(`${r.id}/${i}`, libelleDOption(o), o.geste, o.refus, o.choisie)),
     } satisfies Choix;
     case 'valeur': return puceDeValeur(r);

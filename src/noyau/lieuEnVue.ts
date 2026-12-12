@@ -9,7 +9,13 @@
  */
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
-import { lieuDuGroupe, serviceIcon, type ResolvedPlaceService } from './worldMap';
+import { lieuDuGroupe, otherEnd, placeById, placeServices, routesCliquables, serviceIcon, type ResolvedPlaceService } from './worldMap';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { distanceDeRoute } from '../engine/travel';
+import { condCtx } from './bourseFlow';
+import { sceneDuRegistre } from './monde/registreDesScenes';
+import { wallApp } from './monde/volume/structures';
+import type { RecitEnVue } from './recitEnVue';
 import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, type TrajetEnVue } from './carteEnVue';
 import { offresDeLaCaleSeche } from './seaVoyageFlow';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
@@ -34,6 +40,35 @@ export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuSer
 /** L'écran du lieu : son nom, sa description, quand il en a une, le plan de la carte vu d'ici et le geste qui ouvre
  *  la carte, ses services, ses points d'intérêt, ses trajets. */
 export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[] }
+
+/** Aperçu du lieu pendant le récit, avant que ses commandes soient ouvertes (#4411).
+ * La silhouette de la cour se lit sur les murs de la scène de destination. La pierre fortifiée
+ * prime sur une clôture de bois. Sans mur déclaré, la route est ouverte. */
+export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: RecitEnVue) {
+  const map = s.worldMap;
+  const ici = map && r.issue === 'arrivee' && placeById(map, r.arrivee);
+  if (!map || !ici || ici.site) return null;
+  const cat = catalogueDu(s);
+  const scene = s.scene?.id === ici.scene.id ? s.scene : sceneDuRegistre(ici.scene.id);
+  let enceinte: 'rempart' | 'palissade' | 'aucune' = 'aucune';
+  for (const mur of scene?.walls ?? []) {
+    if (!mur.structure) continue;
+    const ouvrage = entreeDe('structures', mur.structure, cat);
+    if (ouvrage?.fortified) { enceinte = 'rempart'; break; }
+    if (ouvrage?.kind === 'mur' && wallApp(mur, cat).kit === 'cloture') enceinte = 'palissade';
+  }
+  const services = placeServices(ici, scene, cat).map((svc) => ({
+    id: svc.id, nom: svc.label, icone: serviceIcon(svc), accueil: svc.hostLine,
+  }));
+  const routes = routesCliquables(map, ici.id, condCtx(() => s)).flatMap(({ route, ouverte }) => {
+    const destination = ouverte && placeById(map, otherEnd(route, ici.id));
+    return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(route.km, route.sea) }] : [];
+  });
+  return {
+    enceinte, services, routes, prose: ici.prose ? nommer(ici.prose, identitesResolues(s)) : null,
+    plan: planDepuis(s, map, ici, ECRAN_DU_PLAN_DU_LIEU, [r.depart, r.arrivee]),
+  };
+}
 
 /** Ce qu'on fait au service `svc` du lieu : chacune de ses offres (`ResolvedPlaceService.offres`), prise par
  *  `prendreLOffre`, refusée par la raison de son verbe (`refusDePrendreLOffre`). */

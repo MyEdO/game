@@ -1,7 +1,7 @@
 ## Le noyau dans la page de l'export Web : `globalThis.wfrpPont` par JavaScriptBridge, attendu `ATTENTE_S` au plus ; chaque
 ## appel par `wfrpPont.appelerEnOctets`, les octets de sa réponse par `wfrpPont.octets` ; chaque valeur publiée en
 ## `globalThis.<nom>`, chaque rappel exposé en `globalThis.<nom>`, l'adresse et les paramètres lus à celle de la page
-## (`?<cle>=<valeur>`), le fichier choisi par `wfrpPont.choisirUnFichier` (`hotes/godot/pont/fichier.ts`), celui remis
+## (`?<cle>=<valeur>`), le fichier choisi par `wfrpPont.choisirUnFichier` (`hotes/kit/fichier.ts`), celui remis
 ## au joueur téléchargé, la pile des couches résolue par `wfrpPont.resoudreLaPile` (`hotes/godot/pont/pileEnFond.ts`),
 ## chaque requête au serveur du jeu par `wfrpPont.telecharger` (`hotes/godot/pont/telechargement.ts`), son corps remis
 ## entier, car HTTPRequest n'y lit qu'un bloc du flux par image (`platform/web/js/libs/library_godot_fetch.js`,

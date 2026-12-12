@@ -1,0 +1,75 @@
+/** Les lieux montrés sur la carte et les établissements qui les composent. La lecture se fait sur la partie
+ * courante, y compris au retour d'un tour ou d'une activité. MyEdO/game#5236, #5481, #6503 */
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { catalogueDu } from '../engine/catalogueDu';
+import { niveauEnVue, ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
+import { condCtx } from './bourseFlow';
+import { tenueDuNoeud } from './carteEnVue';
+import { entrepriseDe, interetDu, niveauxEffectifs, sourcesDeLEntreprise } from './entreprises';
+import type { Jeu } from './etat';
+import { fretDuLieu, nomDeLaMarchandise } from './etatsDesLieux';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { libelleDAction } from './monde/usable';
+import { nomEnVue } from './visionDuGroupe';
+import { commerceDuLieu, lieuDuGroupe, placeServices, refusDAcces, richesseDuLieu, serviceIcon, tailleDuLieu, visiblePlaces } from './worldMap';
+
+type Etat = Jeu & Partial<CatalogueDeLaPartie>;
+
+function tenue(s: Etat, ref: RefDeLieu) {
+  const { tenant, presentes } = tenueDuNoeud(s, ref);
+  return {
+    tenant: tenant && (tenant.nom ?? nomEnVue(s, tenant.id)),
+    factions: presentes.flatMap((f) => f.nom ? [f.nom] : []),
+  };
+}
+
+function entreprise(s: Etat, ref: RefDeLieu) {
+  const e = entrepriseDe(s, ref);
+  if (!e) return null;
+  const { dette } = e;
+  return {
+    associes: Object.entries(e.investi).map(([id, apport]) => ({ nom: nomEnVue(s, id), apport })),
+    dette: dette && { montant: dette.montant, creancier: dette.creancier, impayes: dette.impayes, interet: interetDu(s, ref) },
+    revenus: sourcesDeLEntreprise(s, ref).map(({ label, statut }) => ({ nom: label, statut })),
+  };
+}
+
+/** Lustria 86 l.30-40, l.64 ; ADE3 06 l.22-46, 07 l.13-29, 09 l.11 */
+export function domainesEnVue(s: Etat) {
+  if (!s.worldMap) return [];
+  const ici = lieuDuGroupe(s);
+  const contexte = condCtx(() => s);
+  const cat = catalogueDu(s);
+  const vue = { cat, ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) };
+  return visiblePlaces(s.worldMap, contexte).map((lieu) => {
+    const { id } = lieu;
+    const auLieu = contexte.monde ? { ...contexte, monde: { ...contexte.monde, lieuEvalue: id } } : contexte;
+    const vacants = structuresVacantes(lieu, vue);
+    const fret = new Set((s.fretDesLieux[id] ?? []).map((lot) => lot.cargoId));
+    const mecenat = s.mecenes[id];
+    return {
+      id, nom: lieu.label, port: !!lieu.port, ici: ici?.id === id, ...tenue(s, { lieu: id }),
+      taille: tailleDuLieu(lieu, contexte), richesse: richesseDuLieu(lieu, contexte),
+      colonie: lieu.croissance && {
+        ravitaillement: ravitaillementDuLieu(lieu, vue), echange: s.ravitaillementEchange[id] ?? 0,
+        commerce: commerceDuLieu(lieu, contexte), mecene: mecenat && s.favors.find((f) => f.id === mecenat.faveur)?.owedTo,
+        jungle: s.jungle[id], blocus: s.blocus[id], ruine: s.ruinesAnnoncees[id],
+      },
+      fret: [...fret].map((cargo) => ({ nom: nomDeLaMarchandise(s, cargo), enc: fretDuLieu(s, id, cargo) })),
+      etablissements: placeServices(lieu, undefined, cat, vue).map((service) => {
+        const bati = lieu.services?.find((x) => x.id === service.id);
+        const ref = bati && { lieu: id, etablissement: bati.id };
+        const vacant = vacants.has(service.id);
+        const refus = service.acces ? refusDAcces(service.acces, auLieu) : null;
+        return {
+          id: service.id, nom: service.label, icone: serviceIcon(service), sorte: entreeDe('lieuxServices', service.kind, cat)?.label ?? service.label,
+          tenue: ref && tenue(s, ref), niveau: bati?.niveau, effectif: bati && niveauEnVue(vue, id, bati),
+          vacant, refus, desc: service.desc, entreprise: ref && entreprise(s, ref),
+          offres: vacant || refus ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))
+            .map((o) => ({ sens: o.negoce, nom: libelleDAction(o) })),
+        };
+      }),
+    };
+  });
+}

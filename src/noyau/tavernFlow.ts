@@ -143,6 +143,7 @@ import { jetSurfaced } from './sieges';
 import { cadenceAuto } from '../engine/cadence';
 import { t, interpolate, pluriel } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { stepDetail, stepFraction, stepPrecision, idDansLaSequence } from './rollSeam';
 import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
@@ -2716,9 +2717,47 @@ function finalizeTavernGame(
     detail: texte,
   };
   set({ tavernGames: { result } });
+  get().ecrireAuJournal(ligneDeTexte(bilanDeLaPartie(result)));
+}
+
+function bilanDeLaPartie({ netBrass, winner, gameLabel, challengerName, opponentName, detail }: TavernGamesResult) {
   const enjeu = netBrass > 0 ? t('tavern.enjeuGain', { montant: formatMoney(fromBrass(netBrass)) }) : netBrass < 0 ? t('tavern.enjeuPerte', { montant: formatMoney(fromBrass(-netBrass)) }) : '';
   const issue = t(winner === 'joueur' ? 'tavern.issueWon' : winner === 'adversaire' ? 'tavern.issueLost' : 'tavern.issueTie');
-  get().ecrireAuJournal(ligneDeTexte(t('tavern.finDePartie', { jeu: game.label, who: nomDe(challenger), adversaire: opponentName, issue, texte, enjeu })));
+  return t('tavern.finDePartie', { jeu: gameLabel, who: challengerName, adversaire: opponentName, issue, texte: detail, enjeu });
+}
+
+/** Les tables du catalogue, les offres de la salle et le réglage jouable de chaque héros.
+ * La table proposée par le PNJ qui a ouvert la fenêtre passe en tête. */
+export function taverneEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()) {
+  const salle = s.tavernGames;
+  if (!salle || tavernPartieEnCours(s)) return null;
+  const offres = tavernNpcOffers(s.scene, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif, cat), cat)
+    .sort((a, b) => Number(b.id === salle.npcId) - Number(a.id === salle.npcId));
+  const invite = offres.find((o) => o.id === salle.npcId);
+  const profils = profilsStandardDe(collectionDuCatalogue('species', cat)).flatMap((id) => {
+    const fiche = pnjAuProfil(id, HABITUE, cat);
+    return fiche ? [{ id, nom: nomDe(fiche) }] : [];
+  });
+  const heros = s.party.filter((h) => !h.dead && !h.outOfRencontre);
+  const tables = collectionDuCatalogue('tavernGames', cat).map((game) => {
+    const propositions = offres.filter((o) => o.gameId === game.id && !game.team);
+    const joueurs = heros.map((h) => {
+      const adversaires: { nom: string; valeur: TavernOpponent }[] = [
+        ...propositions.map((o) => ({ nom: o.label, valeur: { kind: 'pnj' as const, id: o.id } })),
+        ...profils.map((p) => ({ nom: p.nom, valeur: { kind: 'profil' as const, id: p.id } })),
+        ...heros.filter((a) => !game.team && a !== h).map((a) => ({ nom: nomDe(a), valeur: { kind: 'heros' as const, id: a.id } })),
+      ];
+      const bourse = toBrass(bourseOf(h));
+      const mise = game.pot ? Math.min(Math.max(1, bourse), Math.max(1, propositions[0]?.stakeBrass ?? 1)) : 0;
+      const options = adversaires.map(({ nom, valeur }) => ({ nom, valeur, refus: refusDeJouer(s, h.id, {
+        gameId: game.id, opponent: valeur, stakeBrass: mise, ...(game.team ? { allyProfil: profils[0]?.id } : {}),
+      }, cat) }));
+      return { id: h.id, nom: nomDe(h), score: tavernGameValue(h, game, cat), bourse, argent: formatMoney(bourseOf(h)), mise, options };
+    });
+    return { id: game.id, nom: game.label, test: testSkillLabel(tavernTestSpec(game), cat) ?? game.label, joueurs, allies: game.team ? profils : [] };
+  }).sort((a, b) => Number(b.id === invite?.gameId) - Number(a.id === invite?.gameId));
+  return { tables, bilan: salle.result ? bilanDeLaPartie(salle.result) : null };
+
 }
 
 export function creerActionsDeTaverne(get: Get, set: Set) {

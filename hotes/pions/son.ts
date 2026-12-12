@@ -18,8 +18,7 @@ const COUPURE = 'preference/son-coupe';
 /** Le préfixe des curseurs du volume d'un canal parmi les préférences des réglages. */
 const VOLUME = 'preference/volume-';
 
-/** La coupure puis le volume de chaque canal, tels que les réglages les donnent. */
-const elementsDuSon = () => zonesDesReglages(null, {}, null)['reglages.preferences'].filter((e) => e.id === COUPURE || e.id.startsWith(VOLUME));
+const preferences = () => zonesDesReglages(null, {}, null)['reglages.preferences'];
 
 /** Les dessins des réglages du son, dont aucun élément ne porte de combattant. */
 const dessins = () => dessinsDeLaPage(() => {
@@ -27,12 +26,15 @@ const dessins = () => dessinsDeLaPage(() => {
 });
 
 /** Les réglages du son, dans leur place (`data-son`) où `brancherLeSon` les joue. */
-export const dessinerLeSon = (): string => `<div class="reglages-du-son" data-son>${dessinerLesElements(elementsDuSon(), dessins())}</div>`;
+export function dessinerLeSon({ avecCoupure = true } = {}): string {
+  const elements = preferences().filter((e) => (avecCoupure && e.id === COUPURE) || e.id.startsWith(VOLUME));
+  return `<div class="reglages-du-son" data-son>${dessinerLesElements(elements, dessins())}</div>`;
+}
 
 /** La bascule de la coupure en une plaque : pressée quand le son est coupé, son jeu règle la coupure à l'inverse ;
  *  elle se joue dans une place `data-son`. */
 export function basculeDuSon(): string {
-  const coupure = elementsDuSon().find((e): e is Choix => e.id === COUPURE)!;
+  const coupure = preferences().find((e): e is Choix => e.id === COUPURE)!;
   const [non, oui] = coupure.valeurs;
   const coupe = oui.presse;
   return plaque(esc(coupure.libelle), `data-coupure data-jeu="${esc(JSON.stringify((coupe ? non : oui).jeu))}" aria-pressed="${coupe}"`, { armee: coupe, taille: 'petite' });

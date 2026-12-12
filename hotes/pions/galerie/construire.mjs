@@ -4,10 +4,10 @@
 // Usage : node hotes/pions/galerie/construire.mjs
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { construireUnePage } from '../../../scripts/web/construire-une-page.mjs';
+import { construireUnePlanche } from '../../../scripts/web/construire-une-page.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
 
 if (import.meta.main) {
-  await construireUnePage({ racine: ici, sortie: join(ici, '../../../dist/pions'), entree: '../galerie.ts', feuilles: ['../../kit/page.css', 'galerie.css'] });
+  await construireUnePlanche({ racine: ici, sortie: join(ici, '../../../dist/pions'), entree: '../galerie.ts', feuilles: ['../../kit/page.css', 'galerie.css'] });
 }

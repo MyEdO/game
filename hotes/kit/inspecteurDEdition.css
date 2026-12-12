@@ -1,0 +1,83 @@
+/* Le panneau droit du gabarit d'édition. MyEdO/game#6789, dispositions.md § 8. */
+.edition .place-cadre > .edition-inspecteur > .fond:has(.inspecteur-d-edition) { padding: 26px 13px 10px; }
+.inspecteur-d-edition { height: 100%; min-height: 0; color: var(--encre); overflow-wrap: anywhere; }
+.inspecteur-d-edition .colonne-de-panneau { gap: 0; }
+.inspecteur-d-edition .colonne-de-panneau > .place > .defile { gap: 0; padding: 1px; overscroll-behavior: contain; }
+.inspecteur-d-edition .titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inspecteur-d-edition .sous-titre { white-space: normal; }
+.inspecteur-d-edition .filet { margin: 9px 0 3px; }
+.inspecteur-d-edition .rub { white-space: normal; }
+.inspecteur-d-edition .rub:not(.libelle-valeur > .rub) { padding: 11px 0 4px; }
+.edition .edition-inspecteur .inspecteur-d-edition [data-element="choix"] { margin-bottom: 0; }
+.inspecteur-d-edition div.libelle-valeur {
+  align-items: center;
+  min-height: 38px;
+  column-gap: 6px;
+  grid-template-columns: minmax(0, 1fr) fit-content(65%);
+  border-bottom: 1px solid rgba(60,40,20,.22);
+}
+.inspecteur-d-edition .libelle-valeur > .rub { font: 15px/18px "Spectral", serif; letter-spacing: normal; color: var(--encre); }
+.inspecteur-d-edition .libelle-valeur.grise > * { color: #7a6548; }
+.inspecteur-d-edition summary { cursor: pointer; list-style: none; }
+.inspecteur-d-edition summary::-webkit-details-marker { display: none; }
+.inspecteur-d-edition summary:hover { background: var(--voile); }
+.inspecteur-d-edition summary > .libelle-valeur > .valeur { font: italic 14px/17px "Spectral", serif; color: var(--encre-2); }
+.inspecteur-d-edition :is(summary:not(:has(.libelle-valeur)), .sans-renvoi) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  font: 14px/18px "Spectral", serif;
+  border-bottom: 1px solid rgba(60,40,20,.22);
+}
+.inspecteur-d-edition summary:not(:has(.libelle-valeur))::after { content: '›'; padding: 0 4px; color: var(--encre-2); font: 20px/1 serif; }
+.inspecteur-d-edition details[open] > summary::after { transform: rotate(90deg); }
+.inspecteur-d-edition details[open] > summary { margin-bottom: 5px; }
+.inspecteur-d-edition .segments > button { font-size: 11.5px; padding: 3px 7px 4px; letter-spacing: .3px; }
+.inspecteur-d-edition .segments [aria-disabled] { cursor: default; }
+.inspecteur-d-edition .pinceau .segments { display: flex; margin-top: 4px; }
+.inspecteur-d-edition .pinceau .segments > button { flex: 1; text-align: center; font-size: 13px; padding: 5px 0 6px; }
+.inspecteur-d-edition .terrains { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; margin: 5px 0 10px; }
+.inspecteur-d-edition .terrains button {
+  font: 13px/16px "Spectral", serif;
+  text-align: left;
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: 2px;
+  border: none;
+  color: var(--encre);
+  background: rgba(255,245,215,.3);
+  box-shadow: 0 0 0 1px rgba(60,40,20,.5);
+  cursor: pointer;
+}
+.inspecteur-d-edition .terrains button[aria-pressed="true"] {
+  font-weight: 600;
+  background: linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 60%,var(--laiton));
+  box-shadow: 0 0 0 1px rgba(60,40,10,.85);
+}
+.inspecteur-d-edition :is(.terrains, .segments) button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.inspecteur-d-edition :is(.terrains, .segments) button:enabled:hover { filter: brightness(1.1); }
+.inspecteur-d-edition .champ > input { height: 34px; }
+.inspecteur-d-edition form { padding-block: 6px; border-bottom: 1px solid rgba(60,40,20,.22); }
+.inspecteur-d-edition form .segments { display: flex; flex-wrap: wrap; }
+.inspecteur-d-edition form .segments > button { white-space: normal; }
+.inspecteur-d-edition form > .plaque { margin-top: 6px; }
+.inspecteur-d-edition .valide { display: flex; align-items: flex-start; gap: 6px; color: var(--vert-sombre); }
+.inspecteur-d-edition .valide > svg { flex: none; }
+.inspecteur-d-edition .valide .glose { color: inherit; margin: 0; font: 12.5px/16px "Spectral", serif; }
+.inspecteur-d-edition .identite-du-lieu form { display: flex; align-items: end; gap: 5px; }
+.inspecteur-d-edition .identite-du-lieu form > [data-saisie="fixe"] { display: none; }
+.inspecteur-d-edition .identite-du-lieu [data-saisie="saisieTexte"] { min-width: 0; flex: 1; }
+.inspecteur-d-edition .identite-du-lieu .champ { width: 100%; }
+.inspecteur-d-edition .plan-du-lieu button.plaque {
+  width: 100%; min-height: 60px; padding: 8px; border: 1px dashed var(--filet-encre);
+  background: var(--voile); box-shadow: none; color: var(--encre-2);
+}
+.inspecteur-d-edition .plan-du-lieu button.plaque > div { background: none; color: inherit; text-shadow: none; box-shadow: none; font: italic 13px/17px "Spectral", serif; }
+.inspecteur-d-edition .route-du-lieu { cursor: pointer; width: 100%; background: none; border: none; text-align: left; padding: 0; }
+.inspecteur-d-edition .route-du-lieu:hover { background: var(--voile); }
+.inspecteur-d-edition :is(.identite-du-personnage, .troupe) form { display: flex; align-items: end; gap: 5px; }
+.inspecteur-d-edition :is(.identite-du-personnage, .troupe) [data-saisie] { min-width: 0; flex: 1; }
+.inspecteur-d-edition :is(.identite-du-personnage, .troupe) .champ { width: 100%; }
+.inspecteur-d-edition [data-place="pied"] { padding: 6px 1px 1px; }
+.inspecteur-d-edition [data-place="pied"] > button { width: 100%; }

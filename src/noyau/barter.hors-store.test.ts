@@ -103,6 +103,19 @@ describe('hors commerce — VENTE et TROC refusés, avec leur raison', () => {
     expect(toBrass(sellGain(carte, merchant([]), findTrappingById))).toBeGreaterThan(0);
   });
 
+  it('VENTE : le premier acheteur paie le butin à sa valeur nette sans ouvrir le troc (Lustria 85 l.7, l.15-21)', () => {
+    const prix = {
+      'or-plat-decoratif': 25, 'gemmes-douze-joyaux': 36, joyau: 3, 'obsinite-bloc': 40,
+      'crane-de-stegadon': 5, 'oeuf-de-sang-froid': 15, 'pierre-de-stele': 5, 'plaque-sacree': 20,
+    };
+    for (const [id, gold] of Object.entries(prix)) {
+      const objet = itemFromTrappingById(id, idsDeTest)!;
+      expect(sellRefusal(objet, findTrappingById)).toBeNull();
+      expect(sellGain(objet, merchant([]), findTrappingById)).toEqual({ gold, silver: 0, brass: 0 });
+      expect(barterQuote(findTrappingById(id), findTrappingById('dague'), 1)).toBeNull();
+    }
+  });
+
   it('VENTE : le panier REFUSE l’ajout et le journal porte la raison', () => {
     const hero = tousLesHerosDeScenario(idsDeTest)[0] as Combatant;
     hero.items = [itemFromTrappingById('licence-de-guilde', idsDeTest)!];

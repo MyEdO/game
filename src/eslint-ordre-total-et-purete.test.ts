@@ -390,7 +390,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
               const module = porte.replace(/\.ts$/, '');
               return [[relatif(rel, module), 'passe'], [alias(porte), 'passe'], [`/${module}`, 'passe']];
             }),
-            [relatif(rel, dossier), 'passe'],
+            [relatif(rel, dossier), portesVers.includes(dossier + '/index.ts') ? 'passe' : REGLE],
             [relatif(rel, `${dossier}/combatFlow`), REGLE], [alias(`${dossier}/monde/index`), REGLE], [`/${dossier}/etat.ts`, REGLE],
           ];
           for (const [p, attendu] of specs.filter((s): s is [string, string] => s[0] !== null)) {
@@ -652,7 +652,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
   it('AFFICHAGES ET PROJETS (#4903 H3) : un dossier de `hotes/` ou de `projets/` sans ligne est refusé ; un affichage n’importe ni un autre affichage ni un module de `projets/`, un fichier de `src/` aucun module de `projets/`, suites comprises, ni par un motif joker qui peut l’atteindre ; un projet lit ses ouvertures, de droit les affichages qu’il déclare, et ses propres jokers, pas un affichage qu’il ne déclare pas ni un joker qui peut atteindre une zone fermée, fichiers à même `src/` compris', () => {
     const declarant = ligneDeProjet('projets/zz', { affichages: ['godot'], outillage: { 'projets/zz/x.mjs': ['scripts/y.mjs'] } });
     expect([declarant.importe, declarant.portes, Object.keys(declarant.ouvertures ?? {}), declarant.affichages, declarant.outillage]).toEqual([
-      [...DROITS_D_UN_PROJET.importe, 'godot'], DROITS_D_UN_PROJET.portes, [], ['godot'], { 'projets/zz/x.mjs': ['scripts/y.mjs'] },
+      [...DROITS_D_UN_PROJET.importe, 'godot'], { ...DROITS_D_UN_PROJET.portes, godot: ['hotes/godot/pont/entree.ts', 'hotes/godot/lot-de-recettes.mjs'] }, [], ['godot'], { 'projets/zz/x.mjs': ['scripts/y.mjs'] },
     ]);
     const obtenus = verdicts([
       { filePath: 'hotes/zz-inconnu/a.ts', code: 'export const a = 1;\n' },

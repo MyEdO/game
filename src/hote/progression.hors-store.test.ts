@@ -7,11 +7,13 @@ import { buildAdvancementView, creerPartie, etatInitialDuJeu, offresDeCarac, off
 import { poserLaCarriereDeTest } from '../data/carriereDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { createHero } from '../engine/character';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { composerLeJeu } from './catalogue';
 import { zonesDeLEtat } from './ecran.testkit';
-import type { Bouton, Element, Entite, Puce } from './elements';
+import type { Bouton, Choix, Element, Entite, Puce } from './elements';
 import { jouerLeJeu, type PartieDeLHote } from './jouerLeJeu';
 import { tenueDesJetons } from './partie';
 
@@ -22,9 +24,9 @@ const CARRIERE = poserLaCarriereDeTest('progression').carriere;
 const heros = (xp: number): Combatant => combattantDeTest({ id: ID, label: 'Héros', kind: 'heros', career: CARRIERE, careerLevel: 1, xp, progression: '5e', pos: { x: 1, y: 1 } });
 
 /** La partie du héros `h` seul dans une salle, hors combat. */
-function partie(h: Combatant): PartieDeLHote {
+function partie(h: Combatant, saut = false): PartieDeLHote {
   const scene = { ...emptyScene('salle', 4, 4), id: 'salle' };
-  const p = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: [h], partyPos: { x: 1, y: 1 }, scene }, { graine: 7, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
+  const p = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: [h], partyPos: { x: 1, y: 1 }, scene }, { graine: 7, catalogue: composerLeJeu({ regles: { 'progression-saut-de-niveau': saut } }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
   return { partie: p, jetons: tenueDesJetons(p), lignes: 0, jour: null };
 }
 
@@ -77,5 +79,55 @@ describe('la progression d’un membre du groupe à sa fiche (#5205)', () => {
     expect(refus, 'le noyau la refuse').not.toBeNull();
     expect(boutonDe(offre(o.partie.etat(), `carac/${carac.id}`)).refus).toBe(refus);
     o.partie.fermer();
+  });
+});
+
+describe('les listes d’achat de la progression', () => {
+  function sorcier() {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Sorcier', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
+    h.spells = ['flechette', 'choc'];
+    h.characteristics['force-mentale'] = 25;
+    return { ...h, id: ID, pos: { x: 1, y: 1 }, xp: 60 };
+  }
+
+  it('chaque autre carrière dans sa Classe, au coût et au refus de la vue du noyau', () => {
+    const o = partie(heros(0));
+    try {
+      const etat = o.partie.etat();
+      const vue = buildAdvancementView(etat, etat.party[0]);
+      const classes = progression(etat).filter((e): e is Choix => e.type === 'liste' && e.id.startsWith('classe/'));
+      expect(classes.length).toBeGreaterThan(1);
+      const carrieres = classes.flatMap((c) => c.valeurs);
+      expect(carrieres.some((b) => b.id === CARRIERE)).toBe(false);
+      for (const b of carrieres) {
+        expect(b.libelle).toContain(t('ecran.px', { px: vue.changeCostFor(b.id) }));
+        expect(b.jeu).toEqual({ type: 'changerDeCarriere', args: [ID, b.id, 1] });
+        expect(b.refus).toBe(vue.refusChangementVers(b.id));
+      }
+    } finally { o.partie.fermer(); }
+  });
+
+  it.each([false, true])('les niveaux en plus du suivant respectent la règle de saut (%s)', (saut) => {
+    const o = partie({ ...sorcier(), careerLevel: 2 }, saut);
+    try {
+      const etat = o.partie.etat();
+      const niveaux = progression(etat).find((e): e is Choix => e.type === 'choix' && e.id === 'autresNiveaux');
+      expect(niveaux?.valeurs.map((b) => b.id)).toEqual(saut ? ['1', '4'] : ['1']);
+      expect(boutonDe(offre(etat, 'niveau')).jeu).toEqual({ type: 'changerDeCarriere', args: [ID, 'sorcier', 3] });
+    } finally { o.partie.fermer(); }
+  });
+
+  it('un sort accessible se paie par son geste et disparaît de la liste des achats', () => {
+    const o = partie(sorcier());
+    try {
+      const sorts = () => progression(o.partie.etat()).find((e): e is Choix => e.type === 'liste' && e.id === 'sorts')?.valeurs ?? [];
+      const achat = sorts().find((b) => b.id === 'drain')!;
+      expect(achat.libelle).toContain(t('ecran.px', { px: 50 }));
+      expect(achat.refus).toBeNull();
+      jouerLeJeu(o, achat.jeu, FICHE);
+      expect(o.partie.etat().party[0].spells).toContain('drain');
+      expect(o.partie.etat().party[0].xp).toBe(10);
+      expect(sorts().some((b) => b.id === 'drain')).toBe(false);
+    } finally { o.partie.fermer(); }
   });
 });

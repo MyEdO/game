@@ -1,5 +1,5 @@
 /**
- * `naval-ports.json` — Index des ports de la Mer des Griffes (#217, MDG 15 l.439-506). Catalogue
+ * `naval-ports.json` — Index des ports de la Mer des Griffes (#217, MDG 15 l.439-506) et de Lustrie (#6499, Lustria 86 l.56-62). Catalogue
  * chargé par référence (`MapPlace.port.ref`, `noyau/worldMap.ts`).
  */
 import { describe, it, expect } from 'vitest';
@@ -88,9 +88,27 @@ describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
     expect(findNavalPortById('altdorf-port')!.cosmopolite).toBeFalsy();
   });
 
-  it('chaque entrée porte une source { book, page } avec le livre mer-des-griffes', () => {
+  it('le gazetteer de Lustrie complète Skeggi et donne les quatre autres ports du Nouveau Monde (Lustria 86 l.56-62)', () => {
+    const ports = navalPorts.filter((p) => p.region === 'Lustrie');
+    const lus = ports.map((p) => [p.id, p.taille, p.richesse, p.production, p.demande]);
+    expect(lus).toHaveLength(5);
+    expect(lus).toEqual(expect.arrayContaining([
+      ['skeggi', 2, 3, ['bois-mer', 'produits-de-luxe-mer', 'commerce-mer'], { armes: 1, cereales: 1 }],
+      ['citadelle-du-crepuscule', 2, 2, ['pieces-detachees-de-navire', 'commerce-mer'], { 'bois-mer': 1 }],
+      ['port-reaver', 2, 2, ['produits-de-luxe-mer', 'bois-mer'], { armes: 1, 'pieces-detachees-de-navire': 1 }],
+      ['swamp-town', 1, 1, ['produits-de-luxe-mer', 'bois-mer'], { cereales: 1 }],
+      ['santa-magritta', 2, 2, ['bois-mer', 'commerce-mer'], { armes: 1, cereales: 1 }],
+    ]));
+    for (const p of ports) {
+      expect(p.surplus).toBeUndefined();
+      expect(p.dirigeant).toBeTruthy();
+      expect([p.source, ...(p.alsoIn ?? [])]).toContainEqual(expect.objectContaining({ book: 'lustria', page: 211 }));
+    }
+  });
+
+  it('chaque entrée cite son index, Skeggi garde son ancre dans la Mer des Griffes', () => {
     for (const p of navalPorts) {
-      expect(p.source.book).toBe('mer-des-griffes');
+      expect(p.source.book).toBe(p.region === 'Lustrie' && p.id !== 'skeggi' ? 'lustria' : 'mer-des-griffes');
       expect(typeof p.source.page).toBe('number');
     }
   });

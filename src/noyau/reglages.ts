@@ -44,6 +44,8 @@ export interface BasculeNommee { geste: GesteDuJeu; libelle: string; active: boo
  *  libellé, la valeur courante de l'argument, ses valeurs (`null` : la forme de l'argument les dit), ses bornes
  *  (`null` : aucune), la note qui en dit l'effet. */
 export interface Reglage {
+  /** Texte libre non vide, hors des listes de valeurs et des bornes numériques. */
+  texteLibre?: true;
   geste: GesteDuJeu;
   parametre?: string;
   libelle: string | null;

@@ -66,6 +66,7 @@ describe('achats d’interlude depuis l’écran de jeu', () => {
       const budget = avant.interlude!.perHero[hero.id].left;
       expect(fenetre?.disposition).toBe('interlude');
       expect(avant.interlude?.phase).toBe('achats');
+      expect(zones['fenetre.corps'].some((e) => e.id === 'repit/cloture')).toBe(false);
       expect(bouton(zones['fenetre.corps'], FORGE_FERMEE.label).refus).toBe(FORGE_FERMEE.refus.texte);
       expect(bouton(zones['fenetre.gestes'], 'Passer aux Activités')).toBeDefined();
       const revenus = edition === '5e' ? 'revenus-5e' : 'revenus';

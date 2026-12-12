@@ -78,3 +78,17 @@ abbr[data-bulle] { text-decoration: underline dotted rgba(168,132,47,.7); text-u
 .dialogue > .corps { padding: 4px 16px 12px; overflow-y: auto; }
 .dialogue > .corps > * + * { margin-top: 10px; }
 .dialogue > .pied { justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--filet-encre); }
+
+/* Registres des campagnes. Le filtre reste à portée pendant la consultation de la liste. */
+[data-registre-domaines] [hidden] { display: none; }
+[data-registre-domaines] .champ { display: block; margin-bottom: 8px; }
+[data-registre-domaines] [data-resultats] { display: grid; gap: 4px; }
+[data-fiche-domaine] .libelle-valeur { gap: 8px; align-items: baseline; }
+[data-fiche-domaine] .valeur { text-align: right; overflow-wrap: anywhere; }
+[data-fiche-domaine] .gestes { flex-wrap: wrap; }
+.echec-du-demarrage {
+  position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
+  gap: 12px; padding: 24px; text-align: center; color: var(--ivoire); background: var(--chene-nuit);
+}
+.echec-du-demarrage :is(h1, p) { margin: 0; }
+.echec-du-demarrage h1 { font: 28px "Fell", serif; color: var(--or); }

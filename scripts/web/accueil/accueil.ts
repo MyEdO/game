@@ -12,7 +12,7 @@ export interface PageDuSite { readonly dossier: string; readonly construire: str
  *  des pions et les plateaux de combat des projets. */
 export const PAGES: readonly PageDuSite[] = [
   { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', glose: 'Une bande dans les ruines : recrutez, livrez bataille, rentrez au bourg.' },
-  { dossier: 'roguelite', construire: 'projets/roguelite/construire.mjs', titre: 'Grisefosse', glose: 'Quatre aventuriers rebâtissent un hameau en ruines et partent en expédition, salle après salle.' },
+  { dossier: 'roguelite', construire: 'projets/roguelite/construire.mjs', titre: 'Lustrie', glose: 'Fondez une colonie, explorez les cités de la jungle et commercez avec les cinq ports de la côte.' },
   { dossier: 'chroniques', construire: 'projets/chroniques/construire.mjs', titre: 'Chroniques du Reikland', glose: 'La carte illustrée du Reikland, et le tour de campagne qui s’y joue.' },
   { dossier: 'ubersreik', construire: 'projets/ubersreik/construire.mjs', titre: 'Ubersreik', glose: 'La ville d’Ubersreik, ses quartiers et ses puissances : le Guet, les gangs et les cultes s’y disputent la rue.' },
   { dossier: 'atelier-pnj', construire: 'projets/atelier-pnj/construire.mjs', titre: 'Atelier des PNJ', glose: 'Créez et éditez vos PNJ, avec la fiche que calculent les règles, puis exportez-les.' },

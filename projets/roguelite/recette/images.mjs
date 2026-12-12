@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ecart } from '../../../scripts/recette/ecart.mjs';
 import {
-  CAPTURES,
+  automatiser, passer, CAPTURES,
   erreurs,
   fenetreDuCombat,
   GESTE_DU_RECIT,
@@ -63,7 +63,7 @@ await p.click('[data-a="avancer"]');
 if (await p.isVisible('#combat')) {
   await p.clock.runFor(1500); await image('combat');
   if (await p.isVisible('[data-j]')) { await p.click('[data-j]'); await image('combat-journal'); await p.click('[data-j]'); }
-  await p.click('#combat .combat-tete .cadence [data-id="preference/combat-cadence/auto"]');
+  await automatiser(p);
   for (let t = 0; t < 600 && !(await fenetreDuCombat(p)); t++) await p.clock.runFor(250);
   await image('combat-fenetre'); await p.clock.resume(); await jouerLeCombat(p);
 }
@@ -72,7 +72,7 @@ if (await p.$('.carton')) {
   // Le combat revu depuis le carton de sa salle, en source figée, jusqu'à sa bannière, sur l'horloge arrêtée.
   if (await p.$('.carton [data-a="revoir"]')) {
     await p.clock.pauseAt(await p.evaluate(() => Date.now()) + 1000);
-    await p.click('.carton [data-a="revoir"]'); await p.click('#combat [data-v="0"]'); await image('combat-issue'); await p.click(GESTE_DU_RECIT);
+    await p.click('.carton [data-a="revoir"]'); await passer(p); await image('combat-issue'); await p.click(GESTE_DU_RECIT);
     await p.clock.resume();
   }
   await p.click('.carton [data-a="fermer"]');

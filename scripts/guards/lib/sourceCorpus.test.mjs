@@ -149,9 +149,9 @@ test('`viderCorpus()` relit le disque', () => {
 
 test('la clé porte les zones EXCLUES : un corpus lu avec la passe ne répond pas à une lecture sans elle', () => {
   viderCorpus()
-  const avec = readCorpus([ROOT], { exts: ['.html'], porte: porteDeTousLesProjets })
+  const avec = readCorpus([ROOT], { exts: ['.mjs'], porte: porteDeTousLesProjets })
   assert.ok(avec.some((f) => f.rel.startsWith('projets/')), 'témoin : la passe de tous les projets lit `projets/`')
-  const sans = readCorpus([ROOT], { exts: ['.html'] })
+  const sans = readCorpus([ROOT], { exts: ['.mjs'] })
   assert.ok(sans !== avec, 'le mémo de la passe a répondu à une lecture sans passe')
   assert.deepEqual(sans.filter((f) => f.rel.startsWith('projets/')).map((f) => f.rel), [], 'sans passe, `projets/` est exclu')
 })

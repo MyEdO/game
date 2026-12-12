@@ -59,11 +59,17 @@ function races(cat: Catalogue): SectionDeLaGalerie {
   return { id: 'races', titre: 'Races de rendu', camp: 'heros', groupes: [{ titre: 'Sans carrière', pions: sansCarriere }, { titre: 'En soldat', pions: enSoldat }] };
 }
 
+/** Même modèle de carrière pour la galerie et les figurants anonymes des décors. */
+export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
+  const libelle = entreeDe('careers', id, cat)?.label ?? id;
+  return pion(id, libelle, { creature: { id: 'humain' }, carrieres: { [id]: 1 } }, cat);
+}
+
 /** Chaque carrière, au Niveau 1, sur la créature `humain`, groupée par classe. */
 function carrieres(cat: Catalogue): SectionDeLaGalerie {
   const groupes = grouper(collectionDuCatalogue('careers', cat), (c) => c.class.id).map(([classe, liste]) => ({
     titre: entreeDe('classes', classe, cat)?.label ?? classe,
-    pions: liste.map((c) => pion(c.id, c.label, { creature: { id: 'humain' }, carrieres: { [c.id]: 1 } }, cat)),
+    pions: liste.map((c) => pionDeCarriere(c.id, cat)),
   }));
   return { id: 'carrieres', titre: 'Carrières', camp: 'heros', groupes };
 }
