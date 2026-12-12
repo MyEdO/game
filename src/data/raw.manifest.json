@@ -93,12 +93,6 @@
     "ticket": "#674"
   },
   {
-    "id": "5e/combat",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Combat",
-    "ticket": "#6163"
-  },
-  {
     "id": "5e/traumatisme",
     "type": "raw.manifest",
     "label": "Atlas RAW — Traumatisme & Blessures critiques",

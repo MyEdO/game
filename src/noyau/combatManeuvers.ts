@@ -14,7 +14,7 @@ import { campOf } from '../engine/relations';
 import { elanDe, libelleDElan } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
-import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, CHAR_LABELS } from '../engine/types';
+import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type Weapon, CHAR_LABELS } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
@@ -890,19 +890,24 @@ export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats
  *  figé à la construction, que `mover` doit remporter. LDB 10 l.306 ; LDB 12 l.160 */
 function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const arme = armeDeMainPrincipale(mover, cat);
-  const teste = attackTestOf(mover, arme, 'melee', { cat });
+  const corpsACorps = (c: Combatant, weapon: Weapon) => ({
+    teste: attackTestOf(c, weapon, 'melee', { cat }),
+    ligne: {
+      combat: { kind: 'melee' as const, weapon },
+      surLaCible: baseTestModLines(c, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat),
+    },
+  });
+  const { teste, ligne } = corpsACorps(mover, armeDeMainPrincipale(mover, cat));
   const { flags, gameTime } = get();
   const bonusSlOnSuccess = talentTestSLBonus(mover, teste, (cond) => evalCondition(cond, { flags, gameTime, roundDeCombat: true, actionDuTest: 'desarmer' }, cat), cat);
   const tenue = armeADesarmer(foe, undefined, cat);
-  const sujet = attackTestOf(foe, tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat), 'melee', { cat });
-  const aT = rollFrozenOpposedAttacker(foe, sujet, DIFFICULTE_PAR_DEFAUT, 0, cat);
+  const adverse = corpsACorps(foe, tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat));
+  const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, 0, cat, adverse.ligne);
   return monoStep({
     id: idDansLaSequence(get, 'desarmer'), kind: 'desarmer', label: t('fenetre.desarmer'), actor: mover,
-    ligne: { combat: { kind: 'melee', weapon: arme }, surLaCible: baseTestModLines(mover, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat) },
-    teste, bonusSlOnSuccess, difficulty: DIFFICULTE_PAR_DEFAUT,
+    ligne, teste, bonusSlOnSuccess, difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('flux', 'desarmer-test', undefined, cat),
-    meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: sujet, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true } },
+    meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true } },
     annulable: {},
   }, cat);
 }

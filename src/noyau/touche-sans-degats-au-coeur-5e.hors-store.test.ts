@@ -35,7 +35,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { distraitDeTest } from '../engine/combattantDeTest.testkit';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import { bouclierDeFixture, SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
+import { bouclierDeFixture, qualiteDeFixture, SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
 
 const BOUCLIER = bouclierDeFixture(2);
 
@@ -491,6 +491,8 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       ['plus grand', (H, E) => { armerE(H, E); vif(E).size = 'grande'; }],
       ['sans arme', (_H, E) => { vif(E).weapons = []; }],
       ['dont l’arme est fixée à la main', (H, E) => { armerE(H, E, true); }],
+      ['dont la seule arme est montée', (H, E) => { armerE(H, E); vif(E).weapons[0].mountSide = 'proue'; }],
+      ['armé en secondaire seulement', (H, E) => { armerE(H, E); vif(E).weapons[0].hand = 'secondaire'; }],
     ])('contre un adversaire %s, l’offre se ferme', (_nom, poser) => {
       const { H: [H], E } = duel(DUEL_5E);
       apprendre(vif(H), DESARMER);
@@ -512,6 +514,25 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       expect(kinds, 'la saisie offerte, puis direction et distance à la porte').toEqual(['saisieEnLAir', 'dispersionDe', 'dispersionDe']);
       expect([vif(E).wounds.current, tient(E, lame), vif(H).modeDeTouche, elanDe(vif(H))], 'pas de Dégâts, désarmé, mode consommé, Momentum gardé').toEqual([blessures, false, undefined, 1]);
       expect(auSol()).toEqual([{ pos: arrivee, uids: [lame] }]);
+    });
+
+    it.each(['melee', 'distance'] as const)('sans parade, la cible perd aussi sa principale Défensive ou à distance (%s)', (kind) => {
+      const defensive = 'defensive-du-duel';
+      const cat = catalogueDuDuel(DUEL_5E.composition, { qualities: [qualiteDeFixture(defensive, { bonusDOpposition: true })] });
+      const { H: [H], E } = duel(cat);
+      apprendre(vif(H), DESARMER);
+      const uid = armerE(H, E);
+      const objet = vif(E).items![0];
+      objet.kind = kind;
+      if (kind === 'melee') objet.qualities = [{ id: defensive }];
+      recomputeLoadout(vif(E), cat);
+      vif(E).size = vif(H).size;
+      expect(armeDeMainPrincipale(vif(E), cat).uid).not.toBe(uid);
+      expect(offre(H, 'desarmement')?.gate.ok).toBe(true);
+      banc.getState().basculerLeModeDeTouche('desarmement');
+      frapper(H, E, coupA(4));
+      draineCascade(banc.getState, 30, dispersion, (e) => (e.kind === 'saisieEnLAir' ? 'laisser' : undefined));
+      expect([tient(E, uid), auSol().map((o) => o.uids)]).toEqual([false, [[uid]]]);
     });
 
     it('la cible perd l’arme qui a paré, pas celle de sa main principale', () => {
