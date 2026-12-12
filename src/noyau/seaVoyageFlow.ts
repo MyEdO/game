@@ -1596,23 +1596,27 @@ function accosteAujourdhui(plan: TravelPlan, sea: SeaVoyageState): boolean {
   return plan.km - Math.min(plan.km, plan.kmDone + sea.milesToday) < 1e-9;
 }
 
-/** Fin d'un pas d'horloge en mer : en voyage rapide, l'entretien des Rounds et du jour, et le scorbut au jour
- *  franchi ; jour par jour, au dernier pas du jour d'arrivée, l'entretien des jours franchis, joué à bord, et le
+/** Fin d'un pas d'horloge en mer : entretien des Rounds en rapide et en 5e, puis en rapide le jour et le scorbut au jour
+ *  franchi. En détaillé, l’entretien à bord se joue à minuit en 5e et à l’arrivée en 4e, avec le
  *  scorbut de qui ce repas mène à un multiple de `JOURS_DU_MOIS`. MDG 14 l.230 ; #4453 */
 function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number, apresLesRounds?: true): boolean {
   const jourFranchi = dayIndex(borneDuPas) > dayIndex(borneDuPas - minutes);
   const plan = get().travelPlan;
   const sea = plan?.sea;
+  const cinquieme = coeurDeLaPartie(get().catalogue) === '5e';
+  if (sea && (sea.fast || cinquieme) && minutes > 0 && !apresLesRounds
+    && jouerLEntretienDesRoundsEcoules(get, set, minutes, borneDuPas) === MAIN_RENDUE) {
+    suspendreLePasEnMer(get, set, borneDuPas, minutes, true);
+    return false;
+  }
   if (sea?.fast && minutes > 0) {
-    if (!apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes, borneDuPas) === MAIN_RENDUE) {
-      suspendreLePasEnMer(get, set, borneDuPas, minutes, true);
-      return false;
-    }
     const entretien = preparerLEntretienQuotidien(get, set, minutes);
     const steps = [...entretien.steps, ...(jourFranchi ? buildScurvySteps(get, set) : [])];
     if (steps.length
       && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', t('sv.fastTitle'))) return false;
-  } else if (plan && sea?.tempsEnMer && borneDuPas >= sea.tempsEnMer.fin && accosteAujourdhui(plan, sea)) {
+  } else if (plan && sea?.tempsEnMer && (cinquieme
+    ? jourFranchi
+    : borneDuPas >= sea.tempsEnMer.fin && accosteAujourdhui(plan, sea))) {
     const avant = joursSansFraisABord(get, set);
     const entretien = preparerLEntretienQuotidien(get, set, minutes);
     noteSeaLine(get, set, entretien.log);
@@ -1645,7 +1649,9 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
       const porteurs = porteursABord(get, set);
       const exposes = [...porteurs, ...porteursDesBetes(get, set)];
       const restantes = temps.fin - debut;
-      const avantEntretien = sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null) ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
+      // CRB 038 l.13+31. La récupération se joue à minuit, même sans maladies ni vivres suivis.
+      const bornerAuJour = coeurDeLaPartie(catalogue) === '5e' || (sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null));
+      const avantEntretien = bornerAuJour ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
       const avantEcheance = prochaineEcheance(get(), restantes);
       const avantScorbut = sea.fast ? avantLeProchainMoisSansFrais(porteurs, debut) : restantes;
       const maximum = bornerParLeCycleDeLEquipage(porteurs, debut, Math.min(restantes, avantEntretien, avantEcheance, avantScorbut), catalogue);
@@ -1971,11 +1977,8 @@ export function continueSeaDayAfterScorbut(get: Get, set: Set, doneSteps?: Casca
   if (doneSteps) noteSeaLine(get, set, lignesResolues(doneSteps));
   const sea = plan.sea;
 
-  // Horloge : à l'ARRIVÉE au port, la journée entière passe (+24 h) — l'entretien des jours franchis se joue
-  // à bord, au dernier pas (`terminerLePasEnMer`). Sinon (HALTE de nuit / activités en mer) la traversée
-  // s'arrête au crépuscule ; l'ENTRETIEN des jours franchis (rations/faim, maladies, convalescence), minuit
-  // passé en route compris, n'est jamais roulé en route (sinon la Faim s'installe avant le repas) : il se
-  // résout dans la cascade de nuit (`buildNightCascade`), APRÈS `feedFromMeal`, soins du soignant compris.
+  // Arrivée après une journée complète, sinon halte au crépuscule. La nuit de halte garde
+  // son repas avant l’entretien. Un minuit déjà franchi en navigation se joue à bord en 5e.
   const dayMinutes = accosteAujourdhui(plan, sea) ? MINUTES_PER_DAY : minutesUntilNext(get().gameTime, duskMinute(get().catalogue));
   patchSea(get, set, { tempsEnMer: { fin: get().gameTime + dayMinutes } });
   continuerLeTempsEnMer(get, set);

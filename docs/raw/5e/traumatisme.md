@@ -150,6 +150,12 @@ Le personnage qui a **perdu des Wounds** sans appliquer de **Bandage** (renvoi `
 
 Le Symptom *Infection* (un Wound non récupérable par Symptom, Endurance quotidien contre *Festering Wound* puis *Blood Rot*) vit à l'aire `maladies` (`CRB 039 l.171-173`, fiche à extraire). Le Bandage (`CRB 100 l.12`, `l.44`), le *Healing Poultice* et le *Remedy (Symptom)* (`CRB 097 l.35`, `l.37`) vivent à l'aire `equipement` (fiche à extraire).
 
+Pour le traitement d’une plaie, le CRB distingue **la cause du Symptom** et **l’efficacité du remède**. L’*Infection* due à la perte de Wounds disparaît lorsqu’elle produit une *Festering Wound* ou qu’elle est traitée. Celle qu’impose une maladie demeure jusqu’à la guérison de cette maladie (`CRB 039 l.175`).
+
+La ligne *Infection* de **EFFECT OF PRE-PREPARED CURES** donne la difficulté du Test d’Endurance (`CRB 039 l.207-213`). Un *Alchemical Remedy* ou un *Herbal Remedy* se teste à **Average (+2 SL)**, une *Quack Medicine* à **Difficult (–1 SL)**. En règle générale, un succès soulage le Symptom pendant un jour. Un *Astounding Failure* (−6 SL) fait contracter les *Galloping Trots*. Le *Remedy (Symptom)* indique une dose par jour (`CRB 097 l.37`).
+
+> « An *Infection* Symptom caused by lost Wounds is removed once it has caused a *Festering Wound*, or once you have received treatment for the infection. An *Infection* Symptom caused by a disease remains until that disease is cured. » — `CRB 039 l.175`
+
 ### Magic, Alchemy, and Healing
 
 Les **Spells** et les **Blessings** peuvent aussi soigner des Wounds, mais tous ces moyens sont **rares, chers, ou les deux** (`CRB 038 l.35`). Le passage, sous le titre **Magic, Alchemy, and Healing** (`CRB 038 l.33`), ne nomme aucun soin alchimique et ne chiffre aucun de ces soins : chacun est porté par son entrée (aires `magie`, `religion`, fiches à extraire).
@@ -159,7 +165,8 @@ Les **Spells** et les **Blessings** peuvent aussi soigner des Wounds, mais tous 
 **Sources RAW** :
 - `CRB 038 l.29-31` — **OPEN WOUNDS** : Wounds perdus sans Bandage ni soin → Average (+2 SL) Endurance en fin de journée ; échec → Symptom *Infection* jusqu'à Difficult (-1 SL) Heal, Remedy ou autre remède
 - `CRB 038 l.33-35` — **Magic, Alchemy, and Healing** : Spells et Blessings soignent des Wounds ; rares et/ou chers
-- `CRB 039 l.171-173` — Symptom *Infection* — aire `maladies`
+- `CRB 039 l.171-175` — Symptom *Infection* et retrait selon la cause — aire `maladies`
+- `CRB 039 l.205-213` — *Cures and Tonics*, efficacité des remèdes préparés contre *Infection*
 - `CRB 097 l.35`, `l.37` — *Healing Poultice* (pas d'*Infections* d'une Critical Wound traitée), *Remedy (Symptom)* — aire `equipement`
 - `CRB 100 l.12`, `l.44` — Bandage — aire `equipement`
 

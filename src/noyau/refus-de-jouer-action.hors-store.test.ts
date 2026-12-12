@@ -6,7 +6,7 @@
  * Scènes FABRIQUÉES (doctrine : jamais une scène de campagne utilisée comme fixture).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type ActionAuthoree, type SceneEntity } from './monde/scene';
 
 type Flow = ActionAuthoree['flow'];
@@ -23,7 +23,6 @@ import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import type { Combatant } from '../engine/types';
-import type { HealMode } from '../engine/healing';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
 import { texteDe } from '../engine/journal.testkit';
@@ -64,7 +63,9 @@ function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
 }
 
 /** Le patient qui porte ce que l'acte traite (`besoinDuMode`). LDB 09 l.256 ; LDB 18 */
-const PATIENTS: Record<HealMode, () => Combatant> = {
+type ActePayant = NonNullable<Extract<Effect, { type: 'medicalAid' }>['acts']>[number]['act'];
+const PATIENTS: Record<ActePayant, () => Combatant> = {
+  infection: () => heros({ infectionsDePlaie: 1 }), // CRB 038 l.31
   blessures: () => heros({ wounds: blessuresDeBase(12, 6) }),
   hemorragie: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
   traumatisme: () => heros({ traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),
@@ -76,6 +77,7 @@ const ACTES = Object.keys(PATIENTS) as (keyof typeof PATIENTS)[];
 
 describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que le verbe dit', () => {
   it.each(ACTES)('%s : soigné quand le patient en porte le besoin, refusé sinon, sans horloge ni usage', (acte) => {
+    if (acte === 'infection') banc.recomposer(catalogueDuJeu5e());
     const flow = effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: acte }] });
     poser(flow, [PATIENTS[acte]()]);
     const offerte = jouerLOffre();
@@ -85,7 +87,8 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
     banc.getState().jetLancer('soins');
     expect(estOperation(acte) ? banc.getState().pendingSurgery : banc.getState().pendingHeal?.roll, 'l’acte se joue').toBeTruthy();
 
-    const autre = ACTES[(ACTES.indexOf(acte) + 1) % ACTES.length];
+    // Le contre-exemple doit lui aussi avoir accès aux soins de son édition.
+    const autre = acte === 'blessures' ? 'hemorragie' : 'blessures';
     poser(flow, [PATIENTS[autre]()]);
     const refusee = jouerLOffre();
     expect(refusee.refus, 'un patient que l’acte ne traite pas').toBe(t('medic.acteNonPropose', { pnj: 'Sœur' }));

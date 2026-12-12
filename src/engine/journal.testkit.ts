@@ -18,6 +18,7 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   if (e === undefined) return undefined;
   switch (e.sorte) {
     case 'ligne': case 'narration': return e.texte;
+    case 'plaie': return '';
     case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'mefiance': case 'peur': case 'qualiteJugee': case 'etenduEchoue': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'consequencePerdue': return '';
     case 'chirurgie': return '';
@@ -74,6 +75,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'coup': return 'cible' in e.issue ? `${e.issue.attaquant} ${e.issue.cible}` : e.issue.attaquant;
     case 'incantation': case 'focalisation': return e.lanceur;
     case 'fiasco': return e.tirage.rangee.id;
+    case 'plaie': return e.nom;
     case 'critique': case 'critiqueDeStructure': return e.critique.rangee.id;
     case 'critiqueDeNavire': return 'marin' in e.critique ? e.critique.marin : e.critique.rangee.id;
     case 'tour': return 'compagnie' in e.fait ? e.fait.compagnie.nom : 'lieu' in e.fait ? e.fait.lieu.nom : 'route' in e.fait ? e.fait.route.map((l) => l.nom).join(' ') : '';

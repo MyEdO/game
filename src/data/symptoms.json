@@ -739,6 +739,33 @@
     }
   },
   {
+    "id": "infection-5e",
+    "type": "symptoms",
+    "label": "Infection (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "infection",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c896011f513ba614"
+        }
+      ]
+    },
+    "capabilities": {
+      "infectionDePlaie": true
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 182,
+      "note": "CRB 039 l.171-175"
+    }
+  },
+  {
     "id": "fievre-5e",
     "type": "symptoms",
     "label": "Fièvre (5e)",

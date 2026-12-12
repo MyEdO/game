@@ -86,7 +86,7 @@ export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | 
       const { lodging, food } = p.perHero[h.id];
       const chambres = new Map<ValeurDuReglage['valeur'], CouchageDeLaNuit['chambre']>(couchagesDeLaNuit(p, s.party, h.id).map((c) => [c.id, c.chambre]));
       const couchage = choix(s, h, 'couchage');
-      const motif = refusDeRecuperation(h);
+      const motif = refusDeRecuperation(h, cat);
       return {
         id: h.id,
         couchage: { ...couchage, valeurs: couchage.valeurs.map((v) => ({ ...v, chambre: chambres.get(v.valeur) ?? null })) },

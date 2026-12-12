@@ -163,8 +163,9 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
  *  dont `projeterLaBete` rejoue l'état accordé (`reposerLesEffetsActifs`), sa Chance et son Destin, et le soin de
  *  Blessures reçu depuis la rencontre (`soinRencontreUtilise`). Les Blessures courantes vivent à part (`blessures`).
  *  LDB 16 ; LDB 18 l.25, l.34, l.338 ; LDB 20 l.127-129 ; LDB 46 l.93 ; LDB 09 l.527 ; AA 09 l.13 ; CRB 070 l.27 ;
- *  #6143 ; #6145 ; #6146 ; #6159 ; #6306 */
-const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'diseaseImmunities', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise'] as const satisfies readonly (keyof Combatant)[];
+ *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; #6143 ; #6145 ; #6146 ; #6159 ; #6306 */
+const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'diseaseImmunities', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
+  'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'roundsAvantMortParCritiques', 'hemorragieFatale'] as const satisfies readonly (keyof Combatant)[];
 type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number]>>;
 
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);
@@ -174,7 +175,7 @@ const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v 
  *  une valeur. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
 export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds' | 'dead'> & CorpsDeLaBete): Possession & { nature: 'bete' } {
   if (c.dead) return p.destroyed ? p : { ...p, destroyed: true };
-  const corps = tableTotale(CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => porteUneValeur(c[k])), (k) => structuredClone(c[k])) as CorpsDeLaBete;
+  const corps = tableTotale(CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => k === 'roundsAvantMortParCritiques' ? c[k] != null : porteUneValeur(c[k])), (k) => structuredClone(c[k])) as CorpsDeLaBete;
   const blessures = c.wounds.current < c.wounds.max ? c.wounds.current : undefined;
   const { blessures: _b, corps: _c, ...reste } = p;
   const suivante: Possession & { nature: 'bete' } = {

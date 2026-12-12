@@ -1675,7 +1675,7 @@ function cloreLInterlude(get: Get, set: Set): void {
   for (const l of lines) get().ecrireAuJournal(l);
   const suite: SuiteDuReposDInterlude = structuredClone({ lots: devis.lots, testsDeGain: devis.testsDeGain, impayes: interets.impayes });
   // LDB 23 l.15-17
-  sleepParty(get, set, devis.jours, { fedDaily: true, suite: [{ verbe: 'terminerLInterlude', suite }] });
+  sleepParty(get, set, devis.jours, { fedDaily: true, travail: true, suite: [{ verbe: 'terminerLInterlude', suite }] });
 }
 
 /** ACE 12 l.15 ; CRB 048 l.19 ; ADE II 8 ; ADE3 07 l.27-29 */

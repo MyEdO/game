@@ -345,11 +345,12 @@ export const recolterSchema = nommerChamps(z.strictObject({
  *  directe. `lieu` = un lieu de la carte du projet (`LIEUX_DU_PROJET`). MDG 15 l.127-129 */
 export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type"  }, lieu: { label: "lieu" , texte: { regime: "technique"} } });
 
-/** Les actes de l'infirmerie (`HealMode`), dans l'ordre où elle les présente. */
+/** Les actes payants de l'infirmerie, dans l'ordre où elle les présente. */
 const acteDeSoinSchema = enumNomme({
   blessures: 'Soigner les Blessures', hemorragie: 'Arrêter l’Hémorragie', munition: 'Retirer une munition',
   traumatisme: 'Soigner la déchirure', chirurgie: 'Opérer', reeducation: 'Rééduquer un membre',
-} satisfies Record<HealMode, string>);
+  infection: 'Traiter une infection de plaie',
+} satisfies Record<Exclude<HealMode, 'bandage'>, string>);
 
 /** LDB 75 l.19 */
 export const medicalAidSchema = nommerChamps(z.strictObject({

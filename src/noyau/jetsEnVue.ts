@@ -9,7 +9,7 @@
  */
 import type { Jeu } from './etat';
 import { drDuSoin } from './drDuSoin';
-import { bandageSeul, type TestDeSoin } from '../engine/healing';
+import { bandageSeul, type HealMode, type TestDeSoin } from '../engine/healing';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
@@ -555,7 +555,7 @@ export type TestFixe = keyof typeof TESTS_FIXES;
 export const libelleDeTest = (cle: TestFixe, cat: Catalogue = catalogueDuProcessus()): string => TESTS_FIXES[cle].libelle(cat);
 
 /** CRB 042 l.57 */
-export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, roll: number | null = null): string => bandageSeul(test, cat, roll) ? t('heal.bandageSeul') : libelleDeTest(test, cat);
+export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, roll: number | null = null, mode?: HealMode): string => bandageSeul(test, cat, roll, mode) ? t('heal.bandageSeul') : libelleDeTest(test, cat);
 
 /** Le libellé de ligne d'un Test que nomme une règle (`TestNomme`) : sa Compétence. */
 const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>, cat: Catalogue): string => refLabel('skills', test.skill, undefined, cat);
@@ -895,7 +895,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   },
   soins: (s, cat) => {
     const p = s.pendingHeal;
-    if (p && bandageSeul(p.test, cat, p.roll)) return vue('soins', [ligne(p.healerId, libelleDuSoin(p.test, cat), null, null, {}, cat)]);
+    if (p && bandageSeul(p.test, cat, p.roll, p.mode)) return vue('soins', [ligne(p.healerId, libelleDuSoin(p.test, cat, p.roll, p.mode), null, null, {}, cat)]);
     return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { roll: p.roll, target: p.target, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)]);
   },
   chirurgie: (s, cat) => {

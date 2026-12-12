@@ -1,5 +1,8 @@
 import { elanFixe } from '../engine/elan.testkit';
-import { regle } from '../data/schemas/catalogue/catalogue';
+import { composer, regle } from '../data/schemas/catalogue/catalogue';
+import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { feedFromMeal } from '../engine/provisions';
+import { draineCascade } from './cascade.testkit';
 /**
  * Budget d'heures de voyage PAR JOUR CALENDAIRE + portes d'heure de départ + nuit forcée (#340).
  *
@@ -15,9 +18,11 @@ import { emptyScene, Scene } from './monde/scene';
 import { WorldMap } from './worldMap';
 import { maxHoursPerDay } from './travelFlow';
 import { sceneLieu } from './restFlow';
-import { campaignStart, dayIndex } from '../engine/clock';
+import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { stacks } from '../engine/conditions';
+import { COND, stacks } from '../engine/conditions';
+import { applyEffects } from './combatEffects';
+import { lesDesA } from './battleRng.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -180,4 +185,72 @@ describe('#340 — voguer de nuit (÷2 mer, MDG 15 l.76) câblé sur une règle 
     reglerLaPartie('mer-voguer-de-nuit', false);
     expect(regle('mer-voguer-de-nuit', get().catalogue)).toBe(false); // OFF → seaMilesPerDay(m, false) applique le ÷2
   });
+});
+
+// CRB 038 l.13. Un trajet de nuit n’est pas un jour passé au repos.
+it('en 5e le voyage à pied attend le jet de minuit avant les trois heures restantes', () => {
+  banc.recomposer(composer(livreDe(get().catalogue), { coeur: '5e', regles: { 'maladie-mode': 'off', 'voyage-heure-de-depart': false } }));
+  const h = hero({ wounds: blessuresDeBase(12, 3) });
+  feedFromMeal(h);
+  setup(16, [h]);
+  banc.setState({ gameTime: 23 * 60, lastUpkeepDay: 0 });
+  get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+  expect(get().gameTime).toBe(MINUTES_PER_DAY);
+  expect(get().pendingCascade?.purpose).toBe('travelDay');
+  expect(get().travelPlan).not.toBeNull();
+  expect(get().party[0].wounds.current).toBe(3);
+  banc.setState({ pendingCascade: structuredClone(get().pendingCascade), travelPlan: structuredClone(get().travelPlan) });
+  const jets = draineCascade(get, 20, () => 99);
+  expect(jets.filter((k) => k === 'recuperation')).toHaveLength(1);
+  expect(get().party[0].wounds.current).toBe(3);
+  expect(get().lastUpkeepDay).toBe(1);
+  expect(get().gameTime).toBe(MINUTES_PER_DAY + 3 * 60);
+  expect(get().travelPlan).toBeNull();
+});
+
+// CRB 042 l.53-55, CRB 038 l.13. La perte de sang précède la récupération.
+it('en route, un effet programmé puis deux Rounds rendent la main avant le seul entretien de minuit', () => {
+  const catalogue = composer(livreDe(get().catalogue), { coeur: '5e', regles: {
+    'maladie-mode': 'off', 'voyage-heure-de-depart': false, 'combat-mort-subite': 'off',
+  } });
+  banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
+  const malade = hero({ wounds: blessuresDeBase(12, 1), fate: 0, progression: '5e',
+    conditions: [{ id: COND.hemorragique, value: 1 }] });
+  const autre = hero({ id: 'autre', wounds: blessuresDeBase(12, 3) });
+  [malade, autre].forEach(feedFromMeal);
+  setup(16, [malade, autre]);
+  banc.setState({ gameTime: 23 * 60, lastUpkeepDay: 0 });
+  const suite = { kind: 'effet', effet: { type: 'setFlag', flag: 'arrivee-a-minuit' } } as const;
+  applyEffects(get, banc.setState, [{ type: 'delayedEffect', afterMinutes: 60,
+    flow: { kind: 'test', test: { characteristic: 'endurance' }, reussite: suite, echec: suite } }]);
+  get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+  expect(get().gameTime).toBe(MINUTES_PER_DAY);
+  expect(get().lastUpkeepDay).toBe(0);
+  expect(get().party[0].wounds.current).toBe(1);
+  const reprendre = () => banc.setState(structuredClone({
+    pendingCascade: get().pendingCascade, suspendedCascades: get().suspendedCascades, travelPlan: get().travelPlan,
+  }));
+  reprendre();
+  const jets: string[] = [];
+  let pertes = 0;
+  lesDesA(1, 95, () => {
+    for (let i = 0; i < 30 && get().pendingCascade; i++) {
+      const p = get().pendingCascade!;
+      if (p.participants[p.cursor]?.kind === 'hemorragieInconscient') {
+        expect(get().flags['arrivee-a-minuit']).toBe(true);
+        expect(get().lastUpkeepDay).toBe(0);
+        expect(get().party[0].wounds.current).toBe(0);
+        reprendre();
+        pertes++;
+      }
+      jets.push(...draineCascade(get, 1, () => pertes === 1 ? 10 : 95));
+    }
+  });
+  expect(jets.filter((k) => ['jetDeTestDeScene', 'hemorragieInconscient', 'recuperation'].includes(k)))
+    .toEqual(['jetDeTestDeScene', 'hemorragieInconscient', 'hemorragieInconscient', 'recuperation']);
+  expect(get().party[0].deces).toEqual({ genre: 'hemorragie' });
+  expect(get().lastUpkeepDay).toBe(1);
+  expect(get().gameTime).toBe(MINUTES_PER_DAY + 3 * 60);
+  expect(get().suspendedCascades).toHaveLength(0);
+  expect(get().travelPlan).toBeNull();
 });
