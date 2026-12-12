@@ -23,7 +23,7 @@ describe('loseWounds — les PB perdus, versés dans le puits (LDB 18 l.13, l.15
     expect(loseWounds(c, 5, null, a, 'sans')).toBe(5);
     expect(faitsDuPuits(a)).toEqual([
       { genre: 'blessures', cible: 'gunther', camp: 'groupe', valeur: -5, mitigation: 'sans' },
-      { genre: 'avantage', cible: 'gunther', camp: 'groupe', valeur: -3, total: 0 },
+      { genre: 'avantage', unite: 'avantage', cible: 'gunther', camp: 'groupe', valeur: -3, total: 0 },
     ]);
     expect(c.wounds.current).toBe(3);
     expect(c.advantage).toBe(0);
@@ -35,7 +35,7 @@ describe('loseWounds — les PB perdus, versés dans le puits (LDB 18 l.13, l.15
     expect(loseWounds(c, 5, null, a, { pa: 'ignores', be: 'deduit' })).toBe(2);
     expect(faitsDuPuits(a)).toEqual([
       { genre: 'blessures', cible: 'gunther', camp: 'groupe', valeur: -2, mitigation: { pa: 'ignores', be: 'deduit' } },
-      { genre: 'avantage', cible: 'gunther', camp: 'groupe', valeur: -2, total: 0 },
+      { genre: 'avantage', unite: 'avantage', cible: 'gunther', camp: 'groupe', valeur: -2, total: 0 },
       { genre: 'etat', cible: 'gunther', camp: 'groupe', id: 'a-terre', valeur: 1 },
     ]);
     expect(c.wounds.current).toBe(0);

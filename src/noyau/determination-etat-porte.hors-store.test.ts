@@ -20,10 +20,10 @@ import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 
+declarerLesSorties({ inconscient: [{ op: 'condition', id: { id: 'assourdi' } }] });
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-
-declarerLesSorties({ inconscient: [{ op: 'condition', id: { id: 'assourdi' } }] });
 
 /** Les Rounds que dure l'effet porteur de la fixture. */
 const DUREE = 3;

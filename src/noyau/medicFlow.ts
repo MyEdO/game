@@ -4,20 +4,15 @@
  * se ferme pas entre deux actes. Le RAW vit dans engine/healing + engine/trauma (sources uniques),
  * ici : orchestration seulement. En combat, le flux de la console reste (un acte = une Action).
  *
- * La CHIRURGIE (Test ÉTENDU, LDB 10 l.184 / 12 l.200) est « armée » sur l'infirmerie (`medic.surgery` :
- * chirurgien figé, patient verrouillé) ; chaque passe est un jet INFLUENÇABLE (`pendingSurgery` via
- * `FLOWS.chirurgie` — Chance/Pacte/Résilience comme tout jet de héros), qui inflige 1d10 PB + 1 Hémorragie
- * et cumule le DR (DrBar) à l'application (`jetValider('chirurgie')`). Le Test d'infection du patient (cible atteinte)
- * est un jet SUBI poussé en RÉVÉLATION témoin. Entre deux passes, Bander (wounds) et Hémorragie (bleed)
- * redeviennent des ACTES NORMAUX du même patient — jet complet (Chance/Résilience), sans interrompre le cumul.
+ * Le jet d’opération est influençable dans pendingSurgery. CRB 038 l.88 ; LDB 10 l.184.
  *
  * L'acte se choisit par le réglage `soins.mode` du brouillon que la transition du jeu tient (`acteDeSoin.ts`), et se
  * joue par `jetLancer('soins')`. Acte PAYANT (PNJ `medicalAid`, LDB 75 : l'aide médicale se paie à l'acte, 4-6
  * pistoles) : débit au lancer ; arrêter une opération jamais commencée rembourse.
  */
-import { avecSigne } from '../lib/avecSigne';
+import { drDuSoin } from './drDuSoin';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
-import { locationLabel } from '../engine/types';
+import { locationLabel, type Combatant } from '../engine/types';
 import type { IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
 import type { CloturesDuJet } from './rollFlowSpecs';
@@ -28,8 +23,9 @@ import { extendedTestStep } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { COND, faitsDesPoses, hasCondition, poserEtatAAuteur, releaseConditionLocks } from '../engine/conditions';
 import { entreeDeFait } from '../engine/faits';
-import { isHealable } from '../engine/healing';
-import { removeSurgicalTrauma, recoverDisabledLimb } from '../engine/trauma';
+import { exigeLeDeDeMaladresse, isHealable, maladresseDeSoin, type HealMode } from '../engine/healing';
+import { solderLesCritiques } from '../engine/suiviDesCritiques';
+import { removeSurgicalTrauma, recoverDisabledLimb, receiveMedicalAid } from '../engine/trauma';
 import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
@@ -37,7 +33,8 @@ import { touchActors } from './combatOrParty';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { refusEnCombat } from './verrousDeFiche';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
-import { cloturer, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
+import { pushDie } from './rollSeam';
+import { cloturer, revealPurpose, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
 import {
   cibleDeLOperation,
@@ -55,7 +52,7 @@ import {
 } from './acteDeSoin';
 import { porteursDuGroupe } from './monde/combatants';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import type { PendingHeal } from './pendings';
+import type { PendingHeal, PendingSurgery } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
@@ -111,20 +108,41 @@ export function plaiesNommees(s: Jeu): { uid: IdDePlaieDeLOperation; libelle: st
  *  - `kind:'reeducation'` (« Épaule luxée »/« Genou démis », LDB 18 l.120/179) : AUCUN dégât.
  *  Une Blessure critique létale ouvre le Destin du patient (`finalizeHeroDeath`) : la passe s'arrête là, et sa suite se
  *  joue à sa résolution (`reprendreLOperationApresLeDestin`). */
-function appliquerLaPasse(get: Get, set: Set): void {
-  const ps = garanti(get().pendingSurgery, 'pendingSurgery', 'passe validée');
+export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMaladresse?: number): void {
   const m = garanti(get().medic, ps.targetId, 'infirmerie de la passe');
   const sg = garanti(m.surgery, ps.targetId, 'opération de la passe');
-  const { total: cum } = extendedTestStep(sg.cumDR, { success: ps.success, sl: ps.sl }, sg.drCible, getTestPolicy(get().catalogue).coeur); // Test étendu mutualisé (LDB 12)
-  set({ pendingSurgery: null, medic: { ...m, surgery: { ...sg, cumDR: cum, last: { roll: garanti(ps.roll, ps.healerId, 'jet de la passe'), sl: ps.sl } } } });
+  // CRB 038 l.19+27+80-84+88. Le verdict final suffit, y compris à 0 DR.
+  if (sg.drCible == null) {
+    const { catalogue } = get();
+    const patient = patientDe(get(), m.patientId);
+    if (!patient || patient.dead) return fermerLOperation(get, set);
+    const log: EntreeDuJournal[] = [{
+      sorte: 'chirurgie', phase: 'operation', soignant: sg.healerName, patient: nomDe(patient), reussie: ps.success,
+    }];
+    if (ps.success) {
+      reparerLaPlaie(get, patient, sg, log);
+      log.push(...receiveMedicalAid(patient), ...releaseConditionLocks(patient, 'medicalAid', catalogue));
+    } else if (deMaladresse !== undefined) {
+      maladresseDeSoin(patient, deMaladresse, log, catalogue);
+    }
+    set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
+    return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
+  }
+  const sl = drDuSoin(ps);
+  const { total: cum } = extendedTestStep(sg.cumDR, { success: ps.success, sl }, sg.drCible, getTestPolicy(get().catalogue).coeur); // Test étendu mutualisé (LDB 12)
+  set({ pendingSurgery: null, medic: { ...m, surgery: { ...sg, cumDR: cum, last: { roll: garanti(ps.roll, ps.healerId, 'jet de la passe'), sl } } } });
   const patient = patientDe(get(), m.patientId);
   if (!patient) return fermerLOperation(get, set);
   const recovery = sg.kind === 'reeducation';
-  const verb = recovery ? t('medic.verbRecovery') : t('medic.verbSurgery');
   const harm = recovery ? 0 : battleRng().int(1, 10);
-  const log: EntreeDuJournal[] = [ligneDeTexte(t('medic.pass', { healer: sg.healerName, verb, patient: nomDe(patient), dr: avecSigne(ps.sl), cum, target: sg.drCible }))];
+  const log: EntreeDuJournal[] = [{
+    sorte: 'chirurgie', phase: 'passe', soignant: sg.healerName, patient: nomDe(patient), acte: sg.kind, dr: sl, cumul: cum, cible: sg.drCible,
+  }];
   const avant = comptePorteursDeSuite(get());
-  if (!recovery) { // LDB 10 l.184
+  if (recovery) {
+    // CRB 038 l.19+142+192
+    if (deMaladresse !== undefined) maladresseDeSoin(patient, deMaladresse, log, get().catalogue);
+  } else { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);
     const { catalogue } = get();
     const poserHemorragie = () => poserEtatAAuteur(patient, COND.hemorragique, 1, null, {}, undefined, catalogue);
@@ -149,7 +167,7 @@ function fermerLOperation(get: Get, set: Set): void {
   const m = garanti(get().medic, 'medic', 'infirmerie de l’opération fermée');
   const sg = garanti(m.surgery, m.patientId ?? undefined, 'opération fermée');
   set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
-  if (sg.last) get().ecrireAuJournal(ligneDeTexte(t('medic.interrupted', { healer: sg.healerName })));
+  if (sg.last) get().ecrireAuJournal({ sorte: 'chirurgie', phase: 'interruption', soignant: sg.healerName });
 }
 
 /** L'opération après le Round de sa passe : fermée quand le patient est mort ou absent, ou le chirurgien d'une fiche
@@ -167,27 +185,37 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const chirurgien = m.npc ? undefined : patientDe(get(), sg.healerId ?? null);
   const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient));
   if (!patient || patient.dead || chirurgienHorsDEtat) return fermerLOperation(get, set);
-  if (sg.cumDR < 0) return fermerLOperation(get, set); // CRB 076 l.113
+  if (sg.drCible == null || sg.cumDR < 0) return fermerLOperation(get, set); // CRB 076 l.113
   if (sg.cumDR < sg.drCible) return void set(touchActors(get()));
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });
   if (sg.kind === 'reeducation') {
-    const { penalty, log: recLog } = recoverDisabledLimb(patient, sg.traumaUid);
+    const { critiqueId, penalty, log: recLog } = recoverDisabledLimb(patient, sg.traumaUid);
     log.push(...recLog.map((l) => ligneDeTexte(l)));
     // `defaultUntilTime` : la même échéance à toutes les ops sans durée propre.
     if (penalty.length) {
       const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
       log.push(...applyOps(patient, penalty, {
-        idNeuf, rng: battleRng(), auteurId: null, now, defaultUntilTime: now + d10(battleRng()) * 24 * 60, catalogue,
+        idNeuf, rng: battleRng(), auteurId: null, critiqueId, now, defaultUntilTime: now + d10(battleRng()) * 24 * 60, catalogue,
         source: { kind: 'regle', id: 'blessures-critiques' },
       }));
     }
+    solderLesCritiques(patient, get().catalogue);
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   }
-  if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid).map((l) => ligneDeTexte(l)));
-  log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue)); // LDB 18
+  reparerLaPlaie(get, patient, sg, log);
   finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   openContractionCascade(get, set, patient, 'infection-mineure', 'accessible', t('medic.afterSurgery'));
+}
+
+function reparerLaPlaie(get: Get, patient: Combatant, sg: NonNullable<MedicState['surgery']>, log: EntreeDuJournal[]): void {
+  // Sans plaie, l'opération vise le premier verrou chirurgical. Une plaie
+  // sans attribution ne libère aucun pion attribué.
+  const critiqueId = sg.traumaUid
+    ? patient.traumas?.find((t) => t.uid === sg.traumaUid)?.critiqueId ?? null
+    : undefined;
+  if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid, get().catalogue).map((l) => ligneDeTexte(l)));
+  log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue, critiqueId)); // LDB 18
 }
 
 /** Le Destin du patient `heroId` qu'une passe a ouvert (LDB 17 l.29-32) : « Comment ça a pu rater ? » rejoue la suite
@@ -219,8 +247,10 @@ function operationArmee(s: EtatDesPatients & Pick<JeuDuNoyau, 'catalogue'>, p: P
   const drCible = cibleDeLOperation(s, p, kind, s.catalogue);
   return {
     kind, difficulty: p.difficulty, healerId: p.healerId, healerName: p.healerName, skill: p.skillValue, support: p.support,
-    intBonus: p.intBonus, ...(p.plaie ? { traumaUid: p.plaie } : {}), drCible, cumDR: 0,
-    stake: stakeRef('flux', HEAL_STAKE[kind], { values: { drCible } }, s.catalogue),
+    intBonus: p.intBonus, ...(p.plaie ? { traumaUid: p.plaie } : {}), cumDR: 0,
+    ...(drCible == null
+      ? { test: p.test, stake: stakeRef('flux', 'chirurgie-simple', undefined, s.catalogue) }
+      : { drCible, ...(p.test === 'soin-aux-animaux' && { test: p.test }), stake: stakeRef('flux', HEAL_STAKE[kind], { values: { drCible } }, s.catalogue) }),
   };
 }
 
@@ -278,8 +308,30 @@ export function sortiesDuMedecin(_get: Get, set: Set) {
   return { infirmerie: () => set({ medic: null }) } satisfies Partial<SortiesDeFenetre>;
 }
 
+/** CRB 038 l.19+27. Le patient porte le d10. La cascade conserve l'acte validé
+ *  et en reprend l'application une fois le dé lancé ou fixé. */
+export function ouvrirLaMaladresseDeSoin(get: Get, set: Set, soin: PendingHeal | PendingSurgery, acte: HealMode): boolean {
+  if (!exigeLeDeDeMaladresse(soin, acte, get().catalogue)) return false;
+  pushDie(set, {
+    id: `maladresse-de-soin-${soin.targetId}`, kind: 'maladresseDeSoin', actorId: soin.targetId,
+    label: t('medic.blessuresDeMaladresse'), spec: { n: 1, sides: 10 },
+    meta: { soinEnMaladresse: soin },
+  }, revealPurpose('sequence', false));
+  return true;
+}
+
 export function cloturesDuMedecin(get: Get, set: Set) {
-  return { chirurgie: () => appliquerLaPasse(get, set) } satisfies Partial<CloturesDuJet>;
+  return {
+    chirurgie: () => {
+      const ps = garanti(get().pendingSurgery, 'pendingSurgery', 'passe validée');
+      const sg = garanti(get().medic?.surgery, ps.targetId, 'opération de la passe');
+      if ((sg.drCible == null || sg.kind === 'reeducation') && ouvrirLaMaladresseDeSoin(get, set, ps, sg.kind)) {
+        set({ pendingSurgery: null });
+        return;
+      }
+      appliquerLaPasse(get, set, ps);
+    },
+  } satisfies Partial<CloturesDuJet>;
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

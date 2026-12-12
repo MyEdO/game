@@ -8,7 +8,10 @@
  * `passive: OpPassive[]` (weaponRollMod/weaponDamageMod/armourPierce/critOnRoll/testMod) pour les
  * modificateurs, `capabilities` pour les drapeaux irréductibles.
  */
-import type { Combatant, Weapon, QualityInstance, ArmourBypass, LigneDeDR } from '../types';
+import { partieDuBrasInutilisable } from '../bras';
+import { brasDeLaMain, type HitLocation } from '../localisations';
+import type { Combatant, ItemInstance, Weapon, QualityInstance, ArmourBypass, LigneDeDR } from '../types';
+import type { DefenseMode } from '../combat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
 import type { QualityCapabilities } from '../../data/schemas/defs/qualities';
@@ -144,7 +147,8 @@ function rollModSum(w: QualityCarrier | undefined, phase: RollPhase, cat: Catalo
   return n;
 }
 
-/** Ajustement de DR de la PARADE (Test opposé) : Défensive (arme du défenseur) +1, À Enroulement (arme de l'attaquant) -1. */
+/** Ajustement de DR de la PARADE (Test opposé) : passifs de parade de l'arme du défenseur (Déséquilibrée −1) et de
+ *  l'arme de l'attaquant (À Enroulement −1). */
 export function parryDRAdjust(
   defenderWeapon: QualityCarrier | undefined,
   attackerWeapon: QualityCarrier | undefined,
@@ -281,10 +285,17 @@ export function coupsRestants(porteur: Combatant, arme: Weapon, cat: Catalogue =
   return indiceDeRepetition(arme, cat) != null && weaponLoaded(porteur, arme) ? loadRegister(porteur, arme).chambered ?? 0 : 0;
 }
 
+/** La première qualité de `w` à capacité `cap`, et son Indice (1 sans Indice). */
+export function qualiteACapacite(
+  w: QualityCarrier | undefined, cap: keyof QualityCapabilities, cat: Catalogue,
+): { qualite: ResolvedQuality; indice: number } | undefined {
+  const qualite = resolveQualities(w, cat).find((x) => x.caps?.[cap]);
+  return qualite && { qualite, indice: qualite.indice ?? 1 };
+}
+
 /** Indice de Protectrice de `w` (LDB 62 l.296), 0 si la qualité est absente. */
 function indiceDeProtectrice(w: QualityCarrier | undefined, cat: Catalogue): number {
-  const r = resolveQualities(w, cat).find((x) => x.caps?.parryAP);
-  return r ? r.indice ?? 1 : 0;
+  return qualiteACapacite(w, 'parryAP', cat)?.indice ?? 0;
 }
 
 /** Protectrice (Indice) : PA conférés à TOUTES les localisations quand on OPPOSE l'attaque avec
@@ -292,6 +303,90 @@ function indiceDeProtectrice(w: QualityCarrier | undefined, cat: Catalogue): num
  *  qualité est absente des deux. */
 export function protectriceAP(parryWeapon: QualityCarrier | undefined, bouclierDuBinome: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return Math.max(indiceDeProtectrice(parryWeapon, cat), indiceDeProtectrice(bouclierDuBinome, cat));
+}
+
+/** `w` est le bouclier dont `c` a frappé (`Combatant.bouclierAFrappe`). CRB 087 l.40 */
+export const bouclierQuiAFrappe = (c: Pick<Combatant, 'bouclierAFrappe'>, w: Pick<Weapon, 'uid'>): boolean =>
+  c.bouclierAFrappe !== undefined && w.uid === c.bouclierAFrappe;
+
+/** Indice de la qualité `paDeBouclier` de `w`, 0 sans elle. CRB 087 l.32-40 */
+function indiceDeBouclier(w: QualityCarrier, cat: Catalogue): number {
+  return qualiteACapacite(w, 'paDeBouclier', cat)?.indice ?? 0;
+}
+
+/** LDB 60 l.18, l.62 */
+export function craftEncDelta(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return resolveQualities(c, cat).reduce((s, r) => s + (r.caps?.encDelta ?? 0), 0);
+}
+
+type PorteurDeBouclier = Pick<Combatant, 'weapons' | 'bouclierAFrappe' | 'items'>;
+type Bouclier = QualityCarrier & Pick<ItemInstance, 'shield'>;
+
+/** CRB 087 l.38 */
+const sangleDe = (objet: Bouclier, cat: Catalogue) =>
+  objet.shield ? qualiteACapacite(objet, 'paDeBouclier', cat)?.qualite.caps?.sangle : undefined;
+
+export const peutSeSangler = (objet: Bouclier, cat: Catalogue): boolean => !!sangleDe(objet, cat);
+
+/** CRB 087 l.38 */
+export const bouclierSangle = (c: Pick<Combatant, 'items'>, cat: Catalogue): ItemInstance | undefined =>
+  c.items?.find((i) => i.equipped && !i.inside && !i.destroyed && peutSeSangler(i, cat));
+
+/** La main secondaire avec une targe sanglée. CRB 086 l.74 ; CRB 087 l.38, l.63 */
+export function secondaireAvecSangle(bouclier: ItemInstance, objet: ItemInstance, cat: Catalogue): boolean {
+  const sangle = sangleDe(bouclier, cat);
+  return !!sangle && bouclier.shape?.id === sangle.targe.id && objet.enc + craftEncDelta(objet, cat) <= 0;
+}
+
+/** `armesDuSet` a déjà résolu les mains par `weaponHands` pour ce porteur. CRB 087 l.38 */
+export function maniementAvecSangle(c: Pick<Combatant, 'weapons' | 'items'>, bouclier: ItemInstance, cat: Catalogue): boolean {
+  const sangle = sangleDe(bouclier, cat);
+  if (!sangle || partieDuBrasInutilisable(c, 'secondaire') === 'bras') return false; // CRB 038 l.260+280
+  return c.weapons.every((w) => {
+    if (!w.hand || w.uid === bouclier.uid) return true;
+    if (w.hands === 2) return groupeDeLArme(w, cat) === sangle.groupe.id;
+    if (w.hand === 'main') return true;
+    const autre = c.items?.find((i) => i.uid === w.uid);
+    return !!autre && secondaireAvecSangle(bouclier, autre, cat);
+  });
+}
+
+interface BouclierQuiCompte {
+  arme: Weapon | ItemInstance;
+  pa: number;
+  localisations?: HitLocation[];
+}
+
+/** Un seul bouclier, le meilleur indice, à égalité celui qui couvre tout le corps. CRB 087 l.34-40 ; ZI 13 l.193 */
+export function bouclierQuiCompte(
+  c: PorteurDeBouclier, bouclierDuBinome: Weapon | undefined, cat: Catalogue = catalogueDuProcessus(),
+): BouclierQuiCompte | undefined {
+  const candidats = [...c.weapons, ...(bouclierDuBinome ? [bouclierDuBinome] : [])]
+    .filter((w) => !(c.weapons.includes(w) && bouclierQuiAFrappe(c, w)));
+  const tenu = candidats.reduce<BouclierQuiCompte | undefined>((m, arme) => {
+    const pa = indiceDeBouclier(arme, cat);
+    return pa > (m?.pa ?? 0) ? { arme, pa } : m;
+  }, undefined);
+  const arme = bouclierSangle(c, cat);
+  if (!arme || bouclierQuiAFrappe(c, arme) || !maniementAvecSangle(c, arme, cat)) return tenu;
+  const pa = indiceDeBouclier(arme, cat);
+  return pa > (tenu?.pa ?? 0) ? { arme, pa, localisations: ['tete', 'corps', brasDeLaMain('secondaire')] } : tenu;
+}
+
+/** `w` est une arme Défensive : une de ses qualités porte la capacité `bonusDOpposition`. LDB 62 l.240 ; CRB 086 l.218 */
+export function estDefensive(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return resolveQualities(w, cat).some((r) => r.caps?.bonusDOpposition);
+}
+
+/** Le bonus de DR du Test qui oppose une attaque, en mode `mode` : 1 quand une arme tenue à capacité `bonusDOpposition`
+ *  pare, ou quand un bouclier compte (`bouclierQuiCompte`) en Parade ou en Esquive ; un seul. LDB 62 l.240 ;
+ *  CRB 086 l.218-220 ; CRB 087 l.34 */
+export function bonusDOpposition(
+  defenseur: PorteurDeBouclier, mode: DefenseMode, bouclierDuBinome: Weapon | undefined, cat: Catalogue = catalogueDuProcessus(),
+): number {
+  const parArme = mode === 'parade' && defenseur.weapons.some((w) => estDefensive(w, cat));
+  const parBouclier = (mode === 'parade' || mode === 'esquive') && bouclierQuiCompte(defenseur, bouclierDuBinome, cat) !== undefined;
+  return parArme || parBouclier ? 1 : 0;
 }
 
 /** Protectrice ≥ 2 : `w` permet d'OPPOSER les projectiles tirés en Ligne de Vue (LDB 62 l.296). */

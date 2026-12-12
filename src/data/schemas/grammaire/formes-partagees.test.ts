@@ -217,10 +217,11 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
    * débranchée (spread perdu, borne rendue optionnelle) laisserait passer.
    */
   const SITES: ReadonlyArray<readonly [string, unknown, string[]?]> = [
-    // Les DEUX jeux vivent dans le même fichier (#1657 B2a) : chacun se mesure sur SON document-table,
+    // Les jeux vivent dans le même fichier (#1657 B2a) : chacun se mesure sur SON document-table,
     // une composition débranchée ne pouvant se cacher derrière le premier rencontré.
-    ['criticals.json', criticals, [docCritique('criticals-ldb-tete'), 'entries']],
-    ['criticals.json', criticals, [docCritique('criticals-aa-tete'), 'entries']],
+    ['criticals.json', versDisque(criticals), [docCritique('criticals-ldb-tete'), 'entries']],
+    ['criticals.json', versDisque(criticals), [docCritique('criticals-aa-tete'), 'entries']],
+    ['criticals.json', versDisque(criticals), [docCritique('criticals-crb-tete'), 'entries']],
     ['localisation.json', localisation],
     ['structure-criticals.json', structureCriticals],
     ['river-criticals.json', riverCriticals],

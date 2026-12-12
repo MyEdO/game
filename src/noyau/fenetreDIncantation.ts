@@ -236,7 +236,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const priere = castInfoIsPrayer(sort);
   const montre = (reglage: ReglageDu<'incantation'>): boolean => seMontre(s, reglage);
   const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
-    ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage), choisie, options });
+    ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage, cat), choisie, options });
   const zoneNonResolue = !!pc.zone && !pc.zone.center;
   const forme = pc.zone ? formeDuLancer(s, pc, effectiveSpellOf(pc, cat) ?? sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonResolue && ancreDeLaZdE(sort) === 'point';

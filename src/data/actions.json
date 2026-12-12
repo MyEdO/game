@@ -603,6 +603,31 @@
     "rendu": null
   },
   {
+    "id": "desarmer",
+    "type": "actions",
+    "label": "Désarmer",
+    "icon": "melee/au-contact",
+    "surface": "grille",
+    "gate": [
+      "desarmer-connu",
+      "action-libre-hors-frenesie",
+      "adversaire-a-desarmer"
+    ],
+    "run": "tenterDeDesarmer",
+    "coutAction": "action",
+    "maison": "« effets supplémentaires déterminés par le MJ » : aucun (#6163).",
+    "rule": {
+      "id": "desarmer",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 135,
+      "note": "LDB 10 l.306"
+    },
+    "rendu": null
+  },
+  {
     "id": "frenesie",
     "type": "actions",
     "label": "Frénésie",

@@ -1,3 +1,4 @@
+import { campOf } from '../../engine/relations';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { Jeu } from '../etat';
 import type { Scene } from '../monde/scene';
@@ -9,6 +10,7 @@ import { outnumberMod } from '../../engine/combat';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import type { LigneDeModificateur } from '../../engine/types';
 import { outnumberCountBonus } from '../../engine/combatFeatures/dispatch';
+import { bouclierQuiAFrappe } from '../../engine/qualities/dispatch';
 import { compteAuSurnombre, cranDeTaille } from '../../engine/size';
 import { isInanimate } from '../../engine/structures';
 import { distanceDeContact } from '../monde/footprint';
@@ -70,15 +72,15 @@ const cranDeLUnite = ({ membres }: UniteDeCombat, cat: Catalogue): number =>
 /** LDB 13 l.171 ; LDB 14 l.110 ; LDB 10 l.765 ; CRB 036 l.191 ; CRB 021 l.137 ; CRB 115 l.246-256 ; CRB 115 l.308 ;
  *  arbitrage #4202. */
 function surnombreDuDuel(unites: readonly UniteDeCombat[], attaquant: UniteDeCombat, cible: UniteDeCombat, cat: Catalogue): Surnombre | null {
-  if (attaquant.representant.kind === cible.representant.kind) return null;
+  if (campOf(attaquant.representant) === campOf(cible.representant)) return null;
 
   // L'attaque crée le lien de la paire évaluée ; les renforts se lisent par leurs liens déjà posés.
   const assaillants = [attaquant];
   const defenseurs = [cible];
   for (const unite of unites) {
     if (unite === attaquant || unite === cible) continue;
-    if (unite.representant.kind === attaquant.representant.kind && unitesEngagees(cible, unite)) assaillants.push(unite);
-    if (unite.representant.kind === cible.representant.kind && unitesEngagees(attaquant, unite)) defenseurs.push(unite);
+    if (campOf(unite.representant) === campOf(attaquant.representant) && unitesEngagees(cible, unite)) assaillants.push(unite);
+    if (campOf(unite.representant) === campOf(cible.representant) && unitesEngagees(attaquant, unite)) defenseurs.push(unite);
   }
   const cranDeLaCible = cranDeLUnite(cible, cat);
   const attaquants = assaillants.reduce((effectif, unite) => effectif
@@ -116,7 +118,7 @@ export function surnombreDeLAttaque(scene: Scene | null, combattants: readonly C
   const { unites, parMembre } = unitesDuSurnombre(combattants, cat, attaquant, cible);
   const offensive = parMembre.get(attaquant.id);
   const defensive = parMembre.get(cible.id);
-  if (!offensive || !defensive || offensive.representant.kind === defensive.representant.kind) return null;
+  if (!offensive || !defensive || campOf(offensive.representant) === campOf(defensive.representant)) return null;
   return encerclee(scene, unites, defensive, offensive, cat)
     ? ligneDeRegle('superiorite-numerique', 'encercle', undefined, cat)
     : surnombreDuDuel(unites, offensive, defensive, cat)?.mod ?? null;
@@ -151,22 +153,34 @@ export function effectifAuContactParmi(scene: Scene | null, combattants: readonl
   return auContactParmi(scene, combattants, cible, kind, cat).length;
 }
 
-/** Le bouclier du binôme de `c` (ZI 13 l.193) : celui que tient un allié au contact (`auContactParmi`) quand `c` tient
- *  une arme dont c'est le `bouclierDEquipe`, ou celui que `c` tient au contact d'un allié qui tient une telle arme.
- *  `undefined` hors binôme. */
-export function bouclierDuBinome(scene: Scene | null, combattants: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+/** Le bouclier du binôme de `c` et son porteur (ZI 13 l.193) : celui que tient un allié au contact (`auContactParmi`)
+ *  quand `c` tient une arme dont c'est le `bouclierDEquipe`, ou celui que `c` tient au contact d'un allié qui tient une
+ *  telle arme. `undefined` hors binôme. */
+function binomeAuBouclier(scene: Scene | null, combattants: readonly Combatant[], c: Combatant, cat: Catalogue): { arme: Weapon; porteur: Combatant } | undefined {
   if (!compteDansLeCombat(c, cat) || !c.pos) return undefined;
   const allies = alliesAuContactParmi(scene, combattants, c, cat);
   for (const arme of c.weapons) {
     const id = arme.bouclierDEquipe?.id;
-    const tenu = id && allies.flatMap((a) => a.weapons).find((w) => w.trappingId === id);
-    if (tenu) return tenu;
+    const porteur = id ? allies.find((a) => a.weapons.some((w) => w.trappingId === id)) : undefined;
+    if (porteur) return { arme: porteur.weapons.find((w) => w.trappingId === id)!, porteur };
   }
-  return c.weapons.find((b) => b.trappingId && allies.some((a) => a.weapons.some((w) => w.bouclierDEquipe?.id === b.trappingId)));
+  const tenu = c.weapons.find((b) => b.trappingId && allies.some((a) => a.weapons.some((w) => w.bouclierDEquipe?.id === b.trappingId)));
+  return tenu && { arme: tenu, porteur: c };
 }
 
-/** `bouclierDuBinome` parmi les combattants de la bataille en cours : le paramètre des défenses (`protectriceAP`,
- *  `rangedDefenseModes`) et des refus de Course et de Fuite. */
+/** Le bouclier du binôme de `c` (`binomeAuBouclier`) : le lien qui refuse Course et Fuite et que la fuite lâche. */
+export function bouclierDuBinome(scene: Scene | null, combattants: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+  return binomeAuBouclier(scene, combattants, c, cat)?.arme;
+}
+
+/** Le bouclier du binôme qui couvre `c` en défense (`bouclierQuiCompte`, `rangedDefenseModes`) : `bouclierDuBinome`, sauf
+ *  si son porteur vient d'en frapper (`bouclierQuiAFrappe`). CRB 087 l.40 */
+export function bouclierDuBinomeEnDefense(scene: Scene | null, combattants: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+  const b = binomeAuBouclier(scene, combattants, c, cat);
+  return b && !bouclierQuiAFrappe(b.porteur, b.arme) ? b.arme : undefined;
+}
+
+/** `bouclierDuBinomeEnDefense` parmi les combattants de la bataille en cours. */
 export function bouclierDuBinomeEnJeu(s: Pick<Jeu, 'scene' | 'battle'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
-  return s.battle ? bouclierDuBinome(s.scene, s.battle.combatants, c, cat) : undefined;
+  return s.battle ? bouclierDuBinomeEnDefense(s.scene, s.battle.combatants, c, cat) : undefined;
 }

@@ -6,6 +6,8 @@
  *  - un verbe appelé sans son argument omissible est jugé comme le candidat que son corps prend par défaut ;
  *  - un argument hors de tout candidat (id inconnu, combattant de l'autre camp) est refusé.
  */
+import { campOf } from '../engine/relations';
+import { campAuContact } from './monde/combatGeometry';
 import { etapeDuGenre } from './cargaison.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -32,7 +34,7 @@ import type { Scene } from './monde/scene';
  *  (`combatSlice.ts`), lu aux fonctions mêmes que lit le corps. */
 const CAS_DU_CORPS: { readonly [V in keyof VerbesDeLaBarre]?: (a: Combatant, b: BattleState, scene: Scene | null, s: JeuDuNoyau) => { omis: unknown[]; designe: unknown }[] } = {
   rechargerLArme: (a, b, _scene, s) => [{ omis: [], designe: rechargeDuTour(a, b, undefined, s.catalogue)?.arme.uid }],
-  aspergerDEau: (a, b) => [{ omis: [], designe: waterSprayCandidates(a, b.combatants.filter((c) => c.kind === a.kind))[0]?.id }],
+  aspergerDEau: (a, b, scene, s) => [{ omis: [], designe: waterSprayCandidates(a, campAuContact(scene, b, a), s.catalogue)[0]?.id }],
   faireUnBattement: (a, b, _scene, s) => [{ omis: [], designe: battementFoes(a, b, s.catalogue)[0]?.id }],
   tenterDeDistraire: (a, b, scene, s) => [{ omis: [], designe: distraireFoes(scene, a, b, s.catalogue)[0]?.id }],
   monterEnSelle: (a, b, scene, s) => [{ omis: [], designe: mountablesNear(s, b, scene, a)[0]?.id }],
@@ -47,7 +49,7 @@ const CAS_DU_CORPS: { readonly [V in keyof VerbesDeLaBarre]?: (a: Combatant, b: 
  *  combattant de l'autre camp. */
 function horsCandidat(a: Combatant, b: BattleState): GesteDuNoyau[] {
   const X = 'id-etranger';
-  const autre = b.combatants.find((c) => c.kind !== a.kind)?.id ?? X;
+  const autre = b.combatants.find((c) => campOf(c) !== campOf(a))?.id ?? X;
   const munition = (a.items ?? []).find((i) => i.kind === 'ammo')?.uid ?? X;
   const gestes: [string, unknown[]][] = [
     ['armerLAttaque', [X]], ['lancerLAttaqueDeZone', [X]], ['rechargerLArme', [X]], ['approvisionnerLArme', [X]],

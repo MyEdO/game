@@ -7,6 +7,7 @@
  * `deroute-seuil-premier-test`, `deroute-difficulte`, `deroute-seuil-fuite` ; sa coque au contact d'une coque adverse,
  * la bande est à l'abordage. MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 13 l.19 ; LDB 75 l.7
  */
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { horsDeCombatParMortSubite, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import type { Applique } from '../engine/faits';
@@ -34,10 +35,10 @@ const COMMANDEMENT = { skill: { id: 'commandement' } } as const satisfies RollRe
 const estMembre = (c: Combatant): boolean => !c.inert && !c.mountable && !isVehicle(c);
 
 /** Une perte qui compte au Test : tué, hors de combat ou réduit à 0 Blessure. MSRC 14 l.163 */
-const estUnePerte = (c: Combatant): boolean => isOutOfAction(c) || (!!c.wounds && c.wounds.current <= 0);
+const estUnePerte = (c: Combatant, cat: Catalogue): boolean => isOutOfAction(c, cat) || (!!c.wounds && c.wounds.current <= 0);
 
 /** Un abordeur tué : mort, ou mis hors de combat par la Mort subite (LDB 18 l.46 laisse ce choix au MJ). MSRC 14 l.165 */
-const estTue = (c: Combatant): boolean => c.dead === true || horsDeCombatParMortSubite(c);
+const estTue = (c: Combatant, cat: Catalogue): boolean => c.dead === true || horsDeCombatParMortSubite(c, cat);
 
 const enBataille = (battle: BattleState, ids: readonly string[] = []): Combatant[] => ids.flatMap((id) => inBattleId(battle, id) ?? []);
 
@@ -54,7 +55,7 @@ function releverLAbordage(get: Get, battle: BattleState): void {
   const { scene, catalogue: cat } = get();
   if (!scene || !battle.bandes) return;
   const { cases } = provenanceDesNavires(scene, cat);
-  const coques = battle.combatants.filter((c) => isVehicle(c) && !isOutOfAction(c));
+  const coques = battle.combatants.filter((c) => isVehicle(c) && !isOutOfAction(c, cat));
   for (const camp of Object.keys(battle.bandes) as Camp[]) {
     const bande = battle.bandes[camp]!;
     for (const c of membresDe(battle, camp)) {
@@ -78,9 +79,9 @@ function chefDe(s: Jeu, camp: Camp, aptes: Combatant[]): Combatant | undefined {
 
 /** Chaque membre encore debout la quitte en fuyant, sauf l'immunisé à la Psychologie ; rend les faits du journal.
  *  LDB 13 l.19 ; LDB 85 l.179 */
-function fuir(membres: Combatant[]): Applique {
+function fuir(membres: Combatant[], cat: Catalogue): Applique {
   const a: Applique = [];
-  for (const c of membres.filter((m) => !isOutOfAction(m) && !isPsychImmune(m))) sortirDeLaRencontre(c, 'fuite', null, a);
+  for (const c of membres.filter((m) => !isOutOfAction(m, cat) && !isPsychImmune(m))) sortirDeLaRencontre(c, 'fuite', null, a, cat);
   return a;
 }
 
@@ -91,15 +92,16 @@ function fuir(membres: Combatant[]): Applique {
 function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): EntreeDuJournal[] {
   const bande = battle.bandes![camp]!;
   const membres = membresDe(battle, camp);
-  const debout = membres.filter((c) => !isOutOfAction(c));
+  const cat = get().catalogue;
+  const debout = membres.filter((c) => !isOutOfAction(c, cat));
   if (membres.some((c) => c.exitReason === 'fuite') || debout.every((c) => isPsychImmune(c))) return [];
   const morale = moraleDe(battle, camp);
   const abordage = bande.aLAbordage ? morale.abordage : undefined;
   const abordeurs = enBataille(battle, bande.abordeurs);
-  if (abordage && abordeurs.filter(estTue).length * 100 > abordeurs.length * abordage.fuiteDesAbordeurs) return fuir(membres);
+  if (abordage && abordeurs.filter((c) => estTue(c, cat)).length * 100 > abordeurs.length * abordage.fuiteDesAbordeurs) return fuir(membres, cat);
   const effectif = bande.effectif.length;
-  if (morale.fuite !== undefined && (membres.length - debout.length) * 100 > effectif * morale.fuite) return fuir(membres);
-  const pertes = membres.filter(estUnePerte).length;
+  if (morale.fuite !== undefined && (membres.length - debout.length) * 100 > effectif * morale.fuite) return fuir(membres, cat);
+  const pertes = membres.filter((c) => estUnePerte(c, cat)).length;
   if (pertes * 100 < effectif * morale.premierTest || etapeEnAttente(get(), camp)) return [];
   const chef = chefDe(get(), camp, debout);
   if (!chef) return [];
@@ -117,7 +119,7 @@ export function peserLesBandes(get: Get, set: Set, battle: BattleState): EntreeD
   releverLAbordage(get, battle);
   return (Object.keys(battle.bandes ?? {}) as Camp[]).flatMap((camp) => {
     const bande = battle.bandes![camp]!;
-    const neuves = membresDe(battle, camp).filter((c) => estUnePerte(c) && !bande.pertes.includes(c.id));
+    const neuves = membresDe(battle, camp).filter((c) => estUnePerte(c, get().catalogue) && !bande.pertes.includes(c.id));
     if (!neuves.length) return [];
     bande.pertes.push(...neuves.map((c) => c.id));
     return peserLaBande(get, set, battle, camp);
@@ -128,14 +130,15 @@ export function peserLesBandes(get: Get, set: Set, battle: BattleState): EntreeD
 const figerLesBandes: CombatHook = {
   id: 'deroute-bandes',
   phase: 'onCombatStart',
-  run: ({ battle }) => {
+  run: ({ get, battle }) => {
+    const cat = get().catalogue;
     const bandes: NonNullable<BattleState['bandes']> = {};
-    for (const c of battle.combatants.filter((x) => estMembre(x) && !isOutOfAction(x))) {
+    for (const c of battle.combatants.filter((x) => estMembre(x) && !isOutOfAction(x, cat))) {
       const camp = campOf(c);
       if (camp === 'neutre') continue;
       const bande = (bandes[camp] ??= { effectif: [], pertes: [] });
       bande.effectif.push(c.id);
-      if (estUnePerte(c)) bande.pertes.push(c.id);
+      if (estUnePerte(c, cat)) bande.pertes.push(c.id);
     }
     battle.bandes = bandes;
   },
@@ -166,7 +169,7 @@ export const TABLES = {
       const battle = get().battle;
       const camp = step.meta?.bande;
       if (!battle || !camp || !step.result || step.result.success) return {};
-      return { applique: fuir(membresDe(battle, camp)) };
+      return { applique: fuir(membresDe(battle, camp), get().catalogue) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   crochetsDeCombat: [figerLesBandes, sortContreLaBande],

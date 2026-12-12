@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { schema as schemaCritiques } from './criticals';
 import { schema as schemaMiscast } from './miscast';
 import { CRITIQUE_DOCS } from '../../criticals';
+import { versDisque } from '../grammaire/prose';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 const messages = (r: { success: boolean; error?: { issues: { message: string }[] } }): string =>
@@ -15,11 +16,11 @@ describe('identité des documents de niche (#1667 B3a)', () => {
   it('les documents réels parsent', () => {
     const cat = catalogueDuProcessus();
     expect(messages(parserSousCatalogue(schemaMiscast, cat['miscast.json'], cat))).toBe('');
-    expect(messages(parserSousCatalogue(schemaCritiques, CRITIQUE_DOCS, catalogueDuProcessus()))).toBe('');
+    expect(messages(parserSousCatalogue(schemaCritiques, versDisque(CRITIQUE_DOCS), catalogueDuProcessus()))).toBe('');
   });
 
   it('criticals.json : deux documents au même (`jeu`, `localisation`) sont refusés, les deux ids nommés', () => {
-    const docs = structuredClone(CRITIQUE_DOCS);
+    const docs = versDisque(CRITIQUE_DOCS);
     const [premier, second] = docs;
     second.localisation = premier.localisation;
     const r = parserSousCatalogue(schemaCritiques, docs, catalogueDuProcessus());

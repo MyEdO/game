@@ -1,7 +1,7 @@
 /**
  * MANŒUVRES de combat : celles des créatures (attaques naturelles activées, LDB 85 ; `maneuvers.json`, effets en
  * GameOp), jouées par le résolveur générique `resolveManeuver`, et les Tests de Battement (LDB 10 l.103) et de
- * Distraire (LDB 10 l.364), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
+ * Distraire (LDB 10 l.364) et du Désarmer (LDB 10 l.306), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
  * `ManeuverDef.ciblage`, `range`, `blast`) ; les Dégâts et États sont la donnée (`ManeuverDef.effects`).
  *
  * Module FEUILLE : n'importe RIEN de `combatFlow`.
@@ -10,10 +10,12 @@
  * d'un défenseur tenu par un humain est l'étape `defenseDeManoeuvre`, celui d'un autre est jeté dans le résolveur.
  * `resolveManeuver` n'appelle pas `checkBattleOver` : son appelant le fait.
  */
-import { elanDe } from '../engine/elan';
+import { campOf } from '../engine/relations';
+import { elanDe, libelleDElan } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
-import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, CHAR_LABELS } from '../engine/types';
+import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type Weapon, CHAR_LABELS } from '../engine/types';
+import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
@@ -29,6 +31,8 @@ import {
   weaponSkillId,
   attackTestOf,
   defenseTestOf,
+  armeADesarmer,
+  armeDeMainPrincipale,
 } from '../engine/combat';
 import { isInanimate } from '../engine/structures';
 import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
@@ -49,7 +53,7 @@ import {
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { degatsDuProjectileContre, drDuSortContre, sortAtteint, type IncantationDuProjectile } from '../engine/magic';
+import { talentTestSLBonus, degatsDuProjectileContre, drDuSortContre, sortAtteint, type IncantationDuProjectile } from '../engine/magic';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -89,12 +93,12 @@ import {
   refusPriereImposee,
   refusSansFrappeDArme,
 } from './refusDuTour';
-import { isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
+import { engagesDe, isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
 import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
 import { getTestPolicy } from '../engine/testPolicy';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet } from '../engine/ops';
-import { spellEffectOps } from '../engine/flowCore';
+import { evalCondition, spellEffectOps } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
 import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
@@ -176,7 +180,7 @@ export function cibleDEcartDeTaille(scene: Scene | null, battle: BattleState, c:
   return battle.combatants.find(
     (t) =>
       (targetId ? t.id === targetId : true) &&
-      t.kind !== c.kind &&
+      campOf(t) !== campOf(c) &&
       !isOutOfAction(t, cat) &&
       !!t.pos &&
       !!c.pos &&
@@ -320,7 +324,7 @@ export function frappeDArmeJouable(battle: BattleState, c: Combatant, cat: Catal
  *  l'un des deux porte une arme de mêlée plus longue que Courte (sinon « au contact » ne reclasse rien).
  *  Source UNIQUE de l'éligibilité (option de la hotbar + clic). Pure. */
 export function auContactEligible(mover: Combatant, foe: Combatant): boolean {
-  if (foe.kind === mover.kind || !isEngagedWith(mover, foe)) return false;
+  if (campOf(foe) === campOf(mover) || !isEngagedWith(mover, foe)) return false;
   const longer = (c: Combatant) => longerThanShort(c.weapons.find((x) => x.type === 'melee'));
   return longer(mover) || longer(foe);
 }
@@ -366,7 +370,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     const repliTentacule = a.kind === 'tentacules' && !a.bfInclus;
     const arme = armeDesTentacules(active, a);
     if (repliTentacule && (arme?.uid == null || !active.pos ||
-        !battle.combatants.some((c) => c.kind !== active.kind && !isOutOfAction(c, cat) && c.pos))) continue;
+        !battle.combatants.some((c) => campOf(c) !== campOf(active) && !isOutOfAction(c, cat) && c.pos))) continue;
     out.push({
       id: repliTentacule && a.cle === a.def.id ? 'tentacule' : a.cle,
       kind: a.kind, label: repliTentacule && arme ? arme.label : a.def.label, icon: MANEUVER_ICON[a.kind],
@@ -478,7 +482,7 @@ function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string
 interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number }
 function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManeuverDef, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
   const mpt = sceneMetresPerTile(scene);
-  const alive = (c: Combatant) => c.kind !== attacker.kind && !isOutOfAction(c, cat) && !!c.pos;
+  const alive = (c: Combatant) => campOf(c) !== campOf(attacker) && !isOutOfAction(c, cat) && !!c.pos;
   const inPlay = (c: Combatant) => c.id !== attacker.id && !isOutOfAction(c, cat) && !!c.pos; // population SANS camp (`toutAutour`)
   const nearest = (cands: Combatant[]) => cands.reduce((p, c) => (chebyshev(attacker.pos!, p.pos!) <= chebyshev(attacker.pos!, c.pos!) ? p : c));
   if (def.ciblage === 'soi') return { affected: [], center: null };
@@ -704,6 +708,7 @@ function openManeuverDefenseCascade(
  *  pénalité d'Encombrement incluse) — la plus haute valeur ; l'Esquive seule quand il ne pare pas
  *  (`esquiveSeule`). Vit ICI (feuille) : SOURCE UNIQUE, importée par combatFlow/rollFlowSpecs sans cycle. */
 export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueDuProcessus()): 'parade' | 'esquive' {
+  if (sansEsquive(defender)) return 'parade';
   if (esquiveSeule(defender, cat)) return 'esquive';
   return defenseValue(defender, 'esquive', undefined, undefined, cat) > defenseValue(defender, 'parade', undefined, undefined, cat) ? 'esquive' : 'parade';
 }
@@ -722,18 +727,21 @@ export function feinteDeLIA(battle: Parameters<typeof spendableAdvantage>[0], at
   return competence && testValue(defender, { skill: competence }, undefined, cat) < defenseValue(defender, bestDefenseMode(defender, cat), undefined, undefined, cat) ? competence : undefined;
 }
 
-/** `defender` ne s'oppose à une Melee Attack que par l'Esquive : Bestial, ou battu. LDB 85 l.59 ; CRB 021 l.63 */
+/** `defender` ne s'oppose à une Melee Attack que par l'Esquive : Bestial, ou battu. LDB 85 l.59 ; CRB 115 l.23 ; CRB 021 l.63 */
 const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => isBestial(defender.traits, cat) || !!effetActif(defender, EFFET_BATTU);
 
-/** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack : l'Esquive seule quand il est
- *  battu, toutes sinon. CRB 021 l.63 */
-const reactionsDeMelee = (defender: Combatant): { modes?: ['esquive'] } => (effetActif(defender, EFFET_BATTU) ? { modes: ['esquive'] } : {});
+/** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack (`esquiveSeule`). LDB 85 l.59 ;
+ *  CRB 115 l.23 ; CRB 021 l.63 */
+const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<PendingDefense, 'modes'> => {
+  if (sansEsquive(defender)) return { modes: esquiveSeule(defender, cat) ? [] : ['parade'] };
+  return esquiveSeule(defender, cat) ? { modes: ['esquive'] } : {};
+};
 
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
  *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
  *  (`reactionsDeMelee`). CRB 021 l.262 ; CRB 021 l.63 */
 export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue): Pick<PendingDefense, 'mode' | 'modes' | 'substituteSkillId' | 'feinte'> =>
-  (feinte ? { mode: 'social', substituteSkillId: feinte.id, feinte: true } : { mode: bestDefenseMode(defender, cat), ...reactionsDeMelee(defender) });
+  (feinte ? { mode: 'social', substituteSkillId: feinte.id, feinte: true } : { mode: bestDefenseMode(defender, cat), ...reactionsDeMelee(defender, cat) });
 
 // ---------------------------------------------------------------------------
 // Manœuvres de TALENT liées à l'Avantage (Battement / Distraire) — LDB 10 / AA
@@ -742,7 +750,7 @@ export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefi
 /** Battement (`LDB 10 l.103` · `AA 13 l.15-17` · `LDB 13 l.114`) est-il déclarable par `attacker` contre
  *  `foe` ? Conditions mesurées ici : camp opposé et actif, `foe` armé, `sizeGap`, Engagement. */
 export function battementEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (foe.kind === attacker.kind || isOutOfAction(foe, cat)) return false;
+  if (campOf(foe) === campOf(attacker) || isOutOfAction(foe, cat)) return false;
   const foeArmed = (foe.weapons ?? []).some((w) => w.type === 'melee' || w.type === 'distance');
   return foeArmed && sizeGap(foe.size, attacker.size, cat) < 1 && isEngagedWith(attacker, foe);
 }
@@ -763,13 +771,13 @@ export function resolveBattement(get: Get, attacker: Combatant, foe: Combatant, 
   const before = groupAdvantage(cat) ? undefined : elanDe(foe);
   campSpend(get, foe, removed); // retire de la réserve du camp adverse (mode groupe) / de l'Avantage du foe (LDB)
   const n = before != null ? before - elanDe(foe) : removed;
-  return ligneDeTexte(t('manv.battement', { name: nomDe(attacker), foe: nomDe(foe), n }));
+  return ligneDeTexte(libelleDElan('battement', { name: nomDe(attacker), foe: nomDe(foe), n }, cat));
 }
 
 /** Distraire (`LDB 10 l.364` · `AA 13 l.51`) est-il déclarable par `attacker` contre `foe` ? Conditions
  *  mesurées ici : camp opposé, `foe` actif. */
 export function distraireEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return foe.kind !== attacker.kind && !isOutOfAction(foe, cat);
+  return campOf(foe) !== campOf(attacker) && !isOutOfAction(foe, cat);
 }
 
 /** Les Tests que `mover` mène pour son Distraire (`distraireDe`) : chaque Compétence de son Talent qu'il peut tester
@@ -811,6 +819,14 @@ export function distraireFoes(scene: Scene | null, mover: Combatant, battle: Bat
   const portee = distraireDe(mover, cat)?.portee;
   return battle.combatants.filter((c) => distraireEligible(mover, c, cat) && !!c.pos
     && (portee === undefined || distanceDeContact(scene, mover, c, cat) * sceneMetresPerTile(scene) <= portee));
+}
+
+/** Adversaires ÉLIGIBLES au désarmement de `c` : Engagés, pas de Taille supérieure, une arme tenue à perdre
+ *  (`armeADesarmer`) — SOURCE UNIQUE : gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.306 ;
+ *  CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
+export function adversairesADesarmer(c: Combatant, combatants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return engagesDe(c, combatants, cat).filter((f) =>
+    campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeADesarmer(f, undefined, cat));
 }
 
 /** Les alliés au contact de `c` (`alliesAuContactParmi`) qui portent comme lui le Talent qui transmet le Momentum au rang
@@ -875,8 +891,47 @@ export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats
   if (step) ouvrirLEtape(get, set, step, t('fenetre.distraire'));
 }
 
+/** L'étape du Test opposé de Corps à corps du Désarmer de `mover` contre `foe` : le Corps à corps de `foe`
+ *  figé à la construction, que `mover` doit remporter. LDB 10 l.306 ; LDB 12 l.160 */
+function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  const corpsACorps = (c: Combatant, weapon: Weapon) => ({
+    teste: attackTestOf(c, weapon, 'melee', { cat }),
+    ligne: {
+      combat: { kind: 'melee' as const, weapon },
+      surLaCible: baseTestModLines(c, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat),
+    },
+  });
+  const { teste, ligne } = corpsACorps(mover, armeDeMainPrincipale(mover, cat));
+  const { flags, gameTime } = get();
+  const bonusSlOnSuccess = talentTestSLBonus(mover, teste, (cond) => evalCondition(cond, { flags, gameTime, roundDeCombat: true, actionDuTest: 'desarmer' }, cat), cat);
+  const tenue = armeADesarmer(foe, undefined, cat);
+  const adverse = corpsACorps(foe, tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat));
+  const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, 0, cat, adverse.ligne);
+  return monoStep({
+    id: idDansLaSequence(get, 'desarmer'), kind: 'desarmer', label: t('fenetre.desarmer'), actor: mover,
+    ligne, teste, bonusSlOnSuccess, difficulty: DIFFICULTE_PAR_DEFAUT,
+    stake: stakeRef('flux', 'desarmer-test', undefined, cat),
+    meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true } },
+    annulable: {},
+  }, cat);
+}
+
+/** Ouvre le Désarmer de `mover` parmi les adversaires `candidats` (`adversairesADesarmer`) : l'étape de son Test contre le
+ *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.306 */
+export function startDesarmer(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
+  const [premier] = candidats;
+  if (!premier) return;
+  const step = candidats.length === 1 ? etapeDuDesarmer(get, mover, premier) : choiceStep({
+    id: idDansLaSequence(get, 'adversaireADesarmer'), kind: 'adversaireADesarmer', label: t('fenetre.desarmer'), actorId: mover.id,
+    options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
+    meta: { source: entiteDAction('desarmer') }, annulable: {},
+  });
+  if (step) ouvrirLEtape(get, set, step, t('fenetre.desarmer'));
+}
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement'] as const;
+export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement', 'adversaireADesarmer'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -885,6 +940,12 @@ export const TABLES = {
     adversaireADistraire: (get, _set, step, mover) => {
       const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
       const test = mover && foe && etapeDeDistraire(get, mover, foe);
+      if (test) return { insert: [test] };
+    },
+    // LDB 10 l.306
+    adversaireADesarmer: (get, _set, step, mover) => {
+      const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
+      const test = mover && foe && etapeDuDesarmer(get, mover, foe);
       if (test) return { insert: [test] };
     },
     // LDB 10 l.103 ; AA 13 l.17

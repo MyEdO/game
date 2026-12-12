@@ -16,7 +16,10 @@ import { t } from '../i18n';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { refusDepensePx } from './verrousDeFiche';
-import type { Combatant } from '../engine/types';
+import { estLigneDeDR, type Combatant } from '../engine/types';
+import { perteDeLaMainPrincipale } from '../engine/bras';
+import { penaliteDeMainSecondaire } from '../engine/combat';
+import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { nomDe } from '../engine/nom';
 
 
@@ -54,6 +57,18 @@ export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: 
  *  des achats de progression (en tête du geste, avant le moteur) et de la vue d'avancement. */
 export function refusDePx(hero: Combatant, cost: number): string | null {
   return (hero.xp ?? 0) < cost ? t('pf.notEnoughXp', { name: nomDe(hero), cost }) : null;
+}
+
+/** Le prochain DR que le héros peut racheter en mêlée. Le talent peut déjà
+ * avoir entièrement levé la pénalité. CRB 021 l.25 ; CRB 038 l.260+280 */
+export function entrainementDeLaMain(heros: Combatant, cat: Catalogue) {
+  const perte = perteDeLaMainPrincipale(heros);
+  if (!perte || heros.kind !== 'heros' || perte.reeducationMainSecondaire === 2 || regimeDesBlessures(cat).regime !== 'crb') return null;
+  const malus = penaliteDeMainSecondaire(heros, cat);
+  if (!malus || !estLigneDeDR(malus) || malus.dr >= 0) return null;
+  const cout = 100;
+  const rang: 1 | 2 = perte.reeducationMainSecondaire ? 2 : 1;
+  return { perte, rang, cout, refus: refusDePx(heros, cout) };
 }
 
 /** Refus de la prochaine Augmentation de `cible` (`what` : son libellé) : combat (`refusDepensePx`), mentor absent

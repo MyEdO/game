@@ -181,7 +181,7 @@ dictionnaire['merchantFamilies.json'].find(f => f.homonyme);`,
     const sources = {
       'src/data/a.json': '{"id":"a","lu":"oui"}',
       'src/vue.ts': `import a from './data/a.json'; export const vue = a as { id: string; lu: string };`,
-      'src/data/schemas/grammaire/valeurs.ts': `export type Variant = { when: { coeur?: string; rule?: string; equals?: boolean } };`,
+      'src/data/schemas/grammaire/valeurs.ts': `export type Variant = { when: { coeur?: string; blessures?: 'coeur' | 'aa'; rule?: string; equals?: boolean } };`,
     };
     const session = virtualProgram(sources, { resolveJsonModule: true, allowSyntheticDefaultImports: true });
     try {

@@ -31,6 +31,8 @@ export interface ItemCapabilities {
   weatherProtection?: boolean;
   /** Abri de campement (Tente, LDB 74 l.39) — annule/atténue l'Exposition d'une nuit dehors (NON gaté). */
   isShelter?: boolean;
+  /** Couchage individuel contre le froid au repos, dans le paquetage. LDB 74 l.60 ; CRB 100 l.46 */
+  couchage?: boolean;
   /** Ration de voyage (LDB 66 l.20) — consommée par l'entretien de Faim (NON gaté). */
   isRations?: boolean;
   /** Grimoire / livre de Sorts (LDB 47 l.21) — un Sort non mémorisé du Domaine peut y être lu (NON gaté). */

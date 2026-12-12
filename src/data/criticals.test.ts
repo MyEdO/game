@@ -9,7 +9,7 @@ import type { HitLocation } from '../engine/types';
  * collection ; les lignes et leur résolution sont gardées par `src/engine/critical.test.ts`.
  */
 
-const JEUX: JeuDeCritique[] = ['ldb', 'aa'];
+const JEUX: JeuDeCritique[] = ['ldb', 'aa', 'crb'];
 const FAMILLES: CritTableKey[] = ['tete', 'bras', 'corps', 'jambe'];
 
 describe('collection de documents-tables — un document par jeu × famille de Localisation', () => {
@@ -33,7 +33,7 @@ describe('collection de documents-tables — un document par jeu × famille de L
     expect(doublons).toEqual([]);
   });
 
-  it('chaque rangée porte sa provenance à l’ENTRÉE (le document, lui, n’a pas de folio)', () => {
+  it('chaque rangée porte sa provenance à l’ENTRÉE', () => {
     for (const d of CRITIQUE_DOCS) {
       for (const e of d.entries) {
         expect(e.source?.book, `${d.id}/${e.id}`).toBeTruthy();
@@ -45,6 +45,7 @@ describe('collection de documents-tables — un document par jeu × famille de L
 
 describe.each(CRITIQUE_DOCS.map((d) => [d.id, d] as const))('espace de tirage du dé de la table (%s)', (_id, doc) => {
   it('couvre les faces de son dé sans trou ni chevauchement, bandes ouvertes comprises (AA 07 l.105, l.131, l.157, l.183)', () => {
+    expect(doc.entries.filter((e) => e.min === null)).toHaveLength(doc.jeu === 'crb' ? 1 : 0);
     const bandes = tableOuverte(doc.entries);
     for (let r = 1; r <= facesDuDe(deDeLaTableTiree(doc)); r++) {
       const couvrantes = bandes.filter((e) => r >= e.min && r <= e.max).map((e) => e.id);
@@ -54,7 +55,7 @@ describe.each(CRITIQUE_DOCS.map((d) => [d.id, d] as const))('espace de tirage du
   it('exactement une entrée létale, au plafond (« 00 ») ou ouverte', () => {
     const letales = doc.entries.filter((e) => e.lethal);
     expect(letales.map((e) => e.id)).toHaveLength(1);
-    expect(letales[0].max).toBe(doc.jeu === 'aa' ? null : facesDuDe(deDeLaTableTiree(doc))); // LDB 18 ; AA 07 l.105, l.131, l.157, l.183
+    expect(letales[0].max).toBe(doc.jeu === 'ldb' ? facesDuDe(deDeLaTableTiree(doc)) : null); // LDB 18 ; AA 07 l.105, l.131, l.157, l.183
   });
 });
 

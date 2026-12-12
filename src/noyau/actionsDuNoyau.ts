@@ -84,6 +84,9 @@ export interface VerbesDeLaBarre {
   /** Distraire `foeId` (`startDistraire`) ; absent, l'adversaire se choisit parmi les éligibles (`distraireFoes`).
    *  LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199 */
   tenterDeDistraire: (foeId?: IdDeCombattant) => void;
+  /** Désarmer `foeId` (`startDesarmer`) ; absent, l'adversaire se choisit parmi les éligibles (`adversairesADesarmer`).
+   *  LDB 10 l.306 */
+  tenterDeDesarmer: (foeId?: IdDeCombattant) => void;
   /** Entrée en Frénésie d'un héros (LDB 21 l.31) : ouvrir la modale, lancer le Test de FM, Chance/Résilience, appliquer. */
   entrerEnFrenesie: () => void;
   /** Capacité SUR SOI octroyée par un trait (Métamorphose humain↔hybride de l'Enfant d'Ulric) : résout la
@@ -255,6 +258,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   designerLeCreneau: (membreId: IdDeMembre, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */
   acheterLeSort: (membreId: IdDeMembre, spellId: IdDeSort) => void;
+  /** Après perte de la main principale, rachète 1 DR en mêlée pour 100 PX. CRB 038 l.280 */
+  entrainerLaMainSecondaire: (membreId: IdDeMembre) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
   acheterLaComposante: (membreId: IdDeMembre, spellId: IdDeSort) => void;
   /** Le membre `membreId` suit son plan conseillé, PX et objets de l'étal de son lieu, jusqu'au premier refus

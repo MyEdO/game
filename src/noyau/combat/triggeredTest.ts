@@ -31,6 +31,7 @@ import type { ActiveEffect, Combatant, Difficulty, EffectSource } from '../../en
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { prendreEpreuvesDuCumul } from '../../engine/trauma';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -65,7 +66,7 @@ import { ancreDeLaCascade, pushStep, resoudreOppositionDeCascade } from '../casc
 import type { Jeu } from '../etat';
 
 
-import { entreeDOppositionFigee, rollStep, surfaceOf, bandStep, monoStep, choiceStep, pushChoice, pousseSi } from '../rollSeam';
+import { entreeDOppositionFigee, rollStep, surfaceOf, bandStep, monoStep, choiceStep, pushChoice, pousseSi, type BandLigne } from '../rollSeam';
 import { designeGaranti, rollLine } from '../ligneDeJet';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { geometrieDuBrise, effectSourcesOf, fireOwnTestFailed } from '../triggeredEffects';
@@ -90,6 +91,7 @@ import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psychology';
 import { touchActors } from '../combatOrParty';
 import { campSpend, spendableAdvantage } from './advantagePool';
 import { t } from '../../i18n';
+import { libelleDElan } from '../../engine/elan';
 import { metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } from '../bourseFlow';
 import { avecLeMontant } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -268,16 +270,17 @@ export function simpleTriggeredTestStep(
  *  (`bonusSL` — Furtif sur la Discrétion, LDB 85) est baké dans le `sl` figé, si bien que la
  *  voie cascade (`meta.opposed.aT`) et la voie inline ré-opposent à l'identique. Le producteur d'une
  *  opposition à N défenseurs l'appelle LUI-MÊME, une fois, et passe le résultat en `ctx.opposedFreeze`.
- *  Ligne montée par le MONTEUR CANONIQUE (HORS canal combat, comme le défenseur qu'il affronte) : le
- *  jet porte donc sa valeur NUE (`base`), grandeur du départage à DR égal (`LDB 12 l.160`). Le d100 est
- *  jeté sur la cible DÉJÀ composée par le monteur (`cibleDe` de sa ligne).
+ *  Le monteur canonique reçoit la même déclaration de ligne que pour le camp opposé (canal et
+ *  modificateurs de combat pour Désarmer, LDB 14 l.215). Le jet conserve la valeur nue (`base`)
+ *  du départage à DR égal (LDB 12 l.160). Le d100 est jeté sur la cible composée (`cibleDe`).
  *  Un `TestResult` n'a PAS de canal de modificateurs NOMMÉS : les composantes que `rollLine` a
  *  produites (États de l'attaquant, passifs) ne franchissent pas ce retour — une rangée d'affichage
  *  reconstruite depuis ce seul jet en réconcilierait l'écart en chip « autres » (#1153, ticket ouvert). */
 export function rollFrozenOpposedAttacker(
   attacker: Combatant, sujet: SujetDuJet, difficulty: Difficulty, bonusSL = 0, cat: Catalogue = catalogueDuProcessus(),
+  ligne: BandLigne = {},
 ): TestResult {
-  const line = rollLine({ actor: attacker, test: sujet, difficulty }, cat);
+  const line = rollLine({ ...ligne, actor: attacker, test: sujet, difficulty }, cat);
   const policy = getTestPolicy(cat);
   const r = jeterLeTest({ porteur: attacker.id, teste: designeGaranti(sujet, 'attaquant du Test opposé') }, cibleDe(line), battleRng(), undefined, policy, cat);
   return { ...bumpSL(r, bonusSL, policy), base: line.base };
@@ -460,7 +463,7 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
   const fins = echus.flatMap((e) => (e.flowAtExpiry ? [{ e, flow: e.flowAtExpiry }] : []));
   if (!fins.length) return [];
   for (const { e, flow } of fins) {
-    const opsCtx: ContexteDOps = { label: e.label, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}) };
+    const opsCtx: ContexteDOps = { label: e.label, origineDuCoup: e.origineDuCoup, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}) };
     runCombatFlow({ get, set, target: c, caster: c, label: e.label, opsCtx }, flow);
   }
   return drainPendingLog(get, set).map((e) => e.entree);
@@ -504,6 +507,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   if (lie === MAIN_RENDUE) return;
   // Les Conditions et les Tests lisent le contexte que les feuilles précédentes ont écrit (`woundsDealt`, `blessuresRecues`).
   const vivant: ExecCtx = { ...ctx, opsCtx: oc };
+  const seuils: Flow[] = [];
   executerFlow<Effect, void>(lie.flow, {
     conditions: () => conditionsDuFlow(vivant, catalogue),
     feuille: (node, reste) => {
@@ -546,11 +550,15 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
         if (steps.length) confierLaSuite(ctx.set, [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes: steps })]);
         return FIN_DU_FLOW;
       }
+      // L'op d'amputation peut avoir déclenché une épreuve de plus. La placer APRÈS
+      // le Test initial dans sa continuation, même si ce premier jet suspend le Flow.
+      if (node.effet.ops.some((op) => op.op === 'amputer')) seuils.push(...prendreEpreuvesDuCumul(unit).map((e) => e.flow));
       ctx.set(touchActors(ctx.get())); enfilerAuJournal(ctx.get, ctx.set, lines, unit.id);
       return undefined;
     },
     test: (node, reste) => {
-      resolveFlowTest(vivant, node, reste());
+      const suite = reste();
+      resolveFlowTest(vivant, node, seuils.length ? { kind: 'sequence', etapes: [...seuils, ...suite.etapes] } : suite);
       return FIN_DU_FLOW;
     },
     choix: (node, reste) => {
@@ -726,7 +734,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     // Décideur surfacé : étape de CHOIX influençable (rendue par le chemin CHOIX générique de CascadeModal),
     // routée au siège qui tient le décideur — l'hôte ne tranche ni ne dépense l'Avantage d'autrui.
     // Le coût (en libellé) est joint au « Oui » ; l'option est tranchée par `jetRegler('cascade', 'choix')`.
-    const yesLabel = avecLeMontant(cout != null ? `${node.invite} (${cout} Av)` : node.invite, prix?.montant);
+    const yesLabel = avecLeMontant(cout != null ? t('opt.auCout', { invite: node.invite, cout: libelleDElan('cout', { cout }, ctx.get().catalogue) }) : node.invite, prix?.montant);
     // Coût hors de portée : l'option reste PRÉSENTE et porte SA cause (rendue au survol/focus/tap par
     // `OptionChooser`, jamais inline) — l'applier refuse déjà la dépense, l'écran cesse de le taire.
     const abordable = choiceAffordable(ctx.get, decider, cout);
@@ -737,7 +745,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     pushStep(ctx.set, (index) => choiceStep({
       id: `choixDeclenche-${decider.id}-${index}`,
       kind: 'choixDeclenche', actorId: decider.id, icon: node.icon ?? 'interface/reflexion', label: dataLabel(node.invite),
-      options: [{ key: 'oui', label: dataLabel(yesLabel), ...(abordable ? {} : { refus: t('opt.avantageInsuffisant', { n: cout ?? 0, dispo: spendableAdvantage(ctx.get().battle, decider) }) }) }, { key: 'non', label: t('opt.renoncer') }],
+      options: [{ key: 'oui', label: dataLabel(yesLabel), ...(abordable ? {} : { refus: libelleDElan('manque', { n: cout ?? 0, dispo: spendableAdvantage(ctx.get().battle, decider) }, ctx.get().catalogue) }) }, { key: 'non', label: t('opt.renoncer') }],
       defaultChoice: 'non',
       meta: {
         choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, after, differeLaSuite: true,
@@ -832,6 +840,7 @@ export function routeTriggeredTest(
       ...(opsCtx?.source ? { source: opsCtx.source } : {}),
       ...(opsCtx?.auteurId !== undefined ? { auteurId: opsCtx.auteurId } : {}),
       ...(opsCtx?.drDIncantation !== undefined ? { drDIncantation: opsCtx.drDIncantation } : {}),
+      ...(opsCtx?.critiqueId ? { critiqueId: opsCtx.critiqueId, origineDuCoup: opsCtx.origineDuCoup, location: opsCtx.location } : {}),
     };
     openSkillTest(get, set, ft, cc, flow.reussite, flow.echec, { actorId: target.id, noOwnTestFailed: opsCtx?.noReentryOwnTestFailed, subi });
     return;

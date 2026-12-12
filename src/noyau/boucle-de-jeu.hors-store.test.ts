@@ -64,7 +64,7 @@ import {
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { offresDeLActif } from './actionRegistry';
 import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeDuGenre, marchanderChezLeMarchand, validerLeMarchandage } from './cargaison.testkit';
@@ -485,7 +485,7 @@ describe('Boucle de jeu (store)', () => {
       hit: false, attackerRoll: 50, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false,
       attackerDetail: { label: 'CC', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 50, success: verdictFixe(false), sl: drFixe(-1) },
       defenderDetail: { label: 'Parade', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 33, success: verdictFixe(false), sl: drFixe(0) },
-      issue: TOUCHE_DE_TEST,
+      issue: MANQUE_DE_TEST,
      
     } as any;
     banc.setState({

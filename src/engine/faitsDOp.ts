@@ -224,7 +224,8 @@ interface TableDeLOp { tableId: string; mod: number; enjeu: CatalogStake }
 /**
  * DÉ QU'UNE OP DEMANDE À LA PORTE (#1508) — ce que le moteur FABRIQUE pour que la couche `noyau`
  * OUVRE : quels dés (`spec`), sous quelle clé les reverser (`cle`, cf. `cleDeDe`), ce qu'ils décident
- * (`libelle`) et dans quelle unité se lit leur total (`unite` — « m », affichage pur).
+ * (`libelle`), dans quelle unité se lit leur total (`unite` — « m », affichage pur), et si l'auteur de l'effet le pose
+ * plutôt que la cible ne le subit (`posee`).
  *
  * C'est la même forme qu'une déclaration d'étape à dé nu (`noyau/rollSeam.DieStepSpec`) privée de ce
  * que seul l'applier sait (le porteur, la séquence d'accueil) : le moteur ne connaît ni sièges ni
@@ -236,6 +237,7 @@ export interface DemandeDe {
   libelle: PlayerText;
   unite?: string;
   table?: TableDeLOp;
+  posee?: true;
 }
 
 /**
@@ -262,6 +264,7 @@ export interface DeDeclare<C extends string = string> {
   libelle: PlayerText;
   unite?: string;
   table?: TableDeLOp;
+  posee?: true;
 }
 
 /** LDB 15 l.80 */
@@ -335,12 +338,12 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   },
   // #4202
   zone: (o): DeDeclare<ChampsDOp['zone']>[] => (typeof o.durationRounds === 'object' && 'dice' in o.durationRounds
-    ? [{ champ: 'duree' as const, spec: o.durationRounds.dice, libelle: t('op.zone.deDuree'), unite: 'Rounds' }]
+    ? [{ champ: 'duree' as const, spec: o.durationRounds.dice, libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true as const }]
     : []),
   // Middenheim 04 p.115
   scheduleRespawn: (o): DeDeclare<ChampsDOp['scheduleRespawn']>[] => [
-    ...(typeof o.delayDays === 'object' && 'dice' in o.delayDays ? [{ champ: 'delai' as const, spec: o.delayDays.dice, libelle: t('op.reconstitution.deDelai'), unite: 'jours' }] : []),
-    ...(typeof o.count === 'object' && 'dice' in o.count ? [{ champ: 'nombre' as const, spec: o.count.dice, libelle: t('op.reconstitution.deNombre') }] : []),
+    ...(typeof o.delayDays === 'object' && 'dice' in o.delayDays ? [{ champ: 'delai' as const, spec: o.delayDays.dice, libelle: t('op.reconstitution.deDelai'), unite: 'jours', posee: true as const }] : []),
+    ...(typeof o.count === 'object' && 'dice' in o.count ? [{ champ: 'nombre' as const, spec: o.count.dice, libelle: t('op.reconstitution.deNombre'), posee: true as const }] : []),
   ],
   rollThreshold: (o): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: t('op.rollThreshold.de', { faces: o.sides }) }],
   rollTable: (o, _target, ctx) => {
@@ -418,5 +421,5 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx): DeDecl
  */
 export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: OpsCtx): DemandeDe[] {
   return ops.flatMap((o, rang) => desDeclaresDe(o, target, ctx)
-    .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}), ...(d.table ? { table: d.table } : {}) })));
+    .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}), ...(d.table ? { table: d.table } : {}), ...(d.posee ? { posee: d.posee } : {}) })));
 }

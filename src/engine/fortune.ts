@@ -37,7 +37,7 @@ export function restoreFortune(party: Combatant[], cat: Catalogue = catalogueDuP
 }
 
 /** Sauvetage par le Destin (LDB 17 l.29) : sur le coup qui porte (`hit`) ou sur une mort lente (`slow`). */
-export type FateSaveSource = 'hit' | 'slow';
+export type FateSaveSource = 'hit' | 'slow' | 'immediate';
 
 /** Option du sacrifice : `survivre` LDB 17 l.31, `eviter` LDB 17 l.32. */
 export type FateSaveOption = 'survivre' | 'eviter';
@@ -57,6 +57,7 @@ export const entiteDeLaCause = (cause: CauseDuDeces): EffectSource | undefined =
 export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.dead) return;
   basculerHorsDeCombat(c, auteur, () => { c.dead = true; }, cat);
+  delete c.hemorragieFatale;
   c.deces = cause;
   const entite = entiteDeLaCause(cause);
   a.push(entreeDeFait(c, { genre: 'mort', cible: c.id, camp: campOf(c), cause: cause.genre, valeur: -1 }, entite && { entite }));
@@ -74,6 +75,8 @@ export function survivreParLeDestin(
   if (c.dead) return false;
   const sacrifice = varierLaReserve(c, 'fate', -1);
   if (!sacrifice) return false;
+  delete c.hemorragieFatale;
+  delete c.roundsAvantMortParCritiques;
   a.push(entreeDeFait(c, sacrifice));
   const sortieDuSaignement: Applique = [];
   for (const f of faitsDesPoses(c, [COND.hemorragique], () => purgerEtats(c, (x) => x.id === COND.hemorragique, sortieDuSaignement, cat))) a.push(entreeDeFait(c, f));

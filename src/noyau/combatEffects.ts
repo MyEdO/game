@@ -95,7 +95,7 @@ import {
 import { harvestProfileFor, harvestSizeOf, harvestYield, testsDeRecolte } from '../engine/harvest';
 import { applySummon } from './summonFlow';
 import { contractDiseaseOnce, exposerALaMaladie, applyContraction } from '../engine/disease';
-import { HEAL_SKILL } from '../engine/healing';
+import { HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
 import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import {
@@ -215,7 +215,7 @@ import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCasca
 import { premierOffert, sorteSemee } from '../data/schemas/catalogue/semences';
 import { designeGaranti, sujetDeLaVoie } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
-import { loseWounds, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
+import { inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -799,31 +799,18 @@ function refuserSiNonRebatissable(ctx: OpsCtx): void {
   if (ctx.onOpposingAdvantage && !ctx.caster) throw new Error('#1508 — `onOpposingAdvantage` porté sans porteur `caster` : la reprise ne saurait pas le rebâtir.');
 }
 
-/**
- * OUVRE à la porte UN dé demandé par des ops (#1508) — étape à DÉ NU appendue à la séquence en vol,
- * possédée par la CIBLE (une magnitude SUBIE se joue au siège de qui la subit), posable sous
- * « Dés fixés » comme n'importe quelle table. L'applier `operationsDe` enchaîne le dé suivant, ou applique.
- *
- * UN dé à la fois, et c'est la doctrine du slot : une conséquence à dé s'APPEND à la cascade qui la
- * produit (`pushDie`), jamais une fenêtre neuve ni une grappe mintée d'avance — le dé suivant peut
- * dépendre de ce que le précédent a posé.
- *
- * IDENTITÉ de la grappe : l'ID de sa PREMIÈRE étape, que `pushDie` rend unique par l'index d'append.
- * Le premier dé n'écrit donc AUCUN `opsDeGroupe` (il est son propre groupe, `groupeDe` ci-dessous) ; les
- * suivants portent celui-là. Deux grappes ouvertes sur le même acteur au même instant de jeu restent
- * ainsi distinctes, et chaque dé montré est celui que sa propre feuille applique.
- *
- * CONTEXTE : porté (`porterOpsCtx`), rebâti à la reprise (`ctxRepris`). La partition est TOTALE au type
- * (`engine/ops`), donc rien ne se perd en silence.
- */
+/** OUVRE à la porte UN dé demandé par les ops de `cible`, au porteur qui le jette : l'auteur de l'effet pour un dé posé
+ *  (`DemandeDe.posee`), la cible sinon. #1508 ; `.claude/rules/moteur-et-flux.md` */
 function ouvrirDesDOps(set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx, demande: DemandeDe, groupe?: string): void {
+  const porteur = demande.posee ? ctx.caster ?? cible : cible;
   const spec = {
     id: `operationsDe-${cible.id}-${demande.cle}`,
     kind: 'operationsDe',
     label: demande.libelle,
-    actorId: cible.id,
+    actorId: porteur.id,
     meta: {
       differeLaSuite: true,
+      ...(porteur.id !== cible.id ? { choiceTargetId: cible.id } : {}),
       operationsDe: ops,
       opsDeCle: demande.cle,
       ...(groupe ? { opsDeGroupe: groupe } : {}),
@@ -2165,13 +2152,15 @@ function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<
   const cat = catalogueDu(s);
   if (!peutTenter(npc, {}, cat)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }, cat) };
   if (!possesses(npc, { id: HEAL_SKILL }, cat)) return { refus: t('eff.medecinSansCompetenceDeSoin', { name: nomDe(npc) }) };
-  const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act))
+  const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act, cat))
     .map(({ act, montant }) => ({ act, ...(montant ? { montant: prixHorsChoix(s, { montant, payeur: e.portee ?? 'groupe' }).montant } : {}) }));
   if (!acts.length) return { refus: t('eff.medecinSansActe', { name: nomDe(npc) }) };
   return {
     id: e.entityId.id,
     label: nomDe(npc),
     skill: { id: HEAL_SKILL, value: testValue(npc, { skill: { id: HEAL_SKILL } }, undefined, cat) },
+    ...(possesses(npc, { id: SOIN_AUX_ANIMAUX }, cat)
+      ? { soinAnimal: testValue(npc, { skill: { id: SOIN_AUX_ANIMAUX } }, undefined, cat) } : {}),
     intBonus: bonus(effectiveChar(npc, 'intelligence', cat)),
     acts,
     ...(e.portee ? { portee: e.portee } : {}),
@@ -2664,25 +2653,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'inflictHunger', days: 1, target: 'groupe' }),
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
     apply: (e, env) => {
-      // Faim (LDB 18 l.337-343) posée par l'auteur (siège, cachot, traversée sans vivres) : `days`
-      // échecs de Test de Faim encaissés d'affilée, via la fonction PURE `applyFaimTest` (1ᵉʳ → −10 F/E ;
-      // 2ᵉ+ → −10 autres + 1d10 Dégâts ignorant les PA, min 1). Réutilise le moteur des provisions.
+      // Échecs imposés par l'aventure. LDB 18 l.340-342, CRB 037 l.65-67
       const heroes = env.targets(e.target ?? 'groupe', e.heroId);
-      const n = Math.max(1, e.days ?? 1);
+      const echecs = Math.max(1, e.days ?? 1);
       const lines: EntreeDuJournal[] = [];
+      const cat = env.get().catalogue;
       for (const c of heroes) {
-        c.hunger = c.hunger ?? { days: 0, tests: 0, failures: 0 };
-        c.hunger.days += n;
-        const be = Math.floor(effectiveChar(c, 'endurance', env.get().catalogue) / 10);
-        let damage = 0;
-        for (let i = 0; i < n; i++) {
-          const r = applyFaimTest(c, false, be, battleRng());
-          lines.push(...r.log);
-          damage += r.damage;
-        }
-        const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences, { pa: 'ignores', be: 'deduit' }, env.get().catalogue);
-        lines.push(...consequences);
+        const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
+        lines.push(...applyFaimTest(c, { echecs }, be, battleRng(), cat).log);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
     },
@@ -2692,22 +2670,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'inflictThirst', days: 1, target: 'groupe' }),
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
     apply: (e, env) => {
-      // Soif (LDB 18 l.340, miroir de la Faim) posée par l'auteur — via la fonction PURE partagée
-      // `applySoifTest` (1ᵉʳ → −10 Int/FM/Soc ; 2ᵉ+ → −10 autres + 1d10 Dégâts ignorant les PA, min 1).
+      // Échecs imposés par l'aventure. LDB 18 l.340-342, CRB 037 l.65-67
       const heroes = env.targets(e.target ?? 'groupe', e.heroId);
-      const n = Math.max(1, e.days ?? 1);
+      const echecs = Math.max(1, e.days ?? 1);
       const lines: EntreeDuJournal[] = [];
+      const cat = env.get().catalogue;
       for (const c of heroes) {
-        const be = Math.floor(effectiveChar(c, 'endurance', env.get().catalogue) / 10);
-        let damage = 0;
-        for (let i = 0; i < n; i++) {
-          const r = applySoifTest(c, false, be, battleRng());
-          lines.push(...r.log);
-          damage += r.damage;
-        }
-        const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences, { pa: 'ignores', be: 'deduit' }, env.get().catalogue);
-        lines.push(...consequences);
+        const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
+        lines.push(...applySoifTest(c, { echecs }, be, battleRng(), cat).log);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
     },
@@ -3119,7 +3089,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const cat = catalogueDu(ctx);
       if (!npc) return [{ level: 'error', message: `Soins payants → le PNJ « ${e.entityId.id} » n'a aucune fiche (ni réf de bestiaire, ni profil, ni preset)` }];
       if (!possesses(npc, { id: HEAL_SKILL }, cat)) return [{ level: 'error', message: `Soins payants → le PNJ « ${e.entityId.id} » ne possède pas la Compétence Guérison` }];
-      return (e.acts ?? []).filter((a) => !pratiqueLActe(npc, a.act)).map((a) => ({ level: 'error', message: `Soins payants → le PNJ « ${e.entityId.id} » ne pratique pas l'acte « ${a.act} » (Talent Chirurgie)` }));
+      return (e.acts ?? []).filter((a) => !pratiqueLActe(npc, a.act, cat)).map((a) => ({ level: 'error', message: `Soins payants → le PNJ « ${e.entityId.id} » ne pratique pas l'acte « ${a.act} » (Talent Chirurgie)` }));
     },
   },
   castSpell: {
@@ -3369,9 +3339,10 @@ export const TABLES = {
      * Les dés déjà tombés se relisent sur les ÉTAPES SŒURS de la séquence (même grappe) : rien n'est
      * recopié dans le `meta`, donc rien ne peut diverger de ce que la fenêtre a montré.
      */
-    operationsDe: (get, set, step, hero, sctx) => {
+    operationsDe: (get, set, step, porteur, sctx) => {
       const ops = opsDeLEtape(step);
       if (!ops || (!step.de?.result && !step.table?.result)) return;
+      const hero = step.meta?.choiceTargetId ? porteurParId(get(), step.meta.choiceTargetId) : porteur;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
       if (!hero) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });

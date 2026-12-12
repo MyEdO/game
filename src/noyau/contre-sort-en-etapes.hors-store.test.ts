@@ -126,7 +126,7 @@ describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
       ['soutenu', t('valeur.declaration.soutenu'), t('cs.refus.sansPartenaire')],
       ['passer', t('valeur.declaration.passer'), null],
     ]);
-    expect(libelleDuGeste({ verbe: 'jetValider', flux: 'cascade' }, g()), 'le geste de validation dit « Déclarer »').toBe('Déclarer');
+    expect(libelleDuGeste({ verbe: 'jetValider', flux: 'cascade' }, g().catalogue, g()), 'le geste de validation dit « Déclarer »').toBe('Déclarer');
     expect(genres(), 'aucune bande avant la déclaration').toEqual(['incantation', 'declaration-de-contre-sort']);
   });
 

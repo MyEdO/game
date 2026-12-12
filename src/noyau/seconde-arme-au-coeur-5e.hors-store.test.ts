@@ -13,7 +13,7 @@ import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import type { Combatant, Main, Weapon } from '../engine/types';
 import { catalogueDuBanc, JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
@@ -55,7 +55,7 @@ const combattant = (id: string, kind: Combatant['kind'], x: number, over: Partia
 
 const touche = (over: Partial<AttackResult> = {}): AttackResult => ({
   hit: true, attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: 0, location: 'corps',
-  attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, defenderDetail: { roll: 80, target: 30, success: false, sl: -5, mode: 'parade' }, issue: TOUCHE_DE_TEST, ...over,
+  attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, defenderDetail: { roll: 80, target: 30, success: false, sl: -5, mode: 'parade' }, issue: issueDuCoupDeTest(over.hit ?? true), ...over,
 } as unknown as AttackResult);
 const rate = (): AttackResult => touche({
   hit: false, attackerRoll: 90, netSL: -5, advantageTo: 'defenseur',

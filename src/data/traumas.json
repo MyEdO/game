@@ -283,6 +283,9 @@
   {
     "id": "orteil-ampute",
     "type": "traumas",
+    "effetCrb": {
+      "atteinte": "orteils"
+    },
     "label": "Orteil(s) amputé(s)",
     "cumul": {
       "portee": "localisation",
@@ -313,6 +316,16 @@
   {
     "id": "membre-inferieur-ampute",
     "type": "traumas",
+    "effetCrb": {
+      "atteinte": "pied",
+      "ops": [
+        {
+          "op": "moveScale",
+          "num": 1,
+          "den": 2
+        }
+      ]
+    },
     "label": "Membre inférieur amputé",
     "ops": [
       {
@@ -349,6 +362,10 @@
   {
     "id": "doigt-ampute",
     "type": "traumas",
+    "effetCrb": {
+      "atteinte": "doigts",
+      "seuilEscalade": 5
+    },
     "label": "Doigts amputés",
     "cumul": {
       "portee": "localisation",
@@ -375,6 +392,15 @@
   {
     "id": "main-bras-ampute",
     "type": "traumas",
+    "effetCrb": {
+      "atteinte": "main",
+      "ops": [
+        {
+          "op": "maxWeaponHands",
+          "hands": 1
+        }
+      ]
+    },
     "label": "Main/bras amputé",
     "ops": [
       {
@@ -399,6 +425,9 @@
   {
     "id": "langue-amputee",
     "type": "traumas",
+    "effetCrb": {
+      "atteinte": "parole"
+    },
     "label": "Langue amputée",
     "ops": [
       {
@@ -420,6 +449,9 @@
   {
     "id": "nez-ampute",
     "type": "traumas",
+    "effetCrb": {
+      "atteinte": "nez"
+    },
     "label": "Nez amputé",
     "ops": [
       {
@@ -445,6 +477,9 @@
   {
     "id": "oeil-perdu",
     "type": "traumas",
+    "effetCrb": {
+      "atteinte": "yeux"
+    },
     "label": "Œil perdu",
     "ops": [
       {
@@ -491,6 +526,9 @@
   {
     "id": "oreille-perdue",
     "type": "traumas",
+    "effetCrb": {
+      "atteinte": "oreilles"
+    },
     "label": "Oreille perdue",
     "ops": [
       {
@@ -533,6 +571,9 @@
   {
     "id": "dents-perdues",
     "type": "traumas",
+    "effetCrb": {
+      "atteinte": "dents"
+    },
     "label": "Dents perdues",
     "cumul": {
       "portee": "porteur",
@@ -632,6 +673,7 @@
   {
     "id": "perte-auditive-partielle",
     "type": "traumas",
+    "effetCrb": {},
     "label": "Perte auditive partielle",
     "ops": [
       {
@@ -653,6 +695,9 @@
   {
     "id": "cicatrice-spectaculaire",
     "type": "traumas",
+    "effetCrb": {
+      "atteinte": "cicatrice"
+    },
     "label": "Cicatrice impressionnante",
     "cosmetic": true,
     "passiveKind": "intrinseque",

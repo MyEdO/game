@@ -7,7 +7,12 @@ import type { GameOp } from './ops';
 
 type PoseDeSortie = Extract<GameOp, { op: 'condition' }>;
 
-/** Pose, pour chaque test du fichier, les sorties `sorties` (id d'État → poses) et elles seules. */
+/** Déclarer avant le `beforeEach` qui ouvre le banc : la composition y projette les variantes.
+ * Toutes héritent de la seule sortie de la fixture, quelle que soit la règle active. */
 export function declarerLesSorties(sorties: Readonly<Record<string, readonly PoseDeSortie[]>>): void {
-  poserLeDataset('etats', (livre) => livre.map(({ aLaSortie: _, ...e }) => (sorties[e.id] ? { ...e, aLaSortie: [...sorties[e.id]] } : e)));
+  poserLeDataset('etats', (livre) => livre.map(({ aLaSortie: _, variants, ...e }) => ({
+    ...e,
+    ...(variants && { variants: variants.map(({ aLaSortie: _sortie, ...variante }) => variante) }),
+    ...(sorties[e.id] && { aLaSortie: [...sorties[e.id]] }),
+  })));
 }

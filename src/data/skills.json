@@ -73,6 +73,7 @@
   {
     "id": "athletisme",
     "type": "skills",
+    "sollicitation": "appuis",
     "label": "Athlétisme",
     "characteristic": "agilite",
     "acces": "base",
@@ -100,6 +101,7 @@
   {
     "id": "charme",
     "type": "skills",
+    "sollicitation": "attrait",
     "label": "Charme",
     "characteristic": "sociabilite",
     "acces": "base",
@@ -507,6 +509,7 @@
   {
     "id": "escalade",
     "type": "skills",
+    "sollicitation": "priseDouble",
     "label": "Escalade",
     "characteristic": "force",
     "acces": "base",
@@ -534,6 +537,7 @@
   {
     "id": "esquive",
     "type": "skills",
+    "sollicitation": "appuisIndispensables",
     "label": "Esquive",
     "characteristic": "agilite",
     "acces": "base",
@@ -607,6 +611,7 @@
   {
     "id": "intimidation",
     "type": "skills",
+    "sollicitation": "menace",
     "label": "Intimidation",
     "characteristic": "force",
     "acces": "base",
@@ -654,6 +659,7 @@
   {
     "id": "langue",
     "type": "skills",
+    "sollicitation": "parole",
     "label": "Langue",
     "characteristic": "intelligence",
     "acces": "avancee",

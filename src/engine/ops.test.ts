@@ -760,7 +760,7 @@ describe('applyOps — opérations unitaires', () => {
     const journal = applyOps(c, [{ op: 'reduceToZero' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(journal.map((e) => e.sorte === 'fait' && e.fait)).toEqual([
       { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -10 },
-      { genre: 'avantage', cible: 'h', camp: 'groupe', valeur: -3, total: 0 },
+      { genre: 'avantage', unite: 'avantage', cible: 'h', camp: 'groupe', valeur: -3, total: 0 },
       { genre: 'etat', cible: 'h', camp: 'groupe', id: 'a-terre', valeur: 1 },
     ]);
     expect(c.wounds.current).toBe(0);

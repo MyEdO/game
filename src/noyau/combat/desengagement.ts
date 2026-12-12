@@ -5,6 +5,7 @@
  * jamais le store ; ils importent du noyau `combat/advantagePool`, `combat/surnombre`, `mount` et `refusDuTour`.
  */
 import { elanDe, regleDElanJoue } from '../../engine/elan';
+import { campOf } from '../../engine/relations';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -45,7 +46,7 @@ export function adversaireDeReference(ctx: CtxDeDesengagement, cat: Catalogue): 
 
 /** `foe` est-il Engagé avec un allié de l'acteur qui couvre sa retraite (`couvreLeDesengagement`). CRB 021 l.228 */
 function retraiteCouverte({ active, battle }: CtxDeDesengagement, foe: Combatant, cat: Catalogue): boolean {
-  return battle.combatants.some((c) => c.id !== active.id && c.kind === active.kind && !isOutOfAction(c, cat) && isEngagedWith(c, foe, cat) && couvreLeDesengagement(c, cat));
+  return battle.combatants.some((c) => c.id !== active.id && campOf(c) === campOf(active) && !isOutOfAction(c, cat) && isEngagedWith(c, foe, cat) && couvreLeDesengagement(c, cat));
 }
 
 /** La voie du départ libre de l'acteur : il quitte chacun de ses Engagés sans se Désengager (`departSansDesengagement`), ou

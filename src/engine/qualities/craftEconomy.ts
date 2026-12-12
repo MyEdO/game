@@ -31,11 +31,6 @@ export function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualitie
   return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
 }
 
-/** LDB 60 l.18, l.62 */
-export function craftEncDelta(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return resolveQualities(c, cat).reduce((s, r) => s + (r.caps?.encDelta ?? 0), 0);
-}
-
 /** LDB 60 l.11, l.36-38, l.42-44 */
 export function shiftAvailability(
   base: Availability,

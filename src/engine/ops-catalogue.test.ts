@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  AUX_ARMES_DE_TEST,
+  catalogueDeTest,
+  idDeFixtureSousCatalogue,
+  REGLES_DES_FLUX,
+  type LivreDeTest,
+} from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresPosees, effectiveChar } from './characteristics';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
@@ -39,6 +45,7 @@ function catalogue(variante: boolean, ambiant = false): Catalogue {
       type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', ref: 'AA 10 l.134',
       group: 'Combat', kind: 'flag', default: false,
     }],
+    ...AUX_ARMES_DE_TEST,
     regles: { 'structure-soin-magique': variante, 'combat-aa-blessures': 'aa', 'combat-mort-subite': variante ? 'tous' : 'off' },
     'etats.json': ['a-terre', 'inconscient', 'hemorragique', 'extenue', ...(ambiant ? [] : ['munition-logee'])].map(etat),
     'psychology.json': (['haine', 'animosite'] as const).map((id) => ({

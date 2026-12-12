@@ -39,7 +39,7 @@ export function fenetreDeCorruption(s: Jeu & Partial<CatalogueDeLaPartie>): { na
   return {
     nature: {
       geste: gesteDuReglage('corruption', 'nature'),
-      libelle: libelleDuReglage('corruption', 'nature'),
+      libelle: libelleDuReglage('corruption', 'nature', cat),
       choisie: pc.nature ?? null,
       options: NATURES_D_INFLUENCE.map((cle) => {
         const { test } = testDExposition(cle, pc.difficulteFixee, cat);

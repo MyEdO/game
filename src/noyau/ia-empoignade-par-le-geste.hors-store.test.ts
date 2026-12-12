@@ -3,6 +3,7 @@
  * sans elle) et l'offre que paie la gratuite du Tentacule qui tient l'adversaire ; l'IA les joue sous son pilote.
  * LDB 14 l.161 ; LDB 85 l.405
  */
+import { tientLeTour } from './monde/combatants';
 import { elanDe, poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -215,7 +216,7 @@ describe('l’IA par ce geste', () => {
     const armees: string[] = [];
     banc.setState({ armerLAttaque: (id) => { armees.push(id); armer(id); } });
     let acted = false;
-    const fin = banc.subscribe((etat) => { if (etat.battle?.order[etat.battle.turn] === E.id && etat.battle.acted) acted = true; });
+    const fin = banc.subscribe((etat) => { if (tientLeTour(etat.battle, E.id) && etat.battle.acted) acted = true; });
     try { jouerLeTourDeLIA(banc, H.id, E.id); } finally { fin(); }
     return { armees, acted };
   }

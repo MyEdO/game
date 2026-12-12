@@ -98,7 +98,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/engine/crewedWeapon.ts': 1,
   'src/engine/drunkenness.ts': 1,
   'src/engine/engagement.ts': 2,
-  'src/engine/equipCompare.ts': 1,
   'src/engine/magic.ts': 2,
   'src/engine/menace.ts': 1,
   'src/engine/provisions.ts': 1,

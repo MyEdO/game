@@ -11,7 +11,7 @@ import type { ManiementAlternatif } from '../data/schemas/trappings.types';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import { maxBy } from './pick';
-import { hasQuality, type QualityCarrier } from './qualities/dispatch';
+import { estDefensive, type QualityCarrier } from './qualities/dispatch';
 
 /** Groupe d'arme ou de munition À POUDRE sous `cat` : marqueur `poudre` de `weaponGroups.json`. LDB 62 l.99 ; LDB 62 l.129 */
 export const groupeAPoudre = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'poudre', id, cat);
@@ -36,7 +36,7 @@ export interface ManiementRetenu extends ManiementAlternatif {
 
 /** LDB 62 l.151 */
 export function armeDefensiveAUneMain(arme: QualityCarrier & Pick<Weapon, 'hands'>, cat: Catalogue): boolean {
-  return arme.hands === 1 && hasQuality(arme, 'defensive', cat);
+  return arme.hands === 1 && estDefensive(arme, cat);
 }
 
 /** Groupes de `cat` dont la Spé manie toute arme Défensive à une main (marqueur `manieLesDefensives`). LDB 62 l.151 */

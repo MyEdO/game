@@ -1,3 +1,4 @@
+import { tientLeTour } from './monde/combatants';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
@@ -23,7 +24,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { ciblesDeLaDoubleFrappe, paireDesDeuxArmes } from './combatFlow';
 import type { ItemInstance } from '../engine/types';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { issueDuCoupDeTest, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -150,7 +151,7 @@ describe('−10 à toutes les défenses du dual-wield (LDB 10 l.767-773)', () =>
 
 const hitRes = (over: Partial<AttackResult> = {}): AttackResult => ({
   hit: true, attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
-  woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: TOUCHE_DE_TEST, ...over,
+  woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: issueDuCoupDeTest(over.hit ?? true), ...over,
 } as unknown as AttackResult);
 
 /** L'Action « des deux armes » est celle du talent (LDB 10 l.773). */
@@ -540,14 +541,14 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
   }
   const ennemiAuTalent = (): Combatant => { const e = mkFoe('e', 5); e.pos = { x: 5, y: 5 }; return e; };
   const herosAuto = (id: string, pos: { x: number; y: number }): Combatant => mkHero({ id, pos, aiControlled: true, weapons: [W(`${id}-m`, 'main')] });
-  const aLaMain = (id: string) => g().battle!.order[g().battle!.turn] === id;
+  const aLaMain = (id: string) => tientLeTour(g().battle, id);
   /** Poursuit le tour du porteur, étape par étape, jusqu'à ce qu'il rende la main ou qu'une fenêtre de défense la
    *  tienne. */
   const poursuivre = (id: string) => {
     for (let i = 0; i < 100 && aLaMain(id) && !g().pendingDefense; i++) {
       const avant = g();
       if (avant.pendingCascade) draineCascade(g, 1);
-      else if (!banc.jusquA((s) => !!s.pendingCascade || s.battle!.order[s.battle!.turn] !== id, 50)) break;
+      else if (!banc.jusquA((s) => !!s.pendingCascade || !tientLeTour(s.battle, id), 50)) break;
       if (g() === avant && !banc.jusquALaProchaine()) break; // l'étape d'un héros en Auto-combat se joue au tick de la cadence
     }
   };

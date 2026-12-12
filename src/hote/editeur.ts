@@ -1172,7 +1172,7 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
         const objet = instances.get(trappingId);
         const id = `inventaire/${trappingId}`;
         return choix(id, objet?.label ?? resolveTrapping(trappingId)?.label ?? trappingId, [
-          ...(objet && isWearable(objet) ? [boutonDEdition(`${id}/porte`, t('ecran.editeur.inventaire.porte'), ecrire({ porter: trappingId }), objet.equipped)] : []),
+          ...(objet && isWearable(objet, s.catalogue) ? [boutonDEdition(`${id}/porte`, t('ecran.editeur.inventaire.porte'), ecrire({ porter: trappingId }), objet.equipped)] : []),
           boutonDEdition(`${id}/retirer`, t('ecran.editeur.inventaire.retirer'), ecrire({ retirer: trappingId })),
         ]);
       })

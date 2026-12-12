@@ -21,10 +21,10 @@ import { jouerFlowEntier, runFlow } from './combatEffects';
  * ce qu'elle renvoie. LDB 18 l.330-334 ; EDOC 08 l.92, l.122
  */
 export function appliquerLEchecDExposition(
-  get: Get, set: Set, hero: Combatant, kind: ExposureKind, temperature: Id<'temperature'> | undefined, cause: Applique = [],
+  get: Get, set: Set, hero: Combatant, kind: ExposureKind, temperature: Id<'temperature'> | undefined, cause: Applique = [], minutesDejaEcoulees = 0,
 ): { applique: Applique; dejaDites?: true } {
   const { catalogue, gameTime } = get();
-  const applique = [...cause, ...applyExposureFailure(hero, exposureFailureRank(hero, kind), battleRng(), kind, gameTime, catalogue).log];
+  const applique = [...cause, ...applyExposureFailure(hero, exposureFailureRank(hero, kind), battleRng(), kind, gameTime, catalogue, minutesDejaEcoulees).log];
   const def = temperature === undefined ? undefined : temperatureDef(temperature, catalogue);
   if (!def?.consequence || !ouvertParSaRegle(def, catalogue)) return { applique };
   journaliser(get, set, applique, 'information', { actorId: hero.id });

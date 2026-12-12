@@ -1493,9 +1493,9 @@ Préparé, on retient son souffle **Toughness Bonus × 10 secondes** sans Test ;
 | 2e | Disadvantage à tous les Tests | Disadvantage à tous les Tests, + 1 *Fatigued* |
 | suivants | 1d10 Damage, en ignorant les Armour Points | 1d10 Damage, en ignorant les Armour Points |
 | à 0 Wounds | pas de Critical Wound, *Unconscious* immédiat, mort en Toughness Bonus heures sauf réchauffement | pas de Critical Wound, *Unconscious* immédiat, mort en Toughness Bonus heures sauf rafraîchissement |
-| modificateurs | certains Trappings, par exemple un manteau (aire `equipement`) | ôter toute armure : +1 SL aux Endurance Tests contre la chaleur |
+| modificateurs | le manteau évite des pénalités non chiffrées (`CRB 089 l.39`), le sac de couchage accorde +2 SL au repos (`CRB 100 l.46`) | ôter toute armure : +1 SL aux Endurance Tests contre la chaleur |
 
-(Tableau de synthèse : la source est en prose, `CRB 037 l.57-59`.)
+(Tableau de synthèse : les sources sont en prose, `CRB 037 l.57-59`, `CRB 089 l.39`, `CRB 100 l.46`.)
 
 ### Thirst and Starvation — soif et faim
 
@@ -1525,6 +1525,7 @@ La règle du froid renvoie aux Trappings — « Certain Trappings may provide bo
 - `CRB 037 l.45` — **Falling** : 3 Damage/yard – TB sans armure ; Wounds perdues > TB → Challenging (+0 SL) Endurance ; échec → *Prone* et Critical Wound à la jambe ; Astounding Failure → Critical Wound aléatoire en plus ; Jumping Down
 - `CRB 037 l.49-51` — **Drowning and Suffocation** : TB × 10 secondes préparé ; 1 Wound par Round ; 0 Wounds → *Unconscious*, mort en TB Rounds
 - `CRB 037 l.55-59` — **Exposure** : Test toutes les 4 h (2 h en extrême) ; Cold et Heat
+- `CRB 089 l.39`, `CRB 100 l.46` — Coat et Bedroll contre le froid, aire `equipement`
 - `CRB 037 l.63-67` — **Thirst and Starvation** : –1 SL cumulatif, pas de guérison naturelle ; Water et Food
 - `CRB 032 l.41-43`, `CRB 032 l.63` — Jumping Down, accident de véhicule (aire `deplacement`)
 - `CRB 038 l.208` — **CHARACTERISTIC LOSS** (aire `traumatisme`)

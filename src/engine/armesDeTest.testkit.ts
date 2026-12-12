@@ -16,7 +16,7 @@ export const QUALITES_D_ARME: readonly Qualite[] = [
   qualite('a-enroulement', 'À Enroulement', 'atout', { passive: [{ op: 'weaponRollMod', phase: 'paradeAdverse', drMod: -1 }] }),
   qualite('a-repetition', 'À Répétition', 'atout', { capabilities: { magazine: true } }),
   qualite('assommante', 'Assommante', 'atout'),
-  qualite('defensive', 'Défensive', 'atout', { passive: [{ op: 'weaponRollMod', phase: 'paradeDuDefenseur', drMod: 1 }] }),
+  qualite('defensive', 'Défensive', 'atout', { capabilities: { bonusDOpposition: true } }),
   qualite('devastatrice', 'Dévastatrice', 'atout', { passive: [{ op: 'weaponDamageMod', mode: 'maxUnits' }] }),
   qualite('empaleuse', 'Empaleuse', 'atout', { passive: [{ op: 'critOnRoll', mod: 10, equals: 0 }] }),
   qualite('immobilisante', 'Immobilisante', 'atout'),

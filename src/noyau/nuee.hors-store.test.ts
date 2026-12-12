@@ -152,7 +152,7 @@ describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 
 
     expect(apres.log.slice(avant).filter((l) => l.entree.sorte === 'fait' && l.entree.fait.cible === heroId).map((l) => [l.kind, l.entree.sorte === 'fait' && l.entree.fait])).toEqual([
       ['degats', faitDePerte(heroId, 1, 'sans')],
-      ['degats', { genre: 'avantage', cible: heroId, camp: 'groupe', valeur: -3, total: 0 }],
+      ['degats', { genre: 'avantage', unite: 'avantage', cible: heroId, camp: 'groupe', valeur: -3, total: 0 }],
     ]);
   });
 

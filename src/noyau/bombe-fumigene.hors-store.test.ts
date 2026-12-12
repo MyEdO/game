@@ -2,7 +2,8 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { BattleState } from './etat';
 import { applyAttackResult, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { seedBattleRng } from './battleRng';
@@ -13,12 +14,12 @@ import { bus, EVT, type ChargeDeZone } from './bus';
 import { resolveRanged, type AttackResult } from '../engine/combat';
 import { itemFromTrappingById, weaponFromItem, weaponWithAmmo, damageString } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
 import { deMin } from '../engine/dice.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
+import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 
 /**
  * Fumigène (LRCC 21 l.157, #4202) : lancée par le chemin d'attaque à distance ordinaire, Dégâts « – » ;
@@ -27,10 +28,44 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
  * Mortier (AA 10 l.192) ; Boulet des fanatiques : +10 (ZI 02 l.171).
  */
 
-const catalogue = catalogueDeTest(livreDe(catalogueDuBanc()));
+const FUMEE = 'fumee-du-test';
+const EXPLOSIF = 'explosif-du-test';
+const LIEN = 'lien-du-test';
+const MUNITION = 'munition-du-test';
+const BOULET = 'boulet-du-test';
+const objet = (id: string, categorie: string, groupe: string, profil: object) => ({
+  id, type: 'trappings', label: id, categorie, subType: { id: groupe }, qualities: [], enc: 0,
+  price: null, availability: null, source: { book: 'livre-de-base', page: 1 }, ...profil,
+});
+const EXPLOSION = 'explosion-du-test';
+const ENTRAVE = 'entrave-du-test';
+const catalogue = catalogueAvec({
+  'qualities.json': [
+    qualiteDeFixture(EXPLOSION, { explosion: true }),
+    { ...qualiteDeFixture(ENTRAVE, {}), effects: [
+      { trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
+        { op: 'condition', id: { id: 'empetre' }, value: 1, unlessCondition: { id: 'empetre' }, escapeStrength: { charOf: 'force' } },
+      ] } } },
+    ] },
+  ],
+  'trappings.json': [
+    objet(FUMEE, 'distance', 'lancer', {
+      range: { bf: 3 }, damage: { aucun: true }, capabilities: { detruitAuLancer: true },
+      onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
+        { op: 'zone', shape: 'disc', radiusMeters: 2, blocksLoS: true, durationRounds: { dice: { n: 1, sides: 10 } }, rendu: { id: 'souffle-de-fumee' } },
+      ] } } }],
+    }),
+    objet(EXPLOSIF, 'distance', 'explosifs', {
+      range: { bf: 1 }, damage: { plusBF: false, flat: 12 }, qualities: [{ id: EXPLOSION, value: 5 }], capabilities: { detruitAuLancer: true },
+    }),
+    objet(LIEN, 'distance', 'entraves', { range: { bf: 2 }, damage: { aucun: true }, qualities: [{ id: ENTRAVE }] }),
+    objet(MUNITION, 'ammunition', 'munition-de-siege', { damage: { plusBF: false, flat: 12 } }),
+    objet(BOULET, 'melee', 'deux-mains', { damage: { plusBF: false, flat: 10 } }),
+  ],
+} as never);
 let banc: Banc;
 const cat = () => banc.getState().catalogue;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); seedBattleRng(20261115); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); seedBattleRng(20261115); porteursDuDe = []; });
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -61,7 +96,13 @@ const acteurs = () => [bataille().combatants[0], bataille().combatants[1]] as co
 
 /** Le dé de durée de la zone, posé à la porte comme le geste « Dés fixés » d'un joueur (#1508). */
 const DUREE_POSEE = 4;
-const poseLaDuree: PoseDe = (etape) => (etape.kind === 'operationsDe' ? DUREE_POSEE : undefined);
+/** Les porteurs des dés de durée posés. */
+let porteursDuDe: (string | undefined)[] = [];
+const poseLaDuree: PoseDe = (etape) => {
+  if (etape.kind !== 'operationsDe') return undefined;
+  porteursDuDe.push(etape.actorId);
+  return DUREE_POSEE;
+};
 
 /** Lance `w` sur la cible : touche par le Test de Projectiles résolu (`resolveRanged`, dé à 01), ou raté ; la séquence
  *  ouverte (dé de durée) se joue jusqu'au bout. */
@@ -73,7 +114,7 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
     ? resolveRanged(
       (id) => entreeDe('trappings', id, cat()), h, e, w, deMin, 6, undefined, [], undefined, 1, false, undefined, undefined, cat(),
     )
-    : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+    : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST };
   if (touche) expect(res.hit).toBe(true);
   const zones: ChargeDeZone[] = [];
   const off = bus.on(EVT.ANIM_AOE, (d) => { zones.push(d); });
@@ -86,7 +127,7 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
 
 describe('Fumigène — le nuage naît du jet (#4202)', () => {
   it('touche : nuage de 2 m centré sur la victime, masquant, 1d10 Rounds tirés à la porte, rendu recopié et émis ; aucun PB perdu', () => {
-    const w = arme('bombe-fumigene');
+    const w = arme(FUMEE);
     expect(damageString(w.damage)).toBe('–');
     const { zones, avant } = lancer(w, true);
     const [, e] = acteurs();
@@ -105,15 +146,20 @@ describe('Fumigène — le nuage naît du jet (#4202)', () => {
     expect(losClear(banc.getState().scene!, { x: 2, y: 7 }, { x: 12, y: 7 }, smokeOf(bataille()))).toBe(false);
   });
 
+  it('le dé de durée du nuage est présenté au lanceur, qui le pose (#1508)', () => {
+    lancer(arme(FUMEE), true);
+    expect([porteursDuDe, bataille().zones?.[0]?.rounds]).toEqual([['h1'], DUREE_POSEE]);
+  });
+
   it('raté : le nuage se pose au point d’arrivée de la Dispersion', () => {
-    const { zones } = lancer(arme('bombe-fumigene'), false);
+    const { zones } = lancer(arme(FUMEE), false);
     const zs = bataille().zones ?? [];
     expect(zs).toHaveLength(1);
     expect(zones).toHaveLength(1);
     const centre = zones[0].centre;
     expect(centre).not.toEqual({ x: 8, y: 7 });
     expect(zs[0].tiles).toContainEqual({ x: centre.x, y: centre.y });
-    // Le dé de durée s'ouvre à la porte sous la Dispersion, à la cible PNJ, qui le jette d'office.
+    // Le dé de durée s'ouvre à la porte sous la Dispersion, au lanceur.
     expect(zs[0].rounds).toBeGreaterThanOrEqual(1);
     expect(zs[0].rounds).toBeLessThanOrEqual(10);
   });
@@ -121,12 +167,12 @@ describe('Fumigène — le nuage naît du jet (#4202)', () => {
 
 describe('Bombe (LDB 62 l.79) — inchangée', () => {
   it('raté : rien ne se pose', () => {
-    lancer(arme('bombe'), false);
+    lancer(arme(EXPLOSIF), false);
     expect(bataille().zones ?? []).toHaveLength(0);
   });
 
   it('touche : Dégâts +12 et Explosion, la victime perd des PB', () => {
-    const w = arme('bombe');
+    const w = arme(EXPLOSIF);
     expect(damageString(w.damage)).toBe('+12');
     const { avant } = lancer(w, true);
     expect(acteurs()[1].wounds.current).toBeLessThan(avant);
@@ -135,7 +181,7 @@ describe('Bombe (LDB 62 l.79) — inchangée', () => {
 
 describe('Dégâts « – » (LDB 62 l.76 ; AA 10 l.192) et Boulet (ZI 02 l.171)', () => {
   it('Lasso : touche sans Dégâts, Empêtré posé', () => {
-    const w = arme('lasso');
+    const w = arme(LIEN);
     expect(damageString(w.damage)).toBe('–');
     const { avant } = lancer(w, true);
     const [, e] = acteurs();
@@ -144,12 +190,12 @@ describe('Dégâts « – » (LDB 62 l.76 ; AA 10 l.192) et Boulet (ZI 02 l.171)
   });
 
   it('Mortier + bombe de mortier : la munition seule, +12', () => {
-    const tir = weaponWithAmmo(armeDePosteDeTest('mortier'), instance('bombe-de-mortier'), cat());
+    const tir = weaponWithAmmo({ label: 'Mortier de test', type: 'distance', damage: { aucun: true }, qualities: [] }, instance(MUNITION), cat());
     expect(tir.damage).toEqual({ plusBF: false, flat: 12 });
   });
 
   it('Boulet : +10', () => {
-    expect(arme('boulet').damage).toEqual({ plusBF: false, flat: 10 });
+    expect(arme(BOULET).damage).toEqual({ plusBF: false, flat: 10 });
   });
 });
 
@@ -166,7 +212,7 @@ describe('zone posée par un effet « à la mort » (onSlain)', () => {
     };
     const livre = livreDe(cat());
     banc.recomposer(catalogueDeTest({ ...livre, 'traits.json': [...(livre['traits.json'] ?? []), trait] }));
-    poserLaBataille([lanceur(arme('lasso')), { ...cible(), traits: [{ id: trait.id }] }]);
+    poserLaBataille([lanceur(arme(LIEN)), { ...cible(), traits: [{ id: trait.id }] }]);
     const [, e] = acteurs();
     e.wounds.current = 0;
     e.dead = true;

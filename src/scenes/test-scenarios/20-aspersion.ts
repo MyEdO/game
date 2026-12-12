@@ -8,9 +8,9 @@ import type { Scene } from '../../noyau/monde/scene';
 
 /**
  * ASPERSION (MDG 16 l.19, #497) : « Asperger d'eau » (`aspergerDEau`) gate ses cibles
- * sur `waterSprayCandidates(active, battle.combatants.filter(c => c.kind === active.kind))` — VOULU
+ * sur `waterSprayCandidates(active, campAuContact(scene, battle, active))` — VOULU
  * (« ≥1 ALLIÉ Créature marine adjacent ») : la créature marine à asperger doit donc entrer en jeu
- * avec le MÊME `kind` que le héros, jamais `kind:'ennemi'`. Mécanisme canonique = `side:'allie'` sur un
+ * dans le MÊME camp que le héros (`campOf`), jamais `kind:'ennemi'`. Mécanisme canonique = `side:'allie'` sur un
  * membre de rencontre (`AuthoredEnemy.side`, `encounterAuthoring.ts`) — `combatSlice.ts` bascule
  * `enemies[i].kind = 'heros'` pour tout membre `side:'allie'` (même précédent que le cheval montable
  * d'`entrainement.ts`) ; `ai:true` l'IA-pilote pour que le joueur n'ait pas à jouer son tour.

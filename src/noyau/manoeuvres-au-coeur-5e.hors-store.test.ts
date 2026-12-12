@@ -3,33 +3,30 @@
  * des tests 5e (`JEU_DE_TEST_5E`) ; la forme du LDB de Distraire (LDB 10 l.364) reste au cœur 4e.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { ouvrirLeBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, JEU_DE_TEST_5E, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { combatReduit, heroDuDuel, MELEE, reluDans } from './combatDeTest.testkit';
+import { MELEE, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
+import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, catalogueDuDuel, FEINTE, INTUITION, RANG } from './elanDuDuel.testkit';
 import { advanceTurn, finalizeBattle, runEnemyAI } from './combatFlow';
 import { resolveDistraire } from './combatManeuvers';
 import { departLibre } from './combat/desengagement';
 import { offresDeLActif } from './actionRegistry';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { imposerLesD100 } from './battleRng.testkit';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { campGain } from './combat/advantagePool';
 import { avantageDuTest } from '../engine/reverseToken';
 import { applyOps } from '../engine/ops';
 import { cibleDuTest } from '../engine/tests';
 import { desDuTest } from '../engine/dice.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
-import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { setEngaged } from '../engine/engagement';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DISTRAIT } from '../engine/effetsActifs';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 
-const CAT_5E = catalogueDuJeu5e();
 
 /** Le Talent de Distraire de la fixture : sa forme du LDB, et sa variante du cœur 5e. LDB 10 l.364 ; CRB 021 l.199 */
 const DISTRAIRE = 'distraire-de-la-fixture';
@@ -44,8 +41,8 @@ const TALENT_DISTRAIRE = {
   }],
 };
 /** Le catalogue du jeu des tests sous `composition`, le Talent de Distraire de la fixture et les Talents `ajouts` posés. */
-const catalogueDuDistraire = (composition = catalogueDuProcessus().composition, ...ajouts: object[]): Catalogue =>
-  catalogueAvec({ 'talents.json': [TALENT_DISTRAIRE, ...ajouts] } as never, composition);
+const catalogueDuDistraire = (composition: Catalogue['composition'] = { regles: {} }, ...ajouts: object[]): Catalogue =>
+  catalogueDuDuel(composition, { talents: [TALENT_DISTRAIRE, ...ajouts] });
 const DISTRAIRE_5E = catalogueDuDistraire(JEU_DE_TEST_5E.composition);
 const DISTRAIRE_4E = catalogueDuDistraire();
 
@@ -54,12 +51,12 @@ afterEach(() => { vi.restoreAllMocks(); });
 describe('Distract, Feint et Drilled au cœur 5e', () => {
   let banc: Banc;
   const vif = (c: Combatant): Combatant => reluDans(banc.getState, c);
-  /** Le combat de fixture ouvert sous `cat` (le cœur 4e sans lui), réduit au groupe `party` et à `n` ennemis
-   *  (`combatReduit`), joué dans l'ordre des héros puis des ennemis à chaque Round. */
-  function combat(party: Combatant[], n: number, cat?: Catalogue): { H: Combatant[]; E: Combatant[] } {
-    banc = ouvrirLeBanc(cat ? { catalogue: cat } : {});
+  /** Le combat de fixture ouvert sous `cat`, réduit au groupe `party` et à `n` ennemis
+   *  (`combatDeLElan`), joué dans l'ordre des héros puis des ennemis à chaque Round. */
+  function combat(party: Combatant[], n: number, cat: Catalogue): { H: Combatant[]; E: Combatant[] } {
+    banc = ouvrirLeBanc({ catalogue: cat });
     banc.getState().ensemencerLeTirage(3);
-    const { H, E } = combatReduit(banc, testScene(), party, n);
+    const { H, E } = combatDeLElan(banc, testScene(), party, n);
     const order = [...H, ...E].map((c) => c.id);
     banc.setState({ battle: { ...banc.getState().battle!, order, baseOrder: order, turn: 0 } });
     return { H, E };
@@ -69,8 +66,6 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     advanceTurn(banc.getState, banc.setState);
     if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
   };
-  const allie = (label: string, seed: number): Combatant => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed });
-  const apprendre = (c: Combatant, talentId: string): void => { c.talents = [...(c.talents ?? []), { talentId, times: 1 }]; };
   const offre = (c: Combatant, actionId: string) => {
     const s = banc.getState();
     return offresDeLActif({ scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s }).find((o) => o.actionId === actionId);
@@ -93,7 +88,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     }
 
     it('gagné : la cible perd le Momentum, ne le regagne pas et ne fait aucun Test avec l’Advantage', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_5E);
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DISTRAIRE_5E);
       apprendre(vif(H), DISTRAIRE);
       poserLElan(vif(E), 1);
       const RAGOT = { skill: { id: 'ragot' } } as const;
@@ -108,7 +103,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('le meilleur des Tests du Talent est mené par défaut, une Spécialisation possédée par Test (CRB 021 l.199)', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_5E);
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DISTRAIRE_5E);
       apprendre(vif(H), DISTRAIRE);
       vif(H).skills = [...vif(H).skills.filter((s) => !['athletisme', 'representation', 'escamotage'].includes(s.id)),
         { id: 'athletisme', advances: 0 }, { id: 'representation', spec: 'jonglage', advances: 40 }, { id: 'escamotage', advances: 1 }] as Combatant['skills'];
@@ -117,7 +112,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('perdu : rien', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_5E);
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DISTRAIRE_5E);
       apprendre(vif(H), DISTRAIRE);
       poserLElan(vif(E), 1);
       distraire(E, false);
@@ -125,7 +120,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('l’effet dure jusqu’à la fin du prochain Turn du porteur : la fin du Turn de la cible ne compte pas', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_5E);
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DISTRAIRE_5E);
       apprendre(vif(H), DISTRAIRE);
       distraire(E, true);
       finDuTour();
@@ -139,7 +134,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('le Turn sauté du porteur mis hors de combat compte comme sa fin', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel(), allie('A', 2)], 1, DISTRAIRE_5E);
+      const { H: [H], E: [E] } = combat([herosDeLElan(), herosDeLElan('A')], 1, DISTRAIRE_5E);
       apprendre(vif(H), DISTRAIRE);
       distraire(E, true);
       finDuTour();
@@ -155,7 +150,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('à plus de 2 yards, aucun adversaire à distraire', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_5E);
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DISTRAIRE_5E);
       apprendre(vif(H), DISTRAIRE);
       expect(offre(H, 'distraire')?.gate.ok, 'au contact').toBe(true);
       vif(E).pos = { x: vif(H).pos!.x + 3, y: vif(H).pos!.y };
@@ -163,7 +158,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('au cœur 4e, la forme du LDB : Athlétisme contre Calme, l’effet jusqu’à la fin du prochain Round, l’Avantage gardé (LDB 10 l.364)', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_4E);
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DISTRAIRE_4E);
       apprendre(vif(H), DISTRAIRE);
       poserLElan(vif(E), 1);
       vif(E).pos = { x: vif(H).pos!.x + 3, y: vif(H).pos!.y };
@@ -178,9 +173,8 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     it('au cœur 4e sous l’Avantage de groupe, l’op `spendAdvantage` d’un Talent déclenché par le Distraire vide la réserve du camp de la cible (AA 11 l.30)', () => {
       const depense = { id: 'depense-de-test', type: 'talents', label: 'Dépense de test', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
         effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'spendAdvantage' }] } } }] };
-      const { composition } = catalogueDuProcessus();
-      const cat = catalogueDuDistraire({ ...composition, regles: { ...composition.regles, 'combat-aa-avantage-groupe': true } }, depense);
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, cat);
+      const cat = catalogueDuDistraire({ regles: { 'combat-aa-avantage-groupe': true } }, depense);
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, cat);
       apprendre(vif(H), DISTRAIRE);
       apprendre(vif(H), depense.id);
       banc.setState({ battle: { ...banc.getState().battle!, advantagePools: { allies: 1, adversaires: 2 } } });
@@ -189,7 +183,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('au cœur 4e, le héros distrait sort du combat sans l’effet (LDB 10 l.364)', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_4E);
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DISTRAIRE_4E);
       apprendre(vif(E), DISTRAIRE);
       resolveDistraire(banc.getState, banc.setState, vif(E), vif(H), true);
       expect(distrait(H)?.duration, 'prémisse : H distrait').toEqual({ scale: 'rounds', left: 2 });
@@ -208,26 +202,25 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     }
 
     it('feintée, la cible ne se défend qu’en Intuition, au jet comme à sa relance', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, CAT_5E);
-      apprendre(vif(H), 'feinte');
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
+      apprendre(vif(H), FEINTE);
       poserLElan(vif(H), 1);
       attaquer(H, E);
       banc.getState().jetRegler('attaque', 'feinte', true);
-      const intuition = entreeDe('skills', 'intuition', CAT_5E)?.label;
       imposerLesD100(96);
       banc.getState().jetLancer('attaque');
       vi.restoreAllMocks();
-      expect(banc.getState().pendingAttack?.result?.defenderDetail?.label, 'au jet').toBe(intuition);
+      expect(banc.getState().pendingAttack?.result?.defenderDetail?.label, 'au jet').toBe(INTUITION.label);
       const jet = banc.getState().pendingAttack?.result;
       vif(H).fortune = 1;
       banc.getState().jetRelancer('attaque');
       expect(banc.getState().pendingAttack?.result, 'prémisse : relancé').not.toBe(jet);
-      expect(banc.getState().pendingAttack?.result?.defenderDetail?.label, 'à la relance').toBe(intuition);
+      expect(banc.getState().pendingAttack?.result?.defenderDetail?.label, 'à la relance').toBe(INTUITION.label);
     });
 
     it.each<[string, number, number]>([['sans Momentum', 0, 0], ['quand la cible a le Momentum', 1, 1]])('pas de feinte %s', (_nom, porteur, cible) => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, CAT_5E);
-      apprendre(vif(H), 'feinte');
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
+      apprendre(vif(H), FEINTE);
       poserLElan(vif(H), porteur);
       poserLElan(vif(E), cible);
       attaquer(H, E);
@@ -236,8 +229,8 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it.each<[string, number, boolean]>([['moindre', 5, true], ['supérieure', 95, false]])('l’IA feinte quand l’Intuition de la cible est %s à sa meilleure défense', (_nom, initiative, feinte) => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, CAT_5E);
-      apprendre(vif(E), 'feinte');
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
+      apprendre(vif(E), FEINTE);
       poserLElan(vif(E), 1);
       vif(H).characteristics.initiative = initiative;
       vif(E).weapons = [MELEE];
@@ -247,24 +240,24 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       for (let i = 0; i < 6 && banc.enAttente() && !banc.getState().pendingDefense; i++) banc.reprendreLesEnAttente();
       const pd = banc.getState().pendingDefense;
       expect(pd, 'prémisse : la fenêtre de Défense de H').not.toBeNull();
-      expect([pd?.feinte, pd?.feinte ? pd.substituteSkillId : undefined]).toEqual(feinte ? [true, 'intuition'] : [undefined, undefined]);
+      expect([pd?.feinte, pd?.feinte ? pd.substituteSkillId : undefined]).toEqual(feinte ? [true, INTUITION.id] : [undefined, undefined]);
     });
   });
 
   describe('Drilled (CRB 021 l.228)', () => {
     it('l’allié se désengage librement de l’adversaire avec qui le porteur est aussi Engagé', () => {
-      const { H: [A, D], E: [E1] } = combat([heroDuDuel(), allie('D', 2)], 2, CAT_5E);
-      apprendre(vif(D), 'coude-a-coude');
+      const { H: [A, D], E: [E1] } = combat([herosDeLElan(), herosDeLElan('D')], 2, DUEL_5E);
+      apprendre(vif(D), RANG);
       setEngaged(vif(A), vif(E1));
       setEngaged(vif(D), vif(E1));
-      expect(departLibre({ active: vif(A), battle: banc.getState().battle!, scene: banc.getState().scene }, CAT_5E), 'son départ est libre').toBe(true);
+      expect(departLibre({ active: vif(A), battle: banc.getState().battle!, scene: banc.getState().scene }, DUEL_5E), 'son départ est libre').toBe(true);
       banc.getState().rompreLEngagement();
       expect([banc.getState().pendingDisengage, vif(A).engagedWith ?? []], 'couvert, il part sans Test').toEqual([null, []]);
     });
 
     it.each([[90, 10], [10, 90]])('Engagé avec E1 couvert (CC %i) et E2 (CC %i), il quitte E1 librement et ne se Désengage que de E2 (CRB 035 l.47)', (cc1, cc2) => {
-      const { H: [A, D], E: [E1, E2] } = combat([heroDuDuel(), allie('D', 2)], 2, CAT_5E);
-      apprendre(vif(D), 'coude-a-coude');
+      const { H: [A, D], E: [E1, E2] } = combat([herosDeLElan(), herosDeLElan('D')], 2, DUEL_5E);
+      apprendre(vif(D), RANG);
       vif(E1).characteristics['capacite-de-combat'] = cc1;
       vif(E2).characteristics['capacite-de-combat'] = cc2;
       setEngaged(vif(A), vif(E1));
@@ -275,8 +268,8 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('le porteur perd le Momentum et le donne à ses seuls alliés au contact qui ont le Talent', () => {
-      const { H: [D, A, B, C] } = combat([heroDuDuel(), allie('A', 2), allie('B', 4), allie('C', 5)], 1, CAT_5E);
-      for (const c of [D, A, C]) apprendre(vif(c), 'coude-a-coude');
+      const { H: [D, A, B, C] } = combat([herosDeLElan(), herosDeLElan('A'), herosDeLElan('B'), herosDeLElan('C')], 1, DUEL_5E);
+      for (const c of [D, A, C]) apprendre(vif(c), RANG);
       vif(A).pos = { x: vif(D).pos!.x, y: vif(D).pos!.y + 1 };
       vif(B).pos = { x: vif(D).pos!.x - 1, y: vif(D).pos!.y };
       vif(C).pos = { x: vif(D).pos!.x - 4, y: vif(D).pos!.y + 4 };
@@ -287,9 +280,9 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it.each<[string, number, boolean]>([['sans Momentum', 0, true], ['sans allié du rang', 1, false]])('pas d’offre %s', (_nom, momentum, rang) => {
-      const { H: [D, A] } = combat([heroDuDuel(), allie('A', 2)], 1, CAT_5E);
-      apprendre(vif(D), 'coude-a-coude');
-      if (rang) apprendre(vif(A), 'coude-a-coude');
+      const { H: [D, A] } = combat([herosDeLElan(), herosDeLElan('A')], 1, DUEL_5E);
+      apprendre(vif(D), RANG);
+      if (rang) apprendre(vif(A), RANG);
       vif(A).pos = { x: vif(D).pos!.x, y: vif(D).pos!.y + 1 };
       poserLElan(vif(D), momentum);
       expect(offre(D, 'momentum-au-rang')).toBeUndefined();

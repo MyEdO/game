@@ -10,8 +10,8 @@
  * `npm test` et de la CI (#1788). Ce fichier-ci ne prouve que du PUR, et n'importe donc rien hors de `src/data` (pureté de couche, #1709).
  */
 import { describe, it, expect } from 'vitest';
-import { findById, props } from './index';
-import { indexParId } from './versionDataset';
+import { findById, maneuvers, props, qualities, regles, spells, talents, traits, trappings, weaponGroups } from './index';
+import { indexParChamp, indexParId } from './versionDataset';
 import { collectionDuDataset, setDataset } from './overrides';
 import { DATASET_DE_LA_CATEGORIE } from './schemas/_cles-de-dataset.generated';
 
@@ -52,6 +52,31 @@ describe('#2820 — un index par binding, quel que soit le lecteur', () => {
     const fixture = [{ id: 'fixture-b' }];
     indexParId('talents', fixture);
     expect(() => indexParId('skills', fixture)).toThrow(/« talents ».*« skills »/);
+  });
+});
+
+describe('#6163 — aucun index de la base d’un dataset à variantes : son entrée se lit effective (`entreeDe`)', () => {
+  it('le type refuse d’indexer un dataset dont la def déclare `variantes`, et admet les autres', () => {
+    const bases = () => [
+      // @ts-expect-error -- traits : `variantes` (src/data/schemas/defs/traits.ts)
+      indexParId('traits', traits),
+      // @ts-expect-error -- talents : `variantes` (src/data/schemas/defs/talents.ts)
+      indexParId('talents', talents),
+      // @ts-expect-error -- maneuvers : `variantes` (src/data/schemas/defs/maneuvers.ts)
+      indexParId('maneuvers', maneuvers),
+      // @ts-expect-error -- qualities : `variantes` (src/data/schemas/defs/qualities.ts)
+      indexParId('qualities', qualities),
+      // @ts-expect-error -- spells : `variantes` (src/data/schemas/defs/spells.ts)
+      indexParId('spells', spells),
+      // @ts-expect-error -- trappings : `variantes` (src/data/schemas/defs/trappings.ts)
+      indexParChamp('trappings', trappings, (t) => t.label),
+      // @ts-expect-error -- weaponGroups : `variantes` (src/data/schemas/defs/weaponGroups.ts)
+      indexParId('weaponGroups', weaponGroups),
+      // @ts-expect-error -- regles : `variantes` (src/data/schemas/defs/regles.ts)
+      indexParId('regles', regles),
+    ];
+    expect(typeof bases).toBe('function');
+    expect(indexParId('props', props)(props[0].id)).toBe(props[0]);
   });
 });
 

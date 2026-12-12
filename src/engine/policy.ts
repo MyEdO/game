@@ -19,9 +19,9 @@ import reglesOptionnellesJson from '../data/reglesOptionnelles.json';
 import { datasetDe, type EntreeDe } from '../data/schemas/datasets';
 import type * as reglesOptionnellesDef from '../data/schemas/defs/reglesOptionnelles';
 import { valeurConforme } from '../data/schemas/grammaire/formeDeControle';
-import { bumperLesRegles, indexParId } from '../data/versionDataset';
+import { bumperLesRegles, memoParVersion } from '../data/versionDataset';
 import type { IdsParEspace, ValeurDeRegle } from '../data/schemas/_ids.generated';
-import { coeurDeLaPartie, regle as regleDuCatalogue, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { composer, coeurDeLaPartie, entreeDe, regle as regleDuCatalogue, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 
 /** Id d'une règle optionnelle : l'espace `reglesOptionnelles.json` de `IdsParEspace` — un id retiré du dataset ne compile plus. */
@@ -46,7 +46,14 @@ export type RuleValue = OptionalRule['default'];
  */
 export const OPTIONAL_RULES = datasetDe<typeof reglesOptionnellesDef>(reglesOptionnellesJson);
 
-const regleParId = indexParId('reglesOptionnelles', OPTIONAL_RULES);
+// Le registre de l’hôte reste disponible même sous un livre partiel.
+const catalogueDesRegles = memoParVersion('reglesOptionnelles', () =>
+  composer({ 'reglesOptionnelles.json': OPTIONAL_RULES }, { regles: {} }),
+);
+function regleParId(id: string): OptionalRule | undefined {
+  const cat = catalogueBranche();
+  return (cat && entreeDe('reglesOptionnelles', id, cat)) ?? entreeDe('reglesOptionnelles', id, catalogueDesRegles());
+}
 const overrides = new Map<string, RuleValue>();
 /** Le lecteur du catalogue de la partie branchée, `null` hors partie. */
 let lireLeCatalogue: (() => Catalogue) | null = null;

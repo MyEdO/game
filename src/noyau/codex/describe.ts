@@ -18,6 +18,7 @@ import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles'
 import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
+import { libelleDElan } from '../../engine/elan';
 import { humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, coutAvantageTexte, flowMuet } from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
@@ -59,7 +60,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
     case 'choix': {
       const cout = coutAvantageTexte(f.coutEnAvantage);
       return t('codex.tech.choix', {
-        cout: cout ? t('codex.tech.choix.cout', { cout }) : '',
+        cout: cout ? t('codex.tech.choix.cout', { cout: libelleDElan('cout', { cout }, cat) }) : '',
         invite: f.invite,
         oui: flowSummary(f.oui, etats, cat),
         non: flowMuet(f.non) ? '' : t('codex.tech.choix.non', { non: flowSummary(f.non!, etats, cat) }),

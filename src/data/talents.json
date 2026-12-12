@@ -847,7 +847,10 @@
         "attr": "fortune",
         "mod": 1
       }
-    ]
+    ],
+    "combat": {
+      "exclutMortSubite": true
+    }
   },
   {
     "id": "charge-berserk",
@@ -936,7 +939,35 @@
     },
     "combat": {
       "surgery": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "surgery",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "395530decc533d51"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.680"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "claquer-le-fouet",
@@ -1455,6 +1486,9 @@
     "max": {
       "bonusOf": "initiative"
     },
+    "combat": {
+      "desarmer": true
+    },
     "test": {
       "raw": "Tests de Corps à corps concernant ce Talent",
       "matches": [
@@ -1462,7 +1496,12 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "when": {
+            "kind": "testDAction",
+            "action": {
+              "id": "desarmer"
+            }
+          }
         }
       ]
     },
@@ -1472,6 +1511,41 @@
       "book": "livre-de-base",
       "page": 135
     },
+    "effects": [
+      {
+        "trigger": "onDesarmement",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "disarm"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onSaisieEnLAir",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "disarm",
+                "saisie": true
+              }
+            ]
+          }
+        }
+      }
+    ],
     "variants": [
       {
         "when": {
@@ -1553,7 +1627,8 @@
           }
         ]
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "destinee",

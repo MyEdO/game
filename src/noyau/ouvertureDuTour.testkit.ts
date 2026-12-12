@@ -9,6 +9,7 @@ import { combatAdvanceBlocked } from './combatGate';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { entiteDeLaLigne } from './combatLog';
+import { tientLeTour } from './monde/combatants';
 
 /** Tous les dés de combat (`battleRng`) posés sur `n`, ramené à l'étendue de chaque dé (1 : réussite d'un d100, 100 :
  *  échec). */
@@ -30,7 +31,7 @@ export function ouvrirLeTourSuivant(banc: Banc, actifId: string, suivantId: stri
  *  qu'une fenêtre tienne la main (`combatAdvanceBlocked`) ou que le tour passe. */
 export function jouerLeTourDeLIA(banc: Banc, actifId: string, iaId: string): void {
   ouvrirLeTourSuivant(banc, actifId, iaId);
-  banc.jusquA((s) => combatAdvanceBlocked(s) || s.battle!.order[s.battle!.turn] !== iaId);
+  banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, iaId));
 }
 
 /** L'Action du tour que prend le Test de Force Mentale d'entrée en Frénésie que `jouer` ouvre (étape `frenesie`,

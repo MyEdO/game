@@ -1,7 +1,7 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { battleRng, seedBattleRng } from '../battleRng';
@@ -168,7 +168,7 @@ describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
     runCombatHooks('onRoundEnd', { ...ctx([cible, ...adversaires]), sink: (e) => { recu.push(e); } });
     const pertes = recu.filter((e) => e.sorte === 'fait' && e.fait.genre === 'avantage');
     expect(pertes).toEqual([{
-      sorte: 'fait', fait: { genre: 'avantage', cible: 'c', camp: 'groupe', valeur: -1, total: 1 }, nom: 'Cible',
+      sorte: 'fait', fait: { genre: 'avantage', unite: 'avantage', cible: 'c', camp: 'groupe', valeur: -1, total: 1 }, nom: 'Cible',
       source: { entite: { kind: 'regle', id: 'superiorite-numerique' } },
     }]);
   });
@@ -270,8 +270,8 @@ it('passe au Test de Seconde Vue le catalogue du crochet des Vents', () => {
 
 // AA 07 l.65 ; LDB 46 l.93
 it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', () => {
-  const sansMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' });
-  const avecMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' });
+  const sansMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' }, AUX_ARMES_DE_TEST);
+  const avecMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' }, AUX_ARMES_DE_TEST);
   const purge = TABLES.crochetsDeCombat.find(({ id }) => id === 'purge-expired-summons')!;
   const jouer = (catalogue: Catalogue) => {
     const lanceur = combatant({ id: 'lanceur', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0) });

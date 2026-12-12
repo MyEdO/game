@@ -26,7 +26,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { nomDe } from '../engine/nom';
-import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { texteDe, MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -122,7 +122,7 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
     // Test opposé PERDU par l'attaquant, avec un DOUBLE RÉUSSI du défenseur en PARADE (LDB 13 l.183).
     const res = {
       hit: false, attackerRoll: 61, netSL: -2, location: 'corps', damage: 0, woundsLost: 0, critical: false,
-      advantageTo: 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+      advantageTo: 'defenseur', defenderDefeated: false, issue: MANQUE_DE_TEST,
       attackerDetail: { roll: 61, target: 45, success: false, sl: -2, isDouble: false },
       defenderDetail: { roll: 22, target: 45, success: true, sl: 2, isDouble: true },
       parryWeapon: parade,

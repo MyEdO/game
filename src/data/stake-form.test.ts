@@ -83,8 +83,9 @@ describe('stakes — la FORME de chaque enjeu est déclarée et tenue (#1117 L0b
 
   it('le stock d’assemblages de la NUIT est NOMMÉ et borné', () => {
     // Chaque `descripteur` de nuit est un choix motivé, pas un repli.
+    // CRB 037 l.55-67. Ces trois enjeux résument en français les paliers de la VO.
     expect(STAKES.filter((e) => e.cascade === 'nuit' && e.form === 'descripteur').map((e) => e.id).sort())
-      .toEqual(['cauchemar', 'maladie-test-quotidien']);
+      .toEqual(['cauchemar', 'exposition-crb', 'faim-crb', 'maladie-test-quotidien', 'soif-crb']);
   });
 
   it('FAIL-CLOSED : un fragment fabriqué ou à cheval sur deux lignes est DÉTECTÉ', () => {

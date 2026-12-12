@@ -47,7 +47,7 @@ import { nomDe } from '../engine/nom';
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
 import { oupsMisfire } from '../data/oups';
 import { t } from '../i18n';
-import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { texteDe, MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -112,7 +112,7 @@ function tirRateSur(jet: number, arme: Weapon): Combatant {
   setBattle([hero, cible], [hero]);
   const res = {
     hit: false, attackerRoll: jet, netSL: -3, location: null, damage: 0, woundsLost: 0,
-    critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
     attackerDetail: { roll: jet, success: false, sl: -3 },
   } as unknown as AttackResult;
   applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
@@ -183,7 +183,7 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     setBattle([brute, hero], [hero]);
     const res = {
       hit: false, attackerRoll: 30, netSL: 0, location: null, damage: 0, woundsLost: 0,
-      critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+      critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
       defenderDetail: { roll: jet, success: false, sl: -3, mode },
       ...(mode === 'parade' ? { parryWeapon: arme } : {}),
     } as unknown as AttackResult;
@@ -416,7 +416,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
     const rate = (): void => {
       const res = {
         hit: false, attackerRoll: 33, netSL: -3, location: null, damage: 0, woundsLost: 0,
-        critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+        critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
         attackerDetail: { roll: 33, success: false, sl: -3 },
       } as unknown as AttackResult;
       applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });

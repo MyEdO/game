@@ -47,7 +47,7 @@ describe('Codex des qualités — aucun template d’instance n’atteint le jou
     const phrase = humanizeFlowSentence(taillade.effects![0].flow, AUCUN_ETAT, CAT);
     expect(phrase).toContain('(X Avantage)');
     const fiche = textesDeFiche(taillade.effects);
-    expect(fiche.some((t) => t.includes('(X Av)')), `le repli technique n'imprime pas « (X Av) » :\n  ${fiche.join('\n  ')}`).toBe(true);
+    expect(fiche.some((t) => t.includes('(X Av.)')), `le repli technique n'imprime pas « (X Av.) » :\n  ${fiche.join('\n  ')}`).toBe(true);
     expect(phrase, 'un « ; sinon » pend sur une branche `no` absente.').not.toContain('sinon');
   });
 
