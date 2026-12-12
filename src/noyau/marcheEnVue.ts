@@ -12,10 +12,13 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { fromBrass, PA_PER_CO, type Money } from '../engine/money';
 import { carrierFreeEnc, findCargoById, type CargoCarrier } from '../engine/cargo';
+import { nomDe } from '../engine/nom';
+import { marchandeurDuGroupe } from './negoceDeCargaison';
+import { availabilityPct } from '../engine/landCargo';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bulkCarriers, planDeTransfert } from './carriers';
-import { FORMULES_DES_MARCHES, achatDeLOffre, devisDeLAchat, type FenetreDuMarche } from './cargaison';
+import { FORMULES_DES_MARCHES, achatDeLOffre, devisDeLAchat, type DevisDeVente, type FenetreDuMarche } from './cargaison';
 import { totalDesBourses } from './bourseFlow';
 import { refusDEvaluerLeVin } from './landMarketFlow';
 import { fenetreDuJeu } from './combatAuto';
@@ -27,7 +30,7 @@ export interface PorteurEnVue { id: string; nom: string; libre: number; capacite
 
 /** L'achat d'une offre : son geste en compose l'achat (`offre`) ; `compose` : l'achat en composition est le sien ;
  *  l'estimation avant Marchandage de son achat. */
-export interface AchatEnVue { geste: GesteDuNoyau; compose: boolean; estimation: Money }
+export interface AchatEnVue { geste: GesteDuNoyau; compose: boolean; enc: number; estimation: Money; refus: string | null }
 
 /** Une offre du marché : son id de cargaison, son nom, son Enc disponible, son prix de base par Enc, la qualité révélée
  *  de son vin évalué (`LandOffer.vinEvalue` : son rang au barème du tirage et son nom ; `fiable` : le Test d'Évaluation
@@ -45,10 +48,21 @@ export interface TransfertEnVue extends GesteFermable { vers: PorteurEnVue[]; en
 
 /** Un lot de vrac : son uid, l'id de sa cargaison, son nom, son Enc, son prix de base par Enc, sa vente, son bradage,
  *  son transfert. */
-export interface LotEnVue { uid: string; cargo: string; nom: string; enc: number; prixParEnc: Money; vendre: GesteFermable; brader: GesteFermable; deplacer: TransfertEnVue }
+export interface LotEnVue { uid: string; cargo: string; nom: string; enc: number; prixParEnc: Money; devis: DevisDeVente | null; vendre: GesteFermable; brader: GesteFermable; deplacer: TransfertEnVue }
 
-/** Le marché ouvert : la bourse du groupe, les offres, les lots des porteurs du groupe. */
-export interface MarcheEnVue { bourse: Money; offres: OffreEnVue[]; cargaison: (PorteurEnVue & { lots: LotEnVue[] })[] }
+/** La production habituelle et la demande du lieu sont distinctes des lots réellement en vente
+ *  à cette visite. Les porteurs qui peuvent charger ici restent visibles même à vide. */
+export interface MarcheEnVue {
+  lieu: string;
+  production: string[];
+  demande: string[];
+  chanceDeMarchand: number | null;
+  marchandage: { nom: string; valeur: number } | null;
+  bourse: Money;
+  porteurs: PorteurEnVue[];
+  offres: OffreEnVue[];
+  cargaison: (PorteurEnVue & { lots: LotEnVue[] })[];
+}
 
 /** Un prix noté en CO. */
 const enCo = (gold: number): Money => fromBrass(gold * PA_PER_CO);
@@ -64,16 +78,32 @@ export function marcheEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): Ma
   const enVue = (c: CargoCarrier): PorteurEnVue => ({ id: c.id, nom: c.label, libre: carrierFreeEnc(c), capacite: c.capacity });
   const compose = formule.brouillon(s)?.offre;
   const tous = bulkCarriers(s, cat);
+  const candidat = marchandeurDuGroupe(s.party, cat);
+  const local = garanti(cle === 'port' ? s.port : s.landMarket, cle, 'marché ouvert');
+  const marchandises = (ids: string[]) => [...new Set(ids)].flatMap((id) => {
+    const cargo = findCargoById(id, cat);
+    return cargo ? [cargo.label] : [];
+  });
+  const achat = (id: string): AchatEnVue => {
+    const devis = devisDeLAchat(s, formule, achatDeLOffre(s, formule, id, cat), cat);
+    return {
+      geste: choix(cle, 'offre', id), compose: compose === id,
+      enc: devis.enc, estimation: enCo(devis.estimationGold), refus: devis.refus,
+    };
+  };
   return {
+    lieu: local.label,
+    marchandage: candidat ? { nom: nomDe(candidat.actor), valeur: candidat.value } : null,
+    production: marchandises('port' in local ? [...local.port.production, ...Object.keys(local.port.surplus ?? {})] : local.market.produits),
+    demande: marchandises('port' in local ? Object.keys(local.port.demande ?? {}) : local.market.demande ?? []),
+    chanceDeMarchand: 'market' in local ? availabilityPct(local.market, cat) : null,
+    porteurs: formule.porteurs(s, cat).map(enVue),
     bourse: totalDesBourses(s.party),
     offres: formule.offres(s).map((o): OffreEnVue => ({
       id: o.cargoId, nom: o.label, dispo: o.enc, prixParEnc: enCo(o.basePrice),
       qualite: o.vinEvalue ? { ...o.vinEvalue, nom: garanti(o.qualiteSecreteDuVin, o.cargoId, 'qualité secrète du vin').libelles[o.vinEvalue.rang] } : null,
       evaluer: o.wine && !o.vinEvalue ? { geste: { verbe: 'evaluerLeVin', args: [o.cargoId] }, refus: refusDEvaluerLeVin(s, o.cargoId, cat) } : null,
-      acheter: {
-        geste: choix(cle, 'offre', o.cargoId), compose: compose === o.cargoId,
-        estimation: enCo(devisDeLAchat(s, formule, achatDeLOffre(s, formule, o.cargoId, cat), cat).estimationGold),
-      },
+      acheter: achat(o.cargoId),
     })),
     cargaison: tous.filter((c) => c.cargo.length > 0).map((c) => ({
       ...enVue(c),
@@ -82,6 +112,7 @@ export function marcheEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): Ma
         const plan = planDeTransfert(tous, { fromId: c.id, lotId: l.uid });
         return {
           uid: l.uid, cargo: l.cargoId, nom: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, enc: l.enc, prixParEnc: enCo(l.basePriceGold),
+          devis: vente ? null : formule.devisDeVente(s, l, cat),
           vendre: { geste: choix(cle, 'vendre', l.uid), refus: vente ?? formule.refusDeVente(s, l.cargoId, cat) },
           brader: { geste: choix(cle, 'jeter', l.uid), refus: vente ?? formule.refusDeBradage(s, l.cargoId, cat) },
           deplacer: {

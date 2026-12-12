@@ -28,8 +28,8 @@ const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.
 const atelier = [...cadres, ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', 'themes/atelier/encadre.css', 'themes/atelier/impression.css'];
 const THEMES = {
   edition: [...cadres, ...edition],
-  campagne: [...cadres, '../pions/pageDeCampagne.css'],
-  gestion: [...cadres, 'lieu.css', 'themes/gestion.css'],
+  campagne: [...cadres, 'cote.css', '../pions/pageDeCampagne.css'],
+  gestion: [...cadres, 'lieu.css', 'commerce.css', 'port.css', 'cote.css', 'colonie.css', 'themes/gestion.css'],
   atelier,
   'atelier-classique': [...atelier, 'themes/atelier/classique.css'],
   aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
@@ -37,19 +37,19 @@ const THEMES = {
 };
 
 /** La page d'un projet, sa façade et son entrée relatives à sa racine.
- * @param {{ racine: string, sortie: string, facade: string, entree: string, titre: string, theme: keyof typeof THEMES }} projet
+ * @param {{ racine: string, sortie: string, facade: string, entree: string, titre: string, theme: keyof typeof THEMES, sousPage?: boolean }} projet
  */
-export function construireUnePage({ racine, sortie, facade, entree, titre, theme }) {
+export function construireUnePage({ racine, sortie, facade, entree, titre, theme, sousPage = false }) {
   if (!Object.hasOwn(THEMES, theme)) throw new Error(`Thème de page inconnu : ${theme}`);
   const id = basename(racine);
   if (!/^[a-zA-Z0-9-]+$/.test(id)) throw new Error(`Identifiant de page invalide : ${id}`);
   const pleinEcran = theme === 'aventure';
   const chargement = '<span role="status">Le noyau de règles se charge…</span>';
   const corps = pleinEcran
-    ? `<div id="jeu"><p id="chargement">${chargement}</p></div>
+    ? `<div id="jeu"${sousPage ? ' data-sous-page' : ''}><p id="chargement">${chargement}</p></div>
 <div id="combat" hidden></div>
 <div id="toast" role="status" hidden></div>`
-    : `<main id="${id}" data-theme="${theme}"><p>${chargement}</p></main>`;
+    : `<main id="${id}" data-theme="${theme}"${sousPage ? ' data-sous-page' : ''}><p>${chargement}</p></main>`;
   const html = `<title>${titre.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</title>
 ${pleinEcran ? '<meta name="claude:viewport-fit-sides" content="cover">\n' : ''}<link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="pions.css">

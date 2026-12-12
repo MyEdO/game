@@ -1,0 +1,57 @@
+/* Tableau de gestion partagé par les campagnes à comptoir. MyEdO/game#6497 */
+.navigation-colonie { text-align:center; position:relative; padding:0 70px; }
+.navigation-colonie h1 { font-size:clamp(22px,3vw,34px); font-variant:small-caps; color:var(--laiton); margin:0 0 8px; }
+.outils-colonie { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:8px; }
+.tableau-colonie { display:grid; gap:36px; margin:34px 0 0; grid-template-columns:minmax(0,1fr); }
+.tableau-colonie[hidden], .tableau-colonie:not([hidden]) ~ .vue:empty { display:none; }
+.paysage-colonie { display:grid; grid-template-columns:minmax(0,2fr) minmax(290px,1fr); gap:18px; align-items:start; }
+.tableau-colonie .cadre > .fond { min-width:0; overflow-wrap:anywhere; }
+.tableau-colonie .gestes { margin:12px 0; }
+.tableau-colonie .gestes .plaque { max-width:100%; height:auto; }
+.tableau-colonie .gestes .plaque > div { min-height:32px; white-space:normal; }
+.tableau-colonie > .cadre > .fond > .rang { flex-wrap:wrap; row-gap:6px; }
+.tableau-colonie > .cadre > .fond > .rang > .qui { flex:1 1 150px; }
+.tableau-colonie .rang :is(.nom-propre, .sous-titre) { white-space:normal; }
+.tableau-colonie [role=alert] { color:var(--ivoire); }
+@media (max-width: 820px) {
+  .paysage-colonie { grid-template-columns:minmax(0,1fr); gap:34px; }
+  .tableau-colonie .rang .plaque { height:auto; max-width:100%; }
+  .tableau-colonie .rang .plaque > div { white-space:normal; }
+}
+.tableau-colonie .colons { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr)); gap:10px; }
+.tableau-colonie .colons .carte { width:100%; min-width:0; }
+.tableau-colonie .champ { display:block; margin-top:12px; }
+.tableau-colonie .champ input { max-width:110px; }
+.coin-de-partie { position:absolute; right:8px; top:8px; z-index:12; }
+#menu-de-partie { width:min(340px,100%); background:none; border:none; padding:38px 12px 20px; box-sizing:border-box; margin:auto; }
+#menu-de-partie::backdrop { background:rgba(12,7,3,.78); }
+.choix-de-partie { display:grid; gap:12px; padding:12px 2px; }
+.choix-de-partie a { color:var(--ivoire); text-align:center; padding:8px; }
+.choix-de-partie .plaque { width:100%; }
+.etape-comptoir { display:grid; grid-template-columns:minmax(0, 760px); justify-content:center; gap:30px 16px; }
+.etape-comptoir.au-comptoir { grid-template-columns:minmax(0, 1.4fr) minmax(340px,1fr); align-items:start; }
+.decision { display:grid; gap:34px; min-width:0; margin-bottom:24px; }
+.decision > .cadre > .fond { min-width:0; overflow-wrap:anywhere; }
+.decision [data-zone="fenetre.gestes"] { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.decision .plaque, .choix-du-groupe .plaque { height:auto; max-width:100%; }
+.decision .plaque > div, .choix-du-groupe .plaque > div { min-height:32px; white-space:normal; }
+.choix-du-groupe { border:1px solid var(--trait-encre); margin:4px 0 10px; padding:10px; width:100%; min-width:0; display:grid; gap:6px; }
+.choix-du-groupe legend { font-weight:bold; padding-inline:5px; }
+.itineraire summary { cursor:pointer; padding:8px; text-align:center; color:var(--laiton); }
+
+@media (min-width:821px) {
+  .escale .itineraire summary { display:none; }
+  .escale .itineraire::details-content { content-visibility:visible; }
+}
+@media (max-width:820px) {
+  .etape-comptoir.au-comptoir { grid-template-columns:minmax(0,1fr); }
+  .etape-comptoir.au-comptoir .decision { grid-row:1; margin:0; }
+  .escale > .cadre:last-child { grid-row:1; }
+  .etape-comptoir + .cadre .cartes-du-groupe { grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr)); gap:6px; }
+}
+.navigation-colonie .coin-de-partie { right:0; top:-6px; }
+.etape-comptoir + .cadre .carte { width:100%; min-width:0; }
+@media (max-width:480px) {
+  .navigation-colonie { padding-left:0; text-align:left; }
+  .navigation-colonie h1 { min-height:44px; display:flex; align-items:center; }
+}

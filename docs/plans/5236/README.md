@@ -12,7 +12,8 @@ Le projet fournit des données typées et les actions de jeu. L’hôte monte la
 | Ubersreik | [page.ts](../../../projets/ubersreik/page.ts) | pageDeCampagne | campagne |
 | Malepierre | [page.ts](../../../projets/malepierre/page.ts) | [GestionDeCompagnie](../../../hotes/pions/partieDeGestion.ts) | gestion |
 | Atelier des PNJ | [page.ts](../../../projets/atelier-pnj/page.ts) | [pageDAtelier](../../../hotes/pions/pageDAtelier.ts) | atelier-classique ou atelier |
-| Grisefosse | [main.ts](../../../projets/roguelite/src/main.ts) et [projections](../../../projets/roguelite/src/ui) | [compositionDAventure](../../../hotes/pions/compositionDAventure.ts) | aventure |
+| Lustrie (roguelite) | [lustrie.ts](../../../projets/roguelite/src/lustrie.ts) | [pageDeColonie](../../../hotes/pions/colonie.ts) | gestion |
+| Grisefosse (ancienne aventure) | [main.ts](../../../projets/roguelite/src/main.ts) et [projections](../../../projets/roguelite/src/ui) | [compositionDAventure](../../../hotes/pions/compositionDAventure.ts) | aventure |
 | Jeu de rôle | [godot.ts](../../../projets/jeu-de-role/godot.ts) | [demarrerLePont](../../../hotes/godot/pont/entree.ts) | thème natif Godot |
 
 Le [relevé des écrans et des étalons](cibles.md) distingue les maquettes, les vues jouables et les preuves disponibles. Les deux hôtes utilisent les projections de `src/hote`. Godot les interprète dans ses scènes et ses composants natifs. Le kit web les rend dans le navigateur.
@@ -40,7 +41,7 @@ Dans le script de construction du projet, passer à [construireUnePage](../../..
 
 Sur la carte de [Chroniques](chroniques.jpg) et d’[Ubersreik](ubersreik.jpg), ouvrir **Lieux et colonies** ou **Établissements et entreprises**. Rechercher un nom, ouvrir la fiche et choisir **Sur la carte** pour recentrer la vue. La liste dépend des connaissances de la partie. Une ville ordinaire peut avoir des établissements sans être une colonie. Une boutique peut proposer des services sans appartenir au groupe.
 
-Les deux campagnes démarrent en observation, sans groupe joueur (#5993). Les opérations dépendent de la présence du groupe, du lieu, de ses services et des activités disponibles (#6503, #6075). Le scénario de Lustrie permet de les vérifier avec un groupe sur place.
+Les deux campagnes démarrent en observation, sans groupe joueur (#5993). Les opérations dépendent de la présence du groupe, du lieu, de ses services et des activités disponibles (#6503, #6075). Le [roguelite de Lustrie](../6497/README.md) ouvre une campagne jouable. Le scénario de contrôle séparé permet de vérifier les opérations suivantes avec un groupe sur place.
 
 1. Acheter du bois au port et vérifier les 10 Enc. de fret dans la [fiche de la colonie](colonie.jpg).
 2. En interlude, choisir la fondation du service de coursiers, [saisir 240 sous de cuivre et choisir le créancier](financement.jpg).
@@ -50,12 +51,13 @@ Les deux campagnes démarrent en observation, sans groupe joueur (#5993). Les op
 
 Depuis la racine, avec les dépendances et Chromium de Playwright installés, lancer `node scripts/recette/kit-commun.mjs`. La commande construit les cinq projets puis joue les parcours suivants.
 
-- Échec de chargement du module et reprise au clavier ou au clic sur les cinq pages à 320 px.
+- Échec de chargement du module et reprise au clavier ou au clic sur les cinq projets web et la page historique à 320 px.
 - [Éditeur](../6789/README.md) sur La Diligence, avec sept captures dans `dist/recette-editeur/`.
 - Atelier avec les deux thèmes, fiche courte et fiche longue dans `dist/impression-atelier/<thème>/`. Les deux thèmes partagent la charte imprimée.
 - Deux tours de chaque campagne avec les workers réels, journal, registres et commandes sur mobile.
 - [Malepierre](../5742/README.md) avec fondation, sauvegardes, bataille et interlude.
 - Colonie de Lustrie sur le scénario de contrôle du noyau, avec achat de bois et fondation d’une entreprise.
+- Lustrie avec interlude, départ, reprise dans les ruines, fouille, marché et retour au comptoir.
 - Les six recettes de Grisefosse avec comparaison aux étalons dans le parcours images.
 
 Pour inclure le projet natif, lancer `node scripts/recette/kit-commun.mjs --godot` avec les prérequis de Godot. La sonde de l’hôte et les trois parcours du jeu de rôle suivent la recette web.

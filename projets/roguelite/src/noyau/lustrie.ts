@@ -1,0 +1,94 @@
+/** La partie de Lustrie (MyEdO/game#6497, #6502, #6503, #6504). La carte, l'équipage,
+ * les réserves et la tenue de la colonie vivent dans la sauvegarde du noyau. */
+import { jouerLeResultat, type PartieDeLHote } from '../../../../src/hote/jouerLeJeu';
+import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../../../src/hote/partie';
+import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../../../src/hote/sauvegardes';
+import type { Stockage } from '../../../../src/lib/stockage';
+import { flowFromEffects, lancementDuProjet, refusDeSauvegarde, snapshotSave, type ResultatDeLAppel } from '../../../../src/noyau';
+import { colons } from './colons';
+import { carteDeLustrie, COLONIE, LIVRE_DE_LUSTRIE, scenesDeLustrie } from './cote';
+import { JEU_DU_ROGUELITE } from './partie';
+
+/** Sous les règles de création et de combat du roguelite, les Étapes de la jungle et l'avancement
+ * pendant l'interlude. Son propre emplacement évite d'écraser Grisefosse. Lustria 83 ; CRB 048 l.45, l.72. */
+export const JEU = {
+  ...JEU_DU_ROGUELITE,
+  id: 'lustrie',
+  formatDuContenu: null,
+  composition: {
+    ...JEU_DU_ROGUELITE.composition,
+    livre: LIVRE_DE_LUSTRIE,
+    regles: {
+      ...JEU_DU_ROGUELITE.composition.regles,
+      'voyage-etapes': true,
+      'interlude-avancement-par-endeavour': true,
+    },
+  },
+} satisfies JeuOuvert<typeof LIVRE_DE_LUSTRIE> & JeuQuiRelitSesSauvegardes;
+
+const sansPersistance = (): void => {};
+const tenue = ({ partie, jetons }: PartieAuGroupe): PartieDeLHote => ({ partie, jetons, lignes: 0, jour: null });
+
+/** La ruine annoncée tombe à l'ouverture de l'interlude. Son annonce disparaît à cet instant.
+ * Le drapeau de campagne distingue la destruction de la perte des seuls bâtiments. Lustria 87 l.15. */
+export const RUINE = 'lustrie-colonie-detruite';
+
+/** Une semaine par retour, valeur d'adaptation de la campagne (#6504). Lustria 87 l.7 ; LDB 23 l.5. */
+export const ouvrirLInterlude = (o: PartieDeLHote): ResultatDeLAppel =>
+  o.partie.jouerLeFlowDeScene({
+    label: 'Une semaine à la colonie',
+    flow: flowFromEffects([
+      ...(o.partie.etat().ruinesAnnoncees[COLONIE] ? [{ type: 'setFlag' as const, flag: RUINE, value: true }] : []),
+      { type: 'interlude', weeks: 1 },
+    ]),
+  });
+
+/** Joue toutes les reprises du lancement et s'arrête à la première décision du joueur. */
+function jouer(o: PartieDeLHote, resultat: ResultatDeLAppel): void {
+  for (const r of jouerLeResultat(o, resultat, null).resultats) if (r.refus) throw new Error(r.refus);
+}
+
+/** Valeurs d'adaptation du départ (#6497) : 30 CO, 200 Enc. de Bois, la cogue qui a amené les
+ * colons avec vingt tonneaux d'eau et sept semaines de biscuits pour son équipage. MDG 14 l.242, l.250. */
+export function ouvrir(graine: number): PartieDeLHote {
+  const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles), JEU, sansPersistance));
+  try {
+    const { catalogue, forgerUnId } = o.partie.etat();
+    const worldMap = carteDeLustrie(catalogue);
+    const scenes = scenesDeLustrie(worldMap, catalogue);
+    const lieu = worldMap.places.find((p) => p.id === COLONIE);
+    if (!lieu) throw new Error('La colonie manque sur la carte de Lustrie.');
+    const groupe = colons(o.partie, forgerUnId, catalogue, graine);
+    jouer(o, o.partie.lancer({
+      ...lancementDuProjet({ worldMap, scenes }, groupe, lieu.scene.id, null),
+      bourse: { gold: 30, silver: 0, brass: 0 },
+      vessel: {
+        vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        wounds: { current: 50, max: 50 }, waterLitres: 2900,
+        provisions: [{ vivre: 'ration-biscuits-de-mer', entre: 0, rations: 735 }],
+      },
+    }));
+    jouer(o, o.partie.jouerLeFlowDeScene({
+      label: lieu.label,
+      flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [
+        { op: 'changerDeTenant', lieu: { lieu: { id: COLONIE } }, tenant: { compagnie: 'groupe' } },
+        { op: 'apporterDuFret', cargo: { id: 'bois-mer' }, enc: 200 },
+      ] }]),
+    }));
+    jouer(o, ouvrirLInterlude(o));
+    return o;
+  } catch (erreur) {
+    o.partie.fermer();
+    throw erreur;
+  }
+}
+
+export function garder(o: PartieDeLHote, stockage: Stockage | null, date: string, slot: AnySlot = AUTO_SLOT): boolean {
+  const etat = o.partie.etat();
+  return refusDeSauvegarde(etat, 0) === null && ecrireLaSauvegarde(stockage, JEU, slot, snapshotSave(etat, date));
+}
+
+export function reprendre(stockage: Stockage | null, slot: AnySlot = AUTO_SLOT): PartieDeLHote | null {
+  const save = lireLaSauvegarde(stockage, JEU, slot);
+  return save && tenue(rouvrirLaSauvegarde(save, JEU, sansPersistance));
+}

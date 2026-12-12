@@ -1,5 +1,6 @@
 /** Le registre des lieux, des colonies et des entreprises sur la carte de campagne. MyEdO/game#5236, #5993, #6503 */
 import type { DomaineEnVue } from '../../src/hote/domaines';
+import { panoramaDeLaColonie } from './cote';
 import { esc, plaque } from './kit';
 import { ligneDeListe, puce } from './listes';
 import { champ, pourLeFiltre } from './saisies';
@@ -31,6 +32,7 @@ export function registreDesDomaines({ domaines, entree, carte: avecCarte = true 
       ? rubrique({ texte: esc(e.nom), note: esc(e.entreprise ? 'Entreprise · ' + e.sorte : e.sorte) })
         + faits(e.faits) + rang(d.nom, d.colonie ? 'Colonie' : 'Lieu', ouvrir(d.id))
       : rubrique({ texte: esc(d.nom), note: d.colonie ? 'Colonie' : '' }) + faits(d.faits)
+        + (d.colonie ? panoramaDeLaColonie(d, undefined, ouvrir) : '')
         + rubrique({ texte: 'Établissements', note: String(d.etablissements.length) })
         + d.etablissements.map((x) => service(d, x)).join('');
     return `<section class="fiche-de-la-carte" data-primitive="registreDesDomaines" data-fiche-domaine><div class="gestes">${retour}${carte}</div>${detail}</section>`;

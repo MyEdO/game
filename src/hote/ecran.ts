@@ -140,6 +140,7 @@ import { type FenetreADessiner } from './gestes';
 import { LIBELLE_DE_RESERVE, libelleDeLObjetPossede, libelleDuStupefiant, redigerLEntree, redigerSansRattache, texteDeDuree, tonDeLEntree } from './journal';
 import { domainesDeLaPartie, type DomaineEnVue } from './domaines';
 import { redigerLeDocument } from './document';
+import { escale } from './escale';
 import { textesDuChapitre } from './chapitre';
 import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
@@ -577,6 +578,7 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
     ...ecranDuLieu(etat, p),
     ...echoppe(p),
     ...marche(p),
+    ...(cle === 'port' ? escale(etat) : []),
     ...voyage(p),
     ...recitDuVoyage(p),
     ...herosDeLInterlude(etat, p),
@@ -1130,9 +1132,21 @@ function marche(p: Projection): Element[] {
   const m = p.marche;
   if (!m) return [];
   const enc = (n: number) => t('ecran.marche.enc', { enc: n });
+  const marchandage = m.marchandage
+    ? t('ecran.marche.testeur', { nom: m.marchandage.nom, valeur: m.marchandage.valeur })
+    : t('ecran.marche.sansMarchandeur');
   const parEnc = (prix: Money) => puce('prix', t('ecran.marche.prix'), t('ecran.marche.parEnc', { prix: formatMoney(prix) }));
   return [
+    puce('marche/lieu', t('ecran.marche.lieu'), m.lieu),
     puce('bourse', t('ecran.bourse'), formatMoney(m.bourse)),
+    puce('marche/stock', t('ecran.marche.stock'), enc(m.offres.reduce((n, o) => n + o.dispo, 0))),
+    puce('marche/charge', t('ecran.marche.charge'), enc(m.cargaison.flatMap((c) => c.lots).reduce((n, l) => n + l.enc, 0))),
+    puce('marche/marchandage', t('ecran.marche.marchandage'), marchandage),
+    ...(m.production.length ? [puce('marche/production', t('ecran.marche.production'), m.production.join(', '))] : []),
+    ...(m.demande.length ? [puce('marche/demande', t('ecran.marche.demande'), m.demande.join(', '))] : []),
+    ...m.porteurs.map((c) => puce('marche/porteur/' + c.id, t('ecran.marche.porteur'), t('valeur.porteur', { nom: c.nom, libre: c.libre, capacite: c.capacite }))),
+    ...(!m.offres.length ? [ligne('marche/vide', t('ecran.marche.vide'), 'neutre',
+      m.chanceDeMarchand === null ? null : t('ecran.marche.chance', { chance: m.chanceDeMarchand }))] : []),
     ...m.offres.map((o): Entite => ({
       type: 'entite', id: `offre/${o.id}`, ton: 'neutre', nom: o.nom,
       elements: [
@@ -1140,15 +1154,23 @@ function marche(p: Projection): Element[] {
         parEnc(o.prixParEnc),
         ...(o.qualite ? [{ ...puce('qualite', t('ecran.marche.qualite'), o.qualite.fiable ? o.qualite.nom : t('ecran.marche.incertaine', { qualite: o.qualite.nom })), ton: o.qualite.fiable ? 'neutre' : 'alerte' } satisfies Puce] : []),
         ...(o.evaluer ? [boutonDuNoyau('evaluer', { ...o.evaluer, libelle: t('ecran.marche.evaluer') })] : []),
-        puce('estimation', t('ecran.marche.estimation'), formatMoney(o.acheter.estimation)),
+        puce('estimation', t('ecran.marche.estimation', { enc: o.acheter.enc }), formatMoney(o.acheter.estimation)),
+        ...(o.acheter.compose && o.acheter.refus ? [ligne('refus', o.acheter.refus, 'alerte')] : []),
         boutonDeGeste('acheter', t('ecran.marche.acheter'), o.acheter.geste, null, o.acheter.compose),
       ],
     })),
     ...m.cargaison.flatMap((c) => c.lots.map((l): Entite => ({
       type: 'entite', id: `lot/${l.uid}`, ton: 'neutre', nom: l.nom,
       elements: [
-        puce('porteur', c.nom, enc(l.enc)),
+        puce('porteur', t('ecran.marche.porteur'), c.nom),
+        puce('quantite', t('ecran.marche.quantite'), enc(l.enc)),
         parEnc(l.prixParEnc),
+        ...(l.devis && !l.vendre.refus ? [
+          puce('estimation', t('ecran.marche.vente'), formatMoney(l.devis.estimation)),
+          puce('acheteur', t('ecran.marche.acheteur'), t(l.devis.ragot ? 'ecran.marche.ragot' : 'ecran.marche.cible', { cible: l.devis.cible })),
+          puce('marchandage', t('ecran.marche.marchandage'), marchandage),
+        ] : []),
+        puce('braderie', t('ecran.marche.braderie'), l.devis?.braderie && !l.brader.refus ? formatMoney(l.devis.braderie) : l.brader.refus),
         boutonDuNoyau('vendre', { ...l.vendre, libelle: t('ecran.marche.vendre') }),
         boutonDuNoyau('brader', { ...l.brader, libelle: t('ecran.marche.brader') }),
         formulaireDuNoyau('deplacer', t('ecran.marche.deplacer'), { geste: { verbe: l.deplacer.geste.verbe, args: [l.uid] }, refus: l.deplacer.refus }, l.deplacer.refus ? [] : [

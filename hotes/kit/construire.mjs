@@ -10,5 +10,5 @@ import { construireUnePlanche } from '../../scripts/web/construire-une-page.mjs'
 const ici = dirname(fileURLToPath(import.meta.url));
 
 if (import.meta.main) {
-  await construireUnePlanche({ racine: ici, sortie: join(ici, '../../dist/kit'), entree: '../pions/plancheDuKit.ts', feuilles: ['page.css', 'ecran.css', 'fiche.css', 'planche.css'] });
+  await construireUnePlanche({ racine: ici, sortie: join(ici, '../../dist/kit'), entree: '../pions/plancheDuKit.ts', feuilles: ['page.css', 'ecran.css', 'fiche.css', 'cote.css', 'planche.css'] });
 }

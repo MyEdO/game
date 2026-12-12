@@ -1,0 +1,12 @@
+/* Le registre du chantier ou de la taverne garde les comptes du bord en vue. MyEdO/game#6506 */
+.commerce[data-commerce="port"] .negociants .registre-du-port {
+  display: grid; gap: 4px; max-height: min(220px, 30vh); overflow-y: auto; scrollbar-width: thin; padding: 3px 6px 6px 2px;
+}
+.registre-du-port .plaque .prix { margin-left: auto; flex: none; }
+.commerce[data-commerce="port"] .compte form { display: grid; gap: 8px; }
+.commerce[data-commerce="port"] .compte .champ:has(input[type="number"]) {
+  display: grid; grid-template-columns: minmax(0, 1fr) 78px; align-items: center; gap: 12px; margin-block: 6px;
+}
+.commerce[data-commerce="port"] .compte .champ .rubrique { white-space: normal; }
+.commerce[data-commerce="port"] .compte .champ input[type="number"] { width: 100%; min-width: 0; }
+.commerce[data-commerce="port"] .services .glose { margin-top: auto; text-align: center; }

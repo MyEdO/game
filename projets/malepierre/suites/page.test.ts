@@ -149,7 +149,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   it('recruter depuis la bande rend la création visible sans devoir changer d’onglet', () => {
     const p = page(stockageDUneBande(12, MEMBRES_POUR_LIVRER));
     p.onglet('bande');
-    p.cliquer(p.$('.tete [data-id="recruter"]'));
+    p.cliquer(p.$('.renforts [data-id="recruter"]'));
     expect(p.$('.vue [data-zone]')?.dataset.zone).toBe('creation.corps');
   });
 
@@ -227,7 +227,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
       && j.args[0] === 'interlude' && j.args[1] === 'activite' && j.args[2] === 'revenus-5e' && j.args[3] === chef)[0];
     const fin = (q: ReturnType<typeof page>, libelle: string) => {
       expect(q.$('.vue [data-a="onglet"]')).toBeNull();
-      expect([q.$('.tete')!.childElementCount, q.$(':scope > .cadence')!.childElementCount]).toEqual([0, 0]);
+      expect(q.$(':scope > .tete, .vue .cadence, .etapes')).toBeNull();
       const geste = q.$(valider);
       expect(geste?.textContent).toContain(libelle);
       expect(q.jouant((j) => 'type' in j && j.type === 'fenetreValider' && j.args[0] === 'interlude')).toContain(geste);
@@ -265,7 +265,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     reprise.cliquer(fin(reprise, 'Clore l’interlude'));
     expect(reprise.gardee().interlude).toBeNull();
     expect(reprise.$('.vue .ecran-plein.lieu')).toBeNull();
-    expect(reprise.$('.tete [data-geste="interlude"]')).not.toBeNull();
+    expect(reprise.$('.etapes [data-geste="interlude"]')).not.toBeNull();
     reprise.onglet('bande');
     expect(reprise.$(`.membre[data-id="${chef}"]`)).not.toBeNull();
   }, 60_000);
@@ -281,7 +281,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
       q.onglet('partie');
       return ecran;
     };
-    expect([p.$('.vue [data-primitive="actionDeCoin"]'), !!p.$('.tete [data-geste="bourg"]')], 'la bande reprise, hors de la fondation').toEqual([null, true]);
+    expect([p.$('.vue [data-primitive="actionDeCoin"]'), !!p.$('.etapes [data-geste="bourg"]')], 'la bande reprise, hors de la fondation').toEqual([null, true]);
     p.onglet('bande');
     expect([...p.racine.querySelectorAll<HTMLElement>('.membre')].map((m) => m.dataset.id), 'la bande que le stockage garde').toEqual(ids);
     p.onglet('partie');
@@ -308,7 +308,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     const stockage = stockageEnMemoire();
     const p = page(stockage);
     expect(p.$('.vue [data-a="onglet"]'), 'aucun onglet de la partie').toBeNull();
-    expect([p.$('.tete')!.childElementCount, p.$(':scope > .cadence')!.childElementCount], 'ni tête ni cadence').toEqual([0, 0]);
+    expect(p.$(':scope > .tete, .vue .cadence, .etapes'), 'ni tête ni cadence').toBeNull();
     expect(stockage.contenu(), 'aucun geste joué, rien de gardé').toBe('[]');
     const cartouche = p.$('.vue [data-primitive="cartouche"]')!.textContent;
     expect(cartouche, 'le titre de la phase et son aide').toContain(t('malepierre.fonder.titre'));
@@ -331,7 +331,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(suite.every((c) => c.patron === chef!.id && !!c.gages)).toBe(true);
     expect(p.$('.vue [data-geste="composer"]')).toBeNull();
     expect(livrer(p)?.disabled).toBe(false);
-    p.cliquer(p.$('.vue [data-id="sauvegardes"]'));
+    p.cliquer(p.$('.vue #menu-de-partie [data-id="sauvegardes"]'));
     p.cliquer(p.$('.vue [data-id="sauvegarder/2"]'));
     expect(p.$('.vue [role="status"]')?.textContent).toBe(t('store.saveOk', { slot: 2 }));
     p.cliquer(p.$('.vue [data-id="fermer"]'));
@@ -339,10 +339,10 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(p.gardee().party).toHaveLength(MEMBRES_POUR_LIVRER - 1);
     const q = page(stockage);
     expect(livrer(q)?.disabled).toBe(true);
-    q.cliquer(q.$('.vue [data-id="sauvegardes"]'));
+    q.cliquer(q.$('.vue #menu-de-partie [data-id="sauvegardes"]'));
     q.cliquer(q.$('.vue [data-id="charger/2"]'));
     expect(q.gardee().party.map((h) => h.id)).toEqual([chef!.id, ...suite.map((h) => h.id)]);
-    expect(q.$('.tete [data-geste="bataille"]')?.hasAttribute('disabled')).toBe(false);
+    expect(q.$('.preparation [data-geste="bataille"]')?.hasAttribute('disabled')).toBe(false);
   }, 60_000);
 
   it('le chef créé puis quatre candidats engagés : la bourse payée de leurs gages, chacun lié au chef ; « Livrer la bataille » se livre et la page quitte la fondation', () => {
@@ -524,7 +524,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
       vi.runAllTimers();
     }
     expect([combat.hidden, remontes()], 'la bataille finie, aucun clic remonté à la page').toEqual([true, 0]);
-    const choix = () => p.racine.querySelector<HTMLElement>(':scope > .cadence [data-id="preference/combat-cadence/manuel"]');
+    const choix = () => p.racine.querySelector<HTMLElement>('.preparation .cadence [data-id="preference/combat-cadence/manuel"]');
     expect(choix()?.getAttribute('aria-pressed'), 'la page n’offre pas le choix de la cadence').toBe('false');
     p.cliquer(choix());
     expect(choix()?.getAttribute('aria-pressed'), 'manuel non tenu').toBe('true');

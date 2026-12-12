@@ -16,6 +16,7 @@ import { voletsDEdition } from './voletsDEdition';
 import { inspecteurDEdition } from './inspecteurDEdition';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, rondDeFin } from './ecran';
 import { bouton, carteDeLEntite, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from './elements';
+import { cartouche } from './figures';
 import { actionDeCoin, cadre, esc, picto, plaque } from './kit';
 import { LIEU, lieu, type ChoixDuLieu } from './lieu';
 import { ligneDeListe, separateur } from './listes';
@@ -119,7 +120,7 @@ const texteAuTitre = (x: Element): string[] => {
 
 /** Le cartouche de titre de l'entité `e` (`cartoucheAuTitre`) : son nom, puis deux sous-titres, ses lignes, puis le
  *  texte de ses autres éléments (`texteAuTitre`), chacun joint par `separateur`. */
-const cartoucheDuTitre = (e: Entite, icone: string, d: DessinsDeLHote): string => cartoucheAuTitre({
+const cartoucheDuTitre = (e: Entite, icone: string, d: DessinsDeLHote) => ({
   icone: d.icone(icone), nom: esc(e.nom), cle: 'titre',
   sous: [e.elements.filter((x) => x.type === 'ligne'), e.elements.filter((x) => x.type !== 'ligne')].map((xs) => xs.flatMap(texteAuTitre).join(separateur())),
 });
@@ -208,7 +209,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string }];
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string }];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
@@ -229,13 +230,27 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];
+  // En compagnie locale les membres restent à côté des candidats. La liste s'allonge sans couvrir l'action de coin.
+  if (nom === 'gestion' && o.compagnie && t && o.geste) {
+    const recrutement = GABARITS.gestion.cadres[0];
+    const cartes = g.socle.flatMap((z) => casesDuSocle(zone(z), d));
+    const titreDeLaPhase = titre.map((e) => cartouche({ ...cartoucheDuTitre(e, t.icone, d), taille: 'titre' })).join('');
+    const composer = (o.raccourcis ?? []).map((r) => bouton(r, d, 'appel')).join('');
+    const candidats = recrutement.zones.filter((z) => z !== 'groupe.gestes' || cartes.length).map((z) => dessinerLaZone(zone(z), d)).join('');
+    const recruter = cadre(candidats, { ruban: recrutement.ruban, fond: 'parchemin', classe: 'recrutement' });
+    const rapide = composer ? composer + glose({ texte: esc(o.compagnie.raccourci) }) : '';
+    const debut = `<div class="choix-du-chef">${rapide}${dessinerLaZone(zone('groupe.gestes'), d)}${glose({ texte: esc(o.compagnie.aide) })}</div>`;
+    const groupe = cadre(cartes.length ? `<div class="cartes-du-groupe">${cartes.join('')}</div>` : debut,
+      { ruban: esc(o.compagnie.titre), fond: 'bois', classe: 'effectif' });
+    return `<div class="fondation">${titreDeLaPhase}${recruter}${groupe}${actionDeCoin(bouton(o.geste, d, 'appel'), '')}</div>`;
+  }
   const aPlaces = g.cadres.some((c) => 'places' in c && Object.values(c.places).some((p) => zone(p.zone).length));
   const gestes = g.geste ? zone(g.geste).filter((e): e is Bouton => e.type === 'bouton') : [];
   const sousLaBanniere = t?.au === 'issue' && !aPlaces;
   const fin = gestes.map((b) => gesteDeFin(b, sousLaBanniere, d)).join('');
   const titres = t ? titre.map((e) => (t.au === 'issue'
     ? issueAuxPlaces(esc(e.nom), { suite: lignesDe(e).join(separateur()), geste: sousLaBanniere ? fin : '' })
-    : cartoucheDuTitre(e, t.icone, d))) : [];
+    : cartoucheAuTitre(cartoucheDuTitre(e, t.icone, d)))) : [];
   const cadres = g.cadres.flatMap((c) => {
     if ('places' in c) {
       return aPlaces ? [fenetreDuBas(esc(c.ruban), Object.fromEntries(Object.entries(c.places).map(([p, x]) => [p, placeDuGabarit(x, zone(x.zone), d)])), [])] : [];

@@ -3,6 +3,7 @@
 import { refaireLesZones, zonesDeLEcran } from '../../src/hote/ecran';
 import { bouton, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
@@ -15,6 +16,7 @@ import { brancherLaCadence } from './cadence';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { dessinsDeLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { monterLaGestion } from './pageDeGestion';
+import { demarrerLaColonie, type Colonie } from './colonie';
 
 type Resultat = Parameters<typeof jouerLeResultat>[1];
 type Partie = PartieDeLHote;
@@ -45,19 +47,20 @@ export interface GestionDeCompagnie {
 }
 
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. */
-export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu']) {
+export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
+  const disposition = !panneau ? fenetre?.disposition : undefined;
   const lieu = !!etat.interlude && fenetre?.disposition === 'interlude';
   const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetre, panneau, null, []);
   if (etat.interlude) {
     zones['exploration.gestes'] = [];
     zones['groupe.gestes'] = [];
-    zones['groupe.heros'] = lieu
+    zones['groupe.heros'] = lieu || montrerGroupe || disposition === 'marchand' || disposition === 'marcheDeTerre' || disposition === 'port'
       ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter((e) => e.type !== 'bouton' || 'fiche' in e.jeu) }))
       : [];
   }
-  return { lieu, zones: refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e)) };
+  return { lieu, disposition, zones: refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e)) };
 }
 
 export function pageDeGestion(config: GestionDeCompagnie) {
@@ -84,8 +87,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     const etat = o.partie.etat();
     if (sauvegardes) return afficher({ type: 'sauvegardes', zones: zonesDesSauvegardes(stockage, config.jeu, etat), confirmation, refus });
     const vue = () => {
-      const { lieu, zones } = vueDeGestion(o, panneau, config.refusDuJeu);
-      return { type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
+      const { lieu, zones, disposition } = vueDeGestion(o, panneau, config.refusDuJeu);
+      return { disposition, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
     if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), refus });
     const bande = config.bande(etat);
@@ -97,17 +100,27 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
         ...e, nom, elements: e.elements.map((x) => x.type === 'ligne' ? { ...x, texte: aide } : x),
       }));
       return afficher({
-        type: 'gestion', refus, geste: geste(config.bataille),
+        type: 'gestion', refus, menu, geste: geste(config.bataille), titre: t(config.onglets.bande),
         raccourcis: bande.membres.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null }],
-        zones: { ...z, 'groupe.titre': titres, 'groupe.gestes': [...z['groupe.gestes'], menu] },
+        zones: { ...z, 'groupe.titre': titres },
       });
     }
+    const { zones } = vue();
+    // L'ordre de marche se change sur le membre concerné, sans recopier la liste des noms en tête.
+    const exploration = zones['exploration.gestes'];
+    const meneur = (b: typeof exploration[number]) => 'suite' in b.jeu && b.jeu.suite.length === 1
+      && b.jeu.suite[0].type === NOM_DE_VERBE.designerLeMeneur ? b.jeu.suite[0].args[0] : null;
+    zones['groupe.heros'] = zones['groupe.heros'].map((h) => {
+      const choix = exploration.find((b) => h.id === 'heros/' + meneur(b));
+      return choix ? { ...h, elements: [...h.elements, { ...choix, libelle: 'Mener', detail: choix.libelle }] } : h;
+    });
+    zones['exploration.gestes'] = exploration.filter((b) => !meneur(b));
     afficher({
       type: 'onglets', refus, onglet, menu,
       ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
-      gestes: [config.bataille, ...config.gestes].map(geste),
+      bataille: geste(config.bataille), gestes: config.gestes.map(geste),
       onglets: Object.entries(config.onglets).map(([id, titre]) => [id, t(titre)]),
-      contenu: onglet === 'bande' ? bande : vue().zones,
+      contenu: onglet === 'bande' ? bande : zones,
     });
   };
   const poser = (coup: CoupJoue): void => {
@@ -199,4 +212,10 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     }),
   });
   rendre();
+}
+
+/** Le même hôte local avec une carte, un comptoir et le cycle des expéditions. MyEdO/game#6497 */
+export function pageDeColonie(config: Colonie) {
+  return (racine = racineDeLaPage(), stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine = graineDEntropie()) =>
+    demarrerLaColonie(racine, stockage, graine, config, vueDeGestion);
 }

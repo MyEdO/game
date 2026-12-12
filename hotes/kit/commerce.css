@@ -1,0 +1,23 @@
+/* La halle, le port et l’échoppe. Disposition de la scène de lieu #4411, #6506. */
+.commerce .decor-du-marche { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.commerce .decor-du-marche svg { width:100%; height:100%; }
+.commerce .place-cadre > .cadre.pan > .fond { gap:8px; overflow-wrap:anywhere; }
+.commerce .place-cadre > .cadre.pan > .fond > * { flex:none; }
+.commerce .services .plaque, .commerce [data-negoce] { width:100%; }
+.commerce .plaque { height:auto; max-width:100%; }
+.commerce .plaque > div { min-height:30px; white-space:normal; padding-block:4px; }
+.commerce .negociant { display:grid; gap:4px; padding:2px 2px 12px; border-bottom:1px solid var(--filet-or-vif); }
+.commerce .compte .plaque.armee { margin-top:auto; }
+.commerce .compte :is(select,input), .commerce .negociants :is(select,input) { max-width:100%; }
+.commerce .etiquette { max-width:100%; white-space:normal; height:auto; min-height:22px; flex-wrap:wrap; }
+.commerce .rumeur { font-style:italic; }
+.commerce .services [aria-pressed=true] { color:var(--trait-encre); }
+@media (max-width:899px) {
+  .commerce .scene-fixe { display:flex; flex-direction:column; gap:12px; }
+  .commerce .decor-du-marche { position:fixed; }
+  .commerce .place-cadre { min-width:0; }
+  .commerce .place-cadre > .cadre.pan > .fond { max-height:58vh; }
+  .commerce .retour { position:static; margin-inline:16px; }
+  .commerce [data-zone="fenetre.gestes"] { order:1; position:sticky; bottom:0; }
+  .commerce .place-cadre .ruban { max-width:90%; }
+}

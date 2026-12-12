@@ -22,13 +22,17 @@ import { meneurDuMonde, porteurParId } from './monde/combatants';
 import type { CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
 import { recapDe } from './recapLine';
 import type { GenreDEtape } from './tablesPosees';
-import { choiceStep, composeRollLabel, monoStep } from './rollSeam';
+import { choiceStep, composeRollLabel, monoStep, testeurDOffice } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findCargoById } from '../engine/cargo';
 import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
 import { regionDe } from './worldMap';
+
+/** Le marchandeur proposé pour les achats et ventes, sans lancer l'opposition du marchand. */
+export const marchandeurDuGroupe = (membres: readonly Combatant[], cat: Catalogue) =>
+  testeurDOffice({ membres, sansSoutien: true }, MARCHANDAGE, 'decideur', cat);
 
 /** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 13 l.127, l.148-160 ; MDG 15 l.335, l.383-399 */
 export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string, cat: Catalogue = catalogueDuProcessus()) {

@@ -44,3 +44,11 @@
   .interlude .de-titre .n { font-size: clamp(18px, 6vw, 26px); }
   .interlude .coins-de-l-ecran { position: static; height: auto !important; margin: 0 16px 12px; }
 }
+.interlude .ville .fond:has(.enseignes-colonie) { overflow:auto; background:var(--chene-nuit); }
+.interlude .ville .vue-cotiere { flex:none; }
+.enseignes-colonie { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:12px 4px; }
+.interlude .enseignes-colonie .enseigne { position:static; transform:none; }
+.interlude .enseignes-colonie .enseigne::after { display:none; }
+@media (max-width:899px) {
+  .interlude .ville:has(.enseignes-colonie) { height:auto !important; }
+}

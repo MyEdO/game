@@ -12,8 +12,11 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { snapshotSave } from './persistance/save';
-import { siteEnVue } from './sites';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
+import { refusDeDepart } from './travelFlow';
+import { siteDuLieuEnVue, siteEnVue } from './sites';
 import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, REGLE_DU_SITE, poserLaTableDesSites } from './sites.testkit';
 
 poserLaTableDesSites();
@@ -166,5 +169,59 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     b.actions.entrerAuSite(RANGEES.profanee);
     b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
     expect(snapshotSave(b.getState(), 'maintenant').data.site).toEqual({ rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+  });
+});
+
+describe('le site du lieu et sa mémoire (#6500, Lustria 84 l.9-11, l.44)', () => {
+  const ici = lieuDeTest('ruines');
+  const ailleurs = lieuDeTest('pyramides');
+  function surPlace(rangee?: string) {
+    const b = banc();
+    b.setState((s) => ({
+      worldMap: {
+        id: 'm', label: 'Carte', routes: [],
+        places: [ici, ailleurs].map((id) => ({ id, label: id, scene: { id }, pos: { x: 1, y: 1 }, site: { rangee } })),
+      },
+      ...avecLaPosition(s, { lieu: ici }),
+    }));
+    return b;
+  }
+
+  it('sur un site connu, la première trouvaille clôt sa fouille sur ce lieu seul, sans réouverture sur place', () => {
+    const b = surPlace(RANGEES.profanee);
+    expect(siteDuLieuEnVue(b.getState())?.geste).toEqual({ verbe: 'entrerAuSite', args: [] });
+    b.actions.entrerAuSite();
+    expect(refusDeDepart(b.getState(), 'route', 'pied')).toBe(t('site.refus.dejaOuvert'));
+    b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
+    b.actions.entrerAuSite();
+    expect(dernierRefus(b)).toBe(t('site.refus.dejaOuvert'));
+    expect(siteDuLieuEnVue(b.getState())?.geste).toEqual({ verbe: 'quitterLeSite', args: [] });
+    b.actions.quitterLeSite();
+    b.actions.entrerAuSite();
+    expect(siteEnVue(b.getState())?.fouilles[0].gestes[0].refus).toBe(t('site.refus.close'));
+    b.actions.quitterLeSite();
+    b.setState((s) => avecLaPosition(s, { lieu: ailleurs }));
+    b.actions.entrerAuSite();
+    expect(siteEnVue(b.getState())?.fouilles[0].gestes[0].refus).toBeNull();
+  });
+
+  it('le dé désigne la rangée une seule fois, la sauvegarde la rend avec la trouvaille, une autre rangée est refusée', () => {
+    const b = surPlace();
+    b.actions.entrerAuSite();
+    expect(draineCascade(b.getState, 5, poseSurDeNonTombe(12))).toEqual(['entreeAuSite']);
+    b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
+    b.actions.quitterLeSite();
+    const sauvegarde = snapshotSave(b.getState(), 'maintenant');
+    const cat = b.getState().catalogue;
+    const relue = lireSave(JSON.stringify(sauvegarde), null, cat);
+    if (typeof relue === 'string') throw new Error(relue);
+    b.setState(chargerLaSave(relue, cat).etat);
+    b.actions.entrerAuSite(RANGEES.vivante);
+    expect(dernierRefus(b)).toBe(t('site.refus.autreLieu'));
+    b.actions.entrerAuSite();
+    expect(b.getState().site).toEqual({ lieu: ici, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+    expect(b.getState().pendingCascade).toBeNull();
+    sauvegarde.data.sitesVisites[ici].closes = [FOUILLES.dePiste];
+    expect(lireSave(JSON.stringify(sauvegarde), null, cat)).toBe('sceneInvalide');
   });
 });

@@ -8,6 +8,7 @@
  * construit, le site des pages la publie sous `kit/` (#5971).
  */
 import { filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
+import { carteDeLaCote, panoramaDeLaColonie } from './cote';
 import { planDeVille } from './ville';
 import {
   actionDeCoin,
@@ -92,11 +93,31 @@ const comptoir: Registre = {
     id: 'comptoir', nom: 'Le comptoir', colonie: true, ici: true,
     faits: [{ libelle: 'Commerce', valeur: 'Ouvert' }, { libelle: 'Bois', valeur: '10 Enc.' }],
     etablissements: [
-      { id: 'port', nom: 'Les quais', sorte: 'Port de colonie', entreprise: false, faits: [{ libelle: 'Niveau', valeur: '1' }] },
+      { id: 'port', nom: 'Les quais', sorte: 'Port de colonie', icone: 'scenario/port', entreprise: false, faits: [{ libelle: 'Niveau', valeur: '1' }] },
       { id: 'courriers', nom: 'Les Éclaireurs', sorte: 'Service de coursiers', entreprise: true,
         faits: [{ libelle: 'Dette', valeur: '9 CO' }, { libelle: 'Livraisons à pied', valeur: 'Bronze 4' }] },
     ],
   }],
+};
+
+const cote = () => {
+  const camp = comptoir.domaines[0];
+  const colonie = { ...camp, etablissements: [
+    ...camp.etablissements,
+    { id: 'moulin', nom: 'Ferme', sorte: 'Ferme', icone: 'marchand/grain' as const, entreprise: false, faits: [] },
+    { id: 'tour', nom: 'Fortification', sorte: 'Fortification', icone: 'scenario/siege' as const, vacant: true, entreprise: false, faits: [] },
+  ] };
+  const plan = {
+    lieux: [
+      { id: camp.id, nom: camp.nom, ici: true, x: .6, y: .52 },
+      { id: 'site', nom: 'Pyramides des Lianes', ici: false, x: .32, y: .25 },
+      { id: 'escale', nom: 'Santa Magritta', ici: false, x: .68, y: .76 },
+    ],
+    routes: ['site', 'escale'].map((vers) => ({ route: vers, de: camp.id, vers, depuisIci: true })),
+  };
+  return feuille('Côte et colonie', 'bois',
+    suite(piece('panoramaDeLaColonie(colonie)', large(556, panoramaDeLaColonie(colonie))),
+      piece('carteDeLaCote(plan, domaines, selection)', large(556, carteDeLaCote(plan, [camp, { ...camp, id: 'escale', ici: false, colonie: false, port: true }], 'site')))));
 };
 
 const registre = () => feuille('Registre des domaines', 'parchemin',
@@ -324,7 +345,7 @@ const marquesDesEtats = (fond: 'bois' | 'parchemin') => feuille(`Marques des Ét
 /** La planche entière, ses feuilles l'une sous l'autre, aux dessins du catalogue d'icônes que `icone` donne par id. */
 export const planche = (icone: (id: string) => DessinDIcone) => {
   const D = Object.fromEntries(Object.entries(ICONES).map(([role, id]) => [role, icone(id)])) as Dessins;
-  return [boutons(D), plaques(D), saisies(D, 'parchemin'), saisies(D, 'bois'), portraits(D), marques(D, 'bois'), marques(D, 'parchemin'), titres('bois'), titres('parchemin'), listes(D, 'bois'), listes(D, 'parchemin'), registre(), pages(D), ecrans(D), effets(), sons(D), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
+  return [boutons(D), plaques(D), saisies(D, 'parchemin'), saisies(D, 'bois'), portraits(D), marques(D, 'bois'), marques(D, 'parchemin'), titres('bois'), titres('parchemin'), listes(D, 'bois'), listes(D, 'parchemin'), registre(), cote(), pages(D), ecrans(D), effets(), sons(D), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
 };
 
 /** Le dessin d'une scène d'effet de la planche, à l'échelle `k`, de graine `graine`. */

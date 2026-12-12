@@ -12,7 +12,7 @@ import { fretDuLieu, nomDeLaMarchandise } from './etatsDesLieux';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { libelleDAction } from './monde/usable';
 import { nomEnVue } from './visionDuGroupe';
-import { commerceDuLieu, lieuDuGroupe, placeServices, refusDAcces, richesseDuLieu, tailleDuLieu, visiblePlaces } from './worldMap';
+import { commerceDuLieu, lieuDuGroupe, placeServices, refusDAcces, richesseDuLieu, serviceIcon, tailleDuLieu, visiblePlaces } from './worldMap';
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -49,7 +49,7 @@ export function domainesEnVue(s: Etat) {
     const fret = new Set((s.fretDesLieux[id] ?? []).map((lot) => lot.cargoId));
     const mecenat = s.mecenes[id];
     return {
-      id, nom: lieu.label, ici: ici?.id === id, ...tenue(s, { lieu: id }),
+      id, nom: lieu.label, port: !!lieu.port, ici: ici?.id === id, ...tenue(s, { lieu: id }),
       taille: tailleDuLieu(lieu, contexte), richesse: richesseDuLieu(lieu, contexte),
       colonie: lieu.croissance && {
         ravitaillement: ravitaillementDuLieu(lieu, vue), echange: s.ravitaillementEchange[id] ?? 0,
@@ -63,7 +63,7 @@ export function domainesEnVue(s: Etat) {
         const vacant = vacants.has(service.id);
         const refus = service.acces ? refusDAcces(service.acces, auLieu) : null;
         return {
-          id: service.id, nom: service.label, sorte: entreeDe('lieuxServices', service.kind, cat)?.label ?? service.label,
+          id: service.id, nom: service.label, icone: serviceIcon(service), sorte: entreeDe('lieuxServices', service.kind, cat)?.label ?? service.label,
           tenue: ref && tenue(s, ref), niveau: bati?.niveau, effectif: bati && niveauEnVue(vue, id, bati),
           vacant, refus, desc: service.desc, entreprise: ref && entreprise(s, ref),
           offres: vacant || refus ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))

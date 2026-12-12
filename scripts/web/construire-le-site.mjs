@@ -51,5 +51,6 @@ if (import.meta.main) {
     execFileSync(process.execPath, [join(DEPOT, construire)], { stdio: 'inherit' });
     cpSync(join(DEPOT, 'dist', dossier), join(SORTIE, dossier), { recursive: true });
     publierLaPage(join(SORTIE, dossier));
+    if (dossier === 'roguelite') publierLaPage(join(SORTIE, dossier, 'grisefosse'));
   }
 }

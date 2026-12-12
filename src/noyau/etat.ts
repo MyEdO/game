@@ -611,6 +611,10 @@ export interface EtatDeJeu {
   tourDeCampagne: TourDeCampagne | null;
   /** Le site où se tient le groupe (`entrerAuSite`, `quitterLeSite`) ; null hors de tout site. Lustria 84 l.9 */
   site: EtatDuSite | null;
+  /** Les sites quittés, par lieu, avec leur rangée découverte et leurs fouilles épuisées. Lustria 84 l.9-11, l.44 */
+  sitesVisites: Record<import('../lib/idDeLieu').IdDeLieu, EtatDuSite>;
+  /** Activités de poursuite encore à résoudre pour le butin emporté (Lustria 85 l.27-51). */
+  poursuites: string[];
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
   scene: Scene | null;
@@ -1076,6 +1080,8 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     reglageDuTour: null,
     tourDeCampagne: null,
     site: null,
+    sitesVisites: {},
+    poursuites: [],
     meneurChoisi: null,
     scene: null,
     campaignNarratif: null,

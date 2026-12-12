@@ -11,6 +11,7 @@ import { nommerChamps } from '../grammaire/meta';
  * § 7.4-7.5
  */
 import { z } from 'zod';
+import { poursuiteDuPillageSchema } from '../grammaire/sites';
 import { CLES_ENVELOPPE, document } from '../grammaire/document';
 import {
   blocageDeLivraison,
@@ -197,6 +198,8 @@ const doc = document(
     sceneKind: sceneKindSchema.optional(),
     rounds: z.number().optional(),
     /** Lustria 84 l.44 */
+    defense: z.number().int().positive().optional(),
+    poursuite: poursuiteDuPillageSchema.optional(),
     jours: z.number().int().min(1).optional(),
     hold: nommerChamps(z.strictObject({
       breakpoint: z.number(),
@@ -286,6 +289,8 @@ const doc = document(
       hint: 'Nature de la Scène de Round (test/combat/menace/tenue de position/rassemblement)',
     },
     rounds: { label: 'Durée en Rounds', hint: 'Durée indicative de la Scène' },
+    defense: { label: 'Vague de défense du site', hint: 'À franchir avant la fouille. Les options de même rang sont des alternatives.' },
+    poursuite: { label: 'Poursuite après un pillage' },
     jours: { label: 'Durée en jours', hint: 'Les jours que l’Activité fait passer' },
     hold: {
       label: 'Tenue de position',

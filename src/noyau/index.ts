@@ -629,7 +629,8 @@ export { fenetreDeDefense } from './fenetreDeDefense';
 export { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur, type EntreeDeLaFiche, type FicheDuPorteur, type Renvoyable } from './ficheDuPorteur';
 export { weaponStatParts } from '../engine/weaponStats';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
-export { gesteDeSoins } from './medicFlow';
+export { gesteDeSoins, refusDeSoins } from './medicFlow';
+export { devisDeTrajet } from './travelFlow';
 export { gesteDeDetermination, gesteDIncantation } from './combatSlice';
 export { autresCarrieres, buildAdvancementView, offresDeSort, type TalentDesigne } from './monde/advancement';
 export {
@@ -702,7 +703,12 @@ export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
-export { siteEnVue, type SiteEnVue } from './sites';
+export { escaleEnVue } from './escaleEnVue';
+export { echoppesDuLieu } from './lieuFlow';
+export { refusDeLaBoutique } from './merchantFlow';
+export { refusDuPort } from './portFlow';
+export { refusDuMarche } from './landMarketFlow';
+export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';
 export { recitEnVue, type RecitEnVue } from './recitEnVue';
@@ -861,6 +867,8 @@ export {
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
+  carteEcrite,
+  resolvePortRef,
   lieuDuGroupe,
   nomDeLaRoute,
   nomDuPoi,

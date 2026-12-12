@@ -11,7 +11,6 @@
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { commerceDuLieu, lieuDuGroupe, marcheDuLieu } from './worldMap';
-import { MARCHANDAGE } from '../engine/bargain';
 import { testValue } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { rollMerchantOpposition } from '../engine/seaVoyage';
@@ -20,11 +19,12 @@ import type { Applique } from '../engine/faits';
 import { type RNG } from '../engine/dice';
 import { ouvrirEtal } from './etalLotFlow';
 import { chainStep } from './enchainerEtape';
-import { openPartyTest, openWorldTest, ouvrirLEtape, testeurDOffice } from './rollSeam';
+import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import {
   appliqueDuChoixDeNegoce,
+  marchandeurDuGroupe,
   appliqueDuMarchandageDeVente,
   etapeDAchat,
   etapeDeConclusion,
@@ -384,7 +384,7 @@ export function acheterALaHalle(get: Get, set: Set, porteurId: IdDePorteurDeCarg
   if (devis.refus) { refuserGeste(get, set, raisonDuRefusDAchatDeCargaison(devis.refus)); return; }
   const achat: AchatALaHalle = { porteurId, cargoId, want: devis.enc };
   const rng = battleRng();
-  const best = testeurDOffice({ membres: get().party, sansSoutien: true }, MARCHANDAGE, 'decideur', cat);
+  const best = marchandeurDuGroupe(get().party, cat);
   const merchant = rollMerchantSkill(rng, cat); // MSRC 13 l.129
   const consignee = get().landMarket?.offers.find((o) => o.cargoId === cargoId)?.marchandage;
   if (!best || consignee) {
@@ -512,7 +512,7 @@ function ouvrirLeMarchandageDeVente(get: Get, set: Set, lotId: IdDeCargaison, se
   if (!s.landMarket || !lotDeCargaison(s, lotId, cat)) return;
   const vente: VenteALaHalle = { lotId, sellEnc };
   const rng = battleRng();
-  const best = testeurDOffice({ membres: get().party, sansSoutien: true }, MARCHANDAGE, 'decideur', cat);
+  const best = marchandeurDuGroupe(get().party, cat);
   const merchant = rollMerchantSkill(rng, cat);
   if (!best) {
     ouvrirLEtape(get, set, conclusionDeVenteALaHalle(get(), vente, sansMarchandeur(t('lm.sansMarchandeurVente')), undefined, cat), t('cargo.conclusionDeVente'));
@@ -538,6 +538,21 @@ export function refusDeBradageALaHalle(s: Jeu, cargoId: string, cat: Catalogue =
   return s.landMarket ? termesDeBradageALaHalle(s, s.landMarket, cargoId, cat).refus : null;
 }
 
+const prixBradeALaHalle = (lot: CargoLot, pct: number, facteur: number) =>
+  fromBrass(Math.max(0, Math.round(lot.enc * lot.basePriceGold * (pct / 100) * facteur * PA_PER_CO)));
+
+/** Mise à prix de tout le lot, avant le dé d'acheteur et l'opposition. MSRC 13 l.146-160 */
+export function devisDeVenteALaHalle(s: Jeu, lot: CargoLot, cat: Catalogue) {
+  const st = garanti(s.landMarket, lot.uid, 'halle de la vente');
+  const vente = termesDeVenteALaHalle(s, st, { lotId: lot.uid, sellEnc: lot.enc }, lot, cat);
+  const bradage = termesDeBradageALaHalle(s, st, lot.cargoId, cat);
+  return {
+    cible: sellDemandTarget(st.market, cat), ragot: false,
+    estimation: vente.prixAu(0),
+    braderie: bradage.pct == null || bradage.refus ? null : prixBradeALaHalle(lot, bradage.pct, bradage.facteur),
+  };
+}
+
 /** BRADER un lot invendable (l.160) : la MOITIÉ du prix de base, dans un Lieu ayant le Commerce en Produits —
  *  sinon refus. */
 export function jeterALaHalle(get: Get, set: Set, lotId: IdDeCargaison): void {
@@ -551,11 +566,11 @@ export function jeterALaHalle(get: Get, set: Set, lotId: IdDeCargaison): void {
   if (termes.refus) { refuserGeste(get, set, termes.refus); return; }
   const pct = garanti(termes.pct, st.placeId, 'pourcentage de bradage');
   const label = findCargoById(lot.cargoId, cat)?.label ?? lot.cargoId;
-  const gross = Math.max(0, Math.round(lot.enc * lot.basePriceGold * (pct / 100) * termes.facteur * PA_PER_CO));
+  const prix = prixBradeALaHalle(lot, pct, termes.facteur);
   // Bradage de cargaison de GROUPE (l.160) → crédit réparti par tête sur les bourses.
-  distributeCredit(get, set, fromBrass(gross));
+  distributeCredit(get, set, prix);
   set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: porteur.cargo.filter((l) => l.uid !== lotId) }]));
-  log(get, set, [ligneDeTexte(t('lm.brade', { enc: lot.enc, label, pct, prix: formatMoney(fromBrass(gross)) }))]);
+  log(get, set, [ligneDeTexte(t('lm.brade', { enc: lot.enc, label, pct, prix: formatMoney(prix) }))]);
 }
 
 export function sortiesDuMarcheTerrestre(_get: Get, set: Set) {

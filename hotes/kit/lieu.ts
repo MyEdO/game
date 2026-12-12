@@ -7,6 +7,8 @@ import { carte } from './figures';
 import type { Gabarit } from './gabarits';
 import { sceau } from './marques';
 import { cadre, coins, esc, medaillon, retour, rond } from './kit';
+import type { DomaineEnVue } from '../../src/hote/domaines';
+import { panoramaDeLaColonie } from './cote';
 import { planDeVille } from './ville';
 
 export const LIEU = {
@@ -20,7 +22,7 @@ export const LIEU = {
   socle: ['groupe.heros'], geste: 'fenetre.gestes', classe: 'lieu',
 } as const satisfies Gabarit;
 
-export interface ChoixDuLieu { membre?: string; service?: string }
+export interface ChoixDuLieu { membre?: string; service?: string; colonie?: DomaineEnVue }
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 
 /** La sélection est locale à la page. Les choix d'une Activité viennent de la partie, même après rechargement. */
@@ -67,7 +69,11 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
   const titre = cartoucheAuTitre({ icone: d.icone(LIEU.titre.icone), nom: esc(nom), sous: ligne('semaines') });
   const fiche = actif ? `<div class="visiteur">${portrait(actif)}<span><b class="gothique">${esc(actif.nom)}</b><small>${puce(actif, 'px')} PX · ${puce(actif, 'bourse')}</small></span>${elements(heros(actif).filter((x) => x.type === 'bouton'))}</div>` : '';
   const panneau = cadreA(CADRES[droite.role], fiche + avis + elements(z[droite.zones[1]] ?? []) + contenu, { fond: 'bois', classe: 'services', ruban: service?.nom ?? '' });
-  const ville = `<div class="place-cadre ville" ${place(CADRES[plan.role])} data-extension="xy">${cadre(planDeVille() + epingles, { fond: 'parchemin' })}</div>`;
+  const decor = selection.colonie
+    ? panoramaDeLaColonie(selection.colonie, undefined, () => 'data-colonie="colonie"')
+      + `<div class="enseignes-colonie">${epingles}</div>`
+    : planDeVille() + epingles;
+  const ville = `<div class="place-cadre ville" ${place(CADRES[plan.role])} data-extension="xy">${cadre(decor, { fond: 'parchemin' })}</div>`;
   const suite = cadreA(CADRES[gauche.role], `<b class="gothique">Activités restantes</b>${rangs}`, { fond: 'bois', ruban: gauche.ruban, classe: 'habitants' });
   const perte = ligne('cloture');
   const nouvelles = elements(z[note.zones[0]] ?? []) + (perte ? `<div class="perte">${sceau(d.icone('marchand/pieces'))}<span>${perte}</span></div>` : '') + ligne('regional');

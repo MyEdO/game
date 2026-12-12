@@ -72,9 +72,14 @@ async function largeurDeLaVue(page, commande) {
 async function fondation(page, clic) {
   const membres = '.vue [data-entite][data-id^="heros/"]'
   await largeurDeLaVue(page, '[data-geste="bataille"]')
+  await largeurDeLaVue(page, '.choix-du-chef [data-geste="composer"]')
   await clic('[data-geste="composer"]')
   assert.equal(await page.locator(membres).count(), MEMBRES_POUR_LIVRER)
-  await clic('.vue [data-id="sauvegardes"]')
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.locator('.fondation [data-geste="bataille"]').click({ trial: true })
+  assert.equal(await page.locator('#menu-de-partie').isVisible(), false)
+  await clic('.vue [popovertarget="menu-de-partie"]:not([popovertargetaction])')
+  await clic('#menu-de-partie [data-id="sauvegardes"]')
   await largeurDeLaVue(page, '[data-id="sauvegarder/2"]')
   await clic('[data-id="sauvegarder/2"]')
   assert.match(await page.getByRole('status').innerText(), /sauvegardée/)
@@ -82,10 +87,13 @@ async function fondation(page, clic) {
   await clic('.vue [data-id^="renvoyer/"]')
   assert.equal(await page.locator(membres).count(), MEMBRES_POUR_LIVRER - 1)
   await page.reload()
-  await clic('.vue [data-id="sauvegardes"]')
+  await clic('.vue [popovertarget="menu-de-partie"]:not([popovertargetaction])')
+  await clic('#menu-de-partie [data-id="sauvegardes"]')
   await clic('[data-id="charger/2"]')
   await largeurDeLaVue(page, '[data-id="recruter"]')
-  await clic('.cadence [data-id="preference/combat-cadence/auto"]')
+  assert.equal(await page.locator('main > .tete, .vue > .gestes').count(), 0)
+  await largeurDeLaVue(page, '.preparation [data-geste="bataille"]')
+  await clic('.preparation .cadence [data-id="preference/combat-cadence/auto"]')
   await clic('[data-geste="bataille"]')
   const effectif = (camp) => page.locator('.combat .pion.camp-' + camp).count()
   const adversaires = await effectif('ennemi')
@@ -140,7 +148,7 @@ async function interlude(page, clic) {
     assert.equal(await page.locator('.interlude .lieu').evaluate((el) => el.scrollWidth - el.clientWidth), 0, 'débordement du lieu à ' + width)
   }
   await clic(avancer)
-  await page.locator('.tete [data-geste="interlude"]').waitFor()
+  await page.locator('.etapes [data-geste="interlude"]').waitFor()
 }
 
 try {

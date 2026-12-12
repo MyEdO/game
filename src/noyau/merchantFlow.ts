@@ -1038,6 +1038,14 @@ function refusDeLaCotationAlimentaire(trapping: TrappingData | undefined, prix: 
   return trapping?.aliment && prix > 0 && visite ? refusDuPrixDesAliments(visite.s, positionDuMarche(visite.s, visite.m.compagnie)) : null;
 }
 
+/**
+ * Lustria 85 l.7, l.15-21 — le butin est coté au prix que paie le premier acheteur.
+ * Une estimation propre à l'instance prime sur cette cote.
+ */
+function valeurNette(item: ItemInstance, fiche: TrappingData | undefined): Money | null {
+  return item.price ?? (fiche?.valeurDeRevente && typeof fiche.price === 'object' ? fiche.price : null);
+}
+
 /** Gain de revente d'un objet (catalogue × qualité × resaleRate × facteur de Marchandage). SOURCE UNIQUE
  *  du prix de vente — partagée par `vendreLeLot` ET l'aperçu UI (pas de formule dupliquée).
  *  Facteur : `bargainSellFactor` (LDB 59 l.54) ; sans Marchandage de vente, `FACTEUR_DE_VENTE_SANS_MARCHANDAGE`. */
@@ -1050,7 +1058,8 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
   // Objet PRÉ-VALUÉ (pièces de monstre récoltées, ZI Précieuses Entrailles) : sa valeur de marché est
   // déjà nette (rareté × dangerosité × Taille × Conservation) → revendu en DIRECT, sans le taux de revente
   // catalogue. Le Marchandage de vente joue quand même (×1 sans Marchandage, ×plus si gagné).
-  if (item.price) return fromBrass(halve(Math.round(toBrass(item.price) * facteurRegional * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
+  const valeur = valeurNette(item, t);
+  if (valeur) return fromBrass(halve(Math.round(toBrass(valeur) * facteurRegional * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
   const prix = t && prixDeLaFiche({ price: t.price, qualities: item.qualities }, facteurRegional * m.resaleRate * sellFactor, cat);
   return fromBrass(halve(prix ? toBrass(prix) : 0));
 }
@@ -1059,12 +1068,12 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
  *  d'abord la Disponibilité pour un acheteur de la même façon que vous vérifiez un stock » — sans
  *  Disponibilité au catalogue, cette vérification n'a pas d'entrée et l'objet est hors commerce
  *  (`isTradable`). Deux cas restent vendables : l'objet CUSTOM (hors catalogue, il n'a pas de ligne à
- *  consulter) et l'instance PRÉ-VALUÉE (`item.price` : pièces de monstre récoltées ZI, Carte marine
+ *  consulter) et l'objet PRÉ-VALUÉ (cote de la fiche ou `item.price` : pièces de monstre récoltées ZI, Carte marine
  *  MDG 15 l.290 « une carte qui peut être reproduite et vendue ») — elle porte sa propre valeur. */
 export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): string | null {
   const t = ficheDObjetPorte(item, resolveTrapping);
   if (!t) return null;
-  if (!item.price && !isTradable(t.availability)) return outOfTradeReason(t.label);
+  if (!valeurNette(item, t) && !isTradable(t.availability)) return outOfTradeReason(t.label);
   if (!visite || !t.aliment) return null;
   const prix = prixListeDeLObjet(item, t, cat);
   return refusDeLaCotationAlimentaire(t, prix, visite);

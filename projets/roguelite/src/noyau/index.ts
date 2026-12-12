@@ -87,3 +87,9 @@ export { redigerLEntree, texteDeLEtat } from '../../../../src/hote/journal';
 export { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 
 export { AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, retirerLaSauvegarde } from '../../../../src/hote/sauvegardes';
+
+export { JEU as jeuDeLustrie, ouvrir as fonder, garder as garderLaColonie, reprendre as reprendreLaColonie } from './lustrie';
+export { POSTES, METIERS, RELAIS } from './colons';
+export { carteDeLustrie } from './cote';
+export { rencontreDuSite } from './maitre';
+export { cycle, apres as apresLeGeste } from './cycle';
