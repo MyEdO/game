@@ -110,6 +110,20 @@ export function varianteDesBlessures(cat: Catalogue): 'aa' | 'ldb' {
   return cat.composition.regles['combat-aa-blessures'] === 'aa' && blessuresAuxArmesOffertes(cat) ? 'aa' : 'ldb';
 }
 
+// La garde lit le régime effectif, même sans règle dans le livre de la partie. AA 06 l.556 ; CRB 116 l.7
+function blessuresEnVigueur(cat: Catalogue): 'coeur' | 'aa' {
+  return varianteDesBlessures(cat) === 'aa' ? 'aa' : 'coeur';
+}
+
+/** Le panneau garde le registre de l'hôte. Pour une règle à variantes, il lit la fiche du Codex de la
+ *  partie, ou applique la même projection au registre quand le livre de la partie n'a pas cette fiche. */
+export function regleDuPanneau(regle: OptionalRule, cat: Catalogue): OptionalRule {
+  if (!regle.variants) return regle;
+  const fiche = entreeDe('reglesOptionnelles', regle.id, cat);
+  if (fiche) return fiche;
+  return entreeEffective(regle, (id) => regleActive(id, cat), coeurDeLaPartie(cat), blessuresEnVigueur(cat));
+}
+
 /** La règle `id` du registre de `cat`, offerte sous son cœur : un id hors du registre, ou une règle d'un autre cœur, LÈVE.
  *  #6162 */
 function regleOfferte(id: RegleOptionnelleId, cat: Catalogue): EntreeDuDataset<'reglesOptionnelles'> {
@@ -187,11 +201,12 @@ const modificationsParFichier = (modifications: ModificationsJugees | undefined)
 export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition): Catalogue {
   const documents = avecLeLivre(bibliotheque, composition.livre);
   const brut = enCatalogue(documents, composition);
-  const lire: LectureDeRegle = (id) => id === 'combat-aa-blessures' ? varianteDesBlessures(brut) : regleActive(id, brut);
+  const lire: LectureDeRegle = (id) => regleActive(id, brut);
+  const blessures = blessuresEnVigueur(brut);
   const coeur = coeurDeLaPartie(brut);
   const modificationsDu = modificationsParFichier(composition.modifications);
   function projeter(entree: unknown, modifications: ReadonlyMap<string, Champs> | undefined): unknown {
-    const effective = aDesVariantes(entree) ? entreeEffective(entree, lire, coeur) : entree;
+    const effective = aDesVariantes(entree) ? entreeEffective(entree, lire, coeur, blessures) : entree;
     const patch = estObjet(entree) ? modifications?.get(entree.id as string) : undefined;
     if (patch) {
       const { variants: _variants, ...modifiee } = remplacerLesChamps(effective as Champs, patch);

@@ -1,4 +1,4 @@
-/** CRB 038 l.76,92 ; LDB 18 l.34 ; AA 07 l.73 ; ISS 14 l.31 ; #6164 */
+/** CRB 038 l.76+92 ; LDB 18 l.34 ; AA 07 l.73 ; ISS 14 l.31 ; #6164 */
 import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';

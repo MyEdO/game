@@ -604,8 +604,7 @@
       {
         "when": {
           "coeur": "5e",
-          "rule": "combat-aa-blessures",
-          "equals": "ldb"
+          "blessures": "coeur"
         },
         "descRef": {
           "book": "core-rulebook-5e",

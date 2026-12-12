@@ -222,7 +222,7 @@ export function healWoundsDelta(intBonus: number, dr: number, success: boolean, 
 /** Arrêt d'Hémorragie (LDB 09 l.261 / LDB 16 l.107 ; LDB 74 l.41 ; LDB 09 l.528). Décision de l'orchestrateur
  *  (2026-11-03, #3059) : la Dextérité sous Bandages retire 1 État. Rend les États retirés. */
 export function stopBleedOutcome(dr: number, stacks: number, success: boolean, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), intBonus = 0): number {
-  // CRB 038 l.23,27 et 042 l.57. L’acte dédié ne rend aucun PB. La pose simple ne jette pas de dé.
+  // CRB 038 l.23+27 et CRB 042 l.57. L’acte dédié ne rend aucun PB. La pose simple ne jette pas de dé.
   if (p.test === 'dexterite' && !bandageSeul(p.test, cat, p.roll)) return recoveredStacks(0, stacks, success);
   if (regimeDesBlessures(cat).regime === 'crb') {
     const soin = success && p.test !== 'dexterite' ? healWoundsDelta(intBonus, dr, true, p.test) : 0;
@@ -295,7 +295,7 @@ export function applyStopBleed(target: Combatant, dr: number, p: ParametresDeSoi
   return resolveBleedHeal(target, dr, true, p, cat, 0);
 }
 
-/** CRB 038 l.23,27 et 042 l.57. Le Bandage engagé agit même sur échec. LDB 09 l.261,528 et AA 07 l.9. */
+/** CRB 038 l.23+27 et CRB 042 l.57. Le Bandage engagé agit même sur échec. LDB 09 l.261+528 et AA 07 l.9. */
 export function resolveBleedHeal(target: Combatant, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue, intBonus: number): EntreeDuJournal[] {
   const retrait = stopBleedOutcome(sl, stacks(target, COND.hemorragique, cat), success, p, cat, intBonus);
   return retirerHemorragie(target, retrait, cat);

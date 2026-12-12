@@ -1,4 +1,4 @@
-/** Zéro Blessure exact, sans dépassement. LDB 18 l.15,46 ; AA 07 l.5,65-67 ; CRB 038 l.9,96-98 ; #6164 */
+/** Zéro Blessure exact, sans dépassement. LDB 18 l.15+46 ; AA 07 l.5+65-67 ; CRB 038 l.9+96-98 ; #6164 */
 import { describe, expect, it } from 'vitest';
 import { composer, type Composition } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -12,7 +12,10 @@ const livre = {
   'etats.json': ['a-terre', 'inconscient', 'hemorragique'].map((id) => ({
     id, type: 'etats' as const, label: id, nonCumulable: id !== 'hemorragique', marqueCouleur: '#6a6a90', source,
   })),
-  'talents.json': [{ id: 'chanceux', type: 'talents', label: 'Chanceux de test', max: 1, test: null, source }],
+  'talents.json': [
+    { id: 'protection', type: 'talents', label: 'Protection de test', max: 1, test: null, source, combat: { exclutMortSubite: true } },
+    { id: 'chanceux', type: 'talents', label: 'Sans protection', max: 1, test: null, source },
+  ],
 } satisfies LivreDeTest;
 
 function catalogue(coeur: '4e' | '5e', aa: boolean, regles: Composition['regles'] = {}) {
@@ -61,6 +64,21 @@ describe.each([
   });
 });
 
+it('la protection contre la Mort Subite suit le Talent accordé et son échéance (AA 07 l.67, CRB 038 l.98)', () => {
+  const e = adversaire();
+  const duration = { scale: 'rounds' as const, left: 1 };
+  e.activeEffects = [{ label: 'Protection de test', bonus: 0, duration, grantedTalent: { talentId: 'protection' } }];
+  const crb = catalogue('5e', false, { 'combat-mort-subite': 'tous' });
+  const aa = catalogue('4e', true);
+  expect(usesSuddenDeath(e, catalogue('4e', false))).toBe(true);
+  expect(usesSuddenDeath(e, catalogue('4e', true, { 'combat-mort-subite': 'tous' }))).toBe(true);
+  expect(usesSuddenDeath(e, aa)).toBe(false);
+  expect(usesSuddenDeath(e, crb)).toBe(false);
+  duration.left = 0;
+  expect(usesSuddenDeath(e, aa)).toBe(true);
+  expect(usesSuddenDeath(e, crb)).toBe(true);
+});
+
 describe('Mort Subite du CRB (CRB 038 l.96-98)', () => {
   it.each([false, true])('une seule issue et le premier auteur conservé, décès choisi %s', (deces) => {
     const cat = catalogue('5e', false, deces ? { 'combat-mort-subite-deces': true } : {});
@@ -83,7 +101,8 @@ describe('Mort Subite du CRB (CRB 038 l.96-98)', () => {
   it.each([
     { mode: 'figurants', profil: { important: true }, expose: false },
     { mode: 'tous', profil: { important: true }, expose: true },
-    { mode: 'tous', profil: { talents: [{ talentId: 'chanceux', times: 1 }] }, expose: false },
+    { mode: 'tous', profil: { talents: [{ talentId: 'protection', times: 1 }] }, expose: false },
+    { mode: 'tous', profil: { talents: [{ talentId: 'chanceux', times: 1 }] }, expose: true },
     { mode: 'off', profil: {}, expose: false },
   ])('portée $mode pour $profil', ({ mode, profil, expose }) => {
     const cat = catalogue('5e', false, { 'combat-mort-subite': mode });

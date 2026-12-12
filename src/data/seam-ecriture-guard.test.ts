@@ -90,6 +90,14 @@ describe('#1692 — aucune écriture de dataset hors du seam `overrides.ts`', ()
     expect(ecrituresHorsSeam('copie.ts', parLeSeam, parBinding)).toEqual([]);
   });
 
+  it('CONTRÔLE POSITIF : les lecteurs du catalogue peuvent rendre la donnée même du livre', () => {
+    const catalogue = `import { entreeDe, entreeBruteDe, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+      entreeDe('etats', 'brise', cat)!.label = 'X';
+      delete entreeBruteDe('etats', 'brise', cat)!.perStack;
+      collectionDuCatalogue('etats', cat)[0].label = 'Y';`;
+    expect(ecrituresHorsSeam('src/engine/copie.ts', catalogue, parBinding)).toHaveLength(3);
+  });
+
   it('CONTRÔLE POSITIF : un export de `src/data` qui REND du vivant est un résolveur, sans accesseur mémoïsé (#1667)', () => {
     // `critiqueDoc` rend le document tiré de `CRITIQUE_DOCS` (alias du JSON) : son `die` est la donnée même.
     const parDocument = `import { critiqueDoc } from '../data/criticals';\nconst tableau = critiqueDoc('ldb', 'corps');\ntableau.die = '2d10';\n`;

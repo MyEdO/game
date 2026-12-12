@@ -300,7 +300,22 @@
       "ldb": "Livre de base",
       "aa": "Aux Armes"
     },
-    "hint": "Par défaut, utilisez les Blessures, les Critiques et la mort du Livre de base (p. 172–178). Avec « Aux Armes », les tables de Critiques dépendent de la localisation et un double peut infliger une Blessure critique même s’il reste des Points de Blessure. Ajoutez +10 au jet de Critique par Point de Blessure perdu au-delà de 0. Un combattant Inconscient à 0 Point de Blessure meurt si ses Blessures critiques dépassent son Bonus d’Endurance. Les effets immédiats et ceux dont la durée se compte en Rounds s’appliquent en jeu, par exemple l’usage perdu d’un membre ou un malus aux Tests. Les effets dont la durée se compte en jours et les amputations permanentes sont indiqués sur la Blessure critique."
+    "hint": "Par défaut, utilisez les Blessures, les Critiques et la mort du Livre de base (p. 172–178). Avec « Aux Armes », les tables de Critiques dépendent de la localisation et un double peut infliger une Blessure critique même s’il reste des Points de Blessure. Ajoutez +10 au jet de Critique par Point de Blessure perdu au-delà de 0. Un combattant Inconscient à 0 Point de Blessure meurt si ses Blessures critiques dépassent son Bonus d’Endurance. Les effets immédiats et ceux dont la durée se compte en Rounds s’appliquent en jeu, par exemple l’usage perdu d’un membre ou un malus aux Tests. Les effets dont la durée se compte en jours et les amputations permanentes sont indiqués sur la Blessure critique.",
+    "offreBlessures": "supplement",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Blessures et Critiques",
+        "ref": "CRB 038 / AA 06 l.556 / AA 07",
+        "hint": "Par défaut, le CRB régit les Blessures, les Critiques et la mort. Choisir Aux Armes remplace ces règles par celles du supplément.",
+        "libelles": {
+          "ldb": "CRB (5e)",
+          "aa": "Aux Armes"
+        }
+      }
+    ]
   },
   {
     "id": "combat-aa-avantage-groupe",
@@ -441,7 +456,33 @@
       "tous": "Tous",
       "off": "Personne"
     },
-    "hint": "La cible sort du combat sans Blessure critique. Avec le Livre de base, cela arrive si elle subit plus de Dégâts qu’il ne lui reste de Points de Blessure (LDB 18 l.46). Avec Aux Armes, cela arrive dès qu’elle atteint 0 Point de Blessure (AA 07 l.65). « Figurants » (défaut) épargne les personnages importants dans le premier cas, ceux qui ont le Talent Chanceux dans le second (AA 07 l.67). « Tous » applique la Mort Subite à tous les personnages sauf les héros. « Personne » conserve les Blessures critiques pour tous. Les héros, les Structures et les coques ne subissent jamais la Mort Subite."
+    "hint": "La cible sort du combat sans Blessure critique. Avec le Livre de base, cela arrive si elle subit plus de Dégâts qu’il ne lui reste de Points de Blessure (LDB 18 l.46). Avec Aux Armes, cela arrive dès qu’elle atteint 0 Point de Blessure (AA 07 l.65). « Figurants » (défaut) épargne les personnages importants dans le premier cas, ceux qui ont le Talent Chanceux dans le second (AA 07 l.67). « Tous » applique la Mort Subite à tous les personnages sauf les héros. « Personne » conserve les Blessures critiques pour tous. Les héros, les Structures et les coques ne subissent jamais la Mort Subite.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e",
+          "blessures": "coeur"
+        },
+        "ref": "CRB 038 l.96-98",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 172
+        },
+        "hint": "Dès 0 Point de Blessure, la cible devient Inconsciente par défaut. Vous pouvez choisir le décès à la place. « Tous » épargne les héros, leurs alliés et les PNJ dotés du Talent Chanceux. « Figurants » épargne aussi les PNJ importants. « Personne » désactive la Mort Subite."
+      },
+      {
+        "when": {
+          "coeur": "5e",
+          "blessures": "aa"
+        },
+        "ref": "AA 07 l.65-67",
+        "source": {
+          "book": "aux-armes",
+          "page": 82
+        },
+        "hint": "Dès 0 Point de Blessure, la cible sort du combat. « Figurants » épargne les PNJ dotés du Talent Chanceux. « Tous » inclut aussi ces PNJ. Les héros et leurs alliés sont toujours épargnés. « Personne » désactive la Mort Subite."
+      }
+    ]
   },
   {
     "id": "combat-mort-subite-deces",
@@ -453,7 +494,8 @@
     "kind": "flag",
     "default": false,
     "coeur": "5e",
-    "hint": "Avec les règles de blessures du livre de base 5e, les figurants soumis à la Mort Subite meurent à 0 Blessure. Les héros et les personnages Chanceux restent protégés."
+    "hint": "Avec les règles de blessures du livre de base 5e, les figurants soumis à la Mort Subite meurent à 0 Blessure. Les héros et les personnages Chanceux restent protégés.",
+    "offreBlessures": "crb"
   },
   {
     "id": "structure-soin-magique",
