@@ -34,7 +34,7 @@ export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): strin
   const [qui, cases, offres, avis, apercu] = socle.zones;
   const actif = z[qui]?.[0];
   const parts = z[offres] ?? [];
-  const fin = parts.flatMap((c) => c.valeurs).find((b) => b.id === 'fin-de-tour');
+  const fin = parts.flatMap((c) => c.valeurs).find((b) => b.touche === 'fin_de_tour');
   const action = parts.find((c) => c.id === 'economie/action');
   const autres = parts.flatMap((c) => {
     const valeurs = c.valeurs.filter((b) => b !== fin);

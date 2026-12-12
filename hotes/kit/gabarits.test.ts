@@ -348,7 +348,7 @@ describe('le gabarit de l’édition', () => {
 describe('le socle du tour (#5209, #5742)', () => {
   it('garde six places, le geste armé, le refus et la fin hors du menu', () => {
     const sort = { ...bouton('rapide/0', 'Soin', { suite: [] }), icone: 'repos/chope', presse: true };
-    const fin = bouton('fin-de-tour', 'Fin du tour', { suite: [] });
+    const fin = { ...bouton('fin-de-tour', 'Fin du tour', { suite: [] }), touche: 'fin_de_tour' as const };
     const libre = { type: 'ligne', id: 'rapide/1', ton: 'neutre', texte: 'Libre', detail: null, touche: null } as const;
     document.body.innerHTML = monterLeGabarit('combat', {
       'combat.actif': [entite('mira', 'Mira', [])],

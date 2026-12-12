@@ -67,7 +67,7 @@ export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDe
   }
   const fenetre = fenetreADessiner(etat);
   const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
-  const tour = !fenetre && !panneau && zones['combat.actif'].length && zones['combat.offres'].some((c) => c.valeurs.some((b) => b.id === 'fin-de-tour' && b.refus === null));
+  const tour = !fenetre && !panneau && projection.combat?.barre.forme === 'ouverte';
   main.innerHTML = avis + (tour ? monterLeGabarit('combat', zones, dessins) : dessinerLesZones(zonesDeLaMain(zones), dessins));
 }
 
