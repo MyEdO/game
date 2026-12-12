@@ -1,4 +1,4 @@
-/** Zéro Blessure exact, sans dépassement. LDB 18 l.15,46 ; AA 07 l.5,65-67 ; CRB 038 l.9,96-98 ; #6164 */
+/** Zéro Blessure exact, sans dépassement. LDB 18 l.15+46 ; AA 07 l.5+65-67 ; CRB 038 l.9+96-98 ; #6164 */
 import { describe, expect, it } from 'vitest';
 import { composer, type Composition } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

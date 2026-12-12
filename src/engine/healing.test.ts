@@ -162,7 +162,7 @@ describe('engine/healing — calculs DR (purs)', () => {
     expect(healWoundsDelta(3, -1, false, 'guerison')).toBe(0);  // échec mais BI+DR≥0 → rien
   });
 
-  it.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.23,27 et 042 l.57 — %s retire BI + DR, plus un Bandage même sur échec', (test) => {
+  it.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.23+27 et CRB 042 l.57 — %s retire BI + DR, plus un Bandage même sur échec', (test) => {
     const crb = composer(livreDeSoin, { coeur: '5e', regles: {} });
     const avec = { test, bandages: true };
     expect(stopBleedOutcome(2, 8, true, avec, crb, 4)).toBe(7);
