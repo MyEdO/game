@@ -340,6 +340,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.getState().ensemencerLeTirage(4);
     const { H, E } = setup();
     E.traits = [{ id: 'tentacules', count: 1, value: 4 }]; poserLElan(E, 0);
+    E.size = 'moyenne';
     H.wounds = blessuresDeBase(300, 300, H);
     H.conditions = []; // la proie se défendrait d'une frappe : toute frappe ouvrirait sa défense
     empoigner(E, H, 'tentacules');

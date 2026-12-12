@@ -87,6 +87,8 @@ const incantation = (jete: boolean, isCritical = false): PendingCast => ({
   casterId: H.id, targetId: E.id, spellId: 'alerte', missile: false,
   result: jete ? { cast: true, roll: isCritical ? 22 : 21, target: 45, sl: drFixe(2), isCritical, isFumble: false } : null,
 });
+/** Le héros du duel, lanceur : il porte la Compétence d'incantation (LDB 46 l.22-24). */
+const lanceurDuDuel = (): Partial<Jeu> => ({ battle: { ...BASE.battle!, combatants: BASE.battle!.combatants.map((c) => (c.id === H.id ? { ...c, skills: [...c.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 5 }] } : c)) } });
 /** Le héros du duel, sa Résilience à `n`. */
 const resilienceA = (n: number): Partial<Jeu> => reserves({ resilience: n });
 /** Le héros du duel, ses réserves réécrites. */
@@ -156,7 +158,7 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
     const avant = verbes(enEtape('incantation', { pendingCast: incantation(false) }));
     expect(avant.ouverts).toEqual(['jetAnnuler@incantation', 'jetForcerLaReussite@incantation', 'jetLancer@incantation']);
     expect(avant.fermes).toMatchObject({ 'jetValider@incantation': 'jetNonLance', 'jetRelancer@incantation': 'jetNonLance', 'jetImposerLeResultat@incantation': 'jetNonLance' });
-    const apres = verbes(enEtape('incantation', { pendingCast: incantation(true) }));
+    const apres = verbes(enEtape('incantation', { pendingCast: incantation(true), ...lanceurDuDuel() }));
     expect(apres.ouverts).toEqual(['jetAjouterUnDR@incantation', 'jetImposerLeResultat@incantation', 'jetPactiser@incantation', 'jetValider@incantation']);
     expect(apres.fermes).toMatchObject({ 'jetLancer@incantation': 'jetLance', 'jetRelancer@incantation': 'jetReussi', 'jetForcerLaReussite@incantation': 'jetReussi' });
   });

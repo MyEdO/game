@@ -144,10 +144,6 @@ export const MODAL_DEFS = [
   // clôt sans choix une fois aucun héros vivant à désigner.
   { key: 'designationHeros', when: (s) => !!s.pendingDesignationHeros, owner: () => WORLD_STEP_OWNER, auto: { mode: 'never' }, covers: ['pendingDesignationHeros'], sortie: 'proprietaire', sortieFermee: (s) => (s.party?.some((h) => !h.dead) ? 'herosADesigner' : null) },
   { key: 'renier', when: (s) => !!s.pendingRenounce, owner: (s) => s.pendingRenounce?.heroId, auto: { mode: 'choice' }, covers: ['pendingRenounce'] },
-  // Battement (LDB 10 l.103) : jet PROPRE de CC (non opposé) → 'self' (Lancer puis Appliquer).
-  { key: 'battement', when: (s) => !!s.pendingBattement, owner: (s) => s.pendingBattement?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'battement' }, { verbe: 'jetValider', flux: 'battement' }] }, covers: ['pendingBattement'], flux: ['battement'] },
-  // Distraire (LDB 10 l.364) : jet PROPRE d'Athlétisme opposé au Calme figé du foe → 'self' (le mover pilote son jet).
-  { key: 'manoeuvre', when: (s) => !!s.pendingManeuver, owner: (s) => s.pendingManeuver?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'manoeuvre' }, { verbe: 'jetValider', flux: 'manoeuvre' }] }, covers: ['pendingManeuver'], flux: ['manoeuvre'] },
   // (Une RÉVÉLATION — jet subi / sur table / d'entretien — est une ÉTAPE d'AFFICHAGE de la cascade
   //  (`CascadeStep.reveal`), rendue par l'entrée `cascade` ci-dessous : son owner est celui de l'étape
   //  courante (`actorId` = le concerné), comme tout pas de séquence.)
@@ -159,24 +155,15 @@ export const MODAL_DEFS = [
   //  l.25). Rencontre : `openEncounterPsych` à l'entrée de scène.)
   // (Le Désengagement est une étape `jet:'desengagement'` de la cascade, rendue par `cascade` ci-dessous
   //  (`DisengageModal` bespoke) — `pendingDisengage` coexiste comme porteur de données/phases.)
-  // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps PUIS choix du vainqueur → vrai CHOIX
-  // (mode 'choice', comme `renier`/`cibleDeMonture`). Initiée par le joueur (jamais par l'IA) → aucun
-  // auto-drive : en Rapide la modale reste au joueur, l'IA ne la déclenche pas (pas de hang).
-  { key: 'auContact', when: (s) => !!s.pendingAuContact, owner: (s) => s.pendingAuContact?.moverId, auto: { mode: 'choice' }, covers: ['pendingAuContact'], flux: ['auContact'] },
-  // Empoignade (LDB 14 l.161) : Test opposé de Force OU « Briser » PUIS choix du vainqueur → vrai CHOIX
-  // (mode 'choice', comme `auContact`), sans auto-drive : l'IA la joue au bout dans son geste (`empoignerParLeGeste`).
-  { key: 'empoignade', when: (s) => !!s.pendingGrapple, owner: (s) => s.pendingGrapple?.actorId, auto: { mode: 'choice' }, covers: ['pendingGrapple'], flux: ['empoignade'] },
   { key: 'cibleDeMonture', when: (s) => !!s.pendingMountTarget, owner: (s) => (s.battle ? s.battle.order[s.battle.turn] : undefined), auto: { mode: 'choice' }, covers: ['pendingMountTarget'], sortie: 'proprietaire' }, // l'attaquant actif qui a cliqué le couple
   { key: 'approche', when: (s) => !!s.pendingApproach, owner: (s) => s.pendingApproach?.combatantId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'approche' }, { verbe: 'jetValider', flux: 'approche' }] }, covers: ['pendingApproach'], flux: ['approche'] },
-  { key: 'protection', when: (s) => !!s.pendingWard, owner: (s) => s.pendingWard?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'protection' }, { verbe: 'jetValider', flux: 'protection' }] }, covers: ['pendingWard'], flux: ['protection'] },
   { key: 'course', when: (s) => !!s.pendingRun, owner: (s) => s.pendingRun?.combatantId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'course' }, { verbe: 'jetValider', flux: 'course' }] }, covers: ['pendingRun'], flux: ['course'] },
   // Chute VOLONTAIRE (LDB 15 l.82) : initiée par le JOUEUR (clic sur une arête de capacité `chute`, jamais l'IA, cf. `franchirLArete`)
-  // → vrai CHOIX (mode 'choice', comme `auContact`/`empoignade`) : Rapide/Auto-combat ne la déclenchent jamais.
+  // → vrai CHOIX (mode 'choice') : Rapide/Auto-combat ne la déclenchent jamais.
   { key: 'chute', when: (s) => !!s.pendingFall, owner: (s) => s.pendingFall?.initiateurId, auto: { mode: 'choice' }, covers: ['pendingFall'], flux: ['chute'], rangees: (s) => (s.pendingFall ? rangeesDuesDeChute(s.pendingFall) : undefined) },
   { key: 'manoeuvreDuNavire', when: (s) => !!s.pendingShipManeuver, owner: (s) => s.pendingShipManeuver?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipManeuver'], flux: ['manoeuvreDuNavire'], rangees: (s) => s.pendingShipManeuver?.participants }, // Test d'équipage MULTI : chaque PJ pilote SON jet (cf. RollRow), pas d'auto-drive mono
   { key: 'tirDeBatterie', when: (s) => !!s.pendingShipBattery, owner: (s) => s.pendingShipBattery?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipBattery'], flux: ['tirDeBatterie'], rangees: (s) => s.pendingShipBattery?.participants }, // Tir de batterie MULTI (Artilleurs) — idem manœuvre
   { key: 'chansonDeMarin', when: (s) => !!s.pendingShanty, owner: (s) => s.pendingShanty?.singerId, auto: { mode: 'choice' }, covers: ['pendingShanty'], flux: ['chansonDeMarin'] }, // Chanson de marin : CHOIX de la chanson (pré-jet) — jamais auto-résolue
-  { key: 'focalisation', when: (s) => !!s.pendingFocus, owner: (s) => s.pendingFocus?.casterId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'focalisation' }, { verbe: 'jetValider', flux: 'focalisation' }] }, covers: ['pendingFocus'], flux: ['focalisation'] },
   // Infirmerie OUVERTE : c'est ELLE qui rend les jets EMBARQUÉS (soin OU passe de Chirurgie) — la modale
   // autonome `soins` (entrée ci-dessous) ne sert qu'au combat, et la Chirurgie est toujours hors combat.
   // Owner : le décideur du soin lancé ou de la passe (`decideurDuSoin`), sinon tous. `pendingSurgery` vit

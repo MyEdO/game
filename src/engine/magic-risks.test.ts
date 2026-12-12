@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
 import { makeRNG } from './dice';
 import {
-  resolveFocus, entreeDeFocalisation, castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
+  resolveFocus, castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
   incantationArcane,
   focalisationValue, castingBaseValue, effectiveSpellRangeTiles,
 } from './magic';
@@ -78,7 +78,6 @@ describe('Focalisation — spécialisation par Vent (LDB 46)', () => {
     expect(focusSkillFor(c, SORT_OMBRES)).toBeUndefined();
     const r = resolveFocus(c, SORT_OMBRES, makeRNG(1), undefined, undefined, undefined, undefined, undefined, CATALOGUE);
     expect(r.roll).toBe(0);
-    expect(entreeDeFocalisation(c, { ...SORT_OMBRES, id: 'voile' }, r).issue).toEqual({ id: 'nonMaitrisee', competence: { skill: { id: 'focalisation', spec: 'brume-de-test' } } });
   });
   it('un sort d\'Arcane commun accepte n\'importe quel Vent ; une compétence sans spec accepte tout', () => {
     expect(focusSkillFor(wiz(), SORT_COMMUN)).toBeTruthy();

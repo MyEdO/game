@@ -50,21 +50,15 @@ import type {
   PendingSiegeAim,
   PendingCleave,
   PendingDualStrike,
-  PendingBattement,
-  PendingManeuver,
   PendingRun,
   PendingFall,
   PendingShipManeuver,
   PendingShipBattery,
   PendingShanty,
   PendingApproach,
-  PendingWard,
-  PendingFocus,
   PendingRenounce,
   PendingDefense,
   PendingDisengage,
-  PendingAuContact,
-  PendingGrapple,
   PendingCast,
   PendingExtendedTest,
   PendingForceDoor,
@@ -211,7 +205,7 @@ export interface BattleState {
   /** Mode d'action À BOUTON en cours (panneau ouvert). Le déplacement et l'attaque n'ont PAS de mode :
    *  ils sont implicites au clic (sol/ennemi) quand `action === null` — cf. `cliquerLaCaseDuCombat`/`cliquerLeCombattant`.
    *  La Focalisation / l'usage d'objet / le ramassage NE sont PAS des modes : ils passent par
-   *  `focaliserLeSort`→`pendingFocus`, `utiliserLObjet`, `ramasserLObjet`.
+   *  `focaliserLeSort`, `utiliserLObjet`, `ramasserLObjet`.
    *  Le TYPE vient de `MODES_ARMABLES` (`src/data/schemas/defs/actions.ts`). */
   action: BattleActionMode | null;
   /** Sort sélectionné pour l'action d'incantation en cours (id STABLE — le libellé se résout à l'affichage). */
@@ -783,10 +777,6 @@ export interface EtatDeJeu {
   /** « Je te renie ! » (LDB 17 l.67) : choix subir la mutation / la refuser (1 Résilience). */
   pendingRenounce: PendingRenounce | null;
   pendingDisengage: PendingDisengage | null;
-  /** « Au Contact » (LDB 62 l.176, Option « Longueur d'arme ») : Test opposé de Corps à corps + choix du vainqueur. */
-  pendingAuContact: PendingAuContact | null;
-  /** Empoignade (LDB 14 l.161) : action à son tour — Test opposé de Force OU « Briser » (Avantage supérieur). */
-  pendingGrapple: PendingGrapple | null;
   /** Déplacement-puis-interaction : le décor visé ET la case où la marche PLANIFIÉE se termine
    *  (`ExploreMovePlan.dest` — abord d'une place, ou case adjacente d'un décor fouillable). L'interaction
    *  se consomme À CETTE CASE : une adjacence CROISÉE en chemin ne l'ouvre pas (le chemin vers l'abord
@@ -860,10 +850,6 @@ export interface EtatDeJeu {
   /** File d'effets PROGRAMMÉS (minuteries `delayedEffect`) — déclenchés au franchissement de
    *  leur échéance dans `avancerLeTemps`. */
   scheduledEffects: ScheduledEffect[];
-  /** Battement en cours (LDB 10 l.103 — modale de jet de CC non opposé retirant l'Avantage adverse). */
-  pendingBattement: PendingBattement | null;
-  /** Manœuvre de créature en cours (Souffle/Vomi/Langue/Regard/Étreinte — modale de jet d'attaquant). */
-  pendingManeuver: PendingManeuver | null;
   /** Course en cours (modale du Test `course` → déplacement étendu). */
   pendingRun: PendingRun | null;
   /** Chute VOLONTAIRE en cours (LDB 15 l.82 — choix Sauter/Tenter, puis modale du Test `chute` → chute). */
@@ -876,10 +862,6 @@ export interface EtatDeJeu {
   pendingShanty: PendingShanty | null;
   /** Approche d'une source de Peur en cours (Test différant le clic — LDB 21 l.27). */
   pendingApproach: PendingApproach | null;
-  /** Bénédiction de Protection en cours (Test de FM +20 différant la déclaration d'attaque — LDB 41 l.142). */
-  pendingWard: PendingWard | null;
-  /** Focalisation en cours (modale interactive). */
-  pendingFocus: PendingFocus | null;
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
   /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative). */
   pendingRoundStart: { round: number; readyBySeat?: Record<number, boolean> } | null;

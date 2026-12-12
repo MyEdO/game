@@ -1,7 +1,7 @@
 /**
  * Inversion de Test (LDB 12 l.42) sur les flux du lot I2 : chaque source ne s'offre que sur les Tests que
  * son passage vise. Studieux LDB 11 l.55, Lecture rapide LDB 10 l.634, Sociable LDB 11 l.25, Entraînement
- * au Combat LDB 23 l.209, Battement LDB 10 l.103, À sang-froid LDB 85 l.13, Mécénat ACE 12 l.60-62.
+ * au Combat LDB 23 l.209, À sang-froid LDB 85 l.13, Mécénat ACE 12 l.60-62.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -19,7 +19,6 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { activityById } from '../engine/activities';
 import { unarmedWeapon } from '../engine/items';
 import { makeRNG } from '../engine/dice';
-import { hydrateTR } from '../engine/tests';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -109,28 +108,6 @@ describe('Activité d’interlude : Talents, jamais un jeton d’aventure', () =
     const h = jeton(heros('H'), { skill: { id: 'corps-a-corps' } });
     banc.setState({ party: [h], pendingActivity: activite('corps-a-corps') });
     expect(FLOWS.activite.reverseAvailable(banc.getState)).toBe(false);
-  });
-});
-
-describe('Battement : le Test de Corps à corps s’inverse', () => {
-  const battement = (h: Combatant, banc: Banc) => banc.setState({
-    battle: { combatants: [h, heros('E', { kind: 'ennemi' } as Partial<Combatant>)], order: ['H', 'E'], turn: 0, round: 1, log: [], over: null } as never,
-    pendingBattement: { attackerId: 'H', foeId: 'E', result: hydrateTR({ roll: 64, target: 55, base: 45, sl: drFixe(-1), success: verdictFixe(false) }) },
-  });
-
-  it('jeton d’Entraînement (Corps à corps) : offert 46, le clic écrit le jet et consomme le jeton', () => {
-    const banc = ouvrirLeBanc();
-    battement(jeton(heros('H'), { skill: { id: 'corps-a-corps' } }), banc);
-    expect(FLOWS.battement.reversePreview(banc.getState)).toEqual(INVERSE);
-    banc.getState().jetInverser('battement');
-    expect(banc.getState().pendingBattement!.result).toMatchObject({ roll: 46, target: 55, sl: 1, success: true });
-    expect(jetons(lu(banc, 'H'))).toEqual([]);
-  });
-
-  it('jeton d’Athlétisme : non offert', () => {
-    const banc = ouvrirLeBanc();
-    battement(jeton(heros('H'), { skill: { id: 'athletisme' } }), banc);
-    expect(FLOWS.battement.reverseAvailable(banc.getState)).toBe(false);
   });
 });
 

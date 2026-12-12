@@ -4,6 +4,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import { texteRedige } from '../hote/journal.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -76,27 +78,23 @@ describe('Incantation hors combat (couture D)', () => {
     expect(banc.getState().pendingCast).toBeNull();
   });
 
-  it('Focalisation hors combat (sort d\'Arcane) : focaliserLeSort ouvre la modale ; jetValider@focalisation accumule caster.focus, journalisé, sans combat', () => {
+  it('Focalisation hors combat (sort d\'Arcane) : focaliserLeSort ouvre l\'étape de la cascade ; sa validation accumule caster.focus, journalisé, sans combat', () => {
     const wiz = herosDeScenario(idsDeTest, 'sorcier');
     wiz.spells = ['arme-aethyrique', ...(wiz.spells ?? [])];
     const foc = wiz.skills.find((s) => s.id === 'focalisation');
     if (foc) foc.advances = Math.max(foc.advances, 5);
     else wiz.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 5 });
-    banc.setState({ party: [wiz], battle: null, pendingFocus: null });
+    banc.setState({ party: [wiz], battle: null });
     banc.getState().ensemencerLeTirage(3);
 
     banc.getState().focaliserLeSort(wiz.id, 'arme-aethyrique');
-    const pf = banc.getState().pendingFocus;
-    expect(pf).toBeTruthy();
-    expect(pf!.casterId).toBe(wiz.id);
+    expect(etapeDuGenre(banc.getState, 'focalisation')).toMatchObject({ actorId: wiz.id, result: null });
 
-    banc.getState().jetLancer('focalisation');
-    expect(banc.getState().pendingFocus!.result).toBeTruthy();
-    banc.getState().jetValider('focalisation');
+    expect(avanceEtapeCascade(banc.getState)).toBe('focalisation');
 
     const after = banc.getState().party.find((h) => h.id === wiz.id)!;
     expect(after.focus?.spell).toBe('arme-aethyrique'); // accumulation enregistrée sur le héros (id stable)
-    expect(banc.getState().pendingFocus).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
     expect(banc.getState().battle).toBeNull();
     expect(banc.getState().journal.some((l) => /Focalis/i.test(texteRedige(l)))).toBe(true);
   });

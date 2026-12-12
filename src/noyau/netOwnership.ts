@@ -43,11 +43,9 @@ import { declarationDuChoix } from './choixDesFenetres';
 import { WORLD_STEP_OWNER } from './pendings';
 import type {
   CascadeStep,
-  PendingAuContact,
   PendingCast,
   PendingDefense,
   PendingDisengage,
-  PendingGrapple,
 } from './pendings';
 
 /** Fenêtres HORS-modale indexées par leur `pending*` (#1016) — la possession du CLIC DE CARTE s'y
@@ -132,7 +130,7 @@ export function quorumAtteint(s: Pick<Jeu, 'party' | 'net'>, readyBySeat: Record
  * toute garde d'action bâtie sur « le siège local possède-t-il ce combattant ? » (les ~30
  * `controlsCombatant` de `combatSlice`, dont `faireUnBattement`/`rompreLEngagement`) répondait NON
  * chez l'hôte pour le héros d'un invité : l'intent était accepté par `intentAllowedFor` puis
- * l'action refusait EN SILENCE, sans journal ni erreur (mesuré : `pendingBattement` jamais posé).
+ * l'action refusait EN SILENCE, sans journal ni erreur (mesuré : le jet du Battement jamais ouvert).
  * Le contexte est posé UNIQUEMENT autour de l'appel synchrone de l'action, jamais pendant un rendu.
  */
 interface RetourDuSiege {
@@ -309,8 +307,6 @@ export const JET_FIGE = {
     ],
   }),
   desengagement: (pd: PendingDisengage): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.moverId, pd.def) }),
-  auContact: (pd: PendingAuContact): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.moverId, pd.def) }),
-  empoignade: (pd: PendingGrapple): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.actorId, pd.def) }),
   /** L'étape opposée d'une cascade (`meta.opposed`) : chaque rangée de sa bande, ou son acteur. */
   cascade: (step: CascadeStep): JetFige => ({
     ownerId: step.meta?.opposed?.attackerId,

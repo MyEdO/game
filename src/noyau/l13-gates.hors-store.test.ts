@@ -20,9 +20,8 @@ import type { AttackResult } from '../engine/combat';
 import type { CastResult, MissileResult } from '../engine/magic';
 import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
 import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -84,56 +83,6 @@ describe('L13 — gates & redirections', () => {
     expect(suspended).toBeUndefined();
     expect(hero.wounds.current).toBe(before);
     expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/Bénédiction de Protection/);
-  });
-
-  it('B. de Protection (héros attaquant) : le clic DIFFÈRE l’attaque derrière un Test de FM influençable', () => {
-    const { hero, foes } = setup();
-    const E = foes[0];
-    E.activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
-    hero.pos = { x: 10, y: 10 };
-    E.pos = { x: 11, y: 10 }; // adjacent → frappe directe (pas de charge/approche)
-    const turn = banc.getState().battle!.order.indexOf(hero.id);
-    banc.setState({ battle: { ...banc.getState().battle!, turn, action: null, acted: false } });
-    // Tap-2 (confirm) sur la cible bénie → AUCUNE attaque encore : on diffère derrière pendingWard.
-    cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    expect(banc.getState().pendingWard).toMatchObject({ attackerId: hero.id, targetId: E.id });
-    expect(banc.getState().pendingAttack).toBeNull();
-    expect(banc.getState().pendingCascade).toBeNull();
-  });
-
-  it('B. de Protection (héros) : Test réussi → l’attaque est relancée ; Action non consommée tant que pas frappée', () => {
-    const { hero, foes } = setup();
-    const E = foes[0];
-    E.activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
-    hero.pos = { x: 10, y: 10 };
-    E.pos = { x: 11, y: 10 };
-    const turn = banc.getState().battle!.order.indexOf(hero.id);
-    banc.setState({ battle: { ...banc.getState().battle!, turn, action: null, acted: false } });
-    cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    // Force le succès du Test de FM puis valide → l’attaque se relance (cascade d’attaque ouverte).
-    banc.setState({ pendingWard: { ...banc.getState().pendingWard!, result: { success: verdictFixe(true), roll: 5, target: 50, sl: drFixe(4) } } });
-    banc.getState().jetValider('protection');
-    expect(banc.getState().pendingWard).toBeNull();
-    expect(banc.getState().pendingCascade).not.toBeNull(); // l’attaque a été relancée
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/surmonte sa honte/);
-  });
-
-  it('B. de Protection (héros) : Test raté → l’attaque n’a pas lieu, rien n’est consommé', () => {
-    const { hero, foes } = setup();
-    const E = foes[0];
-    E.activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
-    hero.pos = { x: 10, y: 10 };
-    E.pos = { x: 11, y: 10 };
-    const turn = banc.getState().battle!.order.indexOf(hero.id);
-    banc.setState({ battle: { ...banc.getState().battle!, turn, action: null, acted: false } });
-    cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    banc.setState({ pendingWard: { ...banc.getState().pendingWard!, result: { success: verdictFixe(false), roll: 96, target: 50, sl: drFixe(-4) } } });
-    banc.getState().jetValider('protection');
-    expect(banc.getState().pendingWard).toBeNull();
-    expect(banc.getState().pendingAttack).toBeNull();
-    expect(banc.getState().pendingCascade).toBeNull();
-    expect(banc.getState().battle!.acted).toBe(false); // l’Action n’est PAS consommée
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/ne peut se résoudre/);
   });
 
   it('Martyr : le prêtre encaisse les Dégâts bruts à 2×BE, la cible ne perd rien', () => {

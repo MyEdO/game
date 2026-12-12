@@ -1,10 +1,12 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { previewAttack, resolveGrappleWin } from './combatFlow';
-import { maneuverDefensePending } from './combatManeuvers';
+import { resolveManeuver } from './combatManeuvers';
+import type { TestResult } from '../engine/tests';
+import { issue } from '../engine/tests.testkit';
 import { tavernParams } from './tavernFlow';
 import { sequenceDrBonus } from './sequenceCore';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import type { Scene } from './monde/scene';
 import { itemFromTrappingById, porteeDeTir, recomputeLoadout } from '../engine/items';
@@ -15,7 +17,9 @@ import { effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
 import { formulaExpectation } from '../engine/ops';
 import { indiceSurLeProfil, valeurSansTirage } from '../engine/formule';
 import { findTavernGameById } from '../engine/tavernGame';
-import { findTrappingById, findSpellById } from '../data';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { LIVRE_DU_SOUFFLE, SOUFFLE_DE_FIXTURE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFLE } from './betesDeFixture.testkit';
 import { profilDArme } from '../engine/weaponStats';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -23,17 +27,37 @@ import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
 
 // LDB 21 l.33
+/** Le jet de l'attaquant, réussi de 2 DR. */
+const JET_REUSSI: TestResult = { roll: 10, target: 70, base: 70, ...issue(2, true), isDouble: false };
+const SOURCE = { book: 'livre-de-test', page: 1 };
+/** Arme de mêlée de test : +BF+4. */
+const ARME_DE_MELEE = 'arme-de-melee-de-test';
+/** Arme de jet de test : portée BF×2. */
+const ARME_DE_JET = 'arme-de-jet-de-test';
+const LIVRE = livreDe(catalogueDuBanc());
+const CAT = catalogueDeTest({
+  ...LIVRE,
+  'trappings.json': [...(LIVRE['trappings.json'] ?? []),
+    { id: ARME_DE_MELEE, type: 'trappings', label: 'Arme de mêlée de test', categorie: 'melee', subType: { id: 'base' }, enc: 1, availability: 'commune', reach: 'Moyenne', loc: null, pa: null, damage: { plusBF: true, flat: 4 }, qualities: [], price: { gold: 0, silver: 0, brass: 1 }, source: SOURCE },
+    { id: ARME_DE_JET, type: 'trappings', label: 'Arme de jet de test', categorie: 'distance', subType: { id: 'lancer' }, enc: 0, availability: 'commune', reach: null, range: { bf: 2 }, loc: null, pa: null, damage: { plusBF: true, flat: 2 }, qualities: [], price: { gold: 0, silver: 0, brass: 1 }, source: SOURCE },
+  ],
+  'traits.json': [...(LIVRE['traits.json'] ?? []), ...LIVRE_DU_SOUFFLE['traits.json']!],
+  'maneuvers.json': [...(LIVRE['maneuvers.json'] ?? []), ...LIVRE_DU_SOUFFLE['maneuvers.json']!],
+  'breath-types.json': [...(LIVRE['breath-types.json'] ?? []), ...LIVRE_DU_SOUFFLE['breath-types.json']!],
+});
+const objetDeTest = (id: string) => entreeDe('trappings', id, CAT);
+
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 const scene = (): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 10, h: 10 }, ambiance: 'jour', metresPerTile: 2,
     layers: [{ z: 0, tiles: new Array(100).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 
 const armeDe = (c: Combatant, id: string): Weapon => {
-  const it: ItemInstance = { ...garanti(itemFromTrappingById(id, idsDeTest), id, 'trapping'), uid: id, equipped: true };
+  const it: ItemInstance = { ...garanti(itemFromTrappingById(id, idsDeTest, objetDeTest, undefined, CAT), id, 'trapping'), uid: id, equipped: true };
   c.items = [it];
-  recomputeLoadout(c);
+  recomputeLoadout(c, CAT);
   return garanti(c.weapons.find((w) => w.uid === id), id, 'arme dérivée');
 };
 
@@ -43,10 +67,10 @@ const heros = (frenetique: boolean, armeId: string): { c: Combatant; w: Weapon }
 };
 
 describe('Bonus de Force en Frénésie (LDB 21 l.33)', () => {
-  it('aperçu d’attaque : Arme simple (+BF+4), Force 40 → 9 en Frénésie, 8 sinon', () => {
+  it('aperçu d’attaque : arme +BF+4, Force 40 → 9 en Frénésie, 8 sinon', () => {
     const cible = combattantDeTest({ id: 't', pos: { x: 1, y: 0 } });
     const dmg = (fr: boolean): number => {
-      const { c, w } = heros(fr, 'arme-simple');
+      const { c, w } = heros(fr, ARME_DE_MELEE);
       const get = (() => ({ scene: scene(), battle: { combatants: [c, cible], movementUsed: 0 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {} })) as unknown as () => Jeu;
       return previewAttack(get, c, cible, 'corps', { weapon: w }).dmg;
     };
@@ -56,7 +80,7 @@ describe('Bonus de Force en Frénésie (LDB 21 l.33)', () => {
 
   it('dégâts appliqués : +1 Blessure en Frénésie au même jet', () => {
     const coup = (fr: boolean) => {
-      const { c, w } = heros(fr, 'arme-simple');
+      const { c, w } = heros(fr, ARME_DE_MELEE);
       return resolveMelee(c, combattantDeTest({ id: 't', pos: { x: 1, y: 0 } }), w, deFixe(12), { defense: 'aucune' });
     };
     const fr = coup(true), no = coup(false);
@@ -64,8 +88,8 @@ describe('Bonus de Force en Frénésie (LDB 21 l.33)', () => {
     expect((fr.damage ?? 0) - (no.damage ?? 0)).toBe(1);
   });
 
-  it('portée d’une arme de jet BF×2 (Couteau de lancer), Force 40 → 10 m en Frénésie, 8 m sinon', () => {
-    const r = (fr: boolean): number | null => { const { c, w } = heros(fr, 'couteau-de-lancer'); return porteeDeTir(findTrappingById, c, w); };
+  it('portée d’une arme de jet BF×2, Force 40 → 10 m en Frénésie, 8 m sinon (LDB 62)', () => {
+    const r = (fr: boolean): number | null => { const { c, w } = heros(fr, ARME_DE_JET); return porteeDeTir(objetDeTest, c, w, CAT); };
     expect(r(true)).toBe(10);
     expect(r(false)).toBe(8);
   });
@@ -86,11 +110,9 @@ describe('Tout lecteur du Bonus de Force passe par bonusDe (LDB 21 l.33)', () =>
     expect(perte(true) - perte(false)).toBe(1);
   });
 
-  it('Parole de Tzeentch : portée (Bonus de Force) m, Force 40 → 5 m en Frénésie, 4 m sinon', () => {
-    const range = garanti(findSpellById('parole-de-tzeentch'), 'parole-de-tzeentch', 'sort').range;
-    if (range?.kind !== 'distance') throw new Error('portée chiffrée attendue');
-    expect(valeurSansTirage(range.value, combattant(true))).toBe(5);
-    expect(valeurSansTirage(range.value, combattant(false))).toBe(4);
+  it('portée de Sort (Bonus de Force) m, Force 40 → 5 m en Frénésie, 4 m sinon', () => {
+    expect(valeurSansTirage({ bonusOf: 'force' }, combattant(true))).toBe(5);
+    expect(valeurSansTirage({ bonusOf: 'force' }, combattant(false))).toBe(4);
   });
 
   it('espérance IA : {bonusOf: force} → 5 en Frénésie, 4 sinon', () => {
@@ -116,19 +138,21 @@ describe('Tout lecteur du Bonus de Force passe par bonusDe (LDB 21 l.33)', () =>
   });
 
   it('Souffle : rayon (Bonus de Force de la cible au centre) — 5 m (3 cases) en Frénésie, 4 m (2 cases) sinon', () => {
-    const surface = (fr: boolean): boolean => {
-      const souffle = [{ id: 'souffle', value: 14, arg: 'feu' }];
+    /** Le héros `l`, à 3 cases du centre, est-il dans le souffle ? Il l'est quand sa défense s'ouvre (`defenseDeManoeuvre`). */
+    const atteint = (fr: boolean): boolean => {
+      const souffle = [{ id: TRAIT_DU_SOUFFLE, value: 14, arg: TYPES_DE_SOUFFLE.feu }];
       const E = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 0, y: 0 }, traits: souffle, characteristics: { endurance: 40 } });
       const centre = combattantDeTest({ id: 'c', kind: 'heros', pos: { x: 6, y: 0 }, characteristics: { force: 40 }, conditions: [{ id: 'surpris', value: 1 }], ...frenesie(fr) });
       const loin = combattantDeTest({ id: 'l', kind: 'heros', pos: { x: 9, y: 0 } });
-      const attaque = garanti(creatureAttacks(souffle).find((a) => a.kind === 'souffle'), 'souffle', 'attaque');
-      banc.setState({ battle: { ...garanti(banc.getState().battle ?? { combatants: [] }, 'battle', 'banc'), combatants: [E, centre, loin] } as never,
-        pendingManeuver: { attackerId: E.id, attaque: attaque.cle, targetId: centre.id, result: { success: true, sl: 2, roll: 10 } } as never });
-      return maneuverDefensePending(banc.getState());
+      const attaque = garanti(creatureAttacks(souffle, CAT).find((a) => a.cle === SOUFFLE_DE_FIXTURE), SOUFFLE_DE_FIXTURE, 'attaque');
+      banc.setState({ pendingCascade: null, battle: { ...garanti(banc.getState().battle ?? { combatants: [] }, 'battle', 'banc'), combatants: [E, centre, loin], over: null, log: [] } as never });
+      resolveManeuver(banc.getState, banc.setState, E, attaque.def, attaque.indice, JET_REUSSI, 0, centre);
+      return !!banc.getState().pendingCascade?.participants.some((p) => p.kind === 'defenseDeManoeuvre' && p.actorId === loin.id);
     };
-    expect(surface(true)).toBe(true);
-    expect(surface(false)).toBe(false);
+    expect(atteint(true)).toBe(true);
+    expect(atteint(false)).toBe(false);
   });
+
 });
 
 describe('Arme naturelle dont l’Indice inclut le BF : la part passive s’y ajoute (LDB 85 l.35, l.237 ; LDB 21 l.33)', () => {

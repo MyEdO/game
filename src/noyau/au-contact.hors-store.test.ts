@@ -1,185 +1,173 @@
+/**
+ * Au contact, étape de la cascade. LDB 62 l.176 ; LDB 12 l.160 ; LDB 14 l.208, l.215, l.219 ; règle `combat-longueur-arme`
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { elanDe } from '../engine/elan';
+import { elanFixe } from '../engine/elan.testkit';
+import { engage, setContact, areInContact } from '../engine/engagement';
+import { texteDe } from '../engine/journal.testkit';
+import type { Combatant, Weapon } from '../engine/types';
+import { emptyScene } from './monde/scene';
 import { firedWeapon } from './combatFlow';
 import { availableAttacks } from './combatManeuvers';
-import { setContact, areInContact } from '../engine/engagement';
-import type { Combatant, Weapon } from '../engine/types';
+import { imposerLesD100 } from './battleRng.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+
+const catalogueAuContact = (actif: boolean) => catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles: { 'combat-longueur-arme': actif } });
+const CAT = catalogueAuContact(true);
 
 let banc: Banc;
-const catalogueAuContact = (actif: boolean) => catalogueDeTest({
-  ...livreDe(catalogueDuBanc()), regles: { 'combat-longueur-arme': actif },
-});
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueAuContact(true) }); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
+afterEach(() => { vi.restoreAllMocks(); });
 
-// Au Contact (Issue #42.5, LDB 62 l.176, Option « Longueur d'arme », règle `combat-longueur-arme`).
+const LONGUE: Weapon = { label: 'Pertuisane', type: 'melee', reach: 'Longue', damage: { plusBF: true, flat: 5 }, qualities: [{ id: 'empaleuse' }], uid: 'longue' };
+const COURTE: Weapon = { label: 'Dague', type: 'melee', reach: 'Courte', damage: { plusBF: true, flat: 1 }, qualities: [], uid: 'courte' };
+const MOYENNE: Weapon = { label: 'Arme simple', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'moyenne' };
+const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
 
-const longWeapon: Weapon = { label: 'Pertuisane', type: 'melee', reach: 'Longue', damage: { plusBF: true, flat: 5 }, qualities: [{ id: 'empaleuse' }] };
-const dagger: Weapon = { label: 'Dague', type: 'melee', reach: 'Courte', damage: { plusBF: true, flat: 1 }, qualities: [] };
-const simpleWeapon: Weapon = { label: 'Arme simple', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [] };
+function combattant(p: Partial<Combatant> & { id: string }): Combatant {
+  return blessuresSurLeProfil({
+    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
+    weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
+    skills: [], talents: [], fortune: 0, resilience: 0, ...p,
+  }) as Combatant;
+}
 
-describe('Au Contact — store + funnel (LDB 62 l.176)', () => {
-  function setup() {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, banc.getState().catalogue);
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    banc.abandonner();
-    const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
-    return { H, enemies };
-  }
+/** Le héros `h` (arme Longue) Engagé avec l'ennemi `e`, à son tour, son Action libre. */
+function duel(h: Partial<Combatant> = {}, e: Partial<Combatant> = {}): void {
+  const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, weapons: [LONGUE], ...h });
+  const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, weapons: [MOYENNE], ...e });
+  engage(H, E);
+  const order = ['h', 'e'];
+  banc.setState({
+    mode: 'battle', party: [H], scene: emptyScene('au-contact'), pendingCascade: null,
+    battle: { combatants: [H, E], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
+  });
+}
 
-  /** Engage H avec `foes`, lui donne une arme Longue, place le tour sur H, Action libre. */
-  function engageAndActivate(H: Combatant, foes: Combatant[]) {
-    H.engagedWith = foes.map((f) => f.id);
-    H.weapons = [longWeapon];
-    for (const f of foes) f.engagedWith = [H.id];
-    const b = banc.getState().battle!;
-    const turn = b.order.indexOf(H.id);
-    banc.setState({ battle: { ...b, turn, action: null, movementUsed: 0, acted: false } });
-  }
+const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
+const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+const journal = () => banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
+/** Ouvre l'Au contact du héros, le jet figé de l'adversaire à `adverse`, puis joue le Test du héros à `meneur`. */
+function jeter(adverse: number, meneur: number): void {
+  imposerLesD100(adverse);
+  banc.getState().ouvrirLAuContact('e');
+  avanceEtapeCascade(banc.getState, (e) => (e.kind === 'auContact' ? meneur : undefined));
+}
 
-  const live = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-
-  it('availableAttacks expose « Au contact » (règle ON, foe Engagé, allonge pertinente)', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    engageAndActivate(H, [E]);
-    const opts = availableAttacks(banc.getState().scene, live(H.id), banc.getState().battle!, banc.getState().catalogue);
-    expect(opts.some((o) => o.id === 'aucontact' && o.targeting === 'aucontact')).toBe(true);
+describe('Au contact : l’option (LDB 62 l.176)', () => {
+  it('règle ON, adversaire Engagé, une arme plus longue que Courte : l’option est offerte', () => {
+    duel();
+    expect(availableAttacks(banc.getState().scene, vif('h'), banc.getState().battle!, CAT).some((o) => o.id === 'aucontact' && o.targeting === 'aucontact')).toBe(true);
   });
 
-  it('règle OFF → pas d’option « Au contact »', () => {
+  it('règle OFF : aucune option', () => {
     banc.recomposer(catalogueAuContact(false));
-    const { H, enemies } = setup();
-    engageAndActivate(H, [enemies[0]]);
-    const opts = availableAttacks(banc.getState().scene, live(H.id), banc.getState().battle!, banc.getState().catalogue);
-    expect(opts.some((o) => o.id === 'aucontact')).toBe(false);
+    duel();
+    expect(availableAttacks(banc.getState().scene, vif('h'), banc.getState().battle!, banc.getState().catalogue).some((o) => o.id === 'aucontact')).toBe(false);
+  });
+});
+
+describe('Au contact, étape de la cascade (LDB 62 l.176 ; LDB 12 l.160)', () => {
+  it('l’étape : Test de Corps à corps du héros, Avantage compris, opposé au jet figé de l’adversaire, annulable avant le dé', () => {
+    duel({ advantage: elanFixe(2) });
+    imposerLesD100(37);
+    banc.getState().ouvrirLAuContact('e');
+    expect(etape('auContact')).toMatchObject({
+      actorId: 'h', result: null, target: 60, stake: { key: { dataset: 'flux', kind: 'au-contact-test' } }, annulable: {},
+      meta: { opposed: { attackerId: 'e', aT: { roll: 37, target: 40 }, defenderMustWin: true } },
+    });
   });
 
-  it('ouvrirLAuContact ouvre le pending ; le vainqueur HÉROS choisit « au contact » → état posé + Action consommée', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    engageAndActivate(H, [E]);
-
-    banc.getState().ouvrirLAuContact(E.id);
-    let pd = banc.getState().pendingAuContact;
-    expect(pd?.phase).toBe('jet');
-    expect(pd?.atk).not.toBeNull(); // jet du foe FIGÉ d'avance
-
-    banc.getState().jetLancer('auContact');
-    pd = banc.getState().pendingAuContact!;
-    expect(pd.def).not.toBeNull();
-    expect(pd.result).not.toBeNull();
-
-    // Force l'issue « le mover l'emporte » (déterminisme), puis le héros tranche.
-    banc.setState({ pendingAuContact: { ...pd, result: 'reussite' } });
-    banc.getState().jetValider('auContact');
-    expect(banc.getState().pendingAuContact?.phase).toBe('choix');
-    banc.getState().jetRegler('auContact', 'issue', 'contact');
-
-    const st = banc.getState();
-    expect(st.pendingAuContact).toBeNull();
-    expect(areInContact(live(H.id), live(E.id))).toBe(true);
-    expect(st.battle!.acted).toBe(true); // le Test opposé EST l'Action
+  it('le héros l’emporte : l’étape de son choix suit, combat normal par défaut face à une arme plus courte ; l’Action est prise', () => {
+    duel();
+    jeter(90, 10);
+    const choix = etape('issueDAuContact')!;
+    expect([choix.actorId, choix.options?.map((o) => o.key), choix.defaultChoice, banc.getState().battle!.acted]).toEqual(['h', ['normal', 'contact'], 'normal', true]);
   });
 
-  /** LDB 62 l.176 : le Test opposé EST l'Action — avant le jet on y renonce sans coût, après il se joue. */
-  it('renoncer avant le jet ferme la fenêtre sans rien consommer ; après le jet, le refus est dit et rien ne bouge', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    engageAndActivate(H, [E]);
-    banc.getState().ouvrirLAuContact(E.id);
-    banc.getState().jetAnnuler('auContact');
-    expect(banc.getState().pendingAuContact).toBeNull();
-    expect(banc.getState().battle!.acted).toBe(false);
-
-    banc.getState().ouvrirLAuContact(E.id);
-    banc.getState().jetLancer('auContact');
-    const lance = banc.getState().pendingAuContact;
-    expect(lance?.result).toBeTruthy();
-    banc.getState().jetAnnuler('auContact');
-    expect(banc.getState().pendingAuContact).toBe(lance);
-    expect(banc.getState().refus?.texte).toBe(`Renoncement refusé : ${H.label} a déjà engagé son action, elle se joue jusqu’au bout.`);
+  it('le héros l’emporte et choisit « au contact » : l’état est posé', () => {
+    duel();
+    jeter(90, 10);
+    draineCascade(banc.getState, 5, undefined, () => 'contact');
+    expect([areInContact(vif('h'), vif('e')), banc.getState().pendingCascade]).toEqual([true, null]);
+    expect(journal()).toMatch(/entre au contact/);
   });
 
-  it('le héros vainqueur choisit « combat normal » → le contact est retiré (statu quo) + Action consommée', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    engageAndActivate(H, [E]);
-    setContact(live(H.id), live(E.id)); // déjà au contact
-
-    banc.getState().ouvrirLAuContact(E.id);
-    const pd = banc.getState().pendingAuContact!;
-    banc.setState({ pendingAuContact: { ...pd, def: pd.atk, result: 'reussite' } });
-    banc.getState().jetValider('auContact');
-    banc.getState().jetRegler('auContact', 'issue', 'normal');
-
-    expect(areInContact(live(H.id), live(E.id))).toBe(false);
-    expect(banc.getState().battle!.acted).toBe(true);
+  it('le héros l’emporte et choisit « combat normal » : l’état au contact est retiré', () => {
+    duel();
+    setContact(vif('h'), vif('e'));
+    jeter(90, 10);
+    draineCascade(banc.getState, 5, undefined, () => 'normal');
+    expect(areInContact(vif('h'), vif('e'))).toBe(false);
   });
 
-  it('foe (IA) vainqueur tranche par heuristique : son arme plus COURTE → au contact', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    engageAndActivate(H, [E]); // H a une arme Longue
-    live(E.id).weapons = [dagger]; // foe : arme Courte → il gagne à passer au contact
-
-    banc.getState().ouvrirLAuContact(E.id);
-    const pd = banc.getState().pendingAuContact!;
-    banc.setState({ pendingAuContact: { ...pd, def: pd.atk, result: 'echec' } }); // le foe l'emporte
-    banc.getState().jetValider('auContact'); // pas de phase de choix montrée — l'IA tranche
-
-    expect(banc.getState().pendingAuContact).toBeNull();
-    expect(areInContact(live(H.id), live(E.id))).toBe(true);
+  it('le défaut du héros vainqueur face à une arme plus longue que la sienne : au contact', () => {
+    duel({ weapons: [COURTE] }, { weapons: [LONGUE] });
+    jeter(90, 10);
+    expect(etape('issueDAuContact')?.defaultChoice).toBe('contact');
   });
 
-  // Sans arme de mêlée, on frappe à Mains nues : Allonge « Personnelle » (LDB 62 l.28 et l.158), la plus
-  // COURTE de l'échelle (l.156). Le foe désarmé a donc tout à gagner à entrer dans l'allonge adverse.
-  it('foe (IA) vainqueur SANS arme de mêlée (Mains nues, Personnelle) face à une arme Moyenne → au contact', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    engageAndActivate(H, [E]);
-    live(H.id).weapons = [simpleWeapon]; // H : Allonge Moyenne
-    live(E.id).weapons = []; // foe : aucune arme de mêlée → Mains nues, Personnelle
-
-    banc.getState().ouvrirLAuContact(E.id);
-    const pd = banc.getState().pendingAuContact!;
-    banc.setState({ pendingAuContact: { ...pd, def: pd.atk, result: 'echec' } }); // le foe l'emporte
-    banc.getState().jetValider('auContact');
-
-    expect(areInContact(live(H.id), live(E.id))).toBe(true);
+  it('l’adversaire l’emporte avec l’arme la plus courte : il passe au contact, sans étape de choix', () => {
+    duel({}, { weapons: [COURTE] });
+    jeter(10, 90);
+    expect([areInContact(vif('h'), vif('e')), banc.getState().pendingCascade, banc.getState().battle!.acted]).toEqual([true, null, true]);
   });
 
-  it('deux combattants au contact : firedWeapon d’une arme Longue tombe au profil improvisé (via le funnel)', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    engageAndActivate(H, [E]);
-    const h = live(H.id), e = live(E.id);
-    h.pos = { x: 5, y: 5 };
-    e.pos = { x: 6, y: 5 }; // adjacents (mêlée)
+  it('l’adversaire l’emporte avec l’arme la plus longue : le combat reste normal', () => {
+    duel({ weapons: [COURTE] }, { weapons: [LONGUE] });
+    setContact(vif('h'), vif('e'));
+    jeter(10, 90);
+    expect(areInContact(vif('h'), vif('e'))).toBe(false);
+    expect(journal(), 'le vainqueur prend l’ascendant').toMatch(/e prend l’ascendant sur h/);
+  });
 
-    const { scene, catalogue } = banc.getState();
-    const resoudre = (id: string) => entreeDe('trappings', id, catalogue);
-    // Sans contact : l'arme Longue garde son profil.
-    expect(firedWeapon(resoudre, scene, h, e).damage).toEqual(longWeapon.damage);
+  it('l’adversaire sans arme de mêlée (Mains nues, Personnelle) l’emporte face à une arme Moyenne : au contact (LDB 62 l.28, l.156)', () => {
+    duel({ weapons: [MOYENNE] }, { weapons: [] });
+    jeter(10, 90);
+    expect(areInContact(vif('h'), vif('e'))).toBe(true);
+  });
 
-    setContact(h, e);
-    const fired = firedWeapon(resoudre, scene, h, e);
-    expect(fired.damage).toEqual({ plusBF: true, flat: 1 }); // improvisée
-    expect(fired.qualities).toEqual([{ id: 'inoffensive' }]);
+  it('égalité parfaite (même DR, même valeur) : statu quo, l’Action est prise (LDB 12 l.160)', () => {
+    duel();
+    jeter(30, 30);
+    expect([areInContact(vif('h'), vif('e')), banc.getState().pendingCascade, banc.getState().battle!.acted]).toEqual([false, null, true]);
+    expect(journal()).toMatch(/se neutralisent/);
+  });
+
+  it('le vainqueur gagne +1 Avantage, le vaincu perd les siens (LDB 14 l.208, l.219)', () => {
+    duel({}, { advantage: elanFixe(2) });
+    jeter(99, 1);
+    expect([elanDe(vif('h')), elanDe(vif('e'))]).toEqual([1, 0]);
+    expect([vif('h').gainedAdvThisRound, !!vif('e').gainedAdvThisRound]).toEqual([true, false]);
+  });
+
+  it('égalité parfaite : l’Avantage des deux reste le sien (LDB 12 l.160)', () => {
+    duel({ advantage: elanFixe(1) }, { advantage: elanFixe(1) });
+    jeter(30, 30);
+    expect([elanDe(vif('h')), elanDe(vif('e'))]).toEqual([1, 1]);
+  });
+
+  it('renoncer avant le dé : rien n’est consommé', () => {
+    duel();
+    banc.getState().ouvrirLAuContact('e');
+    banc.getState().jetAnnuler('cascade');
+    expect([banc.getState().pendingCascade, banc.getState().battle!.acted]).toEqual([null, false]);
+  });
+
+});
+
+describe('Au contact : l’arme plus longue que Courte devient improvisée (LDB 62 l.176)', () => {
+  it('deux combattants au contact : `firedWeapon` d’une arme Longue tombe au profil improvisé', () => {
+    duel();
+    const resoudre = (id: string) => entreeDe('trappings', id, CAT);
+    expect(firedWeapon(resoudre, banc.getState().scene, vif('h'), vif('e')).damage).toEqual(LONGUE.damage);
+    setContact(vif('h'), vif('e'));
+    const fired = firedWeapon(resoudre, banc.getState().scene, vif('h'), vif('e'));
+    expect([fired.damage, fired.qualities]).toEqual([{ plusBF: true, flat: 1 }, [{ id: 'inoffensive' }]]);
   });
 });

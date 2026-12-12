@@ -69,7 +69,8 @@ function findingsParFichier(): Record<string, { line: number; detail: string }[]
 }
 
 describe('garde-fou « estDebout » — prédicat du héros debout (ABSOLU, #1362)', () => {
-  it('aucune recopie du prédicat hors de `src/noyau/monde/combatants.ts`', () => {
+  // #2349 : 13,1 s en CI à main le 2026-12-12 pour 15 s de délai, 17,1 s sur chantier/6639-a2.
+  it('aucune recopie du prédicat hors de `src/noyau/monde/combatants.ts`', { timeout: 60_000 }, () => {
     const offenders = Object.entries(findingsParFichier()).flatMap(([rel, f]) =>
       f.map((x) => `${rel}:${x.line} — ${x.detail}`),
     );

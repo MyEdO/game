@@ -3,12 +3,12 @@
  * l'application du jet dérive de son résultat, une seule source. Puissance totale : LDB 46 l.31, VDM 02 l.55 ;
  * Focalisation : LDB 46 l.128-132 ; Résilience : LDB 17 l.68.
  */
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combatFlow';
 import { fenetreDIncantation } from './fenetreDIncantation';
-import { applyFullPower, type CastResult, type CritChoice, type FocusResult } from '../engine/magic';
+import { applyFullPower, type CastResult, type CritChoice } from '../engine/magic';
 import type { EntreeDuJournal } from '../engine/journal';
 import { spells, findSpellById } from '../data/index';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -17,6 +17,8 @@ import { setDataset } from '../data/overrides';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { garanti } from '../lib/garanti';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -119,55 +121,50 @@ describe('le refus d’incanter sans la Compétence (LDB 09 l.17 ; LDB 17 l.24)'
 });
 
 describe('la Focalisation au journal : une issue dérivée de son résultat (#4574)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  /** L'id de l'étape de Focalisation de la cascade ouverte. */
+  const etapeDe = (banc: Banc): string => garanti(banc.getState().pendingCascade?.participants.find((e) => e.kind === 'focalisation'), 'L', 'étape de Focalisation').id;
+
   /** Les entrées de Focalisation et de réserve qu'un Round joué par ses verbes écrit au journal, `jouer` entre
-   *  l'ouverture et la clôture, et la Focalisation acquise. */
-  function focaliser(jouer: (banc: Banc) => void): { entrees: EntreeDuJournal[]; acquis?: number } {
-    const banc = ouvrirLeBanc();
+   *  l'ouverture de l'étape et sa validation, et la Focalisation acquise. */
+  function focaliser(jouer: (banc: Banc, id: string) => void, desFixes = false): { entrees: EntreeDuJournal[]; acquis?: number } {
+    const banc = ouvrirLeBanc({ desFixes });
     const L = lanceur();
     L.resilience = 2;
     L.fortune = 2;
     banc.setState({ battle: null, party: [L] });
     const entrees = capterLesEntrees(banc);
     banc.getState().focaliserLeSort(L.id, SORT.id);
-    jouer(banc);
-    banc.getState().jetValider('focalisation');
+    jouer(banc, etapeDe(banc));
+    banc.getState().jetValider('cascade');
     return {
       entrees: entrees.filter((e) => e.sorte === 'focalisation' || (e.sorte === 'fait' && e.fait.genre === 'reserve')),
       acquis: banc.getState().party[0]?.focus?.dr,
     };
   }
 
-  /** Le Round dont le jet naturel `naturel` est remplacé par le dé posé `de` (« Dés fixés ») : son entrée au journal et
-   *  la Focalisation acquise. */
-  function deposer(naturel: FocusResult, de: number): { entrees: EntreeDuJournal[]; acquis: number | undefined } {
-    const banc = ouvrirLeBanc({ desFixes: true });
-    const L = lanceur();
-    banc.setState({ battle: null, party: [L] });
-    const entrees = capterLesEntrees(banc);
-    banc.getState().focaliserLeSort(L.id, SORT.id);
-    banc.setState({ pendingFocus: { ...banc.getState().pendingFocus!, result: naturel } });
-    banc.getState().jetImposerLeResultat('focalisation', de);
-    banc.getState().jetValider('focalisation');
-    return { entrees: entrees.filter((e) => e.sorte === 'focalisation'), acquis: banc.getState().party[0]?.focus?.dr };
-  }
+  /** Le Round dont le jet naturel au dé `naturel` est remplacé par le dé posé `de` (« Dés fixés »). */
+  const deposer = (naturel: number, de: number) => focaliser((banc, id) => {
+    imposerLesD100(naturel);
+    banc.getState().jetLancer('cascade', id);
+    banc.getState().jetImposerLeResultat('cascade', de, id);
+  }, true);
 
   it('le dé posé décide seul de la réussite : un échec naturel devient une réussite, et l’inverse', () => {
-    const rate: FocusResult = { dr: 0, success: false, isCritical: false, isFumble: false, roll: 87, target: 60, sl: -2 };
-    const reussi: FocusResult = { dr: 3, success: true, isCritical: false, isFumble: false, roll: 21, target: 60, sl: 3 };
-    const versReussite = deposer(rate, 4);
+    const versReussite = deposer(87, 4);
     expect(versReussite.entrees).toEqual([expect.objectContaining({ issue: expect.objectContaining({ id: 'reussie' }) })]);
     expect(versReussite.acquis, 'le progrès cumule le DR du dé posé').toBeGreaterThan(0);
-    const versEchec = deposer(reussi, 97);
+    const versEchec = deposer(21, 97);
     expect(versEchec.entrees).toEqual([expect.objectContaining({ issue: { id: 'echec' } })]);
     expect(versEchec.acquis ?? 0, 'un échec n’ajoute aucun DR').toBe(0);
   });
 
   it('la réussite forcée par Résilience, avant le jet comme après un échec, se dit réussie au DR acquis, et le point sacrifié en fait (LDB 17 l.68)', () => {
-    const rate: FocusResult = { dr: 0, success: false, isCritical: false, isFumble: false, roll: 87, target: 60, sl: -2 };
-    const avantLeJet = focaliser((banc) => banc.getState().jetForcerLaReussite('focalisation'));
-    const apresUnEchec = focaliser((banc) => {
-      banc.setState({ pendingFocus: { ...banc.getState().pendingFocus!, result: rate } });
-      banc.getState().jetForcerLaReussite('focalisation');
+    const avantLeJet = focaliser((banc, id) => banc.getState().jetForcerLaReussite('cascade', id));
+    const apresUnEchec = focaliser((banc, id) => {
+      imposerLesD100(87);
+      banc.getState().jetLancer('cascade', id);
+      banc.getState().jetForcerLaReussite('cascade', id);
     });
     for (const { entrees, acquis } of [avantLeJet, apresUnEchec]) {
       expect(acquis, 'la réussite forcée gagne du DR').toBeGreaterThan(0);

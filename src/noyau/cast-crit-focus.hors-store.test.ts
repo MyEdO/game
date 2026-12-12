@@ -5,7 +5,7 @@
  * convergence de Domaine (+1 Avantage).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtLit, avanceEtapeCascade } from './cascade.testkit';
 import { applyCast, checkFocusInterruption, openCastCascade } from './combatFlow';
@@ -14,7 +14,8 @@ import { createHero } from '../engine/character';
 import { findEffectTableById, refLabel, findSpellById } from '../data';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { seedBattleRng } from './battleRng';
+import { imposerLesD100 } from './battleRng.testkit';
+import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { reluDans } from './combatDeTest.testkit';
@@ -127,13 +128,22 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
 });
 
 describe('Focalisation CRITIQUE (l.185-186)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  /** Ouvre le Round de Focalisation de `spellId` par `w` (`focaliserLeSort`), les d100 à venir imposés à `des` : le
+   *  premier est celui de l'étape. Rend la cible de l'étape. */
+  const focaliserAuxDes = (w: Combatant, spellId: string, ...des: number[]): number => {
+    banc.getState().focaliserLeSort(w.id, spellId);
+    imposerLesD100(...des);
+    const etape = banc.getState().pendingCascade?.participants.find((e) => e.kind === 'focalisation');
+    return garanti(etape?.target, w.id, 'cible de la Focalisation');
+  };
+
   it('double réussi → le sort est lançable au prochain Round (focus.dr = NI) + Imparfaite Mineure', () => {
     const w = wiz();
     w.spells = ['armure-aethyrique', ...(w.spells ?? [])];
     w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
     banc.setState({ party: [w] as Combatant[] });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'armure-aethyrique', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } } });
-    banc.getState().jetValider('focalisation');
+    focaliserAuxDes(w, 'armure-aethyrique', 33); // double réussi (LDB 46 l.136)
     const rendu = draineEtLit(banc.getState, texteRedige).join('\n');
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     expect(after.focus?.dr).toBeGreaterThanOrEqual(findSpellById('armure-aethyrique')!.cn ?? 0);
@@ -151,11 +161,11 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     w.characteristics['force-mentale'] = 35; // BFM 3
     w.focus = { spell: 'manifestation-de-demon-mineur', dr: 1 };
     banc.setState({ party: [w] as Combatant[] });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'manifestation-de-demon-mineur', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } } });
-    banc.getState().jetValider('focalisation');
+    const cible = focaliserAuxDes(w, 'manifestation-de-demon-mineur', 33); // double réussi (LDB 46 l.136)
+    avanceEtapeCascade(banc.getState);
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     const ni = findSpellById('manifestation-de-demon-mineur')!.cn ?? 0;
-    expect(after.focus?.dr).toBe(1 + 3); // 1 (DR déjà accumulé) + 3 (BFM), loin sous le NI 8
+    expect(after.focus?.dr).toBe(1 + (Math.floor(cible / 10) - 3) + 3); // 1 (DR déjà accumulé) + DR du dé 33 + 3 (BFM), sous le NI 8
     expect(after.focus!.dr).toBeLessThan(ni);
     retablirLaPartie('magie-vdm-incantation');
   });
@@ -166,8 +176,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
     w.talents.push({ talentId: 'harmonisation-aethyrique', times: 1 });
     banc.setState({ party: [w] as Combatant[] });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'armure-aethyrique', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } } });
-    banc.getState().jetValider('focalisation');
+    focaliserAuxDes(w, 'armure-aethyrique', 33); // double réussi (LDB 46 l.136)
     const j = draineEtLit(banc.getState, texteRedige).join('\n');
     expect(j).toMatch(/Harmonisation aethyrique/);
     expect(j).not.toMatch(/Incantation Imparfaite Mineure \(/);
@@ -175,16 +184,14 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
 
   // `VDM 02 l.145` + `l.238` : le contrecoup d'une Focalisation Critique passe par le MÊME chemin de
   // Domaine que l'incantation — la rangée « Marqué par la Magie » doit atteindre les Marques du Vent
-  // FOCALISÉ. Jet figé : la graine 143 donne 88 au premier d100 (rangée 86-90 du tableau VDM).
+  // FOCALISÉ. Jets imposés : 33 à l'étape, puis 88 au tableau (rangée 86-90 du tableau VDM).
   it('option VDM : la Focalisation Critique d’un Sort de Feu marque le lanceur (Marques d’Aqshy)', () => {
     reglerLaPartie('magie-vdm-incantation', true);
     const w = wiz();
     w.spells = ['cauteriser'];
     w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
     banc.setState({ party: [w] as Combatant[] });
-    seedBattleRng(143);
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'cauteriser', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } } });
-    banc.getState().jetValider('focalisation');
+    focaliserAuxDes(w, 'cauteriser', 33, 88);
     const j = draineEtLit(banc.getState, texteRedige).join('\n');
     expect(j).toMatch(/Marqué par la Magie/);
     const marques = findEffectTableById('vdm-marques-arcaniques-feu').entries;

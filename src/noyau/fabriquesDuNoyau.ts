@@ -7,6 +7,7 @@ import type { Camp, Equipe, Relation } from '../engine/relations';
 import type { MsgKey } from '../i18n';
 import type { Flow } from '../engine/flowCore';
 import type { BattleOutcome } from '../engine/massBattle';
+import type { IssueDEmpoignade } from '../engine/grapple';
 import type { PendingBase, RollFlowSpec } from './rollFlowFactory';
 import type { Station } from './stations';
 import type { ActionsDuNoyau, PasRelatif } from './actionsDuNoyau';
@@ -88,11 +89,8 @@ import type { AttackPlan, MovementResolution } from './combatFlow';
 import type {
   CounterDeclaration,
   EnchainementDuCoup,
-  IssueDEmpoignade,
   IssueOpposee,
-  PendingAuContact,
   PendingDisengage,
-  PendingGrapple,
   ReactionDeBouclier,
   RevealEntry,
 } from './pendings';
@@ -351,7 +349,7 @@ const verrousDuLexique: [
     | Extract<EffectTargeting, { pick: string }>['pick'] | NonNullable<Extract<EffectTargeting, { pick: string }>['sizeAtMost']>>, MotDuLexique>, // #3977
   Verrou<Mots<NonNullable<ManeuverDef['modeDAvantage']> | ManeuverDef['ciblage']>, MotDuLexique>, // #3977
   Verrou<Mots<NonNullable<SkillData['combatSubstitute']>['role'] | NonNullable<SkillData['combatSubstitute']>['gate']>, MotDuLexique>, // #3977
-  Verrou<Mots<PendingDisengage['phase'] | PendingAuContact['phase'] | PendingGrapple['phase'] | ReturnType<typeof phaseDeChute>>, MotDuLexique>, // #3977
+  Verrou<Mots<PendingDisengage['phase'] | ReturnType<typeof phaseDeChute>>, MotDuLexique>, // #3977
   Verrou<Mots<Tool['mode'] | OutilDeLEditeur['mode'] | ActionDArchitecture | NonNullable<ContexteDuPointeur['architecture']>['action']>, MotDuLexique>, // #3977
   Verrou<Mots<EntrainementOption['kind'] | CibleDAugmentation['kind']>, MotDuLexique>, // #3977
   Verrou<Mots<keyof SequenceState | Exclude<ClesDeLUnion<SequenceVerdict<unknown>>, 'log'> | SequenceVerdict<unknown>['suite'] | keyof SequenceRoundActors

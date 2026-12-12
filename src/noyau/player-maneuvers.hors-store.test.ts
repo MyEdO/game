@@ -2,7 +2,7 @@
  * Manœuvres JOUEUR (« Manœuvre ▾ ») — un héros qui possède un trait d'attaque de créature
  * (mutation/polymorphie) peut l'activer. Couvre la SOURCE UNIQUE `availableManeuvers` (énumération
  * dédupliquée : traits abordables/légaux + Piétinement + mutation Tentacule) et le câblage des actions du noyau
- * (manœuvre de ZONE résolue directement ; manœuvre de mêlée CIBLÉE → pendingAttack avec freeKind).
+ * (manœuvre de ZONE → étape `manoeuvre` ; manœuvre de mêlée CIBLÉE → pendingAttack avec freeKind).
  */
 import { poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
@@ -20,9 +20,19 @@ import { recomputeLoadout } from '../engine/items';
 import type { BattleState } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { LIVRE_DU_SOUFFLE, SOUFFLE_DE_FIXTURE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFLE } from './betesDeFixture.testkit';
 
+const LIVRE = livreDe(catalogueDuBanc());
+const CAT = catalogueDeTest({
+  ...LIVRE,
+  'traits.json': [...(LIVRE['traits.json'] ?? []), ...LIVRE_DU_SOUFFLE['traits.json']!],
+  'maneuvers.json': [...(LIVRE['maneuvers.json'] ?? []), ...LIVRE_DU_SOUFFLE['maneuvers.json']!],
+  'breath-types.json': [...(LIVRE['breath-types.json'] ?? []), ...LIVRE_DU_SOUFFLE['breath-types.json']!],
+});
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeTest(livreDe(catalogueDuBanc())) }); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
+/** Le Souffle de fixture d'Indice `value`, du Type `type`. */
+const souffleDe = (value: number, type: keyof typeof TYPES_DE_SOUFFLE) => ({ id: TRAIT_DU_SOUFFLE, value, arg: TYPES_DE_SOUFFLE[type] });
 
 const at = (kind: 'heros' | 'ennemi', id: string, x: number, y: number, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
@@ -56,16 +66,16 @@ describe('availableAttacks — énumération (pur)', () => {
     expect(optionsDe(heroNoAdv, mkBattle([heroNoAdv, enemy])).some((x) => x.id === 'morsure')).toBe(false);
   });
 
-  it('Souffle +15 (Feu) : attaque de ZONE présente avec Avantage ≥ 2', () => {
+  it('Souffle +15 (Feu) : attaque de ZONE présente avec Avantage ≥ 2 (LDB 85 l.318)', () => {
     const enemy = at('ennemi', 'E', 5, 6);
-    const hero = at('heros', 'H', 5, 5, { traits: [{ id: 'souffle', value: 15, arg: 'feu' }], advantage: elanFixe(2)});
-    const souffle = optionsDe(hero, mkBattle([hero, enemy])).find((x) => x.id === 'souffle');
+    const hero = at('heros', 'H', 5, 5, { traits: [souffleDe(15, 'feu')], advantage: elanFixe(2)});
+    const souffle = optionsDe(hero, mkBattle([hero, enemy])).find((x) => x.id === SOUFFLE_DE_FIXTURE);
     expect(souffle).toBeTruthy();
-    expect(souffle!.targeting).toBe('zone'); // pendingManeuver (clic = point d’impact, LDB 85 « cible visible »)
+    expect(souffle!.targeting).toBe('zone'); // étape `manoeuvre` (clic = point d’impact) ; LDB 85 l.318
     expect(souffle!.cost.advantage).toBe(2);
 
-    const heroLow = at('heros', 'H', 5, 5, { traits: [{ id: 'souffle', value: 15, arg: 'feu' }], advantage: elanFixe(1)});
-    expect(optionsDe(heroLow, mkBattle([heroLow, enemy])).some((x) => x.id === 'souffle')).toBe(false);
+    const heroLow = at('heros', 'H', 5, 5, { traits: [souffleDe(15, 'feu')], advantage: elanFixe(1)});
+    expect(optionsDe(heroLow, mkBattle([heroLow, enemy])).some((x) => x.id === SOUFFLE_DE_FIXTURE)).toBe(false);
   });
 
   it('Piétinement : présent si un adversaire adjacent PLUS PETIT existe et Avantage ≥ 1', () => {
@@ -143,38 +153,29 @@ describe('manœuvres en combat (store)', () => {
     return { H, E };
   }
 
-  it('Souffle CIBLÉ : battle.action=maneuver + clic = point d’impact → pendingManeuver{targetId} (jet différé)', () => {
-    banc.getState().ensemencerLeTirage(2);
+  it('Souffle CIBLÉ : l’attaque armée puis le clic-entité (point d’impact) ouvrent l’étape `manoeuvre`, jet différé', () => {
     const { H, E } = setup();
-    H.traits = [{ id: 'souffle', value: 15, arg: 'feu' }];
-    H.characteristics['capacite-de-tir'] = 90; // Test opposé CT/Esquive → touche déterministe
+    H.traits = [souffleDe(15, 'feu')];
     poserLElan(H, 3);
-    // La hotbar arme l'attaque (`armerLAttaque`) ; le clic-entité désigne le point d’impact (zone : 1er clic).
-    banc.getState().armerLAttaque('souffle');
+    banc.getState().armerLAttaque(SOUFFLE_DE_FIXTURE);
     cliquerSurLeCombattant(banc.getState, E.id);
-    const pm = banc.getState().pendingManeuver;
-    expect(pm).toBeTruthy(); // le Souffle ouvre la modale de jet d’attaquant
-    expect(pm!.kind).toBe('souffle');
-    expect(pm!.attaque).toBe('souffle');
-    expect(pm!.targetId).toBe(E.id); // point d’impact = entité cliquée
-    expect(pm!.result).toBeNull(); // rien n’est tiré avant Lancer
-    expect(pm!.avantageSpent).toBe(2); // coût RAW affiché (dépensé à l’application)
-    expect(banc.getState().battle!.acted).toBe(false); // gratuite : l’Action reste
-    // (résolution complète Lancer→Appliquer couverte par maneuver-flow.hors-store.test.ts)
+    const etape = banc.getState().pendingCascade?.participants.find((p) => p.kind === 'manoeuvre');
+    expect(etape).toMatchObject({ actorId: H.id, result: null, meta: { attaque: SOUFFLE_DE_FIXTURE, cible: E.id, avantage: 2 } });
+    expect(banc.getState().battle!.acted).toBe(false);
   });
 
   it('deux Souffles de Types différents : chacun a sa clé, et l’attaque en attente résout le Souffle choisi (LDB 85 l.322)', () => {
     const { H, E } = setup();
-    H.traits = [{ id: 'souffle', value: 15, arg: 'feu' }, { id: 'souffle', value: 12, arg: 'froid' }];
+    H.traits = [souffleDe(15, 'feu'), souffleDe(12, 'froid')];
     poserLElan(H, 3);
     const options = optionsDe(H, banc.getState().battle!).filter((o) => o.kind === 'souffle');
-    expect(options.map((o) => [o.id, o.label])).toEqual([['souffle', 'Souffle (Feu)'], ['souffle~2', 'Souffle (Froid)']]);
-    banc.getState().armerLAttaque('souffle~2');
+    expect(options.map((o) => [o.id, o.label])).toEqual([[SOUFFLE_DE_FIXTURE, 'Souffle de fixture (Feu)'], [`${SOUFFLE_DE_FIXTURE}~2`, 'Souffle de fixture (Froid)']]);
+    banc.getState().armerLAttaque(`${SOUFFLE_DE_FIXTURE}~2`);
     cliquerSurLeCombattant(banc.getState, E.id);
-    const pm = banc.getState().pendingManeuver!;
-    expect(pm.attaque).toBe('souffle~2');
-    const a = attaqueDeCle(H.traits, pm.attaque, banc.getState().catalogue)!;
-    expect([a.def.label, a.indice]).toEqual(['Souffle (Froid)', 12]);
+    const attaque = String(banc.getState().pendingCascade!.participants[0].meta?.attaque);
+    expect(attaque).toBe(`${SOUFFLE_DE_FIXTURE}~2`);
+    const a = attaqueDeCle(H.traits, attaque, banc.getState().catalogue)!;
+    expect([a.def.label, a.indice]).toEqual(['Souffle de fixture (Froid)', 12]);
   });
 
   it('manœuvre de mêlée ciblée : battle.action=maneuver + clic-cible → pendingAttack freeKind=morsure', () => {

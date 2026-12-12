@@ -14,6 +14,7 @@ import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
+import { draineCascade } from './cascade.testkit';
 import { openSequenceRound, setSequenceChargeUtile } from './sequenceCore';
 import { heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeTest.testkit';
 import { designeGaranti } from './ligneDeJet';
@@ -111,6 +112,14 @@ describe('Bagarre d’un camp sans fiche, cœur 5e (CRB 037 l.13)', () => {
 });
 
 describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps (LDB 62 l.176)', () => {
+  /** L'Au contact du héros actif contre `foeId`, joué jusqu'au bout : le jet figé de l'adversaire et celui du héros posés
+   *  pour l'`issue` du héros. */
+  function jouerLAuContact(banc: Banc, foeId: string, issue: 'reussite' | 'echec'): void {
+    const [adverse, meneur] = issue === 'reussite' ? [99, 1] : [1, 99];
+    imposerLesD100(adverse);
+    banc.getState().ouvrirLAuContact(foeId);
+    draineCascade(banc.getState, 10, (etape) => (etape.kind === 'auContact' ? meneur : undefined));
+  }
   /** L'élan du héros et de l'ennemi, tous deux à `avant`, après l'Au Contact dont `issue` est l'issue du héros. */
   function apresAuContact(cat: Catalogue, issue: 'reussite' | 'echec', avant: [number, number]): [number, number] {
     const banc = ouvrirLeBanc({ catalogue: cat });
@@ -125,10 +134,7 @@ describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps 
     poserLElan(H, avant[0]);
     poserLElan(E, avant[1]);
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false } });
-    banc.getState().ouvrirLAuContact(E.id);
-    banc.getState().jetLancer('auContact');
-    banc.setState({ pendingAuContact: { ...banc.getState().pendingAuContact!, result: issue } });
-    banc.getState().jetValider('auContact');
+    jouerLAuContact(banc, E.id, issue);
     const lu = (id: string) => elanDe(banc.getState().battle!.combatants.find((c) => c.id === id)!);
     return [lu(H.id), lu(E.id)];
   }
@@ -154,10 +160,7 @@ describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps 
       E.engagedWith = [H.id];
       banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false } });
       campGain(banc.getState, H, 2, 'contenu');
-      banc.getState().ouvrirLAuContact(E.id);
-      banc.getState().jetLancer('auContact');
-      banc.setState({ pendingAuContact: { ...banc.getState().pendingAuContact!, result: 'echec' } });
-      banc.getState().jetValider('auContact');
+      jouerLAuContact(banc, E.id, 'echec');
       reconcileAdvantageToPool(banc.getState, banc.getState().battle!.combatants.find((c) => c.id === H.id)!);
       expect(banc.getState().battle!.advantagePools?.allies).toBe(2);
     } finally {

@@ -78,7 +78,7 @@ const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean =
  *  (`immuneToSpellDomain`) ? SEUL prédicat de la traversée, du Test de traversée et du Round.
  *  VDM 13 l.24, l.61 ; ZI 08 l.28 */
 export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, entreeDe('spells', z.source.id, cat)?.domainId?.id);
+  z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, entreeDe('spells', z.source.id, cat)?.domainId?.id, cat);
 
 /** `tiles` couvrent-elles la case `p`, à son étage ? */
 export const casesCouvrent = (tiles: readonly Pt[], p: Pt): boolean =>

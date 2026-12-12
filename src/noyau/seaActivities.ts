@@ -577,7 +577,7 @@ function soinDuCritique(
 function testDeLaVoileImprovisee(
   get: Get, def: ActivityDef, meta: NonNullable<CascadeStep['meta']>, voilure: NonNullable<ReturnType<typeof reparationDeVoile>>,
 ): BuiltCascadeStep | undefined {
-  const step = etapeDEquipage(get, voilure.testType.id, 'merEntretienCritique', stakeRef('activite', def.id, undefined, get().catalogue), { difficulty: voilure.difficulty, icon: ICONE_ENTRETIEN });
+  const step = etapeDEquipage(get, voilure.testType.id, 'merEntretienCritique', stakeRef('activite', def.id, undefined, get().catalogue), { difficulty: voilure.difficulty, icon: ICONE_ENTRETIEN, extendedDrTarget: voilure.dr });
   if (!step?.participants?.some((part) => !part.refus)) return undefined;
   return { ...step, meta: { ...step.meta, ...meta } };
 }
@@ -605,7 +605,8 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
     return prochain ? { insert: [prochain] } : reprendre(t('sact.entretienVoileSansEquipage'));
   }
   if (!step.result) return;
-  const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), step.result, voilure.dr, getTestPolicy(get().catalogue).coeur);
+  const cible = garanti(step.extendedDrTarget, step.id, 'total DR de la voile improvisée');
+  const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), step.result, cible, getTestPolicy(get().catalogue).coeur);
   get().avancerLeTemps(TIME_COST.combatRound);
   if (resultat.echoue) return reprendre(t('sact.entretienEchec')); // CRB 076 l.113
   if (resultat.done) {
@@ -618,7 +619,7 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
   }
   const prochain = choiceStep({
     id: idDansLaSequence(get, 'merEntretienCritique', reprendLeJour ? 'travelDay' : 'seaActivities'), kind: 'merEntretienCritique',
-    label: t('sact.entretienVoileProgression', { courant: resultat.total, cible: voilure.dr }),
+    label: t('sact.entretienVoileProgression', { courant: resultat.total, cible }),
     icon: ICONE_ENTRETIEN, actorId: hero.id,
     options: [
       { key: 'poursuivre', label: t('sact.entretienVoileContinuer') },

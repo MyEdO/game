@@ -1,9 +1,8 @@
 /**
- * #1064 — PARITÉ du contexte d'incantation : le PREMIER jet (`jetLancer('incantation')`) et la RELANCE
- * (`FLOWS.incantation.reresolve`) lisent le MÊME contexte (`castContextMods`) — « N'écoutez point la
- * Sorcière » (LDB 42), attribut de Domaine (LDB 48 l.157) et bonus d'ENVIRONNEMENT de Domaine
- * (Ghyran, LDB 48 l.690). Avant ce lot, le bonus d'environnement n'était appliqué QU'À LA RELANCE :
- * relancer un Sort de Vie en zone rurale changeait la cible sous le joueur.
+ * #1064, #6639 — PARITÉ du contexte d'incantation : le PREMIER jet (`jetLancer('incantation')`) et la RELANCE
+ * (`jetRelancer('incantation')`) lisent le MÊME jet naturel (`jetNaturelDIncantation`) — « N'écoutez point la
+ * Sorcière » (LDB 43 l.145), attribut de Domaine (LDB 48 l.157), bonus d'ENVIRONNEMENT de Domaine
+ * (Ghyran, LDB 48 l.690), ZdE non posée (LDB 47 l.28). LDB 17 l.23
  */
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -59,6 +58,38 @@ describe('Incantation — le contexte est le MÊME au premier jet et à la relan
     const first = banc.getState().pendingCast!.result!.target;
     banc.getState().jetRelancer('incantation');
     expect(banc.getState().pendingCast!.result!.target).toBe(first);
+  });
+
+  /** ZdE non posée (`castZoneSpell` : cible = le lanceur, centre nul) sous l'aura « N'écoutez point la Sorcière » d'un prêtre
+   *  adjacent : aucune cible désignée au jet. */
+  function zoneNonPoseeSousLAura(missile: boolean) {
+    const M = setup();
+    const P = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    M.pos = { x: 10, y: 10 };
+    P.pos = { x: 11, y: 10 };
+    P.activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusMeters: 4, mod: -20 } }];
+    banc.setState({
+      battle: { ...banc.getState().battle! },
+      pendingCast: { casterId: M.id, targetId: M.id, spellId: SPELL, missile, result: null, zone: { center: null } },
+    });
+    return M;
+  }
+
+  it('ZdE non posée sous une aura : la RELANCE rend la cible du premier jet, sans le ward', () => {
+    const M = zoneNonPoseeSousLAura(false);
+    banc.getState().jetLancer('incantation');
+    const first = banc.getState().pendingCast!.result!.target;
+    expect(first).toBe(castingValue(M as Combatant, incantationArcane()) + 10);
+    banc.getState().jetRelancer('incantation');
+    expect(banc.getState().pendingCast!.result!.target).toBe(first);
+  });
+
+  it('Projectile en ZdE non posée : ni le premier jet ni la RELANCE ne résolvent le Projectile avant la pose', () => {
+    zoneNonPoseeSousLAura(true);
+    banc.getState().jetLancer('incantation');
+    expect(banc.getState().pendingCast!.result!.hit).toBeUndefined();
+    banc.getState().jetRelancer('incantation');
+    expect(banc.getState().pendingCast!.result!.hit).toBeUndefined();
   });
 
   it('SOURCE UNIQUE : `castContextMods` porte les trois lignes NOMMÉES et leur total', () => {

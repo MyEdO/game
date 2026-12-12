@@ -1,28 +1,15 @@
 /**
- * EMPOIGNADE (grappling) — Livre de base, « Combat » (14), Option « Empoignade ».
- *
- * RAW (LDB 14, version corrigée, l.155-169) :
- *  - l.159 : « Au lieu d'infliger des Dégâts […] vous pouvez tenter d'Empoigner […]. Vous devez
- *    déclarer cette intention AVANT d'effectuer le lancer pour toucher. Si vous remportez le Test opposé,
- *    vous ET votre adversaire êtes Empoignés, et votre adversaire gagne l'État *Empêtré*. »
- *  - l.161 : « Si vous commencez votre tour Empoigné, vous pouvez BRISER l'Empoignade si vous disposez
- *    d'un Avantage SUPÉRIEUR […] ; autrement, vous devez effectuer un Test opposé de Force pour votre
- *    Action. Sur un succès, choisissez : • BF + DR Dégâts (Localisation via le lancer de Force), en
- *    IGNORANT tous les PA. • Soit 1) Conférer *Empêtré* à l'adversaire, OU 2) vous défaire de l'État
- *    *Empêtré* ET retirer un *Empêtré* supplémentaire par DR obtenu. Si vous PERDEZ le Test opposé :
- *    votre adversaire gagne +1 Avantage. »
- *  - l.169 : bonus de tiers, rangées de la règle `empoignade` (`grappleTierMod`).
- *
- * État `grapplingWith` = relation SYMÉTRIQUE (les DEUX parties) — calque EXACT de `contactWith`
- * (engagement.ts). Tout vient de la Source (aucune invention). PUR.
+ * L'Empoignade : la relation symétrique `grapplingWith` des deux Empoignés, et ses lectures. PUR. LDB 14 l.155-169 ;
+ * LDB 85 l.405 ; CRB 036 l.225-229
  */
-import { elanDe } from './elan';
+import { elanDe, regleDElanJoue } from './elan';
 import type { Combatant } from './types';
 import type { LigneDeModificateur } from './types';
 import { ligneDeRegle } from './reglesChiffrees';
 import { isInanimate } from './structures';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { reglesDEmpoignade } from '../data/schemas/catalogue/documentsDeCombat';
 
 /** LDB 14 l.159 ; AA 10 l.96 ; MDG 13 l.612 ; EDOC 07 l.314 ; #1595 c.6230022636. */
 export function peutEtreEmpoigne(target: Pick<Combatant, 'bodyShape' | 'inert'>): boolean {
@@ -74,9 +61,25 @@ export function membreDeLaPrise(holder: Combatant, foe: Combatant): string | und
   return areGrappling(holder, foe) ? holder.prisesParMembre?.[foe.id] : undefined;
 }
 
+/** La clé de `freeAttacksThisTurn` de la prise sur `foe` résolue ce tour. LDB 14 l.161 ; LDB 85 l.405 */
+export const cleDeLaPriseResolue = (foe: Pick<Combatant, 'id'>): string => `empoignade:${foe.id}`;
 
 /** `a` tient-il plus d'Avantage que `b`, son partenaire d'Empoignade. LDB 14 l.161, l.169 */
 export const dominePartenaireDEmpoignade = (a: Combatant, b: Combatant): boolean => elanDe(a) > elanDe(b);
+
+/** Ce que l'Empoigné `a` fait de son tour face à `b` quand briser lui est ouvert (`brisDEmpoignadeParAvantageSuperieur`,
+ *  `dominePartenaireDEmpoignade`, ni la prise résolue ce tour, `cleDeLaPriseResolue`, ni l'Action dépensée,
+ *  `actionDepensee`, hors la prise que tient son Tentacule, `membreDeLaPrise`) : briser s'il garde sa distance
+ *  (`gardeSaDistance`), sinon le Test opposé de Force ; `null` quand briser ne lui est pas ouvert. LDB 14 l.161 ;
+ *  LDB 85 l.405 ; CRB 036 l.225 */
+export function voieDEmpoignade(a: Combatant, b: Combatant, actionDepensee: boolean, gardeSaDistance: boolean, cat: Catalogue = catalogueDuProcessus()): 'briser' | 'tester' | null {
+  if (a.freeAttacksThisTurn?.[cleDeLaPriseResolue(b)] || (actionDepensee && membreDeLaPrise(a, b) !== 'tentacules')
+    || !regleDElanJoue('brisDEmpoignadeParAvantageSuperieur', cat) || !dominePartenaireDEmpoignade(a, b)) return null;
+  return gardeSaDistance ? 'briser' : 'tester';
+}
+
+/** L'issue d'un Test opposé d'Empoignade gagné, clé de `win` (`grapple.json`). LDB 14 l.161 */
+export type IssueDEmpoignade = keyof ReturnType<typeof reglesDEmpoignade>['win'];
 
 /**
  * Bonus de tiers (LDB 14 l.169) : un attaquant qui n'est PAS partie à l'Empoignade, selon que l'Empoigné

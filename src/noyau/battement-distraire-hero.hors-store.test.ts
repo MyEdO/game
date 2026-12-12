@@ -1,8 +1,6 @@
 /**
- * Battement JOUÉ PAR LE HÉROS (`faireUnBattement` → jetLancer → jetValider, LDB 10 l.103), et le verdict d'offre de
- * Battement et de Distraire (LDB 10 l.364), sur la donnée réelle des deux Talents.
+ * Le verdict d'offre de Battement (LDB 10 l.103) et de Distraire (LDB 10 l.364), sur la donnée réelle des deux Talents.
  */
-import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -15,70 +13,6 @@ import type { Combatant } from '../engine/types';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-
-describe('Battement — flux HÉROS (par modale, pas l’IA)', () => {
-  /** Un héros (avec le Talent) face à UN ennemi armé et pourvu d'Avantage, adjacent. */
-  function setup() {
-    banc.getState().ensemencerLeTirage(1);
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    hero.talents = [{ talentId: 'battement', times: 1 }, { talentId: 'distraire', times: 1 }] as Combatant['talents'];
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    banc.abandonner();
-    const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    const E = enemies[0];
-    H.pos = { x: 10, y: 10 };
-    E.pos = { x: 11, y: 10 }; // adjacent : Engagé pour le Battement
-    // Ennemi ARMÉ (prérequis Battement l.103) + pourvu d'Avantage à retirer/nier.
-    E.weapons = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'sw' }] as Combatant['weapons'];
-    poserLElan(E, 3);
-    const turn = b.order.indexOf(H.id);
-    banc.setState({ battle: { ...b, turn, movementUsed: 0, acted: false } });
-    return { H, E };
-  }
-
-  it('Battement : Action, jet de CC réussi → l’Avantage adverse chute ; l’Action est consommée', () => {
-    const { H, E } = setup();
-    H.characteristics['capacite-de-combat'] = 60;
-    H.resilience = 1; // Résilience : réussite garantie (LDB 17 l.68) → issue déterministe (jet du flux forcé)
-    engage(H, E); // Engagé (prérequis l.103)
-    expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(3);
-
-    banc.getState().faireUnBattement(); // OUVRE la modale (défaut = 1er foe éligible), sans tirer
-    const pb = banc.getState().pendingBattement;
-    expect(pb).toBeTruthy();
-    expect(pb!.foeId).toBe(E.id);
-    expect(pb!.result).toBeNull(); // rien n’est tiré avant Lancer
-
-    banc.getState().jetLancer('battement'); // le flux tire le jet de CC (figé)
-    banc.getState().jetForcerLaReussite('battement'); // Résilience → le jet du flux est forcé en réussite (LDB 17 l.68)
-    expect(banc.getState().pendingBattement!.result!.success).toBe(true);
-    banc.getState().jetValider('battement'); // Appliquer → resolveBattement
-
-    const st = banc.getState();
-    expect(st.pendingBattement).toBeNull();
-    const e2 = st.battle!.combatants.find((c) => c.id === E.id)!;
-    expect(e2.advantage).toBeLessThan(3); // l’Avantage adverse a bien été retiré (LDB 10 l.103)
-    expect(st.battle!.acted).toBe(true); // Battement = Action → consommée
-  });
-
-  it('Battement échoué (CC très bas) : l’Avantage adverse est PRÉSERVÉ ; l’Action reste consommée', () => {
-    const { H, E } = setup();
-    H.characteristics['capacite-de-combat'] = 1; // échec quasi certain
-    engage(H, E);
-    banc.getState().faireUnBattement();
-    banc.getState().jetLancer('battement');
-    expect(banc.getState().pendingBattement!.result!.success).toBe(false);
-    banc.getState().jetValider('battement');
-    const e2 = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
-    expect(e2.advantage).toBe(3); // rien retiré sur un échec (manv.battementFail)
-  });
-});
 
 /**
  * GATES DE CIBLE du registre (#1411 P1, `actions.json` : `gate` COMPOSÉ). Le verdict d'offre porte la
