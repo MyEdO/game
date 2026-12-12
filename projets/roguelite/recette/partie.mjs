@@ -207,10 +207,20 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
       await p.click('.carton [data-a="fermer"]');
       soigne = true;
     }
+    const engages = (await sauvegarde(p)).data.party.filter((h) => !h.dead);
     await p.click('[data-a="avancer"]');
     if (await p.isVisible('#combat')) {
-      await p.waitForTimeout(600);
-      constater(await p.isVisible('#combat .ordre li') && await p.isVisible('#combat .rang-heros .rang'), 'l’écran du combat montre l’ordre du round et les cartes des héros');
+      // Chaque fiche est désormais dans l'ordre du round. Les adversaires hors de vue n'y figurent pas.
+      const ordre = p.locator('#combat .ordre[aria-label="Ordre du round"]');
+      const heros = ordre.locator('li.heros[data-porteur]');
+      await heros.first().waitFor();
+      const fiches = await heros.evaluateAll((rangs) => rangs.map((r) => ({
+        id: r.dataset.porteur, nom: r.querySelector('.nom-propre')?.innerText.trim(),
+        visible: ['.portrait', '.nom-propre', '.mesure .jauge'].every((s) => r.querySelector(s)?.checkVisibility()),
+      })));
+      constater(await ordre.isVisible() && fiches.length === engages.length && engages.every((h) =>
+        fiches.some((f) => f.id === h.id && f.nom === h.label && f.visible)),
+      'l’ordre du round montre le portrait, le nom et la jauge de Blessures de chaque héros engagé');
       constater(await jouerLeCombat(p), 'le combat joué jusqu’à son issue rend la main à la page');
       constater(await p.isVisible('.carton [data-a="fermer"]'), 'la salle soldée se raconte au carton');
       if (!revu) {

@@ -167,8 +167,11 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
   }
   if (!jets.length) {
     const panneau = (html: string, ruban = '') => html || ruban ? cadre(html, { ruban, fond: 'parchemin' }) : '';
+    // Au début du round, l'hôte ne propose que la fin de tour fermée. Il n'y a pas encore de tour à jouer.
+    const offres = z['combat.offres']?.flatMap((c) => c.valeurs) ?? [];
+    const ferme = offres.length === 1 && offres[0].touche === 'fin_de_tour' && offres[0].refus !== null;
     return panneau(fenetre.zones.map((cle) => partie(cle)).join(''), titre)
-      + panneau(tour.zones.map((cle) => partie(cle)).join(''));
+      + panneau(tour.zones.map((cle) => ferme && cle === 'combat.offres' ? '' : partie(cle)).join(''));
   }
   const [premier, ...suite] = jets;
   const attaque = contenu.some((e) => e.id === 'arme');

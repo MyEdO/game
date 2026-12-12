@@ -147,7 +147,7 @@ const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
 /** Le libellé d'un choix : ce qu'il règle (une Caractéristique, le jet écarté, son Augmentation, une Compétence, sa spécialisation,
  *  un Talent, son utilisation, les sorts et leur quota, une branche, un emplacement de dotation), sinon son id
  *  (`LIBELLE_DU_CHOIX`). */
-function libelleDuChoix(r: Rubrique<'choix'>): string {
+function libelleDuChoixDeCreation(r: Rubrique<'choix'>): string {
   const s = r.sujet;
   if (!s) return t(LIBELLE_DU_CHOIX[r.id]);
   switch (s.genre) {
@@ -224,7 +224,7 @@ function element(r: RubriqueDeCreation): Element {
     case 'geste': return bouton(r.id, libelleDuGeste(r), r.geste, r.refus, r.presse);
     case 'jet': return jetTombe(r);
     case 'choix': return {
-      type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle: libelleDuChoix(r), focus: false, refus: null,
+      type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle: libelleDuChoixDeCreation(r), focus: false, refus: null,
       valeurs: r.options.map((o, i) => bouton(`${r.id}/${i}`, libelleDOption(o), o.geste, o.refus, o.choisie)),
     } satisfies Choix;
     case 'valeur': return puceDeValeur(r);

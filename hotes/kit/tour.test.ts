@@ -68,7 +68,11 @@ describe('la fenêtre de combat du kit', () => {
   });
 
   it('avant le premier jet, les décisions de round restent à côté du plateau', () => {
-    const page = poser(monterLeGabarit('fenetreDeCombat', { ...zones, 'fenetre.corps': [] }, dessins));
+    const fin = { ...geste, id: 'fin-de-tour', touche: 'fin_de_tour' as const, refus: 'Aucun tour ouvert' };
+    const page = poser(monterLeGabarit('fenetreDeCombat', {
+      ...zones, 'fenetre.corps': [], 'combat.offres': [choix('economie/aucun', 'Tour', [fin])],
+    }, dessins));
+    expect(page.querySelector('[data-zone="combat.offres"]')).toBeNull();
     expect(page.querySelector('#jet')).toBeNull();
     expect(page.querySelector('[data-zone="fenetre.gestes"] [data-id="confirmer"]')).not.toBeNull();
   });
