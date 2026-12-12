@@ -35,7 +35,7 @@ export const MORSURE = 'morsure-du-duel';
 export const ENFLAMMEE = 'enflammee-du-duel';
 
 const talents = [
-  // CRB 021 l.600, 522, 518, 294
+  // CRB 021 l.600, l.522, l.518, l.294
   talent(TUEUR, { combat: {}, effects: [{ trigger: 'onCharged', on: 'victime', flow: {
     kind: 'si', condition: { kind: 'compare', subject: { who: 'target', field: 'cranDeTaille' }, op: '>', value: { who: 'caster', field: 'cranDeTaille' } }, alors: gain,
   } }] }, { slayer: true }),
@@ -53,7 +53,7 @@ const talents = [
     kind: 'si', condition: { kind: 'compare', subject: { who: 'caster', field: 'advantage' }, op: '>=', value: 1 },
     alors: { kind: 'choix', invite: 'Assaut', oui: ops('caster', { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }) },
   } }] }),
-  // CRB 021 l.262, 228, 63, 195, 592
+  // CRB 021 l.262, l.228, l.63, l.195, l.592
   talent(FEINTE, { combat: { feinte: { id: INTUITION.id } } }),
   talent(RANG, { combat: { couvreLeDesengagement: true, transmetLElanAuRang: true } }),
   talent(BATTEMENT, { combat: { armeLeModeDeTouche: 'battement' }, effects: [
