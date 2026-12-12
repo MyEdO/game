@@ -43,7 +43,6 @@ const BASELINES: Record<string, number> = {
   // `id: 'determination` de `TRAIT_TALENT_RX` : une entrée de TABLE d'ids stables du Codex (#1078), pas une
   // réaction. Une SECONDE occurrence dans ce fichier échouera.
   'src/engine/ruleRefs.ts': 1,
-  'src/engine/conditions.ts': 1, // AA 07 l.67
   'src/engine/exposure.ts': 1,
   'src/noyau/restFlow.ts': 1, // AA 09 l.15
   'src/noyau/travelPostes.ts': 1,

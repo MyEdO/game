@@ -64,7 +64,7 @@ import {
   isInanimate,
   isObjet,
 } from './structures';
-import { hasTalent } from './magic';
+import { featureLevel } from './combatFeatures/dispatch';
  // cycle runtime (magic→combat→conditions) : appelé à la lecture de la Mort subite, jamais à l'init
 import { aaDeathByCriticalCount } from './critical';
  // cycle runtime (critical→combat→conditions) : appelé seulement dans inDeathCondition, jamais à l'init
@@ -1318,16 +1318,14 @@ export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogu
   const r = crb ? d10(rng) : d100(rng);
   const coagulation = crb ? r === 10 : isDoubleRoll(r);
   const threshold = crb ? n : 10 * n;
-  if (r <= threshold && (!coagulation || regime === 'aa') && !hasActiveFlag(c, 'mortSuspendue')) { // ISS 14 l.31
-    return { died: true, log: [ligneDeTexte(t('cond.bleedDeath', { name: nomDe(c), roll: r, threshold }))] };
-  }
-  if (coagulation) {
+  const died = r <= threshold && (!coagulation || regime === 'aa') && !hasActiveFlag(c, 'mortSuspendue'); // ISS 14 l.31
+  if (coagulation && !died) {
     const sortie: Applique = [ligneDeTexte(crb ? t('cond.coagulationCrb', { name: nomDe(c) }) : t('cond.coagulate', { name: nomDe(c), roll: r === 100 ? '00' : r }))];
     removeCondition(c, COND.hemorragique, 1, sortie, cat);
     return { died: false, log: sortie };
   }
-  if (r <= threshold) return { died: false, log: [ligneDeTexte(t('cond.hemorragieSuspendue', { name: nomDe(c), roll: r, threshold }))] };
-  return { died: false, log: [ligneDeTexte(t('cond.bleedSurvive', { name: nomDe(c), roll: r, threshold }))] };
+  const issue = died ? 'cond.bleedDeath' : r <= threshold ? 'cond.hemorragieSuspendue' : 'cond.bleedSurvive';
+  return { died, log: [ligneDeTexte(t(issue, { name: nomDe(c), roll: r, threshold }))] };
 }
 
 /** LDB 18 l.42-46 ; AA 07 l.65-67 ; CRB 038 l.96-98 ; MDG 13 l.656 ; MSRC 07 l.74 ; EDOC 07 l.334. */
@@ -1337,9 +1335,10 @@ export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProces
   const mode = regle('combat-mort-subite', cat);
   if (mode === 'off') return false;
   const { regime } = regimeDesBlessures(cat);
-  if (regime === 'crb' && hasTalent(c, 'chanceux', cat)) return false; // CRB 038 l.98
-  if (mode === 'tous') return true;
-  return regime === 'aa' ? !hasTalent(c, 'chanceux', cat) : !c.important; // AA 07 l.67 ; LDB 18 l.46
+  // AA 07 l.67 écarte le porteur des figurants. CRB 038 l.98 l'exclut même en mode « tous ».
+  const protegeParTalent = regime === 'crb' || (regime === 'aa' && mode === 'figurants');
+  if (protegeParTalent && featureLevel(c, 'exclutMortSubite', cat) > 0) return false;
+  return mode === 'tous' || regime === 'aa' || !c.important; // LDB 18 l.46
 }
 
 /** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 07 l.65). En

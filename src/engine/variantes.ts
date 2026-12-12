@@ -13,15 +13,18 @@ export type LectureDeRegle = (id: RegleOptionnelleId) => RuleValue | undefined;
 
 /** Ce que toute variante réglée porte, quel que soit son dataset : sa garde (`variantWhenSchema`). */
 export type VarianteReglee = { when: z.output<typeof variantWhenSchema> };
+type Blessures = NonNullable<VarianteReglee['when']['blessures']>;
 
 /** Première variante dont chaque condition présente de `when` est satisfaite : son cœur `when.coeur` est `coeur`, et sa
  *  règle `when.rule` est à l'état `when.equals` (défaut `true`, règle `kind:'flag'` activée) sous `lire`. `undefined`
  *  si aucune variante n'est active (forme de base). Deux variantes simultanément actives sur une même entrée sont un
  *  défaut de DONNÉE que ce `find` ne peut pas départager, gardé par `src/data/variants-integrity.test.ts`. */
-export function varianteActive<V extends VarianteReglee>(variants: readonly V[] | undefined, lire: LectureDeRegle, coeur: Coeur): V | undefined {
+export function varianteActive<V extends VarianteReglee>(variants: readonly V[] | undefined, lire: LectureDeRegle, coeur: Coeur, blessures: Blessures = 'coeur'): V | undefined {
   if (!variants) return undefined;
   return variants.find(({ when }) =>
-    (when.coeur === undefined || when.coeur === coeur) && (when.rule === undefined || lire(when.rule) === (when.equals ?? true)));
+    (when.coeur === undefined || when.coeur === coeur)
+    && (when.blessures === undefined || when.blessures === blessures)
+    && (when.rule === undefined || lire(when.rule) === (when.equals ?? true)));
 }
 
 /**
@@ -32,11 +35,11 @@ export function varianteActive<V extends VarianteReglee>(variants: readonly V[] 
  * dans le résultat. Sans variante active, l'entrée est renvoyée TELLE QUELLE (forme de base, byte-pour-byte).
  */
 export type AVariantes = { variants?: readonly VarianteReglee[] };
-export function entreeEffective<T extends AVariantes>(entry: T, lire: LectureDeRegle, coeur: Coeur): T;
-export function entreeEffective<T extends AVariantes>(entry: T | undefined, lire: LectureDeRegle, coeur: Coeur): T | undefined;
-export function entreeEffective<T extends AVariantes>(entry: T | undefined, lire: LectureDeRegle, coeur: Coeur): T | undefined {
+export function entreeEffective<T extends AVariantes>(entry: T, lire: LectureDeRegle, coeur: Coeur, blessures?: Blessures): T;
+export function entreeEffective<T extends AVariantes>(entry: T | undefined, lire: LectureDeRegle, coeur: Coeur, blessures?: Blessures): T | undefined;
+export function entreeEffective<T extends AVariantes>(entry: T | undefined, lire: LectureDeRegle, coeur: Coeur, blessures?: Blessures): T | undefined {
   if (!entry) return entry;
-  const v = varianteActive(entry.variants, lire, coeur);
+  const v = varianteActive(entry.variants, lire, coeur, blessures);
   if (!v) return entry;
   const { when: _when, ...patch } = v;
   return remplacerLesChamps(entry, patch);

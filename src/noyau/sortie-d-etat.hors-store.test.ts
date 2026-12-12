@@ -5,7 +5,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -19,9 +19,6 @@ import { purgeClockEffects } from './upkeep';
 import { type Applique, faitsDe } from '../engine/faits';
 import type { Combatant, ConditionInstance } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
-
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const vide = (): Applique => ([]);
 const porteur = (conditions: ConditionInstance[], blessures = 12): Combatant =>
@@ -38,6 +35,9 @@ declarerLesSorties({
   inconscient: [{ op: 'condition', id: { id: 'a-terre' } }, { op: 'condition', id: { id: 'extenue' } }],
   sonne: [{ op: 'condition', id: { id: 'extenue' }, unlessCondition: { id: 'extenue' } }],
 });
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
 
 describe('sorties simultanées (#4993)', () => {
   // #4993
@@ -60,6 +60,14 @@ describe('removeCondition : la sortie suit le DERNIER pion', () => {
     expect(portes(c)).toEqual({ surpris: 1 });
     expect(a).toEqual([ligneDePose(c, 'surpris')]);
     expect(faitsDe(a)).toEqual([{ genre: 'etat', cible: 'h', camp: 'groupe', id: 'surpris', valeur: 1 }]);
+  });
+
+  it('la variante 5e de la fiche porte elle aussi la sortie de la fixture', () => {
+    const c = porteur([{ id: 'hemorragique', value: 1 }]);
+    const a = vide();
+    removeCondition(c, 'hemorragique', 1, a, catalogueDuJeu5e());
+    expect(portes(c)).toEqual({ surpris: 1 });
+    expect(a).toEqual([ligneDePose(c, 'surpris')]);
   });
 
   it('une sortie à deux poses : les deux, dans leur ordre', () => {

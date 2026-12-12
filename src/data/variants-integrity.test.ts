@@ -24,6 +24,7 @@ import * as maneuversDef from './schemas/defs/maneuvers';
 import * as reglesDef from './schemas/defs/regles';
 import * as qualitiesDef from './schemas/defs/qualities';
 import * as etatsDef from './schemas/defs/etats';
+import * as optionsDef from './schemas/defs/reglesOptionnelles';
 import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -61,6 +62,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [reglesDef.file, [...reglesDef.cles]],
   [qualitiesDef.file, [...qualitiesDef.cles]],
   [etatsDef.file, [...etatsDef.cles]],
+  [optionsDef.file, [...optionsDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -122,7 +124,7 @@ describe('règle 5 PAR VARIANTE — `variants[i].desc` verbatim dans `variants[i
 });
 
 // ── Conflit de variantes : deux gardes simultanément vraies sur la MÊME entrée (#564, #1816) ─────
-type When = { coeur?: string; rule?: string; equals?: unknown };
+type When = { coeur?: string; blessures?: string; rule?: string; equals?: unknown };
 
 /** Le cœur sous lequel chaque règle optionnelle est offerte (`coeur` de `reglesOptionnelles.json`) ; sans cœur, elle
  *  l'est sous tous. */
@@ -134,6 +136,7 @@ const COEUR_DE_LA_REGLE: ReadonlyMap<string, string | undefined> = new Map(
  *  `coeur` et le cœur où chacune de leurs règles est offerte s'accordent), et un jeu de règles qui satisfait les deux
  *  (elles ne contraignent pas la même règle à deux valeurs différentes, `equals` défaut `true`). */
 function coActivable(a: When, b: When, coeurDe: ReadonlyMap<string, string | undefined> = COEUR_DE_LA_REGLE): boolean {
+  if (a.blessures !== undefined && b.blessures !== undefined && a.blessures !== b.blessures) return false;
   if (a.rule !== undefined && a.rule === b.rule && (a.equals ?? true) !== (b.equals ?? true)) return false;
   const coeurs = [a.coeur, b.coeur, ...[a.rule, b.rule].map((r) => (r === undefined ? undefined : coeurDe.get(r)))];
   return new Set(coeurs.filter((c) => c !== undefined)).size <= 1;
@@ -183,6 +186,12 @@ describe('garde-fou « deux variantes jamais actives ensemble » (#564, #1816)',
 
   it('deux variantes de la MÊME règle à des valeurs EXCLUSIVES passent (vert)', () => {
     expect(conflits([{ rule: 'r', equals: 'a' }, { rule: 'r', equals: 'b' }])).toEqual([]);
+  });
+
+  it('deux régimes de blessures distincts s’excluent, le régime et le cœur seuls peuvent coïncider', () => {
+    expect(conflits([{ blessures: 'coeur' }, { blessures: 'aa' }])).toEqual([]);
+    expect(conflits([{ blessures: 'aa' }, { coeur: '5e' }])).toHaveLength(1);
+    expect(conflits([{ blessures: 'aa' }, { blessures: 'aa' }])).toHaveLength(1);
   });
 
   it('deux variantes de cœurs DIFFÉRENTS passent (vert), un cœur et une règle offerte sous lui rougissent', () => {
@@ -264,6 +273,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [reglesDef.file, reglesDef.VARIANT_RESOLVED_FIELDS],
   [qualitiesDef.file, qualitiesDef.VARIANT_RESOLVED_FIELDS],
   [etatsDef.file, etatsDef.VARIANT_RESOLVED_FIELDS],
+  [optionsDef.file, optionsDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
 /** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */

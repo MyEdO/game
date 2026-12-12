@@ -546,8 +546,17 @@ export function resolveursDentree() {
 function exportsQuiRendentDuVivant(sf, noms, resolveurs) {
   const resoudre = declarationsParPortee(sf, noms, resolveurs);
   const vivant = (expr) => !!expr && !!cibleVivante(expr, noms, resolveurs, resoudre);
+  // Une composition peut restituer telle quelle la collection du livre ou une de ses
+  // entrées. Le type du lecteur fait foi, même quand son corps passe par un index.
+  const typeDeDataset = (type) => {
+    if (ts.isUnionTypeNode(type)) return type.types.some(typeDeDataset);
+    if (ts.isTypeReferenceNode(type)) return type.typeName.text === 'EntreeDuDataset';
+    return ts.isIndexedAccessTypeNode(type) && ts.isTypeReferenceNode(type.objectType)
+      && type.objectType.typeName.text === 'CollectionDuDataset';
+  };
   const rendDuVivant = (fonction) => {
     if (!fonction.body) return false;
+    if (fonction.type && typeDeDataset(fonction.type)) return true;
     if (!ts.isBlock(fonction.body)) return vivant(fonction.body);
     let trouve = false;
     const visiter = (n) => {

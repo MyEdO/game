@@ -2824,7 +2824,9 @@ function appliquerLesOpsDuCritique(
   cible: Combatant, ops: GameOp[], auteur: string | null,
   contexte: Pick<OpsCtx, 'location' | 'now' | 'rng' | 'idNeuf' | 'catalogue' | 'onLacher'>,
 ): Applique {
-  return applyOps(cible, ops, { ...contexte, auteurId: auteur, origineDuCoup: 'critique' });
+  return applyOps(cible, ops, {
+    ...contexte, auteurId: auteur, origineDuCoup: 'critique', source: { kind: 'regle', id: 'blessures-critiques' },
+  });
 }
 
 /** Un dé que la prévision ne tire pas : l'op qui le demande arrête la prévision à son rang. */

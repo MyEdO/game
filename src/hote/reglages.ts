@@ -13,6 +13,7 @@ import {
   PREFERENCES,
   preferenceDef,
   regimeDesBlessures,
+  regleDuPanneau,
   regleOffertePour,
   reglesMaisonMutables,
   valeurConforme,
@@ -154,26 +155,15 @@ function refusDuReglage(r: OptionalRule, cat: Catalogue | null): string | null {
   const coeur = coeurDeLaPartie(cat);
   if (!regleOffertePour(r, coeur)) return t('houseRules.refus.horsCoeur', { id: r.id, coeur });
   if (!cat) return null;
-  if (r.id === 'combat-aa-blessures' && !blessuresAuxArmesOffertes(cat)) return t('houseRules.refus.sansAuxArmes');
-  if (r.id === 'combat-mort-subite-deces' && regimeDesBlessures(cat).regime !== 'crb') return t('houseRules.refus.sansBlessuresCrb');
+  if (r.offreBlessures === 'supplement' && !blessuresAuxArmesOffertes(cat)) return t('houseRules.refus.sansAuxArmes');
+  if (r.offreBlessures === 'crb' && regimeDesBlessures(cat).regime !== 'crb') return t('houseRules.refus.sansBlessuresCrb');
   return null;
 }
 
-/** AA 06 l.556 ; AA 07 l.65-67 ; CRB 038 l.45, l.92-98 ; CRB 116 l.7 ; #6164 */
+/** AA 06 l.556 ; AA 07 l.65-67 ; CRB 038 l.45+92-98 ; CRB 116 l.7 ; #6164 */
 function reglesOffertes(cat: Catalogue | null): OptionalRule[] {
   const offertes = OPTIONAL_RULES.filter((r) => refusDuReglage(r, cat) === null);
-  if (!cat || coeurDeLaPartie(cat) !== '5e') return offertes;
-  const { regime } = regimeDesBlessures(cat);
-  return offertes.map((r) => {
-    if (r.id === 'combat-aa-blessures' && r.kind === 'mode') return {
-      ...r, label: t('ecran.reglages.blessures5e'), ref: 'CRB 038 / AA 06 l.556 / AA 07', hint: t('ecran.reglages.blessures5e.aide'),
-      libelles: { ...r.libelles, ldb: t('ecran.reglages.blessures5e.crb') },
-    };
-    if (r.id === 'combat-mort-subite') return regime === 'aa'
-      ? { ...r, ref: 'AA 07 l.65-67', hint: t('ecran.reglages.mortSubite.aa') }
-      : { ...r, ref: 'CRB 038 l.96-98', hint: t('ecran.reglages.mortSubite.crb') };
-    return r;
-  });
+  return cat ? offertes.map((r) => regleDuPanneau(r, cat)) : offertes;
 }
 
 /** Le domaine `groupe` des règles `offertes` en entité : son nombre de règles, sa cire, ses feuillets. */
