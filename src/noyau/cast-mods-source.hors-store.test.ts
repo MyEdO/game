@@ -3,11 +3,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import {
   resolveCasting, resolveFocus, castingValue, castLandProbability,
-  castTestDRModsInconditionnels, castTestDRModsSurReussite, incantationArcane,
+  castTestDRModsInconditionnels, castTestDRModsSurReussite, incantationArcane, drDuJetDeFocalisation,
 } from '../engine/magic';
 import type { SpellLike } from '../engine/magic';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { evaluateTest, cibleDuTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest, estJete } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import { findSpellById } from '../data/index';
 import type { Combatant } from '../engine/types';
@@ -15,7 +15,7 @@ import { deFixe } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { drFixe } from '../engine/tests.testkit';
+import { garanti } from '../lib/garanti';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -219,6 +219,7 @@ const focalisateur = (pa: number) => ({
   items: pa ? [{ id: 'a1', kind: 'armor', label: 'Plastron', equipped: true, pa, locs: ['corps'] }] : [],
   skills: [{ id: 'focalisation', spec: 'bete', characteristic: 'force-mentale', advances: 1 }],
   talents: [{ talentId: 'harmonisation-aethyrique', times: 1 }],
+  spells: [FOCUS_SPELL],
 } as unknown as Combatant);
 
 const lanceur = (pa: number) => ({
@@ -230,14 +231,25 @@ const poser = (hero: Combatant, extra: Record<string, unknown> = {}) => banc.set
   party: [hero],
   battle: { combatants: [hero, mk('E', 'ennemi')], log: [], order: ['A', 'E'], turn: 0, round: 1 } as never,
   net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
-  pendingCast: null, pendingCastOpposition: null, pendingFocus: null,
+  pendingCast: null, pendingCastOpposition: null, pendingCascade: null,
   ...extra,
 } as never);
 
-const focusOf = () => P<{ result: { roll: number; dr: number } }>('pendingFocus').result;
-const openFocus = () => banc.setState({
-  pendingFocus: { casterId: 'A', spellId: FOCUS_SPELL, result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: FOCUS_TARGET, sl: drFixe(-4) } },
-} as never);
+/** Ouvre la Focalisation de `hero` hors combat (`focaliserLeSort`) et jette son dé ; rend l'id de son étape. */
+const openFocus = (hero: Combatant): string => {
+  poser(hero, { battle: null });
+  banc.getState().focaliserLeSort('A', FOCUS_SPELL);
+  const id = garanti(etapeDeFocalisation(), 'A', 'étape de Focalisation').id;
+  banc.getState().jetLancer('cascade', id);
+  return id;
+};
+const etapeDeFocalisation = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'focalisation');
+/** Le jet de l'étape de Focalisation, et le DR qu'il ajoute (`drDuJetDeFocalisation`, l'applier). */
+const focusOf = (hero: Combatant) => {
+  const r = etapeDeFocalisation()?.result;
+  if (!estJete(r)) throw new Error('Focalisation non jetée');
+  return { roll: r.roll, success: r.success, dr: drDuJetDeFocalisation(hero, findSpellById(FOCUS_SPELL)!, r, false).dr };
+};
 
 describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
   for (const pa of PAS) {
@@ -245,19 +257,19 @@ describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
       const hero = focalisateur(pa);
       poser(hero);
       setDesFixes(true);
-      // Voie 1 — jet NATUREL du moteur (celui que `FLOWS.focalisation.resolve` appelle), dé 01.
+      // Voie 1 — jet NATUREL du moteur, dé 01.
       const naturel = resolveFocus(hero, findSpellById(FOCUS_SPELL)!, RNG_DE).dr;
 
       // Voie 2 — dé SAISI (option « Dés fixés »).
-      openFocus();
-      st().jetImposerLeResultat('focalisation', DE);
-      const saisi = focusOf();
+      const id = openFocus(hero);
+      expect(etapeDeFocalisation()?.target, 'cible de l’étape autre que celle du jet naturel').toBe(FOCUS_TARGET);
+      banc.getState().jetImposerLeResultat('cascade', DE, id);
+      const saisi = focusOf(hero);
       expect(saisi.roll, 'le dé saisi n’est pas celui appliqué').toBe(DE);
 
       // Voie 3 — RÉSILIENCE (dé par défaut = le meilleur, 01 en policy standard).
-      poser(hero); openFocus();
-      st().jetForcerLaReussite('focalisation');
-      const resil = focusOf();
+      banc.getState().jetForcerLaReussite('cascade', openFocus(hero));
+      const resil = focusOf(hero);
       expect(resil.roll, 'la Résilience n’a pas pris son dé par défaut').toBe(DE);
 
       expect(saisi.dr, `dé saisi : DR hors de la source (naturel ${naturel})`).toBe(naturel);
@@ -352,20 +364,17 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   it('Focalisation : naturel === saisi === Résilience', () => {
     const hero = { ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ talentId: 'harmonisation-aethyrique', times: 2 }] } as unknown as Combatant;
     const spell = findSpellById(FOCUS_SPELL)!;
-    const ouvrir = () => { poser(hero); banc.setState({ pendingFocus: { casterId: 'A', spellId: FOCUS_SPELL, result: resolveFocus(hero, spell, deFixe(88)) } } as never); };
     const naturel = resolveFocus(hero, spell, deFixe(DE_FOC));
     expect(resolveFocus({ ...hero, items: [] }, spell, deFixe(DE_FOC)).dr, 'prémisse : le dé réussit sans armure').toBeGreaterThan(0);
     expect(naturel.dr, 'jet naturel : le Talent a sauvé un jet que l’armure fait échouer').toBe(0);
 
-    ouvrir();
-    st().jetImposerLeResultat('focalisation', DE_FOC);
-    expect(focusOf().dr, 'dé saisi : DR autre que le jet naturel').toBe(naturel.dr);
+    banc.getState().jetImposerLeResultat('cascade', DE_FOC, openFocus(hero));
+    expect(focusOf(hero).dr, 'dé saisi : DR autre que le jet naturel').toBe(naturel.dr);
     expect(naturel.success, 'jet naturel : l’issue n’est pas celle d’après les modificateurs (CRB 024 l.63)').toBe(false);
-    expect(P<{ result: { success: boolean } }>('pendingFocus').result.success, 'dé saisi : verdict autre que le jet naturel').toBe(naturel.success);
+    expect(focusOf(hero).success, 'dé saisi : verdict autre que le jet naturel').toBe(naturel.success);
 
-    ouvrir();
-    st().jetForcerLaReussite('focalisation');
-    const resil = focusOf();
+    banc.getState().jetForcerLaReussite('cascade', openFocus(hero));
+    const resil = focusOf(hero);
     expect(resil.dr, `Résilience (dé ${resil.roll}) : DR autre que le jet naturel`).toBe(resolveFocus(hero, spell, deFixe(resil.roll)).dr);
   });
 });

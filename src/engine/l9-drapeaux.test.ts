@@ -198,7 +198,7 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
   });
 });
 
-describe("N'écoutez point la Sorcière — « −20 aux Tests de Langue (Magick) […] dans les (BSoc) mètres » (LDB 42)", () => {
+describe("N'écoutez point la Sorcière — « −20 aux Tests de Langue (Magick) […] dans les (BSoc) mètres » (LDB 43 l.145)", () => {
   it('op castWard : pose l’aura au rayon BSoc, élargie de +BSoc par +2 DR', () => {
     const priest = mk({ id: 'p', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 40 } as Combatant['characteristics'] });
     applyOps(priest, [

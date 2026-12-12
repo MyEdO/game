@@ -2,16 +2,15 @@
  * PROGRÈS d'un Test ÉTENDU après son jet (LDB 12 l.170-185 ; CRB 076 l.111-113) : UNE fonction par flux, lue par le
  * geste qui l'applique ET par la fenêtre qui l'annonce. Le pas est `extendedTestStep`.
  */
-import type { PendingFocus, BatchParticipant, PendingExtendedTest, ExtendedTestRound } from './pendings';
+import type { PendingExtendedTest, ExtendedTestRound } from './pendings';
 import type { PendingActivity } from './interludeFlow';
-import { cibleDe, estJete, extendedTestStep, extendedTestSteps, type Cible } from '../engine/tests';
+import { cibleDe, extendedTestStep, extendedTestSteps, type Cible } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
-import { pasDePeur } from '../engine/psychology';
-import { dispelOwnSpellDR, focalisationPour } from '../engine/magic';
+import { dispelOwnSpellDR, focalisationPour, type FocusResult, type SpellLike } from '../engine/magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from '../engine/testPolicy';
-import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, Weapon } from '../engine/types';
 
 /** Les rangées du Round `n` d'un Test étendu : le meneur, puis chacun de ses aidants. CRB 076 l.115 */
@@ -64,23 +63,6 @@ export function progresDeDissipation(
   return extendedTestStep(Math.max(0, ...cumuls), { success: jet.success, sl }, sort.ni, coeurDeLaPartie(cat));
 }
 
-/** Barre de DR d'une RANGÉE à Test étendu (Peur de combat, cartographie de voyage) : cumul APRÈS son
- *  jet par le pas que son résolveur applique, borné à la cible. Cumul propre : `pasDePeur` (Sans Peur de
- *  la rangée compris). Cumul COMMUN (`extendedDrPartage`) : les jets des rangées qui la précèdent dans
- *  `bande`, puis le sien, comme `etapeBilan`. LDB 12 l.170-185 ; LDB 21 l.25 ; LDB 10 l.1051 ; EDOC 8 l.161 */
-export function cumulEtenduDeRangee(part: BatchParticipant, bande: readonly BatchParticipant[]): { cum: number; target: number } | undefined {
-  const target = part.extendedDrTarget;
-  if (target == null) return undefined;
-  const avant = part.extendedDrDone ?? 0;
-  if (part.extendedDrPartage) {
-    const rangees = bande.slice(0, bande.indexOf(part) + 1).filter((p) => p.extendedDrPartage);
-    const jets = rangees.map((p) => p.result).filter((r) => estJete(r));
-    return { cum: Math.min(extendedTestSteps(avant, jets, target, getTestPolicy().coeur).total, target), target };
-  }
-  if (!estJete(part.result)) return { cum: avant, target };
-  return { cum: Math.min(pasDePeur(avant, part.result, target, !!part.meta?.sansPeur).calmeDR, target), target };
-}
-
 /** Progrès d'une Activité à Test étendu (Artisanat, Rituel) après son jet, `null` sans cible. Lu par le
  *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; VDM 02 l.777 ; LDB 12 l.170-185 */
 export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
@@ -88,13 +70,10 @@ export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogue
   return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl }, pa.drTarget, coeurDeLaPartie(cat)), cible: pa.drTarget };
 }
 
-/** Progrès d'une Focalisation après son jet, depuis la réserve du lanceur qui sert CE Sort (`focalisationPour`),
- *  vers son NI : une réussite cumule son `dr`, un échec son DR brut. Lu par `jetValider('focalisation')`.
- *  LDB 46 l.130 ; VDM 02 l.131 ; LDB 12 l.170-185 */
-export function progresDeFocalisation(pf: PendingFocus, lanceur: Combatant, ni: number, cat: Catalogue = catalogueDuProcessus()): { prev: number; step: ReturnType<typeof extendedTestStep> | null } {
-  const sort = entreeDe('spells', pf.spellId, cat);
-  const prev = lanceur.focus && sort && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0;
-  const r = pf.result;
-  if (!r) return { prev, step: null };
-  return { prev, step: extendedTestStep(prev, { success: r.success, sl: r.success ? r.dr : r.sl ?? 0 }, ni, coeurDeLaPartie(cat)) };
+/** Progrès d'une Focalisation de `sort` par `lanceur` après son jet `res`, depuis la réserve du lanceur qui sert CE Sort
+ *  (`focalisationPour`), vers son NI `ni` : une réussite cumule son `dr`, un échec son DR brut. Lu par l'applier de la
+ *  Focalisation (`combatFlow.ts`). LDB 46 l.130 ; VDM 02 l.131 ; LDB 12 l.170-185 */
+export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 'success' | 'dr' | 'sl'>, lanceur: Combatant, ni: number, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestStep> {
+  const prev = lanceur.focus && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0;
+  return extendedTestStep(prev, { success: res.success, sl: res.success ? res.dr : res.sl ?? 0 }, ni, coeurDeLaPartie(cat));
 }

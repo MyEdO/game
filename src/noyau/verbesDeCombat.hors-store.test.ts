@@ -366,7 +366,7 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
       try {
         addCondition(H, 'brise');
         jouer(partie, partie.envoyer(commit(H, E)));
-        expect(partie.etat().pendingFocus).toBeNull();
+        expect(partie.etat().pendingCascade).toBeNull();
         expect(refusDit(partie)).toBe(refusVerrouDAction(H));
       } finally {
         partie.fermer();

@@ -260,7 +260,7 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
  * possession suit le PORTEUR du jet (`jetOwner`), joué par `appliquerLIntentionDUnSiege`.
  */
 describe('#2961 — annulations et jets d’un flux mono : la possession suit le porteur du jet', () => {
-  const ANNULATIONS_NUES = ['course', 'chansonDeMarin', 'approche', 'mainEnsanglantee', 'focalisation'].map((f) => `jetAnnuler@${f}`);
+  const ANNULATIONS_NUES = ['course', 'chansonDeMarin', 'approche', 'mainEnsanglantee'].map((f) => `jetAnnuler@${f}`);
   const AUTRES = ['jetAnnuler@incantation', 'jetAnnuler@soins', 'jetAnnuler@chirurgie', 'jetLancer@attaque', 'jetLancer@incantation', 'jetLancer@desengagement'];
   /** Le verbe, le flux et le porteur du geste `verbe@flux`. */
   const geste = (cle: string) => {
@@ -286,6 +286,17 @@ describe('#2961 — annulations et jets d’un flux mono : la possession suit le
     banc.setState({ [route.pending]: { [route.field]: 'h2' } } as never);
     expect(applyIntent(1, verbe, args)).toBe('appliquee');
     expect((banc.getState() as unknown as Record<string, unknown>)[route.pending]).toBeNull();
+  });
+
+  it('jetAnnuler@cascade : l’étape annulable du héros de l’invité — un siège tiers est refusé, le siège du porteur la referme', () => {
+    setup();
+    expect(applyIntent(1, 'faireUnBattement', [])).toBe('appliquee');
+    const avant = banc.getState().pendingCascade;
+    expect(battement()).toMatchObject({ actorId: 'h2', annulable: {} });
+    expect(applyIntent(2, 'jetAnnuler', ['cascade'])).toBe('refusee');
+    expect(banc.getState().pendingCascade).toBe(avant);
+    expect(applyIntent(1, 'jetAnnuler', ['cascade'])).toBe('appliquee');
+    expect(battement()).toBeUndefined();
   });
 });
 

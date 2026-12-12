@@ -314,9 +314,6 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
   it('chaque issue de Focalisation a sa phrase (LDB 46 l.128-132)', () => {
     expect(redigerLEntree(focalisation({ id: 'reussie', dr: 4 }))).toBe(`Elsa focalise ${nomDuSort} (+4 DR).`);
     expect(redigerLEntree(focalisation({ id: 'echec' }))).toBe(`Elsa échoue à focaliser ${nomDuSort}.`);
-    const focalisationBete = { skill: { id: 'focalisation', spec: 'bete' } } as const;
-    expect(redigerLEntree(focalisation({ id: 'nonMaitrisee', competence: focalisationBete }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel(focalisationBete)}.`);
-    expect(redigerLEntree(focalisation({ id: 'nonMaitrisee', competence: { skill: { id: 'focalisation' } } }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel({ skill: { id: 'focalisation' } })}.`);
   });
 
   it('la perte d’une réserve de Focalisation a sa phrase (LDB 46 l.130, l.144)', () => {

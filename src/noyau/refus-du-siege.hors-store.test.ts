@@ -99,6 +99,6 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
     ]);
     expect(banc.getState().journal).toEqual([]);
     expect(banc.getState().pendingCast).toBeNull();
-    expect(banc.getState().pendingFocus).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 });

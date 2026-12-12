@@ -533,7 +533,6 @@ const TESTS_FIXES = {
   'dans-le-dos': testFixeDeCompetence({ id: 'corps-a-corps' }, (cat) => stepPrecision(refLabel('skills', { id: 'corps-a-corps' }, undefined, cat), t('casc.dansLeDos'))),
   esquive: testFixeDeCompetence({ id: 'esquive' }),
   chant: testFixeDeCompetence({ id: 'divertissement', spec: 'chant' }),
-  focalisation: testFixeDeCompetence({ id: 'focalisation' }),
   guerison: testFixeDeCompetence({ id: 'guerison' }),
   'soin-aux-animaux': testFixeDeCompetence({ id: 'soin-aux-animaux' }),
   projectiles: testFixeDeCompetence({ id: 'projectiles' }),
@@ -686,7 +685,7 @@ const estEtendue = (step: CascadeStep): boolean => step.extendedDrTarget != null
 
 function sorteDe(flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null): SorteDeJet {
   if (oppose) return 'oppose';
-  if (flux === 'testEtendu' || flux === 'focalisation' || flux === 'chirurgie') return 'etendu';
+  if (flux === 'testEtendu' || flux === 'chirurgie') return 'etendu';
   if (lignes.every((l) => l.genre === 'de')) return 'de';
   if (lignes.every((l) => l.genre === 'table')) return 'table';
   return lignes.length > 1 ? 'multiple' : 'simple';
@@ -880,11 +879,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   mainEnsanglantee: (s, cat) => {
     const p = s.pendingHandGate;
     return p && vue('mainEnsanglantee', [ligneFixe(p.attackerId, 'dexterite', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
-  },
-  focalisation: (s, cat) => {
-    const p = s.pendingFocus;
-    const r = p?.result;
-    return p && vue('focalisation', [ligneFixe(p.casterId, 'focalisation', r && { roll: r.roll, target: r.target, sl: r.sl ?? r.dr, success: r.success }, undefined, undefined, cat)]);
   },
   approche: (s, cat) => {
     const p = s.pendingApproach;

@@ -152,11 +152,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
       pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
     }),
   },
-  // Le lanceur Focalise : il porte la Compétence (LDB 46 l.130).
-  focalisation: { make: (win) => ({
-    battle: { combatants: [hero({ skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 }] }), foe()], log: [] },
-    pendingFocus: { casterId: 'A', spellId: sort.id, result: { dr: win ? 2 : 0, isCritical: false, isFumble: false, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 2 : -5) } },
-  }) },
   // ── Opposés BINAIRES (issue = jet de l'ACTEUR, foe figé) ──
   desengagement: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingDisengage: { moverId: 'A', atk: { roll: 40, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
   // ── Fuir (flux MULTI HÉTÉROGÈNE : slot `backstab` du frappeur 'B' — déjà résolu, il fait perdre des
@@ -245,7 +240,7 @@ beforeEach(() => {
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
   // Les 9 flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['activite', 'attaque', 'defense', 'incantation', 'opposition', 'desengagement', 'fuite', 'focalisation', 'cascadeEnBande'];
+  const REQUIRED: readonly FlowKey[] = ['activite', 'attaque', 'defense', 'incantation', 'opposition', 'desengagement', 'fuite', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);
@@ -412,16 +407,20 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
       });
     });
 
-    it('focalisation avant le jet : la réussite est forcée sans dé à choisir', () => {
-      banc.setState({
-        battle: arena() as never,
-        pendingFocus: { casterId: 'A', spellId: sort.id, result: null } as never,
-      });
-      banc.getState().jetForcerLaReussite('focalisation');
-      expect(banc.getState().pendingFocus).toMatchObject({ forcee: true, result: { dr: 1 } });
-      expect(FLOWS.focalisation.fermetures(banc.getState).imposerLeResultat).toBe('jetNonLance');
-      banc.getState().jetImposerLeResultat('focalisation', 31);
-      expect(banc.getState().pendingFocus?.result).toMatchObject({ roll: 1, dr: 1 });
+    it('focalisation avant le jet : la réussite forcée prend le dé par défaut, puis le dé choisi fait le DR appliqué, sans Critique (LDB 17 l.68)', () => {
+      // Le lanceur Focalise à la cible 40 : Force Mentale 35 + 5 (LDB 46 l.130).
+      banc.setState({ battle: null, party: [hero({ skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 5 }] })] } as never);
+      banc.getState().focaliserLeSort('A', sort.id);
+      const etape = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'focalisation');
+      const id = etape()!.id;
+      banc.getState().jetForcerLaReussite('cascade', id);
+      expect(etape()).toMatchObject({ forcee: true, result: { success: true, target: 40, sl: drDuDe(etape()!.result!.roll as number, 40) } });
+      expect(FLOWS.cascade.fermetures(banc.getState, id).imposerLeResultat).toBeNull();
+      banc.getState().jetImposerLeResultat('cascade', 22, id); // un double réussi : Critique au dé naturel (LDB 46 l.136)
+      expect(etape()?.result).toMatchObject({ roll: 22, sl: drDuDe(22, 40), success: true });
+      banc.getState().jetValider('cascade');
+      expect(banc.getState().party[0].focus?.dr, 'le DR appliqué est celui du dé choisi').toBe(drDuDe(22, 40));
+      expect(banc.getState().pendingCascade?.participants.filter((e) => e.kind === 'tableDIncantationImparfaite') ?? [], 'un jet forcé ne fait naître aucun Critique').toEqual([]);
     });
 
     it('activité simple : le DR du dé par défaut est acquis avant toute saisie', () => {

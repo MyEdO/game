@@ -56,7 +56,6 @@ import type {
   PendingShipBattery,
   PendingShanty,
   PendingApproach,
-  PendingFocus,
   PendingRenounce,
   PendingDefense,
   PendingDisengage,
@@ -206,7 +205,7 @@ export interface BattleState {
   /** Mode d'action À BOUTON en cours (panneau ouvert). Le déplacement et l'attaque n'ont PAS de mode :
    *  ils sont implicites au clic (sol/ennemi) quand `action === null` — cf. `cliquerLaCaseDuCombat`/`cliquerLeCombattant`.
    *  La Focalisation / l'usage d'objet / le ramassage NE sont PAS des modes : ils passent par
-   *  `focaliserLeSort`→`pendingFocus`, `utiliserLObjet`, `ramasserLObjet`.
+   *  `focaliserLeSort`, `utiliserLObjet`, `ramasserLObjet`.
    *  Le TYPE vient de `MODES_ARMABLES` (`src/data/schemas/defs/actions.ts`). */
   action: BattleActionMode | null;
   /** Sort sélectionné pour l'action d'incantation en cours (id STABLE — le libellé se résout à l'affichage). */
@@ -863,8 +862,6 @@ export interface EtatDeJeu {
   pendingShanty: PendingShanty | null;
   /** Approche d'une source de Peur en cours (Test différant le clic — LDB 21 l.27). */
   pendingApproach: PendingApproach | null;
-  /** Focalisation en cours (modale interactive). */
-  pendingFocus: PendingFocus | null;
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
   /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative). */
   pendingRoundStart: { round: number; readyBySeat?: Record<number, boolean> } | null;

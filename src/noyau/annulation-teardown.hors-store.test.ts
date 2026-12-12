@@ -13,10 +13,10 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const cascade = { purpose: 'combat', cursor: 0, participants: [] } as unknown as Jeu['pendingCascade'];
 
 describe('cancel par défaut : la cascade se ferme avec le flux qu’elle héberge, jamais avec un autre', () => {
-  it('flux NON hébergé (Focalisation) : son pending se ferme, la cascade ouverte à côté reste', () => {
-    banc.setState({ pendingFocus: { casterId: 'h1', result: null } as unknown as Jeu['pendingFocus'], pendingCascade: cascade });
-    banc.getState().jetAnnuler('focalisation');
-    expect(banc.getState().pendingFocus).toBeNull();
+  it('flux NON hébergé (Course) : son pending se ferme, la cascade ouverte à côté reste', () => {
+    banc.setState({ pendingRun: { combatantId: 'h1', result: null } as unknown as Jeu['pendingRun'], pendingCascade: cascade });
+    banc.getState().jetAnnuler('course');
+    expect(banc.getState().pendingRun).toBeNull();
     expect(banc.getState().pendingCascade).toBe(cascade);
   });
 

@@ -128,7 +128,6 @@ export const fr = {
   'incantation.sousLeNi': '{name} incante {sort} mais sans assez de puissance (DR {dr} < NI {ni}).',
   'incantation.lance': '{name} lance {sort} (DR {dr}).',
   'incantation.puissanceTotale': '{name} lance {sort} (Puissance totale — Critique).',
-  'focalisation.nonMaitrisee': '{name} ne maîtrise pas {competence}.',
   'focalisation.reussie': '{name} focalise {sort} (+{dr} DR).',
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
   'focalisation.perdue': '{name} perd les {dr} DR focalisés sur {sort}.',

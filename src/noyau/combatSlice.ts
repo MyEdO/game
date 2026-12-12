@@ -40,6 +40,7 @@ import {
   activeCombatant,
   ouvrirLaRecharge,
   etapeDeDissipation,
+  etapeDeFocalisation,
   etapeDeFrenesie,
   firedWeapon,
   openAttackCascade,
@@ -62,8 +63,6 @@ import {
   applyCast,
   effectiveSpellOf,
   finishPlayerAction,
-  applyMiscast,
-  useSpellComponent,
   checkBattleOver,
   resumeEnemyTurn,
   poursuivreLaSerie,
@@ -141,7 +140,6 @@ import { campOf } from '../engine/relations';
 import { endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
-import { pickActiveModalKey } from './modalArbiter';
 import { champAttendSaFenetre } from './targetingHolder';
 import { hasFreeWeaponAttack, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
 import { mountMovement, budgetDuTourDeCourse, mountUp, harnacher, dismount, mountOf, mountablesNear, isControlledMount, insertByInitiative } from './mount';
@@ -191,17 +189,9 @@ import {
   castBlockedBy,
   spellTargetCount,
   castAfterCrit,
-  focusCriticalDR,
-  tableDeMaladresseDeFocalisation,
-  roundsDeReserveAboutie,
-  consumeMalepierre,
-  malepierreItemOf,
-  niSansFocalisation,
-  entreeDeFocalisation,
   incantationArcane,
   knowsCastingSkill,
 } from '../engine/magic';
-import { domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
 import { ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn } from '../engine/dispel';
@@ -210,7 +200,7 @@ import { effectiveChar, bonus } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
 import { recomputeLoadout, chargerLesArmesDuCombattant, unloadWeapon, choisirLaMunition, loadoutSetActive, loadoutLabel } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { talentFearIndice, hasCommandTeam, hasFocusHarmony } from '../engine/combatFeatures/dispatch';
+import { talentFearIndice, hasCommandTeam } from '../engine/combatFeatures/dispatch';
 import { alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
@@ -312,7 +302,7 @@ import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCam
 import { navalTestTypeDR, hullNavalTraits } from '../engine/navalTraits';
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
-import { seaMagicContext, touchActors } from './combatOrParty';
+import { touchActors } from './combatOrParty';
 import { acteursEnJeu, actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { refusDImmunite } from './determinationDuJet';
@@ -320,7 +310,6 @@ import { porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import { sourcePsyAuCombat } from './monde/porteurs';
-import { progresDeFocalisation } from './progresEtendu';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat, refuserAuSiegeAgissant } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
@@ -340,6 +329,7 @@ import {
 } from './fenetreDIncantation';
 import { estCapDePoussee } from './reglagesDIncantation';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
+import { canCastFromGrimoire } from '../engine/grimoire';
 import { moveReachFor, tileKey, Pt } from './monde/path';
 import { chebyshev } from '../engine/grid';
 import { distanceDeCombat } from './monde/footprint';
@@ -381,14 +371,6 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { recapDe } from './recapLine';
 
 type SpellData = EntreeDuDataset<'spells'>;
-
-/** Un flux DIFFÉRÉ tient la main (modale de jet/révélation, ciblage par carte : Frappe Mortelle,
- *  2ᵉ frappe, Surincantation +Cible, pose de zone) :
- *  toutes les actions d'INTENTION de la hotbar sont inertes — on ne change pas d'action au milieu
- *  d'un jet. La console masque ses cases, mais ce garde-fou couvre AUSSI le clavier, les
- *  intents coop et la recette. */
-const combatBusy = (s: Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingCast'>): boolean =>
-  !!(pickActiveModalKey(s) || s.pendingCleave || s.pendingDualStrike || s.pendingCast);
 
 /** La barre d'un geste de combat hors des verbes de la barre (#3700) : son verdict (`etatDeLaBarre`), et un Sort qui
  *  désigne ses cibles ou pose sa zone (`pendingCast`), qu'elle ne compte pas, tient la main. */
@@ -2253,8 +2235,8 @@ export function createCombatSlice(get: Get, set: Set) {
     },
 
     /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` (Test étendu de Focalisation, LDB 46) : OUVRE
-     *  la modale. En combat, l'actif à sa barre ou l'IA pour elle-même (`runEnemyAI`), au verdict de l'entrée
-     *  `focalisation` ; hors combat, un lanceur du groupe. */
+     *  son étape (`etapeDeFocalisation`). En combat, l'actif à sa barre, au verdict de l'entrée `focalisation` ; hors combat,
+     *  un lanceur du groupe, le sort de Domaine indisponible lu au grimoire (`canCastFromGrimoire`, LDB 47 l.21). */
     focaliserLeSort: (lanceurId: string, spellId: string) => {
       const s = get();
       const battle = s.battle;
@@ -2262,13 +2244,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const spell = entreeDe('spells', spellId, get().catalogue);
       if (!lanceur || !spell) return;
       if (battle) {
-        if (aiDriven(s, lanceur)) {
-          // L'IA pour elle-même (`runEnemyAI`) : aucun siège ne la pilote, à qui le refus se dirait.
-          if (combatBusy(s) || battle.over || activeCombatant(battle)?.id !== lanceur.id) return;
-        } else {
-          const refus = refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) }));
-          if (refus) return void refuserGesteDuSiege(get, set, refus);
-        }
+        const refusDuTour = refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) }));
+        if (refusDuTour) return void refuserGesteDuSiege(get, set, refusDuTour);
         // Action, sort focalisable, Compétence, contrecoup (LDB 46/40) : le verdict de l'entrée `focalisation`.
         if (refuseParSonEntree(get, set, 'focalisation', lanceur, battle, { spellId })) return;
       } else {
@@ -2278,9 +2255,11 @@ export function createCombatSlice(get: Get, set: Set) {
         const vent = reserveDUnAutreVent(lanceur, spell, get().catalogue);
         if (vent) return void refuserGeste(get, set, t('agate.reserveDUnAutreVent', { wind: vent }));
       }
-      const refus = refusDuSortDeDomaine(lanceur, spell, s.catalogue);
+      const refus = !battle && canCastFromGrimoire(lanceur, spell, s.catalogue) ? null : refusDuSortDeDomaine(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
-      set({ pendingFocus: { casterId: lanceur.id, spellId: spell.id, result: null } });
+      const step = etapeDeFocalisation(get, lanceur, spell);
+      if (!step) return void refuserGesteDuSiege(get, set, t('cs.cannotFocus'));
+      ouvrirLEtape(get, set, step, t('fenetre.focalisation'));
     },
 
     /** Évacue la réserve de Focalisation de `lanceurId` (VDM 02 l.141), pour son Action : en combat, l'actif à sa barre, au
@@ -3251,62 +3230,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       for (const part of pco.participants) if (part.result) outcome[part.id] = { resisted: part.result.resisted, margin: part.result.margin };
       set({ pendingCastOpposition: null, pendingCast: { ...pc, opposedOutcome: outcome } });
       get().jetValider('incantation'); // opposition résolue → application (cibles résistantes ignorées, autres à la marge)
-    },
-    // Focalisation COMMUNE combat/hors-combat (couture D) : acteur via `actorIn`, sortie journal hors combat.
-    focalisation: () => {
-      const { pendingFocus: pf } = get();
-      if (!pf) return;
-      const caster = actorIn(get(), pf.casterId);
-      const spell = entreeDe('spells', pf.spellId, get().catalogue);
-      set({ pendingFocus: null });
-      if (!caster || !spell) return;
-      const res = garanti(pf.result, pf.casterId, 'jet de Focalisation');
-      const ni = niSansFocalisation(spell, caster, get().catalogue);
-      caster.focus = { spell: pf.spellId, dr: garanti(progresDeFocalisation(pf, caster, ni, get().catalogue).step, pf.spellId, 'jet de Focalisation').total };
-      // Malepierre PORTÉE (`VDM 02 l.163-165`) : le doublement du DR (déjà figé sur
-      // `res.malepierreConsumed`, `engine/magic.ts`) décrémente ICI la réserve — seul point
-      // d'ÉCRITURE (`consumeMalepierre`).
-      const malepierreItem = res.malepierreConsumed ? malepierreItemOf(caster) : undefined;
-      consumeMalepierre(caster, res.malepierreConsumed, get().catalogue);
-      // LDB 46 l.173 : « Incanter ou Focaliser à l'aide d'une malepierre entraîne une influence
-      // corruptrice ». Réutilise le `corruptionExposure` déjà porté par l'entrée du catalogue
-      // (`TrappingData.consumable`) — MÊME chemin d'exécution qu'un consommable bu (`runConsumable`),
-      // jamais un second chemin ad hoc.
-      if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
-      const logLines: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res)];
-      // Composant d'incantation (LDB 46 l.107-113) : la Focalisation est une incantation en cours —
-      // un composant adapté au Sort est consumé (si un contrecoup survient) et dégrade l'Imparfaite.
-      const compUsed = (res.isCritical || res.isFumble) && useSpellComponent(caster, pf.spellId, logLines);
-      // Focalisation CRITIQUE (LDB 46 l.136) : le sort est lançable au prochain Round
-      // QUEL QUE SOIT le DR accumulé — mais tant de magie si vite concentrée provoque un
-      // contrecoup : Imparfaite Mineure, sauf Talent Harmonisation aethyrique. Sous `VDM 02 l.145`
-      // (`focusCriticalDR`) : un DR bonus égal au Bonus de Force Mentale s'ajoute, sans compléter.
-      if (res.isCritical) {
-        caster.focus = { spell: pf.spellId, dr: focusCriticalDR(caster, caster.focus.dr, ni, get().catalogue) };
-        logLines.push(ligneDeTexte(t('cs.focusCrit', { name: nomDe(caster), spell: spell.label })));
-        // Vie/Ghyran en mer (MDG 02 l.186) : une Focalisation Critique donne une Imparfaite MAJEURE
-        // au lieu de Mineure ; le porteur d'Harmonisation aethyrique n'échappe plus au contrecoup —
-        // il lance quand même sur le tableau des Imparfaites MINEURES (au lieu d'y échapper).
-        const seaMajeure = domainSeaFocusCritMiscastMajeure(spell, seaMagicContext(get()).atSea, get().catalogue);
-        if (hasFocusHarmony(caster, get().catalogue)) {
-          if (seaMajeure) logLines.push(...applyMiscast(get, set, caster, 'mineure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
-          else logLines.push(ligneDeTexte(t('cs.focusHarmonized')));
-        } else {
-          logLines.push(...applyMiscast(get, set, caster, seaMajeure ? 'majeure' : 'mineure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
-        }
-      }
-      const borne = caster.focus.dr >= ni ? roundsDeReserveAboutie() : undefined;
-      if (borne) caster.focus = { ...caster.focus, roundsLeft: borne }; // LDB 46 l.130, l.136
-      logLines.push(ligneDeTexte(caster.focus.dr >= ni ? t('cs.focusEnough', { name: nomDe(caster), spell: spell.label }) : t('cs.focusProgress', { dr: caster.focus.dr, ni })));
-      // LDB 46 l.140 ; VDM 02 l.149
-      if (res.isFumble) logLines.push(...applyMiscast(get, set, caster, tableDeMaladresseDeFocalisation(get().catalogue), { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
-      const enCombat = get().battle;
-      if (enCombat) set({ battle: { ...enCombat, reserveTenue: true } }); // VDM 02 l.139
-      finishPlayerAction(get, set, { auteur: caster.id, action: 'focalisation' }, logLines, 'focalisation'); // sortie commune combat / hors combat (pose `acted:true`)
-      // Lanceur ENNEMI (modale auto-pilotée) : le tour de l'IA était suspendu → reprise (calqué sur
-      // jetValider('incantation')). No-op si une interaction bloquante s'est ouverte (Imparfaite/révélation) — elle
-      // reprendra elle-même (resumeSuspendedAI à la clôture).
-      if (aiDriven(get(), caster) && get().battle) resumeEnemyTurn(get, set);
     },
   } satisfies Partial<CloturesDuJet>;
 }

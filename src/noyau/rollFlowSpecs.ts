@@ -26,7 +26,6 @@ import type {
   PendingShipBattery,
   ShipBatteryParticipant,
   PendingShanty,
-  PendingFocus,
   PendingApproach,
   PendingTest,
   PendingHeal,
@@ -57,7 +56,7 @@ import type { Combatant, ReverseQuery, Weapon } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
@@ -89,7 +88,7 @@ import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
 import { rollOups } from '../engine/oups';
-import { touchActors, seaMagicContext, windsMagicModOf } from './combatOrParty';
+import { touchActors, seaMagicContext } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
@@ -103,7 +102,7 @@ import {
   firedWeapon,
   effectiveSpellOf,
   disengageOutcome,
-  castContextMods,
+  jetNaturelDIncantation,
   clearApproachMoves,
   overcastReset,
   surincantationDuMoteur,
@@ -216,19 +215,13 @@ import {
   withCastTestDRMods,
   castTestOf,
   castTestTarget,
-  type SortNomme,
   castInfoIsPrayer,
   malepierreDR,
   malepierreReserveOf,
   castingNumberOf,
   castInfo,
-  focalisationTestee,
-  focusValueOf,
-  critiqueEtMaladresseDeFocalisation,
   type CastResult,
-  type SpellLike,
 } from '../engine/magic';
-import { discreetPrayerDifficulty } from '../engine/prayer';
 import { t } from '../i18n';
 import { libelleDeLaFermeture } from './libelles';
 import { refusDeDecisionDeGroupe } from './netOwnership';
@@ -840,16 +833,6 @@ function castRelance(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, resu
   return { result, ...overcastReset(), ...plan };
 }
 
-/** La Difficulté et le modificateur du jet d'incantation `p` de `actor`, ceux de son jet naturel (`lancerLIncantation`) :
- *  la relance s'y jette, le dé saisi et la Résilience s'évaluent contre la cible qu'ils donnent (`castTestTarget`), sans
- *  les modificateurs de DR que le jet posé compte déjà. LDB 42 ; LDB 48 ; LDB 40 l.40-42 ; LDB 46 l.179-190 ; CRB 024 l.58-63 */
-function jetNaturelDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, actor: Combatant, target: Combatant, spell: SortNomme): { difficulty: Difficulty; ward: number } {
-  const cat = catalogueDu(s);
-  const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
-  const ward = castContextMods(s, actor, target, spell, { skipWard: !!p.zone && !p.zone.center }, cat).total + windsMagicModOf(s.battle);
-  return { difficulty: p.missile ? 'intermediaire' : discreetPrayerDifficulty('intermediaire', discreet), ward };
-}
-
 /** Le jet d'incantation `p` de `actor` réécrit au Test naturel `tr` (dé choisi, fixé ou inversé), ses modificateurs propres
  *  et la Malepierre recomptés, au plancher du NI pour la Résilience ; `null` sans cible, sort ou jet. LDB 17 l.68, l.75 ;
  *  LDB 46 l.173 */
@@ -861,7 +844,7 @@ function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pendin
   const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
   const plancher = resilience ? Math.max(0, castingNumberOf(spell, {}, [], actor, cat) - jet.sl) : 0;
-  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, p.missile, plancher, cat));
+  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, jetNaturelDIncantation(s, p, actor, t, spell, cat).missile, plancher, cat));
 }
 
 /** Table dont chaque entrée se CONSTRUIT au premier accès, puis se fige à sa valeur. `FLOWS`
@@ -900,13 +883,6 @@ const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGarant
  *  fenêtre de la Course, de l'Approche, de la Chute, de la Fuite et de la Corruption. */
 export function ligneDuTestNomme(actor: Combatant, test: TestNomme, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
   return rollLine({ actor, test, difficulty: test.difficulty }, cat);
-}
-
-/** Ce que teste la Focalisation de `actor` pour `spell` (`focalisationTestee`, le sujet de `resolveFocus`) ; `undefined`
- *  sans la Compétence, qui n'a pas de jet. LDB 46 l.130 */
-function testeDeFocalisation(actor: Combatant, spell: SpellLike): TestDesigne | undefined {
-  const skill = focalisationTestee(actor, spell);
-  return skill ? { skill } : undefined;
 }
 
 /** Test de Dextérité de la main ensanglantée. AA 07 l.117 */
@@ -1165,7 +1141,7 @@ export const FLOWS = paresseux({
         if (!s || !actor || !p.result || p.result.target <= 0) return null;
         const target = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, catalogueDu(s));
         if (!target || !spell) return null;
-        const { difficulty, ward } = jetNaturelDIncantation(s, p, actor, target, spell);
+        const { difficulty, ward } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
         const cible = castTestTarget(actor, spell, difficulty, ward, catalogueDu(s));
         return cible && { roll: p.result.roll, cible, critable: !castInfoIsPrayer(spell) };
       },
@@ -1178,11 +1154,11 @@ export const FLOWS = paresseux({
       const target = actorIn(s, p.targetId);
       const spell = effectiveSpellOf(p, catalogueDu(s)); // NI ×2 si lecture au grimoire (LDB 47 l.21)
       if (!actor || !target || !spell) return null;
+      // La relance se rejette au contexte du jet naturel ; le dé choisi s'évalue contre sa cible, jet posé ou non.
+      const { difficulty, ward, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
         const ni = castingNumberOf(spell, {}, [], actor, catalogueDu(s));
-        // Le dé choisi s'évalue contre la cible du jet naturel, jet posé ou non (`jetNaturelDIncantation`).
-        const { difficulty, ward } = jetNaturelDIncantation(s, p, actor, target, spell);
         const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, ward, catalogueDu(s));
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;
@@ -1197,11 +1173,10 @@ export const FLOWS = paresseux({
         const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, malepierreConsumed };
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
-        return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, ...cibleMesuree(force), roll: force.roll, sl: force.sl }, p.missile, Math.max(0, ni - force.sl), catalogueDu(s)));
+        return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, ...cibleMesuree(force), roll: force.roll, sl: force.sl }, missile, Math.max(0, ni - force.sl), catalogueDu(s)));
       }
-      // — Jet NORMAL (relance Chance/Pacte) : re-jet complet, contexte recalculé. LDB 42 ; LDB 48 l.690 ; LDB 40 l.40-42 —
-      const { difficulty, ward } = jetNaturelDIncantation(s, p, actor, target, spell);
-      const res = p.missile
+      // — Jet NORMAL (relance Chance/Pacte) : re-jet complet. LDB 17 l.23 —
+      const res = missile
         ? resolveMagicMissile(actor, target, spell, battleRng(), ward, seaMagicContext(s), undefined, undefined, catalogueDu(s))
         : resolveCasting(actor, spell, battleRng(), difficulty, ward, seaMagicContext(s), undefined, undefined, undefined, catalogueDu(s));
       return castRelance(s, p, res);
@@ -1228,7 +1203,7 @@ export const FLOWS = paresseux({
         const courant = p.result!;
         // Un refus d'incanter n'a pas de Test auquel ajouter le DR. LDB 17 l.24
         if (!target || !spell || courant.target <= 0) return null;
-        const result = rederiveCastSL(actor, target, spell, courant, p.missile, 1, catalogueDu(s));
+        const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s)).missile, 1, catalogueDu(s));
         return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + 1 });
       },
     },
@@ -1905,55 +1880,6 @@ export const FLOWS = paresseux({
     outcome: (p) => testOutcome(p.result),
     // Chance/Résilience GLOBALES via la lentille `result` (LDB 17) : +1 DR = +1 min de chant (MDG 09 l.38, durée ∝ DR).
     lens: resultRollLens((_p, actor, s) => cibleDuTest(valeurDeChanson(actor, catalogueDu(s ?? {}))), TEST_DE_CHANSON),
-  }),
-
-  /** Focalisation (Test étendu de magie) — vaut en combat ET hors combat (`porteurParId`). */
-  focalisation: () => makeRollFlow<PendingFocus>({
-    key: 'pendingFocus',
-    clotures: { annuler: 'toujours' },
-    die: {
-      read: (p) => (p.result?.target != null ? deDuJet({ roll: p.result.roll, target: p.result.target }) : null),
-      // Un dé SAISI s'évalue au naturel, modificateurs propres du Test compris (`withCastTestDRMods`,
-      // la même source que la voie naturelle `resolveFocus`).
-      write: (s, p, actor, _g, tr) => {
-        const spell = entreeDe('spells', p.spellId, catalogueDu(s));
-        if (!p.result || !actor || !spell) return null;
-        const adj = withCastTestDRMods(actor, 'focalisation', tr, { spell, sea: { atSea: seaMagicContext(s).atSea } }, catalogueDu(s));
-        return { result: { ...p.result, roll: adj.roll, target: adj.target, sl: adj.sl, success: adj.success, dr: Math.max(0, adj.sl), ...critiqueEtMaladresseDeFocalisation(adj, spell, seaMagicContext(s).atSea, catalogueDu(s)) } };
-      },
-      teste: (s, p, actor) => { const spell = entreeDe('spells', p.spellId, catalogueDu(s)); return actor && spell ? testeDeFocalisation(actor, spell) : undefined; },
-    },
-    rolled: (p) => !!p.result,
-    actor: (s, p) => porteurParId(s, p.casterId),
-    caps: { forcer: true },
-    resolve: (s, p, actor, _get, forced) => {
-      const spell = entreeDe('spells', p.spellId, catalogueDu(s));
-      if (!actor || !spell) return null;
-      if (forced) {
-        const base = p.result;
-        // RAW LDB 17 l.68 « vous choisissez le résultat » : sans enjeu de double, le choix
-        // rationnel = LE MEILLEUR dé (`bestForcedRoll`, policy-aware) → DR MAXIMUM quand la cible du
-        // Test est connue (post-échec) ; pré-jet (résultat synthétique sans cible), plancher DR 1.
-        // Le dé passe par la MÊME source de modificateurs que les deux autres voies.
-        const die = base?.target != null ? bestForcedRoll(base.target) : 1;
-        const sea = { atSea: seaMagicContext(s).atSea };
-        const teste = testeDeFocalisation(actor, spell);
-        const valeur = focusValueOf(actor, spell, catalogueDu(s));
-        const sl = base?.target != null
-          ? forcedTR({ porteur: actor.id, teste: garanti(teste, actor.id, 'Focalisation du jet posé') }, die, cibleDe({ ...base, target: base.target }), Math.max(withCastTestDRMods(actor, 'focalisation', evaluateTest(die, cibleDe({ ...base, target: base.target })), { spell, sea }, catalogueDu(s)).sl, 1)).sl
-          : teste && valeur != null
-            ? forcedTR({ porteur: actor.id, teste }, die, cibleDuTest(valeur + windsMagicModOf(s.battle), 'intermediaire'), Math.max(base?.sl ?? 1, 1)).sl
-            : Math.max(base?.sl ?? 1, 1);
-        // `base?.malepierreConsumed` (déjà figé au Round précédent) est REPORTÉ : forcer le résultat
-        // ne consomme ni ne restitue une seconde fois la réserve de malepierre.
-        return { result: { dr: Math.max(base?.dr ?? 0, sl), success: true, isCritical: base?.isCritical ?? false, isFumble: false, roll: die, target: base?.target, sl, ...(base?.malepierreConsumed ? { malepierreConsumed: base.malepierreConsumed } : {}) } };
-      }
-      return { result: resolveFocus(actor, spell, battleRng(), 'intermediaire', seaMagicContext(s).atSea, windsMagicModOf(s.battle), undefined, undefined, catalogueDu(s)) };
-    },
-    outcome: (p) => sealOutcome((p.result?.dr ?? -1) > 0, p.result?.dr ?? 0, p.result?.roll ?? 0, p.result?.target ?? 0), // DR nul = raté (aucun DR gagné → rejouable)
-    bonus: {
-      derive: (_s, p) => ({ result: { ...p.result!, dr: p.result!.dr + 1 } }),
-    },
   }),
 
   /** Approche d'une source de Peur (LDB 21 l.27) : Test SEC de `p.test` pour oser se rapprocher —

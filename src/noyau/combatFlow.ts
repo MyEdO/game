@@ -259,6 +259,7 @@ import {
   retreatAdvantageCost,
   keptAdvantageOnDisengage,
   reglesIgnorees,
+  hasFocusHarmony,
 } from '../engine/combatFeatures/dispatch';
 import {
   runMultiplier,
@@ -324,6 +325,15 @@ import {
   reserveDeFocalisation,
   incantationFocaliseeEchouee,
   sortInfligeDesDegats,
+  focalisationTestee,
+  focalisationValue,
+  drDuJetDeFocalisation,
+  critiqueEtMaladresseDeFocalisation,
+  entreeDeFocalisation,
+  focusCriticalDR,
+  roundsDeReserveAboutie,
+  tableDeMaladresseDeFocalisation,
+  type FocusResult,
   type CastResult,
   type CritChoice,
   type MissileResult,
@@ -441,7 +451,7 @@ import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
 import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
-import { progresDeDissipation, progresDeRecharge } from './progresEtendu';
+import { progresDeDissipation, progresDeFocalisation, progresDeRecharge } from './progresEtendu';
 import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
 import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions } from '../engine/relations';
 import type { ShipRig } from '../engine/combat';
@@ -529,7 +539,7 @@ import { consumeActiveFlag, hasActiveFlag } from '../engine/activeFlags';
 function critRollTwiceFor(c: Combatant | undefined | null, cat: Catalogue): boolean {
   return !!c && (hasActiveFlag(c, 'critRollTwice') || hasCritRollTwiceTalent(c, cat));
 }
-import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironmentBonus } from '../engine/domainAttributes';
+import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironmentBonus, domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { decayZones, discTiles, wallTiles, clampZoneTiles, resolveZoneMeters, casesDeLaZdE, casesCouvrent, type BattleZone } from './monde/zones';
 import { carryOverState, entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
@@ -6180,6 +6190,21 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
   set({ pendingAttack: { ...pa, result: r.res, victimId: r.victim?.id, weapon: r.weapon, distanceTiles, defenseEnv: r.defenseEnv } });
 }
 
+/** Le contexte du jet naturel d'Incantation `p` de `lanceur` sur `cible` : sa Difficulté, son modificateur (`castContextMods`
+ *  et Vents Tourbillonnants), le `ctx` dont le journal nomme les lignes, et sa résolution en Projectile (`missile`). Une ZdE
+ *  non posée n'a ni cible désignée (aucun ward individuel) ni Projectile : ses Dégâts se dérivent du même jet à la pose
+ *  (`evaluateMissile`). Lu par `lancerLIncantation` et le flux `incantation` (relance, dé saisi, Résilience, +1 DR).
+ *  LDB 43 l.145 ; LDB 48 l.157, l.690 ; LDB 40 l.40-42 ; LDB 46 l.179-190 ; LDB 47 l.28 ; CRB 024 l.58-63 */
+export function jetNaturelDIncantation(
+  s: Jeu, p: PendingCast, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue,
+): { difficulty: Difficulty; ward: number; ctx: ReturnType<typeof castContextMods>; missile: boolean } {
+  const zoneNonPosee = !!p.zone && !p.zone.center;
+  const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: zoneNonPosee }, cat);
+  const missile = p.missile && !zoneNonPosee;
+  const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
+  return { difficulty: missile ? 'intermediaire' : discreetPrayerDifficulty('intermediaire', discreet), ward: ctx.total + windsMagicModOf(s.battle), ctx, missile };
+}
+
 /** Test d'Incantation (verbe `lancer` du flux `incantation`, `FLOWS.incantation.onRoll`). */
 export function lancerLIncantation(get: Get, set: SetFn): void {
   const { pendingCast: pc } = get();
@@ -6188,26 +6213,12 @@ export function lancerLIncantation(get: Get, set: SetFn): void {
   const target = actorIn(get(), pc.targetId);
   const spell = effectiveSpellOf(pc, get().catalogue); // NI ×2 si lecture au grimoire (LDB 47 l.21)
   if (!caster || !target || !spell) return;
-  // ZONE non posée (flux « jet puis pose ») : pas de cible désignée au jet — pas de ward
-  // individuel (« N'écoutez point » protège une CIBLE), pas de résolution Projectile (les
-  // Dégâts par cible sont dérivés du même jet À LA POSE, evaluateMissile).
-  const unplacedZone = !!pc.zone && !pc.zone.center;
-  // Contexte du jet (Sorcière + Domaine + Environnement) : MÊME source que la relance
-  // (`FLOWS.incantation.reresolve`) et que l'aperçu (`previewCast`) — un seul calcul, trois lectures.
-  const ctx = castContextMods(get(), caster, target, spell, { skipWard: unplacedZone }, get().catalogue);
-  const sigmar = ctx.ward; // « N'écoutez point la Sorcière »
-  const aqshy = ctx.domain; // attribut d'Aqshy : +10/En flammes proche
-  const winds = windsMagicModOf(get().battle); // Vents Tourbillonnants (LDB 46 l.179-190, option)
-  const ward = ctx.total + winds;
-  // « Prêchez, ma sœur ! » (LDB 40 l.40-42, option `priere-conviction`) : une Prière murmurée
-  // (`pc.discreet`) subit une Difficulté d'un cran plus dure. Ne concerne QUE les Prières.
-  const discreet = !!pc.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', get().catalogue);
-  const difficulty = discreetPrayerDifficulty('intermediaire', discreet);
-  const res = pc.missile && !unplacedZone
+  const { difficulty, ward, ctx, missile } = jetNaturelDIncantation(get(), pc, caster, target, spell, get().catalogue);
+  const res = missile
     ? resolveMagicMissile(caster, target, spell, battleRng(), ward, seaMagicContext(get()), undefined, undefined, get().catalogue)
     : resolveCasting(caster, spell, battleRng(), difficulty, ward, seaMagicContext(get()), undefined, undefined, undefined, get().catalogue);
-  if (sigmar) get().ecrireAuJournal(ligneDeTexte(tr('cs.sigmarWard', { name: nomDe(caster) })));
-  if (aqshy) get().ecrireAuJournal(ligneDeTexte(tr('cs.aqshyBonus', { name: nomDe(caster), n: aqshy })));
+  if (ctx.ward) get().ecrireAuJournal(ligneDeTexte(tr('cs.sigmarWard', { name: nomDe(caster) })));
+  if (ctx.domain) get().ecrireAuJournal(ligneDeTexte(tr('cs.aqshyBonus', { name: nomDe(caster), n: ctx.domain })));
   // Lanceur conduit par le moteur : sa Surincantation se planifie (`aiOvercastPlan`). LDB 47 l.13-17 ; LDB 41 l.21-27 ; LDB 42 l.9-13
   // Lanceur CONDUIT PAR LE MOTEUR (IA, cadence auto) : il n'a pas de modale pour trancher son
   // Incantation Critique — sa politique (`defaultCritChoice`) est son CHOIX, et elle s'ÉCRIT ici
@@ -9725,6 +9736,8 @@ const RECHARGE_KIND = 'recharge';
 const DISSIPATION_KIND = 'dissipation';
 /** Le genre d'étape du Test d'entrée en Frénésie. LDB 21 l.31 */
 const FRENESIE_KIND = 'frenesie';
+/** Le genre d'étape d'un Round de Test étendu de Focalisation. LDB 46 l.128-132 */
+const FOCALISATION_KIND = 'focalisation';
 
 /** `c` a-t-il encore une Action à donner ce Round : son tour n'est pas passé, son Action n'est pas déjà due, et il n'est
  *  pas déjà engagé sur une coque. LDB 13 l.23 ; MDG 14 l.53 */
@@ -9879,6 +9892,69 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
   else lignes.push(ligneDeTexte(tr('cs.dispelProgress', { spell: libelle, total, ni: sort.ni })));
   set(touchActors(get()));
   return [...lignes, ...payerLesActions(get, set, step, String(step.meta?.lanceur), [], step.meta?.source)];
+}
+
+/** L'étape d'un Round de Test étendu de Focalisation de `spell` par `lanceur`, vers le NI du Sort sans sa réserve
+ *  (`niSansFocalisation`) : sa valeur (`focalisationValue`), les Vents Tourbillonnants, et au DR les modificateurs de
+ *  tout jet (`castTestDRModsInconditionnels`) et d'une réussite (`castTestDRModsSurReussite`). `undefined` sans la
+ *  Compétence. Lue par `focaliserLeSort` et le tour de l'IA. LDB 46 l.128-132, l.179-190 ; LDB 10 l.19 ; CRB 024 l.58-63 */
+export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellData): BuiltCascadeStep | undefined {
+  const s = get();
+  const cat = s.catalogue;
+  const skill = focalisationTestee(lanceur, spell);
+  if (!skill) return undefined;
+  const ni = niSansFocalisation(spell, lanceur, cat);
+  const ctx = { spell, sea: { atSea: seaMagicContext(s).atSea } };
+  const toujours = castTestDRModsInconditionnels(lanceur, 'focalisation', ctx, cat);
+  const nommees = [castPenaltyLine(lanceur, 'focalisation', undefined, cat), ventsAnnonces(s.battle, false)].filter((l): l is ModLine => l !== null);
+  return monoStep({
+    id: idDansLaSequence(get, FOCALISATION_KIND), kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire', actor: lanceur,
+    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + windsMagicModOf(s.battle), valeurEtrangere: true, dansLaValeur: nommees },
+    stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
+    bonusSlOnSuccess: castTestDRModsSurReussite(lanceur, 'focalisation', ctx, cat),
+    extendedDrTarget: ni,
+    meta: { sort: spell.id, source: entiteDAction('focalisation'), ...(toujours ? { modificateurDR: toujours } : {}) },
+    annulable: {},
+  }, cat);
+}
+
+/** Applique le Round de Focalisation jeté `step` : son DR (`drDuJetDeFocalisation`), cumulé à la réserve du lanceur
+ *  (`progresDeFocalisation`), la malepierre consumée et son influence, le contrecoup d'une Focalisation critique ou d'une
+ *  Maladresse, aucun sur un jet forcé, et l'Action du lanceur (`payerLesActions`). LDB 46 l.107-113, l.128-140, l.173 ;
+ *  VDM 02 l.139, l.145-149, l.163-165 ; MDG 02 l.186 ; LDB 17 l.68 */
+function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
+  const cat = get().catalogue;
+  const caster = garanti(actorIn(get(), step.actorId ?? ''), step.id, 'lanceur de la Focalisation');
+  const spell = garanti(entreeDe('spells', String(step.meta?.sort), cat), String(step.meta?.sort), 'Sort focalisé');
+  const ni = garanti(step.extendedDrTarget, step.id, 'NI du Sort focalisé');
+  const atSea = seaMagicContext(get()).atSea;
+  const { roll, success, sl } = step.result;
+  const { dr, malepierreConsumed } = drDuJetDeFocalisation(caster, spell, { success, sl }, atSea, cat);
+  const { isCritical, isFumble } = step.forcee ? { isCritical: false, isFumble: false } : critiqueEtMaladresseDeFocalisation({ roll, success, isDouble: isDoubleRoll(roll) }, spell, atSea, cat);
+  const res: FocusResult = { dr, success, isCritical, isFumble, roll, target: step.result.target, sl };
+  caster.focus = { spell: spell.id, dr: progresDeFocalisation(spell, res, caster, ni, cat).total };
+  const malepierreItem = malepierreConsumed ? malepierreItemOf(caster) : undefined;
+  consumeMalepierre(caster, malepierreConsumed, cat);
+  if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
+  const lignes: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res)];
+  const compUsed = (isCritical || isFumble) && useSpellComponent(caster, spell.id, lignes);
+  if (isCritical) {
+    caster.focus = { spell: spell.id, dr: focusCriticalDR(caster, caster.focus.dr, ni, cat) };
+    lignes.push(ligneDeTexte(tr('cs.focusCrit', { name: nomDe(caster), spell: spell.label })));
+    const seaMajeure = domainSeaFocusCritMiscastMajeure(spell, atSea, cat);
+    if (hasFocusHarmony(caster, cat)) {
+      if (seaMajeure) lignes.push(...applyMiscast(get, set, caster, 'mineure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
+      else lignes.push(ligneDeTexte(tr('cs.focusHarmonized')));
+    } else lignes.push(...applyMiscast(get, set, caster, seaMajeure ? 'majeure' : 'mineure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
+  }
+  // LDB 46 l.130, l.136
+  if (caster.focus.dr >= ni) caster.focus = { ...caster.focus, roundsLeft: roundsDeReserveAboutie() };
+  lignes.push(ligneDeTexte(caster.focus.dr >= ni ? tr('cs.focusEnough', { name: nomDe(caster), spell: spell.label }) : tr('cs.focusProgress', { dr: caster.focus.dr, ni })));
+  // LDB 46 l.140 ; VDM 02 l.149
+  if (isFumble) lignes.push(...applyMiscast(get, set, caster, tableDeMaladresseDeFocalisation(cat), { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
+  const enCombat = get().battle;
+  if (enCombat) set({ battle: { ...enCombat, reserveTenue: true } }); // VDM 02 l.139
+  return [...lignes, ...payerLesActions(get, set, step, caster.id, [], step.meta?.source)];
 }
 
 /** L'étape du Test de Force Mentale d'entrée en Frénésie de `porteur`, à la Difficulté de `frenesie-difficulte`. Lue par
@@ -10607,11 +10683,13 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       return;
     }
     case 'focalisation': {
-      // Focalisation (LDB 46) : on ouvre la modale comme le joueur ; en Auto le driver résout
-      // jetLancer('focalisation')→jetValider('focalisation') (qui reprend le tour via aiDriven, cf. jetValider('focalisation')). Calqué sur reload.
+      // L'étape de `focaliserLeSort`, par l'ouvreur unique : jetée sur place sans siège, sinon sa fenêtre, dont la
+      // clôture reprend le tour. LDB 46 l.128-132
       if (!canAct) return advanceTurn(get, set);
-      get().focaliserLeSort(enemy.id, action.spell);
-      if (!get().pendingFocus) advanceTurn(get, set);
+      const sort = entreeDe('spells', action.spell, get().catalogue);
+      const step = sort && etapeDeFocalisation(get, enemy, sort);
+      if (!step) return advanceTurn(get, set);
+      if (ouvrirLEtape(get, set, step, tr('fenetre.focalisation'))) armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
       return;
     }
     case 'tir':
@@ -10688,7 +10766,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', 'distraire', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, 'liberation', 'distraire', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10701,6 +10779,7 @@ export const TABLES = {
     [RECHARGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaRecharge(get, set, { ...step, result: step.result }) } : {}),
     [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
     [FRENESIE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFrenesie(get, set, { ...step, result: step.result }) } : {}),
+    [FOCALISATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFocalisation(get, set, { ...step, result: step.result }) } : {}),
     // L'État `meta.etat` retiré (`appliquerLaRecuperation`) au verdict du DR requis (`auDRRequis`) et aux DR nets de
     // l'opposition (`oppositionDeLEtape`), puis l'Action du porteur (`payerLesActions`). LDB 16 l.66, l.84 ; ZI 02 l.176
     liberation: (get, set, step) => {

@@ -860,8 +860,8 @@ export function resolveCasting(
   spell: SpellLike,
   rng: RNG,
   difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
-  /** Modificateur ponctuel au Test, calculé par l'ÉTAT qui connaît la géométrie (ex.
-   *  « N'écoutez point la Sorcière », LDB 42 : −20 si le Sort cible la zone du prêtre). */
+  /** Modificateur ponctuel au Test, calculé par l'ÉTAT qui connaît la géométrie :
+   *  LDB 43 l.145. */
   extraMod = 0,
   /** Magie des mers (MDG 02 l.178-186) : contexte navigation + vent, fourni par l'appelant. */
   sea: { atSea?: boolean; wind?: string | null } = {},
@@ -1416,12 +1416,9 @@ export function issueDuJetDIncantation(sort: SpellLike, res: CastResult, cat: Ca
 }
 
 /** L'entrée du journal d'un Round de Focalisation de `sort` par `lanceur`, son issue dérivée du résultat `res` : une
- *  réussite, forcée ou non, à son DR ; un échec sans cible, le refus sans la Compétence. LDB 46 l.128-132 */
+ *  réussite, forcée ou non, à son DR ; sinon un échec. LDB 46 l.128-132 */
 export function entreeDeFocalisation(lanceur: Combatant, sort: SortNomme, res: FocusResult): Extract<EntreeDuJournal, { sorte: 'focalisation' }> {
-  const spec = focusSpecOf(sort);
-  const issue: IssueDeLaFocalisation = res.success ? { id: 'reussie', dr: res.dr }
-    : res.target == null ? { id: 'nonMaitrisee', competence: { skill: { id: 'focalisation', ...(spec ? { spec } : {}) } } }
-      : { id: 'echec' };
+  const issue: IssueDeLaFocalisation = res.success ? { id: 'reussie', dr: res.dr } : { id: 'echec' };
   return { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: sort.id }, issue };
 }
 
