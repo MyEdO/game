@@ -17,6 +17,7 @@ import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
+import { jouerPourLIA } from './cascade';
 import { avanceEtapeCascade } from './cascade.testkit';
 
 const TALENT = 'battement-de-la-fixture';
@@ -200,6 +201,36 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
     banc.jusquA((st) => !!st.pendingAttack);
     expect(banc.getState().pendingAttack).toMatchObject({ attackerId: 'h', targetId: 'e' });
     expect(journal()).toMatch(/surmonte sa honte/);
+  });
+
+  it('la Charge garde le cavalier choisi après la Peur puis après la Protection', () => {
+    bataille(
+      heros({ psychState: [{ type: 'peur', sourceId: 'c', indice: 1, calmeDR: 0 }] }),
+      ennemi('m', 5, { riderId: 'c' }),
+      ennemi('c', 5, { mountId: 'm', activeEffects: BENI }),
+    );
+    cliquerSurLeCombattant(banc.getState, 'm', { confirm: true, intentionId: 'charge' });
+    expect(banc.getState().pendingMountTarget).toMatchObject({ riderId: 'c', mountId: 'm' });
+    banc.getState().fenetreChoisir('cibleDeMonture', 'cible', 'c');
+    expect(etape('approche')).toMatchObject({ meta: { adversaire: 'c' } });
+    jeter(5);
+    banc.jusquA((st) => !!st.pendingMountTarget || !!etape('protection'));
+    expect(banc.getState().pendingMountTarget).toBeNull();
+    expect(etape('protection')).toMatchObject({ meta: { adversaire: 'c' } });
+    jeter(5);
+    banc.jusquA((st) => !!st.pendingMountTarget || !!st.pendingAttack);
+    expect(banc.getState().pendingMountTarget).toBeNull();
+    expect(banc.getState().pendingAttack).toMatchObject({ targetId: 'c', fromCharge: true });
+  });
+
+  it('le pilote IA reprend son attaque après la Protection sans nouvelle décision', () => {
+    bataille(ennemi('e', 3), heros({ activeEffects: BENI }));
+    deDeCombat(5);
+    jouerPourLIA(banc.getState, 'e', () => cliquerSurLeCombattant(banc.getState, 'h', { confirm: true }));
+    expect(journal()).toMatch(/surmonte sa honte/);
+    // Le pilote joue aussi le jet d’attaque. Seule la défense du héros doit attendre.
+    banc.jusquA((st) => !!st.pendingDefense);
+    expect(banc.getState().pendingDefense, journal()).toMatchObject({ attackerId: 'e', defenderId: 'h' });
   });
 
   it('Charge armée vers la cible bénie, Test réussi : la Charge a lieu', () => {

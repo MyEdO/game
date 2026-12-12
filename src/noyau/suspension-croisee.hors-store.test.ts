@@ -1,4 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { resolveStake } from '../data';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene, type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
@@ -157,11 +158,23 @@ describe('exploration : chaque tombant déclare SA hauteur', () => {
     expect(chutes.get(B), 'B a sauté').toBe(4);
   });
 
+  it('deux tentants à des hauteurs différentes lisent chacun leur hauteur avant la réduction par les DR', () => {
+    g().franchirLArete(rue);
+    avanceEtapeCascade(g, undefined, () => 'suspendreTenter');
+    avanceEtapeCascade(g, undefined, () => 'tenter');
+    const annonce = resolveStake(courante().stake!).text;
+    expect(annonce).toContain(t('eff.chuteDeLaCible', { name: 'A', m: 2 }));
+    expect(annonce).toContain(t('eff.chuteDeLaCible', { name: 'B', m: 4 }));
+    avanceEtapeCascade(g, (_e, rangee) => rangee ? rangee.target - 10 : undefined);
+    expect(drainerChutes()).toEqual(new Map([[A, 1], [B, 3]]));
+  });
+
   it('se suspendre PUIS tenter : le Test réduit la hauteur de suspension (LDB 15 l.82)', () => {
     g().franchirLArete(rue);
     avanceEtapeCascade(g, undefined, () => 'suspendreTenter');
     avanceEtapeCascade(g, undefined, () => 'sauter');
     expect(courante()).toMatchObject({ kind: 'chute-volontaire', actorId: A });
+    expect(courante().stake).toMatchObject({ key: { kind: 'chute-test' }, values: { metres: 2 } });
     const cible = courante().participants!.find((x) => x.id === A)!.target!;
     avanceEtapeCascade(g, (_e, rangee) => (rangee ? cible - 10 : undefined));
     const chutes = drainerChutes();

@@ -10355,6 +10355,18 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
   return [...lignes, ...payerLesActions(get, set, [caster.id, ...participantsDuJet(step)], step.meta?.source)];
 }
 
+// Le pilote ne survit pas à la fermeture de l’étape. Au rejeu, retrouver celui du porteur
+// pour que le clic passe les mêmes contrôles et ouvre ses fenêtres au bon siège.
+function reprendreLeClic(get: Get, acteurId: string, clic: () => void): void {
+  chainStep(get, () => {
+    const s = get();
+    const acteur = inBattleId(s.battle, acteurId);
+    if (!acteur) return;
+    if (aiDriven(s, acteur)) jouerPourLIA(get, acteurId, clic);
+    else withActingSeat(siegeDe(s, acteurId), clic);
+  });
+}
+
 /** Applique le Test d'approche jeté `step` : son verdict au journal, `battle.fearGate`, et sur une réussite le geste
  *  retenu (`retenuParLaPeur`) rejoué par son clic, au siège du porteur, une fois l'étape close (`chainStep`). LDB 21 l.27 */
 function appliquerLApproche(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
@@ -10371,10 +10383,11 @@ function appliquerLApproche(get: Get, set: SetFn, step: CascadeStep & { result: 
   if (ok) {
     const { adversaire, intentionId, x, y, z } = step.meta ?? {};
     const opts = { confirm: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
-    chainStep(get, () => withActingSeat(siegeDe(get(), porteur.id), () => {
-      if (typeof adversaire === 'string') get().cliquerLeCombattant(adversaire, opts);
+    reprendreLeClic(get, porteur.id, () => {
+      // La cible du couple monté a déjà été choisie avant le Test de Peur.
+      if (typeof adversaire === 'string') get().cliquerLeCombattant(adversaire, { ...opts, skipMountChoice: true });
       else get().cliquerLaCaseDuCombat({ x: Number(x), y: Number(y), ...(z != null ? { z: Number(z) } : {}) }, opts);
-    }));
+    });
   }
   return lignes;
 }
@@ -11337,8 +11350,8 @@ export const TABLES = {
       const ok = step.result.success;
       const ligne = ligneDeTexte(tr(ok ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attaquant), foe: nomDe(cible) }));
       const intentionId = step.meta?.intentionId;
-      const opts = { confirm: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
-      if (ok) chainStep(get, () => withActingSeat(siegeDe(get(), attaquant.id), () => get().cliquerLeCombattant(cible.id, opts)));
+      const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
+      if (ok) reprendreLeClic(get, attaquant.id, () => get().cliquerLeCombattant(cible.id, opts));
       return { applique: [ligne] };
     },
     // `resolveManeuver` au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé, puis l'Attaque gratuite comptée

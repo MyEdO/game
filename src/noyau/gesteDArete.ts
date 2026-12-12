@@ -258,11 +258,21 @@ function suiteDeLaChute(get: Get, chute: ChuteVolontaire): ((index: number) => B
   const tentants = chute.tombants.filter((d) => d.tenter === true);
   if (!tentants.length) return null;
   const test = testDeRegle('chute', 'tenter', s.catalogue);
+  // La suspension est individuelle (EDO 01 l.231), même si tous jettent dans la même bande.
+  const sauteurs = tentants.map((d) => ({
+    actor: garanti(porteurParId(s, d.id), d.id, 'tombant'),
+    metres: metresRetenus(chute, d),
+  }));
+  const stake = sauteurs.every((p) => p.metres === sauteurs[0].metres)
+    ? flowStakeRef('chute-test', { values: { metres: sauteurs[0].metres } })
+    : flowStakeRef('chute-test-groupe', { values: {
+      hauteurs: sauteurs.map(({ actor, metres }) => t('eff.chuteDeLaCible', { name: nomDe(actor), m: metres })).join(' '),
+    } });
   return (index) => buildBand(get, {
     id: `${CHUTE_VOLONTAIRE_KIND}-${chute.initiateurId}-${index}`, kind: CHUTE_VOLONTAIRE_KIND, label: dataLabel(test.label),
     difficulty: test.difficulty,
-    porteurs: tentants.map((d) => ({ actor: garanti(porteurParId(s, d.id), d.id, 'tombant'), ligne: { test } })),
-    stake: flowStakeRef('chute-test', { values: { metres: Math.max(...tentants.map((d) => metresRetenus(chute, d))) } }),
+    porteurs: sauteurs.map(({ actor }) => ({ actor, ligne: { test } })),
+    stake,
     meta: { chute },
   });
 }
