@@ -76,7 +76,7 @@ export const offreFermee = configurer(services.offreFermee);
 export const carteDeRoute = configurer(services.carteDeRoute);
 type Enseigne = Omit<Places<Options<typeof services.enseigneDeService>, 'ameliorer'>, 'apercu'> & { apercu: Paliers };
 export const enseigneDeService = configurer((o: Enseigne) =>
-  services.enseigneDeService({ ...o, ameliorer: rendre(o.ameliorer), apercu: o.apercu[dessin]() }));
+  services.enseigneDeService({ ...o, ameliorer: o.ameliorer && rendre(o.ameliorer), apercu: o.apercu[dessin]() }));
 export const carteDeService = configurer((o: Omit<Options<typeof services.carteDeService>, 'gestes'> & { gestes?: Piece[] }) =>
   services.carteDeService({ ...o, gestes: o.gestes?.map(rendre) }));
 type Recrue = Options<typeof services.carteDeRecrue>;
@@ -102,7 +102,7 @@ function pageDeService(p: PageDeService): services.PageDeService {
   switch (p.type) {
     case 'cartes': return { ...p, cartes: p.cartes.map(rendre) };
     case 'equipement': return { ...p, porteur: rendre(p.porteur), emplacements: p.emplacements.map(rendre), offres: p.offres.map(rendre), vide: rendre(p.vide) };
-    case 'soins': return { type: p.type, porteur: rendre(p.porteur) + rendre(p.etats) + rendre(p.sequelles), sejours: rendre(p.sejours), soins: p.soins.map(rendre), remedes: rendre(p.remedes) };
+    case 'soins': return { type: p.type, porteur: rendre(p.porteur) + rendre(p.etats) + rendre(p.sequelles), sejours: p.sejours && rendre(p.sejours), soins: p.soins.map(rendre), remedes: rendre(p.remedes) };
     case 'progression': return { ...p, progression: rendre(p.progression) };
     case 'chronique': return p;
     case 'depart': return { ...p, groupe: p.groupe.map((h) => ({ ...h, tete: rendre(h.tete), sac: rendre(h.sac), provisions: rendre(h.provisions) })) };
@@ -126,10 +126,10 @@ type Formation = Pick<Progression, 'carriere' | 'pxDisponibles'> & {
   talents: Acquisition[];
   sorts?: { titre: string; liste: Acquisition[] | string };
 };
-const points = (x: Augmentations) => ({ ...x, achat: rendre(x.achat) });
+const points = (x: Augmentations) => ({ ...x, achat: x.achat && rendre(x.achat) });
 const carac = (c: CaracDAventure) => ({ ...c, augmentations: c.augmentations && points(c.augmentations) });
 const competence = (c: CompetenceDAventure) => ({ ...c, augmentations: points(c.augmentations) });
-const acquisition = (a: Acquisition) => ({ ...a, achat: rendre(a.achat) });
+const acquisition = (a: Acquisition) => ({ ...a, achat: a.achat && rendre(a.achat) });
 export const progressionDAventure = configurer((p: Formation) => fiche.progressionDAventure({
   ...p, porteur: rendre(p.porteur),
   suivant: typeof p.suivant === 'string' ? p.suivant : { ...p.suivant, achat: rendre(p.suivant.achat) },

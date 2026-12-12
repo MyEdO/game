@@ -19,6 +19,8 @@ it('le relais annonce une seule chambre, avec repas inclus et sans action, même
     for (const [palier, titre] of ['Chambre piètre', 'Chambre normale', 'Chambre de grande qualité'].entries()) {
       poserLeNiveau(e, 'relais', palier);
       page.innerHTML = rendre(panneauDeService({ e, client: null, emplacement: 'main', dest: null, choix: new Set(), congediement: null }, 'relais').cadre);
+      const relais = J.ETABLISSEMENTS.find((b) => b.id === 'relais')!;
+      expect(page.textContent?.includes('Achevé')).toBe(palier === J.paliersDe(e, relais).length - 1);
       const chambres = page.querySelectorAll('.carte-service.soin');
       expect(chambres).toHaveLength(1);
       expect(chambres[0].querySelector('.nom-propre')?.textContent).toBe(titre);
@@ -54,6 +56,7 @@ describe('l’hospice dit avant le clic ce qu’il refuse', () => {
 
   it('la bourse suffit : « Soigner la déchirure » s’ouvre et annonce le Test de Guérison des sœurs', () => {
     const { cadre, dechirure } = hospice(20);
+    expect(cadre).not.toContain('À l’hospice');
     expect(dechirure).not.toMatch(/\sdisabled[\s>]/);
     expect(cadre).toContain(`Test de Guérison des sœurs (${J.SOEUR_DE_L_HOSPICE.guerison})`);
   });
