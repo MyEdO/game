@@ -2,7 +2,8 @@
  * Les REFUS ÉLÉMENTAIRES du tour, purs : chacun rend `null` (ouvert) ou sa raison. Les gates du registre
  * (`actionRegistry.ts`) et les verdicts de geste (`refusDeCourse`, `combat/desengagement.ts`) les composent :
  * chaque condition n'a qu'un site. Purs, ils ne lisent que l'acteur, son combat et sa scène ; imports du noyau :
- * `mount.ts` (`mountMovement`), `combat/surnombre.ts` (`bouclierDuBinome`).
+ * `mount.ts` (`mountMovement`, `isControlledMount`), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
+ * (`bouclierDuBinome`).
  */
 import type { Combatant } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -12,11 +13,11 @@ import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { canTakeAction, conditionGating, isActionLocked } from '../engine/conditions';
 import { hasNoRun } from '../engine/traits/dispatch';
-import { bouclierDuBinome } from './combat/surnombre';
+import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
-import { isEngaged } from '../engine/engagement';
 import { prayerForActionBy } from '../engine/magic';
-import { mountMovement } from './mount';
+import { isControlledMount, mountMovement } from './mount';
+import { inBattleId } from './monde/combatants';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 
@@ -78,14 +79,22 @@ export function refusCoque(c: Combatant): string | null {
   return isVehicle(c) ? t('agate.hullHasNoBody') : null;
 }
 
-/** Le porteur est déjà Engagé (LDB 15 l.43-49). */
+/** Le porteur ou l'autre corps de son couple est déjà Engagé (`adversairesEngages`). LDB 15 l.43-49 ; CRB 035 l.45-51 */
 export function refusEngage(roster: readonly Combatant[], c: Combatant): string | null {
-  return isEngaged(c, roster) ? t('agate.alreadyEngaged') : null;
+  return adversairesEngages({ active: c, battle: { combatants: roster } }).length ? t('agate.alreadyEngaged') : null;
 }
 
-/** Aucun Mouvement à dépenser ce Tour (`mountMovement`, celui de la monture si cavalier). */
+/** Aucun Mouvement à dépenser ce Tour (`mountMovement`, celui de la monture si cavalier), ou la monture l'emporte
+ *  (`refusDeLaMontureEmportee`). */
 export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: Combatant): string | null {
-  return mountMovement(battle, c, sceneMetresPerTile(scene)) <= 0 ? t('agate.cannotMove') : null;
+  return mountMovement(battle, c, sceneMetresPerTile(scene)) <= 0 ? t('agate.cannotMove') : refusDeLaMontureEmportee(battle, c);
+}
+
+/** La monture du cavalier `c`, qui joue son propre tour (`isControlledMount`), est sous un État qui lui impose de fuir
+ *  (`isActionLocked`) : le cavalier ne mène pas le couple. CRB 032 l.55 ; CRB 042 l.67 ; #6793 */
+export function refusDeLaMontureEmportee(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+  const monture = inBattleId(battle, c.mountId);
+  return monture && !isControlledMount(monture, cat) && isActionLocked(monture, cat) ? t('agate.montureEmportee', { name: nomDe(c) }) : null;
 }
 
 /** Le Mouvement du Tour est déjà entamé. */

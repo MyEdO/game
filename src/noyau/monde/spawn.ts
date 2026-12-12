@@ -45,6 +45,8 @@ import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops';
 import { type Scene, heightAt, tileAt } from './scene';
 import { porteParLaScene } from './footprint';
+import { corpsDuCouple } from './combatants';
+import type { BattleState } from '../etat';
 import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-scenes/scene';
 import { terrainAbsent } from './terrain';
 import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
@@ -126,6 +128,12 @@ export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?:
   if (scene && estPoseParSesPonts(scene, c.id, cat)) c.surSesPonts = true;
   else if (c.surSesPonts) delete c.surSesPonts;
   return pose.x === p.x && pose.y === p.y && z === (p.z ?? 0);
+}
+
+/** Pose `c` sur `p` (`placeCombatant`) et l'autre corps de son couple avec lui (`corpsDuCouple`) ; rend la pose de
+ *  `c`. LDB 14 l.179 */
+export function placerLeCouple(battle: Pick<BattleState, 'combatants'> | null, scene: Scene | null | undefined, c: Combatant, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return corpsDuCouple(battle, c).map((corps) => placeCombatant(corps, scene, p, cat))[0];
 }
 
 /** Terrain de la case, tolérant une scène absente : PAS de scène = pas de tuile, donc le terrain que le
