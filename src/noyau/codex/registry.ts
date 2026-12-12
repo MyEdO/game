@@ -817,7 +817,7 @@ function libelleDeJet({ test }: FlowTestNode, cat: Catalogue): string {
 }
 
 /** LDB 18 l.53 ; AA 07 l.32, l.40, l.79. */
-function critEntryItem(e: EntreeDuDataset<'criticalsTete'>, de: DeDeTable, cat: Catalogue): CodexItem {
+function critEntryItem(e: EntreeDuDataset<'criticalsTete'>, de: DeDeTable, jeu: JeuDeCritique, cat: Catalogue): CodexItem {
   const jet = e.test;
   const amputation = e.amputation?.flow;
   const jetsAmp = noeudsDeTest(amputation);
@@ -825,7 +825,7 @@ function critEntryItem(e: EntreeDuDataset<'criticalsTete'>, de: DeDeTable, cat: 
     sub: bandeAuDe(de, e.min, e.max),
     meta: facts(
       e.lethal ? fact(tr('codex.fiche.letal'), tr('codex.fiche.oui')) : null,
-      !e.lethal && !(e.ops ?? []).some((o) => o.op === 'wounds') ? fact(tr('codex.fiche.type'), tr('codex.fiche.trivialeT')) : null,
+      jeu !== 'crb' && !e.lethal && !(e.ops ?? []).some((o) => o.op === 'wounds') ? fact(tr('codex.fiche.type'), tr('codex.fiche.trivialeT')) : null,
       jet ? fact(tr('codex.fiche.jet'), libelleDeJet(jet, cat)) : null,
       jetsAmp.length ? fact(jetsAmp.length > 1 ? tr('codex.fiche.jetsDAmputation') : tr('codex.fiche.jetDAmputation'), jetsAmp.map((noeud) => libelleDeJet(noeud, cat)).join(' puis ')) : null,
       e.amputation?.timing === 'postEncounter' ? fact(tr('codex.fiche.quand'), tr('codex.fiche.uneFoisLaRencontreTerminee')) : null,
@@ -853,12 +853,12 @@ function critEntryItem(e: EntreeDuDataset<'criticalsTete'>, de: DeDeTable, cat: 
 }
 
 function fichesDeCritiques(
-  cle: Extract<CleCodex, `criticals${string}` | `aaCriticals${string}`>, jeu: JeuDeCritique, table: CritTableKey, cat: Catalogue,
+  cle: Extract<CleCodex, `criticals${string}` | `aaCriticals${string}` | `crbCriticals${string}`>, jeu: JeuDeCritique, table: CritTableKey, cat: Catalogue,
 ): CodexItem[] {
   const entrees = collectionDuCatalogue(cle, cat);
   if (!entrees.length) return [];
   const de = critiqueDie(jeu, table, cat);
-  return entrees.map((e) => critEntryItem(e, de, cat));
+  return entrees.map((e) => critEntryItem(e, de, jeu, cat));
 }
 
 /** Item Codex d'une rangée de table de voyage : sa bande au dé `de` de sa table, et son texte. EDOC 07 l.150-174,
@@ -2482,6 +2482,22 @@ const CODEX_SPECS = {
   aaCriticalsJambe: {
     label: 'codex.fiche.critiquesJambeApprocheAlternative', group: 'effets', cluster: 'codex.fiche.blessuresCritiques', sourceRef: 'AA',
     build: (_bibliotheque, cat) => fichesDeCritiques('aaCriticalsJambe', 'aa', 'jambe', cat),
+  },
+  crbCriticalsTete: {
+    label: 'codex.fiche.critiquesTeteCrb', group: 'effets', cluster: 'codex.fiche.blessuresCritiques', sourceRef: 'CRB 038',
+    build: (_bibliotheque, cat) => fichesDeCritiques('crbCriticalsTete', 'crb', 'tete', cat),
+  },
+  crbCriticalsBras: {
+    label: 'codex.fiche.critiquesBrasCrb', group: 'effets', cluster: 'codex.fiche.blessuresCritiques', sourceRef: 'CRB 038',
+    build: (_bibliotheque, cat) => fichesDeCritiques('crbCriticalsBras', 'crb', 'bras', cat),
+  },
+  crbCriticalsCorps: {
+    label: 'codex.fiche.critiquesCorpsCrb', group: 'effets', cluster: 'codex.fiche.blessuresCritiques', sourceRef: 'CRB 038',
+    build: (_bibliotheque, cat) => fichesDeCritiques('crbCriticalsCorps', 'crb', 'corps', cat),
+  },
+  crbCriticalsJambe: {
+    label: 'codex.fiche.critiquesJambeCrb', group: 'effets', cluster: 'codex.fiche.blessuresCritiques', sourceRef: 'CRB 038',
+    build: (_bibliotheque, cat) => fichesDeCritiques('crbCriticalsJambe', 'crb', 'jambe', cat),
   },
   incidentsMonture: {
     label: 'codex.fiche.incidentsDeMonte', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',

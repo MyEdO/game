@@ -8,6 +8,7 @@
  * `netOwnership.jetFigeRevele` sur `JET_FIGE` gouverne les faits du dé figé et de l'opposition (#990).
  */
 import type { Jeu } from './etat';
+import { drDuSoin } from './drDuSoin';
 import { bandageSeul, type TestDeSoin } from '../engine/healing';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
@@ -693,7 +694,7 @@ const estEtendue = (step: CascadeStep): boolean => step.extendedDrTarget != null
 
 function sorteDe(flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null): SorteDeJet {
   if (oppose) return 'oppose';
-  if (flux === 'testEtendu' || flux === 'chirurgie') return 'etendu';
+  if (flux === 'testEtendu') return 'etendu';
   if (lignes.every((l) => l.genre === 'de')) return 'de';
   if (lignes.every((l) => l.genre === 'table')) return 'table';
   return lignes.length > 1 ? 'multiple' : 'simple';
@@ -895,11 +896,13 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   soins: (s, cat) => {
     const p = s.pendingHeal;
     if (p && bandageSeul(p.test, cat, p.roll)) return vue('soins', [ligne(p.healerId, libelleDuSoin(p.test, cat), null, null, {}, cat)]);
-    return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
+    return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { roll: p.roll, target: p.target, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)]);
   },
   chirurgie: (s, cat) => {
     const p = s.pendingSurgery;
-    return p && vue('chirurgie', [ligneFixe(p.healerId, 'guerison', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
+    return p && vue('chirurgie', [ligneFixe(p.healerId, p.test ?? 'guerison', p.roll != null
+      ? { roll: p.roll, target: p.target, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)],
+    null, undefined, p.drCible == null ? 'simple' : 'etendu');
   },
   corruption: (s, cat) => {
     const p = s.pendingCorruption;

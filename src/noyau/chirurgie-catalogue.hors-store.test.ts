@@ -1,12 +1,15 @@
-import { expect, it } from 'vitest';
-import { regle } from '../data/schemas/catalogue/catalogue';
+import { describe, expect, it } from 'vitest';
+import { composer, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { issue } from '../engine/tests.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { fixtureText } from '../i18n/fixtureText';
-import type { MedicNpc } from './acteDeSoin';
-import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
+import { reglageDuChoixDeFenetre } from './choixDeFenetre';
+import { jetsEnVue } from './jetsEnVue';
+import { refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { ouvrirLeMedecin } from './medicFlow';
 
@@ -64,4 +67,118 @@ it('arme et paie la Chirurgie selon le catalogue de sa partie', () => {
   expect(toBrass(partyMoneyTotal(bancCible.getState))).toBe(soldeB);
   expect(bancCible.getState().pendingSurgery).toBeNull();
   expect(bancCible.getState().medic?.surgery).toBeUndefined();
+});
+
+// CRB 021 l.680 ; CRB 038 l.17+19+27+88
+function operationDuCoeur({ talent = true, animal = false, aa = false, soinUtilise = true, deuxPlaies = false } = {}) {
+  const cat = catalogueDuJeu5e();
+  const catalogue = aa ? composer(livreDe(cat), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } }) : cat;
+  const banc = ouvrirLeBanc({ catalogue });
+  const doc = combattantDeTest({
+    id: 'doc', kind: 'heros', talents: talent ? [{ talentId: 'chirurgie', times: 1 }] : [],
+    skills: [{ id: 'guerison', advances: 20, characteristic: 'intelligence' },
+      { id: 'soin-aux-animaux', advances: 10, characteristic: 'intelligence' }],
+  });
+  const patient = combattantDeTest({
+    id: 'patient', kind: 'heros', wounds: blessuresDeBase(12, 2), soinRencontreUtilise: soinUtilise,
+    ...(animal ? { groups: ['bete'], traits: [{ id: 'bestial' }] } : {}),
+    traumas: [{ uid: 'plaie-1', label: 'Lésion', location: 'brasG', needsSurgery: true },
+      ...(deuxPlaies ? [{ uid: 'plaie-2', label: 'Autre lésion', location: 'brasG' as const, needsSurgery: true }] : [])],
+  });
+  banc.setState({ mode: 'exploration', battle: null, party: [doc, patient], medic: { patientId: patient.id } });
+  if (talent) {
+    banc.getState().jetRegler('soins', 'mode', 'chirurgie');
+    banc.getState().jetLancer('soins');
+    expect(banc.getState().pendingSurgery?.ligne.difficulty).toBe('intermediaire');
+    expect(banc.getState().pendingSurgery?.drCible).toBeUndefined();
+    expect(banc.getState().medic?.surgery?.stake).toMatchObject({ key: { kind: 'chirurgie-simple' } });
+    expect(jetsEnVue(banc.getState())).toContainEqual(expect.objectContaining({ flux: 'chirurgie', sorte: 'simple' }));
+  }
+  function valider(roll: number, success: boolean) {
+    const ps = banc.getState().pendingSurgery!;
+    banc.setState({ pendingSurgery: { ...ps, roll, ...issue(success ? 0 : -3, success) } });
+    banc.getState().jetValider('chirurgie');
+    expect(banc.getState().pendingSurgery).toBeNull();
+    expect(banc.getState().medic?.surgery).toBeUndefined();
+    expect(banc.getState().pendingCascade).toBeNull();
+    return banc.getState().party[1];
+  }
+  return { banc, valider };
+}
+
+it('sans le Talent, la Guérison seule ne permet pas d’opérer', () => {
+  const { banc } = operationDuCoeur({ talent: false });
+  expect(refusDeLActeALInfirmerie(banc.getState(), 'chirurgie')).not.toBeNull();
+});
+
+it('une réussite à zéro DR répare sans passe supplémentaire ni infection, même avec Aux Armes', () => {
+  for (const aa of [false, true]) {
+    const { valider } = operationDuCoeur({ aa, soinUtilise: false });
+    const patient = valider(49, true);
+    expect(patient.traumas).toEqual([]);
+    expect(patient.conditions).toEqual([]);
+    expect(patient.wounds.current).toBe(2);
+    expect(patient.soinRencontreUtilise).toBeFalsy();
+  }
+});
+
+it('un échec laisse la plaie, seule la Maladresse coûte des PB sans rouvrir le soin de l’incident', () => {
+  for (const roll of [83, 88]) {
+    const { valider } = operationDuCoeur();
+    const patient = valider(roll, false);
+    expect(patient.traumas).toHaveLength(1);
+    expect(patient.conditions).toEqual([]);
+    expect(patient.wounds.current).toBe(roll === 88 ? 1 : 2);
+    expect(patient.soinRencontreUtilise).toBe(true);
+  }
+});
+
+it('le chirurgien emploie Soin aux animaux pour une bête', () => {
+  const { banc, valider } = operationDuCoeur({ animal: true });
+  expect(banc.getState().pendingSurgery?.test).toBe('soin-aux-animaux');
+  expect(valider(38, true).traumas).toEqual([]);
+});
+
+it('la chirurgie ne répare que la plaie choisie sur un même membre', () => {
+  const { banc, valider } = operationDuCoeur({ deuxPlaies: true });
+  const choix = reglageDuChoixDeFenetre(banc.getState(), 'infirmerie', 'plaie');
+  const seconde = choix.valeurs![1].valeur;
+  banc.getState().fenetreChoisir('infirmerie', 'plaie', String(seconde));
+  expect(banc.getState().medic!.surgery!.traumaUid).toBe(seconde);
+  expect(valider(49, true).traumas).toMatchObject([{ label: 'Lésion' }]);
+});
+
+// CRB 038 l.17+19+142+192+224+230+240 ; CRB 086 l.234
+describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.27 · %s', (test) => {
+  it.each(['fracture', 'dechirure', 'munition', 'reeducation'] as const)('le double raté blesse sans rouvrir le soin de l’incident en %s', (acte) => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    const doc = combattantDeTest({ id: 'doc', kind: 'heros', skills: [{ id: test, advances: 10, characteristic: 'intelligence' }] });
+    const patient = combattantDeTest({
+      ...(test === 'soin-aux-animaux' ? { groups: ['bete'], traits: [{ id: 'bestial' }] } : {}),
+      id: 'patient', kind: 'heros', wounds: blessuresDeBase(12, 2), soinRencontreUtilise: true,
+      conditions: acte === 'munition' ? [{ id: 'munition-logee', value: 1 }] : [],
+      traumas: acte === 'munition' ? [] : [{
+        uid: 'plaie-1', label: 'Lésion', location: 'brasG', crb: true,
+        ...(acte === 'reeducation' ? { drCible: 6 } : { kind: acte, severity: 'mineur' as const, recoveryDays: 33, recoveryTotal: 33 }),
+      }],
+    });
+    banc.setState({ mode: 'exploration', battle: null, party: [doc, patient] });
+    banc.getState().ouvrirLeMedecin(patient.id);
+    const mode = acte === 'fracture' || acte === 'dechirure' ? 'traumatisme' : acte;
+    banc.getState().jetRegler('soins', 'mode', mode);
+    expect(banc.getState().pendingHeal?.mode).toBe(mode);
+    expect(banc.getState().pendingHeal?.test).toBe(test);
+    const rate = { roll: 99, ...issue(-5, false) };
+    if (mode === 'reeducation') {
+      banc.getState().jetLancer('soins');
+      expect(banc.getState().pendingSurgery?.drCible).toBe(6);
+      expect(banc.getState().pendingSurgery?.test ?? 'guerison').toBe(test);
+      banc.setState({ pendingSurgery: { ...banc.getState().pendingSurgery!, ...rate } });
+      banc.getState().jetValider('chirurgie');
+    } else {
+      banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, ...rate } });
+      banc.getState().jetValider('soins');
+    }
+    expect(banc.getState().party[1]).toMatchObject({ wounds: { current: 1 }, soinRencontreUtilise: true });
+  });
 });

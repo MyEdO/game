@@ -1301,8 +1301,10 @@ export const TABLES = {
       // 2ᵉ Test du dessoûlage (l.485), influençable : le DR fixe la durée de la gueule de bois.
       return { applique: soberUpHangover(hero, get().gameTime, row.result!.sl).log.map((x) => ligneDeTexte(x)) };
     }),
-    'convalescence-fracture': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { applique: applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), String(row.meta?.traumaLabel ?? t('rf.fractureFallback'))).map((x) => ligneDeTexte(x)) };
+    'convalescence-fracture': bandeDeNuit((get, _set, _band, row, hero) => {
+      const applique: Applique = [];
+      const lignes = applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), String(row.meta?.traumaLabel ?? t('rf.fractureFallback')), get().catalogue, applique, row.meta?.crb === true ? true : undefined);
+      return { applique: [...applique, ...lignes.map((x) => ligneDeTexte(x))] };
     }),
     'maladie-test-quotidien': bandeDeNuit((get, _set, _band, row, hero) => {
       // Échec d'un Test de cycle quotidien → applique ses ops d'échec (`meta.opsEchec`), via applyOps. Couvre

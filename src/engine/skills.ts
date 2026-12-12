@@ -31,6 +31,7 @@ import {
   type EtatTestCtx,
 } from './conditions';
 import { agilityTestPenalty } from './encumbrance';
+import { sansEsquive } from './jambes';
 import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
@@ -256,6 +257,7 @@ export function deBaseParEffet(c: Pick<Combatant, 'activeEffects'>, skill: strin
  *  Contrat : Test ACTIF seulement ; un Test SUBI (LDB 16 l.74) ne le lit pas. Sans `skill` (Test de
  *  Caractéristique), seule la mise hors d'action compte. */
 export function peutTenter(c: Combatant, sujet: SujetDuJet = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (entreeDe('skills', sujet.skill?.id, cat)?.sollicitation === 'appuisIndispensables' && sansEsquive(c)) return false;
   return !isOutOfAction(c, cat) && (!sujet.skill || possesses(c, sujet.skill, cat));
 }
 

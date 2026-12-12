@@ -197,7 +197,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'aspersion' | 'asphyxie' | 'associe' | 'assures' | 'astrologie' | 'attaquant' | 'attaque' | 'attaques' | 'atteints' | 'attenuation' | 'attenue' | 'atout' | 'attitude' | 'attribut' | 'au' | 'auberge' | 'aura' | 'aucun' | 'aucune'
   | 'augmentee' | 'auto' | 'autour' | 'avance' | 'aux' | 'avant' | 'avantage' | 'aventure' | 'averti' | 'b' | 'baisser' | 'balayage' | 'bancaire' | 'bandages' | 'bande' | 'bannissement' | 'bas'
   | 'base' | 'bataille' | 'batiment' | 'battement' | 'batterie' | 'benediction' | 'beneficiaire' | 'bete' | 'bilan' | 'blessures' | 'bloquer' | 'bloque' | 'bois' | 'boisson'
-  | 'bonus' | 'bord' | 'bordee' | 'bornes' | 'bouclier' | 'bourse' | 'bras' | 'breche' | 'brisee' | 'briser' | 'butin' | 'cacher'
+  | 'bonus' | 'bord' | 'bordee' | 'bornes' | 'bouclier' | 'bourse' | 'bras' | 'breche' | 'brisee' | 'briser' | 'brut' | 'butin' | 'cacher'
   | 'cadre' | 'camera' | 'camp' | 'campagne' | 'campement' | 'camps' | 'canons' | 'capacite' | 'car' | 'caracteristique' | 'cargaison'
   | 'carriere' | 'carte' | 'cascade' | 'cases' | 'casse' | 'categorie' | 'cauchemar' | 'caudale' | 'chacun' | 'chaine' | 'chance' | 'change' | 'chanson'
   | 'chapitre' | 'charge' | 'charges' | 'chavirage' | 'chef' | 'chemin' | 'chercher' | 'chirurgie' | 'choisie' | 'choix' | 'chute'
@@ -259,7 +259,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'suspendre' | 'suspendu' | 'suspendue' | 'symptome' | 'systeme' | 'table' | 'tableau' | 'talent' | 'talents' | 'tapi' | 'tas' | 'taverne' | 'teleportation'
   | 'temporaire' | 'tenant' | 'tenir' | 'tentacules' | 'tenue' | 'terrain' | 'terre' | 'terreur' | 'test' | 'testeur' | 'tete' | 'tir' | 'tirage' | 'tire' | 'tireur' | 'toit'
   | 'tonneau' | 'touche' | 'tour' | 'tourbillon' | 'tous' | 'tout' | 'toutes' | 'trace' | 'train' | 'trait' | 'transformation' | 'travail' | 'traumatisme'
-  | 'tribut' | 'troc' | 'troquer' | 'trot' | 'trouve' | 'tuteur' | 'un' | 'unanime' | 'une' | 'unique' | 'usage' | 'usure' | 'utile' | 'vainqueurs' | 'validation' | 'valeur' | 'vapeur' | 'variable' | 'vdm' | 'vehicule' | 'vendre'
+  | 'tribut' | 'troc' | 'troquer' | 'trot' | 'trouve' | 'tuteur' | 'un' | 'unanime' | 'une' | 'unique' | 'unites' | 'usage' | 'usure' | 'utile' | 'vainqueurs' | 'validation' | 'valeur' | 'vapeur' | 'variable' | 'vdm' | 'vehicule' | 'vendre'
   | 'vendu' | 'vent' | 'vente' | 'victime' | 'victoire' | 'vider' | 'vie' | 'vin' | 'virage' | 'virement' | 'visee' | 'viser' | 'vision' | 'vivres' | 'voie' | 'vol'
   | 'volontaire' | 'volontaires' | 'vomi' | 'vote' | 'voyage' | 'vue' | 'zero' | 'zone';
 /** Une clé de libellé, ses segments joints par des tirets. */

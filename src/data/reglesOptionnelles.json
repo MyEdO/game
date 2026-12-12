@@ -268,6 +268,7 @@
   },
   {
     "id": "combat-deviation-critique",
+    "coeur": "4e",
     "type": "reglesOptionnelles",
     "label": "Déviation Critique",
     "ref": "LDB 63 l.30",
@@ -1607,6 +1608,7 @@
   },
   {
     "id": "chirurgie-dr-cible",
+    "coeur": "4e",
     "type": "reglesOptionnelles",
     "label": "Chirurgie : DR à cumuler",
     "ref": "LDB 10 l.184",

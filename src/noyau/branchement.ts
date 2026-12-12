@@ -8,9 +8,12 @@
  * Le moteur garde son contrat (`engine/conditions.ts`, « Absent ⇒ aucune réaction ») : c'est le noyau
  * qui garantit la pose, ici.
  */
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { setConditionGainedHook } from '../engine/conditions';
+import { sequellesDuTest } from '../engine/sequellesDuTest';
+import { effectiveSkillCharKey } from '../engine/skills';
+import { setConditionGainedHook, drDesTestsBruts, activeDRDuBras } from '../engine/conditions';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
@@ -67,15 +70,22 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   const s = get();
   const c = jet.porteur === null ? null : porteurParId(s, jet.porteur) ?? null;
   if (!c && !cible.sources.length) return undefined;
-  const cibleM = c ? sourcesDeMonture(s, c, s.catalogue).reduce(avecSource, cible) : cible;
+  const atteintes = c?.traumas?.some((t) => t.crb) || c?.activeEffects?.some((e) => e.testModHand && e.testModDR);
+  const effets = c && atteintes ? sequellesDuTest(c, entreeDe('skills', jet.teste.skill?.id, s.catalogue),
+    effectiveSkillCharKey(c, jet.teste, undefined, s.catalogue), cible.combat) : undefined;
+  const cibleM = c ? [...sourcesDeMonture(s, c, s.catalogue), ...(effets?.sources ?? [])].reduce(avecSource, cible) : cible;
   const sources = cibleM === cible ? {} : { sources: cibleM.sources };
   const activite = c ? activiteJetee(s, c.id) : undefined;
   const q: ReverseQuery = { ...jet.teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
+  if (effets?.echec) return { roll, dr: 0, solde: 0, echec: true, ...sources };
+  const bras = effets?.prise;
+  const dr = (c ? drDesTestsBruts(c, q) : 0) + (effets?.dr ?? 0)
+    + (c && (bras?.weaponHand || bras?.deuxMains) ? activeDRDuBras(c, bras) : 0);
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
-  if (!m) return cibleM === cible ? undefined : { roll, dr: 0, solde: 0, ...sources };
+  if (!m) return cibleM === cible && !dr ? undefined : { roll, dr: 0, sequelles: dr, solde: 0, ...sources };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
   if (c && consommes.size) set(ecrireActeur(get(), c.id, (x) => ({ ...x, activeEffects: (x.activeEffects ?? []).filter((_, i) => !consommes.has(i)) })));
-  return { roll: m.roll, dr: m.dr, solde: m.solde, ...sources };
+  return { roll: m.roll, dr: m.dr, sequelles: dr, solde: m.solde, ...sources };
 }
 
 /** Retire ce que `brancherLeJeu` a posé. */

@@ -328,6 +328,7 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
       'structures', 'vehicles', 'celestialHouses', 'groups', 'psychologies', 'seaShanties', 'crewRoles', 'crewTestTypes', 'navalTraits',
       'traumas', 'criticalsTete', 'criticalsBras', 'criticalsCorps', 'criticalsJambe',
       'aaCriticalsTete', 'aaCriticalsBras', 'aaCriticalsCorps', 'aaCriticalsJambe',
+      'crbCriticalsTete', 'crbCriticalsBras', 'crbCriticalsCorps', 'crbCriticalsJambe',
       'incidentsMonture', 'problemesVehicule', 'montures', 'tavernGames', 'obsessions', 'structureCriticals',
       'cargoes', 'riverPerils', 'crewMoraleFactors', 'crewMoraleBands', 'steamBreakdowns',
     ];

@@ -1,0 +1,102 @@
+/** CRB 038 l.218-246+254-302. La zone effectivement sollicitée et la phase de la
+ * convalescence déterminent les malus. Aucun libellé de fiche ne décide du Test. */
+import type { SkillData } from '../data';
+import type { CharKey, Combatant, LigneDeDR, LigneDeSource, Main, Trauma, Weapon } from './types';
+import type { PairedSense } from './ops';
+import { brasDeLaMain, mainDuBras } from './localisations';
+import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
+import { piedDuTest, sansEsquive } from './jambes';
+
+function sequelle(c: Combatant, atteinte: NonNullable<Trauma['atteinte']>): Trauma | undefined {
+  return c.traumas?.find((t) => t.crb && t.atteinte === atteinte && !prosthesisCancels(c, t, 'all'));
+}
+
+function source(t: Trauma, sens: LigneDeSource['sens'] = 'desavantage'): LigneDeSource {
+  return { label: t.label, famille: 'jet', cause: 'traumas/' + t.uid + '/' + sens, sens };
+}
+
+/** Deux organes perdus. Une surdité narrative n'est pas la perte des deux oreilles. CRB 038 l.264+268 */
+function perteDouble(c: Combatant, atteinte: 'yeux' | 'oreilles'): Trauma | undefined {
+  const organe = sequelle(c, atteinte);
+  return (organe?.count ?? 0) >= 2 ? organe : undefined;
+}
+
+/** Avantage contre une cible ayant perdu les deux yeux. */
+export function cibleSansVue(c: Combatant): LigneDeSource[] {
+  const yeux = perteDouble(c, 'yeux');
+  return yeux ? [source(yeux, 'avantage')] : [];
+}
+
+/** Désavantage lié à la perte du sens sollicité par le Test. */
+export function atteinteDuSens(c: Combatant, skill: SkillData | undefined, sense: PairedSense): LigneDeSource[] {
+  const perte = sense === 'vue' ? perteDouble(c, 'yeux')
+    : sense === 'odorat' ? sequelle(c, 'nez') : skill?.senses?.includes('ouie') ? perteDouble(c, 'oreilles') : undefined;
+  return perte ? [source(perte)] : [];
+}
+
+function premierePhase(t: Trauma): boolean {
+  return t.severity === 'majeur' && (t.recoveryDays ?? 0) > (t.recoveryTotal ?? 0) / 2;
+}
+
+type Prise = { weaponHand?: Main; deuxMains?: boolean };
+
+/** Les attaques et parades donnent leur prise elles-mêmes, même quand les deux bras sont sollicités. */
+function drDesBras(c: Combatant, prise: Prise, agilite: boolean): LigneDeDR[] {
+  const lignes: LigneDeDR[] = [];
+  if (!prise.weaponHand && !prise.deuxMains) return lignes;
+  for (const t of c.traumas ?? []) {
+    if (!t.crb || !mainDuBras(t.location) || prosthesisCancels(c, t, 'all')) continue;
+    if (!prise.deuxMains && prise.weaponHand && t.location !== brasDeLaMain(prise.weaponHand)) continue;
+    let dr = 0;
+    if (t.atteinte === 'doigts' && !t.ops?.some((o) => o.op === 'maxWeaponHands')) dr -= t.count ?? 1;
+    if (t.kind === 'dechirure' && !premierePhase(t)) dr--;
+    if (t.fractureMalRessoudee && agilite) dr -= t.fractureMalRessoudee === 'majeur' ? 2 : 1;
+    if (dr) lignes.push({ label: t.label, dr, famille: 'jet' });
+  }
+  return lignes;
+}
+
+/** Modificateurs de DR des bras sollicités par la prise déclarée. */
+export function drDePrise(c: Combatant, arme: Weapon): LigneDeDR[] {
+  return drDesBras(c, { weaponHand: arme.hand ?? 'main', deuxMains: arme.hands === 2 }, false);
+}
+
+/** Effet des séquelles sur le Test selon les facultés sollicitées. */
+export function sequellesDuTest(c: Combatant, skill: SkillData | undefined, cle: CharKey | undefined, combat: boolean) {
+  const sources: LigneDeSource[] = [];
+  const usage = skill?.sollicitation;
+  const langue = usage === 'parole';
+  const esquive = usage === 'appuisIndispensables';
+  const echec = (langue && !!sequelle(c, 'parole')) || (esquive && sansEsquive(c));
+  const prise: Prise = combat ? {} : usage === 'priseDouble' ? { deuxMains: true } : cle === 'dexterite' ? { weaponHand: 'main' } : {};
+  let dr = drDesBras(c, prise, cle === 'agilite').reduce((n, l) => n + l.dr, 0);
+  const corps = cle === 'force' || cle === 'agilite';
+  const tete = langue || skill?.senses?.includes('ouie') || cle === 'intelligence' || cle === 'force-mentale';
+  for (const t of c.traumas ?? []) {
+    if (!t.crb) continue;
+    if (t.kind === 'dechirure') {
+      // La phase initiale vaut pour TOUS les Tests, même ceux d'arme. La suivante,
+      // pour le seul membre atteint (bras déjà compté par la prise).
+      if (premierePhase(t)) dr -= 2;
+      else if (t.location === 'corps' ? corps : t.location === 'tete' ? tete : !mainDuBras(t.location) && skill?.movement) dr--;
+    }
+    if (t.kind === 'fracture' && t.location === 'corps' && corps) sources.push(source(t));
+    if (t.location === 'tete' && langue) {
+      if (t.kind === 'fracture') dr -= 3;
+      if (t.fractureMalRessoudee) dr -= t.fractureMalRessoudee === 'majeur' ? 2 : 1;
+    }
+  }
+  if (esquive || cle === 'capacite-de-tir' || cle === 'capacite-de-combat') sources.push(...atteinteDuSens(c, skill, 'vue'));
+  if (esquive || usage === 'appuis') {
+    const membre = piedDuTest(c);
+    if (membre) sources.push(source(membre));
+  }
+  if (prise.deuxMains && (partieDuBrasInutilisable(c, 'main') || partieDuBrasInutilisable(c, 'secondaire'))) {
+    const bras = c.traumas?.find((t) => t.crb && t.ops?.some((o) => o.op === 'maxWeaponHands'));
+    if (bras) sources.push(source(bras));
+  }
+  const nez = sequelle(c, 'nez');
+  if (usage === 'menace') dr += nez ? 2 : sequelle(c, 'cicatrice') ? 1 : 0;
+  if (usage === 'attrait' && nez) dr -= 2;
+  return { sources, dr, echec, prise };
+}

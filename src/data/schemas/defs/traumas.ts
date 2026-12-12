@@ -1,6 +1,7 @@
 import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /** LDB 18 ; LDB 18 l.61/72 */
 import { z } from 'zod';
+import { effetCrbSchema } from '../grammaire/traumatisme';
 import { document } from '../grammaire/document';
 import { passifsDe } from '../grammaire/mecanique';
 import { idDe, ref } from '../grammaire/ref';
@@ -39,6 +40,7 @@ const doc = document(
   famille,
   {
     ops: passifsDe().optional(),
+    effetCrb: effetCrbSchema.optional(),
     kind: z.enum(['dechirure', 'fracture']).optional(),
     severity: z.enum(['mineur', 'majeur']).optional(),
     prosthesis: z.array(protheseSchema).optional(),
@@ -52,6 +54,7 @@ const doc = document(
   },
   {
     ops: { label: 'Effets passifs' },
+    effetCrb: { label: 'Effets en régime de blessures de 5e édition', hint: 'Remplace les passifs de la fiche et de ses paliers' },
     kind: { label: 'Type de séquelle', hint: 'Déchirure ou fracture' },
     severity: { label: 'Sévérité', hint: 'Mineure ou majeure' },
     prosthesis: { label: 'Prothèses compatibles', hint: 'Prothèses pouvant annuler tout ou partie de la séquelle' },

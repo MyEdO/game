@@ -4,6 +4,7 @@
  * lit que le moteur, sans aucun flux ; `rollSeam` (les étapes et les cascades) et les flux le composent.
  */
 import { sommeDesModificateursDR, type Combatant, type Difficulty, type LigneDeDR, type LigneDeSource, type Weapon } from '../engine/types';
+import { atteinteDuSens } from '../engine/sequellesDuTest';
 import type { PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
@@ -22,7 +23,7 @@ import {
   type TestDesigne,
 } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
@@ -313,11 +314,12 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
   const policy = getTestPolicy(cat);
   const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(spec.surLeDR));
+  const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense) : [];
   return {
     base: split.base - fusedSum,
     ...(spec.surLeDR?.length ? { modsDR: spec.surLeDR } : {}),
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
-    ...cibleMesuree(clampTarget((spec.sources ?? []).reduce(avecSource, cibleSoutenue(cible, spec.soutien)), policy)),
+    ...cibleMesuree(clampTarget([...(spec.sources ?? []), ...sens].reduce(avecSource, cibleSoutenue(cible, spec.soutien)), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),

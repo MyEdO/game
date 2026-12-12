@@ -60,7 +60,7 @@ const opsDe = (f: Flow | undefined): GameOp[] => spellOps(f, 'target');
 /** Le Flow d'amputation d'une rangée NOMMÉE — dé de sévérité FORCÉ sur son propre `min`. */
 function critFlowAmputation(jeu: JeuDeCritique, loc: HitLocation, entryId: string): Flow | undefined {
   const e = critiqueTable(jeu, loc).find((x) => x.id === entryId)!;
-  const r = resolveCritique(jeu, cible(), loc, makeRNG(1), { forcedRoll: e.min });
+  const r = resolveCritique(jeu, cible(), loc, makeRNG(1), { forcedRoll: e.min ?? 1 });
   expect(r.critique.rangee.id).toBe(entryId);
   return r.testFlow;
 }
@@ -404,13 +404,14 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
       for (const e of doc.entries) {
         if (!e.lethal) continue;
         expect((e.ops ?? []).some((o) => o.op === 'wounds'), `${e.id} : une létale sans op wounds`).toBe(false);
-        expect(critiqueTriviale(doc.jeu, doc.localisation === 'bras' ? 'brasD' : doc.localisation === 'jambe' ? 'jambeD' : doc.localisation, e.min), `${e.id} : la mort est comptée triviale`).toBe(false);
+        expect(critiqueTriviale(doc.jeu, doc.localisation === 'bras' ? 'brasD' : doc.localisation === 'jambe' ? 'jambeD' : doc.localisation, e.min ?? 1), `${e.id} : la mort est comptée triviale`).toBe(false);
       }
     }
   });
 
   it('les 6 rangées triviales sont EXACTEMENT celles qui ne perdent aucune Blessure (bijection re-mesurée)', () => {
-    const triviales = CRITIQUE_DOCS.flatMap((d) => d.entries.filter((e) => !e.lethal && !(e.ops ?? []).some((o) => o.op === 'wounds')).map((e) => e.id));
+    // CRB 038 l.72-76 : un 0 dans la colonne Wounds ne désigne pas le « T » d'Aux Armes.
+    const triviales = CRITIQUE_DOCS.filter((d) => d.jeu !== 'crb').flatMap((d) => d.entries.filter((e) => !e.lethal && !(e.ops ?? []).some((o) => o.op === 'wounds')).map((e) => e.id));
     expect(triviales.sort()).toEqual(['aa-bras-01', 'aa-bras-11', 'aa-corps-01', 'aa-jambe-01', 'aa-jambe-11', 'aa-tete-01']);
   });
 
@@ -677,7 +678,7 @@ describe('permanentAmputations — séquelles permanentes par id de fiche (LDB 1
   });
 });
 
-describe('findCritEntrySuffered — UNE boucle sur les 8 documents (id subi → entrée + table + jeu)', () => {
+describe('findCritEntrySuffered — UNE boucle sur les documents (id subi → entrée + table + jeu)', () => {
   it('retrouve une entrée de CHAQUE document, avec sa table et son jeu', () => {
     for (const doc of CRITIQUE_DOCS) {
       const found = findCritEntrySuffered(doc.entries[0].id)!;
@@ -689,7 +690,7 @@ describe('findCritEntrySuffered — UNE boucle sur les 8 documents (id subi → 
   it('la catégorie Codex de chaque document est celle que déclare son exposition (`niche.categories`)', () => {
     const edit = expositionDesCritiques.edit;
     const declarees = 'niche' in edit ? edit.niche.categories : {};
-    expect(CRITIQUE_DOCS).toHaveLength(8);
+    expect(Object.values(declarees).sort()).toEqual(CRITIQUE_DOCS.map((d) => suiteDesEntrees(d.id)).sort());
     for (const doc of CRITIQUE_DOCS) {
       const attendue = Object.keys(declarees).find((c) => declarees[c] === suiteDesEntrees(doc.id));
       expect(attendue, doc.id).toBeDefined();
@@ -767,11 +768,14 @@ describe('Aux Armes : la dernière rangée de chaque table est ouverte (AA 07 l.
     const derniere = critiqueTable('aa', _loc)[critiqueTable('aa', _loc).length - 1];
     expect(derniere.id).toBe(id);
     expect(derniere.max).toBeNull();
+    if (derniere.min === null) throw new Error(`Borne basse absente sur ${derniere.id}`);
     for (const jet of [derniere.min, 150, 1000]) expect(findTableEntryIndex(rangees, jet), `jet ${jet}`).toBe(rangees.length - 1);
   });
   it.each(OUVERTES)('%s : 100, 150 et 1000 au-delà du dernier plafond écrit tombent sur la dernière rangée', (loc, _cle, id) => {
     const derniere = critiqueTable('aa', loc)[critiqueTable('aa', loc).length - 1];
-    for (const jet of [100, 150, 1000].filter((j) => j >= derniere.min)) {
+    const min = derniere.min;
+    if (min === null) throw new Error(`Borne basse absente sur ${derniere.id}`);
+    for (const jet of [100, 150, 1000].filter((j) => j >= min)) {
       const r = resolveCritique('aa', cible(), loc, makeRNG(1), { forcedRoll: jet });
       expect(r.roll, `jet ${jet}`).toBe(jet);
       expect(r.critique.rangee.id, `jet ${jet}`).toBe(id);

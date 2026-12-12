@@ -25,7 +25,7 @@ import {
   type ProlongationEnAttente,
 } from '../../engine/conditions';
 import { suffocationTick } from '../../engine/suffocation';
-import { tickTraumaEscalation } from '../../engine/trauma';
+import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { zonesRoundTick } from '../monde/zones';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
@@ -37,7 +37,7 @@ import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
-import { ancreDuDeclencheur, collectRoundEndTestSteps, jouerLesFinsDEffet } from './triggeredTest';
+import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -234,6 +234,19 @@ function findAwaitingExtension(hero: Combatant, step: CascadeStep): Prolongation
   return pendingPlusExtensions(hero).find((o) => o.sourceSpellId === spellId && o.casterId === casterId);
 }
 
+/** CRB 038 l.92+144+252. L'épreuve d'amputation reste une conséquence de la plaie. */
+export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, phase: 'combat' | 'horsCombat' = 'combat'): EntreeDuJournal[] {
+  const { catalogue, forgerUnId } = get();
+  const lignes = tickTraumaEscalation(c, catalogue, phase);
+  for (const { flow, critiqueId, location } of prendreEpreuvesDuCumul(c)) {
+    routeTriggeredTest(get, set, c, c, flow, {
+      idNeuf: forgerUnId, rng: battleRng(), auteurId: null,
+      ...(critiqueId ? { critiqueId, location, origineDuCoup: 'critique' } : {}),
+    }, true);
+  }
+  return lignes;
+}
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['fatigue', 'sortProlongeChoix', 'sortProlongeTest'] as const;
 
@@ -388,9 +401,8 @@ export const TABLES = {
       id: 'finger-loss-escalation',
       phase: 'onRoundEnd',
       order: 76.7,
-      run: ({ get, battle, sink }) => {
-        const { catalogue } = get();
-        for (const c of battle.combatants) tickTraumaEscalation(c, catalogue).forEach((e) => sink(e, c));
+      run: ({ get, set, battle, sink }) => {
+        for (const c of battle.combatants) jouerLEscaladeDesTraumas(get, set, c).forEach((e) => sink(e, c));
       },
     },
     {
@@ -400,6 +412,7 @@ export const TABLES = {
       order: 78,
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
+        if (regimeDesBlessures(catalogue).regime === 'crb') return; // CRB 038 l.154, joué dans endOfRound
         for (const c of battle.combatants) suffocationTick(c, catalogue).forEach((e) => sink(e, c));
       },
     },

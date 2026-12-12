@@ -160,6 +160,14 @@ const NOMMES = [
   // `retestAt` (psychology, #1463) : le moment du re-test d'une affliction ciblée active.
   'roundStart|roundEnd',
   'tete|bras|corps|jambe',
+  // Les trois jeux de tables et les atteintes des Critiques. LDB 18 l.57, AA 07 l.79 et CRB 038.
+  'ldb|aa|crb',
+  'blessures|degats',
+  'doigts|main|orteils|pied|dents|parole|nez|yeux|oreilles|cicatrice',
+  'main|bras',
+  'pied|jambe',
+  'appuis|appuisIndispensables|priseDouble|parole|menace|attrait',
+  'vue|ouie|odorat',
   'toute|khorne|nurgle|slaanesh|tzeentch',
   'vue|ouie',
   'action|free|charge',
@@ -481,7 +489,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'jamais|toujours|si-ecart',
   'jet|forcerLaReussite',
   'ladder|surface',
-  'ldb|aa',
   'le-plus-lent|aucun',
   'localisation|porteur',
   'majeure|mineure-x2',

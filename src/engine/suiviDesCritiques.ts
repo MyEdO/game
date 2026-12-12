@@ -1,0 +1,61 @@
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { JeuDeCritique } from './critical';
+import { avecSequelles, traumaById } from './trauma';
+import type { Combatant } from './types';
+
+/** Une occurrence reste ouverte tant qu’un de ses pions est porté. */
+export function porteUnPionDuCritique(c: Combatant, critiqueId: string): boolean {
+  return c.conditions.some((x) => x.critiquesLies?.includes(critiqueId) || x.pionsLies?.some((p) => p.critiqueId === critiqueId));
+}
+
+/** CRB 038 l.76+92. L'historique à vie distingue deux tirages de la même rangée.
+ * Le jeu de la rangée décide du suivi, même quand Sauvagerie revient au cœur sous AA.
+ * Les anciennes blessures sans attribution ne sont jamais reconstruites. */
+export function ouvrirLeCritique(c: Combatant, rangeeId: string, jeu: JeuDeCritique): string | undefined {
+  if (jeu !== 'crb') return;
+  const enCours = c.critiquesEnCours ??= [];
+  let rang = c.critEntriesSuffered?.length ?? 0;
+  while (enCours.some((x) => x.id === rangeeId + '#' + rang)) rang++;
+  const id = rangeeId + '#' + rang;
+  enCours.push({ id, enResolution: true });
+  c.criticalWounds = (c.criticalWounds ?? 0) + 1;
+  return id;
+}
+
+/** LDB 18 l.304, CRB 038 l.92. Même si le solde dépasse toujours le BE. */
+export function decompterUnCritiqueGueri(c: Combatant): void {
+  if (!c.criticalWounds) return;
+  c.criticalWounds--;
+  delete c.roundsAvantMortParCritiques;
+}
+
+/** CRB 038 l.76+202+252. La lésion, ses États et ses malus temporaires
+ * forment une seule blessure. Une séquelle définitive survit au décompte. */
+export function solderLesCritiques(c: Combatant, cat: Catalogue): void {
+  if (!c.critiquesEnCours?.length) return;
+  const restants = c.critiquesEnCours.filter(({ id, enResolution }) => {
+    if (enResolution || porteUnPionDuCritique(c, id)
+      || c.activeEffects?.some((e) => e.critiqueId === id)
+      || c.traumas?.some((t) => t.critiqueId === id && !t.onHealGrant)) return true;
+    const marque = c.traumas?.find((t) => t.critiqueId === id && t.onHealGrant);
+    if (marque?.onHealGrant) {
+      const { scar } = marque.onHealGrant;
+      c.traumas = c.traumas?.filter((t) => t !== marque);
+      if (!c.traumas?.some((t) => t.traumaId === scar)) {
+        c.traumas = avecSequelles(c.traumas, [traumaById(scar, marque.location, cat, true)]);
+      }
+    }
+    decompterUnCritiqueGueri(c);
+    return false;
+  });
+  if (!restants.length) delete c.critiquesEnCours;
+  else if (restants.length !== c.critiquesEnCours.length) c.critiquesEnCours = restants;
+}
+
+/** À la fin des conséquences immédiates, y compris les épreuves différées. */
+export function cloreLeCritique(c: Combatant, critiqueId: string | undefined, cat: Catalogue): void {
+  const occurrence = c.critiquesEnCours?.find((x) => x.id === critiqueId);
+  if (!occurrence) return;
+  delete occurrence.enResolution;
+  solderLesCritiques(c, cat);
+}

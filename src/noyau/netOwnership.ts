@@ -786,7 +786,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // l'embarquée décide de son embarquement, dont l'hôte, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.
     ['embarquer', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
     ...([
-      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'acheterLeSort', 'acheterLaComposante',
+      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante',
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession',

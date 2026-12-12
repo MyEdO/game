@@ -10,6 +10,8 @@ import { books, regles } from './index';
 import { schema } from './schemas/defs/regles';
 import { readFileSync } from 'node:fs';
 import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/references';
+import { composer, entreeDe } from './schemas/catalogue/catalogue';
+import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from './schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /** Le fichier tel que sur le disque : l'import JSON le rend matérialisé (`desc` résolue). */
@@ -20,6 +22,38 @@ describe('regles.json — prose non blanche', () => {
   it('chaque entrée rend une prose qui n’est pas faite que de blancs', () => {
     const blanches = regles.filter((r) => (r.desc ?? '').trim().length === 0).map((r) => r.id);
     expect(blanches).toEqual([]);
+  });
+});
+
+// LDB 18 l.53 ; CRB 038 l.39-53 ; CRB 038 l.72 ; AA 07 l.25-42
+describe('Tableau des Critiques au Codex', () => {
+  const fiche = regles.find((r) => r.id === 'blessures-critiques')!;
+  function lire(coeur: '4e' | '5e', choix: 'ldb' | 'aa', avecSupplement = true) {
+    const cat = composer({
+      'regles.json': [fiche], 'reglesOptionnelles.json': REGLES_DES_FLUX,
+      ...(avecSupplement ? AUX_ARMES_DE_TEST : {}),
+    }, { coeur, regles: { 'combat-aa-blessures': choix } });
+    return entreeDe('regles', fiche.id, cat)!;
+  }
+
+  it('chaque cœur donne sa procédure et son folio, même si le supplément demandé manque', () => {
+    for (const [choix, present] of [['ldb', true], ['aa', false]] as const) {
+      const ldb = lire('4e', choix, present);
+      expect(ldb.source).toMatchObject({ book: 'livre-de-base', page: 174 });
+      expect(ldb.desc).toContain('Lorsque vous subissez une **Blessure Critique**');
+      const crb = lire('5e', choix, present);
+      expect(crb.source).toMatchObject({ book: 'core-rulebook-5e', page: 171 });
+      expect(crb.desc).toContain('inflict two Critical Wounds');
+      expect(crb.desc).toContain('Wounds caused in this way do not cause further rolls');
+    }
+  });
+
+  it('Aux Armes remplace la procédure des deux cœurs quand le supplément est choisi', () => {
+    for (const coeur of ['4e', '5e'] as const) {
+      const aa = lire(coeur, 'aa');
+      expect(aa.source).toMatchObject({ book: 'aux-armes', page: 81 });
+      expect(aa.desc).toContain("chaque coup ne peut infliger qu'une seule Blessure Critique");
+    }
   });
 });
 

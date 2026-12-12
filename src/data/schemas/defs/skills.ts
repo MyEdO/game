@@ -26,6 +26,11 @@ const doc = document(
     specsOpen: z.boolean().optional(),
     /** LDB 09 l.571 */
     specsSoeursDeBase: z.boolean().optional(),
+    /** CRB 038 l.218-302. Sollicitation particulière, en plus de movement et senses. */
+    sollicitation: enumNomme({
+      appuis: 'Appuis au sol', appuisIndispensables: 'Évitement sur les deux appuis', priseDouble: 'Prise des deux mains',
+      parole: 'Parole', menace: 'Inspiration de la peur', attrait: 'Attrait personnel',
+    }).optional(),
     movement: z.boolean().optional(),
     senses: z.array(senseSchema).optional(),
     /** Caractéristique ALTERNATIVE sous règle optionnelle (`SkillData.altChar`, lu par `altCharKey`) :
@@ -66,6 +71,7 @@ const doc = document(
       label: 'Autres Spécialisations de Base',
       hint: 'Posséder une Spécialisation de cette Compétence rend les autres de Base pour le porteur',
     },
+    sollicitation: { label: 'Sollicitation particulière du Test' },
     movement: {
       label: 'Compétence de déplacement',
       hint: 'Classée « déplacement » : gate les Tests visés par un blocage de Mouvement',

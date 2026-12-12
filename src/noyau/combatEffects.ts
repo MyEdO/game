@@ -95,7 +95,7 @@ import {
 import { harvestProfileFor, harvestSizeOf, harvestYield, testsDeRecolte } from '../engine/harvest';
 import { applySummon } from './summonFlow';
 import { contractDiseaseOnce, exposerALaMaladie, applyContraction } from '../engine/disease';
-import { HEAL_SKILL } from '../engine/healing';
+import { HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
 import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import {
@@ -2152,13 +2152,15 @@ function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<
   const cat = catalogueDu(s);
   if (!peutTenter(npc, {}, cat)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }, cat) };
   if (!possesses(npc, { id: HEAL_SKILL }, cat)) return { refus: t('eff.medecinSansCompetenceDeSoin', { name: nomDe(npc) }) };
-  const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act))
+  const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act, cat))
     .map(({ act, montant }) => ({ act, ...(montant ? { montant: prixHorsChoix(s, { montant, payeur: e.portee ?? 'groupe' }).montant } : {}) }));
   if (!acts.length) return { refus: t('eff.medecinSansActe', { name: nomDe(npc) }) };
   return {
     id: e.entityId.id,
     label: nomDe(npc),
     skill: { id: HEAL_SKILL, value: testValue(npc, { skill: { id: HEAL_SKILL } }, undefined, cat) },
+    ...(possesses(npc, { id: SOIN_AUX_ANIMAUX }, cat)
+      ? { soinAnimal: testValue(npc, { skill: { id: SOIN_AUX_ANIMAUX } }, undefined, cat) } : {}),
     intBonus: bonus(effectiveChar(npc, 'intelligence', cat)),
     acts,
     ...(e.portee ? { portee: e.portee } : {}),
@@ -3087,7 +3089,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const cat = catalogueDu(ctx);
       if (!npc) return [{ level: 'error', message: `Soins payants → le PNJ « ${e.entityId.id} » n'a aucune fiche (ni réf de bestiaire, ni profil, ni preset)` }];
       if (!possesses(npc, { id: HEAL_SKILL }, cat)) return [{ level: 'error', message: `Soins payants → le PNJ « ${e.entityId.id} » ne possède pas la Compétence Guérison` }];
-      return (e.acts ?? []).filter((a) => !pratiqueLActe(npc, a.act)).map((a) => ({ level: 'error', message: `Soins payants → le PNJ « ${e.entityId.id} » ne pratique pas l'acte « ${a.act} » (Talent Chirurgie)` }));
+      return (e.acts ?? []).filter((a) => !pratiqueLActe(npc, a.act, cat)).map((a) => ({ level: 'error', message: `Soins payants → le PNJ « ${e.entityId.id} » ne pratique pas l'acte « ${a.act} » (Talent Chirurgie)` }));
     },
   },
   castSpell: {

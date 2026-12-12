@@ -8,7 +8,8 @@ import { createHero } from '../engine/character';
 import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { itemFromTrappingById } from '../engine/items';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { garanti } from '../lib/garanti';
 import { estUnAnimal, refusDuTestDeSoin, soinDOuverture, stopBleedOutcome } from '../engine/healing';
 import type { Combatant } from '../engine/types';
@@ -91,6 +92,17 @@ describe('Soin aux animaux au noyau : le chien compagnon soigné en combat', () 
     banc.getState().jetValider('soins');
     return { test: ph.test, intBonus };
   }
+
+  it('CRB 038 l.27 — la bête exige Soin aux animaux malgré la Guérison et la maladresse la laisse à 1 PB', () => {
+    banc.recomposer(catalogueDuJeu5e());
+    const veterinaire = { ...doc(), skills: soigneur(['guerison', 'soin-aux-animaux']).skills,
+      items: [itemFromTrappingById('outils-professionnels-medecin', idsDeTest)!] };
+    combat([veterinaire, chien(2)]);
+    const { test } = soigne('pos-chien', false, -6);
+    expect(test).toBe('soin-aux-animaux');
+    expect(enCombat('pos-chien').wounds.current).toBe(1);
+    expect(enCombat('doc').items).toHaveLength(1);
+  });
 
   it('l’ouverture choisit Soin aux animaux, le succès rend BI+DR et consomme le soin de la rencontre (l.527)', () => {
     combat([doc(), chien(1)]);

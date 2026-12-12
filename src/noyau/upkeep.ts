@@ -63,7 +63,7 @@ import { hasActiveFlag } from '../engine/activeFlags';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { effectiveChar, bonus } from '../engine/characteristics';
-import { echoirLesEffets, echuAHorloge, purgerEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
+import { echoirLesEffets, echoirPionsLies, echuAHorloge, purgerEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
 import { nomDe } from '../engine/nom';
 import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
@@ -182,7 +182,8 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
     lignes.push(ligneDeTexte(t('upkeep.condFades', { name: nomDe(h), cond: refLabel('etats', { id: x.id }, undefined, cat) })));
   }
   const sortie: Applique = [];
-  purgerEtats(h, echu, sortie);
+  echoirPionsLies(h, a, sortie, cat);
+  purgerEtats(h, echu, sortie, cat);
   lignes.push(...sortie);
   // LDB 20 l.170
   lignes.push(...syncDerivedConditions(h, cat));
@@ -406,7 +407,7 @@ function maladiesEtConvalescence(
 ): EntreeDuJournal[] {
   return [
     ...(regle('maladie-mode', cat) !== 'off' ? dailyDiseaseUpkeep(c, battleRng(), defer, soin, peutDeclarer, cat) : []),
-    ...tickTraumaRecovery(c, 1, defer),
+    ...tickTraumaRecovery(c, 1, defer, cat),
   ];
 }
 

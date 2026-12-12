@@ -1729,6 +1729,23 @@
     }
   },
   {
+    "id": "chirurgie-simple",
+    "type": "stakes",
+    "label": "Chirurgie",
+    "cascade": "flux",
+    "template": "En cas de réussite, la chirurgie soigne la blessure visée. Une Maladresse fait perdre 1d10 Blessures au patient, sans le faire tomber sous 1 Blessure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "chirurgie",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 172,
+      "note": "CRB 038 l.88"
+    }
+  },
+  {
     "id": "chirurgie-test",
     "type": "stakes",
     "label": "Chirurgie — une passe",

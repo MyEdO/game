@@ -37,7 +37,7 @@ import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import {
-  refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation,
+  entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation,
   regleDeProgression,
 } from '../depenseDePx';
 import { refusDepensePx } from '../verrousDeFiche';
@@ -155,6 +155,8 @@ export interface CareerTarget extends GesteFermable {
   refus: string | null;
 }
 export interface AdvancementView {
+  /** Rachat du prochain DR de mêlée après perte de la main principale. CRB 038 l.280 */
+  mainSecondaire: (GesteFermable & { cout: number; rang: number }) | null;
   xp: number;
   career: string;
   careerLevel: number;
@@ -341,7 +343,10 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   const curClass = entreeDe('careers', career, cat)?.class.id;
   const changeCostFor = (careerId: string) => coutDuChangement(hero, completed, entreeDe('careers', careerId, cat)?.class.id === curClass);
 
+  const main = entrainementDeLaMain(hero, cat);
   return {
+    mainSecondaire: main ? { geste: { verbe: 'entrainerLaMainSecondaire', args: [hero.id] },
+      cout: main.cout, rang: main.rang, refus: refus ?? main.refus } : null,
     xp,
     career,
     careerLevel,
