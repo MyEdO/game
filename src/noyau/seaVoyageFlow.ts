@@ -807,7 +807,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   const modsDR = opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather.visibilite, opts.distanceVueM, catalogue);
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).
-  return bandStep({
+  const st = bandStep({
     id: idDansLaSequence(get, kind), kind, label: dataLabel(testType?.label, testTypeId), icon: opts.icon ?? 'voyage/ancre', // id = ADRESSE : le `kind` seul collisionne dès qu'un jour en pousse deux (#1852)
     aggregate: 'summed-dr',
     stake,
@@ -820,10 +820,11 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
       ...(undercrew.capSuccesMinime ? { aggregateCapTo: SUCCES_MINIME_CAP } : {}), // l.55
     },
   }, participants);
+  return st && opts.extendedDrTarget != null ? { ...st, extendedDrTarget: opts.extendedDrTarget } : st;
 }
 
 /** Options d'une étape de Test d'équipage (`etapeDEquipage`). */
-type CrewStepOpts = { sense?: PairedSense; distanceVueM?: number; extraDR?: number; difficulty?: Difficulty; icon?: IconId; contexte?: ContexteDeTest };
+type CrewStepOpts = { sense?: PairedSense; distanceVueM?: number; extraDR?: number; difficulty?: Difficulty; icon?: IconId; contexte?: ContexteDeTest; extendedDrTarget?: number };
 
 /** Test d'équipage d'une étape de voyage dont le `kind` est l'id de son enjeu : ce que CE jet change, jamais
  *  la règle-cadre du remplacement par un Test d'équipage (MDG 14 l.63). */
@@ -931,14 +932,15 @@ function seaStrandingPenalty(get: Get): ModLine[] {
 /** Étape MONO « Dégagement » (Test de Force, #444) — partagée par l'Échouage (`mer-degagement`,
  *  MDG 13 l.471-473) et l'empêtrement dans des Débris marins (`mer-degagement-debris`, l.491, Test
  *  étendu). `penalite` = les malus sur la cible (l.473). `undefined` = aucun PJ éligible à la Force. */
-function buildStrandedOrEntangledStep(get: Get, difficulty: Difficulty, kind: Extract<GenreDEtape, VoyageStakeId>, { penalite = [], stakeValues }: { penalite?: ModLine[]; stakeValues?: Record<string, number> } = {}): BuiltCascadeStep | undefined {
+function buildStrandedOrEntangledStep(get: Get, difficulty: Difficulty, kind: Extract<GenreDEtape, VoyageStakeId>, { penalite = [], extendedDrTarget }: { penalite?: ModLine[]; extendedDrTarget?: number } = {}): BuiltCascadeStep | undefined {
   const test = { characteristic: 'force' as const };
   return monoStep({
     id: kind, kind, icon: 'voyage/reparer',
     label: composeRollLabel(undefined, t('sv.degagement'), test, get().catalogue),
     difficulty,
     groupe: { membres: get().party }, test, ligne: { surLaCible: penalite, pont: activeSeaPrecipitation(get) },
-    stake: stakeRef('voyage', kind, { values: stakeValues }, get().catalogue),
+    stake: stakeRef('voyage', kind, extendedDrTarget != null ? { values: { drCible: extendedDrTarget } } : undefined, get().catalogue),
+    ...(extendedDrTarget != null ? { extendedDrTarget } : {}),
   }, get().catalogue);
 }
 
@@ -1154,7 +1156,7 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   // EMPÊTRÉ dans des Débris marins (MDG 13 l.491, #444) : Test étendu de Force pour se dégager —
   // n'arrête PAS la Progression (contrairement à l'Échouage, `sea.stranded`).
   if (sea.entangled) {
-    const st = buildStrandedOrEntangledStep(get, sea.entangled.difficulty, 'mer-degagement-debris', { stakeValues: { drCible: sea.entangled.need } });
+    const st = buildStrandedOrEntangledStep(get, sea.entangled.difficulty, 'mer-degagement-debris', { extendedDrTarget: sea.entangled.need });
     pousseSi(out, st);
   }
   // « ÇA VA LÂCHER, CAPITAINE ! » (MDG 13 l.121-142, #443) : la Progression du jour a dépassé M+4
@@ -1198,7 +1200,7 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   // 7. Infestation de la cale : Test étendu d'EXTERMINATION (MDG 14 l.98-104), à la difficulté de l'op `infestation`.
   const infestation = get().vessel?.infestation;
   if (infestation) {
-    const st = buildVoyageCrewStep(get, infestation.crewTestType, 'equipage-extermination', { difficulty: infestation.difficulty });
+    const st = buildVoyageCrewStep(get, infestation.crewTestType, 'equipage-extermination', { difficulty: infestation.difficulty, extendedDrTarget: infestation.drCible });
     pousseSi(out, st);
   }
   // 9a. Coque endommagée → Test d'équipage d'ENTRETIEN (remplace le Métier à −2 DR, MDG 14 l.116-124), à la Difficulté
@@ -3521,13 +3523,14 @@ export const TABLES = {
       const inf = vessel?.infestation;
       if (!vessel || !inf) return;
       const rng = battleRng();
-      const { total, done, echoue, sl } = extendedTestStep(inf.progres, step.result, inf.drCible, getTestPolicy(get().catalogue).coeur);
+      const need = garanti(step.extendedDrTarget, step.id, 'total DR de l\'extermination');
+      const { total, done, echoue, sl } = extendedTestStep(inf.progres, step.result, need, getTestPolicy(get().catalogue).coeur);
       const progres = echoue ? 0 : total; // CRB 076 l.113
       const heures = rollDice(1, 10, rng);
       const { infestation: _exterminee, ...sansInfestation } = vessel;
       set({ vessel: done ? sansInfestation : { ...vessel, infestation: { ...inf, progres, ...(sl < 0 ? { assaillie: true as const } : {}) } } });
       const j = [
-        ligneDeTexte(t(done ? 'sv.verminCleared' : echoue ? 'sv.verminFailed' : 'sv.verminProgress', { label: inf.label, progress: progres, need: inf.drCible })),
+        ligneDeTexte(t(done ? 'sv.verminCleared' : echoue ? 'sv.verminFailed' : 'sv.verminProgress', { label: inf.label, progress: progres, need })),
         ligneDeTexte(t('sv.dureeHeures', { n: heures })),
       ];
       noteSeaLine(get, set, j);
@@ -3555,17 +3558,18 @@ export const TABLES = {
       const sea = get().travelPlan?.sea;
       if (!sea?.entangled) return;
       const ent = sea.entangled;
-      const { total: progress, done, echoue } = extendedTestStep(ent.progress, step.result, ent.need, getTestPolicy(get().catalogue).coeur);
+      const need = garanti(step.extendedDrTarget, step.id, 'total DR du dégagement');
+      const { total: progress, done, echoue } = extendedTestStep(ent.progress, step.result, need, getTestPolicy(get().catalogue).coeur);
       let j: EntreeDuJournal[];
       if (done) {
         patchSea(get, set, { entangled: undefined });
-        j = [ligneDeTexte(t('sv.disentangled', { label: ent.label, progress, need: ent.need }))];
+        j = [ligneDeTexte(t('sv.disentangled', { label: ent.label, progress, need }))];
       } else if (echoue) { // CRB 076 l.113
         patchSea(get, set, { entangled: { ...ent, progress: 0 } });
         j = [{ sorte: 'etenduEchoue', etendu: 'degagement', objet: dataLabel(ent.label) }];
       } else {
         patchSea(get, set, { entangled: { ...ent, progress } });
-        j = [ligneDeTexte(t('sv.disentangleProgress', { label: ent.label, progress, need: ent.need }))];
+        j = [ligneDeTexte(t('sv.disentangleProgress', { label: ent.label, progress, need }))];
       }
       noteSeaLine(get, set, j);
       return { applique: j };
