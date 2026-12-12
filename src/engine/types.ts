@@ -1723,6 +1723,8 @@ export interface Combatant {
   diseases?: import('./disease').Disease[];
   /** Régime de bord : vivres frais et soupe de chou mangés. MDG 14 l.230-232 */
   regimeDeBord?: RegimeDeBord;
+  /** CRB 037 l.55. L'échéance d'une attente exposée ne court qu'entre deux attentes contiguës. */
+  attenteExposee?: { volet: import('./exposure').ExposureKind; intervalle: number; jusqua: number; prochainTest: number };
   /** Faim (LDB 18 l.337-343) : jours sans manger, Tests tentés (−10 cumulatif), échecs (malus de
    *  caracs lus par `hungerCharPenalties`). Absent = nourri. Entretien quotidien : `dailyFoodUpkeep`. */
   hunger?: import('./provisions').HungerState;
@@ -2032,7 +2034,7 @@ export type TestIds =
  *  COLLECTE au lieu de le rouler (`noyau/upkeep` calcule la cible et en fait une étape de cascade,
  *  résolue par l'applicateur de `kind`). Garde l'invariante « si y'a un jet, y'a une étape ». */
 export type UpkeepDeferTest = (spec: {
-  kind: NightStakeId;
+  kind: NightStakeId & NightTestKind;
   label: string;
   difficulty: Difficulty;
   /** Modificateurs NOMMÉS du Test : chacun voyage AVEC son étiquette et sa règle, depuis le producteur
@@ -2040,6 +2042,7 @@ export type UpkeepDeferTest = (spec: {
    *  scopés à la maladie). Couture GÉNÉRIQUE (16 `kind`) : rien n'y est codé en dur, un `kind` futur
    *  apporte SES règles ou n'affiche aucune chip. */
   mods?: ModLine[];
+  modsDR?: LigneDeDR[];
   meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel par l'étape de cascade
 } & (
   /** Le producteur NOMME les ids de son Test : la valeur est celle de la PORTE (`rollLine` →

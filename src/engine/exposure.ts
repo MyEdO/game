@@ -2,17 +2,19 @@
  * Exposition. LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 14 l.277-279 ; MDG 13 l.203-225
  */
 import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
-import { CHAR_LABELS, type Combatant, type CharKey, type ItemInstance } from './types';
+import { CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
 import type { RNG } from './dice';
-import { addCondition, hasCondition, loseWounds, poserInconscient } from './conditions';
+import { addCondition, hasCondition, loseWounds, poserInconscient, poserInconscientSiAbsent, removeActiveEffects } from './conditions';
+import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
 import type { Applique } from './faits';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
-import { retirerLesUnites, unitesDeLObjet } from './items';
+import { degatsDePrivation, EFFET_D_EXPOSITION, PREMIER_ECHEC } from './passifsDePrivation';
+import { estUneArmureDuPorteur, itemLabel, retirerLesUnites, unitesDeLObjet } from './items';
 import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
 import { nomDe } from './nom';
@@ -47,23 +49,39 @@ export function sealskinDR(c: Combatant): number {
 /** Volet d'Exposition. LDB 18 l.330, l.334 */
 export type ExposureKind = 'froid' | 'chaleur';
 
-const FIRST_FAIL: Record<ExposureKind, CharKey[]> = {
-  froid: ['capacite-de-tir', 'agilite', 'dexterite'],
-  chaleur: ['intelligence', 'force-mentale'],
-};
 const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
   froid: ['capacite-de-combat', 'force', 'endurance', 'initiative', 'intelligence', 'force-mentale', 'sociabilite'],
   chaleur: ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'sociabilite'],
 };
 
-/** L'id des effets qu'un échec d'Exposition de volet `kind` pose (`applyExposureFailure`). LDB 18 l.330, l.334 */
-const EFFET_D_EXPOSITION: Record<ExposureKind, string> = { froid: 'exposition-froid', chaleur: 'exposition-chaleur' };
+/** CRB 037 l.57-59 */
+const PERIL = 'exposition-mortelle';
+export const perilDExposition = (e: ActiveEffect): boolean => e.effectId === PERIL;
+
+/** La mise à l'abri lève le péril mortel, le répit seul dissipe les pénalités. #6164 c.7652158286 */
+export function mettreALAbri(c: Combatant, cat: Catalogue): void {
+  removeActiveEffects(c, perilDExposition, undefined, cat);
+}
+
+/** CRB 037 l.57-59 ; CRB 100 l.46. Un seul couchage utilisé au repos, dans le paquetage du campeur. */
+export function drDExposition(c: Combatant, kind: ExposureKind, cat: Catalogue, auRepos = false): LigneDeDR[] {
+  if (coeurDeLaPartie(cat) !== '5e') return [];
+  if (kind === 'froid') {
+    const couchage = auRepos && c.items?.find((i) => itemCapability(i, 'couchage') && unitesDeLObjet(i) > 0);
+    return couchage ? [{ label: itemLabel(couchage, cat), dr: 2, famille: 'jet', ref: RULE_REF.exposition }] : [];
+  }
+  if (c.items?.some((i) => i.equipped && estUneArmureDuPorteur(i))) return [];
+  return [{ label: t('exp.sansArmure'), dr: 1, famille: 'jet', ref: RULE_REF.exposition }];
+}
 
 /** Rang du prochain échec d'Exposition de volet `kind` de `c` (argument `failures` d'`applyExposureFailure`), lu de
  *  ses effets d'Exposition persistés. LDB 18 l.330, l.334 */
 export function exposureFailureRank(c: Combatant, kind: ExposureKind): number {
-  const posed = (c.activeEffects ?? []).filter((e) => e.effectId === EFFET_D_EXPOSITION[kind]).length;
-  const first = FIRST_FAIL[kind].length;
+  const effets = (c.activeEffects ?? []).filter((e) => e.effectId === EFFET_D_EXPOSITION[kind]);
+  // CRB 037 l.57-59 : un effet par rang de Désavantage, sans pénalité de Caractéristique.
+  const posed = effets.length;
+  if (posed && !effets[0].characteristic) return Math.min(3, posed + 1);
+  const first = PREMIER_ECHEC[kind].length;
   if (posed >= first + SECOND_FAIL[kind].length) return 3;
   return posed >= first ? 2 : 1;
 }
@@ -83,11 +101,11 @@ export function isWeatherWarded(c: Combatant): boolean {
   return (c.activeEffects ?? []).some((e) => e.weatherImmune);
 }
 
-/** Caractéristiques DU PREMIER échec d'Exposition (`FIRST_FAIL`), en libellés du catalogue — SOURCE
+/** Caractéristiques DU PREMIER échec d'Exposition (`PREMIER_ECHEC`), en libellés du catalogue — SOURCE
  *  du descripteur d'enjeu de l'étape (`stakes.json`, `voyage-exposition`) : chaque terme est
  *  l'effet que `applyExposureFailure` applique RÉELLEMENT, jamais une explication rédigée. PUR. */
 export function exposureFirstFailChars(kind: ExposureKind = 'froid'): string {
-  return FIRST_FAIL[kind].map((k) => CHAR_LABELS[k]).join('/');
+  return PREMIER_ECHEC[kind].map((k) => CHAR_LABELS[k]).join('/');
 }
 
 /** La pénalité sans manteau ni cape d'un Test d'Exposition de volet `kind`, en ligne nommée sur la cible (#1112) ;
@@ -120,33 +138,57 @@ export function dropHeaviestPossession(c: Combatant, a: Applique, source: Source
  * renvoie le journal et les Blessures infligées. LDB 18 l.330, l.334
  */
 export function applyExposureFailure(
-  c: Combatant, failures: number, rng: RNG, kind: ExposureKind, minuteDuTest: number, cat: Catalogue,
+  c: Combatant, failures: number, rng: RNG, kind: ExposureKind, minuteDuTest: number, cat: Catalogue, minutesDejaEcoulees = 0,
 ): { log: EntreeDuJournal[]; wounds: number } {
   const log: EntreeDuJournal[] = [];
   const label = kind === 'froid' ? t('exp.labelFroid') : t('exp.labelChaleur');
   const effectId = EFFET_D_EXPOSITION[kind];
   const avant = c.wounds.current;
+  const crb = coeurDeLaPartie(cat) === '5e';
+  const source = { kind: 'regle', id: 'exposition' } as const;
   let wounds = 0;
   if (failures <= 2) {
     const pertes: Applique = [];
-    for (const k of (failures === 1 ? FIRST_FAIL : SECOND_FAIL)[kind]) {
+    if (crb) {
+      // CRB 037 l.57-59
+      applyActiveEffect(c, { label, effectId, source, bonus: 0, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
+    } else for (const k of (failures === 1 ? PREMIER_ECHEC : SECOND_FAIL)[kind]) {
       applyActiveEffect(c, { label, effectId, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     }
     if (kind === 'chaleur') addCondition(c, 'extenue', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat); // LDB 18 l.330
-    log.push(ligneDeTexte(kind === 'froid'
+    const penalite = crb
+      ? t('exp.desavantage', { name: nomDe(c), cause: label, tests: failures === 1 ? exposureFirstFailChars(kind) : t('exp.tousLesTests') })
+      : kind === 'froid'
       ? (failures === 1 ? t('exp.shivers', { name: nomDe(c) }) : t('exp.frozen', { name: nomDe(c) }))
-      : (failures === 1 ? t('exp.heatstruck', { name: nomDe(c) }) : t('exp.overwhelmed', { name: nomDe(c) }))), ...pertes);
+      : (failures === 1 ? t('exp.heatstruck', { name: nomDe(c) }) : t('exp.overwhelmed', { name: nomDe(c) }));
+    log.push(ligneDeTexte(penalite), ...pertes);
   } else {
-    wounds = Math.max(1, rng.int(1, 10) - bonusDe(c, 'endurance', undefined, cat)); // LDB 18 l.330, l.334
+    wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), rng); // LDB 18 l.330, l.334
     const consequences: Applique = [];
     loseWounds(c, wounds, null, consequences, { pa: 'ignores', be: 'deduit' }, cat);
     log.push(ligneDeTexte(t('exp.wounds', { name: nomDe(c), what: kind === 'froid' ? t('exp.fromCold') : t('exp.fromHeat') })), ...consequences);
   }
-  if (kind === 'froid' && avant > 0 && c.wounds.current <= 0) { // LDB 18 l.334
+  const chute = avant > 0 && c.wounds.current <= 0;
+  let annonce;
+  if (crb && chute && !c.dead) {
+    // CRB 037 l.57-59. Un soin et une rechute ne repoussent pas l'échéance.
+    poserInconscientSiAbsent(c, null, cat);
+    if (!c.activeEffects?.some(perilDExposition)) {
+      const heures = bonusDe(c, 'endurance', undefined, cat);
+      const reste = heures * 60 - minutesDejaEcoulees;
+      if (reste <= 0) fateSaveOrDie(c, { genre: 'effet', source }, null, false, log, cat);
+      else {
+        applyActiveEffect(c, { effectId: PERIL, label: t('exp.peril'), source, bonus: 0,
+          duration: { scale: 'clock', until: minuteDuTest + reste } }, log, cat);
+        annonce = t('exp.sombre', { name: nomDe(c), heures: reste / 60 });
+      }
+    }
+  } else if (!crb && kind === 'froid' && chute) { // LDB 18 l.334
     const deja = hasCondition(c, 'inconscient', cat);
     poserInconscient(c, null, undefined, cat);
-    if (!deja) log.push(ligneDeTexte(t('exp.sinksFrozen', { name: nomDe(c) })));
+    if (!deja) annonce = t('exp.sinksFrozen', { name: nomDe(c) });
   }
+  if (annonce) log.push(ligneDeTexte(annonce));
   fixerLEcheanceDExposition(c, minuteDuTest, cat);
   return { log, wounds };
 }

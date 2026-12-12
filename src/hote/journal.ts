@@ -245,8 +245,8 @@ type Jet = Extract<EntreeDuJournal, { sorte: 'jet' }>;
 type GabaritDuContexte<C extends ContexteDuJet> = (c: C, e: Jet) => GabaritDuJet;
 
 const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<ContexteDuJet & { id: Id }> } = {
-  faim: (c, e) => gabaritDeProvision('prov.faim', c.malus, e),
-  soif: (c, e) => gabaritDeProvision('prov.soif', c.malus, e),
+  faim: (c, e) => gabaritDeProvision('prov.faim', c.malus, e, c.enDR),
+  soif: (c, e) => gabaritDeProvision('prov.soif', c.malus, e, c.enDR),
   marcheForcee: (c, e) => ({
     label: t('trv.forcedMarchLabel', { skill: nomDuSujet(e.camp.sujet) }),
     issue: e.reussi ? t('trv.issueHold') : t('trv.issueFail', { n: c.extenue, over: c.extenue > 1 ? t('trv.fragOverloaded') : '' }),
@@ -320,9 +320,9 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
   seuil: (c, e) => ({ label: libelleDuSujet(e.camp.sujet), issue: c.verdict, nomme: true, dr: false }),
 };
 
-function gabaritDeProvision(genre: 'prov.faim' | 'prov.soif', malus: number, e: Jet): GabaritDuJet {
+function gabaritDeProvision(genre: 'prov.faim' | 'prov.soif', malus: number, e: Jet, enDR?: true): GabaritDuJet {
   return {
-    label: t('prov.testLabel', { kind: t(genre), skill: nomDuSujet(e.camp.sujet), malus: malus > 0 ? t('prov.fragTestMalus', { n: malus }) : '' }),
+    label: t('prov.testLabel', { kind: t(genre), skill: nomDuSujet(e.camp.sujet), malus: malus > 0 ? t(enDR ? 'prov.fragTestMalusDR' : 'prov.fragTestMalus', { n: malus }) : '' }),
     issue: t(e.reussi ? 'prov.holdsOn' : 'prov.fail'),
     nomme: true, dr: true,
   };
@@ -709,6 +709,12 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'privation': {
       const textes = TEXTE_DE_PRIVATION[f.besoin];
       if (f.valeur < 0) return t(textes.sort, { name });
+      if (f.desavantage) {
+        if (f.endurancePerdue != null) return t('prov.endurancePerdue', { name, n: f.endurancePerdue });
+        if (f.joursAvantMort != null) return t('prov.soifMortelle', { name, n: f.joursAvantMort });
+        if ('aggrave' in f) return t('prov.desavantageGeneral', { name, besoin: t(f.besoin === 'faim' ? 'prov.faim' : 'prov.soif') });
+        return t(f.besoin === 'faim' ? 'prov.desavantageFaim' : 'prov.desavantageSoif', { name });
+      }
       return 'aggrave' in f ? t(textes.aggrave, { name }) : t(textes.tombe, { name });
     }
     case 'reserve': {

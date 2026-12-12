@@ -1,6 +1,15 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
 import { comptePorteursDeSuite, confierLaSuite, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { purgeSurAvanceDHorloge } from './upkeep';
+import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
+import { isWeatherWarded } from '../engine/exposure';
+import { temperatureDef, weatherCondition } from '../engine/travelStages';
+import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
+import { meteoDuLieu } from './meteoDuLieu';
+import { groupeEnJeu } from './monde/combatants';
+import type { Cloture } from './pendings';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { compteurDeSequence } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
 import { releaseSeatsOfDowned } from './combatFlow';
@@ -80,12 +89,81 @@ export function gesteDeLaisserPasserLeTemps(s: Jeu, minutes: number): GesteFerma
   return { geste: { verbe: 'laisserPasserLeTemps', args: [minutes] }, refus: refusDeLaisserPasserLeTemps(s, minutes) };
 }
 
+type EcheanceDExposition = Extract<Cloture, { verbe: 'poursuivreLAttente' }>['echeance'];
+
+/** CRB 037 l.55. Le voyage et le repos tiennent leur propre calendrier. Une autre avance
+ *  d'horloge rompt la continuité d'une attente, comme un abri ou un changement de cadence. */
+function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: EcheanceDExposition } {
+  const s = get();
+  if (s.travelPlan || coeurDeLaPartie(s.catalogue) !== '5e') return { duree: minutes };
+  const { temps } = meteoDuLieu(s);
+  const id = temps && weatherCondition(temps, s.catalogue).temperature?.id;
+  const def = id && temperatureDef(id, s.catalogue);
+  if (!id || !def || !def.exposure || !def.testEveryHours) return { duree: minutes };
+  const intervalle = def.testEveryHours * 60;
+  const groupe = groupeEnJeu(s);
+  // L'entretien du jour précède le prochain Test d'Exposition, même à heure égale.
+  let fin = Math.min(s.gameTime + minutes, (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY);
+  for (const h of groupe) {
+    if (isWeatherWarded(h)) {
+      delete h.attenteExposee;
+      for (const e of h.activeEffects ?? []) {
+        if (e.weatherImmune && e.duration.scale === 'clock' && e.duration.until > s.gameTime) fin = Math.min(fin, e.duration.until);
+      }
+      continue;
+    }
+    let a = h.attenteExposee;
+    if (!a || a.jusqua !== s.gameTime || a.volet !== def.exposure || a.intervalle !== intervalle) {
+      h.attenteExposee = a = { volet: def.exposure, intervalle, jusqua: s.gameTime, prochainTest: s.gameTime + intervalle };
+    }
+    fin = Math.min(fin, a.prochainTest);
+  }
+  const heros: string[] = [];
+  for (const h of groupe) {
+    const a = h.attenteExposee;
+    if (!a) continue;
+    if (a.prochainTest === fin) {
+      heros.push(h.id);
+      delete h.attenteExposee;
+    } else a.jusqua = fin;
+  }
+  const temperature = { id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT };
+  return { duree: fin - s.gameTime, ...(heros.length ? { echeance: { heros, temperature } } : {}) };
+}
+
+/** CRB 037 l.55-59. Résoudre chaque bande à son heure, avant de courir le délai mortel. */
+function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: EcheanceDExposition): void {
+  while (minutes > 0 || echeance) {
+    const avant = comptePorteursDeSuite(get());
+    const entretien = compteurDeSequence(get(), 'upkeep');
+    if (echeance) {
+      const { heros } = echeance;
+      const vivants = groupeEnJeu(get()).filter((h) => heros.includes(h.id));
+      const { bande, applique } = restFlow.buildExposureBand(get, vivants.map((h) => h.id), echeance, 1, true);
+      for (const ligne of applique) get().ecrireAuJournal(ligne);
+      const titre = echeance.temperature.volet === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre';
+      openSequence(get, set, { title: t(titre), icon: 'repos/froid', purpose: 'upkeep', steps: bande });
+      echeance = undefined;
+    } else {
+      const pas = pasDeLAttente(get, minutes);
+      minutes -= pas.duree;
+      echeance = pas.echeance;
+      get().avancerLeTemps(pas.duree);
+    }
+    // Une bande d'entretien peut tenir la main sans porter de suite elle-même.
+    if (comptePorteursDeSuite(get()) > avant || compteurDeSequence(get(), 'upkeep') > entretien) {
+      if (minutes > 0 || echeance) confierLaSuite(set, [{ verbe: 'poursuivreLAttente', minutes, echeance }]);
+      return;
+    }
+  }
+}
+
 export function creerActionsDHorloge(get: Get, set: Set) {
   return {
     laisserPasserLeTemps: (minutes) => {
       const refus = refusDeLaisserPasserLeTemps(get(), minutes);
       if (refus) return void refuserGeste(get, set, refus);
-      get().avancerLeTemps(minutes);
+      poursuivreLAttente(get, set, minutes);
     },
     avancerLeTemps: (minutes) => {
       if (minutes <= 0) return;
@@ -106,6 +184,7 @@ export const TABLES = {
     /** L'horloge avance APRÈS le Flow de son site — verbe de CLÔTURE (#1508). */
     avancerHorloge: (get, _set, c) => get().avancerLeTemps(c.minutes),
     reprendreEntretienDesRounds: (get, set, { reprise }) => { reprendreEntretienDesRounds(get, set, reprise); },
+    poursuivreLAttente: (get, set, c) => poursuivreLAttente(get, set, c.minutes, c.echeance),
     reprendreEntretienDeLHorloge: (get, set, { minutes, apresLesRounds }) => reprendreEntretienDeLHorloge(get, set, minutes, apresLesRounds),
   },
 } satisfies FragmentDeTables;

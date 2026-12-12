@@ -3,7 +3,7 @@
  * décomposée en base NUE et composantes NOMMÉES, la cible écrêtée — avec ses types et ses aides. Module FEUILLE : il ne
  * lit que le moteur, sans aucun flux ; `rollSeam` (les étapes et les cascades) et les flux le composent.
  */
-import type { Combatant, Difficulty, LigneDeSource, Weapon } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type Difficulty, type LigneDeDR, type LigneDeSource, type Weapon } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
@@ -66,6 +66,8 @@ interface RollLineBase {
    *  MSRC 7 l.38, hors de contrôle l.41, −5 cumulatif du redressement l.40, km déjà au pas de course
    *  EDOC 7 l.229). Les déclarer ici les compte UNE fois — dans la cible et sur la ligne. */
   surLaCible?: ModLine[];
+  /** Lignes au DR, hors de la valeur. CRB 037 l.59+63 */
+  surLeDR?: LigneDeDR[];
   /** PLAFONNEMENT des `surLaCible` (`LDB 14 l.91-96`) : le monteur combine lui-même les
    *  modificateurs (`combineMods`, plafonds data-driven `combat-plafond-bonus-difficulte`/`-malus`, appliqués
    *  aux seules `famille: 'circonstance'`) et, quand la combinaison diffère de la somme brute, ÉMET
@@ -159,6 +161,7 @@ export function withDifficulty<T extends RollLineDecl>(decl: T, difficulty: Diff
 export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   base: number;
   mods: ModLine[];
+  modsDR?: LigneDeDR[];
   /** Difficulté à AFFICHER : le palier COMPOSÉ quand les circonstances tombent sur un cran de
    *  l'échelle (`LDB 14 l.91-96`), la Difficulté déclarée sinon. */
   difficulty: Difficulty;
@@ -309,9 +312,10 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   const compo = plafonne ? composeDifficulty(spec.difficulty, surLaCible, cat) : undefined;
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
   const policy = getTestPolicy(cat);
-  const cible = cibleDuTest(value, spec.difficulty, combine, policy);
+  const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(spec.surLeDR));
   return {
     base: split.base - fusedSum,
+    ...(spec.surLeDR?.length ? { modsDR: spec.surLeDR } : {}),
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
     ...cibleMesuree(clampTarget((spec.sources ?? []).reduce(avecSource, cibleSoutenue(cible, spec.soutien)), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,

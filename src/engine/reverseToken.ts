@@ -34,7 +34,8 @@ import { removeActiveEffects } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
 import { weaponSkillId } from './combat';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { desavantagesDePrivation } from './passifsDePrivation';
+import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Issue d'un dé pour une rangée : dé, DR, réussite. */
 export type IssueDuDe = Pick<TestResult, 'roll' | 'sl' | 'success'>;
@@ -175,7 +176,9 @@ export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: numbe
   const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat) && q.skill?.id === weaponSkillId('melee') && elanDe(c) > 0 ? 1 : 0;
   const distrait = !!c && estDistrait(c);
   const deLaCible = (sens: SensDuJeton) => cible.sources.filter((s) => s.sens === sens).length;
-  const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage')) - contre.length - deLaCible('desavantage');
+  // CRB 037 l.57-67
+  const privations = c && coeurDeLaPartie(cat) === '5e' ? desavantagesDePrivation(c, q.characteristic ?? caracDuTest(c, q, cat)) : 0;
+  const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage')) - contre.length - deLaCible('desavantage') - privations;
   if (!net) return null;
   const m = moduleParLeSolde(roll, cible, net, getTestPolicy(cat));
   const change = m.roll !== roll || m.dr !== 0;

@@ -1,0 +1,187 @@
+/** CRB 037 l.55-67 ; #6164 c.7652158286 */
+import { describe, expect, it } from 'vitest';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { effectiveChar } from '../engine/characteristics';
+import { blesseDeTest } from '../engine/combattantDeTest.testkit';
+import { hasCondition, stacks } from '../engine/conditions';
+import { deMax, deMin, deSelonLaPlage } from '../engine/dice.testkit';
+import { LIVRE_D_EXPOSITION } from '../engine/expositionDeTest.testkit';
+import { applyExposureFailure, drDExposition, exposureFailureRank, fixerLEcheanceDExposition } from '../engine/exposure';
+import { applyHealWounds } from '../engine/healing';
+import { avantageDuTest } from '../engine/reverseToken';
+import { getTestPolicy } from '../engine/testPolicy';
+import { cibleDuTest } from '../engine/tests';
+import type { CharKey, Combatant, ItemInstance } from '../engine/types';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
+import { emptyScene } from './monde/scene';
+import { fixtureText } from '../i18n/fixtureText';
+import { draineEtapes, draineCascade } from './cascade.testkit';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { rollBatchParticipant } from './cascade';
+import { exposureWaveBand, nextExposureWave } from './nightBands';
+import { applyEffects } from './combatEffects';
+
+const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
+const documents = {
+  ...base,
+  'skills.json': LIVRE_D_EXPOSITION['skills.json'],
+  'stakes.json': ['exposition-nocturne', 'exposition-crb'].map((id) => ({
+    id, type: 'stakes' as const, label: id, cascade: 'nuit' as const, template: 'Résister.', form: 'descripteur' as const,
+    source: { book: 'core-rulebook-5e', page: 170 },
+  })),
+} satisfies LivreDeTest;
+const catalogue = composer(documents, { coeur: '5e', regles: { 'combat-mort-subite': 'off', 'exposition-dissipation-heures': 24 } });
+const resistance = cibleDuTest(30, undefined, 0, getTestPolicy(catalogue));
+const solde = (h: Combatant, characteristic: CharKey) => avantageDuTest(h, { characteristic }, 19, resistance, catalogue)?.solde ?? 0;
+const heros = () => blesseDeTest(4, { id: 'h', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 30, intelligence: 40 } });
+const armure = (equipped: boolean): ItemInstance => ({ uid: 'a', label: 'Armure de test', kind: 'armor', pa: 8, enc: 3, qualities: [], equipped });
+
+function installer(h: Combatant) {
+  const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
+  set({ party: [h], battle: null, scene: null });
+  return { get, set, porteur: () => get().party[0] };
+}
+
+describe('Exposition et privations au cœur 5e', () => {
+  it('le délai court dès la chute à zéro, y compris si le Test est résolu à l’aube', () => {
+    const h = heros();
+    const { get, porteur } = installer(h);
+    applyExposureFailure(h, 3, deMax, 'froid', get().gameTime, catalogue, 120);
+    get().avancerLHorloge(59);
+    expect(porteur().dead).toBeFalsy();
+    get().avancerLHorloge(1);
+    expect(porteur().dead).toBe(true);
+  });
+
+  it.each([[30, 180], [9, 0]])('le délai peut être épuisé à la résolution (Endurance %i, %i minutes)', (endurance, minutes) => {
+    const h = heros();
+    h.characteristics.endurance = endurance;
+    applyExposureFailure(h, 3, deMax, 'chaleur', 480, catalogue, minutes);
+    expect(h.dead).toBe(true);
+  });
+
+  it.each([1, 100])('le camp tente son abri avant la mort par le froid, d100 = %i', (de) => {
+    const cat = catalogueDuJeu5e();
+    const h = heros();
+    const compagnon = blesseDeTest(10, { id: 'a', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 40, intelligence: 70 } });
+    const scene = emptyScene('scene-test', 10, 10);
+    scene.weather = { id: 'neige' };
+    const { getState: get, setState: set } = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
+    set({ scene, party: [compagnon, h], battle: null, gameTime: 22 * 60 });
+    for (const rang of [1, 2, 3]) applyExposureFailure(h, rang, deMax, 'froid', get().gameTime, cat);
+    get().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
+    for (const c of get().party) get().fenetreChoisir('repos', 'pitance', 'rien', c.id);
+    get().fenetreValider('repos');
+    expect(get().gameTime).toBe(22 * 60);
+    const etapes = draineEtapes(get, 60, () => de);
+    expect(etapes.filter((e) => e.kind === 'abri-de-fortune')).toHaveLength(1);
+    expect(!!get().party.find((c) => c.id === h.id)?.dead).toBe(de === 100);
+    expect(get().gameTime).toBeGreaterThan(22 * 60);
+  });
+
+  for (const volet of ['froid', 'chaleur'] as const) {
+    it(`${volet} — le second échec élargit la portée du premier, le troisième ignore les PA`, () => {
+      const h = heros();
+      h.items = [armure(true)];
+      const echec = () => applyExposureFailure(h, exposureFailureRank(h, volet), deMin, volet, 0, catalogue);
+      echec();
+      expect(solde(h, 'dexterite')).toBe(volet === 'froid' ? -1 : 0);
+      expect(solde(h, 'intelligence')).toBe(volet === 'chaleur' ? -1 : 0);
+      expect(solde(h, 'endurance')).toBe(0);
+      echec();
+      expect(solde(h, 'dexterite')).toBe(-1);
+      expect(solde(h, 'intelligence')).toBe(-1);
+      expect(avantageDuTest(h, { skill: { id: 'resistance' } }, 19, resistance, catalogue)).toMatchObject({ roll: 91, solde: -1 });
+      expect(stacks(h, 'extenue', catalogue)).toBe(volet === 'chaleur' ? 2 : 0);
+      expect(effectiveChar(h, 'intelligence', catalogue)).toBe(40);
+      expect(echec().wounds).toBe(1);
+      expect(h.wounds.current).toBe(3);
+    });
+
+    it(`${volet} — zéro PB, Inconscient sans critique puis mort après BE heures malgré les soins`, () => {
+      const h = heros();
+      const { get, porteur } = installer(h);
+      h.items = [armure(true)];
+      const t = get().gameTime;
+      expect(applyExposureFailure(h, 3, deMax, volet, t, catalogue).wounds).toBe(7);
+      expect(hasCondition(h, 'inconscient', catalogue)).toBe(true);
+      expect(h.criticalWounds ?? 0).toBe(0);
+      expect(applyHealWounds(h, 2, [], {}, catalogue)).toBe(2);
+      fixerLEcheanceDExposition(h, t + 30, catalogue);
+      get().avancerLHorloge(179);
+      expect(porteur().dead).toBeFalsy();
+      get().avancerLHorloge(1);
+      expect(porteur().dead).toBe(true);
+    });
+  }
+
+  it('une protection même brève écarte le danger, le répit seul dissipe les Désavantages', () => {
+    const h = heros();
+    const { get, porteur } = installer(h);
+    const t = get().gameTime;
+    applyExposureFailure(h, 1, deMax, 'froid', t, catalogue);
+    applyExposureFailure(h, 3, deMax, 'froid', t, catalogue);
+    h.activeEffects!.push({ label: 'Abri magique', bonus: 0, weatherImmune: true, duration: { scale: 'clock', until: t + 10 } });
+    get().avancerLHorloge(180);
+    expect(porteur().dead).toBeFalsy();
+    expect(solde(porteur(), 'agilite')).toBe(-1);
+    get().avancerLHorloge(21 * 60 + 1);
+    expect(solde(porteur(), 'agilite')).toBe(0);
+  });
+
+  it('la faim et la soif cumulent leurs Désavantages sans baisser le profil', () => {
+    const h = heros();
+    h.hunger = { days: 2, tests: 1, failures: 1 };
+    h.thirst = { days: 1, tests: 1, failures: 1 };
+    expect(solde(h, 'force')).toBe(-1);
+    expect(solde(h, 'sociabilite')).toBe(-1);
+    expect(solde(h, 'agilite')).toBe(0);
+    h.hunger.failures++;
+    h.thirst.failures++;
+    expect(solde(h, 'agilite')).toBe(-2);
+    expect(effectiveChar(h, 'endurance', catalogue)).toBe(30);
+  });
+
+  /** CRB 100 l.46 ; CRB 037 l.57-59 */
+  it('au repos, un couchage dans le paquetage ajoute 2 DR contre le froid à chaque vague', () => {
+    const h = heros();
+    const sac: ItemInstance = {
+      uid: 's', kind: 'misc', label: 'Duvet de test', equipped: false, enc: 1, qualities: [], capabilities: { couchage: true },
+    };
+    const manteau = { ...sac, uid: 'm', label: 'Manteau de test', equipped: true, capabilities: { weatherProtection: true } };
+    h.items = [manteau, sac, { ...sac, uid: 'bis' }];
+    const bande = (auRepos?: boolean) => exposureWaveBand([h], {
+      route: 'exposition-nocturne', volet: 'froid', difficulte: 'intermediaire', vagues: 2, etape: null, auRepos,
+      stake: stakeRef('nuit', 'exposition-nocturne', undefined, catalogue),
+    }, catalogue).bande[0];
+    const scene = bande().participants![0];
+    expect(scene.modsDR ?? []).toEqual([]);
+    const jet = deSelonLaPlage(() => 41);
+    const sansRepos = rollBatchParticipant(scene, jet);
+    const premiere = bande(true);
+    for (const vague of [premiere, nextExposureWave(premiere)[0]]) {
+      const ligne = vague.participants![0];
+      expect(ligne.modsDR).toMatchObject([{ label: sac.label, dr: 2 }]);
+      expect(rollBatchParticipant(ligne, jet)).toMatchObject({ target: sansRepos.target, sl: sansRepos.sl + 2 });
+    }
+    expect(drDExposition(h, 'chaleur', catalogue, true)).toMatchObject([{ dr: 1 }]);
+    expect(drDExposition(h, 'froid', composer(documents, { coeur: '4e', regles: {} }), true)).toEqual([]);
+    h.items = [{ ...sac, capabilities: { isShelter: true } }];
+    expect(drDExposition(h, 'froid', catalogue, true)).toEqual([]);
+  });
+
+  it('la chaleur accorde 1 DR sans armure portée et laisse le paquetage après un échec', () => {
+    const h = heros();
+    h.items = [armure(true)];
+    expect(drDExposition(h, 'chaleur', catalogue)).toEqual([]);
+    h.items = [armure(false)];
+    expect(drDExposition(h, 'chaleur', catalogue)).toMatchObject([{ dr: 1 }]);
+    expect(drDExposition(h, 'froid', catalogue)).toEqual([]);
+    const { get, set, porteur } = installer(h);
+    applyEffects(get, set, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
+    expect(draineCascade(get, 10, () => 99)).not.toContain('exposition-delestage');
+    expect(exposureFailureRank(porteur(), 'chaleur')).toBe(3);
+    expect(porteur().items).toHaveLength(1);
+  });
+});

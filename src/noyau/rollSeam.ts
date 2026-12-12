@@ -36,7 +36,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { Combatant, CharKey, Difficulty, Weapon, ContexteDeTest, LigneDeSource } from '../engine/types';
+import type { Combatant, CharKey, Difficulty, Weapon, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
@@ -514,7 +514,7 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
  *  les porte. Les champs de JEU DÉJÀ POSÉ (influences, issue) descendent aussi : vides sur une étape
  *  fraîchement construite, peuplés sur une étape venue d'une sauvegarde. */
 const ROW_DEPUIS_ETAPE = [
-  'base', 'target', 'mods', 'clamped', 'difficulty', 'menace', 'teste',
+  'base', 'target', 'mods', 'modsDR', 'clamped', 'difficulty', 'menace', 'teste',
   'rerolled', 'forcee', 'fixed', 'outcome',
 ] as const;
 
@@ -524,6 +524,7 @@ const ROW_DEPUIS_ETAPE = [
 export function bandRowOfStep(step: CascadeStep): BatchParticipant {
   const row: Record<string, unknown> = { id: step.actorId, interactive: true, result: step.result ?? null, label: step.rollLabel };
   for (const f of ROW_DEPUIS_ETAPE) if (step[f] !== undefined) row[f] = step[f];
+  if (step.target != null) Object.assign(row, cibleMesuree(step));
   if (step.meta) row.meta = step.meta;
   return row as unknown as BatchParticipant;
 }
@@ -592,7 +593,7 @@ export function pousseSi(out: BuiltCascadeStep[], st: BuiltCascadeStep | undefin
 /** Ligne de jet ÉTALÉE en champs d'étape — la forme que rend `rollStep`, et la seule par laquelle une
  *  ligne déjà montée entre dans un mint (`MonoSpec.montee`). Type STRUCTUREL : il dit la FORME, pas la
  *  provenance — ce qu'elle vaut est tenu par le cliquet, cf. le JSDoc de `MonoSpec`. */
-export type LigneMontee = { base: number; mods?: ModLine[]; refus?: PlayerText; result?: EchecSansJet } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: PlayerText; result?: EchecSansJet } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 /** Étale une ligne montée en CHAMPS d'étape (`CascadeStep`/`BatchParticipant`) : `mods` et `clamped`
  *  ne sont posés que s'ils existent — un monteur local ne réécrit jamais cet étalement à la main.
  *
@@ -606,6 +607,7 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   return {
     base: line.base,
     ...(line.mods.length ? { mods: line.mods } : {}),
+    ...(line.modsDR ? { modsDR: line.modsDR } : {}),
     ...cibleMesuree(line),
     ...(spec.refus != null ? ligneSansJet(spec.refus) : {}),
   };

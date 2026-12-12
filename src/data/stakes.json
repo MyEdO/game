@@ -34,6 +34,40 @@
     }
   },
   {
+    "id": "faim-crb",
+    "type": "stakes",
+    "label": "Faim",
+    "cascade": "nuit",
+    "template": "Tous les deux jours sans nourriture, chaque Test de Résistance après le premier subit un malus cumulatif de −1 DR. Le premier échec impose un Désavantage aux Tests de Force et d’Endurance. Les suivants l’étendent à tous les Tests et infligent 1d10 Dégâts ignorant les PA. À 0 Blessure, vous perdez définitivement 1d10 en Endurance.",
+    "form": "descripteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 170,
+      "note": "CRB 037 l.63+67"
+    },
+    "rule": {
+      "id": "faim-et-soif",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "soif-crb",
+    "type": "stakes",
+    "label": "Soif",
+    "cascade": "nuit",
+    "template": "Chaque jour sans eau, chaque Test de Résistance après le premier subit un malus cumulatif de −1 DR. Le premier échec impose un Désavantage aux Tests d’Intelligence, de Force Mentale et de Sociabilité. Les suivants l’étendent à tous les Tests et infligent 1d10 Dégâts ignorant les PA. À 0 Blessure, votre Mouvement tombe à 1. Vous devez boire dans un nombre de jours égal à votre Bonus d’Endurance pour survivre.",
+    "form": "descripteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 170,
+      "note": "CRB 037 l.63+65"
+    },
+    "rule": {
+      "id": "faim-et-soif",
+      "type": "regle"
+    }
+  },
+  {
     "id": "recuperation",
     "type": "stakes",
     "label": "Récupération",
@@ -95,6 +129,23 @@
       "book": "livre-de-base",
       "page": 181,
       "note": "LDB 18 l.330/334"
+    },
+    "rule": {
+      "id": "exposition",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "exposition-crb",
+    "type": "stakes",
+    "label": "Exposition",
+    "cascade": "nuit",
+    "template": "Premier échec au froid, Désavantage aux Tests de CT, d’Agilité et de Dextérité. À la chaleur, Désavantage aux Tests d’Intelligence et de Force Mentale. Deuxième échec, Désavantage à tous les Tests. La chaleur ajoute un État Exténué à chacun de ces deux échecs. Chaque échec suivant inflige 1d10 Dégâts sans PA. À zéro Blessure, vous perdez connaissance et mourez après BE heures sans protection.",
+    "form": "descripteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 170,
+      "note": "CRB 037 l.57-59"
     },
     "rule": {
       "id": "exposition",

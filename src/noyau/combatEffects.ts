@@ -215,7 +215,7 @@ import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCasca
 import { premierOffert, sorteSemee } from '../data/schemas/catalogue/semences';
 import { designeGaranti, sujetDeLaVoie } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
-import { loseWounds, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
+import { inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -2651,25 +2651,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'inflictHunger', days: 1, target: 'groupe' }),
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
     apply: (e, env) => {
-      // Faim (LDB 18 l.337-343) posée par l'auteur (siège, cachot, traversée sans vivres) : `days`
-      // échecs de Test de Faim encaissés d'affilée, via la fonction PURE `applyFaimTest` (1ᵉʳ → −10 F/E ;
-      // 2ᵉ+ → −10 autres + 1d10 Dégâts ignorant les PA, min 1). Réutilise le moteur des provisions.
+      // Échecs imposés par l'aventure. LDB 18 l.340-342, CRB 037 l.65-67
       const heroes = env.targets(e.target ?? 'groupe', e.heroId);
-      const n = Math.max(1, e.days ?? 1);
+      const echecs = Math.max(1, e.days ?? 1);
       const lines: EntreeDuJournal[] = [];
+      const cat = env.get().catalogue;
       for (const c of heroes) {
-        c.hunger = c.hunger ?? { days: 0, tests: 0, failures: 0 };
-        c.hunger.days += n;
-        const be = Math.floor(effectiveChar(c, 'endurance', env.get().catalogue) / 10);
-        let damage = 0;
-        for (let i = 0; i < n; i++) {
-          const r = applyFaimTest(c, false, be, battleRng());
-          lines.push(...r.log);
-          damage += r.damage;
-        }
-        const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences, { pa: 'ignores', be: 'deduit' }, env.get().catalogue);
-        lines.push(...consequences);
+        const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
+        lines.push(...applyFaimTest(c, { echecs }, be, battleRng(), cat).log);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
     },
@@ -2679,22 +2668,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'inflictThirst', days: 1, target: 'groupe' }),
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
     apply: (e, env) => {
-      // Soif (LDB 18 l.340, miroir de la Faim) posée par l'auteur — via la fonction PURE partagée
-      // `applySoifTest` (1ᵉʳ → −10 Int/FM/Soc ; 2ᵉ+ → −10 autres + 1d10 Dégâts ignorant les PA, min 1).
+      // Échecs imposés par l'aventure. LDB 18 l.340-342, CRB 037 l.65-67
       const heroes = env.targets(e.target ?? 'groupe', e.heroId);
-      const n = Math.max(1, e.days ?? 1);
+      const echecs = Math.max(1, e.days ?? 1);
       const lines: EntreeDuJournal[] = [];
+      const cat = env.get().catalogue;
       for (const c of heroes) {
-        const be = Math.floor(effectiveChar(c, 'endurance', env.get().catalogue) / 10);
-        let damage = 0;
-        for (let i = 0; i < n; i++) {
-          const r = applySoifTest(c, false, be, battleRng());
-          lines.push(...r.log);
-          damage += r.damage;
-        }
-        const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences, { pa: 'ignores', be: 'deduit' }, env.get().catalogue);
-        lines.push(...consequences);
+        const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
+        lines.push(...applySoifTest(c, { echecs }, be, battleRng(), cat).log);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
     },
