@@ -1596,7 +1596,8 @@
           }
         ]
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "destinee",
