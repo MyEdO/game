@@ -13,11 +13,11 @@ const dispositions: ReadonlyMap<string, string> = new Map([
 
 export function decisionDuGroupe(z: Zones, d: DessinsDeLHote, disposition: string) {
   const variante = dispositions.get(disposition.split('/')[0]);
-  if (!variante) return '';
   const titre = z['fenetre.titre'].map((l) => esc(l.texte)).join(' ');
-  if (variante === 'epreuve' && z['fenetre.corps'].some((e) => e.type === 'jet')) {
+  if (z['fenetre.corps'].some((e) => e.type === 'jet')) {
     return `<div class="epreuve-du-groupe">${fenetreDeCombat(z, d)}</div>`;
   }
+  if (!variante) return '';
   const zone = (cle: keyof Zones) => z[cle].length
     ? `<div data-zone="${cle}">${dessinerLesElements(z[cle], d)}</div>` : '';
   const info = zone('fenetre.etape') + zone('fenetre.corps');

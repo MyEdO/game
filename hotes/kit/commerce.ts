@@ -7,6 +7,7 @@ import { cadre, esc, retour } from './kit';
 import { decorDuMarche } from './decorDuMarche';
 import { pagesDuPort } from './port';
 import { pagesDeLEchoppe } from './echoppe';
+import { fenetreDeCombat } from './tour';
 import { marchandage } from './marchandage';
 
 export const COMMERCE = {
@@ -46,6 +47,9 @@ export function suiteDuCommerce(z: ZonesDeLEcran, d: DessinsDeLHote, disposition
   const duel = marchandage(z, d, contexte);
   if (duel) return duel;
   if (!precedente || !disposition?.startsWith('cascade')) return '';
+  if (z['fenetre.corps'].some((e) => e.type === 'jet')) {
+    return `<div class="place-cadre marchandage" ${place(CADRES.fenetre)}>${fenetreDeCombat(z, d)}</div>`;
+  }
   const titre = z['fenetre.titre'].map((l) => esc(l.texte)).join(' ');
   const contenu = (['fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes'] as const).map((id) =>
     `<div data-zone="${id}">${dessinerLesElements(z[id], d)}</div>`).join('');

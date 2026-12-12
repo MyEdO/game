@@ -29,7 +29,7 @@ const TITRES: Partial<Record<string, 'fenetre.titre' | 'creation.titre' | 'carne
 /** Les zones `zones` d'un écran, chaque panneau qui montre quelque chose dans un cadre du kit, son titre au ruban. */
 export function dessinerLesZones(zones: ZonesDeLEcran & Partial<ZonesDeLaSuite>, d: DessinsDeLHote, disposition = ''): string {
   return PANNEAUX.flatMap((panneau) => {
-    if (panneau[0] === 'fenetre.etape' && disposition) {
+    if (panneau[0] === 'fenetre.etape') {
       const decision = decisionDuGroupe(zones, d, disposition);
       if (decision) return [decision];
     }

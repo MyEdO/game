@@ -85,11 +85,16 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     + (vent.length ? rubrique({ texte: 'Dernière journée' }) + zone('route.vent', vent) : '');
   const autre = corps.filter((e) => !(course && e.type === 'jet') && !e.id.startsWith('bord/') && !vent.includes(e) && !['scene/paysage', 'scene/ciel', 'scene/jour', 'scene/date', 'scene/moment',
     'scene/meteo', 'voyage/titre', 'voyage/carte', 'voyage/frise', 'voyage/reste', 'voyage/cadence'].includes(e.id));
-  const gestes = zone('fenetre.gestes', z['fenetre.gestes'].map((g) => {
+  const enBande = !incident && !recit && !quai && z['groupe.heros'].some((h) => h.elements.some((e) => e.type === 'jet'));
+  const communs = z['fenetre.gestes'].map((g) => {
+    if (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*') {
+      return { ...g, libelle: 'Avancer automatiquement', detail: 'Lancer les tests restants automatiquement et avancer jusqu’à la prochaine décision.' };
+    }
     if (g.type !== 'choix' || g.id !== 'fenetreChoisir@relacheATerre#accorder') return g;
     return { ...g, libelle: 'Accorder la relâche à l’équipage ?', valeurs: g.valeurs.map((v) =>
       'args' in v.jeu ? { ...v, libelle: v.jeu.args[2] ? 'Accorder la relâche' : 'Refuser la relâche' } : v) };
-  }));
+  });
+  const gestes = zone('fenetre.gestes', communs);
   const reglages = zone('fenetre.reglages', z['fenetre.reglages']);
   const jets = incident ? [
     ...(course ? corps.filter((e) => e.type === 'jet') : []),
@@ -97,6 +102,13 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     e.type === 'jet' ? [{ ...e, qui: e.qui ?? h.nom }] : [])),
   ] : [];
   const decisions: string[] = [];
+  const participants = z['groupe.heros'].flatMap((h) => {
+    const jet = h.elements.find((e) => e.type === 'jet');
+    const actions = h.elements.filter((e): e is ZonesDuTrajet['fenetre.gestes'][number] => (e.type === 'bouton' && !('fiche' in e.jeu)) || e.type === 'choix' || e.type === 'formulaire');
+    return jet ? [{ h, jet, actions }] : [];
+  });
+  const courant = participants.find((p) => p.actions.some((e) => e.type !== 'bouton' || e.refus === null))
+    ?? participants.find((p) => p.jet.resultat === null) ?? participants[participants.length - 1];
   const cartes = z['groupe.heros'].map((h) => {
     // Les décisions sont à côté de la fiche, jamais des boutons dans son bouton.
     const fixes: Element[] = [], choix: Element[] = [];
@@ -104,6 +116,18 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
       const fiche = e.type === 'bouton' && 'fiche' in e.jeu;
       if (fiche || e.type === 'portrait' || e.type === 'ligne' || e.type === 'jauge' || (e.type === 'puce' && !e.jeu)) fixes.push(e);
       else if (e.type !== 'jet' || !jets.length) choix.push(e.type === 'jet' ? { ...e, combattant: null } : e);
+    }
+    if (enBande) {
+      const participant = participants.find((p) => p.h === h);
+      const actif = participant === courant;
+      const fiche = dessinerLesElements(fixes.flatMap((e) => e.type === 'bouton' ? [{ ...e, libelle: h.nom }] : []), d) || esc(h.nom);
+      const bilan = choix.map((e) => {
+        if (e.type !== 'jet') return participant?.actions.some((a) => a === e) && actif ? '' : dessinerLesElements([e], d);
+        const etat = [e.verdict, e.dr].filter(Boolean).join(' ') || (actif ? 'À jouer' : 'En attente');
+        const detail = [e.libelle, e.cible, e.resultat && 'Dé ' + e.resultat, e.detail].filter(Boolean).join(' · ');
+        return `<span class="issue-etape" data-ton="${esc(e.ton)}" data-bulle="${esc(detail)}">${esc(etat)}</span> ${esc(e.poste?.nom ?? e.libelle)}`;
+      }).join('');
+      return `<div class="participant-etape${actif ? ' actif' : ''}" data-zone="groupe.heros">${fiche}<div>${bilan}</div></div>`;
     }
     if (choix.length) decisions.push(`<div class="poste-route">${rubrique({ texte: esc(h.nom) })}${dessinerLesElements(choix, d)}</div>`);
     if (jets.length) return zone('groupe.heros', fixes.flatMap((e) => e.type === 'bouton' ? [{ ...e, libelle: h.nom }] : []));
@@ -137,10 +161,29 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
       'fenetre.reglages': z['fenetre.reglages'], 'fenetre.gestes': z['fenetre.gestes'],
     }, d)}</div>` : '';
     cadres += entetes + cadreA(CADRES.carton, avis + (jet ? '' : etape) + details + choix + postes + bord + fin, { ruban: esc(sujet), classe: 'incident-route' }) + (jet || progression);
+  } else if (enBande && courant) {
+    const { h, jet, actions } = courant;
+    const reste = trajet.find((e) => e.type === 'puce');
+    const distance = reste?.type === 'puce' ? esc(`${reste.valeur} ${reste.libelle} restants`) : '';
+    const cadence = trajet.filter((e) => e !== reste);
+    const options = cadence.length ? `<details class="allure-etape"><summary>Cadence du voyage</summary>${zone('route.cadence', cadence)}</details>` : '';
+    const panneau = fenetreDeCombat({
+      'fenetre.titre': [],
+      'fenetre.etape': jet.poste ? [] : z['fenetre.etape'],
+      'fenetre.corps': [{ ...jet, qui: jet.qui ?? h.nom }],
+      'fenetre.reglages': z['fenetre.reglages'], 'fenetre.gestes': [...actions, ...communs],
+    }, d);
+    cadres += entetes
+      + (bord ? cadreA([884, 258, 372, 190], bord, { ruban: 'Navigation', classe: 'postes-route' }) : '')
+      + `<div class="options-etape" ${place([896, 210, 360, 140])}>${options}</div>`
+      + `<div class="conduite-etape" ${place([356, 396, 500, 48])}>${avis}${details}${suite}${distance}</div>`
+      + progression
+      + `<div class="bande-etape participants-etape" ${place([24, 144, 268, 342])}>${cartes.join('')}</div>`
+      + `<div class="jet-route" ${place(CADRES.fenetre)}>${panneau}</div>`;
   } else {
     cadres += entetes
       + cadreA(CADRES['colonne-droite-basse'], avis + etape + details + reglages + gestes + zone('route.cadence', trajet) + suite, { fond: 'bois', ruban: esc(titre), classe: 'ordres-route' })
       + (decisions.length || bord ? cadreA(CADRES['colonne-gauche'], bord + postes, { ruban: bord ? 'Navigation' : 'La compagnie', classe: 'postes-route' }) : '') + progression;
   }
-  return `<div class="route-voyage" data-voie="${recit ? 'recit' : mer ? 'mer' : fleuve ? 'fleuve' : 'terre'}" data-incident="${interruption ?? ''}">${ecran({ nom: titre, cadres, ...(jets.length ? {} : { socle: { cartes } }) })}</div>`;
+  return `<div class="route-voyage" data-voie="${recit ? 'recit' : mer ? 'mer' : fleuve ? 'fleuve' : 'terre'}" data-incident="${interruption ?? ''}"${enBande ? ' data-tests-etape' : ''}>${ecran({ nom: titre, cadres, ...(jets.length || enBande ? {} : { socle: { cartes } }) })}</div>`;
 }

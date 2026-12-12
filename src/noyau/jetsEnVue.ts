@@ -8,6 +8,7 @@
  * `netOwnership.jetFigeRevele` sur `JET_FIGE` gouverne les faits du dé figé et de l'opposition (#990).
  */
 import type { Jeu } from './etat';
+import { activityById } from '../engine/activities';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
@@ -131,7 +132,7 @@ export interface CompositionDeJet {
 }
 
 type DonneesDeLigne =
-  | { genre: 'test'; qui: string | null; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[] }
+  | { genre: 'test'; qui: string | null; poste?: { nom: string; enjeux?: readonly { titre: string; effet: string }[] }; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[] }
   | { genre: 'table'; qui: string | null; table: string; jet: { d100: number; effectif: number; ligne: string } | null }
   | { genre: 'de'; qui: string | null; de: string; jet: { naturel: number; total: number; lecture: string } | null };
 
@@ -962,7 +963,19 @@ function ligneDeBande(s: Jeu, step: CascadeStep, part: BatchParticipant, cat: Ca
   const r = jete(part.result);
   const libelle = libelleDeRangee(part.teste, cat) ?? (porteurEnVue(s, part.id) ? part.label : undefined) ?? nomEnVue(s, part.id);
   const faits = part.faits ?? (step.committed ? undefined : faitsPrevusDeLaRangee(s, step, part));
-  return [{ ...ligne(part.id, libelle ?? '', r, part.target, { reference: referenceDuSujet(part.teste), mods: part.mods, sources: cibleMesuree(part).sources, forcee: part.forcee }, cat), ...faitsPublies(s, step, faits) },
+  // L'activité qui motive le test est celle de cette rangée, y compris en activité supplémentaire.
+  const visible = porteurEnVue(s, part.id);
+  const activite = visible && typeof part.meta?.activityId === 'string' ? activityById(part.meta.activityId, cat) : undefined;
+  const role = visible && part.roleId ? libelleDeRole({ roleId: part.roleId, essential: part.essential }, cat) : '';
+  // Un paragraphe par issue dans le catalogue. Le titre reste celui de la règle,
+  // y compris les paliers d’un test étendu. Une entrée libre garde tout son texte.
+  const enjeux = activite?.stake?.split('\n').map((texte) => {
+    const fin = texte.indexOf(' : ');
+    return fin < 0 ? { titre: '', effet: texte } : { titre: texte.slice(0, fin), effet: texte.slice(fin + 3) };
+  });
+  const poste = activite ? { nom: activite.label, enjeux } : role ? { nom: role } : undefined;
+  return [{ ...(poste ? { poste } : {}),
+    ...ligne(part.id, libelle ?? '', r, part.target, { reference: referenceDuSujet(part.teste), mods: part.mods, sources: cibleMesuree(part).sources, forcee: part.forcee }, cat), ...faitsPublies(s, step, faits) },
     ...(part.second ? [ligne(part.id, part.second.label, secondReadOf(part.second, r) ?? null, part.second.target, { reference: referenceDuSujet(part.second.teste), forcee: part.forcee }, cat)] : [])];
 }
 

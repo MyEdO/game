@@ -98,10 +98,38 @@
 .route-voyage .jet-route [data-zone="fenetre.gestes"] .plaque { width:auto; }
 .route-voyage .fiches-route { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
 @media (max-width:899px) {
-  .route-voyage .jet-route { position:relative; inset:auto!important; width:auto!important; height:auto!important; }
+  .route-voyage .jet-route { margin-inline:12px; position:relative; inset:auto!important; width:auto!important; height:auto!important; }
 }
 .route-voyage .navire-route { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }
 .route-voyage .incident-route .glose { margin:0; }
 .route-voyage .incident-route [data-id="voyage/enjeu"] .glose { font-size:18px; }
 .route-voyage .incident-route [data-zone="route.cadence"] [data-element="choix"] { flex:initial; align-items:center; }
 .route-voyage .incident-route [data-zone="route.cadence"] .rub { flex-basis:auto; }
+
+/* Pendant un test le bandeau commun remplace le socle. */
+.route-voyage[data-tests-etape] .paysage-route::after {
+  content:""; position:absolute; inset:0; background:linear-gradient(90deg,#0d09068c,transparent 30%);
+}
+.route-voyage :is(.conduite-etape,.options-etape) { position:absolute; color:var(--ivoire); }
+.route-voyage .conduite-etape { text-align:center; overflow:auto; text-shadow:0 2px 4px #000; }
+.route-voyage .allure-etape { width:fit-content; margin-left:auto; background:#1b100cec; border:1px solid var(--filet-or); border-radius:4px; position:relative; z-index:2; }
+.route-voyage .allure-etape summary { padding:8px 14px; cursor:pointer; color:var(--or); }
+.route-voyage .allure-etape [data-zone] { padding:6px; }
+.route-voyage .participants-etape { position:absolute; display:grid; align-content:start; gap:9px; overflow:auto; padding:4px; }
+.route-voyage .participant-etape { min-width:0; font:italic 15px/1.2 "Fell",serif; color:var(--creme); text-shadow:0 1px 3px #000; }
+.route-voyage .participant-etape .plaque { width:100%; margin-bottom:3px; height:36px; }
+.route-voyage .participant-etape.actif .plaque { outline:2px solid var(--or-eclat); }
+.route-voyage .issue-etape { display:inline-block; padding:2px 5px; font:14px "Fell SC",serif; border:1px solid var(--filet-or); border-radius:10px; }
+.route-voyage .actif .issue-etape { background:var(--or-eclat); color:var(--encre); text-shadow:none; }
+.route-voyage .issue-etape[data-ton="echec"] { background:var(--rouille); color:var(--ivoire); }
+@media (min-width:900px) {
+  .route-voyage[data-tests-etape] .jalons-route { top:44px!important; left:422px!important; width:436px!important; }
+  .route-voyage[data-tests-etape] .conduite-etape { top:22px!important; left:418px!important; width:444px!important; }
+  .route-voyage[data-tests-etape][data-voie="mer"] .paysage-route > svg { height:88%; mask-image:linear-gradient(black 74%,transparent); }
+}
+@media (max-width:899px) {
+  .route-voyage :is(.conduite-etape,.options-etape) { position:relative; inset:auto!important; height:auto!important; width:auto!important; margin:0 16px 10px; }
+  .route-voyage .options-etape { order:1; }
+  .route-voyage .participants-etape { position:relative; inset:auto!important; height:auto!important; width:auto!important; margin:clamp(48px,12vh,110px) 12px 4px; grid-template-columns:minmax(0,1fr); background:#150c08bb; border-radius:4px; padding:8px; }
+  .route-voyage .participant-etape { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:5px; }
+}

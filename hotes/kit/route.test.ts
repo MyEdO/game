@@ -121,3 +121,27 @@ it.each(['terre', 'mer'])('la poursuite sur %s garde la distance, le seuil et le
   expect(page.textContent).toContain('4/10');
   expect(jeuDuClic(page.querySelector('[data-zone="fenetre.gestes"] [data-jeu]'))).toEqual(partir.jeu);
 });
+
+it('le voyage garde les postes sur les cartes et rassemble les gestes dans le bandeau commun', () => {
+  const z = zones(['ciel-jour', 'equipage-pied']);
+  const page = document.createElement('main');
+  const relancer = bouton('jetRelancer@cascadeEnBande', 'Relancer', { type: 'jetRelancer', args: ['cascadeEnBande', 'soldat'] });
+  page.innerHTML = routeDeVoyage({ ...z,
+    'fenetre.gestes': [{ ...partir, id: 'jetLancer@cascade*' }],
+    'groupe.heros': [{ ...z['groupe.heros'][0], elements: [fiche, { type: 'jet', id: 'jets/0/0', ton: 'echec', qui: null, combattant: 'soldat',
+      poste: { nom: 'Plein air', enjeux: [{ titre: 'Réussite', effet: 'Trouver un abri' }, { titre: 'Échec', effet: 'Un État Exténué' }] }, libelle: 'Survie en extérieur', cible: '≤ 34',
+      resultat: '55', dr: 'DR −2', verdict: 'Échec', modificateurs: [], detail: null }, relancer] }],
+  }, dessins, 'voyage', '');
+  expect(page.querySelector('.ordres-route,.postes-route,button button')).toBeNull();
+  const carte = page.querySelector('.participant-etape')!;
+  expect(carte.textContent).toContain('Plein air');
+  expect(carte.querySelector('[data-element="jet"]')).toBeNull();
+  const bandeau = page.querySelector('.fenetre-du-tour')!;
+  expect([...bandeau.querySelectorAll('.enjeu-du-jet strong')].map((e) => e.textContent)).toEqual(['Réussite', 'Échec']);
+  expect(bandeau.querySelector('[data-place="fenetre/droite"]')?.textContent).toContain('Trouver un abri');
+  expect(bandeau.querySelector('[data-place="fenetre/centre"]')?.textContent).toContain('Échec · DR −2');
+  expect(bandeau.querySelector('.camp-du-jet')?.textContent).toContain('Héros <A>');
+  expect(jeuDuClic(bandeau.querySelector('[data-id^="jetRelancer"]'))).toEqual(relancer.jeu);
+  expect(jeuDuClic(carte.querySelector('[data-id^="fiche/"]'))).toEqual(fiche.jeu);
+  expect(jeuDuClic(bandeau.querySelector('[data-id^="jetLancer"]'))).toEqual(partir.jeu);
+});

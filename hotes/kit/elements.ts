@@ -9,7 +9,7 @@ import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, J
 import { carte, rang } from './figures';
 import { esc, jauge, picto, plaque, type DessinDIcone } from './kit';
 import { separateur } from './listes';
-import { d10 } from './marques';
+import { d10, sceau } from './marques';
 import { defile } from './pages';
 import { champ, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
@@ -109,13 +109,23 @@ const formulaire = (f: Formulaire) =>
 const curseur = (c: Curseur) =>
   `<div ${nomme('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments }))}">${champ(esc(c.libelle), `min="${c.min}" max="${c.max}" step="${c.pas}"${c.refus ? ' disabled' : ''}`, { valeur: String(c.valeur), nature: 'nombre' })}</div>`;
 
-/** Un jet : qui jette et ce qu'il jette, le nombre à atteindre, le dé tombé, les DR et le verdict, puis ses
- *  modificateurs ; la composition de la cible en bulle. */
-const jet = (j: Jet, d: DessinsDeLHote) =>
-  `<div ${nomme('jet', j.id, j.ton, j.detail)}>${j.combattant ? d.portrait(j.combattant) : ''}${rubrique({ texte: esc(j.libelle), note: j.qui ? esc(j.qui) : '' })}`
-  + `${j.cible === null ? '' : etiquette({ texte: esc(j.cible), variante: 'compte' })}${j.resultat === null ? '' : d10(esc(j.resultat))}`
-  + `${j.dr === null ? '' : etiquette({ texte: esc(j.dr), variante: 'compte' })}${j.verdict === null ? '' : etiquette({ texte: esc(j.verdict), teinte: TEINTE[j.ton] })}`
-  + `${dessinerLesElements(j.modificateurs, d)}</div>`;
+/** À gauche le premier testeur, à droite son opposant. Le dé masqué, les tables et les dés autres que
+ *  le d100 gardent la lecture que sert la projection. */
+export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
+  const de = j.resultat;
+  const resultat = de === null && (j.cible !== null || j.id === 'defense')
+    ? d10('') + d10('') + sceau('', 'moyen', { etat: 'vide' })
+    : de !== null && (j.cible !== null || marchand) && /^(?:\d{1,2}|100)$/.test(de)
+    ? de.padStart(2, '0').slice(-2).split('').map(d10).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
+    : marchand ? '' : esc(de ?? '');
+  const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
+  return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
+    ${j.combattant ? d.portrait(j.combattant) : marchand ? d.pnj?.('marchand') ?? '' : ''}
+    <div class="lecture-du-jet">${qui}${rubrique({ texte: esc(j.libelle) })}
+      <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${esc(j.cible)}</span>` : ''}${resultat}</div></div>
+    <div class="issue-du-jet">${esc([marchand && !resultat && de, j.verdict, j.dr].filter(Boolean).join(' · '))}${dessinerLesElements(j.modificateurs, d)}</div>
+  </div>`;
+}
 
 /** Un plan : son décor, ses traits et ses points dans le cadre de son décor, l'esquisse et le surlignage de l'éditeur ;
  *  puis, sous le plan, les éléments de chaque point. */
@@ -150,7 +160,7 @@ function element(e: Element, d: DessinsDeLHote): string {
       ? plaque(esc(e.libelle), `${nomme('puce', e.id, e.ton)} ${joue(e.jeu)}`, { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
       : `<span ${nomme('puce', e.id, e.ton, e.detail)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
     case 'jauge': return `<div ${nomme('jauge', e.id, e.ton)}>${ligne({ libelle: esc(e.libelle), valeur: esc(e.texte), variante: 'mesure', format: 'nombre', dessous: jauge(e.courant / Math.max(1, e.max)) })}</div>`;
-    case 'jet': return jet(e, d);
+    case 'jet': return campDuJet(e, d);
     case 'entite': return `<div ${nomme('entite', e.id, e.ton)}>${nom({ texte: esc(e.nom), taille: 'petit' })}${dessinerLesElements(e.elements, d)}</div>`;
     case 'plan': return plan(e, d);
     case 'portrait': return `<div ${nomme('portrait', e.id)}>${d.portrait(e.combattant)}</div>`;

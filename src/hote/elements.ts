@@ -57,6 +57,8 @@ export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; c
  * dé). À l'écran, le nombre à atteindre, le dé et ses modificateurs.
  */
 export interface Jet {
+  /** Activité du voyage motivant ce test, lorsque la rangée la précise. */
+  poste?: { nom: string; enjeux?: readonly { titre: string; effet: string }[] };
   /** `jet`. */
   type: 'jet';
   /** stable dans sa zone. */

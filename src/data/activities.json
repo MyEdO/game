@@ -30,7 +30,7 @@
     },
     "stageOutcome": "suppressExposure",
     "desc": "Grâce à une bonne affinité avec la nature et à un bon flair pour la météo, vous pouvez atténuer les pires intempéries rencontrées. Tentez un Test de **Survie en extérieur Intermédiaire (+0)**, modifié de -10 par degré de temps éloigné de Beau temps (voir page 32). En cas de réussite, vous et vos compagnons n'avez pas besoin de faire de Test d'Exposition à cause du mauvais temps.",
-    "stake": "Réussite : aucun Test d'Exposition au mauvais temps pour le groupe cette Étape. Échec : un État Exténué.",
+    "stake": "Réussite : aucun Test d'Exposition au mauvais temps pour le groupe cette Étape.\nÉchec : un État Exténué.",
     "stakeForm": "descripteur"
   },
   {
@@ -59,7 +59,7 @@
     },
     "resolver": "forage",
     "desc": "Il est souvent impossible de transporter toute la nourriture et l'eau nécessaires à un long voyage, et se réapprovisionner au fur et à mesure du voyage peut aboutir à un coût prohibitif. La plupart des voyageurs complètent leurs rations avec des aliments et de l'eau trouvés sur le terrain, que ce soit par la chasse, des pièges ou la recherche de nourriture. Effectuez un Test de **Survie en extérieur** comme indiqué à la page 131 du **Livre de Règles**, en prenant en compte la règle optionnelle « Trouver de la nourriture et des herbes ».",
-    "stake": "Réussite : de quoi nourrir 1 personne, +1 par DR — une ration par Personnage qui n'en a plus. Échec : rien de trouvé, et un État Exténué.",
+    "stake": "Réussite : de quoi nourrir 1 personne, +1 par DR — une ration par Personnage qui n'en a plus.\nÉchec : rien de trouvé, et un État Exténué.",
     "stakeForm": "descripteur"
   },
   {
@@ -86,7 +86,7 @@
     "failExtenue": true,
     "stageOutcome": "gatherInfo",
     "desc": "Bien que l'Empire dispose d'un corps de messagers, la plupart des informations circulent de bouche à oreille. Un Personnage peut choisir de passer son temps à papoter et à poser des questions dans les auberges, si la route est assez fréquentée pour le permettre. Effectuez un Test de **Ragot Intermédiaire (+0)**, et posez au MJ autant de questions que de DR obtenus, le MJ doit répondre avec autant de sincérité que les habitants de cette région le feraient. Alternativement, le Personnage peut souhaiter entendre les ragots qui circulent actuellement, voir **L'Ennemi dans l'Ombre** pour une sélection de rumeurs circulant dans l'Empire.",
-    "stake": "Réussite : autant de questions posées aux gens du coin que de DR obtenus (à l'auberge, une rumeur commerciale). Échec : un État Exténué.",
+    "stake": "Réussite : autant de questions posées aux gens du coin que de DR obtenus (à l'auberge, une rumeur commerciale).\nÉchec : un État Exténué.",
     "stakeForm": "descripteur"
   },
   {
@@ -112,7 +112,7 @@
     "failExtenue": true,
     "stageOutcome": "noSurprise",
     "desc": "Alors que tout voyageur de l'Empire digne de ce nom est conscient de ce qui l'entoure, certains renoncent à d'autres occupations, dorment moins, ne bavardent pas inutilement, font du repérage, etc, pour rester vigilant à tout moment. En réussissant un Test de **Perception Intermédiaire (+0)**, les Personnages ne peuvent pas être surpris pendant cette étape de leur voyage.",
-    "stake": "Réussite : le groupe ne peut pas être surpris pendant cette Étape. Échec : un État Exténué.",
+    "stake": "Réussite : le groupe ne peut pas être surpris pendant cette Étape.\nÉchec : un État Exténué.",
     "stakeForm": "descripteur"
   },
   {
@@ -157,7 +157,7 @@
     "failExtenue": true,
     "stageOutcome": "mapMade",
     "desc": "Les longues heures passées sur la route sont souvent ennuyeuses pour les érudits, parfois peu habitués aux tâches physiques du voyage. Cependant, les voyages futurs peuvent être considérablement facilités par la création d'une carte, et avec des fournitures suffisantes, papier, plumes et encre, cette activité est possible. Pour créer une carte de l'itinéraire, un Personnage doit commencer un Test étendu de **Métier (Cartographe)** ou d'**Art (Dessin)**, avec un nombre requis de DR égal au double du nombre d'Étapes du voyage. Ce Test peut être répété chaque fois que cette Activité est entreprise.\n\nUne carte appropriée d'une région rend les Tests de **Savoir** ou d'**Orientation** lors d'un voyage **Accessible (+20)**, plutôt qu'**Intermédiaire (+0)** (page 31). Les cartes peuvent se négocier à partir d'une pistole pour des lignes mal esquissées, jusqu'à des dizaines ou des centaines de couronnes pour des œuvres d'art particulièrement léchées (bien qu'il soit peu probable qu'elles soient achevées durant le voyage).",
-    "stake": "Test étendu : 2 DR par Étape du voyage à cumuler, un lancer par Activité, les DR de tous les cartographes s'additionnant. Échec : un État Exténué.",
+    "stake": "Test étendu : 2 DR par Étape du voyage à cumuler, un lancer par Activité, les DR de tous les cartographes s'additionnant.\nÉchec : un État Exténué.",
     "stakeForm": "descripteur"
   },
   {
@@ -323,7 +323,7 @@
     "stageOutcome": "reverseToken",
     "maison": "La liste des Compétences « qu'il est possible de pratiquer en voyageant » est ouverte (« etc. », EDOC 8 l.172) : par défaut, toutes les Compétences du catalogue, chacune offerte si le Personnage peut la tenter (LDB 09 l.30), une Spécialisation à la fois (LDB 09 l.44).",
     "desc": "La monotonie du voyage représente pour de nombreux Personnages le moment idéal pour pratiquer leurs Compétences en vue des épreuves à venir. Un Personnage peut effectuer un Test **Intermédiaire (+0)** d'une seule Compétence qu'il est possible de pratiquer en voyageant : Orientation, Métier (Herboristerie), Langue (Wastelander), etc. Une Réussite signifie que le Personnage peut inverser le résultat d'un Test en utilisant cette Compétence au cours de l'aventure suivante, ou de toute étape ultérieure du voyage.",
-    "stake": "Réussite : un Test de la Compétence pratiquée pourra être inversé au cours de l'aventure suivante. Échec : un État Exténué.",
+    "stake": "Réussite : un Test de la Compétence pratiquée pourra être inversé au cours de l'aventure suivante.\nÉchec : un État Exténué.",
     "stakeForm": "descripteur"
   },
   {
@@ -370,7 +370,7 @@
     "failExtenue": true,
     "stageOutcome": "campCare",
     "desc": "Souvent, les voyageurs se concentrent trop sur la destination et pas assez sur le voyage lui-même ; à l'arrivée, ils sont hagards, épuisés et mal préparés à ce qu'ils vont affronter. N'importe qui peut planter une tente ou déployer une couverture. Les voyageurs chevronnés, eux, prennent le temps de s'installer confortablement pour la nuit en choisissant un bon emplacement, en ramassant du bois de chauffage, en préparant de l'eau, etc. Effectuez un Test de **Survie en extérieur** ou de **Guérison Intermédiaire (+0)**. Chaque DR de l'un ou l'autre de ces Tests peut être dépensé pour retirer les État *Exténué* d'un Personnage ou pour le guérir (voir page 123 du **Livre de Règles**).",
-    "stake": "Réussite : répartir les DR pour retirer des États Exténué ou rendre des Points de Blessure. Échec : un État Exténué.",
+    "stake": "Réussite : répartir les DR pour retirer des États Exténué ou rendre des Points de Blessure.\nÉchec : un État Exténué.",
     "stakeForm": "descripteur"
   },
   {
@@ -5648,7 +5648,7 @@
         "difficulty": "intermediaire"
       }
     ],
-    "stake": "La distance de l’étape double. Échec : l’Activité de camp commence avec un État Exténué.",
+    "stake": "La distance de l’étape double.\nÉchec : l’Activité de camp commence avec un État Exténué.",
     "stakeForm": "descripteur",
     "blocked": {
       "ticket": "#5966",
@@ -5690,7 +5690,7 @@
         "difficulty": "intermediaire"
       }
     ],
-    "stake": "+3 DR ou plus : une étape de moins. +0 à +2 : l’étape est franchie. −0 à −2 : une étape de plus et un Événement de voyage. −3 ou moins : perdu, une étape de plus, un Événement de voyage, et −3 DR aux Navigations suivantes.",
+    "stake": "+3 DR ou plus : une étape de moins.\n+0 à +2 : l’étape est franchie.\n−0 à −2 : une étape de plus et un Événement de voyage.\n−3 ou moins : perdu, une étape de plus, un Événement de voyage, et −3 DR aux Navigations suivantes.",
     "stakeForm": "descripteur",
     "blocked": {
       "ticket": "#5966",
@@ -5823,7 +5823,7 @@
         "difficulty": "intermediaire"
       }
     ],
-    "stake": "Réussite : un repas, sans risque de Courante galopante. Échec : un jour-personne de nourriture perdu par DR négatif ; Échec critique : la table des échecs critiques en cuisine.",
+    "stake": "Réussite : un repas, sans risque de Courante galopante.\nÉchec : un jour-personne de nourriture perdu par DR négatif.\nÉchec critique : la table des échecs critiques en cuisine.",
     "stakeForm": "descripteur",
     "blocked": {
       "ticket": "#5966",

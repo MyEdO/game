@@ -25,6 +25,29 @@ try {
           assert.equal(await p.locator('svg.figurine').count(), 0, nom);
         }
         await capture(nom);
+        if (nom === 'terre') {
+          const bande = p.locator('.bande-etape');
+          assert.equal(await bande.locator('.participant-etape').count(), 4);
+          const jet = p.locator('.jet-route .fenetre-du-tour');
+          assert.equal(await jet.locator('.camp-du-jet').count(), 1);
+          assert.equal(await bande.locator('.participant-etape.actif').count(), 1);
+          assert.deepEqual(await jet.locator('.enjeu-du-jet strong').allTextContents(), ['Réussite', 'Échec']);
+          assert.ok(await jet.locator('[data-place="fenetre/droite"]').evaluate((e) => e.scrollHeight <= e.clientHeight + 1));
+          const lancer = '.jet-route [data-id="jetLancer@cascadeEnBande"]';
+          await clic(lancer);
+          assert.equal(await bande.locator('.participant-etape.actif').evaluate((el) => el.previousElementSibling !== null), true);
+          await capture('terre-jet');
+          await p.setViewportSize({ width: 390, height: 844 });
+          await p.waitForFunction(() => document.querySelector('.scene-fixe')?.style.width === '');
+          await capture('terre-mobile');
+          assert.ok(await p.locator(lancer).isVisible());
+          assert.ok(await bande.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+          await p.setViewportSize({ width: 1280, height: 800 });
+          await p.waitForFunction(() => !!document.querySelector('.scene-fixe')?.style.width);
+          for (let j = 1; j < 4; j++) await clic(lancer);
+          assert.ok(await jet.locator('[data-id="jetRelancer@cascadeEnBande"]').isVisible());
+          await capture('terre-relance');
+        }
         vues.add(nom);
       }
       const alertes = await p.locator('[role=alert]:visible').allTextContents();

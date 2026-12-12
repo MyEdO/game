@@ -23,6 +23,10 @@ Les portraits identifient les héros sur les cartes et les négociants pendant l
 | --- | --- |
 | [![Compagnie en route](terre.jpg)](terre.jpg) | [![Répartition des couchages](nuit.jpg)](nuit.jpg) |
 
+Lors d’un test de voyage, les noms à gauche ouvrent les fiches. Le cadre doré désigne le héros qui joue. Le bandeau du bas rassemble le héros et ses dés, l’activité et son résultat, puis les conséquences possibles. Les commandes restent sous le jet. **Avancer automatiquement** joue les tests restants jusqu’à la prochaine décision.
+
+[Après le premier lancer](terre-jet.jpg) · [Relance](terre-relance.jpg) · [Test étendu sur téléphone](terre-mobile.jpg)
+
 Comparer le [récit à l’entrée du site](recit.jpg) et l’[arrivée à Swamp Town sur téléphone](arrivee.jpg). La cour du relais est réservée aux destinations hors site. Pendant la [traversée](mer.jpg), ouvrir les [postes de bord](bord.jpg), choisir un héros dans le socle puis son poste et sa station. Sur [téléphone](bord-mobile.jpg), les quatre noms sont disposés sur deux rangées. Le poste occupé porte le nom de son titulaire. La flèche de retour reprend le voyage.
 
 ## Acheter et vendre
