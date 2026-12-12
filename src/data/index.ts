@@ -207,8 +207,8 @@ import type * as tableauDeLaNatureDeMutation from './schemas/defs/mutation-natur
 import type * as especesCrbDef from './schemas/defs/especesCrb';
 import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires';
 import type * as sitesDef from './schemas/defs/sites';
-import { catalogueDesEngins, findSiegeEngineById } from './apparencesObjets';
-export { catalogueDesEngins, trappings, apparences, findSiegeEngineById } from './apparencesObjets';
+import { catalogueDesEngins, findSiegeEngineById, findTrappingById } from './apparencesObjets';
+export { catalogueDesEngins, trappings, apparences, findSiegeEngineById, findTrappingById } from './apparencesObjets';
 import vehiclesJson from './vehicles.json';
 import merchantsJson from './merchants.json';
 import structuresJson from './structures.json';
@@ -730,14 +730,13 @@ const traitParLabelMinuscule = memoParIdentite((cat: Catalogue) =>
 export const traitIdByLabel = (label: string, cat: Catalogue): string =>
   traitParLabelMinuscule(cat).get(label.toLowerCase())?.id ?? slugId(label);
 
-const traitParId = indexParId('traits', traits);
-/** Trait par `id` STABLE (slug) — lookup runtime indépendant de la langue. */
-export const findTraitById: (id: string) => TraitData | undefined = traitParId;
+/** Le Trait `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
+export function findTraitById(id: string): TraitData | undefined {
+  return entreeDe('traits', id, catalogueDuProcessus());
+}
 export const qualities = datasetDe<typeof qualitiesDef>(qualitiesJson);
 /** Jeux de taverne (NADJ 16), servis par régime par `findTavernGameById` (`engine/tavernGame.ts`). */
 export const TAVERN_GAMES = datasetDe<typeof tavernGamesDef>(tavernGamesJson);
-/** Index des Atouts/Défauts par `id` STABLE (slug) — lookup runtime indépendant de la langue (dispatch). */
-const qualiteParId = indexParId('qualities', qualities);
 export const fabricationAtouts = (): QualityData['id'][] => objetsSousCatalogue.fabricationAtouts(catalogueDuProcessus());
 /** Symptômes de maladie (LDB 20) — entités de DONNÉE éditables au Codex (passive/onTick/capabilities). */
 export const symptoms = datasetDe<typeof symptomsDef>(symptomsJson);
@@ -772,9 +771,6 @@ export const siegeEngines = () => catalogueDesEngins;
 /** AA 02 l.17, l.21 */
 export const trappingsEffectifs = (): TrappingData[] => collectionDuCatalogue('trappings', catalogueDuProcessus());
 
-export function findTrappingById(id: string | null | undefined): TrappingData | undefined {
-  return entreeDe('trappings', id, catalogueDuProcessus());
-}
 
 export const trappingsInstanciables = (): TrappingData[] => trappingsInstanciablesSousCatalogue(catalogueDuProcessus());
 /** `ouvertParSaRegle` du catalogue sur `catalogueDuProcessus()` (#5069, fossile 3). */
@@ -1309,10 +1305,9 @@ export function skillRefLabel(ref: SkillRef): PlayerText {
 export function talentIdByLabel(label: string, cat: Catalogue): string {
   return collectionDuCatalogue('talents', cat).find((t) => t.label === label)?.id ?? slugId(label);
 }
-const talentParId = indexParId('talents', talents);
-/** Résout un Talent par son `id` STABLE (référence structurée — fin du lookup par libellé parsé). */
+/** Le Talent `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
 export function findTalentById(id: string): TalentData | undefined {
-  return talentParId(id);
+  return entreeDe('talents', id, catalogueDuProcessus());
 }
 /** Libellé d'affichage d'une `TalentRef` : « Magie des Arcanes (Ghur) », « Maîtrise du combat 2 »
  *  (base+spec via `refLabel`, + niveau si ≥2). */
@@ -1383,9 +1378,9 @@ export function trappingDesObjetsPuisDuCatalogue(objets: ReadonlyMap<string, Tra
 }
 
 export const armesChoisissables = () => objetsSousCatalogue.armesChoisissables(catalogueDuProcessus());
-/** Résout une Qualité par son `id` STABLE. */
+/** La Qualité `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
 export function findQualityById(id: string): QualityData | undefined {
-  return qualiteParId(id);
+  return entreeDe('qualities', id, catalogueDuProcessus());
 }
 const qualiteParLabelMinuscule = memoParIdentite((cat: Catalogue) =>
   new Map(collectionDuCatalogue('qualities', cat).map((q) => [q.label.toLowerCase(), q])));
@@ -1405,10 +1400,9 @@ export const qualityIdByLabel = (label: string, cat: Catalogue): string | undefi
 export function findSpellById(id: string): SpellData | undefined {
   return entreeDe('spells', id, catalogueDuProcessus());
 }
-const manoeuvreParId = indexParId('maneuvers', maneuvers);
-/** Résout une Manœuvre par son `id` STABLE (réf `TraitData.grantsManeuvers` → résolveur générique). */
+/** La Manœuvre `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
 export function findManeuverById(id: string): ManeuverDef | undefined {
-  return manoeuvreParId(id);
+  return entreeDe('maneuvers', id, catalogueDuProcessus());
 }
 export function traitProjectingManeuver(id: string): TraitData | undefined {
   return traitProjectingManeuverSousCatalogue(id, catalogueDuProcessus());

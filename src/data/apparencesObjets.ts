@@ -2,6 +2,7 @@ import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { indexParId } from './versionDataset';
 import type { TrappingData, TrappingResolver } from './schemas/trappings.types';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
 import * as coeur from './schemas/catalogue/apparences';
 import { datasetDe, type EntreeDe } from './schemas/datasets';
 import type * as apparencesDef from './schemas/defs/apparences';
@@ -17,7 +18,10 @@ export const catalogueDesEngins: SiegeEngineData[] = datasetDe<typeof siegeEngin
 export const findSiegeEngineById = indexParId('siegeEngines', catalogueDesEngins);
 export type ApparenceData = EntreeDe<typeof apparencesDef>;
 export const apparences = datasetDe<typeof apparencesDef>(BIBLIOTHEQUE['apparences.json'] as object);
-export const findTrappingById = indexParId('trappings', trappings);
+/** L'objet `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
+export function findTrappingById(id: string | null | undefined): TrappingData | undefined {
+  return entreeDe('trappings', id, catalogueDuProcessus());
+}
 
 // Admission d'apparence (`schemas/catalogue/apparences`) sous `catalogueDuProcessus()` : fossile 3 (#5070).
 export function apparencesAdmissiblesDObjet(objet: { trappingId?: string }, resolveTrapping: TrappingResolver = findTrappingById): ApparenceData[] {

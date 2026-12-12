@@ -14,7 +14,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { TrappingResolver } from '../engine/items';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { bouclierDuBinome, bouclierDuBinomeEnJeu, surnombreSubi } from './combat/surnombre';
+import { bouclierDuBinomeEnDefense, bouclierDuBinomeEnJeu, surnombreSubi } from './combat/surnombre';
 import type { IdDeRangee } from './designations';
 import type {
   IssueOpposee,
@@ -284,7 +284,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
     // Substitution sociale (Intimidation/Dressage, LDB 09 l.207/287) : base et libelle viennent du jet
     // de defense FIGE. Sans eux, la rangee defenseur repartait sur une Parade a base 0.
     const sub = mode === 'social' ? { base: dd.base, label: dd.label } : undefined;
-    const binome = combatants ? bouclierDuBinome(scene, combatants, target, cat) : undefined;
+    const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
     return weapon.type === 'distance'
       ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { rng: battleRng(), fige: r.critLocation }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
       : finishMelee(attacker, target, weapon, atk2, def, mode, { rng: battleRng(), fige: r.critLocation }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, p.withhold, sub, compo, binome, cat);

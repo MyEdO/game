@@ -5,7 +5,7 @@
  * du LDB et d'Aux Armes restent au cœur 4e (#1816).
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { combatReduit, heroDuDuel, MELEE, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -27,13 +27,19 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { effetActif } from '../engine/conditions';
-import { EFFET_BATTU } from '../engine/effetsActifs';
+import { EFFET_BATTU, applyActiveEffect } from '../engine/effetsActifs';
 import { t } from '../i18n';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
+import { distraitDeTest } from '../engine/combattantDeTest.testkit';
+import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { bouclierDeFixture, QUALITE_SHIELD_FX, SHIELDSMAN_FX, TALENT_SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
 
 const CAT_5E = catalogueDuJeu5e();
+/** Le jeu des tests 5e, plus la Protectrice et le Porte-Bouclier de fixture (`bouclierDuCrb.testkit`). */
+const CAT_FX_5E = catalogueAvec({ 'qualities.json': [QUALITE_SHIELD_FX], 'talents.json': [TALENT_SHIELDSMAN_FX] } as never, JEU_DE_TEST_5E.composition);
+const BOUCLIER_FX = bouclierDeFixture(2);
 const BOUCLIER: Weapon = { label: 'Bouclier', type: 'melee', shield: true, damage: { plusBF: true, flat: 2 }, qualities: [{ id: 'protectrice', value: 2 }], uid: 'bouclier', hand: 'secondaire' };
 
 afterEach(() => { vi.restoreAllMocks(); });
@@ -289,6 +295,90 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       banc.getState().jetValider('defense');
       draineCascade(banc.getState, 30);
       expect([vif(H).usedShieldReactionRound ?? false, isEngagedWith(vif(H), vif(E))]).toEqual([part, !part]);
+    });
+
+    describe('sur fixtures : Protectrice à variante Shield, Porte-Bouclier à réaction Shieldsman', () => {
+      /** H porte le Porte-Bouclier de fixture, l'épée et le bouclier de fixture, et `elan` de Momentum. */
+      function porteBouclierFx(elan: number): { H: Combatant; E: Combatant } {
+        const { H: [H], E } = duel(CAT_FX_5E);
+        apprendre(vif(H), SHIELDSMAN_FX);
+        vif(H).weapons = [MELEE, BOUCLIER_FX];
+        poserLElan(vif(H), elan);
+        return { H, E };
+      }
+
+      it('sans Momentum, le Test opposé gagné paie la poussée (CRB 037 l.11)', () => {
+        const { H, E } = porteBouclierFx(0);
+        expect(offre(H, 'repousse')?.gate.ok).toBe(true);
+        banc.getState().basculerLeModeDeTouche('repousse');
+        const blessures = vif(E).wounds.current;
+        frapper(H, E, coup(true));
+        expect([vif(E).wounds.current, vif(H).usedShieldReactionRound, isEngagedWith(vif(H), vif(E))]).toEqual([blessures, true, false]);
+      });
+
+      it('sans Momentum, la touche au gain différé (Maniement de deux armes) ne paie pas la poussée : la touche garde ses Dégâts', () => {
+        const { H, E } = porteBouclierFx(0);
+        banc.getState().basculerLeModeDeTouche('repousse');
+        const blessures = vif(E).wounds.current;
+        applyAttackResult(banc.getState, banc.setState, vif(H), vif(E), MELEE, coup(true), { suite: { deferAttackerAdvantage: true } });
+        expect([vif(E).wounds.current < blessures, vif(H).usedShieldReactionRound ?? false, isEngagedWith(vif(H), vif(E))]).toEqual([true, false, true]);
+      });
+
+      it('Distrait sans Momentum : la poussée ne s’offre pas, et le mode armé laisse à la touche ses Dégâts (CRB 021 l.199)', () => {
+        const { H, E } = porteBouclierFx(0);
+        banc.getState().basculerLeModeDeTouche('repousse');
+        applyActiveEffect(vif(H), distraitDeTest(), [], CAT_FX_5E);
+        expect(offre(H, 'repousse'), 'aucune offre').toBeUndefined();
+        const blessures = vif(E).wounds.current;
+        frapper(H, E, coup(true));
+        expect([vif(E).wounds.current < blessures, vif(H).usedShieldReactionRound ?? false, isEngagedWith(vif(H), vif(E))]).toEqual([true, false, true]);
+      });
+
+      it('frapper du bouclier le retire comme bouclier jusqu’à l’ouverture du prochain Tour du porteur (CRB 087 l.40)', () => {
+        const { H, E } = porteBouclierFx(1);
+        applyAttackResult(banc.getState, banc.setState, vif(H), vif(E), BOUCLIER_FX, coup(true));
+        const apres: (string | undefined)[] = [vif(H).bouclierAFrappe];
+        advanceTurn(banc.getState, banc.setState);
+        apres.push(vif(H).bouclierAFrappe);
+        advanceTurn(banc.getState, banc.setState);
+        lancerLeRoundDu(banc);
+        apres.push(vif(H).bouclierAFrappe);
+        expect([...apres, banc.getState().battle!.order[banc.getState().battle!.turn]]).toEqual([BOUCLIER_FX.uid, BOUCLIER_FX.uid, undefined, H.id]);
+      });
+
+      it('le coup gagné porté du bouclier, mode Repousser armé : la poussée part sur ce coup-là, il porte toujours son bouclier (CRB 021 l.592 ; CRB 087 l.40)', () => {
+        const { H, E } = porteBouclierFx(1);
+        expect(offre(H, 'repousse')?.gate.ok).toBe(true);
+        banc.getState().basculerLeModeDeTouche('repousse');
+        const blessures = vif(E).wounds.current;
+        applyAttackResult(banc.getState, banc.setState, vif(H), vif(E), BOUCLIER_FX, coup(true));
+        expect([vif(H).bouclierAFrappe, vif(E).wounds.current, vif(H).usedShieldReactionRound, isEngagedWith(vif(H), vif(E))])
+          .toEqual([BOUCLIER_FX.uid, blessures, true, false]);
+      });
+
+      it('après une frappe du bouclier, la poussée s’offre et part au coup suivant du même Tour (CRB 021 l.592 ; CRB 087 l.40)', () => {
+        const { H, E } = porteBouclierFx(1);
+        applyAttackResult(banc.getState, banc.setState, vif(H), vif(E), BOUCLIER_FX, coup(true));
+        expect([vif(H).bouclierAFrappe, offre(H, 'repousse')?.gate.ok]).toEqual([BOUCLIER_FX.uid, true]);
+        banc.getState().basculerLeModeDeTouche('repousse');
+        const blessures = vif(E).wounds.current;
+        frapper(H, E, coup(true));
+        expect([vif(E).wounds.current, vif(H).usedShieldReactionRound, isEngagedWith(vif(H), vif(E))]).toEqual([blessures, true, false]);
+      });
+
+      it('après une frappe du bouclier, le prêt de ses PA ne s’offre plus, après une frappe à l’épée si (CRB 087 l.40)', () => {
+        const A = allieAdjacent();
+        const { H: [H], E } = duel(CAT_FX_5E, [heroDuDuel(), A]);
+        apprendre(vif(H), SHIELDSMAN_FX);
+        vif(H).weapons = [MELEE, BOUCLIER_FX];
+        poserLElan(vif(H), 1);
+        placerLAllie(H, A);
+        const offerte = (): boolean => offre(H, 'protection-du-bouclier')?.gate.ok ?? false;
+        applyAttackResult(banc.getState, banc.setState, vif(H), vif(E), MELEE, coup(true));
+        const apresLEpee = offerte();
+        applyAttackResult(banc.getState, banc.setState, vif(H), vif(E), BOUCLIER_FX, coup(true));
+        expect([apresLEpee, elanDe(vif(H)) > 0, offerte()]).toEqual([true, true, false]);
+      });
     });
 
     it('prête les PA de son bouclier à un allié adjacent sans bouclier jusqu’à la fin du Round, une fois par Round', () => {

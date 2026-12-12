@@ -23,7 +23,7 @@ const target = (): Combatant =>
 
 // Coup Critique : dégâts bruts 12, jet de touche PAIR (pas de Partielle), aucun PA externe (Tir sûr / opposition).
 const crit: AttackResult = {
-  hit: true, critical: true, attackerRoll: 12, netSL: 1, location: 'corps', damage: 12, apExternal: 0,
+  hit: true, critical: true, attackerRoll: 12, netSL: 1, location: 'corps', damage: 12,
   woundsLost: 5, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 
@@ -43,10 +43,10 @@ describe('#80 — Dégâts non-critiques à la localisation RE-TIRÉE du Coup Cr
     expect(woundsAtCritLocation(crit, weapon, t, 'tete')).toBe(9);
   });
 
-  it('PA externe (Tir sûr / opposition) reste pris en compte, indépendant de la localisation', () => {
+  it('PA externe sans localisations (Tir sûr / opposition) reste pris en compte à toute localisation', () => {
     const t = target();
-    // apExternal négatif = PA ignoré (Tir sûr ignore N PA) : tête (PA 0) inchangé, corps (PA 4) → ignore 4 → 12-3-0=9.
-    const sureShot: AttackResult = { ...crit, apExternal: -4 };
+    // Terme négatif = PA ignoré (Tir sûr ignore N PA) : corps (PA 4) → ignore 4 → 12-3-0=9.
+    const sureShot: AttackResult = { ...crit, paExterne: [{ montant: -4 }] };
     expect(woundsAtCritLocation(sureShot, weapon, t, 'corps')).toBe(9);
   });
 
