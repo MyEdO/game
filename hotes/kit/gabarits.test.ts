@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-// MyEdO/game#5236
+// MyEdO/game#5236, MyEdO/game#6789
 import { afterEach, describe, expect, it } from 'vitest';
+import { zonesDeLEditeur } from '../../src/hote/editeur';
 import type { Bouton, Choix, Element, Entite, Jeu } from '../../src/hote/elements';
+import { emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noyau/index';
+import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
 import { CADRES, PLACES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { GABARITS, monterLeGabarit } from './gabarits';
-import { plaque } from './kit';
 
 /** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
 const DESSINS: DessinsDeLHote = {
@@ -151,16 +153,23 @@ describe('le gabarit de la gestion', () => {
     expect(jeuDuClic(ouvert.querySelector('[data-id="engager/kurt"] span'))).toEqual({ type: 'changerDeCompagnie', args: ['kurt', 'bande', { aGages: true }] });
   });
 
-  it('sans geste passé, aucune action de coin ; la plaque passée s’y pose telle que le projet l’a dessinée', () => {
+  it('sans geste passé, aucune action de coin ; le kit rend le geste en action de coin', () => {
     expect(poser(ZONES).querySelector('[data-primitive="actionDeCoin"]')).toBeNull();
-    const coin = poser(ZONES, { geste: plaque('Fonder la bande', 'data-geste="fonder"', { armee: true, taille: 'appel' }) }).querySelector('[data-primitive="actionDeCoin"]')!;
+    const coin = poser(ZONES, { geste: { id: 'fonder', libelle: 'Fonder la bande', refus: null } }).querySelector('[data-primitive="actionDeCoin"]')!;
     expect(coin.getAttribute('data-rect')).toBe(CADRES['action-de-coin'].join(' '));
     const fonder = coin.querySelectorAll<HTMLButtonElement>('[data-primitive="plaque"]');
     expect([...fonder].map((b) => [b.dataset.geste, b.textContent, b.disabled, b.classList.contains('armee')])).toEqual([['fonder', 'Fonder la bande', false, true]]);
   });
 
-  it('la plaque fermée passée garde dans l’action de coin sa fermeture et sa raison en bulle', () => {
-    const coin = poser(ZONES, { geste: plaque('Fonder la bande', 'data-geste="fonder"', { fermee: true, titre: 'Le chef manque.' }) }).querySelector('[data-primitive="actionDeCoin"]')!;
+  it('un geste local reste du texte, sans commande du noyau même si son id contient des guillemets', () => {
+    const geste = { id: 'a" data-jeu="b', libelle: '<b>Avancer</b>', refus: null };
+    const action = poser(ZONES, { geste }).querySelector<HTMLButtonElement>('[data-geste]')!;
+    expect([action.dataset.geste, action.dataset.jeu, action.textContent]).toEqual([geste.id, undefined, geste.libelle]);
+    expect(action.querySelector('b')).toBeNull();
+  });
+
+  it('le refus ferme l’action de coin et donne sa raison en bulle', () => {
+    const coin = poser(ZONES, { geste: { id: 'fonder', libelle: 'Fonder la bande', refus: 'Le chef manque.' } }).querySelector('[data-primitive="actionDeCoin"]')!;
     const fonder = coin.querySelector<HTMLButtonElement>('[data-geste="fonder"]')!;
     expect([fonder.disabled, fonder.dataset.bulle]).toEqual([true, 'Le chef manque.']);
   });
@@ -266,5 +275,96 @@ describe('le gabarit du récit', () => {
     expect(page.querySelector<HTMLElement>('.places-empilees')!.style.top).toBe(`${ys}px`);
     expect([suite.style.minHeight, geste.parentElement!.style.paddingTop, geste.parentElement!.style.paddingLeft, geste.style.width, geste.style.minHeight].map(parseFloat)).toEqual([hs, yg - ys - hs, xg, lg, hg]);
     expect([suite.style.position, suite.style.height, geste.style.position, geste.style.height], 'dans le flux, de hauteur libre').toEqual(['', '', '', '']);
+  });
+});
+
+/** Les zones de l'éditeur à l'ouverture d'un projet d'une scène, telles que la session les rend (`zonesDeLEditeur`). */
+const EDITION = zonesDeLEditeur(ouvrirLEdition({ scenes: [emptyScene('atelier', 4, 4)], narratif: emptyNarratif() } as ProjetDEdition, { duDepot: false }));
+const edition = (o?: Parameters<typeof monterLeGabarit<'edition'>>[3]) => {
+  document.body.innerHTML = monterLeGabarit('edition', EDITION, DESSINS, o);
+  return document.body;
+};
+/** Les ids des éléments du kit posés dans `el`, chacun hors de tout autre élément, dans leur ordre. */
+const idsDesElements = (el: globalThis.Element) =>
+  [...el.querySelectorAll<HTMLElement>('[data-element]')].filter((e) => !e.parentElement!.closest('[data-element]')).map((e) => e.dataset.id);
+
+describe('le gabarit de l’édition', () => {
+  it('le plan de campagne sépare les outils, les couches, la barre et les propriétés', () => {
+    const page = edition({ plan: { nord: 15, taille: '4 × 4 cases' } });
+    const plan = cadreAuRole(page, 'plan')!;
+    const volets = cadreAuRole(page, 'volets')!;
+    expect(plan.textContent).toContain('15°');
+    expect(plan.querySelector('[data-id="couche/ajouter"]')).toBeTruthy();
+    expect(volets.querySelector('[data-id="couche/ajouter"]')).toBeNull();
+    expect(volets.querySelectorAll('.palette-d-edition button')).toHaveLength(EDITION['editeur.outils'][0].valeurs.length);
+    expect(cadreAuRole(page, 'pied')!.textContent).toContain('4 × 4 cases');
+    expect(cadreAuRole(page, 'inspecteur')!.querySelector('.inspecteur-d-edition')).toBeTruthy();
+    const barre = cadreAuRole(page, 'barre-d-outils')!;
+    expect(barre.querySelector('[data-id="document/carte"]')).toBeTruthy();
+    expect(barre.querySelector('[data-id="tester"]')!.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('chaque zone se pose dans le cadre de son rôle, dans l’ordre de la table', () => {
+    const page = edition();
+    for (const c of GABARITS.edition.cadres) {
+      const ids = c.zones.flatMap((z) => EDITION[z].map((e) => e.id));
+      if (!ids.length) continue;
+      expect(idsDesElements(cadreAuRole(page, c.role)!), c.role).toEqual(ids);
+    }
+  });
+
+  it('la barre, les volets et le pied sont de bois, l’inspecteur de parchemin', () => {
+    const page = edition();
+    const fond = (role: keyof typeof CADRES) => cadreAuRole(page, role)!.querySelector(':scope > .cadre > .fond')!.classList;
+    expect((['barre-d-outils', 'volets', 'inspecteur'] as const).map((r) => [fond(r).contains('bois'), fond(r).contains('parchemin')])).toEqual([[true, false], [true, false], [false, true]]);
+  });
+
+  it('la barre pose ses zones dans la rangée du kit, sans ruban ; les volets défilent sous leur ruban', () => {
+    const page = edition();
+    const barre = cadreAuRole(page, 'barre-d-outils')!;
+    expect([!!barre.querySelector(':scope > .cadre > .fond > .gestes'), barre.querySelector('[data-defile]'), barre.querySelector('.ruban')]).toEqual([true, null, null]);
+    const volets = cadreAuRole(page, 'volets')!;
+    expect([!!volets.querySelector(':scope > .cadre > .fond > [data-defile="liste"]'), volets.querySelector('.ruban')!.textContent]).toEqual([true, 'Scène']);
+  });
+
+  it('l’écran est un lieu, sans dialogue', () => {
+    const page = edition();
+    expect(page.querySelector('.ecran-plein')!.classList.contains('lieu')).toBe(true);
+    expect(page.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('la croix se pose sous le lieu si l’appelant a de quoi fermer l’écran', () => {
+    expect(edition().querySelector('[data-a="fermer-panneau"]')).toBeNull();
+    expect(edition({ fermer: true }).querySelector('.lieu [data-a="fermer-panneau"]')).not.toBeNull();
+  });
+
+  it('un cadre dont les zones sont vides ne se pose pas : le pied, rien n’étant pointé à l’ouverture', () => {
+    expect(EDITION['editeur.pointee']).toEqual([]);
+    const page = edition();
+    expect([cadreAuRole(page, 'pied'), !!cadreAuRole(page, 'barre-d-outils')]).toEqual([null, true]);
+  });
+});
+
+describe('le socle du tour (#5209, #5742)', () => {
+  it('garde six places, le geste armé, le refus et la fin hors du menu', () => {
+    const sort = { ...bouton('rapide/0', 'Soin', { suite: [] }), icone: 'repos/chope', presse: true };
+    const fin = { ...bouton('fin-de-tour', 'Fin du tour', { suite: [] }), touche: 'fin_de_tour' as const };
+    const libre = { type: 'ligne', id: 'rapide/1', ton: 'neutre', texte: 'Libre', detail: null, touche: null } as const;
+    document.body.innerHTML = monterLeGabarit('combat', {
+      'combat.actif': [entite('mira', 'Mira', [])],
+      'combat.offres': [{ type: 'choix', id: 'economie/aucun', ton: 'neutre', libelle: 'Tour', focus: false, refus: null,
+        valeurs: [fin, bouton('pause', 'Pause', { suite: [] })] }],
+      'combat.rapides': [sort, libre, { ...sort, id: 'rapide/2', refus: 'Épuisé', presse: false },
+        ...[3, 4, 5].map((n) => ({ ...libre, id: 'rapide/' + n }))],
+      'combat.avis': [], 'combat.apercu': [],
+    }, DESSINS);
+    const barre = document.querySelector('.barre-du-tour')!;
+    expect(barre.querySelectorAll('.case-objet')).toHaveLength(6);
+    expect(barre.querySelector('[data-id="rapide/0"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(barre.querySelector('[data-id="rapide/2"]:disabled')?.getAttribute('data-bulle')).toBe('Épuisé');
+    expect(barre.querySelector('details [data-id="pause"]')).not.toBeNull();
+    expect(barre.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
+    expect(barre.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
+    document.body.replaceChildren();
   });
 });

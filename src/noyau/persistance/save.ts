@@ -44,6 +44,7 @@ import { statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { noeudDe } from '../../engine/factions';
 import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
+import { siteDuLieuSchema } from '../../data/schemas/grammaire/sites';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
 import { decalageMeteoSchema } from '../../data/schemas/grammaire/region';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -280,7 +281,36 @@ const tenueDuNoeudSchema = z.object({ tenant: tenantDeFactionSchema.optional(), 
 
 /** La tenue d'un lieu de la carte de l'état à la frontière de la save : celle d'un établissement, et ses compagnies de
  *  départ. MyEdO/game#5587 */
-const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compagnieDeDepartSchema).optional() });
+const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compagnieDeDepartSchema).optional(), site: siteDuLieuSchema.optional() });
+
+/** Une fouille close appartient à la rangée du site et ne s'y répète pas. La découverte d'un lieu reste attachée
+ *  au site déclaré sur la carte, même lorsque celui-ci n'imposait pas de rangée. Lustria 84 l.9-11, l.44 */
+const siteEnPartieSchema = z.strictObject({
+  lieu: z.string().optional(), rangee: z.string(), surPiste: z.boolean(), closes: z.array(z.string()),
+  vague: z.number().int().positive().optional(), voieLibre: z.boolean().optional(), differees: z.array(z.string()).optional(),
+});
+
+function sitesRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
+  if (!Array.isArray(data.poursuites) || new Set(data.poursuites).size !== data.poursuites.length
+    || data.poursuites.some((id) => !entreeDe('activities', id, cat)?.poursuite)) return true;
+  const valide = (site: unknown, id?: string) => {
+    const lecture = siteEnPartieSchema.safeParse(site);
+    if (!lecture.success) return false;
+    const { lieu, rangee, surPiste, closes } = lecture.data;
+    const def = entreeDe('citesTemples', rangee, cat);
+    if (!def || new Set(closes).size !== closes.length || closes.some((f) => def.repetable || !def.fouilles.some((id) => id === f))) return false;
+    const { voieLibre, vague, differees } = lecture.data;
+    if (id !== undefined && (lieu !== id || voieLibre || vague || differees)) return false;
+    if (voieLibre && !def.fouilles.some((f) => vague !== undefined && entreeDe('activities', f, cat)?.defense === vague)) return false;
+    if (differees && (new Set(differees).size !== differees.length
+      || differees.some((f) => !def.fouilles.some((x) => x === f) || !entreeDe('activities', f, cat)?.poursuite?.expedition))) return false;
+    if (lieu === undefined) return true;
+    const pose = data.worldMap?.places.find((p) => p.id === lieu)?.site;
+    return !!pose && (pose.rangee === undefined || pose.rangee === rangee) && (pose.surPiste ?? false) === surPiste;
+  };
+  return (data.site != null && !valide(data.site))
+    || Object.entries(data.sitesVisites ?? {}).some(([id, site]) => !valide(site, id));
+}
 
 /** Un lot du fret d'un lieu (`EtatDeJeu.fretDesLieux`) à la frontière de la save : sa marchandise, jugée sous le
  *  catalogue de la partie, et son Encombrement. Lustria 86 l.40 ; MyEdO/game#5480 */
@@ -465,6 +495,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
   const lieux = data.worldMap?.places ?? [];
+  if (lieux.some((p) => p.site?.repli && !lieux.some((l) => l.id === p.site?.repli?.id))) return true;
   const services = lieux.flatMap((p) => p.services ?? []);
   const repos = services.flatMap((sv) => (sv.rest === undefined ? [] : [sv.rest]));
   if (!repos.every((rest) => parserSousCatalogue(reposDAubergeSchema, rest, cat).success)) return true;
@@ -477,7 +508,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
-  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)
+  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat)
+    || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)
     || entreprisesDeDepartRefusees(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)
     || !lieux.every((p) => parserSousCatalogue(tenueDuLieuSchema, p, cat).success)) return true;

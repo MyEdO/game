@@ -8,7 +8,7 @@
  *  chronique de la page doit rendre les faits ; les tests de la page suivent dans l'ordre, un tour par test, chacun
  *  continuant la partie du précédent. */
 import { describe, expect, it } from 'vitest';
-import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { GESTE_DU_RECIT } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { redigerLEntree } from '../../../src/hote/journal';
 import { dansLaChronique } from '../../../src/hote/partieDeCampagne';
@@ -61,6 +61,7 @@ describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => 
   it('un tour : le tour avance, la chronique garde le tour joué', () => {
     document.body.replaceChildren(page);
     demarrer(page);
+    expect($('.hud .cartouche')?.textContent).toContain('Le Reikland');
     expect(tour()).toBe('Tour 1');
     expect(chronique(), 'aucun tour joué').toEqual([]);
     avant = date();

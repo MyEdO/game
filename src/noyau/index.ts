@@ -342,7 +342,7 @@ export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
 export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
-export { documentEnVue, type DocumentEnVue } from './campagne';
+export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDesParticipants, stepInteraction } from './cascade';
 export type {
@@ -629,9 +629,10 @@ export { fenetreDeDefense } from './fenetreDeDefense';
 export { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur, type EntreeDeLaFiche, type FicheDuPorteur, type Renvoyable } from './ficheDuPorteur';
 export { weaponStatParts } from '../engine/weaponStats';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
-export { gesteDeSoins } from './medicFlow';
+export { gesteDeSoins, refusDeSoins } from './medicFlow';
+export { devisDeTrajet } from './travelFlow';
 export { gesteDeDetermination, gesteDIncantation } from './combatSlice';
-export { buildAdvancementView, type TalentDesigne } from './monde/advancement';
+export { autresCarrieres, buildAdvancementView, offresDeSort, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,
@@ -697,15 +698,23 @@ export {
 } from './carteEnVue';
 export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
-export { lieuEnVue } from './lieuEnVue';
+export { accueilDeLArrivee, lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
-export { siteEnVue, type SiteEnVue } from './sites';
+export { escaleEnVue } from './escaleEnVue';
+export { bordEnVue } from './bordEnVue';
+export { echoppesDuLieu } from './lieuFlow';
+export { refusDeLaBoutique } from './merchantFlow';
+export { refusDuPort } from './portFlow';
+export { refusDuMarche } from './landMarketFlow';
+export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';
 export { recitEnVue, type RecitEnVue } from './recitEnVue';
+export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
+export { domainesEnVue } from './domainesEnVue';
 export { interludeEnVue, libelleDuDepot, type InterludeEnVue } from './interludeEnVue';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
@@ -859,6 +868,8 @@ export {
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
+  carteEcrite,
+  resolvePortRef,
   lieuDuGroupe,
   nomDeLaRoute,
   nomDuPoi,
@@ -890,3 +901,8 @@ export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';
 export { valeurDuCombattant } from './valeurDuCombattant';
+
+export { semainesDuConseil } from './shipCrew';
+
+export { taverneEnVue } from './tavernFlow';
+export { pursuitOf } from './pursuitFlow';

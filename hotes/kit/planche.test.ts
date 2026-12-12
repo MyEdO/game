@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { filtrerLesDomaines } from './domaines';
 import { planche } from './planche';
 
 /** Les modules du kit et leurs exports : tout module de `hotes/kit/` hors tests et outils de test, hors la planche et hors les outils de
@@ -7,14 +8,22 @@ import { planche } from './planche';
 const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./*.testkit.ts', '!./planche.ts', '!./peinture.ts'], { eager: true });
 /** Les exports du kit qui ne sont pas une primitive de la planche. Les outils DOM : l'échappement, « de » élidé,
  *  l'attribut d'aperçu, celui du relevé, les textures, les survols, la place d'un rectangle et le cartouche de titre
- *  posé à la sienne, l'échelle de la scène, le filtre des listes à choisir, la préférence de mouvement réduit, l'id des
- *  motifs d'un plan, les gestes du pointeur et la pose des ronds du zoom, et la lecture du jeu d'un clic, d'un curseur ou d'un formulaire et son branchement. Les interprètes
+ *  posé à la sienne, l'ancrage et l'échelle de la scène, la lecture des fichiers, les filtres de listes et de domaines, la préférence de mouvement réduit, l'id des
+ *  motifs d'un plan, les gestes du pointeur, le zoom d'un champ et la pose des ronds du zoom, et la lecture du jeu d'un clic, d'un curseur ou d'un formulaire et son branchement. Les interprètes
  *  du type de l'hôte qui composent les primitives : les éléments de la vue (`Element`), un bouton et les attributs de
  *  son jeu, la carte et le rang d'une entité, les symboles et le décor d'un plan, et le gabarit d'un écran. */
 const OUTILS = new Set([
-  'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'reposerLesRondsDuZoom',
+  // Les gabarits de gestion composent les primitives à partir des zones du moteur.
+  'commerce', 'lieuDeCommerce', 'suiteDuCommerce', 'contexteDuMarche', 'repriseDuMarche',
+  'enTeteDuComptoir', 'outilsDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'pagesDeLEchoppe',
+  'halle', 'marchandage', 'menuDePartie', 'halteDeNuit', 'pagesDuPort', 'routeDeVoyage',
+  'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'pionDuDecor',
+  'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',
+  'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
+  'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',
+  'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom',
   'refDesMotifs', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',
-  'dessinerLesElements', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'groupeDuDecor', 'monterLeGabarit',
+  'dessinerLesElements', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'groupeDuDecor', 'monterLeGabarit', 'hameauDuKit', 'voyageDuKit', 'lieu', 'barreDuTour', 'fenetreDeCombat', 'attenteDuTour',
 ]);
 const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filter(([n, v]) => typeof v === 'function' && !OUTILS.has(n)).map(([n]) => n));
 
@@ -24,6 +33,14 @@ describe('la planche du kit', () => {
 
   it.each(primitives)('montre la primitive %s', (n) => {
     expect(page.querySelector(`[data-primitive="${n}"]`)).not.toBeNull();
+  });
+
+  it('la recherche du registre accepte le nom sans accent et la casse du lecteur', () => {
+    const panneau = page.querySelector<HTMLElement>('[data-comptoir]')!;
+    filtrerLesDomaines(panneau, 'ECLAIREURS');
+    const visibles = panneau.querySelectorAll('[data-resultats] > :not([hidden])');
+    expect(visibles).toHaveLength(1);
+    expect(visibles[0].textContent).toContain('Les Éclaireurs');
   });
 
   it('nomme chaque primitive d’un nom que nulle autre ne porte', () => {

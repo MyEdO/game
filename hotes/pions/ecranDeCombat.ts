@@ -23,14 +23,15 @@ import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { ajusterLaScene } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
+import { attenteDuTour } from '../kit/tour';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { recitDeLIssue } from '../../src/hote/recit';
 import { brancherLaCadence, dessinerLaCadence } from './cadence';
 import { poserLaMain, retirerLaMain } from './mainDuJoueur';
 import { libelleDeLEntite, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
-import { cadre, esc, picto, plaque, portrait, reposerLesRondsDuZoom, rondsDuZoom, ruban, type DessinDIcone } from '../kit/kit';
-import { reconnaitreLesGestes } from '../kit/gestes';
+import { cadre, esc, picto, plaque, portrait, rondsDuZoom, ruban, type DessinDIcone } from '../kit/kit';
+import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { TH, TW } from '../../src/geometry/iso';
 import {
   calqueDEffets,
@@ -47,7 +48,7 @@ import {
 } from '../kit/effets';
 import { poserLesMarques } from '../kit/etats';
 import { cartouche, rang } from '../kit/figures';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, TETE, type Plateau } from './plateau';
+import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, poserALEchelle, TETE, type Plateau } from './plateau';
 import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
 import { dessinDeLIcone } from '../../src/hote/icones';
@@ -264,9 +265,9 @@ let enCours: (Required<Pick<CombatDuProjet, 'icones' | 'gloser'>> & {
 /** La scène et le plateau du dernier écran de combat, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
-/** Le cran du joueur : le facteur qu'il applique à l'échelle d'ouverture du plateau (`ouvertureDuPlateau`), gardé quand
- *  l'écran se recadre (`mettreALEchelle`), rendu à 1 à l'ouverture d'un combat. */
-let cran = 1;
+/** Le zoom du champ du dernier écran de combat (`zoomDuChamp`) : son cran, gardé quand l'écran se recadre
+ *  (`mettreALEchelle`), naît à 1 avec chaque combat. */
+let zoom: ReturnType<typeof zoomDuChamp> | null = null;
 
 /** Les zones de la scène ouverte, par sélecteur : le gabarit de `ouvrirLeCombat` les pose une fois, et `poserLePas` le
  *  calque des pions à sa première pose ; aucune n'est remplacée tant que la scène reste ouverte. */
@@ -314,66 +315,53 @@ export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: strin
  *  des figurines. */
 const PLUS_PRES = 1.8 / ECHELLE_DES_FIGURINES;
 const PLUS_LOIN = 0.62 / ECHELLE_DES_FIGURINES;
-/** Le rapport d'un cran du zoom du joueur. */
-const RAPPORT_D_UN_CRAN = 1.25;
 /** Les dessins des ronds du zoom de l'écran de combat. */
 const DESSINS_DU_ZOOM = { zoomAvant: dessinDeLIcone('interface/zoom-avant'), zoomArriere: dessinDeLIcone('interface/zoom-arriere') };
 
 /** L'ouverture du plateau dans un champ de `champ` pixels : l'emprise des pions aux pieds `pieds` (`placeDuPion`), d'une
  *  case de marge et de la tête d'une figurine (`TETE`) au-dessus, et l'échelle `k` qui la fait tenir dans le champ, entre
- *  la taille dessinée des figurines et `PLUS_PRES`. */
-export function ouvertureDuPlateau(pieds: readonly Point[], champ: Pick<Boite, 'largeur' | 'hauteur'>): { emprise: Boite; k: number } {
+ *  les `bornes`, sans elles entre la taille dessinée des figurines et `PLUS_PRES`. */
+export function ouvertureDuPlateau(pieds: readonly Point[], champ: Pick<Boite, 'largeur' | 'hauteur'>, { loin, pres } = { loin: 1 / ECHELLE_DES_FIGURINES, pres: PLUS_PRES }): { emprise: Boite; k: number } {
   const [xs, ys] = [pieds.map((p) => p[0]), pieds.map((p) => p[1])];
   const x = Math.min(...xs) - TW;
   const y = Math.min(...ys) - TH - TETE;
   const emprise = { x, y, largeur: Math.max(...xs) + TW - x, hauteur: Math.max(...ys) + TH - y };
-  return { emprise, k: Math.min(PLUS_PRES, Math.max(1 / ECHELLE_DES_FIGURINES, Math.min(champ.largeur / emprise.largeur, champ.hauteur / emprise.hauteur))) };
+  return { emprise, k: Math.min(pres, Math.max(loin, Math.min(champ.largeur / emprise.largeur, champ.hauteur / emprise.hauteur))) };
 }
 
 /** L'échelle du plateau de l'écran de combat (`cadrerLePlateau`). */
 export function mettreALEchelle() {
   const cadrePlateau = scene?.querySelector<HTMLElement>('.plateau-cadre');
-  if (cadrePlateau && plateau) cadrerLePlateau(cadrePlateau, plateau);
+  if (cadrePlateau && plateau && zoom) {
+    cadrerLePlateau(cadrePlateau, plateau, zoom);
+    garderLActifEnVue();
+  }
 }
 
-/** L'échelle du plateau `plateau` dans son cadre `cadrePlateau` : celle de son ouverture dans son champ
- *  (`ouvertureDuPlateau`), fois le cran du joueur, entre `PLUS_LOIN` et `PLUS_PRES` ; le champ défile jusqu'au milieu de
- *  l'emprise des pions, et chaque rond du zoom se ferme à sa borne, à l'arrondi du cran près ; le calque des effets et
- *  les marques du pas posé se repeignent à la finesse de l'échelle neuve (`finesseDuCalque`). */
-function cadrerLePlateau(cadrePlateau: HTMLElement, plateau: Plateau) {
-  const { x, y, largeur, hauteur } = plateau.cadrage;
+// Sur un petit écran, le centre du groupe peut laisser le personnage à jouer hors champ.
+// Après un changement de taille, faire défiler le minimum pour le retrouver sans modifier le zoom.
+function garderLActifEnVue() {
+  if (!scene?.querySelector('.barre-du-tour')) return;
+  const actif = scene.querySelector<HTMLElement>('.pion.actif');
+  if (!actif) return;
+  const champ = $('.champ-de-bataille');
+  const vue = champ.getBoundingClientRect();
+  const pion = actif.getBoundingClientRect();
+  const marge = 20;
+  const ecart = (min: number, max: number) => Math.min(0, min - marge) + Math.max(0, max + marge);
+  champ.scrollLeft += ecart(pion.left - vue.left, pion.right - vue.right);
+  champ.scrollTop += ecart(pion.top - vue.top, pion.bottom - vue.bottom);
+}
+
+/** Cadre le plateau `plateau` dans son cadre `cadrePlateau` au zoom `zoom` de son champ : à l'échelle de son ouverture
+ *  dans le champ (`ouvertureDuPlateau`), fois le cran du joueur, et le champ défile jusqu'au milieu de l'emprise des
+ *  pions. */
+function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y } }: Plateau, zoom: ReturnType<typeof zoomDuChamp>) {
   const champ = cadrePlateau.parentElement!;
   const { emprise, k: ouverture } = ouvertureDuPlateau([...cadrePlateau.querySelectorAll<HTMLElement>('.pions > .pion')].map(piedDe), { largeur: champ.clientWidth, hauteur: champ.clientHeight });
-  const k = Math.min(PLUS_PRES, Math.max(PLUS_LOIN, ouverture * cran));
-  cran = k / ouverture;
-  cadrePlateau.style.setProperty('--k', String(k));
-  cadrePlateau.style.width = `${largeur * k}px`;
-  cadrePlateau.style.height = `${hauteur * k}px`;
-  cadrePlateau.querySelector<HTMLElement>('.plateau')!.style.transform = `scale(${k}) translate(${-x}px, ${-y}px)`;
+  const k = zoom.cadrer(ouverture);
   champ.scrollLeft = (emprise.x + emprise.largeur / 2 - x) * k - champ.clientWidth / 2;
   champ.scrollTop = (emprise.y + emprise.hauteur / 2 - y) * k - champ.clientHeight / 2;
-  reposerLesRondsDuZoom(champ.parentElement!.querySelector(':scope > .ronds-du-zoom')!, rondsDuZoom(DESSINS_DU_ZOOM, { rapprocher: k < PLUS_PRES * (1 - 1e-9), eloigner: k > PLUS_LOIN * (1 + 1e-9) }));
-  const r = enCours;
-  if (r?.scene !== scene || !r.vus.pas) return;
-  if (r.calque) r.calque.finesse = finesseDuCalque();
-  poserLesMarquesDuPas(r.vus.pas, pionsDuPlateau(r.vus.pas));
-}
-
-/** Rapproche (`pas` 1) ou éloigne (-1) le plateau de l'écran de combat ouvert d'un cran du joueur, le point du plateau
- *  sous le point `point` de l'écran gardé sous lui ; sans point, celui du milieu du champ. */
-function zoomer(pas: number, point?: { x: number; y: number }) {
-  const cadrePlateau = $('.plateau-cadre');
-  const champ = $('.champ-de-bataille');
-  const echelle = () => Number(cadrePlateau.style.getPropertyValue('--k'));
-  const k = echelle();
-  const r = champ.getBoundingClientRect();
-  const p = point ?? { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  const avant = cadrePlateau.getBoundingClientRect();
-  cran *= Math.min(PLUS_PRES, Math.max(PLUS_LOIN, k * RAPPORT_D_UN_CRAN ** pas)) / k;
-  mettreALEchelle();
-  const apres = cadrePlateau.getBoundingClientRect();
-  champ.scrollLeft += apres.left + ((p.x - avant.left) * echelle()) / k - p.x;
-  champ.scrollTop += apres.top + ((p.y - avant.top) * echelle()) / k - p.y;
 }
 
 /** Pose un minuteur tenu par l'écran de combat ouvert : `f` jouée dans `ms` millisecondes, sauf si `arreterLesEffets` passe
@@ -436,21 +424,34 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     <div class="tour" id="tour" aria-live="polite"></div>
     <div class="champ-de-bataille"><div class="plateau-cadre"><div class="plateau"></div></div></div>
     ${rondsDuZoom(DESSINS_DU_ZOOM)}
-    ${vivante ? '<div class="main"></div>' : ''}
+    ${vivante ? '<div class="main"></div><div class="attente-du-tour"></div>' : ''}
     <div class="combat-pied">
       ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto(icones.journal, 16)}</button><ol class="journal"></ol>`, { fond: 'parchemin', classe: 'panneau-journal' })}
       <div class="rang-heros vivant"></div>
     </div>
   </div>`;
   brancherLeSon(ecran.querySelector<HTMLElement>('.combat-ecran')!, stockage, accorderLeSon);
-  cran = 1;
   const champ = ecran.querySelector<HTMLElement>('.champ-de-bataille')!;
+  const cadrePlateau = champ.querySelector<HTMLElement>('.plateau-cadre')!;
+  // Chaque pose (`poserALEchelle`, `--k`) repeint le calque des effets et les marques du pas posé à la finesse de l'échelle neuve (`finesseDuCalque`).
+  zoom = zoomDuChamp(champ, {
+    bornes: { loin: PLUS_LOIN, pres: PLUS_PRES },
+    ronds: DESSINS_DU_ZOOM,
+    poser: (k) => {
+      cadrePlateau.style.setProperty('--k', String(k));
+      poserALEchelle(cadrePlateau, cadrePlateau.querySelector<HTMLElement>('.plateau')!, plateau!.cadrage, k);
+      const r = enCours;
+      if (r?.scene !== scene || !r.vus.pas) return;
+      if (r.calque) r.calque.finesse = finesseDuCalque();
+      poserLesMarquesDuPas(r.vus.pas, pionsDuPlateau(r.vus.pas));
+    },
+  });
   reconnaitreLesGestes(champ, {
     glisser: (dx, dy) => {
       champ.scrollLeft -= dx;
       champ.scrollTop -= dy;
     },
-    zoomer,
+    zoomer: zoom.zoomer,
   });
   const etat = { scene: ecran, icones, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
   if (!vivante) {
@@ -548,7 +549,9 @@ function rattraper() {
   const v = r.vivant;
   if (!v) return terminerLeCombat();
   if (!v.close) {
+    $('.attente-du-tour').replaceChildren();
     poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins);
+    garderLActifEnVue();
     return ajusterLeRecit();
   }
   arreterLesEffets();
@@ -912,7 +915,14 @@ function poserLePasALEcran(p: Pas, anime = true) {
     champ.scrollTo({ left: (px - plateau.cadrage.x) * k - champ.clientWidth / 2, top: (py - TETE / 2 - plateau.cadrage.y) * k - champ.clientHeight / 2, behavior: anime ? 'smooth' : 'auto' });
   }
   $('#round').textContent = `Round ${p.round}`;
-  $('#tour').innerHTML = actif ? ruban(`${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${esc(actif.label)}`) : '';
+  const annonce = actif ? `${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${actif.label}` : '';
+  $('#tour').innerHTML = annonce ? ruban(esc(annonce)) : '';
+  if (r.vivant) {
+    $('.attente-du-tour').innerHTML = actif ? attenteDuTour({
+      nom: actif.label, portrait: portrait(buste(actif, actif.camp), actif.camp), pv: actif.pv, max: actif.max, annonce,
+      attente: r.vivant.dessins.icone('interface/attendre'), fin: t('raccourci.finDeTour'),
+    }) : '';
+  }
   $('#tour').className = `tour ${actif?.camp ?? ''}`;
   if (anime) {
     bouclerLesMarques(p, pions);
@@ -1012,8 +1022,8 @@ export function fermerLeCombat() {
 /** Les clics des commandes de l'écran de combat ouvert : zoom, vitesse, « Passer », réglages du son, journal agrandi. */
 function cliquer(cible: Element) {
   const r = enCours!;
-  const zoom = cible.closest<HTMLElement>('[data-zoom]');
-  if (zoom) return zoomer(Number(zoom.dataset.zoom));
+  const rond = cible.closest<HTMLElement>('[data-zoom]');
+  if (rond) return zoom!.zoomer(Number(rond.dataset.zoom));
   const v = cible.closest<HTMLElement>('[data-v]');
   if (v) {
     const n = Number(v.dataset.v);

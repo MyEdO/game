@@ -4,10 +4,12 @@
  *  dit la date impériale, l'heure et le tour, que « Tour suivant » joue, les pions glissant vers leur nouvelle place ; ses
  *  panneaux, la chronique de chaque tour joué dans la session (`dansLaChronique`), ses faits rédigés (`redigerLEntree`),
  *  et les rencontres jouées. Feuille : `pageDeCampagne.css`. */
+import { domainesDeLaPartie } from '../../src/hote/domaines';
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
-import { installerLaPage } from './page';
-import { esc, plaque } from '../kit/kit';
+import { installerLaPage, racineDeLaPage } from './page';
+import { cadre, esc, plaque } from '../kit/kit';
+import { glose } from '../kit/textes';
 import { ligneDeListe, puce } from '../kit/listes';
 import type { PartieAuGroupe } from '../../src/hote/partie';
 import { compagniesDeLaRencontre, dansLaChronique, endroitDeLaRencontre, type PartieDeCampagne } from '../../src/hote/partieDeCampagne';
@@ -64,6 +66,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: Parti
   let refus: string | null = null;
   const modele = (): EcranDeLaCarte => {
     const p = projeterLaPartie(o);
+    const domaines = domainesDeLaPartie(o.partie.etat());
     const numero = o.partie.etat().tourDeCampagne!.numero;
     return {
       titre: { nom: titre, sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: dessinDeLIcone('expedition/cartographie') },
@@ -71,6 +74,8 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: Parti
       motifs: motifsDesPlans(),
       rencontres: rencontres.flatMap((r, i) => (r.numero === numero - 1 ? [rencontreDeLaCarte(o, r, i)] : [])),
       panneaux: [
+        { id: 'lieux', nom: 'Lieux et colonies', icone: dessinDeLIcone('scenario/port'), contenu: { domaines, entree: 'lieux' } },
+        { id: 'etablissements', nom: 'Établissements et entreprises', icone: dessinDeLIcone('ressource/bourse'), contenu: { domaines, entree: 'etablissements' } },
         { id: 'chronique', nom: 'Chronique', icone: dessinDeLIcone('navigation/journal'), contenu: chronique(tours) },
         { id: 'rencontres', nom: 'Rencontres', icone: dessinDeLIcone('action/attaquer'), contenu: listeDesRencontres(o, rencontres) },
       ],
@@ -108,21 +113,28 @@ export function servirLaPartie(partie: PartieDeCampagne): (demande: DemandeALaPa
   };
 }
 
-/** Le point d'entrée de la page d'un jeu de campagne, dans les deux fils où son module se charge : dans la page,
- *  `demarrer` la démarre ; dans le fil de fond qu'elle lance depuis ce même module (`demarrerLaPageDeCampagne`), la
- *  partie de `partie` y sert ses demandes (`servirLaPartie`). */
-export function lancerLaPageDeCampagne(partie: PartieDeCampagne, demarrer: () => void): void {
-  if (typeof document !== 'undefined') return demarrer();
-  const servir = servirLaPartie(partie);
-  addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => postMessage(servir(data)));
+interface Campagne {
+  partie: PartieDeCampagne;
+  titre: string;
+  adresse: string;
+}
+
+/** Le module de la campagne se charge dans les deux fils. Le même lancement monte la page dans le navigateur
+ *  et sert les demandes de la partie dans le fil de fond. Importer la configuration ne lance aucun des deux. */
+export function pageDeCampagne({ partie, titre, adresse }: Campagne): (page?: HTMLElement) => void {
+  return (page) => {
+    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), partie, titre, adresse);
+    const servir = servirLaPartie(partie);
+    addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => postMessage(servir(data)));
+  };
 }
 
 /** Ouvre une partie du jeu de campagne `partie` à la graine 1 et la montre sous `page`, sur l'écran de la carte de
  *  `titre`, redessiné à chaque tour, les pions en marche ; la vue et le choix survivent au tour, et se perdent au
  *  rechargement, comme les rencontres jouées et la chronique. La partie se joue hors du fil de l'image, dans un fil de
- *  fond lancé depuis le module `adresse` (`lancerLaPageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
+ *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-export function demarrerLaPageDeCampagne(page: HTMLElement, partie: PartieDeCampagne, titre: string, adresse: string): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, partie: PartieDeCampagne, titre: string, adresse: string): void {
   page.classList.add('page-de-campagne');
   page.innerHTML = '<div class="monde"></div><div class="combat" hidden></div>';
   installerLaPage();
@@ -132,8 +144,15 @@ export function demarrerLaPageDeCampagne(page: HTMLElement, partie: PartieDeCamp
   let dernier: EcranDeLaCarte;
   let ecran: EcranDeLaCarteOuvert | null = null;
   let enCours = false;
-  const modele = (): EcranDeLaCarte => ({ ...dernier, appel: { ...dernier.appel, fermee: enCours } });
+  let interrompue = false;
+  const modele = (): EcranDeLaCarte => interrompue ? {
+    ...dernier,
+    avertissement: 'La partie a été interrompue. Recommencer effacera la chronique de cette session.',
+    appel: { ...dernier.appel, libelle: 'Recommencer', attrs: 'data-recommencer', fermee: false },
+  } : { ...dernier, appel: { ...dernier.appel, fermee: enCours } };
   const rendre = (rendu: RenduDeLaPartie): void => {
+    if (interrompue) return;
+    racine.removeAttribute('aria-busy');
     combats.push(...rendu.combats);
     dernier = rendu.modele;
     if (!ecran) {
@@ -143,10 +162,39 @@ export function demarrerLaPageDeCampagne(page: HTMLElement, partie: PartieDeCamp
     enCours = false;
     ecran.redessiner({ anime: true });
   };
-  const demander = enFond(partie, adresse, rendre);
+  const attendre = (echec: boolean) => {
+    const texte = echec ? 'La campagne n’a pas pu démarrer.' : 'Ouverture de la campagne…';
+    racine.innerHTML = cadre(glose({ texte, variante: echec ? 'avertissement' : 'courante' })
+      + (echec ? plaque('Réessayer', 'data-recommencer', { armee: true }) : ''), {
+      ruban: esc(titre), fond: 'parchemin', classe: 'attente-de-campagne', attrs: echec ? 'role="alert"' : 'role="status"',
+    });
+  };
+  const interrompre = () => {
+    interrompue = true;
+    racine.removeAttribute('aria-busy');
+    if (ecran) ecran.redessiner();
+    else attendre(true);
+  };
+  attendre(false);
+  let envoyer: (demande: DemandeALaPartie) => void;
+  const demander = (demande: DemandeALaPartie) => {
+    racine.setAttribute('aria-busy', 'true');
+    try {
+      if (demande !== 'tour') envoyer = enFond(partie, adresse, rendre, interrompre);
+      envoyer(demande);
+    } catch {
+      interrompre();
+    }
+  };
   demander({ ouvrir: titre });
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
+    if (cible.closest('[data-recommencer]')) {
+      if (ecran) return location.reload();
+      interrompue = false;
+      attendre(false);
+      return demander({ ouvrir: titre });
+    }
     if (cible.closest('[data-tour]')) {
       if (enCours) return;
       enCours = true;
@@ -162,12 +210,20 @@ export function demarrerLaPageDeCampagne(page: HTMLElement, partie: PartieDeCamp
 
 /** La partie du jeu de campagne `partie` jouée dans un fil de fond, lancé depuis le module `adresse` : chaque demande
  *  lui part, et `rendre` reçoit chaque rendu, dans l'ordre ; sans `Worker` (jsdom), servie sur-le-champ. */
-function enFond(partie: PartieDeCampagne, adresse: string, rendre: (rendu: RenduDeLaPartie) => void): (demande: DemandeALaPartie) => void {
+function enFond(partie: PartieDeCampagne, adresse: string, rendre: (rendu: RenduDeLaPartie) => void, interrompre: () => void): (demande: DemandeALaPartie) => void {
   if (typeof Worker === 'undefined') {
     const servir = servirLaPartie(partie);
     return (demande) => rendre(servir(demande));
   }
   const fil = new Worker(adresse, { type: 'module' });
+  const couper = () => {
+    fil.terminate();
+    interrompre();
+  };
   fil.addEventListener('message', ({ data }: MessageEvent<RenduDeLaPartie>) => rendre(data));
-  return (demande) => fil.postMessage(demande);
+  fil.onerror = (e) => { e.preventDefault(); couper(); };
+  fil.onmessageerror = couper;
+  return (demande) => {
+    try { fil.postMessage(demande); } catch { couper(); }
+  };
 }

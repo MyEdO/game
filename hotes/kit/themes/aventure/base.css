@@ -1,0 +1,10 @@
+/* Le socle de la page du roguelite : boutons, polices, écran. */
+html, body { height: 100%; background: #0d0b1e; color: var(--creme); color-scheme: dark; overflow: hidden; }
+body { font: 16px/1.5 "Spectral", Georgia, serif; }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--or-eclat); outline-offset: 3px; }
+.gothique { font-family: "Grenze Gotisch", serif; }
+p { margin: 0; }
+#jeu, .ecran { position: fixed; inset: 0; }
+html { --bandeau: 132px; }
+#chargement { padding: 60px 16px; text-align: center; font-style: italic; color: var(--creme-2); }

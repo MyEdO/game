@@ -2,6 +2,14 @@
    source de chacun : `kit.css` l'importe, la feuille des maquettes aussi
    (`hotes/godot/cibles/propositions/sources/gestes.css`) ; cotes et teintes dans
    `hotes/godot/cibles/propositions/kit.md`. Ses polices sont sous `polices/`, avec leurs licences. */
+/* Encadré de l'Atelier des PNJ, référence Greta Holzmann (MyEdO/game#5817, #5236).
+   Fontsource 5.3.1, sous-ensemble latin, licences OFL jointes aux fontes. */
+@font-face { font-family: "Alegreya"; src: url("polices/alegreya-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya"; src: url("polices/alegreya-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Alegreya"; src: url("polices/alegreya-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya SC"; src: url("polices/alegreya-sc-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("polices/alegreya-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("polices/alegreya-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face{font-family:"Grenze Gotisch";src:url(polices/GrenzeGotisch-wght.ttf);font-weight:100 900}
 @font-face{font-family:"Fell SC";src:url(polices/IMFeENsc28P.ttf)}
 @font-face{font-family:"Fell";src:url(polices/IMFeENrm28P.ttf)}

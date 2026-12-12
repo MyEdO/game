@@ -45,6 +45,8 @@ export interface DessinsDeLHote {
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
   portrait: (combattant: string) => string;
+  figurine?: (combattant: string) => string;
+  pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;
   decor: { largeur: number; hauteur: number };
 }
@@ -62,11 +64,18 @@ const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id et son jeu (`jeuDuClic`). */
 export const gesteDuBouton = (b: Bouton) => `${nomme('bouton', b.id)} ${joue(b.jeu)}`;
 
-/** Un bouton en plaque : son jeu, pressé, en focus (armé), fermé de son refus, dit dans sa bulle (`./survols`). */
-export const bouton = (b: Bouton, d: DessinsDeLHote, taille: 'petite' | 'moyenne' = 'moyenne') =>
-  plaque(esc(b.libelle), `${gesteDuBouton(b)} aria-pressed="${b.presse}"`, {
-    armee: b.focus, fermee: b.refus !== null, titre: esc(b.refus ?? b.detail ?? ''), icone: b.icone ? d.icone(b.icone) : undefined, taille,
+/** Le geste local à une page, sans commande du noyau à sérialiser. */
+export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
+
+/** Le bouton joue une commande de l'hôte ou signale un geste local à la page. */
+export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'petite' | 'moyenne' | 'appel' = 'moyenne'): string {
+  const jeu = 'jeu' in b ? b : null;
+  const attrs = jeu ? `${gesteDuBouton(jeu)} aria-pressed="${jeu.presse}"` : `data-geste="${esc(b.id)}"`;
+  return plaque(esc(b.libelle), attrs, {
+    armee: jeu ? jeu.focus : taille === 'appel', fermee: b.refus !== null, titre: esc(b.refus ?? jeu?.detail ?? ''),
+    icone: jeu?.icone ? d.icone(jeu.icone) : undefined, taille,
   });
+}
 
 /** Un choix : son libellé, puis chacune de ses valeurs en plaque ; une liste défile. */
 const choix = (c: Choix, d: DessinsDeLHote) => {
@@ -182,11 +191,15 @@ function partsDeLEntite(e: Entite, d: DessinsDeLHote) {
  *  pressé, fermé de son refus en bulle) ; son portrait ou son icône au portrait, ses lignes en sous-titre, ses autres
  *  éléments au corps ; ses boutons suivants en plaques petites, hors de la carte. MyEdO/game#5236 */
 export function carteDeLEntite(e: Entite, d: DessinsDeLHote): string {
-  const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite(e, d);
+  // Une puce interactive est elle-même un bouton. Dans le bouton de la carte, le navigateur
+  // fermerait le socle prématurément. Les gestes annexes se posent à côté de la carte.
+  const puces = e.elements.filter((x) => x.type === 'puce' && x.jeu);
+  const elements = e.elements.filter((x) => !puces.includes(x));
+  const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite({ ...e, elements }, d);
   const geste = principal
     ? { attrs: gesteDuBouton(principal), armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
     : { attrs: '' };
-  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}</div>`;
+  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}${dessinerLesElements(puces, d)}</div>`;
 }
 
 /** L'entité `e` au `rang` du kit, une ligne compacte : son portrait ou son icône, son nom, ses lignes en sous-titre, ses
@@ -290,3 +303,5 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
     if (jeu) jouer(jeu);
   });
 }
+
+export type RoleDuDecor = 'marchand' | 'marin' | 'artisan' | 'batelier' | 'soldat';

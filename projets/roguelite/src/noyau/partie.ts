@@ -92,7 +92,7 @@ const MODIFICATIONS_DU_ROGUELITE = {
  *  `creation-5e` : CRB 005, `src/noyau/creation/procedure.ts` ; `magie-vdm-incantation` : VDM 02 l.5-7,
  *  `src/engine/magic.ts` ; `armure-regles-rapides` : LDB 63 l.95-103, MyEdO/game#4966 ; `voyage-privation-de-sommeil`
  *  écartée : un jour sans nuit de repos, une salle ou un jour au hameau, n'est pas une nuit blanche, MyEdO/game#5121 ;
- *  `interlude-avancement-par-endeavour` écartée : le roguelite n'a pas d'intermède, ses héros montent au retour.
+ *  `interlude-avancement-par-endeavour` écartée : Grisefosse n'a pas d'intermède, ses héros montent au retour.
  *  CRB 048 l.45, l.72. MyEdO/game#5277. Son livre (`LIVRE_DU_ROGUELITE`) : les sortes des établissements du hameau,
  *  MyEdO/game#5479. */
 export const JEU_DU_ROGUELITE = {

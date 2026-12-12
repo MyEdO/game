@@ -1,0 +1,161 @@
+// Exécuter npm run malepierre:construire puis node scripts/recette/malepierre.mjs. MyEdO/game#5742
+// Deux parties reproductibles sur la page construite, sans serveur. La façade publiée prépare seulement l'état initial.
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { dirname, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { deposerLesSons } from '../web/construire-le-site.mjs'
+import { lancerLeNavigateurEpingle } from './navigateur.mjs'
+
+const dossier = new URL('../../dist/malepierre/', import.meta.url)
+const facade = new URL('noyau.js', dossier)
+const racine = dirname(fileURLToPath(facade))
+const { ouvrir, leverLesCandidats, leverLaBande, garder, MEMBRES_POUR_LIVRER } = await import(facade.href)
+const origine = 'http://malepierre.recette'
+
+function sauvegarde(graine, preparer) {
+  const o = ouvrir(graine)
+  const cles = new Map()
+  try {
+    preparer(o)
+    const stockage = { getItem: (k) => cles.get(k) ?? null, setItem: (k, v) => cles.set(k, v), removeItem: (k) => cles.delete(k) }
+    assert.ok(garder(o, stockage, '2026-01-01T00:00:00.000Z'))
+    return { cookies: [], origins: [{ origin: origine, localStorage: Array.from(cles, ([name, value]) => ({ name, value })) }] }
+  } finally {
+    o.partie.fermer()
+  }
+}
+
+// Comme sur le site publié, le lecteur charge les effets dans le dossier voisin de la page.
+const sons = fileURLToPath(new URL('../sons/', dossier))
+await deposerLesSons(sons)
+const navigateur = await lancerLeNavigateurEpingle()
+async function partie(graine, preparer, jouer) {
+  const contexte = await navigateur.newContext({ viewport: { width: 1280, height: 720 }, storageState: sauvegarde(graine, preparer) })
+  try {
+    const page = await contexte.newPage()
+    page.setDefaultTimeout(15000)
+    const erreurs = []
+    page.on('pageerror', (e) => erreurs.push(e.message))
+    page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.location().url + ' ' + m.text()) })
+    await page.route('**/*', (route) => {
+      const url = new URL(route.request().url())
+      const effet = url.pathname.startsWith('/sons/')
+      const base = effet ? resolve(sons) : racine
+      const path = resolve(base, '.' + (effet ? url.pathname.slice('/sons'.length) : url.pathname))
+      return url.origin === origine && path.startsWith(base + sep) && existsSync(path)
+        ? route.fulfill({ path }) : route.fulfill({ status: 404 })
+    })
+    await page.goto(origine + '/recette.html')
+    const cliquer = async (selecteur) => {
+      await page.locator(selecteur).first().click()
+      assert.equal(await page.locator('.refus').count(), 0, 'un geste a été refusé')
+    }
+    await jouer(page, cliquer)
+    assert.deepEqual(erreurs, [])
+  } finally {
+    await contexte.close()
+  }
+}
+
+async function largeurDeLaVue(page, commande) {
+  for (const [width, height] of [[320, 568], [390, 820], [568, 320], [1280, 720]]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => document.fonts.ready)
+    const cadre = await page.locator(commande).first().boundingBox()
+    assert.ok(cadre && cadre.x >= 0 && cadre.x + cadre.width <= width, commande + ' hors écran à ' + width)
+    const largeur = await page.evaluate(() => document.documentElement.scrollWidth)
+    assert.equal(largeur, width, 'débordement horizontal de la page à ' + width)
+  }
+}
+
+async function fondation(page, clic) {
+  const membres = '.vue [data-entite][data-id^="heros/"]'
+  await largeurDeLaVue(page, '[data-geste="bataille"]')
+  await largeurDeLaVue(page, '.choix-du-chef [data-geste="composer"]')
+  await clic('[data-geste="composer"]')
+  assert.equal(await page.locator(membres).count(), MEMBRES_POUR_LIVRER)
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.locator('.fondation [data-geste="bataille"]').click({ trial: true })
+  assert.equal(await page.locator('#menu-de-partie').isVisible(), false)
+  await clic('.vue [popovertarget="menu-de-partie"]:not([popovertargetaction])')
+  await clic('#menu-de-partie [data-id="sauvegardes"]')
+  await largeurDeLaVue(page, '[data-id="sauvegarder/2"]')
+  await clic('[data-id="sauvegarder/2"]')
+  assert.match(await page.getByRole('status').innerText(), /sauvegardée/)
+  await clic('[data-id="fermer"]')
+  await clic('.vue [data-id^="renvoyer/"]')
+  assert.equal(await page.locator(membres).count(), MEMBRES_POUR_LIVRER - 1)
+  await page.reload()
+  await clic('.vue [popovertarget="menu-de-partie"]:not([popovertargetaction])')
+  await clic('#menu-de-partie [data-id="sauvegardes"]')
+  await clic('[data-id="charger/2"]')
+  await largeurDeLaVue(page, '[data-id="recruter"]')
+  assert.equal(await page.locator('main > .tete, .vue > .gestes').count(), 0)
+  await largeurDeLaVue(page, '.preparation [data-geste="bataille"]')
+  await clic('.preparation .cadence [data-id="preference/combat-cadence/auto"]')
+  await clic('[data-geste="bataille"]')
+  const effectif = (camp) => page.locator('.combat .pion.camp-' + camp).count()
+  const adversaires = await effectif('ennemi')
+  assert.ok(adversaires)
+  // Une coupure en pleine bataille reprend avant la levée de la compagnie adverse.
+  await page.reload()
+  await clic('[data-geste="bataille"]')
+  assert.equal(await effectif('heros'), MEMBRES_POUR_LIVRER)
+  assert.equal(await effectif('ennemi'), adversaires)
+  const fin = '.main .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]'
+  for (let n = 0; n < 20 && await page.locator('.combat').isVisible(); n++) {
+    await clic('.combat [data-v="0"]')
+    if (await page.locator('.combat').isVisible()) await clic('.main [data-zone^="fenetre."] .plaque.armee[data-jeu], ' + fin)
+  }
+  assert.equal(await page.locator('.combat').isVisible(), false, 'la bataille reste ouverte')
+  await clic('[data-a="onglet"][data-k="bande"]')
+  assert.ok(await page.locator('.membre').count())
+  await clic('.membre')
+  await largeurDeLaVue(page, '[data-zone="fiche.gestes"] [data-id="fermer"]')
+  await clic('[data-zone="fiche.gestes"] [data-id="fermer"]')
+  await clic('[data-a="onglet"][data-k="bande"]')
+  await clic('[data-id="recruter"]')
+  await largeurDeLaVue(page, '[data-zone="creation.corps"]')
+}
+
+async function interlude(page, clic) {
+  await clic('[data-geste="bourg"]')
+  await clic('[data-geste="interlude"]')
+  const avancer = '.vue [data-id="fenetreValider@interlude"]'
+  for (let n = 0; n < 40 && !await page.locator(avancer).count(); n++) {
+    await clic('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee')
+  }
+  await clic('[data-id^="repit/achats/"]')
+  await clic('[data-zone="fenetre.gestes"] [data-id^="fenetreFermer"]')
+  await clic(avancer)
+  await page.locator('.carte[data-membre-du-lieu]').nth(1).click()
+  await clic('[data-service="banque"]')
+  const depot = await page.locator('form[data-id^="depot/"]').getAttribute('data-id')
+  await clic('.visiteur [data-id^="fiche/"]')
+  await clic('[data-zone="fiche.gestes"] [data-id="fermer"]')
+  assert.equal(await page.locator('form[data-id^="depot/"]').getAttribute('data-id'), depot)
+  await clic('.habitant')
+  await clic('[data-service="activites"]')
+  const revenus = '[data-id="activite/0"]'
+  await clic(revenus)
+  await page.reload()
+  assert.equal(await page.locator(revenus).getAttribute('aria-pressed'), 'true')
+  assert.match(await page.locator('.perte').innerText(), /perdra/)
+  for (const [width, height] of [[1280, 720], [1707, 780], [390, 820]]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => document.fonts.ready)
+    assert.equal(await page.locator('.interlude .lieu').evaluate((el) => el.scrollWidth - el.clientWidth), 0, 'débordement du lieu à ' + width)
+  }
+  await clic(avancer)
+  await page.locator('.etapes [data-geste="interlude"]').waitFor()
+}
+
+try {
+  await partie(1, (o) => leverLesCandidats(o, 9), fondation)
+  console.log('Fondation, sauvegarde manuelle, reprise, combat et retour à la bande vérifiés.')
+  await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), interlude)
+  console.log('Bourg, marchand, banque, fiche, activité reprise et clôture vérifiés.')
+} finally {
+  await navigateur.close()
+}

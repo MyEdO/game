@@ -17,7 +17,6 @@
  */
 import { avecSigne } from '../lib/avecSigne';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { MARCHANDAGE } from '../engine/bargain';
 import { battleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
@@ -28,6 +27,7 @@ import { bumpSL, estJete } from '../engine/tests';
 import type { Applique } from '../engine/faits';
 import {
   appliqueDuChoixDeNegoce,
+  marchandeurDuGroupe,
   appliqueDuMarchandageDeVente,
   etapeDAchat,
   etapeDeConclusion,
@@ -75,7 +75,7 @@ import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chainStep } from './enchainerEtape';
 import type { CascadeStep, CascadeStepMeta } from './pendings';
-import { openPartyTest, openWorldTest, ouvrirLEtape, testeurDOffice } from './rollSeam';
+import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
 import { garanti } from '../lib/garanti';
 import type { Get, Set } from './flowTypes';
 import type { CampaignVessel, Jeu } from './etat';
@@ -369,7 +369,7 @@ export function acheterAuPort(get: Get, set: Set, porteurId: IdDePorteurDeCargai
   const partial = want < offer.enc;
   const achat: AchatAuPort = { cargoId, want, basePrice: offer.basePrice };
   const { party, catalogue } = get();
-  const best = testeurDOffice({ membres: party, sansSoutien: true }, MARCHANDAGE, 'decideur', catalogue);
+  const best = marchandeurDuGroupe(party, catalogue);
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const merchant = rollMerchantSkill(!!st.port.cosmopolite, battleRng(), catalogue);
   if (!best || offer.marchandage) {
@@ -470,7 +470,7 @@ function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellE
   const { st, vessel, lot } = cale;
   const { party, catalogue } = get();
   const vente: VenteAuPort = { lotId, sellEnc, offerPct: offerPricePct(st.port, lot.cargoId, catalogue) };
-  const best = testeurDOffice({ membres: party, sansSoutien: true }, MARCHANDAGE, 'decideur', catalogue);
+  const best = marchandeurDuGroupe(party, catalogue);
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const merchant = rollMerchantSkill(!!st.port.cosmopolite, battleRng(), catalogue);
   if (!best) {
@@ -585,6 +585,23 @@ export function refusDeBradageEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, carg
   return s.port ? termesDeBradageAuPort(s, s.port, cargoId).refus : null;
 }
 
+const prixBradeAuPort = (lot: CargoLot, pct: number, facteur: number) =>
+  fromBrass(Math.max(0, Math.round(lot.enc * lot.basePriceGold * (pct / 100) * facteur)) * PA_PER_CO);
+
+/** Prix d'offre du lot entier. Le Ragot éventuel précède le dé d'acheteur. MDG 15 l.362-399 */
+export function devisDeVenteAuPort(s: Jeu, lot: CargoLot, cat: Catalogue) {
+  const st = garanti(s.port, lot.uid, 'port de la vente');
+  const chance = sellChance(st.port, lot.cargoId, s.vessel?.lastVoyageMilles ?? 0, cat);
+  const offerPct = offerPricePct(st.port, lot.cargoId, cat);
+  const vente = termesDeVenteAuPort(s, { lotId: lot.uid, sellEnc: lot.enc, offerPct }, lot);
+  const bradage = termesDeBradageAuPort(s, st, lot.cargoId);
+  return {
+    cible: chance.cible, ragot: !!chance.ragot,
+    estimation: vente.prixAu(0),
+    braderie: bradage.pct == null || bradage.refus ? null : prixBradeAuPort(lot, bradage.pct, bradage.facteur),
+  };
+}
+
 /** BRADER un lot (l.399) : ¼ du prix de base dans un port « commerce » ou en Demande — sinon refus. */
 export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   if (!get().port || !get().vessel) return;
@@ -596,11 +613,11 @@ export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   const { vessel, lot } = garanti(lotALaCale(get(), lotId), lotId, 'lot bradé');
   const pct = garanti(termes.pct, lot.cargoId, 'pourcentage de bradage');
   const label = findCargoById(lot.cargoId, get().catalogue)?.label ?? lot.cargoId;
-  const gross = Math.max(0, Math.round(lot.enc * lot.basePriceGold * (pct / 100) * termes.facteur));
+  const prix = prixBradeAuPort(lot, pct, termes.facteur);
   const nextCargo = (vessel.cargo ?? []).filter((l) => l.uid !== lotId);
-  distributeCredit(get, set, fromBrass(gross * PA_PER_CO));
+  distributeCredit(get, set, prix);
   set({ vessel: { ...vessel, cargo: nextCargo } });
-  log(get, set, [ligneDeTexte(t('port.dumped', { enc: lot.enc, label, pct, money: formatMoney(fromBrass(gross * PA_PER_CO)) }))]);
+  log(get, set, [ligneDeTexte(t('port.dumped', { enc: lot.enc, label, pct, money: formatMoney(prix) }))]);
 }
 
 /** Rôles recrutables à quai : ceux dont le profil porte un barème d'embauche (`soldeDuRole`, MDG 14 l.293-302). */

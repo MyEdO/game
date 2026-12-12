@@ -21,12 +21,16 @@ export const RANGEES = {
 
 export const FOUILLES = {
   sansTest: 'fouille-fixture-sans-test',
+  defense: 'fouille-fixture-defense',
+  poursuite: 'fouille-fixture-poursuite',
+  expedition: 'fouille-fixture-expedition',
+  assaut: 'fouille-fixture-assaut',
   aTest: 'fouille-fixture-a-test',
   aTestRepetable: 'fouille-fixture-repetable',
   dePiste: 'fouille-fixture-de-piste',
 } as const;
 
-export const OBJETS = { or: 'objet-fixture-or', stele: 'objet-fixture-stele' } as const;
+export const OBJETS = { or: 'objet-fixture-or', stele: 'objet-fixture-stele' };
 export const CONSEQUENCES = { or: 'regle-fixture-or', stele: 'regle-fixture-stele' } as const;
 /** La règle des défenses et du butin que chaque fouille désigne. */
 export const REGLE_DU_SITE = 'regle-fixture-defenses';
@@ -42,6 +46,10 @@ const activite = (id: string, champs: Partial<ActivityDef>): ActivityDef => ({
 } as ActivityDef);
 
 const ACTIVITES: ActivityDef[] = [
+  activite(FOUILLES.defense, { ...ENJEU, tests: [...PERCEPTION], defense: 1, failExtenue: true } as Partial<ActivityDef>),
+  activite(FOUILLES.poursuite, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.or] }, failExtenue: true } as Partial<ActivityDef>),
+  activite(FOUILLES.expedition, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.stele], expedition: true } } as Partial<ActivityDef>),
+  activite(FOUILLES.assaut, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.stele], croissance: { id: 'colonie' } } } as Partial<ActivityDef>),
   activite(FOUILLES.sansTest, { onSuccess: [donne(OBJETS.or), donne(OBJETS.stele)] }),
   activite(FOUILLES.aTest, { ...ENJEU, tests: [...PERCEPTION], jours: 1, onSuccess: [donne(OBJETS.or)], outcomes: [{ jet: 1, ops: [donne(OBJETS.stele)] }] } as Partial<ActivityDef>),
   activite(FOUILLES.aTestRepetable, { ...ENJEU, tests: [...PERCEPTION], jours: 1, onSuccess: [donne(OBJETS.or)] } as Partial<ActivityDef>),
@@ -56,9 +64,10 @@ const objet = (id: string, consequence: string) => ({
 
 /** Pose la table des sites de fixture, les règles que désignent ses Activités et les conséquences de ses objets, ses
  *  Activités et ses objets, pour chaque test du fichier. */
-export function poserLaTableDesSites(): void {
+export function poserLaTableDesSites(gardes = false): void {
+  const obstacles = gardes ? [FOUILLES.defense, FOUILLES.poursuite, FOUILLES.expedition, FOUILLES.assaut] : [];
   poserLeDataset('citesTemples', () => [
-    { id: RANGEES.profanee, min: 1, max: 25, label: 'Profanée', descRef: ADRESSE, fouilles: [FOUILLES.sansTest] },
+    { id: RANGEES.profanee, min: 1, max: 25, label: 'Profanée', descRef: ADRESSE, fouilles: [FOUILLES.sansTest, ...obstacles] },
     { id: RANGEES.ensevelie, min: 26, max: 50, label: 'Ensevelie', descRef: ADRESSE, fouilles: [FOUILLES.aTest] },
     { id: RANGEES.piste, min: 51, max: 75, label: 'Piste', descRef: ADRESSE, fouilles: [FOUILLES.dePiste], surPiste: true },
     { id: RANGEES.vivante, min: 76, max: null, label: 'Vivante', descRef: ADRESSE, fouilles: [FOUILLES.aTestRepetable], repetable: true },

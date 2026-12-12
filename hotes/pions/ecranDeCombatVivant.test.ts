@@ -8,7 +8,7 @@ import type { Entete } from '../../src/hote/partieDeTest';
 import { gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import type { RencontreClose } from '../../src/hote/rencontre';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
-import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
 import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import { avancerJusquALaMain, basculer, cliquer, GESTE_DU_RECIT, jouerAuClic, mainPosee, presserLaFenetre } from './ecranDeCombat.testkit';
@@ -85,6 +85,11 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
         vi.runAllTimers();
       }
       expect(t.racine.querySelector('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])'), 'le tour n’est pas celui d’un héros').toBeTruthy();
+      const barre = t.racine.querySelector('.main .barre-du-tour');
+      expect(barre?.querySelector('[data-zone="combat.actif"]')?.textContent).toBeTruthy();
+      expect(barre?.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
+      expect(barre?.querySelector('.gestes-du-tour [data-id="fin-de-tour"]')).toBeNull();
+      expect(barre?.querySelector('[data-id="attaque"]')).not.toBeNull();
       basculer(t.racine, 'auto');
       expect(mainPosee(t.racine), 'la main reste posée sur un pas périmé').toBe(false);
       expect(avancerJusquALaMain(t.ecran, t.racine), 'les pas ne se posent pas un à un').toBeGreaterThanOrEqual(3);

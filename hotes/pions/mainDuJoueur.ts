@@ -2,11 +2,10 @@
  * LA MAIN DU JOUEUR DANS L'ÉCRAN DE COMBAT (#5209, #6036) : ce que le joueur peut jouer sur le dernier pas posé d'une rencontre
  * ouverte. Les cases atteignables et les combattants que le clic du champ désigne (`casesAtteignables`,
  * `clicDuCombattant`) portent leur `Jeu` ; les zones de la fenêtre et du tour (`zonesDeLEcran`) que l'écran de combat ne montre pas
- * déjà, dessinées par les éléments communs (`dessinerLesZones`), ou, la fenêtre de fin du combat ouverte, son récit au gabarit du
+ * déjà, au socle du tour (`GABARITS.combat`) ou dans la fenêtre du kit (`GABARITS.fenetreDeCombat`), ou, la fenêtre de fin du combat ouverte, son récit au gabarit du
  * kit (`recitDeLaFenetre`, `GABARITS.recit`) ; et le refus du dernier geste. L'écran de combat la pose quand sa
  * file est rattrapée et la retire tant qu'un pas reste à poser (`hotes/pions/ecranDeCombat.ts`). Aucune règle n'y entre.
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import { zonesDeLEcran } from '../../src/hote/ecran';
 import type { PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
@@ -26,15 +25,6 @@ import type { DessinsDeLHote } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc } from '../kit/kit';
 import { glose } from '../kit/textes';
-import { dessinerLesZones } from './elements';
-
-/** Les zones de l'écran que la main dessine : la fenêtre et les gestes du tour ; le round, l'ordre, l'actif et le journal
- *  sont ceux de l'écran de combat, tirés du pas. MyEdO/game#6036 (N2) */
-const ZONES_DE_LA_MAIN = (zone: string): boolean => zone.startsWith('fenetre.') || ['combat.offres', 'combat.rapides', 'combat.avis', 'combat.apercu'].includes(zone);
-
-/** Les zones `zones` de l'écran que la main dessine (`ZONES_DE_LA_MAIN`), les autres vides. */
-const zonesDeLaMain = (zones: ZonesDeLEcran): ZonesDeLEcran =>
-  Object.fromEntries(Object.entries(zones).map(([zone, els]) => [zone, ZONES_DE_LA_MAIN(zone) ? els : []])) as ZonesDeLEcran;
 
 /** Pose sur le plateau `plateau` et dans la zone `main` de l'écran de combat la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
  *  chaque case atteignable (`jouable`) et chaque combattant désigné portant son jeu (`data-jeu`), les cibles marquées (`ciblable`),
@@ -60,8 +50,15 @@ export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDe
     else delete el.dataset.jeu;
   }
   const recit = recitDeLaFenetre(etat);
-  main.innerHTML = (refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '')
-    + (recit ? monterLeGabarit('recit', recit, dessins) : dessinerLesZones(zonesDeLaMain(zonesDeLEcran(etat, projection, fenetreADessiner(etat), panneau, null, [])), dessins));
+  const avis = refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '';
+  if (recit) {
+    main.innerHTML = avis + monterLeGabarit('recit', recit, dessins);
+    return;
+  }
+  const fenetre = fenetreADessiner(etat);
+  const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
+  const tour = !fenetre && !panneau && projection.combat?.barre.forme === 'ouverte';
+  main.innerHTML = avis + monterLeGabarit(tour ? 'combat' : 'fenetreDeCombat', zones, dessins);
 }
 
 /** Retire du plateau `plateau` et de la zone `main` la main du joueur : aucun jeu sur le plateau, aucune cible marquée, les

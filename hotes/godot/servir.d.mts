@@ -11,4 +11,4 @@ export interface CorpusServi extends CorpusForge {
   chapitres(book: string): string[];
 }
 
-export function servir(options: { web?: string; modeles?: string; depot?: string; statique?: boolean; attendreLeListage?: boolean; corpus?: CorpusServi }): Promise<{ url: string; fermer: () => void }>;
+export function servir(options: { web?: string; modeles?: string; depot?: string; statique?: boolean; attendreLeListage?: boolean; listageFige?: string; corpus?: CorpusServi }): Promise<{ url: string; fermer: () => void }>;

@@ -1,9 +1,75 @@
 /* La page d'un jeu de campagne (`pageDeCampagne.ts`) : l'écran de la carte du monde plein page, le contenu de ses
    panneaux (la chronique des tours, les rencontres jouées) et, par-dessus, l'écran de combat qui revoit une rencontre jouée. */
 body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit); color: var(--ivoire); }
+.page-de-campagne .attente-de-campagne { width: min(390px, 90vw); margin: 20vh auto 0; }
+.attente-de-campagne > .fond { display: grid; gap: 12px; text-align: center; }
+.ecran-de-la-carte .avertissement-de-la-carte .glose { color: var(--or); background: var(--chene-nuit); padding: 4px 8px; }
 .panneau-de-la-carte .aucune { margin: 0; text-align: center; }
 .panneau-de-la-carte .rencontres { display: grid; gap: 2px; }
 .panneau-de-la-carte .tour-de-la-chronique + .tour-de-la-chronique { margin-top: 12px; }
 .panneau-de-la-carte .tour-de-la-chronique .numero { margin: 0 0 4px; font-family: "Fell", serif; font-size: 17px; }
 .panneau-de-la-carte .tour-de-la-chronique ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.35; }
 .page-de-campagne > .combat { position: fixed; inset: 0; z-index: 30; overflow: auto; padding: 16px; background: var(--chene-nuit); }
+
+/* Sur petit écran, la carte reste manipulable entre les gestes et le socle. Le panneau se défile dans cet
+   espace, en remplaçant la mini-carte et le zoom. Les coordonnées de la scène de bureau restent intactes. */
+@media (max-width: 899px) {
+  .ecran-de-la-carte .scene-fixe {
+    display: grid; height: 100%; padding: 10px 14px; gap: 8px;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 76px 52px minmax(0, 1fr) 104px;
+    grid-template-areas: "titre titre" "ronds appel" "plan plan" "socle socle";
+  }
+  .ecran-de-la-carte .scene-fixe > [data-rect] {
+    position: relative; inset: auto !important; width: auto !important; height: auto !important;
+    min-width: 0; min-height: 0; margin: 0;
+  }
+  .ecran-de-la-carte .place-cadre:has(> .de-titre) { grid-area: titre; }
+  .ecran-de-la-carte .cadre.de-titre { height: 100%; }
+  .ecran-de-la-carte .de-titre .cartouche > div:last-child { height: auto; }
+  .ecran-de-la-carte .de-titre .n { font-size: 24px; line-height: 36px; }
+  .ecran-de-la-carte .ronds-de-la-carte { grid-area: ronds; align-items: center; gap: 5px; }
+  .ecran-de-la-carte [data-panneau].bouton-rond { width: 42px; height: 42px; }
+  .ecran-de-la-carte .appel-de-la-carte { grid-area: appel; max-width: 216px; justify-self: end; }
+  .ecran-de-la-carte .appel-de-la-carte .plaque > div { font-size: 15px; letter-spacing: 1px; }
+  .ecran-de-la-carte .place-cadre:has(> .socle-compagnie) { grid-area: socle; }
+  .ecran-de-la-carte .socle-compagnie > .fond { padding: 6px; }
+  .ecran-de-la-carte .socle-compagnie .rang-heros { grid-auto-columns: min(210px, 78%); }
+  .ecran-de-la-carte .place-cadre:has(> .mini-carte) { grid-area: plan; place-self: end start; }
+  .ecran-de-la-carte .mini-carte { width: 140px; height: 90px; }
+  .ecran-de-la-carte .ronds-du-zoom { grid-area: plan; place-self: end; }
+  .ecran-de-la-carte .place-cadre:has(> .panneau-de-la-carte) { grid-area: plan; padding-block: 12px 4px; }
+  .ecran-de-la-carte .scene-fixe:has(.panneau-de-la-carte) > :is(.ronds-du-zoom, .place-cadre:has(> .mini-carte)) { display: none; }
+  .ecran-de-la-carte .avertissement-de-la-carte { grid-area: avis; }
+  .ecran-de-la-carte .scene-fixe:has(.avertissement-de-la-carte) {
+    grid-template-rows: 76px 52px auto minmax(0, 1fr) 104px;
+    grid-template-areas: "titre titre" "ronds appel" "avis avis" "plan plan" "socle socle";
+  }
+}
+@media (min-width: 560px) and (max-width: 899px) {
+  .ecran-de-la-carte .scene-fixe {
+    grid-template-columns: minmax(0, 1fr) auto minmax(164px, 26%);
+    grid-template-rows: 68px minmax(0, 1fr) 104px;
+    grid-template-areas: "titre ronds appel" "plan plan plan" "socle socle socle";
+  }
+  .ecran-de-la-carte :is(.ronds-de-la-carte, .appel-de-la-carte) { align-self: center; }
+  .ecran-de-la-carte .scene-fixe:has(.avertissement-de-la-carte) {
+    grid-template-rows: 68px auto minmax(0, 1fr) 104px;
+    grid-template-areas: "titre ronds appel" "avis avis avis" "plan plan plan" "socle socle socle";
+  }
+}
+@media (max-width: 399px), (min-width: 560px) and (max-width: 639px) {
+  .ecran-de-la-carte .appel-de-la-carte .plaque > div { font-size: 14px; letter-spacing: .3px; padding-inline: 5px; }
+  .ecran-de-la-carte .appel-de-la-carte .plaque svg { display: none; }
+}
+@media (max-width: 359px) {
+  .ecran-de-la-carte [data-panneau].bouton-rond { width: 36px; height: 36px; }
+}
+@media (max-width: 359px), (min-width: 560px) and (max-width: 720px) {
+  .ecran-de-la-carte .de-titre > .fond > .cartouche { grid-template-columns: minmax(0, 1fr); }
+  .ecran-de-la-carte .de-titre .medaillon { display: none; }
+}
+@media (min-width: 560px) and (max-width: 639px) {
+  .ecran-de-la-carte .scene-fixe { grid-template-columns: minmax(0, 1fr) auto 120px; }
+  .ecran-de-la-carte .de-titre .sous-titre { font-size: 11px; }
+}

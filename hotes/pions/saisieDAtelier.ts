@@ -1,0 +1,114 @@
+/** Les blocs de saisie d'un personnage, communs aux modes de création. MyEdO/game#5236, #5815 */
+import { dessinDeLIcone } from '../../src/hote/icones';
+import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
+import { esc, picto, plaque } from '../kit/kit';
+import { caseACocher, champ, listeAChoisir, segments, type Branche } from '../kit/saisies';
+import { glose, rubrique } from '../kit/textes';
+
+/** Le projet décrit des entrées, sans les attributs de présentation du kit. */
+export interface ListeDAtelier {
+  groupes?: (ListeDAtelier & { nom: string })[];
+  entrees?: { cle: string; nom: string; precision?: string }[];
+}
+export const COCHE = dessinDeLIcone('interface/fait');
+const VERROU = dessinDeLIcone('interface/verrou');
+export const choix = (libelle: string, attrs: string, branche: Branche, la: string | undefined, attente?: string): string =>
+  listeAChoisir(branche, la ?? '', attrs, { libelle, coche: COCHE, ...(attente ? { attente } : {}) });
+export const coche = (libelle: string, attrs: string, oui: boolean): string => caseACocher(esc(libelle), attrs, { cochee: oui, coche: COCHE });
+export const bloc = (titre: string, corps: readonly string[]): string => `<section class="bloc">${rubrique({ texte: esc(titre) })}${corps.join('')}</section>`;
+export const fautesDeSaisie = (messages: readonly string[]) => `<ul class="fautes">${messages.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+
+interface Verrou { cle: string; titre: string; fige: boolean }
+function cadenas({ cle, titre, fige }: Verrou): string {
+  return `<button type="button" class="cadenas${fige ? ' fige' : ''}" data-a="cadenas" data-k="${esc(cle)}" aria-pressed="${fige}" aria-label="Figer ${esc(titre)} au hasard" data-bulle="${fige ? 'Figé' : 'Libre'} au hasard : ${esc(titre)}">${picto(VERROU, 16)}</button>`;
+}
+const avecCadenas = (contenu: string, verrou?: Verrou) => verrou ? `<div class="avec-cadenas">${contenu}${cadenas(verrou)}</div>` : contenu;
+interface Selection { liste: ListeDAtelier; valeur?: string; verrou?: Verrou }
+export const choixDuDieu = (d: Selection) => avecCadenas(choix('Dieu (Béni, Invocation)', 'data-a="dieu"', d.liste, d.valeur), d.verrou);
+
+export function baseDeCreation(modes: [string, string, string][], mode: string, contenu: string): string {
+  const precision = modes.find(([k]) => k === mode)![2];
+  return `<div class="base-du-pnj">${segments(modes.map(([k, n]) => [k, esc(n)] as const), mode, 'data-a="mode"')}${glose({ texte: esc(precision) })}</div>${contenu}`;
+}
+
+export interface BaseDuPersonnage {
+  titre: string;
+  profil?: Selection & { accroche?: string };
+  espece?: Selection | string;
+  parcours?: {
+    ignorer: boolean;
+    ajout: boolean;
+    etapes: { id: string; niveau: number; carrieres: ListeDAtelier; niveaux: ListeDAtelier }[];
+    verrous: Verrou[];
+    talents?: string;
+    tirage: boolean;
+  };
+}
+
+export function profilDeCreation({ titre, profil, espece, parcours }: BaseDuPersonnage): string {
+  const corps: string[] = [];
+  if (profil) {
+    corps.push(avecCadenas(choix('Profil du bestiaire', 'data-a="profil" data-codex="creatures"', profil.liste, profil.valeur), profil.verrou));
+    if (profil.accroche) corps.push(`<p class="accroche" title="${esc(profil.accroche)}">${esc(coupeAuMot(profil.accroche, 160))}</p>`);
+  }
+  if (espece) corps.push(typeof espece === 'string' ? `<p class="message">${esc(espece)}</p>`
+    : avecCadenas(choix('Espèce', 'data-a="espece" data-codex="especes"', espece.liste, espece.valeur), espece.verrou));
+  if (parcours) {
+    const { etapes, verrous, ignorer, ajout, talents, tirage } = parcours;
+    corps.push(coche('Ignorer les restrictions de race', 'data-a="ignorer"', ignorer));
+    for (const [rang, etape] of etapes.entries()) {
+      corps.push(`<div class="carriere" data-rang="${rang}">${
+        choix(rang ? 'Carrière suivante' : 'Carrière', 'data-a="carriere" data-codex="careers"', etape.carrieres, etape.id)
+      }${choix('Niveau', `data-a="niveau" data-carriere-du-niveau="${esc(etape.id)}"`, etape.niveaux, String(etape.niveau))}${
+        rang === etapes.length - 1 ? `<span class="cadenas-de-carriere">${verrous.map(cadenas).join('')}</span>` : ''}${rang ? plaque('Retirer', 'data-a="retirerCarriere"', { taille: 'petite' }) : ''}</div>`);
+    }
+    corps.push(plaque('Ajouter une carrière suivante', 'data-a="ajouterCarriere"', { taille: 'petite', fermee: !ajout }));
+    if (talents) corps.push(`<div class="talents-de-carriere"><span class="rubrique">Talents de carrière</span>${segments([['un', '1 par niveau'], ['tous', 'Tous']], talents, 'data-a="talentsDeCarriere"')}</div>`);
+    if (tirage) corps.push(plaque('Tirer une autre fiche', 'data-a="retirer"', { taille: 'petite' }));
+  }
+  return bloc(titre, corps);
+}
+
+interface IdentiteDeCreation {
+  nom: string; nomParDefaut: string; genre: string; peuple: string;
+  nomFige: Verrou; genreFige: Verrou;
+  sousTitre: string; sousTitreParDefaut: string; apparence: string; apparenceDansLEncadre: boolean;
+  description: string; notes: string; notesDansLEncadre: boolean; rencontre: string; attente: string;
+}
+export function identiteDeCreation(i: IdentiteDeCreation): string {
+  return bloc('Identité', [
+    `<div class="nom-et-tirage">${champ('Nom', 'data-a="nom"', { valeur: i.nom, attente: i.nomParDefaut })}${plaque('Tirer', 'data-a="tirerNom"', { taille: 'petite' })}${cadenas(i.nomFige)}</div>`,
+    `<div class="genre"><span class="rubrique">Genre</span>${segments([['M', 'Homme'], ['F', 'Femme']], i.genre, 'data-a="sexe"')}${cadenas(i.genreFige)}</div>`,
+    i.peuple,
+    champ('Sous-titre', 'data-a="sousTitre"', { valeur: i.sousTitre, attente: i.sousTitreParDefaut }),
+    `<div class="nom-et-tirage">${champ('Apparence', 'data-a="apparence"', { valeur: i.apparence, attente: 'Âge, taille, yeux, cheveux' })}${plaque('Tirer', 'data-a="tirerApparence"', { taille: 'petite' })}</div>`,
+    coche('Apparence dans l’encadré', 'data-a="apparenceDansLEncadre"', i.apparenceDansLEncadre),
+    champ('Description d’accroche', 'data-a="description"', { valeur: i.description, nature: 'lignes' }),
+    champ('Notes du MJ', 'data-a="notes"', { valeur: i.notes, nature: 'lignes' }),
+    coche('Notes dans l’encadré', 'data-a="notesDansLEncadre"', i.notesDansLEncadre),
+    champ('Rencontre', 'data-a="rencontre"', { valeur: i.rencontre, attente: i.attente }),
+  ]);
+}
+
+export const variation = (refus: string | undefined, retour: boolean) => bloc('Variation', [
+  `<div class="barre">${plaque('Varier au hasard', 'data-a="varier"', { taille: 'petite', fermee: !!refus, titre: esc(refus ?? '') })}${plaque('Revenir au profil du livre', 'data-a="revenir"', { taille: 'petite', fermee: !retour })}</div>`,
+]);
+
+export function entreesDuStatbloc({ sorte, titre, entrees, offerts }: {
+  sorte: string; titre: string; offerts: ListeDAtelier;
+  entrees: { nom: string; champs: { cle: string; libelle: string; nature: 'nombre' | 'texte'; valeur: unknown }[] }[];
+}): string {
+  const lignes = entrees.map((x, rang) => `<div class="entree-du-statbloc" data-sorte="${esc(sorte)}" data-rang="${rang}"><span>${esc(x.nom)}</span>${x.champs.map(({ cle, libelle, nature, valeur }) =>
+    champ(esc(libelle), `data-a="champDuStatbloc" data-champ="${esc(cle)}"${nature === 'nombre' && valeur !== undefined && typeof valeur !== 'number' ? ' disabled' : ''}`,
+      { valeur: typeof valeur === 'number' || typeof valeur === 'string' ? String(valeur) : '', nature })).join('')}${plaque('Retirer', 'data-a="retirerDuStatbloc"', { taille: 'petite' })}</div>`).join('');
+  return `<section class="bloc statbloc" data-sorte="${esc(sorte)}">${rubrique({ texte: esc(titre) })}${lignes}${
+    choix('', `data-a="ajouterAuStatbloc" data-sorte="${esc(sorte)}" data-codex="${esc(sorte)}"`, offerts, '', `Ajouter : ${titre.toLowerCase()}`)}</section>`;
+}
+
+export function optionsDeLaFiche(o: {
+  ouvertes: boolean; sortes: (readonly [string, string, boolean])[]; longueurs: readonly (readonly [string, string])[]; longueur: string;
+}): string {
+  return `<details class="descriptions-de-l-encadre"${o.ouvertes ? ' open' : ''}><summary>${rubrique({ texte: 'Descriptions dans l’encadré' })}</summary><div class="barre">${
+    o.sortes.map(([k, n, oui]) => coche(n, `data-a="descriptionDe" data-k="${esc(k)}"`, oui)).join('')}${
+    segments(o.longueurs.map(([k, n]) => [k, esc(n)] as const), o.longueur, 'data-a="longueur"')}</div></details>`;
+}

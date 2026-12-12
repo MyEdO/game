@@ -1,8 +1,47 @@
 # Catalogue du roguelite
 
-> GÉNÉRÉ par `npx tsx projets/roguelite/catalogue.ts` depuis `projets/roguelite/src/jeu/valeurs.ts` : ne pas éditer à la main.
+> Ce fichier est généré par `npx tsx projets/roguelite/catalogue.ts`. Modifiez les tables du jeu puis relancez cette commande.
 
-## Carrières
+## Lustrie
+
+### Carrières et rôles au relais
+
+Le groupe de départ comprend une recrue par poste. Au relais, choisissez le poste à pourvoir. L’origine est tirée parmi celles qui donnent accès à ce poste, puis la carrière est tirée selon le poids indiqué dans la colonne de cette origine. Un tiret exclut la carrière du tirage.
+
+| Poste | Carrière | Humain | Nordique | Nain | Halfling | Haut Elfe | Elfe Sylvain | Complément de départ |
+|---|---|---|---|---|---|---|---|---|
+| Ligne de front | Garde (garde) | 1 | – | 2 | 1 | 2 | 2 | – |
+| Ligne de front | Soldat (soldat) | 4 | 8 | 3 | 3 | 3 | 5 | Bouclier (Targe) (bouclier-targe) |
+| Ligne de front | Tueur (tueur) | – | – | 5 | – | – | – | – |
+| Tireur | Chasseur (chasseur) | 2 | 4 | 2 | 2 | 3 | 9 | – |
+| Tireur | Chasseur de primes (chasseur-de-primes) | 1 | – | 3 | 1 | 2 | 2 | Arbalète (arbalete), 12 × Carreau (carreau) |
+| Soigneur | Médecin (medecin) | 1 | – | 1 | 2 | 2 | – | – |
+| Soigneur | Herboriste (herboriste) | 1 | 3 | – | 3 | 2 | 6 | – |
+| Soigneur | Nonne (nonne) | 1 | 1 | – | – | – | – | – |
+| Éclaireur | Éclaireur (eclaireur) | 1 | 3 | 1 | 1 | 6 | 11 | – |
+| Éclaireur | Voleur (voleur) | 2 | 4 | 2 | 4 | – | – | – |
+| Éclaireur | Ratier (ratier) | 2 | 1 | 1 | 3 | – | – | – |
+
+La compagnie fournit les compléments de départ manquants et quatre rations par recrue.
+
+### Sites et maîtres
+
+La piste inconnue révèle sa découverte à la première visite. Les autres sites ont une découverte fixe. Le combat contre le maître est facultatif.
+
+| Découverte | Site connu | Maître facultatif |
+|---|---|---|
+| Rien ne subsiste (rien-ne-subsiste) | – | – |
+| Cité ensevelie (cite-ensevelie) | Pyramides des Lianes | – |
+| Cité engloutie (cite-engloutie) | Bassins de Jade | Kroxigor |
+| Cité profanée (cite-profanee) | Terres des Cendres | Vermine de choc |
+| Cité pillée (cite-pillee) | Terrasses vides | Brigand |
+| Cité abandonnée (cite-abandonnee) | Arche des Fougères | Razordon |
+| Cité en ruine (cite-en-ruine) | Tours brisées | Saurus |
+| Cité vivante (cite-vivante) | Sanctuaire du Soleil | Garde du temple saurus |
+
+## Grisefosse (historique)
+
+### Carrières
 
 | Carrière | Relais | Niveau | Rôle | Identité | Possessions de carrière | Désignations | Voie |
 |---|---|---|---|---|---|---|---|
@@ -26,7 +65,7 @@
 | Alchimiste (alchimiste) | 2 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Métal) |
 | Spirite (spirite) | 2 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Mort) |
 
-## Voies et sorts
+### Voies et sorts
 
 | Carrière | Voie | Sorts du plan de carrière, par niveau |
 |---|---|---|
@@ -43,15 +82,15 @@
 
 Sorts mineurs d’un lanceur de Collège : Fléchette (flechette), Choc (choc), Éblouissant (eblouissant). Prière entre deux salles : Bénédiction de Guérison (benediction-de-guerison).
 
-## Compétences utiles
+### Compétences utiles
 
 Corps à corps (corps-a-corps), Projectiles (projectiles), Esquive (esquive), Calme (calme), Résistance (resistance), Focalisation (focalisation), Prière (priere), Athlétisme (athletisme), Intimidation (intimidation), Langue (Magick) (langue:magick), Perception (perception), Piégeage (piegeage), Crochetage (crochetage), Guérison (guerison), Charme (charme), Escalade (escalade), Discrétion (discretion), Pistage (pistage), Survie en extérieur (survie-en-exterieur)
 
-## Talents de carrière écartés de la salle d’armes
+### Talents de carrière écartés de la salle d’armes
 
 Affable (affable), Studieux (studieux), Voyageur aguerri (voyageur-aguerri), Fuite ! (fuite), Sprinter (sprinter), Pansement de fortune (pansement-de-fortune)
 
-## Forge
+### Forge
 
 | Groupe | Armes |
 |---|---|
@@ -71,7 +110,7 @@ Affable (affable), Studieux (studieux), Voyageur aguerri (voyageur-aguerri), Fui
 
 Armures : Armure légère (armure-legere), Armure moyenne (armure-moyenne), Armure lourde (armure-lourde).
 
-## Auberge relais
+### Auberge relais
 
 Les personnes restées au hameau sont nourries et logées gratuitement.
 
@@ -81,7 +120,7 @@ Les personnes restées au hameau sont nourries et logées gratuitement.
 | 1 | normale |
 | 2 | grande |
 
-## Hospice
+### Hospice
 
 | Acte | Palier 1 | Palier 2 | Palier 3 |
 |---|---|---|---|
@@ -94,11 +133,11 @@ Les personnes restées au hameau sont nourries et logées gratuitement.
 
 Cataplasme de guérison (cataplasme-de-guerison), Soude commune (soude-commune), Potion de guérison (potion-de-guerison), Potion de vitalité (potion-de-vitalite), Racine des tombes (racine-des-tombes), Faxtoryll (faxtoryll)
 
-## Départ
+### Départ
 
 Vivres pour la route : Vivres, 1 jour (ration), 1 CO.
 
-## Destinations et adversaires
+### Destinations et adversaires
 
 | Destination | Palier | Salles | Meutes | Élites | Maître |
 |---|---|---|---|---|---|

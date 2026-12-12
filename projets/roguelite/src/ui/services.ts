@@ -5,34 +5,32 @@
  * son geste, prix compris (`achat`) ; la croix du kit rend le village. Le socle dit ce qu'un clic fait : servir ce héros
  * (relais, forge, hospice, salle d'armes), l'emmener (départ), ou ouvrir sa fiche (ailleurs).
  */
-import { avecSigne } from '../../../../src/lib/avecSigne';
 import * as J from '../jeu';
 import {
   deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, texteDuTalent, toBrass,
   type IconId, type Maniement, type Money,
 } from '../noyau';
-import { apercuDe, croix, esc, medaillon, picto, plaque } from '../../../../hotes/kit/kit';
-import { cartouche } from '../../../../hotes/kit/figures';
-import { rangDePas } from '../../../../hotes/kit/marques';
-import { glose } from '../../../../hotes/kit/textes';
-import { cadreA } from '../../../../hotes/kit/ecran';
-import { CADRES_DE_L_HOTE, type Socle } from './ecran';
+import {
+  apercuDesPaliers, cadreDeService, carteDArticle, carteDeRecrue, carteDeRoute, carteDeService, enseigneDeRoute, enseigneDeService,
+  enseigneDuJournal, gesteDuService, offreFermee, placard, provisionsEnVente, tuileDEquipement,
+  type Piece, type ActionDuService, type Mesure, type PageDeService as Page,
+} from '../../../../hotes/pions/compositionDAventure';
+import { type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
 import {
   achat, sejours, apercuDeProvision, carriereDe, casesDuSac, encombrementDe, etats, etiquettesDeQualites, etiquettesDeSequelles, herosEnTete,
-  icone, iconeDArme, iconeDeProvision, portraitDeHeros, voieLisible,
+  iconeDArme, iconeDeProvision, portraitDeHeros, voieLisible,
 } from './pieces';
 
 /** L'emplacement que la forge garnit : une main, l'arme à distance, ou l'armure. */
-export type Emplacement = J.Tenue | 'armure';
+export const EMPLACEMENTS = ['main', 'secondaire', 'tir', 'armure'] as const satisfies readonly (J.Tenue | 'armure')[];
+export type Emplacement = typeof EMPLACEMENTS[number];
 /** Ce que les services lisent de l'interface : l'état, le héros servi, l'emplacement ouvert à la forge, au départ
  *  la route et ceux qu'on emmène, et le héros dont le renvoi attend confirmation. */
 export interface Contexte { e: J.PartieDuRoguelite; client: string | null; emplacement: Emplacement; dest: string | null; choix: ReadonlySet<string>; congediement: string | null }
 export type Service = J.IdEtablissement | 'depart' | 'chronique';
 
 const SERVENT_UN_HEROS: ReadonlySet<Service> = new Set(['relais', 'forge', 'hospice', 'salle']);
-/** Les paliers d'un établissement en rang de pas : `n`, l'indice du palier, sur `max`. */
-const niveaux = (n: number, max: number) => rangDePas({ pleins: n + 1, total: max, taille: 'petit' });
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 /** Le maître d'une route et sa suite, chaque créature dite une fois avec son nombre. */
 const maitres = (d: J.Destination) => [...new Set(d.boss)].map((id) => { const n = d.boss.filter((x) => x === id).length; return `${n > 1 ? `${n} × ` : ''}${nomDeCreature(id)}`; }).join(', ');
@@ -46,113 +44,67 @@ function manqueAuPalier(e: J.PartieDuRoguelite, b: J.Etablissement): string | nu
   return manque.length ? `Il manque ${manque.join(' et ')}.` : null;
 }
 
-/** Ce qu'apporte un palier : un apport par ligne, son pictogramme l'ouvre, son chiffre en marque. */
-const apports = (p: J.PalierDuHameau) => p.apports.map(({ icone: id, chiffre, texte }) => {
-  const marque = chiffre ? esc(texte).replace(esc(chiffre), () => `<b class="chiffres">${esc(chiffre)}</b>`) : esc(texte);
-  return `<span class="apport">${picto(icone(id), 20)}<span>${marque}</span></span>`;
-}).join('');
-
-/** Le prix d'un palier en deux cases du tableau, ses couronnes puis ses trophées, chacune à son pictogramme ; `e` :
- *  ce que la bourse ne couvre pas se dit en rouge. */
-const prixDuPalier = (p: J.PalierDuHameau, e?: J.PartieDuRoguelite) => {
-  const cout = (n: number, id: IconId, dit: string, manque: boolean) => `<td class="prix${manque ? ' manque' : ''}">${n ? `<span class="cout" aria-label="${n} ${dit}">${picto(icone(id), 20)}<b class="chiffres">${n}</b></span>` : ''}</td>`;
-  return cout(p.cout, 'ressource/bourse', 'CO', !!e && !!refusDuMontant(e.etat, J.enCouronnes(p.cout), 'compagnie'))
-    + cout(p.trophees, 'journal/mort', p.trophees > 1 ? 'trophées' : 'trophée', !!e && e.trophees < p.trophees);
-};
-
-/** Le tableau des paliers d'un établissement, au survol de son palier actuel comme du geste qui l'agrandit : chaque rang
- *  en losanges et son état (départ, bâti, ici, prochain), ses apports à leur pictogramme, puis son prix tant qu'il
- *  reste à payer, la coche une fois payé ; le prochain est encadré. */
-function apercuDesPaliers(e: J.PartieDuRoguelite, b: J.Etablissement) {
-  const n = e.niveaux[b.id];
-  const paliers = J.paliersDe(e, b);
-  const lignes = paliers.map((p, i) => {
-    const etat = i < n ? 'bati' : i === n ? 'ici' : i === n + 1 ? 'prochain' : 'loin';
-    return `<tr class="${etat}"${i === n ? ' aria-current="true"' : ''}><th scope="row">${niveaux(i, paliers.length)}<span class="rub">${{ bati: i ? 'Bâti' : 'Départ', ici: 'Ici', prochain: 'Prochain', loin: '' }[etat]}</span></th>
-      <td class="offre">${apports(p)}</td>
-      ${i <= n ? `<td class="prix acquis" colspan="2">${i ? picto(icone('interface/fait'), 20) : ''}</td>` : prixDuPalier(p, etat === 'prochain' ? e : undefined)}</tr>`;
-  }).join('');
-  return apercuDe({
-    nom: b.nom, nature: `Palier ${n + 1} sur ${paliers.length}${J.enRuine(e.niveaux, b.id) ? ' · en ruine' : ''}`,
-    planche: `<table class="paliers-apercu"><tbody>${lignes}</tbody></table>`,
-  });
-}
-
-/** Le prix du palier suivant d'un établissement, en geste d'achat : ce qui manque (or, trophées) le ferme et se dit au
- *  survol, au pied de tous les paliers. */
-function batir(e: J.PartieDuRoguelite, b: J.Etablissement, suivant: J.PalierDuHameau, taille: 'petite' | 'moyenne' = 'moyenne') {
-  return achat({
-    verbe: J.enRuine(e.niveaux, b.id) ? 'Relever' : 'Bâtir', prix: J.enCouronnes(suivant.cout), partie: e, taille, icone: 'navigation/atelier', refus: manqueAuPalier(e, b),
-    attrs: `data-a="ameliorer" data-id="${b.id}"${apercuDesPaliers(e, b)}`,
-    ...(suivant.trophees ? { suite: pluriel(suivant.trophees, 'trophée') } : {}),
-  });
-}
-
-/** La tête du panneau, sur une ligne : l'établissement, son palier actuel et ce qu'il offre (tous les paliers au survol),
- *  et le geste qui l'agrandit. */
 function teteDeLEtablissement(e: J.PartieDuRoguelite, b: J.Etablissement) {
-  const n = e.niveaux[b.id];
+  const niveau = e.niveaux[b.id];
   const paliers = J.paliersDe(e, b);
-  const apercu = apercuDesPaliers(e, b);
-  const suivant = paliers[n + 1];
-  return `<div class="enseigne-service"${apercu}>${cartouche({ icone: icone(b.icone), nom: `Palier ${n + 1} sur ${paliers.length}`, sous: niveaux(n, paliers.length), ferme: J.enRuine(e.niveaux, b.id) })}</div>
-    <div class="paliers"><p class="effet-actuel"${apercu}>${esc(J.phraseDuPalier(paliers[n].apports))}</p></div>
-    ${suivant ? batir(e, b, suivant) : '<span class="etiquette rectangle or">Achevé</span>'}`;
+  const ruine = J.enRuine(e.niveaux, b.id);
+  const apercu = apercuDesPaliers(b.nom, niveau, ruine, paliers.map((p, i) => ({
+    apports: p.apports,
+    prix: [
+      { nombre: p.cout, icone: 'ressource/bourse', unite: 'CO', manque: i === niveau + 1 && !!refusDuMontant(e.etat, J.enCouronnes(p.cout), 'compagnie') },
+      { nombre: p.trophees, icone: 'journal/mort', unite: p.trophees > 1 ? 'trophées' : 'trophée', manque: i === niveau + 1 && e.trophees < p.trophees },
+    ],
+  })));
+  const suivant = paliers[niveau + 1];
+  return enseigneDeService({
+    icone: b.icone, niveau, total: paliers.length, ruine, apercu, effet: J.phraseDuPalier(paliers[niveau].apports),
+    ameliorer: suivant && achat({
+      verbe: ruine ? 'Relever' : 'Bâtir', prix: J.enCouronnes(suivant.cout), partie: e, icone: 'navigation/atelier', refus: manqueAuPalier(e, b),
+      ...gesteDuService({ action: 'ameliorer', id: b.id, paliers: apercu }),
+      suite: suivant.trophees ? pluriel(suivant.trophees, 'trophée') : undefined,
+    }),
+  });
 }
 
-/** La vignette d'une carte : son pictogramme en grand, sur un fond sombre. */
-const vignette = (id: IconId, ferme = false) => `<div class="vignette-carte">${medaillon(icone(id), { taille: 'grand', ferme })}</div>`;
-
-/** Ce qu'une page dit quand elle n'a rien à montrer : un pictogramme, un mot, une précision. */
-const placard = (id: IconId, titre: string, sous = '') => `<div class="placard">${medaillon(icone(id), { taille: 'grand', ferme: true })}<div class="nom-propre grand gothique">${esc(titre)}</div>${sous ? glose({ texte: esc(sous) }) : ''}</div>`;
-
-// ─── Les pages des services ─────────────────────────────────────────────────────────────────────────────────
-
-/** Une page de service : son corps, qui remplit le cadre, et son pied (l'action principale). `classe` : sa disposition. */
-interface Page { classe: string; corps: string; pied?: string }
 /** Ce qu'une page lit : l'état, le héros servi, l'emplacement ouvert à la forge, au départ ceux qu'on emmène, et le
  *  héros dont le renvoi attend confirmation. */
 interface Lecture { e: J.PartieDuRoguelite; servi: J.Heros | undefined; emplacement: Emplacement; choix: ReadonlySet<string>; congediement: string | null }
 
 /** Le renvoi du héros servi, confirmé avant d'agir. */
-function renvoiDuRelais(e: J.PartieDuRoguelite, h: J.Heros, congediement: string | null): string {
-  const id = `data-id="${h.c.id}"`;
-  const refusDeRenvoi = J.refusDeRenvoi(e, h);
-  const geste = congediement === h.c.id
-    ? `${plaque('Confirmer le renvoi', `data-a="congedier-ok" ${id}`, { taille: 'petite', armee: true })}${plaque('Garder', 'data-a="congedier-non"', { taille: 'petite' })}`
-    : plaque('Renvoyer', `data-a="congedier" ${id}`, { armee: !refusDeRenvoi, fermee: !!refusDeRenvoi, titre: esc(refusDeRenvoi ?? '') });
-  return `<article class="carte-service soin${refusDeRenvoi ? ' clos' : ''}">${vignette('ressource/bourse', !!refusDeRenvoi)}<div class="nom-propre moyen gothique">Renvoyer</div>
-    <p class="effet">${esc(h.c.label)} quitte la compagnie, sans rien en retour.</p><span class="sous-titre">sans retour</span>${geste}</article>`;
+function renvoiDuRelais(e: J.PartieDuRoguelite, h: J.Heros, congediement: string | null): Piece {
+  const refus = J.refusDeRenvoi(e, h);
+  return carteDeService({
+    icone: 'ressource/bourse', nom: 'Renvoyer', clos: !!refus,
+    effet: `${h.c.label} quitte la compagnie, sans rien en retour.`, duree: 'sans retour',
+    renvoi: { id: h.c.id, confirmer: congediement === h.c.id, refus },
+  });
 }
 const NOM_DE_QUALITE: Record<J.QualiteDeRepos, string> = { pietre: 'piètre', normale: 'normale', grande: 'de grande qualité' };
 
 /** MyEdO/game#5251 */
 function pageDuRelais({ e, servi, congediement }: Lecture): Page {
   const qualite = J.etablissementResolu(e, 'relais').rest!.quality;
-  const chambre = `<article class="carte-service soin">${vignette('repos/lit')}<div class="nom-propre moyen gothique">Chambre ${esc(NOM_DE_QUALITE[qualite])}</div>
-    <p class="effet">Les personnes restées au hameau sont nourries et logées gratuitement.</p></article>`;
+  const chambre = carteDeService({
+    icone: 'repos/lit', nom: `Chambre ${NOM_DE_QUALITE[qualite]}`,
+    effet: 'Les personnes restées au hameau sont nourries et logées gratuitement.',
+  });
   const candidats = e.candidats.map((c, i) => {
     const role = J.roleDe(c.c.career);
     const r = role && J.ROLES[role];
     const propre = J.PROFILS.find((p) => p.id === c.c.career)?.identite.talent.id;
     const talent = talentsAcquis(c.c).find((t) => t.id === propre);
-    const voie = voieLisible(c);
-    return `<article class="carte-service recrue">${portraitDeHeros(c, 'affiche')}
-      <div class="nom-propre grand gothique">${esc(c.c.label)}</div>
-      <div class="sous-titre">${esc(carriereDe(c))} · ${esc(c.espece)}</div>
-      ${r ? `<div class="role">${picto(icone(r.icone), 18)}${esc(r.nom)}</div>` : ''}<p class="effet">${esc(J.deviseDe(c.c.career))}</p>
-      <div class="traits">${voie ? `<span class="etiquette rectangle qualite voie"${apercuDe(voie.apercu)}>${voie.signe}${esc(voie.nom)}</span>` : ''}${talent ? `<span class="etiquette rectangle qualite"${apercuDe({ nom: talent.label, nature: 'Talent', texte: texteDuTalent(talent.id) })}>${esc(talent.label)}</span>` : ''}<span class="etiquette rectangle qualite neutre">${c.c.wounds.max} Blessures</span></div>
-      ${achat({ verbe: 'Engager', prix: fromBrass(0), partie: e, attrs: `data-a="recruter" data-i="${i}"` })}</article>`;
-  }).join('');
-  return { classe: 'rangee', corps: `${chambre}${servi ? renvoiDuRelais(e, servi, congediement) : ''}${candidats || placard('repos/chope', 'Personne au relais', 'D’autres voyageurs arriveront avec la prochaine diligence.')}` };
+    return carteDeRecrue({
+      portrait: portraitDeHeros(c, 'recrue'), nom: c.c.label, carriere: carriereDe(c), espece: c.espece,
+      role: r, devise: J.deviseDe(c.c.career), voie: voieLisible(c), blessures: c.c.wounds.max,
+      talent: talent && { nom: talent.label, nature: 'Talent', texte: texteDuTalent(talent.id) },
+      engager: achat({ verbe: 'Engager', prix: fromBrass(0), partie: e, ...gesteDuService({ action: 'recruter', rang: i }) }),
+    });
+  });
+  return { type: 'cartes', cartes: [
+    chambre, ...(servi ? [renvoiDuRelais(e, servi, congediement)] : []),
+    ...(candidats.length ? candidats : [placard('repos/chope', 'Personne au relais', 'D’autres voyageurs arriveront avec la prochaine diligence.')]),
+  ] };
 }
-
-type Tendance = 'hausse' | 'baisse' | 'egal';
-const tendance = (ecart: number): Tendance => (ecart > 0 ? 'hausse' : ecart < 0 ? 'baisse' : 'egal');
-/** Une mesure d'un objet : son nom, sa valeur, et face à ce que le héros porte son sens (`ecart`) ; `chiffre` : l'écart
- *  se dit en nombre. */
-const mesure = (nom: string, valeur: string | number, ecart?: number, o: { chiffre?: boolean; bulle?: string } = {}) =>
-  `<div class="mesure${typeof valeur === 'string' ? ' mot' : ''} ${ecart == null ? '' : tendance(ecart)}"${o.bulle ? ` data-bulle="${esc(o.bulle)}"` : ''}><span class="sous-titre">${nom}</span><b class="chiffres">${valeur}</b>${ecart ? `<i class="chiffres">${ecart > 0 ? '▲' : '▼'}${o.chiffre ? `${avecSigne(ecart)}` : ''}</i>` : ecart === 0 ? '<i class="chiffres">=</i>' : ''}</div>`;
 
 /** Ce que dit l'étiquette d'une arme mal maîtrisée : sans sa Spécialisation (Caractéristique seule), ou maniée par une
  *  autre Spécialisation de Tir qui lui fait perdre ses Atouts. LDB 62 l.180-184 */
@@ -165,149 +117,148 @@ const MAITRISE: Partial<Record<Maniement['maitrise'], { mot: string; bulle: stri
  *  en gardant l'arme de mêlée pour le corps à corps, son armure —, un emplacement ouvert ; à droite ce que la forge
  *  propose pour cet emplacement, chaque offre mesurée entre ses mains et face à ce qu'il tient. */
 function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
-  if (!h) return { classe: 'rangee', corps: placard('navigation/atelier', 'Personne à équiper') };
+  if (!h) return { type: 'cartes', cartes: [placard('navigation/atelier', 'Personne à équiper')] };
   const p = J.panoplie(h);
   const charge = encombrement(h.c);
   const tropLourd = (enc: number, remplace = 0) => {
     const apres = charge.porte - remplace + enc;
-    return apres > charge.capacite ? `<span class="etiquette rectangle qualite defaut" data-bulle="Encombrement ${apres} / ${charge.capacite}">Trop lourd</span>` : '';
+    return apres > charge.capacite ? `Encombrement ${apres} / ${charge.capacite}` : undefined;
   };
   /** Les mesures d'une arme du catalogue entre les mains du héros ; `tenue` : celle qu'elle remplacerait. */
-  const mesuresDArme = (a: { id?: string; allonge?: string; portee?: number }, tenue?: J.PieceDecrite) => {
-    if (!a.id) return '';
+  const mesuresDArme = (a: { id?: string; allonge?: string; portee?: number }, tenue?: J.PieceDecrite): Mesure[] => {
+    if (!a.id) return [];
     const m = maniement(h.c, a.id);
     const t = tenue?.id ? maniement(h.c, tenue.id) : undefined;
-    const allonge = a.portee ? mesure('Portée', `${a.portee} m`, tenue?.portee ? a.portee - tenue.portee : undefined)
-      : a.allonge ? mesure('Allonge', esc(a.allonge.toLowerCase()), t && !tenue?.portee && m.rangDAllonge != null && t.rangDAllonge != null ? m.rangDAllonge - t.rangDAllonge : undefined) : '';
-    return `${mesure('Attaque', m.attaque, t && m.attaque - t.attaque, { chiffre: true, bulle: `Test ${deElide(m.test)}${MAITRISE[m.maitrise]?.bulle ? ` — ${MAITRISE[m.maitrise]!.bulle}` : ''}` })}${mesure('Dégâts', m.degats, t && m.degats - t.degats, { chiffre: true })}${allonge}`;
+    const mesures: Mesure[] = [
+      { nom: 'Attaque', valeur: m.attaque, ecart: t && m.attaque - t.attaque, chiffre: true,
+        bulle: `Test ${deElide(m.test)}${MAITRISE[m.maitrise]?.bulle ? ` — ${MAITRISE[m.maitrise]!.bulle}` : ''}` },
+      { nom: 'Dégâts', valeur: m.degats, ecart: t && m.degats - t.degats, chiffre: true },
+    ];
+    if (a.portee) mesures.push({ nom: 'Portée', valeur: `${a.portee} m`, ecart: tenue?.portee ? a.portee - tenue.portee : undefined });
+    else if (a.allonge) mesures.push({ nom: 'Allonge', valeur: a.allonge.toLowerCase(), ecart: t && !tenue?.portee && m.rangDAllonge != null && t.rangDAllonge != null ? m.rangDAllonge - t.rangDAllonge : undefined });
+    return mesures;
   };
   const armure = protection(h.c);
-  /** Les PA par zone : ceux du héros, ou ceux `pa` qu'il porterait, face aux siens. */
-  const mesuresDArmure = (pa?: { zone: string; pa: number }[]) =>
-    (pa ?? armure).map((z) => mesure(esc(z.zone), z.pa, pa ? z.pa - (armure.find((x) => x.zone === z.zone)?.pa ?? 0) : undefined)).join('');
+  const mesuresDArmure = (pa?: { zone: string; pa: number }[]): Mesure[] =>
+    (pa ?? armure).map((z) => ({ nom: z.zone, valeur: z.pa, ecart: pa ? z.pa - (armure.find((x) => x.zone === z.zone)?.pa ?? 0) : undefined }));
 
-  /** Un emplacement du porteur : ce qu'il y tient ; ouvert, ses mesures, ses qualités et ses munitions ; fermé, ses
-   *  mesures en une ligne (`resume`). */
-  const tuile = (k: Emplacement, titre: string, porte: J.PieceDecrite | undefined, id: IconId, mesures: string, resume: string, vide: string) => {
-    const ouvert = k === emplacement;
-    const reste = porte?.munitions;
-    const traits = porte && (porte.qualites.length || reste) ? `<span class="traits">${etiquettesDeQualites(porte.qualites)}${reste ? `<span class="etiquette rectangle qualite ${reste.nombre ? 'neutre' : 'defaut'}">${esc(reste.label)} × ${reste.nombre}</span>` : ''}</span>` : '';
-    return `<button type="button" class="emplacement${ouvert ? ' choisi' : ''}" data-a="emplacement" data-k="${k}"><span class="boite-objet${porte ? '' : ' sans-objet'}">${porte ? picto(icone(id), ouvert ? 26 : 22) : ''}</span>
-      <span class="t"><span class="sous-titre">${titre}</span><span class="nom-objet">${esc(porte?.label ?? vide)}</span>${ouvert ? `${mesures ? `<span class="mesures">${mesures}</span>` : ''}${traits}` : resume ? `<span class="resume chiffres">${esc(resume)}</span>` : ''}</span></button>`;
-  };
+  const tuile = (k: Emplacement, titre: string, porte: J.PieceDecrite | undefined, id: IconId, mesures: Mesure[], resume: string, vide: string) =>
+    tuileDEquipement({
+      cle: k, titre, ouvert: k === emplacement, nom: porte?.label ?? vide, icone: porte && id,
+      mesures, resume, qualites: porte && etiquettesDeQualites(porte.qualites), munitions: porte?.munitions,
+    });
   const tuileDArme = (k: J.Tenue, titre: string, vide: string) => {
     const x = p[k];
     const m = x?.id ? maniement(h.c, x.id) : undefined;
-    return tuile(k, titre, x, iconeDArme(x), x ? mesuresDArme(x) : '', m ? `Attaque ${m.attaque} · Dégâts ${m.degats}${x?.portee ? ` · ${x.portee} m` : ''}` : '', vide);
+    return tuile(k, titre, x, iconeDArme(x), x ? mesuresDArme(x) : [], m ? `Attaque ${m.attaque} · Dégâts ${m.degats}${x?.portee ? ` · ${x.portee} m` : ''}` : '', vide);
   };
   const deuxMains = p.main?.mains === 2;
-  const gauche = `${herosEnTete(h, 'grand', encombrementDe(h.c))}
-    ${tuileDArme('main', 'Main principale', 'Vide')}
-    ${tuileDArme('secondaire', 'Main secondaire', deuxMains ? 'Prise par l’arme à deux mains' : 'Vide')}
-    ${tuileDArme('tir', 'À distance', 'Aucune arme de tir')}
-    ${tuile('armure', 'Armure', p.armure, 'objet/armure', mesuresDArmure(), `PA · ${armure.map((z) => `${z.zone} ${z.pa}`).join(' · ')}`, 'Sans armure')}`;
-
-  const article = (id: IconId, nom: string, mesures: string, traits: string, geste: string) =>
-    `<article class="carte-service article"><header><span class="boite-objet">${picto(icone(id), 26)}</span><span class="nom-propre petit gothique">${esc(nom)}</span></header><div class="mesures">${mesures}</div><div class="traits">${traits}</div>${geste}</article>`;
+  const emplacements = [
+    tuileDArme('main', 'Main principale', 'Vide'),
+    tuileDArme('secondaire', 'Main secondaire', deuxMains ? 'Prise par l’arme à deux mains' : 'Vide'),
+    tuileDArme('tir', 'À distance', 'Aucune arme de tir'),
+    tuile('armure', 'Armure', p.armure, 'objet/armure', mesuresDArmure(), `PA · ${armure.map((z) => `${z.zone} ${z.pa}`).join(' · ')}`, 'Sans armure'),
+  ];
   const tenue = emplacement === 'armure' ? undefined : p[emplacement];
   const armes = emplacement === 'armure' ? [] : J.armesEnVente(e, h).filter((a) => a.tenue === emplacement && a.id !== tenue?.id && (emplacement !== 'secondaire' || a.bouclier || J.manieDeuxArmes(h)))
     .map((a) => ({ a, m: maniement(h.c, a.id) })).sort((x, y) => y.m.attaque - x.m.attaque || y.m.degats - x.m.degats);
   const offres = emplacement === 'armure'
-    ? J.armuresEnVente(e, h).map((a) => article('objet/armure', a.label, `${mesuresDArmure(a.pa)}${mesure('Enc.', a.enc)}`, `${etiquettesDeQualites(a.qualites)}${tropLourd(a.enc, p.armure?.enc)}`,
-      achat({ verbe: 'Acheter', prix: a.prix, partie: e, attrs: `data-a="armure" data-id="${h.c.id}" data-k="${a.id}"`, taille: 'petite' })))
-    : armes.map(({ a, m }) => article(iconeDArme(a), a.label, mesuresDArme(a, tenue),
-      `${a.mains === 2 && emplacement !== 'tir' ? `<span class="etiquette rectangle qualite defaut"${p.secondaire ? ` data-bulle="${esc(p.secondaire.label)} quitte sa main."` : ''}>Deux mains${p.secondaire ? `<span class="suite"> · sans ${esc(p.secondaire.label.toLowerCase())}</span>` : ''}</span>` : ''}${MAITRISE[m.maitrise] ? `<span class="etiquette rectangle qualite defaut suite" data-bulle="${esc(`${MAITRISE[m.maitrise]!.bulle} : ${m.test}`)}">${MAITRISE[m.maitrise]!.mot}</span>` : ''}${etiquettesDeQualites(a.qualites)}${tropLourd(a.enc, tenue?.enc)}`,
-      achat({ verbe: 'Acheter', prix: a.prix, partie: e, attrs: `data-a="arme" data-id="${h.c.id}" data-k="${a.id}"`, taille: 'petite', ...(emplacement === 'secondaire' && deuxMains ? { refus: `${p.main!.label} prend les deux mains.` } : {}) })));
+    ? J.armuresEnVente(e, h).map((a) => carteDArticle({
+      icone: 'objet/armure', nom: a.label, mesures: [...mesuresDArmure(a.pa), { nom: 'Enc.', valeur: a.enc }],
+      qualites: etiquettesDeQualites(a.qualites), surcharge: tropLourd(a.enc, p.armure?.enc),
+      acheter: achat({ verbe: 'Acheter', prix: a.prix, partie: e, ...gesteDuService({ action: 'armure', id: h.c.id, cle: a.id }) }),
+    }))
+    : armes.map(({ a, m }) => {
+      const defaut = MAITRISE[m.maitrise];
+      return carteDArticle({
+        icone: iconeDArme(a), nom: a.label, mesures: mesuresDArme(a, tenue), deuxMains: a.mains === 2 && emplacement !== 'tir',
+        secondaire: p.secondaire?.label, maitrise: defaut && { mot: defaut.mot, bulle: `${defaut.bulle} : ${m.test}` },
+        qualites: etiquettesDeQualites(a.qualites), surcharge: tropLourd(a.enc, tenue?.enc),
+        acheter: achat({
+          verbe: 'Acheter', prix: a.prix, partie: e, ...gesteDuService({ action: 'arme', id: h.c.id, cle: a.id }),
+          refus: emplacement === 'secondaire' && deuxMains ? `${p.main!.label} prend les deux mains.` : undefined,
+        }),
+      });
+    });
   return {
-    classe: 'forge',
-    corps: `<div class="porteur">${gauche}</div><div class="etal${offres.length <= 4 ? ' ample' : ''}" style="--colonnes:${offres.length <= 4 ? 4 : 5}">${offres.join('') || placard('navigation/atelier', 'Rien d’autre ici', 'La forge agrandie en proposera davantage.')}</div>`,
+    type: 'equipement', porteur: herosEnTete(h, 'service', encombrementDe(h.c)), emplacements, offres,
+    vide: placard('navigation/atelier', 'Rien d’autre ici', 'La forge agrandie en proposera davantage.'),
   };
 }
 
 /** Les provisions `vente` vendues au héros `h`, une ligne chacune avec son achat, ou rien : les potions et remèdes de
  *  l'hospice (l'hospice en ruine n'en vend pas), lus à l'hospice et au départ ; les vivres, lus au départ seul. */
-function provisions(e: J.PartieDuRoguelite, h: J.Heros, vente: readonly J.Article[]): string {
+function provisions(e: J.PartieDuRoguelite, h: J.Heros, vente: readonly J.Article[]): Piece {
   const refus = J.sejourDit(h);
-  return vente.length ? `<div class="provisions">${vente.map((a) => `<div class="provision"${apercuDe(apercuDeProvision(a.id))}>${picto(icone(iconeDeProvision(a.id)), 20)}<span class="n">${esc(a.label)}</span>${achat({ verbe: 'Acheter', prix: a.prix, partie: e, attrs: `data-a="provision" data-id="${h.c.id}" data-k="${a.id}"`, taille: 'petite', refus })}</div>`).join('')}</div>` : '';
+  return provisionsEnVente(vente.map((a) => ({
+    nom: a.label, icone: iconeDeProvision(a.id), apercu: apercuDeProvision(a.id),
+    acheter: achat({ verbe: 'Acheter', prix: a.prix, partie: e, ...gesteDuService({ action: 'provision', id: h.c.id, cle: a.id }), refus }),
+  })));
 }
 
 /** L'hospice pour le héros servi : son état à gauche, chaque soin en carte — ce qu'il fait, ce qu'il coûte, et
  *  pourquoi il est fermé —, puis les potions et remèdes qu'il lui vend (`provisionsEnVente`). LDB 18 l.204-239 ; LDB 42 */
 function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
-  if (!h) return { classe: 'rangee', corps: placard('journal/soin', 'Personne à soigner') };
+  if (!h) return { type: 'cartes', cartes: [placard('journal/soin', 'Personne à soigner')] };
   const ruine = J.enRuine(e.niveaux, 'hospice') ? 'L’hospice est en ruine.' : null;
-  type Geste = { verbe: string; prix: Money | null; attrs: string; refus: string | null };
+  type Geste = { verbe: string; prix: Money | null; geste: ActionDuService; refus: string | null };
   const ferme = (g: Geste) => ruine ?? (g.prix == null ? 'L’hospice agrandi l’offrira.' : g.refus);
-  const bouton = (g: Geste, taille: 'petite' | 'moyenne') => {
+  const bouton = (g: Geste, nombre: number) => {
     const refus = ferme(g);
-    return g.prix == null ? plaque(esc(g.verbe), '', { fermee: true, taille, titre: esc(refus ?? '') }) : achat({ verbe: g.verbe, prix: g.prix, partie: e, attrs: g.attrs, refus, taille });
+    return g.prix == null ? offreFermee(g.verbe, refus ?? '', nombre) : achat({ verbe: g.verbe, prix: g.prix, partie: e, ...gesteDuService(g.geste, nombre), refus });
   };
   const soin = (o: { icone: IconId; nom: string; effet: string; duree: string; gestes: Geste[] }) => {
     const clos = o.gestes.every((g) => ferme(g));
-    return `<article class="carte-service soin${clos ? ' clos' : ''}">${vignette(o.icone, clos)}<div class="nom-propre moyen gothique">${esc(o.nom)}</div><p class="effet">${esc(o.effet)}</p>${o.duree ? `<span class="sous-titre">${esc(o.duree)}</span>` : ''}
-      ${o.gestes.map((g) => bouton(g, o.gestes.length > 1 ? 'petite' : 'moyenne')).join('')}</article>`;
+    return carteDeService({ ...o, clos, gestes: o.gestes.map((g) => bouton(g, o.gestes.length)) });
   };
-  const id = `data-id="${h.c.id}"`;
-  const acte = (a: J.ActeDeLHospice, verbe: string): Geste => ({ verbe, prix: J.tarifDeLActe(e, a), attrs: `data-a="hospice" ${id} data-k="${a}"`, refus: J.refusDeLHospice(e, h, a) });
+  const acte = (a: J.ActeDeLHospice, verbe: string): Geste => ({
+    verbe, prix: J.tarifDeLActe(e, a), geste: { action: 'hospice', id: h.c.id, cle: a }, refus: J.refusDeLHospice(e, h, a),
+  });
   const test = `Test de Guérison des sœurs (${J.SOEUR_DE_L_HOSPICE.guerison})`;
-  const vente = provisions(e, h, J.provisionsEnVente(e));
-  const remedes = vente ? `<article class="carte-service remedes"><div class="nom-propre moyen gothique">Potions et remèdes</div>${vente}</article>` : '';
   return {
-    classe: 'chapelle',
-    corps: `<div class="porteur">${herosEnTete(h, 'affiche')}${etats(h.c)}${etiquettesDeSequelles(h.c)}${e.roster.some((x) => x.sejour) ? `<div class="rub">À l’hospice</div><div class="sejours">${sejours(e)}</div>` : ''}</div>
-      <div class="etal ample" style="--colonnes:4">
-      ${soin({ icone: 'journal/soin', nom: 'Soigner', effet: 'Les sœurs soignent les Blessures, arrêtent le saignement, retirent une munition logée.', duree: test, gestes: [acte('blessures', 'Blessures'), acte('hemorragie', 'Hémorragie'), acte('munition', 'Munition')] })}
-      ${soin({ icone: 'medical/dechirure', nom: 'Soigner la déchirure', effet: 'Une déchirure mineure guérit plus vite, une fracture est réduite.', duree: test, gestes: [acte('traumatisme', 'Soigner')] })}
-      ${soin({ icone: 'medical/scalpel', nom: 'Opérer', effet: 'Le chirurgien opère les blessures qui l’exigent : plaie d’amputation, fracture majeure, artère.', duree: `Test de Guérison du chirurgien (${J.CHIRURGIEN_DE_L_HOSPICE.guerison}), une semaine à l’hospice`, gestes: [acte('chirurgie', 'Opérer')] })}
-      ${soin({ icone: 'foi/priere', nom: 'Larmes de Shallya', effet: 'Le miracle guérit une Blessure critique de convalescence, jamais une amputation.', duree: `Test de Prière des sœurs (${J.SOEUR_DE_L_HOSPICE.priere})`, gestes: [{ verbe: 'Prier', prix: J.prixDesLarmes(e), attrs: `data-a="larmes" ${id}`, refus: J.refusDesLarmes(e, h) }] })}
-      ${remedes}</div>`,
+    type: 'soins', porteur: herosEnTete(h, 'soins'), etats: etats(h.c), sequelles: etiquettesDeSequelles(h.c),
+    sejours: e.roster.some((x) => x.sejour) ? sejours(e) : undefined, remedes: provisions(e, h, J.provisionsEnVente(e)),
+    soins: [
+      soin({ icone: 'journal/soin', nom: 'Soigner', effet: 'Les sœurs soignent les Blessures, arrêtent le saignement, retirent une munition logée.', duree: test, gestes: [acte('blessures', 'Blessures'), acte('hemorragie', 'Hémorragie'), acte('munition', 'Munition')] }),
+      soin({ icone: 'medical/dechirure', nom: 'Soigner la déchirure', effet: 'Une déchirure mineure guérit plus vite, une fracture est réduite.', duree: test, gestes: [acte('traumatisme', 'Soigner')] }),
+      soin({ icone: 'medical/scalpel', nom: 'Opérer', effet: 'Le chirurgien opère les blessures qui l’exigent : plaie d’amputation, fracture majeure, artère.', duree: `Test de Guérison du chirurgien (${J.CHIRURGIEN_DE_L_HOSPICE.guerison}), une semaine à l’hospice`, gestes: [acte('chirurgie', 'Opérer')] }),
+      soin({ icone: 'foi/priere', nom: 'Larmes de Shallya', effet: 'Le miracle guérit une Blessure critique de convalescence, jamais une amputation.', duree: `Test de Prière des sœurs (${J.SOEUR_DE_L_HOSPICE.priere})`, gestes: [{ verbe: 'Prier', prix: J.prixDesLarmes(e), geste: { action: 'larmes', id: h.c.id }, refus: J.refusDesLarmes(e, h) }] }),
+    ],
   };
 }
 
 /** La salle d'armes pour le héros servi : son bloc de progression (`progressionDuHeros`). */
 function pageDeLaSalle({ e, servi: h }: Lecture): Page {
-  if (!J.niveauMaximal(e)) return { classe: 'rangee', corps: placard('objet/arme', 'En ruine', 'Les PX attendent : il faut relever la salle d’armes pour les dépenser.') };
-  if (!h) return { classe: 'rangee', corps: placard('objet/arme', 'Personne à entraîner') };
-  return { classe: 'salle', corps: progressionDuHeros(e, h) };
+  if (!J.niveauMaximal(e)) return { type: 'cartes', cartes: [placard('objet/arme', 'En ruine', 'Les PX attendent : il faut relever la salle d’armes pour les dépenser.')] };
+  if (!h) return { type: 'cartes', cartes: [placard('objet/arme', 'Personne à entraîner')] };
+  return { type: 'progression', progression: progressionDuHeros(e, h) };
 }
 
 /** Le cartographe : chaque route en carte — ce qui l'attend, son maître, et le geste qui la prépare. */
 function pageDuCartographe({ e }: Lecture): Page {
   return {
-    classe: 'rangee',
-    corps: J.DESTINATIONS.map((d) => {
-      const close = d.palier > e.niveaux.cartographe;
-      return `<article class="carte-service route${close ? ' clos' : ''}">${vignette('scenario/voyage', close)}<div class="nom-propre moyen gothique">${esc(d.nom)}</div>
-        <p class="effet">${esc(d.recit)}</p><span class="sous-titre">${d.salles} salles · maître : ${esc(maitres(d))}</span>
-        ${e.bossVaincus.includes(d.id) ? '<span class="etiquette rectangle or">Purgée</span>' : ''}
-        ${plaque('Préparer', close ? '' : `data-a="preparer" data-id="${d.id}"`, { icone: icone('scenario/voyage'), armee: !close, fermee: close, titre: close ? 'Le Cartographe agrandi ouvrira cette route.' : '' })}</article>`;
-    }).join(''),
+    type: 'cartes',
+    cartes: J.DESTINATIONS.map((d) => carteDeRoute({
+      id: d.id, nom: d.nom, recit: d.recit, salles: d.salles, maitres: maitres(d), purgee: e.bossVaincus.includes(d.id),
+      refus: d.palier > e.niveaux.cartographe ? 'Le Cartographe agrandi ouvrira cette route.' : undefined,
+    })),
   };
 }
 
-const pageDeLaChronique = ({ e }: Lecture): Page => ({ classe: 'annales', corps: `<ol class="chronique">${e.journal.map((l) => `<li>${esc(l)}</li>`).join('')}</ol>` });
+const pageDeLaChronique = ({ e }: Lecture): Page => ({ type: 'chronique', journal: e.journal });
 
-/** Le rang et la consigne de combat du héros `h`, chacun en plaques, l'actuel armé, ce qu'il fait au survol. */
-function auCombat(h: J.Heros): string {
-  const id = `data-id="${h.c.id}"`;
-  const rang = J.rangDe(h);
-  const consigne = J.consigneDe(h);
-  const rangs = (Object.keys(J.RANGS) as J.Rang[]).map((r) => plaque(esc(J.RANGS[r].nom), `data-a="rang" ${id} data-k="${r}"`, { taille: 'petite', armee: r === rang, titre: esc(J.RANGS[r].bulle) }));
-  const consignes = J.CONSIGNES.map((c) => plaque(esc(c.nom), `data-a="consigne" ${id} data-k="${c.doctrine ?? ''}"`, { taille: 'petite', armee: c === consigne, titre: esc(c.bulle) }));
-  return `<div class="au-combat"><div class="choix-au-combat"><span class="rub">Au combat</span>${rangs.join('')}</div><div class="choix-au-combat">${consignes.join('')}</div></div>`;
-}
-
-/** Le départ : ceux qu'on emmène (choisis au socle), une colonne chacun — son rang et sa consigne au combat, son sac,
- *  et ce que l'hospice lui vend. */
 function pageDuDepart({ e, choix }: Lecture): Page {
-  const groupe = e.roster.filter((h) => choix.has(h.c.id)).map((h) => `<section class="carte-service emporte">${herosEnTete(h)}${auCombat(h)}
-    <div class="cases-sac">${casesDuSac(e, h, false) || glose({ texte: 'sac vide' })}</div>${provisions(e, h, [...J.vivresEnVente(), ...J.provisionsEnVente(e)])}</section>`);
-  const libres = Array.from({ length: Math.max(0, J.TAILLE_DU_GROUPE - groupe.length) }, () => `<section class="carte-service emporte libre"><span class="portrait-vide"></span><span class="place-libre">Place libre</span><span class="sous-titre">un héros du socle</span></section>`);
-  return {
-    classe: 'rangee',
-    corps: [...groupe, ...libres].join(''),
-    pied: plaque(`Partir avec ${choix.size} héros`, 'data-a="partir"', { icone: icone('scenario/voyage'), armee: choix.size > 0, fermee: !choix.size, taille: 'appel', titre: choix.size ? '' : 'Choisissez au moins un héros au socle.' }),
-  };
+  const groupe = e.roster.filter((h) => choix.has(h.c.id)).map((h) => {
+    const rang = J.rangDe(h);
+    const consigne = J.consigneDe(h);
+    return {
+      id: h.c.id, tete: herosEnTete(h), sac: casesDuSac(e, h, false),
+      rangs: (Object.keys(J.RANGS) as J.Rang[]).map((r) => ({ cle: r, nom: J.RANGS[r].nom, actif: r === rang, bulle: J.RANGS[r].bulle })),
+      consignes: J.CONSIGNES.map((c) => ({ cle: c.doctrine ?? '', nom: c.nom, actif: c === consigne, bulle: c.bulle })),
+      provisions: provisions(e, h, [...J.vivresEnVente(), ...J.provisionsEnVente(e)]),
+    };
+  });
+  return { type: 'depart', groupe, places: J.TAILLE_DU_GROUPE, choisis: choix.size };
 }
 
 /** Chaque service, sa page. */
@@ -318,12 +269,15 @@ const PAGES: Record<Service, (l: Lecture) => Page> = {
 
 // ─── L'écran ────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Le rail des établissements : on passe de l'un à l'autre sans revenir au village ; l'ouvert est armé. */
-const railDesEtablissements = (e: J.PartieDuRoguelite, actif: Service) => `<nav class="rail-etablissements">${[...J.ETABLISSEMENTS.map((b) => plaque(esc(b.nom), `data-a="batiment" data-id="${b.id}"`, { icone: icone(b.icone), armee: b.id === actif, taille: 'petite', fermee: false, titre: J.enRuine(e.niveaux, b.id) ? 'En ruine' : '' })),
-  plaque('Chronique', 'data-a="chronique"', { icone: icone('navigation/journal'), armee: actif === 'chronique', taille: 'petite' })].join('')}</nav>`;
+const railDesEtablissements = (e: J.PartieDuRoguelite, actif: Service) => [
+  ...J.ETABLISSEMENTS.map((b) => ({
+    id: b.id, nom: b.nom, icone: b.icone, actif: b.id === actif, indication: J.enRuine(e.niveaux, b.id) ? 'En ruine' : '',
+  })),
+  { nom: 'Chronique', icone: 'navigation/journal', actif: actif === 'chronique' },
+];
 
 /** Le panneau d'un service, et le socle qui le sert. */
-export interface PanneauDeService { cadre: string; socle: Socle }
+export interface PanneauDeService { cadre: Piece; socle: Socle }
 
 export function panneauDeService(ctx: Contexte, service: Service): PanneauDeService {
   const { e } = ctx;
@@ -337,13 +291,13 @@ export function panneauDeService(ctx: Contexte, service: Service): PanneauDeServ
     ? { heros: e.roster, geste: 'choisir', choisi: (h) => ctx.choix.has(h.c.id), refus: J.refusDeDepart, consigne: `Choisir le groupe · ${ctx.choix.size} / ${J.TAILLE_DU_GROUPE}` }
     : pourQui ? { heros: e.roster, refus: (h) => (h.sejour && service !== 'hospice' ? J.sejourDit(h) : null), geste: 'client', choisi: (h) => h.c.id === pourQui.c.id, progresse, consigne: 'Choisir le héros à servir' } : { heros: e.roster, geste: 'heros', choisi: () => false, progresse };
   const tete = b ? teteDeLEtablissement(e, b)
-    : destination ? `<div class="enseigne-service">${cartouche({ icone: icone('scenario/voyage'), nom: `${destination.salles} salles`, sous: `maître : ${esc(maitres(destination))}` })}</div>
-      <div class="paliers"><p class="effet">${esc(destination.recit)}</p></div>${plaque('Autre route', 'data-a="batiment" data-id="cartographe"', { icone: icone('expedition/cartographie') })}`
-    : `<div class="enseigne-service">${cartouche({ icone: icone('navigation/journal'), nom: `Jour ${e.jour}`, sous: 'ce que la compagnie a vécu' })}</div><div class="paliers"></div>`;
+    : destination ? enseigneDeRoute(destination.salles, maitres(destination), destination.recit) : enseigneDuJournal(e.jour);
   return {
-    cadre: cadreA(CADRES_DE_L_HOTE.batiment, `<div class="tete-service">${tete}<div class="ressources bourse-service"><span class="etiquette compte or">${formatMoney(J.bourseDe(e.roster))}</span><span class="etiquette compte or">${pluriel(e.trophees, 'trophée')}</span></div>
-      ${croix(icone('interface/fermer'), 'data-a="fermer-panneau"', 'petit')}</div>
-      ${destination || e.expedition ? '' : railDesEtablissements(e, service)}<div class="corps-service ${page.classe}">${page.corps}</div>${page.pied ? `<div class="pied-service">${page.pied}</div>` : ''}`, { ruban: esc(b ? b.nom : destination ? destination.nom : 'Chronique'), classe: 'page-service', etire: true }),
+    cadre: cadreDeService({
+      titre: b?.nom ?? destination?.nom ?? 'Chronique', tete, page,
+      bourse: formatMoney(J.bourseDe(e.roster)), trophees: pluriel(e.trophees, 'trophée'),
+      rail: destination || e.expedition ? undefined : railDesEtablissements(e, service),
+    }),
     socle,
   };
 }

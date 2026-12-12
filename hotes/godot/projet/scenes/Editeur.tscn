@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/zone.gd" id="3_zone"]
 [ext_resource type="Script" path="res://scripts/montage_des_modeles.gd" id="4_modeles"]
 [ext_resource type="Script" path="res://scripts/montage_de_composition.gd" id="5_montage"]
-[ext_resource type="Theme" path="res://art/avis.tres" id="t_avis"]
+[ext_resource type="PackedScene" path="res://cadres/avis.tscn" id="c_avis"]
 
 [node name="Editeur" type="Node"]
 script = ExtResource("1_editeur")
@@ -157,18 +157,4 @@ source = "editeur.carte"
 repli = true
 formes = PackedStringArray("plan:planDeLEditeur")
 
-[node name="Avis" type="VBoxContainer" parent="Interface"]
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_top = 24.0
-grow_horizontal = 2
-theme = ExtResource("t_avis")
-
-[node name="Refus" type="Label" parent="Interface/Avis"]
-horizontal_alignment = 1
-theme_type_variation = &"alerte"
-
-[node name="Panne" type="Label" parent="Interface/Avis"]
-horizontal_alignment = 1
-theme_type_variation = &"echec"
+[node name="Avis" parent="Interface" instance=ExtResource("c_avis")]

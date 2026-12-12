@@ -6603,5 +6603,497 @@
     "temps": {
       "activites": 1
     }
+  },
+  {
+    "id": "fuir-la-patrouille",
+    "type": "activities",
+    "label": "Semer six Saurus et six éclaireurs skinks",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.27-33"
+    },
+    "maison": "Lustria 85 l.27-33 — Une seule patrouille suit les voleurs d’or et de gemmes jusqu’à la frontière du territoire. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "athletisme"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la compagnie échappe aux poursuivants. Échec : le héros reçoit un état Exténué en couvrant la retraite.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "poursuite": {
+      "prises": [
+        "ornements-d-or",
+        "or-plat-decoratif",
+        "gemmes-douze-joyaux",
+        "joyau"
+      ]
+    }
+  },
+  {
+    "id": "semer-les-cameleons",
+    "type": "activities",
+    "label": "Déjouer six chasseurs skinks caméléons",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.39"
+    },
+    "maison": "Lustria 85 l.39 — Une unité de chasse suit le porteur du bloc dès la sortie du site. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la compagnie échappe aux poursuivants. Échec : le héros reçoit un état Exténué en couvrant la retraite.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "poursuite": {
+      "prises": [
+        "obsinite-bloc"
+      ]
+    }
+  },
+  {
+    "id": "distancer-la-cohorte",
+    "type": "activities",
+    "label": "Échapper à la cohorte lancée sur la piste des œufs",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.45"
+    },
+    "maison": "Lustria 85 l.45 — La rareté de la couvée justifie la traque à la prochaine expédition. Un crâne ordinaire ne la justifie pas. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "athletisme"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la compagnie échappe aux poursuivants. Échec : le héros reçoit un état Exténué en couvrant la retraite.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "poursuite": {
+      "prises": [
+        "oeuf-de-sang-froid"
+      ],
+      "expedition": true
+    }
+  },
+  {
+    "id": "defendre-la-colonie",
+    "type": "activities",
+    "label": "Défendre la colonie contre l’armée venue reprendre la stèle",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.51"
+    },
+    "maison": "Lustria 85 l.51 — L’armée assiège la première colonie rejointe. Un héros organise la défense et couvre au besoin la retraite des colons. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "commandement"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la compagnie échappe aux poursuivants. Échec : le héros reçoit un état Exténué en couvrant la retraite.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "poursuite": {
+      "prises": [
+        "pierre-de-stele"
+      ],
+      "croissance": {
+        "id": "colonie"
+      }
+    }
+  },
+  {
+    "id": "proteger-la-plaque",
+    "type": "activities",
+    "label": "Détourner l’armée qui traque la plaque sacrée par-delà les mers",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.51"
+    },
+    "maison": "Lustria 85 l.51 — Les poursuivants traversent même les océans. Ils retrouvent la compagnie au prochain site, sans limite de distance. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "commandement"
+        },
+        "difficulty": "tresDifficile"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la compagnie échappe aux poursuivants. Échec : le héros reçoit un état Exténué en couvrant la retraite.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "poursuite": {
+      "prises": [
+        "plaque-sacree"
+      ],
+      "expedition": true
+    }
+  },
+  {
+    "id": "eviter-la-patrouille",
+    "type": "activities",
+    "label": "Éviter six éclaireurs skinks sous les eaux",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.46"
+    },
+    "maison": "Lustria 84 l.46 — La compagnie se dissimule parmi les ruines avant que les éclaireurs appellent des renforts. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "discretion"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la voie est libre pour fouiller. Échec : le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "defense": 1
+  },
+  {
+    "id": "contourner-la-garnison",
+    "type": "activities",
+    "label": "Contourner la garnison skaven",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.47"
+    },
+    "maison": "Lustria 84 l.47 — La garnison est un nid de Skavens. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "discretion"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la voie est libre pour fouiller. Échec : le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "defense": 1
+  },
+  {
+    "id": "deloger-la-garnison",
+    "type": "activities",
+    "label": "Mener la compagnie contre la garnison skaven",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.47"
+    },
+    "maison": "Lustria 84 l.47 — La compagnie affronte le nid de Skavens sous la direction du héros. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "commandement"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la voie est libre pour fouiller. Échec : le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "defense": 1
+  },
+  {
+    "id": "parlementer-avec-les-saurus",
+    "type": "activities",
+    "label": "Proposer aux vingt Saurus de retrouver les pillards",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.48"
+    },
+    "maison": "Lustria 84 l.48 — Les Saurus acceptent une aide pour retrouver la plaque. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "charme"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la voie est libre pour fouiller. Échec : le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "defense": 1
+  },
+  {
+    "id": "affronter-les-saurus",
+    "type": "activities",
+    "label": "Affronter les vingt Saurus et leurs tirailleurs",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.48"
+    },
+    "maison": "Lustria 84 l.48 — Le héros dirige la compagnie face au détachement. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "commandement"
+        },
+        "difficulty": "tresDifficile"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la voie est libre pour fouiller. Échec : le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "defense": 1
+  },
+  {
+    "id": "detourner-la-meute",
+    "type": "activities",
+    "label": "Attirer la meute loin du repaire",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.49"
+    },
+    "maison": "Lustria 84 l.49 — Une meute a investi le site. Le héros l’éloigne pour permettre la fouille. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la voie est libre pour fouiller. Échec : le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "defense": 1
+  },
+  {
+    "id": "eviter-les-guetteurs",
+    "type": "activities",
+    "label": "Déjouer les douze guetteurs skinks",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.50"
+    },
+    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "discretion"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la voie est libre pour fouiller. Échec : le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "defense": 1
+  },
+  {
+    "id": "eviter-les-renforts",
+    "type": "activities",
+    "label": "Contourner les renforts saurus",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.50"
+    },
+    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "discretion"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la voie est libre pour fouiller. Échec : le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "defense": 2
+  },
+  {
+    "id": "eviter-les-kroxigors",
+    "type": "activities",
+    "label": "Éviter les Kroxigors",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.50"
+    },
+    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "discretion"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la voie est libre pour fouiller. Échec : le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "defense": 3
+  },
+  {
+    "id": "eviter-les-stegadons",
+    "type": "activities",
+    "label": "Se soustraire aux stégadons",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.50"
+    },
+    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "discretion"
+        },
+        "difficulty": "tresDifficile"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la voie est libre pour fouiller. Échec : le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "defense": 4
+  },
+  {
+    "id": "infiltrer-la-cite",
+    "type": "activities",
+    "label": "Se glisser entre les patrouilles du temple",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.51"
+    },
+    "maison": "Lustria 84 l.51 — Une nouvelle infiltration est requise pour chaque prise. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "tests": [
+      {
+        "skill": {
+          "id": "discretion"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "failExtenue": true,
+    "stake": "Réussite : la voie est libre pour fouiller. Échec : le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "defense": 1
   }
 ]

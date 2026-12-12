@@ -19,6 +19,7 @@
  * Une péripétie qui déclenche un combat/une transition INTERROMPT le voyage : `travelPlan` mémorise
  * la progression (`kmDone`) et la carte propose « Reprendre le voyage » (`reprendreLeVoyage`).
  */
+import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { garanti } from '../lib/garanti';
@@ -499,6 +500,8 @@ function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute;
 export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): string | null {
   if (s.battle) return t('tf.refusEnCombat');
   if (s.tourDeCampagne) return t('tour.refus.voyage');
+  if (s.site?.lieu) return t('site.refus.dejaOuvert');
+  if (poursuitesEnVue(s).length) return t('site.refus.poursuite');
   const trajet = trajetDIci(s, routeId);
   if (typeof trajet === 'string') return trajet;
   const { from, route } = trajet;

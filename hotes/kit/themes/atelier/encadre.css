@@ -1,0 +1,96 @@
+/* La prévisualisation. La charte papier est celle de l'export bureautique (encadreImprime.ts). */
+.vue.atelier .fiche {
+  --encre: #181b16;
+  --filet-fiche: #55594f;
+  --petites-capitales: "Alegreya SC", Alegreya, Georgia, serif;
+  font: 15px/1.32 Alegreya, "Iowan Old Style", Georgia, serif;
+  color: var(--encre);
+  background: #f5f6f1;
+  border: 2px solid #bec3b8;
+  box-shadow: inset 0 0 14px #bfc5ba;
+  overflow-wrap: anywhere;
+}
+.vue.atelier .fiche > .nom-propre {
+  font: 700 21px/1.1 var(--petites-capitales);
+  text-transform: uppercase;
+  text-align: center;
+  margin: 0;
+  padding: 9px 10px 0;
+  text-shadow: none;
+  color: inherit;
+  letter-spacing: normal;
+}
+.vue.atelier .fiche > :is(.sous-titre, .apparence, .description) {
+  font: italic 14px/1.32 Alegreya, "Iowan Old Style", Georgia, serif;
+  letter-spacing: normal;
+  color: inherit;
+  margin: 0;
+  padding: 3px 10px 0;
+}
+.vue.atelier .fiche > .sous-titre { padding-top: 0; }
+.vue.atelier .fiche > .sous-titre:last-child { padding: 5px 10px 6px; }
+.vue.atelier .fiche .profil { margin: 8px 0 0; font: inherit; font-variant-numeric: lining-nums tabular-nums; }
+.vue.atelier .fiche .profil :is(th, td) { border: 1px solid var(--filet-fiche); text-align: center; padding: 3px 0; }
+.vue.atelier .fiche .profil :first-child:is(th, td) { border-left: none; }
+.vue.atelier .fiche .profil :last-child:is(th, td) { border-right: none; }
+.vue.atelier .fiche .profil th { font: 700 14px/1.32 var(--petites-capitales); font-variant-numeric: lining-nums tabular-nums; color: inherit; }
+.vue.atelier .fiche :is(section, .notes, .bourse) { margin: 0; padding: 0 10px 6px; }
+.vue.atelier .fiche :is(section, .notes, .bourse):not(:last-child) { border-bottom: 1px solid var(--filet-fiche); }
+.vue.atelier .fiche :is(section, .notes, .bourse) > .rub {
+  display: block;
+  background: #daddd5;
+  color: inherit;
+  text-shadow: none;
+  white-space: normal;
+  text-align: center;
+  font: 700 16px/1.32 Alegreya, Georgia, serif;
+  letter-spacing: normal;
+  padding: 2px 10px;
+  margin: 0 -10px 5px;
+  border-bottom: 1px solid var(--filet-fiche);
+  break-after: avoid;
+}
+.vue.atelier .fiche .groupe-de-termes, .vue.atelier .fiche .notes p { margin: 2px 0; }
+.vue.atelier .fiche section .ligne-de-liste {
+  height: auto;
+  min-height: 0;
+  border: none;
+  margin: 2px 0;
+  padding: 0;
+  font: inherit;
+  white-space: normal;
+  color: inherit;
+}
+.vue.atelier .fiche section .ligne-de-liste > .n, .vue.atelier .fiche section .ligne-de-liste > .n .precision {
+  overflow: visible;
+  white-space: normal;
+  font: inherit;
+  color: inherit;
+}
+.vue.atelier .fiche .ligne-de-liste > .n > span:first-child { font-weight: 700; }
+.vue.atelier .fiche .ligne-de-liste > [data-primitive="puce"] { display: none; }
+.vue.atelier .fiche [data-section="valeur"] { padding: 2px 10px; border-bottom: 1px solid var(--filet-fiche); }
+
+/* Le papier du statbloc reste le même dans chaque habillage. Le grain ne porte que sur le bord. */
+.vue.atelier .fiche, .impression article.fiche > div {
+  background-image: linear-gradient(90deg, #cdd3c97a, transparent 12%, #ffffff99 50%, transparent 88%, #cdd3c97a),
+    linear-gradient(#c4cbbfa8, transparent 6em, transparent 90%, #d2d7cd66);
+  mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Cfilter id='grain'%3E%3CfeTurbulence baseFrequency='.37' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  mask-clip: padding-box, border-box;
+}
+.vue.atelier .fiche .ligne-de-liste, .vue.atelier .fiche .ligne-de-liste.a-precision > .n,
+.vue.atelier .fiche .ligne-de-liste .precision { display: inline; }
+.vue.atelier .fiche section .ligne-de-liste { display: block; text-wrap: pretty; }
+.vue.atelier .fiche .ligne-de-liste .precision::before { content: " : "; }
+.vue.atelier .fiche .ligne-de-liste .etiquette {
+  display: inline; background: none; border: 0; box-shadow: none; padding: 0; color: inherit; font: inherit;
+}
+.vue.atelier .fiche .ligne-de-liste .etiquette::before { content: " "; }
+.vue.atelier .fiche .ligne-de-liste:not(.a-precision) .n { font-weight: 700; }
+.vue.atelier .fiche section:is([data-section="competences"], [data-section="possessions"]):not(:has(.precision)) .ligne-de-liste {
+  display: inline;
+}
+.vue.atelier .fiche section:is([data-section="competences"], [data-section="possessions"]):not(:has(.precision)) .n { font-weight: 400; }
+.vue.atelier .fiche section:is([data-section="competences"], [data-section="possessions"]):not(:has(.precision)) .ligne-de-liste:not(:last-child)::after {
+  content: ", ";
+}

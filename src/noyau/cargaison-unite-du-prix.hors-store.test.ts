@@ -141,12 +141,13 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
       expect(bourse()).toBe(avant - 2 * base * PA_PER_CO);
       const lot = lots().find((l) => l.uid !== reserve.uid)!;
       expect(lot.basePriceGold).toBe(offre.basePrice);
-      expect(toBrass(marcheEnVue(p.etat())!.cargaison.find((c) => c.id === porteur)!.lots.find((l) => l.uid === lot.uid)!.prixParEnc))
-        .toBe(toBrass(fromBrass(offre.basePrice * PA_PER_CO)));
+      const vueDuLot = (uid: string) => marcheEnVue(p.etat())!.cargaison.find((c) => c.id === porteur)!.lots.find((l) => l.uid === uid)!;
+      expect(toBrass(vueDuLot(lot.uid).prixParEnc)).toBe(toBrass(fromBrass(offre.basePrice * PA_PER_CO)));
 
       const pctVente = voie === 'mer' ? offerPricePct(maritime, offre.cargoId) : sellOfferPct(land);
       const coVente = 2 * base * pctVente / 100;
       const produit = voie === 'mer' ? Math.round(coVente) * PA_PER_CO : Math.round(coVente * PA_PER_CO);
+      expect(vueDuLot(lot.uid).devis?.estimation).toEqual(fromBrass(produit));
       p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'vendre', lot.uid] });
       draineCascade(p.etat, 30, (e) => ['acheteurAuPort', 'acheteurATerre'].includes(e.kind) ? 1 : undefined, () => 'conclure');
       for (const e of p.relever().evenements) if (e.type === 'programme') p.reprendre(e.jeton);
@@ -157,6 +158,7 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
       const pctBradage = voie === 'mer' ? dumpingPricePct(maritime, offre.cargoId)! : landDumpingPct(land)!;
       const coBradage = 2 * base * pctBradage / 100;
       const bradage = voie === 'mer' ? Math.round(coBradage) * PA_PER_CO : Math.round(coBradage * PA_PER_CO);
+      expect(vueDuLot(reserve.uid).devis?.braderie).toEqual(fromBrass(bradage));
       const avantBradage = bourse();
       p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'jeter', reserve.uid] });
       expect(bourse()).toBe(avantBradage + bradage);

@@ -1,3 +1,4 @@
+import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { dessinDeLaCoiffure } from '../../../../src/noyau';
 import { poserLesReglesDuRoguelite, progression } from '../noyau';
@@ -18,7 +19,7 @@ function soldate(): { h: J.Heros } {
 describe('le libellé de carrière et le portrait suivent le sexe du héros', () => {
   it('une héroïne Soldat se lit « Soldate » sur sa carte', () => {
     const { h } = soldate();
-    expect(carteDeHeros(h, false)).toMatch(/<div class="c"[^>]*>(<svg.*?<\/svg>)?Soldate<\/div>/s);
+    expect(rendre(carteDeHeros(h, false))).toMatch(/<div class="c"[^>]*>(<svg.*?<\/svg>)?Soldate<\/div>/s);
   });
 
   it('son niveau suivant se lit « Soldate » à sa progression', () => {
@@ -31,7 +32,7 @@ describe('le libellé de carrière et le portrait suivent le sexe du héros', ()
     const naine = { ...h, c: { ...h.c, species: 'nains' } };
     const nain = { ...naine, c: { ...naine.c, appearance: { ...naine.c.appearance!, sex: 'M' as const } } };
     const barbe = /<path[^>]*>/.exec(dessinDeLaCoiffure({ id: 'barbe-longue' }).svg ?? '')![0];
-    expect(busteDuHeros(naine)).not.toContain(barbe);
-    expect(busteDuHeros(nain)).toContain(barbe);
+    expect(rendre(busteDuHeros(naine))).not.toContain(barbe);
+    expect(rendre(busteDuHeros(nain))).toContain(barbe);
   });
 });

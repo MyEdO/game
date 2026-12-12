@@ -1,0 +1,32 @@
+/** Le scénario de Lustrie sur l'hôte de gestion. MyEdO/game#5236, #5481, #6503 */
+import { contenu } from '../../src/scenes/fixtures/contenuDuCommun';
+import { lancementDuScenario } from '../../src/scenes/test-scenarios/_shared';
+import { scenario } from '../../src/scenes/test-scenarios/colonie-de-lustrie';
+import { nouvellesEntrees, ouvrirLeLancement } from '../../src/hote/partie';
+import { jouerLeJeu, jouerLeResultat, type CoupJoue } from '../../src/hote/jouerLeJeu';
+import { domainesDeLaPartie } from '../../src/hote/domaines';
+import { dessinsDeLaPage, racineDeLaPage } from '../../hotes/pions/page';
+import { monterLaGestion } from '../../hotes/pions/pageDeGestion';
+import { vueDeGestion } from '../../hotes/pions/partieDeGestion';
+
+const ouverte = ouvrirLeLancement(nouvellesEntrees({ graine: 7 }), contenu,
+  (id, catalogue) => lancementDuScenario(scenario, id, catalogue), () => {});
+const o = { ...ouverte, lignes: 0, jour: null };
+const { afficher, brancher } = monterLaGestion(racineDeLaPage(), dessinsDeLaPage(o.partie.etat));
+let coup = jouerLeResultat(o, o.lancement, null);
+const lignes: CoupJoue['journal'] = [];
+function rendre() {
+  lignes.push(...coup.journal);
+  const { zones, lieu } = vueDeGestion(o, coup.panneau, () => null);
+  afficher({ type: lieu ? 'lieu' : 'panneau', zones: { ...zones, 'journal.lignes': lignes },
+    refus: coup.resultats.find((r) => r.refus)?.refus ?? null });
+}
+brancher((jeu) => {
+  coup = jouerLeJeu(o, jeu, coup.panneau);
+  rendre();
+});
+rendre();
+
+Object.assign(window, {
+  lireLesDomaines: () => domainesDeLaPartie(o.partie.etat()),
+});

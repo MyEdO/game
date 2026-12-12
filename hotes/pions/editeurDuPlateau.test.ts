@@ -12,7 +12,7 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../../src/data/schem
 import { decorBoiteDeTest } from '../../src/noyau/monde/sceneCatalogue.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
 import { monterLEditeurDuPlateau } from './editeurDuPlateau';
-import { centre as centreDuPlateau, pointer, poserLePointeurDeJsdom } from './editeurDuPlateau.testkit';
+import { pointer, poserLePointeurDeJsdom } from './editeurDuPlateau.testkit';
 
 /** La fiche de personnage que la suite déclare. */
 const FICHE = 'fiche-de-l-editeur-du-plateau';
@@ -50,30 +50,57 @@ poserLePointeurDeJsdom();
 afterEach(() => document.body.replaceChildren());
 
 /** L'éditeur monté sur `depart`, chaque session retenue gardée. */
-function monte(depart: SessionDEdition, zones: Parameters<typeof monterLEditeurDuPlateau>[2]['zones'] = []) {
+function monte(depart: SessionDEdition) {
   const racine = document.body.appendChild(document.createElement('div'));
   const editees: SessionDEdition[] = [];
-  const { jouer } = monterLEditeurDuPlateau(racine, depart, { zones, dessins: DESSINS, quandEdite: (s) => editees.push(s) });
+  const { jouer } = monterLEditeurDuPlateau(racine, depart, { dessins: DESSINS, quandEdite: (s) => editees.push(s) });
   const derniere = () => editees[editees.length - 1];
   return { racine, editees, derniere, pointer, jouer };
 }
 
-/** La levée en pixels d'un élément du plateau : le `translate` vertical de son groupe levé. */
-const leveeDe = (el: Element) => -Number(/translate\(0,(-?[\d.]+)\)/.exec(el.closest('.levee')?.getAttribute('transform') ?? 'translate(0,0)')![1]);
-const centre = (x: number, y: number): [number, number] => centreDuPlateau(x, y, { w: W, h: H });
+const centre = (x: number, y: number): [number, number] => [(x + 0.5) * 30, (y + 0.5) * 30];
 
 describe('l’éditeur du plateau des pions (#6548)', () => {
+  it('conserve le plateau au changement d’outil et remplace la surface au changement de document (#6789)', () => {
+    const racine = document.body.appendChild(document.createElement('div'));
+    const editeur = monterLEditeurDuPlateau(racine, ouverte(), { dessins: DESSINS, quandEdite: () => {} });
+    const presser = (id: string) => racine.querySelector<HTMLButtonElement>(`[data-id="${id}"]`)!.click();
+    const plateau = racine.querySelector<HTMLElement>('.plateau')!;
+    expect(parseFloat(plateau.style.width)).toBeGreaterThan(0);
+    expect(parseFloat(plateau.style.height)).toBeGreaterThan(0);
+    const volet = () => racine.querySelector<HTMLElement>('[data-volet]:not([hidden])')?.dataset.volet;
+    const ouvrir = (cle: string) => racine.querySelector<HTMLButtonElement>(`.volets-d-edition [data-k="${cle}"]`)!.click();
+    expect(volet()).toBe('scenes');
+    const inspecteur = racine.querySelector('.edition-inspecteur')!;
+    ouvrir('outil');
+    expect(inspecteur.isConnected).toBe(true);
+    expect(volet()).toBe('outil');
+    presser('outil/tile');
+    expect(volet()).toBe('outil');
+    expect(racine.querySelector('.plateau')).toBe(plateau);
+    presser('document/carte');
+    expect(plateau.isConnected).toBe(false);
+    expect(racine.querySelector('.carte-d-edition')).toBeTruthy();
+    presser('document/scene');
+    expect(volet()).toBe('outil');
+    ouvrir('scenes');
+    expect(volet()).toBe('scenes');
+    expect(racine.querySelector('.plateau')).toBeTruthy();
+    editeur.fermer();
+    expect(racine.childElementCount).toBe(0);
+  });
+
   it('l’appui sur une case levée y pose l’entité, et son repère se dessine à sa place', () => {
     const { racine, derniere, pointer } = monte(editer(ouverte(), { geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: FICHE } }));
-    const losange = racine.querySelector('.case[data-cle="2,1"]')!;
-    const leve = leveeDe(losange);
+    const caseLevee = racine.querySelector('.case[data-cle="2,1"]')!;
+    const leve = Number(caseLevee.getAttribute('data-hauteur'));
     expect(leve, 'la case est levée').toBeGreaterThan(0);
     const [cx, cy] = centre(2, 1);
-    pointer('pointerdown', losange, [cx, cy - leve]);
-    pointer('pointerup', losange, [cx, cy - leve], 0);
+    pointer('pointerdown', caseLevee, [cx, cy]);
+    pointer('pointerup', caseLevee, [cx, cy], 0);
     const posee = sceneEditee(derniere()).entities.find((e) => e.kind === 'personnage' && e.id !== 'garde')!;
     expect(posee.pos).toEqual({ x: 2, y: 1 });
-    expect(racine.querySelector(`[data-repere="${posee.id}"]`)!.getAttribute('transform')).toBe(`translate(${cx},${cy - leve})`);
+    expect(racine.querySelector(`[data-repere="${posee.id}"]`)!.getAttribute('transform')).toBe(`translate(${cx},${cy})`);
   });
 
   it('l’appui sur un décor vise la case du décor, où qu’on touche son dessin', () => {
@@ -96,22 +123,22 @@ describe('l’éditeur du plateau des pions (#6548)', () => {
 
   it('identifier la scène d’un identifiant déjà porté se refuse, dit, la session inchangée', () => {
     const depart = ouverte();
-    const { racine, editees } = monte(depart, ['editeur.inspecteur']);
+    const { racine, editees } = monte(depart);
     const form = racine.querySelector<HTMLFormElement>('form[data-verbe="identifier"]')!;
     form.querySelector('input')!.value = 'autre';
     form.querySelector<HTMLElement>('[data-a="formulaire"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(editees, 'l’ouverture seule').toEqual([depart]);
-    expect(racine.querySelector('[data-editeur="refus"] .glose.avertissement')!.textContent).toContain('autre');
+    expect(racine.querySelector('[data-id="refus"] .glose.avertissement')!.textContent).toContain('autre');
   });
 
   it('un formulaire incomplet se refuse sans rien dire, la session inchangée', () => {
     const depart = ouverte();
-    const { racine, editees } = monte(depart, ['editeur.inspecteur']);
+    const { racine, editees } = monte(depart);
     const form = racine.querySelector<HTMLFormElement>('form[data-verbe="drapeau"]')!;
     form.querySelector('input')!.value = '';
     form.querySelector<HTMLElement>('[data-a="formulaire"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(editees, 'l’ouverture seule').toEqual([depart]);
-    expect(racine.querySelector('[data-editeur="refus"]')!.innerHTML).toBe('');
+    expect(racine.querySelector('[data-id="refus"]')).toBeNull();
   });
 
   it('le glissé relâché hors du plateau clôt le geste et redessine le décor déplacé', () => {
@@ -132,11 +159,11 @@ describe('l’éditeur du plateau des pions (#6548)', () => {
     const venue = { id: 'pnj-venu', kind: 'personnage', label: 'Venu', creature: { id: FICHE }, pos: { x: 0, y: 0 } };
     jouer({ edition: { geste: 'coller', entite: venue } });
     expect(editees, 'sans case pointée, rien de retenu').toEqual([depart]);
-    expect(racine.querySelector('[data-editeur="refus"] .glose.avertissement')!.textContent).toBe('Pointez une case de cette couche');
+    expect(racine.querySelector('[data-id="refus"] .glose.avertissement')!.textContent).toBe('Pointez une case de cette couche');
     pointer('pointerdown', racine.querySelector('.case[data-cle="3,2"]')!, centre(3, 2));
     pointer('pointerup', racine.querySelector('.case[data-cle="3,2"]')!, centre(3, 2), 0);
     jouer({ edition: { geste: 'coller', entite: venue } });
-    expect(racine.querySelector('[data-editeur="refus"]')!.innerHTML, 'le refus effacé').toBe('');
+    expect(racine.querySelector('[data-id="refus"]'), 'le refus effacé').toBeNull();
     const posee = sceneEditee(derniere()).entities.find((e) => e.label === 'Venu')!;
     expect(posee.pos).toEqual({ x: 3, y: 2 });
     expect(racine.querySelector(`[data-repere="${posee.id}"]`), 'son repère dessiné').not.toBeNull();

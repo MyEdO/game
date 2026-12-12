@@ -7,6 +7,9 @@
  * les sons au clic (`lecteurDeSons`), depuis son point d'entrée (`hotes/pions/plancheDuKit.ts`) ; `construire.mjs` la
  * construit, le site des pages la publie sous `kit/` (#5971).
  */
+import { filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
+import { carteDeLaCote, panoramaDeLaColonie } from './cote';
+import { planDeVille } from './ville';
 import {
   actionDeCoin,
   cadre,
@@ -57,6 +60,7 @@ import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments
 import { installerLesSurvols } from './survols';
 import { dialogue } from './dialogues';
 import { ecran, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
+import { encadreImprime } from './encadreImprime';
 import { fiche } from './fiche';
 import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
 
@@ -83,6 +87,43 @@ const TAILLES = ['menu', 'petit', 'moyen', 'grand', 'maitre'] as const;
 const reglage = (D: Dessins, moins = true, plus = true): Reglage => ({ dessins: { moins: D.precedent, plus: D.suivant }, attrsMoins: 'data-a="moins"', attrsPlus: 'data-a="plus"', moins, plus });
 const mesure = (libelle: string, valeur: string, part: number) => ligne({ libelle, valeur, variante: 'mesure', format: 'nombre', dessous: jauge(part, { taille: 'forte' }) });
 
+const comptoir: Registre = {
+  entree: 'etablissements', carte: false,
+  domaines: [{
+    id: 'comptoir', nom: 'Le comptoir', colonie: true, ici: true,
+    faits: [{ libelle: 'Commerce', valeur: 'Ouvert' }, { libelle: 'Bois', valeur: '10 Enc.' }],
+    etablissements: [
+      { id: 'port', nom: 'Les quais', sorte: 'Port de colonie', icone: 'scenario/port', entreprise: false, faits: [{ libelle: 'Niveau', valeur: '1' }] },
+      { id: 'courriers', nom: 'Les Éclaireurs', sorte: 'Service de coursiers', entreprise: true,
+        faits: [{ libelle: 'Dette', valeur: '9 CO' }, { libelle: 'Livraisons à pied', valeur: 'Bronze 4' }] },
+    ],
+  }],
+};
+
+const cote = () => {
+  const camp = comptoir.domaines[0];
+  const colonie = { ...camp, etablissements: [
+    ...camp.etablissements,
+    { id: 'moulin', nom: 'Ferme', sorte: 'Ferme', icone: 'marchand/grain' as const, entreprise: false, faits: [] },
+    { id: 'tour', nom: 'Fortification', sorte: 'Fortification', icone: 'scenario/siege' as const, vacant: true, entreprise: false, faits: [] },
+  ] };
+  const plan = {
+    lieux: [
+      { id: camp.id, nom: camp.nom, ici: true, x: .6, y: .52 },
+      { id: 'site', nom: 'Pyramides des Lianes', ici: false, x: .32, y: .25 },
+      { id: 'escale', nom: 'Santa Magritta', ici: false, x: .68, y: .76 },
+    ],
+    routes: ['site', 'escale'].map((vers) => ({ route: vers, de: camp.id, vers, depuisIci: true })),
+  };
+  return feuille('Côte et colonie', 'bois',
+    suite(piece('panoramaDeLaColonie(colonie)', large(556, panoramaDeLaColonie(colonie))),
+      piece('carteDeLaCote(plan, domaines, selection)', large(556, carteDeLaCote(plan, [camp, { ...camp, id: 'escale', ici: false, colonie: false, port: true }], 'site')))));
+};
+
+const registre = () => feuille('Registre des domaines', 'parchemin',
+  suite(piece('registreDesDomaines(registre, choix, filtre)', large(430,
+    `<div data-comptoir>${registreDesDomaines(comptoir)}</div>`))));
+
 const boutons = (D: Dessins) => feuille('Boutons', 'bois',
   suite(...TAILLES.map((t) => piece(`rond(arme, …, '${t}')`, rond(D.arme, 'Attaquer', '', t))),
     piece('{ survol }', rond(D.arme, 'Attaquer', '', 'moyen', { survol: true })), piece('{ arme }', rond(D.arme, 'Attaquer', '', 'moyen', { arme: true })),
@@ -93,6 +134,7 @@ const boutons = (D: Dessins) => feuille('Boutons', 'bois',
     piece('rondsDuZoom(dessins)', rondsDuZoom(D)), piece('{ rapprocher: false }', rondsDuZoom(D, { rapprocher: false }))),
   suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`medaillon(carte, { taille: '${t}' })`, medaillon(D.carte, { taille: t }))),
     piece('{ vise }', medaillon(D.carte, { taille: 'grand', vise: true })), piece('{ ferme }', medaillon(D.carte, { taille: 'grand', ferme: true })), piece('{ inerte }', medaillon(D.carte, { taille: 'grand', inerte: true }))),
+  suite(piece('planDeVille()', scene(286, planDeVille(), 422))),
   suite(piece('croix(fermer, attrs) · coins(ronds) · retour(…) · ouvrir(…)', scene(300, croix(D.fermer, 'data-a="fermer"')
     + coins(rond(D.journal, 'Journal', 'data-a="journal"') + rond(D.reglages, 'Réglages', 'data-a="reglages"'))
     + retour('Quitter la planche', D.revenir, 'data-a="retour"') + `<div style="position:absolute;top:84px;right:0;left:0">${ouvrir('La carte', D.carte, 'data-a="carte"')}</div>`, 1180))));
@@ -197,6 +239,11 @@ const pages = (D: Dessins) => feuille('Pages et survols', 'bois',
 
 /** L'écran de gestion et la fiche d'un personnage, réduits de moitié : la réduction tient l'écran, fixe, dans sa scène. */
 const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
+  suite(piece('encadreImprime({ nom, colonnes, rubriques })', encadreImprime({
+    nom: 'Greta Holzmann', sousTitres: ['Ratière'],
+    colonnes: [['M', 4], ['CC', 33], ['CT', 34], ['F', 30], ['E', 35], ['I', 32], ['Ag', 36], ['Dex', 30], ['Int', 30], ['FM', 31], ['Soc', 30], ['B', 12]],
+    rubriques: [{ titre: 'Traits', lignes: [{ libelle: 'Vision nocturne', texte: 'Voit dans la pénombre.' }] }],
+  }))),
   suite(piece("ecran({ nom, cadres: fiche({ identite, bande, gauche, droite }), socle, fermer })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
     nom: 'Bjorn', fermer: D.fermer,
     cadres: fiche({
@@ -298,7 +345,7 @@ const marquesDesEtats = (fond: 'bois' | 'parchemin') => feuille(`Marques des Ét
 /** La planche entière, ses feuilles l'une sous l'autre, aux dessins du catalogue d'icônes que `icone` donne par id. */
 export const planche = (icone: (id: string) => DessinDIcone) => {
   const D = Object.fromEntries(Object.entries(ICONES).map(([role, id]) => [role, icone(id)])) as Dessins;
-  return [boutons(D), plaques(D), saisies(D, 'parchemin'), saisies(D, 'bois'), portraits(D), marques(D, 'bois'), marques(D, 'parchemin'), titres('bois'), titres('parchemin'), listes(D, 'bois'), listes(D, 'parchemin'), pages(D), ecrans(D), effets(), sons(D), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
+  return [boutons(D), plaques(D), saisies(D, 'parchemin'), saisies(D, 'bois'), portraits(D), marques(D, 'bois'), marques(D, 'parchemin'), titres('bois'), titres('parchemin'), listes(D, 'bois'), listes(D, 'parchemin'), registre(), cote(), pages(D), ecrans(D), effets(), sons(D), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
 };
 
 /** Le dessin d'une scène d'effet de la planche, à l'échelle `k`, de graine `graine`. */
@@ -341,6 +388,21 @@ export function monterLaPlanche(racine: HTMLElement, icone: (id: string) => Dess
   jouerLesEffets(racine);
   installerLesListesAChoisir();
   installerLesSurvols((texte) => { const p = document.createElement('p'); p.textContent = texte; return [p]; });
+  const panneau = racine.querySelector<HTMLElement>('[data-comptoir]')!;
+  let filtre = '';
+  panneau.addEventListener('input', (e) => {
+    if (!(e.target instanceof HTMLInputElement)) return;
+    filtre = e.target.value;
+    filtrerLesDomaines(panneau, filtre);
+  });
+  panneau.addEventListener('click', (e) => {
+    const cible = (e.target as Element).closest<HTMLElement>('[data-domaine], [data-registre]');
+    if (!cible) return;
+    const lieu = cible.dataset.domaine;
+    panneau.innerHTML = registreDesDomaines(comptoir, lieu ? { lieu, etablissement: cible.dataset.etablissement } : undefined, filtre);
+    filtrerLesDomaines(panneau, filtre);
+    panneau.querySelector<HTMLElement>('[data-registre], [data-recherche-domaine]')?.focus();
+  });
   const lecteur = lecteurDeSons((son) => son.volume);
   racine.addEventListener('click', (ev) => {
     const n = (ev.target as Element).closest<HTMLElement>('[data-son]')?.dataset.son;

@@ -1,0 +1,56 @@
+/* La nuit, au bivouac et à l'auberge. MyEdO/game#5236, #6497. */
+.halte-de-nuit .ecran-plein.lieu { pointer-events:auto; background:var(--chene-nuit); }
+.halte-de-nuit .decor-de-nuit { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.halte-de-nuit .decor-de-nuit > svg { width:100%; height:100%; display:block; }
+.halte-de-nuit .recit-du-soir { position:absolute; font-size:18px; font-style:italic; color:var(--ivoire); }
+.halte-de-nuit .place-cadre > .cadre.pan > .fond { overflow-wrap:anywhere; gap:8px; }
+.halte-de-nuit .etape-de-nuit .fond > * { flex:none; }
+.halte-de-nuit .etape-de-nuit .ruban { max-width:90%; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+.halte-de-nuit .choix-de-nuit { min-height:0; overflow-y:auto; scrollbar-width:thin; }
+.halte-de-nuit .choix-de-nuit > :not(:empty) { margin-bottom:9px; }
+.halte-de-nuit .passer-la-nuit [data-zone="fenetre.gestes"] { display:grid; gap:6px; margin-top:auto; }
+.halte-de-nuit .passer-la-nuit .plaque,.halte-de-nuit .etape-de-nuit .plaque { height:auto; max-width:100%; }
+.halte-de-nuit .passer-la-nuit .plaque > div,.halte-de-nuit .etape-de-nuit .plaque > div { min-height:32px; white-space:normal; padding-block:6px; }
+.halte-de-nuit .passer-la-nuit .armee > div { min-height:42px; }
+.halte-de-nuit .couchage { display:grid; grid-template-columns:30% 1fr; gap:6px; align-items:center; padding:5px 2px; border-bottom:1px solid var(--filet-or-vif); }
+.halte-de-nuit .couchage > div { display:grid; gap:5px; min-width:0; }
+.halte-de-nuit .dormeur {
+  display:flex; align-items:center; justify-content:space-between; gap:5px; text-align:left; overflow-wrap:anywhere;
+  border:1px solid var(--filet-or); padding:4px 8px; background:var(--chene); color:var(--ivoire);
+  font:inherit; font-size:15px; min-height:32px; cursor:pointer;
+}
+.halte-de-nuit .dormeur:disabled { opacity:.6; cursor:not-allowed; }
+.halte-de-nuit .dormeur:is(:hover:enabled,:focus-visible) { outline:2px solid var(--or-eclat); }
+.halte-de-nuit .dormeur[aria-pressed=true] { color:var(--or-eclat); border-color:currentColor; }
+.halte-de-nuit .dormeur[aria-pressed=true]::after { content:"✓"; }
+.halte-de-nuit .socle-compagnie > .fond { padding:5px 8px; }
+.halte-de-nuit .carte-du-soir .libelle-valeur.mesure { row-gap:1px; }
+.halte-de-nuit .carte-du-soir [data-element="liste"] { display:flex; align-items:center; gap:4px; }
+.halte-de-nuit .rang-heros .carte-du-soir { align-items:stretch; gap:1px; overflow:auto; scrollbar-width:thin; }
+.halte-de-nuit .carte-du-soir > * { flex:none; }
+.halte-de-nuit .carte-du-soir .carte { width:100%; height:auto; }
+.halte-de-nuit .carte-du-soir .carte > div { gap:8px; padding:2px 6px; }
+.halte-de-nuit .carte-du-soir .carte .portrait { width:48px; height:60px; }
+.halte-de-nuit .carte-du-soir .etiquette { max-width:100%; white-space:normal; height:auto; min-height:20px; }
+.halte-de-nuit .carte-du-soir :is(.defile,[data-element="choix"]) { display:flex; gap:4px; overflow:auto; scrollbar-width:thin; }
+.halte-de-nuit .carte-du-soir .defile .plaque { flex:1 0 auto; }
+.halte-de-nuit .carte-du-soir .defile .plaque > div { padding:2px 6px; font-size:13px; }
+.halte-de-nuit .carte-du-soir [aria-pressed=true]:not(.carte) { outline:1px solid var(--or-eclat); outline-offset:-2px; color:var(--or-eclat); }
+.halte-de-nuit .carte-du-soir [data-element="liste"] > .rub { font-size:11px; line-height:13px; }
+@media (max-width:899px) {
+  .halte-de-nuit .scene-fixe { display:flex; flex-direction:column; gap:8px; }
+  .halte-de-nuit .decor-de-nuit { position:fixed; }
+  .halte-de-nuit .recit-du-soir,.halte-de-nuit .retour { position:relative; inset:auto !important; margin:0 16px; }
+  .halte-de-nuit .recit-du-soir { width:auto !important; height:auto !important; }
+  .halte-de-nuit .place-cadre { min-width:0; }
+  .halte-de-nuit .choix-de-nuit,.halte-de-nuit .etape-de-nuit .fond { max-height:50vh; }
+  .halte-de-nuit .rang-heros .carte-du-soir { max-width:262px; }
+}
+.halte-de-nuit .moment-du-soir { color:var(--ivoire); font-size:17px; line-height:1.2; white-space:normal; }
+.halte-de-nuit .etape-de-nuit .trace-route { display:block; background:var(--parchemin); }
+.halte-de-nuit .etape-de-nuit .fond { min-height:0; overflow:auto; scrollbar-width:thin; }
+.halte-de-nuit .table-de-jeu summary { font-size:17px; color:var(--or-eclat); cursor:pointer; padding:5px; border-bottom:1px solid var(--filet-or-vif); }
+.halte-de-nuit .table-de-jeu form,.halte-de-nuit .table-de-jeu [data-element="saisieObjet"] { display:grid; gap:7px; min-width:0; }
+.halte-de-nuit .table-de-jeu form { margin-block:10px; }
+.halte-de-nuit .table-de-jeu .segments { display:flex; flex-wrap:wrap; height:auto; gap:2px; }
+.halte-de-nuit .table-de-jeu .segments button { flex:auto; white-space:normal; }

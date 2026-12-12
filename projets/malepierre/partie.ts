@@ -1,13 +1,10 @@
 /** Le point d'entrée du projet malepierre : sa partie du noyau, dont la sauvegarde (`SaveGame`) est le seul état durable,
  *  tenue comme un hôte web la tient (`PartieDeLHote`), et la levée de ses bandes (MyEdO/game#5202) ; la façade du noyau de
  *  sa page (`construire.mjs`). */
-import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
-import { ligne, type Entite, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
-import { fenetreADessiner } from '../../src/hote/gestes';
+import type { Jeu, Ligne } from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../../src/hote/partie';
-import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
-import { ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiSauvegarde } from '../../src/hote/sauvegardes';
+import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot, type JeuQuiSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { t } from '../../src/i18n';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
@@ -24,7 +21,7 @@ import {
  *  composition : création, carrières et PX de la 5e, combat de la 4e (MyEdO/game#5201), et les espèces du livre fan
  *  Peuples du bestiaire, celles de ses bandes (MyEdO/game#5216, MyEdO/game#5998), et leurs variantes (#6003). CRB 005 l.13 ;
  *  CRB 102 l.19 ; LDB 76 l.45 */
-const JEU: JeuOuvert & JeuQuiSauvegarde = {
+export const JEU: JeuOuvert & JeuQuiSauvegarde = {
   id: 'malepierre',
   tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false, tientUneReserve: true,
   richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: { 'creation-5e': true, 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true } },
@@ -45,24 +42,16 @@ export const sauver = (o: PartieDeLHote, date: string): SaveGame => snapshotSave
  *  préférences. */
 export const recharger = (save: SaveGame): PartieDeLHote => tenue(rouvrirLaSauvegarde(save, JEU, sansPersistance));
 
-/** L'emplacement où la page garde sa partie. */
-const EMPLACEMENT = 1;
-
 /** Garde dans `stockage` la sauvegarde de la partie `o`, datée de `date` ; `true` si sa relecture la confirme. */
-export const garder = (o: PartieDeLHote, stockage: Stockage | null, date: string): boolean => ecrireLaSauvegarde(stockage, JEU, EMPLACEMENT, sauver(o, date));
+export const garder = (o: PartieDeLHote, stockage: Stockage | null, date: string, slot: AnySlot = AUTO_SLOT): boolean => ecrireLaSauvegarde(stockage, JEU, slot, sauver(o, date));
 
 /** La partie que `stockage` garde, rechargée (`recharger`), `null` sans sauvegarde lisible. */
-export function reprendre(stockage: Stockage | null): PartieDeLHote | null {
-  const save = lireLaSauvegarde(stockage, JEU, EMPLACEMENT);
+export function reprendre(stockage: Stockage | null, slot?: AnySlot): PartieDeLHote | null {
+  // Avant l'ouverture du menu, la page écrivait sa partie au premier emplacement.
+  const save = slot === undefined
+    ? lireLaSauvegarde(stockage, JEU, AUTO_SLOT) ?? lireLaSauvegarde(stockage, JEU, 1)
+    : lireLaSauvegarde(stockage, JEU, slot);
   return save && recharger(save);
-}
-
-/** Les zones de l'écran de la partie `o` (`zonesDeLEcran`), le panneau `panneau` ouvert, sans borne, chaque bouton refusé
- *  d'abord du refus de son jeu (`refusDuJeu`) ; le projet n'a pas de roster. */
-export function ecranDe(o: PartieDeLHote, panneau: PanneauDeLHote): ZonesDeLEcran {
-  const etat = o.partie.etat();
-  const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(etat), panneau, null, []);
-  return refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e));
 }
 
 /** Le nombre de membres vivants que la bande aligne pour livrer bataille. MyEdO/game#5201 § 1, § 2 */
@@ -87,14 +76,6 @@ export function refusDeLivrer(etat: Partie): string | null {
   const vivants = effectifDeLaCompagnie(etat, etat.compagnieDuGroupe).filter((h) => !h.dead).length;
   return refusPendantLaCreation(etat) ?? (vivants < MEMBRES_POUR_LIVRER ? t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }) : null);
 }
-
-/** L'entité `e` du titre du groupe (`groupe.titre`) à la fondation de la bande : nommée de sa phase, sa ligne `sous` à
- *  l'aide de la phase, qui compte les hommes de main que `MEMBRES_POUR_LIVRER` demande avec le chef. MyEdO/game#5742 */
-export const titreDeLaFondation = (e: Entite): Entite => ({
-  ...e,
-  nom: t('malepierre.fonder.titre'),
-  elements: e.elements.map((x) => (x.type === 'ligne' && x.id === 'sous' ? ligne('sous', t('malepierre.fonder.aide', { n: MEMBRES_POUR_LIVRER - 1 })) : x)),
-});
 
 /** L'interlude d'une semaine qui suit la bataille (MyEdO/game#5673). */
 const INTERLUDE = flowFromEffects([{ type: 'interlude', weeks: 1 }]);

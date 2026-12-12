@@ -12,6 +12,8 @@ signal change
 
 @export var pastille: Control
 @export var liste: Control
+## Les actions de lecture et d’épinglage du carnet laissent le dossier ouvert.
+@export var fermer_au_choix := true
 ## Le dernier contrôle hors de l'ouvrante qui a pris le focus : celui qui le portait avant l'ouverture (un clic sur la
 ## pastille le lui prend).
 var _avant: Control = null
@@ -25,6 +27,9 @@ func _ready() -> void:
 	_relier(pastille)
 	pastille.child_entered_tree.connect(_relier)
 	get_viewport().gui_focus_changed.connect(_retenir)
+	if not fermer_au_choix:
+		visibility_changed.connect(_cacher)
+		return
 	for zone in Zone.racines(liste):
 		zone.geste.connect(_cacher.unbind(1))
 

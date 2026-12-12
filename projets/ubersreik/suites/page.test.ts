@@ -4,8 +4,9 @@
  *  tour se joue, et un clic de plus n'en demande pas un second ; chaque rendu passe d'un fil à l'autre cloné
  *  (`structuredClone`, comme `postMessage`), et la rencontre jouée se revoit depuis son combat cloné. Le fil de test sert
  *  les demandes par `servirLaPartie`, quand le test le dit. */
+import { GESTE_DU_RECIT } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { servirLaPartie } from '../../../hotes/pions/pageDeCampagne';
 import { demarrer } from '../page';
 import { partie } from '../partie';
@@ -17,6 +18,9 @@ type Demande = Parameters<ReturnType<typeof servirLaPartie>>[0];
 class FilDeTest {
   static lance: FilDeTest | null = null;
   readonly demandes: Demande[] = [];
+  onerror?: (e: ErrorEvent) => void;
+  onmessageerror?: () => void;
+  readonly terminate = vi.fn();
   private ecouteur: ((message: { data: unknown }) => void) | null = null;
   private readonly servir = servirLaPartie(partie);
   constructor(readonly adresse: string, readonly options: WorkerOptions) {
@@ -44,9 +48,18 @@ const appel = () => page.querySelector<HTMLButtonElement>('[data-tour]')!;
 describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyEdO/game#6757)', () => {
   poserLEcranDeJsdom();
   it('la page lance le fil depuis son module et lui demande d’ouvrir la partie, qu’elle montre au rendu', () => {
+    page.dataset.theme = 'campagne';
     document.body.replaceChildren(page);
-    demarrer(page);
+    expect(FilDeTest.lance, 'aucun fil au simple import de la page').toBeNull();
+    demarrer();
+    const premier = FilDeTest.lance!;
+    expect($('[role="status"]')?.textContent).toContain('Ouverture');
+    premier.onerror!(new ErrorEvent('error'));
+    expect(premier.terminate).toHaveBeenCalledOnce();
+    expect($('[role="alert"]')?.textContent).toContain('démarrer');
+    $('[data-recommencer]')!.click();
     const fil = FilDeTest.lance!;
+    expect(fil).not.toBe(premier);
     expect([new URL(fil.adresse).pathname.endsWith('/projets/ubersreik/page.ts'), fil.options.type], 'le fil, module de la page').toEqual([true, 'module']);
     expect(fil.demandes, 'ouvrir la partie sous le titre de la page').toEqual([{ ouvrir: 'Ubersreik' }]);
     expect($('.cartouche'), 'rien à montrer avant le rendu').toBeNull();
@@ -72,5 +85,19 @@ describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyE
     expect(combat.hidden, 'le rejeu ouvert').toBe(false);
     const camps = (camp: string) => combat.querySelectorAll(`.plateau .pion.camp-${camp}`).length;
     expect([camps('heros') > 0, camps('ennemi') > 0], 'les deux camps au premier pas').toEqual([true, true]);
+    combat.querySelector<HTMLElement>('[data-v="0"]')!.click();
+    combat.querySelector<HTMLElement>(GESTE_DU_RECIT)!.click();
+    expect(combat.hidden, 'le rejeu fermé').toBe(true);
   }, 60_000);
+
+  it('un fil interrompu en cours de tour garde la carte et propose un redémarrage explicite', () => {
+    appel().click();
+    const fil = FilDeTest.lance!;
+    fil.onmessageerror!();
+    expect(fil.terminate).toHaveBeenCalledOnce();
+    expect(tour()).toBe('Tour 2');
+    expect($('.avertissement-de-la-carte')?.textContent).toContain('effacera la chronique');
+    expect($('[data-recommencer]')?.textContent).toBe('Recommencer');
+    expect(appel()).toBeNull();
+  });
 });

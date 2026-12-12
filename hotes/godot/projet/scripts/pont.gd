@@ -168,7 +168,7 @@ func appeler(methode: String, entree: Variant = null) -> Dictionary:
 ##   centre de chaque bouton actif, et chaque curseur réglable du panneau des réglages (`PontDuNoyau.curseurs_a_l_ecran`).
 ## - Au Compendium : `{ boutons: { texte, x, y, element?, cle?, choix?, ids?, retenu? }[], panneaux: [x, y, largeur,
 ##   hauteur][], saisies: { texte, x, y, element? }[], compendium: { zones } }`, comme à l'éditeur, et les zones de la
-##   dernière réponse de `compendium` (section « Compendium ») ; « Fermer » porte la clé `compendium/fermer`.
+##   dernière réponse de `compendium` (section « Compendium ») ; « Fermer » est l’élément `bouton/compendium/fermer`.
 ## - Au combat : `{ boutons: { texte, x, y, element?, cle?, choix?, ids?, retenu? }[], curseurs, cases: Record<"x,y,z",
 ##   [x, y]>, glisse: boolean, fondu: boolean, marche: boolean, cadre: [x, y, largeur, hauteur],
 ##   panneaux: [x, y, largeur, hauteur][],

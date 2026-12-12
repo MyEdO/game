@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/liaison.gd" id="1_liaison"]
+[ext_resource type="Script" path="res://scripts/zone.gd" id="2_zone"]
+[ext_resource type="Theme" path="res://art/statbloc.tres" id="3_theme"]
+
+[node name="PageDuCarnet" type="ScrollContainer"]
+horizontal_scroll_mode = 0
+
+[node name="Feuille" type="PanelContainer" parent="."]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("3_theme")
+theme_type_variation = &"Statbloc"
+
+[node name="Indices" type="VBoxContainer" parent="Feuille"]
+
+[node name="Nom" type="Label" parent="Feuille/Indices"]
+
+[node name="nom" type="Node" parent="Feuille/Indices/Nom"]
+script = ExtResource("1_liaison")
+champ = "nom"
+
+[node name="Zone" type="Node" parent="Feuille/Indices"]
+script = ExtResource("2_zone")
+source = "elements"
+formes = PackedStringArray("bouton:lectureDuCarnet")

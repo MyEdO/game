@@ -1,0 +1,209 @@
+/** La page de gestion d'une compagnie, son panneau, ses onglets et la place du combat. MyEdO/game#5236 */
+import { t } from '../../src/i18n';
+import type { ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
+import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { Bouton, Jeu } from '../../src/hote/elements';
+import { ajusterLaScene } from '../kit/ecran';
+import { bouton, brancherLesElements, dessinerLesElements, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
+import { monterLeGabarit } from '../kit/gabarits';
+import { cadre, esc, onglets } from '../kit/kit';
+import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commerce } from '../kit/commerce';
+import { halteDeNuit } from '../kit/nuit';
+import { routeDeVoyage } from '../kit/route';
+import { bordDuNavire } from '../kit/bord';
+import { dossier } from '../kit/dossier';
+import { etapeDuComptoir } from '../kit/comptoir';
+import { menuDePartie } from '../kit/menuDePartie';
+import { glose, rubrique } from '../kit/textes';
+import { ecranDeLaBande, type BandeAMontrer } from './bande';
+import { dessinerLaCadence } from './cadence';
+import { combatOuvert } from './ecranDeCombat';
+import { dessinerLesZones } from './elements';
+import { installerLaPage } from './page';
+
+type ZonesDuPanneau = Parameters<typeof dessinerLesZones>[0];
+
+type Vue = { refus: string | null } & (
+  | { type: 'repos' }
+  | { type: 'gestion'; menu: Bouton; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
+  | { type: 'sauvegardes'; zones: ZonesDesSauvegardes; confirmation: string }
+  | { type: 'lieu'; zones: ZonesDuPanneau; colonie?: import('../../src/hote/domaines').DomaineEnVue }
+  | { type: 'panneau'; disposition?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | {
+    type: 'onglets';
+    ouvrir: Bouton;
+    menu: Bouton;
+    bataille: GesteDePage;
+    gestes: GesteDePage[];
+    onglets: [string, string][];
+    onglet: string;
+    contenu: BandeAMontrer | ZonesDuPanneau;
+  }
+);
+
+/** Une seule installation des gestes et des survols pour toutes les vues de la page. */
+export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
+  const poserLaVue = installerLaPage();
+  racine.innerHTML = '<div class="vue"></div><div class="combat" hidden></div>';
+  const cadence = document.createElement('div');
+  cadence.className = 'cadence';
+  const vue = racine.querySelector<HTMLElement>('.vue')!;
+  const combat = racine.querySelector<HTMLElement>('.combat')!;
+
+  let lieu: Extract<Vue, { type: 'lieu' }> | undefined;
+  let negoce: { type: Commerce; page: Extract<Vue, { type: 'panneau' }>; selection: string } | undefined;
+  let escale: Extract<Vue, { type: 'panneau' }> | undefined;
+  let postes = false;
+  let marin = '';
+  let selection: { membre?: string; service?: string } = {};
+  const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
+  vue.addEventListener('click', (ev) => {
+    if (combatOuvert()) return;
+    const bord = (ev.target as Element).closest<HTMLElement>('[data-bord], [data-bord-heros]');
+    if (bord && escale && !bord.matches(':disabled')) {
+      if (bord.dataset.bord) postes = bord.dataset.bord === 'postes';
+      if (bord.dataset.bordHeros) marin = bord.dataset.bordHeros;
+      afficher(escale);
+      return;
+    }
+    if (negoce) {
+      // Le clic remonte ensuite à la commande du noyau, qui redessine le nouveau devis.
+      const offre = (ev.target as Element).closest('.ouvrir-offre:enabled');
+      if (offre && !offre.closest('[inert]')) negoce.selection = 'achat';
+      const cible = (ev.target as Element).closest<HTMLElement>('[data-negoce]');
+      if (cible && !cible.matches(':disabled') && !cible.closest('[inert]')) {
+        negoce.selection = cible.dataset.negoce ?? '';
+        afficher(negoce.page);
+        const ligne = vue.querySelector<HTMLElement>('.registre-du-port [aria-pressed=true]');
+        if (ligne && negoce.selection.startsWith('escale/')) ligne.focus({ preventScroll: true });
+        ligne?.scrollIntoView({ block: 'nearest' });
+        if (window.innerWidth < 900) {
+          const cible = ligne && !negoce.selection.startsWith('escale/') ? '.negociants' : '.compte';
+          vue.querySelector(cible)?.scrollIntoView({ block: 'nearest' });
+        }
+      }
+      return;
+    }
+    if (!lieu) return;
+    const cible = (ev.target as Element).closest<HTMLElement>('[data-membre-du-lieu], [data-service]');
+    if (!cible) return;
+    const { membreDuLieu, service } = cible.dataset;
+    if (membreDuLieu) selection.membre = membreDuLieu;
+    if (service) selection.service = service;
+    afficher(lieu);
+  });
+
+  const afficher = (v: Vue): void => {
+    taille?.disconnect();
+    lieu = v.type === 'lieu' ? v : undefined;
+    escale = v.type === 'panneau' ? v : undefined;
+    if (escale?.disposition !== 'voyage') postes = false;
+    if (!escale) marin = '';
+    if (v.type === 'onglets' || v.type === 'gestion') selection = {};
+    const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
+    const message = avis ? `<div class="refus" role="alert">${avis}</div>` : '';
+    if (v.type === 'panneau') {
+      const type = commerce(v.disposition);
+      const bas = type ? '' : suiteDuCommerce(v.zones, dessins, v.disposition, negoce?.page.zones, negoce?.selection);
+      if (type) negoce = { type, page: v, selection: negoce?.type === type ? negoce.selection : '' };
+      if (type || bas) {
+        vue.innerHTML = negoce ? lieuDeCommerce(negoce.type, negoce.page.zones, dessins, negoce.selection, message, bas)
+          : repriseDuMarche(bas);
+        if (bas) {
+          vue.querySelectorAll<HTMLElement>('.commerce .scene-fixe > :not(.marchandage)').forEach((el) => { el.inert = true; });
+          (vue.querySelector<HTMLElement>('.marchandage [data-jeu].armee:enabled') ?? vue.querySelector<HTMLElement>('.marchandage [data-jeu]:enabled'))?.focus();
+        }
+        taille?.observe(vue.querySelector('.ecran-plein')!);
+        return poserLaVue(vue, 720);
+      }
+    }
+    negoce = undefined;
+    const fiche = v.type === 'panneau' ? v.zones : v.type === 'onglets' && !('membres' in v.contenu) ? v.contenu : null;
+    const bien = fiche && dossier(fiche, dessins, message);
+    if (bien) {
+      vue.innerHTML = bien;
+      taille?.observe(vue.querySelector('.ecran-plein')!);
+      return poserLaVue(vue, 720);
+    }
+    if (v.type !== 'onglets') {
+      cadence.replaceChildren();
+      if (v.type === 'repos') { vue.replaceChildren(); return; }
+      if (v.type === 'sauvegardes') {
+        const z = v.zones;
+        const statut = `<div role="status">${esc(v.confirmation)}</div>`;
+        vue.innerHTML = message + cadre(statut + dessinerLesElements(z['sauvegardes.avis'], dessins)
+          + z['sauvegardes.emplacements'].map((e) => rangDeLEntite(e, dessins)).join('')
+          + dessinerLesElements(z['sauvegardes.gestes'], dessins), { fond: 'parchemin', ruban: esc(t('ecran.partie.sauvegardes')) });
+        return poserLaVue(vue);
+      }
+      if (v.type === 'lieu') {
+        vue.innerHTML = monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection: { ...selection, colonie: v.colonie }, avis });
+        taille?.observe(vue.querySelector('.ecran-plein')!);
+        return poserLaVue(vue, 720);
+      }
+      if (v.type === 'panneau') {
+        const disposition = postes ? 'postesDeBord' : v.disposition ?? '';
+        const trajet = bordDuNavire(v.zones, dessins, disposition, message, marin)
+          || halteDeNuit(v.zones, dessins, v.disposition, message)
+          || routeDeVoyage(v.zones, dessins, v.disposition ?? '', message);
+        if (trajet) {
+          vue.innerHTML = trajet;
+          taille?.observe(vue.querySelector('.ecran-plein')!);
+          return poserLaVue(vue, 720);
+        }
+        const panneaux = dessinerLesZones(v.etape ? { ...v.zones, 'groupe.heros': [] } : v.zones, dessins, disposition);
+        vue.innerHTML = message + (v.etape ? etapeDuComptoir(panneaux, v.zones['groupe.heros'], dessins, v.etape.fond) : panneaux);
+        return poserLaVue(vue);
+      }
+      const compagnie = {
+        titre: v.titre, raccourci: 'Commencez avec un chef et ses hommes. Vous pourrez modifier la bande avant de partir.',
+        aide: 'Créez votre chef, puis engagez vos hommes de main dans le registre.',
+      };
+      vue.innerHTML = menuDePartie(bouton(v.menu, dessins), dessins) + message
+        + monterLeGabarit('gestion', { ...v.zones, 'salon.sieges': [] }, dessins, { compagnie, geste: v.geste, raccourcis: v.raccourcis });
+      return poserLaVue(vue);
+    }
+    const navigation = onglets(v.onglets.map(([id, titre]) => [id, esc(titre)]), v.onglet);
+    const menu = menuDePartie(bouton(v.menu, dessins), dessins);
+    const recruter = bouton(v.ouvrir, dessins);
+    const recrutement = `<div class="renforts">${recruter}</div>`;
+    if ('membres' in v.contenu) {
+      vue.innerHTML = menu + navigation + message + ecranDeLaBande(v.contenu) + recrutement;
+      return poserLaVue(vue);
+    }
+    const z = v.contenu;
+    const panneaux = dessinerLesZones({ ...z, 'journal.lignes': [], 'exploration.gestes': [], 'groupe.heros': [],
+      'groupe.gestes': z['creation.corps'].length ? z['groupe.gestes'] : [] }, dessins);
+    const membres = z['groupe.heros'].map((h) => rangDeLEntite(h, dessins)).join('');
+    const comptes = z['groupe.titre'].map((e) => dessinerLesElements(e.elements.filter((x) => x.type !== 'ligne'), dessins)).join('');
+    const equipe = cadre(`<div class="comptes">${comptes}</div><div data-zone="groupe.heros">${membres}</div>${recrutement}`,
+      { classe: 'effectif', ruban: 'La bande', fond: 'parchemin' });
+    const aide = v.bataille.refus ? glose({ texte: esc(v.bataille.refus), variante: 'avertissement' }) : '';
+    const combatSuivant = cadre(`<div class="preparation">${aide}${bouton(v.bataille, dessins, 'appel')}</div>`,
+      { fond: 'bois', ruban: 'Prochaine bataille' });
+    const halte = cadre(`<div class="gestes">${v.gestes.map((g) => bouton(g, dessins, 'petite')).join('')}</div>`
+      + (z['exploration.gestes'].length ? rubrique({ texte: 'Sur place' }) + dessinerLesElements(z['exploration.gestes'], dessins) : ''),
+    { fond: 'parchemin', ruban: 'Halte' });
+    const journal = z['journal.lignes']?.length ? cadre(`<div data-zone="journal.lignes">${dessinerLesElements(z['journal.lignes'], dessins)}</div>`,
+      { ruban: t('ecran.journal'), fond: 'parchemin' }) : '';
+    const plan = `<div class="compagnie">${equipe}<div class="etapes">${combatSuivant}${halte}</div></div>`;
+    vue.innerHTML = menu + navigation + message + panneaux + plan + journal;
+    cadence.innerHTML = dessinerLaCadence(dessins);
+    vue.querySelector('.preparation')!.prepend(cadence);
+    poserLaVue(vue);
+  };
+
+  const ecouter = (actions: Record<'onglet' | 'geste' | 'membre', (id: string) => void>) => {
+    racine.addEventListener('click', (ev) => {
+      if (combatOuvert()) return;
+      const cible = ev.target as Element;
+      const ong = cible.closest<HTMLElement>('[data-a="onglet"]');
+      if (ong) return actions.onglet(ong.dataset.k!);
+      const geste = cible.closest<HTMLButtonElement>('[data-geste]');
+      if (geste && !geste.disabled) return actions.geste(geste.dataset.geste!);
+      const membre = cible.closest<HTMLElement>('.membre[data-id]');
+      if (membre) actions.membre(membre.dataset.id!);
+    });
+  };
+  return { afficher, combat, cadence, ecouter, brancher: (jouer: (jeu: Jeu) => void) => brancherLesElements(racine, jouer) };
+}

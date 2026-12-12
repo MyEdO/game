@@ -1,0 +1,56 @@
+body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(--ivoire); }
+main[data-theme="gestion"] { max-width: 1100px; margin: 0 auto; padding: 24px 12px; }
+main[data-theme="gestion"] .gestes { display: flex; flex-wrap: wrap; gap: 8px; }
+main[data-theme="gestion"] .refus { flex-basis: 100%; }
+main[data-theme="gestion"] .vue { position: relative; display: grid; gap: 12px; padding-top: 28px; }
+
+/* À la fondation, le registre reste à gauche, la bande et le départ à droite. */
+main[data-theme="gestion"] .vue:has(> .coin-de-partie) { grid-template-columns: minmax(0, 1fr); row-gap: 34px; }
+.vue > .coin-de-partie { top: -16px; right: 0; }
+.vue > .onglets { left: 0; top: -14px; }
+.fondation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 34px 22px; align-items: start; }
+.choix-du-chef { display: grid; justify-items: start; gap: 8px; padding: 8px; }
+.choix-du-chef .glose { margin: 0 0 14px; }
+.fondation .de-titre { grid-column: 1 / -1; }
+.fondation .recrutement { grid-row: span 2; }
+.fondation .action-de-coin { position: static; width: auto; justify-self: end; align-self: end; }
+.fondation :is(.recrutement, .effectif) > .fond { overflow-y: auto; max-height: max(300px, calc(100dvh - 230px)); scrollbar-width: thin; }
+.fondation .effectif > .fond { max-height: max(210px, calc(100dvh - 320px)); }
+.cartes-du-groupe, .vue .ecran-de-la-bande .bande { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.cartes-du-groupe .plaque.carte { min-width: 0; max-width: none; width: 100%; }
+.cartes-du-groupe [data-entite] { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+
+/* Les réglages du combat précèdent le départ. Les services suivent la halte. */
+.vue > .compagnie { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); gap: 34px 22px; align-items: start; }
+.etapes { display: grid; gap: 34px; min-width: 0; }
+.preparation { display: grid; gap: 14px; }
+.preparation .cadence [data-element="choix"], .comptes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.preparation .cadence [data-element="choix"] > :first-child { flex-basis: 100%; }
+.comptes { justify-content: space-between; }
+.renforts { display: flex; justify-content: end; }
+.vue :is(.effectif, .recrutement) .rang { flex-wrap: wrap; row-gap: 6px; margin-block: 10px; padding-block: 6px; border-bottom: 1px solid var(--trait-encre); }
+.vue :is(.effectif, .recrutement) .rang > .qui { flex: 1 1 160px; }
+.vue :is(.compagnie, .fondation) .plaque:not(.carte) { max-width: 100%; height: auto; }
+.vue :is(.compagnie, .fondation) .plaque:not(.carte) > div { min-height: inherit; white-space: normal; }
+.vue .etapes .gestes { margin-block: 6px 12px; }
+.vue > .cadre:has([data-zone="journal.lignes"]) > .fond { max-height: 260px; overflow-y: auto; }
+@media (max-width: 899px) {
+  .fondation, .vue > .compagnie { grid-template-columns: minmax(0, 1fr); }
+  .fondation .recrutement { grid-row: auto; }
+  .fondation .effectif:has(.choix-du-chef) { grid-row: 2; }
+  .fondation .effectif:has(.choix-du-chef) > .fond { max-height: none; }
+  .fondation .action-de-coin:has(button:enabled) { position: sticky; bottom: 12px; z-index: 1; }
+  .fondation .de-titre .n { font-size: clamp(20px, 6.5vw, 29px); line-height: 36px; }
+  .fondation .de-titre .cartouche .sous-titre { white-space: normal; }
+  .compagnie .etapes { grid-row: 1; }
+  .vue > .onglets { gap: 2px; }
+
+  main[data-theme="gestion"] .vue { grid-template-columns: minmax(0, 1fr); }
+  main[data-theme="gestion"] .vue > .cadre > .fond { min-width: 0; overflow-wrap: anywhere; }
+  main[data-theme="gestion"] .vue > .cadre .rang { flex-wrap: wrap; row-gap: 4px; margin-block: 8px; }
+  main[data-theme="gestion"] .vue > .cadre .rang > .qui { flex: 1 1 170px; }
+  main[data-theme="gestion"] .vue > .cadre .rang :is(.nom-propre, .sous-titre) { white-space: normal; }
+  main[data-theme="gestion"] .vue > .cadre :is(.plaque, input, select) { max-width: 100%; }
+  main[data-theme="gestion"] .vue > .cadre .plaque { height: auto; }
+  main[data-theme="gestion"] .vue > .cadre .plaque > div { min-height: inherit; white-space: normal; }
+}

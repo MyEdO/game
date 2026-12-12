@@ -22,7 +22,7 @@ export {
   waitFor,
 } from '../../../scripts/recette/lib.mjs'
 
-/** Le champ de fichier que la page pose au choix d'un fichier (`hotes/godot/pont/fichier.ts`). */
+/** Le champ de fichier que la page pose au choix d'un fichier (`hotes/kit/fichier.ts`). */
 const CHAMP_DU_FICHIER = 'input[data-fichier]'
 /** Le plus long temps d'un téléchargement de la page. */
 const TELECHARGEMENT_MS = 10000

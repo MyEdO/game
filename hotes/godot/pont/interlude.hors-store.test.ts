@@ -11,8 +11,11 @@ import type { Bouton, Choix, Element, Entite, Puce } from '../../../src/hote/ele
 import type { Suite } from './pont';
 import { t } from '../../../src/i18n';
 
-const { appel } = table();
-const jouer = (b: Bouton): Suite => drainer(appel, appel('jouer', b.jeu)).suite;
+function partie() {
+  const { appel } = table();
+  const jouer = (b: Bouton): Suite => drainer(appel, appel('jouer', b.jeu)).suite;
+  return { appel, jouer };
+}
 const focus = (suite: Suite): Bouton => enFocus(suite.vue)!;
 const heros = (suite: Suite, nom: string): Entite => suite.vue.zones['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.nom === nom)!;
 const parLibelle = (e: Entite) => Object.fromEntries(e.elements.map((x: Element) => [(x as Bouton).libelle, x]));
@@ -22,7 +25,23 @@ const SIGMUND = 'Soldat';
 const renoncer = (suite: Suite): Bouton => (suite.vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix')!).valeurs.find((v) => v.id.endsWith('/"non"'))!;
 
 describe('l’interlude par le pont', () => {
+  it('dans la colonie de Lustrie, l’interlude expose les comptes et les établissements restés sur place', () => {
+    const { appel, jouer } = partie();
+    let suite = drainer(appel, appel('demarrer', { scenario: 'colonie-de-lustrie', graine: 7 })).suite;
+    for (let pas = 0; suite.vue.disposition !== 'interlude'; pas++) {
+      expect(pas, 'les dés d’Événement tombent').toBeLessThan(12);
+      suite = jouer(enFocus(suite.vue) ?? renoncer(suite));
+    }
+    const lieu = suite.vue.zones['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === 'domaine/colonie-de-lustrie')!;
+    expect(lieu.nom).toBe('Colonie');
+    expect(lieu.elements).toContainEqual(expect.objectContaining({ type: 'puce', libelle: 'Ravitaillement' }));
+    const services = lieu.elements.filter((e): e is Entite => e.type === 'entite');
+    expect(services.some((e) => e.id.startsWith('etablissement/ferme-'))).toBe(true);
+    expect(services.find((e) => e.id === 'etablissement/port')?.elements).toContainEqual(expect.objectContaining({ libelle: 'Niveau', valeur: '1' }));
+  });
+
   it('chaque héros compose son Activité, fermée par sa raison, et la pratique ; son jet tient la main, puis l’interlude revient', { timeout: 120_000 }, () => {
+    const { appel, jouer } = partie();
     let suite = drainer(appel, appel('demarrer', { scenario: 'bataille-de-masse', graine: 7 })).suite;
     for (let pas = 0; suite.vue.disposition !== 'interlude'; pas++) {
       expect(pas, 'les dés d’Événement tombent, la rangée à choix renoncée').toBeLessThan(12);

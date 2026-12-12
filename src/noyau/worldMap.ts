@@ -139,6 +139,8 @@ export interface MapPlace extends ChampsDAmarrage {
   /** La croissance du lieu (`croissanceDuLieu`), dont les paliers atteints relèvent sa Taille et sa Richesse en jeu
    *  (`tailleDuLieu`, `richesseDuLieu`). MyEdO/game#5480 */
   croissance?: { id: Id<'croissance'> };
+  /** Site à fouiller, connu ou à découvrir. Lustria 84 l.9-11, l.44 */
+  site?: z.output<typeof mapPlaceSchema>['site'];
 }
 
 /** Une région de la carte (`regionSchema`). MyEdO/game#5490 */

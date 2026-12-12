@@ -1,0 +1,223 @@
+/** La boucle d'une compagnie locale. Le projet fournit ses gestes, le recrutement et le solde de ses rencontres.
+ *  L'hôte tient la partie, le journal, les panneaux, les sauvegardes et le passage au combat. MyEdO/game#5236, #5742 */
+import { refaireLesZones, zonesDeLEcran } from '../../src/hote/ecran';
+import { bouton, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
+import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
+import { graineDEntropie } from '../../src/hote/entropie';
+import { fenetreADessiner } from '../../src/hote/gestes';
+import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
+import { chargerLesPreferences } from '../../src/hote/preferences';
+import { zonesDesSauvegardes, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import type { Stockage } from '../../src/lib/stockage';
+import { t, type MsgKey } from '../../src/i18n';
+import type { BandeAMontrer } from './bande';
+import { brancherLaCadence } from './cadence';
+import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
+import { dessinsDeLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
+import { monterLaGestion } from './pageDeGestion';
+import { demarrerLaColonie, type Colonie } from './colonie';
+
+type Resultat = Parameters<typeof jouerLeResultat>[1];
+type Partie = PartieDeLHote;
+type Etat = ReturnType<Partie['partie']['etat']>;
+type Action = { id: string; titre: MsgKey; refus: (etat: Etat) => string | null };
+interface Rencontre {
+  journal: Ligne[];
+  entree: Resultat;
+  terminer: (resoudre: (r: Resultat) => void) => void;
+}
+
+export interface GestionDeCompagnie {
+  ouvrir: (graine: number) => Partie;
+  reprendre: (stockage: Stockage | null, slot?: AnySlot) => Partie | null;
+  garder: (o: Partie, stockage: Stockage | null, date: string, slot?: AnySlot) => boolean;
+  jeu: JeuQuiRelitSesSauvegardes;
+  candidats: (o: Partie) => Ligne[];
+  fondation: (etat: Etat) => boolean;
+  titre: () => { nom: string; aide: string };
+  composer: { id: string; titre: MsgKey; jouer: (o: Partie) => Ligne[] };
+  bataille: Action & { ouvrir: (o: Partie) => Rencontre };
+  gestes: (Action & { jouer: (o: Partie) => Jeu | Resultat })[];
+  onglets: { partie: MsgKey; bande: MsgKey };
+  bande: (etat: Etat) => BandeAMontrer;
+  refusDuJeu: (etat: Etat, jeu: Jeu) => string | null;
+  avantCreation: (o: Partie) => Jeu | null;
+  apres: (o: Partie, jeu: Jeu) => { journal: Ligne[]; refus?: string };
+}
+
+/** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. */
+export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
+  const etat = o.partie.etat();
+  const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
+  const disposition = !panneau ? fenetre?.disposition : undefined;
+  const lieu = !!etat.interlude && fenetre?.disposition === 'interlude';
+  const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetre, panneau, null, []);
+  if (etat.interlude) {
+    zones['exploration.gestes'] = [];
+    zones['groupe.gestes'] = [];
+    if (disposition !== 'repos' && disposition !== 'jeuxDeTaverne') zones['groupe.heros'] = lieu || montrerGroupe || disposition === 'marchand' || disposition === 'marcheDeTerre' || disposition === 'port'
+      ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter((e) => e.type !== 'bouton' || 'fiche' in e.jeu) }))
+      : [];
+  }
+  return { lieu, disposition, zones: refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e)) };
+}
+
+export function pageDeGestion(config: GestionDeCompagnie) {
+  return (racine = racineDeLaPage(), stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine = graineDEntropie()) =>
+    demarrerLaGestion(racine, stockage, graine, config);
+}
+
+/** Les commandes de la vue ne survivent pas au rechargement. Seul l'état fourni par la partie fait foi. */
+function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, graine: number, config: GestionDeCompagnie): void {
+  chargerLesPreferences(stockage);
+  const reprise = config.reprendre(stockage);
+  let o = reprise ?? config.ouvrir(graine);
+  let lignes = reprise ? [] : config.candidats(o);
+  let panneau: PanneauDeLHote = null;
+  let onglet = 'partie';
+  let fonder = config.fondation(o.partie.etat());
+  let sauvegardes = false;
+  let confirmation = '';
+  let refus: string | null = null;
+  const dessins = dessinsDeLaPage(() => o.partie.etat());
+  const { afficher, combat, cadence, brancher, ecouter } = monterLaGestion(racine, dessins);
+  const menu = bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true });
+  const rendre = (): void => {
+    const etat = o.partie.etat();
+    if (sauvegardes) return afficher({ type: 'sauvegardes', zones: zonesDesSauvegardes(stockage, config.jeu, etat), confirmation, refus });
+    const vue = () => {
+      const { lieu, zones, disposition } = vueDeGestion(o, panneau, config.refusDuJeu);
+      return { disposition, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
+    };
+    if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), refus });
+    const bande = config.bande(etat);
+    const geste = ({ id, titre, refus: raison }: Action) => ({ id, libelle: t(titre), refus: raison(etat) });
+    if (fonder) {
+      const { zones: z } = vue();
+      const { nom, aide } = config.titre();
+      const titres = z['groupe.titre'].map((e) => ({
+        ...e, nom, elements: e.elements.map((x) => x.type === 'ligne' ? { ...x, texte: aide } : x),
+      }));
+      return afficher({
+        type: 'gestion', refus, menu, geste: geste(config.bataille), titre: t(config.onglets.bande),
+        raccourcis: bande.membres.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null }],
+        zones: { ...z, 'groupe.titre': titres },
+      });
+    }
+    const courante = vue();
+    if (courante.disposition) return afficher({ ...courante, refus });
+    const { zones } = courante;
+    // L'ordre de marche se change sur le membre concerné, sans recopier la liste des noms en tête.
+    const exploration = zones['exploration.gestes'];
+    const meneur = (b: typeof exploration[number]) => 'suite' in b.jeu && b.jeu.suite.length === 1
+      && b.jeu.suite[0].type === NOM_DE_VERBE.designerLeMeneur ? b.jeu.suite[0].args[0] : null;
+    zones['groupe.heros'] = zones['groupe.heros'].map((h) => {
+      const choix = exploration.find((b) => h.id === 'heros/' + meneur(b));
+      return choix ? { ...h, elements: [...h.elements, { ...choix, libelle: 'Mener', detail: choix.libelle }] } : h;
+    });
+    zones['exploration.gestes'] = exploration.filter((b) => !meneur(b));
+    afficher({
+      type: 'onglets', refus, onglet, menu,
+      ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
+      bataille: geste(config.bataille), gestes: config.gestes.map(geste),
+      onglets: Object.entries(config.onglets).map(([id, titre]) => [id, t(titre)]),
+      contenu: onglet === 'bande' ? bande : zones,
+    });
+  };
+  const poser = (coup: CoupJoue): void => {
+    panneau = coup.panneau;
+    if (panneau || o.partie.etat().creation) onglet = 'partie';
+    lignes.push(...coup.journal);
+  };
+  const garder = (slot?: AnySlot): void => {
+    if (!config.garder(o, stockage, new Date().toISOString(), slot)) throw new Error(t('saveload.error.save'));
+  };
+  const tenter = (faire: () => void, automatique = true): void => {
+    if (combatOuvert()) return;
+    refus = null;
+    confirmation = '';
+    try {
+      faire();
+      // La reprise d'une rencontre interrompue repart de l'avant-bataille, sans adversaire en double.
+      if (automatique && !combatOuvert()) garder();
+    } catch (e) {
+      refus = e instanceof Error ? e.message : String(e);
+    }
+    rendre();
+  };
+  const livrer = (): void => {
+    const raison = config.bataille.refus(o.partie.etat());
+    if (raison) throw new Error(raison);
+    const rencontre = config.bataille.ouvrir(o);
+    lignes.push(...rencontre.journal);
+    fonder = false;
+    ouvrirLeCombat(combat, {
+      partie: o, recus: [rencontre.entree], dessins, stockage,
+      fin: () => tenter(() => rencontre.terminer((r) => {
+        if (r.refus) throw new Error(r.refus);
+        poser(jouerLeResultat(o, r, panneau));
+      })),
+    });
+  };
+  brancher((jeu) => {
+    if ('sauvegardes' in jeu) return tenter(() => { sauvegardes = jeu.sauvegardes; }, false);
+    if ('sauvegarder' in jeu) return tenter(() => {
+      garder(jeu.sauvegarder);
+      confirmation = t('store.saveOk', { slot: jeu.sauvegarder });
+    }, false);
+    if ('charger' in jeu) return tenter(() => {
+      const chargee = config.reprendre(stockage, jeu.charger);
+      if (!chargee) throw new Error(t('ecran.accueil.reprendre.aucune'));
+      o.partie.fermer();
+      o = chargee;
+      panneau = null;
+      lignes = [];
+      onglet = 'partie';
+      sauvegardes = false;
+      fonder = config.fondation(o.partie.etat());
+    });
+    tenter(() => {
+      const raison = config.refusDuJeu(o.partie.etat(), jeu);
+      if (raison) throw new Error(raison);
+      if ('creation' in jeu && jeu.creation?.geste === 'ouvrir') {
+        const ouverture = config.avantCreation(o);
+        if (ouverture) poser(jouerLeJeu(o, ouverture, panneau));
+      }
+      poser(jouerLeJeu(o, jeu, panneau));
+      const suite = config.apres(o, jeu);
+      lignes.push(...suite.journal);
+      refus = suite.refus ?? null;
+    });
+  });
+  brancherLaCadence(cadence, stockage, null, (regler) => tenter(() => void regler()));
+  ecouter({
+    onglet: (id) => { onglet = id; rendre(); },
+    geste: (id) => tenter(() => {
+      if (id === config.bataille.id) return livrer();
+      if (id === config.composer.id && fonder && !o.partie.etat().creation && !config.bande(o.partie.etat()).membres.length) {
+        lignes.push(...config.composer.jouer(o));
+        return;
+      }
+      const action = config.gestes.find((g) => g.id === id);
+      if (action) {
+        const resultat = action.jouer(o);
+        const coup = 'issue' in resultat ? jouerLeResultat(o, resultat, panneau) : jouerLeJeu(o, resultat, panneau);
+        const raison = coup.resultats.find((r) => r.refus)?.refus;
+        if (raison) throw new Error(raison);
+        poser(coup);
+      }
+    }),
+    membre: (porteur) => tenter(() => {
+      onglet = 'partie';
+      poser(jouerLeJeu(o, { fiche: { porteur } }, panneau));
+    }),
+  });
+  rendre();
+}
+
+/** Le même hôte local avec une carte, un comptoir et le cycle des expéditions. MyEdO/game#6497 */
+export function pageDeColonie(config: Colonie) {
+  return (racine = racineDeLaPage(), stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine = graineDEntropie()) =>
+    demarrerLaColonie(racine, stockage, graine, config, vueDeGestion);
+}

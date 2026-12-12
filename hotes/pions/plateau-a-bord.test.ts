@@ -15,7 +15,7 @@ import { sousLaCadence } from '../../src/hote/cadence.testkit';
 import type { Pas } from '../../src/hote/combat';
 import { casesAtteignables, cleDeLaCase, plateauEnVue, terrainEnVue, type TerrainEnVue } from '../../src/hote/projection';
 import { provenanceDesNavires, seMontreParLeMonde, tileFromKey } from '../../src/noyau/index';
-import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
 import { ouvrirLeCombat, poserLePas } from './ecranDeCombat';
 import { avancerJusquALaMain, presserLaFenetre } from './ecranDeCombat.testkit';

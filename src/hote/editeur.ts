@@ -307,7 +307,7 @@ import { terrainDeLaScene, type TerrainEnVue } from './projection';
  * @contrat Éditeur
  */
 export interface ZonesDeLEditeur {
-  /** la scène éditée */
+  /** Le document ouvert, avec le nom du projet en détail. */
   'editeur.titre': Ligne[];
   /**
    * les scènes du projet en liste, l'éditée pressée, chacune jouant `{ geste: 'scenes', quoi: 'aller', id }` ;
@@ -393,8 +393,9 @@ export interface ZonesDeLEditeur {
    * enregistrer, refusé hors du dépôt, pendant un enregistrement en cours, et sur les scènes que le dépôt porte déjà ;
    * chaque document que le menu ouvre, `document/<document>` (`DOCUMENTS_DU_MENU`), l'ouvert pressé,
    * `{ geste: 'document', document }` ;
-   * « Tester la scène », `{ geste: 'tester' }`, qui passe le projet, ses scènes à jour, par la porte, refusé avec la
-   * raison de la porte (`essaiDeLaScene`), et rend `essai: true` : le lancement du projet, la scène éditée à l'entrée,
+   * « Tester la scène », `{ geste: 'tester' }`, refusé si l'hôte ne sert pas l'essai (`SessionDEdition.tester`).
+   * Le pont soumet le projet à jour à `essaiDeLaScene`, qui rend sa raison de refus ou le lancement du projet
+   * (`essai: true`) avec la scène éditée à l'entrée,
    * les autres scènes, sa carte et son narratif, joué par le groupe vitrine (`groupeVitrine`), qu'ouvre `demarrer {
    * essai: true }` ; la session reste telle quelle
    */
@@ -1053,7 +1054,7 @@ function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number], b
     ...(ent.kind === 'personnage' ? [...inventaire(s, ent), ...carrieres(s, ent), ...profilDeLEntite(s, ent), ...sorts(s, ent), ...rencontres(s, ent), formulaireDeLaTroupe()] : []),
     ...couverture(s, 'entite/couvre', ent.couvre, (couvre) => ({ geste: 'entite', patch: { couvre } })),
     ...formulaireDuPorteur(s, { sorte: 'entite', id: ent.id }, ent, branches),
-    boutonDEdition('entite/supprimer', t('ecran.editeur.inspecteur.supprimer'), { geste: 'supprimer' }),
+    retirerLEntite(),
   ];
 }
 
@@ -1289,11 +1290,21 @@ function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
   return listesDeSorts(fiche, s.catalogue).length ? [ligne('sorts/connus', t('ecran.editeur.sorts.connus', { liste: liste(fiche.spells ?? []) }))] : [];
 }
 
+export const retirerLEntite = (libelle = t('ecran.editeur.inspecteur.supprimer')) =>
+  boutonDEdition('entite/supprimer', libelle, { geste: 'supprimer' });
+
+/** Les commandes du pion choisi, dans la seule rencontre que la page sert. MyEdO/game#6787 */
+export function inspecteurDuPion(s: SessionDEdition, combat: string | null): ZonesDeLEditeur['editeur.inspecteur'] {
+  const ent = entiteDeLaSelection(sceneEditee(s), s.sel);
+  if (ent?.kind !== 'personnage') return [];
+  return [...ligneDeLaSelection(s), ...rencontres(s, ent, combat), retirerLEntite(t('ecran.editeur.inspecteur.retirer'))];
+}
+
 /** Les rencontres du personnage `ent` de la session `s` : dans chacune, enrôlé ou non, ennemi ou allié, piloté par l'IA
  *  s'il est allié ; l'enrôler dans une rencontre neuve. */
-function rencontres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bouton)[] {
+export function rencontres(s: SessionDEdition, ent: Scene['entities'][number], combat?: string | null): (Choix | Bouton)[] {
   return [
-    ...sceneEditee(s).encounters.map((enc) => {
+    ...sceneEditee(s).encounters.filter((enc) => combat === undefined || enc.id === combat).map((enc) => {
       const m = enc.members?.find((mm) => mm.entityId.id === ent.id);
       const membre = (patch: Omit<Extract<GesteDEdition, { geste: 'membre' }>['patch'], 'rencontre'>): GesteDEdition => ({ geste: 'membre', patch: { rencontre: enc.id, ...patch } });
       const id = `rencontre/${enc.id}`;
@@ -1306,7 +1317,7 @@ function rencontres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
         ...(m?.side === 'allie' ? [boutonDEdition(`${id}/ia`, t('ecran.editeur.rencontre.ia'), membre({ ia: !m.ai }), !!m.ai)] : []),
       ]);
     }),
-    boutonDEdition('rencontre/neuve', t('ecran.editeur.rencontre.neuve'), { geste: 'membre', patch: { rencontre: null, enrole: true } }),
+    ...(combat === undefined ? [boutonDEdition('rencontre/neuve', t('ecran.editeur.rencontre.neuve'), { geste: 'membre', patch: { rencontre: null, enrole: true } })] : []),
   ];
 }
 
@@ -2182,6 +2193,16 @@ function zoneDuCalque(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   ];
 }
 
+/** Les calques que l'hôte garde, lus de leur texte `texte` ; `null`, que la session tient pour d'un autre format, s'il
+ *  n'est pas du JSON. */
+export function calquesGardes(texte: string): unknown {
+  try {
+    return JSON.parse(texte);
+  } catch {
+    return null;
+  }
+}
+
 /** La planche que l'hôte garde pour le calque à l'emplacement `e` du projet `projetId`. */
 export const cheminDeLaPlanche = (projetId: string, e: EmplacementDuCalque): string => `calques/${projetId}/${affichageDu(e).segment(e)}`;
 
@@ -2212,6 +2233,22 @@ export function memoireDesCalques(avant: SessionDEdition | null, apres: SessionD
   ];
   const deplacer = renommee ? Object.keys(siens!).map((z) => ({ de: cheminDeLaPlanche(projetId, couche(renommee, z)), vers: cheminDeLaPlanche(projetId, couche(ici, z)) })) : [];
   return { calques: calquesAStocker(apres.calques), oublier, deplacer };
+}
+
+/** L'emplacement suit le renommage de sa scène pendant le choix de l'image. */
+export const plancheEnAttente = (s: SessionDEdition) =>
+  s.chargement && cheminDeLaPlanche(projetEdite(s).id, s.chargement);
+
+/** Le calque visible, la mémoire modifiée et la demande de fichier à l'entrée en chargement seulement.
+ *  Le pont et l'éditeur sur plateau jouent la même transition. MyEdO/game#6789 */
+export function suiteDesCalques(avant: SessionDEdition | null, apres: SessionDEdition) {
+  const memoire = memoireDesCalques(avant, apres);
+  const image = !avant?.chargement && plancheEnAttente(apres);
+  return {
+    calque: calqueAffiche(apres),
+    ...(image ? { planche: { image } } : {}),
+    ...(memoire ? { memoire } : {}),
+  };
 }
 
 /** Les scènes du projet de la session `s` : chacune en liste, l'éditée pressée, qui s'édite à sa pression ; en ajouter
@@ -2442,24 +2479,47 @@ const ZONES_VIDES: ZonesDeLEditeur = {
   'editeur.fichier': [], 'editeur.pointee': [], 'editeur.logique': [], 'editeur.inspecteur': [], 'editeur.validation': [], 'editeur.calque': [], 'editeur.carte': [],
 };
 
+const historique = (s: SessionDEdition): Bouton[] => [
+  boutonDEdition('annuler', t('ecran.editeur.annuler'), { geste: 'annuler' }, false, s.historique.passe.length ? null : t('ecran.editeur.rien.annuler')),
+  boutonDEdition('retablir', t('ecran.editeur.retablir'), { geste: 'retablir' }, false, s.historique.futur.length ? null : t('ecran.editeur.rien.retablir')),
+];
+
+/** Les repères du plan de travail, à la mesure du document ouvert. MyEdO/game#6789 */
+export function reperesDuPlan(s: SessionDEdition) {
+  if (s.document === 'scene') {
+    const { northDeg, dimensions: { w, h }, entities } = sceneEditee(s);
+    return { nord: northDeg ?? 0, taille: `${w} × ${h} cases · ${entities.length} entité${entities.length > 1 ? 's' : ''}` };
+  }
+  const carte = s.document === 'carte' && projetEdite(s).worldMap;
+  if (!carte) return {};
+  const { places, routes, label, id } = carte;
+  return { titre: label || id, routes, taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
+}
+
+/** Les zones natives d'une composition. Le projet fournit le choix de la rencontre et l'inspecteur de ce pion. */
+export function zonesDuPlacement(s: SessionDEdition): ZonesDeLEditeur {
+  return { ...ZONES_VIDES, 'editeur.historique': historique(s), 'editeur.presse': presse(s) };
+}
+
 /** Les zones de l'éditeur de la session `s` : l'historique, le menu Fichier, la logique, l'inspecteur et la validation,
  *  communs aux documents, puis celles du document ouvert (`ZONES_DES_DOCUMENTS`), les autres vides (`ZONES_VIDES`). */
 export function zonesDeLEditeur(s: SessionDEdition): ZonesDeLEditeur {
+  const document = ZONES_DES_DOCUMENTS[s.document](s);
+  const projet = projetEdite(s);
+  const nom = projet.label || projet.id;
   return {
     ...ZONES_VIDES,
-    'editeur.historique': [
-      boutonDEdition('annuler', t('ecran.editeur.annuler'), { geste: 'annuler' }, false, s.historique.passe.length ? null : t('ecran.editeur.rien.annuler')),
-      boutonDEdition('retablir', t('ecran.editeur.retablir'), { geste: 'retablir' }, false, s.historique.futur.length ? null : t('ecran.editeur.rien.retablir')),
-    ],
+    'editeur.historique': historique(s),
     'editeur.fichier': [
       boutonDEdition('enregistrer', t('ecran.editeur.enregistrer'), { geste: 'enregistrer' }, false, refusDEnregistrer(s)),
-      boutonDEdition('tester', t('ecran.editeur.tester'), { geste: 'tester' }),
+      boutonDEdition('tester', t('ecran.editeur.tester'), { geste: 'tester' }, false, s.tester ? null : t('ecran.editeur.tester.indisponible')),
       ...DOCUMENTS_DU_MENU.map((document) => boutonDEdition(`document/${document}`, t(`ecran.editeur.document.${document}`), { geste: 'document', document }, s.document === document)),
     ],
     'editeur.logique': logique(s),
     'editeur.inspecteur': inspecteurDeLaSession(s),
     'editeur.validation': validation(s),
-    ...ZONES_DES_DOCUMENTS[s.document](s),
+    ...document,
+    'editeur.titre': document['editeur.titre']?.map((l) => ({ ...l, detail: nom || null })) ?? [ligne('projet', nom)],
   };
 }
 
@@ -2559,7 +2619,8 @@ const estNombre = (v: unknown): v is number => typeof v === 'number' && Number.i
  *  ce porteur et ce chemin, ou qu'une valeur d'un de leurs choix joue ce geste même ; `undefined` si les zones ne
  *  portent pas ce formulaire ou si `args` n'est pas ce qu'il saisit. */
 export function gesteDuFormulaire(z: Pick<ZonesDeLEditeur, 'editeur.inspecteur'>, jeu: unknown): GesteDEdition | undefined {
-  if (!estObjet(jeu) || Object.keys(jeu).length !== 2 || !VERBES_DE_FORMULAIRE.includes(jeu.type as string) || !Array.isArray(jeu.args)) return undefined;
+  const verbes: readonly unknown[] = VERBES_DE_FORMULAIRE;
+  if (!estObjet(jeu) || Object.keys(jeu).length !== 2 || !verbes.includes(jeu.type) || !Array.isArray(jeu.args)) return undefined;
   const formulaires = z['editeur.inspecteur'].filter((e): e is Formulaire => e.type === 'formulaire' && e.verbe === jeu.type);
   if (jeu.type === 'valeur') {
     const lu = valeurDuFormulaire(z['editeur.inspecteur'], jeu);
@@ -2604,7 +2665,7 @@ function refusDeLaValeurDit(s: SessionDEdition, g: Extract<GesteDEdition, { gest
 }
 
 /** Les verbes des formulaires de l'inspecteur. */
-const VERBES_DE_FORMULAIRE: readonly string[] = ['nommer', 'identifier', 'decrire', 'drapeau', 'valeur', 'troupe'];
+export const VERBES_DE_FORMULAIRE = ['nommer', 'identifier', 'decrire', 'drapeau', 'valeur', 'troupe'] as const;
 
 /** Si `g` est l'issue de l'écriture d'un enregistrement au dépôt : `{ geste: 'enregistrement', reussi }`, rien de plus. */
 function estLIssueDUnEnregistrement(g: unknown): g is Extract<GesteDEdition, { geste: 'enregistrement' }> {
@@ -2689,7 +2750,7 @@ const terrainDeLaVue = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
 
 /** Le terrain de la scène éditée de la session `s`, telle qu'elle se joue (`vueDeLaScene`), tout en vue sous le catalogue
  *  de la session : le même objet tant que ni la scène ni le catalogue ne changent. #6548 */
-export const terrainDeLEdition = (s: SessionDEdition): TerrainEnVue => {
+export const terrainDeLEdition = (s: SessionDEdition, couche?: number): TerrainEnVue => {
   const scene = vueDeLaScene(s);
-  return terrainDeLaVue(scene, [s.catalogue], () => terrainDeLaScene(scene, s.catalogue));
+  return terrainDeLaVue(scene, [s.catalogue, couche], () => terrainDeLaScene(scene, s.catalogue, couche));
 };

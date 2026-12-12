@@ -4,7 +4,7 @@ import { SLOTS } from '../../src/lib/palette';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
-import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { cliquer, GESTE_DU_RECIT } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
@@ -19,7 +19,7 @@ import {
   poserLePas,
   type CombatDuProjet,
 } from './ecranDeCombat';
-import { ECHELLE_DES_FIGURINES, TETE } from './plateau';
+import { ECHELLE_DES_FIGURINES, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { MARQUES, type NomDeMarque } from '../kit/etats';
@@ -182,6 +182,15 @@ describe('l’ouverture du plateau de l’écran de combat (#6549)', () => {
 
   it('elle ne descend pas sous la taille dessinée des figurines, ni ne monte au-delà de 1,8 fois', () => {
     expect([dans(10, 10).k, dans(1e6, 1e6).k]).toEqual([1 / E, 1.8 / E]);
+  });
+});
+
+describe('la pose à l’échelle d’un dessin cadré (`poserALEchelle`, #6789)', () => {
+  it('le cadre prend la taille de la fenêtre fois l’échelle, le contenu l’échelle et le coin de la fenêtre', () => {
+    const cadre = document.createElement('div');
+    const contenu = document.createElement('div');
+    poserALEchelle(cadre, contenu, { x: -40, y: 12, largeur: 300, hauteur: 150 }, 1.5);
+    expect([cadre.style.width, cadre.style.height, contenu.style.transform]).toEqual(['450px', '225px', 'scale(1.5) translate(40px, -12px)']);
   });
 });
 
