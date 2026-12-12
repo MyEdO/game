@@ -211,7 +211,15 @@ import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait, faitsDe } from '../engine/faits';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
-import { recomputeLoadout, chargerLesArmesDuCombattant, unloadWeapon, choisirLaMunition, loadoutSetActive, loadoutLabel } from '../engine/items';
+import {
+  recomputeLoadout,
+  chargerLesArmesDuCombattant,
+  unloadWeapon,
+  choisirLaMunition,
+  loadoutSetActive,
+  loadoutLabel,
+  bouclierUtilisable,
+} from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { talentFearIndice, hasCommandTeam } from '../engine/combatFeatures/dispatch';
 import { alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
@@ -1544,7 +1552,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       const cat = get().catalogue;
-      const cout = active && prixDeLaReaction(battle, active, 'porteBouclierPreteSesPa', cat);
+      const cout = active && prixDeLaReaction(spendableAdvantage(battle, active), active, bouclierUtilisable(active), 'porteBouclierPreteSesPa', cat);
       const allie = active && alliesSansBouclier(get().scene, battle, active, cat).find((c) => c.id === allieId);
       if (!active || cout == null || !allie) return;
       payerLaReaction(get, active, cout);

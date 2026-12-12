@@ -9,12 +9,12 @@ import type { Scene } from '../monde/scene';
 import type { BattleState } from '../etat';
 import type { Get } from '../flowTypes';
 import type { ReactionDeBouclier } from '../pendings';
-import { bouclierTenu } from '../../engine/items';
+import { bouclierPorte } from '../../engine/items';
 import { regleDElanJoue, type RegleDElan } from '../../engine/elan';
 import { shieldReactionCost } from '../../engine/combatFeatures/dispatch';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { alliesAuContactParmi } from './surnombre';
-import { campSpend, spendableAdvantage } from './advantagePool';
+import { avantageDuCoup, campSpend, etatDAvantage } from './advantagePool';
 
 /** La poussée de la réaction, en mètres. AA 13 l.84 ; CRB 021 l.592 */
 const METRES_DE_LA_POUSSEE = 2;
@@ -24,26 +24,37 @@ export const casesDeLaPoussee = (scene: Scene | null): number => Math.max(1, Mat
 
 
 /** Le bouclier de la réaction en défense de `defenseur`, `parade` l'arme de sa Parade quand il pare : sous
- *  `porteBouclierApresOpposeGagne`, celui qu'il tient, quel que soit son Test opposé ; sinon l'arme de sa Parade.
- *  AA 13 l.84 ; CRB 021 l.592 ; CRB 036 l.9 */
+ *  `porteBouclierApresOpposeGagne`, celui qu'il porte (`bouclierPorte`), quel que soit son Test opposé ; sinon l'arme de
+ *  sa Parade. AA 13 l.84 ; CRB 021 l.592 ; CRB 036 l.9 */
 export const bouclierDeLaDefense = (defenseur: Combatant, parade: Weapon | undefined, cat: Catalogue): Weapon | undefined =>
-  (regleDElanJoue('porteBouclierApresOpposeGagne', cat) ? bouclierTenu(defenseur) : parade);
+  (regleDElanJoue('porteBouclierApresOpposeGagne', cat) ? bouclierPorte(defenseur) : parade);
 
-/** `c` porte la réaction sous la règle `regle`, bouclier en main. CRB 021 l.592 */
-export const reactionDeBouclierPortee = (c: Combatant, regle: RegleDElan, cat: Catalogue): boolean =>
-  regleDElanJoue(regle, cat) && shieldReactionCost(c, bouclierTenu(c), cat) > 0;
+/** `c` porte la réaction sous la règle `regle`, au bouclier `bouclier` : celui qu'il porte pour la poussée
+ *  (`bouclierPorte`), celui qui lui sert de bouclier pour le prêt de ses PA (`bouclierUtilisable`). CRB 021 l.592 ;
+ *  CRB 087 l.40 */
+export const reactionDeBouclierPortee = (c: Combatant, bouclier: Weapon | undefined, regle: RegleDElan, cat: Catalogue): boolean =>
+  regleDElanJoue(regle, cat) && shieldReactionCost(c, bouclier, cat) > 0;
 
-/** `c` peut-il encore jouer ce Round la réaction portée sous la règle `regle`, son prix se jugeant à la réaction.
- *  CRB 021 l.592 */
-export const reactionDeBouclierOuverte = (c: Combatant, regle: RegleDElan, cat: Catalogue): boolean =>
-  reactionDeBouclierPortee(c, regle, cat) && !c.usedShieldReactionRound;
+/** `c` peut-il encore jouer ce Round la réaction portée au bouclier `bouclier` sous la règle `regle`. CRB 021 l.592 */
+export const reactionDeBouclierOuverte = (c: Combatant, bouclier: Weapon | undefined, regle: RegleDElan, cat: Catalogue): boolean =>
+  reactionDeBouclierPortee(c, bouclier, regle, cat) && !c.usedShieldReactionRound;
 
-/** Le prix de la réaction de `c` sous la règle `regle` quand il peut la payer ce Round : ouverte (`reactionDeBouclierOuverte`)
- *  et payable ; `null` sinon. CRB 021 l.592 */
-export function prixDeLaReaction(battle: BattleState | null, c: Combatant, regle: RegleDElan, cat: Catalogue): number | null {
-  if (!reactionDeBouclierOuverte(c, regle, cat)) return null;
-  const cout = shieldReactionCost(c, bouclierTenu(c), cat);
-  return spendableAdvantage(battle, c) >= cout ? cout : null;
+/** Le prix de la réaction de `c` au bouclier `bouclier` sous la règle `regle` quand il peut la payer ce Round de son
+ *  Avantage `disponible` : ouverte (`reactionDeBouclierOuverte`) et payable ; `null` sinon. CRB 021 l.592 */
+export function prixDeLaReaction(disponible: number, c: Combatant, bouclier: Weapon | undefined, regle: RegleDElan, cat: Catalogue): number | null {
+  if (!reactionDeBouclierOuverte(c, bouclier, regle, cat)) return null;
+  const cout = shieldReactionCost(c, bouclier, cat);
+  return disponible >= cout ? cout : null;
+}
+
+/** La poussée au bouclier de `attaquant` est-elle payable après la touche `res` de `arme` sur `cible`, son gain
+ *  `differe` ou non : son prix (`prixDeLaReaction`) au bouclier qu'il porte (`bouclierPorte`), sur l'Avantage que la
+ *  touche lui laisse (`avantageDuCoup`). CRB 021 l.592 ; CRB 037 l.11 */
+export function pousseeAuBouclierPayable(
+  battle: BattleState | null, attaquant: Combatant, cible: Combatant, arme: Weapon, res: Parameters<typeof avantageDuCoup>[1], differe: boolean, cat: Catalogue,
+): boolean {
+  const apres = avantageDuCoup('touche', res, arme, attaquant, cible, etatDAvantage(battle, attaquant, cible), differe, cat).etat;
+  return prixDeLaReaction(apres.attaquant, attaquant, bouclierPorte(attaquant), 'porteBouclierApresOpposeGagne', cat) !== null;
 }
 
 /** `c` paie sa réaction `cout` : il le perd, et la réaction de ce Round est employée. AA 13 l.84 ; CRB 021 l.592 */
@@ -52,9 +63,9 @@ export function payerLaReaction(get: Get, c: Combatant, cout: number): void {
   c.usedShieldReactionRound = true;
 }
 
-/** Les alliés adjacents de `c` (`alliesAuContactParmi`) qui ne tiennent pas de bouclier. CRB 021 l.592 */
+/** Les alliés adjacents de `c` (`alliesAuContactParmi`) qui ne portent pas de bouclier (`bouclierPorte`). CRB 021 l.592 */
 export const alliesSansBouclier = (scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): Combatant[] =>
-  alliesAuContactParmi(scene, battle.combatants, c, cat).filter((a) => !bouclierTenu(a));
+  alliesAuContactParmi(scene, battle.combatants, c, cat).filter((a) => !bouclierPorte(a));
 
 /** Les réactions qu'offre la défense au bouclier : les Dégâts sous `porteBouclierDegats`, la poussée. AA 13 l.84 ;
  *  CRB 021 l.592 */

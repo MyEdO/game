@@ -166,7 +166,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     { parade: 'bouclier', perdue: false, avantage: 1 },
     { parade: 'lame Protectrice', perdue: true, avantage: 0 },
   ])('Porte-bouclier avec $parade, défense perdue : $perdue, Avantages : $avantage', ({ parade, perdue, avantage }) => {
-    const bouclier = objetDeCampagne({ ...findTrappingById('bouclier')!, id: 'bouclier-du-projet' }, CAT);
+    const bouclier = objetDeCampagne({ id: 'bouclier-du-projet', label: 'Bouclier du projet', categorie: 'melee', subType: { id: 'base' }, shield: true, enc: 1, reach: 'Très courte', damage: { plusBF: true, flat: 2 }, qualities: [{ id: 'protectrice', value: 2 }] }, CAT);
     const lame = objetDeCampagne({ id: 'lame-protectrice-du-projet', qualities: [{ id: 'protectrice', value: 2 }] }, CAT);
     const hero = combattantDeTest({ kind: 'heros', talents: [{ talentId: 'porte-bouclier', times: 2 }] });
     const banc = ouvrirLeBanc({ etat: { party: [hero] } });

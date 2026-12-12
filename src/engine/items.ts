@@ -62,7 +62,7 @@ import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { sourceDeLieux } from '../data/schemas/grammaire/sourcesDeSpecs';
 import { craftEncDelta, prixDeLaFiche } from './qualities/craftEconomy';
-import { hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize, type QualityCarrier } from './qualities/dispatch';
+import { bouclierQuiAFrappe, hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize, type QualityCarrier } from './qualities/dispatch';
 import { rollDice, type RNG } from './dice';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
@@ -374,8 +374,12 @@ export const isShieldTrapping = (id: string | undefined, resolveTrapping: Trappi
 /** LDB 62 l.33-35 */
 export const isShieldItem = (x: { shield?: boolean }): boolean => x.shield === true;
 
-/** Le bouclier que tient `c`. */
-export const bouclierTenu = (c: Pick<Combatant, 'weapons'>): Weapon | undefined => c.weapons.find(isShieldItem);
+/** Le bouclier que porte `c`, même celui dont il vient de frapper. CRB 021 l.592 */
+export const bouclierPorte = (c: Pick<Combatant, 'weapons'>): Weapon | undefined => c.weapons.find(isShieldItem);
+
+/** Le bouclier que porte `c` et qui lui sert de bouclier : hors celui dont il vient de frapper. CRB 087 l.40 */
+export const bouclierUtilisable = (c: Pick<Combatant, 'weapons' | 'bouclierAFrappe'>): Weapon | undefined =>
+  c.weapons.find((w) => isShieldItem(w) && !bouclierQuiAFrappe(c, w));
 
 /** #2967 */
 export type SourceDeForme = Pick<Weapon, 'shape' | 'apparence' | 'natural' | 'trappingId'>;
@@ -1260,7 +1264,7 @@ function requiresCrewedPoste(it: Pick<ItemInstance, 'subType' | 'qualities'>, ca
   return groupeDeSiege(it.subType, cat) || hasQuality(it, 'equipe', cat);
 }
 
-type ChampsDuProfilDObjet = Pick<GabaritDObjet, 'trappingId' | 'qualities' | 'damage' | 'manieAussi'>;
+type ChampsDuProfilDObjet = Pick<GabaritDObjet, 'trappingId' | 'qualities' | 'damage' | 'reach' | 'manieAussi'>;
 
 function maniementDuProfil(
   it: Pick<ChampsDuProfilDObjet, 'manieAussi'>,
@@ -1290,6 +1294,7 @@ export function objetAuProfilEffectif<T extends ChampsDuProfilDObjet>(it: T, cat
   return {
     ...it,
     damage: effectif.damage === brut.damage ? it.damage : effectif.damage ?? undefined,
+    reach: effectif.reach === brut.reach ? it.reach : effectif.reach,
     qualities: effectif.qualities === brut.qualities ? it.qualities : [
       ...effectif.qualities.map(qualityInstance),
       ...qualitesHorsGabarit(it.qualities, brut.qualities),

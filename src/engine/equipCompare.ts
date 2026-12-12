@@ -3,13 +3,13 @@
  * emplacement actuellement équipé par un héros, pour l'accordéon « équiper » du marchand (retour
  * utilisateur : montrer le gain/la perte avant d'équiper). Aucune règle inventée — ne compare que
  * des stats déjà portées par les trappings (Dégâts, Allonge, Portée, Qualités, PA d'armure ;
- * Protection des boucliers via l'Atout « Protectrice N »). Présentation pure → testable hors UI.
+ * Protection des boucliers via la qualité qui leur donne leurs PA). Présentation pure → testable hors UI.
  */
-import type { Combatant, HitLocation, WeaponDamageSpec, QualityInstance } from './types';
+import type { Combatant, HitLocation, WeaponDamageSpec } from './types';
 import { type GabaritDObjet, damageScore, paNette, isShieldItem, isUnarmed, damageString, unarmedWeapon, reachRankOf } from './items';
 import { effectiveRange } from './weaponDamage';
 import { bonusDeForce } from './characteristics';
-import { resolveQualities } from './qualities/dispatch';
+import { qualiteACapacite, resolveQualities } from './qualities/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
@@ -30,8 +30,12 @@ export interface EquipComparison {
 }
 
 const trendOf = (n: number): Trend => (n > 0 ? 'up' : n < 0 ? 'down' : 'same');
-/** Indice de l'Atout « Protectrice N » (PA d'un bouclier en parade, LDB 62 l.296) — lecture structurée. */
-const protectrice = (q: QualityInstance[]): number => q.find((x) => x.id === 'protectrice')?.value ?? 0;
+/** La qualité qui donne ses PA à un bouclier sous `cat` (`parryAP` ou `paDeBouclier`), son Indice et son libellé. LDB 62 l.296 ;
+ *  CRB 087 l.32-40 */
+function protection(w: Parameters<typeof resolveQualities>[0], cat: Catalogue): { indice: number; libelle: string } | undefined {
+  const p = qualiteACapacite(w, 'parryAP', cat) ?? qualiteACapacite(w, 'paDeBouclier', cat);
+  return p && { indice: p.indice, libelle: qualityRefLabel(p.qualite.instance, cat) };
+}
 
 export function compareEquip(
   item: GabaritDObjet, hero: Combatant, cat: Catalogue = catalogueDuProcessus(),
@@ -43,12 +47,12 @@ export function compareEquip(
 
   if (isShieldItem(item)) {
     const cur = wielded.find((w) => isShieldItem(w));
-    const cp = protectrice(cur?.qualities ?? []);
-    const np = protectrice(item.qualities);
+    const cp = cur && protection(cur, cat);
+    const np = protection(item, cat);
     return {
       slot: 'shield',
       currentName: cur?.label ?? null,
-      rows: [{ label: 'Protection', current: cp ? `Protectrice ${cp}` : '—', next: np ? `Protectrice ${np}` : '—', trend: trendOf(np - cp) }],
+      rows: [{ label: 'Protection', current: cp?.libelle ?? '—', next: np?.libelle ?? '—', trend: trendOf((np?.indice ?? 0) - (cp?.indice ?? 0)) }],
     };
   }
 

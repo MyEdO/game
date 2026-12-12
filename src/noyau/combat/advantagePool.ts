@@ -109,7 +109,9 @@ export interface AvantageDuCoup { faits: FaitDAvantage[]; etat: EtatDAvantage; r
  */
 export function avantageDuCoup(
   phase: 'touche' | 'apresCoup',
-  res: Pick<AttackResult, 'advantageTo' | 'hit' | 'woundsLost' | 'parryWeapon' | 'attackerDetail' | 'defenderDetail'>, arme: Weapon,
+  res: Pick<AttackResult, 'advantageTo' | 'hit' | 'woundsLost' | 'parryWeapon'>
+    & { attackerDetail?: { success: boolean }; defenderDetail?: { success: boolean } },
+  arme: Weapon,
   attaquant: Combatant, cible: Combatant, etat: EtatDAvantage, differe: boolean, cat: Catalogue,
 ): AvantageDuCoup {
   const e: EtatDAvantage = { ...etat, reserve: etat.reserve && { ...etat.reserve } };

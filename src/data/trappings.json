@@ -384,7 +384,41 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.64 ; CRB 087 l.40 ; CRB 086 l.63"
+        },
+        "qualities": [
+          {
+            "id": "protectrice",
+            "value": 2
+          },
+          {
+            "id": "desequilibree"
+          },
+          {
+            "id": "inoffensive"
+          }
+        ],
+        "damage": {
+          "plusBF": true,
+          "flat": 1
+        },
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        },
+        "reach": "Personnelle"
+      }
+    ]
   },
   {
     "id": "bouclier-grand",
@@ -430,7 +464,41 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.65 ; CRB 087 l.40 ; CRB 086 l.63"
+        },
+        "qualities": [
+          {
+            "id": "protectrice",
+            "value": 3
+          },
+          {
+            "id": "desequilibree"
+          },
+          {
+            "id": "inoffensive"
+          }
+        ],
+        "damage": {
+          "plusBF": true,
+          "flat": 1
+        },
+        "price": {
+          "gold": 3,
+          "silver": 0,
+          "brass": 0
+        },
+        "reach": "Personnelle"
+      }
+    ]
   },
   {
     "id": "bouclier-targe",
@@ -493,15 +561,17 @@
             "value": 1
           },
           {
-            "id": "defensive"
+            "id": "parade"
           },
           {
             "id": "inoffensive"
-          },
-          {
-            "id": "parade"
           }
-        ]
+        ],
+        "price": {
+          "gold": 1,
+          "silver": 0,
+          "brass": 0
+        }
       }
     ]
   },
