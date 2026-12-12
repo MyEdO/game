@@ -62,7 +62,7 @@ describe('fenêtre de Défense — Porte-Bouclier (AA 13 l.84)', () => {
     ouvrirLaDefense(2);
     const f = fenetreDeDefense(g())!;
     expect(f.porteBouclier, 'la parade au bouclier ouvre la réaction').not.toBeNull();
-    expect(f.porteBouclier!.libelle).toBe(t('defense.porteBouclier', { cout: 2 }));
+    expect(f.porteBouclier!.libelle).toBe('Porte-bouclier (2 Av.)');
     expect(refus()).toEqual({ null: null, degats: null, repousser: null });
   });
 

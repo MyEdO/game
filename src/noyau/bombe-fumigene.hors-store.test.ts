@@ -30,7 +30,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 const catalogue = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
 const cat = () => banc.getState().catalogue;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); seedBattleRng(20261115); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); seedBattleRng(20261115); porteursDuDe = []; });
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -61,7 +61,13 @@ const acteurs = () => [bataille().combatants[0], bataille().combatants[1]] as co
 
 /** Le dé de durée de la zone, posé à la porte comme le geste « Dés fixés » d'un joueur (#1508). */
 const DUREE_POSEE = 4;
-const poseLaDuree: PoseDe = (etape) => (etape.kind === 'operationsDe' ? DUREE_POSEE : undefined);
+/** Les porteurs des dés de durée posés. */
+let porteursDuDe: (string | undefined)[] = [];
+const poseLaDuree: PoseDe = (etape) => {
+  if (etape.kind !== 'operationsDe') return undefined;
+  porteursDuDe.push(etape.actorId);
+  return DUREE_POSEE;
+};
 
 /** Lance `w` sur la cible : touche par le Test de Projectiles résolu (`resolveRanged`, dé à 01), ou raté ; la séquence
  *  ouverte (dé de durée) se joue jusqu'au bout. */
@@ -105,6 +111,11 @@ describe('Fumigène — le nuage naît du jet (#4202)', () => {
     expect(losClear(banc.getState().scene!, { x: 2, y: 7 }, { x: 12, y: 7 }, smokeOf(bataille()))).toBe(false);
   });
 
+  it('le dé de durée du nuage est présenté au lanceur, qui le pose (#1508)', () => {
+    lancer(arme('bombe-fumigene'), true);
+    expect([porteursDuDe, bataille().zones?.[0]?.rounds]).toEqual([['h1'], DUREE_POSEE]);
+  });
+
   it('raté : le nuage se pose au point d’arrivée de la Dispersion', () => {
     const { zones } = lancer(arme('bombe-fumigene'), false);
     const zs = bataille().zones ?? [];
@@ -113,7 +124,7 @@ describe('Fumigène — le nuage naît du jet (#4202)', () => {
     const centre = zones[0].centre;
     expect(centre).not.toEqual({ x: 8, y: 7 });
     expect(zs[0].tiles).toContainEqual({ x: centre.x, y: centre.y });
-    // Le dé de durée s'ouvre à la porte sous la Dispersion, à la cible PNJ, qui le jette d'office.
+    // Le dé de durée s'ouvre à la porte sous la Dispersion, au lanceur.
     expect(zs[0].rounds).toBeGreaterThanOrEqual(1);
     expect(zs[0].rounds).toBeLessThanOrEqual(10);
   });

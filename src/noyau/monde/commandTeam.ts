@@ -9,6 +9,7 @@
  * enterrée. Mesurée par le MÊME mécanisme d'aura que les Traits (Chebyshev × échelle de la scène, cf.
  * `noyau/monde/auras.ts`).
  */
+import { campOf } from '../../engine/relations';
 import { combatValue, type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { hasCommandTeam } from '../../engine/combatFeatures/dispatch';
@@ -43,7 +44,7 @@ export function servesTeamWeapon(c: Combatant): boolean {
  *  SOURCE UNIQUE de l'éligibilité d'un commandement en combat. AA 13 l.29-35 ; CRB 037 l.29 ; #6163 (Q5). PURE. */
 export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): Combatant[] {
   if (!chef.pos) return [];
-  return combatants.filter((c) => c.id !== chef.id && c.kind === chef.kind && !isOutOfAction(c) && withinVoice(scene, chef, c));
+  return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isOutOfAction(c) && withinVoice(scene, chef, c));
 }
 
 /** Chefs de pièce QUE `commander` peut diriger MAINTENANT : un allié à portée de voix (`alliesAPorteeDeVoix`) servant une

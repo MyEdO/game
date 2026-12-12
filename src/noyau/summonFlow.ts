@@ -20,6 +20,7 @@ import { Scene } from './monde/scene';
 import { occupied, tientDebout } from './monde/combatGeometry';
 import { footprintN, footprintTiles } from './monde/footprint';
 import { inBattleId } from './monde/combatants';
+import { sortirDeLOrdre } from './combatFlow';
 import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
 import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
@@ -144,10 +145,11 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
 /**
  * Dissipe les invocations expirées au franchissement de Round : durée écoulée (`round` a dépassé
  * `expiresAtRound`) OU lanceur hors de combat (`despawnIfSummonerDown`). Chacune sort de la rencontre
- * (`sortirDeLaRencontre`, raison `finDInvocation`), puis quitte la bataille (combattants ET ordre) ; rend leurs faits.
- * LDB 46 l.93 ; LDB 47 l.29 ; LDB 50 l.43, l.94, l.106 ; LDB 43 l.234
+ * (`sortirDeLaRencontre`, raison `finDInvocation`), puis quitte la bataille (combattants, et ordre par `sortirDeLOrdre`) ;
+ * rend leurs faits. LDB 46 l.93 ; LDB 47 l.29 ; LDB 50 l.43, l.94, l.106 ; LDB 43 l.234
  */
-export function purgeExpiredSummons(battle: BattleState, round: number, cat: Catalogue): EntreeDuJournal[] {
+export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, round: number): EntreeDuJournal[] {
+  const cat = get().catalogue;
   const gone = battle.combatants.filter((c) => {
     if (!c.summon) return false;
     if (c.summon.expiresAtRound != null && round >= c.summon.expiresAtRound) return true;
@@ -162,7 +164,6 @@ export function purgeExpiredSummons(battle: BattleState, round: number, cat: Cat
   for (const c of gone) sortirDeLaRencontre(c, 'finDInvocation', null, a, cat);
   const goneIds = new Set(gone.map((c) => c.id));
   battle.combatants = battle.combatants.filter((c) => !goneIds.has(c.id));
-  battle.order = battle.order.filter((id) => !goneIds.has(id));
-  if (battle.baseOrder) battle.baseOrder = battle.baseOrder.filter((id) => !goneIds.has(id));
+  sortirDeLOrdre(get, set, battle, goneIds);
   return a;
 }

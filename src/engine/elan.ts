@@ -2,10 +2,14 @@
  * L'ÉLAN d'un combattant (`Combatant.advantage`) : sa seule porte. LDB 14 l.193-219 ; AA 11.
  */
 import type { Combatant } from './types';
+import type { FaitDAvantage } from './faits';
+import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from './characteristics';
 import type { Coeur } from './modeleDeProgression';
+import { t, type MsgKey } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 
 declare const MARQUE_ELAN: unique symbol;
 
@@ -79,6 +83,57 @@ export type RegleDElan = keyof typeof REGLES_DE_L_ELAN;
 /** La règle `r` joue-t-elle sous le cœur de la partie de `cat`. */
 export const regleDElanJoue = (r: RegleDElan, cat: Catalogue): boolean =>
   (REGLES_DE_L_ELAN[r] as readonly Coeur[]).includes(coeurDeLaPartie(cat));
+
+/** L'unité de l'élan, par cœur : l'Avantage, ou le Momentum. LDB 14 l.193 ; CRB 037 l.11 */
+export type UniteDElan = 'avantage' | 'momentum';
+const UNITE_DU_COEUR = { '4e': 'avantage', '5e': 'momentum' } as const satisfies Record<Coeur, UniteDElan>;
+
+/** L'unité de l'élan sous le cœur de la partie de `cat`. */
+export const uniteDElan = (cat: Catalogue): UniteDElan => UNITE_DU_COEUR[coeurDeLaPartie(cat)];
+
+/** Le fait d'élan de `c` : `valeur` signée, `total` après le fait, dans l'unité du cœur de `cat`. */
+export const faitDElan = (c: Combatant, valeur: number, total: number, cat: Catalogue, complete?: true): FaitDAvantage =>
+  ({ genre: 'avantage', cible: c.id, camp: campOf(c), unite: uniteDElan(cat), valeur, total, ...(complete ? { complete } : {}) });
+
+/** Les libellés qui nomment l'élan, par unité. */
+const LIBELLES_DE_L_ELAN = {
+  nom: { avantage: 'ecran.avantage', momentum: 'ecran.momentum' },
+  cout: { avantage: 'elan.cout.avantage', momentum: 'elan.cout.momentum' },
+  coutEnToutesLettres: { avantage: 'elan.coutEnToutesLettres.avantage', momentum: 'elan.cout.momentum' },
+  enTeteDeCout: { avantage: 'codex.fiche.coutAv', momentum: 'codex.fiche.coutMomentum' },
+  manque: { avantage: 'opt.avantageInsuffisant', momentum: 'opt.momentumInsuffisant' },
+  manqueALaDefense: { avantage: 'defense.refus.avantages', momentum: 'defense.refus.momentum' },
+  auPlafond: { avantage: 'agate.advantageCapped', momentum: 'agate.momentumCapped' },
+  depense: { avantage: 'codex.op.depenseDAvantage', momentum: 'codex.op.depenseDeMomentum' },
+  depenseTotale: { avantage: 'codex.op.depenseDAvantage.tout', momentum: 'codex.op.depenseDeMomentum.tout' },
+  gain: { avantage: 'codex.op.gainDAvantage', momentum: 'codex.op.gainDeMomentum' },
+  plancher: { avantage: 'codex.op.avantagePlancher', momentum: 'codex.op.momentumPlancher' },
+  subi: { avantage: 'codex.op.avantageSubi', momentum: 'codex.op.momentumSubi' },
+  ecartEngage: { avantage: 'codex.c.engagedAdvantageGap', momentum: 'codex.c.engagedMomentumGap' },
+  avanceEngagee: { avantage: 'codex.c.engagedAdvantageLead', momentum: 'codex.c.engagedMomentumLead' },
+  formuleEcartEngage: { avantage: 'codex.f.engagedAdvantageGap', momentum: 'codex.f.engagedMomentumGap' },
+  fragmentDeGain: { avantage: 'elan.gain.avantage', momentum: 'elan.gain.momentum' },
+  testDeCompetence: { avantage: 'cs.skillAdvantageTest', momentum: 'cs.skillMomentumTest' },
+  sacrifice: { avantage: 'cs.disengageSacrifice', momentum: 'cs.disengageSacrificeMomentum' },
+  faitGain: { avantage: 'op.gainDAvantage', momentum: 'op.gainDeMomentum' },
+  faitComplete: { avantage: 'op.avantageComplete', momentum: 'op.momentumComplete' },
+  faitPerdu: { avantage: 'op.avantagePerdu', momentum: 'op.momentumPerdu' },
+  faitToutPerdu: { avantage: 'op.avantageDepense', momentum: 'op.momentumDepense' },
+} as const satisfies Record<string, Record<UniteDElan, MsgKey>>;
+
+/** Une sorte de libellé de l'élan (`LIBELLES_DE_L_ELAN`). */
+export type SorteDeLibelleDElan = keyof typeof LIBELLES_DE_L_ELAN;
+
+/** Le libellé `sorte` de l'élan dans l'unité `unite`, que porte la donnée reçue (un fait, une issue, une projection). */
+export const libelleDeLUnite = (sorte: SorteDeLibelleDElan, params: Parameters<typeof t>[1], unite: UniteDElan): PlayerText =>
+  t(LIBELLES_DE_L_ELAN[sorte][unite], params);
+
+/** Le libellé `sorte` de l'élan sous le cœur de la partie de `cat`. */
+export const libelleDElan = (sorte: SorteDeLibelleDElan, params: Parameters<typeof t>[1], cat: Catalogue): PlayerText =>
+  libelleDeLUnite(sorte, params, uniteDElan(cat));
+
+/** Le gain que dit le fait `f` (« +1 Avantage »), dans son unité. */
+export const fragmentDuGain = (f: FaitDAvantage): PlayerText => libelleDeLUnite('fragmentDeGain', { n: f.valeur }, f.unite);
 
 /** Le plafond de l'élan sans règle de plafond offerte. CRB 037 l.11 */
 const PLAFOND_SANS_REGLE = 1;

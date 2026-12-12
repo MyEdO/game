@@ -1,3 +1,4 @@
+import { tientLeTour } from '../monde/combatants';
 import { describe, expect, it } from 'vitest';
 import { structureImmune } from '../../engine/structures';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -61,7 +62,7 @@ function ouvrirLeSiege(auContact = false) {
 function jouerLeTour(banc: Banc, chefId: string): void {
   runEnemyAI(banc.getState, banc.setState, chefId);
   const tourTermine = ({ battle }: { battle?: BattleState | null }) =>
-    !battle || !!battle.over || battle.order[battle.turn] !== chefId;
+    !battle || !!battle.over || !tientLeTour(battle, chefId);
   banc.jusquA(tourTermine);
   expect(tourTermine(banc.getState())).toBe(true);
 }

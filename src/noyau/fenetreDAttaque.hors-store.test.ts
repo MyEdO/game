@@ -7,12 +7,14 @@ import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, fenetreDAttaque, LOCALISATIONS_DE_COUP, type EntreesDeLaPartie, type FenetreDAttaque, type Partie } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { catalogueDuBanc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { montantAffiche } from '../engine/types';
 import { t } from '../i18n';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Combatant } from '../engine/types';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 const ENTREES: EntreesDeLaPartie = { graine: 7, catalogue: CATALOGUE, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
@@ -119,6 +121,35 @@ it('la Localisation visée dit le montant de sa rangée sous le cœur de la part
     const cinquieme = composer(bibliothequeDe(CATALOGUE), { ...CATALOGUE.composition, coeur: '5e' });
     expect([tete(CATALOGUE), tete(cinquieme)]).toEqual([`Tête (${montant(CATALOGUE)})`, `Tête (${montant(cinquieme)})`]);
     expect(montant(cinquieme)).toBe(t('difficulty.montantDR', { mod: '−2' }));
+  } finally {
+    partie.fermer();
+  }
+});
+
+it.each<[string, Catalogue, boolean, { id: string; unite?: string; n?: number }]>([
+  ['au cœur 4e, la Parade gagnée donne l’Avantage', catalogueDuBanc(), true, { id: 'rateEtAvantage', unite: 'avantage', n: 1 }],
+  ['au cœur 5e, la Parade gagnée donne le Momentum', catalogueDuJeu5e(), true, { id: 'rateEtAvantage', unite: 'momentum', n: 1 }],
+  ['au cœur 5e, l’Esquive gagnée ne donne rien', catalogueDuJeu5e(), false, { id: 'manque' }],
+])('l’issue du coup manqué dit le gain de la cible d’après ses faits, %s (LDB 13 l.123 ; CRB 037 l.11)', (_nom, catalogue, parade, attendue) => {
+  const entrees: EntreesDeLaPartie = { ...ENTREES, catalogue };
+  const ouverture = creerPartie(etatInitialDuJeu(), entrees);
+  ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+  ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
+  const garde = ouverture.etat();
+  ouverture.fermer();
+  const { E, patch } = auContact(garde);
+  const etat = { ...garde, ...patch };
+  // Sans arme et formé à l'Esquive, l'adversaire esquive.
+  const esquiveur = (c: Combatant): Combatant => ({ ...c, weapons: [], skills: [...(c.skills ?? []), { id: 'esquive', advances: 30, characteristic: 'agilite' as const }] });
+  const battle = parade ? etat.battle! : { ...etat.battle!, combatants: etat.battle!.combatants.map((c) => (c.id === E.id ? esquiveur(c) : c)) };
+  const partie = creerPartie({ ...etat, battle }, entrees);
+  try {
+    partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
+    partie.envoyer({ type: 'jetLancer', args: ['attaque'] });
+    partie.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 95] });
+    const f = vue(partie);
+    expect(partie.etat().pendingAttack!.result!.defenderDetail?.mode, 'fixture : la défense de la cible').toBe(parade ? 'parade' : 'esquive');
+    expect(f.issue!.coup.issue).toEqual({ ...attendue, attaquant: expect.any(String), cible: expect.any(String) });
   } finally {
     partie.fermer();
   }

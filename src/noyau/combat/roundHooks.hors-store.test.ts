@@ -168,7 +168,7 @@ describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
     runCombatHooks('onRoundEnd', { ...ctx([cible, ...adversaires]), sink: (e) => { recu.push(e); } });
     const pertes = recu.filter((e) => e.sorte === 'fait' && e.fait.genre === 'avantage');
     expect(pertes).toEqual([{
-      sorte: 'fait', fait: { genre: 'avantage', cible: 'c', camp: 'groupe', valeur: -1, total: 1 }, nom: 'Cible',
+      sorte: 'fait', fait: { genre: 'avantage', unite: 'avantage', cible: 'c', camp: 'groupe', valeur: -1, total: 1 }, nom: 'Cible',
       source: { entite: { kind: 'regle', id: 'superiorite-numerique' } },
     }]);
   });

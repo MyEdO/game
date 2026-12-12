@@ -65,6 +65,7 @@ import {
   type SourceDuFait,
   CATEGORY_BY_SOURCE_KIND,
   RAISON_DU_REFUS,
+  libelleDeLUnite,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 
@@ -378,13 +379,14 @@ function texteDuCoup(e: EntreeDuCoup): string {
   return [teteDuCoup(e), ...(e.incidents ?? []).map((i) => texteDeLIncident(i, e.issue.attaquant, cible))].join(' ');
 }
 
-const ISSUE_SANS_TOUCHE = { manque: 'touche.manque', rateEtAvantage: 'touche.rateEtAvantage', echangeNeutre: 'touche.echangeNeutre' } as const satisfies Record<string, MsgKey>;
+const ISSUE_SANS_TOUCHE = { manque: 'touche.manque', echangeNeutre: 'touche.echangeNeutre' } as const satisfies Record<string, MsgKey>;
 
 function teteDuCoup(e: EntreeDuCoup): string {
   if ('chiffres' in e) return phraseDeTouche(e.issue, e.chiffres, e.sansPrise, !!e.incidents?.some((i) => i.id === 'martyr'));
   const i = e.issue;
   switch (i.id) {
-    case 'manque': case 'rateEtAvantage': case 'echangeNeutre': return t(ISSUE_SANS_TOUCHE[i.id], { attaquant: i.attaquant, cible: i.cible });
+    case 'manque': case 'echangeNeutre': return t(ISSUE_SANS_TOUCHE[i.id], { attaquant: i.attaquant, cible: i.cible });
+    case 'rateEtAvantage': return t('touche.rateEtAvantage', { attaquant: i.attaquant, cible: i.cible, gain: libelleDeLUnite('fragmentDeGain', { n: i.n }, i.unite) });
     case 'horsDePortee': return t('touche.horsDePortee', { attaquant: i.attaquant });
     // LDB 62 l.272
     case 'repoussement': return t('cf.repoussement', { name: i.attaquant, foe: i.cible, meters: i.metres, bloque: i.bloque ? t('cf.repoussementBloque') : '' });
@@ -678,8 +680,8 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
   switch (f.genre) {
     case 'blessures': return texteDesBlessures(f, name);
     case 'avantage':
-      if (f.valeur < 0) return f.total === 0 ? t('op.avantageDepense', { name }) : t('op.avantagePerdu', { name, n: -f.valeur, s: pluriel(-f.valeur), total: f.total });
-      return f.complete ? t('op.avantageComplete', { name, n: f.total }) : t('op.gainDAvantage', { name, n: f.valeur, s: pluriel(f.valeur) });
+      if (f.valeur < 0) return f.total === 0 ? libelleDeLUnite('faitToutPerdu', { name }, f.unite) : libelleDeLUnite('faitPerdu', { name, n: -f.valeur, s: pluriel(-f.valeur), total: f.total }, f.unite);
+      return f.complete ? libelleDeLUnite('faitComplete', { name, n: f.total }, f.unite) : libelleDeLUnite('faitGain', { name, n: f.valeur, s: pluriel(f.valeur) }, f.unite);
     case 'etat': return texteDEtat(f, name, source);
     case 'corruption':
       if ('contre' in f) return t('journal.corruption.ecartee', { name });

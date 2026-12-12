@@ -51,7 +51,7 @@ import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { spellOps, spellOpsVisees, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from './monde/aiSpellValue';
-import type { Relation } from '../engine/relations';
+import { campOf, type Relation } from '../engine/relations';
 import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
@@ -278,7 +278,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { re
 /** Mode BORDÉE (navire) : le bord qui porte est dérivé de la cible (`targetArc`) ; réticule si une pièce
  *  du bord porte ET la cible est à portée (`batteryBlock`, même mesure qu'au commit). */
 function batteryAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
-  if (target.kind === active.kind || isOutOfAction(target, catalogueDu(get()))) return { kind: 'none' };
+  if (campOf(target) === campOf(active) || isOutOfAction(target, catalogueDu(get()))) return { kind: 'none' };
   const block = batteryBlock(get, active, target);
   if (block) return { kind: 'invalid', reason: block.reason };
   const side = targetArc(capEnCombat(get(), active.id) ?? 'N', active.pos!, target.pos!);
@@ -297,8 +297,8 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   // Côté ciblable dérivé de l'EFFET du sort (spellAffinity), non du seul flag Projectile : un sort
   // offensif non-Projectile (Choc, Sommeil…) se cible sur l'ennemi, comme le tir.
   const aff = spellAffinity(spell, cat);
-  const enemyOk = target.kind !== active.kind && !isOutOfAction(target, cat);
-  const allyOk = target.kind === active.kind && !target.dead && !target.outOfRencontre;
+  const enemyOk = campOf(target) !== campOf(active) && !isOutOfAction(target, cat);
+  const allyOk = campOf(target) === campOf(active) && !target.dead && !target.outOfRencontre;
   if (!(aff === 'ennemi' ? enemyOk : aff === 'allie' ? allyOk : enemyOk || allyOk))
     return { kind: 'none' };
   // Portée puis Ligne de Vue : la MÊME mesure que le clic et que `castSpell` (`castTargetBlock`) — une
@@ -436,7 +436,7 @@ function planDuGeste(get: Get, active: Combatant, target: Combatant, option: Att
 /** `target` est-il une cible d'attaque de `active` : le camp ADVERSE (camp relatif ; soin et sort ont leurs modes), ou un
  *  combattant que vise sa pulsion d'attaque (`ciblesDePulsion`). LDB 21 l.21 ; #3045 */
 function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant, cat: Catalogue): boolean {
-  return target.kind !== active.kind || ciblesDePulsion(active, battle.combatants, cat).some((c) => c.id === target.id);
+  return campOf(target) !== campOf(active) || ciblesDePulsion(active, battle.combatants, cat).some((c) => c.id === target.id);
 }
 
 function attackAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {

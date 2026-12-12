@@ -1,3 +1,4 @@
+import { tientLeTour } from './monde/combatants';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
@@ -540,14 +541,14 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
   }
   const ennemiAuTalent = (): Combatant => { const e = mkFoe('e', 5); e.pos = { x: 5, y: 5 }; return e; };
   const herosAuto = (id: string, pos: { x: number; y: number }): Combatant => mkHero({ id, pos, aiControlled: true, weapons: [W(`${id}-m`, 'main')] });
-  const aLaMain = (id: string) => g().battle!.order[g().battle!.turn] === id;
+  const aLaMain = (id: string) => tientLeTour(g().battle, id);
   /** Poursuit le tour du porteur, étape par étape, jusqu'à ce qu'il rende la main ou qu'une fenêtre de défense la
    *  tienne. */
   const poursuivre = (id: string) => {
     for (let i = 0; i < 100 && aLaMain(id) && !g().pendingDefense; i++) {
       const avant = g();
       if (avant.pendingCascade) draineCascade(g, 1);
-      else if (!banc.jusquA((s) => !!s.pendingCascade || s.battle!.order[s.battle!.turn] !== id, 50)) break;
+      else if (!banc.jusquA((s) => !!s.pendingCascade || !tientLeTour(s.battle, id), 50)) break;
       if (g() === avant && !banc.jusquALaProchaine()) break; // l'étape d'un héros en Auto-combat se joue au tick de la cadence
     }
   };

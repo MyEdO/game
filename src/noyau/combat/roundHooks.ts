@@ -41,7 +41,7 @@ import { surnombreSubi } from './surnombre';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { elanDe, perdreLElan } from '../../engine/elan';
+import { elanDe, faitDElan, perdreLElan } from '../../engine/elan';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import type { Combatant } from '../../engine/types';
@@ -55,7 +55,6 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
-import { campOf } from '../../engine/relations';
 
 /** Test de prolongation d'un effet à Durée « + » (LDB 47 l.311) : SOURCE UNIQUE du jet PNJ inline, de
  *  l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`). */
@@ -337,7 +336,7 @@ export const TABLES = {
           if (!surnombre) continue;
           const avant = elanDe(c);
           perdreLElan(c, 1, 'surnombre', catalogue);
-          sink(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: elanDe(c) - avant, total: elanDe(c) }, { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
+          sink(entreeDeFait(c, faitDElan(c, elanDe(c) - avant, elanDe(c), catalogue), { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
         }
       },
     },
@@ -417,7 +416,7 @@ export const TABLES = {
       id: 'purge-expired-summons', // invocations à durée écoulée OU lanceur tombé ; round = battle.round+1 (set après le dispatch)
       phase: 'onRoundEnd',
       order: 79.5,
-      run: ({ get, battle, sink }) => { purgeExpiredSummons(battle, battle.round + 1, get().catalogue).forEach((e) => sink(e)); },
+      run: ({ get, set, battle, sink }) => { purgeExpiredSummons(get, set, battle, battle.round + 1).forEach((e) => sink(e)); },
     },
     {
       id: 'se-fatiguer',

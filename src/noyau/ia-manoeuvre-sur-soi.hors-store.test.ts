@@ -3,6 +3,7 @@
  * `manoeuvrerSurSoi`, sous le pilote IA ; elle n'est décidée que si la barre du joueur l'offre ouverte (`manoeuvre-sur-soi`).
  * Fixtures déclarées au seam des datasets : une forme `forme-de-test` octroyée par le trait `trait-de-forme-de-test`.
  */
+import { tientLeTour } from './monde/combatants';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -54,7 +55,7 @@ describe('IA — la manœuvre sur soi par le verbe du joueur (#5042)', () => {
     const appels: string[] = [];
     banc.setState({ manoeuvrerSurSoi: (id) => { appels.push(id); verbe(id); } });
     let acted = false;
-    const fin = banc.subscribe((etat) => { if (etat.battle?.order[etat.battle.turn] === E.id && etat.battle.acted) acted = true; });
+    const fin = banc.subscribe((etat) => { if (tientLeTour(etat.battle, E.id) && etat.battle.acted) acted = true; });
     try { jouerLeTourDeLIA(banc, H.id, E.id); } finally { fin(); }
     expect(appels, 'le geste du joueur est joué').toEqual(['manoeuvre-de-test']);
     expect(enForme(reluDans(g, E))).toBe(true);

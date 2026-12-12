@@ -38,6 +38,7 @@ import type {
 } from '../engine/types';
 import { CHAR_LABELS, sommeDesModificateursDR } from '../engine/types';
 import type { Status } from '../engine/money';
+import type { UniteDElan } from '../engine/elan';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
@@ -153,6 +154,8 @@ export interface DetailDeBlessures {
 export interface DetailDAvantage {
   /** Avantage après le fait. */
   total: number;
+  /** L'unité de l'élan : `avantage` au cœur 4e, `momentum` au cœur 5e. */
+  unite: UniteDElan;
   /** Porté à `total` plutôt qu'incrémenté. */
   complete?: true;
 }

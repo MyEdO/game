@@ -5,9 +5,9 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { initialNet, type BattleState } from './etat';
 import { openAttackCascade } from './combatFlow';
 import { seedBattleRng } from './battleRng';
@@ -84,4 +84,29 @@ it('annonce la réaction sociale choisie sous le même catalogue que ses options
   expect(privee?.reaction?.options).toContainEqual(expect.objectContaining({ valeur: 'social', libelle: 'Menace du témoin' }));
   expect(lire(CATALOGUE)?.test).toBe('Intimidation');
   expect(lire(autre)?.test).toBe(privee?.test);
+});
+
+it.each<[string, Catalogue, DefenseMode, { id: string; unite?: string; n?: number }]>([
+  ['au cœur 4e, l’Esquive gagnée donne l’Avantage', CATALOGUE, 'esquive', { id: 'rateEtAvantage', unite: 'avantage', n: 1 }],
+  ['au cœur 5e, la Parade gagnée donne le Momentum', catalogueDuJeu5e(), 'parade', { id: 'rateEtAvantage', unite: 'momentum', n: 1 }],
+  ['au cœur 5e, l’Esquive gagnée ne donne rien', catalogueDuJeu5e(), 'esquive', { id: 'manque' }],
+])('l’issue du coup manqué dit le gain du défenseur d’après ses faits, %s (LDB 13 l.123 ; CRB 037 l.11)', (_nom, catalogue, mode, attendue) => {
+  banc.recomposer(catalogue);
+  seedBattleRng(7);
+  const ennemi = mk('e', 'ennemi', { x: 1, y: 0 }, [epee]);
+  const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee]);
+  const battle = {
+    combatants: [ennemi, heros], order: [ennemi.id, heros.id], baseOrder: [ennemi.id, heros.id],
+    turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
+    movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+  } as unknown as BattleState;
+  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
+  openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, 'Attaque', 'action/attaquer');
+  g().jetLancer('attaque');
+  g().jetImposerLeResultat('attaque', 80);
+  g().jetValider('attaque');
+  g().jetRegler('defense', 'reaction', mode);
+  g().jetLancer('defense');
+  g().jetImposerLeResultat('defense', 10);
+  expect(fenetreDeDefense(g())!.issue!.coup.issue).toEqual({ ...attendue, attaquant: 'e', cible: 'h' });
 });

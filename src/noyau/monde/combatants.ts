@@ -99,6 +99,10 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
   return id == null ? undefined : battle?.combatants.find((c) => c.id === id);
 }
 
+/** Le combattant `id` tient-il le Turn courant de `battle` ? */
+export const tientLeTour = (battle: Pick<BattleState, 'order' | 'turn'> | null | undefined, id: string | null | undefined): battle is BattleState =>
+  !!battle && battle.order[battle.turn] === id;
+
 /** Chaque combattant une fois par id : sa copie de bataille d'abord, puis les porteurs de `hors` hors de la bataille. */
 export function avecLaBataille(s: Pick<Jeu, 'battle'>, hors: readonly Combatant[]): Combatant[] {
   const enBataille = s.battle?.combatants ?? [];

@@ -124,7 +124,7 @@ import {
   recevoirEnMainLibre,
   armeNaturelleAccordee,
   estUneVraieArme,
-  objetDeLaTenue,
+  fixeeALaMain,
   ganteletRetient,
   objetDeSlot,
   objetTenu,
@@ -136,7 +136,6 @@ import {
   type TrappingResolver,
 } from './items';
 import { bourseBrass, setBourseBrass } from './bourse';
-import { itemCapability } from './capabilities';
 import { isWeaponActive } from './weaponLoad';
 import { effectivePsychTraits, isFrenzyCapable, isPsychAfflictionActive, suppressPsychTraits, type CibleEnVue, type PsychAffliction } from './psychology';
 import { cibleDeRef, estCibleType, identiteDeCiblage } from './psych/ciblage';
@@ -147,7 +146,7 @@ import { polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, type Duration } from './duration';
 import { suspendSource } from './suspension';
 import { deitySkills, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
-import { completerLElan, elanApresGain, elanApresPerte, elanDe, gagnerLElan, perdreLElan, type Elan } from './elan';
+import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagnerLElan, perdreLElan, type Elan } from './elan';
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
 // dispatché par `noyau/triggeredEffects` (pas ici).
@@ -1365,7 +1364,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (ctx.onGainAdvantage) ctx.onGainAdvantage(target, n);
         else gagnerLElan(target, n, 'contenu', cat);
         const gagne = elanDe(target) - avant;
-        if (gagne > 0) emettre(target, { genre: 'avantage', ...sur(target), valeur: gagne, total: elanDe(target) });
+        if (gagne > 0) emettre(target, faitDElan(target, gagne, elanDe(target), cat));
         break;
       }
       case 'topUpAdvantage': {
@@ -1374,7 +1373,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const avant = elanDe(target);
         completerLElan(target, want, cat);
         const gagne = elanDe(target) - avant;
-        if (gagne > 0) emettre(target, { genre: 'avantage', ...sur(target), valeur: gagne, total: elanDe(target), complete: true });
+        if (gagne > 0) emettre(target, faitDElan(target, gagne, elanDe(target), cat, true));
         // Clause AA Redoutable (MDG 16 l.13) : l'op S'EXÉCUTE ⇒ le garde-fou de la donnée (empetre/
         // inconscient/surpris, dans le nœud `if` englobant) est déjà franchi — l'Indice PLEIN part EN
         // PLUS pour la réserve adverse, indépendamment de si l'élan de `target` avait déjà atteint `want`.
@@ -1449,7 +1448,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           for (const f of faitsDesPoses(target, [id], () => poserEtatAAuteur(target, id, v, auteur, { ...poseDeLOp, lockedUntil: o.lockedUntil, unlockBy: o.unlockBy }, o.finDeRencontre ? { finDeRencontre: true } : undefined, cat))) // verrous : prédicat d'état / acte de soin (LDB 18)
             emettre(target, { ...f, ...(o.finDeRencontre ? { duree: { rencontre: true } } : {}) });
         }
-        if (avantageAvant > 0 && !elanDe(target)) emettre(target, { genre: 'avantage', ...sur(target), valeur: -avantageAvant, total: 0 }); // LDB 16 l.7
+        if (avantageAvant > 0 && !elanDe(target)) emettre(target, faitDElan(target, -avantageAvant, 0, cat)); // LDB 16 l.7
         // Empoignade (LDB 14 l.159) : le flag `grapple` pose la relation symétrique entre l'attaquant
         // (`ctx.caster`) et la cible — UNE seule fois (les ré-applications perRound ne portent pas le flag).
         if (o.grapple && ctx.caster && ctx.caster.id !== target.id) empoigner(ctx.caster, target, ctx.attackKind);
@@ -2685,8 +2684,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const hand: Main | undefined = visee ? undefined : mainDuBras(ctx.location) ?? (rng.int(0, 1) === 0 ? 'main' : 'secondaire');
         const tenue = (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null
           && (visee ? w.uid === visee.uid : w.hands === 2 || (w.hand === 'secondaire') === (hand === 'secondaire')));
-        const objet = tenue && objetDeLaTenue(target, tenue, resoudreTrapping);
-        if (objet && itemCapability(objet, 'disarmImmune')) {
+        if (tenue && fixeeALaMain(target, tenue, resoudreTrapping)) {
           // ADE II 02 l.738.
           lines.push(entreeSansObjet(target, { op: 'disarm', fixee: objetTenu(tenue) }));
         } else if (!tenue) {
@@ -2742,7 +2740,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const avant = elanDe(target);
         if (ctx.onSpendAdvantage) ctx.onSpendAdvantage(target, o.amount ?? 'tout');
         else perdreLElan(target, o.amount ?? 'tout', 'contenu', cat);
-        if (o.amount == null && avant > 0) emettre(target, { genre: 'avantage', ...sur(target), valeur: -avant, total: elanDe(target) });
+        if (o.amount == null && avant > 0) emettre(target, faitDElan(target, -avant, elanDe(target), cat));
         break;
       }
       case 'ignoreAnimosity': {

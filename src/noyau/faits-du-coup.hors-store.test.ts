@@ -122,8 +122,8 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
       LOC('corps'),
       { genre: 'blessures', ...sur('e1', 'hostile'), valeur: -3 },
       { genre: 'objet', ...sur('e1', 'hostile'), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' },
-      { genre: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 },
-      { genre: 'avantage', ...sur('e1', 'hostile'), valeur: -2, total: 0 },
+      { genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 },
+      { genre: 'avantage', unite: 'avantage', ...sur('e1', 'hostile'), valeur: -2, total: 0 },
     ]);
     expect(applique).toEqual(annonces(faits, false));
   });
@@ -139,7 +139,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
     setRule('combat-aa-avantage-groupe', true);
     poserLAttaque(hardi(), brute(), TOUCHE, { allies: 1, adversaires: 2 });
     const { faits, applique } = preverPuisValider(true);
-    expect(faits.filter((f) => f.genre === 'avantage')).toEqual([{ genre: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 }]);
+    expect(faits.filter((f) => f.genre === 'avantage')).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 }]);
     expect(applique.avantage).toEqual({ allies: 1 });
     expect(applique.avantage).toEqual(annonces(faits, true).avantage);
   });
@@ -148,7 +148,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
     setRule('combat-aa-avantage-groupe', true);
     poserLAttaque(hardi(), brute(), { ...TOUCHE, hit: false, woundsLost: 0, advantageTo: 'defenseur', defenderDetail: { target: 45, roll: 12, sl: 3, success: true } as never }, { allies: 1, adversaires: 2 });
     const { faits, applique } = preverPuisValider(true);
-    expect(faits).toEqual([{ genre: 'avantage', ...sur('e1', 'hostile'), valeur: 1, total: 3 }]);
+    expect(faits).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('e1', 'hostile'), valeur: 1, total: 3 }]);
     expect(applique.avantage).toEqual({ adversaires: 1 });
   });
 
@@ -156,8 +156,8 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
     poserLAttaque(hardi(), brute({ advantage: elanFixe(0), talents: [{ talentId: 'porte-bouclier', times: 2 }], weapons: [SHIELD] }), { ...TOUCHE, parryWeapon: SHIELD });
     const { faits, applique } = preverPuisValider();
     expect(faits.filter((f) => f.genre === 'avantage')).toEqual([
-      { genre: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 },
-      { genre: 'avantage', ...sur('e1', 'hostile'), valeur: 2, total: 2 },
+      { genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 },
+      { genre: 'avantage', unite: 'avantage', ...sur('e1', 'hostile'), valeur: 2, total: 2 },
     ]);
     expect(applique).toEqual(annonces(faits, false));
   });
@@ -174,9 +174,9 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
 describe('borne de la prévision : l’après-coup suit un dé non tiré', () => {
   it('sans dé avant lui, l’après-coup se prévoit ; derrière un double défensif à la Parade, non', () => {
     poserLAttaque(hardi(), brute(), TOUCHE);
-    expect(fenetreDAttaque(g())!.issue!.faits.filter((f) => f.genre === 'avantage' && f.cible === 'e1')).toEqual([{ genre: 'avantage', ...sur('e1', 'hostile'), valeur: -2, total: 0 }]);
+    expect(fenetreDAttaque(g())!.issue!.faits.filter((f) => f.genre === 'avantage' && f.cible === 'e1')).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('e1', 'hostile'), valeur: -2, total: 0 }]);
     poserLAttaque(hardi(), brute(), { ...TOUCHE, parryWeapon: HACHE, defenderDetail: { target: 45, roll: 44, sl: 0, success: true } as never });
-    expect(fenetreDAttaque(g())!.issue!.faits.filter((f) => f.genre === 'avantage')).toEqual([{ genre: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 }]);
+    expect(fenetreDAttaque(g())!.issue!.faits.filter((f) => f.genre === 'avantage')).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 }]);
   });
 });
 
@@ -211,8 +211,8 @@ describe('la touche se prévoit sur le plan des Blessures critiques que l’appl
       LOC('corps'),
       { genre: 'blessures', ...sur('e1', 'hostile'), valeur: -2 },
       { genre: 'objet', ...sur('e1', 'hostile'), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' },
-      { genre: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 },
-      { genre: 'avantage', ...sur('e1', 'hostile'), valeur: -2, total: 0 },
+      { genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 },
+      { genre: 'avantage', unite: 'avantage', ...sur('e1', 'hostile'), valeur: -2, total: 0 },
     ]);
     const { armure, ...horsArmure } = annonces(faits, false);
     expect({ ...applique, armure: {} }).toEqual({ ...horsArmure, armure: {} });
@@ -256,6 +256,6 @@ describe('la touche se prévoit après les modificateurs de touche que l’appli
 
   it('Protection (LDB 85 l.278) : le dé de sauvegarde reste à tirer, la touche ne prévoit que sa Localisation et l’Avantage de la touche', () => {
     poserLAttaque(hardi({ advantage: elanFixe(0)}), brute({ traits: [{ id: 'protection', value: 6 }] as Combatant['traits'] }), TOUCHE);
-    expect(fenetreDAttaque(g())!.issue!.faits).toEqual([LOC('corps'), { genre: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 1 }]);
+    expect(fenetreDAttaque(g())!.issue!.faits).toEqual([LOC('corps'), { genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 1 }]);
   });
 });

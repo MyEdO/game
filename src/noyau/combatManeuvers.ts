@@ -13,6 +13,7 @@
  * SUBI, montré au feed `evLines`) — pas de modale différée. `resolveManeuver` NE PPELLE PAS
  * `checkBattleOver` (l'appelant — store ou wrapper IA — le fait).
  */
+import { campOf } from '../engine/relations';
 import { elanDe } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
@@ -182,7 +183,7 @@ export function cibleDEcartDeTaille(scene: Scene | null, battle: BattleState, c:
   return battle.combatants.find(
     (t) =>
       (targetId ? t.id === targetId : true) &&
-      t.kind !== c.kind &&
+      campOf(t) !== campOf(c) &&
       !isOutOfAction(t, cat) &&
       !!t.pos &&
       !!c.pos &&
@@ -325,7 +326,7 @@ export function frappeDArmeJouable(battle: BattleState, c: Combatant, cat: Catal
  *  l'un des deux porte une arme de mêlée plus longue que Courte (sinon « au contact » ne reclasse rien).
  *  Source UNIQUE de l'éligibilité (option de la hotbar + clic). Pure. */
 export function auContactEligible(mover: Combatant, foe: Combatant): boolean {
-  if (foe.kind === mover.kind || !isEngagedWith(mover, foe)) return false;
+  if (campOf(foe) === campOf(mover) || !isEngagedWith(mover, foe)) return false;
   const longer = (c: Combatant) => longerThanShort(c.weapons.find((x) => x.type === 'melee'));
   return longer(mover) || longer(foe);
 }
@@ -371,7 +372,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     const repliTentacule = a.kind === 'tentacules' && !a.bfInclus;
     const arme = armeDesTentacules(active, a);
     if (repliTentacule && (arme?.uid == null || !active.pos ||
-        !battle.combatants.some((c) => c.kind !== active.kind && !isOutOfAction(c, cat) && c.pos))) continue;
+        !battle.combatants.some((c) => campOf(c) !== campOf(active) && !isOutOfAction(c, cat) && c.pos))) continue;
     out.push({
       id: repliTentacule && a.cle === a.def.id ? 'tentacule' : a.cle,
       kind: a.kind, label: repliTentacule && arme ? arme.label : a.def.label, icon: MANEUVER_ICON[a.kind],
@@ -490,7 +491,7 @@ function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string
 interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number }
 function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManeuverDef, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
   const mpt = sceneMetresPerTile(scene);
-  const alive = (c: Combatant) => c.kind !== attacker.kind && !isOutOfAction(c, cat) && !!c.pos;
+  const alive = (c: Combatant) => campOf(c) !== campOf(attacker) && !isOutOfAction(c, cat) && !!c.pos;
   const inPlay = (c: Combatant) => c.id !== attacker.id && !isOutOfAction(c, cat) && !!c.pos; // population SANS camp (`toutAutour`)
   const nearest = (cands: Combatant[]) => cands.reduce((p, c) => (chebyshev(attacker.pos!, p.pos!) <= chebyshev(attacker.pos!, c.pos!) ? p : c));
   if (def.ciblage === 'soi') return { affected: [], center: null };
@@ -749,18 +750,18 @@ export function feinteDeLIA(battle: Parameters<typeof spendableAdvantage>[0], at
   return competence && testValue(defender, { skill: competence }, undefined, cat) < defenseValue(defender, bestDefenseMode(defender, cat), undefined, undefined, cat) ? competence : undefined;
 }
 
-/** `defender` ne s'oppose à une Melee Attack que par l'Esquive : Bestial, ou battu. LDB 85 l.59 ; CRB 021 l.63 */
+/** `defender` ne s'oppose à une Melee Attack que par l'Esquive : Bestial, ou battu. LDB 85 l.59 ; CRB 115 l.23 ; CRB 021 l.63 */
 const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => isBestial(defender.traits, cat) || !!effetActif(defender, EFFET_BATTU);
 
-/** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack : l'Esquive seule quand il est
- *  battu, toutes sinon. CRB 021 l.63 */
-const reactionsDeMelee = (defender: Combatant): { modes?: ['esquive'] } => (effetActif(defender, EFFET_BATTU) ? { modes: ['esquive'] } : {});
+/** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack (`esquiveSeule`). LDB 85 l.59 ;
+ *  CRB 115 l.23 ; CRB 021 l.63 */
+const reactionsDeMelee = (defender: Combatant, cat: Catalogue): { modes?: ['esquive'] } => (esquiveSeule(defender, cat) ? { modes: ['esquive'] } : {});
 
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
  *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
  *  (`reactionsDeMelee`). CRB 021 l.262 ; CRB 021 l.63 */
 export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue): Pick<PendingDefense, 'mode' | 'modes' | 'substituteSkillId' | 'feinte'> =>
-  (feinte ? { mode: 'social', substituteSkillId: feinte.id, feinte: true } : { mode: bestDefenseMode(defender, cat), ...reactionsDeMelee(defender) });
+  (feinte ? { mode: 'social', substituteSkillId: feinte.id, feinte: true } : { mode: bestDefenseMode(defender, cat), ...reactionsDeMelee(defender, cat) });
 
 // ---------------------------------------------------------------------------
 // Manœuvres de TALENT liées à l'Avantage (Battement / Distraire) — LDB 10 / AA
@@ -769,7 +770,7 @@ export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefi
 /** Battement (`LDB 10 l.103` · `AA 13 l.15-17` · `LDB 13 l.114`) est-il déclarable par `attacker` contre
  *  `foe` ? Conditions mesurées ici : camp opposé et actif, `foe` armé, `sizeGap`, Engagement. */
 export function battementEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (foe.kind === attacker.kind || isOutOfAction(foe, cat)) return false;
+  if (campOf(foe) === campOf(attacker) || isOutOfAction(foe, cat)) return false;
   const foeArmed = (foe.weapons ?? []).some((w) => w.type === 'melee' || w.type === 'distance');
   return foeArmed && sizeGap(foe.size, attacker.size, cat) < 1 && isEngagedWith(attacker, foe);
 }
@@ -799,7 +800,7 @@ export function resolveBattement(get: Get, attacker: Combatant, foe: Combatant, 
 /** Distraire (`LDB 10 l.364` · `AA 13 l.51`) est-il déclarable par `attacker` contre `foe` ? Conditions
  *  mesurées ici : camp opposé, `foe` actif. */
 export function distraireEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return foe.kind !== attacker.kind && !isOutOfAction(foe, cat);
+  return campOf(foe) !== campOf(attacker) && !isOutOfAction(foe, cat);
 }
 
 /** Les Tests que `mover` mène pour son Distraire (`distraireDe`) : chaque Compétence de son Talent qu'il peut tester

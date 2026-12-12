@@ -4,6 +4,7 @@
  * LDB 11 l.97-103), la pénalité du Maniement de deux armes (LDB 10 l.767-773) et le gate d'action (`testDAgir`, LDB 71 l.35),
  * y compris quand le premier de l'ordre est hors de combat.
  */
+import { tientLeTour } from './monde/combatants';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -38,7 +39,7 @@ function budget(id: string) {
   const b = g().battle!;
   const H = relu(id);
   return {
-    actif: b.order[b.turn] === id, acted: b.acted, movementUsed: b.movementUsed,
+    actif: tientLeTour(b, id), acted: b.acted, movementUsed: b.movementUsed,
     loseNextAction: !!H.loseNextAction, loseNextMovement: !!H.loseNextMovement, dualStrike: H.dualStrikeDefensePenalty,
   };
 }

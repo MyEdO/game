@@ -9,6 +9,7 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { campOf } from '../engine/relations';
 import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -48,7 +49,7 @@ import { degatsDeLEtatIgnores } from '../engine/traits/dispatch';
 import type { CombatFeature } from '../engine/combatFeatures/types';
 import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/conditions';
 import { surfaceOf } from './rollSeam';
-import { porteurParId } from './monde/combatants';
+import { porteurParId, tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
@@ -238,7 +239,7 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
       if (capacity === 0) return [];
       const selfSize = cranDeTaille(actor.size, cat);
       const eligible = battle.combatants.filter((c) =>
-        c.id !== actor.id && c.kind !== actor.kind
+        c.id !== actor.id && campOf(c) !== campOf(actor)
         && isEngagedWith(actor, c, cat) && !held.includes(c.id)
         && (on.sizeAtMost !== 'soi' || cranDeTaille(c.size, cat) <= selfSize));
       eligible.sort((a, b) => distanceDeCombat(get().scene, actor, a, cat) - distanceDeCombat(get().scene, actor, b, cat)); // les plus proches d'abord
@@ -409,7 +410,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
 function engagedAdvantageGap(get: Get, actor: Combatant, cat: Catalogue): number {
   const battle = get().battle;
   if (!battle) return 0;
-  const foes = engagesDe(actor, battle.combatants, cat).filter((e) => e.kind !== actor.kind);
+  const foes = engagesDe(actor, battle.combatants, cat).filter((e) => campOf(e) !== campOf(actor));
   if (!foes.length) return 0;
   return Math.max(0, Math.max(...foes.map((e) => elanDe(e))) - elanDe(actor));
 }
@@ -421,7 +422,7 @@ function engagedAdvantageGap(get: Get, actor: Combatant, cat: Catalogue): number
 function engagedAdvantageLead(get: Get, actor: Combatant, cat: Catalogue): number {
   const battle = get().battle;
   if (!battle) return 0;
-  const foes = engagesDe(actor, battle.combatants, cat).filter((e) => e.kind !== actor.kind);
+  const foes = engagesDe(actor, battle.combatants, cat).filter((e) => campOf(e) !== campOf(actor));
   if (!foes.length) return 0;
   return elanDe(actor) - Math.max(...foes.map((e) => elanDe(e)));
 }
@@ -433,7 +434,7 @@ export function hasFoeInLoS(get: Get, actor: Combatant): boolean {
   const { battle, scene } = get();
   if (!battle || !scene || !actor.pos) return false;
   const cat = catalogueDu(get());
-  return !sourcesEnVue(battle, scene, actor, (f) => f.kind !== actor.kind && !isOutOfAction(f, cat), cat).next().done;
+  return !sourcesEnVue(battle, scene, actor, (f) => campOf(f) !== campOf(actor) && !isOutOfAction(f, cat), cat).next().done;
 }
 
 /** Les déclencheurs où le dispatcher pose le relevé d'arène du Round (`releveDeRound`) : `onRoundStart` (Condition
@@ -452,7 +453,7 @@ export function geometrieDuBrise(get: Get, actor: Combatant): { hiddenFromFoes: 
   const { battle, scene } = get();
   if (!battle || !actor.pos) return { hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity };
   const cat = catalogueDu(get());
-  const foes = battle.combatants.filter((e) => e.kind !== actor.kind && !isOutOfAction(e, cat) && e.pos);
+  const foes = battle.combatants.filter((e) => campOf(e) !== campOf(actor) && !isOutOfAction(e, cat) && e.pos);
   const hiddenFromFoes = !!scene && foes.length > 0 && !tileSeenByFoe(scene, foes, actor.pos, smokeOf(battle), cat);
   const nearestFoeDist = foes.length ? Math.min(...foes.map((e) => chebyshev(actor.pos!, e.pos!))) : Infinity;
   return { hiddenFromFoes, engaged: isEngaged(actor, battle.combatants, cat), nearestFoeDist };
@@ -523,9 +524,6 @@ export function flowOffert(eff: TriggeredEffect): Flow {
     ? { kind: 'choix', invite: eff.flow.kind === 'test' ? (eff.flow.test.label ?? 'Réaction') : 'Réaction', oui: eff.flow, non: EMPTY_FLOW }
     : eff.flow;
 }
-
-/** Le combattant `id` tient-il le Tour courant de `battle` ? */
-const tientLeTour = (battle: BattleState | null, id: string | null): battle is BattleState => !!battle && battle.order[battle.turn] === id;
 
 /** `actor` est-il le combattant actif de `battle`, et a-t-il bougé ou agi pendant ce tour ? */
 function aBougeOuAgiCeTour(battle: BattleState | null, actor: Combatant): boolean {

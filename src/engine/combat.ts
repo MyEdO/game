@@ -6,7 +6,7 @@
  *          3) Dégâts = Dégâts d'arme + DR
  *          4) Application = Dégâts − (Bonus d'Endurance + PA de la localisation)
  */
-import { elanDe } from './elan';
+import { elanDe, type UniteDElan } from './elan';
 import { d100, RNG } from './dice';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -114,6 +114,7 @@ import {
   casserLaPieceBaclee,
   estUneVraieArme,
   fixeeALaMain,
+  trappingDuCatalogue,
   isOffHandEligible,
   type TrappingResolver,
 } from './items';
@@ -704,8 +705,9 @@ export interface AttackResult {
    *  est tuée automatiquement. Le store applique la mise hors de combat MORTELLE par le chemin des morts
    *  normales (finalizeHeroDeath → Destin possible). Absent/false = comportement « critique » (RAW). */
   autoKill?: boolean;
-  /** Ce que le coup a fait, que l'hôte rédige (`coupAuJet`, `coupApplique`). */
-  issue: IssueDuCoup;
+  /** Ce que le coup a fait, que l'hôte rédige (`coupAuJet`, `coupApplique`) ; le gain de la cible d'un coup manqué
+   *  revient au noyau (`coupDApresLElan`). */
+  issue: Exclude<IssueDuCoup, { id: 'rateEtAvantage' }>;
   /** La conséquence que le mode de touche déclare à l'après-coup (`modificateursDeTouche`). CRB 021 l.592 ; CRB 021 l.195 */
   suiteDuMode?: SuiteDuMode;
   /** Frappe passive du défenseur, portée par son Test de défense gagné (`toucheDuTestDeDefense`). LDB 10 l.1037 ;
@@ -1315,7 +1317,7 @@ export function armeDeMainPrincipale(c: Combatant, cat: Catalogue = catalogueDuP
  *  CRB 021 l.195 ; ADE II 02 l.738 */
 export function armeADesarmer(cible: Combatant, parade: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const arme = parade ?? armeDeMainPrincipale(cible, cat);
-  return estUneVraieArme(arme) && arme.derivedFromItem == null && !fixeeALaMain(cible, arme, cat) ? arme : undefined;
+  return estUneVraieArme(arme) && arme.derivedFromItem == null && !fixeeALaMain(cible, arme, trappingDuCatalogue(cat)) ? arme : undefined;
 }
 
 /** Arme d'une attaque gratuite, construite depuis sa manœuvre : libellé (`def.label`), NOM unique de la
@@ -1424,7 +1426,7 @@ function combineOpposed(
       attackerDetail: atkLine,
       defenderDetail: defLine,
       parryWeapon: usedParry,
-      issue: { id: 'rateEtAvantage', attaquant: nomDe(attacker), cible: nomDe(defender) },
+      issue: { id: 'manque', attaquant: nomDe(attacker), cible: nomDe(defender) },
     };
   }
   if (opp.winner === 'egalite') {
@@ -1916,7 +1918,8 @@ export interface ToucheDuCoup extends CampsDuCoup {
 /** Ce que le coup a fait. LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
 export type IssueDuCoup =
   | ToucheDuCoup
-  | (CampsDuCoup & { id: 'manque' | 'rateEtAvantage' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' })
+  | (CampsDuCoup & { id: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' })
+  | (CampsDuCoup & { id: 'rateEtAvantage'; unite: UniteDElan; n: number })
   | (CampsDuCoup & { id: 'repoussement'; metres: number; bloque: boolean })
   | { id: 'horsDePortee'; attaquant: PlayerText };
 

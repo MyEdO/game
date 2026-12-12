@@ -3,6 +3,7 @@
  * sous siège MJ, pilotés par les portes que la carte et les fenêtres offrent. Aucun combat ne gèle.
  * LDB 10 l.767-773, LDB 85 l.362, LDB 21 l.33.
  */
+import { campOf } from '../engine/relations';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -67,14 +68,14 @@ function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } 
     if (cur?.jet === 'defense' && s.pendingDefense?.result) { g().jetValider('defense'); continue; }
     if (cible === 'pendingDualStrike' && !s.pendingHandGate) {
       const a = s.battle.combatants.find((x) => x.id === s.pendingDualStrike!.attackerId)!;
-      const t = s.battle.combatants.find((x) => x.kind !== a.kind && vivant(x) && adj(a, x));
+      const t = s.battle.combatants.find((x) => campOf(x) !== campOf(a) && vivant(x) && adj(a, x));
       if (t) g().frapperDeLaSecondeArme(t.id);
       if (g().pendingDualStrike && !g().pendingAttack && !g().pendingHandGate) g().fenetreFermer('secondeFrappe');
       continue;
     }
     if (cible === 'pendingCleave') {
       const a = s.battle.combatants.find((x) => x.id === s.pendingCleave!.attackerId)!;
-      const t = s.battle.combatants.find((x) => x.kind !== a.kind && !s.pendingCleave!.hitIds.includes(x.id) && vivant(x) && adj(a, x));
+      const t = s.battle.combatants.find((x) => campOf(x) !== campOf(a) && !s.pendingCleave!.hitIds.includes(x.id) && vivant(x) && adj(a, x));
       if (t) g().frapperEnBalayage(t.id);
       if (!g().pendingAttack) g().fenetreFermer('frappeMortelle');
       continue;
@@ -83,7 +84,7 @@ function deroule(): { issue: string; ouverts?: string[]; doubleMain: string[] } 
     if (cur?.jet === 'maladresse') { avanceEtapeCascade(g); continue; }
     if (c && !cur?.jet) { avanceEtapeCascade(g); banc.avancer(50); continue; }
     if (actif && (actif.kind === 'heros' || s.net.gmSeat != null) && !ouverts().length && s.battle.turn >= 0) {
-      const t = !s.battle.acted && s.battle.combatants.find((x) => x.kind !== actif.kind && vivant(x) && adj(actif, x));
+      const t = !s.battle.acted && s.battle.combatants.find((x) => campOf(x) !== campOf(actif) && vivant(x) && adj(actif, x));
       if (t) {
         openAttackCascade(g, banc.setState, { attackerId: actif.id, targetId: t.id, location: null, result: null }, 'Attaque', 'action/attaquer');
         if (actif.id === 'h1' || actif.id === 'e3') g().jetRegler('attaque', 'deuxArmes', true);

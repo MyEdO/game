@@ -4,6 +4,7 @@
  * échec, l'Action et le Mouvement de son tour du MÊME Round sont perdus (`loseTurn`, replié par `ouvrirLeTour`).
  * Matrice : porteur × guidé/seul × réussite/échec, au franchissement de Round et à l'ouverture du Round 1.
  */
+import { tientLeTour } from './monde/combatants';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -52,7 +53,7 @@ function herosCretin(): Combatant {
 /** Le budget du tour de `id`, s'il est l'actif. */
 function budgetDe(id: string) {
   const b = g().battle!;
-  return { actif: b.order[b.turn] === id, acted: b.acted, movementUsed: b.movementUsed };
+  return { actif: tientLeTour(b, id), acted: b.acted, movementUsed: b.movementUsed };
 }
 
 /** Le budget attendu : perdu sur un échec du porteur seul, intact sinon. */
@@ -97,7 +98,7 @@ describe('Stupide au début du Round : même Test, même perte, quel que soit le
       else if (porteur !== 'heros-manuel' && porteur !== 'ennemi-du-mj') expect(lignes).toBe(LIGNE_DU_TEST + (perdu ? LIGNE_DE_LA_PERTE : 0));
       if (!perdu) return;
       // Le tour perdu ne joue rien : ni Mouvement ni Action, puis la main passe.
-      banc.jusquA((s) => s.battle!.order[s.battle!.turn] !== P.id, 20);
+      banc.jusquA((s) => !tientLeTour(s.battle, P.id), 20);
       if (porteur === 'ia' || porteur === 'heros-auto') {
         expect(g().battle!.order[g().battle!.turn]).not.toBe(P.id);
         expect(relu(P.id).pos).toEqual(avant);
@@ -114,7 +115,7 @@ describe('Stupide au début du Round : même Test, même perte, quel que soit le
     franchirLeRound(banc, [P.id]);
     lancerLeRoundDu(banc);
     expect(budgetDe(P.id)).toEqual(attendu(P.id, true));
-    banc.jusquA((s) => s.battle!.order[s.battle!.turn] !== P.id || !!s.pendingDefense, 20);
+    banc.jusquA((s) => !tientLeTour(s.battle, P.id) || !!s.pendingDefense, 20);
     expect(g().pendingDefense).toBeNull();
     expect(g().battle!.order[g().battle!.turn]).not.toBe(P.id);
     expect(relu(H.id).wounds.current).toBe(blessures);
@@ -192,7 +193,7 @@ describe('Stupide : l’IA qui perd son tour ne joue aucun geste de son budget (
     lancerLeRoundDu(banc);
     expect(budgetDe(P.id)).toEqual(attendu(P.id, true));
     deDeCombat(DE.reussite); // une tentative de se libérer réussirait : l'Empêtré qui reste dit qu'elle n'a pas eu lieu
-    banc.jusquA((s) => s.battle!.order[s.battle!.turn] !== P.id, 30);
+    banc.jusquA((s) => !tientLeTour(s.battle, P.id), 30);
     expect(g().battle!.order[g().battle!.turn]).not.toBe(P.id);
     expect(relu(P.id).conditions.find((c) => c.id === 'empetre')?.value).toBe(1);
   });
@@ -216,7 +217,7 @@ describe('Stupide : l’IA qui perd son tour ne joue aucun geste de son budget (
     franchirLeRound(banc, [P.id]);
     lancerLeRoundDu(banc);
     expect(budgetDe(P.id)).toEqual(attendu(P.id, true));
-    banc.jusquA((s) => s.battle!.order[s.battle!.turn] !== P.id, 30);
+    banc.jusquA((s) => !tientLeTour(s.battle, P.id), 30);
     expect(g().battle!.order[g().battle!.turn]).not.toBe(P.id);
     expect(relu(P.id).mountId).toBeUndefined();
   });

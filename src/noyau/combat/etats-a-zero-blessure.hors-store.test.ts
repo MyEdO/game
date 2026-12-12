@@ -119,7 +119,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     expect(suffocationTick(h).map(donneeDe)).toEqual([
       'Hardi suffoque.',
       { genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -1, mitigation: 'sans' },
-      { genre: 'avantage', cible: h.id, camp: 'groupe', valeur: -3, total: 0 },
+      { genre: 'avantage', unite: 'avantage', cible: h.id, camp: 'groupe', valeur: -3, total: 0 },
     ]);
   });
 
