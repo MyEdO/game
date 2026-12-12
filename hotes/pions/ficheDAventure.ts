@@ -47,7 +47,7 @@ interface Acquisition { apercu: Apercu; acquis: boolean; fois?: number; precisio
 export interface ConditionDuNiveau { fait: boolean; texte: string; compte?: string }
 interface Progression {
   porteur: string;
-  xp: number;
+  pxDisponibles: number;
   carriere: string;
   suivant: string | { titre: string; exigences: ConditionDuNiveau[]; achat: string };
   plan?: { apercu: Apercu; achat: string };
@@ -88,7 +88,7 @@ const acquisitions = (liste: Acquisition[]) => liste.map(({ apercu, acquis, fois
 /** L'onglet et la salle de formation partagent ce panneau. */
 export function progressionDAventure(p: Progression): string {
   const { suivant, plan, sorts } = p;
-  const bourse = `<div class="bourse-px"><div class="px laiton"><div class="chiffres">${p.xp}</div></div><div><b>PX à dépenser</b>${note(p.carriere)}</div></div>`;
+  const bourse = `<div class="bourse-px"><div class="px laiton"><div class="chiffres">${p.pxDisponibles}</div></div><div><b>PX à dépenser</b>${note(p.carriere)}</div></div>`;
   const niveau = typeof suivant === 'string' ? note(suivant) : `<div class="rub">${esc(suivant.titre)}</div><div class="exigences">
       ${suivant.exigences.map(condition).join('\n      ')}</div>
     ${suivant.achat}`;

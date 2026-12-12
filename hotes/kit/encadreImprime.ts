@@ -22,7 +22,7 @@ const STYLE = {
 export function encadreImprime(f: EncadreImprime): string {
   const texte = (s: string) => esc(s).replace(/\r?\n/g, '<br>');
   const entete = `<h3 style="${STYLE.h}">${esc(f.nom)}</h3>` + f.sousTitres.map((s) => `<div style="${STYLE.sub}">${texte(s)}</div>`).join('')
-    + (f.description ? `<p style="${STYLE.desc}">${texte(f.description)}</p>` : '');
+    + (f.accroche ? `<p style="${STYLE.desc}">${texte(f.accroche)}</p>` : '');
   const titres = f.colonnes.map(([nom]) => `<th scope="col" style="${STYLE.th}">${esc(nom)}</th>`).join('');
   const valeurs = f.colonnes.map(([, v]) => `<td style="${STYLE.td}">${esc(v)}</td>`).join('');
   const tableau = `<table style="${STYLE.tab}"><thead><tr>${titres}</tr></thead><tbody><tr>${valeurs}</tr></tbody></table>`;

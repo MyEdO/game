@@ -194,7 +194,7 @@ function sortsAApprendre(h: J.Heros) {
 export function progressionDuHeros(e: J.PartieDuRoguelite, h: J.Heros): string {
   const o = J.offresDeCarriere(h);
   return progressionDAventure({
-    porteur: herosEnTete(h), xp: h.c.xp ?? 0, carriere: `${nomDeCarriere(h.c)} · niveau ${o.niveau} : ${o.titre}`,
+    porteur: herosEnTete(h), pxDisponibles: h.c.xp ?? 0, carriere: `${nomDeCarriere(h.c)} · niveau ${o.niveau} : ${o.titre}`,
     suivant: niveauSuivant(e, h, o), plan: planConseille(e, h),
     caracs: caracteristiques(h, o, false, true), talents: talentsDuNiveau(h, o), competences: competences(e, h, o, true), sorts: sortsAApprendre(h),
   });

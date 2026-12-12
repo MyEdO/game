@@ -13,10 +13,11 @@ it('le pas garde sa spécialisation et son aperçu au bout des crans, sans crée
   });
   const augmentations = { points: 7, objectif: 15, pas: 5, achat };
   page.innerHTML = progressionDAventure({
-    porteur: '', xp: 20, carriere: spec, suivant: 'Sommet', talents: [],
+    porteur: '', pxDisponibles: 20, carriere: spec, suivant: 'Sommet', talents: [],
     caracs: [{ abr: 'CT', valeur: 34, augmentations: { ...augmentations, achat: undefined } }],
     competences: [{ apercu, augmentations, faite: false, pourLeNiveau: true, valeur: 41 }],
   });
+  expect(page.querySelector('.bourse-px .chiffres')?.textContent).toBe('20');
   expect(page.querySelector('court')).toBeNull();
   const pas = page.querySelectorAll<HTMLButtonElement>('[data-a="pas"]');
   expect(pas).toHaveLength(1);

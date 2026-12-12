@@ -36,7 +36,7 @@ export const SANS_COMPLEMENT: Complements = { lire: () => undefined, armures: []
 /** Une entrée d'une section de la fiche : son nom et son renvoi, sa valeur en chiffres, sa précision sous le nom, la sorte de sa description, le groupe qui la range. */
 export interface Entree {
   nom: string; renvoi?: Renvoi | null; valeur?: string | number; precision?: ReturnType<typeof precisionDe>;
-  description?: SorteDeDescription; groupe?: string;
+  sorteDeDescription?: SorteDeDescription; groupe?: string;
 }
 
 /** Le nombre d'exemplaires, dit quand il y en a plusieurs. */
@@ -61,7 +61,7 @@ const precisionDe = (avant: readonly string[], q: readonly { libelle: string; re
 /** Les sorts `liste` de la fiche rangés sous les listes de sorts du PNJ (`Complements.listesDeSorts`), les autres sans
  *  groupe. */
 const rangesSousLeurListe = (liste: FicheDuPorteur['sorts'], c: Complements): Entree[] => liste.map((x) => ({
-  nom: x.libelle, renvoi: x.renvoi, description: 'sorts' as const,
+  nom: x.libelle, renvoi: x.renvoi, sorteDeDescription: 'sorts' as const,
   groupe: c.listesDeSorts.find((l) => x.renvoi && l.ids.includes(x.renvoi.id))?.libelle ?? '',
 })).sort((a, b) => c.listesDeSorts.findIndex((l) => l.libelle === a.groupe) - c.listesDeSorts.findIndex((l) => l.libelle === b.groupe));
 
@@ -70,7 +70,7 @@ function atoutsEtDefauts(f: FicheDuPorteur, c: Complements): Entree[] {
   const vus = new Map<string, Entree>();
   for (const q of [...f.armes.flatMap((a) => a.qualites), ...c.armures.flatMap((a) => a.qualites)]) {
     const cle = q.renvoi ? `${q.renvoi.categorie}:${q.renvoi.id}` : q.libelle;
-    if (!vus.has(cle)) vus.set(cle, { nom: q.libelle, renvoi: q.renvoi, description: 'qualites' });
+    if (!vus.has(cle)) vus.set(cle, { nom: q.libelle, renvoi: q.renvoi, sorteDeDescription: 'qualites' });
   }
   return [...vus.values()];
 }
@@ -84,22 +84,22 @@ const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey | string, (f: Fic
     ...c.armures.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, valeur: `+${a.pa}`, precision: precisionDe(a.emplacement ? [a.emplacement] : [], a.qualites, ' ; ') })),
     ...(f.armure.length ? [{ nom: 'Total', precision: precisionDe(f.armure.map((a) => `${a.localisation.nom} ${a.pa}`)) }] : []),
   ]],
-  ['traits', 'ecran.statbloc.traits', (f) => f.traits.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, description: 'traits' }))],
-  ['mutations', 'ecran.statbloc.mutations', (f) => f.mutations.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, description: 'mutations' }))],
+  ['traits', 'ecran.statbloc.traits', (f) => f.traits.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, sorteDeDescription: 'traits' }))],
+  ['mutations', 'ecran.statbloc.mutations', (f) => f.mutations.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, sorteDeDescription: 'mutations' }))],
   ['competences', 'ecran.statbloc.competences', (f) => f.competences.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, valeur: x.valeur }))],
-  ['talents', 'ecran.statbloc.talents', (f) => f.talents.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, valeur: fois(x.fois), description: 'talents' }))],
+  ['talents', 'ecran.statbloc.talents', (f) => f.talents.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, valeur: fois(x.fois), sorteDeDescription: 'talents' }))],
   ['sorts', 'ecran.statbloc.sorts', (f, c) => rangesSousLeurListe(f.sorts, c)],
   ['prieres', 'ecran.statbloc.prieres', (f, c) => rangesSousLeurListe(f.prieres, c)],
   ['atouts', 'Atouts et défauts', (f, c, d) => (d.sortes.includes('qualites') ? atoutsEtDefauts(f, c) : [])],
   ['possessions', 'ecran.statbloc.possessions', (f) => [
-    ...f.possessions.map((p) => ({ nom: p.libelle, renvoi: p.renvoi, valeur: fois(p.nombre), description: 'possessions' as const })),
+    ...f.possessions.map((p) => ({ nom: p.libelle, renvoi: p.renvoi, valeur: fois(p.nombre), sorteDeDescription: 'possessions' as const })),
     ...f.mentions.map((m) => ({ nom: m.titre, precision: precisionDe(m.mentions.map((x) => (x.nombre > 1 ? t('ecran.fiche.possession', { libelle: x.libelle, nombre: x.nombre }) : x.libelle))) })),
   ]],
 ];
 
 /** La description de l'entrée `e` que l'auteur veut, à sa longueur, `undefined` sinon. */
 export const descriptionDe = (e: Entree, c: Complements, d: Descriptions): string | undefined => {
-  const texte = e.description && d.sortes.includes(e.description) && e.renvoi ? c.lire(e.renvoi)?.texte : undefined;
+  const texte = e.sorteDeDescription && d.sortes.includes(e.sorteDeDescription) && e.renvoi ? c.lire(e.renvoi)?.texte : undefined;
   return texte ? coupe(texte, d.longueur) : undefined;
 };
 
@@ -162,7 +162,7 @@ interface LigneImprimee { libelle?: string; texte: string; retrait?: boolean }
 export interface EncadreImprime {
   nom: string;
   sousTitres: string[];
-  description?: string;
+  accroche?: string;
   colonnes: [string, number][];
   rubriques: { titre: string; lignes: LigneImprimee[] }[];
   source?: string;
@@ -210,7 +210,7 @@ export function contenuSurPapier(f: FicheDuPorteur, h: Habillage = {}, c: Comple
   }
   if (h.notes) rubriques.push({ titre: 'Notes', lignes: [{ texte: h.notes }] });
   return {
-    nom: f.nom, sousTitres: [h.sousTitre, h.apparence].filter((x): x is string => !!x), description: h.description,
+    nom: f.nom, sousTitres: [h.sousTitre, h.apparence].filter((x): x is string => !!x), accroche: h.description,
     colonnes: colonnes(f), rubriques, source: f.source ? t('ecran.statbloc.source', { source: f.source.libelle }) : undefined,
   };
 }
