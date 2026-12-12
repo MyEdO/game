@@ -44,11 +44,18 @@ try {
       } else if (cas === 'vente') {
         await clic('[data-negoce="vente"]');
         assert.match(await p.locator('.compte').innerText(), /20 Enc/i);
+        assert.equal(await p.locator('.ouvrir-offre').count(), 0);
+        assert.equal(await p.locator('.autres-gestes [data-id="brader"]').isVisible(), false);
+        await clic('.autres-gestes summary');
+        assert.ok(await p.locator('.autres-gestes [data-id="brader"]').isVisible());
+        await clic('[data-negoce="achat"]');
         await clic('.ouvrir-offre');
         await p.locator('.compte [data-id$="#acheter/true"]').waitFor();
         await clic('[data-negoce="vente"]');
         await capture('halle-vente');
         await redimensionner(390, 844);
+        await clic('[data-negoce="vente"]');
+        assert.ok(await p.locator('.compte [data-id="vendre"]').evaluate((b) => b.getBoundingClientRect().bottom <= innerHeight));
         await capture('halle-vente-mobile');
         await redimensionner(1280, 720);
         await clic('.compte [data-id="vendre"]');

@@ -32,9 +32,9 @@ export function halle(z: ZonesDeLEcran, d: DessinsDeLHote, selection: string) {
     plaque(esc(texte), `data-negoce="${esc(id)}" aria-pressed="${actif}"`, {
       armee: actif, gauche: true, icone: d.icone(icone), prix: esc(prix),
     });
-  const rail = choisir('achat', 'Acheter', !lot, 'marchand/panier', valeur('marche/stock'))
-    + (lots.length ? choisir('vente', 'Vendre', !!lot, 'interface/balance', valeur('marche/charge')) : '')
-    + compte(corps.filter((e) => ['bourse', 'marche/marchandage'].includes(e.id)));
+  const modes = choisir('achat', 'Acheter', !lot, 'marchand/panier', valeur('marche/stock'))
+    + (lots.length ? choisir('vente', 'Vendre', !!lot, 'interface/balance', valeur('marche/charge')) : '');
+  const rail = modes + compte(corps.filter((e) => ['bourse', 'marche/marchandage'].includes(e.id)));
   const vendeurs = offres.map((o) => {
     const achat = o.elements.find((e) => e.id === 'acheter');
     const fiche = cartouche({ icone: d.icone('marchand/ballot'), nom: esc(o.nom),
@@ -43,17 +43,20 @@ export function halle(z: ZonesDeLEcran, d: DessinsDeLHote, selection: string) {
       aria-label="Acheter · ${esc(o.nom)}" aria-pressed="${o === offre}"${achat.refus ? ' disabled' : ''}>${fiche}</button>` : fiche;
     return cadre(lien, { fond: 'bois', classe: 'etal' });
   }).join('');
-  const fret = lots.map((l) => choisir(l.id, l.nom, l === lot, 'marchand/ballot', donnee(l, 'quantite'))).join('');
+  const fret = lot ? lots.map((l) => choisir(l.id, [l.nom, donnee(l, 'quantite')].join(' · '),
+    l === lot, 'marchand/ballot', donnee(l, 'estimation'))).join('') : '';
   const porteurs = corps.filter((e) => e.id.startsWith('marche/porteur/'));
   const cale = porteurs.length || fret ? cadre(cartouche({ nom: 'Transport', sous: 'Porteurs du groupe',
     icone: d.icone('voyage/charrette') }) + compte(porteurs) + fret, { fond: 'bois', classe: 'cale' }) : '';
-  const centre = vendeurs + compte(corps.filter((e) => e.id === 'marche/vide')) + cale;
+  const centre = lot ? cale : vendeurs + compte(corps.filter((e) => e.id === 'marche/vide')) + cale;
   const entete = sujet ? `<div class="objet-du-devis">${nom({ texte: esc(sujet.nom), taille: 'grand' })}
     <span>${esc(donnee(sujet, lot ? 'quantite' : 'dispo'))}</span></div>` : '';
-  const detail = entete + (lot ? compte(lot.elements.filter((e) => !['quantite', 'vendre'].includes(e.id)))
-    + dessiner(lot.elements.filter((e) => e.id === 'vendre'))
+  const secondaires = ['braderie', 'brader', 'deplacer'];
+  const detail = entete + (lot ? compte(lot.elements.filter((e) => e.id !== 'quantite' && !secondaires.includes(e.id)))
+    + '<details class="autres-gestes"><summary>Brader ou déplacer le lot</summary>'
+    + compte(lot.elements.filter((e) => secondaires.includes(e.id))) + '</details>'
     : offre ? compte(offre.elements.filter((e) => !['acheter', 'dispo'].includes(e.id)))
     : glose({ texte: 'Aucun lot à traiter ici.' }))
     + (lot ? '' : dessiner(z['fenetre.reglages'])) + dessiner(z['fenetre.gestes']);
-  return { titre: 'La halle', sous: lieu, rail, centre, detail, ruban: lot ? 'Le lot' : 'Le chargement' };
+  return { titre: 'La halle', sous: lieu, rail, modes, centre, detail, ruban: lot ? 'Le lot' : 'Le chargement' };
 }

@@ -69,3 +69,7 @@ Les captures de revue et les étalons approuvés restent distincts. La recette n
 Extrait du haut du PDF A4 portrait de la recette à 144 ppp. Les douze caractéristiques sont sur une seule rangée. Les titres centrés, les filets et le fond gris-vert sont communs aux deux thèmes. La fiche longue utilise deux colonnes en paysage.
 
 ![Statbloc de Greta Holzmann, extrait de la fiche imprimée](statbloc.jpg)
+
+## Retrouver un élément dans l’éditeur de campagne
+
+Le [champ de recherche du volet](edition-recherche.jpg) filtre les scènes, les lieux, les routes ou les outils sans modifier la sélection sur le plan. Les termes peuvent être saisis dans le désordre, sans accents. Entrée place le focus sur le premier résultat disponible. Échap efface le filtre. Chaque volet conserve sa recherche pendant la session.

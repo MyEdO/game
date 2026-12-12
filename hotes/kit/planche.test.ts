@@ -18,7 +18,7 @@ const OUTILS = new Set([
   'enTeteDuComptoir', 'outilsDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'pagesDeLEchoppe',
   'halle', 'marchandage', 'menuDePartie', 'halteDeNuit', 'pagesDuPort', 'routeDeVoyage',
   'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'pionDuDecor',
-  'filtrerLesDomaines', 'pourLeFiltre',
+  'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',
   'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',
   'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom',

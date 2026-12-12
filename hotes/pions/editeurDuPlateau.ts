@@ -8,6 +8,7 @@ import { ajusterLaScene } from '../kit/ecran';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc, onglets } from '../kit/kit';
+import { filtrerLeVolet } from '../kit/voletsDEdition';
 import { calquesDEdition } from './calquesDEdition';
 import { monterLaCarteDEdition } from './carteDEdition';
 import { monterLaSceneDEdition } from './sceneDEdition';
@@ -43,6 +44,7 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
   let s = depart;
   let refus = '';
   let ferme = false;
+  const filtres = new Map<string, string>();
   const voletParDocument = new Map<Session['document'], string>();
   const complet = !depart.placementDePersonnages;
   racine.firstElementChild!.classList.toggle('edition-complete', complet);
@@ -84,6 +86,13 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
     const sections = new Set([...hud.querySelectorAll<HTMLDetailsElement>('details[data-section][open]')].map((e) => e.dataset.section));
     const defilements = [...hud.querySelectorAll('.fond, .defile')].map((e) => [e.scrollLeft, e.scrollTop]);
     hud.innerHTML = monterLeGabarit('edition', zones, o.dessins, { fermer: o.fermer ? true : undefined, plan });
+    for (const champ of hud.querySelectorAll<HTMLInputElement>('[data-filtre-volet]')) {
+      const valeur = filtres.get(champ.dataset.filtreVolet!);
+      if (valeur) {
+        champ.value = valeur;
+        filtrerLeVolet(champ);
+      }
+    }
     hud.querySelectorAll<HTMLDetailsElement>('details[data-section]').forEach((el) => { if (sections.has(el.dataset.section)) el.open = true; });
     ajuster();
     hud.querySelectorAll('.fond, .defile').forEach((el, i) => {
@@ -142,6 +151,24 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
   montages.set(racine, fermer);
   window.addEventListener('resize', ajuster);
   brancherLesElements(hud, jouer);
+  hud.addEventListener('input', (ev) => {
+    const champ = ev.target;
+    if (!(champ instanceof HTMLInputElement) || !champ.dataset.filtreVolet) return;
+    filtres.set(champ.dataset.filtreVolet, champ.value);
+    filtrerLeVolet(champ);
+  });
+  hud.addEventListener('keydown', (ev) => {
+    const champ = ev.target;
+    if (!(champ instanceof HTMLInputElement) || !champ.dataset.filtreVolet || ev.isComposing) return;
+    if (ev.key === 'Escape' && champ.value) {
+      ev.stopPropagation();
+      champ.value = '';
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (ev.key === 'Enter') {
+      ev.preventDefault();
+      filtrerLeVolet(champ)?.focus();
+    }
+  });
   hud.addEventListener('click', (ev) => {
     const cible = ev.target as HTMLElement;
     const volet = cible.closest<HTMLElement>('.volets-d-edition [data-a="onglet"]')?.dataset.k;

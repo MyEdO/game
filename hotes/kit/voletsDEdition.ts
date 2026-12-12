@@ -5,6 +5,7 @@ import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from 
 import { cadre, esc, onglets, picto } from './kit';
 import { ligneDeListe } from './listes';
 import { defile } from './pages';
+import { champ, pourLeFiltre } from './saisies';
 import { glose } from './textes';
 
 /** Les pictogrammes de la palette de scène et de la carte, par mode de l'outil. */
@@ -114,6 +115,30 @@ export function voletsDEdition(zones: Partial<ZonesDeLEditeur>, d: DessinsDeLHot
   if (!volets.length) return '';
   const actif = volets.find((v) => v.cle === ouvert) ?? volets[0];
   const tete = onglets(volets.map((v) => [v.cle, esc(v.titre)]), actif.cle);
-  const pages = volets.map((v) => `<div class="${v.classe}" role="region" aria-label="${esc(v.titre)}" data-volet="${v.cle}"${v === actif ? '' : ' hidden'}>${v.contenu}</div>`).join('');
+  const pages = volets.map((v) => `<div class="${v.classe}" role="region" aria-label="${esc(v.titre)}" data-volet="${v.cle}"${v === actif ? '' : ' hidden'}>${recherche(v)}${v.contenu}</div>`).join('');
   return cadre(pages, { fond: 'bois', classe: `volets-d-edition${plan ? ' avec-carte' : ''}`, tete });
+}
+
+function recherche(v: Volet) {
+  const attente = ({ scenes: 'Chercher une scène', lieu: 'Chercher un lieu', route: 'Chercher une route' } as Record<string, string>)[v.cle] ?? 'Chercher un outil';
+  return champ('', `data-filtre-volet="${v.cle}" aria-label="${attente}" autocomplete="off"`, { attente })
+    + '<span role="status" class="resultat-du-volet"></span>';
+}
+
+/** La recherche ne masque jamais les commandes de création ni le calque. */
+export function filtrerLeVolet(champ: HTMLInputElement) {
+  const volet = champ.closest<HTMLElement>('[data-volet]')!;
+  const mots = pourLeFiltre(champ.value).trim().split(/\s+/);
+  const items = volet.querySelectorAll<HTMLButtonElement>(':is(.liste-du-volet, .palette-d-edition) > button');
+  let premier: HTMLButtonElement | undefined;
+  let nombre = 0;
+  for (const b of items) {
+    const nom = pourLeFiltre(b.textContent ?? '');
+    b.hidden = !mots.every((mot) => nom.includes(mot));
+    if (b.hidden) continue;
+    nombre++;
+    if (!b.disabled) premier ??= b;
+  }
+  volet.querySelector('.resultat-du-volet')!.textContent = nombre ? '' : 'Aucun résultat';
+  return premier;
 }

@@ -50,6 +50,17 @@ try {
 
   assert.equal((await etat()).sel.type, 'wall')
   await capturer('scene')
+  const filtre = page.locator('[data-filtre-volet="scenes"]')
+  const scenes = page.locator('[data-volet="scenes"] .liste-du-volet > button:visible')
+  const total = await scenes.count()
+  await filtre.fill('RAYONS sept')
+  assert.equal(await scenes.count(), 1)
+  await filtre.press('Enter')
+  assert.ok(await scenes.first().evaluate((e) => e === document.activeElement))
+  await filtre.fill('introuvable')
+  assert.equal(await scenes.count(), 0)
+  await filtre.press('Escape')
+  assert.equal(await scenes.count(), total)
   await volet('outil')
   await cliquer('outil/tile')
   await cliquer('pinceau/3')
@@ -106,6 +117,11 @@ try {
   await nom.fill('Auberge du voyageur')
   await volet('outil')
   await volet('lieu')
+  const lieux = page.locator('[data-filtre-volet="lieu"]')
+  await lieux.fill('altDORF')
+  assert.equal(await page.locator('[data-volet="lieu"] .liste-du-volet > button:visible').count(), 1)
+  await capturer('recherche')
+  await lieux.press('Escape')
   assert.equal(await nom.inputValue(), 'Auberge du voyageur', 'Changer de volet conserve la saisie en cours.')
   await nom.fill(texte)
   for (const width of [1707, 950, 390]) {
@@ -113,7 +129,7 @@ try {
     await page.waitForFunction((l) => innerWidth === l, width)
     await capturer(`carte-${width}`)
   }
-  console.log(`Éditeur de campagne, 7 captures dans ${fileURLToPath(dossier)}`)
+  console.log(`Éditeur de campagne, 8 captures dans ${fileURLToPath(dossier)}`)
 } finally {
   await navigateur.close()
 }

@@ -42,8 +42,8 @@ export function pagesDuPort(z: ZonesDeLEcran, d: DessinsDeLHote, selection: stri
   })).join('') + faits(corps, ['bourse']) + glose({ texte: 'Le navire reste à quai.' });
   const commun = { titre: 'Le port', sous: lieu?.type === 'puce' ? lieu.valeur ?? '' : '', rail };
   if (service === 'negoce' || !navire) {
-    const { centre, detail, ruban } = halle(z, d, selection);
-    return { ...commun, centre, detail, ruban };
+    const { modes, centre, detail, ruban } = halle(z, d, selection);
+    return { ...commun, centre: modes + centre, detail, ruban };
   }
   const entete = (icone: string, nom: string, sous: string) => cartouche({ icone: d.icone(icone), nom: esc(nom), sous: esc(sous) });
   const bord = (ids: string[]) => entete('voyage/navire-a-voile', navire.nom, 'Navire du groupe') + faits(navire.elements, ids);

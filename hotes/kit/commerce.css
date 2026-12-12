@@ -17,8 +17,8 @@
   .commerce .decor-du-marche { position:fixed; }
   .commerce .place-cadre { min-width:0; }
   .commerce .place-cadre > .cadre.pan > .fond { max-height:58vh; }
-  .commerce .retour { position:static; margin-inline:16px; }
-  .commerce [data-zone="fenetre.gestes"] { order:1; position:sticky; bottom:0; }
+  .commerce .retour { position:static; flex-direction:row; align-items:center; margin-inline:16px; }
+  .commerce [data-zone="fenetre.gestes"] { order:-1; }
   .commerce .place-cadre .ruban { max-width:90%; }
 }
 .commerce .decision-commerciale .fond { text-align:center; justify-content:safe center; }
@@ -46,7 +46,25 @@
 .commerce .ouvrir-offre:is([aria-pressed=true],:hover,:focus-visible) { color:var(--or-eclat); background:var(--ombre); }
 .commerce .cale .fond { display:grid; gap:10px; padding:16px; }
 .commerce .objet-du-devis { display:flex; align-items:baseline; justify-content:space-between; gap:8px; border-bottom:1px solid var(--trait-encre); padding-bottom:12px; margin-bottom:8px; }
-.commerce .compte [data-id="vendre"] { margin-top:auto; }
+.commerce .compte [data-id="vendre"] { margin-top:8px; }
+.commerce .autres-gestes { border-top:1px solid var(--trait-encre); }
+.commerce .autres-gestes summary { cursor:pointer; padding:12px 0; }
+.commerce .autres-gestes[open] { display:grid; gap:8px; }
+.commerce .autres-gestes .plaque { width:100%; }
+@media (max-width:899px) {
+  .commerce .scene-fixe { gap:4px; }
+  .commerce .place-cadre:has(> .compte) > .cadre.pan > .fond { max-height:none; }
+  .commerce[data-commerce="marcheDeTerre"] .services.pan > .fond { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .commerce .services :is([data-negoce="achat"], [data-negoce="vente"]) > div {
+    flex-direction:column; gap:1px; padding:6px; overflow-wrap:normal;
+  }
+  .commerce .services :is([data-negoce="achat"], [data-negoce="vente"]) svg { display:none; }
+  .commerce .services :is([data-negoce="achat"], [data-negoce="vente"]) .prix { margin:0; }
+  .commerce .compte .libelle-valeur.courante { grid-template-columns:minmax(0,1fr) auto; gap:6px; }
+  .commerce .compte .libelle-valeur.courante > .valeur { max-width:32vw; text-align:right; }
+  .commerce .services .fond > :not([data-negoce]) { grid-column:1/-1; }
+  .commerce .plaque > div { min-height:40px; }
+}
 .commerce .rumeur strong { font-variant:small-caps; }
 @media (min-width:900px) {
   .commerce .socle-compagnie .portrait { width:64px; height:82px; }

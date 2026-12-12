@@ -69,3 +69,8 @@
   .volets-d-edition > .fond, .volets-d-edition [data-volet]:not([hidden]) { height: auto; }
   .volets-d-edition [data-volet] > .defile { flex: auto; max-height: 330px; }
 }
+
+.volets-d-edition [data-filtre-volet] { box-sizing:border-box; background:var(--creme); }
+.volets-d-edition [data-filtre-volet]:focus { outline:2px solid var(--or); }
+.volets-d-edition .resultat-du-volet:empty, .volets-d-edition button[hidden] { display:none; }
+.volets-d-edition .resultat-du-volet { color:var(--creme); font-style:italic; }

@@ -28,14 +28,14 @@ export function lieuDeCommerce(type: Commerce, zones: ZonesDeLEcran, d: DessinsD
   const services = cadreA(CADRES[COMMERCE.services], rail, { ruban: type === 'marcheDeTerre' && sous ? 'Marché de ' + esc(sous) : 'Services', fond: 'bois', classe: 'services' });
   const info = zones['fenetre.corps'].filter((e) => e.id === 'marche/production' || e.id === 'marche/demande');
   const note = info.length ? cadreA(CADRES[COMMERCE.informations], info.map((e) => e.type === 'puce' ? `<div><strong>${esc(e.libelle)}</strong> ${esc(e.valeur ?? '')}</div>` : '').join(''), { classe: 'rumeur' }) : '';
-  const hotes = type === 'marcheDeTerre' || (type === 'port' && ruban === 'Le lot')
+  const hotes = type === 'marcheDeTerre' || (type === 'port' && (ruban === 'Le lot' || ruban === 'Le chargement'))
     ? `<div class="place-cadre etals" ${place(CADRES.hotes)}>${centre}</div>`
     : cadreA(CADRES[COMMERCE.offres], centre, { fond: 'bois', classe: 'negociants' });
   const registre = cadreA(CADRES[COMMERCE.compte], avis + dessinerLesElements(z['fenetre.etape'], d) + detail, { ruban: esc(ruban), classe: 'compte' });
   const sortie = quitter?.type === 'bouton' ? retour(esc(quitter.libelle), d.icone('interface/revenir'),
     `${place(CADRES[COMMERCE.sortie])} ${gesteDuBouton(quitter)}${quitter.refus ? ' disabled' : ''}`) : '';
   const decor = `<div class="decor-du-marche">${decorDuMarche(type === 'port', d)}</div>`;
-  const cadres = decor + titreDuLieu + services + note + hotes + registre
+  const cadres = decor + titreDuLieu + services + hotes + registre + note
     + `<div data-zone="fenetre.gestes">${sortie}</div>` + bas;
   const cartes = zones['groupe.heros'].map((h) => carteDeLEntite(h, d));
   return `<div class="commerce" data-commerce="${type}">${ecran({ nom: titre, cadres, socle: bas ? undefined : { cartes } })}</div>`;
