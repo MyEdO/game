@@ -77,5 +77,12 @@ function hooksPosesDe(phase: EffectTrigger): readonly CombatHook[] {
 /** Joue les hooks d'un événement, dans l'ordre `order`, en sautant ceux dont la règle optionnelle
  *  `enabledIf` est inactive. SOURCE UNIQUE du dispatch machinerie — appelé par `emitCombatEvent`. */
 export function runCombatHooks(phase: EffectTrigger, ctx: CombatHookCtx): void {
-  for (const h of hooksPosesDe(phase)) if (!h.enabledIf || regle(h.enabledIf, ctx.get().catalogue)) h.run(ctx);
+  for (const h of hooksPosesDe(phase)) {
+    if (h.enabledIf && !regle(h.enabledIf, ctx.get().catalogue)) continue;
+    if (phase !== 'onRoundEnd') { h.run(ctx); continue; }
+    // Une fin d'effet peut publier une nouvelle bataille entre deux crochets du même Round.
+    const courant = ctx.get().battle;
+    if (!courant) return;
+    h.run({ ...ctx, battle: courant });
+  }
 }

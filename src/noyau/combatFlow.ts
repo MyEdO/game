@@ -4401,6 +4401,20 @@ function reprendreLesTirsRapides(get: Get, set: SetFn): boolean {
   return true;
 }
 
+/** Les effets peuvent remplacer la bataille. La transition ne transporte que le nouveau
+ *  compteur ou le budget du Tour et s'applique à la bataille courante après les effets. */
+function publierLaTransition(set: SetFn, suite:
+  | { kind: 'round'; round: number }
+  | ({ kind: 'tour' } & Pick<BattleState, 'turn' | 'movementUsed' | 'acted' | 'reserveTenue'>),
+): void {
+  set(({ battle }) => {
+    if (!battle) return {};
+    if (suite.kind === 'round') return { battle: { ...battle, turn: 0, round: suite.round } };
+    const { turn, movementUsed, acted, reserveTenue } = suite;
+    return { battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted, reserveTenue } };
+  });
+}
+
 /**
  * OUVRE LE TOUR de rang `turn`, point UNIQUE des deux ouvertures (`ouvrirLeRound`, `advanceTurn`) : les postures du tour
  * passé de l'actif expirent (Sur la défensive, LDB 13 l.110 ; Maniement de deux armes, LDB 10 l.767-773), ses dus
@@ -4408,7 +4422,9 @@ function reprendreLesTirsRapides(get: Get, set: SetFn): boolean {
  * (`fireTurnStartTriggers`), puis son gate d'action (`resolveActGates`, LDB 71 l.35) se replient dans le budget du tour
  * posé. Rend `false` quand le combat s'achève à l'ouverture.
  */
-function ouvrirLeTour(get: Get, set: SetFn, battle: BattleState, turn: number): boolean {
+function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
+  const battle = get().battle;
+  if (!battle || battle.over) return false;
   const actif = inBattleId(battle, battle.order[turn]);
   let movementUsed = 0;
   let acted = false;
@@ -4422,10 +4438,12 @@ function ouvrirLeTour(get: Get, set: SetFn, battle: BattleState, turn: number): 
     if (actif.loseNextAction) { acted = true; reserveTenue = actif.loseNextAction.cause === 'perdue' ? true : undefined; actif.loseNextAction = undefined; }
     fireTurnStartTriggers(get, set, actif);
     const gate = resolveActGates(get, set, actif);
-    for (const line of gate.lines) battle.log.push(ev('detail', line, actif.id));
-    if (gate.loseMovement && movementUsed === 0) movementUsed = mountMovement(battle, actif, sceneMetresPerTile(get().scene));
+    const courant = get().battle;
+    if (!courant || courant.over) return false;
+    for (const line of gate.lines) courant.log.push(ev('detail', line, actif.id));
+    if (gate.loseMovement && movementUsed === 0) movementUsed = mountMovement(courant, actif, sceneMetresPerTile(get().scene));
   }
-  set({ battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted, reserveTenue } });
+  publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, reserveTenue });
   if (checkBattleOver(get, set)) return false;
   bus.emit(EVT.SCENE_DIRTY);
   if (actif) fuiteDeLaMontureNonDressee(get, set, actif);
@@ -4438,7 +4456,7 @@ function ouvrirLeTour(get: Get, set: SetFn, battle: BattleState, turn: number): 
  * l'IA.
  */
 function ouvrirLeRound(get: Get, set: SetFn): void {
-  const battle = get().battle;
+  let battle = get().battle;
   if (!battle || battle.over) return;
   let turn = 0;
   for (let i = 0; i < battle.order.length; i++) {
@@ -4447,9 +4465,11 @@ function ouvrirLeRound(get: Get, set: SetFn): void {
       turn = i;
       break;
     }
-    ecoulerLeTour(get, set, battle, battle.order[i], 'tour');
+    ecoulerLeTour(get, set, battle.order[i], 'tour');
+    battle = get().battle;
+    if (!battle || battle.over) return;
   }
-  if (!ouvrirLeTour(get, set, battle, turn)) return;
+  if (!ouvrirLeTour(get, set, turn)) return;
   openRoundStartPsych(get, set);
   if (get().pendingCascade) return; // la cascade tient la main ; sa fermeture reprendra l'IA
   maybeRunEnemyTurn(get, set);
@@ -9133,7 +9153,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (prevActive?.chargeAvecAvantage) prevActive.chargeAvecAvantage = false;
   if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // `Combatant.freeAttacksThisTurn`
   remettreLesAttaquesAchetees(battle.combatants, get().catalogue);
-  if (prevActive) ecoulerLeTour(get, set, battle, prevActive.id, 'tour');
+  if (prevActive) ecoulerLeTour(get, set, prevActive.id, 'tour');
   if (prevActive?.pendingFreeAttacks) prevActive.pendingFreeAttacks = undefined; // la file des gratuites de créature se pose une fois par tour
   fireTurnEndTriggers(get, set, prevActive); // effets de bord « fin de tour » authorés (inerte sans donnée)
 
@@ -9146,10 +9166,13 @@ export function advanceTurn(get: Get, set: SetFn) {
 /** La fin d'un Turn de `parId`, joué ou sauté (`tour`), ou sa sortie de l'ordre du Round (`sortie`) : les effets
  *  « jusqu'à la fin de son prochain Turn » en passent une, ou toutes (`ecoulerLeTourDe`), leurs fins jouées et dites au
  *  journal. CRB 021 l.63 */
-function ecoulerLeTour(get: Get, set: SetFn, battle: BattleState, parId: string, fin: 'tour' | 'sortie'): void {
+function ecoulerLeTour(get: Get, set: SetFn, parId: string, fin: 'tour' | 'sortie'): void {
+  const { battle, catalogue } = get();
+  if (!battle) return;
   for (const c of battle.combatants) {
-    const { journal, echus } = ecoulerLeTourDe(c, parId, fin, get().catalogue);
-    battle.log.push(...evLines([...journal, ...jouerLesFinsDEffet(get, set, c, echus)], 'etat', c.id));
+    const { journal, echus } = ecoulerLeTourDe(c, parId, fin, catalogue);
+    const fins = jouerLesFinsDEffet(get, set, c, echus);
+    get().battle?.log.push(...evLines([...journal, ...fins], 'etat', c.id));
   }
 }
 
@@ -9160,11 +9183,12 @@ export function sortirDeLOrdre(get: Get, set: SetFn, battle: BattleState, ids: R
   battle.order = battle.order.filter((id) => !ids.has(id));
   if (battle.baseOrder) battle.baseOrder = battle.baseOrder.filter((id) => !ids.has(id));
   if (actif !== undefined && !ids.has(actif)) Object.assign(battle, pointeurDeplace(battle, actif, battle.order.indexOf(actif)));
-  for (const id of ids) ecoulerLeTour(get, set, battle, id, 'sortie');
+  for (const id of ids) ecoulerLeTour(get, set, id, 'sortie');
 }
 
 export function franchirLeTour(get: Get, set: SetFn): void {
-  const { battle, catalogue } = get();
+  const { catalogue } = get();
+  let battle = get().battle;
   if (!battle || battle.over) return;
   let turn = battle.turn;
   for (let i = 0; i < battle.order.length; i++) {
@@ -9175,6 +9199,8 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       // car elle peut suspendre (pendingFateSave / pendingRoundStart).
       const round = battle.round + 1;
       get().avancerLeTemps(TIME_COST.combatRound); // « tout est horodaté » : 1 Round franchi = +combatRound min
+      battle = get().battle;
+      if (!battle || battle.over) return;
       battle.log.push(ev('round', ligneDeTexte(tr('cf.enTeteDuRound', { round }))));
       // Ordre du Round (`ordreDuRoundSuivant`) ; sous `combat-relancer-initiative` (LDB 13 l.43), chaque Initiative se
       // re-tire par `rollInitiative` (même méthode `combat-methode-initiative` qu'à l'ouverture) et l'ordre recalculé
@@ -9191,23 +9217,25 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       // seules les lignes CONCERNANT UN HÉROS alimentent la révélation (les ennemis : journal seul).
       const heroRoundLines: EntreeDuJournal[] = [];
       const tickLine = (entree: EntreeDuJournal, c?: Combatant) => {
-        battle.log.push(ev('etat', entree, c?.id));
+        get().battle?.log.push(ev('etat', entree, c?.id));
         if (c?.kind === 'heros') heroRoundLines.push(entree);
       };
       // Le CONTENU du franchissement vit dans les crochets `onRoundEnd` (`roundHooks`, ordonnés par `order`), émis par
       // le bus (#316) ; advanceTurn n'en orchestre que le CADRE (Round, ordre, révélation).
       emitCombatEvent('onRoundEnd', { triggerCtx: { rng: battleRng() }, get, set, battle, sink: tickLine });
       if (heroRoundLines.length) pushReveal(set, { kind: 'round', title: tr('cf.titreDeFinDeRound', { n: round - 1 }), lines: heroRoundLines }); // (entretien HÉROS)
-      set({ battle: { ...battle, turn: 0, round } });
+      publierLaTransition(set, { kind: 'round', round });
       resolveRoundBoundary(get, set);
       return;
     }
     const next = inBattleId(battle, battle.order[turn]);
     if (next && !isOutOfAction(next, catalogue)) break;
-    ecoulerLeTour(get, set, battle, battle.order[turn], 'tour');
+    ecoulerLeTour(get, set, battle.order[turn], 'tour');
+    battle = get().battle;
+    if (!battle || battle.over) return;
   }
   // Tour suivant dans le MÊME Round.
-  if (!ouvrirLeTour(get, set, battle, turn)) return;
+  if (!ouvrirLeTour(get, set, turn)) return;
   maybeRunEnemyTurn(get, set);
 }
 
