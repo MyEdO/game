@@ -13,7 +13,7 @@ import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const etat = (id: string, champs: Partial<NonNullable<LivreDeTest['etats.json']>[number]> = {}): NonNullable<LivreDeTest['etats.json']>[number] =>
@@ -189,7 +189,7 @@ describe('engine/healing — healDifficulty (mode → Difficulté, variante comb
   });
 
   it('variante AA : bleed devient Accessible (+20), wounds/ammo restent Intermédiaire (+0)', () => {
-    const auxArmes = sous({ 'combat-aa-blessures': 'aa' });
+    const auxArmes = catalogueDeTest({ ...livreDe(cat), ...AUX_ARMES_DE_TEST, regles: { 'combat-aa-blessures': 'aa' } });
     expect(healDifficulty('blessures', auxArmes)).toBe('intermediaire');
     expect(healDifficulty('hemorragie', auxArmes)).toBe('accessible');
     expect(healDifficulty('munition', auxArmes)).toBe('intermediaire');

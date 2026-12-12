@@ -15,6 +15,8 @@ import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';
 
 export const file = 'etats.json';
 export const famille = 'entite';
+/** LDB 17 l.61 ; LDB 18 l.15 ; CRB 025 l.7-11 ; CRB 042 l.111 ; CRB 116 l.35 */
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'lockedUntil', 'lockedReason', 'resolveHeals'] as const;
 
 const recoverSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
@@ -108,10 +110,11 @@ const doc = document(
     codex: { keys: ['etats'] },
     edit: { dataset: 'etats' },
   },
-  { exiges: ['desc', 'source'] },
+  { exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+export const cles = doc.cles;

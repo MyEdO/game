@@ -3071,7 +3071,7 @@ export function applyStructureCriticalToTarget(
   // AA 10 l.114 ; AA 07 l.36 ; LDB 18 l.17.
   const table: CascadeTableDecl = {
     tableId: STRUCTURE_CRIT_TABLE, forcedRoll,
-    mod: REGIMES_DE_CRITIQUE[regle('combat-aa-blessures', catalogue)].severite(target, overkill, catalogue), clamp: 'minimum',
+    mod: REGIMES_DE_CRITIQUE[jeuDeCritique(false, catalogue)].severite(target, overkill, catalogue), clamp: 'minimum',
   };
   const rolled = rollTableStep(table, battleRng(), { get });
   const outcome = lireCritiqueDeStructure(rolled.die, catalogue);
@@ -3379,8 +3379,9 @@ function apresLeCritiqueDe(a: ApresLeCritique): (issue: IssueDuCritique, origine
  *  navire = équipage exposé via `crewIds`) — SOURCE UNIQUE de la résolution `crewOf`, partagée par l'aire du
  *  tir individuel (`applyAttackResult`) ET le PILONNAGE INDIRECT (`poserLePointDImpact`). Évite la re-duplication. */
 export function battleAreaTargets(get: Get): (indice: number) => AreaTargets {
-  const battle = get().battle!;
-  return areaTargets(battle.combatants, sceneMetresPerTile(get().scene), (ship) => (ship.crewIds ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c));
+  const { battle, scene } = get();
+  const combat = garanti(battle, 'aire', 'combat en cours');
+  return areaTargets(combat.combatants, sceneMetresPerTile(scene), (ship) => (ship.crewIds ?? []).map((id) => inBattleId(combat, id)).filter((c): c is Combatant => !!c));
 }
 
 /** Rayon (cases) de l'aire d'une pièce indirecte servie par `gunner` (munition CHARGÉE prise en compte —
@@ -3388,7 +3389,7 @@ export function battleAreaTargets(get: Get): (indice: number) => AreaTargets {
 export function siegeBlastRadiusTiles(resolveTrapping: TrappingResolver, gunner: Combatant, weapon: Weapon, scene: Scene | null, cat: Catalogue = catalogueDuProcessus()): number {
   const ammo = tireSesMunitions(gunner) ? loadedAmmo(resolveTrapping, gunner, weapon, cat) : undefined;
   const eff = ammo ? weaponWithAmmo(weapon, ammo, cat) : weapon;
-  return blastRadiusTiles(eff, sceneMetresPerTile(scene));
+  return blastRadiusTiles(eff, sceneMetresPerTile(scene), cat);
 }
 
 /**

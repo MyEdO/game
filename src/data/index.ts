@@ -1182,10 +1182,9 @@ export const rangeesDesSites = rangeesDe<typeof sitesDef>(tableDesSites);
 /** Le dé de tirage VIVANT de la table des sites. Lustria 84 l.11 */
 export const deDesSites = (): DeDeTable => deDeTirageDe<typeof sitesDef>(tableDesSites);
 
-const etatParId = indexParId('etats', etats);
 /** Résout un État par son `id` STABLE (`ConditionId`). */
 export function findConditionById(id: string): EtatData | undefined {
-  return etatParId(id);
+  return entreeDe('etats', id, catalogueDuProcessus());
 }
 
 /** États PSYCHOLOGIQUES (LDB 21) — base app-owned éditable au Codex, prose ADRESSÉE au `Source/`
@@ -1198,7 +1197,7 @@ export function findPsychologyById(id: string): PsychologyData | undefined {
 }
 /** Libellé d'affichage d'un État par son id (repli sur l'id). SOURCE UNIQUE du nom d'État affiché. */
 export function conditionLabel(id: string): PlayerText {
-  return dataLabel(etatParId(id)?.label, id);
+  return dataLabel(findConditionById(id)?.label, id);
 }
 /** Libellé d'affichage de la table des Critiques de Structure (rangée de tirage `TableRollLine`), lu VIVANT à l'appel. */
 export const structureCriticalsLabel = (): PlayerText => dataLabel(structureCriticalsJson.label);

@@ -8,7 +8,7 @@ import { deFixe, desDuTest } from './dice.testkit';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
 import { faitsDe, type Applique } from './faits';
-import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 const documents = livreDe(catalogueDuBanc());
@@ -34,7 +34,7 @@ describe('bleedDeathRoll — mort par Hémorragique (LDB 16 l.105)', () => {
   });
 
   it('Aux Armes : un double au seuil de mortalité ne coagule pas (AA 07 l.7)', () => {
-    const catalogue = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'combat-aa-blessures': 'aa' } });
+    const catalogue = catalogueDeTest({ ...AUX_ARMES_DE_TEST, 'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'combat-aa-blessures': 'aa' } });
     const c = mk(3);
 
     expect(bleedDeathRoll(c, fixed(22), catalogue).died).toBe(true);

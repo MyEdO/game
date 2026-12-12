@@ -48,7 +48,8 @@ import {
   penaliteDeMainSecondaire,
   substitutionJetee,
 } from '../engine/combat';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { isUnarmed } from '../engine/items';
 import { isInanimate } from '../engine/structures';
 import { peutEtreEmpoigne } from '../engine/grapple';
@@ -286,7 +287,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       ? t('attaque.sansEquipe', { pertes: retraitsDits(arme.perteSansEquipe, cat).join(', ') })
       : null,
     retenirSesCoups: retenir
-      ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(regle('combat-aa-blessures', cat) === 'aa' ? 'attaque.retenir.noteAa' : 'attaque.retenir.noteLdb') : null)
+      ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(regimeDesBlessures(cat).regime === 'aa' ? 'attaque.retenir.noteAa' : 'attaque.retenir.noteLdb') : null)
       : null,
     feinte: feinte ? bascule('feinte', !!pa.feinte, null) : null,
     empoigner: empoigne ? bascule('empoigner', !!pa.grapple, pa.grapple ? t('attaque.empoigner.note') : null) : null,

@@ -444,6 +444,18 @@
     "hint": "La cible sort du combat sans Blessure critique. Avec le Livre de base, cela arrive si elle subit plus de Dégâts qu’il ne lui reste de Points de Blessure (LDB 18 l.46). Avec Aux Armes, cela arrive dès qu’elle atteint 0 Point de Blessure (AA 07 l.65). « Figurants » (défaut) épargne les personnages importants dans le premier cas, ceux qui ont le Talent Chanceux dans le second (AA 07 l.67). « Tous » applique la Mort Subite à tous les personnages sauf les héros. « Personne » conserve les Blessures critiques pour tous. Les héros, les Structures et les coques ne subissent jamais la Mort Subite."
   },
   {
+    "id": "combat-mort-subite-deces",
+    "type": "reglesOptionnelles",
+    "label": "Décès en cas de Mort Subite",
+    "ref": "CRB 038 l.96-98",
+    "maison": "Le MJ choisit entre la mort et l’inconscience (CRB 038 l.96). Par défaut, la cible tombe Inconsciente.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "coeur": "5e",
+    "hint": "Avec les règles de blessures du livre de base 5e, les figurants soumis à la Mort Subite meurent à 0 Blessure. Les héros et les personnages Chanceux restent protégés."
+  },
+  {
     "id": "structure-soin-magique",
     "type": "reglesOptionnelles",
     "label": "Sorts et Miracles de soin sur une Structure (maison)",

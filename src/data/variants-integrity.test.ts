@@ -23,13 +23,27 @@ import * as weaponGroupsDef from './schemas/defs/weaponGroups';
 import * as maneuversDef from './schemas/defs/maneuvers';
 import * as reglesDef from './schemas/defs/regles';
 import * as qualitiesDef from './schemas/defs/qualities';
-import { characteristics, skills, traits } from './index';
+import * as etatsDef from './schemas/defs/etats';
+import { entreeEffective } from '../engine/variantes';
+import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
 import { livresForges } from '../../scripts/raw/lib/livreForge.testkit.mjs';
 // @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { livreExtraitDe } from '../../scripts/source/registre-livres.mjs';
+
+it('À Terre porte le texte et les contraintes de son cœur (LDB 16 l.35, CRB 042 l.109-111)', () => {
+  const etat = etats.find((e) => e.id === 'a-terre')!;
+  const ldb = entreeEffective(etat, () => undefined, '4e');
+  expect(ldb.desc).toContain('vous ne pouvez que ramper');
+  expect(ldb.resolveHeals).toBe(1);
+  expect(ldb.lockedUntil).toBeDefined();
+  const crb = entreeEffective(etat, () => undefined, '5e');
+  expect(crb.source).toMatchObject({ book: 'core-rulebook-5e', page: 186 });
+  expect(crb.desc).toContain('You lose the *Prone* Condition when you stand up.');
+  expect([crb.lockedUntil, crb.lockedReason, crb.resolveHeals]).toEqual([undefined, undefined, undefined]);
+});
 
 const DIR = __dirname;
 /** Les datasets `.json` de `src/data`, en ordre total — UN listage pour les sites qui le lisent. */
@@ -46,6 +60,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [maneuversDef.file, [...maneuversDef.cles]],
   [reglesDef.file, [...reglesDef.cles]],
   [qualitiesDef.file, [...qualitiesDef.cles]],
+  [etatsDef.file, [...etatsDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -248,6 +263,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [maneuversDef.file, maneuversDef.VARIANT_RESOLVED_FIELDS],
   [reglesDef.file, reglesDef.VARIANT_RESOLVED_FIELDS],
   [qualitiesDef.file, qualitiesDef.VARIANT_RESOLVED_FIELDS],
+  [etatsDef.file, etatsDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
 /** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */

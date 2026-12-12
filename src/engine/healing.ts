@@ -34,6 +34,7 @@ import { campOf } from './relations';
 import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regimeDesBlessures } from './regimeDesBlessures';
 
 /** Id STABLE de la Compétence des actes de soin — source unique des sites qui la testent ou la lisent. */
 export const HEAL_SKILL = 'guerison';
@@ -172,14 +173,9 @@ export function availableHealModes(target: Combatant, cat: Catalogue = catalogue
   return HEAL_MODES.filter((m) => raisonDeModeDeSoin(target, m, cat) === null);
 }
 
-/** Difficulté du Test de Guérison selon le mode de soin. Blessures : Intermédiaire (+0, LDB 09 l.269)
- *  toujours. Hémorragie : Accessible (+20) en variante `combat-aa-blessures: 'aa'` (AA 07 l.9,
- *  applicable en et hors combat — le texte ne borne pas au combat), Intermédiaire (+0) sinon
- *  (LDB, comportement par défaut inchangé). Munition logée : Intermédiaire (+0) toujours
- *  (LDB 62 l.250 — aucune variante AA ne couvre le retrait). SOURCE UNIQUE — combat (`combatSlice`) ET
- *  Infirmerie (`medicFlow`). */
+/** LDB 09 l.269 ; AA 07 l.9 ; LDB 62 l.250 */
 export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProcessus()): Difficulty {
-  return mode === 'hemorragie' && regle('combat-aa-blessures', cat) === 'aa' ? 'accessible' : 'intermediaire';
+  return mode === 'hemorragie' && regimeDesBlessures(cat).regime === 'aa' ? 'accessible' : 'intermediaire';
 }
 
 /** Actes IMMÉDIATS (un jet, une Action) : seuls offerts en combat et pendant une opération armée ; `traumatisme`,

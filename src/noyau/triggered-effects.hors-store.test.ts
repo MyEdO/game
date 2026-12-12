@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   applyTriggeredEffects, ciblesDeLEffet, effectSourcesOf, fireConditionEffects, fireOwnTestFailed, fireTriggers,
 } from './triggeredEffects';
-import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { runPureFlowLines } from './combat/flowEval';
 import { collectRoundEndTestSteps } from './combat/triggeredTest';
@@ -362,7 +362,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   // dans le describe « Affamé — Test de trigger routé » ci-dessous.
 
   it('l’enveloppe engagée mesure la Mort subite avec le catalogue du combat', () => {
-    const mode = { ...livreDe(cat), regles: { 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' } } as const;
+    const mode = { ...livreDe(cat), ...AUX_ARMES_DE_TEST, regles: { 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' } } as const;
     const avecMortSubite = catalogueDeTest(mode);
     const sansMortSubite = catalogueDeTest({ ...mode, regles: { ...mode.regles, 'combat-mort-subite': 'off' } });
     banc.recomposer(avecMortSubite);

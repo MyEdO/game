@@ -1,0 +1,90 @@
+/** #5053 — LDB 17 l.61 ; LDB 18 l.15 ; CRB 025 l.7-11 ; CRB 038 l.9 ; CRB 042 l.111 ; CRB 116 l.35 */
+import { describe, expect, it } from 'vitest';
+import { bibliothequeDe, composer } from '../../data/schemas/catalogue/catalogue';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { schema as etats } from '../../data/schemas/defs/etats';
+import { blesseDeTest } from '../../engine/combattantDeTest.testkit';
+import { COND, raisonVerrouDe } from '../../engine/conditions';
+import type { Coeur } from '../../engine/modeleDeProgression';
+import type { ConditionLocks } from '../../engine/types';
+import { actionGate } from '../actionRegistry';
+import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
+import { gesteDeDetermination } from '../combatSlice';
+import { emptyScene } from '../monde/scene';
+
+const source = { book: 'livre-de-base', page: 1 };
+const raison = 'Verrou de la fixture';
+const releve = 'relevement-de-test';
+const etat = {
+  id: COND.aTerre, type: 'etats', label: 'Au sol', desc: 'État du test.', marqueCouleur: '#ffffff', source, nonCumulable: true,
+  variants: [{
+    when: { coeur: '4e' }, source, lockedReason: raison, resolveHeals: 1,
+    lockedUntil: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 },
+  }],
+};
+
+function auSol(coeur: Coeur, verrou: ConditionLocks = {}) {
+  const catalogue = composer({
+    ...bibliothequeDe(catalogueDuBanc()),
+    'etats.json': [etat, ...['munition-logee', COND.inconscient, COND.hemorragique].map((id) => ({
+      id, type: 'etats', label: id, desc: 'État du test.', marqueCouleur: '#ffffff', source,
+    }))],
+    'actions.json': [{
+      id: releve, type: 'actions', label: 'Se relever', surface: 'grille', run: 'seRelever', coutAction: 'mouvement',
+      gate: ['mouvement-intact', 'etat-porte', 'remede-atteignable'], rule: { type: 'etat', id: etat.id }, rendu: null,
+    }],
+  }, { coeur, regles: {} });
+  const banc = ouvrirLeBanc({ catalogue });
+  const h = blesseDeTest(0, {
+    kind: 'heros', id: 'h', progression: coeur === '5e' ? '5e' : undefined,
+    resolve: 1, fortune: 1, conditions: [{ id: etat.id, value: 1, ...verrou }],
+  });
+  banc.setState({ mode: 'battle', scene: emptyScene('scene-test'), battle: {
+    combatants: [h], order: [h.id], turn: 0, round: 1, action: null, selectedSpellId: null,
+    reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+  } });
+  const porteur = () => banc.getState().battle!.combatants[0];
+  const { battle, scene, gameTime } = banc.getState();
+  const lever = actionGate(releve, { battle: battle!, scene, gameTime, active: porteur(), catalogue });
+  const depense = gesteDeDetermination(banc.getState(), h.id, 'retirerUnEtat', etat.id);
+  const retirer = () => banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', etat.id);
+  return { banc, porteur, lever, depense, retirer, catalogue };
+}
+
+describe('À Terre à zéro Blessure', () => {
+  it('le schéma admet le verrou et le soin de la variante, sans soin nul', () => {
+    const cat = catalogueDuBanc();
+    expect(parserSousCatalogue(etats, [etat], cat).success).toBe(true);
+    expect(parserSousCatalogue(etats, [{ ...etat, variants: [{ ...etat.variants[0], resolveHeals: 0 }] }], cat).success).toBe(false);
+  });
+
+  it.each(['4e', '5e'] as const)('le verrou de type et le geste de relèvement suivent le cœur %s', (coeur) => {
+    const { banc, porteur, lever, catalogue } = auSol(coeur);
+    expect(raisonVerrouDe(porteur(), etat.id, catalogue)).toBe(coeur === '4e' ? raison : undefined);
+    expect(lever.ok).toBe(coeur === '5e');
+    banc.getState().seRelever();
+    expect(porteur().conditions.length).toBe(coeur === '4e' ? 1 : 0);
+    expect(porteur().wounds.current).toBe(0);
+  });
+
+  it.each(['4e', '5e'] as const)('le retrait offert consomme la bonne réserve et rend le soin du cœur %s', (coeur) => {
+    const { porteur, depense, retirer } = auSol(coeur);
+    expect(depense?.refus).toBeNull();
+    retirer();
+    expect(porteur().conditions).toEqual([]);
+    const { wounds, resolve, fortune } = porteur();
+    expect([wounds.current, resolve, fortune]).toEqual(coeur === '4e' ? [1, 0, 1] : [0, 1, 0]);
+  });
+
+  it.each<[string, ConditionLocks]>([
+    ['acte de soin', { unlockBy: 'surgery' }],
+    ['prédicat', { lockedUntil: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 } }],
+  ])('5e, le verrou individuel du Critique (%s) interdit les deux gestes sans débiter la Fortune', (_, verrou) => {
+    const { banc, porteur, lever, depense, retirer } = auSol('5e', verrou);
+    expect(lever.ok).toBe(false);
+    expect(depense?.refus).toBeTruthy();
+    banc.getState().seRelever();
+    retirer();
+    expect([porteur().conditions.length, porteur().wounds.current, porteur().fortune]).toEqual([1, 0, 1]);
+  });
+});

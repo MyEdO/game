@@ -5,17 +5,19 @@
  * compose aussi dans le catalogue de la partie ouverte.
  */
 import {
+  blessuresAuxArmesOffertes,
   coeurDeLaPartie,
   DIFFICULTY_NAMES,
   initialNet,
   OPTIONAL_RULES,
   PREFERENCES,
   preferenceDef,
+  regimeDesBlessures,
   regleOffertePour,
   reglesMaisonMutables,
   valeurConforme,
   nommerLesRetraits,
-  type Coeur,
+  type Catalogue,
   type JeuDuNoyau,
   type Difficulty,
   type OptionalRule,
@@ -147,8 +149,32 @@ function regleEnEntite(r: OptionalRule, cote: 'gauche' | 'droite', surcharges: R
   };
 }
 
-/** Les règles optionnelles offertes sous le cœur `coeur` (`regleOffertePour`). */
-const reglesOffertes = (coeur: Coeur): OptionalRule[] => OPTIONAL_RULES.filter((r) => regleOffertePour(r, coeur));
+/** Décision commune au registre et aux gestes de réglage et de rétablissement. AA 06 l.556 ; CRB 038 l.96-98 ; #6164 */
+function refusDuReglage(r: OptionalRule, cat: Catalogue | null): string | null {
+  const coeur = coeurDeLaPartie(cat);
+  if (!regleOffertePour(r, coeur)) return t('houseRules.refus.horsCoeur', { id: r.id, coeur });
+  if (!cat) return null;
+  if (r.id === 'combat-aa-blessures' && !blessuresAuxArmesOffertes(cat)) return t('houseRules.refus.sansAuxArmes');
+  if (r.id === 'combat-mort-subite-deces' && regimeDesBlessures(cat).regime !== 'crb') return t('houseRules.refus.sansBlessuresCrb');
+  return null;
+}
+
+/** AA 06 l.556 ; AA 07 l.65-67 ; CRB 038 l.45, l.92-98 ; CRB 116 l.7 ; #6164 */
+function reglesOffertes(cat: Catalogue | null): OptionalRule[] {
+  const offertes = OPTIONAL_RULES.filter((r) => refusDuReglage(r, cat) === null);
+  if (!cat || coeurDeLaPartie(cat) !== '5e') return offertes;
+  const { regime } = regimeDesBlessures(cat);
+  return offertes.map((r) => {
+    if (r.id === 'combat-aa-blessures' && r.kind === 'mode') return {
+      ...r, label: t('ecran.reglages.blessures5e'), ref: 'CRB 038 / AA 06 l.556 / AA 07', hint: t('ecran.reglages.blessures5e.aide'),
+      libelles: { ...r.libelles, ldb: t('ecran.reglages.blessures5e.crb') },
+    };
+    if (r.id === 'combat-mort-subite') return regime === 'aa'
+      ? { ...r, ref: 'AA 07 l.65-67', hint: t('ecran.reglages.mortSubite.aa') }
+      : { ...r, ref: 'CRB 038 l.96-98', hint: t('ecran.reglages.mortSubite.crb') };
+    return r;
+  });
+}
 
 /** Le domaine `groupe` des règles `offertes` en entité : son nombre de règles, sa cire, ses feuillets. */
 function domaineEnEntite(groupe: string, offertes: readonly OptionalRule[], surcharges: Readonly<Record<string, RuleValue>>, refus: string | null, horsPartie: boolean): Entite {
@@ -184,7 +210,7 @@ export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Rec
   const verrou = reglesMaisonMutables(etat ?? { battle: null, net: initialNet() });
   const refus = verrou.mutable ? null : verrou.reason;
   const surcharges = etat?.catalogue.composition.regles ?? regles;
-  const offertes = reglesOffertes(coeurDeLaPartie(etat?.catalogue ?? null));
+  const offertes = reglesOffertes(etat?.catalogue ?? null);
   const groupes = [...new Set(offertes.map((r) => r.group))];
   const retraits = prendreLeTemoinDesReglesMaison(stockage);
   return {
@@ -227,8 +253,8 @@ export function jouerUnReglage<R>(
   if (geste.type !== 'regle' && geste.type !== 'retablir') return refuser('validation', 'type, `preference`, `pourcent`, `regle` ou `retablir`');
   const regle = OPTIONAL_RULES.find((r) => r.id === id);
   if (!regle || args.length !== (geste.type === 'regle' ? 2 : 1)) return refuser('validation', t('houseRules.refus.inconnue', { id }));
-  const coeur = coeurDeLaPartie(partie?.etat().catalogue ?? null);
-  if (!regleOffertePour(regle, coeur)) return refuser('validation', t('houseRules.refus.horsCoeur', { id: regle.id, coeur }));
+  const refus = refusDuReglage(regle, partie?.etat().catalogue ?? null);
+  if (refus !== null) return refuser('validation', refus);
   const conforme = valeurConforme(regle, valeur);
   if (geste.type === 'regle' && !conforme) return refuser('validation', t('houseRules.refus.valeur', { valeur: JSON.stringify(valeur), id: regle.id }));
   const reglees = geste.type === 'retablir'

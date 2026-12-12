@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { poserEtatAAuteur } from '../engine/conditions';
 import { engage } from '../engine/engagement';
@@ -54,6 +54,7 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
       { ...TRAPPING, id: OBJET, label: `Remède ${lettre}`, consumable: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } } },
     ],
     'reglesOptionnelles.json': REGLES_DES_FLUX,
+    ...AUX_ARMES_DE_TEST,
     regles: { 'combat-aa-blessures': 'aa', 'combat-mort-subite': a ? 'off' : 'tous' },
   });
 }

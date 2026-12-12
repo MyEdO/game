@@ -3,6 +3,8 @@
  * Gestion minimale pour le combat tactique : ajout, empilement, retrait.
  */
 import { elanDe, faitDElan, perdreLElan } from './elan';
+import { regimeDesBlessures } from './regimeDesBlessures';
+import { constaterDeces } from './fortune';
 import type { IconId } from '../data/schemas/icons';
 import type { FabriqueDId } from './fabriqueDId';
 import {
@@ -210,9 +212,14 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
   if (existing.derivedFrom) existing.derivedFrom = { ...existing.derivedFrom, stacks: 0 };
 }
 
-/** Mort subite (LDB 18 l.44, l.46) : l'issue du coup qui dépasse les Blessures d'un figurant (#2654). */
+/** Mort subite au dépassement (LDB 18 l.44 et l.46) ou dès zéro (CRB 038 l.96-98). */
 export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus()): void {
+  if (target.dead || target.outOfRencontre) return;
   basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
+  if (regimeDesBlessures(cat).regime === 'crb' && regle('combat-mort-subite-deces', cat) && !hasActiveFlag(target, 'mortSuspendue')) {
+    constaterDeces(target, auteur === null ? { genre: 'effet' } : { genre: 'coup', assaillantId: auteur }, auteur, log, cat);
+    return;
+  }
   for (const f of faitsDesPoses(target, [COND.inconscient], () => poserInconscientSiAbsent(target, auteur, cat))) log.push(entreeDeFait(target, f));
 }
 
@@ -1268,7 +1275,7 @@ export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogu
   const r = d100(rng);
   const double = isDoubleRoll(r);
   const threshold = 10 * n;
-  if (r <= threshold && (!double || regle('combat-aa-blessures', cat) === 'aa') && !hasActiveFlag(c, 'mortSuspendue')) { // ISS 14 l.31
+  if (r <= threshold && (!double || regimeDesBlessures(cat).regime === 'aa') && !hasActiveFlag(c, 'mortSuspendue')) { // ISS 14 l.31
     return { died: true, log: [ligneDeTexte(t('cond.bleedDeath', { name: nomDe(c), roll: r, threshold }))] };
   }
   if (double) {
@@ -1281,22 +1288,25 @@ export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogu
 
 /** Mort Subite : LDB 18 l.42-46 ; variante `combat-aa-blessures: 'aa'` : AA 07 l.65-67 (AA 06 l.556).
  *  Portée réglable (`combat-mort-subite`) — JAMAIS les PJ : 'figurants' (défaut) = hors PNJ importants
- *  (`ldb`) ou hors PNJ à Talent Chanceux (`aa`) ; 'tous' = tout PNJ ; 'off' = personne. Jamais un objet
- *  inanimé : AA 10 l.114, MDG 13 l.656, MSRC 07 l.74, EDOC 07 l.334. SOURCE UNIQUE (consommée par
+ *  (`ldb`, `crb`) ou hors PNJ à Talent Chanceux (`aa`) ; 'tous' = tout PNJ ; 'off' = personne.
+ *  Le CRB épargne les Chanceux dans les deux modes (CRB 038 l.98). Objets inanimés exclus :
+ *  AA 10 l.114, MDG 13 l.656, MSRC 07 l.74, EDOC 07 l.334. SOURCE UNIQUE (consommée par
  *  `isOutOfAction` et la résolution de Blessure critique). */
 export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (estUnHeros(c) || campOf(c) === 'groupe') return false; // LDB 18 l.46 (PJ ; adversaires) ; AA 07 l.67
   if (isInanimate(c)) return false;
   const mode = regle('combat-mort-subite', cat);
   if (mode === 'off') return false;
+  const { regime } = regimeDesBlessures(cat);
+  if (regime === 'crb' && hasTalent(c, 'chanceux', cat)) return false; // CRB 038 l.98
   if (mode === 'tous') return true;
-  return regle('combat-aa-blessures', cat) === 'aa' ? !hasTalent(c, 'chanceux', cat) : !c.important; // AA 07 l.67 ; LDB 18 l.46
+  return regime === 'aa' ? !hasTalent(c, 'chanceux', cat) : !c.important; // AA 07 l.67 ; LDB 18 l.46
 }
 
 /** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 07 l.65). En
  *  `ldb`, la sortie passe par le dépassement (LDB 18 l.46), qui pose l'Inconscient. */
 export function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !!c.wounds && c.wounds.current <= 0 && regle('combat-aa-blessures', cat) === 'aa' && usesSuddenDeath(c, cat);
+  return !!c.wounds && c.wounds.current <= 0 && regimeDesBlessures(cat).regime === 'aa' && usesSuddenDeath(c, cat);
 }
 
 /** Hors de combat : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée, ou objet noté BE et B
@@ -1359,10 +1369,16 @@ export const causeDeLaMortLente = (c: Combatant): Extract<CauseDuDeces, { genre:
 
 /** LDB 18 l.15 ; LDB 16 l.105 ; AA 07 l.5 ; AA 10 l.114 ; MDG 13 l.656. */
 export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
-  if (isInanimate(c)) return;
+  if (isInanimate(c) || c.wounds.current > 0) return;
+  const { coeur, regime } = regimeDesBlessures(cat);
+  // CRB 038 l.9 et l.96-98 ; CRB 042 l.53. À zéro, seule la Mort subite tranche immédiatement.
+  if (coeur === 'crb') {
+    if (regime === 'crb' && usesSuddenDeath(c, cat)) appliquerMortSubite(c, auteur, a, cat);
+    return;
+  }
   const faits = faitsDesPoses(c, [COND.aTerre, COND.inconscient], () => {
-    if (c.wounds.current <= 0 && !porteEtat(c, COND.aTerre)) poserEtat(c, COND.aTerre, 1, null, {}, undefined, cat);
-    if (c.wounds.current <= 0 && pionsPortes(c, COND.hemorragique) > 0 && regle('combat-aa-blessures', cat) !== 'aa') {
+    if (!porteEtat(c, COND.aTerre)) poserEtat(c, COND.aTerre, 1, null, {}, undefined, cat);
+    if (pionsPortes(c, COND.hemorragique) > 0 && regime === 'ldb') {
       poserInconscientDeSaignement(c, auteur, cat);
     }
   });
@@ -1434,6 +1450,7 @@ export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogu
 /** Upkeep de mort en fin de Round, émis dans `a` : LDB 18 l.15 ; MDG 13 l.656, l.674. */
 export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.dead || c.outOfRencontre || isInanimate(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
+  if (regimeDesBlessures(cat).coeur === 'crb') return; // CRB 038 l.9 et l.92
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
     return;

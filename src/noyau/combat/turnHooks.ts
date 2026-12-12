@@ -26,6 +26,7 @@ import { tientLeTour } from '../monde/combatants';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
 import { drainPendingLog } from '../combatEffects';
@@ -117,7 +118,7 @@ export function ouvrirLeTestDePerteDeSang(get: Get, set: SetFn, c: Combatant): b
   const catalogue = catalogueDu(etat);
   const saignement = c.conditions.find((inst) => inst.id === COND.hemorragique);
   if (!saignement?.value || isOutOfAction(c, catalogue)
-    || regle('combat-aa-blessures', catalogue) !== 'aa') return false;
+    || regimeDesBlessures(catalogue).regime !== 'aa') return false;
   if (surfaceOf(get, c.id)) {
     const label = t('step.perteDeSang');
     const step = monoStep({

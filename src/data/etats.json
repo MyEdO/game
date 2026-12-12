@@ -74,22 +74,58 @@
     "gating": {
       "movement": "crawl"
     },
-    "lockedUntil": {
-      "kind": "compare",
-      "subject": {
-        "who": "target",
-        "field": "woundsCurrent"
-      },
-      "op": ">=",
-      "value": 1
-    },
-    "lockedReason": "il faut regagner au moins 1 Blessure",
-    "resolveHeals": 1,
     "icon": "etat/a-terre",
     "severity": 75,
     "aiThreat": 3,
     "couche": true,
-    "marqueCouleur": "#b08a5a"
+    "marqueCouleur": "#b08a5a",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 167,
+          "note": "LDB 16 l.35 ; LDB 17 l.61 ; LDB 18 l.15"
+        },
+        "lockedUntil": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "field": "woundsCurrent"
+          },
+          "op": ">=",
+          "value": 1
+        },
+        "lockedReason": "il faut regagner au moins 1 Blessure",
+        "resolveHeals": 1
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "prone",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "00eceecaa2060fe7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 186,
+          "note": "CRB 042 l.109-111"
+        }
+      }
+    ]
   },
   {
     "id": "aveugle",
