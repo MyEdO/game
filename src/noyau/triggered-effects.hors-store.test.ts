@@ -663,7 +663,7 @@ import type { AttackResult } from '../engine/combat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { jetDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { jetDe, MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
@@ -674,7 +674,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     seedBattleRng(1);
     const { H, E } = ouvrirLeCombatDeTest();
     addCrampes(H);
-    const res: AttackResult = { hit: false, attackerRoll: 99, netSL: -2, critical: false, advantageTo: null, defenderDefeated: false, attackerDetail: missDetail(-2), issue: TOUCHE_DE_TEST };
+    const res: AttackResult = { hit: false, attackerRoll: 99, netSL: -2, critical: false, advantageTo: null, defenderDefeated: false, attackerDetail: missDetail(-2), issue: MANQUE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, H, E, wpn(H), res);
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne', cat)).toBe(true);
   });

@@ -10,7 +10,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { apresDeviations, compteDuCoup, finishMelee, rangedDefenseModes, type AttackResult, type DefenseMode } from './combat';
 import { woundsFromHit } from './woundsCalc';
-import { recomputeLoadout } from './items';
+import { bouclierPorte, bouclierUtilisable, equipConflicts, isOffHandEligible, isWearable, recomputeLoadout } from './items';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { paDuBouclier } from './armourBypass';
 import { makeRNG } from './dice';
@@ -20,8 +20,8 @@ import { bouclierQuiCompte, canPushback, estDefensive } from './qualities/dispat
 import { armeDeMainPrincipale } from './combat';
 import { compareEquip } from './equipCompare';
 import { cibleDuTest, evaluateTest } from './tests';
-import type { Combatant, Weapon } from './types';
-import { bouclierDeFixture, qualiteDeFixture, QUALITE_SHIELD_FX, SHIELD_FX } from './bouclierDuCrb.testkit';
+import type { Combatant, HitLocation, Weapon } from './types';
+import { bouclierDeFixture, qualiteDeFixture, HAST_FX, QUALITE_SANGLE_FX, SHIELD_FX } from './bouclierDuCrb.testkit';
 
 const LDB = { book: 'livre-de-base', page: 298 } as const;
 const CRB = { book: 'core-rulebook-5e', page: 306 } as const;
@@ -32,8 +32,9 @@ const DESEQUILIBREE = 'desequilibree-de-fixture';
 const BOUCLIER_T = 'bouclier-de-fixture';
 
 const fixtures = {
+  'weaponGroups.json': [HAST_FX],
   'qualities.json': [
-    QUALITE_SHIELD_FX,
+    QUALITE_SANGLE_FX,
     qualiteDeFixture(DEFENSIVE, { bonusDOpposition: true }),
     qualiteDeFixture(POUSSEE, { pushback: true }, { capabilities: {} }),
     qualiteDeFixture(DESEQUILIBREE, {}, { capabilities: { beats: [DEFENSIVE] } }),
@@ -56,11 +57,11 @@ const attaquant = combattantDeTest({ id: 'a', label: 'a' });
 const defenseur = (weapons: Weapon[], over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'd', label: 'd', weapons, ...over });
 
 /** L'épée de `attaquant` touche au Corps contre la défense ratée de `d` en `mode`, parée de `parade`. */
-function coup(d: Combatant, mode: DefenseMode, cat: Catalogue, parade: Weapon = EPEE) {
+function coup(d: Combatant, mode: DefenseMode, cat: Catalogue, parade: Weapon = EPEE, loc: HitLocation = 'corps') {
   const atk = evaluateTest(11, cibleDuTest(90), 50);
   const def = evaluateTest(96, cibleDuTest(30), 30);
-  const res = finishMelee(attaquant, d, EPEE, atk, def, mode, { rng: makeRNG(1), catalogue: cat }, 'corps', [], undefined, undefined, parade, false, undefined, undefined, undefined, cat);
-  return { netSL: res.netSL, woundsLost: res.woundsLost! };
+  const res = finishMelee(attaquant, d, EPEE, atk, def, mode, { rng: makeRNG(1), catalogue: cat }, loc, [], undefined, undefined, parade, false, undefined, undefined, undefined, cat);
+  return { netSL: res.netSL, woundsLost: res.woundsLost!, paExterne: res.paExterne };
 }
 /** Ce que gagne `avec` sur `sans` au même coup : le DR d'opposition et les Blessures évitées. */
 function gain(sans: Combatant, avec: Combatant, mode: DefenseMode, cat: Catalogue, parade?: Weapon) {
@@ -104,6 +105,70 @@ describe('Shield au cœur 5e (CRB 087 l.32-40)', () => {
       binome: bouclierQuiCompte(defenseur([EPEE]), bouclier(3), CAT_5E)?.pa,
       quatrieme: paDuBouclier(defenseur([bouclier(2)]), CAT_4E),
     }).toEqual({ tenu: 2, frappe: 0, binome: 3, quatrieme: 0 });
+  });
+});
+
+describe('Bouclier sanglé (CRB 087 l.38)', () => {
+  const objet = () => itemFromTrappingById(BOUCLIER_T, idsDeTest, undefined, undefined, CAT_5E)!;
+  const sangle = () => ({ ...objet(), equipped: true });
+
+  it('le port sanglé compte pour la réaction et le prêt de PA au 5e', () => {
+    const b = sangle();
+    const c = defenseur([EPEE], { items: [b] });
+    expect(bouclierPorte(c, CAT_4E)).toBeUndefined();
+    expect(bouclierPorte(c, CAT_5E)?.uid).toBe(b.uid);
+    expect(bouclierUtilisable(c, CAT_5E)?.uid).toBe(b.uid);
+    c.bouclierAFrappe = b.uid;
+    expect(bouclierUtilisable(c, CAT_5E)).toBeUndefined();
+  });
+
+  it('le port sur le corps se choisit au 5e et remplace le précédent bouclier sanglé', () => {
+    const ancien = sangle();
+    const autre = objet();
+    expect([isWearable(autre, CAT_4E), isWearable(autre, CAT_5E)]).toEqual([false, true]);
+    expect(equipConflicts({ items: [ancien, autre] }, autre, CAT_5E)).toEqual([ancien]);
+  });
+
+  it.each([
+    ['tete', 2], ['corps', 2], ['brasG', 2], ['brasD', 0], ['jambeG', 0], ['jambeD', 0],
+  ] as const)('le bouclier sanglé apporte +1 DR et ses PA selon le lieu du coup (%s)', (loc, pa) => {
+    const sans = coup(defenseur([EPEE]), 'esquive', CAT_5E, EPEE, loc);
+    const avec = coup(defenseur([EPEE], { items: [sangle()] }), 'esquive', CAT_5E, EPEE, loc);
+    expect(sans.netSL - avec.netSL).toBe(1);
+    expect(sans.woundsLost - avec.woundsLost).toBe(1 + pa);
+    expect(avec.paExterne).toEqual([{ montant: 2, localisations: ['tete', 'corps', 'brasG'] }]);
+  });
+
+  it('le set à deux mains laisse compter le bouclier sanglé avec une arme d’hast uniquement', () => {
+    const protege = (subType: string) => {
+      const b = sangle();
+      const arme = { ...objet(), shield: undefined, subType, hands: 2 as const, qualities: [] };
+      const d = defenseur([], { items: [b, arme], activeLoadoutId: 'set', loadouts: [{ id: 'set', main: arme.uid, secondaire: b.uid }] });
+      recomputeLoadout(d, CAT_5E);
+      expect(d.weapons.some((w) => w.uid === b.uid)).toBe(false);
+      expect(d.weapons.find((w) => w.uid === arme.uid)?.hands).toBe(2);
+      return paDuBouclier(d, CAT_5E);
+    };
+    expect([protege(HAST_FX.id), protege('autre-groupe-de-fixture')]).toEqual([2, 0]);
+  });
+
+  it('seule la targe sanglée accompagne une arme d’Enc 0 dans la main secondaire', () => {
+    const b = sangle();
+    const targe = { ...b, shape: { id: 'targe' as const } };
+    const arme = { ...objet(), shield: undefined, enc: 0, qualities: [] };
+    const porte = (bouclier: typeof b, enc: number) => {
+      const secondaire = { ...arme, enc };
+      const d = defenseur([EPEE, { ...MAIN_GAUCHE, uid: arme.uid }], { items: [bouclier, secondaire] });
+      return [isOffHandEligible(secondaire, CAT_5E, bouclier), paDuBouclier(d, CAT_5E)];
+    };
+    expect(porte(b, 0)).toEqual([false, 0]);
+    expect(porte(targe, 1)).toEqual([false, 0]);
+    expect(porte(targe, 0)).toEqual([true, 2]);
+  });
+
+  it('à indice égal le bouclier tenu protège aussi les jambes, sans cumul', () => {
+    const d = defenseur([bouclier(2, { hand: 'main' })], { items: [sangle()] });
+    expect(coup(d, 'esquive', CAT_5E, EPEE, 'jambeG').paExterne).toEqual([{ montant: 2 }]);
   });
 });
 

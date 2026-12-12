@@ -3,6 +3,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
+import { sangleDeBouclierSchema } from '../grammaire/valeurs';
 import { refs } from '../grammaire/ref';
 
 export const file = 'qualities.json';
@@ -45,6 +46,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   parryAP: z.boolean().optional(),
   /** CRB 087 l.32-40 */
   paDeBouclier: z.boolean().optional(),
+  /** CRB 087 l.38 */
+  sangle: sangleDeBouclierSchema.optional(),
   /** LDB 62 l.240 ; CRB 086 l.218-220 ; CRB 087 l.34 */
   bonusDOpposition: z.boolean().optional(),
   /** Léger −1 / Volumineux +1 Encombrement. LDB 60 */
@@ -88,6 +91,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   explosion: { label: 'Explosion' },
   crewedTeam: { label: 'Équipe de servants', hint: 'Pénalité par Défaut redoublé du sous-effectif' },
   parryAP: { label: 'Armure de parade' },
+  sangle: { label: 'Port sanglé du bouclier' },
   paDeBouclier: { label: 'Bouclier', hint: 'L’Indice compte en PA, +1 DR en opposant, une seule fois' },
   bonusDOpposition: { label: '+1 DR en opposant', hint: 'Arme tenue : +1 DR au Test de Corps à corps qui oppose une attaque, une seule fois' },
   encDelta: { label: 'Variation d’Encombrement' },

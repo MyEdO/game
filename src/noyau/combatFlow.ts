@@ -91,7 +91,7 @@ import {
 import { TEMPO } from './monde/tempo';
 import { beatHold } from './combatDirector';
 import { programmer } from './plateforme';
-import { facingToward, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
+import { facingToward, DELTA_DIR8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { rollWindsOfMagic, hasSecondeVue } from '../engine/windsOfMagic';
 import { setVesselHull, activeSeaPrecipitation, coqueDuNavireDeCampagne } from './seaVoyageFlow';
 import { visibilityTestDRMods } from '../engine/seaWeather';
@@ -215,7 +215,7 @@ import {
   coupDApresLElan,
 } from './combat/advantagePool';
 import { sizeGap } from '../engine/size';
-import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
+import { dir8Schema, type ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import {
   budgetsDAllure,
   hasFreeWeaponAttack,
@@ -261,6 +261,7 @@ import {
   talentCritExtraWounds,
   arcaneDomainIdOf,
   hasBattement,
+  hasDesarmer,
   distraireDe,
   canPreemptRanged,
   tirRapideDe,
@@ -476,6 +477,7 @@ import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWea
 import {
   recomputeLoadout,
   armesDuSet,
+  setCompatibleAvecSangle,
   weaponWithAmmo,
   loadedAmmo,
   porteeDeTir,
@@ -499,6 +501,7 @@ import {
   bouclierPorte,
   REACH_IDS,
   retirerLesUnites,
+  mainLibrePour,
 } from '../engine/items';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { bouclierDeLaDefense, casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
@@ -579,7 +582,7 @@ import {
   type CriticalResolved,
   type CritTableKey,
 } from '../engine/critical';
-import { findTableEntry } from '../engine/tables';
+import { facesDuDe, findTableEntry } from '../engine/tables';
 import {
   isFumble,
   incidentDeTir,
@@ -884,6 +887,7 @@ import {
   attaqueImmediate,
   battementFoes,
   distraireFoes,
+  adversairesADesarmer,
   meilleurTestDuDistraire,
   resolveDistraire,
   resolveBattement,
@@ -4157,7 +4161,7 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
 /** Ce que joue l'après-coup pour la conséquence que le mode de touche a déclarée (`AttackResult.suiteDuMode`) : `true`
  *  quand une étape attend, à qui la suite `suivant` est confiée. CRB 021 l.592 ; CRB 021 l.195 ; CRB 021 l.63 */
 const SUITES_DU_MODE: Readonly<Record<SuiteDuMode, (get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup, suivant: QueueDuCoup) => boolean>> = {
-  repousseAuBouclier: (get, set, attacker, target) => { applyShieldReaction(get, set, attacker, target, 'repousser', bouclierPorte(attacker), true); return false; },
+  repousseAuBouclier: (get, set, attacker, target) => { applyShieldReaction(get, set, attacker, target, 'repousser', bouclierPorte(attacker, get().catalogue), true); return false; },
   desarmement: jouerLeDesarmement,
   battement: (get, set, attacker, target) => {
     const lignes: EntreeDuJournal[] = [];
@@ -8023,10 +8027,14 @@ function faireTomber(get: Get, set: SetFn, d: DispersionDifferee, direction: num
   return attacker ? [ligneDeTexte(tr('cf.dispersion', { name: nomDe(attacker) }))] : [];
 }
 
+/** La distance et la direction de la Dispersion d'une arme désarmée que le vainqueur d'un Désarmer choisit. LDB 10 l.306 */
+type PoseDuDesarmement = Pick<DispersionDifferee, 'distancePosee' | 'direction'>;
+
 /** `attaquant` désarme `porteur` de l'arme tenue `arme` : l'événement `onSaisieEnLAir` joue les effets que son Talent
  *  déclare quand il la saisit au vol ; sinon `onDesarmement`, et l'objet lâché vole à 1d10 pieds dans une direction de
- *  la Dispersion, lue entre eux. Rend ce qui s'est écrit. CRB 021 l.195 ; CRB 036 l.259 */
-function desarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant, arme: Weapon, issue: 'chute' | 'saisie'): Applique {
+ *  la Dispersion, lue entre eux, sauf la distance et la direction que `pose` fixe : les deux fixées, il tombe sans dé.
+ *  Rend ce qui s'est écrit. CRB 021 l.195 ; CRB 036 l.259 ; LDB 10 l.306 */
+function desarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant, arme: Weapon, issue: 'chute' | 'saisie', pose: PoseDuDesarmement = {}): Applique {
   const lignes: EntreeDuJournal[] = [];
   const evenement = { get, set, battle: get().battle, self: attaquant, audience: [attaquant], sink: (e: EntreeDuJournal) => lignes.push(e) };
   const triggerCtx = { victim: porteur, armeVisee: arme, rng: battleRng() };
@@ -8035,10 +8043,79 @@ function desarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant
   else emitCombatEvent('onDesarmement', { ...evenement, triggerCtx: { ...triggerCtx, onLacher: (_c, objet) => envoles.push(objet) } });
   const vers = garanti(porteur.pos, porteur.id, 'case du désarmé');
   for (const objet of envoles) {
-    ouvrirLaDispersion(set, { depuis: attaquant.pos ?? vers, vers, distance: DISTANCE_DU_DESARMEMENT, unite: 'pieds', chute: { genre: 'armeDesarmee', objet } }, get().catalogue);
+    const d: DispersionDifferee = { depuis: attaquant.pos ?? vers, vers, distance: DISTANCE_DU_DESARMEMENT, unite: 'pieds', chute: { genre: 'armeDesarmee', objet }, ...pose };
+    if (d.direction !== undefined && d.distancePosee !== undefined) lignes.push(...faireTomber(get, set, d, d.direction, d.distancePosee * METRES_PAR_UNITE[d.unite]));
+    else ouvrirLaDispersion(set, d, get().catalogue);
   }
   set(touchActors(get()));
   return lignes;
+}
+
+/** Les paliers de marge du Désarmer : la distance choisie, la direction choisie, la saisie d'une main libre. LDB 10 l.306 */
+const PALIERS_DU_DESARMER = { distance: 2, direction: 4, saisie: 6 } as const;
+
+/** Ce que la marge `marge` d'un Désarmer gagné par `attaquant` sur l'arme `arme` de `porteur` le laisse choisir
+ *  (`PALIERS_DU_DESARMER`) : la saisie exige une main libre qui peut la tenir (`mainLibrePour`). LDB 10 l.306 */
+function choixDuDesarmer(attaquant: Combatant, porteur: Combatant, arme: Weapon, marge: number, cat: Catalogue): { distance: boolean; direction: boolean; saisie: boolean } {
+  const objet = objetSourceDeLArme(porteur, arme);
+  return {
+    distance: marge >= PALIERS_DU_DESARMER.distance,
+    direction: marge >= PALIERS_DU_DESARMER.direction,
+    saisie: marge >= PALIERS_DU_DESARMER.saisie && !!objet && !!mainLibrePour(attaquant, objet, cat),
+  };
+}
+
+/** Les distances d'une arme désarmée, en pieds, du plus petit au plus grand total de son dé. LDB 10 l.306 ; CRB 021 l.195 */
+const distancesDuDesarmement = (): number[] =>
+  Array.from({ length: DISTANCE_DU_DESARMEMENT.n * (DISTANCE_DU_DESARMEMENT.sides - 1) + 1 }, (_, i) => DISTANCE_DU_DESARMEMENT.n + i);
+
+/** Les directions du diagramme de Dispersion qui décalent l'objet (`rangeeADistance`), par leur dé. LDB 14 l.144-151 */
+const directionsQuiDecalent = (cat: Catalogue): number[] =>
+  Array.from({ length: facesDuDe(deDeDispersion(cat)) }, (_, i) => i + 1).filter((n) => rangeeADistance(rangeeDeDispersion(n, cat)));
+
+/** La direction qui éloigne le plus de `porteur` l'arme que `attaquant` fait voler à `distancePosee` pieds, la première du
+ *  diagramme à égalité. LDB 10 l.306 ; LDB 14 l.144-151 */
+function directionQuiEloigne(get: Get, attaquant: Combatant, porteur: Combatant, distancePosee: number): number {
+  const s = get();
+  const vers = garanti(porteur.pos, porteur.id, 'case du désarmé');
+  const ecart = (n: number) => chebyshev(vers, scatter(attaquant.pos ?? vers, vers, n, distancePosee * METRES_PAR_UNITE.pieds, sceneMetresPerTile(s.scene), s.scene?.dimensions, s.catalogue));
+  return directionsQuiDecalent(s.catalogue).reduce((m, n) => (ecart(n) > ecart(m) ? n : m));
+}
+
+/** La conséquence du Désarmer que `attaquant` gagne de `marge` sur l'arme `arme` de `porteur` (`choixDuDesarmer`) : l'IA
+ *  la saisit si elle le peut, sinon la jette au plus loin dans la direction qui l'éloigne (`directionQuiEloigne`) ; un
+ *  humain qui a un choix l'arrête à l'étape `issueDuDesarmer`. LDB 10 l.306 */
+function jouerLeDesarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant, arme: Weapon, marge: number): { applique: Applique; insert?: BuiltCascadeStep[] } {
+  const choix = choixDuDesarmer(attaquant, porteur, arme, marge, get().catalogue);
+  const distances = distancesDuDesarmement();
+  const loin = distances[distances.length - 1];
+  if (!tenuParUnHumain(get(), attaquant.id)) {
+    if (choix.saisie) return { applique: desarmer(get, set, attaquant, porteur, arme, 'saisie') };
+    const pose = { ...(choix.distance ? { distancePosee: loin } : {}), ...(choix.direction ? { direction: directionQuiEloigne(get, attaquant, porteur, loin) } : {}) };
+    return { applique: desarmer(get, set, attaquant, porteur, arme, 'chute', pose) };
+  }
+  if (!choix.distance) return { applique: desarmer(get, set, attaquant, porteur, arme, 'chute') };
+  const step = choiceStep({
+    id: idDansLaSequence(get, 'issueDuDesarmer'), kind: 'issueDuDesarmer', label: tr('step.issueDuDesarmer', { item: arme.label }), actorId: attaquant.id,
+    options: [
+      ...(choix.saisie ? [{ key: 'saisir', label: tr('step.saisieEnLAir.saisir') }] : []),
+      ...distances.map((n) => ({ key: String(n), label: tr('step.issueDuDesarmer.distance', { n }) })),
+    ],
+    defaultChoice: choix.saisie ? 'saisir' : String(loin),
+    meta: { desarmement: { attaquantId: attaquant.id, porteurId: porteur.id, arme, marge } },
+  });
+  return { applique: [], ...(step ? { insert: [step] } : {}) };
+}
+
+/** L'élan au verdict `jet` du Test opposé de Corps à corps que `meneur` mène contre `adversaire` : le vainqueur gagne +1
+ *  Avantage, le vaincu perd le sien ; l'égalité parfaite ne change rien. Rend les faits des pertes. LDB 12 l.160 ;
+ *  LDB 14 l.208, l.219 ; CRB 037 l.11, l.17 ; AA 11 l.42-44 */
+function departagerLElan(get: Get, meneur: Combatant, adversaire: Combatant, jet: CascadeRoll): CombatEvent[] {
+  if (jet.statuQuo) return [];
+  const cat = get().catalogue;
+  const [gagnant, perdant] = jet.success ? [meneur, adversaire] : [adversaire, meneur];
+  if (campGain(get, gagnant, 1, 'opposeDeMeleeGagne')) gagnant.gainedAdvThisRound = true;
+  return [...(groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat)), ...perdreToutLElan(perdant, 'meleeRate', cat)];
 }
 
 /**
@@ -9540,7 +9617,8 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
 
 /** L'action spéciale qu'une créature joue à la place de sa frappe (#5042), par l'offre ou le verbe du joueur : Regard
  *  pétrifiant ou Étreinte glaciale sur `cible` (son Avantage : tout, LDB 85 l.290), Battement (LDB 10 l.103 ;
- *  AA 13 l.17) d'un adversaire armé qui a de l'Avantage, sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
+ *  AA 13 l.17) d'un adversaire armé qui a de l'Avantage, Désarmer (LDB 10 l.306) d'un adversaire à désarmer
+ *  (`adversairesADesarmer`), sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
  *  adversaire non distrait qui a de l'Avantage, au contact sans portée du Talent. `action` : elle a pris l'Action du
  *  tour. `null` : aucune. */
 function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jouer: () => void; action: boolean } | null {
@@ -9551,6 +9629,8 @@ function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jou
   const battu = hasBattement(enemy, get().catalogue) ? battementFoes(enemy, battle, get().catalogue).find((c) => spendableAdvantage(battle, c) > 0) : undefined;
   if (battu) return { action: true, jouer: () => get().faireUnBattement(battu.id) };
   const cat = get().catalogue;
+  const [desarme] = hasDesarmer(enemy, cat) ? adversairesADesarmer(enemy, battle.combatants, cat) : [];
+  if (desarme) return { action: true, jouer: () => get().tenterDeDesarmer(desarme.id) };
   const aPortee = (c: Combatant): boolean => distraireDe(enemy, cat)?.portee !== undefined || distanceDeContact(get().scene, enemy, c, cat) <= 1;
   const distrait = meilleurTestDuDistraire(enemy, cat) ? distraireFoes(get().scene, enemy, battle, cat).find((c) => !estDistrait(c) && spendableAdvantage(battle, c) > 0 && aPortee(c)) : undefined;
   if (distrait) return { action: false, jouer: () => get().tenterDeDistraire(distrait.id) };
@@ -10464,7 +10544,7 @@ function describeAiAction(a: EnemyAction): string {
 function aiSelectLoadout(scene: Scene | null, set: SetFn, enemy: Combatant, battle: BattleState, cat: Catalogue): void {
   const sets = enemy.loadouts ?? [];
   if (sets.length < 2 || !enemy.pos) return;
-  const setKind = (lo: WeaponLoadout): Weapon['type'] | null => armesDuSet(enemy, lo, cat)[0]?.type ?? null;
+  const setKind = (lo: WeaponLoadout): Weapon['type'] | null => setCompatibleAvecSangle(enemy, lo, cat) ? armesDuSet(enemy, lo, cat)[0]?.type ?? null : null;
   const rangedSet = sets.find((l) => setKind(l) === 'distance');
   const meleeSet = sets.find((l) => setKind(l) === 'melee');
   if (!rangedSet || !meleeSet) return; // pas un hybride tir+mêlée → on ne touche pas au set choisi
@@ -10942,7 +11022,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, 'liberation', 'distraire', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, 'liberation', 'distraire', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10980,6 +11060,19 @@ export const TABLES = {
       const { ligne, sortie } = resolveDistraire(get, set, mover, foe, step.result.success);
       set(touchActors(get()));
       return { applique: [ligne, ...sortie, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
+    },
+    // L'élan au verdict de l'opposition figée (`departagerLElan`), la conséquence d'une victoire (`jouerLeDesarmer`), puis
+    // le coût de l'action (`payerLesActions`). LDB 10 l.306 ; LDB 12 l.160 ; LDB 14 l.208, l.219
+    desarmer: (get, set, step) => {
+      if (!estJete(step.result)) return {};
+      const battle = garanti(get().battle, step.id, 'combat du Désarmer');
+      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Désarmer');
+      const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Désarmer');
+      const elan = departagerLElan(get, mover, foe, step.result).map((e) => e.entree);
+      const arme = step.result.success ? armeADesarmer(foe, undefined, get().catalogue) : undefined;
+      const marge = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition du Désarmer').netSL;
+      const issue = arme ? jouerLeDesarmer(get, set, mover, foe, arme, marge) : { applique: [] };
+      return { applique: [...elan, ...issue.applique, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)], ...(issue.insert ? { insert: issue.insert } : {}) };
     },
     // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 13 l.17
     battement: (get, set, step) => {
@@ -11025,20 +11118,12 @@ export const TABLES = {
     // LDB 12 l.160 ; LDB 14 l.208, l.219 ; CRB 037 l.11, l.17 ; AA 11 l.42-44
     auContact: (get, set, step) => {
       if (!estJete(step.result)) return {};
-      const cat = get().catalogue;
       const battle = garanti(get().battle, step.id, 'combat d’Au contact');
       const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur d’Au contact');
       const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire d’Au contact');
       const ok = step.result.success;
       const [armeDuMeneur, armeAdverse] = [mover, foe].map((c) => c.weapons.find((w) => w.type === 'melee'));
-      const pertes: CombatEvent[] = [];
-      if (!step.result.statuQuo) {
-        const [gagnant, perdant] = ok ? [mover, foe] : [foe, mover];
-        if (campGain(get, gagnant, 1, 'opposeDeMeleeGagne')) gagnant.gainedAdvThisRound = true;
-        if (!groupAdvantage(cat)) pertes.push(...perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat));
-        pertes.push(...perdreToutLElan(perdant, 'meleeRate', cat));
-      }
-      const applique = [...pertes.map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)];
+      const applique = [...departagerLElan(get, mover, foe, step.result).map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)];
       if (step.result.statuQuo) return { applique: [...applique, applyAuContact(get, set, mover, foe, null)] };
       if (!ok) return { applique: [...applique, applyAuContact(get, set, foe, mover, armePlusLongue(armeDuMeneur, armeAdverse) ? 'contact' : 'normal')] };
       const choix = choiceStep({
@@ -11211,6 +11296,7 @@ export const TABLES = {
       const total = step.de.result.total;
       if (d.direction !== undefined) return { applique: faireTomber(get, set, d, d.direction, Math.min(total * METRES_PAR_UNITE[d.unite], d.plafondM ?? Infinity)) };
       if (!rangeeADistance(rangeeDeDispersion(total, get().catalogue))) return { applique: faireTomber(get, set, d, total, 0) };
+      if (d.distancePosee !== undefined) return { applique: faireTomber(get, set, d, total, d.distancePosee * METRES_PAR_UNITE[d.unite]) };
       ouvrirLaDispersion(set, { ...d, direction: total }, get().catalogue);
       return { applique: [] };
     },
@@ -11223,6 +11309,39 @@ export const TABLES = {
       const porteur = porteurParId(get(), dz.porteurId);
       if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       return { applique: desarmer(get, set, attaquant, porteur, dz.arme, step.chosen === 'saisir' && spendableAdvantage(get().battle, attaquant) > 0 ? 'saisie' : 'chute') };
+    },
+    /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la
+     *  direction, l'étape `directionDuDesarmer` la suit, et sans lui elle vole à cette distance dans une direction de la
+     *  Dispersion. LDB 10 l.306 */
+    issueDuDesarmer: (get, set, step) => {
+      const dz = step.meta?.desarmement;
+      if (!dz || step.chosen === undefined) return;
+      const attaquant = porteurParId(get(), dz.attaquantId);
+      const porteur = porteurParId(get(), dz.porteurId);
+      if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (step.chosen === 'saisir') return { applique: desarmer(get, set, attaquant, porteur, dz.arme, 'saisie') };
+      const distance = Number(step.chosen);
+      if (!choixDuDesarmer(attaquant, porteur, dz.arme, dz.marge ?? 0, get().catalogue).direction) return { applique: desarmer(get, set, attaquant, porteur, dz.arme, 'chute', { distancePosee: distance }) };
+      const cat = get().catalogue;
+      const direction = choiceStep({
+        id: idDansLaSequence(get, 'directionDuDesarmer'), kind: 'directionDuDesarmer', label: tr('step.directionDuDesarmer', { item: dz.arme.label }), actorId: attaquant.id,
+        options: directionsQuiDecalent(cat).map((n) => {
+          const r = rangeeDeDispersion(n, cat);
+          return { key: String(n), label: dataLabel(libelleDeValeur(dir8Schema, DELTA_DIR8[`${r.dx},${r.dy}`])) };
+        }),
+        defaultChoice: String(directionQuiEloigne(get, attaquant, porteur, distance)),
+        meta: { desarmement: { ...dz, distance } },
+      });
+      return direction ? { insert: [direction] } : undefined;
+    },
+    /** La direction de l'arme désarmée est choisie : elle tombe à la distance et dans la direction choisies. LDB 10 l.306 */
+    directionDuDesarmer: (get, set, step) => {
+      const dz = step.meta?.desarmement;
+      if (!dz || dz.distance === undefined || step.chosen === undefined) return;
+      const attaquant = porteurParId(get(), dz.attaquantId);
+      const porteur = porteurParId(get(), dz.porteurId);
+      if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      return { applique: desarmer(get, set, attaquant, porteur, dz.arme, 'chute', { distancePosee: dz.distance, direction: Number(step.chosen) }) };
     },
     /** Le dé `nombre` de l'op `attaquesSubies` est tombé (lancé ou POSÉ) : la série s'ouvre sur le héros de l'étape ou
      *  le membre de l'équipage de son `meta` (`ouvrirLaSerieSubie`) et garde la suite de l'étape (`suiteGardee`). Héros

@@ -227,7 +227,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
   const possessions: PossessionDeLaFiche[] = [];
   const empilables = new Map<string, PossessionDeLaFiche>();
   for (const it of items) {
-    const equipee = (it.kind === 'melee' || it.kind === 'distance') && !isWearable(it) ? isWeaponActive(c, it.uid) : isHeld(c, it);
+    const equipee = (it.kind === 'melee' || it.kind === 'distance') && !isWearable(it, cat) ? isWeaponActive(c, it.uid) : isHeld(c, it);
     const cle = it.money || it.container ? null : `${equipee}|${jsonCanonique({ ...it, uid: undefined, qty: undefined })}`;
     const meme = cle === null ? undefined : empilables.get(cle);
     if (meme) {

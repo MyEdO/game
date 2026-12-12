@@ -24,7 +24,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { ciblesDeLaDoubleFrappe, paireDesDeuxArmes } from './combatFlow';
 import type { ItemInstance } from '../engine/types';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { issueDuCoupDeTest, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -151,7 +151,7 @@ describe('−10 à toutes les défenses du dual-wield (LDB 10 l.767-773)', () =>
 
 const hitRes = (over: Partial<AttackResult> = {}): AttackResult => ({
   hit: true, attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
-  woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: TOUCHE_DE_TEST, ...over,
+  woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: issueDuCoupDeTest(over.hit ?? true), ...over,
 } as unknown as AttackResult);
 
 /** L'Action « des deux armes » est celle du talent (LDB 10 l.773). */

@@ -16,6 +16,10 @@ const CAT = catalogueDeTest({
   'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
   'trappings.json': [OBJET_DE_L_ATELIER],
   'classes.json': [CLASSE_DE_L_ATELIER],
+  'actions.json': [{
+    id: 'desarmer', type: 'actions', label: 'Action du banc', icon: 'melee/au-contact', surface: 'grille', gate: ['desarmer-connu', 'action-libre-hors-frenesie', 'adversaire-a-desarmer'],
+    run: 'tenterDeDesarmer', coutAction: 'action', source, rendu: null,
+  }],
   'factions.json': [{
     id: idDeFixtureSousCatalogue('faction', 'faction-du-banc-de-l-atelier', undefined, VIDE),
     type: 'factions', label: 'Faction du banc', source,

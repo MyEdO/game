@@ -14,7 +14,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { bonus, effectiveArmourAt, effectiveChar } from '../engine/characteristics';
 import { woundsFromHit } from '../engine/woundsCalc';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { CastResult } from '../engine/magic';
 import type { Combatant, Weapon } from '../engine/types';
@@ -26,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** PA de l'attaquant : le bras droit (main directrice) diffère du Corps, la riposte dit où elle les lit. */
 const PA_DU_BRAS_D = 2;
 const REUSSITE: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(3), isCritical: false, isFumble: false };
-const RATE: AttackResult = { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+const RATE: AttackResult = { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST };
 
 /** Sort de fixture : le Bouclier céruléen, la riposte réduite par les PA (LDB) ou non (VDM). */
 const sortDeFixture = (paDeLaRiposte: boolean) => ({

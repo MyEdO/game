@@ -712,7 +712,15 @@
           "note": "CRB 087 l.32-40 ; LDB 62 l.296"
         },
         "capabilities": {
-          "paDeBouclier": true
+          "paDeBouclier": true,
+          "sangle": {
+            "groupe": {
+              "id": "armes-d-hast"
+            },
+            "targe": {
+              "id": "targe"
+            }
+          }
         }
       }
     ]

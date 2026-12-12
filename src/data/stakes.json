@@ -1661,6 +1661,23 @@
     }
   },
   {
+    "id": "desarmer-test",
+    "type": "stakes",
+    "label": "Désarmer",
+    "cascade": "flux",
+    "template": "Test opposé Corps à corps contre Corps à corps — gagné : l’adversaire perd une arme tenue.",
+    "form": "descripteur",
+    "rule": {
+      "id": "desarmer",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 135,
+      "note": "LDB 10 l.306"
+    }
+  },
+  {
     "id": "chirurgie-test",
     "type": "stakes",
     "label": "Chirurgie — une passe",

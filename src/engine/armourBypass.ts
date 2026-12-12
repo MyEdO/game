@@ -31,7 +31,7 @@ export function sourcesDArmureA(c: Combatant, loc: HitLocation, cat: Catalogue =
 }
 
 /** Les PA du bouclier qui compte pour `c` (`bouclierQuiCompte`), 0 sans lui. CRB 021 l.592 ; CRB 087 l.34 */
-export function paDuBouclier(c: Pick<Combatant, 'weapons' | 'bouclierAFrappe'>, cat: Catalogue = catalogueDuProcessus()): number {
+export function paDuBouclier(c: Pick<Combatant, 'weapons' | 'bouclierAFrappe' | 'items'>, cat: Catalogue = catalogueDuProcessus()): number {
   return bouclierQuiCompte(c, undefined, cat)?.pa ?? 0;
 }
 

@@ -61,8 +61,21 @@ import { dansLaSousListe } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { sourceDeLieux } from '../data/schemas/grammaire/sourcesDeSpecs';
-import { craftEncDelta, prixDeLaFiche } from './qualities/craftEconomy';
-import { bouclierQuiAFrappe, hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize, type QualityCarrier } from './qualities/dispatch';
+import { prixDeLaFiche } from './qualities/craftEconomy';
+import {
+  bouclierQuiAFrappe,
+  craftEncDelta,
+  bouclierSangle,
+  maniementAvecSangle,
+  peutSeSangler,
+  secondaireAvecSangle,
+  hasQuality,
+  isUnbreakable,
+  qualityIndice,
+  resolveQualities,
+  magazineSize,
+  type QualityCarrier,
+} from './qualities/dispatch';
 import { rollDice, type RNG } from './dice';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
@@ -374,12 +387,23 @@ export const isShieldTrapping = (id: string | undefined, resolveTrapping: Trappi
 /** LDB 62 l.33-35 */
 export const isShieldItem = (x: { shield?: boolean }): boolean => x.shield === true;
 
-/** Le bouclier que porte `c`, même celui dont il vient de frapper. CRB 021 l.592 */
-export const bouclierPorte = (c: Pick<Combatant, 'weapons'>): Weapon | undefined => c.weapons.find(isShieldItem);
+/** CRB 021 l.592 ; CRB 087 l.38 */
+function profilDuBouclierSangle(c: Pick<Combatant, 'weapons' | 'items'>, cat: Catalogue): Weapon | undefined {
+  const objet = bouclierSangle(c, cat);
+  return objet && maniementAvecSangle(c, objet, cat) ? weaponFromItem(objet, undefined, undefined, undefined, cat) : undefined;
+}
 
-/** Le bouclier que porte `c` et qui lui sert de bouclier : hors celui dont il vient de frapper. CRB 087 l.40 */
-export const bouclierUtilisable = (c: Pick<Combatant, 'weapons' | 'bouclierAFrappe'>): Weapon | undefined =>
-  c.weapons.find((w) => isShieldItem(w) && !bouclierQuiAFrappe(c, w));
+/** Le bouclier que porte `c`, même celui dont il vient de frapper. CRB 021 l.592 */
+export const bouclierPorte = (c: Pick<Combatant, 'weapons' | 'items'>, cat: Catalogue): Weapon | undefined =>
+  c.weapons.find(isShieldItem) ?? profilDuBouclierSangle(c, cat);
+
+/** Le bouclier dont `c` peut prêter les PA. CRB 021 l.592 ; CRB 087 l.40 */
+export const bouclierUtilisable = (c: Pick<Combatant, 'weapons' | 'items' | 'bouclierAFrappe'>, cat: Catalogue): Weapon | undefined => {
+  const tenu = c.weapons.find((w) => isShieldItem(w) && !bouclierQuiAFrappe(c, w));
+  if (tenu) return tenu;
+  const sangle = profilDuBouclierSangle(c, cat);
+  return sangle && !bouclierQuiAFrappe(c, sangle) ? sangle : undefined;
+};
 
 /** #2967 */
 export type SourceDeForme = Pick<Weapon, 'shape' | 'apparence' | 'natural' | 'trappingId'>;
@@ -832,7 +856,7 @@ export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue
     if (i.inside) return s;
     const enc = (i.enc || 0) + craftEncDelta(i, cat);
     if (!!i.equipped && i.subType === 'protheses') return s; // LDB 73
-    const worn = !!i.equipped && isWearable(i);
+    const worn = !!i.equipped && isWearable(i, cat);
     const eff = worn ? (i.kind === 'armor' && hasQuality(i, 'volumineux', cat) ? 1 : enc - 1) : enc;
     const moneyEnc = i.money ? Math.floor((i.money.gold + i.money.silver + i.money.brass) / 200) : 0;
     return s + Math.max(0, eff) + moneyEnc;
@@ -894,9 +918,10 @@ export function setADeuxMains(c: Combatant, lo: WeaponLoadout, cat: Catalogue = 
 }
 
 /** LDB 14 l.138 */
-export function isOffHandEligible(it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function isOffHandEligible(it: ItemInstance, cat: Catalogue = catalogueDuProcessus(), sangle?: ItemInstance): boolean {
   if (it.kind !== 'melee' && it.kind !== 'distance') return false;
   if (weaponHands(it) !== 1) return false;
+  if (sangle) return secondaireAvecSangle(sangle, it, cat);
   if (it.kind === 'melee') return true;
   return hasQuality(it, 'pistolet', cat); // Atout Pistolet (qualities.json id) — seule arme à distance utilisable de la 2nde main
 }
@@ -918,9 +943,13 @@ export function isCapeItem(it: GabaritDObjet): boolean {
   return it.kind === 'misc' && itemCapability(it, 'weatherProtection');
 }
 
-/** Objet PORTABLE sur le corps (armure, accessoire, gantelet verrouillé). Les autres armes se TIENNENT (loadout), les
- *  munitions ne se portent pas. AA 08 l.234 */
-export function isWearable(it: GabaritDObjet): boolean {
+/** Le port sanglé se choisit sur la fiche. CRB 087 l.38 ; AA 08 l.234 */
+export function isWearable(it: GabaritDObjet, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return sePorteAReception(it) || peutSeSangler(it, cat);
+}
+
+/** Les objets portés dès la remise. LDB 61 l.21 ; AA 08 l.234 */
+export function sePorteAReception(it: GabaritDObjet): boolean {
   if (it.kind === 'armor' || estUnGanteletVerrouille(it)) return true;
   // misc porté sur le corps : Vêtements et Accessoires (LDB 61 l.21) + prothèses (LDB 73) ; le reste se transporte.
   return it.kind === 'misc' && (it.subType === 'vetements-et-accessoires' || it.subType === 'protheses');
@@ -997,6 +1026,7 @@ export function equipConflicts(
     );
   }
   if (isCapeItem(it)) return others.filter(isCapeItem);
+  if (peutSeSangler(it, cat)) return others.filter((o) => peutSeSangler(o, cat));
   if (estUnGanteletVerrouille(it)) {
     const { tenus, portes } = ganteletsAuxMains(c, it, cat);
     return portes.slice(0, Math.max(0, tenus + portes.length + 1 - MAINS.length));
@@ -1405,7 +1435,7 @@ export function armesRangees(c: Combatant, cat: Catalogue = catalogueDuProcessus
 /** L'objet peut-il occuper un slot de set (`objetDeSlot`) : non détruit, hors contenant, non porté sur le corps, arme de
  *  mêlée ou à distance, sans Équipe. LDB 14 ; LDB 62 ; ADE II 8 l.233 ; AA 08 l.234 */
 export const peutEtreTenu = (i: GabaritDObjet, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  !i.destroyed && !i.inside && !(i.equipped && isWearable(i)) && (i.kind === 'melee' || i.kind === 'distance') && !requiresCrewedPoste(i, cat);
+  !i.destroyed && !i.inside && !(i.equipped && isWearable(i, cat)) && (i.kind === 'melee' || i.kind === 'distance') && !requiresCrewedPoste(i, cat);
 
 /** Ajoute à `weapons` les armes de `c` qu'aucun de ses objets ne porte : `profil`, celles de ses Traits
  *  (`armesDuProfil`), puis les armes naturelles de ses mutations et de ses effets actifs, et la pièce du poste qu'il sert
@@ -1477,6 +1507,13 @@ function armesDeFicheDe(c: Combatant): Map<string, TraitInstance> {
   return armes;
 }
 
+/** Le set attribue sa case principale à la seule main restante. LDB 18 l.263 */
+function casesDeMain(c: Combatant): Record<Main, boolean> {
+  const principale = !handAmputated(c, 'main');
+  const secondaire = !handAmputated(c, 'secondaire');
+  return { main: principale || secondaire, secondaire: principale && secondaire };
+}
+
 /** Armes que le set `lo` donne à son porteur `c`, actif ou non : main d'abord, puis secondaire. PUR. LDB 18 l.263 */
 export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
   const armesDeFiche = armesDeFicheDe(c);
@@ -1487,13 +1524,28 @@ export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = cat
     const t = armesDeFiche.get(it.uid);
     return weaponFromItem(it, hand, ctx, t && profilDArmeDuTrait(t, cat), cat);
   };
-  const mainLost = handAmputated(c, 'main');
-  const offLost = handAmputated(c, 'secondaire');
-  const mainIt = !(mainLost && offLost) ? objetDeSlot(c, lo.main, cat) : undefined;
-  const offIt = !mainLost && !offLost ? objetDeSlot(c, lo.secondaire, cat) : undefined;
+  const cases = casesDeMain(c);
+  const mainIt = cases.main ? objetDeSlot(c, lo.main, cat) : undefined;
+  const offIt = cases.secondaire ? objetDeSlot(c, lo.secondaire, cat) : undefined;
   const mainW = mainIt ? toWeapon(mainIt, 'main', !!offIt) : null;
   const offW = mainW?.hands !== 2 && offIt ? toWeapon(offIt, 'secondaire') : null;
   return [mainW, offW].filter((w): w is Weapon => w != null);
+}
+
+/** Les mains du set après une éventuelle prise en main, y compris d'un objet hors inventaire ou rangé.
+ *  `loadoutSetSlot` travaille sur une copie de la panoplie et de l'objet. CRB 087 l.38 */
+export function setCompatibleAvecSangle(
+  c: Combatant, lo: WeaponLoadout, cat: Catalogue, prise?: { main: Main; objet: ItemInstance },
+): boolean {
+  const sangle = bouclierSangle(c, cat);
+  if (!sangle) return true;
+  const futur = { ...lo };
+  const porteur = { ...c, loadouts: [futur] };
+  if (prise) {
+    porteur.items = [...(c.items ?? []).filter((i) => i.uid !== prise.objet.uid), { ...prise.objet }];
+    loadoutSetSlot(porteur, futur.id, prise.main, prise.objet.uid, cat);
+  }
+  return maniementAvecSangle({ items: porteur.items, weapons: armesDuSet(porteur, futur, cat) }, sangle, cat);
 }
 
 /** Recalcule armes actives, PA des pièces et des mutations, et encombrement depuis leurs sources. #3684, #3693 */
@@ -1640,23 +1692,25 @@ export function hydratePoste(a: AuthoredShipPoste, uidDeLaPlace: string, cat: Ca
  *  Le libellé d'un set est DÉRIVÉ de son contenu à l'affichage (`loadoutLabel`). */
 export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.loadouts?.length) return;
-  const items = (c.items ?? []).filter((i) => objetDeSlot(c, i.uid, cat) === i);
+  const set1: WeaponLoadout = { id: newLoadoutId(c) };
+  const sangle = bouclierSangle(c, cat);
+  const items = (c.items ?? []).filter((i) => objetDeSlot(c, i.uid, cat) === i
+    && (!sangle || setCompatibleAvecSangle(c, { ...set1, main: i.uid }, cat)));
   const melee = items.filter((i) => i.kind === 'melee');
   const ranged = items.filter((i) => i.kind === 'distance');
 
-  const set1: WeaponLoadout = { id: newLoadoutId(c) };
   if (melee.length) {
     const main = [...melee].sort((a, b) => damageScore(objetAuProfilEffectif(b, cat).damage) - damageScore(objetAuProfilEffectif(a, cat).damage))[0];
     set1.main = main.uid;
     if (mainsDuPorteur(c, main, undefined, cat) === 1) {
-      const secondaires = items.filter((i) => i.uid !== main.uid && isOffHandEligible(i, cat));
+      const secondaires = items.filter((i) => i.uid !== main.uid && isOffHandEligible(i, cat, sangle));
       set1.secondaire = (secondaires.find(isShieldItem) ?? secondaires[0])?.uid;
     }
   }
   const tir = ranged[0];
   const set2: WeaponLoadout = { id: nextEntityId(PREFIXE_DE_SET, [set1.id]), main: tir?.uid };
   if (tir && mainsDuPorteur(c, tir, undefined, cat) === 1 && isOffHandEligible(tir, cat)) {
-    const secondaire = ranged.find((i) => i.uid !== tir.uid && isOffHandEligible(i, cat));
+    const secondaire = ranged.find((i) => i.uid !== tir.uid && isOffHandEligible(i, cat, sangle));
     if (secondaire) set2.secondaire = secondaire.uid;
   }
   c.loadouts = [set1, set2];
@@ -1743,16 +1797,26 @@ export function cocherLesDotationsRecues(c: Combatant, recus: readonly ItemInsta
   for (const it of recus) cocherLaDotation(c, it.trappingId && (bandeDe(it.trappingId, cat)?.id ?? it.trappingId), cat);
 }
 
-/** `c` reçoit `it` (`recevoirLObjet`) et le prend dans une main libre du set actif qui peut le tenir, sinon le garde dans
- *  son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
+/** La main libre du set actif de `c` qui peut tenir `it`, la principale d'abord ; `undefined` sans set ni main libre.
+ *  CRB 021 l.195 ; LDB 10 l.306 ; LDB 14 l.138 */
+export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Main | undefined {
+  const lo = activeLoadout(c);
+  if (!lo) return undefined;
+  const uneMain = mainsDuPorteur(c, it, true, cat) === 1;
+  const cases = casesDeMain(c);
+  if (!cases.main || (!uneMain && cannotWieldTwoHanded(c, cat))) return undefined;
+  const main = !lo.main && (uneMain || !lo.secondaire) ? 'main'
+    : cases.secondaire && uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat, bouclierSangle(c, cat)) ? 'secondaire' : undefined;
+  return main && setCompatibleAvecSangle(c, lo, cat, { main, objet: it }) ? main : undefined;
+}
+
+/** `c` reçoit `it` (`recevoirLObjet`) et le prend dans sa main libre qui peut le tenir (`mainLibrePour`), sinon le garde
+ *  dans son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
 export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
   recevoirLObjet(c, it, cat);
   const lo = activeLoadout(c);
-  if (!lo) return;
-  const uneMain = mainsDuPorteur(c, it, true, cat) === 1;
-  const libre: Main | undefined = !lo.main && (uneMain || !lo.secondaire) ? 'main'
-    : uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat) ? 'secondaire' : undefined;
-  if (!libre) return;
+  const libre = mainLibrePour(c, it, cat);
+  if (!lo || !libre) return;
   loadoutSetSlot(c, lo.id, libre, it.uid, cat);
   recomputeLoadout(c, cat);
 }
@@ -2106,7 +2170,7 @@ export function inventaireDesDotations(
   const holder = { items } as Combatant; // equipConflicts lit c.items (équipés au fil de l'eau)
   porterLesArmures(holder, items.filter(estUneArmureDuPorteur), cat);
   // LDB 61 l.21
-  for (const it of items) if (it.kind !== 'armor' && isWearable(it) && !equipConflicts(holder, it, cat).length) it.equipped = true;
+  for (const it of items) if (it.kind !== 'armor' && sePorteAReception(it) && !equipConflicts(holder, it, cat).length) it.equipped = true;
   return items;
 }
 

@@ -1324,12 +1324,14 @@ export function armeDeMainPrincipale(c: Combatant, cat: Catalogue = catalogueDuP
   return tenues.reduce<Weapon | undefined>((m, w) => (m && effectiveWeaponDamage(m, force, cat) >= effectiveWeaponDamage(w, force, cat) ? m : w), undefined) ?? unarmedWeapon(undefined, cat);
 }
 
-/** L'arme tenue que `cible` perd à un désarmement : celle qui a paré (`parade`), sinon celle de sa main principale ; aucune
- *  pour une attaque naturelle, des Mains nues, une arme dérivée ou une arme fixée à la main (`fixeeALaMain`).
- *  CRB 021 l.195 ; ADE II 02 l.738 */
+/** L'arme tenue que `cible` perd : celle de la parade ou de la main principale au 5e. Le Désarmer du 4e peut aussi
+ *  prendre une autre arme tenue si la principale ne convient pas. LDB 10 l.308 ; CRB 021 l.195 ; ADE II 02 l.738 */
 export function armeADesarmer(cible: Combatant, parade: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+  const peutTomber = (w: Weapon) => estUneVraieArme(w) && w.derivedFromItem == null && !fixeeALaMain(cible, w, trappingDuCatalogue(cat));
   const arme = parade ?? armeDeMainPrincipale(cible, cat);
-  return estUneVraieArme(arme) && arme.derivedFromItem == null && !fixeeALaMain(cible, arme, trappingDuCatalogue(cat)) ? arme : undefined;
+  if (peutTomber(arme)) return arme;
+  if (parade || coeurDeLaPartie(cat) === '5e') return undefined;
+  return cible.weapons.find((w) => w.mountSide === undefined && peutTomber(w));
 }
 
 /** Arme d'une attaque gratuite, construite depuis sa manœuvre : libellé (`def.label`), NOM unique de la
@@ -1460,12 +1462,12 @@ function combineOpposed(
   }
   const critical = atk.isDouble && atkBd.success;
   // LDB 62 l.296 ; CRB 087 l.34 ; ZI 13 l.193
-  const montant = Math.max(
-    defenseMode === 'parade' ? protectriceAP(parryWeapon, opts.bouclierDuBinome, cat) : 0,
-    defenseMode === 'social' ? 0 : bouclierQuiCompte(defender, opts.bouclierDuBinome, cat)?.pa ?? 0,
-  );
+  const protectrice = defenseMode === 'parade' ? protectriceAP(parryWeapon, opts.bouclierDuBinome, cat) : 0;
+  const bouclier = defenseMode === 'social' ? undefined : bouclierQuiCompte(defender, opts.bouclierDuBinome, cat);
+  const montant = Math.max(protectrice, bouclier?.pa ?? 0);
+  const localisations = bouclier && bouclier.pa > protectrice ? bouclier.localisations : undefined;
   const res = applyHit(attacker, defender, weapon, atkLine, opp.netSL, critical, { ...tirage, catalogue: cat },
-    location, dmgProxy, montant ? { montant } : undefined, opts.withhold);
+    location, dmgProxy, montant ? { montant, ...(localisations ? { localisations } : {}) } : undefined, opts.withhold);
   res.defenderRoll = def.roll;
   res.defenderDetail = defLine;
   res.parryWeapon = usedParry;

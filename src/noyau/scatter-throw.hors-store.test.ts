@@ -11,7 +11,7 @@ import type { AttackResult } from '../engine/combat';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { texteDe, MANQUE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,7 +44,7 @@ const thrown = arme('hache-de-lancer');
 const bow = arme('arc');
 
 const missRes = (): AttackResult => ({
-  hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
 });
 
 function setBattle(combatants: Combatant[]) {

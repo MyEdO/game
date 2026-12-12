@@ -1616,7 +1616,8 @@ export type ChuteDispersee =
   | { genre: 'armeDesarmee'; objet: ItemInstance };
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
- *  distance en mètres, la direction déjà tombée, et ce qui tombe à l'arrivée. LDB 14 l.142-151 ; CRB 036 l.257-259 */
+ *  distance en mètres, la direction déjà tombée ou choisie, la distance choisie en `unite`, et ce qui tombe à l'arrivée.
+ *  LDB 14 l.142-151 ; CRB 036 l.257-259 ; LDB 10 l.306 */
 export interface DispersionDifferee {
   depuis: Pt;
   vers: Pt;
@@ -1624,14 +1625,19 @@ export interface DispersionDifferee {
   unite: 'm' | 'pieds';
   plafondM?: number;
   direction?: number;
+  distancePosee?: number;
   chute: ChuteDispersee;
 }
 
-/** Le désarmement dont l'attaquant décide la saisie en l'air (`combatFlow`, étape `saisieEnLAir`). CRB 021 l.195 */
+/** Le désarmement dont l'attaquant décide l'issue : la saisie en l'air (étape `saisieEnLAir`), ou, au Désarmer, la marge
+ *  du Test opposé gagné et la distance déjà choisie (étapes `issueDuDesarmer`, `directionDuDesarmer`). CRB 021 l.195 ;
+ *  LDB 10 l.306 */
 export interface DesarmementEnSuspens {
   attaquantId: string;
   porteurId: string;
   arme: Weapon;
+  marge?: number;
+  distance?: number;
 }
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est

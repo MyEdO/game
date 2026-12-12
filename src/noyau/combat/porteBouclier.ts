@@ -27,7 +27,7 @@ export const casesDeLaPoussee = (scene: Scene | null): number => Math.max(1, Mat
  *  `porteBouclierApresOpposeGagne`, celui qu'il porte (`bouclierPorte`), quel que soit son Test opposé ; sinon l'arme de
  *  sa Parade. AA 13 l.84 ; CRB 021 l.592 ; CRB 036 l.9 */
 export const bouclierDeLaDefense = (defenseur: Combatant, parade: Weapon | undefined, cat: Catalogue): Weapon | undefined =>
-  (regleDElanJoue('porteBouclierApresOpposeGagne', cat) ? bouclierPorte(defenseur) : parade);
+  (regleDElanJoue('porteBouclierApresOpposeGagne', cat) ? bouclierPorte(defenseur, cat) : parade);
 
 /** `c` porte la réaction sous la règle `regle`, au bouclier `bouclier` : celui qu'il porte pour la poussée
  *  (`bouclierPorte`), celui qui lui sert de bouclier pour le prêt de ses PA (`bouclierUtilisable`). CRB 021 l.592 ;
@@ -54,7 +54,7 @@ export function pousseeAuBouclierPayable(
   battle: BattleState | null, attaquant: Combatant, cible: Combatant, arme: Weapon, res: Parameters<typeof avantageDuCoup>[1], differe: boolean, cat: Catalogue,
 ): boolean {
   const apres = avantageDuCoup('touche', res, arme, attaquant, cible, etatDAvantage(battle, attaquant, cible), differe, cat).etat;
-  return prixDeLaReaction(apres.attaquant, attaquant, bouclierPorte(attaquant), 'porteBouclierApresOpposeGagne', cat) !== null;
+  return prixDeLaReaction(apres.attaquant, attaquant, bouclierPorte(attaquant, cat), 'porteBouclierApresOpposeGagne', cat) !== null;
 }
 
 /** `c` paie sa réaction `cout` : il le perd, et la réaction de ce Round est employée. AA 13 l.84 ; CRB 021 l.592 */
@@ -65,7 +65,7 @@ export function payerLaReaction(get: Get, c: Combatant, cout: number): void {
 
 /** Les alliés adjacents de `c` (`alliesAuContactParmi`) qui ne portent pas de bouclier (`bouclierPorte`). CRB 021 l.592 */
 export const alliesSansBouclier = (scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): Combatant[] =>
-  alliesAuContactParmi(scene, battle.combatants, c, cat).filter((a) => !bouclierPorte(a));
+  alliesAuContactParmi(scene, battle.combatants, c, cat).filter((a) => !bouclierPorte(a, cat));
 
 /** Les réactions qu'offre la défense au bouclier : les Dégâts sous `porteBouclierDegats`, la poussée. AA 13 l.84 ;
  *  CRB 021 l.592 */

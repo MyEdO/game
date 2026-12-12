@@ -1,0 +1,296 @@
+/**
+ * Désarmer du LDB, étape de la cascade (LDB 10 l.306) : le Test opposé de Corps à corps du meneur contre le Corps à corps
+ * de l'adversaire, figé à l'ouverture, que le meneur doit remporter (LDB 12 l.160) ; l'élan du vainqueur et du vaincu
+ * (LDB 14 l.208, l.219), la conséquence par paliers de marge, puis l'Action. Le Talent, l'action et la lame sont des
+ * fixtures du catalogue.
+ */
+import { describe, it, expect, beforeEach } from 'vitest';
+import { armeADesarmer } from '../engine/combat';
+import { elanDe } from '../engine/elan';
+import { elanFixe } from '../engine/elan.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { deDeCombat } from './ouvertureDuTour.testkit';
+import { emptyScene } from './monde/scene';
+import { engage } from '../engine/engagement';
+import { mainLibrePour, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { scatter } from '../engine/scatter';
+import { chebyshev } from '../engine/grid';
+import { sceneMetresPerTile } from '../geometry/grid';
+import { actionGate, offresDeLActif } from './actionRegistry';
+import { runEnemyAI } from './combatFlow';
+import { draineCascade } from './cascade.testkit';
+import { t } from '../i18n';
+import type { CascadeStep } from './pendings';
+import type { Combatant } from '../engine/types';
+
+const TALENT = 'desarmer-de-la-fixture';
+const LAME = 'lame-de-la-fixture';
+const SOURCE = { book: 'livre-de-base', page: 1 };
+const ACTION = {
+  id: 'desarmer', type: 'actions', label: 'Désarmer', surface: 'grille', gate: ['desarmer-connu', 'action-libre-hors-frenesie', 'adversaire-a-desarmer'],
+  run: 'tenterDeDesarmer', coutAction: 'action', rule: { id: TALENT, type: 'talent' }, rendu: null,
+};
+const disarm = (trigger: string, saisie: boolean) => ({
+  trigger, on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'disarm', ...(saisie ? { saisie: true } : {}) }] } },
+});
+
+/** Les documents du banc, le Talent (base 4e, variante 5e qui arme le mode de touche), l'action et la lame de fixture. */
+function documentsDuDesarmer(): Record<string, unknown> {
+  const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
+  return {
+    ...base,
+    'talents.json': [...(base['talents.json'] ?? []), {
+      id: TALENT, type: 'talents', label: 'Désarmer de la fixture', desc: 'Texte.', source: SOURCE, max: 3,
+      test: { raw: 'Test du Talent', matches: [{ skill: { id: 'corps-a-corps' }, when: { kind: 'testDAction', action: { id: 'desarmer' } } }] },
+      combat: { desarmer: true }, effects: [disarm('onDesarmement', false), disarm('onSaisieEnLAir', true)],
+      variants: [{ when: { coeur: '5e' }, source: SOURCE, combat: { armeLeModeDeTouche: 'desarmement' } }],
+    }],
+    'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'desarmer'), ACTION],
+    'trappings.json': [...(base['trappings.json'] ?? []), {
+      id: LAME, type: 'trappings', label: 'Lame de la fixture', categorie: 'melee', subType: { id: 'base' }, enc: 0, availability: 'commune', reach: 'Moyenne',
+      loc: null, pa: null, damage: { plusBF: true, flat: 2 }, qualities: [], price: { gold: 0, silver: 1, brass: 0 }, source: SOURCE,
+    }],
+  };
+}
+const CAT = composer(documentsDuDesarmer(), { regles: {} });
+const CAT_5E = composer(documentsDuDesarmer(), { regles: {}, coeur: '5e' });
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
+
+const CARS = { 'capacite-de-combat': 50, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
+
+function combattant(p: Partial<Combatant> & { id: string }): Combatant {
+  return blessuresSurLeProfil({
+    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
+    weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], fortune: 0, resilience: 0, ...p,
+  }) as Combatant;
+}
+
+/** `c` tient en main principale une lame de fixture, et en main secondaire une autre si `deuxMains`. Rend l'uid de la
+ *  première. */
+function armer(c: Combatant, cat: Catalogue, deuxMains = false): string {
+  const [lame, autre] = [itemFromTrappingById(LAME, idsDeTest, undefined, undefined, cat)!, itemFromTrappingById(LAME, idsDeTest, undefined, undefined, cat)!];
+  Object.assign(c, { items: deuxMains ? [lame, autre] : [lame], loadouts: [{ id: `set-${c.id}`, main: lame.uid, ...(deuxMains ? { secondaire: autre.uid } : {}) }], activeLoadoutId: `set-${c.id}` });
+  recomputeLoadout(c, cat);
+  return lame.uid;
+}
+
+/** Le héros `h` (Désarmer `niveaux`) Engagé contre l'ennemi `e` armé de la lame, à son tour ; `h` a les mains libres
+ *  (`mainsPleines` : deux lames). Rend l'uid de la lame de `e`. */
+function duel(opts: { niveaux?: number; mainsPleines?: boolean; e?: Partial<Combatant>; h?: Partial<Combatant>; cat?: Catalogue } = {}): string {
+  const cat = opts.cat ?? CAT;
+  if (cat !== CAT) banc = ouvrirLeBanc({ catalogue: cat });
+  const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: opts.niveaux === 0 ? [] : [{ talentId: TALENT, times: opts.niveaux ?? 1 }] as Combatant['talents'], ...opts.h });
+  const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, characteristics: { ...CARS, 'capacite-de-combat': 30 }, ...opts.e });
+  Object.assign(H, { items: [], loadouts: [{ id: 'set-h' }], activeLoadoutId: 'set-h' });
+  if (opts.mainsPleines) armer(H, cat, true);
+  const lame = armer(E, cat);
+  engage(H, E);
+  const order = ['h', 'e'];
+  banc.setState({
+    mode: 'battle', party: [H], scene: emptyScene('desarmer'), pendingCascade: null,
+    battle: { combatants: [H, E], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
+  });
+  return lame;
+}
+
+const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+const tient = (id: string, uid: string): boolean => vif(id).weapons.some((w) => w.uid === uid);
+const auSol = (): { pos: { x: number; y: number }; uids: string[] }[] => {
+  const s = banc.getState();
+  return Object.entries(s.objetsAuSol).map(([id, lot]) => ({ pos: { ...s.scene!.entities.find((e) => e.id === id)!.pos! }, uids: lot.map((i) => i.uid) }));
+};
+/** La case où tombe une arme désarmée de `e`, dans la direction `direction` du diagramme, à `pieds` pieds. */
+const arrivee = (direction: number, pieds: number) => {
+  const s = banc.getState();
+  return scatter(vif('h').pos!, vif('e').pos!, direction, pieds * 0.3048, sceneMetresPerTile(s.scene), s.scene?.dimensions, CAT);
+};
+const offre = () => {
+  const s = banc.getState();
+  return offresDeLActif({ scene: s.scene, active: vif('h'), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s }).find((o) => o.actionId === 'desarmer');
+};
+
+/** Les dés de la Dispersion que le banc pose : la direction, puis la distance en pieds. */
+const DIRECTION = 5;
+const PIEDS = 7;
+
+/** Le d100 `adverse` figé à l'ouverture, le d100 `meneur` du héros, puis la cascade drainée : `choix` tranche les étapes à
+ *  choix, la Dispersion tombe à `DIRECTION`, `PIEDS`. Rend les genres d'étape joués. */
+function desarmer(adverse: number, meneur: number, choix: (e: CascadeStep) => string | undefined = () => undefined): string[] {
+  deDeCombat(adverse);
+  banc.getState().tenterDeDesarmer('e');
+  const poser = (e: CascadeStep): number | undefined => {
+    if (e.kind === 'desarmer') return meneur;
+    if (e.kind === 'dispersionDe') return e.meta?.dispersion?.direction === undefined ? DIRECTION : PIEDS;
+    return undefined;
+  };
+  return draineCascade(banc.getState, 30, poser, choix);
+}
+
+describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
+  describe('l’offre', () => {
+    it('s’offre au porteur du Talent contre un adversaire Engagé armé de même Taille', () => {
+      duel();
+      expect(offre()?.gate).toEqual({ ok: true });
+    });
+
+    it.each<[string, Partial<Combatant>]>([
+      ['allié', { kind: 'heros' }],
+      ['plus grand', { size: 'grande' }],
+      ['sans arme', { weapons: [], items: [], loadouts: [] }],
+    ])('contre un adversaire %s, l’offre se ferme', (_nom, e) => {
+      duel();
+      Object.assign(vif('e'), e);
+      expect(offre()?.gate).toEqual({ ok: false, reason: t('agate.aucuneArmeADesarmer') });
+    });
+
+    it('la présence d’un adversaire éligible ne permet pas de se désigner soi-même', () => {
+      duel();
+      const { scene, battle, catalogue, gameTime } = banc.getState();
+      const contexte = { scene, battle: battle!, catalogue, gameTime, active: vif('h') };
+      expect(actionGate('desarmer', { ...contexte, args: { targetId: 'e' } })).toEqual({ ok: true });
+      expect(actionGate('desarmer', { ...contexte, args: { targetId: 'h' } })).toEqual({ ok: false, reason: t('agate.aucuneArmeADesarmer') });
+    });
+
+    it('une arme en main secondaire seule se perd au 4e et seulement sur sa parade au 5e', () => {
+      const uid = duel();
+      const e = vif('e');
+      Object.assign(e.loadouts![0], { main: undefined, secondaire: uid });
+      recomputeLoadout(e, CAT);
+      expect(armeADesarmer(e, undefined, CAT)?.uid).toBe(uid);
+      expect(armeADesarmer(e, undefined, CAT_5E)).toBeUndefined();
+      expect(armeADesarmer(e, e.weapons.find((w) => w.uid === uid), CAT_5E)?.uid).toBe(uid);
+      expect(offre()?.gate).toEqual({ ok: true });
+    });
+
+    it('une seule main utilisable ne laisse aucune main libre quand elle tient déjà une lame', () => {
+      duel({ h: { traumas: [{ uid: 'main', label: 'Main perdue', location: 'brasG', ops: [{ op: 'maxWeaponHands', hands: 1 }] }] } });
+      const h = vif('h');
+      const objet = vif('e').items![0];
+      expect(mainLibrePour(h, objet, CAT)).toBe('main');
+      armer(h, CAT);
+      expect(mainLibrePour(h, objet, CAT)).toBeUndefined();
+    });
+
+    it('sans le Talent, l’action n’a pas lieu d’être', () => {
+      duel({ niveaux: 0 });
+      expect(offre()).toBeUndefined();
+    });
+
+    it('au cœur 5e, la variante du Talent arme le mode de touche : l’action n’est pas offerte', () => {
+      duel({ cat: CAT_5E });
+      expect(offre()).toBeUndefined();
+    });
+  });
+
+  describe('l’étape', () => {
+    it('le Corps à corps du héros, opposé au Corps à corps figé de l’adversaire, que le héros doit remporter', () => {
+      duel();
+      deDeCombat(30);
+      banc.getState().tenterDeDesarmer('e');
+      const etape = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'desarmer');
+      expect(etape).toMatchObject({
+        actorId: 'h', result: null, stake: { key: { dataset: 'flux', kind: 'desarmer-test' } },
+        meta: { source: { kind: 'action', id: 'desarmer' }, opposed: { attackerId: 'e', test: { skill: { id: 'corps-a-corps' } }, defenderMustWin: true, aT: { roll: 30 } } },
+      });
+    });
+  });
+
+  describe('la conséquence, par paliers de marge', () => {
+    it('deux acquisitions font passer une réussite de 2 à 4 DR de marge (LDB 10 l.19)', () => {
+      duel({ niveaux: 2 });
+      expect(desarmer(30, 30)).toEqual(['desarmer', 'issueDuDesarmer', 'directionDuDesarmer']);
+    });
+
+    it('deux acquisitions ne bonifient pas un jet raté, même si les deux adversaires échouent', () => {
+      const lame = duel({ niveaux: 2 });
+      expect(desarmer(40, 70)).toEqual(['desarmer']);
+      expect(tient('e', lame)).toBe(true);
+    });
+
+    it('gagné de 1 DR : l’arme tombe à 1d10 pieds dans la direction de la Dispersion ; le vainqueur gagne +1 Avantage, l’Action est payée', () => {
+      const lame = duel({ e: { advantage: elanFixe(2) } });
+      const kinds = desarmer(30, 50);
+      expect(kinds).toEqual(['desarmer', 'dispersionDe', 'dispersionDe']);
+      expect([tient('e', lame), auSol()]).toEqual([false, [{ pos: arrivee(DIRECTION, PIEDS), uids: [lame] }]]);
+      expect([elanDe(vif('h')), elanDe(vif('e')), banc.getState().battle!.acted]).toEqual([1, 0, true]);
+    });
+
+    it('gagné de 2 DR : le héros choisit la distance, la direction reste à la Dispersion', () => {
+      const lame = duel();
+      const kinds = desarmer(30, 40, (e) => (e.kind === 'issueDuDesarmer' ? '3' : undefined));
+      expect(kinds).toEqual(['desarmer', 'issueDuDesarmer', 'dispersionDe']);
+      expect(auSol()).toEqual([{ pos: arrivee(DIRECTION, 3), uids: [lame] }]);
+    });
+
+    it('gagné de 4 DR : le héros choisit la distance et la direction, aucun dé ; la saisie ne s’offre pas', () => {
+      const lame = duel();
+      let options: string[] = [];
+      const kinds = desarmer(30, 20, (e) => {
+        if (e.kind === 'issueDuDesarmer') { options = e.options!.map((o) => o.key); return '10'; }
+        return e.kind === 'directionDuDesarmer' ? '2' : undefined;
+      });
+      expect(kinds).toEqual(['desarmer', 'issueDuDesarmer', 'directionDuDesarmer']);
+      expect(options).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+      expect([tient('e', lame), auSol()]).toEqual([false, [{ pos: arrivee(2, 10), uids: [lame] }]]);
+    });
+
+    it('gagné de 6 DR, une main libre : le héros saisit l’arme au vol, en main', () => {
+      const lame = duel();
+      const kinds = desarmer(50, 20, (e) => (e.kind === 'issueDuDesarmer' ? 'saisir' : undefined));
+      expect(kinds).toEqual(['desarmer', 'issueDuDesarmer']);
+      expect([tient('e', lame), tient('h', lame), auSol()]).toEqual([false, true, []]);
+    });
+
+    it('gagné de 6 DR, sans main libre : la saisie ne s’offre pas', () => {
+      duel({ mainsPleines: true });
+      let options: string[] = [];
+      desarmer(50, 20, (e) => {
+        if (e.kind === 'issueDuDesarmer') options = e.options!.map((o) => o.key);
+        return undefined;
+      });
+      expect(options).not.toContain('saisir');
+    });
+
+    it('le défenseur l’emporte : rien ne tombe, il gagne +1 Avantage, le héros perd le sien ; l’Action est payée', () => {
+      const lame = duel({ h: { advantage: elanFixe(2) } });
+      expect(desarmer(10, 90)).toEqual(['desarmer']);
+      expect([tient('e', lame), elanDe(vif('h')), elanDe(vif('e')), banc.getState().battle!.acted]).toEqual([true, 0, 1, true]);
+    });
+
+    it('égalité parfaite (même DR, même valeur) : statu quo, l’Action est payée (LDB 12 l.160)', () => {
+      const lame = duel({ e: { characteristics: CARS } });
+      expect(desarmer(60, 60)).toEqual(['desarmer']);
+      expect([tient('e', lame), elanDe(vif('h')), elanDe(vif('e')), banc.getState().battle!.acted]).toEqual([true, 0, 0, true]);
+    });
+  });
+
+  it('l’IA désarme par le verbe du joueur, l’arme au plus loin, dans la direction qui l’éloigne du porteur', () => {
+    const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, characteristics: { ...CARS, 'capacite-de-combat': 30 } });
+    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, 'capacite-de-combat': 70 } });
+    const lame = armer(H, CAT);
+    armer(E, CAT);
+    engage(E, H);
+    const order = ['e', 'h'];
+    banc.setState({
+      mode: 'battle', party: [H], scene: emptyScene('desarmer'), pendingCascade: null,
+      battle: { combatants: [E, H], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
+    });
+    deDeCombat(30);
+    runEnemyAI(banc.getState, banc.setState, 'e');
+    banc.jusquA((st) => !st.battle!.combatants.find((c) => c.id === 'h')!.weapons.some((w) => w.uid === lame) || st.battle!.turn !== 0);
+    banc.abandonner();
+    expect(tient('h', lame)).toBe(false);
+    const [{ pos }] = auSol();
+    expect(chebyshev(pos, { x: 3, y: 2 }), 'au plus loin du porteur').toBe(Math.max(...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+      const s = banc.getState();
+      const p = scatter({ x: 2, y: 2 }, { x: 3, y: 2 }, n, 10 * 0.3048, sceneMetresPerTile(s.scene), s.scene?.dimensions, CAT);
+      return chebyshev(p, { x: 3, y: 2 });
+    })));
+  });
+});
