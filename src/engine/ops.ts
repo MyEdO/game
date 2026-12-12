@@ -64,6 +64,7 @@ import { easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corrupt
 import { catalogueDu } from './catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { deDeTirageDe } from '../data/schemas/rangees';
 import {
@@ -1569,7 +1570,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const dur = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
-          label: nomDeSource(ctx), bonus: 0, duration: dur, ...(lieux ? { apAt: Object.fromEntries(lieux.map((lieu) => [lieu, n])) } : { apAll: n }),
+          label: nomDeSource(ctx), bonus: 0, duration: dur, ...(lieux ? { apAt: tableTotale(lieux, () => n) } : { apAll: n }),
           ...(o.noDeviation ? { noDeviation: true } : {}), ...(o.attackType ? { apContre: o.attackType } : {}),
         });
         const { atHitLocation: _aLaTouche, loc: _loc, durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, ...charge } = o;

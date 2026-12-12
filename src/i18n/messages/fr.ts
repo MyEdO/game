@@ -1946,7 +1946,6 @@ export const fr = {
   'manv.battementFail': '{name} rate son Battement sur {foe}.',
   'manv.distraire': '{name} distrait {foe} : plus d’Avantage jusqu’à la fin du prochain Round.',
   'manv.distraireFail': '{name} ne parvient pas à distraire {foe}.',
-  'manv.desarmerRate': '{name} ne parvient pas à désarmer {foe}.',
   'manv.distraireJusquAuTour': '{name} distrait {foe} : plus de Momentum ni de Test avec l’Avantage jusqu’à la fin de son prochain Tour.',
   'fx.resists': 'Résiste',
   'fx.dodge': 'Esquive',

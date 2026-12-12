@@ -18,6 +18,7 @@ import { engage } from '../engine/engagement';
 import { mainLibrePour, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { scatter } from '../engine/scatter';
+import { chebyshev } from '../engine/grid';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { runEnemyAI } from './combatFlow';
@@ -286,10 +287,10 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     banc.abandonner();
     expect(tient('h', lame)).toBe(false);
     const [{ pos }] = auSol();
-    expect(Math.max(Math.abs(pos.x - 3), Math.abs(pos.y - 2)), 'au plus loin du porteur').toBe(Math.max(...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+    expect(chebyshev(pos, { x: 3, y: 2 }), 'au plus loin du porteur').toBe(Math.max(...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
       const s = banc.getState();
       const p = scatter({ x: 2, y: 2 }, { x: 3, y: 2 }, n, 10 * 0.3048, sceneMetresPerTile(s.scene), s.scene?.dimensions, CAT);
-      return Math.max(Math.abs(p.x - 3), Math.abs(p.y - 2));
+      return chebyshev(p, { x: 3, y: 2 });
     })));
   });
 });

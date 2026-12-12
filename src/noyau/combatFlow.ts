@@ -11043,7 +11043,7 @@ export const TABLES = {
       const elan = departagerLElan(get, mover, foe, step.result).map((e) => e.entree);
       const arme = step.result.success ? armeADesarmer(foe, undefined, get().catalogue) : undefined;
       const marge = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition du Désarmer').netSL;
-      const issue = arme ? jouerLeDesarmer(get, set, mover, foe, arme, marge) : { applique: [ligneDeTexte(tr('manv.desarmerRate', { name: nomDe(mover), foe: nomDe(foe) }))] };
+      const issue = arme ? jouerLeDesarmer(get, set, mover, foe, arme, marge) : { applique: [] };
       return { applique: [...elan, ...issue.applique, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)], ...(issue.insert ? { insert: issue.insert } : {}) };
     },
     // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 13 l.17
