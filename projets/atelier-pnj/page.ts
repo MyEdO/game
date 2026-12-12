@@ -153,14 +153,12 @@ import {
   type SessionDEdition,
   type Statbloc,
 } from './atelier';
+import { apercuDuCatalogue, ficheEnHtml, piece } from '../../hotes/pions/ficheDePnj';
 import { convertirLExportV1 } from './conversion-v1';
 import {
   DESCRIPTIONS_D_OFFICE,
-  ficheEnHtml,
   ficheEnTexte,
   LONGUEURS,
-  piece,
-  prose,
   SORTES_DE_DESCRIPTIONS,
   SORTES_DE_PIECES,
   type Complements,
@@ -168,7 +166,7 @@ import {
   type Habillage,
   type Longueur,
   type SorteDeDescription,
-} from './fiche';
+} from '../../src/hote/ficheDePnj';
 import {
   arbre,
   arbreDesProfils,
@@ -418,7 +416,7 @@ function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
 export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = graineDEntropie): void {
   racine.innerHTML = '<div class="vue atelier"></div><div class="composition atelier" hidden><div class="tete-de-la-composition"></div><div class="plateaux-a-choisir"></div><div class="editeur-de-la-rencontre"></div></div><div class="combat" hidden></div><div class="impression atelier parchemin"></div><div class="dialogues atelier"></div>';
   installerLesListesAChoisir({ fiche: ficheDeLaListe });
-  installerLaPage((texte) => { const d = document.createElement('div'); d.innerHTML = prose(texte); return [...d.childNodes]; });
+  installerLaPage(apercuDuCatalogue);
   const vue = racine.querySelector<HTMLElement>('.vue')!;
   const combat = racine.querySelector<HTMLElement>('.combat')!;
   const composition = racine.querySelector<HTMLElement>('.composition')!;

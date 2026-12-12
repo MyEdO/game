@@ -813,7 +813,10 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             le panneau ou les onglets et transmet les gestes au projet.
                             La page d'aventure (`hotes/pions/pageDAventure.ts`) garde la position du panorama, pose
                             les aperçus du livre (`bulles.ts`), cadre le groupe sur son plateau (`fondDeGroupe.ts`)
-                            et transmet les gestes du carton ouvert ou de la page. Les maquettes le chargent
+                            et transmet les gestes du carton ouvert ou de la page.
+                            Les fiches de PNJ et du catalogue (`hotes/pions/ficheDePnj.ts`) rendent le profil et les
+                            sections. Le texte, le Markdown et la vue imprimée lisent les mêmes données de la fiche
+                            (`src/hote/ficheDePnj.ts`). Les maquettes le chargent
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
                             `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`
                             importe les feuilles que `kit.css` importe.

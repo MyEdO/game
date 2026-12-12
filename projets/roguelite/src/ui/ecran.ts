@@ -48,7 +48,7 @@ const CLE_DE_TAILLE = 'grisefosse-taille';
 let taille: Taille = (() => {
   try {
     const t = stockageWeb('localStorage')?.getItem(CLE_DE_TAILLE);
-    return t && Object.hasOwn(TAILLES, t) ? (t as Taille) : 'moyenne';
+    return t && Object.keys(TAILLES).includes(t) ? (t as Taille) : 'moyenne';
   } catch { return 'moyenne'; }
 })();
 export const tailleChoisie = (): Taille => taille;

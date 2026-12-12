@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../../../src/noyau';
 import { nomTire, personnageDuProfil } from '../atelier';
-import { coupe, LONGUEURS } from '../fiche';
+import { coupe, LONGUEURS } from '../../../src/hote/ficheDePnj';
 import { ficheDuCodex, termeDuCodex } from '../listes';
 import { cat, choisir, cles, ecrite, ficheDuNoyau, gardes, garderEnTroupe, montreLaFiche, page, presser, recharger } from './page.testkit';
 
