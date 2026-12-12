@@ -30,7 +30,9 @@ import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { zonesRoundTick } from '../monde/zones';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
-import { fireTriggers } from '../triggeredEffects';
+import { applyTriggeredEffects, fireTriggers, sourcesDEtats } from '../triggeredEffects';
+import { flowHasTest, flowPorteUneOp, reecrireLesOps } from '../../engine/flowCore';
+import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
@@ -59,6 +61,8 @@ import { type Applique, entreeDeFait } from '../../engine/faits';
 /** Test de prolongation d'un effet à Durée « + » (LDB 47 l.311) : SOURCE UNIQUE du jet PNJ inline, de
  *  l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`). */
 const TEST_PROLONGATION = { characteristic: 'force-mentale' } as const satisfies RollRequest['test'];
+/** Point de reprise des Tests de Résistance (CRB 042 l.53-55). */
+export const ORDRE_MORTALITE = 77;
 const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
 const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 
@@ -66,6 +70,23 @@ const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 // Séquence de franchissement de Round : crochets `onRoundEnd` ordonnés par `order`, que le golden
 // `roundBoundary.golden.hors-store.test.ts` fige (ordre et tirages).
 // ============================================================================================
+
+/** Le Test de récupération d'un porteur piloté est collecté par `collectHeroRoundEndUpkeep`.
+ *  Hors d'action, seule la perte de Blessures de l'Hémorragique de l'Inconscient reste due. CRB 042 l.53-55 */
+function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] {
+  const { catalogue } = get();
+  const ctx = { rng: battleRng(), set, deferInteractiveTest: true };
+  if (!isOutOfAction(c, catalogue)) return fireTriggers(get, c, 'onRoundEnd', ctx);
+  if (c.dead || c.outOfRencontre || c.wounds.current <= 0 || !c.conditions.some((e) => e.id === COND.inconscient)
+    || regimeDesBlessures(catalogue).regime !== 'crb') return [];
+  return sourcesDEtats(c, catalogue).flatMap(({ effects, stacks }) => {
+    const pertes = effects.filter((e) => e.trigger === 'onRoundEnd' && e.on === 'soi'
+      && e.source?.kind === 'etat' && e.source.id === COND.hemorragique
+      && !flowHasTest(e.flow) && flowPorteUneOp(e.flow, (op) => op.op === 'wounds'))
+      .map((e) => ({ ...e, flow: reecrireLesOps(e.flow, (op) => op.op === 'wounds' ? op : null) }));
+    return pertes.length ? applyTriggeredEffects(get, c, pertes, 'onRoundEnd', { ...ctx, stacks }) : [];
+  });
+}
 
 /** DÉBUT DE ROUND, chemin UNIQUE du Round 1 (`lancerLeCombat`) et du franchissement (crochet `fire-round-start-triggers`) :
  *  pour chaque combattant en action, `onRoundStart` émis par le bus (#316) pour lui seul, puis les entrées que ses Flows ont
@@ -282,17 +303,7 @@ export const TABLES = {
         for (const c of battle.combatants) {
           const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue); // machinerie : ops récurrentes + décrément des durées
           [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
-          // Dispatch UNIQUE des effets `onRoundEnd` (États : dégâts/dissipation ; Traits/Talents : réactions) —
-          // fireTriggers réunit toutes les sources, aucun chemin par-kind. Inerte sans donnée. Pas de réaction
-          // de fin de Round pour un combattant HORS COMBAT (un cadavre ne brûle/saigne plus — le dispatcher
-          // autorise les effets `on:'self'` sur une cible hors-combat, on filtre donc ici).
-          // Le porteur hors d'action est SAUTÉ ici comme dans `openRoundEndCascade` (prédicat MIROIR) —
-          // ÉCART AU RAW suivi par #1265 (Test d'entretien de fin de Round : LDB 16 l.68-78).
-          // `deferInteractiveTest` : un Test de RÉCUPÉRATION d'État en DONNÉES (Empoisonné Résistance…) routé
-          // pour un porteur SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient, cadence manuelle) n'est
-          // PAS poussé ici (la cascade de fin de Round n'est pas encore ouverte) — il est COLLECTÉ par
-          // `collectHeroRoundEndUpkeep`. Ce que personne ne tient (IA, cadence auto) : résolu inline par le dispatcher.
-          if (!isOutOfAction(c, catalogue)) fireTriggers(get, c, 'onRoundEnd', { rng: battleRng(), set, deferInteractiveTest: true }).forEach((e) => sink(e, c));
+          effetsDuPorteurEnFinDeRound(get, set, c).forEach((e) => sink(e, c));
           // LDB 47 l.311 : le porteur qui a son pilote tranche à la cascade de fin de Round (`collectHeroRoundEndUpkeep`).
           if (!aSonPilote(get, c)) prolongerSansPilote(get, set, c, pendingPlusExtensions(c)).forEach((l) => sink(l, c));
         }
@@ -348,6 +359,7 @@ export const TABLES = {
       order: 76,
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
+        if (regimeDesBlessures(catalogue).regime === 'crb') return; // CRB 038 l.92, décompté avant les effets
         for (const c of battle.combatants) {
           const a: Applique = [];
           tickDeath(c, a, catalogue);
@@ -358,7 +370,7 @@ export const TABLES = {
     {
       id: 'bleed-death',
       phase: 'onRoundEnd',
-      order: 77,
+      order: ORDRE_MORTALITE,
       run: ({ get, battle, sink }) => {
         // LDB 16 l.105 ; AA 07 l.7 ; #1595 c.6240485441
         const { catalogue } = get();

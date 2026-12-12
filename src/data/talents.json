@@ -847,7 +847,10 @@
         "attr": "fortune",
         "mod": 1
       }
-    ]
+    ],
+    "combat": {
+      "exclutMortSubite": true
+    }
   },
   {
     "id": "charge-berserk",

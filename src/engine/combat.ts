@@ -47,6 +47,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
 import { coeurDeLaPartie, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -1800,7 +1801,7 @@ export function toucheDuTestDeDefense(defenseur: Combatant, attaquant: Combatant
 
 /** LDB 18 l.30 ; AA 07 l.61 ; AA 06 l.556. */
 export function peutRetenirSesCoups(weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return regle('combat-aa-blessures', cat) !== 'aa' || (weapon.type === 'melee' && !weaponInflictsFlames(weapon));
+  return regimeDesBlessures(cat).regime !== 'aa' || (weapon.type === 'melee' && !weaponInflictsFlames(weapon));
 }
 
 /** Cause du Coup Critique d'une touche d'arme (LDB 13 l.183 ; LDB 62 l.248) — le double prime.
@@ -1916,7 +1917,7 @@ export function weaponInflictsFlames(weapon: Weapon): boolean {
  *  LDB 62 l.135 ; LDB 18 l.30 ; AA 07 l.59, l.61 ; AA 06 l.556. */
 export function profilDuCoup(weapon: Weapon, retenu: boolean, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const w = effectiveWeapon(weapon, undefined, cat); // LDB 62 l.135 ; enchantements : recomputeLoadout (applyEnchants).
-  if (!retenu || regle('combat-aa-blessures', cat) !== 'aa') return w;
+  if (!retenu || regimeDesBlessures(cat).regime !== 'aa') return w;
   // `resolveQualities` (avec Groupe) énumère propre+FAMILLE avant filtrage — sinon une qualité retirée
   // portée par la FAMILLE (ex. Empaleuse d'Escrime) survivrait au retrait (elle est absente de la liste
   // propre de l'arme, `resolveQualities` la réinjecterait). `noFamilyQualities` bloque cette ré-injection
@@ -1992,7 +1993,7 @@ function applyHit(
   const cat = catalogueDu(tirage);
   // LDB 18 l.30 ; AA 07 l.59, l.61.
   const withholding = withhold && peutRetenirSesCoups(effectiveWeapon(weapon, undefined, cat), cat);
-  const perdAtouts = withholding && regle('combat-aa-blessures', cat) === 'aa';
+  const perdAtouts = withholding && regimeDesBlessures(cat).regime === 'aa';
   weapon = profilDuCoup(weapon, withholding, cat);
   // Un OBJET INANIMÉ (structure/véhicule/affût) n'a PAS de Tableau de Localisation → aucune localisation
   // (l'affichage omet alors le membre, et le résolveur de Blessures l'ignore déjà : armure 0 partout).

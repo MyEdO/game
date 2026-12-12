@@ -8,9 +8,11 @@ import { nomDe } from '../../engine/nom';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { rollSansPilote, surfaceOf, choiceStep, pushMono, monoStep, openSequence } from '../rollSeam';
+import { idDansLaSequence, rollSansPilote, surfaceOf, choiceStep, pushMono, monoStep, openSequence } from '../rollSeam';
+import type { PendingCascade } from '../pendings';
+import type { BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
-import { ev, evLines } from '../combatLog';
+import { ev } from '../combatLog';
 import {
   isOutOfAction, combatTestPenalty, COND, faitsDesPoses, poserInconscientDeSaignement, sourceDeLEtat,
 } from '../../engine/conditions';
@@ -26,6 +28,7 @@ import { tientLeTour } from '../monde/combatants';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
 import { drainPendingLog } from '../combatEffects';
@@ -109,41 +112,67 @@ function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, tr
 
 const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 
-/** AA 07 l.5 */
-export function ouvrirLeTestDePerteDeSang(get: Get, set: SetFn, c: Combatant): boolean {
-  const etat = get();
-  const { battle } = etat;
-  if (!battle || c.wounds.current > 0) return false;
-  const catalogue = catalogueDu(etat);
-  const saignement = c.conditions.find((inst) => inst.id === COND.hemorragique);
-  if (!saignement?.value || isOutOfAction(c, catalogue)
-    || regle('combat-aa-blessures', catalogue) !== 'aa') return false;
+/** Résistance à zéro Blessure. Une étape pour le pilote ou les entrées du jet déjà résolu.
+ *  AA 07 l.5 ; CRB 042 l.53 */
+export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'): BuiltCascadeStep | EntreeDuJournal[] | undefined {
+  const catalogue = catalogueDu(get());
+  if (c.wounds.current > 0 || !c.conditions.some((inst) => inst.id === COND.hemorragique && inst.value > 0)
+    || isOutOfAction(c, catalogue) || regimeDesBlessures(catalogue).regime !== regime) return undefined;
   if (surfaceOf(get, c.id)) {
-    const label = t('step.perteDeSang');
-    const step = monoStep({
-      id: `aaBleed-${c.id}`, kind: 'hemorragieInconscient', icon: 'etat/hemorragique', label,
+    const enjeu = regime === 'aa' ? 'combat-aa-hemorragie' : 'combat-crb-hemorragie';
+    return monoStep({
+      id: get().battle ? `${regime}Bleed-${c.id}` : idDansLaSequence(get, `crbBleed-${c.id}`, 'upkeep'),
+      ...(!get().battle ? { meta: { differeLaSuite: true } } : {}),
+      kind: 'hemorragieInconscient', icon: 'etat/hemorragique', label: t('step.perteDeSang'),
       actor: c, ligne: { test: RESISTANCE }, difficulty: 'intermediaire',
-      stake: enjeuDeCombatSousCatalogue('combat-aa-hemorragie', undefined, catalogue),
+      stake: enjeuDeCombatSousCatalogue(enjeu, undefined, catalogue),
     }, catalogue);
-    if (!step) return false;
-    openSequence(get, set, { title: label, icon: step.icon, purpose: 'combat', steps: [step], borne: 'turnBoundary' });
-    return true;
   }
   const cible = testValue(c, RESISTANCE, undefined, catalogue);
   const resultat = rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
-  const a: Applique = [];
+  const a: Applique = [
+    { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, resultat), reussi: resultat.success },
+  ];
   appliquerLeTestDePerteDeSang(c, resultat.success, a, catalogue);
-  battle.log.push(
-    ev('detail', { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, resultat), reussi: resultat.success }, c.id),
-    ...evLines(a, 'etat', c.id),
-  );
-  return false;
+  return a;
+}
+
+/** Les jets sans pilote sont déjà résolus. Seuls les pilotes suspendent la borne. AA 07 l.5 ; CRB 042 l.53 */
+function ouvrirLesTestsDePerteDeSang(
+  get: Get, set: SetFn, porteurs: readonly Combatant[], reprise?: NonNullable<PendingCascade['mortaliteDuRound']>,
+): boolean {
+  const steps: BuiltCascadeStep[] = [];
+  for (const c of porteurs) {
+    const test = testDePerteDeSang(get, c, reprise ? 'crb' : 'aa');
+    if (!test) continue;
+    if (!Array.isArray(test)) { steps.push(test); continue; }
+    for (const entree of test) get().battle?.log.push(ev(entree.sorte === 'jet' ? 'detail' : 'etat', entree, c.id));
+    if (reprise && c.kind === 'heros') reprise.lignes.push(...test);
+  }
+  if (!steps.length) return false;
+  openSequence(get, set, {
+    title: t('step.perteDeSang'), icon: steps[0].icon, purpose: 'combat', steps,
+    borne: reprise ? { mortaliteDuRound: reprise } : 'turnBoundary',
+  });
+  return true;
 }
 
 /** AA 07 l.5 */
+export function ouvrirLeTestDePerteDeSang(get: Get, set: SetFn, c: Combatant): boolean {
+  return !!get().battle && ouvrirLesTestsDePerteDeSang(get, set, [c]);
+}
+
+/** CRB 042 l.53 */
+export function ouvrirLesTestsDuRound(get: Get, set: SetFn, reprise: NonNullable<PendingCascade['mortaliteDuRound']>): boolean {
+  return ouvrirLesTestsDePerteDeSang(get, set, get().battle?.combatants ?? [], reprise);
+}
+
+/** AA 07 l.5 ; CRB 042 l.53 */
 function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Applique, catalogue: Catalogue): void {
   if (success) return;
-  for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscientDeSaignement(c, sourceDeLEtat(c, COND.hemorragique), catalogue))) a.push(entreeDeFait(c, f));
+  const suites: Applique = [];
+  for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscientDeSaignement(c, sourceDeLEtat(c, COND.hemorragique), catalogue, suites))) a.push(entreeDeFait(c, f));
+  a.push(...suites);
 }
 
 // ============================================================================================

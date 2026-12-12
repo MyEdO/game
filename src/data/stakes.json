@@ -2098,6 +2098,23 @@
     }
   },
   {
+    "id": "combat-crb-hemorragie",
+    "type": "stakes",
+    "label": "Perte de sang",
+    "cascade": "combat",
+    "template": "En cas d’échec, vous perdez connaissance et risquez de mourir de l’hémorragie dès la fin de ce Round. En cas de réussite, vous restez conscient.",
+    "form": "descripteur",
+    "rule": {
+      "id": "inconscient",
+      "type": "etat"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 185,
+      "note": "CRB 042 l.53-55"
+    }
+  },
+  {
     "id": "combat-sort-prolonge",
     "type": "stakes",
     "label": "Prolonger un sort (Durée +)",

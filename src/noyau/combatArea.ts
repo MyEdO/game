@@ -26,12 +26,13 @@
  *
  * APPLIQUE les effets (mute via `loseWounds` + `fireTriggers`) et renvoie les lignes de journal. RNG injecté.
  */
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { campOf } from '../engine/relations';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, Weapon, HitLocation } from '../engine/types';
 import { estNavire } from '../engine/coque';
-import { woundsFromHit, rangeBandName } from '../engine/combat';
+import { woundsFromHit, rangeBandId } from '../engine/combat';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { porteeDeTir } from '../engine/items';
 import { resolveQualities } from '../engine/qualities/dispatch';
@@ -76,7 +77,7 @@ export interface AreaHit {
  * « proches »/prioritaires aux moins, les cibles candidates EXCLUANT la primaire. `resolveWeaponArea`
  * applique ensuite le plafond d'Indice (Tir de zone) ou prend toute la liste (Explosion).
  */
-export type AreaTargets = (hit: AreaHit) => Combatant[];
+export type AreaTargets = (hit: AreaHit, cat: Catalogue) => Combatant[];
 
 /** Convertit un rayon en MÈTRES en un rayon en CASES (Chebyshev), via l'échelle de scène (≥1 case). */
 function metresToTiles(metres: number, metresPerTile: number): number {
@@ -85,16 +86,16 @@ function metresToTiles(metres: number, metresPerTile: number): number {
 
 /** Indice d'AIRE d'une arme EFFECTIVE (le plus grand de Explosion / Tir de zone) — `0` si l'arme n'a aucun
  *  Atout d'aire. Lu pour dimensionner le gabarit du placeur de case (pilonnage indirect). PUR. */
-export function weaponAreaIndice(weapon: Weapon): number {
+export function weaponAreaIndice(weapon: Weapon, cat: Catalogue): number {
   let indice = 0;
-  for (const r of resolveQualities(weapon)) if (r.caps?.explosion || r.caps?.areaFire) indice = Math.max(indice, r.indice ?? 1);
+  for (const r of resolveQualities(weapon, cat)) if (r.caps?.explosion || r.caps?.areaFire) indice = Math.max(indice, r.indice ?? 1);
   return indice;
 }
 
 /** Rayon (en CASES) de l'aire d'une arme EFFECTIVE à l'échelle de la scène (Chebyshev) — `0` si pas d'aire.
  *  SOURCE UNIQUE du dimensionnement de l'aire (gabarit du placeur ET cible-repère du pilonnage). PUR. */
-export function blastRadiusTiles(weapon: Weapon, metresPerTile: number): number {
-  const indice = weaponAreaIndice(weapon);
+export function blastRadiusTiles(weapon: Weapon, metresPerTile: number, cat: Catalogue): number {
+  const indice = weaponAreaIndice(weapon, cat);
   return indice > 0 ? metresToTiles(indice, metresPerTile) : 0;
 }
 
@@ -106,7 +107,7 @@ export function blastRadiusTiles(weapon: Weapon, metresPerTile: number): number 
  * `crewOf` résout les `crewIds` d'un navire en combattants (le caller le fournit ; combatFlow renvoie [] : pas d'équipage en person-scale).
  */
 export function areaTargets(combatants: Combatant[], metresPerTile: number, crewOf: (ship: Combatant) => Combatant[] = () => []): (indice: number) => AreaTargets {
-  return (indice) => (hit) => {
+  return (indice) => (hit, cat) => {
     if (hit.primaryTarget && estNavire(hit.primaryTarget)) return exposedCrew(crewOf(hit.primaryTarget)); // MDG 13 l.584
     // Centre : le point d'impact CHOISI (pilonnage indirect) sinon la position de la primaire (tir direct/bordée).
     const center = hit.center ?? hit.primaryTarget?.pos;
@@ -114,7 +115,7 @@ export function areaTargets(combatants: Combatant[], metresPerTile: number, crew
     // TERRE : combattants d'un AUTRE camp que l'attaquant, vivants, dans le rayon métrique (Chebyshev), via la primitive de géométrie d'aire PARTAGÉE.
     // La primaire (si présente) est exclue ; viser une CASE n'a pas de primaire → l'Explosion frappe tout le rayon.
     return combatantsWithinRadius(center, metresToTiles(indice, metresPerTile), combatants,
-      (c) => campOf(c) !== campOf(hit.attacker) && c.id !== hit.primaryTarget?.id && !isOutOfAction(c));
+      (c) => campOf(c) !== campOf(hit.attacker) && c.id !== hit.primaryTarget?.id && !isOutOfAction(c, cat));
   };
 }
 
@@ -123,16 +124,17 @@ export function areaTargets(combatants: Combatant[], metresPerTile: number, crew
 function hitSecondary(
   get: Get, set: SetFn, hit: AreaHit, victim: Combatant, damage: number, msgKey: MsgKey, rng: RNG,
 ): EntreeDuJournal[] {
-  const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, 0, 0, hit.attacker.size); // plancher 0 (navire/ricochet)
+  const cat = get().catalogue;
+  const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, 0, 0, hit.attacker.size, cat); // plancher 0 (navire/ricochet)
   const lines: EntreeDuJournal[] = [];
   const consequences: Applique = [];
-  loseWounds(victim, wl, hit.attacker.id, consequences, null);
+  loseWounds(victim, wl, hit.attacker.id, consequences, null, cat);
   lines.push(ligneDeTexte(tr(msgKey, { name: nomDe(victim) })), ...consequences);
   // États « infligés par l'arme » via le MÊME dispatcher que le tir individuel (Empêtré, En flammes, Venin…),
   // déclenchés dès la touche, comme pour la cible PRIMAIRE (`toucheNonIgnoree`).
   // Une arme à Dégâts « Spéciaux » (Canon à flammes nain, ADE II 8 l.243) applique donc son État à 0 Blessure ;
   // les effets qui EXIGENT une Blessure se gardent EUX-MÊMES (Condition Flow `woundsDealt > 0` : Venin/Empoisonnement).
-  if (!isOutOfAction(victim)) {
+  if (!isOutOfAction(victim, cat)) {
     emitCombatEvent('onHit', { get, set, battle: get().battle, self: hit.attacker, sink: (entree) => lines.push(entree), triggerCtx: { victim, weapon: hit.weapon, woundsDealt: wl, margin: hit.margin, location: hit.location, attackType: hit.weapon.type, rng } });
     emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, margin: hit.margin, location: hit.location, ...faitsDeLArmeAdverse(hit.weapon), rng } });
   }
@@ -149,27 +151,28 @@ export function resolveWeaponArea(
 ): { lines: EntreeDuJournal[] } {
   const lines: EntreeDuJournal[] = [];
   const { primaryTarget: target, weapon } = hit;
-  const quals = resolveQualities(weapon);
+  const { catalogue: cat, campaignNarratif, scene } = get();
+  const quals = resolveQualities(weapon, cat);
 
   // ── Tir de zone (Aux Armes p.89 / MDG 12) ──────────────────────────────────────────────────────────
   const tz = quals.find((r) => r.caps?.areaFire);
   if (tz) {
     const indice = tz.indice ?? 1;
-    const rangeM = porteeDeTir(objetDuNarratif(get().campaignNarratif), hit.attacker, weapon); // Portée résolue (BF) + modificateur de munition
-    const band = rangeM != null ? rangeBandName(hit.distanceTiles, rangeM, sceneMetresPerTile(get().scene)) : 'Bout portant';
-    if (band === 'Bout portant' && target) {
+    const rangeM = porteeDeTir(objetDuNarratif(campaignNarratif, cat), hit.attacker, weapon, cat); // Portée résolue (BF) + modificateur de munition
+    const band = rangeM != null ? rangeBandId(hit.distanceTiles, rangeM, sceneMetresPerTile(scene), cat) : 'bout-portant';
+    if (band === 'bout-portant' && target) {
       // +Indice aux DÉGÂTS sur la cible seule (≠ +Indice Blessures brut). La cible a déjà encaissé `damage` ;
       // on applique le SURCROÎT de Blessures dû à `damage + indice` (woundsFromHit est monotone). Sans primaire
       // (pilonnage indirect d'une case) il n'y a PAS de « cible seule » de Bout portant → on retombe sur la branche
       // d'aire (les N plus proches autour de la case), via la condition `&& target`.
-      const extra = woundsFromHit(weapon, target, hit.location, hit.damage + indice, 0, 0, hit.attacker.size) - woundsFromHit(weapon, target, hit.location, hit.damage, 0, 0, hit.attacker.size);
+      const extra = woundsFromHit(weapon, target, hit.location, hit.damage + indice, 0, 0, hit.attacker.size, cat) - woundsFromHit(weapon, target, hit.location, hit.damage, 0, 0, hit.attacker.size, cat);
       const consequences: Applique = [];
-      if (!isOutOfAction(target)) loseWounds(target, extra, hit.attacker.id, consequences, null);
+      if (!isOutOfAction(target, cat)) loseWounds(target, extra, hit.attacker.id, consequences, null, cat);
       lines.push(ligneDeTexte(tr('cf.souffleABoutPortant', { name: nomDe(target), indice })), ...consequences);
     } else {
       // Courte-Longue : cible + Indice plus proches. Extrême : idem mais −Indice aux Dégâts.
-      const dmg = band === 'Extrême' ? hit.damage - indice : hit.damage;
-      for (const sec of targetsFor(indice)(hit).slice(0, indice))
+      const dmg = band === 'extreme' ? hit.damage - indice : hit.damage;
+      for (const sec of targetsFor(indice)(hit, cat).slice(0, indice))
         lines.push(...hitSecondary(get, set, hit, sec, dmg, 'cf.souffleSecondaire', rng));
     }
   }
@@ -178,7 +181,7 @@ export function resolveWeaponArea(
   const expl = quals.find((r) => r.caps?.explosion);
   if (expl) {
     const indice = expl.indice ?? 1;
-    for (const victim of targetsFor(indice)(hit))
+    for (const victim of targetsFor(indice)(hit, cat))
       lines.push(...hitSecondary(get, set, hit, victim, hit.damage, 'cf.souffleExplosion', rng));
   }
 

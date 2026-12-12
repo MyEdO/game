@@ -183,7 +183,9 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
       const ecran = (source: NonNullable<Jeu['pendingFateSave']>['source']) => {
         const pendingFateSave: NonNullable<Jeu['pendingFateSave']> = source === 'hit'
           ? { heroId: heros.id, source, cause: { genre: 'coup' }, avantLeCoup: structuredClone(heros) }
-          : { heroId: heros.id, source, cause: { genre: 'agonie' } };
+          : source === 'immediate'
+            ? { heroId: heros.id, source, cause: { genre: 'hemorragie' } }
+            : { heroId: heros.id, source, cause: { genre: 'agonie' } };
         const etat: Jeu = { ...partie.etat(), pendingFateSave };
         const fenetre = fenetreADessiner(etat);
         return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetre, null, null, []);
@@ -193,6 +195,7 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
       const issues = (zones: ReturnType<typeof ecran>) => zones['fenetre.gestes'].flatMap((g) => ('valeurs' in g ? g.valeurs.map((v) => ('args' in v.jeu ? v.jeu.args : null)) : []));
       expect(lent['fenetre.gestes'].map((g) => g.id), 'un seul choix, qui clôt la fenêtre').toEqual(['fenetreChoisir@destin#issue']);
       expect(issues(lent), 'une mort lente ne s’évite pas : survivre ou l’accepter (LDB 17 l.31)').toEqual([['destin', 'issue', 'survivre'], ['destin', 'issue', 'accepter']]);
+      expect(issues(ecran('immediate'))).toEqual(issues(lent));
       expect(issues(ecran('hit')), 'un coup qui porte s’évite aussi (LDB 17 l.32)').toEqual([['destin', 'issue', 'eviter'], ['destin', 'issue', 'survivre'], ['destin', 'issue', 'accepter']]);
     } finally {
       partie.fermer();

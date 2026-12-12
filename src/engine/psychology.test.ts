@@ -22,7 +22,7 @@ import type { Combatant } from './types';
 import { applyOps } from './ops';
 import { deFixe } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
@@ -217,6 +217,7 @@ describe('Les lectures de Psychologie suivent le catalogue de leur partie', () =
   const livrePrive = { ...livreDe(cat), 'groups.json': [...livre['groups.json'], groupe] };
   const a = catalogueDeTest({
     ...livrePrive,
+    ...AUX_ARMES_DE_TEST,
     regles: {
       'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous', 'test-etendu-dr-minimum': true,
       'psycho-acquisition-optionnelle': true, 'test-bandes-auto': 'inverted',

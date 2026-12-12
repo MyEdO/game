@@ -329,6 +329,13 @@ export function applyFractureEnd(c: Combatant, success: boolean, severity: strin
   return [tr('tra.fractureSequela', { name: nomDe(c), label })];
 }
 
+/* LDB 18 l.304 ; CRB 038 l.76 et l.92 */
+function decompterUnCritiqueGueri(c: Combatant): void {
+  if (!c.criticalWounds) return;
+  c.criticalWounds--;
+  delete c.roundsAvantMortParCritiques;
+}
+
 /**
  * Convalescence : décompte `days` jours sur chaque trauma à durée. Étapes (LDB 18) :
  *  - déchirure majeure → rémission partielle (−20→−10) au passage de la mi-durée (l.231) ;
@@ -368,7 +375,7 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
       continue;
     }
     // Résolu : la fracture/déchirure est retirée, la Blessure critique décomptée (l.222).
-    if (c.criticalWounds) c.criticalWounds = Math.max(0, c.criticalWounds - 1);
+    decompterUnCritiqueGueri(c);
     if (t.kind === 'fracture' && !t.fractureSet) fractureTests.push({ severity: t.severity ?? 'mineur', location: t.location ?? '', label: t.label });
     else log.push(entreeDeGuerison(c, t));
   }
@@ -394,7 +401,7 @@ export function cureCriticalWounds(c: Combatant, n: number): Applique {
   for (const t of c.traumas) {
     if (left > 0 && t.kind != null) {
       left -= 1;
-      if (c.criticalWounds) c.criticalWounds = Math.max(0, c.criticalWounds - 1);
+      decompterUnCritiqueGueri(c);
       log.push(entreeDeGuerison(c, t));
     } else kept.push(t);
   }
@@ -646,7 +653,7 @@ export function settleHealedCriticals(c: Combatant, cat: Catalogue = catalogueDu
   for (const t of carriers) {
     const g = t.onHealGrant!;
     if (g.whenClear.some((name) => (c.conditions ?? []).some((x) => x.id === name))) continue; // LDB 18 l.304 : un État associé encore porté ⇒ Blessure critique non guérie
-    if (c.criticalWounds) c.criticalWounds = Math.max(0, c.criticalWounds - 1); // la Blessure critique est guérie (l.304)
+    decompterUnCritiqueGueri(c); // la Blessure critique est guérie (l.304)
     const scar = traumaById(g.scar, t.location, cat);
     c.traumas = avecSequelles(c.traumas, [scar]).filter((x) => x !== t);
     log.push(tr('tra.scarLeft', { name: nomDe(c), label: scar.label }));
@@ -747,7 +754,7 @@ export function removeSurgicalTrauma(c: Combatant, uid?: string): string[] {
   const t = uid === undefined ? surg[0] : surg.find((x) => x.uid === uid);
   if (!t) return [tr('tra.noSurgicalWound', { name: nomDe(c) })];
   c.traumas = (c.traumas ?? []).filter((x) => x !== t);
-  if (!t.cosmetic && c.criticalWounds) c.criticalWounds = Math.max(0, c.criticalWounds - 1); // une cicatrice n'est pas une Blessure critique comptée (déjà décomptée à la guérison)
+  if (!t.cosmetic) decompterUnCritiqueGueri(c); // une cicatrice n'est pas une Blessure critique comptée (déjà décomptée à la guérison)
   return [tr('tra.surgeryDone', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) })];
 }
 

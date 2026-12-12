@@ -2375,6 +2375,8 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
   travelHalt?: boolean;
   /** Reprend le passage au combattant suivant à la clôture des Tests de fin de Tour. */
   turnBoundary?: boolean;
+  /** Le début de l'entretien a déjà joué. Reprendre au jet de mortalité après les Résistances. CRB 042 l.53-55 */
+  mortaliteDuRound?: { round: number; lignes: EntreeDuJournal[] };
   /** Cascade de PEUR de FIN de Round (combat) : à sa fermeture, le store ré-appelle `resolveRoundBoundary`
    *  pour enchaîner sur la pause de début de Round (la Peur est marquée testée ce Round). */
   roundBoundary?: boolean;

@@ -9,6 +9,9 @@ import { ecartDeValeur, type FormeDeControle } from '../grammaire/formeDeControl
 export const file = 'reglesOptionnelles.json';
 export const famille = 'entite';
 
+/** CRB 038 l.96-98 ; AA 07 l.65-67. Les variantes décrivent le réglage sans changer sa valeur stockée. */
+export const VARIANT_RESOLVED_FIELDS = ['label', 'ref', 'source', 'hint', 'libelles'] as const;
+
 /** La forme que déclare l'entrée brute `entry`, ce qui lui manque pour en déclarer une (un `mode` propose au moins
  *  deux valeurs, un `param` déclare ses bornes), ou `undefined` sans `kind` connu. */
 function formeDeLEntree(entry: Readonly<Record<string, unknown>>): FormeDeControle | string | undefined {
@@ -38,7 +41,9 @@ export function ecartsDeLaRegle(entry: Readonly<Record<string, unknown>>): strin
   if (forme === undefined) return [];
   if (typeof forme === 'string') return [forme];
   const action = entry.action as { when?: unknown } | undefined;
-  const horsChoix = forme.kind === 'mode' && estObjet(entry.libelles) ? Object.keys(entry.libelles).filter((cle) => !forme.options.includes(cle)) : [];
+  const variantes = Array.isArray(entry.variants) ? entry.variants.filter(estObjet) : [];
+  const horsChoix = [entry, ...variantes].flatMap((fiche) =>
+    estObjet(fiche.libelles) ? Object.keys(fiche.libelles).filter((cle) => forme.kind !== 'mode' || !forme.options.includes(cle)) : []);
   return [
     ...([['default', entry.default], ['action.when', action?.when]] as const).flatMap(([champ, v]) => {
       const ecart = v === undefined ? undefined : ecartDeValeur(forme, v);
@@ -63,6 +68,7 @@ const doc = document(
     hint: z.string().optional(),
     reprojetteEquipement: z.boolean().optional(),
     coeur: coeurSchema.optional(),
+    offreBlessures: enumNomme({ supplement: 'Supplément de blessures disponible', crb: 'Blessures du livre de base 5e en vigueur' }).optional(),
     action: nommerChamps(z
       .strictObject({
         when: ruleValueSchema,
@@ -93,6 +99,7 @@ const doc = document(
     modificateur: { label: 'Lecture signée', hint: 'Un nombre qui modifie un Test : un bonus se lit tel quel (+60), un malus en négatif (−30)' },
     hint: { label: 'Aide affichée', hint: 'Aide courte affichée sous le contrôle' },
     reprojetteEquipement: { label: 'Recalculer l’équipement', hint: 'Applique le réglage actif à l’équipement possédé quand la valeur de cette règle change' },
+    offreBlessures: { label: 'Disponibilité selon les règles de blessures' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel la règle est offerte ; vide = sous les deux' },
     action: { label: 'Action liée', hint: 'Proposée sous la rangée quand la condition de déclenchement est remplie' },
   },
@@ -101,6 +108,7 @@ const doc = document(
     edit: { dataset: 'reglesOptionnelles' },
   },
   {
+    variantes: VARIANT_RESOLVED_FIELDS,
     provenanceExclusive: true,
     // Charge par `kind` (`espace.chargeParDiscriminant`) : `libelles` n'appartient qu'au `mode`, `modificateur` et
     // `step` qu'au `param`.
@@ -132,5 +140,6 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+export const cles = doc.cles;
 
 export const exposition = doc.exposition;

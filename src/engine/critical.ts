@@ -14,7 +14,8 @@ import { bonus, effectiveChar } from './characteristics';
 import { hitLocationByShape } from './combat';
 import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regimeDesBlessures } from './regimeDesBlessures';
 import {
   critTableKeyFor, critiqueDie, critiqueDoc,
   type CritDoc,
@@ -177,14 +178,9 @@ export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>
   aa: { severite: (_target, overkill) => aaCriticalOffset(overkill) },
 };
 
-/**
- * Le JEU qui résout un Coup Critique : l'approche alternative d'Aux Armes quand la règle facultative
- * `combat-aa-blessures` vaut `aa`. `twice` (Bénédiction de Sauvagerie, LDB 41 l.170) reste au chemin
- * LDB — l'Atout ne coexiste pas avec la variante AA. SOURCE UNIQUE du choix : la couche combat le lit
- * pour ses propres décisions (trivialité, déclaration d'étape à table) plutôt que de le recalculer.
- */
+/** LDB 41 l.170 ; AA 06 l.556 */
 export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcessus()): JeuDeCritique {
-  return !twice && regle('combat-aa-blessures', cat) === 'aa' ? 'aa' : 'ldb';
+  return !twice && regimeDesBlessures(cat).regime === 'aa' ? 'aa' : 'ldb';
 }
 
 /** Porteur d'une Blessure critique : le régime qui compte les Critiques d'un coup. */
@@ -308,7 +304,7 @@ function compteNe(critiques: readonly CritiqueDuCoup[], mortSubite: boolean, rel
  * Les Blessures critiques d'UN coup, dans leur ordre d'application — SOURCE UNIQUE du compte, pour l'arme
  * et la magie. `coup.relance` est le verdict de `relanceLaLocalisation`, jamais recalculé ici.
  * Prise : ADE II 08 l.296, l.300 ; MDG 13 l.605, l.614 ; LDB 85 l.98, l.278 ; LDB 47 l.358.
- * Mort subite : LDB 18 l.44, l.46 ; AA 07 l.65, l.67 ; #1595 c.6219992594.
+ * Mort subite : LDB 18 l.44, l.46 ; AA 07 l.65, l.67 ; CRB 038 l.96-98 ; #1595 c.6219992594.
  */
 export function critiquesDuCoup(
   c: Combatant, coup: CoupACompter, jeuForce: JeuDeCritique | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -317,7 +313,10 @@ export function critiquesDuCoup(
   if (!coup.prise) return compteNe([], false, false, lost);
   const R = regimeDePorteur(c, cat);
   const jeu = jeuForce ?? jeuDeCritique(false, cat);
-  if (usesSuddenDeath(c, cat)) return compteNe([], R.depassement && jeu !== 'aa' && depasse(jeu, lost, current), false, lost);
+  if (usesSuddenDeath(c, cat)) {
+    const seuilAtteint = regimeDesBlessures(cat).regime === 'crb' ? lost > 0 && lost >= current : depasse(jeu, lost, current);
+    return compteNe([], R.depassement && jeu !== 'aa' && seuilAtteint, false, lost);
+  }
   const overkill = Math.max(0, lost - current);
   const critiques: CritiqueDuCoup[] = [];
   const cc = coup.coupCritique !== null && R.coupCritiqueCompte(lost, current);

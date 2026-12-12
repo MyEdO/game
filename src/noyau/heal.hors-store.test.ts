@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
 import { creditBourse } from './bourseFlow';
 import { ouvrirLeMedecin } from './medicFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -48,6 +48,27 @@ function setBattle(combatants: Combatant[], activeId: string) {
     pendingHeal: null,
   });
 }
+
+it.each(['combat', 'infirmerie'])('Guérison en %s — chaque PB rendu sous le cœur 5e retire un pion Hémorragique (CRB 042 l.57)', (contexte) => {
+  banc.recomposer(catalogueDuJeu5e());
+  const doc = hero({ id: 'doc' });
+  const al = hero({ id: 'al', label: 'Blessé', skills: [], pos: { x: 2, y: 1 }, wounds: blessuresDeBase(12, 4), conditions: [{ id: 'hemorragique', value: 7 }] });
+  if (contexte === 'combat') {
+    setBattle([doc, al], 'doc');
+    banc.getState().ouvrirLaGuerison('al');
+  } else {
+    banc.setState({ mode: 'exploration', battle: null, party: [doc, al], pendingHeal: null, medic: null });
+    banc.getState().ouvrirLeMedecin('al');
+  }
+  expect(banc.getState().pendingHeal?.mode).toBe('blessures');
+  banc.getState().jetLancer('soins');
+  banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(1) } });
+  banc.getState().jetValider('soins');
+  const s = banc.getState();
+  const patient = (s.battle?.combatants ?? s.party).find((c) => c.id === 'al')!;
+  expect(patient.wounds.current).toBe(9);
+  expect(patient.conditions.find((c) => c.id === 'hemorragique')?.value).toBe(2);
+});
 
 describe('Guérison — flux combat', () => {
   it('ouvrirLaGuerison → jetLancer@soins → jetValider@soins : soigne et pose le flag, consomme l’Action', () => {

@@ -24,6 +24,11 @@ export function catalogueDeTest(livre: LivreDeTest): Catalogue {
 /** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`) et ses règles, à étendre en un autre livre. */
 export const livreDe = (cat: Catalogue): LivreDeTest => ({ ...bibliothequeDe(cat), regles: cat.composition.regles });
 
+/** AA 07 : le supplément des catalogues privés qui choisissent sa variante de blessures (#6164). */
+export const AUX_ARMES_DE_TEST = {
+  'books.json': [{ id: 'aux-armes', type: 'books', label: 'Supplément de test', abbr: 'AA', language: null, folder: null }],
+} satisfies LivreDeTest;
+
 /** Les règles optionnelles que tout jet, tout dégât et toute vue lisent (`rule`, `regle`) : un livre dont la suite joue un
  *  flux les déclare. */
 export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
@@ -43,6 +48,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'flag', default: true },
   { type: 'reglesOptionnelles', id: 'combat-mort-subite', label: 'Mort Subite', ref: 'LDB 18 l.46 / AA 07 l.65',
     group: 'Combat', kind: 'mode', default: 'figurants', options: ['figurants', 'tous', 'off'] },
+  { type: 'reglesOptionnelles', id: 'combat-mort-subite-deces', label: 'Décès en cas de Mort Subite', ref: 'CRB 038 l.96-98',
+    group: 'Combat', kind: 'flag', default: false, coeur: '5e' },
   { type: 'reglesOptionnelles', id: 'combat-aa-avantage-groupe', label: 'Avantage de groupe (Aux Armes)', ref: 'AA 11 l.3-100',
     group: 'Combat', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'eclairage-seuil-de-vue', label: 'Seuil d’éclairement de la vue', ref: 'LDB 74 l.58',

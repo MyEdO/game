@@ -16,6 +16,10 @@ import {
   prolongationDue,
   spellDurationPlusSource,
 } from '../engine/conditions';
+import { regimeDesBlessures } from '../engine/regimeDesBlessures';
+import { testDePerteDeSang } from './combat/turnHooks';
+import { openSequence } from './rollSeam';
+import { t } from '../i18n';
 import { fateSaveOrDie } from '../engine/fortune';
 import { battleRng } from './battleRng';
 import { journaliser } from './combatLog';
@@ -43,6 +47,8 @@ interface EffetDEtatEnFinDeRound {
 
 interface EntretienDuPorteur {
   avecAgonie: boolean;
+  /** Le délai a été décompté et le Test de Résistance confié à la cascade. CRB 038 l.92 ; CRB 042 l.53 */
+  perteDeSangTraitee?: true;
   effetsRestants?: EffetDEtatEnFinDeRound[];
 }
 
@@ -63,8 +69,8 @@ export interface RepriseEntretienDesRounds {
   entretien?: EntretienDuPorteur;
 }
 
-function effetsDEtatEnFinDeRound(c: Combatant): EffetDEtatEnFinDeRound[] {
-  return sourcesDEtats(c).flatMap(({ effects, stacks }) =>
+function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinDeRound[] {
+  return sourcesDEtats(c, cat).flatMap(({ effects, stacks }) =>
     effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1 })));
 }
 
@@ -104,7 +110,7 @@ function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly Entre
 function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
   const { died, log } = bleedDeathRoll(c, battleRng(), catalogue);
   const sortie: Applique = [...log];
-  if (!died) tickDeath(c, sortie, catalogue);
+  if (!died && regimeDesBlessures(catalogue).regime !== 'crb') tickDeath(c, sortie, catalogue);
   if (died || inDeathCondition(c, catalogue)) fateSaveOrDie(c, died ? { genre: 'hemorragie' } : causeDeLaMortLente(c), died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie, catalogue);
   return sortie;
 }
@@ -153,8 +159,8 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       if (!lu || lu.dead) continue;
       const neuf = !entretien;
       if (!entretien) {
-        const effets = effetsDEtatEnFinDeRound(lu);
-        const avecAgonie = lu.wounds.current <= 0 || effets.some(infligeDesDegats);
+        const effets = effetsDEtatEnFinDeRound(lu, get().catalogue);
+        const avecAgonie = lu.wounds.current <= 0 || lu.roundsAvantMortParCritiques != null || effets.some(infligeDesDegats);
         if (!avecAgonie && !effets.some(joueSansPeril) && !faitPasserUnRound(lu, finDesRounds, get().catalogue)) continue;
         entretien = { avecAgonie };
       }
@@ -175,13 +181,25 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       }
 
       const { avecAgonie } = entretien;
-      const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c)
+      const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c, get().catalogue)
         .filter((e) => avecAgonie || joueSansPeril(e));
       for (const [position, { effet, stacks }] of effets.entries()) {
         const avant = comptePorteursDeSuite(get());
         const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks });
         direLEntretien(get, set, c, lignes);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
+      }
+      // CRB 038 l.92 ; CRB 042 l.53-55. L'Inconscient reçu au Test ne consomme pas le premier Round de son délai.
+      if (avecAgonie && !entretien.perteDeSangTraitee && regimeDesBlessures(get().catalogue).regime === 'crb') {
+        const perte = testDePerteDeSang(get, c, 'crb');
+        if (Array.isArray(perte)) direLEntretien(get, set, c, perte);
+        else if (perte) {
+          const avant = comptePorteursDeSuite(get());
+          openSequence(get, set, { title: t('step.perteDeSang'), icon: perte.icon, purpose: 'upkeep', steps: [perte] });
+          if (comptePorteursDeSuite(get()) > avant) {
+            return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true } }));
+          }
+        }
       }
       if (avecAgonie) direLEntretien(get, set, c, traiterLAgonie(c, get().catalogue));
       const avantLesOffres = comptePorteursDeSuite(get());

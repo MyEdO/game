@@ -491,7 +491,7 @@ function solderLeBilan(get: Get, set: Set, stages: number, depuis: number): { ap
 }
 
 function soinDuCamp(campeur: Combatant, patient: Combatant, soignes: readonly string[], cat: Catalogue): number {
-  return cappedHealAmount(patient, 1 + (soignes.includes(patient.id) ? 0 : bonusDe(campeur, 'intelligence', undefined, cat)));
+  return cappedHealAmount(patient, 1 + (soignes.includes(patient.id) ? 0 : bonusDe(campeur, 'intelligence', undefined, cat)), cat);
 }
 
 /** EDOC 08 l.180 · LDB 09 l.260 · #4158 */

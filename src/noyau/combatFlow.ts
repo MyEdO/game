@@ -517,6 +517,7 @@ import {
   canTakeAction,
   applyZeroWounds,
   loseWounds,
+  hemorragieImmediate,
   inDeathCondition,
   causeDeLaMortLente,
   stacks,
@@ -836,7 +837,7 @@ import {
   type SignalDeSuite,
 } from './combatEffects';
 import { teamCommandMod } from './monde/commandTeam';
-import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
+import { collectHeroRoundEndUpkeep, ORDRE_MORTALITE } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, refuserAuSiegeAgissant } from './netOwnership';
 import { jetSurfaced, tenuParUnHumain } from './sieges';
 import { appliquerLaRecuperation, resolveRecoverTest } from './combat/recover';
@@ -845,6 +846,7 @@ import {
   fireTurnStartTriggers,
   fireTurnEndTriggers,
   ouvrirLeTestDePerteDeSang,
+  ouvrirLesTestsDuRound,
   resolveActGates,
 } from './combat/turnHooks';
 // usage interne (applyCast : exécuteur de Flow de sort EN COMBAT, after-aware → canal de journal unique ; Surprise : opposition figée + bande de guetteurs)
@@ -973,6 +975,7 @@ import { rollLine, type RollLineParts } from './ligneDeJet';
 import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
 import { ligneDeContraction } from './contraction';
 import { revealToStep } from './revealStep';
+import type { PendingCascade } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -2643,12 +2646,12 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
  *  ses Blessures et ses Critiques (`instantaneAvantLeCoup`), que « Comment ça a pu rater ? » restaure (LDB 17 l.32).
  *  `foe` : l'auteur du coup direct, d'où se lisent les Cibles d'une Animosité si le Destin est dépensé
  *  (`ciblesDAnimositeAcquise`, ADE II 09 l.15) ; absent pour la mort lente. Le fait de la mort est émis dans `a`. */
-export function finalizeHeroDeath(_get: Get, set: SetFn, hero: Combatant, avantLeCoup: Combatant, a: Applique, foe?: Combatant): void {
+export function finalizeHeroDeath(get: Get, set: SetFn, hero: Combatant, avantLeCoup: Combatant, a: Applique, foe?: Combatant): void {
   const cause = { genre: 'coup', ...(foe ? { assaillantId: foe.id } : {}) } as const;
   if ((hero.fate ?? 0) > 0) {
     set({ pendingFateSave: { heroId: hero.id, source: 'hit', avantLeCoup, cause } });
   } else {
-    constaterDeces(hero, cause, foe?.id ?? null, a);
+    constaterDeces(hero, cause, foe?.id ?? null, a, get().catalogue);
   }
 }
 
@@ -2702,10 +2705,16 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
  *  de rencontre retire l'assaillant d'`acteursEnJeu` et efface `misHorsDeCombatPar` dans le même geste. L'invité n'a pas l'autorité du jeu. */
 export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
-  const enSuspens = get().pendingFateSave?.heroId;
   let touche = false;
   for (const c of [...acteursEnJeu(get()), ...betesHorsRencontre(get())]) {
-    if (c.id === enSuspens) continue;
+    if (c.id === get().pendingFateSave?.heroId) continue;
+    // CRB 042 l.55. Le d10 et le Destin de la fin de Round ont leur propre reprise.
+    if ((c.fate ?? 0) > 0 && hemorragieImmediate(c, get().catalogue)) {
+      if (!get().pendingFateSave && !get().pendingCascade?.mortaliteDuRound) {
+        set({ pendingFateSave: { heroId: c.id, source: 'immediate', cause: { genre: 'hemorragie' } } });
+      }
+      continue;
+    }
     const gardes = [c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
     touche ||= gardes[0] !== c.slainNotified || gardes[1] !== c.mortNotifiee;
@@ -2815,7 +2824,9 @@ function appliquerLesOpsDuCritique(
   cible: Combatant, ops: GameOp[], auteur: string | null,
   contexte: Pick<OpsCtx, 'location' | 'now' | 'rng' | 'idNeuf' | 'catalogue' | 'onLacher'>,
 ): Applique {
-  return applyOps(cible, ops, { ...contexte, auteurId: auteur });
+  return applyOps(cible, ops, {
+    ...contexte, auteurId: auteur, origineDuCoup: 'critique', source: { kind: 'regle', id: 'blessures-critiques' },
+  });
 }
 
 /** Un dé que la prévision ne tire pas : l'op qui le demande arrête la prévision à son rang. */
@@ -3071,7 +3082,7 @@ export function applyStructureCriticalToTarget(
   // AA 10 l.114 ; AA 07 l.36 ; LDB 18 l.17.
   const table: CascadeTableDecl = {
     tableId: STRUCTURE_CRIT_TABLE, forcedRoll,
-    mod: REGIMES_DE_CRITIQUE[regle('combat-aa-blessures', catalogue)].severite(target, overkill, catalogue), clamp: 'minimum',
+    mod: REGIMES_DE_CRITIQUE[jeuDeCritique(false, catalogue)].severite(target, overkill, catalogue), clamp: 'minimum',
   };
   const rolled = rollTableStep(table, battleRng(), { get });
   const outcome = lireCritiqueDeStructure(rolled.die, catalogue);
@@ -3379,8 +3390,9 @@ function apresLeCritiqueDe(a: ApresLeCritique): (issue: IssueDuCritique, origine
  *  navire = équipage exposé via `crewIds`) — SOURCE UNIQUE de la résolution `crewOf`, partagée par l'aire du
  *  tir individuel (`applyAttackResult`) ET le PILONNAGE INDIRECT (`poserLePointDImpact`). Évite la re-duplication. */
 export function battleAreaTargets(get: Get): (indice: number) => AreaTargets {
-  const battle = get().battle!;
-  return areaTargets(battle.combatants, sceneMetresPerTile(get().scene), (ship) => (ship.crewIds ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c));
+  const { battle, scene } = get();
+  const combat = garanti(battle, 'aire', 'combat en cours');
+  return areaTargets(combat.combatants, sceneMetresPerTile(scene), (ship) => (ship.crewIds ?? []).map((id) => inBattleId(combat, id)).filter((c): c is Combatant => !!c));
 }
 
 /** Rayon (cases) de l'aire d'une pièce indirecte servie par `gunner` (munition CHARGÉE prise en compte —
@@ -3388,7 +3400,7 @@ export function battleAreaTargets(get: Get): (indice: number) => AreaTargets {
 export function siegeBlastRadiusTiles(resolveTrapping: TrappingResolver, gunner: Combatant, weapon: Weapon, scene: Scene | null, cat: Catalogue = catalogueDuProcessus()): number {
   const ammo = tireSesMunitions(gunner) ? loadedAmmo(resolveTrapping, gunner, weapon, cat) : undefined;
   const eff = ammo ? weaponWithAmmo(weapon, ammo, cat) : weapon;
-  return blastRadiusTiles(eff, sceneMetresPerTile(scene));
+  return blastRadiusTiles(eff, sceneMetresPerTile(scene), cat);
 }
 
 /**
@@ -7290,8 +7302,9 @@ function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p
     overcastDurationSteps: p.overcastDurationSteps, chosenTableRolls: p.chosenTableRolls,
     ...p.duree,
     ...(p.sourceSpell ? { sourceSpell: p.sourceSpell } : {}), sourceSpellId: spell.id,
+    source: { kind: castInfoIsPrayer(spell) ? 'priere' : 'sort', id: spell.id },
     ...(p.conjureForm ? { conjureForm: p.conjureForm } : {}),
-    ...(p.location ? { location: p.location } : {}),
+    ...(p.location ? { location: p.location, origineDuCoup: 'attaque' } : {}),
     ...campAdvantageHooks(get), ...crochetDuSol(get, set),
   };
 }
@@ -8875,6 +8888,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   }
   // #5347 : chaque mise hors de combat de la résolution, ses balayages compris, AVANT le calcul de victoire.
   constaterLesMisesHorsDeCombat(get, set);
+  if (get().pendingFateSave) return true;
   // NAUFRAGE du NAVIRE DE CAMPAGNE (MDG 13 l.674) : détecté AVANT le calcul victoire/défaite — si la coque
   // du groupe a coulé sous ses héros (équipage passé par-dessus bord vivant, `resolveShipUnits`), l'issue
   // n'est ni victoire ni défaite mais une SÉQUENCE de survie (Natation → échouage, `beginShipwreck`),
@@ -9213,19 +9227,9 @@ export function franchirLeTour(get: Get, set: SetFn): void {
         battle.order = ordreDuRound(battle.baseOrder, battle.combatants, catalogue);
       }
       for (const c of battle.combatants) if (c.actLastNextRound) { c.actLastNextRound = false; battle.log.push(ev('detail', ligneDeTexte(tr('cf.agitEnDernier', { name: nomDe(c) })), c.id)); }
-      // Entretien de Round PARTITIONNÉ (spec coop §4bis) : TOUT va au journal de combat (bandeau) ;
-      // seules les lignes CONCERNANT UN HÉROS alimentent la révélation (les ennemis : journal seul).
-      const heroRoundLines: EntreeDuJournal[] = [];
-      const tickLine = (entree: EntreeDuJournal, c?: Combatant) => {
-        get().battle?.log.push(ev('etat', entree, c?.id));
-        if (c?.kind === 'heros') heroRoundLines.push(entree);
-      };
-      // Le CONTENU du franchissement vit dans les crochets `onRoundEnd` (`roundHooks`, ordonnés par `order`), émis par
-      // le bus (#316) ; advanceTurn n'en orchestre que le CADRE (Round, ordre, révélation).
-      emitCombatEvent('onRoundEnd', { triggerCtx: { rng: battleRng() }, get, set, battle, sink: tickLine });
-      if (heroRoundLines.length) pushReveal(set, { kind: 'round', title: tr('cf.titreDeFinDeRound', { n: round - 1 }), lines: heroRoundLines }); // (entretien HÉROS)
-      publierLaTransition(set, { kind: 'round', round });
-      resolveRoundBoundary(get, set);
+      const reprise = { round, lignes: [] as EntreeDuJournal[] };
+      jouerLesCrochetsDuRound(get, set, reprise.lignes, { avant: ORDRE_MORTALITE });
+      if (!ouvrirLesTestsDuRound(get, set, reprise)) reprendreLaMortaliteDuRound(get, set, reprise);
       return;
     }
     const next = inBattleId(battle, battle.order[turn]);
@@ -9237,6 +9241,27 @@ export function franchirLeTour(get: Get, set: SetFn): void {
   // Tour suivant dans le MÊME Round.
   if (!ouvrirLeTour(get, set, turn)) return;
   maybeRunEnemyTurn(get, set);
+}
+
+/** La révélation regroupe les lignes des héros des deux parties de l'entretien. */
+function jouerLesCrochetsDuRound(get: Get, set: SetFn, lignes: EntreeDuJournal[], ordreDuRound: { avant: number } | { depuis: number }): void {
+  const battle = get().battle;
+  if (!battle || battle.over) return;
+  emitCombatEvent('onRoundEnd', {
+    triggerCtx: { rng: battleRng() }, get, set, battle, ordreDuRound,
+    sink: (entree, c) => {
+      get().battle?.log.push(ev('etat', entree, c?.id));
+      if (c?.kind === 'heros') lignes.push(entree);
+    },
+  });
+}
+
+/** Reprise unique après les Tests de Résistance, avant les offres de Destin. CRB 042 l.53-55 */
+export function reprendreLaMortaliteDuRound(get: Get, set: SetFn, { round, lignes }: NonNullable<PendingCascade['mortaliteDuRound']>): void {
+  jouerLesCrochetsDuRound(get, set, lignes, { depuis: ORDRE_MORTALITE });
+  if (lignes.length) pushReveal(set, { kind: 'round', title: tr('cf.titreDeFinDeRound', { n: round - 1 }), lines: lignes });
+  publierLaTransition(set, { kind: 'round', round });
+  resolveRoundBoundary(get, set);
 }
 
 /**
@@ -9258,7 +9283,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   for (const c of battle.combatants) {
     if (!inDeathCondition(c, catalogue)) continue;
     const a: Applique = [];
-    constaterDeces(c, causeDeLaMortLente(c), null, a);
+    constaterDeces(c, causeDeLaMortLente(c), null, a, catalogue);
     battle.log.push(...evLines(a, 'mort', c.id));
   }
   // (2bis) LDB 16 l.105 ; AA 07 l.7 ; LDB 17 l.29 ; #1595 c.6240485441
@@ -9272,7 +9297,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   }
   for (const d of doomedBleed) {
     const a: Applique = [];
-    constaterDeces(d.c, { genre: 'hemorragie' }, sourceDeLEtat(d.c, COND.hemorragique), a);
+    constaterDeces(d.c, { genre: 'hemorragie' }, sourceDeLEtat(d.c, COND.hemorragique), a, catalogue);
     battle.log.push(ev('mort', d.annonce, d.c.id), ...evLines(a, 'mort', d.c.id));
   }
   battle.bleedDoomed = undefined;

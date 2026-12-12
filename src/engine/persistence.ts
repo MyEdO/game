@@ -93,6 +93,8 @@ export const REPORT_DE_COMBATTANT = {
   loseNextMovement: rencontre(REGLE), // LDB 14 l.27
   actLastNextRound: rencontre(REGLE), // LDB 14 l.25
   roundsAtZero: rencontre(TOUR, 0),
+  hemorragieFatale: PERSISTE, // CRB 042 l.55
+  roundsAvantMortParCritiques: PERSISTE, // CRB 038 l.92
   suffocationCountdown: rencontre(REGLE), // LDB 18 l.346
   breathHoldSeconds: rencontre(REGLE), // LDB 18 l.346
   wateredThisRound: rencontre(TOUR),
