@@ -231,7 +231,7 @@ export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle?:
 }
 
 /** L'échelle de la scène fixe sur l'écran, à la `hauteur` de vue (1 sous 900 px de large, où les cadres s'empilent). */
-const echelleDeLaScene = (hauteur: number): number => (window.innerWidth < 900 ? 1 : Math.min(window.innerWidth / 1280, window.innerHeight / 720, window.innerHeight / hauteur));
+export const echelleDeLaScene = (hauteur: number): number => (window.innerWidth < 900 ? 1 : Math.min(window.innerWidth / 1280, window.innerHeight / 720, window.innerHeight / hauteur));
 
 /** Pose la scène fixe sur l'écran, à l'échelle où il montre `hauteur` pixels logiques (les maquettes visent 720), sans
  *  jamais dépasser la vue de référence 1280 × 720. La scène prend toute la vue ; chaque pièce à `data-rect` s'ancre en
@@ -257,10 +257,20 @@ function ajuster(s: HTMLElement, k: number): void {
   Object.assign(s.style, { transform: `scale(${k})`, width: `${largeur}px`, height: `${hauteur}px` });
   s.querySelectorAll<HTMLElement>('[data-rect]').forEach((el) => {
     const [x, y, l = 0, h = 0] = (el.dataset.rect ?? '').split(' ').map(Number);
-    const cx = x + l / 2;
-    const gain = el.dataset.etire == null ? 0 : Math.min(largeur - 1280, ETIREMENT_EN_LARGEUR);
-    if (el.dataset.etire != null) Object.assign(el.style, { width: `${l + gain}px`, height: `${h + hauteur - 720}px` });
-    el.style.left = `${!ancreLaLargeur || cx === 640 ? x + (largeur - 1280 - gain) / 2 : cx > 640 ? x + largeur - 1280 : x}px`;
-    el.style.top = `${y + h / 2 > 360 ? y + hauteur - 720 : y}px`;
+    const [gauche, haut, w, hEtiree] = ancrerLeCadre([x, y, l, h], largeur, hauteur, ancreLaLargeur, el.dataset.etire != null);
+    if (el.dataset.etire != null) Object.assign(el.style, { width: `${w}px`, height: `${hEtiree}px` });
+    el.style.left = `${gauche}px`;
+    el.style.top = `${haut}px`;
   });
+}
+
+/** Le rectangle logique après l'ancrage de la scène fixe, y compris pour le plan d'une surface sœur. */
+export function ancrerLeCadre([x, y, l, h]: Rect, largeur: number, hauteur: number, lieu: boolean, etire = false): Rect {
+  const cx = x + l / 2;
+  const gain = etire ? Math.min(largeur - 1280, ETIREMENT_EN_LARGEUR) : 0;
+  return [
+    !lieu || cx === 640 ? x + (largeur - 1280 - gain) / 2 : cx > 640 ? x + largeur - 1280 : x,
+    y + h / 2 > 360 ? y + hauteur - 720 : y,
+    l + gain, etire ? h + hauteur - 720 : h,
+  ];
 }

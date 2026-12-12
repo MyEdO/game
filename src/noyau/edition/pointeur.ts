@@ -6,6 +6,7 @@
  * l'hôte repasse au pas suivant.
  */
 import type { IdsDesAutresScenes } from '../monde/idsDEntites';
+import { entitesEnCaseEtage } from '../monde/decorIndex';
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { canonEdge, type Scene, type CellSide } from '../monde/scene';
@@ -63,6 +64,7 @@ import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema } fr
  *  la pose juge sa fiche (`appliquerOutil`), et les ids d'entité des autres scènes du projet, qu'une pose ne reprend pas. */
 export interface ContexteDuPointeur {
   tool: Tool;
+  placementDePersonnages?: boolean;
   z: number;
   brush: number;
   encId: string;
@@ -173,6 +175,14 @@ const rectangle = (p: Pt): EffetDuPointeur => ({ geste: { sorte: 'rectangle', de
  *  chose désignée sous la case ouvre son déplacement ; sans elle, une case des ponts d'un navire désigne son entité
  *  (`provenanceDesNavires`), sans la déplacer. */
 function selectionner(scene: Scene, ctx: ContexteDuPointeur, pt: PointDeCarte): EffetDuPointeur {
+  const p = caseDe(pt.f.x, pt.f.y);
+  if (ctx.placementDePersonnages) {
+    // Un mur proche ou un décor sur la même case ne masque pas le personnage. MyEdO/game#6787
+    const personnage = entitesEnCaseEtage(scene, p.x, p.y, ctx.z, ctx.catalogue).find((e) => e.kind === 'personnage');
+    if (!personnage) return { geste: null, sel: null };
+    const sel: Sel = { type: 'entity', id: personnage.id };
+    return { geste: { sorte: 'deplacement', sel, depuis: pt, deplace: false }, sel };
+  }
   const a = ctx.architecture;
   if (a) {
     const facade = pickArchitectureEdge(scene, pt.f.x, pt.f.y, a.z);
@@ -189,7 +199,6 @@ function selectionner(scene: Scene, ctx: ContexteDuPointeur, pt: PointDeCarte): 
     const mur = pickWallEdge(scene, pt.f.x, pt.f.y, ctx.z);
     if (mur) return { geste: null, sel: { type: 'wall', x: mur.x, y: mur.y, side: mur.side, z: ctx.z } };
   }
-  const p = caseDe(pt.f.x, pt.f.y);
   const sel = hitAt(scene, p, ctx.layers, ctx.z, a?.bodyId ?? undefined, pt.f, ctx.catalogue);
   if (!sel) {
     const navire = provenanceDesNavires(scene, ctx.catalogue).cases.get(`${p.x},${p.y},${ctx.z}`);

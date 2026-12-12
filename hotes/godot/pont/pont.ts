@@ -190,11 +190,10 @@ import { type Appel, type GesteDuRoster, type PanneauDeLHote } from '../../../sr
 import { boutonDeLaCreation } from '../../../src/hote/creation';
 import { lignesSuivantes, panneauApres, panneauDesEvenements, type HoteDuPanneau, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
-  calqueAffiche,
-  cheminDeLaPlanche,
+  calquesGardes,
   estLIssueDUnChapitre,
   gesteDuJeuDeLEdition,
-  memoireDesCalques,
+  suiteDesCalques,
   surcoucheDeLEdition,
   zonesDeLEditeur,
 } from '../../../src/hote/editeur';
@@ -917,16 +916,6 @@ function projetServi(id: string, texte: unknown, cat: Catalogue): ProjectDoc {
   if (!passe.ok) throw new ErreurDeGeste('validation', `editer : ${passe.refus}`);
   valider(passe.valeur.id === id, `editer : projet, le projet ${passe.valeur.id} au lieu de ${id}`);
   return passe.valeur;
-}
-
-/** Les calques que l'hôte garde, lus de leur texte `texte` ; `null`, que la session tient pour d'un autre format, s'il
- *  n'est pas du JSON. */
-function calquesGardes(texte: string): unknown {
-  try {
-    return JSON.parse(texte);
-  } catch {
-    return null;
-  }
 }
 
 /** L'index des chapitres du `Source/` que porte `texte`, le texte que sert le poste (`servir.mjs`, `source/manifest.json`) :
@@ -2173,7 +2162,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         valider(e.calques === undefined || typeof e.calques === 'string', 'editer : calques, le texte des calques que l’hôte garde');
         const gardes = e.calques === undefined ? undefined : calquesGardes(e.calques as string);
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
-        const servis = { gardes, manifeste, entreesDeFiche: entreesServies };
+        const servis = { gardes, manifeste, entreesDeFiche: entreesServies, tester: true };
         const catalogue = composerLeJeu({ ...contenu.composition, regles });
         session = e.projet === undefined ? ouvrirLEdition(paquetDuJeu(campagne!), { ...servis, duDepot: false }, catalogue) : ouvrirLEdition(projetServi(campagne!.id, e.projet, catalogue), { ...servis, duDepot: true }, catalogue);
       } else {
@@ -2198,14 +2187,12 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const neuf = selection && (!edition || !publiee || 'ouvrir' in e || vue !== publiee.scene
         || session.z !== edition.coucheRendue || session.catalogue !== publiee.catalogue || !memeSelection(publiee.selection, selection));
       edition = { session, coucheRendue: neuf ? session.z : edition!.coucheRendue };
-      const memoire = memoireDesCalques(avant, session);
-      const charge = session.chargement && !avant?.chargement ? session.chargement : null;
       const attendu = session.source.chapitreEnAttente;
       const demande = attendu && (attendu.book !== avant?.source.chapitreEnAttente?.book || attendu.ch !== avant.source.chapitreEnAttente.ch) ? attendu : null;
       return {
         vue: { zones: zonesDeLEditeur(session), couche: session.z },
         surcouche: surcoucheDeLEdition(session),
-        calque: calqueAffiche(session),
+        ...suiteDesCalques(avant, session),
         ...(neuf ? {
           monde: manifesteDe(volumeDuMonde(vue, decorsDePrise(selection), session.catalogue), publierLeMonde('edition', vue, selection, session.catalogue)),
           retrait: retraitDuMonde(vue, session.z, undefined, session.catalogue),
@@ -2216,9 +2203,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         } : {}),
         ...(depot ? { depot } : {}),
         ...('edition' in e && (e.edition as GesteDEdition).geste === 'tester' ? { essai: true } : {}),
-        ...(charge ? { planche: { image: cheminDeLaPlanche(projetEdite(session).id, charge) } } : {}),
         ...(demande ? { chapitre: demande } : {}),
-        ...(memoire ? { memoire } : {}),
       };
     },
     /**

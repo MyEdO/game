@@ -1,0 +1,28 @@
+/* Le plan du kit dans la surface de l'éditeur. MyEdO/game#6789 */
+.carte-d-edition { position: absolute; inset: 0; }
+.carte-d-edition .champ-de-la-carte {
+  position: absolute; overflow: hidden; overscroll-behavior: contain; cursor: crosshair;
+}
+.carte-d-edition .champ-de-la-carte.glisse { cursor: grabbing; }
+.carte-d-edition .cadre-de-la-carte { position: relative; }
+.carte-d-edition [data-element="plan"] {
+  position: absolute; inset: 0; margin: auto;
+  background: var(--carte-parchemin); color: var(--carte-encre);
+}
+.carte-d-edition [data-element="plan"] > svg { display: block; width: 100%; height: 100%; }
+/* Quand la planche passe dessous, le sol opaque du décor devient le fond du dessin. */
+.carte-d-edition image[data-editeur="calque"] ~ .decor > rect:first-child[fill="var(--carte-terre)"] { fill: none; }
+.carte-d-edition svg:has(> image[data-editeur="calque"] ~ .decor) { background: var(--carte-terre); }
+.carte-d-edition svg > g > line[data-id], .carte-d-edition [data-esquisse] {
+  vector-effect: non-scaling-stroke; stroke-width: 2; fill: none; stroke: var(--encre-2);
+}
+.carte-d-edition svg > g > line[data-ton="reussite"], .carte-d-edition [data-esquisse] {
+  stroke: var(--cire); stroke-width: 3;
+}
+.carte-d-edition svg > g > g[data-id] { fill: var(--carte-encre); }
+.carte-d-edition svg > g > g[data-ton="alerte"] { fill: var(--cire); }
+.carte-d-edition svg > g > g[data-id] > text {
+  text-anchor: middle; font: bold 2px "Spectral", serif; stroke: var(--carte-parchemin);
+  stroke-width: .4px; paint-order: stroke;
+}
+.carte-d-edition svg > g > g[data-ton="alerte"] > use { filter: drop-shadow(0 0 .4px var(--cire)); }

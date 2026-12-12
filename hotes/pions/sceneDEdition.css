@@ -1,0 +1,14 @@
+/* Le plan se déplace sous les cadres du lieu. Chaque bord du dessin garde un écran de débattement. */
+.champ-de-la-scene {
+  position: absolute; inset: 0; overflow: auto; scrollbar-width: none; overscroll-behavior: contain;
+  display: grid; grid-template-columns: 100% max-content 100%; grid-template-rows: 100% max-content 100%;
+}
+.champ-de-la-scene.glisse { cursor: grabbing; }
+.champ-de-la-scene > .cadre-de-la-scene { grid-area: 2 / 2; position: relative; }
+:is(.surface-de-l-ecran, .carte-d-edition) > .ronds-du-zoom {
+  position: absolute;
+  left: calc(var(--droite-du-plan) - 8px); top: calc(var(--bas-du-plan) - 8px);
+  transform: translate(-100%, -100%);
+}
+/* Le voile d'ambiance couvre toute la scène. Les gestes doivent atteindre la case levée ou le décor dessous. */
+.champ-de-la-scene .plateau-sol :is(.ambiance, .lueur) { pointer-events: none; }

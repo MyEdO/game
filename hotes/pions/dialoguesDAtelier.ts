@@ -3,8 +3,8 @@ import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { dialogue } from '../kit/dialogues';
 import { esc, plaque } from '../kit/kit';
 import { champ, listeAChoisir, segments } from '../kit/saisies';
-import { glose, rubrique, titre } from '../kit/textes';
-import { bloc, coche, COCHE, type ListeDAtelier } from './saisieDAtelier';
+import { glose, rubrique } from '../kit/textes';
+import { coche, COCHE, type ListeDAtelier } from './saisieDAtelier';
 
 const fermer = 'data-a="fermerDialogue"';
 const petite = { taille: 'petite' } as const;
@@ -99,14 +99,14 @@ export function dialogueDeTroupe(v: Troupe): string {
 export const dialogueDImpression = (texte: string) => dialogue({ titre: 'Imprimer', fermer, corps: `<p>${esc(texte)}</p>` });
 export const dialogueDuCodex = (fiche: string) => dialogue({ titre: 'Fiche', fermer, corps: fiche || '<p class="message">Aucune fiche au Compendium.</p>' });
 
-interface Rencontre {
+export interface RencontreDAtelier {
   nom: string;
   plateau: string;
   enroles: number;
   bilan?: string;
 }
 
-export function dialogueDesRencontres(rencontres: readonly (Rencontre & { ranges: number })[]): string {
+export function dialogueDesRencontres(rencontres: readonly (RencontreDAtelier & { ranges: number })[]): string {
   const corps = rencontres.map(({ nom, plateau, ranges, enroles, bilan }) => {
     const compte = `${ranges} PNJ rangé${ranges > 1 ? 's' : ''}, ${enroles} enrôlé${enroles > 1 ? 's' : ''}`;
     return `<section class="une-rencontre" data-rencontre="${esc(nom)}">${rubrique({ texte: esc(nom), note: esc(plateau) })}${
@@ -116,24 +116,4 @@ export function dialogueDesRencontres(rencontres: readonly (Rencontre & { ranges
     titre: `Rencontres (${rencontres.length})`, fermer,
     corps: corps || glose({ texte: 'Aucune rencontre : rangez des PNJ sous un nom de rencontre depuis Mes PNJ, ou gardez un PNJ en troupe dans une rencontre.' }),
   });
-}
-
-interface Composition extends Rencontre {
-  message: string;
-  aPoser: readonly { nom: string; rang: number; choisi: boolean }[];
-  refus?: string;
-  ennemisALaMain: boolean;
-  combats: number;
-}
-
-export function enteteDeRencontre(v: Composition): string {
-  const aPoser = v.aPoser.map(({ nom, rang, choisi }) => plaque(esc(nom), `data-a="aPoser" data-i="${rang}" aria-pressed="${choisi}"`, { ...petite, armee: choisi }));
-  return `<header class="atelier-tete">${titre({ texte: esc(v.nom), ecran: true })}<div class="gestes">${plaque('Retour à l’atelier', 'data-a="fermerLaRencontre"')}</div></header>${
-    v.message ? `<p class="message">${esc(v.message)}</p>` : ''}${
-    v.enroles ? '' : bloc('Plateau', [glose({ texte: esc(`${v.plateau} : se change tant qu’aucun PNJ n’est enrôlé.`) }),
-      `<div class="barre">${plaque('Arène vide', 'data-a="areneVide"', petite)}${plaque('Choisir un plateau', 'data-a="choisirUnPlateau"', petite)}</div>`])}${
-    bloc('PNJ à poser', [glose({ texte: aPoser.length ? 'Choisissez un PNJ, puis une case du plateau : il s’y pose, enrôlé aux ennemis.' : 'Aucun PNJ rangé dans cette rencontre : rangez-en depuis Mes PNJ.' }), `<div class="barre">${aPoser.join('')}</div>`])}${
-    bloc('Lancer', [`<div class="barre">${coche('Jouer aussi les ennemis à la main', 'data-a="ennemisALaMain"', v.ennemisALaMain)}${plaque('Jouer', 'data-a="jouer"', { armee: true, fermee: !!v.refus })}${
-      plaque(`Mesurer sur ${v.combats} combats`, 'data-a="mesurer"', { fermee: !!v.refus })}</div>`,
-      v.refus ? `<p class="message refus-de-lancer">${esc(v.refus)}</p>` : '', v.bilan ? `<p class="message bilan">${esc(v.bilan)}</p>` : ''])}`;
 }

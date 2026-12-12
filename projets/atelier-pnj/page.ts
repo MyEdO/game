@@ -12,7 +12,7 @@
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814, MyEdO/game#6541, MyEdO/game#6549 */
 import * as catalogueDAtelier from '../../hotes/pions/catalogueDAtelier';
 import {
-  dialogueDesPnj, dialogueDeTroupe, dialogueDesRencontres, dialogueDImpression, dialogueDuCodex, enteteDeRencontre, listeDesPnj,
+  dialogueDesPnj, dialogueDeTroupe, dialogueDesRencontres, dialogueDImpression, dialogueDuCodex, listeDesPnj,
 } from '../../hotes/pions/dialoguesDAtelier';
 import { graineDEntropie } from '../../src/hote/entropie';
 import {
@@ -23,6 +23,8 @@ import type { SaisieDAtelier, SourceDeListe } from '../../hotes/pions/gestesDAte
 import { monterLAtelier } from '../../hotes/pions/pageDAtelier';
 import { dessinsDeLaPage, installerLaPage } from '../../hotes/pions/page';
 import { ouvrirLeCombat } from '../../hotes/pions/ecranDeCombat';
+import { inspecteurDuPion } from '../../src/hote/editeur';
+import { placementDeRencontre } from '../../hotes/pions/placementDeRencontre';
 import { monterLEditeurDuPlateau } from '../../hotes/pions/editeurDuPlateau';
 import { monterLesPlateaux } from '../../hotes/pions/plateaux';
 import { plateauxDesProjets, type PaquetLu } from '../../src/hote/plateauxDesProjets';
@@ -326,9 +328,6 @@ const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’
 const CAMPS: [Equipe, string][] = [['allie', 'Alliés'], ['ennemi', 'Ennemis']];
 /** L'attente d'un champ qui nomme la rencontre d'un PNJ. MyEdO/game#6549 */
 const ATTENTE_DE_LA_RENCONTRE = 'Rencontre (un nom neuf la crée)';
-/** Les zones de l'éditeur que montre la composition d'une rencontre : celles de la pose. MyEdO/game#6549 */
-const ZONES_DE_LA_COMPOSITION = ['editeur.historique', 'editeur.outils', 'editeur.options', 'editeur.presse', 'editeur.pointee', 'editeur.inspecteur'] as const;
-
 /** Le premier `<base> <n>` que `noms` ne porte pas, `n` compté depuis 1 : le nom d'un homonyme de Mes PNJ.
  *  MyEdO/game#5817 */
 function numerote(base: string, noms: ReadonlySet<string>): string {
@@ -399,7 +398,7 @@ function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
 /** La page de l'atelier sous `racine` ; `tirerUneGraine` tire la graine de chaque rencontre jouée. */
 export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = graineDEntropie): void {
   const page = monterLAtelier(racine);
-  const { combat, editeur, plateauxAChoisir } = page;
+  const { combat, editeur } = page;
   installerLaPage(apercuDuCatalogue);
   const premier = profilsDuBestiaire()[0].id;
   const lu = chargerMesPnj();
@@ -855,21 +854,18 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   const DESSINS_DE_L_EDITEUR = dessinsDeLaPage(() => { throw new Error('l’éditeur d’une rencontre ne dessine aucun combattant'); });
 
   /** Le jeu de l'éditeur de la scène composée (`monterLEditeurDuPlateau`), et la scène qu'il a rendue en dernier. */
-  let jouerDansLaScene: ((jeu: object) => void) | undefined;
+  let placement: ReturnType<typeof monterLEditeurDuPlateau> | undefined;
   let sceneRendue: Scene | undefined;
 
-  /** La tête de la composition de la rencontre `r` : son nom, le retour à l'atelier, le message ; tant que rien n'y est
-   *  enrôlé, le choix de son plateau, l'arène vide ou un plateau des projets ; ses PNJ à poser, le choisi pressé ; Jouer
-   *  et Mesurer, ou pourquoi ils ne se lancent pas ; le bilan de son dernier combat ou de sa dernière mesure.
-   *  MyEdO/game#6549 */
-  function teteDeLaComposition(r: RencontreGardee): string {
-    return enteteDeRencontre({
+  function zonesDePlacement(s: SessionDEdition) {
+    const r = rencontreDe(e.composee!);
+    const zones = placementDeRencontre({
       ...resumeDeLaRencontre(r), refus: refusDeLancer(r), message: e.message, ennemisALaMain: e.ennemisALaMain, combats: COMBATS_MESURES,
       aPoser: e.mes.flatMap((p, rang) => (p.rencontre === r.nom ? [{ nom: nomDe(p.entite), rang, choisi: e.aPoser === rang }] : [])),
     });
+    return { ...zones, 'editeur.inspecteur': inspecteurDuPion(s, r.combat) };
   }
-  /** Redessine la tête de la composition, l'éditeur restant en place. */
-  const montrerLaComposition = (): void => { page.teteDeLaComposition(teteDeLaComposition(rencontreDe(e.composee!))); };
+  const montrerLaComposition = (): void => placement?.rendre();
 
   /** La scène `s` rendue par l'éditeur à la rencontre composée et gardée au document : la rencontre qu'on lance suivie
    *  quand elle naît ou se renomme ; puis le personnage neuf sélectionné, absent de la scène rendue avant, que la
@@ -883,17 +879,32 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     if (r.combat === null || !scene.encounters.some((enc) => enc.id === r.combat)) r.combat = scene.encounters.find((enc) => !avant.encounters.some((a) => a.id === enc.id))?.id ?? null;
     r.scene = scene;
     enregistrer();
-    montrerLaComposition();
     const sel = s.sel?.type === 'entity' ? s.sel.id : undefined;
     const neuve = scene.entities.find((x) => x.id === sel && x.kind === 'personnage' && !avant.entities.some((a) => a.id === x.id));
-    if (neuve && !membresDe(r).some((m) => m.entityId.id === neuve.id)) jouerDansLaScene!({ edition: { geste: 'membre', patch: { rencontre: r.combat, enrole: true } } });
+    if (neuve && !membresDe(r).some((m) => m.entityId.id === neuve.id)) placement!.jouer({ edition: { geste: 'membre', patch: { rencontre: r.combat, enrole: true } } });
   }
 
   /** Monte l'éditeur sur la scène de la rencontre composée (`editionDeLaRencontre`), aux zones de la pose. */
   function monterLaScene(): void {
     const r = rencontreDe(e.composee!);
     sceneRendue = undefined;
-    jouerDansLaScene = monterLEditeurDuPlateau(editeur, editionDeLaRencontre(r.nom, r.scene), { zones: ZONES_DE_LA_COMPOSITION, dessins: DESSINS_DE_L_EDITEUR, quandEdite: quandLaSceneEstEditee }).jouer;
+    placement = monterLEditeurDuPlateau(editeur, editionDeLaRencontre(r.nom, r.scene), {
+      dessins: DESSINS_DE_L_EDITEUR, quandEdite: quandLaSceneEstEditee, fermer: fermerLaComposition,
+      projet: {
+        zones: zonesDePlacement,
+        jouer: {
+          aPoser: ([rang]) => { e.aPoser = e.aPoser === rang ? undefined : Number(rang); montrerLaComposition(); },
+          areneVide: () => { const vide = rencontreNeuve(r.nom); changerDeScene(vide.scene, vide.combat); },
+          choisirUnPlateau: () => { void choisirUnPlateau(); },
+          ennemisALaMain: () => { e.ennemisALaMain = !e.ennemisALaMain; montrerLaComposition(); },
+          jouer,
+          mesurer: () => {
+            e.bilans.set(r.nom, suiteDeLaMesure(mesurerLaRencontre(r.scene, r.combat!, tirerUneGraine(), COMBATS_MESURES)));
+            montrerLaComposition();
+          },
+        },
+      },
+    });
   }
 
   /** Ouvre la rencontre `nom` à sa composition, l'atelier caché. MyEdO/game#6549 */
@@ -907,7 +918,8 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   /** Ferme la composition, la main rendue à l'atelier, Rencontres rouvert. */
   function fermerLaComposition(): void {
     Object.assign(e, { composee: undefined, aPoser: undefined, dialogue: { sorte: 'rencontres' } });
-    jouerDansLaScene = undefined;
+    placement?.fermer();
+    placement = undefined;
     page.composer(false);
     montrer();
   }
@@ -923,16 +935,19 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   /** Les plateaux des projets (`paquets.json`, lu à ce moment seulement) montés au choix (`monterLesPlateaux`) : le
    *  plateau choisi devient la scène de la rencontre composée, sans rencontre à lancer jusqu'au premier enrôlé. */
   async function choisirUnPlateau(): Promise<void> {
+    const demande = placement;
     let paquets: PaquetLu[];
     try {
       const reponse = await fetch('paquets.json');
       if (!reponse.ok) throw new Error(reponse.statusText);
       paquets = await reponse.json() as PaquetLu[];
     } catch (err) {
+      if (demande !== placement) return;
       e.message = `Les plateaux ne se chargent pas : ${(err as Error).message}`;
       return montrerLaComposition();
     }
-    monterLesPlateaux(plateauxAChoisir, plateauxDesProjets(paquets), ({ scene }) => changerDeScene(scene, null));
+    if (demande !== placement || !e.composee || membresDe(rencontreDe(e.composee)).length) return;
+    monterLesPlateaux(page.ouvrirLesPlateaux(), plateauxDesProjets(paquets), ({ scene }) => changerDeScene(scene, null));
   }
 
   /** Ouvre la rencontre composée à une graine tirée (`ouvrirLaRencontre`) et la joue vivante dans l'écran de combat des
@@ -956,7 +971,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     if (e.aPoser === undefined) return;
     const { entite } = e.mes[e.aPoser];
     e.aPoser = undefined;
-    jouerDansLaScene!({ edition: { geste: 'coller', entite } });
+    placement!.jouer({ edition: { geste: 'coller', entite } });
     montrerLaComposition();
   }
 
@@ -1074,20 +1089,6 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       case 'voirMesPnj': e.dialogue = { sorte: 'mesPnj' }; e.aSupprimer = undefined; return montrerLeDialogue();
       case 'voirRencontres': e.dialogue = { sorte: 'rencontres' }; return montrerLeDialogue();
       case 'ouvrirLaRencontre': return composer(saisie.rencontre!);
-      case 'fermerLaRencontre': return fermerLaComposition();
-      case 'aPoser': e.aPoser = e.aPoser === i ? undefined : i; return montrerLaComposition();
-      case 'areneVide': {
-        const { scene, combat: rencontre } = rencontreNeuve(e.composee!);
-        return changerDeScene(scene, rencontre);
-      }
-      case 'choisirUnPlateau': void choisirUnPlateau(); return;
-      case 'ennemisALaMain': e.ennemisALaMain = saisie.cochee; return;
-      case 'jouer': return jouer();
-      case 'mesurer': {
-        const r = rencontreDe(e.composee!);
-        e.bilans.set(r.nom, suiteDeLaMesure(mesurerLaRencontre(r.scene, r.combat!, tirerUneGraine(), COMBATS_MESURES)));
-        return montrerLaComposition();
-      }
       case 'fermerDialogue': e.dialogue = undefined; e.aSupprimer = undefined; return montrerLeDialogue();
       case 'tri': e.tri = saisie.k as Tri; return montrerLeDialogue();
       case 'toutChoisir': case 'aucunChoisir':

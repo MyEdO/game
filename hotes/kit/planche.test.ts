@@ -7,11 +7,12 @@ import { planche } from './planche';
 const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./*.testkit.ts', '!./planche.ts', '!./peinture.ts'], { eager: true });
 /** Les exports du kit qui ne sont pas une primitive de la planche. Les outils DOM : l'échappement, « de » élidé,
  *  l'attribut d'aperçu, celui du relevé, les textures, les survols, la place d'un rectangle et le cartouche de titre
- *  posé à la sienne, l'échelle de la scène, le filtre des listes à choisir, la préférence de mouvement réduit, l'id des
+ *  posé à la sienne, l'ancrage et l'échelle de la scène, la lecture des fichiers, le filtre des listes à choisir, la préférence de mouvement réduit, l'id des
  *  motifs d'un plan, les gestes du pointeur, le zoom d'un champ et la pose des ronds du zoom, et la lecture du jeu d'un clic, d'un curseur ou d'un formulaire et son branchement. Les interprètes
  *  du type de l'hôte qui composent les primitives : les éléments de la vue (`Element`), un bouton et les attributs de
  *  son jeu, la carte et le rang d'une entité, les symboles et le décor d'un plan, et le gabarit d'un écran. */
 const OUTILS = new Set([
+  'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',
   'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom',
   'refDesMotifs', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',
   'dessinerLesElements', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'groupeDuDecor', 'monterLeGabarit',

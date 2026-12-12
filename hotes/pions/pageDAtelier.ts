@@ -1,4 +1,5 @@
 /** Le montage et le rafraîchissement de l'atelier des personnages. MyEdO/game#5236 */
+import { dialogue } from '../kit/dialogues';
 import { cadre, esc, onglets, plaque } from '../kit/kit';
 import { brancherLesGestesDAtelier } from './gestesDAtelier';
 import { titre } from '../kit/textes';
@@ -36,7 +37,7 @@ const autresGestes = (): string => `<details class="autres-gestes"><summary aria
 
 /** Les zones qui restent montées entre deux éditions. */
 export function monterLAtelier(racine: HTMLElement) {
-  racine.innerHTML = '<div class="vue atelier"></div><div class="composition atelier" hidden><div class="tete-de-la-composition"></div><div class="plateaux-a-choisir"></div><div class="editeur-de-la-rencontre"></div></div><div class="combat" hidden></div><div class="impression atelier parchemin"></div><div class="dialogues atelier"></div>';
+  racine.innerHTML = '<div class="vue atelier"></div><div class="composition atelier" hidden><div class="plateaux-a-choisir"></div><div class="editeur-de-la-rencontre"></div></div><div class="combat" hidden></div><div class="impression atelier parchemin"></div><div class="dialogues atelier"></div>';
   const vue = racine.querySelector<HTMLElement>('.vue')!;
   const combat = racine.querySelector<HTMLElement>('.combat')!;
   const composition = racine.querySelector<HTMLElement>('.composition')!;
@@ -50,9 +51,35 @@ export function monterLAtelier(racine: HTMLElement) {
     for (const c of dialogues.querySelectorAll<HTMLInputElement>('[data-partiel]')) c.indeterminate = true;
   }
 
+  /** Chaque ouverture donne à la galerie un conteneur neuf avec son propre geste de désignation. */
+  function ouvrirLesPlateaux(): HTMLElement {
+    plateauxAChoisir.innerHTML = dialogue({ titre: 'Choisir un plateau', fermer: 'data-fermer-plateaux', corps: '' });
+    editeur.inert = true;
+    plateauxAChoisir.querySelector<HTMLButtonElement>('[data-fermer-plateaux]')!.focus();
+    return plateauxAChoisir.querySelector<HTMLElement>('.dialogue > .corps')!;
+  }
+  function fermerLesPlateaux(): void {
+    if (!plateauxAChoisir.firstChild) return;
+    plateauxAChoisir.replaceChildren();
+    editeur.inert = false;
+    editeur.querySelector<HTMLButtonElement>('[data-id="choisirUnPlateau"]')?.focus({ preventScroll: true });
+  }
+  plateauxAChoisir.addEventListener('click', (ev) => {
+    const cible = ev.target as HTMLElement;
+    if (cible.matches('.voile-du-dialogue') || cible.closest('[data-fermer-plateaux]')) {
+      ev.stopPropagation();
+      fermerLesPlateaux();
+    }
+  });
+  plateauxAChoisir.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape') return;
+    ev.stopPropagation();
+    fermerLesPlateaux();
+  });
+
   function composer(ouvrir: boolean): void {
     if (!ouvrir) editeur.replaceChildren();
-    plateauxAChoisir.replaceChildren();
+    fermerLesPlateaux();
     vue.hidden = ouvrir;
     composition.hidden = !ouvrir;
   }
@@ -163,7 +190,7 @@ export function monterLAtelier(racine: HTMLElement) {
   }
 
   return {
-    combat, editeur, plateauxAChoisir,
+    combat, editeur, ouvrirLesPlateaux, fermerLesPlateaux,
     brancher(g: Parameters<typeof brancherLesGestesDAtelier>[2]) { brancherLesGestesDAtelier(racine, editeur, g); },
     choisirUnFichier(action: 'importer' | 'convertir') { racine.querySelector<HTMLInputElement>(`[data-a="${action}"]`)!.click(); },
     montant(piece: string) { return vue.querySelector<HTMLInputElement>(`[data-a="bourse"][data-k="${CSS.escape(piece)}"]`)!.value; },
@@ -172,8 +199,6 @@ export function monterLAtelier(racine: HTMLElement) {
     },
     afficher, afficherLeDialogue, composer, rafraichir,
     copier, copierPourWord, imprimer, brancherImpression, annoncer, telecharger,
-    teteDeLaComposition(contenu: string) { composition.querySelector('.tete-de-la-composition')!.innerHTML = contenu; },
-    fermerLesPlateaux() { plateauxAChoisir.replaceChildren(); },
     masquerLaComposition(masquer: boolean) { composition.hidden = masquer; },
   };
 }

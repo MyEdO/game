@@ -44,3 +44,26 @@
 }
 .socle-compagnie.a-choisir { box-shadow: 0 0 0 2px var(--laiton), 0 0 22px var(--halo-vif); }
 .socle-compagnie.a-choisir > .ruban { font-size: 17px; }
+
+/* Les deux barres du gabarit d'édition laissent le centre du plateau au pointeur. */
+.edition .place-cadre > .edition-barre-d-outils > .fond { padding: 3px 55px 3px 6px; }
+.edition .edition-barre-d-outils .gestes { gap: 5px; }
+.edition .edition-barre-d-outils .plaque { height: 36px; min-height: 36px; }
+.edition .edition-barre-d-outils .plaque > div { font-size: 13px; letter-spacing: .3px; padding: 0 7px; }
+.edition .place-cadre > .edition-pied { padding-block: 4px; }
+.edition .place-cadre > .edition-pied > .fond { padding: 2px 9px; }
+.edition .edition-pied .glose { color: var(--parchemin); margin: 0; line-height: 21px; }
+.edition .edition-pied .glose.avertissement { color: var(--or); }
+.edition .edition-pied .gestes { gap: 0 10px; }
+.edition .edition-volets [data-element="choix"], .edition .edition-inspecteur [data-element="choix"] { margin-bottom: 10px; }
+.edition :is(.edition-volets, .edition-inspecteur) button.plaque { max-width: 100%; margin-bottom: 3px; height: auto; }
+.edition :is(.edition-volets, .edition-inspecteur) button.plaque > div { min-height: 24px; padding-block: 4px; white-space: normal; overflow-wrap: anywhere; }
+.edition .place-cadre .champ { min-width: 0; max-width: 100%; }
+.edition .place-cadre :is(input, textarea, select) { box-sizing: border-box; max-width: 100%; }
+@media (max-width: 899px) {
+  .edition .surface-de-l-ecran { bottom: 52%; }
+  .edition .ecran-plein.lieu { top: 48%; pointer-events: auto; background: var(--chene-nuit); overscroll-behavior: contain; }
+  .edition .place-cadre > .edition-barre-d-outils > .fond { padding-right: 6px; }
+  .edition .edition-barre-d-outils .plaque { max-width: 100%; height: auto; }
+  .edition .edition-barre-d-outils .plaque > div { white-space: normal; min-height: 32px; }
+}

@@ -194,7 +194,7 @@ export function monterLeGabarit<N extends keyof Gabarits>(
       return aPlaces ? [fenetreDuBas(esc(c.ruban), Object.fromEntries(Object.entries(c.places).map(([p, x]) => [p, placeDuGabarit(x, zone(x.zone), d)])), [])] : [];
     }
     const corps = c.zones.map((z) => dessinerLaZone(zone(z), d)).join('');
-    return corps ? [cadreA(CADRES[c.role], c.rangee ? `<div class="gestes">${corps}</div>` : defile(corps, { liste: true }), { ruban: esc(c.ruban), ...(c.fond ? { fond: c.fond } : {}) })] : [];
+    return corps ? [cadreA(CADRES[c.role], c.rangee ? `<div class="gestes">${corps}</div>` : defile(corps, { liste: true }), { ruban: esc(c.ruban), ...(nom === 'edition' ? { classe: `edition-${c.role}` } : {}), ...(c.fond ? { fond: c.fond } : {}) })] : [];
   });
   return ecran({
     nom: titre.map((e) => e.nom).join(' '),

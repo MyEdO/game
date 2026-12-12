@@ -2,7 +2,7 @@
    onglets à gauche et l'encadré collant à droite ; sous 900 px, une colonne, l'encadré sous son onglet. Le kit n'a ni
    tableau de profil, ni pièces de monnaie (`formatMoney` en texte, #4217), ni mise en page d'impression : le profil est
    une rangée de colonnes centrées, une pièce est un disque teint de son métal, l'impression ne montre que les encadrés
-   choisis ; la composition d'une rencontre, sa tête au-dessus du plateau de son éditeur, défilant. */
+   choisis ; la rencontre se compose dans le gabarit d'édition. */
 body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(--ivoire); }
 main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0px; max-width: 1280px; margin: 0 auto; padding: 18px 16px 40px; }
 .atelier-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
@@ -106,11 +106,13 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0
 .atelier .mes { margin-top: 30px; }
 .atelier .mes > .fond { padding-top: 30px; }
 .dialogues .une-rencontre + .une-rencontre { margin-top: 14px; }
-/* MyEdO/game#6549 : la composition d'une rencontre. */
-.composition { max-width: 1840px; margin: 0 auto; padding: 18px 16px 40px; }
-.composition[hidden] { display: none; }
-.composition .editeur-de-la-rencontre > [data-editeur="zones"] { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
-.composition .editeur-de-la-rencontre > .plateau { max-height: 75vh; overflow: auto; }
+/* La galerie reste au-dessus du plateau et de son écran de placement. MyEdO/game#6787 */
+.plateaux-a-choisir .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
+.plateaux-a-choisir .dialogue { width: min(1420px, 100%); }
+.plateaux-a-choisir .dialogue > .corps { overscroll-behavior: contain; }
+.plateaux-a-choisir .dialogue > .corps > .titre { display: none; }
+.plateaux-a-choisir .dialogue .projet-des-plateaux { margin-top: 26px; }
+.plateaux-a-choisir .plateau-de-projet { max-width: 100%; }
 .atelier .garde { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--filet-encre); }
 .atelier .garde > .gestes { gap: 6px; }
 .atelier .message { white-space: pre-line; }

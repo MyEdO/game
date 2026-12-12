@@ -34,6 +34,8 @@ export interface Plateau {
   terrain: TerrainEnVue;
   svg: string;
   cadrage: Boite;
+  /** Le point en cases continues, à la hauteur du plan en mètres. */
+  projete(x: number, y: number, hM: number): [number, number];
   centre(x: number, y: number, n: number, z: number): [number, number];
   /** Le centre de la case (x, y) d'un pion de `n` cases de côté, au plan du sol, sans hauteur : son rang de profondeur. */
   pied(x: number, y: number, n: number): [number, number];
@@ -876,7 +878,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     return ax >= x0 - 1 && ax <= x1 + 1 && ay >= y0 - 1 && ay <= y1 + 1 ? [point(ax, ay)[1] + cadreDuDessin(e.dessin.svg)[1] * echelleDuDecor(e.id)] : [];
   }));
   return {
-    terrain,
+    terrain, projete,
     svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${OMBRE}"><feComponentTransfer><feFuncR type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncG type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncB type="linear" slope="${PENTE_DE_L_OMBRE}"/></feComponentTransfer></filter>${motifs.defs()}${appareils.defs()}${voiles.defs()}${pans.join('')}${[...dessins.values()].join('')}</defs>${s}</svg>`,
     cadrage: { x: cadre[3][0] - TW / 2, y: dessus, largeur: cadre[1][0] - cadre[3][0] + TW, hauteur: cadre[2][1] + TH - dessus },
     centre: (x, y, n, z) => {

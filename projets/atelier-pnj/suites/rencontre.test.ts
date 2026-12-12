@@ -40,12 +40,12 @@ function composition(pnj: readonly PnjGarde[], rencontres: readonly RencontreGar
   return racine;
 }
 /** La tête de la composition ouverte. */
-const tete = (racine: HTMLElement) => racine.querySelector<HTMLElement>('.composition .tete-de-la-composition')!;
+const tete = (racine: HTMLElement) => racine.querySelector<HTMLElement>('.composition .hud')!;
 /** Les boutons « Jouer » et « Mesurer » de la composition, et la raison écrite dessous. */
 const lancement = (racine: HTMLElement) => [
-  tete(racine).querySelector<HTMLButtonElement>('button[data-a="jouer"]')!.disabled,
-  tete(racine).querySelector<HTMLButtonElement>('button[data-a="mesurer"]')!.disabled,
-  tete(racine).querySelector('.refus-de-lancer')?.textContent ?? null,
+  tete(racine).querySelector<HTMLButtonElement>('button[data-id="jouer"]')!.disabled,
+  tete(racine).querySelector<HTMLButtonElement>('button[data-id="mesurer"]')!.disabled,
+  tete(racine).querySelector('[data-id="refus-de-lancer"]')?.textContent ?? null,
 ];
 /** Les membres de la rencontre qu'on lance de la rencontre gardée `nom` : leur entité, leur libellé et leur camp. */
 function membres(nom: string): [string | undefined, string][] {
@@ -58,7 +58,7 @@ const boutonDeLEditeur = (racine: HTMLElement, id: string) => racine.querySelect
 /** Pose le PNJ à poser `nom` sur la case (x, y) du plateau de la composition, de dimensions `dims` : le PNJ choisi, puis
  *  la case appuyée, relâchée, cliquée. */
 function poser(racine: HTMLElement, nom: string, [x, y]: readonly [number, number], dims: { w: number; h: number }): void {
-  [...tete(racine).querySelectorAll<HTMLElement>('button[data-a="aPoser"]')].find((b) => b.textContent === nom)!.click();
+  [...tete(racine).querySelectorAll<HTMLElement>('button[data-id^="aPoser-"]')].find((b) => b.textContent === nom)!.click();
   const losange = racine.querySelector(`.editeur-de-la-rencontre .case[data-cle="${x},${y}"]`)!;
   pointer('pointerdown', losange, centre(x, y, dims));
   pointer('pointerup', losange, centre(x, y, dims), 0);
@@ -127,7 +127,8 @@ describe('la composition d’une rencontre', () => {
     expect([racine.querySelector<HTMLElement>('.vue')!.hidden, racine.querySelector<HTMLElement>('.composition')!.hidden]).toEqual([true, false]);
     expect(lancement(racine)).toEqual([true, true, 'Ajoutez au moins un PNJ à chaque camp pour lancer la rencontre.']);
 
-    presser(racine, 'choisirUnPlateau');
+    expect(tete(racine).querySelector('[data-id="outils"], [data-id="scenes"], [data-id="couches"], [data-id="tester"]')).toBeNull();
+    boutonDeLEditeur(racine, 'choisirUnPlateau').click();
     await vi.waitFor(() => expect(racine.querySelector('.plateaux-a-choisir [data-designer]')).not.toBeNull());
     racine.querySelector<HTMLElement>('.plateaux-a-choisir [data-scene="plateau-de-l-atelier"] [data-designer]')!.click();
     expect(rencontresGardees().map((r) => [r.scene.id, r.combat])).toEqual([['plateau-de-l-atelier', null]]);
@@ -138,7 +139,7 @@ describe('la composition d’une rencontre', () => {
     expect(combat, 'la première pose crée la rencontre qu’on lance').not.toBeNull();
     expect(combat).not.toBe('rencontre');
     expect(membres('Embuscade')).toEqual([['Carrière de test', 'ennemi']]);
-    expect(tete(racine).querySelector('[data-a="choisirUnPlateau"]'), 'le plateau ne se change plus').toBeNull();
+    expect(tete(racine).querySelector('[data-id="choisirUnPlateau"]'), 'le plateau ne se change plus').toBeNull();
     expect(lancement(racine)).toEqual([true, true, 'Ajoutez au moins un PNJ aux alliés pour lancer la rencontre.']);
 
     cliquer(boutonDeLEditeur(racine, `rencontre/${combat}/allie`));
@@ -146,14 +147,14 @@ describe('la composition d’une rencontre', () => {
     expect(membres('Embuscade')).toEqual([['Carrière de test', 'allie'], ['Profil de test', 'ennemi']]);
     expect(lancement(racine)).toEqual([false, false, null]);
 
-    tete(racine).querySelector<HTMLElement>('button[data-a="jouer"]')!.click();
+    tete(racine).querySelector<HTMLElement>('button[data-id="jouer"]')!.click();
     vi.runAllTimers();
     const ecran = racine.querySelector<HTMLElement>('.combat')!;
     expect([combatOuvert(), racine.querySelector<HTMLElement>('.composition')!.hidden]).toEqual([true, true]);
     expect([ecran.querySelectorAll('.plateau .pion.camp-heros').length, ecran.querySelectorAll('.plateau .pion.camp-ennemi').length]).toEqual([1, 1]);
     jouerAuClic(ecran, () => !combatOuvert());
     expect([combatOuvert(), racine.querySelector<HTMLElement>('.composition')!.hidden]).toEqual([false, false]);
-    const bilan = tete(racine).querySelector('.bilan')?.textContent ?? '';
+    const bilan = tete(racine).querySelector('[data-id="bilan"]')?.textContent ?? '';
     expect(bilan, bilan).toMatch(/^Le camp allié (l’emporte|est vaincu)\. Survivants alliés : .+\. Survivants ennemis : .+\.$/);
   }, 120_000);
 
@@ -173,11 +174,14 @@ describe('la composition d’une rencontre', () => {
     expect(membres('Duel'), 'la copie retirée reste hors de la rencontre').toEqual([['Carrière de test', 'allie'], ['Profil de test', 'ennemi']]);
 
     const vide = composition([range(STATBLOC, 'Vide')], [rencontreComposee('Vide', [])], 'Vide');
-    presser(vide, 'choisirUnPlateau');
+    boutonDeLEditeur(vide, 'choisirUnPlateau').click();
     await vi.waitFor(() => expect(vide.querySelector('.plateaux-a-choisir [data-designer]')).not.toBeNull());
     vide.querySelector<HTMLElement>('.plateaux-a-choisir [data-designer]')!.click();
-    presser(vide, 'areneVide');
+    boutonDeLEditeur(vide, 'areneVide').click();
     expect(rencontresGardees().map((r) => [r.scene.id, r.combat])).toEqual([['arene', RENCONTRE_DE_L_ARENE]]);
+    tete(vide).querySelector<HTMLButtonElement>('[data-a="fermer-panneau"]')!.click();
+    expect(vide.querySelector('.editeur-de-la-rencontre')!.childElementCount).toBe(0);
+    expect(vide.querySelector<HTMLElement>('.vue')!.hidden).toBe(false);
   });
 
   it('« Jouer » et « Mesurer » sont fermés, leur raison écrite dessous, tant qu’un camp de la rencontre qu’on lance est vide', () => {
@@ -191,10 +195,8 @@ describe('la composition d’une rencontre', () => {
  *  aussi les ennemis à la main » si `ennemisALaMain`, puis presse son « Jouer » ; rend l'écran de combat. */
 function jouerLeDuel(adversaire: SceneEntity, ennemisALaMain = false): HTMLElement {
   const racine = composition([], [rencontreComposee('Duel', [[CARRIERE, 'allie'], [adversaire, 'ennemi']])], 'Duel');
-  const coche = tete(racine).querySelector<HTMLInputElement>('input[data-a="ennemisALaMain"]')!;
-  coche.checked = ennemisALaMain;
-  coche.dispatchEvent(new Event('change', { bubbles: true }));
-  tete(racine).querySelector<HTMLElement>('button[data-a="jouer"]')!.click();
+  if (ennemisALaMain) boutonDeLEditeur(racine, 'ennemisALaMain').click();
+  tete(racine).querySelector<HTMLElement>('button[data-id="jouer"]')!.click();
   return racine.querySelector<HTMLElement>('.combat')!;
 }
 
@@ -262,9 +264,9 @@ describe('« Mesurer » joue la rencontre N fois sans l’ouvrir et en écrit le
 
   it('en cadence automatique quelle que soit la préférence : N issues, et par camp ses N fois engagés, hors de combat et morts (#6546)', () => {
     const racine = composition([], [rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi'], [{ ...PROFIL, id: 'pnj-profil-2' }, 'ennemi']])], 'Duel');
-    tete(racine).querySelector<HTMLElement>('button[data-a="mesurer"]')!.click();
+    tete(racine).querySelector<HTMLElement>('button[data-id="mesurer"]')!.click();
     expect(combatOuvert()).toBe(false);
-    const bilan = tete(racine).querySelector('.bilan')?.textContent ?? '';
+    const bilan = tete(racine).querySelector('[data-id="bilan"]')?.textContent ?? '';
     const [, combats, victoires, defaites, impasses] = bilan.match(/^Sur (\d+) combats : (\d+) victoires? alliées?, (\d+) défaites?, (\d+) impasses?\./) ?? [];
     expect(bilan, bilan).toMatch(/Alliés : \d+ hors de combat et \d+ morts? sur 10 engagés\. Ennemis : \d+ hors de combat et \d+ morts? sur 20 engagés\.$/);
     expect([Number(combats), Number(victoires) + Number(defaites) + Number(impasses), Number(impasses)], bilan).toEqual([10, 10, 0]);

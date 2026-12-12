@@ -53,7 +53,7 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
     g.consulter(categorie, id);
   };
   editeur.addEventListener('click', (ev) => {
-    if ((ev.target as Element).closest('.editeur-de-la-rencontre > .plateau')) g.poser();
+    if ((ev.target as Element).closest('.editeur-de-la-rencontre .plateau')) g.poser();
   });
   racine.addEventListener('click', (ev) => {
     if (combatOuvert()) return;

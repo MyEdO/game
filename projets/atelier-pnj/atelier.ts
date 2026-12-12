@@ -1305,9 +1305,9 @@ export type { IssueDuCombat } from '../../src/hote/combat';
 export { texteDeLEtat } from '../../src/hote/journal';
 
 /** La session d'édition de la scène `scene` de la rencontre `nom`, son projet d'une scène sans narratif
- *  (`documentDeProjet`), sous le catalogue de l'atelier. MyEdO/game#6549 */
+ *  (`documentDeProjet`), réservée au placement des personnages. MyEdO/game#6549, #6787 */
 export const editionDeLaRencontre = (nom: string, scene: Scene): SessionDEdition =>
-  ouvrirLEdition(documentDeProjet({ type: 'projet', id: 'atelier-des-pnj', label: nom, versionContenu: 1, maison: 'Rencontre de l’Atelier des PNJ' }, [scene], { narratif: NARRATIF }), { duDepot: false }, catalogue());
+  ouvrirLEdition(documentDeProjet({ type: 'projet', id: 'atelier-des-pnj', label: nom, versionContenu: 1, maison: 'Rencontre de l’Atelier des PNJ' }, [scene], { narratif: NARRATIF }), { duDepot: false, placementDePersonnages: true }, catalogue());
 
 /** Ouvre sur les `entrees` la rencontre `combat` de la scène `scene`, sans héros : ses membres alliés du camp du groupe.
  *  MyEdO/game#6549 */
