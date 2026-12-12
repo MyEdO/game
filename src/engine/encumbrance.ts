@@ -19,6 +19,7 @@
 import { Combatant } from './types';
 import { maxEncumbrance, totalEncumbrance } from './items';
 import { conditionGating } from './conditions';
+import { piedsIndisponibles } from './jambes';
 import { traumaMovementHalved, passiveMoveMod, prosthesisMoveRestore } from './trauma';
 import { offTerrainMoveCap } from './ops';
 import { flyMeters } from './traits/dispatch';
@@ -87,7 +88,9 @@ export function effectiveMovement(c: Combatant, cat: Catalogue = catalogueDuProc
   // Déchirure/Fracture). Un seul halving (pas de cumul inventé). Fausse jambe PORTÉE mais pas encore
   // entraînée au Mouvement (100 PX, LDB 73 l.23) : +1 PM ignoré POST-halving (`prosthesisMoveRestore`) —
   // 0 hors ce cas précis (pas de trauma de jambe concerné, ou ÷2 déjà levé par l'entraînement).
-  const mouvement = (part === 0.5 || traumaMovementHalved(c, cat)) ? Math.floor(base / 2) + prosthesisMoveRestore(c) : base;
+  const pieds = piedsIndisponibles(c, 'movement');
+  const mouvement = pieds ? (pieds >= 2 ? Math.min(base, 1) : Math.ceil(base / 2))
+    : (part === 0.5 || traumaMovementHalved(c, cat)) ? Math.floor(base / 2) + prosthesisMoveRestore(c) : base;
   // CRB 037 l.65 : boire lève le plafond, une immobilisation prime toujours.
   return c.thirst?.joursAvantMort != null && coeurDeLaPartie(cat) === '5e' ? Math.min(mouvement, 1) : mouvement;
 }

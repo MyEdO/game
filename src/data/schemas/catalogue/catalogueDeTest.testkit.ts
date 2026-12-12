@@ -44,7 +44,7 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Tests', kind: 'param', default: 5, min: 0, max: 10 },
   { type: 'reglesOptionnelles', id: 'combat-aa-blessures', label: 'Blessures & Critiques (Aux Armes)', ref: 'AA 07 l.1-185',
     group: 'Combat', kind: 'mode', default: 'ldb', options: ['ldb', 'aa'] },
-  { type: 'reglesOptionnelles', id: 'combat-deviation-critique', label: 'Déviation Critique', ref: 'LDB 63 l.30',
+  { type: 'reglesOptionnelles', id: 'combat-deviation-critique', coeur: '4e', label: 'Déviation Critique', ref: 'LDB 63 l.30',
     group: 'Combat', kind: 'flag', default: true },
   { type: 'reglesOptionnelles', id: 'combat-mort-subite', label: 'Mort Subite', ref: 'LDB 18 l.46 / AA 07 l.65',
     group: 'Combat', kind: 'mode', default: 'figurants', options: ['figurants', 'tous', 'off'] },

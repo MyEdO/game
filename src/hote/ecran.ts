@@ -1615,6 +1615,9 @@ function progressionDeLaFiche(etat: Jeu, id: string): Element[] {
       entiteDOffre(`competence/${refKey(o.ref.id, o.ref.spec)}`, o.label, { cle: 'augmentations', valeur: o.points }, o.cout, o, acheter))),
     ...groupe('talents', t('ecran.statbloc.talents'), offresDeTalent(vue).map((o) =>
       entiteDOffre(`talent/${refKey(o.ref.id, o.ref.spec)}`, o.label, { cle: 'pris', valeur: o.possede }, o.cout, o, acheter))),
+    ...groupe('reeducation', t('ecran.progression.reeducation'), vue.mainSecondaire ? [
+      entiteDOffre('main-secondaire', t('ecran.progression.mainSecondaire', { rang: vue.mainSecondaire.rang }), null, vue.mainSecondaire.cout, vue.mainSecondaire, acheter),
+    ] : []),
     ...groupe('niveau', t('ecran.progression.niveau'), suivant ? [entiteDOffre('niveau', suivant.label, null, suivant.cost, suivant, t('ecran.progression.passer'))] : []),
   ];
 }

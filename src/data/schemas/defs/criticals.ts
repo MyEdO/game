@@ -1,11 +1,13 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-/** LDB 18 ; AA 07 ; LDB 18 l.53 ; AA 07 l.40 ; AA 07 l.79. */
+/** LDB 18 l.53 ; AA 07 l.40+79 ; CRB 038 l.100-198. */
 import { z } from 'zod';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
 import { suiteDesEntrees } from '../grammaire/cle-d-espace';
 import {
   cibleEtendueSchema,
+  ecartsDeCouverture,
   enumNomme,
   hitLocationSchema,
   maisonSchema,
@@ -21,34 +23,48 @@ import { SANS_CONVALESCENCE } from '../grammaire/sousListes';
 export const critTableSchema = enumNomme({ tete: 'Tête', bras: 'Bras', corps: 'Corps', jambe: 'Jambe' });
 
 export const file = 'criticals.json';
-// Un FICHIER, 8 DOCUMENTS-tables : famille `entite` + charge `options.rangee` (patron `miscast.ts`).
+// Un FICHIER, DOCUMENTS-tables : famille `entite` + charge `options.rangee` (patron `miscast.ts`).
 export const famille = 'entite';
 
-/** Le nœud de jet des Blessures critiques : `difficulty` RESSERRÉE (39/39 la portent, aucune n'est
+/** Le nœud de jet des Blessures critiques : `difficulty` RESSERRÉE (aucune n'est
  *  une épreuve sans Difficulté). Partagé par la rangée et par l'escalade `onNextCritWhileCondition`. */
 const noeudCritique = noeudTest(flowSchema, { difficulteRequise: true });
 
 
 export const critEscalationSchema = nommerChamps(z.strictObject({
 
-  perRound: nommerChamps(z.strictObject({ versTraumaId: idDe('trauma', SANS_CONVALESCENCE), unites: z.number().optional() }), { versTraumaId: { label: 'séquelle résultante' }, unites: { label: 'unités' } }).optional(),
+  perRound: nommerChamps(z.strictObject({
+    versTraumaId: idDe('trauma', SANS_CONVALESCENCE), unites: z.number().optional(),
+    aPartirDuRoundSuivant: z.literal(true).optional(), testAuCumul: noeudCritique.optional(),
+  }), {
+    versTraumaId: { label: 'séquelle résultante' }, unites: { label: 'unités' },
+    aPartirDuRoundSuivant: { label: 'à partir du Round suivant' }, testAuCumul: { label: 'Test au franchissement du seuil' },
+  }).optional(),
   apresDelai: nommerChamps(z.strictObject({ jours: formulaSchema, versTraumaId: idDe('trauma', SANS_CONVALESCENCE) }), { jours: { label: 'jours' }, versTraumaId: { label: 'séquelle résultante' } }).optional(),
 
   medicalAidGate: nommerChamps(z
     .strictObject({
       label: z.string(),
       disable: passifsDe(),
+      membreInutilisable: z.literal('jambe').optional(),
       ...cibleEtendueSchema.shape,
+      sansAidePrealable: z.literal(true).optional(),
       recoveryPenalty: executeesDe(),
     }), {
     label: { label: 'libellé' },
     disable: { label: 'désactivation' },
+    membreInutilisable: { label: 'membre inutilisable' },
     ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
+    sansAidePrealable: { label: 'réduction possible sans aide préalable' },
     recoveryPenalty: { label: 'pénalité de récupération' },
   })
     .optional(),
   // LDB 18 l.101/118/143/145/148/175 ; AA 07 l.119/147/149/152/175.
-  bleedOnReinjury: nommerChamps(z.strictObject({ amount: z.number(), label: z.string() }), { amount: { label: 'quantité' }, label: { label: 'libellé' } }).optional(),
+  // CRB 038 l.163+166+169+190
+  bleedOnReinjury: nommerChamps(z.strictObject({
+    amount: z.number(), label: z.string(),
+    sur: enumNomme({ blessures: 'Blessures', degats: 'Dégâts avant absorption' }).optional(),
+  }), { amount: { label: 'quantité' }, label: { label: 'libellé' }, sur: { label: 'réouverture sur' } }).optional(),
   // LDB 18 l.71 ; AA 07 l.96.
   onRepeat: nommerChamps(z
     .strictObject({
@@ -82,10 +98,13 @@ export const critEscalationSchema = nommerChamps(z.strictObject({
   onHealGrant: { label: 'octroi après guérison' },
 });
 
-const rangeeAPlat = z.strictObject({
+/** LDB 18, AA 07 et CRB 038 l.100-198. La rangée adresse sa prose ou porte le texte historique. */
+export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...plageOuverteSchema.shape,
   id: z.string(),
   label: z.string(),
+  // CRB 038 l.160
+  membreAleatoire: z.literal('bras').optional(),
   ops: executeesDe().optional(),
   test: noeudCritique.optional(),
   lethal: z.boolean().optional(),
@@ -101,19 +120,12 @@ const rangeeAPlat = z.strictObject({
   escalation: critEscalationSchema.optional(),
   // Note MAISON (#195) : trace éditable d'une valeur mécanique absente littéralement du texte RAW (règle stricte 7).
   maison: maisonSchema.optional(),
-  desc: z.string(),
   source: sourceRefSchema,
-});
-type RangeeAPlat = z.output<typeof rangeeAPlat>;
-
-/** Une Blessure critique, à sa bande du dé : seule sa borne HAUTE s'ouvre (AA 07 l.105, l.131, l.157, l.183). */
-export const rangee = nommerChamps(rangeeAPlat.refine((r): r is RangeeAPlat & { min: number } => r.min !== null, {
-  path: ['min'],
-  error: 'borne basse requise : seule la borne haute d’une table de Critiques s’ouvre.',
-}), {
+}), { type: 'criticals', exigeProse: true }), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
+  membreAleatoire: { label: 'Membre tiré pour les effets immédiats' },
   ops: { label: 'opérations' },
   test: { label: 'Test' },
   lethal: { label: 'mortel' },
@@ -121,27 +133,34 @@ export const rangee = nommerChamps(rangeeAPlat.refine((r): r is RangeeAPlat & { 
   traumas: { label: 'séquelles' },
   escalation: { label: 'aggravation' },
   maison: { label: 'arbitrage maison' },
-  desc: { label: 'texte' },
+  ...META_PROSE,
   source: { label: 'source' },
 });
 
-/** Catégorie Codex de chaque document-table → son id, dans l'ordre de la donnée (LDB puis Aux Armes). */
+/** Catégorie Codex de chaque document-table → son id, dans l'ordre de la donnée (LDB, Aux Armes puis CRB). */
 const CATEGORIES = {
   criticalsTete: 'criticals-ldb-tete', criticalsBras: 'criticals-ldb-bras', criticalsCorps: 'criticals-ldb-corps', criticalsJambe: 'criticals-ldb-jambe',
   aaCriticalsTete: 'criticals-aa-tete', aaCriticalsBras: 'criticals-aa-bras', aaCriticalsCorps: 'criticals-aa-corps', aaCriticalsJambe: 'criticals-aa-jambe',
+  crbCriticalsTete: 'criticals-crb-tete', crbCriticalsBras: 'criticals-crb-bras', crbCriticalsCorps: 'criticals-crb-corps', crbCriticalsJambe: 'criticals-crb-jambe',
 } as const;
+
+const jeux = enumNomme({ ldb: 'Livre de base 4e', aa: 'Aux Armes', crb: 'Livre de base 5e' });
+type Table = Omit<TableTiree, 'entries'> & { jeu: z.output<typeof jeux>; entries: readonly z.output<typeof rangee>[] };
+
+// LDB 18 l.83+126+153+183 ; AA 07 l.105+131+157+183 ; CRB 038 l.123+148+173+198.
+const verifierLePlafond = couvertureDeclareeDuDe<Table>(file, (table) => table.jeu === 'ldb' ? 'fermee' : 'ouverte', 'borne-haute');
 
 const doc = document(
   'criticals',
   famille,
   {
-    /** LDB 18 ; AA 07. */
-    jeu: z.enum(['ldb', 'aa']),
+    /** LDB 18 ; AA 07 ; CRB 038. */
+    jeu: jeux,
     /** LDB 76 l.21. */
     localisation: critTableSchema,
   },
   {
-    jeu: { label: 'Système de règles', hint: 'ldb = Traumatisme (LDB 18) ; aa = approche alternative (AA 07)' },
+    jeu: { label: 'Système de règles', hint: 'ldb = Traumatisme (LDB 18) ; aa = approche alternative (AA 07) ; crb = Livre de base 5e (CRB 038)' },
     localisation: { label: 'Localisation', hint: 'Famille de Localisation couverte par ce tableau' },
   },
   {
@@ -151,14 +170,28 @@ const doc = document(
       },
     },
   },
-  // LDB 18 l.53 ; AA 07 l.32.
+  // LDB 18 l.53 ; AA 07 l.32 ; CRB 038 l.45.
   {
     rangee,
     deDeTirage: true,
-    // LDB 18 l.83, l.126, l.153, l.183 ; AA 07 l.105, l.131, l.157, l.183.
-    affinerEntree: couvertureDeclareeDuDe<TableTiree & { jeu: 'aa' | 'ldb' }>(
-      file, (table) => table.jeu === 'aa' ? 'ouverte' : 'fermee', 'borne-haute',
-    ),
+    // CRB 038 l.104-123+129-148+154-173+179-198. « or less » et « or more » ouvrent les deux bouts.
+    affinerEntree: (entree) => verifierLePlafond(entree).superRefine((v, ctx) => {
+      const table = v as Table;
+      if (table.jeu === 'crb') {
+        const ecarts = ecartsDeCouverture(table.entries, 'ouverte', 'ouverte', (r) => `la rangée « ${r.id} »`);
+        for (const message of ecarts) ctx.addIssue({ code: 'custom', path: ['entries'], message });
+      }
+      table.entries.forEach((r, i) => {
+        if (table.jeu !== 'crb') {
+          if (r.min === null) ctx.addIssue({ code: 'custom', path: ['entries', i, 'min'], message: 'borne basse requise au Livre de base 4e et dans Aux Armes.' });
+          return;
+        }
+        const fragments = r.descRef?.parts;
+        if (fragments?.length !== 1 || fragments[0].kind !== 'cellule') {
+          ctx.addIssue({ code: 'custom', path: ['entries', i, 'descRef'], message: 'le texte de la Blessure critique doit adresser une cellule de la table.' });
+        }
+      });
+    }),
     // (`jeu`, `localisation`) est l'identité de recherche d'un document (`critiqueDoc`, `src/data/criticals.ts`) :
     // un couple, un document.
     affinerDataset: (dataset) =>

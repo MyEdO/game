@@ -61,6 +61,66 @@ function jete(roll: number, success: boolean, sl: number) {
 describe('Hémorragie et Bandage en régime CRB (038 l.23 et 042 l.57, 100 l.44)', () => {
   beforeEach(() => banc.recomposer(catalogueDuJeu5e()));
 
+  it('le matériel du patient suffit en combat, le Bandage d’un tiers reste inaccessible', () => {
+    const doc = hero({ id: 'doc', skills: GUERISON });
+    const al = hero({ id: 'al', items: [bandage('b1')], pos: { x: 2, y: 1 } });
+    combat([doc, al, hero({ id: 'tiers', items: [bandage('b2')], pos: { x: 6, y: 1 } })]);
+    const g = banc.getState;
+    g().ouvrirLaGuerison('al');
+    expect(g().pendingHeal).toMatchObject({ mode: 'blessures', difficulty: 'intermediaire', bandagesDe: null });
+    g().jetRegler('soins', 'bandages', 'tiers');
+    expect(g().pendingHeal?.bandagesDe).toBeNull();
+    jete(12, true, 1);
+    g().jetValider('soins');
+    expect(enCombat('al').wounds.current).toBe(12);
+    expect(enCombat('al').items).toHaveLength(1);
+  });
+
+  it('les fournitures du groupe ne donnent accès au soin qu’à l’infirmerie', () => {
+    const doc = hero({ id: 'doc', skills: GUERISON });
+    const al = hero({ id: 'al', pos: { x: 2, y: 1 } });
+    const tiers = hero({ id: 'tiers', pos: { x: 6, y: 1 }, items: [bandage('b1')] });
+    combat([doc, al, tiers]);
+    const g = banc.getState;
+    g().ouvrirLaGuerison('al');
+    expect(g().pendingHeal).toBeNull();
+    banc.setState({ mode: 'exploration', battle: null, party: [doc, al, tiers], medic: null });
+    g().ouvrirLeMedecin('al');
+    expect(g().pendingHeal).toMatchObject({ healerId: 'doc', mode: 'blessures', bandagesDe: null });
+    jete(12, true, 1);
+    g().jetValider('soins');
+    expect(g().party.find((c) => c.id === 'tiers')?.items).toHaveLength(1);
+  });
+
+  it('un soin professionnel est fourni en matériel même si tout le groupe est démuni', () => {
+    const al = hero({ id: 'al' });
+    banc.setState({ mode: 'exploration', battle: null, party: [al], pendingHeal: null,
+      medic: { patientId: 'al', npc: { id: 'barbier', label: fixtureText('Barbier'),
+        skill: { id: 'guerison', value: 50 }, intBonus: 3, acts: [{ act: 'blessures' }] } } });
+    const g = banc.getState;
+    expect(g().pendingHeal?.healerId).toBe('barbier');
+    expect(FLOWS.soins.fermetures(g).lancer).toBeNull();
+    jete(12, true, 1);
+    g().jetValider('soins');
+    expect(g().party[0].wounds.current).toBe(12);
+  });
+
+  it('le matériel conditionne le premier jet mais pas la reprise d’une ancienne issue', () => {
+    const doc = hero({ id: 'doc', skills: GUERISON, items: [bandage('b1')] });
+    const al = hero({ id: 'al', pos: { x: 2, y: 1 } });
+    combat([doc, al]);
+    const g = banc.getState;
+    g().ouvrirLaGuerison('al');
+    const ph = garanti(g().pendingHeal, 'al', 'soin');
+    combat([{ ...doc, items: [] }, al]);
+    banc.setState({ pendingHeal: ph });
+    expect(FLOWS.soins.fermetures(g)).toMatchObject({ lancer: 'nonOffert', valider: 'nonOffert' });
+    banc.setState({ pendingHeal: { ...ph, roll: 12, success: verdictFixe(true), sl: drFixe(1) } });
+    expect(FLOWS.soins.fermetures(g).valider).toBeNull();
+    g().jetValider('soins');
+    expect(enCombat('al').wounds.current).toBe(12);
+  });
+
   const patient = () => hero({ id: 'al', label: 'Al', conditions: [{ id: 'hemorragique', value: 8 }], pos: { x: 2, y: 1 } });
 
   it.each([

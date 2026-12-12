@@ -1,0 +1,106 @@
+/** CRB 038 l.218-246+254-302. La fiche du banc porte des séquelles de test.
+ * Le d100 passe par le même modulateur que celui de la table. */
+import { expect, it } from 'vitest';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { poserEtatAAuteur } from '../engine/conditions';
+import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { avecSequelles, tickTraumaRecovery, treatTrauma, type SequelleNeuve } from '../engine/trauma';
+import { verdictNaturel, cibleDe, cibleDuTest, jeterLeDe, type CeQueTeste } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
+import { atteinteDuSens, cibleSansVue, drDePrise } from '../engine/sequellesDuTest';
+import type { HitLocation, Weapon } from '../engine/types';
+
+const cat = catalogueAvec({
+  'etats.json': [{ id: 'salissure-du-test', type: 'etats', label: 'Salissure', nonCumulable: true, marqueCouleur: '#6a6a90',
+    desavantageAuTestBrut: 'sociabilite', source: { book: 'livre-de-base', page: 1 } }],
+}, JEU_DE_TEST_5E.composition);
+const perception = entreeDe('skills', 'perception', cat);
+const policy = getTestPolicy(cat);
+const cible = cibleDuTest(50, 'intermediaire', 0, policy);
+const lesion = (traumaId: string, location: HitLocation = 'tete', complement: Partial<SequelleNeuve> = {}): SequelleNeuve =>
+  ({ traumaId, location, crb: true, atteinte: entreeDe('traumas', traumaId, cat)?.effetCrb?.atteinte, label: 'Séquelle témoin', ...complement });
+
+function bancDe(...traumas: SequelleNeuve[]) {
+  const h = combattantDeTest({ id: 'temoin', kind: 'heros', traumas: avecSequelles([], traumas) });
+  const banc = ouvrirLeBanc({ catalogue: cat });
+  banc.setState({ battle: null, party: [h] });
+  const jet = (teste: CeQueTeste, de = 42, seuil = cible) => jeterLeDe({ porteur: h.id, teste }, de, seuil, undefined, policy, cat);
+  return { h, jet };
+}
+
+it('la déchirure majeure passe à la mi-durée de tous les Tests à ceux de la jambe', () => {
+  const { h, jet } = bancDe(lesion('muscle', 'jambeG', { kind: 'dechirure', severity: 'majeur', recoveryTotal: 52, recoveryDays: 52 }));
+  const mental = { characteristic: 'intelligence' } as const;
+  const mouvement = { skill: { id: 'athletisme' } } as const;
+  const sansTest = () => { throw new Error('Résistance imprévue'); };
+  treatTrauma(h, 6, true, cat);
+  tickTraumaRecovery(h, 25, sansTest, cat);
+  expect([jet(mental).sl, jet(mouvement).sl]).toEqual([-1, -1]);
+  tickTraumaRecovery(h, 1, sansTest, cat);
+  const premier = jet(mouvement);
+  expect([jet(mental).sl, premier.sl]).toEqual([1, 0]);
+  expect([premier.drDAvantage, premier.drDeSequelle]).toEqual([undefined, -1]);
+  expect(jet(mouvement, 42, cibleDe(premier)).sl).toBe(0);
+  tickTraumaRecovery(h, 26, sansTest, cat);
+  expect(jet(mouvement).sl).toBe(1);
+});
+
+it('une fracture du torse inverse le dé de Force et d’Agilité, aucune autre Caractéristique', () => {
+  const { jet } = bancDe(lesion('os', 'corps', { kind: 'fracture' }));
+  expect([jet({ characteristic: 'force' }, 16).roll, jet({ characteristic: 'agilite' }, 16).roll,
+    jet({ characteristic: 'intelligence' }, 16).roll]).toEqual([61, 61, 16]);
+});
+
+it('le DR de Langue distingue une fracture au crâne d’une séquelle mal ressoudée', () => {
+  const { jet } = bancDe(lesion('os', 'tete', { kind: 'fracture' }), lesion('mal', 'tete', { fractureMalRessoudee: 'mineur' }));
+  expect(jet({ skill: { id: 'langue' } }).sl).toBe(-3);
+});
+
+it('la perte de la langue empêche même une réussite automatique en Langue parlée', () => {
+  const { jet } = bancDe(lesion('langue-amputee'));
+  const echec = jet({ skill: { id: 'langue' } }, 1);
+  expect(echec.success).toBe(false);
+  expect(verdictNaturel(echec, policy)).toBe(false);
+  expect(verdictNaturel({ ...echec, echecImpose: undefined }, policy)).toBe(true);
+  expect(jet({ skill: { id: 'signes-secrets' } }, 1).success).toBe(true);
+});
+
+it('les deux oreilles, les deux yeux et le nez portent chacun sur leur sens', () => {
+  const { h, jet } = bancDe(lesion('oeil-perdu', 'tete', { count: 2 }), lesion('nez-ampute'), lesion('oreille-perdue'), lesion('surdite'));
+  expect(atteinteDuSens(h, perception, 'ouie')).toHaveLength(0);
+  expect(atteinteDuSens(h, perception, 'vue')).toHaveLength(1);
+  expect(atteinteDuSens(h, perception, 'odorat')).toHaveLength(1);
+  expect(cibleSansVue(h)[0].sens).toBe('avantage');
+  expect(jet({ skill: { id: 'esquive' } }, 16).roll).toBe(61);
+  h.traumas = avecSequelles([], [lesion('oreille-perdue', 'tete', { count: 2 })]);
+  expect(atteinteDuSens(h, perception, 'ouie')).toHaveLength(1);
+  expect(atteinteDuSens(h, perception, 'vue')).toHaveLength(0);
+});
+
+it('le nez l’emporte sur le bonus de cicatrice, sans double compte', () => {
+  const { jet } = bancDe(lesion('nez-ampute'), lesion('cicatrice-spectaculaire'));
+  expect([jet({ skill: { id: 'intimidation' } }).sl, jet({ skill: { id: 'charme' } }).sl]).toEqual([3, -1]);
+});
+
+it('les doigts ne grèvent que la prise qui les sollicite', () => {
+  const { h } = bancDe(lesion('doigt-ampute', 'brasG', { count: 2 }));
+  const arme: Weapon = { label: 'Témoin', type: 'melee', qualities: [], damage: { plusBF: true, flat: 1 } };
+  expect(drDePrise(h, arme)).toEqual([]);
+  expect(drDePrise(h, { ...arme, hand: 'secondaire' }).map((l) => l.dr)).toEqual([-2]);
+  expect(drDePrise(h, { ...arme, hands: 2 }).map((l) => l.dr)).toEqual([-2]);
+});
+
+it('cumule les causes une seule fois, la salissure ne grève que la Sociabilité brute', () => {
+  const { h, jet } = bancDe(lesion('os', 'corps', { kind: 'fracture' }), lesion('nez-ampute'));
+  h.thirst = { days: 2, tests: 1, failures: 1 };
+  h.hunger = { days: 2, tests: 1, failures: 1 };
+  poserEtatAAuteur(h, 'salissure-du-test', 1, null, {}, undefined, cat);
+  const social = jet({ characteristic: 'sociabilite' }, 16);
+  const charme = jet({ skill: { id: 'charme' } }, 16);
+  const force = jet({ characteristic: 'force' }, 16);
+  expect([social.soldeDAvantage, social.roll, social.sl]).toEqual([-2, 61, -2]);
+  expect([charme.soldeDAvantage, charme.roll, charme.sl]).toEqual([-1, 61, -3]);
+  expect([force.soldeDAvantage, force.roll, force.sl]).toEqual([-2, 61, -2]);
+});

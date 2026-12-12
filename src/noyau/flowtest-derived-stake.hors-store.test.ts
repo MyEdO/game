@@ -66,9 +66,9 @@ const evenementsMaritimes = catalogueNaval['sea-events.json'];
  * POURQUOI cette seconde porte, nommée : `KIND_PAR_FICHIER` est une table 1:1 `fichier →
  * EffectSourceKind → UNE catégorie Codex`, et elle rattache le nœud à l'entrée de TÊTE du document.
  * Une rangée de Critique ne tient dans NI l'un NI l'autre : son foyer est la LIGNE (`nez-casse`), pas le
- * document-table (`criticals-ldb-tete`), et cette ligne vit dans l'une des 8 catégories que la porte (b)
+ * document-table (`criticals-ldb-tete`), et cette ligne vit dans l'une des 12 catégories que la porte (b)
  * `entryCategory` choisit AU TIRAGE (`data/index.ts`, `STAKE_ENTRY_POOLS` : `criticalsTete`…
- * `aaCriticalsJambe`). Le producteur est donc le seul à pouvoir la nommer — exactement comme
+ * `crbCriticalsJambe`). Le producteur est donc le seul à pouvoir la nommer — exactement comme
  * `miscast.mkTest`, dont le nœud n'existe pas non plus en donnée.
  *
  * Chaque entrée rend, pour CHAQUE nœud `test` du fichier, l'enjeu que la production pose réellement.
@@ -137,8 +137,9 @@ const LOC_PAR_TABLE: Record<string, HitLocation> = { tete: 'tete', bras: 'brasD'
 /**
  * Les enjeux RÉELLEMENT posés par `resolveCritique` sur les nœuds `test` de `criticals.json` : ceux de
  * la rangée et de son/ses Test(s) d'Amputation (dé FORCÉ sur son propre `min` → c'est bien SA ligne qui
- * sort), celui du nœud ARMÉ sur le marqueur d'amputation DIFFÉRÉE (`Trauma.pendingAmputation`), et celui
- * du nœud d'escalade armé sur la séquelle (`Trauma.critTrigger`, posé par `stampCriticalEscalation`).
+ * sort), celui du nœud ARMÉ sur le marqueur d'amputation DIFFÉRÉE (`Trauma.pendingAmputation`), et ceux
+ * des nœuds d'escalade armés sur la séquelle (`Trauma.critTrigger` et `perRound.testAuCumul`,
+ * posés par `stampCriticalEscalation`).
  * Un nœud produit SANS enjeu est un jet muet : il rougit ici, quelle que soit sa place dans le Flow.
  */
 function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | undefined }[] {
@@ -146,13 +147,17 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
   for (const doc of CRITIQUE_DOCS) {
     const loc = LOC_PAR_TABLE[doc.localisation];
     for (const e of doc.entries) {
-      if (!e.test && !e.amputation && !e.escalation?.onNextCritWhileCondition) continue;
-      const crit = resolveCritique(doc.jeu, hero(), loc, makeRNG(1), { forcedRoll: e.min });
+      const cumul = e.escalation?.perRound?.testAuCumul;
+      if (!e.test && !e.amputation && !e.escalation?.onNextCritWhileCondition && !cumul) continue;
+      const crit = resolveCritique(doc.jeu, hero(), loc, makeRNG(1), { forcedRoll: e.min ?? 1 });
       const differee = crit.traumas.find((t) => t.pendingAmputation)?.pendingAmputation;
+      // La perte de la main au dernier doigt arme un second Test sur la plaie (CRB 038 l.144).
+      const seuil = crit.traumas.flatMap((t) => noeudsTestDe(t.perRound?.testAuCumul));
+      expect(seuil.length, `${e.id} : Tests armés au seuil du cumul`).toBe(noeudsTestDe(cumul).length);
       const noeuds = [...noeudsTestDe(crit.testFlow), ...noeudsTestDe(differee)];
       const attendus = (e.test ? 1 : 0) + noeudsTestDe(e.amputation?.flow).length;
       expect(noeuds.length, `${e.id} : ${noeuds.length} nœud(s) produits pour ${attendus} attendu(s)`).toBe(attendus);
-      for (const n of noeuds) out.push({ entryId: e.id, stake: n.test.stake });
+      for (const n of [...noeuds, ...seuil]) out.push({ entryId: e.id, stake: n.test.stake });
       const arme = crit.traumas.find((t) => t.critTrigger)?.critTrigger;
       if (e.escalation?.onNextCritWhileCondition) out.push({ entryId: e.id, stake: arme?.test.test.stake });
     }
@@ -199,7 +204,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
         if (!resolu.rule) muets.push(`${fichier}:${entryId} — aucun renvoi Codex`);
         // Le renvoi doit descendre à la RANGÉE : un `entryId` que le pool de sa catégorie ne connaît
         // pas replie sur le foyer du `kind` (`blessures-critiques`) — c'est ce repli que cette
-        // comparaison attrape, sans jamais avoir à lister les 8 catégories ici.
+        // comparaison attrape, sans jamais avoir à lister les catégories ici.
         else if (resolu.rule.id !== entryId) muets.push(`${fichier}:${entryId} — renvoi hors de sa propre rangée (${resolu.rule.category}:${resolu.rule.id})`);
       }
     }

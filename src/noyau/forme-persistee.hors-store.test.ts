@@ -130,7 +130,7 @@ describe('forme persistée — ce que le chargement lit', () => {
   it('le marqueur d’amputation DIFFÉRÉE porte son NŒUD (#1657 B3-1b)', () => {
     const coupure = CRITIQUE_DOCS.flatMap((d) => d.entries).find((e) => e.id === 'coupure-a-l-orteil')!;
     expect(coupure.amputation!.timing).toBe('postEncounter');
-    const r = resolveCritique('ldb', heroCritique(), 'jambeD', makeRNG(1), { forcedRoll: coupure.min });
+    const r = resolveCritique('ldb', heroCritique(), 'jambeD', makeRNG(1), { forcedRoll: coupure.min ?? 1 });
     const marque = r.traumas.find((t) => t.pendingAmputation)!.pendingAmputation!;
     expect(marque.kind, 'le marqueur PERSISTÉ doit être un nœud `test`, pas la donnée `Amputation`').toBe('test');
     expect((marque as Extract<typeof marque, { kind: 'test' }>).test.stake, 'et porter l’enjeu de sa rangée')

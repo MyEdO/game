@@ -3998,7 +3998,70 @@
       "book": "livre-de-base",
       "page": 174,
       "note": "LDB 18 l.53"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e",
+          "blessures": "coeur"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "critical-wounds",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "inflicting-critical-wounds-with-critical-hits",
+              "finSecOcc": 1,
+              "b1": 2,
+              "sum": "cfe1391ca9648a77"
+            },
+            {
+              "kind": "blocs",
+              "sec": "additional-wound-loss-from-critical-wounds",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "29b5f990ede0d97b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 171,
+          "note": "CRB 038 l.39-53 ; CRB 038 l.72"
+        }
+      },
+      {
+        "when": {
+          "blessures": "aa"
+        },
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "blessures-critiques",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "la-perte-de-blessures-supplementaires-a-cause-d-un-coup-critique",
+              "finSecOcc": 1,
+              "b1": 1,
+              "sum": "4a47da8354933f2e"
+            }
+          ]
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 81,
+          "note": "AA 07 l.32-42"
+        }
+      }
+    ]
   },
   {
     "id": "incantation-imparfaite",

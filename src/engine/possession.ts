@@ -164,7 +164,7 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
  *  Blessures reçu depuis la rencontre (`soinRencontreUtilise`). Les Blessures courantes vivent à part (`blessures`).
  *  LDB 16 ; LDB 18 l.25, l.34, l.338 ; LDB 20 l.127-129 ; LDB 46 l.93 ; LDB 09 l.527 ; AA 09 l.13 ; CRB 070 l.27 ;
  *  #6143 ; #6145 ; #6146 ; #6159 ; #6306 */
-const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'traumas', 'handGates', 'diseases', 'diseaseImmunities', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise'] as const satisfies readonly (keyof Combatant)[];
+const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'diseaseImmunities', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise'] as const satisfies readonly (keyof Combatant)[];
 type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number]>>;
 
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);

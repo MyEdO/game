@@ -153,6 +153,14 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'faveurAcquittee': return t('favor.settled', { name: e.nom, level: e.level, owedTo: e.owedTo });
     case 'faveurRabaissee': return t('favor.rabaissee', { name: e.nom, level: e.level, owedTo: e.owedTo });
     case 'qualiteJugee': return t('lm.evaluationDuVin', { name: e.evaluateur, offre: e.lot, qualite: e.qualite });
+    case 'chirurgie': {
+      const healer = e.soignant;
+      if (e.phase === 'interruption') return t('medic.interrupted', { healer });
+      const patient = e.patient;
+      if (e.phase === 'operation') return t(e.reussie ? 'medic.chirurgieReussie' : 'medic.chirurgieRatee', { healer, patient });
+      const verb = t(e.acte === 'reeducation' ? 'medic.verbRecovery' : 'medic.verbSurgery');
+      return t('medic.pass', { healer, verb, patient, dr: avecSigne(e.dr), cum: e.cumul, target: e.cible });
+    }
     case 'etenduEchoue': return texteDeLEtenduEchoue(e);
     case 'sansObjet': return humanizeSansObjet(e.raison, e.nom);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
@@ -556,6 +564,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'consequencePerdue': case 'narration': return 'neutre';
+    case 'chirurgie': return 'neutre';
     case 'mefiance': case 'etenduEchoue': case 'recolteVide': return 'echec';
   }
 }

@@ -134,6 +134,23 @@
         "op": "weaponDamageMod",
         "mode": "maxUnits"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "combat-aa-blessures",
+          "equals": "ldb"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 171,
+          "note": "CRB 038 l.59"
+        },
+        "capabilities": {
+          "withheldOnRestraint": true
+        }
+      }
     ]
   },
   {
@@ -910,7 +927,25 @@
     },
     "capabilities": {
       "damagesArmour": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "combat-aa-blessures",
+          "equals": "ldb"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 171,
+          "note": "CRB 038 l.59"
+        },
+        "capabilities": {
+          "withheldOnRestraint": true,
+          "damagesArmour": true
+        }
+      }
+    ]
   },
   {
     "id": "desequilibree",

@@ -8,6 +8,7 @@
  * `passive: OpPassive[]` (weaponRollMod/weaponDamageMod/armourPierce/critOnRoll/testMod) pour les
  * modificateurs, `capabilities` pour les drapeaux irréductibles.
  */
+import { partieDuBrasInutilisable } from '../bras';
 import { brasDeLaMain, type HitLocation } from '../localisations';
 import type { Combatant, ItemInstance, Weapon, QualityInstance, ArmourBypass, LigneDeDR } from '../types';
 import type { DefenseMode } from '../combat';
@@ -340,7 +341,7 @@ export function secondaireAvecSangle(bouclier: ItemInstance, objet: ItemInstance
 /** `armesDuSet` a déjà résolu les mains par `weaponHands` pour ce porteur. CRB 087 l.38 */
 export function maniementAvecSangle(c: Pick<Combatant, 'weapons' | 'items'>, bouclier: ItemInstance, cat: Catalogue): boolean {
   const sangle = sangleDe(bouclier, cat);
-  if (!sangle) return false;
+  if (!sangle || partieDuBrasInutilisable(c, 'secondaire') === 'bras') return false; // CRB 038 l.260+280
   return c.weapons.every((w) => {
     if (!w.hand || w.uid === bouclier.uid) return true;
     if (w.hands === 2) return groupeDeLArme(w, cat) === sangle.groupe.id;

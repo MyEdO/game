@@ -1,3 +1,5 @@
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
 import { elanFixe } from '../engine/elan.testkit';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
@@ -51,7 +53,7 @@ function setBattle(combatants: Combatant[], activeId: string) {
 
 it.each(['combat', 'infirmerie'])('Guérison en %s — chaque PB rendu sous le cœur 5e retire un pion Hémorragique (CRB 042 l.57)', (contexte) => {
   banc.recomposer(catalogueDuJeu5e());
-  const doc = hero({ id: 'doc' });
+  const doc = hero({ id: 'doc', items: [itemFromTrappingById('cataplasme-de-guerison', idsDeTest)!] });
   const al = hero({ id: 'al', label: 'Blessé', skills: [], pos: { x: 2, y: 1 }, wounds: blessuresDeBase(12, 4), conditions: [{ id: 'hemorragique', value: 7 }] });
   if (contexte === 'combat') {
     setBattle([doc, al], 'doc');

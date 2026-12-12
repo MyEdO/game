@@ -43,8 +43,8 @@ const cible = (): Combatant =>
   })) as unknown as Combatant;
 
 const REFERENCE: Record<string, unknown> = reference;
-const DEPASSEMENT: Record<JeuDeCritique, number> = { ldb: 2, aa: 8 };
-const JEUX: readonly JeuDeCritique[] = ['ldb', 'aa'];
+const JEUX = ['ldb', 'aa'] as const satisfies readonly JeuDeCritique[];
+const DEPASSEMENT: Record<(typeof JEUX)[number], number> = { ldb: 2, aa: 8 };
 const LOCS: readonly HitLocation[] = LOCALISATIONS_DE_COUP;
 
 describe('invariance du RNG des Blessures critiques — référence figée AVANT la fusion des lecteurs', () => {

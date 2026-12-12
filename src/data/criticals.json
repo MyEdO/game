@@ -8970,5 +8970,5434 @@
         }
       }
     ]
+  },
+  {
+    "id": "criticals-crb-tete",
+    "type": "criticals",
+    "jeu": "crb",
+    "localisation": "tete",
+    "label": "HEAD CRITICAL WOUNDS",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 173,
+      "note": "CRB 038 l.100"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "crb-tete-01",
+        "min": null,
+        "max": 3,
+        "label": "Dramatic Injury",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          }
+        ],
+        "escalation": {
+          "onHealGrant": {
+            "scar": "cicatrice-spectaculaire",
+            "whenClear": [
+              "hemorragique"
+            ]
+          }
+        },
+        "maison": "#6164 c.7652331641 — Intimidation pour les Tests sociaux concernés.",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "03 or less",
+              "col": "Additional Effects",
+              "sum": "16a0f6abea0dc4e6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.104"
+        }
+      },
+      {
+        "id": "crb-tete-04",
+        "min": 4,
+        "max": 9,
+        "label": "Ear Bash",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "assourdi"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Ear Bash",
+              "col": "Additional Effects",
+              "sum": "8684cd8f64042940"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.105"
+        }
+      },
+      {
+        "id": "crb-tete-10",
+        "min": 10,
+        "max": 12,
+        "label": "Poked Eye",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Poked Eye",
+              "col": "Additional Effects",
+              "sum": "42cbee0196096fb6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.106"
+        }
+      },
+      {
+        "id": "crb-tete-13",
+        "min": 13,
+        "max": 17,
+        "label": "Minor Cut",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "13–17",
+              "col": "Additional Effects",
+              "sum": "26f3e71209279dfb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.107"
+        }
+      },
+      {
+        "id": "crb-tete-18",
+        "min": 18,
+        "max": 20,
+        "label": "Rattling Blow",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Rattling Blow",
+              "col": "Additional Effects",
+              "sum": "1f12ebce74ddeb23"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.108"
+        }
+      },
+      {
+        "id": "crb-tete-21",
+        "min": 21,
+        "max": 25,
+        "label": "Black Eye",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            },
+            "value": 2
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Black Eye",
+              "col": "Additional Effects",
+              "sum": "19113aa1da5788bc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.109"
+        }
+      },
+      {
+        "id": "crb-tete-26",
+        "min": 26,
+        "max": 30,
+        "label": "Sliced Ear",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "assourdi"
+            },
+            "value": 2
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Sliced Ear",
+              "col": "Additional Effects",
+              "sum": "3986a3640ac643ed"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.110"
+        }
+      },
+      {
+        "id": "crb-tete-31",
+        "min": 31,
+        "max": 35,
+        "label": "Struck Forehead",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            },
+            "value": 1,
+            "lockedUntil": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "hemorragique"
+              },
+              "op": "==",
+              "value": 0
+            },
+            "pionDistinct": true
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Struck Forehead",
+              "col": "Additional Effects",
+              "sum": "fe56bbc86e9fbd23"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.111"
+        }
+      },
+      {
+        "id": "crb-tete-36",
+        "min": 36,
+        "max": 40,
+        "label": "Fractured Jaw",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "fracture-tete-mineure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Fractured Jaw",
+              "col": "Additional Effects",
+              "sum": "18a08fc91071cda4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.112"
+        }
+      },
+      {
+        "id": "crb-tete-41",
+        "min": 41,
+        "max": 45,
+        "label": "Broken Nose",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "test": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  },
+                  "value": 1
+                }
+              ],
+              "on": "target"
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Broken Nose",
+              "col": "Additional Effects",
+              "sum": "41778ecd0ab35cba"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.113"
+        }
+      },
+      {
+        "id": "crb-tete-46",
+        "min": 46,
+        "max": 50,
+        "label": "Major Eye Wound",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            },
+            "value": 1,
+            "unlockBy": "medicalAid",
+            "pionDistinct": true,
+            "deverrouillerSeulement": true
+          },
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Major Eye Wound",
+              "col": "Additional Effects",
+              "sum": "0be82457334dbb92"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.114"
+        }
+      },
+      {
+        "id": "crb-tete-51",
+        "min": 51,
+        "max": 55,
+        "label": "Broken Jaw",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 2
+          },
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "fracture-tete-majeure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Broken Jaw",
+              "col": "Additional Effects",
+              "sum": "6705f6b8d34fe481"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.115"
+        }
+      },
+      {
+        "id": "crb-tete-56",
+        "min": 56,
+        "max": 60,
+        "label": "Major Ear Wound",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "assourdi"
+            },
+            "value": 4
+          },
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "perte-auditive-partielle"
+        ],
+        "escalation": {
+          "onRepeat": {
+            "traumas": [
+              "surdite"
+            ]
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Major Ear Wound",
+              "col": "Additional Effects",
+              "sum": "a828273cf20f0cab"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.116"
+        }
+      },
+      {
+        "id": "crb-tete-61",
+        "min": 61,
+        "max": 65,
+        "label": "Concussive Blow",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "assourdi"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1,
+            "durationHours": {
+              "times": {
+                "of": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "factor": 24
+              }
+            },
+            "pionDistinct": true
+          },
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Concussive Blow",
+              "col": "Additional Effects",
+              "sum": "5dff1293f858b1a4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.117"
+        }
+      },
+      {
+        "id": "crb-tete-66",
+        "min": 66,
+        "max": 75,
+        "label": "Smashed Teeth",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "dents-perdues"
+                      ],
+                      "unites": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "facile"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Smashed Teeth",
+              "col": "Additional Effects",
+              "sum": "1985571caecefa7d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.118"
+        }
+      },
+      {
+        "id": "crb-tete-76",
+        "min": 76,
+        "max": 80,
+        "label": "Mangled Ear",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "assourdi"
+            },
+            "value": 3
+          },
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "oreille-perdue"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "accessible"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Mangled Ear",
+              "col": "Additional Effects",
+              "sum": "78f4de05f8ec68f4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.119"
+        }
+      },
+      {
+        "id": "crb-tete-81",
+        "min": 81,
+        "max": 85,
+        "label": "Devastated Eye",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 5,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "oeil-perdu"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "complexe"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Devastated Eye",
+              "col": "Additional Effects",
+              "sum": "a4aed8033a6c7da0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.120"
+        }
+      },
+      {
+        "id": "crb-tete-86",
+        "min": 86,
+        "max": 94,
+        "label": "Disfiguring Blow",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 3
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 2
+          },
+          {
+            "op": "wounds",
+            "amount": 5,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "oeil-perdu",
+                        "nez-ampute"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "difficile"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Disfiguring Blow",
+              "col": "Additional Effects",
+              "sum": "f2fda81c9c4fc8f3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.121"
+        }
+      },
+      {
+        "id": "crb-tete-95",
+        "min": 95,
+        "max": 99,
+        "label": "Mangled Jaw",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 4
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 3
+          },
+          {
+            "op": "wounds",
+            "amount": 5,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "fracture-tete-majeure"
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "langue-amputee",
+                        "dents-perdues"
+                      ],
+                      "unites": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "difficile"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Mangled Jaw",
+              "col": "Additional Effects",
+              "sum": "6ee7eb8bf1b6975a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.122"
+        }
+      },
+      {
+        "id": "crb-tete-100",
+        "min": 100,
+        "max": null,
+        "label": "Shattered Skull",
+        "lethal": true,
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "00 or more",
+              "col": "Additional Effects",
+              "sum": "bf163611fe4adbbc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 173,
+          "note": "CRB 038 l.123"
+        }
+      }
+    ]
+  },
+  {
+    "id": "criticals-crb-bras",
+    "type": "criticals",
+    "jeu": "crb",
+    "localisation": "bras",
+    "label": "ARM CRITICAL WOUNDS",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 174,
+      "note": "CRB 038 l.125"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "crb-bras-01",
+        "min": null,
+        "max": 10,
+        "label": "Jolted Wrist",
+        "ops": [
+          {
+            "op": "disarm"
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Jolted Wrist",
+              "col": "Additional Effects",
+              "sum": "7ffe3252748d1149"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.129"
+        }
+      },
+      {
+        "id": "crb-bras-11",
+        "min": 11,
+        "max": 20,
+        "label": "Jarred Arm",
+        "ops": [
+          {
+            "op": "disarm"
+          },
+          {
+            "op": "maxWeaponHands",
+            "hands": 1,
+            "durationRounds": {
+              "minimum": 1,
+              "of": {
+                "sum": [
+                  {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  {
+                    "times": {
+                      "of": {
+                        "bonusOf": "endurance"
+                      },
+                      "factor": -1
+                    }
+                  }
+                ]
+              }
+            },
+            "membreInutilisable": "main"
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Jarred Arm",
+              "col": "Additional Effects",
+              "sum": "24b13b90387358d7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.130"
+        }
+      },
+      {
+        "id": "crb-bras-21",
+        "min": 21,
+        "max": 25,
+        "label": "Minor Cut",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Minor Cut",
+              "col": "Additional Effects",
+              "table": "arm critical wounds#1",
+              "sum": "6f136faae9a4dd0f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.131"
+        }
+      },
+      {
+        "id": "crb-bras-26",
+        "min": 26,
+        "max": 30,
+        "label": "Bleeding Hand",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          },
+          {
+            "op": "handGate",
+            "dernierSaignement": true
+          },
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "maison": "#6164 c.7652331641 — Les pions Hémorragique les plus anciens sont retirés en premier à défaut de précision.",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Bleeding Hand",
+              "col": "Additional Effects",
+              "sum": "c6748042a0c17ec1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.132"
+        }
+      },
+      {
+        "id": "crb-bras-31",
+        "min": 31,
+        "max": 45,
+        "label": "Sprain",
+        "traumas": [
+          "dechirure-autre-mineure"
+        ],
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Sprain",
+              "col": "Additional Effects",
+              "sum": "a2358679eeebb90e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.133"
+        }
+      },
+      {
+        "id": "crb-bras-46",
+        "min": 46,
+        "max": 50,
+        "label": "Torn Muscles",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "dechirure-autre-mineure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Torn Muscles",
+              "col": "Additional Effects",
+              "sum": "62eaa95ed83b8183"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.134"
+        }
+      },
+      {
+        "id": "crb-bras-51",
+        "min": 51,
+        "max": 55,
+        "label": "Wrenched Arm",
+        "ops": [
+          {
+            "op": "disarm"
+          },
+          {
+            "op": "maxWeaponHands",
+            "hands": 1,
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "membreInutilisable": "bras"
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Wrenched Arm",
+              "col": "Additional Effects",
+              "sum": "7f66ff9c702347e3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.135"
+        }
+      },
+      {
+        "id": "crb-bras-56",
+        "min": 56,
+        "max": 60,
+        "label": "Gaping Wound",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "escalation": {
+          "bleedOnReinjury": {
+            "amount": 1,
+            "label": "Gaping Wound",
+            "sur": "blessures"
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Gaping Wound",
+              "col": "Additional Effects",
+              "table": "arm critical wounds#1",
+              "sum": "339fd581810965f2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.136"
+        }
+      },
+      {
+        "id": "crb-bras-61",
+        "min": 61,
+        "max": 65,
+        "label": "Ruptured Ligament",
+        "ops": [
+          {
+            "op": "disarm"
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "dechirure-autre-majeure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Ruptured Ligament",
+              "col": "Additional Effects",
+              "sum": "78562dd5a355652c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.137"
+        }
+      },
+      {
+        "id": "crb-bras-66",
+        "min": 66,
+        "max": 80,
+        "label": "Clean Break",
+        "ops": [
+          {
+            "op": "disarm"
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "fracture-bras-mineure"
+        ],
+        "test": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "complexe"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  },
+                  "value": 1
+                }
+              ],
+              "on": "target"
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Clean Break",
+              "col": "Additional Effects",
+              "sum": "63a909939b47cef6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.138"
+        }
+      },
+      {
+        "id": "crb-bras-81",
+        "min": 81,
+        "max": 85,
+        "label": "Deep Cut",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "dechirure-autre-mineure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Deep Cut",
+              "col": "Additional Effects",
+              "sum": "37f52cdf0829b00a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.139"
+        }
+      },
+      {
+        "id": "crb-bras-86",
+        "min": 86,
+        "max": 90,
+        "label": "Crushed Elbow",
+        "ops": [
+          {
+            "op": "disarm"
+          },
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "fracture-bras-majeure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Crushed Elbow",
+              "col": "Additional Effects",
+              "sum": "c3c2196f47174898"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.140"
+        }
+      },
+      {
+        "id": "crb-bras-91",
+        "min": 91,
+        "max": 95,
+        "label": "Damaged Artery",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 4
+          },
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Damaged Artery",
+              "col": "Additional Effects",
+              "sum": "dc5100d7c5c288b6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.141"
+        }
+      },
+      {
+        "id": "crb-bras-96",
+        "min": 96,
+        "max": 109,
+        "label": "Dislocated Shoulder",
+        "escalation": {
+          "medicalAidGate": {
+            "label": "Dislocated Shoulder",
+            "disable": [
+              {
+                "op": "maxWeaponHands",
+                "hands": 1,
+                "membreInutilisable": "bras"
+              }
+            ],
+            "drCible": 6,
+            "recoveryPenalty": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "drDuBras": true
+              }
+            ],
+            "sansAidePrealable": true
+          }
+        },
+        "maison": "#6164 c.7652331641 — Une passe par Round sans aide préalable.",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Dislocated Shoulder",
+              "col": "Additional Effects",
+              "sum": "4bbce82c77cadbe5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.142"
+        }
+      },
+      {
+        "id": "crb-bras-110",
+        "min": 110,
+        "max": 115,
+        "label": "Severed Finger",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "doigt-ampute"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "accessible"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Severed Finger",
+              "col": "Additional Effects",
+              "sum": "ca776802fbe0cd75"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.143"
+        }
+      },
+      {
+        "id": "crb-bras-116",
+        "min": 116,
+        "max": 120,
+        "label": "Cleft Hand",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "doigt-ampute"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "complexe"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "escalation": {
+          "perRound": {
+            "versTraumaId": "doigt-ampute",
+            "aPartirDuRoundSuivant": true,
+            "testAuCumul": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "complexe"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "a-terre"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -1
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "sonne"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -4
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "inconscient"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "#6164 c.7652331641 — La deuxième épreuve ne se déclenche qu’à la perte de la main.",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Cleft Hand",
+              "col": "Additional Effects",
+              "sum": "40120bdbfbef360c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.144"
+        }
+      },
+      {
+        "id": "crb-bras-121",
+        "min": 121,
+        "max": 125,
+        "label": "Mauled Bicep",
+        "ops": [
+          {
+            "op": "disarm"
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 5,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "dechirure-autre-majeure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Mauled Bicep",
+              "col": "Additional Effects",
+              "sum": "67c22e2f1216bc00"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.145"
+        }
+      },
+      {
+        "id": "crb-bras-126",
+        "min": 126,
+        "max": 130,
+        "label": "Mangled Hand",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "wounds",
+            "amount": 5,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "main-bras-ampute"
+                      ],
+                      "partieDuBras": "main"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "difficile"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Mangled Hand",
+              "col": "Additional Effects",
+              "sum": "577350083c79de79"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.146"
+        }
+      },
+      {
+        "id": "crb-bras-131",
+        "min": 131,
+        "max": 135,
+        "label": "Sliced Tendons",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 3
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          },
+          {
+            "op": "wounds",
+            "amount": 5,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "main-bras-ampute"
+                      ],
+                      "partieDuBras": "bras"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "tresDifficile"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Sliced Tendons",
+              "col": "Additional Effects",
+              "sum": "51533c2682116b2b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.147"
+        }
+      },
+      {
+        "id": "crb-bras-136",
+        "min": 136,
+        "max": null,
+        "label": "Brutal Dismemberment",
+        "lethal": true,
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "136 or more",
+              "col": "Additional Effects",
+              "sum": "7fa8f8739fbb7d90"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 174,
+          "note": "CRB 038 l.148"
+        }
+      }
+    ]
+  },
+  {
+    "id": "criticals-crb-corps",
+    "type": "criticals",
+    "label": "BODY CRITICAL WOUNDS",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 175,
+      "note": "CRB 038 l.150"
+    },
+    "jeu": "crb",
+    "localisation": "corps",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "crb-corps-01",
+        "min": null,
+        "max": 10,
+        "label": "Winded",
+        "ops": [
+          {
+            "op": "suffocate",
+            "durationRounds": 1
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Winded",
+              "col": "Additional Effects",
+              "sum": "1641990ba5268400"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.154"
+        }
+      },
+      {
+        "id": "crb-corps-11",
+        "min": 11,
+        "max": 15,
+        "label": "Gut Blow",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "test": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  },
+                  "value": 1,
+                  "durationRounds": 1,
+                  "pionDistinct": true
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "besmirched"
+                  },
+                  "value": 1
+                }
+              ],
+              "on": "target"
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Gut Blow",
+              "col": "Additional Effects",
+              "sum": "a404218db8a1b6c2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.155"
+        }
+      },
+      {
+        "id": "crb-corps-16",
+        "min": 16,
+        "max": 25,
+        "label": "Flesh Wound",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Flesh Wound",
+              "col": "Additional Effects",
+              "sum": "9494190b30b4c064"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.156"
+        }
+      },
+      {
+        "id": "crb-corps-26",
+        "min": 26,
+        "max": 30,
+        "label": "Low Blow!",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Low Blow!",
+              "col": "Additional Effects",
+              "sum": "b551ac0228f9f153"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.157"
+        }
+      },
+      {
+        "id": "crb-corps-31",
+        "min": 31,
+        "max": 35,
+        "label": "Twisted Back",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "dechirure-autre-mineure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Twisted Back",
+              "col": "Additional Effects",
+              "sum": "a2358679eeebb90e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.158"
+        }
+      },
+      {
+        "id": "crb-corps-36",
+        "min": 36,
+        "max": 50,
+        "label": "Bruised Ribs",
+        "ops": [
+          {
+            "op": "charDRBonus",
+            "characteristic": "agilite",
+            "bonus": -1,
+            "testBrut": true,
+            "durationDays": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "maison": "#6164 c.7652331641 — Le malus vise les seuls Tests d’Agilité, hors Compétences.",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Bruised Ribs",
+              "col": "Additional Effects",
+              "sum": "8aba5e1d80ee7d7c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.159"
+        }
+      },
+      {
+        "id": "crb-corps-51",
+        "min": 51,
+        "max": 55,
+        "label": "Wrenched Collar Bone",
+        "ops": [
+          {
+            "op": "disarm"
+          },
+          {
+            "op": "maxWeaponHands",
+            "hands": 1,
+            "membreInutilisable": "bras",
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "maison": "#6164 c.7652331641 — Le tirage se fait parmi les bras présents.",
+        "membreAleatoire": "bras",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Wrenched Collar Bone",
+              "col": "Additional Effects",
+              "sum": "8fb196b853a756d3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.160"
+        }
+      },
+      {
+        "id": "crb-corps-56",
+        "min": 56,
+        "max": 60,
+        "label": "Ragged Wound",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Ragged Wound",
+              "col": "Additional Effects",
+              "sum": "58f9e6cd7a8c0e00"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.161"
+        }
+      },
+      {
+        "id": "crb-corps-61",
+        "min": 61,
+        "max": 65,
+        "label": "Cracked Ribs",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          }
+        ],
+        "traumas": [
+          "fracture-torse-mineure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Cracked Ribs",
+              "col": "Additional Effects",
+              "sum": "640725bdd2c7790c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.162"
+        }
+      },
+      {
+        "id": "crb-corps-66",
+        "min": 66,
+        "max": 70,
+        "label": "Gaping Wound",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 3
+          }
+        ],
+        "escalation": {
+          "bleedOnReinjury": {
+            "amount": 1,
+            "label": "Gaping Wound",
+            "sur": "blessures"
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Gaping Wound",
+              "col": "Additional Effects",
+              "table": "body critical wounds#1",
+              "sum": "7a8af114b28a36e3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.163"
+        }
+      },
+      {
+        "id": "crb-corps-71",
+        "min": 71,
+        "max": 75,
+        "label": "Painful Cut",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          }
+        ],
+        "test": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -6
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "inconscient"
+                    },
+                    "value": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "maison": "#6164 c.7652331641 — Le seuil chiffré de la blessure prévaut sur la catégorie générale d’échec.",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Painful Cut",
+              "col": "Additional Effects",
+              "sum": "bcccaf65e91b17c8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.164"
+        }
+      },
+      {
+        "id": "crb-corps-76",
+        "min": 76,
+        "max": 80,
+        "label": "Pulled Back",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          }
+        ],
+        "traumas": [
+          "dechirure-autre-majeure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Pulled Back",
+              "col": "Additional Effects",
+              "sum": "79e9ce9d78542e1a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.165"
+        }
+      },
+      {
+        "id": "crb-corps-81",
+        "min": 81,
+        "max": 85,
+        "label": "Arterial Damage",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 4
+          }
+        ],
+        "escalation": {
+          "bleedOnReinjury": {
+            "amount": 2,
+            "label": "Arterial Damage",
+            "sur": "degats"
+          }
+        },
+        "maison": "#6164 c.7652331641 — La réouverture se déclenche sur les Dégâts avant absorption.",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Arterial Damage",
+              "col": "Additional Effects",
+              "sum": "0b2274605f117687"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.166"
+        }
+      },
+      {
+        "id": "crb-corps-86",
+        "min": 86,
+        "max": 90,
+        "label": "Gut Wound",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "contractDisease",
+            "disease": {
+              "id": "blessure-purulente"
+            }
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Gut Wound",
+              "col": "Additional Effects",
+              "sum": "def75e41b039af8a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.167"
+        }
+      },
+      {
+        "id": "crb-corps-91",
+        "min": 91,
+        "max": 95,
+        "label": "Fractured Hip",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          }
+        ],
+        "test": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "value": 1
+                }
+              ],
+              "on": "target"
+            }
+          }
+        },
+        "traumas": [
+          "fracture-torse-mineure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Fractured Hip",
+              "col": "Additional Effects",
+              "sum": "997fdfebf8330338"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.168"
+        }
+      },
+      {
+        "id": "crb-corps-96",
+        "min": 96,
+        "max": 100,
+        "label": "Major Chest Wound",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 4
+          }
+        ],
+        "escalation": {
+          "bleedOnReinjury": {
+            "amount": 2,
+            "label": "Major Chest Wound",
+            "sur": "blessures"
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Major Chest Wound",
+              "col": "Additional Effects",
+              "sum": "0143f016e67ba6f3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.169"
+        }
+      },
+      {
+        "id": "crb-corps-101",
+        "min": 101,
+        "max": 105,
+        "label": "Smashed Rib Cage",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 5,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1,
+            "unlockBy": "medicalAid",
+            "pionDistinct": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          }
+        ],
+        "traumas": [
+          "fracture-torse-majeure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Smashed Rib Cage",
+              "col": "Additional Effects",
+              "sum": "ad5dad5be20ec5f8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.170"
+        }
+      },
+      {
+        "id": "crb-corps-106",
+        "min": 106,
+        "max": 110,
+        "label": "Spinal Cord Damage",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 5,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 3
+          }
+        ],
+        "traumas": [
+          "fracture-torse-majeure"
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "membre-inferieur-ampute"
+                      ],
+                      "partieDeJambe": "jambe",
+                      "deuxJambes": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "tresDifficile"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "maison": "#6164 c.7652331641 — Les deux jambes sont perdues ensemble, avec un seul Test et une seule plaie opératoire.",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Spinal Cord Damage",
+              "col": "Additional Effects",
+              "sum": "5755f7cc9fcc7be3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.171"
+        }
+      },
+      {
+        "id": "crb-corps-111",
+        "min": 111,
+        "max": 115,
+        "label": "Internal Bleeding",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 5,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1,
+            "unlockBy": "surgery",
+            "pionDistinct": true
+          },
+          {
+            "op": "contractDisease",
+            "disease": {
+              "id": "infection-du-sang"
+            }
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Internal Bleeding",
+              "col": "Additional Effects",
+              "sum": "44a30cf8ab8d4781"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.172"
+        }
+      },
+      {
+        "id": "crb-corps-116",
+        "min": 116,
+        "max": null,
+        "label": "Torn Apart",
+        "lethal": true,
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "116 or more",
+              "col": "Additional Effects",
+              "sum": "ac965831809469a2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 175,
+          "note": "CRB 038 l.173"
+        }
+      }
+    ]
+  },
+  {
+    "id": "criticals-crb-jambe",
+    "type": "criticals",
+    "label": "LEG CRITICAL WOUNDS",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 176,
+      "note": "CRB 038 l.175"
+    },
+    "jeu": "crb",
+    "localisation": "jambe",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "crb-jambe-01",
+        "min": null,
+        "max": 10,
+        "label": "Jabbed Toe",
+        "test": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "grantReverseToken",
+                  "sens": "desavantage",
+                  "illimite": true,
+                  "characteristic": "agilite",
+                  "jusquALaFinDuTourDuPorteur": true
+                }
+              ],
+              "on": "target"
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Jabbed Toe",
+              "col": "Additional Effects",
+              "sum": "36f15070775d8981"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.179"
+        }
+      },
+      {
+        "id": "crb-jambe-11",
+        "min": 11,
+        "max": 20,
+        "label": "Lost Footing",
+        "test": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "value": 1
+                }
+              ],
+              "on": "target"
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Lost Footing",
+              "col": "Additional Effects",
+              "sum": "851775181a802c37"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.180"
+        }
+      },
+      {
+        "id": "crb-jambe-21",
+        "min": 21,
+        "max": 25,
+        "label": "Twisted Ankle",
+        "ops": [
+          {
+            "op": "grantReverseToken",
+            "sens": "desavantage",
+            "illimite": true,
+            "movementOnly": true,
+            "durationRounds": {
+              "minimum": 1,
+              "of": {
+                "sum": [
+                  {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  {
+                    "times": {
+                      "of": {
+                        "bonusOf": "endurance"
+                      },
+                      "factor": -1
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Twisted Ankle",
+              "col": "Additional Effects",
+              "sum": "1778128d0ea4ea3e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.181"
+        }
+      },
+      {
+        "id": "crb-jambe-26",
+        "min": 26,
+        "max": 40,
+        "label": "Minor Cut",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "26–40",
+              "col": "Additional Effects",
+              "sum": "9494190b30b4c064"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.182"
+        }
+      },
+      {
+        "id": "crb-jambe-41",
+        "min": 41,
+        "max": 45,
+        "label": "Thigh Strike",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          }
+        ],
+        "test": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "value": 1
+                }
+              ],
+              "on": "target"
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Thigh Strike",
+              "col": "Additional Effects",
+              "sum": "d0ee229f1a9941de"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.183"
+        }
+      },
+      {
+        "id": "crb-jambe-46",
+        "min": 46,
+        "max": 50,
+        "label": "Sprained Ankle",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "dechirure-jambe-mineure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Sprained Ankle",
+              "col": "Additional Effects",
+              "sum": "aaa0563d1ec5534e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.184"
+        }
+      },
+      {
+        "id": "crb-jambe-51",
+        "min": 51,
+        "max": 55,
+        "label": "Twisted Knee",
+        "ops": [
+          {
+            "op": "grantReverseToken",
+            "sens": "desavantage",
+            "illimite": true,
+            "movementOnly": true,
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          },
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Twisted Knee",
+              "col": "Additional Effects",
+              "sum": "522c3cd7f49fea4e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.185"
+        }
+      },
+      {
+        "id": "crb-jambe-56",
+        "min": 56,
+        "max": 60,
+        "label": "Bad Cut",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          }
+        ],
+        "test": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  },
+                  "value": 1
+                }
+              ],
+              "on": "target"
+            }
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Bad Cut",
+              "col": "Additional Effects",
+              "sum": "1cb5694d21a84bb2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.186"
+        }
+      },
+      {
+        "id": "crb-jambe-61",
+        "min": 61,
+        "max": 65,
+        "label": "Badly Twisted Knee",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "traumas": [
+          "dechirure-jambe-majeure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Badly Twisted Knee",
+              "col": "Additional Effects",
+              "sum": "a93f57d1e054ea22"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.187"
+        }
+      },
+      {
+        "id": "crb-jambe-66",
+        "min": 66,
+        "max": 70,
+        "label": "Badly Cut Toe",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 2,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "label": "Perte de l’orteil"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "amputer",
+                        "sequels": [
+                          "orteil-ampute"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "accessible",
+                    "label": "Plaie d’amputation"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "a-terre"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": "<=",
+                          "value": -1
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "sonne"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": "<=",
+                          "value": -4
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "inconscient"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "timing": "postEncounter"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Badly Cut Toe",
+              "col": "Additional Effects",
+              "sum": "c14fac97c5d68ae0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.188"
+        }
+      },
+      {
+        "id": "crb-jambe-71",
+        "min": 71,
+        "max": 75,
+        "label": "Ruptured Tendon",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "test": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "inconscient"
+                  },
+                  "value": 1
+                }
+              ],
+              "on": "target"
+            }
+          }
+        },
+        "traumas": [
+          "dechirure-jambe-majeure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Ruptured Tendon",
+              "col": "Additional Effects",
+              "sum": "cd4199bfaaaac3e4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.189"
+        }
+      },
+      {
+        "id": "crb-jambe-76",
+        "min": 76,
+        "max": 80,
+        "label": "Torn Thigh",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 3
+          }
+        ],
+        "escalation": {
+          "bleedOnReinjury": {
+            "amount": 1,
+            "label": "Torn Thigh",
+            "sur": "blessures"
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Torn Thigh",
+              "col": "Additional Effects",
+              "sum": "733f5d8069672303"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.190"
+        }
+      },
+      {
+        "id": "crb-jambe-81",
+        "min": 81,
+        "max": 85,
+        "label": "Hacked Leg",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 3,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "traumas": [
+          "fracture-jambe-mineure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Hacked Leg",
+              "col": "Additional Effects",
+              "sum": "9afb00648bf97219"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.191"
+        }
+      },
+      {
+        "id": "crb-jambe-86",
+        "min": 86,
+        "max": 95,
+        "label": "Dislocated Knee",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "escalation": {
+          "medicalAidGate": {
+            "label": "Dislocated Knee",
+            "disable": [],
+            "drCible": 6,
+            "recoveryPenalty": [
+              {
+                "op": "moveScale",
+                "num": 1,
+                "den": 2
+              }
+            ],
+            "membreInutilisable": "jambe",
+            "sansAidePrealable": true
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Dislocated Knee",
+              "col": "Additional Effects",
+              "sum": "dc6e191e07a52341"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.192"
+        }
+      },
+      {
+        "id": "crb-jambe-96",
+        "min": 96,
+        "max": 100,
+        "label": "Cracked Shin",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "traumas": [
+          "fracture-jambe-mineure",
+          "dechirure-jambe-majeure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Cracked Shin",
+              "col": "Additional Effects",
+              "sum": "0f6b2bef7e6110b2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.193"
+        }
+      },
+      {
+        "id": "crb-jambe-101",
+        "min": 101,
+        "max": 105,
+        "label": "Broken Knee",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "traumas": [
+          "fracture-jambe-majeure"
+        ],
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Broken Knee",
+              "col": "Additional Effects",
+              "sum": "596237e787f327f4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.194"
+        }
+      },
+      {
+        "id": "crb-jambe-106",
+        "min": 106,
+        "max": 115,
+        "label": "Crushed Foot",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 4,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible",
+              "label": "Perte de l’orteil"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "a-terre"
+                        },
+                        "value": 1
+                      },
+                      {
+                        "op": "amputer",
+                        "sequels": [
+                          "orteil-ampute"
+                        ],
+                        "unitesPerSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "onFailure": true
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "accessible",
+                    "label": "Plaie d’amputation"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "a-terre"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": "<=",
+                          "value": -1
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "sonne"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": "<=",
+                          "value": -4
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "inconscient"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "escalation": {
+          "apresDelai": {
+            "jours": {
+              "bonusOf": "endurance"
+            },
+            "versTraumaId": "membre-inferieur-ampute"
+          }
+        },
+        "maison": "#6164 c.7652331641 — La perte différée du pied ne donne pas lieu à un second Test d’amputation.",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Crushed Foot",
+              "col": "Additional Effects",
+              "sum": "f4d49b62bda6f4bb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.195"
+        }
+      },
+      {
+        "id": "crb-jambe-116",
+        "min": 116,
+        "max": 120,
+        "label": "Severed Foot",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 5,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 3
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "membre-inferieur-ampute"
+                      ],
+                      "partieDeJambe": "pied"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "difficile"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Severed Foot",
+              "col": "Additional Effects",
+              "sum": "51cebbc7200721e2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.196"
+        }
+      },
+      {
+        "id": "crb-jambe-121",
+        "min": 121,
+        "max": 125,
+        "label": "Cut Tendon",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 5,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "value": 2
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "amputation": {
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "amputer",
+                      "sequels": [
+                        "membre-inferieur-ampute"
+                      ],
+                      "partieDeJambe": "jambe"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "tresDifficile"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": "<=",
+                        "value": -4
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "Cut Tendon",
+              "col": "Additional Effects",
+              "sum": "d13aec323fc65ea1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.197"
+        }
+      },
+      {
+        "id": "crb-jambe-126",
+        "min": 126,
+        "max": null,
+        "label": "Shattered Pelvis",
+        "lethal": true,
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "038",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sudden-death",
+              "secOcc": 1,
+              "row": "126 or more",
+              "col": "Additional Effects",
+              "sum": "db3de5fafa0655cd"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 176,
+          "note": "CRB 038 l.198"
+        }
+      }
+    ]
   }
 ]

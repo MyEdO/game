@@ -102,7 +102,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     minuscule: 'Minuscule', 'tres-petite': 'Très petite', petite: 'Petite', moyenne: 'Moyenne',
     grande: 'Grande', enorme: 'Énorme', monstrueuse: 'Monstrueuse',
   }],
-  ['FlowTest.sense (op senseLoss)', senseSchema, { vue: 'la vue', ouie: "l'ouïe" }],
+  ['FlowTest.sense (op senseLoss)', senseSchema, { vue: 'la vue', ouie: "l'ouïe", odorat: "l'odorat" }],
 ];
 
 describe('enums de GRAMMAIRE nommés (#1694 B2) — le libellé de chaque VALEUR vit sur son nœud', () => {

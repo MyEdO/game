@@ -185,8 +185,7 @@ import { estObjet } from '../lib/objet.mjs';
  *  Péché non lié (`opsAuPecheSchema`), projetés par un renderer DÉDIÉ côté Codex (jamais `passiveSection`). */
 export type MiscastRowEntry = RangeeDe<typeof imparfaites>;
 
-// Les 8 documents-tables de `criticals.json` (4 Localisations × 2 jeux) — rangées LIVE par id de
-// Rangées des documents de base, pour les surcharges du processus.
+// Les documents-tables de `criticals.json` (4 Localisations par jeu) : rangées des documents de base pour les surcharges du processus.
 const criticalsTete = critiqueEntries('criticals-ldb-tete');
 const criticalsBras = critiqueEntries('criticals-ldb-bras');
 const criticalsCorps = critiqueEntries('criticals-ldb-corps');
@@ -195,6 +194,10 @@ const aaCriticalsTete = critiqueEntries('criticals-aa-tete');
 const aaCriticalsBras = critiqueEntries('criticals-aa-bras');
 const aaCriticalsCorps = critiqueEntries('criticals-aa-corps');
 const aaCriticalsJambe = critiqueEntries('criticals-aa-jambe');
+const crbCriticalsTete = critiqueEntries('criticals-crb-tete');
+const crbCriticalsBras = critiqueEntries('criticals-crb-bras');
+const crbCriticalsCorps = critiqueEntries('criticals-crb-corps');
+const crbCriticalsJambe = critiqueEntries('criticals-crb-jambe');
 
 type CleDeCollectionDeVoyage =
   | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
@@ -269,6 +272,7 @@ const ARRAYS = {
   crewMoraleFactors: MORALE_FACTORS, crewMoraleBands: MORALE_BANDS, steamBreakdowns: STEAM_BREAKDOWNS,
   criticalsTete, criticalsBras, criticalsCorps, criticalsJambe,
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,
+  crbCriticalsTete, crbCriticalsBras, crbCriticalsCorps, crbCriticalsJambe,
   // #157 (suite) : jeux de Critiques de coque — MDG 13 (navire) / MSRC 7 (fluvial) — nichés PAR
   // Localisation dans LEUR fichier (même patron que `criticals.json` ci-dessus).
   shipCriticalsCargaison: collectionVivanteDeVoyage('shipCriticalsCargaison'),

@@ -15,6 +15,7 @@ import { elanDe, libelleDElan } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type Weapon, CHAR_LABELS } from '../engine/types';
+import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
@@ -707,6 +708,7 @@ function openManeuverDefenseCascade(
  *  pénalité d'Encombrement incluse) — la plus haute valeur ; l'Esquive seule quand il ne pare pas
  *  (`esquiveSeule`). Vit ICI (feuille) : SOURCE UNIQUE, importée par combatFlow/rollFlowSpecs sans cycle. */
 export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueDuProcessus()): 'parade' | 'esquive' {
+  if (sansEsquive(defender)) return 'parade';
   if (esquiveSeule(defender, cat)) return 'esquive';
   return defenseValue(defender, 'esquive', undefined, undefined, cat) > defenseValue(defender, 'parade', undefined, undefined, cat) ? 'esquive' : 'parade';
 }
@@ -730,7 +732,10 @@ const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => isBestial
 
 /** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack (`esquiveSeule`). LDB 85 l.59 ;
  *  CRB 115 l.23 ; CRB 021 l.63 */
-const reactionsDeMelee = (defender: Combatant, cat: Catalogue): { modes?: ['esquive'] } => (esquiveSeule(defender, cat) ? { modes: ['esquive'] } : {});
+const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<PendingDefense, 'modes'> => {
+  if (sansEsquive(defender)) return { modes: esquiveSeule(defender, cat) ? [] : ['parade'] };
+  return esquiveSeule(defender, cat) ? { modes: ['esquive'] } : {};
+};
 
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
  *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions

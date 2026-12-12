@@ -30,7 +30,7 @@ import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
 import { estDistrait } from './effetsActifs';
 import { effectiveSkillCharKey } from './skills';
-import { removeActiveEffects } from './conditions';
+import { desavantageDesEtats, isMovementSkill, removeActiveEffects } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
 import { weaponSkillId } from './combat';
@@ -73,6 +73,7 @@ function contexteCouvre(jeton: ContexteDeTest, test: ContexteDeTest | undefined)
  *  match STRUCTURÉ par id (comme `talentReverseFailed`). */
 function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: Catalogue): boolean {
   if (tok.entreDeuxAventures ? !q.horsAventure : q.horsAventure) return false;
+  if (tok.movementOnly && !isMovementSkill(q.skill?.id, cat)) return false;
   if (tok.activite != null && tok.activite !== q.activite) return false;
   if (tok.sort != null && tok.sort !== q.sort) return false;
   if (tok.contexte != null && !contexteCouvre(tok.contexte, q.contexte)) return false;
@@ -178,7 +179,8 @@ export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: numbe
   const deLaCible = (sens: SensDuJeton) => cible.sources.filter((s) => s.sens === sens).length;
   // CRB 037 l.57-67
   const privations = c && coeurDeLaPartie(cat) === '5e' ? desavantagesDePrivation(c, q.characteristic ?? caracDuTest(c, q, cat)) : 0;
-  const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage')) - contre.length - deLaCible('desavantage') - privations;
+  const etats = c && desavantageDesEtats(c, q, cat) ? 1 : 0;
+  const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage')) - contre.length - deLaCible('desavantage') - privations - etats;
   if (!net) return null;
   const m = moduleParLeSolde(roll, cible, net, getTestPolicy(cat));
   const change = m.roll !== roll || m.dr !== 0;

@@ -1082,5 +1082,33 @@
     "desc": "Si l'empalement vient d'une arme à distance, la munition utilisée s'est fermement logée dans le corps de la cible. Les flèches et les carreaux nécessitent un Test de Guérison Intermédiaire pour être retirés – les balles nécessitent un chirurgien (voir le Talent Chirurgie au Chapitre 4 : Compétences et Talents). Chaque flèche ou balle non retirée vous empêche de guérir 1 de vos Blessures.",
     "persistsAfterCombat": true,
     "marqueCouleur": "#909090"
+  },
+  {
+    "id": "besmirched",
+    "type": "etats",
+    "label": "Besmirched",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "042",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "besmirched",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "37a261222b1124db"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 185,
+      "note": "CRB 042 l.45-49"
+    },
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "desavantageAuTestBrut": "sociabilite",
+    "marqueCouleur": "#93613e"
   }
 ]

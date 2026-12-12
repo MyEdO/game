@@ -31,6 +31,7 @@ import type { ActiveEffect, Combatant, Difficulty, EffectSource } from '../../en
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { prendreEpreuvesDuCumul } from '../../engine/trauma';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -506,6 +507,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   if (lie === MAIN_RENDUE) return;
   // Les Conditions et les Tests lisent le contexte que les feuilles précédentes ont écrit (`woundsDealt`, `blessuresRecues`).
   const vivant: ExecCtx = { ...ctx, opsCtx: oc };
+  const seuils: Flow[] = [];
   executerFlow<Effect, void>(lie.flow, {
     conditions: () => conditionsDuFlow(vivant, catalogue),
     feuille: (node, reste) => {
@@ -548,11 +550,15 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
         if (steps.length) confierLaSuite(ctx.set, [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes: steps })]);
         return FIN_DU_FLOW;
       }
+      // L'op d'amputation peut avoir déclenché une épreuve de plus. La placer APRÈS
+      // le Test initial dans sa continuation, même si ce premier jet suspend le Flow.
+      if (node.effet.ops.some((op) => op.op === 'amputer')) seuils.push(...prendreEpreuvesDuCumul(unit).map((e) => e.flow));
       ctx.set(touchActors(ctx.get())); enfilerAuJournal(ctx.get, ctx.set, lines, unit.id);
       return undefined;
     },
     test: (node, reste) => {
-      resolveFlowTest(vivant, node, reste());
+      const suite = reste();
+      resolveFlowTest(vivant, node, seuils.length ? { kind: 'sequence', etapes: [...seuils, ...suite.etapes] } : suite);
       return FIN_DU_FLOW;
     },
     choix: (node, reste) => {
@@ -834,6 +840,7 @@ export function routeTriggeredTest(
       ...(opsCtx?.source ? { source: opsCtx.source } : {}),
       ...(opsCtx?.auteurId !== undefined ? { auteurId: opsCtx.auteurId } : {}),
       ...(opsCtx?.drDIncantation !== undefined ? { drDIncantation: opsCtx.drDIncantation } : {}),
+      ...(opsCtx?.critiqueId ? { critiqueId: opsCtx.critiqueId, origineDuCoup: opsCtx.origineDuCoup, location: opsCtx.location } : {}),
     };
     openSkillTest(get, set, ft, cc, flow.reussite, flow.echec, { actorId: target.id, noOwnTestFailed: opsCtx?.noReentryOwnTestFailed, subi });
     return;

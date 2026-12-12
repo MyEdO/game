@@ -939,7 +939,35 @@
     },
     "combat": {
       "surgery": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "surgery",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "395530decc533d51"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.680"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "claquer-le-fouet",

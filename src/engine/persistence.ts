@@ -2,13 +2,14 @@
  * Persistance d'un combattant : ce qui entre du héros du groupe dans le combat, et ce qui en revient
  * (`REPORT_DE_COMBATTANT`, #2312). États persistants : LDB 16 (`etats.json`, `persistsAfterCombat`).
  */
+import { regimeDesBlessures } from './regimeDesBlessures';
 import { ELAN_NUL } from './elan';
-import type { Combatant, ConditionInstance } from './types';
+import type { Combatant } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { synchroniserArmesDuProfil } from './creatureEquip';
 import { recomputeLoadout } from './items';
-import { isConditionLocked, isOutOfAction, purgerEtats, removeActiveEffects, sansReactionAuxEtats } from './conditions';
+import { isConditionLocked, isOutOfAction, pionsRetirables, purgerEtats, removeActiveEffects, removeCondition, sansReactionAuxEtats } from './conditions';
 import type { Applique } from './faits';
 
 /** Cet État suit-il le porteur hors du combat ? Drapeau DÉCLARÉ sur l'entrée d'`etats.json`
@@ -21,7 +22,7 @@ export function isPersistentCondition(id: string, cat: Catalogue = catalogueDuPr
 /**
  * Report d'un champ de `Combatant` entre le héros du groupe et son combattant (#2312) :
  * - `sort: true` : le combattant EST le héros pendant le combat ; sa valeur revient au groupe ;
- * - `sort: 'etats-persistants'` : les États que `etatsDeRencontre` ne purge pas reviennent, et entrent ;
+ * - `sort: 'etats-persistants'` : les États que `purgerEtatsDeRencontre` ne purge pas reviennent, et entrent ;
  * - `sort: false` : propre à la rencontre ; le héros du groupe garde la sienne. `raison` : la raison
  *   d'ingénierie, ou `REGLE` pour une règle du livre dont la réf nue est en commentaire au site.
  * `entree` : la valeur posée à l'entrée en combat (`entreeEnRencontre`) ; absente, celle du groupe entre.
@@ -84,6 +85,7 @@ export const REPORT_DE_COMBATTANT = {
   motivation: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
   tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.90
   critEntriesSuffered: PERSISTE,
+  critiquesEnCours: PERSISTE,
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
   traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, mutations: PERSISTE, damned: PERSISTE, nightmares: PERSISTE,
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
@@ -100,6 +102,7 @@ export const REPORT_DE_COMBATTANT = {
   breathHoldSeconds: rencontre(REGLE), // LDB 18 l.346
   wateredThisRound: rencontre(TOUR),
   soinRencontreUtilise: { sort: true, entree: false }, // LDB 09 l.260
+  perteDePBDansLaRencontre: rencontre(REGLE), // CRB 038 l.17
   dosesDeRencontre: { sort: true, entree: [] }, // LDB 72 l.24, l.30
   prieresDeRencontre: { sort: true, entree: {} }, // LDB 41 l.17
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
@@ -129,18 +132,26 @@ export const REPORT_DE_COMBATTANT = {
 const CHAMPS = Object.entries(REPORT_DE_COMBATTANT) as [keyof Combatant, Report][];
 
 /** Ce qui ne sort pas de la rencontre : un État qui dure la rencontre (LDB 18 l.53), ou transitoire et sans verrou qui tienne (LDB 18 l.15). */
-const etatsDeRencontre = (c: Combatant, cat: Catalogue): ((x: ConditionInstance) => boolean) => {
+function purgerEtatsDeRencontre(c: Combatant, a: Applique, cat: Catalogue): void {
   const tient = new Set(c.conditions.filter((x) => isConditionLocked(x, c, cat)));
-  return (x) => !!x.finDeRencontre || (!isPersistentCondition(x.id, cat) && !tient.has(x));
-};
+  // CRB 038 l.114+155+170. Seul un retrait partiel renumérote les pions restants.
+  for (const x of c.conditions) {
+    if (!x.pionsLies || x.finDeRencontre || tient.has(x) || isPersistentCondition(x.id, cat)) continue;
+    const libres = pionsRetirables(c, x.id, false, cat);
+    if (libres === x.value - (x.derivedFrom?.stacks ?? 0)) continue;
+    removeCondition(c, x.id, libres, a, cat);
+    tient.add(x);
+  }
+  purgerEtats(c, (x) => !!x.finDeRencontre || (!isPersistentCondition(x.id, cat) && !tient.has(x)), a, cat);
+}
 
 /** Couture de RETOUR (fin de combat, `finalizeBattle`) : tout ce qui sort du combattant vers le héros du
  *  groupe, selon `REPORT_DE_COMBATTANT`, lu sur une copie dont les États de rencontre sont purgés (`purgerEtats`),
  *  et les effets bornés à la rencontre (`ActiveEffect.finDeRencontre`, ou comptés en Turns) retirés, leurs sorties
  *  émises dans `a`, sans réaction de combat. Copie défensive. CRB 021 l.63 ; CRB 021 l.199 */
 export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Partial<Combatant> {
-  const copie: Combatant = { ...c, conditions: c.conditions.map((x) => ({ ...x })) };
-  sansReactionAuxEtats(() => purgerEtats(copie, etatsDeRencontre(copie, cat), a, cat));
+  const copie: Combatant = { ...c, conditions: structuredClone(c.conditions) };
+  sansReactionAuxEtats(() => purgerEtatsDeRencontre(copie, a, cat));
   removeActiveEffects(copie, (e) => !!e.finDeRencontre || e.duration.scale === 'tours', a, cat);
   return champsQuiSortent(copie);
 }
@@ -149,7 +160,7 @@ export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catal
 function champsQuiSortent(c: Combatant): Partial<Combatant> {
   const out: Record<string, unknown> = {};
   for (const [cle, r] of CHAMPS) {
-    if (r.sort === 'etats-persistants') out[cle] = c.conditions.map((x) => ({ ...x }));
+    if (r.sort === 'etats-persistants') out[cle] = structuredClone(c.conditions);
     else if (r.sort) out[cle] = structuredClone(c[cle]);
   }
   return out as Partial<Combatant>;
@@ -185,8 +196,13 @@ export function ficheSousLaGardee(h: Combatant, c: Readonly<Combatant>, cat: Cat
 export function entreeEnRencontre(h: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const c = structuredClone(h);
   const champs = c as unknown as Record<string, unknown>;
-  for (const [cle, r] of CHAMPS) if (r.sort !== 'etats-persistants' && r.entree !== undefined) champs[cle] = structuredClone(r.entree);
-  sansReactionAuxEtats(() => purgerEtats(c, etatsDeRencontre(c, cat), a, cat));
+  const crb = regimeDesBlessures(cat).regime === 'crb';
+  if (crb) c.perteDePBDansLaRencontre = false;
+  for (const [cle, r] of CHAMPS) {
+    if (crb && cle === 'soinRencontreUtilise') continue;
+    if (r.sort !== 'etats-persistants' && r.entree !== undefined) champs[cle] = structuredClone(r.entree);
+  }
+  sansReactionAuxEtats(() => purgerEtatsDeRencontre(c, a, cat));
   // #5347 : une mise hors de combat d'avant la rencontre n'en est pas une de la rencontre.
   if (isOutOfAction(c, cat)) c.slainNotified = true; else delete c.slainNotified;
   if (c.dead) c.mortNotifiee = true; else delete c.mortNotifiee;
@@ -199,8 +215,12 @@ const COMPTEURS_DE_RENCONTRE = CHAMPS.flatMap(([cle, r]) => (r.sort === true && 
 
 /** `c` aux valeurs d'entrée de ses compteurs de rencontre, ses autres champs intacts (sans purge d'États, à la différence
  *  d'`entreeEnRencontre`). Copie. LDB 09 l.260 ; LDB 41 l.17 ; LDB 72 l.24, l.30 */
-export function compteursDeRencontreRemis(c: Combatant): Combatant {
+export function compteursDeRencontreRemis(c: Combatant, cat: Catalogue): Combatant {
   const remis = { ...c } as unknown as Record<string, unknown>;
-  for (const [cle, entree] of COMPTEURS_DE_RENCONTRE) remis[cle] = structuredClone(entree);
+  const crb = regimeDesBlessures(cat).regime === 'crb';
+  for (const [cle, entree] of COMPTEURS_DE_RENCONTRE) {
+    if (crb && cle === 'soinRencontreUtilise') continue;
+    remis[cle] = structuredClone(entree);
+  }
   return remis as unknown as Combatant;
 }

@@ -248,6 +248,11 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'faveurAcquittee' | 'faveurRabaissee'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText }
   | { sorte: 'peur'; porteur: PlayerText; source: PlayerText; cumul: number; indice: number }
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
+  /** Soignant et patient connus du groupe au moment de l'acte. Opération simple (CRB 038 l.88),
+   *  passe de chirurgie ou de rééducation et perte du cumul (LDB 10 l.184, 12 l.170-174, CRB 038 l.142+192). */
+  | { sorte: 'chirurgie'; phase: 'operation'; soignant: PlayerText; patient: PlayerText; reussie: boolean }
+  | { sorte: 'chirurgie'; phase: 'passe'; soignant: PlayerText; patient: PlayerText; acte: 'chirurgie' | 'reeducation'; dr: number; cumul: number; cible: number }
+  | { sorte: 'chirurgie'; phase: 'interruption'; soignant: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'ouvrage' | 'rituel'; porteur: PlayerText; objet: PlayerText }
   | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }

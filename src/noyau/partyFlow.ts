@@ -26,6 +26,8 @@ import {
   canStow,
   isOffHandEligible,
   setADeuxMains,
+  casesDeMain,
+  mainsDuPorteur,
   setCompatibleAvecSangle,
   unitesDeLObjet,
 } from '../engine/items';
@@ -46,9 +48,10 @@ import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { ActionsDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
 import {
-  refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
+  entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
 } from './depenseDePx';
 import {
+  acheterLaReeducation,
   buyCharAdvance as engineBuyCharAdvance,
   buySkillAdvance as engineBuySkillAdvance,
   buyTalent as engineBuyTalent,
@@ -84,6 +87,7 @@ import {
 import { champDHistoriqueOuvert, recompenseDeLaSeance, regainDetermination } from '../engine/session';
 import { CASE_DU_CHAMP_D_HISTORIQUE, pxDuBareme, type AxeDuGroupe, type AxeDuHerosDeLaSeance, type ChampDHistorique } from '../engine/modeleDeProgression';
 import { skillCharacteristicById } from '../engine/character';
+import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
 import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
 import { castingKindOf } from '../engine/combatFeatures/dispatch';
@@ -394,6 +398,9 @@ export function refusEmplacementDeMain(
   const it = (hero.items ?? []).find((i) => i.uid === uid);
   if (!it) return t('pf.loadoutItemNotFound');
   if (it.equipped && isWearable(it, cat)) return t('pf.loadoutWorn');
+  const cases = casesDeMain(hero);
+  if ((partieDuBrasInutilisable(hero, 'main') || partieDuBrasInutilisable(hero, 'secondaire'))
+    && (!cases[slot] || mainsDuPorteur(hero, it, true, cat) === 2)) return t('pf.mainInutilisable');
   const sangle = bouclierSangle(hero, cat);
   if (slot === 'secondaire' && !isOffHandEligible(it, cat, sangle)) return t('pf.offHandIneligible');
   if (sangle && !setCompatibleAvecSangle(hero, lo, cat, { main: slot, objet: it })) return t('pf.sangleIncompatible');
@@ -496,7 +503,7 @@ export function depenserPx(get: Get, set: Set, heroId: string, depense: (h: Comb
   return true;
 }
 
-type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'acheterLeSort' | 'changerDeCarriere';
+type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'acheterLeSort' | 'entrainerLaMainSecondaire' | 'changerDeCarriere';
 
 export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeDAchatDeProgression> = {
   [K in V]: { verbe: K; args: Parameters<ActionsDuNoyau[K]> };
@@ -519,6 +526,16 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
     case 'acheterLaCaracteristique': return resoudreAchatDeCaracteristique(s, heros, geste.args[1]);
     case 'acheterLaCompetence': return resoudreAchatDeCompetence(s, heros, geste.args[1]);
     case 'acheterLeTalent': return resoudreAchatDeTalent(heros, geste.args[1], catalogueDu(s));
+    case 'entrainerLaMainSecondaire': {
+      const offre = entrainementDeLaMain(heros, catalogueDu(s));
+      if (!offre) return { refus: t('pf.mainSansEntrainement', { name: nomDe(heros) }) };
+      if (offre.refus) return { refus: offre.refus };
+      const { perte, cout, rang } = offre;
+      const apres = { ...heros };
+      acheterLaReeducation(apres, perte, rang, cout);
+      return { heros: apres, cout,
+        message: t('pf.mainEntrainee', { name: nomDe(heros), cout }) };
+    }
     case 'acheterLeSort': return resoudreAchatDuSort(heros, geste.args[1], opts, catalogueDu(s));
     case 'changerDeCarriere': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2]);
   }
@@ -1615,6 +1632,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     acheterLaCompetence: (heroId, skill) => acheterLaCompetence(get, set, heroId, skill),
     acheterLeTalent: (heroId, talent) => acheterLeTalent(get, set, heroId, talent),
     designerLeCreneau: (heroId, slotKey, option) => designerLeCreneau(get, set, heroId, slotKey, option),
+    entrainerLaMainSecondaire: (heroId) => void jouerAchatDeProgression(get, set, { verbe: 'entrainerLaMainSecondaire', args: [heroId] }),
     acheterLeSort: (heroId, spellId) => void jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [heroId, spellId] }),
     acheterLaComposante: (heroId, spellId) => acheterLaComposante(get, set, heroId, spellId),
     designerLeComposant: (uid, spellId) => designerLeComposant(get, set, uid, spellId),
