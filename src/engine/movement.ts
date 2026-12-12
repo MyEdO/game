@@ -7,7 +7,7 @@ import { loseWounds, addCondition, faitsDesPoses } from './conditions';
 import { type Applique, entreeDeFait } from './faits';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type TestResult } from './tests';
+import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type JetPose } from './tests';
 import { effectiveMovement } from './encumbrance';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher } from './grid';
 import { getTestPolicy } from './testPolicy';
@@ -123,10 +123,10 @@ export function resolveDeliberateFall(
 
 /** Issue rangée d'une chute volontaire : le jet (cible mesurée) et la hauteur effective. */
 export type IssueDeChute = { success: boolean; roll: number; dr: number; effectiveMetres: number } & CibleMesuree;
-/** PROJECTION PURE d'un `TestResult` sur l'issue d'une chute volontaire (−1 m par DR positif,
- *  LDB 15 l.82). SÉPARE le jet de sa lecture : le socle des jets rejoue cette projection sur un dé SAISI sans
- *  relancer, et sans recopier la formule. */
-export function fallFromTest(t: TestResult, metres: number): IssueDeChute {
+/** PROJECTION PURE d'un jet posé (`JetPose`) sur l'issue d'une chute volontaire (−1 m par DR positif,
+ *  LDB 15 l.82). SÉPARE le jet de sa lecture : le règlement de la bande de chute (`noyau/gesteDArete.ts`) la joue sur
+ *  la rangée jetée, influences comprises, sans recopier la formule. */
+export function fallFromTest(t: JetPose, metres: number): IssueDeChute {
   const reduction = Math.max(0, t.sl); // −1 m par DR (positif) ; échec = aucune réduction
   return { success: t.success, roll: t.roll, ...cibleMesuree(t), dr: t.sl, effectiveMetres: Math.max(0, metres - reduction) };
 }

@@ -78,7 +78,6 @@ const STATE_FIELDS = {
   pendingDualStrike: { init: null, resetOn: ['scene'] },
   pendingLogQueue: { init: [], resetOn: ['scene', 'combatStart'] },
   scheduledEffects: { init: [], resetOn: [] },
-  pendingFall: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingShipManeuver: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingShipBattery: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingShanty: { init: null, resetOn: ['scene', 'combatStart'] },

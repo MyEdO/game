@@ -50,7 +50,6 @@ import type {
   PendingSiegeAim,
   PendingCleave,
   PendingDualStrike,
-  PendingFall,
   PendingShipManeuver,
   PendingShipBattery,
   PendingShanty,
@@ -847,8 +846,6 @@ export interface EtatDeJeu {
   /** File d'effets PROGRAMMÉS (minuteries `delayedEffect`) — déclenchés au franchissement de
    *  leur échéance dans `avancerLeTemps`. */
   scheduledEffects: ScheduledEffect[];
-  /** Chute VOLONTAIRE en cours (LDB 15 l.82 — choix Sauter/Tenter, puis modale du Test `chute` → chute). */
-  pendingFall: PendingFall | null;
   /** Manœuvre navale en cours (MDG 13 : Test de Navigation du barreur → vire le cap + avance). */
   pendingShipManeuver: PendingShipManeuver | null;
   /** Tir de batterie en cours (MDG 14 : Test d'équipage des Artilleurs → volée sur la cible). */

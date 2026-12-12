@@ -46,7 +46,7 @@ import {
 } from './creation/creationEnCours';
 import { creerActionsDesPossessions } from './possessionsFlow';
 import { creerActionsDeMarche } from './marcheDuGroupe';
-import { cloturesDeFranchissement, creerActionsDeFranchissement, reglagesDeFranchissement } from './gesteDArete';
+import { creerActionsDeFranchissement } from './gesteDArete';
 import { creerActionsDInteraction } from './interactionsDExploration';
 import { choixDeConversation } from './conversation';
 import {
@@ -134,7 +134,6 @@ import type { Carrier } from './monde/carrier';
 import type { SeatOccupant } from './monde/seating';
 import type { AdvantageCamp } from '../engine/advantagePool';
 import type { EffectTargeting } from '../engine/flowCore';
-import type { phaseDeChute } from './fallMove';
 import type { Tool } from './sceneEditLecture';
 import type { ActionDArchitecture, OutilDeLEditeur } from './edition/session';
 import type { ContexteDuPointeur } from './edition/pointeur';
@@ -349,7 +348,7 @@ const verrousDuLexique: [
     | Extract<EffectTargeting, { pick: string }>['pick'] | NonNullable<Extract<EffectTargeting, { pick: string }>['sizeAtMost']>>, MotDuLexique>, // #3977
   Verrou<Mots<NonNullable<ManeuverDef['modeDAvantage']> | ManeuverDef['ciblage']>, MotDuLexique>, // #3977
   Verrou<Mots<NonNullable<SkillData['combatSubstitute']>['role'] | NonNullable<SkillData['combatSubstitute']>['gate']>, MotDuLexique>, // #3977
-  Verrou<Mots<PendingDisengage['phase'] | ReturnType<typeof phaseDeChute>>, MotDuLexique>, // #3977
+  Verrou<Mots<PendingDisengage['phase']>, MotDuLexique>, // #3977
   Verrou<Mots<Tool['mode'] | OutilDeLEditeur['mode'] | ActionDArchitecture | NonNullable<ContexteDuPointeur['architecture']>['action']>, MotDuLexique>, // #3977
   Verrou<Mots<EntrainementOption['kind'] | CibleDAugmentation['kind']>, MotDuLexique>, // #3977
   Verrou<Mots<keyof SequenceState | Exclude<ClesDeLUnion<SequenceVerdict<unknown>>, 'log'> | SequenceVerdict<unknown>['suite'] | keyof SequenceRoundActors
@@ -364,7 +363,6 @@ function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
     ...cloturesDuCombat(get, set),
     ...cloturesDeCorruption(get, set),
     ...cloturesDuLotDEtal(get, set),
-    ...cloturesDeFranchissement(get, set),
     ...cloturesDInterlude(get, set),
     ...cloturesDuMedecin(get, set),
     ...cloturesDesTestsDeScene(get, set),
@@ -376,7 +374,6 @@ function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
 function reglagesDuJet(get: Get, set: SetDesClesReservees): CorpsDesReglages {
   return {
     ...reglagesDuCombat(get, set),
-    ...reglagesDeFranchissement(get, set),
     ...reglagesDeCorruption(get, set),
     ...reglagesDesTestsDeScene(get, set),
   } satisfies CorpsDesReglages;

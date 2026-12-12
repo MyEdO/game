@@ -15,18 +15,23 @@ import type { IdDeCombattant } from './designations';
 import type { MsgKey } from '../i18n';
 import { capaciteDuPas, caseOpposee, type AreteUtilisable, type CapaciteArete } from './aretes';
 import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranchissement, mouvementDeLEnjambee, mouvementDEscalade } from './fallMove';
-import { tombantsNommes } from './refusDeChute';
-import type { CloturesDuJet } from './rollFlowSpecs';
 import { type Scene, isWalkable } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { inBattleId, meneurDeboutDuMonde, estDebout } from './monde/combatants';
+import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { mobileDuTour, type RefusDuTour } from './combatFlow';
 import { isMount, isRider, movementRemaining } from './mount';
 import { findActionById } from '../data';
 import { regle } from '../data/schemas/catalogue/catalogue';
-import type { PendingFall, TombantParticipant } from './pendings';
-import type { CorpsDesReglages } from './reglagesDuJet';
+import type { BatchParticipant, CascadeStep, ChuteVolontaire } from './pendings';
+import { buildBand, choiceStep, openSequence } from './rollSeam';
+import { compteurDeSequence, purposeDeLaCascadeEnCours, pushStep } from './cascade';
+import type { BuiltCascadeStep } from './stepBrand';
+import { tenuParUnHumain } from './sieges';
+import type { PartDeTable } from './tablesPosees';
+import { dataLabel, flowStakeRef } from '../data';
+import { fallFromTest } from '../engine/movement';
+import { estJete } from '../engine/tests';
 import { jouerFlowEntier, applyEffects, ouvrirChute, effectTargets, openSkillTest } from './combatEffects';
 import { condCtx } from './bourseFlow';
 import { combatConditionCtx } from './combat/flowEval';
@@ -141,23 +146,21 @@ export function gesteDArete(s: Jeu): GesteOuvert | RefusGeste {
   return { ...v, scene, battle };
 }
 
-/** Le Test de chute tenté consomme l'Action (LDB 13 l.86-88) : refusé quand elle est déjà prise.
- *  `tombantId` = la rangée qui déclare. Lu par « Tenter » (`jetRegler('chute', 'tenter', …)`) et par son option dans la
- *  modale (`ui/FallModal.tsx`). */
-export function refusDuTestDeChute(s: Jeu, tombantId: string): RefusGeste | null {
+/** Le Test de chute tenté consomme l'Action (LDB 13 l.86-88) : refusé quand elle est déjà prise. `tombantId` = le
+ *  tombant qui déclare ; lu par les voies qui tentent le Test (`voiesDuTombant`). */
+function refusDuTestDeChute(s: Jeu, tombantId: string): RefusGeste | null {
   const b = s.mode === 'battle' ? s.battle : null;
   if (!b?.acted) return null;
   return refus('fall.actionDejaPrise', { name: nomDe(garanti(inBattleId(b, tombantId), tombantId, 'sauteur')) });
 }
 
-/** Se suspendre d'abord coûte, en combat, le Mouvement de `mouvementDeLaChute` : refusé quand le
- *  Mouvement restant ne le couvre pas. Lu par la déclaration (`jetRegler('chute', 'suspendre', …)`) et par son option dans la
- *  modale (`ui/FallModal.tsx`). */
-export function refusDeLaSuspension(s: Jeu, tombantId: string): RefusGeste | null {
+/** Se suspendre d'abord coûte, en combat, le Mouvement de `mouvementDeLaChute` : refusé quand le Mouvement restant ne le
+ *  couvre pas. Lu par les voies qui se suspendent (`voiesDuTombant`). */
+function refusDeLaSuspension(s: Jeu, chute: ChuteVolontaire, tombantId: string): RefusGeste | null {
   const b = s.mode === 'battle' ? s.battle : null;
-  if (!b || !s.pendingFall || !s.scene) return null;
+  if (!b || !s.scene) return null;
   const c = garanti(inBattleId(b, tombantId), tombantId, 'sauteur');
-  const cout = mouvementDeLaChute(s.pendingFall, true, sceneMetresPerTile(s.scene));
+  const cout = mouvementDeLaChute(chute, true, sceneMetresPerTile(s.scene));
   return movementRemaining(b, c, sceneMetresPerTile(s.scene)) < cout ? refus('fall.suspension.mouvementInsuffisant', { name: nomDe(c), cout }) : null;
 }
 
@@ -167,35 +170,36 @@ export function gestesDeplacantsOuverts(s: Jeu): boolean {
 }
 
 /**
- * Atterrissage d'une chute VOLONTAIRE (LDB 15 l.82 ; EDO 01 l.231) : chaque TOMBANT subit SA hauteur —
- * chute pleine (`metresRetenus`) sans Test, `effectiveMetres` du Test sinon ; à 0 m ou moins, AUCUN Dégât
- * (bypass EXPLICITE : `applyFall(c,0,rng)` ne garantit PAS 0 dégât seul, cf. son d10). Le Test TENTÉ
- * consomme l'Action (LDB 13 l.86-88, patron de l'`escalade` « surface »). Exploration : le PAS du groupe
- * (`poserLeGroupe`, ses déclencheurs) d'abord, puis une chute par tombant ; combat : le seul tombant.
+ * Atterrissage d'une chute VOLONTAIRE (LDB 15 l.82 ; EDO 01 l.231) : chaque TOMBANT subit SA hauteur — chute pleine
+ * (`metresRetenus`) sans Test, celle de sa rangée jetée dans `rangees` sinon (`fallFromTest`) ; à 0 m ou moins, AUCUN
+ * Dégât (bypass EXPLICITE : `applyFall(c,0,rng)` ne garantit PAS 0 dégât seul, cf. son d10). Le Test TENTÉ consomme
+ * l'Action (LDB 13 l.86-88, patron de l'`escalade` « surface »). Exploration : le PAS du groupe (`poserLeGroupe`, ses
+ * déclencheurs) d'abord, puis une chute par tombant ; combat : le seul tombant.
  */
-function settleFall(get: Get, set: Set, p: PendingFall): void {
+function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: readonly BatchParticipant[]): void {
   const { scene, mode, battle } = get();
-  set({ pendingFall: null });
   if (!scene) return;
   const pool = mode === 'battle' ? (battle?.combatants ?? []) : get().party;
-  const chutes = p.participants.flatMap((part) => {
-    const c = pool.find((x) => x.id === part.id);
-    const m = part.attempt ? part.result?.effectiveMetres : metresRetenus(p, part);
-    return c && m !== undefined ? [{ c, m: Math.max(0, m) }] : [];
+  const chutes = chute.tombants.flatMap((d) => {
+    const c = pool.find((x) => x.id === d.id);
+    const retenus = metresRetenus(chute, d);
+    const jet = rangees.find((r) => r.id === d.id)?.result;
+    const m = d.tenter && estJete(jet) ? fallFromTest(jet, retenus).effectiveMetres : retenus;
+    return c ? [{ c, m: Math.max(0, m) }] : [];
   });
   // Le tour se solde À LA TENTATIVE (LDB 13 l.86-88 : c'est le Test tenté qui consomme l'Action), donc
   // AVANT l'atterrissage : ce coût ne dépend pas de ce que dira le 1d10 de chute (#1508). Combat : le
   // seul tombant est l'initiateur, son Mouvement est `mouvementDeLaChute`.
-  const initiateur = p.participants.find((x) => x.id === p.initiateurId);
-  soldeDeLAction(get, set, p.participants.some((x) => x.attempt === true), mouvementDeLaChute(p, initiateur?.suspendre === true, sceneMetresPerTile(scene)));
+  const initiateur = chute.tombants.find((x) => x.id === chute.initiateurId);
+  soldeDeLAction(get, set, chute.tombants.some((x) => x.tenter === true), mouvementDeLaChute(chute, initiateur?.suspendre === true, sceneMetresPerTile(scene)));
   if (mode === 'battle') {
     for (const { c, m } of chutes) {
-      if (m > 0) jouerFlowEntier(applyEffects(get, set, [{ type: 'fall', target: 'heros', heroId: c.id, metres: m, to: p.to }]));
-      else { placeCombatant(c, scene, p.to); get().ecrireAuJournal(ligneDeTexte(t('fall.jumpSafe', { name: nomDe(c) }))); }
+      if (m > 0) jouerFlowEntier(applyEffects(get, set, [{ type: 'fall', target: 'heros', heroId: c.id, metres: m, to: chute.to }]));
+      else { placeCombatant(c, scene, chute.to); get().ecrireAuJournal(ligneDeTexte(t('fall.jumpSafe', { name: nomDe(c) }))); }
     }
     return;
   }
-  poserLeGroupe(get, set, { ...p.to });
+  poserLeGroupe(get, set, { ...chute.to });
   // Les 1d10 de TOUS les tombants s'ouvrent ENSEMBLE (`ouvrirChute`, patron de l'Effet `fall` à plusieurs
   // cibles et de `collapseStructure`) : la séquence compte d'emblée chaque dé de la chute.
   for (const { c, m } of chutes) {
@@ -204,6 +208,76 @@ function settleFall(get: Get, set: Set, p: PendingFall): void {
       ouvrirChute(set, c, m);
     } else get().ecrireAuJournal(ligneDeTexte(t('fall.jumpSafe', { name: nomDe(c) })));
   }
+}
+
+/** Le genre d'étape de la déclaration d'un tombant. LDB 15 l.82 ; EDO 01 l.231 */
+const DECLARATION_DE_CHUTE_KIND = 'declaration-de-chute';
+/** Le genre d'étape de la bande des tombants qui tentent le Test. LDB 15 l.82 */
+const CHUTE_VOLONTAIRE_KIND = 'chute-volontaire';
+
+/** Les voies d'une déclaration de chute, la DOMINANTE d'abord (celle que prend d'office un tombant qu'aucun humain ne
+ *  tient, valeur d'ingénierie : la moindre hauteur, `soldeDeLAction`). LDB 15 l.82 ; EDO 01 l.231 */
+const VOIES_DE_CHUTE = [
+  { key: 'suspendreTenter', tenter: true, suspendre: true },
+  { key: 'tenter', tenter: true, suspendre: false },
+  { key: 'suspendreSauter', tenter: false, suspendre: true },
+  { key: 'sauter', tenter: false, suspendre: false },
+] as const;
+
+/** Les voies offertes au tombant `id` : celles qui se suspendent quand la croisée l'offre, chacune avec son refus
+ *  (`refusDuTestDeChute`, `refusDeLaSuspension`) ; « sauter » n'en a jamais. */
+function voiesDuTombant(s: Jeu, chute: ChuteVolontaire, id: string) {
+  return VOIES_DE_CHUTE.filter((v) => !v.suspendre || chute.suspendu !== undefined).map((v) => {
+    const r = (v.tenter ? refusDuTestDeChute(s, id) : null) ?? (v.suspendre ? refusDeLaSuspension(s, chute, id) : null);
+    const metres = v.suspendre ? chute.suspendu : chute.metres;
+    return { ...v, label: t(`fall.option.${v.key}`, { metres: metres ?? chute.metres }), ...(r ? { refus: t(r.refus, r.vars) } : {}) };
+  });
+}
+
+/** La voie dominante ouverte d'une liste de voies (`VOIES_DE_CHUTE`) : « sauter » n'est jamais refusé. */
+const voieDominante = <V extends { refus?: string }>(voies: readonly V[]): V => garanti(voies.find((v) => !v.refus), 'chute', 'voie ouverte');
+
+/** L'étape suivante de la chaîne de la chute, en fabrique indexée : la déclaration du premier tombant qui n'a pas déclaré
+ *  (son « Annuler » sur la seule étape de l'initiateur), sinon la bande de ceux qui tentent le Test ; `null` s'il n'y a
+ *  plus rien à déclarer ni à jeter. Patron `combatFlow.pousserLaSuiteDuContreSort`. LDB 15 l.82 ; EDO 01 l.231 */
+function suiteDeLaChute(get: Get, chute: ChuteVolontaire): ((index: number) => BuiltCascadeStep | undefined) | null {
+  const s = get();
+  const declarant = chute.tombants.find((d) => d.tenter === undefined);
+  if (declarant) {
+    const voies = voiesDuTombant(s, chute, declarant.id);
+    return (index) => choiceStep({
+      id: `${DECLARATION_DE_CHUTE_KIND}-${declarant.id}-${index}`, kind: DECLARATION_DE_CHUTE_KIND, actorId: declarant.id,
+      label: chute.suspendu === undefined ? t('fall.modale.denivele', { metres: chute.metres }) : t('fall.modale.deniveleSuspendu', { metres: chute.metres, suspendu: chute.suspendu }),
+      options: voies.map(({ key, label, refus: r }) => ({ key, label, ...(r ? { refus: r } : {}) })),
+      defaultChoice: voieDominante(voies).key,
+      stakeRule: { category: 'regles', id: 'chute' },
+      meta: { chute },
+      ...(declarant.id === chute.initiateurId ? { annulable: {} } : {}),
+    });
+  }
+  const tentants = chute.tombants.filter((d) => d.tenter === true);
+  if (!tentants.length) return null;
+  const test = testDeRegle('chute', 'tenter', s.catalogue);
+  return (index) => buildBand(get, {
+    id: `${CHUTE_VOLONTAIRE_KIND}-${chute.initiateurId}-${index}`, kind: CHUTE_VOLONTAIRE_KIND, label: dataLabel(test.label),
+    difficulty: test.difficulty,
+    porteurs: tentants.map((d) => ({ actor: garanti(porteurParId(s, d.id), d.id, 'tombant'), ligne: { test } })),
+    stake: flowStakeRef('chute-test', { values: { metres: Math.max(...tentants.map((d) => metresRetenus(chute, d))) } }),
+    meta: { chute },
+  });
+}
+
+/** La déclaration de l'étape `step` jointe à la chute de son `meta`, puis la suite de la chaîne au but de la séquence
+ *  en cours, ou le règlement quand personne ne tente. Sans choix, c'est l'initiateur qui annule : la chute n'a pas lieu.
+ *  Patron `combatFlow.appliquerLaDeclarationDeContreSort`. LDB 15 l.82 */
+function appliquerLaDeclarationDeChute(get: Get, set: Set, step: CascadeStep): void {
+  const voie = VOIES_DE_CHUTE.find((v) => v.key === step.chosen);
+  if (!voie) return;
+  const chute = garanti(step.meta?.chute, step.id, 'chute déclarée');
+  const suite: ChuteVolontaire = { ...chute, tombants: chute.tombants.map((d) => (d.id === step.actorId ? { id: d.id, tenter: voie.tenter, suspendre: voie.suspendre } : d)) };
+  const fabrique = suiteDeLaChute(get, suite);
+  if (fabrique) pushStep(set, fabrique, purposeDeLaCascadeEnCours);
+  else reglerLaChute(get, set, suite, []);
 }
 
 /** Les TOMBANTS d'une chute volontaire : combat = l'actif seul ; exploration = le groupe
@@ -223,7 +297,7 @@ function arriveeOccupee(battle: BattleState, mover: Combatant, to: Pt, cat: Cata
   return env.blocked.has(k) || !!env.noStop?.has(k);
 }
 
-/** SOLDE de l'Action/du Mouvement d'un tour à la tentative de saut (`settleFall`) — nommé pour être
+/** SOLDE de l'Action/du Mouvement d'un tour à la tentative de saut (`reglerLaChute`) — nommé pour être
  *  joué AVANT l'atterrissage, là où il ne dépend d'aucun dé (LDB 13 l.86-88). `mouvement` = cases
  *  dépensées (`mouvementDeLaChute`). */
 function soldeDeLAction(get: Get, set: Set, actionSpent: boolean, mouvement: number): void {
@@ -273,10 +347,11 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     }
   },
   /** Chute VOLONTAIRE (LDB 15 l.82) : depuis `from` (case du sauteur) vers `to` (case cardinale plus
-   *  basse, `planFranchissement`) — geste JOUEUR seulement (IA hors périmètre : elle ne saute jamais). Ouvre le
-   *  choix pré-jet `pendingFall` (Sauter / Tenter, et se suspendre d'abord quand la croisée l'offre),
-   *  résolu par `jetRegler('chute', …)`. Le Mouvement que `soldeDeLAction` imputera (`mouvementDeLaChute`) est
-   *  vérifié ici (le pas, l'allège) et à la déclaration (la suspension, `refusDeLaSuspension`). */
+   *  basse, `planFranchissement`) — geste JOUEUR seulement (IA hors périmètre : elle ne saute jamais). Ouvre la chaîne
+   *  des déclarations au but `'test'` (`suiteDeLaChute`) : le tombant non debout chute pleine, celui qu'aucun humain ne
+   *  tient prend la voie dominante, à leur naissance ; sans déclaration ni Test, la chute se règle d'emblée. Le
+   *  Mouvement que `soldeDeLAction` imputera (`mouvementDeLaChute`) est vérifié ici (le pas, l'allège) et à la
+   *  déclaration (la suspension, `refusDeLaSuspension`). */
   chute: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;
     const cat = get().catalogue;
@@ -290,18 +365,27 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     // Membre VIVANT non debout : maison `chute-tombant-non-debout` (EDO 01 l.231, LDB 15 l.82).
     const nonDebout = tombants.find((c) => !estDebout(c));
     if (nonDebout && regle('chute-tombant-non-debout', cat) !== 'chute-pleine') return void refuserGeste(get, set, t('fall.refus.nonDebout', { name: nomDe(nonDebout) }));
-    set({
-      pendingFall: {
-        test: testDeRegle('chute', 'tenter', cat),
-        to: plan.to, metres: plan.metres, initiateurId: mover.id,
-        ...(plan.suspendu !== undefined ? { suspendu: plan.suspendu } : {}),
-        ...(plan.allege !== undefined ? { allege: plan.allege } : {}),
-        participants: tombants.map((c) => (estDebout(c)
-          ? { id: c.id, interactive: true, attempt: null, ...(plan.suspendu !== undefined ? { suspendre: null } : {}), result: null }
-          : { id: c.id, interactive: false, attempt: false, ...(plan.suspendu !== undefined ? { suspendre: false } : {}), result: null })),
-      },
-      ...(battle ? { battle: { ...battle, action: null, preview: null } } : {}),
-    });
+    if (battle) set({ battle: { ...battle, action: null, preview: null } });
+    const s = get();
+    const saut: ChuteVolontaire = {
+      to: plan.to, metres: plan.metres, initiateurId: mover.id,
+      ...(plan.suspendu !== undefined ? { suspendu: plan.suspendu } : {}),
+      ...(plan.allege !== undefined ? { allege: plan.allege } : {}),
+      tombants: [],
+    };
+    const chute: ChuteVolontaire = {
+      ...saut,
+      tombants: tombants.map((c) => {
+        if (!estDebout(c)) return { id: c.id, tenter: false, suspendre: false };
+        if (tenuParUnHumain(s, c.id)) return { id: c.id };
+        const { tenter, suspendre } = voieDominante(voiesDuTombant(s, saut, c.id));
+        return { id: c.id, tenter, suspendre };
+      }),
+    };
+    const fabrique = suiteDeLaChute(get, chute);
+    if (!fabrique) return void reglerLaChute(get, set, chute, []);
+    const etape = fabrique(compteurDeSequence(get(), 'test'));
+    if (etape) openSequence(get, set, { title: testDeRegle('chute', 'tenter', cat).label, purpose: 'test', steps: [etape] });
   },
   enjamber: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;
@@ -337,53 +421,19 @@ export function creerActionsDeFranchissement(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
-/** La rangée du tombant `pid` qui reste à déclarer, ou `null` après avoir refusé le geste : un intent coop PÉRIMÉ
- *  (double clic d'un invité, tombant étranger) arrive jusqu'ici ; sans saut ouvert, le réglage est déjà fermé
- *  (`fermetureDuReglage`). */
-function tombantADeclarer(get: Get, set: Set, pid: string): { p: PendingFall; part: TombantParticipant } | null {
-  const p = garanti(get().pendingFall, 'fall', 'saut ouvert');
-  const part = p.participants.find((x) => x.id === pid);
-  if (!part) { refuserGeste(get, set, t('fall.refus.horsDuSaut', { id: pid, tombants: tombantsNommes(get(), p.participants.filter((x) => x.interactive)) })); return null; }
-  if (part.attempt !== null) { refuserGeste(get, set, t('fall.refus.dejaDeclare')); return null; }
-  return { p, part };
-}
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = [DECLARATION_DE_CHUTE_KIND, CHUTE_VOLONTAIRE_KIND] as const;
 
-/** Les déclarations d'un tombant (`CorpsDesReglages`), chacune figée une fois posée : l'axe HAUTEUR (EDO 01 l.231),
- *  offert par la croisée et déclaré d'abord, puis le saut, avec ou sans Test (LDB 15 l.82). */
-export function reglagesDeFranchissement(get: Get, set: Set) {
-  return {
-    chute: {
-      suspendre: (suspendre, pid) => {
-        const tombant = tombantADeclarer(get, set, garanti(pid, 'fall', 'tombant'));
-        if (!tombant) return;
-        if (tombant.part.suspendre != null) return void refuserGeste(get, set, t('fall.refus.dejaDeclare'));
-        if (suspendre) {
-          const refus = refusDeLaSuspension(get(), tombant.part.id);
-          if (refus) return void refuserGeste(get, set, t(refus.refus, refus.vars));
-        }
-        set({ pendingFall: { ...tombant.p, participants: tombant.p.participants.map((x) => (x.id === tombant.part.id ? { ...x, suspendre } : x)) } });
-      },
-      tenter: (attempt, pid) => {
-        const tombant = tombantADeclarer(get, set, garanti(pid, 'fall', 'tombant'));
-        if (!tombant) return;
-        const { p, part } = tombant;
-        if (p.suspendu !== undefined && part.suspendre == null) return void refuserGeste(get, set, t('fall.refus.suspensionOfferte'));
-        if (attempt) {
-          const refus = refusDuTestDeChute(get(), part.id);
-          if (refus) return void refuserGeste(get, set, t(refus.refus, refus.vars));
-        }
-        const suite: PendingFall = { ...p, participants: p.participants.map((x) => (x.id === part.id ? { ...x, attempt } : x)) };
-        // Toutes les rangées sautent SANS Test (RAW « vous pouvez tenter ») : rien à lancer, l'étape se résout.
-        if (suite.participants.every((x) => x.attempt === false)) { settleFall(get, set, suite); return; }
-        set({ pendingFall: suite });
-      },
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    [DECLARATION_DE_CHUTE_KIND]: (get, set, step) => {
+      appliquerLaDeclarationDeChute(get, set, step);
+      return {};
     },
-  } satisfies Pick<CorpsDesReglages, 'chute'>;
-}
-
-/** Les clôtures du franchissement (`CloturesDuJet`) : `jetValider` les joue, tant que le flux les ouvre. */
-export function cloturesDeFranchissement(get: Get, set: Set) {
-  return {
-    chute: () => settleFall(get, set, garanti(get().pendingFall, 'fall', 'chute ouverte')),
-  } satisfies Partial<CloturesDuJet>;
-}
+    [CHUTE_VOLONTAIRE_KIND]: (get, set, step) => {
+      reglerLaChute(get, set, garanti(step.meta?.chute, step.id, 'chute jetée'), step.participants ?? []);
+      return {};
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+};

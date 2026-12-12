@@ -8,11 +8,14 @@ import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { planFranchissement, defautDeSuspension, phaseDeChute } from './fallMove';
+import { planFranchissement, defautDeSuspension } from './fallMove';
+import type { CascadeStep } from './pendings';
 import { scenePlanDefects } from './planDefects';
 import { buildScene } from './mapSpec';
 import { patchWall } from './sceneEdit';
-import { setRule } from '../engine/policy';
+import { resetRule, setRule } from '../engine/policy';
+import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -26,6 +29,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 
 const g = () => banc.getState();
+const courante = (): CascadeStep => { const p = g().pendingCascade!; return p.participants[p.cursor]; };
 const chambre = { x: 1, y: 1, z: 1 };
 const rue = { x: 2, y: 1 };
 
@@ -136,28 +140,17 @@ describe('exploration : chaque tombant déclare SA hauteur', () => {
     banc.setState({ party: [a, b], partyPos: chambre, scene: etage(2) });
   });
 
-  it('l’étape offre l’axe : `suspendu` porté, chaque rangée non déclarée sur ses DEUX axes', () => {
+  it('l’étape offre l’axe : `suspendu` porté, les quatre voies au premier tombant, aucun tombant déclaré', () => {
     g().franchirLArete(rue);
-    const p = g().pendingFall!;
-    expect(p).toMatchObject({ metres: 4, suspendu: 2, allege: 1 });
-    expect(p.participants.map((x) => [x.attempt, x.suspendre])).toEqual([[null, null], [null, null]]);
-    expect(phaseDeChute(p)).toBe('choix');
-  });
-
-  it('axe hauteur manquant alors qu’il est offert → refus NOMMÉ, rangée non déclarée', () => {
-    g().franchirLArete(rue);
-    g().jetRegler('chute', 'tenter', false, A);
-    expect(g().pendingFall!.participants.find((x) => x.id === A)!.attempt).toBeNull();
-    expect(journalise()).toMatch(/ce saut offre de se suspendre d’abord ; la déclaration dit si le tombant se suspend/);
+    expect(courante()).toMatchObject({ kind: 'declaration-de-chute', actorId: A });
+    expect(courante().meta!.chute).toMatchObject({ metres: 4, suspendu: 2, allege: 1, tombants: [{ id: A }, { id: B }] });
+    expect(courante().options!.map((o) => o.key)).toEqual(['suspendreTenter', 'tenter', 'suspendreSauter', 'sauter']);
   });
 
   it('A se suspend (chute de 2 m), B saute de toute la hauteur (4 m)', () => {
     g().franchirLArete(rue);
-    g().jetRegler('chute', 'suspendre', true, A);
-    g().jetRegler('chute', 'tenter', false, A);
-    g().jetRegler('chute', 'suspendre', false, B);
-    g().jetRegler('chute', 'tenter', false, B);
-    expect(g().pendingFall).toBeNull();
+    avanceEtapeCascade(g, undefined, () => 'suspendreSauter');
+    avanceEtapeCascade(g, undefined, () => 'sauter');
     expect(g().partyPos).toEqual({ x: 2, y: 1, z: 0 });
     const chutes = drainerChutes();
     expect(chutes.get(A), 'A s’est suspendu').toBe(2);
@@ -166,14 +159,14 @@ describe('exploration : chaque tombant déclare SA hauteur', () => {
 
   it('se suspendre PUIS tenter : le Test réduit la hauteur de suspension (LDB 15 l.82)', () => {
     g().franchirLArete(rue);
-    g().jetRegler('chute', 'suspendre', true, A);
-    g().jetRegler('chute', 'tenter', true, A);
-    g().jetRegler('chute', 'suspendre', false, B);
-    g().jetRegler('chute', 'tenter', false, B);
-    expect(phaseDeChute(g().pendingFall!)).toBe('jet');
-    g().jetLancer('chute', A);
-    const r = g().pendingFall!.participants.find((x) => x.id === A)!.result!;
-    expect(r.effectiveMetres).toBe(Math.max(0, 2 - Math.max(0, r.dr)));
+    avanceEtapeCascade(g, undefined, () => 'suspendreTenter');
+    avanceEtapeCascade(g, undefined, () => 'sauter');
+    expect(courante()).toMatchObject({ kind: 'chute-volontaire', actorId: A });
+    const cible = courante().participants!.find((x) => x.id === A)!.target!;
+    avanceEtapeCascade(g, (_e, rangee) => (rangee ? cible - 10 : undefined));
+    const chutes = drainerChutes();
+    expect(chutes.get(A), 'dix sous la cible : DR +1, 2 − 1 m').toBe(1);
+    expect(chutes.get(B)).toBe(4);
   });
 });
 
@@ -197,8 +190,8 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
   it('saut par une croisée, sans suspension : le pas + l’allège (1 m à ½ vitesse, 2 m/case → 1)', () => {
     const { H } = setup();
     g().franchirLArete(rue);
-    g().jetRegler('chute', 'suspendre', false, H.id);
-    g().jetRegler('chute', 'tenter', false, H.id);
+    avanceEtapeCascade(g, undefined, () => 'sauter');
+    drainerChutes();
     const b = g().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 2, y: 1 });
     expect(b.movementUsed).toBe(2);
@@ -207,46 +200,52 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
   it('saut par une croisée d’allège 3 m : le pas + CETTE allège (3 m à ½ vitesse → 3 cases), jamais une valeur globale', () => {
     const { H } = setup(0, etage(undefined, 3));
     g().franchirLArete(rue);
-    expect(g().pendingFall).toMatchObject({ metres: 4, allege: 3 });
-    g().jetRegler('chute', 'tenter', false, H.id);
+    expect(courante().meta!.chute).toMatchObject({ metres: 4, allege: 3 });
+    avanceEtapeCascade(g, undefined, () => 'sauter');
+    drainerChutes();
     const b = g().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 2, y: 1 });
     expect(b.movementUsed).toBe(4);
   });
 
   it('en se suspendant (`descente-facile`) : + la hauteur descendue (4 − 2 = 2 m à ½ vitesse → 2 cases)', () => {
-    const { H } = setup();
+    setup();
     g().franchirLArete(rue);
-    g().jetRegler('chute', 'suspendre', true, H.id);
-    g().jetRegler('chute', 'tenter', false, H.id);
+    avanceEtapeCascade(g, undefined, () => 'suspendreSauter');
+    drainerChutes();
     expect(g().battle!.movementUsed).toBe(4);
     expect(g().battle!.acted).toBe(false);
   });
 
-  it('Mouvement restant qui ne couvre pas la suspension → refus NOMMÉ à la déclaration, rien ne bouge', () => {
+  it('Mouvement restant qui ne couvre pas la suspension → les voies suspendues refusées NOMMÉMENT, rien ne bouge', () => {
     const { H } = setup(1); // Marche 4 − 1 = 3 < 4
     g().franchirLArete(rue);
-    g().jetRegler('chute', 'suspendre', true, H.id);
-    expect(journalise()).toMatch(/plus assez de Mouvement pour se suspendre avant de sauter \(4 cases\)/);
-    expect(g().pendingFall!.participants[0].suspendre).toBeNull();
-    g().jetRegler('chute', 'tenter', false, H.id);
-    expect(g().pendingFall!.participants[0].attempt).toBeNull();
+    const refus = t('fall.suspension.mouvementInsuffisant', { name: nomDe(H), cout: 4 });
+    expect(courante().options!.filter((o) => o.refus).map((o) => [o.key, o.refus])).toEqual([['suspendreTenter', refus], ['suspendreSauter', refus]]);
+    g().jetRegler('cascade', 'choix', 'suspendreSauter', courante().id);
+    expect(journalise()).toContain(refus);
+    expect(courante()).toMatchObject({ kind: 'declaration-de-chute', actorId: H.id });
+    expect(courante().chosen).toBeUndefined();
     expect(g().battle!.movementUsed).toBe(1);
   });
 
   it('Mouvement restant qui ne couvre pas l’allège → refus NOMMÉ au geste, aucune modale', () => {
     setup(3); // Marche 4 − 3 = 1 < 2
     g().franchirLArete(rue);
-    expect(g().pendingFall).toBeNull();
+    expect(g().pendingCascade).toBeNull();
     expect(journalise()).toMatch(/plus assez de Mouvement pour sauter par la fenêtre \(2 cases\)/);
   });
 
   it('mode `libre` : la suspension ne coûte rien de plus que le pas et l’allège', () => {
     setRule('fenetre-suspension', 'libre');
-    const { H } = setup();
-    g().franchirLArete(rue);
-    g().jetRegler('chute', 'suspendre', true, H.id);
-    g().jetRegler('chute', 'tenter', false, H.id);
-    expect(g().battle!.movementUsed).toBe(2);
+    try {
+      setup();
+      g().franchirLArete(rue);
+      avanceEtapeCascade(g, undefined, () => 'suspendreSauter');
+      drainerChutes();
+      expect(g().battle!.movementUsed).toBe(2);
+    } finally {
+      resetRule('fenetre-suspension');
+    }
   });
 });

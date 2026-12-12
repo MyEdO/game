@@ -12,7 +12,8 @@ import { mountUp } from './mount';
 import { computeMoveReach, resolveMovement } from './combatFlow';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege, GUEST_INTENTS } from './intentionsDeSiege';
-import { planFranchissement, phaseDeChute } from './fallMove';
+import { planFranchissement } from './fallMove';
+import { draineCascade } from './cascade.testkit';
 import { REFUS_FRANCHISSEMENT, gesteDArete, type GesteDeplacant } from './gesteDArete';
 import { climbMovementCost } from '../engine/movement';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -88,13 +89,16 @@ function combat(scene: Scene, pos: Pt, tour: { movementUsed?: number; acted?: bo
   foes.forEach((e) => (e.dead = true));
   H.engagedWith = [];
   placeCombatant(H, scene, pos);
-  banc.setState({ scene, journal: [], refus: null, pendingFall: null, pendingTest: null, battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false, movedPreAction: false, ...tour, reachable: new Map(), preview: null } });
+  banc.setState({ scene, journal: [], refus: null, pendingCascade: null, pendingTest: null, battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false, movedPreAction: false, ...tour, reachable: new Map(), preview: null } });
   return { H, foe: foes[0] };
 }
 
-/** Le geste a-t-il agi ? — le mobile n'est plus sur `de`, ou la modale de chute est ouverte. */
+/** La chute volontaire est-elle ouverte ? — une déclaration de chute dans la séquence en cours. */
+const chuteOuverte = (): boolean => g().pendingCascade?.participants.some((e) => e.kind === 'declaration-de-chute') ?? false;
+
+/** Le geste a-t-il agi ? — le mobile n'est plus sur `de`, ou la chute volontaire est ouverte. */
 const aAgi = (id: string, de: Pt): boolean => {
-  if (g().pendingFall) return true;
+  if (chuteOuverte()) return true;
   const p = g().battle!.combatants.find((c) => c.id === id)!.pos!;
   return p.x !== de.x || p.y !== de.y;
 };
@@ -137,10 +141,10 @@ describe('#2190, #3611 — la case de départ se lit dans l’état : une destin
   it('exploration : le groupe ne se téléporte pas', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     for (const c of CAS) {
-      banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: ailleurs, scene: c.scene(), pendingFall: null, dialogue: null, journal: [] });
+      banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: ailleurs, scene: c.scene(), pendingCascade: null, dialogue: null, journal: [] });
       c.agir(c.vers);
       expect(g().partyPos, c.geste).toEqual(ailleurs);
-      expect(g().pendingFall, c.geste).toBeNull();
+      expect(g().pendingCascade, c.geste).toBeNull();
       dit(refusDuPas(c));
     }
   });
@@ -179,7 +183,7 @@ describe('#3611 — toute destination hostile se refuse, dite, sans lever ni dé
   ] as const)('%s', (_cas, vers) => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     const scene = emptyScene('scene-test', 6, 6);
-    banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: { x: 2, y: 2 }, scene, pendingFall: null, dialogue: null, journal: [] });
+    banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: { x: 2, y: 2 }, scene, pendingCascade: null, dialogue: null, journal: [] });
     const plan = planFranchissement(scene, { x: 2, y: 2 }, vers);
     if (plan.kind !== 'none') throw new Error('une scène sans arête ne planifie aucun franchissement');
     expect(() => g().franchirLArete(vers)).not.toThrow();
@@ -240,14 +244,16 @@ describe('coûts et refus NOMMÉS (A4)', () => {
     dit('climb.actionDejaPrise', { name: H.label });
   });
 
-  it('chute : « Tenter » avec l’Action déjà prise → refus NOMMÉ, la modale reste au choix', () => {
+  it('chute : « Tenter » avec l’Action déjà prise → refus NOMMÉ, la déclaration reste au choix', () => {
     const { H } = combat(falaise(), top, { acted: true });
     g().franchirLArete(foot);
-    expect(phaseDeChute(g().pendingFall!)).toBe('choix');
-    g().jetRegler('chute', 'tenter', true, H.id);
-    expect(phaseDeChute(g().pendingFall!)).toBe('choix');
+    const p = g().pendingCascade!;
+    const declaration = p.participants[p.cursor];
+    g().jetRegler('cascade', 'choix', 'tenter', declaration.id);
     dit('fall.actionDejaPrise', { name: H.label });
-    g().jetRegler('chute', 'tenter', false, H.id); // sauter sans Test reste permis
+    expect(g().pendingCascade!.participants[p.cursor]).toMatchObject({ id: declaration.id, kind: 'declaration-de-chute' });
+    expect(g().pendingCascade!.participants[p.cursor].chosen).toBeUndefined();
+    draineCascade(g, 200, undefined, () => 'sauter'); // sauter sans Test reste permis
     expect(g().battle!.combatants.find((x) => x.id === H.id)!.pos).toMatchObject(foot);
     expect(g().battle!.acted).toBe(true);
   });
@@ -255,7 +261,7 @@ describe('coûts et refus NOMMÉS (A4)', () => {
   it('exploration : dialogue ouvert → refus NOMMÉ pour les trois gestes', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     for (const c of CAS) {
-      banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: c.de, scene: c.scene(), pendingFall: null, dialogue: {} as never, journal: [] });
+      banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: c.de, scene: c.scene(), pendingCascade: null, dialogue: {} as never, journal: [] });
       expect('refus' in gesteDArete(g()), c.geste).toBe(true);
       c.agir(c.vers);
       expect(g().partyPos, c.geste).toEqual(c.de);
@@ -266,7 +272,7 @@ describe('coûts et refus NOMMÉS (A4)', () => {
 
   it('plans refusés : sommet inaccessible, pas sans capacité (plan `none`) ; la croisée d’étage se lit en chute', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    const explorer = (scene: Scene, pos: Pt) => banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: pos, scene, pendingFall: null, dialogue: null, journal: [] });
+    const explorer = (scene: Scene, pos: Pt) => banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: pos, scene, pendingCascade: null, dialogue: null, journal: [] });
     const creux = falaise({ kind: 'ladder' });
     creux.layers[0].tiles[2] = 'vide' as Terrain;
     explorer(creux, foot);
@@ -280,7 +286,7 @@ describe('coûts et refus NOMMÉS (A4)', () => {
     dit(REFUS_FRANCHISSEMENT[plan.raison]);
     explorer(croiseeDEtage(), { x: 1, y: 1, z: 1 });
     g().franchirLArete({ x: 2, y: 1 });
-    expect(g().pendingFall, 'la capacité de la croisée d’étage est la chute').toBeTruthy();
+    expect(chuteOuverte(), 'la capacité de la croisée d’étage est la chute').toBe(true);
   });
 });
 
