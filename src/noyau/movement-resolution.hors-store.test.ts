@@ -35,14 +35,14 @@ function setup() {
       movedPreAction: false,
       preview: null,
     },
-    pendingRun: null,
+    pendingCascade: null,
     pendingDisengage: null,
   });
   return active;
 }
 
 describe('résolution canonique du déplacement', () => {
-  beforeEach(() => banc.setState({ battle: null, pendingRun: null, pendingDisengage: null }));
+  beforeEach(() => banc.setState({ battle: null, pendingCascade: null, pendingDisengage: null }));
 
   it('résout Marche et Course avec le chemin et le coût canoniques', () => {
     const active = setup();
@@ -81,7 +81,7 @@ describe('résolution canonique du déplacement', () => {
     expect(banc.getState().battle!.movementUsed).toBe(preview.cost);
   });
 
-  it('conserve le chemin de Course du premier tap dans le pending', () => {
+  it('conserve le chemin de Course du premier tap dans l’étape de Course', () => {
     const active = setup();
     const dest = { x: active.pos!.x + effectiveMovement(active) + 2, y: active.pos!.y };
     // Course ARMÉE (spec HUD § ARBITRAGE 2026-08-19) : sans elle, le clic au-delà de la Marche refuse.
@@ -92,14 +92,14 @@ describe('résolution canonique du déplacement', () => {
 
     banc.getState().cliquerLaCase(dest, undefined, { intentionId: 'course' });
 
-    expect(banc.getState().pendingRun?.path).toBe(preview.path);
-    expect(banc.getState().pendingRun?.cost).toBe(preview.cost);
+    const etape = banc.getState().pendingCascade?.participants.find((e) => e.kind === 'course');
+    expect(etape?.meta?.chemin).toEqual(preview.path.map((p) => `${p.x},${p.y}`));
   });
 
   it('refuse l’ouverture directe d’une Course sans résolution atteignable', () => {
     const active = setup();
     banc.getState().ouvrirLaCourse({ x: active.pos!.x + 30, y: active.pos!.y });
-    expect(banc.getState().pendingRun).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('la priorité Désengagement ouvre son flux sans intention de déplacement', () => {

@@ -6,7 +6,6 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -14,6 +13,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { poserLeRecul } from './combatPlacement';
 import { bus, EVT, type ChargeDeDeplacement } from './bus';
 import type { Combatant } from '../engine/types';
+import { avanceEtapeCascade } from './cascade.testkit';
 
 let banc: Banc;
 let deplacements: ChargeDeDeplacement[];
@@ -59,8 +59,8 @@ describe('l’allure d’un déplacement, nommée par le site qui résout son ac
     const { H } = setup();
     const M = effectiveMovement(H);
     const dest = { x: H.pos!.x - M - 2, y: H.pos!.y };
-    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: true, roll: 10, target: 60, dr: 4 } } });
-    banc.getState().jetValider('course');
+    banc.getState().ouvrirLaCourse(dest);
+    expect(avanceEtapeCascade(banc.getState, () => 10)).toBe('course');
     expect(deplacements.filter((d) => d.id === H.id).map((d) => d.allure)).toEqual(['course']);
   });
 

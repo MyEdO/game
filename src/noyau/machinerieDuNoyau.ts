@@ -120,8 +120,8 @@ export interface MachinerieDuNoyau {
   frapperDeLaSecondeArme: (targetId: IdDeCombattant) => void;
   /** Guérison (LDB 09-Compétences) — ouvre la modale de soin EN COMBAT (soi/allié adjacent). */
   ouvrirLaGuerison: (targetId: IdDeCombattant) => void;
-  /** Course (LDB 15 l.41) : ouvrir la modale, lancer le Test `course`, Chance/Résilience, appliquer (déplacement étendu). */
-  ouvrirLaCourse: (dest?: Pt, movement?: { path: Pt[]; cost: number }) => void;
+  /** Ouvre l'étape du Test de Course vers `dest`, par `chemin` ou par le chemin du clic-sol (`resolveMovement`). LDB 15 l.41 */
+  ouvrirLaCourse: (dest: Pt, chemin?: readonly Pt[]) => void;
   /** Bordée (« Tir de batterie », MDG 14 l.128) : ouvre la modale du Test d'équipage des Artilleurs sur `targetId`. */
   ouvrirLaBordee: (shipId: IdDeCombattant, targetId: IdDeCombattant) => void;
   /** « Au Contact » (LDB 62 l.176, Option « Longueur d'arme ») : Test opposé de Corps à corps + choix du vainqueur. */

@@ -23,20 +23,11 @@ export function slowestMovement(membres: readonly Combatant[]): number {
   return membres.length ? Math.max(0, Math.min(...membres.map((c) => effectiveMovement(c)))) : 0;
 }
 
-/** Le Test de fiche que jette un cavalier (LDB 14 l.179), posé UNE fois par l'ouvreur de la Course,
- *  `ouvrirLaCourse`, que l'IA joue aussi par le geste du joueur. Le saut et la chute volontaire ne se jouent pas montés : refus
+/** Le Test de fiche que jette un cavalier (LDB 14 l.179), posé UNE fois par l'étape de la Course,
+ *  `etapeDeCourse`, que l'IA joue aussi par le geste du joueur. Le saut et la chute volontaire ne se jouent pas montés : refus
  *  `geste.refus.monte` (`gesteDArete`, `noyau/gesteDArete.ts`), saut du groupe hors combat (`noyau/monde/jumpMove.ts`). */
 export function testDuCavalier<T extends { readonly skill: RefDesignee }>(actor: Pick<Combatant, 'mountId'>, test: T): T {
   return actor.mountId ? { ...test, skill: { id: 'chevaucher' } } : test;
-}
-
-/** Issue rangée d'une Course : le jet (cible mesurée) et son DR, dont `distanceDeCourse` lit la distance. */
-export type IssueDeCourse = { success: boolean; roll: number; dr: number } & CibleMesuree;
-/** PROJECTION PURE d'un `TestResult` sur l'issue d'une Course. SÉPARE le jet de sa
- *  lecture : le socle des jets rejoue cette projection sur un dé SAISI sans relancer, et sans recopier
- *  la formule. */
-export function runFromTest(t: TestResult): IssueDeCourse {
-  return { success: t.success, roll: t.roll, ...cibleMesuree(t), dr: t.sl };
 }
 
 /** Distance du Tour de Course en cases : la Marche `2·marche` mètres plus la Course `4·course + DR` mètres, en portée

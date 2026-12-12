@@ -140,12 +140,18 @@ describe('(B) COOP — l’intention part de l’ÉMETTEUR dans les args, l’h�
     expect(chebyshev(h.pos!, E.pos!)).toBe(1);
   });
 
+  /** L'étape de Course ouverte : son porteur et la case où mène son chemin. */
+  const laCourse = () => {
+    const st = get().pendingCascade?.participants.find((e) => e.kind === 'course');
+    return st && { actorId: st.actorId, destination: (st.meta!.chemin as string[]).slice(-1)[0] };
+  };
+
   /** Hôte qui a ARMÉ la case `caseId` sur le héros, puis l'a confié au siège 1 : le clic de ce siège
    *  s'exécute chez lui, sous `withActingSeat`, comme `appliquerLIntentionDUnSiege`. */
   function hoteArmeHerosConfie(caseId: 'charge' | 'course') {
     const net0 = get().net;
     const { H, E } = setup();
-    banc.setState({ pendingRun: null, net: { ...net0, mode: 'hote', mySeat: 0, ownership: { [H.id]: 0 }, slots: [1, 0, 0, 0] } });
+    banc.setState({ pendingCascade: null, net: { ...net0, mode: 'hote', mySeat: 0, ownership: { [H.id]: 0 }, slots: [1, 0, 0, 0] } });
     banc.jouerLaCase(caseId);
     expect(get().localIntent, 'témoin : l’hôte a armé SA case').toEqual({ actionId: caseId });
     banc.setState({ net: { ...get().net, ownership: { [H.id]: 1 } } });
@@ -174,10 +180,10 @@ describe('(B) COOP — l’intention part de l’ÉMETTEUR dans les args, l’h�
       expect(refus.mock.calls).toEqual([[t('cs.refusCourseNonArmee')]]);
       expect(get().refus).toBeNull();
       expect(get().localIntent, 'le clic d’un autre siège a dissous l’intention de l’hôte').toEqual({ actionId: 'course' });
-      expect(get().pendingRun ?? get().pendingCascade, 'le siège a couru sur la case de l’hôte').toBeFalsy();
+      expect(get().pendingCascade, 'le siège a couru sur la case de l’hôte').toBeNull();
       expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 10, y: 10 });
     } finally {
-      banc.setState({ net: net0, pendingRun: null });
+      banc.setState({ net: net0, pendingCascade: null });
     }
   });
 
@@ -187,24 +193,24 @@ describe('(B) COOP — l’intention part de l’ÉMETTEUR dans les args, l’h�
       withActingSeat(1, () => get().cliquerLaCase({ x: 10 + 6, y: 10 }, undefined, { confirm: true, intentionId: 'course' }));
       banc.reprendreLesEnAttente();
       expect(get().refus, 'le geste armé du siège a été refusé').toBeNull();
-      expect(get().pendingRun, 'le siège n’a pas couru').toMatchObject({ combatantId: H.id, dest: { x: 10 + 6, y: 10 } });
+      expect(laCourse(), 'le siège n’a pas couru').toMatchObject({ actorId: H.id, destination: '16,10' });
     } finally {
-      banc.setState({ net: net0, pendingRun: null });
+      banc.setState({ net: net0, pendingCascade: null });
     }
   });
 
   it('INVITÉ armé, HÔTE sans intention : la Course jointe à l’intent est jugée chez l’hôte et acceptée', () => {
     const net0 = get().net;
     const { H } = setup();
-    banc.setState({ pendingRun: null, net: { ...net0, mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [1, 0, 0, 0] } });
+    banc.setState({ pendingCascade: null, net: { ...net0, mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [1, 0, 0, 0] } });
     expect(get().localIntent, 'témoin : l’hôte n’a RIEN armé').toBeNull();
     try {
       withActingSeat(1, () => get().cliquerLaCase({ x: 10 + 6, y: 10 }, undefined, { confirm: true, intentionId: 'course' }));
       banc.reprendreLesEnAttente();
       expect(get().refus, 'l’hôte a jugé la Course de l’invité sur SA propre intention').toBeNull();
-      expect(get().pendingRun, 'l’invité n’a pas couru').toMatchObject({ combatantId: H.id, dest: { x: 10 + 6, y: 10 } });
+      expect(laCourse(), 'l’invité n’a pas couru').toMatchObject({ actorId: H.id, destination: '16,10' });
     } finally {
-      banc.setState({ net: net0, pendingRun: null });
+      banc.setState({ net: net0, pendingCascade: null });
     }
   });
 

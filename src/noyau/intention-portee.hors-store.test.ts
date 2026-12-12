@@ -197,7 +197,7 @@ describe('(c) NON-RÉGRESSION : les gestes par défaut du grid ne changent pas',
     const [x, y] = loin.split(',').map(Number);
     banc.jouerLaCase('course');
     get().cliquerLaCase({ x, y });
-    expect(get().pendingRun ?? get().pendingCascade, 'la Course réelle n’a pas démarré').toBeTruthy();
+    expect(get().pendingCascade?.participants.map((e) => e.kind), 'la Course réelle n’a pas démarré').toContain('course');
     expect(get().localIntent).toBeNull();
   });
 });

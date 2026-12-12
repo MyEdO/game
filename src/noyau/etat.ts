@@ -50,7 +50,6 @@ import type {
   PendingSiegeAim,
   PendingCleave,
   PendingDualStrike,
-  PendingRun,
   PendingFall,
   PendingShipManeuver,
   PendingShipBattery,
@@ -298,8 +297,8 @@ export interface BattleState {
    *  positions de TOUS les combattants (un grand a pu en déplacer d'autres), orientation et
    *  `movedPreAction`. Effacé à l'annulation ou écrasé au 1ᵉʳ segment du Tour suivant. */
   moveSnapshot?: MoveSnapshot | null;
-  /** Budget de Mouvement ÉTENDU du Tour après une Course (Marche + Course + DR, LDB 15 l.41) :
-   *  le reliquat non parcouru reste dépensable en segments. Null hors Course ; purgé au Tour/Round. */
+  /** Budget de Mouvement du Tour de Course (`budgetDuTourDeCourse`), posé par l'étape de Course, lu par
+   *  `movementRemaining` ; null hors Course, purgé au Tour/Round. LDB 15 l.41 */
   runBudget?: number | null;
   /** Verdict du Test `calme-d-approche` › `se-rapprocher` du Tour (`retenuParLaPeur`), purgé au Tour/Round. LDB 21 l.27 */
   fearGate?: 'passed' | 'failed' | null;
@@ -848,8 +847,6 @@ export interface EtatDeJeu {
   /** File d'effets PROGRAMMÉS (minuteries `delayedEffect`) — déclenchés au franchissement de
    *  leur échéance dans `avancerLeTemps`. */
   scheduledEffects: ScheduledEffect[];
-  /** Course en cours (modale du Test `course` → déplacement étendu). */
-  pendingRun: PendingRun | null;
   /** Chute VOLONTAIRE en cours (LDB 15 l.82 — choix Sauter/Tenter, puis modale du Test `chute` → chute). */
   pendingFall: PendingFall | null;
   /** Manœuvre navale en cours (MDG 13 : Test de Navigation du barreur → vire le cap + avance). */

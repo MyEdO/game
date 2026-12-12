@@ -260,7 +260,7 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
  * possession suit le PORTEUR du jet (`jetOwner`), joué par `appliquerLIntentionDUnSiege`.
  */
 describe('#2961 — annulations et jets d’un flux mono : la possession suit le porteur du jet', () => {
-  const ANNULATIONS_NUES = ['course', 'chansonDeMarin', 'mainEnsanglantee'].map((f) => `jetAnnuler@${f}`);
+  const ANNULATIONS_NUES = ['chansonDeMarin', 'mainEnsanglantee'].map((f) => `jetAnnuler@${f}`);
   const AUTRES = ['jetAnnuler@incantation', 'jetAnnuler@soins', 'jetAnnuler@chirurgie', 'jetLancer@attaque', 'jetLancer@incantation', 'jetLancer@desengagement'];
   /** Le verbe, le flux et le porteur du geste `verbe@flux`. */
   const geste = (cle: string) => {

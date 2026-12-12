@@ -3,7 +3,7 @@
  *
  * Chaque entrée de `FLOWS` déclare la partie MÉTIER d'un flux (comment résoudre le jet, quand il
  * est relançable, comment la Chance « +1 DR » et la Résilience re-dérivent le résultat) ; le store
- * câble les handlers générés sous les noms canoniques (`jetLancer('course')`, `jetRelancer('course')`…) ; le corps
+ * câble les handlers générés sous les noms canoniques (`jetLancer('soins')`, `jetRelancer('soins')`…) ; le corps
  * de « Appliquer » (`CloturesDuJet`) et l'undo d'« Annuler » (`onCancel`) restent métier.
  *
  * Fidélité : chaque `resolve`/`derive` reprend À L'IDENTIQUE le code historique du store
@@ -18,7 +18,6 @@ import { bouclierDuBinome, bouclierDuBinomeEnJeu, surnombreSubi } from './combat
 import type { IdDeRangee } from './designations';
 import type {
   IssueOpposee,
-  PendingRun,
   PendingFall,
   TombantParticipant,
   PendingShipManeuver,
@@ -171,7 +170,7 @@ import {
 } from '../engine/tests';
 import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
 import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
-import { runFromTest, fallFromTest } from '../engine/movement';
+import { fallFromTest } from '../engine/movement';
 import { rollCrewRole, forceCrewRole } from './shipManeuver';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import {
@@ -1657,42 +1656,6 @@ export const FLOWS = paresseux({
         const atk2 = bumpSL(hydrateAttackTR(slot.result!.attackerDetail!, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
         return { result: rederivePassiveAttack(actor, target, backstabWeapon(actor, catalogueDu(s)), atk2, 'melee',
           { rng: battleRng(), fige: slot.result!.critLocation, catalogue: catalogueDu(s) }, undefined, false, frozenDifficulty(slot.result!.attackerDetail)) };
-      },
-    },
-  }),
-
-  /** Course (LDB 15 l.41) : le Test de `p.test`, posé par l'ouvreur (`testDuCavalier`), Mouvement de la monture à cheval (LDB 14 l.179). */
-  course: () => makeRollFlow<PendingRun>({
-    key: 'pendingRun',
-    // ACCESSEUR DE DÉ : le d100 du Test `course` ; la distance se REPROJETTE par `runFromTest` (engine).
-    die: {
-      read: (p) => pick4(p.result),
-      write: (s, _p, actor, _g, tr) => (s.battle && actor ? { result: runFromTest(tr) } : null),
-      teste: (_s, p) => designeGaranti(p.test, p.test.label),
-    },
-    rolled: (p) => !!p.result,
-    actor: (s, p) => porteurParId(s, p.combatantId),
-    caps: { forcer: true },
-    resolve: (s, p, actor, _get, forced) => {
-      if (!s.battle || !actor) return null;
-      if (forced) {
-        if (p.result?.success) return null; // rien à forcer si déjà réussi
-        const base = p.result;
-        // RAW LDB 17 l.68 : avant le jet (result==null → on choisit 01) OU après un échec ; avant le jet,
-        // la cible est celle que le dé aurait affrontée (`cibleDuTest`, la même que `rollTest`).
-        const tr = forcedTR(jetDuTestNomme(actor, p.test), base?.roll ?? 1, base ? cibleBrute(base) : cibleDe(ligneDuTestNomme(actor, p.test, catalogueDu(s))), Math.max(0, base?.dr ?? 0));
-        return { result: runFromTest(tr) };
-      }
-      return { result: runFromTest(jetDeLaLigne(jetDuTestNomme(actor, p.test), ligneDuTestNomme(actor, p.test, catalogueDu(s)))) };
-    },
-    outcome: (p) => sealOutcome(!!p.result?.success, p.result?.dr ?? 0, p.result?.roll ?? 0, p.result?.target ?? 0),
-    // Chance « +1 DR » (LDB 17 l.24) : le porteur du DR est `dr` (PAS `sl`) → dérive BESPOKE (pas lentillée), dont
-    // `distanceDeCourse` lit la distance (LDB 15 l.41). N'écrit PAS `success`, dérivé du d100 (LDB 12 l.11).
-    bonus: {
-      guard: (p) => !!p.result, // pas de +DR avant le jet
-      derive: (_s, p) => {
-        if (!p.result) return null;
-        return { result: { ...p.result, dr: p.result.dr + 1 } };
       },
     },
   }),

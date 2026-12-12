@@ -495,20 +495,6 @@ export type IssueOpposee = 'reussite' | 'echec' | 'egalite';
 export const issueDOppose = (r: IssueOpposee, auteur: 'initiateur' | 'adverse'): IssueDOppose =>
   (r === 'egalite' ? 'egalite' : (r === 'reussite') === (auteur === 'initiateur') ? 'gagne' : 'perdu');
 
-/** Course en attente (LDB 15 l.41) : Test de `course` ; succès → déplacement étendu (Marche + Course +
- *  DR). Lancer → Chance/Résilience → Appliquer (ouvre le déplacement étendu). */
-export interface PendingRun {
-  combatantId: string;
-  /** Test de la fiche `course`, posé à l'ouverture (`testDeRegle`). */
-  test: TestNomme;
-  /** Destination demandée (clic dans la zone de Course) : à l'application, on avance le long du chemin
-   *  jusqu'au dernier point que le budget du jet (Marche + Course + DR) permet. */
-  dest?: Pt;
-  path?: Pt[];
-  cost?: number;
-  result: import('../engine/movement').IssueDeCourse | null;
-  rerolled?: boolean;
-}
 /** Chute VOLONTAIRE en attente (LDB 15 l.82 ; EDO 01 l.231) : posée par `franchirLArete` (case de départ en
  *  bordure d'une falaise, `noyau/fallMove.planFranchissement`) vers `to` (case d'atterrissage, couche
  *  comprise), hauteur RÉELLE `metres` (relief). Étape À PARTICIPANTS : UNE rangée par TOMBANT, chacune déclare son choix pré-jet. La PHASE

@@ -49,6 +49,7 @@ const cible = (c: Combatant, regle: keyof typeof FICHE_DE_TEST, cle: string) => 
 let banc: Banc;
 const g = () => banc.getState();
 const etapeDApproche = () => g().pendingCascade?.participants.find((e) => e.kind === 'approche');
+const etapeDeCourse = () => g().pendingCascade?.participants.find((e) => e.kind === 'course');
 
 function heros(): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1, talentsRolled: false });
@@ -58,7 +59,7 @@ function heros(): Combatant {
 
 /** Combat de la scène de test, tour du héros, rien d'engagé. */
 function auCombat(): { H: Combatant; E: Combatant } {
-  banc.setState({ party: [heros()], pendingRun: null, pendingDisengage: null, pendingCascade: null });
+  banc.setState({ party: [heros()], pendingDisengage: null, pendingCascade: null });
   g().lancerLaScene(testScene());
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');
@@ -112,12 +113,13 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     restaurerFiche();
   });
 
-  it('Course : `ouvrirLaCourse` pose le Test de `course`, `jetLancer@course` le jette', () => {
+  it('Course : `ouvrirLaCourse` ouvre l’étape du Test de `course`, qui se jette', () => {
     const { H } = auCombat();
     g().ouvrirLaCourse({ x: 16, y: 10 });
-    expect(g().pendingRun!.test).toMatchObject(testDeFiche('course', 'courir'));
-    g().jetLancer('course');
-    expect(g().pendingRun!.result!.target).toBe(cible(H, 'course', 'courir'));
+    const { skill, difficulty } = testDeFiche('course', 'courir');
+    expect(etapeDeCourse()).toMatchObject({ actorId: H.id, teste: { skill }, difficulty });
+    g().jetLancer('cascade', etapeDeCourse()!.id);
+    expect(etapeDeCourse()!.result!.target).toBe(cible(H, 'course', 'courir'));
   });
 
   it('Course d’un cavalier : le clic de case au-delà de la Marche, Course armée, ouvre le Test de `course` sur Chevaucher (LDB 14 l.179), Difficulté de la fiche', () => {
@@ -125,8 +127,8 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     const cible = caseDeCourse();
     g().cliquerLaCase(cible, undefined, { intentionId: 'course' });
     g().cliquerLaCase(cible, undefined, { intentionId: 'course' });
-    expect(g().pendingRun, 'la Course s’ouvre').toMatchObject({ combatantId: R.id, dest: cible });
-    expect(g().pendingRun!.test).toMatchObject({ skill: { id: 'chevaucher' }, difficulty: testDeFiche('course', 'courir').difficulty });
+    expect(etapeDeCourse(), 'la Course s’ouvre').toMatchObject({ actorId: R.id, teste: { skill: { id: 'chevaucher' } }, difficulty: testDeFiche('course', 'courir').difficulty });
+    expect((etapeDeCourse()!.meta!.chemin as string[]).slice(-1)[0]).toBe(`${cible.x},${cible.y}`);
   });
 
   it('Course d’un cavalier qui vient de monter : « Monter » a pris le Mouvement du Tour, la Course vient en plus (LDB 15 l.41) et s’ouvre sur Chevaucher', () => {
@@ -139,8 +141,8 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     const cible = { x, y };
     g().cliquerLaCase(cible, undefined, { intentionId: 'course' });
     g().cliquerLaCase(cible, undefined, { intentionId: 'course' });
-    expect(g().pendingRun, 'la Course s’ouvre').toMatchObject({ combatantId: R.id, dest: cible });
-    expect(g().pendingRun!.test).toMatchObject({ skill: { id: 'chevaucher' } });
+    expect(etapeDeCourse(), 'la Course s’ouvre').toMatchObject({ actorId: R.id, teste: { skill: { id: 'chevaucher' } } });
+    expect((etapeDeCourse()!.meta!.chemin as string[]).slice(-1)[0]).toBe(`${cible.x},${cible.y}`);
   });
 
   it('Chute volontaire : `franchirLArete` pose le Test de `chute`, `jetLancer@chute` le jette', () => {

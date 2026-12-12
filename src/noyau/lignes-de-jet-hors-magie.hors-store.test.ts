@@ -2,8 +2,8 @@
  * UNE SEULE SOURCE DE LIGNE PAR JET, HORS MAGIE (#3059, lot J3) : la cible qu'une fenêtre annonce avant le jet est celle
  * que le résolveur jette (invariant de L4b). Flux FIGÉS (Main ensanglantée, Chirurgie, Évaluation) : la ligne est posée
  * au pending à l'ouverture (`rollLine`) et le résolveur la jette, même si l'acteur change ensuite. Flux sur l'ACTEUR
- * VIVANT (Course, Chute, Fuite, Corruption) : un lecteur pur du noyau (`ligneDuTestNomme`), lu par la
- * fenêtre web, par la projection des hôtes (`jetsEnVue`) et par le résolveur ; Frénésie et Approche : leur étape (`etapeDeFrenesie`, `retenuParLaPeur`). Fixture
+ * VIVANT (Chute, Fuite, Corruption) : un lecteur pur du noyau (`ligneDuTestNomme`), lu par la
+ * fenêtre web, par la projection des hôtes (`jetsEnVue`) et par le résolveur ; Frénésie, Approche et Course : leur étape (`etapeDeFrenesie`, `retenuParLaPeur`, `etapeDeCourse`). Fixture
  * commune : l'acteur devient *Exténué* entre l'ouverture et le jet ; les Tests nommés sont ceux de la fiche de test
  * (`poserFicheDeTest`), à Difficulté non intermédiaire. Course LDB 15 l.41 ; Chute LDB 15 l.82 ; Fuite LDB 15 l.66 ;
  * Frénésie LDB 21 l.31 ; Approche LDB 21 l.27 ; Corruption LDB 19 l.29 ; Main ensanglantée AA 07 l.117 ; Chirurgie
@@ -25,7 +25,6 @@ import { jetsEnVue } from './jetsEnVue';
 import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { testDuCavalier } from '../engine/movement';
 import { poserEtatAAuteur, COND } from '../engine/conditions';
 import { cibleMesuree } from '../engine/tests';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -77,16 +76,17 @@ function cibleEnVue(s: Jeu, flux: string, qui: string): number | null {
 }
 
 describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est celle du jet', () => {
-  it('Course : `ligneDuTestNomme` sur l’acteur Exténué = `result.target`', () => {
+  it('Course : l’étape annonce la cible du Test de la fiche, et la jette', () => {
     poserFicheDeTest();
     const banc = ouvrirLeBanc();
     enCombat(banc, heros());
-    banc.setState({ pendingRun: { combatantId: 'h', test: testDuCavalier(heros(), testDeRegle('course', 'courir', banc.getState().catalogue)), result: null } });
-    exterue(banc, 'h');
-    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingRun!.test, banc.getState().catalogue));
-    const enVue = cibleEnVue(banc.getState(), 'course', 'h');
-    banc.getState().jetLancer('course');
-    expect(cibleMesuree(banc.getState().pendingRun!.result!)).toEqual(annoncee);
+    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), testDeRegle('course', 'courir', banc.getState().catalogue), banc.getState().catalogue));
+    banc.getState().ouvrirLaCourse({ x: 4, y: 1 }, [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }]);
+    const avant = etapeCourante(banc.getState);
+    expect(avant.kind, 'précondition : l’étape de Course est ouverte').toBe('course');
+    const enVue = cibleEnVue(banc.getState(), 'cascade', 'h');
+    banc.getState().jetLancer('cascade', avant.id);
+    expect(cibleMesuree(etapeCourante(banc.getState).result as never)).toEqual(annoncee);
     expect(enVue, 'jetsEnVue').toBe(annoncee.target);
   });
 

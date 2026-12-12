@@ -93,7 +93,6 @@ const OUVERTURE_DES_FLUX = {
   defense: { interne: 'réaction : combatFlow.maybeOpenDefense / openSurfacedDefense' },
   incantation: { parInvite: ['cliquerLaCase', 'incanterLeSort'] },
   desengagement: { parInvite: ['rompreLEngagement'] },
-  course: { parInvite: ['cliquerLaCase'] }, // course armée (combatSlice.cliquerLaCaseDuCombat)
   // Main ensanglantée (AA 07 l.117) : posé par l'ouverture d'attaque (interne) ET par la 2ᵉ frappe à
   // deux armes, que joue le clic du combattant.
   mainEnsanglantee: { parInvite: ['cliquerLaCase'], interne: 'combatFlow.openAttackCascade (Test par Action)' },

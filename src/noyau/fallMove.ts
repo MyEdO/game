@@ -18,8 +18,7 @@ import { climbMovementCost } from '../engine/movement';
  * (LDB 15 l.55, `WallSeg.allege`). Une arête sans allège ne se franchit pas (#700 issuecomment-5984719806).
  * Le pathfinding ne traverse jamais une arête franchissable (arbitrage #1712, 2026-09-08) : seul ce geste la franchit.
  *
- * La résolution du Test de chute (numérique, DR-driven, LDB 15 l.82) vit dans `rollFlowSpecs.fall`
- * (patron `pendingRun`).
+ * Le Test de chute se résout par la spec `chute` de `rollFlowSpecs`. LDB 15 l.82
  */
 export type RefusFranchissement =
   | 'non-adjacente' // pas une case cardinale voisine

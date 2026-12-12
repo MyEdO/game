@@ -102,6 +102,7 @@ import {
   applySurprise,
   resolveMovement,
   retenuParLaPeur,
+  etapeDeCourse,
   markActed,
   noteApproachMove,
   journaliserLEscalade,
@@ -145,7 +146,6 @@ import { champAttendSaFenetre } from './targetingHolder';
 import { hasFreeWeaponAttack, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
 import {
   mountMovement,
-  budgetDuTourDeCourse,
   mountUp,
   harnacher,
   dismount,
@@ -375,7 +375,6 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { testDuCavalier } from '../engine/movement';
 import { varierLaReserve } from '../engine/talentEffects';
 import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -1139,14 +1138,14 @@ export function createCombatSlice(get: Get, set: Set) {
       const geom = mountOf(battle, active) ?? active;
       const prev = battle.preview;
       if (movement.kind === 'course') {
-        // Zone de Course : tap 1 = aperçu « Courir » ; tap 2 = Test de `course` (pendingRun + destination).
+        // Zone de Course : tap 1 = aperçu « Courir » ; tap 2 = le Test de Course (`ouvrirLaCourse`).
         if (!clickOpts?.confirm && !(prev?.kind === 'course' && prev.path === movement.path)) {
           set({ battle: { ...battle, preview: { kind: 'course', tile: { ...dest }, path: movement.path, cost: movement.cost } } });
           bus.emit(EVT.SCENE_DIRTY);
           return;
         }
         if (fearGateBlocks()) return;
-        get().ouvrirLaCourse({ ...dest }, { path: movement.path, cost: movement.cost });
+        get().ouvrirLaCourse({ ...dest }, movement.path);
         return;
       }
       // Tap 1 : APERÇU (chemin + coût) — sauf confirmation directe ou re-tap de la même case.
@@ -1307,20 +1306,19 @@ export function createCombatSlice(get: Get, set: Set) {
     },
 
 
-    // ── Course (LDB 15 l.41) : utilise l'Action + le Test de la fiche `course` → déplacement
-    //    étendu (Mouvement restant + Course + DR) vers la destination cliquée dans la zone de Course. « Un jet = une
-    //    modale » : le Test passe par pendingRun. ──
-    ouvrirLaCourse: (dest?: Pt, movement?: { path: Pt[]; cost: number }) => {
+    // LDB 15 l.41 ; ZI 13 l.193
+    ouvrirLaCourse: (dest: Pt, chemin?: readonly Pt[]) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
-      const { active, battle } = barre;
-      const refus = refusDeCourse(get().scene, battle, active, get().catalogue);
+      const { active } = barre;
+      const refus = refusDeCourse(get().scene, barre.battle, active, get().catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
-      if (isActionLocked(active, get().catalogue)) lacherLeBouclierDuBinome(get, set, active); // fuite forcée : ZI 13 l.193
-      const resolved = dest && !movement ? resolveMovement(get, dest) : null;
-      if (resolved?.status === 'bloque') return;
-      const plan = movement ?? (resolved?.status === 'possible' ? { path: resolved.path, cost: resolved.cost } : undefined);
-      set({ pendingRun: { combatantId: active.id, test: testDuCavalier(active, testDeRegle('course', 'courir', get().catalogue)), dest, ...plan, result: null }, battle: { ...battle, action: null, preview: null } });
+      if (isActionLocked(active, get().catalogue)) lacherLeBouclierDuBinome(get, set, active);
+      const voie = chemin ? { status: 'possible' as const, path: chemin } : resolveMovement(get, dest);
+      if (voie.status === 'bloque') return;
+      const step = etapeDeCourse(get, active, voie.path);
+      set({ battle: { ...garanti(get().battle, active.id, 'combat de la Course'), action: null, preview: null } });
+      if (step) ouvrirLEtape(get, set, step, t('fenetre.course'));
     },
 
     // ── Manœuvre navale (MDG 13) : le barreur (héros ACTIF, à la barre) dépense son Action pour un Test
@@ -2945,54 +2943,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
         }
         completeFlee(get, set, mover.id, foe.id, broken);
       });
-    },
-    course: () => {
-      const { battle, scene, pendingRun: pr } = get();
-      if (!battle || !scene || !pr || !pr.dest) return;
-      const lance = garanti(pr.result, pr.combatantId, 'jet de la Course');
-      const c = inBattleId(battle, pr.combatantId);
-      set({ pendingRun: null });
-      if (!c) return;
-      // Combat monté : Course au Mouvement de la monture, empreinte/collisions de la monture (couple solidaire).
-      const geom = mountOf(battle, c) ?? c;
-      // Budget du Tour de Course (`budgetDuTourDeCourse`) ; portée depuis la case courante = budget moins le parcouru.
-      const runBudget = budgetDuTourDeCourse(battle, c, lance.dr, sceneMetresPerTile(scene));
-      const range = Math.max(0, runBudget - (battle.movementUsed ?? 0));
-      const env = moveEnv(battle, geom, get().catalogue);
-      // Le jet peut porter MOINS loin que la destination demandée : on suit le chemin et on s'arrête au
-      // dernier point que le budget permet (« au max qu'il puisse faire »).
-      const reach = moveReachFor(geom, scene, c.pos!, range, env, get().catalogue);
-      const fallback = pr.path ? null : resolveMovement(get, pr.dest);
-      const path = pr.path ?? (fallback?.status === 'possible' ? fallback.path : []);
-      let stopIdx = -1;
-      for (let i = path.length - 1; i >= 0; i--) {
-        if (reach.has(`${path[i].x},${path[i].y}`)) { stopIdx = i; break; }
-      }
-      const stop = stopIdx >= 0 ? path[stopIdx] : null;
-      if (!stop || (stop.x === c.pos!.x && stop.y === c.pos!.y)) {
-        // Jet désastreux : aucun pas possible — l'Action est tout de même consommée (le Test a eu lieu).
-        const b = markActed(get, set); // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
-        const log = [...b.log, evDAction('deplacement', 'course', ligneDeTexte(t('cs.runStumble', { name: nomDe(c) })), c.id)];
-        set({ battle: { ...b, action: null, runBudget, reachable: new Map(), preview: null, log } });
-        bus.emit(EVT.SCENE_DIRTY);
-        return;
-      }
-      const sub = path.slice(0, stopIdx + 1);
-      const cost = reach.get(`${stop.x},${stop.y}`) ?? sub.length;
-      const fromPos = { ...c.pos! };
-      const corps = corpsDuCouple(battle, c);
-      placerLeCouple(battle, scene, c, stop, get().catalogue);
-      noteApproachMove(c, fromPos); // LDB 21 l.27 — la Course est une Action : `markActed` scelle l'événement plus bas
-      displaceSmaller(get, geom);
-      for (const k of corps) get().orienterSelonLeChemin(k.id, sub);
-      for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: sub, allure: 'course' });
-      const short = stop.x !== pr.dest.x || stop.y !== pr.dest.y;
-      // Budget du Tour = Marche + Course + DR (LDB 15 l.41), lu par `movementRemaining` ; le reliquat ne se
-      // dépense en segments que si `canMove` l'admet (aucune Marche avant l'Action).
-      const b = markActed(get, set); // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
-      const log = [...b.log, evDAction('deplacement', 'course', ligneDeTexte(t('cs.run', { name: nomDe(c), cost, short: short ? t('cs.fragRunShort') : '' })), c.id)];
-      set({ battle: { ...b, action: null, runBudget, movementUsed: (battle.movementUsed ?? 0) + cost, reachable: new Map(), preview: null, log } });
-      bus.emit(EVT.SCENE_DIRTY);
     },
     manoeuvreDuNavire: () => {
       const { battle, pendingShipManeuver: p } = get();

@@ -12,8 +12,8 @@ import { effectiveMovement } from '../engine/encumbrance';
 import { maxJumpTiles, freeJumpTiles } from '../engine/movement';
 import { setEngaged } from '../engine/engagement';
 import { testScene } from '../scenes/test-fixture';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import type { Combatant } from '../engine/types';
+import type { CascadeStep } from './pendings';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -22,6 +22,7 @@ const g = () => banc.getState();
 /** Le héros `H` (humain, M 4) seul à son tour en (10,10) sur la scène de test à `mpt` m par case, l'ennemi `E` loin. */
 function auTour(mpt: number, vol?: number): { H: Combatant; E: Combatant } {
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+  hero.characteristics.agilite = 70;
   if (vol != null) hero.traits = [...(hero.traits ?? []), { id: 'vol', value: vol } as never];
   banc.setState({ party: [hero] });
   g().lancerLaScene({ ...testScene(), metresPerTile: mpt });
@@ -34,12 +35,21 @@ function auTour(mpt: number, vol?: number): { H: Combatant; E: Combatant } {
   H.engagedWith = [];
   const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
   for (const e of ennemis) e.pos = { x: 28, y: 1 };
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0, action: null, preview: null }, pendingRun: null });
+  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0, action: null, preview: null }, pendingCascade: null });
   expect(effectiveMovement(H), 'témoin : M 4').toBe(4);
   return { H, E: ennemis[0] };
 }
 
 const portee = (zone: Map<string, number>) => Math.max(0, ...zone.values());
+/** La Course vers (12,10) ouverte, son jet posé au d100 qui donne `dr` DR, puis validée. */
+function courirAuDR(dr: number): void {
+  g().ouvrirLaCourse({ x: 12, y: 10 });
+  const st = g().pendingCascade!.participants.find((e) => e.kind === 'course') as CascadeStep;
+  g().jetLancer('cascade', st.id);
+  g().jetImposerLeResultat('cascade', (Math.floor(st.target! / 10) - dr) * 10 + 5, st.id);
+  expect(g().pendingCascade!.participants.find((e) => e.id === st.id)!.result!.sl, `précondition : DR ${dr}`).toBe(dr);
+  g().jetValider('cascade');
+}
 
 describe('à 10 m par case, chaque distance de déplacement se compte en mètres', () => {
   it('Marche : 8 m → une case (plancher maison), le Vol 25 m → deux', () => {
@@ -51,17 +61,15 @@ describe('à 10 m par case, chaque distance de déplacement se compte en mètres
   });
 
   it('Course jouée : 8 m de Marche + 16 m de Course + DR, d’un seul arrondi', () => {
-    const { H } = auTour(10);
+    auTour(10);
     expect(portee(computeRunReach(g)), 'zone nominale : 24 m').toBe(2);
-    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest: { x: 12, y: 10 }, result: { success: true, roll: 10, target: 60, dr: 6 } } });
-    g().jetValider('course');
+    courirAuDR(6);
     expect(g().battle!.runBudget, '8 + 16 + 6 = 30 m').toBe(3);
   });
 
   it('Course jouée à DR 4 : 8 + 16 + 4 = 28 m, deux cases (deux arrondis en donneraient trois)', () => {
-    const { H } = auTour(10);
-    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest: { x: 12, y: 10 }, result: { success: true, roll: 10, target: 60, dr: 4 } } });
-    g().jetValider('course');
+    auTour(10);
+    courirAuDR(4);
     expect(g().battle!.runBudget).toBe(2);
   });
 

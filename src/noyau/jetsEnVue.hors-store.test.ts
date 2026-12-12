@@ -67,7 +67,6 @@ interface Fixture { patch: Partial<Jeu> | (() => Partial<Jeu>); flux: readonly J
 
 /** Les modales du registre qui déclarent un flux de jet (`ModalDef.flux`) : leur état, le dé tombé. */
 const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
-  course: { patch: { pendingRun: { combatantId: H.id, test: TEST, result: { success: true, roll: 22, dr: 2, target: 44 } } }, flux: ['course'] },
   chute: { patch: { pendingFall: { test: TEST, to: { x: 9, y: 10 }, metres: 3, initiateurId: H.id, participants: [{ id: H.id, attempt: true, result: { success: false, roll: 80, dr: -3, effectiveMetres: 3, target: 44 } }] } }, flux: ['chute'] },
   manoeuvreDuNavire: { patch: { pendingShipManeuver: { shipId: 'nef', turnSteps: 0, moraleScore: 0, participants: [{ id: H.id, roleId: 'timonier', essential: true, navigation: { id: 'navigation' }, result: jet(40, 45) }] } }, flux: ['manoeuvreDuNavire'] },
   tirDeBatterie: { patch: { pendingShipBattery: { shipId: 'nef', targetId: 'autre', side: 'babord', moraleScore: 0, participants: [{ id: H.id, roleId: 'capitaine', essential: false, navigation: { id: 'navigation' }, result: jet(40, 45) }] } }, flux: ['tirDeBatterie'] },
@@ -297,7 +296,7 @@ describe('jetsEnVue — les deux témoins du dôme, par la surface de la partie'
   });
 });
 
-it('lit le même Test de course sous deux catalogues privés successifs', () => {
+it('lit le même Test de chute sous deux catalogues privés successifs', () => {
   const id = 'foulee-du-temoin-prive';
   const livre = livreDe(CATALOGUE);
   const a = catalogueDeTest({
@@ -312,9 +311,9 @@ it('lit le même Test de course sous deux catalogues privés successifs', () => 
   const lire = (catalogue: typeof a) => {
     const etat = {
       ...BASE, catalogue,
-      pendingRun: { combatantId: H.id, test: { ...TEST, skill: { id } }, result: null },
+      pendingFall: { test: { ...TEST, skill: { id } }, to: { x: 9, y: 10 }, metres: 3, initiateurId: H.id, participants: [{ id: H.id, attempt: true, result: null }] },
     };
-    return jetsEnVue(etat).find((jet) => jet.flux === 'course')?.lignes[0];
+    return jetsEnVue(etat).find((jet) => jet.flux === 'chute')?.lignes[0];
   };
   expect(lire(a)).toMatchObject({ genre: 'test', test: 'Foulée du témoin', reference: { genre: 'competence', id } });
   expect(lire(b)).toMatchObject({ genre: 'test', test: id, reference: { genre: 'competence', id } });
