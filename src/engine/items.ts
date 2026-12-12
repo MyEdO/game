@@ -1738,16 +1738,23 @@ export function cocherLesDotationsRecues(c: Combatant, recus: readonly ItemInsta
   for (const it of recus) cocherLaDotation(c, it.trappingId && (bandeDe(it.trappingId, cat)?.id ?? it.trappingId), cat);
 }
 
-/** `c` reçoit `it` (`recevoirLObjet`) et le prend dans une main libre du set actif qui peut le tenir, sinon le garde dans
- *  son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
+/** La main libre du set actif de `c` qui peut tenir `it`, la principale d'abord ; `undefined` sans set ni main libre.
+ *  CRB 021 l.195 ; LDB 10 l.306 ; LDB 14 l.138 */
+export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Main | undefined {
+  const lo = activeLoadout(c);
+  if (!lo) return undefined;
+  const uneMain = mainsDuPorteur(c, it, true, cat) === 1;
+  return !lo.main && (uneMain || !lo.secondaire) ? 'main'
+    : uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat) ? 'secondaire' : undefined;
+}
+
+/** `c` reçoit `it` (`recevoirLObjet`) et le prend dans sa main libre qui peut le tenir (`mainLibrePour`), sinon le garde
+ *  dans son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
 export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
   recevoirLObjet(c, it, cat);
   const lo = activeLoadout(c);
-  if (!lo) return;
-  const uneMain = mainsDuPorteur(c, it, true, cat) === 1;
-  const libre: Main | undefined = !lo.main && (uneMain || !lo.secondaire) ? 'main'
-    : uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat) ? 'secondaire' : undefined;
-  if (!libre) return;
+  const libre = mainLibrePour(c, it, cat);
+  if (!lo || !libre) return;
   loadoutSetSlot(c, lo.id, libre, it.uid, cat);
   recomputeLoadout(c, cat);
 }

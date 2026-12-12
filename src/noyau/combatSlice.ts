@@ -127,6 +127,8 @@ import {
   attaqueImmediate,
   startBattement,
   startDistraire,
+  startDesarmer,
+  adversairesADesarmer,
   meilleurTestDuDistraire,
   battementFoes,
   distraireFoes,
@@ -134,7 +136,7 @@ import {
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
-import { hasBattement, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
+import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { smokeOf, captureMoveSnapshot, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
@@ -1301,6 +1303,16 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active?.pos || !meilleurTestDuDistraire(active, get().catalogue)) return;
       const foes = distraireFoes(get().scene, active, battle, get().catalogue);
       startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+    },
+
+    // LDB 10 l.306
+    tenterDeDesarmer: (foeId?: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over || battle.acted) return;
+      const active = activeCombatant(battle);
+      if (!active || !canTakeAction(active, get().catalogue) || !hasDesarmer(active, get().catalogue)) return;
+      const foes = adversairesADesarmer(active, battle.combatants, get().catalogue);
+      startDesarmer(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
 
 
