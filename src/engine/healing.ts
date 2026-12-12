@@ -323,6 +323,9 @@ export function applyHealWounds(
   if (delta < 0) return -loseWounds(target, -delta, null, a, 'sans', cat);
   const healed = cappedHealAmount(target, delta, cat);
   target.wounds.current += healed;
+  // CRB 038 l.13, #253. Chaque PB rendu réduit le manque de toutes les journées en attente.
+  // Une perte ultérieure ne reconstitue aucun de ces soldes.
+  if (healed > 0) for (const r of target.recuperationsEnAttente ?? []) r.manque = Math.max(0, r.manque - healed);
   if (magique && healed > 0) a.push(...panserLaPlaie(target)); // CRB 038 l.31+35
   if (healed > 0 || !vol) a.push(entreeDeFait(target, { genre: 'blessures', cible: target.id, camp: campOf(target), valeur: healed, ...(vol ? { vol } : {}) }, source));
   if (delta === 0) return 0;

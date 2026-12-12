@@ -1742,6 +1742,7 @@ export function reprendreLaPile(get: Get, set: Set): void {
 export function libererLesPnjsHeberges(get: Get, set: Set): void {
   const s = get();
   const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
+  etapes.push(...s.deferredUpkeepQueue);
   const portes = new Set([...(s.pendingCast ? [s.pendingCast.casterId] : []), ...etapes.flatMap((st) => porteursDeLEtape(st))]);
   const libres = s.pnjsHeberges.filter((h) => !portes.has(h.fiche.id));
   if (!libres.length) return;

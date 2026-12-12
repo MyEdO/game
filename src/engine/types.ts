@@ -1755,6 +1755,8 @@ export interface Combatant {
   plaieOuverte?: boolean;
   /** CRB 039 l.173-175. Infections de plaies, indépendantes des maladies. */
   infectionsDePlaie?: number;
+  /** CRB 038 l.13. Blessures encore dues à chaque clôture dont le Test de récupération attend sa résolution. */
+  recuperationsEnAttente?: { jour: number; manque: number }[];
   /** Maladies et infections en cours (LDB 20) — incubation/durée décomptées au repos ; symptômes =
    *  donnée (`symptoms.json`) lus par `diseasePassiveOps` (fièvre…) / `rest.ts` (Malaise→Exténué, Blessé). */
   diseases?: import('./disease').Disease[];

@@ -32,9 +32,6 @@ import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
 import { estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { arriverAuLieu } from './lieuFlow';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
-import { bandesDeContagion } from './contagion';
-import { calculerLesTestsDExposition } from './expositionAMaladie';
-import { porteursABord, porteursDesBetes } from './shipCrew';
 import {
   damageVesselHull,
   healVesselHull,
@@ -45,7 +42,7 @@ import {
   appliquerLaReparationTemporaire,
   poserLaReparationTemporaire,
 } from './seaVoyageFlow';
-import { baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
+import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
 import { vehicleCombatant } from '../engine/vehicle';
@@ -81,7 +78,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { traverseeCommandee, DEFAULT_VOYAGE_ORDERS, type VoyageCadence, type VoyageOrders } from './voyageCadence';
-import { WORLD_STEP_OWNER, type CascadeStep, type CascadeStepMeta, type PendingCascade } from './pendings';
+import type { CascadeStep, CascadeStepMeta, PendingCascade } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
@@ -512,6 +509,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
   }
 
   set({ travelPlan: { ...plan, river: { ...river, pendingFinish: undefined } } });
+  if (river.sunk) return cloreLeNaufrage(get, set);
   if (plan.km - plan.kmDone < 1e-9) { arriveRiver(get, set, to, [jour]); return; }
 
   // MDG 03 l.71
@@ -796,6 +794,11 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
   return st ? [st] : [];
 }
 
+function cloreLeNaufrage(get: Get, set: Set): void {
+  set({ travelPlan: null });
+  log(get, set, [ligneDeTexte(t('fleuve.naufrage'))]);
+}
+
 /** LDB 20 l.206 ; MDG 14 l.208 */
 function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   const plan = get().travelPlan!;
@@ -803,9 +806,10 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
 
   // Naufrage : voyage perdu.
   if (river.sunk) {
-    get().avancerLHorloge(MINUTES_PER_DAY);
-    set({ travelPlan: null });
-    log(get, set, [ligneDeTexte(t('fleuve.naufrage'))]);
+    const steps = avancerLeTrajet(get, set, MINUTES_PER_DAY, 'naufrage');
+    if (!steps.length) return cloreLeNaufrage(get, set);
+    set({ travelPlan: { ...get().travelPlan!, river: { ...river, pendingFinish: { etape: 'contagion', jour } } } });
+    jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, traverseeCommandee(get()));
     return;
   }
 
@@ -813,18 +817,10 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   const nextForce = tickRiverWindDay(river.windForce, battleRng(), get().catalogue);
   const kmDone = jour.kmTo;
   const arrived = plan.km - kmDone < 1e-9;
-  // Horloge : à l'ARRIVÉE, la journée entière passe (+24 h) — l'entretien du jour est rattrapé par le
-  // prochain `runDailyUpkeep`. Sinon (HALTE de nuit) la navigation s'arrête au crépuscule : le canon MSRC
-  // ne chiffre PAS la navigation fluviale de nuit (valeur maison, cadence gouvernée par la même porte
-  // aube→crépuscule que le départ, `voyage-heure-de-depart`, #340) et la nuit de sommeil enjambe minuit :
-  // UN SEUL franchissement de jour par cycle jour+nuit (comme le voyage terrestre).
-  // L'ENTRETIEN n'est jamais roulé ici (sinon la Faim s'installe avant le repas) : il se résout dans la
-  // cascade de nuit (`buildNightCascade`), APRÈS `feedFromMeal`.
+  // Arrivée après une journée complète, sinon halte au crépuscule. La nuit de halte garde
+  // son repas avant l’entretien. Un minuit déjà franchi en navigation se joue à bord en 5e.
   const minutes = arrived ? MINUTES_PER_DAY : minutesUntilNext(get().gameTime, duskMinute(get().catalogue));
-  const navireDeCampagne = estLeNavireDeCampagne(plan.vehicle, get().vessel);
-  const voyageurs = [...porteursABord(get, set).filter(({ id }) => navireDeCampagne || id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set)];
-  const dus = calculerLesTestsDExposition(get, set, minutes, [voyageurs]);
-  get().avancerLHorloge(minutes);
+  const steps = avancerLeTrajet(get, set, minutes, 'fleuve');
   set({
     travelPlan: {
       ...get().travelPlan!, kmDone,
@@ -835,7 +831,6 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
     },
   });
 
-  const steps = bandesDeContagion(get, set, dus);
   if (steps.length) {
     jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, traverseeCommandee(get()));
   } else {

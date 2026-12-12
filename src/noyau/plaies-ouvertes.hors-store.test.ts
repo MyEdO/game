@@ -184,6 +184,7 @@ describe('Plaies ouvertes', () => {
   it('la 4e conserve son avance en bloc et une avance saine ne crée pas de jet de plaie', () => {
     for (const catalogue of [catalogueDuBanc(), cat]) {
       const h = heros();
+      h.wounds.current = h.wounds.max;
       h.hunger = { days: 0, tests: 0, failures: 0, coveredDay: true };
       const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
       set({ party: [h], battle: null, gameTime: 480, lastUpkeepDay: 0 });

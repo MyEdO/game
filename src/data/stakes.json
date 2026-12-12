@@ -68,6 +68,23 @@
     }
   },
   {
+    "id": "recuperation-crb",
+    "type": "stakes",
+    "label": "Récupération quotidienne",
+    "cascade": "nuit",
+    "template": "À la fin de chaque journée, réussissez un Test de Résistance à +2 DR pour récupérer vos DR + votre Bonus d’Endurance en Blessures. Une journée de repos ajoute votre Bonus d’Endurance, même en cas d’échec.",
+    "form": "descripteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 170,
+      "note": "CRB 038 l.13"
+    },
+    "rule": {
+      "id": "guerison-des-blessures",
+      "type": "regle"
+    }
+  },
+  {
     "id": "recuperation",
     "type": "stakes",
     "label": "Récupération",

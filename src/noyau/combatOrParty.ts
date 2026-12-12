@@ -34,7 +34,10 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
  *  MyEdO/game#5251), la série d'attaques subies, l'hôte de ses combattants, les PNJ de scène hébergés (`pnjsHeberges`),
  *  et les bêtes qui suivent le groupe, dont la projection écrit son état de corps (`possessionsDesBetesTouchees`, #4804, #6143). */
 export function touchActors(state: Jeu): PatchDeFlux {
-  if (state.battle && !apresLeReport(state)) return { battle: { ...state.battle, combatants: [...state.battle.combatants] } };
+  if (state.battle && !apresLeReport(state)) {
+    const possessions = possessionsDesBetesTouchees(state);
+    return { battle: { ...state.battle, combatants: [...state.battle.combatants] }, ...(possessions !== state.possessions ? { possessions } : {}) };
+  }
   const reserves = state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id));
   if (state.battle) return ecrireActeur(state, reserves, (h) => h);
   const possessions = possessionsDesBetesTouchees(state);

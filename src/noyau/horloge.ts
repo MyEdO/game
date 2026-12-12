@@ -1,7 +1,6 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
 import { comptePorteursDeSuite, confierLaSuite, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { purgeSurAvanceDHorloge } from './upkeep';
-import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
@@ -53,7 +52,7 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
   return { steps: [...nightBands(restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), get), ...bandesDeContagion(get, set, contagion)], log };
 }
 
-/** CRB 038 l.31, CRB 039 l.173-175. Une avance directe (chantier naval, par
+/** CRB 038 l.13+31, CRB 039 l.173-175. Une avance directe (chantier naval, par
  *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les effets
  *  programmés et les Rounds peuvent rendre la main avant l'entretien du jour.
  *  La reprise distingue les minutes déjà avancées de celles encore à jouer. */
@@ -65,7 +64,7 @@ function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: E
     const jour = dayIndex(s.gameTime);
     // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée.
     const minuit = (jour + 1) * MINUTES_PER_DAY;
-    const couper = !s.battle && s.gameTime + restantes > minuit && plaiesOuvertesActives(s.catalogue);
+    const couper = !s.battle && s.gameTime + restantes > minuit && coeurDeLaPartie(s.catalogue) === '5e';
     const minutes = reprise?.minutes ?? (couper ? minuit - s.gameTime : restantes);
     if (!reprise) {
       restantes -= minutes;
@@ -131,11 +130,11 @@ function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: E
   const { temps } = meteoDuLieu(s);
   const id = temps && weatherCondition(temps, s.catalogue).temperature?.id;
   const def = id && temperatureDef(id, s.catalogue);
-  // CRB 038 l.31. Même à l'abri, laisser la validation de la Faim ou de la Soif
+  // CRB 038 l.13+31. Même à l'abri, laisser la validation de la Faim ou de la Soif
   // exposer une plaie pour le jour suivant avant d'en préparer la clôture.
   const prochainMinuit = (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY;
   if (!id || !def || !def.exposure || !def.testEveryHours) {
-    return { duree: plaiesOuvertesActives(s.catalogue) ? Math.min(minutes, prochainMinuit - s.gameTime) : minutes };
+    return { duree: Math.min(minutes, prochainMinuit - s.gameTime) };
   }
   const intervalle = def.testEveryHours * 60;
   const groupe = groupeEnJeu(s);

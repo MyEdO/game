@@ -23,6 +23,8 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
+import { preparerLEntretienQuotidien } from './horloge';
+import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { bandesDeContagion } from './contagion';
 import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, incubationPendantLeVoyage } from './expositionAMaladie';
 import { porteursABord, porteursDesBetes } from './shipCrew';
@@ -764,12 +766,9 @@ function runTravelDays(get: Get, set: Set): void {
     }
     const forced = forcedDriver ? forcedPaceDay(get, set, kmLeft, forcedDriver) : null;
     const hoursToday = forced ? forced.hours : Math.min(budget, kmLeft / kmh);
-    const contagion = avancerLeTrajetTerrestre(get, set, Math.round(hoursToday * 60));
+    const sante = avancerLeTrajet(get, set, Math.round(hoursToday * 60));
     if (plan.mode === 'pied' || plan.mode === 'monture') addTravelHoursToday(get, set, today0, plan.mode, hoursToday);
-    // L'ENTRETIEN du jour (rations/faim, maladies, convalescence) n'est PAS roulé ici : il se résout
-    // dans la cascade de la halte de nuit (`buildNightCascade`), APRÈS le repas — sinon la Faim
-    // s'installerait avant que le groupe ne mange. À l'ARRIVÉE (pas de nuit), le prochain
-    // `runDailyUpkeep` (repos/avancerLeTemps) le rattrape via la garde `lastUpkeepDay`.
+    // La halte n’avance pas le temps de sommeil ici. Son repas précède l’entretien de la nuit.
     const kmDone = Math.min(plan.km, plan.kmDone + (forced ? forced.km : hoursToday * kmh));
     set({ travelPlan: { ...get().travelPlan!, kmDone } });
     const recapDay: TravelRecapDay = {
@@ -826,7 +825,7 @@ function runTravelDays(get: Get, set: Set): void {
     // : Météo → activités → péripéties.
     const daySteps = buildTravelDayCascade(get, set, route, marchHeroes, {
       toLabel: to.label, destLabel: to.label,
-    }, kmDone, contagion);
+    }, kmDone, sante);
     // Récap du SEGMENT posé sur le plan : la cascade suspend le `while`, donc son `recap`/`recapDay`
     // locaux ne survivent pas — `continueTravelDayAfterCascade` les relit depuis `plan.recap`.
     if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
@@ -969,12 +968,9 @@ function meteoQuiTient(plan: TravelPlan): Pick<TravelRecapDay, 'weather'> {
  */
 function buildTravelDayCascade(
   get: Get, set: Set, route: MapRoute, marchHeroes: string[],
-  dest: { toLabel: string; destLabel: string }, kmFin: number | undefined, contagion: readonly BuiltCascadeStep[] = [],
+  dest: { toLabel: string; destLabel: string }, kmFin: number | undefined, sante: BuiltCascadeStep[] = [],
 ): CascadeStep[] {
-  const steps: BuiltCascadeStep[] = [];
-
-  if (kmFin !== undefined) steps.push(...etapesDuJour(get, kmFin));
-  steps.push(...contagion);
+  const steps = kmFin === undefined ? [] : ordreDuTrajet(get, etapesDuJour(get, kmFin), sante);
 
   // Les péripéties d'AUTEUR (une étape de MONDE par péril), puis le dé de la rencontre du jour (`deDeRencontreDuJour`) :
   // un dé de MONDE à table, que le siège qui possède l'environnement POSE ou voit passer. LDB 51 l.208 ; CRB 076 l.183
@@ -1358,11 +1354,43 @@ function buildForcedPaceStep(party: Combatant[], conducteur: Combatant | undefin
   }, catalogue);
 }
 
-/** LDB 20 l.206 ; EDOC 09 l.21 */
-function avancerLeTrajetTerrestre(get: Get, set: Set, minutes: number): BuiltCascadeStep[] {
-  const voyageurs = [...porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set)];
-  const dus = calculerLesTestsDExposition(get, set, minutes, [voyageurs], incubationPendantLeVoyage(get));
-  get().avancerLHorloge(minutes);
+// CRB 038 l.13. Un franchissement en route précède les choix du camp du soir.
+function ordreDuTrajet(get: Get, etapes: BuiltCascadeStep[], sante: BuiltCascadeStep[]): BuiltCascadeStep[] {
+  return coeurDeLaPartie(get().catalogue) === '5e'
+    ? [...sante, ...etapes] : [...etapes, ...sante];
+}
+
+type Trajet = 'terre' | 'fleuve' | 'naufrage';
+
+/** LDB 20 l.206, EDOC 09 l.21, CRB 038 l.13+31. En 5e, les Tests du jour
+ *  se jouent avant le reliquat de trajet. L’étape de reprise reste dans la
+ *  séquence du voyage, y compris si la table est sauvée à minuit. */
+export function avancerLeTrajet(get: Get, set: Set, minutes: number, trajet: Trajet = 'terre'): BuiltCascadeStep[] {
+  const { catalogue, gameTime } = get();
+  if (coeurDeLaPartie(catalogue) !== '5e') return avancerAvecExposition(get, set, minutes, trajet);
+  if (minutes <= 0) return [];
+  const minuit = minutesUntilNext(gameTime, 0) || MINUTES_PER_DAY;
+  const duree = Math.min(minutes, minuit);
+  // Chaque étape peut rendre la main. Le pilote conserve les suivantes sous le jet
+  // de l'effet programmé ou sous la reprise de l'entretien des Rounds.
+  const phase = (phaseDuTrajet: 'horloge' | 'rounds' | 'jour' | 'reprise', temps = duree) => displayStep({
+    id: `${phaseDuTrajet}-trajet-${gameTime + duree}`, kind: 'suiteDuTrajet', worldOwner: true,
+    label: t('tf.titreDuJour'), meta: { trajet, minutes: temps, phaseDuTrajet },
+  });
+  const etapes = [phase('horloge'), phase('rounds')];
+  if (duree === minuit) etapes.push(phase('jour'));
+  if (minutes > duree) etapes.push(phase('reprise', minutes - duree));
+  return etapes;
+}
+
+function avancerAvecExposition(get: Get, set: Set, duree: number, trajet: Trajet): BuiltCascadeStep[] {
+  const { travelPlan, vessel } = get();
+  const equipage = trajet === 'fleuve' && estLeNavireDeCampagne(travelPlan?.vehicle, vessel);
+  const voyageurs = trajet === 'naufrage' ? [] : [
+    ...porteursABord(get, set).filter(({ id }) => equipage || id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set),
+  ];
+  const dus = trajet === 'naufrage' ? [] : calculerLesTestsDExposition(get, set, duree, [voyageurs], incubationPendantLeVoyage(get));
+  get().avancerLHorloge(duree);
   return bandesDeContagion(get, set, dus);
 }
 
@@ -1375,7 +1403,8 @@ function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayConte
   if (!plan || !land) return { applique };
   set({ travelPlan: { ...plan, land: { ...land, forcedPaceResult: result } } });
   const etapes = etapesDuJour(get, Math.min(plan.km, plan.kmDone + result.km));
-  return { applique, insert: [...etapes, ...avancerLeTrajetTerrestre(get, set, Math.round(result.hours * 60))] };
+  const sante = avancerLeTrajet(get, set, Math.round(result.hours * 60));
+  return { applique, insert: ordreDuTrajet(get, etapes, sante) };
 }
 
 /** Clés `<idPorteur>|<idMaladie>` des maladies portées par le groupe et ses bêtes — empreinte de départ d'un trajet. */
@@ -1423,10 +1452,9 @@ function travelArrivalCare(get: Get, set: Set): EntreeDuJournal[] {
 }
 
 /** Le trajet terrestre en cours prend un jour de retard : un jour de route de plus à l'horloge, dont les Tests
- *  d'Exposition et de contagion s'ouvrent dans la séquence en cours ; l'entretien du jour se décompte à la nuit
- *  (`buildNightCascade`, depuis `lastUpkeepDay`). LDB 51 l.215 */
+ *  d'Exposition et de contagion s'ouvrent dans la séquence en cours avec l'entretien dû à minuit en 5e. LDB 51 l.215, CRB 038 l.13 */
 export function prendreUnJourDeRetard(get: Get, set: Set): EntreeDuJournal[] {
-  for (const st of avancerLeTrajetTerrestre(get, set, MINUTES_PER_DAY)) pushStep(set, st, purposeDeLaCascadeEnCours);
+  for (const st of avancerLeTrajet(get, set, MINUTES_PER_DAY)) pushStep(set, st, purposeDeLaCascadeEnCours);
   return [ligneDeTexte(t('tf.jourDeDetour'))];
 }
 
@@ -1479,7 +1507,7 @@ export function sortiesDuVoyage(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  STAGE_WEATHER_KIND, ETAPE_FIN_KIND, 'rythmeForceATerre', 'rythmeForceATerreControle',
+  STAGE_WEATHER_KIND, ETAPE_FIN_KIND, 'suiteDuTrajet', 'rythmeForceATerre', 'rythmeForceATerreControle',
 ] as const;
 /** Les interruptions de péril que ce module déclare (table `interruptionsDePeril`). */
 export const INTERRUPTIONS_DE_PERIL = [LAND_PERIL_INTERRUPT] as const;
@@ -1487,6 +1515,20 @@ export const INTERRUPTIONS_DE_PERIL = [LAND_PERIL_INTERRUPT] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    suiteDuTrajet: (get, set, step) => {
+      const trajet = step.meta?.trajet;
+      const minutes = step.meta?.minutes;
+      if ((trajet !== 'terre' && trajet !== 'fleuve' && trajet !== 'naufrage') || typeof minutes !== 'number') return;
+      switch (step.meta?.phaseDuTrajet) {
+        case 'horloge': return { insert: avancerAvecExposition(get, set, minutes, trajet) };
+        case 'rounds':
+          // Le pilote suspend la journée si l'entretien confie sa suite à un jet.
+          jouerLEntretienDesRoundsEcoules(get, set, minutes, get().gameTime);
+          return;
+        case 'jour': return { insert: preparerLEntretienQuotidien(get, set, minutes).steps };
+        default: return { insert: avancerLeTrajet(get, set, minutes, trajet) };
+      }
+    },
     [STAGE_WEATHER_KIND]: (get, set, step) => {
       const tiree = step.table?.result;
       if (!tiree) return {};

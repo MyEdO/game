@@ -925,6 +925,7 @@ import {
   traceDeLaRangee,
   bornerLaSequenceOuverte,
   oppositionDeLEtape,
+  libererLesPnjsHeberges,
 } from './cascade';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { inversionDeTalent } from '../engine/reverseToken';
@@ -8683,13 +8684,21 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
   // La file est VIDÉE (jamais rejouée) ; `lastUpkeepDay` garde l'anti-double-résolution.
   const queued = get().deferredUpkeepQueue;
   if (queued.length) {
+    // Le dé d'entretien appartient aussi au héros du groupe resté hors de la file (#253, CRB 038 l.13).
+    const pilote = (id: string) => {
+      const c = porteurParId(get(), id);
+      return !!c && surfaceOf(get, id) && !isOutOfAction(c, get().catalogue);
+    };
+    // Jusqu'au dernier jet d'office, la file retient les PNJ hébergés pour plusieurs Tests (#5350).
+    const pilotage = coeurDeLaPartie(get().catalogue) === '5e' ? pilote : manual;
+    for (const st of nightBands(queued)) routeBandByPilot(get, set, st, steps, pilotage);
     set({ deferredUpkeepQueue: [] });
-    for (const st of nightBands(queued)) routeBandByPilot(get, set, st, steps, manual);
   }
   // TOUTE la séquence est MINTÉE : les jets bâtis ici (`monoStep`, `combatEndBands`/`splitBandRows` →
   // `bandStep`) comme ceux venus de la file, qui est elle-même typée à la marque (#1262 V2) — la dernière
   // ouverture de combat par littéral passe donc par la porte.
   if (steps.length) openSequence(get, set, { title: tr('step.consequencesDuCombat'), icon: 'etat/hemorragique', purpose: 'combat', steps, borne });
+  if (queued.length) libererLesPnjsHeberges(get, set);
 }
 
 /**
