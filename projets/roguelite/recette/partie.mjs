@@ -210,7 +210,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
     const engages = (await sauvegarde(p)).data.party.filter((h) => !h.dead);
     await p.click('[data-a="avancer"]');
     if (await p.isVisible('#combat')) {
-      // Chaque fiche est désormais dans l'ordre du round. Les adversaires hors de vue n'y figurent pas.
+      // Chaque fiche figure dans l'ordre du round. Les adversaires hors de vue n'y figurent pas.
       const ordre = p.locator('#combat .ordre[aria-label="Ordre du round"]');
       const heros = ordre.locator('li.heros[data-porteur]');
       await heros.first().waitFor();
