@@ -3,7 +3,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { toBrass } from '../engine/money';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { draineCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
@@ -46,6 +46,24 @@ function monterLeTrajet(route: WorldMap['routes'][number], daysToEvent?: number)
 }
 
 describe('le délai de l’événement de bord hors des jours de mer détaillés (#4141)', () => {
+  it('5e, en rapide sans vivres en cale, le jour suivant lit la maladie contractée en route', () => {
+    const banc = monterLeTrajet({ id: 'mer', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' });
+    banc.recomposer(catalogueDuJeu5e());
+    const get = banc.getState;
+    const h = get().party[0];
+    h.infectionsDePlaie = 1;
+    banc.setState({ vessel: { ...get().vessel!, manann: { score: 1000, applied: [] }, waterLitres: 1000 } });
+    const debut = get().gameTime;
+    get().partirEnVoyage('mer', 'mer', { fast: true });
+    const jours = get().travelPlan!.sea!.fast!.days;
+    const jets = draineCascade(get, 100, (e) => e.kind === 'infection-plaie' ? 100 : 1);
+    expect(jets.filter((k) => k === 'equipage-voyage-rapide')).toHaveLength(1);
+    expect(jets.filter((k) => k === 'infection-plaie')).toHaveLength(1);
+    expect(get().party[0].diseases).toMatchObject([{ id: 'blessure-purulente-5e', activeDaysElapsed: jours - 1 }]);
+    expect(get().gameTime - debut).toBe(jours * MINUTES_PER_DAY);
+    expect(get().pendingShoreLeave).toBeTruthy();
+  });
+
   it.each([undefined, 3])('sur 800 milles en rapide, une Rude épreuve et un palier couvrent 9 jours (compteur %s)', (daysToEvent) => {
     const banc = monterLeTrajet({ id: 'mer', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 800, modes: ['mer'], sea: true, seaHeading: 'est' }, daysToEvent);
     const get = banc.getState;

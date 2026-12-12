@@ -174,7 +174,7 @@ const NOMMES = [
   'base|avancee',
   // `givePossessionSchema.nature` (`effets.ts`) : la nature de la possession donnée, MDG 14 l.143 ; Lustria 88 l.33.
   'bete|serviteur|vehicule|navire',
-  'blessures|hemorragie|munition|traumatisme|chirurgie|reeducation',
+  'blessures|hemorragie|munition|traumatisme|chirurgie|reeducation|infection',
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
   // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.385, l.393
@@ -294,6 +294,7 @@ const NOMMES = [
   'weeks|days|hours|minutes',
   // `issueDuTestSchema` : l'issue du Test de Commerce d'opportunité (MDG 15 l.274-286).
   'reussite|echec',
+  'reussite|echec|echecCritique|etendu|palier|regle',
   'reussite|echec|maladresse',
   // L'écran qu'ouvre l'effet `ouvrirLEtablissement` (`defs-scenes/effets.ts`). MyEdO/game#5476
   'repos|rumeurs|boutique|marche|port',

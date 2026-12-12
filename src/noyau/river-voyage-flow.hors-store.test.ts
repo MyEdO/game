@@ -12,6 +12,7 @@ import {
   buildRiverDayCascade,
   runRiverDays,
   continueRiverDayAfterCascade,
+  continueRiverDayAfterExposure,
   hasBatelier,
   applyEchouage,
 } from './riverVoyageFlow';
@@ -20,7 +21,9 @@ import { applierDe } from './cascade';
 import { inexplique, soutienDe, avanceEtapeCascade, cascadeDeTest, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { composeRollLabel, libelleDuTeste, testeurDOffice } from './rollSeam';
 import { t } from '../i18n';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import { feedFromMeal } from '../engine/provisions';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -1598,4 +1601,32 @@ describe('rencontre du jour sur la rivière : la table que le modèle nomme pour
   it('édition 4e : le modèle ne nomme aucune table pour la rivière, le jour fluvial ne tire rien', () => {
     expect(tireeSurLaRiviere()).toBeNull();
   });
+});
+
+// CRB 038 l.13. Reprendre au point où la journée de navigation a déjà fixé ses kilomètres.
+it.each(['arrivée', 'naufrage', 'halte'] as const)('un minuit fluvial en 5e sous Aux Armes interrompt la traversée avant la suite (%s)', (issue) => {
+  launch();
+  banc.recomposer(composer(livreDe(get().catalogue), { coeur: '5e', regles: { 'maladie-mode': 'off', 'combat-aa-blessures': 'aa', 'voyage-heure-de-depart': false } }));
+  const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence: 'jourParJour' })!;
+  const debut = issue === 'halte' ? 23 * 60 : 8 * 60;
+  const jour = { kmFrom: 0, kmTo: issue === 'arrivée' ? plan.km : 0, hours: 24, lines: [] };
+  get().party.forEach(feedFromMeal);
+  const h = get().party[0];
+  h.wounds.current = h.wounds.max - 1;
+  set({
+    gameTime: debut, lastUpkeepDay: 0,
+    travelPlan: { ...plan, river: { ...plan.river!, sunk: issue === 'naufrage', pendingFinish: { etape: 'exposition', jour } } },
+  });
+  continueRiverDayAfterExposure(get, set);
+  expect(get().gameTime).toBe(MINUTES_PER_DAY);
+  expect(get().travelPlan?.river?.pendingFinish?.etape).toBe('contagion');
+  expect(get().pendingCascade?.purpose).toBe('riverExposure');
+  set({ pendingCascade: structuredClone(get().pendingCascade), travelPlan: structuredClone(get().travelPlan) });
+  const jets = draineCascade(get, 30, () => 1);
+  expect(jets.filter((k) => k === 'recuperation')).toHaveLength(1);
+  expect(get().party[0].wounds.current).toBe(h.wounds.max);
+  expect(get().lastUpkeepDay).toBe(1);
+  expect(get().gameTime).toBe(MINUTES_PER_DAY + (issue === 'halte' ? 18 * 60 : debut));
+  if (issue === 'halte') expect(get().pendingRest?.travelHalt).toBe(true);
+  else expect(get().travelPlan).toBeNull();
 });

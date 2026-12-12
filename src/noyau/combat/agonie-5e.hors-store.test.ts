@@ -4,10 +4,10 @@ import { composer, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {
-  COND, endOfRound, inDeathCondition, poserInconscient, poserInconscientDeSaignement,
-  purgerEtats, removeCondition, tickDeath,
+  bleedDeathRoll, COND, endOfRound, inDeathCondition, poserInconscient, poserInconscientDeSaignement,
+  poserEtatAAuteur, purgerEtats, removeCondition, tickDeath, tickDurations,
 } from '../../engine/conditions';
-import { aucunDe } from '../../engine/dice.testkit';
+import { aucunDe, deFixe } from '../../engine/dice.testkit';
 import { survivreParLeDestin } from '../../engine/fortune';
 import { applyHealWounds } from '../../engine/healing';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -16,6 +16,7 @@ import { carryOverState, entreeEnRencontre } from '../../engine/persistence';
 import { cureCriticalWounds, removeSurgicalTrauma } from '../../engine/trauma';
 import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc } from '../banc.testkit';
+import { purgerLHorlogeAuRound } from '../upkeep';
 import { applyTriggeredEffects } from '../triggeredEffects';
 
 const livre = {
@@ -148,5 +149,72 @@ describe('Agonie à la pose d’Inconscient', () => {
       c.wounds.current = 0;
       expect(inDeathCondition(c, catalogue)).toBe(true);
     }
+  });
+});
+
+// CRB 042 l.55+135-137, CRB 038 l.92
+describe('Réveil à la fin du saignement', () => {
+  function saigne(pb: number, pions = 1) {
+    const c = blesse(4, pb);
+    poserEtatAAuteur(c, COND.hemorragique, pions, null, {}, undefined, crb);
+    return c;
+  }
+
+  it('le 10 au d10 réveille à zéro PB et interrompt l’agonie', () => {
+    const c = saigne(0);
+    poserInconscientDeSaignement(c, null, crb);
+    expect(c.roundsAvantMortParCritiques).toBe(3);
+    const { log } = bleedDeathRoll(c, deFixe(10), crb);
+    expect(c.conditions).toEqual([]);
+    expect(log).toContainEqual(expect.objectContaining({ fait: expect.objectContaining({ id: COND.inconscient, valeur: -1 }) }));
+    expect(c.roundsAvantMortParCritiques).toBeUndefined();
+    for (let i = 0; i < 3; i++) tickDeath(c, [], crb);
+    expect(inDeathCondition(c, crb)).toBe(false);
+  });
+
+  it.each(['round', 'horloge'] as const)('le sommeil échu (%s) attend le dernier pion, même après une sortie de combat', (mode) => {
+    const c = saigne(4, 2);
+    const duree = mode === 'round' ? { roundsLeft: 1 } : { untilTime: 50 };
+    poserEtatAAuteur(c, COND.inconscient, 1, null, { causeDInconscience: 'sort' }, duree, crb);
+    const b = ouvrirLeBanc({ catalogue: crb });
+    const journal = mode === 'round' ? tickDurations(c, crb).journal : purgerLHorlogeAuRound(b.getState, b.setState, c, 50);
+    expect(journal).toEqual([]);
+    expect(c.roundsAvantMortParCritiques).toBe(3);
+    tickDeath(c, [], crb);
+    const hors = { ...blesse(), ...carryOverState(c, [], crb) };
+    removeCondition(hors, COND.hemorragique, 1, [], crb);
+    expect(hors.roundsAvantMortParCritiques).toBe(2);
+    expect(hors.conditions.some((x) => x.id === COND.inconscient)).toBe(true);
+    removeCondition(hors, COND.hemorragique, 1, [], crb);
+    expect(hors.conditions).toEqual([]);
+    expect(hors.roundsAvantMortParCritiques).toBeUndefined();
+  });
+
+  it.each([false, true])('un soin arrête le saignement sans abréger le sort (évanouissement préalable = %s)', (evanoui) => {
+    const c = saigne(4);
+    if (evanoui) poserInconscientDeSaignement(c, null, crb);
+    poserEtatAAuteur(c, COND.inconscient, 1, null, { causeDInconscience: 'sort' }, { roundsLeft: 1 }, crb);
+    applyHealWounds(c, 1, [], {}, crb);
+    expect(c.conditions).toMatchObject([{ id: COND.inconscient, roundsLeft: 1 }]);
+    expect(c.roundsAvantMortParCritiques).toBe(3);
+    tickDurations(c, crb);
+    expect(c.conditions).toEqual([]);
+    expect(c.roundsAvantMortParCritiques).toBeUndefined();
+  });
+
+  it('un retrait explicite peut lever Inconscient malgré le saignement', () => {
+    const c = saigne(0);
+    poserInconscientDeSaignement(c, null, crb);
+    purgerEtats(c, (x) => x.id === COND.inconscient, [], crb);
+    expect(c.conditions).toMatchObject([{ id: COND.hemorragique }]);
+    expect(c.roundsAvantMortParCritiques).toBeUndefined();
+  });
+
+  it.each([ldb, aa])('hors régime CRB, la seule fin du saignement ne réveille pas', (catalogue) => {
+    const c = blesse(4, 0);
+    poserEtatAAuteur(c, COND.hemorragique, 1, null, {}, undefined, catalogue);
+    poserInconscientDeSaignement(c, null, catalogue);
+    removeCondition(c, COND.hemorragique, 1, [], catalogue);
+    expect(c.conditions).toMatchObject([{ id: COND.inconscient }]);
   });
 });

@@ -39,7 +39,15 @@ import {
   reconcilierLesBlessures,
 } from './conditions';
 import { MINUTES_PER_DAY, joursParSemaine, minutesParSemaine } from './clock';
-import { contractDiseaseOnce, exposerALaMaladie, aggravateDiseaseSymptom, attenuateDiseaseSymptom, grantDiseaseSymptom, suspendSymptom } from './disease';
+import {
+  infectionsActives,
+  contractDiseaseOnce,
+  exposerALaMaladie,
+  aggravateDiseaseSymptom,
+  attenuateDiseaseSymptom,
+  grantDiseaseSymptom,
+  suspendSymptom,
+} from './disease';
 import { groupMatch, groupesDe } from './groups';
 import { findTableEntry } from './tables';
 import { applyFall } from './movement';
@@ -106,6 +114,7 @@ import {
   poserLesSequelles,
   type SequelleNeuve,
 } from './trauma';
+import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from './plaiesOuvertes';
 import { applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
 import {
   fateSaveOrDie,
@@ -1136,7 +1145,7 @@ export type RaisonSansObjet =
   /** LDB 21 l.33 */
   | { op: 'beginPsych'; psych: string; immunisePar?: string }
   | { op: 'transform' | 'endTransform' }
-  | { op: 'removePsychTrait' | 'sinMod' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'heal' | 'preventInfection' }
+  | { op: 'removePsychTrait' | 'sinMod' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'heal' | 'preventInfection' | 'suppressSymptom' }
   /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
   | { op: 'reduceDiseaseDays'; ciblee?: true; benie?: true }
   | { op: 'augmentWeapon' | 'damageArmour' | 'suppressPsych' | 'deitySkillMod' }
@@ -1194,8 +1203,11 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       return aideOperante(c, 'medicalAid') ? null : { op: 'aideMedicale' };
     case 'heal':
       return (soinMagiqueOperant(c, cat) && cappedHealAmount(c, 1, cat) > 0) || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid') ? null : { op: 'heal' };
+    case 'suppressSymptom':
+      return entreeDe('symptoms', o.symptom.id, cat)?.capabilities?.infectionDePlaie && !infectionsActives(c, cat)
+        ? { op: 'suppressSymptom' } : null;
     case 'preventInfection':
-      return plaieAPanser(c) ? null : { op: 'preventInfection' };
+      return c.plaieOuverte || plaieAPanser(c) ? null : { op: 'preventInfection' };
     default: return null;
   }
 }
@@ -1786,6 +1798,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'preventInfection': {
+        absorber(panserLaPlaie(target)); // CRB 038 l.31
         target.woundDressed = true; // LDB 09 l.260
         appliquer(o);
         break;
@@ -2052,6 +2065,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'suppressSymptom': {
+        // CRB 038 l.31 ; CRB 039 l.175+207 ; CRB 097 l.37
+        if (infectionsDePlaie(target) && entreeDe('symptoms', o.symptom.id, cat)?.capabilities?.infectionDePlaie) {
+          absorber(traiterUneInfectionDePlaie(target));
+          break;
+        }
         // Suspension d'un symptôme par id (Racine de terre → bubons) — les canaux passive/onTick du
         // symptôme sont ignorés tant que l'effet dure (`symptomSuppressed`), restitués à l'expiration.
         const duree = durationFromCtx(ctx);

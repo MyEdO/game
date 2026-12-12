@@ -3,7 +3,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { flowSchema, hasConditionSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
-import { idDe } from '../grammaire/ref';
+import { idDe, ref } from '../grammaire/ref';
 import { difficultySchema, symptomSeveritySchema } from '../grammaire/valeurs';
 import { delaiDeMaladieSchema, dureeDeMaladieSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
 
@@ -24,6 +24,8 @@ const diseaseSymptomSchema = nommerChamps(z.strictObject({
 
 const champs = {
   contractDifficulty: difficultySchema,
+  /** CRB 039 l.173. Maladie contractée si une Infection évolue chez ce porteur. */
+  aggravationInfection: ref('maladie').optional(),
   testDeContraction: sujetDuJetSchema.optional(),
   incubation: delaiDeMaladieSchema,
   duration: dureeDeMaladieSchema,
@@ -53,6 +55,7 @@ const doc = document(
   famille,
   champs,
   {
+    aggravationInfection: { label: 'Aggravation d’une Infection chez le porteur' },
     contractDifficulty: { label: 'Difficulté de contraction' },
     testDeContraction: { label: 'Sujet du Test de Contraction', hint: 'Résistance quand aucun autre Test n’est déclaré' },
     incubation: { label: 'Incubation', hint: 'Délai avant apparition des symptômes' },

@@ -16,6 +16,7 @@
  */
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import { consommableDe, consumableUntilTime, bakeConsumableFlow, doseDejaPrise, prendreLaDose, type PeriodeDeDose } from '../engine/consumables';
+import { catalogueDu } from '../engine/catalogueDu';
 import { ficheDObjetPorte } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { evalCondition, executerFlow, type ArretDeFlow, type ConditionCtx } from '../engine/flowCore';
@@ -40,7 +41,7 @@ import { acteursEnJeu } from './monde/combatants';
  *  d'acteur (`has group elfe` de la Fleur de lune, `compare woundsCurrent` de la Potion de guérison)
  *  s'évaluent sur LUI, les Conditions de scène (flags/horloge/bourse) restent celles du monde. */
 function drinkerCtx(s: EtatDesConditions, hero: Combatant): ConditionCtx {
-  const view = buildActorView(hero);
+  const view = buildActorView(hero, catalogueDu(s));
   return { ...conditionCtxDe(s), target: view, caster: view };
 }
 
@@ -123,7 +124,7 @@ type EtatDeConsommation = EtatDesConditions & Pick<Jeu, 'campaignNarratif' | 'ba
 
 /** Période de la Dose de `item` et jour de jeu qui la date, lus de sa fiche courante ; `null` sans Dose. */
 function doseDe(s: EtatDeConsommation, item: ItemInstance): { trappingId: string; periode: PeriodeDeDose; jour: number } | null {
-  const periode = ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif))?.dose;
+  const periode = ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)))?.dose;
   return periode && item.trappingId ? { trappingId: item.trappingId, periode, jour: dayIndex(s.gameTime) } : null;
 }
 
@@ -148,8 +149,8 @@ export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: I
   if (opsAtteintes(flow, cc, 'toutes')?.length === 0) return t('cs.consommableSansEffet', { name: nomDe(hero), item: item.label });
   const ops = opsAtteintes(flow, cc, 'reussite');
   const source: EffectSource | undefined = item.trappingId ? { kind: 'objet', id: item.trappingId } : undefined;
-  const raison = ops ? reussiteSansObjet(hero, ops, { avantLeJet: true, ...(source ? { source } : {}) }) : null;
-  return raison ? t('cs.consommableSansObjet', { raison: humanizeSansObjet(raison, nomDe(hero)), item: item.label }) : null;
+  const raison = ops ? reussiteSansObjet(hero, ops, { catalogue: catalogueDu(s), avantLeJet: true, ...(source ? { source } : {}) }) : null;
+  return raison ? t('cs.consommableSansObjet', { raison: humanizeSansObjet(raison, nomDe(hero), catalogueDu(s)), item: item.label }) : null;
 }
 
 /** Consigne sur `hero` la dose de `item` qu'il prend, quand sa fiche en porte une. LDB 72 l.22-30 */
@@ -161,11 +162,12 @@ export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: It
 /** Exécute le Flow d'un consommable sur son buveur (durée résolue + bake, puis la voie du contexte). */
 export function runConsumable(
   get: Get, set: SetFn, hero: Combatant, item: ItemInstance,
-  flow = consommableDe(item, objetDuNarratif(get().campaignNarratif)),
+  flow = consommableDe(item, objetDuNarratif(get().campaignNarratif, get().catalogue)),
 ): void {
   if (!flow) return;
   const now = get().gameTime;
-  const untilTime = consumableUntilTime(item, now, hero, battleRng());
+  const fiche = ficheDObjetPorte(item, objetDuNarratif(get().campaignNarratif, get().catalogue));
+  const untilTime = consumableUntilTime(fiche ?? item, now, hero, battleRng(), get().catalogue);
   const baked = bakeConsumableFlow(flow, hero.id, untilTime, item.label);
   const inBattle = !!get().battle && get().battle!.combatants.some((c) => c.id === hero.id);
   // #1262 V2 L6d ; #2967

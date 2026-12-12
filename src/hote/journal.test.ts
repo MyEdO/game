@@ -384,6 +384,19 @@ describe('le journal rédige un tirage d’Incantation Imparfaite ou de Colère 
   });
 });
 
+describe('le journal rédige les suites d’une plaie (#4574, CRB 038 l.31)', () => {
+  it.each([
+    ['infectee', 'Elsa contracte une Infection de plaie.'],
+    ['pansee', 'Elsa a reçu des soins pour sa plaie ouverte.'],
+    ['traitee', 'Elsa guérit d’une Infection de plaie.'],
+    ['persiste', 'L’infection de la plaie persiste.'],
+  ] as const)('conserve la rédaction et le ton pour %s', (issue, phrase) => {
+    const entree: EntreeDuJournal = { sorte: 'plaie', issue, nom: fixtureText('Elsa') };
+    expect(redigerLEntree(entree)).toBe(phrase);
+    expect(tonDeLEntree(entree)).toBe('neutre');
+  });
+});
+
 describe('le journal rédige la Blessure critique d’un combattant (#4574)', () => {
   const corpsLdb = critEntryCodexCategory('corps', 'ldb');
   /** Une Blessure critique dont la rangée est un id que le Codex ne connaît pas : il se dit tel quel. */
@@ -687,6 +700,7 @@ describe('le journal rédige l’op restée sans objet, raison par raison, en to
     aideMedicale: [[{ op: 'aideMedicale' }, t('op.sansAideMedicaleAttendue', { name: 'Cobaye' })]],
     heal: [[{ op: 'heal' }, t('op.sansSoinAApporter', { name: 'Cobaye' })]],
     preventInfection: [[{ op: 'preventInfection' }, t('op.sansCritiqueAPanser', { name: 'Cobaye' })]],
+    suppressSymptom: [[{ op: 'suppressSymptom' }, t('op.sansInfectionATraiter', { name: 'Cobaye' })]],
     augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
     grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
     damageArmour: [[{ op: 'damageArmour' }, t('op.sansCuirAPourrir', { name: 'Cobaye' })]],

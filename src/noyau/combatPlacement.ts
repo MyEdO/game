@@ -170,7 +170,7 @@ function retirerDeLaSceneQuittee(get: Get, set: SetFn, sceneId: string, ids: rea
  *  de `c`, sa fiche gardée sous la scène `sceneId`, exigée pour l'héberger (`pnjsHeberges`) jusqu'à
  *  `libererLesPnjsHeberges`. #5166 #5350 */
 export function hebergerLePnjGarde(get: Get, set: SetFn, sceneId: string | undefined, c: Readonly<Combatant>): Combatant {
-  const enJeu = actorIn(get(), c.id);
+  const enJeu = actorIn(get(), c.id) ?? get().pnjsHeberges.find((h) => h.fiche.id === c.id && h.sceneId === sceneId)?.fiche;
   if (enJeu) return enJeu;
   const fiche = structuredClone(c) as Combatant;
   set({ pnjsHeberges: [...get().pnjsHeberges, { sceneId: garanti(sceneId, c.id, 'scène du PNJ hébergé'), fiche }] });

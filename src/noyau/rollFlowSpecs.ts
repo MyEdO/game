@@ -2068,8 +2068,8 @@ export const FLOWS = paresseux({
    *  multi-passes) a son propre flux `chirurgie` ci-dessous (une passe = une modale influençable). */
   soins: () => makeRollFlow<PendingHeal>({
     key: 'pendingHeal',
-    sansJet: (p, s) => bandageSeul(p.test, catalogueDu(s), p.roll) || soinSansAcces(s, p), // CRB 042 l.57
-    cloture: (p, s) => soinSansAcces(s, p) || (bandageSeul(p.test, catalogueDu(s), p.roll) && !p.bandagesDe) ? 'nonOffert' : null,
+    sansJet: (p, s) => bandageSeul(p.test, catalogueDu(s), p.roll, p.mode) || soinSansAcces(s, p), // CRB 042 l.57
+    cloture: (p, s) => soinSansAcces(s, p) || (bandageSeul(p.test, catalogueDu(s), p.roll, p.mode) && !p.bandagesDe) ? 'nonOffert' : null,
     // Hors combat, le premier jet, quel que soit le geste qui le pose, part de l'infirmerie (`lancerLActeDeSoin` : refus
     // de l'acte, tarif du PNJ, opération armée) ; son brouillon se change d'acte (`soins.mode`) et ne s'annule pas.
     premierJet: (get, set, p) => !!get().battle || lancerLActeDeSoin(get, set, p),

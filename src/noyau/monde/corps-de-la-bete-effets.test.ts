@@ -38,6 +38,23 @@ const etat = (c: Combatant) => ({
 const aller = (p: Possession & { nature: 'bete' }, x: Combatant) => projeterLaBete(ecrireLeCorpsDeLaBete(p, x), undefined, cat);
 
 describe('effets actifs d’une bête possédée : son corps les garde avec l’état accordé (#6159)', () => {
+  it.each([0, 2])('conserve les plaies et le délai des critiques de %i Rounds après sauvegarde', (roundsAvantMortParCritiques) => {
+    // CRB 038 l.31+92, CRB 039 l.175, CRB 042 l.55
+    const p = bete();
+    const c = projeterLaBete(p, undefined, cat);
+    const suivi = { plaieOuverte: true, infectionsDePlaie: 1, roundsAvantMortParCritiques, hemorragieFatale: { auteur: null } };
+    Object.assign(c, suivi);
+    const sauvegarde = structuredClone(ecrireLeCorpsDeLaBete(p, c));
+    const relue = projeterLaBete(sauvegarde, undefined, cat);
+    expect(relue).toMatchObject(suivi);
+    delete relue.plaieOuverte;
+    delete relue.infectionsDePlaie;
+    delete relue.roundsAvantMortParCritiques;
+    delete relue.hemorragieFatale;
+    const sortie = ecrireLeCorpsDeLaBete(sauvegarde, relue);
+    for (const champ of Object.keys(suivi)) expect(sortie.corps ?? {}).not.toHaveProperty(champ);
+  });
+
   it.each<[string, GameOp[], (avant: Combatant, apres: Combatant) => boolean]>([
     ['grantTrait', [{ op: 'grantTrait', trait: { id: TRAIT_ARME_DE_LA_FIXTURE, value: 5 } }], (a, b) => b.weapons.length > a.weapons.length],
     ['grantPsychTrait à horloge', [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, durationHours: 1 }], (a, b) => (b.psychTraits?.length ?? 0) > (a.psychTraits?.length ?? 0)],

@@ -361,12 +361,15 @@ export const harvestDangerSchema = enumNomme({ inoffensive: 'Inoffensive', inqui
 export const stakeFormSchema = z.enum(STAKE_FORMS);
 
 /** Issues annoncées avant le dé (#4574). Les citations et catalogues anciens restent lisibles. */
-export const enjeuParIssueSchema = z.union([z.string(), z.array(nommerChamps(z.strictObject({
-  genre: enumNomme({ reussite: 'Réussite', echec: 'Échec', echecCritique: 'Échec critique',
-    etendu: 'Test étendu', palier: 'Palier', regle: 'Règle' }),
-  titre: z.string(),
-  effet: z.string().min(1),
-}), { genre: { label: 'Nature' }, titre: { label: 'Intitulé' }, effet: { label: 'Effet annoncé' } })).min(1)]);
+export const enjeuParIssueSchema = z.union([
+  nommerNoeud(z.string(), { label: 'Texte libre' }),
+  nommerNoeud(z.array(nommerChamps(z.strictObject({
+      genre: enumNomme({ reussite: 'Réussite', echec: 'Échec', echecCritique: 'Échec critique',
+        etendu: 'Test étendu', palier: 'Palier', regle: 'Règle' }),
+      titre: z.string(),
+      effet: z.string().min(1),
+    }), { genre: { label: 'Nature' }, titre: { label: 'Intitulé' }, effet: { label: 'Effet annoncé' } })).min(1), { label: 'Issues du jet' }),
+]);
 
 /** Les espaces où le FOYER d'une règle peut vivre — l'entité qui la PORTE, `regle` (`regles.json`)
  *  n'étant que le foyer des règles de cadre (#1117, amendement A). */

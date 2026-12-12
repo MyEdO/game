@@ -66,7 +66,7 @@ export function isConsumable(item: Pick<ItemInstance, 'trappingId'>, resolveTrap
  *  dés tirés MAINTENANT — le RAW donne UNE durée par prise). Sans `consumableDuration` → undefined
  *  (les ops durables suivent le contexte appelant — permanent pour un retrait d'État instantané). */
 export function consumableUntilTime(
-  item: ItemInstance, now: number, target: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
+  item: Pick<ItemInstance, 'consumableDuration'>, now: number, target: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
 ): number | undefined {
   const d = item.consumableDuration;
   if (!d) return undefined;

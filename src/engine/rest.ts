@@ -9,6 +9,7 @@
  *    systémique) ⇒ Test de Calme Facile (+40).
  * Pur : mute `c`, renvoie le journal. Ne dépend que d'autres modules purs du moteur.
  *
+ * En 5e, les Blessures se récupèrent à la clôture du jour et le sommeil conserve ses effets propres (CRB 038 l.13).
  * Soin de Blessures (LDB 18 l.296), DEUX volets cumulés par journée de repos :
  *  - volet a : « une fois par jour… Test de Résistance Accessible (+20)… DR + Bonus d'Endurance » ;
  *  - volet b : « pour chaque journée de repos, vous guérissez ÉGALEMENT le Bonus d'Endurance » (inconditionnel).
@@ -55,6 +56,7 @@ import {
 } from './disease';
 import { MINUTES_PER_DAY } from './clock';
 import { isStarving, isThirsty, isDeprived } from './provisions';
+import { regimeDesBlessures } from './regimeDesBlessures';
 import { applyHealWounds, cappedHealAmount } from './healing';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -74,7 +76,7 @@ export function testDeRecuperation(): { kind: 'recuperation'; label: PlayerText;
 
 /** États qui empêchent un repos réparateur. LDB 16 l.105 */
 function unstable(c: Combatant, cat: Catalogue): boolean {
-  return hasCondition(c, 'hemorragique', cat);
+  return regimeDesBlessures(cat).regime !== 'crb' && hasCondition(c, 'hemorragique', cat);
 }
 
 /** Empoisonné à 0 Blessure : aucune Blessure soignée. LDB 16 l.74 */
@@ -196,37 +198,65 @@ export interface RestRoll extends Pick<TestResult, 'target' | 'roll' | 'sl' | 's
   base: number;
 }
 
-/** Un héros doit-il LANCER le Test de récupération cette nuit ? (Non si mort/éjecté, refusé par
+/** Un héros doit-il lancer le Test de récupération à son échéance (CRB 038 l.13, LDB 18 l.296) ? (Non si mort/éjecté, refusé par
  *  `refusDeRecuperation`, ou PB plein.) Sépare la DÉCISION du jet (pour différer en cascade) de son application. */
 export function needsRecoveryRoll(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !c.dead && !c.outOfRencontre && refusDeRecuperation(c, cat) === null && c.wounds.current < c.wounds.max;
 }
 
+/** CRB 038 l.13. Pendant le report, les soins réduisent le manque sur la fiche du patient
+ *  (applyHealWounds). Le Test, même raté, ne peut consommer sa journée qu’une fois. */
+export function solderLaRecuperation(c: Combatant, jour: number): number {
+  const attentes = c.recuperationsEnAttente;
+  const i = attentes?.findIndex((r) => r.jour === jour) ?? -1;
+  if (!attentes || i < 0) return 0;
+  const [solde] = attentes.splice(i, 1);
+  if (!attentes.length) delete c.recuperationsEnAttente;
+  return solde.manque;
+}
+
+/** CRB 038 l.13, #6164 c.7655114408. La journée écoulée fixe le repos et les Blessures à récupérer.
+ *  Le plafond de soin et les verrous demeurent ceux du patient à la validation. */
+interface JourDeRecuperation {
+  blessuresARecuperer: number;
+  journeeDeRepos: boolean;
+}
+
+/** CRB 038 l.13 et LDB 18 l.296. Le BE de repos est indépendant du succès. */
+function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean } | null, be: number, a: Applique, cat: Catalogue, jour?: JourDeRecuperation): void {
+  if (refusDeRecuperation(c, cat) !== null || c.wounds.current >= c.wounds.max) return;
+  const gain = (roll?.success ? Math.max(0, roll.sl) + be : 0) + (jour && !jour.journeeDeRepos ? 0 : be);
+  const montant = cappedHealAmount(c, jour ? Math.min(gain, jour.blessuresARecuperer) : gain, cat) - diseaseBlesseCount(c, cat);
+  if (montant > 0) applyHealWounds(c, montant, a, { wake: !!jour }, cat);
+}
+
 /**
- * Applique UNE journée de récupération à `c` étant donné le JET de Résistance — ou `null` si aucun jet n'était requis
- * (PB plein, affamé). Sépare le jet (différable/influençable en cascade) de sa CONSÉQUENCE (LDB 16 l.92 ; LDB 18 l.296,
- * l.28 ; LDB 20 l.145). Mute `c` et émet dans `a` les faits du jour : Exténué dissipé, Blessures regagnées, réveil, À
- * Terre relevé.
+ * En 5e, `jour` applique les PB à la validation du Test de fin de journée (CRB 038 l.13). Sans `jour`, seule
+ * la nuit fait son œuvre (CRB 042 l.93-95). En 4e, le sommeil comprend le Test de récupération — ou `null` si aucun
+ * jet n'était requis (LDB 16 l.92 ; LDB 18 l.296, l.28 ; LDB 20 l.145). Mute `c` et émet les faits dans `a`.
  * Partagé par `restRecovery` (eager) et l'applicateur de cascade « recuperation » — zéro duplication.
  */
 export function applyRecoveryDay(
   c: Combatant, recoveryRoll: { sl: number; success: boolean } | null, a: Applique, cat: Catalogue = catalogueDuProcessus(),
+  jour?: JourDeRecuperation,
 ): void {
   if (c.dead || c.outOfRencontre || unstable(c, cat)) return;
   const be = bonus(effectiveChar(c, 'endurance', cat));
+  // CRB 038 l.13. La clôture ne joue aucun des effets du sommeil (CRB 042 l.93-95).
+  if (jour) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
   // Faim & Soif (LDB 18 l.338) : un héros PRIVÉ (affamé OU assoiffé) ne récupère ni PB ni Exténué naturellement.
   const starving = isDeprived(c);
   // LDB 20 l.145, l.188
   const derives = derivedStacks(c, 'extenue', cat);
-  const blesse = diseaseBlesseCount(c, cat);
   const fat = stacks(c, 'extenue', cat);
   const removable = starving ? 0 : Math.max(0, fat - derives);
   if (removable > 0) removeCondition(c, 'extenue', removable, a, cat);
   // LDB 18 l.296 ; LDB 62 l.250 ; LDB 20 l.145 ; LDB 18 l.28
-  if (refusDeRecuperation(c, cat) === null && c.wounds.current < c.wounds.max) {
-    const gain = cappedHealAmount(c, (recoveryRoll?.success ? Math.max(0, recoveryRoll.sl) + be : 0) + be, cat) - blesse;
-    if (gain > 0) applyHealWounds(c, gain, a, { wake: false }, cat);
+  if (regimeDesBlessures(cat).coeur === 'crb') {
+    a.push(...syncDerivedConditions(c, cat));
+    return;
   }
+  rendreLesBlessures(c, recoveryRoll, be, a, cat);
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
     reprendreConnaissance(c, a, undefined, cat);
@@ -246,7 +276,7 @@ export function applyRecoveryDay(
  *  Partagé par la nuit du groupe (`buildNightCascade`) et celle d'un membre de la réserve (`runDailyUpkeep`). */
 export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
-  if (needsRecoveryRoll(c, cat)) {
+  if (regimeDesBlessures(cat).coeur === 'ldb' && needsRecoveryRoll(c, cat)) {
     jet(testDeRecuperation());
   } else {
     const sans = constatSansRecuperation(c, cat);
@@ -285,7 +315,7 @@ export function restRecovery(
   for (let d = 0; d < Math.max(1, days); d++) {
     // volet a (LDB 18 l.296) : Test de Résistance Accessible (+20) — lancé seulement si utile (PB < max, non affamé).
     let roll: { sl: number; success: boolean } | null = null;
-    if (needsRecoveryRoll(c, cat)) {
+    if (regimeDesBlessures(cat).coeur === 'ldb' && needsRecoveryRoll(c, cat)) {
       const recuperation = testDeRecuperation();
       const base = testValue(c, recuperation.test, undefined, cat);
       const res = rollTest({ porteur: c.id, teste: recuperation.test }, base, recuperation.difficulty, rng, 0, undefined, cat);

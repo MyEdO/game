@@ -43,6 +43,9 @@
     "label": "Blessure Purulente",
     "desc": "Les coupures infectées et les égratignures sont monnaie courante, ce qui explique qu’il existe de nombreuses superstitions quant à la meilleure façon de les traiter. Les cataplasmes confectionnés à partir de fumier enveloppé dans des feuilles, la peau de crapaud, ou encore les plumes de colombe sont très répandus, tout comme le fait de frotter la blessure avec de la bonne terre de Sigmar. La plupart des physiciens considèrent ces pratiques comme de pures âneries et vont préférer des remèdes plus scientifiques, comme le mélange de la bile d’un bœuf noir avec trois cuillères de l’urine du patient et une demi-cuillère de sel de mer, mixture ensuite appliquée sur la blessure purulente. Les hurlements qui suivent généralement cette application sont bien la preuve de son efficacité.",
     "contractDifficulty": "facile",
+    "aggravationInfection": {
+      "id": "infection-du-sang"
+    },
     "incubation": {
       "dice": {
         "n": 1,
@@ -787,6 +790,50 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33,
       "note": "EDOC 08 l.110-122"
+    }
+  },
+  {
+    "id": "blessure-purulente-5e",
+    "type": "maladies",
+    "label": "Blessure Purulente (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "festering-wound",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "76e60932bd0e9d49"
+        }
+      ]
+    },
+    "contractDifficulty": "accessible",
+    "aggravationInfection": {
+      "id": "infection-du-sang"
+    },
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "duration": "jusquAuTraitement",
+    "symptoms": [
+      {
+        "symptomId": "fievre-5e"
+      },
+      {
+        "symptomId": "malaise-5e"
+      }
+    ],
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 180,
+      "note": "CRB 039 l.59-69"
     }
   },
   {

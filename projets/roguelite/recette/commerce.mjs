@@ -62,10 +62,13 @@ try {
         await p.locator('.marchandage [data-id^="jetLancer"]').waitFor();
         await capture('acheteur');
       } else {
-        for (const id of ['negoce', 'chantier', 'recrutement', 'avitaillement']) {
+        for (const { id, registre } of [
+          { id: 'negoce' }, { id: 'chantier', registre: true },
+          { id: 'recrutement', registre: true }, { id: 'avitaillement' },
+        ]) {
           await clic(`[data-negoce="${id}"]`);
           await capture('port-' + id);
-          if (id === 'chantier' || id === 'recrutement') {
+          if (registre) {
             const lignes = p.locator('.registre-du-port button');
             const derniere = lignes.last();
             await derniere.click();
