@@ -11,24 +11,19 @@ import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { idDEtiquetteDObjet } from '../lib/entityId';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { texteDe } from '../engine/journal.testkit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/**
- * Approche sous Peur (LDB 21 l.27), Test `se-rapprocher` de la fiche `calme-d-approche`. Le clic d'approche ouvre pendingApproach (jet GRATUIT) ; succès →
- * approches libres ce Tour (fearGate 'passed') et l'intention différée est relancée ; échec → aucune
- * approche ce Tour ('failed'). S'éloigner reste libre.
- */
+/** Approche sous Peur, Test `se-rapprocher` de la fiche `calme-d-approche`, étape de la cascade. LDB 21 l.27 */
 describe('Approche sous Peur (store)', () => {
   beforeEach(() => {
-    banc.setState({ battle: null, pendingApproach: null });
+    banc.setState({ battle: null, pendingCascade: null });
   });
 
   function setup() {
@@ -72,13 +67,16 @@ describe('Approche sous Peur (store)', () => {
     return { H, E, sceau, item, sourceId };
   }
 
+  const approche = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'approche');
+  /** L'étape d'approche jouée comme un joueur, son d100 posé à `de`. */
+  const jeter = (de: number) => avanceEtapeCascade(banc.getState, () => de);
+
   it('le clic vers l’objet porté ouvre le Test et le verdict nomme la possession', () => {
     const { H, sceau, sourceId } = setupObjetDePeur();
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
-    const pendingApproach = banc.getState().pendingApproach;
-    expect(pendingApproach).toMatchObject({ combatantId: H.id, sourceId });
-    banc.setState({ pendingApproach: { ...pendingApproach!, result: { success: verdictFixe(true), roll: 5, target: 50, sl: drFixe(4) } } });
-    banc.getState().jetValider('approche');
+    expect(approche()).toMatchObject({ actorId: H.id, meta: { sourcePsy: sourceId } });
+    jeter(5);
+    banc.reprendreLesEnAttente(); // le clic retenu, rejoué une fois l'étape close
     const battle = banc.getState().battle!;
     expect(battle.combatants.find((c) => c.id === H.id)?.pos).toEqual({ x: 11, y: 10 });
     expect(battle.fearGate).toBe('passed');
@@ -108,43 +106,47 @@ describe('Approche sous Peur (store)', () => {
     // Vers la source (15,10) : 11,10 réduit la distance → modale d'approche, pas de déplacement.
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
     let st = banc.getState();
-    expect(st.pendingApproach).toMatchObject({ combatantId: H.id, sourceId: E.id, intent: { kind: 'tile', pt: { x: 11, y: 10 } } });
+    expect(approche()).toMatchObject({
+      actorId: H.id, contexte: 'psych', difficulty: 'intermediaire', result: null, annulable: {},
+      stake: { key: { dataset: 'flux', kind: 'approche-test' } }, meta: { sourcePsy: E.id, x: 11, y: 10 },
+    });
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 10, y: 10 });
-    banc.getState().jetAnnuler('approche'); // renoncer avant le jet : aucune trace
+    banc.getState().jetAnnuler('cascade'); // renoncer avant le jet : aucune trace
+    expect([banc.getState().pendingCascade, banc.getState().battle!.fearGate ?? null]).toEqual([null, null]);
     // S'éloigner (9,10) : aucun Test.
     banc.getState().cliquerLaCase({ x: 9, y: 10 }, undefined, { confirm: true });
     st = banc.getState();
-    expect(st.pendingApproach).toBeNull();
+    expect(st.pendingCascade).toBeNull();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 9, y: 10 });
   });
 
   it('Test réussi → l’intention est relancée (déplacé) et les approches du Tour sont libres', () => {
     const { H } = setup();
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
-    banc.setState({ pendingApproach: { ...banc.getState().pendingApproach!, result: { success: verdictFixe(true), roll: 5, target: 50, sl: drFixe(4) } } });
-    banc.getState().jetValider('approche');
+    jeter(5);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos, 'le clic attend la clôture de l’étape').toEqual({ x: 10, y: 10 });
+    banc.reprendreLesEnAttente();
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 11, y: 10 }); // relancé
     expect(st.battle!.fearGate).toBe('passed');
     // Approche suivante du MÊME Tour : plus de modale.
     banc.setState({ battle: { ...st.battle!, reachable: new Map([['12,10', 1]]) } });
     banc.getState().cliquerLaCase({ x: 12, y: 10 }, undefined, { confirm: true });
-    expect(banc.getState().pendingApproach).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 12, y: 10 });
   });
 
   it('Test raté → pas de déplacement, et plus AUCUNE approche ce Tour (sans nouvelle modale)', () => {
     const { H } = setup();
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
-    banc.setState({ pendingApproach: { ...banc.getState().pendingApproach!, result: { success: verdictFixe(false), roll: 96, target: 50, sl: drFixe(-4) } } });
-    banc.getState().jetValider('approche');
+    jeter(96);
     let st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 10, y: 10 });
     expect(st.battle!.fearGate).toBe('failed');
-    // Re-clic d'approche : bloqué net, pas de nouvelle modale (une tentative par Tour).
+    // Re-clic d'approche : refusé, sans nouvelle étape.
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
     st = banc.getState();
-    expect(st.pendingApproach).toBeNull();
+    expect(st.pendingCascade).toBeNull();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 10, y: 10 });
     // Mais s'éloigner reste possible.
     banc.getState().cliquerLaCase({ x: 9, y: 10 }, undefined, { confirm: true });
@@ -157,14 +159,12 @@ describe('Approche sous Peur (store)', () => {
     // Charge ARMÉE (spec HUD § ARBITRAGE 2026-08-19) : le clic ne s'approche plus tout seul.
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     let st = banc.getState();
-    // L'intention du clic est CAPTURÉE dans le pending : la relance après le Test `se-rapprocher` ne relit
-    // pas l'intention (dissoute par ce clic), sans quoi le geste gagné serait refusé.
-    expect(st.pendingApproach).toMatchObject({ combatantId: H.id, sourceId: E.id, intent: { kind: 'entity', id: E.id, intentionId: 'charge' } });
+    // L'intention du clic, que ce clic a dissoute, voyage sur l'étape : le geste rejoué après la réussite la relit.
+    expect(approche()).toMatchObject({ actorId: H.id, meta: { sourcePsy: E.id, adversaire: E.id, intentionId: 'charge' } });
     expect(st.pendingAttack).toBeNull(); // la charge attend le Test
-    banc.setState({ pendingApproach: { ...st.pendingApproach!, result: { success: verdictFixe(true), roll: 5, target: 50, sl: drFixe(4) } } });
     banc.abandonner();
-    banc.getState().jetValider('approche');
-    banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) relancé → ouvre la frappe
+    jeter(5);
+    banc.jusquA((e) => !!e.pendingAttack); // le clic relancé, puis le glissé de la Charge → ouvre la frappe
     st = banc.getState();
     expect(st.pendingAttack?.fromCharge).toBe(true); // charge relancée après le succès
     expect(st.battle!.fearGate).toBe('passed');

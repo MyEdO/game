@@ -206,7 +206,7 @@ describe('au combat, sur les deux barges (#6523)', () => {
         banc.getState().franchirLArete(vers);
         expect(heros().pos).toMatchObject(vers);
         expect(banc.getState().battle!.movementUsed).toBe(cout);
-        expect(banc.getState().pendingFall ?? null).toBeNull();
+        expect(banc.getState().pendingCascade ?? null, 'aucune chute ouverte').toBeNull();
       }
     });
 
@@ -220,7 +220,7 @@ describe('au combat, sur les deux barges (#6523)', () => {
       runEnemyAI(banc.getState, banc.setState, 'pirate');
       banc.reprendreLesEnAttente();
       expect(bord(combattant('pirate').pos)).toBe(arrivee);
-      expect(banc.getState().pendingFall ?? null).toBeNull();
+      expect(banc.getState().pendingCascade?.participants.some((e) => e.kind === 'declaration-de-chute' || e.kind === 'chute-volontaire') ?? false, 'aucune chute ouverte').toBe(false);
     });
   });
 });

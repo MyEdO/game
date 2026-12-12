@@ -59,7 +59,7 @@ const refusAffiche = () => get().refus;
 let banc: Banc;
 beforeEach(() => {
   banc = ouvrirLeBanc();
-  banc.setState({ battle: null, pendingAttack: null, pendingRun: null, pendingCascade: null, localIntent: null, refus: null });
+  banc.setState({ battle: null, pendingAttack: null, pendingCascade: null, localIntent: null, refus: null });
 });
 
 describe('(a) le clic-SOL au-delà de la Marche exige la Course ARMÉE', () => {
@@ -78,7 +78,7 @@ describe('(a) le clic-SOL au-delà de la Marche exige la Course ARMÉE', () => {
     const { H } = setup();
     const loin = caseDeCourse();
     get().cliquerLaCase(loin, undefined, { confirm: true });
-    expect(get().pendingRun ?? get().pendingCascade, 'la Course est partie sans avoir été armée').toBeFalsy();
+    expect(get().pendingCascade, 'la Course est partie sans avoir été armée').toBeNull();
     expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos, 'le héros a bougé sur un refus').toEqual({ x: 6, y: 10 });
     const refus = refusAffiche();
     expect(refus, 'le refus est MUET — rien dans le canal visible').not.toBeNull();
@@ -91,7 +91,7 @@ describe('(a) le clic-SOL au-delà de la Marche exige la Course ARMÉE', () => {
     const loin = caseDeCourse();
     banc.jouerLaCase('course');
     get().cliquerLaCase(loin);
-    expect(get().pendingRun ?? get().pendingCascade, 'la Course armée ne s’est pas commise').toBeTruthy();
+    expect(get().pendingCascade?.participants.map((e) => e.kind), 'la Course armée ne s’est pas commise').toContain('course');
     expect(get().localIntent, 'le clic dissout l’intention (elle a servi)').toBeNull();
     expect(refusAffiche(), 'un geste ARMÉ ne se refuse pas').toBeNull();
   });

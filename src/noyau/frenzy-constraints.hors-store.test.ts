@@ -99,11 +99,11 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
     const b = banc.getState().battle!;
     b.combatants.find((c) => c.id === E2.id)!.dead = true; // E1 reste la cible imposée
     b.combatants.find((c) => c.id === E1.id)!.pos = { x: 14, y: 10 };
-    banc.setState({ battle: { ...b }, localIntent: null, refus: null, pendingRun: null });
+    banc.setState({ battle: { ...b }, localIntent: null, refus: null, pendingCascade: null });
     const loin = { x: 11, y: 10 }; // 5 cases : au-delà de la Marche (M4), et ça RAPPROCHE de la cible
     banc.getState().cliquerLaCase(loin, undefined, { confirm: true });
     expect(banc.getState().refus, 'l’Athlétisme imposé par la Frénésie a été refusé').toBeNull();
-    expect(banc.getState().pendingRun ?? banc.getState().pendingCascade, 'la Course imposée n’est pas partie').toBeTruthy();
+    expect(banc.getState().pendingCascade?.participants.map((e) => e.kind), 'la Course imposée n’est pas partie').toContain('course');
   });
 
   it('APPROCHE imposée : attaque d’Arme qui COÛTE l’Action (gratuite déjà consommée), sans Charge armée', () => {

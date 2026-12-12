@@ -12,11 +12,10 @@ import { isStructure } from '../engine/structures';
 import { resolveActGates } from './combat/turnHooks';
 import { resolveFlowTest, runCombatFlow } from './combat/triggeredTest';
 import { jetsEnVue } from './jetsEnVue';
-import { openAttackCascade, openRoundEndCascade, ouvrirLaRecharge } from './combatFlow';
-import { draineCascade, draineEtLit } from './cascade.testkit';
+import { openAttackCascade, openRoundEndCascade, ouvrirLaRecharge, retenuParLaPeur } from './combatFlow';
+import { avanceEtapeCascade, draineCascade, draineEtLit } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { texteRedige } from '../hote/journal.testkit';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { EMPTY_FLOW, type Flow } from '../engine/flowCore';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios/index';
@@ -42,7 +41,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { enTeteDuPorteur, ficheDuPorteur } from './ficheDuPorteur';
 import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 const INCONNU = t('vision.horsDeVue');
 
@@ -115,14 +114,17 @@ describe('OpposedFreeze.attackerName — la ligne du jet figé d’un Test oppos
   });
 });
 
-describe('PendingApproach — l’issue d’une Approche nomme sa source par `nomEnVue`', () => {
-  /** La ligne de journal de l'Approche ratée d'un héros vers `source`. */
+describe('Approche — l’issue d’une Approche nomme sa source par `nomEnVue`', () => {
+  /** La ligne de journal de l'Approche ratée d'un héros vers `source`, ouverte par un pas vers elle. */
   function ligneDeLApproche(source: 'cache' | 'vu'): { ligne: string; nom: string } {
     const s = siege();
     const etat = s.banc.getState() as unknown as Jeu;
     const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;
-    s.banc.setState({ pendingApproach: { combatantId: heros.id, test: testDeRegle('calme-d-approche', 'se-rapprocher'), sourceId: s[source].id, intent: { kind: 'tile', pt: { x: 0, y: 0 } }, result: { success: verdictFixe(false), roll: 95, target: 30, sl: drFixe(-6) } } });
-    s.banc.getState().jetValider('approche');
+    heros.psychState = [{ type: 'peur', sourceId: s[source].id, indice: 1, calmeDR: 0 }];
+    const [h, src] = [heros.pos!, s[source].pos!];
+    const pas = { x: h.x + Math.sign(src.x - h.x), y: h.y + Math.sign(src.y - h.y) };
+    retenuParLaPeur(s.banc.getState, s.banc.setState, heros, pas, { kind: 'tile', pt: pas });
+    avanceEtapeCascade(s.banc.getState, () => 95);
     const log = (s.banc.getState() as unknown as Jeu).battle!.log;
     return { ligne: texteOuNomDe(log[log.length - 1].entree), nom: s[source].label };
   }

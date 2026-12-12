@@ -64,6 +64,9 @@ const courir = (partie: Partie, pt: { x: number; y: number }): void => {
   envoyer(partie, 'cliquerLaCase', pt, undefined, { confirm: true });
 };
 
+/** L'étape de Course ouverte de la partie. */
+const etapeDeCourse = (partie: Partie) => partie.etat().pendingCascade?.participants.find((e) => e.kind === 'course');
+
 /** L'état du duel ouvert, le tour au héros, H et E au contact sans être Engagés. */
 function etatDuDuel(): { etat: EtatDeJeu; idDeE: string } {
   const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
@@ -118,11 +121,11 @@ describe('Course (LDB 15 l.41) : « la distance couverte vient en plus de celle 
       expect(zone.size, 'aucune zone de Course après la Marche').toBeGreaterThan(0);
       expect(Math.max(...zone.values())).toBeLessThanOrEqual(plafond);
       courir(partie, laPlusLointaine(zone, computeMoveReach(lire(partie))));
-      const pr = partie.etat().pendingRun;
-      expect(pr, 'la Course après la Marche est refusée').toBeTruthy();
-      envoyer(partie, 'jetLancer', 'course');
-      const dr = partie.etat().pendingRun!.result!.dr;
-      envoyer(partie, 'jetValider', 'course');
+      const id = etapeDeCourse(partie)?.id;
+      expect(id, 'la Course après la Marche est refusée').toBeTruthy();
+      envoyer(partie, 'jetLancer', 'cascade', id);
+      const dr = etapeDeCourse(partie)!.result!.sl;
+      envoyer(partie, 'jetValider', 'cascade');
       const b = partie.etat().battle!;
       expect(b.acted).toBe(true);
       expect(b.runBudget).toBe(Math.max(mountMovement(b, H, mpt), distanceDeCourse(mouvementDeMarche(b, H), mouvementDeCourse(b, H), dr, mpt)));
@@ -155,7 +158,7 @@ describe('Course (LDB 15 l.41) : « la distance couverte vient en plus de celle 
       const zone = computeRunReach(lire(partie));
       expect(zone.size).toBeGreaterThan(0);
       courir(partie, laPlusLointaine(zone));
-      expect(partie.etat().pendingRun).toBeTruthy();
+      expect(etapeDeCourse(partie)).toBeTruthy();
     } finally {
       partie.fermer();
     }
@@ -194,10 +197,11 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
       R.resilience = 2;
       expect([mouvementDeMarche(b, R), runMovementBonus(R), runMovementBonus(monture)], 'témoin : cheval M7, cavalier Sprinter').toEqual([7, 1, 0]);
       courir(partie, laPlusLointaine(computeRunReach(lire(partie))));
-      envoyer(partie, 'jetForcerLaReussite', 'course');
-      envoyer(partie, 'jetValider', 'course');
-      // LDB 15 l.41 : Marche 2·7 m + Course 4·(7 + 1) m, DR 0.
-      expect(partie.etat().battle!.runBudget).toBe(Math.floor((2 * 7 + 4 * 8) / sceneMetresPerTile(partie.etat().scene)));
+      envoyer(partie, 'jetForcerLaReussite', 'cascade', etapeDeCourse(partie)!.id);
+      const dr = etapeDeCourse(partie)!.result!.sl;
+      envoyer(partie, 'jetValider', 'cascade');
+      // LDB 15 l.41 : Marche 2·7 m + Course 4·(7 + 1) m + DR.
+      expect(partie.etat().battle!.runBudget).toBe(Math.floor((2 * 7 + 4 * 8 + dr) / sceneMetresPerTile(partie.etat().scene)));
     } finally {
       partie.fermer();
     }

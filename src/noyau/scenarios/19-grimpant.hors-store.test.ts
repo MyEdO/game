@@ -39,11 +39,22 @@ function toursJusquAuPlateau(id: string): void {
     const b = banc.getState().battle!;
     const sp = b.combatants.find((c) => c.id === id)!;
     if (!sp.pos || sp.pos.y <= 2) break; // déjà sur le plateau
-    donnerUnTourNeuf(banc, id, { round: b.round + round, fearGate: null });
+    if (b.turn === -1) {
+      banc.getState().fenetreValider('debutDuRound');
+      banc.abandonner();
+    }
+    donnerUnTourNeuf(banc, id, { round: round + 1, fearGate: null });
+    // Le test d’approche et la fin du tour peuvent tomber à la même échéance.
+    // Relever le verdict avant qu’advanceTurn ne remette la porte à zéro.
+    let retenue = false;
+    const arreter = banc.subscribe(s => {
+      if (s.battle?.fearGate === 'failed') retenue = true;
+    });
     runEnemyAI(banc.getState, banc.setState, id);
-    banc.reprendreLesEnAttente();
+    banc.jusquA(s => !s.battle || s.battle.order[s.battle.turn] !== id || s.battle.round !== round + 1);
+    arreter();
     joues++;
-    if (banc.getState().battle!.fearGate === 'failed') parLaPeur++;
+    if (retenue) parLaPeur++;
   }
 }
 
