@@ -380,7 +380,7 @@ export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: Advanc
 }
 
 /** Les sorts que les Talents du héros lui ouvrent, y compris les gratuits. Le geste décide du refus. */
-export function offresDeSort(s: Jeu, hero: Combatant) {
+export function offresDeSort(s: Jeu & EtatDAvancement, hero: Combatant) {
   const cat = catalogueDu(s);
   return collectionDuCatalogue('spells', cat).flatMap((sp) => {
     const cout = spellCost(hero, sp, cat);

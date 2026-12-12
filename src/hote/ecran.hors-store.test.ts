@@ -392,9 +392,9 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
   it('l’événement du jour arrivé conserve son texte, son ton et le tirage modifié', () => {
     const cat = ouvrirLeBanc().getState().catalogue;
     const table = cat['tables.json']!.filter((d) => d.kind === 'tiree').find((d) => d.nature === 'rencontre')!;
-    const event = { source: { table: table.id, id: table.entries[0].id! }, title: 'Une rencontre', text: 'Des pas dans la brume.', jet: { naturel: 3, effectif: 4 }, tone: 'alerte' as const };
+    const event = { source: { table: table.id, id: table.entries[0].id! }, title: 'Une rencontre', text: 'Des pas dans la brume.', jet: { naturel: 3, effectif: 4 }, tone: 'echec' as const };
     const lignes = recit({ ...base, status: 'arrived', km: 30, kmDone: 30, days: [{ ...jour, lines: [], events: [event] }] });
-    expect(lignes).toContainEqual(['recit/jour/0', expect.any(String), [[expect.stringMatching(/^Une rencontre .*3 → 4$/), 'alerte'], [event.text, 'neutre']]]);
+    expect(lignes).toContainEqual(['recit/jour/0', expect.any(String), [[expect.stringMatching(/^Une rencontre .*3 → 4$/), 'echec'], [event.text, 'neutre']]]);
   });
 
   it('le vent et la dérive au fleuve, sans répéter la ligne du barreur', () => {

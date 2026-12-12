@@ -1706,7 +1706,7 @@ function progressionDeLaFiche(etat: Jeu, id: string): Element[] {
   const autres = vue.targets.filter((o) => o !== suivant);
   const classes = autresCarrieres(etat, heros, vue);
   const sorts = offresDeSort(etat, heros);
-  const acheterAuChoix = (o: (typeof sorts)[number]) => boutonDeGeste(o.id, avecCout(o.label, { px: o.cout }), o.geste, o.refus);
+  const acheterAuChoix = (o: (typeof sorts)[number] | (typeof classes)[number]['offres'][number]) => boutonDeGeste(o.id, avecCout(o.label, { px: o.cout }), o.geste, o.refus);
   return [
     puce('experience', t('ecran.experience'), String(vue.xp)),
     ...groupe('caracteristiques', t('ecran.progression.caracteristiques'), offresDeCarac(vue).map((o) =>

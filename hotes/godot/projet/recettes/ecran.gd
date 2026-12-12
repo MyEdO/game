@@ -236,6 +236,17 @@ func _recetter_la_vue(zones: Array[Zone], vue: Dictionary) -> void:
 				_verifier(_se_lit(textes, dit), "%s, %s/%s : « %s » ne se lit pas (%s)" % [vue.nom, e.type, e.id, dit, textes])
 			_presser(vue, noeud, e)
 	await process_frame
+	if vue.get("defilement", false):
+		await process_frame
+		var texte := _zone_de(zones, "fenetre.corps").get_parent()
+		var page := texte.get_parent() as ScrollContainer
+		var pied := _zone_de(zones, "fenetre.gestes").get_parent() as Control
+		_verifier(page != null, "%s : aucun défilement" % vue.nom)
+		if page != null:
+			var avant := pied.global_position
+			page.scroll_vertical = ceili(page.get_v_scroll_bar().max_value)
+			await process_frame
+			_verifier(page.scroll_vertical > 0 and pied.global_position == avant, "%s : le récit doit défiler seul" % vue.nom)
 	var focus := root.gui_get_focus_owner()
 	for e in vue.zones.get("fenetre.gestes", []):
 		if e.focus:
