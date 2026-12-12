@@ -7,12 +7,16 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { setDesFixes } from '../engine/fixedDie';
 import { fixtureText } from '../i18n/fixtureText';
 import { startCascade } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
+import { bandStep, monoStep, type BandSpec } from './rollSeam';
+import type { BuiltCascadeStep } from './stepBrand';
+import { combatStakeRef } from '../data';
 import type { BatchParticipant, CascadeRoll, CascadeStep, CascadeStepMeta } from './pendings';
 import type { Combatant } from '../engine/types';
 
@@ -28,14 +32,16 @@ const heros = (id: string, over: Partial<Combatant> = {}): Combatant =>
 const fige = (de: number, defenderMustWin = false): CascadeStepMeta =>
   ({ opposed: { aT: { ...evaluateTest(de, cibleDuTest(50), 50), base: 50 }, attackerName: fixtureText('Adversaire'), ...(defenderMustWin ? { defenderMustWin: true } : {}) } });
 
-const mono = (actorId: string, over: Partial<CascadeStep> = {}): CascadeStep =>
-  ({ id: 'mono', kind: KIND, actorId, label: fixtureText('Mono'), rollLabel: 'Calme', teste: TESTE_DE_TEST, difficulty: 'intermediaire', base: 50, target: 50, result: null, ...over }) as CascadeStep;
+/** L'étape mono de `actor`, montée par la porte (`monoStep`) : valeur 50 à Intermédiaire. */
+const mono = (actor: Combatant, meta: CascadeStepMeta): BuiltCascadeStep =>
+  monoStep({ id: 'mono', kind: KIND, actor, label: fixtureText('Mono'), rollLabel: 'Calme', difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 50, valeurEtrangere: true }, teste: TESTE_DE_TEST, meta })!;
 
 const rangee = (id: string, over: Partial<BatchParticipant> = {}): BatchParticipant =>
   ({ id, teste: TESTE_DE_TEST, difficulty: 'intermediaire', interactive: true, base: 50, target: 50, result: null, ...over });
 
-const bande = (rows: BatchParticipant[], over: Partial<CascadeStep> = {}): CascadeStep =>
-  ({ id: 'bande', kind: KIND, label: fixtureText('Bande'), aggregate: 'none', participants: rows, result: null, groupOwner: true, ...over }) as CascadeStep;
+/** La bande de `rows`, montée par la porte (`bandStep`). */
+const bande = (rows: BatchParticipant[], over: Partial<BandSpec> = {}): BuiltCascadeStep =>
+  bandStep({ id: 'bande', kind: KIND, label: fixtureText('Bande'), ...over }, rows)!;
 
 const etape = (): CascadeStep => g().pendingCascade!.participants[0];
 const lancerLesRangees = (...ids: string[]) => { for (const id of ids) g().jetLancer('cascadeEnBande', id); };
@@ -55,7 +61,7 @@ describe('étape mono opposée roulée au curseur', () => {
   it('le dé du curseur se ré-oppose au jet figé, comme celui de la fenêtre', () => {
     banc.setState({ party: [] });
     imposerLesD100(30);
-    startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [mono('pnj', { meta: fige(5, true) })] });
+    startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [mono(combattantDeTest({ id: 'pnj', label: 'pnj', kind: 'ennemi' }), fige(5, true))] });
     const jet = etape().result as CascadeRoll;
     expect(jet.roll, 'prémisse : le curseur a roulé le dé imposé').toBe(30);
     expect(jet.sl, 'prémisse : le DR propre du défenseur').toBe(2);
@@ -108,5 +114,18 @@ describe('cœur 5e : la réussite se juge après `meta.modificateurDR`', () => {
     expect(jetDe('b').success, 'prémisse : le modificateur fait réussir le jet').toBe(true);
     expect(jetDe('a').success).toBe(true);
     expect((jetDe('a').drComptes ?? 0) - (jetDe('b').drComptes ?? 0), 'le bonus d’une réussite s’ajoute au jet modifié').toBe(2);
+  });
+
+  it('le dé fixé égal au dé naturel rend la même issue : les modificateurs ne se recomptent pas', () => {
+    banc.setState({ party: [heros('a')] });
+    imposerLesD100(55);
+    startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [bande([rangee('a', { meta: { modificateurDR: 1 }, bonusSlOnSuccess: 2 })])] });
+    lancerLesRangees('a');
+    const issue = (r: CascadeRoll) => ({ sl: r.sl, success: r.success, drComptes: r.drComptes ?? 0 });
+    const naturel = issue(jetDe('a'));
+    expect(naturel.drComptes, 'prémisse : le modificateur et le bonus d’une réussite sont comptés').toBe(3);
+    setDesFixes(true);
+    g().jetImposerLeResultat('cascadeEnBande', 55, 'a');
+    expect(issue(jetDe('a'))).toEqual(naturel);
   });
 });

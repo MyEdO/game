@@ -15,7 +15,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
-import { castTestDRMods } from '../engine/magic';
+import { withCastTestDRMods } from '../engine/magic';
 import { findSpellById } from '../data/index';
 
 let banc: Banc;
@@ -157,9 +157,9 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     banc.getState().jetImposerLeResultat('incantation', 1);
     const after = banc.getState().pendingCast!.result!;
     const tr0 = evaluateTest(1, cibleDuTest(before.target));
-    // Attendu calculé par la SOURCE UNIQUE des modificateurs (`castTestDRMods`), jamais par une copie
+    // Attendu calculé par la SOURCE UNIQUE des modificateurs (`withCastTestDRMods`), jamais par une copie
     // de sa formule : une pile qui divergerait ici ne serait pas vue.
-    const sl0 = tr0.sl + castTestDRMods(w, 'incantation', { success: tr0.success, spell: findSpellById(spellId)! });
+    const sl0 = withCastTestDRMods(w, 'incantation', tr0, { spell: findSpellById(spellId)! }).sl;
     expect(after.malepierreConsumed).toBe(sl0); // doublement PLEIN du dé CHOISI, pas le `before.malepierreConsumed` reporté
     expect(after.sl).toBe(sl0 * 2); // le DR final reflète le doublement du NOUVEAU jet
     banc.getState().jetValider('incantation');

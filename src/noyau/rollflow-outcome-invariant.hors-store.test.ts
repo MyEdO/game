@@ -76,6 +76,8 @@ const C = (over: Partial<Combatant>): Combatant =>
 const hero = (over: Partial<Combatant> = {}): Combatant => C({ id: 'A', label: 'A', kind: 'heros', fortune: 1, resilience: 1, ...over });
 const foe = (over: Partial<Combatant> = {}): Combatant => C({ id: 'B', label: 'B', kind: 'ennemi', fortune: 0, resilience: 0, pos: { x: 1, y: 0 }, ...over });
 const arena = (extra: Combatant[] = []) => ({ combatants: [hero(), foe(), ...extra], log: [] });
+/** Langue (Magick) d'un lanceur : Intelligence 35 + 10. */
+const LANGUE_MAGICK_45 = { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 } as const;
 
 /** Jets propres PERDANT / GAGNANT réutilisés partout (verdict `evaluateTest`, LDB 12 l.25-28). */
 const LOSE = { roll: 95, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false };
@@ -137,15 +139,16 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
     },
   }) },
   // ── Incantation / Focalisation (jet propre / DR) ──
+  // Le lanceur porte la Compétence d'incantation, à la cible 45 de son jet posé (LDB 46 l.22-24).
   incantation: {
     make: (win) => ({
-      battle: arena(),
+      battle: { combatants: [hero({ skills: [LANGUE_MAGICK_45] }), foe()], log: [] },
       pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: win, roll: win ? 8 : 88, target: 45, sl: drFixe(win ? 3 : -4), isCritical: false, isFumble: false } },
     }),
     // DR sous le NI (`LDB 46 l.22-24`) : le TEST est réussi (8 ≤ 45), le
     // sort n'est pas lancé (`cast: false`). L'issue canonique doit rester celle du TEST.
     composite: () => ({
-      battle: arena(),
+      battle: { combatants: [hero({ skills: [LANGUE_MAGICK_45] }), foe()], log: [] },
       pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
     }),
   },

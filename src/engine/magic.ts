@@ -795,7 +795,7 @@ function niDuSort(spell: SpellLike, env: MagicEnvironment, niMods: readonly Cast
 }
 
 /**
- * Famille de Test servie par `castTestDRMods` :
+ * Famille de Test servie par `withCastTestDRMods` :
  *  - `incantation` — « Pour lancer un Sort, effectuez un Test de Langue (Magick) » (LDB 46 l.22-24),
  *    et son homologue de Prière (LDB 40) ;
  *  - `focalisation` — « Pour focaliser la magie pour un Sort, effectuez un Test étendu de
@@ -809,8 +809,6 @@ export type CastTestKind = 'incantation' | 'focalisation' | 'dissipation';
 /** Contexte des modificateurs d'un Test de la famille Incantation. Comme pour `resolveCasting`, tout
  *  vient de l'APPELANT : le moteur pur ne connaît ni la scène, ni la météo, ni le lieu. */
 export interface CastTestModsContext {
-  /** Verdict du jet, qui retient ou non `castTestDRModsSurReussite`. Défaut `true`. LDB 10 l.19 */
-  success?: boolean;
   /** Le Sort incanté ou focalisé. Absent en `dissipation`. */
   spell?: SpellLike | null;
   /** Magie des mers (MDG 02 l.178-186). */
@@ -821,7 +819,7 @@ export interface CastTestModsContext {
   env?: MagicEnvironment;
 }
 
-/** DR d'un Test de la famille Incantation qui ne vaut que sur une réussite : le Talent lié à sa Compétence. LDB 10 l.19 ;
+/** DR d'un Test de la famille Incantation qui ne vaut que sur une réussite : `castTestTalentDR` sur sa Compétence. LDB 10 l.19 ;
  *  LDB 46 l.22-24, l.130, l.156 ; LDB 40 l.13 */
 export function castTestDRModsSurReussite(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
   const spell = kind === 'dissipation' ? null : ctx.spell ?? null;
@@ -844,21 +842,16 @@ export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestK
   return -pen + seaDR + windDR + environmentTestDR(spell ?? {}, kind, ctx.env ?? {}, caster, cat);
 }
 
-/** Les modificateurs de DR d'un Test de la famille Incantation selon son verdict `ctx.success` (défaut : réussi) :
- *  `castTestDRModsInconditionnels`, et `castTestDRModsSurReussite` sur une réussite. Le doublement de Malepierre
- *  (`malepierreDR`) et celui de Ghyran en mer (`domainSeaFocalisationDoubled`) n'y sont pas. LDB 46 l.173 ; MDG 02 l.186 */
-export function castTestDRMods(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
-  return castTestDRModsInconditionnels(caster, kind, ctx, cat) + ((ctx.success ?? true) ? castTestDRModsSurReussite(caster, kind, ctx, cat) : 0);
-}
-
-/** Applique à un jet DÉJÀ obtenu ses modificateurs propres — même source pour le jet RNG, pour un dé SAISI (fixé/choisi)
- *  de la même valeur, et pour la Résilience : `castTestDRModsInconditionnels`, puis `castTestDRModsSurReussite` si le
- *  jet ainsi modifié est réussi (CRB 024 l.58-63). Rend `t` À L'IDENTIQUE quand le delta est nul. */
+/** Applique à un jet DÉJÀ obtenu ses modificateurs propres — même source pour le jet RNG, l'estimation, un dé SAISI
+ *  (fixé/choisi) de la même valeur et la Résilience : `castTestDRModsInconditionnels`, puis `castTestDRModsSurReussite`
+ *  si le jet ainsi modifié est réussi (CRB 024 l.58-63). Le doublement de Malepierre (`malepierreDR`) et celui de Ghyran
+ *  en mer (`domainSeaFocalisationDoubled`) n'y sont pas (LDB 46 l.173 ; MDG 02 l.186). Rend `t` À L'IDENTIQUE quand le
+ *  delta est nul. */
 export function withCastTestDRMods(caster: Combatant, kind: CastTestKind, t: TestResult, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const toujours = castTestDRModsInconditionnels(caster, kind, ctx, cat);
-  const m = toujours ? bumpSL(t, toujours) : t;
+  const m = toujours ? bumpSL(t, toujours, getTestPolicy(cat)) : t;
   const talent = m.success ? castTestDRModsSurReussite(caster, kind, ctx, cat) : 0;
-  return talent ? bumpSL(m, talent) : m;
+  return talent ? bumpSL(m, talent, getTestPolicy(cat)) : m;
 }
 
 /** Test d'Incantation / de Prière. */
@@ -889,14 +882,13 @@ export function resolveCasting(
   }
   const value = castingValue(caster, info, cat) + extraMod;
   const jet = rollTest({ porteur: caster.id, teste: { skill: info.skill } }, value, difficulty, rng, 0, getTestPolicy(cat));
-  // Modificateurs propres du Test — SOURCE UNIQUE, partagée avec le Contre-sort (`castTestDRMods`).
-  const delta = castTestDRMods(caster, 'incantation', { success: jet.success, spell, sea, wind, env }, cat);
+  const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
   // Malepierre (`LDB 46 l.173`, règle INCONDITIONNELLE) : doublement du DR obtenu tant que
   // la réserve de NI de l'objet PORTÉ n'est pas épuisée. Lecture SEULE ici (`malepierreReserveOf`) ;
   // l'écriture de la réserve (`consumeMalepierre`) vit au site de résolution (state layer), sur
   // `malepierreConsumed` figé sur le résultat.
-  const malepierreConsumed = jet.success ? malepierreDR(Math.max(0, jet.sl + delta), malepierreReserveOf(caster, cat)) : 0;
-  const res = evaluateCasting(caster, spell, delta + malepierreConsumed ? bumpSL(jet, delta + malepierreConsumed) : jet, !!sea.atSea, env, niMods, cat);
+  const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(caster, cat)) : 0;
+  const res = evaluateCasting(caster, spell, malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj, !!sea.atSea, env, niMods, cat);
   return malepierreConsumed ? { ...res, malepierreConsumed } : res;
 }
 
@@ -921,7 +913,7 @@ export function castTestTarget(
 
 /**
  * Énumère les 100 jets possibles sans RNG — AUCUN effet de bord. Miroir exact de `resolveCasting` :
- * même `value`, mêmes modificateurs propres (`castTestDRMods`), même doublement de malepierre
+ * même `value`, mêmes modificateurs propres (`withCastTestDRMods`), même doublement de malepierre
  * portée (`malepierreDR`),
  * même condition `cast`, même NI (`castingNumberOf`, réserve de Focalisation comprise).
  */
@@ -930,14 +922,13 @@ export function castLandProbability(caster: Combatant, spell: SpellLike, wind: W
   if (!knowsCastingSkill(caster, info.skill, cat)) return 0;
   const policy = getTestPolicy(cat);
   const value = castingValue(caster, info, cat);
-  const delta = castTestDRMods(caster, 'incantation', { spell, wind, env }, cat);
   const reserve = malepierreReserveOf(caster, cat);
   const ni = castingNumberOf(spell, env, niMods, caster, cat);
   let lands = 0;
   for (let r = 1; r <= 100; r++) {
-    const t = evaluateTest(r, cibleDuTest(value, undefined, undefined, policy), value, policy);
+    const t = withCastTestDRMods(caster, 'incantation', evaluateTest(r, cibleDuTest(value, undefined, undefined, policy), value, policy), { spell, wind, env }, cat);
     if (!t.success) continue;
-    const dr = t.sl + delta + malepierreDR(Math.max(0, t.sl + delta), reserve);
+    const dr = t.sl + malepierreDR(Math.max(0, t.sl), reserve);
     if (!info.requireNI || dr >= ni) lands++;
   }
   return lands / 100;
@@ -1331,7 +1322,7 @@ export interface FocusResult extends Partial<CibleMesuree> {
 }
 
 /** DR qu'un jet de Focalisation ajoute à la Focalisation de `caster`, depuis son verdict et son DR modificateurs propres
- *  compris (`castTestDRMods`) : source unique de `focusDROf` et de l'applier d'une étape de Focalisation. Malepierre :
+ *  compris (`withCastTestDRMods`) : source de `focusDROf`. Malepierre :
  *  lecture seule de la réserve, l'écriture vit au site de résolution (`consumeMalepierre`). LDB 46 l.130, LDB 46 l.173,
  *  MDG 02 l.186 */
 export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: { success: boolean; sl: number }, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): { dr: number; malepierreConsumed: number } {
@@ -1341,11 +1332,12 @@ export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: 
   return { dr: dr + malepierreConsumed, malepierreConsumed };
 }
 
-/** DR que le jet naturel de Focalisation `jet` ajoute : ses modificateurs propres (`castTestDRMods`) selon son verdict,
- *  puis `drDuJetDeFocalisation`. Source de `resolveFocus` et de `focusDRExpectation`. LDB 46 l.130 */
-function focusDROf(caster: Combatant, spell: SpellLike, jet: TestResult, atSea: boolean, windCtx: WindContext, env: MagicEnvironment, cat: Catalogue): { dr: number; malepierreConsumed: number } {
-  const mods = castTestDRMods(caster, 'focalisation', { success: jet.success, spell, sea: { atSea }, wind: windCtx, env }, cat);
-  return drDuJetDeFocalisation(caster, spell, { success: jet.success, sl: jet.sl + mods }, atSea, cat);
+/** Le jet naturel de Focalisation `jet` après ses modificateurs propres (`withCastTestDRMods`), dont l'issue est celle du
+ *  Test, et le DR qu'il ajoute (`drDuJetDeFocalisation`). Source de `resolveFocus` et de `focusDRExpectation`. LDB 46 l.130 ;
+ *  CRB 024 l.43-46, l.63 */
+function focusDROf(caster: Combatant, spell: SpellLike, jet: TestResult, atSea: boolean, windCtx: WindContext, env: MagicEnvironment, cat: Catalogue): { adj: TestResult; dr: number; malepierreConsumed: number } {
+  const adj = withCastTestDRMods(caster, 'focalisation', jet, { spell, sea: { atSea }, wind: windCtx, env }, cat);
+  return { adj, ...drDuJetDeFocalisation(caster, spell, { success: adj.success, sl: adj.sl }, atSea, cat) };
 }
 
 /** Espérance DÉTERMINISTE du DR qu'un Round de Focalisation de `caster` ajoute à `spell` (Test
@@ -1386,8 +1378,8 @@ export function resolveFocus(
   }
   const value = focalisationValue(caster, skill, cat) + extraMod;
   const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng, 0, getTestPolicy(cat));
-  const { dr, malepierreConsumed } = focusDROf(caster, spell, jet, atSea, windCtx, env, cat);
-  return { dr, success: jet.success, ...critiqueEtMaladresseDeFocalisation(jet, spell, atSea, cat), roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
+  const { adj, dr, malepierreConsumed } = focusDROf(caster, spell, jet, atSea, windCtx, env, cat);
+  return { dr, success: adj.success, ...critiqueEtMaladresseDeFocalisation(adj, spell, atSea, cat), roll: jet.roll, ...cibleMesuree(jet), sl: adj.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
 }
 
 /** Critique et Maladresse d'un jet de Focalisation : LDB 46 l.136, l.140 ; MDG 02 l.180 ; sous

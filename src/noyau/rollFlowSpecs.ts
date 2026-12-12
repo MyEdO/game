@@ -216,6 +216,7 @@ import {
   withCastTestDRMods,
   castTestOf,
   castTestTarget,
+  type SortNomme,
   castInfoIsPrayer,
   malepierreDR,
   malepierreReserveOf,
@@ -839,13 +840,28 @@ function castRelance(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, resu
   return { result, ...overcastReset(), ...plan };
 }
 
+/** La Difficulté et le modificateur du jet d'incantation `p` de `actor`, ceux de son jet naturel (`lancerLIncantation`) :
+ *  la relance s'y jette, le dé saisi et la Résilience s'évaluent contre la cible qu'ils donnent (`castTestTarget`), sans
+ *  les modificateurs de DR que le jet posé compte déjà. LDB 42 ; LDB 48 ; LDB 40 l.40-42 ; LDB 46 l.179-190 ; CRB 024 l.58-63 */
+function jetNaturelDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, actor: Combatant, target: Combatant, spell: SortNomme): { difficulty: Difficulty; ward: number } {
+  const cat = catalogueDu(s);
+  const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
+  const ward = castContextMods(s, actor, target, spell, { skipWard: !!p.zone && !p.zone.center }, cat).total + windsMagicModOf(s.battle);
+  return { difficulty: p.missile ? 'intermediaire' : discreetPrayerDifficulty('intermediaire', discreet), ward };
+}
+
 /** Le jet d'incantation `p` de `actor` réécrit au Test naturel `tr` (dé choisi, fixé ou inversé), ses modificateurs propres
- *  recomptés ; `null` sans cible, sort ou jet. */
-function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, actor: Combatant, tr: TestResult): Partial<PendingCast> | null {
-  const t = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, catalogueDu(s));
+ *  et la Malepierre recomptés, au plancher du NI pour la Résilience ; `null` sans cible, sort ou jet. LDB 17 l.68, l.75 ;
+ *  LDB 46 l.173 */
+function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, actor: Combatant, tr: TestResult, resilience = false): Partial<PendingCast> | null {
+  const cat = catalogueDu(s);
+  const t = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, cat);
   if (!t || !spell || !p.result) return null;
-  const { sl } = withCastTestDRMods(actor, 'incantation', tr, { spell, sea: seaMagicContext(s) }, catalogueDu(s));
-  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, roll: tr.roll, sl }, p.missile, 0, catalogueDu(s)));
+  const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea: seaMagicContext(s) }, cat);
+  const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
+  const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
+  const plancher = resilience ? Math.max(0, castingNumberOf(spell, {}, [], actor, cat) - jet.sl) : 0;
+  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, p.missile, plancher, cat));
 }
 
 /** Table dont chaque entrée se CONSTRUIT au premier accès, puis se fige à sa valeur. `FLOWS`
@@ -1145,23 +1161,17 @@ export const FLOWS = paresseux({
     },
     // ACCESSEUR DE DÉ : le d100 d'incantation ; `critable` faux pour une Prière (aucun Critique).
     die: {
-      read: (p, _actor, _parent, s) => {
-        if (!p.result || p.result.target <= 0) return null;
-        const spell = effectiveSpellOf(p, catalogueDu(s ?? {}));
-        return { roll: p.result.roll, cible: cibleDe(p.result), critable: !(spell && castInfoIsPrayer(spell)) };
+      read: (p, actor, _parent, s) => {
+        if (!s || !actor || !p.result || p.result.target <= 0) return null;
+        const target = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, catalogueDu(s));
+        if (!target || !spell) return null;
+        const { difficulty, ward } = jetNaturelDIncantation(s, p, actor, target, spell);
+        const cible = castTestTarget(actor, spell, difficulty, ward, catalogueDu(s));
+        return cible && { roll: p.result.roll, cible, critable: !castInfoIsPrayer(spell) };
       },
       write: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr) : null),
-      // Voie RÉSILIENCE : le point acheté fait PARTIR le sort (DR ≥ NI, LDB 17 l.75), et la Malepierre
-      // (LDB 46 l.173, INCONDITIONNELLE) se re-calcule sur CE DR — celle figée au jet d'origine est périmée.
-      resilience: (s, p, actor, _g, tr) => {
-        const t = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, catalogueDu(s));
-        if (!actor || !t || !spell || !p.result) return null;
-        const ni = castingNumberOf(spell, {}, [], actor, catalogueDu(s));
-        const sl0 = withCastTestDRMods(actor, 'incantation', tr, { spell, sea: seaMagicContext(s) }, catalogueDu(s));
-        const malepierreConsumed = malepierreDR(Math.max(0, sl0.sl), malepierreReserveOf(actor, catalogueDu(s)));
-        const { sl } = bumpSL(sl0, malepierreConsumed);
-        return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, roll: tr.roll, sl, malepierreConsumed }, p.missile, Math.max(0, ni - sl), catalogueDu(s)));
-      },
+      // Voie RÉSILIENCE : le point acheté fait PARTIR le sort (DR ≥ NI, LDB 17 l.75).
+      resilience: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr, true) : null),
       teste: (s, p) => { const spell = effectiveSpellOf(p, catalogueDu(s)); return spell && { skill: castInfo(spell).skill }; }, // LDB 40 l.13 ; LDB 46 l.22-24
     },
     resolve: (s, p, actor, _get, forced) => {
@@ -1171,15 +1181,9 @@ export const FLOWS = paresseux({
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
         const ni = castingNumberOf(spell, {}, [], actor, catalogueDu(s));
-        // FENÊTRE PRÉ-JET : sans jet posé, la cible du dé choisi est celle que le jet naturel aurait
-        // employée — `castTestTarget` (miroir de `resolveCasting`) avec le MÊME ward et la MÊME
-        // Difficulté que la branche de jet normal ci-dessous. Jet posé : sa cible fait foi.
-        const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', catalogueDu(s));
-        const cible = p.result ? (p.result.target > 0 ? cibleDe(p.result) : null) : castTestTarget(
-          actor, spell,
-          p.missile ? 'intermediaire' : discreetPrayerDifficulty('intermediaire', discreet),
-          castContextMods(s, actor, target, spell, undefined, catalogueDu(s)).total + windsMagicModOf(s.battle), catalogueDu(s),
-        );
+        // Le dé choisi s'évalue contre la cible du jet naturel, jet posé ou non (`jetNaturelDIncantation`).
+        const { difficulty, ward } = jetNaturelDIncantation(s, p, actor, target, spell);
+        const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, ward, catalogueDu(s));
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;
         // Dé PAR DÉFAUT = LE MEILLEUR (LDB 17 l.68 « vous choisissez le résultat »), jamais le dé raté
@@ -1193,16 +1197,10 @@ export const FLOWS = paresseux({
         const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, malepierreConsumed };
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
-        return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, roll: force.roll, target: tgt, sl: force.sl }, p.missile, Math.max(0, ni - force.sl), catalogueDu(s)));
+        return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, ...cibleMesuree(force), roll: force.roll, sl: force.sl }, p.missile, Math.max(0, ni - force.sl), catalogueDu(s)));
       }
-      // — Jet NORMAL (relance Chance/Pacte) : re-jet complet — wards recalculés (Sorcière LDB 42 + Aqshy LDB 48). —
-      // Ward = pénalité « Sorcière » (LDB 42) + bonus conditionnel de Domaine (Aqshy près des flammes,
-      // LDB 48) + bonus d'ENVIRONNEMENT (Vie/Ghyran +10 en zone rurale/sauvage, LDB 48 l.690).
-      const ward = castContextMods(s, actor, target, spell, undefined, catalogueDu(s)).total + windsMagicModOf(s.battle);
-      // « Prêchez, ma sœur ! » (LDB 40 l.40-42, option `priere-conviction`) : une Prière murmurée
-      // subit une Difficulté d'un cran plus dure. Ne concerne QUE les Prières (`castInfoIsPrayer`).
-      const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', catalogueDu(s));
-      const difficulty = discreetPrayerDifficulty('intermediaire', discreet);
+      // — Jet NORMAL (relance Chance/Pacte) : re-jet complet, contexte recalculé. LDB 42 ; LDB 48 l.690 ; LDB 40 l.40-42 —
+      const { difficulty, ward } = jetNaturelDIncantation(s, p, actor, target, spell);
       const res = p.missile
         ? resolveMagicMissile(actor, target, spell, battleRng(), ward, seaMagicContext(s), undefined, undefined, catalogueDu(s))
         : resolveCasting(actor, spell, battleRng(), difficulty, ward, seaMagicContext(s), undefined, undefined, undefined, catalogueDu(s));
@@ -1915,7 +1913,7 @@ export const FLOWS = paresseux({
     clotures: { annuler: 'toujours' },
     die: {
       read: (p) => (p.result?.target != null ? deDuJet({ roll: p.result.roll, target: p.result.target }) : null),
-      // Un dé SAISI s'évalue au naturel, modificateurs propres du Test compris (`castTestDRMods`,
+      // Un dé SAISI s'évalue au naturel, modificateurs propres du Test compris (`withCastTestDRMods`,
       // la même source que la voie naturelle `resolveFocus`).
       write: (s, p, actor, _g, tr) => {
         const spell = entreeDe('spells', p.spellId, catalogueDu(s));

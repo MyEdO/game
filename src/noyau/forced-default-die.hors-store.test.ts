@@ -34,6 +34,9 @@ const C = (over: Partial<Combatant>): Combatant =>
     ...over,
   })) as unknown as Combatant;
 
+/** Langue (Magick) du lanceur : Intelligence 30 + 15, la cible 45 de son jet posé. */
+const LANGUE_MAGICK_45 = { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 } as const;
+
 beforeEach(() => {
   banc.setState({ pendingAttack: null, pendingDefense: null, pendingCast: null, battle: null });
 });
@@ -105,7 +108,7 @@ describe('incantation — le dé par défaut ne gonfle pas le DR (sonde `cast` p
   function setupCast() {
     seedBattleRng(7);
     banc.setState({
-      battle: { combatants: [C({ id: 'A', label: 'Mage', resilience: 2 }), C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } })], log: [] } as never,
+      battle: { combatants: [C({ id: 'A', label: 'Mage', resilience: 2, skills: [LANGUE_MAGICK_45] }), C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } })], log: [] } as never,
       pendingCast: {
         casterId: 'A', targetId: 'A', spellId: 'drain', missile: false,
         result: { cast: false, roll: 88, target: 45, sl: -4, isCritical: false, isFumble: false },
@@ -131,7 +134,7 @@ describe('plancher de NI — la Résilience fait PARTIR le sort (sonde S3 promue
   function setupSpell(spellId: string) {
     seedBattleRng(7);
     banc.setState({
-      battle: { combatants: [C({ id: 'A', label: 'Mage', resilience: 2 }), C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } })], log: [] } as never,
+      battle: { combatants: [C({ id: 'A', label: 'Mage', resilience: 2, skills: [LANGUE_MAGICK_45] }), C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } })], log: [] } as never,
       pendingCast: {
         casterId: 'A', targetId: 'A', spellId, missile: false,
         result: { cast: false, roll: 88, target: 45, sl: -4, isCritical: false, isFumble: false },

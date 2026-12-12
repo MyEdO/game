@@ -18,7 +18,7 @@ import { sortirDeLHote, rollBatchParticipant, stepOpposedFreeze } from './cascad
 import { pushBand } from './rollSeam';
 import { battleRng, seedBattleRng } from './battleRng';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
-import { castTestDRMods, castTestDRModsSurReussite, castTestOf, castingValue, incantationArcane } from '../engine/magic';
+import { castTestDRModsInconditionnels, castTestDRModsSurReussite, castTestOf, castingValue, incantationArcane } from '../engine/magic';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -365,7 +365,7 @@ describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
     declarer('solo');
     const bonus = castTestDRModsSurReussite(combattant('ilyanwe'), 'dissipation', {}, g().catalogue);
     expect(bonus, 'prémisse : le Talent lié donne un DR sur réussite').toBeGreaterThan(0);
-    expect(castTestDRMods(combattant('ilyanwe'), 'dissipation', { success: false }, g().catalogue), 'prémisse : rien sur un échec').toBe(0);
+    expect(castTestDRModsInconditionnels(combattant('ilyanwe'), 'dissipation', {}, g().catalogue), 'prémisse : rien sur un échec').toBe(0);
     expect(courante().participants![0].bonusSlOnSuccess).toBe(bonus);
   });
 });
