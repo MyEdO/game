@@ -331,7 +331,25 @@ export function ouvertureDuPlateau(pieds: readonly Point[], champ: Pick<Boite, '
 /** L'échelle du plateau de l'écran de combat (`cadrerLePlateau`). */
 export function mettreALEchelle() {
   const cadrePlateau = scene?.querySelector<HTMLElement>('.plateau-cadre');
-  if (cadrePlateau && plateau && zoom) cadrerLePlateau(cadrePlateau, plateau, zoom);
+  if (cadrePlateau && plateau && zoom) {
+    cadrerLePlateau(cadrePlateau, plateau, zoom);
+    garderLActifEnVue();
+  }
+}
+
+// Sur un petit écran, le centre du groupe peut laisser le personnage à jouer hors champ.
+// Après un changement de taille, faire défiler le minimum pour le retrouver sans modifier le zoom.
+function garderLActifEnVue() {
+  if (!scene?.querySelector('.barre-du-tour')) return;
+  const actif = scene.querySelector<HTMLElement>('.pion.actif');
+  if (!actif) return;
+  const champ = $('.champ-de-bataille');
+  const vue = champ.getBoundingClientRect();
+  const pion = actif.getBoundingClientRect();
+  const marge = 20;
+  const ecart = (min: number, max: number) => Math.min(0, min - marge) + Math.max(0, max + marge);
+  champ.scrollLeft += ecart(pion.left - vue.left, pion.right - vue.right);
+  champ.scrollTop += ecart(pion.top - vue.top, pion.bottom - vue.bottom);
 }
 
 /** Cadre le plateau `plateau` dans son cadre `cadrePlateau` au zoom `zoom` de son champ : à l'échelle de son ouverture
@@ -531,6 +549,7 @@ function rattraper() {
   if (!v) return terminerLeCombat();
   if (!v.close) {
     poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins);
+    garderLActifEnVue();
     return ajusterLeRecit();
   }
   arreterLesEffets();

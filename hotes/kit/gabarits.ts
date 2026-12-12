@@ -20,6 +20,7 @@ import { actionDeCoin, cadre, esc, picto, plaque } from './kit';
 import { LIEU, lieu, type ChoixDuLieu } from './lieu';
 import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
+import { TOUR, barreDuTour } from './tour';
 import { listeAChoisir } from './saisies';
 import { glose, releve, rubrique } from './textes';
 
@@ -55,6 +56,7 @@ export interface Gabarit {
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 export const GABARITS = {
   lieu: LIEU,
+  combat: TOUR,
   gestion: {
     titre: { icone: 'repos/chope', zone: 'groupe.titre' },
     cadres: [
@@ -211,6 +213,7 @@ export function monterLeGabarit<N extends keyof Gabarits>(
   const g: Gabarit = GABARITS[nom];
   const lues: Partial<Zones> = zones;
   if (nom === 'lieu') return lieu(lues, d, o.selection, o.avis);
+  if (nom === 'combat') return barreDuTour(lues, d);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];

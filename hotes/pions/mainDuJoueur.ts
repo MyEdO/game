@@ -2,7 +2,7 @@
  * LA MAIN DU JOUEUR DANS L'ÉCRAN DE COMBAT (#5209, #6036) : ce que le joueur peut jouer sur le dernier pas posé d'une rencontre
  * ouverte. Les cases atteignables et les combattants que le clic du champ désigne (`casesAtteignables`,
  * `clicDuCombattant`) portent leur `Jeu` ; les zones de la fenêtre et du tour (`zonesDeLEcran`) que l'écran de combat ne montre pas
- * déjà, dessinées par les éléments communs (`dessinerLesZones`), ou, la fenêtre de fin du combat ouverte, son récit au gabarit du
+ * déjà, au socle du tour (`GABARITS.combat`) ou en panneau (`dessinerLesZones`), ou, la fenêtre de fin du combat ouverte, son récit au gabarit du
  * kit (`recitDeLaFenetre`, `GABARITS.recit`) ; et le refus du dernier geste. L'écran de combat la pose quand sa
  * file est rattrapée et la retire tant qu'un pas reste à poser (`hotes/pions/ecranDeCombat.ts`). Aucune règle n'y entre.
  */
@@ -60,8 +60,15 @@ export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDe
     else delete el.dataset.jeu;
   }
   const recit = recitDeLaFenetre(etat);
-  main.innerHTML = (refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '')
-    + (recit ? monterLeGabarit('recit', recit, dessins) : dessinerLesZones(zonesDeLaMain(zonesDeLEcran(etat, projection, fenetreADessiner(etat), panneau, null, [])), dessins));
+  const avis = refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '';
+  if (recit) {
+    main.innerHTML = avis + monterLeGabarit('recit', recit, dessins);
+    return;
+  }
+  const fenetre = fenetreADessiner(etat);
+  const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
+  const tour = !fenetre && !panneau && zones['combat.actif'].length && zones['combat.offres'].some((c) => c.valeurs.some((b) => b.id === 'fin-de-tour' && b.refus === null));
+  main.innerHTML = avis + (tour ? monterLeGabarit('combat', zones, dessins) : dessinerLesZones(zonesDeLaMain(zones), dessins));
 }
 
 /** Retire du plateau `plateau` et de la zone `main` la main du joueur : aucun jeu sur le plateau, aucune cible marquée, les

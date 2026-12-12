@@ -23,7 +23,7 @@ const SORTIE = { emptyOutDir: false, target: 'es2022', minify: true, reportCompr
 /** Les feuilles dans l'ordre de la cascade. Seul l'hôte choisit leurs chemins. */
 const page = 'page.css';
 const pions = '../pions/pions.css';
-const cadres = [page, 'ecran.css', pions];
+const cadres = [page, 'ecran.css', pions, 'tour.css'];
 const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
 const atelier = [...cadres, ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', 'themes/atelier/encadre.css', 'themes/atelier/impression.css'];
 const THEMES = {
@@ -32,7 +32,7 @@ const THEMES = {
   gestion: [...cadres, 'lieu.css', 'themes/gestion.css'],
   atelier,
   'atelier-classique': [...atelier, 'themes/atelier/classique.css'],
-  aventure: [page, pions, 'themes/aventure/base.css', 'ecran.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
+  aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
     'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css'],
 };
 

@@ -344,3 +344,27 @@ describe('le gabarit de l’édition', () => {
     expect([cadreAuRole(page, 'pied'), !!cadreAuRole(page, 'barre-d-outils')]).toEqual([null, true]);
   });
 });
+
+describe('le socle du tour (#5209, #5742)', () => {
+  it('garde six places, le geste armé, le refus et la fin hors du menu', () => {
+    const sort = { ...bouton('rapide/0', 'Soin', { suite: [] }), icone: 'repos/chope', presse: true };
+    const fin = bouton('fin-de-tour', 'Fin du tour', { suite: [] });
+    const libre = { type: 'ligne', id: 'rapide/1', ton: 'neutre', texte: 'Libre', detail: null, touche: null } as const;
+    document.body.innerHTML = monterLeGabarit('combat', {
+      'combat.actif': [entite('mira', 'Mira', [])],
+      'combat.offres': [{ type: 'choix', id: 'economie/aucun', ton: 'neutre', libelle: 'Tour', focus: false, refus: null,
+        valeurs: [fin, bouton('pause', 'Pause', { suite: [] })] }],
+      'combat.rapides': [sort, libre, { ...sort, id: 'rapide/2', refus: 'Épuisé', presse: false },
+        ...[3, 4, 5].map((n) => ({ ...libre, id: 'rapide/' + n }))],
+      'combat.avis': [], 'combat.apercu': [],
+    }, DESSINS);
+    const barre = document.querySelector('.barre-du-tour')!;
+    expect(barre.querySelectorAll('.case-objet')).toHaveLength(6);
+    expect(barre.querySelector('[data-id="rapide/0"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(barre.querySelector('[data-id="rapide/2"]:disabled')?.getAttribute('data-bulle')).toBe('Épuisé');
+    expect(barre.querySelector('details [data-id="pause"]')).not.toBeNull();
+    expect(barre.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
+    expect(barre.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
+    document.body.replaceChildren();
+  });
+});

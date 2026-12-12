@@ -1,0 +1,69 @@
+/* La barre du tour vit au pied du plateau. Les fenêtres et le récit prennent la main à leur tour. MyEdO/game#5209 */
+.combat-ecran:has(.barre-du-tour) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(260px, 1fr) auto; }
+.combat-ecran:has(.barre-du-tour) > :is(.champ-de-bataille, .ronds-du-zoom) { grid-area: 2 / 1; }
+.combat-ecran:has(.barre-du-tour) > .tour { position: absolute; clip-path: inset(100%); pointer-events: none; }
+.combat-ecran:has(.barre-du-tour) > .main { contain: none; overflow: visible; grid-area: 3 / 1; z-index: 4; }
+.combat-ecran:has(.barre-du-tour) .ordre { flex-wrap: nowrap; overflow-x: auto; padding: 6px; justify-content: safe center; }
+.combat-ecran:has(.barre-du-tour) .combat-pied { display: contents; }
+.combat-ecran:has(.barre-du-tour) .rang-heros.vivant { position: absolute; left: 14px; bottom: 190px; max-height: calc(100% - 340px); width: 150px; flex-direction: column; overflow: auto; }
+.combat-ecran:has(.barre-du-tour) .rang-heros.vivant > .rang { flex: none; }
+.combat-ecran:has(.barre-du-tour) .panneau-journal { position: absolute; right: 12px; top: 130px; width: min(320px, 30vw); z-index: 3; }
+.combat-ecran:has(.barre-du-tour) .panneau-journal:not(.ouvert) { width: 52px; height: 46px; }
+.combat-ecran:has(.barre-du-tour) .panneau-journal:not(.ouvert) .journal { display: none; }
+.barre-du-tour { position: relative; margin: auto; width: min(100%, 1090px); }
+.barre-du-tour [data-zone="combat.offres"] { display: flex; align-items: center; gap: 20px; }
+.barre-du-tour #fin { position: static; flex: none; }
+.barre-du-tour .socle-du-tour { flex: 1; min-width: 0; }
+.barre-du-tour .socle-du-tour > .fond { display: grid; grid-template-columns: minmax(300px, 1fr) 135px minmax(310px, 1.35fr); gap: 10px; padding: 10px 16px; overflow: visible; }
+.barre-du-tour [data-zone="combat.actif"] { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; text-align: center; }
+.barre-du-tour [data-zone="combat.actif"] .portrait { width: 70px; height: 87px; }
+.barre-du-tour [data-zone="combat.rapides"] { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding-top: 6px; }
+.etat-du-tour { font-size: 13px; }
+.pas-du-tour { display: flex; align-items: center; gap: 8px; }
+.raccourci { position: relative; }
+.raccourci > span { position: absolute; z-index: 1; pointer-events: none; left: 1px; top: -4px; color: var(--or); font-size: 10px; }
+.raccourci .case-objet.vide .boite-objet { background: var(--chene-nuit); border: 1px dashed var(--filet-or-vif); }
+.raccourci .nom-objet { color: var(--or); }
+.actions-du-tour { position: relative; }
+.actions-du-tour > div { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.actions-du-tour .plaque { min-width: 0; height: auto; max-width: 100%; }
+.actions-du-tour .plaque > div { white-space: normal; padding: 5px; letter-spacing: .4px; }
+.gestes-du-tour { float: right; }
+.gestes-du-tour summary { cursor: pointer; color: var(--or); padding: 2px 12px; border: 1px solid var(--filet-or-vif); }
+.gestes-du-tour > .cadre { position: absolute; right: 0; bottom: calc(100% + 24px); width: min(430px, 85vw); }
+.gestes-du-tour > .cadre > .fond { max-height: 50vh; overflow-y: auto; }
+.gestes-du-tour .plaque { margin: 2px; }
+.avis-du-tour > :not(:empty) { text-align: center; }
+.raccourci [aria-pressed=true] { outline: 2px solid var(--or); }
+@media (min-width: 960px) {
+  .combat-ecran:has(.barre-du-tour) > .champ-de-bataille { margin-left: 154px; }
+  .combat-ecran:has(.barre-du-tour) .vivant .portrait { width: 36px; height: 45px; }
+  .combat-ecran:has(.barre-du-tour) .vivant .nom-propre { white-space: normal; font-size: 15px; line-height: 1.05; }
+  .combat-ecran:has(.barre-du-tour) .vivant .mesure .rub { visibility: hidden; }
+  .combat-ecran:has(.barre-du-tour) .vivant .mesure { row-gap: 2px; }
+}
+@media (max-width: 959px) {
+  .combat-ecran:has(.barre-du-tour) .combat-tete { gap: 5px; }
+  .combat-ecran:has(.barre-du-tour) .combat-tete .de-titre { width: 100%; }
+  .combat-ecran:has(.barre-du-tour) .ordre { margin: 0; }
+  .combat-ecran:has(.barre-du-tour) .de-titre .fond { padding-block: 4px; }
+  .combat-ecran:has(.barre-du-tour) .de-titre .n { font-size: 22px; line-height: 28px; }
+  .combat-ecran:has(.barre-du-tour) .combat-tete .plaque > div { padding: 0 6px; font-size: 12px; }
+  .combat-ecran:has(.barre-du-tour) .vitesse .plaque { min-width: 32px; }
+  .combat-ecran:has(.barre-du-tour) .combat-tete { grid-area: 1 / 1; }
+  .combat-ecran:has(.barre-du-tour) .ordre .portrait { width: 30px; height: 38px; }
+  .combat-ecran:has(.barre-du-tour) .rang-heros.vivant > .rang { min-width: 220px; }
+  .combat-ecran:has(.barre-du-tour) .rang-heros.vivant { position: static; width: auto; max-width: 100%; max-height: none; flex-direction: row; }
+  .combat-ecran:has(.barre-du-tour) .panneau-journal { top: 40%; width: 85vw; }
+  .barre-du-tour [data-zone="combat.offres"] { flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .barre-du-tour .socle-du-tour > .fond { grid-template-columns: minmax(0, 1fr); }
+  .barre-du-tour .socle-du-tour { flex: 1 0 100%; }
+  .barre-du-tour [data-zone="combat.actif"] { grid-row: 1; flex-direction: row; gap: 6px; }
+  .barre-du-tour [data-zone="combat.actif"] .portrait { width: 34px; height: 42px; }
+  .barre-du-tour [data-zone="combat.offres"] { position: relative; }
+  .barre-du-tour [data-zone="combat.actif"] { padding-right: 88px; }
+  .barre-du-tour #fin { position: absolute; inset: 9px 10px auto auto !important; width: 84px !important; height: auto !important; gap: 0; }
+  .barre-du-tour #fin .bouton-rond { width: 44px; height: 44px; padding: 2px; }
+  .barre-du-tour #fin svg { width: 23px; height: 23px; }
+  .barre-du-tour #fin span { font-size: 12px; }
+}

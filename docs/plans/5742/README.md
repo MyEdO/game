@@ -1,4 +1,4 @@
-# L’interlude de Malepierre dans le kit commun
+# L’interlude et le tour de combat de Malepierre dans le kit commun
 
 Ticket: #5742
 
@@ -18,3 +18,17 @@ Sur la page de recette construite avec `npm run malepierre:construire`, reprendr
 - Le nombre d’activités est écrit avec la dotation de chaque membre. Le socle montre les portraits, blessures et bourses de la bande. Le montant annoncé sous les héros provient du devis de clôture et disparaît si la perte est nulle.
 - Sur [mobile à 390 px](mobile.jpg), les cadres s’empilent et les choix défilent dans leur panneau. La capture montre le premier écran.
 - La recette de l’ensemble des phases et le relevé des frictions du ticket restent à terminer.
+
+## Tour de combat manuel
+
+La [maquette des raccourcis validée le 6 décembre](https://github.com/MyEdO/game/issues/6296#issuecomment-7465279251) et le premier tour de Malepierre sont comparés à 1280 × 720.
+
+| Maquette validée | Partie jouable |
+| --- | --- |
+| ![Tour avec les raccourcis de la magicienne](tour-cible.jpg) | ![Premier tour manuel de la bande](tour.jpg) |
+
+Sur la même bande, choisir Manuel puis Livrer la bataille. [Avant cette modification](tour-avant.jpg), il fallait faire défiler le panneau de droite pour terminer le tour. Le socle garde les actions principales visibles et range les autres offres sous Gestes. Les six emplacements restent libres pour ce héros. La fin du tour est indépendante du menu.
+
+Réduire la largeur à [390 px](tour-mobile.jpg). Vérifier que le personnage actif reste dans le champ. Cliquer sur Fin du tour sans avoir dépensé l’action, vérifier la demande de confirmation, ouvrir et refermer Gestes, puis confirmer.
+
+Le plateau et les portraits viennent de la partie. Les commandes de cadence, de vitesse et de son et l’ordre du tour restent en tête. La colonne de gauche montre les blessures du groupe. Les jets, les tours automatiques et le récit de fin conservent leurs présentations respectives.
