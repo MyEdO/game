@@ -23,7 +23,7 @@ import { applyContraction } from './disease';
 import { isAstoundingFailure, isDoubleRoll } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { t, type MsgKey } from '../i18n';
-import { d10, type RNG } from './dice';
+import type { RNG } from './dice';
 import { isStructure } from './structures';
 import { possesses } from './skills';
 import { objetDuTrapping, retirerLesUnites, unitesDeLObjet } from './items';
@@ -332,19 +332,24 @@ export function applyStopBleed(target: Combatant, dr: number, p: ParametresDeSoi
 }
 
 /** CRB 038 l.23+27 et CRB 042 l.57. Le Bandage engagé agit même sur échec. LDB 09 l.261+528 et AA 07 l.9. */
-export function resolveBleedHeal(target: Combatant, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue, intBonus: number, rng: RNG): EntreeDuJournal[] {
+export function resolveBleedHeal(target: Combatant, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue, intBonus: number, deMaladresse?: number): EntreeDuJournal[] {
   const retrait = stopBleedOutcome(sl, hemorragiesDuPatient(target, cat), success, p, cat, intBonus);
   const log = retirerHemorragie(target, retrait, cat);
-  if (!success) maladresseDeSoin(target, p, rng, log, cat);
+  if (!success && deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, cat);
   return log;
 }
 
-/** CRB 038 l.17+19+23+27. Seul le dé finalement validé compte. La perte ne réarme
- *  pas le soin de l'incident, même hors combat. Un patient à zéro reste à zéro. */
-export function maladresseDeSoin(target: Combatant, p: ParametresDeSoin, rng: RNG, log: Applique, cat: Catalogue, acte?: HealMode): number {
+/** CRB 038 l.19+27. Le double se lit sur le d100 validé, après les influences. */
+export function exigeLeDeDeMaladresse(soin: { test?: TestDeSoin; roll: number | null; success: boolean }, acte: HealMode, cat: Catalogue): boolean {
   const regles = regimeDesBlessures(cat);
-  if (p.test === 'dexterite' || p.roll == null || !isDoubleRoll(p.roll) || (acte === 'chirurgie' ? regles.coeur : regles.regime) !== 'crb') return 0;
-  const perte = Math.min(d10(rng), Math.max(0, target.wounds.current - 1));
+  return !soin.success && soin.test !== 'dexterite' && soin.roll != null && isDoubleRoll(soin.roll)
+    && (acte === 'chirurgie' ? regles.coeur : regles.regime) === 'crb';
+}
+
+/** CRB 038 l.17+19+23+27. Le d10 de la cascade ne réarme pas le soin de l'incident.
+ *  Un patient à zéro reste à zéro. */
+export function maladresseDeSoin(target: Combatant, de: number, log: Applique, cat: Catalogue): number {
+  const perte = Math.min(de, Math.max(0, target.wounds.current - 1));
   return loseWounds(target, perte, null, log, 'sans', cat, 'maladresseDeSoin');
 }
 
@@ -366,7 +371,7 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
  *  Blessure Critique de la rencontre est pansée (`plaieAPanser`). Soin aux animaux (LDB 09 l.527) : le succès seul.
  *  Renvoie le journal et la variation réelle de PB, y compris au plafond (CRB 038 l.17+19). */
 export function resolveWoundsHeal(
-  target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(),
+  target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
 ): { log: EntreeDuJournal[]; healed: number } {
   // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
   // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
@@ -379,7 +384,7 @@ export function resolveWoundsHeal(
     log.push(...retirerHemorragie(target, 1, cat));
   }
   if (crb && !success) {
-    const perte = maladresseDeSoin(target, p, rng, log, cat);
+    const perte = deMaladresse === undefined ? 0 : maladresseDeSoin(target, deMaladresse, log, cat);
     return { log, healed: perte ? -perte : 0 };
   }
   const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, success, p.test), log, {}, cat);

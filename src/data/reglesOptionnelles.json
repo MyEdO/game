@@ -268,8 +268,8 @@
   },
   {
     "id": "combat-deviation-critique",
-    "coeur": "4e",
     "type": "reglesOptionnelles",
+    "coeur": "4e",
     "label": "Déviation Critique",
     "ref": "LDB 63 l.30",
     "source": {
@@ -1608,8 +1608,8 @@
   },
   {
     "id": "chirurgie-dr-cible",
-    "coeur": "4e",
     "type": "reglesOptionnelles",
+    "coeur": "4e",
     "label": "Chirurgie : DR à cumuler",
     "ref": "LDB 10 l.184",
     "maison": "Le Livre de base laisse au MJ le choix du DR à cumuler, généralement entre 5 et 10.",

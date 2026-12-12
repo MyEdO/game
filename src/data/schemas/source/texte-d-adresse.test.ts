@@ -73,8 +73,14 @@ const cellule = (row: string, col: string, table: string) =>
 const [CLE_ESSAIS, CLE_RECHUTES] = tablesOf(ESSAIS).map((t) => t.cle!);
 
 const ADRESSES = adressesDuDepot()
-  .map((a) => a.ref as DescRef)
-  .filter((r) => r && Array.isArray(r.parts));
+  .map(({ ref: brut, noeud }) => {
+    const ref = brut as DescRef;
+    const source = noeud.source;
+    const page = source && typeof source === 'object' && 'book' in source && source.book === ref?.book
+      && 'page' in source && typeof source.page === 'number' ? source.page : undefined;
+    return { ref, page };
+  })
+  .filter(({ ref }) => ref && Array.isArray(ref.parts));
 
 describe('1. composition : le rendu est l’assemblage de ses unités, sa norme leur jointure', () => {
   it('sur chaque fragment et chaque adresse stockés', () => {
@@ -86,7 +92,7 @@ describe('1. composition : le rendu est l’assemblage de ses unités, sa norme 
       if (estErreur(res)) return [`${ref.ch} : ${res.error}`];
       const ecarts = normText(res.md) === normDe(ref.parts.flatMap((p) => unites(c, p))) ? [] : [`${ref.ch} : rendu ≠ jointure des unités`];
       return [...ecarts, ...ref.parts.filter((p) => normText(assemble(unites(c, p))) !== normDe(unites(c, p))).map(() => `${ref.ch} : fragment ≠ assemblage`)];
-    }), { cites: ADRESSES })).toEqual([]);
+    }), { cites: ADRESSES.map(({ ref }) => ref) })).toEqual([]);
   });
 
   it('sur la fixture : bannière, légende, cellule à `<br>`, ligne vide interne', () => {
@@ -126,11 +132,14 @@ describe('1. composition : le rendu est l’assemblage de ses unités, sa norme 
 
 describe('2. aller-retour : chaque fragment et chaque adresse stockés repassent par `judge`', () => {
   const ADOPTABLES = ['EXACT', 'EXACT-MULTI-SECTIONS', 'MONTAGE', 'CELLULE'];
-  const cas = ADRESSES.flatMap((ref) => [ref, ...(ref.parts.length > 1 ? ref.parts.map((p) => ({ ...ref, parts: [p] })) : [])]);
+  const cas = ADRESSES.flatMap(({ ref, page }) => [
+    { book: ref.book, ref, page },
+    ...(ref.parts.length > 1 ? ref.parts.map((p) => ({ book: ref.book, ref: { ...ref, parts: [p] }, page })) : []),
+  ]);
   const nom = (ref: DescRef) => `${ref.book} ${ref.ch} ${JSON.stringify(ref.parts.map((p) => (p.kind === 'blocs' ? `${p.sec}:${p.b0}-${p.b1}` : `${p.sec}:${p.row}×${p.col}`)))}`;
 
   /** Les écarts de l'aller-retour d'une adresse dans son livre, lu par `lecteur` ; `livre` : ses chapitres parsés. */
-  function ecartsDe(ref: DescRef, lecteur: LecteurDeLivres, livre: readonly ChapitreParse[]): string[] {
+  function ecartsDe(ref: DescRef, page: number | undefined, lecteur: LecteurDeLivres, livre: readonly ChapitreParse[]): string[] {
     const chapitreDe = (ch: string): ChapitreParse | null => lecteur.lire(ref.book, ch);
     /** Nombre de places du livre où ce texte se lit à l'identique (runs de blocs et cases). */
     const placesDuLivre = (md: string): number => {
@@ -141,7 +150,7 @@ describe('2. aller-retour : chaque fragment et chaque adresse stockés repassent
     if (!c) return ['chapitre introuvable'];
     const res = resoudreAdresse(c, ref);
     if (estErreur(res)) return [`${res.error} : ${res.detail}`];
-    const j = judge({ source: { book: ref.book }, desc: res.md }, lecteur);
+    const j = judge({ source: { book: ref.book, page }, desc: res.md }, lecteur);
     if (!ADOPTABLES.includes(j.verdict)) return [`verdict ${j.verdict}${j.reason ? ` (${j.reason})` : ''}`];
     if (j.verification !== undefined) return [`verification : ${j.verification}`];
     const cj = chapitreDe(j.ref.ch);
@@ -151,15 +160,46 @@ describe('2. aller-retour : chaque fragment et chaque adresse stockés repassent
       const r = resoudreAdresse(c, { ...ref, parts: [p] });
       return !estErreur(r) && placesDuLivre(r.md) === 1;
     });
-    return unique && JSON.stringify({ ch: j.ref.ch, parts: j.ref.parts }) !== JSON.stringify({ ch: ref.ch, parts: ref.parts })
+    return (unique || j.verdict === 'CELLULE') && JSON.stringify({ ch: j.ref.ch, parts: j.ref.parts }) !== JSON.stringify({ ch: ref.ch, parts: ref.parts })
       ? [`adresse jugée ${j.ref.ch} ≠ adresse stockée`] : [];
   }
 
   it('chaque adresse stockée, et chacun de ses fragments, se re-juge à l’identique dans son livre', () => {
     expect(violationsDesLivres((chapitres, refs, lecteur) => {
       const livre = chapitres.map((x) => x.parse);
-      return refs.flatMap((ref) => ecartsDe(ref, lecteur, livre).map((e) => `${nom(ref)} : ${e}`));
+      return refs.flatMap(({ ref, page }) => ecartsDe(ref, page, lecteur, livre).map((e) => `${nom(ref)} : ${e}`));
     }, { cites: cas })).toEqual([]);
+  });
+});
+
+describe('cellules répétées dans un livre', () => {
+  const desc = 'Le témoin change de couleur.';
+  const table = (folio?: number) => parseChapitre([
+    '# Table de test', '', ...(folio == null ? [] : [`<span data-folio="${folio}"></span>`, '']),
+    '| Clé | Effet |', '|---|---|', `| Alpha | ${desc} |`,
+  ].join('\n'));
+  function juger(page?: number, autre: number | null = 80) {
+    const chapitres = new Map([['03', table(21)], ['17', table(autre ?? undefined)]]);
+    const lecteur: LecteurDeLivres = {
+      lire: (_book, ch) => chapitres.get(ch) ?? null,
+      chapitres: () => [...chapitres.keys()],
+    };
+    return judge({ source: { book: LIVRE_FORGE, page }, desc }, lecteur);
+  }
+
+  it('le folio cité départage deux tables, dans les deux sens', () => {
+    for (const [page, ch] of [[21, '03'], [80, '17']] as const) {
+      const j = juger(page);
+      expect(j).toMatchObject({ verdict: 'CELLULE', ref: { ch, parts: [{ kind: 'cellule', row: 'Alpha', col: 'Effet' }] } });
+      expect(j.verification).toBeUndefined();
+    }
+  });
+
+  it('sans preuve unique, aucune cellule ne devient adoptable', () => {
+    for (const j of [juger(), juger(37), juger(21, 21), juger(21, null)]) {
+      expect(j.verdict).toBe('CELLULE-AMBIGUE');
+      expect(j.ref).toBeUndefined();
+    }
   });
 });
 

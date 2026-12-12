@@ -51,6 +51,7 @@ import {
   entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
 } from './depenseDePx';
 import {
+  acheterLaReeducation,
   buyCharAdvance as engineBuyCharAdvance,
   buySkillAdvance as engineBuySkillAdvance,
   buyTalent as engineBuyTalent,
@@ -530,8 +531,9 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
       if (!offre) return { refus: t('pf.mainSansEntrainement', { name: nomDe(heros) }) };
       if (offre.refus) return { refus: offre.refus };
       const { perte, cout, rang } = offre;
-      const traumas = heros.traumas?.map((t) => t === perte ? { ...t, reeducationMainSecondaire: rang } : t);
-      return { heros: { ...heros, traumas, xp: (heros.xp ?? 0) - cout }, cout,
+      const apres = { ...heros };
+      acheterLaReeducation(apres, perte, rang, cout);
+      return { heros: apres, cout,
         message: t('pf.mainEntrainee', { name: nomDe(heros), cout }) };
     }
     case 'acheterLeSort': return resoudreAchatDuSort(heros, geste.args[1], opts, catalogueDu(s));

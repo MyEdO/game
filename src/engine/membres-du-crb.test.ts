@@ -6,6 +6,7 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { consolidateAmputations, permanentAmputations, poserLesSequelles, tickTraumaRecovery } from './trauma';
 import { partieDuBrasInutilisable } from './bras';
 import { peutTenter } from './skills';
+import { drDePrise } from './sequellesDuTest';
 import { sansEsquive } from './jambes';
 import { effectiveMovement } from './encumbrance';
 import type { Combatant, HitLocation } from './types';
@@ -41,6 +42,7 @@ function perdre(c: Combatant, id: string, loc: HitLocation, n = 1): void {
 it('quatre doigts interdisent la main, cinq la retirent et une seule fois', () => {
   const c = combattantDeTest();
   perdre(c, 'doigt-ampute', 'brasD', 3);
+  expect(drDePrise(c, { hand: 'main' })).toMatchObject([{ dr: -3, ref: { category: 'traumas', id: 'doigt-ampute' } }]);
   expect(partieDuBrasInutilisable(c, 'main')).toBeUndefined();
   perdre(c, 'doigt-ampute', 'brasD');
   expect(partieDuBrasInutilisable(c, 'main')).toBe('main');

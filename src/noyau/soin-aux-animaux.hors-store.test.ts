@@ -9,6 +9,7 @@ import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { itemFromTrappingById } from '../engine/items';
+import { draineEtapes } from './cascade.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { garanti } from '../lib/garanti';
 import { estUnAnimal, refusDuTestDeSoin, soinDOuverture, stopBleedOutcome } from '../engine/healing';
@@ -100,6 +101,8 @@ describe('Soin aux animaux au noyau : le chien compagnon soigné en combat', () 
     combat([veterinaire, chien(2)]);
     const { test } = soigne('pos-chien', false, -6);
     expect(test).toBe('soin-aux-animaux');
+    expect(enCombat('pos-chien').wounds.current).toBe(2);
+    expect(draineEtapes(banc.getState).filter((e) => e.kind === 'maladresseDeSoin')).toHaveLength(1);
     expect(enCombat('pos-chien').wounds.current).toBe(1);
     expect(enCombat('doc').items).toHaveLength(1);
   });

@@ -1516,11 +1516,11 @@ export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessu
  *  l'auteur (`misHorsDeCombatPar`), `null` quand le chemin n'en a pas. #5347 */
 export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, geste: () => T, cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin'): T {
   const avant = isOutOfAction(c, cat);
-  const pb = c.wounds.current;
+  const pb = c.wounds?.current;
   const issue = geste();
   // CRB 038 l.17. Les coups et les pertes hors attaque passent tous par la bascule.
   // Une scène ou un combat sans perte ne rend pas un jet déjà consommé.
-  if (!cause && c.wounds.current < pb && !c.perteDePBDansLaRencontre && regimeDesBlessures(cat).regime === 'crb') {
+  if (!cause && pb != null && c.wounds.current < pb && !c.perteDePBDansLaRencontre && regimeDesBlessures(cat).regime === 'crb') {
     c.soinRencontreUtilise = false;
     if (c.perteDePBDansLaRencontre === false) c.perteDePBDansLaRencontre = true;
   }

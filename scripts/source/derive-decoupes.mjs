@@ -8,7 +8,7 @@
 // contigu à cheval sur plusieurs sections d'un même chapitre, adressé par UN intervalle : `finSec`
 // posé, titres intermédiaires compris) · MONTAGE (2+ runs disjoints, découpe
 // gloutonne par paragraphes de la desc) · CELLULE (la desc EST une case de table, adressée par clé
-// de ligne × en-tête de colonne) · CELLULE-AMBIGUE (plusieurs cases du livre portent ce texte : pas
+// de ligne × en-tête de colonne) · CELLULE-AMBIGUE (le folio cité ne départage pas les cases de même texte : pas
 // d'adresse, une adresse arbitraire mentirait) · ECHEC (rien de contigu — paraphrase probable ou
 // défaut d'extraction) · SANS-SOURCE (pas de `source.book`, ou livre sans `dir` dans `books.json`).
 //
@@ -98,7 +98,7 @@ const partieStricteDuBloc = (s, b, unites) => (aligner(unites, unitesDuBloc(s, b
  * Juge une entrée : SEULE définition du verdict d'adressabilité du dépôt — le rapport de dérivation
  * ci-dessous en juge par elle, jamais par un second chemin. Aucune migration datée ne l'importe
  * (`scripts/guards/lib/migrationsVerdictVivant.mjs`).
- * @param {{ source?: { book?: string }, desc?: unknown }} entry
+ * @param {{ source?: { book?: string, page?: number }, desc?: unknown }} entry
  * @param {import('./lieux.mjs').LecteurDeLivres} [lecteur]
  * @returns {{ verdict: string, ref?: object, reason?: string, verification?: string }}
  */
@@ -138,11 +138,17 @@ export function judge(entry, lecteur = LECTEUR_DU_DISQUE) {
   for (const { ch, chapitre } of chapitres) {
     for (const hit of findCells(chapitre, texte)) cellules.push({ ch, chapitre, hit })
   }
-  if (cellules.length > 1) {
+  // Un folio absent ne permet pas d’exclure la table concurrente. Seule la citation du nœud
+  // départage les candidats, jamais le chapitre ou la clé de l’adresse à démontrer.
+  const page = entry.source.page
+  const candidates = cellules.length > 1 && Number.isInteger(page) && cellules.every(({ hit }) => hit.folios.length)
+    ? cellules.filter(({ hit }) => hit.folios.includes(page))
+    : cellules
+  if (cellules.length > 1 && candidates.length !== 1) {
     return { verdict: 'CELLULE-AMBIGUE', reason: `${cellules.length} cases portent ce texte` }
   }
-  if (cellules.length === 1) {
-    const { ch, chapitre, hit } = cellules[0]
+  if (candidates.length === 1) {
+    const { ch, chapitre, hit } = candidates[0]
     const frag = cellRefFor(chapitre, hit)
     if (frag) {
       const ref = { book, ch, parts: [frag] }

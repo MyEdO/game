@@ -7,6 +7,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { fromBrass, toBrass } from '../engine/money';
 import { fixtureText } from '../i18n/fixtureText';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
+import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
@@ -73,7 +74,7 @@ it('arme et paie la Chirurgie selon le catalogue de sa partie', () => {
 function operationDuCoeur({ talent = true, animal = false, aa = false, soinUtilise = true, deuxPlaies = false } = {}) {
   const cat = catalogueDuJeu5e();
   const catalogue = aa ? composer(livreDe(cat), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } }) : cat;
-  const banc = ouvrirLeBanc({ catalogue });
+  const banc = ouvrirLeBanc({ catalogue, desFixes: true });
   const doc = combattantDeTest({
     id: 'doc', kind: 'heros', talents: talent ? [{ talentId: 'chirurgie', times: 1 }] : [],
     skills: [{ id: 'guerison', advances: 20, characteristic: 'intelligence' },
@@ -99,6 +100,17 @@ function operationDuCoeur({ talent = true, animal = false, aa = false, soinUtili
     banc.setState({ pendingSurgery: { ...ps, roll, ...issue(success ? 0 : -3, success) } });
     banc.getState().jetValider('chirurgie');
     expect(banc.getState().pendingSurgery).toBeNull();
+    if (roll === 88) {
+      expect(banc.getState().party[1].wounds.current).toBe(2);
+      expect(banc.getState().pendingHeal).toBeNull();
+      banc.getState().jetLancer('soins');
+      banc.getState().jetLancer('chirurgie');
+      banc.getState().jetImposerLeResultat('chirurgie', 99);
+      banc.getState().jetValider('chirurgie');
+      expect(banc.getState().pendingSurgery).toBeNull();
+      banc.setState({ pendingCascade: structuredClone(banc.getState().pendingCascade) });
+      expect(draineEtapes(banc.getState, 10, poseSurDeNonTombe(4)).filter((e) => e.kind === 'maladresseDeSoin')).toHaveLength(1);
+    }
     expect(banc.getState().medic?.surgery).toBeUndefined();
     expect(banc.getState().pendingCascade).toBeNull();
     return banc.getState().party[1];
@@ -151,7 +163,7 @@ it('la chirurgie ne répare que la plaie choisie sur un même membre', () => {
 // CRB 038 l.17+19+142+192+224+230+240 ; CRB 086 l.234
 describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.27 · %s', (test) => {
   it.each(['fracture', 'dechirure', 'munition', 'reeducation'] as const)('le double raté blesse sans rouvrir le soin de l’incident en %s', (acte) => {
-    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), desFixes: true });
     const doc = combattantDeTest({ id: 'doc', kind: 'heros', skills: [{ id: test, advances: 10, characteristic: 'intelligence' }] });
     const patient = combattantDeTest({
       ...(test === 'soin-aux-animaux' ? { groups: ['bete'], traits: [{ id: 'bestial' }] } : {}),
@@ -179,6 +191,15 @@ describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.27 · %s', (
       banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, ...rate } });
       banc.getState().jetValider('soins');
     }
+    expect(banc.getState().party[1].wounds.current).toBe(2);
+    expect(banc.getState().pendingHeal).toBeNull();
+    banc.getState().jetLancer('soins');
+    banc.getState().jetImposerLeResultat('soins', 99);
+    banc.getState().jetValider('soins');
+    expect(banc.getState().pendingSurgery).toBeNull();
+    expect(draineEtapes(banc.getState, 10, poseSurDeNonTombe(3)).filter((e) => e.kind === 'maladresseDeSoin')).toMatchObject([
+      { actorId: 'patient', de: { spec: { n: 1, sides: 10 } } },
+    ]);
     expect(banc.getState().party[1]).toMatchObject({ wounds: { current: 1 }, soinRencontreUtilise: true });
   });
 });

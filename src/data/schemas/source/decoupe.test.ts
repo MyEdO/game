@@ -785,12 +785,12 @@ function pctAdressable(chapitre: ChapitreParse): number {
   let n = 0;
   let ok = 0;
   for (const s of chapitre.sections) {
-    for (const { table, cle } of tablesOf(s)) {
+    for (const { table, cle, block } of tablesOf(s)) {
       for (const row of table.rows) {
         row.forEach((c, col) => {
           if (!c.trim()) return;
           n++;
-          if (cellRefFor(chapitre, { sec: s.slug, secOcc: s.occ, table: cle, headers: table.headers, row, col })) ok++;
+          if (cellRefFor(chapitre, { folios: block.folios, sec: s.slug, secOcc: s.occ, table: cle, headers: table.headers, row, col })) ok++;
         });
       }
     }
