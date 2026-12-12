@@ -3289,7 +3289,47 @@
       "book": "livre-de-base",
       "page": 181,
       "note": "LDB 18 l.328-334"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "037",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "exposure",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "8416163651ef09f5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 170,
+          "note": "CRB 037 l.55-59"
+        },
+        "rangees": [
+          {
+            "id": "sans-armure",
+            "label": "Sans armure sous la chaleur",
+            "dr": 1,
+            "famille": "jet"
+          },
+          {
+            "id": "couchage",
+            "label": "Sac de couchage",
+            "dr": 2,
+            "famille": "jet"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "fractures",

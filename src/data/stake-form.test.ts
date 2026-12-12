@@ -83,6 +83,7 @@ describe('stakes — la FORME de chaque enjeu est déclarée et tenue (#1117 L0b
 
   it('le stock d’assemblages de la NUIT est NOMMÉ et borné', () => {
     // Chaque `descripteur` de nuit est un choix motivé, pas un repli.
+    // CRB 037 l.55-67, CRB 038 l.13+31 et CRB 039 l.173-175. Les enjeux de la VO résument les paliers et les effets en français.
     expect(STAKES.filter((e) => e.cascade === 'nuit' && e.form === 'descripteur').map((e) => e.id).sort())
       .toEqual(['cauchemar', 'exposition-crb', 'faim-crb', 'infection-plaie', 'maladie-test-quotidien', 'plaie-ouverte', 'recuperation-crb', 'soif-crb']);
   });

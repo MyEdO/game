@@ -14,6 +14,7 @@ import { emptyScene } from './monde/scene';
 const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
 const documents = {
   ...base,
+  'regles.json': [...(base['regles.json'] ?? []), ...LIVRE_D_EXPOSITION['regles.json']],
   'skills.json': LIVRE_D_EXPOSITION['skills.json'],
   'weather.json': {
     ...base['weather.json']!,
