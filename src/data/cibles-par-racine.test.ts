@@ -19,9 +19,9 @@ const DATA = __dirname;
 const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string }[] = [
   { racine: 'critiqueDeCoque', champ: /\.crewHit\.test[.[]/ },
   { racine: 'maladie', champ: /\.(onTick|dailyTest)\.test[.[]/ },
-  { racine: 'consommable', champ: /^\.consumable[.[]/ },
+  { racine: 'consommable', champ: /^(\.variants\[\d+\])?\.consumable[.[]/ },
   { racine: 'sort', champ: /^(\.variants\[\d+\])?\.effects[.[]/, fichier: 'spells.json' },
-  { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.onNextCritWhileCondition\.test)[.[]/, fichier: 'criticals.json' },
+  { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effects|onHitEffects)\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.effets[.[]/, fichier: 'breath-types.json' },
   { racine: 'consequenceDeRangee', champ: /^\.(boardEvents|portEvents|fastVoyage)\.entries\[\d+\]\.consequence[.[]/, fichier: 'sea-events.json' },
@@ -99,6 +99,19 @@ describe('cliquet de donnée — le `on` d’une feuille de catalogue appartient
       alors: { kind: 'effet', effet: { type: 'ops', ops: [] } } } } } }];
     expect(blocsAplatis(feuillesDeCatalogue('symptoms.json', symptome)))
       .toEqual(['symptoms.json sonde.onTick.test.echec.alors.effet — bloc `si` à .onTick.test.echec : `spellOps` (`engine/flowCore.ts`) l’aplatit']);
+  });
+
+  it('les opérations du cumul et du consommable de variante gardent leur cible', () => {
+    const effet = { type: 'ops', on: 'caster', ops: [] };
+    const testAuCumul = { echec: { effet } };
+    const critique = [{ id: 'sonde', entries: [{ escalation: { perRound: { testAuCumul } } }] }];
+    const objet = [{ id: 'sonde', variants: [{ consumable: { reussite: { effet } } }] }];
+    expect(horsTable(feuillesDeCatalogue('criticals.json', critique))).toEqual([
+      "criticals.json sonde.entries[0].escalation.perRound.testAuCumul.echec.effet — on:'caster' hors de la table `critique`",
+    ]);
+    expect(horsTable(feuillesDeCatalogue('trappings.json', objet))).toEqual([
+      "trappings.json sonde.variants[0].consumable.reussite.effet — on:'caster' hors de la table `consommable`",
+    ]);
   });
 
   it('morsure : une feuille `on:caster` dans le cycle d’un symptôme est hors table', () => {

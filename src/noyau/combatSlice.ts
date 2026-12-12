@@ -8,7 +8,7 @@ import { elanDe, fragmentDuGain, libelleDElan, regleDElanJoue, testDeCorpsACorps
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
-import type { FragmentDeTables } from './tablesPosees';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { tickCombatAuto } from './combatAuto';
@@ -25,7 +25,7 @@ import {
   type EtatDeLaBarre,
 } from './actionRegistry';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { SuiteDeCoup, PendingAttack, EnchainementDuCoup } from './pendings';
+import type { SuiteDeCoup, PendingHeal, PendingAttack, EnchainementDuCoup } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu, issueDOppose } from './pendings';
 import { SceneEntity, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
@@ -164,7 +164,7 @@ import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
-import { reprendreLOperationApresLeDestin } from './medicFlow';
+import { appliquerLaPasse, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { GesteFermable } from './actionsDuNoyau';
@@ -860,7 +860,17 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const GENRES_D_ETAPE = ['maladresseDeSoin'] as const;
 export const TABLES = {
+  appliers: {
+    maladresseDeSoin: (get, set, step) => {
+      const soin = step.meta?.soinEnMaladresse;
+      const de = step.de?.result?.total;
+      if (!soin || de === undefined) return;
+      if ('mode' in soin) appliquerLeSoin(get, set, soin, de);
+      else appliquerLaPasse(get, set, soin, de);
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     denouerLaSequence: (get, set, c) => dispatchCascadeDone(get, set, c.done),
     reprendreLePilote: (get, set, c) => reprendreLePilote(get, set, c.sequence),
@@ -2882,6 +2892,42 @@ export function validationsDuCombat(get: Get, set: Set) {
   return { debutDuRound: () => lancerLeRound(get, set) } satisfies Partial<ValidationsDeFenetre>;
 }
 
+/** CRB 038 l.19. Le patient ne subit la conséquence du soin qu'une fois, après le d10 éventuel. */
+function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladresse?: number): void {
+  const st = get();
+  const target = patientDuSoin(st, ph.targetId);
+  if (!target) return;
+  const log: EntreeDuJournal[] = [];
+  // Bandages engagés : une unité s'use réussite ou échec (décision de l'orchestrateur, 2026-11-03, #3059, maison).
+  const porteur = ph.bandagesDe ? actorIn(st, ph.bandagesDe) : undefined;
+  const pansement = porteur && structuredClone(porteur);
+  const panse = !!pansement && retirerUnBandage(pansement, log, { entite: entiteDAction('soins')! }, st.catalogue);
+  const params = { test: ph.test, bandages: panse, roll: ph.roll };
+  const dr = drDuSoin(ph);
+  if (ph.mode === 'blessures') {
+    const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), params, st.catalogue, deMaladresse);
+    log.push(...r.log);
+    if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
+  } else if (ph.mode === 'bandage') {
+    if (panse) log.push(...panserLaPlaie(target));
+  } else if (ph.mode === 'hemorragie') {
+    log.push(...resolveBleedHeal(target, dr, ph.success, params, st.catalogue, ph.intBonus, deMaladresse));
+  } else {
+    // CRB 038 l.19+224+230+240 ; CRB 086 l.234 ; LDB 18 l.222 ; LDB 62 l.250
+    if (ph.mode === 'munition') log.push(...resolveExtractLodgedAmmo(target, ph.success, st.catalogue));
+    else if (ph.mode === 'infection') {
+      if (ph.success) log.push(...traiterUneInfectionDePlaie(target));
+      else log.push({ sorte: 'plaie', issue: 'persiste', nom: nomDe(target) });
+    } else log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));
+    if (ph.success && ph.mode !== 'infection') log.push(...panserLaPlaie(target)); // CRB 038 l.31
+    if (deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, st.catalogue);
+  }
+  // LDB 18 l.308-311
+  if (ph.success || panse) log.push(...receiveMedicalAid(target), ...releaseConditionLocks(target, 'medicalAid', get().catalogue));
+  if (panse && pansement) set(ecrireLesPorteurs(get(), { [pansement.id]: () => structuredClone(pansement.items ?? []) }, st.catalogue));
+  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin'); // sortie commune combat / hors combat
+}
+
 /** Les clôtures des flux du combat (`CloturesDuJet`) : `jetValider` les joue, tant que le flux les ouvre. */
 export function cloturesDuCombat(get: Get, set: Set) {
   return {
@@ -3185,38 +3231,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
         if (refus) return void refuserGesteDuSiege(get, set, refus);
       }
       set({ pendingHeal: null });
-      const st = get();
-      const target = patientDuSoin(st, ph.targetId);
-      if (!target) return;
-      const log: EntreeDuJournal[] = [];
-      // Bandages engagés : une unité s'use réussite ou échec (décision de l'orchestrateur, 2026-11-03, #3059, maison).
-      const porteur = ph.bandagesDe ? actorIn(st, ph.bandagesDe) : undefined;
-      const pansement = porteur && structuredClone(porteur);
-      const panse = !!pansement && retirerUnBandage(pansement, log, { entite: entiteDAction('soins')! }, st.catalogue);
-      const params = { test: ph.test, bandages: panse, roll: ph.roll };
-      const dr = drDuSoin(ph);
-      if (ph.mode === 'blessures') {
-        const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), params, st.catalogue);
-        log.push(...r.log);
-        if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
-      } else if (ph.mode === 'bandage') {
-        if (panse) log.push(...panserLaPlaie(target));
-      } else if (ph.mode === 'hemorragie') {
-        log.push(...resolveBleedHeal(target, dr, ph.success, params, st.catalogue, ph.intBonus, battleRng()));
-      } else {
-        // CRB 038 l.19+224+230+240 ; CRB 086 l.234 ; LDB 18 l.222 ; LDB 62 l.250
-        if (ph.mode === 'munition') log.push(...resolveExtractLodgedAmmo(target, ph.success, st.catalogue));
-        else if (ph.mode === 'infection') {
-          if (ph.success) log.push(...traiterUneInfectionDePlaie(target));
-          else log.push({ sorte: 'plaie', issue: 'persiste', nom: nomDe(target) });
-        } else log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));
-        if (ph.success && ph.mode !== 'infection') log.push(...panserLaPlaie(target)); // CRB 038 l.31
-        if (!ph.success) maladresseDeSoin(target, params, battleRng(), log, st.catalogue, ph.mode);
-      }
-      // LDB 18 l.308-311
-      if (ph.success || panse) log.push(...receiveMedicalAid(target), ...releaseConditionLocks(target, 'medicalAid', get().catalogue));
-      if (panse && pansement) set(ecrireLesPorteurs(get(), { [pansement.id]: () => structuredClone(pansement.items ?? []) }, st.catalogue));
-      finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin'); // sortie commune combat / hors combat
+      if (!ouvrirLaMaladresseDeSoin(get, set, ph, ph.mode)) appliquerLeSoin(get, set, ph);
     },
     incantation: () => {
       const { pendingCast: pc } = get();

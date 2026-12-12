@@ -43,11 +43,10 @@ describe('persistence — classement RAW des États', () => {
     expect(entreeDe('etats', 'petrifie', cat)).toBeUndefined();
     expect(isPersistentCondition('petrifie', cat)).toBe(false);
   });
-  it('PARITÉ : les 7 États déclarés persistants dans `etats.json` sont EXACTEMENT ceux du classement RAW', () => {
-    // Le classement ne vit QUE sur les entrées : si une 8ᵉ entrée porte le drapeau (ou si l'une des 7 le
-    // perd), c'est ici que ça se voit — le moteur, lui, ne connaît aucun id.
+  it('PARITÉ : les États déclarés persistants dans `etats.json` sont EXACTEMENT ceux du classement RAW', () => {
+    // Le catalogue brut inclut Besmirched, conservé jusqu’au nettoyage (CRB 042 l.47-49).
     const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
-    expect(declares).toEqual(['brise', 'empoisonne', 'en-flammes', 'extenue', 'hemorragique', 'inconscient', 'munition-logee']);
+    expect(declares).toEqual(['besmirched', 'brise', 'empoisonne', 'en-flammes', 'extenue', 'hemorragique', 'inconscient', 'munition-logee']);
   });
 });
 

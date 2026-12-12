@@ -4266,6 +4266,7 @@ export const fr = {
   'medic.chirurgieReussie': '{healer} opère {patient} avec succès.',
   'medic.chirurgieRatee': '{healer} échoue à opérer {patient}.',
   'medic.pass': '{healer} {verb} {patient} — passe : DR {dr} (total {cum}/{target}).',
+  'medic.blessuresDeMaladresse': 'Maladresse de soin — perte de Points de Blessure',
   'medic.afterSurgery': 'Suites de l’opération',
   'medic.interrupted': "{healer} interrompt l'opération — le travail est à refaire.",
   'medic.plaie': '{plaie} · {localisation}',

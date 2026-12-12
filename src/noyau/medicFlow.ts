@@ -25,7 +25,7 @@ import { COND, faitsDesPoses, hasCondition, poserEtatAAuteur, releaseConditionLo
 import { entreeDeFait } from '../engine/faits';
 import { panserLaPlaie } from '../engine/plaiesOuvertes';
 import { catalogueDu } from '../engine/catalogueDu';
-import { isHealable, maladresseDeSoin } from '../engine/healing';
+import { exigeLeDeDeMaladresse, isHealable, maladresseDeSoin, type HealMode } from '../engine/healing';
 import { solderLesCritiques } from '../engine/suiviDesCritiques';
 import { removeSurgicalTrauma, recoverDisabledLimb, receiveMedicalAid } from '../engine/trauma';
 import { fromBrass, toBrass } from '../engine/money';
@@ -35,7 +35,8 @@ import { touchActors } from './combatOrParty';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { refusEnCombat } from './verrousDeFiche';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
-import { cloturer, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
+import { pushDie } from './rollSeam';
+import { cloturer, revealPurpose, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
 import {
   cibleDeLOperation,
@@ -53,7 +54,7 @@ import {
 } from './acteDeSoin';
 import { porteursDuGroupe } from './monde/combatants';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import type { PendingHeal } from './pendings';
+import type { PendingHeal, PendingSurgery } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
@@ -109,8 +110,7 @@ export function plaiesNommees(s: Jeu): { uid: IdDePlaieDeLOperation; libelle: st
  *  - `kind:'reeducation'` (« Épaule luxée »/« Genou démis », LDB 18 l.120/179) : AUCUN dégât.
  *  Une Blessure critique létale ouvre le Destin du patient (`finalizeHeroDeath`) : la passe s'arrête là, et sa suite se
  *  joue à sa résolution (`reprendreLOperationApresLeDestin`). */
-function appliquerLaPasse(get: Get, set: Set): void {
-  const ps = garanti(get().pendingSurgery, 'pendingSurgery', 'passe validée');
+export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMaladresse?: number): void {
   const m = garanti(get().medic, ps.targetId, 'infirmerie de la passe');
   const sg = garanti(m.surgery, ps.targetId, 'opération de la passe');
   // CRB 038 l.19+27+80-84+88. Le verdict final suffit, y compris à 0 DR.
@@ -125,8 +125,8 @@ function appliquerLaPasse(get: Get, set: Set): void {
       reparerLaPlaie(get, patient, sg, log);
       log.push(...panserLaPlaie(patient)); // CRB 038 l.31
       log.push(...receiveMedicalAid(patient), ...releaseConditionLocks(patient, 'medicalAid', catalogue));
-    } else {
-      maladresseDeSoin(patient, { test: ps.test ?? 'guerison', roll: ps.roll, bandages: false }, battleRng(), log, catalogue, 'chirurgie');
+    } else if (deMaladresse !== undefined) {
+      maladresseDeSoin(patient, deMaladresse, log, catalogue);
     }
     set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
@@ -144,7 +144,7 @@ function appliquerLaPasse(get: Get, set: Set): void {
   const avant = comptePorteursDeSuite(get());
   if (recovery) {
     // CRB 038 l.19+142+192
-    if (!ps.success) maladresseDeSoin(patient, { test: ps.test ?? 'guerison', roll: ps.roll, bandages: false }, battleRng(), log, get().catalogue, sg.kind);
+    if (deMaladresse !== undefined) maladresseDeSoin(patient, deMaladresse, log, get().catalogue);
   } else { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);
     const { catalogue } = get();
@@ -311,8 +311,30 @@ export function sortiesDuMedecin(_get: Get, set: Set) {
   return { infirmerie: () => set({ medic: null }) } satisfies Partial<SortiesDeFenetre>;
 }
 
+/** CRB 038 l.19+27. Le patient porte le d10. La cascade conserve l'acte validé
+ *  et en reprend l'application une fois le dé lancé ou fixé. */
+export function ouvrirLaMaladresseDeSoin(get: Get, set: Set, soin: PendingHeal | PendingSurgery, acte: HealMode): boolean {
+  if (!exigeLeDeDeMaladresse(soin, acte, get().catalogue)) return false;
+  pushDie(set, {
+    id: `maladresse-de-soin-${soin.targetId}`, kind: 'maladresseDeSoin', actorId: soin.targetId,
+    label: t('medic.blessuresDeMaladresse'), spec: { n: 1, sides: 10 },
+    meta: { soinEnMaladresse: soin },
+  }, revealPurpose('sequence', false));
+  return true;
+}
+
 export function cloturesDuMedecin(get: Get, set: Set) {
-  return { chirurgie: () => appliquerLaPasse(get, set) } satisfies Partial<CloturesDuJet>;
+  return {
+    chirurgie: () => {
+      const ps = garanti(get().pendingSurgery, 'pendingSurgery', 'passe validée');
+      const sg = garanti(get().medic?.surgery, ps.targetId, 'opération de la passe');
+      if ((sg.drCible == null || sg.kind === 'reeducation') && ouvrirLaMaladresseDeSoin(get, set, ps, sg.kind)) {
+        set({ pendingSurgery: null });
+        return;
+      }
+      appliquerLaPasse(get, set, ps);
+    },
+  } satisfies Partial<CloturesDuJet>;
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

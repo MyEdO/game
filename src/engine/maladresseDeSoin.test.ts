@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest } from './combattantDeTest.testkit';
-import { aucunDe, deFixe } from './dice.testkit';
+import { aucunDe } from './dice.testkit';
 import { resolveBleedHeal, resolveWoundsHeal } from './healing';
 
 const livre = {
@@ -16,7 +16,7 @@ const cat = composer(livre, { coeur: '5e', regles: {} });
 describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.17+19+23+27 — %s', (test) => {
   it.each([[0, 0], [1, 1], [4, 1], [9, 4]])('maladresse à %i PB, reste %i', (avant, apres) => {
     const c = blesseDeTest(avant, { perteDePBDansLaRencontre: false });
-    const r = resolveWoundsHeal(c, 4, -2, false, deFixe(5), { test, bandages: false, roll: 66 }, cat);
+    const r = resolveWoundsHeal(c, 4, -2, false, aucunDe, { test, bandages: false, roll: 66 }, cat, 5);
     expect([r.healed, c.wounds.current]).toEqual([apres - avant, apres]);
     expect(c.soinRencontreUtilise).toBe(true);
     expect(c.perteDePBDansLaRencontre).toBe(false);
@@ -31,7 +31,7 @@ describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.17+19+23+27 
   it('Hémorragie seule, le Bandage retire un pion malgré le double raté et le droit au soin reste inchangé', () => {
     for (const utilise of [false, true]) {
       const c = blesseDeTest(6, { soinRencontreUtilise: utilise, conditions: [{ id: 'hemorragique', value: 3 }] });
-      resolveBleedHeal(c, -2, false, { test, bandages: true, roll: 100 }, cat, 3, deFixe(3));
+      resolveBleedHeal(c, -2, false, { test, bandages: true, roll: 100 }, cat, 3, 3);
       expect([c.wounds.current, c.conditions[0].value, c.soinRencontreUtilise]).toEqual([3, 2, utilise]);
     }
   });

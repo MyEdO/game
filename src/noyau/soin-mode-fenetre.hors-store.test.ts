@@ -12,6 +12,7 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { issue } from '../engine/tests.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineEtapes } from './cascade.testkit';
 import { fenetreDuSoin } from './soin';
 import { actesDeSoinOfferts, type HealMode } from '../engine/healing';
 import { itemFromTrappingById } from '../engine/items';
@@ -129,6 +130,7 @@ describe('Infection de plaie', () => {
     expect(g().pendingHeal).toMatchObject({ mode: 'infection', difficulty: 'complexe' });
     banc.setState({ pendingHeal: { ...g().pendingHeal!, roll: 99, ...issue(-5, false) } });
     g().jetValider('soins');
+    expect(draineEtapes(g).filter((e) => e.kind === 'maladresseDeSoin')).toHaveLength(1);
     expect(g().battle?.combatants[1]).toMatchObject({ infectionsDePlaie: 1, soinRencontreUtilise: true, wounds: { current: 1 } });
   });
 

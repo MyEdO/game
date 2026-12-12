@@ -47,7 +47,7 @@ describe('Plaies ouvertes', () => {
   it('le Bandage, le soin réussi ou la magie effective ne protègent pas des pertes ultérieures', () => {
     const h = heros();
     perdre(h);
-    resolveBleedHeal(h, -1, false, { test: 'guerison', bandages: true, roll: 65 }, cat, 2, aucunDe);
+    resolveBleedHeal(h, -1, false, { test: 'guerison', bandages: true, roll: 65 }, cat, 2);
     expect(clore(h)).toEqual([]);
     perdre(h);
     resolveWoundsHeal(h, 3, 0, true, aucunDe, { test: 'soin-aux-animaux', bandages: false }, cat);
@@ -55,7 +55,7 @@ describe('Plaies ouvertes', () => {
     perdre(h);
     applyHealWounds(h, 1, [], { magique: true }, cat);
     expect(clore(h)).toEqual([]);
-    resolveWoundsHeal(h, 3, -2, false, deFixe(1), { test: 'guerison', bandages: true, roll: 99 }, cat);
+    resolveWoundsHeal(h, 3, -2, false, aucunDe, { test: 'guerison', bandages: true, roll: 99 }, cat, 1);
     expect(clore(h)).toHaveLength(1);
   });
 

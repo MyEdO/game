@@ -11,8 +11,10 @@ function sequelle(c: Combatant, atteinte: NonNullable<Trauma['atteinte']>): Trau
   return c.traumas?.find((t) => t.crb && t.atteinte === atteinte && !prosthesisCancels(c, t, 'all'));
 }
 
+const ficheDeSequelle = (t: Trauma) => t.traumaId ? { category: 'traumas', id: t.traumaId } : undefined;
+
 function source(t: Trauma, sens: LigneDeSource['sens'] = 'desavantage'): LigneDeSource {
-  return { label: t.label, famille: 'jet', cause: 'traumas/' + t.uid + '/' + sens, sens };
+  return { label: t.label, famille: 'jet', ref: ficheDeSequelle(t), cause: 'traumas/' + t.uid + '/' + sens, sens };
 }
 
 /** Deux organes perdus. Une surdité narrative n'est pas la perte des deux oreilles. CRB 038 l.264+268 */
@@ -51,13 +53,13 @@ function drDesBras(c: Combatant, prise: Prise, agilite: boolean): LigneDeDR[] {
     if (t.atteinte === 'doigts' && !t.ops?.some((o) => o.op === 'maxWeaponHands')) dr -= t.count ?? 1;
     if (t.kind === 'dechirure' && !premierePhase(t)) dr--;
     if (t.fractureMalRessoudee && agilite) dr -= t.fractureMalRessoudee === 'majeur' ? 2 : 1;
-    if (dr) lignes.push({ label: t.label, dr, famille: 'jet' });
+    if (dr) lignes.push({ label: t.label, dr, famille: 'jet', ref: ficheDeSequelle(t) });
   }
   return lignes;
 }
 
 /** Modificateurs de DR des bras sollicités par la prise déclarée. */
-export function drDePrise(c: Combatant, arme: Weapon): LigneDeDR[] {
+export function drDePrise(c: Combatant, arme: Pick<Weapon, 'hand' | 'hands'>): LigneDeDR[] {
   return drDesBras(c, { weaponHand: arme.hand ?? 'main', deuxMains: arme.hands === 2 }, false);
 }
 
