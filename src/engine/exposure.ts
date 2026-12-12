@@ -2,7 +2,8 @@
  * Exposition. LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 14 l.277-279 ; MDG 13 l.203-225
  */
 import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
-import { CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
+import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
+import { estLigneDeDR, CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
 import type { RNG } from './dice';
 import { addCondition, hasCondition, loseWounds, poserInconscient, poserInconscientSiAbsent, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
@@ -15,7 +16,6 @@ import { estUneArmureDuPorteur, itemLabel, retirerLesUnites, unitesDeLObjet } fr
 import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
 import { nomDe } from './nom';
 
@@ -65,12 +65,11 @@ export function mettreALAbri(c: Combatant, cat: Catalogue): void {
 /** CRB 037 l.57-59 ; CRB 100 l.46. Un seul couchage utilisé au repos, dans le paquetage du campeur. */
 export function drDExposition(c: Combatant, kind: ExposureKind, cat: Catalogue, auRepos = false): LigneDeDR[] {
   if (coeurDeLaPartie(cat) !== '5e') return [];
-  if (kind === 'froid') {
-    const couchage = auRepos && c.items?.find((i) => itemCapability(i, 'couchage') && unitesDeLObjet(i) > 0);
-    return couchage ? [{ label: itemLabel(couchage, cat), dr: 2, famille: 'jet', ref: RULE_REF.exposition }] : [];
-  }
-  if (c.items?.some((i) => i.equipped && estUneArmureDuPorteur(i))) return [];
-  return [{ label: t('exp.sansArmure'), dr: 1, famille: 'jet', ref: RULE_REF.exposition }];
+  const couchage = kind === 'froid' && auRepos && c.items?.find((i) => itemCapability(i, 'couchage') && unitesDeLObjet(i) > 0);
+  if (kind === 'froid' ? !couchage : c.items?.some((i) => i.equipped && estUneArmureDuPorteur(i))) return [];
+  const ligne = ligneDeRegle('exposition', couchage ? 'couchage' : 'sans-armure', {}, cat);
+  if (!ligne || !estLigneDeDR(ligne)) return [];
+  return [couchage ? { ...ligne, label: itemLabel(couchage, cat) } : ligne];
 }
 
 /** Rang du prochain échec d'Exposition de volet `kind` de `c` (argument `failures` d'`applyExposureFailure`), lu de
@@ -112,7 +111,7 @@ export function exposureFirstFailChars(kind: ExposureKind = 'froid'): string {
 export function exposureCoatMods(c: Combatant, kind: ExposureKind, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   if (kind !== 'froid' || hasCoat(c)) return [];
   const pen = Number(regle('exposition-sans-manteau', cat));
-  return pen ? [{ label: t('exp.noCoatMod'), value: -pen, famille: 'jet', ref: RULE_REF.exposition }] : [];
+  return pen ? [{ label: t('exp.noCoatMod'), value: -pen, famille: 'jet', ref: refDeRegle('exposition') }] : [];
 }
 
 /** L'objet porté le plus lourd de `c` (Encombrement le plus élevé, strictement positif), `undefined` si rien n'a

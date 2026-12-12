@@ -25,6 +25,7 @@ import { applyEffects } from './combatEffects';
 const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
 const documents = {
   ...base,
+  'regles.json': [...(base['regles.json'] ?? []), ...LIVRE_D_EXPOSITION['regles.json']],
   'skills.json': LIVRE_D_EXPOSITION['skills.json'],
   'stakes.json': ['exposition-nocturne', 'exposition-crb'].map((id) => ({
     id, type: 'stakes' as const, label: id, cascade: 'nuit' as const, template: 'Résister.', form: 'descripteur' as const,
@@ -154,6 +155,8 @@ describe('Exposition et privations au cœur 5e', () => {
     };
     const manteau = { ...sac, uid: 'm', label: 'Manteau de test', equipped: true, capabilities: { weatherProtection: true } };
     h.items = [manteau, sac, { ...sac, uid: 'bis' }];
+    expect(drDExposition(h, 'froid', catalogueDuJeu5e(), true)).toMatchObject([{ label: sac.label, dr: 2 }]);
+    expect(drDExposition(h, 'chaleur', catalogueDuJeu5e())).toMatchObject([{ dr: 1 }]);
     const bande = (auRepos?: boolean) => exposureWaveBand([h], {
       route: 'exposition-nocturne', volet: 'froid', difficulte: 'intermediaire', vagues: 2, etape: null, auRepos,
       stake: stakeRef('nuit', 'exposition-nocturne', undefined, catalogue),

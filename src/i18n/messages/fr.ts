@@ -4052,7 +4052,6 @@ export const fr = {
   'exp.noCoatMod': 'Sans manteau',
   'exp.labelFroid': 'Exposition (froid)',
   'exp.labelChaleur': 'Exposition (chaleur)',
-  'exp.sansArmure': 'Sans armure sous la chaleur',
   'exp.desavantage': '{name} — {cause} — Désavantage aux Tests ({tests}).',
   'exp.tousLesTests': 'tous',
   'exp.peril': 'Exposition mortelle',
