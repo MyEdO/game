@@ -4361,6 +4361,7 @@ export const fr = {
   'pf.loadoutConjured': 'Arme invoquée — le sort la gère, elle ne se change pas à la main.',
   'pf.offHandTwoHanded': 'Arme à deux mains — pas de seconde main.',
   'pf.loadoutItemNotFound': 'Arme introuvable dans l’inventaire.',
+  'pf.sangleIncompatible': 'Ce bouclier sanglé est incompatible avec les armes de cette panoplie.',
   'pf.loadoutWorn': 'Porté sur le corps : ôtez-le d’abord pour le tenir en main.',
   'pf.mainsGantelees': '{name} a déjà un gantelet verrouillé à chaque main.',
   'pf.offHandIneligible': 'Inéligible : seules une arme de mêlée à une main ou un pistolet vont en seconde main.',

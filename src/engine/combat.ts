@@ -1462,12 +1462,12 @@ function combineOpposed(
   }
   const critical = atk.isDouble && atkBd.success;
   // LDB 62 l.296 ; CRB 087 l.34 ; ZI 13 l.193
-  const montant = Math.max(
-    defenseMode === 'parade' ? protectriceAP(parryWeapon, opts.bouclierDuBinome, cat) : 0,
-    defenseMode === 'social' ? 0 : bouclierQuiCompte(defender, opts.bouclierDuBinome, cat)?.pa ?? 0,
-  );
+  const protectrice = defenseMode === 'parade' ? protectriceAP(parryWeapon, opts.bouclierDuBinome, cat) : 0;
+  const bouclier = defenseMode === 'social' ? undefined : bouclierQuiCompte(defender, opts.bouclierDuBinome, cat);
+  const montant = Math.max(protectrice, bouclier?.pa ?? 0);
+  const localisations = bouclier && bouclier.pa > protectrice ? bouclier.localisations : undefined;
   const res = applyHit(attacker, defender, weapon, atkLine, opp.netSL, critical, { ...tirage, catalogue: cat },
-    location, dmgProxy, montant ? { montant } : undefined, opts.withhold);
+    location, dmgProxy, montant ? { montant, ...(localisations ? { localisations } : {}) } : undefined, opts.withhold);
   res.defenderRoll = def.roll;
   res.defenderDetail = defLine;
   res.parryWeapon = usedParry;

@@ -219,6 +219,7 @@ import {
   unloadWeapon,
   choisirLaMunition,
   loadoutSetActive,
+  setCompatibleAvecSangle,
   loadoutLabel,
   bouclierUtilisable,
 } from '../engine/items';
@@ -413,9 +414,12 @@ function refusDuTourDe(s: Jeu, acteurId: string, horsDuTour: string): string | n
 /** Refus de prendre le set d'armes `loadoutId` de `hero` : en combat, le tour (`refusDuTourDe`), puis le set déjà
  *  changé ce tour (`refusSetDejaChange`) ; puis le set introuvable. Verdict UNIQUE de `prendreLaPanoplie` et de son offre
  *  (`gesteDeLaPanoplie`). LDB 13 l.106 */
-export function refusDePrendreLaPanoplie(s: Jeu, hero: Combatant, loadoutId: string): string | null {
+export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, loadoutId: string): string | null {
   const enCombat = s.battle ? refusDuTourDe(s, hero.id, t('cs.horsDuTour', { name: nomDe(hero) })) ?? refusSetDejaChange(s.battle) : null;
-  return enCombat ?? (hero.loadouts?.some((l) => l.id === loadoutId) ? null : t('pf.loadoutNotFound'));
+  if (enCombat) return enCombat;
+  const lo = hero.loadouts?.find((l) => l.id === loadoutId);
+  if (!lo) return t('pf.loadoutNotFound');
+  return setCompatibleAvecSangle(hero, lo, catalogueDu(s)) ? null : t('pf.sangleIncompatible');
 }
 
 /** Refus d'incanter `spell` de `lanceur`. En combat : le tour (`refusDuTourDe`), l'Action dépensée, le sort de
@@ -1564,7 +1568,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       const cat = get().catalogue;
-      const cout = active && prixDeLaReaction(spendableAdvantage(battle, active), active, bouclierUtilisable(active), 'porteBouclierPreteSesPa', cat);
+      const cout = active && prixDeLaReaction(spendableAdvantage(battle, active), active, bouclierUtilisable(active, cat), 'porteBouclierPreteSesPa', cat);
       const allie = active && alliesSansBouclier(get().scene, battle, active, cat).find((c) => c.id === allieId);
       if (!active || cout == null || !allie) return;
       payerLaReaction(get, active, cout);

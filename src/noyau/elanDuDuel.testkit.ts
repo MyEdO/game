@@ -2,7 +2,7 @@
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
-import { QUALITE_SHIELD_FX, TALENT_SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
+import { HAST_FX, QUALITE_SANGLE_FX, TALENT_SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -83,7 +83,8 @@ export function catalogueDuDuel(composition: Composition = { regles: {} }, ajout
     ],
     'maneuvers.json': [{ id: MORSURE, type: 'maneuvers', label: 'Morsure', kind: 'morsure', activation: 'free', coutEnAvantage: 1, stat: 'capacite-de-combat',
       defense: 'auto', ciblage: 'melee', effects: [], source: SOURCE, stake: 'Morsure', stakeForm: 'descripteur' }],
-    'qualities.json': [QUALITE_SHIELD_FX],
+    'weaponGroups.json': [HAST_FX],
+    'qualities.json': [QUALITE_SANGLE_FX],
     'trappings.json': [{ id: LAME, type: 'trappings', label: 'Lame du duel', categorie: 'melee', subType: { id: 'base' }, reach: 'Moyenne', enc: 0,
       damage: { plusBF: true, flat: 3 }, qualities: [], availability: null, price: null, source: SOURCE }],
   } as never, composition);

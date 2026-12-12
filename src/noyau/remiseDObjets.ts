@@ -1,7 +1,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FabriqueDId } from '../engine/fabriqueDId';
-import { inventaireDesDotations, contexteDeNaissanceDObjet, isWearable, recevoirLObjet, recomputeLoadout, type DotationResolue } from '../engine/items';
+import { inventaireDesDotations, contexteDeNaissanceDObjet, sePorteAReception, recevoirLObjet, recomputeLoadout, type DotationResolue } from '../engine/items';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { applyEquip } from './partyFlow';
@@ -30,7 +30,7 @@ export function remettreEtPorter(heros: Combatant, dotations: readonly DotationR
   const porteur = remise.heros;
   if (!remise.objets.length) return porteur;
   for (const i of remise.objets) {
-    if (isWearable(i)) applyEquip({ items: porteur.items ?? [], loadouts: porteur.loadouts }, i.uid, true, nomDe(porteur), cat);
+    if (sePorteAReception(i)) applyEquip({ items: porteur.items ?? [], loadouts: porteur.loadouts }, i.uid, true, nomDe(porteur), cat);
   }
   recomputeLoadout(porteur, cat);
   return porteur;

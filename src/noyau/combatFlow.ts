@@ -477,6 +477,7 @@ import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWea
 import {
   recomputeLoadout,
   armesDuSet,
+  setCompatibleAvecSangle,
   weaponWithAmmo,
   loadedAmmo,
   porteeDeTir,
@@ -4160,7 +4161,7 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
 /** Ce que joue l'après-coup pour la conséquence que le mode de touche a déclarée (`AttackResult.suiteDuMode`) : `true`
  *  quand une étape attend, à qui la suite `suivant` est confiée. CRB 021 l.592 ; CRB 021 l.195 ; CRB 021 l.63 */
 const SUITES_DU_MODE: Readonly<Record<SuiteDuMode, (get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup, suivant: QueueDuCoup) => boolean>> = {
-  repousseAuBouclier: (get, set, attacker, target) => { applyShieldReaction(get, set, attacker, target, 'repousser', bouclierPorte(attacker), true); return false; },
+  repousseAuBouclier: (get, set, attacker, target) => { applyShieldReaction(get, set, attacker, target, 'repousser', bouclierPorte(attacker, get().catalogue), true); return false; },
   desarmement: jouerLeDesarmement,
   battement: (get, set, attacker, target) => {
     const lignes: EntreeDuJournal[] = [];
@@ -10515,7 +10516,7 @@ function describeAiAction(a: EnemyAction): string {
 function aiSelectLoadout(scene: Scene | null, set: SetFn, enemy: Combatant, battle: BattleState, cat: Catalogue): void {
   const sets = enemy.loadouts ?? [];
   if (sets.length < 2 || !enemy.pos) return;
-  const setKind = (lo: WeaponLoadout): Weapon['type'] | null => armesDuSet(enemy, lo, cat)[0]?.type ?? null;
+  const setKind = (lo: WeaponLoadout): Weapon['type'] | null => setCompatibleAvecSangle(enemy, lo, cat) ? armesDuSet(enemy, lo, cat)[0]?.type ?? null : null;
   const rangedSet = sets.find((l) => setKind(l) === 'distance');
   const meleeSet = sets.find((l) => setKind(l) === 'melee');
   if (!rangedSet || !meleeSet) return; // pas un hybride tir+mêlée → on ne touche pas au set choisi

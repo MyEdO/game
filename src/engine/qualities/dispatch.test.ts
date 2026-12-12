@@ -4,6 +4,7 @@ import { weaponWithAmmo } from '../items';
 import type { ItemInstance, QualityInstance, Weapon } from '../types';
 import {
   attackDRAdjust,
+  craftEncDelta,
   dangerousNine,
   hasQuality,
   isUnbreakable,
@@ -16,7 +17,6 @@ import {
   reloadDRTarget,
   resolveQualities,
 } from './dispatch';
-import { craftEncDelta } from './craftEconomy';
 
 const arme = { type: 'qualities', polarite: 'atout', subType: 'arme', desc: 'Qualité de la fixture.' } as const;
 const defaut = { ...arme, polarite: 'defaut' } as const;

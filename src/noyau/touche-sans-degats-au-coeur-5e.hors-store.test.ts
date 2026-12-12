@@ -23,6 +23,8 @@ import { scatter } from '../engine/scatter';
 import { sceneMetresPerTile } from '../geometry/grid';
 import type { CascadeStep } from './pendings';
 import { elanDe, poserLElan } from '../engine/elan';
+import { effectiveArmourAt } from '../engine/characteristics';
+import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
@@ -395,15 +397,28 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       });
     });
 
-    it('prête les PA de son bouclier à un allié adjacent sans bouclier jusqu’à la fin du Round, une fois par Round', () => {
+    it.each(['tenu', 'sanglé'] as const)('prête les PA du bouclier %s aux seules localisations couvertes, une fois par Round', (port) => {
       const A = allieAdjacent();
       const { H: [H] } = porteBouclier(DUEL_5E, 1, [herosDeLElan(), A]);
       placerLAllie(H, A);
+      if (port === 'sanglé') {
+        const porteur = vif(H);
+        porteur.items = [...(porteur.items ?? []), {
+          uid: 'bouclier-sangle', kind: 'melee', label: BOUCLIER.label, shield: true, equipped: true, enc: 2,
+          qualities: BOUCLIER.qualities, damage: BOUCLIER.damage,
+        }];
+        recomputeLoadout(porteur, DUEL_5E);
+      }
+      const pa = () => LOCALISATIONS_DE_COUP.map((loc) => effectiveArmourAt(vif(A), loc, DUEL_5E));
+      const avant = pa();
       const o = offre(H, 'protection-du-bouclier');
       expect(o?.porteurId, 'l’allié adjacent sans bouclier').toBe(A.id);
       const { verbe, args } = o!.geste!;
       (banc.getState()[verbe] as (...a: unknown[]) => void)(...args);
-      expect(vif(A).activeEffects?.map((e) => [e.apAll, e.source]), 'les PA du bouclier, au nom du Talent').toEqual([[2, { kind: 'talent', id: SHIELDSMAN_FX }]]);
+      const couverture = port === 'tenu' ? { apAll: 2 } : { apAt: { tete: 2, corps: 2, brasG: 2 } };
+      expect(vif(A).activeEffects).toMatchObject([{ ...couverture, source: { kind: 'talent', id: SHIELDSMAN_FX } }]);
+      expect(pa().map((n, i) => n - avant[i])).toEqual(LOCALISATIONS_DE_COUP.map((loc) =>
+        port === 'tenu' || ['tete', 'corps', 'brasG'].includes(loc) ? 2 : 0));
       expect([elanDe(vif(H)), vif(H).usedShieldReactionRound]).toEqual([0, true]);
       poserLElan(vif(H), 1);
       expect(offre(H, 'protection-du-bouclier')?.gate).toEqual({ ok: false, reason: t('defense.refus.bouclierUtilise') });
@@ -411,6 +426,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const round = banc.getState().battle!.round;
       while (banc.getState().battle!.round === round) advanceTurn(banc.getState, banc.setState);
       expect([vif(A).activeEffects ?? [], vif(H).usedShieldReactionRound]).toEqual([[], false]);
+      expect(pa()).toEqual(avant);
     });
 
     it('l’allié adjacent qui tient un bouclier ne reçoit pas la protection', () => {

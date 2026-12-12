@@ -406,11 +406,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** L'actif a le Momentum, et des alliés du rang à qui le donner (`alliesDuRang`). CRB 021 l.228 */
   'rang-a-transmettre': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 && alliesDuRang(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)).length ? ok : no(t('agate.noRank'))),
   /** La réaction de Porte-Bouclier qui prête les PA du bouclier, bouclier en main. CRB 021 l.592 */
-  'porte-bouclier-du-crb': (ctx) => (reactionDeBouclierPortee(ctx.active, bouclierUtilisable(ctx.active), 'porteBouclierPreteSesPa', catalogueDu(ctx)) ? ok : no(t('agate.noShieldsman'))),
+  'porte-bouclier-du-crb': (ctx) => (reactionDeBouclierPortee(ctx.active, bouclierUtilisable(ctx.active, catalogueDu(ctx)), 'porteBouclierPreteSesPa', catalogueDu(ctx)) ? ok : no(t('agate.noShieldsman'))),
   /** La réaction de ce Round libre et payable. CRB 021 l.592 */
   'reaction-de-bouclier-disponible': (ctx) => {
     if (ctx.active.usedShieldReactionRound) return no(t('defense.refus.bouclierUtilise'));
-    return prixDeLaReaction(spendableAdvantage(ctx.battle, ctx.active), ctx.active, bouclierUtilisable(ctx.active), 'porteBouclierPreteSesPa', catalogueDu(ctx)) !== null ? ok : no(t('agate.noMomentum'));
+    return prixDeLaReaction(spendableAdvantage(ctx.battle, ctx.active), ctx.active, bouclierUtilisable(ctx.active, catalogueDu(ctx)), 'porteBouclierPreteSesPa', catalogueDu(ctx)) !== null ? ok : no(t('agate.noMomentum'));
   },
 };
 

@@ -617,6 +617,13 @@ export const genreDeDeuxJetsSchema = z.enum(['mutation']);
 export const modeDeToucheSchema = enumNomme({ repousse: 'Repousser', battement: 'Battement', desarmement: 'Désarmement' });
 export type ModeDeTouche = z.infer<typeof modeDeToucheSchema>;
 
+/** CRB 087 l.38 */
+export const sangleDeBouclierSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  groupe: ref('weaponGroup', undefined, 'melee'),
+  targe: ref('apparence', undefined, RACINE_D_APPARENCE),
+}), { groupe: { label: 'Groupe maniable à deux mains' }, targe: { label: 'Forme permettant une arme d’Enc 0 en main secondaire' } }),
+{ raison: 'les contraintes de maniement propres au port sanglé de la qualité Bouclier', ticket: 6163 });
+
 /** Le Distraire d'un Talent : les Compétences que le porteur teste, au choix, celle que la cible lui oppose et la portée
  *  en mètres (sans portée : toute la mêlée) ; ce que le Distraire gagné fait se déclare en `effects` (`onDistraction`).
  *  LDB 10 l.364 ; CRB 021 l.199 */
