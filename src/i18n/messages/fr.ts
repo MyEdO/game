@@ -4859,6 +4859,7 @@ export const fr = {
   'agate.notEngaged': 'pas Engagé',
   'agate.movementStarted': 'Mouvement déjà entamé ce tour',
   'agate.cannotMove': 'hors d’état de se mouvoir',
+  'agate.montureEmportee': 'sa monture l’emporte dans sa fuite : {name} ne la mène pas',
   'agate.noMoveToUndo': 'aucun déplacement à annuler',
   'agate.hullHasNoBody': 'une coque n’a pas de corps : geste de fantassin',
   'agate.frenzyOnly': 'Frénésie : seuls la Capacité de Combat et l’Athlétisme',

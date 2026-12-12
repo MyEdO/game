@@ -75,7 +75,7 @@ describe('l’allure d’un déplacement, nommée par le site qui résout son ac
   it('le recul d’une arme Perturbante : `repousse`, de la case quittée à celle du recul (LDB 62 l.272-274)', () => {
     const { E } = setup();
     const depart = { ...E.pos! };
-    poserLeRecul(banc.getState().scene!, E, { x: depart.x + 1, y: depart.y });
+    poserLeRecul(banc.getState().battle!, banc.getState().scene!, E, { x: depart.x + 1, y: depart.y });
     expect(deplacements).toEqual([{ id: E.id, path: [depart, { x: depart.x + 1, y: depart.y }], allure: 'repousse' }]);
   });
 });
