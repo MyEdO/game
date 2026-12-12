@@ -1666,6 +1666,7 @@ export const fr = {
   'coop.hote.composer': 'Composer le groupe →',
   // Entre deux aventures (`interludeEnVue`, `src/hote/ecran.ts`).
   'interlude.sansCible': 'Rien à viser pour cette Activité.',
+  'ecran.repit.cloture': 'Si vous clôturez l’interlude maintenant, le groupe perdra {montant} de ses bourses.',
   'ecran.repit.semaines': '{semaines} semaine{s} de répit',
   'ecran.repit.regional': 'Événement régional : {evenement}',
   'ecran.repit.restantes': 'Activités : {restantes} / {recues}',

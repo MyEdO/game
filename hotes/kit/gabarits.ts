@@ -6,7 +6,7 @@
  * seul interprète ; le geste qui avance, propre à l'écran que le projet monte, lui est passé à part.
  * MyEdO/game#5236, MyEdO/game#5742
  */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { ZonesDeLEditeur } from '../../src/hote/editeur';
 import type { Bouton, Choix, Element, Entite } from '../../src/hote/elements';
 import type { ZonesDuRecit } from '../../src/hote/recit';
@@ -17,13 +17,14 @@ import { inspecteurDEdition } from './inspecteurDEdition';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, rondDeFin } from './ecran';
 import { bouton, carteDeLEntite, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from './elements';
 import { actionDeCoin, cadre, esc, picto, plaque } from './kit';
+import { LIEU, lieu, type ChoixDuLieu } from './lieu';
 import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
 import { listeAChoisir } from './saisies';
 import { glose, releve, rubrique } from './textes';
 
 /** Les zones que les gabarits nomment, de chaque projection de l'hôte. */
-type Zones = ZonesDeLEcran & ZonesDuSalon & ZonesDuRecit & ZonesDeLEditeur;
+type Zones = ZonesDeLEcran & ZonesDeLaSuite & ZonesDuSalon & ZonesDuRecit & ZonesDeLEditeur;
 /** Une zone que nomme un gabarit. */
 type Zone = keyof Zones;
 
@@ -53,6 +54,7 @@ export interface Gabarit {
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 export const GABARITS = {
+  lieu: LIEU,
   gestion: {
     titre: { icone: 'repos/chope', zone: 'groupe.titre' },
     cadres: [
@@ -204,10 +206,11 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
  *  `o.geste`, le geste local qui fait avancer l'écran et dont le projet écoute
  *  le clic, en action de coin (`actionDeCoin`) ; la croix si l'appelant a de quoi fermer l'écran (`o.fermer`). */
 export function monterLeGabarit<N extends keyof Gabarits>(
-  nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o: { geste?: GesteDePage; fermer?: true; plan?: PlanDEdition } = {},
+  nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o: { geste?: GesteDePage; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string } = {},
 ): string {
   const g: Gabarit = GABARITS[nom];
   const lues: Partial<Zones> = zones;
+  if (nom === 'lieu') return lieu(lues, d, o.selection, o.avis);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];

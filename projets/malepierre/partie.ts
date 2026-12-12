@@ -61,7 +61,16 @@ export function reprendre(stockage: Stockage | null): PartieDeLHote | null {
  *  d'abord du refus de son jeu (`refusDuJeu`) ; le projet n'a pas de roster. */
 export function ecranDe(o: PartieDeLHote, panneau: PanneauDeLHote): ZonesDeLEcran {
   const etat = o.partie.etat();
-  const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(etat), panneau, null, []);
+  const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
+  const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetre, panneau, null, []);
+  // Pendant l’interlude, le socle donne accès aux fiches, sans recrutement ni renvoi. Un panneau le recouvre.
+  if (etat.interlude) {
+    zones['exploration.gestes'] = [];
+    zones['groupe.gestes'] = [];
+    zones['groupe.heros'] = fenetre?.disposition === 'interlude'
+      ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter((e) => e.type !== 'bouton' || 'fiche' in e.jeu) }))
+      : [];
+  }
   return refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e));
 }
 

@@ -29,7 +29,7 @@ const atelier = [...cadres, ...edition, '../pions/plateaux/plateaux.css', 'theme
 const THEMES = {
   edition: [...cadres, ...edition],
   campagne: [...cadres, '../pions/pageDeCampagne.css'],
-  gestion: [...cadres, 'themes/gestion.css'],
+  gestion: [...cadres, 'lieu.css', 'themes/gestion.css'],
   atelier,
   'atelier-classique': [...atelier, 'themes/atelier/classique.css'],
   aventure: [page, pions, 'themes/aventure/base.css', 'ecran.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',

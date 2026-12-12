@@ -21,6 +21,7 @@ import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
 import {
   creationDuSiege,
+  fenetreDuJeu,
   formatMoney,
   gesteDuRepos,
   membresDeLaCompagnieDuGroupe,
@@ -90,6 +91,12 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
 
   const rendre = (): void => {
     const etat = o.partie.etat();
+    if (etat.interlude) {
+      const zones = { ...ecranDe(o, panneau), 'journal.lignes': lignes };
+      return afficher(panneau === null && fenetreDuJeu(etat)?.cle === 'interlude'
+        ? { type: 'lieu', zones, refus }
+        : { type: 'panneau', zones, refus });
+    }
     const membres = membresDeLaCompagnieDuGroupe(etat);
     const aucun = !membres.some((h) => !h.dead);
     const repos = gesteDuRepos(etat);

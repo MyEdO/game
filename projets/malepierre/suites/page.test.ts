@@ -45,10 +45,11 @@ function page(stockage: Stockage) {
   const onglet = (k: string) => cliquer($(`[data-a="onglet"][data-k="${k}"]`));
   /** Les éléments rendus qui jouent un jeu que vérifie `quoi`. */
   const jouant = (quoi: (jeu: Jeu) => boolean) => [...racine.querySelectorAll<HTMLElement>('.vue [data-jeu]')].filter((e) => quoi(JSON.parse(e.dataset.jeu!) as Jeu));
-  /** Les fenêtres menées par leur plaque armée jusqu'à ce qu'aucune ne tienne la main. */
-  const mener = () => {
+  /** Les fenêtres menées par leur plaque armée ou le geste de fin du lieu, jusqu'au geste attendu ou à la sortie. */
+  const mener = (jusqua?: string) => {
     for (let n = 0; n < 40; n++) {
-      const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee');
+      if (jusqua && $(jusqua)) return;
+      const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee, .vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-jeu]');
       if (!armee) return;
       cliquer(armee);
     }
@@ -201,11 +202,64 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(p.gardee().interlude, 'l’interlude ouvert').not.toBeNull();
     p.mener();
     expect(p.gardee().interlude, 'l’interlude clos').toBeNull();
+    expect(p.$('.vue [data-a="onglet"]'), 'la partie rend ses onglets').not.toBeNull();
     const interlude = lignes().slice(deja);
     expect(interlude.length, 'l’interlude écrit au journal').toBeGreaterThan(0);
     expect(interlude.filter((l) => adverses.some((n) => l.includes(n))), 'aucun adverse au journal de l’interlude').toEqual([]);
     expect(etat.compagnies.flatMap((c) => c.reserve).map((m) => m.heros.label), 'aucun adverse gardé').toEqual([]);
     // #2349 : 52 à 54 s en file à main le 2026-12-07, 61 s avec l'Activité Récolter de #5491 (44 et 46 s au poste).
+  }, 60_000);
+
+  it('l’interlude tient seul le lieu, reprend l’Activité du chef et rend la main à la partie à la clôture (#5742)', () => {
+    const stockage = stockageDUneBande(12, 5);
+    const p = page(stockage);
+    const chef = p.gardee().party[0]!.id;
+    const valider = '.vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-id="fenetreValider@interlude"]';
+    const revenus = (q: ReturnType<typeof page>) => q.jouant((j) => 'type' in j && j.type === 'fenetreChoisir'
+      && j.args[0] === 'interlude' && j.args[1] === 'activite' && j.args[2] === 'revenus-5e' && j.args[3] === chef)[0];
+    const fin = (q: ReturnType<typeof page>, libelle: string) => {
+      expect(q.$('.vue [data-a="onglet"]')).toBeNull();
+      expect([q.$('.tete')!.childElementCount, q.$(':scope > .cadence')!.childElementCount]).toEqual([0, 0]);
+      const geste = q.$(valider);
+      expect(geste?.textContent).toContain(libelle);
+      expect(q.jouant((j) => 'type' in j && j.type === 'fenetreValider' && j.args[0] === 'interlude')).toContain(geste);
+      return geste;
+    };
+    p.geste('bourg');
+    p.geste('interlude');
+    expect(p.$('.vue [data-a="onglet"]'), 'aucun onglet pendant les jets').toBeNull();
+    p.mener(valider);
+    expect(p.gardee().interlude?.phase).toBe('achats');
+    expect(revenus(p)).toBeUndefined();
+    p.cliquer(p.$('.vue .ecran-plein.lieu [data-id^="repit/achats/"]'));
+    expect(p.gardee().merchant).not.toBeNull();
+    expect(p.$('.vue [data-a="onglet"], .vue .ecran-plein.lieu, .vue [data-id="creation"]'), 'l’échoppe seule tient la main').toBeNull();
+    p.cliquer(p.jouant((j) => 'type' in j && j.type === 'fenetreFermer' && j.args[0] === 'marchand')[0] ?? null);
+    p.cliquer(fin(p, 'Passer aux Activités'));
+    expect(p.gardee().interlude?.phase).toBe('activities');
+    expect(p.$('.vue [data-primitive="planDeVille"]')).not.toBeNull();
+    expect(p.$('.vue .perte')?.textContent).toContain('perdra');
+    const second = p.gardee().party[1]!.id;
+    p.cliquer(p.$(`.vue .carte[data-membre-du-lieu="repit/${second}"]`));
+    expect(revenus(p)).toBeUndefined();
+    p.cliquer(p.$('.vue [data-service="banque"]'));
+    expect(p.$(`.vue [data-id="depot/${second}"]`)).not.toBeNull();
+    p.cliquer(p.$(`.vue [data-id="fiche/${second}"]`));
+    expect(p.$('.vue .ecran-plein.lieu')).toBeNull();
+    p.cliquer(p.$('.vue [data-zone="fiche.gestes"] [data-id="fermer"]'));
+    expect(p.$(`.vue [data-id="depot/${second}"]`)).not.toBeNull();
+    p.cliquer(p.$(`.vue .habitant[data-membre-du-lieu="repit/${chef}"]`));
+    p.cliquer(p.$('.vue [data-service="activites"]'));
+    p.cliquer(revenus(p) ?? null);
+    const reprise = page(stockage);
+    expect(reprise.gardee().interlude?.perHero[chef]?.composition?.activite).toBe('revenus-5e');
+    expect(revenus(reprise)?.getAttribute('aria-pressed')).toBe('true');
+    reprise.cliquer(fin(reprise, 'Clore l’interlude'));
+    expect(reprise.gardee().interlude).toBeNull();
+    expect(reprise.$('.vue .ecran-plein.lieu')).toBeNull();
+    expect(reprise.$('.tete [data-geste="interlude"]')).not.toBeNull();
+    reprise.onglet('bande');
+    expect(reprise.$(`.membre[data-id="${chef}"]`)).not.toBeNull();
   }, 60_000);
 
   it('la page rouvre la bande que le stockage garde ; chaque geste joué la garde, la page rouverte égale à celle qu’on a quittée', () => {

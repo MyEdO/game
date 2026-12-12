@@ -1,7 +1,7 @@
 /** La page de gestion d'une compagnie, son panneau, ses onglets et la place du combat. MyEdO/game#5236 */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Jeu } from '../../src/hote/elements';
-import { CADRES, place } from '../kit/ecran';
+import { ajusterLaScene, CADRES, place } from '../kit/ecran';
 import { bouton, brancherLesElements, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc, onglets } from '../kit/kit';
@@ -16,6 +16,7 @@ type ZonesDuPanneau = Parameters<typeof dessinerLesZones>[0];
 
 type Vue = { refus: string | null } & (
   | { type: 'gestion'; zones: ZonesDeLEcran; geste: GesteDePage }
+  | { type: 'lieu'; zones: ZonesDuPanneau }
   | { type: 'panneau'; zones: ZonesDuPanneau }
   | {
     type: 'onglets';
@@ -36,18 +37,40 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
   const vue = racine.querySelector<HTMLElement>('.vue')!;
   const combat = racine.querySelector<HTMLElement>('.combat')!;
 
+  let lieu: Extract<Vue, { type: 'lieu' }> | undefined;
+  let selection: { membre?: string; service?: string } = {};
+  const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
+  vue.addEventListener('click', (ev) => {
+    if (!lieu || combatOuvert()) return;
+    const cible = (ev.target as Element).closest<HTMLElement>('[data-membre-du-lieu], [data-service]');
+    if (!cible) return;
+    const { membreDuLieu, service } = cible.dataset;
+    if (membreDuLieu) selection.membre = membreDuLieu;
+    if (service) selection.service = service;
+    afficher(lieu);
+  });
+
   const afficher = (v: Vue): void => {
+    taille?.disconnect();
+    lieu = v.type === 'lieu' ? v : undefined;
+    if (v.type === 'onglets' || v.type === 'gestion') selection = {};
     const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
     const message = avis ? `<div class="refus">${avis}</div>` : '';
     if (v.type !== 'onglets') {
       tete.replaceChildren();
       cadence.replaceChildren();
+      if (v.type === 'lieu') {
+        vue.innerHTML = monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection, avis });
+        taille?.observe(vue.querySelector('.ecran-plein')!);
+        return poserLaVue(vue, 720);
+      }
       if (v.type === 'panneau') {
         vue.innerHTML = message + dessinerLesZones(v.zones, dessins);
         return poserLaVue(vue);
       }
       vue.innerHTML = monterLeGabarit('gestion', { ...v.zones, 'salon.sieges': [] }, dessins, { geste: v.geste });
       if (avis) vue.querySelector('.scene-fixe')!.insertAdjacentHTML('beforeend', `<div class="place-cadre refus" ${place(CADRES.avis)}>${avis}</div>`);
+      taille?.observe(vue.querySelector('.ecran-plein')!);
       return poserLaVue(vue, 720);
     }
     const ouvrir = bouton(v.ouvrir, dessins, 'petite');

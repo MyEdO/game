@@ -18,7 +18,7 @@ import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engin
 import { echoppesDInterlude, interludeCatalog, type BankDeposit } from './interludeFlow';
 import { refusDePrepaDeBataille } from './massBattleFlow';
 import {
-  devisDeDepot, evenementDuJet, inventionPlanifiee, prixDeLaCommande, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait,
+  devisDeCloture, devisDeDepot, evenementDuJet, inventionPlanifiee, prixDeLaCommande, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait,
 } from './verdictsDInterlude';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
@@ -66,10 +66,11 @@ export interface HerosDInterlude {
 }
 
 /** L'interlude ouvert : sa durée en semaines, l'événement régional (`null` sans table régionale ou tant que son dé n'est
- *  pas tombé), les échoppes du lieu à la phase des achats, ses héros, ses dépôts en banque. */
+ *  pas tombé), les échoppes du lieu à la phase des achats, ses héros, ses dépôts en banque et ce qui serait
+ *  gaspillé à la clôture (`null` hors des Activités ou sans perte). LDB 23 l.15 */
 export interface InterludeEnVue {
   semaines: number; regional: { id: string; nom: string } | null;
-  achats: (GesteDInterlude & { id: string })[] | null; heros: HerosDInterlude[]; depots: DepotEnVue[];
+  achats: (GesteDInterlude & { id: string })[] | null; heros: HerosDInterlude[]; depots: DepotEnVue[]; gaspille: Money | null;
 }
 
 type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
@@ -176,8 +177,10 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
   const itl = s.interlude;
   if (!itl || fenetreDuJeu(s)?.cle !== 'interlude') return null;
   const cat = catalogueDu(s);
+  const gaspille = itl.phase === 'activities' ? devisDeCloture(s)?.gaspille : null;
   return {
     semaines: itl.weeks,
+    gaspille: gaspille ? fromBrass(gaspille) : null,
     regional: itl.regional?.roll == null ? null : evenementDe(itl.regional.tableId, itl.regional.roll, cat),
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
       ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,

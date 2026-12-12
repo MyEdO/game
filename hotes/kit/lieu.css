@@ -1,0 +1,41 @@
+/* L'interlude au bourg, les enseignes du plan et les membres de la compagnie. MyEdO/game#5742 */
+.interlude .ecran-plein.lieu { pointer-events: auto; background: radial-gradient(ellipse at center, var(--chene-nuit), #090705); }
+.interlude .ville .fond { position: relative; flex: 1; padding: 0; }
+.interlude .ville svg[data-primitive="planDeVille"] { position: absolute; inset: 0; width: 100%; height: 100%; }
+.interlude .enseigne {
+  position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 4px; font: inherit; font-weight: bold; color: var(--ivoire); border: 2px solid var(--chene-nuit);
+  box-shadow: inset 0 0 0 1px var(--filet-or-vif), 1px 5px 9px #28160c99; cursor: pointer;
+}
+.interlude .enseigne::after { content: ''; position: absolute; top: 100%; left: 50%; width: 5px; height: 10px; background: var(--chene-nuit); border-radius: 0 0 4px 4px; }
+.interlude .enseigne:is(:hover, [aria-pressed=true]) { border-color: var(--laiton); color: var(--laiton); }
+.interlude :is(.visiteur, .habitant) { display: flex; align-items: center; gap: 8px; padding: 2px; }
+.interlude :is(.visiteur, .habitant) .portrait { flex: none; width: 30px; height: 38px; }
+.interlude :is(.visiteur, .habitant) > span { flex: 1; line-height: 1.15; }
+.interlude small { display: block; font-size: 13px; }
+.interlude .habitant { background: transparent; color: inherit; font: inherit; cursor: pointer; border: 1px solid transparent; text-align: left; }
+.interlude .habitant:is(:hover, [aria-pressed=true]) { border-color: var(--filet-or-vif); background: #e6b96818; }
+.interlude .habitant strong { color: var(--or); font-size: 13px; }
+.interlude :is(.services,.habitants) > .fond > * { flex: none; }
+.interlude .services > .fond { gap: 8px; }
+.interlude .services .defile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+.interlude .services summary { cursor: pointer; color: var(--or); padding: 10px; border: 1px solid var(--filet-or-vif); }
+.interlude .services summary span { color: var(--ivoire); font-size: 18px; }
+.interlude .services [data-id="pratiquer"] { margin-top: auto; }
+.interlude .services .plaque { height: auto; min-width: 0; max-width: 100%; }
+.interlude .services .plaque > div { white-space: normal; min-height: 24px; padding: 3px 6px; }
+.interlude .nouvelles { display: block; font-size: 14px; overflow: auto; }
+.interlude .perte { display: flex; align-items: center; gap: 10px; font-style: italic; margin-bottom: 5px; }
+.interlude .perte > :first-child { flex: none; }
+.interlude .habitants > .fond > b { font-size: 21px; }
+.interlude .enseigne[aria-pressed=true] { color: var(--or-eclat); }
+@media (max-width: 899px) {
+  .interlude .scene-fixe { display: flex; flex-direction: column; }
+  .interlude .ville { height: 280px !important; }
+  .interlude .enseigne { font-size: 13px; }
+  .interlude .services > .fond { max-height: 340px; }
+  .interlude .retour { position: static; margin: 0 16px; }
+  .interlude [data-zone="fenetre.gestes"] { order: 1; }
+  .interlude .de-titre .n { font-size: clamp(18px, 6vw, 26px); }
+  .interlude .coins-de-l-ecran { position: static; height: auto !important; margin: 0 16px 12px; }
+}

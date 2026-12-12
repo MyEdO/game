@@ -13,5 +13,6 @@ export * from '../../../../kit/planche';
 export * from '../../../../kit/saisies';
 export * from '../../../../kit/survols';
 export * from '../../../../kit/textes';
+export { planDeVille } from '../../../../kit/ville';
 export { ICON_DEFS } from '../../../../../src/noyau';
 export { avecSigne } from '../../../../../src/lib/avecSigne';
