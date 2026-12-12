@@ -2,7 +2,9 @@
  * Le panorama du hameau de Grisefosse, en SVG : la nuit sur le Reikland, les toits pris par la lune, les fenêtres qui
  * luisent. Chaque bâtiment se dessine à son palier : en ruine, puis relevé, de plus en plus éclairé et pavoisé.
  */
-import { enRuine, type IdEtablissement } from './jeu';
+import { esc } from '../kit/kit';
+
+type IdEtablissement = 'hospice' | 'relais' | 'forge' | 'salle' | 'cartographe';
 
 export const LARGEUR = 1800;
 export const HAUTEUR = 720;
@@ -146,8 +148,8 @@ function cartographe(n: number): string {
   return s;
 }
 
-/** La scène entière, bâtiments à leur palier. Chaque bâtiment est un groupe `data-batiment` cliquable. */
-export function sceneDuHameau(paliers: Record<IdEtablissement, number>): string {
+/** La scène entière, bâtiments à leur palier. Chaque bâtiment porte son geste. */
+export function sceneDuHameau(nom: string, paliers: Record<IdEtablissement, number>, enRuine: (id: IdEtablissement) => boolean): string {
   const al = alea(17);
   let ciel = '';
   for (let k = 0; k < 170; k++) { const x = al() * LARGEUR, y = al() * 300, t = al(); ciel += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.4 + t * t * 1.5).toFixed(2)}" fill="#f4ead2" opacity="${((0.2 + al() * 0.7) * (1 - y / 360)).toFixed(2)}"/>`; }
@@ -163,8 +165,8 @@ export function sceneDuHameau(paliers: Record<IdEtablissement, number>): string 
   }
   let herbes = '';
   for (let k = 0; k < 170; k++) { const x = al() * LARGEUR, y = 614 + al() * 100; herbes += `M${x.toFixed(0)},${y.toFixed(0)}q2,-${(5 + al() * 8).toFixed(0)} 4,0`; }
-  const bat = (id: IdEtablissement, dessin: string) => `<g class="bat${enRuine(paliers, id) ? ' ruine' : ''}" data-a="batiment" data-id="${id}">${dessin}</g>`;
-  return `<svg class="scene" viewBox="0 0 ${LARGEUR} ${HAUTEUR}" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Le hameau de Grisefosse">
+  const bat = (id: IdEtablissement, dessin: string) => `<g class="bat${enRuine(id) ? ' ruine' : ''}" data-a="batiment" data-id="${id}">${dessin}</g>`;
+  return `<svg class="scene" viewBox="0 0 ${LARGEUR} ${HAUTEUR}" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${esc(nom)}">
   <defs>
     <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0b1e"/><stop offset=".38" stop-color="#231a40"/><stop offset=".62" stop-color="#553a62"/><stop offset=".78" stop-color="#a8604e"/><stop offset=".86" stop-color="#e3a25c"/></linearGradient>
     <linearGradient id="sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241b2c"/><stop offset=".4" stop-color="#130d19"/><stop offset="1" stop-color="#060408"/></linearGradient>

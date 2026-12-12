@@ -1,9 +1,4 @@
-/**
- * Les pièces communes de l'interface, montées sur le kit (`hotes/kit`) : la vie, les États, les séquelles, le
- * portrait d'un héros, sa carte, son rang, les cases d'objet du sac, et le geste d'achat,
- * seule forme d'un prix : une plaque « verbe · prix », fermée avec sa raison au survol. Chaque chose porte son aperçu au
- * survol (`apercuDe`) : son nom, sa nature, le texte du livre.
- */
+/** La compagnie de Grisefosse projetée vers les pièces d'aventure. MyEdO/game#5236 */
 import * as J from '../jeu';
 import {
   articleDuCatalogue,
@@ -28,19 +23,19 @@ import {
 } from '../noyau';
 import { buste } from '../../../../hotes/pions/figures';
 import { sequellesDe } from '../../../../hotes/pions/bande';
-import { mesureDesBlessures } from '../../../../hotes/kit/fiche';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
 import { dessinDeLIcone } from '../../../../src/hote/icones';
-import { ligneDuMembre, marquesDuMembre, portraitMarque, sejourDuMembre, signeDeVoie } from '../../../../hotes/pions/marquesDuMembre';
-import { caseObjet, esc, jauge, picto, plaque, portrait, type Apercu, type DessinDIcone } from '../../../../hotes/kit/kit';
-import { carte, rang } from '../../../../hotes/kit/figures';
-import { glose, ligne } from '../../../../hotes/kit/textes';
+import { ligneDuMembre, marquesDuMembre, signeDeVoie } from '../../../../hotes/pions/marquesDuMembre';
+import {
+  carteDuMembre, chargeDuMembre, dureeDuSejour, enteteDuMembre, offreDAchat, portraitDuMembre,
+  rangDuMembre, sacDuMembre, vieDuMembre, type ApercuDAventure as Apercu,
+} from '../../../../hotes/pions/piecesDAventure';
 
 // ─── Le héros ───────────────────────────────────────────────────────────────────────────────────────────────
 
 type Porteur = Pick<J.Heros, 'c'>;
 /** Le dessin d'une icône du catalogue (`dessinDeLIcone`), que les pièces du kit reçoivent, son id lu au registre. */
-export const icone: (id: IconId) => DessinDIcone = dessinDeLIcone;
+export const icone: (id: IconId) => ReturnType<typeof dessinDeLIcone> = dessinDeLIcone;
 /** Le portrait d'un héros : le buste de sa figurine. */
 export const busteDuHeros = (h: Porteur) => buste(apparenceDuCombattant(h.c), 'heros');
 
@@ -60,12 +55,9 @@ export function carriereDe(h: Porteur): string {
 }
 /** Le portrait d'un héros, le signe de sa voie à son coin ; `nomme` : le nom de la voie à côté du signe. */
 export function portraitDeHeros(h: Porteur, taille: 'petit' | 'moyen' | 'grand' | 'affiche', nomme = false): string {
-  const v = voieLisible(h);
-  return portrait(busteDuHeros(h), 'heros', { taille, voie: v?.signe ? { signe: v.signe, nom: nomme ? v.nom : undefined } : undefined });
+  return portraitDuMembre(busteDuHeros(h), taille, voieLisible(h), nomme);
 }
-/** Une mesure du kit (`ligne`, variante `mesure`) : son libellé, sa valeur « x / y » et, collée dessous, sa jauge. */
-const mesure = (libelle: string, valeur: string, dessous: string) => ligne({ libelle, valeur, variante: 'mesure', format: 'nombre', dessous });
-export const ligneDeVie = (c: Combatant) => mesureDesBlessures(Math.max(0, c.wounds.current), c.wounds.max);
+export const ligneDeVie = (c: Combatant) => vieDuMembre(c.wounds);
 /** Ce qui fait porter un État au héros, tel que le noyau le dit (`causesDEtat`) ; son silence est dit. */
 export const causeDEtat = (c: Combatant, e: Combatant['conditions'][number]): string => causesDEtat(c, e).join(' ') || 'Cause non précisée.';
 export const etats = (c: Combatant) => marquesDuMembre('etat', c.conditions.map((e) => {
@@ -75,7 +67,7 @@ export const etats = (c: Combatant) => marquesDuMembre('etat', c.conditions.map(
 
 /** Le séjour d'un héros, à la place de sa vie : son bâtiment, les jours qui restent, et la jauge du séjour écoulé. */
 export const sejourDe = ({ ou, reste, total }: J.Sejour) =>
-  mesure(J.LIEUX_DE_SEJOUR[ou].nom, `${reste} j`, jauge(1 - reste / Math.max(reste, total), { teinte: 'or', taille: 'forte' }));
+  dureeDuSejour(J.LIEUX_DE_SEJOUR[ou].nom, reste, total);
 
 /** La ligne d'état d'une carte de héros : sa visée, ses États, son retour de séjour, hors de combat, ses séquelles ou ses
  *  maladies, sinon ses PX et son Destin. */
@@ -110,11 +102,11 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
     nom: c.label, nature: [carriereDe(h), r?.nom, h.espece].filter(Boolean).join(' · '),
     texte: [J.deviseDe(h.c.career), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${texteDeLEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
   };
-  return carte({
-    nom: esc(c.label), sous: `${r ? picto(icone(r.icone), 12) : ''}${esc(nomDeCarriere(h.c))}`, attrs: `data-a="${geste}" data-id="${c.id}"${o.cle === undefined ? '' : ` data-k="${o.cle}"`}`,
-    portrait: portraitMarque(portraitDeHeros(h, 'grand', true), s ? icone(J.LIEUX_DE_SEJOUR[s.ou].icone) : undefined, o.progresse),
-    corps: `${s ? sejourDe(s) : ligneDeVie(c)}${ligneDEtat(h, o.visee, !!o.meilleur)}`,
-    fermee: !!o.refus, titre: o.refus ? esc(o.refus) : '', apercu: identite, choisie: choisi, hors: !s && !J.valide(h), retrait: !!s,
+  return carteDuMembre({
+    id: c.id, identite, carriere: nomDeCarriere(c), role: r ? icone(r.icone) : undefined,
+    geste, choisi, cle: o.cle, refus: o.refus, progresse: o.progresse,
+    portrait: portraitDeHeros(h, 'grand', true), sejour: s ? icone(J.LIEUX_DE_SEJOUR[s.ou].icone) : undefined,
+    mesure: s ? sejourDe(s) : ligneDeVie(c), etat: ligneDEtat(h, o.visee, !!o.meilleur), hors: !s && !J.valide(h),
   });
 }
 
@@ -123,23 +115,26 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
 export function herosEnTete(h: J.Heros, taille: 'grand' | 'affiche' = 'grand', mesure = ligneDeVie(h.c)): string {
   const role = J.roleDe(h.c.career);
   const r = role && J.ROLES[role];
-  return rang({ portrait: portraitDeHeros(h, taille), nom: esc(h.c.label), gothique: 'moyen', sous: `${r ? `${picto(icone(r.icone), 13)}${esc(r.nom)} · ` : ''}${esc(carriereDe(h))}`, corps: mesure, classe: J.valide(h) ? '' : 'hors' });
+  return enteteDuMembre({
+    nom: h.c.label, portrait: portraitDeHeros(h, taille), carriere: carriereDe(h), mesure, hors: !J.valide(h),
+    role: r ? { nom: r.nom, icone: icone(r.icone) } : undefined,
+  });
 }
 
 /** Le héros en ligne, là où il est déjà choisi (ses sacs), au rang du kit : portrait, nom, vie et état hors de combat. */
 export const herosEnLigne = (h: J.Heros): string =>
-  rang({ portrait: portrait(busteDuHeros(h), 'heros', { taille: 'petit' }), nom: esc(h.c.label), gothique: 'petit', corps: jauge(Math.max(0, h.c.wounds.current) / Math.max(1, h.c.wounds.max)), classe: J.valide(h) ? '' : 'hors' });
+  rangDuMembre(busteDuHeros(h), h.c.label, { vie: h.c.wounds, hors: !J.valide(h) });
 
 /** Ceux qui séjournent à l'hospice : chacun à son rang, ses jours restants et la jauge de son séjour ; un clic ouvre sa
  *  fiche. */
 export const sejours = (e: J.PartieDuRoguelite): string => e.roster.flatMap((h) => (h.sejour ? [
-  sejourDuMembre(h.c.id, rang({ portrait: portrait(busteDuHeros(h), 'heros', { taille: 'petit' }), nom: esc(h.c.label), gothique: 'petit', corps: sejourDe(h.sejour) }))] : [])).join('');
+  rangDuMembre(busteDuHeros(h), h.c.label, { id: h.c.id, sejour: sejourDe(h.sejour) })] : [])).join('');
 
 /** L'encombrement porté face à sa capacité, en mesure, et sa jauge ; au-delà de la capacité, ses pénalités. LDB 61 l.35-40 */
 export function encombrementDe(c: Combatant) {
   const e = encombrement(c);
-  const trop = e.porte > e.capacite;
-  return mesure('Encombrement', `${e.porte} / ${e.capacite}`, `${jauge(Math.min(1, e.porte / Math.max(1, e.capacite)), { teinte: trop ? 'cire' : 'or', taille: 'forte' })}${trop ? glose({ texte: e.immobile ? 'Immobilisé' : `Mouvement −${e.mouvement}, Agilité −${Math.abs(e.agilite)}`, variante: 'avertissement' }) : ''}`);
+  const avertissement = e.porte > e.capacite ? (e.immobile ? 'Immobilisé' : `Mouvement −${e.mouvement}, Agilité −${Math.abs(e.agilite)}`) : undefined;
+  return chargeDuMembre(e.porte, e.capacite, avertissement);
 }
 
 /** Les séquelles en étiquettes : une par nature (×N si plusieurs) et son issue (`sequellesDe`) ; le texte du livre au survol. */
@@ -197,10 +192,10 @@ export const etiquettesDeQualites = (qs: readonly Qualite[]) => marquesDuMembre(
 export const apercuDeProvision = (id: string): Apercu => { const a = articleDuCatalogue(id); return { nom: a.label, nature: 'Provision', texte: a.desc }; };
 
 /** Le sac d'un héros en cases ; `utilisable` : un clic utilise l'objet (en expédition). */
-export const casesDuSac = (e: J.PartieDuRoguelite, h: J.Heros, utilisable: boolean) => J.provisionsPortees(e, h).map((q) => caseObjet({
-  icone: icone(iconeDeProvision(q.id)), nom: q.label, apercu: apercuDeProvision(q.id), compte: q.nombre,
-  ...(utilisable ? { attrs: `data-a="utiliser" data-id="${h.c.id}" data-k="${q.uid}"`, refus: q.refus } : {}),
-})).join('');
+export const casesDuSac = (e: J.PartieDuRoguelite, h: J.Heros, utilisable: boolean) =>
+  sacDuMembre(J.provisionsPortees(e, h).map((q) => ({
+    icone: icone(iconeDeProvision(q.id)), nom: q.label, apercu: apercuDeProvision(q.id), compte: q.nombre, cle: q.uid, refus: q.refus,
+  })), utilisable ? h.c.id : undefined);
 
 /** Un prix en PX (un nombre) ou en monnaie (`formatMoney`), vide s'il est nul. */
 const dit = (prix: number | Money): string => (typeof prix === 'number' ? (prix ? `${prix} PX` : '') : toBrass(prix) ? formatMoney(prix) : '');
@@ -215,6 +210,6 @@ export const ditLePrix = (prix: number | Money): string => dit(prix) || t('prix.
 export function achat(o: ({ prix: number; avoir: number } | { prix: Money; partie: J.PartieDuRoguelite }) & { verbe: string; attrs: string; refus?: string | null; suite?: string; icone?: IconId; taille?: 'petite' | 'moyenne' | 'appel' }) {
   const refus = o.refus ?? ('avoir' in o ? J.refusDuPrix(o.avoir, o.prix) : refusDuMontant(o.partie.etat, o.prix, 'compagnie'));
   const prix = [dit(o.prix), o.suite].filter(Boolean).join(' · ') || t('prix.gratuit');
-  return plaque(`${esc(o.verbe)} · ${esc(prix)}`, o.attrs, { armee: !refus, fermee: !!refus, taille: o.taille ?? 'moyenne', icone: o.icone ? icone(o.icone) : undefined, titre: refus ? esc(refus) : '' });
+  return offreDAchat({ verbe: o.verbe, prix, attrs: o.attrs, refus, taille: o.taille, icone: o.icone ? icone(o.icone) : undefined });
 }
 

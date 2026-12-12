@@ -138,7 +138,7 @@ export const COUCHES = Object.freeze({
     paquetsDOutillage: { 'hotes/godot/asset/evaluateur/': ['three'] },
   },
   roguelite: ligneDeProjet('projets/roguelite', {
-    affichages: ['pions', 'kit'],
+    affichages: ['pions'],
     outillage: {
       'projets/roguelite/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'projets/roguelite/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
@@ -158,7 +158,7 @@ export const COUCHES = Object.freeze({
     outillage: { 'projets/chroniques/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
   'atelier-pnj': ligneDeProjet('projets/atelier-pnj', {
-    affichages: ['pions', 'kit'],
+    affichages: ['pions'],
     outillage: { 'projets/atelier-pnj/construire.mjs': ['scripts/web/construire-une-page.mjs', 'scripts/source/projetLivre.mjs'] },
   }),
   ubersreik: ligneDeProjet('projets/ubersreik', {

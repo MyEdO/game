@@ -6,15 +6,13 @@ import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 import { poserLeNiveau } from '../jeu/hameau.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
 import { poserLesReglesDuRoguelite } from '../noyau';
-import type { Apercu } from '../../../../hotes/kit/kit';
-import { installerLesSurvols } from '../../../../hotes/kit/survols';
-import { texteDuLivre } from '../../../../hotes/pions/bulles';
+import { installerLesBulles, texteDeLApercu } from '../../../../hotes/pions/aventure.testkit';
 import { ecranDuHeros, type Onglet } from './fiche';
 import { ecranDeLExpedition, ecranDuHameau, type ChoixDeSalle } from './lieux';
 import { panneauDeService, type Emplacement, type Service } from './services';
 
 poserLesReglesDuRoguelite();
-beforeAll(() => installerLesSurvols(texteDuLivre));
+beforeAll(installerLesBulles);
 
 /** Une partie où presque tout se ferme : la bourse vide, les établissements au premier palier, le Cartographe et l'hospice
  *  en ruine selon `ruines`, un héros à l'hospice, un autre hors de combat, sans PX. */
@@ -84,8 +82,7 @@ function ditAuSurvol(el: HTMLElement): string {
 function ditAilleurs(hote: HTMLElement): string[] {
   const bulles = [...hote.querySelectorAll<HTMLElement>('[data-bulle]:not(:disabled)')].map((el) => el.dataset.bulle!);
   const apercus = [...hote.querySelectorAll<HTMLElement>('[data-apercu]')].map((el) => {
-    const a = JSON.parse(el.dataset.apercu!) as Apercu;
-    return [a.nom, a.nature, a.texte, a.pied, a.planche?.replace(/<[^>]*>/g, ' ')].join('\n');
+    return texteDeLApercu(el);
   });
   return [hote.textContent ?? '', ...bulles, ...apercus];
 }

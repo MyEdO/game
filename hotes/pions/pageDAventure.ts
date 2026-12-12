@@ -1,11 +1,15 @@
 /** La page d'aventure en plein écran, son panorama, ses messages et les gestes de son carton. MyEdO/game#5236 */
 import { ajusterLaScene } from '../kit/ecran';
 import { texteDuLivre } from './bulles';
-import { combatOuvert, fermerLeCombat } from './ecranDeCombat';
+import { combatOuvert, fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import { DEGRADES_DES_FIGURINES } from './figures';
 import { ajusterLeFond } from './fondDeGroupe';
 import { installerLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { brancherLeSon } from './son';
+
+export function combatDAventure(source: Parameters<typeof ouvrirLeCombat>[1]): void {
+  ouvrirLeCombat(document.getElementById('combat')!, source);
+}
 
 /** Un message temporaire, lu par les aides techniques même quand le jeu tient le focus. */
 export function toast(msg: string | null) {

@@ -689,7 +689,12 @@ const BLOCS_LINT = [
     files: ['projets/**'],
     excludeFiles: ['**/*.test.*', '**/*.testkit.*', ...PILOTES_DE_NAVIGATEUR],
     rules: {
-      'murs/dom-projet': ['error', ...['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'createElement', 'createElementNS', 'cssText'].map((property) => ({
+      'murs/balisage-projet': ['error', ...[
+        'JSXOpeningElement',
+        ...['Literal[value', 'TemplateElement[value.cooked'].map((debut) =>
+          `${debut}=/<(?:a|article|aside|b|br|button|canvas|code|details|dialog|div|em|fieldset|figure|footer|form|h[1-6]|header|i|img|input|label|li|main|nav|ol|option|p|section|select|small|span|strong|style|summary|svg|table|tbody|td|textarea|th|thead|tr|ul)\\b|\\b(?:data-a|style|class)\\s*=/i]`),
+      ].map((selector) => ({ selector, message: 'Déclarer la vue et ses gestes. Le kit et l’hôte fournissent le balisage (#5236).' }))],
+      'murs/dom-projet': ['error', ...['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'createElement', 'createElementNS', 'cssText', 'style', 'classList', 'querySelector', 'querySelectorAll'].map((property) => ({
         property, message: 'Confier le rendu au kit et à l’hôte, et fournir les données de la vue (#5236).',
       }))],
     },

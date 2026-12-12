@@ -119,12 +119,12 @@ déclare les seules zones du dépôt.
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` ; `godot`, de plus, le kit (`kit`) |
 | `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat et son seul écran, figé ou joué au clic, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`) et les feuilles |
-| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, les projets web et les maquettes (`godot`) | `hote` en type seul |
-| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
+| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions` et les maquettes (`godot`) | `hote` en type seul |
+| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
-| `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
+| `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | `ubersreik` (`projets/ubersreik/`) | projet : ubersreik | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
 
@@ -814,6 +814,13 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             La page d'aventure (`hotes/pions/pageDAventure.ts`) garde la position du panorama, pose
                             les aperçus du livre (`bulles.ts`), cadre le groupe sur son plateau (`fondDeGroupe.ts`)
                             et transmet les gestes du carton ouvert ou de la page.
+                            L'hôte monte le socle (`ecranDAventure.ts`), les membres (`piecesDAventure.ts`), la fiche
+                            (`ficheDAventure.ts`), les services (`servicesDeCompagnie.ts`), les lieux et les récits
+                            (`lieuxDAventure.ts`, `recitDAventure.ts`). Les gravures et le décor du hameau sont dans
+                            `vignettesDAventure.ts` et `panoramaDuHameau.ts`. Le projet choisit la gravure et les paliers.
+                            L'Atelier déclare ses données de saisie (`saisieDAtelier.ts`), ses listes (`catalogueDAtelier.ts`)
+                            et ses dialogues (`dialoguesDAtelier.ts`). Les sélecteurs et les événements de la page sont
+                            interprétés par `gestesDAtelier.ts` qui fournit au projet les valeurs et la ligne touchée.
                             Les fiches de PNJ et du catalogue (`hotes/pions/ficheDePnj.ts`) rendent le profil et les
                             sections. Le texte, le Markdown et la vue imprimée lisent les mêmes données de la fiche
                             (`src/hote/ficheDePnj.ts`). L'Atelier (`hotes/pions/pageDAtelier.ts`) affiche l'encadré en

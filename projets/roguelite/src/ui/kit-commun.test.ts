@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import * as figures from '../../../../hotes/kit/figures';
+import { retoucherLeRang } from '../../../../hotes/pions/aventure.testkit';
 import { ecranDeLaBande } from '../../../../hotes/pions/bande';
 import { formatMoney, poserLesReglesDuRoguelite, totalDesBourses } from '../noyau';
 import * as J from '../jeu';
@@ -8,13 +8,6 @@ import { panneauDeService } from './services';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 afterEach(() => vi.restoreAllMocks());
-
-/** Le rang du kit retouché en son seul fichier (`hotes/kit/figures.ts`) : sa racine porte une marque de plus. */
-function retoucherLeRang() {
-  const vrai = figures.rang;
-  const ns = figures as unknown as Record<string, unknown>;
-  vi.spyOn(ns, 'rang', 'get').mockReturnValue((r: figures.Rang) => vrai(r).replace('data-primitive="rang"', 'data-primitive="rang" data-retouche'));
-}
 
 /** Les rangs d'un fragment : chacun porte-t-il la retouche ? */
 const rangs = (html: string) => {

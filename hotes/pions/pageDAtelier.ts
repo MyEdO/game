@@ -1,5 +1,6 @@
 /** Le montage et le rafraîchissement de l'atelier des personnages. MyEdO/game#5236 */
 import { cadre, esc, onglets, plaque } from '../kit/kit';
+import { brancherLesGestesDAtelier } from './gestesDAtelier';
 import { titre } from '../kit/textes';
 import { ficheSurPapier } from './ficheDePnj';
 
@@ -22,10 +23,16 @@ interface VueDeLAtelier {
   onglet: string;
   onglets: [string, string][];
   saisie: string;
-  gestes: string;
   encadre: string;
   options: string;
 }
+
+/** Le menu des autres gestes sur le PNJ affiché : copies, impression, troupe (MyEdO/game#5817). */
+const autresGestes = (): string => `<details class="autres-gestes"><summary aria-label="Autres gestes">⋮</summary><div class="menu">${[
+    plaque('Copier le texte', 'data-a="copierTexte"'), plaque('Copier en Markdown', 'data-a="copierMarkdown"'), plaque('Copier pour Word / Docs', 'data-a="copierPourWord"'),
+    plaque('Imprimer', 'data-a="imprimer"'),
+    plaque('Garder en troupe…', 'data-a="troupe"'),
+  ].join('')}</div></details>`;
 
 /** Les zones qui restent montées entre deux éditions. */
 export function monterLAtelier(racine: HTMLElement) {
@@ -69,7 +76,7 @@ export function monterLAtelier(racine: HTMLElement) {
       <p id="toast" class="message" role="status"${e.message ? '' : ' hidden'}>${esc(e.message)}</p><textarea class="repli" hidden readonly></textarea>
       <div class="atelier-corps" data-onglet="${esc(e.onglet)}">${
         cadre(e.saisie, { fond: 'parchemin', classe: 'saisie', tete: onglets(e.onglets, e.onglet) })
-      }<aside class="encadre"><div class="gestes">${plaque('Garder', 'data-a="garder"', { armee: true })}${e.gestes}</div>${
+      }<aside class="encadre"><div class="gestes">${plaque('Garder', 'data-a="garder"', { armee: true })}${autresGestes()}</div>${
         cadre(`<div class="fiche">${e.encadre}</div>`, { fond: 'parchemin', classe: 'encadre-du-pnj' })}${e.options}</aside></div>`;
     if (!focus) return;
     const el = [...vue.querySelectorAll<HTMLElement>('[data-a], [data-filtre]')].find((x) => cleDeFocus(x) === focus);
@@ -156,7 +163,14 @@ export function monterLAtelier(racine: HTMLElement) {
   }
 
   return {
-    vue, combat, dialogues, editeur, plateauxAChoisir, afficher, afficherLeDialogue, composer, rafraichir,
+    combat, editeur, plateauxAChoisir,
+    brancher(g: Parameters<typeof brancherLesGestesDAtelier>[2]) { brancherLesGestesDAtelier(racine, editeur, g); },
+    choisirUnFichier(action: 'importer' | 'convertir') { racine.querySelector<HTMLInputElement>(`[data-a="${action}"]`)!.click(); },
+    montant(piece: string) { return vue.querySelector<HTMLInputElement>(`[data-a="bourse"][data-k="${CSS.escape(piece)}"]`)!.value; },
+    indicesDeLaRencontre(nom: string) {
+      return [...dialogues.querySelectorAll<HTMLElement>(`.rencontre[data-rencontre="${CSS.escape(nom)}"] [data-a="choisir"]`)].map((x) => Number(x.dataset.i));
+    },
+    afficher, afficherLeDialogue, composer, rafraichir,
     copier, copierPourWord, imprimer, brancherImpression, annoncer, telecharger,
     teteDeLaComposition(contenu: string) { composition.querySelector('.tete-de-la-composition')!.innerHTML = contenu; },
     fermerLesPlateaux() { plateauxAChoisir.replaceChildren(); },

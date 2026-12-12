@@ -7,7 +7,8 @@
 import * as J from './jeu';
 import { suivreLePlan, voiesTentables, type CharKey, type SujetDuJet } from './noyau';
 import { charger, effacer, sauver } from './sauvegarde';
-import type { Vignette } from './vignettes';
+import type { Vignette } from '../../../hotes/pions/vignettesDAventure';
+import { VIGNETTE_DE_SALLE } from './vignettes';
 import { monterLAventure, toast } from '../../../hotes/pions/pageDAventure';
 import { choisirLaTaille, hauteurDeVue, type Taille } from './ui/ecran';
 import { panneauDeService, type Emplacement } from './ui/services';
@@ -19,7 +20,6 @@ import {
   recommencerEnCarton,
   reglagesEnCarton,
   routeDeLaSalle,
-  VIGNETTE_DE_SALLE,
   type ChoixDeSalle,
 } from './ui/lieux';
 import { ecranDuHeros, type Onglet } from './ui/fiche';
