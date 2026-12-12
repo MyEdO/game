@@ -7,7 +7,8 @@ import { deFixe } from '../engine/dice.testkit';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Jeu } from './etat';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -30,9 +31,9 @@ const carte: WorldMap = {
 };
 
 function preparerVoyage(options: {
-  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean;
+  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean; plaies?: boolean;
 }) {
-  const catalogue = catalogueDeTest({ ...livreDe(avecLesProfils(catalogueDuBanc())), regles: { 'voyage-etapes': true } });
+  const catalogue = composer(livreDe(avecLesProfils(catalogueDuBanc())), { coeur: options.plaies ? '5e' : '4e', regles: { 'voyage-etapes': true } });
   const banc = ouvrirLeBanc({ catalogue, etat: { gameTime: campaignStart(catalogue) } });
   const { getState: get } = banc;
   const campeur = combattantDeTest({
@@ -50,6 +51,10 @@ function preparerVoyage(options: {
   }
   const profilDuBlesse = { id: 'blesse', label: 'Blessé', kind: 'heros' } as const;
   const blesse = options.blessures ? blesseDeTest(3, profilDuBlesse) : combattantDeTest(profilDuBlesse);
+  if (options.plaies) {
+    marcheur.plaieOuverte = true;
+    blesse.plaieOuverte = true;
+  }
   get().fixerLeGroupe([campeur, marcheur, blesse]);
   const identite = { type: 'projet', id: 'voyage-camp', label: 'Voyage et camp', versionContenu: 1, maison: 'Banc de voyage.' } as const;
   const projet = parseProject(documentDeProjet(identite, [depart, arrivee], { worldMap: carte, narratif: emptyNarratif() }));
@@ -67,6 +72,23 @@ function optionDeCamp(etat: Jeu) {
 }
 
 describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
+  // EDOC 08 l.180, CRB 038 l.31
+  it('le soin de camp panse la plaie du blessé tandis que le retrait d’Exténué laisse celle du marcheur ouverte', () => {
+    const get = preparerVoyage({ fatigue: true, blessures: true, competence: 'guerison', plaies: true });
+    setDesFixes(true);
+    onTestFinished(resetDesFixes);
+    get().partirEnVoyage('route-du-camp', 'pied', { cadence: 'jourParJour' });
+    expect(avanceEtapeCascade(get, () => 42)).toBe('etape-meteo');
+    expect(avanceEtapeCascade(get, (_step, row) => row?.id === 'campeur' ? 3 : undefined)).toBe('etapePosteEnBande');
+    expect(get().party[2].plaieOuverte).toBe(true);
+    expect(avanceEtapeCascade(get, undefined, () => 'extenue:marcheur')).toBe('etapePosteCamp');
+    expect(get().party[1].plaieOuverte).toBe(true);
+    expect(avanceEtapeCascade(get, undefined, () => 'guerison:blesse')).toBe('etapePosteCamp');
+    expect(get().party[2].wounds.current).toBeGreaterThan(3);
+    expect(get().party[2].plaieOuverte).toBeFalsy();
+    expect(get().party[1].plaieOuverte).toBe(true);
+  });
+
   it.each(['survie-en-exterieur', 'guerison'] as const)(
     'répartit 3 DR d’un test %s entre une fatigue retirable et un blessé, avec un Exténué de Malaise',
     (competence) => {

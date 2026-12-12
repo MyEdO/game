@@ -68,6 +68,23 @@
     }
   },
   {
+    "id": "recuperation-crb",
+    "type": "stakes",
+    "label": "Récupération quotidienne",
+    "cascade": "nuit",
+    "template": "À la fin de chaque journée, réussissez un Test de Résistance à +2 DR pour récupérer vos DR + votre Bonus d’Endurance en Blessures. Une journée de repos ajoute votre Bonus d’Endurance, même en cas d’échec.",
+    "form": "descripteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 170,
+      "note": "CRB 038 l.13"
+    },
+    "rule": {
+      "id": "guerison-des-blessures",
+      "type": "regle"
+    }
+  },
+  {
     "id": "recuperation",
     "type": "stakes",
     "label": "Récupération",
@@ -200,6 +217,40 @@
     },
     "rule": {
       "id": "fractures",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "plaie-ouverte",
+    "type": "stakes",
+    "label": "Plaie ouverte",
+    "cascade": "nuit",
+    "template": "Si vous avez perdu des Points de Blessure sans recevoir de soins, effectuez en fin de journée un Test de Résistance à +2 DR. Un échec entraîne une Infection.",
+    "form": "descripteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 171,
+      "note": "CRB 038 l.31"
+    },
+    "rule": {
+      "id": "blessures-critiques",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "infection-plaie",
+    "type": "stakes",
+    "label": "Infection",
+    "cascade": "nuit",
+    "template": "Chaque Infection empêche de récupérer un Point de Blessure. Un seul Test de Résistance par jour à +6 DR détermine si vous développez une Blessure Purulente. Si vous en avez déjà une, le Test se fait à +4 DR et un échec provoque une Infection du Sang.",
+    "form": "descripteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 182,
+      "note": "CRB 039 l.173-175"
+    },
+    "rule": {
+      "id": "symptomes-des-maladies",
       "type": "regle"
     }
   },
@@ -1930,6 +1981,23 @@
       "book": "livre-de-base",
       "page": 291,
       "note": "LDB 62 l.250"
+    }
+  },
+  {
+    "id": "soin-infection",
+    "type": "stakes",
+    "label": "Traiter une infection de plaie",
+    "cascade": "flux",
+    "template": "Réussi : une infection de plaie guérit. Raté : elle persiste.",
+    "form": "descripteur",
+    "rule": {
+      "id": "guerison",
+      "type": "skill"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 171,
+      "note": "CRB 038 l.31"
     }
   },
   {

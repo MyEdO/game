@@ -247,6 +247,7 @@ import {
   isActionLocked,
   faitsDesPoses,
 } from '../engine/conditions';
+import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import {
   bandageSeul,
   modesDOuverture,
@@ -2203,7 +2204,7 @@ export function createCombatSlice(get: Get, set: Set) {
           healerId: healer.id, healerName: nomDe(healer), targetId: target.id,
           mode, intBonus: bonus(effectiveChar(healer, 'intelligence', get().catalogue)),
           // Le siège du soigneur ouvre : il n'engage que les Bandages de son héros (réglage `soins.bandages`).
-          test: ouverture.test, bandagesDe: ouverture.bandages && !bandageSeul(ouverture.test, cat) ? healer.id : null,
+          test: ouverture.test, bandagesDe: ouverture.bandages && !bandageSeul(ouverture.test, cat, null, mode) ? healer.id : null,
           skillValue, difficulty, roll: null, ...ISSUE_AVANT_LE_JET,
           ligne, ...cibleMesuree(ligne),
         },
@@ -2602,6 +2603,15 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const bandagesDe = actePanse(mode) ? ph.bandagesDe : null;
         if (!get().battle) return void set({ pendingHeal: { ...soinDeLActe(get(), mode), bandagesDe } });
         const soigneur = actorIn(get(), ph.healerId);
+        // CRB 038 l.31. Le passage entre la pose seule et un Test change aussi la Compétence.
+        if (soigneur && ph.mode !== mode && (ph.mode === 'bandage' || mode === 'bandage')) {
+          const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
+          const ouverture = soinDOuverture(soigneur, mode, patient, get().catalogue);
+          if (ouverture) {
+            const jet = jetDuSoigneur(soigneur, ouverture.test, mode, get().catalogue, ph.support);
+            return void set({ pendingHeal: { ...ph, mode, bandagesDe, test: ouverture.test, ...jet, clamped: undefined, ...cibleMesuree(jet.ligne) } });
+          }
+        }
         const difficulty = difficulteDuSoin(ph.test, mode, get().catalogue);
         const ligne = rollLine({
           actor: soigneur, ...(soigneur ? { test: IDS_DU_TEST_DE_SOIN[ph.test] } : {}),
@@ -2898,12 +2908,18 @@ function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladresse?: num
     const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), params, st.catalogue, deMaladresse);
     log.push(...r.log);
     if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
+  } else if (ph.mode === 'bandage') {
+    if (panse) log.push(...panserLaPlaie(target));
   } else if (ph.mode === 'hemorragie') {
     log.push(...resolveBleedHeal(target, dr, ph.success, params, st.catalogue, ph.intBonus, deMaladresse));
   } else {
     // CRB 038 l.19+224+230+240 ; CRB 086 l.234 ; LDB 18 l.222 ; LDB 62 l.250
     if (ph.mode === 'munition') log.push(...resolveExtractLodgedAmmo(target, ph.success, st.catalogue));
-    else log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));
+    else if (ph.mode === 'infection') {
+      if (ph.success) log.push(...traiterUneInfectionDePlaie(target));
+      else log.push({ sorte: 'plaie', issue: 'persiste', nom: nomDe(target) });
+    } else log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));
+    if (ph.success && ph.mode !== 'infection') log.push(...panserLaPlaie(target)); // CRB 038 l.31
     if (deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, st.catalogue);
   }
   // LDB 18 l.308-311
@@ -3209,7 +3225,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
     soins: () => {
       const ph = get().pendingHeal;
       if (!ph) return;
-      if (bandageSeul(ph.test, get().catalogue, ph.roll)) {
+      if (bandageSeul(ph.test, get().catalogue, ph.roll, ph.mode)) {
         // CRB 042 l.57. Valider directement, sans jet et sans consommer une Action si la pose est devenue impossible.
         const refus = refusDuModeDuSoin(get(), ph.mode) ?? refusDesBandages(get(), ph.bandagesDe);
         if (refus) return void refuserGesteDuSiege(get, set, refus);

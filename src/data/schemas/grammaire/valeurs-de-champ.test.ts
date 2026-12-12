@@ -174,7 +174,7 @@ const NOMMES = [
   'base|avancee',
   // `givePossessionSchema.nature` (`effets.ts`) : la nature de la possession donnée, MDG 14 l.143 ; Lustria 88 l.33.
   'bete|serviteur|vehicule|navire',
-  'blessures|hemorragie|munition|traumatisme|chirurgie|reeducation',
+  'blessures|hemorragie|munition|traumatisme|chirurgie|reeducation|infection',
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
   // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.385, l.393

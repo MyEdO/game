@@ -53,7 +53,9 @@ export function tablesDEtape(ids: readonly string[], lieu: string, categorie: Ca
 function tirageDeLaTable(table: TableDeRencontre, id: string): BuiltCascadeStep | undefined {
   return tableStep({
     id, kind: RENCONTRE, worldOwner: true, icon: 'interface/attention', label: dataLabel(table.label),
-    table: { tableId: table.id }, stake: garanti(table.enjeu, table.id, 'enjeu de la table de rencontre'),
+    table: { tableId: table.id },
+    // #2097. Le tirage en attente possède l’enjeu et sa clé, même quand un choix de camp le précède.
+    stake: structuredClone(garanti(table.enjeu, table.id, 'enjeu de la table de rencontre')),
   });
 }
 

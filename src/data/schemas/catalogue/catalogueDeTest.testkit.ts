@@ -42,6 +42,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Tests', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'test-largeur-bandes-auto', label: 'Largeur des bandes automatiques', ref: 'LDB 12 l.32',
     group: 'Tests', kind: 'param', default: 5, min: 0, max: 10 },
+  { type: 'reglesOptionnelles', id: 'maladie-mode', label: 'Utilisation des maladies', ref: 'LDB 20 l.35',
+    group: 'Maladies', kind: 'mode', default: 'full', options: ['full', 'situational', 'off'] },
   { type: 'reglesOptionnelles', id: 'combat-aa-blessures', label: 'Blessures & Critiques (Aux Armes)', ref: 'AA 07 l.1-185',
     group: 'Combat', kind: 'mode', default: 'ldb', options: ['ldb', 'aa'] },
   { type: 'reglesOptionnelles', id: 'combat-deviation-critique', coeur: '4e', label: 'Déviation Critique', ref: 'LDB 63 l.30',

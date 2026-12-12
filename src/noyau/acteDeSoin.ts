@@ -119,18 +119,19 @@ function bestHealerFor(party: Combatant[], act: HealMode, patient: Combatant, ca
     if (soigneur) return { actor: soigneur.actor, value: soigneur.value, support: soigneur.support, test };
   }
   // CRB 042 l.57. Même sans Guérison, le porteur peut proposer de panser. Il doit encore engager son Bandage.
-  if (act !== 'hemorragie' || !bandageSeul('dexterite', cat)) return null;
-  const actor = party.find((h) => (soigneurId === undefined || h.id === soigneurId) && poseurDeBandage(h, cat));
+  if (act !== 'hemorragie' && act !== 'bandage') return null;
+  const actor = party.find((h) => (soigneurId === undefined || h.id === soigneurId) && poseurDeBandage(h, cat, act));
   return actor ? { actor, value: testValue(actor, IDS_DU_TEST_DE_SOIN.dexterite, undefined, cat), test: 'dexterite' } : null;
 }
 
-export function poseurDeBandage(h: Combatant, cat: Catalogue): boolean {
-  return bandageSeul('dexterite', cat) && porteDesBandages(h) && peutTenter(h, {}, cat);
+export function poseurDeBandage(h: Combatant, cat: Catalogue, act: HealMode): boolean {
+  return bandageSeul('dexterite', cat, null, act) && porteDesBandages(h) && peutTenter(h, {}, cat);
 }
 
 /** Enjeu servi par chaque acte de soin ; `chirurgie`/`reeducation` : celui de l'opération que l'acte arme. */
-export const HEAL_STAKE: Record<HealMode, FlowStakeId> = {
+export const HEAL_STAKE: Record<Exclude<HealMode, 'bandage'>, FlowStakeId> = {
   blessures: 'soin-blessures', hemorragie: 'soin-hemorragie', traumatisme: 'soin-dechirure', munition: 'soin-munition-logee',
+  infection: 'soin-infection',
   chirurgie: 'chirurgie-test', reeducation: 'chirurgie-reeducation',
 };
 
@@ -277,7 +278,7 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
   if (act === 'reeducation' && !recoverableTraumas(patient).length) return t('medic.aidRequired'); // LDB 18 l.120/179
   if (m.npc) {
     const offer = m.npc.acts.find((a) => a.act === act);
-    if (!offer) return t('medic.acteNonPropose', { pnj: m.npc.label });
+    if (!offer || act === 'bandage') return t('medic.acteNonPropose', { pnj: m.npc.label });
     const refus = testDuPraticien(patient, catalogueDu(s)) === 'soin-aux-animaux'
       ? m.npc.soinAnimal == null ? t('heal.raisonSansSoinAuxAnimaux') : null
       : refusDuTestDeSoin(null, act, { test: 'guerison', bandages: false }, patient, catalogueDu(s));
