@@ -107,7 +107,7 @@ const LIBELLES_DE_L_ELAN = {
   depense: { avantage: 'codex.op.depenseDAvantage', momentum: 'codex.op.depenseDeMomentum' },
   depenseTotale: { avantage: 'codex.op.depenseDAvantage.tout', momentum: 'codex.op.depenseDeMomentum.tout' },
   gain: { avantage: 'codex.op.gainDAvantage', momentum: 'codex.op.gainDeMomentum' },
-  plancher: { avantage: 'codex.op.avantagePlancher', momentum: 'codex.op.momentumPlancher' },
+  aLaHauteur: { avantage: 'codex.op.avantagePlancher', momentum: 'codex.op.momentumPlancher' },
   subi: { avantage: 'codex.op.avantageSubi', momentum: 'codex.op.momentumSubi' },
   ecartEngage: { avantage: 'codex.c.engagedAdvantageGap', momentum: 'codex.c.engagedMomentumGap' },
   avanceEngagee: { avantage: 'codex.c.engagedAdvantageLead', momentum: 'codex.c.engagedMomentumLead' },

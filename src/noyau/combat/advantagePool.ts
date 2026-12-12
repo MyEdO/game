@@ -193,13 +193,14 @@ function deAvantLApresCoup(res: AttackResult, arme: Weapon, compte: CompteDesCri
   return (!!ad?.success && isDoubleRoll(ad.roll) && !res.hit) || (dd.success && isDoubleRoll(dd.roll) && !!res.parryWeapon);
 }
 
-/** L'entrée du coup `entree` dite d'après l'élan qu'il a fait gagner à sa cible `cible` (`faits`) : manqué, la cible
- *  qui y gagne devient « rate, et la cible gagne », dans l'unité du fait. LDB 13 l.123 ; CRB 037 l.11 */
-export function coupDApresLElan(entree: EntreeDuCoup, faits: readonly FaitApplique[], cible: Combatant): EntreeDuCoup {
+/** L'entrée du coup `entree` dite d'après l'élan qu'il a fait gagner à sa cible `cible` (`faits`) : un coup `rate` dont
+ *  la cible gagne devient « rate, et la cible gagne », dans l'unité du fait. LDB 13 l.123 ; CRB 037 l.11 */
+export function coupDApresLElan(entree: EntreeDuCoup, rate: boolean, faits: readonly FaitApplique[], cible: Combatant): EntreeDuCoup {
   const { issue } = entree;
-  if (issue.id !== 'manque') return entree;
   const gain = faits.find((f): f is FaitDAvantage => f.genre === 'avantage' && f.cible === cible.id && f.valeur > 0);
-  return gain ? { ...entree, issue: { id: 'rateEtAvantage', attaquant: issue.attaquant, cible: issue.cible, unite: gain.unite, n: gain.valeur } } : entree;
+  return rate && gain && 'cible' in issue
+    ? { ...entree, issue: { id: 'rateEtAvantage', attaquant: issue.attaquant, cible: issue.cible, unite: gain.unite, n: gain.valeur } }
+    : entree;
 }
 
 /** L'Avantage du coup `res` au jet (`avantageDuCoup`) : la touche, puis l'après-coup tant qu'aucun dé non tiré ne le
