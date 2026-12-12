@@ -1360,12 +1360,12 @@ function ordreDuTrajet(get: Get, etapes: BuiltCascadeStep[], sante: BuiltCascade
     ? [...sante, ...etapes] : [...etapes, ...sante];
 }
 
-type Trajet = 'terre' | 'fleuve' | 'naufrage';
+type Trajet = 'terrestre' | 'fleuve' | 'naufrage';
 
 /** LDB 20 l.206, EDOC 09 l.21, CRB 038 l.13+31. En 5e, les Tests du jour
  *  se jouent avant le reliquat de trajet. L’étape de reprise reste dans la
  *  séquence du voyage, y compris si la table est sauvée à minuit. */
-export function avancerLeTrajet(get: Get, set: Set, minutes: number, trajet: Trajet = 'terre'): BuiltCascadeStep[] {
+export function avancerLeTrajet(get: Get, set: Set, minutes: number, trajet: Trajet = 'terrestre'): BuiltCascadeStep[] {
   const { catalogue, gameTime } = get();
   if (coeurDeLaPartie(catalogue) !== '5e') return avancerAvecExposition(get, set, minutes, trajet);
   if (minutes <= 0) return [];
@@ -1518,7 +1518,7 @@ export const TABLES = {
     suiteDuTrajet: (get, set, step) => {
       const trajet = step.meta?.trajet;
       const minutes = step.meta?.minutes;
-      if ((trajet !== 'terre' && trajet !== 'fleuve' && trajet !== 'naufrage') || typeof minutes !== 'number') return;
+      if ((trajet !== 'terrestre' && trajet !== 'fleuve' && trajet !== 'naufrage') || typeof minutes !== 'number') return;
       switch (step.meta?.phaseDuTrajet) {
         case 'horloge': return { insert: avancerAvecExposition(get, set, minutes, trajet) };
         case 'rounds':

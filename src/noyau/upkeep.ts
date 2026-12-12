@@ -378,7 +378,7 @@ export function testDeLInfection(c: Combatant, dernierJour: number, cat: Catalog
   const purulente = aggravationDeLInfection(c, cat);
   return {
     kind: 'infection-plaie', label: t('upkeep.infection'), test: RESISTANCE,
-    difficulty: purulente ? 'facile' : 'tresFacile', meta: { dernierJour, kind: purulente ? 'sang' : 'plaie' },
+    difficulty: purulente ? 'facile' : 'tresFacile', meta: { dernierJour, kind: purulente ? 'aggravation' : 'plaie' },
   } as const;
 }
 
