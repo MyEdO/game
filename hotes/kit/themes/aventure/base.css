@@ -6,5 +6,5 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--or-eclat); 
 .gothique { font-family: "Grenze Gotisch", serif; }
 p { margin: 0; }
 #jeu, .ecran { position: fixed; inset: 0; }
-:root { --bandeau: 132px; }
+html { --bandeau: 132px; }
 #chargement { padding: 60px 16px; text-align: center; font-style: italic; color: var(--creme-2); }

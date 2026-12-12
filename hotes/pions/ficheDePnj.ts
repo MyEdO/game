@@ -1,10 +1,11 @@
 /** L'encadré d'un PNJ dans une page et à l'impression. MyEdO/game#5236 */
+import { encadreImprime } from '../kit/encadreImprime';
 import { apercuDe, esc } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
 import { etiquette, ligne, nom, rubrique, sousTitre } from '../kit/textes';
 import { t } from '../../src/i18n';
 import {
-  colonnes, coupe, descriptionDe, DESCRIPTIONS_D_OFFICE, nu, SANS_COMPLEMENT, sections, SORTES_DE_PIECES,
+  blocsDe, colonnes, contenuSurPapier, coupe, descriptionDe, DESCRIPTIONS_D_OFFICE, nu, SANS_COMPLEMENT, sections, SORTES_DE_PIECES,
   type Complements, type Descriptions, type Entree, type Habillage, type Renvoi,
 } from '../../src/hote/ficheDePnj';
 
@@ -39,16 +40,13 @@ function pieces(m: Partial<Fiche['bourse']>): string {
   return `<span class="pieces">${(montrees.length ? montrees : [sortes[2]]).map(([sorte, n]) => piece(sorte, n)).join('')}</span>`;
 }
 
+/** Les mêmes données pour Word et pour le papier. */
+export const ficheSurPapier = (f: Fiche, h?: Habillage, c?: Complements) => encadreImprime(contenuSurPapier(f, h, c));
+
 /** Les lignes HTML des entrées `liste` d'une section : chaque groupe en une ligne de ses termes, puis leurs descriptions ;
  *  chaque autre entrée en une ligne de liste, sa description sous elle. */
 function lignesDe(liste: readonly Entree[], c: Complements, d: Descriptions): string {
-  const blocs: (Entree | Entree[])[] = [];
-  for (const e of liste) {
-    const groupe = e.groupe === undefined ? undefined : blocs.find((b): b is Entree[] => Array.isArray(b) && b[0].groupe === e.groupe);
-    if (groupe) groupe.push(e);
-    else blocs.push(e.groupe === undefined ? e : [e]);
-  }
-  return blocs.map((b) => {
+  return blocsDe(liste).map((b) => {
     if (!Array.isArray(b)) {
       const desc = descriptionDe(b, c, d);
       const precision = [b.precision?.termes.map((x) => terme(x.libelle, x.renvoi, c)).join(b.precision.sep), desc ? `<span class="description">${esc(nu(desc))}</span>` : ''].filter(Boolean).join('<br>');

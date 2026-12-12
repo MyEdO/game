@@ -157,3 +157,60 @@ export function ficheEnTexte(f: FicheDuPorteur, markdown = false, h: Habillage =
     ...(f.source ? ['', t('ecran.statbloc.source', { source: f.source.libelle })] : []),
   ].join('\n');
 }
+
+interface LigneImprimee { libelle?: string; texte: string; retrait?: boolean }
+export interface EncadreImprime {
+  nom: string;
+  sousTitres: string[];
+  description?: string;
+  colonnes: [string, number][];
+  rubriques: { titre: string; lignes: LigneImprimee[] }[];
+  source?: string;
+}
+
+/** Les entrées de chaque groupe restent réunies à la position de la première. */
+export function blocsDe(liste: readonly Entree[]) {
+  const blocs: (Entree | Entree[])[] = [];
+  for (const e of liste) {
+    const groupe = e.groupe === undefined ? undefined : blocs.find((b): b is Entree[] => Array.isArray(b) && b[0].groupe === e.groupe);
+    if (groupe) groupe.push(e);
+    else blocs.push(e.groupe === undefined ? e : [e]);
+  }
+  return blocs;
+}
+
+/** Le document de l'impression et du presse-papiers, avec les mêmes choix de contenu que la fiche. */
+export function contenuSurPapier(f: FicheDuPorteur, h: Habillage = {}, c: Complements = SANS_COMPLEMENT): EncadreImprime {
+  const d = h.descriptions ?? DESCRIPTIONS_D_OFFICE;
+  const rubriques: EncadreImprime['rubriques'] = [];
+  if (c.valeur !== undefined) rubriques.push({ titre: 'Valeur', lignes: [{ texte: String(Math.round(c.valeur)) }] });
+  if (h.bourse) rubriques.push({ titre: t('ecran.bourse'), lignes: [{ texte: formatMoney(f.bourse) }] });
+  for (const { cle, bandeau, liste } of sections(f, c, d)) {
+    const lignes: EncadreImprime['rubriques'][number]['lignes'] = [];
+    if (cle === 'competences' || (cle === 'possessions' && liste.every((e) => !e.precision && !descriptionDe(e, c, d)))) {
+      lignes.push({ texte: liste.map((e) => enLigne(e, c, d)).join(', ') });
+      rubriques.push({ titre: bandeau, lignes });
+      continue;
+    }
+    for (const b of blocsDe(liste)) {
+      if (Array.isArray(b)) {
+        lignes.push({ libelle: b[0].groupe, texte: b.map((e) => e.nom).join(', ') });
+        for (const e of b) {
+          const desc = descriptionDe(e, c, d);
+          if (desc) lignes.push({ libelle: e.nom, texte: nu(desc), retrait: true });
+        }
+      } else {
+        const desc = descriptionDe(b, c, d);
+        const precision = b.precision?.termes.map((x) => x.libelle).join(b.precision.sep);
+        const contenu = [b.valeur, precision, desc && nu(desc)].filter((x) => x !== undefined && x !== '').join(' · ');
+        lignes.push(contenu ? { libelle: b.nom, texte: contenu } : { texte: b.nom });
+      }
+    }
+    rubriques.push({ titre: bandeau, lignes });
+  }
+  if (h.notes) rubriques.push({ titre: 'Notes', lignes: [{ texte: h.notes }] });
+  return {
+    nom: f.nom, sousTitres: [h.sousTitre, h.apparence].filter((x): x is string => !!x), description: h.description,
+    colonnes: colonnes(f), rubriques, source: f.source ? t('ecran.statbloc.source', { source: f.source.libelle }) : undefined,
+  };
+}

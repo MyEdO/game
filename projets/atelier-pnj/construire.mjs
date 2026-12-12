@@ -17,7 +17,7 @@ if (import.meta.main) {
     facade: 'atelier.ts',
     entree: 'page.ts',
     titre: 'Atelier des PNJ',
-    theme: 'atelier',
+    theme: 'atelier-classique',
   });
   writeFileSync(join(SORTIE, 'paquets.json'), JSON.stringify(lireLesPaquets()));
 }

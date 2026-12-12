@@ -1114,6 +1114,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
 
   /** L'encadré du PNJ courant. */
   const encadre = (): string => encadreDe(courant());
+  page.brancherImpression(() => fichesDe([courant()]));
 
   /** Le menu des autres gestes sur le PNJ affiché : copies, impression, troupe (MyEdO/game#5817). */
   const autresGestes = (): string => `<details class="autres-gestes"><summary aria-label="Autres gestes">⋮</summary><div class="menu">${[

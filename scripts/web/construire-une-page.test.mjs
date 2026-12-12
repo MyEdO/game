@@ -67,3 +67,22 @@ test('un module de la page ne peut pas réintroduire de feuille ou de document p
     rmSync(racine, { recursive: true, force: true })
   }
 })
+
+test('les deux thèmes de l’Atelier partagent le statbloc et le papier', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'atelier-'))
+  try {
+    writeFileSync(join(racine, 'page.ts'), 'export const page = true')
+    writeFileSync(join(racine, 'facade.ts'), 'export const facade = true')
+    for (const theme of ['atelier', 'atelier-classique']) {
+      const sortie = join(racine, theme)
+      await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Atelier', theme })
+      const css = readFileSync(join(sortie, 'pions.css'), 'utf8')
+      assert.match(css, /@page paysage/)
+      assert.match(css, /--filet-fiche/)
+      assert.equal(css.includes('--accent-atelier'), theme === 'atelier-classique')
+      assert.ok(readFileSync(join(sortie, 'polices/alegreya-sc-latin-700-normal.woff2')).length)
+    }
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})

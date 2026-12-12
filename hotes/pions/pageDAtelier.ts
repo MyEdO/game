@@ -1,18 +1,19 @@
 /** Le montage et le rafraîchissement de l'atelier des personnages. MyEdO/game#5236 */
 import { cadre, esc, onglets, plaque } from '../kit/kit';
 import { titre } from '../kit/textes';
-import { ficheEnHtml } from './ficheDePnj';
+import { ficheSurPapier } from './ficheDePnj';
 
-/** La hauteur d'un encadré, en pixels à l'écran, au-delà de laquelle il s'imprime en paysage sur deux colonnes. */
-const HAUTEUR_D_UN_ENCADRE_HAUT = 1000;
+/** A4 à 7 mm de marge. La v1 passe en paysage au-delà de 60 % de la hauteur utile. */
+const LARGEUR_UTILE = 196;
+const HAUTEUR_LIMITE = 0.6 * 283;
 
 type FicheAImprimer = {
-  fiche: Parameters<typeof ficheEnHtml>[0];
-  habillage: Parameters<typeof ficheEnHtml>[1];
-  complements: Parameters<typeof ficheEnHtml>[2];
+  fiche: Parameters<typeof ficheSurPapier>[0];
+  habillage: Parameters<typeof ficheSurPapier>[1];
+  complements: Parameters<typeof ficheSurPapier>[2];
 };
 const encadresDe = (fiches: readonly FicheAImprimer[]) =>
-  fiches.map((f) => `<article class="fiche">${ficheEnHtml(f.fiche, f.habillage, f.complements)}</article>`).join('');
+  fiches.map((f) => `<article class="fiche">${ficheSurPapier(f.fiche, f.habillage, f.complements)}</article>`).join('');
 
 interface VueDeLAtelier {
   pnj: number;
@@ -112,30 +113,43 @@ export function monterLAtelier(racine: HTMLElement) {
     setTimeout(() => URL.revokeObjectURL?.(url), 0);
   }
 
-  /** Imprime les encadrés des personnages, un encadré haut en paysage sur deux colonnes : `print()`, sinon le dialogue qui
-   *  invite à le faire, là où le navigateur n'ouvre pas l'impression.
-   *  MyEdO/game#5817 */
-  function imprimer(fiches: readonly FicheAImprimer[], inviter: (texte: string) => void): void {
-    const impression = racine.querySelector<HTMLElement>(':scope > .impression')!;
+  const impression = racine.querySelector<HTMLElement>(':scope > .impression')!;
+  let selection: readonly FicheAImprimer[] | undefined;
+  function preparer(fiches: readonly FicheAImprimer[]): void {
     impression.innerHTML = encadresDe(fiches);
     impression.classList.add('a-mesurer');
-    const hauts = [...impression.querySelectorAll<HTMLElement>('article')].filter((a) => a.offsetHeight > HAUTEUR_D_UN_ENCADRE_HAUT);
+    const seuil = HAUTEUR_LIMITE * impression.offsetWidth / LARGEUR_UTILE;
+    const hauts = [...impression.querySelectorAll<HTMLElement>('article')].filter((a) => a.offsetHeight > seuil);
     impression.classList.remove('a-mesurer');
     for (const a of hauts) a.classList.add('deux-colonnes');
-    if (hauts.length) impression.insertAdjacentHTML('afterbegin', '<style>@page { size: landscape; }</style>');
+  }
+
+  /** Ctrl+P sans passage par le menu imprime la fiche en cours. */
+  function brancherImpression(courante: () => readonly FicheAImprimer[]): void {
+    addEventListener('beforeprint', () => { if (racine.isConnected) preparer(selection ?? courante()); });
+    addEventListener('afterprint', () => {
+      selection = undefined;
+      impression.replaceChildren();
+    });
+  }
+
+  /** Prépare aussi la sélection pour les navigateurs qui bloquent print(). */
+  function imprimer(fiches: readonly FicheAImprimer[], inviter: (texte: string) => void): void {
+    selection = fiches;
+    preparer(fiches);
     let ouverte = false;
     const marque = () => { ouverte = true; };
     addEventListener('beforeprint', marque, { once: true });
-    print();
+    try { print(); } catch { /* Le dialogue ci-dessous explique le raccourci. */ }
     setTimeout(() => {
       removeEventListener('beforeprint', marque);
       if (ouverte) return;
-      inviter(`${matchMedia?.('(pointer:coarse)').matches ? 'Touchez Partager, puis Imprimer, dans votre navigateur' : 'Faites Ctrl+P (⌘P sur Mac)'} : seuls les encadrés choisis s’impriment.`);
+      inviter(`${globalThis.matchMedia?.('(pointer:coarse)').matches ? 'Touchez Partager, puis Imprimer, dans votre navigateur' : 'Faites Ctrl+P (⌘P sur Mac)'} : seuls les encadrés choisis s’impriment.`);
     }, 400);
   }
 
   function copierPourWord(fiches: readonly FicheAImprimer[], texte: string, dire: (texte: string) => void): void {
-    const html = `<div style="font-family: Georgia, serif">${encadresDe(fiches).replace(/ data-apercu="[^"]*"/g, '')}</div>`;
+    const html = fiches.map((f) => ficheSurPapier(f.fiche, f.habillage, f.complements)).join('');
     if (typeof ClipboardItem !== 'function' || !navigator.clipboard?.write) return copier(texte, 'Copié en texte : ce navigateur ne copie pas la mise en forme.', dire);
     navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([texte], { type: 'text/plain' }) })])
       .then(() => dire('Copié pour Word / Docs'), () => copier(texte, 'Copié en texte : la mise en forme est refusée par ce navigateur.', dire));
@@ -143,7 +157,7 @@ export function monterLAtelier(racine: HTMLElement) {
 
   return {
     vue, combat, dialogues, editeur, plateauxAChoisir, afficher, afficherLeDialogue, composer, rafraichir,
-    copier, copierPourWord, imprimer, annoncer, telecharger,
+    copier, copierPourWord, imprimer, brancherImpression, annoncer, telecharger,
     teteDeLaComposition(contenu: string) { composition.querySelector('.tete-de-la-composition')!.innerHTML = contenu; },
     fermerLesPlateaux() { plateauxAChoisir.replaceChildren(); },
     masquerLaComposition(masquer: boolean) { composition.hidden = masquer; },
