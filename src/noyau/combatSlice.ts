@@ -321,8 +321,6 @@ import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './c
 import { refusDImmunite } from './determinationDuJet';
 import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
-import { nomEnVue } from './visionDuGroupe';
-import { sourcePsyAuCombat } from './monde/porteurs';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat, refuserAuSiegeAgissant } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
@@ -3039,30 +3037,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       }
       set({ battle: { ...get().battle! } });
       journaliser(get, set, lignes, 'information', { actorId: singer.id, entite: entiteDAction('chanson-de-marin') });
-      bus.emit(EVT.SCENE_DIRTY);
-    },
-    // ── Approche d'une source de Peur (LDB 21 l.27) : le Test `pendingApproach.test` qui DIFFÈRE le
-    //    clic d'approche. Succès → fearGate 'passed' (approches libres ce Tour) + l'intention est relancée ;
-    //    échec → fearGate 'failed' (aucune approche ce Tour). « Un jet = une modale ». ──
-    approche: () => {
-      const { battle, pendingApproach: pa } = get();
-      if (!battle || !pa) return;
-      const lance = garanti(pa.result, pa.combatantId, 'jet de l’Approche');
-      const c = inBattleId(battle, pa.combatantId);
-      const src = sourcePsyAuCombat(battle, pa.sourceId, get().catalogue);
-      set({ pendingApproach: null });
-      if (!c) return;
-      const ok = lance.success;
-      const nomDeLaSource = src.genre === 'objet' ? src.nom : garanti(nomEnVue(get(), pa.sourceId), pa.sourceId, 'source de l’Approche');
-      const log = [...battle.log, ...evLines([ligneDeTexte(ok
-        ? t('cs.courageYes', { name: nomDe(c), src: nomDeLaSource })
-        : t('cs.courageNo', { name: nomDe(c), src: nomDeLaSource }))], 'peur', c.id, src.genre === 'combattant' ? src.ancre?.id : undefined, { kind: 'psychologie', id: PSY.peur })];
-      set({ battle: { ...get().battle!, fearGate: ok ? 'passed' : 'failed', log } });
-      if (ok) {
-        // Relance le geste différé (le gate est 'passed') AVEC l'intention de son clic d'origine, que ce clic a dissoute.
-        if (pa.intent.kind === 'tile') get().cliquerLaCaseDuCombat(pa.intent.pt, { confirm: true, intentionId: pa.intent.intentionId });
-        else get().cliquerLeCombattant(pa.intent.id, { confirm: true, intentionId: pa.intent.intentionId });
-      }
       bus.emit(EVT.SCENE_DIRTY);
     },
     // Main ensanglantée (AA 07 l.117) : « Appliquer » le Test de Dextérité PAR ACTION.

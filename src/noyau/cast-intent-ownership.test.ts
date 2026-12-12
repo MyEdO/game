@@ -60,7 +60,6 @@ const INVENTORY: Record<string, readonly RollVerb[]> = {
   desengagement:  ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   course:        ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],
   mainEnsanglantee:   ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  approche:   ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'inverser', 'annuler', 'valider'],
   soins:       ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'],
   chirurgie:    ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   corruption: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'valider'],

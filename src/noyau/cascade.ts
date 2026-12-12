@@ -2574,7 +2574,7 @@ function jouerLHoteDOffice(get: Get, st: CascadeStep): void {
 }
 
 /**
- * LA FENÊTRE À DRIVE qu'ouvre un geste du PILOTE IA (#5042) — `MODAL_DEFS[].auto` en `self` (Course, Approche…) dont le
+ * LA FENÊTRE À DRIVE qu'ouvre un geste du PILOTE IA (#5042) — `MODAL_DEFS[].auto` en `self` (Course) dont le
  * porteur est conduit par l'IA (`aiDriven`) : elle se joue d'office par ses MÊMES gestes (`jouerLeDrive`), toutes
  * cadences, comme l'étape hôte qu'aucun humain ne tient (`jouerLHoteDOffice`) ; celle d'un humain reste à lui, Rapide
  * compris. La fenêtre qu'ouvre ce drive suit la même loi ; rien ne bouge : elle reste.

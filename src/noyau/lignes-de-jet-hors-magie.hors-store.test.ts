@@ -2,8 +2,8 @@
  * UNE SEULE SOURCE DE LIGNE PAR JET, HORS MAGIE (#3059, lot J3) : la cible qu'une fenêtre annonce avant le jet est celle
  * que le résolveur jette (invariant de L4b). Flux FIGÉS (Main ensanglantée, Chirurgie, Évaluation) : la ligne est posée
  * au pending à l'ouverture (`rollLine`) et le résolveur la jette, même si l'acteur change ensuite. Flux sur l'ACTEUR
- * VIVANT (Course, Approche, Chute, Fuite, Corruption) : un lecteur pur du noyau (`ligneDuTestNomme`), lu par la
- * fenêtre web, par la projection des hôtes (`jetsEnVue`) et par le résolveur ; Frénésie : son étape (`etapeDeFrenesie`). Fixture
+ * VIVANT (Course, Chute, Fuite, Corruption) : un lecteur pur du noyau (`ligneDuTestNomme`), lu par la
+ * fenêtre web, par la projection des hôtes (`jetsEnVue`) et par le résolveur ; Frénésie et Approche : leur étape (`etapeDeFrenesie`, `retenuParLaPeur`). Fixture
  * commune : l'acteur devient *Exténué* entre l'ouverture et le jet ; les Tests nommés sont ceux de la fiche de test
  * (`poserFicheDeTest`), à Difficulté non intermédiaire. Course LDB 15 l.41 ; Chute LDB 15 l.82 ; Fuite LDB 15 l.66 ;
  * Frénésie LDB 21 l.31 ; Approche LDB 21 l.27 ; Corruption LDB 19 l.29 ; Main ensanglantée AA 07 l.117 ; Chirurgie
@@ -19,7 +19,7 @@ import { passeDeLOperation } from './acteDeSoin';
 import { evaluerLObjet } from './merchantFlow';
 import { applyEffects } from './combatEffects';
 import { ligneDuTestNomme } from './rollFlowSpecs';
-import { etapeDeFrenesie } from './combatFlow';
+import { etapeDeFrenesie, retenuParLaPeur } from './combatFlow';
 import { fenetreDeCorruption, refusDeLaNature } from './fenetreDeCorruption';
 import { jetsEnVue } from './jetsEnVue';
 import { emptyScene } from './monde/scene';
@@ -103,16 +103,17 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
     expect(enVue, 'jetsEnVue').toBe(annoncee.target);
   });
 
-  it('Approche d’une source de Peur : idem', () => {
+  it('Approche d’une source de Peur : l’étape annonce la cible du Test de la fiche, et la jette', () => {
     poserFicheDeTest();
     const banc = ouvrirLeBanc();
-    enCombat(banc, heros());
-    banc.setState({ pendingApproach: { combatantId: 'h', test: testDeRegle('calme-d-approche', 'se-rapprocher', banc.getState().catalogue), sourceId: 'x', intent: { kind: 'tile', pt: { x: 2, y: 1 } }, result: null } });
-    exterue(banc, 'h');
-    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingApproach!.test, banc.getState().catalogue));
-    const enVue = cibleEnVue(banc.getState(), 'approche', 'h');
-    banc.getState().jetLancer('approche');
-    expect(cibleMesuree(banc.getState().pendingApproach!.result as never)).toEqual(annoncee);
+    const source = heros('e', { kind: 'ennemi', pos: { x: 5, y: 1 } });
+    enCombat(banc, heros('h', { psychState: [{ type: 'peur', sourceId: 'e', indice: 1, calmeDR: 0 }] }), source);
+    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), testDeRegle('calme-d-approche', 'se-rapprocher', banc.getState().catalogue), banc.getState().catalogue));
+    retenuParLaPeur(banc.getState, banc.setState, acteur(banc.getState(), 'h'), { x: 2, y: 1 }, { kind: 'tile', pt: { x: 2, y: 1 } });
+    const avant = etapeCourante(banc.getState);
+    const enVue = cibleEnVue(banc.getState(), 'cascade', 'h');
+    banc.getState().jetLancer('cascade', avant.id);
+    expect(cibleMesuree(etapeCourante(banc.getState).result as never)).toEqual(annoncee);
     expect(enVue, 'jetsEnVue').toBe(annoncee.target);
   });
 

@@ -146,12 +146,6 @@ describe('forme persistée — ce que le chargement lit', () => {
     expect(applierDe('maladie-test-quotidien'), 'l’applier du cycle de maladie doit exister').toBeDefined();
   });
 
-  it('le jet d’Approche en attente se sauve tel quel (#1882, #1906)', () => {
-    const approche = { combatantId: 'H', sourceId: 'E', intent: { kind: 'entity' as const, id: 'E' }, result: null };
-    const s = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), pendingApproach: approche as never }), 'x');
-    expect((s.data as { pendingApproach?: unknown }).pendingApproach, 'la forme neuve est PERSISTÉE').toEqual(approche);
-  });
-
   it('le cap d’exploration est une entrée de GROUPE (#1362)', () => {
     const data = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), facing: poserCapDuGroupe({}, 'E') }), 'maintenant').data as { facing: Record<string, Dir8> };
     expect(capDuGroupe({ facing: data.facing })).toBe('E');

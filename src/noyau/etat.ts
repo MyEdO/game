@@ -55,7 +55,6 @@ import type {
   PendingShipManeuver,
   PendingShipBattery,
   PendingShanty,
-  PendingApproach,
   PendingRenounce,
   PendingDefense,
   PendingDisengage,
@@ -302,8 +301,7 @@ export interface BattleState {
   /** Budget de Mouvement ÉTENDU du Tour après une Course (Marche + Course + DR, LDB 15 l.41) :
    *  le reliquat non parcouru reste dépensable en segments. Null hors Course ; purgé au Tour/Round. */
   runBudget?: number | null;
-  /** Test `calme-d-approche` d'une source de Peur (LDB 21 l.27) — une tentative par Tour :
-   *  'passed' = approches libres ce Tour ; 'failed' = aucune approche ce Tour. Purgé au Tour/Round. */
+  /** Verdict du Test `calme-d-approche` › `se-rapprocher` du Tour (`retenuParLaPeur`), purgé au Tour/Round. LDB 21 l.27 */
   fearGate?: 'passed' | 'failed' | null;
   /** COOP : les SIÈGES qui demandent la PAUSE du prochain début de Round (fenêtre Chance « agir en
    *  premier ») — sinon les rounds s'enchaînent sans gate (arbitrage). Un siège n'ajoute et ne retire
@@ -860,8 +858,6 @@ export interface EtatDeJeu {
   pendingShipBattery: PendingShipBattery | null;
   /** Chanson de marin en cours (Talent, MDG 09 l.32-40 : choix de la chanson + Test de Divertissement (Chant)). */
   pendingShanty: PendingShanty | null;
-  /** Approche d'une source de Peur en cours (Test différant le clic — LDB 21 l.27). */
-  pendingApproach: PendingApproach | null;
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
   /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative). */
   pendingRoundStart: { round: number; readyBySeat?: Record<number, boolean> } | null;
@@ -919,7 +915,7 @@ export interface EtatDeJeu {
   finDeSeance: FinDeSeance | null;
   /** Combat monté (AA 9 l.36) : clic sur un couple cavalier+monture (deux ennemis) → choisir lequel
    *  frapper (le cavalier −10 si l'on est plus petit que la monture ; abattre la monture désarçonne).
-   *  `intentionId` = l'intention du clic qui a ouvert ce choix (cf. `PendingApproach`). */
+   *  `intentionId` = l'intention du clic qui a ouvert ce choix (cf. `OptionsDuClic`). */
   pendingMountTarget: { riderId: string; mountId: string; intentionId?: IdDIntention } | null;
   /** Temps de jeu : minutes depuis l'époque (Hexenstag 2512 00:00, cf. clock.ts). « Tout est horodaté ». */
   gameTime: number;

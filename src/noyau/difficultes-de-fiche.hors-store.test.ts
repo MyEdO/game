@@ -48,6 +48,7 @@ const cible = (c: Combatant, regle: keyof typeof FICHE_DE_TEST, cle: string) => 
 
 let banc: Banc;
 const g = () => banc.getState();
+const etapeDApproche = () => g().pendingCascade?.participants.find((e) => e.kind === 'approche');
 
 function heros(): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1, talentsRolled: false });
@@ -57,7 +58,7 @@ function heros(): Combatant {
 
 /** Combat de la scène de test, tour du héros, rien d'engagé. */
 function auCombat(): { H: Combatant; E: Combatant } {
-  banc.setState({ party: [heros()], pendingRun: null, pendingApproach: null, pendingDisengage: null, pendingCascade: null });
+  banc.setState({ party: [heros()], pendingRun: null, pendingDisengage: null, pendingCascade: null });
   g().lancerLaScene(testScene());
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');
@@ -183,9 +184,10 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     H.psychState = [{ type: 'peur', sourceId: E.id, indice: 2, calmeDR: 0 }];
     banc.setState({ battle: { ...g().battle!, reachable: new Map([['11,10', 1]]) } });
     g().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
-    expect(g().pendingApproach!.test).toMatchObject(testDeFiche('calme-d-approche', 'se-rapprocher'));
-    g().jetLancer('approche');
-    expect(g().pendingApproach!.result!.target).toBe(cible(H, 'calme-d-approche', 'se-rapprocher'));
+    const { skill, difficulty } = testDeFiche('calme-d-approche', 'se-rapprocher');
+    expect(etapeDApproche()).toMatchObject({ teste: { skill }, difficulty });
+    g().jetLancer('cascade', etapeDApproche()!.id);
+    expect(etapeDApproche()!.result!.target).toBe(cible(H, 'calme-d-approche', 'se-rapprocher'));
   });
 
   it('Se rapprocher d’une Peur, charge : le même Test `se-rapprocher`', () => {
@@ -193,7 +195,8 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     H.psychState = [{ type: 'peur', sourceId: E.id, indice: 2, calmeDR: 0 }];
     E.pos = { x: 13, y: 10 };
     cliquerSurLeCombattant(g, E.id, { confirm: true, intentionId: 'charge' });
-    expect(g().pendingApproach!.test).toMatchObject(testDeFiche('calme-d-approche', 'se-rapprocher'));
+    const { skill, difficulty } = testDeFiche('calme-d-approche', 'se-rapprocher');
+    expect(etapeDApproche()).toMatchObject({ teste: { skill }, difficulty });
   });
 
   it('La source de Peur se rapproche : la rangée du craintif porte le Test `source-se-rapproche`', () => {

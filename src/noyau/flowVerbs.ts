@@ -63,7 +63,6 @@ export const FLOW_VERBS = {
   mainEnsanglantee: { kind: 'mono', verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingHandGate', field: 'attackerId' } },
   // Contre-magie : `casterId` = le DISSIPEUR qui roule (le sort visé porte son propre `spellCasterId`,
   // qui ne dépense rien ici).
-  approche:     { kind: 'mono', verbs: ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'inverser', 'annuler', 'valider'], jetOwner: { pending: 'pendingApproach', field: 'combatantId' } },
   // Soin / Chirurgie : le SOIGNEUR roule et dépense (le patient ne lance rien) — `targetId` ne porte
   // aucun jet.
   soins:        { kind: 'mono', verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'], jetOwner: { pending: 'pendingHeal', field: 'healerId' } },

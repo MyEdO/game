@@ -146,7 +146,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     state: { pendingCorruption: { heroId: 'H', kind: 'exposition', level: 'mineure', nature: 'physique', test: testDeRegle('influences-corruptrices', 'physique'), natureFixee: true, menace: 'corruption', ...rate } },
     read: flatRead('pendingCorruption'),
   },
-  approche: { state: { pendingApproach: { combatantId: 'H', test: testDeRegle('calme-d-approche', 'se-rapprocher'), sourceId: 'E', result: rate } }, read: resultRead('pendingApproach') },
   chansonDeMarin: { state: { pendingShanty: { singerId: 'H', shantyId: 'x', result: rate } }, read: resultRead('pendingShanty') },
   course: {
     state: { pendingRun: { combatantId: 'H', test: testDeRegle('course', 'courir'), dest: { x: 5, y: 0 }, result: { success: false, roll: 88, target: T, dr: -4 } } },

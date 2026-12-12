@@ -85,7 +85,7 @@ describe('#5043 — l’IA sous Peur s’approche par la porte du joueur (`reten
     tourDe('e', 1);
     expect(lignes(), 'le Test a été joué, et raté').toContain(t('cs.courageNo', { name: 'e', src: 'h' }));
     expect(chebyshev(ici('e').pos!, ici('h').pos!), 'retenue').toBeGreaterThanOrEqual(avant);
-    expect([g().pendingApproach, g().battle!.turn], 'aucune fenêtre ne reste, le tour a passé').toEqual([null, 1]);
+    expect([g().pendingCascade, g().battle!.turn], 'aucune fenêtre ne reste, le tour a passé').toEqual([null, 1]);
   });
 
   it('la réussite relance le geste : elle rejoint sa cible', () => {
@@ -102,7 +102,7 @@ describe('cadence manuelle : le geste de l’IA ne bloque jamais son tour (Cours
     tourDe('e', 1);
     expect(lignes()).toContain(t('cs.courageYes', { name: 'e', src: 'h' }));
     expect(ici('e').pos!.x - 2, 'au-delà de la Marche : elle a Couru').toBeGreaterThan(4);
-    expect([g().pendingApproach, g().pendingRun, g().battle!.turn]).toEqual([null, null, 1]);
+    expect([g().pendingCascade, g().pendingRun, g().battle!.turn]).toEqual([null, null, 1]);
   });
 });
 

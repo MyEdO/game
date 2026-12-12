@@ -881,10 +881,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const p = s.pendingHandGate;
     return p && vue('mainEnsanglantee', [ligneFixe(p.attackerId, 'dexterite', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
   },
-  approche: (s, cat) => {
-    const p = s.pendingApproach;
-    return p && vue('approche', [ligne(p.combatantId, libelleDuTestNomme(p.test, cat), p.result, cibleDuLecteur(s, p.combatantId, (c) => ligneDuTestNomme(c, p.test, cat)), { reference: referenceDuSujet(p.test) }, cat)]);
-  },
   soins: (s, cat) => {
     const p = s.pendingHeal;
     return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);

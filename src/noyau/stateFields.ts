@@ -83,7 +83,6 @@ const STATE_FIELDS = {
   pendingShipManeuver: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingShipBattery: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingShanty: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingApproach: { init: null, resetOn: ['scene'] },
   pendingRoundStart: { init: null, resetOn: [] },
   preemptAiming: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingFateSave: { init: null, resetOn: [] },

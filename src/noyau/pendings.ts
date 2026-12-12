@@ -64,7 +64,6 @@ import type {
   IdDeChoixDeCibles,
   IdDeLigneDeButin,
   IdDePlaieDeLOperation,
-  IdDIntention,
   IdDeVoie,
 } from './designations';
 /** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
@@ -611,21 +610,6 @@ export interface PendingShanty {
   result: JetPose | null;
   rerolled?: boolean;
   forcee?: true;
-}
-/** Approche d'une source de PEUR (LDB 21 l.27) : le clic d'approche est DIFFÉRÉ derrière ce Test sec.
- *  Succès → l'intention est relancée (approches libres ce Tour) ; échec → aucune approche ce Tour
- *  (battle.fearGate). */
-export interface PendingApproach {
-  combatantId: string;
-  /** Test de la fiche `calme-d-approche`, posé à l'ouverture (`testDeRegle`). */
-  test: TestNomme;
-  /** Source de Peur la plus proche dont le déplacement RAPPROCHE. */
-  sourceId: string;
-  /** Geste différé, relancé après un succès avec l'intention de son clic d'origine (`OptionsDuClic.intentionId`), que ce
-   *  clic a dissoute. */
-  intent: { kind: 'tile'; pt: Pt; intentionId?: IdDIntention } | { kind: 'entity'; id: string; intentionId?: IdDIntention };
-  result: { success: Verdict; roll: number; target?: number; clamped?: number; sl: DR } | null;
-  rerolled?: boolean;
 }
 // Psychologie de COMBAT (Peur/Terreur/Traits ciblés, LDB 21) : passes de DÉBUT et de FIN de Round —
 //  étapes `kind:'psychologieDeCombat'` (cf. CascadeStep.psychologieDeCombat). LDB 21 l.9, l.25

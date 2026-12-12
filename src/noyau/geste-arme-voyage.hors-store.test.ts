@@ -33,12 +33,13 @@ import { chebyshev } from '../engine/grid';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const get = () => banc.getState();
+const etapeDApproche = () => get().pendingCascade?.participants.find((e) => e.kind === 'approche');
 
 /** Combat témoin : un héros au tour ENTIER, un ennemi placé à distance de Charge (hors d'Allonge). */
 function setup(opts: { peur?: boolean } = {}) {
@@ -67,12 +68,11 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
     banc.jouerLaCase('charge'); // le joueur ARME la case Charge, puis clique la cible
     cliquerSurLeCombattant(get, E.id, { confirm: true });
     // Le gate de Peur s'ouvre : rien n'est commis, l'intention a été dissoute par ce clic.
-    expect(get().pendingApproach, 'le Test de Calme d’approche ne s’est pas ouvert').not.toBeNull();
+    expect(etapeDApproche(), 'le Test de Calme d’approche ne s’est pas ouvert').toBeDefined();
     expect(get().localIntent, 'témoin : le clic a bien dissous l’intention').toBeNull();
-    banc.setState({ pendingApproach: { ...get().pendingApproach!, result: { success: verdictFixe(true), roll: 5, target: 50, sl: drFixe(4) } } });
     banc.abandonner();
-    get().jetValider('approche');
-    banc.reprendreLesEnAttente(); // joue le glissé d'approche → ouvre la frappe
+    avanceEtapeCascade(get, () => 5);
+    banc.jusquA((e) => !!e.pendingAttack); // le clic relancé, puis le glissé de la Charge → ouvre la frappe
     const h = get().battle!.combatants.find((c) => c.id === H.id)!;
     expect(get().refus, 'le geste GAGNÉ au jet a été refusé à la relance').toBeNull();
     expect(chebyshev(h.pos!, E.pos!), 'le héros n’a pas rejoint sa cible').toBe(1);
@@ -83,7 +83,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
     const { H, E } = setup({ peur: true });
     cliquerSurLeCombattant(get, E.id, { confirm: true }); // aucune case armée → refus immédiat
     expect(get().refus?.texte ?? '', 'le refus n’a pas été dit').toContain('Charge');
-    expect(get().pendingApproach, 'un gate s’est ouvert pour un geste refusé').toBeNull();
+    expect(etapeDApproche(), 'un gate s’est ouvert pour un geste refusé').toBeUndefined();
     expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 10, y: 10 });
   });
 

@@ -260,7 +260,7 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
  * possession suit le PORTEUR du jet (`jetOwner`), joué par `appliquerLIntentionDUnSiege`.
  */
 describe('#2961 — annulations et jets d’un flux mono : la possession suit le porteur du jet', () => {
-  const ANNULATIONS_NUES = ['course', 'chansonDeMarin', 'approche', 'mainEnsanglantee'].map((f) => `jetAnnuler@${f}`);
+  const ANNULATIONS_NUES = ['course', 'chansonDeMarin', 'mainEnsanglantee'].map((f) => `jetAnnuler@${f}`);
   const AUTRES = ['jetAnnuler@incantation', 'jetAnnuler@soins', 'jetAnnuler@chirurgie', 'jetLancer@attaque', 'jetLancer@incantation', 'jetLancer@desengagement'];
   /** Le verbe, le flux et le porteur du geste `verbe@flux`. */
   const geste = (cle: string) => {
@@ -297,6 +297,28 @@ describe('#2961 — annulations et jets d’un flux mono : la possession suit le
     expect(banc.getState().pendingCascade).toBe(avant);
     expect(applyIntent(1, 'jetAnnuler', ['cascade'])).toBe('appliquee');
     expect(battement()).toBeUndefined();
+  });
+});
+
+/** Le clic d'approche de l'invité vers la source de sa Peur ouvre l'étape de SON héros : son jet est le sien. LDB 21 l.27 */
+describe('Approche sous Peur : l’étape du héros de l’invité', () => {
+  it('un siège tiers ne la jette pas ; le siège du porteur la jette, la valide, et son héros avance', () => {
+    const { hero, enemy } = setup();
+    hero.engagedWith = [];
+    enemy.engagedWith = [];
+    enemy.pos = { x: 3, y: 0 };
+    hero.characteristics['force-mentale'] = 95;
+    hero.psychState = [{ type: 'peur', sourceId: 'e1', indice: 1, calmeDR: 0 }];
+    banc.setState({ battle: { ...banc.getState().battle!, reachable: new Map([['1,0', 1]]) } });
+    expect(applyIntent(1, 'cliquerLaCase', [{ x: 1, y: 0 }, undefined, { confirm: true }])).toBe('appliquee');
+    const id = banc.getState().pendingCascade!.participants.find((e) => e.kind === 'approche')!.id;
+    expect(banc.getState().pendingCascade!.participants[0]).toMatchObject({ actorId: 'h2' });
+    expect(applyIntent(2, 'jetLancer', ['cascade', id])).toBe('refusee');
+    expect(applyIntent(1, 'jetLancer', ['cascade', id])).toBe('appliquee');
+    expect(applyIntent(1, 'jetValider', ['cascade'])).toBe('appliquee');
+    banc.reprendreLesEnAttente();
+    const b = banc.getState().battle!;
+    expect([b.fearGate, b.combatants.find((c) => c.id === 'h2')!.pos]).toEqual(['passed', { x: 1, y: 0 }]);
   });
 });
 
