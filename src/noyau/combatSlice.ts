@@ -251,10 +251,10 @@ import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuver
 import {
   bandageSeul,
   modesDOuverture,
-  HEAL_MODES,
   raisonDeModeDeSoinEnCombat,
+  retraitParSoins,
   resolveWoundsHeal,
-  resolveBleedHeal,
+  resolveSoinDEtat,
   maladresseDeSoin,
   resolveExtractLodgedAmmo,
   applyHealWounds,
@@ -2177,10 +2177,6 @@ export function createCombatSlice(get: Get, set: Set) {
     },
 
     // ── Guérison (LDB 09 l.254-269) — soin de Blessures / arrêt d'Hémorragie ──
-    // Variante AA (AA 07 l.9) : retirer un État Hémorragique passe par un Test de Guérison
-    // Accessible (+20) au lieu d'Intermédiaire (+0) — le soin de Blessures reste Intermédiaire dans
-    // les deux versions. Gaté par la règle optionnelle `combat-aa-blessures` (policy.ts).
-
     ouvrirLaGuerison: (targetId: string) => {
       // La barre du geste (`barreDuGeste`) ; le Soin armé.
       const barre = barreDuGeste(get());
@@ -2193,11 +2189,11 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!campAuContact(get().scene, battle, healer).some((c) => c.id === target.id)) return void refuserGesteDuSiege(get, set, t('cf.horsDePortee'));
       // L'acte d'ouverture : le premier que le soigneur ouvre sur la cible ; il se change par `jetRegler('soins', 'mode')`.
       const cat = get().catalogue;
-      const mode = modesDOuverture(target, healer, cat)[0] ?? HEAL_MODES[0];
+      const mode = modesDOuverture(target, healer, cat)[0] ?? 'blessures';
       const ouverture = soinDOuverture(healer, mode, target, cat);
       const raison = raisonDeModeDeSoinEnCombat(target, mode, cat) ?? (ouverture ? null : refusDuTestDeSoin(healer, mode, { test: 'guerison', bandages: false }, target, cat));
       if (raison || !ouverture) return void refuserGesteDuSiege(get, set, garanti(raison, mode, 'refus du soin'));
-      const { skillValue, difficulty, ligne } = jetDuSoigneur(healer, ouverture.test, mode, cat);
+      const { skillValue, difficulty, ligne } = jetDuSoigneur(healer, ouverture.test, mode, target, cat);
       set({
         pendingHeal: {
           healerId: healer.id, healerName: nomDe(healer), targetId: target.id,
@@ -2594,24 +2590,24 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (p?.roll != null) set({ pendingHeal: { ...p, unitesDuJet: retenues ? p.roll : undefined } });
       },
       /** Jugé par `refusDuModeDuSoin`. Hors combat, l'acte recalcule son soin entier (`soinDeLActe` : soigneur,
-       *  ligne, Difficulté) ; en combat, la Difficulté dépend du mode (variante AA, cf. `healDifficulty`). */
+       *  ligne, Difficulté) ; en combat, la Difficulté dépend du mode (`healDifficulty`). */
       mode: (mode) => {
         const ph = garanti(get().pendingHeal, mode, 'soin de l’acte');
         const raison = refusDuModeDuSoin(get(), mode);
         if (raison) return void refuserGesteDuSiege(get, set, raison);
-        const bandagesDe = actePanse(mode) ? ph.bandagesDe : null;
+        const bandagesDe = actePanse(mode, get().catalogue) ? ph.bandagesDe : null;
         if (!get().battle) return void set({ pendingHeal: { ...soinDeLActe(get(), mode), bandagesDe } });
         const soigneur = actorIn(get(), ph.healerId);
+        const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
         // CRB 038 l.31. Le passage entre la pose seule et un Test change aussi la Compétence.
         if (soigneur && ph.mode !== mode && (ph.mode === 'bandage' || mode === 'bandage')) {
-          const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
           const ouverture = soinDOuverture(soigneur, mode, patient, get().catalogue);
           if (ouverture) {
-            const jet = jetDuSoigneur(soigneur, ouverture.test, mode, get().catalogue, ph.support);
+            const jet = jetDuSoigneur(soigneur, ouverture.test, mode, patient, get().catalogue, ph.support);
             return void set({ pendingHeal: { ...ph, mode, bandagesDe, test: ouverture.test, ...jet, clamped: undefined, ...cibleMesuree(jet.ligne) } });
           }
         }
-        const difficulty = difficulteDuSoin(ph.test, mode, get().catalogue);
+        const difficulty = difficulteDuSoin(ph.test, mode, get().catalogue, patient);
         const ligne = rollLine({
           actor: soigneur, ...(soigneur ? { test: IDS_DU_TEST_DE_SOIN[ph.test] } : {}),
           difficulty, valeur: ph.skillValue, soutien: ph.test === 'guerison' ? ph.support : undefined,
@@ -2625,7 +2621,8 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (!ph) return;
         if (refuseSi(get, set, () => refusDuTestDuSoin(get(), test))) return;
         const soigneur = garanti(actorIn(get(), ph.healerId), ph.healerId, 'soigneur combattant');
-        const { skillValue, difficulty, ligne } = jetDuSoigneur(soigneur, test, ph.mode, get().catalogue, ph.support);
+        const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
+        const { skillValue, difficulty, ligne } = jetDuSoigneur(soigneur, test, ph.mode, patient, get().catalogue, ph.support);
         set({ pendingHeal: { ...ph, test, skillValue, difficulty, clamped: undefined, ligne, ...cibleMesuree(ligne) } });
       },
       /** Jugé par `refusDesBandages` ; la route coop n'admet que le siège du porteur (`porteurDeLaValeur`). */
@@ -2909,8 +2906,8 @@ function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladresse?: num
     if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
   } else if (ph.mode === 'bandage') {
     if (panse) log.push(...panserLaPlaie(target));
-  } else if (ph.mode === 'hemorragie') {
-    log.push(...resolveBleedHeal(target, dr, ph.success, params, st.catalogue, ph.intBonus, deMaladresse));
+  } else if (retraitParSoins(ph.mode, st.catalogue)) {
+    log.push(...resolveSoinDEtat(target, ph.mode, dr, ph.success, params, st.catalogue, ph.intBonus, deMaladresse));
   } else {
     // CRB 038 l.19+224+230+240 ; CRB 086 l.234 ; LDB 18 l.222 ; LDB 62 l.250
     if (ph.mode === 'munition') log.push(...resolveExtractLodgedAmmo(target, ph.success, st.catalogue));

@@ -68,7 +68,7 @@ import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
 import { waterAppliesToSchema } from '../defs/water-exposure';
 import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
-import type { HealMode } from '../../../engine/healing';
+import type { ActeDuCorps } from '../../../engine/healing';
 import { dataLabel } from '../dataLabel';
 import type { PlayerText } from '../../../i18n/playerText';
 
@@ -345,18 +345,18 @@ export const recolterSchema = nommerChamps(z.strictObject({
  *  directe. `lieu` = un lieu de la carte du projet (`LIEUX_DU_PROJET`). MDG 15 l.127-129 */
 export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type"  }, lieu: { label: "lieu" , texte: { regime: "technique"} } });
 
-/** Les actes payants de l'infirmerie, dans l'ordre où elle les présente. */
-const acteDeSoinSchema = enumNomme({
-  blessures: 'Soigner les Blessures', hemorragie: 'Arrêter l’Hémorragie', munition: 'Retirer une munition',
+/** Les actes payants de l'infirmerie, dans l'ordre où elle les présente ; l'acte d'un État nomme son id (`retireParSoins`). */
+const acteDeSoinSchema = z.union([enumNomme({
+  blessures: 'Soigner les Blessures', munition: 'Retirer une munition',
   traumatisme: 'Soigner la déchirure', chirurgie: 'Opérer', reeducation: 'Rééduquer un membre',
   infection: 'Traiter une infection de plaie',
-} satisfies Record<Exclude<HealMode, 'bandage'>, string>);
+} satisfies Record<Exclude<ActeDuCorps, 'bandage'>, string>), idDe('etat')]);
 
 /** LDB 75 l.19 */
 export const medicalAidSchema = nommerChamps(z.strictObject({
   type: z.literal('medicalAid'),
   acts: z
-    .array(nommerChamps(z.strictObject({ act: acteDeSoinSchema, montant: montantSansTirageSchema.optional() }), { act: { label: "acte"  }, montant: { label: "tarif" } }))
+    .array(nommerChamps(z.strictObject({ act: acteDeSoinSchema, montant: montantSansTirageSchema.optional() }), { act: { label: "acte", texte: { regime: "technique" } }, montant: { label: "tarif" } }))
     .optional(),
   entityId: ref(PERSONNAGES_DE_LA_SCENE),
   portee: porteeDeCotisationSchema.optional(),

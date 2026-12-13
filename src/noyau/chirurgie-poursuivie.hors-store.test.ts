@@ -84,7 +84,7 @@ function attendLaReprise(): void {
 }
 
 /** Joue l'acte immédiat `mode` au jet imposé `jet`, entre deux passes. */
-function soigner(mode: 'hemorragie' | 'blessures', jet: number): void {
+function soigner(mode: 'hemorragique' | 'blessures', jet: number): void {
   s().jetRegler('soins', 'mode', mode);
   s().jetLancer('soins');
   s().jetImposerLeResultat('soins', jet);
@@ -101,7 +101,7 @@ describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul
     expect(lePatient().wounds.current, '1d10 de la passe, puis 1 de l’Hémorragique au Round').toBe(6);
     expect(hasCondition(lePatient(), 'hemorragique', s().catalogue)).toBe(true);
     attendLaReprise();
-    soigner('hemorragie', 20);
+    soigner('hemorragique', 20);
     expect(hasCondition(lePatient(), 'hemorragique', s().catalogue), 'la Guérison retire l’Hémorragique (LDB 09 l.259)').toBe(false);
     soigner('blessures', 20);
     expect(lePatient().wounds.current, 'BI + DR, au plafond').toBe(12);
@@ -123,8 +123,8 @@ describe('#5470 — une Hémorragie que seule la Chirurgie lève (LDB 18)', () =
     poserEtatAAuteur(p, 'hemorragique', 1, null, undefined, undefined, s().catalogue);
     const bleed = p.conditions.find((x) => x.id === 'hemorragique')!;
     bleed.unlockBy = 'surgery';
-    expect(raisonDeModeDeSoin(p, 'hemorragie')).toBe(raisonVerrouEtat(bleed, p, s().catalogue));
-    expect(raisonDeModeDeSoin(p, 'hemorragie')).not.toBeNull();
+    expect(raisonDeModeDeSoin(p, 'hemorragique')).toBe(raisonVerrouEtat(bleed, p, s().catalogue));
+    expect(raisonDeModeDeSoin(p, 'hemorragique')).not.toBeNull();
   });
 });
 

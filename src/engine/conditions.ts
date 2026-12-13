@@ -209,11 +209,11 @@ export function sansReactionAuxEtats<T>(fn: () => T): T {
   }
 }
 
-/** Un pion de plus par DR. LDB 16 l.61, l.70, l.77, l.107, l.125 */
+/** Un pion de plus par DR. LDB 16 l.66, l.76, l.84, l.107, l.127 */
 const UN_PAR_DR: PerSL = { every: 1, amount: 1 };
 
 /** Pions retirés par un Test réussi au DR `dr`, un plus l'échelle `parDR` (`slBonus`), bornés aux `stacks` présents ; aucun sur
- *  un échec. LDB 16 l.61, l.70, l.77, l.107, l.125 ; CRB 042 l.43 */
+ *  un échec. LDB 16 l.66, l.76, l.84, l.107, l.127 ; CRB 042 l.43 */
 export function recoveredStacks(dr: number, stacks: number, success: boolean, parDR: PerSL = UN_PAR_DR): number {
   if (!success || stacks <= 0) return 0;
   return Math.min(stacks, 1 + slBonus({ sl: dr }, parDR));

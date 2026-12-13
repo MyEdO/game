@@ -4615,7 +4615,7 @@
                }
               },
               {
-               "act": "hemorragie",
+               "act": "hemorragique",
                "montant": {
                 "brass": 48
                }
@@ -5031,7 +5031,7 @@
                }
               },
               {
-               "act": "hemorragie",
+               "act": "hemorragique",
                "montant": {
                 "brass": 60
                }

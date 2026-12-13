@@ -8,7 +8,7 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { difficultySchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { conditionSchema, executeesDe, jetSchema, passifsDe, perSLSchema, sujetsNonGarantis, triggeredEffectSchema } from '../grammaire/mecanique';
+import { conditionSchema, executeesDe, jetSchema, passifsDe, perSLSchema, retireParSoinsSchema, sujetsNonGarantis, triggeredEffectSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';
@@ -72,6 +72,7 @@ const doc = document(
     resolveHeals: z.number().int().min(1).optional(),
     /** LDB 16 l.74 ; CRB 042 l.103 */
     bloqueLeSoinAZero: z.literal(true).optional(),
+    retireParSoins: retireParSoinsSchema.optional(),
     /** LDB 16 l.56/70/84/92/107/117 ; LDB 62 l.250. */
     persistsAfterCombat: z.boolean().optional(),
     /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
@@ -107,6 +108,7 @@ const doc = document(
       hint: 'Blessures regagnées quand un point de Détermination retire cet État (À Terre : 1)',
     },
     bloqueLeSoinAZero: { label: 'Soin bloqué à 0 Blessure', hint: 'Le porteur à 0 Blessure ne regagne aucune Blessure tant qu’il porte l’État' },
+    retireParSoins: { label: 'Retiré par un Test de soin', hint: 'L’acte de soin qui retire l’État, de soi ou d’autrui' },
     persistsAfterCombat: { label: 'Persiste hors combat' },
     aLaSortie: { label: 'À la sortie', hint: 'États gagnés quand le dernier pion de cet État quitte son porteur, quelle que soit la voie' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },

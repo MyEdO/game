@@ -521,7 +521,7 @@ const motsDe = (s) => s.split('-').flatMap((p) => p.split(/(?=[A-Z])/)).filter(B
 /** Les littéraux des paramètres des verbes `verbes` en mots du lexique (`.claude/rules/verbes-du-noyau.md`) : chaque
  *  membre chaîne littéral d'un paramètre, à travers champs, tableaux, tuples, unions et types récursifs de `formes`, ne
  *  prend que des mots de `lexique` ; une union dont chaque membre est un id d'un même espace de `espaces` recopie cet
- *  espace, c'est une donnée, hors du lexique. Un mot hors du lexique lève, en nommant le verbe, le paramètre, le membre
+ *  espace, c'est une donnée, hors du lexique, comme les membres d'une union qui porte un espace entier de deux ids au moins. Un mot hors du lexique lève, en nommant le verbe, le paramètre, le membre
  *  et ses mots en faute. */
 export function litterauxDuLexique(verbes, formes, lexique, espaces) {
   const fautes = []
@@ -534,7 +534,13 @@ export function litterauxDuLexique(verbes, formes, lexique, espaces) {
         if (hors.length) fautes.push(`${ou} \`${f.valeur}\` (${hors.join(', ')})`)
         return
       }
-      case 'union': if (!recopieUnEspace(f.membres.filter((m) => m.genre !== 'null' && m.genre !== 'absent'))) for (const m of f.membres) visiter(m, ou, vus); return
+      case 'union': {
+        const membres = f.membres.filter((m) => m.genre !== 'null' && m.genre !== 'absent')
+        if (recopieUnEspace(membres)) return
+        const espace = espaces.find((ids) => ids.size > 1 && [...ids].every((id) => membres.some((m) => m.genre === 'litteral' && m.valeur === id)))
+        for (const m of f.membres) if (!(espace && m.genre === 'litteral' && espace.has(m.valeur))) visiter(m, ou, vus)
+        return
+      }
       case 'tableau': visiter(f.element, ou, vus); return
       case 'tuple': for (const e of f.elements) visiter(e, ou, vus); return
       case 'objet': for (const c of f.champs) visiter(c.forme, `${ou}.${c.nom}`, vus); return

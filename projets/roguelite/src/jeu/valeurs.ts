@@ -46,12 +46,12 @@ const candidatsDuPalier = (palier: number, carrieres?: string): Apport =>
 /** Les actes que l'hospice vend, et leur tarif en CO à chaque palier : `null`, l'hospice ne le
  *  pratique pas à ce palier ; 0, il est gratuit. Valeurs d'adaptation, MyEdO/game#4963, MyEdO/game#5122. */
 export const TARIFS_DE_L_HOSPICE = {
-  blessures: [null, 6, 3, 0], hemorragie: [null, 6, 3, 0], munition: [null, 6, 3, 0], traumatisme: [null, 20, 20, 10], chirurgie: [null, null, 60, 30],
+  blessures: [null, 6, 3, 0], hemorragique: [null, 6, 3, 0], munition: [null, 6, 3, 0], traumatisme: [null, 20, 20, 10], chirurgie: [null, null, 60, 30],
 } as const satisfies Partial<Record<HealMode, readonly (number | null)[]>>;
 export type ActeDeLHospice = keyof typeof TARIFS_DE_L_HOSPICE;
 /** Les actes que le chirurgien pratique : l'opération, et entre deux passes l'arrêt de l'Hémorragie et le soin des
  *  Blessures ; la sœur pratique les autres. MyEdO/game#5485 */
-export const ACTES_DU_CHIRURGIEN: readonly ActeDeLHospice[] = ['chirurgie', 'hemorragie', 'blessures'];
+export const ACTES_DU_CHIRURGIEN: readonly ActeDeLHospice[] = ['chirurgie', 'hemorragique', 'blessures'];
 /** Le prix des Larmes de Shallya de l'hospice à chaque palier ; `null` : l'hospice ne les vend pas à ce palier. */
 export const PRIX_DES_LARMES: readonly (number | null)[] = [null, null, 40, 20];
 /** Le miracle que les sœurs prient sur un héros marqué d'une séquelle. LDB 43 l.93-97 */

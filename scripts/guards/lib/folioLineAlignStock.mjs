@@ -84,9 +84,6 @@ export const FOLIO_LINE_ALIGN_RATCHET = [
   { fichier: 'src/data/stakes.json', ref: 'mer-tonneau-contamine', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'mer-tonneau-expose', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'rencontre-psychologie', occurrence: 1 },
-  { fichier: 'src/data/stakes.json', ref: 'soin-blessures', occurrence: 1 },
-  { fichier: 'src/data/stakes.json', ref: 'soin-hemorragie', occurrence: 1 },
-  { fichier: 'src/data/stakes.json', ref: 'soin-munition-logee', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'structure-critique', occurrence: 1 },
 ]
 

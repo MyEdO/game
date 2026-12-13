@@ -101,6 +101,7 @@
         "lockedReason": "il faut regagner au moins 1 Blessure",
         "resolveHeals": 1,
         "bloqueLeSoinAZero": null,
+        "retireParSoins": null,
         "passive": [
           {
             "op": "incomingAttackMod",
@@ -182,6 +183,7 @@
         "lockedReason": null,
         "resolveHeals": null,
         "bloqueLeSoinAZero": null,
+        "retireParSoins": null,
         "persistsAfterCombat": null,
         "aLaSortie": null,
         "grantGroups": null,
@@ -446,6 +448,10 @@
     ],
     "perStack": true,
     "bloqueLeSoinAZero": true,
+    "retireParSoins": {
+      "libelle": "Traiter l’Empoisonnement",
+      "difficulty": "intermediaire"
+    },
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -634,6 +640,12 @@
       }
     ],
     "perStack": true,
+    "retireParSoins": {
+      "libelle": "Arrêter l’Hémorragie",
+      "difficulty": "intermediaire",
+      "bandage": true,
+      "soinAuxAnimaux": true
+    },
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -726,6 +738,86 @@
         "lockedReason": null,
         "resolveHeals": null,
         "bloqueLeSoinAZero": null,
+        "retireParSoins": {
+          "libelle": "Arrêter l’Hémorragie",
+          "difficulty": "intermediaire",
+          "intBonus": true,
+          "bandage": true
+        },
+        "persistsAfterCombat": true,
+        "grantGroups": null,
+        "typeDeDegats": null
+      },
+      {
+        "when": {
+          "blessures": "aa"
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 80,
+          "note": "AA 07 l.9"
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -10,
+            "diseases": [
+              "blessure-purulente",
+              "infection-mineure",
+              "infection-du-sang"
+            ]
+          }
+        ],
+        "aLaSortie": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            }
+          }
+        ],
+        "condition": null,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "stacks": "self"
+                    },
+                    "ignoreTB": true,
+                    "ignoreAP": true
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "severity": 52,
+        "aiThreat": 4,
+        "perStack": true,
+        "stacksReducedBy": "bleedIgnore",
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "retireParSoins": {
+          "libelle": "Arrêter l’Hémorragie",
+          "difficulty": "accessible",
+          "bandage": true,
+          "soinAuxAnimaux": true
+        },
         "persistsAfterCombat": true,
         "grantGroups": null,
         "typeDeDegats": null

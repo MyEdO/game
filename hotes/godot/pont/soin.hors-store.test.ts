@@ -37,10 +37,10 @@ describe('le soin par le pont', () => {
     const reglages = () => Object.fromEntries(suite.vue.zones['fenetre.reglages'].map((r) => [r.libelle, r as Choix]));
     const acte = reglages().Soin;
     expect(acte.valeurs.filter((b) => b.presse).map((b) => b.libelle), 'l’acte déclaré est pressé').toEqual(['Soigner les Blessures']);
-    expect(acte.valeurs.find((b) => b.libelle === 'Arrêter l’Hémorragie')!.refus, 'un acte sans objet est fermé avec sa raison').toBe('Aucune Hémorragie');
+    expect(acte.valeurs.find((b) => b.libelle === 'Arrêter l’Hémorragie')!.refus, 'un acte sans objet est fermé avec sa raison').toBe('Aucun État Hémorragique');
     expect(acte.valeurs.find((b) => b.libelle === 'Opérer')!.refus, 'un acte d’infirmerie est fermé en combat').toBeTruthy();
     expect(reglages().Test.valeurs.map((b) => [b.libelle, b.presse, b.refus]), 'le Test, Guérison déclarée').toEqual([
-      ['Guérison', true, null], ['Soin aux animaux', false, 'Soin aux animaux ne soigne que les animaux'], ['Dextérité', false, 'La Dextérité n’arrête que l’Hémorragie'],
+      ['Guérison', true, null], ['Soin aux animaux', false, 'Soin aux animaux ne soigne que les animaux'], ['Dextérité', false, 'La Dextérité ne soigne qu’un État qui se panse'],
     ]);
 
     ({ suite } = drainer(appel, appel('jouer', enFocus(suite.vue)!.jeu)));

@@ -72,7 +72,7 @@ describe('fenêtre du soin — l’acte, refusé comme le réglage `soins.mode` 
     g().ouvrirLaGuerison('al');
     const lignes = confronter();
     for (const l of lignes) expect(l.reglage, `${l.mode} : même verdict, même raison`).toBe(l.fenetre);
-    expect(lignes.filter((l) => l.fenetre === null).map((l) => l.mode)).toEqual(['blessures', 'hemorragie', 'munition']);
+    expect(lignes.filter((l) => l.fenetre === null).map((l) => l.mode)).toEqual(['blessures', 'hemorragique', 'munition']);
   });
 
   it('« le patient sans Hémorragie » : l’Hémorragie et la Munition sont refusées par le patient', () => {
@@ -90,10 +90,10 @@ describe('fenêtre du soin — l’acte, refusé comme le réglage `soins.mode` 
     const al = cb({ id: 'al', label: 'Blessé', wounds: blessuresDeBase(12, 3), conditions: [{ id: 'hemorragique', value: 2 }, { id: 'munition-logee', value: 1 }], pos: { x: 2, y: 1 } });
     enCombat(doc, al);
     g().ouvrirLaGuerison('al');
-    expect(g().pendingHeal, 'chemin : la Dextérité sous Bandages ouvre l’Hémorragie').toMatchObject({ test: 'dexterite', mode: 'hemorragie' });
+    expect(g().pendingHeal, 'chemin : la Dextérité sous Bandages ouvre l’Hémorragie').toMatchObject({ test: 'dexterite', mode: 'hemorragique' });
     const lignes = confronter();
     for (const l of lignes) expect(l.reglage, `${l.mode} : même verdict, même raison`).toBe(l.fenetre);
-    expect(lignes.filter((l) => l.fenetre === null).map((l) => l.mode)).toEqual(['hemorragie']);
+    expect(lignes.filter((l) => l.fenetre === null).map((l) => l.mode)).toEqual(['hemorragique']);
   });
 
   it('après le dé, tout acte est refusé à la fenêtre', () => {
@@ -200,10 +200,10 @@ describe('Plaie ouverte', () => {
     const al = cb({ id: 'al', pos: { x: 2, y: 1 }, plaieOuverte: true, conditions: [{ id: 'hemorragique', value: 1 }] });
     enCombat(doc, al);
     g().ouvrirLaGuerison(al.id);
-    expect(g().pendingHeal?.mode).toBe('hemorragie');
+    expect(g().pendingHeal?.mode).toBe('hemorragique');
     g().jetRegler('soins', 'mode', 'bandage');
     expect(g().refus).toBeTruthy();
-    expect(g().pendingHeal?.mode).toBe('hemorragie');
+    expect(g().pendingHeal?.mode).toBe('hemorragique');
   });
 
   it('le soigneur passe de la Guérison au pansement sans Test et revient à son Test', () => {

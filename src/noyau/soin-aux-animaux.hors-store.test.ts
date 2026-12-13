@@ -12,7 +12,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { draineEtapes } from './cascade.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { garanti } from '../lib/garanti';
-import { estUnAnimal, refusDuTestDeSoin, soinDOuverture, stopBleedOutcome } from '../engine/healing';
+import { estUnAnimal, refusDuTestDeSoin, soinDOuverture, pionsRetiresParSoins, retraitParSoins } from '../engine/healing';
 import type { Combatant } from '../engine/types';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -51,7 +51,7 @@ describe('Soin aux animaux (LDB 09 l.521-528)', () => {
   it('un soigneur à Soin aux animaux sans Guérison ouvre le soin d’un animal par Soin aux animaux, Blessures comme Hémorragie', () => {
     const s = soigneur(['soin-aux-animaux']);
     expect(soinDOuverture(s, 'blessures', animal())?.test).toBe('soin-aux-animaux');
-    expect(soinDOuverture(s, 'hemorragie', animal())?.test).toBe('soin-aux-animaux');
+    expect(soinDOuverture(s, 'hemorragique', animal())?.test).toBe('soin-aux-animaux');
   });
 
   it('Soin aux animaux est refusé sur un humain, hors des deux actes, et sans la Compétence', () => {
@@ -63,8 +63,9 @@ describe('Soin aux animaux (LDB 09 l.521-528)', () => {
   });
 
   it('il stoppe UN État Hémorragique, quel que soit le DR (l.528) ; la Guérison en retire un par DR (l.261)', () => {
-    expect(stopBleedOutcome(3, 4, true, { test: 'soin-aux-animaux', bandages: false })).toBe(1);
-    expect(stopBleedOutcome(3, 4, true, { test: 'guerison', bandages: false })).toBe(4);
+    const saignement = retraitParSoins('hemorragique', catalogueDuProcessus())!;
+    expect(pionsRetiresParSoins(saignement, 3, 4, true, { test: 'soin-aux-animaux', bandages: false })).toBe(1);
+    expect(pionsRetiresParSoins(saignement, 3, 4, true, { test: 'guerison', bandages: false })).toBe(4);
   });
 });
 

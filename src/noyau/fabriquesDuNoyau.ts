@@ -103,7 +103,7 @@ import type { VainqueurDeTaverne } from '../engine/tavernGame';
 import type { SellRelation } from '../engine/seaVoyage';
 import type { VoyageCadence } from './voyageCadence';
 import type { CharMode } from './creation/procedure';
-import type { HealMode } from '../engine/healing';
+import type { ActeDuCorps } from '../engine/healing';
 import type { bankWithdrawOutcome, EntrainementOption, GenreDeDepot } from '../engine/activities';
 import type { CargoRaidOutcome } from '../engine/cargo';
 import type { RiverPerilKind } from '../engine/riverNavigation';
@@ -286,7 +286,7 @@ const verrousDuLexique: [
   Verrou<Mots<VoyageCadence>, MotDuLexique>,
   Verrou<Mots<ModeDEvaluation>, MotDuLexique>,
   Verrou<Mots<CounterDeclaration>, MotDuLexique>,
-  Verrou<Mots<HealMode>, MotDuLexique>,
+  Verrou<Mots<ActeDuCorps>, MotDuLexique>,
   Verrou<Mots<GenreDeDepot>, MotDuLexique>,
   Verrou<Mots<Main>, MotDuLexique>,
   Verrou<Mots<ReactionDeBouclier>, MotDuLexique>,

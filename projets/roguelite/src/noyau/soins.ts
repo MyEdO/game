@@ -167,7 +167,7 @@ function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<Parti
     const c = patient();
     const operation = partie.etat().medic?.surgery;
     if (!c || !operation) break;
-    if (hasCondition(c, COND.hemorragique, partie.etat().catalogue) && tenter('hemorragie')) continue;
+    if (hasCondition(c, COND.hemorragique, partie.etat().catalogue) && tenter(COND.hemorragique)) continue;
     if (c.wounds.current <= SEUIL_DU_SOIN_DES_BLESSURES && tenter('blessures')) continue;
     const critiqueFatale = (c.criticalWounds ?? 0) >= limiteDeCritiques(c) && c.wounds.current < DEGATS_MAX_D_UNE_PASSE;
     if (critiqueFatale || !tenter(operation.kind)) {
@@ -176,7 +176,7 @@ function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<Parti
       break;
     }
   }
-  for (let c = patient(); opere && c && hasCondition(c, COND.hemorragique, partie.etat().catalogue) && tenter('hemorragie'); c = patient());
+  for (let c = patient(); opere && c && hasCondition(c, COND.hemorragique, partie.etat().catalogue) && tenter(COND.hemorragique); c = patient());
   fermerLaPasse();
 }
 
