@@ -36,7 +36,15 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 
-const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const source = { book: 'livre-de-base', page: 295 } as const;
+/** Les paliers 0 et 1 d'Encombrement de la suite (LDB 61 l.37-38). */
+const cat = catalogueDeTest({
+  ...livreDe(catalogueDuBanc()),
+  'encumbranceTiers.json': [
+    { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, immobile: false, source },
+    { id: 'palier-1', type: 'encumbranceTiers', label: 'Palier 1', tier: 1, movePenalty: 1, moveFloor: 3, agilityPenalty: -10, agilityFloor: null, travelFatigue: 1, immobile: false, source },
+  ],
+});
 
 const chars = (over: Partial<Characteristics> = {}): Characteristics => ({
   'capacite-de-combat': 40, 'capacite-de-tir': 35, force: 30, endurance: 30, initiative: 30,
@@ -123,12 +131,12 @@ describe('#1153 L6 — les producteurs de combat POSENT leur nue (accesseur cano
     expect(t.base).toBe(combatBaseValue(attacker, 'melee', epee, { cat }));
   });
 
-  it('défense : `base` = `defenseBaseValue` — l’Encombrement reste dans la CIBLE, hors du départage', () => {
-    const defender = hero({ skills: SKILLS_DODGE, enc: 14 }); // palier 2 → −20 en Agilité (LDB 61)
+  it('défense : `base` = `defenseBaseValue` — le malus d’Encombrement de l’Agilité entre dans la nue (LDB 61 l.38-39)', () => {
+    const defender = hero({ skills: SKILLS_DODGE, enc: 10 }); // capacité 6 ; 10 ≤ 12 → palier 1
     const t = rollMeleeDefender(defender, 'esquive', makeRNG(3), undefined, undefined, undefined, undefined, cat);
-    expect(defenseBaseValue(defender, 'esquive', undefined, undefined, cat)).toBe(45);
-    expect(defenseValue(defender, 'esquive', undefined, undefined, cat)).toBe(25); // la valeur testée, elle, porte la charge
-    expect(t.base).toBe(45);
+    expect(defenseBaseValue(defender, 'esquive', undefined, undefined, cat)).toBe(35); // Agilité 30 − 10 + Esquive 15
+    expect(defenseValue(defender, 'esquive', undefined, undefined, cat)).toBe(35);
+    expect(t.base).toBe(35);
   });
 
   it('Empoignade (Force) et Désengagement (Corps à corps) posent aussi la leur', () => {
@@ -169,7 +177,7 @@ describe('#1153 L6 — la nue survit au RollBreakdown (fenêtre de défense, Cha
 
   it('la Chance ne change pas la GRANDEUR du départage : même nue avant et après re-hydratation', () => {
     const A = hero({ skills: SKILLS_CC });
-    const D = hero({ skills: SKILLS_DODGE, enc: 14 }); // fondue 25 ≠ nue 45
+    const D = { ...hero({ skills: SKILLS_DODGE }), activeEffects: [{ label: 'Entrave', testModChar: 'agilite', testMod: -20 }] } as unknown as Combatant; // fondue 25 ≠ nue 45
     const atk = hydrateTR(resolveMelee(A, D, epee, makeRNG(3), undefined, cat).attackerDetail!);
     const def1 = rollMeleeDefender(D, 'esquive', makeRNG(9), undefined, undefined, undefined, undefined, cat);
     const detail = finishMelee(A, D, epee, atk, def1, 'esquive', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat).defenderDetail!;
