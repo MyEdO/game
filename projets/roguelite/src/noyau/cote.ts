@@ -46,15 +46,16 @@ export const LIVRE_DE_LUSTRIE = {
   }],
 };
 
-/** Lustria 86 l.17-22. Les effectifs sont autant d'établissements indépendants (destruction, vacance). */
-function structures(fermes: number, defenses: number, ports: number, salles = 0, benediction?: NonNullable<Structure['benediction']>['id'], siege?: string): Structure[] {
+/** Lustria 86 l.17-22. Les effectifs sont autant d'établissements indépendants (destruction, vacance). `monument` : la
+ *  Bénédiction et la divinité du Monument (#6733). */
+function structures(fermes: number, defenses: number, ports: number, salles = 0, monument?: Required<Pick<Structure, 'benediction' | 'dieu'>>, siege?: string): Structure[] {
   const exemplaires = (id: Structure['kind']['id'], n: number): Structure[] =>
     Array.from({ length: n }, (_, i) => ({ id: id + '-' + (i + 1), kind: { id }, niveau: 1 }));
   const services = [
     ...exemplaires('ferme', fermes), ...exemplaires('fortification', defenses), ...exemplaires('port-de-colonie', ports),
     ...exemplaires('lieu-de-divertissement', salles),
   ];
-  if (benediction) services.push({ id: 'monument', kind: { id: 'monument' }, niveau: 1, benediction: { id: benediction } });
+  if (monument) services.push({ id: 'monument', kind: { id: 'monument' }, niveau: 1, ...monument });
   if (siege) services.push({
     id: 'capitole', label: siege, kind: { id: 'capitole' }, niveau: 1,
     when: { kind: 'flag', expr: 'audience-au-capitole' },
@@ -100,13 +101,17 @@ export function carteDeLustrie(cat: Catalogue): WorldMap {
     ...position(COLONIE, 'Le comptoir', 59, 52), croissance: { id: 'colonie' },
     port: { taille: 1, richesse: 1, production: ['bois-mer'] }, services: structures(2, 0, 1),
   };
+  /** La Bénédiction et la divinité de chaque Monument (Lustria 86 l.19-22). Port Reaver et Swamp Town nomment leur
+   *  divinité au Source ; celles de Skeggi et de la Citadelle du Crépuscule sont des valeurs d'adaptation (#6733), la
+   *  seconde prise parmi les divinités qui accordent sa Bénédiction de Protection (`gods.json`). */
+  const monument = (benediction: NonNullable<Structure['benediction']>['id'], dieu: NonNullable<Structure['dieu']>['id']) => ({ benediction: { id: benediction }, dieu: { id: dieu } });
   const comptoirs = [
-    port('skeggi', 69, 10, 4, structures(10, 5, 1, 1, 'benediction-de-puissance', 'Le Haut Siège'), ['bois-terre', 'produits-de-luxe-terre', 'commerce-terre'], ['armement', 'vivres']),
-    port('port-reaver', 62, 25, 3, structures(3, 1, 1, 2, 'benediction-de-tenacite'), ['bois-terre', 'produits-de-luxe-terre'], ['armement']),
-    port('swamp-town', 65, 39, 1, structures(3, 1, 1, 0, 'benediction-de-chance'), ['bois-terre', 'produits-de-luxe-terre'], ['vivres']),
+    port('skeggi', 69, 10, 4, structures(10, 5, 1, 1, monument('benediction-de-puissance', 'ulric'), 'Le Haut Siège'), ['bois-terre', 'produits-de-luxe-terre', 'commerce-terre'], ['armement', 'vivres']),
+    port('port-reaver', 62, 25, 3, structures(3, 1, 1, 2, monument('benediction-de-tenacite', 'manann')), ['bois-terre', 'produits-de-luxe-terre'], ['armement']),
+    port('swamp-town', 65, 39, 1, structures(3, 1, 1, 0, monument('benediction-de-chance', 'ranald')), ['bois-terre', 'produits-de-luxe-terre'], ['vivres']),
     // Santa Magritta n'a pas d'inventaire imprimé. Deux fermes nourrissent le port et la salle (#6499).
     port('santa-magritta', 65, 70, 2, structures(2, 1, 1, 1), ['bois-terre', 'commerce-terre'], ['armement', 'vivres']),
-    port('citadelle-du-crepuscule', 72, 89, 4, structures(6, 5, 2, 0, 'benediction-de-protection', 'Quartiers de l’amiral'), ['commerce-terre'], ['bois-terre']),
+    port('citadelle-du-crepuscule', 72, 89, 4, structures(6, 5, 2, 0, monument('benediction-de-protection', 'myrmidia'), 'Quartiers de l’amiral'), ['commerce-terre'], ['bois-terre']),
   ];
   const routes: Route[] = [];
   const ports = comptoirs.map(({ etapes, ...p }) => {

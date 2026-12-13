@@ -5,7 +5,7 @@
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
 import { avecSigne } from '../lib/avecSigne';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -409,7 +409,7 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
     const roles = shipDefaultRoles(crew, 'manoeuvre', navigationDuNavire(get, ship), catalogue);
     const captain = crew.find((c) => roles.get(c.id) === 'capitaine');
     if (captain) lines.push(...applyOps(captain, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until, catalogue }));
-    else lines.push(ligneDeTexte(t('crew.noCaptain')));
+    else lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }
   singer.singingShanty = { shantyId, label };
   ship.lastShantyQuart = quartIndex(get().gameTime);

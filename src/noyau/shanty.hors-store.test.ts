@@ -175,6 +175,21 @@ describe('« Suivez le capitaine » : captainOps sur le SEUL titulaire du rôle 
     expect((mousse.activeEffects ?? []).length).toBe(0);
     expect(entreeDe('seaShanties', 'suivez-le-capitaine', catalogue())!.captainOps).toBeTruthy();
   });
+
+  /** MUTATION : rétablir la ligne de texte `crew.noCaptain` (`applyShantyToCrew`, `shipCrew.ts`) — l'entrée typée manque. */
+  it('sans marin au rôle Capitaine, la chanson reste sans objet pour ce rôle (#4574)', () => {
+    seedBattleRng(3);
+    const chanteur = mk('chanteur');
+    const hull = mk('ship', { kind: 'pnj', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: [] });
+    banc.setState({
+      battle: { combatants: [hull, chanteur], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
+      party: [chanteur], facing: {}, scene: null as never, gameTime: 0,
+    });
+    const lignes = applyShantyToCrew(banc.getState, hull, chanteur, 'suivez-le-capitaine', 2);
+    expect(lignes.filter((e) => e.sorte === 'sansObjet')).toEqual([
+      { sorte: 'sansObjet', nom: entreeDe('seaShanties', 'suivez-le-capitaine', catalogue())!.label, raison: { motif: 'roleSansTitulaire', role: 'capitaine' } },
+    ]);
+  });
 });
 
 describe('Commandant émérite (MDG 09 l.50-54) — +niveau DR aux Tests d’équipage', () => {

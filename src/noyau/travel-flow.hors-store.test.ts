@@ -2283,13 +2283,13 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
     });
   }
 
-  it('route sans embuscade : un échec le dit, rien d’autre', () => {
+  it('route sans embuscade : l’embuscade tirée reste sans objet, rien d’autre', () => {
     allumerLesEtapes();
     try {
       partir({});
       decider('oui', 50);
       expect(verdicts.map((v) => v.success), 'le Test échoue').toEqual([false]);
-      expect(get().journal.map((e) => texteDe(e))).toContain(t('tf.sansEmbuscade'));
+      expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([expect.objectContaining({ raison: { op: 'embuscadeDeRoute' } })]);
       expect(extenues()).toEqual(plus(0));
       laHalteSOuvre();
     } finally { retablirLaPartie('voyage-etapes'); }

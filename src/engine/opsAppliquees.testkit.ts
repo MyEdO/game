@@ -7,7 +7,7 @@
 import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
-import { deitySkills } from './magic';
+import { deitySkills, priestCult } from './magic';
 import { cibleDeRef } from './psych/ciblage';
 import type { Applique, DureeDuFait, ObjetTenu, OpAppliquee } from './faits';
 import { objetTenu, weaponFromItem } from './items';
@@ -123,7 +123,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'skillMod', ops: [{ op: 'skillMod', skill: { id: 'calme' }, mod: 20 }], attendus: () => unique({ op: 'skillMod', skill: { id: 'calme' }, mod: 20 }) },
   {
     nom: 'deitySkillMod', porteur: { talents: [{ talentId: 'beni', spec: 'ulric', times: 1 }] }, ops: [{ op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 }],
-    attendus: (c) => deitySkills(c).map((id) => ({ op: { op: 'skillMod', skill: { id }, mod: -10 }, duree: { minutes: 60 } })),
+    attendus: (c) => deitySkills(priestCult(c)).map((id) => ({ op: { op: 'skillMod', skill: { id }, mod: -10 }, duree: { minutes: 60 } })),
   },
   { nom: 'skillDRBonus (Compétence)', ops: [{ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }], attendus: () => unique({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }) },
   { nom: 'skillDRBonus (type de Test)', ops: [{ op: 'skillDRBonus', testType: { id: 'progression' }, bonus: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'skillDRBonus', testType: { id: 'progression' }, bonus: 4 }) },

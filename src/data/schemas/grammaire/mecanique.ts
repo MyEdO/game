@@ -1483,9 +1483,10 @@ const DECLARATIONS_D_OPS = {
   /** Le porteur use de la Compétence `skill` comme d'une Compétence de base (`possesses`). Lustria 86 l.82 */
   competenceDeBase: nommerChamps(z.strictObject({ op: z.literal('competenceDeBase'), skill: ref('skill'), ...champsDuModExecute }), { op: { label: "opération" }, skill: { label: "Compétence" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Le porteur lance le sort `spell` sans le Talent de sa famille (`sortsDisponibles`, `prayerTalentMissing`), avec `mod`
-   *  à ses Tests de lancement quand il le connaît hors de cet effet (`castPenaltyMod`) ; sans `spell`, la Bénédiction de
-   *  l'établissement dont le séjour le pose (`jouerLesSejours`). Lustria 86 l.82 */
-  sortOuvert: nommerChamps(z.strictObject({ op: z.literal('sortOuvert'), spell: ref('spell').optional(), mod: z.number().int().optional(), ...champsDuModExecute }), { op: { label: "opération" }, spell: { label: "sort" }, mod: { label: "modificateur s’il est connu" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+   *  à ses Tests de lancement quand il le connaît hors de cet effet (`castPenaltyMod`), prié sous la divinité `dieu`
+   *  (`diviniteDeLaPriere`) ; sans `spell`, la Bénédiction de l'établissement dont le séjour le pose et sa divinité
+   *  (`jouerLesSejours`). Lustria 86 l.82 ; #6733 */
+  sortOuvert: nommerChamps(z.strictObject({ op: z.literal('sortOuvert'), spell: ref('spell').optional(), mod: z.number().int().optional(), dieu: ref('god').optional(), ...champsDuModExecute }), { op: { label: "opération" }, spell: { label: "sort" }, mod: { label: "modificateur s’il est connu" }, dieu: { label: "divinité" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Le point de Détermination dépensé à retirer l'État `etat` en retire tous les pions (`retireEtatParDetermination`).
    *  Lustria 86 l.90 */
   retraitParDetermination: nommerChamps(z.strictObject({ op: z.literal('retraitParDetermination'), etat: ref('etat'), ...champsDuModExecute }), { op: { label: "opération" }, etat: { label: "État" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),

@@ -22,7 +22,7 @@ import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { ouvrirEtal } from './etalLotFlow';
 import { estBateauFluvial, lieuDuGroupe, placeById, portDuLieu, type MapPlace } from './worldMap';
-import { peutTenter } from '../engine/skills';
+import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
 import type { Applique } from '../engine/faits';
 import {
@@ -65,7 +65,7 @@ import { t } from '../i18n';
 import { soldeDuRole, weeklyCrewWageBrass } from '../engine/crewMorale';
 import {
   rollCargoAvailability, rollMerchantSkill, rollMerchantOpposition, buySellerDR, rollRandomCargo,
-  sellChance, offerPricePct, sellRelation, dumpingPricePct,
+  sellChance, offerPricePct, dumpingPricePct,
   cargoOverload, overloadMaxEnc, alterationsDuPort, profilDuMarche,
   type PortProfile, type AlterationDuMarche,
 } from '../engine/seaVoyage';
@@ -524,12 +524,8 @@ function openPortSellBuyerStep(get: Get, set: Set, lotId: IdDeCargaison, sellEnc
 const PORT_SELL_BUYER_KIND = 'acheteurAuPort';
 
 /** 1. Test de Ragot PRÉALABLE éventuel (port qui produit / Surplus, l.366-372, jet de héros). Aucun
- *  candidat au Ragot : aucun acheteur (`port.noCamelot`), aucun jet à ouvrir. */
+ *  candidat au Ragot : le Test que personne ne peut tenter (`refusPersonneNePeutTenter`), aucun jet à ouvrir. */
 const PORT_SELL_GOSSIP_KIND = 'port-vente-ragot';
-
-/** Ce que le port fait du bien qu'on veut lui vendre : il en regorge, ou il en produit. MDG 15 l.366-372 */
-const relationDuPort = (port: PortProfile, cargoId: string, cat: Catalogue): string =>
-  t(sellRelation(port, cargoId, cat) === 'surplus' ? 'port.hasSurplus' : 'port.produces');
 
 export function refusDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, cargoId: string): string | null {
   return s.port ? prixDeCargaisonLocale(s, s.port.placeId, cargoId, catalogueDu(s)).refus?.raison ?? null : null;
@@ -550,11 +546,10 @@ export function vendreAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   const { st, vessel, lot } = garanti(lotALaCale(get(), lotId), lotId, 'lot vendu');
   const milles = vessel.lastVoyageMilles ?? 0;
   const chance = sellChance(st.port, lot.cargoId, milles, get().catalogue);
-  const label = findCargoById(lot.cargoId, get().catalogue)?.label ?? lot.cargoId;
 
   if (chance.ragot) {
     if (!s.party.some((h) => peutTenter(h, { skill: { id: 'ragot' } }, s.catalogue))) {
-      log(get, set, [ligneDeTexte(t('port.noCamelot', { label, relation: relationDuPort(st.port, lot.cargoId, get().catalogue) }))]);
+      log(get, set, [entreeDeRefus(refusPersonneNePeutTenter({ skill: { id: 'ragot' } }))]);
       return;
     }
     openPartyTest(get, set, {
@@ -808,7 +803,7 @@ export const TABLES = {
       const attempt = Number(step.meta?.attempt ?? 1);
       const cale = lotALaCale(get(), lotId);
       if (!cale) return {};
-      const { st, lot } = cale;
+      const { lot } = cale;
       const label = findCargoById(lot.cargoId, get().catalogue)?.label ?? lot.cargoId;
       if (step.result.success) {
         chainStep(get, () => openPortSellBargainStep(get, set, lotId, sellEnc));
@@ -817,22 +812,16 @@ export const TABLES = {
       if (attempt === 1 && retryHalf) {
         const half = Math.max(1, Math.floor(lot.enc / 2));
         chainStep(get, () => ouvrirLEtape(get, set, etapeDeLaMoitie(get(), PORT_SELL_HALF_KIND, lotId, half), t('port.buyerSearch')));
-        return {};
       }
-      return { applique: [ligneDeTexte(t('port.noBuyer', { label, port: st.label }))] };
+      return {};
     },
     [PORT_SELL_GOSSIP_KIND]: (get, set, step) => {
       if (!step.result) return {};
       const lotId = String(step.meta?.lotId ?? '');
       const cale = lotALaCale(get(), lotId);
       if (!cale) return {};
-      const { st, lot } = cale;
-      if (step.result.success) {
-        chainStep(get, () => openPortSellBuyerStep(get, set, lotId, lot.enc, false, 1));
-        return {};
-      }
-      const cat = get().catalogue;
-      return { applique: [ligneDeTexte(t('port.gossipFail', { label: findCargoById(lot.cargoId, cat)?.label ?? lot.cargoId, relation: relationDuPort(st.port, lot.cargoId, cat) }))] };
+      if (step.result.success) chainStep(get, () => openPortSellBuyerStep(get, set, lotId, cale.lot.enc, false, 1));
+      return {};
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {

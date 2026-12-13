@@ -2079,20 +2079,27 @@ export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogu
   return 'usee';
 }
 
-/** LDB 47 l.238 */
-export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
+/** Le cuir que la pourriture userait chez `c` : la première pièce de cuir portée qui protège encore une Localisation,
+ *  sinon la Localisation de son armure de Trait en cuir ; `undefined` sans cuir à user. LDB 47 l.238 */
+export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { loc: HitLocation; piece?: ItemInstance } | undefined {
   for (const piece of c.items ?? []) {
     if (!piece.equipped || piece.kind !== 'armor' || matiereDuGroupe(piece.subType, cat) !== 'leather') continue;
     const loc = (piece.locs ?? []).find((l) => armureUtilisableA(piece, l) && paNette(piece, l) > 0);
-    if (!loc) continue;
-    endommagerLaPieceA(piece, loc);
+    if (loc) return { loc, piece };
+  }
+  const loc = LOCALISATIONS_DE_COUP.find((l) => { const s = sourceDuTraitA(c, l, cat); return s?.matiere === 'leather' && s.pa > 0; });
+  return loc ? { loc } : undefined;
+}
+
+/** LDB 47 l.238 */
+export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
+  const cuir = cuirAUser(c, cat);
+  if (!cuir) return null;
+  if (cuir.piece) {
+    endommagerLaPieceA(cuir.piece, cuir.loc);
     recomputeLoadout(c, cat);
-    return faitDObjet(c, { armure: loc }, 'usee');
-  }
-  for (const loc of LOCALISATIONS_DE_COUP) {
-    if (sourceDuTraitA(c, loc, cat)?.matiere === 'leather' && userLePADuTrait(c, loc, cat)) return faitDObjet(c, { armure: loc }, 'usee');
-  }
-  return null;
+  } else userLePADuTrait(c, cuir.loc, cat);
+  return faitDObjet(c, { armure: cuir.loc }, 'usee');
 }
 
 /** Score de dégâts approximatif pour le tri (composante fixe ; « Spécial » → 0). */

@@ -118,7 +118,6 @@ import {
   casserLaPieceBaclee,
   estUneVraieArme,
   fixeeALaMain,
-  trappingDuCatalogue,
   isOffHandEligible,
   type TrappingResolver,
 } from './items';
@@ -1338,9 +1337,9 @@ export function armeDeMainPrincipale(c: Combatant, cat: Catalogue = catalogueDuP
 
 /** L'arme tenue que `cible` perd : celle de la parade ou de la main principale au 5e. Le Désarmer du 4e peut aussi
  *  prendre une autre arme tenue si la principale ne convient pas. LDB 10 l.308 ; CRB 021 l.195 ; ADE II 02 l.738 */
-export function armeADesarmer(cible: Combatant, parade: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+export function armeADesarmer(cible: Combatant, parade: Weapon | undefined, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const objet = (w: Weapon) => estUneVraieArme(w) && w.derivedFromItem == null;
-  const peutTomber = (w: Weapon) => objet(w) && !fixeeALaMain(cible, w, trappingDuCatalogue(cat));
+  const peutTomber = (w: Weapon) => objet(w) && !fixeeALaMain(cible, w, resolveTrapping);
   if (coeurDeLaPartie(cat) === '5e') {
     // La main désigne l'objet, même Défensif ou à distance. Les armes de profil peuvent ne pas préciser la main.
     const tenues = cible.weapons.filter((w) => w.mountSide === undefined && objet(w));

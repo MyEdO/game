@@ -34,6 +34,7 @@ import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
 import { entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 
 /** Descripteur d'invocation = la charge utile de l'op `summon` du Flow (donnée éditable du sort) ;
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
@@ -100,9 +101,9 @@ export interface SummonOpts extends DrsDuCtx {
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
   const porteur: PorteurDeFiche = 'porteur' in summon ? summon.porteur : { ref: summon.creature.id };
-  const invoque = 'porteur' in summon ? nomDe(caster) : summon.creature.id;
   const rng = opts.rng;
   const { battle, scene, catalogue: cat } = get();
+  const invoque = 'porteur' in summon ? nomDe(caster) : refLabel('creatures', summon.creature, undefined, cat);
   const count = Math.max(1, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL));
   const hostile = summon.allyOfCaster === false;
   if (!battle || !scene || !caster.pos) {

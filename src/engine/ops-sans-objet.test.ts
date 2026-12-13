@@ -154,11 +154,7 @@ describe('une garde d’`applyOps` que seule l’application révèle dit l’op
     return c;
   };
   const GARDES: [titre: string, c: () => Combatant, o: GameOp, raison: RaisonSansObjet][] = [
-    ['arme à enchanter', () => combattantDeTest(), { op: 'augmentWeapon', damageBonus: 1 }, { op: 'augmentWeapon' }],
     ['Talent au Maxi, octroi permanent', () => combattantDeTest({ talents: [{ talentId: TALENT, times: 1 }] }), { op: 'grantTalent', talent: { id: TALENT } }, { op: 'grantTalent', talent: { id: TALENT } }],
-    ['cuir à pourrir', () => combattantDeTest(), { op: 'damageArmour', material: 'cuir' }, { op: 'damageArmour' }],
-    ['Trait psychologique à apaiser', () => combattantDeTest(), { op: 'suppressPsych' }, { op: 'suppressPsych' }],
-    ['Compétences de la divinité', () => combattantDeTest(), { op: 'deitySkillMod', mod: -10, pick: 'all', durationHours: 1 }, { op: 'deitySkillMod' }],
     ['main vide à désarmer', () => combattantDeTest(), { op: 'disarm' }, { op: 'disarm' }],
     ['arme fixée à la main', gantele, { op: 'disarm' }, { op: 'disarm', fixee: { id: 'gantelet', nom: fixtureText('Gantelet fixé') } }],
   ];
@@ -166,6 +162,22 @@ describe('une garde d’`applyOps` que seule l’application révèle dit l’op
     const c = fiche();
     const avant = JSON.stringify(c);
     expect(applyOps(c, [o], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), catalogue: cat, location: 'brasD' })).toEqual([{ sorte: 'sansObjet', nom: c.label, raison }]);
+    expect(JSON.stringify(c), 'la fiche est intacte').toBe(avant);
+  });
+});
+
+describe('une garde jugée sur la cible seule est `opSansObjet` : `applyOps` la tait et laisse la fiche intacte (#6720)', () => {
+  /** MUTATION : retirer le `case 'augmentWeapon'` d'`opSansObjet` (`engine/ops.ts`) — la raison manque. */
+  it.each<[titre: string, o: GameOp, raison: RaisonSansObjet]>([
+    ['arme tenue à enchanter', { op: 'augmentWeapon', damageBonus: 1 }, { op: 'augmentWeapon' }],
+    ['cuir à user', { op: 'damageArmour', material: 'cuir' }, { op: 'damageArmour' }],
+    ['Trait psychologique à suspendre', { op: 'suppressPsych' }, { op: 'suppressPsych' }],
+    ['Compétence de la divinité', { op: 'deitySkillMod', mod: -10, pick: 'all', durationHours: 1 }, { op: 'deitySkillMod' }],
+  ])('%s', (_titre, o, raison) => {
+    const c = combattantDeTest();
+    const avant = JSON.stringify(c);
+    expect(opSansObjet(c, o, { catalogue: catalogueDeLaMatrice })).toEqual(raison);
+    expect(applyOps(c, [o], ctx())).toEqual([]);
     expect(JSON.stringify(c), 'la fiche est intacte').toBe(avant);
   });
 });

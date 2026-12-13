@@ -3,18 +3,18 @@
  * jouée pendant un interlude attend sa clôture (`closeOps`) ; le séjour au Monument fait de la Prière une Compétence de
  * base et ouvre sa Bénédiction, +20 à qui la connaît ; celui au Lieu de divertissement fait retirer tous les pions
  * d'Exténué par la Détermination ; la Communion inverse les Tests de Prière de la Bénédiction d'un Monument ; la Faveur des
- * cieux donne +20 à tout le groupe sur les Bénédictions ouvertes ; la Construction choisit la Bénédiction ; la porte de
- * sauvegarde.
- * Lustria 86 l.82, l.90 ; Lustria 87 l.143 ; Lustria 88 l.23, l.27
+ * cieux donne +20 à tout le groupe sur les Bénédictions ouvertes ; la Construction choisit la divinité, puis une
+ * Bénédiction des siennes ; la porte de sauvegarde.
+ * Lustria 86 l.82, l.90 ; Lustria 87 l.143 ; Lustria 88 l.23, l.27 ; #6733
  *
- * Sortes, Activités et rangée DÉCLARÉES par la suite.
+ * Sortes, Activités, divinités et rangée DÉCLARÉES par la suite.
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -22,7 +22,6 @@ import { MAIN_RENDUE, applyLeafOps } from './combatEffects';
 import { draineCascade } from './cascade.testkit';
 import { clore, poseSansEffet, pratiquer } from './interlude.testkit';
 import { jouerLaRangee } from './rangeesDeTable';
-import { benedictionsABatir } from './verdictsDInterlude';
 import { battleRng } from './battleRng';
 import { possesses } from '../engine/skills';
 import { castPenaltyMod, prayerTalentMissing } from '../engine/magic';
@@ -42,6 +41,10 @@ const MONUMENT = 'monument-de-fixture';
 const VENUE = 'venue-de-fixture';
 const CHANTIER = 'chantier-de-fixture';
 const COMMUNION = 'communion-de-fixture';
+/** Deux Bénédictions de la base, et deux divinités de fixture : `DIEU` les donne toutes deux, `AILLEURS` la première. */
+const [BENI, AUTRE] = collectionDuCatalogue('spells', catalogueDuProcessus()).filter((sp) => sp.family === 'beni').map((sp) => sp.id);
+const DIEU = 'dieu-de-fixture';
+const AILLEURS = 'autre-dieu-de-fixture';
 const niveau = (ops: object[]) => ({ cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { auSejour: { ops } }, source });
 const LIVRE = {
   'lieux-services.json': [
@@ -50,6 +53,10 @@ const LIVRE = {
       { op: 'sortOuvert', mod: 20, pourLaProchaineAventure: 'pendant' },
     ])] },
     { id: VENUE, type: 'lieux-services', label: 'Venue de fixture', niveaux: [niveau([{ op: 'retraitParDetermination', etat: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }])] },
+  ],
+  'gods.json': [
+    { id: DIEU, type: 'gods', label: 'Dieu de fixture', blessings: [BENI, AUTRE], miracles: [] },
+    { id: AILLEURS, type: 'gods', label: 'Autre dieu de fixture', blessings: [BENI], miracles: [] },
   ],
   'activities.json': [
     {
@@ -65,7 +72,6 @@ const LIVRE = {
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const CAT = catalogueAvec(LIVRE);
 const sorte = (id: string) => idDeFixtureSousCatalogue('serviceDeLieu', id, undefined, CAT);
-const [BENI, AUTRE] = benedictionsABatir(CAT);
 /** La Faveur des cieux : +20 aux Prières des Bénédictions ouvertes, pour le groupe. Lustria 87 l.143 */
 const FAVEUR = {
   id: 'faveur-de-fixture', label: 'Faveur de fixture', ops: [] as GameOp[],
@@ -75,7 +81,7 @@ const FAVEUR = {
 const ICI = lieuDeTest('colonie');
 let rang = 0;
 const etablissement = (id: string, benediction?: string): PlaceService =>
-  ({ id: etablissementDeTest(`${id}-${rang++}`), kind: { id: sorte(id) }, niveau: 1, ...(benediction ? { benediction: { id: benediction } } : {}) } as PlaceService);
+  ({ id: etablissementDeTest(`${id}-${rang++}`), kind: { id: sorte(id) }, niveau: 1, ...(benediction ? { benediction: { id: benediction }, dieu: { id: DIEU } } : {}) } as PlaceService);
 const lieu = (services: PlaceService[]): MapPlace => ({ id: ICI, label: ICI, pos: { x: 0, y: 0 }, scene: { id: ICI }, services });
 const heros = (id: string, sur: Partial<Combatant> = {}): Combatant => ({ ...combattantDeTest({ id, label: id, kind: 'heros' }), ...sur });
 
@@ -172,23 +178,29 @@ describe('la Faveur des cieux (Lustria 87 l.143)', () => {
   });
 });
 
-describe('la Construction d’un Monument choisit sa Bénédiction (Lustria 86 l.82)', () => {
-  const benedictions = (banc: Banc) => (banc.getState().worldMap!.places[0].services ?? []).map((sv) => sv.benediction?.id);
+describe('la Construction d’un Monument choisit sa divinité, puis une Bénédiction des siennes (Lustria 86 l.82 ; #6733)', () => {
+  const bati = (banc: Banc) => (banc.getState().worldMap!.places[0].services ?? []).map((sv) => [sv.dieu?.id, sv.benediction?.id]);
+  const construire = (choix: { dieu?: string; benediction?: string }) => {
+    const banc = ouvrir(monter([]));
+    pratiquer(banc.getState, 'a', CHANTIER, { batiment: sorte(MONUMENT), ...choix });
+    return bati(banc);
+  };
 
-  it('bâti avec la Bénédiction choisie ; sans elle, la composition est refusée', () => {
-    const avec = ouvrir(monter([]));
-    pratiquer(avec.getState, 'a', CHANTIER, { batiment: sorte(MONUMENT), benediction: AUTRE });
-    const sans = ouvrir(monter([]));
-    pratiquer(sans.getState, 'a', CHANTIER, { batiment: sorte(MONUMENT) });
-    expect([benedictions(avec), benedictions(sans), sans.getState().interlude!.perHero.a.composition?.batiment]).toEqual([[AUTRE], [], sorte(MONUMENT)]);
+  it('bâti avec la divinité et la Bénédiction choisies ; sans l’une, ou une Bénédiction hors de sa divinité, la composition est refusée', () => {
+    expect([
+      construire({ dieu: DIEU, benediction: AUTRE }),
+      construire({ benediction: AUTRE }),
+      construire({ dieu: DIEU }),
+      construire({ dieu: AILLEURS, benediction: AUTRE }),
+    ]).toEqual([[[DIEU, AUTRE]], [], [], []]);
   });
 });
 
 describe('la porte de sauvegarde (Lustria 86 l.82, l.90)', () => {
-  it('garde la Bénédiction d’un établissement et les effets neufs ; refuse un Monument sans Bénédiction ou une Bénédiction sur une sorte qui ne la lit pas', () => {
+  it('garde la Bénédiction d’un établissement, sa divinité et les effets neufs ; refuse un Monument sans Bénédiction, sans divinité ou d’une Bénédiction hors de sa divinité, et l’une ou l’autre sur une sorte qui ne la lit pas', () => {
     const banc = ouvrir(monter([etablissement(MONUMENT, BENI), etablissement(VENUE)]));
     clore(banc);
-    type Lue = { data: { party: Combatant[]; worldMap: { places: { services: { benediction?: { id: string } }[] }[] } } };
+    type Lue = { data: { party: Combatant[]; worldMap: { places: { services: { benediction?: { id: string }; dieu?: { id: string } }[] }[] } } };
     const sauvee = () => JSON.parse(sauverLeBanc(banc)) as Lue;
     const lue = (save: Lue) => lireSave(JSON.stringify(save), null, catalogueDu(banc.getState()));
     const aller = sauvee();
@@ -196,15 +208,18 @@ describe('la porte de sauvegarde (Lustria 86 l.82, l.90)', () => {
     const effets = (s: Lue) => s.data.party[0].activeEffects?.map((e) => [e.competenceDeBase, e.sortOuvert, e.retraitParDetermination]);
     const fautes = [
       (s: Lue) => { delete s.data.worldMap.places[0].services[0].benediction; },
+      (s: Lue) => { delete s.data.worldMap.places[0].services[0].dieu; },
+      (s: Lue) => { s.data.worldMap.places[0].services[0].benediction = { id: AUTRE }; s.data.worldMap.places[0].services[0].dieu = { id: AILLEURS }; },
       (s: Lue) => { s.data.worldMap.places[0].services[1].benediction = { id: BENI }; },
+      (s: Lue) => { s.data.worldMap.places[0].services[1].dieu = { id: DIEU }; },
     ].map((faute) => {
       const save = sauvee();
       faute(save);
       return lue(save);
     });
-    expect([relue.data.worldMap.places[0].services.map((sv) => sv.benediction?.id), effets(relue), fautes])
-      .toEqual([[BENI, undefined], effets(aller), ['sceneInvalide', 'sceneInvalide']]);
-    expect(effets(aller)).toEqual([['priere', undefined, undefined], [undefined, { spell: BENI, mod: 20 }, undefined], [undefined, undefined, 'extenue']]);
+    expect([relue.data.worldMap.places[0].services.map((sv) => [sv.benediction?.id, sv.dieu?.id]), effets(relue), fautes])
+      .toEqual([[[BENI, DIEU], [undefined, undefined]], effets(aller), Array(5).fill('sceneInvalide')]);
+    expect(effets(aller)).toEqual([['priere', undefined, undefined], [undefined, { spell: BENI, mod: 20, dieu: DIEU }, undefined], [undefined, undefined, 'extenue']]);
   });
 });
 

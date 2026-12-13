@@ -1720,7 +1720,7 @@ export const TABLES = {
     [MERCHANT_GUILD_GOSSIP]: (get, _set, step) => {
       const recours = lireLeRecoursDeGuilde(get(), step.meta, get().catalogue);
       if (!recours || !step.result) return {};
-      if (!step.result.success) return { applique: [ligneDeTexte(t('mf.guildeSansPiste'))] };
+      if (!step.result.success) return {};
       const relance = worldStep({
         id: `${step.id}:${MERCHANT_GUILD_AVAILABILITY}`,
         kind: MERCHANT_GUILD_AVAILABILITY, worldOwner: true,

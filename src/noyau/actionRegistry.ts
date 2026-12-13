@@ -115,7 +115,7 @@ export interface ActionGate {
 
 /** Contexte d'évaluation — PUR : l'acteur et son combat suffisent aux prédicats de règle. Les rares
  *  gates de TABLE (coop) lisent `netMode`, jamais le store entier. */
-export interface ActionCtx extends Partial<CatalogueDeLaPartie> {
+export interface ActionCtx extends Partial<CatalogueDeLaPartie>, Partial<Pick<Jeu, 'campaignNarratif'>> {
   active: Combatant;
   battle: BattleState;
   scene: Scene | null;
@@ -377,7 +377,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** LDB 10 l.306 */
   'desarmer-connu': (ctx) => (hasDesarmer(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDesarmement'))),
   /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215 */
-  'adversaire-a-desarmer': (ctx) => adversairesADesarmer(ctx.active, ctx.battle.combatants, catalogueDu(ctx))
+  'adversaire-a-desarmer': (ctx) => adversairesADesarmer(ctx.active, ctx.battle.combatants, objetDuNarratif(ctx.campaignNarratif, catalogueDu(ctx)), catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.aucuneArmeADesarmer')),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no(t('agate.notEngaged'))),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noBattement'))),
@@ -986,7 +986,7 @@ export function refusDeLOffreHorsDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, a
   const b = s.battle && !s.battle.over ? s.battle : undefined;
   const active = b && (activeCombatant(b) ?? b.combatants[0]);
   if (!b || !active) return t('barre.personneNAgit');
-  const gate = actionGate(actionId, { active, battle: b, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue });
+  const gate = actionGate(actionId, { active, battle: b, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue, campaignNarratif: s.campaignNarratif });
   return gate.ok ? null : garanti(gate.reason, actionId, 'raison du refus de l’offre');
 }
 
@@ -1071,7 +1071,7 @@ export function refusDuGeste(s: Jeu & Partial<CatalogueDeLaPartie>, g: GesteDuNo
   if (barre.forme !== 'ouverte') return { refus: barre.raison };
   if (!estVerbeDeLaBarre(g.verbe)) return { refus: t('offre.sansEntree') };
   const lecture: LectureDuVerbe = ARGUMENTS_DE_LA_BARRE[g.verbe];
-  const base: ActionSelectorCtx = { active: barre.active, battle: barre.battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s, catalogue: s.catalogue };
+  const base: ActionSelectorCtx = { active: barre.active, battle: barre.battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s, catalogue: s.catalogue, campaignNarratif: s.campaignNarratif };
   const defs = collectionDuCatalogue('actions', catalogueDu(s)).filter((def) => def.run === g.verbe && entreeDesignee(lecture, def, g.args));
   if (!defs.length) return { refus: t('offre.sansEntree') };
   const pertinentes = defs.filter((def) => pertinente(def, base));
@@ -1175,7 +1175,7 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
   // Le combat de l'offre est celui du contexte, que l'état lu par son geste reprend.
   const cat = catalogueDuSelecteur(ctx);
   const etat = { ...ctx.state, battle: ctx.battle, catalogue: cat };
-  const contexte = { ...ctx, catalogue: cat };
+  const contexte = { ...ctx, catalogue: cat, campaignNarratif: ctx.state.campaignNarratif };
   verifierLesClesDesignables(cat);
   const interlude = currentInterludeAction(() => etat);
   const offre = (def: ActionDef, args: ContexteDOffre, p?: ActionPorteur): Offre => ({

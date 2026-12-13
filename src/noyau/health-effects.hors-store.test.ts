@@ -16,7 +16,7 @@ import type { GameOp } from '../engine/ops';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { lignesDeLApplier } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
-import { faitsDe } from '../engine/faits';
+import { faitsDe, nomDeSource } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe, issue } from '../engine/tests.testkit';
 
@@ -300,12 +300,6 @@ describe('Effet setVessel (navire de campagne, MDG 13-15)', () => {
 describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ setVessel)', () => {
   beforeEach(() => banc.setState({ vessel: undefined }));
 
-  it('sans navire de campagne → no-op journalisé', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', morale: 40 }]);
-    expect(banc.getState().vessel).toBeUndefined();
-    expect(banc.getState().journal.map((e) => texteDe(e)).some((l) => /navire/i.test(l))).toBe(true);
-  });
-
   it('aucun champ fourni → no-op journalisé, navire intact', () => {
     banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, saboteurDR: -2 } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel' }]);
@@ -368,11 +362,11 @@ describe('Op `manann` sur la cible `navire` (#213, #1652 — MDG 15 l.83-125)', 
     banc.getState().ensemencerLeTirage(7);
   });
 
-  it('sans navire de campagne → no-op journalisé', () => {
+  it('sans navire de campagne : la conséquence perdue se dit, navire absent (#4574)', () => {
     banc.setState({ vessel: undefined, journal: [] });
     applyEffects(banc.getState, banc.setState, [manann({ op: 'manann', facteur: { id: 'petit-sacrifice' } })]);
     expect(banc.getState().vessel).toBeUndefined();
-    expect(banc.getState().journal.map((e) => texteDe(e)).some((l) => /sans effet/i.test(l))).toBe(true);
+    expect(banc.getState().journal).toEqual([{ sorte: 'consequencePerdue', source: { libelle: nomDeSource(undefined) }, absent: 'navire' }]);
   });
 
   it('facteur du tableau (petit sacrifice) applique son delta, une seule fois par navire (l.85)', () => {

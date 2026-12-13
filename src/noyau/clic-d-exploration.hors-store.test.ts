@@ -6,6 +6,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { intentionDuClicDExploration } from './interactionsDExploration';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { cleActionJouee } from './monde/usable';
+import { t } from '../i18n';
 import { terrainAbsent } from './monde/terrain';
 import type { Pt } from './monde/path';
 import type { Combatant } from '../engine/types';
@@ -152,5 +154,16 @@ describe('intentionDuClicDExploration — figurant, décor, sol', () => {
     expect(clic({ x: 3, y: 2 }, null)).toBeNull();
     banc.setState({ mode: 'exploration', dialogue: banc.getState().dialogue ?? ({} as NonNullable<ReturnType<Banc['getState']>['dialogue']>) });
     expect(clic({ x: 3, y: 2 }, null)).toBeNull();
+  });
+});
+
+describe('interagirAvecLEntite — un décor aux actions toutes jouées (#4574)', () => {
+  /** MUTATION : écrire le refus au journal (`interagirAvecLEntite`, `interactionsDExploration.ts`) — le journal change. */
+  it('à portée : le geste est refusé à l’écran, le journal ne change pas', () => {
+    poser([{ ...coffre([FOUILLE]), label: 'Le coffre' }], { x: 5, y: 4 });
+    banc.setState({ flags: { [cleActionJouee('coffre-1', FOUILLE.id)]: true } });
+    const avant = banc.getState().journal;
+    banc.getState().interagirAvecLEntite('coffre-1');
+    expect([banc.getState().refus?.texte, banc.getState().journal]).toEqual([t('store.searchedAlready', { what: 'Le coffre' }), avant]);
   });
 });

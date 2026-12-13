@@ -124,6 +124,7 @@ import { acquerirTalent } from './careerSlots';
 import {
   contexteDeNaissanceDObjet,
   damageLeatherArmour,
+  cuirAUser,
   endommagerLEquipementPorte,
   itemFromGive,
   giveTrappingLabel,
@@ -695,6 +696,9 @@ export interface OpsCtx {
    *  (`ActiveEffect.sourceSpellId`), Prières COMPRISES (≠ `sourceSpell`, arcane-only dissipation). Sert
    *  l'IDENTITÉ du sort pour l'anti-spam de buff de l'IA. Posé par `applyCast` à CHAQUE lancement. */
   sourceSpellId?: string;
+  /** La divinité de la Prière dont la Colère des dieux pose ces ops (`diviniteDeLaPriere`), lue par `deityBan` et
+   *  `deitySkillMod` ; absente, le culte du lanceur (`priestCult`). LDB 40 l.64 ; Lustria 86 l.82 ; #6733 */
+  divinite?: string;
   /** Forme choisie par le lanceur pour une arme invoquée à forme libre (op `grantWeapon` +
    *  `chooseForm`) — fixe Groupe/allonge/mains. Défaut (absent) : la 1ʳᵉ forme proposée. */
   conjureForm?: ConjureForm;
@@ -1024,7 +1028,7 @@ function rayonDeGarde(ctx: OpsCtx, op: string): number {
 // ne compile pas — aucune liste à la main ne peut dériver en silence.
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
-  'sourceSpell', 'sourceSpellId', 'conjureForm', 'label', 'source', 'effectId', 'blessuresAuTotal', 'auteurId',
+  'sourceSpell', 'sourceSpellId', 'divinite', 'conjureForm', 'label', 'source', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'sl', 'drDIncantation', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
@@ -1112,7 +1116,7 @@ const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag)
 
 /** Le contexte où se juge une op de retrait : DR et source de l'application ; `avantLeJet` juge l'op avant le
  *  Test qui l'échelonne, un compte qui croît avec le DR restant alors possible. */
-export type ContexteDeRetrait = Pick<OpsCtx, 'sl' | 'drDIncantation' | 'source' | 'affliction' | 'sourceSpellId' | 'catalogue'> & { avantLeJet?: boolean };
+export type ContexteDeRetrait = Pick<OpsCtx, 'sl' | 'drDIncantation' | 'source' | 'affliction' | 'sourceSpellId' | 'divinite' | 'catalogue'> & { avantLeJet?: boolean };
 
 /** Les afflictions de `c` auxquelles `o` met fin : l'instance du contexte (`instance`, par son identité de
  *  ciblage), ou celles du type ; une affliction ciblée seulement si elle est ACTIVE. */
@@ -1169,9 +1173,9 @@ export type RaisonSansObjet =
   /** Aucun autre port où porter la commission. */
   | { op: 'commission' }
   /** Le `suivi` du navire (vivres ou eau) n'est pas tenu. */
-  | { op: 'provisions'; suivi: 'vivres' | 'eau' }
-  /** L'équipage est déjà complet pour le rôle `role`. */
-  | { op: 'equipage'; role: string }
+  | { op: 'provisions'; suivi: 'vivres' | 'eauDouce' }
+  /** L'équipage est déjà à l'effectif nominal ; `role`, celui de la recrue refusée quand elle en a un. */
+  | { op: 'equipage'; role?: string }
   /** Le facteur de l'Humeur de Manann est déjà appliqué. */
   | { op: 'manann' }
   /** La route n'a aucune rencontre d'embuscade. */
@@ -1216,6 +1220,15 @@ export type RaisonSansObjet =
   | { motif: 'evenementDePortEcarte'; cause: 'relacheRefusee' }
   | { motif: 'evenementDePortEcarte'; cause: 'portTropGrand'; tailleMax: number };
 
+/** L'arme tenue du set actif de `c` que l'enchantement `o` admet (`requiresWeapon`), ou `undefined`. LDB 42 l.145 ;
+ *  LDB 43 l.252, l.281 */
+function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }>, cat: Catalogue): ItemInstance | undefined {
+  const lo = activeLoadout(c);
+  return [lo?.main, lo?.secondaire]
+    .map((u) => objetDeSlot(c, u, cat))
+    .find((i): i is ItemInstance => !!i && isWeaponActive(c, i.uid) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === i.shape?.id)));
+}
+
 /** L'entrée de journal qui dit que l'op est restée sans objet sur `c` ; une Durée de maladie qui ne peut pas raccourcir
  *  se dit par son fait de valeur 0, comme l'application qui la tente. */
 export const entreeSansObjet = (c: Combatant, raison: RaisonSansObjet | FaitDeDureeDeMaladie): EntreeDuJournal =>
@@ -1223,8 +1236,9 @@ export const entreeSansObjet = (c: Combatant, raison: RaisonSansObjet | FaitDeDu
 
 /** La raison pour laquelle l'op de RETRAIT ou de SOIN `o` n'a rien à ôter ni à rendre à `c` sous `ctx` (État, Trait
  *  accordé, état ou Trait psychologique, maladie, Blessure critique, Péché, Blessures, Aide Médicale, pansement), ni
- *  l'op de POSE rien à poser (état psychologique déjà subi, forme déjà prise ou déjà quittée), ou `null` : l'op
- *  changerait la fiche. Prédicat UNIQUE : `applyOps` saute sans un mot l'op sans objet, les gestes délibérés disent sa
+ *  l'op de POSE rien à poser (état psychologique déjà subi, forme déjà prise ou déjà quittée), ni l'op qui vise une
+ *  part de la fiche rien à viser (arme tenue à enchanter, cuir à user, Trait psychologique à suspendre, Compétence de
+ *  la divinité), ou `null` : l'op changerait la fiche. Prédicat UNIQUE : `applyOps` saute sans un mot l'op sans objet, les gestes délibérés disent sa
  *  raison (`entreeSansObjet`) ; les ops dont seule l'application révèle l'absence la disent elles-mêmes. */
 export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   const cat = catalogueDu(ctx);
@@ -1270,6 +1284,11 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
         ? { op: 'suppressSymptom' } : null;
     case 'preventInfection':
       return c.plaieOuverte || plaieAPanser(c) ? null : { op: 'preventInfection' };
+    case 'augmentWeapon': return armeAEnchanter(c, o, cat) ? null : { op: 'augmentWeapon' };
+    case 'damageArmour': return cuirAUser(c, cat) ? null : { op: 'damageArmour' };
+    case 'suppressPsych':
+      return c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
+    case 'deitySkillMod': return deitySkills(ctx.divinite ?? priestCult(c, cat), cat).length ? null : { op: 'deitySkillMod' };
     default: return null;
   }
 }
@@ -1286,6 +1305,12 @@ export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: Con
   const raisons = ops.map((o) => opSansObjet(c, o, ctx));
   return raisons.every((r) => r != null) ? raisons[0] : null;
 }
+
+/** Ce que disent les ops `ops` d'une rangée TIRÉE (Colère des dieux, Incantation Imparfaite) qui n'ont rien à changer à
+ *  `c` : une entrée par op sans objet (`opSansObjet`), jugée avant l'application qui la tait. LDB 40 l.56-89 ;
+ *  LDB 46 l.55-75 */
+export const sansObjetDeLaRangee = (c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): EntreeDuJournal[] =>
+  ops.flatMap((o) => { const raison = opSansObjet(c, o, ctx); return raison ? [entreeSansObjet(c, raison)] : []; });
 
 type OpTable = Extract<GameOp, { op: 'rollTable' }>;
 
@@ -1810,16 +1835,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'augmentWeapon': {
         const dmg = o.damageBonus != null ? Math.max(0, formuleDuCtx(o.damageBonus, sujets, ctx)) : undefined;
-        // LDB 42 l.145 ; LDB 43 l.252/281
-        const lo = activeLoadout(target);
-        const held = [lo?.main, lo?.secondaire]
-          .map((u) => objetDeSlot(target, u, cat))
-          .filter((i): i is ItemInstance => !!i && isWeaponActive(target, i.uid));
-        const item = held.find((i) => !o.requiresWeapon || o.requiresWeapon.some((id) => id === i.shape?.id));
-        if (!item) {
-          lines.push(entreeSansObjet(target, { op: 'augmentWeapon' }));
-          break;
-        }
+        const item = armeAEnchanter(target, o, cat)!; // `opSansObjet` : une arme tenue l'admet
         const enchantId = ctx.idNeuf('it');
         item.enchants = [
           ...(item.enchants ?? []),
@@ -1936,7 +1952,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'deityBan': {
-        const dieu = priestCult(ref, cat);
+        const dieu = ctx.divinite ?? priestCult(ref, cat);
         if (!dieu) {
           lines.push(entreeSansObjet(target, { op: 'deityBan' }));
           break;
@@ -2028,22 +2044,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
-      case 'damageArmour': {
-        const fait = damageLeatherArmour(target, cat);
-        if (fait) emettre(target, fait);
-        else lines.push(entreeSansObjet(target, { op: 'damageArmour' }));
+      case 'damageArmour':
+        emettre(target, damageLeatherArmour(target, cat)!); // `opSansObjet` : un cuir à user
         break;
-      }
       case 'damageWornGear': {
         for (const fait of endommagerLEquipementPorte(target, cat)) emettre(target, fait);
         break;
       }
       case 'suppressPsych': {
         const duree = durationFromCtx(ctx);
-        if (!target.psychTraits?.length && !effectivePsychTraits(target, cat).length && !isFrenzyCapable(target, cat)) {
-          lines.push(entreeSansObjet(target, { op: 'suppressPsych' }));
-          break;
-        }
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
@@ -2586,11 +2595,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'deitySkillMod': {
-        const associees = deitySkills(target, cat);
-        if (!associees.length) {
-          lines.push(entreeSansObjet(target, { op: 'deitySkillMod' }));
-          break;
-        }
+        const associees = deitySkills(ctx.divinite ?? priestCult(target, cat), cat); // `opSansObjet` : au moins une
         const frappees = o.pick === 'all' ? associees : [associees[rng.int(0, associees.length - 1)]];
         const duree = durationFromOp(o, ctx, sujets);
         target.activeEffects = target.activeEffects ?? [];
@@ -2698,7 +2703,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const spell = garanti(o.spell, 'sortOuvert', 'sort ouvert résolu avant la pose (`jouerLesSejours`)').id;
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, sortOuvert: { spell, ...(o.mod !== undefined ? { mod: o.mod } : {}) } });
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, sortOuvert: { spell, ...(o.mod !== undefined ? { mod: o.mod } : {}), ...(o.dieu ? { dieu: o.dieu.id } : {}) } });
         appliquer(o, duree);
         break;
       }

@@ -44,7 +44,7 @@ import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration'
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { t, type MsgKey } from '../i18n';
 import type {
-  IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeVehicule, IdDePossession, IdDeDisciplineDeDressage, IdDeHeros, IdDeCreancier,
+  IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDePossession, IdDeDisciplineDeDressage, IdDeHeros, IdDeCreancier,
 } from './designations';
 import {
   entrepriseDe,
@@ -706,10 +706,10 @@ export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined, specia
 }
 
 /** Ce que la composition choisit hors des cibles et pose dans le Flow d'une entrée d'offre (`flowDeLActivite`) : la sorte
- *  bâtie et sa Bénédiction, le navire construit, le montant (mise, Timber ou dette remboursée), la Taille du lieu du groupe,
+ *  bâtie, sa Bénédiction et sa divinité, le navire construit, le montant (mise, Timber ou dette remboursée), la Taille du lieu du groupe,
  *  et ce que des héros investissent dans l'Entreprise fondée ou développée, son établissement quand elle se développe. */
 export interface ChoixDuFlow {
-  batiment?: IdDeSorteDEtablissement; benediction?: Id<'spell'>; vehicule?: IdDeVehicule; montant?: number; taille?: number;
+  batiment?: IdDeSorteDEtablissement; benediction?: Id<'spell'>; dieu?: Id<'god'>; vehicule?: IdDeVehicule; montant?: number; taille?: number;
   entreprise?: ApportsDEntreprise; cible?: RefDeLieu; releve?: IdDeSource;
 }
 
@@ -725,9 +725,9 @@ const litLaTaille = (v: unknown): boolean =>
   Array.isArray(v) ? v.some(litLaTaille) : !!v && typeof v === 'object' && ('tailleDuLieu' in v || Object.values(v).some(litLaTaille));
 
 /** Le Flow de l'entrée d'offre `def`, joué sous les cibles choisies `vise`, `specialisation` et les choix `choix` :
- *  chaque feuille d'ops passée par `opsCiblees`, la Bénédiction nommant le sort qu'elle laisse à l'établissement
- *  (`avecLaBenediction`), l'expédition financée de la mise choisie, la dette remboursée du montant choisi, chaque Effet
- *  `batir` écrit sur la sorte choisie avec sa Bénédiction et les apports de l'Entreprise, chaque Effet `developper` sans
+ *  chaque feuille d'ops passée par `opsCiblees`, la Bénédiction et sa divinité nommant le sort qu'elle laisse à
+ *  l'établissement (`avecLaBenediction`), l'expédition financée de la mise choisie, la dette remboursée du montant choisi,
+ *  chaque Effet `batir` écrit sur la sorte choisie avec sa Bénédiction, sa divinité et les apports de l'Entreprise, chaque Effet `developper` sans
  *  cible écrit sur l'Entreprise du preneur, ses apports et la Source qu'il relève au choix, le navire donné sur le navire choisi, chacun de ses Tests enjeué à l'Activité (`activityStakeRef`) quand
  *  elle a un enjeu et que le Test ne porte pas déjà le sien, modifié par la Difficulté des ingrédients de l'ouvrage quand
  *  elle n'est pas nulle, ses modificateurs qui lisent la Taille du lieu figés sur elle, retirés sans elle. Immuable.
@@ -735,7 +735,7 @@ const litLaTaille = (v: unknown): boolean =>
 export function flowDeLActivite(
   def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie, choix: ChoixDuFlow = {},
 ): FlowDeScene {
-  const { batiment, benediction, vehicule, montant, taille, entreprise, cible, releve } = choix;
+  const { batiment, benediction, dieu, vehicule, montant, taille, entreprise, cible, releve } = choix;
   const enjeu = def.stake ? activityStakeRef(def.id) : undefined;
   const ouvrage = specialisation?.ouvrage;
   const situation = ouvrage?.difficulteDesIngredients ? [{ mod: ouvrage.difficulteDesIngredients, label: ouvrage.label }] : [];
@@ -748,7 +748,7 @@ export function flowDeLActivite(
       return { ...n, test: modificateurs.length ? { ...sans, modificateurs } : sans };
     }
     const sorte = n.kind === 'effet' && n.effet.type === 'batir' ? n.effet.sortes?.find((x) => x === batiment) : undefined;
-    if (sorte !== undefined) return { ...n, effet: { type: 'batir', sorte: { id: sorte }, ...(benediction === undefined ? {} : { benediction: { id: benediction } }), ...(entreprise ? { entreprise } : {}) } };
+    if (sorte !== undefined) return { ...n, effet: { type: 'batir', sorte: { id: sorte }, ...(benediction === undefined ? {} : { benediction: { id: benediction } }), ...(dieu === undefined ? {} : { dieu: { id: dieu } }), ...(entreprise ? { entreprise } : {}) } };
     if (n.kind === 'effet' && n.effet.type === 'developper' && !n.effet.cible && cible?.etablissement !== undefined) {
       return { ...n, effet: { type: 'developper', cible: { lieu: { id: cible.lieu }, etablissement: { id: cible.etablissement } }, ...(entreprise ? { entreprise } : {}), ...(releve === undefined ? {} : { releve: { source: releve } }) } };
     }
@@ -763,7 +763,7 @@ export function flowDeLActivite(
       const { bornes: _, ...financement } = o;
       return { ...financement, mise: montant };
     });
-    return { ...n, effet: { ...n.effet, ops: benediction === undefined ? ops : avecLaBenediction(ops, benediction) } };
+    return { ...n, effet: { ...n.effet, ops: benediction === undefined ? ops : avecLaBenediction(ops, benediction, dieu) } };
   });
 }
 
@@ -941,16 +941,26 @@ function refusDuReleve(s: EtatDeComposition, ref: RefDeLieu, sourceId: IdDeSourc
   return aRelever.sources.some((x) => x.id === sourceId) ? null : t('interlude.choisir.sourceARelever');
 }
 
-/** Refus de la Bénédiction que choisit la composition `c` pour la structure qu'elle bâtit : à choisir (`conclue`) parmi
- *  les Bénédictions (`benedictionsABatir`) quand sa sorte la lit (`litLaBenediction`). Lustria 86 l.82 */
+/** Refus de la divinité et de la Bénédiction que choisit la composition `c` pour la structure qu'elle bâtit, quand sa
+ *  sorte la lit (`litLaBenediction`) : à choisir (`conclue`), la divinité parmi celles qui en donnent
+ *  (`divinitesABatir`), puis la Bénédiction parmi les siennes (`benedictionsABatir`). Lustria 86 l.82 ; #6733 */
 function refusDeLaBenediction(s: EtatDeComposition, c: CompositionDActivite, conclue: boolean): string | null {
-  if (c.batiment === undefined || !litLaBenediction(c.batiment, catalogueDu(s))) return null;
+  const cat = catalogueDu(s);
+  if (c.batiment === undefined || !litLaBenediction(c.batiment, cat)) return null;
+  if (c.dieu === undefined) return conclue ? t('interlude.choisir.dieu') : null;
+  if (!divinitesABatir(cat).some((id) => id === c.dieu)) return t('interlude.choisir.dieu');
   if (c.benediction === undefined) return conclue ? t('interlude.choisir.benediction') : null;
-  return benedictionsABatir(catalogueDu(s)).some((id) => id === c.benediction) ? null : t('interlude.choisir.benediction');
+  return benedictionsABatir(cat, c.dieu).some((id) => id === c.benediction) ? null : t('interlude.choisir.benediction');
 }
 
-/** Les Bénédictions que choisit la composition d'une structure qui la lit (famille `beni`). Lustria 86 l.82 ; LDB 41 l.5 */
-export const benedictionsABatir = (cat: Catalogue): Id<'spell'>[] => collectionDuCatalogue('spells', cat).filter((sp) => sp.family === 'beni').map((sp) => sp.id);
+/** Les divinités que choisit la composition d'une structure qui lit la Bénédiction : celles qui en donnent
+ *  (`gods.json › blessings`). #6733 ; LDB 41 l.5 */
+export const divinitesABatir = (cat: Catalogue): Id<'god'>[] => collectionDuCatalogue('gods', cat).filter((g) => g.blessings.length > 0).map((g) => g.id);
+
+/** Les Bénédictions de la divinité `dieu` que choisit la composition d'une structure qui la lit (`gods.json › blessings`).
+ *  Lustria 86 l.82 ; #6733 ; LDB 41 l.5 */
+export const benedictionsABatir = (cat: Catalogue, dieu: IdDeDieu | undefined): Id<'spell'>[] =>
+  (dieu === undefined ? [] : entreeDe('gods', dieu, cat)?.blessings ?? []);
 
 /** L'Activité `def` laisse-t-elle un sort à l'établissement que choisit sa composition (`laisseLaBenediction`) ?
  *  Lustria 88 l.27 */
@@ -977,11 +987,17 @@ function etablissementDeLaComposition(s: EtatDeComposition, c: Pick<CompositionD
   return c.etablissement === undefined ? (benis.length === 1 ? benis[0] : undefined) : benis.find((sv) => sv.id === c.etablissement);
 }
 
-/** La Bénédiction de la composition `c` de `def` : celle qu'elle choisit pour la structure qu'elle bâtit, sinon celle de
- *  l'établissement qu'elle vise quand l'Activité lui laisse un sort. Lustria 86 l.82 ; Lustria 88 l.27 */
-export function benedictionDeLaComposition(s: EtatDeComposition, def: Pick<ActivityDef, 'flow'>, c: CompositionDActivite): Id<'spell'> | undefined {
-  if (c.benediction !== undefined) return benedictionsABatir(catalogueDu(s)).find((id) => id === c.benediction);
-  return laisseLaBenedictionALEtablissement(def) ? etablissementDeLaComposition(s, c)?.benediction?.id : undefined;
+/** La Bénédiction de la composition `c` de `def` et sa divinité : celles qu'elle choisit pour la structure qu'elle bâtit,
+ *  sinon celles de l'établissement qu'elle vise quand l'Activité lui laisse un sort. Lustria 86 l.82 ; Lustria 88 l.27 ;
+ *  #6733 */
+export function benedictionDeLaComposition(s: EtatDeComposition, def: Pick<ActivityDef, 'flow'>, c: CompositionDActivite): Pick<ChoixDuFlow, 'benediction' | 'dieu'> {
+  if (c.benediction !== undefined) {
+    const dieu = divinitesABatir(catalogueDu(s)).find((id) => id === c.dieu);
+    const benediction = benedictionsABatir(catalogueDu(s), dieu).find((id) => id === c.benediction);
+    return dieu && benediction ? { benediction, dieu } : {};
+  }
+  const sv = laisseLaBenedictionALEtablissement(def) ? etablissementDeLaComposition(s, c) : undefined;
+  return sv?.benediction ? { benediction: sv.benediction.id, ...(sv.dieu ? { dieu: sv.dieu.id } : {}) } : {};
 }
 
 /** La spécialisation que la composition de `def` choisit, l'ouvrage `ouvrage` posé : l'objet que donne son Flow
@@ -1191,6 +1207,7 @@ export interface CompositionDActivite {
   entrainement?: IdDEntrainement;
   ouvrage?: IdDObjetDuCatalogue;
   batiment?: IdDeSorteDEtablissement;
+  dieu?: IdDeDieu;
   benediction?: IdDeSort;
   etablissement?: IdDEtablissement;
   vehicule?: IdDeVehicule;
@@ -1210,7 +1227,7 @@ export const brouillonDe = (c: CompositionDActivite | undefined, activite: IdDAc
 
 /** Où chaque axe de la composition pose sa valeur dans le brouillon : une cible, l'option d'Entraînement, l'ouvrage, la
  *  structure à bâtir. */
-const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', traitPsychologique: 'traitPsy', animal: 'animalUid', discipline: 'disciplineId', source: 'sourceId', entrainement: null, ouvrage: null, batiment: null, benediction: null, etablissement: null, vehicule: null, associe: null, creancier: null } as const;
+const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', traitPsychologique: 'traitPsy', animal: 'animalUid', discipline: 'disciplineId', source: 'sourceId', entrainement: null, ouvrage: null, batiment: null, dieu: null, benediction: null, etablissement: null, vehicule: null, associe: null, creancier: null } as const;
 /** Un axe de la composition qui pose une valeur dans le brouillon. */
 export type AxeDuBrouillon = keyof typeof POSE_DE_L_AXE;
 
@@ -1218,8 +1235,12 @@ export type AxeDuBrouillon = keyof typeof POSE_DE_L_AXE;
 export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillon, valeur: string): CompositionDActivite {
   const cle = POSE_DE_L_AXE[axe];
   if (axe === 'batiment') {
-    const { benediction: _, creancier: __, ...sansBenediction } = c;
+    const { dieu: _, benediction: __, creancier: ___, ...sansBenediction } = c;
     return { ...sansBenediction, batiment: valeur };
+  }
+  if (axe === 'dieu') {
+    const { benediction: _, ...sansBenediction } = c;
+    return { ...sansBenediction, dieu: valeur };
   }
   if (axe === 'vehicule') {
     const { montant: _, ...sansMontant } = c;

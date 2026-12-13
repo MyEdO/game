@@ -48,16 +48,15 @@ import { t } from '../i18n';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { applyOps, type GameOp } from '../engine/ops';
 import { faitsDe, nomDeSource } from '../engine/faits';
-import { findSeaHazard } from '../engine/seaPerils';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 import { avecLeMontant, formatMoney, fromBrass, toBrass } from '../engine/money';
 import { checkBattleOver } from './combatFlow';
 import { humanizeFlow } from './codex/humanize';
 import { currentPort, devisDAchatEnPort, devisDAvitaillement, ouvrirLePort, recruterLEquipage, rolesRecrutables, vivresAchetables } from './portFlow';
-import { CAMPAIGN_VESSEL_CARRIER_ID } from './carriers';
+import { CAMPAIGN_VESSEL_CARRIER_ID, nomDuNavire } from './carriers';
 import type { QuantitesDeVivres } from '../engine/provisions';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
-import { setVesselSchema, adjustVesselSchema } from '../data/schemas/defs-scenes/effets';
+import { setVesselSchema, adjustVesselSchema, libelleEffet } from '../data/schemas/defs-scenes/effets';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { NAVIRE_A_PORTE, navireAPorteDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
@@ -403,10 +402,10 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 15)', () => {
     expect(get().party.map((h) => h.talents)).toEqual(talentsAvant);
   });
 
-  it('Chance du navigateur sans Capitaine : personne ne la reçoit, et le journal le dit', () => {
+  it('Chance du navigateur sans Capitaine : personne ne la reçoit, la feuille reste sans objet pour ce rôle', () => {
     jour('chance-du-navigateur');
     expect(get().party.some((h) => (h.activeEffects ?? []).some((e) => e.grantedTalent?.talentId === 'chanceux'))).toBe(false);
-    expect(get().journal.some((l) => texteDe(l).includes('Capitaine'))).toBe(true);
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: expect.any(String), raison: { motif: 'roleSansTitulaire', role: 'capitaine' } }]);
   });
 });
 
@@ -588,7 +587,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
   it('manne de Manann sans vivres d’équipage suivis : le journal le dit, le Moral monte quand même', () => {
     jour('manne-de-manann');
     expect(get().vessel!.provisions).toBeUndefined();
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.provisionsSansSuivi'));
+    expect(get().journal).toContainEqual({ sorte: 'sansObjet', nom: nomDuNavire(get().vessel!), raison: { op: 'provisions', suivi: 'vivres' } });
     expect(get().vessel!.morale.score).toBeGreaterThan(75);
   });
 });
@@ -625,11 +624,14 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(get().vessel!.crewLost).toBe(3);
   });
 
-  it('un recueilli ne dépasse pas l’effectif nominal, et le journal le dit', () => {
-    applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 1, role: { id: 'navigateur' }, sansSolde: 'jusquAuPort' }])]);
+  it.each([
+    { recrue: { role: { id: 'navigateur' } }, raison: { op: 'equipage', role: 'navigateur' } },
+    { recrue: {}, raison: { op: 'equipage' } },
+  ] as const)('un recueilli ne dépasse pas l’effectif nominal, et le journal le dit sans objet ($raison)', ({ recrue, raison }) => {
+    applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 1, ...recrue, sansSolde: 'jusquAuPort' }])]);
     expect(get().vessel!.crewLost ?? 0).toBe(0);
     expect(get().vessel!.recueillisSansSolde).toBeUndefined();
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.equipageComplet'));
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDuNavire(get().vessel!), raison }]);
   });
 
   it('recueil multiple : le registre reçoit seulement les marins qui ont pu embarquer', () => {
@@ -768,7 +770,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     const blessures = () => get().vessel!.wounds;
     const avant = blessures();
     jour('collision-soudaine');
-    expect(journal()).toContain(t('sv.perilEvite', { hazard: 'Rocher', label: mod.label }));
+    expect(get().journal).toContainEqual({ sorte: 'sansObjet', nom: nomDuNavire(get().vessel!), raison: { op: 'perilDeMer', peril: 'rocher', evitePar: mod.label } });
     expect(blessures()).toBe(avant);
     set({ gameTime: (mod.jusqua as number) + 1 });
     jour('collision-soudaine');
@@ -1251,7 +1253,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
     expect(bande?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);
     draineCascade(get, 20, (_e, rangee) => (rangee ? 100 : undefined));
     expect(maladiesDeLEquipage()).toEqual(['fievre-du-rongeur']);
-    expect(get().journal.map((e) => texteDe(e))).not.toContain(t('eff.membreAuHasardMarin'));
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 
   it('un marin tiré, dé 1-30 : sa réussite le laisse sain (MDG 15 l.161)', () => {
@@ -1515,10 +1517,17 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
     expect(anguille.traits?.some((x) => x.id === 'nuee')).toBe(true);
   });
 
-  it('sans navire de campagne en mer, aucun combat ne s’ouvre et le journal le dit', () => {
+  it('sans navire de campagne en mer, aucun combat ne s’ouvre et la conséquence perdue se dit, navire absent', () => {
     jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'kharibde', nombre: 1 } }]), 'Monstre marin'));
     expect(get().battle).toBeNull();
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain(t('sv.combatEnMerSansPont', { label: 'Monstre marin' }));
+    expect(get().journal).toContainEqual({ sorte: 'consequencePerdue', source: { libelle: 'Monstre marin' }, absent: 'navire' });
+  });
+
+  /** MUTATION : inverser `absent` (`adjustVessel`, `combatEffects.ts`) — l'entrée attendue manque. */
+  it('un ajustement du navire sans navire de campagne : la conséquence perdue se dit, navire absent (#4574)', () => {
+    set({ vessel: null, journal: [] });
+    applyEffects(get, set, [{ type: 'adjustVessel', morale: 5 }]);
+    expect(get().journal).toEqual([{ sorte: 'consequencePerdue', source: { libelle: libelleEffet('adjustVessel') }, absent: 'navire' }]);
   });
 
   it('la fiche Codex dit le combat, le repli et la suite de la victoire', () => {
@@ -1930,7 +1939,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     set({ journal: [], pendingCascade: null });
     jour('collision-soudaine');
     draineCascade(get);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain(t('sv.perilEvite', { hazard: findSeaHazard('rocher')!.label, label: deBord('autres-voyageurs').label }));
+    expect(get().journal).toContainEqual({ sorte: 'sansObjet', nom: nomDuNavire(get().vessel!), raison: { op: 'perilDeMer', peril: 'rocher', evitePar: deBord('autres-voyageurs').label } });
   });
 
   it('un `navireMod` qui évite un péril jusqu’au prochain événement de bord est refusé à la donnée', () => {
