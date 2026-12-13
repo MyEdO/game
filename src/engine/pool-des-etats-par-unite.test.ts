@@ -4,7 +4,7 @@
  * LDB 16 l.11, l.13 ; CRB 042 l.11, l.13, l.47 ; CRB 024 l.54
  */
 import { describe, expect, it } from 'vitest';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatTestPenalty, desavantageDesEtats, drDesEtats, poserEtatAAuteur, testStatePenalty } from './conditions';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -15,8 +15,7 @@ import { getTestPolicy } from './testPolicy';
 import { cibleDuTest } from './tests';
 import type { Combatant, ReverseQuery, Weapon } from './types';
 
-const SOURCE = { book: 'core-rulebook-5e', page: 1 };
-const etat = (id: string, passive: object[], champs: object = {}) => ({ id, type: 'etats' as const, label: id, desc: id, marqueCouleur: '#606060', source: SOURCE, passive, ...champs });
+const etat = (id: string, passive: object[], champs: object = {}) => ({ id, type: 'etats' as const, label: id, desc: id, marqueCouleur: '#606060', passive, ...champs });
 const sous = (coeur: Coeur): Catalogue => catalogueAvec({ 'etats.json': [
   etat('mal-vu', [{ op: 'testMod', amount: -10, characteristic: 'sociabilite' }]),
   etat('fourbu', [{ op: 'testMod', amount: -1, unite: 'dr' }], { perStack: true }),
@@ -24,7 +23,7 @@ const sous = (coeur: Coeur): Catalogue => catalogueAvec({ 'etats.json': [
   etat('couche', [{ op: 'testMod', amount: -1, unite: 'dr', attaque: 'melee' }]),
   etat('souille', [{ op: 'testMod', amount: -1, unite: 'desavantage', characteristic: 'sociabilite' }], { nonCumulable: true }),
   etat('crotte', [{ op: 'testMod', amount: -1, unite: 'desavantage', characteristic: 'sociabilite' }], { nonCumulable: true }),
-] } as never, { regles: {}, coeur });
+].map((e) => ({ ...e, source: sourceDuCoeur(coeur) })) } as never, { regles: {}, coeur });
 
 function porteur(cat: Catalogue, ...etats: [string, number][]): Combatant {
   const c = combattantDeTest();

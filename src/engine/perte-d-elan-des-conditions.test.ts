@@ -4,7 +4,7 @@
  * (`onConditionGained`) une fois par pose gagnée (CRB 021 l.518).
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { poserEtatAAuteur, setConditionGainedHook, type ReactionALEtat } from './conditions';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -12,8 +12,7 @@ import { elanDe } from './elan';
 import { elanFixe } from './elan.testkit';
 import type { Coeur } from './modeleDeProgression';
 
-const SOURCE = { book: 'core-rulebook-5e', page: 1 };
-const etat = (id: string, champs: object) => ({ id, type: 'etats' as const, label: id, desc: id, marqueCouleur: '#606060', source: SOURCE, ...champs });
+const etat = (id: string, champs: object) => ({ id, type: 'etats' as const, label: id, desc: id, marqueCouleur: '#606060', ...champs });
 const SURPRIS = 'surpris-de-fixture';
 const SONNE = 'sonne-de-fixture';
 const MARQUEUR = 'marqueur-de-fixture';
@@ -21,7 +20,7 @@ const sous = (coeur: Coeur): Catalogue => catalogueAvec({ 'etats.json': [
   etat(SURPRIS, { condition: true, nonCumulable: true }),
   etat(SONNE, { condition: true, perStack: true }),
   etat(MARQUEUR, {}),
-] } as never, { regles: {}, coeur });
+].map((e) => ({ ...e, source: sourceDuCoeur(coeur) })) } as never, { regles: {}, coeur });
 
 describe('élan perdu à la pose d’un État', () => {
   let reactions: string[];

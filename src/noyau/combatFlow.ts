@@ -1768,7 +1768,7 @@ export function resolveDualSecond(
   const res = mode === 'aucune'
     ? resolveMeleePassive(attacker, target, arme, atk, { rng: battleRng(), catalogue: cat }, opts?.location, env, undefined, false, compo)
     : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), lignesDeDefense, defaultParryWeapon(target), arme, undefined, cat), mode, { rng: battleRng() }, opts?.location, env, lignesDeDefense, undefined, defaultParryWeapon(target), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
-  if (res.hit && tueDOffice(target, cat)) res.autoKill = true;
+  if (res.hit && tueDOffice(target, 'melee', cat)) res.autoKill = true;
   return { res, weapon: arme, defenseEnv: lignesDeDefense };
 }
 

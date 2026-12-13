@@ -37,7 +37,7 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
   return catalogueDeTest({
     'actions.json': actions,
     'etats.json': [
-      { ...ETAT, id: 'hemorragique', label: 'Hémorragique', ...(a ? {} : { lockedUntil: { kind: 'has', who: 'target', what: 'group', ref: { id: 'nain' } } }) },
+      { ...ETAT, id: 'hemorragique', label: 'Hémorragique', retireParSoins: { libelle: 'Arrêter l’Hémorragie du témoin', difficulty: 'intermediaire' }, ...(a ? {} : { lockedUntil: { kind: 'has', who: 'target', what: 'group', ref: { id: 'nain' } } }) },
       { ...ETAT, id: 'munition-logee', label: 'Munition logée' },
     ],
     'skills.json': [{ id: 'guerison', type: 'skills', label: 'Guérison', characteristic: 'intelligence', acces: a ? 'base' : 'avancee', source: SOURCE }],

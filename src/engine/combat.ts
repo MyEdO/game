@@ -1268,14 +1268,34 @@ export function rollMeleeAttacker(
   return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'melee', weapon, { cat }), defender, 'melee', m.sources, cat); // LDB 12 l.160
 }
 
+/** La portée d'un coup contre une cible sans défense : le tir à bout portant s'y distingue. LDB 16 l.113 ; CRB 036 l.183 */
+export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant';
+
 /** Le d100 `roll` de l'attaque `jet` contre `cible`, de valeur nue `base`, observé une fois, la cible portant les
- *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, par `forcedTR`.
- *  LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 */
-export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, kind: 'melee' | 'distance', sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
+ *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, par `forcedTR` au
+ *  cœur 4e, au résultat choisi (`resultatChoisi`) au cœur 5e, de corps à corps ou à bout portant.
+ *  LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 ; CRB 036 l.183 */
+export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
   const cible = sources.reduce(avecSource, cibleNue);
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
-  const sl = Math.max(evaluateTest(roll, cible).sl, 0) + (kind === 'distance' ? 6 : 0);
+  if (coeurDeLaPartie(cat) === '5e') return { ...jeterLeDe(jet, portee === 'distance' ? roll : resultatChoisi(cible, cat), cible), base };
+  const sl = Math.max(evaluateTest(roll, cible).sl, 0) + (portee === 'melee' ? 0 : 6);
   return { ...forcedTR(jet, roll, cible, sl, base), isDouble: true };
+}
+
+/** Le dé que l'attaquant choisit contre une cible sans défense : la réussite au meilleur DR, Critique compris. CRB 036 l.183 ;
+ *  lecture A47 de #6165 */
+function resultatChoisi(cible: Cible, cat: Catalogue): number {
+  const rang = (r: number): [number, number, number] => {
+    const e = evaluateTest(r, cible, undefined, undefined, cat);
+    return [e.success ? 1 : 0, e.isDouble ? 1 : 0, e.sl];
+  };
+  let choisi = 1;
+  for (let r = 2; r <= 100; r++) {
+    const [a, b] = [rang(r), rang(choisi)];
+    if (a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] > b[2])))) choisi = r;
+  }
+  return choisi;
 }
 
 /** Jet du DÉFENSEUR seul (Parade = Corps à corps, Esquive = Agilité + avances ;
@@ -1563,9 +1583,11 @@ function passiveOutcome(
 /** Cible sans défense possible face à une attaque (LDB 16 l.113). */
 export const isHelplessTarget = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => hasCondition(c, COND.inconscient, cat);
 
-/** Le coup de corps à corps tue `defender` d'office. LDB 16 l.113 ; règle `combat-cible-inconsciente`. */
-export function tueDOffice(defender: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return isHelplessTarget(defender, cat) && regle('combat-cible-inconsciente', cat) === 'mort-auto';
+/** Le coup de portée `portee` tue `defender` d'office : de corps à corps au cœur 4e (règle `combat-cible-inconsciente`),
+ *  de corps à corps ou à bout portant au cœur 5e (règle `combat-cible-sans-defense-letale`). LDB 16 l.113 ; CRB 036 l.185 */
+export function tueDOffice(defender: Combatant, portee: PorteeDuCoup, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (!isHelplessTarget(defender, cat) || portee === 'distance') return false;
+  return coeurDeLaPartie(cat) === '5e' ? regle('combat-cible-sans-defense-letale', cat) : portee === 'melee' && regle('combat-cible-inconsciente', cat) === 'mort-auto';
 }
 
 /** Résout une attaque de mêlée (Test opposé de Corps à corps). Orchestrateur :
@@ -1582,7 +1604,7 @@ export function resolveMelee(
   // Un OBJET INANIMÉ (structure de siège / véhicule-coque / affût inerte) n'a ni CC/Ag, ni Parade, ni Esquive → jamais de défense.
   const defenseMode = (cannotDefend(defender, cat) || isInanimate(defender)) ? 'aucune' : opts.defense ?? 'parade';
   const atk = rollMeleeAttacker(attacker, defender, weapon, rng, opts.location, opts.env, opts.flankRear, cat);
-  const autoKill = tueDOffice(defender, cat);
+  const autoKill = tueDOffice(defender, 'melee', cat);
   let res: AttackResult;
   // Difficulté COMPOSÉE ICI, une fois, avec les mods COMPLETS (flanc/dos compris — `rollMeleeAttacker`
   // les a déjà pesés sur la cible) : les deux branches la reçoivent FIGÉE, aucune ne la recompose
@@ -1656,8 +1678,7 @@ export function rangedDefenseModes(
   const modes = new Set<'parade' | 'esquive'>();
   if (isEngagedWith(attacker, defender)) modes.add('parade'); // tireur Engagé (l.70) : toute Corps à corps
   else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (l.307) ; ZI 13 l.193
-  const rangeM = porteeDeTir(resolveTrapping, attacker, weapon, cat);
-  if (distanceTiles != null && rangeM != null && rangeBandId(distanceTiles, rangeM, metresPerTile, cat) === 'bout-portant')
+  if (porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat) === 'bout-portant')
     modes.add('esquive'); // Bout Portant (l.62)
   if ((bouclierQuiCompte(defender, bouclierDuBinome, cat)?.pa ?? 0) >= 2) modes.add('esquive'); // CRB 087 l.36
   if (sansEsquive(defender)) modes.delete('esquive');
@@ -1710,7 +1731,8 @@ export function resolveRanged(
     return { hit: false, attackerRoll: 0, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: { id: 'horsDePortee', attaquant: nomDe(attacker) } };
   const m = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }) };
-  const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, 'distance', m.sources, cat); // LDB 12 l.160 ; LDB 16 l.113
+  const portee = porteeDuTir(distanceTiles, rangeM, metresPerTile, cat);
+  const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat); // LDB 12 l.160 ; LDB 16 l.113
   const atkBd = bd(attackTestLabel(attacker, weapon, 'distance', cat), atkVal, atk, composeAttack(avecDR(m, modsDR ?? []), cat), cat);
   // Tir DÉFENDU (RAW : Protectrice 2+ LDB 62 l.296 / Bout Portant 14 l.40 / tireur Engagé 14 l.41) →
   // Test OPPOSÉ, cœur partagé avec la mêlée (`combineOpposed`). L'Inconscient ne se défend pas.
@@ -1718,7 +1740,14 @@ export function resolveRanged(
     const def = rollMeleeDefender(defender, defense.mode, rng, defense.defenseEnv, defense.parryWeapon ?? defaultParryWeapon(defender), weapon, undefined, cat);
     return combineOpposed(attacker, defender, weapon, atk, def, defense.mode, atkBd, { rng, catalogue: cat }, { location, parryWeapon: defense.parryWeapon, defenseEnv: defense.defenseEnv, withhold, bouclierDuBinome: defense.bouclierDuBinome }, cat);
   }
-  return passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { rng, catalogue: cat }, location, undefined, withhold);
+  const res = passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { rng, catalogue: cat }, location, undefined, withhold);
+  if (res.hit && tueDOffice(defender, portee, cat)) res.autoKill = true;
+  return res;
+}
+
+/** La portée d'un tir à `distanceTiles` cases d'une arme de Portée `rangeMeters` : bout portant dans sa première bande. */
+function porteeDuTir(distanceTiles: number | undefined, rangeMeters: number | null | undefined, metresPerTile: number, cat: Catalogue): PorteeDuCoup {
+  return distanceTiles != null && rangeMeters != null && rangeBandId(distanceTiles, rangeMeters, metresPerTile, cat) === 'bout-portant' ? 'bout-portant' : 'distance';
 }
 
 /** Jet d'attaque FIGÉ d'un TIR (Test de Projectiles, mods de portée/Taille/État inclus) — mirror de
@@ -1738,7 +1767,8 @@ export function rollRangedAttacker(
   const m = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }) };
   const cible = cibleDuJetDeCombat(combatValue(attacker, 'distance', weapon, cat), 'intermediaire', combineMods(m.mods, cat));
-  return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'distance', weapon, { cat }), defender, 'distance', m.sources, cat); // LDB 12 l.160
+  const portee = porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat);
+  return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat); // LDB 12 l.160
 }
 
 /** Test OPPOSÉ d'un TIR DÉFENDU (RAW Protectrice 2+/Bout Portant/tireur Engagé) à partir des jets

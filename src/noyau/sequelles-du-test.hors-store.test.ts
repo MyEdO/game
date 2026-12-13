@@ -2,7 +2,7 @@
  * Le d100 passe par le même modulateur que celui de la table. */
 import { expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { poserEtatAAuteur } from '../engine/conditions';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -14,7 +14,7 @@ import type { HitLocation, Weapon } from '../engine/types';
 
 const cat = catalogueAvec({
   'etats.json': [{ id: 'salissure-du-test', type: 'etats', label: 'Salissure', nonCumulable: true, marqueCouleur: '#6a6a90',
-    passive: [{ op: 'testMod', amount: -1, characteristic: 'sociabilite', unite: 'desavantage' }], source: { book: 'livre-de-base', page: 1 } }],
+    passive: [{ op: 'testMod', amount: -1, characteristic: 'sociabilite', unite: 'desavantage' }], source: sourceDuCoeur('5e') }],
 }, JEU_DE_TEST_5E.composition);
 const perception = entreeDe('skills', 'perception', cat);
 const policy = getTestPolicy(cat);

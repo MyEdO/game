@@ -5,7 +5,7 @@
  * CRB 036 l.153, l.159, l.163 ; CRB 042 l.13, l.61, l.109 ; LDB 16 l.13 ; LDB 85 l.257
  */
 import { describe, expect, it } from 'vitest';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { attackModifiers } from './combat';
 import { poserEtatAAuteur } from './conditions';
@@ -13,9 +13,8 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import type { Coeur } from './modeleDeProgression';
 import { sommeDesModificateursDR, type Combatant, type LigneDeModificateur, type Weapon } from './types';
 
-const SOURCE = { book: 'core-rulebook-5e', page: 1 };
-const etat = (id: string, passive: object[]) => ({ id, type: 'etats' as const, label: id, desc: id, marqueCouleur: '#606060', source: SOURCE, nonCumulable: true, passive });
-const trait = (id: string, passive: object[]) => ({ id, type: 'traits' as const, label: id, desc: id, source: SOURCE, passive });
+const etat = (id: string, passive: object[]) => ({ id, type: 'etats' as const, label: id, desc: id, marqueCouleur: '#606060', nonCumulable: true, passive });
+const trait = (id: string, passive: object[]) => ({ id, type: 'traits' as const, label: id, desc: id, passive });
 const sous = (coeur: Coeur): Catalogue => catalogueAvec({
   'etats.json': [
     etat('empetre-de-fixture', [{ op: 'incomingAttackMod', mode: 'melee', amount: 1, unite: 'dr' }]),
@@ -24,8 +23,8 @@ const sous = (coeur: Coeur): Catalogue => catalogueAvec({
       { op: 'incomingAttackMod', mode: 'melee', amount: 1, unite: 'avantage' }]),
     etat('aveugle-de-fixture', [{ op: 'incomingAttackMod', mode: 'melee', amount: 1, unite: 'avantage', saufAttaquant: { id: 'aveugle-de-fixture' } }]),
     etat('a-terre-4e-de-fixture', [{ op: 'incomingAttackMod', mode: 'melee', amount: 20 }]),
-  ],
-  'traits.json': [trait('parasite-de-fixture', [{ op: 'incomingAttackMod', mode: 'melee', amount: -10 }])],
+  ].map((e) => ({ ...e, source: sourceDuCoeur(coeur) })),
+  'traits.json': [{ ...trait('parasite-de-fixture', [{ op: 'incomingAttackMod', mode: 'melee', amount: -10 }]), source: sourceDuCoeur(coeur) }],
 } as never, { regles: {}, coeur });
 
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;

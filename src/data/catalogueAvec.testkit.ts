@@ -6,6 +6,7 @@ import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { composer, type Catalogue, type Composition } from './schemas/catalogue/catalogue';
 import type { LivreDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
+import type { Coeur } from '../engine/modeleDeProgression';
 
 /** Les rangées d'un document à rangées (`entries`). */
 type DocumentARangees = { readonly entries: readonly unknown[] };
@@ -23,3 +24,6 @@ export function catalogueAvec(ajouts: Omit<LivreDeTest, 'regles'>, composition: 
   }
   return composer(documents, composition);
 }
+
+/** La source d'une entrée de fixture offerte au cœur `coeur` (`offertASonEdition`) : le livre de base de ce cœur. #1816 */
+export const sourceDuCoeur = (coeur: Coeur) => ({ book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 });

@@ -22,7 +22,7 @@ import type { EffectSource } from './types';
 const source = { book: 'livre-de-base', page: 1 } as const;
 const sort: EffectSource = { kind: 'sort', id: 'mue-du-temoin' };
 const etat = (id: string): NonNullable<LivreDeTest['etats.json']>[number] =>
-  ({ id, type: 'etats', label: id, source, marqueCouleur: '#ffffff' });
+  ({ id, type: 'etats', label: id, source, marqueCouleur: '#ffffff', ...(id === 'munition-logee' && { blessureRetenueParPion: true as const }) });
 
 const vide = catalogueDeTest({});
 const mordant = idDeFixtureSousCatalogue('trait', 'mordant-prive', undefined, vide);

@@ -761,9 +761,8 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       pa = { attackerId: active.id, targetId: target.id, location: null, result: null, ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
     }
   }
-  // Cible Inconsciente (LDB 16 l.113) : l'attaquant gagne « Je ne faillirai pas ! » SANS dépenser de
-  // Résilience → réutilise le MÊME picker de Localisation (`pa.forcee`/CritLocationPicker, LDB 17 l.68)
-  // que le Critique forcé par Résilience. Réservé au joueur humain qui PILOTE (`pilotedByHuman`).
+  // Cible sans défense : le picker de Localisation du Critique forcé (`pa.forcee`, LDB 17 l.68), au seul
+  // joueur humain qui pilote (`pilotedByHuman`). LDB 16 l.113 ; CRB 036 l.183
   if (isHelplessTarget(target, cat) && pilotedByHuman(get(), active)) pa = { ...pa, forcee: true };
   if (coutPaye) pa = { ...pa, coutPaye };
   if (active.chargedThisTurn) pa = { ...pa, fromCharge: true }; // LDB 15 l.35

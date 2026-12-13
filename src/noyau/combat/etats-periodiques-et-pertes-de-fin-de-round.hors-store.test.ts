@@ -5,7 +5,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { catalogueAvec } from '../../data/catalogueAvec.testkit';
+import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { poserEtatAAuteur } from '../../engine/conditions';
@@ -15,12 +15,11 @@ import { fireConditionEffects } from '../triggeredEffects';
 import { makeRNG } from '../../engine/dice';
 import { firedAttackBlock } from '../combatFlow';
 
-const SOURCE = { book: 'core-rulebook-5e', page: 1 };
 const perte = (n: number, champs: object = {}) => ({
   trigger: 'onRoundEnd', on: 'soi', ...champs,
   flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: n, ignoreTB: true, ignoreAP: true }] } },
 });
-const etat = (id: string, champs: object) => ({ id, type: 'etats' as const, label: id, desc: id, marqueCouleur: '#606060', source: SOURCE, ...champs });
+const etat = (id: string, champs: object, coeur: Coeur = '5e') => ({ id, type: 'etats' as const, label: id, desc: id, marqueCouleur: '#606060', source: sourceDuCoeur(coeur), ...champs });
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,8 +51,8 @@ describe.each([
 ] as const)('deux pertes de fin de Round, 2 et 3, au cœur %s', (coeur: Coeur, condition: boolean, attendu: number) => {
   const marque = condition ? { condition: true } : {};
   const cat = catalogueAvec({ 'etats.json': [
-    etat('brulant', { ...marque, effects: [perte(2)] }),
-    etat('saignant', { ...marque, effects: [perte(3)] }),
+    etat('brulant', { ...marque, effects: [perte(2)] }, coeur),
+    etat('saignant', { ...marque, effects: [perte(3)] }, coeur),
   ] } as never, { regles: {}, coeur });
   it(`en combat, le porteur perd ${attendu} Blessures`, () => {
     const c = porteur(cat, 'brulant', 'saignant');

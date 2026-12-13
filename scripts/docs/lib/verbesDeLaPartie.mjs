@@ -109,7 +109,10 @@ function designee(f, noeud, designes) {
   }
   if (ts.isTypeReferenceNode(noeud)) {
     const nom = ts.isIdentifier(noeud.typeName) ? noeud.typeName.text : null
-    return nom && designes.has(nom) && f.genre === 'chaine' ? { ...f, designe: { cle: nom, mot: designes.get(nom) } } : f
+    if (!nom || !designes.has(nom)) return f
+    // Un alias désigné dont le type se résout en littéraux (un espace d'ids du catalogue) reste une chaîne désignée.
+    const litteraux = f.genre === 'union' && f.membres.every((m) => m.genre === 'litteral' && typeof m.valeur === 'string')
+    return f.genre === 'chaine' || litteraux ? { genre: 'chaine', designe: { cle: nom, mot: designes.get(nom) } } : f
   }
   if (ts.isUnionTypeNode(noeud)) {
     const designants = noeud.types.filter((t) => designee({ genre: 'chaine' }, t, designes).designe)

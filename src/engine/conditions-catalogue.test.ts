@@ -41,7 +41,7 @@ function livre(membre: NonNullable<GroupeDeTest['inclut']>[number], resolveHeals
       etat(COND.inconscient),
       etat(etatSansVerrou),
       { ...etat(etatAvecVerrou), lockedUntil: verrou },
-      etat('munition-logee'),
+      { ...etat('munition-logee'), blessureRetenueParPion: true as const },
       { ...etat(COND.aTerre), resolveHeals },
     ],
     'traits.json': [

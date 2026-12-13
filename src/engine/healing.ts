@@ -315,10 +315,10 @@ export function pionsRetiresParSoins(retrait: NonNullable<EtatData['retireParSoi
   return success ? Math.min(stacks, recoveredStacks(dr, stacks, true, retrait.perSL) + bandage) : 0;
 }
 
-/** Munitions Empaleuses logées (LDB 62 l.250) : nombre de flèches/carreaux/balles non retirés — pions de
- *  l'État `munition-logee` (`etats.json`), posé par l'Atout Empaleuse à distance sur Critique. */
-export function lodgedAmmoCount(target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return stacks(target, 'munition-logee', cat);
+/** Les Blessures que les États portés par `target` retiennent, un par pion d'un État `blessureRetenueParPion`. LDB 62 l.250 ;
+ *  CRB 086 l.234 */
+export function blessuresRetenues(target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return target.conditions.reduce((n, c) => n + (entreeDe('etats', c.id, cat)?.blessureRetenueParPion === true ? stacks(target, c.id, cat) : 0), 0);
 }
 
 /** Options d'`applyHealWounds`. */
@@ -339,13 +339,13 @@ export function soinBloqueAZero(target: Combatant, cat: Catalogue = catalogueDuP
   return target.wounds.current === 0 && target.conditions.some((c) => c.value > 0 && entreeDe('etats', c.id, cat)?.bloqueLeSoinAZero === true);
 }
 
-/** Montant de PB effectivement rendus par un `delta` positif, plafonné par les munitions logées (LDB 62 l.250) et nul sous
+/** Montant de PB effectivement rendus par un `delta` positif, plafonné par les Blessures retenues (`blessuresRetenues`) et nul sous
  *  un soin bloqué (`soinBloqueAZero`) — calcul PUR, SOURCE UNIQUE du plafond de tout soin de PB (`applyHealWounds`, #473). */
 export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (delta <= 0) return delta;
   if (soinBloqueAZero(target, cat)) return 0;
   const before = target.wounds.current;
-  const cap = Math.max(before, target.wounds.max - lodgedAmmoCount(target, cat) - infectionsActives(target, cat));
+  const cap = Math.max(before, target.wounds.max - blessuresRetenues(target, cat) - infectionsActives(target, cat));
   return Math.min(cap, before + delta) - before;
 }
 

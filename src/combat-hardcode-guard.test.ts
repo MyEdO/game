@@ -46,7 +46,6 @@ const BASELINES: Record<string, number> = {
   'src/engine/exposure.ts': 1,
   'src/noyau/restFlow.ts': 1, // AA 09 l.15
   'src/noyau/travelPostes.ts': 1,
-  'src/engine/healing.ts': 1,
   // #6056 — stock révélé par le volet `hasQuality`/`qualityIndice` et par la portée hôtes et projets, GELÉ.
   'src/engine/conjuredWeapons.ts': 1,
   'src/engine/items.ts': 11,

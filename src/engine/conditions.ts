@@ -32,7 +32,7 @@ import { tickRound, tickTurn, type Duration } from './duration';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
@@ -297,9 +297,12 @@ export function poserEtatAAuteur(
 }
 
 /** La pose d'un État et ce qu'elle fait à l'élan : sa perte à toute pose (`etat`), ou au seul pion gagné d'une Condition
- *  (`conditionGagnee`, mesuré par `faitsDesPoses`) ; la réaction `onConditionGained` suit la même règle, une par pose. */
+ *  (`conditionGagnee`, mesuré par `faitsDesPoses`) ; la réaction `onConditionGained` suit la même règle, une par pose.
+ *  Un État hors de l'édition de la partie ne se pose pas (`offertASonEdition`). CRB 116 l.3-35 ; #1816 */
 function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, duree: DureeDEtat | undefined, cat: Catalogue): void {
   etatExige(id, cat);
+  const entree = entreeDe('etats', id, cat);
+  if (entree && !offertASonEdition(entree, coeurDeLaPartie(cat), cat)) return;
   const elanAvant = elanDe(c) !== 0 && !groupAdvantage(cat);
   const aLaPose = regleDElanJoue('etat', cat);
   if (elanAvant && aLaPose && !laPerteDElanRevientALEffet(c, cat)) perdreLElan(c, 'tout', 'etat', cat); // LDB 16 l.7

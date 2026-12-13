@@ -5,11 +5,13 @@ import type { Combatant } from './types';
 import {
   HEAL_SKILL, isHealable, availableHealModes, healableTargets,
   healWoundsDelta, pionsRetiresParSoins, applyHealWounds, resolveSoinDEtat, retraitParSoins,
-  lodgedAmmoCount, healDifficulty, soinMagiqueOperant, type ParametresDeSoin,
+  blessuresRetenues, healDifficulty, soinMagiqueOperant, type ParametresDeSoin,
 } from './healing';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../data/schemas/defs/etats';
 import { applyOps } from './ops';
+import { stacks } from './conditions';
+import { tableTotale } from '../lib/tableTotale';
 import { possesses } from './skills';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
@@ -28,12 +30,12 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}): Catalogue => cat
     etat('hemorragique', {
       aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }],
       retireParSoins: { libelle: 'Arrêter l’Hémorragie', difficulty: 'intermediaire', bandage: true, soinAuxAnimaux: true },
-      variants: [{ ...Object.fromEntries(CHAMPS_D_ETAT.map((k) => [k, null])), when: { coeur: '5e', blessures: 'coeur' }, aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }] } as VarianteDEtat],
+      variants: [{ ...tableTotale(CHAMPS_D_ETAT, () => null), when: { coeur: '5e', blessures: 'coeur' }, aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }] } as VarianteDEtat],
     }),
     etat('inconscient', { nonCumulable: true, aLaSortie: [{ op: 'condition', id: { id: 'a-terre' } }, { op: 'condition', id: { id: 'extenue' } }] }),
     etat('a-terre', { nonCumulable: true }),
     etat('extenue'),
-    etat('munition-logee'),
+    etat('munition-logee', { blessureRetenueParPion: true, retireParSoins: { libelle: 'Retirer une munition', difficulty: 'intermediaire', perSL: { every: 1, amount: 0 } } }),
   ],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', ref: 'AA 10 l.134',
@@ -297,9 +299,9 @@ describe('engine/healing — healDifficulty (mode → Difficulté, variante comb
 });
 
 describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LDB 62 l.250, #473)', () => {
-  it('lodgedAmmoCount lit le marqueur `munition-logee` (empilable)', () => {
-    expect(lodgedAmmoCount(hero({ conditions: [] }), cat)).toBe(0);
-    expect(lodgedAmmoCount(hero({ conditions: [{ id: 'munition-logee', value: 2 }] }), cat)).toBe(2);
+  it('blessuresRetenues compte un pion par munition logée (empilable)', () => {
+    expect(blessuresRetenues(hero({ conditions: [] }), cat)).toBe(0);
+    expect(blessuresRetenues(hero({ conditions: [{ id: 'munition-logee', value: 2 }] }), cat)).toBe(2);
   });
 
   it('applyHealWounds : 1 munition logée bloque 1 Blessure de soin (plafond max−1)', () => {
@@ -324,14 +326,14 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
   });
 
   it('l’acte `munition-logee` : un Test de Guérison réussi retire 1 munition quel que soit le DR, un échec aucune (LDB 62 l.250)', () => {
-    const munition = retraitParSoins('munition-logee', reel('4e'))!;
+    const munition = retraitParSoins('munition-logee', cat)!;
     const G = { test: 'guerison', bandages: false } as const;
-    expect([0, 1, 3].map((dr) => pionsRetiresParSoins(munition, dr, 9, true, G, reel('4e')))).toEqual([1, 1, 1]);
-    expect(pionsRetiresParSoins(munition, 3, 9, false, G, reel('4e'))).toBe(0);
+    expect([0, 1, 3].map((dr) => pionsRetiresParSoins(munition, dr, 9, true, G, cat))).toEqual([1, 1, 1]);
+    expect(pionsRetiresParSoins(munition, 3, 9, false, G, cat)).toBe(0);
     const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 2 }] });
-    resolveSoinDEtat(t, 'munition-logee', 3, true, G, reel('4e'), 3);
-    expect(lodgedAmmoCount(t, reel('4e'))).toBe(1);
-    resolveSoinDEtat(t, 'munition-logee', 0, false, G, reel('4e'), 3);
-    expect(lodgedAmmoCount(t, reel('4e'))).toBe(1);
+    resolveSoinDEtat(t, 'munition-logee', 3, true, G, cat, 3);
+    expect(stacks(t, 'munition-logee', cat)).toBe(1);
+    resolveSoinDEtat(t, 'munition-logee', 0, false, G, cat, 3);
+    expect(stacks(t, 'munition-logee', cat)).toBe(1);
   });
 });

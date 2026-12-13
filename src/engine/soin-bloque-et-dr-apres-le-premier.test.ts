@@ -4,7 +4,7 @@
  * CRB 024 l.26-27 ; CRB 041 l.43 ; CRB 042 l.43, l.103, l.105 ; LDB 16 l.74 ; LDB 16 l.13
  */
 import { describe, expect, it } from 'vitest';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { poserEtatAAuteur, recoveredStacks } from './conditions';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
@@ -28,11 +28,10 @@ describe('un de plus par DR au-delà du premier', () => {
   });
 });
 
-const SOURCE = { book: 'core-rulebook-5e', page: 1 };
-const etat = (id: string, champs: object) => ({ id, type: 'etats' as const, label: id, desc: id, marqueCouleur: '#606060', source: SOURCE, ...champs });
+const etat = (id: string, champs: object, coeur: Coeur = '5e') => ({ id, type: 'etats' as const, label: id, desc: id, marqueCouleur: '#606060', source: sourceDuCoeur(coeur), ...champs });
 
 describe.each(['4e', '5e'] as const)('un État qui bloque le soin à 0 Blessure, au cœur %s', (coeur: Coeur) => {
-  const cat: Catalogue = catalogueAvec({ 'etats.json': [etat('venimeux', { bloqueLeSoinAZero: true, perStack: true })] } as never, { regles: {}, coeur });
+  const cat: Catalogue = catalogueAvec({ 'etats.json': [etat('venimeux', { bloqueLeSoinAZero: true, perStack: true }, coeur)] } as never, { regles: {}, coeur });
   const soigne = (blessures: number): number => {
     const c = combattantDeTest({ wounds: blessuresDeBase(10, blessures) });
     poserEtatAAuteur(c, 'venimeux', 1, null, {}, undefined, cat);

@@ -9,6 +9,7 @@ const livre = {
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': ['munition-logee', 'hemorragique', 'inconscient'].map((id) => ({
     id, type: 'etats' as const, label: id, marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 1 },
+    ...(id === 'munition-logee' && { blessureRetenueParPion: true as const }),
     ...(id === 'hemorragique' && { retireParSoins: { libelle: 'Arrêter l’Hémorragie', difficulty: 'intermediaire' as const, intBonus: true as const, bandage: true as const } }),
   })),
 } satisfies LivreDeTest;
