@@ -125,7 +125,7 @@ import {
   type EntreeDuJournal,
   campDuJet,
 } from '../engine/journal';
-import { crochetDePerteHorsCoup } from './combatFlow';
+import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {

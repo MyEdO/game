@@ -6157,6 +6157,10 @@ export const fr = {
   'codex.fiche.roundS': '{v} Round(s)',
   'codex.fiche.leBonusDEndurance': 'le Bonus d’Endurance',
   'codex.fiche.lesPa': 'les PA',
+  // CRB 042 l.53
+  'codex.fiche.jusquAZero': ', s’arrête à 0 Blessure',
+  // CRB 042 l.41
+  'codex.fiche.critiqueAZero': ', Critique à 0 Blessure',
   'codex.fiche.blessures': 'Blessures',
   'codex.fiche.corruption': 'Corruption',
   'codex.fiche.pointsDeBlessureReduitsA0': 'Points de Blessure réduits à 0',

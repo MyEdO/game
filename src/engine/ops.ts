@@ -1407,7 +1407,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const bypass = o.bypassArmour ? bypassedAP(target, locDesPA, o.bypassArmour, totalAP, cat) : 0; // attribut de Domaine : perce le métal/non-magique
         // PA de la Localisation (si non ignorés) + PA situationnels du coup (`extraAP` : poupe/Bélier de collision…).
         const ap = (o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0) + (o.extraAP ?? 0);
-        const brut = Math.max(o.min ?? 0, raw - tb - ap);
+        // CRB 042 l.53
+        const brut = Math.min(o.jusquAZero ? target.wounds.current : Infinity, Math.max(o.min ?? 0, raw - tb - ap));
         const pool = ctx.pertesDeFinDeRound;
         const n = pool ? Math.max(0, brut - pool.subie) : brut;
         if (pool) pool.subie = Math.max(pool.subie, brut);

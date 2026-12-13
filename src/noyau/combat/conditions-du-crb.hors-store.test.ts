@@ -123,6 +123,10 @@ const ETATS = [
     condition: true, perStack: true,
     effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: ops({ op: 'wounds', amount: { sum: [{ dice: { n: 1, sides: 10 } }, { stacks: 'self' }, -1] }, ignoreTB: false, ignoreAP: false, apFrom: 'least', critiqueAZero: true }) }],
   }),
+  etat('hemorragique', { perStack: true, effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: ops({ op: 'wounds', amount: { stacks: 'self' }, ignoreTB: true, ignoreAP: true }) }] }, {
+    condition: true, perStack: true,
+    effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: ops({ op: 'wounds', amount: { stacks: 'self' }, ignoreTB: true, ignoreAP: true, jusquAZero: true }) }],
+  }),
   etat('munition-logee', { blessureRetenueParPion: true }, { blessureRetenueParPion: true }),
   etat('salissure', { passive: [{ op: 'testMod', amount: -1, characteristic: 'sociabilite', unite: 'desavantage' }], condition: true, nonCumulable: true }),
   etat('marqueur', {}),
@@ -288,19 +292,30 @@ describe('la Blessure critique d’une perte hors coup (CRB 038 l.9 ; CRB 042 l.
     ...BIBLIOTHEQUE, 'regles.json': REGLES,
     'etats.json': [...(BIBLIOTHEQUE['etats.json'] as { id: string }[]).filter((e) => !FIXES.has(e.id)), ...ETATS],
   }, { regles: {}, coeur });
-  /** Les Blessures critiques que reçoit, en un Round écoulé hors combat, un porteur à `blessures` Blessures sous `etat`. */
-  const critiquesApresUnRound = (coeur: Coeur, etat: string, blessures: number): number => {
+  /** Les Blessures critiques, les Blessures restantes, la mort et les pions par État (triés), après un Round écoulé hors combat,
+   *  d'un porteur à `blessures` Blessures sous `etats`, posés dans cet ordre. */
+  const apresUnRound = (coeur: Coeur, etats: [string, number][], blessures: number): [number, number, boolean, string[]] => {
     const cat = avecLesCritiques(coeur);
     const banc = ouvrirLeBanc({ catalogue: cat });
-    banc.setState({ party: [porteur(cat, [[etat, 1]], { wounds: blessuresDeBase(30, blessures) })], battle: null });
+    banc.setState({ party: [porteur(cat, etats, { wounds: blessuresDeBase(30, blessures) })], battle: null });
     banc.getState().avancerLeTemps(1);
-    return banc.getState().party.find((h) => h.id === 'porteur')!.criticalWounds ?? 0;
+    const h = banc.getState().party.find((c) => c.id === 'porteur')!;
+    return [h.criticalWounds ?? 0, h.wounds.current, !!h.dead, h.conditions.map((e) => `${e.id}:${e.value ?? 1}`).sort()];
   };
+  const critiquesApresUnRound = (coeur: Coeur, etat: string, blessures: number): number => apresUnRound(coeur, [[etat, 1]], blessures)[0];
   it('au 5e, la perte d’Empoisonné à 0 Blessure ouvre une Blessure critique ; celle qui mène à 0 n’en ouvre pas', () => {
     expect([critiquesApresUnRound('5e', 'empoisonne', 0), critiquesApresUnRound('5e', 'empoisonne', 1)]).toEqual([1, 0]);
   });
   it('témoin 4e : la perte d’Empoisonné à 0 Blessure n’ouvre aucune Blessure critique (LDB 16 l.72)', () => {
     expect(critiquesApresUnRound('4e', 'empoisonne', 0)).toBe(0);
+  });
+  it('jusquAZero : au 5e, dix pions d’Hémorragie à 2 Blessures n’en retirent que 2, sans Blessure critique (CRB 042 l.53)', () => {
+    expect(apresUnRound('5e', [['hemorragique', 10]], 2).slice(0, 3)).toEqual([0, 0, false]);
+  });
+  it('jusquAZero : à 0 Blessure, seule la perte d’Empoisonné du même Round ouvre son Critique, dans les deux ordres', () => {
+    const [avant, apres] = [apresUnRound('5e', [['hemorragique', 2], ['empoisonne', 1]], 0), apresUnRound('5e', [['empoisonne', 1], ['hemorragique', 2]], 0)];
+    expect(avant.slice(0, 3)).toEqual([1, 0, false]);
+    expect(apres).toEqual(avant);
   });
   it('critiqueAZero : la perte qui mène à 0 Blessure ouvre la Blessure critique, et non la seule perte au-delà', () => {
     const compte = (critiqueAZero: boolean, current: number, blessures: number) => critiquesDuCoup(porteur(CRB, []), {

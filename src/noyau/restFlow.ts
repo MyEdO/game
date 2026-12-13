@@ -97,7 +97,8 @@ import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } 
 import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
-import { crochetDePerteHorsCoup, expositionDeLaNuit } from './combatFlow';
+import { expositionDeLaNuit } from './combatFlow';
+import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
 

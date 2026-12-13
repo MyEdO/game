@@ -20,7 +20,7 @@ const documents = {
     { ...etat, id: COND.hemorragique, label: 'Saignement de test', perStack: true, effects: [{
       trigger: 'onRoundEnd', on: 'soi', flow: {
         kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
-          { op: 'wounds', amount: { stacks: 'self' }, ignoreTB: true, ignoreAP: true },
+          { op: 'wounds', amount: { stacks: 'self' }, ignoreTB: true, ignoreAP: true, jusquAZero: true },
           // Compte les passages dans cet effet, même quand les Blessures ont déjà atteint zéro.
           { op: 'sinMod', amount: 1 },
         ] },

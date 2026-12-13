@@ -101,7 +101,6 @@ import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
 import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import {
   contagionsDues,
-  crochetDePerteHorsCoup,
   crochetDePoussee,
   crochetDeTeleportation,
   crochetDeZone,
@@ -110,6 +109,7 @@ import {
   ouvrirLesContagions,
   refusDuLancer,
 } from './combatFlow';
+import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import { placeById, quaiDuGroupe } from './worldMap';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';

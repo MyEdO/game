@@ -270,7 +270,7 @@ import { nomDe } from '../engine/nom';
 import { entreeDeConsequencePerdue, entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 import { recapDe } from './recapLine';
-import { crochetDePerteHorsCoup } from './combatFlow';
+import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 
 /** Id du prédicat de succès des Tests d'équipage résolus PAR CASCADE (MDG 14 l.13) — le flux naval
  *  injecte `crewTestSuccess` (socle unique, règle optionnelle `equipage-zero-dr-succes` comprise) dans

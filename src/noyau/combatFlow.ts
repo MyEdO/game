@@ -508,6 +508,7 @@ import {
   mainLibrePour,
 } from '../engine/items';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
+import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { bouclierDeLaDefense, casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { itemCapability } from '../engine/capabilities';
 import { mouvementDeVol } from '../engine/encumbrance';
@@ -3832,19 +3833,6 @@ export function perdreDesBlessures(
     auteur: undefined, avantLeCoup, roll: 0, // `roll` : lu par la seule Déviation, qu'aucune décision ne porte
   });
   return perdues;
-}
-
-/** Le crochet de la perte hors coup de l'op `wounds` (`OpsCtx.onPerteHorsCoup`) : sous un régime de Critiques qui la compte,
- *  `perdreDesBlessures` sur le porteur tel qu'avant elle ; sinon la perte seule. CRB 038 l.9 */
-export function crochetDePerteHorsCoup(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onPerteHorsCoup'>> {
-  return {
-    onPerteHorsCoup: (cible, perte, sortie) => {
-      const cat = get().catalogue;
-      return REGIMES_DE_CRITIQUE[jeuDeCritique(false, cat)].perteHorsCoup
-        ? perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible))
-        : loseWounds(cible, perte.blessures, perte.auteur, sortie, perte.mitigation, cat);
-    },
-  };
 }
 
 /** Coup finalisé : Premier sang (#471), 0 PB → À Terre (LDB 18 l.15), puis levée des liens d'une cible hors
