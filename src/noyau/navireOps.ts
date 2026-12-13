@@ -395,7 +395,7 @@ export function ajouterDesRations(get: Get, set: Set, n: number, vivre: Id<'trap
 /** Embarque `n` tonneaux d'eau douce. MDG 15 l.194 ; MDG 14 l.242 */
 export function ajouterDeLEau(get: Get, set: Set, n: number): EntreeDuJournal[] {
   const vessel = garanti(get().vessel, 'provisions', 'navire de campagne de la coque visée');
-  if (vessel.waterLitres == null) return [entreeDeSansObjet(nomDuNavire(vessel, get().catalogue), { op: 'provisions', suivi: 'eau' })];
+  if (vessel.waterLitres == null) return [entreeDeSansObjet(nomDuNavire(vessel, get().catalogue), { op: 'provisions', suivi: 'eauDouce' })];
   const litres = n * LITRES_PAR_TONNEAU;
   set({ vessel: { ...vessel, waterLitres: vessel.waterLitres + litres } });
   return [ligneDeTexte(t('eff.eauTonneaux', { n, litres, total: vessel.waterLitres + litres }))];

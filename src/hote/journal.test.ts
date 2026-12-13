@@ -744,7 +744,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'contractDisease', maladie: 'mal-du-banc', cause: 'horsDeSaCible' }, `${refLabel('maladies', { id: 'mal-du-banc' })} ne touche pas Cobaye : rien de nouveau.`],
     ],
     commission: [[{ op: 'commission' }, t('eff.commissionSansPort', { label: 'Cobaye' })]],
-    provisions: [[{ op: 'provisions', suivi: 'vivres' }, t('eff.provisionsSansSuivi')], [{ op: 'provisions', suivi: 'eau' }, t('eff.eauSansSuivi')]],
+    provisions: [[{ op: 'provisions', suivi: 'vivres' }, t('eff.provisionsSansSuivi')], [{ op: 'provisions', suivi: 'eauDouce' }, t('eff.eauSansSuivi')]],
     equipage: [
       [{ op: 'equipage', role: 'role-du-banc' }, `Cobaye : l’effectif nominal est déjà au complet, aucun « ${refLabel('crewRoles', { id: 'role-du-banc' })} » de plus.`],
       [{ op: 'equipage' }, 'Cobaye : l’effectif nominal est déjà au complet.'],

@@ -1170,7 +1170,7 @@ export type RaisonSansObjet =
   /** Aucun autre port où porter la commission. */
   | { op: 'commission' }
   /** Le `suivi` du navire (vivres ou eau) n'est pas tenu. */
-  | { op: 'provisions'; suivi: 'vivres' | 'eau' }
+  | { op: 'provisions'; suivi: 'vivres' | 'eauDouce' }
   /** L'équipage est déjà à l'effectif nominal ; `role`, celui de la recrue refusée quand elle en a un. */
   | { op: 'equipage'; role?: string }
   /** Le facteur de l'Humeur de Manann est déjà appliqué. */
