@@ -5,7 +5,7 @@ import { applyEffects, nePeutPasDifferer } from './combatEffects';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { sleepParty } from './restFlow';
-import { poserLeNommeur } from '../engine/nom';
+import { nomDe, poserLeNommeur } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
 import { applyRecoveryDay, restRecovery, dailyDiseaseUpkeep } from '../engine/rest';
@@ -116,7 +116,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
   it('un héros Hémorragique ne trouve pas le repos (LDB 16 l.105) — pas de récup, pas de mort', () => {
     const c = hero({ conditions: [{ id: 'hemorragique', value: 1 }, { id: 'extenue', value: 1 }], fate: 0 });
     const log = restRecovery(c, deFixe(1));
-    expect(log.map((e) => texteDe(e)).join(' ')).toMatch(/ne trouve pas le repos/);
+    expect(log).toEqual([{ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'instable' } }]);
     expect(hasCondition(c, 'extenue')).toBe(true); // pas dissipé (repos refusé)
     expect(c.dead).not.toBe(true); // restRecovery ne tue pas
   });
@@ -262,6 +262,16 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     expect(banc.getState().party[0].traumas!.length).toBe(0);
   });
 
+  /** MUTATION : pousser au bilan une autre entrée que celle du journal (`restRecovery`, `engine/rest.ts`). */
+  it('un Empoisonné à 0 Blessure ne récupère pas : le journal et le bilan portent la même entrée (LDB 16 l.74)', () => {
+    const c = hero({ conditions: [{ id: 'empoisonne', value: 1 }], fate: 0 });
+    c.wounds.current = 0;
+    const bilan = { jets: [], constats: [] as EntreeDuJournal[] };
+    const journal = restRecovery(c, deFixe(1), 1, bilan);
+    const sans: EntreeDuJournal = { sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'empoisonne' } };
+    expect(journal.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);
+    expect(bilan.constats.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);
+  });
   it('ne fait rien en plein combat', () => {
     banc.setState({ battle: { combatants: [], order: [], turn: 0, round: 1, log: [], over: null } as any, gameTime: 12 * 60 });
     const t0 = banc.getState().gameTime;
@@ -270,13 +280,13 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
   });
 });
 
-describe('sleepParty — la ligne de nuit retire le nom que le texte compose (#4017)', () => {
-  it('un nommeur qui rend un autre nom que le `label` : la ligne de récupération ne le porte plus', () => {
+describe('sleepParty — le constat de nuit nomme son sujet par le nommeur (#4017)', () => {
+  it('un nommeur qui rend un autre nom que le `label` : le constat de non-récupération porte ce nom', () => {
     banc.setState({ party: [hero({ id: 'a' })], gameTime: 12 * 60, lastUpkeepDay: 0 }); // sans ration : la nuit dit la Faim
     const pose = poserLeNommeur((id) => (id === 'a' ? fixtureText('Autre') : null));
     try {
-      const lignes = sleepParty(banc.getState, banc.setState as never, 1).filter((e) => e.actorId === 'a').map((e) => (e.issue ?? []).map((x) => texteDe(x)).join(' '));
-      expect(lignes).toContain('est affamé — pas de récupération naturelle (Faim & Soif).');
+      const issues = sleepParty(banc.getState, banc.setState as never, 1).filter((e) => e.actorId === 'a').flatMap((e) => e.issue ?? []);
+      expect(issues).toContainEqual({ sorte: 'sansObjet', nom: fixtureText('Autre'), raison: { motif: 'sansRecuperation', cause: 'prive' } });
     } finally {
       poserLeNommeur(pose);
     }

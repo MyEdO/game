@@ -7,7 +7,7 @@
  * PRÉFIXE du déplacement (`combatFlow.ts:mobileDuTour`, celui de `resolveMovement`), sa case `pos`.
  * Le coût propre à chaque geste (Mouvement, Action du Test) reste au geste.
  */
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeSansObjet, ligneDeTexte } from '../engine/journal';
 import type { Jeu, BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
@@ -195,7 +195,7 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   if (mode === 'battle') {
     for (const { c, m } of chutes) {
       if (m > 0) jouerFlowEntier(applyEffects(get, set, [{ type: 'fall', target: 'heros', heroId: c.id, metres: m, to: chute.to }]));
-      else { placeCombatant(c, scene, chute.to); get().ecrireAuJournal(ligneDeTexte(t('fall.jumpSafe', { name: nomDe(c) }))); }
+      else { placeCombatant(c, scene, chute.to); get().ecrireAuJournal(entreeDeSansObjet(nomDe(c), { motif: 'chuteSansDegat' })); }
     }
     return;
   }
@@ -206,7 +206,7 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
     if (m > 0) {
       get().ecrireAuJournal(ligneDeTexte(t('eff.chuteOuverte', { m, noms: nomDe(c) })));
       ouvrirChute(set, c, m);
-    } else get().ecrireAuJournal(ligneDeTexte(t('fall.jumpSafe', { name: nomDe(c) })));
+    } else get().ecrireAuJournal(entreeDeSansObjet(nomDe(c), { motif: 'chuteSansDegat' }));
   }
 }
 

@@ -32,7 +32,7 @@ import { t } from '../i18n';
 import { chebyshev } from '../engine/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Descripteur d'invocation = la charge utile de l'op `summon` du Flow (donnée éditable du sort) ;
@@ -136,7 +136,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     placed.push(c);
   });
   set({ battle: { ...battle } });
-  if (!placed.length) return [ligneDeTexte(t('summon.noRoom', { name: nomDe(caster), ref: invoque }))];
+  if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase' })];
   const name = nomDe(placed[0]);
   const tag = hostile ? t('summon.fragHostile') : kind === 'heros' ? t('summon.fragAllies') : '';
   return [ligneDeTexte(t('summon.summons', { name: nomDe(caster), n: placed.length, label: name, tag }))];

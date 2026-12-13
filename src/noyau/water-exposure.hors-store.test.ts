@@ -194,6 +194,21 @@ describe('exposition hydrique', () => {
     }
   });
 
+  /** MUTATION : faire rendre `'porteur'` en dur par `contractionSansObjet` (`engine/disease.ts`) — la cause ment. */
+  it('un immunisé tire sa maladie et ne la contracte pas : l’exposition le dit, sa cause nommée ; la réussite ne dit rien', () => {
+    const immunise = { ...groupe()[0], diseaseImmunities: ['maladie-basse-a', 'maladie-haute-a'] };
+    banc.setState({ party: [immunise] });
+    const get = sousCatalogue(catA);
+    const [step] = etapes('expositionHydrique', get);
+    const out = applierDe('expositionHydrique')!(get, banc.setState, { ...step, result: echec }, immunise, contexte);
+    expect(banc.getState().party[0].diseases ?? []).toEqual([]);
+    expect(out?.applique).toEqual([
+      { sorte: 'ligne', texte: expect.stringContaining('Maladie du banc maladie-haute-a') },
+      { sorte: 'sansObjet', nom: nomDe(immunise), raison: { op: 'contractDisease', maladie: 'maladie-haute-a', cause: 'immunise' } },
+    ]);
+    expect(applierDe('expositionHydrique')!(get, banc.setState, { ...step, result: reussite }, immunise, contexte)?.applique).toEqual([]);
+  });
+
   it('omet les modificateurs en ingestion sans source et refuse un enjeu absent', () => {
     const e = { mode: 'ingestion' } as const;
     const heroes = groupe();
@@ -219,7 +234,7 @@ describe('exposition hydrique', () => {
     const appliquer = applierDe('expositionHydrique')!;
     expect(appliquer(get, banc.setState, step, hero, contexte)).toBeUndefined();
     expect(appliquer(get, banc.setState, { ...step, result: echec }, undefined, contexte)).toBeUndefined();
-    expect(appliquer(get, banc.setState, { ...step, result: reussite }, hero, contexte)?.applique).toHaveLength(1);
+    expect(appliquer(get, banc.setState, { ...step, result: reussite }, hero, contexte)?.applique).toEqual([]);
     expect(hero.diseases ?? []).toEqual([]);
     expect(() => appliquer(get, banc.setState, { ...step, result: echec }, hero, contexte)).toThrow(diagnostic);
   });

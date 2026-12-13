@@ -995,7 +995,7 @@ import type { Cloture, PendingCascade } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 
@@ -3017,7 +3017,7 @@ export function applyCriticalToTarget(
     return 'subie'; // AA 10 l.127
   }
   if (porteur === 'vehicule-routier') {
-    log.push(ligneDeTexte(tr('cf.coqueSansCritique', { name: nomDe(target) }))); // EDOC 07 l.334
+    log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'vehiculeRoutier' })); // EDOC 07 l.334
     return 'aucune';
   }
   if (porteur === 'navire') {
@@ -3432,7 +3432,7 @@ export function applyCoupCritiqueSec(
   const loc = sansLocalisation ? 'corps' : critWoundLocation(battleRng(), victim.bodyShape, undefined, cat);
   // LDB 60 l.50 ; LDB 63 l.78 ; #1595 c.6228496170 Q4a.
   if (!sansLocalisation && !sansLeCoupCritiqueIgnore({ ...compte, critiques: [entree] }, roll, victim, loc, cat).critiques.length) {
-    log.push(ligneDeTexte(tr('cf.critiqueImpenetrable', { name: nomDe(victim), loc: locationLabel(loc, victim.bodyShape) })));
+    log.push(entreeDeSansObjet(nomDe(victim), { motif: 'critiqueEcartee', cause: 'impenetrable', localisation: loc, ...(victim.bodyShape ? { forme: victim.bodyShape } : {}) }));
     breakBacleArmour(victim, loc, log, cat);
     return;
   }
@@ -6188,14 +6188,10 @@ function liveSinPoints(caster: Combatant, severity: MiscastSeverity): number {
  * réduction à 0 + Inconscient). Retourne les entrées de journal.
  */
 export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: { suppressReveal?: boolean; componentDowngrade?: boolean; sorceryCorruption?: boolean; domainId?: string; targetIds?: string[] }): EntreeDuJournal[] {
-  // Composant consumé au point d'incantation (`useSpellComponent`) : la sévérité se dégrade
-  // (engine/miscast.componentDowngrade), jamais la Colère des dieux. LDB 46 l.111
+  // LDB 46 l.111
   if (opts?.componentDowngrade && severity !== 'colere') {
     const downgraded = componentDowngrade(severity);
-    if (downgraded === null) {
-      // Mineure → aucun effet : le composant a tout absorbé, on n'ouvre PAS d'Imparfaite.
-      return [ligneDeTexte(tr('cf.composanteAbsorbe', { name: nomDe(caster) }))];
-    }
+    if (downgraded === null) return [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee' })];
     return [
       ligneDeTexte(tr('cf.composanteDegradee', { name: nomDe(caster) })),
       ...applyMiscast(get, set, caster, downgraded, { suppressReveal: opts.suppressReveal, sorceryCorruption: opts.sorceryCorruption, domainId: opts.domainId, targetIds: opts.targetIds }),
@@ -6274,8 +6270,9 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   if (m.targetOps.length) {
     const cibles = (ctx.targetIds ?? []).map((id) => actorIn(get(), id)).filter((c): c is Combatant => !!c);
     if (!cibles.length) {
-      lines.push(ligneDeTexte(tr('cf.incantationImparfaiteSansCible', { label: rangee })));
-      revealLines.push(ligneDeTexte(tr('cf.incantationImparfaiteSansCible', { label: rangee })));
+      const perdue = entreeDeConsequencePerdue(opsCtx.source ? { entite: opsCtx.source } : { libelle: rangee }, 'cible');
+      lines.push(perdue);
+      revealLines.push(perdue);
     }
     for (const c of cibles) {
       const cibleCtx: OpsCtx = { ...opsCtx, caster, auteurId: caster.id };
@@ -7632,7 +7629,7 @@ function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant, touche
   const spell = touche.spell;
   // Immunité de Domaine (`domainesImmunises` : Manifestation de Ghur, #18 ; VDM 13 l.24, l.61 ; ZI 08 l.28) :
   // ses Dégâts ET ses effets sont sautés sur cette cible.
-  if (immuneToSpellDomain(cible.traits, spell.domainId?.id, get().catalogue)) return clore(get, touche, [ligneDeTexte(tr('cf.immuniteAuDomaine', { name: nomDe(cible), spell: spell.label }))], { ...touche.mres, woundsLost: 0 }, 0);
+  if (immuneToSpellDomain(cible.traits, spell.domainId?.id, get().catalogue)) return clore(get, touche, [entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuDomaine', sort: spell.id })], { ...touche.mres, woundsLost: 0 }, 0);
   const lignes: EntreeDuJournal[] = [];
   let mres = touche.mres;
   // LDB 18 l.53, l.55.
@@ -7774,7 +7771,7 @@ export function applyCast(
   const puissanceTotale = full !== res;
   if (puissanceTotale) res = missile && ancre ? evaluateMissile(caster, ancre, spell, full, undefined, overcastDamageSteps, get().catalogue) : full;
   const logLines: EntreeDuJournal[] = res.issue || res.dispelled ? [] : [entreeDIncantation(caster, spell, res, puissanceTotale)];
-  if (res.cast && !ancre) logLines.push(ligneDeTexte(tr('cf.zoneSansCible', { spell: spell.label }))); // LDB 47 l.28
+  if (res.cast && !ancre) logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansCible' })); // LDB 47 l.28
   // LDB 46 l.111 ; LDB 46 l.113
   const componentUsed = isSort && useSpellComponent(caster, spell.id, logLines, get().catalogue);
   if (isSort) faimALIncantation(get, caster, spell, componentUsed, logLines);
@@ -7907,9 +7904,9 @@ export function applyCast(
         const opp = extras?.opposedOutcome?.[t.id];
         if (opp?.resisted) { logLines.push(ligneDeTexte(tr('cf.sortResiste', { name: nomDe(t), spell: spell.label }))); continue; }
         // LDB 40 l.64
-        if (prayerBannedOn(t, caster, spell, get().catalogue)) { logLines.push(ligneDeTexte(tr('cf.priereInterdite', { name: nomDe(t), spell: spell.label }))); continue; }
+        if (prayerBannedOn(t, caster, spell, get().catalogue)) { logLines.push(entreeDeSansObjet(nomDe(t), { motif: 'priereInterdite', sort: spell.id })); continue; }
         // Immunité de Domaine (`domainesImmunises` : Manifestation de Ghur, #18 ; VDM 13 l.24, l.61 ; ZI 08 l.28).
-        if (immuneToSpellDomain(t.traits, spell.domainId?.id, get().catalogue)) { logLines.push(ligneDeTexte(tr('cf.immuniteAuDomaine', { name: nomDe(t), spell: spell.label }))); continue; }
+        if (immuneToSpellDomain(t.traits, spell.domainId?.id, get().catalogue)) { logLines.push(entreeDeSansObjet(nomDe(t), { motif: 'immuniteAuDomaine', sort: spell.id })); continue; }
         // Résistance à la Magie (LDB 85 l.302 / LDB 10 l.1026) : le DR du Sort est réduit CONTRE cette
         // cible — magnitude et durée échelonnées sur `ctx.sl` suivent ; sous le NI, le Sort ne l'affecte plus.
         const drMod = spellDRModFor(t, zoneMod(t), get().catalogue);
@@ -8059,7 +8056,7 @@ function placeSpellZone(
   rounds: number,
   logLines: EntreeDuJournal[],
 ): void {
-  if (!pose) { logLines.push(ligneDeTexte(tr('cf.zonePersiste', { spell: spell.label }))); return; }
+  if (!pose) { logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' })); return; }
   placeZoneFromOp(get, caster, pose, pz, spell.label, rounds, sl, logLines, { kind: 'sort', id: spell.id });
 }
 
@@ -8068,7 +8065,7 @@ function placeSpellZone(
 function placeZoneFromOp(get: Get, caster: Combatant, pose: PoseDeZone, opDeZone: Extract<GameOp, { op: 'zone' }>, label: SansMarqueNonAffichable, rounds: number, sl: number, logLines: EntreeDuJournal[], sourceRecue?: EffectSource): void {
   const { pz, source } = structuredClone({ pz: opDeZone, source: sourceRecue }); // #2097
   const battle = get().battle;
-  if (!battle || !caster.pos) { logLines.push(ligneDeTexte(tr('cf.zonePersiste', { spell: label }))); return; }
+  if (!battle || !caster.pos) { logLines.push(entreeDeSansObjet(dataLabel(label), { motif: 'zoneSansPlace' })); return; }
   const { centre, cases } = pose;
   const mpt = sceneMetresPerTile(get().scene);
   const casesDeLaZone = pz.shape === 'wall'
@@ -8272,7 +8269,7 @@ export function crochetDeZone(get: Get): Required<Pick<OpsCtx, 'onZone'>> {
     onZone: (op, rounds, cible, ctx) => {
       const lines: EntreeDuJournal[] = [];
       const centre = ctx.centreDeZone ?? cible.pos;
-      if (!centre) return [ligneDeTexte(tr('cf.zonePersiste', { spell: nomDeSource(ctx) }))];
+      if (!centre) return [entreeDeSansObjet(dataLabel(nomDeSource(ctx)), { motif: 'zoneSansPlace' })];
       if (op.shape === 'disc' && op.radiusMeters === undefined) throw new Error(`op « zone » de ${nomDeSource(ctx)} : disque sans « radiusMeters » — hors sort, aucune Zone d'Effet ne le donne.`);
       placeZoneFromOp(get, ctx.caster ?? cible, { centre }, op, nomDeSource(ctx), rounds, ctx.sl ?? 0, lines, ctx.source);
       return lines;

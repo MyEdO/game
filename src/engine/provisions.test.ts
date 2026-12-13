@@ -36,7 +36,7 @@ import { RULE_REF } from './ruleRefs';
 import { restRecovery, needsRecoveryRoll } from './rest';
 import { addCondition, stacks } from './conditions';
 import { deSelonLaPlage } from './dice.testkit';
-import { texteDe } from './journal.testkit';
+import { nomDe } from './nom';
 import { MINUTES_PER_DAY } from './clock';
 import { fabriqueLocale } from './fabriqueDId';
 
@@ -337,7 +337,7 @@ describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans pro
     const log = restRecovery(c, makeRNG(1), 1, undefined, catalogue);
     expect(c.wounds.current).toBe(5);
     expect(stacks(c, 'extenue')).toBe(2);
-    expect(log.map((e) => texteDe(e)).join(' ')).toContain('affamé');
+    expect(log).toContainEqual({ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'prive' } });
   });
 
   it('nourri : le repos fonctionne normalement', () => {

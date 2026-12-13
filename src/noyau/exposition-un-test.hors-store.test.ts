@@ -16,6 +16,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { donneeDe, texteDe } from '../engine/journal.testkit';
+import { nomDe } from '../engine/nom';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -133,7 +134,7 @@ describe('la nuit dehors : volet et Difficulté de la température du temps du l
     banc.setState({ party: [heros('a'), abrite], journal: [] });
     const bandes = nuitDehors(GIVRE, () => true);
     expect(bandes.map((b) => b.participants!.map((r) => r.id))).toEqual([['a'], ['a']]);
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.meteoConjuree', { name: 'Héros b', what: t('eff.protectionDuFroid') }));
+    expect(get().journal).toContainEqual({ sorte: 'sansObjet', nom: nomDe(abrite), raison: { motif: 'meteoConjuree', volet: 'froid' }, deFixe: true });
   });
 });
 

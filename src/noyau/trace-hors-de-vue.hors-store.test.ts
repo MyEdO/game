@@ -38,7 +38,7 @@ import { nomDIndividu } from './monde/sceneNpc';
 import { applyZoneCrossings } from './combatPlacement';
 import { fixtureText } from '../i18n/fixtureText';
 import { enTeteDuPorteur, ficheDuPorteur } from './ficheDuPorteur';
-import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
+import { texteOuNomDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { drFixe } from '../engine/tests.testkit';
 
@@ -401,7 +401,7 @@ describe('designerLaPersonne — le décideur surfacé sans personne connue ne d
     runCombatFlow({ get: banc.getState, set: banc.setState, target: cache, caster: heros, label: 'Colérique' }, PREJUGE_ENVERS);
     expect(banc.getState().pendingCascade?.participants.find((e) => e.kind === 'personneChoisie')).toBeUndefined();
     expect(enversDe(banc, cache.id)).toEqual([]);
-    expect(banc.getState().pendingLogQueue.map((q) => texteDe(q.entree))).toEqual([t('op.personneAbsente', { src: t('op.nature.effet'), name: INCONNU })]);
+    expect(banc.getState().pendingLogQueue.map((q) => q.entree)).toEqual([{ sorte: 'sansObjet', nom: t('op.nature.effet'), raison: { motif: 'sansPersonneADesigner' } }]);
   });
 });
 

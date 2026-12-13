@@ -33,7 +33,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { seuilsDesPaliers } from './tests';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import type { GameOp } from './ops';
+import type { GameOp, RaisonSansObjet } from './ops';
 import type { PsychTrait } from './psychology';
 import { traitOctroye } from './psych/opsPsy';
 import { t, type MsgKey } from '../i18n';
@@ -404,17 +404,23 @@ export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities
   return undefined;
 }
 
-/** Un Test de Contraction de `diseaseName` tomberait-il pour `c` ? Non s'il la porte déjà, s'il en est immunisé, ou
- *  s'il ne répond pas à la Condition `neToucheQue` de la maladie, que le porteur sans fiche (équipage collectif) ne remplit
- *  jamais. Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.127 ; Lustria 79 l.134 */
-export function contractionDue(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): boolean {
-  if ((c.diseases ?? []).some((d) => d.id === diseaseName)) return false;
-  if ((c.diseaseImmunities ?? []).includes(diseaseName)) return false;
+/** Pourquoi un Test de Contraction de `diseaseName` ne tomberait pas pour `c` : il la porte déjà, il en est immunisé, ou
+ *  il ne répond pas à la Condition `neToucheQue` de la maladie, que le porteur sans fiche (équipage collectif) ne remplit
+ *  jamais ; `null` s'il tombe. Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.127 ;
+ *  Lustria 79 l.134 */
+export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
+  const sans = (cause: 'porteur' | 'immunise' | 'horsDeSaCible') => ({ op: 'contractDisease' as const, maladie: diseaseName, cause });
+  if ((c.diseases ?? []).some((d) => d.id === diseaseName)) return sans('porteur');
+  if ((c.diseaseImmunities ?? []).includes(diseaseName)) return sans('immunise');
   const seul = entreeDe('maladies', diseaseName, cat)?.neToucheQue;
-  if (!seul) return true;
+  if (!seul) return null;
   const porteur = 'characteristics' in c ? buildActorView(c as Combatant, cat) : undefined;
-  return evalCondition(seul, { flags: {}, gameTime: 0, target: porteur, caster: porteur }, cat);
+  return evalCondition(seul, { flags: {}, gameTime: 0, target: porteur, caster: porteur }, cat) ? null : sans('horsDeSaCible');
 }
+
+/** Un Test de Contraction de `diseaseName` tomberait-il pour `c` (`contractionSansObjet`) ? */
+export const contractionDue = (c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): boolean =>
+  contractionSansObjet(c, diseaseName, cat) === null;
 
 /** L'entrée de la maladie `id` contractée par `p`. LDB 20 l.10-14 */
 const entreeDeMaladie = (p: PorteurDeMaladies, id: string): EntreeDuJournal =>

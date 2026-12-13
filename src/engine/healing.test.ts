@@ -11,7 +11,7 @@ import { applyOps } from './ops';
 import { possesses } from './skills';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
+import { nomDe } from './nom';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -291,11 +291,12 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     expect(lodgedAmmoCount(t, cat)).toBe(1);
   });
 
-  it('resolveExtractLodgedAmmo : un échec ne retire ni ne dit rien ; aucune munition → message dédié', () => {
+  /** MUTATION : rendre `[]` sans munition logée (`resolveExtractLodgedAmmo`) — l'extraction sans objet ne se dit plus. */
+  it('resolveExtractLodgedAmmo : un échec ne retire ni ne dit rien ; sans munition logée, l’extraction est sans objet', () => {
     const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 2 }] });
     expect(resolveExtractLodgedAmmo(t, false, cat)).toEqual([]);
     expect(lodgedAmmoCount(t, cat)).toBe(2);
     const t2 = hero({ id: 't2', conditions: [] });
-    expect(texteDe(resolveExtractLodgedAmmo(t2, true, cat)[0])).toMatch(/aucune munition/);
+    expect(resolveExtractLodgedAmmo(t2, true, cat)).toEqual([{ sorte: 'sansObjet', nom: nomDe(t2), raison: { op: 'removeCondition', etat: 'munition-logee' } }]);
   });
 });
