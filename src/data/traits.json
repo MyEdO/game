@@ -2364,6 +2364,63 @@
       {
         "id": "pietinement"
       }
+    ],
+    "capabilities": {
+      "psychParTaille": [
+        {
+          "psych": {
+            "id": "peur"
+          },
+          "ecartMin": 1,
+          "indice": "ecart"
+        },
+        {
+          "psych": {
+            "id": "terreur"
+          },
+          "ecartMin": 2,
+          "indice": "ecart"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "size-various",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "outnumbering-larger-creatures",
+              "finSecOcc": 1,
+              "b1": 3,
+              "sum": "d33b33f7022040e0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.204-256"
+        },
+        "capabilities": {
+          "psychParTaille": [
+            {
+              "psych": {
+                "id": "peur"
+              },
+              "ecartMin": 1,
+              "indice": 1
+            }
+          ]
+        }
+      }
     ]
   },
   {

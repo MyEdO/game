@@ -17,7 +17,7 @@ import { testValue, type TestDesigne } from './skills';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from './nom';
 import type { Relatif } from '../data/schemas/defs/groups';
 import { isEngagedWith } from './engagement';
@@ -32,7 +32,7 @@ import { bellicosePsychImmune, traitCapability } from './traits/dispatch';
 import { featuresOf } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
 import { traitsConferes, varierLaReserve } from './talentEffects';
-import { parsePsychTraits, PSY } from './psych/registry';
+import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
 import type { Applique, FaitDeReserve } from './faits';
@@ -223,7 +223,7 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
 
 /** Mode de RÉSOLUTION d'un état psy + ses conséquences d'échec, lus en DONNÉES (`psychology.json`) — SOURCE
  *  UNIQUE de l'applier `psychologieDeCombat` et du picker de Round : plus de `kind === 'terreur'` codé par-nom. */
-export function psychResolution(kind: string, cat: Catalogue = catalogueDuProcessus()): { mode?: 'etendu' | 'terreur' | 'simple'; failCondition?: string; failAmount?: { base?: 'indice' | number; perDegreeOfFailure?: number }; becomes?: string } {
+export function psychResolution(kind: string, cat: Catalogue = catalogueDuProcessus()): { mode?: 'etendu' | 'terreur' | 'simple'; failCondition?: string; failAmount?: { base?: 'indice' | number; perDegreeOfFailure?: number; apresLePremier?: true }; becomes?: string } {
   const d = entreeDe('psychologies', kind, cat);
   return { mode: d?.resolution, failCondition: d?.failCondition?.id, failAmount: d?.failAmount, becomes: d?.becomes?.id };
 }
@@ -254,6 +254,7 @@ export function isPsychAfflictionActive(p: PsychAffliction, cat: Catalogue = cat
  *  roster) l'éteint dès qu'aucun aimé n'est présent et en état d'être défendu. Aucun roster n'est donc
  *  requis ICI — les 3 résolutions d'attaque (`combineOpposed`/`resolveMeleePassive`/`resolveRanged`)
  *  n'en ont aucun en portée et lisent pourtant le MÊME verdict que `fearSourceFor`/`psychologieDeRencontre`.
+ *  Une entrée `enversLaCibleToujours` (Haine au cœur 5e, CRB 041 l.39) immunise dès que le Trait est possédé.
  *  Data-driven : aucune entité nommée, aucun canal codé. */
 export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'psychology'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   for (const p of self.psychState ?? []) {
@@ -262,7 +263,18 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
     if (d?.immuneWhileActive?.includes(channel)) return true;
     if (d?.immuneToFromTarget?.includes(channel) && p.cible && vise(p.cible, s, 'appartenance', self, cat)) return true;
   }
-  return false;
+  return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
+}
+
+/** Les entrées des Traits psy POSSÉDÉS par `self` qui jouent toujours envers leur Cible (`enversLaCibleToujours`) et dont
+ *  la Cible vise la source `s` en appartenance, affliction contenue comprise. CRB 041 l.39 */
+export function traitsToujoursEnvers(self: Combatant, s: SourcePsy, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'psychologies'>[] {
+  const out: EntreeDuDataset<'psychologies'>[] = [];
+  for (const tr of effectivePsychTraits(self, cat)) {
+    const d = entreeDe('psychologies', tr.type, cat);
+    if (d?.enversLaCibleToujours && tr.cible && !out.includes(d) && vise(tr.cible, s, 'appartenance', self, cat)) out.push(d);
+  }
+  return out;
 }
 
 /** LDB 21 l.75 — « tant que vous DÉFENDEZ les êtres aimés » : une affliction déclarée `immuneWhileActive`
@@ -423,13 +435,16 @@ export function restoreSuppressedPsych(c: Combatant, expired: { suppressedPsych?
   }
 }
 
-/** Peur/Terreur inspirée par la Taille (LDB 85 l.381-383), du point de vue de `self` face à `foe` :
- *  écart ≥ 1 cat. → Peur (Indice = écart) ; ≥ 2 → Terreur. `foe` plus petit/égal → rien. */
+/** La Psychologie inspirée par la Taille, du point de vue de `self` face à `foe` : la règle de la capacité
+ *  `psychParTaille` des Traits du catalogue au plus grand écart minimal que l'écart atteint. `foe` plus petit ou égal →
+ *  rien. LDB 85 l.381-383 ; CRB 115 l.234 */
 export function peurTerreurFromSize(foe: SizeCategory | undefined, self: SizeCategory | undefined, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
   const gap = sizeGap(foe, self, cat); // > 0 si `foe` est plus grand
-  if (gap >= 2) return { kind: PSY.terreur, indice: gap };
-  if (gap >= 1) return { kind: PSY.peur, indice: gap };
-  return null;
+  const regle = collectionDuCatalogue('traits', cat)
+    .flatMap((t) => t.capabilities?.psychParTaille ?? [])
+    .filter((r) => gap >= r.ecartMin)
+    .reduce<{ ecartMin: number; psych: { id: string }; indice: 'ecart' | number } | undefined>((a, r) => (!a || r.ecartMin > a.ecartMin ? r : a), undefined);
+  return regle ? { kind: regle.psych.id, indice: regle.indice === 'ecart' ? gap : regle.indice } : null;
 }
 
 /**
@@ -527,8 +542,9 @@ export function calmeValue(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return testValue(c, CALME, undefined, cat);
 }
 
-/** Un pas du Test ÉTENDU de Calme contre la Peur, depuis le DR cumulé `prevDR`. LDB 21 l.25 ;
- *  LDB 10 l.1051. Seule arithmétique de la Peur (`resolveCombatPsychRow`). */
+/** Un pas du Test ÉTENDU de Calme contre la Peur, depuis le DR cumulé `prevDR` ; la tentative qui `echoue` laisse la
+ *  Peur et repart de 0. LDB 21 l.25 ; LDB 10 l.1051 ; CRB 041 l.23 ; CRB 076 l.113 ; lecture A31 de #6165. Seule
+ *  arithmétique de la Peur (`resolveCombatPsychRow`). */
 export function pasDePeur(
   prevDR: number,
   r: { success: boolean; sl: number },
@@ -538,7 +554,7 @@ export function pasDePeur(
 ): { calmeDR: number; surmontee: boolean } {
   if (sansPeur && r.success) return { calmeDR: Math.max(prevDR, indice), surmontee: true };
   const step = extendedTestStep(prevDR, r, indice, coeurDeLaPartie(cat), cat);
-  return { calmeDR: step.total, surmontee: step.done };
+  return { calmeDR: step.echoue ? 0 : step.total, surmontee: step.done };
 }
 
 /** Libellé du Talent qui porte `fearImmune` (Sans Peur). LDB 10 l.1051 ; fiche `user-doctrine-ids-stables-labels-affichage` */
@@ -558,11 +574,11 @@ const psySuspendue = (c: Combatant): boolean => (c.activeEffects ?? []).some((e)
 
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
  *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsConferes`), que masque un effet
- *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`. LDB 43 l.70 ; LDB 09 l.480 ;
- *  LDB 10 l.548 */
+ *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait hors de l'édition de la partie
+ *  (`psychologieOfferte`). LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
   const derived = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsConferes(c, cat), cat).psychTraits ?? [])];
-  const all = derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? []);
+  const all = (derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? [])).filter((p) => psychologieOfferte(p.type, cat));
   if ((c.activeEffects ?? []).some((e) => e.ignoreAnimosity)) {
     return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);
   }
@@ -612,17 +628,18 @@ export function targetedTrigger(self: Combatant, visible: readonly SourceEnVue[]
   return targetedTriggers(self, visible, cat)[0] ?? null;
 }
 
-/** Les deux termes de `failAmount` résolus pour un Indice donné, quantité d'État infligée par un Test BINAIRE raté
- *  (résolution `'terreur'`) : la part FIXE (l'Indice via `'indice'`, ou un nombre) et la part PAR DEGRÉ d'échec, que la
- *  dérivation en ops (`psychBranchOps`) rend en `valuePerSL{onFailure}`. Défauts `{ base:'indice', perDegreeOfFailure:1 }`.
- *  LDB 21 l.54 */
+/** Les termes de `failAmount` résolus pour un Indice donné, quantité d'État infligée par un Test BINAIRE raté
+ *  (résolution `'terreur'`) : la part FIXE (l'Indice via `'indice'`, ou un nombre) et la part PAR DEGRÉ d'échec, au-delà
+ *  du premier s'il le dit, que la dérivation en ops (`psychBranchOps`) rend en `valuePerSL{onFailure}`. Défauts
+ *  `{ base:'indice', perDegreeOfFailure:1 }`. LDB 21 l.54 ; CRB 041 l.43 */
 function failAmountSpec(
-  spec: { base?: 'indice' | number; perDegreeOfFailure?: number } | undefined,
+  spec: { base?: 'indice' | number; perDegreeOfFailure?: number; apresLePremier?: true } | undefined,
   indice: number,
-): { base: number; perDeg: number } {
+): { base: number; perDeg: number; apresLePremier?: true } {
   return {
     base: spec?.base === undefined || spec.base === 'indice' ? indice : spec.base,
     perDeg: spec?.perDegreeOfFailure ?? 1,
+    ...(spec?.apresLePremier ? { apresLePremier: spec.apresLePremier } : {}),
   };
 }
 
@@ -665,11 +682,11 @@ export function psychBranchOps(
   };
   if (res.mode === 'terreur') {
     const ops: GameOp[] = [];
-    const { base, perDeg } = failAmountSpec(res.failAmount, stake.indice);
+    const { base, perDeg, apresLePremier } = failAmountSpec(res.failAmount, stake.indice);
     if (!outcome.success && res.failCondition && (base > 0 || perDeg > 0)) {
       ops.push({
         op: 'condition', id: { id: res.failCondition }, value: base,
-        ...(perDeg ? { valuePerSL: { every: 1, amount: perDeg, onFailure: true } } : {}),
+        ...(perDeg ? { valuePerSL: { every: 1, amount: perDeg, onFailure: true, ...(apresLePremier ? { apresLePremier } : {}) } } : {}),
       });
     }
     // `becomes` SANS `fromTest` : la Peur héritée n'est pas l'affliction du Test, c'est la mémoire

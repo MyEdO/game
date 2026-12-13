@@ -267,6 +267,17 @@ export const retireParSoinsSchema = structureDuDomaine(nommerChamps(z.strictObje
   bandage: { label: 'Bandages', hint: 'Les Bandages engagés retirent un pion de plus ; la Dextérité sous Bandages en retire un' },
   soinAuxAnimaux: { label: 'Soin aux animaux', hint: 'Au cœur 4e, Soin aux animaux retire un pion' },
 }), { raison: 'le retrait d’un État par un Test de soin : seul le def des États le compose', ticket: 6165 });
+/** La Psychologie que cause une créature agressive à qui est plus petit qu'elle d'au moins `ecartMin` crans de Taille, et
+ *  son Indice : l'écart, ou un nombre. LDB 85 l.381-383 ; CRB 115 l.234 */
+export const psychParTailleSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  psych: ref('psychology'),
+  ecartMin: z.number().int().min(1),
+  indice: z.union([z.literal('ecart'), z.number().int().min(0)]),
+}), {
+  psych: { label: 'Psychologie causée' },
+  ecartMin: { label: 'écart de Taille minimal' },
+  indice: { label: 'Indice', hint: '« ecart » : l’écart de Taille' },
+}), { raison: 'la Psychologie causée par la Taille : seules les capacités des Traits la composent', ticket: 6165 });
 /** Les mètres ajoutés à une distance tous les `every` DR (Poussée, Téléportation). LDB 47 l.479, l.519 */
 const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
@@ -1640,7 +1651,9 @@ const DECLARATIONS_D_OPS = {
     flankRear: z.boolean().optional(),
     rangee: enumNomme({ couvert: 'couvert de la cible' }).optional(),
     saufAttaquant: refDEtatSchema.optional(),
-  }), { op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" } }),
+    /** CRB 041 l.25 */
+    vs: enumNomme({ source: 'la source de l’affliction' }).optional(),
+  }), { op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" }, vs: { label: "attaquant admis", hint: "Absent : tout attaquant" } }),
   castWard: nommerChamps(z.strictObject({
     op: z.literal('castWard'),
     radius: formulaSchema,

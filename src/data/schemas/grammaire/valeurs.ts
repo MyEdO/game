@@ -653,6 +653,13 @@ export const distraireSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), { tests: { label: 'Compétences du porteur' }, contre: { label: 'Compétence de la cible' }, portee: { label: 'portée (m)' } }),
 { raison: 'le Test opposé de Distraire, que seul le talent qui le porte déclare', ticket: 6163 });
 
+/** Les capacités de combat d'une affliction psychologique active (`featuresOf`), sous-ensemble de `combatFeatureSchema`.
+ *  CRB 041 l.31 */
+export const combatDePsychologieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  meleeDamageBonus: z.literal(true).optional(),
+}), { meleeDamageBonus: { label: 'bonus de dégâts au contact' } }),
+{ raison: 'les capacités de combat d’une affliction psychologique : seul le def des Psychologies les compose', ticket: 6165 });
+
 export const combatFeatureSchema = z.lazy(() =>
   nommerChamps(z.strictObject({
     /** Pénalité de main secondaire transformée par niveau (Ambidextre, LDB 10 : -20 → -10 à 1×, 0 à `zeroAt`).

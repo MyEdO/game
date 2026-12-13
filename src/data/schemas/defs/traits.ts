@@ -13,6 +13,7 @@ import {
 import { tableTotale } from '../../../lib/tableTotale';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
+import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import {
@@ -22,6 +23,7 @@ import {
   metaDAura,
   passifsDe,
   porteLaCondition,
+  psychParTailleSchema,
   REGIMES_DES_EFFETS_DECLENCHES,
   type EntreeAGeste,
 } from '../grammaire/mecanique';
@@ -71,6 +73,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   /** LDB 85 l.143-144 */
   psychImmune: z.boolean().optional(),
   psychIndice: z.number().optional(),
+  /** LDB 85 l.381-383 ; CRB 115 l.234 */
+  psychParTaille: listeSansCle(z.array(psychParTailleSchema)).optional(),
   /** MDG 07 l.250 */
   psychCible: idDe('groupe').optional(),
   /** MDG 07 l.250 */
@@ -138,6 +142,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   psychType: { label: 'Type psychologique' },
   psychImmune: { label: 'Immunité psychologique' },
   psychIndice: { label: 'Indice psychologique' },
+  psychParTaille: { label: 'Psychologie causée par la Taille', hint: 'Envers qui est plus petit, si la créature est agressive' },
   psychCible: { label: 'Cible psychologique' },
   grantGroups: { label: 'Groupes accordés' },
   frenzyCapable: { label: 'Frénésie' },

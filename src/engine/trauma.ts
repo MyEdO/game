@@ -64,6 +64,7 @@ import { ligneDeTexte, type EntreeDuJournal } from './journal';
 import { entreeDeFait, type Applique, type FaitDeSequelle, type FicheDeSequelle } from './faits';
 import { campOf } from './relations';
 import { garanti } from '../lib/garanti';
+import { isPsychAfflictionActive } from './psychology';
 
 export type TraumaKind = NonNullable<TraumaFiche['kind']>;
 export type TraumaSeverity = NonNullable<TraumaFiche['severity']>;
@@ -1137,10 +1138,13 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
     const mult = ed.perStack ? Math.max(1, cond.value ?? 1) : 1; // Exténué −10/pion (LDB 16 l.90)
     for (const op of ed.passive) out.push({ op: scaleEtatOp(op, mult), kind: 'etat', src: { category: 'etats', id: cond.id } });
   }
-  // États PSYCHOLOGIQUES (LDB 21, `psychology.json`) : leur `passive` (Frénésie → `sbBonus +1`) émis dans le
-  // MÊME pool `etat` que les États — MÊME folding générique, zéro chemin parallèle. Inerte sans `passive`.
-  for (const p of c.psychState ?? [])
-    for (const op of entreeDe('psychologies', p.type, cat)?.passive ?? []) out.push({ op, kind: 'etat', src: { category: 'psychologies', id: p.type } });
+  // États PSYCHOLOGIQUES ACTIFS (LDB 21, `psychology.json`) : leur `passive` émis dans le MÊME pool `etat` que les
+  // États, avec la source de l'affliction. LDB 21 l.33 ; CRB 041 l.25
+  for (const p of c.psychState ?? []) {
+    if (!isPsychAfflictionActive(p, cat)) continue;
+    for (const op of entreeDe('psychologies', p.type, cat)?.passive ?? [])
+      out.push({ op, kind: 'etat', src: { category: 'psychologies', id: p.type }, ...(p.sourceId != null ? { sourceId: p.sourceId } : {}) });
+  }
   // Mutations de Corruption (LDB 19) : modifs PERMANENTES du corps → leur `passive: OpPassive[]` (vocab unifié,
   // `mutations.json`) émis tel quel en kind `intrinseque`, COMME les traits. (L'armure naturelle apAll/
   // apLocations est lue à part par recomputeLoadout.) Lu inline (la donnée `c.mutations` est sur le Combatant).

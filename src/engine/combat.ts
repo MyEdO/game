@@ -124,7 +124,7 @@ import {
   type TrappingResolver,
 } from './items';
 import { incomingAttackLines, incomingDamageNullified, skillDRBonus, offTerrainTestDR } from './ops';
-import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, vise } from './psychology';
+import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
 import {
   qualitySum,
   attackModQualityIds,
@@ -919,9 +919,13 @@ export function psychDRAdjust(attacker: Combatant, target: Combatant | null, cat
   // Chaque état psy porte sa contribution `attackDR` (±1) + son ciblage `vs` en DONNÉES — plus de ±1 ni de
   // type (`peur`/`haine`/…) codé par-nom : un nouvel état psy (Phobie…) déclare son DR dans le JSON.
   let dr = 0;
+  // CRB 041 l.39
+  const toujours = traitsToujoursEnvers(attacker, sourceCombattant(target), cat);
+  for (const d of toujours) if (d.attackDR?.vs === 'group') dr += d.attackDR.amount;
   for (const p of psy) {
-    const adr = entreeDe('psychologies', p.type, cat)?.attackDR;
-    if (!adr) continue;
+    const entree = entreeDe('psychologies', p.type, cat);
+    const adr = entree?.attackDR;
+    if (!adr || (adr.vs === 'group' && entree.enversLaCibleToujours)) continue;
     const applies = adr.vs === 'source'
       ? p.sourceId === target.id && sousPeur(p)
       : adr.vs === 'group'

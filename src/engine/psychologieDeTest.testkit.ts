@@ -35,6 +35,7 @@ export const LIVRE_DE_LA_PSYCHOLOGIE = {
     trait('frenesie', { frenzyCapable: true }),
     traitCible('animosite'), traitCible('haine'), traitCible('prejuge'), traitCible('amour'), traitCible('camaraderie'),
     traitCible('phobie', { psychIndice: 1 }),
+    trait('taille', { psychParTaille: [{ psych: { id: 'peur' }, ecartMin: 1, indice: 'ecart' }, { psych: { id: 'terreur' }, ecartMin: 2, indice: 'ecart' }] }),
   ],
   'talents.json': [
     { id: 'frenesie', type: 'talents', label: 'Frénésie', max: 1, test: null, specs: [], confereTrait: { id: 'frenesie' }, source },

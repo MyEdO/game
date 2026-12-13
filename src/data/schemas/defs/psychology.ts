@@ -2,7 +2,7 @@ import { nommerChamps } from '../grammaire/meta';
 /** LDB 21 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { enumNomme, gatingDeStatutSchema, enjeuParIssueSchema, stakeFormSchema, varianteDeCibleSchema } from '../grammaire/valeurs';
+import { combatDePsychologieSchema, enumNomme, gatingDeStatutSchema, enjeuParIssueSchema, stakeFormSchema, varianteDeCibleSchema } from '../grammaire/valeurs';
 import { mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, testFixeSchema } from '../grammaire/mecanique';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';
@@ -26,6 +26,10 @@ const doc = document(
     cibles: z.array(varianteDeCibleSchema).min(1).optional(),
     endedByOtherPsych: z.boolean().optional(),
     immuneToFromTarget: refs('psychology').optional(),
+    /** CRB 041 l.39 */
+    enversLaCibleToujours: z.literal(true).optional(),
+    /** CRB 041 l.31 */
+    combat: combatDePsychologieSchema.optional(),
     attackDR: nommerChamps(z.strictObject({ amount: z.number(), vs: z.enum(['source', 'group', 'any']) }), { amount: { label: 'Quantité' }, vs: { label: 'Contre' } }).optional(),
     immuneWhileActive: refs('psychology').optional(),
     containedSocialMod: z.number().optional(),
@@ -45,7 +49,9 @@ const doc = document(
       .strictObject({
         base: z.union([z.literal('indice'), z.number()]).optional(),
         perDegreeOfFailure: z.number().optional(),
-      }), { base: { label: 'Base' }, perDegreeOfFailure: { label: 'Par degré d’échec' } })
+        /** CRB 041 l.43 */
+        apresLePremier: z.literal(true).optional(),
+      }), { base: { label: 'Base' }, perDegreeOfFailure: { label: 'Par degré d’échec' }, apresLePremier: { label: 'au-delà du premier DR d’échec' } })
       .optional(),
     becomes: ref('psychology').optional(),
     test: testFixeSchema.optional(),
@@ -64,6 +70,11 @@ const doc = document(
     },
     endedByOtherPsych: { label: 'Levée par un autre état psy' },
     immuneToFromTarget: { label: 'Immunités face à la Cible' },
+    enversLaCibleToujours: {
+      label: 'Toujours envers la Cible',
+      hint: 'Le DR d’attaque et les immunités envers la Cible jouent dès que le Trait est possédé, affliction contenue comprise',
+    },
+    combat: { label: 'Capacités de combat', hint: 'Capacités de combat de l’affliction active, au niveau 1' },
     attackDR: { label: 'DR d’attaque', hint: 'Modificateur de DR en attaque, selon la cible (source/groupe/n’importe)' },
     immuneWhileActive: { label: 'Immunités pendant l’état' },
     containedSocialMod: {
