@@ -8,7 +8,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero, skillCharacteristicById, speciesSkillDefaults } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
@@ -23,11 +23,11 @@ import { retenirLesParticipants } from './cascade.testkit';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { humanizeRefus } from './codex/humanize';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -133,9 +133,8 @@ function ouvrir(id: string, prepare?: (b: Banc) => void, seed?: number, instruit
   const cibles = CIBLES[id]?.(b, h.id) ?? {};
   const def = activityById(id)!;
   const preJet = preJetDActivite(b.getState(), h.id, def, cibles);
-  const journal = b.getState().journal.length;
-  geste(b, h.id, def, cibles);
-  return { b, h: héros(b, h.id), preJet, pa: b.getState().pendingActivity, dit: b.getState().journal.map((e) => texteDe(e)).slice(journal) };
+  const dit = ditParLeGeste(b, () => geste(b, h.id, def, cibles));
+  return { b, h: héros(b, h.id), preJet, pa: b.getState().pendingActivity, dit };
 }
 
 /** Le jet posé et le pré-jet confrontés à l'oracle : Test, valeur, Difficulté et modificateurs. */
@@ -197,10 +196,9 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
   ])('%s : le Vétéran sans sa Compétence est refusé et le dit, rien ne s’ouvre, rien n’est consommé (LDB 09 l.30)', (id, refus) => {
     const h = vétéran();
     const b = banc([h]);
-    const n = b.getState().journal.length;
-    pratiquer(b.getState, h.id, id);
-    expect([b.getState().pendingTest, b.getState().journal.slice(n).map((e) => texteDe(e)), b.getState().interlude!.perHero[h.id].left])
-      .toEqual([null, [refus], 3]);
+    const dit = ditParLeGeste(b, () => pratiquer(b.getState, h.id, id));
+    expect([b.getState().pendingTest, dit, b.getState().interlude!.perHero[h.id].left])
+      .toEqual([null, { journal: [], refus }, 3]);
   });
 });
 
@@ -208,8 +206,8 @@ describe('Pré-jet d’Activité — aucune voie tentable : l’ouverture est re
   it.each(Object.keys(REFUS))('%s : le Vétéran ne peut tenter aucune voie, rien ne s’ouvre, rien n’est consommé', (id) => {
     const { b, h, pa, preJet, dit } = ouvrir(id);
     expect(pa, 'aucun jet posé').toBeNull();
-    expect(dit).toEqual([REFUS[id]]);
-    expect(preJet?.refus, 'le pré-jet porte le même refus').toBe(REFUS[id]);
+    expect(dit).toEqual({ journal: [], refus: REFUS[id] });
+    expect(preJet?.refus && humanizeRefus(preJet.refus), 'le pré-jet porte le même refus').toBe(REFUS[id]);
     expect(b.getState().interlude!.perHero[h.id].left, 'aucune Activité consommée').toBe(3);
   });
 
@@ -306,9 +304,7 @@ describe('Revenus — la Compétence de gain se tente (LDB 08 l.110, LDB 09 l.30
     const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'conseiller', label: 'Conseiller', seed: 4001 }), { gold: 5, silver: 0, brass: 0 }, idsDeTest);
     h.skills = h.skills.map((k) => ({ ...k, advances: 0 }));
     const b = banc([h]);
-    const journal = b.getState().journal.length;
-    pratiquer(b.getState, h.id, 'revenus');
+    expect(ditParLeGeste(b, () => pratiquer(b.getState, h.id, 'revenus'))).toEqual({ journal: [], refus: REVENUS_CONSEILLER });
     expect(b.getState().pendingActivity, 'aucun jet posé').toBeNull();
-    expect(b.getState().journal.slice(journal).map((e) => texteDe(e))).toEqual([REVENUS_CONSEILLER]);
   });
 });

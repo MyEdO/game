@@ -14,7 +14,8 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
-import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { compagnieParId, effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, placeDuHeros, type EtatDesCompagnies } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique';
@@ -81,8 +82,8 @@ export function totalDesBourses(party: readonly Combatant[]): Money {
 export const bourseCouvre = (porteurs: readonly Combatant[], montant: Money): boolean => canAfford(totalDesBourses(porteurs), montant);
 
 /** Pourquoi les bourses de `porteurs` ne paient pas `montant` (`bourseCouvre`) ; `null` si elles le paient. */
-export const refusDesPorteurs = (porteurs: readonly Combatant[], montant: Money): string | null =>
-  bourseCouvre(porteurs, montant) ? null : t('bourse.montantRefuse', { cost: formatMoney(montant) });
+export const refusDesPorteurs = (porteurs: readonly Combatant[], montant: Money): RaisonDuRefus | null =>
+  bourseCouvre(porteurs, montant) ? null : { motif: 'bourseInsuffisante', cout: montant };
 
 /** La cotisation que le `payeur` d'un prix sollicite (`porteursDeLaCotisation`) ; `payeurId` : le héros qui paie un prix
  *  `heros`. MyEdO/game#5468 */
@@ -94,8 +95,8 @@ function cotisationDuPrix(payeur: Prix['payeur'], payeurId: string | undefined):
 /** Pourquoi `montant` ne se paie pas : aucun héros ne porte la cotisation d'un seul héros, ou les bourses de ses
  *  porteurs (`porteursDeLaCotisation`), ceux que `payFromGroup` débite, ne le couvrent pas ; `null` s'il se paie.
  *  Verdict UNIQUE d'une dépense. */
-export function refusDuMontant(s: EtatDesCompagnies, montant: Money, cotisation?: Cotisation): string | null {
-  if (typeof cotisation === 'object' && 'heros' in cotisation && cotisation.heros === undefined) return t('bourse.prixSansPayeur');
+export function refusDuMontant(s: EtatDesCompagnies, montant: Money, cotisation?: Cotisation): RaisonDuRefus | null {
+  if (typeof cotisation === 'object' && 'heros' in cotisation && cotisation.heros === undefined) return { motif: 'prixSansPayeur' };
   return refusDesPorteurs(porteursDeLaCotisation(s, cotisation), montant);
 }
 
@@ -104,7 +105,7 @@ export function refusDuMontant(s: EtatDesCompagnies, montant: Money, cotisation?
 export function payerLesGages(get: Get, set: Set, montant: Money, cotisation?: Cotisation): string | null {
   const refus = refusDuMontant(get(), montant, cotisation);
   if (!refus) payFromGroup(get, set, montant, { motif: 'gages' }, cotisation);
-  return refus;
+  return refusDit(refus);
 }
 
 /** Ce que tout prix paie, au seul motif des prix. MyEdO/game#5468 */
@@ -149,7 +150,7 @@ export const prixHorsChoix = (s: Jeu, prix: Prix, preneurId?: string): PrixResol
  *  (`refusDuFret`) ; `null` s'il se paie. */
 export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, prix: PrixResolu): string | null {
   const refus = refusDuMontant(s, prix.montant, prix.cotisation);
-  if (refus) return refus;
+  if (refus) return humanizeRefus(refus);
   const porteurs = porteursDeLaCotisation(s, prix.cotisation);
   return prix.objets.map((o) => refusDesObjets(s, porteurs, o.objet, o.nombre)).find((r) => r !== null) ?? refusDuFret(s, prix.fret);
 }

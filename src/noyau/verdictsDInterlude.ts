@@ -113,7 +113,7 @@ import { bourseOf } from '../engine/bourse';
 import { aubeApresNuits, joursParSemaine } from '../engine/clock';
 import { garanti } from '../lib/garanti';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { humanizeSansObjet } from './codex/humanize';
+import { humanizeRefus, humanizeSansObjet } from './codex/humanize';
 import type { PlayerText } from '../i18n/playerText';
 
 /** L'état que lisent les verdicts d'interlude. */
@@ -1169,7 +1169,7 @@ export function refusDOuvertureDActivite(s: EtatDeComposition, heroId: string, d
   const cible = refusDeCibleDActivite(s, h, def, opts, choisie);
   if (cible || def.flow) return cible ?? refusDeReussiteSansObjet(h, def, opts);
   const preJet = preJetDActivite(s, heroId, def, opts);
-  return preJet || !activityRolls(def) ? preJet?.refus ?? refusDeReussiteSansObjet(h, def, opts) : t('if.activiteSansCompetence', { label: def.label });
+  return preJet || !activityRolls(def) ? (preJet?.refus ? humanizeRefus(preJet.refus, catalogueDu(s)) : refusDeReussiteSansObjet(h, def, opts)) : t('if.activiteSansCompetence', { label: def.label });
 }
 
 /** L'Activité `def` lit-elle une cible (objet, sort, Trait psychologique, Source de revenu sans Compétence de gain de carrière) absente d'`opts` ? */

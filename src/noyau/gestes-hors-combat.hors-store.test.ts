@@ -41,21 +41,19 @@ import type { Combatant } from '../engine/types';
 import { blessuresReconciliees } from '../engine/characteristics';
 import type { SceneEntity } from './monde/scene';
 import type { WorldMap } from './worldMap';
-import { ouvrirLeBanc } from './banc.testkit';
+import { ditParLAppel, lignesDeLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { dayIndex } from '../engine/clock';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { baseWithTalents, determinationDe, varierLaReserve } from '../engine/talentEffects';
 import { HORS_COMBAT } from './monde/planDuNiveau';
-import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
-const lignesDuJournal = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 
 /** Une partie ouverte sur le groupe `party`, fermée après `jouer`. */
 function avecGroupe(party: Combatant[], jouer: (partie: Partie) => void): void {
@@ -70,10 +68,16 @@ function avecGroupe(party: Combatant[], jouer: (partie: Partie) => void): void {
 /** Joue le geste offert, tel qu'un hôte le joue : son verbe, ses arguments. */
 const jouer = (partie: Partie, { verbe, args }: GesteDuNoyau): ResultatDeLAppel => partie.envoyer({ type: verbe, args } as unknown as Intention);
 
-/** Le geste offert, refusé : rien ne change, et le journal dit son refus. */
+/** Le geste offert, refusé : rien ne change, rien ne s'écrit au journal, et le refus se dit à l'écran. */
 function refuseCommeLeVerbe(partie: Partie, offre: GesteFermable | null): void {
   expect(offre?.refus, 'l’offre ne refuse pas').toBeTruthy();
-  expect(lignesDuJournal(jouer(partie, offre!.geste)), 'l’offre et le verbe ne disent pas la même chose').toEqual([offre!.refus]);
+  expect(ditParLAppel(partie, jouer(partie, offre!.geste)), 'l’offre et le verbe ne disent pas la même chose').toEqual({ journal: [], refus: offre!.refus });
+}
+
+/** Le geste offert, refusé par le journal : rien ne change, et le journal dit son refus. */
+function refuseAuJournalCommeLeVerbe(partie: Partie, offre: GesteFermable | null): void {
+  expect(offre?.refus, 'l’offre ne refuse pas').toBeTruthy();
+  expect(ditParLAppel(partie, jouer(partie, offre!.geste)), 'l’offre et le verbe ne disent pas la même chose').toEqual({ journal: [offre!.refus], refus: null });
 }
 
 const heros = (careerId: string, patch: Partial<Combatant> = {}): Combatant =>
@@ -117,7 +121,7 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
         v.talents.find((r): r is TalentDesigne => !!r.geste)!,
         v.targets[0],
       ];
-      for (const offre of offres) refuseCommeLeVerbe(partie, offre);
+      for (const offre of offres) refuseAuJournalCommeLeVerbe(partie, offre);
       expect(partie.etat().party[0].xp).toBe(0);
     });
   });
@@ -162,7 +166,7 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
     const alchimiste = heros('alchimiste', { careerLevel: 2, xp: 0 });
     const emplacement = buildAdvancementView(HORS_COMBAT, alchimiste).skillSlotsOpen.find((r) => r.options.some((o) => o.skill.id === 'metier'))!;
     expect(emplacement.options.map((o) => o.skill)).toEqual([{ id: 'metier', spec: 'forgeron' }, { id: 'metier', spec: 'orfevre' }]);
-    avecGroupe([alchimiste], (partie) => refuseCommeLeVerbe(partie, emplacement.options[0]));
+    avecGroupe([alchimiste], (partie) => refuseAuJournalCommeLeVerbe(partie, emplacement.options[0]));
   });
 
   it('l’option d’un joker déjà possédée au bout de la table des coûts : son refus est celui que le verbe écrit (Érudit 5e, Savoir (Empire) à 75)', () => {
@@ -170,7 +174,7 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
     const savant = { ...base, xp: 100000, progression: '5e' as const, skills: [...base.skills.filter((s) => s.id !== 'savoir'), { id: 'savoir', spec: 'empire', characteristic: 'intelligence' as const, advances: 75 }] };
     avecGroupe([savant], (partie) => {
       const option = buildAdvancementView(partie.etat(), partie.etat().party[0]).skillSlotsOpen.flatMap((r) => r.options).find((o) => o.skill.id === 'savoir' && o.skill.spec === 'empire');
-      refuseCommeLeVerbe(partie, option ?? null);
+      refuseAuJournalCommeLeVerbe(partie, option ?? null);
     });
   });
 
@@ -199,7 +203,7 @@ describe('simulerAchatsDeProgression', () => {
       expect(apresAchats.xp).toBe(0);
       expect(buildAdvancementView(partie.etat(), apresAchats).talents
         .find((r) => r.talentId === 'artiste')?.geste).toEqual(artiste.geste);
-      expect(lignesDuJournal(jouer(partie, dexterite.geste))).toEqual([simule.refus]);
+      expect(lignesDeLAppel(jouer(partie, dexterite.geste))).toEqual([simule.refus]);
       expect(simule.heros).toEqual(partie.etat().party[0]);
     });
   });
@@ -231,7 +235,7 @@ describe('simulerAchatsDeProgression', () => {
       expect(refusDuMaxi).not.toBeNull();
       expect(offresApres.chars.find((r) => r.key === 'endurance')!.refus).toBeNull();
       expect(simule.refus).toBe(refusDuMaxi);
-      expect(lignesDuJournal(jouer(partie, talent.geste))).toEqual([refusDuMaxi]);
+      expect(lignesDeLAppel(jouer(partie, talent.geste))).toEqual([refusDuMaxi]);
       expect(simule.heros).toEqual(partie.etat().party[0]);
     });
   });
@@ -275,7 +279,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
     avecGroupe([sorcier(10)], (partie) => {
       const w = partie.etat().party[0];
       expect(gesteDAchatDuSort(partie.etat(), w.id, 'drain')!.refus).toBe(t('pf.notEnoughXp', { name: nomDe(w), cost: 50 }));
-      for (const sort of ['drain', 'choc', 'sort-inconnu']) refuseCommeLeVerbe(partie, gesteDAchatDuSort(partie.etat(), w.id, sort));
+      for (const sort of ['drain', 'choc', 'sort-inconnu']) refuseAuJournalCommeLeVerbe(partie, gesteDAchatDuSort(partie.etat(), w.id, sort));
       expect(partie.etat().party[0].spells).toEqual(['flechette', 'choc']);
     });
   });
@@ -293,7 +297,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
       const xp = partie.etat().party[0].xp;
       const offre = gesteDAchatDuSort(partie.etat(), w.id, domaine[0])!;
       expect(offre.refus).toBe(t('adv.talentMax'));
-      refuseCommeLeVerbe(partie, offre);
+      refuseAuJournalCommeLeVerbe(partie, offre);
       expect(partie.etat().party[0].xp).toBe(xp);
       expect(partie.etat().party[0].spells).not.toContain(domaine[0]);
     });

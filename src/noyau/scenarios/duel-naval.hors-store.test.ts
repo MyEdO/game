@@ -7,6 +7,7 @@ import { targetArc, headingToBear } from '../../noyau/monde/fireArc';
 import { bearingPostes, mostArmedSide } from '../../noyau/monde/shipBattery';
 import { maneuverShip, shipManeuverParams } from '../../noyau/shipManeuver';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
+import { entreeDeRefus } from '../../engine/journal';
 import { facingToward, DIR8_ORDER } from '../../geometry/dir8';
 import { isMerScene } from '../../noyau/monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -160,7 +161,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     const cap = banc.getState().facing['cogue-duel'];
     const avant = { ...ship('cogue-duel').pos! };
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(refusPersonneNePeutTenter({ skill: shipManeuverParams(ship('cogue-duel'), 'maritime').competence }));
+    expect(banc.getState().journal).toContainEqual(entreeDeRefus(refusPersonneNePeutTenter({ skill: shipManeuverParams(ship('cogue-duel'), 'maritime').competence })));
     expect(banc.getState().facing['cogue-duel'], 'échec : le cap tient').toBe(cap);
     const { baseM, manoeuvre } = shipManeuverParams(ship('cogue-duel'), 'maritime');
     expect(manoeuvre).toBeGreaterThan(0);

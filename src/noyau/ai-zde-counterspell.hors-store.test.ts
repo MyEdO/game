@@ -90,7 +90,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     expect(hp('h2').current).toBeLessThan(hp('h2').max);
   });
 
-  it('le refus de la pose automatique de l’ennemi reste au journal après la déclaration d’un invité', () => {
+  it('le refus de la pose automatique de l’ennemi n’est pas dit, après la déclaration d’un invité non plus', () => {
     const { e, h1, h2 } = setupZoneAwaitingCounter();
     e.characteristics['force-mentale'] = 2;
     h2.dispelledThisRound = true;
@@ -100,7 +100,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetAnnuler', ['cascade'], refus), 'l’invité passe').toBe('appliquee');
     banc.getState().jetValider('incantation');
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContainEqual(expect.stringMatching(new RegExp(`^${PROJECTILE_DE_ZONE.label} : zone hors de portée`)));
+    expect([banc.getState().refus, banc.getState().journal.map((e) => texteDe(e)).filter((l) => l.startsWith(`${PROJECTILE_DE_ZONE.label} : zone hors de portée`))]).toEqual([null, []]);
     expect(refus).not.toHaveBeenCalled();
   });
 

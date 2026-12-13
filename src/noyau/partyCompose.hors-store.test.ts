@@ -3,7 +3,7 @@
  * point d'entrée unique de l'écran d'équipe — quota par siège, doublons, bourse, possession.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { richesseDuPretire } from '../data/pregens';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
@@ -28,7 +28,6 @@ import { t } from '../i18n';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { draftWealth, newDraft } from './creation/brouillon';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,9 +48,8 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
 
   it('recruterLeHeros : un brouillon incomplet est refusé par sa première étape invalide, rien n’entre', () => {
     banc.getState().recruterLeHeros({ brouillon: newDraft(4242), id: 'a' });
-    const { party, journal } = banc.getState();
-    expect(party).toEqual([]);
-    expect(texteDe(journal[journal.length - 1])).toBe('Choisissez votre race.');
+    const { party, refus } = banc.getState();
+    expect([party, refus?.texte]).toEqual([[], 'Choisissez votre race.']);
   });
 
   it('recruterLeHeros : un pré-tiré se désigne par son id, le noyau le bâtit de la donnée et tire sa Richesse au RNG du jeu', () => {
@@ -138,16 +136,14 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     expect(s.net.ownership['g1']).toBeUndefined();
   });
 
-  it('D4 — l’hôte ne retire, ne remplace ni ne modifie le héros d’un invité : refusé, le refus au journal', () => {
+  it('D4 — l’hôte ne retire, ne remplace ni ne modifie le héros d’un invité : refusé, le refus dit à l’écran', () => {
     banc.setState({ net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Inv' }, slots: [0, 1, 0, 0] } });
     withActingSeat(1, () => banc.getState().recruterLeHeros(engage('g1')));
-    const journal = banc.getState().journal.length;
-    banc.getState().renvoyerLeHeros('g1');
-    banc.getState().remplacerLeHeros('g1', engage('z'));
+    const dits = [() => banc.getState().renvoyerLeHeros('g1'), () => banc.getState().remplacerLeHeros('g1', engage('z'))].map((geste) => ditParLeGeste(banc, geste));
     const s = banc.getState();
     expect(s.party.map((h) => h.id)).toEqual(['g1']);
     expect(s.net.ownership['g1']).toBe(1);
-    expect(s.journal.map((e) => texteDe(e)).slice(journal)).toEqual([t('pf.heroOfAnotherSeat'), t('pf.heroOfAnotherSeat')]);
+    expect(dits).toEqual(Array(2).fill({ journal: [], refus: t('pf.heroOfAnotherSeat') }));
     expect(refusDeComposerLeHeros(s, 'g1', 0)).toBe(t('pf.heroOfAnotherSeat'));
     expect(refusDeComposerLeHeros(s, 'g1', 1)).toBeNull();
   });
@@ -178,7 +174,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     expect(banc.getState().party.map((h) => h.id)).toEqual(['a', 'b']);
     banc.getState().remplacerLeHeros('a', engage('b'));
     expect(banc.getState().party.map((h) => h.id)).toEqual(['a', 'b']);
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('pf.partyDuplicate', { name: 'Héros b' }));
+    expect(banc.getState().refus?.texte).toBe(t('pf.partyDuplicate', { name: 'Héros b' }));
   });
 
   it('ecrireLHistorique : édite Motivation + Ambitions sur le héros du groupe (hors combat)', () => {

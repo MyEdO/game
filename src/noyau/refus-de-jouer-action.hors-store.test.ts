@@ -22,10 +22,10 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
+import { humanizeRefus } from './codex/humanize';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
@@ -52,7 +52,8 @@ function poser(flow: Flow, party: Combatant[], porteur: SceneEntity = soeur(true
 const effet = (e: Effect): Flow => ({ kind: 'effet', effet: e });
 const offreDuPorteur = (porteur = SOEUR) =>
   gestesDExploration(banc.getState()).find((g) => g.gestes[0]?.verbe === 'jouerAction' && g.gestes[0].args[0] === porteur);
-const derniereLigne = () => { const j = banc.getState().journal; return texteDe(j[j.length - 1]); };
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const derniereLigne = () => banc.getState().refus?.texte;
 
 /** Joue l'offre du porteur ; rend son refus à l'offre, la ligne que le verbe a dite et ce que le refus a laissé. */
 function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
@@ -160,7 +161,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['startCombat', { type: 'startCombat', encounter: { id: 'embuscade' } }, () => ({}), () => t('combat.refus.rencontreInconnue', { id: 'embuscade' })],
     ['openPort', { type: 'openPort', lieu: { id: lieuDeTest('altdorf') } }, () => ({ worldMap: null }), () => t('eff.portInconnu', { lieu: 'altdorf' })],
     ['openTavernGames', { type: 'openTavernGames' }, () => { banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': false })); return {}; }, () => t('tavern.optionEteinte')],
-    ['extendedTest', { type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter', drCible: 5, flag: 'ouvert' }, () => ({}), () => refusPersonneNePeutTenter({ skill: { id: 'crochetage' } }, banc.getState().catalogue)],
+    ['extendedTest', { type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter', drCible: 5, flag: 'ouvert' }, () => ({}), () => humanizeRefus(refusPersonneNePeutTenter({ skill: { id: 'crochetage' } }))],
     ['forceDoor', { type: 'forceDoor', label: 'Porte', doorBE: 3, doorB: 10, flag: 'enfoncee' }, () => ({ party: [mort()] }), () => t('eff.porteSansHeros')],
     ['openMerchant', { type: 'openMerchant', entityId: { id: SOEUR } }, () => ({}), () => t('mf.marchandAbsent', { id: SOEUR })],
     ['interlude', { type: 'interlude', weeks: 1 }, () => { banc.recomposer(catalogueDuBanc({ 'interlude-actif': false })); return {}; }, () => t('if.optionEteinte')],

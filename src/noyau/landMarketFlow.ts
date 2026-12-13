@@ -49,6 +49,7 @@ import type { CascadeStep, CascadeStepMeta } from './pendings';
 import { garanti } from '../lib/garanti';
 import { fromBrass, formatMoney, PA_PER_CO, type Money } from '../engine/money';
 import { payFromGroup, distributeCredit, bourseCouvre, conditionCtxDe, refusDuMontant } from './bourseFlow';
+import { refusDit } from './codex/humanize';
 import {
   type LandMarketProfile, rollFindMerchant, rollCargoQuantity, rollRandomLandCargo, landCargoBasePrice,
   sellDemandTarget, sellOfferPct, landDumpingPct, rollMerchantSkill, partialSurchargePct, minCargoEnc,
@@ -348,7 +349,7 @@ function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, 
   const refus = a.want > offre.enc ? t('lm.offreAbsente')
     : !carrierCanLoad(porteur, a.want) ? t('lm.contenance', { porteur: porteur.label, libre: carrierFreeEnc(porteur), capacite: porteur.capacity }) : null;
   if (!refus && refusDuPrix) return refusDuNegoce([refusDuPrix.entree]);
-  const motif = refus ?? refusDuMontant(s, prix);
+  const motif = refus ?? refusDit(refusDuMontant(s, prix));
   const lignes = [...(refus ? [] : ligneDuPrixTelQuel(issue)), ligneDeTexte(motif ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(prix) }))];
   if (refus) return refusDuNegoce(lignes);
   return motif ? refusDuNegoce([...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)]) : { refus: false, st, offre, porteur, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };

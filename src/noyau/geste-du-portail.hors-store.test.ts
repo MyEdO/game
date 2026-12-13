@@ -14,7 +14,6 @@ import { computeStateVisible } from './visionState';
 import { gesteDuPortail } from './marcheDuGroupe';
 import { gestesDExploration } from './gestesDExploration';
 import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,7 +56,7 @@ describe('le geste d’un accès : une source pour le noyau et l’écran', () =
     const { fermee } = enExploration();
     expect(g().actionnerLaPorte(fermee.id)).toBe(true);
     expect(g().actionnerLaPorte('porte-inconnue')).toBe(false);
-    expect(g().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('porte.refus.inconnue', { id: 'porte-inconnue' }));
+    expect(g().refus?.texte).toBe(t('porte.refus.inconnue', { id: 'porte-inconnue' }));
   });
 
   it('les gestes d’exploration offrent exactement ces deux gestes pour les deux portes', () => {

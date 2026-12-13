@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { prixDuCouchage } from './restFlow';
 import { couchagesDuType, placeServices, type MapPlace, type MarcheDAuteur } from './worldMap';
 import { refusAQuai } from './portFlow';
-import { t } from '../i18n';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
@@ -83,13 +82,13 @@ describe('refusAQuai — le navire de campagne à quai au lieu du groupe (#4214)
   const initial = etatInitialDuJeu(0);
   const enD = { ...initial, ...avecLaPosition(initial, { lieu: lieuDeTest('D') }), worldMap: carte };
   it('sans navire de campagne : refus nommé', () => {
-    expect(refusAQuai({ ...enD, vessel: null })).toBe(t('port.sansNavire'));
+    expect(refusAQuai({ ...enD, vessel: null })).toEqual({ motif: 'sansNavire' });
   });
   it('navire à quai au lieu du groupe : aucun refus', () => {
     expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-du-banc', escale: 'D' } as never })).toBeNull();
   });
   it.each([['à quai ailleurs', 'S'], ['en mer', undefined]])('navire %s : refus nommé', (_cas, escale) => {
-    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-du-banc', escale } as never })).toBe(t('port.pasAQuai'));
+    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-du-banc', escale } as never })).toEqual({ motif: 'pasAQuai' });
   });
 });
 

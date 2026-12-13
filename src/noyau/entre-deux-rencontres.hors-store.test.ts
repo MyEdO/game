@@ -95,14 +95,14 @@ describe('l’infirmerie dit toujours pourquoi elle ne soigne pas', () => {
     surLArene([heros('doc', { skills: guerison(20) }), blesse('p', { soinRencontreUtilise: true })]);
     g().ouvrirLeMedecin('p');
     expect(g().medic).toBeNull();
-    expect(g().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('heal.raisonSoinDejaRecu'));
+    expect(g().refus?.texte).toBe(t('heal.raisonSoinDejaRecu'));
   });
 
   it('sans patient désigné ni personne à soigner : le refus le dit', () => {
     surLArene([heros('doc', { skills: guerison(20) }), blesse('p', { soinRencontreUtilise: true })]);
     g().ouvrirLeMedecin();
     expect(g().medic).toBeNull();
-    expect(g().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('heal.raisonSoinDejaRecu'));
+    expect(g().refus?.texte).toBe(t('heal.raisonSoinDejaRecu'));
   });
 
   it('sans patient désigné : l’infirmerie s’ouvre sur le premier blessé qu’elle soigne', () => {
@@ -139,7 +139,7 @@ describe('le soigneur de l’infirmerie se choisit (réglage `soins.soigneur`)',
     g().ouvrirLeMedecin('p');
     g().jetRegler('soins', 'soigneur', 'p');
     expect(g().pendingHeal?.healerId).toBe('doc');
-    expect(g().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('medic.soigneurSansActe', { name: 'p' }));
+    expect(g().refus?.texte).toBe(t('medic.soigneurSansActe', { name: 'p' }));
     expect(fenetreDuSoin(g())?.soigneur?.options.map((o) => o.valeur)).toEqual(['doc']);
   });
 });

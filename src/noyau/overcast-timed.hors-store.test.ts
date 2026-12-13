@@ -139,7 +139,7 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     banc.setState({ party: [wiz] as Combatant[], pendingCast: { casterId: wiz.id, targetId: wiz.id, spellId: 'armure-aethyrique', missile: false, result: null } });
     banc.getState().jetRegler('incantation', 'surincantationDuree', 1);
     expect(banc.getState().pendingCast!.overcast).toBeUndefined();
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('jet.ferme.jetNonLance'));
+    expect(banc.getState().refus?.texte).toBe(t('jet.ferme.jetNonLance'));
   });
 
   it('les pas de Surincantation respectent le budget (+2 DR par allocation, au-delà du NI)', () => {

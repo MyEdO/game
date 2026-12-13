@@ -236,7 +236,7 @@ import {
 import { appliquerAuNavire, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
-import { humanizeFlowSentence } from './codex/humanize';
+import { humanizeFlowSentence, humanizeRefus } from './codex/humanize';
 import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentEffects';
@@ -2090,7 +2090,7 @@ function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect
   const cat = catalogueDu(s);
   const spell = entreeDe('spells', e.sort.id, cat);
   if (!spell) return { refus: t('eff.sortAbsent', { id: e.sort.id }) };
-  if (!peutTenter(caster, {}, cat)) return { refus: refusNePeutTenter(caster, { action: spell.label }, cat) };
+  if (!peutTenter(caster, {}, cat)) return { refus: humanizeRefus(refusNePeutTenter(caster, { action: dataLabel(spell.label) }), cat) };
   return { caster, spell, target };
 }
 
@@ -2116,7 +2116,7 @@ function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract
     eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true,
     etendu: true,
   }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty }, cat);
-  if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }, cat) };
+  if (!groupe) return { refus: humanizeRefus(refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }), cat) };
   if (!decisionDe(groupe.acteur).joue) return { refus: t('eff.testEtenduFerme', { label: e.label }) };
   return { propose: groupe.propose, candidats: groupe.candidats.filter((c) => decisionDe(garanti(porteurParId(s, c.id), c.id, 'candidat du Test étendu')).joue) };
 }
@@ -2150,7 +2150,7 @@ function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<
   const npc = ficheDuPnjDeScene(s, e.entityId.id);
   if (!npc) return { refus: t('eff.medecinSansPnj', { id: e.entityId.id || '(aucun)' }) };
   const cat = catalogueDu(s);
-  if (!peutTenter(npc, {}, cat)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }, cat) };
+  if (!peutTenter(npc, {}, cat)) return { refus: humanizeRefus(refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }), cat) };
   if (!possesses(npc, { id: HEAL_SKILL }, cat)) return { refus: t('eff.medecinSansCompetenceDeSoin', { name: nomDe(npc) }) };
   const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act, cat))
     .map(({ act, montant }) => ({ act, ...(montant ? { montant: prixHorsChoix(s, { montant, payeur: e.portee ?? 'groupe' }).montant } : {}) }));

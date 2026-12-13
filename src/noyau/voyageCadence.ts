@@ -12,7 +12,7 @@
  */
 import { avecSigne } from '../lib/avecSigne';
 import type { IconId } from '../data/schemas/icons';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeRefus, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { NightEntry } from './restFlow';
 import type { RollBreakdown } from '../engine/combat';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -141,7 +141,7 @@ function dayEntriesFromStep(get: Get, step: CascadeStep): NightEntry[] {
         label: part.teste.skill ? refLabel('skills', part.teste.skill, undefined, catalogue) : (part.label ?? actor.label),
         base: part.base, modifier: res.target - part.base, target: res.target, roll: res.roll, success: res.success, sl: res.sl,
         difficulty: part.difficulty,
-      } } : part.refus ? { issue: [ligneDeTexte(part.refus)] } : {}),
+      } } : part.refus ? { issue: [entreeDeRefus(part.refus)] } : {}),
       tone: res.success ? 'reussite' : 'echec',
     })];
   });

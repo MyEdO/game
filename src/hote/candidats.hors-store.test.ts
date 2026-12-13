@@ -16,12 +16,12 @@ import { creerPartie, formatMoney, type Jeu } from '../noyau/index';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
-import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { zonesDeLaPartie } from './groupe';
 import { gesteDuVerbe, jouerLAppel, SANS_PISTE } from './geste';
 import type { Appel, Bouton, Portrait, Puce } from './elements';
 import { combattantDeLEcran } from './projection';
+import { humanizeRefus } from '../noyau/codex/humanize';
 
 const RICHE = 100_000;
 
@@ -111,11 +111,10 @@ describe('la zone des candidats à engager à gages', () => {
   it('bourse vide : « Engager » refusé de la raison du noyau, celle que le clic dit', () => {
     const { p, candidats: compagnie } = partie(true);
     try {
-      const refus = t('bourse.montantRefuse', { cost: formatMoney(gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros)) });
+      const refus = humanizeRefus({ motif: 'bourseInsuffisante', cout: gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros) });
       const b = engager(p.etat());
       expect(b.refus).toBe(refus);
-      jouerLAppel(p, b.jeu as Appel);
-      expect(texteDe(p.etat().journal[p.etat().journal.length - 1]), 'hors combat, le clic dit son refus au journal').toBe(refus);
+      expect(() => jouerLAppel(p, b.jeu as Appel), 'le clic dit son refus, une erreur de règle').toThrow(expect.objectContaining({ categorie: 'regle', message: refus }));
       expect(placeDuHeros(p.etat(), 'm')).toMatchObject({ ou: 'reserve', compagnie });
     } finally {
       p.fermer();

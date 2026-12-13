@@ -9,7 +9,6 @@ import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { jouerPourLIA } from './cascade';
 import { garanti } from '../lib/garanti';
-import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
 
 /** Le groupe `a1` et la compagnie formée avec `b1`, hors combat. */
@@ -32,7 +31,7 @@ describe('le pilote IA joue le verbe du joueur hors combat (MyEdO/game#5214)', (
     expect(refus).toBe(t('pf.destinee.personnage'));
     expect(banc.getState(), 'rien ne bouge, journal compris').toBe(avant);
     banc.actions.ecrireLHistorique('b1', { destinee: 'Venger son frère' });
-    expect(texteDe(banc.getState().journal.slice(-1)[0]), 'le joueur lit le même refus au journal').toBe(refus);
+    expect(banc.getState().refus?.texte, 'le joueur lit le même refus au journal').toBe(refus);
   });
 
   it('le verbe admis joue son effet', () => {

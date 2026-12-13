@@ -17,11 +17,8 @@ import { t } from '../i18n';
 import { bourseDeLaCompagnie, totalDesBourses } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
-import { texteDe } from '../engine/journal.testkit';
-import type { EntreeDuJournal } from '../engine/journal';
 
 /** Le texte de la dernière ligne du journal. */
-const dernier = (journal: readonly EntreeDuJournal[]) => texteDe(journal[journal.length - 1]);
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);
 
 /** Un banc à `taille` héros engagés d'un jeu qui tient une réserve, ses deux compagnies (`deuxCompagnies`). */
@@ -58,7 +55,7 @@ describe('les compagnies', () => {
     const { banc, bande } = bancADeuxCompagnies(12);
     for (const id of ids(13, 'b')) banc.getState().recruterLeHeros(engage(id));
     banc.getState().engagerLeHeros('b13');
-    expect(dernier(banc.getState().journal)).toBe(t('pf.partyFull', { max: 12 }));
+    expect(banc.getState().refus?.texte).toBe(t('pf.partyFull', { max: 12 }));
     banc.getState().mettreEnReserve('b3');
     banc.getState().engagerLeHeros('b13');
     const s = banc.getState();
@@ -75,7 +72,7 @@ describe('les compagnies', () => {
     const s = banc.getState();
     expect(s.party.map((h) => h.id)).toEqual(['a']);
     expect(herosPlaces(s).filter((h) => h.id === 'x')).toHaveLength(1);
-    expect(dernier(s.journal)).toBe(t('pf.partyDuplicate', { name: nomDe(placeDuHeros(s, 'x')!.heros) }));
+    expect(s.refus?.texte).toBe(t('pf.partyDuplicate', { name: nomDe(placeDuHeros(s, 'x')!.heros) }));
   });
 
   it('mettre en réserve le meneur choisi le rend à l’élection', () => {
@@ -91,12 +88,12 @@ describe('les compagnies', () => {
   it('un jeu sans réserve refuse la recrue au groupe plein et la mise en réserve', () => {
     const seul = ouvrirLeBanc({ etat: { tailleDuGroupe: 2 } });
     for (const id of ids(3, 'h')) seul.getState().recruterLeHeros(engage(id));
-    expect(dernier(seul.getState().journal)).toBe(t('pf.partyFull', { max: 2 }));
+    expect(seul.getState().refus?.texte).toBe(t('pf.partyFull', { max: 2 }));
     seul.getState().mettreEnReserve('h1');
     const s = seul.getState();
     expect(s.party.map((h) => h.id)).toEqual(ids(2, 'h'));
     expect(herosPlaces(s).map((h) => h.id)).toEqual(ids(2, 'h'));
-    expect(dernier(s.journal)).toBe(t('pf.sansReserve'));
+    expect(s.refus?.texte).toBe(t('pf.sansReserve'));
   });
 
   it('un jeu sans réserve refuse qu’un héros d’une autre compagnie passe dans la réserve de la compagnie du groupe', () => {
@@ -107,7 +104,7 @@ describe('les compagnies', () => {
     seul.getState().changerDeCompagnie('c1', seul.getState().compagnieDuGroupe);
     const s = seul.getState();
     expect(placeDuHeros(s, 'c1')).toMatchObject({ ou: 'reserve', compagnie: autre });
-    expect(dernier(s.journal)).toBe(t('pf.sansReserve'));
+    expect(s.refus?.texte).toBe(t('pf.sansReserve'));
   });
 
   it('un héros recruté en réserve reçoit sa Richesse de départ ; la bourse de la compagnie est la somme de son effectif', () => {

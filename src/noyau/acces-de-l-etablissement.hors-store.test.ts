@@ -11,7 +11,6 @@ import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { lieuEnVue } from './lieuEnVue';
-import { texteDe } from '../engine/journal.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const MEMBRE = 'membre-du-club';
@@ -31,7 +30,8 @@ const worldMap: WorldMap = {
 
 let banc: Banc;
 const g = () => banc.getState();
-const dernier = () => texteDe(g().journal[g().journal.length - 1]);
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const dernier = () => g().refus?.texte;
 const gestes = () => lieuEnVue(g())?.services.map((s) => [s.id, s.gestes.map((x) => [x.geste.verbe, ...x.geste.args, x.refus])]);
 
 beforeEach(() => {

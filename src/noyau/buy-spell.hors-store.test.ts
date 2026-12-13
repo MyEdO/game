@@ -196,7 +196,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     banc.setState({ party: [w] as Combatant[] });
     banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id, true);
     expect(banc.getState().pendingCast).toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/grimoire/);
+    expect(banc.getState().refus?.texte).toMatch(/grimoire/);
   });
 
   it('avec grimoire porté + Domaine : pendingCast.grimoire posé', () => {

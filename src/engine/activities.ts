@@ -15,7 +15,8 @@ import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
 import { bestSkilledOption, peutTenter, refusNePeutTenter, testeDeLaCle, testValue, type TestDesigne } from './skills';
 import { maxBy } from './pick';
-import type { PlayerText } from '../i18n/playerText';
+import type { RefusNonTentable } from './journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type CibleMesuree, type EchecSansJet } from './tests';
 import { getTestPolicy } from './testPolicy';
@@ -359,7 +360,7 @@ export type TravelActivitySpec = {
     mods: ModLine[];
     /** L'acteur ne peut tenter AUCUNE voie de l'Activité (`peutTenter`, LDB 09 l.30 ; LDB 16 l.113) :
      *  refus NOMMÉ de la première voie — la ligne naît `ECHEC_SANS_JET` (#2588 Q1). */
-    refus?: PlayerText;
+    refus?: RefusNonTentable;
   }
 );
 
@@ -393,7 +394,7 @@ export function travelActivitySpec(
   return {
     activityId: def.id, actorId: actor.id, test, value: retenue.value, difficulty: retenue.difficulty, mods,
     ...clampTarget(retenue.brute, policy, cat), skillMod, drTarget,
-    ...(best ? {} : { refus: refusNePeutTenter(actor, test, cat) }),
+    ...(best ? {} : { refus: refusNePeutTenter(actor, test) }),
   };
 }
 
@@ -407,7 +408,7 @@ function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee
  *  catalogue absentes de sa fiche — une Compétence GROUPÉE par chacune de ses Spécialisations
  *  (`specPoolOf`), jamais nue (LDB 09 l.25, l.30, l.36, l.44, l.46) —, chacune FERMÉE avec son refus
  *  nommé s'il ne peut pas la tenter (`peutTenter` ; #2588). PUR. */
-export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, 'freeSkill'>, cat: Catalogue = catalogueDuProcessus()): { ref: RefDesignee; refus?: PlayerText }[] {
+export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, 'freeSkill'>, cat: Catalogue = catalogueDuProcessus()): { ref: RefDesignee; refus?: RefusNonTentable }[] {
   const surFiche = (id: string, spec?: string): boolean => actor.skills.some((s) => refCouvre({ id, spec }, s));
   const refs: RefDesignee[] = [
     ...actor.skills.map((s) => ({ id: s.id, ...(s.spec ? { spec: s.spec } : {}) })),
@@ -417,15 +418,15 @@ export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, '
       return specs.filter((spec) => !surFiche(sd.id, spec)).map((spec) => ({ id: sd.id, spec }));
     }),
   ];
-  return refs.filter((ref) => competenceOfferte(def, ref)).map((ref) => (peutTenter(actor, { skill: ref }, cat) ? { ref } : { ref, refus: refusNePeutTenter(actor, { skill: ref }, cat) }));
+  return refs.filter((ref) => competenceOfferte(def, ref)).map((ref) => (peutTenter(actor, { skill: ref }, cat) ? { ref } : { ref, refus: refusNePeutTenter(actor, { skill: ref }) }));
 }
 
 /** Refus d'un candidat à une Activité de voyage, au PREMIER niveau du choix : la meilleure compétence du
  *  poste qu'il ne peut pas tenter, ou — compétence LIBRE — aucune compétence à pratiquer qu'il puisse
  *  tenter (LDB 09 l.30 ; #2588). `undefined` = candidat ouvert. PUR. */
-export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
+export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): RefusNonTentable | undefined {
   if (!def.freeSkill) return travelActivitySpec(actor, def, {}, cat)?.refus;
-  return competencesAPratiquer(actor, def, cat).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: def.label }, cat);
+  return competencesAPratiquer(actor, def, cat).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: dataLabel(def.label) });
 }
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent

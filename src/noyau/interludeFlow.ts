@@ -190,6 +190,7 @@ import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
 import { entreeDeDonnee, entreeDeNarration, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { refuserGeste } from './refusVisible';
 
 export interface InterludeHeroState {
   /** L'Événement tiré : la table de l'étape (`tableDuHeros` à l'ouverture) et le jet d100 (LDB 22 ; Lustria 87 l.7).
@@ -791,8 +792,8 @@ export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'
  *  `VDM 02 l.777`) — résolveur `ritualFocus` à part d'`openCatalogActivity`, pour tenir sa
  *  complexité cognitive. `h.ritual` persiste entre Activités comme l'Artisanat (`h.craft`) ;
  *  le sort visé vient d'`opts.spellId` au 1er Round, puis du Rituel déjà engagé. NI formule
- *  (`cn: null`, `ritual.cnFrom`) = volet 2 (#879), non engageable ici. `null` = refus (déjà
- *  loggé) — le Test étendu de Focalisation lui-même (`VDM 02 l.129-141`) est orchestré par
+ *  (`cn: null`, `ritual.cnFrom`) = volet 2 (#879), non engageable ici. `undefined` = refus (dit par
+ *  `refuserGeste`) — le Test étendu de Focalisation lui-même (`VDM 02 l.129-141`) est orchestré par
  *  `resolveFocus` (`engine/magic.ts`), branché dans `FLOWS.activite` (rollFlowSpecs.ts). */
 export function openRitualFocus(
   get: Get, set: Set, h: Combatant, spellId: string | undefined,
@@ -800,10 +801,10 @@ export function openRitualFocus(
   const cat = get().catalogue;
   const id = spellId ?? h.ritual?.spellId;
   const sp = entreeDe('spells', id, cat);
-  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { get().ecrireAuJournal(ligneDeTexte(id ? t('if.rituelUnknown', { id }) : t('if.rituelNoSelection', { name: nomDe(h) }))); return undefined; }
-  if (sp.cn == null) { get().ecrireAuJournal(ligneDeTexte(t('if.rituelNoFormula', { label: sp.label, cnFrom: sp.ritual?.cnFrom ?? '?' }))); return undefined; }
-  if (h.ritual && h.ritual.spellId !== sp.id) { get().ecrireAuJournal(ligneDeTexte(t('if.rituelAlreadyStarted', { name: nomDe(h), label: entreeDe('spells', h.ritual.spellId, cat)?.label ?? h.ritual.spellId }))); return undefined; }
-  if (!focusSkillFor(h, sp)) { get().ecrireAuJournal(ligneDeTexte(t('if.rituelNoFocusSkill', { name: nomDe(h), label: sp.label }))); return undefined; }
+  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { refuserGeste(get, set, id ? t('if.rituelUnknown', { id }) : t('if.rituelNoSelection', { name: nomDe(h) })); return undefined; }
+  if (sp.cn == null) { refuserGeste(get, set, t('if.rituelNoFormula', { label: sp.label, cnFrom: sp.ritual?.cnFrom ?? '?' })); return undefined; }
+  if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, t('if.rituelAlreadyStarted', { name: nomDe(h), label: entreeDe('spells', h.ritual.spellId, cat)?.label ?? h.ritual.spellId })); return undefined; }
+  if (!focusSkillFor(h, sp)) { refuserGeste(get, set, t('if.rituelNoFocusSkill', { name: nomDe(h), label: sp.label })); return undefined; }
   if (!h.ritual) {
     const ni = ritualReduction(h, sp, cat)?.cn ?? sp.cn;
     const drTarget = Math.ceil(ni / 2); // NI réduit de moitié en Activité (desc `accomplir-un-rituel`)
@@ -1360,7 +1361,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
   });
   if (!accepte) return;
   if (!r.ok) {
-    get().ecrireAuJournal(ligneDeTexte(t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: r.reason ?? '' })));
+    refuserGeste(get, set, t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: r.reason ?? '' }));
     return;
   }
   // Tuteur débité APRÈS les Augmentations : la Bourse se lit sur l'acteur écrit (`actorIn`).

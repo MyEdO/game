@@ -435,8 +435,9 @@ describe('le pont rejoint un salon', () => {
     await recevoir(ws, instantanes[instantanes.length - 1]);
     suiteDe(appel('nouvelles'));
     const envoyes = ws.sent.length;
-    const refus = suiteDe(appel('jouer', { type: 'renvoyerLeHeros', args: ['pretire-harbull-piedvelu'], siege: 1 }));
-    expect(textesDuJournal(refus.journal)).toEqual([t('coop.siegeHoteSeul')]);
+    expect(erreurDe(appel('jouer', { type: 'renvoyerLeHeros', args: ['pretire-harbull-piedvelu'], siege: 1 }))).toEqual({ categorie: 'regle', message: t('coop.siegeHoteSeul') });
+    const refus = suiteDe(appel('nouvelles'));
+    expect(textesDuJournal(refus.journal)).toEqual([]);
     expect(refus.vue.zones['groupe.heros'].map((h) => h.id), 'l’intention du siège s’est jouée chez l’invité').toContain('heros/pretire-harbull-piedvelu');
     expect(ws.sent.length, 'l’intention du siège est partie').toBe(envoyes);
   });

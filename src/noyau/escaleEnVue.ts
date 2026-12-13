@@ -6,6 +6,7 @@ import { fromBrass, toMoney } from '../engine/money';
 import { LITRES_PAR_TONNEAU, rationsDeCale } from '../engine/provisions';
 import { t } from '../i18n';
 import { nomDuNavire } from './carriers';
+import { refusDit } from './codex/humanize';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { devisDAvitaillement, refusAQuai, refusDeDebarquement, refusDEmbauche, refusDeGesteAQuai, rolesRecrutables } from './portFlow';
@@ -16,7 +17,7 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const { port, vessel } = s;
   if (!port || !vessel) return null;
   const cat = catalogueDu(s);
-  const refus = refusDeGesteAQuai(s);
+  const refus = refusDit(refusDeGesteAQuai(s), cat);
   const chantier = devisDeChantier(vessel, refus, s.party, cat);
   const places = postesRecrutables(vessel, cat);
   const tarifs = devisDAvitaillement(s, {}, 0);
@@ -31,7 +32,7 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
       reparation: { prix: toMoney({ gold: chantier.reparationGold }), refus: chantier.refusReparation },
       groupe: chantier.refusReparationParLeGroupe,
       carenage: { prix: toMoney({ gold: chantier.carenageGold }), refus: chantier.refusCarenage },
-      ameliorations: ameliorationsAuChantier(vessel, s.party, refusAQuai(s), port.ref, cat).map(({ traitId, label, enc, gold, refus }) => ({
+      ameliorations: ameliorationsAuChantier(vessel, s.party, refusDit(refusAQuai(s), cat), port.ref, cat).map(({ traitId, label, enc, gold, refus }) => ({
         id: traitId, nom: label, enc, prix: gold === null ? null : toMoney({ gold }), refus,
       })),
     },

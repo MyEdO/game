@@ -19,7 +19,6 @@ import { buildScene } from './mapSpec';
 import { patchWall } from './sceneEdit';
 import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -68,10 +67,7 @@ function explorer(scene: Scene, pos: { x: number; y: number; z?: number }) {
 const courante = (): CascadeStep => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
 
 /** Le refus dit au joueur (`refuserGeste`) : la bannière en combat, le journal hors combat. */
-const refusDit = (): string | undefined => {
-  const s = banc.getState();
-  return s.battle ? s.refus?.texte : s.journal.map((e) => texteDe(e)).slice(-1)[0];
-};
+const refusDit = (): string | undefined => banc.getState().refus?.texte;
 
 describe('donnée : `WallSeg.allege`, portée par CHAQUE croisée franchissable (#700 issuecomment-5984719806)', () => {
   const issues = (v: unknown) => (wallSegSchema.safeParse(v).error?.issues ?? []).map((i) => [i.path.join('.'), i.message]);

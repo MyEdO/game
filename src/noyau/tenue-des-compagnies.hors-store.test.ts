@@ -25,7 +25,6 @@ import { buildScene } from './mapSpec';
 import { engage } from './creation/engagement.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { Combatant } from '../engine/types';
@@ -109,7 +108,7 @@ describe('#5214 — la tenue des compagnies de l’IA', () => {
         expect(refusDuSiege(partie.etat(), { type, args }), `${type} : l’offre`).toBe(REFUS);
         const avant = horsJournal(partie);
         partie.envoyer(intention(type, args));
-        expect(texteDe(partie.etat().journal.slice(-1)[0]), type).toBe(REFUS);
+        expect(partie.etat().refus?.texte, type).toBe(REFUS);
         expect(horsJournal(partie), `${type} s’est joué`).toBe(avant);
       }
       const avant = horsJournal(partie);
@@ -132,7 +131,7 @@ describe('#5214 — la tenue des compagnies de l’IA', () => {
     const groupe = g().compagnieDuGroupe;
     expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', bande), 'l’offre').toBe(REFUS);
     g().fenetreChoisir('ecranDuLieu', 'jouer', bande);
-    expect([texteDe(g().journal.slice(-1)[0]), g().compagnieDuGroupe, g().party.map((h) => h.id)]).toEqual([REFUS, groupe, ['g1']]);
+    expect([g().refus?.texte, g().compagnieDuGroupe, g().party.map((h) => h.id)]).toEqual([REFUS, groupe, ['g1']]);
   });
 
   it('invité : aucun siège ne se voit accorder un geste sur la compagnie pilotée', () => {

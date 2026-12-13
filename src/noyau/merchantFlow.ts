@@ -129,7 +129,8 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { ecrireLesPorteurs, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import { compagnieDeLaPlace, effectifDeLaCompagnie, membreParId, placeDuHeros } from './compagnies';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { campDuJet, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { recapDe } from './recapLine';
 
 type LigneDeStock = { id: string; qty: number };
@@ -374,7 +375,7 @@ export const refusDuPayeur = (hero: Combatant, total: Money): string | null => r
 /** Refus de la bourse d'un achat de payer `montant` : celui de son payeur (`refusDuPayeur`), sinon celui des porteurs de
  *  sa cotisation (`refusDesPorteurs`). */
 const refusDeLaBourseDAchat = ({ payeur, party }: ContexteDAchat, montant: Money): string | null =>
-  payeur ? refusDuPayeur(payeur, montant) : refusDesPorteurs(party, montant);
+  payeur ? refusDuPayeur(payeur, montant) : refusDit(refusDesPorteurs(party, montant));
 
 /** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au négociateur du groupe le mieux doté, en % :
  *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818 ; `bargainPct`). 0 sans
@@ -879,7 +880,7 @@ function chercherLaDisponibilite(get: Get, set: Set): void {
   const restockPeriod = (ent?.merchant?.restockDays ?? arch.restockDays ?? 1) * MINUTES_PER_DAY;
   // Test de Ragot du groupe (Soutien LDB 12) — Intermédiaire (+0), le RAW ne chiffre pas la difficulté.
   if (!party.some((h) => peutTenter(h, { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, cat))) {
-    get().ecrireAuJournal(ligneDeTexte(t('mf.sansRagot')));
+    get().ecrireAuJournal(entreeDeRefus(refusPersonneNePeutTenter({ skill: { id: 'ragot' } })));
     finalizeSearchAvailability(get, set, m.entityId, restockPeriod, false);
     return;
   }
@@ -1263,7 +1264,6 @@ function vendreLeLot(get: Get, set: Set): void {
   const cat = s.catalogue;
   const m = garanti(s.merchant, 'marchand', 'échoppe ouverte');
   const devis = devisDeVente(m, s, objetDuNarratif(s.campaignNarratif, cat), cat);
-  for (const l of devis.lignes) if (l.refus) get().ecrireAuJournal(ligneDeTexte(t('trade.sellRefused', { reason: l.refus })));
   const vendues = devis.lignes.filter((l) => !l.refus);
   const gainByHero: Record<string, Money> = {}; // crédit PERSONNEL : chaque gain revient au PORTEUR de l'objet vendu (#531 §8)
   for (const l of vendues) gainByHero[l.hero.id] = moneyAdd(gainByHero[l.hero.id] ?? fromBrass(0), l.gain);
@@ -1420,9 +1420,8 @@ const sansDetection = (party: readonly Combatant[], cible: CibleDeDetection, cat
 interface CibleDeDetection { label?: string; detectTriedBy?: readonly string[] }
 
 /** Détection : le refus nomme le Talent, pas la Compétence — LDB 10 l.336. */
-const appraiseNobody = (mode: ModeDEvaluation, cat: Catalogue): string => refusPersonneNePeutTenter(
-  mode === 'detection' ? { action: refLabel('talents', { id: DETECT_TALENT }, undefined, cat) } : { skill: APPRAISE_SKILL[mode].skill },
-);
+const appraiseNobody = (mode: ModeDEvaluation, cat: Catalogue): string => humanizeRefus(refusPersonneNePeutTenter(
+  mode === 'detection' ? { action: refLabel('talents', { id: DETECT_TALENT }, undefined, cat) } : { skill: APPRAISE_SKILL[mode].skill }), cat);
 
 /** Refus NOMMÉ d'une Évaluation que personne ne peut tenter (LDB 09 l.30) ; `null` sinon. Le geste de l'UI en dérive. */
 export function appraiseRefus(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): string | null {

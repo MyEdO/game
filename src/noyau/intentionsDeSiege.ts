@@ -17,7 +17,6 @@ import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type A
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
 import { t } from '../i18n';
-import { ligneDeTexte } from '../engine/journal';
 
 type Table = typeof FLOW_VERBS;
 
@@ -118,7 +117,7 @@ export type IssueDIntention = 'hors-allowlist' | 'refusee' | 'appliquee';
 /**
  * Intention d'un SIÈGE appliquée dans l'état du propriétaire (spec coop §4bis, #1017). Ordre :
  *  1. allowlist `GUEST_INTENTS` : hors liste, rien, ni effet ni journal ;
- *  2. possession `intentAllowedFor` : refus rendu au siège distant, ou au journal du siège local ;
+ *  2. possession `intentAllowedFor` : refus rendu au siège qui l'émet, local ou distant ;
  *  3. l'action AU NOM du siège (`withActingSeat`), seul canal du siège (`decidingSeat`) : les gardes « ce siège possède-t-il ce combattant ? »
  *     (`controlsCombatant`) jugent l'émetteur, et l'intention armée du propriétaire ne s'y lit pas
  *     (`localIntent.intentionDuProprietaire`) : seule compte l'intention jointe aux args, jugée chez le propriétaire ;
@@ -130,9 +129,7 @@ export function appliquerLIntentionDUnSiege(
   if (!GUEST_INTENTS.has(action)) return 'hors-allowlist';
   const etat = get();
   if (!intentAllowedFor(etat, siege, action, [...args])) {
-    const texte = t('coop.intentRefused');
-    if (siege === etat.net.mySeat) etat.ecrireAuJournal(ligneDeTexte(texte));
-    else rendreLeRefus?.(texte);
+    rendreLeRefus?.(t('coop.intentRefused'));
     return 'refusee';
   }
   const fn = (etat as unknown as Record<string, unknown>)[action];

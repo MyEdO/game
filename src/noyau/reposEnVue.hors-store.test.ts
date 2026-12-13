@@ -21,7 +21,6 @@ import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { EtatDeJeu } from './etat';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 /** Un héros sans ration, nommé `label`. */
@@ -38,7 +37,7 @@ function relais() {
   const banc = ouvrirLeBanc({ graine: 7, etat: { party: [a, b] } });
   banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: { auberge: true } });
   const vue = () => reposEnVue(banc.getState())!;
-  const dernier = () => banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0];
+  const dernier = () => banc.getState().refus?.texte;
   return { banc, a, b, vue, dernier };
 }
 

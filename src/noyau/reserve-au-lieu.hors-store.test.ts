@@ -171,7 +171,8 @@ function partieAvecUnCandidat(reserve: Combatant[], candidat: Combatant) {
 const membre = (banc: Banc, id: string) => reserveDuGroupe(banc.getState()).find((m) => m.heros.id === id)!;
 const dureeDe = (h: Combatant) => h.diseases![0].minutesLeft;
 const extenue = (h: Combatant) => (h.conditions ?? []).find((c) => c.id === 'extenue')?.value ?? 0;
-const dernier = (banc: Banc) => texteDe(banc.getState().journal[banc.getState().journal.length - 1]);
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const dernier = (banc: Banc) => banc.getState().refus?.texte;
 const qualiteServie = (s: Pick<Jeu, 'compagnies' | 'worldMap' | 'entreprises'>, id: string) => {
   const m = reserveDuHeros(s, id)!.membre;
   return serviceDuLieu(m.heros, m.lieu!.noeud, { ...s, catalogue: CATALOGUE }).nuit.quality;

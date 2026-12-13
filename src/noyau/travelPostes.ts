@@ -38,6 +38,7 @@ import { rollStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
 import { ligneDeTexte } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -293,7 +294,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, heros: 
       options.push({
         key: cleDuPoste({ activityId: def.id, freeSkill: ref }),
         label: t('tp.supplementPratiquer', { activite: def.label, competence: refLabel('skills', ref, undefined, s.catalogue) }),
-        ...(refus ? { refus } : {}),
+        ...(refus ? { refus: humanizeRefus(refus, s.catalogue) } : {}),
       });
     }
   }

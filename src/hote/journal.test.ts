@@ -26,7 +26,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { careers, regles, refLabel, species } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
-import { jourImperial, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
+import { humanizeRefus, jourImperial, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
@@ -606,7 +606,7 @@ describe('le journal rédige les lignes de grappin (MSRC 14 l.159-161 ; EDO 11 l
     expect(entrees.map(redigerLEntree)).toEqual([
       t('grappins.tientSaLigne', { name: 'Pirate' }),
       t('grappins.halage', { ship: barge, n: 2 }),
-      t('grappins.halageRetenu', { ship: barge, raison: t('shipManv.refusEchouage', { ship: barge }) }),
+      t('grappins.halageRetenu', { ship: barge, raison: humanizeRefus({ motif: 'pose', pose: 'echouage', navire: barge }) }),
       t('grappins.reunies', { ship: barge }),
       t('grappins.rompue', { name: 'Ligne de grappin (Pirate)' }),
       t('grappins.echappee'),

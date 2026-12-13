@@ -852,7 +852,7 @@ import {
 } from './combatEffects';
 import { teamCommandMod } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep, ORDRE_MORTALITE } from './combat/roundHooks';
-import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, refuserAuSiegeAgissant, withActingSeat } from './netOwnership';
+import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
 import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
 import { appliquerLaRecuperation, resolveRecoverTest } from './combat/recover';
 // effets de bord de tour (onTurnStart/onTurnEnd, dont la sortie de Frénésie en données) + gate d'action (Mandragore)
@@ -5301,7 +5301,7 @@ export function doAttack(get: Get, set: SetFn, attacker: Combatant, target: Comb
   // Taille de sa monture — PARITÉ avec le joueur (le proxy ne s'applique que s'il chevauche réellement).
   const r = resolveAttack(get, attacker, target, arme, undefined, attacker.chargedThisTurn, undefined, undefined, undefined, undefined, feinte);
   if (!r) {
-    get().ecrireAuJournal(ligneDeTexte(arme.type === 'distance' ? tr('cf.ligneDeVueMasquee') : tr('cs.meleeOutOfRange')));
+    if (controlsCombatant(get(), attacker)) refuserGeste(get, set, arme.type === 'distance' ? tr('cf.ligneDeVueMasquee') : tr('cs.meleeOutOfRange'));
     return undefined;
   }
   // r.victim = allié touché par un tir dévié (LDB 14 l.116) ; l'enchaînement non déclaré est le balayage
@@ -6392,13 +6392,10 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
   return null;
 }
 
-/** Refus d'un cast (sort introuvable, contrecoup bloquant, hors portée/LdV…) : d'abord au siège qui agit, quand il
- *  contrôle le lanceur (`refuserAuSiegeAgissant`) ; sinon au FEED de combat (`battle.log`) en combat, au journal hors
- *  combat (`journaliser`). */
+/** Refus d'un cast (sort introuvable, contrecoup bloquant, hors portée/LdV…) : dit par `refuserGeste` quand le siège
+ *  local ou agissant contrôle le lanceur ; le geste refusé d'un lanceur qu'il ne contrôle pas n'est pas dit. */
 export function castRefused(get: Get, set: SetFn, actor: Combatant, msg: string): void {
-  const etat = get();
-  if (controlsCombatant(etat, actor) && refuserAuSiegeAgissant(etat, msg)) return;
-  journaliser(get, set, [ligneDeTexte(msg)], 'sort', { actorId: actor.id });
+  if (controlsCombatant(get(), actor)) refuserGeste(get, set, msg);
 }
 
 /** Jet d'attaque (verbe `lancer` du flux `attaque`, `FLOWS.attaque.onRoll`). */
@@ -6414,9 +6411,7 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
   applyIncomingMeleeAdvantage(get, attacker, target, weapon); // +1 Avantage si cible Sonnée (LDB 16 l.125), avant le jet
   const r = resolveAttack(get, attacker, target, weapon, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(get()) : undefined); // LDB 14 l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262
   if (!r) {
-    const etat = get();
-    const refus = weapon.type === 'distance' ? tr('cf.ligneDeVueMasquee') : tr('cs.meleeOutOfRange');
-    if (!controlsCombatant(etat, attacker) || !refuserAuSiegeAgissant(etat, refus)) etat.ecrireAuJournal(ligneDeTexte(refus));
+    if (controlsCombatant(get(), attacker)) refuserGeste(get, set, weapon.type === 'distance' ? tr('cf.ligneDeVueMasquee') : tr('cs.meleeOutOfRange'));
     sortirDeLHote(get, set, { pendingAttack: null }, () => {});
     return;
   }
@@ -6904,8 +6899,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
       ? tr('cf.sansLigneDeVue', { spell: spell.label })
       : null;
   if (refus) {
-    const etat = get();
-    if (!controlsCombatant(etat, caster) || !refuserAuSiegeAgissant(etat, refus)) etat.ecrireAuJournal(ligneDeTexte(refus));
+    if (controlsCombatant(get(), caster)) refuserGeste(get, set, refus);
     return;
   }
   const cases = casesDeLaZdE(forme, caster.pos, centre, centre.z);

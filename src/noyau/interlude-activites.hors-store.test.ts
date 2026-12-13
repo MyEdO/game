@@ -7,13 +7,12 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import { battleActivityById, peutTenterAction } from './massBattleFlow';
 import { pratiquer } from './interlude.testkit';
-import { texteDe } from '../engine/journal.testkit';
 
 /** Texte FIGÉ du refus « plus d'Activité » du héros de ce banc. */
 const PLUS_D_ACTIVITE = 'Vétéran n’a plus d’Activité d’interlude.';
@@ -33,13 +32,6 @@ const HERITAGE = (heroId: string) => ({
   bank: [{ uid: 'depot-planque', heroId, kind: 'planque' as const, brass: 100, rate: 0 }, { uid: 'depot-invest', heroId, kind: 'investir' as const, brass: 100, rate: 1 }],
   favors: [{ id: 'favor-1', heroId, level: 'mineure' as const, sens: 'due' as const, owedTo: 'Un échevin', desc: 'Un service', progress: 0 }],
 });
-
-/** Les lignes que `geste` a ajoutées au journal. */
-function journalDe(banc: Banc, geste: () => void): string[] {
-  const avant = banc.getState().journal.length;
-  geste();
-  return banc.getState().journal.slice(avant).map((e) => texteDe(e));
-}
 
 /** Un banc ouvert sur un interlude d'une semaine, ses dés d'Événement NON posés (`'tirage'`). */
 function enTirage(): { banc: Banc; heroId: string } {
@@ -93,14 +85,14 @@ describe('refusDActivite — un geste qui consomme une Activité', () => {
     it(`${nom} : sans Activité restante, rien ne bouge et le refus se dit`, () => {
       const { banc, heroId } = sansActivite();
       const avant = empreinte(banc);
-      expect(journalDe(banc, () => geste(banc, heroId))).toEqual([PLUS_D_ACTIVITE]);
+      expect(ditParLeGeste(banc, () => geste(banc, heroId))).toEqual({ journal: [], refus: PLUS_D_ACTIVITE });
       expect(empreinte(banc), 'le geste a agi sans Activité').toBe(avant);
     });
 
     it(`${nom} : pendant le tirage, rien ne bouge et le refus se dit`, () => {
       const { banc, heroId } = enTirage();
       const avant = empreinte(banc);
-      expect(journalDe(banc, () => geste(banc, heroId))).toEqual([TIRAGE_EN_ATTENTE]);
+      expect(ditParLeGeste(banc, () => geste(banc, heroId))).toEqual({ journal: [], refus: TIRAGE_EN_ATTENTE });
       expect(empreinte(banc), 'le geste a agi avant le tirage').toBe(avant);
     });
   }
@@ -114,7 +106,7 @@ describe('refusDActivite — un geste qui consomme une Activité', () => {
     epuiser(banc, heroId);
     const st = () => banc.getState().interlude!.perHero[heroId];
     const avant = JSON.stringify(st());
-    expect(journalDe(banc, () => banc.actions.jetValider('activite'))).toEqual([PLUS_D_ACTIVITE]);
+    expect(ditParLeGeste(banc, () => banc.actions.jetValider('activite'))).toEqual({ journal: [], refus: PLUS_D_ACTIVITE });
     expect(JSON.stringify(st()), 'les Revenus ont été gagnés sans Activité').toBe(avant);
   });
 });
@@ -128,7 +120,7 @@ describe('refusDuTirage — un geste qui ne consomme pas d’Activité', () => {
 
   it('pratiquer l’Artisanat : pendant le tirage, rien ne s’engage et le refus se dit', () => {
     const { banc, heroId } = enTirage();
-    expect(journalDe(banc, () => pratiquer(banc.getState, heroId, 'craft', { ouvrage: 'dague' }))).toEqual([TIRAGE_EN_ATTENTE]);
+    expect(ditParLeGeste(banc, () => pratiquer(banc.getState, heroId, 'craft', { ouvrage: 'dague' }))).toEqual({ journal: [], refus: TIRAGE_EN_ATTENTE });
     expect(banc.getState().party[0].craft).toBeUndefined();
   });
 
@@ -141,7 +133,7 @@ describe('refusDuTirage — un geste qui ne consomme pas d’Activité', () => {
 
   it('retirerDeLaBanque (planque) : pendant le tirage, rien ne se retire et le refus se dit', () => {
     const { banc, heroId } = enTirage();
-    expect(journalDe(banc, () => banc.actions.retirerDeLaBanque('depot-planque'))).toEqual([TIRAGE_EN_ATTENTE]);
+    expect(ditParLeGeste(banc, () => banc.actions.retirerDeLaBanque('depot-planque'))).toEqual({ journal: [], refus: TIRAGE_EN_ATTENTE });
     expect(banc.getState().bank[0]).toEqual({ uid: 'depot-planque', heroId, kind: 'planque', brass: 100, rate: 0 });
   });
 });
@@ -159,7 +151,7 @@ describe('menerLActionDeBataille — la préparation de bataille est MENÉE par 
       .find((id) => [veteranne, compagnon].every((h) => peutTenterAction(h, battleActivityById(id)!)))!;
     expect(banc.getState().interlude!.perHero[compagnon.id].left, 'témoin : le compagnon garde une Activité').toBeGreaterThan(0);
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().massBattle]);
-    expect(journalDe(banc, () => banc.actions.menerLActionDeBataille(veteranne.id, prepa))).toEqual([PLUS_D_ACTIVITE]);
+    expect(ditParLeGeste(banc, () => banc.actions.menerLActionDeBataille(veteranne.id, prepa))).toEqual({ journal: [], refus: PLUS_D_ACTIVITE });
     expect(banc.getState().pendingCascade, 'la préparation s’est ouverte sur un autre héros').toBeNull();
     expect(JSON.stringify([banc.getState().interlude, banc.getState().massBattle])).toBe(avant);
   });
@@ -168,8 +160,8 @@ describe('menerLActionDeBataille — la préparation de bataille est MENÉE par 
     const { banc, heroId } = apresLeTirage();
     banc.actions.amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
     expect(peutTenterAction(banc.getState().party[0], battleActivityById('planification')!), 'témoin : sans Savoir (Guerre)').toBe(false);
-    expect(journalDe(banc, () => banc.actions.menerLActionDeBataille(heroId, 'planification')))
-      .toEqual(['Aucun Personnage désigné (Vétéran) ne peut tenter « Planification ».']);
+    expect(ditParLeGeste(banc, () => banc.actions.menerLActionDeBataille(heroId, 'planification')))
+      .toEqual({ journal: [], refus: 'Aucun Personnage désigné (Vétéran) ne peut tenter « Planification ».' });
     expect(banc.getState().pendingCascade).toBeNull();
   });
 });

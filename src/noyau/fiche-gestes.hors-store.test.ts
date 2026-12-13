@@ -20,14 +20,13 @@ import { possessionLabel, type Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
+import { ditParLAppel, lignesDeLAppel } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
-const lignesDuJournal = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 
 /** Une partie ouverte sur `etat`, fermée après `jouer`. */
 function avecPartie(etat: EtatDeJeu, jouer: (partie: Partie) => void, entrees: EntreesDeLaPartie = ENTREES): void {
@@ -84,7 +83,7 @@ describe('garnirLaPanoplie — le verdict de main (`refusEmplacementDeMain`) est
       expect(attendu, 'un arc long n’est ni une arme de mêlée à une main ni un pistolet').toBeTruthy();
       const appel = partie.envoyer({ type: 'garnirLaPanoplie', args: [heros.id, set.id, 'secondaire', arc.uid] });
       expect(activeLoadout(lu())!.secondaire, 'l’arc a été pris en seconde main').not.toBe(arc.uid);
-      expect(lignesDuJournal(appel)).toEqual([attendu]);
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: attendu });
     });
   });
 });
@@ -119,7 +118,7 @@ describe('supprimerLaPanoplie — le verdict (`refusDeSupprimerSet`) est celui d
       expect(lu().loadouts!.map((l) => l.id), 'témoin : un set sur deux se supprime').toEqual([ids[1]]);
       const appel = partie.envoyer({ type: 'supprimerLaPanoplie', args: [lu().id, ids[1]] });
       expect(lu().loadouts!.map((l) => l.id), 'le dernier set a été supprimé').toEqual([ids[1]]);
-      expect(lignesDuJournal(appel)).toEqual([t('pf.loadoutLast')]);
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('pf.loadoutLast') });
       expect(refusDeSupprimerSet(partie.etat(), lu(), ids[1]), 'l’écran lit le refus que rend le geste').toBe(t('pf.loadoutLast'));
     });
   });
@@ -159,9 +158,9 @@ describe('transmettreLObjet et rangerLObjet — le verdict (`refusDInventaire`, 
     avecPartie({ ...etatInitialDuJeu(), party: [heros], possessions: [mule(heros.id, { kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } })] }, (partie) => {
       const loin = partie.envoyer({ type: 'transmettreLObjet', args: [objet.uid, 'pos-1'] });
       expect(partie.etat().possessions[0].items, 'l’objet a voyagé jusqu’à la mule laissée ailleurs').toEqual([]);
-      expect(lignesDuJournal(loin)).toEqual([t('pf.giveNotColocated', { from: nomDe(heros), to: possessionLabel(partie.etat().possessions[0]), item: objet.label })]);
+      expect(ditParLAppel(partie, loin)).toEqual({ journal: [], refus: t('pf.giveNotColocated', { from: nomDe(heros), to: possessionLabel(partie.etat().possessions[0]), item: objet.label }) });
       const soi = partie.envoyer({ type: 'transmettreLObjet', args: [objet.uid, heros.id] });
-      expect(lignesDuJournal(soi)).toEqual([t('pf.giveSelf', { from: nomDe(heros), item: objet.label })]);
+      expect(ditParLAppel(partie, soi)).toEqual({ journal: [], refus: t('pf.giveSelf', { from: nomDe(heros), item: objet.label }) });
       expect(partie.etat().party[0].items!.filter((i) => i.uid === objet.uid)).toHaveLength(1);
     });
   });
@@ -247,7 +246,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       expect(hors.refus, 'la vue offre un achat que le geste refuse').toBe(t('pf.charNeedsMentor', { name: nomDe(heros), what: hors.label }));
       const refuse = partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, hors.key] });
       expect(partie.etat().party[0].xp, 'le geste a dépensé des PX que la vue refusait').toBe(5000);
-      expect(lignesDuJournal(refuse)).toEqual([hors.refus]);
+      expect(lignesDeLAppel(refuse)).toEqual([hors.refus]);
       expect(dans.refus, 'témoin : la Caractéristique de carrière reste offerte').toBeNull();
       partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, dans.key] });
       expect(partie.etat().party[0].xp).toBe(5000 - dans.nextCost!);
@@ -263,7 +262,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       expect(vue.refusPx(0)).toBeNull();
       const appel = partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, c.key] });
       expect(partie.etat().party[0].charAdvances?.[c.key] ?? 0, 'le geste a acheté ce que la vue refusait').toBe(heros.charAdvances?.[c.key] ?? 0);
-      expect(lignesDuJournal(appel)).toEqual([c.refus]);
+      expect(lignesDeLAppel(appel)).toEqual([c.refus]);
     });
   });
 
@@ -283,7 +282,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       ];
       for (const [nom, refus, envoyer] of lignes) {
         expect(refus, `${nom} : la vue l’offre à 0 PX`).toBeTruthy();
-        expect(lignesDuJournal(envoyer()), `${nom} : la vue et le geste ne disent pas la même chose`).toEqual([refus]);
+        expect(lignesDeLAppel(envoyer()), `${nom} : la vue et le geste ne disent pas la même chose`).toEqual([refus]);
       }
       expect(partie.etat().party[0].xp).toBe(0);
     });
@@ -296,7 +295,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       for (const cible of ['agitateur', 'carriere-inconnue']) {
         const refus = v.refusChangementVers(cible);
         expect(refus, `${cible} : la vue offre un changement que le geste refuse`).toBeTruthy();
-        expect(lignesDuJournal(partie.envoyer({ type: 'changerDeCarriere', args: [heros.id, cible, 1] })), `${cible} : la vue et le geste ne disent pas la même chose`).toEqual([refus]);
+        expect(lignesDeLAppel(partie.envoyer({ type: 'changerDeCarriere', args: [heros.id, cible, 1] })), `${cible} : la vue et le geste ne disent pas la même chose`).toEqual([refus]);
       }
       expect(partie.etat().party[0].career).toBe('soldat');
     });
@@ -304,7 +303,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
     avecPartie({ ...etatInitialDuJeu(), party: [riche], flags: {} }, (partie) => {
       const refus = buildAdvancementView(partie.etat(), partie.etat().party[0]).refusChangementVers('carriere-inconnue');
       expect(refus, 'PX suffisants : la vue offre une carrière que la validation du geste refuse').toBeTruthy();
-      expect(lignesDuJournal(partie.envoyer({ type: 'changerDeCarriere', args: [riche.id, 'carriere-inconnue', 1] }))).toEqual([refus]);
+      expect(lignesDeLAppel(partie.envoyer({ type: 'changerDeCarriere', args: [riche.id, 'carriere-inconnue', 1] }))).toEqual([refus]);
     });
   });
 
@@ -320,7 +319,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       const xp = partie.etat().party[0].xp;
       const appel = partie.envoyer({ type: 'acheterLeTalent', args: [heros.id, { id: ligne.talentId!, spec: ligne.spec }] });
       expect(partie.etat().party[0].xp, 'le geste a dépensé au-delà du Maxi').toBe(xp);
-      expect(lignesDuJournal(appel)).toEqual([ligne.refus]);
+      expect(lignesDeLAppel(appel)).toEqual([ligne.refus]);
     });
   });
 });
@@ -340,7 +339,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
       expect(attendu).toBe(t('pos.ailleurs', { chose: possessionLabel(partie.etat().possessions[1]) }));
       const appel = partie.envoyer({ type: 'embarquer', args: [mule.uid, 'pos-2'] });
       expect(partie.etat().possessions[0].location, 'la mule a embarqué sur un navire absent').toEqual({ kind: 'avec-son-proprietaire' });
-      expect(lignesDuJournal(appel)).toEqual([attendu]);
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: attendu });
       expect(ciblesDEmbarquement(partie.etat(), mule.uid)).toEqual({ cibles: [], refus: t('pos.aucunNavire') });
     });
   });
@@ -349,7 +348,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule] }, (partie) => {
       const appel = partie.envoyer({ type: 'remiserLaPossession', args: [mule.uid] });
       expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
-      expect(lignesDuJournal(appel)).toEqual([t('pos.aucunLieu')]);
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('pos.aucunLieu') });
     });
   });
 
@@ -360,7 +359,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     avecPartie(etat('ubersreik'), (partie) => {
       const appel = partie.envoyer({ type: 'recupererLaPossession', args: [aAltdorf.uid] });
       expect(partie.etat().possessions[0].location, 'la mule a rejoint le groupe depuis un autre Lieu').toEqual({ kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } });
-      expect(lignesDuJournal(appel)).toEqual([t('pos.ailleurs', { chose: possessionLabel(aAltdorf) })]);
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('pos.ailleurs', { chose: possessionLabel(aAltdorf) }) });
     });
     avecPartie(etat('altdorf'), (partie) => {
       partie.envoyer({ type: 'recupererLaPossession', args: [aAltdorf.uid] });
@@ -376,7 +375,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     avecPartie(etat('ubersreik'), (partie) => {
       const appel = partie.envoyer({ type: 'debarquer', args: [aBord.uid] });
       expect(partie.etat().possessions[0].location, 'la mule a quitté un navire resté à Altdorf').toEqual({ kind: 'embarquee', hostUid: 'pos-2' });
-      expect(lignesDuJournal(appel)).toEqual([t('pos.ailleurs', { chose: possessionLabel(aQuai) })]);
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('pos.ailleurs', { chose: possessionLabel(aQuai) }) });
     });
     avecPartie(etat('altdorf'), (partie) => {
       partie.envoyer({ type: 'debarquer', args: [aBord.uid] });
@@ -398,10 +397,10 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     const orpheline = { ...mule, uid: 'pos-3', ownerId: 'parti' } as Possession;
     avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule, orpheline] }, (partie) => {
       const debarque = partie.envoyer({ type: 'debarquer', args: [mule.uid] });
-      expect(lignesDuJournal(debarque)).toEqual([t('pos.dejaAvecLeGroupe')]);
+      expect(ditParLAppel(partie, debarque)).toEqual({ journal: [], refus: t('pos.dejaAvecLeGroupe') });
       const abandon = partie.envoyer({ type: 'cederLaPossession', args: [orpheline.uid] });
       expect(partie.etat().possessions[1].destroyed, 'une possession hors du groupe a été abandonnée').toBeFalsy();
-      expect(lignesDuJournal(abandon)).toEqual([t('pos.horsDuGroupe')]);
+      expect(ditParLAppel(partie, abandon)).toEqual({ journal: [], refus: t('pos.horsDuGroupe') });
     });
   });
 
@@ -437,8 +436,8 @@ describe('ouvrirLeMedecin — le verdict (`refusDeSoins`) est celui du geste', (
     avecPartie({ ...etatInitialDuJeu(), party: [heros] }, (partie) => {
       const appel = partie.envoyer({ type: 'ouvrirLeMedecin', args: [heros.id] });
       expect(partie.etat().medic, 'l’infirmerie s’est ouverte sur un héros indemne').toBeFalsy();
-      expect(lignesDuJournal(appel)).toEqual([t('medic.rienASoigner', { name: nomDe(heros) })]);
-      expect(refusDeSoins(partie.etat(), heros.id), 'l’écran lit le refus que rend le geste').toBe(lignesDuJournal(appel)[0]);
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('medic.rienASoigner', { name: nomDe(heros) }) });
+      expect(refusDeSoins(partie.etat(), heros.id), 'l’écran lit le refus que rend le geste').toBe(partie.etat().refus?.texte);
     });
   });
 });
@@ -450,7 +449,7 @@ describe('acheterLaComposante — le verdict (`refusAchatDeComposant`) est celui
     avecPartie({ ...etatInitialDuJeu(), party: [heros] }, (partie) => {
       const appel = partie.envoyer({ type: 'acheterLaComposante', args: [heros.id, 'projectile-magique-inexistant'] });
       expect((partie.etat().party[0].items ?? []).filter((it) => itemCapability(it, 'isSpellComponent'))).toEqual([]);
-      expect(lignesDuJournal(appel)).toEqual([t('pf.componentSpellNotFound')]);
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('pf.componentSpellNotFound') });
     });
   });
 });

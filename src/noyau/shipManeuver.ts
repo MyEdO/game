@@ -9,7 +9,8 @@
  *
  * M et Man du navire se lisent sur sa fiche de véhicule (`shipManeuverParams`), pas sur le Combattant-coque.
  */
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeRefus, ligneDeTexte, type RefusNonTentable } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 import { battleRng } from './battleRng';
 import {
   rollTest,
@@ -86,7 +87,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pe
 export function rollCrewRole(
   crew: Combatant, roleId: string, navigation: RefDesignee, rng: RNG, cumul = false, sense: PairedSense | undefined = undefined,
   critiques: readonly string[] | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): { result: CrewRoleRoll; refus?: PlayerText } | null {
+): { result: CrewRoleRoll; refus?: RefusNonTentable } | null {
   const role = entreeDe('crewRoles', roleId, cat);
   if (!role) return null;
   const rv = crewRoleValue(crew, role, navigation, sense, cat);
@@ -186,7 +187,7 @@ export interface ManeuverResult extends ShipManeuverOutcome {
   /** Nom du barreur (journal). */
   helmsman?: PlayerText;
   /** Refus NOMMÉ d'une barre que personne ne peut tenir (LDB 09 l.30 ; #2588 Q1) : le Test n'a pas roulé. */
-  refus?: PlayerText;
+  refus?: RefusNonTentable;
   /** Cases réellement parcourues par la coque (rempli à l'application, sinon 0). */
   advanced: number;
 }
@@ -268,7 +269,7 @@ function deriveManeuver(params: ManeuverParams, ship: Combatant, nav: { sl: numb
 /** Barre que personne ne peut tenir : aucun Test, donc rien que Man ni les modificateurs du Test ne
  *  modifient (MDG 12 l.50, MDG 13 l.119). La Progression (MDG 13 l.68-75) se lit au DR d'`ECHEC_SANS_JET`.
  *  `helmsman` : le barreur IMPOSÉ qui ne peut pas tenter, nommé au journal. LDB 09 l.30 ; #2588 Q1. */
-function maneuverSansJet(params: ManeuverParams, refus: PlayerText, helmsman?: PlayerText): ManeuverResult {
+function maneuverSansJet(params: ManeuverParams, refus: RefusNonTentable, helmsman?: PlayerText): ManeuverResult {
   const out = progressionDeLaManoeuvre({ ...params, manoeuvre: 0 }, ECHEC_SANS_JET.sl, 0);
   return { ...out, success: ECHEC_SANS_JET.success, navDR: ECHEC_SANS_JET.sl, ...(helmsman != null ? { helmsman } : {}), refus, advanced: 0 };
 }
@@ -304,7 +305,7 @@ export function applyShipManeuver(get: Get, set: Set, shipId: string, result: Ma
   const ship = garanti(inBattleId(get().battle, shipId), shipId, 'applyShipManeuver');
   if (result.success) get().virerLeNavire(shipId, turnSteps); // vire + re-mappe les arcs + logue le nouveau cap
   else {
-    if (result.refus != null) get().ecrireAuJournal(ligneDeTexte(result.refus));
+    if (result.refus != null) get().ecrireAuJournal(entreeDeRefus(result.refus));
     get().ecrireAuJournal(ligneDeTexte(t('shipManv.failLine', { helmsman: result.helmsman ?? t('shipManv.crewFallback'), ship: nomDe(ship), dr: result.dr })));
   }
   const cases = casesDansLaPortee(METRES_PAR_POINT_DE_MOUVEMENT * result.movement, sceneMetresPerTile(get().scene));
@@ -336,14 +337,6 @@ export function viragesAdmis(scene: Scene | null | undefined, id: string, cat: C
   const pas = estPoseParSesPonts(scene, id, cat) ? DIR8_ORDER.length / CAPS_DES_PONTS.length : 1;
   return Array.from({ length: (2 * VIRAGE_MAXIMAL) / pas + 1 }, (_, i) => i * pas - VIRAGE_MAXIMAL);
 }
-
-/** La raison nommée d'un refus de pose d'un navire (`RefusDePose`). */
-export const RAISON_DU_REFUS = {
-  horsDeLaZone: 'shipManv.refusHorsDeLaZone',
-  echouage: 'shipManv.refusEchouage',
-  occupee: 'shipManv.refusOccupee',
-  collision: 'shipManv.refusCollision',
-} as const satisfies Record<RefusDePose['kind'], string>;
 
 /** Porte le navire posé `id` à la pose `vers` (`deplacerLeNavire`) et, avec lui, le groupe posé sur ses ponts (`partyPos`)
  *  et, en combat, les combattants à son bord (`translaterFormation`) ; `false` si l'un d'eux n'y trouve pas sa place ou si ses ponts n'y tiennent pas, rien
@@ -405,7 +398,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       if (estPoseParSesPonts(scene, shipId, cat)) {
         const ent = garanti(scene!.entities.find((e) => e.id === shipId), shipId, 'entité du navire viré');
         const refus = manoeuvrerLeNavirePose(get, set, ship, { pos: ent.pos, facing: next });
-        if (refus) return void refuserGeste(get, set, t(RAISON_DU_REFUS[refus.kind], { ship: nomDe(ship) }));
+        if (refus) return void refuserGeste(get, set, humanizeRefus({ motif: 'pose', pose: refus.kind, navire: nomDe(ship) }, cat));
       } else if (seMontreParLeMonde(scene, shipId, cat)) return;
       else set({ facing: { ...etat.facing, [shipId]: next } });
       // Re-mappe TOUS les arcs de bordée d'un coup : firedAttackBlock / targeting relisent son cap (`capEnCombat`).
@@ -438,7 +431,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         }
         const bloque = moved > 0 ? manoeuvrerLeNavirePose(get, set, hull, vers(moved)) : refus?.kind === 'collision' ? null : refus;
         if (bloque) {
-          refuserGeste(get, set, t(RAISON_DU_REFUS[bloque.kind], { ship: nomDe(hull) }));
+          refuserGeste(get, set, humanizeRefus({ motif: 'pose', pose: bloque.kind, navire: nomDe(hull) }, cat));
           return 0;
         }
       } else {

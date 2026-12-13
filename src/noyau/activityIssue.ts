@@ -7,7 +7,7 @@
 import { applyTravelActivityResult, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/activities';
 import { applyOps, type GameOp } from '../engine/ops';
 import { type Applique } from '../engine/faits';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeRefus, ligneDeTexte } from '../engine/journal';
 import type { EchecSansJet } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
@@ -33,7 +33,7 @@ export function appliquerIssueActivite(
 ): { result: TravelActivityResult; applique: Applique } {
   const r = applyTravelActivityResult({ ...spec, actorId: hero.id }, def, roll, get().catalogue);
   const applique: Applique = [];
-  if (roll == null && spec.refus != null) applique.push(ligneDeTexte(spec.refus));
+  if (roll == null && spec.refus != null) applique.push(entreeDeRefus(spec.refus));
   const jetonDePratique: GameOp[] = r.success && r.stageOutcome === 'reverseToken' && spec.target != null && spec.test.skill
     ? [{ op: 'grantReverseToken', skill: spec.test.skill }]
     : [];

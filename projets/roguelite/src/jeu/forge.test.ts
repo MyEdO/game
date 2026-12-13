@@ -8,7 +8,6 @@ import {
 import {
   articleDuCatalogue,
   DISPONIBILITES,
-  formatMoney,
   gabaritDObjet,
   objetsEnRayon,
   porterAuNiveau,
@@ -21,6 +20,7 @@ import {
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { nomDe } from '../../../../src/engine/nom';
 import { t } from '../../../../src/i18n';
+import { humanizeRefus } from '../noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -156,7 +156,7 @@ describe('l’achat paie par les bourses des héros', () => {
     const rations = () => provisionsPortees(e, e.heros(h.c.id)!).find((p) => p.id === 'ration')?.nombre ?? 0;
     const avant = rations();
     const prix = prixDAchat('ration', ECHELLE_DES_PRIX)!;
-    expect(acheterUneProvision(e, h.c.id, 'ration')).toBe(t('bourse.montantRefuse', { cost: formatMoney(prix) }));
+    expect(acheterUneProvision(e, h.c.id, 'ration')).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: prix }));
     expect([rations(), couronnes(e.roster)]).toEqual([avant, 0]);
   });
 });

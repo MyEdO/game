@@ -12,6 +12,8 @@ import { maneuverShip, rollShipManeuver, applyShipManeuver, maneuverCrewTotal, d
 import * as navalTraitsMod from '../engine/navalTraits';
 import { crewTestSuccess, crewRoleValue } from '../engine/crewMorale';
 import { refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
+import { entreeDeRefus } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { progressionMovement } from '../engine/shipNavigation';
 import { rollSeaWeather } from '../engine/seaWeather';
@@ -356,9 +358,9 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
     for (const [imposee, attendu] of [['helm', refusNePeutTenter(sansVoile, { skill: { id: skill, spec } })], [undefined, refusPersonneNePeutTenter({ skill: { id: skill, spec } })]] as const) {
       banc.setState({ battle: { combatants: [ship2(), sansVoile], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never, journal: [] });
       const res = rollShipManeuver(() => banc.getState(), 'ship', imposee)!;
-      expect(res.refus).toBe(attendu);
+      expect(res.refus).toEqual(attendu);
       applyShipManeuver(() => banc.getState(), banc.setState, 'ship', res, 2);
-      expect(banc.getState().journal.map((e) => texteDe(e))).toContain(attendu);
+      expect(banc.getState().journal).toContainEqual(entreeDeRefus(attendu));
       expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('shipManv.failLine', { helmsman: imposee ? nomDe(sansVoile) : t('shipManv.crewFallback'), ship: nomDe(ship2()), dr: res.dr }));
     }
   });
@@ -479,7 +481,7 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     expect(parts.map((x) => x.id)).toEqual(['helm', 'muet']);
     const muet = parts.find((x) => x.id === 'muet')!;
     expect(muet.result).toEqual(ECHEC_SANS_JET);
-    expect(muet.refus).toBe('Muet ne peut pas tenter le Test de Voile (Chaland).');
+    expect(humanizeRefus(muet.refus!)).toBe('Muet ne peut pas tenter le Test de Voile (Chaland).');
     expect(muet.interactive).toBe(false);
     expect(parts.find((x) => x.id === 'helm')!.result).toBeNull(); // le titulaire tentable attend SON jet
   });
@@ -595,6 +597,6 @@ describe('Test d’équipage : un rôle devenu non tentable au jet pose le refus
     const attendu = crewRoleValue(sansVoile, entreeDe('crewRoles', part.roleId, banc.getState().catalogue)!, apres.navigation, undefined, banc.getState().catalogue).refus;
     expect(attendu).toBeDefined();
     expect(apres.result).toEqual(ECHEC_SANS_JET);
-    expect(apres.refus).toBe(attendu);
+    expect(apres.refus).toEqual(attendu);
   });
 });

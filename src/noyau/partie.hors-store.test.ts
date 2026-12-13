@@ -27,7 +27,7 @@ import { ligneDeTexte } from '../engine/journal';
 import { bus, EVT } from './bus';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import { unpackHouseRules } from './persistance/save';
-import { texteDe } from '../engine/journal.testkit';
+import { ditParLAppel, lignesDeLAppel } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { entiteDeLaLigne, evDAction } from './combatLog';
 
@@ -172,10 +172,10 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
   const VERBES_D_HOTE = Object.entries(CLASSE_DES_ACTIONS_DU_NOYAU).flatMap(([verbe, classe]) => (classe === 'hôte' ? [verbe as keyof typeof CLASSE_DES_ACTIONS_DU_NOYAU] : []));
   /** L'intention d'un verbe envoyée sans argument : la garde passe avant toute lecture des arguments. */
   const sansArgument = (verbe: string): Intention => ({ type: verbe, args: [] }) as unknown as Intention;
-  /** L'état sans fonction ni journal, ni son compte : ce qu'un geste refusé ne doit pas changer. */
-  const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined });
+  /** L'état sans fonction ni journal, ni son compte, ni le refus dit : ce qu'un geste refusé ne doit pas changer. */
+  const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, refus: undefined });
 
-  it('chez un invité, hors combat, chaque verbe `hôte` se refuse au journal sans rien jouer ni envoyer', () => {
+  it('chez un invité, hors combat, chaque verbe `hôte` se refuse à l’écran sans rien jouer, écrire ni envoyer', () => {
     expect(VERBES_D_HOTE, 'la classe `hôte` est l’administration de la partie : ses sièges (#5287, MyEdO/game#5221) et le contenu de son projet (MyEdO/game#5300), rien d’autre')
       .toEqual(['affecterLeHerosAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ', 'affecterLeParticipantAuSiege', 'affecterLaCompagnieAuSiege', 'poserLeContenuDuProjet']);
     const partie = creerPartie(chezLInvite(etatAttable()), ENTREES);
@@ -186,7 +186,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
         const avant = horsJournal(partie);
         const appel = partie.envoyer(sansArgument(verbe));
         expect(appel.issue, verbe).toBe('appliquee');
-        expect(appel.journal, `${verbe} : le refus n’est pas la seule ligne de l’appel`).toEqual([expect.objectContaining({ de: 'journal', entree: ligneDeTexte(t('coop.hoteSeul')) })]);
+        expect(ditParLAppel(partie, appel), verbe).toEqual({ journal: [], refus: t('coop.hoteSeul') });
         expect(horsJournal(partie), `${verbe} s’est joué dans la copie de l’invité`).toBe(avant);
       }
       expect(envoi, 'un verbe `hôte` est parti à l’hôte').not.toHaveBeenCalled();
@@ -220,7 +220,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
       const avant = horsJournal(attable);
       const appel = attable.envoyer({ type: 'renvoyerLeHeros', args: [BRUNA.id], siege: 1 });
       expect(appel.issue).toBe('appliquee');
-      expect(appel.journal).toEqual([expect.objectContaining({ de: 'journal', entree: ligneDeTexte(t('coop.siegeHoteSeul')) })]);
+      expect(ditParLAppel(attable, appel)).toEqual({ journal: [], refus: t('coop.siegeHoteSeul') });
       expect(horsJournal(attable), 'l’intention du siège s’est jouée dans la copie de l’invité').toBe(avant);
       expect(envoi, 'l’intention du siège est partie à l’hôte').not.toHaveBeenCalled();
     } finally {
@@ -320,30 +320,25 @@ describe('creerPartie — le geste d’une ligne de combat (#5876)', () => {
 });
 
 describe('creerPartie — le journal de l’appel, capté à ses écrivains', () => {
-  const lignesDuJournal = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 
   it('une scène où l’on entre deux fois rend deux fois sa ligne d’entrée, une par appel', () => {
     const scene = { ...testScene(), startMessage: { texte: 'Vous entrez dans la salle.' } };
     const partie = creerPartie(etatInitialDuJeu(), ENTREES);
     try {
-      expect(lignesDuJournal(partie.lancer({ party: [heroDuDuel()], scene, projet: null }))).toEqual(['Vous entrez dans la salle.']);
-      expect(lignesDuJournal(partie.lancer({ party: [heroDuDuel()], scene, projet: null })), 'la seconde entrée n’a rendu aucune ligne').toEqual(['Vous entrez dans la salle.']);
+      expect(lignesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null }))).toEqual(['Vous entrez dans la salle.']);
+      expect(lignesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null })), 'la seconde entrée n’a rendu aucune ligne').toEqual(['Vous entrez dans la salle.']);
     } finally {
       partie.fermer();
     }
   });
 
   it('un journal plein d’une ligne rend cette ligne, écrite de nouveau par l’appel', () => {
-    // Hors scène, la fouille se refuse au journal (`refuserGeste`) : une ligne connue, que le journal porte déjà 41 fois.
-    const fouille: Intention = { type: 'fouillerLaPiece', args: [] };
-    const vierge = creerPartie(etatInitialDuJeu(), ENTREES);
-    const [refus] = lignesDuJournal(vierge.envoyer(fouille));
-    vierge.fermer();
-    expect(refus, 'la fouille hors scène ne s’est pas refusée au journal').toBeTruthy();
-    const partie = creerPartie({ ...etatInitialDuJeu(), journal: Array.from({ length: 41 }, () => ligneDeTexte(refus)) }, ENTREES);
+    const entree = 'Vous entrez dans la salle.';
+    const scene = { ...testScene(), startMessage: { texte: entree } };
+    const partie = creerPartie({ ...etatInitialDuJeu(), journal: Array.from({ length: 41 }, () => ligneDeTexte(entree)) }, ENTREES);
     try {
-      expect(lignesDuJournal(partie.envoyer(fouille))).toEqual([refus]);
-      expect(lignesDuJournal(partie.envoyer(fouille))).toEqual([refus]);
+      expect(lignesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null }))).toEqual([entree]);
+      expect(lignesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null }))).toEqual([entree]);
     } finally {
       partie.fermer();
     }
@@ -403,7 +398,6 @@ describe('creerPartie — le `set` du propriétaire', () => {
 
 /** L'instantané que l'hôte diffuse, copié comme le réseau le porte. */
 const instantane = (hote: Partie): Record<string, unknown> => JSON.parse(JSON.stringify(instantaneDeLaCoop(hote.etat()))) as Record<string, unknown>;
-const textes = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 const deCombat = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'combat' ? [l.evenement] : []));
 const etatsGagnesDe = ({ evenements }: ResultatDeLAppel) => evenements.filter((e) => e.type === 'marqueGagnee' && e.marque.kind === 'etat');
 
@@ -457,9 +451,9 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
       diffuser();
     });
     invite((partie) => {
-      expect(textes(partie.recevoir(zero))).toEqual([]);
-      expect(textes(partie.recevoir(deux))).toEqual(['Première.', 'Seconde.']);
-      expect(textes(partie.recevoir(deux)), 'le même instantané redit le journal').toEqual([]);
+      expect(lignesDeLAppel(partie.recevoir(zero))).toEqual([]);
+      expect(lignesDeLAppel(partie.recevoir(deux))).toEqual(['Première.', 'Seconde.']);
+      expect(lignesDeLAppel(partie.recevoir(deux)), 'le même instantané redit le journal').toEqual([]);
     });
   });
 
@@ -469,14 +463,13 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
       hote.etat().ecrireAuJournal([ligneDeTexte('Une.'), ligneDeTexte('Deux.')]);
       diffuser();
     });
-    const verbeDHote = Object.entries(CLASSE_DES_ACTIONS_DU_NOYAU).find(([, classe]) => classe === 'hôte')![0];
-    const refusDHoteChezLInvite = (partie: Partie) => expect(textes(partie.envoyer({ type: verbeDHote, args: [] } as unknown as Intention)), 'témoin : le refus s’écrit chez l’invité').toEqual([t('coop.hoteSeul')]);
+    const ligneDeLInvite = (partie: Partie) => partie.etat().ecrireAuJournal(ligneDeTexte('Une ligne de l’invité.'));
     invite((partie) => {
       partie.recevoir(zero);
-      refusDHoteChezLInvite(partie);
-      expect(textes(partie.recevoir(deux))).toEqual(['Une.', 'Deux.']);
-      refusDHoteChezLInvite(partie);
-      expect(textes(partie.recevoir(deux))).toEqual([]);
+      ligneDeLInvite(partie);
+      expect(lignesDeLAppel(partie.recevoir(deux))).toEqual(['Une ligne de l’invité.', 'Une.', 'Deux.']);
+      ligneDeLInvite(partie);
+      expect(lignesDeLAppel(partie.recevoir(deux))).toEqual(['Une ligne de l’invité.']);
     });
   });
 
@@ -491,8 +484,8 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     });
     invite((partie) => {
       partie.recevoir(zero);
-      expect(textes(partie.recevoir(uneAUne))).toEqual(lignes.slice(-41));
-      expect(textes(partie.recevoir(enUnAppel))).toEqual(lignes);
+      expect(lignesDeLAppel(partie.recevoir(uneAUne))).toEqual(lignes.slice(-41));
+      expect(lignesDeLAppel(partie.recevoir(enUnAppel))).toEqual(lignes);
     });
   });
 
@@ -512,8 +505,8 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
         partie.recevoir(avancee);
         const recu = partie.recevoir(relancee);
         expect(recu.neuve, 'témoin : l’instantané relancé n’est pas `neuve`').toBe(true);
-        expect(textes(recu)).toEqual(scene.startMessage ? [texte] : []);
-        expect(textes(partie.relever())).toEqual([]);
+        expect(lignesDeLAppel(recu)).toEqual(scene.startMessage ? [texte] : []);
+        expect(lignesDeLAppel(partie.relever())).toEqual([]);
       });
     }
   });
@@ -630,7 +623,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
         desabonnerDuBus();
       }
       const releve = partie.relever();
-      expect(textes(releve)).toEqual(['Hors appel.', 'Hors appel, encore.']);
+      expect(lignesDeLAppel(releve)).toEqual(['Hors appel.', 'Hors appel, encore.']);
       expect(emis(releve), 'l’appel levé a laissé ce qu’il avait émis, ou jeté ce qui l’attendait').toEqual(['scene_dirty']);
       const vide = partie.relever();
       expect([...vide.journal, ...vide.evenements]).toEqual([]);

@@ -66,7 +66,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     const journal = banc.getState().journal.length;
     pratiquer(banc.getState, hero().id, 'penitence');
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(journal)).toEqual([t('choix.refus.valeur')]);
+    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.texte]).toEqual([[], t('choix.refus.valeur')]);
   });
 
   it('Pénitence — succès : −1 Péché (−2 dès +4 DR), Activité consommée, note VERBATIM à l’écran', () => {
@@ -199,7 +199,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     const h = hero();
     banc.getState().deposerALaBanque(h.id, 'mecenat', 100); // < 5 CO → refus
     expect(banc.getState().bank).toHaveLength(0);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/mise minimale/);
+    expect(banc.getState().refus?.texte).toMatch(/mise minimale/);
     const stake = 5 * PA_PER_CO;
     banc.getState().deposerALaBanque(h.id, 'mecenat', stake);
     expect(banc.getState().bank).toEqual([{ uid: expect.any(String), heroId: h.id, kind: 'mecenat', brass: stake, rate: 0 }]);

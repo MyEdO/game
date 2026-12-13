@@ -29,7 +29,7 @@ export const MAINS_NUES_DE_TEST = {
   id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
   availability: null, qualities: [], price: null, source: { book: 'livre-de-base', page: 1 }, unarmed: true,
   damage: { plusBF: true, flat: 0 },
-} as const;
+} satisfies NonNullable<LivreDeTest['trappings.json']>[number];
 
 /** AA 07 : le supplément des catalogues privés qui choisissent sa variante de blessures (#6164). */
 export const AUX_ARMES_DE_TEST = {

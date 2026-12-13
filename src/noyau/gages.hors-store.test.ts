@@ -19,16 +19,15 @@ import { ecrireActeur } from './monde/combatants';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { bourseOf } from '../engine/bourse';
-import { formatMoney, fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
+import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { faitsDe } from '../engine/faits';
 import { composerLeJeu } from '../hote/catalogue';
 import { testScene } from '../scenes/test-fixture';
-import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
 import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
+import { humanizeRefus } from './codex/humanize';
 
 const RICHE = 100_000;
 
@@ -74,7 +73,7 @@ describe('l’embauche à gages', () => {
     const cout = gagesHebdo(carriereDeLEngagement(engage('m')));
     banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true });
     expect(placeDuHeros(banc.getState(), 'm')).toBeUndefined();
-    expect(texteDe(dernier(banc.getState().journal)!)).toBe(t('bourse.montantRefuse', { cost: formatMoney(cout) }));
+    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: cout }));
   });
 
   it('payée d’avance par les autres membres, jamais par le salarié', () => {
@@ -125,8 +124,8 @@ describe('le passage à gages d’un candidat (`changerDeCompagnie`, MyEdO/game#
 
   it('refusé quand les bourses de la Bande ne couvrent pas la semaine : la raison dite, personne ne bouge', () => {
     const { annonce, s, avant, candidats } = transfert({ aGages: true }, true);
-    const refus = t('bourse.montantRefuse', { cost: formatMoney(fromBrass(avant.semaine)) });
-    expect(texteDe(dernier(s.journal)!), 'le refus dit').toBe(refus);
+    const refus = humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(avant.semaine) });
+    expect(s.refus?.texte, 'le refus dit').toBe(refus);
     expect(annonce, 'le refus annoncé est celui que rend le verbe').toBe(refus);
     expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: candidats });
     expect(bourseDans(s, 'b1') + bourseDans(s, 'b2')).toBe(avant.bande);
