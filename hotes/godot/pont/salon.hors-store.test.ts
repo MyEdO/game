@@ -12,6 +12,7 @@ import { PROTOCOL_VERSION, parseMessage, serializeMessage } from '../../../src/h
 import { buildDeLaCoop, type LigneDuJournal } from '../../../src/noyau/index';
 import type { ZonesDuSalon } from '../../../src/hote/salon';
 import type { Bouton } from '../../../src/hote/elements';
+import { redigerLEntree } from '../../../src/hote/journal';
 import { t } from '../../../src/i18n';
 
 type Appel = ReturnType<typeof table>['appel'];
@@ -61,7 +62,7 @@ const valeur = (z: ZonesDuSalon, id: string): Bouton => {
   if (!v) throw new Error(`aucune valeur ${id}`);
   return v;
 };
-const textesDuJournal = (journal: LigneDuJournal[]) => journal.flatMap((l) => (l.de === 'journal' && l.entree.sorte === 'ligne' ? [l.entree.texte] : []));
+const textesDuJournal = (journal: LigneDuJournal[]) => journal.flatMap((l) => (l.de === 'journal' ? [redigerLEntree(l.entree)] : []));
 const RIEN = { ok: true, rien: true };
 
 /** Un pont dont la partie ouverte héberge la room `ABC234`, l'ouverture déjà dite. */
