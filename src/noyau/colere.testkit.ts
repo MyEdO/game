@@ -7,6 +7,18 @@ import { setDesFixes } from '../engine/fixedDie';
 import { drFixe } from '../engine/tests.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import type { Banc } from './banc.testkit';
+import { applyOps } from '../engine/ops';
+import type { Id } from '../data/schemas/grammaire/ref';
+import { avecLaBenediction } from '../engine/croissances';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { desEnSuite } from '../engine/dice.testkit';
+
+/** Le séjour au Monument de la Bénédiction `spellId` sous la divinité `dieu` posé sur `c` : son op `sortOuvert` nommée
+ *  par l'établissement (`avecLaBenediction`), appliquée. Lustria 86 l.82 ; #6733 */
+export function ouvrirAuMonument(banc: Banc, c: Combatant, spellId: Id<'spell'>, dieu: Id<'god'>): void {
+  const sejour = avecLaBenediction([{ op: 'sortOuvert', mod: 20, pourLaProchaineAventure: 'pendant' }], spellId, dieu);
+  applyOps(c, sejour, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([]), catalogue: banc.getState().catalogue, label: 'Monument' });
+}
 
 /** La Bénédiction `spellId` priée par `caster` (`peche` Points de Péché) sur `cible`, Test à 41 réussi : son dé des
  *  unités (1) n'excède pas le Péché, la Colère se tire ; son dé naturel tombe à `deDeTable` (rangée `deDeTable` +

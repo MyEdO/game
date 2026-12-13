@@ -3034,7 +3034,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: (cat) => ({ type: 'batir', sortes: [sorteSemee(cat) ?? ''] }),
     // `sortes` : la composition de l'interlude choisit la sorte et juge son refus (`refusDeLaComposition`).
     refusDOuverture: (e, s) => (e.sorte ? refusDeBatir(s, e.sorte.id) : null),
-    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id, e.benediction?.id, e.entreprise)) env.get().ecrireAuJournal(entree); },
+    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id, { ...(e.benediction ? { benediction: e.benediction } : {}), ...(e.dieu ? { dieu: e.dieu } : {}) }, e.entreprise)) env.get().ecrireAuJournal(entree); },
   },
   recolter: {
     group: 'Récompenses', label: libelleEffet('recolter'), icon: 'magie/composante',

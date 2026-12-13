@@ -45,7 +45,7 @@ import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  activiteDuVerbe, brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon,
+  activiteDuVerbe, brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -271,10 +271,17 @@ const BATIMENT: CibleDeLaComposition<string> = {
   lue: (d) => sortesABatir(d).length > 0, liste: (_h, def) => sortesABatir(def), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('lieuxServices', id, cat), id, 'structure à bâtir').label,
 };
-/** Les Bénédictions que choisit la structure bâtie qui la lit (`benedictionsABatir`). Lustria 86 l.82 */
+/** Les divinités que choisit la structure bâtie qui lit la Bénédiction (`divinitesABatir`). #6733 */
+const DIEU: CibleDeLaComposition<string> = {
+  lue: (d) => sortesABatir(d).length > 0,
+  liste: (_h, _activite, _s, c, cat) => (c.batiment !== undefined && litLaBenediction(c.batiment, cat) ? divinitesABatir(cat) : []),
+  valeur: (id) => id, libelle: (id, cat) => garanti(entreeDe('gods', id, cat), id, 'divinité').label,
+};
+/** Les Bénédictions de sa divinité que choisit la structure bâtie qui la lit (`benedictionsABatir`). Lustria 86 l.82 ;
+ *  #6733 */
 const BENEDICTION: CibleDeLaComposition<string> = {
   lue: (d) => sortesABatir(d).length > 0,
-  liste: (_h, _activite, _s, c, cat) => (c.batiment !== undefined && litLaBenediction(c.batiment, cat) ? benedictionsABatir(cat) : []),
+  liste: (_h, _activite, _s, c, cat) => (c.batiment !== undefined && litLaBenediction(c.batiment, cat) ? benedictionsABatir(cat, c.dieu) : []),
   valeur: (id) => id, libelle: (id, cat) => garanti(entreeDe('spells', id, cat), id, 'Bénédiction').label,
 };
 /** Les établissements dont l'Activité vise la Bénédiction (`etablissementsBenis`). Lustria 88 l.27 */
@@ -582,6 +589,8 @@ export const OUVERTS_DU_CHOIX = {
     }),
     // Lustria 88 l.39-41
     batiment: reglage('interlude', 'batiment', valeursDeLaCible('batiment', BATIMENT), (s, pid, cat) => composee(s, pid, BATIMENT.lue, cat)?.c.batiment ?? null),
+    // #6733
+    dieu: reglage('interlude', 'dieu', valeursDeLaCible('dieu', DIEU), (s, pid, cat) => composee(s, pid, DIEU.lue, cat)?.c.dieu ?? null),
     // Lustria 86 l.82
     benediction: reglage('interlude', 'benediction', valeursDeLaCible('benediction', BENEDICTION), (s, pid, cat) => composee(s, pid, BENEDICTION.lue, cat)?.c.benediction ?? null),
     // Lustria 88 l.27

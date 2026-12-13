@@ -117,10 +117,10 @@ export const litLaBenediction = (sorte: string, cat: Catalogue): boolean =>
   (entreeDe('lieuxServices', sorte, cat)?.niveaux ?? []).some((n) => (n.apporte?.auSejour?.ops ?? []).some(laisseLaBenediction));
 
 /** Les ops `ops` où la Bénédiction `benediction` (id de sort) d'un établissement nomme le sort qu'elles lui laissent
- *  (`laisseLaBenediction`). Lustria 86 l.82 ; Lustria 88 l.27 */
-export function avecLaBenediction<O extends GameOp>(ops: readonly O[], benediction: Id<'spell'>): O[] {
+ *  (`laisseLaBenediction`), le sort ouvert prié sous sa divinité `dieu`. Lustria 86 l.82 ; Lustria 88 l.27 ; #6733 */
+export function avecLaBenediction<O extends GameOp>(ops: readonly O[], benediction: Id<'spell'>, dieu: Id<'god'> | undefined): O[] {
   return ops.map((o): O => {
-    if (o.op === 'sortOuvert' && !o.spell) return { ...o, spell: { id: benediction } };
+    if (o.op === 'sortOuvert' && !o.spell) return { ...o, spell: { id: benediction }, ...(dieu === undefined ? {} : { dieu: { id: dieu } }) };
     if (o.op !== 'grantReverseToken' || !o.deLaBenediction) return o;
     const { deLaBenediction: _, ...jeton } = o;
     return { ...jeton, sort: { id: benediction } } as O;

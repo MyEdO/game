@@ -13,7 +13,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { groupeDeScenario, herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { prierSousLaColere } from './colere.testkit';
+import { ouvrirAuMonument, prierSousLaColere } from './colere.testkit';
 import { resetDesFixes } from '../engine/fixedDie';
 import type { EntreeDuJournal } from '../engine/journal';
 import { miscastRowSource, miscastTableId } from '../engine/miscast';
@@ -107,6 +107,17 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
     const avant = valeurs(p, skills);
     subirLaColere(p, 3, 26, desEnSuite([0, 7]));
     expect(valeurs(p, skills)).toEqual(avant.map((v, i) => (i === 0 ? v - 10 : v)));
+  });
+
+  it('la Bénédiction du Monument priée sans culte : 26-30 frappe les Compétences de la divinité du Monument (Lustria 86 l.82 ; #6733)', () => {
+    const [soldat] = groupeDeScenario(idsDeTest, 'soldat');
+    soldat.wounds.current = soldat.wounds.max - 5;
+    const skills = entreeDe('gods', 'shallya', banc.getState().catalogue)!.associatedSkills!;
+    const avant = valeurs(soldat, skills);
+    ouvrirAuMonument(banc, soldat, GUERISON, 'shallya');
+    const journal = prierSousLaColere(banc, soldat, soldat, GUERISON, { peche: 1, deDeTable: 16 }); // 16 + 10 × 1 = 26
+    expect(rangeeTiree(journal)).toBe('colere-vous-ne-comprenez-pas-ma-volonte');
+    expect(valeurs(heros(soldat.id), skills)).toEqual(avant.map((v) => v - 10));
   });
 
   /** MUTATION : retirer le `case 'deitySkillMod'` d'`opSansObjet` (`engine/ops.ts`) — `applyOps` tait la rangée. */

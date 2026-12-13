@@ -881,9 +881,9 @@ export interface ActiveEffect {
    *  (engine/skills). Lustria 86 l.82 */
   competenceDeBase?: string;
   /** Sort (id) que le porteur lance sans le Talent de sa famille (op `sortOuvert`), lu par `sortsDisponibles` et
-   *  `prayerTalentMissing` ; `mod` à ses Tests de lancement s'il le connaît hors de cet effet (`castPenaltyMod`).
-   *  Lustria 86 l.82 */
-  sortOuvert?: { spell: string; mod?: number };
+   *  `prayerTalentMissing` ; `mod` à ses Tests de lancement s'il le connaît hors de cet effet (`castPenaltyMod`) ; `dieu`,
+   *  la divinité sous laquelle il le prie (`diviniteDeLaPriere`). Lustria 86 l.82 ; #6733 */
+  sortOuvert?: { spell: string; mod?: number; dieu?: string };
   /** État (id) dont une dépense de Détermination retire tous les pions (op `retraitParDetermination`), lu par
    *  `retireEtatParDetermination` (noyau/combatSlice). Lustria 86 l.90 */
   retraitParDetermination?: string;
