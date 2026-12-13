@@ -1033,7 +1033,7 @@ describe('Boucle de jeu (store)', () => {
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    poserLElan(H, 2);
+    poserLElan(H, 3);
     poserLElan(E, 0);
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
@@ -1048,6 +1048,33 @@ describe('Boucle de jeu (store)', () => {
     expect(st.battle!.acted).toBe(false); // « Sacrifier » NE consomme PAS l'Action
     expect(st.battle!.action).toBeNull(); expect(st.battle!.reachable.size).toBeGreaterThan(0); // mouvement libre rouvert (budget posé)
     expect(st.pendingDisengage).toBeNull();
+    expect(st.battle!.log[st.battle!.log.length - 1]).toMatchObject({
+      kind: 'fuite', entite: { kind: 'action', id: 'desengagement' },
+      entree: { sorte: 'fait', fait: { genre: 'avantage', cible: H.id, valeur: -3, total: 0 }, source: { entite: { kind: 'action', id: 'desengagement' } } },
+    });
+  });
+
+  it('Désengagement A, Impitoyable qui garde tout son Avantage : le geste seul au journal (LDB 10 l.591)', () => {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
+    hero.talents = [...hero.talents, { talentId: 'impitoyable', times: 1 }];
+    banc.setState({ party: [hero] });
+    banc.getState().ensemencerLeTirage(3);
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().lancerLeCombat('enc-mutants');
+    banc.getState().fenetreValider('debutDuRound');
+    const st = banc.getState();
+    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
+    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    H.engagedWith = [E.id];
+    E.engagedWith = [H.id];
+    poserLElan(H, 1);
+    poserLElan(E, 0);
+    banc.setState({ battle: { ...st.battle!, turn: st.battle!.order.indexOf(H.id), action: null, movementUsed: 0, movedPreAction: false, acted: false } });
+    banc.getState().rompreLEngagement();
+    banc.getState().jetRegler('desengagement', 'sacrifier', true);
+    const b = banc.getState().battle!;
+    expect(b.combatants.find((c) => c.id === H.id)!.advantage).toBe(1);
+    expect(b.log[b.log.length - 1]).toMatchObject({ kind: 'fuite', entite: { kind: 'action', id: 'desengagement' }, entree: { sorte: 'donnee' } });
   });
 
   it('Désengagement B échec : l’adversaire gagne +1 Avantage, fuite impossible, Action consommée (LDB 15 l.49)', () => {

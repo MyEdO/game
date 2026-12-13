@@ -85,6 +85,7 @@ import {
   nomDeSource,
   type Applique,
   type FaitApplique,
+  type FaitDAvantage,
   type FaitDEtat,
   type FaitDObjet,
   type IssueDObjet,
@@ -194,7 +195,6 @@ import { areGrappling, cleDeLaPriseResolue, clearGrapple, grappleEnvMod, voieDEm
 import {
   elanDe,
   faitDElan,
-  libelleDElan,
   fragmentDuGain,
   perdreLElan,
   poserLElan,
@@ -216,6 +216,7 @@ import {
   remettreLesAttaquesAchetees,
   roundEndAdvantageTransfer,
   coupDApresLElan,
+  faitsDuRenversement,
 } from './combat/advantagePool';
 import { sizeGap } from '../engine/size';
 import { dir8Schema, type ModeDeTouche } from '../data/schemas/grammaire/valeurs';
@@ -744,7 +745,7 @@ import {
   isFrenzied,
   clearPsychOf,
   targetedTriggers,
-  supersededLines,
+  psychologiesEclipsees,
   psychResolution,
   psychBranchFlow,
   cibleLabel,
@@ -2126,10 +2127,11 @@ export function disengageOutcome(winner: VainqueurOppose): IssueOpposee {
 /** Lève l'Engagement de `mover` par le sacrifice de l'Avantage, dépensé par `campSpend` : la réserve du camp en mode
  *  « Avantage de groupe » (AA 11 l.37 ; AA 13 l.74), sinon l'Avantage ramené à 0, ou gardé par Impitoyable (LDB 10 l.591).
  *  LDB 15 l.47 ; CRB 035 l.47 */
-export function sacrifierLAvantagePourPartir(get: Get, mover: Combatant): void {
+export function sacrifierLAvantagePourPartir(get: Get, mover: Combatant): FaitDAvantage | null {
   const foes = adversairesEngages({ active: mover, battle: get().battle! });
-  campSpend(get, mover, groupAdvantage(get().catalogue) ? retreatAdvantageCost(mover, get().catalogue) : Math.max(0, elanDe(mover) - keptAdvantageOnDisengage(mover, get().catalogue)));
+  const fait = campSpend(get, mover, groupAdvantage(get().catalogue) ? retreatAdvantageCost(mover, get().catalogue) : Math.max(0, elanDe(mover) - keptAdvantageOnDisengage(mover, get().catalogue)));
   for (const f of foes) desengagerLeCouple(get().battle!, mover, f);
+  return fait;
 }
 
 /** Lance le Désengagement d'un combattant Engagé (LDB 15 l.43-49) : départ libre (LDB 85 l.253,
@@ -4046,7 +4048,7 @@ function appliquerLaTouche(
   // l'entend à l'application (`spendableAdvantage` reste l'unique source des deux verdicts).
   const touche = avantageDuCoup('touche', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), !!deferAttackerAdvantage, get().catalogue);
   appliquerLAvantage(get, touche.faits, [attacker, target]);
-  if (touche.renversement) critLog.push(ligneDeTexte(libelleDElan('renversement', { name: nomDe(attacker) }, get().catalogue)));
+  critLog.push(...faitsDuRenversement(touche, [attacker, target]));
   if (touche.aGagne) attacker.gainedAdvThisRound = true;
   // LDB 14 l.159 — pose APRÈS `engage`.
   if (res.sansPrise === 'empoignade') {
@@ -4131,7 +4133,7 @@ function appliquerLaTouche(
   }
   const apres = avantageDuCoup('apresCoup', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), !!deferAttackerAdvantage, get().catalogue);
   appliquerLAvantage(get, apres.faits, [attacker, target]);
-  if (apres.renversement) critLog.push(ligneDeTexte(libelleDElan('renversement', { name: nomDe(target) }, cat)));
+  critLog.push(...faitsDuRenversement(apres, [attacker, target]));
   if (apres.aGagne) target.gainedAdvThisRound = true;
   const kind = weapon.type === 'distance' ? 'distance' : 'melee';
   const defense = weapon.type === 'distance' ? 'aucune' : bestDefenseMode(target, cat);
@@ -10551,7 +10553,7 @@ function enregistrerLesPeursNeuves(get: Get, c: Combatant): EntreeDuJournal[] {
   if (!neuves.length) return [];
   return [
     ...neuves.flatMap((n) => applyOps(c, [opPsy.pose(PSY.peur, { indice: n.indice, sourceId: n.id, calmeDR: 0 })], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: { kind: 'psychologie', id: PSY.peur }, label: n.label, catalogue: get().catalogue })),
-    ...supersededLines(c).map((l) => ligneDeTexte(l)),
+    ...psychologiesEclipsees(c, get().catalogue),
   ];
 }
 
@@ -10753,7 +10755,7 @@ function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp: Combat
     ? [{ sorte: 'peur', porteur: nomDe(hero), source: cp.sourceName, cumul: pas.calmeDR, indice: cp.indice }]
     : [];
   // Immunités croisées (LDB 21) : Animosité/Préjugé cèdent dès qu'on tombe sous un effet psy dominant.
-  return [...applique, ...progres, ...[...(phobie ? [phobie] : []), ...supersededLines(hero)].map((x) => ligneDeTexte(x))];
+  return [...applique, ...progres, ...(phobie ? [ligneDeTexte(phobie)] : []), ...psychologiesEclipsees(hero, get().catalogue)];
 }
 
 // === TRACE DE DÉCISION IA (DEV uniquement) ==================================================
@@ -11330,9 +11332,9 @@ export const TABLES = {
       const battle = garanti(get().battle, step.id, 'combat du Battement');
       const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant du Battement');
       const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire du Battement');
-      const ligne = resolveBattement(get, attaquant, foe, step.result);
+      const issue = resolveBattement(get, attaquant, foe, step.result);
       set(touchActors(get()));
-      return { applique: [ligne, ...payerLesActions(get, set, [attaquant.id, ...participantsDuJet(step)], step.meta?.source)] };
+      return { applique: [...issue, ...payerLesActions(get, set, [attaquant.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
     // Réussi, l'attaque déclarée sur la cible bénie reprend par son clic, au siège de l'attaquant, la garde franchie
     // (`wardCleared`), une fois l'étape close (`chainStep`) ; raté, rien n'est consommé. LDB 41 l.142

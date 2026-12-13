@@ -1,9 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { fearSourceFor, psychImmuneToFrom, suppressSupersededPsych, sourceCombattant } from './psychology';
+import { fearSourceFor, psychImmuneToFrom, psychologiesEclipsees, sourceCombattant } from './psychology';
+import { faitsDe } from './faits';
 import type { Combatant } from './types';
 import { ciblePsy } from './psych/ciblage';
 
-const C = (o: Partial<Combatant>): Combatant => o as unknown as Combatant;
+const C = (o: Partial<Combatant>): Combatant => ({ id: 'c', label: 'C', kind: 'heros', ...o }) as unknown as Combatant;
+
+/** Les ids des afflictions de `c` qu'éclipse un effet dominant (`psychologiesEclipsees`). */
+const eclipsees = (c: Combatant): string[] => faitsDe(psychologiesEclipsees(c)).flatMap((f) => (f.genre === 'psychologie' ? [f.id] : []));
 
 /** Immunités psychologiques croisées (LDB 21), pilotées par psychology.json (`immuneToFromTarget`,
  *  `endedByOtherPsych`) — aucune entité nommée dans le moteur. */
@@ -31,13 +35,23 @@ describe('Immunités psychologiques croisées (LDB 21) — data-driven', () => {
       { type: 'animosite', cible: ciblePsy.groupe('nain'), active: true },
       { type: 'peur', sourceId: 'x', indice: 2, calmeDR: 0 } as never, // active : DR cumulé < Indice
     ] });
-    expect(suppressSupersededPsych(c)).toEqual(['animosite']);
+    expect(eclipsees(c)).toEqual(['animosite']);
     expect(c.psychState!.find((p) => p.type === 'animosite')!.active).toBe(false);
+  });
+
+  it('l’Animosité éclipsée par la Peur sort par son fait, à la source de la Peur dominante (LDB 21 l.21)', () => {
+    const c = C({ psychState: [
+      { type: 'animosite', cible: ciblePsy.groupe('nain'), active: true },
+      { type: 'peur', sourceId: 'x', indice: 2, calmeDR: 0 } as never,
+    ] });
+    expect(psychologiesEclipsees(c)).toMatchObject([
+      { sorte: 'fait', fait: { genre: 'psychologie', cible: 'c', id: 'animosite', valeur: -1 }, source: { entite: { kind: 'psychologie', id: 'peur' } } },
+    ]);
   });
 
   it('Animosité SEULE (aucun effet dominant) n’est pas annulée', () => {
     const c = C({ psychState: [{ type: 'animosite', cible: ciblePsy.groupe('nain'), active: true }] });
-    expect(suppressSupersededPsych(c)).toEqual([]);
+    expect(eclipsees(c)).toEqual([]);
     expect(c.psychState![0].active).toBe(true);
   });
 
@@ -46,7 +60,7 @@ describe('Immunités psychologiques croisées (LDB 21) — data-driven', () => {
       { type: 'animosite', cible: ciblePsy.groupe('nain'), active: true },
       { type: 'prejuge', cible: ciblePsy.groupe('elfe'), active: true },
     ] });
-    expect(suppressSupersededPsych(c)).toEqual([]);
+    expect(eclipsees(c)).toEqual([]);
   });
 
   it('une Peur SURMONTÉE n’annule pas l’Animosité, quel que soit son cumul (LDB 21 l.25)', () => {
@@ -54,7 +68,7 @@ describe('Immunités psychologiques croisées (LDB 21) — data-driven', () => {
       { type: 'animosite', cible: ciblePsy.groupe('nain'), active: true },
       { type: 'peur', sourceId: 'x', indice: 2, calmeDR: 0, surmontee: true } as never,
     ] });
-    expect(suppressSupersededPsych(c)).toEqual([]);
+    expect(eclipsees(c)).toEqual([]);
   });
 
   it('une Peur 0 non encore testée est un effet dominant : on y est sujet jusqu’au Test (LDB 21 l.25)', () => {
@@ -62,6 +76,6 @@ describe('Immunités psychologiques croisées (LDB 21) — data-driven', () => {
       { type: 'animosite', cible: ciblePsy.groupe('nain'), active: true },
       { type: 'peur', sourceId: 'x', indice: 0, calmeDR: 0 } as never,
     ] });
-    expect(suppressSupersededPsych(c)).toEqual(['animosite']);
+    expect(eclipsees(c)).toEqual(['animosite']);
   });
 });

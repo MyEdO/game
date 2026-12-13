@@ -2765,7 +2765,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const { battle, scene, pendingDisengage: pd } = get();
         if (!battle || !scene || !pd) return;
         const mover = garanti(inBattleId(battle, pd.moverId), pd.moverId, 'désengagé');
-        sacrifierLAvantagePourPartir(get, mover); // LDB 15 l.47
+        const sacrifice = sacrifierLAvantagePourPartir(get, mover); // LDB 15 l.47
         // L'hôte `desengagement` se clôt par la sortie d'hôte (#4255) : l'issue est sa suite.
         sortirDeLHote(get, set, { pendingDisengage: null }, () => {
           const b = get().battle!;
@@ -2775,7 +2775,9 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
               ...b,
               action: null, // LDB 15 l.47
               reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue),
-              log: [...b.log, evDAction('fuite', 'desengagement', ligneDeTexte(libelleDElan('sacrifice', { name: nomDe(mover) }, get().catalogue)), mover.id)],
+              log: [...b.log, sacrifice
+                ? evDAction('fuite', 'desengagement', entreeDeFait(mover, sacrifice, { entite: { kind: 'action', id: 'desengagement' } }), mover.id)
+                : evDuGeste('fuite', 'desengagement', { id: mover.id, nom: nomDe(mover) })],
             },
           });
           bus.emit(EVT.SCENE_DIRTY);

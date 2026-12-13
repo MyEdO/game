@@ -9,7 +9,6 @@ import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, t
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
-import { t } from '../i18n';
 import { RNG } from './dice';
 import { rollTest, extendedTestStep, jetPose, type JetPose } from './tests';
 import { bonus, effectiveChar } from './characteristics';
@@ -35,7 +34,7 @@ import { traitsConferes, varierLaReserve } from './talentEffects';
 import { parsePsychTraits, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
-import type { Applique, FaitDeReserve } from './faits';
+import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 
 export { PSY } from './psych/registry';
 
@@ -362,25 +361,20 @@ export function targetCausedTrigger(self: Combatant, visible: readonly SourceEnV
   return null;
 }
 
-/** RAW LDB 21 : les Traits CIBLÉS `endedByOtherPsych` (Animosité, Préjugé) cessent dès que leur porteur
- *  tombe sous un AUTRE effet psychologique DOMINANT actif (Peur/Terreur/Haine — soit toute affliction
- *  active qui n'est PAS elle-même `endedByOtherPsych`). Mute `psychState` (désactive), renvoie les types
- *  désactivés (narration). Data-driven, générique : aucune entité nommée. */
-export function suppressSupersededPsych(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
-  const dominant = (c.psychState ?? []).filter((o) => isAfflictionActive(o, cat) && !entreeDe('psychologies', o.type, cat)?.endedByOtherPsych);
-  const out: string[] = [];
+/** Les afflictions `endedByOtherPsych` (Animosité, Préjugé) de `c` qu'éclipse une autre affliction active DOMINANTE (qui
+ *  n'est pas elle-même `endedByOtherPsych`) : désactivées, chacune rendue par son fait de sortie, à la source de la
+ *  dominante. MUTE `psychState`. LDB 21 l.21 */
+export function psychologiesEclipsees(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
+  const dominantes = (c.psychState ?? []).filter((o) => isAfflictionActive(o, cat) && !entreeDe('psychologies', o.type, cat)?.endedByOtherPsych);
+  const out: Applique = [];
   for (const p of c.psychState ?? []) {
     if (p.active !== true || !entreeDe('psychologies', p.type, cat)?.endedByOtherPsych) continue;
-    if (dominant.some((o) => o !== p)) { p.active = false; out.push(p.type); }
+    const dominante = dominantes.find((o) => o !== p);
+    if (!dominante) continue;
+    p.active = false;
+    out.push(entreeDeFait(c, { genre: 'psychologie', cible: c.id, camp: campOf(c), id: p.type, valeur: -1 }, { entite: { kind: 'psychologie', id: dominante.type } }));
   }
   return out;
-}
-
-/** Les afflictions ÉCLIPSÉES par un effet dominant, SUPPRIMÉES puis NOMMÉES (`LDB 21 l.21`) — SOURCE
- *  UNIQUE de la queue partagée par les deux résolutions de Test psy (combat et rencontre) : elles
- *  suppriment et journalisent d'un seul geste au lieu de recomposer la même phrase chacune. */
-export function supersededLines(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return suppressSupersededPsych(c, cat).map((tp) => t('turn.psychSuperseded', { name: nomDe(c), psych: refLabel('psychologies', { id: tp }, undefined, cat) }));
 }
 
 /** `self` porte-t-il « Sans Peur » (possédé, ou accordé sans spécialisation) contre la source `s` qu'il

@@ -60,23 +60,33 @@ describe('Battement (LDB 10 l.103 / AA 13 l.17)', () => {
     expect(battementEligible(a, bigger)).toBe(false); // Taille supérieure
   });
 
-  it('mode groupe : un Battement réussi RETIRE de la RÉSERVE adverse (−1, −2 à 6 DR)', () => {
+  const DU_BATTEMENT = { entite: { kind: 'action', id: 'battement' } };
+
+  it('mode groupe : un Battement réussi retire de la réserve adverse (−1, −2 à 6 DR), dit par la variation réelle', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h', 'heros', { engagedWith: ['e'] });
     const e = mk('e', 'ennemi');
-    const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 3 });
-    resolveBattement(get, a, e, roll(true, 2)); // 2 DR → −1
-    expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 2 });
-    resolveBattement(get, a, e, roll(true, 6)); // 6 DR → −2
+    const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 2 });
+    expect(resolveBattement(get, a, e, roll(true, 2))).toMatchObject([{ sorte: 'fait', fait: { genre: 'avantage', cible: 'e', valeur: -1, total: 1 }, source: DU_BATTEMENT }]);
+    expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 1 });
+    expect(resolveBattement(get, a, e, roll(true, 6))).toMatchObject([{ fait: { valeur: -1, total: 0 } }]); // −2 sur une réserve de 1
     expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 0 });
+    expect(resolveBattement(get, a, e, roll(true, 6))).toEqual([]); // réserve vide : aucune variation
   });
 
-  it('LDB : un Battement réussi retire 1 + DR de l’Avantage INDIVIDUEL du foe', () => {
+  it('LDB : un Battement réussi au DR 2 retire 1 + DR de l’Avantage du foe à 4', () => {
     const a = mk('h', 'heros', { engagedWith: ['e'] });
-    const e = mk('e', 'ennemi', { advantage: elanFixe(5)});
+    const e = mk('e', 'ennemi', { advantage: elanFixe(4) });
     const { get } = makeGet([a, e]);
-    resolveBattement(get, a, e, roll(true, 2)); // 1 + 2 = 3
-    expect(e.advantage).toBe(2);
+    expect(resolveBattement(get, a, e, roll(true, 2))).toMatchObject([{ sorte: 'fait', fait: { genre: 'avantage', cible: 'e', valeur: -3, total: 1 }, source: DU_BATTEMENT }]);
+    expect(e.advantage).toBe(1);
+  });
+
+  it('LDB : le retrait au-delà de l’Avantage du foe se dit par la variation réelle', () => {
+    const a = mk('h', 'heros', { engagedWith: ['e'] });
+    const e = mk('e', 'ennemi', { advantage: elanFixe(2) });
+    const { get } = makeGet([a, e]);
+    expect(resolveBattement(get, a, e, roll(true, 2))).toMatchObject([{ fait: { valeur: -2, total: 0 } }]);
   });
 
   it('un Battement RATÉ ne retire rien', () => {
@@ -84,7 +94,7 @@ describe('Battement (LDB 10 l.103 / AA 13 l.17)', () => {
     const a = mk('h', 'heros', { engagedWith: ['e'] });
     const e = mk('e', 'ennemi');
     const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 3 });
-    resolveBattement(get, a, e, roll(false, -1));
+    expect(resolveBattement(get, a, e, roll(false, -1))).toMatchObject([{ sorte: 'ligne' }]);
     expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 3 });
   });
 });

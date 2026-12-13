@@ -35,7 +35,7 @@ import {
   psychBranchOps,
   psychBranchFlow,
   type PsychStake,
-  supersededLines,
+  psychologiesEclipsees,
   isPsychImmune,
   refreshAllDefendedPsych,
   endEncounterPsych,
@@ -218,7 +218,7 @@ function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl,
   const cat = get().catalogue;
   const phobie = psychResolution(ep.kind, cat).mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, sceneFearSources(get()).find((n) => n.id === ep.sourceId)) : null;
   // Immunités croisées (LDB 21) : un effet psy dominant (Peur/Terreur) annule l'Animosité/Préjugé.
-  return [...applique, ...[...(phobie ? [phobie] : []), ...supersededLines(hero, cat)].map((x) => ligneDeTexte(x))];
+  return [...applique, ...(phobie ? [ligneDeTexte(phobie)] : []), ...psychologiesEclipsees(hero, cat)];
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

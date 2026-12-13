@@ -175,7 +175,10 @@ describe('Renversement (variante AA 13 l.92-98) — vole 1 dans la réserve adve
     const { get, battle } = makeGet([thief, victim], { allies: 1, adversaires: 2 });
     const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
-    expect(coup.renversement).toBe(true);
+    expect(coup.renversement).toMatchObject({
+      source: { kind: 'talent', id: 'renversement' },
+      faits: [{ cible: 'e1', valeur: -1, total: 1 }, { cible: 'h1', valeur: 1, total: 2 }],
+    });
     expect(battle.advantagePools).toEqual({ allies: 2, adversaires: 1 });
     expect(thief.advantage).toBe(2);
     expect(victim.advantage).toBe(1);
@@ -228,7 +231,10 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
     const { get, battle } = makeGet([thief, victim]);
     const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
-    expect(coup.renversement).toBe(true);
+    expect(coup.renversement).toMatchObject({
+      source: { kind: 'talent', id: 'renversement' },
+      faits: [{ cible: 'h1', valeur: 3, total: 4 }, { cible: 'e1', valeur: -3, total: 0 }],
+    });
     expect(victim.advantage).toBe(0);
   });
 });
