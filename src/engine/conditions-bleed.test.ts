@@ -7,7 +7,7 @@ import type { Combatant } from './types';
 import { composer, bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { aucunDe, deFixe, deMax, desDuTest } from './dice.testkit';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
+import { campDuJet } from './journal';
 import { entreeDeFait, faitsDe, type Applique } from './faits';
 import { nomDe } from './nom';
 import { campOf } from './relations';
@@ -59,10 +59,12 @@ describe('bleedDeathRoll — mort par Hémorragique (LDB 16 l.105)', () => {
     expect(bleedDeathRoll(mk(1), fixed(5), cat).died).toBe(true); // 5 ≤ 10 (1 pion)
   });
 
-  it('jet non-double > 10×pions → survit, et le jet se lit au journal', () => {
-    const r = bleedDeathRoll(mk(3), fixed(50), cat); // 50 > 30
-    expect(r.died).toBe(false);
-    expect(r.log.map((e) => texteDe(e))).toEqual(["X survit à l'hémorragie (50 > 30)."]);
+  it('le dé d’agonie se lit au journal : sous le seuil il l’emporte, au-dessus le porteur survit', () => {
+    const agonie = (c: Combatant, roll: number, reussi: boolean) => ({ sorte: 'jet', camp: campDuJet(nomDe(c), { libelle: t('cond.deDAgonie') }, { roll, target: 30 }), reussi, contexte: { id: 'hemorragie' } });
+    const sous = mk(3);
+    expect(bleedDeathRoll(sous, fixed(15), cat)).toEqual({ died: true, log: [agonie(sous, 15, true)] }); // 15 ≤ 30
+    const dessus = mk(3);
+    expect(bleedDeathRoll(dessus, fixed(50), cat)).toEqual({ died: false, log: [agonie(dessus, 50, false)] }); // 50 > 30
     expect(bleedDeathRoll(mk(1), fixed(45), cat).died).toBe(false); // 45 > 10
   });
 

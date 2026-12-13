@@ -187,7 +187,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     expect(gestes(), 'le jet et la recharge').toEqual([['e', action('rechargement')], ['e', action('rechargement')]]);
   });
 
-  it('au tour de l’IA, Distraire nomme l’action `distraire` sur son jet et sur sa conséquence (LDB 10 l.364)', () => {
+  it('au tour de l’IA, Distraire nomme l’action `distraire` sur son jet (LDB 10 l.364)', () => {
     const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
     const e = combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, weapons: arme, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never });
     const h = combattant({ id: 'h', pos: { x: 6, y: 5 }, weapons: arme, advantage: elanFixe(2) });
@@ -196,7 +196,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     runEnemyAI(g, banc.setState, 'e');
     banc.jusquA((st) => st.battle!.log.length > 0);
     banc.abandonner();
-    expect(gestes().slice(0, 2), 'le jet et la conséquence du Distraire').toEqual([['e', action('distraire')], ['e', action('distraire')]]);
+    expect(gestes(), 'le jet du Distraire, à égalité : aucune conséquence à nommer').toEqual([['e', action('distraire')]]);
   });
 
   it('la dissipation de l’IA nomme la dissipation sur son jet et sur son cumul', () => {

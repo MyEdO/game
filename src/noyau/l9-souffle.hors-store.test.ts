@@ -3,7 +3,7 @@
  * LDB 10 l.1026 ; TT 10 l.169. Les Types, sorts, manœuvres et Traits du livre sont des fixtures de même forme,
  * posées au catalogue du banc.
  */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyCast, castOvercastAxes, castSpell } from './combatFlow';
@@ -17,7 +17,11 @@ import type { CastResult } from '../engine/magic';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import type { EntreeDuJournal } from '../engine/journal';
+import { campDuJet, type EntreeDuJournal } from '../engine/journal';
+import { nomDe } from '../engine/nom';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { poserBattleRng, seedBattleRng } from './battleRng';
+import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import type { Scene } from './monde/scene';
 import { t } from '../i18n';
 
@@ -200,6 +204,36 @@ describe('Vomi bileux du Troll de bile (TT 10 l.169 ; LDB 85 l.445 ; LDB 51 l.17
     const tests = testsDeResistance();
     expect(tests).toHaveLength(1);
     expect(infecte('h')).toBe(!tests[0]);
+  });
+});
+
+describe('la défense d’une victime silencieuse se dit par l’opposition, qu’elle résiste ou non (LDB 12 l.160 ; LDB 85 l.320)', () => {
+  beforeEach(() => setCadence('rapide'));
+  afterEach(() => seedBattleRng(1));
+
+  /** Le Vomi d'un héros sur l'ennemi `t1` qui esquive au d100 1, au jet d'attaquant `atk` : le journal du combat. */
+  function vomir(atk: TestResult) {
+    const troll = combat('heros', [victime('t1', 'ennemi', 5)], { traits: [{ id: 'vomi-de-test', arg: 'flot-de-test' }] });
+    const a = attaqueDeCle(troll.traits!, 'vomi-de-test', CAT)!;
+    poserBattleRng(deDeLaPartie(desEnSuite([1], { ensuite: 50 })));
+    resolveManeuver(get, banc.setState, troll, a.def, a.indice, atk, 0, relu('t1'));
+    const [, ...suite] = get().battle!.log.map((l) => l.entree);
+    const opposition = (vainqueur: string) => ({
+      sorte: 'opposition', attaquant: campDuJet(nomDe(troll), { libelle: dataLabel(a.def.label) }, atk),
+      defenseur: expect.objectContaining({ nom: 't1', roll: 1, sujet: expect.objectContaining({ difficulte: 'intermediaire' }) }), vainqueur,
+    });
+    return { suite, opposition };
+  }
+
+  it('l’ennemi résiste : EXACTEMENT l’opposition, sans ligne', () => {
+    const { suite, opposition } = vomir({ roll: 99, target: 10, success: verdictFixe(false), sl: drFixe(-9), isDouble: false });
+    expect(suite).toEqual([opposition('defenseur')]);
+  });
+
+  it('l’attaquant l’emporte : la même opposition, puis les effets', () => {
+    const { suite, opposition } = vomir({ roll: 10, target: 70, success: verdictFixe(true), sl: drFixe(6), isDouble: false });
+    expect(suite).toEqual([opposition('attaquant')]);
+    expect(perdues('t1'), 'les Dégâts du Vomi appliqués').toBeGreaterThan(0);
   });
 });
 

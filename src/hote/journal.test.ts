@@ -18,6 +18,7 @@ import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritKey, t
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
 import { inanimateCombatant } from '../engine/inanimate';
+import { locationLabel } from '../engine/types';
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, lireCritiqueDeStructure, type CritiqueDeStructure } from '../engine/structureCritical';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -699,7 +700,9 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
   });
 });
 
-describe('le journal rédige l’op restée sans objet, raison par raison, en ton neutre', () => {
+describe('le journal rédige l’op, l’Effet, l’événement ou l’étape resté sans objet, raison par raison, en ton neutre', () => {
+  /** Un péril de la collection, quel qu'il soit : sa phrase le nomme par son libellé. */
+  const PERIL = garanti(catalogueDuProcessus()['sea-perils.json']?.hazards[0], 'hazards', 'un péril en mer au catalogue');
   const psych = (id: string) => refLabel('psychologies', { id });
   const RAISONS = {
     removeCondition: [[{ op: 'removeCondition' }, t('op.sansEtatARetirer', { name: 'Cobaye' })], [{ op: 'removeCondition', etat: 'sonne' }, t('op.sansPionDEtatARetirer', { name: 'Cobaye', cond: refLabel('etats', { id: 'sonne' }) })]],
@@ -732,8 +735,56 @@ describe('le journal rédige l’op restée sans objet, raison par raison, en to
       [{ op: 'disarm' }, t('op.desarmementVain', { name: 'Cobaye' })],
       [{ op: 'disarm', fixee: { id: 'gantelet', nom: fixtureText('Gantelet fixé') } }, t('op.desarmementImmunise', { name: 'Cobaye', item: fixtureText('Gantelet fixé') })],
     ],
-  } as const satisfies { [O in RaisonSansObjet['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
-  for (const [op, cas] of Object.entries(RAISONS)) {
+    ap: [[{ op: 'ap' }, t('op.paSansLocalisation', { name: 'Cobaye' })]],
+    deityBan: [[{ op: 'deityBan' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
+    martyr: [[{ op: 'martyr' }, t('op.martyrSansPretre', { name: 'Cobaye' })]],
+    contractDisease: [
+      [{ op: 'contractDisease', maladie: 'mal-du-banc', cause: 'porteur' }, `Cobaye est déjà porteur de ${refLabel('maladies', { id: 'mal-du-banc' })} : rien de nouveau.`],
+      [{ op: 'contractDisease', maladie: 'mal-du-banc', cause: 'immunise' }, `Cobaye est immunisé contre ${refLabel('maladies', { id: 'mal-du-banc' })} : rien de nouveau.`],
+      [{ op: 'contractDisease', maladie: 'mal-du-banc', cause: 'horsDeSaCible' }, `${refLabel('maladies', { id: 'mal-du-banc' })} ne touche pas Cobaye : rien de nouveau.`],
+    ],
+    commission: [[{ op: 'commission' }, t('eff.commissionSansPort', { label: 'Cobaye' })]],
+    provisions: [[{ op: 'provisions', suivi: 'vivres' }, t('eff.provisionsSansSuivi')], [{ op: 'provisions', suivi: 'eau' }, t('eff.eauSansSuivi')]],
+    equipage: [[{ op: 'equipage', role: 'role-du-banc' }, `Cobaye : l’effectif nominal est déjà au complet, aucun « ${refLabel('crewRoles', { id: 'role-du-banc' })} » de plus.`]],
+    manann: [[{ op: 'manann' }, 'Cobaye : ce facteur de l’Humeur de Manann est déjà appliqué, sans effet.']],
+    embuscadeDeRoute: [[{ op: 'embuscadeDeRoute' }, 'Route de Cobaye : aucune embuscade ne s’y tient, l’alerte reste sans suite.']],
+    perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
+  } as const satisfies { [O in Extract<RaisonSansObjet, { op: string }>['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
+  const sort = (id: string) => refLabel('spells', { id });
+  const MOTIFS = {
+    sansRecuperation: [
+      [{ motif: 'sansRecuperation', cause: 'instable' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.instable')}.`],
+      [{ motif: 'sansRecuperation', cause: 'soinBloque' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.soinBloque')}.`],
+      [{ motif: 'sansRecuperation', cause: 'prive' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.prive')}.`],
+    ],
+    critiqueEcartee: [
+      [{ motif: 'critiqueEcartee', cause: 'vehiculeRoutier' }, t('cf.coqueSansCritique', { name: 'Cobaye' })],
+      [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'tete' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('tete') })],
+      [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
+    ],
+    imparfaiteAbsorbee: [[{ motif: 'imparfaiteAbsorbee' }, t('cf.composanteAbsorbe', { name: 'Cobaye' })]],
+    immuniteAuDomaine: [[{ motif: 'immuniteAuDomaine', sort: 'sort-du-banc' }, t('cf.immuniteAuDomaine', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
+    priereInterdite: [[{ motif: 'priereInterdite', sort: 'sort-du-banc' }, t('cf.priereInterdite', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
+    meteoConjuree: [
+      [{ motif: 'meteoConjuree', volet: 'froid' }, t('eff.meteoConjuree', { name: 'Cobaye', what: t('eff.protectionDuFroid') })],
+      [{ motif: 'meteoConjuree', volet: 'chaleur' }, t('eff.meteoConjuree', { name: 'Cobaye', what: t('rf.heat') })],
+    ],
+    zoneSansCible: [[{ motif: 'zoneSansCible' }, t('cf.zoneSansCible', { spell: 'Cobaye' })]],
+    zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
+    invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune case libre pour son invocation.']],
+    sansPersonneADesigner: [[{ motif: 'sansPersonneADesigner' }, 'Cobaye : aucune personne à désigner, sans effet.']],
+    roleSansTitulaire: [[{ motif: 'roleSansTitulaire', role: 'role-du-banc' }, `Cobaye : aucun marin ne tient le rôle « ${refLabel('crewRoles', { id: 'role-du-banc' })} », sans effet.`]],
+    sansVolontaire: [[{ motif: 'sansVolontaire' }, t('eff.volontairesAucun', { question: 'Cobaye' })]],
+    pillageSansCargaison: [[{ motif: 'pillageSansCargaison' }, 'Cobaye : les pillards ne trouvent aucune cargaison à prendre.']],
+    bourseIntacte: [[{ motif: 'bourseIntacte' }, t('if.noPurseEvent')]],
+    marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
+    chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],
+    evenementDePortEcarte: [
+      [{ motif: 'evenementDePortEcarte', cause: 'relacheRefusee' }, t('sv.relacheRefusee', { label: 'Cobaye' })],
+      [{ motif: 'evenementDePortEcarte', cause: 'portTropGrand', tailleMax: 2 }, t('sv.portTropGrand', { label: 'Cobaye', taille: 2 })],
+    ],
+  } as const satisfies { [M in Extract<RaisonSansObjet, { motif: string }>['motif']]: readonly (readonly [RaisonSansObjet & { motif: M }, string])[] };
+  for (const [op, cas] of [...Object.entries(RAISONS), ...Object.entries(MOTIFS)] as [string, readonly (readonly [RaisonSansObjet, string])[]][]) {
     it(op, () => {
       for (const [raison, phrase] of cas) {
         const e = entreeSansObjet(heros(), raison);

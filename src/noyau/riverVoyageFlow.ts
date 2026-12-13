@@ -880,7 +880,7 @@ export const GENRES_D_ETAPE = [
 const APPLIERS = {
   [RIVER_EXPOSURE_KIND]: (get, _set, step) => {
     if (!step.result) return {};
-    if (!step.result.success) return { applique: [ligneDeTexte(t('fleuve.sansExposition'), { ton: 'neutre' })] };
+    if (!step.result.success) return {};
     const mode = step.meta?.exposureMode as import('../data').WaterExposureMode;
     const source = step.meta?.exposureSource as string | undefined;
     return { insert: etapesDExpositionHydrique(effectTargets(get(), 'groupe'), { mode, source }, 'fleuveExposition', get().catalogue) };
@@ -889,10 +889,9 @@ const APPLIERS = {
   fleuveReparationDeCommande: (get, set, step, hero) => {
     if (!step.result) return;
     if (step.result.success) set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, broken: false, horsDeControle: false } } });
+    if (!step.result.success) return;
     const name = nomDe(garanti(hero, step.actorId, 'charpentier'));
-    return { applique: [step.result.success
-      ? ligneDeTexte(t('fleuve.reparationReussie', { name }), { ton: 'reussite' })
-      : ligneDeTexte(t('fleuve.reparationRatee', { name }), { ton: 'echec' })] };
+    return { applique: [ligneDeTexte(t('fleuve.reparationReussie', { name }), { ton: 'reussite' })] };
   },
   /** Navigation de l'étape (l.15) : perte de contrôle (échec non rattrapé par Savoir) → dérive. */
   fleuveNavigation: (get, set, step, hero) => {
@@ -909,10 +908,11 @@ const APPLIERS = {
     const savoir = savoirDuBarreur(get, hero);
     const ok = step.result.success || (savoir > 0 && step.result.sl + savoir >= 0);
     const pourcentageDuVent = get().travelPlan?.river?.day?.pourcentageDuVent ?? 0;
-    if (!ok) patchDay(get, set, { pourcentageDuVent: 0 });
-    return { applique: [ok
-      ? ligneDeTexte(t('fleuve.louvoyageReussi', { pct: pourcentageDuVent }), { ton: 'reussite' })
-      : ligneDeTexte(t('fleuve.louvoyageRate'), { ton: 'echec' })] };
+    if (!ok) {
+      patchDay(get, set, { pourcentageDuVent: 0 });
+      return;
+    }
+    return { applique: [ligneDeTexte(t('fleuve.louvoyageReussi', { pct: pourcentageDuVent }), { ton: 'reussite' })] };
   },
   /** Chavirage (note 4, l.40) : voile retirée à temps → dérive ; sinon le redressement s'ouvre Round par
    *  Round (une étape INFLUENÇABLE par Round, jusqu'à BE Rounds) ou le bateau coule. Le bateau ne fait au
@@ -920,7 +920,7 @@ const APPLIERS = {
   fleuveChavirage: (get, set, step) => {
     if (!step.result) return;
     patchDay(get, set, { forceDrift: true });
-    if (step.result.success) return { applique: [ligneDeTexte(t('fleuve.chavirageEvite'), { ton: 'reussite' })] };
+    if (step.result.success) return;
     const be = capsizeSinkTurns(effectiveChar(get().travelPlan!.vehicle!, 'endurance', get().catalogue));
     return redresserOuCouler(get, set, step, 0, be, [ligneDeTexte(t('fleuve.chavirage'), { ton: 'echec' })]);
   },
@@ -942,7 +942,7 @@ const APPLIERS = {
   /** Gréement en péril (note 5, l.41) : Test raté → Critique au gréement + dérive hors de contrôle. */
   fleuveGreement: (get, set, step) => {
     if (!step.result) return;
-    if (step.result.success) return { applique: [ligneDeTexte(t('fleuve.greementTient'), { ton: 'reussite' })] };
+    if (step.result.success) return;
     const j: EntreeDuJournal[] = [ligneDeTexte(t('fleuve.critiqueAuGreement'), { ton: 'echec' })];
     const insert = applyBoatCritical(get, set, get().travelPlan!, get().travelPlan!.river!, get().travelPlan!.vehicle!, 'greement', (l) => j.push(...l), battleRng(), step.id);
     set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, horsDeControle: true } } });
@@ -1048,7 +1048,7 @@ const APPLIERS = {
       poserLaReparationTemporaire(get, set); // MSRC 7 l.117
       return { applique: [ligneDeTexte(t('fleuve.colmatageReussi', { name, n: healed }), { ton: 'reussite' })] };
     }
-    const j: EntreeDuJournal[] = [ligneDeTexte(t('fleuve.colmatageRate', { name }), { ton: 'echec' })];
+    const j: EntreeDuJournal[] = [];
     // MSRC 7 l.103
     sinkBoat(get, set, (l) => j.push(...l), t('fleuve.naufrageParVoieDEau'));
     return { applique: j };
@@ -1059,7 +1059,7 @@ const APPLIERS = {
   fleuveDetectionDePeril: (get, set, step) => {
     const peril = findRiverPeril(String(step.meta?.perilId ?? ''), get().catalogue);
     if (!step.result || !peril?.onHit) return;
-    if (step.result.success) return { applique: [ligneDeTexte(t('fleuve.perilEvite', { peril: peril.label }), { ton: 'reussite' })] };
+    if (step.result.success) return;
     const j: EntreeDuJournal[] = [ligneDeTexte(t('fleuve.impactDuPeril', { peril: peril.label }), { ton: 'echec' })];
     const rng = battleRng();
     const impact = resolveRiverImpact(peril.onHit, rng);
@@ -1074,11 +1074,9 @@ const APPLIERS = {
   },
   /** Renflouage INFLUENÇABLE (#270, Force) — MÊME issue que `applyEchouage`, jet différé. */
   fleuveEchouageForce: (_get, _set, step, hero) => {
-    if (!step.result) return;
+    if (!step.result?.success) return;
     const name = nomDe(garanti(hero, step.actorId, 'renfloueur'));
-    return { applique: [step.result.success
-      ? ligneDeTexte(t('fleuve.remisAFlot', { name }), { ton: 'reussite' })
-      : ligneDeTexte(t('fleuve.pasRemisAFlot', { name }), { ton: 'echec' })] };
+    return { applique: [ligneDeTexte(t('fleuve.remisAFlot', { name }), { ton: 'reussite' })] };
   },
   'fleuve-reparation-temporaire': (get, set, step) => appliquerLaReparationTemporaire(get, set, step, navigationFluviale(get().catalogue).temporaryRepair.failDamage),
 } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>;

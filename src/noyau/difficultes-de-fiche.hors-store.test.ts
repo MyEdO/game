@@ -19,7 +19,6 @@ import { planJump } from './monde/jumpMove';
 import { testValue } from '../engine/skills';
 import { clampTarget, rollTest, cibleDuTest } from '../engine/tests';
 import { makeRNG } from '../engine/dice';
-import { t } from '../i18n';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { refLabel, regles } from '../data';
 import { setDataset } from '../data/overrides';
@@ -30,8 +29,6 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { draineCascade } from './cascade.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { pratiquer } from './interlude.testkit';
-import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -273,7 +270,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     expect({ label: rangee.label, difficulty: rangee.difficulty }).toEqual({ label: refLabel('skills', skill), difficulty });
   });
 
-  it('Seuil « Corrompu » d’un PNJ : le repli auto-résolu jette le Test de `corrompu`', () => {
+  it('Seuil « Corrompu » d’un PNJ : le repli auto-résolu jette le Test de `corrompu`, montré par son entrée `jet`', () => {
     const { E } = auCombat();
     E.characteristics.agilite = 50;
     E.characteristics.endurance = 85;
@@ -286,7 +283,13 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
       g().ensemencerLeTirage(graine);
       const lignes = gainCorruption(g, banc.setState, E, 1);
       expect(g().pendingCorruption).toBeNull();
-      expect(lignes.some((l) => texteDe(l).includes(t('cor.contained', { name: nomDe(E) }))), `graine ${graine}`).toBe(reussit(graine, skill, d));
+      const contenue = reussit(graine, skill, d);
+      const [, jet, ...mutation] = lignes;
+      expect(jet?.sorte === 'jet' ? { sujet: jet.camp.sujet, reussi: jet.reussi } : jet, `graine ${graine}`).toEqual({
+        sujet: { teste: { skill: { id: skill } }, difficulte: d, precision: { entite: { kind: 'regle', id: 'corrompu' } } },
+        reussi: contenue,
+      });
+      expect(mutation.length > 0, `graine ${graine} : l’échec mute, la Corruption contenue s’arrête au jet`).toBe(!contenue);
       if (reussit(graine, jeuSkill, d) !== reussit(graine, skill, d)) ecarts.competence++;
       if (reussit(graine, skill, jeuDiff) !== reussit(graine, skill, d)) ecarts.difficulte++;
     }

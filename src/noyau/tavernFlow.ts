@@ -2890,7 +2890,7 @@ export const TABLES = {
         });
         if (etape) pushStep(set, etape, SEQUENCE_PURPOSE);
       }
-      return { applique: [ligneDeTexte(t('tavern.volleyJet', { who: qui, dr: lu.turn.sl }))] };
+      return {};
     },
     /** APPLIERS des CHOIX d'une volée (ligne visée, gain) et du camp mené : ils n'appliquent rien — le
      *  choix committé est LU par la clôture, seul juge (patron du réducteur unique). */

@@ -27,10 +27,11 @@ import type { RNG } from './dice';
 import { isStructure } from './structures';
 import { possesses } from './skills';
 import { objetDuTrapping, retirerLesUnites, unitesDeLObjet } from './items';
+import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
-import type { EntreeDuJournal, SourceDuFait } from './journal';
+import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -383,7 +384,10 @@ export function applyHealWounds(
 /** CRB 038 l.23+27 et CRB 042 l.57. Le Bandage engagé agit même sur échec. LDB 09 l.261+528 et AA 07 l.9. */
 export function resolveSoinDEtat(target: Combatant, etat: HealMode, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue, intBonus: number, deMaladresse?: number): EntreeDuJournal[] {
   const retrait = garanti(retraitParSoins(etat, cat), etat, 'retrait par un Test de soin');
-  const log = retirerLEtat(target, etat, pionsRetiresParSoins(retrait, sl, stacks(target, etat, cat), success, p, cat, intBonus), cat);
+  const pions = stacks(target, etat, cat);
+  const log = pions > 0
+    ? retirerLEtat(target, etat, pionsRetiresParSoins(retrait, sl, pions, success, p, cat, intBonus), cat)
+    : [entreeDeSansObjet(nomDe(target), { op: 'removeCondition', etat })];
   if (p.bandages || success) log.push(...panserLaPlaie(target));
   if (!success && deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, cat);
   return log;

@@ -259,16 +259,14 @@ describe('l’IA par ce geste', () => {
 describe('au cœur 5e', () => {
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: composer(BIBLIOTHEQUE, { regles: SANS_DEROUTE, coeur: '5e' }) }); });
 
-  it('le Test opposé de Force ne donne aucun Élan, et le journal ne l’annonce pas (CRB 037 l.11)', () => {
+  it('le Test opposé de Force perdu ne donne aucun Élan, et le journal ne l’annonce pas (CRB 037 l.11)', () => {
     const { H, E } = lutte('E');
     vif(H).characteristics.force = 5; vif(E).characteristics.force = 90;
     imposerLesD100(10, 99); // la Force de E figée à l'ouverture, puis celle de H
     jouerLEmpoignade('grapple', E);
     draineCascade(g, 5);
-    expect([elanDe(vif(E)), elanDe(vif(H))]).toEqual([0, 0]);
-    const journal = g().battle!.log.map((e) => texteDe(e.entree)).join('\n');
-    expect(journal).toContain('perd la lutte.');
-    expect(journal).not.toMatch(/Avantage|Élan/);
+    expect([g().battle!.acted, areGrappling(vif(E), vif(H)), elanDe(vif(E)), elanDe(vif(H))], 'le Test perdu prend l’Action, la prise tient').toEqual([true, true, 0, 0]);
+    expect(g().battle!.log.map((e) => texteDe(e.entree)).join('\n')).not.toMatch(/Avantage|Élan/);
     expect(faitsDAvantage()).toEqual([]);
   });
 });

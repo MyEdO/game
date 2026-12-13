@@ -10,7 +10,7 @@ import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId } from
 import { COND, hasCondition, inDeathCondition, raisonVerrouEtat, poserEtatAAuteur } from '../engine/conditions';
 import { raisonDeModeDeSoin } from '../engine/healing';
 import { TIME_COST } from '../engine/timeCost';
-import { ligneDeTexte } from '../engine/journal';
+import { campDuJet } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -139,7 +139,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(s().gameTime, 'le Round attend le Test que la Critique impose (LDB 18 l.164)').toBe(0);
     draineCascade(s);
     expect(s().gameTime, 'un Round s’écoule après la passe (LDB 12 l.172)').toBe(TIME_COST.combatRound);
-    expect(s().journal, 'le Round joue l’Hémorragique').toContainEqual(ligneDeTexte(t('cond.bleedSurvive', { name: 'Patient', roll: 50, threshold: 10 })));
+    expect(s().journal, 'le Round joue l’Hémorragique').toContainEqual({ sorte: 'jet', camp: campDuJet(nomDe(p), { libelle: t('cond.deDAgonie') }, { roll: 50, target: 10 }), reussi: false, contexte: { id: 'hemorragie' } });
     expect(s().medic?.surgery?.cumDR).toBe(0);
     attendLaReprise();
   });

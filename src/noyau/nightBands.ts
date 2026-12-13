@@ -45,7 +45,7 @@ import { hasCapability } from '../engine/capabilities';
 import { encumbrancePenalties } from '../engine/encumbrance';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { temperatureDef } from '../engine/travelStages';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import type { StakeRef } from '../data';
@@ -275,7 +275,7 @@ export function exposureWaveBand(
   const steps: BuiltCascadeStep[] = [];
   for (const h of heros) {
     if (isWeatherWarded(h)) {
-      applique.push(ligneDeTexte(t('eff.meteoConjuree', { name: nomDe(h), what: t(volet === 'froid' ? 'eff.protectionDuFroid' : 'rf.heat') })));
+      applique.push(entreeDeSansObjet(nomDe(h), { motif: 'meteoConjuree', volet }));
       continue;
     }
     const manquantes = equipement

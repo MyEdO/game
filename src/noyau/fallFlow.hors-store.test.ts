@@ -16,7 +16,7 @@ import type { Combatant } from '../engine/types';
 import { estJete } from '../engine/tests';
 import { t } from '../i18n';
 import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { nomDe } from '../engine/nom';
 
 /**
  * Chute VOLONTAIRE (LDB 15 l.80-84 ; LDB 13 l.86 ; EDO 01 l.231), jouée dans la cascade : `franchirLArete` ouvre au but
@@ -155,7 +155,7 @@ describe('franchirLArete, chute — exploration, un tombant', () => {
     expect(g().partyPos).toEqual({ ...foot, z: 0 });
     expect(drainerChutes()).toEqual([]);
     expect(g().party[0].wounds.current).toBe(avant);
-    expect(g().journal.map((e) => texteDe(e))).toContain(t('fall.jumpSafe', { name: 'H' }));
+    expect(g().journal).toContainEqual({ sorte: 'sansObjet', nom: nomDe(g().party[0]), raison: { motif: 'chuteSansDegat' }, deFixe: true });
   });
 
   it('Annuler la déclaration de l’initiateur : la chute n’a pas lieu (R4)', () => {

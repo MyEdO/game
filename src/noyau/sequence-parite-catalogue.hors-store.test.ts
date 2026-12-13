@@ -291,11 +291,6 @@ const V8C2: Site[] = [
     apres: t('step.sujetPrecision', { sujet: 'Fièvre', precision: MALADIE }),
   },
   {
-    site: 'combatEffects.ts — Petite Prière exaucée (≤ typographique + apostrophe)',
-    avant: `${HEROS3} prie sur le site sacré (${1} ≤ ${3}) — et les dieux l'entendent !`,
-    apres: t('eff.petitePriereExaucee', { name: HEROS3, roll: 1, threshold: 3 }),
-  },
-  {
     site: 'combatEffects.ts — Humeur de Manann (le SIGNE est porté par l’appelant)',
     avant: `Humeur de Manann : ${''}${-3} (${'Tempête essuyée'}).`,
     apres: t('eff.facteurDeManann', { delta: `${''}${-3}`, factor: 'Tempête essuyée' }),
@@ -339,11 +334,6 @@ const V8C2: Site[] = [
     site: 'travelFlow.ts — départ (fragment d’allure optionnel, minuscules du LABEL de donnée)',
     avant: `— En route vers ${'Altdorf'} (${42} km, ${'à pied'}${`, ${'galop'}`}) —`,
     apres: t('tf.depart', { to: 'Altdorf', km: 42, mode: 'à pied', allure: t('tf.fragmentDAllure', { allure: 'galop' }) }),
-  },
-  {
-    site: 'travelFlow.ts — attelage forcé en échec (fragment « STUPÉFIANT » soudé au mot ÉCHEC)',
-    avant: `${HEROS3} — Conduite d'attelage (allure forcée) : ÉCHEC${' STUPÉFIANT'}, l'attelage repasse au pas.`,
-    apres: t('tf.marcheForceeRatee', { name: HEROS3, stupefiant: t('tf.fragmentStupefiant') }),
   },
   {
     // L'apostrophe de « à l'étape » est DROITE au site (U+0027) : le catalogue la reprend telle quelle.
@@ -409,11 +399,6 @@ const V8C3: Site[] = [
     site: 'rest.ts — aucune maladie à soulager (DEUX fragments optionnels enchaînés)',
     avant: `${HEROS3} : aucune maladie active à soulager${' (ciblée)'}${' (ou déjà bénie)'}.`,
     apres: t('rest.noDiseaseToBless', { name: HEROS3, ciblee: t('rest.fragTargeted'), benie: t('rest.fragAlreadyBlessed') }),
-  },
-  {
-    site: 'rest.ts — privation (ternaire à TROIS branches, esperluette)',
-    avant: `${HEROS3} est ${'affamé et assoiffé'} — pas de récupération naturelle (Faim & Soif).`,
-    apres: t('rest.deprived', { name: HEROS3, etat: t('rest.deprivedBoth') }),
   },
   {
     site: 'restFlow.ts — titre de nuit (apostrophes TYPOGRAPHIQUES U+2019, tirets cadratins)',
@@ -663,11 +648,11 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(12);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(21);
-    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(15);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(19);
+    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(14);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(14);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(99);
+    expect(TOUS.length).toBe(96);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

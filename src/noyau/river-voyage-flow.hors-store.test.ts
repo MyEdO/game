@@ -630,12 +630,12 @@ describe('GOLDEN — km / Dégâts de coque figés à graine égale', () => {
     const plan0 = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
     set({ travelPlan: { ...plan0, river: { ...plan0.river!, windForce: 'tres-fort', windDir: 'cote' } }, journal: [] });
     runRiverDays(get, set);
-    draineCascade(get);
+    // Chavirage évité : aucun Round de redressement inséré. MSRC 7 l.40
+    expect(draineCascade(get)).toEqual(['fleuveNavigation', 'fleuveChavirage']);
     const plan = get().travelPlan!;
     expect(plan.river!.sunk).toBeFalsy();
     expect(plan.kmDone).toBe(12); // dérive = 25 % de la vitesse de base
     expect(plan.vehicle!.wounds.current).toBe(60);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toMatch(/chavir|voile affalée/); // Navigation Accessible (+20), note 4
   });
 });
 

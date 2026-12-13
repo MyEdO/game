@@ -96,7 +96,7 @@ import { metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } fr
 import { avecLeMontant } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap } from '../combatFlow';
-import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
 
 /** La séquence qu'une étape déclenchée rejoint : celle en cours, sinon celle de la rencontre engagée, sinon une séquence. */
 export const ancreDuDeclencheur = (s: Jeu) => ancreDeLaCascade(s) ?? (rencontreEngagee(s) ? 'combat' : 'sequence');
@@ -807,9 +807,9 @@ function designerLaPersonne(ctx: ExecCtx, cible: Combatant, effet: EffectOp, oc:
 
 /** L'entrée de journal qui dit la personne désignée pour `cible`, ou qu'il n'y en a aucune. */
 function ligneDeDesignation(cible: Combatant, personne: Personne | undefined, oc: Pick<OpsCtx, 'label'>): EntreeDuJournal {
-  return ligneDeTexte(personne
-    ? t('op.personneDesignee', { src: nomDeSource(oc), name: nomDe(cible), personne: personne.label })
-    : t('op.personneAbsente', { src: nomDeSource(oc), name: nomDe(cible) }));
+  return personne
+    ? ligneDeTexte(t('op.personneDesignee', { src: nomDeSource(oc), name: nomDe(cible), personne: personne.label }))
+    : entreeDeSansObjet(dataLabel(nomDeSource(oc)), { motif: 'sansPersonneADesigner' });
 }
 
 /**
@@ -1096,13 +1096,12 @@ export const TABLES = {
     /**
      * Étape `traitDeTraumatisme` (ADE II 09 l.21 ; LDB 21 l.93 ; #4056) : le porteur a choisi (`chosen`) le Trait de son
      * Trauma parmi `TRAITS_DE_TRAUMA`, dont il choisit la Cible à l'étape `cibleAcquise` qui suit
-     * (`acquerirLeTrait`, `ciblesDeTrauma`). Un porteur qui n'est plus en jeu refuse la conséquence ; un Trait
-     * hors des options laisse le Trauma sans effet, et le journal le dit.
+     * (`acquerirLeTrait`, `ciblesDeTrauma`). Un porteur qui n'est plus en jeu refuse la conséquence ; le choix est l'une
+     * des options, `setCascadeChoice` refusant toute autre clé.
      */
     traitDeTraumatisme: (get, set, step, hero) => {
       if (!hero || hero.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const type = TRAITS_DE_TRAUMA.find((p) => p === step.chosen);
-      if (!type) return { applique: [ligneDeTexte(t('op.traumatismeSansTrait', { name: nomDe(hero) }))] };
+      const type = garanti(TRAITS_DE_TRAUMA.find((p) => p === step.chosen), step.chosen, 'Trait de Trauma choisi parmi les options');
       acquerirLeTrait(get, set, hero, type, ciblesDeTrauma(get().catalogue));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

@@ -15,7 +15,7 @@ import type { FormeDeZdE } from '../../engine/magic';
 import { chebyshev } from '../../engine/grid';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
-import { Formula, GameOp, resolveFormula, applyOps } from '../../engine/ops';
+import { Formula, GameOp, resolveFormula, applyOps, type RaisonSansObjet } from '../../engine/ops';
 import type { FlowTest } from '../../engine/flowCore';
 import type { TrappingResolver } from '../../engine/items';
 import { isDescriptiveZone, type ZoneArea, type SceneEffectZone } from './scene';
@@ -27,7 +27,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { t } from '../../i18n';
 import { nomDe } from '../../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
+import { entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
@@ -74,11 +74,12 @@ export interface BattleZone {
  *  'profane'` → seulement les profanes (LDB 48). Sans gate → tout le monde. */
 const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean => z.gate !== 'profane' || isProfane(mover, cat);
 
-/** La zone est-elle sans effet sur `c` : posée par un Sort d'un Domaine auquel il est immunisé
- *  (`immuneToSpellDomain`) ? SEUL prédicat de la traversée, du Test de traversée et du Round.
+/** Pourquoi la zone est sans effet sur `c` : posée par un Sort d'un Domaine auquel il est immunisé
+ *  (`immuneToSpellDomain`) ; `null` sinon. SEUL prédicat de la traversée, du Test de traversée et du Round.
  *  VDM 13 l.24, l.61 ; ZI 08 l.28 */
-export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, entreeDe('spells', z.source.id, cat)?.domainId?.id, cat);
+export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<RaisonSansObjet, { motif: 'immuniteAuDomaine' }> | null =>
+  z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, entreeDe('spells', z.source.id, cat)?.domainId?.id, cat)
+    ? { motif: 'immuniteAuDomaine', sort: z.source.id } : null;
 
 /** `tiles` couvrent-elles la case `p`, à son étage ? */
 export const casesCouvrent = (tiles: readonly Pt[], p: Pt): boolean =>
@@ -251,7 +252,8 @@ export function crossZones(
   for (const z of zones ?? []) {
     if (!z.onCross?.length || z.crossTest) continue;
     if (!path.some((p) => zoneCovers(z, p))) continue;
-    if (zoneSansEffetSur(z, mover, cat)) { lines.push(ligneDeTexte(t('cf.immuniteAuDomaine', { name: nomDe(mover), spell: z.label }))); continue; }
+    const sansEffet = zoneSansEffetSur(z, mover, cat);
+    if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
     lines.push(ligneDeTexte(t('cf.traverseeDeZone', { name: nomDe(mover), zone: z.label })));
     lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat }));
   }

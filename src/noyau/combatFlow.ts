@@ -9,7 +9,7 @@ import { maxBy } from '../engine/pick';
 import type { IconId } from '../data/schemas/icons';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
-import { nomEnVue, porteurEnVue } from './visionDuGroupe';
+import { porteurEnVue } from './visionDuGroupe';
 import type { IdDIntention } from './designations';
 import { chainStep } from './enchainerEtape';
 import type { Jeu, BattleState, ShootingStanceKey, GesteDeSuite, TourEnCours, AllureDeLIA } from './etat';
@@ -95,7 +95,6 @@ import { TEMPO } from './monde/tempo';
 import { beatHold } from './combatDirector';
 import { programmer } from './plateforme';
 import { facingToward, DELTA_DIR8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
-import { rollWindsOfMagic, hasSecondeVue } from '../engine/windsOfMagic';
 import { setVesselHull, activeSeaPrecipitation, coqueDuNavireDeCampagne } from './seaVoyageFlow';
 import { visibilityTestDRMods } from '../engine/seaWeather';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -856,7 +855,7 @@ import {
   type SignalDeSuite,
 } from './combatEffects';
 import { alliesAEncourager, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
-import { collectHeroRoundEndUpkeep, ORDRE_MORTALITE } from './combat/roundHooks';
+import { collectHeroRoundEndUpkeep, ORDRE_MORTALITE, tirerLesVents } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
 import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
 import { appliquerLaRecuperation, resolveRecoverTest } from './combat/recover';
@@ -1001,7 +1000,7 @@ import type { Cloture, PendingCascade } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 
@@ -1191,7 +1190,6 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
 }
 
 const FORCE_MENTALE: TestDesigne = { characteristic: 'force-mentale' };
-const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
 const DEXTERITE: TestDesigne = { characteristic: 'dexterite' };
 
 /** Les deux armes de `c` (`paireTenue`), chacune prête (`refusDeLArmeSansCible`) ; `undefined` sans paire.
@@ -1254,16 +1252,13 @@ export function crowdEligible(scene: Scene | null, battle: BattleState, attacker
   );
 }
 
-/** Bénédiction de Protection (LDB 41 — L13) : si la cible est bénie, l'attaquant doit réussir un
- *  Test de FM Accessible (+20) pour OSER attaquer — joué à la DÉCLARATION ; sur un échec, « ils
- *  doivent choisir une cible ou une Action différente » (rien n'est consommé). */
+/** La garde de Bénédiction de Protection de `target`, jouée à la déclaration de l'attaque de `attacker` : son jet, et si
+ *  la cible lui reste permise. LDB 41 l.142 */
 export function attackWardGate(attacker: Combatant, target: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { allowed: boolean; lines: EntreeDuJournal[] } {
   if (!hasActiveFlag(target, 'attackWardFM')) return { allowed: true, lines: [] };
   const difficulte = DIFFICULTE_DE_LA_GARDE_PAR_FM;
   const t = rollTest({ porteur: attacker.id, teste: FORCE_MENTALE }, testValue(attacker, FORCE_MENTALE, undefined, cat), difficulte, rng, undefined, getTestPolicy(cat));
-  const jet: EntreeDuJournal = { sorte: 'jet', camp: campDuJet(nomDe(attacker), { teste: FORCE_MENTALE, difficulte }, t), reussi: t.success };
-  const suite = tr(t.success ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attacker), foe: nomDe(target) });
-  return { allowed: t.success, lines: [jet, ligneDeTexte(suite, { rattache: true })] };
+  return { allowed: t.success, lines: [{ sorte: 'jet', camp: campDuJet(nomDe(attacker), { teste: FORCE_MENTALE, difficulte }, t), reussi: t.success, contexte: { id: 'protection' } }] };
 }
 
 /** Surprise au début du combat (LDB 13 l.52-81) : le camp pris en EMBUSCADE (`surprisedSide`) subit UN
@@ -1380,39 +1375,13 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
   }
 }
 
-/**
- * Option « Vents Tourbillonnants » (LDB 46 l.179-190) : tirage 1d10 de la force des Vents — à
- * l'OUVERTURE du combat (grain `scene`, défaut), et re-tirable au Round (`noyau/combat/roundHooks.ts`,
- * grain `round`, « zones de turbulences magiques »). Un héros porteur du Talent Seconde vue tente un
- * Test de Perception Facile (+40, l.181) : succès → force RÉVÉLÉE (HUD) ; sans détection, le
- * modificateur reste appliqué (Vents subis sans être repérés) mais invisible tant qu'il n'a pas été
- * révélé — la modale de jet le montre au moment du jet (breakdown post-jet). Inerte hors combat (le
- * moteur ne modélise le grain « scène » qu'au niveau du combat, cf. grounding #491) et si l'option est
- * 'off' (aucun tirage RNG → golden préservé).
- */
-export function rerollWindsOfMagic(get: Get, set: SetFn): void {
+/** Les Vents Tourbillonnants tirés à l'ouverture du combat (grain `scene`), par le corps du grain `round` (`tirerLesVents`) ;
+ *  rien sous l'option éteinte. LDB 46 l.179-190 */
+export function windsOfMagicAtCombatStart(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle || regle('vents-tourbillonnants', get().catalogue) === 'off') return;
-  const { roll, mod } = rollWindsOfMagic(battleRng(), get().catalogue);
-  let revealed = false;
-  const lines: { line: EntreeDuJournal; id: string }[] = [];
-  for (const c of battle.combatants) {
-    if (c.kind !== 'heros' || isOutOfAction(c, get().catalogue) || !hasSecondeVue(c, get().catalogue)) continue;
-    const res = rollTest({ porteur: c.id, teste: PERCEPTION }, testValue(c, PERCEPTION, undefined, get().catalogue), 'facile', battleRng(), undefined, getTestPolicy(get().catalogue));
-    if (res.success) {
-      revealed = true;
-      lines.push({ line: ligneDeTexte(tr('cs.windsOfMagicSeen', { name: nomDe(c) })), id: c.id });
-    }
-  }
-  battle.windsOfMagic = { roll, mod, revealed };
-  for (const { line, id } of lines) battle.log.push(ev('information', line, id));
+  for (const { entree, porteur } of tirerLesVents(battle, get().catalogue)) battle.log.push(ev('information', entree, porteur.id));
   set({ battle: { ...battle } });
-}
-
-/** Tirage d'OUVERTURE de combat des Vents Tourbillonnants (grain `scene`, défaut RAW). */
-export function windsOfMagicAtCombatStart(get: Get, set: SetFn): void {
-  if (!get().battle) return;
-  rerollWindsOfMagic(get, set);
 }
 
 /**
@@ -3025,7 +2994,7 @@ export function applyCriticalToTarget(
     return 'subie'; // AA 10 l.127
   }
   if (porteur === 'vehicule-routier') {
-    log.push(ligneDeTexte(tr('cf.coqueSansCritique', { name: nomDe(target) }))); // EDOC 07 l.334
+    log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'vehiculeRoutier' })); // EDOC 07 l.334
     return 'aucune';
   }
   if (porteur === 'navire') {
@@ -3440,7 +3409,7 @@ export function applyCoupCritiqueSec(
   const loc = sansLocalisation ? 'corps' : critWoundLocation(battleRng(), victim.bodyShape, undefined, cat);
   // LDB 60 l.50 ; LDB 63 l.78 ; #1595 c.6228496170 Q4a.
   if (!sansLocalisation && !sansLeCoupCritiqueIgnore({ ...compte, critiques: [entree] }, roll, victim, loc, cat).critiques.length) {
-    log.push(ligneDeTexte(tr('cf.critiqueImpenetrable', { name: nomDe(victim), loc: locationLabel(loc, victim.bodyShape) })));
+    log.push(entreeDeSansObjet(nomDe(victim), { motif: 'critiqueEcartee', cause: 'impenetrable', localisation: loc, ...(victim.bodyShape ? { forme: victim.bodyShape } : {}) }));
     breakBacleArmour(victim, loc, log, cat);
     return;
   }
@@ -6198,14 +6167,10 @@ function liveSinPoints(caster: Combatant, severity: MiscastSeverity): number {
  * réduction à 0 + Inconscient). Retourne les entrées de journal.
  */
 export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: { suppressReveal?: boolean; componentDowngrade?: boolean; sorceryCorruption?: boolean; domainId?: string; targetIds?: string[] }): EntreeDuJournal[] {
-  // Composant consumé au point d'incantation (`useSpellComponent`) : la sévérité se dégrade
-  // (engine/miscast.componentDowngrade), jamais la Colère des dieux. LDB 46 l.111
+  // LDB 46 l.111
   if (opts?.componentDowngrade && severity !== 'colere') {
     const downgraded = componentDowngrade(severity);
-    if (downgraded === null) {
-      // Mineure → aucun effet : le composant a tout absorbé, on n'ouvre PAS d'Imparfaite.
-      return [ligneDeTexte(tr('cf.composanteAbsorbe', { name: nomDe(caster) }))];
-    }
+    if (downgraded === null) return [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee' })];
     return [
       ligneDeTexte(tr('cf.composanteDegradee', { name: nomDe(caster) })),
       ...applyMiscast(get, set, caster, downgraded, { suppressReveal: opts.suppressReveal, sorceryCorruption: opts.sorceryCorruption, domainId: opts.domainId, targetIds: opts.targetIds }),
@@ -6284,8 +6249,9 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   if (m.targetOps.length) {
     const cibles = (ctx.targetIds ?? []).map((id) => actorIn(get(), id)).filter((c): c is Combatant => !!c);
     if (!cibles.length) {
-      lines.push(ligneDeTexte(tr('cf.incantationImparfaiteSansCible', { label: rangee })));
-      revealLines.push(ligneDeTexte(tr('cf.incantationImparfaiteSansCible', { label: rangee })));
+      const perdue = entreeDeConsequencePerdue(opsCtx.source ? { entite: opsCtx.source } : { libelle: rangee }, 'cible');
+      lines.push(perdue);
+      revealLines.push(perdue);
     }
     for (const c of cibles) {
       const cibleCtx: OpsCtx = { ...opsCtx, caster, auteurId: caster.id };
@@ -7642,7 +7608,7 @@ function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant, touche
   const spell = touche.spell;
   // Immunité de Domaine (`domainesImmunises` : Manifestation de Ghur, #18 ; VDM 13 l.24, l.61 ; ZI 08 l.28) :
   // ses Dégâts ET ses effets sont sautés sur cette cible.
-  if (immuneToSpellDomain(cible.traits, spell.domainId?.id, get().catalogue)) return clore(get, touche, [ligneDeTexte(tr('cf.immuniteAuDomaine', { name: nomDe(cible), spell: spell.label }))], { ...touche.mres, woundsLost: 0 }, 0);
+  if (immuneToSpellDomain(cible.traits, spell.domainId?.id, get().catalogue)) return clore(get, touche, [entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuDomaine', sort: spell.id })], { ...touche.mres, woundsLost: 0 }, 0);
   const lignes: EntreeDuJournal[] = [];
   let mres = touche.mres;
   // LDB 18 l.53, l.55.
@@ -7784,7 +7750,7 @@ export function applyCast(
   const puissanceTotale = full !== res;
   if (puissanceTotale) res = missile && ancre ? evaluateMissile(caster, ancre, spell, full, undefined, overcastDamageSteps, get().catalogue) : full;
   const logLines: EntreeDuJournal[] = res.issue || res.dispelled ? [] : [entreeDIncantation(caster, spell, res, puissanceTotale)];
-  if (res.cast && !ancre) logLines.push(ligneDeTexte(tr('cf.zoneSansCible', { spell: spell.label }))); // LDB 47 l.28
+  if (res.cast && !ancre) logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansCible' })); // LDB 47 l.28
   // LDB 46 l.111 ; LDB 46 l.113
   const componentUsed = isSort && useSpellComponent(caster, spell.id, logLines, get().catalogue);
   if (isSort) faimALIncantation(get, caster, spell, componentUsed, logLines);
@@ -7917,9 +7883,9 @@ export function applyCast(
         const opp = extras?.opposedOutcome?.[t.id];
         if (opp?.resisted) { logLines.push(ligneDeTexte(tr('cf.sortResiste', { name: nomDe(t), spell: spell.label }))); continue; }
         // LDB 40 l.64
-        if (prayerBannedOn(t, caster, spell, get().catalogue)) { logLines.push(ligneDeTexte(tr('cf.priereInterdite', { name: nomDe(t), spell: spell.label }))); continue; }
+        if (prayerBannedOn(t, caster, spell, get().catalogue)) { logLines.push(entreeDeSansObjet(nomDe(t), { motif: 'priereInterdite', sort: spell.id })); continue; }
         // Immunité de Domaine (`domainesImmunises` : Manifestation de Ghur, #18 ; VDM 13 l.24, l.61 ; ZI 08 l.28).
-        if (immuneToSpellDomain(t.traits, spell.domainId?.id, get().catalogue)) { logLines.push(ligneDeTexte(tr('cf.immuniteAuDomaine', { name: nomDe(t), spell: spell.label }))); continue; }
+        if (immuneToSpellDomain(t.traits, spell.domainId?.id, get().catalogue)) { logLines.push(entreeDeSansObjet(nomDe(t), { motif: 'immuniteAuDomaine', sort: spell.id })); continue; }
         // Résistance à la Magie (LDB 85 l.302 / LDB 10 l.1026) : le DR du Sort est réduit CONTRE cette
         // cible — magnitude et durée échelonnées sur `ctx.sl` suivent ; sous le NI, le Sort ne l'affecte plus.
         const drMod = spellDRModFor(t, zoneMod(t), get().catalogue);
@@ -8069,7 +8035,7 @@ function placeSpellZone(
   rounds: number,
   logLines: EntreeDuJournal[],
 ): void {
-  if (!pose) { logLines.push(ligneDeTexte(tr('cf.zonePersiste', { spell: spell.label }))); return; }
+  if (!pose) { logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' })); return; }
   placeZoneFromOp(get, caster, pose, pz, spell.label, rounds, sl, logLines, { kind: 'sort', id: spell.id });
 }
 
@@ -8078,7 +8044,7 @@ function placeSpellZone(
 function placeZoneFromOp(get: Get, caster: Combatant, pose: PoseDeZone, opDeZone: Extract<GameOp, { op: 'zone' }>, label: SansMarqueNonAffichable, rounds: number, sl: number, logLines: EntreeDuJournal[], sourceRecue?: EffectSource): void {
   const { pz, source } = structuredClone({ pz: opDeZone, source: sourceRecue }); // #2097
   const battle = get().battle;
-  if (!battle || !caster.pos) { logLines.push(ligneDeTexte(tr('cf.zonePersiste', { spell: label }))); return; }
+  if (!battle || !caster.pos) { logLines.push(entreeDeSansObjet(dataLabel(label), { motif: 'zoneSansPlace' })); return; }
   const { centre, cases } = pose;
   const mpt = sceneMetresPerTile(get().scene);
   const casesDeLaZone = pz.shape === 'wall'
@@ -8282,7 +8248,7 @@ export function crochetDeZone(get: Get): Required<Pick<OpsCtx, 'onZone'>> {
     onZone: (op, rounds, cible, ctx) => {
       const lines: EntreeDuJournal[] = [];
       const centre = ctx.centreDeZone ?? cible.pos;
-      if (!centre) return [ligneDeTexte(tr('cf.zonePersiste', { spell: nomDeSource(ctx) }))];
+      if (!centre) return [entreeDeSansObjet(dataLabel(nomDeSource(ctx)), { motif: 'zoneSansPlace' })];
       if (op.shape === 'disc' && op.radiusMeters === undefined) throw new Error(`op « zone » de ${nomDeSource(ctx)} : disque sans « radiusMeters » — hors sort, aucune Zone d'Effet ne le donne.`);
       placeZoneFromOp(get, ctx.caster ?? cible, { centre }, op, nomDeSource(ctx), rounds, ctx.sl ?? 0, lines, ctx.source);
       return lines;
@@ -10378,19 +10344,13 @@ function reprendreLeClic(get: Get, acteurId: string, clic: () => void): void {
   });
 }
 
-/** Applique le Test d'approche jeté `step` : son verdict au journal, `battle.fearGate`, et sur une réussite le geste
- *  retenu (`retenuParLaPeur`) rejoué par son clic, au siège du porteur, une fois l'étape close (`chainStep`). LDB 21 l.27 */
-function appliquerLApproche(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
+/** Applique le Test d'approche jeté `step` : `battle.fearGate`, et sur une réussite le geste retenu (`retenuParLaPeur`)
+ *  rejoué par son clic, au siège du porteur, une fois l'étape close (`chainStep`). LDB 21 l.27 */
+function appliquerLApproche(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): void {
   const battle = garanti(get().battle, step.id, 'combat de l’Approche');
   const porteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de l’Approche');
-  const sourceId = String(step.meta?.sourcePsy);
-  const src = sourcePsyAuCombat(battle, sourceId, get().catalogue);
   const ok = step.result.success;
-  const nom = src.genre === 'objet' ? src.nom : garanti(nomEnVue(get(), sourceId), sourceId, 'source de l’Approche');
-  const lignes = [ligneDeTexte(tr(ok ? 'cs.courageYes' : 'cs.courageNo', { name: nomDe(porteur), src: nom }))];
-  const cible = src.genre === 'combattant' ? src.ancre?.id : undefined;
-  journaliser(get, set, lignes, 'peur', { actorId: porteur.id, ...(cible ? { targetId: cible } : {}), entite: { kind: 'psychologie', id: PSY.peur } });
-  set({ battle: { ...garanti(get().battle, step.id, 'combat de l’Approche'), fearGate: ok ? 'passed' : 'failed' } });
+  set({ battle: { ...battle, fearGate: ok ? 'passed' : 'failed' } });
   if (ok) {
     const { adversaire, intentionId, x, y, z } = step.meta ?? {};
     const opts = { confirm: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
@@ -10400,7 +10360,6 @@ function appliquerLApproche(get: Get, set: SetFn, step: CascadeStep & { result: 
       else get().cliquerLaCaseDuCombat({ x: Number(x), y: Number(y), ...(z != null ? { z: Number(z) } : {}) }, opts);
     });
   }
-  return lignes;
 }
 
 /** L'étape du Test de Course de `active` le long de `chemin`, au Test du cavalier quand il est monté (`testDuCavalier`).
@@ -11364,7 +11323,10 @@ export const TABLES = {
     [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
     [FRENESIE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFrenesie(get, set, { ...step, result: step.result }) } : {}),
     [FOCALISATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFocalisation(get, set, { ...step, result: step.result }) } : {}),
-    [APPROCHE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLApproche(get, set, { ...step, result: step.result }), dejaDites: true } : {}),
+    [APPROCHE_KIND]: (get, set, step) => {
+      if (estJete(step.result)) appliquerLApproche(get, set, { ...step, result: step.result });
+      return {};
+    },
     [COURSE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaCourse(get, set, { ...step, result: step.result }), dejaDites: true } : {}),
     // L'État `meta.etat` retiré (`appliquerLaRecuperation`) au verdict du DR requis (`auDRRequis`) et aux DR nets de
     // l'opposition (`oppositionDeLEtape`), puis l'Action du porteur (`payerLesActions`). LDB 16 l.66, l.84 ; ZI 02 l.176
@@ -11387,9 +11349,9 @@ export const TABLES = {
       const battle = garanti(get().battle, step.id, 'combat du Distraire');
       const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Distraire');
       const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Distraire');
-      const { ligne, sortie } = resolveDistraire(get, set, mover, foe, step.result.success);
+      const sortie = resolveDistraire(get, set, mover, foe, step.result.success);
       set(touchActors(get()));
-      return { applique: [ligne, ...sortie, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
+      return { applique: [...sortie, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
     // L'élan au verdict de l'opposition figée (`departagerLElan`), la conséquence d'une victoire (`jouerLeDesarmer`), puis
     // le coût de l'action (`payerLesActions`). LDB 10 l.306 ; LDB 12 l.160 ; LDB 14 l.208, l.219
@@ -11425,7 +11387,7 @@ export const TABLES = {
       const battle = garanti(get().battle, step.id, 'combat du Battement');
       const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant du Battement');
       const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire du Battement');
-      const issue = resolveBattement(get, attaquant, foe, step.result);
+      const issue = resolveBattement(get, foe, step.result);
       set(touchActors(get()));
       return { applique: [...issue, ...payerLesActions(get, set, [attaquant.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
@@ -11436,12 +11398,10 @@ export const TABLES = {
       const battle = garanti(get().battle, step.id, 'combat de la Protection');
       const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la Protection');
       const cible = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'cible de la Protection');
-      const ok = step.result.success;
-      const ligne = ligneDeTexte(tr(ok ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attaquant), foe: nomDe(cible) }));
       const intentionId = step.meta?.intentionId;
       const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
-      if (ok) reprendreLeClic(get, attaquant.id, () => get().cliquerLeCombattant(cible.id, opts));
-      return { applique: [ligne] };
+      if (step.result.success) reprendreLeClic(get, attaquant.id, () => get().cliquerLeCombattant(cible.id, opts));
+      return { applique: [] };
     },
     // `resolveManeuver` au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé, puis l'Attaque gratuite comptée
     // ou l'Action prise. LDB 85 l.290, l.318
@@ -11524,7 +11484,7 @@ export const TABLES = {
       if (gain) gagnant.gainedAdvThisRound = true;
       const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
       const paye = [...applique, ...(gain ? [entreeDeFait(gagnant, gain, { entite: GRAPPLE_SOURCE })] : []), ...pertes.map((e) => e.entree)];
-      if (statuQuo || !success) return { applique: [...paye, ligneDeTexte(tr(statuQuo ? 'cs.grappleTie' : 'cs.grappleLose', { name: nomDe(actor), foe: nomDe(foe) }))] };
+      if (statuQuo || !success) return { applique: paye };
       const choix = choiceStep({
         id: idDansLaSequence(get, 'issueDEmpoignade'), kind: 'issueDEmpoignade', label: tr('fenetre.empoignade'), actorId: actor.id,
         options: (Object.keys(reglesDEmpoignade(cat).win) as IssueDEmpoignade[]).map((key) => ({ key, label: tr(`valeur.${key}`) })),

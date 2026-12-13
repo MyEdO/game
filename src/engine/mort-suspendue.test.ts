@@ -7,6 +7,9 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 import { bleedDeathRoll, COND, inDeathCondition, poserEtatAAuteur, poserInconscient } from './conditions';
 import { fateSaveOrDie } from './fortune';
+import { campDuJet } from './journal';
+import { nomDe } from './nom';
+import { t } from '../i18n';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { deFixe, desDuTest } from './dice.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -38,7 +41,9 @@ describe('mort suspendue — les sources des morts sans nouveaux Dégâts', () =
   it('saignement : un d100 de 5 contre 10 tue sans le sort ; sous le sort, aucun mort', () => {
     expect(bleedDeathRoll(mourant(), deFixe(5), cat).died).toBe(true);
     const c = sousLeSort(mourant());
-    expect(bleedDeathRoll(c, deFixe(5), cat).died).toBe(false);
+    expect(bleedDeathRoll(c, deFixe(5), cat)).toEqual({ died: false, log: [
+      { sorte: 'jet', camp: campDuJet(nomDe(c), { libelle: t('cond.deDAgonie') }, { roll: 5, target: 10 }), reussi: true, contexte: { id: 'hemorragie', suspendue: true } },
+    ] });
     expect(c.dead).toBeFalsy();
   });
 

@@ -3,7 +3,7 @@
  * Perturbante, dégagement des plus petits, retrait d'entités, traversée de zones. La géométrie
  * qu'ils lisent vit dans `combatGeometry.ts`.
  */
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeSansObjet, ligneDeTexte } from '../engine/journal';
 import type { BattleState } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
@@ -206,7 +206,8 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
   if (mover.dead || isOutOfAction(mover, catalogue)) return;
   for (const z of battle.zones) {
     if (!z.crossTest || !path.some((p) => zoneCovers(z, p))) continue;
-    if (zoneSansEffetSur(z, mover, catalogue)) { get().battle?.log.push(ev('information', ligneDeTexte(t('cf.immuniteAuDomaine', { name: nomDe(mover), spell: z.label })), mover.id)); continue; }
+    const sansEffet = zoneSansEffetSur(z, mover, catalogue);
+    if (sansEffet) { get().battle?.log.push(ev('information', entreeDeSansObjet(nomDe(mover), sansEffet), mover.id)); continue; }
     get().battle?.log.push(ev('deplacement', ligneDeTexte(t('cf.traverseeDeZone', { name: nomDe(mover), zone: z.label })), mover.id));
     bus.emit(EVT.SCENE_DIRTY);
     const caster = resolveCaster(z.casterId) ?? mover;

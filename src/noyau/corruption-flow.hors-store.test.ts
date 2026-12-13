@@ -17,7 +17,6 @@ import { catalogueDeCorruption, LIVRE_DE_CORRUPTION } from './corruption.testkit
 import { fenetreDeCorruption } from './fenetreDeCorruption';
 import { jetsEnVue } from './jetsEnVue';
 import { FLOWS } from './rollFlowSpecs';
-import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -270,9 +269,10 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     gainCorruption(banc.getState, banc.setState, a, 1);
     banc.getState().jetLancer('corruption');
     banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 3, target: 30, sl: drFixe(2), success: verdictFixe(true) } });
+    const entrees = capterLesEntrees(banc);
     banc.getState().jetValider('corruption');
     expect(banc.getState().party.find((h) => h.id === a.id)!.mutations ?? []).toHaveLength(0);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/contient sa Corruption/);
+    expect([entrees, banc.getState().pendingRenounce], 'la rangée de la fenêtre a dit le verdict ; contenue, rien ne suit').toEqual([[], null]);
   });
 
   it('limites dépassées → damné + hors-jeu (dead)', () => {

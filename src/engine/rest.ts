@@ -56,18 +56,18 @@ import {
   type Disease,
 } from './disease';
 import { MINUTES_PER_DAY } from './clock';
-import { isStarving, isThirsty, isDeprived } from './provisions';
+import { isDeprived } from './provisions';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { applyHealWounds, cappedHealAmount, soinBloqueAZero } from './healing';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { t, type MsgKey } from '../i18n';
+import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
 import { garanti } from '../lib/garanti';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from './journal';
 
 /** Le Test de récupération de la nuit, tel que le jet d'office, l'étape de cascade et le Test différé d'un PNJ gardé le
  *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté. LDB 18 l.296 */
@@ -92,17 +92,12 @@ export function refusDeRecuperation(c: Combatant, cat: Catalogue = catalogueDuPr
   return isDeprived(c) ? 'prive' : null;
 }
 
-/** Le constat qu'une nuit écrit pour un dormeur que le repos ne soigne pas (`refusDeRecuperation`), sans son nom :
- *  le message et ses paramètres ; `null` s'il récupère. Partagé par la nuit d'un bloc (`restRecovery`) et la
- *  nuit en cascade (`buildNightCascade`). */
-export function constatSansRecuperation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { cle: MsgKey; params?: Record<string, string> } | null {
+/** L'entrée qu'une nuit écrit pour un dormeur que le repos ne soigne pas (`refusDeRecuperation`) ; `null` s'il
+ *  récupère. Partagée par la nuit d'un bloc (`restRecovery`) et la nuit en cascade (`nuitDuDormeur`). */
+function entreeSansRecuperation(c: Combatant, cat: Catalogue): EntreeDuJournal | null {
   if (c.dead || c.outOfRencontre) return null;
-  switch (refusDeRecuperation(c, cat)) {
-    case 'instable': return { cle: 'rest.noRest' };
-    case 'soinBloque': return { cle: 'rest.soinBloqueSansRepos' };
-    case 'prive': return { cle: 'rest.deprived', params: { etat: isStarving(c) && isThirsty(c) ? t('rest.deprivedBoth') : isThirsty(c) ? t('rest.deprivedThirst') : t('rest.deprivedHunger') } };
-    case null: return null;
-  }
+  const cause = refusDeRecuperation(c, cat);
+  return cause ? entreeDeSansObjet(nomDe(c), { motif: 'sansRecuperation', cause }) : null;
 }
 
 /**
@@ -268,16 +263,16 @@ export function applyRecoveryDay(
 
 /** La nuit d'un dormeur vivant dont les Tests sont des étapes : la récupération (Résistance Accessible, LDB 18 l.296)
  *  et les cauchemars (Calme Facile, LDB 21 l.95) partent par `jet` ; sans Test utile, la récupération s'applique ici, et
- *  la nuit dit pourquoi le dormeur ne récupère pas (`constatSansRecuperation`). Rend les lignes de ce qu'elle applique.
+ *  la nuit dit pourquoi le dormeur ne récupère pas (`entreeSansRecuperation`). Rend les lignes de ce qu'elle applique.
  *  Partagé par la nuit du groupe (`buildNightCascade`) et celle d'un membre de la réserve (`runDailyUpkeep`). */
 export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
   if (regimeDesBlessures(cat).coeur === 'ldb' && needsRecoveryRoll(c, cat)) {
     jet(testDeRecuperation());
   } else {
-    const sans = constatSansRecuperation(c, cat);
+    const sans = entreeSansRecuperation(c, cat);
     applyRecoveryDay(c, null, lignes, cat);
-    if (sans) lignes.push(ligneDeTexte(t(sans.cle, { ...sans.params, name: nomDe(c) })));
+    if (sans) lignes.push(sans);
   }
   if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: TEST_DES_CAUCHEMARS, difficulty: 'facile' });
   return lignes;
@@ -292,14 +287,13 @@ export function restRecovery(
 ): EntreeDuJournal[] {
   if (c.dead || c.outOfRencontre) return []; // un mort / éjecté ne se repose pas
   const journal: EntreeDuJournal[] = [];
-  const ajouter = (cle: MsgKey, params?: Parameters<typeof t>[1]) => {
-    journal.push(ligneDeTexte(t(cle, { ...params, name: nomDe(c) })));
-    bilan?.constats.push(ligneDeTexte(t(cle, { ...params, name: '' }).trimStart()));
+  const dire = (sans: EntreeDuJournal) => {
+    journal.push(sans);
+    bilan?.constats.push(sans);
   };
-  // LDB 16 l.105 : un dormeur à stabiliser ne se repose pas du tout (ni Exténué, ni cauchemars).
+  // LDB 16 l.105
   if (unstable(c, cat)) {
-    const sans = garanti(constatSansRecuperation(c, cat), c.id, 'dormeur à stabiliser');
-    ajouter(sans.cle, sans.params);
+    dire(garanti(entreeSansRecuperation(c, cat), c.id, 'dormeur à stabiliser'));
     return journal;
   }
 
@@ -331,7 +325,7 @@ export function restRecovery(
   const healed = c.wounds.current - startPB;
   if (healed > 0) bilan?.constats.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: healed }));
   bilan?.constats.push(...sejour);
-  const sans = constatSansRecuperation(c, cat);
-  if (sans) ajouter(sans.cle, sans.params);
+  const sans = entreeSansRecuperation(c, cat);
+  if (sans) dire(sans);
   return journal;
 }

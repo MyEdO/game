@@ -39,7 +39,7 @@ import { t } from '../../i18n';
 import type { Combatant } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
+import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combatFlow). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
@@ -176,7 +176,7 @@ function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Appliqu
 }
 
 // ============================================================================================
-// GATE D'ACTION PAR ROUND (op `testDAgir`, Racine de mandragore, LDB 71 l.35), résolu au début du tour du
+// GATE D'ACTION PAR ROUND (op `testDAgir`, Racine de mandragore LDB 71 l.35, Désorientation VDM 08 l.344), résolu au début du tour du
 // porteur, cadence-aware :
 //  - porteur SURFACÉ (`surfaceOf`) → étape de cascade `testDAgir` INFLUENÇABLE ; sur un échec, l'applier INSÈRE
 //    l'étape de CHOIX `choixDAgir`, dont l'issue s'applique sur la battle COURANTE (le tour vient de commencer) ;
@@ -187,7 +187,7 @@ function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Appliqu
 export interface ActGateOutcome { loseMovement: boolean; lines: EntreeDuJournal[] }
 
 /** Résout les gates d'action du combattant qui DEVIENT actif. UN Test par Caractéristique gatée et par
- *  Round (LDB 71). */
+ *  Round (LDB 71 l.35 ; VDM 08 l.344). */
 export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutcome {
   const out: ActGateOutcome = { loseMovement: false, lines: [] };
   const etat = get();
@@ -218,8 +218,8 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
     const base = rawCombatTestBase(c, teste, undefined, cat);
     const res = rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), combatTestPenalty(c, { characteristic: char }, cat), getTestPolicy(cat));
     const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: { entite: src } } : {}) } as const;
-    out.lines.push({ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success });
-    if (!res.success) { out.loseMovement = true; out.lines.push(ligneDeTexte(t('turn.testDAgirGardeLAction', { name: nomDe(c) }))); }
+    out.lines.push({ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success, contexte: { id: 'testDAgir' } });
+    if (!res.success) out.loseMovement = true;
   }
   return out;
 }
@@ -240,7 +240,7 @@ export const TABLES = {
     // Étape `testDAgir` (porteur surfacé) : succès → rien à restreindre ; échec → étape de CHOIX insérée.
     testDAgir: (_get, _set, step, hero) => {
       if (!hero || !step.result) return;
-      if (step.result.success) return { applique: [ligneDeTexte(t('turn.testDAgirReussi', { name: nomDe(hero) }))] };
+      if (step.result.success) return {};
       const choix = choiceStep({
         id: `choixDAgir-${hero.id}`, kind: 'choixDAgir', actorId: hero.id, icon: 'objet/consommable',
         label: t('turn.choixDAgir'),
@@ -250,11 +250,8 @@ export const TABLES = {
         ],
         defaultChoice: 'action',
       });
-      return {
-        // LDB 71
-        applique: [ligneDeTexte(t('turn.testDAgirRate', { name: nomDe(hero) }))],
-        ...(choix ? { insert: [choix] } : {}),
-      };
+      // LDB 71 l.35 ; VDM 08 l.344
+      return choix ? { insert: [choix] } : {};
     },
     // Étape `choixDAgir` : applique l'issue sur la battle COURANTE (le tour du porteur vient de démarrer).
     choixDAgir: (get, set, step, hero) => {

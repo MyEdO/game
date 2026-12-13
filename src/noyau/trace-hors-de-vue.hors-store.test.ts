@@ -1,6 +1,6 @@
 /**
  * L'ENTRÉE D'UN DÉ NE NOMME PAS UN COMBATTANT HORS DE VUE (#4017) : `CampDuJet.nom` s'écrit par `nomDe`, comme
- * `OpposedFreeze.attackerName` ; l'issue d'une Approche nomme sa source par `nomEnVue`, celle d'un rechargement (entrée `recharge`) son porteur, celle d'une Peur surmontée sa source. `siege-enceinte` pose au départ des assaillants que la muraille cache au groupe, d'autres qu'il voit.
+ * `OpposedFreeze.attackerName` ; le refus d'un geste après une Approche ratée nomme sa source par `nomDe`, celle d'un rechargement (entrée `recharge`) son porteur, celle d'une Peur surmontée sa source. `siege-enceinte` pose au départ des assaillants que la muraille cache au groupe, d'autres qu'il voit.
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -20,6 +20,7 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios/index';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { personneDuDecideurAuto, personnesCandidates } from './personneChoisie';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -38,7 +39,7 @@ import { nomDIndividu } from './monde/sceneNpc';
 import { applyZoneCrossings } from './combatPlacement';
 import { fixtureText } from '../i18n/fixtureText';
 import { enTeteDuPorteur, ficheDuPorteur } from './ficheDuPorteur';
-import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
+import { texteOuNomDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { drFixe } from '../engine/tests.testkit';
 
@@ -113,9 +114,9 @@ describe('OpposedFreeze.attackerName — la ligne du jet figé d’un Test oppos
   });
 });
 
-describe('Approche — l’issue d’une Approche nomme sa source par `nomEnVue`', () => {
-  /** La ligne de journal de l'Approche ratée d'un héros vers `source`, ouverte par un pas vers elle. */
-  function ligneDeLApproche(source: 'cache' | 'vu'): { ligne: string; nom: string } {
+describe('Approche — le geste refusé après une Approche ratée nomme sa source par `nomDe`', () => {
+  /** Le refus du pas que rejoue un héros vers `source` après avoir raté son Approche, ouverte par le même pas. LDB 21 l.27 */
+  function refusApresLApproche(source: 'cache' | 'vu'): { refus: string | undefined; heros: Combatant; nom: string } {
     const s = siege();
     const etat = s.banc.getState() as unknown as Jeu;
     const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;
@@ -124,19 +125,19 @@ describe('Approche — l’issue d’une Approche nomme sa source par `nomEnVue`
     const pas = { x: h.x + Math.sign(src.x - h.x), y: h.y + Math.sign(src.y - h.y) };
     retenuParLaPeur(s.banc.getState, s.banc.setState, heros, pas, { kind: 'tile', pt: pas });
     avanceEtapeCascade(s.banc.getState, () => 95);
-    const log = (s.banc.getState() as unknown as Jeu).battle!.log;
-    return { ligne: texteOuNomDe(log[log.length - 1].entree), nom: s[source].label };
+    expect(s.banc.getState().battle!.fearGate).toBe('failed');
+    retenuParLaPeur(s.banc.getState, s.banc.setState, heros, pas, { kind: 'tile', pt: pas });
+    return { refus: s.banc.getState().refus?.texte, heros, nom: s[source].label };
   }
 
   it('hors de vue : « Inconnu »', () => {
-    const { ligne, nom } = ligneDeLApproche('cache');
-    expect(ligne.includes(INCONNU), ligne).toBe(true);
-    expect(ligne.includes(nom), ligne).toBe(false);
+    const { refus, heros } = refusApresLApproche('cache');
+    expect(refus).toBe(t('cs.fearNoApproach', { name: nomDe(heros), feared: INCONNU }));
   });
 
   it('en vue : son nom', () => {
-    const { ligne, nom } = ligneDeLApproche('vu');
-    expect(ligne.includes(nom), ligne).toBe(true);
+    const { refus, heros, nom } = refusApresLApproche('vu');
+    expect(refus).toBe(t('cs.fearNoApproach', { name: nomDe(heros), feared: nom }));
   });
 });
 
@@ -401,7 +402,7 @@ describe('designerLaPersonne — le décideur surfacé sans personne connue ne d
     runCombatFlow({ get: banc.getState, set: banc.setState, target: cache, caster: heros, label: 'Colérique' }, PREJUGE_ENVERS);
     expect(banc.getState().pendingCascade?.participants.find((e) => e.kind === 'personneChoisie')).toBeUndefined();
     expect(enversDe(banc, cache.id)).toEqual([]);
-    expect(banc.getState().pendingLogQueue.map((q) => texteDe(q.entree))).toEqual([t('op.personneAbsente', { src: t('op.nature.effet'), name: INCONNU })]);
+    expect(banc.getState().pendingLogQueue.map((q) => q.entree)).toEqual([{ sorte: 'sansObjet', nom: t('op.nature.effet'), raison: { motif: 'sansPersonneADesigner' } }]);
   });
 });
 

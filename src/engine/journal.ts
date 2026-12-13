@@ -127,7 +127,9 @@ export type ContexteDuJet =
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }
   | { id: 'disponibilite'; quantite: number }
-  | { id: 'seuil'; verdict: PlayerText };
+  | { id: 'seuil'; verdict: PlayerText }
+  | { id: 'testDAgir' | 'protection' | 'secondeVue' | 'petitePriere' }
+  | { id: 'hemorragie'; suspendue?: true };
 
 /** Les chiffres d'une touche : Localisation (relancée ou non), marque Critique, Dégâts bruts et Blessures. LDB 18 l.53, l.55 */
 export interface ChiffresDuCoup { lieu?: HitLocation; relance: boolean; critique: boolean; degats: number; blessures: number }
@@ -229,10 +231,10 @@ export type FaitDuGrappin =
  *  et `source` tels que le groupe les connaît à sa naissance. LDB 21 l.25 ; `qualiteJugee` : la qualité qu'un évaluateur
  *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 ;
  *  `etenduEchoue` : le Test étendu dont l'échec ramène le cumul à zéro, `objet` ce qu'il vise et `porteur` qui le mène, tels
- *  que le groupe les connaît. CRB 076 l.113 ; `sansObjet` : une op restée sans objet sur le porteur `nom`, et sa `raison`.
+ *  que le groupe les connaît. CRB 076 l.113 ; `sansObjet` : une op, un Effet, un événement ou une étape resté sans objet sur son sujet `nom`, et sa `raison`.
  *  `refus` : un geste, un Test ou une étape de flux qui n'a pas lieu, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
- *  (`absent`), n'est plus en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
+ *  (`absent`), n'est pas en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
  *  tiré qu'elle annonce. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
@@ -278,6 +280,10 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'narration'; texte: PlayerText; nombre?: number }
 );
 
+/** L'entrée qui dit qu'une op, un Effet, un événement tiré ou une étape est resté sans objet, `nom` son sujet (le
+ *  porteur, sinon le libellé du navire, de l'Effet ou de l'événement), rédigée par `humanizeSansObjet`. */
+export const entreeDeSansObjet = (nom: PlayerText, raison: RaisonSansObjet): EntreeDuJournal => ({ sorte: 'sansObjet', nom, raison });
+
 /** L'entrée d'un refus dit au journal, rédigée par `humanizeRefus`. */
 export const entreeDeRefus = (raison: RaisonDuRefus): EntreeDuJournal => ({ sorte: 'refus', raison });
 
@@ -302,7 +308,7 @@ export const ligneDeTexte = (texte: string, habit: HabitDeLEntree = {}): EntreeL
 /** L'entrée `narration` de la prose d'auteur `texte`, dite telle quelle. */
 export const entreeDeNarration = (texte: PlayerText): EntreeDuJournal => ({ sorte: 'narration', texte });
 
-/** L'entrée de la conséquence de `source` non appliquée, ce qu'elle visait (`absent`) n'étant plus en jeu. */
+/** L'entrée de la conséquence de `source` non appliquée, ce qu'elle visait (`absent`) n'étant pas en jeu. */
 export const entreeDeConsequencePerdue = (source: SourceDuFait, absent: 'cible' | 'navire'): EntreeDuJournal => ({ sorte: 'consequencePerdue', source, absent });
 
 /** L'entrée qui désigne la donnée `cible`. */

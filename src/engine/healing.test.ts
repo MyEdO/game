@@ -14,6 +14,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { possesses } from './skills';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { nomDe } from './nom';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -331,7 +332,8 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     expect(faitsDe(a)).toEqual([]);
   });
 
-  it('l’acte `munition-logee` : un Test de Guérison réussi retire 1 munition quel que soit le DR et dit EXACTEMENT le pion retiré, un échec ne retire ni ne dit rien (LDB 62 l.250)', () => {
+  /** MUTATION : rendre `[]` sans pion de l'État (`resolveSoinDEtat`) — le soin sans objet ne se dit plus. */
+  it('l’acte `munition-logee` : un Test de Guérison réussi retire 1 munition quel que soit le DR et dit EXACTEMENT le pion retiré, un échec ne retire ni ne dit rien, sans munition logée le soin est sans objet (LDB 62 l.250)', () => {
     const munition = retraitParSoins('munition-logee', cat)!;
     const G = { test: 'guerison', bandages: false } as const;
     expect([0, 1, 3].map((dr) => pionsRetiresParSoins(munition, dr, 9, true, G, cat))).toEqual([1, 1, 1]);
@@ -341,5 +343,7 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     expect(stacks(t, 'munition-logee', cat)).toBe(1);
     expect(resolveSoinDEtat(t, 'munition-logee', 0, false, G, cat, 3)).toEqual([]);
     expect(stacks(t, 'munition-logee', cat)).toBe(1);
+    const t2 = hero({ id: 't2', conditions: [] });
+    expect(resolveSoinDEtat(t2, 'munition-logee', 3, true, G, cat, 3)).toEqual([{ sorte: 'sansObjet', nom: nomDe(t2), raison: { op: 'removeCondition', etat: 'munition-logee' } }]);
   });
 });

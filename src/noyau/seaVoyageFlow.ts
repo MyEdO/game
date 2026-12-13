@@ -3243,7 +3243,6 @@ export const TABLES = {
       const forcePace = Number(step.meta?.forcePace ?? 0);
       patchSea(get, set, { paceToday: won ? 'reussite' : 'echec' });
       noteManieurs(get, set, step);
-      // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
       const j = [ligneDeTexte(t('sv.stepIssue', { label: String(step.label), issue: won ? t('sv.paceWon', { m: forcePace }) : t('sv.paceLost') }))];
       noteSeaLine(get, set, j);
       return { applique: j };
@@ -3259,7 +3258,6 @@ export const TABLES = {
         if (!aLui || !row.result) continue;
         const { porteur } = aLui;
         if (porteur.regimeDeBord) porteur.regimeDeBord = { ...porteur.regimeDeBord, joursDeSoupe: 0 };
-        // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
         lignes.push(...applyContraction(porteur, 'scorbut', row.result.success, battleRng(), undefined, catalogue));
         aLui.ecrire();
       }
@@ -3302,7 +3300,6 @@ export const TABLES = {
       const lignes: EntreeDuJournal[] = [];
       for (const row of step.participants ?? []) {
         const hero = porteurParId(get(), row.id);
-        // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
         // Succès sans effet (rien à ajouter) → aucune conséquence.
         if (!hero || !row.result || row.result.success) continue;
         lignes.push(...poserLEtat(hero, 'extenue', 1, get().catalogue));
@@ -3346,7 +3343,7 @@ export const TABLES = {
       if (hero && !step.result.success) {
         j.push(...applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, label: t('sv.fuiteDeVapeur'), catalogue: get().catalogue, ...crochetDePerteHorsCoup(get, set) }));
         set({ party: [...get().party] });
-      } else if (hero) j.push(ligneDeTexte(t('sv.dodgedSteam', { name: nomDe(hero) })));
+      }
       const insert = buildPostProgressionSteps(get);
       return { applique: j, insert: insert.length ? insert : undefined };
     },
@@ -3393,8 +3390,7 @@ export const TABLES = {
       const reparation = reparationMaritime(cat);
       const blessures = step.result.success && plafondDeLaReparationDuGroupe(vessel, get().party, cat) > 0;
       if (step.result.success && blessuresDeCoqueARestaurer(vessel, cat).missing <= 0) set({ vessel: { ...vessel, reparationTemporaire: undefined } });
-      const line = t(step.result.success ? 'sv.reparationDuGroupeTient' : 'sv.reparationDuGroupeRatee');
-      return { applique: [ligneDeTexte(line)], insert: desDeReparation(
+      return { insert: desDeReparation(
         step, { kind: 'mer-reparation-du-groupe-duree', tirage: reparation.testHours },
         blessures ? { kind: 'mer-reparation-du-groupe-blessures', tirage: reparation.woundsPerTest, label: t('sv.reparationDuGroupeBlessures') } : undefined,
       ) };
@@ -3423,7 +3419,7 @@ export const TABLES = {
       const artisan = step.meta?.constructeur === undefined ? { artisanId: step.actorId, specialiteReparation: step.teste?.skill?.spec } : {};
       const jete = { ...step, meta: { ...step.meta, ...artisan } };
       if (!chantierDeLaReparation(s, jete, s.catalogue)) return { applique: [entreeDeRefus({ motif: 'chantierInterrompu' })] };
-      if (!step.result.success) return { applique: [ligneDeTexte(t('sv.reparationDuGroupeRatee'))] };
+      if (!step.result.success) return {};
       const { permanentRepairWounds, permanentRepairHours } = navigationFluviale(s.catalogue);
       return { insert: desDeReparation(
         jete, { kind: DUREE_DE_REPARATION_FLUVIALE, tirage: permanentRepairHours },
@@ -3493,9 +3489,8 @@ export const TABLES = {
       const dr = success && best ? lighthouseOrientationDR(best.actor, clocher, catalogue) : 0;
       patchSea(get, set, { lighthouseDR: dr });
       // MDG 13 l.335, l.351
-      const j = [ligneDeTexte(success
-        ? t(clocher ? 'sv.clocherHeard' : 'sv.lighthouseSeen', { dr })
-        : t(clocher ? 'sv.clocherMissed' : 'sv.lighthouseMissed'))];
+      if (!success) return;
+      const j = [ligneDeTexte(t(clocher ? 'sv.clocherHeard' : 'sv.lighthouseSeen', { dr }))];
       noteSeaLine(get, set, j);
       return { applique: j };
     },
@@ -3504,13 +3499,7 @@ export const TABLES = {
     'equipage-embuscade': (get, set, step) => {
       const plan = get().travelPlan;
       const route = (get().worldMap as WorldMap | undefined)?.routes.find((r) => r.id === plan?.routeId);
-      const success = step.result?.success ?? false;
-      const j = [ligneDeTexte(success
-        ? t('sv.lookoutOk')
-        : t('sv.lookoutKo'))];
-      noteSeaLine(get, set, j);
-      openAuthoredSeaAmbush(get, set, route, success);
-      return { applique: j };
+      openAuthoredSeaAmbush(get, set, route, step.result?.success ?? false);
     },
     /** Le choix de Progression (MDG 14 l.63) n'a pas d'issue propre : il INSÈRE la voie retenue. */
     'merProgressionChoix': (get, set, step) => {
@@ -3561,10 +3550,9 @@ export const TABLES = {
       if (!sea?.stranded) return;
       const label = sea.stranded.label;
       // MDG 13 l.473
-      const j = step.result.success
-        ? [ligneDeTexte(t('sv.freedFromStrand', { hazard: label }))]
-        : [ligneDeTexte(t('sv.stillStranded', { hazard: label }))];
-      if (step.result.success) patchSea(get, set, { stranded: undefined });
+      if (!step.result.success) return;
+      const j = [ligneDeTexte(t('sv.freedFromStrand', { hazard: label }))];
+      patchSea(get, set, { stranded: undefined });
       noteSeaLine(get, set, j);
       return { applique: j };
     },
