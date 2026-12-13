@@ -69,7 +69,7 @@ import {
   echoirLesEffets,
   echoirPionsLies,
   echuAHorloge,
-  purgerEtats,
+  purgerLesEtats,
   removeActiveEffects,
   syncDerivedConditions,
 } from '../engine/conditions';
@@ -196,13 +196,9 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   // LDB 72 l.18
   const echu = (x: ConditionInstance) => x.untilTime != null && x.untilTime <= a;
   const reveilDiffere = differerReveilDuDormeur(h, echu, cat);
-  for (const x of (h.conditions ?? []).filter(echu)) {
-    lignes.push(ligneDeTexte(t('upkeep.condFades', { name: nomDe(h), cond: refLabel('etats', { id: x.id }, undefined, cat) })));
-  }
   const sortie: Applique = [];
   echoirPionsLies(h, a, sortie, cat);
-  purgerEtats(h, echu, sortie, cat);
-  lignes.push(...sortie);
+  lignes.push(...sortie, ...purgerLesEtats(h, echu, cat));
   // LDB 20 l.170
   lignes.push(...syncDerivedConditions(h, cat));
   return { lignes, mute: reveilDiffere || geles.length > 0 };

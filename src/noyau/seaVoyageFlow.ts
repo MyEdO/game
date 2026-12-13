@@ -140,7 +140,7 @@ import {
 } from '../engine/seaNavigation';
 import { exposureFirstFailChars } from '../engine/exposure';
 import { pursuitOutcome } from '../engine/pursuit';
-import { addCondition, poserEtatAAuteur, removeCondition } from '../engine/conditions';
+import { poserEtatAAuteur, poserLEtat, removeCondition } from '../engine/conditions';
 import { effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { findSeaHazard, findWhirlpool, strandingOccurs, strandingPenaltyLine, debrisEntangleFor } from '../engine/seaPerils';
 import {
@@ -3291,8 +3291,7 @@ export const TABLES = {
         // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
         // Succès sans effet (rien à ajouter) → aucune conséquence.
         if (!hero || !row.result || row.result.success) continue;
-        addCondition(hero, 'extenue', undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue);
-        lignes.push(ligneDeTexte(t('sv.exhaustionGot', { name: nomDe(hero), diff: libelleDeDifficulte(garanti(row.difficulty, row.id, 'Difficulté de la rangée d’Épuisement'), coeurDeLaPartie(get().catalogue)) }), { ton: 'echec' }));
+        lignes.push(...poserLEtat(hero, 'extenue', 1, get().catalogue));
       }
       set({ party: [...get().party] });
       return { applique: lignes };

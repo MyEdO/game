@@ -122,8 +122,7 @@ export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, ta
 /** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */
 export type ContexteDuJet =
   | { id: 'faim' | 'soif'; malus: number; enDR?: true }
-  | { id: 'marcheForcee'; extenue: number }
-  | { id: 'naufrage' | 'repriseDeControle' | 'dansLeDos' }
+  | { id: 'marcheForcee' | 'naufrage' | 'repriseDeControle' | 'dansLeDos' }
   | { id: 'mainEnsanglantee' | 'ambitionAneantie' | 'beteExtenuee' | 'calfatage' | 'detection' }
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }

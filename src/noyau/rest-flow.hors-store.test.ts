@@ -206,17 +206,30 @@ describe('ouvrirLeRepos / choix par héros', () => {
     expect(symptomes, '2ᵉ échec, Fièvre DÉJÀ Grave : l’échelon suivant tombe').toContain('toxine');
   });
 
-  it('cascade : valider une MARCHE FORCÉE ratée applique +Exténué (applicateur marche-forcee)', () => {
-    const h = banc.getState().party[0];
-    const exten0 = stacks(h, 'extenue');
-    // Cascade à une BANDE de marche forcée (#1117 L3), jet de la rangée figé sur un ÉCHEC.
+  /** La bande de nuit `kind` de `h`, son jet figé sur `reussi`, validée : les faits que son applicateur verse au
+   *  journal. */
+  const bandeValidee = (kind: 'marche-forcee' | 'cauchemar', h: Combatant, reussi: boolean) => {
+    const avant = banc.getState().journal.length;
     banc.setState({ pendingCascade: cascadeDeTest([
-      { id: 'bande-m1', kind: 'marche-forcee', label: fixtureText('Marche forcée'), aggregate: 'none',
-        participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 40, target: 40, result: { roll: 99, target: 40, sl: drFixe(-4), success: verdictFixe(false) } }] },
-    ], { title: 'Marche', purpose: 'night' }) });
-    banc.getState().jetValider('cascade'); // verrouille l'échec → +Exténué (applyForcedMarch)
-    expect(stacks(banc.getState().party[0], 'extenue')).toBe(exten0 + 1);
+      { id: 'bande-m1', kind, label: fixtureText('Bande de nuit'), aggregate: 'none',
+        participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 40, target: 40,
+          result: reussi ? { roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true) } : { roll: 99, target: 40, sl: drFixe(-4), success: verdictFixe(false) } }] },
+    ], { title: 'Nuit', purpose: 'night' }) });
+    banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCascade).toBeNull();
+    return banc.getState().journal.slice(avant).filter((e) => e.sorte === 'fait');
+  };
+
+  it('cascade : une MARCHE FORCÉE ratée par un porteur Surchargé verse exactement le fait de +2 Exténué ; réussie, aucun (LDB 51 l.195)', () => {
+    const h = banc.getState().party[0];
+    h.items!.push({ uid: 'charge', label: fixtureText('Charge'), kind: 'misc', qualities: [], enc: 100, equipped: false });
+    expect(bandeValidee('marche-forcee', h, true), 'réussie').toEqual([]);
+    expect(bandeValidee('marche-forcee', h, false), 'ratée, Surchargé').toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: h.id, id: 'extenue', valeur: 2 } }]);
+  });
+
+  it('cascade : un CAUCHEMAR raté verse exactement le fait de +1 Exténué (LDB 21 l.95)', () => {
+    const h = banc.getState().party[0];
+    expect(bandeValidee('cauchemar', h, false)).toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: h.id, id: 'extenue', valeur: 1 } }]);
   });
 
   it('avec une TENTE dans le paquetage : pas d’Exposition par nuit difficile (note de campement au journal)', () => {

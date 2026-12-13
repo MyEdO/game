@@ -1895,8 +1895,6 @@ export const fr = {
   'cond.hemorragieSuspendue': "La mort de {name} par hémorragie est suspendue ({roll} ≤ {threshold}).",
   'cond.bleedDeath': "{name} : l'hémorragie l'emporte ({roll} ≤ {threshold}).",
   'cond.bleedSurvive': "{name} survit à l'hémorragie ({roll} > {threshold}).",
-  'cond.nightmareNone': "{name} dort d'un sommeil sans rêve.",
-  'cond.nightmare': '{name} est en proie à de terribles cauchemars (Calme +40 raté) et gagne Exténué.',
   // ── Phase C : narration moteur (GameOp/applyOps). Patrons byte-identiques. ──
   'op.blessures': '{name} subit {n} Blessure(s){mitig}.',
   'op.soin': '{name} regagne {n} Blessure(s).',
@@ -3602,7 +3600,6 @@ export const fr = {
   'tf.titreDuJour': 'Journée de route',
   'tf.titreDuJourForce': 'Journée de route — allure forcée',
   'tf.vehiculeHorsDUsage': 'Le véhicule est hors d’usage — la route continue à pied.',
-  'tf.fragmentExtenue': '+{n} Exténué',
   'tf.tientLAllure': 'tient l’allure',
   'tf.flanche': 'flanche',
   'tf.resteEnSelle': 'se maintient en selle',
@@ -3794,8 +3791,6 @@ export const fr = {
   'rest.deprivedBoth': 'affamé et assoiffé',
   'rest.deprivedThirst': 'assoiffé',
   'rest.deprivedHunger': 'affamé',
-  'rest.fatigueGone': '{name} se réveille reposé (Exténué dissipé).',
-  'rest.nightmares': '{name} a fait des cauchemars ({n}/{total} nuit{s}) → Exténué.',
 
   // ── #1318 V8c₃ — TRAUMATISMES (`engine/trauma.ts`, `tra.*`, LDB 18 / AA 07). La LOCALISATION vient
   // de `locationLabel(loc, bodyShape)` (`engine/types.ts`) : treize lignes rendaient l'id d'impact brut
@@ -3868,7 +3863,6 @@ export const fr = {
   'rf.titleDays': '— Le groupe se repose {n} jours —',
   'rf.titleNight': '— Le groupe dort jusqu’à l’aube —',
   'rf.dreamless': "{name} dort d'un sommeil sans rêve.",
-  'rf.nightmareFail': '{name} est en proie à de terribles cauchemars (Calme +40 raté) → Exténué.',
   'rf.shelterOk': '{name} dresse un abri — le camp tient la nuit.',
   'rf.shelterKo': 'Aucun abri ne protège du temps.',
   'rf.exposureEndured': '{name} endure {what} sans dommage.',
@@ -3949,7 +3943,6 @@ export const fr = {
   'sv.paceLost': 'le navire garde son allure.',
   'sv.paceRefus': 'Forcer le rythme : {refus} Le navire garde son allure.',
   'sv.waterContaminated': "Le tonneau d'eau est CONTAMINÉ ({disease}) — quiconque y boit s'expose désormais.",
-  'sv.exhaustionGot': '{name} — Épuisement (Résistance {diff}) : +1 Exténué.',
   'sv.progressOfDay': 'Progression du jour : {miles} milles.',
   // MDG 14 l.55
   'sv.progressOfDayPlancher': "Progression du jour, au plancher de Manque de bras (aucun membre d'équipage apte) : {miles} milles.",
@@ -4191,15 +4184,14 @@ export const fr = {
   'exp.desavantage': '{name} — {cause} — Désavantage aux Tests ({tests}).',
   'exp.tousLesTests': 'tous',
   'exp.peril': 'Exposition mortelle',
-  'exp.sombre': '{name} perd connaissance et mourra dans {heures} h sans protection.',
+  'exp.sombre': '{name} mourra dans {heures} h sans protection.',
   'exp.shivers': '{name} grelotte — −10 CT/Agilité/Dextérité (Exposition au froid).',
   'exp.frozen': '{name} est transi — −10 à toutes les autres Caractéristiques.',
-  'exp.heatstruck': '{name} suffoque de chaleur — −10 Intelligence/Force Mentale, +1 Exténué.',
-  'exp.overwhelmed': '{name} est accablé — −10 à toutes les autres Caractéristiques, +1 Exténué.',
+  'exp.heatstruck': '{name} suffoque de chaleur — −10 Intelligence/Force Mentale.',
+  'exp.overwhelmed': '{name} est accablé — −10 à toutes les autres Caractéristiques.',
   'exp.fromCold': 'du froid',
   'exp.fromHeat': 'de la chaleur',
   'exp.wounds': '{name} souffre {what}.',
-  'exp.sinksFrozen': '{name} sombre, gelé — Inconscient.',
   'exp.sealskinHeld': '{name} — la peau de phoque retient le froid (échec de justesse tenu, +1 DR).',
 
   // ── #1318 V8c₄ — LOCALISATIONS DE BATEAU (`engine/shipCritical.ts`, `shipLoc.*`, MDG 13 l.575-582
@@ -4304,7 +4296,6 @@ export const fr = {
   // ── #1318 V8c₄ — ENTRETIEN QUOTIDIEN (`noyau/upkeep.ts`, `upkeep.*`). `upkeep.fades` sert les DEUX
   // purges d'horloge (pénalité d'incantation ET effet actif) : une seule phrase, deux sites.
   'upkeep.fades': '{name} : {what} se dissipe.',
-  'upkeep.condFades': "{name} : l'État {cond} se dissipe.",
   'upkeep.fadesAdventure': "{name} : {what} se dissipe (fin de l'aventure).",
   'plaie.infectee': '{name} contracte une Infection de plaie.',
   'plaie.pansee': '{name} a reçu des soins pour sa plaie ouverte.',
@@ -4433,7 +4424,6 @@ export const fr = {
   'tp.supplementPratiquer': '{activite} : {competence}',
   'tp.supplementRenoncer': 'Renoncer à l’Activité supplémentaire',
   'tp.campForfeit': '{name} renonce aux {n} DR du camp qui restent.',
-  'tp.campCare': 'Camp bien monté : {name} récupère (−{n} Exténué).',
   'tp.mapDone': "La carte de l'itinéraire est ACHEVÉE ({dr}/{dr} DR).",
   'tp.mapProgress': 'Cartographie : {total}/{target} DR.',
   'tp.mapFailed': 'La carte de l’itinéraire est manquée : la Cartographie repart de zéro.',
@@ -4980,12 +4970,9 @@ export const fr = {
 
   // ── #1318 V8c₅ — VOYAGE À PIED : marche forcée et fatigue d'Encombrement (`engine/travel.ts`,
   // `trv.*`, LDB 51 l.195 / LDB 61 l.35-48). La Compétence vient de `skills.json` (jamais bakée).
-  'trv.forcedMarchOk': "{name} — marche forcée : il tient l'allure.",
-  'trv.forcedMarchFail': '{name} — marche forcée : ÉCHEC, +{n} Exténué{over}.',
-  'trv.fragOverloaded': ' (surchargé)',
   'trv.forcedMarchLabel': 'marche forcée : Test de {skill}',
   'trv.issueHold': "il tient l'allure",
-  'trv.issueFail': 'ÉCHEC, +{n} Exténué{over}',
+  'trv.issueFail': 'ÉCHEC',
 
   // ── #1318 V8c₅ — AVANCEMENT : raisons de refus (`engine/advancement.ts`, `adv.*`,
   // LDB 07 l.89/135-148). Ces `reason` remontent à l'écran via `pf.refused`/`pf.careerRefused`.

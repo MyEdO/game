@@ -184,7 +184,24 @@ describe('partirEnVoyage — à pied', () => {
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(450); // 30 km ÷ 4 km/h = 7 h 30, d'une traite
     // Marche forcée (LDB 51 l.195) : Tests de Résistance journalisés.
-    expect(st.journal).toContainEqual(expect.objectContaining({ sorte: 'jet', contexte: expect.objectContaining({ id: 'marcheForcee' }) }));
+    expect(st.journal).toContainEqual(expect.objectContaining({ sorte: 'jet', contexte: { id: 'marcheForcee' } }));
+  });
+
+  it.each([
+    { endurance: 1, reussi: false },
+    { endurance: 100, reussi: true },
+  ])('marche forcée roulée d’office à l’arrivée (Endurance $endurance) : son jet, puis le fait de son échec, au journal comme à l’issue du récap (LDB 51 l.195)', ({ endurance, reussi }) => {
+    const h = hero({ characteristics: { ...hero().characteristics, endurance }, items: [ration('r1')] });
+    setup(map({ km: 30 }), [h]);
+    seedBattleRng(1);
+    banc.getState().partirEnVoyage('r1', 'pied', { hoursPerDay: 10 });
+    const { journal, travelRecap } = banc.getState();
+    const i = journal.findIndex((e) => e.sorte === 'jet' && e.contexte?.id === 'marcheForcee');
+    const faits = reussi ? [] : [{ sorte: 'fait', fait: { genre: 'etat', cible: h.id, id: 'extenue', valeur: 1 } }];
+    expect(journal.slice(i, i + 1 + faits.length), 'le jet, puis ses faits').toMatchObject([{ sorte: 'jet', reussi, contexte: { id: 'marcheForcee' } }, ...faits]);
+    const rangee = travelRecap!.days.flatMap((d) => d.entries ?? []).find((e) => e.label === t('step.marcheForcee'));
+    expect(rangee?.issue, 'l’issue de la rangée du récap').toMatchObject(faits);
+    expect(rangee?.issue).toHaveLength(faits.length);
   });
 });
 

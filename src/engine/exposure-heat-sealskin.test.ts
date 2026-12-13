@@ -6,6 +6,9 @@ import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
+import { ligneDeTexte } from './journal';
+import { nomDe } from './nom';
+import { t } from '../i18n';
 
 const cat = catalogueDExposition();
 
@@ -23,12 +26,15 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
   }) as Combatant);
 
 describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
-  it('1er échec : −10 Int/FM + 1 Exténué', () => {
+  it('1er échec : −10 Int/FM, dits par la ligne de pénalité, et le fait de +1 Exténué à la source de l’Exposition', () => {
     const c = dummy({});
-    applyExposureFailure(c, 1, makeRNG(1), 'chaleur', 0, cat);
+    const { log } = applyExposureFailure(c, 1, makeRNG(1), 'chaleur', 0, cat);
     const chars = (c.activeEffects ?? []).map((e) => e.characteristic).sort();
     expect(chars).toEqual(['force-mentale', 'intelligence']);
-    expect((c.conditions ?? []).some((x) => x.id === 'extenue')).toBe(true);
+    expect(log.filter((e) => e.sorte === 'ligne')).toEqual([ligneDeTexte(t('exp.heatstruck', { name: nomDe(c) }))]);
+    expect(log.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toMatchObject([
+      { sorte: 'fait', fait: { genre: 'etat', cible: c.id, id: 'extenue', valeur: 1 }, source: { entite: { kind: 'regle', id: 'exposition' }, libelle: t('exp.labelChaleur') } },
+    ]);
   });
 
   it('3e échec : 1d10 Blessures (ignore PA), pas d’Inconscient (spécifique au froid)', () => {
@@ -48,11 +54,13 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
     }
   });
 
-  it('froid, 2e échec : le maximum baissé emporte les derniers PB, et 0 PB rend Inconscient (LDB 18 l.334)', () => {
+  it('froid, 2e échec : le maximum baissé emporte les derniers PB, et 0 PB rend Inconscient, dit par son seul fait (LDB 18 l.334)', () => {
     const c = dummy({ wounds: blessuresDeBase(12, 1) });
     const r = applyExposureFailure(c, 2, makeRNG(1), 'froid', 0, cat);
     expect(c.wounds.current).toBe(0);
     expect(faitsDe(r.log)).toContainEqual(expect.objectContaining({ genre: 'blessures', valeur: -1 }));
+    expect(faitsDe(r.log).filter((f) => f.genre === 'etat' && f.id === 'inconscient')).toMatchObject([{ genre: 'etat', cible: c.id, id: 'inconscient', valeur: 1 }]);
+    expect(r.log.filter((e) => e.sorte === 'ligne')).toEqual([ligneDeTexte(t('exp.frozen', { name: nomDe(c) }))]);
     expect((c.conditions ?? []).some((x) => x.id === 'inconscient')).toBe(true);
   });
 });

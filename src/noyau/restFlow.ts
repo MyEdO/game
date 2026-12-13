@@ -40,7 +40,7 @@ import { reposDeLaScene } from './monde/scene';
 import { peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
-import { addCondition, COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import {
@@ -1299,8 +1299,7 @@ export const TABLES = {
     }),
     cauchemar: bandeDeNuit((get, _set, _band, row, hero) => {
       if (row.result!.success) return { applique: [ligneDeTexte(t('rf.dreamless', { name: nomDe(hero) }))] };
-      addCondition(hero, 'extenue', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue); // LDB 21 l.95
-      return { applique: [ligneDeTexte(t('rf.nightmareFail', { name: nomDe(hero) }))] };
+      return { applique: poserLEtat(hero, COND.extenue, 1, get().catalogue) }; // LDB 21 l.95
     }),
     'abri-de-fortune': (get, _set, step, hero, ctx) => {
       if (!step.result || !hero) return;
@@ -1402,9 +1401,7 @@ export const TABLES = {
         }),
       };
     }),
-    'marche-forcee': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { applique: [ligneDeTexte(applyForcedMarch(hero, row.result!.success).line)] }; // LDB 51 l.195 : échec → +Exténué
-    }),
+    'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => ({ applique: applyForcedMarch(hero, row.result!.success, get().catalogue) })), // LDB 51 l.195
     faim: bandeDeNuit((get, _set, _band, row, hero) => {
       const cat = get().catalogue;
       return { applique: applyFaimTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance', cat)), battleRng(), cat).log };

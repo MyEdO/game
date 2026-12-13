@@ -21,6 +21,10 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { rollBatchParticipant } from './cascade';
 import { exposureWaveBand, nextExposureWave } from './nightBands';
 import { applyEffects } from './combatEffects';
+import { faitsDe } from '../engine/faits';
+import { ligneDeTexte } from '../engine/journal';
+import { nomDe } from '../engine/nom';
+import { t as tr } from '../i18n';
 
 const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
 const documents = {
@@ -105,8 +109,11 @@ describe('Exposition et privations au cœur 5e', () => {
       const { get, porteur } = installer(h);
       h.items = [armure(true)];
       const t = get().gameTime;
-      expect(applyExposureFailure(h, 3, deMax, volet, t, catalogue).wounds).toBe(7);
+      const r = applyExposureFailure(h, 3, deMax, volet, t, catalogue);
+      expect(r.wounds).toBe(7);
       expect(hasCondition(h, 'inconscient', catalogue)).toBe(true);
+      expect(faitsDe(r.log).filter((f) => f.genre === 'etat' && f.id === 'inconscient'), 'l’Inconscient dit par son fait').toMatchObject([{ genre: 'etat', cible: h.id, id: 'inconscient', valeur: 1 }]);
+      expect(r.log.slice(-1), 'puis l’échéance').toEqual([ligneDeTexte(tr('exp.sombre', { name: nomDe(h), heures: 3 }))]);
       expect(h.criticalWounds ?? 0).toBe(0);
       const peril = h.activeEffects!.find((e) => e.perilDExposition);
       expect(peril?.duration).toEqual({ scale: 'clock', until: t + 180 });

@@ -643,6 +643,14 @@ export function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolea
   solderLesCritiques(c, cat);
 }
 
+/** La purge des États de `c` que `pred` désigne (`purgerEtats`) : le fait de chaque État sorti tout entier, puis les
+ *  suites de sortie. */
+export function purgerLesEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, cat: Catalogue): Applique {
+  const suites: Applique = [];
+  const faits = faitsDesPoses(c, (c.conditions ?? []).filter(pred).map((x) => x.id), () => purgerEtats(c, pred, suites, cat));
+  return [...faits.map((f) => entreeDeFait(c, { ...f, tous: true })), ...suites];
+}
+
 /** La pose de `n` pions de l'État `id` sur `c` (`addCondition`) et son fait, à la `source` qui la cause. */
 export function poserLEtat<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, n: number, cat: Catalogue, source?: SourceDuFait): Applique {
   return faitsDesPoses(c, [id], () => addCondition<N>(c, id, n, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat)).map((f) => entreeDeFait(c, f, source));
@@ -1435,9 +1443,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     for (const x of c.conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;
     const echu = (x: ConditionInstance) => x.roundsLeft != null && x.roundsLeft <= 0;
     differerReveilDuDormeur(c, echu, cat);
-    const sortie: Applique = [];
-    for (const f of faitsDesPoses(c, c.conditions.filter(echu).map((x) => x.id), () => purgerEtats(c, echu, sortie, cat))) log.push(entreeDeFait(c, { ...f, tous: true }));
-    log.push(...sortie);
+    log.push(...purgerLesEtats(c, echu, cat));
   }
   // Contrecoups d'incantation à durée en Rounds (tables d'Imparfaites/Colère, LDB 46/40).
   if (c.castPenalties?.some((p) => p.roundsLeft != null)) {
@@ -1469,12 +1475,10 @@ export function nightmareCheck(
   c: Combatant, calme: number, rng: RNG,
   out: { base: number; result: TestResult }[] | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): string[] {
+): Applique {
   const res = rollTest({ porteur: c.id, teste: TEST_DES_CAUCHEMARS }, calme, 'facile', rng, undefined, undefined, cat);
   out?.push({ base: calme, result: res });
-  if (res.success) return [t('cond.nightmareNone', { name: nomDe(c) })];
-  poserEtat(c, COND.extenue, 1, null, {}, undefined, cat);
-  return [t('cond.nightmare', { name: nomDe(c) })];
+  return res.success ? [] : poserLEtat(c, COND.extenue, 1, cat);
 }
 
 const seuilHemorragique = 10;

@@ -256,9 +256,9 @@ type GabaritDuContexte<C extends ContexteDuJet> = (c: C, e: Jet) => GabaritDuJet
 const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<ContexteDuJet & { id: Id }> } = {
   faim: (c, e) => gabaritDeProvision('prov.faim', c.malus, e, c.enDR),
   soif: (c, e) => gabaritDeProvision('prov.soif', c.malus, e, c.enDR),
-  marcheForcee: (c, e) => ({
+  marcheForcee: (_c, e) => ({
     label: t('trv.forcedMarchLabel', { skill: nomDuSujet(e.camp.sujet) }),
-    issue: e.reussi ? t('trv.issueHold') : t('trv.issueFail', { n: c.extenue, over: c.extenue > 1 ? t('trv.fragOverloaded') : '' }),
+    issue: t(e.reussi ? 'trv.issueHold' : 'trv.issueFail'),
     nomme: true, dr: true,
   }),
   naufrage: (_c, e) => ({

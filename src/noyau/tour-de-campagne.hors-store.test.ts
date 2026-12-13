@@ -840,40 +840,53 @@ const carteDeBase = (km: number): WorldMap => ({ ...carteDuChemin(km), params: {
 /** Le rapport `rapport` d'une rencontre qui n'écrit rien au journal : `rapportDeLaRencontre` lit la partie du monde
  *  comme si elle était la dérivée, dont il recopierait le journal. */
 const sansJournal = (rapport: RapportDeRencontre): RapportDeRencontre => ({ ...rapport, journal: [] });
-/** Un fait d'Exténué posé au héros `h` : sa valeur, sinon `null`. */
-const extenuePose = (e: EntreeDuJournal, h: Combatant): number | null =>
-  (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.cible === h.id && e.fait.id === 'extenue' ? e.fait.valeur : null);
-/** Un fait d'Exténué du camp suit le jet du Test de Résistance du campement ; celui de la marche, non. */
-const apresUnJet = (journal: readonly EntreeDuJournal[], i: number): boolean => journal[i - 1]?.sorte === 'jet';
+/** Un fait d'Exténué posé au héros `h`, ou à quiconque sans `h` : sa valeur, sinon `null`. */
+const extenuePose = (e: EntreeDuJournal, h?: Combatant): number | null =>
+  (e.sorte === 'fait' && e.fait.genre === 'etat' && (!h || e.fait.cible === h.id) && e.fait.id === 'extenue' ? e.fait.valeur : null);
+/** Le jet `e` est-il un Test de marche forcée ? */
+const testDeMarcheForcee = (e: EntreeDuJournal | undefined): e is Extract<EntreeDuJournal, { sorte: 'jet' }> =>
+  e?.sorte === 'jet' && 'precision' in e.camp.sujet && e.camp.sujet.precision?.libelle === t('step.marcheForcee');
+/** Le fait d'Exténué `i` de `journal` découle-t-il d'un Test de marche forcée ? Les faits de la marche suivent la série
+ *  des Tests de la compagnie. */
+const deLaMarche = (journal: readonly EntreeDuJournal[], i: number): boolean => {
+  let k = i - 1;
+  while (k >= 0 && extenuePose(journal[k]!) !== null) k--;
+  return testDeMarcheForcee(journal[k]);
+};
+/** Le fait d'Exténué `i` de `journal` découle-t-il du Test de Résistance du campement ? Il suit son jet. */
+const duCamp = (journal: readonly EntreeDuJournal[], i: number): boolean => journal[i - 1]?.sorte === 'jet' && !deLaMarche(journal, i);
 /** Le jeton de la Fatigue d'Encombrement de `n` Exténué, dans `marcheDe`. */
 const fatigueDe = (n: number): string => `fatigue +${n}`;
-/** La marche du héros `h` au journal de `o`, dans l'ordre : sa Fatigue d'Encombrement, fait d'État (`fatigueDe`), et la
- *  ligne de son Test de marche forcée, sans le camp de sa compagnie (plan § 3.17, « Le camp »). */
+/** Le jeton du Test de marche forcée, dans `marcheDe`. */
+const TEST_DE_MARCHE = 'test de marche';
+/** Le jeton des `n` Exténué de l'échec au Test de marche forcée, dans `marcheDe`. */
+const marcheForceeDe = (n: number): string => `marche +${n}`;
+/** La marche du héros `h` au journal de `o`, dans l'ordre : sa Fatigue d'Encombrement, fait d'État (`fatigueDe`), son
+ *  Test de marche forcée (`TEST_DE_MARCHE`) et le fait d'État de son échec (`marcheForceeDe`), sans le camp de sa
+ *  compagnie (plan § 3.17, « Le camp ») ni les Exténué que la nuit lui retire. */
 const marcheDe = (o: PartieAuGroupe, h: Combatant): string[] => {
-  const forcee = new Set([ligneDeMarche(h, null), ...[1, 2].map((n) => ligneDeMarche(h, n))]);
   const { journal } = o.partie.etat();
   return journal.flatMap((e, i) => {
     const n = extenuePose(e, h);
-    if (n !== null) return apresUnJet(journal, i) ? [] : [fatigueDe(n)];
-    return e.sorte === 'ligne' && forcee.has(e.texte) ? [e.texte] : [];
+    if (n !== null) return n < 0 || duCamp(journal, i) ? [] : [deLaMarche(journal, i) ? marcheForceeDe(n) : fatigueDe(n)];
+    return testDeMarcheForcee(e) && e.camp.nom === nomDe(h) ? [TEST_DE_MARCHE] : [];
   });
 };
 /** Les Exténué que le camp de sa compagnie a posés au héros `h` dans la partie `o`, faits de l'échec au Test de
  *  Résistance du campement. */
 const extenueDuCamp = (o: PartieAuGroupe, h: Combatant): number => {
   const { journal } = o.partie.etat();
-  return journal.reduce((n, e, i) => n + (apresUnJet(journal, i) ? extenuePose(e, h) ?? 0 : 0), 0);
+  return journal.reduce((n, e, i) => n + (duCamp(journal, i) ? extenuePose(e, h) ?? 0 : 0), 0);
 };
-/** Les Exténué que la marche forcée a donnés au héros `h`, lus à sa ligne de Test parmi `lignes` (`ligneDeMarche`). */
-const extenueDeMarche = (h: Combatant, lignes: readonly string[]): number => [1, 2].find((n) => lignes.includes(ligneDeMarche(h, n))) ?? 0;
+/** Les Exténué que la marche forcée a donnés, lus au jeton de son fait parmi `jetons` (`marcheForceeDe`). */
+const extenueDeMarche = (jetons: readonly string[]): number => [1, 2].find((n) => jetons.includes(marcheForceeDe(n))) ?? 0;
+/** La marche forcée jugée d'un héros : son Test, puis le fait de ses `gagnes` Exténué s'il l'a raté. */
+const testDeMarche = (gagnes: number): string[] => [TEST_DE_MARCHE, ...(gagnes ? [marcheForceeDe(gagnes)] : [])];
 /** Le membre `id` de la partie `o`. */
 const membre = (o: PartieAuGroupe, id: string): Combatant => garanti(herosPlaces(o.partie.etat()).find((h) => h.id === id), id, 'membre');
 /** Ce que la fatigue de marche doit au héros `h` avant la marche : sa Fatigue d'Encombrement, ses Exténué, s'il est
  *  Surchargé. */
 const avantLaMarche = (h: Combatant) => ({ fatigue: encumbrancePenalties(h).travelFatigue, extenue: stacks(h, 'extenue'), surcharge: encumbrancePenalties(h).tier > 0 });
-/** La ligne de marche forcée du héros `h` : son succès (`n` nul), ou son échec qui lui donne `n` Exténué. */
-const ligneDeMarche = (h: Combatant, n: number | null): string => (n === null ? t('trv.forcedMarchOk', { name: nomDe(h) })
-  : t('trv.forcedMarchFail', { name: nomDe(h), n, over: n > 1 ? t('trv.fragOverloaded') : '' }));
 /** Les verbes de la suite confiée aux étapes de la cascade en cours de `o`. */
 const suiteConfiee = (o: PartieAuGroupe): string[] =>
   o.partie.etat().pendingCascade?.participants.flatMap((p) => p.meta?.apresSuite ?? []).map((s) => s.verbe) ?? [];
@@ -966,9 +979,9 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       for (const id of ['ma', 'mb'] as const) {
         const h = membre(r, id);
         const fatigue = avant[id].fatigue > 0 ? [fatigueDe(avant[id].fatigue)] : [];
-        const gagnes = extenueDeMarche(h, marcheDe(r, h));
+        const gagnes = extenueDeMarche(marcheDe(r, h));
         expect([0, avant[id].surcharge ? 2 : 1], `${id} : Exténué de la marche forcée`).toContain(gagnes);
-        expect(marcheDe(r, h), `${id} : sa fatigue, puis son Test`).toEqual([...fatigue, ligneDeMarche(h, gagnes || null)]);
+        expect(marcheDe(r, h), `${id} : sa fatigue, puis son Test`).toEqual([...fatigue, ...testDeMarche(gagnes)]);
         expect(stacks(h, 'extenue'), `${id} : la marche et le camp, rien d'autre`).toBe(avant[id].extenue + avant[id].fatigue + gagnes + extenueDuCamp(r, h));
       }
       expect(r.partie.etat().tourDeCampagne!.trajets[c]?.tranchesJugees, 'la tranche finie à la fin du tour, jugée').toBe(1);
@@ -1035,8 +1048,8 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       expect(r.partie.rendreLaRencontre(rapportDeLaRencontre(r.partie.etat(), 'victoire')).issue).toBe('appliquee');
       expect(ou(r, b), 'arrivé à Y à la 400e minute, dans le tour').toBe(Y);
       const lb = membre(r, 'lb');
-      const gagnes = extenueDeMarche(lb, marcheDe(r, lb));
-      expect(marcheDe(r, lb), 'la base passée : la fatigue, puis le Test').toEqual([fatigueDe(avant.fatigue), ligneDeMarche(lb, gagnes || null)]);
+      const gagnes = extenueDeMarche(marcheDe(r, lb));
+      expect(marcheDe(r, lb), 'la base passée : la fatigue, puis le Test').toEqual([fatigueDe(avant.fatigue), ...testDeMarche(gagnes)]);
     } finally {
       r.partie.fermer();
     }

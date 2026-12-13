@@ -5,10 +5,10 @@ import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { estLigneDeDR, CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
 import type { RNG } from './dice';
-import { addCondition, hasCondition, loseWounds, poserInconscient, poserInconscientSiAbsent, removeActiveEffects } from './conditions';
+import { COND, faitsDesPoses, loseWounds, poserInconscient, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
-import type { Applique } from './faits';
+import { entreeDeFait, type Applique } from './faits';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
 import { degatsDePrivation, EFFET_D_EXPOSITION, PREMIER_ECHEC } from './passifsDePrivation';
@@ -153,13 +153,13 @@ export function applyExposureFailure(
     } else for (const k of (failures === 1 ? PREMIER_ECHEC : SECOND_FAIL)[kind]) {
       applyActiveEffect(c, { label, effectId, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     }
-    if (kind === 'chaleur') addCondition(c, 'extenue', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat); // LDB 18 l.330
+    const extenue = kind === 'chaleur' ? poserLEtat(c, 'extenue', 1, cat, { entite: source, libelle: label }) : []; // LDB 18 l.330
     const penalite = crb
       ? t('exp.desavantage', { name: nomDe(c), cause: label, tests: failures === 1 ? exposureFirstFailChars(kind) : t('exp.tousLesTests') })
       : kind === 'froid'
       ? (failures === 1 ? t('exp.shivers', { name: nomDe(c) }) : t('exp.frozen', { name: nomDe(c) }))
       : (failures === 1 ? t('exp.heatstruck', { name: nomDe(c) }) : t('exp.overwhelmed', { name: nomDe(c) }));
-    log.push(ligneDeTexte(penalite), ...pertes);
+    log.push(ligneDeTexte(penalite), ...pertes, ...extenue);
   } else {
     wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), rng); // LDB 18 l.330, l.334
     const consequences: Applique = [];
@@ -170,7 +170,7 @@ export function applyExposureFailure(
   let annonce;
   if (crb && chute && !c.dead) {
     // CRB 037 l.57-59. Un soin et une rechute ne repoussent pas l'échéance.
-    poserInconscientSiAbsent(c, null, cat);
+    for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscientSiAbsent(c, null, cat))) log.push(entreeDeFait(c, f));
     if (!c.activeEffects?.some(perilDExposition)) {
       const heures = bonusDe(c, 'endurance', undefined, cat);
       const reste = heures * 60 - minutesDejaEcoulees;
@@ -182,9 +182,7 @@ export function applyExposureFailure(
       }
     }
   } else if (!crb && kind === 'froid' && chute) { // LDB 18 l.334
-    const deja = hasCondition(c, 'inconscient', cat);
-    poserInconscient(c, null, undefined, cat);
-    if (!deja) annonce = t('exp.sinksFrozen', { name: nomDe(c) });
+    for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscient(c, null, undefined, cat))) log.push(entreeDeFait(c, f));
   }
   if (annonce) log.push(ligneDeTexte(annonce));
   fixerLEcheanceDExposition(c, minuteDuTest, cat);

@@ -214,15 +214,17 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
       .toEqual([undefined]);
   });
 
-  it('compose la ligne de récupération avec le nom du héros dans le seul journal', () => {
+  it('dit l’Exténué dissipé par son fait, au bilan du héros et au journal sous le nom du héros', () => {
     const h = hero({ id: 'a', conditions: [{ id: 'extenue', value: 1 }] });
     banc.setState({ party: [h], gameTime: 12 * 60, lastUpkeepDay: 0 });
     const ancien = poserLeNommeur((id) => id === 'a' ? fixtureText('Autre') : null);
     try {
       const bilan = sleepParty(banc.getState, banc.setState, 1, { fedDaily: true });
-      const note = 'se réveille reposé (Exténué dissipé).';
-      expect(bilan.filter((ligne) => (ligne.issue ?? []).map((x) => texteDe(x)).join(' ') === note)).toMatchObject([{ actorId: 'a' }]);
-      expect(banc.getState().journal.map((e) => texteDe(e))).toContain(`Autre ${note}`);
+      const dissipe = { sorte: 'fait', fait: { genre: 'etat', cible: 'a', id: 'extenue', valeur: -1 } };
+      expect(bilan.filter((ligne) => (ligne.issue ?? []).some((x) => x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue')))
+        .toMatchObject([{ actorId: 'a', issue: [dissipe] }]);
+      const auJournal = banc.getState().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'extenue');
+      expect(auJournal).toMatchObject([{ ...dissipe, nom: 'Autre' }]);
     } finally {
       poserLeNommeur(ancien);
     }
