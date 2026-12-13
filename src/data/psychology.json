@@ -374,6 +374,8 @@
         "gating": null,
         "psychImmune": true,
         "pasDeGainDElan": null,
+        "saufAllies": null,
+        "testUniqueAuPlusHaut": null,
         "cibles": null,
         "endedByOtherPsych": null,
         "immuneToFromTarget": null,
@@ -384,6 +386,7 @@
         "attackDR": null,
         "immuneWhileActive": null,
         "containedSocialMod": null,
+        "socialEnversLaCible": null,
         "targetCauses": null,
         "triggerOn": null,
         "retestAt": null,
@@ -470,7 +473,7 @@
           "page": 183,
           "note": "CRB 041 l.21-25"
         },
-        "maison": "Test de Calme Challenging (+0 SL) (CRB 024 l.77 ; lecture A24 de #6165) ; un jet par Round, surmontée quand le cumul atteint l’Indice (CRB 041 l.23 ; A27, A29) ; sous 0 DR, la tentative échoue, la Peur reste et le cumul repart de 0 (CRB 076 l.113 ; A31) ; le Momentum détenu reste (A26) ; l’Avantage va à la seule source (A28).",
+        "maison": "Test de Calme Challenging (+0 SL) (CRB 024 l.77 ; lecture A24 de #6165) ; un jet par Round, surmontée quand le cumul atteint l’Indice (CRB 041 l.23 ; A27, A29) ; sous 0 DR, la tentative échoue, la Peur reste et le cumul repart de 0 (CRB 076 l.113 ; A31) ; le Momentum détenu reste (A26) ; l’Avantage va à la seule source (A28) ; « known allies » = les combattants du camp du porteur (CRB 041 l.23 ; A32) ; plusieurs sources : un seul cumul, porté par chaque Peur du Test unique (CRB 041 l.23).",
         "passive": [
           {
             "op": "incomingAttackMod",
@@ -484,6 +487,8 @@
         "gating": null,
         "psychImmune": null,
         "pasDeGainDElan": true,
+        "saufAllies": true,
+        "testUniqueAuPlusHaut": true,
         "cibles": null,
         "endedByOtherPsych": null,
         "immuneToFromTarget": null,
@@ -492,6 +497,7 @@
         "attackDR": null,
         "immuneWhileActive": null,
         "containedSocialMod": null,
+        "socialEnversLaCible": null,
         "targetCauses": null,
         "triggerOn": null,
         "retestAt": null,
@@ -595,12 +601,14 @@
           "page": 184,
           "note": "CRB 041 l.41-45"
         },
-        "maison": "Test de Calme Challenging (+0 SL) (CRB 024 l.77 ; lecture A24 de #6165) ; échec : l’Indice plus un État Brisé par DR d’échec au-delà du premier, l’Indice seul à −0 DR (CRB 041 l.43 ; A33, A34).",
+        "maison": "Test de Calme Challenging (+0 SL) (CRB 024 l.77 ; lecture A24 de #6165) ; échec : l’Indice plus un État Brisé par DR d’échec au-delà du premier, l’Indice seul à −0 DR (CRB 041 l.43 ; A33, A34) ; « known ally » = un combattant du camp du porteur (CRB 041 l.43 ; A32).",
         "passive": null,
         "effects": null,
         "gating": null,
         "psychImmune": null,
         "pasDeGainDElan": null,
+        "saufAllies": true,
+        "testUniqueAuPlusHaut": true,
         "cibles": null,
         "endedByOtherPsych": null,
         "immuneToFromTarget": null,
@@ -609,6 +617,7 @@
         "attackDR": null,
         "immuneWhileActive": null,
         "containedSocialMod": null,
+        "socialEnversLaCible": null,
         "targetCauses": null,
         "triggerOn": null,
         "retestAt": null,
@@ -789,7 +798,7 @@
           "page": 183,
           "note": "CRB 041 l.15-19"
         },
-        "maison": "Test de Calme Challenging (+0 SL) (CRB 024 l.77 ; lecture A24 de #6165) ; « for a while » : l’Animosité active cesse quand aucun membre hostile de sa Cible n’est plus en vue (CRB 041 l.17 ; A41).",
+        "maison": "Test de Calme Challenging (+0 SL) (CRB 024 l.77 ; lecture A24 de #6165) ; « for a while » : l’Animosité active cesse quand aucun membre hostile de sa Cible n’est plus en vue (CRB 041 l.17 ; A41) ; « interacting with that group » : tout Test fondé sur la Sociabilité envers un interlocuteur ou un opposant perçu du groupe, Désavantage tant que le Trait est possédé ; « to oppose or disparage them » : +1 DR à ces mêmes Tests tant que l’affliction est active ; sans interlocuteur connu, rien (CRB 041 l.17 ; CRB 115 l.15 ; A49).",
         "passive": null,
         "effects": [
           {
@@ -823,6 +832,8 @@
         "gating": null,
         "psychImmune": null,
         "pasDeGainDElan": null,
+        "saufAllies": null,
+        "testUniqueAuPlusHaut": null,
         "cibles": [
           "groupe",
           "individu"
@@ -834,6 +845,10 @@
         "attackDR": null,
         "immuneWhileActive": null,
         "containedSocialMod": null,
+        "socialEnversLaCible": {
+          "desavantage": true,
+          "drSiActive": 1
+        },
         "targetCauses": null,
         "triggerOn": null,
         "retestAt": "roundEnd",
@@ -1021,6 +1036,8 @@
         "gating": null,
         "psychImmune": null,
         "pasDeGainDElan": null,
+        "saufAllies": null,
+        "testUniqueAuPlusHaut": null,
         "cibles": [
           "groupe",
           "individu"
@@ -1037,6 +1054,7 @@
         },
         "immuneWhileActive": null,
         "containedSocialMod": null,
+        "socialEnversLaCible": null,
         "targetCauses": null,
         "triggerOn": null,
         "retestAt": "roundEnd",
@@ -1350,6 +1368,8 @@
         "gating": null,
         "psychImmune": null,
         "pasDeGainDElan": null,
+        "saufAllies": null,
+        "testUniqueAuPlusHaut": null,
         "cibles": [
           "groupe",
           "individu"
@@ -1361,6 +1381,7 @@
         "attackDR": null,
         "immuneWhileActive": null,
         "containedSocialMod": null,
+        "socialEnversLaCible": null,
         "targetCauses": {
           "kind": "peur",
           "indice": 1

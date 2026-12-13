@@ -26,6 +26,7 @@ import * as qualitiesDef from './schemas/defs/qualities';
 import * as etatsDef from './schemas/defs/etats';
 import * as optionsDef from './schemas/defs/reglesOptionnelles';
 import * as psychologyDef from './schemas/defs/psychology';
+import * as skillsDef from './schemas/defs/skills';
 import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -65,6 +66,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [etatsDef.file, [...etatsDef.cles]],
   [optionsDef.file, [...optionsDef.cles]],
   [psychologyDef.file, [...psychologyDef.cles]],
+  [skillsDef.file, [...skillsDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -276,6 +278,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [qualitiesDef.file, qualitiesDef.VARIANT_RESOLVED_FIELDS],
   [etatsDef.file, etatsDef.VARIANT_RESOLVED_FIELDS],
   [psychologyDef.file, psychologyDef.VARIANT_RESOLVED_FIELDS],
+  [skillsDef.file, skillsDef.VARIANT_RESOLVED_FIELDS],
   [optionsDef.file, optionsDef.VARIANT_RESOLVED_FIELDS],
 ]);
 

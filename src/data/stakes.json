@@ -1797,6 +1797,23 @@
     }
   },
   {
+    "id": "intimider-test",
+    "type": "stakes",
+    "label": "Intimider",
+    "cascade": "flux",
+    "template": "Test opposé d’Intimidation contre Calme, ou contre le Commandement du chef d’une bande bien menée — réussi : la cible a Peur de l’intimidateur, d’Indice 1, plus 1 par DR au-delà du premier.",
+    "form": "descripteur",
+    "rule": {
+      "id": "peur",
+      "type": "psychology"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 169,
+      "note": "CRB 037 l.31-37"
+    }
+  },
+  {
     "id": "desarmer-test",
     "type": "stakes",
     "label": "Désarmer",
@@ -2678,6 +2695,23 @@
       "book": "core-rulebook-5e",
       "page": 169,
       "note": "CRB 037 l.29"
+    }
+  },
+  {
+    "id": "encouragement",
+    "type": "stakes",
+    "label": "Encourager",
+    "cascade": "combat",
+    "template": "Réussite : l’allié choisi perd un État Brisé, plus un par DR au-delà du premier, de lui ou d’un autre allié. Échec : rien.",
+    "form": "descripteur",
+    "rule": {
+      "id": "brise",
+      "type": "etat"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 169,
+      "note": "CRB 037 l.27"
     }
   },
   {

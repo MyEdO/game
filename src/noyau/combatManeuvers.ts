@@ -10,7 +10,7 @@
  * d'un défenseur tenu par un humain est l'étape `defenseDeManoeuvre`, celui d'un autre est jeté dans le résolveur.
  * `resolveManeuver` n'appelle pas `checkBattleOver` : son appelant le fait.
  */
-import { campOf } from '../engine/relations';
+import { campOf, type Camp } from '../engine/relations';
 import { elanDe, libelleDElan } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
@@ -37,7 +37,7 @@ import {
 import { isInanimate } from '../engine/structures';
 import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { meilleurTestDe, testValue, possesses, type TestDesigne } from '../engine/skills';
+import { hasSkillAdvance, meilleurTestDe, plusFaibleAuTest, testValue, possesses, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { isBestial, traitCapability, maneuverPaidByMovement } from '../engine/traits/dispatch';
@@ -64,6 +64,8 @@ import { garanti } from '../lib/garanti';
 import { designeGaranti } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
 import { inBattleId } from './monde/combatants';
+import { sourcesEnVue } from './monde/porteurs';
+import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
 import type { CascadeStep, PendingDefense } from './pendings';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
@@ -930,8 +932,76 @@ export function startDesarmer(get: Get, set: SetFn, mover: Combatant, candidats:
   if (step) ouvrirLEtape(get, set, step, t('fenetre.desarmer'));
 }
 
+const INTIMIDATION: TestDesigne = { skill: { id: 'intimidation' } };
+const CALME: TestDesigne = { skill: { id: 'calme' } };
+const COMMANDEMENT: TestDesigne = { skill: { id: 'commandement' } };
+/** La clé de choix d'Intimider qui désigne la bande `camp` en entier. */
+const CLE_DE_BANDE = 'bande:';
+
+/** Les adversaires de `mover` en vue, encore en action. CRB 037 l.33 */
+function adversairesAIntimider(get: Get, mover: Combatant): Combatant[] {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !scene) return [];
+  return [...sourcesEnVue(battle, scene, mover, (s) => campOf(s) !== campOf(mover) && campOf(s) !== 'neutre' && !isOutOfAction(s, cat), cat)];
+}
+
+/** L'opposant du Test d'Intimider le groupe `cibles` de la bande `camp` : son chef s'il la mène bien, debout, ni Brisé ni
+ *  Inconscient, avec des Augmentations en Commandement, au Commandement ; sinon le plus faible Calme du groupe. CRB 037 l.35-37 ; A50 de #6165 */
+function opposantDuGroupe(get: Get, camp: Camp, cibles: readonly Combatant[]): { opposant: Combatant; test: TestDesigne } {
+  const { battle, catalogue: cat } = get();
+  const aptes = membresDe(garanti(battle, camp, 'combat d’Intimider'), camp).filter((c) => !isOutOfAction(c, cat) && !stacks(c, COND.brise, cat));
+  const chef = chefDe(get(), camp, aptes);
+  if (chef && hasSkillAdvance(chef, COMMANDEMENT.skill!)) return { opposant: chef, test: COMMANDEMENT };
+  return { opposant: garanti(plusFaibleAuTest(cibles, CALME, cat), camp, 'groupe d’Intimider'), test: CALME };
+}
+
+/** L'étape du Test d'Intimidation de `mover` contre `cibles` : contre le Calme de l'adversaire seul, Difficile contre un
+ *  groupe (`camp`), opposé par `opposantDuGroupe`. CRB 037 l.33-37 */
+function etapeDIntimider(get: Get, mover: Combatant, cibles: readonly Combatant[], camp?: Camp): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  const { opposant, test } = camp ? opposantDuGroupe(get, camp, cibles) : { opposant: cibles[0], test: CALME };
+  const difficulty: Difficulty = camp ? 'difficile' : DIFFICULTE_PAR_DEFAUT;
+  const aT = rollFrozenOpposedAttacker(opposant, test, DIFFICULTE_PAR_DEFAUT, 0, cat);
+  return monoStep({
+    id: idDansLaSequence(get, 'intimider'), kind: 'intimider', label: t('fenetre.intimider'), actor: mover,
+    ligne: { test: INTIMIDATION }, difficulty,
+    stake: stakeRef('flux', 'intimider-test', undefined, cat),
+    meta: { source: entiteDAction('intimider'), cibles: cibles.map((c) => c.id), opposed: { aT, attackerId: opposant.id, attackerName: nomDe(opposant), test, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true } },
+    annulable: {},
+  }, cat);
+}
+
+/** L'étape de l'Intimidation que désigne la clé `cle` : un adversaire en vue, ou la bande `bande:<camp>` en vue. */
+function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep | undefined {
+  const foes = adversairesAIntimider(get, mover);
+  if (!cle.startsWith(CLE_DE_BANDE)) {
+    const foe = foes.find((c) => c.id === cle);
+    return foe && etapeDIntimider(get, mover, [foe]);
+  }
+  const camp = cle.slice(CLE_DE_BANDE.length) as Camp;
+  return etapeDIntimider(get, mover, foes.filter((c) => campOf(c) === camp), camp);
+}
+
+/** Ouvre l'Intimider de `mover` contre `foeId`, sinon le choix parmi ses adversaires en vue et leurs bandes d'au moins deux
+ *  en vue, le premier par défaut. CRB 037 l.31-37 */
+export function startIntimider(get: Get, set: SetFn, mover: Combatant, foeId?: string): void {
+  const foes = adversairesAIntimider(get, mover);
+  const bandes = [...new Set(foes.map(campOf))].filter((camp) => foes.filter((c) => campOf(c) === camp).length > 1);
+  const options = [
+    ...foes.map((c) => ({ key: c.id, label: nomDe(c) })),
+    ...bandes.map((camp) => ({ key: `${CLE_DE_BANDE}${camp}`, label: t('fenetre.intimiderLaBande', { n: foes.filter((c) => campOf(c) === camp).length }) })),
+  ];
+  const [premier] = options;
+  if (!premier) return;
+  const step = foeId ? etapeDeLaCle(get, mover, foeId) : options.length === 1 ? etapeDeLaCle(get, mover, premier.key) : choiceStep({
+    id: idDansLaSequence(get, 'cibleDIntimidation'), kind: 'cibleDIntimidation', label: t('fenetre.intimider'), actorId: mover.id,
+    options, defaultChoice: premier.key, meta: { source: entiteDAction('intimider') }, annulable: {},
+  });
+  if (step) ouvrirLEtape(get, set, step, t('fenetre.intimider'));
+}
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement', 'adversaireADesarmer'] as const;
+export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement', 'adversaireADesarmer', 'cibleDIntimidation'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -946,6 +1016,11 @@ export const TABLES = {
     adversaireADesarmer: (get, _set, step, mover) => {
       const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
       const test = mover && foe && etapeDuDesarmer(get, mover, foe);
+      if (test) return { insert: [test] };
+    },
+    // CRB 037 l.31-37
+    cibleDIntimidation: (get, _set, step, mover) => {
+      const test = mover && step.chosen !== undefined && etapeDeLaCle(get, mover, String(step.chosen));
       if (test) return { insert: [test] };
     },
     // LDB 10 l.103 ; AA 13 l.17

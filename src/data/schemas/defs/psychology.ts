@@ -3,7 +3,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { combatDePsychologieSchema, enumNomme, gatingDeStatutSchema, enjeuParIssueSchema, stakeFormSchema, varianteDeCibleSchema } from '../grammaire/valeurs';
-import { mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, testFixeSchema } from '../grammaire/mecanique';
+import { mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, socialEnversLaCibleSchema, testFixeSchema } from '../grammaire/mecanique';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';
 
@@ -23,6 +23,10 @@ const doc = document(
     psychImmune: z.boolean().optional(),
     /** CRB 041 l.25 */
     pasDeGainDElan: z.literal(true).optional(),
+    /** CRB 041 l.23, l.43 */
+    saufAllies: z.literal(true).optional(),
+    /** CRB 041 l.23, l.43 */
+    testUniqueAuPlusHaut: z.literal(true).optional(),
     cibles: z.array(varianteDeCibleSchema).min(1).optional(),
     endedByOtherPsych: z.boolean().optional(),
     immuneToFromTarget: refs('psychology').optional(),
@@ -37,6 +41,8 @@ const doc = document(
     attackDR: nommerChamps(z.strictObject({ amount: z.number(), vs: z.enum(['source', 'group', 'any']) }), { amount: { label: 'Quantité' }, vs: { label: 'Contre' } }).optional(),
     immuneWhileActive: refs('psychology').optional(),
     containedSocialMod: z.number().optional(),
+    /** CRB 041 l.17 ; CRB 115 l.15 */
+    socialEnversLaCible: socialEnversLaCibleSchema.optional(),
     targetCauses: nommerChamps(z.strictObject({ kind: idDe('psychology'), indice: z.number() }), { kind: { label: 'Type' }, indice: { label: 'Indice' } }).optional(),
     triggerOn: z.enum(['encounter', 'threatened']).optional(),
     retestAt: enumNomme({ roundStart: 'début du Round', roundEnd: 'fin du Round' }).optional(),
@@ -68,6 +74,11 @@ const doc = document(
     gating: { label: 'Restrictions Action/Mouvement/défense' },
     psychImmune: { label: 'Immunise à toute Psychologie' },
     pasDeGainDElan: { label: 'Aucun gain de Momentum', hint: 'Son porteur ne gagne pas de Momentum tant qu’elle est active' },
+    saufAllies: { label: 'Sauf alliés connus', hint: 'Une source du camp du porteur ne la lui cause pas' },
+    testUniqueAuPlusHaut: {
+      label: 'Un seul Test au plus haut Indice',
+      hint: 'Plusieurs sources se testent en un seul Test contre l’Indice le plus haut, dont l’issue vaut pour toute source d’Indice égal ou inférieur',
+    },
     cibles: {
       label: 'Cibles admises',
       hint: 'Ce que la Cible peut désigner : un Groupe, une personne (Amour : des individus seulement)',
@@ -89,6 +100,10 @@ const doc = document(
     containedSocialMod: {
       label: 'Modificateur social (contenue)',
       hint: 'Malus au Test de Sociabilité du porteur envers sa Cible tant que le Trait reste contenu (Test réussi) — Animosité −20, Préjugé −10',
+    },
+    socialEnversLaCible: {
+      label: 'Tests de Sociabilité envers la Cible',
+      hint: 'Désavantage tant que le Trait est possédé, DR tant que l’affliction est active, aux Tests fondés sur la Sociabilité envers un membre perçu de la Cible',
     },
     targetCauses: {
       label: 'Régime causé par sa Cible',

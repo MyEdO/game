@@ -1278,7 +1278,7 @@ export function skillIdByLabel(label: string, cat: Catalogue): string {
  *  STABLE. Un type y entre AVEC le lot qui migre son concept (patron `TYPES`,
  *  `schemas/grammaire/ref.ts`) — ce qui n'y est pas déclaré ne se résout pas par la porte. */
 const PAR_ID = {
-  skill: indexParId('skills', skills),
+  skill: (id: string) => entreeDe('skills', id, catalogueDuProcessus()),
 } satisfies Partial<Record<TypeEntite, (id: string) => unknown>>;
 /** Types d'entité que la porte résout — sous-ensemble DÉCLARÉ de `TypeEntite`. */
 export type TypeResolu = keyof typeof PAR_ID;

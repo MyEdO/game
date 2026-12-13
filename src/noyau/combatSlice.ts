@@ -131,6 +131,7 @@ import {
   startBattement,
   startDistraire,
   startDesarmer,
+  startIntimider,
   adversairesADesarmer,
   meilleurTestDuDistraire,
   battementFoes,
@@ -1552,7 +1553,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const battle = get().battle;
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
-      if (!active || !regleDElanJoue('leadership', get().catalogue) || spendableAdvantage(battle, active) <= 0) return;
+      if (!active || !regleDElanJoue('commandementEnCombat', get().catalogue) || spendableAdvantage(battle, active) <= 0) return;
       const allie = alliesAPorteeDeVoix(get().scene, active, battle.combatants).find((c) => c.id === allieId);
       if (!allie) return;
       const onSuccess = cederLeMomentum(get, active, [allie]);
@@ -1560,6 +1561,40 @@ export function createCombatSlice(get: Get, set: Set) {
       openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.leadershipTest'), stake: combatStakeRef('momentum-transmis', undefined, get().catalogue) },
         combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
+    },
+    // CRB 037 l.27 ; A51 de #6165
+    encourager: (allieId: string, etat: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      const cat = get().catalogue;
+      if (!active?.pos || !regleDElanJoue('commandementEnCombat', cat) || stacks(active, etat, cat)) return;
+      const brises = alliesAPorteeDeVoix(get().scene, active, battle.combatants).filter((c) => stacks(c, etat, cat) > 0);
+      const allie = brises.find((c) => c.id === allieId);
+      if (!allie) return void refuserGeste(get, set, t('agate.stateNotCarried'));
+      const depuis = active.pos;
+      const proches = brises.filter((c) => c !== allie).sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!));
+      let retiresAvant = 0;
+      const onSuccess: Flow = {
+        kind: 'sequence',
+        etapes: [allie, ...proches].map((c) => {
+          const value = 1 - retiresAvant;
+          retiresAvant += stacks(c, etat, cat);
+          return { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'removeCondition', id: { id: etat }, value, valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] } };
+        }),
+      };
+      journaliser(get, set, [], 'information', { extra: [evDuGeste('information', 'encourager', { id: active.id, nom: nomDe(active) })] });
+      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.encouragerTest'), stake: combatStakeRef('encouragement', undefined, cat) },
+        combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    // CRB 037 l.31-37
+    intimider: (foeId?: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over || battle.acted) return;
+      const active = activeCombatant(battle);
+      if (!active?.pos || !canTakeAction(active, get().catalogue) || !regleDElanJoue('commandementEnCombat', get().catalogue)) return;
+      startIntimider(get, set, active, foeId);
     },
     // CRB 021 l.228
     transmettreLeMomentumAuRang: () => {

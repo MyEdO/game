@@ -267,6 +267,15 @@ export const retireParSoinsSchema = structureDuDomaine(nommerChamps(z.strictObje
   bandage: { label: 'Bandages', hint: 'Les Bandages engagés retirent un pion de plus ; la Dextérité sous Bandages en retire un' },
   soinAuxAnimaux: { label: 'Soin aux animaux', hint: 'Au cœur 4e, Soin aux animaux retire un pion' },
 }), { raison: 'le retrait d’un État par un Test de soin : seul le def des États le compose', ticket: 6165 });
+/** Les modificateurs des Tests fondés sur la Sociabilité d'un porteur de Psychologie envers un membre perçu de sa Cible.
+ *  CRB 041 l.17 ; CRB 115 l.15 */
+export const socialEnversLaCibleSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  desavantage: z.literal(true).optional(),
+  drSiActive: z.number().optional(),
+}), {
+  desavantage: { label: 'Désavantage du Trait possédé' },
+  drSiActive: { label: 'DR de l’affliction active' },
+}), { raison: 'les Tests de Sociabilité d’un porteur de Psychologie envers sa Cible : seul le def des Psychologies le compose', ticket: 6165 });
 /** La Psychologie que cause une créature agressive à qui est plus petit qu'elle d'au moins `ecartMin` crans de Taille, et
  *  son Indice : l'écart, ou un nombre. LDB 85 l.381-383 ; CRB 115 l.234 */
 export const psychParTailleSchema = structureDuDomaine(nommerChamps(z.strictObject({

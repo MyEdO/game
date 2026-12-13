@@ -2575,6 +2575,32 @@
         }
       }
     ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "stupid",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d1e8a39763b7b506"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.304"
+        }
+      }
+    ],
     "rendu": null
   },
   {
@@ -3006,6 +3032,7 @@
     "capabilities": {
       "psychType": "animosite",
       "psychCible": "nurgle",
+      "psychReciproque": true,
       "grantGroups": [
         "tzeentch"
       ],
@@ -3595,6 +3622,7 @@
       "frenzyCapable": true,
       "psychType": "animosite",
       "psychCible": "slaanesh",
+      "psychReciproque": true,
       "grantGroups": [
         "khorne"
       ]
@@ -3710,6 +3738,7 @@
     "capabilities": {
       "psychType": "animosite",
       "psychCible": "tzeentch",
+      "psychReciproque": true,
       "grantGroups": [
         "nurgle"
       ]
@@ -3817,6 +3846,7 @@
     "capabilities": {
       "psychType": "animosite",
       "psychCible": "khorne",
+      "psychReciproque": true,
       "grantGroups": [
         "slaanesh"
       ]

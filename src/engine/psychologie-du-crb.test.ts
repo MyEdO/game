@@ -13,7 +13,7 @@ import { datasetArray } from '../data/overrides';
 import { tableTotale } from '../lib/tableTotale';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
 import { ciblesAPulsion, effectivePsychTraits, parsePsychTraits, peurTerreurFromSize, psychBranchOps, psychImmuneToFrom, sourceCombattant } from './psychology';
-import { testSocialInterdit } from './skills';
+import { modificateursSociauxPsy, testSocialInterdit } from './skills';
 import { applyOps, incomingAttackLines } from './ops';
 import { elanApresGain, elanDe } from './elan';
 import { elanFixe } from './elan.testkit';
@@ -48,7 +48,8 @@ const PSYS = [
   psy('frenesie', { psychImmune: true, passive: [{ op: 'sbBonus', amount: 1 }] }, { psychImmune: true, combat: { meleeDamageBonus: true } }),
   psy('haine', { ...CIBLEE, immuneToFromTarget: ['peur'], attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true },
     { ...CIBLEE, immuneToFromTarget: ['peur'], enversLaCibleToujours: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true }),
-  psy('animosite', { ...CIBLEE, endedByOtherPsych: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true }, { ...CIBLEE, endedByOtherPsych: true, attaqueSaCible: true }),
+  psy('animosite', { ...CIBLEE, endedByOtherPsych: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, containedSocialMod: -20 },
+    { ...CIBLEE, endedByOtherPsych: true, attaqueSaCible: true, socialEnversLaCible: { desavantage: true, drSiActive: 1 } }),
   psy('phobie', { ...CIBLEE, targetCauses: { kind: 'peur', indice: 1 } }),
 ];
 
@@ -196,5 +197,19 @@ describe('Hatred : aucun Test social avec le groupe (CRB 041 l.37 ; LDB 21 l.39)
   });
   it('témoin 4e : la même interdiction (LDB 21 l.39)', () => {
     expect(testSocialInterdit(haineux(), ['skaven'], LDB)).toBe(true);
+  });
+});
+
+describe('Animosity : Tests de Sociabilité envers le groupe, par unité (CRB 041 l.17 ; CRB 115 l.15 ; lecture A49 de #6165)', () => {
+  const unites = (active: boolean, cat: Catalogue, groupes = ['skaven']) => {
+    const c = porteur({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('skaven') }], psychState: active ? [{ type: 'animosite', cible: ciblePsy.groupe('skaven'), active: true }] : [] });
+    const m = modificateursSociauxPsy(c, groupes, cat);
+    return [...m.mods.map((l) => `v${l.value}`), ...m.modsDR.map((l) => `dr${l.dr}`), ...m.sources.map((l) => l.sens)];
+  };
+  it('possédé : un Désavantage ; affliction active : plus +1 DR ; hors du groupe, rien', () => {
+    expect([unites(false, CRB), unites(true, CRB), unites(true, CRB, ['nain'])]).toEqual([['desavantage'], ['dr1', 'desavantage'], []]);
+  });
+  it('témoin 4e : −20 tant que l’Animosité est contenue, rien sous compulsion (LDB 21 l.19)', () => {
+    expect([unites(false, LDB), unites(true, LDB)]).toEqual([['v-20'], []]);
   });
 });

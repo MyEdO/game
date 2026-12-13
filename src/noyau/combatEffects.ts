@@ -63,7 +63,7 @@ import {
   possesses,
   isSocialTest,
   socialPsychLabel,
-  socialPsychLines,
+  modificateursSociauxPsy,
   testSocialInterdit,
   testValue,
   refusPersonneNePeutTenter,
@@ -1435,8 +1435,9 @@ function preparerLeTestDeScene(
     const ligne = statut && ligneDeStatut(statut.competence, actorStatus(acteur, cat), statut.target, { ...statut, reaction: options?.reaction }, cat);
     return ligne && ligne.value < 0 && hasActiveFlag(acteur, 'penalitesDeStatutIgnorees') ? { ...ligne, value: 0 } : ligne || undefined;
   };
-  // LDB 21 ; LDB 08
-  const lignesPsy = (acteur: Combatant) => (groupes ? socialPsychLines(acteur, groupes, cat) : []);
+  // LDB 21 ; LDB 08 ; CRB 041 l.17 ; CRB 115 l.15
+  const sociauxPsy = (acteur: Combatant) => (groupes ? modificateursSociauxPsy(acteur, groupes, cat) : { mods: [], modsDR: [], sources: [] });
+  const lignesPsy = (acteur: Combatant) => sociauxPsy(acteur).mods;
   const lignesSociales = (acteur: Combatant): ModLine[] => {
     const ligne = ligneStatut(acteur);
     return ligne ? [...lignesPsy(acteur), ligne] : lignesPsy(acteur);
@@ -1466,7 +1467,8 @@ function preparerLeTestDeScene(
     dansLaValeur: lignesSociales,
   }, voies, {
     difficulty: (acteur) => decisionDe(acteur).difficulty,
-    ...(regarde ? { sources: (acteur: Combatant) => sourcesDuRegard(s, regarde, acteur, cat) } : {}),
+    sources: (acteur: Combatant) => [...(regarde ? sourcesDuRegard(s, regarde, acteur, cat) : []), ...sociauxPsy(acteur).sources],
+    surLeDR: (acteur: Combatant) => sociauxPsy(acteur).modsDR,
     sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
   }, cat);
   if (!groupe) return undefined;
@@ -1557,7 +1559,7 @@ export function openSkillTest(
     pendingTest: {
       actorId: def.id, label, skill, skillValue: def.value, difficulty: def.difficulty,
       sujet: sujetDeLaVoie(def.teste, { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }), // #2097 ; réf structurée pour talentTestSLBonus (LDB 10)
-      requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, psychMod: def.psychMod, psychDetail: def.psychDetail,
+      requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, ...(def.modsDR ? { modsDR: def.modsDR } : {}), psychMod: def.psychMod, psychDetail: def.psychDetail,
       itemUid: def.itemUid, isDouble: false, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,
       capriciousRoll, capriciousDR: capDR || undefined,

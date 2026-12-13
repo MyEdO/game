@@ -82,6 +82,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   psychParTaille: listeSansCle(z.array(psychParTailleSchema)).optional(),
   /** MDG 07 l.250 */
   psychCible: idDe('groupe').optional(),
+  /** CRB 115 l.160-166 ; MDG 07 l.250 ; EDOC 13 l.522 */
+  psychReciproque: z.literal(true).optional(),
   /** MDG 07 l.250 */
   grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
   /** LDB 21 l.31 ; LDB 85 l.150 ; LDB 10 l.506 */
@@ -153,6 +155,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   substitueLaCaracteristique: { label: 'Caractéristique substituée', hint: 'Tout Test fondé sur une Caractéristique se fait sur une autre, Compétences comprises' },
   psychParTaille: { label: 'Psychologie causée par la Taille', hint: 'Envers qui est plus petit, si la créature est agressive' },
   psychCible: { label: 'Cible psychologique' },
+  psychReciproque: { label: 'Psychologie réciproque', hint: 'Les membres de la Cible psychologique portent le même type envers les Groupes accordés, perçus' },
   grantGroups: { label: 'Groupes accordés' },
   frenzyCapable: { label: 'Frénésie' },
   mindless: { label: 'Sans esprit' },

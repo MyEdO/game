@@ -491,7 +491,34 @@
       "book": "livre-de-base",
       "page": 121
     },
-    "specsOpen": true
+    "specsOpen": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "020",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "animal-training-int-advanced-grouped",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "d0a2a33f54bde692"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 111,
+          "note": "CRB 020 l.61-65"
+        },
+        "combatSubstitute": null
+      }
+    ]
   },
   {
     "id": "emprise-sur-les-animaux",
@@ -638,7 +665,34 @@
     "source": {
       "book": "livre-de-base",
       "page": 124
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "020",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "intimidate-s-basic",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3902af4f16661256"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 112,
+          "note": "CRB 020 l.143-145"
+        },
+        "combatSubstitute": null
+      }
+    ]
   },
   {
     "id": "intuition",

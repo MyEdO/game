@@ -630,6 +630,7 @@ export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'
 export interface LigneDuGroupe {
   difficulty: Difficulty | ((actor: Combatant) => Difficulty);
   sources?: (actor: Combatant) => readonly LigneDeSource[];
+  surLeDR?: (actor: Combatant) => readonly LigneDeDR[];
   sense?: PairedSense;
   modificateurs?: SujetContextualise['modificateurs'];
   surLaCible?: ModLine[];
@@ -674,6 +675,7 @@ export function candidatsDuTest(
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const difficulty = typeof ligne.difficulty === 'function' ? ligne.difficulty(actor) : ligne.difficulty;
     const sources = ligne.sources?.(actor) ?? [];
+    const surLeDR = ligne.surLeDR?.(actor) ?? [];
     const fondues = lignes(actor);
     const { test } = voie;
     const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs };
@@ -691,9 +693,10 @@ export function candidatsDuTest(
         ...(fondues.length ? { dansLaValeur: fondues } : {}),
         ...(surLaCible.length ? { surLaCible } : {}),
         ...(sources.length ? { sources } : {}),
+        ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
         ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
       }, cat);
-      return { value, base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...cibleMesuree(montee), ...(soutien && (soutien.count > 0 || soutien.avantage) ? { support: soutien } : {}) };
+      return { value, base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...(montee.modsDR ? { modsDR: montee.modsDR } : {}), ...cibleMesuree(montee), ...(soutien && (soutien.count > 0 || soutien.avantage) ? { support: soutien } : {}) };
     };
     // LDB 12 l.189
     const retenables = eligibles.filter((a) => a.valeur <= valeur).map((a) => a.id);
@@ -799,12 +802,12 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
 /** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien) : chaque
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
-  base: true, mods: true, difficulty: true, support: true, aidants: true,
+  base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
   target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
-} satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'difficulty' | 'support' | 'aidants', true>);
+} satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
-const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.mods ? { mods: c.mods } : {}), ...cibleMesuree(c) });
+const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.mods ? { mods: c.mods } : {}), ...(c.modsDR ? { modsDR: c.modsDR } : {}), ...cibleMesuree(c) });
 
 /** Le Soutien du jet `c` : ses aidants qui jettent avec lui (Test étendu au `5e`, CRB 076 l.115), sinon son Soutien fondu. */
 const soutienDuCandidat = (c: JetDuGroupe) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});

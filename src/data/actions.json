@@ -868,7 +868,7 @@
     "icon": "action/commander",
     "surface": "grille",
     "gate": [
-      "regle-de-leadership",
+      "regle-du-commandement-en-combat",
       "momentum-transmissible"
     ],
     "run": "transmettreLeMomentum",
@@ -878,6 +878,51 @@
       "book": "core-rulebook-5e",
       "page": 169,
       "note": "CRB 037 l.29"
+    },
+    "rendu": null
+  },
+  {
+    "id": "encourager",
+    "type": "actions",
+    "label": "Encourager",
+    "icon": "action/commander",
+    "surface": "grille",
+    "gate": [
+      "regle-du-commandement-en-combat",
+      "sans-l-etat"
+    ],
+    "run": "encourager",
+    "candidates": "allies-a-portee-de-voix",
+    "coutAction": "gratuit",
+    "maison": "Les États Brisés retirés en plus vont d’abord à l’allié choisi, puis aux alliés Brisés les plus proches à portée de voix, pour le joueur comme pour l’IA (CRB 037 l.27 « from that ally or another » ; lecture A51 de #6165).",
+    "rule": {
+      "id": "brise",
+      "type": "etat"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 169,
+      "note": "CRB 037 l.27"
+    },
+    "rendu": null
+  },
+  {
+    "id": "intimider",
+    "type": "actions",
+    "label": "Intimider",
+    "icon": "drapeau/peur",
+    "surface": "grille",
+    "gate": [
+      "regle-du-commandement-en-combat",
+      "action-libre"
+    ],
+    "run": "intimider",
+    "coutAction": "action",
+    "maison": "Le groupe : les adversaires en vue d’une même bande ; « bien mené » : son chef est debout, ni Brisé ni Inconscient, et a des Augmentations en Commandement (CRB 037 l.33-37 ; lecture A50 de #6165).",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 169,
+      "note": "CRB 037 l.31-37"
     },
     "rendu": null
   },

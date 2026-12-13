@@ -2,9 +2,8 @@
  * Psychologie DATA-DRIVEN (LDB 21/85) — `parsePsychTraits` lit la sémantique psy directement dans la
  * DONNÉE : `TraitData.capabilities` (`psychType`/`psychImmune`/`psychIndice` de `traits.json`) + le
  * `TraitInstance` structuré (`value` = Indice de Peur/Terreur ; `arg` = Cible d'un trait ciblé, un id
- * STABLE de `groups.json` ou `@id` d'un individu posé par une scène — jamais une chaîne FR). Plus de `defs/` ni de regex sur libellé reconstitué
- * (l'ancien round-trip struct→string→regex est retiré). Ajouter/éditer un trait psy = la DONNÉE (au
- * Codex), zéro code par trait.
+ * STABLE de `groups.json` ou `@id` d'un individu posé par une scène — jamais une chaîne FR). Ajouter/éditer
+ * un trait psy = la DONNÉE (au Codex), zéro code par trait.
  */
 import type { PsychParse } from './types';
 import type { PsychTrait } from '../psychology';
