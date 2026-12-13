@@ -223,6 +223,8 @@ import {
   setCompatibleAvecSangle,
   loadoutLabel,
   bouclierUtilisable,
+  retirerLesUnites,
+  unitesDeLObjet,
 } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { talentFearIndice, hasCommandTeam } from '../engine/combatFeatures/dispatch';
@@ -1841,7 +1843,6 @@ export function createCombatSlice(get: Get, set: Set) {
       const action = actionsAuthorees(ent, s.flags).find((a) => a.id === actionId)!;
       const idx = Number(idxStr);
       const eff = flowEffects(action.flow)[idx];
-      const label = pickable.label;
       nePeutPasDifferer(applyEffects(get, set, [eff.type === 'giveTrapping' ? { ...eff, heroId: active.id } : eff]), 'combatSlice.pickupItem');
       // La feuille prise se FERME par un drapeau (`cleFeuilleRamassee`), jamais en réécrivant le Flow de
       // l'action : le document de scène est de la DONNÉE d'auteur, l'état de la partie vit dans les
@@ -1853,9 +1854,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const apres = get();
       if (action.consume && entityPickables(ent, apres.flags, objetDuNarratif(apres.campaignNarratif, apres.catalogue), apres.objetsAuSol, apres.catalogue).length === 0) {
         removeEntity(get, set, entityId);
-        set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDAction('objet', 'ramassage', ligneDeTexte(t('cs.pickup', { name: nomDe(active), label })), active.id)] } });
+        set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDuGeste('objet', 'ramassage', { id: active.id, nom: nomDe(active) })] } });
       } else {
-        set({ scene: { ...scene }, battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDAction('objet', 'ramassage', ligneDeTexte(t('cs.pickup', { name: nomDe(active), label })), active.id)] } });
+        set({ scene: { ...scene }, battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDuGeste('objet', 'ramassage', { id: active.id, nom: nomDe(active) })] } });
       }
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -2271,11 +2272,13 @@ export function createCombatSlice(get: Get, set: Set) {
       const flow = consommableDe(it, resolveTrapping);
       if (!flow) return void refuserGesteDuSiege(get, set, t('cs.objetNonConsommable', { item: it.label }));
       if (refuseSi(get, set, (s) => refusDeConsommer(s, porteur, it, flow))) return;
-      if (usageConsommeLObjet(it, resolveTrapping)) porteur.items = (porteur.items ?? []).filter((i) => i.uid !== uid);
+      const entite = entiteDAction('usage-objet')!;
+      const consomme: Applique = [];
+      if (usageConsommeLObjet(it, resolveTrapping)) retirerLesUnites(porteur, { [uid]: unitesDeLObjet(it) }, consomme, { entite }, get().catalogue);
       consignerLaDose(get(), porteur, it);
       porteur.aiming = false; // une autre action que le tir gâche la visée
       set(touchActors(get()));
-      journaliser(get, set, [ligneDeTexte(t('cs.useConsumable', { name: nomDe(porteur), item: it.label }))], 'objet', { actorId: porteur.id, entite: entiteDAction('usage-objet') });
+      journaliser(get, set, consomme.length ? consomme : [ligneDeTexte(t('cs.useConsumable', { name: nomDe(porteur), item: it.label }))], 'objet', { actorId: porteur.id, entite });
       runConsumable(get, set, porteur, it, flow);
       const b = get().battle;
       // Les lignes du Flow (inline) rejoignent le journal du combat.

@@ -1,7 +1,10 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { entreeDeFait, faitDePossession } from '../engine/faits';
+import { possessionLabel } from '../engine/possession';
+import { t } from '../i18n';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { beginShipwreck } from './shipwreck';
 import { runSeaDay, buildSeaPlan } from './seaVoyageFlow';
@@ -23,6 +26,9 @@ import { garanti } from '../lib/garanti';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { sinistrerLesCoques } from './possessionsFlow';
+import { cleDeDe } from '../engine/faitsDOp';
+import { fixtureText } from '../i18n/fixtureText';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -361,15 +367,33 @@ describe('beginShipwreck — cascade Possession (#618 SOCLE POSSESSIONS, dernier
       items: [], ref: { id: 'mule' },
     };
     set({ possessions: [navire, embarquee1, embarquee2, surLaTerreFerme] });
+    const journal = capterLesEntrees(banc);
 
     beginShipwreck(get, set);
     drainSwimCascade();
+    const proprietaire = get().party[0];
+    const perte = (p: Possession) => entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: p.uid, nom: possessionLabel(p, get().catalogue) } }, -1), { libelle: t('wreck.title') });
+    expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession'), 'un fait de perte par possession sombrée, chez son propriétaire').toEqual([navire, embarquee1, embarquee2].map(perte));
 
     const byUid = (uid: string) => get().possessions.find((p) => p.uid === uid);
     expect(byUid('pos-navire')?.destroyed).toBe(true);
     expect(byUid('pos-1')?.destroyed).toBe(true);
     expect(byUid('pos-2')?.destroyed).toBe(true);
     expect(byUid('pos-3')?.destroyed).toBeFalsy(); // avec-son-proprietaire, PAS embarquée sur le navire coulé → intacte
+  });
+
+  it('sinistre du navire de campagne à quai qui embarque la bête d’un autre héros : chaque perte chez son propriétaire (Lustria 87 l.35)', () => {
+    const [h1, h2] = get().party;
+    const navire: Possession = {
+      uid: 'pos-navire', nature: 'navire', ownerId: h1.id, location: { kind: 'avec-son-proprietaire' },
+      items: [], vehicleId: 'cogue', naval: { morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    };
+    const bete: Possession = { uid: 'pos-1', nature: 'bete', ownerId: h2.id, location: { kind: 'embarquee', hostUid: 'pos-navire' }, items: [], ref: { id: 'mule' } };
+    set({ vessel: { ...get().vessel!, escale: lieuDeTest('A') }, possessions: [navire, bete] });
+    const source = { libelle: fixtureText('Incendie du port') };
+    const perte = (p: Possession, proprietaire: Combatant) =>
+      entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: p.uid, nom: possessionLabel(p, get().catalogue) } }, -1), source);
+    expect(sinistrerLesCoques(get, set, 100, new Map([[cleDeDe(0, 'coque'), 1]]), source)).toEqual([perte(navire, h1), perte(bete, h2)]);
   });
 });
 

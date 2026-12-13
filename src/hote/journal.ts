@@ -536,7 +536,6 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     return t('instructionDestinee.cause', { cause });
   }
   if (detail?.nature === 'disciplineApprise') return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle });
-  if (detail?.nature === 'betePerdue') return t(detail.issue === 'perdue' ? 'if.monturePerdue' : 'if.animalMort', { animal: detail.animal });
   if (detail?.nature === 'beteEnFuite') return t('if.montureEnFuite', { animal: detail.animal, proprietaire: detail.proprietaire });
   if (detail?.nature === 'sequelleDeMonte') return t('mt.incident', { mount: detail.animal, label: libelle });
   if (detail?.nature === 'fretApporte') return t('op.fretApporte', { enc: detail.enc, cargo: libelle });

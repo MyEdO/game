@@ -16,7 +16,8 @@ import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine
 import { deDeLaPartie, deFixe, deSelonLaPlage, desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
-import { ENTREES_DU_BANC, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ENTREES_DU_BANC, capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
 import { draineCascade } from './cascade.testkit';
 import { arena } from './mapSpec';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
@@ -370,6 +371,18 @@ describe('le logement de la réserve', () => {
     expect(rations(h)).toBe(2);
     expect(dureeDe(h)).toBe(5 * MINUTES_PER_DAY);
     expect(h.wounds.current).toBe(3);
+  });
+
+  it('le membre de la réserve qui vit le jour de son sac dit la ration qu’il y prend, sous la Faim et la Soif', () => {
+    const banc = bancALaReserve([hero('temoin')], [hero('mangeur')]);
+    const vivre = objetPossede(membre(banc, 'mangeur').heros.items![0]);
+    const journal = capterLesEntrees(banc);
+    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+    draineCascade(banc.getState);
+    const mangeur = membre(banc, 'mangeur').heros;
+    expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.cible === 'mangeur')).toEqual([
+      entreeDeFait(mangeur, faitDePossession(mangeur, vivre, -1), { entite: { kind: 'regle', id: 'faim-et-soif' } }),
+    ]);
   });
 
   it('un membre à Guérison logé au même établissement depuis le début du jour veille le malade ; installé en cours de jour, ou à un autre établissement du même lieu, il ne compte pas (LDB 09 l.265)', () => {

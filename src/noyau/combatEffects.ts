@@ -351,7 +351,7 @@ export function entityPickables(
     flowEffects(a.flow).forEach((e, i) => {
       if (flags[cleFeuilleRamassee(ent.id, a.id, i)]) return; // déjà pris, un objet à la fois
       if (e.type === 'giveTrapping') out.push({ key: `${a.id}:eff:${i}`, label: giveTrappingLabel(e, objetDe, cat) });
-      else if (estFeuilleDArgent(e)) out.push({ key: `${a.id}:eff:${i}`, label: 'Argent' });
+      else if (estFeuilleDArgent(e)) out.push({ key: `${a.id}:eff:${i}`, label: t('ecran.argent') });
     });
   return out;
 }

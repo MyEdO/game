@@ -38,7 +38,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/combatFlow.ts': 88,
   'src/noyau/combatManeuvers.ts': 8,
   'src/noyau/combatPlacement.ts': 2,
-  'src/noyau/combatSlice.ts': 27,
+  'src/noyau/combatSlice.ts': 25,
   'src/noyau/corruptionFlow.ts': 8,
   'src/noyau/encounterPsychFlow.ts': 1,
   'src/noyau/favorFlow.ts': 3,
@@ -77,9 +77,9 @@ const RESTANT: Record<string, number> = {
   'src/noyau/targetingModes.ts': 1,
   'src/noyau/tavernFlow.ts': 34,
   'src/noyau/testsDeScene.ts': 3,
-  'src/noyau/travelFlow.ts': 36,
+  'src/noyau/travelFlow.ts': 35,
   'src/noyau/travelPostes.ts': 4,
-  'src/noyau/upkeep.ts': 7,
+  'src/noyau/upkeep.ts': 6,
   'src/noyau/voyageCadence.ts': 2,
 };
 

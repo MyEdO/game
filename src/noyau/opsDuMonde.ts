@@ -45,7 +45,6 @@ import { possessionLabel, type Possession } from '../engine/possession';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
 import { detruireLaPossession } from './possessionsFlow';
-import { entreeDeBetePerdue } from './incidentsDeBetes';
 import { fromBrass } from '../engine/money';
 import { creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets } from './bourseFlow';
 import { alterLeMarche } from './portFlow';
@@ -199,9 +198,10 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     refus: (s) => (beteEnFuite(s) ? null : t('eff.montureSansFuite')),
     jouer: (get, set) => {
       const bete = garanti(beteEnFuite(get()), 'monturePerdue', 'bête en fuite');
-      detruireLaPossession(set, bete.uid);
+      const cible = rangeeQuiLaCause(get(), 'monturePerdue');
+      const applique = detruireLaPossession(get, set, bete.uid, { libelle: refLabel(cible.category, { id: cible.id }, undefined, catalogueDu(get())) });
       sansLaBeteEnFuite(get, set, 'monturePerdue');
-      return [entreeDeBetePerdue(rangeeQuiLaCause(get(), 'monturePerdue'), bete, 'perdue')];
+      return applique;
     },
   },
   testDExposition: {
@@ -527,7 +527,7 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
       return [];
     }
     case 'ravitaillementEnPlus': return ravitaillementEnPlus(get, set, o);
-    case 'sinistreDesCoques': return lignesOuDe(set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des));
+    case 'sinistreDesCoques': return lignesOuDe(set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des, sourceDuLot({ label: ctx.label })));
     case 'annoncerLaRuine': return poserAuLieu(get, set, 'ruinesAnnoncees');
     case 'bloquerLePort': return poserAuLieu(get, set, 'blocus');
     case 'jungleQuiAvance': return jungleQuiAvance(get, set, o.deforestations);

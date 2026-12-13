@@ -17,7 +17,7 @@ import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
-import { faitDePrivation, faitsDe } from '../engine/faits';
+import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from '../engine/faits';
 import { isDeepStrictEqual } from 'node:util';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -204,14 +204,16 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     expect(faitsDe(banc.getState().journal).filter((f) => isDeepStrictEqual(f, repas))).toHaveLength(1);
   });
 
-  it('la consommation collective ne désigne aucun héros, même si le texte commence par son nom', () => {
-    const h = hero({ id: 'a', label: 'Le groupe', items: [itemFromTrappingById('ration', () => 'r')!] });
+  it('la ration prise au sac se dit au bilan du héros qui la porte, sous la Faim et la Soif (LDB 66 l.20)', () => {
+    const ration = itemFromTrappingById('ration', () => 'r')!;
+    const h = hero({ id: 'a', label: 'Le groupe', items: [ration] });
     banc.setState({ party: [h], gameTime: 12 * 60, lastUpkeepDay: 0 });
 
     const bilan = sleepParty(banc.getState, banc.setState);
 
-    expect(bilan.filter((ligne) => (ligne.issue ?? []).map((x) => texteDe(x)).join(' ') === 'Le groupe entame ses provisions (1 ration).').map((ligne) => ligne.actorId))
-      .toEqual([undefined]);
+    const porteur = banc.getState().party[0];
+    expect(bilan.flatMap((ligne) => (ligne.issue ?? []).filter((x) => x.sorte === 'fait' && x.fait.genre === 'possession').map((entree) => [ligne.actorId, entree])))
+      .toEqual([['a', entreeDeFait(porteur, faitDePossession(porteur, objetPossede(ration), -1), { entite: { kind: 'regle', id: 'faim-et-soif' } })]]);
   });
 
   it('dit l’Exténué dissipé par son fait, au bilan du héros et au journal sous le nom du héros', () => {

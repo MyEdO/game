@@ -49,7 +49,7 @@ import { extendedTestStep } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { TIME_COST } from '../engine/timeCost';
 import { marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire } from '../engine/shipCritical';
-import { ligneDeTexte } from '../engine/journal';
+import { ligneDeTexte, type SourceDuFait } from '../engine/journal';
 import { recapDe } from './recapLine';
 
 /** Choix d'un héros pour la semaine : une Activité du catalogue 'mer' (+ mise du Commerce d'opportunité). */
@@ -439,11 +439,11 @@ function lignesDEntretien(message?: string) {
   return message ? [ligneDeTexte(message)] : [];
 }
 
-function repriseDEntretien(get: Get, set: Set, hero: Combatant, def: ActivityDef, suite: SuiteDEntretien, message?: string) {
+function repriseDEntretien(get: Get, set: Set, hero: Combatant, def: ActivityDef, suite: SuiteDEntretien, message?: string, faits: Applique = []) {
   const choix = choixDEntretien(get, hero, def, suite);
   const raison = message ?? (typeof choix === 'string' ? choix : undefined);
   if (choix && typeof choix !== 'string') pushStep(set, () => choix, 'seaActivities');
-  const lignes = lignesDEntretien(raison);
+  const lignes = [...faits, ...lignesDEntretien(raison)];
   return lignes.length ? { applique: lignes } : undefined;
 }
 
@@ -525,24 +525,26 @@ function preparerTravaux(get: Get, set: Set, step: CascadeStep, hero: Combatant,
   return repriseDEntretien(get, set, hero, def, suite, refus);
 }
 
-function soinDUsure(get: Get, set: Set, etat: EtatDEntretien): string {
+function soinDUsure(get: Get, set: Set, etat: EtatDEntretien, faits: Applique, source: SourceDuFait): string {
   const refus = refusDeLUsure(etat);
   if (refus) return refus;
-  const debit = debiterPiecesDetachees(etat.vessel, get().party, etat.taille, get().catalogue);
+  const debit = debiterPiecesDetachees(etat.vessel, get().party, etat.taille, source, get().catalogue);
   if (!debit) return t('sact.entretienSansPieces', { enc: etat.taille });
+  faits.push(...debit.faits);
   // MDG 15 l.304
   set({ party: debit.party, vessel: { ...debit.vessel, usure: undefined } });
   setVesselHull(get, set, etat.courant + etat.usure, etat.maximum);
   return t('sact.entretienUsureReparee', { n: etat.usure, enc: etat.taille });
 }
 
-function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number): string {
+function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number, faits: Applique, source: SourceDuFait): string {
   if (n < 1 || n > plafondDesBlessures(etat, get().catalogue)) return t('sact.entretienTravauxCaducs');
   const enc = piecesDeLaReparation(n, etat.lissage, get().catalogue);
-  const debit = debiterPiecesDetachees(etat.vessel, get().party, enc, get().catalogue);
+  const debit = debiterPiecesDetachees(etat.vessel, get().party, enc, source, get().catalogue);
   if (!debit) return t('sact.entretienSansPieces', { enc });
+  faits.push(...debit.faits);
   // MDG 15 l.306
-  set(debit);
+  set({ party: debit.party, vessel: debit.vessel });
   setVesselHull(get, set, etat.courant + n, etat.maximum);
   return t('sact.entretienBlessuresReparees', { n, enc });
 }
@@ -558,12 +560,14 @@ function devisDuCritique(step: CascadeStep, etat: EtatDEntretien, pieces: number
 
 function soinDuCritique(
   get: Get, set: Set, etat: EtatDEntretien, devis: Exclude<ReturnType<typeof devisDuCritique>, string>, suite: SuiteDEntretien,
+  faits: Applique, source: SourceDuFait,
 ): string {
   const { index, note, pieces, bois } = devis;
-  const debit = debiterPiecesDetachees(etat.vessel, get().party, pieces, get().catalogue);
+  const debit = debiterPiecesDetachees(etat.vessel, get().party, pieces, source, get().catalogue);
   if (!debit) return t('sact.entretienSansMateriaux', { enc: etat.taille });
   const cale = removeCargo(debit.vessel.cargo ?? [], BOIS_DE_REPARATION, bois);
   if (cale.removed !== bois) return t('sact.entretienSansMateriaux', { enc: etat.taille });
+  faits.push(...debit.faits);
   // MDG 15 l.306
   const critiques = (etat.vessel.criticals ?? []).filter((_, i) => i !== index);
   set({ party: debit.party });
@@ -642,8 +646,10 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
   const etat = etatDEntretien(get);
   if (typeof etat === 'string') return { applique: [ligneDeTexte(etat)] };
 
+  const source: SourceDuFait = { entite: { kind: 'activite', id: def.id } };
+  const faits: Applique = [];
   if (step.kind === 'merEntretienBlessures') {
-    return repriseDEntretien(get, set, hero, def, suite, soinDesBlessures(get, set, etat, step.amount ?? 0));
+    return repriseDEntretien(get, set, hero, def, suite, soinDesBlessures(get, set, etat, step.amount ?? 0, faits, source), faits);
   }
   if (step.kind === 'merEntretienMateriaux') {
     const pieces = step.amount ?? 0;
@@ -663,11 +669,11 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
     return repriseDEntretien(get, set, hero, def, suite, refusNePeutTenter(hero, { skill }));
   }
   if (step.kind === 'merEntretienUsure') {
-    return repriseDEntretien(get, set, hero, def, suite, soinDUsure(get, set, etat));
+    return repriseDEntretien(get, set, hero, def, suite, soinDUsure(get, set, etat, faits, source), faits);
   }
   const devis = devisDuCritique(step, etat, Number(step.meta?.piecesCritique));
-  const message = typeof devis === 'string' ? devis : soinDuCritique(get, set, etat, devis, suite);
-  return repriseDEntretien(get, set, hero, def, suite, message);
+  const message = typeof devis === 'string' ? devis : soinDuCritique(get, set, etat, devis, suite, faits, source);
+  return repriseDEntretien(get, set, hero, def, suite, message, faits);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

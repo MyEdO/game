@@ -94,6 +94,7 @@ import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef,
 import { rollSansPilote, monoStep, displayStep, surfaceOf, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
+import { detruireLaPossession } from './possessionsFlow';
 import { effectifDeLaCompagnie, membresDebout, positionDuGroupe } from './compagnies';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
@@ -1119,7 +1120,6 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
   const outcomes = resolveMountedDay(partyMounts(get().party, get().possessions, get().catalogue), hoursToday, allure, battleRng(), priorHours, get().catalogue);
   const lines: EntreeDuJournal[] = [];
   const injuries = new Map<string, MountInjury>();
-  const abandoned = new Set<string>();
   const chutes: { hero: Combatant; metres: number }[] = [];
   for (const o of outcomes) {
     lines.push(...o.lines.map((l) => ligneDeTexte(l)));
@@ -1143,18 +1143,11 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
     // Bête morte (poussée jusqu'à la mort, l.146) ou Patte brisée (« peu d'espoir qu'elle y survive »,
     // l.163) : marquée `destroyed` — abandonnée sur la route.
     const injury = injuries.get(o.mount.possession.uid) ?? o.mount.possession.mountInjury;
-    if (o.dead || injury === 'patte-brisee') {
-      abandoned.add(o.mount.possession.uid);
-      lines.push(ligneDeTexte(t('tf.montureAbandonnee', { name: nomDe(o.mount.hero), mount: possessionLabel(o.mount.possession, get().catalogue) })));
-    }
+    if (o.dead || injury === 'patte-brisee') lines.push(...detruireLaPossession(get, set, o.mount.possession.uid, { libelle: t('tf.abandonSurLaRoute') }));
   }
-  if (injuries.size || abandoned.size) {
+  if (injuries.size) {
     set({
-      possessions: get().possessions.map((p) => {
-        if (abandoned.has(p.uid)) return { ...p, destroyed: true };
-        if (p.nature === 'bete' && injuries.has(p.uid)) return { ...p, mountInjury: injuries.get(p.uid) };
-        return p;
-      }),
+      possessions: get().possessions.map((p) => (p.nature === 'bete' && !p.destroyed && injuries.has(p.uid) ? { ...p, mountInjury: injuries.get(p.uid) } : p)),
     });
   }
   log(get, set, lines);
