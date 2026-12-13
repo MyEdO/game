@@ -22,6 +22,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
+import { humanizeRefus } from './codex/humanize';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
@@ -160,7 +161,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['startCombat', { type: 'startCombat', encounter: { id: 'embuscade' } }, () => ({}), () => t('combat.refus.rencontreInconnue', { id: 'embuscade' })],
     ['openPort', { type: 'openPort', lieu: { id: lieuDeTest('altdorf') } }, () => ({ worldMap: null }), () => t('eff.portInconnu', { lieu: 'altdorf' })],
     ['openTavernGames', { type: 'openTavernGames' }, () => { banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': false })); return {}; }, () => t('tavern.optionEteinte')],
-    ['extendedTest', { type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter', drCible: 5, flag: 'ouvert' }, () => ({}), () => refusPersonneNePeutTenter({ skill: { id: 'crochetage' } }, banc.getState().catalogue)],
+    ['extendedTest', { type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter', drCible: 5, flag: 'ouvert' }, () => ({}), () => humanizeRefus(refusPersonneNePeutTenter({ skill: { id: 'crochetage' } }))],
     ['forceDoor', { type: 'forceDoor', label: 'Porte', doorBE: 3, doorB: 10, flag: 'enfoncee' }, () => ({ party: [mort()] }), () => t('eff.porteSansHeros')],
     ['openMerchant', { type: 'openMerchant', entityId: { id: SOEUR } }, () => ({}), () => t('mf.marchandAbsent', { id: SOEUR })],
     ['interlude', { type: 'interlude', weeks: 1 }, () => { banc.recomposer(catalogueDuBanc({ 'interlude-actif': false })); return {}; }, () => t('if.optionEteinte')],

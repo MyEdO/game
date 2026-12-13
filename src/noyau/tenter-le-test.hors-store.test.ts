@@ -10,6 +10,7 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { refusNePeutTenter } from '../engine/skills';
+import { humanizeRefus } from './codex/humanize';
 import { ouvrirLeBanc } from './banc.testkit';
 import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
@@ -83,7 +84,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
       expect(lignesDuJournal(partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'intermediaire', 'inconnu'] })))
         .toEqual([t('tenterLeTest.refus.horsDuGroupe', { id: 'inconnu' })]);
       expect(lignesDuJournal(partie.envoyer({ type: 'tenterLeTest', args: [{ id: 'crochetage' }, 'difficile', party[0].id] })))
-        .toEqual([refusNePeutTenter(party[0], { skill: { id: 'crochetage' } })]);
+        .toEqual([humanizeRefus(refusNePeutTenter(party[0], { skill: { id: 'crochetage' } }))]);
       expect(partie.etat().pendingTest).toBeNull();
     });
   });

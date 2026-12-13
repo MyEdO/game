@@ -28,6 +28,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { humanizeRefus } from './codex/humanize';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -209,7 +210,7 @@ describe('Pré-jet d’Activité — aucune voie tentable : l’ouverture est re
     const { b, h, pa, preJet, dit } = ouvrir(id);
     expect(pa, 'aucun jet posé').toBeNull();
     expect(dit).toEqual([REFUS[id]]);
-    expect(preJet?.refus, 'le pré-jet porte le même refus').toBe(REFUS[id]);
+    expect(preJet?.refus && humanizeRefus(preJet.refus), 'le pré-jet porte le même refus').toBe(REFUS[id]);
     expect(b.getState().interlude!.perHero[h.id].left, 'aucune Activité consommée').toBe(3);
   });
 

@@ -15,7 +15,7 @@
  *  - IMMÉDIAT (`runCascadeImmediate`) — repos de plusieurs jours, reprise auto, triche de recette :
  *    on lance chaque étape (RNG, sans influence) et on applique sa conséquence, sans modale.
  */
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import type { IconId } from '../data/schemas/icons';
@@ -864,7 +864,7 @@ function entreeDuJetMono(step: CascadeRollStep, nom: PlayerText | null, jet: Cas
  *  jetée. #5790 */
 export function traceDeLaRangee(get: Get, row: BatchParticipant, situation?: PlayerText): EntreeDuJournal | null {
   const refus = refusSansJet(row);
-  if (refus != null) return ligneDeTexte(refus);
+  if (refus != null) return entreeDeRefus(refus);
   if (!estJete(row.result)) return null;
   return entreeDuTest(nomDuPorteurDeTrace(get(), row.id), row, row.result, situation);
 }
@@ -903,7 +903,7 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
   }
   const refusMono = refusSansJet(step);
   const nomDuPas = step.actorId ? nomDuPorteurDeTrace(get(), step.actorId) : null;
-  if (unwitnessed && !step.participants && refusMono != null) out.push(ligneDeTexte(refusMono));
+  if (unwitnessed && !step.participants && refusMono != null) out.push(entreeDeRefus(refusMono));
   if (unwitnessed && !step.participants && estJete(step.result) && step.target != null && stepInteraction(step) === 'jet') {
     out.push(entreeDuJetMono(step, nomDuPas, step.result, get().catalogue));
   }

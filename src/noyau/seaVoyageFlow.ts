@@ -267,7 +267,8 @@ import type { PlayerText } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
-import { entreeDeConsequencePerdue, entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeConsequencePerdue, entreeDeDonnee, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RefusNonTentable } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 import { type Applique } from '../engine/faits';
 import { recapDe } from './recapLine';
 
@@ -843,8 +844,8 @@ function etapeDEquipageOuDuMonde(get: Get, testTypeId: string, kind: Extract<Gen
 }
 
 /** Refus NOMMÉ de Forcer le rythme quand personne ne peut tenter son Test (MDG 13 l.97, LDB 09 l.30) ; `null`
- *  sinon. Le geste de départ (`WorldMapView`) et l'étape du jour en dérivent. */
-export function forcePaceRefus(party: Combatant[], competence: RefDesignee, cat: Catalogue = catalogueDuProcessus()): string | null {
+ *  sinon. */
+function forcePaceRefus(party: Combatant[], competence: RefDesignee, cat: Catalogue = catalogueDuProcessus()): RefusNonTentable | null {
   return party.some((h) => peutTenter(h, { skill: competence }, cat)) ? null : refusPersonneNePeutTenter({ skill: competence });
 }
 
@@ -862,7 +863,7 @@ function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undefined {
   const diff = forcePaceDifficulty(sea.forcePace, rig, get().catalogue);
   if (!diff) return undefined;
   const refus = forcePaceRefus(get().party, propulsion.competence, get().catalogue);
-  if (refus) { tell(get, set, [ligneDeTexte(t('sv.paceRefus', { refus }))]); return undefined; }
+  if (refus) { tell(get, set, [entreeDeRefus(refus)]); return undefined; }
   const skill = propulsion.competence;
   const modificateurDR = drDuCritiqueDeNavire(plan.vehicle?.critEntriesSuffered, skill.id, get().catalogue);
   return monoStep({
@@ -905,7 +906,7 @@ function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined {
 function buildProgressionChoiceStep(get: Get): BuiltCascadeStep | undefined {
   if (!buildVoyageCrewStep(get, 'progression', 'equipage-progression')) return undefined;
   const helm = helmSkill(get);
-  const navRefus = buildNavProgressionStep(get) ? undefined : refusPersonneNePeutTenter({ skill: helm });
+  const navRefus = buildNavProgressionStep(get) ? undefined : humanizeRefus(refusPersonneNePeutTenter({ skill: helm }), get().catalogue);
   return choiceStep({
     id: 'merProgressionChoix', kind: 'merProgressionChoix', icon: 'voyage/ancre',
     actorId: seaDecider(get),

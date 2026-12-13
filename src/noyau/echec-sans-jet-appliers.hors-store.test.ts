@@ -14,6 +14,7 @@ import { ECHEC_SANS_JET } from '../engine/tests';
 import { activityById, applyTravelActivityResult, travelActivitySpec } from '../engine/activities';
 import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
 import { refusNePeutTenter } from '../engine/skills';
+import { humanizeRefus } from './codex/humanize';
 import { datasetFile, datasetSerializeRoot, setDataset } from '../data/overrides';
 import { validateDataset } from '../data/schemas/validate';
 import { hasCondition } from '../engine/conditions';
@@ -76,7 +77,7 @@ describe('Poste de voyage : la meilleure compétence TENTABLE, sinon un échec s
     const h = heros(INCONSCIENT);
     const spec = travelActivitySpec(h, activityById('rester-aux-aguets')!)!;
     expect(spec.test).toEqual({ skill: { id: 'perception' } });
-    expect(spec.refus).toBe(refusNePeutTenter(h, { skill: { id: 'perception' } }));
+    expect(spec.refus).toEqual(refusNePeutTenter(h, { skill: { id: 'perception' } }));
   });
 
   it('applyTravelActivityResult : ECHEC_SANS_JET → échec, aucun effet de réussite, Exténué', () => {
@@ -103,7 +104,7 @@ describe('Poste de voyage : la meilleure compétence TENTABLE, sinon un échec s
       const batch = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
       const part = batch.participants!.find((p) => p.id === 'h')!;
       expect(part.result).toBe(ECHEC_SANS_JET);
-      expect(part.refus).toBe(refusNePeutTenter(banc.getState().party[0], { skill: { id: 'perception' } }));
+      expect(part.refus).toEqual(refusNePeutTenter(banc.getState().party[0], { skill: { id: 'perception' } }));
       expect(part.interactive).toBe(false);
     });
 
@@ -124,7 +125,7 @@ describe('Activités en mer non tentables', () => {
     const sans = heros();
     const avec = heros({ id: 'c', skills: [{ id: 'metier', spec: 'cartographe', advances: 10 }] as Combatant['skills'] });
     const carto = activityById('cartographie')!;
-    expect(seaActivityRefus(sans, carto)).toBe(refusNePeutTenter(sans, { skill: { id: 'metier', spec: 'cartographe' } }));
+    expect(seaActivityRefus(sans, carto)).toBe(humanizeRefus(refusNePeutTenter(sans, { skill: { id: 'metier', spec: 'cartographe' } })));
     expect(seaActivityRefus(avec, carto)).toBeUndefined();
   });
 
@@ -152,7 +153,7 @@ describe('Ragot non tentable : la journée de recherche est perdue (LDB 59 l.50)
     banc.setState({ merchant: { entityId: 'm', archetype: '__aucun__' } as never });
     const hero = banc.getState().party[0];
     const step = ragotSansJet('marchand-ragot', hero, t('mf.rechercheActive'), { entityId: 'm' });
-    expect(step.refus).toBe(refusRagot(hero));
+    expect(step.refus).toEqual(refusRagot(hero));
     const avant = banc.getState().gameTime;
     const out = appliquer(step, hero);
     expect(banc.getState().gameTime).toBe(avant + MINUTES_PER_DAY);

@@ -128,7 +128,8 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { ecrireLesPorteurs, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import { compagnieDeLaPlace, effectifDeLaCompagnie, membreParId, placeDuHeros } from './compagnies';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { campDuJet, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 import { recapDe } from './recapLine';
 
 type LigneDeStock = { id: string; qty: number };
@@ -878,7 +879,7 @@ function chercherLaDisponibilite(get: Get, set: Set): void {
   const restockPeriod = (ent?.merchant?.restockDays ?? arch.restockDays ?? 1) * MINUTES_PER_DAY;
   // Test de Ragot du groupe (Soutien LDB 12) — Intermédiaire (+0), le RAW ne chiffre pas la difficulté.
   if (!party.some((h) => peutTenter(h, { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, cat))) {
-    get().ecrireAuJournal(ligneDeTexte(t('mf.sansRagot')));
+    get().ecrireAuJournal(entreeDeRefus(refusPersonneNePeutTenter({ skill: { id: 'ragot' } })));
     finalizeSearchAvailability(get, set, m.entityId, restockPeriod, false);
     return;
   }
@@ -1422,9 +1423,8 @@ const sansDetection = (party: readonly Combatant[], cible: CibleDeDetection, cat
 interface CibleDeDetection { label?: string; detectTriedBy?: readonly string[] }
 
 /** Détection : le refus nomme le Talent, pas la Compétence — LDB 10 l.336. */
-const appraiseNobody = (mode: ModeDEvaluation, cat: Catalogue): string => refusPersonneNePeutTenter(
-  mode === 'detection' ? { action: refLabel('talents', { id: DETECT_TALENT }, undefined, cat) } : { skill: APPRAISE_SKILL[mode].skill },
-);
+const appraiseNobody = (mode: ModeDEvaluation, cat: Catalogue): string => humanizeRefus(refusPersonneNePeutTenter(
+  mode === 'detection' ? { action: refLabel('talents', { id: DETECT_TALENT }, undefined, cat) } : { skill: APPRAISE_SKILL[mode].skill }), cat);
 
 /** Refus NOMMÉ d'une Évaluation que personne ne peut tenter (LDB 09 l.30) ; `null` sinon. Le geste de l'UI en dérive. */
 export function appraiseRefus(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): string | null {

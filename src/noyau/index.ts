@@ -70,11 +70,10 @@ export {
   type FaitDObjet,
   type IssueDObjet,
 } from '../engine/faits';
-export { humanizeLevee, humanizeOp, humanizeSansObjet } from './codex/humanize';
+export { humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
-export { RAISON_DU_REFUS } from './shipManeuver';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
   ligneDeTexte,

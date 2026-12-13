@@ -9,6 +9,7 @@ import { findCrewRoleById } from '../data';
 import { propulsionDuNavire } from './shipBuild';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { humanizeRefus } from '../noyau/codex/humanize';
 
 /** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
 const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
@@ -75,7 +76,7 @@ describe('peutTenter — consommateurs sur un groupe d\'UN seul acteur', () => {
     expect(debout.refus).toBeUndefined();
     const ko = crewRoleValue(hero('m', 30, { voile: 20, inconscient: true }), mousse, NAVIGATION);
     expect(ko.value).toBeUndefined();
-    expect(ko.refus).toBe('m ne peut pas tenter le Test de Voile (Cogue).');
+    expect(humanizeRefus(ko.refus!)).toBe('m ne peut pas tenter le Test de Voile (Cogue).');
   });
 
   it('bestSkilledOption (Tests) : un acteur Inconscient n\'obtient aucune option tentable', () => {

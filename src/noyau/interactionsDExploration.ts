@@ -3,6 +3,7 @@
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ligneDeTexte } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
   actionsAuthorees,
@@ -184,7 +185,7 @@ export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise,
 function refusDuPreneur(preneur: Combatant, flow: Flow, cat: Catalogue): string | null {
   let skill: FlowTest['skill'];
   walkFlow(flow, (n) => (n.kind === 'test' ? ((skill = n.test.skill), 'stop') : undefined));
-  return skill && !peutTenter(preneur, { skill }, cat) ? refusNePeutTenter(preneur, { skill }, cat) : null;
+  return skill && !peutTenter(preneur, { skill }, cat) ? humanizeRefus(refusNePeutTenter(preneur, { skill }), cat) : null;
 }
 
 /** Ce que la prise d'une offre reçoit de son porteur : l'offre, le Flow qu'il en tire, le nom du porteur au journal
@@ -515,9 +516,9 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       if (surfaceTientLaMain(etat)) return void refuserGeste(get, set, t('tenterLeTest.refus.mainTenue'));
       const heros = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
       if (heroId !== undefined && !heros) return void refuserGeste(get, set, t('tenterLeTest.refus.horsDuGroupe', { id: heroId }));
-      if (heros && !peutTenter(heros, { skill }, etat.catalogue)) return void refuserGeste(get, set, refusNePeutTenter(heros, { skill }));
+      if (heros && !peutTenter(heros, { skill }, etat.catalogue)) return void refuserGeste(get, set, humanizeRefus(refusNePeutTenter(heros, { skill }), etat.catalogue));
       if (!openSkillTest(get, set, { skill, difficulty }, condCtx(get), EMPTY_FLOW, EMPTY_FLOW, heros ? { actorId: heros.id } : undefined)) {
-        refuserGeste(get, set, refusPersonneNePeutTenter({ skill }));
+        refuserGeste(get, set, humanizeRefus(refusPersonneNePeutTenter({ skill }), etat.catalogue));
       }
     },
     fouillerLaPiece: () => {

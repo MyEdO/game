@@ -20,6 +20,7 @@ import { t } from '../i18n';
 import { applyEffects, effectTargets, messageOpHorsDeSaCible, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { corruptionTarget } from './corruptionFlow';
 import { refusPersonneNePeutTenter } from '../engine/skills';
+import { humanizeRefus } from './codex/humanize';
 import { checkBattleOver } from './combatFlow';
 import { membreParId } from './compagnies';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -403,7 +404,7 @@ describe('#5649 — après le report, un Effet de scène vise le groupe engagé,
     const s = banc.getState();
     expect([effectTargets(s, 'groupe'), effectTargets(s, 'heros'), corruptionTarget(s)]).toEqual([[], [], undefined]);
     const etendu = { type: 'extendedTest', skill: { id: 'charme' }, difficulty: 'intermediaire', label: 'Convaincre', drCible: 5, flag: '' } as Effect;
-    expect(refusDOuvrirLeFlow(s, { kind: 'effet', effet: etendu } as never)).toBe(refusPersonneNePeutTenter({ skill: { id: 'charme' } }));
+    expect(refusDOuvrirLeFlow(s, { kind: 'effet', effet: etendu } as never)).toBe(humanizeRefus(refusPersonneNePeutTenter({ skill: { id: 'charme' } })));
   });
 });
 

@@ -27,7 +27,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
-import type { PlayerText } from '../i18n/playerText';
+import type { RefusNonTentable } from '../engine/journal';
 import { testStatePenaltyParts } from '../engine/conditions';
 import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -87,7 +87,7 @@ interface RollLineBase {
   pont?: string;
   /** LIGNE NON TENTABLE (`peutTenter` faux, LDB 09 l.30 ; #2588 Q1) : le refus NOMMÉ du porteur. Le
    *  monteur (`rollStep`) rend alors la ligne RÉSOLUE — `ECHEC_SANS_JET`, aucun dé — avec ce refus. */
-  refus?: PlayerText;
+  refus?: RefusNonTentable;
 }
 
 /**

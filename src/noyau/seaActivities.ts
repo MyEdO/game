@@ -50,6 +50,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { TIME_COST } from '../engine/timeCost';
 import { marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire } from '../engine/shipCritical';
 import { ligneDeTexte } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 import { recapDe } from './recapLine';
 
 /** Choix d'un héros pour la semaine : une Activité du catalogue 'mer' (+ mise du Commerce d'opportunité). */
@@ -121,8 +122,8 @@ function seaActivityTest(def: ActivityDef, cat: Catalogue): { skill: RefDesignee
 export function seaActivityRefus(hero: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
   if (def.resolver === 'crewTraining' || def.resolver === 'shipMaintenance') return undefined;
   const test = seaActivityTest(def, cat);
-  if (!test) return travelActivitySpec(hero, def)!.refus;
-  return peutTenter(hero, test, cat) ? undefined : refusNePeutTenter(hero, test);
+  const refus = test ? (peutTenter(hero, test, cat) ? undefined : refusNePeutTenter(hero, test)) : travelActivitySpec(hero, def)!.refus;
+  return refus && humanizeRefus(refus, cat);
 }
 
 /** L'Activité choisie de chaque héros de la semaine (`!dead`) : un choix que l'état ouvre encore, la validation de la
@@ -378,7 +379,7 @@ function suiteDEntretien(step: CascadeStep): SuiteDEntretien | undefined {
 
 function refusDesTestsDEntretien(hero: Combatant, def: ActivityDef, cat: Catalogue): PlayerText | undefined {
   const spec = travelActivitySpec(hero, def);
-  return spec?.refus ?? (spec?.target == null || !texteDeLEnjeu({ dataset: 'activite', kind: def.id }, cat) ? t('sact.entretienIndisponible') : undefined);
+  return spec?.refus ? humanizeRefus(spec.refus, cat) : (spec?.target == null || !texteDeLEnjeu({ dataset: 'activite', kind: def.id }, cat) ? t('sact.entretienIndisponible') : undefined);
 }
 
 function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: SuiteDEntretien): BuiltCascadeStep | PlayerText | undefined {
@@ -660,7 +661,7 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
   if (!step.result?.success) return repriseDEntretien(get, set, hero, def, suite, t('sact.entretienEchec'));
   const skill = step.teste?.skill;
   if (skill && !peutTenter(hero, { skill }, get().catalogue)) {
-    return repriseDEntretien(get, set, hero, def, suite, refusNePeutTenter(hero, { skill }));
+    return repriseDEntretien(get, set, hero, def, suite, humanizeRefus(refusNePeutTenter(hero, { skill }), get().catalogue));
   }
   if (step.kind === 'merEntretienUsure') {
     return repriseDEntretien(get, set, hero, def, suite, soinDUsure(get, set, etat));

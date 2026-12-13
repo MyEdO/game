@@ -13,6 +13,8 @@ import type { WorldMap } from './worldMap';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { activityById, competencesAPratiquer, postingTenu, refusCandidatActivite, stageAssignmentFromRoles, type ActivityDef } from '../engine/activities';
 import { refusNePeutTenter } from '../engine/skills';
+import { entreeDeRefus } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
@@ -117,7 +119,7 @@ describe('Pratiquer une Compétence : les Compétences offertes', () => {
     expect(refusCandidatActivite(heros(), def)).toBeUndefined();
     const ko = heros({ conditions: [{ id: 'inconscient', value: 1 }] } as Partial<Combatant>);
     expect(competencesAPratiquer(ko, def).every((o) => o.refus)).toBe(true);
-    expect(refusCandidatActivite(ko, def)).toBe(refusNePeutTenter(ko, { action: def.label }));
+    expect(refusCandidatActivite(ko, def)).toEqual(refusNePeutTenter(ko, { action: dataLabel(def.label) }));
   });
 });
 
@@ -141,7 +143,7 @@ describe('Pratiquer une Compétence : la liste `freeSkill` éditée au Compendiu
     expect(postingTenu({ activityId: 'pratiquer-competence', freeSkill: { id: 'escalade' } })).toBe(true);
     avecListe([{ id: 'evaluation' }], () => {
       expect(postingTenu({ activityId: 'pratiquer-competence', freeSkill: { id: 'escalade' } })).toBe(false);
-      expect(refusCandidatActivite(h, pratiquer())).toBe(refusNePeutTenter(h, { action: pratiquer().label }));
+      expect(refusCandidatActivite(h, pratiquer())).toEqual(refusNePeutTenter(h, { action: dataLabel(pratiquer().label) }));
     });
   });
 });
@@ -158,7 +160,7 @@ describe('Pratiquer une Compétence : du rôle épinglé à la rangée de l’É
   it('Compétence choisie que le héros ne peut pas tenter : la rangée naît sans jet, n’arrête pas la journée, et son refus nommé va au journal (#3534)', () => {
     expect(rangeeAuDepart({ activityId: 'pratiquer-competence', freeSkill: { id: 'evaluation' } }), 'aucune rangée à jouer ne retient la journée').toBeUndefined();
     const refus = refusNePeutTenter(banc.getState().party[0], { skill: { id: 'evaluation' } });
-    expect(banc.getState().journal.some((l) => texteDe(l).includes(refus)), 'le refus nommé, au journal').toBe(true);
+    expect(banc.getState().journal, 'le refus nommé, au journal').toContainEqual(entreeDeRefus(refus));
   });
 });
 

@@ -495,6 +495,27 @@ describe('devis et départ fluviaux', () => {
   });
 });
 
+// LDB 09 l.30 ; MSRC 07 l.41
+describe('jour fluvial sans personne qui sache : les refus sont des entrées `refus`', () => {
+  beforeEach(() => launch());
+
+  it('ni Navigation ni réparation du gréement possibles : refus du groupe, dérive au journal, relevé sans réparateur', () => {
+    const r = get().worldMap!.routes[0];
+    const plan = garanti(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), r, 'barge-fluviale'), r.id, 'plan fluvial');
+    set({ travelPlan: { ...plan, river: { ...plan.river!, broken: true } } });
+    set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'ramer' && s.id !== 'voile' && s.id !== 'metier') })) });
+    const competence = propulsionDuNavire(plan.vehicle!.creatureId, plan.vehicle!.upgrades, 'fluvial', undefined, get().catalogue)!.competence;
+    const { log } = buildRiverDayCascade(get, set, r);
+    const refus = log.filter((e) => e.sorte === 'refus');
+    expect(refus).toEqual([
+      { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { action: t('step.riverRepair') } } },
+      { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { skill: competence } } },
+    ]);
+    expect(log[log.indexOf(refus[1]) + 1]).toEqual(ligneDeTexte(t('fleuve.sansBarreur')));
+    expect(get().travelPlan?.river?.day).toMatchObject({ sansReparateur: true, sansBarreur: true });
+  });
+});
+
 describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose travelDay)', () => {
   beforeEach(() => launch());
 

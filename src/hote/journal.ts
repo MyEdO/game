@@ -47,6 +47,7 @@ import {
   rangeeDIvresse,
   humanizeLevee,
   humanizeOp,
+  humanizeRefus,
   humanizeSansObjet,
   MINUTES_PER_DAY,
   type CritiqueDuCombattant,
@@ -64,7 +65,6 @@ import {
   type MarqueDEtat,
   type SourceDuFait,
   CATEGORY_BY_SOURCE_KIND,
-  RAISON_DU_REFUS,
   libelleDeLUnite,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
@@ -164,6 +164,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     }
     case 'etenduEchoue': return texteDeLEtenduEchoue(e);
     case 'sansObjet': return humanizeSansObjet(e.raison, e.nom);
+    case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
     case 'narration': return e.nombre === undefined ? e.texte : t('op.nombreNarratif', { text: e.texte, n: e.nombre });
     case 'peur': return t('peur.persiste', { porteur: e.porteur, source: deElide(e.source), cumul: e.cumul, indice: e.indice });
@@ -183,7 +184,7 @@ function texteDuGrappin(f: FaitDuGrappin): string {
     case 'tient': return t('grappins.tientSaLigne', { name: f.nom });
     case 'rompue': return t('grappins.rompue', { name: f.nom });
     case 'halage': return t('grappins.halage', { ship: f.coque, n: f.rangees });
-    case 'retenue': return t('grappins.halageRetenu', { ship: f.coque, raison: t(RAISON_DU_REFUS[f.refus], { ship: f.coque }) });
+    case 'retenue': return t('grappins.halageRetenu', { ship: f.coque, raison: humanizeRefus({ motif: 'pose', pose: f.refus, navire: f.coque }) });
     case 'reunies': return t('grappins.reunies', { ship: f.coque });
     case 'echappee': return t('grappins.echappee');
   }
@@ -574,7 +575,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'plaie': return 'neutre';
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'consequencePerdue': case 'narration': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'mefiance': case 'etenduEchoue': case 'recolteVide': return 'echec';
   }

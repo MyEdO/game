@@ -24,6 +24,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeStep } from './pendings';
 import { texteDe } from '../engine/journal.testkit';
+import { humanizeRefus } from './codex/humanize';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
@@ -168,8 +169,8 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
     expect(get().party.some((h) => h.skills.some((sk) => sk.id === 'voile' && (sk.advances ?? 0) > 0))).toBe(false);
     get().partirEnVoyage('r1', 'mer', { seaPace: 1, cadence: 'jourParJour' });
     const kinds = await runOneSeaDay();
-    const day = get().travelPlan!.log!.slice(-1)[0]!.lines.map((l) => texteDe(l.entree)).join('\n');
-    expect(day).toContain('Forcer le rythme : Personne dans le groupe ne peut tenter le Test de Voile (Cogue). Le navire garde son allure.');
+    const refus = get().travelPlan!.log!.slice(-1)[0]!.lines.flatMap((l) => (l.entree.sorte === 'refus' ? [l.entree.raison] : []));
+    expect(refus.map((r) => humanizeRefus(r))).toEqual(['Personne dans le groupe ne peut tenter le Test de Voile (Cogue).']);
     expect(kinds).not.toContain('mer-forcer-le-rythme');
     expect(kinds).not.toContain('mer-epuisement');
   });
