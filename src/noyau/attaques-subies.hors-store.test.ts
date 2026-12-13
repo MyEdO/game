@@ -822,7 +822,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(s.serieSubie).toBeNull();
     expect(s.party).toEqual([H]);
     expect(s.journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.membreDuBordAttaque', { assaillant: 'Rats géants', role: 'Timonier' }));
-    expect(s.journal.map((e) => texteDe(e)).join('\n')).not.toContain(t('eff.membreAuHasardMarin'));
+    expect(s.journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 
   it('chaque âme présente pèse une part égale du tirage, un héros comme un membre de l’effectif ; parmi l’effectif, un rôle pèse son compte parmi les postes, que les inscrits soient moins ou plus nombreux que l’effectif présent (MDG 15 l.161, l.176 ; MDG 14 l.15)', () => {

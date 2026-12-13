@@ -745,7 +745,10 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     ],
     commission: [[{ op: 'commission' }, t('eff.commissionSansPort', { label: 'Cobaye' })]],
     provisions: [[{ op: 'provisions', suivi: 'vivres' }, t('eff.provisionsSansSuivi')], [{ op: 'provisions', suivi: 'eau' }, t('eff.eauSansSuivi')]],
-    equipage: [[{ op: 'equipage', role: 'role-du-banc' }, `Cobaye : l’effectif nominal est déjà au complet, aucun « ${refLabel('crewRoles', { id: 'role-du-banc' })} » de plus.`]],
+    equipage: [
+      [{ op: 'equipage', role: 'role-du-banc' }, `Cobaye : l’effectif nominal est déjà au complet, aucun « ${refLabel('crewRoles', { id: 'role-du-banc' })} » de plus.`],
+      [{ op: 'equipage' }, 'Cobaye : l’effectif nominal est déjà au complet.'],
+    ],
     manann: [[{ op: 'manann' }, 'Cobaye : ce facteur de l’Humeur de Manann est déjà appliqué, sans effet.']],
     embuscadeDeRoute: [[{ op: 'embuscadeDeRoute' }, 'Route de Cobaye : aucune embuscade ne s’y tient, l’alerte reste sans suite.']],
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],

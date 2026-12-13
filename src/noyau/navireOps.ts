@@ -6,7 +6,7 @@
  */
 import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
-import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { entreeDeConsequencePerdue, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { meneurDuMonde } from './monde/combatants';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -15,6 +15,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import {
   estOpDuNavire,
   estTableDuNavire,
+  entreeSansObjet,
   resolveFormula,
   tirerLaTable,
   type Formula,
@@ -23,6 +24,7 @@ import {
   type OpsCtx,
 } from '../engine/ops';
 import { nomDeSource, sourceDuLot } from '../engine/faits';
+import { nomDuNavire } from './carriers';
 import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { membreParId } from './compagnies';
@@ -138,7 +140,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
         const facteur = o.facteur.id;
         const deja = mood.applied.includes(facteur);
         const { mood: next, delta, label } = applyManannFactor(mood, facteur, ctx.rng, catalogue);
-        if (deja) return [ligneDeTexte(t('eff.manannDejaApplique', { factor: label ?? facteur }))];
+        if (deja) return [entreeSansObjet(coque, { op: 'manann' })];
         set({ vessel: { ...vessel, manann: next } });
         return [ligneDeTexte(t('eff.facteurDeManann', { delta: avecSigne(delta), factor: label ?? facteur }))];
       }
@@ -216,8 +218,8 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
       return ajouterDesVivres(get, set, joursTires(o.jours), o.vivre.id);
     case 'equipage':
       return o.perdusPct !== undefined
-        ? changerLEquipage(get, set, -Math.round(shipboardSouls(get()).crew * o.perdusPct / 100), undefined, undefined, ctx.rng)
-        : changerLEquipage(get, set, Math.round(quantite(o.delta)), o.role?.id, o.sansSolde, ctx.rng);
+        ? changerLEquipage(get, set, coque, -Math.round(shipboardSouls(get()).crew * o.perdusPct / 100), undefined, undefined, ctx.rng)
+        : changerLEquipage(get, set, coque, Math.round(quantite(o.delta)), o.role?.id, o.sansSolde, ctx.rng);
     case 'perilDeMer':
       return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id, ctx.rng) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
     case 'navireHostile':
@@ -228,7 +230,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       const label = nomDeSource(ctx);
       const port = autrePortAuHasard(get, ctx.rng);
-      if (!port) return [ligneDeTexte(t('eff.commissionSansPort', { label }))];
+      if (!port) return [entreeDeSansObjet(dataLabel(label), { op: 'commission' })];
       const brass = Math.max(0, Math.round(quantite(o.montant.brass)));
       set({ vessel: { ...vessel, commissions: [...(vessel.commissions ?? []), { label, placeId: port.id, brass }] } });
       return [ligneDeTexte(t('eff.commission', { label, port: port.label, montant: formatMoney(fromBrass(brass)) }))];
@@ -259,11 +261,11 @@ const libelleDuPeril = (id: string, cat: Catalogue): string => garanti(findSeaHa
 /** Change l'effectif de `delta` marins (`applyVesselCrewLoss`, borné à l'effectif nominal) ; un recueilli au
  *  rôle `roleId` entre au roster `crew`, ou à `recueillisSansSolde` jusqu'au prochain port. MDG 15 l.202-204,
  *  l.213-218, l.258 ; MDG 14 l.293-302 */
-function changerLEquipage(get: Get, set: Set, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | undefined, rng: RNG): EntreeDuJournal[] {
+function changerLEquipage(get: Get, set: Set, coque: Combatant, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | undefined, rng: RNG): EntreeDuJournal[] {
   const { lignes, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 || roleId === undefined ? (postes) => indiceDeMembreDuBord(rng, postes) : {
     roleId, registre: sansSolde ? 'recueillisSansSolde' : 'crew',
   });
-  if (delta > 0 && variation === 0) return [ligneDeTexte(t('eff.equipageComplet'))];
+  if (delta > 0 && variation === 0) return [entreeSansObjet(coque, { op: 'equipage', ...(roleId !== undefined ? { role: roleId } : {}) })];
   if (variation >= 0 || roleId === undefined) return lignes;
   return [...lignes, ligneDeTexte(t('eff.equipageRole', { n: -variation, role: dataLabel(garanti(entreeDe('crewRoles', roleId, get().catalogue), roleId, 'rôle d’équipage').label), sansSolde: sansSolde ? t('eff.equipageSansSolde') : '' }))];
 }
@@ -373,7 +375,7 @@ function gaterLesProvisions(get: Get, set: Set, pct: number, source: SourceDuFai
  *  MDG 15 l.223, l.235-236 ; MDG 14 l.238 */
 function ajouterDesVivres(get: Get, set: Set, jours: number, vivre: Id<'trapping'>): EntreeDuJournal[] {
   const vessel = garanti(get().vessel, 'provisions', 'navire de campagne de la coque visée');
-  if (vessel.provisions == null) return [ligneDeTexte(t('eff.provisionsSansSuivi'))];
+  if (vessel.provisions == null) return [entreeDeSansObjet(nomDuNavire(vessel, get().catalogue), { op: 'provisions', suivi: 'vivres' })];
   const equipage = shipboardSouls(get()).crew;
   const rations = jours * equipage;
   const provisions = embarquerDesVivres(vessel.provisions, vivre, rations, get().gameTime);
@@ -384,7 +386,7 @@ function ajouterDesVivres(get: Get, set: Set, jours: number, vivre: Id<'trapping
 /** Ajoute `n` rations (jours-homme) de `vivre` à la cale. MDG 15 l.194 ; MDG 14 l.238, l.245-252 */
 export function ajouterDesRations(get: Get, set: Set, n: number, vivre: Id<'trapping'>): EntreeDuJournal[] {
   const vessel = garanti(get().vessel, 'provisions', 'navire de campagne de la coque visée');
-  if (vessel.provisions == null) return [ligneDeTexte(t('eff.provisionsSansSuivi'))];
+  if (vessel.provisions == null) return [entreeDeSansObjet(nomDuNavire(vessel, get().catalogue), { op: 'provisions', suivi: 'vivres' })];
   const provisions = embarquerDesVivres(vessel.provisions, vivre, n, get().gameTime);
   set({ vessel: { ...vessel, provisions } });
   return [ligneDeTexte(t('eff.provisionsRations', { n, vivre: refLabel('trappings', { id: vivre }, undefined, get().catalogue), total: rationsDeCale(provisions) }))];
@@ -393,7 +395,7 @@ export function ajouterDesRations(get: Get, set: Set, n: number, vivre: Id<'trap
 /** Embarque `n` tonneaux d'eau douce. MDG 15 l.194 ; MDG 14 l.242 */
 export function ajouterDeLEau(get: Get, set: Set, n: number): EntreeDuJournal[] {
   const vessel = garanti(get().vessel, 'provisions', 'navire de campagne de la coque visée');
-  if (vessel.waterLitres == null) return [ligneDeTexte(t('eff.eauSansSuivi'))];
+  if (vessel.waterLitres == null) return [entreeDeSansObjet(nomDuNavire(vessel, get().catalogue), { op: 'provisions', suivi: 'eau' })];
   const litres = n * LITRES_PAR_TONNEAU;
   set({ vessel: { ...vessel, waterLitres: vessel.waterLitres + litres } });
   return [ligneDeTexte(t('eff.eauTonneaux', { n, litres, total: vessel.waterLitres + litres }))];
@@ -424,7 +426,7 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
  *  lignes du journal (aussi posées au recap du jour en mer). */
 export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx): EntreeDuJournal[] {
   const visee = coqueVisee(get, set);
-  if (!visee) return [ligneDeTexte(t('eff.navireAbsent'))];
+  if (!visee) return [entreeDeConsequencePerdue(sourceDuLot(base) ?? { libelle: dataLabel(nomDeSource(base)) }, 'navire')];
   const { coque, persister } = visee;
   const ctx: OpsCtx = { ...base, hull: coque, catalogue: get().catalogue };
   const lignes: EntreeDuJournal[] = [];

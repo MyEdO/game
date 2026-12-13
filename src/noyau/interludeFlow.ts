@@ -189,7 +189,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
-import { entreeDeDonnee, entreeDeNarration, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeNarration, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
 
 export interface InterludeHeroState {
@@ -1914,7 +1914,7 @@ export const TABLES = {
     },
     bourseDInterlude: (get, set) => {
       const applique = finishInterludeDraw(get, set);
-      return { applique: applique.length ? applique : [ligneDeTexte(msg('if.noPurseEvent'))] };
+      return { applique: applique.length ? applique : [entreeDeSansObjet(msg('step.bourseDInterlude'), { motif: 'bourseIntacte' })] };
     },
     choixDeBete: appliquerLeChoixDeBete,
     testDeBete: appliquerLeTestDeBete,
@@ -1931,7 +1931,7 @@ export const TABLES = {
     bourseDInterlude: (s) => {
       const d = denouementDuTirage(s);
       const entrees = [...entreesDesPertes(s, d), ...(d.faillite ? [ligneDeTexte(msg('if.bankCrashDue'))] : [])];
-      return entrees.length ? entrees : [ligneDeTexte(msg('if.noPurseEvent'))];
+      return entrees.length ? entrees : [entreeDeSansObjet(msg('step.bourseDInterlude'), { motif: 'bourseIntacte' })];
     },
   } satisfies PartDeTable<'annonces', readonly ['bourseDInterlude']>,
   famillesTirables: [tablesDIntermede],

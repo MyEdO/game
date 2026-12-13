@@ -5,14 +5,13 @@ import { effectiveWeaponDamage } from './weaponDamage';
 import { recomputeLoadout, itemFromGive } from './items';
 import type { TrappingData } from '../data';
 import { isMagicWeapon } from './qualities/dispatch';
-import { applyOps, type GameOp } from './ops';
+import { applyOps, opSansObjet, type GameOp } from './ops';
 import { endOfRound } from './conditions';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
 import type { Combatant, ItemInstance, Weapon } from './types';
 import type { TriggeredEffect, Flow } from './flowCore';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { nomDe } from './nom';
 
 /** Construit un `TriggeredEffect` onHit→victim portant `ops` (forme unifiée des onHit d'arme). */
 const onHitFlow = (ops: unknown[]): TriggeredEffect =>
@@ -75,11 +74,11 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
     } satisfies Record<string, Pick<Extract<GameOp, { op: 'augmentWeapon' }>, 'requiresWeapon' | 'addQualities'>>;
     const enchantement = enchantements[miracle];
     expect(c.weapons[0]?.uid).toBe(item.uid);
-    const lignes = applyOps(c, [{ op: 'augmentWeapon', ...enchantement }], { auteurId: null,
+    expect(opSansObjet(c, { op: 'augmentWeapon', ...enchantement }, {})).toEqual(admis ? null : { op: 'augmentWeapon' });
+    applyOps(c, [{ op: 'augmentWeapon', ...enchantement }], { auteurId: null,
       idNeuf: idsDeTest, rng: desDuTest, label: miracle, defaultDurationRounds: 4,
     });
     expect(item.enchants?.map((e) => e.addQualities) ?? []).toEqual(admis ? [enchantement.addQualities] : []);
-    if (!admis) expect(lignes).toContainEqual({ sorte: 'sansObjet', nom: nomDe(c), raison: { op: 'augmentWeapon' } });
     expect(c.weapons[0]?.qualities.map((q) => q.id)).toEqual([
       'empaleuse', 'taillade', ...(admis ? enchantement.addQualities : []),
     ]);

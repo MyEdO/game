@@ -15,7 +15,6 @@ import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { type Applique } from '../engine/faits';
-import { ligneDeTexte } from '../engine/journal';
 
 const ACTIVITY_ID = 'recueillir-informations';
 const INN_GOSSIP_KIND = 'rumeurDAuberge';
@@ -60,7 +59,7 @@ export const TABLES = {
       }
       const def = activityById(ACTIVITY_ID, cat);
       // EDOC 08 l.153
-      const applique: Applique = [ligneDeTexte(t('auberge.rumeurAucune'), { ton: 'echec' })];
+      const applique: Applique = [];
       if (def?.failExtenue && hero) {
         const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 08 l.133
         applique.push(...applyOps(hero, [op], {

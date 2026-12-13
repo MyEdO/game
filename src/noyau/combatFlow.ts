@@ -390,6 +390,7 @@ import {
   estOpDAttaquesSubies,
   entreeSansObjet,
   reussiteSansObjet,
+  sansObjetDeLaRangee,
   resolveFormula,
   SELF_REF,
   skillDRBonus,
@@ -6234,7 +6235,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     ...crochetsDeCorruption(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
   };
   // LDB 40 l.46
-  absorber(applyOps(caster, severity === 'colere' ? [...m.ops, { op: 'sinMod', amount: -1 }] : m.ops, opsCtx));
+  absorber([...sansObjetDeLaRangee(caster, m.ops, opsCtx), ...applyOps(caster, severity === 'colere' ? [...m.ops, { op: 'sinMod', amount: -1 }] : m.ops, opsCtx)]);
   // « vos cibles » (LDB 40 l.64) : les cibles de l'incantation, le lanceur en contexte (sa divinité).
   if (m.targetOps.length) {
     const cibles = (ctx.targetIds ?? []).map((id) => actorIn(get(), id)).filter((c): c is Combatant => !!c);
@@ -6245,7 +6246,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     }
     for (const c of cibles) {
       const cibleCtx: OpsCtx = { ...opsCtx, caster, auteurId: caster.id };
-      absorber(applyOps(c, m.targetOps, cibleCtx));
+      absorber([...sansObjetDeLaRangee(c, m.targetOps, cibleCtx), ...applyOps(c, m.targetOps, cibleCtx)]);
     }
   }
   // Sorcellerie : 1 Point de Corruption pour le jet de CETTE étape (LDB 49 l.5, verbatim en tête de
@@ -8212,7 +8213,7 @@ function departagerLElan(get: Get, meneur: Combatant, adversaire: Combatant, jet
  */
 function jouerLeDesarmement(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup, suivant: QueueDuCoup): boolean {
   const cat = get().catalogue;
-  const arme = armeADesarmer(target, q.res.parryWeapon, cat);
+  const arme = armeADesarmer(target, q.res.parryWeapon, objetDuNarratif(get().campaignNarratif, cat), cat);
   if (!arme) return false;
   if (spendableAdvantage(get().battle, attacker) > 0) {
     if (!tenuParUnHumain(get(), attacker.id)) {
@@ -9746,7 +9747,7 @@ function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jou
   const battu = hasBattement(enemy, get().catalogue) ? battementFoes(enemy, battle, get().catalogue).find((c) => spendableAdvantage(battle, c) > 0) : undefined;
   if (battu) return { action: true, jouer: () => get().faireUnBattement(battu.id) };
   const cat = get().catalogue;
-  const [desarme] = hasDesarmer(enemy, cat) ? adversairesADesarmer(enemy, battle.combatants, cat) : [];
+  const [desarme] = hasDesarmer(enemy, cat) ? adversairesADesarmer(enemy, battle.combatants, objetDuNarratif(get().campaignNarratif, cat), cat) : [];
   if (desarme) return { action: true, jouer: () => get().tenterDeDesarmer(desarme.id) };
   const aPortee = (c: Combatant): boolean => distraireDe(enemy, cat)?.portee !== undefined || distanceDeContact(get().scene, enemy, c, cat) <= 1;
   const distrait = meilleurTestDuDistraire(enemy, cat) ? distraireFoes(get().scene, enemy, battle, cat).find((c) => !estDistrait(c) && spendableAdvantage(battle, c) > 0 && aPortee(c)) : undefined;
@@ -10955,9 +10956,9 @@ function frappeDuFrenetique(get: Get, frenetique: Combatant, cible: Combatant, i
 /** Politique maison de l'IA, par priorité : désarmer une cible qui tient une arme à perdre, sinon battre une cible qui
  *  parerait ; jamais repousser. Tout mode armé renonce aux Dégâts de la touche. CRB 021 l.63 ; CRB 021 l.195 ;
  *  CRB 021 l.592 ; LDB 62 l.272-274 */
-const MODES_DE_TOUCHE_VOULUS: readonly { mode: ModeDeTouche; voulu: (cible: Combatant, cat: Catalogue) => boolean }[] = [
-  { mode: 'desarmement', voulu: (cible, cat) => !!armeADesarmer(cible, undefined, cat) },
-  { mode: 'battement', voulu: (cible, cat) => bestDefenseMode(cible, cat) === 'parade' },
+const MODES_DE_TOUCHE_VOULUS: readonly { mode: ModeDeTouche; voulu: (cible: Combatant, s: ReturnType<Get>) => boolean }[] = [
+  { mode: 'desarmement', voulu: (cible, s) => !!armeADesarmer(cible, undefined, objetDuNarratif(s.campaignNarratif, s.catalogue), s.catalogue) },
+  { mode: 'battement', voulu: (cible, s) => bestDefenseMode(cible, s.catalogue) === 'parade' },
 ];
 
 /** Arme, par le geste du joueur (`basculerLeModeDeTouche`), le premier mode de `MODES_DE_TOUCHE_VOULUS` que la barre
@@ -10968,7 +10969,7 @@ function armerLeModeVoulu(get: Get, enemy: Combatant, cible: Combatant): void {
   if (sizeGap(cible.size, enemy.size, cat) > 0) return;
   const offerts = new Set(offresDeLActif({ active: enemy, battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s })
     .flatMap((o) => (o.gate.ok && o.def.modeDeTouche ? [o.def.modeDeTouche] : [])));
-  const mode = MODES_DE_TOUCHE_VOULUS.find((m) => offerts.has(m.mode) && m.voulu(cible, cat))?.mode;
+  const mode = MODES_DE_TOUCHE_VOULUS.find((m) => offerts.has(m.mode) && m.voulu(cible, s))?.mode;
   if (mode && enemy.modeDeTouche !== mode) jouerSousLePiloteIA(get, enemy, (a) => a.basculerLeModeDeTouche(mode));
 }
 
@@ -11277,7 +11278,7 @@ export const TABLES = {
       const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Désarmer');
       const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Désarmer');
       const elan = departagerLElan(get, mover, foe, step.result).map((e) => e.entree);
-      const arme = step.result.success ? armeADesarmer(foe, undefined, get().catalogue) : undefined;
+      const arme = step.result.success ? armeADesarmer(foe, undefined, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue) : undefined;
       const marge = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition du Désarmer').netSL;
       const issue = arme ? jouerLeDesarmer(get, set, mover, foe, arme, marge) : { applique: [] };
       return { applique: [...elan, ...issue.applique, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)], ...(issue.insert ? { insert: issue.insert } : {}) };

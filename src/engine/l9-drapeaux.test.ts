@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
 import type { RNG } from './dice';
 import { hasActiveFlag, consumeActiveFlag } from './activeFlags';
-import { applyOps } from './ops';
+import { applyOps, opSansObjet } from './ops';
 import { addCondition, hasCondition, combatTestPenalty, testStatePenalty, endOfRound, poserEtatAAuteur } from './conditions';
 import { resolveCritique } from './critical';
 import { findSpellById } from '../data';
@@ -161,11 +161,12 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
     expect(c.psychTraits).toEqual([{ type: 'haine', cible: ciblePsy.groupe('skaven') }]);
     expect(c.activeEffects?.some((e) => e.suppressedPsych)).toBe(false);
   });
-  it('cible sans Trait psy : journal honnête, pas d’effet porteur', () => {
+  it('cible sans Trait psy : l’op est sans objet, `applyOps` la tait et ne pose aucun effet porteur', () => {
     const c = mk();
+    expect(opSansObjet(c, { op: 'suppressPsych' }, {})).toEqual({ op: 'suppressPsych' });
     const lines = applyOps(c, [{ op: 'suppressPsych' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Baume', defaultDurationRounds: 3 });
     expect(c.activeEffects?.some((e) => e.suppressedPsych) ?? false).toBe(false);
-    expect(lines).toEqual([{ sorte: 'sansObjet', nom: c.label, raison: { op: 'suppressPsych' } }]);
+    expect(lines).toEqual([]);
   });
   it('Traits psy DÉRIVÉS (Talent, maladie) : l’effet se pose, même vide, et les masque', () => {
     const dz = contractDisease('verole-cerebrale-a-taches-vertes', deFixe(1), { incubation: 0, duration: 1 })!;
@@ -229,9 +230,11 @@ describe('Putréfaction : le cuir porté perd 1 PA à une Localisation', () => {
     expect(lines.map((e) => e.sorte), 'le fait est la seule voix de l’usure').toEqual(['fait']);
     expect(faitsDe(lines)).toEqual([{ genre: 'objet', cible: c.id, camp: campOf(c), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }]);
   });
-  it('sans cuir porté : rien d’endommagé, journal honnête', () => {
+  it('sans cuir porté : l’op est sans objet, `applyOps` la tait et n’endommage rien', () => {
     const c = mk();
-    const lines = applyOps(c, [{ op: 'damageArmour', material: 'cuir' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Putréfaction' });
-    expect(lines).toEqual([{ sorte: 'sansObjet', nom: c.label, raison: { op: 'damageArmour' } }]);
+    expect(opSansObjet(c, { op: 'damageArmour', material: 'cuir' }, {})).toEqual({ op: 'damageArmour' });
+    const avant = JSON.stringify(c);
+    expect(applyOps(c, [{ op: 'damageArmour', material: 'cuir' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Putréfaction' })).toEqual([]);
+    expect(JSON.stringify(c)).toBe(avant);
   });
 });

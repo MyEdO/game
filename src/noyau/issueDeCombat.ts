@@ -1,5 +1,5 @@
 /** Issue d'un combat : victoire, défaite, butin, vol de cargaison (#327). */
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeSansObjet, ligneDeTexte } from '../engine/journal';
 import {
   applyEffects,
   confierLaSuite,
@@ -36,7 +36,7 @@ export function creerActionsDIssueDeCombat(get: Get, set: Set) {
         // Conséquence structurée (#295) — issue en donnée + total, jamais un jet silencieux.
         get().ecrireAuJournal(ligneDeTexte(t('store.cargoRaid', { issue: t(outcome === 'fuite' ? 'store.cargoRaidFled' : 'store.cargoRaidBroken'), enc: total, pct, porteurs: losses.length > 1 ? t('store.fragCargoPorters', { n: losses.length }) : '' })));
       } else if (outcome !== 'victoire' && pct > 0) {
-        get().ecrireAuJournal(ligneDeTexte(t('store.cargoRaidNothing')));
+        get().ecrireAuJournal(entreeDeSansObjet(t('store.leConvoi'), { motif: 'pillageSansCargaison' }));
       }
     },
   } satisfies FabriqueDuNoyau;
