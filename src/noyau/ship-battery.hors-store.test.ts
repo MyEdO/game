@@ -18,6 +18,7 @@ import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { t } from '../i18n';
+import { redigerLEntree } from '../hote/journal';
 import { deFixe, desEnSuite } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 
@@ -319,7 +320,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
   /** Les tirs tels que la bordée les pose (`resolveVolley`), au jet fixé. */
   const tirs = (ship: Combatant, roll: number) =>
     resolveVolley(ship, ship.postes!, 3, true, [gunnerPJ()], fixe(roll)).map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, jet: s.jet }));
-  const journal = () => JSON.stringify(banc.getState().battle!.log);
+  const critiquesDites = () => banc.getState().battle!.log.filter((l) => l.kind === 'critique').map((l) => redigerLEntree(l.entree));
   const cible = () => banc.getState().battle!.combatants.find((c) => c.id === 'target')!;
 
   it('créature : la bordée jouée bout-en-bout la blesse, sans aucun État naval', () => {
@@ -336,7 +337,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     const ship = monter(chariot());
     expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs(ship, 33) })).toBe(false);
     expect(cible().wounds.current).toBeLessThan(90);
-    expect(journal()).toContain('pas un navire');
+    expect(critiquesDites()).toEqual(['Chariot est un véhicule, pas un navire : il ne subit pas de Blessure Critique.']);
   });
 
   it('suspension : un coup qui ouvre une sauvegarde suspend, le coup suivant attend sa fermeture', () => {

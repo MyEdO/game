@@ -37,7 +37,7 @@ import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { bankWithdraw } from './interludeFlow';
 import { traumaById } from '../engine/trauma';
 import { composer, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { Combatant } from '../engine/types';
@@ -1465,12 +1465,6 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(get().travelPlan!.sea!.crisis).toBeTruthy(); // `need` 999 : le total agrégé ne peut pas l'atteindre en une manche
   });
 
-  it('embuscade : succès → préparés (pas de Surprise) — conséquence composée (#295 Lot 1)', () => {
-    planWithSea();
-    const out = apply('equipage-embuscade', 1, true);
-    expect(lignesDeLApplier(out).join(' ')).toContain('prépare');
-  });
-
   it('progression : applique les milles du jour PUIS insère le reste de la journée (Décision 2, cran 3)', () => {
     planWithSea();
     const out = apply('equipage-progression', 2, true);
@@ -1549,10 +1543,11 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   function portScene(id: string, nom: string): Scene {
     const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = nom; return s;
   }
-  function abordageScene(): Scene {
+  function abordageScene(surprise?: 'groupe' | 'ennemis'): Scene {
     const s = emptyScene('scene-test', 10, 10); s.id = 'ls-abordage'; s.label = 'Abordage';
     return avecRencontres(s, [{
       id: 'enc-abordage',
+      surprise,
       enemies: [{ statblock: { type: 'statblock', label: 'Écumeur', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }],
     }]);
   }
@@ -1690,6 +1685,22 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     const degage = jourDAbordageAvecVisibilite('degage');
     expect(jourDAbordageAvecVisibilite('brouillard')).toEqual(degage);
     expect(degage.mods).toEqual([]);
+  });
+
+  it.each([
+    { reussi: true, surprise: false },
+    { reussi: false, surprise: true },
+  ])('l’étape d’embuscade ouvre l’abordage authoré ; réussie $reussi → Test de Surprise $surprise (MDG 14 l.55)', ({ reussi, surprise }) => {
+    freshAmbush(abordageMap, abordageScene('groupe'));
+    set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), abordageMap.routes[0])! });
+    const etape: CascadeStep = { id: 'equipage-embuscade', kind: 'equipage-embuscade', label: fixtureText('equipage-embuscade'), result: { roll: 0, target: 0, sl: drFixe(reussi ? 1 : -1), success: verdictFixe(reussi) } };
+    applierDe('equipage-embuscade')!(get, set, etape, undefined, { steps: [], index: 0 });
+    expect(get().scene!.id).toBe('ls-abordage');
+    expect(get().battle).not.toBeNull();
+    const enjeuSurprise = combatStakeRef('embuscade-reperer', undefined, get().catalogue);
+    const enjeux = get().pendingCascade?.participants.map((p) => p.stake) ?? [];
+    if (surprise) expect(enjeux).toContainEqual(enjeuSurprise);
+    else expect(enjeux).not.toContainEqual(enjeuSurprise);
   });
 
   it('franchissement de l’ancrage (kmDone ≥ at × km) → Test de Perception PUIS abordage, une seule fois — la cascade-jour SURVIT au combat (#284/#275)', () => {

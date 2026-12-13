@@ -334,7 +334,7 @@ describe('nourriture en voyage (LDB 18 l.337-343)', () => {
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     const h = st.party[0];
     expect(h.hunger?.days).toBeGreaterThanOrEqual(2); // plusieurs jours sans manger
-    expect(st.journal.some((l) => texteDe(l).includes('affamé'))).toBe(true); // récup bloquée journalisée (rest.ts)
+    expect(st.journal, 'la nuit dit la récupération refusée (LDB 18 l.338)').toContainEqual({ sorte: 'sansObjet', nom: nomDe(h), raison: { motif: 'sansRecuperation', cause: 'prive' } });
   });
 
   it('ouvrirLaCarte et sa sortie : overlay piloté par le store (pas en combat)', () => {
