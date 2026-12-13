@@ -22,7 +22,6 @@ import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
-import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -232,9 +231,9 @@ describe('C5 — la Fuite de vapeur est une étape de la journée : la personne 
       expect(degats, '1 minimum').toBeGreaterThanOrEqual(1);
       expect(mecano.wounds.current, ebouillante ? 'ébouillanté' : 'indemne').toBe(ebouillante ? Math.max(0, avant - degats) : avant);
       const issue = get().journal.slice(depuis).filter((l) => l.sorte === 'ligne' || (l.sorte === 'fait' && l.fait.genre === 'blessures'));
-      expect(issue, 'l’issue s’écrit une fois, l’ébouillanté par le fait de ses Blessures, au libellé de la fuite (MDG 12 l.326-328)').toMatchObject(ebouillante
+      expect(issue, 'l’ébouillanté s’écrit une fois, par le fait de ses Blessures au libellé de la fuite ; l’indemne, par la seule rangée de son Test (MDG 12 l.326-328)').toMatchObject(ebouillante
         ? [{ sorte: 'fait', fait: { genre: 'blessures', cible: mecano.id, valeur: mecano.wounds.current - avant }, source: { libelle: t('sv.fuiteDeVapeur') } }]
-        : [{ sorte: 'ligne', texte: t('sv.dodgedSteam', { name: nomDe(mecano) }) }]);
+        : []);
     }
   });
 

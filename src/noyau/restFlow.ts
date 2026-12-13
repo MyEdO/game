@@ -444,10 +444,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   const kind = band.meta?.kind as ExposureKind;
   fixerLEcheanceDExposition(hero, get().gameTime, get().catalogue);
   if (!genuineExposureFail(hero, kind, row.result)) {
-    const held = !row.result!.success;
-    return { applique: [ligneDeTexte(held
-      ? t('exp.sealskinHeld', { name: nomDe(hero) })
-      : t('rf.exposureEndured', { name: nomDe(hero), what: kind === 'froid' ? t('rf.cold') : t('rf.heat') }))] };
+    return { applique: row.result!.success ? [] : [ligneDeTexte(t('exp.sealskinHeld', { name: nomDe(hero) }))] };
   }
   // LDB 18 l.332
   const heavy = kind === 'chaleur' && coeurDeLaPartie(get().catalogue) === '4e' ? heaviestPossession(hero) : undefined;
@@ -1302,7 +1299,7 @@ export const TABLES = {
       return { applique: sortie };
     }),
     cauchemar: bandeDeNuit((get, _set, _band, row, hero) => {
-      if (row.result!.success) return { applique: [ligneDeTexte(t('rf.dreamless', { name: nomDe(hero) }))] };
+      if (row.result!.success) return { applique: [] };
       return { applique: poserLEtat(hero, COND.extenue, 1, get().catalogue) }; // LDB 21 l.95
     }),
     'abri-de-fortune': (get, _set, step, hero, ctx) => {
@@ -1312,12 +1309,11 @@ export const TABLES = {
       const nuit = expositionDeLaNuit(get);
       const tests = exposureTestCount(nuit.severite, sheltered, get().catalogue);
       if (sheltered && !tests) for (const h of get().party) if (camperIds.includes(h.id)) mettreALAbri(h, get().catalogue);
-      const issue = ligneDeTexte(sheltered ? t('rf.shelterOk', { name: nomDe(hero) }) : t('rf.shelterKo'));
-      if (get().pendingCascade?.restNights?.auCoucher) return { applique: [issue] };
+      if (get().pendingCascade?.restNights?.auCoucher) return { applique: [] };
       const { bande, applique } = buildExposureBand(get, camperIds, nuit, tests);
       const bandeEnCours = get().pendingCascade?.participants === ctx.steps;
       return {
-        applique: [issue, ...applique],
+        applique,
         insert: bande.length ? nightBands(bande, bandeEnCours ? get : undefined) : [],
       };
     },

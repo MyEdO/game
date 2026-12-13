@@ -143,7 +143,7 @@ describe('Réputation (LDB 23 l.228-234) — coût dépensé DANS TOUS LES CAS, 
 });
 
 describe('Semer la dissension (LDB 23 l.236-248) — DEUX Activités, la 2ᵉ gatée par le succès de la 1ʳᵉ', () => {
-  it('Émeute refusée avant le succès du Repérage ; débloquée après', () => {
+  it('Émeute refusée avant le succès du Repérage ; débloquée après, sans redire le Repérage réussi', () => {
     const heroId = setup('agitateur');
     pratiquer(banc.getState, heroId, 'semer-dissension-emeute');
     expect(banc.getState().pendingActivity).toBeNull(); // gate : Repérage non encore réussi
@@ -151,7 +151,9 @@ describe('Semer la dissension (LDB 23 l.236-248) — DEUX Activités, la 2ᵉ ga
     pratiquer(banc.getState, heroId, 'semer-dissension-reperage');
     banc.getState().jetLancer('activite');
     banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
+    const entrees = capterLesEntrees(banc);
     banc.getState().jetValider('activite');
+    expect(entrees, 'la fenêtre a montré le verdict, le déblocage se lit à l’offre : rien d’autre au journal').toEqual([]);
     const itl = banc.getState().interlude!;
     expect(itl.perHero[heroId].dissensionReady).toBe(true);
 

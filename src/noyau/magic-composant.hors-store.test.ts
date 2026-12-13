@@ -82,7 +82,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     banc.setState({ pendingCascade: null });
     const used = useSpellComponent(hero, SPELL, [], banc.getState().catalogue);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'mineure', { componentDowngrade: used });
-    expect(out.some((e) => /aucun effet/.test(texteDe(e)))).toBe(true);
+    expect(out).toEqual([{ sorte: 'sansObjet', nom: nomDe(hero), raison: { motif: 'imparfaiteAbsorbee' } }]);
     expect(banc.getState().pendingCascade).toBeNull();
   });
 

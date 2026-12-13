@@ -174,8 +174,12 @@ import {
   HitLocation,
   ItemInstance,
   Weapon,
+  type BodyShape,
 } from './types';
-import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from './journal';
+import { entreeDeDonnee, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from './journal';
+import type { ExposureKind } from './exposure';
+import type { MotifDeRefusDeRecuperation } from './rest';
+import type { PlayerText } from '../i18n/playerText';
 import type { TraitInstance } from './statEntry';
 import { campOf } from './relations';
 import { woundsFromHit } from './woundsCalc';
@@ -1152,12 +1156,70 @@ export type RaisonSansObjet =
   /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
   | { op: 'grantTalent'; talent: Extract<GameOp, { op: 'grantTalent' }>['talent'] }
   /** `fixee` : l'arme fixée à la main tirée, que rien ne désarme (ADE II 02 l.738) ; absente, la main était vide. */
-  | { op: 'disarm'; fixee?: ObjetTenu };
+  | { op: 'disarm'; fixee?: ObjetTenu }
+  /** Protection à la Localisation touchée, sans Localisation dans le contexte. VDM 05 */
+  | { op: 'ap' }
+  /** Aucune divinité à qui rattacher l'interdit (#6733). LDB 40 l.64 ; Lustria 86 l.82 */
+  | { op: 'deityBan' }
+  /** Aucun lanceur pour recevoir les Dégâts. */
+  | { op: 'martyr' }
+  /** La maladie `maladie` que la cible porte déjà, dont elle est immunisée, ou dont elle n'est pas la cible
+   *  (`neToucheQue`). LDB 20 l.10-14 */
+  | { op: 'contractDisease'; maladie: string; cause: 'porteur' | 'immunise' | 'horsDeSaCible' }
+  /** Aucun autre port où porter la commission. */
+  | { op: 'commission' }
+  /** Le `suivi` du navire (vivres ou eau) n'est pas tenu. */
+  | { op: 'provisions'; suivi: 'vivres' | 'eau' }
+  /** L'équipage est déjà complet pour le rôle `role`. */
+  | { op: 'equipage'; role: string }
+  /** Le facteur de l'Humeur de Manann est déjà appliqué. */
+  | { op: 'manann' }
+  /** La route n'a aucune rencontre d'embuscade. */
+  | { op: 'embuscadeDeRoute' }
+  /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 15 l.229 */
+  | { op: 'perilDeMer'; peril: string; evitePar: PlayerText }
+  /** Le repos ne rend aucune Blessure (`refusDeRecuperation`). LDB 16 l.74, l.105 ; LDB 18 l.338 */
+  | { motif: 'sansRecuperation'; cause: MotifDeRefusDeRecuperation }
+  /** La Blessure critique écartée : un véhicule routier n'en subit pas (EDOC 07 l.334), ou l'armure Impénétrable de la
+   *  `localisation` l'ignore (`forme` absente : humanoïde). LDB 60 l.50 */
+  | { motif: 'critiqueEcartee'; cause: 'vehiculeRoutier' }
+  | { motif: 'critiqueEcartee'; cause: 'impenetrable'; localisation: HitLocation; forme?: BodyShape }
+  /** Le composant absorbe l'Incantation Imparfaite Mineure. LDB 46 l.111 */
+  | { motif: 'imparfaiteAbsorbee' }
+  /** Le Sort `sort` d'un Domaine auquel le porteur est immunisé. VDM 13 l.24, l.61 ; ZI 08 l.28 */
+  | { motif: 'immuniteAuDomaine'; sort: string }
+  /** La Prière `sort` interdite sur ce porteur. LDB 40 l.64 */
+  | { motif: 'priereInterdite'; sort: string }
+  /** La Zone d'Effet du Sort ne touche personne. LDB 47 l.28 */
+  | { motif: 'zoneSansCible' }
+  /** Un héros garanti contre le temps du `volet` (froid ou chaleur) par une protection magique. */
+  | { motif: 'meteoConjuree'; volet: ExposureKind }
+  /** La zone persistante n'a nulle part où se poser. */
+  | { motif: 'zoneSansPlace' }
+  /** Aucune case libre pour l'invocation. */
+  | { motif: 'invocationSansCase' }
+  /** Aucune personne à désigner. */
+  | { motif: 'sansPersonneADesigner' }
+  /** Aucun marin ne tient le rôle `role`. */
+  | { motif: 'roleSansTitulaire'; role: string }
+  /** Aucun volontaire. */
+  | { motif: 'sansVolontaire' }
+  /** Aucune cargaison à piller. */
+  | { motif: 'pillageSansCargaison' }
+  /** Aucun événement ne ponctionne les bourses. */
+  | { motif: 'bourseIntacte' }
+  /** Le sort tombe sur un marin sans fiche. */
+  | { motif: 'marinSansFiche' }
+  /** La chute ramenée à 0 m. */
+  | { motif: 'chuteSansDegat' }
+  /** L'événement de port tiré puis écarté : relâche refusée, ou port au-delà de la Taille `tailleMax`. */
+  | { motif: 'evenementDePortEcarte'; cause: 'relacheRefusee' }
+  | { motif: 'evenementDePortEcarte'; cause: 'portTropGrand'; tailleMax: number };
 
 /** L'entrée de journal qui dit que l'op est restée sans objet sur `c` ; une Durée de maladie qui ne peut pas raccourcir
  *  se dit par son fait de valeur 0, comme l'application qui la tente. */
 export const entreeSansObjet = (c: Combatant, raison: RaisonSansObjet | FaitDeDureeDeMaladie): EntreeDuJournal =>
-  'genre' in raison ? entreeDeFait(c, raison) : { sorte: 'sansObjet', nom: nomDe(c), raison };
+  'genre' in raison ? entreeDeFait(c, raison) : entreeDeSansObjet(nomDe(c), raison);
 
 /** La raison pour laquelle l'op de RETRAIT ou de SOIN `o` n'a rien à ôter ni à rendre à `c` sous `ctx` (État, Trait
  *  accordé, état ou Trait psychologique, maladie, Blessure critique, Péché, Blessures, Aide Médicale, pansement), ni
@@ -1582,11 +1644,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // CRB 021 l.592 ; CRB 087 l.38
         const bouclier = typeof o.amount === 'object' && 'paDuBouclier' in o.amount ? bouclierQuiCompte(ref, undefined, cat) : undefined;
         const n = bouclier?.pa ?? formuleDuCtx(o.amount, sujets, ctx);
-        // « à la Localisation touchée » (VDM 05) : la Localisation vient du COUP courant. Hors contexte
-        // de touche, rien n'est posé — jamais un repli silencieux sur « toutes les Localisations ».
+        // VDM 05
         const loc = o.atHitLocation ? ctx.location : o.loc;
         if (o.atHitLocation && loc == null) {
-          lines.push(ligneDeTexte(t('op.paSansLocalisation', { name: nomDe(target) })));
+          lines.push(entreeSansObjet(target, { op: 'ap' }));
           break;
         }
         if (loc && bouclier?.localisations && !bouclier.localisations.includes(loc)) break;
@@ -1877,7 +1938,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'deityBan': {
         const dieu = priestCult(ref, cat);
         if (!dieu) {
-          lines.push(ligneDeTexte(t('op.interditDivin.sansDivinite', { name: nomDe(target), src: nomDeSource(ctx) })));
+          lines.push(entreeSansObjet(target, { op: 'deityBan' }));
           break;
         }
         const duree = durationFromOp(o, ctx, sujets);
@@ -2304,7 +2365,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'martyr': {
         if (!ctx.caster) {
-          lines.push(ligneDeTexte(t('op.martyrSansPretre', { name: nomDe(target) })));
+          lines.push(entreeSansObjet(target, { op: 'martyr' }));
           break;
         }
         const duree = durationFromCtx(ctx);

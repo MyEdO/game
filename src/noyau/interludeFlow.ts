@@ -963,7 +963,7 @@ function revenusDeLActivite(get: Get, set: Set, pa: PendingActivity, h: Combatan
 function depenserPourLaReputation(get: Get, set: Set, h: Combatant, costBrass: number, delta: number, source: SourceDuFait | undefined): ResolverResult {
   const lines: EntreeDuJournal[] = [entreeDeFait(h, faitDArgent(h, -costBrass), source)];
   payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(costBrass)), motif: 'interlude' });
-  if (delta === 0) return { lines: [...lines, ligneDeTexte(msg('if.reputationWasted', { name: nomDe(h) }))] };
+  if (delta === 0) return { lines };
   lines.push(ligneDeTexte(msg('if.reputationAPoser', { name: nomDe(h), delta: avecSigne(delta) })));
   return { lines, closeOps: [{ op: 'statusMod', amount: delta }] };
 }
@@ -1164,15 +1164,13 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // la Compétence associée une fois pendant votre prochaine aventure » — jeton d'inversion SCOPÉ
       // (op existant, MÊME canal que « Observer une cible »).
       const competence = pa.teste.skill;
-      if (!competence) return { lines: [] };
-      const skillLabel = refLabel('skills', competence, undefined, cat);
-      if (!pa.success) return { lines: [ligneDeTexte(msg('if.combatTrainingKo', { name: nomDe(h), skill: skillLabel }))] };
+      if (!competence || !pa.success) return { lines: [] };
       return { lines: applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) };
     }
     case 'punchausen': {
       // AA 12 l.45-49
       const competence = pa.teste.skill;
-      if (!pa.success || !competence) return { lines: [ligneDeTexte(msg('if.punchausenKo', { name: nomDe(h) }))] };
+      if (!pa.success || !competence) return { lines: [] };
       const pistoles = roll(2, 10, battleRng());
       const gain = fromBrass(pistoles * PA_PER_SC);
       // Jeton posé AVANT le crédit : `creditBourse` clone le groupe et capte la mutation de `h`.
@@ -1193,9 +1191,9 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // interlude ; aucun effet mécanique en soi (pas de GameOp : la 2ᵉ Activité seule agit).
       if (!pa.success) {
         const revenus = revenusDeLActivite(get, set, pa, h, st, false);
-        return { lines: [ligneDeTexte(msg('if.dissensionScoutKo', { name: nomDe(h) })), ...revenus.lines], patch: { ...revenus.patch } };
+        return { lines: revenus.lines, patch: { ...revenus.patch } };
       }
-      return { lines: [ligneDeTexte(msg('if.dissensionScoutOk', { name: nomDe(h) }))], patch: { dissensionReady: true } };
+      return { lines: [], patch: { dissensionReady: true } };
     }
     case 'dissensionEmeute': {
       // Semer la dissension, 2ᵉ Activité (Charme) : consomme `dissensionReady` dans TOUS les cas.
@@ -1204,13 +1202,9 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // par le MJ selon la constitution de la foule ») : AUCUNE Scène de mobilisation de foule n'existe
       // dans le moteur pour porter cet appel à une future Scène — mesuré, non fabriqué (#508).
       const revenus = revenusDeLActivite(get, set, pa, h, st, pa.success);
-      if (!pa.success) return { lines: [ligneDeTexte(msg('if.dissensionRiotKo', { name: nomDe(h) })), ...revenus.lines], patch: { ...revenus.patch, dissensionReady: false } };
+      if (!pa.success) return { lines: revenus.lines, patch: { ...revenus.patch, dissensionReady: false } };
       return {
-        lines: [
-          ligneDeTexte(msg('if.dissensionRiotOk', { name: nomDe(h) })),
-          ligneDeTexte(msg('if.dissensionRiotNote', { name: nomDe(h) })),
-          ...revenus.lines,
-        ],
+        lines: [ligneDeTexte(msg('if.dissensionRiotNote', { name: nomDe(h) })), ...revenus.lines],
         patch: { ...revenus.patch, dissensionReady: false },
       };
     }
@@ -1221,7 +1215,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // HORS dégâts de combat) exigerait une couture « Blessure Critique isolée » absente du moteur
       // (les Blessures Critiques sont posées par la résolution de DÉGÂTS de combat, jamais hors
       // combat) — mesuré, non fabriqué (#510).
-      if (!pa.success) return { lines: [ligneDeTexte(msg('if.contremaitreKo', { name: nomDe(h) }))] };
+      if (!pa.success) return { lines: [] };
       const rng = battleRng();
       // Trois tirages de MONDE au dé de chaque table (`effectTableDie`) : ils sont la CONSÉQUENCE du
       // Test de Ragot déjà joué et surfacé (`pa`), pas une occasion de pose de plus.
@@ -1587,7 +1581,7 @@ function appliquerLeDeBancaire(get: Get, set: Set, step: CascadeStep): EntreeDuJ
   const dep = (get().bank ?? []).find((d) => d.uid === String(step.meta?.depotId ?? ''));
   const roll = step.result?.roll;
   if (!dep || roll == null) return [];
-  if (step.meta?.pour === 'faillite' && !step.result!.success) return [ligneDeTexte(msg('if.bankCrashOk'))];
+  if (step.meta?.pour === 'faillite' && !step.result!.success) return [];
   return solderLeDepot(get, set, dep, roll);
 }
 

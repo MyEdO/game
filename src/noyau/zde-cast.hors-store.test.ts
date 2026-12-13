@@ -16,7 +16,6 @@ import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { currentTargetingMode } from './targetingModes';
 import { jouerLeClicDeCase } from './combatOrParty';
-import { texteDe } from '../engine/journal.testkit';
 
 /** Une ZdE de (Bonus de FM) mètres de diamètre à (FM) mètres de portée, NI 4, qui inflige 5 Blessures. LDB 47 l.28 */
 const BOULE = sortDeTest('boule-de-zone', {
@@ -130,7 +129,7 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     banc.getState().cliquerLaCase({ x: 4, y: 4 }); // dans la portée, PERSONNE dans le rayon
     expect(banc.getState().pendingCast).toBeNull();
     // La zone vide se résout par `applyCast`, sans cible (LDB 47 l.28).
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/la zone ne touche personne/);
+    expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({ sorte: 'sansObjet', raison: { motif: 'zoneSansCible' } }));
     expect(banc.getState().battle!.acted).toBe(true);
   });
 

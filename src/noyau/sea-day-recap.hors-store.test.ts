@@ -111,7 +111,6 @@ it.each([
   expect(get().vessel?.daysToEvent).toBe(compteur - 1);
   const lignesAuCombat = interrompu.sea!.lines.map((e) => texteDe(e));
   const pvAuCombat = interrompu.procesVerbal ?? [];
-  expect(lignesAuCombat.filter((l) => l === t('sv.lookoutKo'))).toHaveLength(1);
   expect(lignesAuCombat.filter((l) => l === lignePanne)).toHaveLength(vapeur ? 1 : 0);
   expect(pvAuCombat.map((e) => e.d?.roll)).toEqual(vapeur ? [55] : []);
 
@@ -153,7 +152,7 @@ it.each([
   const [jourConserve, lendemain] = deuxiemeSoir.log!;
   expect(jourConserve).toEqual(premierJour);
   expect(lendemain.lines.filter((l) => texteDe(l.entree).startsWith(prefixeMeteo))).toHaveLength(1);
-  expect(lendemain.lines.filter((l) => texteDe(l.entree) === t('sv.lookoutKo') || texteDe(l.entree) === lignePanne)).toEqual([]);
+  expect(lendemain.lines.filter((l) => texteDe(l.entree) === lignePanne)).toEqual([]);
   for (const entree of entreesDuPremierJour) expect(lendemain.entries).not.toContainEqual(entree);
 });
 

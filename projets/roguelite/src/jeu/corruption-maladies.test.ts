@@ -78,7 +78,7 @@ describe('l’horloge des maladies entre les expéditions', () => {
 });
 
 describe('« Je te renie ! » sans choix : le roguelite ne gère pas la Résilience (MyEdO/game#4947)', () => {
-  /** Graine 5 : le Test du seuil échoue (`cor.thresholdFail`), le noyau ouvre « Je te renie ! » (Résilience 2). */
+  /** Graine 5 : le Test du seuil échoue, le noyau ouvre « Je te renie ! » (Résilience 2). */
   it('une épreuve qui fait déborder la Corruption et rate le Test du seuil laisse venir la mutation, Résilience intacte', () => {
     const heros = nouvellePartie(7).roster[0].c;
     heros.corruption = souillure(heros).seuil;
@@ -88,7 +88,6 @@ describe('« Je te renie ! » sans choix : le roguelite ne gère pas la Résilie
     const autel: Epreuve = { label: 'Autel profané', flux: { ...fouille.flux, reussite: corrompt, echec: corrompt } };
     const r = jouerLEpreuve([heros], autel, 5);
     const journal = r.journal.join(' ');
-    expect(journal).toContain(`${heros.label} échoue à contenir sa Corruption`);
     expect(journal).toContain(`${heros.label} mute :`);
     expect(r.groupe[0].mutations).toHaveLength(1);
     expect(r.groupe[0].resilience).toBe(2);

@@ -65,6 +65,8 @@ function tourDe(id: string, graine: number): void {
 }
 
 const lignes = () => g().battle!.log.map((l) => texteDe(l.entree));
+/** Les verdicts des jets de `nom` au journal du combat, dans leur ordre. */
+const jetsDe = (nom: string) => g().battle!.log.flatMap((l) => (l.entree.sorte === 'jet' && l.entree.camp.nom === nom ? [l.entree.reussi] : []));
 const ici = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 
 /** Un ennemi `e` sous la Peur du héros `h` (LDB 21 l.27), sa Force Mentale `fm`. */
@@ -83,7 +85,7 @@ describe('#5043 — l’IA sous Peur s’approche par la porte du joueur (`reten
     sousLaPeur(6, 5);
     const avant = chebyshev(ici('e').pos!, ici('h').pos!);
     tourDe('e', 1);
-    expect(lignes(), 'le Test a été joué, et raté').toContain(t('cs.courageNo', { name: 'e', src: 'h' }));
+    expect(jetsDe('e'), 'le Test a été joué, et raté').toEqual([false]);
     expect(chebyshev(ici('e').pos!, ici('h').pos!), 'retenue').toBeGreaterThanOrEqual(avant);
     expect([g().pendingCascade, g().battle!.turn], 'aucune fenêtre ne reste, le tour a passé').toEqual([null, 1]);
   });
@@ -91,7 +93,7 @@ describe('#5043 — l’IA sous Peur s’approche par la porte du joueur (`reten
   it('la réussite relance le geste : elle rejoint sa cible', () => {
     sousLaPeur(6, 95);
     tourDe('e', 1);
-    expect(lignes()).toContain(t('cs.courageYes', { name: 'e', src: 'h' }));
+    expect(jetsDe('e')[0], 'le Test a été joué, et réussi').toBe(true);
     expect(chebyshev(ici('e').pos!, ici('h').pos!)).toBe(1);
   });
 });
@@ -100,7 +102,7 @@ describe('cadence manuelle : le geste de l’IA ne bloque jamais son tour (Cours
   it('la Peur bravée relance la Course, dont le Test se joue d’office ; le tour passe', () => {
     sousLaPeur(14, 95);
     tourDe('e', 1);
-    expect(lignes()).toContain(t('cs.courageYes', { name: 'e', src: 'h' }));
+    expect(jetsDe('e')[0], 'le Test a été joué, et réussi').toBe(true);
     expect(ici('e').pos!.x - 2, 'au-delà de la Marche : elle a Couru').toBeGreaterThan(4);
     expect([g().pendingCascade, g().battle!.turn]).toEqual([null, 1]);
   });
@@ -238,7 +240,7 @@ describe('la Charge de l’IA est le geste du joueur (`chargeArmee`, LDB 15 l.35
   it('vers une source de Peur : le Test se joue d’office, et l’échec retient la Charge (LDB 21 l.27)', () => {
     sousLaPeur(9, 5);
     tourDe('e', 1);
-    expect(lignes(), 'le Test a été joué, et raté').toContain(t('cs.courageNo', { name: 'e', src: 'h' }));
+    expect(jetsDe('e')[0], 'le Test a été joué, et raté').toBe(false);
     expect([chargesDe('e'), attaquesDe('e')], 'ni Charge ni frappe').toEqual([[], []]);
     expect(g().battle!.turn, 'le tour a passé').toBe(1);
   });

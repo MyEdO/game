@@ -13,6 +13,8 @@ import type { Combatant } from '../engine/types';
 import { runEnemyAI } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { texteDe } from '../engine/journal.testkit';
+import { campDuJet } from '../engine/journal';
+import { nomDe } from '../engine/nom';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -69,6 +71,7 @@ const heros = (p: Partial<Combatant> = {}) => combattant({ id: 'h', pos: { x: 2,
 const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const journal = () => banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
+const entrees = () => banc.getState().battle!.log.map((e) => e.entree);
 /** L'étape courante de la cascade jouée par le kit, son d100 posé à `de`. */
 const jeter = (de: number) => avanceEtapeCascade(banc.getState, () => de);
 
@@ -194,7 +197,7 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
     jeter(90);
     banc.jusquA((st) => !!st.pendingAttack);
     expect([banc.getState().pendingAttack, banc.getState().pendingCascade, banc.getState().battle!.acted]).toEqual([null, null, false]);
-    expect(journal()).toMatch(/ne peut se résoudre/);
+    expect(entrees(), 'la trace du dé seule : l’applier ne redit pas l’issue').toEqual([expect.objectContaining({ deFixe: true })]);
   });
 
   it('réussite : l’attaque déclarée a lieu, sur la cible bénie', () => {
@@ -202,7 +205,7 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
     jeter(10);
     banc.jusquA((st) => !!st.pendingAttack);
     expect(banc.getState().pendingAttack).toMatchObject({ attackerId: 'h', targetId: 'e' });
-    expect(journal()).toMatch(/surmonte sa honte/);
+    expect(entrees(), 'la trace du dé seule : l’applier ne redit pas l’issue').toEqual([expect.objectContaining({ deFixe: true })]);
   });
 
   it('la Charge garde le cavalier choisi après la Peur puis après la Protection', () => {
@@ -229,7 +232,9 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
     bataille(ennemi('e', 3), heros({ activeEffects: BENI }));
     deDeCombat(5);
     jouerPourLIA(banc.getState, 'e', () => cliquerSurLeCombattant(banc.getState, 'h', { confirm: true }));
-    expect(journal()).toMatch(/surmonte sa honte/);
+    expect(entrees(), 'le jet que la cascade trace, rien d’autre').toEqual([
+      { sorte: 'jet', camp: campDuJet(nomDe(vif('e')), { teste: { characteristic: 'force-mentale' }, difficulte: 'accessible' }, { roll: 5, target: 60, success: true, sl: 6 }), reussi: true },
+    ]);
     // Le pilote joue aussi le jet d’attaque. Seule la défense du héros doit attendre.
     banc.jusquA((st) => !!st.pendingDefense);
     expect(banc.getState().pendingDefense, journal()).toMatchObject({ attackerId: 'e', defenderId: 'h' });

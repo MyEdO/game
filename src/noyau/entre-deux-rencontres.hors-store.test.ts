@@ -16,6 +16,7 @@ import { draineCascade } from './cascade.testkit';
 import { poserInconscientDeSaignement, stacks } from '../engine/conditions';
 import { dayIndex } from '../engine/clock';
 import { texteDe } from '../engine/journal.testkit';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,7 +55,7 @@ describe('le repos sur une scène générée récupère, ou dit pourquoi', () =>
     surLArene([blesse('a')]);
     dormir();
     expect(g().party[0].wounds.current).toBe(4);
-    expect(g().journal.map((e) => texteDe(e))).toContain(t('rest.deprived', { name: 'a', etat: t('rest.deprivedHunger') }));
+    expect(g().journal).toContainEqual({ sorte: 'sansObjet', nom: nomDe(g().party[0]), raison: { motif: 'sansRecuperation', cause: 'prive' } });
   });
 
   it('le dormeur qui saigne sans soins : les Rounds de la nuit le font coaguler ou mourir (LDB 16 l.105)', () => {

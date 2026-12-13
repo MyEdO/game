@@ -31,6 +31,8 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { recitEnVue } from './recitEnVue';
 import { donneeDe, texteDe } from '../engine/journal.testkit';
+import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
+import type { CascadeStep } from './pendings';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { lameLedCapKmh } from '../engine/mountTravel';
@@ -88,6 +90,14 @@ function setup(worldMap: WorldMap, party: Combatant[] = [hero({ items: [ration('
   banc.getState().chargerLeProjet({ scenes: [sceneA(), sceneB()], entryId: 'lieu-a-scene', worldMap, projet: null });
   if (possessions.length) banc.setState({ possessions });
   creditBourse(banc.getState, banc.setState, party[0].id, { gold: 0, silver: 5, brass: 0 });
+}
+
+/** Les étapes que `geste` pose à la séquence, chacune une fois. */
+function etapesPosees(geste: () => void): CascadeStep[] {
+  const vues = new Map<string, CascadeStep>();
+  const desabonne = banc.subscribe((s) => { for (const st of s.pendingCascade?.participants ?? []) vues.set(st.id, st); });
+  try { geste(); } finally { desabonne(); }
+  return [...vues.values()];
 }
 
 /** Déroule la cascade OUVERTE (jour `travelDay` OU nuit) : roule chaque étape-jet puis avance jusqu'à
@@ -324,7 +334,7 @@ describe('nourriture en voyage (LDB 18 l.337-343)', () => {
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     const h = st.party[0];
     expect(h.hunger?.days).toBeGreaterThanOrEqual(2); // plusieurs jours sans manger
-    expect(st.journal.some((l) => texteDe(l).includes('affamé'))).toBe(true); // récup bloquée journalisée (rest.ts)
+    expect(st.journal, 'la nuit dit la récupération refusée (LDB 18 l.338)').toContainEqual({ sorte: 'sansObjet', nom: nomDe(h), raison: { motif: 'sansRecuperation', cause: 'prive' } });
   });
 
   it('ouvrirLaCarte et sa sortie : overlay piloté par le store (pas en combat)', () => {
@@ -492,16 +502,13 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
  * Exposition de fin d'Étape optionnels.
  */
 describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
-  /** Le journal de `st` dit-il l'issue d'un Test d'Exposition au froid d'un héros du groupe, tenu ou raté ? LDB 18 l.334 */
-  const exposeAuFroid = (st: ReturnType<typeof banc.getState>): boolean => st.party.some((h) => {
-    const nom = nomDe(h);
-    const issues = [t('rf.exposureEndured', { name: nom, what: t('rf.cold') }), t('exp.shivers', { name: nom }), t('exp.frozen', { name: nom })];
-    return st.journal.some((l) => issues.some((issue) => texteDe(l) === issue));
-  });
+  /** `geste` pose-t-il à la séquence une bande d'Exposition au froid, tenue ou ratée ? LDB 18 l.334 */
+  const exposeAuFroid = (geste: () => void): boolean =>
+    etapesPosees(geste).some((st) => (EXPOSURE_BAND_KINDS as readonly string[]).includes(st.kind) && st.meta?.kind === 'froid');
   it('OFF (défaut) : voyage INCHANGÉ — aucune ligne de Météo/Étape, arrivée identique au chemin de base', () => {
     setup(map({ km: 12, perilDie: 0 }));
     const t0 = banc.getState().gameTime;
-    banc.getState().partirEnVoyage('r1', 'pied');
+    const expose = exposeAuFroid(() => banc.getState().partirEnVoyage('r1', 'pied'));
     const st = banc.getState();
     // Comportement de base : arrive le jour même (12 km à M4 = 3 h), comme le test de référence.
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
@@ -510,7 +517,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     // Aucune trace du sous-système d'Étapes (la règle est éteinte → chemin court-circuité).
     expect(st.journal.some((l) => texteDe(l).includes('Météo'))).toBe(false);
     expect(st.journal.some((l) => texteDe(l).includes('Approvisionnement'))).toBe(false);
-    expect(exposeAuFroid(st)).toBe(false);
+    expect(expose).toBe(false);
   });
 
   it('ON : la Météo du jour est journalisée par sa donnée (le d100 est un tirage de MONDE, pas montré)', () => {
@@ -529,10 +536,12 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     // possible si le flag était mis, mais il ne l'est pas ici.
     const h = hero({ travelRole: { activityId: 'recuperer' }, items: [ration('r1')] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
-    banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade(); // cascade travelDay (poste Récupérer) → drainer
+    const expose = exposeAuFroid(() => {
+      banc.getState().partirEnVoyage('r1', 'pied');
+      drainCascade(); // cascade travelDay (poste Récupérer) → drainer
+    });
     const st = banc.getState();
-    expect(exposeAuFroid(st)).toBe(false);
+    expect(expose).toBe(false);
     // Le poste assigné (Récupérer) a bien été résolu pour l'Étape (EDOC 8 l.131 : un héros = une Activité).
     expect(st.journal.map(texteDe), 'Récupérer résolu : l’Étape compte comme un repos').toContain(t('tp.countsAsRest', { name: nomDe(h) }));
   });
@@ -564,9 +573,10 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
       // Poste Récupérer : pas de « Plein air » → la porte `suppressExposure` reste fermée, l'Exposition se joue.
       setup(map({ km: 12, perilDie: 0 }), [hero({ travelRole: { activityId: 'recuperer' } })]);
       banc.setState({ gameTime: winter });
-      banc.getState().partirEnVoyage('r1', 'pied');
-      drainCascade(); // cascade travelDay (poste + Exposition insérée) → drainer
-      if (exposeAuFroid(banc.getState())) exposed = true;
+      exposed = exposeAuFroid(() => {
+        banc.getState().partirEnVoyage('r1', 'pied');
+        drainCascade(); // cascade travelDay (poste + Exposition insérée) → drainer
+      });
     }
     expect(exposed).toBe(true);
   });
@@ -628,13 +638,13 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
       const h = hero({ travelRole: { activityId: 'plein-air' }, skills: [{ id: 'survie-en-exterieur', advances: 60 } as any] });
       setup(map({ km: 12, perilDie: 0 }), [h]);
       banc.setState({ gameTime: campaignStart() });
-      banc.getState().partirEnVoyage('r1', 'pied');
-      drainCascade(); // cascade travelDay (Plein air, l'Exposition sautée si réussi) → drainer
-      const st = banc.getState();
-      // Plein air joué et réussi (aucun Exténué — l'échec en porte un, #295 Lot 5 : le Test lui-même
-      // est DÉJÀ affiché par la rangée de l'étape), et aucune Exposition cette Étape.
-      const exhausted = st.party[0].conditions.some((c) => c.id === 'extenue');
-      if (!exhausted && !exposeAuFroid(st)) suppressed = true;
+      const expose = exposeAuFroid(() => {
+        banc.getState().partirEnVoyage('r1', 'pied');
+        drainCascade(); // cascade travelDay (Plein air, l'Exposition sautée si réussi) → drainer
+      });
+      // Plein air joué et réussi (aucun Exténué : l'échec en porte un), et aucune Exposition cette Étape.
+      const exhausted = banc.getState().party[0].conditions.some((c) => c.id === 'extenue');
+      if (!exhausted && !expose) suppressed = true;
     }
     expect(suppressed).toBe(true);
   });
@@ -786,6 +796,20 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(j.some((l) => texteDe(l).includes('Incident de monte') || texteDe(l).includes('s’effondre') || texteDe(l).includes("s'effondre"))).toBe(true);
   });
 
+  it('journée en selle : la rangée du Test de la bête porte le dé et son ton, sans issue ; l’Exténué se dit par sa ligne (EDOC 07 l.142-146)', () => {
+    reglerLaPartie('voyage-allures', true);
+    seedBattleRng(1);
+    const h = hero();
+    const chien = chienDeTraitDresse('m1', h.id);
+    setup(map({ km: 80 }), [h], [chien]);
+    banc.getState().partirEnVoyage('r1', 'monture', { allure: 'galop' });
+    const [jour] = banc.getState().travelPlan!.log!;
+    const selle = (jour.entries ?? []).filter((e) => e.icon === 'voyage/en-selle');
+    expect(selle.map((e) => e.tone), 'témoin : la bête rate ses Tests').toContain('echec');
+    for (const e of selle) expect(e).toEqual({ actorId: h.id, icon: 'voyage/en-selle', label: expect.any(String), d: expect.objectContaining({ roll: expect.any(Number) }), tone: expect.stringMatching(/^(reussite|echec)$/) });
+    expect(jour.lines.map((l) => texteDe(l.entree))).toContain(t('mt.wearyDay', { mount: possessionLabel(chien, banc.getState().catalogue), n: 4 }));
+  });
+
   it('bête perdue en route (Boiteux/Patte brisée/morte) : la route continue à pied', () => {
     reglerLaPartie('voyage-allures', true);
     // La cascade du chien épuisé finit toujours par le rendre inutilisable ou mort sur 80 km au galop.
@@ -924,11 +948,12 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     for (let seed = 1; seed <= 30 && !problem; seed++) {
       seedBattleRng(seed);
       setup(map({ km: 30, modes: ['diligence'] }));
-      banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', allure: 'galop' });
-      drainCascade(); // #270 : le Test de Conduite d'attelage au km est une étape influençable (conducteur piloté par un humain)
+      const etapes = etapesPosees(() => {
+        banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', allure: 'galop' });
+        drainCascade(); // #270 : le Test de Conduite d'attelage au km est une étape influençable (conducteur piloté par un humain)
+      });
       const st = banc.getState();
-      // La coque est créée dès que l'allure est forcée (les Dégâts du Problème doivent porter).
-      expect(st.journal.some((l) => texteDe(l).includes("Conduite d'attelage (allure forcée)"))).toBe(true);
+      expect(etapes.some((e) => e.kind === 'rythmeForceATerre'), 'le km d’allure forcée pose son Test de Conduite d’attelage').toBe(true);
       if (st.journal.some((l) => texteDe(l).includes('Problème de véhicule'))) problem = true;
       // Fin de trajet propre : arrivé, ou dégradé à pied (véhicule hors d'usage), ou halte de nuit.
       while (banc.getState().pendingRest && banc.getState().travelPlan) sleepThroughHalt();

@@ -10,13 +10,16 @@ import { hasCondition, loseWounds, stacks, COND, poserEtatAAuteur } from '../../
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { texteDe } from '../../engine/journal.testkit';
+import { campDuJet } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
 import { campOf } from '../../engine/relations';
 import { t } from '../../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+
+/** Le 1ᵉʳ d100 de la graine 1 après `setup`. */
+const JET_SURVIE = 63;
 
 /**
  * Mort par Hémorragique EN COMBAT (LDB 16 l.105 : « à la fin du Round, 10 %/pion de mourir ; un double =
@@ -73,9 +76,9 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
     const e = banc.getState().battle!.combatants.find((x) => x.id === E.id)!;
     expect(e.dead).toBe(true);
     expect(banc.getState().pendingFateSave).toBeNull(); // un ennemi n'a pas de Destin
-    const dits = banc.getState().battle!.log.filter((l) => l.actorId === E.id && l.kind === 'mort').map((l) => (l.entree.sorte === 'fait' ? l.entree.fait : texteDe(l.entree)));
+    const dits = banc.getState().battle!.log.filter((l) => l.actorId === E.id && l.kind === 'mort').map((l) => (l.entree.sorte === 'fait' ? l.entree.fait : l.entree));
     expect(dits, 'le dé, puis EXACTEMENT la mort par l’hémorragie').toEqual([
-      t('cond.bleedDeath', { name: nomDe(E), roll: 2, threshold: 30 }),
+      { sorte: 'jet', camp: campDuJet(nomDe(E), { libelle: t('cond.deDAgonie') }, { roll: 2, target: 30 }), reussi: true, contexte: { id: 'hemorragie' } },
       { genre: 'mort', cible: E.id, camp: campOf(E), cause: 'hemorragie', valeur: -1 },
     ]);
   });
@@ -107,7 +110,8 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
     seedBattleRng(1); // 1ᵉʳ d100 > 30, non-double → survie
     saigneInconscient(E, 3);
     endRound();
-    expect(banc.getState().battle!.log.some((l) => /survit à l'hémorragie/.test(texteDe(l.entree)))).toBe(true);
+    const jets = banc.getState().battle!.log.filter((l) => l.actorId === E.id && l.entree.sorte === 'jet' && l.entree.contexte?.id === 'hemorragie').map((l) => l.entree);
+    expect(jets, 'le dé d’agonie, raté').toEqual([{ sorte: 'jet', camp: campDuJet(nomDe(E), { libelle: t('cond.deDAgonie') }, { roll: JET_SURVIE, target: 30 }), reussi: false, contexte: { id: 'hemorragie' } }]);
   });
 
   it('coagulation : un DOUBLE retire 1 pion d’Hémorragique (pas de mort)', () => {

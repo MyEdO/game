@@ -4,7 +4,6 @@ import { setDataset } from '../data/overrides';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { t } from '../i18n';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resolveRoundBoundary, zoneSousLeCurseur } from './combatFlow';
@@ -14,7 +13,6 @@ import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { zoneCovers } from './monde/zones';
 import type { Pt } from './monde/path';
-import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 
 const foret = findSpellById('foret-d-epines')!;
@@ -187,7 +185,7 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
 
     expect(jeu().pendingCast).toBeNull();
     expect(jeu().battle).toBeNull();
-    expect(jeu().journal.map((e) => texteDe(e))).toContain(t('cf.zonePersiste', { spell: point.label }));
+    expect(jeu().journal).toContainEqual({ sorte: 'sansObjet', nom: point.label, raison: { motif: 'zoneSansPlace' } });
   });
 
   it('un jet d’Incantation raté clôt le lancement sans rendre de pose', () => {

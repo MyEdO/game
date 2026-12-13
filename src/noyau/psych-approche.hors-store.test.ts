@@ -13,7 +13,8 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { idDEtiquetteDObjet } from '../lib/entityId';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { texteDe } from '../engine/journal.testkit';
+import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
 
 const CAT = catalogueDuBanc();
 
@@ -71,8 +72,8 @@ describe('Approche sous Peur (store)', () => {
   /** L'étape d'approche jouée comme un joueur, son d100 posé à `de`. */
   const jeter = (de: number) => avanceEtapeCascade(banc.getState, () => de);
 
-  it('le clic vers l’objet porté ouvre le Test et le verdict nomme la possession', () => {
-    const { H, sceau, sourceId } = setupObjetDePeur();
+  it('le clic vers l’objet porté ouvre le Test, et sa réussite rejoue le pas', () => {
+    const { H, sourceId } = setupObjetDePeur();
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
     expect(approche()).toMatchObject({ actorId: H.id, meta: { sourcePsy: sourceId } });
     jeter(5);
@@ -80,7 +81,17 @@ describe('Approche sous Peur (store)', () => {
     const battle = banc.getState().battle!;
     expect(battle.combatants.find((c) => c.id === H.id)?.pos).toEqual({ x: 11, y: 10 });
     expect(battle.fearGate).toBe('passed');
-    expect(battle.log.some((ligne) => ligne.kind === 'peur' && texteDe(ligne.entree)?.includes(sceau.label) && !ligne.targetId)).toBe(true);
+  });
+
+  it('l’Approche ratée vers l’objet porté : le pas rejoué est refusé au nom de la possession', () => {
+    const { H, sceau } = setupObjetDePeur();
+    banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
+    jeter(95);
+    banc.reprendreLesEnAttente();
+    expect(banc.getState().battle!.fearGate).toBe('failed');
+    banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)?.pos).toEqual({ x: 10, y: 10 });
+    expect(banc.getState().refus?.texte).toBe(t('cs.fearNoApproach', { name: nomDe(H), feared: sceau.label }));
   });
 
   it('le déplacement du porteur ouvre une seule bande et cesse d’en ouvrir le symbole rangé', () => {

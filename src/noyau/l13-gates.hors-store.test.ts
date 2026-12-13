@@ -22,6 +22,14 @@ import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { rollTest } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
+import { testValue, type TestDesigne } from '../engine/skills';
+import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
+import { campDuJet } from '../engine/journal';
+import { nomDe } from '../engine/nom';
+
+const FORCE_MENTALE: TestDesigne = { characteristic: 'force-mentale' };
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,12 +63,13 @@ describe('L13 — gates & redirections', () => {
     const E = foes[0];
     hero.activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
     E.characteristics['force-mentale'] = 30; // cible Accessible 50
-    const refused = attackWardGate(E, hero, seq([99]));
-    expect(refused.allowed).toBe(false);
-    expect(refused.lines.map((e) => texteDe(e)).join(' ')).toMatch(/ne peut se résoudre|Bénédiction de Protection/);
-    const allowed = attackWardGate(E, hero, seq([5]));
-    expect(allowed.allowed).toBe(true);
-    expect(allowed.lines.map((e) => texteDe(e)).join(' ')).toMatch(/surmonte/);
+    /** Le jet de la garde au d100 `de`, tel que le moteur le jette, et son entrée au contexte de la Protection. */
+    const garde = (de: number) => {
+      const res = rollTest({ porteur: E.id, teste: FORCE_MENTALE }, testValue(E, FORCE_MENTALE), DIFFICULTE_DE_LA_GARDE_PAR_FM, seq([de]), undefined, getTestPolicy());
+      return { sorte: 'jet', camp: campDuJet(nomDe(E), { teste: FORCE_MENTALE, difficulte: DIFFICULTE_DE_LA_GARDE_PAR_FM }, res), reussi: res.success, contexte: { id: 'protection' } };
+    };
+    expect(attackWardGate(E, hero, seq([99])), 'retenue : le jet seul, au contexte qui dit l’issue').toEqual({ allowed: false, lines: [garde(99)] });
+    expect(attackWardGate(E, hero, seq([5])), 'franchie : le jet seul, au contexte qui dit l’issue').toEqual({ allowed: true, lines: [garde(5)] });
     const noWard = attackWardGate(E, foes[1] ?? hero, seq([99]));
     if (foes[1]) expect(noWard).toEqual({ allowed: true, lines: [] }); // sans bénédiction : aucun Test
   });
@@ -82,7 +91,7 @@ describe('L13 — gates & redirections', () => {
     const suspended = doAttack(banc.getState, banc.setState, E, hero);
     expect(suspended).toBeUndefined();
     expect(hero.wounds.current).toBe(before);
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/Bénédiction de Protection/);
+    expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({ sorte: 'jet', reussi: false, contexte: { id: 'protection' } }));
   });
 
   it('Martyr : le prêtre encaisse les Dégâts bruts à 2×BE, la cible ne perd rien', () => {

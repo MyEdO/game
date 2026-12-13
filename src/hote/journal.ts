@@ -328,6 +328,31 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     nomme: false, dr: false,
   }),
   seuil: (c, e) => ({ label: libelleDuSujet(e.camp.sujet), issue: c.verdict, nomme: true, dr: false }),
+  testDAgir: (_c, e) => ({
+    label: libelleDuSujet(e.camp.sujet),
+    issue: t(e.reussi ? 'turn.issueAgirLibre' : 'turn.issueAgirEntrave'),
+    nomme: true, dr: true,
+  }),
+  protection: (_c, e) => ({
+    label: t('cs.protectionLabel', { test: libelleDuSujet(e.camp.sujet) }),
+    issue: t(e.reussi ? 'cs.protectionFranchie' : 'cs.protectionRetenue'),
+    nomme: true, dr: true,
+  }),
+  secondeVue: (_c, e) => ({
+    label: t('cs.secondeVueLabel', { test: libelleDuSujet(e.camp.sujet) }),
+    issue: t(e.reussi ? 'cs.ventsPercus' : 'casc.autoRowMiss'),
+    nomme: true, dr: true,
+  }),
+  petitePriere: (_c, e) => ({
+    label: nomDuSujet(e.camp.sujet),
+    issue: t(e.reussi ? 'eff.priereEntendue' : 'eff.priereSansReponse'),
+    nomme: true, dr: false,
+  }),
+  hemorragie: (c, e) => ({
+    label: nomDuSujet(e.camp.sujet),
+    issue: t(e.reussi ? (c.suspendue ? 'cond.issueSuspendue' : 'cond.issueLEmporte') : 'cond.issueSurvit'),
+    nomme: true, dr: false,
+  }),
 };
 
 function gabaritDeProvision(genre: 'prov.faim' | 'prov.soif', malus: number, e: Jet, enDR?: true): GabaritDuJet {

@@ -52,7 +52,8 @@ import {
 import type { FaitDeDureeDeMaladie, OpAppliquee, OpLevable } from '../../engine/faits';
 import type { QuoiRefuse, RaisonDuRefus, RaisonDuRefusDePose } from '../../engine/journal';
 import type { Camp, Relation } from '../../engine/relations';
-import { CHAR_LABELS, libelleDeDifficulte, HIT_LOCATION_LABELS, type CharKey, type ArmourBypass } from '../../engine/types';
+import { CHAR_LABELS, libelleDeDifficulte, HIT_LOCATION_LABELS, locationLabel, type CharKey, type ArmourBypass } from '../../engine/types';
+import type { MotifDeRefusDeRecuperation } from '../../engine/rest';
 import { formatWardSave, traitLisible } from '../../engine/traits/dispatch';
 import { giveTrappingLabel } from '../../engine/items';
 import { retraitsDits } from '../../engine/weaponDamage';
@@ -1062,11 +1063,21 @@ export function humanizeLevee(o: OpLevable, cat: Catalogue = catalogueDuProcessu
   return assertNever(o);
 }
 
-/** La phrase joueur de la raison pour laquelle une op est restée sans objet sur le porteur `nom` (`opSansObjet`) : la
- *  table UNIQUE que lisent le journal de l'hôte et les verdicts du noyau, patron de `humanizeRefus` ; une Durée de maladie inchangée n'y passe qu'aux verdicts, le journal la rédigeant par son
- *  fait (`texteDeDureeDeMaladie`, `hote/journal.ts`). */
+/** Le fragment qui dit pourquoi le repos ne rend aucune Blessure (`refusDeRecuperation`) : seul lecteur de
+ *  `rest.refus.*`, que lisent le journal (`humanizeSansObjet`) et l'écran du repos (`hote/ecran.ts`). */
+export const fragmentDeRecuperation = (motif: MotifDeRefusDeRecuperation): PlayerText => t(`rest.refus.${motif}`);
+
+/** La phrase joueur de la raison pour laquelle une op, un Effet, un événement tiré ou une étape est resté sans objet sur
+ *  son sujet `name` (`RaisonSansObjet`) : la table UNIQUE que lisent le journal de l'hôte et les verdicts du noyau, patron
+ *  de `humanizeRefus` ; une Durée de maladie inchangée n'y passe qu'aux verdicts, le journal la rédigeant par son fait
+ *  (`texteDeDureeDeMaladie`, `hote/journal.ts`). */
 export function humanizeSansObjet(r: RaisonSansObjet | FaitDeDureeDeMaladie, name: PlayerText, cat: Catalogue = catalogueDuProcessus()): string {
   if ('genre' in r) return t('rest.diseaseUnchanged', { name, disease: refLabel('maladies', { id: r.id }, undefined, cat) });
+  return 'motif' in r ? sansObjetDuFlux(r, name, cat) : sansObjetDeLOp(r, name, cat);
+}
+
+/** La phrase d'une op restée sans objet (`humanizeSansObjet`). */
+function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: PlayerText, cat: Catalogue): string {
   const psych = (id: string) => refLabel('psychologies', { id }, undefined, cat);
   switch (r.op) {
     case 'removeCondition': return r.etat ? t('op.sansPionDEtatARetirer', { name, cond: refLabel('etats', { id: r.etat }, undefined, cat) }) : t('op.sansEtatARetirer', { name });
@@ -1090,7 +1101,42 @@ export function humanizeSansObjet(r: RaisonSansObjet | FaitDeDureeDeMaladie, nam
     case 'suppressPsych': return t('op.sansPsychologieASuspendre', { name });
     case 'deitySkillMod': return t('op.modificateurDeCompetenceDivine.sansListe', { name });
     case 'disarm': return r.fixee ? t('op.desarmementImmunise', { name, item: r.fixee.nom }) : t('op.desarmementVain', { name });
+    case 'ap': return t('op.paSansLocalisation', { name });
+    case 'deityBan': return t('op.interditDivin.sansDivinite', { name });
+    case 'martyr': return t('op.martyrSansPretre', { name });
+    case 'contractDisease': return t(`sansObjet.contagion.${r.cause}`, { name, maladie: refLabel('maladies', { id: r.maladie }, undefined, cat) });
+    case 'commission': return t('eff.commissionSansPort', { label: name });
+    case 'provisions': return t(r.suivi === 'vivres' ? 'eff.provisionsSansSuivi' : 'eff.eauSansSuivi');
+    case 'equipage': return t('sansObjet.equipageComplet', { name, role: refLabel('crewRoles', { id: r.role }, undefined, cat) });
+    case 'manann': return t('sansObjet.manannDejaApplique', { name });
+    case 'embuscadeDeRoute': return t('sansObjet.embuscadeSansRencontre', { name });
+    case 'perilDeMer': return t('sansObjet.perilEvite', { name, peril: garanti(findSeaHazard(r.peril, cat), r.peril, 'péril en mer').label, par: r.evitePar });
   }
+  return assertNever(r);
+}
+
+/** La phrase d'un Effet, d'un événement tiré ou d'une étape resté sans objet (`humanizeSansObjet`). */
+function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: PlayerText, cat: Catalogue): string {
+  switch (r.motif) {
+    case 'sansRecuperation': return t('sansObjet.sansRecuperation', { name, raison: fragmentDeRecuperation(r.cause) });
+    case 'critiqueEcartee': return r.cause === 'vehiculeRoutier' ? t('cf.coqueSansCritique', { name }) : t('cf.critiqueImpenetrable', { name, loc: locationLabel(r.localisation, r.forme) });
+    case 'imparfaiteAbsorbee': return t('cf.composanteAbsorbe', { name });
+    case 'immuniteAuDomaine': return t('cf.immuniteAuDomaine', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });
+    case 'priereInterdite': return t('cf.priereInterdite', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });
+    case 'meteoConjuree': return t('eff.meteoConjuree', { name, what: t(r.volet === 'froid' ? 'eff.protectionDuFroid' : 'rf.heat') });
+    case 'zoneSansCible': return t('cf.zoneSansCible', { spell: name });
+    case 'zoneSansPlace': return t('cf.zonePersiste', { spell: name });
+    case 'invocationSansCase': return t('summon.noRoom', { name });
+    case 'sansPersonneADesigner': return t('op.personneAbsente', { name });
+    case 'roleSansTitulaire': return t('sansObjet.roleSansTitulaire', { name, role: refLabel('crewRoles', { id: r.role }, undefined, cat) });
+    case 'sansVolontaire': return t('eff.volontairesAucun', { question: name });
+    case 'pillageSansCargaison': return t('sansObjet.pillageSansCargaison', { name });
+    case 'bourseIntacte': return t('if.noPurseEvent');
+    case 'marinSansFiche': return t('sansObjet.marinSansFiche', { name });
+    case 'chuteSansDegat': return t('fall.jumpSafe', { name });
+    case 'evenementDePortEcarte': return r.cause === 'relacheRefusee' ? t('sv.relacheRefusee', { label: name }) : t('sv.portTropGrand', { label: name, taille: r.tailleMax });
+  }
+  return assertNever(r);
 }
 
 const CLE_DE_LA_POSE = {

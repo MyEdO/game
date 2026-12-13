@@ -57,7 +57,7 @@ import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCasca
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { oppositionDeLEtape, startCascade } from './cascade';
-import { choiceStep, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
+import { choiceStep, entreeDOppositionFigee, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
 import { designeGaranti } from './ligneDeJet';
@@ -67,7 +67,7 @@ import { touchActors } from './combatOrParty';
 import type { CascadeStep, PendingDefense } from './pendings';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { sizeGap } from '../engine/size';
-import { EFFET_BATTU, EFFET_DISTRAIT } from '../engine/effetsActifs';
+import { EFFET_BATTU } from '../engine/effetsActifs';
 import { distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 
@@ -103,7 +103,7 @@ import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 type ManeuverMeasure = NonNullable<ManeuverDef['range']>;
@@ -458,15 +458,15 @@ function measureMeters(spec: ManeuverMeasure | undefined, ref: Combatant, cat: C
 /** Jet du DÉFENSEUR opposé à la manœuvre, selon `def.defense`. `null` = pas d'opposition (Résistance/
  *  auto sans jet — le `test` op de l'effet roule lui-même, Hurlement). 'init' = Initiative (Regard) ;
  *  'auto' = meilleure réaction ; 'esquive'/'parade' = explicite. */
-function defenderRoll(tgt: Combatant, defense: ManeuverDef['defense'], cat: Catalogue): TestResult | null {
+function defenderRoll(tgt: Combatant, defense: ManeuverDef['defense'], cat: Catalogue): { teste: TestDesigne; res: TestResult } | null {
   if (!defense || defense === 'resist') return null;
   const jet = { porteur: tgt.id, teste: maneuverDefenseTest(tgt, defense, cat) };
   if (defense === 'init') { // Regard, opposé à l'Initiative (LDB 85)
     const init = effectiveChar(tgt, 'initiative', cat);
-    return { ...rollTest(jet, init, 'intermediaire', battleRng(), 0, getTestPolicy(cat)), base: init };
+    return { teste: jet.teste, res: { ...rollTest(jet, init, 'intermediaire', battleRng(), 0, getTestPolicy(cat)), base: init } };
   }
   const mode = defense === 'auto' ? bestDefenseMode(tgt, cat) : defense;
-  return { ...rollTest(jet, defenseValue(tgt, mode, undefined, undefined, cat), 'intermediaire', battleRng(), 0, getTestPolicy(cat)), base: defenseBaseValue(tgt, mode, undefined, undefined, cat) }; // LDB 12 l.160
+  return { teste: jet.teste, res: { ...rollTest(jet, defenseValue(tgt, mode, undefined, undefined, cat), 'intermediaire', battleRng(), 0, getTestPolicy(cat)), base: defenseBaseValue(tgt, mode, undefined, undefined, cat) } }; // LDB 12 l.160
 }
 
 /** Émet la ZONE (empreinte centre ± rayon, clippée à la scène) que `de` pose, au rendu `rendu` de sa manœuvre — montre
@@ -570,14 +570,20 @@ export function resolveManeuver(
   };
 
   /** Chemin SILENCIEUX (défenseur NON influençable — cible non-héros / Surpris / sans opposition) : jet du
-   *  défenseur (selon `def.defense`), opposition, et — si l'attaquant gagne (ou pas d'opposition) — les
-   *  effets AUTHORÉS via la SOURCE PARTAGÉE `applyManeuverEffects` (identique à la voie cascade). */
+   *  défenseur (selon `def.defense`), opposition dite au journal (le seul jet du défenseur sans jet d'attaquant), et — si
+   *  l'attaquant gagne (ou pas d'opposition) — les effets AUTHORÉS via la SOURCE PARTAGÉE `applyManeuverEffects`
+   *  (identique à la voie cascade). */
   const hitOne = (tgt: Combatant): void => {
-    const drow = defenderRoll(tgt, def.defense, cat);
+    const defense = defenderRoll(tgt, def.defense, cat);
     let margin: number | undefined;
-    if (drow) {
+    if (defense) {
+      const drow = defense.res;
       const opp = resolveOpposed(atk ?? drow, drow);
-      if (!opp.attackerWins) { emitCoupDeManoeuvre(attacker, def, tgt, false); lines.push(ligneDeTexte(t('manv.resists', { name: nomDe(tgt) }))); floatTag(tgt, def.defense === 'init' ? t('fx.resists') : t('fx.dodge')); return; }
+      const camp = campDuJet(nomDe(tgt), { teste: defense.teste, difficulte: 'intermediaire' }, drow);
+      lines.push(atk
+        ? entreeDOppositionFigee({ aT: atk, attackerName: nomDe(attacker), attackerLabel: dataLabel(def.label) }, camp, opp.winner, cat)
+        : { sorte: 'jet', camp, reussi: drow.success });
+      if (!opp.attackerWins) { emitCoupDeManoeuvre(attacker, def, tgt, false); floatTag(tgt, def.defense === 'init' ? t('fx.resists') : t('fx.dodge')); return; }
       // Marge = DR net du vainqueur (+Avantage dépensé pour les manœuvres à Avantage VARIABLE, LDB 85 l.290).
       margin = opp.netSL + (def.modeDAvantage === 'variable' ? spent : 0);
     }
@@ -760,10 +766,10 @@ export function battementRemoval(dr: number, cat: Catalogue = catalogueDuProcess
   return groupAdvantage(cat) ? 1 + (dr >= 6 ? 1 : 0) : 1 + Math.max(0, dr);
 }
 
-/** La conséquence du Battement de `attacker` sur `foe`, au Test `jet` : sur une réussite, l'Avantage adverse retiré
+/** La conséquence d'un Battement sur `foe`, au Test `jet` : sur une réussite, l'Avantage adverse retiré
  *  (`battementRemoval`) par `campSpend`, dit par son fait. MUTE `foe` (et la réserve du camp). LDB 10 l.103 ; AA 13 l.17 */
-export function resolveBattement(get: Get, attacker: Combatant, foe: Combatant, jet: { success: boolean; sl: number }): Applique {
-  if (!jet.success) return [ligneDeTexte(t('manv.battementFail', { name: nomDe(attacker), foe: nomDe(foe) }))];
+export function resolveBattement(get: Get, foe: Combatant, jet: { success: boolean; sl: number }): Applique {
+  if (!jet.success) return [];
   const fait = campSpend(get, foe, battementRemoval(jet.sl, get().catalogue));
   return fait ? [entreeDeFait(foe, fait, { entite: { kind: 'action', id: 'battement' } })] : [];
 }
@@ -790,14 +796,12 @@ export function meilleurTestDuDistraire(mover: Combatant, cat: Catalogue = catal
 }
 
 /** La conséquence du Distraire de `mover` sur `foe` (`gagne` : le Test opposé l'emporte) : l'événement `onDistraction`
- *  joue sur victoire les effets que le Talent de `mover` déclare sur `foe`. Rend la ligne de journal et ce que ces effets
- *  ont appliqué. MUTE `foe`. LDB 10 l.364 ; CRB 021 l.199 */
-export function resolveDistraire(get: Get, set: SetFn, mover: Combatant, foe: Combatant, gagne: boolean): { ligne: EntreeDuJournal; sortie: Applique } {
-  if (!gagne) return { ligne: ligneDeTexte(t('manv.distraireFail', { name: nomDe(mover), foe: nomDe(foe) })), sortie: [] };
+ *  joue sur victoire les effets que le Talent de `mover` déclare sur `foe`. Rend ce que ces effets ont appliqué. MUTE
+ *  `foe`. LDB 10 l.364 ; CRB 021 l.199 */
+export function resolveDistraire(get: Get, set: SetFn, mover: Combatant, foe: Combatant, gagne: boolean): Applique {
   const sortie: Applique = [];
-  emitCombatEvent('onDistraction', { get, set, battle: get().battle, self: mover, audience: [mover], sink: (e) => sortie.push(e), triggerCtx: { victim: foe, rng: battleRng() } });
-  const jusquAuTour = effetActif(foe, EFFET_DISTRAIT)?.duration.scale === 'tours';
-  return { ligne: ligneDeTexte(t(jusquAuTour ? 'manv.distraireJusquAuTour' : 'manv.distraire', { name: nomDe(mover), foe: nomDe(foe) })), sortie };
+  if (gagne) emitCombatEvent('onDistraction', { get, set, battle: get().battle, self: mover, audience: [mover], sink: (e) => sortie.push(e), triggerCtx: { victim: foe, rng: battleRng() } });
+  return sortie;
 }
 
 /** Adversaires ÉLIGIBLES au Battement de `attacker` (LDB 10 l.103) — SOURCE UNIQUE : gate de la case de la barre
@@ -969,7 +973,7 @@ export const TABLES = {
         emitCoupDeManoeuvre(attacker, def, hero, false);
         floatTag(hero, def.defense === 'init' ? t('fx.resists') : t('fx.dodge'));
         syncManeuver();
-        return { applique: [ligneDeTexte(t('manv.resists', { name: nomDe(hero) }))] };
+        return { applique: [] };
       }
       // L'attaquant l'emporte : l'opposition de l'étape (`oppositionDeLEtape`) donne la MARGE NETTE (RAW Regard :
       // +1 DR/Avantage variable), puis on applique les effets.

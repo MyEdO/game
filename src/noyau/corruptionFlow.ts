@@ -142,7 +142,7 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
  *  (`gainCorruption`). Partagé par la modale (`resolveCorruptionPending`) et le Test sans siège. LDB 19 l.35 ;
  *  LDB 19 l.48 ; LDB 19 l.58 */
 function denouementDExposition(get: Get, set: Set, hero: Combatant, gain: number, align?: ChaosAlign): EntreeDuJournal[] {
-  if (gain <= 0) return [ligneDeTexte(t('cor.repelled', { name: nomDe(hero) }))];
+  if (gain <= 0) return [];
   return gainCorruption(get, set, hero, gain, align);
 }
 
@@ -204,10 +204,9 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   // ci-dessus a déjà emporté tous les autres) : l'automate ne tient aucune modale, ni de seuil, ni de
   // renoncement. Le Test est donc jeté ici et la mutation appliquée d'office.
   const tst = rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, rng);
-  if (tst.success) {
-    lines.push(ligneDeTexte(t('cor.contained', { name: nomDe(hero) })));
-    return sortie;
-  }
+  const sujet = { teste: { skill: test.skill }, difficulte: test.difficulty, precision: { entite: { kind: 'regle', id: 'corrompu' } } } as const;
+  lines.push({ sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success });
+  if (tst.success) return sortie;
   lines.push(...applyMutation(get, set, hero, align));
   return sortie;
 }
@@ -503,20 +502,14 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
   const hero = actorIn(get(), pc.heroId);
   if (!hero || !recoitLaCorruption(hero, get().catalogue) || pc.roll == null) return;
   if (pc.kind === 'seuil') {
-    // Le jet (roll/target) est DÉJÀ affiché par la rangée de la modale de Corruption — pas de
-    // re-print au journal (#295 Lot 4).
-    if (pc.success) {
-      get().ecrireAuJournal(ligneDeTexte(t('cor.contained', { name: nomDe(hero) })));
-    } else if (resilienceDe(hero) > 0) {
-      get().ecrireAuJournal(ligneDeTexte(t('cor.thresholdFail', { name: nomDe(hero) })));
+    if (!pc.success && resilienceDe(hero) > 0) {
       set({ pendingRenounce: { heroId: hero.id, testRoll: pc.roll, testTarget: pc.target ?? 0, align: pc.align } });
-    } else {
+    } else if (!pc.success) {
       for (const l of applyMutation(get, set, hero, pc.align)) get().ecrireAuJournal(l);
     }
     set({ ...touchActors(get()) });
     return;
   }
-  // Le jet est DÉJÀ affiché par la rangée de la modale de Corruption — pas de re-print (#295 Lot 5).
   for (const l of denouementDExposition(get, set, hero, gainDeLExposition(pc), pc.align)) get().ecrireAuJournal(l);
   set({ ...touchActors(get()) });
 }
