@@ -108,6 +108,8 @@ import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { TrappingResolver } from '../engine/items';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 type ManeuverMeasure = NonNullable<ManeuverDef['range']>;
@@ -826,9 +828,9 @@ export function distraireFoes(scene: Scene | null, mover: Combatant, battle: Bat
 /** Adversaires ÉLIGIBLES au désarmement de `c` : Engagés, pas de Taille supérieure, une arme tenue à perdre
  *  (`armeADesarmer`) — SOURCE UNIQUE : gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.306 ;
  *  CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
-export function adversairesADesarmer(c: Combatant, combatants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+export function adversairesADesarmer(c: Combatant, combatants: readonly Combatant[], resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   return engagesDe(c, combatants, cat).filter((f) =>
-    campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeADesarmer(f, undefined, cat));
+    campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeADesarmer(f, undefined, resolveTrapping, cat));
 }
 
 /** Les alliés au contact de `c` (`alliesAuContactParmi`) qui portent comme lui le Talent qui transmet le Momentum au rang
@@ -907,7 +909,7 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
   const { teste, ligne } = corpsACorps(mover, armeDeMainPrincipale(mover, cat));
   const { flags, gameTime } = get();
   const bonusSlOnSuccess = talentTestSLBonus(mover, teste, (cond) => evalCondition(cond, { flags, gameTime, roundDeCombat: true, actionDuTest: 'desarmer' }, cat), cat);
-  const tenue = armeADesarmer(foe, undefined, cat);
+  const tenue = armeADesarmer(foe, undefined, objetDuNarratif(get().campaignNarratif, cat), cat);
   const adverse = corpsACorps(foe, tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat));
   const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, 0, cat, adverse.ligne);
   return monoStep({

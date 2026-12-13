@@ -5,21 +5,24 @@
  *
  * Contrat : la liste du dieu du prêtre (`GodData.associatedSkills`, maison, arbitrage #1653) porte le malus ;
  * 26-30 les frappe toutes pour des HEURES, 56-60 une seule tirée au hasard pour des JOURS ; à l'échéance
- * d'horloge, le malus tombe. Sans divinité ou sans liste, la rangée est sans effet et le dit.
+ * d'horloge, le malus tombe. Sans divinité ou sans liste, la rangée tirée par une Prière est sans effet et le dit.
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { herosDeScenario } from '../scenes/test-scenarios/_heros';
+import { groupeDeScenario, herosDeScenario } from '../scenes/test-scenarios/_heros';
+import { ouvrirAuMonument, prierSousLaColere } from './colere.testkit';
+import { resetDesFixes } from '../engine/fixedDie';
+import type { EntreeDuJournal } from '../engine/journal';
 import { miscastRowSource, miscastTableId } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { applyOps } from '../engine/ops';
 import { priestCult } from '../engine/magic';
 import { testValue } from '../engine/skills';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { aucunDe, desEnSuite } from '../engine/dice.testkit';
+import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
@@ -31,6 +34,15 @@ beforeEach(() => {
   banc = ouvrirLeBanc();
   banc.setState({ gameTime: MAINTENANT });
 });
+afterEach(() => resetDesFixes());
+
+const GUERISON = 'benediction-de-guerison';
+const heros = (id: string) => banc.getState().party.find((h) => h.id === id)!;
+/** La rangée de la Colère que le journal dit tirée. */
+const rangeeTiree = (journal: readonly EntreeDuJournal[]) => {
+  const fiasco = journal.find((e) => e.sorte === 'fiasco');
+  return fiasco?.sorte === 'fiasco' ? fiasco.tirage.rangee.id : undefined;
+};
 
 const pretre = (): Combatant => herosDeScenario(idsDeTest, 'pretre') as Combatant;
 
@@ -97,27 +109,45 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
     expect(valeurs(p, skills)).toEqual(avant.map((v, i) => (i === 0 ? v - 10 : v)));
   });
 
-  it('sans divinité : la rangée est sans effet, aucun dé tiré, et le journal le dit', () => {
-    const soldat = herosDeScenario(idsDeTest, 'soldat') as Combatant;
-    expect(priestCult(soldat)).toBeUndefined();
-    const effets = structuredClone(soldat.activeEffects ?? []);
-    const { lignes } = subirLaColere(soldat, 1, 16, aucunDe);
-    expect(soldat.activeEffects ?? []).toEqual(effets);
-    expect(lignes.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(soldat), raison: { op: 'deitySkillMod' } }]);
+  it('la Bénédiction du Monument priée sans culte : 26-30 frappe les Compétences de la divinité du Monument (Lustria 86 l.82 ; #6733)', () => {
+    const [soldat] = groupeDeScenario(idsDeTest, 'soldat');
+    soldat.wounds.current = soldat.wounds.max - 5;
+    const skills = entreeDe('gods', 'shallya', banc.getState().catalogue)!.associatedSkills!;
+    const avant = valeurs(soldat, skills);
+    ouvrirAuMonument(banc, soldat, GUERISON, 'shallya');
+    const journal = prierSousLaColere(banc, soldat, soldat, GUERISON, { peche: 1, deDeTable: 16 }); // 16 + 10 × 1 = 26
+    expect(rangeeTiree(journal)).toBe('colere-vous-ne-comprenez-pas-ma-volonte');
+    expect(valeurs(heros(soldat.id), skills)).toEqual(avant.map((v) => v - 10));
   });
 
-  it('dieu sans liste : la rangée est sans effet, aucun dé tiré, et le journal le dit', () => {
-    const p = pretre();
+  /** MUTATION : retirer le `case 'deitySkillMod'` d'`opSansObjet` (`engine/ops.ts`) — `applyOps` tait la rangée. */
+  it('sans divinité : la rangée tirée par la Prière est sans effet, et le journal le dit', () => {
+    const [soldat] = groupeDeScenario(idsDeTest, 'soldat');
+    expect(priestCult(soldat)).toBeUndefined();
+    soldat.wounds.current = soldat.wounds.max - 5;
+    const effets = structuredClone(soldat.activeEffects ?? []);
+    const journal = prierSousLaColere(banc, soldat, soldat, GUERISON, { peche: 1, deDeTable: 16 }); // 16 + 10 × 1 = 26
+    expect(rangeeTiree(journal)).toBe('colere-vous-ne-comprenez-pas-ma-volonte');
+    expect(heros(soldat.id).activeEffects ?? []).toEqual(effets);
+    expect(journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(soldat), raison: { op: 'deitySkillMod' }, deFixe: true }]);
+  });
+
+  it('dieu sans liste : la rangée tirée par la Prière est sans effet, et le journal le dit', () => {
     const catalogueDuPretre = banc.getState().catalogue;
+    const p = pretre();
     const culte = priestCult(p, catalogueDuPretre);
     const cat = catalogueDeTest({
       ...livreDe(catalogueDuPretre),
       'gods.json': collectionDuCatalogue('gods', catalogueDuPretre)
         .map((g) => g.id === culte ? { ...g, associatedSkills: undefined } : g),
     });
+    banc = ouvrirLeBanc({ catalogue: cat });
+    banc.setState({ gameTime: MAINTENANT });
+    p.wounds.current = p.wounds.max - 5;
     const effets = structuredClone(p.activeEffects ?? []);
-    const { lignes } = subirLaColere(p, 3, 26, aucunDe, cat);
-    expect(p.activeEffects ?? []).toEqual(effets);
-    expect(lignes.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(p), raison: { op: 'deitySkillMod' } }]);
+    const journal = prierSousLaColere(banc, p, p, GUERISON, { peche: 3, deDeTable: 26 }); // 26 + 10 × 3 = 56
+    expect(rangeeTiree(journal)).toBe('colere-je-ne-vous-aiderai-pas');
+    expect(heros(p.id).activeEffects ?? []).toEqual(effets);
+    expect(journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(p), raison: { op: 'deitySkillMod' }, deFixe: true }]);
   });
 });

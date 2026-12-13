@@ -12,7 +12,7 @@ import type { FateSaveOption } from '../engine/fortune';
 import type {
   IdDActivite, IdDActiviteEnMer, IdDAleaDeBataille, IdDArticle, IdDArticleAAcheter,
   IdDeChoixDePaie, IdDeCombattantPromouvable, IdDeCreatureADepecer, IdDeHeros, IdDeMembre, IdDePatient, IdDeLigneDeButin, IdDeRangee, IdDeLigneDeRepartition, IdDePlaieDeLOperation,
-  IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeVehicule, IdDeCreancier, IdDeSourceDeRevenu, IdDuCoupleMonte,
+  IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDeCreancier, IdDeSourceDeRevenu, IdDuCoupleMonte,
   IdDePosteDeBataille, IdDeSceneDeBataille, IdDeGesteDeCreation,
   IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage, IdDeCompagnie,
 } from './designations';
@@ -164,6 +164,8 @@ export interface ChoixDesFenetres {
     discipline: IdDeDisciplineDeDressage;
     /** Lustria 88 l.39-41 : la structure que bâtit l'Activité. */
     batiment: IdDeSorteDEtablissement;
+    /** #6733 : la divinité de la structure que bâtit l'Activité. */
+    dieu: IdDeDieu;
     /** Lustria 86 l.82 : la Bénédiction de la structure que bâtit l'Activité. */
     benediction: IdDeSort;
     /** Lustria 88 l.27 : l'établissement dont l'Activité vise la Bénédiction. */
@@ -314,7 +316,7 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
-    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, benediction: duHeros, etablissement: duHeros, vehicule: duHeros, montant: duHeros,
+    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, vehicule: duHeros, montant: duHeros,
     associe: duHeros, apport: duHeros, creancier: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },

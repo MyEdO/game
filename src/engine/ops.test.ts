@@ -1085,8 +1085,9 @@ describe('augmentWeapon — l’arme tenue est celle du set actif résolu', () =
     const secondaire = c.items!.find((i) => i.uid === 'secondaire-1')!;
     expect(secondaire.shape?.id).toBe(formeDeLame);
     expect(c.weapons.map((w) => w.uid)).toEqual(['main-1']);
-    const lignes = applyOps(c, [{ op: 'augmentWeapon', addQualities: ['magique'], requiresWeapon: [formeDeLame] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sonde', defaultDurationRounds: 2 });
-    expect(lignes).toEqual([{ sorte: 'sansObjet', nom: 'Cobaye', raison: { op: 'augmentWeapon' } }]);
+    const o: GameOp = { op: 'augmentWeapon', addQualities: ['magique'], requiresWeapon: [formeDeLame] };
+    expect(opSansObjet(c, o, { catalogue: cat })).toEqual({ op: 'augmentWeapon' });
+    expect(applyOps(c, [o], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sonde', defaultDurationRounds: 2 })).toEqual([]);
     expect(secondaire.enchants).toBeUndefined();
   });
 });

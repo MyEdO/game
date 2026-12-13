@@ -5,7 +5,7 @@
  * Arcanes et les Traits Lanceur de Sorts et Miracles (LDB 85 l.207, l.233) n'en chiffrent aucun : arbitrage du
  * 2026-11-08 au ticket #3715. Une liste imprimée au profil fait foi.
  */
-import type { Combatant } from './types';
+import type { ActiveEffect, Combatant } from './types';
 import { profilDuPorteur, type PorteurDeFiche } from './statblock';
 import { arcaneDomainsOf, casterTalents, ouvertAuxGroupes, talentOuvre } from './grimoire';
 import { groupesDe } from './groups';
@@ -101,8 +101,9 @@ export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return [...new Set([...connus, ...offerts])];
 }
 
-/** Les sorts que les effets `sortOuvert` de `c` lui ouvrent, avec leur modificateur s'il les connaît. Lustria 86 l.82 */
-export function sortsOuverts(c: Combatant): { spell: string; mod?: number }[] {
+/** Les sorts que les effets `sortOuvert` de `c` lui ouvrent, avec leur modificateur s'il les connaît et la divinité sous
+ *  laquelle il les prie. Lustria 86 l.82 ; #6733 */
+export function sortsOuverts(c: Combatant): NonNullable<ActiveEffect['sortOuvert']>[] {
   return (c.activeEffects ?? []).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : []));
 }
 

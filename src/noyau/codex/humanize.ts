@@ -1119,7 +1119,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'contractDisease': return t(`sansObjet.contagion.${r.cause}`, { name, maladie: refLabel('maladies', { id: r.maladie }, undefined, cat) });
     case 'commission': return t('eff.commissionSansPort', { label: name });
     case 'provisions': return t(r.suivi === 'vivres' ? 'eff.provisionsSansSuivi' : 'eff.eauSansSuivi');
-    case 'equipage': return t('sansObjet.equipageComplet', { name, role: refLabel('crewRoles', { id: r.role }, undefined, cat) });
+    case 'equipage': return r.role === undefined ? t('sansObjet.equipageAuComplet', { name }) : t('sansObjet.equipageComplet', { name, role: refLabel('crewRoles', { id: r.role }, undefined, cat) });
     case 'manann': return t('sansObjet.manannDejaApplique', { name });
     case 'embuscadeDeRoute': return t('sansObjet.embuscadeSansRencontre', { name });
     case 'perilDeMer': return t('sansObjet.perilEvite', { name, peril: garanti(findSeaHazard(r.peril, cat), r.peril, 'péril en mer').label, par: r.evitePar });

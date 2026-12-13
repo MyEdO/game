@@ -1,25 +1,15 @@
 /**
- * Repos / nuit de sommeil — récupération hors combat (Livre de base FR).
- * Sources :
- *  - Exténué retiré par le repos (LDB 16 l.92) ; cadence « une nuit = tout retiré » (choix figé, LDB 16 l.101
- *    laisse la vitesse au MJ ; on prend la nuit complète, cohérente avec « une bonne nuit de sommeil »).
- *  - Soin de Blessures (LDB 18 l.296, volet a) : Test de Résistance Accessible (+20) ⇒ DR + Bonus
- *    d'Endurance Points de Blessure regagnés.
- *  - Cauchemars (LDB 21 l.95, exemple Horst) : héros marqué `nightmares` (auteur-assigné, jamais
- *    systémique) ⇒ Test de Calme Facile (+40).
+ * Repos / nuit de sommeil — récupération hors combat.
+ * Sources : Exténué LDB 16 l.92, l.101 ; Soin de Blessures LDB 18 l.296 (deux volets par journée de repos) ;
+ * Cauchemars LDB 21 l.95, sur le héros marqué `nightmares` par l'auteur.
  * Pur : mute `c`, renvoie le journal. Ne dépend que d'autres modules purs du moteur.
  *
- * En 5e, les Blessures se récupèrent à la clôture du jour et le sommeil conserve ses effets propres (CRB 038 l.13).
- * Soin de Blessures (LDB 18 l.296), DEUX volets cumulés par journée de repos :
- *  - volet a : « une fois par jour… Test de Résistance Accessible (+20)… DR + Bonus d'Endurance » ;
- *  - volet b : « pour chaque journée de repos, vous guérissez ÉGALEMENT le Bonus d'Endurance » (inconditionnel).
+ * 5e : CRB 038 l.13.
  *
- * Faim & Soif (LDB 18 l.338) : « sans nourriture ni boisson… ne peuvent pas récupérer de PB
- * ni se débarrasser de l'Exténué » — un héros AFFAMÉ (`isStarving`, suivi des rations par
- * `engine/provisions.ts`) ne regagne ni PB ni Exténué par le repos (dette levée, #T2).
+ * Faim & Soif : `isDeprived` (`engine/provisions.ts`). LDB 18 l.338
  *
  * #T3 (cascade d'horloge) : la PROGRESSION des maladies (LDB 20 — incubation/durée en jours
- * CALENDAIRES) et la CONVALESCENCE des traumas (LDB 18 l.222 — « un nombre de jours égal à 30 – votre Bonus d'Endurance »)
+ * CALENDAIRES) et la CONVALESCENCE des traumas (LDB 18 l.222)
  * ne dépendent PAS du sommeil : elles sont décomptées par l'entretien quotidien (`noyau/upkeep.ts`,
  * sur franchissement de jour, quel que soit le chemin — avancerLeTemps, repos, voyage). `restRecovery`
  * ne garde que ce qui dépend du SOMMEIL. `dailyDiseaseUpkeep` (ci-dessous) reste dans ce module
@@ -235,7 +225,7 @@ export function applyRecoveryDay(
   const be = bonus(effectiveChar(c, 'endurance', cat));
   // CRB 038 l.13. La clôture ne joue aucun des effets du sommeil (CRB 042 l.93-95).
   if (jour) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
-  // Faim & Soif (LDB 18 l.338) : un héros PRIVÉ (affamé OU assoiffé) ne récupère ni PB ni Exténué naturellement.
+  // LDB 18 l.338
   const starving = isDeprived(c);
   // LDB 20 l.145, l.188
   const derives = derivedStacks(c, 'extenue', cat);

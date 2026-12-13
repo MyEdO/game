@@ -18,6 +18,7 @@ import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { COMPETENCE_DU_MODE } from '../engine/propulsion';
 import { voileSansProfil } from '../engine/seaNavigation';
 import { texteDe } from '../engine/journal.testkit';
+import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -113,6 +114,13 @@ describe('Vol terrestre — dénouement au teardown de combat (store)', () => {
     expect(get().cargoRaid).toBe(false);
   });
 
+  /** MUTATION : rétablir la ligne de texte de `denouerLeVol` (`issueDeCombat.ts`) — l'entrée typée manque. */
+  it('défaite sur un convoi sans cargaison : le pillage reste sans objet, sujet le convoi (#4574)', () => {
+    banc.setState({ possessions: [cartPossession(get().party[0].id, [])] } as never);
+    get().denouerLeVol('defaite');
+    expect(get().journal).toEqual([{ sorte: 'sansObjet', nom: t('store.leConvoi'), raison: { motif: 'pillageSansCargaison' } }]);
+  });
+
   it('no-op quand aucun vol n’est en cours', () => {
     banc.setState({ cargoRaid: false } as never);
     get().denouerLeVol('defaite');
@@ -168,6 +176,18 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     get().jetRegler('cascade', 'choix', 'livrer', 'merPiratesTribut');
     get().jetValider('cascade');
     expect((get().vessel!.crewLost ?? 0)).toBeGreaterThan(0);
+  });
+
+  /** MUTATION : rétablir la ligne de texte de la soumission (`merPiratesSommation`, `seaVoyageFlow.ts`) — l'entrée typée manque. */
+  it('soumission sur une cale vide : le pillage reste sans objet, sujet le navire hostile, la même raison que sur terre (#4574)', () => {
+    set({
+      vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } as never,
+      travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], weather: { visibilite: 'degage' }, boarding: { shipRef: 'cogue', crewRef: 'humain', nombre: 25, label: 'La Dent de Manann' } } } as never,
+    } as never);
+    startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
+    get().jetRegler('cascade', 'choix', 'soumettre', 'merPiratesSommation');
+    get().jetValider('cascade');
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: 'La Dent de Manann', raison: { motif: 'pillageSansCargaison' } }]);
   });
 
   it('tribut REFUSÉ → un ABORDAGE RÉEL s’ouvre (deux coques, ennemis présents), cascade PARQUÉE derrière le combat', () => {

@@ -247,11 +247,11 @@ export function prayerForActionBy(c: Combatant): string | null {
   return (c.activeEffects ?? []).find((e) => e.prayerForAction)?.label ?? null;
 }
 
-/** La Prière `spell` de `caster` échoue-t-elle sur `target` ? Oui quand la divinité du lanceur
- *  (`priestCult`) a banni la cible (op `deityBan`). LDB 40 l.64 */
+/** La Prière `spell` de `caster` échoue-t-elle sur `target` ? Oui quand la divinité sous laquelle il la prie
+ *  (`diviniteDeLaPriere`) a banni la cible (op `deityBan`). LDB 40 l.64 */
 export function prayerBannedOn(target: Combatant, caster: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!castInfoIsPrayer(spell)) return false;
-  const dieu = priestCult(caster, cat);
+  const dieu = diviniteDeLaPriere(caster, spell.id, cat);
   return !!dieu && (target.activeEffects ?? []).some((e) => e.deityBan === dieu);
 }
 
@@ -264,11 +264,16 @@ export function priestCult(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return undefined;
 }
 
-/** Compétences associées à la divinité du prêtre (`GodData.associatedSkills`, liste maison du culte) ;
- *  vide sans culte ou sans liste. LDB 40 l.61, l.70 */
-export function deitySkills(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
-  const cult = priestCult(c, cat);
-  return (cult ? entreeDe('gods', cult, cat)?.associatedSkills : undefined) ?? [];
+/** La divinité sous laquelle `c` prie le sort `spellId` : celle de l'effet `sortOuvert` qui le lui ouvre, sinon son
+ *  culte (`priestCult`). Lustria 86 l.82 ; LDB 40 l.64 ; #6733 */
+export function diviniteDeLaPriere(c: Combatant, spellId: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  return sortsOuverts(c).find((o) => o.spell === spellId && o.dieu)?.dieu ?? priestCult(c, cat);
+}
+
+/** Compétences associées à la divinité `dieu` (`GodData.associatedSkills`, liste maison du culte) ; vide sans divinité
+ *  ou sans liste. LDB 40 l.61, l.70 */
+export function deitySkills(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return (dieu ? entreeDe('gods', dieu, cat)?.associatedSkills : undefined) ?? [];
 }
 
 /** VERROU de Péché du culte (MDG 11 l.148 : « Stromfels retire à un suivant la capacité d'utiliser le

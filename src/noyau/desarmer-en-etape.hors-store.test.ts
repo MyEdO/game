@@ -10,18 +10,21 @@ import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import { engage } from '../engine/engagement';
-import { mainLibrePour, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { mainLibrePour, itemFromTrappingById, objetTenu, recomputeLoadout, trappingDuCatalogue } from '../engine/items';
+import { garanti } from '../lib/garanti';
+import { nomDe } from '../engine/nom';
+import { emptyNarratif } from './monde/campaignNarratif';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { scatter } from '../engine/scatter';
 import { chebyshev } from '../engine/grid';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { actionGate, offresDeLActif } from './actionRegistry';
-import { runEnemyAI } from './combatFlow';
+import { glisseDeLaMain, runEnemyAI } from './combatFlow';
 import { draineCascade } from './cascade.testkit';
 import { t } from '../i18n';
 import type { CascadeStep } from './pendings';
@@ -162,9 +165,9 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
       const e = vif('e');
       Object.assign(e.loadouts![0], { main: undefined, secondaire: uid });
       recomputeLoadout(e, CAT);
-      expect(armeADesarmer(e, undefined, CAT)?.uid).toBe(uid);
-      expect(armeADesarmer(e, undefined, CAT_5E)).toBeUndefined();
-      expect(armeADesarmer(e, e.weapons.find((w) => w.uid === uid), CAT_5E)?.uid).toBe(uid);
+      expect(armeADesarmer(e, undefined, trappingDuCatalogue(CAT), CAT)?.uid).toBe(uid);
+      expect(armeADesarmer(e, undefined, trappingDuCatalogue(CAT_5E), CAT_5E)).toBeUndefined();
+      expect(armeADesarmer(e, e.weapons.find((w) => w.uid === uid), trappingDuCatalogue(CAT_5E), CAT_5E)?.uid).toBe(uid);
       expect(offre()?.gate).toEqual({ ok: true });
     });
 
@@ -185,6 +188,37 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     it('au cœur 5e, la variante du Talent arme le mode de touche : l’action n’est pas offerte', () => {
       duel({ cat: CAT_5E });
       expect(offre()).toBeUndefined();
+    });
+  });
+
+  describe('l’arme fixée à la main par la fiche d’un objet du narratif (#6720)', () => {
+    const GANTELET = 'gantelet-du-narratif';
+    /** `e` tient sa lame sous la fiche d'un objet du narratif fixé à la main, sans objet possédé : seule cette fiche,
+     *  résolue par `objetDuNarratif`, dit que l'arme ne tombe pas. ADE II 02 l.738 */
+    function fixerParLeNarratif(): string {
+      const uid = duel();
+      const lame = garanti(entreeDe('trappings', LAME, CAT), LAME, 'lame de la fixture');
+      banc.setState({ campaignNarratif: { ...emptyNarratif(), objets: [{ ...lame, id: GANTELET, capabilities: { disarmImmune: true } }] } });
+      const e = vif('e');
+      e.items = [];
+      e.weapons = e.weapons.map((w) => (w.uid === uid ? { ...w, trappingId: GANTELET } : w));
+      return uid;
+    }
+
+    /** MUTATION : rendre à `armeADesarmer` (`engine/combat.ts`) le résolveur du catalogue — l'offre s'ouvre. */
+    it('l’offre se ferme', () => {
+      fixerParLeNarratif();
+      expect(offre()?.gate).toEqual({ ok: false, reason: t('agate.aucuneArmeADesarmer') });
+    });
+
+    /** MUTATION : retirer `resolveTrapping` de `crochetDuSol` (`noyau/objetsAuSol.ts`) — l'arme glisse. */
+    it('la main qui glisse la garde : l’op `disarm` lit la même fiche', () => {
+      const uid = fixerParLeNarratif();
+      const arme = vif('e').weapons.find((w) => w.uid === uid)!;
+      const { lignes, tient: garde } = glisseDeLaMain(banc.getState, banc.setState, vif('e'), 'main');
+      expect(garde).toBe(true);
+      expect(lignes).toEqual([{ sorte: 'sansObjet', nom: nomDe(vif('e')), raison: { op: 'disarm', fixee: objetTenu(arme) } }]);
+      expect(tient('e', uid)).toBe(true);
     });
   });
 

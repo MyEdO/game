@@ -190,7 +190,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
-import { entreeDeDonnee, entreeDeNarration, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeNarration, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
 
 export interface InterludeHeroState {
@@ -503,7 +503,7 @@ function jouerLesSejours(get: Get, set: Set): EntreeDuJournal[] {
   const dus = etablissementsBatis(ici, (ici.services ?? []).map((sv) => sv.kind.id), cat).flatMap((sv) => {
     const sorte = entreeDe('lieuxServices', sv.kind.id, cat);
     const sejour = vacants.has(sv.id) ? undefined : apportAtteint(sorte?.niveaux, niveauEnVue(ctx.monde!, ici.id, sv), 'auSejour');
-    const ops = sv.benediction ? avecLaBenediction(sejour?.ops ?? [], sv.benediction.id) : sejour?.ops ?? [];
+    const ops = sv.benediction ? avecLaBenediction(sejour?.ops ?? [], sv.benediction.id, sv.dieu?.id) : sejour?.ops ?? [];
     return sejour && (!sejour.when || evalCondition(sejour.when, ctx, cat)) ? [{ label: sv.label ?? sorte?.label, ops }] : [];
   });
   const heros = get().party.filter((h) => !h.dead && get().interlude?.perHero[h.id]);
@@ -1751,7 +1751,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...(c.batiment === undefined ? {} : { batiment: c.batiment }),
         ...(c.vehicule === undefined ? {} : { vehicule: c.vehicule }),
         ...(c.montant === undefined ? {} : { montant: c.montant }),
-        ...(benediction === undefined ? {} : { benediction }),
+        ...benediction,
         ...(taille === undefined ? {} : { taille }),
         ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }) } } : {}),
         ...(finance?.entreprise ? { cible: finance.entreprise } : {}),
@@ -1809,6 +1809,7 @@ export function choixDInterlude(get: Get, set: Set) {
       animal: poser('animal'),
       discipline: poser('discipline'),
       batiment: poser('batiment'),
+      dieu: poser('dieu'),
       benediction: poser('benediction'),
       etablissement: poser('etablissement'),
       vehicule: poser('vehicule'),
@@ -1915,7 +1916,7 @@ export const TABLES = {
     },
     bourseDInterlude: (get, set) => {
       const applique = finishInterludeDraw(get, set);
-      return { applique: applique.length ? applique : [ligneDeTexte(msg('if.noPurseEvent'))] };
+      return { applique: applique.length ? applique : [entreeDeSansObjet(msg('step.bourseDInterlude'), { motif: 'bourseIntacte' })] };
     },
     choixDeBete: appliquerLeChoixDeBete,
     testDeBete: appliquerLeTestDeBete,
@@ -1932,7 +1933,7 @@ export const TABLES = {
     bourseDInterlude: (s) => {
       const d = denouementDuTirage(s);
       const entrees = [...entreesDesPertes(s, d), ...(d.faillite ? [ligneDeTexte(msg('if.bankCrashDue'))] : [])];
-      return entrees.length ? entrees : [ligneDeTexte(msg('if.noPurseEvent'))];
+      return entrees.length ? entrees : [entreeDeSansObjet(msg('step.bourseDInterlude'), { motif: 'bourseIntacte' })];
     },
   } satisfies PartDeTable<'annonces', readonly ['bourseDInterlude']>,
   famillesTirables: [tablesDIntermede],

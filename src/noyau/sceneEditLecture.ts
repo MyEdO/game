@@ -1095,7 +1095,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ['services', i, 'offres'],
     ...(niveauxDeLaSorte(sv, catalogue).length ? [['services', i, 'niveau']] : []),
     ...(apportDuNiveau(sv, catalogue) > 0 ? [['services', i, 'ravitaillementEnPlus']] : []),
-    ...(litLaBenediction(sv.kind.id, catalogue) ? [['services', i, 'benediction']] : []),
+    ...(litLaBenediction(sv.kind.id, catalogue) ? [['services', i, 'benediction'], ['services', i, 'dieu']] : []),
     ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),

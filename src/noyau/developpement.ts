@@ -108,14 +108,14 @@ export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: strin
 }
 
 /** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), avec la
- *  Bénédiction `benediction` que la composition a choisie, tenu par la compagnie du groupe qui le bâtit, les apports
+ *  Bénédiction et la divinité `beni` que la composition a choisies, tenu par la compagnie du groupe qui le bâtit, les apports
  *  `entreprise` investis dans l'Entreprise qu'il fonde, sauf si `refusDeBatir` le refuse sur l'état du moment ; rend
- *  l'entrée du journal qui le dit. Lustria 86 l.13, l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; ADE3 07 l.13 */
-export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], benediction?: NonNullable<PlaceService['benediction']>['id'], entreprise?: ApportsDEntreprise): EntreeDuJournal[] {
+ *  l'entrée du journal qui le dit. Lustria 86 l.13, l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; ADE3 07 l.13 ; #6733 */
+export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], beni: Pick<PlaceService, 'benediction' | 'dieu'>, entreprise?: ApportsDEntreprise): EntreeDuJournal[] {
   const s = get();
   const lieu = lieuDuGroupe(s);
   if (refusDeBatir(s, sorte) || !lieu || !s.worldMap) return [];
-  const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1, ...(benediction === undefined ? {} : { benediction: { id: benediction } }) };
+  const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1, ...beni };
   const ref = { lieu: lieu.id, etablissement: neuf.id };
   const premier = garanti(niveauQuiSuit({}, entreeDe('lieuxServices', sorte, catalogueDu(s))?.niveaux), sorte, 'niveau 1');
   ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), {

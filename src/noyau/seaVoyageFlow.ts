@@ -124,7 +124,7 @@ import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { testValue, peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/items';
-import { applyOps, resolveFormula, type Formula, type GameOp, type PairedSense } from '../engine/ops';
+import { applyOps, entreeSansObjet, resolveFormula, type Formula, type GameOp, type PairedSense } from '../engine/ops';
 import { damageHull, healHull } from './monde/shipDamage';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../engine/clock';
 import { currentSeason, temperatureDef } from '../engine/travelStages';
@@ -271,6 +271,7 @@ import {
   entreeDeConsequencePerdue,
   entreeDeDonnee,
   entreeDeRefus,
+  entreeDeSansObjet,
   ligneDeTexte,
   type EntreeDuJournal,
   type SourceDuFait,
@@ -2433,7 +2434,7 @@ function openGenericBoarding(get: Get, set: Set, b: SeaBoarding, noSurprise = tr
  *  MDG 15 l.136-139, l.142-143, l.165-168 */
 export function combattreEnMer(get: Get, set: Set, o: Extract<GameOp, { op: 'combatEnMer' }>, label: string): EntreeDuJournal[] {
   const coque = coqueDuPont(get);
-  if (!coque) return [ligneDeTexte(t('sv.combatEnMerSansPont', { label }))];
+  if (!coque) return [entreeDeConsequencePerdue({ libelle: dataLabel(label) }, 'navire')];
   const { id, nombre, optionals } = o.adversaire;
   const ennemis: AuthoredEnemy[] = Array.from({ length: nombre }, (_, i) => ({
     creature: { id }, pos: { x: 12 - 2 * Math.floor(i / 3), y: 2 + 4 * (i % 3) }, ...(optionals ? { optionals: structuredClone(optionals) } : {}), // #2097
@@ -2594,7 +2595,7 @@ function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree: Cascad
 export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: string, rng: RNG): EntreeDuJournal[] {
   const hazard = garanti(findSeaHazard(hazardId, get().catalogue), hazardId, 'péril en mer');
   const evite = evitementDuPeril(get().vessel?.modificateurs, get().gameTime, hazard.id);
-  if (evite) return [ligneDeTexte(t('sv.perilEvite', { hazard: hazard.label, label: evite.label }))];
+  if (evite) return [entreeSansObjet(coque, { op: 'perilDeMer', peril: hazard.id, evitePar: dataLabel(evite.label) })];
   garanti(get().travelPlan?.sea, hazardId, 'navire en mer');
   const eff = effectiveSeaM(get);
   const dmg = Math.max(0, hazard.ic + (eff.m ?? 1) - Math.floor(effectiveChar(coque, 'endurance', get().catalogue) / 10));
@@ -3080,9 +3081,9 @@ export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undef
   const mood = vesselManann(vessel, catalogue);
   const { roll, hours, event } = rollPortEvent(mood.score, rng, catalogue);
   log(get, set, [ligneDeTexte(t('sv.portEvent', { die: formatDice(deDesEvenementsDePort(catalogue)), roll, label: event.label, hours })), entreeDeDonnee({ category: 'seaPortEvents', id: event.id }, { nature: 'prose' })]);
-  if (event.relache && !shoreLeave) { log(get, set, [ligneDeTexte(t('sv.relacheRefusee', { label: event.label }))]); return; }
+  if (event.relache && !shoreLeave) { log(get, set, [entreeDeSansObjet(dataLabel(event.label), { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' })]); return; }
   // MDG 15 l.249
-  if (event.taillePortMax !== undefined && port.taille > event.taillePortMax) { log(get, set, [ligneDeTexte(t('sv.portTropGrand', { label: event.label, taille: event.taillePortMax }))]); return; }
+  if (event.taillePortMax !== undefined && port.taille > event.taillePortMax) { log(get, set, [entreeDeSansObjet(dataLabel(event.label), { motif: 'evenementDePortEcarte', cause: 'portTropGrand', tailleMax: event.taillePortMax })]); return; }
   const cle = event.liaisonEquipage;
   if (!cle) { if (event.consequence) jouerFlowEntier(runFlow(get, set, event.consequence, event.label)); return; }
   const { retrait, suite } = scinderLeRetourDesMarins(event.consequence ?? EMPTY_FLOW, cle);
@@ -3619,7 +3620,7 @@ export const TABLES = {
           const r = spoilCargoByPct(vessel.cargo, pct);
           if (r.removed) set({ vessel: { ...get().vessel!, cargo: r.lots } });
           j.push(ligneDeTexte(t('sv.pillaged', { enc: r.removed, pct })));
-        } else j.push(ligneDeTexte(t('sv.pillagedEmpty')));
+        } else j.push(entreeDeSansObjet(dataLabel(garanti(get().travelPlan?.sea?.boarding, 'merPiratesSommation', 'navire hostile en vue').label), { motif: 'pillageSansCargaison' }));
         const tribut = choiceStep({
           id: 'merPiratesTribut', kind: 'merPiratesTribut', icon: 'nautique/vent', actorId: seaDecider(get),
           label: t('step.seaTribut'), defaultChoice: 'livrer',

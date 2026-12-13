@@ -47,7 +47,8 @@ export const scenario: TestScenario = {
         croissance: { id: 'colonie' },
         services: [
           ferme(1), ferme(2), ferme(3), ferme(4),
-          { id: 'monument', kind: { id: 'monument' }, niveau: 1, benediction: { id: 'benediction-de-protection' } },
+          // La divinité du Monument, celle du prêtre du groupe : valeur d'adaptation (#6733).
+          { id: 'monument', kind: { id: 'monument' }, niveau: 1, benediction: { id: 'benediction-de-protection' }, dieu: { id: 'sigmar' } },
           { id: 'lieu-de-divertissement', kind: { id: 'lieu-de-divertissement' }, niveau: 1 },
           { id: 'port', kind: { id: 'port-de-colonie' }, niveau: 1 },
           { id: 'capitole', kind: { id: 'capitole' }, niveau: 1 },

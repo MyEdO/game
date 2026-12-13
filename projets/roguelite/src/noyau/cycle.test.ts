@@ -269,7 +269,7 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
         agir({ type: 'fenetreChoisir', args: ['interlude', axe, valeur, id] });
       choisir('activite', 'construction');
       choisir('batiment', batiment);
-      if (batiment === 'monument') choisir('benediction', 'benediction-de-bataille');
+      if (batiment === 'monument') { choisir('dieu', 'sigmar'); choisir('benediction', 'benediction-de-bataille'); }
       choisir('pratiquer', true);
     }
     expect(domainesEnVue(o.partie.etat()).find((d) => d.ici)).toMatchObject({ taille: 2, richesse: 2 });

@@ -20,6 +20,7 @@ import type { Jeu } from './etat';
 import type { SceneEntity } from './monde/scene';
 import type { Pt } from './monde/path';
 import { refusDInventaire } from './verrousDeFiche';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { refuserGeste } from './refusVisible';
 import { lotDeLObjet, patchDuTransfert, porteurDeLObjet, porteurLocalise, resolveCarrier, type Carrier } from './monde/carrier';
 import { possessionLabel } from '../engine/possession';
@@ -109,9 +110,13 @@ export function lacherAuSol(get: Get, set: Set, objet: ItemInstance, pos: Pt): v
 
 /** Le crochet d'`applyOps` qui dépose au sol, à la case du combattant, l'objet qu'il lâche (`OpsCtx.onLacher`, op
  *  `disarm`) : l'objet a déjà quitté le combattant que l'op mute en place, la copie de combat qui fait foi. Un
- *  assaillant sans case (`serieSubie`, `spawnEnemy`) n'a pas de sol où le déposer. */
-export function crochetDuSol(get: Get, set: Set): Required<Pick<OpsCtx, 'onLacher'>> {
-  return { onLacher: (porteur: Combatant, objet: ItemInstance) => { if (porteur.pos) lacherAuSol(get, set, objet, porteur.pos); } };
+ *  assaillant sans case (`serieSubie`, `spawnEnemy`) n'a pas de sol où le déposer. Il porte le résolveur des objets du
+ *  narratif (`objetDuNarratif`), qui dit l'arme fixée à la main, comme `armeADesarmer`. ADE II 02 l.738 */
+export function crochetDuSol(get: Get, set: Set): Required<Pick<OpsCtx, 'onLacher' | 'resolveTrapping'>> {
+  return {
+    onLacher: (porteur: Combatant, objet: ItemInstance) => { if (porteur.pos) lacherAuSol(get, set, objet, porteur.pos); },
+    resolveTrapping: objetDuNarratif(get().campaignNarratif, get().catalogue),
+  };
 }
 
 /** `c` lâche au sol, à sa case, le bouclier du binôme qu'il tient (`bouclierDuBinome`), et le journal le dit.

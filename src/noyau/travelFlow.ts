@@ -122,11 +122,13 @@ import { nomDe } from '../engine/nom';
 import {
   entreeDeDonnee,
   entreeDeRefus,
+  entreeDeSansObjet,
   ligneDeTexte,
   type EntreeDuJournal,
   campDuJet,
 } from '../engine/journal';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { humanizeRefus } from './codex/humanize';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
@@ -1108,7 +1110,7 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: stri
  *  dont la garde du groupe relève la surprise ; une route sans embuscade configurée le dit. LDB 51 l.221 ; EDOC 08 l.227 */
 export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, destLabel: string, surpris: boolean): EntreeDuJournal[] {
   const ambush = route.ambush;
-  if (!ambush?.scene.id || !ambush.encounter) return [ligneDeTexte(t('tf.sansEmbuscade'))];
+  if (!ambush?.scene.id || !ambush.encounter) return [entreeDeSansObjet(dataLabel(destLabel), { op: 'embuscadeDeRoute' })];
   return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris }, destLabel);
 }
 

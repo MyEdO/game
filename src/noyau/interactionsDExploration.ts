@@ -467,7 +467,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // Actions authorées toutes ÉPUISÉES et rien d'autre à offrir : on le dit (le halo, lui, s'est
       // déjà éteint). Le décor en PORTE (l'auteur en a posé), aucune n'est plus jouable.
       if (!horsPortee && ent.usable?.actions?.length && !actionsAuthorees(ent, get().flags).length)
-        get().ecrireAuJournal(ligneDeTexte(t('store.searchedAlready', { what: nomDEntite(ent, presetDuNarratif(get().campaignNarratif), catalogue) ?? t('store.searchedFallback') })));
+        refuserGeste(get, set, t('store.searchedAlready', { what: nomDEntite(ent, presetDuNarratif(get().campaignNarratif), catalogue) ?? t('store.searchedFallback') }));
     },
     /**
      * EXÉCUTEUR UNIQUE d'une offre d'exploration (#1687) : `actionsDe` DIT ce qui est offert, `jouerAction`

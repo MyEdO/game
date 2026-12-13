@@ -20,7 +20,6 @@ import { validateDataset } from '../data/schemas/validate';
 import { hasCondition } from '../engine/conditions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { type CombatStakeId, combatStakeRef, symptoms } from '../data';
-import { findCargoById } from '../engine/cargo';
 import { t } from '../i18n';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import type { PortProfile } from '../engine/seaVoyage';
@@ -168,7 +167,7 @@ describe('Ragot non tentable : la journée de recherche est perdue (LDB 59 l.50)
     } as never);
     const hero = banc.getState().party[0];
     const out = appliquer(ragotSansJet('port-vente-ragot', hero, t('port.buyerSearch'), { lotId: 'lot-1' }), hero);
-    expect(ligneDe(out)).toBe(t('port.gossipFail', { label: findCargoById('bois-mer')!.label, relation: t('port.produces') }));
+    expect(out).toEqual({});
     expect(banc.getState().pendingCascade).toBeNull();
   });
 });

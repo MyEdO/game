@@ -1010,7 +1010,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     expect(etape.actorId).toBeUndefined();
     expect(draineCascade(get, 40, (e) => (e.kind === 'nombreDAttaquesSubies' ? 1 : undefined))).toContain('nombreDAttaquesSubies');
     expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.membreDuBordAttaque', { assaillant: 'Rats géants', role: 'Mousse' }));
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).not.toContain(t('eff.membreAuHasardMarin'));
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 
   it('le marqueur `assaillie` et `surDRNegatif` traversent une sauvegarde puis un chargement (MDG 15 l.161, l.176)', () => {
@@ -3056,11 +3056,11 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
     expect([get().journal.some((l) => texteDe(l).includes('Événement de port')), get().pendingCascade]).toEqual([false, null]);
   });
 
-  it('relâche REFUSÉE : Embrigadement (2d10 → 1) n\'a pas lieu — aucune perte d\'équipage, journal explicite', () => {
+  it('relâche REFUSÉE : Embrigadement (2d10 → 1) n\'a pas lieu — aucune perte d\'équipage, l’événement tiré reste sans objet', () => {
     moodMinus1();
     resolvePortArrival(get, set, PORT, seq(1, 1, 1, 1), false);
     expect(get().vessel!.crewLost ?? 0).toBe(0);
-    expect(get().journal.some((l) => texteDe(l).includes('n\'a pas lieu'))).toBe(true);
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: expect.any(String), raison: { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' } }]);
   });
 
   it('relâche ACCORDÉE (défaut) : Embrigadement se produit normalement (2d10 marins perdus, MDG 15 l.245)', () => {
@@ -3077,7 +3077,7 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
     // Humeur neutre (mod 0) : 2d10 = 9+9 = 18 → « Fête de Manann » (min 18 max 18, sea-events.json).
     const drapeaux = get().flags;
     resolvePortArrival(get, set, PORT, seq(9, 9, 1, 1), false);
-    expect(get().journal.some((l) => texteDe(l).includes('« Fête de Manann » n\'a pas lieu'))).toBe(true);
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: 'Fête de Manann', raison: { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' } }]);
     expect(get().vessel!.manann?.score ?? 0).toBe(0);
     expect(get().flags, 'la relâche se lit sur la rangée, aucun drapeau de monde').toEqual(drapeaux);
   });

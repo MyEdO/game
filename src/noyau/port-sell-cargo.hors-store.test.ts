@@ -1,7 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { acheterAuMarche, deDuMarchandeur, marchander, marchanderEtLire, ouvrirLeMarchandageDeVente } from './cargaison.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
-import { t } from '../i18n';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascadeDifferee } from './cascade.testkit';
@@ -13,7 +12,8 @@ import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { sellChance, type PortProfile } from '../engine/seaVoyage';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
-import { findCargoById } from '../engine/cargo';
+import { entreeDeRefus } from '../engine/journal';
+import { refusPersonneNePeutTenter } from '../engine/skills';
 import { humanizeRefus } from './codex/humanize';
 import { toMoney } from '../engine/money';
 
@@ -66,21 +66,20 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     setup({ taille: 4, richesse: 4, production: ['bois-mer'] }, []);
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     expect(get().pendingCascade).toBeNull();
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /ne trouve pas de camelot/.test(l))).toBe(true);
+    expect(get().journal).toEqual([entreeDeRefus(refusPersonneNePeutTenter({ skill: { id: 'ragot' } }))]);
     expect(get().vessel!.cargo).toHaveLength(1); // rien vendu
   });
 
-  it('port producteur, Ragot au plancher (skill 0) → l’échec du Ragot se dit, OU la recherche d’acheteur suit, jamais les deux', async () => {
+  it('port producteur, Ragot raté → aucune recherche d’acheteur ne suit : le lot reste à la cale, la rangée seule dit l’échec (MDG 15 l.366-372)', async () => {
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
     setSkill(hero, 'ragot', 0);
     setup({ taille: 4, richesse: 4, production: ['bois-mer'] }, [hero]);
+    imposerLesD100(99); // le Ragot rate ; une recherche d'acheteur enchaînée tirerait ensuite 1 et vendrait
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     await drain();
     expect(get().pendingCascade).toBeNull();
-    const lignes = get().journal.map((e) => texteDe(e));
-    const echecDuRagot = lignes.filter((l) => l === t('port.gossipFail', { label: findCargoById('bois-mer')!.label, relation: t('port.produces') }));
-    const rechercheDAcheteur = lignes.some((l) => /aucun marchand intéressé|trouve preneur|vendus/.test(l));
-    expect(echecDuRagot.length + Number(rechercheDAcheteur), JSON.stringify(lignes)).toBe(1);
+    expect(get().vessel!.cargo).toEqual([{ uid: 'lot-1', cargoId: 'bois-mer', enc: 40, basePriceGold: 10 }]);
+    expect(get().journal).toEqual([]);
   });
 
   it('port SANS relation au bien (gossip nul), acheteur GARANTI (Taille énorme → cible ≥ 100), groupe INCONSCIENT (aucun marchandeur) → vente conclue au prix d’offre', async () => {
@@ -97,14 +96,14 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     expect(get().journal.map((e) => texteDe(e)).some((l) => /Aucun marchandeur — prix d’offre pris tel quel/.test(l))).toBe(true);
   });
 
-  it('port SANS relation au bien, cible d’acheteur NULLE (Taille 0) → aucun marchand intéressé, cargaison intacte', async () => {
+  it('port SANS relation au bien, cible d’acheteur NULLE (Taille 0) → aucun marchand intéressé : cargaison intacte, la rangée seule le dit', async () => {
     setup({ taille: 0, richesse: 1, production: [] }, [tousLesHerosDeScenario(idsDeTest)[0]], 40);
     seedBattleRng(2);
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     await drain();
     expect(get().pendingCascade).toBeNull();
     expect(get().vessel!.cargo).toHaveLength(1);
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /aucun marchand intéressé/.test(l))).toBe(true);
+    expect(get().journal).toEqual([]);
   });
 
   it('1ʳᵉ recherche d’acheteur ratée (d100 > nombre visé), la 2ᵉ sur la moitié du lot au MÊME nombre visé trouve preneur (MDG 15 l.362)', async () => {

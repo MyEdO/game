@@ -124,6 +124,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   niveau: niveauAtteintSchema.optional(),
   ravitaillementEnPlus: z.literal(1).optional(),
   benediction: ref('spell').optional(),
+  dieu: ref('god').optional(),
   rest: reposDAubergeSchema.optional(),
   scene: ref(SCENES_DU_PROJET).optional(),
   tenant: tenantDeFactionSchema.optional(),
@@ -135,16 +136,16 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   refuserLAccesMuet(service, ctx, 'un établissement');
   if (service.bienDeHeros && service.tenant) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'un établissement réservé au bien d’un héros n’a pas de tenant d’auteur : la partie le donne au héros.' });
 }), (lire) => {
-  const cat = lire.catalogueLu('serviceDeLieu', 'spell');
+  const cat = lire.catalogueLu('serviceDeLieu', 'spell', 'god');
   return (service, ctx) => {
     const faute = fauteDuNiveau(service, cat());
     if (faute) ctx.addIssue({ code: 'custom', path: ['niveau'], message: faute });
     const enPlus = fauteDuRavitaillementEnPlus(service, cat());
     if (enPlus) ctx.addIssue({ code: 'custom', path: ['ravitaillementEnPlus'], message: enPlus });
     const benediction = fauteDeLaBenediction(service, cat());
-    if (benediction) ctx.addIssue({ code: 'custom', path: ['benediction'], message: benediction });
+    if (benediction) ctx.addIssue({ code: 'custom', path: [benediction.champ], message: benediction.message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, benediction: { label: "Bénédiction" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
@@ -160,15 +161,23 @@ export function fauteDuRavitaillementEnPlus(service: { kind: { id: string }; niv
     ? `ravitaillement en plus : la sorte « ${service.kind.id} » n’apporte aucun ravitaillement à ce niveau.` : null;
 }
 
-/** La faute de la Bénédiction d'un établissement : absente sur une sorte qui la lit (`litLaBenediction`), posée sur une
- *  autre, ou d'une autre famille que les Bénédictions (`beni`) ; `null` sans faute. Lustria 86 l.82 */
-export function fauteDeLaBenediction(service: { kind: { id: string }; benediction?: { id: string } }, cat: Catalogue): string | null {
+/** La faute de la Bénédiction d'un établissement ou de sa divinité, au champ qui la porte : l'une absente sur une sorte
+ *  qui la lit (`litLaBenediction`), posée sur une autre, une Bénédiction d'une autre famille que les Bénédictions (`beni`)
+ *  ou hors de celles de sa divinité (`gods.json › blessings`) ; `null` sans faute. Lustria 86 l.82 ; #6733 */
+export function fauteDeLaBenediction(
+  service: { kind: { id: string }; benediction?: { id: string }; dieu?: { id: string } },
+  cat: Catalogue,
+): { champ: 'benediction' | 'dieu'; message: string } | null {
   const lue = litLaBenediction(service.kind.id, cat);
-  if (lue && !service.benediction) return `Bénédiction : la sorte « ${service.kind.id} » en lit une, l’établissement la choisit.`;
-  if (!service.benediction) return null;
-  if (!lue) return `Bénédiction : la sorte « ${service.kind.id} » n’en lit aucune.`;
-  const famille = entreeDe('spells', service.benediction.id, cat)?.family;
-  return famille === 'beni' ? null : `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.`;
+  for (const champ of ['benediction', 'dieu'] as const) {
+    const nom = champ === 'benediction' ? 'Bénédiction' : 'divinité';
+    if (lue && !service[champ]) return { champ, message: `${nom} : la sorte « ${service.kind.id} » en lit une, l’établissement la choisit.` };
+    if (!lue && service[champ]) return { champ, message: `${nom} : la sorte « ${service.kind.id} » n’en lit aucune.` };
+  }
+  if (!service.benediction || !service.dieu) return null;
+  if (entreeDe('spells', service.benediction.id, cat)?.family !== 'beni') return { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.` };
+  return entreeDe('gods', service.dieu.id, cat)?.blessings.some((id) => id === service.benediction?.id)
+    ? null : { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction de « ${service.dieu.id} ».` };
 }
 
 const libelleDuPoiSchema = z.string();
