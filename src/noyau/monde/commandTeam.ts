@@ -128,7 +128,7 @@ export function valeurDuChefDeGuerre(
   if (ecart <= 0) return {};
   const nue = rollLine(spec.combat ? { ...spec, combat: spec.combat } : { actor: spec.actor, test: spec.test, difficulty: spec.difficulty }, cat);
   const valeur = nue.base + nue.mods.reduce((s, m) => s + m.value, 0);
-  return { valeur: valeur + ecart, dansLaValeur: [{ label: porte.talent.label, value: ecart, famille: 'jet' }] };
+  return { valeur: valeur + ecart, dansLaValeur: [{ label: porte.talent.label, value: ecart, famille: 'jet', ref: { category: 'talents', id: porte.talent.id } }] };
 }
 
 /** Substitution « Commandant d'équipe » (AA) en `ModLine` pour `attackEnv` : le `base` du jet est le score
