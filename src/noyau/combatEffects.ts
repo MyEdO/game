@@ -132,7 +132,7 @@ import { refusDOuvrirLaCarte } from './travelFlow';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
 import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
-import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
+import { traumaAvecConvalescence, poserLesSequelles, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
@@ -238,7 +238,7 @@ import {
 import { appliquerAuNavire, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
-import { humanizeFlowSentence } from './codex/humanize';
+import { humanizeFlowSentence, humanizeRefus } from './codex/humanize';
 import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentEffects';
@@ -353,7 +353,7 @@ export function entityPickables(
     flowEffects(a.flow).forEach((e, i) => {
       if (flags[cleFeuilleRamassee(ent.id, a.id, i)]) return; // déjà pris, un objet à la fois
       if (e.type === 'giveTrapping') out.push({ key: `${a.id}:eff:${i}`, label: giveTrappingLabel(e, objetDe, cat) });
-      else if (estFeuilleDArgent(e)) out.push({ key: `${a.id}:eff:${i}`, label: 'Argent' });
+      else if (estFeuilleDArgent(e)) out.push({ key: `${a.id}:eff:${i}`, label: t('ecran.argent') });
     });
   return out;
 }
@@ -2098,7 +2098,7 @@ function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect
   const cat = catalogueDu(s);
   const spell = entreeDe('spells', e.sort.id, cat);
   if (!spell) return { refus: t('eff.sortAbsent', { id: e.sort.id }) };
-  if (!peutTenter(caster, {}, cat)) return { refus: refusNePeutTenter(caster, { action: spell.label }, cat) };
+  if (!peutTenter(caster, {}, cat)) return { refus: humanizeRefus(refusNePeutTenter(caster, { action: dataLabel(spell.label) }), cat) };
   return { caster, spell, target };
 }
 
@@ -2124,7 +2124,7 @@ function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract
     eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true,
     etendu: true,
   }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty }, cat);
-  if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }, cat) };
+  if (!groupe) return { refus: humanizeRefus(refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }), cat) };
   if (!decisionDe(groupe.acteur).joue) return { refus: t('eff.testEtenduFerme', { label: e.label }) };
   return { propose: groupe.propose, candidats: groupe.candidats.filter((c) => decisionDe(garanti(porteurParId(s, c.id), c.id, 'candidat du Test étendu')).joue) };
 }
@@ -2158,7 +2158,7 @@ function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<
   const npc = ficheDuPnjDeScene(s, e.entityId.id);
   if (!npc) return { refus: t('eff.medecinSansPnj', { id: e.entityId.id || '(aucun)' }) };
   const cat = catalogueDu(s);
-  if (!peutTenter(npc, {}, cat)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }, cat) };
+  if (!peutTenter(npc, {}, cat)) return { refus: humanizeRefus(refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }), cat) };
   if (!possesses(npc, { id: HEAL_SKILL }, cat)) return { refus: t('eff.medecinSansCompetenceDeSoin', { name: nomDe(npc) }) };
   const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act, cat))
     .map(({ act, montant }) => ({ act, ...(montant ? { montant: prixHorsChoix(s, { montant, payeur: e.portee ?? 'groupe' }).montant } : {}) }));
@@ -2477,10 +2477,15 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'restoreFortune' }),
     refusDOuverture: sansRefus,
     apply: (_e, env) => {
-      // Début de session (LDB 17 l.41) : Chance regagnée jusqu'au maximum = Destin actuel.
-      const { catalogue } = env.get();
-      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => restoreFortune([h], catalogue)[0]));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.fortuneRestauree')));
+      // LDB 17 l.41
+      const { catalogue, party } = env.get();
+      const source = { libelle: libelleEffet('restoreFortune') };
+      const faits = party.flatMap((h) => {
+        const { fait } = restoreFortune(h, catalogue);
+        return fait ? [entreeDeFait(h, fait, source)] : [];
+      });
+      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => restoreFortune(h, catalogue).heros));
+      env.get().ecrireAuJournal(faits);
     },
   },
   grantFavor: {
@@ -2725,13 +2730,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const traumas = e.kind === 'amputation'
         ? permanentAmputations([ampSequel], e.location, undefined, cat)
         : [traumaAvecConvalescence(dechirureFractureFicheId(e.kind, e.severity ?? 'mineur', e.location), { be, d10: d10(battleRng()) }, e.location, cat)];
-      const labels = traumas.map((tr) => tr.label);
-      const who = env.mutateHero(whoId, (h) => ({ ...h, traumas: avecSequelles(h.traumas, structuredClone(traumas)), criticalWounds: (h.criticalWounds ?? 0) + 1 }));
+      let faits: Applique = [];
+      const who = env.mutateHero(whoId, (h) => {
+        const blesse = { ...h, criticalWounds: (h.criticalWounds ?? 0) + 1 };
+        faits = poserLesSequelles(blesse, structuredClone(traumas));
+        return blesse;
+      });
       if (who) {
-        const line = ligneDeTexte(t('eff.critiqueSubi', { name: nomDe(who), kind: e.kind, location: e.location }));
-        env.get().ecrireAuJournal(line);
+        faits.forEach((f) => env.get().ecrireAuJournal(f));
         // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
-        env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique', { kind: e.kind }), lines: [line, ...labels.map((label) => ligneDeTexte(label))], subjectId: whoId });
+        env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique'), lines: faits, subjectId: whoId });
       }
     },
   },
@@ -2842,15 +2850,15 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'mealParty' }),
     refusDOuverture: sansRefus,
     apply: (_e, env) => {
-      // Repas (#T2) : tout le groupe est nourri pour la journée sans consommer de ration —
-      // compteurs/malus de Faim remis à zéro (LDB 18 l.337-343 ; prix éventuel porté par le choix).
+      // LDB 18 l.337-343
+      const faim: Applique = [];
       env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => {
         if (h.dead) return h;
         const nourri = { ...h };
-        feedFromMeal(nourri);
+        faim.push(...feedFromMeal(nourri));
         return nourri;
       }));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.repas')));
+      env.get().ecrireAuJournal([ligneDeTexte(t('eff.repas')), ...faim]);
     },
   },
   interlude: {

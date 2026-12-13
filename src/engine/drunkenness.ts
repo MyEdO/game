@@ -5,6 +5,7 @@ import { findTableEntry } from './tables';
 import type { GameOp } from './ops';
 import {
   addClockCondition,
+  faitsDesPoses,
   removeActiveEffects,
 } from './conditions';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
@@ -94,10 +95,10 @@ export function soberUpDissipate(c: Combatant, drDissipation: number, cat: Catal
   return { log: [t('drunk.soberUp', { name: nomDe(c), h: dissipH })] };
 }
 
-/** 2ᵉ Test du dessoûlage (l.485) : le DR fixe la gueule de bois, posée ici : Exténué à durée d'horloge
- *  (`addClockCondition`, purgée à l'entretien) pendant 5 − DR h. `now` = minute `gameTime`. Mute `c`. */
-export function soberUpHangover(c: Combatant, now: number, drHangover: number, cat: Catalogue = catalogueDuProcessus()): { log: string[] } {
+/** 2ᵉ Test du dessoûlage : la gueule de bois que fixe le DR `drHangover`, posée à durée d'horloge (`addClockCondition`)
+ *  dès `now` (minute `gameTime`) ; rend son fait. Mute `c`. LDB 09 l.485 */
+export function soberUpHangover(c: Combatant, now: number, drHangover: number, cat: Catalogue = catalogueDuProcessus()): Applique {
   const hangoverH = Math.max(1, 5 - drHangover);
-  addClockCondition(c, 'extenue', 1, now + hangoverH * 60, cat);
-  return { log: [t('drunk.hangover', { name: nomDe(c), h: hangoverH })] };
+  return faitsDesPoses(c, ['extenue'], () => addClockCondition(c, 'extenue', 1, now + hangoverH * 60, cat))
+    .map((f) => entreeDeFait(c, { ...f, duree: { minutes: hangoverH * 60 } }, { libelle: t('step.gueuleDeBois') }));
 }

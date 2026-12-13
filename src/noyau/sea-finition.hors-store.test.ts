@@ -19,9 +19,12 @@ import { partyMoneyTotal, creditBourse, debitBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import type { WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeStep } from './pendings';
 import { texteDe } from '../engine/journal.testkit';
+import { humanizeRefus } from './codex/humanize';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
@@ -149,14 +152,25 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
     expect(bande.participants!.find((r) => r.id === marin.id)?.difficulty, 'qui a forcé teste en Complexe').toBe('complexe');
   });
 
+  it('la bande d’Épuisement à deux rangées, l’une ratée : exactement le fait de +1 Exténué de qui l’a ratée (MDG 13 l.111)', () => {
+    const [rate, tient] = get().party;
+    const rangee = (h: Combatant, reussi: boolean) => ({ difficulty: 'complexe' as const, teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 40, target: 40,
+      result: reussi ? { roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true) } : { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) } });
+    set({ pendingCascade: cascadeDeTest([{ id: 'bande-ep', kind: 'mer-epuisement', label: fixtureText('Épuisement'), aggregate: 'none', participants: [rangee(rate!, false), rangee(tient!, true)] }]) });
+    const avant = get().journal.length;
+    get().jetValider('cascade');
+    expect(get().pendingCascade).toBeNull();
+    expect(get().journal.slice(avant).filter((e) => e.sorte === 'fait')).toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: rate!.id, id: 'extenue', valeur: 1 } }]);
+  });
+
   it('personne qui puisse tenter la Voile (LDB 09 l.30) : refus NOMMÉ au recap, aucune étape forcée, aucun impliqué donc aucun Épuisement', async () => {
     seedBattleRng(1);
     // Aucun prétiré n'a d'Augmentation en Voile : le rythme demandé ne peut pas être tenté.
     expect(get().party.some((h) => h.skills.some((sk) => sk.id === 'voile' && (sk.advances ?? 0) > 0))).toBe(false);
     get().partirEnVoyage('r1', 'mer', { seaPace: 1, cadence: 'jourParJour' });
     const kinds = await runOneSeaDay();
-    const day = get().travelPlan!.log!.slice(-1)[0]!.lines.map((l) => texteDe(l.entree)).join('\n');
-    expect(day).toContain('Forcer le rythme : Personne dans le groupe ne peut tenter le Test de Voile (Cogue). Le navire garde son allure.');
+    const refus = get().travelPlan!.log!.slice(-1)[0]!.lines.flatMap((l) => (l.entree.sorte === 'refus' ? [l.entree.raison] : []));
+    expect(refus.map((r) => humanizeRefus(r))).toEqual(['Personne dans le groupe ne peut tenter le Test de Voile (Cogue).']);
     expect(kinds).not.toContain('mer-forcer-le-rythme');
     expect(kinds).not.toContain('mer-epuisement');
   });
@@ -381,7 +395,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     acheterAuMarche(get, 'port', 'pos-mule', offer.cargoId, Math.min(10, offer.enc));
     expect(get().vessel!.cargo ?? []).toEqual([]);
     expect(partyMoneyTotal(get).gold).toBe(before);
-    expect(get().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('port.horsDuNavire'));
+    expect(get().refus?.texte).toBe(t('port.horsDuNavire'));
   });
 
   it('le bradage de cargaison au port : deux lots du même bien, seul le lot désigné quitte la cale, à SON prix', () => {

@@ -51,7 +51,7 @@ describe('les villes de Chroniques et leurs établissements', () => {
     const save = sauver(o, DATE);
     const ontMange = new Set<string>();
     for (const c of save.data.compagnies.filter((x) => x.pilotage && taverneDe(save.data, x.id))) {
-      for (const { heros } of c.reserve) if (rationsDuSac(heros)(1) !== null) ontMange.add(heros.id);
+      for (const { heros } of c.reserve) if (rationsDuSac(heros)(1, []) !== null) ontMange.add(heros.id);
     }
     const lue = lireSave(exporterLaSauvegarde(save), null);
     if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);

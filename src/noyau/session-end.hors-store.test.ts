@@ -14,7 +14,6 @@ import { libelleDeLaFermeture } from './libelles';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { resolveMax } from '../engine/talentEffects';
 import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDuGroupe, AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 
@@ -23,8 +22,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Le scénario termine la séance : l'Effet `sessionEnd`. */
 const finDeSeanceDuScenario = (): void => { applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]); };
-/** Le dernier texte du journal. */
-const dernierTexte = (): string | undefined => banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0];
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const dernierTexte = (): string | undefined => banc.getState().refus?.texte;
 /** Solo, le MJ au siège 0. */
 const SOLO_AVEC_MJ: NetState = { ...initialNet(), gmSeat: 0 };
 

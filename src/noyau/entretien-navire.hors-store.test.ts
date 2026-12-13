@@ -361,7 +361,9 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     entretien(get);
     choisir(get, 'usure');
     set({ vessel: { ...get().vessel!, escale: lieuDeTest('B') } });
+    const avant = get().journal.length;
     tester(get, 1);
+    expect(get().journal.slice(avant).filter((e) => e.sorte === 'refus'), 'l’escale quittée dit son refus typé (#6719)').toEqual([{ sorte: 'refus', raison: { motif: 'pasAQuai' } }]);
     expect(stock(get, PIECES)).toBe(35);
     expect(get().vessel!.usure).toBe(4);
     expect(get().pendingSeaActivities).toBeNull();
@@ -379,8 +381,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     get().fenetreValider('activitesEnMer');
     expect.soft(get().pendingCascade).toBe(cascade);
     expect.soft(get().pendingSeaActivities).toBe(pending);
-    const journal = get().journal;
-    expect.soft(texteDe(journal[journal.length - 1]) ?? '').toMatch(/L’action est engagée/);
+    expect.soft(get().refus?.texte ?? '').toMatch(/L’action est engagée/);
 
     get().fenetreChoisir('activitesEnMer', 'activite', null, pid);
     expect(get().pendingSeaActivities?.picks[pid]).toEqual({ activityId: ACTIVITE });

@@ -55,7 +55,7 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e
 const cat = sous();
 const auCrb = (regles: NonNullable<LivreDeTest['regles']> = {}): Catalogue => sous(regles, '5e');
 const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat };
-import { faitsDe, type Applique } from './faits';
+import { entreeDeFait, faitsDe, type Applique } from './faits';
 import { campOf } from './relations';
 
 function hero(p: Partial<Combatant> = {}): Combatant {
@@ -331,15 +331,15 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     expect(faitsDe(a)).toEqual([]);
   });
 
-  it('l’acte `munition-logee` : un Test de Guérison réussi retire 1 munition quel que soit le DR, un échec aucune (LDB 62 l.250)', () => {
+  it('l’acte `munition-logee` : un Test de Guérison réussi retire 1 munition quel que soit le DR et dit EXACTEMENT le pion retiré, un échec ne retire ni ne dit rien (LDB 62 l.250)', () => {
     const munition = retraitParSoins('munition-logee', cat)!;
     const G = { test: 'guerison', bandages: false } as const;
     expect([0, 1, 3].map((dr) => pionsRetiresParSoins(munition, dr, 9, true, G, cat))).toEqual([1, 1, 1]);
     expect(pionsRetiresParSoins(munition, 3, 9, false, G, cat)).toBe(0);
     const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 2 }] });
-    resolveSoinDEtat(t, 'munition-logee', 3, true, G, cat, 3);
+    expect(resolveSoinDEtat(t, 'munition-logee', 3, true, G, cat, 3)).toEqual([entreeDeFait(t, { genre: 'etat', cible: 't', camp: campOf(t), id: 'munition-logee', valeur: -1 })]);
     expect(stacks(t, 'munition-logee', cat)).toBe(1);
-    resolveSoinDEtat(t, 'munition-logee', 0, false, G, cat, 3);
+    expect(resolveSoinDEtat(t, 'munition-logee', 0, false, G, cat, 3)).toEqual([]);
     expect(stacks(t, 'munition-logee', cat)).toBe(1);
   });
 });

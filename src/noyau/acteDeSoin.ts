@@ -43,6 +43,7 @@ import { surgeryTraumas, recoverableTraumas } from '../engine/trauma';
 import type { Money } from '../engine/money';
 import { t } from '../i18n';
 import { refusDuMontant } from './bourseFlow';
+import { refusDit } from './codex/humanize';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import type { Jeu } from './etat';
 import type { PendingHeal, PendingSurgery } from './pendings';
@@ -280,7 +281,7 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
       ? m.npc.soinAnimal == null ? t('heal.raisonSansSoinAuxAnimaux') : null
       : refusDuTestDeSoin(null, act, { test: 'guerison', bandages: false }, patient, catalogueDu(s));
     if (refus) return refus;
-    return offer.montant ? refusDuMontant(s, offer.montant, m.npc.portee) : null;
+    return offer.montant ? refusDit(refusDuMontant(s, offer.montant, m.npc.portee)) : null;
   }
   const fournitures = refusDesFournitures(act, patient, s.party, catalogueDu(s));
   if (fournitures) return fournitures;

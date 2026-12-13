@@ -45,9 +45,8 @@ import { possessionLabel, type Possession } from '../engine/possession';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
 import { detruireLaPossession } from './possessionsFlow';
-import { entreeDeBetePerdue } from './incidentsDeBetes';
-import { fromBrass, toBrass } from '../engine/money';
-import { creditBourse, mouvementDeLaBourseDuGroupe, payerEnObjets, porteursDeLaCotisation } from './bourseFlow';
+import { fromBrass } from '../engine/money';
+import { creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets } from './bourseFlow';
 import { alterLeMarche } from './portFlow';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
@@ -199,9 +198,10 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     refus: (s) => (beteEnFuite(s) ? null : t('eff.montureSansFuite')),
     jouer: (get, set) => {
       const bete = garanti(beteEnFuite(get()), 'monturePerdue', 'bête en fuite');
-      detruireLaPossession(set, bete.uid);
+      const cible = rangeeQuiLaCause(get(), 'monturePerdue');
+      const applique = detruireLaPossession(get, set, bete.uid, { libelle: refLabel(cible.category, { id: cible.id }, undefined, catalogueDu(get())) });
       sansLaBeteEnFuite(get, set, 'monturePerdue');
-      return [entreeDeBetePerdue(rangeeQuiLaCause(get(), 'monturePerdue'), bete, 'perdue')];
+      return applique;
     },
   },
   testDExposition: {
@@ -273,11 +273,8 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (!estOpDeLaBourseDuGroupe(o)) return [];
   const portee = o.groupe === 'compagnie' ? o.groupe : undefined;
   const montant = Math.round(resolveFormula(o.montant.brass, ref, ctx.rng));
-  const porteurs = porteursDeLaCotisation(get(), portee);
   const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, portee);
-  return porteurs.flatMap((heros) => Object.prototype.hasOwnProperty.call(allocation, heros.id)
-    ? [entreeDeFait(heros, faitDArgent(heros, Math.sign(montant) * toBrass(allocation[heros.id])), sourceDuLot({ label: ctx.label }))]
-    : []);
+  return faitsDuMouvement(get(), allocation, montant < 0 ? -1 : 1, sourceDuLot({ label: ctx.label }));
 }
 
 /** L'op `o` sur l'Entreprise du héros `heroId` (`entrepriseDuHeros`) : sa dette (intérêt majoré ou multiplié, Faveur due à
@@ -530,7 +527,7 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
       return [];
     }
     case 'ravitaillementEnPlus': return ravitaillementEnPlus(get, set, o);
-    case 'sinistreDesCoques': return lignesOuDe(set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des));
+    case 'sinistreDesCoques': return lignesOuDe(set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des, sourceDuLot({ label: ctx.label })));
     case 'annoncerLaRuine': return poserAuLieu(get, set, 'ruinesAnnoncees');
     case 'bloquerLePort': return poserAuLieu(get, set, 'blocus');
     case 'jungleQuiAvance': return jungleQuiAvance(get, set, o.deforestations);

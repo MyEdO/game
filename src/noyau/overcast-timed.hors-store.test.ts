@@ -20,6 +20,8 @@ import { t } from '../i18n';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { faitsDe } from '../engine/faits';
+import { campOf } from '../engine/relations';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,7 +46,7 @@ describe('États à durée (ConditionInstance.roundsLeft)', () => {
     expect(hasCondition(c, 'sonne')).toBe(true);
     const log = endOfRound(c, makeRNG(1), idsDeTest).journal;
     expect(hasCondition(c, 'sonne')).toBe(false);
-    expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/Sonné \(sort\) se dissipe/);
+    expect(faitsDe(log), 'l’État échu sort tout entier, dit par son fait').toContainEqual({ genre: 'etat', cible: c.id, camp: campOf(c), id: 'sonne', valeur: -1, tous: true });
   });
 
   it('un ajout NON temporisé efface la durée (on n\'écourte jamais un État normal)', () => {
@@ -137,7 +139,7 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     banc.setState({ party: [wiz] as Combatant[], pendingCast: { casterId: wiz.id, targetId: wiz.id, spellId: 'armure-aethyrique', missile: false, result: null } });
     banc.getState().jetRegler('incantation', 'surincantationDuree', 1);
     expect(banc.getState().pendingCast!.overcast).toBeUndefined();
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('jet.ferme.jetNonLance'));
+    expect(banc.getState().refus?.texte).toBe(t('jet.ferme.jetNonLance'));
   });
 
   it('les pas de Surincantation respectent le budget (+2 DR par allocation, au-delà du NI)', () => {

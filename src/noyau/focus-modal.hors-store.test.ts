@@ -13,7 +13,6 @@ import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { ligneDeTexte } from '../engine/journal';
 import { buildAiInput } from './combatFlow';
 
 /** Sort d'Arcane de la fixture, à NI 7. */
@@ -135,7 +134,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     const profane = combattantDeTest({ id: 'profane', label: 'Profane', kind: 'heros', characteristics: { 'force-mentale': 40 } });
     banc.setState({ party: [profane], journal: [] });
     banc.getState().focaliserLeSort(profane.id, SORT);
-    expect(banc.getState().journal).toEqual([ligneDeTexte(t('agate.noFocusSkill', { name: nomDe(profane) }))]);
+    expect([banc.getState().journal, banc.getState().refus?.texte]).toEqual([[], t('agate.noFocusSkill', { name: nomDe(profane) })]);
     expect(banc.getState().pendingCascade ?? null).toBeNull();
   });
 

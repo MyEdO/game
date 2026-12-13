@@ -24,7 +24,6 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, s, loc), convalescence, loc);
 import { resetRule } from '../engine/policy';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 function hero(p: Partial<Combatant>): Combatant {
@@ -569,8 +568,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.setState({ mode: 'exploration', battle: null, party: [doc, patient], pendingHeal: null, pendingSurgery: null, medic: null });
     banc.getState().ouvrirLeMedecin('p');
     expect(banc.getState().medic, 'aucun acte ne s’offre : l’infirmerie ne s’ouvre pas').toBeNull();
-    const journal = banc.getState().journal;
-    expect(texteDe(journal[journal.length - 1]), 'le refus dit l’Aide Médicale requise').toBe(t('medic.aidRequired'));
+    expect(banc.getState().refus?.texte, 'le refus dit l’Aide Médicale requise').toBe(t('medic.aidRequired'));
   });
 
   it('acte ammo hors combat : proposé seulement si munition logée, retire au succès (LDB 62 l.250, #494)', () => {

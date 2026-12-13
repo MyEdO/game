@@ -76,8 +76,8 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, re
 import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import { entreeDeFait, type Applique } from '../engine/faits';
-import { formatMoney, type Money } from '../engine/money';
-import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
+import type { Money } from '../engine/money';
+import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
@@ -93,6 +93,7 @@ import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef,
 import { rollSansPilote, monoStep, displayStep, surfaceOf, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
+import { detruireLaPossession } from './possessionsFlow';
 import { effectifDeLaCompagnie, membresDebout, positionDuGroupe } from './compagnies';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
@@ -120,11 +121,13 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import {
   entreeDeDonnee,
+  entreeDeRefus,
   ligneDeTexte,
   type EntreeDuJournal,
   campDuJet,
 } from '../engine/journal';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { humanizeRefus } from './codex/humanize';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -481,7 +484,7 @@ export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
   const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts);
   if (!devis.coqueFluviale && devis.kmh <= 0) return t(marcheursDe(s, voyageurs).length ? 'wm.refusSurcharge' : 'tour.refus.sansMembreDebout');
   if (devis.passage && !devis.passage.offre) return t('tf.refusSansTarif');
-  if (devis.passage?.cost && !devis.passage.abordable) return t('bourse.montantRefuse', { cost: formatMoney(devis.passage.cost) });
+  if (devis.passage?.cost && !devis.passage.abordable) return humanizeRefus({ motif: 'bourseInsuffisante', cout: devis.passage.cost });
   return null;
 }
 
@@ -516,7 +519,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   // Lustria 87 l.75
   if (s.blocus[from.id]) return t('tf.refusBlocus');
   const { vessel } = s;
-  if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return t('port.pasAQuai');
+  if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return humanizeRefus({ motif: 'pasAQuai' }, catalogueDu(s));
   return refusDuDepartEnMer(() => s);
 }
 
@@ -600,11 +603,12 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       const { classeId } = devis.passage!;
       const cost = garanti(devis.passage!.cost, routeId, 'prix du passage');
       // Dépense de GROUPE (LDB 51 l.178) : passage sans bénéficiaire unique → cotisation gloutonne des bourses.
-      if (!payFromGroup(get, set, cost, { motif: 'passage' })) {
-        log(get, set, [ligneDeTexte(t('bourse.montantRefuse', { cost: formatMoney(cost) }))]);
+      const debits = payFromGroup(get, set, cost, { motif: 'passage' });
+      if (!debits) {
+        log(get, set, [entreeDeRefus({ motif: 'bourseInsuffisante', cout: cost })]);
         return;
       }
-      log(get, set, [ligneDeTexte(t('tf.passagePaye', { cost: formatMoney(cost), mode: modeLabel }))]);
+      log(get, set, faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
       billet = offre.suite.length ? { routeId, vehicule: mode, classeId, routesRestantes: offre.suite } : null;
     }
   }
@@ -711,7 +715,7 @@ function runTravelDays(get: Get, set: Set): void {
     const kmh = vitesseSurLaRoute(worldMap, route, party, get().possessions, plan.mode, plan.vehicleLame ? undefined : plan.allure, get().catalogue);
     if (kmh <= 0) {
       set({ travelPlan: { ...plan, interrupted: true } });
-      log(get, set, [ligneDeTexte(t('tf.surcharge'))]);
+      log(get, set, [entreeDeRefus({ motif: 'surcharge' })]);
       finishRecap(get, set, recap, 'stalled');
       return;
     }
@@ -1054,7 +1058,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
       const h = get().party.find((x) => x.id === id);
       if (!h) continue;
       const r = forcedMarchTest(h, battleRng(), get().catalogue);
-      if (r) { log(get, set, [r.entree]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: [ligneDeTexte(r.gained ? t('tf.fragmentExtenue', { n: r.gained }) : t('tf.tientLAllure'))], tone: r.gained ? 'echec' : 'reussite' }); }
+      if (r) { log(get, set, [r.entree, ...r.applique]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: r.applique, tone: r.applique.length ? 'echec' : 'reussite' }); }
     }
     set({ party: [...get().party] });
   };
@@ -1118,7 +1122,6 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
   const outcomes = resolveMountedDay(partyMounts(get().party, get().possessions, get().catalogue), hoursToday, allure, battleRng(), priorHours, get().catalogue);
   const lines: EntreeDuJournal[] = [];
   const injuries = new Map<string, MountInjury>();
-  const abandoned = new Set<string>();
   const chutes: { hero: Combatant; metres: number }[] = [];
   for (const o of outcomes) {
     lines.push(...o.lines.map((l) => ligneDeTexte(l)));
@@ -1142,18 +1145,11 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
     // Bête morte (poussée jusqu'à la mort, l.146) ou Patte brisée (« peu d'espoir qu'elle y survive »,
     // l.163) : marquée `destroyed` — abandonnée sur la route.
     const injury = injuries.get(o.mount.possession.uid) ?? o.mount.possession.mountInjury;
-    if (o.dead || injury === 'patte-brisee') {
-      abandoned.add(o.mount.possession.uid);
-      lines.push(ligneDeTexte(t('tf.montureAbandonnee', { name: nomDe(o.mount.hero), mount: possessionLabel(o.mount.possession, get().catalogue) })));
-    }
+    if (o.dead || injury === 'patte-brisee') lines.push(...detruireLaPossession(get, set, o.mount.possession.uid, { libelle: t('tf.abandonSurLaRoute') }));
   }
-  if (injuries.size || abandoned.size) {
+  if (injuries.size) {
     set({
-      possessions: get().possessions.map((p) => {
-        if (abandoned.has(p.uid)) return { ...p, destroyed: true };
-        if (p.nature === 'bete' && injuries.has(p.uid)) return { ...p, mountInjury: injuries.get(p.uid) };
-        return p;
-      }),
+      possessions: get().possessions.map((p) => (p.nature === 'bete' && !p.destroyed && injuries.has(p.uid) ? { ...p, mountInjury: injuries.get(p.uid) } : p)),
     });
   }
   log(get, set, lines);

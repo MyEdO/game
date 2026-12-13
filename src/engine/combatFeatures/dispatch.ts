@@ -3,7 +3,7 @@
  * (niveau = `times` du talent) et expose des helpers typés consommés par combat.ts / combatFlow /
  * rollFlowSpecs / store. Aucune mutation. Même patron que `engine/qualities/dispatch.ts`.
  */
-import type { Combatant, RangeBandId, ReverseQuery, Weapon } from '../types';
+import type { Combatant, EffectSource, RangeBandId, ReverseQuery, Weapon } from '../types';
 import { isShieldItem } from '../items';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -236,9 +236,10 @@ export function contresEpuisees(c: Combatant, contre: ContreSurDefense): number 
   return contre.plafond != null && portees >= contre.plafond ? portees : null;
 }
 
-/** Renversement (LDB 10) : vole TOUS les Avantages adverses au lieu de +1 sur un opposé gagné. */
-export function hasStealAdvantage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.stealAdvantage);
+/** L'entité qui fait voler à `c` TOUS les Avantages adverses au lieu de +1 sur un opposé gagné, `undefined` sans elle.
+ *  LDB 10 (Renversement) */
+export function sourceDuVolDeTousLesAvantages(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
+  return featuresOf(c, cat).find(({ def }) => def.stealAdvantage)?.ctx.source;
 }
 
 /** Frappe blessante — variante « Nouveaux talents et talents mis à jour » (AA 13 l.57) : porte-t-il la
@@ -259,10 +260,10 @@ export function outnumberCountBonus(c: Combatant, camp: NonNullable<CombatFeatur
   return levelSum(c, (d) => !!d.outnumberCount?.includes(camp), cat);
 }
 
-/** Renversement — variante « Avantage de groupe » (AA 13 l.92-98) : prend 1 Avantage dans la réserve adverse
- *  (au lieu de tout l'Avantage individuel via `stealAdvantage`, lecture LDB). */
-export function stealsOneAdvantage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.stealOne);
+/** L'entité qui fait prendre à `c` 1 Avantage dans la réserve adverse (variante « Avantage de groupe » du Renversement),
+ *  `undefined` sans elle. AA 13 l.92-98 */
+export function sourceDuVolDUnAvantage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
+  return featuresOf(c, cat).find(({ def }) => def.stealOne)?.ctx.source;
 }
 
 

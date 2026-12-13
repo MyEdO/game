@@ -113,7 +113,7 @@ describe('interagirAvecLEntite sur un meuble à places — bascule s’asseoir /
     poser({ x: ABORD_NORD.x + 1, y: ABORD_NORD.y });
     banc.getState().interagirAvecLEntite(PROP);
     expect(poseDuMeneur()).toBeNull();
-    expect(dernierJournal()).toContain('Vous devez rejoindre la place');
+    expect(banc.getState().refus?.texte).toContain('Vous devez rejoindre la place');
   });
 
   it('toutes les places prises → refus explicite, aucune écriture', () => {
@@ -122,7 +122,7 @@ describe('interagirAvecLEntite sur un meuble à places — bascule s’asseoir /
     const avant = banc.getState().scene!;
     banc.getState().interagirAvecLEntite(PROP);
     expect(poseDuMeneur()).toBeNull();
-    expect(dernierJournal()).toContain('Toutes les places sont occupées');
+    expect(banc.getState().refus?.texte).toContain('Toutes les places sont occupées');
     expect(banc.getState().scene).toBe(avant); // aucune écriture de scène
   });
 
@@ -194,7 +194,7 @@ describe('meuble à places ET fouillable — les deux affordances restent atteig
     expect(journalEntier(), 'le journal NOMME le geste joué').toContain('Fouiller…');
     // …et une fois épuisée, le meuble dit la seule chose qui reste vraie.
     banc.getState().interagirAvecLEntite(PROP);
-    expect(dernierJournal()).toContain('Toutes les places sont occupées');
+    expect(banc.getState().refus?.texte).toContain('Toutes les places sont occupées');
   });
 
   it('un meuble à places SANS fouille ne journalise jamais la fouille', () => {

@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import type { Sexe } from '../grammaire/valeurs';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from './catalogueDeTest.testkit';
-import { careerLabelFor, displayLabelForSex, entryKey } from './libelles';
+import { dataLabel } from '../dataLabel';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { rangeesNommees } from './effectTables';
+import { careerLabelFor, displayLabelForSex, entryKey, refLabel } from './libelles';
 
 const CAT_VIDE = catalogueDeTest({});
 
@@ -38,5 +41,14 @@ describe('libellés de carrière', () => {
     expect(displayLabelForSex('F', 'Sergent', 'Sergente')).toBe('Sergente');
     expect(displayLabelForSex('M', 'Sergent', 'Sergente')).toBe('Sergent');
     expect(displayLabelForSex('F', 'Artiste', undefined)).toBe('Artiste');
+  });
+});
+
+describe('libellé d’une rangée nommée de table d’effets', () => {
+  it('refLabel rend le libellé de chaque rangée nommée qui en porte un, jamais son id', () => {
+    const cat = catalogueDuProcessus();
+    const nommees = rangeesNommees(cat).flatMap(({ rangee }) => (typeof rangee.label === 'string' ? [rangee] : []));
+    expect(nommees.length, 'aucune rangée nommée à libellé : l’invariant ne mesure rien').toBeGreaterThan(0);
+    for (const rangee of nommees) expect(refLabel('effectTableRows', { id: rangee.id }, undefined, cat)).toBe(dataLabel(rangee.label));
   });
 });

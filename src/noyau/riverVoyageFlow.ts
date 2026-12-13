@@ -90,7 +90,7 @@ import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import type { Jeu } from './etat';
 import { nomDe } from '../engine/nom';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeRefus, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 
 /** SPÉCIALISATIONS de Métier lues par la réparation de bateau (l.107-117) — ids STABLES de
@@ -374,7 +374,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
       stake: stakeRef('voyage', 'fleuve-reparation-greement', { values: { malusDeDerive: driftNavPenalty(catalogue), malusHorsDeControle: horsDeControleDe(catalogue).navPenalty } }, catalogue),
     }, catalogue);
     if (reparation) steps.push(reparation);
-    else { logs.push(ligneDeTexte(t('fleuve.greementSansReparateur'))); patchDay(get, set, { sansReparateur: true }); }
+    else { logs.push(entreeDeRefus(refusPersonneNePeutTenter({ action: t('step.riverRepair') }))); patchDay(get, set, { sansReparateur: true }); }
   }
 
   // MSRC 07 l.13/15/38/41
@@ -386,8 +386,8 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   });
   if (navigation) steps.push(navigation);
   else {
-    // Personne ne peut tenter la Navigation : ÉCHEC sans jet, conséquence de l'échec (LDB 09 l.30 ; #2588 Q1).
-    logs.push(ligneDeTexte(refusPersonneNePeutTenter({ skill: competence })), ligneDeTexte(t('fleuve.sansBarreur')));
+    // LDB 09 l.30 ; #2588 Q1
+    logs.push(entreeDeRefus(refusPersonneNePeutTenter({ skill: competence })), ligneDeTexte(t('fleuve.sansBarreur')));
     patchDay(get, set, { forceDrift: !riverControlKept(ECHEC_SANS_JET.success, ECHEC_SANS_JET.sl, 0), sansBarreur: true });
   }
 
@@ -665,7 +665,7 @@ function holeBoat(get: Get, set: Set, plan: TravelPlan, tell: (l: EntreeDuJourna
       tell([ligneDeTexte(t('fleuve.coqueTient', { n: healed }))]);
       return [];
     }
-  } else tell([ligneDeTexte(t('fleuve.sansCalfat'))]);
+  } else tell([entreeDeRefus(refusPersonneNePeutTenter({ action: t('step.fleuveReparationDeBreche') }))]);
   // MSRC 7 l.103
   sinkBoat(get, set, tell, t('fleuve.naufrageParVoieDEau'));
   return [];

@@ -12,9 +12,9 @@ import { avecLeMontant, fromBrass, toBrass } from '../engine/money';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
 import { refusDuMontant } from './bourseFlow';
+import { humanizeRefus } from './codex/humanize';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { runFlow } from './combatEffects';
 import { runCombatFlow } from './combat/triggeredTest';
@@ -109,7 +109,8 @@ describe('le `prix` d’un choix de flow (MyEdO/game#5468)', () => {
 
   it('un prix payé par le héros, sans héros porteur, se refuse par le noyau', () => {
     const { banc } = auBanc(PRIX, PRIX);
-    expect(refusDuMontant(banc.getState(), fromBrass(PRIX), { heros: undefined })).toBe(t('bourse.prixSansPayeur'));
+    const refus = refusDuMontant(banc.getState(), fromBrass(PRIX), { heros: undefined });
+    expect([refus, refus && humanizeRefus(refus)]).toEqual([{ motif: 'prixSansPayeur' }, 'Aucun héros ne paie ce prix.']);
     expect(refusDuMontant(banc.getState(), fromBrass(PRIX), { heros: 'a' })).toBeNull();
   });
 });

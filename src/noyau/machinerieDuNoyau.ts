@@ -160,8 +160,6 @@ export interface MachinerieDuNoyau {
   denouerLeVol: (outcome: import('../engine/cargo').CargoRaidOutcome) => void;
   /** Ajoute une Possession au registre (`uid` attribué par scan) — renvoie l'uid. */
   ajouterLaPossession: (p: PossessionInput) => string;
-  /** Réaffecte le propriétaire (succession, don, vente). */
-  transmettreLaPossession: (uid: IdDePossession, newOwnerId: IdDeHeros) => void;
   /** Ajoute un trait appris (`learnedTraits`, nature `bete`). */
   apprendreLeTrait: (uid: IdDePossession, traitId: string, valeur?: number) => void;
   // ── Tirage ──

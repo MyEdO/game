@@ -20,7 +20,6 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import { intentAllowedFor } from './netOwnership';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,11 +39,11 @@ const BARBIER: MedicNpc = { id: 'barbier', label: fixtureText('Barbier'), skill:
 const chirurgien = () => hero({ id: 'doc', talents: [{ talentId: 'chirurgie', times: 1 }] });
 const saignant = (p: Partial<Combatant> = {}) => hero({ id: 'p', label: 'Patient', skills: [], conditions: [{ id: 'hemorragique', value: 1 }], ...p });
 
-/** Pose le groupe et l'infirmerie sur `patientId`, journal vide. */
+/** Pose le groupe et l’infirmerie sur `patientId`, journal vide, aucun refus dit. */
 function poser(party: Combatant[], medic: Partial<{ npc: MedicNpc; surgery: unknown }> = {}): void {
-  banc.setState({ mode: 'exploration', battle: null, party, pendingHeal: null, pendingSurgery: null, medic: { patientId: 'p', ...medic } as never, journal: [] });
+  banc.setState({ mode: 'exploration', battle: null, party, pendingHeal: null, pendingSurgery: null, medic: { patientId: 'p', ...medic } as never, journal: [], refus: null });
 }
-const dernierRefus = () => texteDe(banc.getState().journal[banc.getState().journal.length - 1]);
+const dernierRefus = () => banc.getState().refus?.texte;
 
 describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon, joué par `jetLancer(soins)`', () => {
   it('Hémorragie verrouillée par Chirurgie, chirurgien présent : « Opérer » arme l’opération au lancer', () => {

@@ -25,7 +25,6 @@ import { initialNet } from './etat';
 import { siegeDe } from './sieges';
 import { creerPartie } from './partie';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
-import { texteDe } from '../engine/journal.testkit';
 import { pushReveal } from './combatEffects';
 import { suspendActiveCascade } from './cascade';
 import { fenetreDuJeu } from './combatAuto';
@@ -60,7 +59,8 @@ const EN_ROUTE: TravelPlan = { routeId: 'route', fromPlaceId: X, toPlaceId: Y, m
 
 let banc: Banc;
 const g = () => banc.getState();
-const dernier = () => texteDe(g().journal[g().journal.length - 1]);
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const dernier = () => g().refus?.texte;
 
 /** Crée la compagnie `label` au lieu où se tient le groupe ; rend son id. */
 function creer(label: string): IdDeCompagnie {

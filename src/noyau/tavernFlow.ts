@@ -151,6 +151,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 
 /**
  * Adversaire d'une partie — TROIS formes, chacune JOUE une fiche (`tavernGameValue`) :
@@ -484,7 +485,7 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   }
   const allie = opts.allyProfil === undefined ? undefined : pnjAuProfil(opts.allyProfil, HABITUE, cat);
   if (!opponentActor) return { refus: t('tavern.adversaireAbsent', { jeu: game.label }) };
-  if (!peutTenter(opponentActor, undefined, cat)) return { refus: refusNePeutTenter(opponentActor, { action: game.label }) };
+  if (!peutTenter(opponentActor, undefined, cat)) return { refus: humanizeRefus(refusNePeutTenter(opponentActor, { action: dataLabel(game.label) }), cat) };
   if (opts.allyProfil !== undefined && !allie) return { refus: t('tavern.coequipierSansProfil', { jeu: game.label, profil: opts.allyProfil }) };
   // MISE : celle d'un jeu de POT (« chaque joueur ajoute une mise égale au pot », l.17), qui sort de la
   // bourse du CHALLENGER (il paie s'il perd, encaisse s'il gagne) : plafonnée à SA bourse.

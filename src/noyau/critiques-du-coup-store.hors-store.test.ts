@@ -107,6 +107,9 @@ const totalPA = (c: Combatant) => Object.values(c.armour ?? {}).reduce((t, n) =>
 const portee = (c: Combatant, uid: string) => c.items!.find((i) => i.uid === uid)!;
 const casse = (c: Combatant, uid: string) => !armureUtilisable(portee(c, uid));
 const journal = () => banc.getState().battle!.log.map((l) => texteRedige(l.entree));
+/** Les faits de Blessures du journal de combat à la source du talent Frappe blessante. */
+const faitsDeLaFrappe = () => banc.getState().battle!.log.map((l) => l.entree)
+  .filter((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.source && 'entite' in e.source && e.source.entite?.kind === 'talent' && e.source.entite.id === 'frappe-blessante');
 /** Les faits d'objet du journal de combat, chacun par sa Localisation et son issue, triés : la seule voix d'une
  *  conséquence d'objet (#4574). */
 const objetsAuJournal = () => faitsDe(banc.getState().battle!.log.map((l) => l.entree))
@@ -489,8 +492,13 @@ describe('véhicule routier : la coque refuse le Critique (EDOC 07 l.334)', () =
     const temoin = surLaDiligence({});
     const { cible, emis } = surLaDiligence({ frappeBlessante: true });
     expect(cible.wounds.current).toBe(temoin.cible.wounds.current);
-    expect(journal()).not.toContain(tr('cf.coupBlessant', { name: nomDe(cible) }));
+    expect(faitsDeLaFrappe(), 'aucune Blessure de Frappe blessante').toEqual([]);
     expect(emis.every((n) => !n), '`critiques` 0 ou absent').toBe(true);
+  });
+
+  it('Frappe blessante, niveau 1, sur un Critique subi : le fait d’une Blessure sans atténuation, à la source du talent (LDB 10 l.488)', () => {
+    const { cible } = coup({ frappeBlessante: true, current: 20 });
+    expect(faitsDeLaFrappe()).toMatchObject([{ sorte: 'fait', fait: { genre: 'blessures', cible: cible.id, valeur: -1, mitigation: 'sans' } }]);
   });
 
   it('Taillade et double sur une diligence : aucun État Hémorragique', () => {

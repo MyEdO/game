@@ -24,6 +24,7 @@ import { t } from '../i18n';
 import type { Appel, Bouton } from './elements';
 import { composerLeJeu } from './catalogue';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { humanizeRefus } from '../noyau/codex/humanize';
 
 const REFUSEE = t('coop.intentRefused');
 /** Les régimes coop : sans MJ, MJ à l'hôte, MJ invité au siège 1. */
@@ -123,7 +124,7 @@ describe('#5298 — un service du lieu, décision de groupe : refusé au siège 
   it('au MJ invité, qui tient le monde : l’auberge s’ouvre, le port dit son propre refus', () => {
     const mj = lieu({ mode: 'invite', mySeat: 1 });
     expect(boutonsDuVerbe(mj, 'prendreLOffre').map((b) => [...appel(b).args, b.refus])).toEqual([
-      ['port', 'entrer', t('port.sansNavire')], ['auberge', 'dormir', null], ['auberge', 'informations', null],
+      ['port', 'entrer', humanizeRefus({ motif: 'sansNavire' })], ['auberge', 'dormir', null], ['auberge', 'informations', null],
     ]);
   });
 });

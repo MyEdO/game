@@ -225,13 +225,16 @@ describe('C5 — la Fuite de vapeur est une étape de la journée : la personne 
       expect(fuite.meta?.opsEchec?.[0], 'ignorent l’Armure seule, 1 minimum').toMatchObject({ op: 'wounds', ignoreAP: true, ignoreTB: false });
       get().jetLancer('cascade', fuite.id);
       get().jetImposerLeResultat('cascade', de, fuite.id);
+      const depuis = get().journal.length;
       get().jetValider('cascade');
       const mecano = get().party.find((h) => h.id === fuite.actorId)!;
       const degats = (fuite.meta!.opsEchec![0] as { amount: number }).amount;
       expect(degats, '1 minimum').toBeGreaterThanOrEqual(1);
       expect(mecano.wounds.current, ebouillante ? 'ébouillanté' : 'indemne').toBe(ebouillante ? Math.max(0, avant - degats) : avant);
-      const ligne = t(ebouillante ? 'sv.scalded' : 'sv.dodgedSteam', { name: nomDe(mecano) });
-      expect(get().journal.filter((l) => texteDe(l) === ligne), 'l’issue s’écrit une fois').toHaveLength(1);
+      const issue = get().journal.slice(depuis).filter((l) => l.sorte === 'ligne' || (l.sorte === 'fait' && l.fait.genre === 'blessures'));
+      expect(issue, 'l’issue s’écrit une fois, l’ébouillanté par le fait de ses Blessures, au libellé de la fuite (MDG 12 l.326-328)').toMatchObject(ebouillante
+        ? [{ sorte: 'fait', fait: { genre: 'blessures', cible: mecano.id, valeur: mecano.wounds.current - avant }, source: { libelle: t('sv.fuiteDeVapeur') } }]
+        : [{ sorte: 'ligne', texte: t('sv.dodgedSteam', { name: nomDe(mecano) }) }]);
     }
   });
 

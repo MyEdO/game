@@ -5,6 +5,7 @@ import {
   AUX_ARMES_DE_TEST,
   catalogueDeTest,
   idDeFixtureSousCatalogue,
+  MAINS_NUES_DE_TEST,
   REGLES_DES_FLUX,
   type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -32,7 +33,7 @@ const livre = {
   'symptoms.json': [{ id: symptome, type: 'symptoms', label: 'Symptôme du témoin', source, capabilities: { infectionDePlaie: true } }],
   'maladies.json': [{ type: 'maladies', id: maladie, label: 'Maladie du témoin', source, contractDifficulty: 'intermediaire',
     incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: symptome }] }],
-  'trappings.json': [{
+  'trappings.json': [MAINS_NUES_DE_TEST, {
     id: produit, type: 'trappings', label: 'Remède du témoin', categorie: 'trapping', subType: null,
     availability: null, qualities: [], price: null, source,
     variants: [{ when: { coeur: '5e' }, dose: 'jour', consumableDuration: { hours: 24 }, consumable: {

@@ -11,6 +11,7 @@ import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
 import type { FavorLevel } from './favor';
+import type { Money } from './money';
 import type { RaisonSansObjet } from './ops';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
@@ -31,7 +32,6 @@ type DetailDeDonnee =
   | { nature: 'prophetieDeDestinee'; prediction: string }
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
   | { nature: 'disciplineApprise'; animal: PlayerText }
-  | { nature: 'betePerdue'; animal: PlayerText; issue: 'perdue' | 'morte' }
   | { nature: 'beteEnFuite'; animal: PlayerText; proprietaire: PlayerText }
   | { nature: 'sequelleDeMonte'; animal: PlayerText }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
@@ -122,8 +122,7 @@ export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, ta
 /** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */
 export type ContexteDuJet =
   | { id: 'faim' | 'soif'; malus: number; enDR?: true }
-  | { id: 'marcheForcee'; extenue: number }
-  | { id: 'naufrage' | 'repriseDeControle' | 'dansLeDos' }
+  | { id: 'marcheForcee' | 'naufrage' | 'repriseDeControle' | 'dansLeDos' }
   | { id: 'mainEnsanglantee' | 'ambitionAneantie' | 'beteExtenuee' | 'calfatage' | 'detection' }
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }
@@ -188,6 +187,22 @@ export type FaitDuTour = { numero: number } & (
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
 export type RaisonDuRefusDePose = 'horsDeLaZone' | 'echouage' | 'occupee' | 'collision';
 
+/** Ce que nomme un refus de tentative : le Test d'une Compétence ou d'une Caractéristique, ou une action. */
+export type QuoiRefuse = TestDesigne | { action: PlayerText };
+/** Pourquoi un geste, un Test ou une étape de flux n'a pas lieu, rédigée par `humanizeRefus`. `qui` absent (`null`) :
+ *  personne dans le groupe. LDB 09 l.30 */
+export type RaisonDuRefus =
+  | { motif: 'nonTentable'; qui: PlayerText | null; quoi: QuoiRefuse }
+  | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: PlayerText }
+  | { motif: 'bourseInsuffisante'; cout: Money }
+  | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
+  | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }
+  | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
+  | { motif: 'entretienSansNavire' | 'entretienIndisponible' }
+  | { motif: 'sansMise'; qui: PlayerText };
+/** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
+export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
+
 /** Un fait des lignes de grappin d'un abordage (`noyau/grappins.ts`), noms tels que le groupe les connaît à sa naissance
  *  (`nomDe`) : l'ennemi qui `tient` sa ligne, la `coque` halée de `rangees` ou `retenue` par `refus`, les coques `reunies`,
  *  la corde `rompue`, l'`echappee` du groupe. MSRC 14 l.159-161 ; EDO 11 l.95 */
@@ -215,6 +230,7 @@ export type FaitDuGrappin =
  *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 ;
  *  `etenduEchoue` : le Test étendu dont l'échec ramène le cumul à zéro, `objet` ce qu'il vise et `porteur` qui le mène, tels
  *  que le groupe les connaît. CRB 076 l.113 ; `sansObjet` : une op restée sans objet sur le porteur `nom`, et sa `raison`.
+ *  `refus` : un geste, un Test ou une étape de flux qui n'a pas lieu, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
  *  (`absent`), n'est plus en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
  *  tiré qu'elle annonce. */
@@ -257,9 +273,13 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'ouvrage' | 'rituel'; porteur: PlayerText; objet: PlayerText }
   | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
+  | { sorte: 'refus'; raison: RaisonDuRefus }
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
   | { sorte: 'narration'; texte: PlayerText; nombre?: number }
 );
+
+/** L'entrée d'un refus dit au journal, rédigée par `humanizeRefus`. */
+export const entreeDeRefus = (raison: RaisonDuRefus): EntreeDuJournal => ({ sorte: 'refus', raison });
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */
 export type EntreeDuCoup = Extract<EntreeDuJournal, { sorte: 'coup' }>;

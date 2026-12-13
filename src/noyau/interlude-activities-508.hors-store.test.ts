@@ -4,11 +4,13 @@
  * représentatives (Entraînement au Combat, Réputation, Semer la dissension), tables du Remaniement.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { battleRng } from './battleRng';
+import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { toBrass, fromBrass } from '../engine/money';
+import { toBrass, fromBrass, PA_PER_SC } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { testScene } from '../scenes/test-fixture';
 import { consumeReverseToken } from '../engine/reverseToken';
@@ -88,6 +90,22 @@ describe('Gate de Classe (LDB 23 l.197 / AA 12 l.5) — appliqué au chemin rée
     const pa = banc.getState().pendingActivity!;
     expect(pa.teste.skill).toEqual({ id: 'divertissement', spec: 'narration' });
     expect(pa.difficulty).toBe('intermediaire');
+  });
+});
+
+describe('Fabuleuse Vente de Punchausen (AA 12 l.45-49) — la vente dite par son fait d’argent', () => {
+  it('réussie, 2d10 servis 3 puis 4 : la première entrée de l’issue est le fait de 7 pistoles, à la source de l’Activité', () => {
+    const heroId = setup('soldat');
+    pratiquer(banc.getState, heroId, 'punchausen');
+    banc.getState().jetLancer('activite');
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
+    const journal = capterLesEntrees(banc);
+    const des = [3, 4];
+    vi.spyOn(battleRng(), 'int').mockImplementation((min) => des.shift() ?? min);
+    banc.getState().jetValider('activite');
+    vi.restoreAllMocks();
+    const h = banc.getState().party[0];
+    expect(journal.find((e) => e.sorte === 'fait')).toEqual(entreeDeFait(h, faitDArgent(h, 7 * PA_PER_SC), { entite: { kind: 'activite', id: 'punchausen' } }));
   });
 });
 

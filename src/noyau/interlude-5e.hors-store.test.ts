@@ -8,7 +8,12 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { entreeDeFait, faitDArgent } from '../engine/faits';
+import { ligneDeTexte } from '../engine/journal';
+import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
+import { avecSigne } from '../lib/avecSigne';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
@@ -223,6 +228,41 @@ describe('Raise Reputation, sans Test : le gain maximal d’Income dépensé, St
       banc.actions.fenetreValider('interlude');
       expect(actorStatus(lui(banc))).toEqual({ tier: 'bronze', standing: 3 });
     });
+  });
+});
+
+describe('Raise Reputation, sans Test : la dépense dite par son fait d’argent, à la source de l’Activité (CRB 048 l.188)', () => {
+  it('le journal du geste reçoit EXACTEMENT le fait d’argent du coût, puis le Standing à poser', () => {
+    const REPUTATION = auLivre('reputation-5e', 'fx-reputation', 'core-rulebook-5e');
+    avecActivite(REPUTATION, () => {
+      const banc = apresLeTirage(heros('tueur-5e', 1, '5e'));
+      const journal = capterLesEntrees(banc);
+      pratiquer(banc.getState, lui(banc).id, 'fx-reputation');
+      expect(journal).toEqual([
+        entreeDeFait(lui(banc), faitDArgent(lui(banc), -40), { entite: { kind: 'activite', id: 'fx-reputation' } }),
+        ligneDeTexte(t('if.reputationAPoser', { name: nomDe(lui(banc)), delta: avecSigne(1) })),
+      ]);
+    });
+  });
+});
+
+describe('Clôture : le gaspillage et les Revenus dits par le fait d’argent de chaque héros, à leur source (LDB 23 l.15, l.191)', () => {
+  it('120 sous gaspillés par h1, 50 sous de Revenus pour h2 : le journal reçoit EXACTEMENT ces deux faits d’argent', () => {
+    const h1 = { ...heros('soldat', 1), id: 'h1' };
+    const h2 = { ...withBourseMoney(heros('soldat', 1), { gold: 0, silver: 0, brass: 0 }, idsDeTest), id: 'h2', label: 'H2' };
+    const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: [h1, h2], scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }), bank: [] } });
+    tirer(banc);
+    banc.setState((s) => ({
+      party: s.party.map((h) => withBourseMoney(h, h.id === 'h1' ? { gold: 0, silver: 10, brass: 0 } : { gold: 0, silver: 0, brass: 0 }, idsDeTest)),
+      interlude: { ...s.interlude!, perHero: { ...s.interlude!.perHero, h1: { ...s.interlude!.perHero.h1, revenueBrass: 0, didRevenus: true }, h2: { ...s.interlude!.perHero.h2, revenueBrass: 50, didRevenus: true } } },
+    }));
+    const journal = capterLesEntrees(banc);
+    banc.actions.fenetreValider('interlude');
+    const [p1, p2] = banc.getState().party;
+    expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'argent')).toEqual([
+      entreeDeFait(p1, faitDArgent(p1, -120), { libelle: t('if.gaspillage') }),
+      entreeDeFait(p2, faitDArgent(p2, 50), { entite: { kind: 'activite', id: 'revenus' } }),
+    ]);
   });
 });
 

@@ -12,6 +12,8 @@ import { emptyScene } from './monde/scene';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { hasCondition, COND } from '../engine/conditions';
+import { hitLocationByShape } from '../engine/combat';
+import { reverseRoll } from '../engine/tests';
 import { unarmedWeapon } from '../engine/items';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
@@ -138,6 +140,9 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
   const g = () => banc.getState();
   const etape = (kind: string) => g().pendingCascade?.participants.find((x) => x.kind === kind);
   const vif = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
+  /** Les faits que le journal de combat a reçus depuis son entrée `depuis`. */
+  const faitsDepuis = (depuis: number) => g().battle!.log.slice(depuis).map((l) => l.entree).filter((e) => e.sorte === 'fait');
+  const EMPOIGNADE = { entite: { kind: 'regle', id: 'empoignade' } };
   /** Ouvre le tour de `h` contre `e`, le jet figé de `e` à `adverse`, puis joue le Test de `h` à `meneur`. */
   function jeter(adverse: number, meneur: number): void {
     imposerLesD100(adverse);
@@ -196,15 +201,22 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     lutte({}, { armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 } });
     const avant = vif('e').wounds.current;
     jeter(50, 30);
+    const depuis = g().battle!.log.length;
     draineCascade(g, 5, undefined, () => 'degats');
     expect(avant - vif('e').wounds.current).toBe(3);
+    expect(faitsDepuis(depuis), 'la Localisation au lancer de Force, puis les Blessures (LDB 14 l.163)').toMatchObject([
+      { sorte: 'fait', fait: { genre: 'localisation', cible: 'e', valeur: hitLocationByShape(reverseRoll(30), undefined) }, source: EMPOIGNADE },
+      { sorte: 'fait', fait: { genre: 'blessures', cible: 'e', valeur: -3 }, source: EMPOIGNADE },
+    ]);
   });
 
   it('Empêtrer : l’adversaire gagne l’État Empêtré', () => {
     lutte();
     jeter(90, 10);
+    const depuis = g().battle!.log.length;
     draineCascade(g, 5, undefined, () => 'empetrer');
     expect(hasCondition(vif('e'), COND.empetre)).toBe(true);
+    expect(faitsDepuis(depuis)).toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: 'e', id: COND.empetre, valeur: 1 }, source: EMPOIGNADE }]);
   });
 
   it('Se libérer : un Empêtré de plus par DR', () => {
@@ -213,8 +225,10 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     g().ouvrirLEmpoignade('e');
     vif('h').conditions = [{ id: COND.empetre, value: 3, sourceId: 'e' }];
     avanceEtapeCascade(g, (x) => (x.kind === 'empoignade' ? 30 : undefined));
+    const depuis = g().battle!.log.length;
     draineCascade(g, 5, undefined, () => 'liberer');
     expect(vif('h').conditions.find((c) => c.id === COND.empetre)?.value).toBe(1);
+    expect(faitsDepuis(depuis)).toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: 'h', id: COND.empetre, valeur: -2 }, source: EMPOIGNADE }]);
   });
 
   it('le héros perd : l’adversaire gagne +1 Avantage, le héros perd les siens, l’Action est prise, sans choix', () => {

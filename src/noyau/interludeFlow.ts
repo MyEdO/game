@@ -46,6 +46,7 @@ import {
   soloPayer,
   creditBourse,
   debitBourse,
+  faitsDuMouvement,
   metaDuPrix,
   payerLePrix,
   prixDeLEtape,
@@ -190,6 +191,7 @@ import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
 import { entreeDeDonnee, entreeDeNarration, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { refuserGeste } from './refusVisible';
 
 export interface InterludeHeroState {
   /** L'Événement tiré : la table de l'étape (`tableDuHeros` à l'ouverture) et le jet d100 (LDB 22 ; Lustria 87 l.7).
@@ -791,8 +793,8 @@ export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'
  *  `VDM 02 l.777`) — résolveur `ritualFocus` à part d'`openCatalogActivity`, pour tenir sa
  *  complexité cognitive. `h.ritual` persiste entre Activités comme l'Artisanat (`h.craft`) ;
  *  le sort visé vient d'`opts.spellId` au 1er Round, puis du Rituel déjà engagé. NI formule
- *  (`cn: null`, `ritual.cnFrom`) = volet 2 (#879), non engageable ici. `null` = refus (déjà
- *  loggé) — le Test étendu de Focalisation lui-même (`VDM 02 l.129-141`) est orchestré par
+ *  (`cn: null`, `ritual.cnFrom`) = volet 2 (#879), non engageable ici. `undefined` = refus (dit par
+ *  `refuserGeste`) — le Test étendu de Focalisation lui-même (`VDM 02 l.129-141`) est orchestré par
  *  `resolveFocus` (`engine/magic.ts`), branché dans `FLOWS.activite` (rollFlowSpecs.ts). */
 export function openRitualFocus(
   get: Get, set: Set, h: Combatant, spellId: string | undefined,
@@ -800,10 +802,10 @@ export function openRitualFocus(
   const cat = get().catalogue;
   const id = spellId ?? h.ritual?.spellId;
   const sp = entreeDe('spells', id, cat);
-  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { get().ecrireAuJournal(ligneDeTexte(id ? t('if.rituelUnknown', { id }) : t('if.rituelNoSelection', { name: nomDe(h) }))); return undefined; }
-  if (sp.cn == null) { get().ecrireAuJournal(ligneDeTexte(t('if.rituelNoFormula', { label: sp.label, cnFrom: sp.ritual?.cnFrom ?? '?' }))); return undefined; }
-  if (h.ritual && h.ritual.spellId !== sp.id) { get().ecrireAuJournal(ligneDeTexte(t('if.rituelAlreadyStarted', { name: nomDe(h), label: entreeDe('spells', h.ritual.spellId, cat)?.label ?? h.ritual.spellId }))); return undefined; }
-  if (!focusSkillFor(h, sp)) { get().ecrireAuJournal(ligneDeTexte(t('if.rituelNoFocusSkill', { name: nomDe(h), label: sp.label }))); return undefined; }
+  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { refuserGeste(get, set, id ? t('if.rituelUnknown', { id }) : t('if.rituelNoSelection', { name: nomDe(h) })); return undefined; }
+  if (sp.cn == null) { refuserGeste(get, set, t('if.rituelNoFormula', { label: sp.label, cnFrom: sp.ritual?.cnFrom ?? '?' })); return undefined; }
+  if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, t('if.rituelAlreadyStarted', { name: nomDe(h), label: entreeDe('spells', h.ritual.spellId, cat)?.label ?? h.ritual.spellId })); return undefined; }
+  if (!focusSkillFor(h, sp)) { refuserGeste(get, set, t('if.rituelNoFocusSkill', { name: nomDe(h), label: sp.label })); return undefined; }
   if (!h.ritual) {
     const ni = ritualReduction(h, sp, cat)?.cn ?? sp.cn;
     const drTarget = Math.ceil(ni / 2); // NI réduit de moitié en Activité (desc `accomplir-un-rituel`)
@@ -959,8 +961,8 @@ function revenusDeLActivite(get: Get, set: Set, pa: PendingActivity, h: Combatan
 
 /** Réputation : `costBrass` dépensé dans tous les cas ; le `statusMod` de `delta` vaut « pour la prochaine aventure », il se
  *  pose à la clôture (`closeOps`, appliqués par `cloreLInterlude`). LDB 23 l.228-234 ; CRB 048 l.188 */
-function depenserPourLaReputation(get: Get, set: Set, h: Combatant, costBrass: number, delta: number): ResolverResult {
-  const lines: EntreeDuJournal[] = [ligneDeTexte(msg('if.reputationSpend', { name: nomDe(h), money: formatMoney(fromBrass(costBrass)) }))];
+function depenserPourLaReputation(get: Get, set: Set, h: Combatant, costBrass: number, delta: number, source: SourceDuFait | undefined): ResolverResult {
+  const lines: EntreeDuJournal[] = [entreeDeFait(h, faitDArgent(h, -costBrass), source)];
   payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(costBrass)), motif: 'interlude' });
   if (delta === 0) return { lines: [...lines, ligneDeTexte(msg('if.reputationWasted', { name: nomDe(h) }))] };
   lines.push(ligneDeTexte(msg('if.reputationAPoser', { name: nomDe(h), delta: avecSigne(delta) })));
@@ -978,8 +980,8 @@ const coutDeReputation = (h: Combatant, cat: Catalogue): number => {
  *  clôture ; le choix `pratiquer` l'a jugée (`refusDeLaComposition`). CRB 048 l.188 */
 function reputationSansTest(get: Get, set: Set, heroId: string, def: ActivityDef): void {
   const h = garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de l’interlude');
-  const r = depenserPourLaReputation(get, set, h, coutDeReputation(h, get().catalogue), 1);
   const source: EffectSource = { kind: 'activite', id: def.id };
+  const r = depenserPourLaReputation(get, set, h, coutDeReputation(h, get().catalogue), 1, { entite: source });
   differerALaCloture(get, set, heroId, { ops: r.closeOps ?? [], ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source }) });
   depenserDesActivites(get, set, heroId, def);
   set({ party: [...get().party] });
@@ -1169,9 +1171,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return { lines: applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) };
     }
     case 'punchausen': {
-      // Fabuleuse Vente du comte de Punchausen (AA 12 l.45-49) : « vous recevez 2d10 pistoles et […]
-      // vous pouvez inverser les dés sur un Test de Charme ou de Divertissement (Narration) » — même
-      // canal de jeton que « Entraînement au Combat », SCOPÉ à la Compétence utilisée pour la vente.
+      // AA 12 l.45-49
       const competence = pa.teste.skill;
       if (!pa.success || !competence) return { lines: [ligneDeTexte(msg('if.punchausenKo', { name: nomDe(h) }))] };
       const pistoles = roll(2, 10, battleRng());
@@ -1179,11 +1179,15 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // Jeton posé AVANT le crédit : `creditBourse` clone le groupe et capte la mutation de `h`.
       const tokenLines = applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat });
       creditBourse(get, set, h.id, gain); // revenu PERSO (vente du récit DE ce héros), pas partagé par tête
-      return { lines: [ligneDeTexte(msg('if.punchausenOk', { name: nomDe(h), money: formatMoney(gain) })), ...tokenLines] };
+      const entite = activitySource(pa);
+      return { lines: [entreeDeFait(h, faitDArgent(h, toBrass(gain)), entite && { entite }), ...tokenLines] };
     }
-    case 'reputation':
+    case 'reputation': {
+      const entite = activitySource(pa);
       return depenserPourLaReputation(get, set, h, pa.costBrass ?? 0,
-        isAstoundingSuccess(pa.success, pa.sl, coeurDeLaPartie(cat)) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl, coeurDeLaPartie(cat)) ? -1 : 0);
+        isAstoundingSuccess(pa.success, pa.sl, coeurDeLaPartie(cat)) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl, coeurDeLaPartie(cat)) ? -1 : 0,
+        entite && { entite });
+    }
     case 'dissensionScout': {
       // Semer la dissension (LDB 23 l.236-248), 1ʳᵉ des DEUX Activités requises : Ragot Accessible
       // pour repérer les personnalités influentes du coin — débloque la 2ᵉ Activité (Charme) CETTE
@@ -1358,7 +1362,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
   });
   if (!accepte) return;
   if (!r.ok) {
-    get().ecrireAuJournal(ligneDeTexte(t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: r.reason ?? '' })));
+    refuserGeste(get, set, t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: r.reason ?? '' }));
     return;
   }
   // Tuteur débité APRÈS les Augmentations : la Bourse se lit sur l'acteur écrit (`actorIn`).
@@ -1664,10 +1668,10 @@ function cloreLInterlude(get: Get, set: Set): void {
   const interets = reglerLesInterets(get, set, devis.interets);
   cloreLesEntreprises(get, set);
   lines.push(...interets.lignes);
-  if (devis.gaspille > 0) lines.push(ligneDeTexte(msg('if.moneyWasted', { money: formatMoney(fromBrass(devis.gaspille)) })));
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
+  lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.gaspillages.map((g) => [g.heroId, fromBrass(g.brass)])), -1, { libelle: msg('if.gaspillage') }));
   for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
-  if (devis.revenu > 0) lines.push(ligneDeTexte(msg('if.revenueAvailable', { money: formatMoney(fromBrass(devis.revenu)) })));
+  lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.revenus.map((r) => [r.heroId, fromBrass(r.brass)])), 1, { entite: { kind: 'activite', id: 'revenus' } }));
   // Faveurs (LDB 23 l.149, #509) : la « consécutivité » se mesure à l'interlude — granularité posée
   // par `Favor.progress` (`favorFlow.ts`), reset AVANT de refermer l'interlude, pendant qu'il est
   // encore lisible.

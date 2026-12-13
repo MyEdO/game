@@ -17,7 +17,7 @@ export function crochetDePerteHorsCoup(get: Get, set: Set): Required<Pick<OpsCtx
       const cat = get().catalogue;
       return REGIMES_DE_CRITIQUE[jeuDeCritique(false, cat)].perteHorsCoup
         ? perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible))
-        : loseWounds(cible, perte.blessures, perte.auteur, sortie, perte.mitigation, cat);
+        : loseWounds(cible, perte.blessures, perte.auteur, sortie, perte.mitigation, cat, undefined, perte.source);
     },
   };
 }

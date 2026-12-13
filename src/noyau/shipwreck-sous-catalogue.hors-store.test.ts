@@ -88,6 +88,8 @@ function embarquer(cat: typeof catA, party: Combatant[]) {
 /** Les morts que le naufrage a écrites au journal, dans leur ordre. */
 const morts = () => faitsDe(entrees).filter((f) => f.genre === 'mort');
 const noye = (cible: string) => ({ genre: 'mort', cible, camp: 'groupe', cause: 'noyade', valeur: -1 });
+/** La coque engloutie, perdue par son propriétaire. */
+const coquePerdue = (cible: string) => ({ genre: 'possession', cible, camp: 'groupe', objet: { possession: { id: 'coque', nom: 'Cale du banc' } }, valeur: -1 });
 
 function denouerLesTestsDeNatation() {
   const { participants } = get().pendingCascade!;
@@ -109,7 +111,7 @@ describe('naufrage sous le catalogue de la partie', () => {
       beginShipwreck(get, banc.setState);
       expect(journal.slice(0, 3)).toEqual([t('wreck.banner'), coque, cargaison]);
       expect(morts(), 'le marin inconscient se noie, dit après la bannière et l’ouverture').toEqual([noye('Marin')]);
-      expect(faitsDe(entrees.slice(3, 4))).toEqual([noye('Marin')]);
+      expect(faitsDe(entrees.slice(3, 5))).toEqual([coquePerdue('Pilote'), noye('Marin')]);
       const [pilote, mousse] = banc.getState().pendingCascade!.participants;
       for (const step of [pilote, mousse]) {
         expect(step).toMatchObject({
@@ -182,7 +184,7 @@ describe('naufrage sous le catalogue de la partie', () => {
       genre: 'naufrage', navire: { nom: 'Alouette' }, heros: [{ id: 'Marin', nom: 'Marin', issue: 'inconscient' }],
     });
     expect(journal.slice(0, 3)).toEqual([t('wreck.banner'), coque, cargaison]);
-    expect(faitsDe(entrees.slice(3, 4))).toEqual([noye('Marin')]);
+    expect(faitsDe(entrees.slice(3, 5))).toEqual([coquePerdue('Marin'), noye('Marin')]);
     expect(morts()).toEqual([noye('Marin')]);
     expect(banc.getState().partyWiped).toBe(true);
   });

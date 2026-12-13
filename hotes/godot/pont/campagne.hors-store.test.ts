@@ -76,9 +76,9 @@ describe('jouer une campagne par le pont', () => {
     expect(places(s.vue), 'chaque recrue tient une place').toEqual([2, contenu.tailleDuGroupe]);
     const doublon = recruter(s.vue, 'harbull-piedvelu');
     expect(doublon.refus, 'le héros déjà au groupe ne se recrute plus').toBe(t('pf.partyDuplicate', { name: s.vue.zones['groupe.heros'][0].nom }));
-    const refuse = suiteDe(appel('jouer', doublon.jeu));
-    expect(refuse.journal.map((l) => (l.de === 'journal' && l.entree.sorte === 'ligne' ? l.entree.texte : null)), 'hors combat, le noyau dit son refus au journal').toEqual([doublon.refus]);
-    expect(refuse.vue.zones['groupe.heros']).toEqual(s.vue.zones['groupe.heros']);
+    expect(erreurDe(appel('jouer', doublon.jeu)), 'le noyau dit son refus, une erreur de règle').toEqual({ categorie: 'regle', message: doublon.refus });
+    const refuse = suiteDe(appel('nouvelles'));
+    expect([refuse.journal, refuse.vue.zones['groupe.heros']], 'le refus n’écrit rien ni ne change le groupe').toEqual([[], s.vue.zones['groupe.heros']]);
     expect(lancer(s.vue, campagneDeTest.id).refus).toBeNull();
     const renvoyer = bouton(s.vue.zones['groupe.heros'], 'heros/pretire-harbull-piedvelu', 'renvoyer');
     expect(renvoyer.refus).toBeNull();

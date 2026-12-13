@@ -4,7 +4,9 @@
  * LDB 20 l.110 ; LDB 22 l.24
  */
 import { describe, it, expect } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { entreeDeFait, faitDePossession } from '../engine/faits';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { sleepParty } from './restFlow';
@@ -189,8 +191,13 @@ describe('les bandes de la table des suites (AA 09 l.15)', () => {
     const b = banc([beteDeStatbloc('autre', 'h1', false), monture('mule', 'h1')]);
     const vues = etapesVues(['testDeBete', 'choixDeBete']);
     nuit(b);
+    const journal = capterLesEntrees(b);
     nuit(b, FUITE);
     expect(vues).toMatchObject([{ kind: 'testDeBete', actorId: 'h1', difficulty: 'accessible', meta: { beteLiee: 'mule' } }]);
     expect([possession(b, 'mule').destroyed, possession(b, 'autre').destroyed]).toEqual([true, undefined]);
+    const h1 = b.getState().party[0];
+    expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession'), 'la perte dite chez le propriétaire, sous la rangée qui la cause').toEqual([
+      entreeDeFait(h1, faitDePossession(h1, { possession: { id: 'mule', nom: 'mule' } }, -1), { libelle: refLabel('effectTableRows', { id: 'suite-fixture-fuite' }, undefined, b.getState().catalogue) }),
+    ]);
   });
 });

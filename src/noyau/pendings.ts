@@ -21,7 +21,7 @@ import type {
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
 import type { SaisonDeMeteo } from '../engine/travelStages';
-import type { EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal, RefusNonTentable } from '../engine/journal';
 import type { IssueDOppose } from '../engine/elan';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { ConjureForm } from '../engine/conjuredWeapons';
@@ -517,7 +517,7 @@ export interface ShipManeuverParticipant extends RollParticipant {
   result: CrewRoleRoll | null;
   /** Refus NOMMÉ du contributeur qui ne peut pas tenter son rôle (`crewRoleValue().refus`, LDB 09 l.30) :
    *  `result` naît `ECHEC_SANS_JET`, la rangée est un témoin sans dé. */
-  refus?: PlayerText;
+  refus?: RefusNonTentable;
 }
 /** Contributeur ARTILLEUR d'un Tir de batterie (MDG 14) — MÊME forme qu'un rôle de manœuvre (un rôle,
  *  son DR) : alias du contributeur de Test d'équipage (une seule structure pour les 3 flux jumeaux). */
@@ -1870,7 +1870,7 @@ export interface BatchParticipant extends RollParticipant {
    *  (`EchecSansJet`, posée par le monteur `rollStep` avec `refus`) : aucun dé, aucune influence. */
   result: CascadeRoll | EchecSansJet | null;
   /** Refus NOMMÉ d'une ligne non tentable (LDB 09 l.30) — présent ssi `result` est `EchecSansJet`. */
-  refus?: PlayerText;
+  refus?: RefusNonTentable;
   /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
   /** Réussite forcée par Résilience (LDB 17 l.68). */
@@ -2111,7 +2111,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  posée par `monoStep` depuis `rollStep` avec `refus`) : l'étape mono est le cas N=0 d'une bande. */
   result?: CascadeRoll | EchecSansJet | null;
   /** Refus NOMMÉ d'une ligne non tentable (LDB 09 l.30) — présent ssi `result` est `EchecSansJet`. */
-  refus?: PlayerText;
+  refus?: RefusNonTentable;
   /** Étape à TABLE (#942 L2) : un TIRAGE SUR TABLEAU est l'interaction `'table'` — le dé de l'étape se
    *  jette sur `table.tableId` (lecteur `tableStepDef`), `rollTableStep` pose `table.result` (dé
    *  naturel + dé effectif + id de ligne + lignes). Résolue → l'étape s'affiche comme les autres

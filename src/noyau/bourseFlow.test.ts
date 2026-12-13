@@ -14,7 +14,10 @@ import {
   canDebitBourse,
   condCtx,
   drainGroup,
+  faitsDuMouvement,
 } from './bourseFlow';
+import { entreeDeFait } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { bourseInstanceOf, ensureBourse, bourseOf } from '../engine/bourse';
 import { evalCondition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -23,6 +26,7 @@ import type { Get, Set } from './flowTypes';
 import { subtract, type Money } from '../engine/money';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
+import { fixtureText } from '../i18n/fixtureText';
 
 const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 
@@ -243,5 +247,16 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       expect(bourseOf(get().party[0])).toEqual(M(0, 0, 0));
       expect(bourseOf(get().party[1])).toEqual(M(0, 2, 0)); // 36 − 12 = 24 sc
     });
+  });
+});
+
+describe('faitsDuMouvement — le fait d’argent de chaque part d’une allocation', () => {
+  it('un débit d’une couronne d’or sur A : EXACTEMENT un fait argent de −240 sous, à la source donnée', () => {
+    const A = makeHero('A');
+    const { get } = makeHarness([A]);
+    const source = { libelle: fixtureText('Péage') };
+    expect(faitsDuMouvement(get(), { A: M(1, 0, 0) }, -1, source)).toEqual([
+      entreeDeFait(A, { genre: 'argent', cible: 'A', camp: campOf(A), valeur: -240 }, source),
+    ]);
   });
 });

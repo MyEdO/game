@@ -48,6 +48,8 @@ export {
   formatMoney,
   fromBrass,
   prixDAchat,
+  humanizeRefus,
+  refusDit,
   refusDuMontant,
   refLabel,
   toBrass,

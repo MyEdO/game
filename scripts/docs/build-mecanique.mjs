@@ -11,7 +11,7 @@
  *  - les KINDS de source réunis par `effectSourcesOf` — lus dans son corps, dans l'ordre du code ;
  *  - les types de capacités (`src/data/index.ts`, interface ou inférence d'un schéma) et leur nombre de drapeaux ;
  *  - les documents PORTEURS de chaque canal, lus au def zod, avec leur population réelle ;
- *  - le site de l'annulation `suppressesCapabilities` (cherchée DANS le corps de `traitCapability`)
+ *  - le site de l'annulation `suppressesCapabilities` (cherchée DANS le corps de `traitALaCapacite`, d'où `traitCapability` dérive)
  *    et ses porteurs en donnée ;
  *  - les sites de l'Indice de qualité (type d'instance, dispatcher runtime, parseur d'authoring) ;
  *  - le site de `CombatHook`, la forme sous laquelle la machinerie se déclare (table `crochetsDeCombat`).
@@ -78,23 +78,24 @@ function rendu() {
   const CAPACITE = declaration(CAPS, 'hasCapability')
   const CAP_ITEM = declaration(CAPS, 'itemCapability')
   const CAP_TRAIT = declaration('src/engine/traits/dispatch.ts', 'traitCapability')
+  const TRAIT_PORTEUR = declaration('src/engine/traits/dispatch.ts', 'traitALaCapacite')
   const HOOKS = declaration('src/noyau/combatHooks.ts', 'CombatHook')
 
   // ── ANNULATION d'une capacité par un AUTRE trait porté (`suppressesCapabilities`) ─────────────────
-  // Le site de lecture est cherché DANS le corps de `traitCapability` : si la clause disparaît, le
+  // Le site de lecture est cherché DANS le corps de `traitALaCapacite` : si la clause disparaît, le
   // générateur abandonne plutôt que d'affirmer une annulation qui n'existe plus.
   const SUPPRESSION = (() => {
-    const corps = CAP_TRAIT.noeud.body?.getText(CAP_TRAIT.sf)
-    if (!corps) abandon(`\`${CAP_TRAIT.nom}\` sans corps dans ${CAP_TRAIT.fichier}`)
+    const corps = TRAIT_PORTEUR.noeud.body?.getText(TRAIT_PORTEUR.sf)
+    if (!corps) abandon(`\`${TRAIT_PORTEUR.nom}\` sans corps dans ${TRAIT_PORTEUR.fichier}`)
     const at = corps.indexOf('suppressesCapabilities')
-    if (at < 0) abandon(`\`suppressesCapabilities\` n'est plus lu dans \`${CAP_TRAIT.nom}\` (${CAP_TRAIT.fichier})`)
+    if (at < 0) abandon(`\`suppressesCapabilities\` n'est plus lu dans \`${TRAIT_PORTEUR.nom}\` (${TRAIT_PORTEUR.fichier})`)
     const json = ancre(`${DATA}/traits.json`, 'donnée porteuse de `suppressesCapabilities`')
     const data = JSON.parse(readFileSync(json, 'utf8'))
     const entrees = Array.isArray(data) ? data : (data?.entries ?? [])
     const porteurs = entrees.filter((e) => Array.isArray(e?.suppressesCapabilities) && e.suppressesCapabilities.length)
     if (!porteurs.length) abandon(`aucune entrée de \`${json}\` ne porte \`suppressesCapabilities\` — le canal n'est plus exercé`)
     return {
-      site: `${CAP_TRAIT.fichier}:${ligne(CAP_TRAIT.sf, CAP_TRAIT.noeud.body.getStart(CAP_TRAIT.sf) + at)}`,
+      site: `${TRAIT_PORTEUR.fichier}:${ligne(TRAIT_PORTEUR.sf, TRAIT_PORTEUR.noeud.body.getStart(TRAIT_PORTEUR.sf) + at)}`,
       json,
       n: porteurs.length,
       exemple: porteurs[0],
@@ -395,7 +396,7 @@ ${table(
 
 ### Une capacité peut être ANNULÉE par un autre trait porté
 
-\`suppressesCapabilities\` (lu par \`${CAP_TRAIT.nom}\`, \`${SUPPRESSION.site}\`) : un trait déclare
+\`suppressesCapabilities\` (lu par \`${TRAIT_PORTEUR.nom}\`, \`${SUPPRESSION.site}\`) : un trait déclare
 les capacités qu'il annule chez **les autres traits du même porteur** — la résolution rend \`false\`
 même si un second trait la déclare. C'est de la DONNÉE, jamais un chemin de code par nom de trait :
 ${SUPPRESSION.n} entrée(s) de \`${SUPPRESSION.json}\` l'exercent, dont \`${SUPPRESSION.exemple.id}\`

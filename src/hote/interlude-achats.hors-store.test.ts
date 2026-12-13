@@ -3,7 +3,7 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
-import { texteDe } from '../engine/journal.testkit';
+import { ditParLAppel } from '../noyau/banc.testkit';
 import { etatInitialDuJeu } from '../noyau/etat';
 import { creerPartie, type Partie } from '../noyau/partie';
 import { emptyScene } from '../noyau/monde/scene';
@@ -97,7 +97,7 @@ describe('achats d’interlude depuis l’écran de jeu', () => {
       expect(partie.etat().interlude?.phase).toBe('activities');
       const refus = partie.envoyer({ type: 'ouvrirLaBoutique', args: [FORGE.id] });
       expect(partie.etat().merchant).toBeNull();
-      expect(refus.journal.flatMap((l) => l.de === 'journal' ? texteDe(l.entree) : [])).toContain('L’échoppe s’ouvre à l’étape des achats de l’interlude.');
+      expect(ditParLAppel(partie, refus)).toEqual({ journal: [], refus: 'L’échoppe s’ouvre à l’étape des achats de l’interlude.' });
       partie.envoyer({ type: 'fenetreChoisir', args: ['interlude', 'activite', revenus, hero.id] });
       expect(partie.etat().interlude?.perHero[hero.id].composition?.activite).toBe(revenus);
     } finally {

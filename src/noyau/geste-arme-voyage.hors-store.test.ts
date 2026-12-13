@@ -32,7 +32,6 @@ import { testScene } from '../scenes/test-fixture';
 import { chebyshev } from '../engine/grid';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 
 let banc: Banc;
@@ -231,11 +230,10 @@ describe('(B) COOP — l’intention part de l’ÉMETTEUR dans les args, l’h�
 });
 
 describe('(C) le REFUS est un canal LOCAL — et ne se tait jamais', () => {
-  it('HORS COMBAT, il retombe sur le journal de partie (jamais un no-op silencieux)', () => {
+  it('HORS COMBAT, il se dit à l’écran comme en combat, hors du journal de partie', () => {
     banc.setState({ battle: null, refus: null, journal: [] } as never);
     refuserGeste(get, banc.setState, 'Geste impossible ici.');
-    expect(get().refus, 'hors combat il n’y a pas de bannière : rien ne doit rester en attente').toBeNull();
-    expect(get().journal.map((e) => texteDe(e)).join('\n'), 'le refus s’est tu').toContain('Geste impossible ici.');
+    expect([get().refus, get().journal]).toEqual([{ texte: 'Geste impossible ici.', nonce: 1 }, []]);
   });
 
   it('EN COMBAT, il ne touche NI le journal de partie NI le journal de combat', () => {

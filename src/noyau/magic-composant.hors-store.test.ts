@@ -23,6 +23,7 @@ import { itemCapability } from '../engine/capabilities';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass, toMoney } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
+import { traitALaCapacite } from '../engine/traits/dispatch';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -242,8 +243,14 @@ describe('lanceur ogre sans ingrédient (ADE II 02 l.769)', () => {
     return avant - c.wounds.current;
   };
 
-  it('perd 1 Blessure par NI du Sort lancé', () => {
-    expect(perte(ogre(), 'armure-aethyrique')).toBe(2);
+  it('perd 1 Blessure par NI du Sort lancé, dite par son fait à la source du Trait qui l’affame', () => {
+    const o = ogre();
+    const depuis = banc.getState().journal.length;
+    expect(perte(o, 'armure-aethyrique')).toBe(2);
+    const faim = traitALaCapacite(o.traits, 'castingHunger', banc.getState().catalogue);
+    expect(faim?.kind, 'le Trait porteur de la Faim').toBe('trait');
+    expect(banc.getState().journal.slice(depuis).filter((e) => e.sorte === 'fait' && e.fait.genre === 'blessures'))
+      .toMatchObject([{ sorte: 'fait', fait: { genre: 'blessures', cible: o.id, valeur: -2 }, source: { entite: faim } }]);
   });
 
   it('le composant lié au Sort l’en dispense', () => {

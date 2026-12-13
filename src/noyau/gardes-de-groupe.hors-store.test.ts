@@ -28,12 +28,14 @@ import { addCondition, hasCondition, poserEtatAAuteur } from '../engine/conditio
 import { ouvrirDialogue, reponsesDuNoeud } from './dialogue';
 import type { Dialogue } from './monde/scene';
 import type { Combatant } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
+import { humanizeRefus } from './codex/humanize';
+import { toMoney } from '../engine/money';
 
 let banc: Banc;
 beforeEach(() => { poserLesPretires(); banc = ouvrirLeBanc(); seedBattleRng(7); });
 const get = () => banc.getState();
-const dernier = () => texteDe(get().journal[get().journal.length - 1]);
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const dernier = () => get().refus?.texte;
 
 const heros = (n: number): Combatant[] =>
   groupeDeScenario(idsDeTest, 'soldat', 'tueur', 'sorcier', 'pretre', 'chasseur').slice(0, n).map((h) => ensureBourse(h, idsDeTest));
@@ -214,9 +216,9 @@ describe('dialogue — le refus d’une réponse est un TEXTE, dit par le choix 
     setBourseBrass(a, 0, idsDeTest);
     banc.setState({ party: [a] });
     banc.setState({ screen: 'campaign', dialogue: ouvrirDialogue(get(), dlg) });
-    expect(reponsesDuNoeud(get())[0].refus).toBe(t('bourse.montantRefuse', { cost: '50 CO' }));
+    expect(reponsesDuNoeud(get())[0].refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 50 }) }));
     get().fenetreChoisir('dialogue', 'reponse', 'payer');
-    expect(dernier()).toBe(t('bourse.montantRefuse', { cost: '50 CO' }));
+    expect(dernier()).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 50 }) }));
   });
 
   it('siège qui ne décide pas pour le groupe : l’écran et le clic nomment le siège qui répond (#5298)', () => {

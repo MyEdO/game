@@ -12,8 +12,8 @@
  * lecteur du domaine. Les vocabulaires fermés gardent leurs libellés déclarés (`CHAR_LABELS`,
  * `libelleDeValeur`).
  *
- * Il rend aussi la raison pour laquelle une op est restée sans objet (`humanizeSansObjet`) : une phrase nommée, sujet
- * compris, et non un fragment de logique authorée.
+ * Il rend aussi la raison pour laquelle une op est restée sans objet (`humanizeSansObjet`) et celle d'un refus
+ * (`humanizeRefus`) : une phrase nommée, sujet compris, et non un fragment de logique authorée.
  */
 import { avecSigne } from '../../lib/avecSigne';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -51,6 +51,7 @@ import {
   type ResolveWindow,
 } from '../../engine/ops';
 import type { FaitDeDureeDeMaladie, OpAppliquee, OpLevable } from '../../engine/faits';
+import type { QuoiRefuse, RaisonDuRefus, RaisonDuRefusDePose } from '../../engine/journal';
 import type { Camp, Relation } from '../../engine/relations';
 import { CHAR_LABELS, libelleDeDifficulte, HIT_LOCATION_LABELS, montantAffiche, type CharKey, type ArmourBypass } from '../../engine/types';
 import { formatWardSave, traitLisible } from '../../engine/traits/dispatch';
@@ -1066,8 +1067,7 @@ export function humanizeLevee(o: OpLevable, cat: Catalogue = catalogueDuProcessu
 }
 
 /** La phrase joueur de la raison pour laquelle une op est restée sans objet sur le porteur `nom` (`opSansObjet`) : la
- *  table UNIQUE que lisent le journal de l'hôte et les verdicts du noyau, patron `RAISON_DU_REFUS`
- *  (`noyau/shipManeuver.ts`) ; une Durée de maladie inchangée n'y passe qu'aux verdicts, le journal la rédigeant par son
+ *  table UNIQUE que lisent le journal de l'hôte et les verdicts du noyau, patron de `humanizeRefus` ; une Durée de maladie inchangée n'y passe qu'aux verdicts, le journal la rédigeant par son
  *  fait (`texteDeDureeDeMaladie`, `hote/journal.ts`). */
 export function humanizeSansObjet(r: RaisonSansObjet | FaitDeDureeDeMaladie, name: PlayerText, cat: Catalogue = catalogueDuProcessus()): string {
   if ('genre' in r) return t('rest.diseaseUnchanged', { name, disease: refLabel('maladies', { id: r.id }, undefined, cat) });
@@ -1096,6 +1096,51 @@ export function humanizeSansObjet(r: RaisonSansObjet | FaitDeDureeDeMaladie, nam
     case 'disarm': return r.fixee ? t('op.desarmementImmunise', { name, item: r.fixee.nom }) : t('op.desarmementVain', { name });
   }
 }
+
+const CLE_DE_LA_POSE = {
+  horsDeLaZone: 'shipManv.refusHorsDeLaZone',
+  echouage: 'shipManv.refusEchouage',
+  occupee: 'shipManv.refusOccupee',
+  collision: 'shipManv.refusCollision',
+} as const satisfies Record<RaisonDuRefusDePose, MsgKey>;
+
+/** La clé de chaque motif de refus sans paramètre. */
+const CLE_DU_MOTIF = {
+  prixSansPayeur: 'bourse.prixSansPayeur',
+  calePleine: 'port.holdFull',
+  surcharge: 'tf.surcharge',
+  chantierInterrompu: 'fleuve.reparationInterrompue',
+  sansNavire: 'port.sansNavire',
+  pasAQuai: 'port.pasAQuai',
+  gesteMaritimeIndisponible: 'port.gesteMaritimeIndisponible',
+  sansConstructeur: 'fleuve.sansConstructeur',
+  sansReparateur: 'fleuve.sansReparateur',
+  sansMateriaux: 'fleuve.sansMateriaux',
+  aucuneBlessureARestaurer: 'sv.aucuneBlessureARestaurer',
+  entretienSansNavire: 'sact.entretienSansNavire',
+  entretienIndisponible: 'sact.entretienIndisponible',
+} as const satisfies Record<Exclude<RaisonDuRefus['motif'], 'nonTentable' | 'pose' | 'bourseInsuffisante' | 'sansMise'>, MsgKey>;
+
+/** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
+ *  action. */
+function quoiRefuse(quoi: QuoiRefuse, cat: Catalogue): PlayerText {
+  return 'action' in quoi ? t('refus.quoiAction', { action: quoi.action }) : t('refus.quoiTest', { de: deElide(testSkillLabel(quoi, cat)) });
+}
+
+/** La phrase joueur d'un refus (`RaisonDuRefus`) : la table UNIQUE que lisent le journal de l'hôte et les chaînes du
+ *  canal IHM. */
+export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProcessus()): PlayerText {
+  switch (r.motif) {
+    case 'nonTentable': return r.qui === null ? t('refus.personneNePeutTenter', { quoi: quoiRefuse(r.quoi, cat) }) : t('refus.nePeutTenter', { qui: r.qui, quoi: quoiRefuse(r.quoi, cat) });
+    case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
+    case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
+    case 'sansMise': return t('sact.tradeNoStake', { name: r.qui });
+    default: return t(CLE_DU_MOTIF[r.motif]);
+  }
+}
+
+/** Le refus `r` rédigé (`humanizeRefus`) ; `null` sans refus. */
+export const refusDit = (r: RaisonDuRefus | null, cat: Catalogue = catalogueDuProcessus()): PlayerText | null => r && humanizeRefus(r, cat);
 
 /** Wrapper : effet de Flow rendu comme UNE phrase (majuscule initiale). Utilisé par `describe`. */
 export function humanizeFlowSentence(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {

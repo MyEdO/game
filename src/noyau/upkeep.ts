@@ -69,7 +69,7 @@ import {
   echoirLesEffets,
   echoirPionsLies,
   echuAHorloge,
-  purgerEtats,
+  purgerLesEtats,
   removeActiveEffects,
   syncDerivedConditions,
 } from '../engine/conditions';
@@ -196,13 +196,9 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   // LDB 72 l.18
   const echu = (x: ConditionInstance) => x.untilTime != null && x.untilTime <= a;
   const reveilDiffere = differerReveilDuDormeur(h, echu, cat);
-  for (const x of (h.conditions ?? []).filter(echu)) {
-    lignes.push(ligneDeTexte(t('upkeep.condFades', { name: nomDe(h), cond: refLabel('etats', { id: x.id }, undefined, cat) })));
-  }
   const sortie: Applique = [];
   echoirPionsLies(h, a, sortie, cat);
-  purgerEtats(h, echu, sortie, cat);
-  lignes.push(...sortie);
+  lignes.push(...sortie, ...purgerLesEtats(h, echu, cat));
   // LDB 20 l.170
   lignes.push(...syncDerivedConditions(h, cat));
   return { lignes, mute: reveilDiffere || geles.length > 0 };
@@ -420,10 +416,10 @@ function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): {
 }
 
 /** UNE journée d'entretien du héros vivant `h` (#T3 — cascade RAW), Tests différés par `defer` : nourriture, eau,
- *  dessoûlage, maladies, convalescence. Rend ses lignes et si une ration de son sac a été mangée. */
+ *  dessoûlage, maladies, convalescence. Rend ses lignes. */
 function journeeDuHeros(
   h: Combatant, service: ServiceDuJour, defer: UpkeepDeferTest, cat: Catalogue,
-): { lignes: EntreeDuJournal[]; ration: boolean } {
+): { lignes: EntreeDuJournal[] } {
   // LDB 18 l.337-343
   const r = dailyFoodUpkeep(
     h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
@@ -440,7 +436,7 @@ function journeeDuHeros(
     defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire' });
   }
   lignes.push(...maladiesEtConvalescence(h, defer, service.soigne, service.peutDeclarer, cat));
-  return { lignes, ration: r.rationConsumed };
+  return { lignes };
 }
 
 /** LDB 20 l.10-14 ; LDB 18 */
@@ -528,7 +524,6 @@ export function runDailyUpkeep(
     return sceneDuLieu ? veilleursDeLaScene({ ...etat, scene: sceneDuLieu }) : [];
   };
   const lines: LigneDEntretien[] = [];
-  let rations = 0;
   // LDB 18 l.340 ; MDG 14 l.238, l.242
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
@@ -597,16 +592,15 @@ export function runDailyUpkeep(
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         // Période NOURRIE (interlude « Entre deux aventures » : gîte et couvert payés par l'Argent
         // à gaspiller, LDB 23) : chaque jour est un repas — la Faim ne s'installe jamais.
-        if (opts.fedDaily) feedFromMeal(h);
+        if (opts.fedDaily) lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         const jour = journeeDuHeros(h, {
-          gardeManger: assures ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h),
+          gardeManger: assures ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
           hasWater,
           soigne: soigne(h, 'groupe'),
           ...(incubation ? { peutDeclarer: (maladieId: string) => incubation(h.id, maladieId) } : {}),
         }, defer, cat);
         entretienDesPlaies(h, d, defer);
         recuperer(h, d, defer, true);
-        if (jour.ration && !cale && !assures) rations++;
         lines.push(...lignesDEntretien(jour.lignes, h.id));
       }
       // LDB 09 l.523 ; AA 09 l.13, l.15
@@ -646,10 +640,10 @@ export function runDailyUpkeep(
         const prise = service?.pitance ? { lodging: 'dehors', food: service.pitance } as const : null;
         const lieu = borne && prise && !paieLaNote(entree, borne, prise, minuit) ? null : borne;
         if (lieu && prise) {
-          feedFromMeal(h);
+          lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
           for (const c of contagionsDesCouchages(service!.nuit, prise, h, rng, cat)) contagion(c);
         }
-        const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h), hasWater: eauDuPays, soigne: soigne(h, lieu) }, defer, cat);
+        const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu) }, defer, cat);
         entretienDesPlaies(h, d, defer);
         recuperer(h, d, defer, false);
         lines.push(...lignesDEntretien(jour.lignes, h.id));
@@ -697,7 +691,6 @@ export function runDailyUpkeep(
       }
     }
   }
-  if (rations > 0) lines.unshift({ entree: ligneDeTexte(t('upkeep.rationsUsed', { n: rations, s: rations > 1 ? 's' : '' })) });
   const vessel = get().vessel;
   const prises = cale ? rationsDeCale(provisions) - rationsDeCale(cale.lots) : 0;
   if (cale && vessel && prises > 0) {

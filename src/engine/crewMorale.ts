@@ -22,7 +22,8 @@ import { findTableEntry, tableOuverte } from './tables';
 import { tirerSigne, type RNG } from './dice';
 import { rollTest, easeDifficulty, ECHEC_SANS_JET, type JetDeTest } from './tests';
 import { meilleurTestDe, refusNePeutTenter } from './skills';
-import type { PlayerText } from '../i18n/playerText';
+import type { RefusNonTentable } from './journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { talentTestSLBonus } from './magic';
 import { skillDRBonus } from './ops';
@@ -168,7 +169,7 @@ export type CrewContributor = CrewContributorBase & (
   /** Valeur de Compétence effective du contributeur pour ce Test, et son jet. */
   | { value: number; jet: JetDeTest; refus?: undefined }
   /** Contributeur qui ne peut pas tenter son Test (`crewRoleValue().refus`) : aucun jet, `ECHEC_SANS_JET`. */
-  | { value?: undefined; refus: PlayerText }
+  | { value?: undefined; refus: RefusNonTentable }
 );
 interface CrewContributorBase {
   /** Rôle ESSENTIEL (MDG 14) : « Tout DR, ou DR négatif, qu'il génère est alors doublé. » */
@@ -187,7 +188,7 @@ interface CrewContributorBase {
 
 export interface CrewTestResult {
   /** Détail par contributeur (DR brut puis doublé si essentiel). */
-  contributions: { label: string; sl: number; essential: boolean; counted: number; refus?: PlayerText }[];
+  contributions: { label: string; sl: number; essential: boolean; counted: number; refus?: RefusNonTentable }[];
   /** Somme des DR (rôles essentiels doublés). */
   baseTotal: number;
   /** ±DR de la bande de Moral courante (MDG 14, EFFETS DU MORAL). */
@@ -362,7 +363,7 @@ export function crewRoleValue(
     const sk = skills[0];
     return {
       ...(sk ? { used: { id: sk.id, ...(sk.spec ? { spec: sk.spec } : {}) } } : {}),
-      refus: refusNePeutTenter(crew, sk ? { skill: sk } : { action: role.label }, cat),
+      refus: refusNePeutTenter(crew, sk ? { skill: sk } : { action: dataLabel(role.label) }),
     };
   }
   return { value: b.value + crewTestModOf(crew), used: b.test.skill };
@@ -373,7 +374,7 @@ export function crewRoleValue(
  *  NOMMÉ, sans valeur : ce Test ne se lance pas (`ECHEC_SANS_JET`, #2588 Q1). */
 export type CrewRoleValue =
   | { value: number; used: RefDesignee; refus?: undefined }
-  | { value?: undefined; used?: RefDesignee; refus: PlayerText };
+  | { value?: undefined; used?: RefDesignee; refus: RefusNonTentable };
 
 /** Modificateurs SUR LA CIBLE du jet d'un rôle d'équipage en combat : Précipitations sur le pont
  *  (MDG 13 l.185, `Combatant.envPrecipitation`), keyées par la Compétence que le rôle tient. SOURCE UNIQUE du jet

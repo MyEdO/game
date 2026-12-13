@@ -509,11 +509,6 @@ const V8C4: Site[] = [
     apres: t('suff.holding', { name: HEROS3, s: 18 }),
   },
   {
-    site: 'exposure.ts — Exposition (le VOLET est un fragment, froid/chaleur)',
-    avant: `${HEROS3} souffre ${'du froid'}.`,
-    apres: t('exp.wounds', { name: HEROS3, what: t('exp.fromCold') }),
-  },
-  {
     site: 'mountTravel.ts — Test d’effondrement d’une monture (Compétence lue à `skills.json`)',
     avant: `Résistance (${BETE4}, effondrement)`,
     apres: t('mt.testCollapseOf', { skill: refLabel('skills', { id: 'resistance' }), mount: BETE4 }),
@@ -569,11 +564,6 @@ const HEROS5 = 'Sigrid';
 const V8C5: Site[] = [
 
   {
-    site: 'drunkenness.ts — gueule de bois (2ᵉ Test du dessoûlage)',
-    avant: `${HEROS5} a la gueule de bois : 1 Exténué pendant ${4} h.`,
-    apres: t('drunk.hangover', { name: HEROS5, h: 4 }),
-  },
-  {
     site: 'items.ts — munition d’une pièce d’artillerie (fonction de PRODUCTION)',
     avant: 'Boulet et poudre',
     apres: ammoFamilyLabel(findTrappingById, 'armes-de-siege'),
@@ -603,16 +593,6 @@ const V8C5: Site[] = [
     site: 'travel.ts — libellé du Test de marche forcée (Compétence lue à la donnée)',
     avant: 'marche forcée : Test de Résistance',
     apres: t('trv.forcedMarchLabel', { skill: refLabel('skills', { id: 'resistance' }) }),
-  },
-  {
-    site: 'travel.ts — échec de marche forcée, porteur SURCHARGÉ (fragment)',
-    avant: `${HEROS5} — marche forcée : ÉCHEC, +${2} Exténué${' (surchargé)'}.`,
-    apres: t('trv.forcedMarchFail', { name: HEROS5, n: 2, over: t('trv.fragOverloaded') }),
-  },
-  {
-    site: 'combat/roundHooks.ts — « Se fatiguer » (LDB 16 l.97, apostrophe DROITE au site)',
-    avant: `${HEROS5} s'épuise (effort soutenu) : Exténué.`,
-    apres: t('turn.exhausted', { name: HEROS5 }),
   },
   {
     site: 'rollFlowFactory.ts — relance OFFERTE (repli sur « Bénédiction de Chance »)',
@@ -685,9 +665,9 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(12);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(21);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(15);
-    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(15);
-    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(18);
-    expect(TOUS.length).toBe(103);
+    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(14);
+    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
+    expect(TOUS.length).toBe(99);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

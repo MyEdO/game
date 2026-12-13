@@ -19,7 +19,6 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { file as fichierDesSorts } from '../data/schemas/defs/spells';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,14 +61,11 @@ beforeEach(() => {
 });
 
 describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
-  it('cible derrière un mur → refus dans le FEED de combat (pas le journal), pas de modale', () => {
+  it('cible derrière un mur → refus dit à l’écran (ni au feed ni au journal), pas de modale', () => {
     const { w, hidden } = setup();
     castSpell(banc.getState, banc.setState, w, hidden, 'carreau');
     expect(banc.getState().pendingCast).toBeNull();
-    // EN COMBAT, le refus est VISIBLE dans le feed (battle.log) — pas dans le journal d'exploration
-    // invisible pendant le combat (B4 : un refus muet passe pour un bug).
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/pas de ligne de vue/i);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).not.toMatch(/pas de ligne de vue/i);
+    expect(banc.getState().refus?.texte).toMatch(/pas de ligne de vue/i);
   });
 
   it('ligne dégagée (brèche) → la modale s’ouvre', () => {
@@ -108,7 +104,7 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
     banc.setState({ battle: { ...b, combatants: [...b.combatants, ally] } });
     castSpell(banc.getState, banc.setState, w, ally, 'carreau');
     expect(banc.getState().pendingCast).toBeNull();
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/pas de ligne de vue/i);
+    expect(banc.getState().refus?.texte).toMatch(/pas de ligne de vue/i);
   });
 
   it('sur SOI-MÊME : jamais bloqué par la LdV', () => {
@@ -119,13 +115,12 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
 });
 
 describe('castSpell — Portée (LDB 47) : refus VISIBLE en combat (B4)', () => {
-  it('cible hors de portée → message dans le FEED de combat, pas de modale', () => {
+  it('cible hors de portée → refus dit à l’écran, pas de modale', () => {
     const { w, seen } = setup();
     w.characteristics['force-mentale'] = 2; // Carreau = FM/2 → 1 case ; e-vu est à 14 cases (LdV dégagée en y=0)
     castSpell(banc.getState, banc.setState, w, seen, 'carreau');
     expect(banc.getState().pendingCast).toBeNull();
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/hors de portée/i);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).not.toMatch(/hors de portée/i);
+    expect(banc.getState().refus?.texte).toMatch(/hors de portée/i);
   });
 });
 
@@ -140,7 +135,7 @@ describe('ZdE « jet puis pose » — LdV vers la case centre À LA POSE', () =>
     banc.setState({ pendingCast: { ...pc, result: { cast: true, roll: 11, target: 70, sl: 4, isCritical: false, isFumble: false } as never } });
     banc.getState().jetRegler('incantation', 'carte', 'zone');
     banc.getState().cliquerLaCase({ x: 16, y: 4 }); // centre masqué par le mur
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/pas de ligne de vue/i);
+    expect(banc.getState().refus?.texte).toMatch(/pas de ligne de vue/i);
     expect(banc.getState().pendingCast?.zone?.placing).toBe(true); // la pose continue
     banc.getState().cliquerLaCase({ x: 16, y: 0 }); // brèche : e-vu dans le rayon → appliqué
     expect(banc.getState().pendingCast).toBeNull();

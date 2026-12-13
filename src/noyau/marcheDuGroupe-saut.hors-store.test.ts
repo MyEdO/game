@@ -8,7 +8,6 @@ import { emptyScene, type Scene } from './monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { t } from '../i18n';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
-import { texteDe } from '../engine/journal.testkit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -31,7 +30,8 @@ function auBord(m: number) {
   banc.setState({ mode: 'exploration', scene: gouffre(), party: [heros], partyPos: { x: 1, y: 1, z: 1 }, dialogue: null, battle: null } as never);
 }
 const depart = { x: 1, y: 1, z: 1 };
-const derniereLigne = () => texteDe(banc.getState().journal[banc.getState().journal.length - 1]);
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const derniereLigne = () => banc.getState().refus?.texte;
 
 describe('sauter — LDB 15 l.76', () => {
   it('dans la portée libre (Mouvement/3 m) : le groupe franchit d’office, sans Test', () => {

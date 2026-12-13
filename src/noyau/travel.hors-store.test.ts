@@ -6,7 +6,14 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById } from '../engine/items';
-import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import {
+  catalogueDuJeu5e,
+  ouvrirLeBanc,
+  type Banc,
+  capterLesEntrees,
+} from './banc.testkit';
+import { entreeDeFait, faitDePossession } from '../engine/faits';
+import { possessionLabel } from '../engine/possession';
 import { seedBattleRng } from './battleRng';
 import { emptyScene, Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
@@ -184,7 +191,24 @@ describe('partirEnVoyage — à pied', () => {
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(450); // 30 km ÷ 4 km/h = 7 h 30, d'une traite
     // Marche forcée (LDB 51 l.195) : Tests de Résistance journalisés.
-    expect(st.journal).toContainEqual(expect.objectContaining({ sorte: 'jet', contexte: expect.objectContaining({ id: 'marcheForcee' }) }));
+    expect(st.journal).toContainEqual(expect.objectContaining({ sorte: 'jet', contexte: { id: 'marcheForcee' } }));
+  });
+
+  it.each([
+    { endurance: 1, reussi: false },
+    { endurance: 100, reussi: true },
+  ])('marche forcée roulée d’office à l’arrivée (Endurance $endurance) : son jet, puis le fait de son échec, au journal comme à l’issue du récap (LDB 51 l.195)', ({ endurance, reussi }) => {
+    const h = hero({ characteristics: { ...hero().characteristics, endurance }, items: [ration('r1')] });
+    setup(map({ km: 30 }), [h]);
+    seedBattleRng(1);
+    banc.getState().partirEnVoyage('r1', 'pied', { hoursPerDay: 10 });
+    const { journal, travelRecap } = banc.getState();
+    const i = journal.findIndex((e) => e.sorte === 'jet' && e.contexte?.id === 'marcheForcee');
+    const faits = reussi ? [] : [{ sorte: 'fait', fait: { genre: 'etat', cible: h.id, id: 'extenue', valeur: 1 } }];
+    expect(journal.slice(i, i + 1 + faits.length), 'le jet, puis ses faits').toMatchObject([{ sorte: 'jet', reussi, contexte: { id: 'marcheForcee' } }, ...faits]);
+    const rangee = travelRecap!.days.flatMap((d) => d.entries ?? []).find((e) => e.label === t('step.marcheForcee'));
+    expect(rangee?.issue, 'l’issue de la rangée du récap').toMatchObject(faits);
+    expect(rangee?.issue).toHaveLength(faits.length);
   });
 
   it('cœur 5e : l’allure de 10 h/jour ne recense aucune marche forcée, règle du seul LDB (LDB 51 l.195 ; #1816)', () => {
@@ -215,7 +239,7 @@ describe('partirEnVoyage — transports payants (LDB 51 l.178-189)', () => {
     expect(st.scene?.id).toBe('lieu-a-scene'); // pas parti
     expect(st.travelPlan).toBeNull();
     expect(toBrass(partyMoneyTotal(() => st))).toBe(60); // rien débité
-    expect(st.journal.some((l) => texteDe(l) === 'Pas assez d’argent : il faut 5 CO.')).toBe(true);
+    expect(st.refus?.texte).toBe('Pas assez d’argent : il faut 5 CO.');
   });
 
   it('vitesse d’auteur sur la route (EiS ch.1 : diligence à 3 km/h) respectée', () => {
@@ -380,7 +404,7 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
     expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });
 
-  it('surcharge EN ROUTE (le groupe se charge à la halte) : recap « stalled »', () => {
+  it('surcharge EN ROUTE (le groupe se charge à la halte) : le refus `surcharge` au journal, recap « stalled »', () => {
     setup(map({ km: 30 }));
     banc.getState().partirEnVoyage('r1', 'pied');
     expect(banc.getState().pendingRest?.phase).toBe('setup');
@@ -388,7 +412,9 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
     const h = banc.getState().party[0];
     const hallebardes = Array.from({ length: 8 }, (_, i): ItemInstance => ({ ...itemFromTrappingById('hallebarde', idsDeTest)!, uid: `hb${i}`, enc: 3 }));
     banc.setState({ party: [{ ...h, items: [...(h.items ?? []), ...hallebardes] }] });
+    const avant = banc.getState().journal.length;
     sleepThroughHalt();
+    expect(banc.getState().journal.slice(avant).filter((e) => e.sorte === 'refus'), 'l’arrêt dit son refus typé (#6719)').toEqual([{ sorte: 'refus', raison: { motif: 'surcharge' } }]);
     expect(banc.getState().travelRecap?.status).toBe('stalled');
     expect(banc.getState().travelPlan?.interrupted).toBe(true);
   });
@@ -401,7 +427,7 @@ describe('refus de départ (#3059) — `partirEnVoyage` refuse en le disant', ()
     const st = banc.getState();
     expect(st.travelPlan).toBeNull();
     expect(st.travelRecap).toBeNull();
-    expect(texteDe(st.journal[st.journal.length - 1])).toBe('Le groupe est trop chargé pour avancer — allégez les sacs.');
+    expect(st.refus?.texte).toBe('Le groupe est trop chargé pour avancer — allégez les sacs.');
   });
 
   it('bourse insuffisante : rien débité, le refus de la bourse dit le prix', () => {
@@ -410,7 +436,7 @@ describe('refus de départ (#3059) — `partirEnVoyage` refuse en le disant', ()
     const st = banc.getState();
     expect(st.travelPlan).toBeNull();
     expect(toBrass(partyMoneyTotal(() => st))).toBe(60);
-    expect(texteDe(st.journal[st.journal.length - 1])).toBe('Pas assez d’argent : il faut 5 CO.');
+    expect(st.refus?.texte).toBe('Pas assez d’argent : il faut 5 CO.');
   });
 
   it('offre absente (véhicule sans tarif) : aucun voyage, le refus au journal', () => {
@@ -419,7 +445,7 @@ describe('refus de départ (#3059) — `partirEnVoyage` refuse en le disant', ()
     const st = banc.getState();
     expect(st.travelPlan).toBeNull();
     expect(st.scene?.id).toBe('lieu-a-scene');
-    expect(texteDe(st.journal[st.journal.length - 1])).toBe('Aucun passage n’est proposé pour ce mode sur cette route.');
+    expect(st.refus?.texte).toBe('Aucun passage n’est proposé pour ce mode sur cette route.');
   });
 });
 
@@ -795,6 +821,27 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       }
     }
     expect(degraded).toBe(true);
+  });
+
+  it('bête morte ou à la patte brisée abandonnée sur la route : son propriétaire la perd au journal (EDOC 07 l.163)', () => {
+    reglerLaPartie('voyage-allures', true);
+    let perdue = false;
+    for (let seed = 1; seed <= 20 && !perdue; seed++) {
+      seedBattleRng(seed);
+      const h = hero();
+      setup(map({ km: 80 }), [h], [chienDeTraitDresse('m1', h.id)]);
+      const bete = banc.getState().possessions[0];
+      const journal = capterLesEntrees(banc);
+      banc.getState().partirEnVoyage('r1', 'monture', { allure: 'galop' });
+      draineCascade(banc.getState);
+      if (!banc.getState().possessions[0].destroyed) continue;
+      perdue = true;
+      const proprietaire = banc.getState().party[0];
+      expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession')).toEqual([
+        entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: 'm1', nom: possessionLabel(bete, banc.getState().catalogue) } }, -1), { libelle: t('tf.abandonSurLaRoute') }),
+      ]);
+    }
+    expect(perdue).toBe(true);
   });
 
   it('fer/sangle/boiteux sont remis en état à l’ARRIVÉE (choix documenté — RAW sans coût ni durée)', () => {

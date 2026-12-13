@@ -1839,27 +1839,27 @@ export function encDeLaCapacite(porteurs: readonly Pick<Combatant, 'items'>[], c
   return porteurs.reduce((s, c) => s + (c.items ?? []).filter((i) => itemCapability(i, cap)).reduce((e, i) => e + i.enc, 0), 0);
 }
 
-/** Retire des inventaires de `porteurs`, dans leur ordre, des objets portant la capacité `cap` jusqu'à `enc` Enc au
- *  moins, puis re-dérive l'équipement des porteurs touchés. Mute les porteurs. */
+/** Retire des inventaires de `porteurs`, dans leur ordre, des objets entiers portant la capacité `cap` jusqu'à `enc` Enc
+ *  au moins (`retirerLesUnites`), dits dans `a` sous `source`. Mute les porteurs. */
 export function consommerLaCapacite(
   porteurs: readonly Combatant[],
   cap: keyof ItemCapabilities,
   enc: number,
-  cat: Catalogue = catalogueDuProcessus(),
+  a: Applique,
+  source: SourceDuFait,
+  cat: Catalogue,
 ): void {
   let reste = enc;
   for (const c of porteurs) {
     if (reste <= 0) return;
-    const pris = new Set<string>();
+    const pris: Record<string, number> = {};
     for (const i of c.items ?? []) {
       if (reste <= 0) break;
       if (!itemCapability(i, cap)) continue;
-      pris.add(i.uid);
+      pris[i.uid] = unitesDeLObjet(i);
       reste -= i.enc;
     }
-    if (!pris.size) continue;
-    c.items = (c.items ?? []).filter((i) => !pris.has(i.uid));
-    recomputeLoadout(c, cat);
+    if (Object.keys(pris).length) retirerLesUnites(c, pris, a, source, cat);
   }
 }
 
@@ -2484,15 +2484,15 @@ export function spendChamberedRound(c: Combatant, weapon: Weapon, cat: Catalogue
   return (reg.chambered ?? 0) > 0;
 }
 
-/** CONSOMME une munition tirée (décrément `qty`, retrait à 0) LÀ OÙ ELLE VIT : stock du poste servi
- *  (`mannedPoste.ammo`) ou inventaire du tireur — source unique du décrément (tir individuel ET bordée). */
-export function consumeAmmo(c: Combatant, used: ItemInstance): void {
+/** CONSOMME une munition tirée LÀ OÙ ELLE VIT : le stock du poste servi (`mannedPoste.ammo`), décrémenté et vidé à 0, ou
+ *  l'inventaire du tireur, par `retirerLesUnites`, son fait dit dans `a` sous `source` — source unique du décrément (tir
+ *  individuel ET bordée). */
+export function consumeAmmo(c: Combatant, used: ItemInstance, a: Applique, source: SourceDuFait, cat: Catalogue): void {
   if ((used.qty ?? 0) <= 0) return;
-  used.qty = (used.qty ?? 0) - 1;
-  if (used.qty > 0) return;
   const poste = c.mannedPoste;
-  if (poste?.ammo?.some((i) => i.uid === used.uid)) poste.ammo = poste.ammo.filter((i) => i.uid !== used.uid);
-  else c.items = (c.items ?? []).filter((i) => i.uid !== used.uid);
+  if (!poste?.ammo?.some((i) => i.uid === used.uid)) return void retirerLesUnites(c, { [used.uid]: 1 }, a, source, cat);
+  used.qty = (used.qty ?? 0) - 1;
+  if (used.qty <= 0) poste.ammo = poste.ammo.filter((i) => i.uid !== used.uid);
 }
 
 /** Arme à distance « augmentée » par la munition tirée : Dégâts combinés (flats additionnés, BF si l'un

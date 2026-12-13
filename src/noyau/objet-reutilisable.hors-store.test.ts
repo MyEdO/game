@@ -5,7 +5,10 @@
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
+import { ligneDeTexte } from '../engine/journal';
+import { t } from '../i18n';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { contractDisease } from '../engine/disease';
@@ -14,6 +17,7 @@ import { addCondition } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 
 type ObjetDuBanc = Extract<NonNullable<LivreDeTest['trappings.json']>[number], { categorie: 'trapping' }>;
 type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
@@ -34,6 +38,9 @@ const catalogue = catalogueDeTest({
   'maladies.json': [...(base['maladies.json'] ?? []), maladie(poux), maladie(autre)],
   'trappings.json': [
     ...(base['trappings.json'] ?? []),
+    objet('potion-du-banc', {
+      consumable: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'cureDisease', disease: { id: poux } }] } },
+    }),
     objet('outil-du-banc', {
       reutilisable: true,
       consumable: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'cureDisease', disease: { id: poux } }] } },
@@ -61,6 +68,27 @@ const garde = (banc: Banc) => heros(banc).items?.some((i) => i.uid === 'objet');
 const porte = (...ids: string[]) => (h: Combatant) => {
   h.diseases = ids.map((id) => contractDisease(id, desDuTest, { incubation: 0 }, catalogue)!);
 };
+
+describe('L’usage d’un objet dit sa conséquence sur les biens (LDB 13 l.106)', () => {
+  it('la potion consommée : l’évènement du geste porte EXACTEMENT sa perte, sous l’action d’usage', () => {
+    const banc = avecLObjet('potion-du-banc', porte(poux));
+    const journal = capterLesEntrees(banc);
+    const potion = heros(banc).items![0];
+    banc.actions.utiliserLObjet('objet');
+    expect(garde(banc), 'la potion est bue').toBe(false);
+    expect(journal.slice(0, 2), 'le geste dit la perte, puis la potion sa guérison').toEqual([
+      entreeDeFait(heros(banc), faitDePossession(heros(banc), objetPossede(potion), -1), { entite: { kind: 'action', id: 'usage-objet' } }),
+      ligneDeTexte(t('rest.cured', { name: 'Hans', disease: refLabel('maladies', { id: poux }, undefined, banc.getState().catalogue) })),
+    ]);
+  });
+
+  it('l’outil réutilisable : le geste seul, aucun bien perdu', () => {
+    const banc = avecLObjet('outil-du-banc', porte(poux));
+    const journal = capterLesEntrees(banc);
+    banc.actions.utiliserLObjet('objet');
+    expect(journal[0]).toEqual(ligneDeTexte(t('cs.useConsumable', { name: 'Hans', item: 'outil-du-banc' })));
+  });
+});
 
 describe('Objet réutilisable — l’usage ne le consomme pas', () => {
   it('l’outil guérit la maladie qu’il vise, et reste', () => {

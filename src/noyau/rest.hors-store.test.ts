@@ -1,6 +1,9 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { applyEffects, nePeutPasDifferer } from './combatEffects';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { t } from '../i18n';
 import { sleepParty } from './restFlow';
 import { poserLeNommeur } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
@@ -17,7 +20,7 @@ import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
-import { faitDePrivation, faitsDe } from '../engine/faits';
+import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from '../engine/faits';
 import { isDeepStrictEqual } from 'node:util';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -204,25 +207,29 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     expect(faitsDe(banc.getState().journal).filter((f) => isDeepStrictEqual(f, repas))).toHaveLength(1);
   });
 
-  it('la consommation collective ne désigne aucun héros, même si le texte commence par son nom', () => {
-    const h = hero({ id: 'a', label: 'Le groupe', items: [itemFromTrappingById('ration', () => 'r')!] });
+  it('la ration prise au sac se dit au bilan du héros qui la porte, sous la Faim et la Soif (LDB 66 l.20)', () => {
+    const ration = itemFromTrappingById('ration', () => 'r')!;
+    const h = hero({ id: 'a', label: 'Le groupe', items: [ration] });
     banc.setState({ party: [h], gameTime: 12 * 60, lastUpkeepDay: 0 });
 
     const bilan = sleepParty(banc.getState, banc.setState);
 
-    expect(bilan.filter((ligne) => (ligne.issue ?? []).map((x) => texteDe(x)).join(' ') === 'Le groupe entame ses provisions (1 ration).').map((ligne) => ligne.actorId))
-      .toEqual([undefined]);
+    const porteur = banc.getState().party[0];
+    expect(bilan.flatMap((ligne) => (ligne.issue ?? []).filter((x) => x.sorte === 'fait' && x.fait.genre === 'possession').map((entree) => [ligne.actorId, entree])))
+      .toEqual([['a', entreeDeFait(porteur, faitDePossession(porteur, objetPossede(ration), -1), { entite: { kind: 'regle', id: 'faim-et-soif' } })]]);
   });
 
-  it('compose la ligne de récupération avec le nom du héros dans le seul journal', () => {
+  it('dit l’Exténué dissipé par son fait, au bilan du héros et au journal sous le nom du héros', () => {
     const h = hero({ id: 'a', conditions: [{ id: 'extenue', value: 1 }] });
     banc.setState({ party: [h], gameTime: 12 * 60, lastUpkeepDay: 0 });
     const ancien = poserLeNommeur((id) => id === 'a' ? fixtureText('Autre') : null);
     try {
       const bilan = sleepParty(banc.getState, banc.setState, 1, { fedDaily: true });
-      const note = 'se réveille reposé (Exténué dissipé).';
-      expect(bilan.filter((ligne) => (ligne.issue ?? []).map((x) => texteDe(x)).join(' ') === note)).toMatchObject([{ actorId: 'a' }]);
-      expect(banc.getState().journal.map((e) => texteDe(e))).toContain(`Autre ${note}`);
+      const dissipe = { sorte: 'fait', fait: { genre: 'etat', cible: 'a', id: 'extenue', valeur: -1 } };
+      expect(bilan.filter((ligne) => (ligne.issue ?? []).some((x) => x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue')))
+        .toMatchObject([{ actorId: 'a', issue: [dissipe] }]);
+      const auJournal = banc.getState().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'extenue');
+      expect(auJournal).toMatchObject([{ ...dissipe, nom: 'Autre' }]);
     } finally {
       poserLeNommeur(ancien);
     }
@@ -273,5 +280,39 @@ describe('sleepParty — la ligne de nuit retire le nom que le texte compose (#4
     } finally {
       poserLeNommeur(pose);
     }
+  });
+});
+
+describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.337-343)', () => {
+  const affame = () => hero({ id: 'a', label: 'Affamé', hunger: { days: 2, tests: 1, failures: 0 } });
+  const repu = () => hero({ id: 'b', label: 'Repu' });
+  const faimLevee = (id: string) => {
+    const c = banc.getState().party.find((h) => h.id === id)!;
+    return entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 }));
+  };
+  const privations = (journal: readonly EntreeDuJournal[]) => journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'privation');
+
+  it('le repas du groupe : sa ligne, puis la faim levée du seul affamé', () => {
+    banc.setState({ party: [affame(), repu()], battle: null });
+    const journal = capterLesEntrees(banc);
+    nePeutPasDifferer(applyEffects(banc.getState, banc.setState, [{ type: 'mealParty' }]), 'rest.hors-store.test');
+    expect(journal).toEqual([ligneDeTexte(t('eff.repas')), faimLevee('a')]);
+    expect(texteDe(journal[0]), 'la ligne ne redit pas la faim que le fait lève').toBe('Le groupe prend un vrai repas.');
+  });
+
+  it('la pitance d’une nuit au logis : la faim levée du seul affamé', () => {
+    banc.setState({ party: [affame(), repu()], battle: null, gameTime: 12 * 60, lastUpkeepDay: 0 });
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { maison: true } });
+    for (const id of ['a', 'b']) banc.getState().fenetreChoisir('repos', 'pitance', 'maison', id);
+    const journal = capterLesEntrees(banc);
+    banc.getState().fenetreValider('repos');
+    expect(privations(journal)).toEqual([faimLevee('a')]);
+  });
+
+  it('la période nourrie : la faim levée du seul affamé', () => {
+    banc.setState({ party: [affame(), repu()], battle: null, gameTime: 12 * 60, lastUpkeepDay: 0 });
+    const journal = capterLesEntrees(banc);
+    sleepParty(banc.getState, banc.setState, 1, { fedDaily: true });
+    expect(privations(journal)).toEqual([faimLevee('a')]);
   });
 });

@@ -5,7 +5,7 @@ import {
   TAILLE_DU_GROUPE, TARIFS_DE_L_HOSPICE, type PartieDuRoguelite,
 } from './index';
 import {
-  articleDuCatalogue, aubeApresNuits, dayIndex, formatMoney, gesteDeLaisserPasserLeTemps, LOGEMENT_DE_L_HOSPICE, LOGEMENT_DU_RELAIS, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
+  articleDuCatalogue, aubeApresNuits, dayIndex, gesteDeLaisserPasserLeTemps, LOGEMENT_DE_L_HOSPICE, LOGEMENT_DU_RELAIS, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
   poserLesReglesDuRoguelite, saitSoigner, SORTES_DU_HAMEAU, toBrass, TROPHEE,
 } from '../noyau';
 import { relireLaPartie } from './partie.testkit';
@@ -16,6 +16,7 @@ import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
 import { contractDisease } from '../../../../src/engine/disease';
 import { t } from '../../../../src/i18n';
 import { COND, DESIGNATIONS, hasCondition, limiteDeCritiques, reserveDuHeros } from '../../../../src/noyau';
+import { humanizeRefus } from '../noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -329,7 +330,7 @@ describe('le soin de l’hospice', () => {
     try {
       poserLaBourse(e, TARIFS_DE_L_HOSPICE.blessures[1] - 1);
       const bourses = e.roster.map((x) => couronnes([x]));
-      const refus = t('bourse.montantRefuse', { cost: formatMoney(enCouronnes(TARIFS_DE_L_HOSPICE.blessures[1]!)) });
+      const refus = humanizeRefus({ motif: 'bourseInsuffisante', cout: enCouronnes(TARIFS_DE_L_HOSPICE.blessures[1]!) });
       expect(refusDeLHospice(e, e.heros(id)!, 'blessures')).toBe(refus);
       expect(confierALHospice(e, id, 'blessures')).toBe(refus);
       expect(e.roster.map((x) => couronnes([x]))).toEqual(bourses);
@@ -383,7 +384,7 @@ describe('le soin de l’hospice', () => {
       expect(refus).toBeNull();
       const opere = e.heros(id)!.c;
       expect(opere.dead).toBeFalsy();
-      expect(e.journal.join(' '), 'le chirurgien arrête l’Hémorragie entre deux passes').toMatch(/Hémorragique retiré/);
+      expect(e.journal.join(' '), 'le chirurgien arrête l’Hémorragie entre deux passes').toMatch(/retire \d+ État Hémorragique/);
       expect(e.journal.join(' '), 'l’opération abandonnée').toContain(t('medic.interrupted', { healer: 'Chirurgien' }));
       expect(opere.traumas, 'la plaie d’origine reste à opérer').toContainEqual(expect.objectContaining({ label: 'Plaie', location: 'corps', needsSurgery: true }));
       expect(opere.criticalWounds ?? 0, 'au seuil des Blessures critiques (LDB 18 l.34)').toBeGreaterThanOrEqual(limiteDeCritiques(opere));
@@ -412,7 +413,7 @@ describe('le soin de l’hospice', () => {
     try {
       e.heros(id)!.c.traumas = [{ uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
       poserLaBourse(e, PRIX_DES_LARMES[2]! - 1);
-      const refus = t('bourse.montantRefuse', { cost: formatMoney(enCouronnes(PRIX_DES_LARMES[2]!)) });
+      const refus = humanizeRefus({ motif: 'bourseInsuffisante', cout: enCouronnes(PRIX_DES_LARMES[2]!) });
       expect(refusDesLarmes(e, e.heros(id)!)).toBe(refus);
       expect(prierLesLarmes(e, id)).toBe(refus);
       expect(couronnes(e.roster)).toBe(PRIX_DES_LARMES[2]! - 1);
@@ -428,7 +429,7 @@ describe('bâtir au hameau (le `prix` du palier, MyEdO/game#5468)', () => {
       poserLesTrophees(e, 10);
       const cout = palierSuivant(e, 'hospice')!.cout;
       poserLaBourse(e, cout - 1);
-      expect(ameliorer(e, 'hospice')).toBe(t('bourse.montantRefuse', { cost: formatMoney(enCouronnes(cout)) }));
+      expect(ameliorer(e, 'hospice')).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: enCouronnes(cout) }));
       expect([couronnes(e.roster), e.niveaux.hospice]).toEqual([cout - 1, 0]);
       expect(e.etat.party, 'au hameau, personne n’est engagé : la compagnie paie seule').toEqual([]);
       poserLaBourse(e, cout + 1);

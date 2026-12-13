@@ -9,14 +9,13 @@ import { hasSurgery } from './combatFeatures/dispatch';
 import {
   COND,
   loseWounds,
-  removeCondition,
   reprendreConnaissance,
   recoveredStacks,
   hasSurgeryLockedCondition,
   syncDerivedConditions,
   stacks,
-  faitsDesPoses,
   pionsRetirables,
+  retirerLEtat,
   raisonVerrouDe,
 } from './conditions';
 import { fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
@@ -28,11 +27,10 @@ import type { RNG } from './dice';
 import { isStructure } from './structures';
 import { possesses } from './skills';
 import { objetDuTrapping, retirerLesUnites, unitesDeLObjet } from './items';
-import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
-import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
+import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -370,9 +368,7 @@ export function applyHealWounds(
   if (delta === 0) return 0;
   // CRB 042 l.57 : tout PB regagné compte, quelle qu’en soit la source. Un Sort ou une Prière ne compte qu’une fois.
   if (healed > 0 && (magique || regimeDesBlessures(cat).regime === 'crb') && target.conditions.some((c) => c.id === COND.hemorragique)) {
-    const sortieDuSaignement: Applique = [];
-    for (const f of faitsDesPoses(target, [COND.hemorragique], () => removeCondition(target, COND.hemorragique, healed, sortieDuSaignement, cat))) a.push(entreeDeFait(target, f, source));
-    a.push(...sortieDuSaignement);
+    a.push(...retirerLEtat(target, COND.hemorragique, healed, cat, source));
   }
   if (wake && target.wounds.current > 0) {
     target.roundsAtZero = 0;
@@ -387,7 +383,7 @@ export function applyHealWounds(
 /** CRB 038 l.23+27 et CRB 042 l.57. Le Bandage engagé agit même sur échec. LDB 09 l.261+528 et AA 07 l.9. */
 export function resolveSoinDEtat(target: Combatant, etat: HealMode, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue, intBonus: number, deMaladresse?: number): EntreeDuJournal[] {
   const retrait = garanti(retraitParSoins(etat, cat), etat, 'retrait par un Test de soin');
-  const log = retirerParSoins(target, etat, pionsRetiresParSoins(retrait, sl, stacks(target, etat, cat), success, p, cat, intBonus), cat);
+  const log = retirerLEtat(target, etat, pionsRetiresParSoins(retrait, sl, stacks(target, etat, cat), success, p, cat, intBonus), cat);
   if (p.bandages || success) log.push(...panserLaPlaie(target));
   if (!success && deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, cat);
   return log;
@@ -405,15 +401,6 @@ export function exigeLeDeDeMaladresse(soin: { test?: TestDeSoin; roll: number | 
 export function maladresseDeSoin(target: Combatant, de: number, log: Applique, cat: Catalogue): number {
   const perte = Math.min(de, Math.max(0, target.wounds.current - 1));
   return loseWounds(target, perte, null, log, 'sans', cat, 'maladresseDeSoin');
-}
-
-function retirerParSoins(target: Combatant, etat: HealMode, retrait: number, cat: Catalogue): Applique {
-  const sortie: Applique = [];
-  const [fait] = faitsDesPoses(target, [etat], () => removeCondition(target, etat, retrait, sortie, cat));
-  const retires = -(fait?.valeur ?? 0);
-  const nomDeLEtat = entreeDe('etats', etat, cat)?.label ?? etat;
-  if (retires <= 0) return [ligneDeTexte(t('heal.etatResiste', { name: nomDe(target), etat: nomDeLEtat }))];
-  return [ligneDeTexte(t('heal.etatRetire', { name: nomDe(target), n: retires, etat: nomDeLEtat })), ...sortie];
 }
 
 /** `c` porte-t-il une Blessure Critique de la rencontre qu'aucun pansement ne couvre encore ? LDB 09 l.260, LDB 72 l.20 */
@@ -438,7 +425,7 @@ export function resolveWoundsHeal(
   // CRB 042 l.57 et 100 l.44. Le Bandage s’ajoute aux seuls PB effectifs, avant le contrôle du réveil.
   if (p.bandages && crb) {
     for (const etat of actesDeSoin(cat)) {
-      if (!estActeDuCorps(etat) && retraitParSoins(etat, cat)?.bandage && pionsRetirables(target, etat, false, cat) > 0) log.push(...retirerParSoins(target, etat, 1, cat));
+      if (!estActeDuCorps(etat) && retraitParSoins(etat, cat)?.bandage && pionsRetirables(target, etat, false, cat) > 0) log.push(...retirerLEtat(target, etat, 1, cat));
     }
   }
   if (crb && !success) {

@@ -298,7 +298,7 @@ describe('Poursuite terrestre (#95)', () => {
     expect([0, 1].filter((siege) => intentAllowedFor(banc.getState(), siege, 'jetRegler', ['cascade', 'abandon', true])), 'l’hôte seul').toEqual([0]);
     banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
     banc.getState().jetRegler('cascade', 'abandon', true);
-    expect(texteDe(banc.getState().journal.slice(-1)[0])).toBe(refusAuSiegeDuMonde(banc.getState()));
+    expect(banc.getState().refus?.texte).toBe(refusAuSiegeDuMonde(banc.getState()));
     expect(pursuitOf(banc.getState()), 'la poursuite continue').not.toBeNull();
   });
 

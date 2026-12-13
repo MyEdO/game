@@ -11,7 +11,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
 import { emptyScene } from './monde/scene';
 import { testValue } from '../engine/skills';
-import { entreeDeFait, faitDePrix } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDePrix } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { formatMoney, fromBrass, PA_PER_CO, toBrass, toMoney } from '../engine/money';
 import { redigerLEntree } from '../hote/journal';
@@ -20,7 +20,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
 import { ouvrirMarchandage, prixDuMarchandage } from './merchantFlow';
-import { creditBourse, partyMoneyTotal, payFromGroup } from './bourseFlow';
+import { creditBourse, drainGroup, partyMoneyTotal, payFromGroup } from './bourseFlow';
 import { devisDAchatEnPort } from './portFlow';
 import { devisDAchatDeCargaison } from './landMarketFlow';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -195,20 +195,26 @@ describe('Négoce de cargaison — l’achat refusé faute de bourse dit le prix
   }
 });
 
+/** Le groupe `groupe` posé au lieu A d'une carte A–B dont la route `r` se fait en diligence à billet (48 sous à
+ *  l'extérieur, 96 à l'intérieur). */
+function auDepartDuBillet(groupe: Combatant[]): void {
+  const depart = emptyScene('depart-billet', 6, 6);
+  const arrivee = emptyScene('arrivee-billet', 6, 6);
+  const carte: WorldMap = {
+    id: 'carte-billet', label: 'Carte', params: { perilDie: 0 },
+    places: [{ id: lieuDeTest('A'), label: 'A', pos: { x: 0, y: 0 }, scene: { id: depart.id } }, { id: lieuDeTest('B'), label: 'B', pos: { x: 5, y: 5 }, scene: { id: arrivee.id } }],
+    routes: [{ id: 'r', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 100, modes: ['diligence'], billets: { diligence: { prix: { exterieur: 48, interieur: 96 }, depuis: { id: lieuDeTest('A') }, maison: 'test' } } }],
+  };
+  get().fixerLeGroupe(groupe);
+  const identite = { type: 'projet', id: 'billet', label: 'Billet', versionContenu: 1, maison: 'Banc du billet.' } as const;
+  const projet = parseProject(documentDeProjet(identite, [depart, arrivee], { worldMap: carte, narratif: emptyNarratif() }));
+  get().chargerLeProjet({ scenes: projet.scenes, entryId: depart.id, worldMap: projet.worldMap, projet });
+}
+
 describe('Billet marchandé — son prix n’a qu’une voix, le paiement du passage (EDO 01 l.142)', () => {
   it('la validation n’écrit aucun prix ; le départ paie le billet marchandé, dit une fois', () => {
-    const depart = emptyScene('depart-billet', 6, 6);
-    const arrivee = emptyScene('arrivee-billet', 6, 6);
-    const carte: WorldMap = {
-      id: 'carte-billet', label: 'Carte', params: { perilDie: 0 },
-      places: [{ id: lieuDeTest('A'), label: 'A', pos: { x: 0, y: 0 }, scene: { id: depart.id } }, { id: lieuDeTest('B'), label: 'B', pos: { x: 5, y: 5 }, scene: { id: arrivee.id } }],
-      routes: [{ id: 'r', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 100, modes: ['diligence'], billets: { diligence: { prix: { exterieur: 48, interieur: 96 }, depuis: { id: lieuDeTest('A') }, maison: 'test' } } }],
-    };
     const H = marchandeur();
-    get().fixerLeGroupe([H]);
-    const identite = { type: 'projet', id: 'billet', label: 'Billet', versionContenu: 1, maison: 'Banc du billet.' } as const;
-    const projet = parseProject(documentDeProjet(identite, [depart, arrivee], { worldMap: carte, narratif: emptyNarratif() }));
-    get().chargerLeProjet({ scenes: projet.scenes, entryId: depart.id, worldMap: projet.worldMap, projet });
+    auDepartDuBillet([H]);
     creditBourse(get, set, H.id, { gold: 50, silver: 0, brass: 0 });
     lesDesA(1, 95, () => ouvrirMarchandage(get, set, { kind: 'billet', routeId: 'r', vehicule: 'diligence', depuis: lieuDeTest('A'), titre: fixtureText('Billet') }, { label: fixtureText('Vendeur'), valeur: 45 }, get().party));
     expect(validerLeMarchandage(get, reprendre, 5).filter((e) => e.sorte === 'fait' || e.sorte === 'mefiance')).toEqual([]);
@@ -218,8 +224,26 @@ describe('Billet marchandé — son prix n’a qu’une voix, le paiement du pas
     const paye = avant - toBrass(partyMoneyTotal(get));
     expect(paye, 'billet plein de 48 sous marchandé').toBeLessThan(48);
     expect(get().journal.slice(j0).map(redigerLEntree)).toEqual([
-      t('tf.passagePaye', { cost: formatMoney(fromBrass(paye)), mode: 'diligence' }),
+      redigerLEntree(entreeDeFait(H, faitDArgent(H, -paye), { libelle: t('tour.journal.passage') })),
       t('tf.depart', { to: 'B', km: 100, mode: 'diligence', allure: '' }),
+    ]);
+  });
+});
+
+describe('Passage payé — un fait d’argent par part débitée, à la source du passage (LDB 51 l.178)', () => {
+  it('deux héros, le premier ne couvre pas le billet : le journal du départ dit EXACTEMENT chaque part, puis le départ', () => {
+    const [A, B] = tousLesHerosDeScenario(idsDeTest);
+    auDepartDuBillet([A, B]);
+    drainGroup(get, set, partyMoneyTotal(get));
+    creditBourse(get, set, A.id, fromBrass(10));
+    creditBourse(get, set, B.id, { gold: 1, silver: 0, brass: 0 });
+    const j0 = get().journal.length;
+    get().partirEnVoyage('r', 'diligence');
+    const source = { libelle: t('tour.journal.passage') };
+    expect(get().journal.slice(j0)).toEqual([
+      entreeDeFait(A, faitDArgent(A, -10), source),
+      entreeDeFait(B, faitDArgent(B, -86), source),
+      expect.objectContaining({ sorte: 'ligne' }),
     ]);
   });
 });

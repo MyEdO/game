@@ -13,6 +13,8 @@ import { makeRNG } from '../engine/dice';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import type { Applique } from '../engine/faits';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -68,9 +70,11 @@ describe('Stock de munitions du poste (MDG 12 l.410-424)', () => {
     const poste = mkPoste([mitraille], 'mitraille');
     const chef = mkCrew('chef');
     serveChef(chef, poste);
-    consumeAmmo(chef, mitraille);
-    expect(poste.ammo!.some((a) => a.uid === 'mitraille')).toBe(false); // épuisée → retirée du coffre
+    const a: Applique = [];
+    consumeAmmo(chef, mitraille, a, { libelle: fixtureText('Canon') }, banc.getState().catalogue);
+    expect(poste.ammo!.some((x) => x.uid === 'mitraille')).toBe(false); // épuisée → retirée du coffre
     expect(chef.items).toEqual([]); // jamais touchée à la besace
+    expect(a, 'le stock du poste n’est pas un bien du héros : aucun fait').toEqual([]);
   });
 
   it('resolveVolley tire la munition du STOCK DU POSTE (qualités de la munition fusionnées)', () => {

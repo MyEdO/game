@@ -61,7 +61,8 @@ const heros = (label: string, seed: number, extra: Partial<Combatant> = {}): Com
   ({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed }), ...extra });
 const aTerre = (h: Combatant): Combatant => blessuresSurLeProfil({ ...h, wounds: { ...h.wounds, current: 0 } });
 const courante = (): CascadeStep => { const p = g().pendingCascade!; return p.participants[p.cursor]; };
-const dernierJournal = (): string => g().journal.map((e) => texteDe(e)).slice(-1)[0];
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const dernierRefus = () => g().refus?.texte;
 /** Le tombant de l'étape courante déclare la voie `cle`. */
 function declarer(cle: string): void {
   g().jetRegler('cascade', 'choix', cle, courante().id);
@@ -113,14 +114,14 @@ describe('franchirLArete, chute — exploration, un tombant', () => {
     expect(g().pendingCascade).toBeNull();
     const plan = planFranchissement(cliffScene(), foot, top);
     if (plan.kind !== 'none') throw new Error('le sens ascendant doit être un plan `none`');
-    expect(dernierJournal()).toBe(t(REFUS_FRANCHISSEMENT[plan.raison]));
+    expect(dernierRefus()).toBe(t(REFUS_FRANCHISSEMENT[plan.raison]));
   });
 
   it('sans scène, le saut est refusé EN LE DISANT (porteur du geste, `gesteDArete`)', () => {
     banc.setState({ scene: null });
     g().franchirLArete(foot);
     expect(g().pendingCascade).toBeNull();
-    expect(dernierJournal()).toBe(t('geste.refus.aucuneScene'));
+    expect(dernierRefus()).toBe(t('geste.refus.aucuneScene'));
   });
 
   it('« Sauter » : aucune bande, le groupe atterrit au pied, chute PLEINE dont le 1d10 suit dans la même séquence', () => {
@@ -223,7 +224,7 @@ describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)'
     banc.setState({ party: g().party.map((h) => (h.id === C ? aTerre(h) : h)) });
     g().franchirLArete(foot);
     expect(g().pendingCascade).toBeNull();
-    expect(dernierJournal()).toBe(t('fall.refus.nonDebout', { name: 'C' }));
+    expect(dernierRefus()).toBe(t('fall.refus.nonDebout', { name: 'C' }));
     expect(g().partyPos).toEqual(top);
   });
 

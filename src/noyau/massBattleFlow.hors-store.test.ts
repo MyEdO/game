@@ -321,7 +321,8 @@ const meneurCapable = (id: string): string => {
 };
 /** Ouvre la préparation `id` MENÉE par `heroId`, par défaut `meneurCapable(id)`. */
 const prep = (id: string, heroId = meneurCapable(id)) => banc.getState().menerLActionDeBataille(heroId, id);
-const derniereLigne = () => banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0];
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const derniereLigne = () => banc.getState().refus?.texte;
 
 describe('amorcerLaBataille / état', () => {
   it('interlude ouvert : la prépa reste DANS l\'interlude (« Interlude c\'est interlude ») — écran interlude, phase prep', () => {
@@ -1390,7 +1391,7 @@ describe('Aléa & fermeture', () => {
     enRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'peur');
     geste();
-    expect([mbState().hazard?.label, banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]]).toEqual(['Peur', raison()]);
+    expect([mbState().hazard?.label, banc.getState().refus?.texte]).toEqual(['Peur', raison()]);
   });
 
   it('coop : le choix de l’aléa est au siège du monde, refusé à l’invité, dans son état comme à la route', () => {
@@ -1405,7 +1406,7 @@ describe('Aléa & fermeture', () => {
   it('refuse et le dit : un tirage hors Round', () => {
     start();
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', null);
-    expect([mbState().hazard, banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]]).toEqual([undefined, t('mbf.aleaHorsRound')]);
+    expect([mbState().hazard, banc.getState().refus?.texte]).toEqual([undefined, t('mbf.aleaHorsRound')]);
   });
 
   it('la sortie de la bataille de masse la ferme', () => {

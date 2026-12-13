@@ -40,7 +40,7 @@ import { reposDeLaScene } from './monde/scene';
 import { peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
-import { addCondition, COND, faitsDesPoses, hasCondition } from '../engine/conditions';
+import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import {
@@ -487,12 +487,8 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
   'animal-neglige': 'voyage/en-selle', 'soin-des-animaux': 'voyage/en-selle',
 };
 
-/** Un État Exténué posé au porteur, dit au journal. LDB 09 l.554 ; AA 09 l.15 */
-const poserLExtenue = (porteur: Combatant, cat: Catalogue): Applique =>
-  faitsDesPoses(porteur, [COND.extenue], () => addCondition(porteur, COND.extenue, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat)).map((f) => entreeDeFait(porteur, f));
-
 /** Un Échec pose un État Exténué au porteur de la rangée. LDB 09 l.554 */
-const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLExtenue(hero, get().catalogue) }));
+const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLEtat(hero, COND.extenue, 1, get().catalogue) }));
 
 /** Le Test de marche forcée du marcheur `h` (`testDeRegle`), étape de nuit. LDB 51 l.195 */
 export function etapeDeMarcheForcee(h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined {
@@ -1058,8 +1054,9 @@ export function contagionsDesCouchages(
     : []));
 }
 
-function servirLaPitance(h: Combatant, food: RestFood): void {
-  if (food === 'repas' || food === 'maison') feedFromMeal(h);
+/** Sert à `h` la pitance `food` ; rend la faim qu'un repas lève. */
+function servirLaPitance(h: Combatant, food: RestFood): Applique {
+  return food === 'repas' || food === 'maison' ? feedFromMeal(h) : [];
 }
 
 /** Dormir : paie (RAW ch.66), nourrit, puis ouvre la CHAÎNE de cascades de nuit (#347, `openRestNight`). Corps de la
@@ -1081,13 +1078,15 @@ function dormir(get: Get, set: Set): void {
   //    et `feedFromMeal` mute EN PLACE — nourrir un objet héros périmé laisserait le dormeur affamé.
   const party = get().party;
   const extraContagion: ContagionSpec[] = [];
+  const repas: Applique = [];
   for (const h of party) {
     const cfg = p.perHero[h.id];
     if (!cfg || h.dead) continue;
-    servirLaPitance(h, cfg.food);
+    repas.push(...servirLaPitance(h, cfg.food));
     // 'ration' : consommée par l'entretien quotidien (#T3) ; 'rien' : la Faim suivra son cours.
     extraContagion.push(...contagionsDesCouchages(p, cfg, h, rng, s.catalogue));
   }
+  if (repas.length) get().ecrireAuJournal(repas);
 
   // 3. Nuit(s) → CHAÎNE de cascades séquentielles influençables (#347, patron #253) : CHAQUE jet subi
   //    (faim, maladie, convalescence, contagion, abri, Exposition, récupération, cauchemars) est une
@@ -1140,7 +1139,8 @@ export function openRestNight(
     const { party, catalogue } = get();
     // Les repas de chaque nuit ont été payés à l'ouverture (partsDuRepos). Le premier est déjà servi.
     if (nightsLeft < p.days && coeurDeLaPartie(catalogue) === '5e') {
-      for (const h of party) if (!h.dead && p.perHero[h.id]) servirLaPitance(h, p.perHero[h.id].food);
+      const repas = party.flatMap((h) => (!h.dead && p.perHero[h.id] ? servirLaPitance(h, p.perHero[h.id].food) : []));
+      if (repas.length) get().ecrireAuJournal(repas);
     }
     const campeurs = party.filter((h) => !h.dead && p.perHero[h.id]?.lodging === 'dehors');
     if (campeurs.some((h) => h.activeEffects?.some(perilDExposition))) {
@@ -1306,8 +1306,7 @@ export const TABLES = {
     }),
     cauchemar: bandeDeNuit((get, _set, _band, row, hero) => {
       if (row.result!.success) return { applique: [ligneDeTexte(t('rf.dreamless', { name: nomDe(hero) }))] };
-      addCondition(hero, 'extenue', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue); // LDB 21 l.95
-      return { applique: [ligneDeTexte(t('rf.nightmareFail', { name: nomDe(hero) }))] };
+      return { applique: poserLEtat(hero, COND.extenue, 1, get().catalogue) }; // LDB 21 l.95
     }),
     'abri-de-fortune': (get, _set, step, hero, ctx) => {
       if (!step.result || !hero) return;
@@ -1373,7 +1372,7 @@ export const TABLES = {
       if (row.result!.success) return {};
       const cat = get().catalogue;
       const dejaExtenuee = hasCondition(bete, COND.extenue, cat);
-      const applique = poserLExtenue(bete, cat);
+      const applique = poserLEtat(bete, COND.extenue, 1, cat);
       if (!dejaExtenuee || !regle('entretien-des-animaux-suites', cat)) return { applique };
       const proprietaire = garanti(get().possessions.find((p) => p.uid === bete.id), bete.id, 'possession de la bête négligée').ownerId;
       const suite = tableStep({
@@ -1409,9 +1408,7 @@ export const TABLES = {
         }),
       };
     }),
-    'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => {
-      return { applique: [ligneDeTexte(applyForcedMarch(hero, row.result!.success, get().catalogue).line)] }; // LDB 51 l.195
-    }),
+    'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => ({ applique: applyForcedMarch(hero, row.result!.success, get().catalogue) })), // LDB 51 l.195
     faim: bandeDeNuit((get, _set, _band, row, hero) => {
       const cat = get().catalogue;
       return { applique: applyFaimTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance', cat)), battleRng(), cat).log };
@@ -1438,8 +1435,8 @@ export const TABLES = {
       return { applique: d.log.map((x) => ligneDeTexte(x)), insert: hangover ? [hangover] : [] };
     }),
     'dessoulage-gueule-de-bois': bandeDeNuit((get, _set, _band, row, hero) => {
-      // 2ᵉ Test du dessoûlage (l.485), influençable : le DR fixe la durée de la gueule de bois.
-      return { applique: soberUpHangover(hero, get().gameTime, row.result!.sl).log.map((x) => ligneDeTexte(x)) };
+      // LDB 09 l.485
+      return { applique: soberUpHangover(hero, get().gameTime, row.result!.sl) };
     }),
     'convalescence-fracture': bandeDeNuit((get, _set, _band, row, hero) => {
       const applique: Applique = [];

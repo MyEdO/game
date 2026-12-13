@@ -682,6 +682,27 @@ export function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolea
   solderLesCritiques(c, cat);
 }
 
+/** La purge des États de `c` que `pred` désigne (`purgerEtats`) : le fait de chaque État sorti tout entier, puis les
+ *  suites de sortie. */
+export function purgerLesEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, cat: Catalogue): Applique {
+  const suites: Applique = [];
+  const faits = faitsDesPoses(c, (c.conditions ?? []).filter(pred).map((x) => x.id), () => purgerEtats(c, pred, suites, cat));
+  return [...faits.map((f) => entreeDeFait(c, { ...f, tous: true })), ...suites];
+}
+
+/** La pose de `n` pions de l'État `id` sur `c` (`addCondition`) et son fait, à la `source` qui la cause. */
+export function poserLEtat<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, n: number, cat: Catalogue, source?: SourceDuFait): Applique {
+  return faitsDesPoses(c, [id], () => addCondition<N>(c, id, n, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat)).map((f) => entreeDeFait(c, f, source));
+}
+
+/** Le retrait de `n` pions de l'État `id` de `c` (`removeCondition`) : son fait, à la `source` qui le cause, puis les
+ *  suites de sortie. */
+export function retirerLEtat(c: Combatant, id: ConditionId, n: number, cat: Catalogue, source?: SourceDuFait): Applique {
+  const suites: Applique = [];
+  const faits = faitsDesPoses(c, [id], () => removeCondition(c, id, n, suites, cat));
+  return [...faits.map((f) => entreeDeFait(c, f, source)), ...suites];
+}
+
 /** Vérifie un état déjà porté, y compris pendant une partie composée sans sa déclaration. */
 function porteEtat(c: Combatant, id: ConditionId): boolean {
   return c.conditions.some((etat) => etat.id === id);
@@ -1443,10 +1464,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     for (const x of c.conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;
     const echu = (x: ConditionInstance) => x.roundsLeft != null && x.roundsLeft <= 0;
     differerReveilDuDormeur(c, echu, cat);
-    for (const x of c.conditions.filter(echu)) log.push(ligneDeTexte(t('cond.spellCondExpire', { name: nomDe(c), cond: libelleDeRef('etats', { id: x.id }, undefined, cat) })));
-    const sortie: Applique = [];
-    purgerEtats(c, echu, sortie, cat);
-    log.push(...sortie);
+    log.push(...purgerLesEtats(c, echu, cat));
   }
   // Contrecoups d'incantation à durée en Rounds (tables d'Imparfaites/Colère, LDB 46/40).
   if (c.castPenalties?.some((p) => p.roundsLeft != null)) {
@@ -1478,12 +1496,10 @@ export function nightmareCheck(
   c: Combatant, calme: number, rng: RNG,
   out: { base: number; result: TestResult }[] | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): string[] {
+): Applique {
   const res = rollTest({ porteur: c.id, teste: TEST_DES_CAUCHEMARS }, calme, 'facile', rng, undefined, undefined, cat);
   out?.push({ base: calme, result: res });
-  if (res.success) return [t('cond.nightmareNone', { name: nomDe(c) })];
-  poserEtat(c, COND.extenue, 1, null, {}, undefined, cat);
-  return [t('cond.nightmare', { name: nomDe(c) })];
+  return res.success ? [] : poserLEtat(c, COND.extenue, 1, cat);
 }
 
 const seuilHemorragique = 10;
@@ -1519,9 +1535,7 @@ export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogu
   const threshold = crb ? n : 10 * n;
   const died = r <= threshold && (!coagulation || regime === 'aa') && !hasActiveFlag(c, 'mortSuspendue'); // ISS 14 l.31
   if (coagulation && !died) {
-    const sortie: Applique = [ligneDeTexte(crb ? t('cond.coagulationCrb', { name: nomDe(c) }) : t('cond.coagulate', { name: nomDe(c), roll: r === 100 ? '00' : r }))];
-    removeCondition(c, COND.hemorragique, 1, sortie, cat);
-    return { died: false, log: sortie };
+    return { died: false, log: [{ sorte: 'de', nom: nomDe(c), libelle: t('cond.deDeCoagulation'), roll: r, total: r }, ...retirerLEtat(c, COND.hemorragique, 1, cat)] };
   }
   const issue = died ? 'cond.bleedDeath' : r <= threshold ? 'cond.hemorragieSuspendue' : 'cond.bleedSurvive';
   return { died, log: [ligneDeTexte(t(issue, { name: nomDe(c), roll: r, threshold }))] };
@@ -1651,9 +1665,7 @@ export function reprendreConnaissance(c: Combatant, a: Applique, source: SourceD
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
   if (!inc || isConditionLocked(inc, c, cat)) return;
   if ((inc.roundsLeft != null || inc.untilTime != null) && regimeDesBlessures(cat).regime === 'crb') return;
-  const suites: Applique = [];
-  for (const f of faitsDesPoses(c, [COND.inconscient], () => removeCondition(c, COND.inconscient, inc.value, suites, cat))) a.push(entreeDeFait(c, f, source));
-  a.push(...suites);
+  a.push(...retirerLEtat(c, COND.inconscient, inc.value, cat, source));
 }
 
 /** Verrou de l'Inconscient d'un porteur d'Hémorragique : LDB 16 l.105 ; AA 07 l.7. */
@@ -1671,12 +1683,12 @@ export function poserInconscientDeSaignement(c: Combatant, auteur: string | null
  *  `mitigation` : ce que la perte a déduit ; `null` pour un coup d'arme, qui l'a déjà compté. */
 export function loseWounds(
   c: Combatant, amount: number, auteur: string | null, a: Applique, mitigation: MitigationDesBlessures | null,
-  cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin',
+  cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin', source?: SourceDuFait,
 ): number {
   if (amount <= 0 || c.wounds.current <= 0) return 0;
   const perdues = Math.min(amount, c.wounds.current);
   basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat, cause);
-  a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }));
+  a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }, source));
   const avantage = elanDe(c);
   if (avantage !== 0 && !groupAdvantage(cat)) {
     perdreLElan(c, 'tout', 'degats', cat); // LDB 14 l.219 ; CRB 037 l.17

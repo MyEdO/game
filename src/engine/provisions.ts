@@ -55,7 +55,7 @@ import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
 import { campDuJet, type ContexteDuJet, type EntreeDuJournal, type SourceDuFait, type SujetDuCamp } from './journal';
 import { effectiveTalents } from './talentEffects';
-import { contexteDeNaissanceDObjet, itemFromGive, recevoirLObjet, unitesDeLObjet } from './items';
+import { contexteDeNaissanceDObjet, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet } from './items';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDeFait, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
 
@@ -150,8 +150,10 @@ export function isDeprived(c: Combatant): boolean {
 
 /** Repas pris (auberge, hôte — effet `mealParty`) : nourri pour la journée SANS ration, et les
  *  compteurs/malus de faim se dissipent (choix documenté : manger efface la faim). Mute `c`. */
-export function feedFromMeal(c: Combatant): void {
+export function feedFromMeal(c: Combatant): Applique {
+  const affame = (c.hunger?.days ?? 0) > 0 || (c.hunger?.failures ?? 0) > 0;
   c.hunger = { days: 0, tests: 0, failures: 0, coveredDay: true };
+  return affame ? [entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 }))] : [];
 }
 
 /** Un jour dont les soins sont négligés : la bête n'est pas nourrie ce jour-là, sans Test de Faim. Mute `c`. AA 09 l.13 ;
@@ -265,22 +267,21 @@ function eprouverLaPrivation(
   return { log: [ligne, ...issue.log], damage: issue.damage };
 }
 
-/** Source des vivres d'un repas : prend `besoin` rations et rend le vivre qui a nourri (`RepasDuJour`), ou `null`
- *  sans rien prendre s'il n'y en a pas assez. */
-export type GardeManger = (besoin: number) => RepasDuJour | null;
+/** Source des vivres d'un repas : prend `besoin` rations, dit dans `a` ce qu'elle prend aux biens d'un héros, et rend le
+ *  vivre qui a nourri (`RepasDuJour`), ou `null` sans rien prendre s'il n'y en a pas assez. */
+export type GardeManger = (besoin: number, a: Applique) => RepasDuJour | null;
 
 /** Les vivres assurés pour l'aventure (`vivresAssures`) : un repas chaque jour, sans rien prendre. Lustria 88 l.68 */
 export const vivresDuGroupe: GardeManger = () => 'repas';
 
 /** Le sac du héros : ses objets `isRations`, dans l'ordre de l'inventaire. LDB 66 l.20 */
-export function rationsDuSac(c: Combatant): GardeManger {
-  return (besoin) => {
-    const idxs: number[] = [];
-    (c.items ?? []).forEach((it, i) => { if (idxs.length < besoin && isRation(it)) idxs.push(i); });
-    if (idxs.length < besoin) return null;
-    const vivres = new Set(idxs.map((i) => c.items![i].trappingId));
+export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus()): GardeManger {
+  return (besoin, a) => {
+    const prises = (c.items ?? []).filter(isRation).slice(0, besoin);
+    if (prises.length < besoin) return null;
+    const vivres = new Set(prises.map((it) => it.trappingId));
     const [seul] = vivres;
-    for (const i of [...idxs].reverse()) c.items!.splice(i, 1);
+    retirerLesUnites(c, Object.fromEntries(prises.map((it) => [it.uid, unitesDeLObjet(it)])), a, { entite: { kind: 'regle', id: 'faim-et-soif' } }, cat);
     return vivres.size === 1 && seul !== undefined ? seul as Id<'trapping'> : undefined;
   };
 }
@@ -313,7 +314,7 @@ export function dailyFoodUpkeep(
     res.ate = true;
     repas = h.coveredDay === true ? 'repas' : h.coveredDay.repas;
   } else {
-    const pris = gardeManger(traitConsumptionFactor(c, cat));
+    const pris = gardeManger(traitConsumptionFactor(c, cat), res.log);
     if (pris !== null) {
       repas = pris;
       res.ate = true;

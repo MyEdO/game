@@ -26,13 +26,13 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { t } from '../i18n';
 import { findCreatureById } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
-import { texteDe } from '../engine/journal.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
-const dernier = () => texteDe(g().journal[g().journal.length - 1]);
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const dernier = () => g().refus?.texte;
 /** L'étape d'Évaluation ou de Détection que la cascade tient ouverte. */
 const etapeDEvaluation = () => etapeDuGenre(g, 'marchand-evaluation');
 beforeEach(() => { banc = ouvrirLeBanc(); });

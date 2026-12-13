@@ -58,7 +58,7 @@ describe('la richesse de départ d’une compagnie', () => {
   it('sans richesse déclarée (`null`), le premier membre ne reçoit que la sienne', () => {
     const { banc, bande: groupe } = bande(null);
     banc.getState().recruterLeHeros(engage('a'));
-    expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'argent')).toEqual([]);
+    expect(credites(banc.getState())).toEqual([]);
     expect(versee(banc.getState(), groupe)).toBeUndefined();
   });
 

@@ -8,7 +8,10 @@ import { composer, bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { aucunDe, deFixe, deMax, desDuTest } from './dice.testkit';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
-import { faitsDe, type Applique } from './faits';
+import { entreeDeFait, faitsDe, type Applique } from './faits';
+import { nomDe } from './nom';
+import { campOf } from './relations';
+import { t } from '../i18n';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 
@@ -32,6 +35,15 @@ describe('bleedDeathRoll — mort par Hémorragique (LDB 16 l.105)', () => {
     const r = bleedDeathRoll(c, fixed(22), cat); // 22 = double, et ≤ 30 → coagule au lieu de tuer
     expect(r.died).toBe(false);
     expect(c.conditions.find((x) => x.id === 'hemorragique')!.value).toBe(2);
+  });
+
+  it('un double sous le seuil : le dé de la Coagulation, puis le fait du pion retiré', () => {
+    const c = mk(2);
+    const r = bleedDeathRoll(c, fixed(11), cat);
+    expect(r).toEqual({ died: false, log: [
+      { sorte: 'de', nom: nomDe(c), libelle: t('cond.deDeCoagulation'), roll: 11, total: 11 },
+      entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: 'hemorragique', valeur: -1 }),
+    ] });
   });
 
   it('Aux Armes : un double au seuil de mortalité ne coagule pas (AA 07 l.7)', () => {
@@ -166,7 +178,10 @@ describe('Hémorragie à la fin du Round (CRB 042 l.53-57)', () => {
     const resultat = bleedDeathRoll(c, deMax, crb);
     expect(resultat.died).toBe(false);
     expect(c.conditions.find((e) => e.id === 'hemorragique')?.value).toBe(8);
-    expect(texteDe(resultat.log[0])).toContain('10');
+    expect(resultat.log).toEqual([
+      { sorte: 'de', nom: nomDe(c), libelle: t('cond.deDeCoagulation'), roll: 10, total: 10 },
+      entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: 'hemorragique', valeur: -1 }),
+    ]);
   });
 
   it('avec des Blessures restantes, aucun jet, mais un réveil toujours interdit tant que le sang coule', () => {

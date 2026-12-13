@@ -20,6 +20,8 @@ import { canalDuNoyau } from './delegationDuPlan';
 import { echoppesDInterlude } from './interludeFlow';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
+import { toMoney } from '../engine/money';
 
 let banc: Banc;
 let lu: BancDuPlan;
@@ -59,7 +61,7 @@ describe('le joueur délègue le plan de son héros (MyEdO/game#5601)', () => {
     expect(heros('a1').xp).toBe(avant.xp);
     expect(unites('a1')).toBe(0);
     expect(g().merchant).toBeNull();
-    expect(texteDe(g().journal.slice(-1)[0]), 'le refus se dit au joueur').toMatch(/PX|XP/i);
+    expect(g().refus?.texte, 'le refus se dit au joueur').toMatch(/PX|XP/i);
   });
 
   it('l’objet hors stock est sauté, les PX se dépensent, et la boucle se termine', () => {
@@ -113,7 +115,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     g().suivreLePlanDuHeros('a1');
     expect(g().merchant?.cart).toEqual(panier);
     expect(heros('a1').xp, 'aucun PX dépensé').toBe(1000);
-    expect(texteDe(g().journal.slice(-1)[0])).toBe(t('plan.refus.mainTenue'));
+    expect(g().refus?.texte).toBe(t('plan.refus.mainTenue'));
   });
 
   it('en combat, la délégation est refusée et rien n’est acheté', () => {
@@ -186,7 +188,7 @@ describe('le canal du noyau (MyEdO/game#5214 D2)', () => {
     banc.setState((s) => ecrireActeur(s, 'a1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
     const journal = g().journal.length;
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
-    expect(refus).toBe(t('bourse.montantRefuse', { cost: '1/–' }));
+    expect(refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ silver: 1 }) }));
     expect(g().journal.slice(journal).map(texteDe), 'le refus revient au canal ; le journal ne dit que la prise de l’offre d’achat (#5477)')
       .toEqual([t('store.actionJouee', { what: 'L’échoppe', action: LIBELLE_DE_L_OFFRE })]);
     expect([unites('a1'), g().merchant]).toEqual([0, null]);

@@ -37,16 +37,13 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { porteeDeTir } from '../engine/items';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { loseWounds, isOutOfAction } from '../engine/conditions';
-import type { Applique } from '../engine/faits';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { faitsDeLArmeAdverse } from './triggeredEffects';
-import { t as tr, type MsgKey } from '../i18n';
 import { RNG } from '../engine/dice';
 import type { Pt } from './monde/path';
-import { nomDe } from '../engine/nom';
 
 /** Contexte d'une touche à résoudre en aire — commun au tir individuel, à la bordée ET au pilonnage
  *  INDIRECT (« viser une case », AA 10 l.169/171 : mortier/catapulte à arc élevé visent un POINT au sol). */
@@ -119,17 +116,15 @@ export function areaTargets(combatants: Combatant[], metresPerTile: number, crew
   };
 }
 
-/** Applique DR+Dégâts à une cible SECONDAIRE et propage les États « infligés par l'arme » (chemin générique
- *  `onHit`). Renvoie l'entrée de journal de la touche + celles des effets déclenchés. */
+/** Applique DR+Dégâts à une cible SECONDAIRE, au nom de la qualité `qualite` qui la prend, et propage les États
+ *  « infligés par l'arme » (chemin générique `onHit`). Renvoie les faits de la touche + ceux des effets déclenchés. */
 function hitSecondary(
-  get: Get, set: SetFn, hit: AreaHit, victim: Combatant, damage: number, msgKey: MsgKey, rng: RNG,
+  get: Get, set: SetFn, hit: AreaHit, victim: Combatant, damage: number, qualite: string, rng: RNG,
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
   const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, 0, 0, hit.attacker.size, cat); // plancher 0 (navire/ricochet)
   const lines: EntreeDuJournal[] = [];
-  const consequences: Applique = [];
-  loseWounds(victim, wl, hit.attacker.id, consequences, null, cat);
-  lines.push(ligneDeTexte(tr(msgKey, { name: nomDe(victim) })), ...consequences);
+  loseWounds(victim, wl, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: qualite } });
   // États « infligés par l'arme » via le MÊME dispatcher que le tir individuel (Empêtré, En flammes, Venin…),
   // déclenchés dès la touche, comme pour la cible PRIMAIRE (`toucheNonIgnoree`).
   // Une arme à Dégâts « Spéciaux » (Canon à flammes nain, ADE II 8 l.243) applique donc son État à 0 Blessure ;
@@ -166,14 +161,12 @@ export function resolveWeaponArea(
       // (pilonnage indirect d'une case) il n'y a PAS de « cible seule » de Bout portant → on retombe sur la branche
       // d'aire (les N plus proches autour de la case), via la condition `&& target`.
       const extra = woundsFromHit(weapon, target, hit.location, hit.damage + indice, 0, 0, hit.attacker.size, cat) - woundsFromHit(weapon, target, hit.location, hit.damage, 0, 0, hit.attacker.size, cat);
-      const consequences: Applique = [];
-      if (!isOutOfAction(target, cat)) loseWounds(target, extra, hit.attacker.id, consequences, null, cat);
-      lines.push(ligneDeTexte(tr('cf.souffleABoutPortant', { name: nomDe(target), indice })), ...consequences);
+      if (!isOutOfAction(target, cat)) loseWounds(target, extra, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: tz.id } });
     } else {
       // Courte-Longue : cible + Indice plus proches. Extrême : idem mais −Indice aux Dégâts.
       const dmg = band === 'extreme' ? hit.damage - indice : hit.damage;
       for (const sec of targetsFor(indice)(hit, cat).slice(0, indice))
-        lines.push(...hitSecondary(get, set, hit, sec, dmg, 'cf.souffleSecondaire', rng));
+        lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id, rng));
     }
   }
 
@@ -182,7 +175,7 @@ export function resolveWeaponArea(
   if (expl) {
     const indice = expl.indice ?? 1;
     for (const victim of targetsFor(indice)(hit, cat))
-      lines.push(...hitSecondary(get, set, hit, victim, hit.damage, 'cf.souffleExplosion', rng));
+      lines.push(...hitSecondary(get, set, hit, victim, hit.damage, expl.id, rng));
   }
 
   return { lines };

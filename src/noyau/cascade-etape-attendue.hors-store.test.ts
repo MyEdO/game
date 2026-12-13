@@ -7,7 +7,6 @@ import type { CascadeStep } from './pendings';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { deDeLaTableTiree } from '../engine/tables';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -16,7 +15,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * UNE ÉTAPE NOMME CE QU'ON Y JOUE : un verbe d'étape de cascade (`jetRegler('cascade', 'choix' | 'quantite')`, `jetLancer('cascadeTirage')` et
  * `jetImposerLeResultat('cascadeTirage')`) joué hors de l'étape qu'il sert — un autre `pid` que l'étape courante, ou une
  * interaction autre que celle que l'étape attend (`stepInteraction`) — est refusé par le canal des refus du noyau
- * (`refuserGeste` ; hors combat, le journal) et le refus nomme l'étape attendue. Cas témoin : l'étape de Déviation
+ * (`refuserGeste`) et le refus nomme l'étape attendue. Cas témoin : l'étape de Déviation
  * d'un Critique porte la table de sévérité ET le choix Dévier/Subir, la table d'abord.
  */
 
@@ -34,7 +33,7 @@ function etapeDeviation(): CascadeStep {
 }
 
 const courante = () => { const p = get().pendingCascade!; return p.participants[p.cursor]; };
-const dernierRefus = () => texteDe(get().journal[get().journal.length - 1]);
+const dernierRefus = () => get().refus!.texte;
 
 describe('un verbe de cascade joué hors de son étape est refusé en nommant l’étape attendue', () => {
   beforeEach(() => {
