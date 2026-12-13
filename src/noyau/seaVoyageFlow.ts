@@ -3330,9 +3330,8 @@ export const TABLES = {
       if (!step.result) return;
       const j: EntreeDuJournal[] = [];
       if (hero && !step.result.success) {
-        const lines = applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue });
+        j.push(...applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, label: t('sv.fuiteDeVapeur'), catalogue: get().catalogue }));
         set({ party: [...get().party] });
-        j.push(ligneDeTexte(t('sv.scalded', { name: nomDe(hero) })), ...lines);
       } else if (hero) j.push(ligneDeTexte(t('sv.dodgedSteam', { name: nomDe(hero) })));
       const insert = buildPostProgressionSteps(get);
       return { applique: j, insert: insert.length ? insert : undefined };

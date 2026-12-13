@@ -509,11 +509,6 @@ const V8C4: Site[] = [
     apres: t('suff.holding', { name: HEROS3, s: 18 }),
   },
   {
-    site: 'exposure.ts — Exposition (le VOLET est un fragment, froid/chaleur)',
-    avant: `${HEROS3} souffre ${'du froid'}.`,
-    apres: t('exp.wounds', { name: HEROS3, what: t('exp.fromCold') }),
-  },
-  {
     site: 'mountTravel.ts — Test d’effondrement d’une monture (Compétence lue à `skills.json`)',
     avant: `Résistance (${BETE4}, effondrement)`,
     apres: t('mt.testCollapseOf', { skill: refLabel('skills', { id: 'resistance' }), mount: BETE4 }),
@@ -675,9 +670,9 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(12);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(21);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(15);
-    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(15);
+    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(14);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(16);
-    expect(TOUS.length).toBe(101);
+    expect(TOUS.length).toBe(100);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

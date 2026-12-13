@@ -10,6 +10,8 @@ import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import type { Combatant, Weapon } from '../engine/types';
+import { campOf } from '../engine/relations';
+import { nomDe } from '../engine/nom';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 
@@ -107,8 +109,11 @@ describe('resolveWeaponArea — Tir de zone (bandes RAW)', () => {
     // Sans aire : 12 dmg − BE3 = 9 Blessures déjà subies. Avec +5 dmg : 17 − 3 = 14 → surcroît attendu = 5.
     tgt.wounds.current = 20 - 9; // état « après touche primaire »
     const before = tgt.wounds.current;
-    resolveWeaponArea(get, set, mkHit(atk, tgt, w, 12, 0), areaTargets([atk, tgt], 2), battleRng());
+    const { lines } = resolveWeaponArea(get, set, mkHit(atk, tgt, w, 12, 0), areaTargets([atk, tgt], 2), battleRng());
     expect(before - tgt.wounds.current).toBe(5); // EXACTEMENT +Indice aux Dégâts (5), pas un autre nombre
+    expect(lines, 'le surcroît dit par son seul fait, à la source du Tir de zone').toEqual([
+      { sorte: 'fait', fait: { genre: 'blessures', cible: tgt.id, camp: campOf(tgt), valeur: -5 }, nom: nomDe(tgt), source: { entite: { kind: 'qualite', id: TIR_DE_ZONE } } },
+    ]);
   });
 
   it('Courte-Longue → cible + Indice plus proches, dans Indice mètres (échelle 2 m/case)', () => {
@@ -153,8 +158,11 @@ describe('resolveWeaponArea — Explosion (rayon Indice m, États propagés)', (
     const { get, set } = mountBattle([atk, tgt, near, far], 2);
     const w = rangedWeapon([{ id: EXPLOSION, value: 4 }], 60, 14);
     const wnear = near.wounds.current, wfar = far.wounds.current;
-    resolveWeaponArea(get, set, mkHit(atk, tgt, w, 14, 10), areaTargets([atk, tgt, near, far], 2), battleRng());
+    const { lines } = resolveWeaponArea(get, set, mkHit(atk, tgt, w, 14, 10), areaTargets([atk, tgt, near, far], 2), battleRng());
     expect(near.wounds.current).toBe(wnear - 14); // DR+Dégâts (brut, BE 0)
+    expect(lines, 'la victime du souffle dite par son seul fait, à la source de l’Explosion, sans atténuation déclarée').toEqual([
+      { sorte: 'fait', fait: { genre: 'blessures', cible: near.id, camp: campOf(near), valeur: -14 }, nom: nomDe(near), source: { entite: { kind: 'qualite', id: EXPLOSION } } },
+    ]);
     expect(far.wounds.current).toBe(wfar); // hors rayon
   });
 

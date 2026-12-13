@@ -163,8 +163,8 @@ export function applyExposureFailure(
   } else {
     wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), rng); // LDB 18 l.330, l.334
     const consequences: Applique = [];
-    loseWounds(c, wounds, null, consequences, { pa: 'ignores', be: 'deduit' }, cat);
-    log.push(ligneDeTexte(t('exp.wounds', { name: nomDe(c), what: kind === 'froid' ? t('exp.fromCold') : t('exp.fromHeat') })), ...consequences);
+    loseWounds(c, wounds, null, consequences, { pa: 'ignores', be: 'deduit' }, cat, undefined, { entite: source, libelle: label });
+    log.push(...consequences);
   }
   const chute = avant > 0 && c.wounds.current <= 0;
   let annonce;

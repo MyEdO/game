@@ -9,7 +9,6 @@ import { hasCondition, COND, pendingPlusExtensions } from '../../engine/conditio
 import { engage } from '../../engine/engagement';
 import type { ActiveEffect, Combatant } from '../../engine/types';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { texteDe } from '../../engine/journal.testkit';
 import { faitsDe } from '../../engine/faits';
 import { nomDe } from '../../engine/nom';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
@@ -246,10 +245,10 @@ it('aggrave la séquelle à partir de la fiche du catalogue du round', () => {
     }] });
     const recu: EntreeDuJournal[] = [];
     runCombatHooks('onRoundEnd', { ...ctx([c], catalogue), sink: (e) => { recu.push(e); } });
-    return { sequelles: c.traumas?.map(({ label }) => label), lignes: recu.map(texteDe) };
+    return { sequelles: c.traumas?.map(({ label }) => label), faits: recu.map((e) => (e.sorte === 'fait' && e.fait.genre === 'sequelle' ? e.fait.fiches : e.sorte)) };
   };
   const attendu = (label: string) => ({
-    sequelles: ['Plaie du témoin', label], lignes: [expect.stringContaining(label)],
+    sequelles: ['Plaie du témoin', label], faits: [[{ fiche: idSequelle, unites: 1 }]],
   });
   expect([jouer(a), jouer(b), jouer(a)]).toEqual([
     attendu('Séquelle privée A'), attendu('Séquelle privée B'), attendu('Séquelle privée A'),

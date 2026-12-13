@@ -262,6 +262,7 @@ import {
   contreSurDefenseGagnee,
   contresEpuisees,
   talentCritExtraWounds,
+  featuresOf,
   arcaneDomainIdOf,
   hasBattement,
   hasDesarmer,
@@ -282,7 +283,7 @@ import {
 } from '../engine/combatFeatures/dispatch';
 import {
   runMultiplier,
-  isSkittishMount, immuneToSpellDomain, traitCapability,
+  isSkittishMount, immuneToSpellDomain, traitALaCapacite,
 } from '../engine/traits/dispatch';
 import { isRation } from '../engine/provisions';
 import {
@@ -2388,19 +2389,14 @@ export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combat
 }
 
 /** Une victoire d'Empoignade (LDB 14 l.161) : applique `win[mode]` (DONNÉE) — `liberer` se libère SOI-MÊME,
- *  `degats`/`empetrer` frappent l'adversaire — et renvoie la ligne de journal. `dr` = DR du Test gagné (→ `ctx.sl`) ;
+ *  `degats`/`empetrer` frappent l'adversaire — et rend ses faits, la Localisation des `degats` en tête. `dr` = DR du Test gagné (→ `ctx.sl`) ;
  *  `forceRoll` = jet de Force du VAINQUEUR (Localisation au lancer de Force, l.161). MUTE actor/foe ; ne touche NI
  *  `battle` NI `pending`, que son appelant pose. */
-export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, dr: number, forceRoll: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal {
-  const beforeW = foe.wounds.current;
-  const beforeEmp = stacks(actor, COND.empetre, cat);
-  applyOps(mode === 'liberer' ? actor : foe, reglesDEmpoignade(cat).win[mode], { idNeuf, rng: battleRng(), caster: actor, auteurId: actor.id, sl: dr, source: GRAPPLE_SOURCE, catalogue: cat });
-  if (mode === 'degats') {
-    const loc = locationLabel(hitLocationByShape(reverseRoll(forceRoll), foe.bodyShape, cat), foe.bodyShape); // Localisation au lancer de Force (l.161)
-    return ligneDeTexte(tr('cs.grappleDamage', { name: nomDe(actor), foe: nomDe(foe), n: beforeW - foe.wounds.current, loc }));
-  }
-  if (mode === 'empetrer') return ligneDeTexte(tr('cs.grappleEntangle', { name: nomDe(actor), foe: nomDe(foe) }));
-  return ligneDeTexte(tr('cs.grappleFree', { name: nomDe(actor), n: beforeEmp - stacks(actor, COND.empetre, cat) }));
+export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, dr: number, forceRoll: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Applique {
+  const faits = applyOps(mode === 'liberer' ? actor : foe, reglesDEmpoignade(cat).win[mode], { idNeuf, rng: battleRng(), caster: actor, auteurId: actor.id, sl: dr, source: GRAPPLE_SOURCE, catalogue: cat });
+  if (mode !== 'degats') return faits;
+  const lieu = hitLocationByShape(reverseRoll(forceRoll), foe.bodyShape, cat); // LDB 14 l.162
+  return [entreeDeFait(foe, { genre: 'localisation', cible: foe.id, camp: campOf(foe), valeur: lieu }, { entite: GRAPPLE_SOURCE }), ...faits];
 }
 
 /** Case ATTEIGNABLE d'où `mover`, posé là (`positionPosee`), est au contact de `target` (`distanceDeContact` = 1) et
@@ -3482,8 +3478,9 @@ function apresLeCritiqueDe(a: ApresLeCritique): (issue: IssueDuCritique, origine
     if (!auteur || issue === 'letale' || issue === 'reportee') return;
     if (issue === 'subie') {
       const consequences: Applique = [];
-      const fb = loseWounds(cible, talentCritExtraWounds(auteur, get().catalogue), auteur.id, consequences, 'sans', get().catalogue); // LDB 10 l.488
-      if (fb > 0) log.push(ligneDeTexte(tr('cf.coupBlessant', { name: nomDe(cible) })), ...consequences);
+      const frappe = featuresOf(auteur, get().catalogue).find(({ def }) => def.critExtraWounds);
+      loseWounds(cible, talentCritExtraWounds(auteur, get().catalogue), auteur.id, consequences, 'sans', get().catalogue, undefined, frappe && { entite: frappe.ctx.source }); // LDB 10 l.488
+      log.push(...consequences);
     }
     const battle = get().battle;
     if (!battle) return;
@@ -6131,10 +6128,9 @@ export function useSpellComponent(caster: Combatant, spellId: string, lines: Ent
 /** Le lanceur à capacité `castingHunger` qui lance un Sort à composant sans en consumer un, et sans Vivres sur
  *  lui, perd 1 Blessure par NI du Sort (op `wounds`). ADE II 2 l.769 */
 function faimALIncantation(get: Get, caster: Combatant, spell: SpellData, componentUsed: boolean, lines: EntreeDuJournal[]): void {
-  if (componentUsed || !prendUnComposant(spell) || !traitCapability(caster.traits, 'castingHunger', get().catalogue)) return;
-  if ((caster.items ?? []).some(isRation)) return;
-  const n = spell.cn ?? 0;
-  lines.push(ligneDeTexte(tr('cf.faimALIncantation', { name: nomDe(caster), spell: spell.label, n })), ...applyOps(caster, [{ op: 'wounds', amount: n }], { idNeuf: get().forgerUnId, rng: battleRng(), caster, auteurId: caster.id, catalogue: get().catalogue }));
+  const faim = componentUsed || !prendUnComposant(spell) ? undefined : traitALaCapacite(caster.traits, 'castingHunger', get().catalogue);
+  if (!faim || (caster.items ?? []).some(isRation)) return;
+  lines.push(...applyOps(caster, [{ op: 'wounds', amount: spell.cn ?? 0 }], { idNeuf: get().forgerUnId, rng: battleRng(), caster, auteurId: caster.id, source: faim, catalogue: get().catalogue }));
 }
 
 // ---------------------------------------------------------------------------
@@ -11449,11 +11445,11 @@ export const TABLES = {
       const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Empoignade');
       const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
       const mode = garanti(step.chosen, step.id, 'issue d’Empoignade') as IssueDEmpoignade; // `key ∈ options` : `setCascadeChoice`
-      const ligne = resolveGrappleWin(actor, foe, mode, Number(step.meta?.dr), Number(step.meta?.jetDeForce), get().forgerUnId, get().catalogue);
+      const applique = resolveGrappleWin(actor, foe, mode, Number(step.meta?.dr), Number(step.meta?.jetDeForce), get().forgerUnId, get().catalogue);
       set(touchActors(get()));
       bus.emit(EVT.SCENE_DIRTY);
       checkBattleOver(get, set);
-      return { applique: [ligne] };
+      return { applique };
     },
     [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {
       appliquerLaDeclarationDeContreSort(get, set, step);

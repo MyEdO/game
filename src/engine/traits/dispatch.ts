@@ -5,7 +5,7 @@
  * `engine/qualities/dispatch.ts`.
  */
 import { elanDe } from '../elan';
-import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant } from '../types';
+import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant, type EffectSource } from '../types';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory } from '../size';
 import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry } from '../statEntry';
@@ -169,11 +169,17 @@ export function traitCharMods(traits: TraitsDesignes | undefined, cat: Catalogue
  *  SOURCE UNIQUE des helpers de capacité (bestial/stupide/rage/…). Le seuil/type éventuel (Démoniaque 8+,
  *  Immunité (Poison)) vient de l'INDICE/arg de l'INSTANCE, lu par les helpers dédiés (wardSaves, etc.). */
 export function traitCapability(traits: TraitsDesignes | undefined, cap: keyof TraitCapabilities, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !!traitALaCapacite(traits, cap, cat);
+}
+
+/** Le Trait de `traits` qui porte la capacité `cap` (`traitCapability`), comme source d'effet ; `undefined` sans lui. */
+export function traitALaCapacite(traits: TraitsDesignes | undefined, cap: keyof TraitCapabilities, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
   const list = traits ?? [];
   // Suppression GÉNÉRIQUE (Dressé (Dompté) « ignore son Trait Bestial », LDB 85 l.106) : un trait porté
   // peut annuler la capacité d'un AUTRE trait du même porteur — aucun code par-nom de discipline.
-  if (list.some((t) => entreeDe('traits', t.id, cat)?.suppressesCapabilities?.includes(cap))) return false;
-  return list.some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.[cap]);
+  if (list.some((t) => entreeDe('traits', t.id, cat)?.suppressesCapabilities?.includes(cap))) return undefined;
+  const porteur = list.find((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.[cap]);
+  return porteur && { kind: 'trait', id: porteur.id };
 }
 
 /** Mutation / Corruption mentale (LDB 85 l.92/245) : une entrée par INSTANCE à attacher au spawn. L'indice

@@ -410,7 +410,7 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
       // reste chirurgicale (le moignon exige toujours une opération), débarrassée de son décompte d'escalade.
       remaining.push({ ...t, amputateAfterDays: undefined, amputateSequel: undefined });
       if (t.amputateSequel) remaining.push(...avecSequelles([...c.traumas, ...remaining], [traumaById(t.amputateSequel, t.location, cat, t.critiqueId ? true : undefined)]).slice(-1));
-      log.push(ligneDeTexte(tr('tra.limbLostNoSurgery', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) })));
+      if (t.amputateSequel) log.push(entreeDeFait(c, faitDeSequelle(c, [{ fiche: t.amputateSequel, unites: 1 }], t.location ?? 'corps', 1))); // AA 07 l.180
       continue;
     }
     if (t.recoveryDays == null) { remaining.push(t); continue; }
@@ -654,8 +654,7 @@ export function tickTraumaEscalation(c: Combatant, cat: Catalogue = catalogueDuP
     if (t.perRound?.aPartirDuRoundSuivant) { delete t.perRound.aPartirDuRoundSuivant; continue; }
     const fiche = traumaFicheById(t.perRound!.versTraumaId, cat);
     const ajout = setTraumaCount(traumaById(fiche.id, t.location, cat, t.critiqueId ? true : undefined), fiche, t.perRound!.unites ?? 1);
-    c.traumas = avecSequelles(c.traumas, [ajout]);
-    log.push(ligneDeTexte(tr('tra.escalationTick', { name: nomDe(c), label: fiche.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) })));
+    log.push(...poserLesSequelles(c, [ajout]));
   }
   const cons = consolidateAmputations(c, cat);
   // Seuil d'escalade de la séquelle FRANCHI (« Si vous perdez tous vos doigts, vous perdez votre main ») :

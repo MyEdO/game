@@ -62,6 +62,13 @@ describe('le journal rédige la possession et la donnée désignée', () => {
     expect(redigerLEntree(entreeDeFait(c, sonne))).toBe(`Cobaye reçoit 1 État ${etat}.`);
   });
 
+  it('un fait de Blessures dit la source qui les inflige, et rien sans elle', () => {
+    const c = heros();
+    const blessures = { genre: 'blessures', cible: c.id, camp: 'groupe', valeur: -2 } as const;
+    expect(redigerLEntree(entreeDeFait(c, blessures, { libelle: fixtureText('Explosion') }))).toBe('Cobaye subit 2 Blessure(s) (Explosion).');
+    expect(redigerLEntree(entreeDeFait(c, blessures))).toBe('Cobaye subit 2 Blessure(s).');
+  });
+
   it('le profil personnalisé reçu se dit par son nom', () => {
     const [entree] = applyOps(heros(), [{ op: 'giveTrapping', custom: 'Babiole' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Songe' });
     expect(redigerLEntree(entree!)).toBe('Cobaye obtient Babiole (Songe).');

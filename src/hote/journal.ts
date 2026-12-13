@@ -618,13 +618,13 @@ function texteDEtat(f: FaitDEtat, name: string, source: string | undefined): str
   return t('op.etat', { name, v, cond, src });
 }
 
-function texteDesBlessures(f: FaitDeBlessures, name: string): string {
+function texteDesBlessures(f: FaitDeBlessures, name: string, source: string | undefined): string {
   if (f.valeur === 0) return t('op.soinNul', { name });
   if (f.valeur > 0) return t(f.vol ? 'op.volDeVie' : 'op.soin', { name, n: f.valeur });
   const m = f.mitigation;
   const mitig = m == null ? '' : m === 'sans' ? t('op.frag.sansAttenuation')
     : ` (${m.pa === 'touches' ? t('op.frag.paTouches') : t('op.frag.paIgnores')}, ${m.be === 'deduit' ? t('op.frag.beDeduit') : t('op.frag.beIgnore')})`;
-  return t('op.blessures', { name, n: -f.valeur, mitig });
+  return t('op.blessures', { name, n: -f.valeur, mitig, src: fragmentDeSource(source) });
 }
 
 /** L'effet d'une séquelle, dérivé des ops de sa fiche : pénalités chiffrées regroupées par valeur, puis effets structurels
@@ -701,7 +701,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
   if (!GENRE_AVEC_LIGNE[f.genre]) return null;
   const source = lot && libelleDeLaSource(lot);
   switch (f.genre) {
-    case 'blessures': return texteDesBlessures(f, name);
+    case 'blessures': return texteDesBlessures(f, name, source);
     case 'avantage':
       if (f.valeur < 0) return f.total === 0 ? libelleDeLUnite('faitToutPerdu', { name }, f.unite) : libelleDeLUnite('faitPerdu', { name, n: -f.valeur, s: pluriel(-f.valeur), total: f.total }, f.unite);
       return f.complete ? libelleDeLUnite('faitComplete', { name, n: f.total }, f.unite) : libelleDeLUnite('faitGain', { name, n: f.valeur, s: pluriel(f.valeur) }, f.unite);
