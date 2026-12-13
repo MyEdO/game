@@ -16,7 +16,6 @@ import { creerPartie, formatMoney, type Jeu } from '../noyau/index';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
-import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { zonesDeLaPartie } from './groupe';
 import { gesteDuVerbe, jouerLAppel, SANS_PISTE } from './geste';
@@ -114,8 +113,7 @@ describe('la zone des candidats à engager à gages', () => {
       const refus = t('bourse.montantRefuse', { cost: formatMoney(gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros)) });
       const b = engager(p.etat());
       expect(b.refus).toBe(refus);
-      jouerLAppel(p, b.jeu as Appel);
-      expect(texteDe(p.etat().journal[p.etat().journal.length - 1]), 'hors combat, le clic dit son refus au journal').toBe(refus);
+      expect(() => jouerLAppel(p, b.jeu as Appel), 'le clic dit son refus, une erreur de règle').toThrow(expect.objectContaining({ categorie: 'regle', message: refus }));
       expect(placeDuHeros(p.etat(), 'm')).toMatchObject({ ou: 'reserve', compagnie });
     } finally {
       p.fermer();

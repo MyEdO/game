@@ -285,26 +285,22 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
 
 /** Range (`containerUid` non-null) ou sort (null) un objet d'un PORTEUR d'un contenant (LDB 64). Ranger
  *  vérifie la capacité (`canStow`) et met l'objet à l'état « rangé » (ni porté ni tenu) ; sortir le remet
- *  en vrac. Renvoie le message (échec de capacité inclus) ; `items` muté EN PLACE. */
+ *  en vrac. Renvoie l'entrée du mouvement, ou le refus de capacité (`refus`, que l'appelant dit par
+ *  `refuserGeste`) ; `items` muté EN PLACE. */
 function applyStow(
   items: ItemInstance[], uid: string, containerUid: string | null, label: SansMarqueNonAffichable, cat: Catalogue,
-): { msg: EntreeDuJournal | null; moved: boolean } {
+): { moved: true; msg: EntreeDuJournal } | { moved: false; refus: string | null } {
   const it = items.find((i) => i.uid === uid);
-  if (!it) return { msg: null, moved: false };
+  if (!it) return { moved: false, refus: null };
   if (containerUid) {
-    if (!canStow({ items }, it, containerUid, cat)) {
-      const msg = ligneDeTexte(t('pf.stowTooBig', { name: label, item: it.label }));
-      return { msg, moved: false };
-    }
+    if (!canStow({ items }, it, containerUid, cat)) return { moved: false, refus: t('pf.stowTooBig', { name: label, item: it.label }) };
     const bag = items.find((i) => i.uid === containerUid);
     it.inside = containerUid; // rangé : ni porté ni tenu
     it.equipped = false;
-    const msg = ligneDeTexte(t('pf.stow', { name: label, item: it.label, bag: bag ? t('pf.fragInBag', { bag: bag.label }) : '' }));
-    return { msg, moved: true };
+    return { moved: true, msg: ligneDeTexte(t('pf.stow', { name: label, item: it.label, bag: bag ? t('pf.fragInBag', { bag: bag.label }) : '' })) };
   }
   it.inside = undefined; // sorti du sac (remis en vrac)
-  const msg = ligneDeTexte(t('pf.unstow', { name: label, item: it.label }));
-  return { msg, moved: true };
+  return { moved: true, msg: ligneDeTexte(t('pf.unstow', { name: label, item: it.label })) };
 }
 
 /** Même patron qu'`equiperLObjet` (clone + recomputeLoadout réservé au héros) — porteur héros OU possession. */
@@ -312,7 +308,7 @@ export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: stri
   if (refuseSi(get, set, refusDInventaire)) return;
   const carrierId = porteurDuGroupe(get, set, uid);
   if (!carrierId) return;
-  let msg: EntreeDuJournal | null = null;
+  let r: ReturnType<typeof applyStow> | null = null;
   set((s: Jeu & Partial<CatalogueDeLaPartie>) => {
     const carrier = resolveCarrier(s, carrierId);
     if (!carrier) return {};
@@ -321,8 +317,7 @@ export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: stri
       return ecrireActeur(s, carrierId, (h) => {
         const clone: Combatant = structuredClone(h);
         clone.items ??= [];
-        const r = applyStow(clone.items, uid, containerUid, nomDe(clone), cat);
-        msg = r.msg;
+        r = applyStow(clone.items, uid, containerUid, nomDe(clone), cat);
         if (!r.moved) return h; // capacité insuffisante ou item introuvable : aucune mutation, pas de recompute
         recomputeLoadout(clone, cat);
         return clone;
@@ -332,13 +327,14 @@ export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: stri
       possessions: s.possessions.map((p) => {
         if (p.uid !== carrierId) return p;
         const clone: Possession = structuredClone(p);
-        const r = applyStow(clone.items, uid, containerUid, possessionLabel(clone, cat), cat);
-        msg = r.msg;
+        r = applyStow(clone.items, uid, containerUid, possessionLabel(clone, cat), cat);
         return r.moved ? clone : p;
       }),
     };
   });
-  if (msg) get().ecrireAuJournal(msg);
+  const issue = r as ReturnType<typeof applyStow> | null;
+  if (issue?.moved) get().ecrireAuJournal(issue.msg);
+  else if (issue?.refus) refuserGeste(get, set, issue.refus);
 }
 
 /** Applique une mutation de loadout à un héros (clone + recompute), même pattern qu'equiperLObjet. */
@@ -658,18 +654,19 @@ export function designationDeCompetence(heros: Combatant, niveau: number, option
 /** LDB 09 l.34-44 ; CRB 045 l.25 */
 export function designerLeCreneau(get: Get, set: Set, heroId: string, slotKey: string, option: RefDesignee): void {
   let msg: EntreeDuJournal | null = null;
+  let refus: string | null = null;
   const cat = get().catalogue;
   set((s) => ecrireActeur(s, heroId, (h) => {
     const ctx = careerCtx(h, cat);
     const all = [...ctx.sSlots, ...ctx.tSlots];
     const slot = all.find((sl) => sl.key === slotKey);
     if (!slot) {
-      msg = ligneDeTexte(t('pf.unknownSlot', { name: nomDe(h) }));
+      refus = t('pf.unknownSlot', { name: nomDe(h) });
       return h;
     }
     const verdict = herosAvecDesignation(h, ctx.career, slot, option, all, cat);
     if ('refus' in verdict) {
-      msg = ligneDeTexte(t('pf.designateRefused', { name: nomDe(h), reason: verdict.refus }));
+      refus = t('pf.designateRefused', { name: nomDe(h), reason: verdict.refus });
       return h;
     }
     const label = refLabel(slot.kind === 'skill' ? 'skills' : 'talents', option, undefined, cat); // AFFICHAGE seul
@@ -677,6 +674,7 @@ export function designerLeCreneau(get: Get, set: Set, heroId: string, slotKey: s
     return verdict.heros;
   }));
   if (msg) get().ecrireAuJournal(msg);
+  if (refus) refuserGeste(get, set, refus);
 }
 
 export function acheterLeTalent(get: Get, set: Set, heroId: string, talent: RefDesignee): void {
@@ -959,25 +957,27 @@ export function entrainerLaProthese(get: Get, set: Set, uid: string): void {
   const heroId = herosPorteur(get, set, uid);
   if (!heroId) return;
   let msg: EntreeDuJournal | null = null;
+  let refus: string | null = null;
   if (!depenserPx(get, set, heroId, (h) => {
     const clone: Combatant = structuredClone(h);
     const it = (clone.items ?? []).find((i) => i.uid === uid);
-    if (!it) { msg = ligneDeTexte(t('pf.prosthesisNotTrainable', { name: nomDe(clone) })); return h; }
+    if (!it) { refus = t('pf.prosthesisNotTrainable', { name: nomDe(clone) }); return h; }
     const tier = nextProsthesisTier(it);
     if (!tier) {
       // Prothèse non entraînable (aucun palier déclaré / non portée) vs. déjà entièrement maîtrisée.
-      const done = it.equipped && (it.prosthesisTraining?.length ?? 0) > 0;
-      msg = ligneDeTexte(done ? t('pf.prosthesisTrained', { name: nomDe(clone), item: it.label }) : t('pf.prosthesisNotTrainable', { name: nomDe(clone) }));
+      if (it.equipped && (it.prosthesisTraining?.length ?? 0) > 0) msg = ligneDeTexte(t('pf.prosthesisTrained', { name: nomDe(clone), item: it.label }));
+      else refus = t('pf.prosthesisNotTrainable', { name: nomDe(clone) });
       return h;
     }
-    const manque = refusDePx(clone, tier.px);
-    if (manque) { msg = ligneDeTexte(manque); return h; }
+    refus = refusDePx(clone, tier.px);
+    if (refus) return h;
     clone.xp = (clone.xp ?? 0) - tier.px;
     grantProsthesisTier(it, tier);
     msg = ligneDeTexte(t('pf.prosthesisTierBought', { name: nomDe(clone), item: it.label, tier: tier.label, cost: tier.px }));
     return clone;
   })) return;
   if (msg) get().ecrireAuJournal(msg);
+  if (refus) refuserGeste(get, set, refus);
 }
 
 /** Change la carrière de `heroId` ; dans l'interlude, l'Activité qui porte le changement (`activiteDuChangement`) est

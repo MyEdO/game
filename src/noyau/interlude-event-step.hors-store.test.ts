@@ -34,7 +34,6 @@ import type { Combatant } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { pratiquer } from './interlude.testkit';
 import { faitsDeLEtape } from './jetsEnVue';
-import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { ouSeTient, regionDe } from './worldMap';
 
@@ -277,10 +276,10 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     const party = groupe();
     setDesFixes(true);
     banc.getState().ouvrirLInterlude(2);
-    banc.setState({ journal: [] });
+    banc.setState({ refus: null });
     pratiquer(banc.getState, party[0].id, 'revenus');
     expect(banc.getState().pendingActivity, 'Activité ouverte pendant le tirage').toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/ne peut rien entreprendre tant que les Événements/);
+    expect(banc.getState().refus?.texte).toMatch(/ne peut rien entreprendre tant que les Événements/);
     // Les autres portes d'Activité tiennent le même garde (le budget se dépense partout ailleurs aussi).
     banc.getState().commanderLObjet(party[0].id, 'dague');
     banc.getState().deposerALaBanque(party[0].id, 'planque', 100);
@@ -297,10 +296,10 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.getState().jetImposerLeResultat('cascadeTirage', AVERTI, `interlude-event-${party[1].id}`);
     banc.getState().jetValider('cascade');
     banc.getState().jetValider('cascade');
-    banc.setState({ journal: [] });
+    banc.setState({ refus: null });
     pratiquer(banc.getState, party[0].id, 'revenus');
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/ne peut pas entreprendre Revenus/);
+    expect(banc.getState().refus?.texte).toMatch(/ne peut pas entreprendre Revenus/);
   });
 
   it('SAUVEGARDE en plein tirage : la séquence est restaurée à SON étape, et la reprise dénoue', () => {

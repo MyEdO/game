@@ -28,12 +28,12 @@ import { addCondition, hasCondition, poserEtatAAuteur } from '../engine/conditio
 import { ouvrirDialogue, reponsesDuNoeud } from './dialogue';
 import type { Dialogue } from './monde/scene';
 import type { Combatant } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { poserLesPretires(); banc = ouvrirLeBanc(); seedBattleRng(7); });
 const get = () => banc.getState();
-const dernier = () => texteDe(get().journal[get().journal.length - 1]);
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const dernier = () => get().refus?.texte;
 
 const heros = (n: number): Combatant[] =>
   groupeDeScenario(idsDeTest, 'soldat', 'tueur', 'sorcier', 'pretre', 'chasseur').slice(0, n).map((h) => ensureBourse(h, idsDeTest));

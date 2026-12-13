@@ -1266,7 +1266,6 @@ function vendreLeLot(get: Get, set: Set): void {
   const cat = s.catalogue;
   const m = garanti(s.merchant, 'marchand', 'échoppe ouverte');
   const devis = devisDeVente(m, s, objetDuNarratif(s.campaignNarratif, cat), cat);
-  for (const l of devis.lignes) if (l.refus) get().ecrireAuJournal(ligneDeTexte(t('trade.sellRefused', { reason: l.refus })));
   const vendues = devis.lignes.filter((l) => !l.refus);
   const gainByHero: Record<string, Money> = {}; // crédit PERSONNEL : chaque gain revient au PORTEUR de l'objet vendu (#531 §8)
   for (const l of vendues) gainByHero[l.hero.id] = moneyAdd(gainByHero[l.hero.id] ?? fromBrass(0), l.gain);

@@ -1229,7 +1229,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /** La suite de tout ce que la file de `o` tient, la partie relevée d'abord, qu'elle vide, le drapeau `aDire`
    *  baissé : ses jetons numérotés résultat par résultat, ses
    *  événements et son journal joints dans l'ordre de la file ; un héros neuf demandé (`demandeUnHeros`) ouvre la
-   *  création, sauf déjà ouverte, l'appel d'ouverture et son refus joints à la suite ; un point de reprise posé
+   *  création, sauf déjà ouverte ou refusée, l'appel d'ouverture joint à la suite ; un point de reprise posé
    *  (`estUnPointDeReprise`, surface du noyau) se garde (`garderLePointDeReprise`). Seul constructeur d'une `Suite`. */
   const suite = (o: Tenue): Suite => {
     o.partie.relever();
@@ -2353,7 +2353,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    *   par ses gates ; valeur d'un formulaire tiré du schéma que la session d'édition n'écrit pas (sa raison, section
    *   « Éditeur ») ; en combat, verbe de classe `monde` hors du siège du monde, chez l'hôte verbe de classe `invité` ou de
    *   jet que sa route refuse au siège local, et chez un invité verbe de classe `hôte` ou intention qui porte un siège
-   *   (`refusDeLIntention`, sa raison ; hors combat, la raison est une ligne du journal de la `Suite`)
+   *   (`refusDeLIntention`, sa raison) ; en combat comme hors combat, `regle` porte la raison du refus (`refuserGeste`)
    * - `interne` : levée qu'aucun contrôle n'attendait
    *
    * Les trois premières catégories sont celles du module commun (`CategorieDErreur`, `src/hote/partie.ts`) ; le texte

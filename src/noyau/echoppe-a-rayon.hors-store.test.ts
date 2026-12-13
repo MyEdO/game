@@ -13,7 +13,6 @@ import { marchandEnVue } from './marchandEnVue';
 import { prixDAchat } from './merchantFlow';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { texteDe } from '../engine/journal.testkit';
 
 /** Le groupe du colporteur sur un banc, l'échoppe ouverte par l'offre `commercer`. */
 function ouvrir(): Banc {
@@ -74,7 +73,7 @@ describe('l’échoppe à rayon (#5219)', () => {
     banc.getState().fenetreChoisir('marchand', 'payeur', 'c');
     expect(banc.getState().merchant, 'l’échoppe inchangée').toEqual(avant.merchant);
     expect(banc.getState().party).toEqual(avant.party);
-    expect(texteDe(banc.getState().journal.slice(-1)[0])).toContain(t('mf.bourseDuPayeurInsuffisante', { name: 'C', cost: '1 CO 4/–' }));
+    expect(banc.getState().refus?.texte).toBe(t('mf.bourseDuPayeurInsuffisante', { name: 'C', cost: '1 CO 4/–' }));
   });
 
   it('le panier se juge contre la bourse du payeur : a ne couvre pas la lanterne, le groupe si', () => {

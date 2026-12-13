@@ -13,7 +13,6 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
-import { texteDe } from '../engine/journal.testkit';
 import { cleDEntrainement, entrainementOptions, type ActivityDef, type EntrainementOption } from '../engine/activities';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -101,7 +100,7 @@ describe('T4 — Apprentissage 4e : le dé du tuteur à la porte, le prix au Tes
   it('(d) une bourse de 50 sous : le prix tiré est refusé, l’Activité n’est pas consommée', () => {
     const banc = ouvrir('4e', 50);
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT, tuteur: 7 });
-    expect([banc.getState().pendingActivity, bourse(banc), restantes(banc), texteDe(garanti(banc.getState().journal[banc.getState().journal.length - 1], HEROS, 'refus dit'))])
+    expect([banc.getState().pendingActivity, bourse(banc), restantes(banc), banc.getState().refus?.texte])
       .toEqual([null, 50, 2, t('bourse.montantRefuse', { cost: formatMoney(fromBrass(84)) })]);
   });
 
@@ -116,7 +115,7 @@ describe('T4 — Apprentissage 4e : le dé du tuteur à la porte, le prix au Tes
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT });
     const avant = banc.getState().pendingCascade;
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT });
-    expect([banc.getState().pendingCascade, texteDe(garanti(banc.getState().journal[banc.getState().journal.length - 1], HEROS, 'refus dit'))])
+    expect([banc.getState().pendingCascade, banc.getState().refus?.texte])
       .toEqual([avant, t('if.deEnAttente', { name: HEROS })]);
   });
 });

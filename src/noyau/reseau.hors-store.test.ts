@@ -8,7 +8,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emettreIntentInvite, sanitizeIntentArgs } from './reseau';
 import { emplacementsDuGroupe } from './sieges';
 import { GUEST_INTENTS } from './intentionsDeSiege';
@@ -22,7 +22,6 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 
 const caseDe = (banc: Banc, id: string) => ({ ...banc.getState().battle!.combatants.find((c) => c.id === id)!.pos! });
@@ -291,16 +290,17 @@ describe('les sièges de la coop : une attribution refusée laisse `net` inchang
 
   it('un emplacement occupé, puis un siège hors de la table ; un héros et le rôle MJ hors de la table, un héros absent', () => {
     const avant = banc.getState().net;
-    const journal = banc.getState().journal.length;
-    banc.getState().affecterLEmplacementAuSiege(0, 1);
-    banc.getState().affecterLEmplacementAuSiege(1, 7);
-    banc.getState().affecterLeHerosAuSiege('h', 7);
-    banc.getState().affecterLeHerosAuSiege('absent', 1);
-    banc.getState().affecterLeSiegeMJ(7);
+    const dits = [
+      () => banc.getState().affecterLEmplacementAuSiege(0, 1),
+      () => banc.getState().affecterLEmplacementAuSiege(1, 7),
+      () => banc.getState().affecterLeHerosAuSiege('h', 7),
+      () => banc.getState().affecterLeHerosAuSiege('absent', 1),
+      () => banc.getState().affecterLeSiegeMJ(7),
+    ].map((geste) => ditParLeGeste(banc, geste));
     expect(banc.getState().net).toBe(avant);
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(journal)).toEqual([
+    expect(dits).toEqual([
       t('coop.assign.slotTaken'), t('coop.assign.seatUnknown'), t('coop.assign.seatUnknown'), t('coop.assign.heroAbsent'), t('coop.assign.seatUnknown'),
-    ]);
+    ].map((refus) => ({ journal: [], refus })));
   });
 
   it('les mêmes gestes vers un emplacement vide et un siège de la table s’appliquent', () => {

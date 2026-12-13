@@ -57,24 +57,17 @@ export const demandeUnHeros = (e: ResultatDeLAppel['evenements'][number]): boole
 const appelDeLaCreation = (g: GesteDuJeu, ...valeur: string[]): Appel => ({ type: g.verbe, args: [g.fenetre, ...(g.axe ? [g.axe] : []), ...valeur] });
 
 /** La création en cours du siège de `o` montrée à sa première page : reprise si le siège en a une, sinon ouverte
- *  (`ouvrirLaCreation`), à engager au roster sous un id de son entropie, l'appel remis à `hote.apresLAppel`, qui dit
- *  son refus ; `null` quand l'ouverture se refuse (`refusDOuvrirLaCreation`). La page se lit au brouillon quand il
- *  arrive (`CreationOuverte`) : chez un invité, l'ouverture part à l'hôte. */
-function creationMontree(o: PartieDeLHote, hote: HoteDuPanneau): CreationOuverte | null {
+ *  (`ouvrirLaCreation`), à engager au roster sous un id de son entropie, l'appel remis à `hote.apresLAppel` ; son
+ *  refus (`refusDOuvrirLaCreation`) sinon, sans rien envoyer. La page se lit au brouillon quand il arrive
+ *  (`CreationOuverte`) : chez un invité, l'ouverture part à l'hôte. */
+function creationMontree(o: PartieDeLHote, hote: HoteDuPanneau): { creation: CreationOuverte } | { refus: string } {
   const etat = o.partie.etat();
-  if (creationDuSiege(etat)) return { page: null };
-  const entree = { idDeLEntree: idDEntropie(GENRE_DU_HEROS) };
+  if (creationDuSiege(etat)) return { creation: { page: null } };
   const refus = refusDOuvrirLaCreation(etat, {});
-  hote.apresLAppel(jouerLAppel(o.partie, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [entree] }));
-  return refus ? null : { page: null };
+  if (refus) return { refus };
+  hote.apresLAppel(jouerLAppel(o.partie, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ idDeLEntree: idDEntropie(GENRE_DU_HEROS) }] }));
+  return { creation: { page: null } };
 }
-
-/** Le panneau `panneau` où se montre la création du siège de `o` (`creationMontree`), laissé tel quel quand son
- *  ouverture se refuse. */
-const avecLaCreation = (o: PartieDeLHote, panneau: PanneauDeLHote, hote: HoteDuPanneau): PanneauDeLHote => {
-  const creation = creationMontree(o, hote);
-  return creation ? { creation } : panneau;
-};
 
 /** Le panneau `panneau` sans le panneau `cle` : sans panneau s'il est celui ouvert, l'autre laissé ouvert sinon. */
 const sansLePanneau = (panneau: PanneauDeLHote, cle: 'fiche' | 'creation' | 'compendium'): PanneauDeLHote => (panneau && cle in panneau ? null : panneau);
@@ -132,7 +125,11 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
       if (enCours) jouer(appelDeLaCreation(GESTES_DE_LA_CREATION.abandonner));
       return sansLePanneau(panneau, 'creation');
     }
-    if (g.geste === 'ouvrir') return avecLaCreation(o, panneau, hote);
+    if (g.geste === 'ouvrir') {
+      const montree = creationMontree(o, hote);
+      if ('refus' in montree) throw new ErreurDeGeste('regle', montree.refus);
+      return montree;
+    }
     const ouverte = panneau && 'creation' in panneau ? panneau.creation : null;
     if (!ouverte || !enCours) throw new ErreurDeGeste('regle', `creation : ${g.geste}, sans création ouverte`);
     if (g.geste === 'page') return { creation: { page: g.args[0] } };
@@ -150,11 +147,13 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
   throw new ErreurDeGeste('validation', `jeu hors du panneau : ${Object.keys(jeu).join(', ')}`);
 }
 
-/** Le panneau `panneau` après les événements `evenements` : la création du siège montrée (`avecLaCreation`) quand l'un
- *  d'eux demande un héros (`demandeUnHeros`), sauf déjà montrée ; son ouverture refusée (celle d'un autre siège en
- *  cours, le groupe plein), le refus dit et le panneau laissé tel quel. */
-export const panneauDesEvenements = (o: PartieDeLHote, panneau: PanneauDeLHote, evenements: ResultatDeLAppel['evenements'], hote: HoteDuPanneau): PanneauDeLHote =>
-  ((panneau && 'creation' in panneau) || !evenements.some(demandeUnHeros) ? panneau : avecLaCreation(o, panneau, hote));
+/** Le panneau `panneau` après les événements `evenements` : la création du siège montrée (`creationMontree`) quand l'un
+ *  d'eux demande un héros (`demandeUnHeros`), sauf déjà montrée ; laissé tel quel quand son ouverture se refuse. */
+export function panneauDesEvenements(o: PartieDeLHote, panneau: PanneauDeLHote, evenements: ResultatDeLAppel['evenements'], hote: HoteDuPanneau): PanneauDeLHote {
+  if ((panneau && 'creation' in panneau) || !evenements.some(demandeUnHeros)) return panneau;
+  const montree = creationMontree(o, hote);
+  return 'refus' in montree ? panneau : montree;
+}
 
 /** Les lignes du journal `journal` à la suite de celles de `o` (`lignesDuJournal`) : le rang de sa prochaine ligne et
  *  le jour de la dernière avancés. */

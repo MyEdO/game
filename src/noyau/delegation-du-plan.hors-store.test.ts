@@ -59,7 +59,7 @@ describe('le joueur délègue le plan de son héros (MyEdO/game#5601)', () => {
     expect(heros('a1').xp).toBe(avant.xp);
     expect(unites('a1')).toBe(0);
     expect(g().merchant).toBeNull();
-    expect(texteDe(g().journal.slice(-1)[0]), 'le refus se dit au joueur').toMatch(/PX|XP/i);
+    expect(g().refus?.texte, 'le refus se dit au joueur').toMatch(/PX|XP/i);
   });
 
   it('l’objet hors stock est sauté, les PX se dépensent, et la boucle se termine', () => {
@@ -113,7 +113,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     g().suivreLePlanDuHeros('a1');
     expect(g().merchant?.cart).toEqual(panier);
     expect(heros('a1').xp, 'aucun PX dépensé').toBe(1000);
-    expect(texteDe(g().journal.slice(-1)[0])).toBe(t('plan.refus.mainTenue'));
+    expect(g().refus?.texte).toBe(t('plan.refus.mainTenue'));
   });
 
   it('en combat, la délégation est refusée et rien n’est acheté', () => {

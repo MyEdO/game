@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
 import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
 import { t } from '../i18n';
@@ -291,7 +290,7 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
       confirmer();
       expect(get().pendingActivity).toBeNull();
       expect(get().interlude?.perHero[heros.id]?.left).toBe(1);
-      expect(get().journal.map((entree) => texteDe(entree))).toContain(refus);
+      expect(get().refus?.texte).toBe(refus);
     }
     banc.setState({ interlude: interludeCompose, pendingActivity: resultat });
     confirmer();

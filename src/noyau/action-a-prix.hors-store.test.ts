@@ -19,7 +19,6 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { avecLeMontant, fromBrass, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
 import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { etatInitialDuJeu, type Jeu } from './etat';
@@ -56,7 +55,7 @@ function auTronc(payeur: PrixSansTirage['payeur'], bourses: { g: number; r: numb
   banc.setState((s) => ecrireActeur(s, ['g', 'r'], (h) => withBourseMoney(h, fromBrass(bourses[h.id as 'g' | 'r']), idsDeTest)));
   const bourse = (id: 'g' | 'r') => bourseDans(banc.getState(), id);
   const offre = () => offresDExploration(banc.getState()).find((p) => p.porteurId === 'tronc')?.offres.find((o) => o.id === 'offrir');
-  const dernier = () => texteDe(banc.getState().journal[banc.getState().journal.length - 1]);
+  const dernier = () => banc.getState().refus?.texte;
   const geste = () => gestesDExploration(banc.getState()).find((g) => g.gestes[0]?.verbe === 'jouerAction' && g.gestes[0].args[1] === 'offrir');
   return { banc, bourse, offre, dernier, geste };
 }

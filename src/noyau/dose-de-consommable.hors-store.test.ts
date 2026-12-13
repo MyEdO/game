@@ -6,7 +6,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { addCondition, poserEtatAAuteur } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items';
@@ -17,7 +17,6 @@ import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { applyCriticalToTarget } from './combatFlow';
-import { texteDe } from '../engine/journal.testkit';
 
 /** Un banc dont le Vétéran porte deux doses du produit `trappingId` (uids `dose-1`, `dose-2`), sa fiche ajustée par
  *  `fiche`. */
@@ -31,12 +30,6 @@ function avecDeuxDoses(trappingId: string, fiche: (h: Combatant) => void = () =>
 const veteran = (banc: Banc) => banc.getState().party[0];
 const porte = (banc: Banc, uid: string) => !!veteran(banc).items?.some((i) => i.uid === uid);
 
-/** Joue `geste` : les lignes qu'il ajoute au journal. */
-function journalDe(banc: Banc, geste: () => void): string[] {
-  const avant = banc.getState().journal.length;
-  geste();
-  return banc.getState().journal.slice(avant).map((e) => texteDe(e));
-}
 
 /** Retouche la fiche du Vétéran. */
 function retoucher(banc: Banc, f: (h: Combatant) => void): void {
@@ -54,7 +47,7 @@ describe('Dose — une par période et par buveur', () => {
     expect(porte(banc, 'dose-1'), 'la première est bue').toBe(false);
     const refus = 'Vétéran a déjà pris sa dose de Potion de guérison dans cette rencontre : l’objet est gardé.';
     expect(gestesDeLObjet(banc.getState(), veteran(banc).id, 'dose-2')?.utiliser?.refus).toBe(refus);
-    expect(journalDe(banc, () => banc.actions.utiliserLObjet('dose-2'))).toEqual([refus]);
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2'))).toEqual({ journal: [], refus: refus });
     expect(porte(banc, 'dose-2'), 'l’objet est gardé').toBe(true);
   });
 
@@ -77,15 +70,15 @@ describe('Dose — une par période et par buveur', () => {
   it('Soude commune : une par rencontre', () => {
     const banc = avecDeuxDoses('soude-commune', (h) => addCondition(h, 'sonne', 2));
     banc.actions.utiliserLObjet('dose-1');
-    expect(journalDe(banc, () => banc.actions.utiliserLObjet('dose-2')))
-      .toEqual(['Vétéran a déjà pris sa dose de Soude commune dans cette rencontre : l’objet est gardé.']);
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2')))
+      .toEqual({ journal: [], refus: 'Vétéran a déjà pris sa dose de Soude commune dans cette rencontre : l’objet est gardé.' });
   });
 
   it('Racine de terre : une par jour, le jour suivant la rouvre', () => {
     const banc = avecDeuxDoses('racine-de-terre');
     banc.actions.utiliserLObjet('dose-1');
-    expect(journalDe(banc, () => banc.actions.utiliserLObjet('dose-2')))
-      .toEqual(['Vétéran a déjà pris sa dose de Racine de terre aujourd’hui : l’objet est gardé.']);
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2')))
+      .toEqual({ journal: [], refus: 'Vétéran a déjà pris sa dose de Racine de terre aujourd’hui : l’objet est gardé.' });
     banc.setState({ gameTime: banc.getState().gameTime + MINUTES_PER_DAY });
     banc.actions.utiliserLObjet('dose-2');
     expect(porte(banc, 'dose-2'), 'bue le jour suivant').toBe(false);
@@ -96,8 +89,8 @@ describe('Dose — une par période et par buveur', () => {
     const banc = avecDeuxDoses('faxtoryll', hemorragique);
     banc.actions.utiliserLObjet('dose-1');
     retoucher(banc, hemorragique);
-    expect(journalDe(banc, () => banc.actions.utiliserLObjet('dose-2')))
-      .toEqual(['Vétéran a déjà pris sa dose de Faxtoryll depuis sa dernière Blessure Critique : l’objet est gardé.']);
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2')))
+      .toEqual({ journal: [], refus: 'Vétéran a déjà pris sa dose de Faxtoryll depuis sa dernière Blessure Critique : l’objet est gardé.' });
     retoucher(banc, (h) => {
       const crit = resolveCritique('ldb', h, 'brasD', desEnSuite([5], { boucle: true, borne: true }), { overkill: 0 });
       applyCriticalToTarget(h, 'brasD', 0, [], () => {}, { prerolled: crit, suppressReveal: true, get: banc.getState });

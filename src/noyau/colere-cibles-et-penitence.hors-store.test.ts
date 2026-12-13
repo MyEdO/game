@@ -151,7 +151,7 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
 
     castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, E), 'arme-aethyrique');
     expect(banc.getState().pendingCast).toBeNull();
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/Test de Prière pour son Action/);
+    expect(banc.getState().refus?.texte).toMatch(/Test de Prière pour son Action/);
     castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, H), GUERISON);
     expect(banc.getState().pendingCast?.spellId).toBe(GUERISON);
   });

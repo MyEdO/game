@@ -209,16 +209,16 @@ function auSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): void {
   const etat = o.partie.etat();
   envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type, args, siege: etat.net.mySeat }, SANS_PISTE)));
 }
-/** Le refus que le siège de l'hôte reçoit du verbe `type`, dit à son journal (`refuserGeste`), l'état du tour inchangé ;
- *  `null` : le verbe ne refuse rien. */
+/** Le refus que le siège de l'hôte reçoit du verbe `type`, dit à l'écran (`refuserGeste`), le tour et le journal
+ *  inchangés ; `null` : le verbe ne refuse rien. */
 function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): string | null {
   const avant = o.partie.etat();
   auSiege(o, type, args);
   const apres = o.partie.etat();
-  const derniere = apres.journal[apres.journal.length - 1];
-  if (apres.lignesAuJournal === avant.lignesAuJournal || derniere?.sorte !== 'ligne') return null;
+  if (apres.refus === avant.refus) return null;
   expect(apres.tourDeCampagne, `${type} refusé change le tour`).toBe(avant.tourDeCampagne);
-  return derniere.texte;
+  expect(apres.lignesAuJournal, `${type} refusé écrit au journal`).toBe(avant.lignesAuJournal);
+  return apres.refus!.texte;
 }
 /** Le siège de l'hôte (`net.mySeat`) ordonne `ordre` à la compagnie `id`, par la porte des intentions d'un siège. */
 const ordonnerAuSiege = (o: PartieAuGroupe, id: string, ordre: OrdreDeCampagne) =>

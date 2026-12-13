@@ -9,7 +9,6 @@ import { t } from '../i18n';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { TOUT_RESOUDRE } from './combatAuto';
 import { cleDuGeste, modalOwnerOf } from './modalArbiter';
-import { texteDe } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -88,7 +87,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
         expect(zonesDeLEcran(etat, projection, fenetre, null, null, [])['fenetre.gestes'].some((geste) => geste.id === cle), 'aucun bouton').toBe(false);
       }
       get().jetLancer('cascade');
-      expect(get().journal.map((e) => texteDe(e)).slice(-1), 'refus local').toEqual([motif]);
+      expect(get().refus?.texte, 'refus local').toBe(motif);
       const refus: string[] = [];
       appliquerLIntentionDUnSiege(get, 1, 'jetLancer', ['cascade'], (texte) => refus.push(texte));
       expect(refus, 'refus rendu à l’invité').toEqual([motif]);
@@ -121,9 +120,10 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     const invite = { ...avant, net: { ...avant.net, mySeat: 1 } };
     expect([avant, invite].map((etat) => fenetreADessiner(etat)?.gestes.find((geste) => geste.cle === cle)?.ouvert), 'une seule étape : non offert aux deux sièges').toEqual([false, false]);
     get().jetLancer('cascade');
-    expect(get().journal.map((e) => texteDe(e)).slice(-1), 'refus de l’appel local direct').toEqual([motifDeSiege]);
-    expect(appliquerLIntentionDUnSiege(get, 0, 'jetLancer', ['cascade'])).toBe('refusee');
-    expect(get().journal.map((e) => texteDe(e)).slice(-2)).toEqual([motifDeSiege, motifDeSiege]);
+    expect(get().refus?.texte, 'refus de l’appel local direct').toBe(motifDeSiege);
+    const refusLocal: string[] = [];
+    expect(appliquerLIntentionDUnSiege(get, 0, 'jetLancer', ['cascade'], (texte) => refusLocal.push(texte))).toBe('refusee');
+    expect(refusLocal, 'refus rendu au siège local').toEqual([motifDeSiege]);
     const refus: string[] = [];
     appliquerLIntentionDUnSiege(get, 1, 'jetLancer', ['cascade'], (texte) => refus.push(texte));
     expect(refus).toEqual([motifDAttente]);

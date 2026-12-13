@@ -24,7 +24,6 @@ import type { Combatant } from '../engine/types';
 import type { BatchParticipant } from './pendings';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
@@ -171,7 +170,7 @@ describe('Poste tenu : une seule source (`postingTenu`)', () => {
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'recuperer' });
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'pratiquer-competence' });
     expect(banc.getState().party[0].travelRole).toEqual({ activityId: 'recuperer' });
-    expect(texteDe(banc.getState().journal.slice(-1)[0])).toBe(t('tp.refusPosteNonTenu', { label: activityById('pratiquer-competence')!.label }));
+    expect(banc.getState().refus?.texte).toBe(t('tp.refusPosteNonTenu', { label: activityById('pratiquer-competence')!.label }));
   });
 
   it('un rôle épinglé que l’édition du catalogue rend non tenu n’est plus épinglé : l’Étape retombe sur le rôle inféré', () => {

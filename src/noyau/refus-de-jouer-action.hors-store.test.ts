@@ -26,7 +26,6 @@ import { humanizeRefus } from './codex/humanize';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
@@ -53,7 +52,8 @@ function poser(flow: Flow, party: Combatant[], porteur: SceneEntity = soeur(true
 const effet = (e: Effect): Flow => ({ kind: 'effet', effet: e });
 const offreDuPorteur = (porteur = SOEUR) =>
   gestesDExploration(banc.getState()).find((g) => g.gestes[0]?.verbe === 'jouerAction' && g.gestes[0].args[0] === porteur);
-const derniereLigne = () => { const j = banc.getState().journal; return texteDe(j[j.length - 1]); };
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const derniereLigne = () => banc.getState().refus?.texte;
 
 /** Joue l'offre du porteur ; rend son refus à l'offre, la ligne que le verbe a dite et ce que le refus a laissé. */
 function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {

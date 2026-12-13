@@ -22,7 +22,7 @@ import { effacerLesSurcharges } from '../engine/policy';
 import { etatInitialDuJeu, type EtatDeJeu, type Jeu } from './etat';
 import { horlogeVirtuelle } from './horlogeVirtuelle';
 import { ouvrirLeProprietaire, type Ecrit } from './proprietaireDuJeu';
-import type { EntreesDeLaPartie, Partie } from './partie';
+import type { EntreesDeLaPartie, Partie, ResultatDeLAppel } from './partie';
 import type { Jeton } from './plateforme';
 import { gesteDeLOffre, offreDeId, type ContexteDOffre } from './actionRegistry';
 import { garanti } from '../lib/garanti';
@@ -215,6 +215,22 @@ export const documentDAuteur = (s: Pick<Jeu, 'document'>): DocumentDAuteur | nul
  *  membre peut y participer sur une seule voie. */
 export const candidatsDuTest = (s: Pick<Jeu, 'pendingCascade'>): readonly CandidatDuTest[] =>
   candidatsDeLEtape(s.pendingCascade?.participants[s.pendingCascade.cursor]) ?? [];
+
+/** Les lignes que l'appel `r` écrit au journal. */
+export const lignesDeLAppel = ({ journal }: ResultatDeLAppel): string[] => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
+
+/** Ce que dit l'appel `r` de la partie `p` : ses lignes au journal, et le refus du geste à l'écran (`refuserGeste`). */
+export const ditParLAppel = (p: Pick<Partie, 'etat'>, r: ResultatDeLAppel): { journal: string[]; refus: string | null } =>
+  ({ journal: lignesDeLAppel(r), refus: p.etat().refus?.texte ?? null });
+
+/** Ce que dit le geste `geste` joué sur le banc : les lignes qu'il ajoute au journal, et le refus qu'il dit à l'écran
+ *  (`refuserGeste`), `null` s'il n'en dit aucun. */
+export function ditParLeGeste(banc: Pick<Banc, 'getState'>, geste: () => void): { journal: string[]; refus: string | null } {
+  const avant = banc.getState();
+  geste();
+  const apres = banc.getState();
+  return { journal: apres.journal.slice(avant.journal.length).map((e) => texteDe(e)), refus: apres.refus !== avant.refus ? apres.refus?.texte ?? null : null };
+}
 
 /** Le refus d'une décision de groupe au siège qui ne la tient pas : il nomme le siège du monde (`worldSeat`), #4813. */
 export const refusAuSiegeDuMonde = (s: Pick<Jeu, 'net'>): string => t('groupe.refus.siege', { siege: nomDuSiege(s.net, worldSeat(s)) });

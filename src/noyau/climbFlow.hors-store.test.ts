@@ -47,7 +47,7 @@ describe('franchirLArete, escalade — aucun grimpeur (#1906)', () => {
     for (const climb of [{ kind: 'surface', requiresGrimpeur: true }, { kind: 'ladder' }] as WallClimb[]) {
       banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: foot, scene: cliffScene(climb), journal: [] });
       expect(() => banc.getState().franchirLArete(top)).not.toThrow();
-      expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('geste.refus.personne'));
+      expect(banc.getState().refus?.texte).toBe(t('geste.refus.personne'));
       expect(banc.getState().partyPos).toEqual(foot);
     }
   });
@@ -107,7 +107,7 @@ describe('franchirLArete, escalade — exploration', () => {
     expect(banc.getState().partyPos).toEqual(foot);
     const plan = planFranchissement(s, foot, top);
     if (plan.kind !== 'none') throw new Error('le sens ascendant doit être un plan `none`');
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t(REFUS_FRANCHISSEMENT[plan.raison]));
+    expect(banc.getState().refus?.texte).toBe(t(REFUS_FRANCHISSEMENT[plan.raison]));
   });
 });
 

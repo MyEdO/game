@@ -10,10 +10,9 @@ import {
 } from './sieges';
 import { creerPartie, type EntreesDeLaPartie } from './partie';
 import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
-import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
+import { ditParLAppel, TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { composerLeJeu } from '../hote/catalogue';
@@ -283,7 +282,7 @@ describe('siegesOfferts (#3009)', () => {
             expect(offerts, cas).not.toContain(`emplacement/${e.rang}`);
             const partie = creerPartie(etat, ENTREES);
             try {
-              expect(partie.envoyer({ type: 'affecterLEmplacementAuSiege', args: [e.rang, 0] }).journal, cas).toEqual([{ de: 'journal', entree: ligneDeTexte(t('coop.assign.slotTaken')), heure: etat.gameTime }]);
+              expect(ditParLAppel(partie, partie.envoyer({ type: 'affecterLEmplacementAuSiege', args: [e.rang, 0] })), cas).toEqual({ journal: [], refus: t('coop.assign.slotTaken') });
             } finally {
               partie.fermer();
             }

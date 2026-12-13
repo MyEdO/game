@@ -108,7 +108,7 @@ it('une prothèse du narratif acquiert ses paliers et annonce son entraînement 
   const { uid } = item(prothese.id);
   get().entrainerLaProthese(uid);
   expect(get().party[0].xp).toBe(300);
-  expect(get().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('pf.prosthesisNotTrainable', { name: nomDe(hero) }));
+  expect(get().refus?.texte).toBe(t('pf.prosthesisNotTrainable', { name: nomDe(hero) }));
   get().equiperLObjet(uid, true);
   get().entrainerLaProthese(uid);
   expect(get().party[0].xp).toBe(200);

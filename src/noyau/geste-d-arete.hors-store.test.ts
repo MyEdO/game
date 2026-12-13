@@ -71,8 +71,8 @@ const CAS: readonly CasGeste[] = [
   { geste: 'enjamber', scene: croisee, de: { x: 1, y: 1 }, vers: { x: 2, y: 1 }, agir: (vers) => g().franchirLArete(vers) },
 ];
 
-/** La surface où le refus se dit (`refuserGeste`) : la bannière en combat, le journal hors combat. */
-const dernierMot = (): string | undefined => (g().battle ? g().refus?.texte : g().journal.map((e) => texteDe(e)).slice(-1)[0]);
+/** Le refus du dernier geste, dit à l’écran en combat comme hors combat (`refuserGeste`). */
+const dernierMot = (): string | undefined => g().refus?.texte;
 const dit = (cle: MsgKey, vars: Record<string, string | number> = {}) => expect(dernierMot()).toBe(t(cle, vars));
 
 /** Combat : héros actif posté en `pos` sur `scene`, ennemis hors d'action (sauf `foe`, rendu vivant à la demande). */

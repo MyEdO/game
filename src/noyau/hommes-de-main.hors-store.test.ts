@@ -115,7 +115,7 @@ describe('les Hommes de main', () => {
       for (const [heros, patron, raison] of cas) {
         const avant = banc.getState();
         banc.getState().affecterAuPatron(heros, patron);
-        expect(journal[journal.length - 1], `${heros} → ${patron}`).toBe(raison);
+        expect([journal.length, banc.getState().refus?.texte], `${heros} → ${patron}`).toEqual([0, raison]);
         expect([banc.getState().party, banc.getState().compagnies, banc.getState().net]).toEqual([avant.party, avant.compagnies, avant.net]);
       }
     };
@@ -181,9 +181,10 @@ describe('les Hommes de main', () => {
     banc.setState((s) => ({ net: { ...s.net, ownership: { ...s.net.ownership, q: 1 } } }));
     banc.getState().affecterAuPatron('q', 'r');
     expect(patronDe(banc, 'q')).toBe('r');
+    const lignes = journal.length;
     for (const id of ['q', 'r']) {
       banc.getState().changerDeCompagnie(id, bande);
-      expect(journal[journal.length - 1], id).toBe(t('pf.hommeDeMain.lie'));
+      expect([journal.length, banc.getState().refus?.texte], id).toEqual([lignes, t('pf.hommeDeMain.lie')]);
       expect(placeDuHeros(banc.getState(), id)).toMatchObject({ ou: 'reserve', compagnie: candidats });
     }
   });

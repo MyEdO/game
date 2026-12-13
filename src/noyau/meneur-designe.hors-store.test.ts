@@ -5,7 +5,7 @@
  * l'intention locale de la partie (`refusDeLIntention`, #4813) ?
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ditParLAppel, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { meneurDuMonde } from './monde/combatants';
 import { sceneLightSources } from './visionState';
@@ -22,8 +22,6 @@ import { engage } from './creation/engagement.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
-import type { LigneDuJournal } from './partie';
-import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 
 let banc: Banc;
@@ -56,7 +54,6 @@ function poser(party: Combatant[], net: Partial<NetState> = {}, scene: Scene = s
   banc.setState({ net: { ...initialNet(), seatNames: { 0: 'Hôte', 1: 'Invité' }, ...net } });
 }
 
-const journal = () => banc.getState().journal.map((e) => texteDe(e));
 const BORNES = { autres: 9, offres: 9, cibles: 9, gestes: 99, entites: 9 };
 const gestesDuMeneur = () => gestesDExploration(banc.getState()).filter((g) => g.gestes.some((x) => x.verbe === 'designerLeMeneur'));
 
@@ -110,10 +107,10 @@ describe('le meneur désigné mène le groupe', () => {
 
   it('refus dits : un héros hors du groupe, un héros qui n’est pas debout', () => {
     banc.getState().designerLeMeneur('inconnu');
-    expect(journal()).toContain(t('meneur.refus.horsDuGroupe', { id: 'inconnu' }));
+    expect(banc.getState().refus?.texte).toBe(t('meneur.refus.horsDuGroupe', { id: 'inconnu' }));
     blesser(B, 0);
     banc.getState().designerLeMeneur(B);
-    expect(journal()).toContain(t('meneur.refus.aTerre', { heros: B.toUpperCase() }));
+    expect(banc.getState().refus?.texte).toBe(t('meneur.refus.aTerre', { heros: B.toUpperCase() }));
     expect(banc.getState().meneurChoisi).toBeNull();
   });
 
@@ -172,7 +169,7 @@ describe('le siège du monde désigne le meneur — intention routée', () => {
     poser([hero(A), hero(B, 0)], HOTE);
     expect(intention(0, B)).toBe('appliquee');
     expect(banc.getState().meneurChoisi).toBeNull();
-    expect(journal()).toContain(t('meneur.refus.aTerre', { heros: B.toUpperCase() }));
+    expect(banc.getState().refus?.texte).toBe(t('meneur.refus.aTerre', { heros: B.toUpperCase() }));
   });
 
   it('l’écran porte le refus quand ce siège ne tient pas la décision : la désignation et la marche (#5298)', () => {
@@ -196,17 +193,16 @@ describe('le siège du monde désigne le meneur — geste local de la partie', (
     ouverture.fermer();
     return creerPartie({ ...garde, net: { ...initialNet(), seatNames: { 0: 'Hôte', 1: 'Invité' }, ...net } }, ENTREES);
   }
-  const textes = (r: { journal: LigneDuJournal[] }) => r.journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
   const refusAuMJ = t('groupe.refus.siege', { siege: 'Invité' });
 
   it('l’hôte, quand un siège MJ existe : désigner et marcher hors combat sont refusés, et le refus est dit', () => {
     const partie = partieEnExploration({ mode: 'hote', mySeat: 0, gmSeat: 1, ownership: { [A]: 0, [B]: 1 }, slots: [0, 1, 0, 0] });
     try {
       const designer = partie.envoyer({ type: 'designerLeMeneur', args: [B] });
-      expect(textes(designer)).toContain(refusAuMJ);
+      expect(ditParLAppel(partie, designer)).toEqual({ journal: [], refus: refusAuMJ });
       expect(partie.etat().meneurChoisi).toBeNull();
       const marcher = partie.envoyer({ type: 'cliquerLaCase', args: [{ x: 8, y: 5 }] });
-      expect(textes(marcher)).toContain(refusAuMJ);
+      expect(ditParLAppel(partie, marcher)).toEqual({ journal: [], refus: refusAuMJ });
       expect(partie.etat().partyPos).toMatchObject({ x: 5, y: 5 });
     } finally {
       partie.fermer();

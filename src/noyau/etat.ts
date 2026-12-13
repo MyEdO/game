@@ -636,7 +636,8 @@ export interface EtatDeJeu {
   /** REFUS de geste à DIRE au joueur (`refusVisible.ts`, spec HUD § ARBITRAGE 2026-08-19 « refus
    *  VISIBLE par construction ») — retour d'IHM strictement LOCAL, comme `localIntent` : hors
    *  `battle` (il ne persiste pas au journal de combat), hors snapshot (le refus opposé au geste de
-   *  l'hôte ne s'affiche pas chez ses invités). Projeté par `ui/CombatBanner`. */
+   *  l'hôte ne s'affiche pas chez ses invités). Lu par `jouerLAppel` (`hote/geste.ts`) et la vue de l'hôte texte
+   *  (`hotes/texte/vue.ts`). */
   refus: RefusIHM | null;
   /** Rang du prochain id du monde (`forgerUnId`, `idsDuMonde.ts`) : clé réservée, écrite par sa seule fabrique. #2907 */
   prochainId: number;

@@ -13,7 +13,7 @@ import { refusDeLIntention, refusDuSiege } from './intentionsDeSiege';
 import { intentAllowedFor, refusDeDecisionDeGroupe, ROUTES } from './netOwnership';
 import { siegeDe } from './sieges';
 import { resoutLaRangeeIci } from './cascade';
-import { ouvrirLeBanc } from './banc.testkit';
+import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { etatAttable, ALDO, BRUNA } from './taverneAttablee.testkit';
 import { itemFromTrappingById } from '../engine/items';
@@ -22,7 +22,6 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Possession } from '../engine/possession';
 import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
@@ -97,8 +96,8 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
     try {
       for (const verbe of VERBES) {
         const avant = horsJournal(partie);
-        expect(partie.envoyer(intention(verbe, [CIBLE_DE_BRUNA[verbe]])).issue, verbe).toBe('appliquee');
-        expect(texteDe(partie.etat().journal.slice(-1)[0]), verbe).toBe(t('coop.intentRefused'));
+        const appel = partie.envoyer(intention(verbe, [CIBLE_DE_BRUNA[verbe]]));
+        expect([appel.issue, ditParLAppel(partie, appel)], verbe).toEqual(['appliquee', { journal: [], refus: t('coop.intentRefused') }]);
         expect(horsJournal(partie), `${verbe} s’est joué chez l’hôte sur Bruna`).toBe(avant);
         const aldo = surAldo(verbe);
         if (aldo) expect(refusDeLIntention(partie.etat(), { type: verbe, args: [aldo] }), `${verbe} sur Aldo`).toBeNull();
@@ -177,8 +176,7 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
       partie.envoyer(intention('fenetreChoisir', ['interlude', 'pratiquer', true, h.id], 1));
       expect(partie.etat().pendingActivity?.heroId, 'le siège du héros a ouvert son Activité').toBe(h.id);
       const avant = horsJournal(partie);
-      partie.envoyer(intention('jetLancer', ['activite']));
-      expect(texteDe(partie.etat().journal.slice(-1)[0])).toBe(t('coop.intentRefused'));
+      expect(ditParLAppel(partie, partie.envoyer(intention('jetLancer', ['activite'])))).toEqual({ journal: [], refus: t('coop.intentRefused') });
       expect(horsJournal(partie), 'l’hôte a lancé le jet du héros d’un autre siège').toBe(avant);
     } finally {
       partie.fermer();

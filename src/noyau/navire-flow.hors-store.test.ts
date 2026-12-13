@@ -1,7 +1,7 @@
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { candidatsDuTest, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
@@ -1763,9 +1763,8 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     expect(devisDAvitaillement(get(), commande({ [FRAIS]: 1 }), 0).refus)
       .toBe(t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' }));
     expect(devisDAvitaillement(get(), achat, 0).refus).toBe(raison);
-    get().avitaillerLeNavire(achat, 0);
+    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(achat, 0))).toEqual({ journal: [], refus: raison });
     expect(cale()).toEqual(avant);
-    expect(get().journal.map((e) => texteDe(e))).toEqual([raison]);
 
     expect(devisDAvitaillement(get(), commande({}), 1).refus).toBeNull();
     get().avitaillerLeNavire(commande({}), 1);
@@ -1789,17 +1788,15 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     ]);
     set({ journal: [] });
     const avant = cale();
-    get().avitaillerLeNavire(commande({ [FRAIS]: 4 }), 0);
+    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [FRAIS]: 4 }), 0))).toEqual({ journal: [], refus: t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' }) });
     expect(cale()).toEqual(avant);
-    expect(get().journal.map((e) => texteDe(e))).toEqual([t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' })]);
   });
 
   it('Avitaillement hors quai : refus nommé, rien ne change', () => {
     set({ vessel: { ...get().vessel!, provisions: vivres({ [PRESERVEE]: 10 }), waterLitres: 100 }, journal: [] });
     const avant = cale();
-    get().avitaillerLeNavire(commande({ [PRESERVEE]: 5 }), 2);
+    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [PRESERVEE]: 5 }), 2))).toEqual({ journal: [], refus: t('port.pasAQuai') });
     expect(cale()).toEqual(avant);
-    expect(get().journal.map((e) => texteDe(e))).toEqual([t('port.pasAQuai')]);
   });
 
   it('Avitaillement à bourse courte : refus nommé, rien ne change', () => {
@@ -1807,9 +1804,8 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     set({ journal: [] });
     const avant = cale();
     const rations = Math.floor(avant.bourse / RATION_PRESERVEE) + 1;
-    get().avitaillerLeNavire(commande({ [PRESERVEE]: rations }), 0);
+    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [PRESERVEE]: rations }), 0))).toEqual({ journal: [], refus: t('bourse.montantRefuse', { cost: formatMoney(fromBrass(rations * RATION_PRESERVEE)) }) });
     expect(cale()).toEqual(avant);
-    expect(get().journal.map((e) => texteDe(e))).toEqual([t('bourse.montantRefuse', { cost: formatMoney(fromBrass(rations * RATION_PRESERVEE)) })]);
   });
 
   it('Bonne pêche : le frais s’achète à 3 sous de cuivre la ration-jour à l’escale, plus après l’appareillage ; la préservée garde son prix (MDG 15 l.262)', () => {
@@ -1823,9 +1819,8 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     escale(null);
     set({ journal: [] });
     avant = cale();
-    get().avitaillerLeNavire(commande({ [FRAIS]: 4 }), 0);
+    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [FRAIS]: 4 }), 0))).toEqual({ journal: [], refus: t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' }) });
     expect(cale()).toEqual(avant);
-    expect(get().journal.map((e) => texteDe(e))).toEqual([t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' })]);
   });
 
   it('l’accostage met le navire à quai, l’appareillage l’en retire', () => {

@@ -2968,7 +2968,7 @@ describe('services portuaires (#30)', () => {
     // Bourse insuffisante → refus (il ne reste que 10 CO, la réparation de 40 Blessures en coûte 40).
     set({ vessel: { ...get().vessel!, wounds: { current: 10, max: 50 } } });
     expect(portRepairVessel(get, set)).toEqual([]);
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('bourse.montantRefuse', { cost: '40 CO' }));
+    expect(get().refus?.texte).toBe(t('bourse.montantRefuse', { cost: '40 CO' }));
   });
 
   it('pose d’une Amélioration : coût par bande de Taille (MDG 12) — Nid-de-pie sur une cogue (25 m, Moyenne) = 5 CO', () => {
@@ -2980,7 +2980,7 @@ describe('services portuaires (#30)', () => {
     expect(get().vessel!.upgrades).toEqual([{ id: 'nid-de-pie' }]);
     // Un Trait de CONSTRUCTION ne se pose pas après coup (ch.12 l.169).
     expect(installerLAmelioration(get, set, 'renforce')).toEqual([]);
-    expect(get().journal.some((l) => texteDe(l).includes('Trait de construction'))).toBe(true);
+    expect(get().refus?.texte).toContain('Trait de construction');
   });
 });
 

@@ -1,5 +1,5 @@
 /**
- * REFUS VISIBLE — la porte UNIQUE par laquelle un geste demandé par le joueur est refusé en combat.
+ * REFUS VISIBLE — la porte UNIQUE par laquelle un geste demandé par le joueur est refusé, en combat comme hors combat.
  *
  * Spec HUD § ARBITRAGE 2026-08-19, loi d'accompagnement (verbatim) : « Refus VISIBLE par construction
  * — jamais un refus muet au journal (doctrine #516 ; le journal n'est pas affiché en combat,
@@ -17,11 +17,9 @@
  *  - chaque refus est un objet neuf : son IDENTITÉ le distingue du précédent, même de texte égal, pour qui
  *    l'éteint (`eteindreRefus`) ou le compare (hôtes) ; son `nonce`, dérivé du refus affiché, ne sert qu'à la clé
  *    d'affichage qui ré-anime la bannière.
- * Hors combat, le refus d'un geste local se dit au journal de partie.
  */
 import type { Get, Set } from './flowTypes';
 import { refuserAuSiegeAgissant } from './netOwnership';
-import { ligneDeTexte } from '../engine/journal';
 
 /** Le refus AFFICHÉ (un seul à la fois : le dernier geste refusé). */
 export interface RefusIHM {
@@ -38,10 +36,6 @@ export interface RefusIHM {
 export function refuserGeste(get: Get, set: Set, texte: string): boolean {
   const etat = get();
   if (refuserAuSiegeAgissant(etat, texte)) return true;
-  if (!etat.battle) {
-    etat.ecrireAuJournal(ligneDeTexte(texte));
-    return true;
-  }
   set({ refus: { texte, nonce: (etat.refus?.nonce ?? 0) + 1 } });
   return true;
 }

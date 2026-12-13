@@ -21,7 +21,6 @@ import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { porteurDeLObjet } from './monde/carrier';
 import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -30,7 +29,8 @@ let banc: Banc;
 const g = () => banc.getState();
 /** L'étape d'Évaluation ou de Détection ouverte. */
 const etapeDEvaluation = () => etapeDuGenre(g, 'marchand-evaluation');
-const dernier = () => texteDe(g().journal[g().journal.length - 1]);
+/** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
+const dernier = () => g().refus?.texte;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const objet = (over: Partial<ItemInstance>): ItemInstance => ({ uid: 'x', label: 'X', kind: 'misc', qualities: [], enc: 0, equipped: false, ...over } as ItemInstance);

@@ -23,7 +23,6 @@ import { t } from '../../i18n';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
-import { texteDe } from '../../engine/journal.testkit';
 import { makeRNG } from '../../engine/dice';
 
 const livre = livreDe(catalogueDuBanc());
@@ -39,7 +38,7 @@ const brouillon = (procedure: CleDeProgression, carriere: string): CreatorDraft 
 function recruter(d: CreatorDraft, niveau: number): Combatant {
   banc.getState().recruterLeHeros({ brouillon: d, id: 'n3', niveau });
   const h = banc.getState().party.find((x) => x.id === 'n3');
-  if (!h) throw new Error(texteDe(banc.getState().journal.slice(-1)[0]));
+  if (!h) throw new Error(banc.getState().refus?.texte);
   return h;
 }
 
@@ -72,7 +71,7 @@ describe('entrée d’un héros au niveau N', () => {
     const s = banc.getState();
     expect(s.party).toEqual([]);
     expect(s.prochainId).toBe(avant);
-    expect(texteDe(s.journal[s.journal.length - 1])).toBe(t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: 'chasseur' }, catalogue()), niveau }));
+    expect(s.refus?.texte).toBe(t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: 'chasseur' }, catalogue()), niveau }));
   });
 
   it('un siège qui ne tient pas les décisions de groupe ne fait entrer qu’au niveau 1, sans consommer d’id', () => {
@@ -128,7 +127,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const s = banc.getState();
     expect(s.party).toEqual([]);
     expect(s.prochainId).toBe(avant);
-    expect(texteDe(s.journal[s.journal.length - 1])).toBe(t('party.planHorsCarriere', { plan, carriere: careerLabelFor({ career: 'chasseur' }, catalogue()) }));
+    expect(s.refus?.texte).toBe(t('party.planHorsCarriere', { plan, carriere: careerLabelFor({ career: 'chasseur' }, catalogue()) }));
   });
 
   it('un budget relève de la décision de groupe', () => {
@@ -147,7 +146,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const s = banc.getState();
     expect(s.party).toEqual([]);
     expect(s.prochainId).toBe(avant);
-    expect(texteDe(s.journal[s.journal.length - 1])).toBe(t('party.niveauEtBudget'));
+    expect(s.refus?.texte).toBe(t('party.niveauEtBudget'));
   });
 
   it.each([
@@ -159,7 +158,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const avant = banc.getState().prochainId;
     banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), budget: b });
     const s = banc.getState();
-    expect([s.party, s.prochainId, texteDe(s.journal[s.journal.length - 1])])
+    expect([s.party, s.prochainId, s.refus?.texte])
       .toEqual([[], avant, t('party.budgetInvalide', { px: b.px, or: b.argent.gold, argent: b.argent.silver, cuivre: b.argent.brass })]);
   });
 
@@ -175,7 +174,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const avant = banc.getState().prochainId;
     banc.getState().recruterLeHeros(engage, undefined, { aGages: true });
     expect(banc.getState().prochainId).toBe(avant);
-    expect(texteDe(banc.getState().journal.slice(-1)[0])).toBe(t('bourse.montantRefuse', { cost: formatMoney(cout) }));
+    expect(banc.getState().refus?.texte).toBe(t('bourse.montantRefuse', { cost: formatMoney(cout) }));
 
     banc.getState().recruterLeHeros(engage);
     const h = banc.getState().party.find((x) => x.id === 'n3')!;

@@ -33,7 +33,7 @@ describe('gates d\'incantation', () => {
     banc.setState({ party: [p] as Combatant[] });
     banc.getState().incanterLeSort(p.id, 'benediction-de-guerison', p.id);
     expect(banc.getState().pendingCast).toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/ne peut pas prier/);
+    expect(banc.getState().refus?.texte).toMatch(/ne peut pas prier/);
   });
 
   it('blocage de Focalisation → focaliserLeSort refuse', () => {
