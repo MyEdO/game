@@ -24,6 +24,13 @@ export function catalogueDeTest(livre: LivreDeTest): Catalogue {
 /** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`) et ses règles, à étendre en un autre livre. */
 export const livreDe = (cat: Catalogue): LivreDeTest => ({ ...bibliothequeDe(cat), regles: cat.composition.regles });
 
+/** Les Mains nues d'un catalogue privé : l'arme de repli que tout recalcul de l'équipement lit (`unarmedWeapon`). */
+export const MAINS_NUES_DE_TEST = {
+  id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+  availability: null, qualities: [], price: null, source: { book: 'livre-de-base', page: 1 }, unarmed: true,
+  damage: { plusBF: true, flat: 0 },
+} as const;
+
 /** AA 07 : le supplément des catalogues privés qui choisissent sa variante de blessures (#6164). */
 export const AUX_ARMES_DE_TEST = {
   'books.json': [{ id: 'aux-armes', type: 'books', label: 'Supplément de test', abbr: 'AA', language: null, folder: null }],
