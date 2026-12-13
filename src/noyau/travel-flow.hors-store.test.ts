@@ -714,7 +714,9 @@ describe('#270 — allure forcée (attelage) : gate contrôleur', () => {
     // (postes/périls du jour, non liés à l'attelage), soit aucune cascade du tout.
     const pc = get().pendingCascade;
     if (pc) expect(pc.participants.some((s) => s.kind === 'rythmeForceATerre')).toBe(false);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Conduite d'attelage \(allure forcée\)/);
+    const rangees = get().travelRecap!.days.flatMap((d) => d.entries ?? []).filter((e) => e.icon === 'voyage/charrette');
+    expect(rangees.map((e) => e.tone), 'le récap montre le km raté au pas de course').toContain('echec');
+    expect(get().journal.map((e) => texteDe(e)), 'et le retour au pas qui le suit').toContain(t('tf.marcheForceeRatee', { name: nomDe(h) }));
   });
 
   it('aucun conducteur ne peut tenter la Conduite d’attelage (Inconscient) → la journée suit la cadence de base (LDB 16 l.113)', () => {
@@ -728,7 +730,7 @@ describe('#270 — allure forcée (attelage) : gate contrôleur', () => {
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop' });
     const pc = get().pendingCascade;
     if (pc) expect(pc.participants.some((s) => s.kind === 'rythmeForceATerre'), 'aucun km au pas de course').toBe(false);
-    expect(get().journal.map((e) => texteDe(e)).join('\n'), 'aucun Test de Conduite d’attelage au pas de course').not.toMatch(/Conduite d'attelage \(allure forcée\)/);
+    expect(get().travelRecap!.days.flatMap((d) => d.entries ?? []).filter((e) => e.icon === 'voyage/charrette'), 'aucun Test de Conduite d’attelage au pas de course').toEqual([]);
   });
 });
 
@@ -1052,7 +1054,7 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     get().partirEnVoyage('r1', 'pied');
   };
   const lignes = (texte: string) => get().journal.filter((l) => texteDe(l).startsWith(texte)).length;
-  const exaucee = () => lignes(t('eff.petitePriereExaucee', { name: 'Hilda', roll: '§', threshold: '§' }).split('§')[0]);
+  const exaucee = () => get().journal.filter((l) => l.sorte === 'jet' && l.contexte?.id === 'petitePriere' && l.reussi).length;
   const jours = () => get().travelPlan?.log?.length ?? 0;
 
   for (const { noeud, etape, reward } of NOEUDS) it(`nœud \`${noeud}\` : il passe avant la suite du jour, repris une fois à sa clôture, une journée comptée, la halte après`, () => {
@@ -1943,9 +1945,9 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     creditBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'commande' });
     expect(get().pendingCascade, 'aucune fenêtre ne s’ouvre dans la journée').toBeNull();
-    const kms = get().journal.filter((l) => texteDe(l).includes('(allure forcée)')).length;
-    expect(kms, 'prémisse : des km au pas de course').toBeGreaterThan(0);
-    expect(traceDe('Hilda').length, 'chaque km joué laisse sa ligne').toBe(kms);
+    const kms = traceDe('Hilda');
+    expect(kms.length, 'prémisse : des km au pas de course').toBeGreaterThan(0);
+    expect(new Set(kms.map((e) => (e.sorte === 'jet' && 'teste' in e.camp.sujet ? e.camp.sujet.teste.skill?.id : undefined))), 'chaque km joué laisse la trace de son Test de Conduite d’attelage').toEqual(new Set(['conduite-d-attelage']));
   });
 
   /** Chaque moyen de terre, sous ordres puis sans cadence déclarée : en selle, transport payant, attelage conduit. */

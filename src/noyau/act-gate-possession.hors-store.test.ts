@@ -24,6 +24,8 @@ import { testScene } from '../scenes/test-fixture';
 import type { CascadeStep } from './pendings';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { redigerLEntree } from '../hote/journal';
+import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -110,8 +112,15 @@ describe('#1262 — sonde B : le gate d’Action d’un héros d’INVITÉ ne se
     const hero = setup(mk('H1', { aiControlled: true } as Partial<Combatant>), COOP);
     expect(surfaceOf(g, hero.id)).toBe(false);
     const out = resolveActGates(g, banc.setState, hero);
-    expect(out.lines.length, 'l’IA roule son gate en ligne, journalisé').toBeGreaterThan(0);
     expect(out.loseMovement, 'FM 20, graine 3 : le Test échoue → l’Action est gardée, le Mouvement perdu').toBe(true);
+    const [jet] = out.lines;
+    expect(out.lines, 'le seul jet, au contexte qui dit l’entrave').toEqual([{
+      sorte: 'jet', reussi: false, contexte: { id: 'testDAgir' },
+      camp: expect.objectContaining({ nom: 'H1', sujet: { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire' }, cible: 20 }),
+    }]);
+    if (jet.sorte !== 'jet') throw new Error('jet attendu');
+    const generique = redigerLEntree({ ...jet, contexte: undefined })!;
+    expect(redigerLEntree(jet), 'le gabarit générique, l’issue dite par le contexte').toBe(generique.replace(t('casc.autoRowMiss'), t('turn.issueAgirEntrave')));
     expect(g().pendingCascade, 'aucune fenêtre pour un porteur que personne ne tient').toBeNull();
   });
 });

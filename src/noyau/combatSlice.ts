@@ -928,10 +928,10 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     // plus proche de l'impact) n'a servi qu'à la BANDE DE PORTÉE/au DR. Réutilise le résolveur d'aire UNIQUE.
     if (pa.siege && pa.center) {
       const lines = lance.hit && lance.damage != null
-        ? [ligneDeTexte(t('cf.impactDeSiege', { name: nomDe(attacker) })), ...resolveWeaponArea(get, set,
-            { attacker, weapon, damage: lance.damage, location: lance.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, get().catalogue), center: pa.center },
-            battleAreaTargets(get), battleRng()).lines]
-        : [ligneDeTexte(t('cf.siegeRate', { name: nomDe(attacker) }))];
+        ? resolveWeaponArea(get, set,
+          { attacker, weapon, damage: lance.damage, location: lance.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, get().catalogue), center: pa.center },
+          battleAreaTargets(get), battleRng()).lines
+        : [];
       set({ battle: { ...markActed(get, set), action: null, preview: null, log: [...get().battle!.log, ...evLines(lines, 'tir', attacker.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
       checkBattleOver(get, set);
@@ -3073,12 +3073,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const singer = inBattleId(battle, p.singerId);
       set({ pendingShanty: null });
       if (!ship || !singer) return;
-      let lignes: EntreeDuJournal[];
-      if (lance.success) lignes = applyShantyToCrew(get, ship, singer, p.shantyId, lance.sl);
-      else {
-        ship.lastShantyQuart = quartIndex(get().gameTime); // la chanson a été chantée (30 s) — le quart est consommé, sans effet
-        lignes = [ligneDeTexte(t('cs.shantyFail', { name: nomDe(singer) }))];
-      }
+      if (!lance.success) ship.lastShantyQuart = quartIndex(get().gameTime); // la chanson a été chantée (30 s) — le quart est consommé, sans effet
+      const lignes = lance.success ? applyShantyToCrew(get, ship, singer, p.shantyId, lance.sl) : [];
       set({ battle: { ...get().battle! } });
       journaliser(get, set, lignes, 'information', { actorId: singer.id, entite: entiteDAction('chanson-de-marin') });
       bus.emit(EVT.SCENE_DIRTY);

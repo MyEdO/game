@@ -932,7 +932,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
-import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 export { passivePartLine };
 
 // `effectRef` (couture UNIQUE effet→fiche Codex) vit dans `types.ts`, à côté de la table
@@ -1516,8 +1516,9 @@ export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogu
   if (coagulation && !died) {
     return { died: false, log: [{ sorte: 'de', nom: nomDe(c), libelle: t('cond.deDeCoagulation'), roll: r, total: r }, ...retirerLEtat(c, COND.hemorragique, 1, cat)] };
   }
-  const issue = died ? 'cond.bleedDeath' : r <= threshold ? 'cond.hemorragieSuspendue' : 'cond.bleedSurvive';
-  return { died, log: [ligneDeTexte(t(issue, { name: nomDe(c), roll: r, threshold }))] };
+  const reussi = r <= threshold;
+  const camp = campDuJet(nomDe(c), { libelle: t('cond.deDAgonie') }, { roll: r, target: threshold });
+  return { died, log: [{ sorte: 'jet', camp, reussi, contexte: { id: 'hemorragie', ...(reussi && !died ? { suspendue: true } : {}) } }] };
 }
 
 /** LDB 18 l.42-46 ; AA 07 l.65-67 ; CRB 038 l.96-98 ; MDG 13 l.656 ; MSRC 07 l.74 ; EDOC 07 l.334. */

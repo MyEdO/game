@@ -1,14 +1,16 @@
 import { elanFixe } from '../../engine/elan.testkit';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
-import { battleRng, seedBattleRng } from '../battleRng';
+import { battleRng, poserBattleRng, seedBattleRng } from '../battleRng';
+import { deDeLaPartie, desEnSuite } from '../../engine/dice.testkit';
+import { windsOfMagicAtCombatStart } from '../combatFlow';
 import { hasCondition, COND, pendingPlusExtensions } from '../../engine/conditions';
 import { engage } from '../../engine/engagement';
 import type { ActiveEffect, Combatant } from '../../engine/types';
-import type { EntreeDuJournal } from '../../engine/journal';
+import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { faitsDe } from '../../engine/faits';
 import { nomDe } from '../../engine/nom';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
@@ -115,7 +117,8 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
     runCombatHooks('onRoundEnd', ctx([c], fatigueActive, dits));
     expect(hasCondition(c, COND.extenue, catalogueDeBase)).toBe(true);
     expect(c.effortRounds).toBe(0);
-    expect(dits.filter((e) => e.sorte === 'fait' || e.sorte === 'ligne'), 'l’Exténué dit par son seul fait').toEqual([
+    expect(dits.map((e) => (e.sorte === 'jet' ? { sorte: 'jet', reussi: e.reussi } : e)), 'le jet raté, puis l’Exténué dit par son seul fait').toEqual([
+      { sorte: 'jet', reussi: false },
       { sorte: 'fait', nom: nomDe(c), fait: { genre: 'etat', cible: c.id, camp: 'hostile', id: COND.extenue, valeur: 1 } },
     ]);
   });
@@ -123,9 +126,13 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
   it('au seuil, Test de Résistance réussi (DR obtenu) → délai repoussé de DR Rounds, pas 1+DR (LDB 16 l.97)', () => {
     seedBattleRng(9); // 1ᵉʳ d100 = 20 → cible 40 (E) : réussite, DR = 2
     const c = combatant({ characteristics: { endurance: 40 }, effortRounds: 3 }); // BE=4 → seuil 4 (atteint après incrément)
-    runCombatHooks('onRoundEnd', ctx([c], fatigueActive));
+    const dits: EntreeDuJournal[] = [];
+    runCombatHooks('onRoundEnd', ctx([c], fatigueActive, dits));
     expect(hasCondition(c, COND.extenue, catalogueDeBase)).toBe(false);
     expect(c.effortRounds).toBe(2); // 4 (seuil atteint) − DR(2) — PAS 4 − (1+2) = 1
+    expect(dits, 'le jet de Résistance, et rien d’autre').toEqual([
+      { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' }, { roll: 20, target: 40, success: true, sl: 2 }), reussi: true },
+    ]);
   });
 });
 
@@ -135,7 +142,11 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
   it('Test de Force Mentale réussi (FM haute) → +1 Round, aucune offre laissée en attente', () => {
     seedBattleRng(5); // graine donnant un jet bas
     const c = combatant({ activeEffects: [plusEffect()], characteristics: { endurance: 1, 'force-mentale': 95 } });
-    runCombatHooks('onRoundEnd', ctx([c]));
+    const dits: EntreeDuJournal[] = [];
+    runCombatHooks('onRoundEnd', ctx([c], catalogueDeBase, dits));
+    expect(dits.map((e) => (e.sorte === 'jet' ? [e.sorte, e.camp.sujet, e.reussi] : [e.sorte])), 'le jet de Force Mentale, puis la prolongation').toEqual([
+      ['jet', { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire' }, true], ['ligne'],
+    ]);
     expect(pendingPlusExtensions(c)).toHaveLength(0); // résolu, plus d'offre en attente
     expect(c.activeEffects).toHaveLength(1);
     expect(c.activeEffects![0].duration).toEqual({ scale: 'rounds', left: 1 });
@@ -160,6 +171,35 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
     expect(deux.suivant, 'deux effets du même sort consomment le tirage d’UN Test').toBe(seul.suivant);
     expect(pendingPlusExtensions(deux.c)).toEqual([]);
     expect(deux.c.activeEffects!.map((e) => e.duration)).toEqual([{ scale: 'rounds', left: 1 }, { scale: 'rounds', left: 1 }]);
+  });
+});
+
+describe('Vents Tourbillonnants : le jet de Seconde vue de chaque héros, un seul corps aux deux grains (LDB 46 l.179-190)', () => {
+  const voyant = (id: string, initiative: number): Combatant => combatant({
+    id, label: id.toUpperCase(), kind: 'heros', characteristics: { initiative },
+    talents: [{ talentId: 'seconde-vue', times: 1 }], skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }],
+  });
+  const jet = (c: Combatant, roll: number, target: number, sl: number) => ({
+    sorte: 'jet', camp: campDuJet(nomDe(c), { teste: { skill: { id: 'perception' } }, difficulte: 'facile' }, { roll, target, success: sl >= 0, sl }),
+    reussi: sl >= 0, contexte: { id: 'secondeVue' },
+  });
+  /** Le d6 des Vents à 3, puis les d100 de Perception à 10 et 90. */
+  const des = () => poserBattleRng(deDeLaPartie(desEnSuite([3, 10, 90], { ensuite: 50 })));
+  afterEach(() => seedBattleRng(1));
+
+  it('à l’ouverture : EXACTEMENT un jet par héros, réussi ou raté, et la force révélée ; le crochet de Round rend la même suite', () => {
+    des();
+    const [a, b] = [voyant('a', 50), voyant('b', 10)];
+    const ouverture = ctx([a, b], catalogueDeRound({ 'vents-tourbillonnants': 'scene' }));
+    windsOfMagicAtCombatStart(ouverture.get, ouverture.set);
+    const attendus = [jet(a, 10, 90, 8), jet(b, 90, 50, -4)];
+    expect([ouverture.battle.log.map((l) => l.entree), ouverture.battle.windsOfMagic?.revealed]).toEqual([attendus, true]);
+
+    des();
+    const dits: EntreeDuJournal[] = [];
+    const round = ctx([voyant('a', 50), voyant('b', 10)], catalogueDeRound({ 'vents-tourbillonnants': 'round' }), dits);
+    runCombatHooks('onRoundEnd', round);
+    expect([dits.filter((e) => e.sorte === 'jet'), round.battle.windsOfMagic?.revealed]).toEqual([attendus, true]);
   });
 });
 

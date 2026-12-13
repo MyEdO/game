@@ -67,18 +67,18 @@ describe('Battement (LDB 10 l.103 / AA 13 l.17)', () => {
     const a = mk('h', 'heros', { engagedWith: ['e'] });
     const e = mk('e', 'ennemi');
     const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 2 });
-    expect(resolveBattement(get, a, e, roll(true, 2))).toMatchObject([{ sorte: 'fait', fait: { genre: 'avantage', cible: 'e', valeur: -1, total: 1 }, source: DU_BATTEMENT }]);
+    expect(resolveBattement(get, e, roll(true, 2))).toMatchObject([{ sorte: 'fait', fait: { genre: 'avantage', cible: 'e', valeur: -1, total: 1 }, source: DU_BATTEMENT }]);
     expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 1 });
-    expect(resolveBattement(get, a, e, roll(true, 6))).toMatchObject([{ fait: { valeur: -1, total: 0 } }]); // −2 sur une réserve de 1
+    expect(resolveBattement(get, e, roll(true, 6))).toMatchObject([{ fait: { valeur: -1, total: 0 } }]); // −2 sur une réserve de 1
     expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 0 });
-    expect(resolveBattement(get, a, e, roll(true, 6))).toEqual([]); // réserve vide : aucune variation
+    expect(resolveBattement(get, e, roll(true, 6))).toEqual([]); // réserve vide : aucune variation
   });
 
   it('LDB : un Battement réussi au DR 2 retire 1 + DR de l’Avantage du foe à 4', () => {
     const a = mk('h', 'heros', { engagedWith: ['e'] });
     const e = mk('e', 'ennemi', { advantage: elanFixe(4) });
     const { get } = makeGet([a, e]);
-    expect(resolveBattement(get, a, e, roll(true, 2))).toMatchObject([{ sorte: 'fait', fait: { genre: 'avantage', cible: 'e', valeur: -3, total: 1 }, source: DU_BATTEMENT }]);
+    expect(resolveBattement(get, e, roll(true, 2))).toMatchObject([{ sorte: 'fait', fait: { genre: 'avantage', cible: 'e', valeur: -3, total: 1 }, source: DU_BATTEMENT }]);
     expect(e.advantage).toBe(1);
   });
 
@@ -86,7 +86,7 @@ describe('Battement (LDB 10 l.103 / AA 13 l.17)', () => {
     const a = mk('h', 'heros', { engagedWith: ['e'] });
     const e = mk('e', 'ennemi', { advantage: elanFixe(2) });
     const { get } = makeGet([a, e]);
-    expect(resolveBattement(get, a, e, roll(true, 2))).toMatchObject([{ fait: { valeur: -2, total: 0 } }]);
+    expect(resolveBattement(get, e, roll(true, 2))).toMatchObject([{ fait: { valeur: -2, total: 0 } }]);
   });
 
   it('un Battement RATÉ ne retire rien', () => {
@@ -94,7 +94,7 @@ describe('Battement (LDB 10 l.103 / AA 13 l.17)', () => {
     const a = mk('h', 'heros', { engagedWith: ['e'] });
     const e = mk('e', 'ennemi');
     const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 3 });
-    expect(resolveBattement(get, a, e, roll(false, -1))).toMatchObject([{ sorte: 'ligne' }]);
+    expect(resolveBattement(get, e, roll(false, -1))).toEqual([]);
     expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 3 });
   });
 });

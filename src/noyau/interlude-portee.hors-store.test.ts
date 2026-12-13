@@ -6,7 +6,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
@@ -16,8 +16,13 @@ import { blocageDeRevenus, devisDeDepot, revenusDeLaPeriode } from './verdictsDI
 import type { BankDeposit } from './interludeFlow';
 import { clore, jetSansEffet, pratiquer } from './interlude.testkit';
 import { fortuneMax } from '../engine/talentEffects';
-import { texteDe } from '../engine/journal.testkit';
+import { runCascadeImmediate } from './cascade';
+import type { CascadeStep } from './pendings';
+import { t } from '../i18n';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+
+/** Une graine dont le d100 de faillite passe l'Indice des fixtures. */
+const GRAINE_DU_DE_TENU = 3;
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 const ALTDORF = { id: 'w', label: 'Monde', places: [{ id: 'altdorf', label: 'Altdorf', pos: { x: 0, y: 0 }, scene: SCENE.id }], routes: [] };
@@ -30,8 +35,8 @@ const DE = {
 };
 
 /** A (soldat) tire `deA`, B (carrière `carriereB`) tire `deB` ; dix CO chacun, les dépôts `bank(a, b)`, deux
- *  semaines, séquence dénouée. */
-function tirage(deA: number, carriereB = 'soldat', deB = DE.sansEffet, bank: (a: string, b: string) => BankDeposit[] = () => []): { banc: Banc; a: string; b: string; chance: number[]; maxima: number[] } {
+ *  semaines, séquence ouverte : `poser` en tient les dés d'Événement. */
+function ouvrirLeTirage(deA: number, carriereB: string, deB: number, bank: (a: string, b: string) => BankDeposit[]) {
   const party = [
     withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 }), { gold: 10, silver: 0, brass: 0 }, idsDeTest),
     withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: carriereB, label: 'B', seed: 2 }), { gold: 10, silver: 0, brass: 0 }, idsDeTest),
@@ -40,9 +45,16 @@ function tirage(deA: number, carriereB = 'soldat', deB = DE.sansEffet, bank: (a:
   const maxima = party.map((h) => fortuneMax(h));
   const banc = ouvrirLeBanc({ graine: 3, desFixes: true, etat: { party, scene: SCENE, worldMap: ALTDORF as never, bank: bank(party[0].id, party[1].id) } });
   banc.actions.ouvrirLInterlude(2);
-  // Une ligne à choix (Complications monstrueuses) est ignorée : son refus est ce que ces sondes mesurent.
   const des: Record<string, number> = { [`interlude-event-${party[0].id}`]: deA, [`interlude-event-${party[1].id}`]: deB };
-  draineEtapes(banc.getState, 20, (e) => (e.table && !e.table.result ? des[e.id] : undefined), () => 'non');
+  const poser = (e: CascadeStep) => (e.table && !e.table.result ? des[e.id] : undefined);
+  return { banc, poser, chance, maxima };
+}
+
+/** `ouvrirLeTirage`, séquence dénouée. */
+function tirage(deA: number, carriereB = 'soldat', deB = DE.sansEffet, bank: (a: string, b: string) => BankDeposit[] = () => []): { banc: Banc; a: string; b: string; chance: number[]; maxima: number[] } {
+  const { banc, poser, chance, maxima } = ouvrirLeTirage(deA, carriereB, deB, bank);
+  // Une ligne à choix (Complications monstrueuses) est ignorée : son refus est ce que ces sondes mesurent.
+  draineEtapes(banc.getState, 20, poser, () => 'non');
   expect(banc.getState().interlude?.phase, 'témoin : le tirage est dénoué').toBe('activities');
   const [a, b] = banc.getState().party.map((h) => h.id);
   return { banc, a, b, chance, maxima };
@@ -107,11 +119,29 @@ describe('Événements de GROUPE tirés par A : ils valent pour B', () => {
     expect(revenusDeLaPeriode(banc.getState(), herosDe(banc, b)).pct).toBe(50);
   });
 
-  it('Émeutes : le Courtisan B ne peut pas entreprendre Revenus, et le dépôt investi déjà en banque vérifie sa faillite (LDB 22 l.111)', () => {
-    const { banc, b } = tirage(DE.emeutes, 'artiste', DE.sansEffet, (_a, b) => [{ uid: 'depot-b', heroId: b, kind: 'investir', brass: 500, rate: 10 }]);
+  it('Émeutes : le Courtisan B ne peut pas entreprendre Revenus (LDB 22 l.111)', () => {
+    const { banc, b } = tirage(DE.emeutes, 'artiste');
     expect(blocageDeRevenus(banc.getState(), b)).toBe('B ne peut pas entreprendre Revenus (événement : Émeutes).');
-    avanceEtapeCascade(banc.getState, () => 50); // le d100 de faillite, par la porte des jets
-    expect(banc.getState().journal.filter((l) => texteDe(l).startsWith('Vérification de faillite') || texteDe(l).includes('la banque a fait faillite')), 'la vérification de faillite est dite au dénouement').toHaveLength(1);
+  });
+
+  it('Émeutes : le dépôt investi déjà en banque vérifie sa faillite ; tenu, son dé au pilote immédiat ne dit que sa trace (LDB 22 l.111)', () => {
+    const depot = (_a: string, b: string): BankDeposit[] => [{ uid: 'depot-b', heroId: b, kind: 'investir', brass: 500, rate: 10 }];
+    const { banc, poser } = ouvrirLeTirage(DE.emeutes, 'artiste', DE.sansEffet, depot);
+    const courante = () => { const p = banc.getState().pendingCascade; return p?.participants[p.cursor]; };
+    for (let i = 0; i < 20 && courante() && courante()!.kind !== 'deBancaire'; i++) avanceEtapeCascade(banc.getState, poser, () => 'non');
+    const etape = courante()!;
+    expect(etape.kind, 'témoin : la faillite se vérifie par son d100').toBe('deBancaire');
+    banc.setState({ pendingCascade: null });
+    banc.actions.ensemencerLeTirage(GRAINE_DU_DE_TENU);
+    const entrees = capterLesEntrees(banc);
+    const [joue] = runCascadeImmediate(banc.getState, banc.setState, [etape])!;
+    expect(joue.result!.success, 'témoin : le d100 passe l’Indice, la banque tient').toBe(false);
+    expect(entrees).toEqual([{
+      sorte: 'jet', camp: { nom: null, sujet: { libelle: etape.label }, roll: joue.result!.roll, cible: etape.target },
+      reussi: false, contexte: { id: 'seuil', verdict: t('if.deBancaireTient') },
+    }]);
+    const [, b] = banc.getState().party.map((h) => h.id);
+    expect(banc.getState().bank).toEqual(depot('', b));
   });
 
   it('Suspect : A et B renoncent chacun à une Activité (LDB 22 l.123)', () => {

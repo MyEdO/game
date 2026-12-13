@@ -127,7 +127,9 @@ export type ContexteDuJet =
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }
   | { id: 'disponibilite'; quantite: number }
-  | { id: 'seuil'; verdict: PlayerText };
+  | { id: 'seuil'; verdict: PlayerText }
+  | { id: 'testDAgir' | 'protection' | 'secondeVue' | 'petitePriere' }
+  | { id: 'hemorragie'; suspendue?: true };
 
 /** Les chiffres d'une touche : Localisation (relancée ou non), marque Critique, Dégâts bruts et Blessures. LDB 18 l.53, l.55 */
 export interface ChiffresDuCoup { lieu?: HitLocation; relance: boolean; critique: boolean; degats: number; blessures: number }

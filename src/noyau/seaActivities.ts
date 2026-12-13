@@ -717,8 +717,6 @@ export const TABLES = {
           // MDG 15 l.292
           j.push(t('sact.stash', { name: nomDe(hero), money: formatMoney(fromBrass(stashBrass)) }));
         }
-      } else {
-        j.push(t('sact.chartKo', { name: nomDe(hero) }));
       }
       set({ party: [...get().party] });
       return { applique: [...carte, ...j.map((x) => ligneDeTexte(x))] };

@@ -813,8 +813,6 @@ function appliquerLeRassemblement(get: Get, set: Set, step: CascadeStep & { resu
     const healed = structuredClone(hero);
     lines.push(...applyOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat }));
     set((s) => ecrireActeur(s, hero.id, () => healed));
-  } else {
-    lines.push(ligneDeTexte(t('mbf.rallyFail', { name: nomDe(hero) })));
   }
   set({ massBattle: { ...mb, ralliedHeroes: uniq([...mb.ralliedHeroes, hero.id]) } });
   return lines;

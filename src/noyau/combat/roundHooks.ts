@@ -55,7 +55,7 @@ import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { stepProlonger } from '../rollSeam';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
+import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 
 /** Test de prolongation d'un effet à Durée « + » (LDB 47 l.311) : SOURCE UNIQUE du jet PNJ inline, de
@@ -101,6 +101,22 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, battle: BattleState
   }
 }
 
+/** Tire la force des Vents Tourbillonnants de `battle`, puis le Test de Perception Facile de chaque héros en action à
+ *  Seconde vue, dont une réussite la révèle ; rend le jet de chacun. LDB 46 l.179-190 */
+export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entree: EntreeDuJournal; porteur: Combatant }[] {
+  const { roll, mod } = rollWindsOfMagic(battleRng(), catalogue);
+  const jets: { entree: EntreeDuJournal; porteur: Combatant }[] = [];
+  let revealed = false;
+  for (const c of battle.combatants) {
+    if (c.kind !== 'heros' || isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
+    const res = rollTest({ porteur: c.id, teste: PERCEPTION }, testValue(c, PERCEPTION, undefined, catalogue), 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
+    revealed ||= res.success;
+    jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c });
+  }
+  battle.windsOfMagic = { roll, mod, revealed };
+  return jets;
+}
+
 /** Seuil de la règle optionnelle « Se fatiguer » (LDB 16 l.97). Inerte tant que `combat-se-fatiguer` est
  *  inactive (aucun tirage RNG consommé → franchissement de Round iso-comportement). */
 function fatigueThreshold(c: Combatant, catalogue: Catalogue): number {
@@ -120,7 +136,7 @@ function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Cat
 // ============================================================================================
 // JETS D'UPKEEP de fin de Round concernant un HÉROS → étapes de CASCADE influençable (Chance/
 // Résilience), fusionnées dans la cascade de fin de Round (cf. combatFlow `openRoundEndCascade`).
-// Les ENNEMIS restent résolus en silence dans les hooks ci-dessus (IA, en masse). Le JET d'une étape
+// Les ENNEMIS restent résolus sans fenêtre dans les hooks ci-dessus (IA, en masse). Le JET d'une étape
 // est kind-agnostique (`FLOWS.cascade` → Test +0 sur `step.target`) ; l'APPLIER ci-dessous interprète
 // `step.result` par `kind`. Modules feuilles : RIEN n'importe combatFlow (pas de cycle).
 // ============================================================================================
@@ -137,7 +153,7 @@ function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Cat
 export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeStep[] {
   // Étapes de cascade SEULEMENT pour un porteur SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient,
   // cadence manuelle) ; en rapide/auto, ou sans siège pour le tenir, il est auto-résolu COMME un monstre →
-  // ses Tests se résolvent silencieusement dans les hooks ci-dessus, qui portent le prédicat MIROIR.
+  // ses Tests se résolvent sans fenêtre dans les hooks ci-dessus, qui portent le prédicat MIROIR.
   const { catalogue } = get();
   if (!aSonPilote(get, c)) return [];
   const steps: BuiltCascadeStep[] = [];
@@ -203,9 +219,11 @@ function prolongerSansPilote(get: Get, set: SetFn, c: Combatant, offres: readonl
   const { catalogue } = get();
   const lignes: EntreeDuJournal[] = [];
   for (const offre of offres) {
-    const tente = !isOutOfAction(c, catalogue)
-      && rollSansPilote(get, c, TEST_PROLONGATION, testValue(c, TEST_PROLONGATION, undefined, catalogue), 'intermediaire', battleRng(), 0, getTestPolicy(catalogue)).success;
-    const { journal, echus } = resolvePlusExtension(c, offre, tente, catalogue);
+    const jet = isOutOfAction(c, catalogue)
+      ? undefined
+      : rollSansPilote(get, c, TEST_PROLONGATION, testValue(c, TEST_PROLONGATION, undefined, catalogue), 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
+    if (jet) lignes.push({ sorte: 'jet', camp: campDuJet(nomDe(c), { teste: TEST_PROLONGATION, difficulte: 'intermediaire' }, jet), reussi: jet.success });
+    const { journal, echus } = resolvePlusExtension(c, offre, !!jet?.success, catalogue);
     lignes.push(...journal, ...jouerLesFinsDEffet(get, set, c, echus));
   }
   return lignes;
@@ -256,7 +274,7 @@ export const TABLES = {
       if (!hero || !step.result) return;
       const applique = fatigueApply(hero, step.result.success, step.result.sl, get().catalogue);
       set(touchActors(get()));
-      return { applique: step.result.success ? [ligneDeTexte(t('turn.effortHeld', { name: nomDe(hero) }))] : applique };
+      return { applique };
     },
     /** Étape de CHOIX « Durée + » (LDB 47 l.311, #543) — « vous POUVEZ effectuer un Test de Force Mentale » :
      *  sur Oui, pousse le Test dans la MÊME cascade (`sortProlongeTest`, réappendu = `liveMerge`) ; sur Renoncer
@@ -329,15 +347,7 @@ export const TABLES = {
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
         if (regle('vents-tourbillonnants', catalogue) !== 'round') return;
-        const { roll, mod } = rollWindsOfMagic(battleRng(), catalogue);
-        let revealed = false;
-        for (const c of battle.combatants) {
-          if (c.kind !== 'heros' || isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
-          const cible = testValue(c, PERCEPTION, undefined, catalogue);
-          const res = rollTest({ porteur: c.id, teste: PERCEPTION }, cible, 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
-          if (res.success) { revealed = true; sink(ligneDeTexte(t('cs.windsOfMagicSeen', { name: nomDe(c) })), c); }
-        }
-        battle.windsOfMagic = { roll, mod, revealed };
+        for (const { entree, porteur } of tirerLesVents(battle, catalogue)) sink(entree, porteur);
       },
     },
     {
@@ -455,11 +465,12 @@ export const TABLES = {
           // héros compris (le collecteur de cascade lit `effortRounds` ≥ seuil pour émettre l'étape).
           c.effortRounds = (c.effortRounds ?? 0) + 1;
           if (c.effortRounds < fatigueThreshold(c, catalogue)) continue;
-          // Porteur SURFACÉ au seuil : différé à la cascade influençable (MIROIR du collecteur). Sinon (monstre/rapide/auto) : silence ici.
+          // Porteur SURFACÉ au seuil : différé à la cascade influençable (MIROIR du collecteur).
           if (surfaceOf(get, c.id)) continue;
           const cible = testValue(c, RESISTANCE, undefined, catalogue);
-          const t = rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
-          for (const e of fatigueApply(c, t.success, t.sl, catalogue)) sink(e, c);
+          const jet = rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
+          sink({ sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success }, c);
+          for (const e of fatigueApply(c, jet.success, jet.sl, catalogue)) sink(e, c);
         }
       },
     },

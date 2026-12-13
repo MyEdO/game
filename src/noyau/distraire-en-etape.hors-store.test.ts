@@ -68,6 +68,8 @@ const ennemi = (id: string, x: number): Combatant => combattant({ id, kind: 'enn
 
 const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+/** Les entrées du journal du combat après la trace du dé de l'étape. */
+const apresLaTrace = () => banc.getState().battle!.log.slice(1).map((l) => l.entree);
 /** Le d100 `adverse` figé à l'ouverture, puis le d100 `meneur` posé sur l'étape, validée. */
 function distraire(adverse: number, meneur: number, foeId?: string): void {
   deDeCombat(adverse);
@@ -119,6 +121,16 @@ describe('Distraire, étape de la cascade (LDB 10 l.364 ; CRB 021 l.199)', () =>
     duel(ennemi('e', 3));
     distraire(10, 50);
     expect(effetActif(vif('e'), EFFET_DISTRAIT)).toBeUndefined();
+    expect(apresLaTrace(), 'la trace du dé seule : l’issue n’est pas redite').toEqual([]);
+  });
+
+  it('victoire : la conséquence se dit par le seul fait de l’effet que pose le Talent, sans ligne', () => {
+    duel(ennemi('e', 3));
+    distraire(50, 10);
+    expect(apresLaTrace()).toEqual([{
+      sorte: 'fait', nom: 'e', source: { entite: { kind: 'talent', id: TALENT } }, deFixe: true,
+      fait: { genre: 'effet', cible: 'e', camp: 'hostile', op: { op: 'effetDurable', effet: 'distrait' }, valeur: 1, duree: { rounds: 2 } },
+    }]);
   });
 
   it('le Test `contre` figé garde sa spécialisation : l’adversaire jette SA Langue (Magick), pas une autre Langue', () => {
