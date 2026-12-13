@@ -72,7 +72,7 @@ describe('fenêtre du soin — l’acte, refusé comme le réglage `soins.mode` 
     g().ouvrirLaGuerison('al');
     const lignes = confronter();
     for (const l of lignes) expect(l.reglage, `${l.mode} : même verdict, même raison`).toBe(l.fenetre);
-    expect(lignes.filter((l) => l.fenetre === null).map((l) => l.mode)).toEqual(['blessures', 'hemorragique', 'munition']);
+    expect(lignes.filter((l) => l.fenetre === null).map((l) => l.mode)).toEqual(['blessures', 'hemorragique', 'munition-logee']);
   });
 
   it('« le patient sans Hémorragie » : l’Hémorragie et la Munition sont refusées par le patient', () => {

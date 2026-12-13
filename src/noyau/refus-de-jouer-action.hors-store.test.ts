@@ -64,14 +64,14 @@ function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
 }
 
 /** Le patient qui porte ce que l'acte traite (`besoinDuMode`). LDB 09 l.256 ; LDB 18 */
-type ActePayant = Exclude<ActeDuCorps, 'bandage'> | 'hemorragique';
+type ActePayant = Exclude<ActeDuCorps, 'bandage'> | 'hemorragique' | 'munition-logee';
 const PATIENTS: Record<ActePayant, () => Combatant> = {
   infection: () => heros({ infectionsDePlaie: 1 }), // CRB 038 l.31
   blessures: () => heros({ wounds: blessuresDeBase(12, 6) }),
   hemorragique: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
   traumatisme: () => heros({ traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),
   chirurgie: () => heros({ conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] }),
-  munition: () => heros({ conditions: [{ id: 'munition-logee', value: 1 }] }),
+  'munition-logee': () => heros({ conditions: [{ id: 'munition-logee', value: 1 }] }),
   reeducation: () => heros({ traumas: [{ uid: 'luxation', id: 'epaule-luxee', label: 'Épaule luxée', location: 'brasG', drCible: 6 } as never] }),
 };
 const ACTES = Object.keys(PATIENTS) as (keyof typeof PATIENTS)[];

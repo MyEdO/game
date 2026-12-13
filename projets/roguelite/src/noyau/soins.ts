@@ -30,8 +30,8 @@ import {
   membresDeLaCompagnieDuGroupe,
   fenetreDuJeu,
   type FlowDeScene,
-  COND,
-  hasCondition,
+  actesDeSoin,
+  retraitParSoins,
   limiteDeCritiques,
   refusDeLActeALInfirmerie,
 } from '../../../../src/noyau';
@@ -128,9 +128,9 @@ const DEGATS_MAX_D_UNE_PASSE = 10;
 const SEUIL_DU_SOIN_DES_BLESSURES = 5;
 
 /** Joue le soin que l'infirmerie tient : son Test lancé puis validé ; une opération, passe après passe, chaque fenêtre
- *  qu'une passe ouvre (critique) refermée, jusqu'à son issue. Entre deux passes, le soigneur arrête l'Hémorragie, rend
- *  des Blessures au patient affaibli, et n'abandonne que si une Blessure critique de plus pouvait le tuer ; l'opération
- *  finie, il arrête l'Hémorragie qui reste.
+ *  qu'une passe ouvre (critique) refermée, jusqu'à son issue. Entre deux passes, le soigneur tente l'acte de chaque État
+ *  qu'un Test de soin retire (`retraitParSoins`), rend des Blessures au patient affaibli, et n'abandonne que si une
+ *  Blessure critique de plus pouvait le tuer ; l'opération finie, il tente ceux qui restent.
  *  LDB 09 l.258-259 ; LDB 10 l.184 ; LDB 18 l.34 ; #5485 */
 function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<PartieEnAuto, 'partie' | 'envoyer' | 'pomper' | 'jouerDansLaFenetre'>): void {
   const jouer = (choisi: (g: GesteDuJeu) => boolean) => { jouerDansLaFenetre(choisi); pomper(); };
@@ -154,6 +154,11 @@ function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<Parti
     lancerLeSoin();
     return true;
   };
+  /** Tente l'acte du premier État porté qu'un Test de soin retire et que l'infirmerie offre. */
+  const soignerUnEtat = (): boolean => {
+    const cat = partie.etat().catalogue;
+    return actesDeSoin(cat).some((acte) => retraitParSoins(acte, cat) !== undefined && tenter(acte));
+  };
   const patient = () => { const s = partie.etat(); return membresDeLaCompagnieDuGroupe(s).find((c) => c.id === s.medic?.patientId); };
   lancerLeSoin();
   const opere = Boolean(partie.etat().medic?.surgery);
@@ -167,7 +172,7 @@ function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<Parti
     const c = patient();
     const operation = partie.etat().medic?.surgery;
     if (!c || !operation) break;
-    if (hasCondition(c, COND.hemorragique, partie.etat().catalogue) && tenter(COND.hemorragique)) continue;
+    if (soignerUnEtat()) continue;
     if (c.wounds.current <= SEUIL_DU_SOIN_DES_BLESSURES && tenter('blessures')) continue;
     const critiqueFatale = (c.criticalWounds ?? 0) >= limiteDeCritiques(c) && c.wounds.current < DEGATS_MAX_D_UNE_PASSE;
     if (critiqueFatale || !tenter(operation.kind)) {
@@ -176,7 +181,7 @@ function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<Parti
       break;
     }
   }
-  for (let c = patient(); opere && c && hasCondition(c, COND.hemorragique, partie.etat().catalogue) && tenter(COND.hemorragique); c = patient());
+  while (opere && soignerUnEtat());
   fermerLaPasse();
 }
 

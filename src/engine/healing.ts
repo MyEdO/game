@@ -187,14 +187,14 @@ export function soinMagiqueOperant(c: Combatant, cat: Catalogue = catalogueDuPro
 
 /** `reeducation` = Test ÉTENDU de Guérison qui rend l'usage d'un membre désactivé (« Épaule luxée »/« Genou
  *  démis », LDB 18 l.120/179), après Aide Médicale — hors combat, cf. `medicFlow`. */
-export type ActeDuCorps = 'blessures' | 'traumatisme' | 'chirurgie' | 'reeducation' | 'munition' | 'infection' | 'bandage';
+export type ActeDuCorps = 'blessures' | 'traumatisme' | 'chirurgie' | 'reeducation' | 'infection' | 'bandage';
 /** L'acte qui retire l'État qu'il nomme, que la donnée de l'État déclare (`EtatData.retireParSoins`). */
 export type ActeDEtat = Id<'etat'>;
 /** Un acte de soin : un acte du corps, ou l'id de l'État que l'acte retire. */
 export type HealMode = ActeDuCorps | ActeDEtat;
 
 /** Les actes du corps, dans l'ordre où l'infirmerie les présente ; les actes d'État suivent les Blessures (`actesDeSoin`). */
-export const HEAL_MODES: readonly ActeDuCorps[] = ['blessures', 'munition', 'traumatisme', 'chirurgie', 'reeducation', 'infection', 'bandage'];
+export const HEAL_MODES: readonly ActeDuCorps[] = ['blessures', 'traumatisme', 'chirurgie', 'reeducation', 'infection', 'bandage'];
 
 const estActeDuCorps = (mode: HealMode): mode is ActeDuCorps => (HEAL_MODES as readonly string[]).includes(mode);
 
@@ -232,14 +232,13 @@ export function besoinDuMode(target: Combatant, mode: HealMode, cat: Catalogue =
     // CRB 038 l.31, CRB 042 l.57
     case 'bandage': return plaiesOuvertesActives(cat) && !!target.plaieOuverte && !actesDeSoin(cat).some((acte) => retraitParSoins(acte, cat)?.bandage && besoinDuMode(target, acte, cat));
     case 'infection': return plaiesOuvertesActives(cat) && infectionsDePlaie(target) > 0; // CRB 038 l.31
-    case 'munition': return lodgedAmmoCount(target, cat) > 0; // LDB 62 l.250
   }
 }
 
 /** Ce que dit l'acte `mode` d'un patient qui ne porte rien qu'il traite (`besoinDuMode`). */
 const SANS_BESOIN = {
   blessures: 'heal.raisonPleinesBlessures', traumatisme: 'heal.raisonSansDechirure',
-  chirurgie: 'heal.raisonSansChirurgie', reeducation: 'heal.raisonSansMembre', munition: 'heal.raisonSansMunition',
+  chirurgie: 'heal.raisonSansChirurgie', reeducation: 'heal.raisonSansMembre',
   infection: 'heal.raisonSansInfection',
   bandage: 'heal.raisonSansPlaieOuverte',
 } as const satisfies Record<ActeDuCorps, MsgKey>;
@@ -262,7 +261,7 @@ export function availableHealModes(target: Combatant, cat: Catalogue = catalogue
 }
 
 /** CRB 038 l.17. À défaut de circonstance aggravante, Intermédiaire (+0 DR)
- *  respecte aussi la limite en combat. LDB 09 l.269, LDB 62 l.250. L'acte d'un État : la Difficulté que sa source lui a
+ *  respecte aussi la limite en combat. LDB 09 l.269. L'acte d'un État : la Difficulté que sa source lui a
  *  posée (`ConditionInstance.difficulte`), sinon celle de `retireParSoins`. LDB 16 l.70 ; CRB 042 l.105 */
 export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProcessus(), patient?: Combatant): Difficulty {
   if (mode === 'infection') return 'complexe'; // CRB 038 l.31
@@ -273,7 +272,7 @@ export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProce
 
 /** Actes IMMÉDIATS (un jet, une Action) : seuls offerts en combat et pendant une opération armée ; `traumatisme`,
  *  `chirurgie` et `reeducation` sont des actes au long cours. SOURCE UNIQUE du partage. */
-const ACTES_IMMEDIATS: readonly ActeDuCorps[] = ['infection', 'blessures', 'munition', 'bandage'];
+const ACTES_IMMEDIATS: readonly ActeDuCorps[] = ['infection', 'blessures', 'bandage'];
 export const estActeImmediat = (mode: HealMode): boolean => !estActeDuCorps(mode) || ACTES_IMMEDIATS.includes(mode);
 
 /** `raisonDeModeDeSoin` en combat : un mode hors-combat y est fermé. Verdict UNIQUE des gestes de soin en
@@ -302,7 +301,7 @@ export function healWoundsDelta(intBonus: number, dr: number, success: boolean, 
 }
 
 /** Pions de l'État que retire le Test de soin `p` au DR `dr`, selon sa règle `retrait` (`retireParSoins`), bornés aux
- *  `stacks` présents. LDB 09 l.261, l.528 ; LDB 16 l.76, l.107 ; LDB 74 l.41 ; CRB 042 l.57, l.105. Décision de
+ *  `stacks` présents. LDB 09 l.261, l.528 ; LDB 16 l.76, l.107 ; LDB 62 l.250 ; LDB 74 l.41 ; CRB 042 l.57, l.105. Décision de
  *  l'orchestrateur (2026-11-03, #3059) : la Dextérité sous Bandages retire 1 État. */
 export function pionsRetiresParSoins(retrait: NonNullable<EtatData['retireParSoins']>, dr: number, stacks: number, success: boolean, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), intBonus = 0): number {
   if (p.test === 'dexterite' && !bandageSeul(p.test, cat, p.roll)) return recoveredStacks(0, stacks, success);
@@ -451,16 +450,4 @@ export function resolveWoundsHeal(
   // LDB 09 l.263
   if (!crb && coeurDeLaPartie(cat) !== '5e' && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).coeur)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
   return { log, healed };
-}
-
-/** Retrait d'une munition Empaleuse logée (LDB 62 l.250 : « Les flèches et les carreaux nécessitent
- *  un Test de Guérison Intermédiaire pour être retirés »). Un succès retire 1 munition (`munition-logee`,
- *  la plus ancienne pion) ; un échec ne retire rien. */
-export function resolveExtractLodgedAmmo(target: Combatant, success: boolean, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
-  const before = lodgedAmmoCount(target, cat);
-  if (before <= 0) return [ligneDeTexte(t('heal.noLodged', { name: nomDe(target) }))];
-  if (!success) return [ligneDeTexte(t('heal.lodgedResists', { name: nomDe(target) }))];
-  const sortie: Applique = [ligneDeTexte(t('heal.lodgedRemoved', { name: nomDe(target), left: before - 1 }))];
-  removeCondition(target, 'munition-logee', 1, sortie, cat);
-  return sortie;
 }

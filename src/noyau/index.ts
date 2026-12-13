@@ -140,7 +140,7 @@ export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
 export { armourCastDRPenalty, priestCult } from '../engine/magic';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { corruptionThreshold } from '../engine/corruption';
-export { HEAL_SKILL, type HealMode } from '../engine/healing';
+export { HEAL_SKILL, actesDeSoin, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';

@@ -5,7 +5,7 @@ import type { Combatant } from './types';
 import {
   HEAL_SKILL, isHealable, availableHealModes, healableTargets,
   healWoundsDelta, pionsRetiresParSoins, applyHealWounds, resolveSoinDEtat, retraitParSoins,
-  lodgedAmmoCount, resolveExtractLodgedAmmo, healDifficulty, soinMagiqueOperant, type ParametresDeSoin,
+  lodgedAmmoCount, healDifficulty, soinMagiqueOperant, type ParametresDeSoin,
 } from './healing';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../data/schemas/defs/etats';
@@ -13,7 +13,6 @@ import { applyOps } from './ops';
 import { possesses } from './skills';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -286,14 +285,14 @@ describe('engine/healing — healDifficulty (mode → Difficulté, variante comb
   it('variante LDB (défaut) : wounds/bleed/ammo tous Intermédiaire (+0)', () => {
     expect(healDifficulty('blessures', cat)).toBe('intermediaire');
     expect(healDifficulty('hemorragique', cat)).toBe('intermediaire');
-    expect(healDifficulty('munition', cat)).toBe('intermediaire');
+    expect(healDifficulty('munition-logee', reel('4e'))).toBe('intermediaire');
   });
 
   it('variante AA : bleed devient Accessible (+20), wounds/ammo restent Intermédiaire (+0)', () => {
     const auxArmes = reel('4e', { 'combat-aa-blessures': 'aa' });
     expect(healDifficulty('blessures', auxArmes)).toBe('intermediaire');
     expect(healDifficulty('hemorragique', auxArmes)).toBe('accessible');
-    expect(healDifficulty('munition', auxArmes)).toBe('intermediaire');
+    expect(healDifficulty('munition-logee', auxArmes)).toBe('intermediaire');
   });
 });
 
@@ -324,17 +323,15 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     expect(faitsDe(a)).toEqual([]);
   });
 
-  it('resolveExtractLodgedAmmo : succès retire 1 munition (Test de Guérison Intermédiaire, LDB 62 l.250)', () => {
+  it('l’acte `munition-logee` : un Test de Guérison réussi retire 1 munition quel que soit le DR, un échec aucune (LDB 62 l.250)', () => {
+    const munition = retraitParSoins('munition-logee', reel('4e'))!;
+    const G = { test: 'guerison', bandages: false } as const;
+    expect([0, 1, 3].map((dr) => pionsRetiresParSoins(munition, dr, 9, true, G, reel('4e')))).toEqual([1, 1, 1]);
+    expect(pionsRetiresParSoins(munition, 3, 9, false, G, reel('4e'))).toBe(0);
     const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 2 }] });
-    resolveExtractLodgedAmmo(t, true, cat);
-    expect(lodgedAmmoCount(t, cat)).toBe(1);
-  });
-
-  it('resolveExtractLodgedAmmo : échec ne retire rien ; aucune munition → message dédié', () => {
-    const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 1 }] });
-    resolveExtractLodgedAmmo(t, false, cat);
-    expect(lodgedAmmoCount(t, cat)).toBe(1);
-    const t2 = hero({ id: 't2', conditions: [] });
-    expect(texteDe(resolveExtractLodgedAmmo(t2, true, cat)[0])).toMatch(/aucune munition/);
+    resolveSoinDEtat(t, 'munition-logee', 3, true, G, reel('4e'), 3);
+    expect(lodgedAmmoCount(t, reel('4e'))).toBe(1);
+    resolveSoinDEtat(t, 'munition-logee', 0, false, G, reel('4e'), 3);
+    expect(lodgedAmmoCount(t, reel('4e'))).toBe(1);
   });
 });

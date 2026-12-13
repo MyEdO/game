@@ -57,7 +57,7 @@ describe('Soin aux animaux (LDB 09 l.521-528)', () => {
   it('Soin aux animaux est refusé sur un humain, hors des deux actes, et sans la Compétence', () => {
     const chien = animal();
     expect(refusDuTestDeSoin(soigneur(['soin-aux-animaux']), 'blessures', { test: 'soin-aux-animaux', bandages: false }, homme())).not.toBeNull();
-    expect(refusDuTestDeSoin(soigneur(['soin-aux-animaux']), 'munition', { test: 'soin-aux-animaux', bandages: false }, chien)).not.toBeNull();
+    expect(refusDuTestDeSoin(soigneur(['soin-aux-animaux']), 'munition-logee', { test: 'soin-aux-animaux', bandages: false }, chien)).not.toBeNull();
     expect(refusDuTestDeSoin(soigneur([]), 'blessures', { test: 'soin-aux-animaux', bandages: false }, chien)).not.toBeNull();
     expect(refusDuTestDeSoin(null, 'blessures', { test: 'soin-aux-animaux', bandages: false }, chien)).not.toBeNull();
   });

@@ -46,7 +46,7 @@ const candidatsDuPalier = (palier: number, carrieres?: string): Apport =>
 /** Les actes que l'hospice vend, et leur tarif en CO à chaque palier : `null`, l'hospice ne le
  *  pratique pas à ce palier ; 0, il est gratuit. Valeurs d'adaptation, MyEdO/game#4963, MyEdO/game#5122. */
 export const TARIFS_DE_L_HOSPICE = {
-  blessures: [null, 6, 3, 0], hemorragique: [null, 6, 3, 0], munition: [null, 6, 3, 0], traumatisme: [null, 20, 20, 10], chirurgie: [null, null, 60, 30],
+  blessures: [null, 6, 3, 0], hemorragique: [null, 6, 3, 0], 'munition-logee': [null, 6, 3, 0], traumatisme: [null, 20, 20, 10], chirurgie: [null, null, 60, 30],
 } as const satisfies Partial<Record<HealMode, readonly (number | null)[]>>;
 export type ActeDeLHospice = keyof typeof TARIFS_DE_L_HOSPICE;
 /** Les actes que le chirurgien pratique : l'opération, et entre deux passes l'arrêt de l'Hémorragie et le soin des

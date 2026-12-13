@@ -57,7 +57,6 @@ const BASELINES: Record<string, number> = {
   'src/engine/woundsCalc.ts': 1,
   'src/noyau/combatFlow.ts': 4,
   'src/noyau/testsDeScene.ts': 1,
-  'projets/roguelite/src/noyau/soins.ts': 2,
 };
 
 /** Nombre de sites réactifs par-nom, par fichier relatif (uniquement les fichiers non-vides). */

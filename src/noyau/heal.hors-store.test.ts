@@ -179,11 +179,11 @@ describe('Guérison — flux combat', () => {
     const t = hero({ id: 'al', wounds: blessuresDeBase(12, 3), pos: { x: 2, y: 1 } });
     setBattle([doc, t], 'doc');
     banc.getState().ouvrirLaGuerison('al');
-    banc.getState().jetRegler('soins', 'mode', 'munition'); // refusé : aucune munition logée
+    banc.getState().jetRegler('soins', 'mode', 'munition-logee'); // refusé : aucune munition logée
     expect(banc.getState().pendingHeal!.mode).toBe('blessures');
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [doc, { ...t, conditions: [{ id: 'munition-logee', value: 1 }] }] } });
-    banc.getState().jetRegler('soins', 'mode', 'munition');
-    expect(banc.getState().pendingHeal!.mode).toBe('munition');
+    banc.getState().jetRegler('soins', 'mode', 'munition-logee');
+    expect(banc.getState().pendingHeal!.mode).toBe('munition-logee');
     expect(banc.getState().pendingHeal!.difficulty).toBe('intermediaire');
   });
 
@@ -193,7 +193,7 @@ describe('Guérison — flux combat', () => {
     const ennemi = hero({ id: 'e', kind: 'ennemi', pos: { x: 9, y: 9 } }); // le combat dure au-delà de la 1re Action
     setBattle([doc, t, ennemi], 'doc');
     banc.getState().ouvrirLaGuerison('al');
-    banc.getState().jetRegler('soins', 'mode', 'munition');
+    banc.getState().jetRegler('soins', 'mode', 'munition-logee');
     banc.getState().jetLancer('soins');
     banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(0) } });
     banc.getState().jetValider('soins');
@@ -215,7 +215,7 @@ describe('Guérison — flux combat', () => {
     const t = hero({ id: 'al', wounds: blessuresDeBase(12, 10), conditions: [{ id: 'munition-logee', value: 1 }], pos: { x: 2, y: 1 } });
     setBattle([doc, t], 'doc');
     banc.getState().ouvrirLaGuerison('al');
-    banc.getState().jetRegler('soins', 'mode', 'munition');
+    banc.getState().jetRegler('soins', 'mode', 'munition-logee');
     banc.getState().jetLancer('soins');
     banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(false), sl: drFixe(-2) } });
     banc.getState().jetValider('soins');
@@ -578,9 +578,9 @@ describe('Guérison — infirmerie (hors combat)', () => {
     const al = hero({ id: 'al', label: 'Percé', conditions: [{ id: 'munition-logee', value: 1 }], skills: [] });
     banc.setState({ mode: 'exploration', battle: null, party: [doc, al], pendingHeal: null, medic: null });
     banc.getState().ouvrirLeMedecin('al');
-    banc.getState().jetRegler('soins', 'mode', 'munition');
+    banc.getState().jetRegler('soins', 'mode', 'munition-logee');
     const ph = banc.getState().pendingHeal!;
-    expect(ph.mode).toBe('munition');
+    expect(ph.mode).toBe('munition-logee');
     expect(ph.difficulty).toBe('intermediaire');
     banc.getState().jetLancer('soins');
     banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(0) } });
@@ -594,7 +594,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     const al = hero({ id: 'al', skills: [] });
     banc.setState({ mode: 'exploration', battle: null, party: [doc, al], pendingHeal: null, medic: null });
     banc.getState().ouvrirLeMedecin('al');
-    banc.getState().jetRegler('soins', 'mode', 'munition');
+    banc.getState().jetRegler('soins', 'mode', 'munition-logee');
     expect(banc.getState().pendingHeal!.mode).toBe('blessures');
   });
 

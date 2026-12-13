@@ -256,7 +256,6 @@ import {
   resolveWoundsHeal,
   resolveSoinDEtat,
   maladresseDeSoin,
-  resolveExtractLodgedAmmo,
   applyHealWounds,
   soinDOuverture,
   refusDuTestDeSoin,
@@ -2909,9 +2908,8 @@ function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladresse?: num
   } else if (retraitParSoins(ph.mode, st.catalogue)) {
     log.push(...resolveSoinDEtat(target, ph.mode, dr, ph.success, params, st.catalogue, ph.intBonus, deMaladresse));
   } else {
-    // CRB 038 l.19+224+230+240 ; CRB 086 l.234 ; LDB 18 l.222 ; LDB 62 l.250
-    if (ph.mode === 'munition') log.push(...resolveExtractLodgedAmmo(target, ph.success, st.catalogue));
-    else if (ph.mode === 'infection') {
+    // CRB 038 l.19+224+230+240 ; LDB 18 l.222
+    if (ph.mode === 'infection') {
       if (ph.success) log.push(...traiterUneInfectionDePlaie(target));
       else log.push({ sorte: 'plaie', issue: 'persiste', nom: nomDe(target) });
     } else log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));

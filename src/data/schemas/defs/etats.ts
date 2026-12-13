@@ -8,7 +8,16 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { difficultySchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { conditionSchema, executeesDe, jetSchema, passifsDe, perSLSchema, retireParSoinsSchema, sujetsNonGarantis, triggeredEffectSchema } from '../grammaire/mecanique';
+import {
+  conditionSchema,
+  executeesDe,
+  jetSchema,
+  passifsDe,
+  perSLSchema,
+  retireParSoinsSchema,
+  sujetsNonGarantis,
+  triggeredEffectSchema,
+} from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';

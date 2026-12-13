@@ -525,7 +525,6 @@ export const fr = {
   'valeur.reeducation': 'Rééduquer un membre',
   'valeur.bandage': 'Panser une plaie ouverte',
   'valeur.infection': 'Traiter une infection de plaie',
-  'valeur.munition': 'Retirer une munition',
   'valeur.detection': 'Détecter l’aura',
   'valeur.evaluation': 'Évaluer',
   'valeur.immuniserALaPsychologie': 'Immunité à la Psychologie',
@@ -3746,9 +3745,6 @@ export const fr = {
   // `t()` : même voie que `engine/ops.ts` (`op.*`) et `engine/disease.ts` (`dz.*`). ──
   'heal.etatResiste': '{name} : l’État {etat} ne cède pas.',
   'heal.etatRetire': '{name} : {n} État(s) {etat} retiré(s).',
-  'heal.noLodged': '{name} : aucune munition logée à retirer.',
-  'heal.lodgedResists': '{name} : la munition logée résiste au retrait.',
-  'heal.lodgedRemoved': '{name} : 1 munition logée retirée ({left} restante(s)).',
   // Raisons d'un mode de soin fermé par le patient (`raisonDeModeDeSoin`).
   'heal.raisonPleinesBlessures': 'Blessures au maximum',
   'heal.soinIncidentUtilise': 'Le jet de soin des Blessures a déjà été tenté pour cet incident.',
@@ -3761,7 +3757,6 @@ export const fr = {
   'heal.raisonSansPlaieOuverte': 'Cet acte exige une plaie ouverte sans pion d’Hémorragie retirable.',
   'heal.poseSansTest': 'La pose du Bandage se fait sans Test.',
   'heal.raisonSansInfection': 'Aucune infection de plaie à traiter',
-  'heal.raisonSansMunition': 'Aucune munition logée',
   'heal.raisonHorsCombat': 'Ce soin ne se pratique pas en combat.',
   'heal.sansFournitures': 'Il faut des Bandages, un cataplasme ou du matériel de médecin.',
   'heal.bandagesHorsContact': 'En combat, seuls les Bandages du soigneur ou du patient sont accessibles.',

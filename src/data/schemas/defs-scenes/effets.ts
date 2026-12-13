@@ -347,7 +347,7 @@ export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('ope
 
 /** Les actes payants de l'infirmerie, dans l'ordre où elle les présente ; l'acte d'un État nomme son id (`retireParSoins`). */
 const acteDeSoinSchema = z.union([enumNomme({
-  blessures: 'Soigner les Blessures', munition: 'Retirer une munition',
+  blessures: 'Soigner les Blessures',
   traumatisme: 'Soigner la déchirure', chirurgie: 'Opérer', reeducation: 'Rééduquer un membre',
   infection: 'Traiter une infection de plaie',
 } satisfies Record<Exclude<ActeDuCorps, 'bandage'>, string>), idDe('etat')]);
