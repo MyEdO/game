@@ -19,7 +19,9 @@ import { applyOps } from './ops';
 import { deFixe, desDuTest } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { faitsDe, type Applique } from './faits';
+import { entreeDeFait, faitsDe, type Applique } from './faits';
+import { campOf } from './relations';
+import { t } from '../i18n';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-base' };
@@ -142,5 +144,12 @@ describe('Ivresse — Résistance à l’alcool (LDB 09 l.471-487)', () => {
     expect(c.activeEffects?.some((e) => e.effectId === 'ivresse')).toBe(false); // Hardiesse retirée
     expect(hasCondition(c, 'extenue', CAT)).toBe(true);
     expect(c.conditions.find((x) => x.id === 'extenue')).toMatchObject({ value: 1, untilTime: now + (5 - 1) * 60 }); // 4 h
+  });
+
+  it('la gueule de bois au DR 2 se dit EXACTEMENT par son Exténué de 3 h, sous l’étape qui la pose (LDB 09 l.485)', () => {
+    const c = hero(20);
+    expect(soberUpHangover(c, 1000, 2, CAT)).toEqual([
+      entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: 'extenue', valeur: 1, duree: { minutes: 180 } }, { libelle: t('step.gueuleDeBois') }),
+    ]);
   });
 });

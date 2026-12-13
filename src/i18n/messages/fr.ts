@@ -2126,7 +2126,7 @@ export const fr = {
   'eff.ambitionLabel': 'Ambition anéantie ({skill})',
   'eff.ambitionTrauma': 'échec : il développe un Trauma psychologique, un Trait à choisir',
   'eff.ambitionTenue': 'réussite, sans sombrer',
-  'eff.repas': 'Le groupe prend un vrai repas — chacun mange à sa faim.',
+  'eff.repas': 'Le groupe prend un vrai repas.',
   // ── Issues (`out.*`) : exposition à la Corruption de fin de combat, titres du marchandage. ──
   'out.bargainTitreAchat': 'Marchander l’achat',
   'out.bargainTitreVente': 'Marchander la vente',
@@ -3711,8 +3711,6 @@ export const fr = {
   // ── #1318 V8c₃ — GUÉRISON (`engine/healing.ts`, `heal.*`, LDB 09/16/18/62). Le moteur PUR résout par
   // `t()` : même voie que `engine/ops.ts` (`op.*`) et `engine/disease.ts` (`dz.*`). ──
   'heal.noLodged': '{name} : aucune munition logée à retirer.',
-  'heal.lodgedResists': '{name} : la munition logée résiste au retrait.',
-  'heal.lodgedRemoved': '{name} : 1 munition logée retirée ({left} restante(s)).',
   // Raisons d'un mode de soin fermé par le patient (`raisonDeModeDeSoin`).
   'heal.raisonPleinesBlessures': 'Blessures au maximum',
   'heal.soinIncidentUtilise': 'Le jet de soin des Blessures a déjà été tenté pour cet incident.',
@@ -4867,7 +4865,6 @@ export const fr = {
   'drunk.failedTest': '{name} : {n} échec(s) à l’alcool, {malus} aux CC, CT, Ag, Dex et Int.',
   'drunk.isDrunk': '{name} est IVRE ! {desc}',
   'drunk.soberUp': '{name} dessoûle (effets dissipés après {h} h).',
-  'drunk.hangover': '{name} a la gueule de bois : 1 Exténué pendant {h} h.',
 
   // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items.ts`, `ammo.*`, hint
   // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.410-424).

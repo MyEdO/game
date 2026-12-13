@@ -44,7 +44,8 @@ import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { libelleDeLEntite, LIBELLE_DE_RESERVE, redigerLEntree, tonDeLEntree } from './journal';
+import { libelleDeLEntite, LIBELLE_DE_RESERVE, redigerLEntree, texteDeDuree, tonDeLEntree } from './journal';
+import { soberUpHangover } from '../engine/drunkenness';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
 
@@ -60,6 +61,13 @@ describe('le journal rédige la possession et la donnée désignée', () => {
     const etat = refLabel('etats', { id: 'sonne' });
     expect(redigerLEntree(entreeDeFait(c, sonne, { libelle: fixtureText('Nausée') }))).toBe(`Cobaye reçoit 1 État ${etat} (Nausée).`);
     expect(redigerLEntree(entreeDeFait(c, sonne))).toBe(`Cobaye reçoit 1 État ${etat}.`);
+  });
+
+  it('la gueule de bois se rédige en État temporaire : sa durée et l’étape qui la pose (LDB 09 l.485)', () => {
+    const c = heros();
+    expect(soberUpHangover(c, 0, 2).map(redigerLEntree)).toEqual([t('op.etatTemporaire', {
+      name: 'Cobaye', v: 1, cond: refLabel('etats', { id: 'extenue' }), roundsTxt: texteDeDuree({ minutes: 180 }), src: t('op.frag.source', { src: t('step.gueuleDeBois') }),
+    })]);
   });
 
   it('un fait de Blessures dit la source qui les inflige, et rien sans elle', () => {

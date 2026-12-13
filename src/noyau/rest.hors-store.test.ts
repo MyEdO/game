@@ -1,6 +1,9 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { applyEffects, nePeutPasDifferer } from './combatEffects';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { t } from '../i18n';
 import { sleepParty } from './restFlow';
 import { poserLeNommeur } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
@@ -277,5 +280,39 @@ describe('sleepParty — la ligne de nuit retire le nom que le texte compose (#4
     } finally {
       poserLeNommeur(pose);
     }
+  });
+});
+
+describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.337-343)', () => {
+  const affame = () => hero({ id: 'a', label: 'Affamé', hunger: { days: 2, tests: 1, failures: 0 } });
+  const repu = () => hero({ id: 'b', label: 'Repu' });
+  const faimLevee = (id: string) => {
+    const c = banc.getState().party.find((h) => h.id === id)!;
+    return entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 }));
+  };
+  const privations = (journal: readonly EntreeDuJournal[]) => journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'privation');
+
+  it('le repas du groupe : sa ligne, puis la faim levée du seul affamé', () => {
+    banc.setState({ party: [affame(), repu()], battle: null });
+    const journal = capterLesEntrees(banc);
+    nePeutPasDifferer(applyEffects(banc.getState, banc.setState, [{ type: 'mealParty' }]), 'rest.hors-store.test');
+    expect(journal).toEqual([ligneDeTexte(t('eff.repas')), faimLevee('a')]);
+    expect(texteDe(journal[0]), 'la ligne ne redit pas la faim que le fait lève').toBe('Le groupe prend un vrai repas.');
+  });
+
+  it('la pitance d’une nuit au logis : la faim levée du seul affamé', () => {
+    banc.setState({ party: [affame(), repu()], battle: null, gameTime: 12 * 60, lastUpkeepDay: 0 });
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { maison: true } });
+    for (const id of ['a', 'b']) banc.getState().fenetreChoisir('repos', 'pitance', 'maison', id);
+    const journal = capterLesEntrees(banc);
+    banc.getState().fenetreValider('repos');
+    expect(privations(journal)).toEqual([faimLevee('a')]);
+  });
+
+  it('la période nourrie : la faim levée du seul affamé', () => {
+    banc.setState({ party: [affame(), repu()], battle: null, gameTime: 12 * 60, lastUpkeepDay: 0 });
+    const journal = capterLesEntrees(banc);
+    sleepParty(banc.getState, banc.setState, 1, { fedDaily: true });
+    expect(privations(journal)).toEqual([faimLevee('a')]);
   });
 });

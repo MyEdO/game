@@ -9,7 +9,6 @@ import { hasSurgery } from './combatFeatures/dispatch';
 import {
   COND,
   loseWounds,
-  removeCondition,
   reprendreConnaissance,
   recoveredStacks,
   hasSurgeryLockedCondition,
@@ -405,14 +404,10 @@ export function resolveWoundsHeal(
   return { log, healed };
 }
 
-/** Retrait d'une munition Empaleuse logée (LDB 62 l.250 : « Les flèches et les carreaux nécessitent
- *  un Test de Guérison Intermédiaire pour être retirés »). Un succès retire 1 munition (`munition-logee`,
- *  la plus ancienne pion) ; un échec ne retire rien. */
+/** Retrait d'une munition Empaleuse logée (`munition-logee`) : un succès en retire une, un échec rien. LDB 62 l.250 */
 export function resolveExtractLodgedAmmo(target: Combatant, success: boolean, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const before = lodgedAmmoCount(target, cat);
   if (before <= 0) return [ligneDeTexte(t('heal.noLodged', { name: nomDe(target) }))];
-  if (!success) return [ligneDeTexte(t('heal.lodgedResists', { name: nomDe(target) }))];
-  const sortie: Applique = [ligneDeTexte(t('heal.lodgedRemoved', { name: nomDe(target), left: before - 1 }))];
-  removeCondition(target, 'munition-logee', 1, sortie, cat);
-  return sortie;
+  if (!success) return [];
+  return retirerLEtat(target, 'munition-logee', 1, cat);
 }

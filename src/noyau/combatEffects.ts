@@ -2842,15 +2842,15 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'mealParty' }),
     refusDOuverture: sansRefus,
     apply: (_e, env) => {
-      // Repas (#T2) : tout le groupe est nourri pour la journée sans consommer de ration —
-      // compteurs/malus de Faim remis à zéro (LDB 18 l.337-343 ; prix éventuel porté par le choix).
+      // LDB 18 l.337-343
+      const faim: Applique = [];
       env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => {
         if (h.dead) return h;
         const nourri = { ...h };
-        feedFromMeal(nourri);
+        faim.push(...feedFromMeal(nourri));
         return nourri;
       }));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.repas')));
+      env.get().ecrireAuJournal([ligneDeTexte(t('eff.repas')), ...faim]);
     },
   },
   interlude: {

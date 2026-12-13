@@ -592,7 +592,7 @@ export function runDailyUpkeep(
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         // Période NOURRIE (interlude « Entre deux aventures » : gîte et couvert payés par l'Argent
         // à gaspiller, LDB 23) : chaque jour est un repas — la Faim ne s'installe jamais.
-        if (opts.fedDaily) feedFromMeal(h);
+        if (opts.fedDaily) lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         const jour = journeeDuHeros(h, {
           gardeManger: assures ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
           hasWater,
@@ -640,7 +640,7 @@ export function runDailyUpkeep(
         const prise = service?.pitance ? { lodging: 'dehors', food: service.pitance } as const : null;
         const lieu = borne && prise && !paieLaNote(entree, borne, prise, minuit) ? null : borne;
         if (lieu && prise) {
-          feedFromMeal(h);
+          lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
           for (const c of contagionsDesCouchages(service!.nuit, prise, h, rng, cat)) contagion(c);
         }
         const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu) }, defer, cat);

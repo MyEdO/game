@@ -150,8 +150,10 @@ export function isDeprived(c: Combatant): boolean {
 
 /** Repas pris (auberge, hôte — effet `mealParty`) : nourri pour la journée SANS ration, et les
  *  compteurs/malus de faim se dissipent (choix documenté : manger efface la faim). Mute `c`. */
-export function feedFromMeal(c: Combatant): void {
+export function feedFromMeal(c: Combatant): Applique {
+  const affame = (c.hunger?.days ?? 0) > 0 || (c.hunger?.failures ?? 0) > 0;
   c.hunger = { days: 0, tests: 0, failures: 0, coveredDay: true };
+  return affame ? [entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 }))] : [];
 }
 
 /** Un jour dont les soins sont négligés : la bête n'est pas nourrie ce jour-là, sans Test de Faim. Mute `c`. AA 09 l.13 ;
