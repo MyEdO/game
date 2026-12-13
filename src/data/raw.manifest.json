@@ -108,13 +108,13 @@
     "id": "5e/etats",
     "type": "raw.manifest",
     "label": "Atlas RAW — États",
-    "ticket": "#6165"
+    "ticket": "#1816"
   },
   {
     "id": "5e/psychologie",
     "type": "raw.manifest",
     "label": "Atlas RAW — Psychologie",
-    "ticket": "#6165"
+    "ticket": "#1816"
   },
   {
     "id": "5e/equipement",
