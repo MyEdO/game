@@ -19,6 +19,7 @@ import { compagnieParId, effectifDeLaCompagnie, membreParId, membresDeLaCompagni
 import type { IdDeCompagnie } from './designations';
 import type { PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique';
 import { valeurLiee } from '../engine/formule';
+import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { referentDeScene } from './navireOps';
 import { garanti } from '../lib/garanti';
 import { t, type MsgKey } from '../i18n';
@@ -307,6 +308,14 @@ export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, 
   return payWithAllocation(get, set, { debits, motif: depense.motif,
     beneficiaires: depense.beneficiaires ?? perHead(porteurs.filter((h) => !h.dead), cost) }) ? debits : null;
 }
+
+/** Le fait d'argent de chaque héros de l'allocation `mouvement` (`payFromGroup`, `mouvementDeLaBourseDuGroupe`…), débitée
+ *  (`signe` −1) ou créditée (1), sous `source`, dans l'ordre de l'allocation. */
+export const faitsDuMouvement = (s: Jeu, mouvement: Record<string, Money>, signe: 1 | -1, source: SourceDuFait | undefined): EntreeDuJournal[] =>
+  Object.entries(mouvement).map(([id, part]) => {
+    const heros = garanti(membreParId(s, id), id, 'héros d’une allocation de bourse');
+    return entreeDeFait(heros, faitDArgent(heros, signe * toBrass(part)), source);
+  });
 
 /** Répartit le débit dans l'ordre des porteurs jusqu'au montant, ou jusqu'à épuisement de leurs bourses. PUR. */
 export function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: number): Record<string, Money> {

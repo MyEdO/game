@@ -2109,7 +2109,6 @@ export const fr = {
   // Refus d'un `learnSpell` sans héros désigné : aucun héros au verdict `eligible` (`verdictApprentissage`) ;
   // chacun tombe sous `pf.spellAlreadyKnown` ou `pf.spellCannotLearn`, d'où les deux causes.
   'eff.sortSansApprenti': 'Personne ne peut apprendre {spell} (déjà connu ou Talent manquant).',
-  'eff.fortuneRestauree': 'Début de session : Points de Chance regagnés (jusqu’au maximum).',
   'eff.navirePossede': 'Le groupe prend possession du navire : {name}.',
   // Ce QU'UN tombant encaisse, dit à la résolution de son dé de chute (applier `chuteDe`, #1508) —
   // même forme que la ligne de l'op `fall`.
@@ -2636,8 +2635,6 @@ export const fr = {
   'if.researchMain': '{name} cerne la fonction principale de {item} et son activation.',
   'if.combatTrainingKo': '{name} peine à retrouver ses réflexes de combat ({skill}) cette semaine — aucun bénéfice.',
   'if.punchausenKo': "{name} ne trouve aucun imprimeur intéressé cette semaine — l'Activité échoue.",
-  'if.punchausenOk': '{name} vend son récit à un imprimeur : {money}.',
-  'if.reputationSpend': '{name} dépense {money} pour soigner sa Réputation.',
   'if.reputationWasted': '{name} a juste gaspillé son argent.',
   'if.dissensionScoutKo': "{name} ne repère aucune personnalité influente cette semaine — l'Activité échoue.",
   'if.dissensionScoutOk': '{name} identifie les personnalités influentes du coin — prêt à tenter de soulever la foule contre une cible.',
@@ -2684,8 +2681,7 @@ export const fr = {
   'if.standingPerdu': '{name} a négligé les devoirs de son rang : un Standing perdu pour de bon.',
   'if.standingRegagne': '{name} regagne un Standing perdu aux devoirs de son rang.',
   'if.careerDemotion': '{name} a négligé ses responsabilités (pas de Revenus) : retour au Niveau {level} de sa Carrière.',
-  'if.moneyWasted': "L'argent restant ({money}) est dépensé, bu, parié ou donné — en totalité.",
-  'if.revenueAvailable': 'Les Revenus de la période sont disponibles : {money}.',
+  'if.gaspillage': 'Gaspillage',
 
   // Système de Faveurs (LDB 23 l.139-151, #509).
   'favor.granted': '{name} contracte une Faveur {level} envers {owedTo}.',
@@ -3534,7 +3530,6 @@ export const fr = {
   'tf.refusMode': 'Ce mode de voyage ne dessert pas cette route.',
   'tf.refusMonture': 'Chaque héros doit être en selle pour voyager monté.',
   'tf.refusSansTarif': 'Aucun passage n’est proposé pour ce mode sur cette route.',
-  'tf.passagePaye': 'Le groupe paie son passage : {cost} ({mode}).',
   'tf.billetPresente': 'Le groupe présente son billet ({mode}).',
   'tf.depart': '— En route vers {to} ({km} km, {mode}{allure}) —',
   'tf.fragmentDAllure': ', {allure}',
@@ -3702,7 +3697,6 @@ export const fr = {
   'fleuve.reparationInterrompue': 'La réparation ne peut plus se poursuivre à cette cale sèche.',
   'fleuve.reparationDegats': 'Dégâts réparables',
   'fleuve.reparationAchevee': 'Réparation permanente de la coque : {n} Dégât(s) restauré(s).',
-  'fleuve.reparationPayee': 'Coût de la réparation : {prix}.',
   'fleuve.calfatageLabel': "calfatage d'urgence ({skill} {diff})",
   'fleuve.voieDEauColmatee': "la voie d'eau est colmatée",
   'fleuve.calfatageRate': 'le calfatage ne tient pas',
@@ -4603,7 +4597,7 @@ export const fr = {
   'pf.prosthesisTierBought': "{name} s'entraîne à {item} — {tier} (−{cost} PX).",
   'pf.careerRefused': '{name} : changement de carrière refusé ({reason}).',
   'pf.careerChanged': '{name} : carrière → {career} (niv. {level}, −{cost} PX).',
-  'pf.startingWealth': 'Richesse initiale de {name} : +{money}.',
+  'pf.richesseDeDepart': 'Richesse de départ',
 
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
   // MDG 12 l.70-75 / MDG 15 l.319-399, MDG 14 l.293-302). « Ragot » vient de `skills.json`.

@@ -1,11 +1,14 @@
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { restoreFortune } from '../engine/fortune';
 import { fortuneMax } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { entreeDeFait } from '../engine/faits';
+import { campOf } from '../engine/relations';
+import { libelleEffet } from '../data/schemas/defs-scenes/effets';
 
 const talent = 'chance-du-test';
 const cat = catalogueDeTest({
@@ -34,6 +37,17 @@ describe('Effet restoreFortune — Chance regagnée en début de session (LDB 17
     expect(p.find((h) => h.id === 'b')!.fortune).toBe(2); // 1 → Destin 2
   });
 
+  it('le journal reçoit EXACTEMENT la Chance regagnée de chaque héros dont elle varie, à la source de l’Effet', () => {
+    const h1 = hero({ id: 'h1', fate: 3, fortune: 1 });
+    const h2 = hero({ id: 'h2', fate: 3, fortune: 3 });
+    banc.setState({ party: [h1, h2] });
+    const journal = capterLesEntrees(banc);
+    applyEffects(banc.getState, banc.setState, [{ type: 'restoreFortune' }]);
+    expect(journal).toEqual([entreeDeFait(h1, {
+      genre: 'reserve', cible: 'h1', camp: campOf(h1), champ: 'fortune', valeur: 2, total: 3,
+    }, { libelle: libelleEffet('restoreFortune') })]);
+  });
+
   it('n’affecte pas un combattant sans Destin (ennemi)', () => {
     const enemy = hero({ id: 'e', kind: 'ennemi', fate: undefined, fortune: 0 });
     banc.setState({ party: [enemy] });
@@ -43,14 +57,13 @@ describe('Effet restoreFortune — Chance regagnée en début de session (LDB 17
 });
 
 describe('engine/fortune.restoreFortune — helper PUR partagé (LDB 17 l.41)', () => {
-  it('ramène la Chance d’un héros à son Destin, laisse les autres inchangés', () => {
+  it('ramène la Chance d’un héros à son Destin, rend un non-héros tel quel', () => {
     const a = hero({ id: 'a', fate: 3, fortune: 0 });
     const b = hero({ id: 'b', fate: 2, fortune: 1 });
     const enemy = hero({ id: 'e', kind: 'ennemi', fate: undefined, fortune: 0 });
-    const out = restoreFortune([a, b, enemy], cat);
-    expect(out.find((h) => h.id === 'a')!.fortune).toBe(3);
-    expect(out.find((h) => h.id === 'b')!.fortune).toBe(2);
-    expect(out.find((h) => h.id === 'e')!.fortune).toBe(0); // pas de Destin → inchangé
+    expect(restoreFortune(a, cat).heros.fortune).toBe(3);
+    expect(restoreFortune(b, cat).heros.fortune).toBe(2);
+    expect(restoreFortune(enemy, cat)).toEqual({ heros: enemy, fait: null }); // pas de Destin → inchangé
   });
 
   // Le plafond de Chance n'est PAS l'Indice de Destin nu : « Votre maximum de Points de Chance est à
@@ -60,9 +73,8 @@ describe('engine/fortune.restoreFortune — helper PUR partagé (LDB 17 l.41)', 
     const chanceux = hero({ id: 'c', fate: 2, fortune: 0, talents: [{ talentId: talent, times: 2 }] });
     const nu = hero({ id: 'n', fate: 2, fortune: 0 });
     expect(fortuneMax(chanceux, cat)).toBe(4); // le plafond mesuré, pas une valeur forcée
-    const out = restoreFortune([chanceux, nu], cat);
-    expect(out.find((h) => h.id === 'c')!.fortune).toBe(4);
-    expect(out.find((h) => h.id === 'n')!.fortune).toBe(2);
+    expect(restoreFortune(chanceux, cat).heros.fortune).toBe(4);
+    expect(restoreFortune(nu, cat).heros.fortune).toBe(2);
   });
 
   it('la voie « Longues Séances de Jeu » (store.restaurerLaFortune, LDB 17 l.47) tient le MÊME plafond', () => {
@@ -79,7 +91,7 @@ describe('engine/fortune.restoreFortune — helper PUR partagé (LDB 17 l.41)', 
     applyEffects(banc.getState, banc.setState, [{ type: 'restoreFortune' }]);
     const viaEffect = banc.getState().party.map((h) => h.fortune);
     // Le helper pur doit produire EXACTEMENT le même résultat.
-    const viaHelper = restoreFortune(party.map((h) => ({ ...h })), cat).map((h) => h.fortune);
+    const viaHelper = party.map((h) => restoreFortune({ ...h }, cat).heros.fortune);
     expect(viaHelper).toEqual(viaEffect);
   });
 });

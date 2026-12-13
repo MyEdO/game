@@ -16,7 +16,7 @@ import { faitsDe } from '../engine/faits';
 import { engage } from './creation/engagement.testkit';
 import { carriereDeLEngagement } from './creation/engagement';
 import { t } from '../i18n';
-import { toBrass, fromBrass, formatMoney } from '../engine/money';
+import { toBrass, fromBrass } from '../engine/money';
 import { partyMoneyTotal, creditBourse, drainGroup } from './bourseFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
@@ -266,7 +266,7 @@ describe('Intermède — les gages des semaines de l’interlude réglés à son
     expect(semaineCourante(s), 'une semaine franchie').toBe(semaine + 1);
     expect(placeDuHeros(s, 'm')?.heros.gages, 'l’homme de main reste').toEqual({ payeeJusqua: semaineCourante(s) });
     expect(gages(), 'une seule paie').toHaveLength(1);
-    expect(s.journal.map((e) => texteDe(e)), 'le gaspillage annoncé est le gaspillage appliqué').toContain(t('if.moneyWasted', { money: formatMoney(fromBrass(devis.gaspille)) }));
+    expect(s.journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.source?.libelle === t('if.gaspillage') ? [[e.fait.cible, e.fait.valeur]] : [])), 'le gaspillage annoncé est le gaspillage appliqué').toEqual(devis.gaspillages.map((g) => [g.heroId, -g.brass]));
     expect(s.party.reduce((n, h) => n + toBrass(bourseOf(h)), 0), 'les bourses brûlées').toBe(0);
   });
 

@@ -43,11 +43,11 @@ import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, worldSeat } from '.
 import { distancesDepuis, otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { nourrieAuLieu, retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
-import { condCtx, payFromGroup } from './bourseFlow';
+import { condCtx, faitsDuMouvement, payFromGroup } from './bourseFlow';
 import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, refusDuTrajet, type DevisDeTrajet } from './travelFlow';
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
-import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { toBrass, type Money } from '../engine/money';
+import { entreeDeFait } from '../engine/faits';
 import { openSequence } from './rollSeam';
 import { etapeDeMarcheForcee } from './restFlow';
 import { nightBands } from './nightBands';
@@ -712,10 +712,7 @@ function donnerLesOrdresDeLIA(get: Get, set: Set): void {
  *  reçoit son fait d'argent au journal. LDB 51 l.178 */
 function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): void {
   const debits = garanti(payFromGroup(get, set, cout, { motif: 'passage' }, { compagnie: id }), id, 'passage payable (`refusDuTrajet`)');
-  for (const [heros, part] of Object.entries(debits)) {
-    const payeur = garanti(effectifDeLaCompagnie(get(), id).find((h) => h.id === heros), heros, 'payeur du passage');
-    get().ecrireAuJournal(entreeDeFait(payeur, faitDArgent(payeur, -toBrass(part)), { libelle: t('tour.journal.passage') }));
-  }
+  get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
 }
 
 /** Étape 2 : chaque ordre révélé s'écrit au journal, avec son motif (`motifs`) ; chaque compagnie qui tient se met au travail si elle est sans le

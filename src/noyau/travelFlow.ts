@@ -78,7 +78,7 @@ import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engi
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { formatMoney, type Money } from '../engine/money';
-import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
+import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
@@ -600,11 +600,12 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       const { classeId } = devis.passage!;
       const cost = garanti(devis.passage!.cost, routeId, 'prix du passage');
       // Dépense de GROUPE (LDB 51 l.178) : passage sans bénéficiaire unique → cotisation gloutonne des bourses.
-      if (!payFromGroup(get, set, cost, { motif: 'passage' })) {
+      const debits = payFromGroup(get, set, cost, { motif: 'passage' });
+      if (!debits) {
         log(get, set, [ligneDeTexte(t('bourse.montantRefuse', { cost: formatMoney(cost) }))]);
         return;
       }
-      log(get, set, [ligneDeTexte(t('tf.passagePaye', { cost: formatMoney(cost), mode: modeLabel }))]);
+      log(get, set, faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
       billet = offre.suite.length ? { routeId, vehicule: mode, classeId, routesRestantes: offre.suite } : null;
     }
   }

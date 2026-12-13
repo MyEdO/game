@@ -2469,10 +2469,15 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'restoreFortune' }),
     refusDOuverture: sansRefus,
     apply: (_e, env) => {
-      // Début de session (LDB 17 l.41) : Chance regagnée jusqu'au maximum = Destin actuel.
-      const { catalogue } = env.get();
-      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => restoreFortune([h], catalogue)[0]));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.fortuneRestauree')));
+      // LDB 17 l.41
+      const { catalogue, party } = env.get();
+      const source = { libelle: libelleEffet('restoreFortune') };
+      const faits = party.flatMap((h) => {
+        const { fait } = restoreFortune(h, catalogue);
+        return fait ? [entreeDeFait(h, fait, source)] : [];
+      });
+      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => restoreFortune(h, catalogue).heros));
+      env.get().ecrireAuJournal(faits);
     },
   },
   grantFavor: {

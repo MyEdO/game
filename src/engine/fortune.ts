@@ -3,7 +3,7 @@ import { hasActiveFlag } from './activeFlags';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CauseDuDeces, Combatant, EffectSource } from './types';
-import { entreeDeFait, type Applique } from './faits';
+import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import { campOf } from './relations';
 import { basculerHorsDeCombat, COND, faitsDesPoses, poserInconscientSiAbsent, purgerEtats, sortirDeLaRencontre } from './conditions';
 import { applyHealWounds } from './healing';
@@ -18,22 +18,16 @@ export function canReroll(ownRollFailed: boolean, alreadyRerolled: boolean): boo
 }
 
 /**
- * COUTURE UNIQUE de « début de séance de jeu » : restaure les Points de Chance (LDB 17 l.41 : « Vous
- * regagnez tous vos Points de Chance au début de chaque session de jeu, jusqu'à un maximum équivalent
- * à votre Destin actuel. »)
- * ET remet à zéro les compteurs PAR-SÉANCE (Résistance (Menace), LDB 10 l.1016-1020 : « à chaque
- * séance de jeu » → `resistanceUsed`). PUR : renvoie un nouveau tableau (héros seulement ; un héros
- * sans Destin garde sa Chance mais voit tout de même ses compteurs de séance remis).
- * Le plafond restauré est `fortuneMax` — le MAXIMUM effectif, que Chanceux (LDB 10 l.160) et les
- * effets actifs déplacent au-dessus du seul Indice de Destin — jamais `fate` nu.
- * SOURCE UNIQUE partagée par l'Effet de scène `restoreFortune` (combatEffects), l'action de store
- * `restaurerLaFortune()` (règle optionnelle « Longues Séances de Jeu », LDB 17 l.47) et la fin de
- * séance (`terminerLaSeance`, partyFlow).
+ * COUTURE UNIQUE de « début de séance de jeu » : la Chance de `h` regagnée jusqu'à `fortuneMax` (LDB 17 l.41 ;
+ * Chanceux, LDB 10 l.160), et ses compteurs PAR-SÉANCE remis (`resistanceUsed`, LDB 10 l.1016-1020). PUR : rend la
+ * copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
+ * quel. SOURCE UNIQUE de l'Effet de scène `restoreFortune` (combatEffects), que l'action `restaurerLaFortune()` (LDB 17
+ * l.47) et la fin de séance (`terminerLaSeance`, partyFlow) jouent.
  */
-export function restoreFortune(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  return party.map((h) => (h.kind === 'heros'
-    ? { ...h, ...(h.fate != null ? { fortune: fortuneMax(h, cat) } : {}), resistanceUsed: undefined }
-    : h));
+export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcessus()): { heros: Combatant; fait: FaitDeReserve | null } {
+  if (h.kind !== 'heros') return { heros: h, fait: null };
+  const heros: Combatant = { ...h, resistanceUsed: undefined };
+  return { heros, fait: h.fate != null ? varierLaReserve(heros, 'fortune', fortuneMax(h, cat) - (h.fortune ?? 0)) : null };
 }
 
 /** Sauvetage par le Destin (LDB 17 l.29) : sur le coup qui porte (`hit`) ou sur une mort lente (`slow`). */

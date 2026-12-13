@@ -12,6 +12,7 @@ import { placeDuHeros } from './compagnies';
 import { bourseOf } from '../engine/bourse';
 import { faitsDe } from '../engine/faits';
 import { toBrass, type Money } from '../engine/money';
+import { t } from '../i18n';
 
 const RICHESSE: Money = { gold: 3, silver: 7, brass: 5 };
 
@@ -29,6 +30,7 @@ function leveeAvec(o?: Parameters<typeof intentionDeCreationDeCompagnie>[1]) {
       bourse: toBrass(bourseOf(placeDuHeros(s, 'c')!.heros)),
       credites: faitsDe(s.journal).filter((f) => f.genre === 'argent' && f.valeur === toBrass(RICHESSE)).map((f) => f.cible),
       compagnie: candidats,
+      argent: s.journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === 'c' ? [{ valeur: e.fait.valeur, source: e.source }] : [])),
     };
   } finally {
     p.fermer();
@@ -44,5 +46,13 @@ describe('la compagnie levée sans richesse de départ', () => {
     expect(sans.credites).toEqual([]);
     expect(avec.credites).toEqual(['c']);
     expect(avec.bourse - sans.bourse).toBe(toBrass(RICHESSE));
+  });
+});
+
+describe('la richesse de départ du recruté', () => {
+  it('personnelle puis de compagnie : EXACTEMENT deux faits d’argent, chacun à la source de la richesse de départ', () => {
+    const { bourse, argent } = leveeAvec();
+    const source = { libelle: t('pf.richesseDeDepart') };
+    expect(argent).toEqual([{ valeur: bourse - toBrass(RICHESSE), source }, { valeur: toBrass(RICHESSE), source }]);
   });
 });

@@ -180,7 +180,7 @@ import {
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas, rationsDeCale } from '../engine/provisions';
 import { toMoney, toBrass, formatMoney, fromBrass } from '../engine/money';
-import { conditionCtxDe, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
+import { conditionCtxDe, faitsDuMouvement, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
   appliquerCritiqueDeNavire,
   avarieDeVoile,
@@ -2942,9 +2942,8 @@ const acheverLaReparationFluviale: CascadeApplier = (get, set, step, _hero, { st
   if (devis.refus) return { applique: [ligneDeTexte(devis.refus)] };
   const n = Math.max(0, Math.min(tirees, devis.plafond));
   const prix = toMoney({ gold: n * devis.tarif });
-  if (prix.gold > 0 && !payFromGroup(get, set, prix, { motif: 'navire' })) {
-    return { applique: [ligneDeTexte(t('bourse.montantRefuse', { cost: formatMoney(prix) }))] };
-  }
+  const debits = prix.gold > 0 ? payFromGroup(get, set, prix, { motif: 'navire' }) : {};
+  if (!debits) return { applique: [ligneDeTexte(t('bourse.montantRefuse', { cost: formatMoney(prix) }))] };
   const permanente = n > 0 || plafondReparation === 0 || devis.tarif === 0;
   if (n > 0) setVesselHull(get, set, devis.current + n, devis.max);
   if (permanente) set({ vessel: { ...garanti(get().vessel, chantier.escale, 'bateau de la cale sèche'), reparationTemporaire: undefined } });
@@ -2953,7 +2952,7 @@ const acheverLaReparationFluviale: CascadeApplier = (get, set, step, _hero, { st
     : devis.missing > 0 ? t('bourse.montantRefuse', { cost: formatMoney(toMoney({ gold: devis.tarif })) }) : t('sv.hullIntact');
   return { applique: [
 ligneDeTexte(ligne),
-...(prix.gold > 0 ? [ligneDeTexte(t('fleuve.reparationPayee', { prix: formatMoney(prix) }))] : []),
+...faitsDuMouvement(get(), debits, -1, { libelle: t('fleuve.caleSeche') }),
 ligneDeTexte(t('sv.dureeHeures', { n: heures })),
 ] };
 };
