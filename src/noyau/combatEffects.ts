@@ -130,7 +130,7 @@ import { refusDOuvrirLaCarte } from './travelFlow';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
 import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
-import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
+import { traumaAvecConvalescence, poserLesSequelles, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
@@ -2717,13 +2717,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const traumas = e.kind === 'amputation'
         ? permanentAmputations([ampSequel], e.location, undefined, cat)
         : [traumaAvecConvalescence(dechirureFractureFicheId(e.kind, e.severity ?? 'mineur', e.location), { be, d10: d10(battleRng()) }, e.location, cat)];
-      const labels = traumas.map((tr) => tr.label);
-      const who = env.mutateHero(whoId, (h) => ({ ...h, traumas: avecSequelles(h.traumas, structuredClone(traumas)), criticalWounds: (h.criticalWounds ?? 0) + 1 }));
+      let faits: Applique = [];
+      const who = env.mutateHero(whoId, (h) => {
+        const blesse = { ...h, criticalWounds: (h.criticalWounds ?? 0) + 1 };
+        faits = poserLesSequelles(blesse, structuredClone(traumas));
+        return blesse;
+      });
       if (who) {
-        const line = ligneDeTexte(t('eff.critiqueSubi', { name: nomDe(who), kind: e.kind, location: e.location }));
-        env.get().ecrireAuJournal(line);
+        faits.forEach((f) => env.get().ecrireAuJournal(f));
         // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
-        env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique', { kind: e.kind }), lines: [line, ...labels.map((label) => ligneDeTexte(label))], subjectId: whoId });
+        env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique'), lines: faits, subjectId: whoId });
       }
     },
   },

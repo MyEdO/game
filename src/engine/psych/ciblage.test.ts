@@ -170,7 +170,7 @@ describe('CiblePsy — marque purement typologique (#3045)', () => {
     // @ts-expect-error #3045
     const forge = cible as typeof texte;
     // @ts-expect-error #3045
-    const ligne = t('turn.psychSuperseded', { name: cible, psych: texte });
+    const ligne = t('op.sansPsychologieAFinir', { name: cible, psych: texte });
     expect([nue, forge]).toEqual([groupe.id, groupe.id]);
     expect(ligne).toContain(groupe.id);
   });

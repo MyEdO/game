@@ -256,9 +256,9 @@ type GabaritDuContexte<C extends ContexteDuJet> = (c: C, e: Jet) => GabaritDuJet
 const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<ContexteDuJet & { id: Id }> } = {
   faim: (c, e) => gabaritDeProvision('prov.faim', c.malus, e, c.enDR),
   soif: (c, e) => gabaritDeProvision('prov.soif', c.malus, e, c.enDR),
-  marcheForcee: (c, e) => ({
+  marcheForcee: (_c, e) => ({
     label: t('trv.forcedMarchLabel', { skill: nomDuSujet(e.camp.sujet) }),
-    issue: e.reussi ? t('trv.issueHold') : t('trv.issueFail', { n: c.extenue, over: c.extenue > 1 ? t('trv.fragOverloaded') : '' }),
+    issue: t(e.reussi ? 'trv.issueHold' : 'trv.issueFail'),
     nomme: true, dr: true,
   }),
   naufrage: (_c, e) => ({
@@ -598,6 +598,9 @@ export function texteDeDuree(d: Exclude<DureeDuFait, { parRound: number }>): str
   return t('op.frag.plafondDeRounds', { n: d.rounds, s: d.rounds > 1 ? 's' : '' });
 }
 
+/** Le fragment de la source d'un fait, vide sans elle. */
+const fragmentDeSource = (source: string | undefined): string => (source ? t('op.frag.source', { src: source }) : '');
+
 function texteDEtat(f: FaitDEtat, name: string, source: string | undefined): string {
   const cond = conditionLabel(f.id);
   const d = f.duree;
@@ -607,20 +610,21 @@ function texteDEtat(f: FaitDEtat, name: string, source: string | undefined): str
     return t('cond.derivedGain', { name, cond, src, duree: d && !('parRound' in d) ? ` (${texteDeDuree(d)})` : '' });
   }
   if (f.verrouLeve) return t('cond.lockReleased', { name, cond });
-  if (f.valeur < 0) return t('op.etatRetire', { name, what: f.tous ? t('op.etatsTous') : t('op.etatsCertains', { n: -f.valeur }), cond });
+  const src = fragmentDeSource(source);
+  if (f.valeur < 0) return t('op.etatRetire', { name, what: f.tous ? t('op.etatsTous') : t('op.etatsCertains', { n: -f.valeur }), cond, src });
   if (d && 'parRound' in d) return t('op.etatParRound', { name, v: d.parRound, cond, src: nomDeSource({ label: source }) });
   const v = f.valeur;
-  if (d) return t('op.etatTemporaire', { name, v, cond, roundsTxt: texteDeDuree(d) });
-  return t('op.etat', { name, v, cond });
+  if (d) return t('op.etatTemporaire', { name, v, cond, roundsTxt: texteDeDuree(d), src });
+  return t('op.etat', { name, v, cond, src });
 }
 
-function texteDesBlessures(f: FaitDeBlessures, name: string): string {
+function texteDesBlessures(f: FaitDeBlessures, name: string, source: string | undefined): string {
   if (f.valeur === 0) return t('op.soinNul', { name });
   if (f.valeur > 0) return t(f.vol ? 'op.volDeVie' : 'op.soin', { name, n: f.valeur });
   const m = f.mitigation;
   const mitig = m == null ? '' : m === 'sans' ? t('op.frag.sansAttenuation')
     : ` (${m.pa === 'touches' ? t('op.frag.paTouches') : t('op.frag.paIgnores')}, ${m.be === 'deduit' ? t('op.frag.beDeduit') : t('op.frag.beIgnore')})`;
-  return t('op.blessures', { name, n: -f.valeur, mitig });
+  return t('op.blessures', { name, n: -f.valeur, mitig, src: fragmentDeSource(source) });
 }
 
 /** L'effet d'une séquelle, dérivé des ops de sa fiche : pénalités chiffrées regroupées par valeur, puis effets structurels
@@ -697,7 +701,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
   if (!GENRE_AVEC_LIGNE[f.genre]) return null;
   const source = lot && libelleDeLaSource(lot);
   switch (f.genre) {
-    case 'blessures': return texteDesBlessures(f, name);
+    case 'blessures': return texteDesBlessures(f, name, source);
     case 'avantage':
       if (f.valeur < 0) return f.total === 0 ? libelleDeLUnite('faitToutPerdu', { name }, f.unite) : libelleDeLUnite('faitPerdu', { name, n: -f.valeur, s: pluriel(-f.valeur), total: f.total }, f.unite);
       return f.complete ? libelleDeLUnite('faitComplete', { name, n: f.total }, f.unite) : libelleDeLUnite('faitGain', { name, n: f.valeur, s: pluriel(f.valeur) }, f.unite);

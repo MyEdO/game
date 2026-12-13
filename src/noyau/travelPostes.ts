@@ -29,7 +29,7 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { panserLaPlaie, plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { applyHealWounds, cappedHealAmount } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
-import { COND, pionsRetirables, removeCondition, stacks } from '../engine/conditions';
+import { COND, pionsRetirables, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { extendedTestSteps, type EchecSansJet } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -611,8 +611,7 @@ export const TABLES = {
       const patient = garanti(get().party.find((h) => h.id === patientId), patientId, 'patient du camp');
       const lignes: Applique = [];
       if (usage === 'extenue') {
-        lignes.push(ligneDeTexte(t('tp.campCare', { name: nomDe(patient), n: 1 })));
-        removeCondition(patient, 'extenue', 1, lignes, get().catalogue);
+        lignes.push(...retirerLEtat(patient, 'extenue', 1, get().catalogue, { libelle: t('step.campement') }));
         const plan = get().travelPlan;
         // EDOC 08 l.176
         if (plan?.stage && !plan.stage.relevesDuCamp.includes(patientId)) set({ travelPlan: { ...plan, stage: { ...plan.stage, relevesDuCamp: [...plan.stage.relevesDuCamp, patientId] } } });

@@ -12,7 +12,6 @@ import type { Combatant, Trauma, HitLocation } from './types';
 import type { RNG } from './dice';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-des-temoins' };
@@ -131,7 +130,10 @@ describe('#166/#167 — Aide Médicale reçue (LDB 18 l.305-311) : flag partagé
 describe('#167 — « Main ouverte » : 1 doigt de plus par Round sans Aide Médicale (AA 07 l.127 / LDB)', () => {
   it('chaque tick perd un doigt ; 4 doigts → main tranchée ; l’escalade se coupe alors', () => {
     const c = C({ traumas: [plaie('brasD', { awaitingMedicalAid: true, perRound: FINGER_PER_ROUND })] });
-    for (let r = 0; r < 3; r++) tickTraumaEscalation(c, cat);
+    expect(tickTraumaEscalation(c, cat), 'le Round dit la séquelle qu’il ajoute par son fait').toMatchObject([
+      { sorte: 'fait', fait: { genre: 'sequelle', cible: c.id, fiches: [{ fiche: perte, unites: 1 }], localisation: 'brasD', valeur: 1 } },
+    ]);
+    for (let r = 0; r < 2; r++) tickTraumaEscalation(c, cat);
     const fingers = c.traumas!.find((t) => t.traumaId === perte);
     expect(fingers?.count).toBe(3);
     expect(c.traumas!.some((t) => t.traumaId === membre)).toBe(false);
@@ -175,7 +177,8 @@ describe('#167 — « Pied écrasé » : perte du pied si pas de Chirurgie sous 
     tickTraumaRecovery(c, 1, () => {}, cat);
     expect(c.traumas!.find((t) => t.traumaId === 'amputation-plaie')?.amputateAfterDays).toBe(2);
     const log = tickTraumaRecovery(c, 2, () => {}, cat); // échéance atteinte
-    expect(log.map((x) => texteDe(x)).join(' ')).toMatch(/membre est perdu/);
+    expect(log.filter((e) => e.sorte === 'fait' && e.fait.genre === 'sequelle'), 'le membre perdu, dit par le fait de sa séquelle')
+      .toMatchObject([{ sorte: 'fait', fait: { genre: 'sequelle', cible: c.id, fiches: [{ fiche: retardee, unites: 1 }], localisation: 'jambeD', valeur: 1 } }]);
     const seqT = c.traumas!.find((t) => t.traumaId === retardee);
     expect(seqT).toBeTruthy();
     expect(seqT!.ops?.some((o) => o.op === 'moveScale')).toBe(true);
@@ -186,7 +189,7 @@ describe('#167 — « Pied écrasé » : perte du pied si pas de Chirurgie sous 
     const c = C({ traumas: [plaie('jambeD', { amputateAfterDays: 3, amputateSequel: retardee })] });
     removeSurgicalTrauma(c);
     const log = tickTraumaRecovery(c, 5, () => {}, cat);
-    expect(log.map((x) => texteDe(x)).join(' ')).not.toMatch(/membre est perdu/);
+    expect(log.filter((e) => e.sorte === 'fait' && e.fait.genre === 'sequelle'), 'aucune séquelle posée').toEqual([]);
     expect(c.traumas!.some((t) => t.traumaId === retardee)).toBe(false);
   });
 });

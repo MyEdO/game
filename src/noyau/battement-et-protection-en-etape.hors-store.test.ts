@@ -94,7 +94,9 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
     banc.getState().faireUnBattement('e');
     jeter(20);
     expect([elanDe(vif('e')), banc.getState().battle!.acted, banc.getState().pendingCascade]).toEqual([2, true, null]);
-    expect(journal()).toMatch(/Battement/);
+    expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({
+      sorte: 'fait', fait: expect.objectContaining({ genre: 'avantage', cible: 'e', valeur: -3, total: 2 }), source: { entite: { kind: 'action', id: 'battement' } },
+    }));
   });
 
   it('échec : l’Avantage adverse reste ; l’Action est prise', () => {

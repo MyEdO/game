@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => {
@@ -33,5 +34,10 @@ describe('Effet inflictTrauma', () => {
     const h = banc.getState().party[0];
     expect(h.traumas?.length).toBeGreaterThanOrEqual(1);
     expect(h.traumas!.some((t) => /amput/i.test(t.label))).toBe(true);
+    const pose = [{ sorte: 'fait', fait: { genre: 'sequelle', cible: h.id, fiches: [{ fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', valeur: 1 } }];
+    expect(banc.getState().journal.filter((e) => e.sorte === 'fait'), 'le journal : le seul fait de la pose').toMatchObject(pose);
+    expect(banc.getState().journal.filter((e) => e.sorte === 'fait')).toHaveLength(1);
+    const revelation = banc.getState().pendingCascade?.participants.find((e) => e.kind === 'effet');
+    expect(revelation?.reveal, 'la révélation : le même fait').toMatchObject({ title: t('eff.titreDeCritique'), lines: pose });
   });
 });

@@ -26,7 +26,7 @@ import {
   groupAdvantage, advantageCampOf, emptyPools, addToPool, mirrorPools, dominationTransfer,
   initialAdvantagePools, type AdvantageCamp, type AdvantagePools, type InitialAdvantageCircumstances,
 } from '../../engine/advantagePool';
-import { advantageTransferWeight, hasStealAdvantage, shieldAdvantageLevel, stealsOneAdvantage } from '../../engine/combatFeatures/dispatch';
+import { advantageTransferWeight, shieldAdvantageLevel, sourceDuVolDeTousLesAvantages, sourceDuVolDUnAvantage } from '../../engine/combatFeatures/dispatch';
 import type { EncounterDef } from '../monde/scene';
 import { nomDe } from '../../engine/nom';
 import { ligneDeTexte, type EntreeDuCoup, type EntreeDuJournal } from '../../engine/journal';
@@ -97,9 +97,13 @@ export function etatDAvantage(battle: { advantagePools?: AdvantagePools } | null
   return { attaquant: elanDe(attaquant), cible: elanDe(cible), reserve: reserveDe(battle) };
 }
 
+/** Le Renversement joué au coup : l'entité qui le porte, et les faits qu'il pose, le gain du gagnant et la perte du
+ *  perdant qu'aucune autre règle ne lui inflige. LDB 10 ; AA 13 l.92-98 */
+export interface RenversementDuCoup { source: EffectSource; faits: FaitDAvantage[] }
+
 /** Ce que l'Avantage d'une phase du coup devient : ses faits, l'état qu'ils laissent, le Renversement joué, et `aGagne`
  *  quand le générateur de la phase (l'attaquant à la touche, la cible après le coup) en prend la branche de gain. */
-export interface AvantageDuCoup { faits: FaitDAvantage[]; etat: EtatDAvantage; renversement?: true; aGagne: boolean }
+export interface AvantageDuCoup { faits: FaitDAvantage[]; etat: EtatDAvantage; renversement?: RenversementDuCoup; aGagne: boolean }
 
 /**
  * L'AVANTAGE D'UN COUP, au jet comme à l'application ; ne tire rien. `touche` : celui de l'attaquant vainqueur, sauf
@@ -116,7 +120,7 @@ export function avantageDuCoup(
 ): AvantageDuCoup {
   const e: EtatDAvantage = { ...etat, reserve: etat.reserve && { ...etat.reserve } };
   const faits: FaitDAvantage[] = [];
-  let renversement = false;
+  let renversement: RenversementDuCoup | undefined;
   const avantDe = (c: Combatant): number => (c === attaquant ? e.attaquant : e.cible);
   const poser = (f: FaitDAvantage | null): void => {
     if (!f) return;
@@ -132,22 +136,33 @@ export function avantageDuCoup(
   const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, cat), cat));
   const vaincre = (gagnant: Combatant, perdant: Combatant, regle: RegleDElan): void => {
     const renverse = arme.type === 'melee' && !estDistrait(gagnant);
-    if (renverse && stealsOneAdvantage(gagnant)) {
-      if (!e.reserve) return poser(gainDeCamp(null, gagnant, avantDe(gagnant), 1, regle, cat));
+    const voler = (source: EffectSource, vol: () => void): void => {
+      const debut = faits.length;
+      vol();
+      renversement = { source, faits: faits.slice(debut) };
+    };
+    const volDUn = renverse ? sourceDuVolDUnAvantage(gagnant) : undefined;
+    if (volDUn) {
+      const reserve = e.reserve;
+      if (!reserve) return poser(gainDeCamp(null, gagnant, avantDe(gagnant), 1, regle, cat));
       const de = advantageCampOf(perdant);
       const vers = advantageCampOf(gagnant);
-      if (e.reserve[de] > 0 && de !== vers) {
-        renversement = true;
-        poser(variation(perdant, e.reserve[de], elanApresPerte(e.reserve[de], 1, 'opposeDeMeleePerdu', cat), cat));
+      const gagner = (): void => poser(variation(gagnant, reserve[vers], elanApresGain(reserve[vers], 1, Number.POSITIVE_INFINITY, regle, cat), cat));
+      if (reserve[de] > 0 && de !== vers) {
+        return voler(volDUn, () => {
+          poser(variation(perdant, reserve[de], elanApresPerte(reserve[de], 1, 'opposeDeMeleePerdu', cat), cat));
+          gagner();
+        });
       }
-      return poser(variation(gagnant, e.reserve[vers], elanApresGain(e.reserve[vers], 1, Number.POSITIVE_INFINITY, regle, cat), cat));
+      return gagner();
     }
     const pris = avantDe(perdant);
-    if (renverse && hasStealAdvantage(gagnant) && pris > 1) {
-      renversement = true;
-      poser(variation(gagnant, avantDe(gagnant), elanApresGain(avantDe(gagnant), pris, plafondDElan(gagnant, cat), regle, cat), cat));
-      if (gagnant === attaquant) perdre(perdant, 'opposeDeMeleePerdu');
-      return;
+    const volTotal = renverse && pris > 1 ? sourceDuVolDeTousLesAvantages(gagnant) : undefined;
+    if (volTotal) {
+      return voler(volTotal, () => {
+        poser(variation(gagnant, avantDe(gagnant), elanApresGain(avantDe(gagnant), pris, plafondDElan(gagnant, cat), regle, cat), cat));
+        if (gagnant === attaquant) perdre(perdant, 'opposeDeMeleePerdu');
+      });
     }
     poser(gainDeCamp(e.reserve, gagnant, avantDe(gagnant), 1, regle, cat));
   };
@@ -178,7 +193,15 @@ export function avantageDuCoup(
       aGagne = true;
     }
   }
-  return { faits, etat: e, ...(renversement ? { renversement: true } : {}), aGagne };
+  return { faits, etat: e, ...(renversement ? { renversement } : {}), aGagne };
+}
+
+/** Les faits du Renversement de `coup`, chacun à son porteur pris dans `porteurs`, à la source de l'entité qui le porte ;
+ *  rien sans Renversement. LDB 10 ; AA 13 l.92-98 */
+export function faitsDuRenversement(coup: AvantageDuCoup, porteurs: readonly Combatant[]): EntreeDuJournal[] {
+  const r = coup.renversement;
+  if (!r) return [];
+  return r.faits.flatMap((f) => porteurs.filter((p) => p.id === f.cible).map((p) => entreeDeFait(p, f, { entite: r.source })));
 }
 
 /** L'Avantage de l'attaquant du coup de `pa` est différé : Maniement de deux armes. LDB 10 l.767-773. */
@@ -222,19 +245,20 @@ export function avantagesAuJet(
 
 /**
  * SEUL point de DÉPENSE d'Avantage en combat — symétrique de `campGain` : `n` Avantages débités de la réserve du camp
- * de `c`, re-projetée, en mode groupe ; de `c` sinon, et sans bataille. AA 11 l.30 ; LDB 14 l.219
+ * de `c`, re-projetée, en mode groupe ; de `c` sinon, et sans bataille. Rend le fait de la variation réelle, `null` sans
+ * elle. AA 11 l.30 ; LDB 14 l.219
  */
-export function campSpend(get: Get, c: Combatant, n: number): void {
-  if (n <= 0) return;
-  const solde = avantageApresDepense(get, c, n);
+export function campSpend(get: Get, c: Combatant, n: number): FaitDAvantage | null {
+  if (n <= 0) return null;
   const battle = get().battle;
-  if (!groupAdvantage() || !battle) {
-    perdreLElan(c, n, 'contenu', catalogueDu(get()));
-    return;
+  const avant = spendableAdvantage(battle, c);
+  if (!groupAdvantage() || !battle) perdreLElan(c, n, 'contenu', catalogueDu(get()));
+  else {
+    const pools = poolsOf(battle);
+    pools[advantageCampOf(c)] = avantageApresDepense(get, c, n);
+    mirrorPools(pools, battle.combatants);
   }
-  const pools = poolsOf(battle);
-  pools[advantageCampOf(c)] = solde;
-  mirrorPools(pools, battle.combatants);
+  return variation(c, avant, spendableAdvantage(battle, c), catalogueDu(get()));
 }
 
 /** SEUL transfert de Momentum : `donneur` le perd (`campSpend`), et le Flow rendu le donne à chacun des `receveurs`.

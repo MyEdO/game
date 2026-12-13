@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { campaignStart } from '../engine/clock';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -110,8 +111,11 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
         valeurs: [{ libelle: 'Retirer un Exténué à Marcheur' }, { libelle: 'Rendre 4 PB à Blessé' }, { libelle: 'Renoncer aux DR restants' }],
       });
 
+      const avantLeSoin = get().journal.length;
       expect(avanceEtapeCascade(get, undefined, () => 'extenue:marcheur')).toBe('etapePosteCamp');
       expect([etats(), pbs()]).toEqual([1, 3]);
+      expect(get().journal.slice(avantLeSoin).filter((e) => e.sorte === 'fait'), 'le soin du camp : exactement son fait, à la source du camp (EDOC 08 l.176)')
+        .toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: 'marcheur', id: 'extenue', valeur: -1 }, source: { libelle: t('step.campement') } }]);
       expect(optionDeCamp(get())).toMatchObject({
         valeurs: [{ libelle: 'Rendre 4 PB à Blessé' }, { libelle: 'Renoncer aux DR restants' }],
       });

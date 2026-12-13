@@ -147,6 +147,8 @@ describe('chaque voie de retrait traverse la même sortie', () => {
     const h = banc.getState().party[0];
     expect(portes(h)).toEqual({ 'a-terre': 1, extenue: 1 });
     expect(lignes).toEqual(expect.arrayContaining([ligneDePose(h, 'a-terre'), ligneDePose(h, 'extenue')]));
+    expect(lignes.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'inconscient'), 'l’État échu, sorti tout entier par son fait')
+      .toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: h.id, id: 'inconscient', valeur: -1, tous: true } }]);
   });
 
   it('Détermination : le dernier pion retiré pose sa sortie, au journal du combat', () => {

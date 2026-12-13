@@ -9,8 +9,8 @@ import { hasCondition, COND, pendingPlusExtensions } from '../../engine/conditio
 import { engage } from '../../engine/engagement';
 import type { ActiveEffect, Combatant } from '../../engine/types';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { texteDe } from '../../engine/journal.testkit';
 import { faitsDe } from '../../engine/faits';
+import { nomDe } from '../../engine/nom';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { TABLES } from './roundHooks';
@@ -68,12 +68,12 @@ const combatant = (over: SurchargeDeCombattant = {}): Combatant => combattantDeT
   id: 'x', label: 'X', kind: 'ennemi', ...over, characteristics: { endurance: 1, ...over.characteristics },
 });
 
-const ctx = (combatants: Combatant[], catalogue = catalogueDeBase): CombatHookCtx => {
+const ctx = (combatants: Combatant[], catalogue = catalogueDeBase, dits: EntreeDuJournal[] = []): CombatHookCtx => {
   const battle = {
     combatants, order: combatants.map(({ id }) => id), turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
-  return { get: () => ({ ...banc.getState(), battle, catalogue }), set: () => {}, battle, sink: () => {} };
+  return { get: () => ({ ...banc.getState(), battle, catalogue }), set: () => {}, battle, sink: (e) => { dits.push(e); } };
 };
 
 let banc: Banc;
@@ -111,9 +111,13 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
   it('au seuil, Test de Résistance raté → État Exténué, compteur remis à zéro', () => {
     seedBattleRng(4); // 1ᵉʳ d100 = 93 → Test de Résistance raté (cible ≈ Endurance basse)
     const c = combatant({ effortRounds: 0 }); // E=1 → seuil 1
-    runCombatHooks('onRoundEnd', ctx([c], fatigueActive));
+    const dits: EntreeDuJournal[] = [];
+    runCombatHooks('onRoundEnd', ctx([c], fatigueActive, dits));
     expect(hasCondition(c, COND.extenue, catalogueDeBase)).toBe(true);
     expect(c.effortRounds).toBe(0);
+    expect(dits.filter((e) => e.sorte === 'fait' || e.sorte === 'ligne'), 'l’Exténué dit par son seul fait').toEqual([
+      { sorte: 'fait', nom: nomDe(c), fait: { genre: 'etat', cible: c.id, camp: 'hostile', id: COND.extenue, valeur: 1 } },
+    ]);
   });
 
   it('au seuil, Test de Résistance réussi (DR obtenu) → délai repoussé de DR Rounds, pas 1+DR (LDB 16 l.97)', () => {
@@ -241,10 +245,10 @@ it('aggrave la séquelle à partir de la fiche du catalogue du round', () => {
     }] });
     const recu: EntreeDuJournal[] = [];
     runCombatHooks('onRoundEnd', { ...ctx([c], catalogue), sink: (e) => { recu.push(e); } });
-    return { sequelles: c.traumas?.map(({ label }) => label), lignes: recu.map(texteDe) };
+    return { sequelles: c.traumas?.map(({ label }) => label), faits: recu.map((e) => (e.sorte === 'fait' && e.fait.genre === 'sequelle' ? e.fait.fiches : e.sorte)) };
   };
   const attendu = (label: string) => ({
-    sequelles: ['Plaie du témoin', label], lignes: [expect.stringContaining(label)],
+    sequelles: ['Plaie du témoin', label], faits: [[{ fiche: idSequelle, unites: 1 }]],
   });
   expect([jouer(a), jouer(b), jouer(a)]).toEqual([
     attendu('Séquelle privée A'), attendu('Séquelle privée B'), attendu('Séquelle privée A'),

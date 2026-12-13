@@ -259,3 +259,31 @@ describe('la touche se prévoit après les modificateurs de touche que l’appli
     expect(fenetreDAttaque(g())!.issue!.faits).toEqual([LOC('corps'), { genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 1 }]);
   });
 });
+
+describe('Renversement au journal : les faits du vol, à la source du talent (LDB 10)', () => {
+  const RENVERSEMENT = { talents: [{ talentId: 'renversement', times: 1 }] } as Partial<Combatant>;
+  const DU_TALENT = { entite: { kind: 'talent', id: 'renversement' } };
+  /** Les entrées que la validation de l'attaque verse au journal de combat. */
+  const verse = () => g().battle!.log.map((l) => l.entree);
+
+  it('l’attaquant prend les 3 Avantages de la cible : les deux faits du vol, et aucune ligne', () => {
+    poserLAttaque(hardi(RENVERSEMENT), brute({ advantage: elanFixe(3) }), TOUCHE);
+    g().jetValider('attaque');
+    expect(verse().filter((e) => e.sorte === 'fait' && e.fait.genre === 'avantage')).toMatchObject([
+      { fait: { cible: 'h1', valeur: 3, total: 4 }, source: DU_TALENT },
+      { fait: { cible: 'e1', valeur: -3, total: 0 }, source: DU_TALENT },
+    ]);
+    expect(verse().filter((e) => e.sorte === 'ligne')).toEqual([]);
+  });
+
+  it('le défenseur vole : seul son gain est du talent, la perte de l’attaquant vaincu n’en est pas', () => {
+    poserLAttaque(hardi({ advantage: elanFixe(3) }), brute(RENVERSEMENT), {
+      ...TOUCHE, hit: false, issue: MANQUE_DE_TEST, woundsLost: 0, advantageTo: 'defenseur', parryWeapon: HACHE,
+      defenderDetail: { target: 45, roll: 12, sl: 3, success: true } as never,
+    });
+    g().jetValider('attaque');
+    expect(verse().filter((e) => e.sorte === 'fait' && e.fait.genre === 'avantage')).toMatchObject([
+      { fait: { cible: 'e1', valeur: 3, total: 5 }, source: DU_TALENT },
+    ]);
+  });
+});

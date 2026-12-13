@@ -7,7 +7,7 @@ import {
   talentDamageBonus, isSlayer, talentDamageReduction, talentCritExtraWounds, talentRangedAPIgnore,
   sniperRangeAdjust, talentInitiativeBonus,
   canPreemptRanged, hasSurpriseSave, reloadDRBonus, runMovementBonus, fleeMovementBonus,
-  shieldAdvantageLevel, contreSurDefenseGagnee, hasStealAdvantage, outnumberCountBonus,
+  shieldAdvantageLevel, contreSurDefenseGagnee, sourceDuVolDeTousLesAvantages, outnumberCountBonus,
   hasBraveheart, bleedIgnoreLevel, talentFearIndice,
   talentReverseFailed, offHandPenalty,
 } from './dispatch';
@@ -111,7 +111,7 @@ describe('défense / récupération (LDB 10)', () => {
     expect(shieldAdvantageLevel(c, w({ label: 'Épée' }))).toBe(0);
     expect(contreSurDefenseGagnee(mk([{ name: 'Riposte', times: 1 }]), w({ qualities: [{ id: 'rapide' }] }))).toEqual({ choisie: true, plafond: 1 }); // Riposte + arme Rapide
     expect(contreSurDefenseGagnee(mk([{ name: 'Riposte', times: 1 }]), w())).toBeNull(); // arme NON Rapide → pas de Riposte
-    expect(hasStealAdvantage(mk([{ name: 'Renversement', times: 1 }]))).toBe(true);
+    expect(sourceDuVolDeTousLesAvantages(mk([{ name: 'Renversement', times: 1 }]))).toEqual({ kind: 'talent', id: 'renversement' });
   });
   it('Endurci : niveau d’ignorance du saignement (la réduction des dégâts est data-driven)', () => {
     const c = mk([{ name: 'Endurci', times: 1 }], { conditions: [{ id: 'hemorragique', value: 2 }] });

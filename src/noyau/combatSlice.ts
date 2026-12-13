@@ -246,6 +246,7 @@ import {
   poseDeterminationCanceller,
   isActionLocked,
   faitsDesPoses,
+  retirerLEtat,
 } from '../engine/conditions';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import {
@@ -395,7 +396,6 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { varierLaReserve } from '../engine/talentEffects';
 import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { recapDe } from './recapLine';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -1469,9 +1469,8 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active || isOutOfAction(active, get().catalogue)) return;
       const inst = active.conditions.find((c) => c.id === COND.aTerre);
       if (!inst || isConditionLocked(inst, active, get().catalogue)) return;
-      const sortie: Applique = [];
-      removeCondition(active, COND.aTerre, 1, sortie, get().catalogue);
-      set({ battle: { ...battle, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, log: [...battle.log, evDAction('deplacement', 'relevement', ligneDeTexte(t('cs.standUp', { name: nomDe(active) })), active.id), ...evLines(sortie, 'etat', active.id)] } });
+      const [releve, ...suites] = retirerLEtat(active, COND.aTerre, 1, get().catalogue, { entite: { kind: 'action', id: 'relevement' } });
+      set({ battle: { ...battle, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, log: [...battle.log, evDAction('deplacement', 'relevement', releve, active.id), ...evLines(suites, 'etat', active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -2766,7 +2765,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const { battle, scene, pendingDisengage: pd } = get();
         if (!battle || !scene || !pd) return;
         const mover = garanti(inBattleId(battle, pd.moverId), pd.moverId, 'désengagé');
-        sacrifierLAvantagePourPartir(get, mover); // LDB 15 l.47
+        const sacrifice = sacrifierLAvantagePourPartir(get, mover); // LDB 15 l.47
         // L'hôte `desengagement` se clôt par la sortie d'hôte (#4255) : l'issue est sa suite.
         sortirDeLHote(get, set, { pendingDisengage: null }, () => {
           const b = get().battle!;
@@ -2776,7 +2775,9 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
               ...b,
               action: null, // LDB 15 l.47
               reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue),
-              log: [...b.log, evDAction('fuite', 'desengagement', ligneDeTexte(libelleDElan('sacrifice', { name: nomDe(mover) }, get().catalogue)), mover.id)],
+              log: [...b.log, sacrifice
+                ? evDAction('fuite', 'desengagement', entreeDeFait(mover, sacrifice, { entite: { kind: 'action', id: 'desengagement' } }), mover.id)
+                : evDuGeste('fuite', 'desengagement', { id: mover.id, nom: nomDe(mover) })],
             },
           });
           bus.emit(EVT.SCENE_DIRTY);
@@ -3030,10 +3031,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
           // attend SA résolution, dans la même fenêtre, via l'étape de reprise `mouvementDeFuite` (LDB 15 l.68 :
           // « une fois que ce coup gratuit est résolu… »).
           pushDisplay(set, { id: `flee-move-${mover.id}`, kind: 'mouvementDeFuite', actorId: mover.id, icon: 'melee/fuir', label: t('step.fuite'),
-            outcome: recapDe([
-              ligneDeTexte(t('cs.fuiteReprise', { name: nomDe(mover), foe: nomDe(foe) })),
-              ...(broken > 0 ? [ligneDeTexte(t('cs.panic', { name: nomDe(mover), broken }))] : []),
-            ]),
             fuite: { moverId: mover.id, foeId: foe.id, broken } });
           return;
         }

@@ -10,6 +10,7 @@ import type { AttackResult } from '../engine/combat';
 import type { Trauma } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,6 +55,10 @@ describe('#190 — réouverture par Dégât localisé au point d’application (
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], hit('corps'));
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(stacks(h, 'hemorragique')).toBe(2);
+    const hemorragies = banc.getState().battle!.log.flatMap((e) => (e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.id === 'hemorragique' ? [e.entree] : []));
+    expect(hemorragies, 'la plaie rouverte dit ses pions par leur fait').toEqual([
+      { sorte: 'fait', nom: nomDe(h), fait: { genre: 'etat', cible: H.id, camp: 'groupe', id: 'hemorragique', valeur: 2 } },
+    ]);
   });
 
   it('Dégât à une AUTRE Localisation → aucun État Hémorragique', () => {

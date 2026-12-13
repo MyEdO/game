@@ -33,6 +33,7 @@ import { effectiveChar, bonus } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import {
   removeCondition,
+  retirerLEtat,
   reprendreConnaissance,
   stacks,
   hasCondition,
@@ -250,7 +251,7 @@ export function applyRecoveryDay(
   const derives = derivedStacks(c, 'extenue', cat);
   const fat = stacks(c, 'extenue', cat);
   const removable = starving ? 0 : Math.max(0, fat - derives);
-  if (removable > 0) removeCondition(c, 'extenue', removable, a, cat);
+  if (removable > 0) a.push(...retirerLEtat(c, 'extenue', removable, cat));
   // LDB 18 l.296 ; LDB 62 l.250 ; LDB 20 l.145 ; LDB 18 l.28
   if (regimeDesBlessures(cat).coeur === 'crb') {
     a.push(...syncDerivedConditions(c, cat));
@@ -308,9 +309,7 @@ export function restRecovery(
   }
 
   const startPB = c.wounds.current;
-  const hadFatigue = stacks(c, 'extenue', cat) > 0;
-  let nightmareNights = 0;
-  const reveils: EntreeDuJournal[] = [];
+  const sejour: EntreeDuJournal[] = [];
 
   for (let d = 0; d < Math.max(1, days); d++) {
     // volet a (LDB 18 l.296) : Test de Résistance Accessible (+20) — lancé seulement si utile (PB < max, non affamé).
@@ -324,24 +323,20 @@ export function restRecovery(
     }
     const sortie: Applique = [];
     applyRecoveryDay(c, roll, sortie, cat);
-    reveils.push(...sortie.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === COND.inconscient && e.fait.valeur < 0));
-    journal.push(...sortie);
-    // Cauchemars (LDB 21 l.95) : une nuit marquée peut regagner un Exténué.
     if (c.nightmares) {
-      const before = stacks(c, 'extenue', cat);
       const out: { base: number; result: import('./tests').TestResult }[] = [];
-      nightmareCheck(c, testValue(c, TEST_DES_CAUCHEMARS, undefined, cat), rng, out, cat); // LDB 21 l.95
+      sortie.push(...nightmareCheck(c, testValue(c, TEST_DES_CAUCHEMARS, undefined, cat), rng, out, cat)); // LDB 21 l.95
       for (const o of out) bilan?.jets.push({ kind: 'cauchemar', base: o.base, target: o.result.target, roll: o.result.roll, sl: o.result.sl, success: o.result.success });
-      if (stacks(c, 'extenue', cat) > before) nightmareNights++;
     }
+    sejour.push(...sortie.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat'
+      && ((e.fait.id === COND.inconscient && e.fait.valeur < 0) || e.fait.id === COND.extenue)));
+    journal.push(...sortie);
   }
 
   const healed = c.wounds.current - startPB;
   if (healed > 0) bilan?.constats.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: healed }));
-  bilan?.constats.push(...reveils);
+  bilan?.constats.push(...sejour);
   const sans = constatSansRecuperation(c, cat);
   if (sans) ajouter(sans.cle, sans.params);
-  if (hadFatigue && stacks(c, 'extenue', cat) === 0) ajouter('rest.fatigueGone');
-  if (nightmareNights > 0) ajouter('rest.nightmares', { n: nightmareNights, total: days, s: days > 1 ? 's' : '' });
   return journal;
 }

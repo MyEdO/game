@@ -140,7 +140,7 @@ import {
 } from '../engine/seaNavigation';
 import { exposureFirstFailChars } from '../engine/exposure';
 import { pursuitOutcome } from '../engine/pursuit';
-import { addCondition, poserEtatAAuteur, removeCondition } from '../engine/conditions';
+import { poserEtatAAuteur, poserLEtat, removeCondition } from '../engine/conditions';
 import { effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { findSeaHazard, findWhirlpool, strandingOccurs, strandingPenaltyLine, debrisEntangleFor } from '../engine/seaPerils';
 import {
@@ -3291,8 +3291,7 @@ export const TABLES = {
         // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
         // Succès sans effet (rien à ajouter) → aucune conséquence.
         if (!hero || !row.result || row.result.success) continue;
-        addCondition(hero, 'extenue', undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue);
-        lignes.push(ligneDeTexte(t('sv.exhaustionGot', { name: nomDe(hero), diff: libelleDeDifficulte(garanti(row.difficulty, row.id, 'Difficulté de la rangée d’Épuisement'), coeurDeLaPartie(get().catalogue)) }), { ton: 'echec' }));
+        lignes.push(...poserLEtat(hero, 'extenue', 1, get().catalogue));
       }
       set({ party: [...get().party] });
       return { applique: lignes };
@@ -3331,9 +3330,8 @@ export const TABLES = {
       if (!step.result) return;
       const j: EntreeDuJournal[] = [];
       if (hero && !step.result.success) {
-        const lines = applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue });
+        j.push(...applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, label: t('sv.fuiteDeVapeur'), catalogue: get().catalogue }));
         set({ party: [...get().party] });
-        j.push(ligneDeTexte(t('sv.scalded', { name: nomDe(hero) })), ...lines);
       } else if (hero) j.push(ligneDeTexte(t('sv.dodgedSteam', { name: nomDe(hero) })));
       const insert = buildPostProgressionSteps(get);
       return { applique: j, insert: insert.length ? insert : undefined };

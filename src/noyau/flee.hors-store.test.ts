@@ -13,6 +13,7 @@ import { intentAllowedFor } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { jetDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -125,6 +126,10 @@ describe('Fuite intégrée à la modale (store)', () => {
     st = banc.getState();
     expect(stacks(st.battle!.combatants.find((c) => c.id === H.id)!, COND.brise)).toBe(2);
     expect(st.pendingDisengage).toBeNull();
+    const brises = st.battle!.log.filter((e) => e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.id === COND.brise);
+    expect(brises.map((e) => [e.kind, e.entree]), 'les États Brisés de la Fuite, dits UNE fois par leur fait (LDB 15 l.66)').toEqual([
+      ['peur', { sorte: 'fait', nom: nomDe(H), fait: { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.brise, valeur: 2 } }],
+    ]);
   });
 });
 

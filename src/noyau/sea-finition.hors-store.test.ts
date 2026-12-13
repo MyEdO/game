@@ -19,7 +19,9 @@ import { partyMoneyTotal, creditBourse, debitBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import type { WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeStep } from './pendings';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -147,6 +149,17 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
     expect(kinds.indexOf('mer-epuisement')).toBeGreaterThan(kinds.indexOf('mer-forcer-le-rythme'));
     const bande = vues.find((st) => st.kind === 'mer-epuisement')!;
     expect(bande.participants!.find((r) => r.id === marin.id)?.difficulty, 'qui a forcé teste en Complexe').toBe('complexe');
+  });
+
+  it('la bande d’Épuisement à deux rangées, l’une ratée : exactement le fait de +1 Exténué de qui l’a ratée (MDG 13 l.111)', () => {
+    const [rate, tient] = get().party;
+    const rangee = (h: Combatant, reussi: boolean) => ({ difficulty: 'complexe' as const, teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 40, target: 40,
+      result: reussi ? { roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true) } : { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) } });
+    set({ pendingCascade: cascadeDeTest([{ id: 'bande-ep', kind: 'mer-epuisement', label: fixtureText('Épuisement'), aggregate: 'none', participants: [rangee(rate!, false), rangee(tient!, true)] }]) });
+    const avant = get().journal.length;
+    get().jetValider('cascade');
+    expect(get().pendingCascade).toBeNull();
+    expect(get().journal.slice(avant).filter((e) => e.sorte === 'fait')).toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: rate!.id, id: 'extenue', valeur: 1 } }]);
   });
 
   it('personne qui puisse tenter la Voile (LDB 09 l.30) : refus NOMMÉ au recap, aucune étape forcée, aucun impliqué donc aucun Épuisement', async () => {

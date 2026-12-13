@@ -5,6 +5,7 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { schema as etats } from '../../data/schemas/defs/etats';
 import { blesseDeTest } from '../../engine/combattantDeTest.testkit';
 import { COND, raisonVerrouDe } from '../../engine/conditions';
+import { nomDe } from '../../engine/nom';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { ConditionLocks } from '../../engine/types';
 import { actionGate } from '../actionRegistry';
@@ -65,6 +66,13 @@ describe('À Terre à zéro Blessure', () => {
     banc.getState().seRelever();
     expect(porteur().conditions.length).toBe(coeur === '4e' ? 1 : 0);
     expect(porteur().wounds.current).toBe(0);
+    if (coeur === '5e') {
+      const relevement = { kind: 'action', id: 'relevement' } as const;
+      expect(banc.getState().battle!.log.slice(-1)[0], 'le relèvement dit l’État retiré par son fait').toEqual({
+        kind: 'deplacement', actorId: porteur().id, targetId: undefined, entite: relevement,
+        entree: { sorte: 'fait', nom: nomDe(porteur()), source: { entite: relevement }, fait: { genre: 'etat', cible: porteur().id, camp: 'groupe', id: COND.aTerre, valeur: -1 } },
+      });
+    }
   });
 
   it.each(['4e', '5e'] as const)('le retrait offert consomme la bonne réserve et rend le soin du cœur %s', (coeur) => {

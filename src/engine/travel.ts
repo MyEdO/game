@@ -26,8 +26,8 @@ import type { Possession } from './possession';
 import { RNG } from './dice';
 import { rollTest, testDetail } from './tests';
 import { testValue } from './skills';
-import { addCondition, faitsDesPoses } from './conditions';
-import type { FaitDEtat } from './faits';
+import { addCondition, faitsDesPoses, poserLEtat } from './conditions';
+import type { Applique, FaitDEtat } from './faits';
 import { encumbrancePenalties } from './encumbrance';
 import { slowestMovement } from './movement';
 import { Money, fromBrass } from './money';
@@ -222,8 +222,8 @@ export function transportCost(tarif: TarifDePassage, classeId: string, parts: re
  *  l'entrée au journal — même donnée, deux présentations. */
 export interface ForcedMarchResult {
   entree: EntreeDuJournal;
-  /** Exténué gagnés (0 = a tenu l'allure). */
-  gained: number;
+  /** Les faits de l'échec, vide sur un succès (`applyForcedMarch`). */
+  applique: Applique;
   /** Détail du Test pour la ligne de jet (base + mod = cible · d100 · DR). */
   d: ReturnType<typeof testDetail>;
 }
@@ -235,32 +235,26 @@ export function forcedMarchTarget(c: Combatant, cat: Catalogue = catalogueDuProc
   return testValue(c, RESISTANCE_DE_MARCHE, undefined, cat);
 }
 
-/** Applique le RÉSULTAT d'un Test de marche forcée (séparé du jet pour différer/influencer en
- *  cascade) : échec → +1 Exténué (+1 si Surchargé, p.293). Mute `c` ; renvoie le journal + gagnés.
- *  Partagé par `forcedMarchTest` (eager) et l'applicateur de cascade « marche-forcee ». */
-export function applyForcedMarch(c: Combatant, success: boolean, cat: Catalogue = catalogueDuProcessus()): { line: string; gained: number } {
-  if (success) return { line: t('trv.forcedMarchOk', { name: nomDe(c) }), gained: 0 };
-  const overloaded = encumbrancePenalties(c).tier > 0;
-  const n = overloaded ? 2 : 1;
-  addCondition(c, 'extenue', n, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
-  return { line: t('trv.forcedMarchFail', { name: nomDe(c), n, over: overloaded ? t('trv.fragOverloaded') : '' }), gained: n };
+/** Le RÉSULTAT d'un Test de marche forcée, séparé du jet pour le différer en cascade : les faits de l'échec. Mute `c`.
+ *  Partagé par `forcedMarchTest` (eager) et l'applicateur de cascade « marche-forcee ». LDB 51 l.195 */
+export function applyForcedMarch(c: Combatant, success: boolean, cat: Catalogue = catalogueDuProcessus()): Applique {
+  return success ? [] : poserLEtat(c, 'extenue', encumbrancePenalties(c).tier > 0 ? 2 : 1, cat);
 }
 
-/** Marche forcée (LDB 51 l.195) : voyager plus de `hoursPerDay` heures ce jour → Test de Résistance,
- *  échec = +1 Exténué (+1 de plus si Surchargé/Encombré, p.293). Mute `c` ; null = mort. */
+/** Le Test de marche forcée du jour de `c`, et ses faits (`applyForcedMarch`). Mute `c` ; null = mort. LDB 51 l.195 */
 export function forcedMarchTest(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ForcedMarchResult | null {
   if (c.dead) return null;
   const base = forcedMarchTarget(c, cat);
   const sujet = { teste: { skill: RESISTANCE_DE_MARCHE.skill }, difficulte: 'intermediaire' } as const;
   const tr = rollTest({ porteur: c.id, teste: sujet.teste }, base, sujet.difficulte, rng);
   const d = testDetail(refLabel('skills', RESISTANCE_DE_MARCHE.skill, undefined, cat), base, tr, sujet.difficulte);
-  const r = applyForcedMarch(c, tr.success, cat);
+  const applique = applyForcedMarch(c, tr.success, cat);
   // Test résolu SANS fenêtre (jour de marche) : le journal est sa seule surface.
   const entree: EntreeDuJournal = {
     sorte: 'jet', camp: campDuJet(nomDe(c), sujet, tr), reussi: tr.success,
-    contexte: { id: 'marcheForcee', extenue: r.gained },
+    contexte: { id: 'marcheForcee' },
   };
-  return { entree, gained: r.gained, d };
+  return { entree, applique, d };
 }
 
 /** Fatigue d'Encombrement d'une journée de voyage à pied (`travelFatigue`) : États Exténué selon le palier de

@@ -128,22 +128,26 @@ describe('transportCost — billet implicite (LDB 51 l.178 : prix par km par pas
 });
 
 describe('forcedMarchTest (LDB 51 l.195 : Test de Résistance ou Exténué, +1 si Encombré)', () => {
-  it('échec non surchargé → +1 Exténué (résultat structuré : entrée + jet)', () => {
+  /** Les faits que la marche forcée applique à `c` : exactement son fait d'Exténué de `n`, sinon rien. */
+  const extenueDe = (c: Combatant, n: number) => (n ? [{ sorte: 'fait', fait: { genre: 'etat', cible: c.id, id: 'extenue', valeur: n } }] : []);
+  it('échec non surchargé : son jet, puis le fait de +1 Exténué', () => {
     const c = hero({ endurance: 1 }); // Résistance ≈ 1 ; jet 53 (seed 6) → échec hors bande auto 01-05
     const r = forcedMarchTest(c, makeRNG(6))!;
+    expect(r.entree).toEqual(expect.objectContaining({ sorte: 'jet', reussi: false, contexte: { id: 'marcheForcee' } }));
+    expect(r.applique).toMatchObject(extenueDe(c, 1));
     expect(stacks(c, 'extenue')).toBe(1);
-    expect(r.entree).toEqual(expect.objectContaining({ sorte: 'jet', reussi: false, contexte: { id: 'marcheForcee', extenue: 1 } }));
-    expect(r.gained).toBe(1);
     expect(r.d.success).toBe(false); // le jet est exposé pour la ligne de jet du recap
   });
-  it('échec surchargé → +2 Exténué', () => {
+  it('échec surchargé : le fait de +2 Exténué', () => {
     const c = hero({ endurance: 1, enc: 8 });
-    forcedMarchTest(c, makeRNG(6)); // jet 53 → échec
+    const r = forcedMarchTest(c, makeRNG(6))!; // jet 53 → échec
+    expect(r.applique).toMatchObject(extenueDe(c, 2));
     expect(stacks(c, 'extenue')).toBe(2);
   });
-  it('réussite → aucun Exténué', () => {
+  it('réussite : aucun fait', () => {
     const c = hero({ endurance: 100 });
-    forcedMarchTest(c, makeRNG(7));
+    const r = forcedMarchTest(c, makeRNG(7))!;
+    expect(r.applique).toEqual([]);
     expect(stacks(c, 'extenue')).toBe(0);
   });
 });

@@ -11,7 +11,6 @@
  * `resolveManeuver` n'appelle pas `checkBattleOver` : son appelant le fait.
  */
 import { campOf } from '../engine/relations';
-import { elanDe, libelleDElan } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type Weapon, CHAR_LABELS } from '../engine/types';
@@ -39,7 +38,7 @@ import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/te
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { meilleurTestDe, testValue, possesses, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
-import type { Applique } from '../engine/faits';
+import { entreeDeFait, type Applique } from '../engine/faits';
 import { isBestial, traitCapability, maneuverPaidByMovement } from '../engine/traits/dispatch';
 import { sourceCombattant, vise } from '../engine/psychology';
 import {
@@ -762,16 +761,11 @@ export function battementRemoval(dr: number, cat: Catalogue = catalogueDuProcess
 }
 
 /** La conséquence du Battement de `attacker` sur `foe`, au Test `jet` : sur une réussite, l'Avantage adverse retiré
- *  (`battementRemoval`) par `campSpend`. Rend la ligne de journal. MUTE `foe` (et la réserve du camp). LDB 10 l.103 ;
- *  AA 13 l.17 */
-export function resolveBattement(get: Get, attacker: Combatant, foe: Combatant, jet: { success: boolean; sl: number }): EntreeDuJournal {
-  if (!jet.success) return ligneDeTexte(t('manv.battementFail', { name: nomDe(attacker), foe: nomDe(foe) }));
-  const cat = get().catalogue;
-  const removed = battementRemoval(jet.sl, cat);
-  const before = groupAdvantage(cat) ? undefined : elanDe(foe);
-  campSpend(get, foe, removed); // retire de la réserve du camp adverse (mode groupe) / de l'Avantage du foe (LDB)
-  const n = before != null ? before - elanDe(foe) : removed;
-  return ligneDeTexte(libelleDElan('battement', { name: nomDe(attacker), foe: nomDe(foe), n }, cat));
+ *  (`battementRemoval`) par `campSpend`, dit par son fait. MUTE `foe` (et la réserve du camp). LDB 10 l.103 ; AA 13 l.17 */
+export function resolveBattement(get: Get, attacker: Combatant, foe: Combatant, jet: { success: boolean; sl: number }): Applique {
+  if (!jet.success) return [ligneDeTexte(t('manv.battementFail', { name: nomDe(attacker), foe: nomDe(foe) }))];
+  const fait = campSpend(get, foe, battementRemoval(jet.sl, get().catalogue));
+  return fait ? [entreeDeFait(foe, fait, { entite: { kind: 'action', id: 'battement' } })] : [];
 }
 
 /** Distraire (`LDB 10 l.364` · `AA 13 l.51`) est-il déclarable par `attacker` contre `foe` ? Conditions

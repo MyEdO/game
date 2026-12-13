@@ -54,6 +54,21 @@ describe('le journal rédige la possession et la donnée désignée', () => {
     expect(redigerLEntree(entree!)).toBe(`Cobaye obtient 3× ${refLabel('trappings', { id: 'ration' })} (Générosité).`);
   });
 
+  it('un fait d’État dit la source qui le pose, et rien sans elle', () => {
+    const c = heros();
+    const sonne = { genre: 'etat', cible: c.id, camp: 'groupe', id: 'sonne', valeur: 1 } as const;
+    const etat = refLabel('etats', { id: 'sonne' });
+    expect(redigerLEntree(entreeDeFait(c, sonne, { libelle: fixtureText('Nausée') }))).toBe(`Cobaye reçoit 1 État ${etat} (Nausée).`);
+    expect(redigerLEntree(entreeDeFait(c, sonne))).toBe(`Cobaye reçoit 1 État ${etat}.`);
+  });
+
+  it('un fait de Blessures dit la source qui les inflige, et rien sans elle', () => {
+    const c = heros();
+    const blessures = { genre: 'blessures', cible: c.id, camp: 'groupe', valeur: -2 } as const;
+    expect(redigerLEntree(entreeDeFait(c, blessures, { libelle: fixtureText('Explosion') }))).toBe('Cobaye subit 2 Blessure(s) (Explosion).');
+    expect(redigerLEntree(entreeDeFait(c, blessures))).toBe('Cobaye subit 2 Blessure(s).');
+  });
+
   it('le profil personnalisé reçu se dit par son nom', () => {
     const [entree] = applyOps(heros(), [{ op: 'giveTrapping', custom: 'Babiole' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Songe' });
     expect(redigerLEntree(entree!)).toBe('Cobaye obtient Babiole (Songe).');
@@ -196,8 +211,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
     const cas: [ContexteDuJet, CampDuJet, string, string][] = [
       [{ id: 'faim', malus: 10 }, campDe('force'), 'Brawn — Faim : Test de Force (−10) : 45/60, il tient bon (DR +2).', 'Brawn — Faim : Test de Force (−10) : 45/60, ÉCHEC (DR +2).'],
       [{ id: 'soif', malus: 0 }, campDe('force'), 'Brawn — Soif : Test de Force : 45/60, il tient bon (DR +2).', 'Brawn — Soif : Test de Force : 45/60, ÉCHEC (DR +2).'],
-      [{ id: 'marcheForcee', extenue: 2 }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC, +2 Exténué (surchargé) (DR +2).'],
-      [{ id: 'marcheForcee', extenue: 1 }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC, +1 Exténué (DR +2).'],
+      [{ id: 'marcheForcee' }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC (DR +2).'],
       [{ id: 'naufrage' }, campDe('force', {}, 'difficile'), `Brawn — ${swimTestLabel('difficile')} : 45/60, rejoint la surface et nage vers la côte.`, `Brawn — ${swimTestLabel('difficile')} : 45/60, emporté par les flots (noyé).`],
       [{ id: 'dansLeDos' }, campDe('force'), 'Brawn — Force (dans le dos) : 45/60, réussi (DR +2).', 'Brawn — Force (dans le dos) : 45/60, échec (DR +2).'],
       [{ id: 'mainEnsanglantee' }, campDe('dexterite', {}, 'accessible'), 'Brawn — Main ensanglantée, Test de Dextérité Accessible (+20) : 45/60, réussite, il garde sa prise (DR +2).', 'Brawn — Main ensanglantée, Test de Dextérité Accessible (+20) : 45/60, échec (DR +2).'],

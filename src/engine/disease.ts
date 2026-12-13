@@ -21,7 +21,7 @@
  *    (Blessé/Gangrène), `amputation` (Gangrène), `contagious` (Toux),
  *    `nausea` (combat), `endTest` (Persistant).
  */
-import { Combatant, Difficulty, UpkeepDeferTest, HitLocation, effectRef, type DiseaseExposure, type ModLine, type TestIds } from './types';
+import { Combatant, Difficulty, UpkeepDeferTest, HitLocation, effectRef, type DiseaseExposure, type EffectSource, type ModLine, type TestIds } from './types';
 import type { Duration } from './duration';
 import { RNG, roll, rollDice, formatDice } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
@@ -392,7 +392,16 @@ export function diseaseHasCapability(dz: Disease, cap: keyof SymptomCapabilities
 }
 /** Le combattant a-t-il une maladie ACTIVE portant la capacité `cap` ? (Nausée, Contagion…) */
 export function hasActiveCapability(c: Combatant, cap: keyof SymptomCapabilities, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return (c.diseases ?? []).some((d) => maladieDeclaree(d) && diseaseHasCapability(d, cap, cat));
+  return symptomeALaCapacite(c, cap, cat) !== undefined;
+}
+
+/** Le symptôme d'une maladie ACTIVE de `c` qui porte la capacité `cap`, en entité source ; aucun sans lui. */
+export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
+  for (const d of c.diseases ?? []) {
+    const s = maladieDeclaree(d) ? d.symptoms.find((x) => symptomHasCapability(x.symptomId, cap, cat)) : undefined;
+    if (s) return { kind: 'symptome', id: s.symptomId };
+  }
+  return undefined;
 }
 
 /** Un Test de Contraction de `diseaseName` tomberait-il pour `c` ? Non s'il la porte déjà, s'il en est immunisé, ou

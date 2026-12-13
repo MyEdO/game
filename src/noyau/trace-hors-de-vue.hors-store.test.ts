@@ -2,7 +2,6 @@
  * L'ENTRÉE D'UN DÉ NE NOMME PAS UN COMBATTANT HORS DE VUE (#4017) : `CampDuJet.nom` s'écrit par `nomDe`, comme
  * `OpposedFreeze.attackerName` ; l'issue d'une Approche nomme sa source par `nomEnVue`, celle d'un rechargement (entrée `recharge`) son porteur, celle d'une Peur surmontée sa source. `siege-enceinte` pose au départ des assaillants que la muraille cache au groupe, d'autres qu'il voit.
  */
-import { psychologyLabel } from '../data';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { lancerLeScenario } from './lancementDeScenario';
@@ -33,7 +32,7 @@ import { depotEnVue } from './interludeEnVue';
 import { createHero } from '../engine/character';
 import { fromBrass } from '../engine/money';
 import { applyShipManeuver, rollShipManeuver } from './shipManeuver';
-import { supersededLines, type PsychAffliction } from '../engine/psychology';
+import { psychologiesEclipsees, type PsychAffliction } from '../engine/psychology';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDIndividu } from './monde/sceneNpc';
 import { applyZoneCrossings } from './combatPlacement';
@@ -266,21 +265,21 @@ describe('ManeuverResult.helmsman — l’échec de manœuvre d’un navire enne
   });
 });
 
-describe('turn.psychSuperseded — l’affliction qu’un effet plus fort éclipse (`supersededLines`)', () => {
-  /** La ligne de l’Animosité de `c` que sa Peur éclipse. */
-  function ligneEclipsee(c: Combatant): string {
+describe('psychologiesEclipsees — le porteur de l’affliction qu’un effet plus fort éclipse', () => {
+  /** Le nom que porte le fait de l’Animosité de `c` que sa Peur éclipse. */
+  function porteurEclipse(c: Combatant): string {
     c.psychState = [{ type: 'animosite', active: true }, { type: 'peur', sourceId: 'source', indice: 1, calmeDR: 0 }] as PsychAffliction[];
-    return supersededLines(c)[0];
+    return texteOuNomDe(psychologiesEclipsees(c)[0]);
   }
 
   it('hors de vue : « Inconnu »', () => {
     const { cache } = siege();
-    expect(ligneEclipsee(cache)).toBe(t('turn.psychSuperseded', { name: INCONNU, psych: psychologyLabel('animosite') }));
+    expect(porteurEclipse(cache)).toBe(INCONNU);
   });
 
   it('en vue : son nom', () => {
     const { vu } = siege();
-    expect(ligneEclipsee(vu)).toBe(t('turn.psychSuperseded', { name: INCONNU, psych: psychologyLabel('animosite') }).replace(INCONNU, vu.label));
+    expect(porteurEclipse(vu)).toBe(vu.label);
   });
 });
 

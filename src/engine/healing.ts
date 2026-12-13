@@ -15,8 +15,8 @@ import {
   hasSurgeryLockedCondition,
   syncDerivedConditions,
   stacks,
-  faitsDesPoses,
   pionsRetirables,
+  retirerLEtat,
   raisonVerrouDe,
 } from './conditions';
 import { fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
@@ -331,9 +331,7 @@ export function applyHealWounds(
   if (delta === 0) return 0;
   // CRB 042 l.57 : tout PB regagné compte, quelle qu’en soit la source. Un Sort ou une Prière ne compte qu’une fois.
   if (healed > 0 && (magique || regimeDesBlessures(cat).regime === 'crb') && target.conditions.some((c) => c.id === COND.hemorragique)) {
-    const sortieDuSaignement: Applique = [];
-    for (const f of faitsDesPoses(target, [COND.hemorragique], () => removeCondition(target, COND.hemorragique, healed, sortieDuSaignement, cat))) a.push(entreeDeFait(target, f, source));
-    a.push(...sortieDuSaignement);
+    a.push(...retirerLEtat(target, COND.hemorragique, healed, cat, source));
   }
   if (wake && target.wounds.current > 0) {
     target.roundsAtZero = 0;
@@ -347,13 +345,13 @@ export function applyHealWounds(
 
 /** Applique l'arrêt d'Hémorragie (mutation). `dr` = DR du Test réussi. */
 export function applyStopBleed(target: Combatant, dr: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
-  return [...panserLaPlaie(target), ...retirerHemorragie(target, stopBleedOutcome(dr, hemorragiesDuPatient(target, cat), true, p, cat), cat)];
+  return [...panserLaPlaie(target), ...retirerLEtat(target, COND.hemorragique, stopBleedOutcome(dr, hemorragiesDuPatient(target, cat), true, p, cat), cat)];
 }
 
 /** CRB 038 l.23+27 et CRB 042 l.57. Le Bandage engagé agit même sur échec. LDB 09 l.261+528 et AA 07 l.9. */
 export function resolveBleedHeal(target: Combatant, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue, intBonus: number, deMaladresse?: number): EntreeDuJournal[] {
   const retrait = stopBleedOutcome(sl, hemorragiesDuPatient(target, cat), success, p, cat, intBonus);
-  const log = retirerHemorragie(target, retrait, cat);
+  const log = retirerLEtat(target, COND.hemorragique, retrait, cat);
   if (p.bandages || success) log.push(...panserLaPlaie(target));
   if (!success && deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, cat);
   return log;
@@ -371,14 +369,6 @@ export function exigeLeDeDeMaladresse(soin: { test?: TestDeSoin; roll: number | 
 export function maladresseDeSoin(target: Combatant, de: number, log: Applique, cat: Catalogue): number {
   const perte = Math.min(de, Math.max(0, target.wounds.current - 1));
   return loseWounds(target, perte, null, log, 'sans', cat, 'maladresseDeSoin');
-}
-
-function retirerHemorragie(target: Combatant, retrait: number, cat: Catalogue): Applique {
-  const sortie: Applique = [];
-  const [fait] = faitsDesPoses(target, [COND.hemorragique], () => removeCondition(target, COND.hemorragique, retrait, sortie, cat));
-  const retires = -(fait?.valeur ?? 0);
-  if (retires <= 0) return [ligneDeTexte(t('heal.bleedResists', { name: nomDe(target) }))];
-  return [ligneDeTexte(t('heal.bleedStopped', { name: nomDe(target), n: retires })), ...sortie];
 }
 
 /** `c` porte-t-il une Blessure Critique de la rencontre qu'aucun pansement ne couvre encore ? LDB 09 l.260, LDB 72 l.20 */
@@ -402,7 +392,7 @@ export function resolveWoundsHeal(
   if (p.bandages || success) log.push(...panserLaPlaie(target));
   // CRB 042 l.57 et 100 l.44. Le Bandage s’ajoute aux seuls PB effectifs, avant le contrôle du réveil.
   if (p.bandages && crb && pionsRetirables(target, COND.hemorragique, false, cat) > 0) {
-    log.push(...retirerHemorragie(target, 1, cat));
+    log.push(...retirerLEtat(target, COND.hemorragique, 1, cat));
   }
   if (crb && !success) {
     const perte = deMaladresse === undefined ? 0 : maladresseDeSoin(target, deMaladresse, log, cat);

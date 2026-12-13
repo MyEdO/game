@@ -123,6 +123,8 @@ describe('IA Engagée : le départ du contact paie sa voie du Désengagement (LD
     const e = banc.getState().battle!.combatants.find((c) => c.id === 'e')!;
     expect(e.pos!.x, 'le tireur s’est écarté').not.toBe(2);
     expect([e.advantage, e.engagedWith, hero.engagedWith]).toEqual([0, [], []]);
-    expect(banc.getState().battle!.log.filter((l) => texteDe(l.entree) === t('cs.disengageSacrifice', { name: 'Gobelin' }))).toHaveLength(1);
+    expect(banc.getState().battle!.log.filter((l) => l.entite?.id === 'desengagement').map((l) => l.entree)).toMatchObject([
+      { sorte: 'fait', fait: { genre: 'avantage', cible: 'e', valeur: -2, total: 0 }, source: { entite: { kind: 'action', id: 'desengagement' } } },
+    ]);
   });
 });
