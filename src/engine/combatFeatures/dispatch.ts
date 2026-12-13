@@ -11,6 +11,7 @@ import { canStrikeFirst, coupsRestants } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
 import { indiceDeRecharge } from '../crewedWeapon';
 import { groupeAPoudre } from '../weaponGroup';
+import { effectiveSize } from '../size';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
@@ -157,11 +158,6 @@ export const tirRapideDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus(
 export function canPreemptRanged(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!tirRapideDe(c, cat)) return false;
   return c.weapons.some((w) => w.type === 'distance' && weaponLoaded(c, w));
-}
-
-/** Vigilance (LDB 10) : peut tester Perception (+0) pour ignorer la Surprise. */
-export function hasSurpriseSave(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.surpriseSave);
 }
 
 /** LDB 10 l.998 ; LDB 10 l.62 */
@@ -352,6 +348,11 @@ export function hasBraveheart(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return featuresOf(c, cat).some(({ def }) => def.braveheart);
 }
 
+/** Le porteur entre-t-il en Frénésie sans Test (`frenesieMaitrisee`). CRB 021 l.59 */
+export function frenesieMaitrisee(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.frenesieMaitrisee);
+}
+
 /** Endurci (LDB 10) : PB d'Hémorragique ignorés (niveau). */
 export function bleedIgnoreLevel(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return levelSum(c, (d) => !!d.bleedIgnore, cat);
@@ -384,9 +385,12 @@ export function hasInstinctiveDiction(c: Combatant, cat: Catalogue = catalogueDu
   return featuresOf(c, cat).some(({ def }) => def.castNoMiscastOnDouble);
 }
 
-/** Effrayant (LDB 10) : Indice de Peur du porteur (niveau), 0 sinon. */
+/** Effrayant : Indice de Peur du porteur, 0 sinon ; la somme des niveaux des capacités `causesFear: true`, ou le plus
+ *  haut Indice chiffré, celui de sa Taille effective s'il est dit. LDB 10 « Effrayant » ; CRB 021 l.290 */
 export function talentFearIndice(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return levelSum(c, (d) => !!d.causesFear, cat);
+  const taille = effectiveSize(c.size);
+  const chiffres = featuresOf(c, cat).flatMap(({ def }) => (typeof def.causesFear === 'object' ? [def.causesFear.parTaille?.[taille] ?? def.causesFear.indice] : []));
+  return Math.max(levelSum(c, (d) => d.causesFear === true, cat), ...chiffres);
 }
 
 /** Négociateur : LDB 10 l.818 ; appliqué par `engine/bargain`. */

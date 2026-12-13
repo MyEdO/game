@@ -314,10 +314,10 @@ describe('garde-fou « une variante ne déclare QUE des champs résolus » (#564
     expect(offenders).toEqual([]);
   });
 
-  it('MORSURE — une variante de talent déclarant `passive`, hors de sa liste blanche → rouge', () => {
-    const data = [{ id: 'fixture', variants: [{ when: { rule: 'combat-aa-avantage-groupe' }, desc: 'x', passive: [] }] }];
+  it('MORSURE — une variante de talent déclarant `specs`, hors de sa liste blanche → rouge', () => {
+    const data = [{ id: 'fixture', variants: [{ when: { rule: 'combat-aa-avantage-groupe' }, desc: 'x', specs: [] }] }];
     expect(unresolvedVariantFields(data, talentsDef.VARIANT_RESOLVED_FIELDS)).toEqual([
-      { key: 'fixture.variants[0]', extra: ['passive'] },
+      { key: 'fixture.variants[0]', extra: ['specs'] },
     ]);
   });
 
@@ -441,7 +441,7 @@ const A_TRAITER_880 = [
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
   it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, etatsDef.file, psychologyDef.file]);
+    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file]);
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {

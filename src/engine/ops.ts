@@ -1532,7 +1532,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ? (target.conditions.find((x) => x.id === id)?.value ?? 1)
           : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL);
         if (v <= 0) break;
-        const avant = target.conditions.find((x) => x.id === id)?.value ?? 0;
+        const instance = target.conditions.find((x) => x.id === id);
+        if (instance?.retraitDiffere) { delete instance.retraitDiffere; break; } // CRB 115 l.62
+        const avant = instance?.value ?? 0;
         const consequences: Applique = [];
         removeCondition(target, id, v, consequences, cat);
         const retires = avant - (target.conditions.find((x) => x.id === id)?.value ?? 0);

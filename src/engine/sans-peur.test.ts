@@ -44,9 +44,9 @@ const mk = (o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 describe('Sans Peur (Ennemi) — Test de Calme Accessible (+20), un seul Test (LDB 10 l.1051)', () => {
   it('le Test allégé a une seule source, `psychTest(kind, sansPeur)` : Accessible (+20) pour la Peur et la Terreur', () => {
     for (const kind of ['peur', 'terreur'] as const) {
-      expect(psychTest(kind, mk(), true, cat).difficulty).toBe('accessible');
-      expect(psychTest(kind, mk(), false, cat)).toEqual(psychTest(kind, mk(), undefined, cat));
-      expect(psychTest(kind, mk(), false, cat).difficulty).toBe('intermediaire');
+      expect(psychTest(kind, true, cat).difficulty).toBe('accessible');
+      expect(psychTest(kind, false, cat)).toEqual(psychTest(kind, undefined, cat));
+      expect(psychTest(kind, false, cat).difficulty).toBe('intermediaire');
     }
   });
 

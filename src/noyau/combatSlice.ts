@@ -43,6 +43,7 @@ import {
   etapeDeDissipation,
   etapeDeFocalisation,
   etapeDeFrenesie,
+  entrerEnFrenesieSansTest,
   firedWeapon,
   openAttackCascade,
   glisseDeLaMain,
@@ -225,7 +226,7 @@ import {
   bouclierUtilisable,
 } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { talentFearIndice, hasCommandTeam } from '../engine/combatFeatures/dispatch';
+import { talentFearIndice, hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
 import { alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
@@ -2357,6 +2358,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || !peutEntrerEnFrenesie(active, get().catalogue)) return;
+      if (frenesieMaitrisee(active, get().catalogue)) return entrerEnFrenesieSansTest(get, set, active);
       const step = etapeDeFrenesie(get, active);
       if (step) ouvrirLEtape(get, set, step, t('fenetre.frenesie'));
     },

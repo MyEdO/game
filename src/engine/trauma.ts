@@ -46,7 +46,7 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { entreeDuCodex, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RULE_REF, type CodexTarget } from './ruleRefs';
-import { talentPassiveMods } from './talentsPossedes';
+import { talentPassiveMods, traitsConferes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { sourceSuspended } from './suspension';
 import { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
@@ -1015,9 +1015,10 @@ function isAmputationTrauma(t: SequelleNeuve, cat: Catalogue): boolean {
 }
 
 /** Insensible à la douleur (LDB 85 l.195) : les pénalités de Blessures Critiques NE DÉCOULANT PAS
- *  d'amputations sont ignorées (les États restent subis). Pur — lit le trait sur `c.traits`. */
+ *  d'amputations sont ignorées (les États restent subis). Pur — lit le trait sur `c.traits` et sur les Traits que
+ *  confèrent ses Talents (`traitsConferes`). CRB 021 l.274 */
 function painlessIgnores(c: Combatant, t: Trauma, cat: Catalogue): boolean {
-  return isPainless(c.traits, cat) && !isAmputationTrauma(t, cat);
+  return isPainless([...(c.traits ?? []), ...traitsConferes(c, cat)], cat) && !isAmputationTrauma(t, cat);
 }
 
 /** Quels « annulateurs » neutralisent chaque `kind` d'effet passif — TABLE de la fondation unifiée

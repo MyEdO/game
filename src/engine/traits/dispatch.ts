@@ -295,9 +295,10 @@ export function immunitesPsyAvecElan(traits: TraitsDesignes | undefined, cat: Ca
   return (traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.psychImmuneAvecElan ?? []);
 }
 
-/** La Caractéristique sur laquelle un Trait du porteur fait ses Tests de Psychologie (`psychChar`). CRB 115 l.70 */
-export function psychCharDe(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): CharKey | undefined {
-  return (traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.psychChar).find((k) => k !== undefined);
+/** La Caractéristique sur laquelle le porteur fait un Test fondé sur `ck` : celle qu'un de ses Traits y substitue
+ *  (`substitueLaCaracteristique`), sinon `ck`. CRB 115 l.70 */
+export function caracteristiqueSubstituee(traits: TraitsDesignes | undefined, ck: CharKey, cat: Catalogue = catalogueDuProcessus()): CharKey {
+  return (traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.substitueLaCaracteristique).find((s) => s?.de === ck)?.par ?? ck;
 }
 
 /** Fabriqué (LDB 85 l.142). */
@@ -313,6 +314,11 @@ export function isBestial(traits: TraitList | undefined, cat: Catalogue = catalo
 /** À sang-froid (LDB 85 l.13) : peut inverser ses Tests de FM échoués. */
 export function isColdBlooded(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'coldBlooded', cat);
+}
+
+/** Les États dont un Trait du porteur diffère le premier retrait après chaque gain (`premierRetraitDiffere`). CRB 115 l.62 */
+export function retraitsDifferes(c: Pick<Combatant, 'traits'>, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return (c.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.premierRetraitDiffere ?? []);
 }
 
 /** Stupide (LDB 85 l.335). */

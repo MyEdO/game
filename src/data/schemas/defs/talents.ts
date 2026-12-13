@@ -65,7 +65,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'test', 'max', 'combat', 'effects'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'test', 'max', 'combat', 'effects', 'passive', 'confereTrait'] as const;
 
 const doc = document(
   'talents',

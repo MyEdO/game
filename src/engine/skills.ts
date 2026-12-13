@@ -43,6 +43,7 @@ import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
 import { nomDe } from './nom';
+import { caracteristiqueSubstituee } from './traits/dispatch';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -69,7 +70,8 @@ export function skillCharKeyById(skillId: string, cat: Catalogue = catalogueDuPr
 /** Caractéristique EFFECTIVE d'un Test de compétence — POINT UNIQUE (consommé par `testValue` ET
  *  `castingValue`) : explicite > carac de l'INSTANCE possédée (défaut DATA-DRIVEN : un statbloc peut
  *  porter une carac alternative) > carac de la Compétence (JSON, par id) > repli ; PUIS surcharge par
- *  règle optionnelle « caractéristique alternative » (`altCharKey` : Métier/Intimidation/Magie ogre). */
+ *  règle optionnelle « caractéristique alternative » (`altCharKey` : Métier/Intimidation/Magie ogre), et enfin la
+ *  Caractéristique qu'un Trait du porteur y substitue (`caracteristiqueSubstituee`). CRB 115 l.70 */
 export function effectiveSkillCharKey(
   c: Combatant,
   sujet: SujetDuJet,
@@ -77,11 +79,11 @@ export function effectiveSkillCharKey(
   cat: Catalogue = catalogueDuProcessus(),
 ): CharKey {
   const { skill: ref, characteristic: explicit } = sujet;
-  if (explicit) return explicit;
+  if (explicit) return caracteristiqueSubstituee(c.traits, explicit, cat);
   const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
   let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
-  return ck;
+  return caracteristiqueSubstituee(c.traits, ck, cat);
 }
 
 /** Valeur de test d'un personnage pour une compétence ou une caractéristique. Mêmes modulations qu'en

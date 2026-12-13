@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSY } from '../data/schemas/defs/psychology';
 import { sourceDuCoeur } from '../data/catalogueAvec.testkit';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { datasetArray } from '../data/overrides';
 import { tableTotale } from '../lib/tableTotale';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
 import { effectivePsychTraits, parsePsychTraits, peurTerreurFromSize, psychBranchOps, psychImmuneToFrom, sourceCombattant } from './psychology';
@@ -49,11 +51,8 @@ const PSYS = [
   psy('phobie', { ...CIBLEE, targetCauses: { kind: 'peur', indice: 1 } }),
 ];
 
-const BOOKS = [
-  { id: 'supplement', type: 'books', label: 'Supplément de test', abbr: 'SUP', language: null, folder: null },
-  { id: 'livre-de-base', type: 'books', label: 'Livre de base de test', abbr: 'LDB', language: null, folder: null, coeur: '4e' },
-  { id: 'core-rulebook-5e', type: 'books', label: 'Core Rulebook de test', abbr: 'CRB', language: null, folder: null, coeur: '5e' },
-];
+/** Un supplément du registre : un livre sans cœur, offert aux deux. */
+const SUPPLEMENT = datasetArray('books').find((b) => b.coeur == null)!.id;
 
 const TRAITS = [
   ...livre['traits.json'].filter((t) => t.id !== 'taille'),
@@ -65,12 +64,12 @@ const TRAITS = [
 ];
 
 /** Les États de la fixture, offerts aux deux cœurs (un supplément). */
-const ETATS = livre['etats.json'].map((e) => ({ ...e, source: { book: 'supplement', page: 1 } }));
+const ETATS = livre['etats.json'].map((e) => ({ ...e, source: { book: SUPPLEMENT, page: 1 } }));
 const CRANS = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 2, grande: 3, enorme: 4, monstrueuse: 5 };
 const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, footprintSide: CRANS };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
-  { ...livre, 'books.json': BOOKS, 'psychology.json': PSYS, 'traits.json': TRAITS, 'etats.json': ETATS, 'sizes.json': TAILLES },
+  { ...livre, 'books.json': BIBLIOTHEQUE['books.json'], 'psychology.json': PSYS, 'traits.json': TRAITS, 'etats.json': ETATS, 'sizes.json': TAILLES },
   { regles: {}, coeur },
 );
 const CRB = sous('5e');
@@ -175,7 +174,7 @@ describe('Hatred (CRB 041 l.39 ; lecture A38 de #6165)', () => {
 });
 
 describe('Animosity (CRB 041 l.17 ; CRB 115 l.15)', () => {
-  it('active, aucun DR d’attaque au 5e ; +1 DR contre le groupe au 4e (LDB 21 l.22)', () => {
+  it('active, aucun DR d’attaque au 5e ; +1 DR contre le groupe au 4e (LDB 21 l.21)', () => {
     const c = porteur({ psychState: [{ type: 'animosite', cible: ciblePsy.groupe('skaven'), active: true }] });
     expect([psychDRAdjust(c, skaven(), CRB), psychDRAdjust(c, skaven(), LDB)]).toEqual([0, 1]);
   });

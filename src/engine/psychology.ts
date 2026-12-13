@@ -6,7 +6,7 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, type TerreurSubie } from './types';
-import type { Id } from '../data/schemas/grammaire/ref';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { t } from '../i18n';
@@ -28,7 +28,7 @@ import { SizeCategory, sizeGap } from './size';
 import { COND, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
 import { groupMatch, groupesDe, groupesPercus, racesDe, selonLOrdreDesGroupes, type PorteurDeGroupes } from './groups';
 import { campOf, relationBetween } from './relations';
-import { bellicosePsychImmune, immunitesPsyAvecElan, psychCharDe, traitCapability } from './traits/dispatch';
+import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './traits/dispatch';
 import { elanDe } from './elan';
 import { featuresOf } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
@@ -229,13 +229,12 @@ export function psychResolution(kind: string, cat: Catalogue = catalogueDuProces
   return { mode: d?.resolution, failCondition: d?.failCondition?.id, failAmount: d?.failAmount, becomes: d?.becomes?.id };
 }
 
-/** Le Test de Psychologie d'un état que passe `porteur`, lu en DONNÉES (`psychology.json` `test`) — SOURCE UNIQUE du
- *  Test de combat, de la bande de rencontre, de l'IA et de la puce d'état ; défauts : en-tête de ce module. Un Trait
- *  `psychChar` du porteur le fait sur sa Caractéristique. `sansPeur` : Accessible. LDB 10 l.1051 ; CRB 115 l.70 */
-export function psychTest(kind: string, porteur: Pick<Combatant, 'traits'>, sansPeur = false, cat: Catalogue = catalogueDuProcessus()): { teste: TestDesigne; difficulty: Difficulty } {
+/** Le Test de Psychologie d'un état, lu en DONNÉES (`psychology.json` `test`) — SOURCE UNIQUE du Test de
+ *  combat, de la bande de rencontre, de l'IA et de la puce d'état ; défauts : en-tête de ce module.
+ *  `sansPeur` : Accessible. LDB 10 l.1051 */
+export function psychTest(kind: string, sansPeur = false, cat: Catalogue = catalogueDuProcessus()): { skill: RefDesignee; difficulty: Difficulty } {
   const td = entreeDe('psychologies', kind, cat)?.test;
-  const characteristic = psychCharDe(porteur.traits, cat);
-  return { teste: characteristic ? { characteristic } : { skill: td?.skill ?? { id: 'calme' } }, difficulty: sansPeur ? 'accessible' : td?.difficulty ?? DIFFICULTE_PAR_DEFAUT };
+  return { skill: td?.skill ?? { id: 'calme' }, difficulty: sansPeur ? 'accessible' : td?.difficulty ?? DIFFICULTE_PAR_DEFAUT };
 }
 
 /** Une affliction psy est-elle ACTIVE ? Ciblé : drapeau `active` ; sinon `sousPeur`. */

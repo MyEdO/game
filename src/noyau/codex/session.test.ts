@@ -243,17 +243,20 @@ describe('atelier', () => {
 
 describe('le chapitre que l’atelier demande', () => {
   const MANIFESTE = { 'livre-de-base': { abbr: 'LDB', chapitres: [{ ch: '21', fichier: '21 - Psychologie.md', titre: 'Psychologie', octets: 1 }] } };
-  const adressee = datasetArray('psychologies').find((p) => (p as { descRef?: { book: string; ch: string } }).descRef?.book === 'livre-de-base')!;
+  const reelle = datasetArray('psychologies').find((p) => (p as { descRef?: { book: string; ch: string } }).descRef?.book === 'livre-de-base')!;
+  // Une entrée à une seule adresse : ses variantes, qui adressent d'autres livres, sont retirées.
+  const adressee = { ...reelle, variants: undefined };
+  const cat = composer({ ...BIBLIOTHEQUE, 'psychology.json': datasetArray('psychologies').map((p) => (p.id === adressee.id ? adressee : p)) }, catalogueDuProcessus().composition);
   const { ch } = (adressee as unknown as { descRef: { ch: string } }).descRef;
 
   it('ouvrir une entrée dont une adresse a un chapitre le demande ; son issue se garde, sans redemande', () => {
-    const s = jouer(ouvrirLeCompendium(MANIFESTE, [], { categorie: 'psychologies', id: adressee.id }, catalogueDuProcessus()), { geste: 'modifier' });
+    const s = jouer(ouvrirLeCompendium(MANIFESTE, [], { categorie: 'psychologies', id: adressee.id }, cat), { geste: 'modifier' });
     expect(s.source.chapitreEnAttente).toEqual({ book: 'livre-de-base', ch });
     expect(compendium(s, { geste: 'chapitre', book: 'livre-de-base', ch: '99', texte: '' }).source).toBe(s.source);
     const introuvable = compendium(s, { geste: 'chapitre', book: 'livre-de-base', ch, texte: null });
     expect([introuvable.source.chapitreEnAttente, introuvable.source.chapitres[cleDuChapitre('livre-de-base', ch)]]).toEqual([null, null]);
     expect(compendium(introuvable, { geste: 'valeur', chemin: ['label'], valeur: 'x' }).source.chapitreEnAttente).toBeNull();
-    expect(jouer(ouvert('psychologies', adressee.id), { geste: 'modifier' }).source.chapitreEnAttente, 'sans Source servi, rien ne se demande').toBeNull();
+    expect(jouer(ouvert('psychologies', adressee.id, cat), { geste: 'modifier' }).source.chapitreEnAttente, 'sans Source servi, rien ne se demande').toBeNull();
   });
 });
 

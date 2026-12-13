@@ -278,6 +278,15 @@ export const psychParTailleSchema = structureDuDomaine(nommerChamps(z.strictObje
   ecartMin: { label: 'écart de Taille minimal' },
   indice: { label: 'Indice', hint: '« ecart » : l’écart de Taille' },
 }), { raison: 'la Psychologie causée par la Taille : seules les capacités des Traits la composent', ticket: 6165 });
+/** La Caractéristique `par` sur laquelle le porteur fait tout Test fondé sur la Caractéristique `de`, Compétences
+ *  comprises (`effectiveSkillCharKey`). CRB 115 l.70 */
+export const substitutionDeCaracteristiqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  de: charKeySchema,
+  par: charKeySchema,
+}), {
+  de: { label: 'Caractéristique remplacée' },
+  par: { label: 'Caractéristique testée' },
+}), { raison: 'la Caractéristique substituée aux Tests d’un porteur : seules les capacités des Traits la composent', ticket: 6165 });
 /** Les mètres ajoutés à une distance tous les `every` DR (Poussée, Téléportation). LDB 47 l.479, l.519 */
 const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
@@ -1639,7 +1648,7 @@ const DECLARATIONS_D_OPS = {
     skills: listeSansCle(z.array(ref('skill'))).optional(),
     exceptSkills: listeSansCle(z.array(ref('skill'))).optional(),
     attaque: porteeDAssautSchema.optional(),
-    unite: enumNomme({ dr: 'en DR', desavantage: 'en Désavantage' }).optional(),
+    unite: enumNomme({ dr: 'en DR', desavantage: 'en Désavantage', avantage: 'en Avantage' }).optional(),
     duBras: z.literal(true).optional(),
     weaponHand: mainSchema.optional(),
   }), { op: { label: "opération"  }, amount: { label: "quantité" }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }),

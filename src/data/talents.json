@@ -1020,7 +1020,39 @@
     },
     "combat": {
       "braveheart": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "stout-hearted",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "77757653cd06dc74"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 126,
+          "note": "CRB 021 l.624"
+        },
+        "test": null,
+        "combat": {
+          "premierGainReduit": [
+            "brise"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "combat-deloyal",
@@ -1306,7 +1338,38 @@
         }
       }
     ],
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "battle-rage",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "31fa5a8a5773e23b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.59"
+        },
+        "test": null,
+        "combat": {
+          "frenesieMaitrisee": true
+        },
+        "effects": []
+      }
+    ]
   },
   {
     "id": "cooperatif",
@@ -2122,7 +2185,43 @@
     },
     "combat": {
       "causesFear": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "frightening",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "49fd7e2f3153fd7c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.290"
+        },
+        "test": null,
+        "max": 1,
+        "combat": {
+          "causesFear": {
+            "indice": 1,
+            "parTaille": {
+              "grande": 2
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "endurci",
@@ -2569,6 +2668,103 @@
         "talent": {
           "id": "frenesie"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "flagellant",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6d5e7b7688a81531"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.274"
+        },
+        "test": null,
+        "passive": [],
+        "confereTrait": {
+          "id": "insensible-a-la-douleur"
+        },
+        "effects": [
+          {
+            "trigger": "onWoundLoss",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "psych",
+                      "ref": {
+                        "id": "frenesie"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "frenesie"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "frenesie"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Entrer en Frénésie",
+                "icon": "drapeau/frenesie",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "beginPsych",
+                        "type": {
+                          "id": "frenesie"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -3124,7 +3320,34 @@
     "source": {
       "book": "livre-de-base",
       "page": 139
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "unshakeable",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "45916946f8d6ad3b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.708"
+        },
+        "test": null
+      }
+    ]
   },
   {
     "id": "infatigable",
@@ -5564,7 +5787,34 @@
     "source": {
       "book": "livre-de-base",
       "page": 145
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "war-leader",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "09f6cf67273aa080"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.720"
+        },
+        "test": null
+      }
+    ]
   },
   {
     "id": "sens-aiguise",

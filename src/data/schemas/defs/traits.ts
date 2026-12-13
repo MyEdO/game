@@ -24,6 +24,7 @@ import {
   passifsDe,
   porteLaCondition,
   psychParTailleSchema,
+  substitutionDeCaracteristiqueSchema,
   REGIMES_DES_EFFETS_DECLENCHES,
   type EntreeAGeste,
 } from '../grammaire/mecanique';
@@ -76,7 +77,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   psychImmune: z.boolean().optional(),
   psychIndice: z.number().optional(),
   /** CRB 115 l.70 */
-  psychChar: charKeySchema.optional(),
+  substitueLaCaracteristique: substitutionDeCaracteristiqueSchema.optional(),
   /** LDB 85 l.381-383 ; CRB 115 l.234 */
   psychParTaille: listeSansCle(z.array(psychParTailleSchema)).optional(),
   /** MDG 07 l.250 */
@@ -92,6 +93,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   freeTrample: ref('maneuver').optional(),
   bestial: z.boolean().optional(),
   coldBlooded: z.boolean().optional(),
+  /** Les États que le porteur ne perd pas la première fois qu'il devrait les perdre, après chaque gain. CRB 115 l.62 */
+  premierRetraitDiffere: refs('etat').optional(),
   stupid: z.boolean().optional(),
   territorial: z.boolean().optional(),
   /** LDB 14 l.182 */
@@ -147,7 +150,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   psychType: { label: 'Type psychologique' },
   psychImmune: { label: 'Immunité psychologique' },
   psychIndice: { label: 'Indice psychologique' },
-  psychChar: { label: 'Caractéristique des Tests de Psychologie', hint: 'Le Test de Psychologie se fait sur cette Caractéristique' },
+  substitueLaCaracteristique: { label: 'Caractéristique substituée', hint: 'Tout Test fondé sur une Caractéristique se fait sur une autre, Compétences comprises' },
   psychParTaille: { label: 'Psychologie causée par la Taille', hint: 'Envers qui est plus petit, si la créature est agressive' },
   psychCible: { label: 'Cible psychologique' },
   grantGroups: { label: 'Groupes accordés' },
@@ -157,6 +160,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   freeTrample: { label: 'Manœuvre pour une Action de Mouvement', hint: 'Manœuvre que le porteur peut payer de son Action de Mouvement plutôt que de son Avantage' },
   bestial: { label: 'Bestial' },
   coldBlooded: { label: 'À sang-froid' },
+  premierRetraitDiffere: { label: 'Premier retrait différé', hint: 'États que le porteur garde la première fois qu’il devrait les perdre' },
   stupid: { label: 'Stupide' },
   territorial: { label: 'Territorial' },
   skittishMount: { label: 'Monture craintive' },
@@ -189,7 +193,7 @@ const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyo
 
 /** Champs qu'une variante de `traits.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive'] as const;
 
 /** MyEdO/game#6609 */
 const provenancesExigees = exigerLesProvenances([['valeur', 'provenanceDeLaValeur', 'de la valeur du Trait']]);

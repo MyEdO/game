@@ -46,7 +46,50 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : un Talent, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cold-blooded",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "96e8507107c16d6a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.62"
+        },
+        "capabilities": {
+          "premierRetraitDiffere": [
+            "surpris"
+          ]
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": 1,
+            "unite": "avantage",
+            "skills": [
+              {
+                "id": "calme"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "affame",
@@ -1097,7 +1140,10 @@
         "capabilities": {
           "mindless": true,
           "woundsUseForce": true,
-          "psychChar": "endurance"
+          "substitueLaCaracteristique": {
+            "de": "force-mentale",
+            "par": "endurance"
+          }
         }
       }
     ]

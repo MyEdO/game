@@ -2,15 +2,25 @@
  * Les Traits de créature et les Talents de Psychologie du CRB au cœur 5e, joués par le moteur sur des entrées de fixture :
  * chaque entrée déclare sa forme de base sourcée au LDB, que le cœur 4e joue, et sa variante `{ when: { coeur: '5e' } }`
  * sourcée au CRB, que le cœur 5e joue.
- * CRB 115 l.7, l.19, l.70, l.104 ; CRB 021 l.258 ; LDB 85 l.51, l.122, l.142 ; LDB 10 l.1051 ; #1816
+ * CRB 115 l.7, l.19, l.62, l.70, l.104 ; CRB 021 l.59, l.258, l.274, l.290, l.624 ; LDB 85 l.13, l.51, l.122, l.142 ;
+ * LDB 10 l.1051 ; #1816
  */
 import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSY } from '../data/schemas/defs/psychology';
 import { sourceDuCoeur } from '../data/catalogueAvec.testkit';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { tableTotale } from '../lib/tableTotale';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
-import { fearSourceFor, isPsychImmune, parsePsychTraits, psychImmuneToFrom, psychTest, sansPeurVs, sourceCombattant } from './psychology';
+import { datasetArray } from '../data/overrides';
+import { fearSourceFor, isPsychImmune, parsePsychTraits, psychImmuneToFrom, sansPeurVs, sourceCombattant } from './psychology';
+import { effectiveSkillCharKey } from './skills';
+import { talentFearIndice, frenesieMaitrisee } from './combatFeatures/dispatch';
+import { avantagesPassifs } from './conditions';
+import { effectiveChar } from './characteristics';
+import { applyOps, type GameOp } from './ops';
+import { idsDeTest } from './idsDeTest.testkit';
+import { desDuTest } from './dice.testkit';
 import { elanFixe } from './elan.testkit';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import type { Combatant } from './types';
@@ -41,8 +51,13 @@ const TRAITS = [
   trait('peur', { psychType: 'peur' }, { psychType: 'peur', psychIndice: 1 }, { indice: { label: 'Indice' } }),
   trait('effraye', { psychType: 'phobie', psychIndice: 0 }, { psychType: 'phobie' }, { specsSource: 'ciblesPsy' }),
   trait('belliqueux', { psychImmuneIfAhead: true }, { psychImmuneAvecElan: ['peur'] }),
-  trait('fabrique', { mindless: true, psychImmune: true }, { mindless: true, psychChar: 'endurance' }),
+  trait('fabrique', { mindless: true, psychImmune: true }, { mindless: true, substitueLaCaracteristique: { de: 'force-mentale', par: 'endurance' } }),
+  { ...trait('a-sang-froid', { coldBlooded: true }, { premierRetraitDiffere: ['surpris'] }), variants: [{ ...V5E, capabilities: { premierRetraitDiffere: ['surpris'] }, passive: [{ op: 'testMod', amount: 1, unite: 'avantage', skills: [{ id: 'calme' }] }] }] },
+  trait('insensible', { painless: true }, { painless: true }),
 ];
+
+/** Un Talent de fixture : ses champs de base sourcés au LDB, et ceux de sa variante du cœur 5e sourcée au CRB. */
+const talent = (id: string, base: object, v5e: object) => ({ id, type: 'talents', label: id, max: 1, test: null, source: sourceDuCoeur('4e'), ...base, variants: [{ ...V5E, ...v5e }] });
 
 const TALENTS = [
   ...livre['talents.json'],
@@ -51,19 +66,24 @@ const TALENTS = [
     specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
     variants: [{ ...V5E, combat: { immunitePsyEnvers: ['peur'] } }],
   },
+  talent('coeur-vaillant', { combat: { braveheart: true } }, { combat: { premierGainReduit: ['brise'] } }),
+  talent('effrayant', { max: 3, combat: { causesFear: true } }, { combat: { causesFear: { indice: 1, parTaille: { grande: 2 } } } }),
+  talent('controle-de-la-frenesie', {}, { combat: { frenesieMaitrisee: true } }),
+  talent('flagellant', { passive: [] }, { confereTrait: { id: 'insensible' } }),
 ];
 
-const BOOKS = [
-  { id: 'livre-de-base', type: 'books', label: 'Livre de base de test', abbr: 'LDB', language: null, folder: null, coeur: '4e' },
-  { id: 'core-rulebook-5e', type: 'books', label: 'Core Rulebook de test', abbr: 'CRB', language: null, folder: null, coeur: '5e' },
-];
+/** Un supplément du registre : un livre sans cœur, offert aux deux. */
+const SUPPLEMENT = datasetArray('books').find((b) => b.coeur == null)!.id;
+const ETATS = [...livre['etats.json'], { id: 'surpris', type: 'etats', label: 'Surpris', marqueCouleur: '#808080', nonCumulable: true }]
+  .map((e) => ({ ...e, source: { book: SUPPLEMENT, page: 1 } }));
+
 
 const CRANS = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 2, grande: 3, enorme: 4, monstrueuse: 5 };
 const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, footprintSide: CRANS };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
   {
-    ...livre, 'books.json': BOOKS, 'traits.json': TRAITS, 'talents.json': TALENTS,
+    ...livre, 'books.json': BIBLIOTHEQUE['books.json'], 'traits.json': TRAITS, 'talents.json': TALENTS, 'etats.json': ETATS,
     'psychology.json': [...livre['psychology.json'].filter((p) => !PSYS.some((q) => q.id === p.id)), ...PSYS], 'sizes.json': TAILLES,
   },
   { regles: {}, coeur },
@@ -106,11 +126,12 @@ describe('Belligerent (CRB 115 l.19)', () => {
 
 describe('Construct (CRB 115 l.70 ; lecture A42 de #6165)', () => {
   const fabrique = () => porteur({ traits: [{ id: 'fabrique' }] });
-  it('pas d’immunité : le Test de Psychologie se fait sur l’Endurance', () => {
-    expect([parsePsychTraits([{ id: 'fabrique' }], CRB).psychImmune, psychTest('peur', fabrique(), false, CRB).teste]).toEqual([undefined, { characteristic: 'endurance' }]);
+  it('pas d’immunité : tout Test de Force Mentale, Compétences comprises, se fait sur l’Endurance', () => {
+    expect([parsePsychTraits([{ id: 'fabrique' }], CRB).psychImmune, effectiveSkillCharKey(fabrique(), { skill: { id: 'calme' } }, undefined, CRB), effectiveSkillCharKey(fabrique(), { characteristic: 'force-mentale' }, undefined, CRB)])
+      .toEqual([undefined, 'endurance', 'endurance']);
   });
-  it('témoin 4e : immunité psychologique, Test de Calme pour qui n’est pas Fabriqué (LDB 85 l.142)', () => {
-    expect([parsePsychTraits([{ id: 'fabrique' }], LDB).psychImmune, psychTest('peur', porteur(), false, LDB).teste]).toEqual([true, { skill: { id: 'calme' } }]);
+  it('témoin 4e : immunité psychologique, Calme sur la Force Mentale (LDB 85 l.142)', () => {
+    expect([parsePsychTraits([{ id: 'fabrique' }], LDB).psychImmune, effectiveSkillCharKey(fabrique(), { skill: { id: 'calme' } }, undefined, LDB)]).toEqual([true, 'force-mentale']);
   });
 });
 
@@ -127,5 +148,61 @@ describe('Fearless (Enemy) (CRB 021 l.258 ; lecture A43 de #6165)', () => {
   });
   it('témoin 4e : aucune immunité, le Test allégé (LDB 10 l.1051)', () => {
     expect([psychImmuneToFrom(brave('skaven'), ennemi('skaven'), 'peur', LDB), sansPeurVs(brave('skaven'), ennemi('skaven'), LDB)]).toEqual([false, true]);
+  });
+});
+
+const ctx = (cat: Catalogue) => ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+/** Les pions de l'État visé par `op` que porte `c` après l'avoir joué. */
+const jouer = (c: Combatant, op: Extract<GameOp, { op: 'condition' | 'removeCondition' }>, cat: Catalogue) => { applyOps(c, [op], ctx(cat)); return c.conditions.find((x) => x.id === op.id?.id)?.value ?? 0; };
+
+describe('Cold-blooded (CRB 115 l.62)', () => {
+  const froid = () => porteur({ traits: [{ id: 'a-sang-froid' }] });
+  it('un Avantage aux Tests de Calme, aucun ailleurs', () => {
+    expect([avantagesPassifs(froid(), { skill: 'calme' }, CRB).length, avantagesPassifs(froid(), { skill: 'athletisme' }, CRB).length]).toEqual([1, 0]);
+  });
+  it('Surpris n’est pas perdu la première fois qu’il devrait l’être, après chaque gain', () => {
+    const c = froid();
+    const retirer: Extract<GameOp, { op: 'removeCondition' }> = { op: 'removeCondition', id: { id: 'surpris' }, value: 1 };
+    expect([jouer(c, { op: 'condition', id: { id: 'surpris' } }, CRB), jouer(c, retirer, CRB), jouer(c, retirer, CRB)]).toEqual([1, 1, 0]);
+  });
+  it('témoin 4e : aucun Avantage, Surpris perdu au premier retrait (LDB 85 l.13)', () => {
+    const c = froid();
+    expect([avantagesPassifs(c, { skill: 'calme' }, LDB).length, jouer(c, { op: 'condition', id: { id: 'surpris' } }, LDB), jouer(c, { op: 'removeCondition', id: { id: 'surpris' }, value: 1 }, LDB)]).toEqual([0, 1, 0]);
+  });
+});
+
+describe('Stout-hearted (CRB 021 l.624)', () => {
+  const vaillant = () => porteur({ talents: [{ talentId: 'coeur-vaillant', times: 1 }] });
+  it('le premier gain de Brisé de la rencontre compte un pion de moins, les suivants non', () => {
+    const c = vaillant();
+    expect([jouer(c, { op: 'condition', id: { id: 'brise' }, value: 2 }, CRB), jouer(c, { op: 'condition', id: { id: 'brise' }, value: 2 }, CRB)]).toEqual([1, 3]);
+  });
+  it('témoin 4e : tous les pions gagnés (LDB 10 « Cœur vaillant »)', () => {
+    expect(jouer(vaillant(), { op: 'condition', id: { id: 'brise' }, value: 2 }, LDB)).toBe(2);
+  });
+});
+
+describe('Frightening (CRB 021 l.290)', () => {
+  const effrayant = (size: Combatant['size'], times = 1) => porteur({ size, talents: [{ talentId: 'effrayant', times }] });
+  it('Peur 1, ou 2 si le porteur est Grand', () => {
+    expect([talentFearIndice(effrayant('moyenne'), CRB), talentFearIndice(effrayant('grande'), CRB)]).toEqual([1, 2]);
+  });
+  it('témoin 4e : l’Indice est le nombre de fois que le Talent est pris (LDB 10 « Effrayant »)', () => {
+    expect(talentFearIndice(effrayant('moyenne', 2), LDB)).toBe(2);
+  });
+});
+
+describe('Battle Rage (CRB 021 l.59)', () => {
+  const rage = () => porteur({ talents: [{ talentId: 'controle-de-la-frenesie', times: 1 }] });
+  it('entre en Frénésie sans Test et n’en sort pas Exténué ; témoin 4e : non (LDB 10 « Contrôle de la Frénésie »)', () => {
+    expect([frenesieMaitrisee(rage(), CRB), frenesieMaitrisee(rage(), LDB)]).toEqual([true, false]);
+  });
+});
+
+describe('Flagellant (CRB 021 l.274)', () => {
+  const flagellant = () => porteur({ talents: [{ talentId: 'flagellant', times: 1 }], traumas: [{ label: 'Séquelle', location: 'corps', ops: [{ op: 'charMod', characteristic: 'force', mod: -10 }] } as never] });
+  it('les pénalités des Blessures critiques hors amputation sont ignorées ; témoin 4e : subies (LDB 10 « Flagellant »)', () => {
+    const c = flagellant();
+    expect([effectiveChar(c, 'force', CRB) - effectiveChar(c, 'force', LDB)]).toEqual([10]);
   });
 });

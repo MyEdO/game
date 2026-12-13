@@ -515,6 +515,9 @@ export interface ConditionInstance {
   /** Fins de Round écoulées depuis la pose, posé à 0 sur l'État dont un effet porte une période (`tousLes`) et compté par
    *  `tickDurations` ; lu par `sourcesDEtats`. CRB 042 l.73, l.103 */
   roundsDepuisLaPose?: number;
+  /** Le prochain retrait de cet État ne joue pas : posé au gain chez un porteur dont un Trait le diffère
+   *  (`premierRetraitDiffere`), consommé par l'op `removeCondition`. CRB 115 l.62 */
+  retraitDiffere?: true;
   /** Échéance d'HORLOGE (minute `gameTime`) d'un État à durée en heures/minutes (Belladone : sommeil
    *  « 1d10 + 4 heures », LDB 72 l.18) — posée par `addClockCondition` (op `condition.durationHours`),
    *  purgée par `purgeClockEffects` (upkeep, à chaque avance d'horloge). Exclusif de `roundsLeft`. */
@@ -1826,6 +1829,9 @@ export interface Combatant {
   /** Objets (id de catalogue) à Dose de période `rencontre` déjà pris (`prendreLaDose`), vidé à l'entrée en combat
    *  comme `soinRencontreUtilise`. LDB 72 l.24, l.30 */
   dosesDeRencontre?: string[];
+  /** États (id) dont le premier gain de la rencontre a déjà compté un pion de moins (`premierGainReduit`), vidé à l'entrée
+   *  en combat comme `dosesDeRencontre`. CRB 021 l.624 */
+  premiersGainsDeRencontre?: string[];
   /** Par objet (id de catalogue) à Dose datée, la marque de la période où sa dernière dose fut prise : jour de jeu,
    *  ou compte des Blessures Critiques subies (`prendreLaDose`). LDB 72 l.22, l.28 */
   marquesDeDose?: Record<string, number>;

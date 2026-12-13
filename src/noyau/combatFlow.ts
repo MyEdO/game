@@ -438,7 +438,7 @@ import {
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, forceDuPorteur } from '../engine/characteristics';
 import { testValue, type TestDesigne } from '../engine/skills';
-import { libelleDeSpecSource, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { file as fichierDesActions } from '../data/schemas/defs/actions';
@@ -10467,9 +10467,22 @@ function appliquerLaFrenesie(get: Get, set: SetFn, step: CascadeStep & { result:
   const battle = garanti(get().battle, step.id, 'combat de la Frénésie');
   const porteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de la Frénésie');
   const geste = step.meta?.source;
-  const pose = step.result.success ? applyOps(porteur, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: geste }) : [];
+  const pose = step.result.success ? poserLaFrenesie(get, porteur, geste) : [];
   set(touchActors(get()));
   return [...pose, ...payerLesActions(get, set, [porteur.id, ...participantsDuJet(step)], geste)];
+}
+
+/** Pose la Frénésie sur `porteur`, au nom du `geste`. LDB 21 l.31 */
+function poserLaFrenesie(get: Get, porteur: Combatant, geste: EffectSource | undefined): Applique {
+  return applyOps(porteur, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: geste });
+}
+
+/** L'entrée en Frénésie sans Test de `porteur`, qui la maîtrise (`frenesieMaitrisee`) : la Frénésie posée, sans Action ni
+ *  Test. CRB 021 l.59 ; CRB 034 l.39 */
+export function entrerEnFrenesieSansTest(get: Get, set: SetFn, porteur: Combatant): void {
+  const pose = poserLaFrenesie(get, porteur, entiteDAction('frenesie'));
+  set(touchActors(get()));
+  journaliser(get, set, pose, 'frenesie', { actorId: porteur.id, entite: entiteDAction('frenesie') });
 }
 
 /** Un Test de Psychologie de combat DÛ (cumul `prevDR` = 0 sauf Peur étendue), allégé par Sans Peur
@@ -10595,8 +10608,8 @@ function psychDueFor(get: Get, c: Combatant, t: PsychDue, round: number): Combat
   const isCible = estCibleType(t.kind, get().catalogue);
   const cl = isCible ? cibleLabel(t.kind) : null;
   const { sansPeur } = t;
-  const { teste, difficulty } = psychTest(t.kind, c, sansPeur, get().catalogue);
-  const skillLabel = testSkillLabel(teste, get().catalogue);
+  const { skill, difficulty } = psychTest(t.kind, sansPeur);
+  const skillLabel = refLabel('skills', skill, undefined, get().catalogue);
   // LDB 21 l.25 ; LDB 12 l.174
   const extended = psychResolution(t.kind).mode === 'etendu';
   return {
@@ -10606,11 +10619,11 @@ function psychDueFor(get: Get, c: Combatant, t: PsychDue, round: number): Combat
       // Le Test allégé se lit SUR LA RANGÉE qui en profite (sa Difficulté, son libellé de ligne) : deux
       // héros face à la MÊME source ne partagent pas forcément le Talent.
       label: sansPeur ? stepSansPeur(skillLabel) : skillLabel,
-      teste: structuredClone(teste), difficulty, // #2097
+      teste: { skill: structuredClone(skill) }, difficulty, // #2097
       // Ligne montée par le monteur CANONIQUE (#1153), canal `combat` NON-attaque : base NUE, pénalité
       // d'États NOMMÉE (LDB 16 : « -10 à tous vos Tests » par palier) et comptée UNE fois dans la cible.
       // La calculer à la main ici l'oubliait : un héros Brisé ×2 testait sa Peur à pleine valeur.
-      ...rollStep({ actor: c, test: teste, combat: { kind: 'test' }, difficulty }, get().catalogue),
+      ...rollStep({ actor: c, test: { skill }, combat: { kind: 'test' }, difficulty }, get().catalogue),
       ...(extended ? { extendedDrTarget: t.indice, extendedDrDone: t.prevDR } : {}),
       ...(sansPeur ? { meta: { sansPeur: true } } : {}),
     },

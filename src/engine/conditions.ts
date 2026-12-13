@@ -3,6 +3,8 @@
  * Gestion minimale pour le combat tactique : ajout, empilement, retrait.
  */
 import { elanDe, faitDElan, perdreLElan, regleDElanJoue } from './elan';
+import { featuresOf } from './combatFeatures/dispatch';
+import { retraitsDifferes, traitPassiveMods } from './traits/dispatch';
 import { suffocationTick } from './suffocation';
 import { plaiesOuvertesActives } from './plaiesOuvertes';
 import { regimeDesBlessures } from './regimeDesBlessures';
@@ -303,15 +305,26 @@ function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId:
   etatExige(id, cat);
   const entree = entreeDe('etats', id, cat);
   if (entree && !offertASonEdition(entree, coeurDeLaPartie(cat), cat)) return;
+  const pions = pionsDuPremierGain(c, id, value, pose, cat);
+  if (pions <= 0) return;
   const elanAvant = elanDe(c) !== 0 && !groupAdvantage(cat);
   const aLaPose = regleDElanJoue('etat', cat);
   if (elanAvant && aLaPose && !laPerteDElanRevientALEffet(c, cat)) perdreLElan(c, 'tout', 'etat', cat); // LDB 16 l.7
-  const gagne = faitsDesPoses(c, [id], () => poserLesPions(c, id, value, sourceId, pose, duree, cat)).length > 0;
+  const gagne = faitsDesPoses(c, [id], () => poserLesPions(c, id, pions, sourceId, pose, duree, cat)).length > 0;
   const faits: FaitsDeLaPose = {
     elanEnJeu: elanAvant && (aLaPose || (gagne && entreeDe('etats', id, cat)?.condition === true && regleDElanJoue('conditionGagnee', cat))),
   };
   if (faits.elanEnJeu && !aLaPose && !laPerteDElanRevientALEffet(c, cat)) perdreLElan(c, 'tout', 'conditionGagnee', cat); // CRB 042 l.7
   if (aLaPose || gagne) onConditionGained?.(c, id, faits);
+}
+
+/** Les `value` pions de l'État `id` que gagne `c`, un de moins au premier gain de la rencontre d'un État que l'une de ses
+ *  capacités réduit (`premierGainReduit`), compté dans `premiersGainsDeRencontre`. CRB 021 l.624 */
+function pionsDuPremierGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
+  if (value <= 0 || pose.derivedFrom || c.premiersGainsDeRencontre?.includes(id)) return value;
+  if (!featuresOf(c, cat).some(({ def }) => def.premierGainReduit?.some((r) => r === id))) return value;
+  c.premiersGainsDeRencontre = [...(c.premiersGainsDeRencontre ?? []), id];
+  return value - 1;
 }
 
 /** Les pions que pose `poserEtatSansBascule`, et leurs suites immédiates. */
@@ -365,6 +378,7 @@ function poserLesPions(c: Combatant, id: string, value: number, sourceId: string
       ...(derivedFrom ? { derivedFrom } : {}),
       ...(sourceId != null ? { sourceId } : {}),
       ...(entreeDe('etats', id, cat)?.effects?.some((e) => e.tousLes != null) ? { roundsDepuisLaPose: 0 } : {}),
+      ...(!derivedFrom && retraitsDifferes(c, cat).includes(id) ? { retraitDiffere: true as const } : {}),
     });
     if (id === COND.inconscient && pose.causeDInconscience && !isInanimate(c) && regimeDesBlessures(cat).regime === 'crb') {
       if (pose.causeDInconscience === 'hemorragie') c.conditions[c.conditions.length - 1].reveilALArretDuSaignement = true;
@@ -916,8 +930,9 @@ function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
   return cand.reduce<PoolCandidate | undefined>((best, x) => (best == null || x.amount < best.amount ? x : best), undefined);
 }
 
-/** L'unité d'un modificateur d'État au Test : `pourcent` quand son op ne porte pas d'`unite`. */
-type UniteDuPool = 'pourcent' | NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>;
+/** L'unité d'un modificateur d'État au Test : `pourcent` quand son op ne porte pas d'`unite` ; l'Avantage, qui ne se pose
+ *  pas en pool, se lit à `avantagesPassifs`. */
+type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage'>;
 
 /** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
  *  (`dropWorst`, MDG 09 l.244) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
@@ -926,7 +941,7 @@ function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Parti
   const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
   for (const m of etatTestMods(c, cat)) {
     if (m.op.movementOnly && !impliqueDeplacement(ctx, cat)) continue; // LDB 16 l.35, l.64
-    if (!etatScopeApplies(m.op, ctx, cat)) continue;
+    if (m.op.unite === 'avantage' || !etatScopeApplies(m.op, ctx, cat)) continue;
     cand[m.op.unite ?? 'pourcent'].push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src });
   }
   const n = ignoredStatesCount(c);
@@ -944,6 +959,18 @@ export function drDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Lign
 export function desavantageDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeSource[] {
   const g = gagnantsDesEtats(c, ctx, cat).desavantage;
   return g?.src ? [{ label: srcLabel(g.src, g.nature, cat), famille: 'jet', ref: g.src, sens: 'desavantage', cause: `${g.src.category}/${g.src.id}` }] : [];
+}
+
+/** Les sources d'Avantage que les modificateurs passifs de `c` (`testMod { unite: 'avantage' }`) donnent au Test `ctx`, une
+ *  par modificateur, ceux de tous ses Traits compris : un Avantage ne se cuit pas au profil, à la différence des
+ *  modificateurs de Caractéristique que `passiveMods` ne lit qu'aux Traits appliqués en direct. CRB 024 l.50-54 ;
+ *  CRB 115 l.62 */
+export function avantagesPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeSource[] {
+  const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
+  const mods = [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
+  return mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat)
+    ? [{ label: srcLabel(m.src, '', cat), famille: 'jet' as const, ref: m.src, sens: 'avantage' as const, cause: `${m.src.category}/${m.src.id}` }]
+    : []));
 }
 
 /** Nom d'AFFICHAGE d'un candidat du POOL. RÈGLE GÉNÉRALE (#1153) : une composante se nomme par son
