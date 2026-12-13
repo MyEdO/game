@@ -41,7 +41,6 @@ import { bonus, bonusDeForce, bonusPassifDeForce, effectiveChar, baseWithTraits,
 import { degatsDEnfoncement, woundsFromHit } from './woundsCalc';
 import { peutEtreEmpoigne } from './grapple';
 import { isInanimate, isObjet, isStructure, structureEnduranceMult, structureTaille, structureImmune, siegeMultiplier } from './structures';
-import { agilityTestPenalty } from './encumbrance';
 import { skillBaseValue, testValue, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
@@ -525,14 +524,12 @@ export function defenseValueMods(c: Combatant, mode: DefenseMode, weapon: Weapon
 
 /** Les MÊMES modificateurs, en composantes NOMMÉES — SOURCE UNIQUE dont `defenseValueMods` est la Σ,
  *  sur le patron de `combatValueModParts`. Parade : ceux de la valeur de Corps à corps. Esquive :
- *  Encombrement (LDB 61 l.35-40), séquelles de jambe (LDB 18 l.220/229/285), `testMod` passifs
+ *  séquelles de jambe (LDB 18 l.220/229/285), `testMod` passifs
  *  d'Agilité, effets actifs d'Agilité (Esquive = Test de déplacement, #193) — sommés (LDB 14 l.95). */
 export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   if (mode === 'social') return []; // valeur fournie clé en main par la couche état
   if (mode === 'parade') return combatValueModParts(c, 'melee', weapon ?? defaultParryWeapon(c), cat);
-  const enc = agilityTestPenalty(c);
   return [
-    ...(enc ? [{ label: 'Encombrement', value: enc, famille: 'jet' as const, ref: RULE_REF.encombrement }] : []),
     ...traumaDodgePenaltyParts(c, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat)),
     ...passiveTestModParts(c, 'agilite', cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
     ...activeCharTestModParts(c, 'agilite', { movement: true }),

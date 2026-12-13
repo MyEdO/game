@@ -117,6 +117,12 @@
     "ticket": "#6165"
   },
   {
+    "id": "5e/equipement",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Équipement, objets & encombrement",
+    "ticket": "#1825"
+  },
+  {
     "id": "5e/tests",
     "type": "raw.manifest",
     "label": "Atlas RAW — Tests & Success Levels (SL)",

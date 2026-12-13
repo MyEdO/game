@@ -33,7 +33,6 @@ import {
   isOutOfAction,
   type EtatTestCtx,
 } from './conditions';
-import { agilityTestPenalty } from './encumbrance';
 import { sansEsquive } from './jambes';
 import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
@@ -41,7 +40,7 @@ import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
 import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
-import { RULE_REF, type CodexTarget } from './ruleRefs';
+import type { CodexTarget } from './ruleRefs';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
@@ -91,8 +90,8 @@ export function effectiveSkillCharKey(
 
 /** Valeur de test d'un personnage pour une compétence ou une caractéristique. Mêmes modulations qu'en
  *  combat (le canon ne distingue pas) : Caractéristique EFFECTIVE (buffs magiques + pénalités de
- *  Traumatisme, LDB 18, via `effectiveChar`), pénalités d'États (LDB 16, `testStatePenalty`), pénalité
- *  d'Encombrement sur l'Agilité (LDB 61), port d'armure (LDB 63) et objet Laid sur la Sociabilité (LDB 60).
+ *  Traumatisme, LDB 18, et Encombrement, LDB 61, via `effectiveChar`), pénalités d'États (LDB 16, `testStatePenalty`),
+ *  port d'armure (LDB 63) et objet Laid sur la Sociabilité (LDB 60).
  *  `sense` (optionnel) : sens NARRATIVEMENT sollicité par CE Test de Perception (vue/ouïe — déterminé par
  *  l'appelant/la scène, cf. Talent Sens aiguisé `manual:true`) ; restreint les `skillMod` sense-scopés
  *  (Surdité, LDB 18 — `traumaSkillPenalty`). Absent, tout `skillMod` sense-scopé s'applique (`senseMatches`). */
@@ -111,7 +110,6 @@ export function testValue(
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
   const states = testStatePenalty(c, skill, { sense, disease, characteristic: ck }, cat);
-  const enc = ck === 'agilite' ? agilityTestPenalty(c) : 0; // charge : couche d'ÉTAT orthogonale (≠ passif d'élément)
   const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // séquelle permanente (fracture Langue l.300 ; Surdité l.363)
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
@@ -123,7 +121,7 @@ export function testValue(
   // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
   const fxChar = activeCharTestMod(c, ck, { movement: isMovementSkill(skill, cat) });
   const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
-  return base + (sk?.advances ?? 0) + states + enc + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
+  return base + (sk?.advances ?? 0) + states + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
 }
 
 /** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
@@ -182,10 +180,6 @@ export function testValueParts(
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const out: ModLine[] = [];
   out.push(...testStatePenaltyParts(c, skill, { sense, disease, characteristic: ck }, cat)); // LDB 16 l.13, l.105
-  // Encombrement (LDB 61 « Surchargé ») : ne pèse QUE sur un Test d'Agilité — aucune source d'entité à
-  // nommer (la charge est un état du sac, pas un élément), d'où la règle elle-même en renvoi Codex.
-  const enc = ck === 'agilite' ? agilityTestPenalty(c) : 0;
-  if (enc) out.push({ label: 'Encombrement', value: enc, famille: 'jet', ref: RULE_REF.encombrement });
   for (const m of traumaSkillPenaltyParts(c, skill, sense, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveSkillParts(c, skill, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));

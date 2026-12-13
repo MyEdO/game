@@ -12,6 +12,8 @@ import { testScenarios } from '../scenes/test-scenarios';
 import { mountUp } from './mount';
 import type { Pt } from './monde/path';
 import { gainCorruption } from './corruptionFlow';
+import { etapeDeMarcheForcee } from './restFlow';
+import { forcedMarchTest } from '../engine/travel';
 import { fleeTouche } from './pendings';
 import { planJump } from './monde/jumpMove';
 import { testValue } from '../engine/skills';
@@ -220,6 +222,14 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     const etape = g().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
     const { skill, difficulty } = testDeFiche('interruption-de-focalisation', 'maintenir');
     expect({ rollLabel: etape.rollLabel, difficulty: etape.difficulty }).toEqual({ rollLabel: refLabel('skills', skill), difficulty });
+  });
+
+  it('Marche forcée : l’étape de nuit et le jet sans halte portent le Test de `temps-de-voyage` (LDB 51 l.195)', () => {
+    const hero = heros();
+    const { skill, difficulty } = testDeFiche('temps-de-voyage', 'marche-forcee');
+    const etape = etapeDeMarcheForcee(hero, g().catalogue)!;
+    expect({ rollLabel: etape.rollLabel, difficulty: etape.difficulty }).toEqual({ rollLabel: refLabel('skills', skill), difficulty });
+    expect(forcedMarchTest(hero, makeRNG(3), g().catalogue)!.d).toMatchObject({ label: refLabel('skills', skill), difficulty });
   });
 
   it('Exposition d’un effet de scène : le Test de `influences-corruptrices` à la clé choisie, posé puis jeté', () => {

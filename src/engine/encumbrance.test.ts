@@ -1,33 +1,41 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { Characteristics, Combatant, ItemInstance } from './types';
-import { encumbrancePenalties, effectiveMovement, agilityTestPenalty } from './encumbrance';
+import { encumbrancePenalties, effectiveMovement } from './encumbrance';
+import { charModLines, effectiveChar, malusDAgiliteDEncombrement } from './characteristics';
+import { refDeRegle } from './reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 
 const source = { book: 'livre-de-base' };
-/** Les quatre paliers déclarés par la suite (LDB 61 l.35-40), aux valeurs du témoin ; l'État qui réduit le Mouvement de moitié. */
+/** Les quatre paliers déclarés par la suite (LDB 61 l.35-40), aux valeurs du témoin, le palier 2 à variante de cœur 5e
+ *  qui pose un plancher d'Agilité (CRB 085 l.42) ; l'État qui réduit le Mouvement de moitié. */
 const CAT = catalogueDeTest({
   'encumbranceTiers.json': [
-    { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, travelFatigue: 0, immobile: false, source },
-    { id: 'palier-1', type: 'encumbranceTiers', label: 'Palier 1', tier: 1, movePenalty: 1, moveFloor: 3, agilityPenalty: -15, travelFatigue: 4, immobile: false, source },
-    { id: 'palier-2', type: 'encumbranceTiers', label: 'Palier 2', tier: 2, movePenalty: 2, moveFloor: 2, agilityPenalty: -25, travelFatigue: 5, immobile: false, source },
-    { id: 'palier-3', type: 'encumbranceTiers', label: 'Palier 3', tier: 3, movePenalty: null, moveFloor: 0, agilityPenalty: 0, travelFatigue: 0, immobile: true, source },
+    { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, immobile: false, source },
+    { id: 'palier-1', type: 'encumbranceTiers', label: 'Palier 1', tier: 1, movePenalty: 1, moveFloor: 3, agilityPenalty: -15, agilityFloor: null, travelFatigue: 4, immobile: false, source },
+    {
+      id: 'palier-2', type: 'encumbranceTiers', label: 'Palier 2', tier: 2, movePenalty: 2, moveFloor: 2, agilityPenalty: -25, agilityFloor: null, travelFatigue: 5, immobile: false, source,
+      variants: [{ when: { coeur: '5e' }, tier: 2, movePenalty: 2, moveFloor: 2, agilityPenalty: -25, agilityFloor: 12, travelFatigue: 5, immobile: false }],
+    },
+    { id: 'palier-3', type: 'encumbranceTiers', label: 'Palier 3', tier: 3, movePenalty: null, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, immobile: true, source },
   ],
   'etats.json': [{ id: 'sonne', type: 'etats', label: 'Sonné', marqueCouleur: '#6a6a90', source, gating: { movement: 'half' } }],
 });
+const CAT_5E = composer(bibliothequeDe(CAT), { regles: livreDe(CAT).regles ?? {}, coeur: '5e' });
 
 // F=30,E=30 → BF+BE = 3+3 = 6 → capacité d'Encombrement = 6 (LDB 61 l.5).
 const chars = (F = 30, E = 30): Characteristics => ({
   'capacite-de-combat': 30, 'capacite-de-tir': 30, force: F, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,
 });
 
-function combatant(opts: { force?: number; endurance?: number; movement?: number; enc?: number }): Combatant {
+function combatant(opts: { force?: number; endurance?: number; movement?: number; enc?: number; agilite?: number }): Combatant {
   const enc = opts.enc ?? 0;
   const items: ItemInstance[] = enc > 0 ? [{ uid: 'x', label: 'charge', kind: 'misc', qualities: [], enc, equipped: false }] : [];
   return blessuresSurLeProfil({
     id: 'c', label: 'Test', kind: 'heros',
-    characteristics: chars(opts.force, opts.endurance),
+    characteristics: { ...chars(opts.force, opts.endurance), agilite: opts.agilite ?? 30 },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items, skills: [], talents: [], movement: opts.movement ?? 4,
@@ -96,10 +104,36 @@ describe('effectiveMovement', () => {
   });
 });
 
-describe('agilityTestPenalty', () => {
-  it('renvoie le modificateur signé selon le palier', () => {
-    expect(agilityTestPenalty(combatant({ enc: 0 }), CAT)).toBe(0);
-    expect(agilityTestPenalty(combatant({ enc: 8 }), CAT)).toBe(-15);
-    expect(agilityTestPenalty(combatant({ enc: 14 }), CAT)).toBe(-25);
+describe('Encombrement : malus de la Caractéristique Agilité (LDB 61 l.38-39 ; CRB 085 l.41-42, l.47)', () => {
+  const ligne = (c: Combatant, cat = CAT) => charModLines(c, 'agilite', cat).filter((l) => l.ref?.id === refDeRegle('encombrement').id);
+
+  it('cœur 4e : la Caractéristique porte le malus du palier, en ligne nommée par sa règle, sans plancher', () => {
+    expect(effectiveChar(combatant({ enc: 0 }), 'agilite', CAT)).toBe(30);
+    expect(effectiveChar(combatant({ enc: 8 }), 'agilite', CAT)).toBe(15);
+    expect(effectiveChar(combatant({ enc: 14 }), 'agilite', CAT)).toBe(5);
+    expect(effectiveChar(combatant({ enc: 14, agilite: 8 }), 'agilite', CAT)).toBe(-17);
+    expect(ligne(combatant({ enc: 14 }))).toMatchObject([{ value: -25, ref: refDeRegle('encombrement') }]);
+    expect(ligne(combatant({ enc: 0 }))).toEqual([]);
+  });
+
+  it('au palier 0, l’Agilité se lit nue sans que le catalogue déclare de paliers (`palierAtteint`)', () => {
+    const sansPaliers = catalogueDeTest({});
+    expect(effectiveChar(combatant({ enc: 3 }), 'agilite', sansPaliers)).toBe(30);
+    expect(charModLines(combatant({ enc: 3 }), 'agilite', sansPaliers)).toEqual([]);
+  });
+
+  it('cœur 5e : le plancher borne le malus sans relever une Agilité déjà en dessous', () => {
+    expect(effectiveChar(combatant({ enc: 14, agilite: 30 }), 'agilite', CAT_5E)).toBe(12);
+    expect(effectiveChar(combatant({ enc: 14, agilite: 50 }), 'agilite', CAT_5E)).toBe(25);
+    expect(effectiveChar(combatant({ enc: 14, agilite: 8 }), 'agilite', CAT_5E)).toBe(8);
+    expect(malusDAgiliteDEncombrement(combatant({ enc: 14, agilite: 30 }), CAT_5E)).toBe(-18);
+    expect(ligne(combatant({ enc: 14, agilite: 8 }), CAT_5E)).toEqual([]);
+  });
+
+  it('cœur 5e : le plancher se mesure sur l’Agilité sans le malus, contributions volatiles comprises', () => {
+    const c = combatant({ enc: 14, agilite: 30 });
+    c.activeEffects = [{ label: 'Effet de test', characteristic: 'agilite', bonus: -15, duration: { scale: 'rounds', left: 3 } }];
+    expect(effectiveChar(c, 'agilite', CAT_5E)).toBe(12);
+    expect(malusDAgiliteDEncombrement(c, CAT_5E)).toBe(-3);
   });
 });

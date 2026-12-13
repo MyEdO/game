@@ -63,10 +63,11 @@ import { refuserGeste } from './refusVisible';
 import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings';
 import { t } from '../i18n';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { fluxDerive, makeRNG } from '../engine/dice';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, offertASonEdition, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Scene } from './monde/scene';
 
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, ou voyager par la route `route` vers le lieu `vers` au mode
@@ -578,8 +579,8 @@ function tranchesAJuger(s: Jeu, id: IdDeCompagnie, debut: number, fin: number): 
  *  plus tard à `gameTime` (`tranchesAJuger`) se juge dans l'ordre, aux seuils du groupe (`travelFlow.ts`) : des heures qui
  *  atteignent la base (`baseHoursPerDay`) donnent à chaque membre qui marche, debout (`membresDebout`), la Fatigue d'Encombrement
  *  (`applyTravelFatigue`), écrite en faits d'État ; des heures qui la passent lui font passer le Test de marche forcée,
- *  étape `marche-forcee` jouée par la porte des jets (`openSequence`). Le trajet porte ensuite `tranchesJugees` au rang
- *  suivant la dernière jugée : idempotent. LDB 61 l.35-48 ; LDB 51 l.195 ; plan § 3.17 */
+ *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle. Le trajet porte ensuite `tranchesJugees` au rang
+ *  suivant la dernière jugée : idempotent. LDB 61 l.35-48 ; LDB 51 l.195 ; CRB 085 l.51 ; plan § 3.17 */
 function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   const s = get();
   const tranches = tranchesAJuger(s, id, s.tourDeCampagne!.debut, Math.min(finDuTour(s), s.gameTime));
@@ -593,9 +594,9 @@ function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
       set(touchActors(get()));
       if (fatigue.length) get().ecrireAuJournal(fatigue);
     }
-    if (heures <= base + 1e-9) continue;
+    if (heures <= base + 1e-9 || !offertASonEdition(entreeDe('regles', 'temps-de-voyage', catalogue)!, coeurDeLaPartie(catalogue), catalogue)) continue;
     const etapes = membres.flatMap((h) => etapeDeMarcheForcee(h, catalogue) ?? []);
-    openSequence(get, set, { title: t('step.marcheForcee'), purpose: 'test', steps: nightBands(etapes) });
+    openSequence(get, set, { title: testDeRegle('temps-de-voyage', 'marche-forcee', catalogue).label, purpose: 'test', steps: nightBands(etapes) });
   }
   const tranchesJugees = tranches[tranches.length - 1].rang + 1;
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { ...tour.trajets[id]!, tranchesJugees } } }));

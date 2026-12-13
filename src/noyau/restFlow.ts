@@ -67,6 +67,7 @@ import {
 } from '../engine/exposure';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { applyForcedMarch } from '../engine/travel';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
 import { nightBands, bandeDeNuit, type NightRowApplier, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
@@ -493,11 +494,12 @@ const poserLExtenue = (porteur: Combatant, cat: Catalogue): Applique =>
 /** Un Échec pose un État Exténué au porteur de la rangée. LDB 09 l.554 */
 const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLExtenue(hero, get().catalogue) }));
 
-/** Le Test de marche forcée du marcheur `h`, étape de nuit. LDB 51 l.195 */
-export const etapeDeMarcheForcee = (h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined =>
-  monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: t('step.marcheForcee'), icon: 'voyage/a-pied',
-    rollLabel: SKILL_RESISTANCE(cat), difficulty: 'intermediaire', stake: stakeRef('nuit', 'marche-forcee', undefined, cat),
-    ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } } }, cat);
+/** Le Test de marche forcée du marcheur `h` (`testDeRegle`), étape de nuit. LDB 51 l.195 */
+export function etapeDeMarcheForcee(h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined {
+  const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
+  return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',
+    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill } } }, cat);
+}
 
 /** CRB 038 l.31, CRB 039 l.173-175. Les avances sans repos peuvent franchir plusieurs
  *  minuits. Recalculer le jet du lendemain après l'issue validée du jour, y compris
@@ -1407,8 +1409,8 @@ export const TABLES = {
         }),
       };
     }),
-    'marche-forcee': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { applique: [ligneDeTexte(applyForcedMarch(hero, row.result!.success).line)] }; // LDB 51 l.195 : échec → +Exténué
+    'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => {
+      return { applique: [ligneDeTexte(applyForcedMarch(hero, row.result!.success, get().catalogue).line)] }; // LDB 51 l.195
     }),
     faim: bandeDeNuit((get, _set, _band, row, hero) => {
       const cat = get().catalogue;

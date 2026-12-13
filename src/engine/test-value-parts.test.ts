@@ -87,7 +87,7 @@ function withArmureLourde(): Combatant {
 }
 
 function withEncombrement(): Combatant {
-  // Charge > limite (LDB 61 « Surchargé ») : −10 en Agilité — ne pèse QUE sur un Test d'Agilité.
+  // Charge entre la limite et son double : LDB 61 l.38
   return hero({
     skills: [{ id: 'athletisme', advances: 15 }] as SkillInstance[],
     characteristics: { sociabilite: 40, agilite: 40, force: 20, endurance: 20 } as Combatant['characteristics'],

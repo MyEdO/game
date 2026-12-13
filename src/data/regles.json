@@ -21,7 +21,41 @@
       "book": "livre-de-base",
       "page": 293,
       "note": "LDB 61 « Surchargé »"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "085",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "overburdened",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "b4b2075c9a4fd2bb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 299,
+          "note": "CRB 085 l.34-43"
+        },
+        "rangees": [
+          {
+            "id": "resister-a-l-extenue",
+            "label": "Surchargé",
+            "sens": "desavantage",
+            "famille": "circonstance"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "soutien",
@@ -3479,7 +3513,24 @@
       "book": "livre-de-base",
       "page": 262,
       "note": "LDB 51 l.193-197"
-    }
+    },
+    "tests": [
+      {
+        "id": "marche-forcee",
+        "label": "Marche forcée",
+        "source": {
+          "book": "livre-de-base",
+          "page": 262,
+          "note": "LDB 51 l.195"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "peripeties-de-voyage",

@@ -147,6 +147,7 @@ export const RANGEES_DE_REGLE = {
   avantage: ['par-point'],
   soutien: ['aide'],
   desengagement: ['en-surnombre'],
+  encombrement: ['resister-a-l-extenue'],
   'allure-forcee-attelage': ['par-km'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
 } as const satisfies Partial<Record<RuleId & IdsParEspace['regles.json'], readonly string[]>>;
@@ -174,6 +175,7 @@ export const TESTS_DE_REGLE = {
   'interruption-de-focalisation': ['maintenir'],
   'influences-corruptrices': ['physique', 'spirituelle'],
   corrompu: ['contenir'],
+  'temps-de-voyage': ['marche-forcee'],
 } as const satisfies Partial<Record<IdsParEspace['regles.json'], readonly string[]>>;
 
 export type RegleATest = keyof typeof TESTS_DE_REGLE;
@@ -197,7 +199,6 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'commandant-d-equipe': { category: 'talents', id: 'commandant-d-equipe' },
   battement: { category: 'talents', id: 'battement' },
   'faim-et-soif': { category: 'regles', id: 'faim-et-soif' },
-  encombrement: { category: 'regles', id: 'encombrement' },
   'combiner-les-difficultes': { category: 'regles', id: 'combiner-les-difficultes' },
   'navigation-derive': { category: 'regles', id: 'navigation-derive' },
   'navigation-greement': { category: 'regles', id: 'navigation-greement' },

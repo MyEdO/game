@@ -1402,12 +1402,13 @@ const CODEX_SPECS = {
     },
   },
   encumbranceTiers: {
-    label: 'codex.fiche.surchargePaliersDEncombrement', group: 'tables', sourceRef: 'LDB 61',
+    label: 'codex.fiche.surchargePaliersDEncombrement', group: 'tables', sourceRef: 'LDB 61, CRB 085',
     build: (_bibliotheque, cat) => collectionDuCatalogue('encumbranceTiers', cat).map((t) => ({
       id: t.id, label: t.label,
       meta: facts(
-        fact(tr('codex.fiche.penaliteDeMouvement'), t.immobile ? tr('codex.fiche.immobilise') : (t.movePenalty ? tr('codex.fiche.plancher2', { movePenalty: t.movePenalty, moveFloor: t.moveFloor }) : tr('codex.fiche.aucune'))),
-        fact(tr('codex.fiche.penaliteDAgilite'), t.agilityPenalty ? String(t.agilityPenalty) : null),
+        fact(tr('codex.fiche.penaliteDeMouvement'), t.immobile ? tr('codex.fiche.immobilise') : (t.movePenalty ? tr('codex.fiche.plancher2', { malus: t.movePenalty, plancher: t.moveFloor }) : tr('codex.fiche.aucune'))),
+        fact(tr('codex.fiche.penaliteDAgilite'), !t.agilityPenalty ? null
+          : t.agilityFloor == null ? String(t.agilityPenalty) : tr('codex.fiche.plancher2', { malus: -t.agilityPenalty, plancher: t.agilityFloor })),
         fact(tr('codex.fiche.fatigueDeVoyageEtatsExtenue'), t.travelFatigue || null),
       ),
       source: src(t.source, cat),

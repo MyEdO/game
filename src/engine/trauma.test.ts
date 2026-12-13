@@ -37,7 +37,7 @@ const passifsDuTorse = [demiMouvement, { op: 'charMod', characteristic: 'force',
 const chargeNeutre = catalogueDeTest({
   'encumbranceTiers.json': [{
     id: 'charge-neutre-du-test', type: 'encumbranceTiers', label: 'Charge neutre', source,
-    tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, travelFatigue: 0, immobile: false,
+    tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, immobile: false,
   }],
 });
 const membreLimite = idDeFixtureSousCatalogue('trauma', 'membre-limite-du-temoin', undefined, chargeNeutre);

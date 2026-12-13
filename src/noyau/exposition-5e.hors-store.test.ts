@@ -11,7 +11,7 @@ import { applyExposureFailure, drDExposition, exposureFailureRank, fixerLEcheanc
 import { applyHealWounds } from '../engine/healing';
 import { avantageDuTest } from '../engine/reverseToken';
 import { getTestPolicy } from '../engine/testPolicy';
-import { cibleDuTest } from '../engine/tests';
+import { cibleDuTest, cibleMesuree } from '../engine/tests';
 import type { CharKey, Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
@@ -189,5 +189,38 @@ describe('Exposition et privations au cœur 5e', () => {
     expect(draineCascade(get, 10, () => 99)).not.toContain('exposition-delestage');
     expect(exposureFailureRank(porteur(), 'chaleur')).toBe(3);
     expect(porteur().items).toHaveLength(1);
+  });
+});
+
+/** La règle « encombrement » de la suite : sans rangée au cœur 4e, sa variante 5e pose la source de Désavantage. */
+const REGLE_D_ENCOMBREMENT = {
+  id: 'encombrement', type: 'regles', label: 'Surcharge de test', desc: 'Règle de test.', source: { book: 'livre-de-base', page: 293 },
+  variants: [{
+    when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 299 },
+    rangees: [{ id: 'resister-a-l-extenue', label: 'Surcharge de test', sens: 'desavantage', famille: 'circonstance' }],
+  }],
+} satisfies NonNullable<LivreDeTest['regles.json']>[number];
+
+describe('Exposition à la chaleur d’un porteur Surchargé (CRB 085 l.34 ; CRB 037 l.59)', () => {
+  const livre = { ...documents, 'regles.json': [...documents['regles.json'].filter((r) => r.id !== 'encombrement'), REGLE_D_ENCOMBREMENT] } satisfies LivreDeTest;
+  const sous = (coeur: '4e' | '5e') => composer(livre, { coeur, regles: {} });
+  const surcharge = (): Combatant => {
+    const h = heros();
+    h.items = [{ uid: 'lest', label: 'Lest de test', kind: 'misc', enc: 40, qualities: [], equipped: false }];
+    return h;
+  };
+  const sources = (h: Combatant, volet: 'froid' | 'chaleur', coeur: '4e' | '5e') => exposureWaveBand([h], {
+    route: 'exposition-nocturne', volet, difficulte: 'intermediaire', vagues: 1, etape: null,
+    stake: stakeRef('nuit', 'exposition-nocturne', undefined, sous(coeur)),
+  }, sous(coeur)).bande[0].participants!.flatMap((p) => cibleMesuree(p).sources ?? []);
+
+  it('cœur 5e : le Test de chaleur du Surchargé porte le Désavantage de sa règle ; ni le froid, ni le porteur léger', () => {
+    expect(sources(surcharge(), 'chaleur', '5e')).toMatchObject([{ sens: 'desavantage', cause: 'regles/encombrement/resister-a-l-extenue' }]);
+    expect(sources(surcharge(), 'froid', '5e')).toEqual([]);
+    expect(sources(heros(), 'chaleur', '5e')).toEqual([]);
+  });
+
+  it('cœur 4e : le Test de chaleur du Surchargé ne porte aucune source', () => {
+    expect(sources(surcharge(), 'chaleur', '4e')).toEqual([]);
   });
 });
