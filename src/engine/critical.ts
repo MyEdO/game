@@ -165,6 +165,8 @@ export function aaCriticalOffset(overkill: number): number {
 interface RegimeCritique {
   /** Modificateur appliqué au jet NATUREL du tableau avant le lookup (le plancher 01 est au socle). */
   severite(target: Combatant, overkill: number, cat: Catalogue): number;
+  /** Une perte de Blessures hors d'un coup ouvre ses Blessures critiques (`OpsCtx.onPerteHorsCoup`). CRB 038 l.9 */
+  perteHorsCoup: boolean;
 }
 
 /**
@@ -172,13 +174,13 @@ interface RegimeCritique {
  * sur les jeux : la séquence de résolution, le lookup, la lecture des id subis et l'exposition Codex sont pilotés par la
  * DONNÉE (les documents-tables de `criticals.json`).
  */
-const severiteParBlessure: RegimeCritique = { severite: (_target, overkill) => aaCriticalOffset(overkill) };
+const severiteParBlessure = (_target: Combatant, overkill: number): number => aaCriticalOffset(overkill);
 
 /** Rattache chaque jeu de tables au calcul de sévérité de ses rangées. */
 export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>> = {
-  ldb: { severite: severiteLdb },
-  aa: severiteParBlessure,
-  crb: severiteParBlessure,
+  ldb: { severite: severiteLdb, perteHorsCoup: false },
+  aa: { severite: severiteParBlessure, perteHorsCoup: false },
+  crb: { severite: severiteParBlessure, perteHorsCoup: true },
 };
 
 /** LDB 41 l.170 ; AA 06 l.556 */
@@ -206,6 +208,8 @@ export interface CoupACompter {
   touche: boolean;
   relance: boolean;
   blessures: number;
+  /** La perte qui mène à 0 Blessure ouvre le Critique (`atteintZero`), et non la seule perte au-delà. CRB 042 l.41 */
+  critiqueAZero?: boolean;
 }
 declare const marqueDuCompte: unique symbol;
 /** `relance` : LDB 17 l.68 ; LDB 18 l.53 ; AA 07 l.32. `blessures` : LDB 13 l.159. Marque anti-littéral :
@@ -300,6 +304,9 @@ function depasse(jeu: JeuDeCritique, lost: number, current: number): boolean {
   return jeu === 'aa' ? lost >= current : lost > current;
 }
 
+/** La perte mène-t-elle à 0 Blessure ? CRB 038 l.96-98 ; CRB 042 l.41 */
+const atteintZero = (lost: number, current: number): boolean => lost > 0 && lost >= current;
+
 /** Le compte, marqué : seul constructeur de `CompteDesCritiques`. */
 function compteNe(critiques: readonly CritiqueDuCoup[], mortSubite: boolean, relance: boolean, blessures: number): CompteDesCritiques {
   // eslint-disable-next-line murs/marques -- #5509 : l'unique cast de la marque de compte — `compteNe` en est le seul constructeur.
@@ -320,7 +327,7 @@ export function critiquesDuCoup(
   const R = regimeDePorteur(c, cat);
   const jeu = jeuForce ?? jeuDeCritique(false, cat);
   if (usesSuddenDeath(c, cat)) {
-    const seuilAtteint = jeu === 'crb' ? lost > 0 && lost >= current : depasse(jeu, lost, current);
+    const seuilAtteint = jeu === 'crb' ? atteintZero(lost, current) : depasse(jeu, lost, current);
     return compteNe([], R.depassement && jeu !== 'aa' && seuilAtteint, false, lost);
   }
   const overkill = Math.max(0, lost - current);
@@ -328,7 +335,7 @@ export function critiquesDuCoup(
   const cc = coup.coupCritique !== null && R.coupCritiqueCompte(lost, current);
   if (cc) critiques.push({ origine: 'coup-critique', overkill: R.coupCritiqueNu(jeu) ? 0 : overkill });
   else if (coup.touche && R.aZeroToutCoup && current <= 0) critiques.push({ origine: 'a-zero', overkill });
-  if (R.depassement && depasse(jeu, lost, current)) critiques.push({ origine: R.passageAZeroEstCoupCritique(jeu) ? 'coup-critique' : 'depassement', overkill });
+  if (R.depassement && (coup.critiqueAZero ? atteintZero(lost, current) : depasse(jeu, lost, current))) critiques.push({ origine: R.passageAZeroEstCoupCritique(jeu) ? 'coup-critique' : 'depassement', overkill });
   // CRB 038 l.45+51+53 ; #6164 c.7652331641
   if (jeu === 'crb' && R.plafond(jeu) === 2) critiques.reverse();
   return compteNe(critiques.slice(0, R.plafond(jeu)), false, coup.relance, lost);

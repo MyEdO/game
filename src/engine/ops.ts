@@ -88,6 +88,7 @@ import {
   type DureeDuFait,
   type FaitAvecLigne,
   type FaitDeDureeDeMaladie,
+  type MitigationDesBlessures,
   type ObjetTenu,
   type OpAppliquee,
   sourceDuLot,
@@ -691,6 +692,16 @@ export interface PassiveMod {
   sourceId?: string;
 }
 
+/** La perte de Blessures de l'op `wounds` remise au crochet `OpsCtx.onPerteHorsCoup` : ses Blessures, déjà réduites, la
+ *  Localisation de ses Critiques (`OpsCtx.location`, sinon le Corps), son auteur et sa mitigation. CRB 038 l.9 ; CRB 042 l.41 */
+export interface PerteHorsCoup {
+  blessures: number;
+  lieu: HitLocation;
+  auteur: string | null;
+  mitigation: MitigationDesBlessures;
+  critiqueAZero?: boolean;
+}
+
 export interface OpsCtx {
   rng: RNG;
   /** Le catalogue de la partie (#5069), lu par `catalogueDu`. */
@@ -831,6 +842,8 @@ export interface OpsCtx {
   matiereAdverse?: MatiereDArmure;
   /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`, `onAttacked`) — lue par la Condition Flow `armeAdverse`. */
   contactDuCorps?: boolean;
+  /** Groupe de l'arme du coup (`onHitTaken`, `onAttacked`, `onCrit`) — lu par la Condition Flow `armeDuGroupe`. */
+  groupeAdverse?: string;
   /** Main de l'arme qui touche le porteur (`onHitTaken`, `onAttacked`) — lue par `wounds { apFrom: 'membreAttaquant' }`. LRCC 23 l.245 */
   mainAdverse?: Main;
   /** CAUSE de l'effarouchement courant ('noise'/'magic', LDB 85 l.197) — lue par la Condition Flow
@@ -862,6 +875,10 @@ export interface OpsCtx {
   /** Gain de Corruption de `cible` AVEC seuil → mutation (`noyau/corruptionFlow.crochetsDeCorruption`) ;
    *  sans hook, l'op `corruption` incrémente simplement le compteur. */
   onCorruption?: (cible: Combatant, n: number, align?: ChaosAlign) => Applique;
+  /** Perte de Blessures de l'op `wounds` hors d'un coup (`noyau/combatFlow.crochetDePerteHorsCoup`), suivie de ses Blessures
+   *  critiques sous un régime de Critiques qui la compte ; rend les Blessures perdues. Sans crochet (moteur pur), la perte
+   *  seule. CRB 038 l.9 */
+  onPerteHorsCoup?: (cible: Combatant, perte: PerteHorsCoup, sortie: Applique) => number;
   /** GAIN d'Avantage de l'op `gainAdvantage`, fourni par le noyau (`noyau/combat/advantagePool.ts`
    *  `campGain` : seul point de gain en combat, AA 11 l.11-13, LDB 10 l.364). Absent : `engine/elan.gagnerLElan`. */
   onGainAdvantage?: (c: Combatant, n: number) => void;
@@ -1065,16 +1082,16 @@ export const OPS_CTX_GELES = [
   'sourceSpell', 'sourceSpellId', 'conjureForm', 'label', 'source', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'sl', 'drDIncantation', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
-  'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
+  'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
   'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
 /** REBÂTIS à la reprise par un chemin NOMMÉ (`noyau/combatEffects.ctxRepris`) : le rng, la fabrique d'ids et le catalogue de la partie,
- *  le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), d'Avantage
+ *  le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'des'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'des'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -1400,7 +1417,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ? { pa: o.ignoreAP === false ? 'touches' as const : 'ignores' as const, be: o.ignoreTB === false ? 'deduit' as const : 'ignore' as const }
           : 'sans' as const;
         ctx.blessuresRecues = n;
-        ctx.woundsDealt = loseWounds(target, n, auteur, sortie, mitigation, cat);
+        ctx.woundsDealt = ctx.onPerteHorsCoup
+          ? ctx.onPerteHorsCoup(target, { blessures: n, lieu: ctx.location ?? 'corps', auteur, mitigation, critiqueAZero: o.critiqueAZero }, sortie)
+          : loseWounds(target, n, auteur, sortie, mitigation, cat);
         break;
       }
       case 'heal': {

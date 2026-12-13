@@ -14,6 +14,7 @@ import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { getTestPolicy } from '../engine/testPolicy';
 import { type Combatant, type Weapon, type HitLocation, type EffectSource, type Main } from '../engine/types';
@@ -76,6 +77,7 @@ import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView } from '../engine/actorView';
 import { crochetsDeCorruption } from './corruptionFlow';
+import { crochetDePerteHorsCoup } from './combatFlow';
 import { applyTriggeredTestBranch, brancheDuWalkerDeCombat, entreeDuTestDeclenche, routeTriggeredTest, runCombatFlow } from './combat/triggeredTest';
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
@@ -292,6 +294,8 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   matiereAdverse?: MatiereDArmure;
   contactDuCorps?: boolean;
   mainAdverse?: Main;
+  /** Groupe de l'arme du coup (`groupeDeLArme`), aussi à `onCrit` — alimente la Condition `armeDuGroupe`. CRB 086 l.232-234 */
+  groupeAdverse?: string;
   /** CAUSE de l'effarouchement courant ('noise'/'magic', LDB 85 l.197) — alimente la Condition Flow
    *  `startleCause` (exemption Dressé : Guerre ignore les bruits, Magie ignore la magie). Posé par les
    *  émetteurs `onStartled` (arme à feu/Explosion → 'noise' ; incantation → 'magic'). */
@@ -342,10 +346,10 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
    *  du flag `feedOpposingPool` l'appelle). Absent ailleurs → clause inerte (cf. `engine/ops.ts`). */
   onOpposingAdvantage?: (n: number) => EntreeDuJournal[] }
 
-/** Les faits à plat de l'arme qui touche ou attaque, pour le contexte d'`onHitTaken` et d'`onAttacked` du visé. LRCC 23 l.245 ;
- *  LDB 48 l.134 ; LDB 62 l.28 */
-export function faitsDeLArmeAdverse(weapon: Weapon): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'attackKind' | 'attackType'> {
-  return { matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, attackKind: weapon.attackKind, attackType: weapon.type };
+/** Les faits à plat de l'arme qui touche ou attaque, pour le contexte d'`onHitTaken` et d'`onAttacked` du visé et d'`onCrit` de
+ *  l'auteur. LRCC 23 l.245 ; LDB 48 l.134 ; LDB 62 l.28 ; CRB 086 l.232-234 */
+export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'groupeAdverse' | 'attackKind' | 'attackType'> {
+  return { matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, groupeAdverse: groupeDeLArme(weapon, cat), attackKind: weapon.attackKind, attackType: weapon.type };
 }
 
 /** Flow INTERACTIF (`flowHasTest`) atteint SANS `set` (la voie cadence-aware `routeTriggeredTest` en exige un) : un `test` TOP-LEVEL se joue
@@ -579,10 +583,10 @@ export function applyTriggeredEffects(
       const battle = get().battle;
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
-      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, mainAdverse: ctx.mainAdverse, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
-        ...(ctx.set ? crochetsDeCorruption(get, ctx.set) : {}),
+        ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetDePerteHorsCoup(get, ctx.set) } : {}),
         // Tampon de ré-entrance : un sous-Test (FM de palier 2 des Crampes) routé en cascade ne ré-émettra
         // pas `onOwnTestFailed` (son étape porte `meta.noOwnTestFailed`, cf. resolveFlowTest/commitStep).
         ...(trigger === 'onOwnTestFailed' ? { noReentryOwnTestFailed: true } : {}) };

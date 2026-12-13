@@ -7,18 +7,20 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { sourceDuCoeur } from '../../data/catalogueAvec.testkit';
-import { composer, type Catalogue, type Composition } from '../../data/schemas/catalogue/catalogue';
+import { composer, entreeDe, type Catalogue, type Composition } from '../../data/schemas/catalogue/catalogue';
 import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/etats';
 import { tableTotale } from '../../lib/tableTotale';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {
-  canTakeAction, cannotDefend, conditionGating, desavantageDesEtats, drDesEtats, hasCondition, poserEtatAAuteur,
+  canTakeAction, cannotDefend, conditionGating, desavantageDesEtats, drDesEtats, hasCondition, hasSurgeryLockedCondition, poserEtatAAuteur,
   removeCondition, stacks, testStatePenalty,
 } from '../../engine/conditions';
 import { applyOps, incomingAttackLines } from '../../engine/ops';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyHealWounds, pionsRetiresParSoins, retraitParSoins } from '../../engine/healing';
-import { rollMeleeAttacker, tueDOffice } from '../../engine/combat';
+import { rollMeleeAttacker, tueDOffice, type AttackResult } from '../../engine/combat';
+import { cibleBrute, evaluateTest } from '../../engine/tests';
+import { critiquesDuCoup } from '../../engine/critical';
 import { makeRNG } from '../../engine/dice';
 import { elanDe } from '../../engine/elan';
 import { elanFixe } from '../../engine/elan.testkit';
@@ -26,7 +28,10 @@ import type { Coeur } from '../../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { TIME_COST } from '../../engine/timeCost';
-import { fireConditionEffects, sourcesDEtats } from '../triggeredEffects';
+import { emptyScene } from '../monde/scene';
+import { FLOWS } from '../rollFlowSpecs';
+import type { FermetureDuJet } from '../rollFlowFactory';
+import { applyTriggeredEffects, faitsDeLArmeAdverse, fireConditionEffects, sourcesDEtats } from '../triggeredEffects';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 const VARIANTE_VIDE = tableTotale(CHAMPS_D_ETAT.filter((k) => !ENVELOPPE.includes(k)), () => null);
@@ -35,6 +40,8 @@ const retrait = (id: string, perSL?: object) => ops({ op: 'removeCondition', id:
 const testDe = (skill: string, reussite: object, over: object = {}) =>
   ({ kind: 'test', test: { skill: { id: skill }, difficulty: 'intermediaire', label: skill, ...over }, reussite, echec: { kind: 'sequence', etapes: [] } });
 const APRES_LE_PREMIER = { every: 1, amount: 1, apresLePremier: true };
+/** La perte de fin de Round d'Empoisonné : un pion, une Blessure, sans BE ni PA. CRB 042 l.101 */
+const PERTE_DU_POISON = { trigger: 'onRoundEnd', on: 'soi', flow: ops({ op: 'wounds', amount: { stacks: 'self' }, ignoreTB: true, ignoreAP: true }) };
 /** #6156 : hors combat, un pion retiré par Round écoulé, sans Test. */
 const HORS_COMBAT_SANS_TEST = { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: { kind: 'roundDeCombat' } }, alors: retrait('sonne') } };
 
@@ -104,17 +111,17 @@ const ETATS = [
   }),
   etat('empoisonne', {
     perStack: true, bloqueLeSoinAZero: true, aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }],
-    retireParSoins: { libelle: 'Traiter', difficulty: 'intermediaire' },
+    retireParSoins: { libelle: 'Traiter', difficulty: 'intermediaire' }, effects: [PERTE_DU_POISON],
   }, {
     passive: [{ op: 'testMod', amount: -1, unite: 'dr' }], condition: true, perStack: true, bloqueLeSoinAZero: true,
     aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }],
-    retireParSoins: { libelle: 'Traiter', difficulty: 'intermediaire', perSL: APRES_LE_PREMIER },
+    retireParSoins: { libelle: 'Traiter', difficulty: 'intermediaire', perSL: APRES_LE_PREMIER }, effects: [PERTE_DU_POISON],
   }),
   etat('en-flammes', {
     perStack: true, effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: ops({ op: 'wounds', amount: { sum: [{ dice: { n: 1, sides: 10 } }, { stacks: 'self' }, -1] }, ignoreTB: false, ignoreAP: false, apFrom: 'least', min: 1 }) }],
   }, {
     condition: true, perStack: true,
-    effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: ops({ op: 'wounds', amount: { sum: [{ dice: { n: 1, sides: 10 } }, { stacks: 'self' }, -1] }, ignoreTB: false, ignoreAP: false, apFrom: 'least' }) }],
+    effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: ops({ op: 'wounds', amount: { sum: [{ dice: { n: 1, sides: 10 } }, { stacks: 'self' }, -1] }, ignoreTB: false, ignoreAP: false, apFrom: 'least', critiqueAZero: true }) }],
   }),
   etat('munition-logee', { blessureRetenueParPion: true }, { blessureRetenueParPion: true }),
   etat('salissure', { passive: [{ op: 'testMod', amount: -1, characteristic: 'sociabilite', unite: 'desavantage' }], condition: true, nonCumulable: true }),
@@ -274,6 +281,73 @@ describe('wounds sans min : aucun plancher d’une Blessure au 5e (CRB 042 l.41 
   });
 });
 
+describe('la Blessure critique d’une perte hors coup (CRB 038 l.9 ; CRB 042 l.41, l.101 ; lectures A10, A19)', () => {
+  const FIXES = new Set(ETATS.map((e) => e.id));
+  /** Les États que posent les tables de Critiques jouées, les États de fixture en premier. */
+  const avecLesCritiques = (coeur: Coeur): Catalogue => composer({
+    ...BIBLIOTHEQUE, 'regles.json': REGLES,
+    'etats.json': [...(BIBLIOTHEQUE['etats.json'] as { id: string }[]).filter((e) => !FIXES.has(e.id)), ...ETATS],
+  }, { regles: {}, coeur });
+  /** Les Blessures critiques que reçoit, en un Round écoulé hors combat, un porteur à `blessures` Blessures sous `etat`. */
+  const critiquesApresUnRound = (coeur: Coeur, etat: string, blessures: number): number => {
+    const cat = avecLesCritiques(coeur);
+    const banc = ouvrirLeBanc({ catalogue: cat });
+    banc.setState({ party: [porteur(cat, [[etat, 1]], { wounds: blessuresDeBase(30, blessures) })], battle: null });
+    banc.getState().avancerLeTemps(1);
+    return banc.getState().party.find((h) => h.id === 'porteur')!.criticalWounds ?? 0;
+  };
+  it('au 5e, la perte d’Empoisonné à 0 Blessure ouvre une Blessure critique ; celle qui mène à 0 n’en ouvre pas', () => {
+    expect([critiquesApresUnRound('5e', 'empoisonne', 0), critiquesApresUnRound('5e', 'empoisonne', 1)]).toEqual([1, 0]);
+  });
+  it('témoin 4e : la perte d’Empoisonné à 0 Blessure n’ouvre aucune Blessure critique (LDB 16 l.72)', () => {
+    expect(critiquesApresUnRound('4e', 'empoisonne', 0)).toBe(0);
+  });
+  it('critiqueAZero : la perte qui mène à 0 Blessure ouvre la Blessure critique, et non la seule perte au-delà', () => {
+    const compte = (critiqueAZero: boolean, current: number, blessures: number) => critiquesDuCoup(porteur(CRB, []), {
+      coupCritique: null, prise: true, touche: false, relance: false, current, blessures, critiqueAZero,
+    }, 'crb', CRB).critiques.length;
+    expect([compte(true, 3, 3), compte(false, 3, 3), compte(true, 3, 2), compte(true, 0, 1)]).toEqual([1, 0, 0, 1]);
+  });
+});
+
+describe('la munition logée selon l’arme du coup (CRB 086 l.232-234 ; lecture A54)', () => {
+  const pose = (extra: object = {}) => ops({ op: 'condition', id: { id: 'munition-logee' }, ...extra });
+  const AU_CRITIQUE = { trigger: 'onCrit', on: 'victime', attackType: 'distance', coupCritique: true };
+  const EMPALEUSE = {
+    id: 'empaleuse', type: 'qualities', label: 'Empaleuse', polarite: 'atout', subType: 'arme', desc: 'fixture', source: sourceDuCoeur('4e'),
+    effects: [{ ...AU_CRITIQUE, flow: pose() }],
+    variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), effects: [{ ...AU_CRITIQUE, flow: {
+      kind: 'si', condition: { kind: 'not', of: { kind: 'armeDuGroupe', marqueur: 'lancee' } },
+      alors: { kind: 'si', condition: { kind: 'armeDuGroupe', marqueur: 'poudre' }, alors: pose({ pionDistinct: true, unlockBy: 'surgery' }), sinon: pose() },
+    } }] }],
+  };
+  const groupe = (id: string, marqueur: object = {}) => ({ id, type: 'weaponGroups', label: id, source: sourceDuCoeur('4e'), kind: 'weapon', combat: 'distance', ...marqueur });
+  const GROUPES = [groupe('tir-de-fixture'), groupe('feu-de-fixture', { poudre: true }), groupe('jet-de-fixture', { lancee: true })];
+  const remplace = (doc: string, fixes: { id: string }[]) => [...(BIBLIOTHEQUE[doc as 'regles.json'] as { id: string }[]).filter((e) => !fixes.some((f) => f.id === e.id)), ...fixes];
+  const avecLArme = (coeur: Coeur): Catalogue => composer({
+    ...BIBLIOTHEQUE, 'etats.json': ETATS, 'regles.json': REGLES, 'qualities.json': remplace('qualities.json', [EMPALEUSE]), 'weaponGroups.json': remplace('weaponGroups.json', GROUPES),
+  }, { regles: {}, coeur });
+  /** Ce que loge un Coup Critique à distance de l'arme du Groupe `groupe`, Empaleuse : pions, et verrou de chirurgie. */
+  const loge = (coeur: Coeur, groupeDeLArme: string): [number, boolean] => {
+    const cat = avecLArme(coeur);
+    const banc = ouvrirLeBanc({ catalogue: cat });
+    const tireur = combattantDeTest({ id: 'tireur', kind: 'heros' });
+    const cible = porteur(cat, []);
+    banc.setState({ party: [tireur, cible], battle: null });
+    const arme = { label: 'Arme', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [{ id: 'empaleuse' }], subType: groupeDeLArme } as unknown as Weapon;
+    applyTriggeredEffects(banc.getState, tireur, entreeDe('qualities', 'empaleuse', cat)!.effects ?? [], 'onCrit', {
+      victim: cible, ...faitsDeLArmeAdverse(arme, cat), origine: 'coup-critique', rng: makeRNG(1),
+    });
+    return [stacks(cible, 'munition-logee', cat), hasSurgeryLockedCondition(cible)];
+  };
+  it('au 5e, la flèche loge un pion, la balle un pion que seul un chirurgien retire, l’arme de jet rien', () => {
+    expect([loge('5e', 'tir-de-fixture'), loge('5e', 'feu-de-fixture'), loge('5e', 'jet-de-fixture')]).toEqual([[1, false], [1, true], [0, false]]);
+  });
+  it('témoin 4e : la flèche loge un pion (LDB 62 l.250)', () => {
+    expect(loge('4e', 'tir-de-fixture')).toEqual([1, false]);
+  });
+});
+
 describe('testMod en Désavantage sur une Caractéristique (CRB 042 l.47)', () => {
   it('pèse sur une Compétence de Sociabilité, pas sur une autre', () => {
     const c = porteur(CRB, [['salissure', 1]]);
@@ -329,6 +403,31 @@ describe('la cible sans défense (CRB 036 l.183-187)', () => {
   it('témoin 4e : réussite forcée en Critique sur le dé tiré (LDB 16 l.113)', () => {
     const r = frappe(LDB);
     expect([r.success, r.isDouble]).toEqual([true, true]);
+  });
+  /** Contre une cible sans défense, sans l'option « Dés fixés » : la fermeture du dé posé que lit l'hôte, le dé de l'attaque,
+   *  puis l'issue de l'attaque quand le joueur pose 21 (réussite sans double, hors du meilleur dé). */
+  const poseLeDe = (cat: Catalogue): [FermetureDuJet | null, number, AttackResult] => {
+    const banc = ouvrirLeBanc({ catalogue: cat, desFixes: false, cadence: 'manuel' });
+    const a = combattantDeTest({ id: 'a', kind: 'heros', pos: { x: 1, y: 1 }, weapons: [epee], characteristics: { 'capacite-de-combat': 40 } });
+    const c = porteur(cat, [['inconscient', 1]], { id: 'c', kind: 'ennemi', pos: { x: 2, y: 1 }, weapons: [epee] });
+    banc.setState({ scene: emptyScene('duel'), party: [a], mode: 'battle', battle: {
+      combatants: [a, c], order: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
+      movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+    }, pendingAttack: { attackerId: 'a', targetId: 'c', location: null, result: null } });
+    banc.getState().jetLancer('attaque');
+    const fermeture = FLOWS.attaque.fermetures(banc.getState).imposerLeResultat;
+    const avant = banc.getState().pendingAttack!.result!.attackerRoll;
+    banc.getState().jetImposerLeResultat('attaque', 21);
+    return [fermeture, avant, banc.getState().pendingAttack!.result!];
+  };
+  it('au 5e, le joueur pose le dé de son choix sans l’option « Dés fixés », sur le meilleur dé par défaut', () => {
+    const [fermeture, avant, issue] = poseLeDe(CRB);
+    const pose = evaluateTest(21, cibleBrute(issue.attackerDetail!), undefined, undefined, CRB);
+    expect([fermeture, avant, issue.attackerRoll, issue.attackerDetail!.sl, issue.hit, issue.critical]).toEqual([null, 11, 21, pose.sl, true, false]);
+    expect(pose.isDouble).toBe(false);
+  });
+  it('témoin 4e : le dé posé reste fermé sans l’option « Dés fixés » (LDB 16 l.113)', () => {
+    expect(poseLeDe(LDB)[0]).toBe('desFixesInactifs');
   });
   it('la règle létale du 5e tue de corps à corps ou à bout portant, jamais de plus loin, et reste inactive par défaut', () => {
     const letal = sous('5e', { 'combat-cible-sans-defense-letale': true });

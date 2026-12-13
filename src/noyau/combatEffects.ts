@@ -101,6 +101,7 @@ import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
 import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import {
   contagionsDues,
+  crochetDePerteHorsCoup,
   crochetDePoussee,
   crochetDeTeleportation,
   crochetDeZone,
@@ -747,7 +748,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
   const now = base.now ?? etat.gameTime;
   const ctx = leafOpsCtx({
     ...base, now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
-    ...crochetsDeCorruption(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
+    ...crochetsDeCorruption(get, set), ...crochetDePerteHorsCoup(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
@@ -956,6 +957,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     catalogue: etat.catalogue,
     resolveTrapping: objetDuNarratif(etat.campaignNarratif, etat.catalogue),
     ...crochetsDeCorruption(get, set),
+    ...crochetDePerteHorsCoup(get, set),
     ...campAdvantageHooks(get),
     ...crochetDuSol(get, set),
     ...crochetDeZone(get),

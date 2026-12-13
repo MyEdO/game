@@ -11,7 +11,7 @@
  */
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { PlayerText } from '../i18n/playerText';
-import type { TrappingResolver } from '../engine/items';
+import { porteeDeTir, type TrappingResolver } from '../engine/items';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { bouclierDuBinomeEnDefense, bouclierDuBinomeEnJeu, surnombreSubi } from './combat/surnombre';
@@ -130,6 +130,8 @@ import {
   type AttackResult,
   substitutionJetee,
   type SubstitutionJetee,
+  deAuChoixContre,
+  porteeDuTir,
 } from '../engine/combat';
 import { lignesDuTestRateALObjet } from '../engine/qualities/dispatch';
 import {
@@ -892,6 +894,14 @@ export const FLOWS = paresseux({
       floorSL: (p) => plancherOpposeForce(p.result?.defenderDetail?.sl ?? 0, false)
         - sommeDesModificateursDR(p.result?.attackerDetail?.modsDR),
       teste: (s, p, actor) => { const t = actorIn(s, p.targetId); return actor && t ? testeDeLAttaque(s, p, actor, t) : undefined; },
+      auChoix: (s, p) => {
+        const [attaquant, cible, cat] = [porteurParId(s, p.attackerId), actorIn(s, p.targetId), catalogueDu(s)];
+        if (!attaquant || !cible || !p.weapon) return false;
+        const portee = p.weapon.type === 'distance'
+          ? porteeDuTir(p.distanceTiles, porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attaquant, p.weapon, cat), sceneMetresPerTile(s.scene), cat)
+          : 'melee';
+        return deAuChoixContre(cible, portee, cat);
+      },
     },
     resolve: (s, p, actor, get, forced) => {
       const target = actorIn(s, p.targetId);

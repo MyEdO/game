@@ -5474,6 +5474,8 @@ export const fr = {
   'codex.c.attackKind.non': "l'attaque n'est pas de type « {type} »",
   'codex.c.armeAdverse': "l'arme adverse est « {arme} »",
   'codex.c.armeAdverse.non': "l'arme adverse n'est pas « {arme} »",
+  'codex.c.armeDuGroupe': "l'arme du coup est {arme}",
+  'codex.c.armeDuGroupe.non': "l'arme du coup n'est pas {arme}",
   'codex.c.startleCause': "l'effarouchement vient {cause}",
   'codex.c.startleCause.non': "l'effarouchement ne vient pas {cause}",
   'codex.c.startleCause.bruit': "d'un bruit fort",

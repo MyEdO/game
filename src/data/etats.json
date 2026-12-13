@@ -981,7 +981,7 @@
           "page": 186,
           "note": "CRB 042 l.99-105"
         },
-        "maison": "Difficulté des Tests d’Endurance et de Guérison : celle du poison quand il en porte une, sinon Intermédiaire (+0 DR) (CRB 042 l.105 ; lecture A17 de #6165). Inconscient : le Test d’Endurance revient tous les Bonus d’Endurance Rounds comptés depuis la pose, son échec tue (CRB 042 l.103 ; lecture A18).",
+        "maison": "Difficulté des Tests d’Endurance et de Guérison : celle du poison quand il en porte une, sinon Intermédiaire (+0 DR) (CRB 042 l.105 ; lecture A17 de #6165). Inconscient : le Test d’Endurance revient tous les Bonus d’Endurance Rounds comptés depuis la pose, son échec tue (CRB 042 l.103 ; lecture A18). La Blessure critique d’une perte au-delà de 0 Blessure va au Corps (CRB 038 l.9 ; par analogie avec CRB 042 l.41 ; lecture A19).",
         "passive": [
           {
             "op": "testMod",
@@ -1224,7 +1224,7 @@
           "page": 185,
           "note": "CRB 042 l.37-43"
         },
-        "maison": "Sans plancher d’1 Blessure : Ablaze n’est pas une attaque (CRB 036 l.48 ; lecture A9 de #6165). Test d’Athlétisme Challenging (+0 SL) par défaut (CRB 024 l.77 ; lecture A11).",
+        "maison": "Sans plancher d’1 Blessure : Ablaze n’est pas une attaque (CRB 036 l.48 ; lecture A9 de #6165). Test d’Athlétisme Challenging (+0 SL) par défaut (CRB 024 l.77 ; lecture A11). Une perte qui mène à 0 Blessure, puis chaque perte à 0 Blessure, ouvre une Blessure critique au Corps (CRB 042 l.41 ; CRB 038 l.9 ; lecture A10).",
         "passive": null,
         "condition": true,
         "effects": [
@@ -1255,7 +1255,8 @@
                     },
                     "ignoreTB": false,
                     "ignoreAP": false,
-                    "apFrom": "least"
+                    "apFrom": "least",
+                    "critiqueAZero": true
                   }
                 ]
               }
@@ -2439,6 +2440,7 @@
           "page": 304,
           "note": "CRB 086 l.234"
         },
+        "maison": "Une arme de jet à Empaleuse (Javelot, CRB 086 l.191) ne loge aucune munition : CRB 086 l.234 ne nomme que flèches, carreaux et balles (lecture A54 de #6165).",
         "passive": null,
         "condition": null,
         "effects": null,

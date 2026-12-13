@@ -1478,6 +1478,10 @@ const LIBELLES_DES_MATIERES = { metal: 'métal', leather: 'cuir', chaos: 'armure
 export const matiereDArmureSchema = enumNomme(LIBELLES_DES_MATIERES);
 export type MatiereDArmure = z.infer<typeof matiereDArmureSchema>;
 
+/** Le marqueur de Groupe d'arme (`weaponGroups.json`) de l'arme du coup, testé par la Condition `armeDuGroupe` : à poudre
+ *  (`groupeAPoudre`), lancée (`groupeLance`). CRB 086 l.232-234 */
+export const marqueurDeGroupeSchema = enumNomme({ poudre: 'à poudre', lancee: 'lancée' });
+
 /** Ce qui touche le porteur, testé par la Condition `armeAdverse` : le contact du corps (mains nues, arme naturelle) ou la
  *  matière de l'arme adverse. LRCC 23 l.245 ; LDB 62 l.28 */
 export const armeAdverseSchema = enumNomme({ corps: 'contact du corps', ...LIBELLES_DES_MATIERES });

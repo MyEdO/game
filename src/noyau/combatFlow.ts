@@ -395,6 +395,7 @@ import {
   sourceDuCtx,
   type GameOp,
   type OpsCtx,
+  type PerteHorsCoup,
   DIFFICULTE_DE_LA_GARDE_PAR_FM,
 } from '../engine/ops';
 import { applySummon } from './summonFlow';
@@ -3493,7 +3494,7 @@ function apresLeCritiqueDe(a: ApresLeCritique): (issue: IssueDuCritique, origine
     if (!battle) return;
     emitCombatEvent('onCrit', {
       get, set, battle, self: auteur, sink: (entree) => log.push(entree),
-      triggerCtx: { victim: cible, weapon: a.arme, location: lieu, woundsDealt: a.woundsDealt, attackType: a.arme?.type, origine, sansBlessureCritique: issue === 'aucune', rng: battleRng() },
+      triggerCtx: { victim: cible, weapon: a.arme, location: lieu, woundsDealt: a.woundsDealt, ...(a.arme && faitsDeLArmeAdverse(a.arme, get().catalogue)), origine, sansBlessureCritique: issue === 'aucune', rng: battleRng() },
     });
   };
 }
@@ -3813,21 +3814,36 @@ function encaisserLeCoup(e: EncaissementDuCoup): { lancerDuTableau?: number; inf
   return applique;
 }
 
-/** Une perte de `blessures` Blessures hors d'un coup, puis ses Blessures critiques à la Localisation `lieu`, sans
- *  Déviation ni auteur : #5173 c.7261759180 Q1 ; LDB 18 l.17, l.53 ; LDB 63 l.30. `avantLeCoup` : le porteur avant
+/** La perte `perte` hors d'un coup, puis ses Blessures critiques à sa Localisation, sans Déviation ; rend les Blessures
+ *  perdues. #5173 c.7261759180 Q1 ; LDB 18 l.17, l.53 ; LDB 63 l.30 ; CRB 038 l.9. `avantLeCoup` : le porteur avant
  *  toute écriture de la source de la perte (`instantaneAvantLeCoup`, LDB 17 l.32). */
 export function perdreDesBlessures(
-  get: Get, set: SetFn, porteur: Combatant, blessures: number, lieu: HitLocation, log: EntreeDuJournal[], avantLeCoup: Combatant,
-): void {
-  const perte = { coupCritique: null, prise: true, current: porteur.wounds.current };
+  get: Get, set: SetFn, porteur: Combatant, perte: PerteHorsCoup, log: EntreeDuJournal[], avantLeCoup: Combatant,
+): number {
+  const { blessures, lieu } = perte;
+  const coup = { coupCritique: null, prise: true, current: porteur.wounds.current };
   const cat = get().catalogue;
-  const relance = relanceLaLocalisation(porteur, perte, undefined, cat);
-  const compte = critiquesDuCoup(porteur, { ...perte, touche: false, relance, blessures }, undefined, cat);
-  loseWounds(porteur, blessures, null, log, 'sans', cat);
+  const relance = relanceLaLocalisation(porteur, coup, undefined, cat);
+  const compte = critiquesDuCoup(porteur, { ...coup, touche: false, relance, blessures, critiqueAZero: perte.critiqueAZero }, undefined, cat);
+  const perdues = loseWounds(porteur, blessures, perte.auteur, log, perte.mitigation, cat);
   appliquerLesCritiques({
     get, set, target: porteur, compte: { compte, lieu, coupCritique: false }, plan: compte.critiques.map(() => ({})), log, ctx: {},
     auteur: undefined, avantLeCoup, roll: 0, // `roll` : lu par la seule Déviation, qu'aucune décision ne porte
   });
+  return perdues;
+}
+
+/** Le crochet de la perte hors coup de l'op `wounds` (`OpsCtx.onPerteHorsCoup`) : sous un régime de Critiques qui la compte,
+ *  `perdreDesBlessures` sur le porteur tel qu'avant elle ; sinon la perte seule. CRB 038 l.9 */
+export function crochetDePerteHorsCoup(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onPerteHorsCoup'>> {
+  return {
+    onPerteHorsCoup: (cible, perte, sortie) => {
+      const cat = get().catalogue;
+      return REGIMES_DE_CRITIQUE[jeuDeCritique(false, cat)].perteHorsCoup
+        ? perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible))
+        : loseWounds(cible, perte.blessures, perte.auteur, sortie, perte.mitigation, cat);
+    },
+  };
 }
 
 /** Coup finalisé : Premier sang (#471), 0 PB → À Terre (LDB 18 l.15), puis levée des liens d'une cible hors
@@ -4193,7 +4209,7 @@ function appliquerLaTouche(
   const auJournal = (id: string) => (entree: EntreeDuJournal): void => { log.push(ev('etat', entree, id)); };
   if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
   // Le touché réagit à la touche, l'attaquant en `victim`, les faits de son arme à plat. LRCC 23 l.245
-  if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon), rng: battleRng() } });
+  if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
   // Combat de masse (ADE II 08 l.139/145) : une Scène de COMBAT compte les touches des PJ sur l'ennemi
   // (−1/touche) ; no-op hors bataille de masse. Réduction PUIS résolue à la victoire (massBattleResumeCombat).
   if (res.hit) massBattleTrackHit(get, set, attacker, target);
@@ -4216,7 +4232,7 @@ function appliquerLaTouche(
   // Point d'émission = fin de résolution d'attaque (LDB 14, Test de combat résolu). Inerte sans donnée.
   emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
   // Le visé réagit à l'attaque, touché ou non, l'attaquant en `victim`, les faits de son arme à plat. LDB 48 l.134
-  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon), rng: battleRng() } });
+  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
   // SEAM `onOwnTestFailed` (MSRC 16 — Crampes) : le PORTEUR qui ÉCHOUE son PROPRE Test réagit. Une passe
   // d'armes porte DEUX Tests du porteur : (a) l'ATTAQUANT rate son jet d'attaque CC/CT (`attackerDetail`) ;
   // (b) le DÉFENSEUR rate sa Parade/Esquive (`defenderDetail`, Test opposé). PAS la défense adverse d'un
@@ -6275,7 +6291,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     // (« Purifier la chair », `LDB 40 l.75`) s'afficherait nue, sans fiche ni popover.
     source: miscastRowSource(tableId, tirage.rangee.id),
     catalogue: cat,
-    ...crochetsDeCorruption(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
+    ...crochetsDeCorruption(get, set), ...crochetDePerteHorsCoup(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
   };
   // LDB 40 l.46
   absorber(applyOps(caster, severity === 'colere' ? [...m.ops, { op: 'sinMod', amount: -1 }] : m.ops, opsCtx));

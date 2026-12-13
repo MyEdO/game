@@ -125,6 +125,7 @@ import {
   type EntreeDuJournal,
   campDuJet,
 } from '../engine/journal';
+import { crochetDePerteHorsCoup } from './combatFlow';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -1306,7 +1307,7 @@ function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof
     const opLines: EntreeDuJournal[] = [];
     for (const h of get().party) {
       if (h.dead || h.outOfRencontre) continue;
-      opLines.push(...applyOps(h, r.entry.occupantOps, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue }));
+      opLines.push(...applyOps(h, r.entry.occupantOps, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, ...crochetDePerteHorsCoup(get, set) }));
     }
     set({ party: [...get().party] });
     lines.push(...opLines);

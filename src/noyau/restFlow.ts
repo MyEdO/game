@@ -97,7 +97,7 @@ import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } 
 import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
-import { expositionDeLaNuit } from './combatFlow';
+import { crochetDePerteHorsCoup, expositionDeLaNuit } from './combatFlow';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
 
@@ -1452,7 +1452,7 @@ export const TABLES = {
       const suite = lendemainDeLInfection(hero, Number(step.meta?.day), Number(step.meta?.dernierJour), cat);
       return { applique, insert: nightBands(suite, get().pendingCascade?.participants === ctx.steps ? get : undefined) };
     },
-    'maladie-test-quotidien': bandeDeNuit((get, _set, _band, row, hero) => {
+    'maladie-test-quotidien': bandeDeNuit((get, set, _band, row, hero) => {
       // Échec d'un Test de cycle quotidien → applique ses ops d'échec (`meta.opsEchec`), via applyOps. Couvre
       // les DEUX porteurs de ce canal : le Test d'un SYMPTÔME (`onTick` — Blessé → contractDisease
       // 'blessure-purulente', Toxine, Vers) ET le Test porté par la MALADIE (`DiseaseDef.dailyTest` —
@@ -1465,7 +1465,7 @@ export const TABLES = {
       // octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
       const { forgerUnId, catalogue } = get();
-      return { applique: applyOps(hero, opsEchec, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, sl: row.result!.sl, source, catalogue }) };
+      return { applique: applyOps(hero, opsEchec, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, sl: row.result!.sl, source, catalogue, ...crochetDePerteHorsCoup(get, set) }) };
     }),
     'maladie-gangrene': bandeDeNuit((_get, _set, _band, row, hero) => {
       return { applique: applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0)) };

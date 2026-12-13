@@ -5,7 +5,7 @@ import { attitudeSchema } from '../grammaire/faction';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../grammaire/ficheDeHeros';
 import { LIEU_NEUF } from '../grammaire/lieu';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique';
-import { armeAdverseSchema, hitLocationSchema } from '../grammaire/valeurs';
+import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs';
 import type { Catalogue, EntreeDuDataset } from './catalogue';
 import { actionSemee, classeSemee, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee } from './semences';
 
@@ -35,6 +35,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'location': return { kind: 'location', is: cond.kind === 'location' ? cond.is : hitLocationSchema.options[0] };
     case 'attackKind': return { kind: 'attackKind', is: cond.kind === 'attackKind' ? cond.is : 'morsure' };
     case 'armeAdverse': return { kind: 'armeAdverse', is: cond.kind === 'armeAdverse' ? cond.is : armeAdverseSchema.options[0] };
+    case 'armeDuGroupe': return { kind: 'armeDuGroupe', marqueur: cond.kind === 'armeDuGroupe' ? cond.marqueur : marqueurDeGroupeSchema.options[0] };
     case 'startleCause': return { kind: 'startleCause', is: cond.kind === 'startleCause' ? cond.is : startleCauseSchema.options[0] };
     case 'woundsDealt': return cond.kind === 'woundsDealt' ? cond : { kind: 'woundsDealt', op: '>', value: 0 };
     case 'engagedAdvantageGap': return cond.kind === 'engagedAdvantageGap' ? cond : { kind: 'engagedAdvantageGap', op: '>', value: 0 };

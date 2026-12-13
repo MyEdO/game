@@ -270,6 +270,7 @@ import { nomDe } from '../engine/nom';
 import { entreeDeConsequencePerdue, entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 import { recapDe } from './recapLine';
+import { crochetDePerteHorsCoup } from './combatFlow';
 
 /** Id du prédicat de succès des Tests d'équipage résolus PAR CASCADE (MDG 14 l.13) — le flux naval
  *  injecte `crewTestSuccess` (socle unique, règle optionnelle `equipage-zero-dr-succes` comprise) dans
@@ -3331,7 +3332,7 @@ export const TABLES = {
       if (!step.result) return;
       const j: EntreeDuJournal[] = [];
       if (hero && !step.result.success) {
-        const lines = applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue });
+        const lines = applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue, ...crochetDePerteHorsCoup(get, set) });
         set({ party: [...get().party] });
         j.push(ligneDeTexte(t('sv.scalded', { name: nomDe(hero) })), ...lines);
       } else if (hero) j.push(ligneDeTexte(t('sv.dodgedSteam', { name: nomDe(hero) })));
