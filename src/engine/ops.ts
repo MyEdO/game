@@ -157,7 +157,7 @@ import { norm } from '../lib/normalize';
 import { ConjureForm, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
 import { polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, type Duration } from './duration';
-import { suspendSource } from './suspension';
+import { memeSource, suspendSource } from './suspension';
 import { deitySkills, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
 import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagnerLElan, perdreLElan, type Elan } from './elan';
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
@@ -171,6 +171,7 @@ import {
   Combatant,
   type ConditionId,
   type ModLine,
+  type LigneDeModificateur,
   HitLocation,
   ItemInstance,
   Weapon,
@@ -548,24 +549,56 @@ export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Cata
   return n;
 }
 
-/** Les modificateurs au Test d'un ATTAQUANT visant `c` (op `incomingAttackMod` de ses traits et de ses effets actifs) pour un
- *  mode d'attaque (`melee`/`distance`, ops `all` comprises), une ligne par trait ou par effet, à son nom et liée à sa fiche
- *  (Parasité LDB 85 l.257, Nuée l.253 ; LRCC 23 l.411). Circonstance : une condition de la CIBLE (`LDB 14 l.48`). */
-export function incomingAttackLines(c: Combatant, mode: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  const out: ModLine[] = [];
-  for (const t of c.traits ?? []) {
+/** Les lignes de l'op `incomingAttackMod` des États, des traits et des effets actifs de `cible` que reçoit
+ *  `opts.attaquant` pour une attaque de portée `mode`, rangées par unité, chacune au nom de son octroyeur. Une `rangee`
+ *  déjà tenue par `opts.deja` ou par une ligne retenue ne compte pas ; `saufAttaquant` se lit sur `opts.attaquant`.
+ *  États en pourcentage : LDB 16 l.13, l.29, l.37, l.137 ; en DR : CRB 036 l.153, l.159, l.163 ; en Avantage :
+ *  CRB 042 l.13, l.61, l.109. Traits et effets : LDB 85 l.253, l.257 ; LRCC 23 l.411. Circonstance : LDB 14 l.48. */
+export function incomingAttackLines(
+  cible: Combatant, mode: 'melee' | 'distance',
+  opts: { attaquant?: Combatant; flankRear?: boolean; deja?: readonly LigneDeModificateur[] } = {},
+  cat: Catalogue = catalogueDuProcessus(),
+): LigneDeModificateur[] {
+  type Apport = Extract<GameOp, { op: 'incomingAttackMod' }>;
+  // La rangée `couvert` est celle de la règle `cible-sous-couverture`. CRB 036 l.159
+  const rangees = new Set<string>(opts.deja?.some((l) => memeSource(l.ref, { category: 'regles', id: 'cible-sous-couverture' })) ? ['couvert'] : []);
+  const retenu = (op: Apport): boolean => {
+    if (op.mode !== mode && op.mode !== 'all') return false;
+    if (op.saufAttaquant && opts.attaquant && hasCondition(opts.attaquant, op.saufAttaquant.id, cat)) return false;
+    if (!op.rangee) return true;
+    if (rangees.has(op.rangee)) return false;
+    rangees.add(op.rangee);
+    return true;
+  };
+  const ligne = (op: Apport, label: string, ref: CodexTarget | undefined, montant: number): LigneDeModificateur =>
+    op.unite === 'dr' ? { label, famille: 'circonstance', ref, dr: montant }
+      : op.unite === 'avantage' ? { label, famille: 'circonstance', ref, sens: 'avantage', cause: ref ? `${ref.category}/${ref.id}` : label }
+        : { label, famille: 'circonstance', ref, value: montant };
+  const etats: LigneDeModificateur[] = [];
+  const effets: LigneDeModificateur[] = [];
+  let meilleur: ModLine | undefined;
+  let flanc: ModLine | undefined;
+  for (const m of passiveMods(cible, cat)) {
+    if ((m.kind !== 'etat' && m.kind !== 'magique') || m.op.op !== 'incomingAttackMod' || !retenu(m.op)) continue;
+    const l = { ...passivePartLine(m, m.op.amount, cat), famille: 'circonstance' as const };
+    if (m.kind === 'magique') effets.push(ligne(m.op, l.label, l.ref, m.op.amount));
+    else if (m.op.unite === 'dr') etats.push(ligne(m.op, l.label, l.ref, m.op.amount));
+    else if (m.op.unite === 'avantage') { if (!etats.some((x) => 'sens' in x)) etats.push(ligne(m.op, l.label, l.ref, m.op.amount)); }
+    else if (m.op.flankRear) { if (opts.flankRear && l.value > (flanc?.value ?? 0)) flanc = l; }
+    else if (l.value > (meilleur?.value ?? 0)) meilleur = l;
+  }
+  const traits: LigneDeModificateur[] = [];
+  for (const t of cible.traits ?? []) {
     const trait = entreeDe('traits', t.id, cat);
-    let n = 0;
+    const parUnite = new Map<Apport['unite'], Apport>();
     for (const op of trait?.passive ?? []) {
-      if (op.op === 'incomingAttackMod' && (op.mode === mode || op.mode === 'all')) n += op.amount;
+      if (op.op !== 'incomingAttackMod' || !retenu(op)) continue;
+      const deja = parUnite.get(op.unite);
+      parUnite.set(op.unite, deja ? { ...deja, amount: deja.amount + op.amount } : op);
     }
-    if (n) out.push({ label: trait!.label, value: n, famille: 'circonstance', ref: { category: 'traits', id: t.id } });
+    for (const op of parUnite.values()) if (op.amount || op.unite === 'avantage') traits.push(ligne(op, trait!.label, { category: 'traits', id: t.id }, op.amount));
   }
-  for (const m of passiveMods(c, cat)) {
-    if (m.kind !== 'magique' || m.op.op !== 'incomingAttackMod' || (m.op.mode !== mode && m.op.mode !== 'all')) continue;
-    out.push({ ...passivePartLine(m, m.op.amount, cat), famille: 'circonstance' });
-  }
-  return out;
+  return [...[meilleur, flanc].filter((l): l is ModLine => !!l?.value), ...etats, ...traits, ...effets];
 }
 
 /** L'attaque du porteur compte-t-elle comme `keyword` (op passive `attackKeyword`, par id) ? Magique/
@@ -2030,7 +2063,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
-          ...(o.drDuBras ? { testModDR: o.amount } : { testMod: o.amount }),
+          ...(o.unite === 'dr' ? { testModDR: o.amount } : { testMod: o.amount }),
           ...(o.characteristic ? { testModChar: o.characteristic } : {}),
           ...(o.weaponHand ? { testModHand: o.weaponHand } : {}),
           ...(o.movementOnly ? { testModMovementOnly: true } : {}),

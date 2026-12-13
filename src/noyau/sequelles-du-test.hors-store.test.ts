@@ -14,7 +14,7 @@ import type { HitLocation, Weapon } from '../engine/types';
 
 const cat = catalogueAvec({
   'etats.json': [{ id: 'salissure-du-test', type: 'etats', label: 'Salissure', nonCumulable: true, marqueCouleur: '#6a6a90',
-    desavantageAuTestBrut: 'sociabilite', source: { book: 'livre-de-base', page: 1 } }],
+    passive: [{ op: 'testMod', amount: -1, characteristic: 'sociabilite', unite: 'desavantage' }], source: { book: 'livre-de-base', page: 1 } }],
 }, JEU_DE_TEST_5E.composition);
 const perception = entreeDe('skills', 'perception', cat);
 const policy = getTestPolicy(cat);
@@ -92,7 +92,7 @@ it('les doigts ne grèvent que la prise qui les sollicite', () => {
   expect(drDePrise(h, { ...arme, hands: 2 }).map((l) => l.dr)).toEqual([-2]);
 });
 
-it('cumule les causes une seule fois, la salissure ne grève que la Sociabilité brute', () => {
+it('cumule les causes une seule fois, la salissure grève la Sociabilité, Compétences comprises', () => {
   const { h, jet } = bancDe(lesion('os', 'corps', { kind: 'fracture' }), lesion('nez-ampute'));
   h.thirst = { days: 2, tests: 1, failures: 1 };
   h.hunger = { days: 2, tests: 1, failures: 1 };
@@ -101,6 +101,6 @@ it('cumule les causes une seule fois, la salissure ne grève que la Sociabilité
   const charme = jet({ skill: { id: 'charme' } }, 16);
   const force = jet({ characteristic: 'force' }, 16);
   expect([social.soldeDAvantage, social.roll, social.sl]).toEqual([-2, 61, -2]);
-  expect([charme.soldeDAvantage, charme.roll, charme.sl]).toEqual([-1, 61, -3]);
+  expect([charme.soldeDAvantage, charme.roll, charme.sl]).toEqual([-2, 61, -4]);
   expect([force.soldeDAvantage, force.roll, force.sl]).toEqual([-2, 61, -2]);
 });

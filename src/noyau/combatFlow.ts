@@ -1952,7 +1952,7 @@ export function previewCast(
   const ctx = opts?.ctx ? castContextMods(opts.ctx.s, caster, opts.ctx.target, spell, { skipWard: opts.ctx.skipWard }, cat) : null;
   const mods: ModLine[] = [
     // LDB 16 l.13
-    ...testStatePenaltyParts(caster, ci.skill.id, {}, cat),
+    ...testStatePenaltyParts(caster, ci.skill.id, { characteristic: castingCharKey(caster, ci, cat) }, cat),
     ...(advLine ? [advLine] : []),
     ...(penLine ? [penLine] : []),
     ...(ctx?.mods ?? []),

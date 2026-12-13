@@ -179,7 +179,7 @@ export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: numbe
   const deLaCible = (sens: SensDuJeton) => cible.sources.filter((s) => s.sens === sens).length;
   // CRB 037 l.57-67
   const privations = c && coeurDeLaPartie(cat) === '5e' ? desavantagesDePrivation(c, q.characteristic ?? caracDuTest(c, q, cat)) : 0;
-  const etats = c && desavantageDesEtats(c, q, cat) ? 1 : 0;
+  const etats = c && !cible.combat ? desavantageDesEtats(c, { skill: q.skill?.id, characteristic: caracDuTest(c, q, cat) }, cat).length : 0;
   const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage')) - contre.length - deLaCible('desavantage') - privations - etats;
   if (!net) return null;
   const m = moduleParLeSolde(roll, cible, net, getTestPolicy(cat));

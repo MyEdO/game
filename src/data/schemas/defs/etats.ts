@@ -6,7 +6,7 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
  * `icon` et `maison` sont des clés d'ENVELOPPE, posées par la fabrique.
  */
 import { z } from 'zod';
-import { charKeySchema, difficultySchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
+import { difficultySchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { conditionSchema, executeesDe, jetSchema, passifsDe, sujetsNonGarantis, triggeredEffectSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
@@ -51,8 +51,6 @@ const doc = document(
     passive: passifsDe().optional(),
     /** CRB 042 l.15-29 */
     condition: z.literal(true).optional(),
-    /** CRB 042 l.47 */
-    desavantageAuTestBrut: charKeySchema.optional(),
     effects: z.array(triggeredEffectSchema).optional(),
     gating: gatingDeStatutSchema.optional(),
     severity: z.number().optional(),
@@ -81,7 +79,6 @@ const doc = document(
   },
   {
     condition: { label: 'Condition du livre', hint: 'Sa pose gagnée fait perdre le Momentum au cœur 5e' },
-    desavantageAuTestBrut: { label: 'Désavantage au Test de cette seule Caractéristique' },
     passive: { label: 'Effets passifs', hint: 'Effets mécaniques appliqués en continu tant que l’État est actif' },
     effects: { label: 'Effets déclenchés' },
     gating: { label: 'Restrictions Action/Mouvement/défense', hint: 'Limite Action/Mouvement/défense pendant l’État' },
@@ -114,7 +111,19 @@ const doc = document(
     codex: { keys: ['etats'] },
     edit: { dataset: 'etats' },
   },
-  { exiges: ['desc', 'source'], variantes: 'completes' },
+  {
+    exiges: ['desc', 'source'],
+    variantes: 'completes',
+    affinerEntree: (entree) => entree.superRefine((v, ctx) => {
+      const e = v as { variants?: readonly { when?: { coeur?: string }; passive?: readonly { op: string; unite?: string }[] | null }[] };
+      (e.variants ?? []).forEach((variante, i) => {
+        if (variante.when?.coeur !== '5e') return;
+        (variante.passive ?? []).forEach((op, j) => {
+          if (op.op === 'testMod' && !op.unite) ctx.addIssue({ code: 'custom', path: ['variants', i, 'passive', j, 'unite'], message: 'Un modificateur de Test d’une variante du cœur 5e se compte en DR ou en Désavantage (CRB 042 l.13) : « unite » manque.' });
+        });
+      });
+    }),
+  },
 );
 
 export const schema = doc.schema;

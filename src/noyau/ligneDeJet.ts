@@ -180,7 +180,7 @@ export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantag
  *  `testStatePenaltyParts`, `engine/skills.ts`) — un Test de COMBAT leur substitue `conditionModLines`.
  *  Le découpage positionnel est VÉRIFIÉ par l'oracle du canal (`rawCombatTestBase`), jamais supposé. */
 function partsHorsEtats(actor: Combatant, t: NonNullable<RollLineBase['test']>, cat: Catalogue): ModLine[] {
-  const etats = testStatePenaltyParts(actor, t.skill?.id, { sense: t.sense, disease: t.disease }, cat).filter((p) => p.value !== 0).length;
+  const etats = testStatePenaltyParts(actor, t.skill?.id, { sense: t.sense, disease: t.disease, characteristic: t.characteristic }, cat).filter((p) => p.value !== 0).length;
   return testValueParts(actor, t, t.sense, cat).slice(etats);
 }
 

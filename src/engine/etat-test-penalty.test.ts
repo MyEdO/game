@@ -9,12 +9,12 @@ import {
   conditionSeverity,
   type EtatSansAuteur,
   isOutOfAction,
-  meleeAttackerBonus,
   poserEtatAAuteur,
   testStatePenalty,
 } from './conditions';
 import { conditionModLines, baseTestModLines, baseTestMods, defenseModifiers, GRAPPLE_TEST_CTX } from './combat';
-import type { Combatant } from './types';
+import { montantDe, type Combatant } from './types';
+import { incomingAttackLines } from './ops';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
@@ -163,7 +163,7 @@ describe('pénalités de Test d’État lues en DONNÉES (etats.json passive tes
     });
     it('Assourdi ×3 : le bonus de flanc/dos reste +10 (LDB 16 l.29)', () => {
       const c = mk(); ajouter(c, COND.assourdi); ajouter(c, COND.assourdi); ajouter(c, COND.assourdi);
-      expect(meleeAttackerBonus(c, { flankRear: true }, cat)).toBe(10);
+      expect(incomingAttackLines(c, 'melee', { flankRear: true }, cat).reduce((n, l) => n + montantDe(l), 0)).toBe(10);
     });
     it('À Terre ne se cumule pas (LDB 16 l.37) : 2 pions → toujours −20', () => {
       const c = mk(); ajouter(c, COND.aTerre); ajouter(c, COND.aTerre);

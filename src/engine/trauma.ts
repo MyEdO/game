@@ -855,7 +855,7 @@ export function recoverDisabledLimb(c: Combatant, uid?: string): { critiqueId?: 
   if (!t) return { penalty: [], log: [tr('tra.noLimbToRehab', { name: nomDe(c) })] };
   c.traumas = (c.traumas ?? []).filter((x) => x !== t);
   const hand = mainDuBras(t.location);
-  const penalty = (t.recoveryPenalty ?? []).map((o) => (hand && o.op === 'testMod' && (o.drDuBras || o.characteristic === 'capacite-de-combat') ? { ...o, weaponHand: hand } : { ...o }));
+  const penalty = (t.recoveryPenalty ?? []).map((o) => (hand && o.op === 'testMod' && (o.duBras || o.characteristic === 'capacite-de-combat') ? { ...o, weaponHand: hand } : { ...o }));
   return { ...(t.critiqueId && { critiqueId: t.critiqueId }), penalty, log: [tr('tra.limbRestored', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) })] };
 }
 

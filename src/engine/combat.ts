@@ -79,7 +79,8 @@ import { findTableEntry } from './tables';
 import { maxBy } from './pick';
 import {
   combatTestPenaltyParts,
-  meleeAttackerBonusLines,
+  drDesEtats,
+  desavantageDesEtats,
   cannotDefend,
   hasCondition,
   COND,
@@ -962,7 +963,9 @@ export function attackModifiers(
 ): ModificateursDuTest {
   const out: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(out, advantageModLine(attacker, cat));
-  out.mods.push(...conditionModLines(attacker, { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind) }, cat));
+  const etat: EtatTestCtx = { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind), characteristic: weapon.resolveChar ?? (opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat'), attaque: opts.kind };
+  out.mods.push(...conditionModLines(attacker, etat, cat));
+  verser(out, ...drDesEtats(attacker, etat, cat), ...desavantageDesEtats(attacker, etat, cat));
   if (attacker.nextActionPenalty) out.mods.push({ label: 'Maladresse (Round précédent)', value: attacker.nextActionPenalty, famille: 'jet', ref: RULE_REF['maladresse-tableau-des-oups'] });
   // Amputation (LDB 18 l.251/263) : pénalité CONTEXTUELLE à l'arme — s'applique ssi l'arme implique la main blessée.
   out.modsDR.push(...drDePrise(attacker, weapon));
@@ -984,13 +987,10 @@ export function attackModifiers(
     const salvoShots = salve ? (attacker.shotsThisTurn ?? 0) : 0;
     if (salve && salvoShots > 0) out.mods.push({ label: `${salve.def.key} (tir suivant)`, value: salve.caps!.salvo! * salvoShots, famille: 'jet', ref: { category: 'qualities', id: salve.id } });
     // Une Nuée ignore la Taille (LDB 85 l.253) ; son bonus au tir est une op de son trait.
-    if (target) out.mods.push(...incomingAttackLines(target, 'distance', cat));
+    if (target) verser(out, ...incomingAttackLines(target, 'distance', { attaquant: attacker, deja: opts.env }, cat));
     if (target && !target.swarm && !reglesIgnorees(attacker, cat).has('taille-cible-au-tir')) verser(out, ligneDeTailleAuTir(attacker, target, cat)); // Tireur d'élite (LDB 10)
   } else if (target) {
-    // Cible vulnérable : une ligne PAR État qui l'expose (« +20 À Terre », « +10 Assourdi » de dos),
-    // chacune liée à sa fiche — jamais un « Cible vulnérable » anonyme qui fond deux règles distinctes.
-    out.mods.push(...meleeAttackerBonusLines(target, { flankRear: opts.flankRear }, cat));
-    out.mods.push(...incomingAttackLines(target, 'melee', cat)); // LDB 85 l.257
+    verser(out, ...incomingAttackLines(target, 'melee', { attaquant: attacker, flankRear: opts.flankRear, deja: opts.env }, cat));
     // Option « Longueur d'Arme » (LDB 62 l.172).
     verser(out, weaponReachPenalty(weapon, target.weapons?.find((w) => w.type === 'melee'), cat));
   }
@@ -1120,7 +1120,9 @@ export function defenseModifiers(
 ): ModificateursDuTest {
   const out: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(out, advantageModLine(defender, cat));
-  out.mods.push(...conditionModLines(defender, { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined }, cat));
+  const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined };
+  out.mods.push(...conditionModLines(defender, etat, cat));
+  if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat));
   if (defender.defensiveStance) verser(out, ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat));
   if (mode !== 'social') verser(out, ...(defenseEnv?.[mode] ?? []));
   if (mode === 'parade') {

@@ -113,7 +113,6 @@
           }
         ],
         "condition": null,
-        "desavantageAuTestBrut": null,
         "effects": null,
         "gating": {
           "movement": "crawl"
@@ -161,12 +160,12 @@
           },
           {
             "op": "testMod",
-            "amount": -20,
-            "movementOnly": true
+            "amount": -1,
+            "movementOnly": true,
+            "unite": "desavantage"
           }
         ],
         "condition": null,
-        "desavantageAuTestBrut": null,
         "effects": null,
         "gating": {
           "movement": "crawl"
@@ -689,7 +688,6 @@
         "passive": [],
         "aLaSortie": [],
         "condition": true,
-        "desavantageAuTestBrut": null,
         "effects": [
           {
             "trigger": "onRoundEnd",
@@ -1208,7 +1206,14 @@
     },
     "nonCumulable": true,
     "persistsAfterCombat": true,
-    "desavantageAuTestBrut": "sociabilite",
-    "marqueCouleur": "#93613e"
+    "marqueCouleur": "#93613e",
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -1,
+        "characteristic": "sociabilite",
+        "unite": "desavantage"
+      }
+    ]
   }
 ]

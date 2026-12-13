@@ -13,6 +13,8 @@ import {
   Combatant,
   ActiveEffect,
   type LigneDeDR,
+  type LigneDeSource,
+  type CharKey,
   ConditionInstance,
   effectRef,
   type ModLine,
@@ -34,6 +36,7 @@ import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/mecanique';
 import { t } from '../i18n';
 import { type Applique, type FaitDEtat, type MitigationDesBlessures, entreeDeFait } from './faits';
 import { campOf, estUnHeros } from './relations';
@@ -883,15 +886,6 @@ function ignoredStatesCount(c: Combatant): number {
   return (c.activeEffects ?? []).reduce((s, e) => s + (e.ignoreStatesCount ?? 0), 0);
 }
 
-/** Les États qui imposent le Désavantage au Test d'une Caractéristique seule ne se cumulent pas.
- *  CRB 042 l.13+47+49 ; #6164 */
-export function desavantageDesEtats(c: Combatant, q: ReverseQuery, cat: Catalogue): boolean {
-  if (!q.characteristic || q.skill || hasActiveFlag(c, 'ignoreStatePenalties')) return false;
-  const etats = new Set(c.conditions.map((x) => x.id));
-  const concernes = [...etats].filter((id) => entreeDe('etats', id, cat)?.desavantageAuTestBrut === q.characteristic);
-  return concernes.length > ignoredStatesCount(c);
-}
-
 /** Un candidat du POOL non-cumul (LDB 16 l.13), avec l'identité de ce qui l'octroie. `nature` = la
  *  FAMILLE du candidat (État, aura de trait…), servie à l'affichage quand `src` manque : un candidat
  *  non identifié ne doit pas emprunter le nom d'une AUTRE famille (une aura n'est pas un État). */
@@ -912,6 +906,36 @@ function dropWorst(cand: PoolCandidate[], n: number): PoolCandidate[] {
  *  ex æquo ne détrône pas le tenant. */
 function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
   return cand.reduce<PoolCandidate | undefined>((best, x) => (best == null || x.amount < best.amount ? x : best), undefined);
+}
+
+/** L'unité d'un modificateur d'État au Test : `pourcent` quand son op ne porte pas d'`unite`. */
+type UniteDuPool = 'pourcent' | NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>;
+
+/** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
+ *  (`dropWorst`, MDG 09 l.244) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
+function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Partial<Record<UniteDuPool, PoolCandidate>> {
+  if (hasActiveFlag(c, 'ignoreStatePenalties')) return {};
+  const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
+  for (const m of etatTestMods(c, cat)) {
+    if (m.op.movementOnly && !impliqueDeplacement(ctx, cat)) continue; // LDB 16 l.35, l.64
+    if (!etatScopeApplies(m.op, ctx, cat)) continue;
+    cand[m.op.unite ?? 'pourcent'].push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src });
+  }
+  const n = ignoredStatesCount(c);
+  return { pourcent: poolWinner(dropWorst(cand.pourcent, n)), dr: poolWinner(dropWorst(cand.dr, n)), desavantage: poolWinner(dropWorst(cand.desavantage, n)) };
+}
+
+/** Le modificateur de DR que les États de `c` imposent au Test `ctx`, au nom de l'État gagnant. CRB 042 l.11, l.13 */
+export function drDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] {
+  const g = gagnantsDesEtats(c, ctx, cat).dr;
+  return g?.amount ? [{ label: srcLabel(g.src, g.nature, cat), dr: g.amount, famille: 'jet', ref: g.src }] : [];
+}
+
+/** La source de Désavantage que les États de `c` imposent au Test `ctx`, une au plus, au nom de l'État gagnant.
+ *  CRB 042 l.13 ; CRB 024 l.54 */
+export function desavantageDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeSource[] {
+  const g = gagnantsDesEtats(c, ctx, cat).desavantage;
+  return g?.src ? [{ label: srcLabel(g.src, g.nature, cat), famille: 'jet', ref: g.src, sens: 'desavantage', cause: `${g.src.category}/${g.src.id}` }] : [];
 }
 
 /** Nom d'AFFICHAGE d'un candidat du POOL. RÈGLE GÉNÉRALE (#1153) : une composante se nomme par son
@@ -949,23 +973,12 @@ export { effectRef } from './types';
  * Les familles se SOMMENT entre elles (LDB 14 l.95).
  */
 export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  let cand: PoolCandidate[] = [];
-  // Endurance de l'anachorète (LDB 42) : « ne subit aucune pénalité causée par les États » —
-  // n'efface QUE les pénalités d'État (l'aura Perturbante est un trait, pas un État).
-  if (!hasActiveFlag(c, 'ignoreStatePenalties')) {
-    for (const m of etatTestMods(c, cat)) {
-      if (m.op.movementOnly && !impliqueDeplacement(ctx, cat)) continue; // LDB 16 l.35, l.64
-      if (!etatScopeApplies(m.op, ctx, cat)) continue;
-      cand.push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src }); // magnitude/portée en données (etats.json) ; déjà ×pions (Exténué)
-    }
-    cand = dropWorst(cand, ignoredStatesCount(c)); // « peut ignorer un État » (MDG 09 l.244)
-  }
   // Auras de combat (`auraMods`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
   // `ignoreStatePenalties` (LDB 42) et dans leur PROPRE pool (LDB 85 l.262).
   const auras: PoolCandidate[] = [];
   for (const m of c.auraMods ?? []) if (m.op.op === 'testMod' && m.op.characteristic == null) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
   const out: ModLine[] = [];
-  for (const best of [poolWinner(cand), poolWinner(auras)]) {
+  for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, poolWinner(auras)]) {
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   }
   out.push(...effectGlobalTestLines(c, cat));
@@ -992,8 +1005,9 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
 }
 
 /** CONTEXTE d'un Test lu par le pool d'États (LDB 16 l.13) : Compétence testée, sens sollicité,
- *  maladie à laquelle le Test résiste, déplacement déclaré. */
-export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean }
+ *  maladie à laquelle le Test résiste, déplacement déclaré, Caractéristique testée (absente : celle de la Compétence),
+ *  portée de l'attaque quand le Test en est une. */
+export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'> }
 
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */
@@ -1003,9 +1017,14 @@ function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
 
 /** Une pénalité d'État RESTREINTE pèse-t-elle sur ce Test ? Sens (LDB 16 l.29, l.45) : la Compétence
  *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Maladie
- *  (LDB 16 l.105) : le Test résiste à l'une des maladies visées. */
+ *  (LDB 16 l.105) : le Test résiste à l'une des maladies visées. Compétences visées ou exclues (LDB 16 l.52 ;
+ *  CRB 042 l.61), Caractéristique (CRB 042 l.47), Test d'attaque (CRB 036 l.169). */
 function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
   if (op.sense && !(entreeDe('skills', ctx.skill, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
+  if (op.skills && !op.skills.some((r) => r.id === ctx.skill)) return false;
+  if (op.exceptSkills?.some((r) => r.id === ctx.skill)) return false;
+  if (op.characteristic && op.characteristic !== (ctx.characteristic ?? entreeDe('skills', ctx.skill, cat)?.characteristic)) return false;
+  if (op.attaque && !(ctx.attaque && (op.attaque === 'all' || op.attaque === ctx.attaque))) return false;
   return !op.diseases || op.diseases.some((id) => id === ctx.disease);
 }
 
@@ -1065,19 +1084,7 @@ export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, c
  */
 export function testStatePenaltyParts(c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   const out: ModLine[] = [];
-  let cand: PoolCandidate[] = [];
-  // Endurance de l'anachorète (LDB 42) : aucune pénalité d'État pour la durée (les modificateurs de
-  // Sort/symptôme restent). Pas d'État du tout : rien à mettre au pool non plus.
-  if (c.conditions?.length && !hasActiveFlag(c, 'ignoreStatePenalties')) {
-    for (const m of etatTestMods(c, cat)) {
-      if (m.op.movementOnly && !impliqueDeplacement({ ...ctx, skill }, cat)) continue; // LDB 16 l.35, l.64
-      if (!etatScopeApplies(m.op, { ...ctx, skill }, cat)) continue;
-      if (m.op.exceptSkills?.some((r) => r.id === skill)) continue; // LDB 16 l.52
-      cand.push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src });
-    }
-    cand = dropWorst(cand, ignoredStatesCount(c)); // « peut ignorer un État » (MDG 09 l.244)
-  }
-  const best = poolWinner(cand);
+  const best = gagnantsDesEtats(c, { ...ctx, skill }, cat).pourcent;
   if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   out.push(...effectGlobalTestLines(c, cat));
   for (const m of passiveGlobalTestParts(c, cat)) {
@@ -1094,43 +1101,9 @@ export function testStatePenalty(c: Combatant, skill: string | undefined = undef
 }
 
 /**
- * Bonus pour TOUCHER en mêlée une cible affectée, en lignes NOMMÉES par l'État qui les octroie —
- * SOURCE UNIQUE de la somme (`meleeAttackerBonus`) et de son affichage (chip « +20 À Terre »).
- * Lues en DONNÉES (`incomingAttackMod` des `passive` d'État, kind `etat`). Deux familles :
- *  - INCONDITIONNELS (À Terre/Surpris +20, Aveuglé +10 — `LDB 16 l.35/l.135/l.45`) : le MEILLEUR
- *    seul. `LDB 16 l.13`, `l.37`, `l.137` ; non-cumul sans source : #1138.
- *  - flanc/derrière (Assourdi +10, `flankRear:true`, `LDB 16 l.29`) : bonus SUPPLÉMENTAIRE ADDITIF,
- *    appliqué SEULEMENT si `opts.flankRear` (l'appelant a établi l'angle via le facing) ; « ce bonus
- *    n'est pas augmenté avec de multiples États *Assourdi* » (l.29) → max entre entrées flankRear.
- * Ex æquo : le PREMIER dans l'ordre de collecte l'emporte (comparaison stricte), comme `poolWinner`.
- * L'état de l'adversaire est SITUATIONNEL pour qui le frappe : `famille: 'circonstance'` (partition
- * de `combineMods`, `LDB 14 l.48` et `l.96`), donc plafonné avec les autres circonstances.
- */
-export function meleeAttackerBonusLines(target: Combatant, opts: { flankRear?: boolean } | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  let best: PoolCandidate | undefined;  // pool non-cumul des bonus inconditionnels
-  let flank: PoolCandidate | undefined; // bonus flanc/dos ADDITIF (« supplémentaire »)
-  for (const m of passiveMods(target, cat)) {
-    if (m.kind !== 'etat' || m.op.op !== 'incomingAttackMod') continue;
-    if (m.op.mode !== 'melee' && m.op.mode !== 'all') continue;
-    const cand: PoolCandidate = { amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src };
-    if (m.op.flankRear) { if (opts?.flankRear && cand.amount > (flank?.amount ?? 0)) flank = cand; }
-    else if (cand.amount > (best?.amount ?? 0)) best = cand;
-  }
-  return [best, flank]
-    .filter((c): c is PoolCandidate => !!c?.amount)
-    .map((c) => ({ label: srcLabel(c.src, c.nature, cat), value: c.amount, famille: 'circonstance' as const, ref: c.src }));
-}
-
-/** Σ de `meleeAttackerBonusLines` — la VALEUR que le jet applique (l'affichage et le jet lisent les
- *  mêmes composantes). */
-export function meleeAttackerBonus(target: Combatant, opts: { flankRear?: boolean } | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return meleeAttackerBonusLines(target, opts, cat).reduce((s, l) => s + l.value, 0);
-}
-
-/**
  * Avantage(s) GAGNÉ(s) par l'assaillant qui frappe `target` en mêlée — lu en DONNÉES (`passive`
  * `incomingAdvantage` melee/all, kind `etat`). LDB 16 l.125.
- * Non-cumul : le MEILLEUR seul (comme `meleeAttackerBonus`). ≠ bonus de TOUCHE (`meleeAttackerBonus`).
+ * Non-cumul : le MEILLEUR seul. ≠ bonus de TOUCHE (`incomingAttackLines`).
  */
 export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   let best = 0;

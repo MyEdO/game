@@ -41,6 +41,12 @@ describe('variante complète', () => {
     expect(messages(parserSousCatalogue(psychologiesSchema, psy(incomplete), cat))).toContain('variante incomplète : déclare stake');
   });
 
+  it('un modificateur de Test sans unité dans une variante d’État du cœur 5e ne se charge pas (CRB 042 l.13)', () => {
+    const passive = (op: Record<string, unknown>) => etat({ ...varianteDEtat, passive: [{ op: 'testMod', amount: -1, ...op }] });
+    expect(messages(parserSousCatalogue(etatsSchema, passive({ unite: 'dr' }), cat))).toBe('');
+    expect(messages(parserSousCatalogue(etatsSchema, passive({}), cat))).toContain('« unite » manque');
+  });
+
   it('un champ déclaré `null` est absent de l’entrée effective, un champ déclaré la remplace', () => {
     const [entree] = etat(varianteDEtat);
     const effective = entreeEffective(entree as unknown as { variants: [] } & Record<string, unknown>, () => undefined, '5e');
