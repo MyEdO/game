@@ -13,7 +13,8 @@ import { groupesPercus } from '../engine/groups';
 import { carryOverState } from '../engine/persistence';
 import { finalizeHeroDeath, instantaneAvantLeCoup } from './combatFlow';
 import { applierDe } from './cascade';
-import { draineEtapes, draineEtLit, lignesDeLApplier } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, draineEtLit, lignesDeLApplier } from './cascade.testkit';
+import { garanti } from '../lib/garanti';
 import { bandStep } from './rollSeam';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -409,6 +410,21 @@ describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLos
     expect(cible.options?.map((o) => o.key)).toEqual(ciblesDeTrauma(banc.getState().catalogue).candidats);
     expect(cible.defaultChoice).toBeUndefined();
     expect(traitsDuGroupe()).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('skaven') }]);
+  });
+
+  /** MUTATION : rétablir le repli « sans effet » de l'applier `traitDeTraumatisme` (`garanti` retiré,
+   *  `combat/triggeredTest.ts`) — un Trait hors des options ne lève plus. */
+  it('le Trait de Trauma est l’une des options : l’étape attend le choix, et un Trait hors des options lève', () => {
+    reglerLAcquisition(true);
+    ambitionAneantie(1);
+    const courante = () => banc.getState().pendingCascade?.participants[banc.getState().pendingCascade!.cursor];
+    for (let i = 0; i < 10 && courante()?.kind !== 'traitDeTraumatisme'; i++) avanceEtapeCascade(banc.getState);
+    const step = garanti(courante(), 'traitDeTraumatisme', 'étape du Trait de Trauma');
+    expect(step.defaultChoice, 'sans défaut, l’étape attend son choix').toBeUndefined();
+    const porteur = banc.getState().party[0];
+    expect(() => applierDe('traitDeTraumatisme')!(banc.getState, banc.setState, { ...step, chosen: 'hors-des-options' }, porteur, { steps: [step], index: 0 }))
+      .toThrow(/Trait de Trauma choisi parmi les options/);
+    expect(traitsDuGroupe()).toEqual([]);
   });
 
   it('offre, nomme et pose une Cible de Trauma propre au catalogue de la partie', () => {

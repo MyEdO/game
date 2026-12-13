@@ -26,7 +26,6 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe } from '../engine/tests.testkit';
 
@@ -457,7 +456,7 @@ describe("Impénétrable et Bâclée au Projectile et au Critique opposé (LDB 6
   it('Critique opposé, double 33 et Impénétrable : aucune Blessure critique, une ligne, la Bâclée casse', () => {
     const { cible, log } = oppose(33);
     expect(cible.criticalWounds ?? 0).toBe(0);
-    expect(log.filter((l) => texteDe(l).startsWith(`L'armure Impénétrable de ${cible.label}`))).toHaveLength(1);
+    expect(log.filter((l) => l.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(cible), raison: expect.objectContaining({ motif: 'critiqueEcartee', cause: 'impenetrable' }) }]);
     expect(casse(cible, 'p1')).toBe(true);
   });
 

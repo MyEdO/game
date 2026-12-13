@@ -11,6 +11,7 @@
  */
 import {
   ACTIONS,
+  fragmentDeRecuperation,
   formatDice,
   CADRE,
   carnetEnVue,
@@ -926,7 +927,7 @@ type Repos = NonNullable<Projection['repos']>;
 /** Ce qui attend un dormeur cette nuit, en texte. */
 function texteDeLAlerte(a: Repos['dormeurs'][number]['alertes'][number]): string {
   switch (a.genre) {
-    case 'refusDeRecuperation': return t(`rest.refus.${a.motif}`);
+    case 'refusDeRecuperation': return fragmentDeRecuperation(a.motif);
     case 'ventreVide': return t('rf.ventreVide');
     case 'expositions': return t('rf.expositions', { n: a.n });
   }

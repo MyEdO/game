@@ -31,7 +31,7 @@ import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
-import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
+import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from './regimeDesBlessures';
@@ -407,7 +407,7 @@ export function resolveWoundsHeal(
 /** Retrait d'une munition Empaleuse logée (`munition-logee`) : un succès en retire une, un échec rien. LDB 62 l.250 */
 export function resolveExtractLodgedAmmo(target: Combatant, success: boolean, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const before = lodgedAmmoCount(target, cat);
-  if (before <= 0) return [ligneDeTexte(t('heal.noLodged', { name: nomDe(target) }))];
+  if (before <= 0) return [entreeDeSansObjet(nomDe(target), { op: 'removeCondition', etat: 'munition-logee' })];
   if (!success) return [];
   return retirerLEtat(target, 'munition-logee', 1, cat);
 }

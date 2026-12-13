@@ -13,6 +13,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
@@ -34,7 +35,6 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
-import { texteDe } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 
 const MAINTENANT = 8 * 60;
@@ -93,7 +93,7 @@ describe('Colère des dieux — 41-45 « Votre cause est indigne » (LDB 40 l.64
     banc.setState({ journal: [] });
     benir(pretre.id, allie.id, 45);
     expect(heros(allie.id).wounds.current).toBe(avant);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/échoue automatiquement/);
+    expect(banc.getState().journal).toContainEqual({ sorte: 'sansObjet', nom: nomDe(heros(allie.id)), raison: { motif: 'priereInterdite', sort: GUERISON } });
 
     // Autre divinité : la Bénédiction passe.
     const ulric = structuredClone(heros(pretre.id));
@@ -113,6 +113,42 @@ describe('Colère des dieux — 41-45 « Votre cause est indigne » (LDB 40 l.64
     expect(bannissement(heros(allie.id))).toBeUndefined();
     benir(pretre.id, allie.id, 45);
     expect(heros(allie.id).wounds.current).toBe(avant + 2);
+  });
+});
+
+describe('Colère des dieux — 41-45 sans objet (#4574, #6733)', () => {
+  /** La Bénédiction priée par `caster` sur `allie`, Colère 41 tirée (dé des unités 1 ≤ 3 Péchés ; 11 + 3 × 10). */
+  function colere41(caster: Combatant, allie: Combatant, avantLaTable: () => void = () => {}) {
+    setDesFixes(true);
+    caster.sinPoints = 3;
+    banc.setState({ party: [caster, allie] });
+    const result: CastResult = { cast: true, roll: 41, target: 60, sl: drFixe(1), isCritical: false, isFumble: false };
+    banc.setState({ pendingCast: { casterId: caster.id, targetId: allie.id, spellId: GUERISON, missile: false, result } });
+    banc.getState().jetValider('incantation');
+    avantLaTable();
+    draineEtapes(banc.getState, 50, poseSurDeNonTombe(11));
+    return banc.getState().journal;
+  }
+
+  /** MUTATION : rétablir la ligne de texte de la garde `deityBan` (`applyOps`, `engine/ops.ts`) — l'entrée typée manque. */
+  it('S3d : une Bénédiction priée sans culte, Colère 41 : l’interdit n’a aucune divinité, la cible le dit (Lustria 86 l.82)', () => {
+    const [soldat, allie] = groupeDeScenario(idsDeTest, 'soldat', 'soldat');
+    allie.wounds.current = allie.wounds.max - 5;
+    const journal = colere41(soldat, allie);
+    expect(bannissement(heros(allie.id))).toBeUndefined();
+    expect(journal).toContainEqual({ sorte: 'sansObjet', nom: nomDe(heros(allie.id)), raison: { op: 'deityBan' }, deFixe: true });
+  });
+
+  /** MUTATION : inverser `absent` de la conséquence perdue (`finishMiscast`, `noyau/combatFlow.ts`). */
+  it('la cible sortie avant la table : la conséquence de la rangée est perdue, faute de cible', () => {
+    const { pretre, allie } = pretreEtAllie(3);
+    const journal = colere41(pretre, allie, () => banc.setState({ party: [heros(pretre.id)] }));
+    const fiasco = journal.find((e) => e.sorte === 'fiasco');
+    expect(fiasco?.sorte === 'fiasco' && fiasco.tirage.rangee.id).toBe('colere-votre-cause-est-indigne');
+    const rangee = fiasco?.sorte === 'fiasco' ? fiasco.tirage.rangee.id : '';
+    expect(journal.filter((e) => e.sorte === 'consequencePerdue')).toEqual([
+      { sorte: 'consequencePerdue', source: { entite: miscastRowSource(miscastTableId('colere', catalogueDuProcessus()), rangee) }, absent: 'cible', deFixe: true },
+    ]);
   });
 });
 

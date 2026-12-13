@@ -72,6 +72,15 @@
     "verrou": "raison-du-refus.hors-store.test.ts"
   },
   {
+    "id": "raisonSansObjet",
+    "type": "primitives.manifest",
+    "label": "RaisonSansObjet/entreeDeSansObjet/entreeSansObjet/humanizeSansObjet",
+    "fichier": "src/engine/ops.ts",
+    "concept": "pourquoi une op, un Effet, un événement tiré ou une étape a eu lieu sans rien trouver à changer ni personne à viser, en raison typée produite à sa source (`op` pour une op du moteur, `motif` pour un flux ; `nom`, son sujet figé par `nomDe`) ; l'entrée `sansObjet` du journal la porte (`entreeDeSansObjet`, `src/engine/journal.ts`), et la table unique `humanizeSansObjet` (`src/noyau/codex/humanize.ts`) la rédige pour le journal de l'hôte comme pour les verdicts",
+    "perimetre": "gardes d'`opSansObjet` et des ops qui ne révèlent l'absence qu'à l'application, contraction sans objet (`contractionSansObjet`), repos sans récupération, Critique écarté, immunité de Domaine et Prière interdite, zone sans cible ni place, invocation sans case, chute sans Dégât, flux du navire, du voyage et de l'interlude",
+    "verrou": "raison-sans-objet.hors-store.test.ts, journal.test.ts"
+  },
+  {
     "id": "campDuJet",
     "type": "primitives.manifest",
     "label": "campDuJet",
