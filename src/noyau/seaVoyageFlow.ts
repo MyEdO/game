@@ -180,7 +180,7 @@ import {
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas, rationsDeCale } from '../engine/provisions';
 import { toMoney, toBrass, formatMoney, fromBrass } from '../engine/money';
-import { conditionCtxDe, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
+import { conditionCtxDe, faitsDuMouvement, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
   appliquerCritiqueDeNavire,
   avarieDeVoile,
@@ -273,6 +273,7 @@ import {
   entreeDeRefus,
   ligneDeTexte,
   type EntreeDuJournal,
+  type SourceDuFait,
   type RaisonDuRefus,
   type RefusNonTentable,
 } from '../engine/journal';
@@ -2736,9 +2737,11 @@ export function encDePiecesDetachees(
   return (vessel.cargo ?? []).filter((lot) => lotDePieces(lot, cat)).reduce((s, l) => s + l.enc, 0) + encDeLaCapacite(party, 'shipParts');
 }
 
+/** Débite `enc` Enc de pièces détachées, la cale d'abord, puis les héros (`consommerLaCapacite`) ; rend le navire, le groupe
+ *  et le fait de ce que chaque héros perd, sous `source`, ou `null` si le groupe ne les a pas. MDG 15 l.306 */
 export function debiterPiecesDetachees(
-  vessel: CampaignVessel, party: readonly Combatant[], enc: number, cat: Catalogue = catalogueDuProcessus(),
-): { vessel: CampaignVessel; party: Combatant[] } | null {
+  vessel: CampaignVessel, party: readonly Combatant[], enc: number, source: SourceDuFait, cat: Catalogue = catalogueDuProcessus(),
+): { vessel: CampaignVessel; party: Combatant[]; faits: Applique } | null {
   if (enc > encDePiecesDetachees(vessel, party, cat)) return null;
   let cargo = vessel.cargo ?? [];
   let reste = enc;
@@ -2749,8 +2752,9 @@ export function debiterPiecesDetachees(
     reste -= retrait.removed;
   }
   const porteurs = reste > 0 ? structuredClone([...party]) : [...party];
-  consommerLaCapacite(porteurs, 'shipParts', reste, cat);
-  return { party: porteurs, vessel: reste < enc ? { ...vessel, cargo } : vessel };
+  const faits: Applique = [];
+  consommerLaCapacite(porteurs, 'shipParts', reste, faits, source, cat);
+  return { party: porteurs, vessel: reste < enc ? { ...vessel, cargo } : vessel, faits };
 }
 
 /** Blessures que la réparation par le groupe peut restaurer à `vessel` : au plus les manquantes et ce que paient les
@@ -2833,9 +2837,10 @@ function desDeReparation(
 
 /** Blessures `tirees` de la réparation par le groupe, au plus les manquantes et ce que paient les pièces détachées du
  *  groupe (`encDePiecesDetachees`), qu'elle consomme, la cale d'abord, puis les héros dans l'ordre du groupe ; le
- *  marqueur de réparation temporaire est levé, les Critiques restent. Rend la ligne.
+ *  marqueur de réparation temporaire est levé, les Critiques restent. Rend les faits des pièces prises aux héros et la
+ *  ligne.
  *  MDG 13 l.641-643 ; MDG 15 l.306, l.418 ; MDG 12 l.295 */
-function reparerLaCoqueParLeGroupe(get: Get, set: Set, tirees: number): string {
+function reparerLaCoqueParLeGroupe(get: Get, set: Set, tirees: number): { faits: Applique; ligne: string } {
   const vessel = garanti(get().vessel, 'navire', 'navire réparé au chantier');
   const cat = get().catalogue;
   const { max, current } = blessuresDeCoqueARestaurer(vessel, cat);
@@ -2843,10 +2848,10 @@ function reparerLaCoqueParLeGroupe(get: Get, set: Set, tirees: number): string {
   const party = get().party;
   const n = Math.min(tirees, plafondDeLaReparationDuGroupe(vessel, party, get().catalogue));
   const enc = piecesDeLaReparation(n, lissage, get().catalogue);
-  const debit = garanti(debiterPiecesDetachees(vessel, party, enc, cat), enc, 'pièces de la réparation plafonnée');
+  const debit = garanti(debiterPiecesDetachees(vessel, party, enc, { libelle: t('sv.reparationDuGroupeBlessures') }, cat), enc, 'pièces de la réparation plafonnée');
   set({ party: debit.party, vessel: { ...debit.vessel, reparationTemporaire: undefined } });
   setVesselHull(get, set, current + n, max);
-  return t('sv.reparationDuGroupeReussie', { n, enc });
+  return { faits: debit.faits, ligne: t('sv.reparationDuGroupeReussie', { n, enc }) };
 }
 
 type VoieDeReparationFluviale = 'constructeur' | 'groupe';
@@ -2951,9 +2956,8 @@ const acheverLaReparationFluviale: CascadeApplier = (get, set, step, _hero, { st
   if (devis.refus) return { applique: [entreeDeRefus(devis.refus)] };
   const n = Math.max(0, Math.min(tirees, devis.plafond));
   const prix = toMoney({ gold: n * devis.tarif });
-  if (prix.gold > 0 && !payFromGroup(get, set, prix, { motif: 'navire' })) {
-    return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
-  }
+  const debits = prix.gold > 0 ? payFromGroup(get, set, prix, { motif: 'navire' }) : {};
+  if (!debits) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
   const permanente = n > 0 || plafondReparation === 0 || devis.tarif === 0;
   if (n > 0) setVesselHull(get, set, devis.current + n, devis.max);
   if (permanente) set({ vessel: { ...garanti(get().vessel, chantier.escale, 'bateau de la cale sèche'), reparationTemporaire: undefined } });
@@ -2962,7 +2966,7 @@ const acheverLaReparationFluviale: CascadeApplier = (get, set, step, _hero, { st
     : devis.missing > 0 ? humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: devis.tarif }) }) : t('sv.hullIntact');
   return { applique: [
 ligneDeTexte(ligne),
-...(prix.gold > 0 ? [ligneDeTexte(t('fleuve.reparationPayee', { prix: formatMoney(prix) }))] : []),
+...faitsDuMouvement(get(), debits, -1, { libelle: t('fleuve.caleSeche') }),
 ligneDeTexte(t('sv.dureeHeures', { n: heures })),
 ] };
 };
@@ -3397,7 +3401,9 @@ export const TABLES = {
     'mer-reparation-du-groupe-blessures': (get, set, step) => {
       if (!step.de?.result) return;
       const horsQuai = refusDeGesteAQuai(get());
-      return { applique: [horsQuai ? entreeDeRefus(horsQuai) : ligneDeTexte(reparerLaCoqueParLeGroupe(get, set, step.de.result.total))] };
+      if (horsQuai) return { applique: [entreeDeRefus(horsQuai)] };
+      const { faits, ligne } = reparerLaCoqueParLeGroupe(get, set, step.de.result.total);
+      return { applique: [...faits, ligneDeTexte(ligne)] };
     },
     /** Durée d'un Test de réparation au chantier : MDG 13 l.643 pour un Test réussi ; un Test raté, valeur maison
      *  (`sea-navigation.json`, `reparation.maison`). */

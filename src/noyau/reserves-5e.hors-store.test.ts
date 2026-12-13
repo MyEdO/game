@@ -75,7 +75,7 @@ describe('Réserves d\'un héros 5e (CRB 116 l.35)', () => {
   it('le début de séance remet la Fortune à son maximum 5e, pas au Destin', () => {
     const h = en5e(heros());
     h.fortune = 0;
-    expect(restoreFortune([h])[0].fortune).toBe(3);
+    expect(restoreFortune(h).heros.fortune).toBe(3);
   });
 
   it('la Détermination regagnée par la Motivation se plafonne à la Fortune maximale', () => {

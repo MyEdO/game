@@ -37,7 +37,7 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}): Catalogue => cat
 });
 const cat = sous();
 const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat };
-import { faitsDe, type Applique } from './faits';
+import { entreeDeFait, faitsDe, type Applique } from './faits';
 import { campOf } from './relations';
 
 function hero(p: Partial<Combatant> = {}): Combatant {
@@ -285,16 +285,16 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     expect(faitsDe(a)).toEqual([]);
   });
 
-  it('resolveExtractLodgedAmmo : succès retire 1 munition (Test de Guérison Intermédiaire, LDB 62 l.250)', () => {
+  it('resolveExtractLodgedAmmo : un succès sur deux munitions logées dit EXACTEMENT le pion retiré (LDB 62 l.250)', () => {
     const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 2 }] });
-    resolveExtractLodgedAmmo(t, true, cat);
+    expect(resolveExtractLodgedAmmo(t, true, cat)).toEqual([entreeDeFait(t, { genre: 'etat', cible: 't', camp: campOf(t), id: 'munition-logee', valeur: -1 })]);
     expect(lodgedAmmoCount(t, cat)).toBe(1);
   });
 
-  it('resolveExtractLodgedAmmo : échec ne retire rien ; aucune munition → message dédié', () => {
-    const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 1 }] });
-    resolveExtractLodgedAmmo(t, false, cat);
-    expect(lodgedAmmoCount(t, cat)).toBe(1);
+  it('resolveExtractLodgedAmmo : un échec ne retire ni ne dit rien ; aucune munition → message dédié', () => {
+    const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 2 }] });
+    expect(resolveExtractLodgedAmmo(t, false, cat)).toEqual([]);
+    expect(lodgedAmmoCount(t, cat)).toBe(2);
     const t2 = hero({ id: 't2', conditions: [] });
     expect(texteDe(resolveExtractLodgedAmmo(t2, true, cat)[0])).toMatch(/aucune munition/);
   });

@@ -1051,8 +1051,9 @@ export function contagionsDesCouchages(
     : []));
 }
 
-function servirLaPitance(h: Combatant, food: RestFood): void {
-  if (food === 'repas' || food === 'maison') feedFromMeal(h);
+/** Sert à `h` la pitance `food` ; rend la faim qu'un repas lève. */
+function servirLaPitance(h: Combatant, food: RestFood): Applique {
+  return food === 'repas' || food === 'maison' ? feedFromMeal(h) : [];
 }
 
 /** Dormir : paie (RAW ch.66), nourrit, puis ouvre la CHAÎNE de cascades de nuit (#347, `openRestNight`). Corps de la
@@ -1074,13 +1075,15 @@ function dormir(get: Get, set: Set): void {
   //    et `feedFromMeal` mute EN PLACE — nourrir un objet héros périmé laisserait le dormeur affamé.
   const party = get().party;
   const extraContagion: ContagionSpec[] = [];
+  const repas: Applique = [];
   for (const h of party) {
     const cfg = p.perHero[h.id];
     if (!cfg || h.dead) continue;
-    servirLaPitance(h, cfg.food);
+    repas.push(...servirLaPitance(h, cfg.food));
     // 'ration' : consommée par l'entretien quotidien (#T3) ; 'rien' : la Faim suivra son cours.
     extraContagion.push(...contagionsDesCouchages(p, cfg, h, rng, s.catalogue));
   }
+  if (repas.length) get().ecrireAuJournal(repas);
 
   // 3. Nuit(s) → CHAÎNE de cascades séquentielles influençables (#347, patron #253) : CHAQUE jet subi
   //    (faim, maladie, convalescence, contagion, abri, Exposition, récupération, cauchemars) est une
@@ -1133,7 +1136,8 @@ export function openRestNight(
     const { party, catalogue } = get();
     // Les repas de chaque nuit ont été payés à l'ouverture (partsDuRepos). Le premier est déjà servi.
     if (nightsLeft < p.days && coeurDeLaPartie(catalogue) === '5e') {
-      for (const h of party) if (!h.dead && p.perHero[h.id]) servirLaPitance(h, p.perHero[h.id].food);
+      const repas = party.flatMap((h) => (!h.dead && p.perHero[h.id] ? servirLaPitance(h, p.perHero[h.id].food) : []));
+      if (repas.length) get().ecrireAuJournal(repas);
     }
     const campeurs = party.filter((h) => !h.dead && p.perHero[h.id]?.lodging === 'dehors');
     if (campeurs.some((h) => h.activeEffects?.some(perilDExposition))) {
@@ -1428,8 +1432,8 @@ export const TABLES = {
       return { applique: d.log.map((x) => ligneDeTexte(x)), insert: hangover ? [hangover] : [] };
     }),
     'dessoulage-gueule-de-bois': bandeDeNuit((get, _set, _band, row, hero) => {
-      // 2ᵉ Test du dessoûlage (l.485), influençable : le DR fixe la durée de la gueule de bois.
-      return { applique: soberUpHangover(hero, get().gameTime, row.result!.sl).log.map((x) => ligneDeTexte(x)) };
+      // LDB 09 l.485
+      return { applique: soberUpHangover(hero, get().gameTime, row.result!.sl) };
     }),
     'convalescence-fracture': bandeDeNuit((get, _set, _band, row, hero) => {
       const applique: Applique = [];

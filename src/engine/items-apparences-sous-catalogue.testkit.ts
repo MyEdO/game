@@ -1,5 +1,5 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { MAINS_NUES_DE_TEST, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { RACINE_D_APPARENCE } from '../data/schemas/grammaire/sousListes';
@@ -32,11 +32,7 @@ export function cataloguesDApparenceDObjetDeTest(
       availability: null, qualities: [], price: null, source: SOURCE,
       shape: { id: racineAdmise }, formChoices: [racineAdmise],
     },
-    {
-      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
-      availability: null, qualities: [], price: null, source: SOURCE, unarmed: true,
-      damage: { plusBF: true, flat: 0 },
-    },
+    MAINS_NUES_DE_TEST,
   ];
 
   const catalogueDApparence = (id: typeof racineAdmise) => composer(

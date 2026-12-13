@@ -77,8 +77,8 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue
 import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import { entreeDeFait, type Applique } from '../engine/faits';
-import { formatMoney, type Money } from '../engine/money';
-import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
+import type { Money } from '../engine/money';
+import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
@@ -94,6 +94,7 @@ import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef,
 import { rollSansPilote, monoStep, displayStep, surfaceOf, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
+import { detruireLaPossession } from './possessionsFlow';
 import { effectifDeLaCompagnie, membresDebout, positionDuGroupe } from './compagnies';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
@@ -602,11 +603,12 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       const { classeId } = devis.passage!;
       const cost = garanti(devis.passage!.cost, routeId, 'prix du passage');
       // Dépense de GROUPE (LDB 51 l.178) : passage sans bénéficiaire unique → cotisation gloutonne des bourses.
-      if (!payFromGroup(get, set, cost, { motif: 'passage' })) {
+      const debits = payFromGroup(get, set, cost, { motif: 'passage' });
+      if (!debits) {
         log(get, set, [entreeDeRefus({ motif: 'bourseInsuffisante', cout: cost })]);
         return;
       }
-      log(get, set, [ligneDeTexte(t('tf.passagePaye', { cost: formatMoney(cost), mode: modeLabel }))]);
+      log(get, set, faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
       billet = offre.suite.length ? { routeId, vehicule: mode, classeId, routesRestantes: offre.suite } : null;
     }
   }
@@ -1120,7 +1122,6 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
   const outcomes = resolveMountedDay(partyMounts(get().party, get().possessions, get().catalogue), hoursToday, allure, battleRng(), priorHours, get().catalogue);
   const lines: EntreeDuJournal[] = [];
   const injuries = new Map<string, MountInjury>();
-  const abandoned = new Set<string>();
   const chutes: { hero: Combatant; metres: number }[] = [];
   for (const o of outcomes) {
     lines.push(...o.lines.map((l) => ligneDeTexte(l)));
@@ -1144,18 +1145,11 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
     // Bête morte (poussée jusqu'à la mort, l.146) ou Patte brisée (« peu d'espoir qu'elle y survive »,
     // l.163) : marquée `destroyed` — abandonnée sur la route.
     const injury = injuries.get(o.mount.possession.uid) ?? o.mount.possession.mountInjury;
-    if (o.dead || injury === 'patte-brisee') {
-      abandoned.add(o.mount.possession.uid);
-      lines.push(ligneDeTexte(t('tf.montureAbandonnee', { name: nomDe(o.mount.hero), mount: possessionLabel(o.mount.possession, get().catalogue) })));
-    }
+    if (o.dead || injury === 'patte-brisee') lines.push(...detruireLaPossession(get, set, o.mount.possession.uid, { libelle: t('tf.abandonSurLaRoute') }));
   }
-  if (injuries.size || abandoned.size) {
+  if (injuries.size) {
     set({
-      possessions: get().possessions.map((p) => {
-        if (abandoned.has(p.uid)) return { ...p, destroyed: true };
-        if (p.nature === 'bete' && injuries.has(p.uid)) return { ...p, mountInjury: injuries.get(p.uid) };
-        return p;
-      }),
+      possessions: get().possessions.map((p) => (p.nature === 'bete' && !p.destroyed && injuries.has(p.uid) ? { ...p, mountInjury: injuries.get(p.uid) } : p)),
     });
   }
   log(get, set, lines);

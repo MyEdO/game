@@ -13,6 +13,7 @@ import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit
 import { engagement, rosterExport, type RosterEntry } from '../../../src/noyau/index';
 import { ajouterAuRoster, chargerLeRoster, retirerDuRoster } from '../../../src/hote/roster';
 import type { Bouton, Entite, Ligne } from '../../../src/hote/elements';
+import { redigerLEntree } from '../../../src/hote/journal';
 import type { Pont, Suite } from './pont';
 import { campagneDeTest, contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
 
@@ -104,7 +105,7 @@ describe('le roster par le pont', () => {
     expect(erreurDe(appel('jouer', { suite: [recrutement.jeu, { type: 'inconnu' }] })).categorie).toBe('validation');
     retirerDuRoster(roster, catalogue, alda);
     expect(erreurDe(appel('roster', boutonDe(s, alda, 'exporter').jeu)).categorie, 'le héros exporté n’est plus au stockage').toBe('interne');
-    expect(suiteDe(appel('regarder', { regard: 'tactique' })).journal.map((l) => ('entree' in l && l.entree.sorte === 'ligne' ? l.entree.texte : null)))
+    expect(suiteDe(appel('regarder', { regard: 'tactique' })).journal.map((l) => ('entree' in l ? redigerLEntree(l.entree) : null)))
       .toEqual([expect.stringContaining(pretire.nom)]);
   });
 

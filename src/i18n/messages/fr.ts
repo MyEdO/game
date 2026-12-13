@@ -2109,7 +2109,6 @@ export const fr = {
   // Refus d'un `learnSpell` sans héros désigné : aucun héros au verdict `eligible` (`verdictApprentissage`) ;
   // chacun tombe sous `pf.spellAlreadyKnown` ou `pf.spellCannotLearn`, d'où les deux causes.
   'eff.sortSansApprenti': 'Personne ne peut apprendre {spell} (déjà connu ou Talent manquant).',
-  'eff.fortuneRestauree': 'Début de session : Points de Chance regagnés (jusqu’au maximum).',
   'eff.navirePossede': 'Le groupe prend possession du navire : {name}.',
   // Ce QU'UN tombant encaisse, dit à la résolution de son dé de chute (applier `chuteDe`, #1508) —
   // même forme que la ligne de l'op `fall`.
@@ -2127,7 +2126,7 @@ export const fr = {
   'eff.ambitionLabel': 'Ambition anéantie ({skill})',
   'eff.ambitionTrauma': 'échec : il développe un Trauma psychologique, un Trait à choisir',
   'eff.ambitionTenue': 'réussite, sans sombrer',
-  'eff.repas': 'Le groupe prend un vrai repas — chacun mange à sa faim.',
+  'eff.repas': 'Le groupe prend un vrai repas.',
   // ── Issues (`out.*`) : exposition à la Corruption de fin de combat, titres du marchandage. ──
   'out.bargainTitreAchat': 'Marchander l’achat',
   'out.bargainTitreVente': 'Marchander la vente',
@@ -2286,7 +2285,6 @@ export const fr = {
   'offre.sansCandidatDuContexte': 'Aucun candidat ne correspond au contexte.',
   'cs.determinationSansMalusPsy': 'Aucun malus psychologique à écarter.',
   'cs.determinationHorsCombat': 'Cette dépense de Détermination dure des Rounds : elle ne se fait qu’en combat.',
-  'cs.pickup': '{name} ramasse : {label}.',
   'cs.freeAttack': "{name} : attaque d'arme libre (Action préservée).",
   'cs.combatStart': 'Le combat commence ! (Round 1)',
   'cs.stateLockFlee': '{name} est {etat} : il ne peut que fuir ou puiser dans sa Détermination.',
@@ -2597,9 +2595,7 @@ export const fr = {
   'if.activiteSansCompetence': '{label} ne déclare aucune Compétence à tester.',
   'if.herosInconnu': 'Héros inconnu : « {id} ».',
   'if.disciplineApprise': '{animal} apprend {discipline}.',
-  'if.monturePerdue': 'Monture perdue ({animal}).',
   'if.montureEnFuite': '{animal}, la monture de {proprietaire}, s’enfuit dans la nuit.',
-  'if.animalMort': '{animal} meurt.',
   'if.aucunAnimalADresser': '{name} n’a aucun animal à dresser ici.',
   'if.choisirAnimalADresser': 'Choisissez un animal à dresser.',
   'if.choisirDisciplineDeDressage': 'Choisissez une discipline que cet animal peut apprendre.',
@@ -2636,8 +2632,6 @@ export const fr = {
   'if.researchMain': '{name} cerne la fonction principale de {item} et son activation.',
   'if.combatTrainingKo': '{name} peine à retrouver ses réflexes de combat ({skill}) cette semaine — aucun bénéfice.',
   'if.punchausenKo': "{name} ne trouve aucun imprimeur intéressé cette semaine — l'Activité échoue.",
-  'if.punchausenOk': '{name} vend son récit à un imprimeur : {money}.',
-  'if.reputationSpend': '{name} dépense {money} pour soigner sa Réputation.',
   'if.reputationWasted': '{name} a juste gaspillé son argent.',
   'if.dissensionScoutKo': "{name} ne repère aucune personnalité influente cette semaine — l'Activité échoue.",
   'if.dissensionScoutOk': '{name} identifie les personnalités influentes du coin — prêt à tenter de soulever la foule contre une cible.',
@@ -2684,8 +2678,7 @@ export const fr = {
   'if.standingPerdu': '{name} a négligé les devoirs de son rang : un Standing perdu pour de bon.',
   'if.standingRegagne': '{name} regagne un Standing perdu aux devoirs de son rang.',
   'if.careerDemotion': '{name} a négligé ses responsabilités (pas de Revenus) : retour au Niveau {level} de sa Carrière.',
-  'if.moneyWasted': "L'argent restant ({money}) est dépensé, bu, parié ou donné — en totalité.",
-  'if.revenueAvailable': 'Les Revenus de la période sont disponibles : {money}.',
+  'if.gaspillage': 'Gaspillage',
 
   // Système de Faveurs (LDB 23 l.139-151, #509).
   'favor.granted': '{name} contracte une Faveur {level} envers {owedTo}.',
@@ -3533,7 +3526,6 @@ export const fr = {
   'tf.refusMode': 'Ce mode de voyage ne dessert pas cette route.',
   'tf.refusMonture': 'Chaque héros doit être en selle pour voyager monté.',
   'tf.refusSansTarif': 'Aucun passage n’est proposé pour ce mode sur cette route.',
-  'tf.passagePaye': 'Le groupe paie son passage : {cost} ({mode}).',
   'tf.billetPresente': 'Le groupe présente son billet ({mode}).',
   'tf.depart': '— En route vers {to} ({km} km, {mode}{allure}) —',
   'tf.fragmentDAllure': ', {allure}',
@@ -3587,8 +3579,8 @@ export const fr = {
   'tf.flanche': 'flanche',
   'tf.resteEnSelle': 'se maintient en selle',
   'tf.chuteDeSelle': 'chute (2 m)',
+  'tf.abandonSurLaRoute': 'Abandon sur la route',
   'tf.incidentDeMonture': '{incident} — Chevaucher',
-  'tf.montureAbandonnee': '{name} abandonne {mount} sur la route.',
   'tf.pasTousMontes': 'Le groupe n’est plus monté au complet — la route continue à pied.',
   'tf.voyageInterrompu': '(Voyage vers {to} interrompu — il pourra reprendre depuis la carte.)',
   'tf.perilDAuteur': 'Péripétie : {label}',
@@ -3700,7 +3692,6 @@ export const fr = {
   'fleuve.reparationInterrompue': 'La réparation ne peut plus se poursuivre à cette cale sèche.',
   'fleuve.reparationDegats': 'Dégâts réparables',
   'fleuve.reparationAchevee': 'Réparation permanente de la coque : {n} Dégât(s) restauré(s).',
-  'fleuve.reparationPayee': 'Coût de la réparation : {prix}.',
   'fleuve.calfatageLabel': "calfatage d'urgence ({skill} {diff})",
   'fleuve.voieDEauColmatee': "la voie d'eau est colmatée",
   'fleuve.calfatageRate': 'le calfatage ne tient pas',
@@ -3717,8 +3708,6 @@ export const fr = {
   // ── #1318 V8c₃ — GUÉRISON (`engine/healing.ts`, `heal.*`, LDB 09/16/18/62). Le moteur PUR résout par
   // `t()` : même voie que `engine/ops.ts` (`op.*`) et `engine/disease.ts` (`dz.*`). ──
   'heal.noLodged': '{name} : aucune munition logée à retirer.',
-  'heal.lodgedResists': '{name} : la munition logée résiste au retrait.',
-  'heal.lodgedRemoved': '{name} : 1 munition logée retirée ({left} restante(s)).',
   // Raisons d'un mode de soin fermé par le patient (`raisonDeModeDeSoin`).
   'heal.raisonPleinesBlessures': 'Blessures au maximum',
   'heal.soinIncidentUtilise': 'Le jet de soin des Blessures a déjà été tenté pour cet incident.',
@@ -4278,7 +4267,6 @@ export const fr = {
   'upkeep.infection': 'Infection',
   'upkeep.sobering': 'Dessoûlage',
   'upkeep.sleepDeprived': '{name} — privation de sommeil ({n} nuit{s} sans dormir) :',
-  'upkeep.rationsUsed': 'Le groupe entame ses provisions ({n} ration{s}).',
   'gages.payes': 'La compagnie de {name} lui paie ses gages : {cost}.',
   'gages.depart': '{name}, impayé, quitte sa compagnie.',
   'gages.danger': 'Rencontre dangereuse',
@@ -4599,7 +4587,7 @@ export const fr = {
   'pf.prosthesisTierBought': "{name} s'entraîne à {item} — {tier} (−{cost} PX).",
   'pf.careerRefused': '{name} : changement de carrière refusé ({reason}).',
   'pf.careerChanged': '{name} : carrière → {career} (niv. {level}, −{cost} PX).',
-  'pf.startingWealth': 'Richesse initiale de {name} : +{money}.',
+  'pf.richesseDeDepart': 'Richesse de départ',
 
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
   // MDG 12 l.70-75 / MDG 15 l.319-399, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
@@ -4873,7 +4861,6 @@ export const fr = {
   'drunk.failedTest': '{name} : {n} échec(s) à l’alcool, {malus} aux CC, CT, Ag, Dex et Int.',
   'drunk.isDrunk': '{name} est IVRE ! {desc}',
   'drunk.soberUp': '{name} dessoûle (effets dissipés après {h} h).',
-  'drunk.hangover': '{name} a la gueule de bois : 1 Exténué pendant {h} h.',
 
   // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items.ts`, `ammo.*`, hint
   // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.410-424).

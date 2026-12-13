@@ -6,6 +6,9 @@ import { offresDeLActif, offresParPorteur, type Offre } from '../actionRegistry'
 import { activeCombatant } from '../combatFlow';
 import type { Jeu } from '../etat';
 import { chebyshev } from '../../engine/grid';
+import { capterLesEntrees } from '../banc.testkit';
+import { evDuGeste } from '../combatLog';
+import { nomDe } from '../../engine/nom';
 
 const CAT = catalogueDuBanc();
 
@@ -45,6 +48,16 @@ const entityGestes = (st: Jeu) => {
 };
 
 describe('Scénario « Pastilles d’entité » — le banc de recette de la zone 4', () => {
+
+  it('Ramasser la dague du coffre : le combat dit le geste, le journal dit EXACTEMENT l’objet reçu', () => {
+    const st = ouvrir();
+    const soldat = st.battle!.combatants.find((c) => c.kind === 'heros' && !!c.mannedPoste)!;
+    const journal = capterLesEntrees(banc);
+    banc.getState().ramasserLObjet('coffre-de-cour', 'fouiller:eff:0', soldat.id);
+    const log = banc.getState().battle!.log;
+    expect(log[log.length - 1]).toEqual(evDuGeste('objet', 'ramassage', { id: soldat.id, nom: nomDe(soldat) }));
+    expect(journal.map((e) => (e.sorte === 'fait' ? [e.fait.genre, e.fait.cible, e.fait.valeur] : e.sorte))).toEqual([['possession', soldat.id, 1]]);
+  });
 
   it('le Soldat ACTIF est chef du bélier, et les trois porteurs sont à UNE case (aucun pas requis)', () => {
     const st = ouvrir();

@@ -1,5 +1,5 @@
 import { elanFixe } from './elan.testkit';
-import { faitDePrivation, faitsDe } from './faits';
+import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
@@ -145,6 +145,15 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(isStarving(c)).toBe(false);
   });
 
+  it('le repas pris au sac se dit EXACTEMENT par la ration perdue, sous la Faim et la Soif ; un ogre en dit deux (ADE II 02 l.751)', () => {
+    const faim = { entite: { kind: 'regle', id: 'faim-et-soif' } } as const;
+    const c = hero({ rations: 2 });
+    const vivre = objetPossede(c.items![0]);
+    expect(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue).log).toEqual([entreeDeFait(c, faitDePossession(c, vivre, -1), faim)]);
+    const ogre = hero({ rations: 2, traits: [{ id: 'ogre' }] });
+    expect(dailyFoodUpkeep(ogre, rationsDuSac(ogre), 30, 3, makeRNG(1), undefined, catalogue).log).toEqual([entreeDeFait(ogre, faitDePossession(ogre, vivre, -2), faim)]);
+  });
+
   it('#513 — ogre (ADE II 2 l.751) : consomme 2 rations/jour, insuffisant si une seule dispo', () => {
     const c = hero({ rations: 2, traits: [{ id: 'ogre' }] });
     const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
@@ -207,10 +216,11 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue);
     dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue);
     expect(effectiveChar(c, 'force', catalogue)).toBe(20);
-    c.items!.push(ration('r9'));
+    const neuve = ration('r9');
+    c.items!.push(neuve);
     const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(r.ate).toBe(true);
-    expect(faitsDe(r.log)).toEqual([faitDePrivation(c, 'faim', { valeur: -1 })]);
+    expect(faitsDe(r.log)).toEqual([faitDePossession(c, objetPossede(neuve), -1), faitDePrivation(c, 'faim', { valeur: -1 })]);
     expect(isStarving(c)).toBe(false);
     expect(effectiveChar(c, 'force', catalogue)).toBe(30);
   });

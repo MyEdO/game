@@ -109,6 +109,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
 import { texteDe, texteOuNomDe, jetDe, entreeDeMaladie } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -2409,7 +2410,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       expect(sacs()).toEqual([5, 5, 5]);
       expect(quantitesDeCale(get().vessel!.provisions)).toEqual({ [BISCUITS]: 500 - 18 * 7 });
       expect(get().journal.map((e) => texteDe(e))).toContain(t('upkeep.holdUsed', { n: 3, left: 500 - 18 * 7, s: 's' }));
-      expect(get().journal.map((e) => texteDe(e)).some((l) => l === t('upkeep.rationsUsed', { n: 3, s: 's' }))).toBe(false);
+      expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession'), 'la cale nourrit : le sac ne dit rien').toEqual([]);
     });
 
     it('un vivre frais de la cale remet à zéro le compte des jours sans vivre frais', () => {
@@ -2440,7 +2441,10 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       get().avancerLeTemps(MINUTES_PER_DAY);
       expect(sacs()).toEqual([1, 1, 1]);
       expect(quantitesDeCale(get().vessel!.provisions)).toEqual({ [BISCUITS]: 50 });
-      expect(get().journal.map((e) => texteDe(e))).toContain(t('upkeep.rationsUsed', { n: 3, s: 's' }));
+      const vivres = objetPossede(rations(1)[0]);
+      expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession'), 'chaque héros dit la ration qu’il prend à son sac').toEqual(
+        get().party.map((h) => entreeDeFait(h, faitDePossession(h, vivres, -1), { entite: { kind: 'regle', id: 'faim-et-soif' } })),
+      );
     });
 
     it('à terre après une arrivée tonneaux à sec : l’eau du pays désaltère, aucune Soif (LDB 18 l.340)', () => {

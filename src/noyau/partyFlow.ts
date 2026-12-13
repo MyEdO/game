@@ -91,7 +91,7 @@ import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
 import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
 import { castingKindOf } from '../engine/combatFeatures/dispatch';
-import { add, toMoney, Money, formatMoney, toBrass } from '../engine/money';
+import { add, toMoney, Money, toBrass } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
@@ -1161,12 +1161,12 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   poserLesBiensDuHeros(get, set, recrute);
   poserLEntrepriseDeDepart(get, set, recrute);
   creditBourse(get, set, recrute.id, wealth);
-  get().ecrireAuJournal(ligneDeTexte(t('pf.startingWealth', { name: nomDe(recrute), money: formatMoney(wealth) })));
+  get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(wealth)), { libelle: t('pf.richesseDeDepart') }));
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
   if (richesse) {
     creditBourse(get, set, recrute.id, richesse.montant);
     set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, richesse.compagnie, (c) => ({ ...c, richesseVersee: true as const })) }));
-    get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(richesse.montant))));
+    get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(richesse.montant)), { libelle: t('pf.richesseDeDepart') }));
   }
   if (avance) payerLAvanceDesGages(get, set, recrute, avance);
   poserLOffrande(get, set, effectifDeLaCompagnie(s, compagnieDeLEntree(s, entree)));

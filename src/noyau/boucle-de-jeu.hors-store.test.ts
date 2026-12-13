@@ -7,6 +7,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { degatsSubis } from '../engine/repair';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { fixtureText } from '../i18n/fixtureText';
 import { resetFields } from './stateFields';
 import { acheterAuPanier } from './marchand.testkit';
 import type { BattleState } from './etat';
@@ -35,6 +36,8 @@ import { loadRegister, weaponLoaded, reloadProgressOf } from '../engine/weaponLo
 // L'état de charge vit sur l'ARME (chaque arme à distance gère son
 // rechargement et sa munition) — raccourci de FIXTURE vers l'arme à distance du combattant.
 const rangedOf = (c: Combatant): Weapon => c.weapons.find((w) => w.type === 'distance')!;
+/** Le registre de charge de l'arme à distance de `c` (`loadRegister`). */
+const chargeDe = (c: Combatant) => loadRegister(c, rangedOf(c));
 import { TIME_COST } from '../engine/timeCost';
 import { toBrass, type Money } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
@@ -49,7 +52,7 @@ import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { faitsDe } from '../engine/faits';
+import { entreeDeFait, faitDePossession, faitsDe, objetPossede } from '../engine/faits';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -2739,9 +2742,14 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
   function archer() {
     const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'Arbalète', reload: 1 }];
-    H.items = [{ uid: 'am1', label: 'Carreau', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'Arbalète', qty: 2 } as ItemInstance];
-    rangedOf(H).loaded = true;
+    H.items = [
+      { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'Arbalète', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
+      { uid: 'am1', label: 'Carreau', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'Arbalète', qty: 2 },
+    ] as ItemInstance[];
+    H.loadouts = [{ id: 'arb', main: 'w-arb' }] as never;
+    H.activeLoadoutId = 'arb';
+    recomputeLoadout(H);
+    chargeDe(H).loaded = true;
     H.pos = { x: 0, y: 0 };
     const E: Combatant = JSON.parse(JSON.stringify(H));
     E.id = 'enemy-0';
@@ -2767,20 +2775,44 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     banc.getState().jetValider('attaque');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect((h.items ?? []).find((i) => i.uid === 'am1')!.qty).toBe(1); // 2 → 1
-    expect(rangedOf(h).loaded).toBe(false); // Recharge 1 → déchargé
+    expect(chargeDe(h).loaded).toBe(false); // Recharge 1 → déchargé
+  });
+
+  it('deux tirs d’un carquois de 2, sans Recharge : chaque tir dit EXACTEMENT −1 de la munition ; le dernier laisse armes et charge telles quelles', () => {
+    const { H, E } = archer();
+    H.items![0].qualities = [];
+    recomputeLoadout(H);
+    banc.setState({ party: [H], battle: { ...banc.getState().battle!, combatants: [H, banc.getState().battle!.combatants[1]] } });
+    banc.getState().ensemencerLeTirage(2);
+    const tireur = () => banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
+    const tirer = () => {
+      const b = banc.getState().battle!;
+      banc.setState({ battle: { ...b, turn: 0, acted: false, action: null, log: [] } });
+      cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
+      banc.getState().jetLancer('attaque');
+      banc.getState().jetValider('attaque');
+      return banc.getState().battle!.log.flatMap((e) => (e.entree.sorte === 'fait' && e.entree.fait.genre === 'possession' ? [e.entree] : []));
+    };
+    const carreau = garanti(H.items?.find((i) => i.uid === 'am1'), 'am1', 'carreau');
+    const moinsUn = () => [entreeDeFait(tireur(), faitDePossession(tireur(), objetPossede(carreau), -1), { libelle: fixtureText('Arbalète') })];
+    expect(tirer(), 'premier tir').toEqual(moinsUn());
+    const avant = { armes: structuredClone(tireur().weapons), charge: structuredClone(chargeDe(tireur())) };
+    expect(tirer(), 'dernière munition').toEqual(moinsUn());
+    expect((tireur().items ?? []).some((i) => i.uid === 'am1'), 'le carquois vidé sort').toBe(false);
+    expect({ armes: tireur().weapons, charge: chargeDe(tireur()) }).toEqual(avant);
   });
 
   it('arme déchargée : tir refusé (modale non ouverte)', () => {
     const { H, E } = archer();
-    rangedOf(H).loaded = false;
+    chargeDe(H).loaded = false;
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     expect(banc.getState().pendingAttack).toBeNull();
   });
 
   it('rechargerLArme OUVRE l’étape de la recharge (Test de Projectiles, Action pas encore consommée)', () => {
     const { H } = archer();
-    rangedOf(H).loaded = false;
-    rangedOf(H).reloadProgress = 0;
+    chargeDe(H).loaded = false;
+    chargeDe(H).reloadProgress = 0;
     banc.getState().rechargerLArme();
     const e = etapeDuGenre(banc.getState, 'recharge')!;
     expect(e.extendedDrTarget).toBe(1); // Indice DR
@@ -2790,8 +2822,8 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
   it('la recharge jetée puis validée : cumule le DR (Test étendu), recharge à ≥ Indice, consomme l’Action', () => {
     const { H } = archer();
-    rangedOf(H).loaded = false;
-    rangedOf(H).reloadProgress = 0;
+    chargeDe(H).loaded = false;
+    chargeDe(H).reloadProgress = 0;
     banc.getState().ensemencerLeTirage(2);
     banc.getState().rechargerLArme();
     banc.getState().jetLancer('cascade', etapeDuGenre(banc.getState, 'recharge')!.id);
@@ -2800,11 +2832,11 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     if (expected >= 1) {
-      expect(rangedOf(h).loaded).toBe(true);
-      expect(rangedOf(h).reloadProgress).toBe(0);
+      expect(chargeDe(h).loaded).toBe(true);
+      expect(chargeDe(h).reloadProgress).toBe(0);
     } else {
-      expect(rangedOf(h).loaded).toBe(false);
-      expect(rangedOf(h).reloadProgress).toBe(expected);
+      expect(chargeDe(h).loaded).toBe(false);
+      expect(chargeDe(h).reloadProgress).toBe(expected);
     }
     expect(banc.getState().battle!.acted).toBe(true);
     expect(banc.getState().pendingCascade).toBeNull();
@@ -2813,8 +2845,8 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   it('la recharge validée : un DR insuffisant (Recharge 2) laisse l’arme déchargée et garde le progrès', () => {
     const { H } = archer();
     H.weapons = [{ label: 'Arbalète lourde', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 2 }], subType: 'Arbalète', reload: 2 }];
-    rangedOf(H).loaded = false;
-    rangedOf(H).reloadProgress = 0;
+    chargeDe(H).loaded = false;
+    chargeDe(H).reloadProgress = 0;
     banc.getState().ensemencerLeTirage(2);
     banc.getState().rechargerLArme();
     banc.getState().jetLancer('cascade', etapeDuGenre(banc.getState, 'recharge')!.id);
@@ -2822,13 +2854,13 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const expected = Math.max(0, 0 + r.sl);
     banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(rangedOf(h).loaded).toBe(expected >= 2);
-    expect(rangedOf(h).reloadProgress).toBe(expected >= 2 ? 0 : expected);
+    expect(chargeDe(h).loaded).toBe(expected >= 2);
+    expect(chargeDe(h).reloadProgress).toBe(expected >= 2 ? 0 : expected);
   });
 
   it('rechargerLArme refusé si l’Action est déjà consommée', () => {
     const { H } = archer();
-    rangedOf(H).loaded = false;
+    chargeDe(H).loaded = false;
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     banc.getState().rechargerLArme();
     expect(banc.getState().pendingCascade).toBeNull();
@@ -2836,7 +2868,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
   it('plus de munitions : tir refusé', () => {
     const { H, E } = archer();
-    (H.items![0] as ItemInstance).qty = 0;
+    garanti(H.items?.find((i) => i.uid === 'am1'), 'am1', 'carreau').qty = 0;
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     expect(banc.getState().pendingAttack).toBeNull();
   });
@@ -2925,51 +2957,51 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   it('approvisionnerLArme sur arme NON chargée : libre, et le Test étendu en cours garde son progrès', () => {
     const { H } = archer();
     H.items!.push(am2());
-    rangedOf(H).loaded = false;
-    rangedOf(H).reloadProgress = 1;
+    chargeDe(H).loaded = false;
+    chargeDe(H).reloadProgress = 1;
     banc.getState().approvisionnerLArme('am2');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(rangedOf(h).ammoUid).toBe('am2');
-    expect(rangedOf(h).loaded).toBe(false);
-    expect(rangedOf(h).reloadProgress).toBe(1);
+    expect(chargeDe(h).ammoUid).toBe('am2');
+    expect(chargeDe(h).loaded).toBe(false);
+    expect(chargeDe(h).reloadProgress).toBe(1);
   });
 
   it('approvisionnerLArme sur arme CHARGÉE : décharge (rechargement complet exigé), aucune munition détruite', () => {
     const { H } = archer();
     H.items!.push(am2());
-    rangedOf(H).loaded = true;
-    rangedOf(H).loadedAmmoUid = 'am1';
+    chargeDe(H).loaded = true;
+    chargeDe(H).loadedAmmoUid = 'am1';
     banc.getState().approvisionnerLArme('am2');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(rangedOf(h).ammoUid).toBe('am2');
-    expect(rangedOf(h).loaded).toBe(false);
-    expect(rangedOf(h).reloadProgress).toBe(0);
-    expect(rangedOf(h).loadedAmmoUid).toBeUndefined();
+    expect(chargeDe(h).ammoUid).toBe('am2');
+    expect(chargeDe(h).loaded).toBe(false);
+    expect(chargeDe(h).reloadProgress).toBe(0);
+    expect(chargeDe(h).loadedAmmoUid).toBeUndefined();
     expect(h.items!.find((i) => i.uid === 'am1')!.qty).toBe(2); // stock intact : le décompte n'a lieu qu'au TIR
     expect(h.items!.find((i) => i.uid === 'am2')!.qty).toBe(3);
   });
 
   it('approvisionnerLArme sur la munition DÉJÀ chargée : sans effet (aucun rechargement imposé)', () => {
     const { H } = archer();
-    rangedOf(H).loaded = true;
-    rangedOf(H).ammoUid = 'am1';
-    rangedOf(H).loadedAmmoUid = 'am1';
+    chargeDe(H).loaded = true;
+    chargeDe(H).ammoUid = 'am1';
+    chargeDe(H).loadedAmmoUid = 'am1';
     banc.getState().approvisionnerLArme('am1');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(rangedOf(h).loaded).toBe(true);
-    expect(rangedOf(h).loadedAmmoUid).toBe('am1');
+    expect(chargeDe(h).loaded).toBe(true);
+    expect(chargeDe(h).loadedAmmoUid).toBe('am1');
   });
 
   it('la recharge validée CAPTURE la munition choisie sur le coup chargé', () => {
     const { H } = archer();
     H.items!.push(am2());
-    rangedOf(H).loaded = false;
-    rangedOf(H).reloadProgress = 0;
-    rangedOf(H).ammoUid = 'am2';
+    chargeDe(H).loaded = false;
+    chargeDe(H).reloadProgress = 0;
+    chargeDe(H).ammoUid = 'am2';
     rechargerAuDe(1);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(rangedOf(h).loaded).toBe(true);
-    expect(rangedOf(h).loadedAmmoUid).toBe('am2');
+    expect(chargeDe(h).loaded).toBe(true);
+    expect(chargeDe(h).loadedAmmoUid).toBe('am2');
   });
 
   // Chaîne COMPLÈTE mesurée au COMPORTEMENT (le stock, pas le câblage) : on recharge en ayant choisi la 2ᵉ
@@ -2977,13 +3009,13 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   it('recharger avec la 2ᵉ munition puis tirer : c’est SA pile qui baisse (qty)', () => {
     const { H, E } = archer();
     H.items!.push(am2());
-    rangedOf(H).loaded = false;
-    rangedOf(H).reloadProgress = 0;
-    rangedOf(H).ammoUid = 'am2';
+    chargeDe(H).loaded = false;
+    chargeDe(H).reloadProgress = 0;
+    chargeDe(H).ammoUid = 'am2';
     rechargerAuDe(1);
     banc.setState({ battle: { ...banc.getState().battle!, acted: false } });
     // La sélection change APRÈS le chargement : le coup déjà chargé, lui, ne change pas.
-    rangedOf(banc.getState().battle!.combatants.find((c) => c.id === H.id)!).ammoUid = 'am1';
+    chargeDe(banc.getState().battle!.combatants.find((c) => c.id === H.id)!).ammoUid = 'am1';
     banc.getState().ensemencerLeTirage(2);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     banc.getState().jetLancer('attaque');
@@ -2996,9 +3028,9 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   it('le tir consomme la munition CAPTURÉE, jamais la sélection courante', () => {
     const { H, E } = archer();
     H.items!.push(am2());
-    rangedOf(H).loaded = true;
-    rangedOf(H).loadedAmmoUid = 'am1';
-    rangedOf(H).ammoUid = 'am2';
+    chargeDe(H).loaded = true;
+    chargeDe(H).loadedAmmoUid = 'am1';
+    chargeDe(H).ammoUid = 'am2';
     banc.getState().ensemencerLeTirage(2);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     banc.getState().jetLancer('attaque');
@@ -3006,7 +3038,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.items!.find((i) => i.uid === 'am1')!.qty).toBe(1); // capturée : 2 → 1
     expect(h.items!.find((i) => i.uid === 'am2')!.qty).toBe(3); // sélection courante : intacte
-    expect(rangedOf(h).loadedAmmoUid).toBeUndefined(); // le coup est parti
+    expect(chargeDe(h).loadedAmmoUid).toBeUndefined(); // le coup est parti
   });
 
   it('arme SANS cycle de chargement (Arc, Recharge 0) : la bascule reste libre et le tir suit la sélection', () => {
@@ -3016,9 +3048,9 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
       { uid: 'fl1', label: 'Flèche', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'Arc', qty: 5 } as ItemInstance,
       { uid: 'fl2', label: 'Flèche barbelée', kind: 'ammo', qualities: [], enc: 0, equipped: false, subType: 'Arc', qty: 5 } as ItemInstance,
     ];
-    rangedOf(H).loaded = true;
+    chargeDe(H).loaded = true;
     banc.getState().approvisionnerLArme('fl2');
-    expect(rangedOf(banc.getState().battle!.combatants.find((c) => c.id === H.id)!).loaded).toBe(true);
+    expect(chargeDe(banc.getState().battle!.combatants.find((c) => c.id === H.id)!).loaded).toBe(true);
     banc.getState().ensemencerLeTirage(2);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     banc.getState().jetLancer('attaque');
@@ -3035,21 +3067,21 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
       { label: 'Arc', type: 'distance', damage: { plusBF: true, flat: 3 }, range: 60, qualities: [], subType: 'Arc', reload: 0 },
     ];
     H.items = [{ uid: 'fl1', label: 'Flèche', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'Arc', qty: 5 } as ItemInstance];
-    rangedOf(H).loaded = true;
-    rangedOf(H).ammoUid = 'fl1';
+    chargeDe(H).loaded = true;
+    chargeDe(H).ammoUid = 'fl1';
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // E à (4,0) → l'Arc (weapons[1]) doit s'employer, pas « hors de portée de mêlée »
     expect(banc.getState().pendingAttack).not.toBeNull();
   });
 
   it('la recharge validée : cumul sous 0 → reloadProgress revient à 0 (Test étendu « recommence », LDB 12 l.174)', () => {
     const { H } = archer();
-    rangedOf(H).loaded = false;
-    rangedOf(H).reloadProgress = 1;
+    chargeDe(H).loaded = false;
+    chargeDe(H).reloadProgress = 1;
     H.weapons = [{ ...H.weapons[0], qualities: [{ id: 'recharge', value: 2 }], reload: 2 }];
     rechargerAuDe(95);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(rangedOf(h).reloadProgress).toBe(0); // 1 + un DR négatif → plancher 0
-    expect(rangedOf(h).loaded).toBe(false);
+    expect(chargeDe(h).reloadProgress).toBe(0); // 1 + un DR négatif → plancher 0
+    expect(chargeDe(h).loaded).toBe(false);
   });
 
   it('action Viser : pose aiming SANS jet, +20 au tir, puis consommée', () => {

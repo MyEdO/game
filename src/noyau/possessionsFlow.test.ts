@@ -3,7 +3,6 @@ import { describe, it, expect } from 'vitest';
 import {
   ajouterLaPossession,
   renommerLaPossession,
-  transmettreLaPossession,
   remiserLaPossession,
   recupererLaPossession,
   embarquer,
@@ -21,7 +20,9 @@ import { etatInitialDuJeu, initialNet, type BattleState, type SerieSubie } from 
 import { renvoyerLeHeros } from './partyFlow';
 import { creditBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
-import type { Possession } from '../engine/possession';
+import { possessionLabel, type Possession } from '../engine/possession';
+import { entreeDeFait, faitDePossession } from '../engine/faits';
+import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
@@ -133,13 +134,6 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     expect(get().possessions.find((p) => p.uid === uid)?.label).toBe('Marguerite');
   });
 
-  it('transmettreLaPossession réaffecte ownerId', () => {
-    const { get, set } = makeHarness([makeHero('h1')]);
-    const uid = ajouterLaPossession(get, set, mule('h1'));
-    transmettreLaPossession(get, set, uid, 'h2');
-    expect(get().possessions.find((p) => p.uid === uid)?.ownerId).toBe('h2');
-  });
-
   it('remiserLaPossession → au-lieu, recupererLaPossession → avec-son-proprietaire', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
     const uid = ajouterLaPossession(get, set, mule('h1'));
@@ -186,11 +180,16 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     expect(get().possessions.find((p) => p.uid === idB)?.location).toEqual({ kind: 'avec-son-proprietaire' });
   });
 
-  it('cederLaPossession pose destroyed=true (la confirmation reste côté appelant)', () => {
-    const { get, set } = makeHarness([makeHero('h1')]);
+  it('cederLaPossession pose destroyed=true et dit EXACTEMENT la perte chez son propriétaire, sous « Abandonner »', () => {
+    const h1 = makeHero('h1');
+    const { get, set } = makeHarness([h1]);
+    const journal: EntreeDuJournal[] = [];
+    set({ ecrireAuJournal: (e: EntreeDuJournal | EntreeDuJournal[]) => { journal.push(...[e].flat()); } } as never);
     const uid = ajouterLaPossession(get, set, mule('h1'));
     cederLaPossession(get, set, uid);
-    expect(get().possessions.find((p) => p.uid === uid)?.destroyed).toBe(true);
+    const cedee = get().possessions.find((p) => p.uid === uid)!;
+    expect(cedee.destroyed).toBe(true);
+    expect(journal).toEqual([entreeDeFait(h1, faitDePossession(h1, { possession: { id: uid, nom: possessionLabel(cedee) } }, -1), { libelle: t('ecran.bien.abandonner') })]);
   });
 
   it('apprendreLeTrait ajoute un trait appris (nature bete), idempotent', () => {
@@ -285,7 +284,7 @@ describe('mise en selle hors combat : monter, descendre (#4804, LDB 85 l.112)', 
     return { ...harnais, h, a, b, monture };
   };
 
-  it('reprendre, débarquer, transmettre : sans choix, la monture suit la première bête qui porte', () => {
+  it('reprendre, débarquer : sans choix, la monture suit la première bête qui porte', () => {
     const { get, set, a, b, monture } = deuxChevaux();
     remiserLaPossession(get, set, a);
     expect(monture()).toBe(b);
@@ -295,9 +294,6 @@ describe('mise en selle hors combat : monter, descendre (#4804, LDB 85 l.112)', 
     expect(monture()).toBe(b);
     debarquer(get, set, a);
     expect(monture()).toBe(a);
-    transmettreLaPossession(get, set, a, 'h2');
-    expect(monture()).toBe(b);
-    expect(heroCombatMount(get().party[1], get().possessions)?.uid).toBe(a);
   });
 
   it('monter B : B devient la monture ; monter A : A le redevient', () => {

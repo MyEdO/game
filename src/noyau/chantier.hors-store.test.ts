@@ -30,7 +30,16 @@ import { installCost, piecesDeLaReparation } from '../engine/shipBuild';
 import { encDeLaCapacite, itemFromTrappingById } from '../engine/items';
 import { findCargoById, type CargoLot } from '../engine/cargo';
 import { garanti } from '../lib/garanti';
-import { catalogueDuBanc, ditParLAppel, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
+import {
+  capterLesEntrees,
+  catalogueDuBanc,
+  ouvrirLeBanc,
+  refusAuSiegeDuMonde,
+  type Banc,
+  ditParLAppel,
+} from './banc.testkit';
+import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
+import { ligneDeTexte } from '../engine/journal';
 import { avanceEtapeCascade, draineCascade, inexplique, soutienDe } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import { refusDeDecisionDeGroupe } from './netOwnership';
@@ -624,6 +633,19 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     jouer(get, 1, 6, 2);
     expect(get().vessel!.wounds!.current, '3 Enc paient une tranche de 5').toBe(B - 8 + 5);
     expect(get().party.map((h) => encDeLaCapacite([h], 'shipParts'))).toEqual([0, 1]);
+  });
+
+  it('cale vide, pièces portées : le journal dit le fait de possession du porteur, puis la réparation (MDG 15 l.306)', () => {
+    const banc = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 2)], navire({ wounds: { current: B - 3, max: B } }));
+    const piece = garanti(banc.getState().party[0].items?.find((i) => i.trappingId === PIECES), PIECES, 'pièce portée');
+    const journal = capterLesEntrees(banc);
+    jouer(banc.getState, 1, 3, 1);
+    const porteur = banc.getState().party[0];
+    const i = journal.findIndex((e) => e.sorte === 'fait');
+    expect(journal.slice(i, i + 2)).toEqual([
+      entreeDeFait(porteur, faitDePossession(porteur, objetPossede(piece), -2), { libelle: t('sv.reparationDuGroupeBlessures') }),
+      ligneDeTexte(t('sv.reparationDuGroupeReussie', { n: 3, enc: 2 })),
+    ]);
   });
 
   it('le navire appareille pendant la cascade : l’issue n’écrit rien hors quai', () => {

@@ -351,7 +351,7 @@ export function entityPickables(
     flowEffects(a.flow).forEach((e, i) => {
       if (flags[cleFeuilleRamassee(ent.id, a.id, i)]) return; // déjà pris, un objet à la fois
       if (e.type === 'giveTrapping') out.push({ key: `${a.id}:eff:${i}`, label: giveTrappingLabel(e, objetDe, cat) });
-      else if (estFeuilleDArgent(e)) out.push({ key: `${a.id}:eff:${i}`, label: 'Argent' });
+      else if (estFeuilleDArgent(e)) out.push({ key: `${a.id}:eff:${i}`, label: t('ecran.argent') });
     });
   return out;
 }
@@ -2469,10 +2469,15 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'restoreFortune' }),
     refusDOuverture: sansRefus,
     apply: (_e, env) => {
-      // Début de session (LDB 17 l.41) : Chance regagnée jusqu'au maximum = Destin actuel.
-      const { catalogue } = env.get();
-      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => restoreFortune([h], catalogue)[0]));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.fortuneRestauree')));
+      // LDB 17 l.41
+      const { catalogue, party } = env.get();
+      const source = { libelle: libelleEffet('restoreFortune') };
+      const faits = party.flatMap((h) => {
+        const { fait } = restoreFortune(h, catalogue);
+        return fait ? [entreeDeFait(h, fait, source)] : [];
+      });
+      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => restoreFortune(h, catalogue).heros));
+      env.get().ecrireAuJournal(faits);
     },
   },
   grantFavor: {
@@ -2837,15 +2842,15 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'mealParty' }),
     refusDOuverture: sansRefus,
     apply: (_e, env) => {
-      // Repas (#T2) : tout le groupe est nourri pour la journée sans consommer de ration —
-      // compteurs/malus de Faim remis à zéro (LDB 18 l.337-343 ; prix éventuel porté par le choix).
+      // LDB 18 l.337-343
+      const faim: Applique = [];
       env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => {
         if (h.dead) return h;
         const nourri = { ...h };
-        feedFromMeal(nourri);
+        faim.push(...feedFromMeal(nourri));
         return nourri;
       }));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.repas')));
+      env.get().ecrireAuJournal([ligneDeTexte(t('eff.repas')), ...faim]);
     },
   },
   interlude: {

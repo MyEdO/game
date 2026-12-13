@@ -54,7 +54,7 @@ describe('Résistance (Menace) — disponibilité de la spec (LDB 10 l.1016-1020
     const h = hero();
     markResistanceUsed(h, 'maladie');
     expect(availableResistance(h, 'maladie', cat)).toBeNull();
-    const [fresh] = restoreFortune([h]); // couture UNIQUE : Chance (LDB 17 l.41) + compteurs de séance
+    const { heros: fresh } = restoreFortune(h); // couture UNIQUE : Chance (LDB 17 l.41) + compteurs de séance
     expect(fresh.resistanceUsed).toBeUndefined();
     expect(availableResistance(fresh, 'maladie', cat)).toBe('maladie');
     expect(fresh.fortune).toBe(2); // la Chance est bien restaurée par la MÊME couture

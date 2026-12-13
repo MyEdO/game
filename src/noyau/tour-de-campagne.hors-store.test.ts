@@ -1313,7 +1313,7 @@ const NOTE_DU_JOUR = 8 + 3;
 const jourDe = (o: PartieAuGroupe): number => dayIndex(o.partie.etat().gameTime);
 /** Les sous de cuivre crédités au membre `id` par les faits d'argent du journal de `o`. */
 const revenusAuJournal = (o: PartieAuGroupe, id: string): number[] =>
-  o.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === id ? [e.fait.valeur] : []));
+  o.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === id && e.source?.libelle !== t('pf.richesseDeDepart') ? [e.fait.valeur] : []));
 
 /** Le jeu `j` dont les conquérants n'ont aucun `ordres` : l'IA les tient, sans cible. */
 const sansCible = (j: JeuOuvert): JeuOuvert => {
@@ -2251,7 +2251,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
       expect(ordonnerAuSiege(r, c, parXY(Y, undefined, BATEAU)).issue).toBe('appliquee');
       auSiege(r, 'resoudreLeTour');
       expect([logementDe(r, 'p1').bourse, logementDe(r, 'p2').bourse], 'le passage payé par la cotisation').toEqual([100 - 48, 0]);
-      const argent = r.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' ? [{ cible: e.fait.cible, valeur: e.fait.valeur, source: e.source }] : []));
+      const argent = r.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.source?.libelle !== t('pf.richesseDeDepart') ? [{ cible: e.fait.cible, valeur: e.fait.valeur, source: e.source }] : []));
       expect(argent, 'un fait d’argent par porteur débité').toEqual([{ cible: 'p1', valeur: -48, source: { libelle: t('tour.journal.passage') } }]);
       const depart = r.partie.etat().journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'depart');
       expect(depart?.sorte === 'tour' && depart.fait, 'le départ nomme son mode').toMatchObject({ compagnie: { id: c }, mode: { id: BATEAU, nom: 'Bateau de fixture' } });

@@ -55,6 +55,7 @@ import {
   porteursDeLaCotisation,
   cotisationDeLaCompagnie,
   soloPayer,
+  faitsDuMouvement,
   creditBourse,
   refusDeBourse,
   refusDesPorteurs,
@@ -982,10 +983,7 @@ function payerLesAchats(get: Get, set: Set): void {
       merchantStocks: { ...s.merchantStocks, [eid]: { ...persisted, stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime } },
     };
   });
-  for (const [id, part] of Object.entries(debits)) {
-    const payeur = garanti(membreParId(get(), id), id, 'payeur d’un achat');
-    get().ecrireAuJournal(entreeDeFait(payeur, faitDArgent(payeur, -toBrass(part)), { libelle: t('mf.achat') }));
-  }
+  get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('mf.achat') }));
 }
 
 /** Range chaque achat payé chez le héros que lui donne la répartition (`marchand.repartition`) : corps de la validation

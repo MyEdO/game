@@ -1,4 +1,4 @@
-import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { profilDeTest } from '../engine/combattantDeTest.testkit';
 
 type TableDeNature = NonNullable<LivreDeTest['mutation-nature.json']>[number];
@@ -89,10 +89,7 @@ export const LIVRE_DE_CORRUPTION = {
     mutation('tete-bestiale-ours', 'Ours'), mutation('tete-bestiale-araignee-geante', 'Araignée'),
     { ...mutation('tete-bestiale', 'Tête bestiale'), subTable: 'edoc-tete-bestiale' },
   ],
-  'trappings.json': [{
-    id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
-    availability: null, qualities: [], price: null, source, unarmed: true, damage: { plusBF: true, flat: 0 },
-  }],
+  'trappings.json': [MAINS_NUES_DE_TEST],
 } satisfies LivreDeTest;
 
 export const catalogueDeCorruption = (livre: LivreDeTest = {}) => catalogueDeTest({ ...LIVRE_DE_CORRUPTION, ...livre });

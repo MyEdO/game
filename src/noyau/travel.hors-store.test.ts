@@ -6,7 +6,9 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById } from '../engine/items';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { entreeDeFait, faitDePossession } from '../engine/faits';
+import { possessionLabel } from '../engine/possession';
 import { seedBattleRng } from './battleRng';
 import { emptyScene, Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
@@ -805,6 +807,27 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       }
     }
     expect(degraded).toBe(true);
+  });
+
+  it('bête morte ou à la patte brisée abandonnée sur la route : son propriétaire la perd au journal (EDOC 07 l.163)', () => {
+    reglerLaPartie('voyage-allures', true);
+    let perdue = false;
+    for (let seed = 1; seed <= 20 && !perdue; seed++) {
+      seedBattleRng(seed);
+      const h = hero();
+      setup(map({ km: 80 }), [h], [chienDeTraitDresse('m1', h.id)]);
+      const bete = banc.getState().possessions[0];
+      const journal = capterLesEntrees(banc);
+      banc.getState().partirEnVoyage('r1', 'monture', { allure: 'galop' });
+      draineCascade(banc.getState);
+      if (!banc.getState().possessions[0].destroyed) continue;
+      perdue = true;
+      const proprietaire = banc.getState().party[0];
+      expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession')).toEqual([
+        entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: 'm1', nom: possessionLabel(bete, banc.getState().catalogue) } }, -1), { libelle: t('tf.abandonSurLaRoute') }),
+      ]);
+    }
+    expect(perdue).toBe(true);
   });
 
   it('fer/sangle/boiteux sont remis en état à l’ARRIVÉE (choix documenté — RAW sans coût ni durée)', () => {
