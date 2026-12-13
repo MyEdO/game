@@ -119,6 +119,7 @@ import {
   soloPayer,
   totalDesBourses,
 } from './bourseFlow';
+import { refusDit } from './codex/humanize';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
 import { entreeDeFait, faitDArgent, faitDeGages, faitDePossession, faitDePx, objetPossede } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
@@ -1205,7 +1206,7 @@ function avanceDesGages(s: EtatDesCompagnies & Partial<CatalogueDeLaPartie>, por
   if (!options.aGages) return undefined;
   const montant = gagesHebdo(porteur, catalogueDu(s));
   const cotisation = { compagnie };
-  return { montant, cotisation, refus: refusDuMontant(s, montant, cotisation) };
+  return { montant, cotisation, refus: refusDit(refusDuMontant(s, montant, cotisation)) };
 }
 
 /** Paie l'avance `avance` sans `heros`, qui la reçoit, et marque sa semaine payée. MyEdO/game#5222 */

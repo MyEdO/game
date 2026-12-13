@@ -20,6 +20,8 @@ import { canalDuNoyau } from './delegationDuPlan';
 import { echoppesDInterlude } from './interludeFlow';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
+import { toMoney } from '../engine/money';
 
 let banc: Banc;
 let lu: BancDuPlan;
@@ -186,7 +188,7 @@ describe('le canal du noyau (MyEdO/game#5214 D2)', () => {
     banc.setState((s) => ecrireActeur(s, 'a1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
     const journal = g().journal.length;
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
-    expect(refus).toBe(t('bourse.montantRefuse', { cost: '1/–' }));
+    expect(refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ silver: 1 }) }));
     expect(g().journal.slice(journal).map(texteDe), 'le refus revient au canal ; le journal ne dit que la prise de l’offre d’achat (#5477)')
       .toEqual([t('store.actionJouee', { what: 'L’échoppe', action: LIBELLE_DE_L_OFFRE })]);
     expect([unites('a1'), g().merchant]).toEqual([0, null]);

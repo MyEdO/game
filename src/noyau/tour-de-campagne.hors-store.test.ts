@@ -32,7 +32,7 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
 import { compagnieParId, effectifDeLaCompagnie, herosPlaces, reserveDuHeros } from './compagnies';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { fromBrass, toBrass } from '../engine/money';
 import { devisDeTrajet } from './travelFlow';
 import { redigerLEntree } from '../hote/journal';
 import { itemFromTrappingById } from '../engine/items';
@@ -72,6 +72,7 @@ import {
 } from './tourDeCampagne';
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
+import { humanizeRefus } from './codex/humanize';
 
 const VIDE = catalogueDeTest({});
 const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
@@ -2231,7 +2232,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
     try {
       expect(modesOfferts(p, c), 'sans le sou').toEqual(['pied']);
       expect(refusAuSiege(p, 'ordonner', [c, parXY(Y, undefined, COCHE)]), '12 km à 1 sou de cuivre')
-        .toBe(t('bourse.montantRefuse', { cost: formatMoney(fromBrass(12)) }));
+        .toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(12) }));
     } finally {
       p.partie.fermer();
     }
@@ -2393,7 +2394,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
       expect(ordonnerAuSiege(r, c, parXY(Y, undefined, BATEAU)).issue, 'deux passagers, 48 sous de cuivre').toBe('appliquee');
       r.partie.etat().recruterLeHeros(engage('m3'), c);
       expect(refusAuSiege(r, 'resoudreLeTour'), 'trois passagers')
-        .toBe(t('tour.refus.ordreRefuse', { compagnie: 'Bateliers', refus: t('bourse.montantRefuse', { cost: formatMoney(fromBrass(3 * 12 * 2)) }) }));
+        .toBe(t('tour.refus.ordreRefuse', { compagnie: 'Bateliers', refus: humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(3 * 12 * 2) }) }));
     } finally {
       r.partie.fermer();
     }

@@ -1100,6 +1100,23 @@ const CLE_DE_LA_POSE = {
   collision: 'shipManv.refusCollision',
 } as const satisfies Record<RaisonDuRefusDePose, MsgKey>;
 
+/** La clé de chaque motif de refus sans paramètre. */
+const CLE_DU_MOTIF = {
+  prixSansPayeur: 'bourse.prixSansPayeur',
+  calePleine: 'port.holdFull',
+  surcharge: 'tf.surcharge',
+  chantierInterrompu: 'fleuve.reparationInterrompue',
+  sansNavire: 'port.sansNavire',
+  pasAQuai: 'port.pasAQuai',
+  gesteMaritimeIndisponible: 'port.gesteMaritimeIndisponible',
+  sansConstructeur: 'fleuve.sansConstructeur',
+  sansReparateur: 'fleuve.sansReparateur',
+  sansMateriaux: 'fleuve.sansMateriaux',
+  aucuneBlessureARestaurer: 'sv.aucuneBlessureARestaurer',
+  entretienSansNavire: 'sact.entretienSansNavire',
+  entretienIndisponible: 'sact.entretienIndisponible',
+} as const satisfies Record<Exclude<RaisonDuRefus['motif'], 'nonTentable' | 'pose' | 'bourseInsuffisante' | 'sansMise'>, MsgKey>;
+
 /** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
  *  action. */
 function quoiRefuse(quoi: QuoiRefuse, cat: Catalogue): PlayerText {
@@ -1112,8 +1129,14 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
   switch (r.motif) {
     case 'nonTentable': return r.qui === null ? t('refus.personneNePeutTenter', { quoi: quoiRefuse(r.quoi, cat) }) : t('refus.nePeutTenter', { qui: r.qui, quoi: quoiRefuse(r.quoi, cat) });
     case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
+    case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
+    case 'sansMise': return t('sact.tradeNoStake', { name: r.qui });
+    default: return t(CLE_DU_MOTIF[r.motif]);
   }
 }
+
+/** Le refus `r` rédigé (`humanizeRefus`) ; `null` sans refus. */
+export const refusDit = (r: RaisonDuRefus | null, cat: Catalogue = catalogueDuProcessus()): PlayerText | null => r && humanizeRefus(r, cat);
 
 /** Wrapper : effet de Flow rendu comme UNE phrase (majuscule initiale). Utilisé par `describe`. */
 export function humanizeFlowSentence(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {

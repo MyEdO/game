@@ -14,7 +14,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../../data/schemas/catalogue/libelles';
 import { bourseOf } from '../../engine/bourse';
-import { formatMoney, fromBrass, toBrass } from '../../engine/money';
+import { fromBrass, toBrass } from '../../engine/money';
 import { gagesHebdo } from '../../engine/gages';
 import type { CleDeProgression } from '../../engine/modeleDeProgression';
 import type { Combatant } from '../../engine/types';
@@ -24,6 +24,7 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
 import { makeRNG } from '../../engine/dice';
+import { humanizeRefus } from '../codex/humanize';
 
 const livre = livreDe(catalogueDuBanc());
 let banc: Banc;
@@ -174,7 +175,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const avant = banc.getState().prochainId;
     banc.getState().recruterLeHeros(engage, undefined, { aGages: true });
     expect(banc.getState().prochainId).toBe(avant);
-    expect(banc.getState().refus?.texte).toBe(t('bourse.montantRefuse', { cost: formatMoney(cout) }));
+    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: cout }));
 
     banc.getState().recruterLeHeros(engage);
     const h = banc.getState().party.find((x) => x.id === 'n3')!;

@@ -67,6 +67,7 @@ import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
+import { humanizeRefus } from './codex/humanize';
 
 /** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
 const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
@@ -1758,7 +1759,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const avant = cale();
     const raison = t('if.prixDesAlimentsRegionInconnue');
     const achat = commande({ [PRESERVEE]: 1 });
-    expect(devisDAvitaillement({ ...get(), ...avecLaPosition(get(), null) }, achat, 0).refus).toBe(t('port.pasAQuai'));
+    expect(devisDAvitaillement({ ...get(), ...avecLaPosition(get(), null) }, achat, 0).refus).toBe(humanizeRefus({ motif: 'pasAQuai' }));
     expect(devisDAvitaillement(get(), achat, -1).refus).toBe(t('port.avitaillementVide'));
     expect(devisDAvitaillement(get(), commande({ [FRAIS]: 1 }), 0).refus)
       .toBe(t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' }));
@@ -1795,7 +1796,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it('Avitaillement hors quai : refus nommé, rien ne change', () => {
     set({ vessel: { ...get().vessel!, provisions: vivres({ [PRESERVEE]: 10 }), waterLitres: 100 }, journal: [] });
     const avant = cale();
-    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [PRESERVEE]: 5 }), 2))).toEqual({ journal: [], refus: t('port.pasAQuai') });
+    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [PRESERVEE]: 5 }), 2))).toEqual({ journal: [], refus: humanizeRefus({ motif: 'pasAQuai' }) });
     expect(cale()).toEqual(avant);
   });
 
@@ -1804,7 +1805,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     set({ journal: [] });
     const avant = cale();
     const rations = Math.floor(avant.bourse / RATION_PRESERVEE) + 1;
-    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [PRESERVEE]: rations }), 0))).toEqual({ journal: [], refus: t('bourse.montantRefuse', { cost: formatMoney(fromBrass(rations * RATION_PRESERVEE)) }) });
+    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [PRESERVEE]: rations }), 0))).toEqual({ journal: [], refus: humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(rations * RATION_PRESERVEE) }) });
     expect(cale()).toEqual(avant);
   });
 

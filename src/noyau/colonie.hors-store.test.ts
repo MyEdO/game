@@ -55,6 +55,7 @@ import { t } from '../i18n';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import type { MapPlace, PlaceService } from './worldMap';
+import { humanizeRefus } from './codex/humanize';
 
 const source = { book: 'lustria', page: 212 };
 const BOIS = 'bois-de-fixture';
@@ -461,7 +462,7 @@ describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.
       const s = banc.getState();
       return [autrePortAuHasard(banc.getState, desEnSuite([0], { boucle: true, borne: true }))?.id ?? null, quaiDuGroupe(s, { vehicleId: COQUE }, conditionCtxDe(s), s.catalogue), refusDuPort(s)];
     };
-    expect([dePort(vacant()), dePort(enFonction())]).toEqual([[null, {}, t('lieu.sansPort')], [ICI, { escale: ICI }, t('port.sansNavire')]]);
+    expect([dePort(vacant()), dePort(enFonction())]).toEqual([[null, {}, t('lieu.sansPort')], [ICI, { escale: ICI }, humanizeRefus({ motif: 'sansNavire' })]]);
   });
 });
 

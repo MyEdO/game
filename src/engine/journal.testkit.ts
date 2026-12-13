@@ -88,7 +88,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'mefiance': return e.marchand;
     case 'recolteVide': return e.preneur;
     case 'sansObjet': return e.nom;
-    case 'refus': return e.raison.motif === 'pose' ? e.raison.navire : e.raison.qui ?? '';
+    case 'refus': return e.raison.motif === 'pose' ? e.raison.navire : 'qui' in e.raison ? e.raison.qui ?? '' : '';
     case 'consequencePerdue': return sourceEnClair(e.source);
     case 'peur': return `${e.porteur} ${e.source}`;
     case 'qualiteJugee': return `${e.evaluateur} ${e.lot} ${e.qualite}`;

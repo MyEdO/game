@@ -12,13 +12,14 @@ import { debitBourse } from './bourseFlow';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
-import { formatMoney, fromBrass, type Money } from '../engine/money';
+import { fromBrass, type Money } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { conditionCtx, evalCondition } from '../engine/flowCore';
 import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { humanizeRefus } from './codex/humanize';
 
 /** Le Talent appris : 100 PX à la première acquisition, tuteur de 2 à 20 pa. */
 const TALENT = 'chanceux';
@@ -54,7 +55,7 @@ function jouer(banc: Banc, geste: () => void): { journal: string[]; refus: strin
 }
 
 /** Le refus d'un prix de `sous` sous de cuivre (`refusDuPrix`). */
-const refusDuMontant = (sous: number) => t('bourse.montantRefuse', { cost: formatMoney(fromBrass(sous)) });
+const refusDuMontant = (sous: number) => humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(sous) });
 
 /** Vide la bourse du héros par la couture de débit. */
 function viderLaBourse(banc: Banc, heroId: string): void {

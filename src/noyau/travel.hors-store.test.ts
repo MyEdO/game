@@ -388,7 +388,7 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
     expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });
 
-  it('surcharge EN ROUTE (le groupe se charge à la halte) : recap « stalled »', () => {
+  it('surcharge EN ROUTE (le groupe se charge à la halte) : le refus `surcharge` au journal, recap « stalled »', () => {
     setup(map({ km: 30 }));
     banc.getState().partirEnVoyage('r1', 'pied');
     expect(banc.getState().pendingRest?.phase).toBe('setup');
@@ -396,7 +396,9 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
     const h = banc.getState().party[0];
     const hallebardes = Array.from({ length: 8 }, (_, i): ItemInstance => ({ ...itemFromTrappingById('hallebarde', idsDeTest)!, uid: `hb${i}`, enc: 3 }));
     banc.setState({ party: [{ ...h, items: [...(h.items ?? []), ...hallebardes] }] });
+    const avant = banc.getState().journal.length;
     sleepThroughHalt();
+    expect(banc.getState().journal.slice(avant).filter((e) => e.sorte === 'refus'), 'l’arrêt dit son refus typé (#6719)').toEqual([{ sorte: 'refus', raison: { motif: 'surcharge' } }]);
     expect(banc.getState().travelRecap?.status).toBe('stalled');
     expect(banc.getState().travelPlan?.interrupted).toBe(true);
   });

@@ -24,6 +24,7 @@ import {
 } from './seaVoyageFlow';
 import { resolvePortRef } from './worldMap';
 import { refusAQuai, rolesRecrutables } from './portFlow';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { plafondDePlanque } from './seaActivities';
 import { installCost, piecesDeLaReparation } from '../engine/shipBuild';
 import { encDeLaCapacite, itemFromTrappingById } from '../engine/items';
@@ -99,8 +100,8 @@ describe('#3059 — chantier naval : un seul devis pour l’écran et le geste',
       const devis = devisDeChantier(partie.etat().vessel!, null, partie.etat().party, partie.etat().catalogue);
       // MDG 13 l.643 : 1 CO par Blessure → 4 CO. MDG 13 l.152-159 : Salissures niveau 2 → 10 % du coût de base
       // de la cogue (300 CO) → 30 CO.
-      expect(devis.refusReparation).toBe(t('bourse.montantRefuse', { cost: '4 CO' }));
-      expect(devis.refusCarenage).toBe(t('bourse.montantRefuse', { cost: '30 CO' }));
+      expect(devis.refusReparation).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 4 }) }));
+      expect(devis.refusCarenage).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 30 }) }));
       expect(ditParLAppel(partie, partie.envoyer({ type: 'reparerLeNavire', args: [] }))).toEqual({ journal: [], refus: devis.refusReparation });
       expect(ditParLAppel(partie, partie.envoyer({ type: 'carenerLeNavire', args: [] }))).toEqual({ journal: [], refus: devis.refusCarenage });
       expect(partie.etat().vessel!.wounds!.current).toBe(B - 4);
@@ -153,7 +154,7 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
     const partie = aQuai(navire(), vide);
     try {
       const refus = devisDAmelioration(partie.etat().vessel, trait.id, 1, partie.etat().party, null, undefined, partie.etat().catalogue).refus;
-      expect(refus).toBe(t('bourse.montantRefuse', { cost: `${gold} CO` }));
+      expect(refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: gold }) }));
       partie.envoyer({ type: 'installerLAmelioration', args: [trait.id, 1] });
       expect(partie.etat().refus?.texte).toBe(refus);
       expect(partie.etat().vessel!.upgrades ?? []).toEqual([]);
@@ -173,11 +174,10 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
       vessel: null,
     }, entrees);
     try {
-      const refus = refusAQuai(partie.etat());
-      expect(refus).toBe(t('port.sansNavire'));
+      expect(refusAQuai(partie.etat())).toEqual({ motif: 'sansNavire' });
       partie.envoyer({ type: 'ouvrirLePort', args: [] });
       expect(partie.etat().port).toBeNull();
-      expect(partie.etat().refus?.texte).toBe(refus);
+      expect(partie.etat().refus?.texte).toBe(humanizeRefus({ motif: 'sansNavire' }));
     } finally {
       partie.fermer();
     }
@@ -405,7 +405,7 @@ describe('#4214 — un geste à quai porte sur le navire à quai au lieu du grou
     try {
       const avant = { bourse: bourseDuGroupe(partie), vessel: partie.etat().vessel };
       partie.envoyer({ type, args: [...args] } as never);
-      expect(partie.etat().refus?.texte).toBe(t('port.pasAQuai'));
+      expect(partie.etat().refus?.texte).toBe(humanizeRefus({ motif: 'pasAQuai' }));
       expect(bourseDuGroupe(partie)).toBe(avant.bourse);
       expect(partie.etat().vessel).toEqual(avant.vessel);
       expect(partie.etat().port).toBeNull();
@@ -522,7 +522,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   it('hors quai : refus du quai', () => {
     const h = reparateur({ [CONSTRUCTEUR]: 10 }, 10);
     const { getState: get } = bancDe([h], navire({ escale: lieuDeTest('B'), wounds: { current: B - 8, max: B } }));
-    expect(devisDeChantier(get().vessel!, refusAQuai(get()), get().party, get().catalogue).refusReparationParLeGroupe).toBe(t('port.pasAQuai'));
+    expect(devisDeChantier(get().vessel!, refusDit(refusAQuai(get())), get().party, get().catalogue).refusReparationParLeGroupe).toBe(humanizeRefus({ motif: 'pasAQuai' }));
     get().reparerParLeGroupe();
     expect(get().pendingCascade).toBeNull();
   });
@@ -530,7 +530,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   it('coque pleine portant un Critique : le constructeur passe, le refus du groupe ne dit pas la coque intacte', () => {
     const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [ANCIENNE_NOTE] }), null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)], catalogueDuBanc());
     expect(d.refusReparation).toBeNull();
-    expect(d.refusReparationParLeGroupe).toBe(t('sv.aucuneBlessureARestaurer'));
+    expect(d.refusReparationParLeGroupe).toBe(humanizeRefus({ motif: 'aucuneBlessureARestaurer' }));
   });
 
   it('sans pièces détachées, ni en cale ni sur les héros : refus nommé, aucun jet', () => {

@@ -50,6 +50,7 @@ import { catalogueDeLaPartie } from './contenu';
 import { redigerLEntree } from './journal';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
+import { humanizeRefus } from '../noyau/codex/humanize';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -449,7 +450,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     const lignes = recit({ ...base, status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, river, lines }] });
     expect(lignes).toContainEqual(['recit/jour/0', expect.any(String), [
       [expect.stringContaining(t('fleuve.ventDeCote')), 'neutre'], [t('ecran.voyage.effetDuVent', { effet: '+20' }), 'neutre'],
-      [t('fleuve.modificateurDeDerive'), 'alerte'], [t('fleuve.sansReparateur'), 'alerte'], [t('fleuve.sansBarreur'), 'neutre'],
+      [t('fleuve.modificateurDeDerive'), 'alerte'], [humanizeRefus({ motif: 'sansReparateur' }), 'alerte'], [t('fleuve.sansBarreur'), 'neutre'],
     ]]);
   });
 

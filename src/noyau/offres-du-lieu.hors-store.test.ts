@@ -16,6 +16,7 @@ import { lieuEnVue } from './lieuEnVue';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDuMontant } from './bourseFlow';
 import { refusAQuai } from './portFlow';
+import { refusDit } from './codex/humanize';
 import { fromBrass } from '../engine/money';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Offre } from '../data/schemas/grammaire/offre';
@@ -73,7 +74,7 @@ describe('les offres d’un établissement du lieu, prises par leur verbe', () =
 
   it.each(PRISES)('« %s » offre « %s » à prix : sans le sou, refusée au geste et au verbe d’un même verdict, rien d’ouvert', (etablissement, offreId) => {
     const banc = monter(bourg(HORS_DE_PORTEE));
-    const refus = refusDuMontant(banc.getState(), fromBrass(MONTANT));
+    const refus = refusDit(refusDuMontant(banc.getState(), fromBrass(MONTANT)));
     expect(refus).not.toBeNull();
     expect(geste(banc, etablissement, offreId)?.refus).toBe(refus);
     banc.getState().prendreLOffre(etablissement, offreId);
@@ -82,7 +83,7 @@ describe('les offres d’un établissement du lieu, prises par leur verbe', () =
 
   it('le port, sans navire à quai : son geste est fermé avant le clic par la raison du quai, que le verbe dit', () => {
     const banc = monter(bourg());
-    const refus = refusAQuai(banc.getState());
+    const refus = refusDit(refusAQuai(banc.getState()));
     expect(refus).not.toBeNull();
     expect(geste(banc, SERVICE_CITE.port, 'entrer')?.refus).toBe(refus);
     banc.getState().prendreLOffre(SERVICE_CITE.port, 'entrer');

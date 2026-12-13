@@ -13,6 +13,7 @@ import { emptyScene } from './monde/scene';
 import { offresDExploration } from './interactionsDExploration';
 import { gestesDExploration } from './gestesDExploration';
 import { refusDuMontant } from './bourseFlow';
+import { refusDit } from './codex/humanize';
 import { creerPartie } from './partie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -35,7 +36,7 @@ const TEMOIN: FlowDeScene = {
 };
 const MONTANT = 12;
 const prix = (payeur: PrixSansTirage['payeur']): PrixSansTirage => ({ montant: { brass: MONTANT }, payeur });
-const REFUS = refusDuMontant({ party: [], compagnies, compagnieDuGroupe }, fromBrass(MONTANT));
+const REFUS = refusDit(refusDuMontant({ party: [], compagnies, compagnieDuGroupe }, fromBrass(MONTANT)));
 
 /** La bourse du héros `id`, au groupe ou en réserve, en sous. */
 const bourseDans = (s: Jeu, id: string): number => toBrass(bourseOf(garanti(placeDuHeros(s, id), id, 'héros placé').heros));

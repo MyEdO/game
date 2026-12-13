@@ -59,6 +59,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { humanizeRefus } from './codex/humanize';
 
 /**
  * VOYAGE FLUVIAL (MSRC 7) — la descente du Reik en barge JOUÉE jour par jour. Depuis la Phase B, TOUS
@@ -453,7 +454,7 @@ describe('devis et départ fluviaux', () => {
     const [route] = carte.routes;
     const maritime: MapRoute = { ...route, modes: ['mer'], river: undefined, sea: true };
     const depuisB = { ...get(), worldMap: { ...carte, routes: [maritime] } };
-    expect(refusDeDepart(depuisB, maritime.id, 'mer')).toBe(t('port.pasAQuai'));
+    expect(refusDeDepart(depuisB, maritime.id, 'mer')).toBe(humanizeRefus({ motif: 'pasAQuai' }));
     expect(refusDeDepart({ ...depuisB, vessel: { ...get().vessel!, escale: undefined } }, maritime.id, 'mer')).toBeNull();
 
     const destination = { id: lieuDeTest('C'), label: 'Quai aval', pos: { x: 100, y: 0 }, scene: { id: 'quai-c' } };

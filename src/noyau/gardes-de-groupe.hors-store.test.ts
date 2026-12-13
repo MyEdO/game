@@ -28,6 +28,8 @@ import { addCondition, hasCondition, poserEtatAAuteur } from '../engine/conditio
 import { ouvrirDialogue, reponsesDuNoeud } from './dialogue';
 import type { Dialogue } from './monde/scene';
 import type { Combatant } from '../engine/types';
+import { humanizeRefus } from './codex/humanize';
+import { toMoney } from '../engine/money';
 
 let banc: Banc;
 beforeEach(() => { poserLesPretires(); banc = ouvrirLeBanc(); seedBattleRng(7); });
@@ -214,9 +216,9 @@ describe('dialogue — le refus d’une réponse est un TEXTE, dit par le choix 
     setBourseBrass(a, 0, idsDeTest);
     banc.setState({ party: [a] });
     banc.setState({ screen: 'campaign', dialogue: ouvrirDialogue(get(), dlg) });
-    expect(reponsesDuNoeud(get())[0].refus).toBe(t('bourse.montantRefuse', { cost: '50 CO' }));
+    expect(reponsesDuNoeud(get())[0].refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 50 }) }));
     get().fenetreChoisir('dialogue', 'reponse', 'payer');
-    expect(dernier()).toBe(t('bourse.montantRefuse', { cost: '50 CO' }));
+    expect(dernier()).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 50 }) }));
   });
 
   it('siège qui ne décide pas pour le groupe : l’écran et le clic nomment le siège qui répond (#5298)', () => {

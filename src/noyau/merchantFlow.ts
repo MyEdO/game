@@ -129,7 +129,7 @@ import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { ecrireLesPorteurs, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import { compagnieDeLaPlace, effectifDeLaCompagnie, membreParId, placeDuHeros } from './compagnies';
 import { campDuJet, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { recapDe } from './recapLine';
 
 type LigneDeStock = { id: string; qty: number };
@@ -374,7 +374,7 @@ export const refusDuPayeur = (hero: Combatant, total: Money): string | null => r
 /** Refus de la bourse d'un achat de payer `montant` : celui de son payeur (`refusDuPayeur`), sinon celui des porteurs de
  *  sa cotisation (`refusDesPorteurs`). */
 const refusDeLaBourseDAchat = ({ payeur, party }: ContexteDAchat, montant: Money): string | null =>
-  payeur ? refusDuPayeur(payeur, montant) : refusDesPorteurs(party, montant);
+  payeur ? refusDuPayeur(payeur, montant) : refusDit(refusDesPorteurs(party, montant));
 
 /** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au négociateur du groupe le mieux doté, en % :
  *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818 ; `bargainPct`). 0 sans

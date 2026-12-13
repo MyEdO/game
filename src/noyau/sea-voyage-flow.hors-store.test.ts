@@ -113,6 +113,7 @@ import { texteDe, texteOuNomDe, jetDe, entreeDeMaladie } from '../engine/journal
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { humanizeRefus } from './codex/humanize';
+import { toMoney } from '../engine/money';
 
 /** Le réseau où le siège 1, assis à la table (`siegesDeLaTable`), tient le rôle MJ. */
 const mjAuSiege1 = (net: NetState): NetState => poserLeSiegeMJ({ ...net, seatNames: { ...net.seatNames, 1: 'MJ' } }, 1);
@@ -2968,7 +2969,7 @@ describe('services portuaires (#30)', () => {
     // Bourse insuffisante → refus (il ne reste que 10 CO, la réparation de 40 Blessures en coûte 40).
     set({ vessel: { ...get().vessel!, wounds: { current: 10, max: 50 } } });
     expect(portRepairVessel(get, set)).toEqual([]);
-    expect(get().refus?.texte).toBe(t('bourse.montantRefuse', { cost: '40 CO' }));
+    expect(get().refus?.texte).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 40 }) }));
   });
 
   it('pose d’une Amélioration : coût par bande de Taille (MDG 12) — Nid-de-pie sur une cogue (25 m, Moyenne) = 5 CO', () => {

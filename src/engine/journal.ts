@@ -11,6 +11,7 @@ import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
 import type { FavorLevel } from './favor';
+import type { Money } from './money';
 import type { RaisonSansObjet } from './ops';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
@@ -193,7 +194,13 @@ export type QuoiRefuse = TestDesigne | { action: PlayerText };
  *  personne dans le groupe. LDB 09 l.30 */
 export type RaisonDuRefus =
   | { motif: 'nonTentable'; qui: PlayerText | null; quoi: QuoiRefuse }
-  | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: PlayerText };
+  | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: PlayerText }
+  | { motif: 'bourseInsuffisante'; cout: Money }
+  | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
+  | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }
+  | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
+  | { motif: 'entretienSansNavire' | 'entretienIndisponible' }
+  | { motif: 'sansMise'; qui: PlayerText };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 
