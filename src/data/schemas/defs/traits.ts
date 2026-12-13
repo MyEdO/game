@@ -68,11 +68,15 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   unstable: z.boolean().optional(),
   painless: z.boolean().optional(),
   psychImmuneIfAhead: z.boolean().optional(),
+  /** CRB 115 l.19 */
+  psychImmuneAvecElan: refs('psychology').optional(),
   /** LDB 21 l.33 ; `parsePsychTraits` (`engine/psych/registry.ts`) */
   psychType: idDe('psychology', { horsMarqueurs: ['psychImmune'] }).optional(),
   /** LDB 85 l.143-144 */
   psychImmune: z.boolean().optional(),
   psychIndice: z.number().optional(),
+  /** CRB 115 l.70 */
+  psychChar: charKeySchema.optional(),
   /** LDB 85 l.381-383 ; CRB 115 l.234 */
   psychParTaille: listeSansCle(z.array(psychParTailleSchema)).optional(),
   /** MDG 07 l.250 */
@@ -139,9 +143,11 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   unstable: { label: 'Instable' },
   painless: { label: 'Insensible à la douleur' },
   psychImmuneIfAhead: { label: 'Immunité psychologique en supériorité' },
+  psychImmuneAvecElan: { label: 'Immunités psychologiques avec Momentum', hint: 'Psychologies auxquelles le porteur est immunisé tant qu’il a du Momentum' },
   psychType: { label: 'Type psychologique' },
   psychImmune: { label: 'Immunité psychologique' },
   psychIndice: { label: 'Indice psychologique' },
+  psychChar: { label: 'Caractéristique des Tests de Psychologie', hint: 'Le Test de Psychologie se fait sur cette Caractéristique' },
   psychParTaille: { label: 'Psychologie causée par la Taille', hint: 'Envers qui est plus petit, si la créature est agressive' },
   psychCible: { label: 'Cible psychologique' },
   grantGroups: { label: 'Groupes accordés' },

@@ -5008,7 +5008,39 @@
     },
     "combat": {
       "fearImmune": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fearless-enemy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "928b170957f501c6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.258"
+        },
+        "test": null,
+        "combat": {
+          "immunitePsyEnvers": [
+            "peur"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "saut-carpe",

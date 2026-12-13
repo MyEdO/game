@@ -290,6 +290,16 @@ export function bellicosePsychImmune(c: Pick<Combatant, 'traits' | 'advantage'>,
   return traitCapability(c.traits, 'psychImmuneIfAhead', cat) && elanDe(c) > foesMaxAdvantage;
 }
 
+/** Les Psychologies auxquelles un Trait du porteur immunise tant qu'il a du Momentum (`psychImmuneAvecElan`). CRB 115 l.19 */
+export function immunitesPsyAvecElan(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return (traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.psychImmuneAvecElan ?? []);
+}
+
+/** La Caractéristique sur laquelle un Trait du porteur fait ses Tests de Psychologie (`psychChar`). CRB 115 l.70 */
+export function psychCharDe(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): CharKey | undefined {
+  return (traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.psychChar).find((k) => k !== undefined);
+}
+
 /** Fabriqué (LDB 85 l.142). */
 export function isMindless(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'mindless', cat);

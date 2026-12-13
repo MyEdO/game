@@ -44,10 +44,10 @@ import {
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { applyOps } from '../engine/ops';
 import { startCascade, denouerLaRangee } from './cascade';
+import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { makeBandFactory, rollStep, stepDetail, stepPsych, stepSansPeur } from './rollSeam';
 import { porteurParId } from './monde/combatants';
 import { subirLaTerreur } from './cibleAcquise';
@@ -76,12 +76,12 @@ interface PsychDue { hero: Combatant; decl: PsychBandDecl; icon: IconId; label: 
 /** RANGÉE d'une bande : le Test de CE héros, `psychTest` (mêmes données que le combat), monté par le
  *  monteur canonique (`rollStep`) : base nue, pénalité d'États nommée (LDB 16 l.90, l.125), cible bornée. */
 function psychRow(hero: Combatant, kind: string, sansPeur: boolean, cat: Catalogue): BatchParticipant {
-  const { skill, difficulty } = psychTest(kind, sansPeur, cat);
-  const label = refLabel('skills', skill, undefined, cat);
+  const { teste, difficulty } = psychTest(kind, hero, sansPeur, cat);
+  const label = testSkillLabel(teste, cat);
   return {
     id: hero.id, interactive: true, result: null,
-    label: sansPeur ? stepSansPeur(label, cat) : label, teste: { skill: structuredClone(skill) }, difficulty, // #2097
-    ...rollStep({ actor: hero, test: { skill }, difficulty }, cat),
+    label: sansPeur ? stepSansPeur(label, cat) : label, teste: structuredClone(teste), difficulty, // #2097
+    ...rollStep({ actor: hero, test: teste, difficulty }, cat),
     ...(sansPeur ? { meta: { sansPeur: true } } : {}),
   };
 }

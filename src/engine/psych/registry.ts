@@ -51,7 +51,7 @@ export function parsePsychTraits(traits: TraitList, cat: Catalogue = catalogueDu
   for (const x of traits) {
     const caps = entreeDe('traits', x.id, cat)?.capabilities;
     if (!caps) continue;
-    if (caps.psychImmune || caps.swarm || caps.mindless) out.psychImmune = true; // Nuée LDB 85 l.253 ; Fabriqué LDB 85 l.142
+    if (caps.psychImmune || caps.swarm) out.psychImmune = true; // Nuée LDB 85 l.253
     const pt = caps.psychType;
     if (pt && !psychologieOfferte(pt, cat)) continue;
     // CRB 115 l.104

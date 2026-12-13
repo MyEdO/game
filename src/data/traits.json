@@ -115,7 +115,93 @@
     ],
     "rendu": {
       "id": "morsure"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hungry",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "65002b14b5cd0b7f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.134"
+        },
+        "effects": [
+          {
+            "trigger": "onKill",
+            "on": "soi",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "accessible"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "loseTurn"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onCorpseFound",
+            "on": "soi",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "accessible"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "loseTurn"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "amphibie",
@@ -287,6 +373,11 @@
           "book": "core-rulebook-5e",
           "page": 356,
           "note": "CRB 115 l.19"
+        },
+        "capabilities": {
+          "psychImmuneAvecElan": [
+            "peur"
+          ]
         }
       }
     ],
@@ -799,7 +890,36 @@
     "capabilities": {
       "psychType": "phobie",
       "psychIndice": 0
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "afraid-target",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "447b112b0a66addc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.7"
+        },
+        "capabilities": {
+          "psychType": "phobie"
+        }
+      }
+    ]
   },
   {
     "id": "elite",
@@ -941,12 +1061,44 @@
     },
     "capabilities": {
       "mindless": true,
-      "woundsUseForce": true
+      "woundsUseForce": true,
+      "psychImmune": true
     },
     "passive": [
       {
         "op": "attackKeyword",
         "keyword": "magic"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "construct",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "107badc29500aa2d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.70"
+        },
+        "capabilities": {
+          "mindless": true,
+          "woundsUseForce": true,
+          "psychChar": "endurance"
+        }
       }
     ]
   },
@@ -1879,7 +2031,37 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Effrayant, Peur 1 par prise, première prise (LDB 07 l.105), par point d’Indice ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fear-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "961c32edeab1bfda"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.104"
+        },
+        "capabilities": {
+          "psychType": "peur",
+          "psychIndice": 1
+        }
+      }
+    ]
   },
   {
     "id": "pisteur",

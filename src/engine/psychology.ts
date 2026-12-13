@@ -6,7 +6,7 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, type TerreurSubie } from './types';
-import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { t } from '../i18n';
@@ -28,7 +28,8 @@ import { SizeCategory, sizeGap } from './size';
 import { COND, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
 import { groupMatch, groupesDe, groupesPercus, racesDe, selonLOrdreDesGroupes, type PorteurDeGroupes } from './groups';
 import { campOf, relationBetween } from './relations';
-import { bellicosePsychImmune, traitCapability } from './traits/dispatch';
+import { bellicosePsychImmune, immunitesPsyAvecElan, psychCharDe, traitCapability } from './traits/dispatch';
+import { elanDe } from './elan';
 import { featuresOf } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
 import { traitsConferes, varierLaReserve } from './talentEffects';
@@ -228,12 +229,13 @@ export function psychResolution(kind: string, cat: Catalogue = catalogueDuProces
   return { mode: d?.resolution, failCondition: d?.failCondition?.id, failAmount: d?.failAmount, becomes: d?.becomes?.id };
 }
 
-/** Le Test de Psychologie d'un état, lu en DONNÉES (`psychology.json` `test`) — SOURCE UNIQUE du Test de
- *  combat, de la bande de rencontre, de l'IA et de la puce d'état ; défauts : en-tête de ce module.
- *  `sansPeur` : Accessible. LDB 10 l.1051 */
-export function psychTest(kind: string, sansPeur = false, cat: Catalogue = catalogueDuProcessus()): { skill: RefDesignee; difficulty: Difficulty } {
+/** Le Test de Psychologie d'un état que passe `porteur`, lu en DONNÉES (`psychology.json` `test`) — SOURCE UNIQUE du
+ *  Test de combat, de la bande de rencontre, de l'IA et de la puce d'état ; défauts : en-tête de ce module. Un Trait
+ *  `psychChar` du porteur le fait sur sa Caractéristique. `sansPeur` : Accessible. LDB 10 l.1051 ; CRB 115 l.70 */
+export function psychTest(kind: string, porteur: Pick<Combatant, 'traits'>, sansPeur = false, cat: Catalogue = catalogueDuProcessus()): { teste: TestDesigne; difficulty: Difficulty } {
   const td = entreeDe('psychologies', kind, cat)?.test;
-  return { skill: td?.skill ?? { id: 'calme' }, difficulty: sansPeur ? 'accessible' : td?.difficulty ?? DIFFICULTE_PAR_DEFAUT };
+  const characteristic = psychCharDe(porteur.traits, cat);
+  return { teste: characteristic ? { characteristic } : { skill: td?.skill ?? { id: 'calme' } }, difficulty: sansPeur ? 'accessible' : td?.difficulty ?? DIFFICULTE_PAR_DEFAUT };
 }
 
 /** Une affliction psy est-elle ACTIVE ? Ciblé : drapeau `active` ; sinon `sousPeur`. */
@@ -263,7 +265,18 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
     if (d?.immuneWhileActive?.includes(channel)) return true;
     if (d?.immuneToFromTarget?.includes(channel) && p.cible && vise(p.cible, s, 'appartenance', self, cat)) return true;
   }
+  // CRB 115 l.19 ; CRB 021 l.258
+  if (elanDe(self) > 0 && immunitesPsyAvecElan(self.traits, cat).includes(channel)) return true;
+  if (featuresOf(self, cat).some(({ def, ctx }) => def.immunitePsyEnvers?.includes(channel) && specVise(ctx.spec, s, self, cat))) return true;
   return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
+}
+
+/** La spécialisation `spec` d'un Talent vise-t-elle la source `s` : toute source sans spécialisation, sinon la source
+ *  du groupe qu'elle nomme. LDB 10 l.1051 ; CRB 021 l.258 */
+function specVise(spec: string | undefined, s: SourcePsy, self: Combatant, cat: Catalogue): boolean {
+  if (spec == null) return true;
+  const cible = ciblePsyLue(spec, cat);
+  return cible !== undefined && varianteDe(cible) === 'groupe' && vise(cible, s, 'percu', self, cat);
 }
 
 /** Les entrées des Traits psy POSSÉDÉS par `self` qui jouent toujours envers leur Cible (`enversLaCibleToujours`) et dont
@@ -398,12 +411,7 @@ export function supersededLines(c: Combatant, cat: Catalogue = catalogueDuProces
 /** `self` porte-t-il « Sans Peur » (possédé, ou accordé sans spécialisation) contre la source `s` qu'il
  *  RENCONTRE ? Éligibilité au Test allégé, jamais une immunité. LDB 10 l.1051 ; #3045 */
 export function sansPeurVs(self: Combatant, s: SourcePsy, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(self, cat).some(({ def, ctx }) => {
-    if (!def.fearImmune) return false;
-    if (ctx.spec == null) return true;
-    const cible = ciblePsyLue(ctx.spec, cat);
-    return cible !== undefined && varianteDe(cible) === 'groupe' && vise(cible, s, 'percu', self, cat);
-  });
+  return featuresOf(self, cat).some(({ def, ctx }) => !!def.fearImmune && specVise(ctx.spec, s, self, cat));
 }
 
 /** `sansPeurVs` face à une source NOUVELLE de Peur/Terreur (`kind` non ciblé, aucune Peur déjà posée par

@@ -1231,6 +1231,62 @@
       "id": "effroi"
     },
     "marqueCouleur": "#9070b0",
-    "marqueVisuel": "effroi"
+    "marqueVisuel": "effroi",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "afraid-target",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "447b112b0a66addc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.7"
+        },
+        "maison": "Sans Rating de Peur de la Cible, l’Indice vaut 1 (CRB 115 l.104 ; lecture A30 de #6165).",
+        "passive": null,
+        "effects": null,
+        "gating": null,
+        "psychImmune": null,
+        "pasDeGainDElan": null,
+        "cibles": [
+          "groupe",
+          "individu"
+        ],
+        "endedByOtherPsych": null,
+        "immuneToFromTarget": null,
+        "enversLaCibleToujours": null,
+        "combat": null,
+        "attackDR": null,
+        "immuneWhileActive": null,
+        "containedSocialMod": null,
+        "targetCauses": {
+          "kind": "peur",
+          "indice": 1
+        },
+        "triggerOn": null,
+        "retestAt": null,
+        "stake": null,
+        "stakeForm": null,
+        "resolution": null,
+        "failCondition": null,
+        "failAmount": null,
+        "becomes": null,
+        "test": null
+      }
+    ]
   }
 ]
