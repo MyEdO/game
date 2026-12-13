@@ -87,6 +87,10 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 const NOMMES = [
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
   'compagnie',
+  // `testMod.unite` et `incomingAttackMod.unite`, `incomingAttackMod.rangee` (#6165) : l'unité d'une pénalité d'État ou d'un apport à l'attaquant, la rangée de table qu'il partage. CRB 036 l.159 ; CRB 042 l.13
+  'dr|desavantage',
+  'dr|avantage',
+  'couvert',
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
   'N|NE|E|SE|S|SO|O|NO',
@@ -349,7 +353,7 @@ const NOMMES = [
   'sl|st|legs|arms|head',
   // Payloads d'`OP_DEFS` : `armourBypassCategorieSchema`, `loseTurnWhatSchema`, `zoneShapeSchema`
   // (`grammaire/mecanique.ts`) ;
-  // `porteeDAssautSchema` (`grammaire/mecanique.ts`), source du type moteur `PorteeDAssaut`.
+  // `porteeDAssautSchema` (`grammaire/valeurs.ts`), source du type moteur `PorteeDAssaut`.
   'melee|distance|all',
   'action|movement',
   'all|metal|nonMagic|nonMetal',

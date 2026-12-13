@@ -100,6 +100,7 @@
         },
         "lockedReason": "il faut regagner au moins 1 Blessure",
         "resolveHeals": 1,
+        "bloqueLeSoinAZero": null,
         "passive": [
           {
             "op": "incomingAttackMod",
@@ -180,6 +181,7 @@
         "lockedUntil": null,
         "lockedReason": null,
         "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
         "persistsAfterCombat": null,
         "aLaSortie": null,
         "grantGroups": null,
@@ -443,6 +445,7 @@
       }
     ],
     "perStack": true,
+    "bloqueLeSoinAZero": true,
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -722,6 +725,7 @@
         "lockedUntil": null,
         "lockedReason": null,
         "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
         "persistsAfterCombat": true,
         "grantGroups": null,
         "typeDeDegats": null

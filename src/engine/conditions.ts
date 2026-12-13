@@ -36,7 +36,7 @@ import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
-import type { PorteeDAssaut } from '../data/schemas/grammaire/mecanique';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import { type Applique, type FaitDEtat, type MitigationDesBlessures, entreeDeFait } from './faits';
 import { campOf, estUnHeros } from './relations';
@@ -46,7 +46,8 @@ import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { memeSource } from './suspension';
-import type { GameOp, PairedSense } from './ops';
+import type { GameOp, PairedSense, PerSL } from './ops';
+import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
@@ -208,11 +209,14 @@ export function sansReactionAuxEtats<T>(fn: () => T): T {
   }
 }
 
-/** Retrait d'États « 1 + DR » borné au nombre de pions présents (LDB 16 : Empêtré l.61,
- *  En flammes l.77, Empoisonné l.70, Sonné l.125, arrêt d'Hémorragie l.107). Un Test raté n'en retire aucun. */
-export function recoveredStacks(dr: number, stacks: number, success: boolean): number {
+/** Un pion de plus par DR. LDB 16 l.61, l.70, l.77, l.107, l.125 */
+const UN_PAR_DR: PerSL = { every: 1, amount: 1 };
+
+/** Pions retirés par un Test réussi au DR `dr`, un plus l'échelle `parDR` (`slBonus`), bornés aux `stacks` présents ; aucun sur
+ *  un échec. LDB 16 l.61, l.70, l.77, l.107, l.125 ; CRB 042 l.43 */
+export function recoveredStacks(dr: number, stacks: number, success: boolean, parDR: PerSL = UN_PAR_DR): number {
   if (!success || stacks <= 0) return 0;
-  return Math.min(stacks, 1 + Math.max(0, dr));
+  return Math.min(stacks, 1 + slBonus({ sl: dr }, parDR));
 }
 
 /** EMPILEMENT d'une pose sur un pion DÉJÀ PORTÉ — SOURCE UNIQUE des poseurs (`addCondition`,
@@ -357,6 +361,7 @@ function poserLesPions(c: Combatant, id: string, value: number, sourceId: string
       ...(unlockBy != null ? { unlockBy } : {}),
       ...(derivedFrom ? { derivedFrom } : {}),
       ...(sourceId != null ? { sourceId } : {}),
+      ...(entreeDe('etats', id, cat)?.effects?.some((e) => e.tousLes != null) ? { roundsDepuisLaPose: 0 } : {}),
     });
     if (id === COND.inconscient && pose.causeDInconscience && !isInanimate(c) && regimeDesBlessures(cat).regime === 'crb') {
       if (pose.causeDInconscience === 'hemorragie') c.conditions[c.conditions.length - 1].reveilALArretDuSaignement = true;
@@ -1115,25 +1120,27 @@ export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catal
   return best;
 }
 
-/** Restrictions d'Action/Mouvement/défense imposées par les STATUTS portés (États ET Psychologie) —
+/** Restrictions d'Action/Mouvement/défense/attaque imposées par les STATUTS portés (États ET Psychologie) —
  *  lues en DONNÉES (`gatingDeStatutSchema`, etats.json/psychology.json), JAMAIS par-nom : un nouvel État/
- *  trait psy déclare son blocage dans le JSON et le moteur l'applique. Agrégation : `action:'none'` et
- *  `cannotDefend` sont des OU (un seul statut bloquant suffit) ; le Mouvement prend le PIRE
+ *  trait psy déclare son blocage dans le JSON et le moteur l'applique. Agrégation : `action:'none'`,
+ *  `cannotDefend` et les portées `interdit` sont des OU (un seul statut bloquant suffit) ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
  *  qui ferme en plus la Course (`refusDeCourse`). */
 export type MouvementDuStatut = 'normal' | NonNullable<GatingDeStatut['movement']>;
 const RANG_DU_MOUVEMENT: Record<MouvementDuStatut, number> = { normal: 0, half: 1, crawl: 2, none: 3 };
-export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boolean; cannotDefend: boolean; movement: MouvementDuStatut } {
+export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boolean; cannotDefend: boolean; movement: MouvementDuStatut; interdit: Set<Exclude<PorteeDAssaut, 'all'>> } {
   let noAction = false; let cannotDefend = false; let movement: MouvementDuStatut = 'normal';
+  const interdit = new Set<Exclude<PorteeDAssaut, 'all'>>();
   const apply = (g?: GatingDeStatut): void => {
     if (!g) return;
     if (g.action === 'none') noAction = true;
     if (g.cannotDefend) cannotDefend = true;
     if (g.movement && RANG_DU_MOUVEMENT[g.movement] > RANG_DU_MOUVEMENT[movement]) movement = g.movement;
+    for (const p of g.interdit ?? []) for (const x of p === 'all' ? ['melee', 'distance'] as const : [p]) interdit.add(x);
   };
   for (const cond of c.conditions ?? []) apply(entreeDe('etats', cond.id, cat)?.gating);
   for (const p of c.psychState ?? []) apply(entreeDe('psychologies', p.type, cat)?.gating);
-  return { noAction, cannotDefend, movement };
+  return { noAction, cannotDefend, movement, interdit };
 }
 
 /** Ne peut pas se défendre lors d'un Test opposé (Surpris LDB 16 l.135 / Inconscient l.113 « rien faire
@@ -1407,6 +1414,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   // CRB 038 l.155
   for (const x of c.conditions) {
     for (const p of x.pionsLies ?? []) if (p.roundsLeft != null) p.roundsLeft--;
+    if (x.roundsDepuisLaPose != null) x.roundsDepuisLaPose++; // CRB 042 l.73
   }
   echoirLesPions(c, (p) => p.roundsLeft != null && p.roundsLeft <= 0, log, cat);
   // États à DURÉE posés par un sort (« qui dure N Rounds ») : décrément, dissipation à 0.

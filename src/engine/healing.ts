@@ -34,7 +34,7 @@ import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from './regimeDesBlessures';
 
 /** Id STABLE de la Compétence des actes de soin — source unique des sites qui la testent ou la lisent. */
@@ -301,10 +301,17 @@ export interface HealWoundsOptions {
   source?: SourceDuFait;
 }
 
-/** Montant de PB effectivement rendus par un `delta` positif, plafonné par les munitions logées (LDB 62 l.250) — calcul
- *  PUR, SOURCE UNIQUE du plafond de tout soin de PB (`applyHealWounds`, #473). */
+/** `target`, à 0 Blessure, porte-t-il un État dont la donnée bloque le soin (`bloqueLeSoinAZero`) ? Verdict de
+ *  `cappedHealAmount` et du repos (`refusDeRecuperation`). LDB 16 l.74 ; CRB 042 l.103 */
+export function soinBloqueAZero(target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return target.wounds.current === 0 && target.conditions.some((c) => c.value > 0 && entreeDe('etats', c.id, cat)?.bloqueLeSoinAZero === true);
+}
+
+/** Montant de PB effectivement rendus par un `delta` positif, plafonné par les munitions logées (LDB 62 l.250) et nul sous
+ *  un soin bloqué (`soinBloqueAZero`) — calcul PUR, SOURCE UNIQUE du plafond de tout soin de PB (`applyHealWounds`, #473). */
 export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (delta <= 0) return delta;
+  if (soinBloqueAZero(target, cat)) return 0;
   const before = target.wounds.current;
   const cap = Math.max(before, target.wounds.max - lodgedAmmoCount(target, cat) - infectionsActives(target, cat));
   return Math.min(cap, before + delta) - before;

@@ -8,11 +8,12 @@ import { schema as psychologiesSchema, VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSYC
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { entreeEffective } from '../../../engine/variantes';
+import { tableTotale } from '../../../lib/tableTotale';
 
 const cat = catalogueDuProcessus();
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 /** Chaque champ exigé d'une variante de `champs`, déclaré absent. */
-const vide = (champs: readonly string[]) => Object.fromEntries(champs.filter((k) => !ENVELOPPE.includes(k)).map((k) => [k, null]));
+const vide = (champs: readonly string[]) => tableTotale(champs.filter((k) => !ENVELOPPE.includes(k)), () => null);
 const varianteDEtat: Record<string, unknown> = { when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, ...vide(CHAMPS_D_ETAT), nonCumulable: true };
 const etat = (variante: Record<string, unknown>) => [{
   id: 'x', type: 'etats', label: 'X', desc: 'x', source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#ffffff', perStack: true,

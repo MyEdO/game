@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, composer } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { schema as etats } from '../../data/schemas/defs/etats';
+import { schema as etats, VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/etats';
+import { tableTotale } from '../../lib/tableTotale';
 import { blesseDeTest } from '../../engine/combattantDeTest.testkit';
 import { COND, raisonVerrouDe } from '../../engine/conditions';
 import type { Coeur } from '../../engine/modeleDeProgression';
@@ -18,7 +19,8 @@ const releve = 'relevement-de-test';
 const etat = {
   id: COND.aTerre, type: 'etats', label: 'Au sol', desc: 'État du test.', marqueCouleur: '#ffffff', source, nonCumulable: true,
   variants: [{
-    when: { coeur: '4e' }, source, lockedReason: raison, resolveHeals: 1,
+    ...tableTotale(CHAMPS_D_ETAT.filter((k) => !['desc', 'descRef', 'source', 'alsoIn', 'maison'].includes(k)), () => null),
+    when: { coeur: '4e' }, source, nonCumulable: true, lockedReason: raison, resolveHeals: 1,
     lockedUntil: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 },
   }],
 };

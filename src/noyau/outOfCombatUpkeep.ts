@@ -44,6 +44,8 @@ import type { Applique } from '../engine/faits';
 interface EffetDEtatEnFinDeRound {
   effet: TriggeredEffect;
   stacks: number;
+  /** L'État source est une Condition du livre : sa perte entre au pool de fin de Round. CRB 042 l.13 */
+  condition?: true;
 }
 
 interface EntretienDuPorteur {
@@ -52,6 +54,8 @@ interface EntretienDuPorteur {
   perteDeSangTraitee?: true;
   escaladeTraitee?: true;
   effetsRestants?: EffetDEtatEnFinDeRound[];
+  /** La plus forte perte de Blessures d'une Condition déjà subie ce Round (`OpsCtx.pertesDeFinDeRound`). CRB 042 l.13 */
+  perteSubie?: number;
 }
 
 /** Un porteur des Rounds écoulés : un héros du groupe ou de la réserve soumise à l'entretien, ou la fiche gardée d'un PNJ
@@ -72,8 +76,8 @@ export interface RepriseEntretienDesRounds {
 }
 
 function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinDeRound[] {
-  return sourcesDEtats(c, cat).flatMap(({ effects, stacks }) =>
-    effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1 })));
+  return sourcesDEtats(c, cat).flatMap(({ effects, stacks, condition }) =>
+    effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}) })));
 }
 
 function infligeDesDegats({ effet }: EffetDEtatEnFinDeRound): boolean {
@@ -86,10 +90,10 @@ function joueSansPeril({ effet }: EffetDEtatEnFinDeRound): boolean {
   return flowHasTest(effet.flow) || flowLitLaCondition(effet.flow, 'roundDeCombat');
 }
 
-/** `c` porte-t-il une durée en Rounds que `tickDurations` décompte ? */
+/** `c` porte-t-il une durée en Rounds que `tickDurations` décompte, ou un compte de Rounds depuis la pose qu'il avance ? */
 function porteUneDureeEnRounds(c: Combatant): boolean {
   return (c.activeEffects ?? []).some((e) => e.duration.scale === 'rounds')
-    || c.conditions.some((x) => x.roundsLeft != null || x.pionsLies?.some((p) => p.roundsLeft != null))
+    || c.conditions.some((x) => x.roundsLeft != null || x.roundsDepuisLaPose != null || x.pionsLies?.some((p) => p.roundsLeft != null))
     || (c.castPenalties ?? []).some((p) => p.roundsLeft != null)
     || c.focus?.roundsLeft != null;
 }
@@ -183,6 +187,8 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue);
+        // CRB 042 l.73. Le Round compté depuis la pose peut faire échoir une perte périodique.
+        if (!entretien.avecAgonie && effetsDEtatEnFinDeRound(c, catalogue).some(infligeDesDegats)) entretien = { ...entretien, avecAgonie: true };
         direLEntretien(get, set, c, [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)]);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien }));
       }
@@ -190,11 +196,12 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       const { avecAgonie } = entretien;
       const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c, get().catalogue)
         .filter((e) => avecAgonie || joueSansPeril(e));
-      for (const [position, { effet, stacks }] of effets.entries()) {
+      const pertes = { subie: entretien.perteSubie ?? 0 }; // CRB 042 l.11, l.13
+      for (const [position, { effet, stacks, condition }] of effets.entries()) {
         const avant = comptePorteursDeSuite(get());
-        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks });
+        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks, ...(condition ? { pertesDeFinDeRound: pertes } : {}) });
         direLEntretien(get, set, c, lignes);
-        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
+        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1), perteSubie: pertes.subie } }));
       }
       // CRB 038 l.92 ; CRB 042 l.53-55. L'Inconscient reçu au Test ne consomme pas le premier Round de son délai.
       if (avecAgonie && !entretien.perteDeSangTraitee && regimeDesBlessures(get().catalogue).regime === 'crb') {

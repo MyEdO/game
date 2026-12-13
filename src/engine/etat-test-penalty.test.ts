@@ -58,13 +58,13 @@ it('fait jouer restrictions et pénalités de déplacement sous le seul catalogu
   const acteur = mk();
   poserEtatAAuteur(acteur, id, 2, 's', {}, undefined, avec);
   expect(acteur.conditions).toEqual([{ id, value: 1, sourceId: 's' }]);
-  expect(conditionGating(acteur, avec)).toEqual({ noAction: true, cannotDefend: true, movement: 'crawl' });
+  expect(conditionGating(acteur, avec)).toEqual({ noAction: true, cannotDefend: true, movement: 'crawl', interdit: new Set() });
   expect(conditionSeverity(id, avec)).toBe(42);
   expect(isOutOfAction(acteur, avec)).toBe(false);
   const lignes = [{ label: 'Gel du témoin', value: -17, famille: 'jet', ref: { category: 'etats', id } }];
   expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, avec)).toEqual(lignes);
   expect(testStatePenalty(acteur, 'athletisme', {}, avec)).toBe(-17);
-  expect(conditionGating(acteur, sans)).toEqual({ noAction: false, cannotDefend: false, movement: 'half' });
+  expect(conditionGating(acteur, sans)).toEqual({ noAction: false, cannotDefend: false, movement: 'half', interdit: new Set() });
   expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, sans)).toEqual([]);
   expect(testStatePenalty(acteur, 'athletisme', {}, sans)).toBe(0);
   expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, avec)).toEqual(lignes);

@@ -12,10 +12,10 @@
 import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
-import { difficultySchema, enumNomme, maisonSchema, palierSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { difficultySchema, enumNomme, maisonSchema, palierSchema, porteeDAssautSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
-import { porteeDAssautSchema, sensDuJetonSchema, testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
+import { sensDuJetonSchema, testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
 
 export const file = 'regles.json';
 export const famille = 'entite';

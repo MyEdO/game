@@ -115,7 +115,7 @@ import type { TavernGame } from '../engine/tavernGame';
 import type { psychResolution } from '../engine/psychology';
 import type { weaponGroupSkillMode } from '../engine/combat';
 import type { GroupeDArme, ManeuverDef, SkillData, TraitData, TrappingTypeId } from '../data/index';
-import type { PorteeDAssaut } from '../data/schemas/grammaire/mecanique';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import type { ChargeDAttaque } from './bus';
 import type { TypeDAttaque } from './combat/hitModifiers';
 import type { CleDeRegistre } from './modalArbiter';

@@ -251,16 +251,24 @@ export const symptomSeveritySchema = enumNomme({ moderee: 'Modérée', grave: 'G
 export const varianteDeCibleSchema = enumNomme({ groupe: 'un Groupe', individu: 'une personne' });
 export type VarianteDeCible = z.infer<typeof varianteDeCibleSchema>;
 
-/** Restriction d'Action, de Mouvement et de défense qu'un Statut impose à son porteur (`gating` de `etats.json` et de
- *  `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 */
+/** PORTÉE d'attaque : celle d'un ASSAILLANT que vise un passif du défenseur (`incomingAttackMod`, `incomingAdvantage`,
+ *  `src/engine/ops.ts`), ou celle qu'un Statut interdit (`gatingDeStatutSchema`) ; `all` = mêlée ET distance. Source du
+ *  type moteur. */
+export const porteeDAssautSchema = enumNomme({ melee: 'au corps à corps', distance: 'à distance', all: 'au corps à corps et à distance' });
+export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
+
+/** Restriction d'Action, de Mouvement, de défense et d'attaque qu'un Statut impose à son porteur (`gating` de `etats.json`
+ *  et de `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
   movement: z.enum(['none', 'half', 'crawl']).optional(),
   cannotDefend: z.literal(true).optional(),
+  interdit: z.array(porteeDAssautSchema).min(1).optional(),
 }), {
   action: { label: 'Action' },
   movement: { label: 'Déplacement' },
   cannotDefend: { label: 'Défense impossible' },
+  interdit: { label: 'Attaques interdites' },
 });
 export type GatingDeStatut = z.output<typeof gatingDeStatutSchema>;
 
@@ -862,19 +870,17 @@ export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, st
 ) {
   const mask = tableTotale(resolved, () => true);
   const noms = metaDesChamps(entrySchema, { exigees: true });
-  const declarables = (entrySchema.pick(mask as Parameters<typeof entrySchema.pick>[0]) as unknown as z.ZodObject<Pick<T, K>>).partial()
-    .extend(tableTotale(exigees, (cle) => {
-      const champ = entrySchema.shape[cle] as unknown as z.ZodType;
-      return (champ instanceof z.ZodOptional ? champ.unwrap() as z.ZodType : champ).nullable().optional();
-    }))
-    .extend({ when: variantWhenSchema });
   const final = marquerProduit(
-    exigees.length
-      ? declarables.superRefine((v, ctx) => {
+    (entrySchema.pick(mask as Parameters<typeof entrySchema.pick>[0]) as unknown as z.ZodObject<Pick<T, K>>).partial()
+      .extend(tableTotale(exigees, (cle) => {
+        const champ = entrySchema.shape[cle] as unknown as z.ZodType;
+        return (champ instanceof z.ZodOptional ? champ.unwrap() as z.ZodType : champ).nullable().optional();
+      }))
+      .extend({ when: variantWhenSchema })
+      .superRefine((v, ctx) => {
         const manquantes = exigees.filter((cle) => !(cle in v));
         if (manquantes.length) ctx.addIssue({ code: 'custom', message: `variante incomplète : déclare ${manquantes.join(', ')} (\`null\` : absent)` });
-      })
-      : declarables,
+      }),
     'variantOf',
     'variante',
     tableTotale(resolved, (cle) => entrySchema.shape[cle]),
