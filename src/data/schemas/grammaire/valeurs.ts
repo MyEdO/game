@@ -851,15 +851,30 @@ export const variantWhenSchema = nommerChamps(z.strictObject({
  * un champ absent de la variante est hérité de l'entrée de base, un champ présent remplace celui de base EN ENTIER (le
  * livre republie l'entrée entière). `desc`/`source` d'une variante portent la règle stricte 5 (verbatim + folio) comme
  * l'ancre ; `folioIntegrity.mjs` les découvre à toute profondeur (#563).
+ *
+ * `exigees` : les champs qu'une variante COMPLÈTE déclare tous, `null` disant le champ absent de l'entrée effective ;
+ * une variante qui en omet un ne se charge pas (#6165).
  */
 export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, string>>(
   entrySchema: z.ZodObject<T>,
   resolved: readonly K[],
+  exigees: readonly K[] = [],
 ) {
   const mask = tableTotale(resolved, () => true);
   const noms = metaDesChamps(entrySchema, { exigees: true });
+  const declarables = (entrySchema.pick(mask as Parameters<typeof entrySchema.pick>[0]) as unknown as z.ZodObject<Pick<T, K>>).partial()
+    .extend(tableTotale(exigees, (cle) => {
+      const champ = entrySchema.shape[cle] as unknown as z.ZodType;
+      return (champ instanceof z.ZodOptional ? champ.unwrap() as z.ZodType : champ).nullable().optional();
+    }))
+    .extend({ when: variantWhenSchema });
   const final = marquerProduit(
-    (entrySchema.pick(mask as Parameters<typeof entrySchema.pick>[0]) as unknown as z.ZodObject<Pick<T, K>>).partial().extend({ when: variantWhenSchema }),
+    exigees.length
+      ? declarables.superRefine((v, ctx) => {
+        const manquantes = exigees.filter((cle) => !(cle in v));
+        if (manquantes.length) ctx.addIssue({ code: 'custom', message: `variante incomplète : déclare ${manquantes.join(', ')} (\`null\` : absent)` });
+      })
+      : declarables,
     'variantOf',
     'variante',
     tableTotale(resolved, (cle) => entrySchema.shape[cle]),

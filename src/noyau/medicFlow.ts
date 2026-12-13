@@ -186,7 +186,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const sg = garanti(m.surgery, m.patientId ?? undefined, 'opération poursuivie');
   const patient = patientDe(get(), m.patientId);
   const chirurgien = m.npc ? undefined : patientDe(get(), sg.healerId ?? null);
-  const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient));
+  const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient, catalogueDu(get())));
   if (!patient || patient.dead || chirurgienHorsDEtat) return fermerLOperation(get, set);
   if (sg.drCible == null || sg.cumDR < 0) return fermerLOperation(get, set); // CRB 076 l.113
   if (sg.cumDR < sg.drCible) return void set(touchActors(get()));

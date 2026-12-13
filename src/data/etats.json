@@ -99,7 +99,36 @@
           "value": 1
         },
         "lockedReason": "il faut regagner au moins 1 Blessure",
-        "resolveHeals": 1
+        "resolveHeals": 1,
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "melee",
+            "amount": 20
+          },
+          {
+            "op": "testMod",
+            "amount": -20,
+            "movementOnly": true
+          }
+        ],
+        "condition": null,
+        "desavantageAuTestBrut": null,
+        "effects": null,
+        "gating": {
+          "movement": "crawl"
+        },
+        "severity": 75,
+        "aiThreat": 3,
+        "perStack": null,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": true,
+        "recover": null,
+        "persistsAfterCombat": null,
+        "aLaSortie": null,
+        "grantGroups": null,
+        "typeDeDegats": null
       },
       {
         "when": {
@@ -123,7 +152,39 @@
           "book": "core-rulebook-5e",
           "page": 186,
           "note": "CRB 042 l.109-111"
-        }
+        },
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "melee",
+            "amount": 20
+          },
+          {
+            "op": "testMod",
+            "amount": -20,
+            "movementOnly": true
+          }
+        ],
+        "condition": null,
+        "desavantageAuTestBrut": null,
+        "effects": null,
+        "gating": {
+          "movement": "crawl"
+        },
+        "severity": 75,
+        "aiThreat": 3,
+        "perStack": null,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": true,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "persistsAfterCombat": null,
+        "aLaSortie": null,
+        "grantGroups": null,
+        "typeDeDegats": null
       }
     ]
   },
@@ -626,7 +687,46 @@
           "note": "CRB 042 l.53-57"
         },
         "passive": [],
-        "aLaSortie": []
+        "aLaSortie": [],
+        "condition": true,
+        "desavantageAuTestBrut": null,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "stacks": "self"
+                    },
+                    "ignoreTB": true,
+                    "ignoreAP": true
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "severity": 52,
+        "aiThreat": 4,
+        "perStack": true,
+        "stacksReducedBy": "bleedIgnore",
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "persistsAfterCombat": true,
+        "grantGroups": null,
+        "typeDeDegats": null
       }
     ]
   },

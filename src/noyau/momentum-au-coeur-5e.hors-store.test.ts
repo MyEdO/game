@@ -18,6 +18,7 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { loseWounds, poserEtatAAuteur, COND } from '../engine/conditions';
 import { avantageDuCoup, etatDAvantage } from './combat/advantagePool';
 import { heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeTest.testkit';
+import { avecLesConditions } from './elanDuDuel.testkit';
 import { franchirLeRound } from './ouvertureDuTour.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -101,7 +102,7 @@ describe('Momentum au cœur 5e', () => {
     loseWounds(blesse, 1, null, [], null, CAT_5E);
     expect(elanDe(blesse), 'Dégâts').toBe(0);
     const affecte = avecMomentum('affecte');
-    poserEtatAAuteur(affecte, COND.empoisonne, 1, null, {}, undefined, CAT_5E);
+    poserEtatAAuteur(affecte, COND.empoisonne, 1, null, {}, undefined, avecLesConditions(CAT_5E, [COND.empoisonne]));
     expect(elanDe(affecte), 'État').toBe(0);
   });
 
@@ -109,7 +110,7 @@ describe('Momentum au cœur 5e', () => {
     'opposeGagneParEsquive', 'toucheSansOpposition', 'fuiteAdverse', 'desengagementAdverseRate', 'desengagementReussi',
     'sortDuMemeDomaine', 'empoignadeGagnee', 'completeSansPlafond',
   ])('la règle de gain du LDB « %s » ne joue pas (#1816)', (regle) => {
-    expect(elanApresGain(0, 1, 1, regle, CAT_5E)).toBe(0);
+    expect(elanApresGain(0, 1, 1, regle, undefined, CAT_5E)).toBe(0);
   });
 
   it.each<RegleDElan>(['opposeDeMeleePerdu', 'finDeRound', 'surnombre'])('la règle de perte du LDB « %s » ne joue pas (#1816)', (regle) => {

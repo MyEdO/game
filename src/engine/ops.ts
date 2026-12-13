@@ -363,7 +363,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
   return ops.reduce((n, o) => {
     if (o.op === 'gainAdvantage') {
       if (typeof o.amount !== 'number' && !ref) throw new Error(`[avantage de camp] formule d'Avantage sans fiche où la résoudre (#2333)`);
-      return elanApresGain(n, Math.max(0, typeof o.amount === 'number' ? o.amount : resolveFormula(o.amount, ref!, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)), plafond, 'contenu', cat);
+      return elanApresGain(n, Math.max(0, typeof o.amount === 'number' ? o.amount : resolveFormula(o.amount, ref!, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)), plafond, 'contenu', undefined, cat);
     }
     if (o.op === 'spendAdvantage') return elanApresPerte(n, o.amount ?? 'tout', 'contenu', cat);
     throw new Error(`[avantage de camp] op « ${o.op} » hors du vocabulaire d'Avantage d'un camp sans fiche (#2333)`);

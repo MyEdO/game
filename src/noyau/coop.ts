@@ -11,6 +11,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { etatInitialDuJeu, type EtatDeJeu } from './etat';
 import { reposerPaquetDeCampagne } from './monde/registreDesScenes';
 import { catalogueDu } from '../engine/catalogueDu';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { snapshotSave, packHouseRules, unpackHouseRules } from './persistance/save';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -20,7 +21,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
  *  sont refusés par `format-mismatch` (`hote/coop/session.ts`). */
 export function buildDeLaCoop(): string {
   const regles = OPTIONAL_RULES.flatMap((r) => [r.id, r.kind, r.kind === 'mode' ? r.options.join('|') : '', r.kind === 'param' ? r.min : '', r.kind === 'param' ? r.max : '']);
-  return `${FORMAT_SAVE}.${hash32(...regles, '§', ...etatIdsConnus(), 'cadenceHote', ...CADENCE_MODES).toString(36)}`;
+  return `${FORMAT_SAVE}.${hash32(...regles, '§', ...etatIdsConnus(catalogueDuProcessus('bibliotheque')), 'cadenceHote', ...CADENCE_MODES).toString(36)}`;
 }
 
 /** Les clés de `EtatDeJeu` LOCALES au client, hors instantané (spec HUD zone 4, spec HUD §1d, `refusVisible.ts`, et la

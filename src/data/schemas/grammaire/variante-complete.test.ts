@@ -1,0 +1,51 @@
+/**
+ * Une variante COMPLÈTE (`document(…, { variantes: 'completes' })`) déclare chaque champ du def hors affichage neutre :
+ * une variante qui en omet un ne se charge pas, et un champ déclaré `null` est absent de l'entrée effective. #1816 ; #6165
+ */
+import { describe, expect, it } from 'vitest';
+import { schema as etatsSchema, VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../defs/etats';
+import { schema as psychologiesSchema, VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSYCHOLOGIE } from '../defs/psychology';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { entreeEffective } from '../../../engine/variantes';
+
+const cat = catalogueDuProcessus();
+const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
+/** Chaque champ exigé d'une variante de `champs`, déclaré absent. */
+const vide = (champs: readonly string[]) => Object.fromEntries(champs.filter((k) => !ENVELOPPE.includes(k)).map((k) => [k, null]));
+const varianteDEtat: Record<string, unknown> = { when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, ...vide(CHAMPS_D_ETAT), nonCumulable: true };
+const etat = (variante: Record<string, unknown>) => [{
+  id: 'x', type: 'etats', label: 'X', desc: 'x', source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#ffffff', perStack: true,
+  variants: [variante],
+}];
+const messages = (r: ReturnType<typeof parserSousCatalogue>) => (r.success ? '' : r.error.issues.map((i) => i.message).join('\n'));
+
+describe('variante complète', () => {
+  it('une variante d’État qui déclare chaque champ se charge', () => {
+    expect(messages(parserSousCatalogue(etatsSchema, etat(varianteDEtat), cat))).toBe('');
+  });
+
+  it('une variante d’État privée d’un champ exigé ne se charge pas, et le refus le nomme', () => {
+    const { gating: _gating, ...incomplete } = varianteDEtat;
+    expect(messages(parserSousCatalogue(etatsSchema, etat(incomplete), cat))).toContain('variante incomplète : déclare gating');
+  });
+
+  it('une variante de Psychologie privée d’un champ exigé ne se charge pas', () => {
+    const psy = (variante: Record<string, unknown>) => [{
+      id: 'x', type: 'psychology', label: 'X', desc: 'x', source: { book: 'guide-frenchy', page: 1 }, marqueCouleur: '#ffffff', rendu: null,
+      variants: [variante],
+    }];
+    const complete: Record<string, unknown> = { when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, ...vide(CHAMPS_DE_PSYCHOLOGIE), pasDeGainDElan: true };
+    expect(messages(parserSousCatalogue(psychologiesSchema, psy(complete), cat))).toBe('');
+    const { stake: _stake, ...incomplete } = complete;
+    expect(messages(parserSousCatalogue(psychologiesSchema, psy(incomplete), cat))).toContain('variante incomplète : déclare stake');
+  });
+
+  it('un champ déclaré `null` est absent de l’entrée effective, un champ déclaré la remplace', () => {
+    const [entree] = etat(varianteDEtat);
+    const effective = entreeEffective(entree as unknown as { variants: [] } & Record<string, unknown>, () => undefined, '5e');
+    expect('perStack' in effective).toBe(false);
+    expect(effective.nonCumulable).toBe(true);
+    expect(entreeEffective(entree as unknown as { variants: [] } & Record<string, unknown>, () => undefined, '4e').perStack).toBe(true);
+  });
+});

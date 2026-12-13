@@ -1,7 +1,7 @@
 /** Les porteurs et les entrées de fixture des duels d'élan (#6163). */
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
-import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { HAST_FX, QUALITE_SANGLE_FX, TALENT_SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -90,8 +90,15 @@ export function catalogueDuDuel(composition: Composition = { regles: {} }, ajout
   } as never, composition);
 }
 
+/** `cat` dont les États `ids` sont des Conditions du livre (`EtatData.condition`), sa composition gardée. CRB 042 l.15-29 */
+export function avecLesConditions(cat: Catalogue, ids: readonly string[]): Catalogue {
+  const bibliotheque = bibliothequeDe(cat);
+  const etats = (bibliotheque['etats.json'] as readonly { id: string }[]).map((e) => (ids.includes(e.id) ? { ...e, condition: true } : e));
+  return composer({ ...bibliotheque, 'etats.json': etats }, cat.composition);
+}
+
 export const DUEL_4E = catalogueDuDuel();
-export const DUEL_5E = catalogueDuDuel({ regles: {}, coeur: '5e' });
+export const DUEL_5E = avecLesConditions(catalogueDuDuel({ regles: {}, coeur: '5e' }), ['empoisonne', 'sonne']);
 
 export function herosDeLElan(label = 'H'): Combatant {
   const id = idsDeTest('hero');

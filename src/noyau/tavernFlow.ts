@@ -2601,7 +2601,7 @@ function combinedVerdict(
   const arret = regles.stopCondition;
   const sousLaTable = !!arret && CAMPS_DE_TAVERNE.some((camp) => {
     const porteur = combinedActor(get, p, camp);
-    return !!porteur && hasCondition(porteur, arret);
+    return !!porteur && hasCondition(porteur, arret, get().catalogue);
   });
   if (!sousLaTable && etat.tour <= nombreDeToursCombines(regles)) return { suite: 'poursuivre', cumuls, chargeUtile, log };
   if (sousLaTable) log.push(ligneDeTexte(t('tavern.cerevisSousLaTable')));

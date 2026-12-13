@@ -32,7 +32,7 @@ export function varianteActive<V extends VarianteReglee>(variants: readonly V[] 
  * affichage : aucun consommateur ne réimplémente la fusion). La variante active est appliquée en REPLACE par champ DÉCLARÉ, au
  * premier niveau : un champ absent de la variante est hérité de l'entrée de base, un champ présent remplace celui de
  * base EN ENTIER (le livre republie l'entrée entière — aucune fusion profonde implicite). `when` n'apparaît jamais
- * dans le résultat. Sans variante active, l'entrée est renvoyée TELLE QUELLE (forme de base, byte-pour-byte).
+ * dans le résultat ; un champ déclaré `null` en est retiré (variante complète, #6165). Sans variante active, l'entrée est renvoyée TELLE QUELLE (forme de base, byte-pour-byte).
  */
 export type AVariantes = { variants?: readonly VarianteReglee[] };
 export function entreeEffective<T extends AVariantes>(entry: T, lire: LectureDeRegle, coeur: Coeur, blessures?: Blessures): T;
@@ -42,7 +42,9 @@ export function entreeEffective<T extends AVariantes>(entry: T | undefined, lire
   const v = varianteActive(entry.variants, lire, coeur, blessures);
   if (!v) return entry;
   const { when: _when, ...patch } = v;
-  return remplacerLesChamps(entry, patch);
+  const effective: Record<string, unknown> = remplacerLesChamps(entry, patch);
+  for (const [cle, val] of Object.entries(patch)) if (val === null) delete effective[cle];
+  return effective as T;
 }
 
 /** `base` dont chaque champ DÉCLARÉ de `patch` remplace celui de base EN ENTIER, au premier niveau ; un champ absent de

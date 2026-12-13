@@ -25,6 +25,7 @@ import * as reglesDef from './schemas/defs/regles';
 import * as qualitiesDef from './schemas/defs/qualities';
 import * as etatsDef from './schemas/defs/etats';
 import * as optionsDef from './schemas/defs/reglesOptionnelles';
+import * as psychologyDef from './schemas/defs/psychology';
 import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -63,6 +64,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [qualitiesDef.file, [...qualitiesDef.cles]],
   [etatsDef.file, [...etatsDef.cles]],
   [optionsDef.file, [...optionsDef.cles]],
+  [psychologyDef.file, [...psychologyDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -273,6 +275,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [reglesDef.file, reglesDef.VARIANT_RESOLVED_FIELDS],
   [qualitiesDef.file, qualitiesDef.VARIANT_RESOLVED_FIELDS],
   [etatsDef.file, etatsDef.VARIANT_RESOLVED_FIELDS],
+  [psychologyDef.file, psychologyDef.VARIANT_RESOLVED_FIELDS],
   [optionsDef.file, optionsDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
@@ -438,7 +441,7 @@ const A_TRAITER_880 = [
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
   it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file]);
+    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, etatsDef.file, psychologyDef.file]);
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {

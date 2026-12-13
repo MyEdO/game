@@ -263,7 +263,7 @@ describe('États en combat (LDB 16)', () => {
   it('Surpris empêche de se défendre', () => {
     const t = mkc();
     addCondition(t, 'surpris');
-    expect(cannotDefend(t)).toBe(true);
+    expect(cannotDefend(t, catalogueDuProcessus())).toBe(true);
   });
   it('Empoisonné : endOfRound n’applique PLUS les dégâts (migrés en données — effects onRoundEnd → wounds {stacks})', () => {
     const c = blessuresSurLeProfil({ name: 'x', conditions: [], characteristics: { endurance: 30 }, skills: [], wounds: blessuresDeBase(10) }) as unknown as Combatant;

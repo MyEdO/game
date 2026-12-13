@@ -21,6 +21,8 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'endPsych.instance': 'admis', 'condition.cibleEnVue': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     gating: gatingDeStatutSchema.optional(),
     psychImmune: z.boolean().optional(),
+    /** CRB 041 l.25 */
+    pasDeGainDElan: z.literal(true).optional(),
     cibles: z.array(varianteDeCibleSchema).min(1).optional(),
     endedByOtherPsych: z.boolean().optional(),
     immuneToFromTarget: refs('psychology').optional(),
@@ -55,6 +57,7 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     gating: { label: 'Restrictions Action/Mouvement/défense' },
     psychImmune: { label: 'Immunise à toute Psychologie' },
+    pasDeGainDElan: { label: 'Aucun gain de Momentum', hint: 'Son porteur ne gagne pas de Momentum tant qu’elle est active' },
     cibles: {
       label: 'Cibles admises',
       hint: 'Ce que la Cible peut désigner : un Groupe, une personne (Amour : des individus seulement)',
@@ -95,6 +98,7 @@ const doc = document(
   },
   {
     exiges: ['desc', 'source'],
+    variantes: 'completes',
     // `psychImmune` : sous-liste marquée de `traits.json › capabilities.psychType` ; `becomes` : de l'op `beginPsych`.
     espace: { marqueurs: ['psychImmune', 'becomes'] },
     // `plafondsDesGratuitesDArme` (`noyau/refusDuTour.ts`) ne joue que l'attaque gratuite « proposée ». #5676
@@ -109,5 +113,8 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+/** #1816 ; #6165 */
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
+export const cles = doc.cles;

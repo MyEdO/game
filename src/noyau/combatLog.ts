@@ -8,6 +8,7 @@
 import { conditionIdInText, conditionSeverity } from '../engine/conditions';
 import { entreeDeDonnee, type CampDuJet, type EntreeDuJournal } from '../engine/journal';
 import type { ActionId } from '../data/index';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { PlayerText } from '../i18n/playerText';
 import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from '../engine/types';
 import { fixedJetOpen } from './fixedDieMark';
@@ -152,22 +153,22 @@ const IMPORTANT: Set<CombatEventKind> = new Set([
  *  — sévérité ≥ 50, `conditionSeverity`). L'État est son `entite` ; un évènement d'un site encore sans id le
  *  retrouve dans son texte (`conditionIdInText`, scan partagé avec la bannière, stock de
  *  `condition-event-counter.test.ts`, #1330). */
-function isImportantCondition(e: CombatEvent): boolean {
-  const id = (e.entite?.kind === 'etat' ? e.entite.id : undefined) ?? (e.entree.sorte === 'fait' ? (e.entree.fait.genre === 'etat' ? e.entree.fait.id : undefined) : e.entree.sorte === 'ligne' ? conditionIdInText(e.entree.texte) : undefined);
-  return id !== undefined && conditionSeverity(id) >= 50;
+function isImportantCondition(e: CombatEvent, cat: Catalogue): boolean {
+  const id = (e.entite?.kind === 'etat' ? e.entite.id : undefined) ?? (e.entree.sorte === 'fait' ? (e.entree.fait.genre === 'etat' ? e.entree.fait.id : undefined) : e.entree.sorte === 'ligne' ? conditionIdInText(e.entree.texte, cat) : undefined);
+  return id !== undefined && conditionSeverity(id, cat) >= 50;
 }
 
 /** Un évènement est-il un « temps fort » (bandeau haut ET cadence) ? */
-export function isImportantEvent(e: CombatEvent): boolean {
+export function isImportantEvent(e: CombatEvent, cat: Catalogue): boolean {
   if (IMPORTANT.has(e.kind)) return true;
-  if (e.kind === 'etat') return isImportantCondition(e);
+  if (e.kind === 'etat') return isImportantCondition(e, cat);
   return false;
 }
 
 /** Ton du DERNIER évènement important du journal (ou `'normal'` si aucun / journal vide) — SOURCE
  *  UNIQUE de cadence pour `combatDirector.beatHold` (le bandeau, lui, garde
  *  l'icône/la coloration par camp). */
-export function lastEventTone(events: CombatEvent[]): CombatTone {
-  for (let i = events.length - 1; i >= 0; i--) if (isImportantEvent(events[i])) return toneOf(events[i].kind);
+export function lastEventTone(events: CombatEvent[], cat: Catalogue): CombatTone {
+  for (let i = events.length - 1; i >= 0; i--) if (isImportantEvent(events[i], cat)) return toneOf(events[i].kind);
   return 'normal';
 }

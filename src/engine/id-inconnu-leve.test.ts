@@ -10,7 +10,6 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { describe, it, expect, afterEach } from 'vitest';
 import {
   OPTIONAL_RULES,
-  brancherLeCatalogue,
   catalogueBranche,
   rule,
   setRule,
@@ -34,7 +33,10 @@ import {
   soinDeDetermination,
   etatsPortesInconnus,
   poserEtatAAuteur,
+  conditionGating,
+  restrictingConditions,
 } from './conditions';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { conditionIds } from '../data';
 import { t } from '../i18n';
 import type { Combatant } from './types';
@@ -95,7 +97,7 @@ describe('conditions — un id d’État hors du registre lève', () => {
     ['stacks', (c: Combatant) => stacks(c, INCONNU)],
     ['derivedStacks', (c: Combatant) => derivedStacks(c, INCONNU)],
     ['etatNonCumulable', () => etatNonCumulable(INCONNU)],
-    ['soinDeDetermination', (c: Combatant) => soinDeDetermination(c, INCONNU)],
+    ['soinDeDetermination', (c: Combatant) => soinDeDetermination(c, INCONNU, catalogueDuProcessus())],
   ])('%s, porteur sans État comme porteur d’un État', (_nom, appel) => {
     expect(() => appel(porteur())).toThrow(ETAT_INCONNU);
     expect(() => appel(porteur([{ id: connu, value: 1 }]))).toThrow(ETAT_INCONNU);
@@ -110,25 +112,23 @@ describe('conditions — un id d’État hors du registre lève', () => {
     expect(hasCondition(c, connu)).toBe(false);
   });
 
-  it('un catalogue partiel laisse sonder un État du registre sans catalogue explicite', () => {
+  it('un catalogue composé sans le livre d’un État compte ses pions sans lever ni lire de donnée de la bibliothèque (#5073)', () => {
     const catalogue = catalogueDeTest({});
-    brancherLeCatalogue(() => catalogue);
-    try {
-      const c = porteur([{ id: connu, value: 1 }]);
-      expect(hasCondition(c, connu)).toBe(true);
-      expect(stacks(c, connu)).toBe(1);
-      expect(() => hasCondition(c, INCONNU)).toThrow(ETAT_INCONNU);
-      expect(() => stacks(c, INCONNU)).toThrow(ETAT_INCONNU);
-      expect(etatConnu(connu, catalogue)).toBeUndefined();
-      expect(() => etatExige(connu, catalogue)).toThrow(t('etats.inconnu', { id: connu }));
-    } finally {
-      brancherLeCatalogue(null);
-    }
+    const c = porteur([{ id: connu, value: 1 }]);
+    expect([hasCondition(c, connu, catalogue), stacks(c, connu, catalogue), derivedStacks(c, connu, catalogue)]).toEqual([true, 1, 0]);
+    expect(soinDeDetermination(c, connu, catalogue)).toBe(0);
+    expect(conditionGating(c, catalogue)).toEqual({ noAction: false, cannotDefend: false, movement: 'normal' });
+    expect(restrictingConditions(c, catalogue)).toEqual([]);
+    expect(() => hasCondition(c, INCONNU, catalogue)).toThrow(ETAT_INCONNU);
+    expect(() => stacks(c, INCONNU, catalogue)).toThrow(ETAT_INCONNU);
+    expect(etatConnu(connu, catalogue)).toBeUndefined();
+    expect(() => etatExige(connu, catalogue)).toThrow(t('etats.inconnu', { id: connu }));
   });
 
   it('etatsPortesInconnus nomme les États persistés hors du registre, et rien d’autre', () => {
-    expect(etatsPortesInconnus([porteur([{ id: connu, value: 1 }]), porteur([{ id: INCONNU, value: 1 }])])).toEqual([INCONNU]);
-    expect(etatsPortesInconnus(undefined)).toEqual([]);
-    expect(etatsPortesInconnus([null, {}])).toEqual([]);
+    const cat = catalogueDuProcessus();
+    expect(etatsPortesInconnus([porteur([{ id: connu, value: 1 }]), porteur([{ id: INCONNU, value: 1 }])], cat)).toEqual([INCONNU]);
+    expect(etatsPortesInconnus(undefined, cat)).toEqual([]);
+    expect(etatsPortesInconnus([null, {}], cat)).toEqual([]);
   });
 });

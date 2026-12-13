@@ -1190,10 +1190,9 @@ export function findConditionById(id: string): EtatData | undefined {
 /** États PSYCHOLOGIQUES (LDB 21) — base app-owned éditable au Codex, prose ADRESSÉE au `Source/`
  *  (`descRef`, #1389 : première famille migrée). */
 export const psychologies = datasetDe<typeof psychologyDef>(psychologyJson);
-const psychologieParId = indexParId('psychologies', psychologies);
 /** Résout un état psychologique par son `id` STABLE. Absent → undefined (folding inerte). */
 export function findPsychologyById(id: string): PsychologyData | undefined {
-  return psychologieParId(id);
+  return entreeDe('psychologies', id, catalogueDuProcessus());
 }
 /** Libellé d'affichage d'un État par son id (repli sur l'id). SOURCE UNIQUE du nom d'État affiché. */
 export function conditionLabel(id: string): PlayerText {
