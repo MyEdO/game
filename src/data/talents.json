@@ -5834,7 +5834,47 @@
           "page": 128,
           "note": "CRB 021 l.720"
         },
-        "test": null
+        "test": null,
+        "maison": "« allies you influence with Leadership during battle » : l’allié sur qui le porteur réussit un Test de Commandement de combat (Encourager : l’allié choisi, et chaque autre allié à qui un État Brisé est retiré ; Transmettre le Momentum ; Diriger l’équipe) (CRB 021 l.720 ; lecture A53 de #6165) ; la valeur empruntée est la valeur de Commandement du porteur, les modificateurs du Test de l’allié restant les siens, et l’allié prend la meilleure des deux (A52) ; elle vaut aussi contre le Calme qu’il oppose à Intimider, dont l’effet est la Peur (CRB 037 l.31-33 ; A55).",
+        "chefDeGuerre": {
+          "resiste": {
+            "id": "peur"
+          },
+          "valideSi": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "condition": "brise"
+                  },
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "condition": "inconscient"
+                  },
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "psych",
+                  "ref": {
+                    "id": "peur"
+                  }
+                }
+              ]
+            }
+          }
+        }
       }
     ]
   },

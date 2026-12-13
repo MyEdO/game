@@ -117,7 +117,7 @@ export interface VerbesDeLaBarre {
   /** Retire l'État `etat` (`rule` de l'entrée) à l'allié `allieId` à portée de voix, plus un par DR après le premier. CRB 037 l.27 */
   encourager: (allieId: IdDeCombattant, etat: IdDeCondition) => void;
   /** Intimide l'adversaire en vue `foeId` ; omis, ouvre le choix d'un adversaire ou d'une bande en vue. CRB 037 l.31-37 */
-  intimider: (foeId?: IdDeCombattant) => void;
+  tenterDIntimider: (foeId?: IdDeCombattant) => void;
   /** L'actif perd le Momentum pour le donner à ses alliés du rang (`alliesDuRang`). CRB 021 l.228 */
   transmettreLeMomentumAuRang: () => void;
   /** Prête les PA du bouclier de l'actif à l'allié adjacent `allieId`, qui n'en tient pas (`alliesSansBouclier`). CRB 021 l.592 */

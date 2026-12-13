@@ -15,6 +15,9 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { CascadeStep } from './pendings';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { ciblePsy } from '../engine/psych/ciblage';
+import { sourceCombattant, targetCausedTrigger } from '../engine/psychology';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -104,5 +107,53 @@ describe('Plusieurs sources : un seul Test contre l’Indice le plus haut au cœ
     lu(e2).causesTerreur = 3;
     debut(1);
     expect(rangeesDe(h)).toEqual([['terreur', 1], ['terreur', 3]]);
+  });
+});
+
+describe('La Terreur surmontée vaut pour toute Terreur de la rencontre au cœur 5e (CRB 041 l.43, l.45 ; A56)', () => {
+  /** Chaque rangée de bande jetée au résultat `d100`. */
+  const jeter = (d100: number) => draineCascade(g, 200, (_etape, rangee) => (rangee ? d100 : undefined));
+
+  it('5e : réussie, une Terreur apparue ensuite ne se teste pas et cause sa Peur à son Indice', () => {
+    const { H: [h], E: [e1, e2] } = setup('5e', 1, 2);
+    lu(e1).causesTerreur = 2;
+    debut(1);
+    expect(rangeesDe(h)).toEqual([['terreur', 2]]);
+    jeter(1);
+    lu(e2).causesTerreur = 3;
+    debut(2);
+    expect(rangeesDe(h)).toEqual([]);
+    expect(psy(h, 'peur').find((p) => p.sourceId === e2)?.indice).toBe(3);
+  });
+
+  it('5e : un Test unique raté n’immunise ni par sa source ni par les autres', () => {
+    const { H: [h], E: [e1, e2] } = setup('5e', 1, 2);
+    lu(e1).causesTerreur = 1;
+    lu(e2).causesTerreur = 3;
+    debut(1);
+    jeter(100);
+    expect(psy(h, 'terreur')).toEqual([]);
+  });
+
+  it('4e : réussie, une Terreur apparue ensuite se teste encore (LDB 21 l.54)', () => {
+    const { H: [h], E: [e1, e2] } = setup('4e', 1, 2);
+    lu(e1).causesTerreur = 2;
+    debut(1);
+    jeter(1);
+    lu(e2).causesTerreur = 3;
+    debut(2);
+    expect(rangeesDe(h)).toEqual([['terreur', 3]]);
+  });
+});
+
+describe('Deux Phobies en vue hors combat : le Test au plus haut Indice au cœur 5e (CRB 041 l.23)', () => {
+  it('5e : la plus haute ; 4e : la première (LDB 21 l.87)', () => {
+    const indice = (coeur: Coeur): number | undefined => {
+      const cat = composer(BIBLIOTHEQUE, { regles: SANS_DEROUTE, coeur });
+      const [a, b] = ['a', 'b'].map((id) => combattantDeTest({ id, kind: 'ennemi' }));
+      const h = combattantDeTest({ id: 'h', psychTraits: [{ type: 'phobie', cible: ciblePsy.individu(a.id), indice: 1 }, { type: 'phobie', cible: ciblePsy.individu(b.id), indice: 3 }] });
+      return targetCausedTrigger(h, [sourceCombattant(a), sourceCombattant(b)], cat)?.indice;
+    };
+    expect([indice('5e'), indice('4e')]).toEqual([3, 1]);
   });
 });

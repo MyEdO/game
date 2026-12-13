@@ -331,8 +331,8 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
       condCtx(get), onSuccess, EMPTY_FLOW, { actorId: 'h1' });
     expect(get().pendingTest!.subi, 'aucun marqueur : ce n’est pas un Test SUBI').toBeUndefined();
     acquitter({ success: true, sl: 1 });
-    expect(heros('h4').teamCommanderId, 'le `heroId` de scène doit rester honoré').toBe('h1');
-    expect(heros('h1').teamCommanderId).toBeUndefined();
+    expect(heros('h4').commandePar, 'le `heroId` de scène doit rester honoré').toEqual(['h1']);
+    expect(heros('h1').commandePar).toBeUndefined();
   });
 });
 

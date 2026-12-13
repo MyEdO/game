@@ -42,6 +42,7 @@ import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif 
 import type { Applique } from '../engine/faits';
 import { isBestial, traitCapability, maneuverPaidByMovement } from '../engine/traits/dispatch';
 import { sourceCombattant, vise } from '../engine/psychology';
+import { PSY } from '../engine/psych/registry';
 import {
   armeDesTentacules,
   attaquesNaturelles,
@@ -77,6 +78,7 @@ import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 /** Op d'attaque gratuite (Frénésie/talent) — narrowing partagé. */
 import { distanceDeContact } from './monde/footprint';
 import { type Scene } from './monde/scene';
+import { valeurDuChefDeGuerre } from './monde/commandTeam';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { type Pt } from './monde/path';
 import { chebyshev, porteeEnCases } from '../engine/grid';
@@ -938,10 +940,9 @@ const COMMANDEMENT: TestDesigne = { skill: { id: 'commandement' } };
 /** La clé de choix d'Intimider qui désigne la bande `camp` en entier. */
 const CLE_DE_BANDE = 'bande:';
 
-/** Les adversaires de `mover` en vue, encore en action. CRB 037 l.33 */
-function adversairesAIntimider(get: Get, mover: Combatant): Combatant[] {
-  const { battle, scene, catalogue: cat } = get();
-  if (!battle || !scene) return [];
+/** Les adversaires de `mover` en vue, encore en action : ceux qu'Intimider peut viser. CRB 037 l.33 */
+export function adversairesAIntimider(battle: BattleState, scene: Scene | null, mover: Combatant, cat: Catalogue): Combatant[] {
+  if (!scene) return [];
   return [...sourcesEnVue(battle, scene, mover, (s) => campOf(s) !== campOf(mover) && campOf(s) !== 'neutre' && !isOutOfAction(s, cat), cat)];
 }
 
@@ -961,7 +962,9 @@ function etapeDIntimider(get: Get, mover: Combatant, cibles: readonly Combatant[
   const cat = get().catalogue;
   const { opposant, test } = camp ? opposantDuGroupe(get, camp, cibles) : { opposant: cibles[0], test: CALME };
   const difficulty: Difficulty = camp ? 'difficile' : DIFFICULTE_PAR_DEFAUT;
-  const aT = rollFrozenOpposedAttacker(opposant, test, DIFFICULTE_PAR_DEFAUT, 0, cat);
+  // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
+  const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);
+  const aT = rollFrozenOpposedAttacker(opposant, test, DIFFICULTE_PAR_DEFAUT, 0, cat, ligne);
   return monoStep({
     id: idDansLaSequence(get, 'intimider'), kind: 'intimider', label: t('fenetre.intimider'), actor: mover,
     ligne: { test: INTIMIDATION }, difficulty,
@@ -973,7 +976,7 @@ function etapeDIntimider(get: Get, mover: Combatant, cibles: readonly Combatant[
 
 /** L'étape de l'Intimidation que désigne la clé `cle` : un adversaire en vue, ou la bande `bande:<camp>` en vue. */
 function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep | undefined {
-  const foes = adversairesAIntimider(get, mover);
+  const foes = get().battle ? adversairesAIntimider(get().battle!, get().scene, mover, get().catalogue) : [];
   if (!cle.startsWith(CLE_DE_BANDE)) {
     const foe = foes.find((c) => c.id === cle);
     return foe && etapeDIntimider(get, mover, [foe]);
@@ -985,7 +988,7 @@ function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep
 /** Ouvre l'Intimider de `mover` contre `foeId`, sinon le choix parmi ses adversaires en vue et leurs bandes d'au moins deux
  *  en vue, le premier par défaut. CRB 037 l.31-37 */
 export function startIntimider(get: Get, set: SetFn, mover: Combatant, foeId?: string): void {
-  const foes = adversairesAIntimider(get, mover);
+  const foes = get().battle ? adversairesAIntimider(get().battle!, get().scene, mover, get().catalogue) : [];
   const bandes = [...new Set(foes.map(campOf))].filter((camp) => foes.filter((c) => campOf(c) === camp).length > 1);
   const options = [
     ...foes.map((c) => ({ key: c.id, label: nomDe(c) })),

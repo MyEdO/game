@@ -50,7 +50,7 @@ export const REPORT_DE_COMBATTANT = {
   crewIds: rencontre(COQUE), reserveDAbordage: rencontre(COQUE), postes: rencontre(COQUE), saboteurDR: rencontre(COQUE), cargoEnc: rencontre(COQUE),
   lastShantyQuart: rencontre(COQUE), upgrades: rencontre(COQUE), mannedPoste: rencontre(COQUE),
   singingShanty: rencontre(REGLE), // MDG 09 l.38
-  teamCommanderId: rencontre(REGLE), // AA 13 l.29-35
+  commandePar: rencontre(REGLE), // AA 13 l.29-35 ; CRB 021 l.720
   patron: PERSISTE, // LDB 75 l.11
   gages: PERSISTE, // LDB 75 l.5
   species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, offrandeAuNiveau: PERSISTE,

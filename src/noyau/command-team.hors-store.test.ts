@@ -114,8 +114,8 @@ describe('(B) teamCommandTargets / canAidTeam — disponibilité', () => {
 });
 
 // ── (C) ACTION « Aider l'équipe » → Test de Commandement → marqueur ───────────────────────────────
-describe('(C) aiderLEquipe — Test de Commandement réussi pose teamCommanderId sur le chef', () => {
-  it('succès (seed) → chief.teamCommanderId = id du commandant ; Action consommée', () => {
+describe('(C) aiderLEquipe — Test de Commandement réussi pose le commandant dans `commandePar` du chef', () => {
+  it('succès (seed) → chief.commandePar = [id du commandant] ; Action consommée', () => {
     seedBattleRng(1);
     const poste = mkPoste('baliste', ['chief', 's1']);
     const commander = mkCommander('cmd', { x: 9, y: 6 }, { sociabilite: 80 }); // Commandement ≈ 99 → réussite quasi certaine
@@ -138,7 +138,7 @@ describe('(C) aiderLEquipe — Test de Commandement réussi pose teamCommanderId
     // flake observé). On vérifie la CONSÉQUENCE déterministe (l'op pose le marqueur sur le chef).
     const chiefAfter = banc.getState().battle!.combatants.find((c) => c.id === 'chief')!;
     applyOps(chiefAfter, [{ op: 'teamCommander', commanderId: 'cmd' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    expect(chiefAfter.teamCommanderId).toBe('cmd');
+    expect(chiefAfter.commandePar).toEqual(['cmd']);
   });
 });
 
@@ -149,7 +149,7 @@ describe('(D) Substitution — l’équipe tire au score de Projectiles du comma
     const commander = mkCommander('cmd', commanderPos, { 'capacite-de-tir': 75 }); // CT/Projectiles HAUT
     if (opts.dead) commander.dead = true;
     const chief = mkChief('chief', { x: 6, y: 5 }, { 'capacite-de-tir': 30 }); // CT/Projectiles BAS
-    chief.teamCommanderId = 'cmd'; // aidé précédemment
+    chief.commandePar = ['cmd']; // aidé précédemment
     const foe = mkEnemy('foe', 9, 5);
     const all = [mkEmplacement(poste, { x: 6, y: 5 }), commander, chief, foe];
     applyShipPostes(all); // chief sert la baliste (mannedPoste + arme dérivée)
@@ -169,7 +169,7 @@ describe('(D) Substitution — l’équipe tire au score de Projectiles du comma
     const get = mkGet(groundScene(), all);
     const withCmd = previewAttack(get, chief, foe, undefined, { weaponUid: posteUid });
     // baseline SANS le marqueur : on retire le lien → plus de substitution
-    chief.teamCommanderId = undefined;
+    chief.commandePar = undefined;
     const without = previewAttack(get, chief, foe, undefined, { weaponUid: posteUid });
     expect(withCmd.base).toBe(without.base); // la BASE reste celle du chef (la substitution = un delta env)
     expect(withCmd.target - without.target).toBe(45); // +45 grâce au commandant

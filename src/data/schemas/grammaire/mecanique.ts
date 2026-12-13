@@ -2486,6 +2486,16 @@ function conditionDe(regimes: RegimesDeCondition): z.ZodType<Condition> {
 /** L'algèbre `Condition` de la famille FERMÉE : aucune Condition réservée. */
 export const conditionSchema: z.ZodType<ConditionDans<never>> = conditionDe({});
 
+/** La capacité Chef de guerre d'un Talent : un allié qu'il a commandé résiste à la Psychologie `resiste` par la valeur de
+ *  Commandement du porteur, tant que le porteur vérifie `valideSi`. CRB 021 l.720 */
+export const chefDeGuerreSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  resiste: ref('psychology'),
+  valideSi: conditionSchema,
+}), {
+  resiste: { label: 'Psychologie résistée' },
+  valideSi: { label: 'Porteur apte si', hint: 'Condition lue sur le porteur (cible de la Condition)' },
+}), { raison: 'la résistance que le Commandement d’un chef prête à ses alliés : seul le def des Talents la compose', ticket: 6165 });
+
 /** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
  *  clé de la donnée seule. Un Flow authoré peut DIRE ce qu'il met en jeu sans qu'aucun texte n'entre au
  *  document (le résolveur reste la seule porte du texte). Les `values` des trous sont CALCULÉES par le
@@ -3118,7 +3128,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   contractDisease: 'Contracter une Maladie (immédiat)',
   kill: 'Mort directe (Point de Destin sauve)',
   removeShipPoste: 'Retirer un poste de navire (Canon perdu)',
-  teamCommander: 'Diriger l’équipe (score de Projectiles du commandant)', // posé par l'action « Diriger l'équipe » ; hors palette d'auteur (commanderId interne)
+  teamCommander: 'Commandé par un allié (Test de Commandement de combat réussi)', // posé par « Diriger l'équipe », « Encourager » et « Transmettre le Momentum » ; hors palette d'auteur (commanderId interne)
   attackKeyword: 'Mot-clé d’attaque (ex. magique)',
   mitigateIncoming: 'Mitige les Dégâts entrants (Éthéré)',
   ignoreStatePenalties: 'Ignore les pénalités d’État',

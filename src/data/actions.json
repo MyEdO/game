@@ -914,9 +914,10 @@
     "surface": "grille",
     "gate": [
       "regle-du-commandement-en-combat",
-      "action-libre"
+      "action-libre",
+      "adversaire-a-intimider"
     ],
-    "run": "intimider",
+    "run": "tenterDIntimider",
     "coutAction": "action",
     "maison": "Le groupe : les adversaires en vue d’une même bande ; « bien mené » : son chef est debout, ni Brisé ni Inconscient, et a des Augmentations en Commandement (CRB 037 l.33-37 ; lecture A50 de #6165).",
     "source": {

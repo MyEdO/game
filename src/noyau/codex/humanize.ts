@@ -846,7 +846,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     }
     case 'delayed': return t('codex.op.differe', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'removeShipPoste': return t('codex.op.retraitDePoste', { familles: o.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') });
-    case 'teamCommander': return t('codex.op.commandantDEquipe');
+    case 'teamCommander': return t('codex.op.commandePar');
     case 'weaponRollMod': return t('codex.op.modificateurDeJetDArme');
     case 'weaponDamageMod': return t('codex.op.modificateurDeDegatsDArme');
     case 'armourPierce': { const categorie = armourBypassCatLabel(o.bypass); return categorie ? t('codex.op.perceArmure.categorie', { n: o.amount, cat: categorie }) : t('codex.op.perceArmure', { n: o.amount }); }

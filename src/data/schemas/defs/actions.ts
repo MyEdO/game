@@ -50,7 +50,7 @@ export const GATES_D_ACTION = [
   'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'poste-servi',
   'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame', 'regle-du-commandement-en-combat',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
-  'desarmement-connu', 'desarmer-connu', 'adversaire-a-desarmer', 'rang-a-transmettre',
+  'desarmement-connu', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'rang-a-transmettre',
 ] as const;
 export type GateDAction = (typeof GATES_D_ACTION)[number];
 
@@ -70,7 +70,7 @@ export const RUNS_D_ACTION = [
   'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'prendreLaDefensive', 'rompreLEngagement',
   'gagnerLAvantage', 'seRemettreDeLEtat', 'seRelever', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'entrerEnFrenesie',
   'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
-  'transmettreLeMomentum', 'encourager', 'intimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
+  'transmettreLeMomentum', 'encourager', 'tenterDIntimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
   'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie',
   'immuniserALaPsychologie', 'ignorerLesCritiques', 'retirerUnEtat', 'lancerLeRound', 'leverLaMain', 'fermerLeBalayage',
   'renoncerALaSecondeFrappe', 'renoncerALaCarte', 'renoncerALaZone', 'desarmerLaBatterie', 'resterSurPlace', 'quitterLaFocalisation',

@@ -601,7 +601,7 @@
           "page": 184,
           "note": "CRB 041 l.41-45"
         },
-        "maison": "Test de Calme Challenging (+0 SL) (CRB 024 l.77 ; lecture A24 de #6165) ; échec : l’Indice plus un État Brisé par DR d’échec au-delà du premier, l’Indice seul à −0 DR (CRB 041 l.43 ; A33, A34) ; « known ally » = un combattant du camp du porteur (CRB 041 l.43 ; A32).",
+        "maison": "Test de Calme Challenging (+0 SL) (CRB 024 l.77 ; lecture A24 de #6165) ; échec : l’Indice plus un État Brisé par DR d’échec au-delà du premier, l’Indice seul à −0 DR (CRB 041 l.43 ; A33, A34) ; « known ally » = un combattant du camp du porteur (CRB 041 l.43 ; A32). Réussi, le Test pose la Terreur active, bornée à la rencontre, qui immunise contre toute Terreur (CRB 041 l.43) ; une source de Terreur que cette immunité couvre cause quand même la Peur de son Indice (CRB 041 l.45 ; lecture A56 de #6165).",
         "passive": null,
         "effects": null,
         "gating": null,
@@ -615,7 +615,9 @@
         "enversLaCibleToujours": null,
         "combat": null,
         "attackDR": null,
-        "immuneWhileActive": null,
+        "immuneWhileActive": [
+          "terreur"
+        ],
         "containedSocialMod": null,
         "socialEnversLaCible": null,
         "targetCauses": null,

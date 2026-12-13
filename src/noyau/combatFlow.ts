@@ -851,7 +851,7 @@ import {
   adjacentAuMeneur,
   type SignalDeSuite,
 } from './combatEffects';
-import { teamCommandMod } from './monde/commandTeam';
+import { alliesAEncourager, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep, ORDRE_MORTALITE } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, refuserAuSiegeAgissant, withActingSeat } from './netOwnership';
 import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
@@ -905,6 +905,7 @@ import {
   battementFoes,
   distraireFoes,
   adversairesADesarmer,
+  adversairesAIntimider,
   meilleurTestDuDistraire,
   resolveDistraire,
   resolveBattement,
@@ -9800,7 +9801,7 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
 /** L'action spéciale qu'une créature joue à la place de sa frappe (#5042), par l'offre ou le verbe du joueur : Regard
  *  pétrifiant ou Étreinte glaciale sur `cible` (son Avantage : tout, LDB 85 l.290), Battement (LDB 10 l.103 ;
  *  AA 13 l.17) d'un adversaire armé qui a de l'Avantage, Désarmer (LDB 10 l.306) d'un adversaire à désarmer
- *  (`adversairesADesarmer`), sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
+ *  (`adversairesADesarmer`), Intimider la cible (`intimidationVoulue`), sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
  *  adversaire non distrait qui a de l'Avantage, au contact sans portée du Talent. `action` : elle a pris l'Action du
  *  tour. `null` : aucune. */
 function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jouer: () => void; action: boolean } | null {
@@ -9813,10 +9814,21 @@ function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jou
   const cat = get().catalogue;
   const [desarme] = hasDesarmer(enemy, cat) ? adversairesADesarmer(enemy, battle.combatants, cat) : [];
   if (desarme) return { action: true, jouer: () => get().tenterDeDesarmer(desarme.id) };
+  if (intimidationVoulue(get, enemy, cible)) return { action: true, jouer: () => get().tenterDIntimider(cible.id) };
   const aPortee = (c: Combatant): boolean => distraireDe(enemy, cat)?.portee !== undefined || distanceDeContact(get().scene, enemy, c, cat) <= 1;
   const distrait = meilleurTestDuDistraire(enemy, cat) ? distraireFoes(get().scene, enemy, battle, cat).find((c) => !estDistrait(c) && spendableAdvantage(battle, c) > 0 && aPortee(c)) : undefined;
   if (distrait) return { action: false, jouer: () => get().tenterDeDistraire(distrait.id) };
   return null;
+}
+
+/** Politique maison de l'IA : intimider `cible` en vue, sans l'attaquer, quand elle n'est ni déjà sujette à sa Peur ni
+ *  immunisée, et que la valeur d'Intimidation de `enemy` passe la meilleure valeur d'attaque de ses armes. CRB 037 l.33 */
+function intimidationVoulue(get: Get, enemy: Combatant, cible: Combatant): boolean {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !regleDElanJoue('commandementEnCombat', cat) || !adversairesAIntimider(battle, scene, enemy, cat).some((c) => c.id === cible.id)) return false;
+  if ((cible.psychState ?? []).some((p) => sousPeur(p) && p.sourceId === enemy.id) || psychImmuneToFrom(cible, sourceCombattant(enemy), PSY.peur, cat)) return false;
+  const attaque = Math.max(0, ...enemy.weapons.map((w) => combatValue(enemy, w.type, w, cat)));
+  return testValue(enemy, { skill: { id: 'intimidation' } }, undefined, cat) > attaque;
 }
 
 /** Le sort de ZONE d'un tour d'IA (ZdE, LDB 47 l.28), au centre décidé par l'IA pure. */
@@ -10661,6 +10673,7 @@ function psychDueFor(get: Get, c: Combatant, t: PsychDue, round: number): Combat
   const skillLabel = refLabel('skills', skill, undefined, get().catalogue);
   // LDB 21 l.25 ; LDB 12 l.174
   const extended = psychResolution(t.kind).mode === 'etendu';
+  const ligne = { actor: c, test: { skill }, combat: { kind: 'test' as const }, difficulty };
   return {
     decl: { kind: t.kind, sourceId: t.sourceId, sourceName: t.sourceName, indice: t.indice, cible: t.cible, round },
     row: {
@@ -10672,7 +10685,8 @@ function psychDueFor(get: Get, c: Combatant, t: PsychDue, round: number): Combat
       // Ligne montée par le monteur CANONIQUE (#1153), canal `combat` NON-attaque : base NUE, pénalité
       // d'États NOMMÉE (LDB 16 : « -10 à tous vos Tests » par palier) et comptée UNE fois dans la cible.
       // La calculer à la main ici l'oubliait : un héros Brisé ×2 testait sa Peur à pleine valeur.
-      ...rollStep({ actor: c, test: { skill }, combat: { kind: 'test' }, difficulty }, get().catalogue),
+      // La valeur du Chef de guerre qui a commandé `c` y est fondue. CRB 021 l.720
+      ...rollStep({ ...ligne, ...valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], ligne, t.kind, get().catalogue) }, get().catalogue),
       ...(extended ? { extendedDrTarget: t.indice, extendedDrDone: t.prevDR } : {}),
       ...(sansPeur ? { meta: { sansPeur: true } } : {}),
     },
@@ -10819,7 +10833,7 @@ function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp: Combat
   // Le Test unique vaut pour les autres sources sans leur infliger l'échec. CRB 041 l.23, l.43
   const autres = autresSourcesDuTestUnique(get, hero, cp);
   const applique = appliquerLaBrancheDePsychologie(get, hero, cp, issue, r.sl, cp.sourceName);
-  const valentPourLesAutres = autres.flatMap((a) => appliquerLaBrancheDePsychologie(get, hero, { ...cp, ...a }, { ...issue, success: true }, r.sl, a.sourceName));
+  const valentPourLesAutres = autres.flatMap((a) => appliquerLaBrancheDePsychologie(get, hero, { ...cp, ...a }, { ...issue, autreSource: true }, r.sl, a.sourceName));
   const phobie = res.mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, inBattleId(battle, cp.sourceId)) : null;
   const progres: EntreeDuJournal[] = pas && !pas.surmontee && pas.calmeDR > rm.prevDR
     ? [{ sorte: 'peur', porteur: nomDe(hero), source: cp.sourceName, cumul: pas.calmeDR, indice: cp.indice }]
@@ -11017,6 +11031,14 @@ function frappeDeLaFrenesie(get: Get, input: EnemyTurnInput, b: EnemyAction, fre
   return cible ? frappeDuFrenetique(get, frenetique, cible, input, actionPrise) : null;
 }
 
+/** L'allié Brisé que `enemy` encourage avant son Action (`alliesAEncourager`, le plus proche), quand la règle le joue.
+ *  CRB 037 l.27 ; A51 de #6165 */
+function encouragementVoulu(get: Get, enemy: Combatant): Combatant | undefined {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !regleDElanJoue('commandementEnCombat', cat)) return undefined;
+  return alliesAEncourager(scene, enemy, battle.combatants, COND.brise, cat)[0];
+}
+
 /** La manœuvre sur soi GRATUITE que l'IA joue avant l'Action décidée `b`, ou `undefined` (#5042, design jugé du
  *  2026-11-28) : parmi celles que la barre lui offre, celle dont la frappe espérée est la meilleure, son prix payé
  *  (`avantageDebite`) et ses ops subies par un clone. Le clone qu'elle met en Frénésie suit le critère de l'entrée par
@@ -11127,6 +11149,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   let pieceServie = false;
   let pousseeJouee: EnemyAction | undefined;
   let gratuite: string | undefined;
+  let encourage: Combatant | undefined;
   for (let safety = 8; safety > 0; safety--) {
     if (action.kind === 'depenseDeRessource') {
       const before = stacks(enemy, action.id, get().catalogue);
@@ -11169,6 +11192,13 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       const maneuverId = gratuite; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
       const avant = etatDuGeste(get, enemy);
       jouerSousLePiloteIA(get, enemy, (a) => a.manoeuvrerSurSoi(maneuverId));
+      if (combatAdvanceBlocked(get())) return;
+      if (rienNaBouge(get, enemy, avant)) break;
+    } else if ((encourage = encouragementVoulu(get, enemy))) {
+      // Encourager le plus proche allié Brisé à portée de voix, par le geste du joueur, puis l'IA re-décide. CRB 037 l.27
+      const allieId = encourage.id; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
+      const avant = etatDuGeste(get, enemy);
+      jouerSousLePiloteIA(get, enemy, (a) => a.encourager(allieId, COND.brise));
       if (combatAdvanceBlocked(get())) return;
       if (rienNaBouge(get, enemy, avant)) break;
     } else if (entreraitEnFrenesie(get, enemy, input, action)) {

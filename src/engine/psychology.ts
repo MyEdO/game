@@ -209,9 +209,7 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
   // Taille et statbloc n'existent que pour une personne. #3045
   if (s.genre === 'combattant') {
     const foe = s.c;
-    // Cavalier émérite (AA 13 l.25) : la Taille prise en compte pour la Peur/Terreur causée UNIQUEMENT par la
-    // Taille de l'adversaire est celle de la MONTURE (`selfSizeForSize`, fourni par l'appelant qui connaît la
-    // bataille) — les Indices `causesPeur`/`causesTerreur` du statbloc (démon/mort-vivant) restent inchangés.
+    // AA 13 l.25
     const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
@@ -221,8 +219,13 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
   cands.push(...targetCausedSourcesFor(self, s, cat));
   if (!cands.length) return null;
   const terr = cands.filter((c) => c.kind === PSY.terreur);
-  const best = (terr.length ? terr : cands).reduce((a, b) => (b.indice > a.indice ? b : a));
-  if (best.kind === PSY.peur && psychImmuneToFrom(self, s, PSY.peur, cat)) return null; // LDB 21 l.41/l.75
+  let best: { kind: string; indice: number } | null = (terr.length ? terr : cands).reduce((a, b) => (b.indice > a.indice ? b : a));
+  // Un canal immunisé cède à ce qu'il devient, au même Indice (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ;
+  // CRB 041 l.43, l.45 ; A56 de #6165
+  while (best && psychImmuneToFrom(self, s, best.kind as Id<'psychology'>, cat)) {
+    const devient: string | undefined = psychResolution(best.kind, cat).becomes;
+    best = devient ? { kind: devient, indice: best.indice } : null;
+  }
   return best;
 }
 
@@ -371,13 +374,13 @@ export function targetCausedSourcesFor(self: Combatant, s: SourcePsy, cat: Catal
     .map((e) => ({ kind: e.kind, indice: e.indice }));
 }
 
-/** Premier Test dû à `self` du fait d'un Trait `targetCauses` face aux entités `visible` (LDB 21 l.87) —
+/** Le Test dû à `self` du fait d'un Trait `targetCauses` face aux entités `visible` (LDB 21 l.87) —
  *  MÊME forme de retour que `targetedTrigger`, pour la porte HORS COMBAT (`psychologieDeRencontre`) : l'objet de
  *  la Phobie ouvre la bande du régime qu'il CAUSE (Peur), pas un Test propre. Une source déjà affrontée
  *  (affliction portant son `sourceId`) ne se re-déclenche pas, et les immunités du canal s'appliquent
  *  ICI aussi — MÊME verdict que `fearSourceFor` sur la même situation (l.41/l.75). Pur. */
 export function targetCausedTrigger(self: Combatant, visible: readonly SourceEnVue[], cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number; sourceId: string; cible: CiblePsy } | null {
-  for (const e of targetCausesEntries(self, cat)) {
+  const dus = targetCausesEntries(self, cat).flatMap((e) => {
     const m = visible.find(
       (v) =>
         !estLePorteur(v, self) &&
@@ -385,9 +388,13 @@ export function targetCausedTrigger(self: Combatant, visible: readonly SourceEnV
         (e.kind !== PSY.peur || !psychImmuneToFrom(self, v, PSY.peur, cat)) &&
         vise(e.cible, v, 'percu', self, cat),
     );
-    if (m) return { kind: e.kind, indice: e.indice, sourceId: idDeSource(m), cible: e.cible };
-  }
-  return null;
+    return m ? [{ kind: e.kind, indice: e.indice, sourceId: idDeSource(m), cible: e.cible }] : [];
+  });
+  const [premier] = dus;
+  if (!premier) return null;
+  // Un régime à Test unique se teste au plus haut Indice. CRB 041 l.23, l.43
+  if (!entreeDe('psychologies', premier.kind, cat)?.testUniqueAuPlusHaut) return premier;
+  return dus.filter((d) => d.kind === premier.kind).reduce((a, b) => (b.indice > a.indice ? b : a));
 }
 
 /** RAW LDB 21 : les Traits CIBLÉS `endedByOtherPsych` (Animosité, Préjugé) cessent dès que leur porteur
@@ -706,11 +713,12 @@ export interface PsychStake {
  *   RÉSOLUTION (le site les calcule, `pasDePeur` en combat, et les passe ici) ; l'op qui les omet les fait
  *   retomber (upsert de `beginPsych`, `ops.ts`).
  *
- * `round` : n° de Round du Test (combat), absent hors combat. PURE.
+ * `round` : n° de Round du Test (combat), absent hors combat. `autreSource` : l'issue que le Test unique vaut pour une
+ * autre source, sans l'échec ni la marque de réussite de sa source. CRB 041 l.23, l.43. PURE.
  */
 export function psychBranchOps(
   stake: PsychStake,
-  outcome: { success: boolean; calmeDR?: number; surmontee?: boolean; sansPeur?: boolean; round?: number },
+  outcome: { success: boolean; calmeDR?: number; surmontee?: boolean; sansPeur?: boolean; round?: number; autreSource?: true },
   cat: Catalogue = catalogueDuProcessus(),
 ): GameOp[] {
   const res = psychResolution(stake.kind, cat);
@@ -721,7 +729,7 @@ export function psychBranchOps(
   if (res.mode === 'terreur') {
     const ops: GameOp[] = [];
     const { base, perDeg, apresLePremier } = failAmountSpec(res.failAmount, stake.indice);
-    if (!outcome.success && res.failCondition && (base > 0 || perDeg > 0)) {
+    if (!outcome.success && !outcome.autreSource && res.failCondition && (base > 0 || perDeg > 0)) {
       ops.push({
         op: 'condition', id: { id: res.failCondition }, value: base,
         ...(perDeg ? { valuePerSL: { every: 1, amount: perDeg, onFailure: true, ...(apresLePremier ? { apresLePremier } : {}) } } : {}),
@@ -735,6 +743,11 @@ export function psychBranchOps(
         indice: stake.indice, calmeDR: 0, surmontee: peurHeriteeSurmontee(outcome),
         ...(stake.sourceId != null ? { sourceId: stake.sourceId } : {}),
       }));
+    }
+    // Réussi, le Test pose l'entrée active, sans source, bornée à la rencontre, quand elle immunise tant qu'elle l'est.
+    // CRB 041 l.43 ; A56 de #6165
+    if (outcome.success && !outcome.autreSource && entreeDe('psychologies', stake.kind, cat)?.immuneWhileActive?.length) {
+      ops.push(opPsy.pose(stake.kind, { active: true, fromTest: true }));
     }
     return ops;
   }

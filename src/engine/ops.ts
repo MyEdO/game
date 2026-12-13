@@ -2837,9 +2837,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'teamCommander':
-        // Commandant d'équipe (AA) : pose le lien chef→commandant. La substitution effective du score est
-        // re-dérivée à chaque tir (vivant + à portée de voix), pas figée ici — cf. `noyau/monde/commandTeam`.
-        target.teamCommanderId = o.commanderId;
+        // Le chef passe en dernier de `commandePar` ; chaque capacité de chef revalide le sien à chaque lecture
+        // (`effectiveCommander`). AA 13 l.29-35 ; CRB 021 l.720
+        target.commandePar = [...(target.commandePar ?? []).filter((id) => id !== o.commanderId), o.commanderId];
         break;
       case 'weaponRollMod':
       case 'weaponDamageMod':

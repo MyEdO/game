@@ -228,7 +228,7 @@ import {
 } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { talentFearIndice, hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
-import { alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
+import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
 import {
@@ -399,6 +399,12 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { recapDe } from './recapLine';
 
 type SpellData = EntreeDuDataset<'spells'>;
+
+/** La feuille qui lie `commande` à `chef` par un Test de Commandement de combat réussi (op `teamCommander`).
+ *  AA 13 l.29-35 ; CRB 021 l.720 */
+function lierAuChef(commande: Combatant, chef: Combatant): Flow {
+  return { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: commande.id, ops: [{ op: 'teamCommander', commanderId: chef.id }] } };
+}
 
 /** La barre d'un geste de combat hors des verbes de la barre (#3700) : son verdict (`etatDeLaBarre`), et un Sort qui
  *  désigne ses cibles ou pose sa zone (`pendingCast`), qu'elle ne compte pas, tient la main. */
@@ -1537,10 +1543,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active || isOutOfAction(active, get().catalogue) || !canTakeAction(active, get().catalogue) || !hasCommandTeam(active, get().catalogue)) return;
       const chiefs = teamCommandTargets(get().scene, active, battle.combatants);
       if (!chiefs.length) return;
-      const onSuccess: Flow = {
-        kind: 'sequence',
-        etapes: chiefs.map((c) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'teamCommander', commanderId: active.id }] } })),
-      };
+      const onSuccess: Flow = { kind: 'sequence', etapes: chiefs.map((c) => lierAuChef(c, active)) };
       const b = markActed(get, set);
       set({ battle: { ...b, action: null, log: [...b.log, evDuGeste('information', 'direction-equipe', { id: active.id, nom: nomDe(active) })] } }); // le Test EST l'Action (réussite ou non)
       openSkillTest(get, set,
@@ -1556,9 +1559,9 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active || !regleDElanJoue('commandementEnCombat', get().catalogue) || spendableAdvantage(battle, active) <= 0) return;
       const allie = alliesAPorteeDeVoix(get().scene, active, battle.combatants).find((c) => c.id === allieId);
       if (!allie) return;
-      const onSuccess = cederLeMomentum(get, active, [allie]);
+      const onSuccess: Flow = { kind: 'sequence', etapes: [cederLeMomentum(get, active, [allie]), lierAuChef(allie, active)] }; // A53 de #6165
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', 'transmettre-le-momentum', { id: active.id, nom: nomDe(active) })] });
-      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.leadershipTest'), stake: combatStakeRef('momentum-transmis', undefined, get().catalogue) },
+      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.transmettreLeMomentumTest'), stake: combatStakeRef('momentum-transmis', undefined, get().catalogue) },
         combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -1569,18 +1572,20 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       const cat = get().catalogue;
       if (!active?.pos || !regleDElanJoue('commandementEnCombat', cat) || stacks(active, etat, cat)) return;
-      const brises = alliesAPorteeDeVoix(get().scene, active, battle.combatants).filter((c) => stacks(c, etat, cat) > 0);
+      const brises = alliesAEncourager(get().scene, active, battle.combatants, etat, cat);
       const allie = brises.find((c) => c.id === allieId);
       if (!allie) return void refuserGeste(get, set, t('agate.stateNotCarried'));
-      const depuis = active.pos;
-      const proches = brises.filter((c) => c !== allie).sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!));
+      const proches = brises.filter((c) => c !== allie);
       let retiresAvant = 0;
+      // L'allié à qui un État est retiré est lié au porteur : l'allié choisi d'office, un autre au DR qui lui en laisse un.
+      // A53 de #6165
       const onSuccess: Flow = {
         kind: 'sequence',
-        etapes: [allie, ...proches].map((c) => {
+        etapes: [allie, ...proches].flatMap((c): Flow[] => {
           const value = 1 - retiresAvant;
+          const lien = retiresAvant ? { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '>=' as const, value: retiresAvant + 1 }, alors: lierAuChef(c, active) } : lierAuChef(c, active);
           retiresAvant += stacks(c, etat, cat);
-          return { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'removeCondition', id: { id: etat }, value, valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] } };
+          return [{ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'removeCondition', id: { id: etat }, value, valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] } }, lien];
         }),
       };
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', 'encourager', { id: active.id, nom: nomDe(active) })] });
@@ -1589,7 +1594,7 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
     // CRB 037 l.31-37
-    intimider: (foeId?: string) => {
+    tenterDIntimider: (foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);

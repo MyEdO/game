@@ -7,7 +7,13 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { combatDeLElan, herosDeLElan, DUEL_4E, DUEL_5E } from './elanDuDuel.testkit';
+import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_4E, DUEL_5E } from './elanDuDuel.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
+import { poserLElan } from '../engine/elan';
+import { openRoundEndCascade, runEnemyAI } from './combatFlow';
+import { combatAdvanceBlocked } from './combatGate';
+import { tientLeTour } from './monde/combatants';
+import { deDeCombat } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applyOps } from '../engine/ops';
 import { stacks, COND } from '../engine/conditions';
@@ -19,6 +25,21 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 
 afterEach(() => { vi.restoreAllMocks(); });
+
+/** Un Talent de fixture porteur du Chef de guerre à son cœur 5e, apte tant qu'il n'est ni Brisé, ni Inconscient, ni
+ *  sujet à la Peur. CRB 021 l.720 */
+const CHEF = idDeFixture('talent', 'chef-de-guerre');
+const APTE = { kind: 'not', of: { kind: 'any', of: [
+  { kind: 'compare', subject: { who: 'target', condition: 'brise' }, op: '>=', value: 1 },
+  { kind: 'compare', subject: { who: 'target', condition: 'inconscient' }, op: '>=', value: 1 },
+  { kind: 'has', who: 'target', what: 'psych', ref: { id: 'peur' } },
+] } };
+const TALENT_CHEF = {
+  id: CHEF, type: 'talents', label: 'Chef de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, chefDeGuerre: { resiste: { id: 'peur' }, valideSi: APTE } }],
+};
+const CHEF_5E = avecLesConditions(catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [TALENT_CHEF] }), ['empoisonne', 'sonne']);
+const CHEF_4E = catalogueDuDuel({ regles: {} }, { talents: [TALENT_CHEF] });
 
 describe('Commandement et Intimidation en combat au cœur 5e', () => {
   let banc: Banc;
@@ -85,7 +106,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     it('réussi contre un adversaire : il a Peur de l’intimidateur, d’Indice 1 plus 1 par DR après le premier', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
       imposerLesD100(96, 1);
-      banc.getState().intimider(E.id);
+      banc.getState().tenterDIntimider(E.id);
       const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'intimider')!;
       expect([etape.difficulty, etape.meta?.opposed?.attackerId], 'contre le Calme de la cible').toEqual(['intermediaire', E.id]);
       banc.getState().jetLancer('cascade', etape.id);
@@ -98,7 +119,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     it('raté : aucune Peur', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
       imposerLesD100(1, 96);
-      banc.getState().intimider(E.id);
+      banc.getState().tenterDIntimider(E.id);
       const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'intimider')!;
       banc.getState().jetLancer('cascade', etape.id);
       banc.getState().jetValider('cascade');
@@ -109,7 +130,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     it('le groupe : Difficile, opposé au plus faible Calme sans chef qui le mène, la Peur sur chacun', () => {
       const { H: [H], E } = combat([herosDeLElan()], 2);
       vif(E[1]).skills = [...vif(E[1]).skills, { id: 'calme', characteristic: 'force-mentale', advances: -20 }];
-      banc.getState().intimider();
+      banc.getState().tenterDIntimider();
       const choix = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'cibleDIntimidation')!;
       expect(choix.options!.map((o) => o.key), 'chaque adversaire, puis la bande').toEqual([E[0].id, E[1].id, 'bande:hostile']);
       imposerLesD100(96, 1);
@@ -124,12 +145,131 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     });
   });
 
+  describe('Chef de guerre (CRB 021 l.720 ; A52, A53, A55)', () => {
+    /** Le meneur `M` porteur du Talent fixture, au Commandement nu de 70, face au Calme nu de 40 de ses alliés. */
+    function chef(M: Combatant): void {
+      apprendre(vif(M), CHEF);
+      vif(M).characteristics.sociabilite = 70;
+    }
+    /** Les lignes du Chef de guerre fondues au Test de Peur de `c` (Peur posée par `E`, passe de fin de Round). */
+    function ligneDuChef(c: Combatant, E: Combatant): number[] {
+      applyOps(vif(c), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, indice: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: banc.getState().catalogue });
+      banc.setState({ battle: { ...banc.getState().battle!, round: 2 }, pendingCascade: null });
+      openRoundEndCascade(banc.getState, banc.setState);
+      const rangee = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'psychologieDeCombat')
+        .flatMap((s) => s.participants ?? []).find((p) => p.id === c.id);
+      expect(rangee, 'prémisse : le Test de Peur de l’allié').toBeDefined();
+      return (rangee!.mods ?? []).filter((m) => m.label === 'Chef de la fixture').map((m) => m.value);
+    }
+    const lier = (c: Combatant, M: Combatant): void => {
+      applyOps(vif(c), [{ op: 'teamCommander', commanderId: M.id }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: banc.getState().catalogue });
+    };
+
+    it('5e : l’allié encouragé résiste à la Peur par le Commandement nu du chef, l’écart nommé au Talent', () => {
+      const { H: [M, A], E: [E] } = combat([herosDeLElan(), herosDeLElan('A')], 1, CHEF_5E);
+      chef(M);
+      briser(A, 1);
+      banc.getState().encourager(A.id, COND.brise);
+      jeterLeTest(1);
+      expect(vif(A).commandePar).toEqual([M.id]);
+      expect(ligneDuChef(A, E)).toEqual([30]);
+    });
+
+    it('5e : le chef Brisé, ou sujet à la Peur, ne prête plus son Commandement', () => {
+      const { H: [M, A], E: [E] } = combat([herosDeLElan(), herosDeLElan('A')], 1, CHEF_5E);
+      chef(M);
+      lier(A, M);
+      briser(M, 1);
+      expect(ligneDuChef(A, E), 'Brisé').toEqual([]);
+      const autre = combat([herosDeLElan(), herosDeLElan('A')], 1, CHEF_5E);
+      const [M2, A2] = autre.H;
+      chef(M2);
+      lier(A2, M2);
+      applyOps(vif(M2), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: autre.E[0].id, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: banc.getState().catalogue });
+      expect(ligneDuChef(A2, autre.E[0]), 'sujet à la Peur').toEqual([]);
+    });
+
+    it('5e : Encourager ne lie un autre allié que s’il lui retire un Brisé (A53)', () => {
+      const { H: [M, A, B] } = combat([herosDeLElan(), herosDeLElan('A'), herosDeLElan('B')], 1, CHEF_5E);
+      chef(M);
+      briser(A, 1);
+      briser(B, 1);
+      banc.getState().encourager(A.id, COND.brise);
+      expect(jeterLeTest(60), 'prémisse : un seul Brisé retiré').toBe(1);
+      expect([vif(A).commandePar, vif(B).commandePar, stacks(vif(B), COND.brise)]).toEqual([[M.id], undefined, 1]);
+    });
+
+    it('5e : Transmettre le Momentum lie l’allié qui le reçoit (A53)', () => {
+      const { H: [M, A] } = combat([herosDeLElan(), herosDeLElan('A')], 1, CHEF_5E);
+      chef(M);
+      poserLElan(vif(M), 1);
+      banc.getState().transmettreLeMomentum(A.id);
+      jeterLeTest(1);
+      expect(vif(A).commandePar).toEqual([M.id]);
+    });
+
+    it('5e : le Calme que l’allié oppose à Intimider prend le Commandement du chef (A55)', () => {
+      /** La cible du Test figé que la recrue `R` oppose à l'Intimidation du héros, liée ou non à son chef `C`. */
+      const cible = (lie: boolean): number => {
+        const { H: [H], E: [C, R] } = combat([herosDeLElan()], 2, CHEF_5E);
+        chef(C);
+        if (lie) lier(R, C);
+        banc.getState().tenterDIntimider(R.id);
+        const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'intimider')!;
+        void H;
+        return (etape.meta!.opposed as { aT: { target: number } }).aT.target;
+      };
+      expect(cible(true) - cible(false)).toBe(40);
+    });
+
+    it('témoin 4e : le Talent ne prête rien, le lien posé', () => {
+      const { H: [M, A], E: [E] } = combat([herosDeLElan(), herosDeLElan('A')], 1, CHEF_4E);
+      chef(M);
+      lier(A, M);
+      expect(ligneDuChef(A, E)).toEqual([]);
+    });
+  });
+
+  describe('l’IA (CRB 037 l.27-33)', () => {
+    /** Le tour de l'ennemi `E`, que l'IA conduit, aux dés de combat posés sur `d`, joué jusqu'à une fenêtre ou la main passée. */
+    function tourDeLIA(E: Combatant, d: number): void {
+      const b = banc.getState().battle!;
+      banc.setState({ battle: { ...b, turn: b.order.indexOf(E.id), acted: false, movementUsed: 0 } });
+      deDeCombat(d);
+      runEnemyAI(banc.getState, banc.setState, E.id);
+      banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, E.id));
+    }
+
+    it('l’ennemi encourage l’allié Brisé à portée de voix avant son Action', () => {
+      const { E: [C, R] } = combat([herosDeLElan()], 2);
+      briser(R, 1);
+      tourDeLIA(C, 1);
+      banc.abandonner();
+      expect(stacks(vif(R), COND.brise)).toBe(0);
+    });
+
+    it('l’ennemi dont l’Intimidation passe sa frappe intimide sa cible', () => {
+      const { H: [H], E: [C] } = combat([herosDeLElan()], 1);
+      Object.assign(vif(C).characteristics, { force: 70, 'capacite-de-combat': 10 });
+      tourDeLIA(C, 1);
+      banc.abandonner();
+      expect(peurs(H).map(([source]) => source)).toEqual([C.id]);
+    });
+
+    it('Intimider se ferme sans adversaire en vue debout', () => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+      expect(offres(H, 'intimider').map((o) => o.gate.ok), 'prémisse : ouvert').toEqual([true]);
+      vif(E).dead = true;
+      expect(offres(H, 'intimider').map((o) => o.gate)).toEqual([{ ok: false, reason: 'aucun adversaire en vue à intimider' }]);
+    });
+  });
+
   it('témoin 4e : ni Encourager ni Intimider ne s’offrent, et leurs verbes ne font rien', () => {
     const { H: [M, A], E: [E] } = combat([herosDeLElan(), herosDeLElan('A')], 1, DUEL_4E);
     briser(A, 1);
     expect([...offres(M, 'encourager'), ...offres(M, 'intimider')]).toEqual([]);
     banc.getState().encourager(A.id, COND.brise);
-    banc.getState().intimider(E.id);
+    banc.getState().tenterDIntimider(E.id);
     expect([banc.getState().pendingTest, banc.getState().pendingCascade]).toEqual([null, null]);
   });
 });

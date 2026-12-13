@@ -1488,10 +1488,10 @@ export interface Combatant {
    *  `mountSide` (comme une morsure/un tentacule : dans `weapons`, HORS inventaire). Le canon reste la pièce
    *  du navire (vérité = la coque) ; ceci n'est que le lien « je suis à cette pièce ». KIND-AGNOSTIQUE. */
   mannedPoste?: ShipPoste;
-  /** Commandant d'équipe (AA 13 l.29-35) : `id` du commandant (Talent Commandant d'équipe) qui a RÉUSSI
-   *  à diriger CE chef de pièce. Tant que ce commandant reste vivant ET à portée de voix, l'équipe tire au
-   *  score de Projectiles du commandant (substitution re-validée à CHAQUE tir — `noyau/monde/commandTeam`). */
-  teamCommanderId?: string;
+  /** Les `id` des alliés qui ont RÉUSSI un Test de Commandement de combat sur CE combattant pendant la rencontre, le plus
+   *  récent en dernier, sans doublon ; chaque capacité de chef lit le plus récent qui la porte (`effectiveCommander`,
+   *  `noyau/monde/commandTeam`). AA 13 l.29-35 ; CRB 021 l.720 */
+  commandePar?: string[];
   /** L'id du héros dont CE héros est l'Homme de main, son patron (`affecterAuPatron`, `src/noyau/partyFlow.ts`) : le siège du
    *  patron le tient (`siegeDuHeros`). LDB 75 l.11, CRB 101 l.17 */
   patron?: string;
