@@ -903,22 +903,15 @@ export function weaponReachPenalty(attackerWeapon: Weapon, targetMelee: Weapon |
 }
 
 /**
- * Modificateur de DEGRÉ DE RÉUSSITE psychologique de l'attaquant CONTRE `target` (LDB 21) — RAW en DR,
- * jamais en valeur cible : Peur −1 DR (l.29, vs la source, sauf immunité Haine/Amour) ; Haine/Animosité
- * +1 DR contre le groupe haï (l.22/41) ; Amour/Camaraderie +1 DR (défense des aimés/du groupe, l.77/82).
- * Immunité psychologique (trait/Frénésie/Détermination, LDB 17 l.59) → 0. Sans Peur (LDB 10) ne donne pas
- * d'immunité d'office : le malus suit l'ÉTAT réel (`sousPeur`).
- * Appliqué à `atkSL` à chaque résolution d'attaque (cœur opposé + passes non opposées), une seule fois.
+ * DR psychologique de l'attaquant contre `target`, porté par l'`attackDR` de chaque Psychologie active, nul sous
+ * immunité (`isPsychImmune`) ; appliqué une fois à `atkSL` par résolution d'attaque. LDB 21 l.21, l.27, l.41, l.75,
+ * l.81 ; LDB 17 l.59 ; CRB 041 l.39
  */
 export function psychDRAdjust(attacker: Combatant, target: Combatant | null, cat: Catalogue = catalogueDuProcessus()): number {
   if (!target || isPsychImmune(attacker, undefined, cat)) return 0;
   const psy = attacker.psychState ?? [];
-  // Peur ANNULÉE si une affliction active immunise l'attaquant à ce CANAL (Haine vs son groupe l.41,
-  // Amour l.75 dont l’`active` porte déjà « tant que vous défendez ») — siège UNIQUE `psychImmuneToFrom`,
-  // partagé avec `fearSourceFor` et la porte hors combat : un seul verdict, aucun roster requis ici.
+  // Siège unique de l'immunité de canal, partagé avec `fearSourceFor`. LDB 21 l.41, l.75
   const fearCancelled = psychImmuneToFrom(attacker, sourceCombattant(target), PSY.peur, cat);
-  // Chaque état psy porte sa contribution `attackDR` (±1) + son ciblage `vs` en DONNÉES — plus de ±1 ni de
-  // type (`peur`/`haine`/…) codé par-nom : un nouvel état psy (Phobie…) déclare son DR dans le JSON.
   let dr = 0;
   // CRB 041 l.39
   const toujours = traitsToujoursEnvers(attacker, sourceCombattant(target), cat);
@@ -1277,13 +1270,12 @@ export function rollMeleeAttacker(
 export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant';
 
 /** Le d100 `roll` de l'attaque `jet` contre `cible`, de valeur nue `base`, observé une fois, la cible portant les
- *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, par `forcedTR` au
- *  cœur 4e, au résultat choisi (`resultatChoisi`) au cœur 5e, de corps à corps ou à bout portant.
- *  LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 ; CRB 036 l.183 */
+ *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, selon la règle
+ *  `cible-sans-defense` (`auResultatChoisi`). LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 ; CRB 036 l.183 */
 export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
   const cible = sources.reduce(avecSource, cibleNue);
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
-  if (coeurDeLaPartie(cat) === '5e') return { ...jeterLeDe(jet, portee === 'distance' ? roll : resultatChoisi(cible, cat), cible), base };
+  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, portee === 'distance' ? roll : resultatChoisi(cible, cat), cible), base };
   const sl = Math.max(evaluateTest(roll, cible).sl, 0) + (portee === 'melee' ? 0 : 6);
   return { ...forcedTR(jet, roll, cible, sl, base), isDouble: true };
 }
@@ -1588,11 +1580,16 @@ function passiveOutcome(
 /** Cible sans défense possible face à une attaque (LDB 16 l.113). */
 export const isHelplessTarget = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => hasCondition(c, COND.inconscient, cat);
 
-/** Le coup de portée `portee` tue `defender` d'office : de corps à corps au cœur 4e (règle `combat-cible-inconsciente`),
- *  de corps à corps ou à bout portant au cœur 5e (règle `combat-cible-sans-defense-letale`). LDB 16 l.113 ; CRB 036 l.185 */
+/** L'attaque contre une cible sans défense prend-elle le résultat choisi : règle `cible-sans-defense`, entrée effective de
+ *  `cat`. LDB 16 l.113 ; CRB 036 l.183 */
+const auResultatChoisi = (cat: Catalogue): boolean => entreeDe('regles', 'cible-sans-defense', cat)?.resultatChoisi === true;
+
+/** Le coup de portée `portee` tue `defender` d'office : règle `combat-cible-sans-defense-letale` de corps à corps ou à bout
+ *  portant sous la règle `cible-sans-defense` au résultat choisi, sinon règle `combat-cible-inconsciente` de corps à corps.
+ *  LDB 16 l.113 ; CRB 036 l.185 */
 export function tueDOffice(defender: Combatant, portee: PorteeDuCoup, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!isHelplessTarget(defender, cat) || portee === 'distance') return false;
-  return coeurDeLaPartie(cat) === '5e' ? regle('combat-cible-sans-defense-letale', cat) : portee === 'melee' && regle('combat-cible-inconsciente', cat) === 'mort-auto';
+  return auResultatChoisi(cat) ? regleActive('combat-cible-sans-defense-letale', cat) === true : portee === 'melee' && regleActive('combat-cible-inconsciente', cat) === 'mort-auto';
 }
 
 /** Résout une attaque de mêlée (Test opposé de Corps à corps). Orchestrateur :

@@ -278,14 +278,14 @@ export function isUnstable(traits: TraitList | undefined, cat: Catalogue = catal
   return traitCapability(traits, 'unstable', cat);
 }
 
-/** Insensible à la douleur (LDB 85 l.195) : pénalités de Critiques (hors amputations) ignorées. */
+/** Insensible à la douleur : capacité `painless`. LDB 85 l.195 */
 export function isPainless(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'painless', cat);
 }
 
 
 // ── Psychologie / IA ──────────────────────────────────────────────────────────────────────────────
-/** Belliqueux (LDB 85 l.51) : immunité psy si plus d'Avantages que `foesMaxAdvantage`. */
+/** Belliqueux : capacité `psychImmuneIfAhead`, comparée à `foesMaxAdvantage`. LDB 85 l.51 */
 export function bellicosePsychImmune(c: Pick<Combatant, 'traits' | 'advantage'>, foesMaxAdvantage: number, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(c.traits, 'psychImmuneIfAhead', cat) && elanDe(c) > foesMaxAdvantage;
 }
@@ -311,7 +311,7 @@ export function isBestial(traits: TraitList | undefined, cat: Catalogue = catalo
   return traitCapability(traits, 'bestial', cat);
 }
 
-/** À sang-froid (LDB 85 l.13) : peut inverser ses Tests de FM échoués. */
+/** À sang-froid : capacité `coldBlooded`. LDB 85 l.13 */
 export function isColdBlooded(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'coldBlooded', cat);
 }

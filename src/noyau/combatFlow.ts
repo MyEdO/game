@@ -10729,12 +10729,8 @@ export function openRoundEndCascade(get: Get, set: SetFn): void {
   if (!battle || battle.over || get().pendingFateSave) return; // une séquence en vol n'interdit rien : doctrine du slot (`startCascade`)
   const steps: BuiltCascadeStep[] = [];
   for (const c of get().battle!.combatants) {
-    // SURFACE (#1262), pas affordance locale : le porteur d'un AUTRE siège entre dans la cascade — c'est
-    // SON joueur qui roulera. Prédicat MIROIR des hooks `roundBoundary` (roundHooks) et du dispatcher
-    // (`deferInteractiveTest`) : décaler l'un des deux perdrait ou doublerait le Test. `isOutOfAction`
-    // reste le critère MÉTIER du site : ici le porteur hors d'action est SAUTÉ, là où la fin de combat
-    // (`openCombatEndCascade`) le fait tomber dans la voie INLINE — ÉCART AU RAW suivi par #1265
-    // (Test d'entretien de fin de Round : LDB 16 l.68-78).
+    // Le porteur de tout siège entre par sa surface (#1262), même prédicat que les hooks `roundBoundary` et
+    // `deferInteractiveTest` ; le porteur hors d'action est sauté (`isOutOfAction`). LDB 16 l.68-78
     if (!surfaceOf(get, c.id) || isOutOfAction(c, get().catalogue)) continue;
     steps.push(...collectHeroRoundEndUpkeep(get, c));
   }

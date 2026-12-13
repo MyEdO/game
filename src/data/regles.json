@@ -2351,6 +2351,58 @@
     ]
   },
   {
+    "id": "cible-sans-defense",
+    "type": "regles",
+    "label": "Cible sans défense",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "inconscient",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "350f1475a3841490"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 169,
+      "note": "LDB 16 l.113"
+    },
+    "resultatChoisi": false,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "helpless-targets",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "7b12e45add93d973"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 167,
+          "note": "CRB 036 l.181-187"
+        },
+        "resultatChoisi": true
+      }
+    ]
+  },
+  {
     "id": "combat-monte",
     "type": "regles",
     "label": "Combat monté",

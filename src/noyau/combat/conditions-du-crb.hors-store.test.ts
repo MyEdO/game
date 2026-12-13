@@ -15,7 +15,8 @@ import {
   canTakeAction, cannotDefend, conditionGating, desavantageDesEtats, drDesEtats, hasCondition, poserEtatAAuteur,
   removeCondition, stacks, testStatePenalty,
 } from '../../engine/conditions';
-import { incomingAttackLines } from '../../engine/ops';
+import { applyOps, incomingAttackLines } from '../../engine/ops';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyHealWounds, pionsRetiresParSoins, retraitParSoins } from '../../engine/healing';
 import { rollMeleeAttacker, tueDOffice } from '../../engine/combat';
 import { makeRNG } from '../../engine/dice';
@@ -24,6 +25,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { TIME_COST } from '../../engine/timeCost';
 import { fireConditionEffects, sourcesDEtats } from '../triggeredEffects';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
@@ -33,6 +35,8 @@ const retrait = (id: string, perSL?: object) => ops({ op: 'removeCondition', id:
 const testDe = (skill: string, reussite: object, over: object = {}) =>
   ({ kind: 'test', test: { skill: { id: skill }, difficulty: 'intermediaire', label: skill, ...over }, reussite, echec: { kind: 'sequence', etapes: [] } });
 const APRES_LE_PREMIER = { every: 1, amount: 1, apresLePremier: true };
+/** #6156 : hors combat, un pion retiré par Round écoulé, sans Test. */
+const HORS_COMBAT_SANS_TEST = { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: { kind: 'roundDeCombat' } }, alors: retrait('sonne') } };
 
 /** Un État de fixture : sa forme de base sourcée au LDB, et sa variante du cœur 5e sourcée au CRB ; sans variante, un
  *  État du seul cœur `seul`. */
@@ -48,12 +52,13 @@ const ETATS = [
     { passive: [{ op: 'testMod', amount: -1, unite: 'dr' }], condition: true, perStack: true }),
   etat('sonne', {
     passive: [{ op: 'testMod', amount: -10 }], perStack: true, gating: { action: 'none', movement: 'half' },
-    effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne'), { gate: { kind: 'roundDeCombat' } }) }],
+    effects: [HORS_COMBAT_SANS_TEST, { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne'), { gate: { kind: 'roundDeCombat' } }) }],
     aLaSortie: [{ op: 'condition', id: { id: 'extenue' }, unlessCondition: { id: 'extenue' } }],
   }, {
     passive: [{ op: 'testMod', amount: -1, unite: 'dr' }], condition: true, perStack: true, gating: { movement: 'half' },
     effects: [
-      { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne', APRES_LE_PREMIER)) },
+      HORS_COMBAT_SANS_TEST,
+      { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne', APRES_LE_PREMIER), { gate: { kind: 'roundDeCombat' } }) },
       { trigger: 'onGainCondition', on: 'soi', condition: 'sonne', flow: {
         kind: 'si', condition: { kind: 'compare', subject: { who: 'target', condition: 'sonne' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } },
         alors: ops({ op: 'condition', id: { id: 'inconscient' }, value: 1, durationHours: 3 }) } },
@@ -90,7 +95,7 @@ const ETATS = [
     effects: [{ trigger: 'onAttacked', on: 'soi', flow: retrait('surpris') }],
   }),
   etat('inconscient', { nonCumulable: true, gating: { action: 'none', movement: 'none', cannotDefend: true } }, {
-    condition: true, nonCumulable: true, gating: { action: 'none', movement: 'none', cannotDefend: true },
+    condition: true, nonCumulable: true, gating: { action: 'none', movement: 'none', cannotDefend: true }, heuresParDefaut: 3,
     effects: [{ trigger: 'onGainCondition', on: 'soi', condition: 'inconscient', flow: ops({ op: 'removeCondition', id: { id: 'sonne' }, all: true }) }],
   }),
   etat('assourdi', { passive: [{ op: 'testMod', amount: -10, sense: 'ouie' }], perStack: true }, {
@@ -117,7 +122,13 @@ const ETATS = [
   etat('etat-du-ldb', {}, undefined, '4e'),
 ];
 
-const sous = (coeur: Coeur, regles: Composition['regles'] = {}): Catalogue => composer({ ...BIBLIOTHEQUE, 'etats.json': ETATS }, { regles, coeur });
+/** La règle de la cible sans défense : le Coup Critique forcé de sa base, le résultat choisi de sa variante 5e. */
+const CIBLE_SANS_DEFENSE = {
+  id: 'cible-sans-defense', type: 'regles', label: 'Cible sans défense', desc: 'fixture', source: sourceDuCoeur('4e'), resultatChoisi: false,
+  variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), resultatChoisi: true }],
+};
+const REGLES = [...(BIBLIOTHEQUE['regles.json'] as { id: string }[]).filter((r) => r.id !== CIBLE_SANS_DEFENSE.id), CIBLE_SANS_DEFENSE];
+const sous = (coeur: Coeur, regles: Composition['regles'] = {}): Catalogue => composer({ ...BIBLIOTHEQUE, 'etats.json': ETATS, 'regles.json': REGLES }, { regles, coeur });
 const CRB = sous('5e');
 const LDB = sous('4e');
 
@@ -211,9 +222,12 @@ describe('onGainCondition et aLaSortie (CRB 042 l.115-119, l.131-133)', () => {
     poserEtatAAuteur(c, 'sonne', 2, null, {}, undefined, CRB);
     expect([stacks(c, 'sonne', CRB), hasCondition(c, 'inconscient', CRB)]).toEqual([2, false]);
   });
-  it('le Test sans gate joue hors combat au 5e ; la base le garde au Round de combat (#6156)', () => {
-    const gate = (cat: Catalogue) => sourcesDEtats(porteur(cat, [['sonne', 1]]), cat)[0].effects.some((e) => e.flow.kind === 'test' && e.flow.test.gate?.kind === 'roundDeCombat');
-    expect([gate(CRB), gate(LDB)]).toEqual([false, true]);
+  it.each([['5e', CRB], ['4e', LDB]] as const)('hors combat, 480 Rounds écoulés retirent tous les Sonné sans ouvrir de Test, au cœur %s (#6156)', (_, cat) => {
+    const b = ouvrirLeBanc({ catalogue: cat });
+    b.setState({ party: [porteur(cat, [['sonne', 2]], { characteristics: { endurance: 30 } })], battle: null });
+    b.getState().avancerLeTemps(480 * TIME_COST.combatRound);
+    const apres = b.getState().party.find((h) => h.id === 'porteur')!;
+    expect([stacks(apres, 'sonne', cat), b.getState().pendingCascade]).toEqual([0, null]);
   });
 });
 
@@ -288,6 +302,20 @@ describe('un État hors de l’édition de la partie ne se pose pas (CRB 116 l.3
   it('un État du seul LDB est refusé sous le cœur 5e, un État du seul CRB sous le cœur 4e', () => {
     const pose = (id: string, cat: Catalogue) => stacks(porteur(cat, [[id, 1]]), id, cat);
     expect([pose('etat-du-ldb', CRB), pose('etat-du-ldb', LDB), pose('salissure', CRB), pose('salissure', LDB)]).toEqual([0, 1, 1, 0]);
+  });
+});
+
+describe('heuresParDefaut : la durée d’un pion posé sans durée (CRB 042 l.135 ; lecture A23)', () => {
+  const pose = (cat: Catalogue, op: object, ctx: object = {}) => {
+    const c = porteur(cat, []);
+    applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, ...op } as never], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), catalogue: cat, now: 100, ...ctx });
+    return c.conditions.find((x) => x.id === 'inconscient')?.untilTime ?? null;
+  };
+  it('au 5e, sans durée : réveil 3 heures après la pose ; une durée posée, un verrou ou un Critique l’emportent', () => {
+    expect([pose(CRB, {}), pose(CRB, { durationHours: 1 }), pose(CRB, { lockedUntil: { kind: 'engaged' } }), pose(CRB, {}, { critiqueId: 'k' })]).toEqual([280, 160, null, null]);
+  });
+  it('témoin 4e : sans durée, aucune échéance (LDB 16 l.111-115)', () => {
+    expect(pose(LDB, {})).toBeNull();
   });
 });
 

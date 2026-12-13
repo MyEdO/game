@@ -80,11 +80,8 @@ import { featureLevel } from './combatFeatures/dispatch';
 import { aaDeathByCriticalCount } from './critical';
  // cycle runtime (critical→combat→conditions) : appelé seulement dans inDeathCondition, jamais à l'init
 
-/** Les 12 États CANONIQUES (LDB 16) à comportement moteur, par `id` STABLE (slug d'etats.json). Le
- *  moteur (pénalités, fin de Round, récupération) les référence via ces constantes — JAMAIS de chaîne
- *  magique. `ConditionInstance.id` reste OUVERT (string) : le Codex peut créer d'AUTRES États (posés/
- *  affichés ; leur mécanique RAW serait à câbler). Chaque valeur est typée par l'espace `etats.json` de
- *  `IdsParEspace` : un id hors catalogue ne compile pas. */
+/** Les ids STABLES des États que le moteur nomme, typés par l'espace `etats.json` de `IdsParEspace` : un id hors
+ *  catalogue ne compile pas. `ConditionInstance.id` reste ouvert à tout État du catalogue. LDB 16 */
 export const COND = {
   assourdi: 'assourdi', aTerre: 'a-terre', aveugle: 'aveugle', brise: 'brise',
   empetre: 'empetre', empoisonne: 'empoisonne', enFlammes: 'en-flammes', extenue: 'extenue',
@@ -108,11 +105,9 @@ export function stacks(c: Combatant, name: string, cat: Catalogue = catalogueDuP
   return pionsPortes(c, name);
 }
 
-/** Cet État ne porte-t-il JAMAIS plus d'un pion ? Drapeau de DONNÉE (`etats.json`, `nonCumulable`),
- *  porté par les trois États que le RAW dit non cumulables — LDB 16 l.115 (Inconscient : « L'État
- *  *Inconscient* ne se cumule pas – soit vous êtes *Inconscient*, soit vous ne l'êtes pas. »), l.37
- *  (À Terre), l.137 (Surpris). SOURCE UNIQUE du plafond, lue par la pose NATIVE (`addCondition`) comme
- *  par la réconciliation des États DÉRIVÉS : deux causes, un seul pion. */
+/** Cet État ne porte-t-il jamais plus d'un pion : champ `nonCumulable` de l'entrée effective. Source unique du plafond,
+ *  lue par la pose native (`addCondition`) et par la réconciliation des États dérivés. LDB 16 l.37, l.115, l.137 ;
+ *  CRB 042 l.49, l.111, l.125, l.133 */
 export function etatNonCumulable(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   etatExige(id, cat);
   return entreeDe('etats', id, cat)?.nonCumulable === true;
@@ -862,10 +857,8 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
   return sortie;
 }
 
-/** Sommeil MAGIQUE (sort Sommeil → Inconscient À DURÉE ; Belladone/Fleur de lune → Inconscient d'horloge) :
- *  le dormeur est Inconscient MAIS a des PB (≠ un KO à 0 PB). On le distingue par la présence d'une durée
- *  d'État (`roundsLeft`/`untilTime`) sur son Inconscient ET `wounds.current > 0`. Lu par le modifier de
- *  réveil-à-l'attaque (« bruits/bousculade la réveillent », sort Sommeil) — sans MJ, le moteur applique la règle. */
+/** `c` dort : son Inconscient porte une durée (`roundsLeft`/`untilTime`) et il a des Blessures. Lu par le réveil à
+ *  l'attaque. LDB 47 l.269 ; LDB 72 l.18 */
 export function isMagicallyAsleep(c: Combatant): boolean {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
   return !!inc && (inc.roundsLeft != null || inc.untilTime != null) && c.wounds.current > 0;
@@ -1063,11 +1056,9 @@ function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestC
   return !op.diseases || op.diseases.some((id) => id === ctx.disease);
 }
 
-/** Σ des `testMod` char-QUALIFIÉS ACTIFS (op `testMod{characteristic}` exécutée, #193) pour la Caractéristique
- *  `ck` — POINT UNIQUE partagé par `testValue` (Tests hors-combat), `combatValue`/`defenseValue`
- *  parade (Tests d'arme, `weaponHand` gaté) et `defenseValue` Esquive (`movement:true`). `weaponHand`/
- *  `movement` : contexte du Test COURANT, opposé aux gates portés par l'effet (`testModHand`/
- *  `testModMovementOnly`) — absents des DEUX côtés = mod global (comportement historique). */
+/** Les `testMod` actifs qualifiés par la Caractéristique `ck` (#193), lus par `testValue`, `combatValue` et
+ *  `defenseValue` ; `weaponHand` et `movement` sont le contexte du Test, que filtrent `testModHand` et
+ *  `testModMovementOnly` de l'effet. */
 export function activeCharTestModParts(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): ModLine[] {
   return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testMod ? [{ label: e.label, value: e.testMod, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }

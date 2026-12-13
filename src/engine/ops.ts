@@ -1488,7 +1488,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const struggleDamage = o.struggleDamage != null ? Math.max(0, formuleDuCtx(o.struggleDamage, sujets, ctx)) : undefined;
         // Durée PORTÉE par l'op, résolue UNE fois ici : horloge (minutes/heures depuis `ctx.now`) ou
         // Rounds. Exclusives (cf. JSDoc du champ) — l'horloge prime, aucun dé n'est tiré pour l'autre.
-        const clockMin = minutesDHorloge(o, sujets, ctx);
+        const sansDuree = o.durationRounds == null && !aUneHorloge(o) && !o.perRound && !o.finDeRencontre && !o.lockedUntil && !o.unlockBy && ctx.critiqueId == null;
+        const heures = sansDuree ? entreeDe('etats', id, cat)?.heuresParDefaut : undefined; // CRB 042 l.135
+        const clockMin = minutesDHorloge(heures != null ? { durationHours: heures } : o, sujets, ctx);
         const rounds = clockMin == null && o.durationRounds != null ? formuleDuCtx(o.durationRounds, sujets, ctx) : undefined;
         const avantageAvant = elanDe(target);
         const suitesDeLaPose: Applique = [];
