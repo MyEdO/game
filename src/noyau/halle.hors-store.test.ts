@@ -5,7 +5,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type Partie } from './index';
+import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type Intention, type Partie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { minCargoEnc } from '../engine/landCargo';
@@ -14,14 +14,13 @@ import { marcheDuLieu, type WorldMap } from './worldMap';
 import { conditionCtx } from '../engine/flowCore';
 import { carrierById } from './carriers';
 import { devisDAchatDeCargaison } from './landMarketFlow';
-import { refusAuSiegeDuMonde } from './banc.testkit';
+import { ditParLAppel, refusAuSiegeDuMonde } from './banc.testkit';
 import { boutonsDuVerbe, choixOuFormulaire } from '../hote/ecran.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import type { CargoLot } from '../engine/cargo';
 import { t } from '../i18n';
 import { acheterAuMarche } from './cargaison.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -59,7 +58,8 @@ function offre(partie: Partie, enc: number): string {
   return o!.cargoId;
 }
 
-const journalDit = (partie: Partie, texte: string) => partie.etat().journal.some((l) => texteDe(l).includes(texte));
+/** Le refus du dernier geste de `partie`, dit à l’écran (`refuserGeste`). */
+const refusDit = (partie: Partie) => partie.etat().refus?.texte;
 
 describe('#3059 — achat de cargaison : un seul refus pour l’écran et le geste', () => {
   it('lot sous le minimum : refusé par le devis, et le geste ne charge rien en le disant', () => {
@@ -70,7 +70,7 @@ describe('#3059 — achat de cargaison : un seul refus pour l’écran et le ges
       expect(devis.refus).toEqual({ motif: 'lot-minimal', min: minCargoEnc() });
       acheter(partie, 'convoi', cargoId, minCargoEnc() - 1);
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([]);
-      expect(journalDit(partie, t('lm.lotMinimal', { min: minCargoEnc() }))).toBe(true);
+      expect(refusDit(partie)).toBe(t('lm.lotMinimal', { min: minCargoEnc() }));
     } finally {
       partie.fermer();
     }
@@ -125,7 +125,7 @@ describe('#3059 — achat de cargaison : bourse sous le prix plancher au meilleu
       acheter(partie, 'convoi', 'metal', 10);
       expect(fenetres()).toEqual(avant);
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([]);
-      expect(journalDit(partie, t('cargo.bourseSousPlancher', { plancher: '88 CO' }))).toBe(true);
+      expect(refusDit(partie)).toBe(t('cargo.bourseSousPlancher', { plancher: '88 CO' }));
       expect(devisDAchatDeCargaison(partie.etat(), 'convoi', 'metal', 10)).toMatchObject({ estimationGold: 110, plancherGold: 88, refus: { motif: 'bourse', plancher: 88 } });
     } finally {
       partie.fermer();
@@ -138,13 +138,15 @@ describe('#3059 — siège invité : les gestes de la halle sur la bourse et la 
     const lot: CargoLot = { uid: 'lot-1', cargoId: 'metal', enc: 12, basePriceGold: 10 };
     const partie = halleFixee('invite', [lot]);
     try {
-      partie.envoyer({ type: 'fenetreChoisir', args: ['marcheDeTerre', 'vendre', 'lot-1'] });
-      partie.envoyer({ type: 'fenetreChoisir', args: ['marcheDeTerre', 'jeter', 'lot-1'] });
-      partie.envoyer({ type: 'evaluerLeVin', args: ['metal'] });
-      partie.envoyer({ type: 'deplacerLaCargaison', args: ['lot-1', 'convoi', 5] });
+      const dits = ([
+        { type: 'fenetreChoisir', args: ['marcheDeTerre', 'vendre', 'lot-1'] },
+        { type: 'fenetreChoisir', args: ['marcheDeTerre', 'jeter', 'lot-1'] },
+        { type: 'evaluerLeVin', args: ['metal'] },
+        { type: 'deplacerLaCargaison', args: ['lot-1', 'convoi', 5] },
+      ] satisfies Intention[]).map((intention) => ditParLAppel(partie, partie.envoyer(intention)));
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([lot]);
       const refus = refusAuSiegeDuMonde(partie.etat());
-      expect(partie.etat().journal.filter((l) => texteDe(l).includes(refus)).length, 'vente, bradage, évaluation et transfert').toBe(4);
+      expect(dits, 'vente, bradage, évaluation et transfert').toEqual(Array(4).fill({ journal: [], refus }));
       const s = partie.etat();
       const choixDuLot = boutonsDuVerbe(s, 'fenetreChoisir').filter((b) => 'args' in b.jeu && b.jeu.args[2] === 'lot-1');
       expect([...choixDuLot.map((b) => b.refus), choixOuFormulaire(s, 'deplacer')?.refus], 'le refus que lit l’écran : vente, bradage, transfert').toEqual([refus, refus, refus]);
@@ -163,7 +165,7 @@ describe('#3059 — bradage à la halle : refusé hors d’un Lieu ayant le Comm
       partie.envoyer({ type: 'fenetreChoisir', args: ['marcheDeTerre', 'jeter', 'lot-2'] });
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([lot]);
       expect(bourseOf(partie.etat().party[0])).toEqual(bourse);
-      expect(journalDit(partie, 'Métal : ce lieu ne brade pas les cargaisons (pas de Commerce en Produits).')).toBe(true);
+      expect(refusDit(partie)).toBe('Métal : ce lieu ne brade pas les cargaisons (pas de Commerce en Produits).');
     } finally {
       partie.fermer();
     }

@@ -85,7 +85,7 @@ import { ligneAllureForcee } from '../engine/vehicle';
 import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe, jetDe, faitDEtat, donneeDe } from '../engine/journal.testkit';
-import type { EntreeDuJournal } from '../engine/journal';
+import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -2153,7 +2153,7 @@ describe('#4804 — la route passe à pied en tête de la journée où un héros
     expect(get().travelPlan?.mode).toBe('pied');
     expect(get().travelPlan?.interrupted ?? false).toBe(false);
     expect(get().journal.map((e) => texteDe(e))).toContain(t('tf.pasTousMontes'));
-    expect(get().journal.map((e) => texteDe(e))).not.toContain(t('tf.surcharge'));
+    expect(get().journal).not.toContainEqual(entreeDeRefus({ motif: 'surcharge' }));
     const log = get().travelPlan?.log ?? [];
     const jourDuLendemain = log[log.length - 1];
     expect(jourDuLendemain?.lines.map((l) => texteDe(l.entree))).toContain(t('tf.pasTousMontes'));

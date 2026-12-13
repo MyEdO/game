@@ -6,7 +6,7 @@ import * as J from '../jeu';
 import { poserLaBourse } from '../jeu/bourse.testkit';
 import { poserLeNiveau } from '../jeu/hameau.testkit';
 import { panneauDeService } from './services';
-import { t } from '../../../../src/i18n';
+import { humanizeRefus } from '../noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -49,7 +49,7 @@ describe('l’hospice dit avant le clic ce qu’il refuse', () => {
     const { e, h, dechirure } = hospice(6);
     expect(dechirure).toContain('Soigner · 20 CO');
     expect(dechirure).toMatch(/\sdisabled[\s>]/);
-    const refus = t('bourse.montantRefuse', { cost: '20 CO' });
+    const refus = humanizeRefus({ motif: 'bourseInsuffisante', cout: { gold: 20, silver: 0, brass: 0 } });
     expect(dechirure).toContain(`data-bulle="${refus}"`);
     expect(J.confierALHospice(e, h.c.id, 'traumatisme')).toBe(refus);
   });

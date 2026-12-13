@@ -58,9 +58,18 @@
     "type": "primitives.manifest",
     "label": "ECHEC_SANS_JET/estJete",
     "fichier": "src/engine/tests.ts",
-    "concept": "issue d'un Test que son porteur ne peut pas tenter (LDB 09 l.30 ; #2588 Q1) : ÉCHEC, DR 0, sans dé, refus nommé sur la ligne ; `estJete` sépare un dé tombé de cette issue, `jete` (`src/engine/tests.testkit.ts`) l'exige en test",
+    "concept": "issue d'un Test que son porteur ne peut pas tenter (LDB 09 l.30 ; #2588 Q1) : ÉCHEC, DR 0, sans dé, refus nommé typé (`RefusNonTentable`) sur la ligne ; `estJete` sépare un dé tombé de cette issue, `jete` (`src/engine/tests.testkit.ts`) l'exige en test",
     "perimetre": "`rollStep` (`refus`), rangées d'équipage (`crewRoleValue`, `rollCrewRole`, `openCrewTestPending`), barre sans barreur (`rollShipManeuver`, voyage fluvial), rangée témoin de `buildParticipantRows`",
     "verrou": "sea-voyage-flow.hors-store.test.ts, ship-maneuver.hors-store.test.ts, peut-tenter.test.ts"
+  },
+  {
+    "id": "raisonDuRefus",
+    "type": "primitives.manifest",
+    "label": "RaisonDuRefus/RefusNonTentable/entreeDeRefus/humanizeRefus/refusDit",
+    "fichier": "src/engine/journal.ts",
+    "concept": "pourquoi un geste, un Test ou une étape de flux n'a pas lieu, en raison typée produite à sa source (`motif`, noms figés par `nomDe`) ; l'entrée `refus` du journal la porte, et la table unique `humanizeRefus` (`src/noyau/codex/humanize.ts`) la rédige pour le journal de l'hôte comme pour toute chaîne du canal IHM, et `refusDit` la rédige quand elle est optionnelle",
+    "perimetre": "refus de tentative (`refusNePeutTenter`, `refusPersonneNePeutTenter`), refus de pose d'un navire, traces de la cascade (`traceDeLaRangee`), refus de dépense (`refusDuMontant`, `refusDesPorteurs`), de quai (`refusAQuai`, `refusDeGesteAQuai`), de réparation fluviale et d'entretien du navire",
+    "verrou": "raison-du-refus.hors-store.test.ts"
   },
   {
     "id": "campDuJet",

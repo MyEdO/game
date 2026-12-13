@@ -59,6 +59,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { humanizeRefus } from './codex/humanize';
 
 /**
  * VOYAGE FLUVIAL (MSRC 7) — la descente du Reik en barge JOUÉE jour par jour. Depuis la Phase B, TOUS
@@ -453,7 +454,7 @@ describe('devis et départ fluviaux', () => {
     const [route] = carte.routes;
     const maritime: MapRoute = { ...route, modes: ['mer'], river: undefined, sea: true };
     const depuisB = { ...get(), worldMap: { ...carte, routes: [maritime] } };
-    expect(refusDeDepart(depuisB, maritime.id, 'mer')).toBe(t('port.pasAQuai'));
+    expect(refusDeDepart(depuisB, maritime.id, 'mer')).toBe(humanizeRefus({ motif: 'pasAQuai' }));
     expect(refusDeDepart({ ...depuisB, vessel: { ...get().vessel!, escale: undefined } }, maritime.id, 'mer')).toBeNull();
 
     const destination = { id: lieuDeTest('C'), label: 'Quai aval', pos: { x: 100, y: 0 }, scene: { id: 'quai-c' } };
@@ -492,6 +493,27 @@ describe('devis et départ fluviaux', () => {
     expect(get().travelPlan?.mode).toBe('barge-fluviale');
     expect(get().travelPlan?.river).toBeUndefined();
     expect(avant - toBrass(totalDesBourses(get().party))).toBe(prix);
+  });
+});
+
+// LDB 09 l.30 ; MSRC 07 l.41
+describe('jour fluvial sans personne qui sache : les refus sont des entrées `refus`', () => {
+  beforeEach(() => launch());
+
+  it('ni Navigation ni réparation du gréement possibles : refus du groupe, dérive au journal, relevé sans réparateur', () => {
+    const r = get().worldMap!.routes[0];
+    const plan = garanti(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), r, 'barge-fluviale'), r.id, 'plan fluvial');
+    set({ travelPlan: { ...plan, river: { ...plan.river!, broken: true } } });
+    set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'ramer' && s.id !== 'voile' && s.id !== 'metier') })) });
+    const competence = propulsionDuNavire(plan.vehicle!.creatureId, plan.vehicle!.upgrades, 'fluvial', undefined, get().catalogue)!.competence;
+    const { log } = buildRiverDayCascade(get, set, r);
+    const refus = log.filter((e) => e.sorte === 'refus');
+    expect(refus).toEqual([
+      { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { action: t('step.riverRepair') } } },
+      { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { skill: competence } } },
+    ]);
+    expect(log[log.indexOf(refus[1]) + 1]).toEqual(ligneDeTexte(t('fleuve.sansBarreur')));
+    expect(get().travelPlan?.river?.day).toMatchObject({ sansReparateur: true, sansBarreur: true });
   });
 });
 

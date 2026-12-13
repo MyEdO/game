@@ -4,7 +4,6 @@ import {
   agirAuComptoir,
   argentAuGroupe,
   EMPTY_FLOW,
-  formatMoney,
   fromBrass,
   poserLesReglesDuRoguelite,
   prixDAchat,
@@ -19,6 +18,7 @@ import { piloterLaPartie } from './partie';
 import { auHameau, ouvrirLeBancDuHameau } from '../../recette/noyau.testkit';
 import { groupeDeTrois } from '../jeu/groupe.testkit';
 import { t } from '../../../../src/i18n';
+import { humanizeRefus } from './';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -48,7 +48,7 @@ describe('le comptoir du hameau (op `money` au groupe, `prix` du service)', () =
     expect(auComptoir(riches, EMPTY_FLOW, service(150)).groupe.map(sous)).toEqual([0, 50, 100]);
     const refuse = auComptoir(riches, EMPTY_FLOW, service(301));
     expect(refuse.groupe.map(sous)).toEqual([100, 100, 100]);
-    expect(refuse.journal).toContain(t('bourse.montantRefuse', { cost: formatMoney(fromBrass(301)) }));
+    expect(refuse.journal).toContain(humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(301) }));
   });
 
   it('une perte se prend sur ce que les bourses tiennent', () => {

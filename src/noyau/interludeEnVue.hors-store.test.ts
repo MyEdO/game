@@ -20,7 +20,6 @@ import { fromBrass } from '../engine/money';
 import { evenementDuJet } from './verdictsDInterlude';
 import { ACTIVITIES } from '../data';
 import { fenetreADessiner } from '../hote/gestes';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
@@ -32,7 +31,7 @@ const activiteDe = (resolver: string): string => ACTIVITIES.find((a) => a.resolv
 function forge(carriere = 'artisan') {
   const { banc, id } = bancDeLInterlude(carriere);
   const vue = () => interludeEnVue(banc.getState())!.heros[0];
-  const dernier = () => banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0];
+  const dernier = () => banc.getState().refus?.texte;
   return { banc, id, vue, dernier };
 }
 

@@ -117,7 +117,7 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     void w;
   });
 
-  it('pose hors de portée → refus journalisé, la pose RESTE en cours ; zone VIDE → autorisée (Action consommée)', () => {
+  it('pose hors de portée → refus dit à l’écran, la pose RESTE en cours ; zone VIDE → autorisée (Action consommée)', () => {
     const { w } = setupBattle();
     w.characteristics['force-mentale'] = 8; // portée (FM) mètres → 4 cases
     banc.getState().cliquerLaCase({ x: 9, y: 9 });
@@ -125,7 +125,7 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     banc.setState({ pendingCast: { ...pc, result: okCast(4) as never } });
     banc.getState().jetRegler('incantation', 'carte', 'zone');
     banc.getState().cliquerLaCase({ x: 12, y: 12 }); // 10 cases > 4 → refus
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/hors de portée/);
+    expect(banc.getState().refus?.texte).toMatch(/hors de portée/);
     expect(banc.getState().pendingCast?.zone?.placing).toBe(true); // toujours en pose
     banc.getState().cliquerLaCase({ x: 4, y: 4 }); // dans la portée, PERSONNE dans le rayon
     expect(banc.getState().pendingCast).toBeNull();

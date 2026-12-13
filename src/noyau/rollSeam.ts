@@ -64,7 +64,7 @@ import {
   rollTableStep,
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
-import { campDuJet, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, type EntreeDuJournal, type RefusNonTentable } from '../engine/journal';
 import type { VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
@@ -593,7 +593,7 @@ export function pousseSi(out: BuiltCascadeStep[], st: BuiltCascadeStep | undefin
 /** Ligne de jet ÉTALÉE en champs d'étape — la forme que rend `rollStep`, et la seule par laquelle une
  *  ligne déjà montée entre dans un mint (`MonoSpec.montee`). Type STRUCTUREL : il dit la FORME, pas la
  *  provenance — ce qu'elle vaut est tenu par le cliquet, cf. le JSDoc de `MonoSpec`. */
-export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: PlayerText; result?: EchecSansJet } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 /** Étale une ligne montée en CHAMPS d'étape (`CascadeStep`/`BatchParticipant`) : `mods` et `clamped`
  *  ne sont posés que s'ils existent — un monteur local ne réécrit jamais cet étalement à la main.
  *

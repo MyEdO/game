@@ -14,7 +14,6 @@ import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './pr
 import { ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../hote/partie';
 import { formulaSchema } from '../data/schemas/grammaire/valeurs';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { jeuBranche } from './branchement';
 import type { EtatDeJeu } from './etat';
@@ -208,7 +207,7 @@ describe('le pilotage d’une compagnie', () => {
     const avant = banc.getState().compagnies;
     banc.getState().creerLaCompagnie('Bande', 'inconnu');
     const s = banc.getState();
-    expect([s.compagnies, texteDe(s.journal[s.journal.length - 1])]).toEqual([avant, t('compagnie.profilInconnu', { profil: 'inconnu' })]);
+    expect([s.compagnies, s.refus?.texte]).toEqual([avant, t('compagnie.profilInconnu', { profil: 'inconnu' })]);
   });
 
   it('la sauvegarde rouverte perd le pilotage d’un profil que le jeu ne déclare plus, le reste de la compagnie intact, et le nomme dans ses retraits', () => {

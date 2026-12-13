@@ -29,11 +29,8 @@ const banc = (): Banc => ouvrirLeBanc({ etat: { party: groupe(), flags: {} } });
 const journal = (b: Banc): EntreeDuJournal[] => b.getState().journal;
 const objetsRecus = (b: Banc): string[] => journal(b).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.valeur > 0 && 'trapping' in e.fait.objet ? [e.fait.objet.trapping] : []));
 const donnees = (b: Banc): string[] => journal(b).flatMap((e) => (e.sorte === 'donnee' ? [`${e.cible.category}:${e.cible.id}`] : []));
-/** Hors combat, le refus d'un geste se dit au journal (`refuserGeste`). */
-const dernierRefus = (b: Banc): string | undefined => {
-  const e = journal(b)[journal(b).length - 1];
-  return e?.sorte === 'ligne' ? e.texte : undefined;
-};
+/** Le refus du dernier geste, dit à l'écran (`refuserGeste`). */
+const dernierRefus = (b: Banc): string | undefined => b.getState().refus?.texte;
 /** Le d100 `n` posé sur le Test de la fouille ouverte, puis la séquence drainée. */
 const poser = (b: Banc, n: number) => draineCascade(b.getState, 10, () => n);
 

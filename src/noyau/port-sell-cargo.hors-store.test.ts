@@ -14,6 +14,8 @@ import { sellChance, type PortProfile } from '../engine/seaVoyage';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
 import { findCargoById } from '../engine/cargo';
+import { humanizeRefus } from './codex/humanize';
+import { toMoney } from '../engine/money';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -176,7 +178,7 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
     acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 10);
     expect(get().pendingCascade).toBeNull(); // aucun Test de Marchandage ouvert
     expect(get().vessel!.cargo).toHaveLength(0);
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('bourse.montantRefuse', { cost: '100 CO' }));
+    expect(get().refus?.texte).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 100 }) }));
   });
 
   it('marchandeur présent → le Marchandage OUVRE une cascade (jet SURFACÉ, jamais silencieux)', () => {

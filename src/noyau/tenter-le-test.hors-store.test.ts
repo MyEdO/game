@@ -10,6 +10,7 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { refusNePeutTenter } from '../engine/skills';
+import { humanizeRefus } from './codex/humanize';
 import { ouvrirLeBanc } from './banc.testkit';
 import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
@@ -77,13 +78,13 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
     });
   });
 
-  it('refus dits au journal : un héros hors du groupe, une Compétence avancée que le héros n’a pas (LDB 09 l.30)', () => {
+  it('refus dits à l’écran, hors du journal : un héros hors du groupe, une Compétence avancée que le héros n’a pas (LDB 09 l.30)', () => {
     const party = groupe();
     avecUnePartie(party, 'auto', (partie) => {
-      expect(lignesDuJournal(partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'intermediaire', 'inconnu'] })))
-        .toEqual([t('tenterLeTest.refus.horsDuGroupe', { id: 'inconnu' })]);
-      expect(lignesDuJournal(partie.envoyer({ type: 'tenterLeTest', args: [{ id: 'crochetage' }, 'difficile', party[0].id] })))
-        .toEqual([refusNePeutTenter(party[0], { skill: { id: 'crochetage' } })]);
+      expect([lignesDuJournal(partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'intermediaire', 'inconnu'] })), partie.etat().refus])
+        .toEqual([[], { texte: t('tenterLeTest.refus.horsDuGroupe', { id: 'inconnu' }), nonce: 1 }]);
+      expect([lignesDuJournal(partie.envoyer({ type: 'tenterLeTest', args: [{ id: 'crochetage' }, 'difficile', party[0].id] })), partie.etat().refus])
+        .toEqual([[], { texte: humanizeRefus(refusNePeutTenter(party[0], { skill: { id: 'crochetage' } })), nonce: 2 }]);
       expect(partie.etat().pendingTest).toBeNull();
     });
   });
@@ -93,7 +94,7 @@ describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
     avecUnePartie(party, 'manuel', (partie) => {
       partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'facile', party[0].id] });
       const second = partie.envoyer({ type: 'tenterLeTest', args: [PERCEPTION, 'difficile', party[1].id] });
-      expect(lignesDuJournal(second)).toEqual([t('tenterLeTest.refus.mainTenue')]);
+      expect([lignesDuJournal(second), partie.etat().refus?.texte]).toEqual([[], t('tenterLeTest.refus.mainTenue')]);
       expect(partie.etat().pendingTest?.actorId).toBe(party[0].id);
     });
   });

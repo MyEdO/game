@@ -8,7 +8,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { addCondition } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items';
@@ -16,7 +16,6 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { bonusDe } from '../engine/characteristics';
-import { texteDe } from '../engine/journal.testkit';
 
 /** Un banc dont le Vétéran porte le produit `trappingId` (uid `produit`), sa fiche ajustée par `fiche`. */
 function avecLeProduit(trappingId: string, fiche: (h: Combatant) => void = () => {}): { banc: Banc } {
@@ -28,18 +27,11 @@ function avecLeProduit(trappingId: string, fiche: (h: Combatant) => void = () =>
 
 const produit = (banc: Banc) => banc.getState().party[0].items?.find((i) => i.uid === 'produit');
 
-/** Joue `geste` : les lignes qu'il ajoute au journal. */
-function journalDe(banc: Banc, geste: () => void): string[] {
-  const avant = banc.getState().journal.length;
-  geste();
-  return banc.getState().journal.slice(avant).map((e) => texteDe(e));
-}
-
 describe('Consommable — refusé sans objet, avant de le boire', () => {
   it('Potion de vitalité sans Exténué : refusée et dite, l’objet est gardé', () => {
     const { banc } = avecLeProduit('potion-de-vitalite');
-    expect(journalDe(banc, () => banc.actions.utiliserLObjet('produit')))
-      .toEqual(['Vétéran n’a aucun pion Exténué qui puisse être retiré. Potion de vitalité ne lui apporterait rien : l’objet est gardé.']);
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
+      .toEqual({ journal: [], refus: 'Vétéran n’a aucun pion Exténué qui puisse être retiré. Potion de vitalité ne lui apporterait rien : l’objet est gardé.' });
     expect(produit(banc), 'l’objet est gardé').toBeTruthy();
   });
 
@@ -52,8 +44,8 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
 
   it('Gesundheit sans Blessure purulente : refusé et dit avant le Test au boire, l’objet est gardé', () => {
     const { banc } = avecLeProduit('gesundheit');
-    expect(journalDe(banc, () => banc.actions.utiliserLObjet('produit')))
-      .toEqual(['Vétéran : aucune maladie active à soulager (ciblée). Gesundheit ne lui apporterait rien : l’objet est gardé.']);
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
+      .toEqual({ journal: [], refus: 'Vétéran : aucune maladie active à soulager (ciblée). Gesundheit ne lui apporterait rien : l’objet est gardé.' });
     expect(produit(banc), 'l’objet est gardé').toBeTruthy();
   });
 
@@ -69,14 +61,14 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
     const { banc } = avecLeProduit('potion-de-guerison');
     const refus = 'Vétéran n’a aucune Blessure à regagner ni aucune Aide Médicale à recevoir. Potion de guérison ne lui apporterait rien : l’objet est gardé.';
     expect(gestesDeLObjet(banc.getState(), banc.getState().party[0].id, 'produit')?.utiliser?.refus).toBe(refus);
-    expect(journalDe(banc, () => banc.actions.utiliserLObjet('produit'))).toEqual([refus]);
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit'))).toEqual({ journal: [], refus: refus });
     expect(produit(banc), 'l’objet est gardé').toBeTruthy();
   });
 
   it('Potion de guérison à 0 Blessure : sa condition ne pose rien, refusée sans effet', () => {
     const { banc } = avecLeProduit('potion-de-guerison', (h) => { h.wounds = { ...h.wounds, current: 0 }; });
-    expect(journalDe(banc, () => banc.actions.utiliserLObjet('produit')))
-      .toEqual(['Potion de guérison n’aurait aucun effet sur Vétéran : l’objet est gardé.']);
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
+      .toEqual({ journal: [], refus: 'Potion de guérison n’aurait aucun effet sur Vétéran : l’objet est gardé.' });
     expect(produit(banc), 'l’objet est gardé').toBeTruthy();
   });
 
@@ -93,8 +85,8 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
 
   it('Cataplasme de guérison sans Blessure Critique de la rencontre : refusé et dit', () => {
     const { banc } = avecLeProduit('cataplasme-de-guerison');
-    expect(journalDe(banc, () => banc.actions.utiliserLObjet('produit')))
-      .toEqual(['Vétéran n’a aucune Blessure critique de la rencontre à panser. Cataplasme de guérison ne lui apporterait rien : l’objet est gardé.']);
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
+      .toEqual({ journal: [], refus: 'Vétéran n’a aucune Blessure critique de la rencontre à panser. Cataplasme de guérison ne lui apporterait rien : l’objet est gardé.' });
   });
 
   it('Cataplasme de guérison sur une Blessure Critique de la rencontre : appliqué, la plaie est pansée', () => {

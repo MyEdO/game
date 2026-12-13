@@ -281,7 +281,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(e.panneau()).toBeNull();
   });
 
-  it('un appel qui demande un héros (`heros_a_creer`), le groupe plein : aucune création ne se montre, le refus d’ouvrir est dit au journal (#6048)', () => {
+  it('un appel qui demande un héros (`heros_a_creer`), le groupe plein : aucune création ne se montre, le refus d’ouvrir dit au bouton « Nouveau héros » (#6048)', () => {
     const catalogue = catalogueDeLaPartie([]);
     const ouverte = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'effets-scriptes', { graine: 7 }), () => {});
     const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null };
@@ -293,9 +293,9 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const groupe = o.partie.etat().party.map((h) => h.id);
     expect(groupe.length, 'témoin : le groupe est plein').toBe(o.partie.etat().tailleDuGroupe);
     const refus = t('pf.partyFull', { max: o.partie.etat().tailleDuGroupe });
-    const { panneau, journal } = jouerLeJeu(o, signer!.jeu, null);
+    const { panneau } = jouerLeJeu(o, signer!.jeu, null);
     expect([panneau, o.partie.etat().creation], 'aucune création ouverte ni montrée').toEqual([null, null]);
-    expect(journal.map((l) => l.texte), 'le refus d’ouvrir dit').toContain(refus);
+    expect(zonesDeLEtat(o.partie.etat())['groupe.gestes'].find((b) => b.id === 'creation')?.refus, 'le refus au bouton « Nouveau héros »').toBe(refus);
     expect(o.partie.etat().party.map((h) => h.id), 'la partie n’a pas changé de groupe').toEqual(groupe);
     o.partie.fermer();
   });

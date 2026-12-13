@@ -340,7 +340,7 @@ import { refusDImmunite } from './determinationDuJet';
 import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
 import { aPorteeDe } from './monde/exploreNav';
-import { aiDriven, controlsCombatant, decidingSeat, refuserAuSiegeAgissant } from './netOwnership';
+import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
 import { resolveRecoverTest } from './combat/recover';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
@@ -1877,9 +1877,7 @@ export function createCombatSlice(get: Get, set: Set) {
         .filter((c) => campOf(c) !== campOf(gunner) && !isOutOfAction(c, get().catalogue) && c.pos && chebyshev(pt, c.pos) <= sa.radius)
         .sort((a, b) => chebyshev(pt, a.pos!) - chebyshev(pt, b.pos!))[0];
       if (!aim) {
-        const etat = get();
-        const refus = t('cf.siegeSansCible', { name: nomDe(gunner) });
-        if (!refuserAuSiegeAgissant(etat, refus)) etat.ecrireAuJournal(ligneDeTexte(refus));
+        if (controlsCombatant(get(), gunner)) refuserGeste(get, set, t('cf.siegeSansCible', { name: nomDe(gunner) }));
         return;
       }
       // Pilonnage : la pièce est SERVIE (hors loadout main/secondaire) → `openAttackCascade` ne gate jamais un

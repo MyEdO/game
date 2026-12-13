@@ -3,7 +3,7 @@
  * Shallya qu'elle prie. MyEdO/game#5122
  */
 import {
-  actesALaPlace, chirurgienDeLHospice, ID_DE_LA_SOEUR, ID_DU_CHIRURGIEN, prierParUnPnj, prixALaCompagnie, refusDuMontant, sequelles,
+  actesALaPlace, chirurgienDeLHospice, ID_DE_LA_SOEUR, ID_DU_CHIRURGIEN, prierParUnPnj, prixALaCompagnie, refusDit, refusDuMontant, sequelles,
   soeurDeShallya, soignerParUnPnj, toBrass, type FlowDeScene, type Money, type Place,
 } from '../noyau';
 
@@ -89,7 +89,7 @@ export function confierALHospice(e: PartieDuRoguelite, id: string, acte: ActeDeL
 export function refusDesLarmes(e: PartieDuRoguelite, h: Heros): string | null {
   const prix = prixDesLarmes(e);
   if (prix == null) return 'Les Larmes de Shallya ne sont pas encore offertes ici.';
-  return sequelles(h.c).length ? refusDuMontant(e.etat, prix, 'compagnie') : 'Aucune séquelle.';
+  return sequelles(h.c).length ? refusDit(refusDuMontant(e.etat, prix, 'compagnie')) : 'Aucune séquelle.';
 }
 
 /** La compagnie paie les Larmes de Shallya, puis la sœur les prie sur le héros. LDB 43 l.93-97 */

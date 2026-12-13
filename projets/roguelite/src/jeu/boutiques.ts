@@ -24,6 +24,7 @@ import {
   achatALEchoppe,
   opsSurUnMembre,
   prixDAchat,
+  refusDit,
   refusDuMontant,
   fromBrass,
   toBrass,
@@ -187,7 +188,7 @@ const DEPART = echoppe('avitailleur', VIVRES_DU_DEPART);
  *  le couvrent pas (`refusDuMontant`) ; `null` s'il le peut. */
 function refusDAchat(e: PartieDuRoguelite, h: Heros, prix: Money): string | null {
   if (e.expedition && e.etat.party.some((c) => c.id === h.c.id)) return 'Ce héros est en expédition.';
-  return refusDuMontant(e.etat, prix, 'compagnie');
+  return refusDit(refusDuMontant(e.etat, prix, 'compagnie'));
 }
 
 /** Le geste que `geste` fait sur l'objet neuf de l'acheteur, lu dans la partie au moment de le jouer (`neuf`). */

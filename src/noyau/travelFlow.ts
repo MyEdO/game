@@ -121,10 +121,12 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import {
   entreeDeDonnee,
+  entreeDeRefus,
   ligneDeTexte,
   type EntreeDuJournal,
   campDuJet,
 } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -481,7 +483,7 @@ export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
   const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts);
   if (!devis.coqueFluviale && devis.kmh <= 0) return t(marcheursDe(s, voyageurs).length ? 'wm.refusSurcharge' : 'tour.refus.sansMembreDebout');
   if (devis.passage && !devis.passage.offre) return t('tf.refusSansTarif');
-  if (devis.passage?.cost && !devis.passage.abordable) return t('bourse.montantRefuse', { cost: formatMoney(devis.passage.cost) });
+  if (devis.passage?.cost && !devis.passage.abordable) return humanizeRefus({ motif: 'bourseInsuffisante', cout: devis.passage.cost });
   return null;
 }
 
@@ -516,7 +518,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   // Lustria 87 l.75
   if (s.blocus[from.id]) return t('tf.refusBlocus');
   const { vessel } = s;
-  if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return t('port.pasAQuai');
+  if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return humanizeRefus({ motif: 'pasAQuai' }, catalogueDu(s));
   return refusDuDepartEnMer(() => s);
 }
 
@@ -601,7 +603,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       const cost = garanti(devis.passage!.cost, routeId, 'prix du passage');
       // Dépense de GROUPE (LDB 51 l.178) : passage sans bénéficiaire unique → cotisation gloutonne des bourses.
       if (!payFromGroup(get, set, cost, { motif: 'passage' })) {
-        log(get, set, [ligneDeTexte(t('bourse.montantRefuse', { cost: formatMoney(cost) }))]);
+        log(get, set, [entreeDeRefus({ motif: 'bourseInsuffisante', cout: cost })]);
         return;
       }
       log(get, set, [ligneDeTexte(t('tf.passagePaye', { cost: formatMoney(cost), mode: modeLabel }))]);
@@ -711,7 +713,7 @@ function runTravelDays(get: Get, set: Set): void {
     const kmh = vitesseSurLaRoute(worldMap, route, party, get().possessions, plan.mode, plan.vehicleLame ? undefined : plan.allure, get().catalogue);
     if (kmh <= 0) {
       set({ travelPlan: { ...plan, interrupted: true } });
-      log(get, set, [ligneDeTexte(t('tf.surcharge'))]);
+      log(get, set, [entreeDeRefus({ motif: 'surcharge' })]);
       finishRecap(get, set, recap, 'stalled');
       return;
     }

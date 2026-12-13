@@ -146,7 +146,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     const avant = banc.getState().gameTime;
     fouiller();
     expect(banc.getState().pendingTest).toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('fouille.refus.horsPiece'));
+    expect(banc.getState().refus?.texte).toBe(t('fouille.refus.horsPiece'));
     expect(banc.getState().gameTime).toBe(avant);
   });
 
@@ -155,7 +155,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     banc.setState({ dialogue: { entityId: 'x', nodeId: 'n' } as never });
     fouiller();
     expect(banc.getState().pendingTest).toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('geste.refus.dialogue'));
+    expect(banc.getState().refus?.texte).toBe(t('geste.refus.dialogue'));
   });
 });
 

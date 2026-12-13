@@ -1,0 +1,88 @@
+/**
+ * Un refus de tentative est une raison typée (`RaisonDuRefus`) produite à sa source, portée au journal par l'entrée
+ * `refus` et rédigée par la table unique `humanizeRefus`. LDB 09 l.30 ; #6719
+ */
+import { describe, it, expect, beforeEach } from 'vitest';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
+import { entreeDeRefus } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
+import { redigerLEntree } from '../hote/journal';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { nomDe } from '../engine/nom';
+import { t } from '../i18n';
+import { fixtureText } from '../i18n/fixtureText';
+import { runCascadeImmediate, startCascade } from './cascade';
+import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
+import { avecLesTables, cleDeFixture } from './noyau.testkit';
+import { tablesDuJeu } from './tablesDuJeu';
+import { bandStep, monoStep, rollStep } from './rollSeam';
+import { combatStakeRef } from '../data';
+import type { Combatant } from '../engine/types';
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
+
+const INCONSCIENT = { conditions: [{ id: 'inconscient', value: 1 }] } satisfies Partial<Combatant>;
+const CALFATAGE = fixtureText('Calfatage d’urgence');
+
+describe('le moteur rend la raison, la table la rédige', () => {
+  it('`refusNePeutTenter` et `refusPersonneNePeutTenter` rendent la raison `nonTentable`, sans texte', () => {
+    const c = combattantDeTest({ id: 'c', label: 'Hilda' });
+    expect(refusNePeutTenter(c, { skill: { id: 'guerison' } })).toEqual({ motif: 'nonTentable', qui: nomDe(c), quoi: { skill: { id: 'guerison' } } });
+    expect(refusPersonneNePeutTenter({ action: CALFATAGE })).toEqual({ motif: 'nonTentable', qui: null, quoi: { action: CALFATAGE } });
+  });
+
+  it('`humanizeRefus` rédige le porteur nommé et le groupe entier', () => {
+    const c = combattantDeTest({ id: 'c', label: 'Hilda' });
+    const guerison = refLabel('skills', { id: 'guerison' }, undefined, banc.getState().catalogue);
+    expect(humanizeRefus(refusNePeutTenter(c, { skill: { id: 'guerison' } }))).toBe(`Hilda ne peut pas tenter le Test de ${guerison}.`);
+    expect(humanizeRefus(refusPersonneNePeutTenter({ action: CALFATAGE }))).toBe('Personne dans le groupe ne peut tenter « Calfatage d’urgence ».');
+  });
+
+  it('le grappin retenu rédige sa raison de pose par la même table', () => {
+    const fait = { genre: 'retenue', coque: fixtureText('L’Aigle'), refus: 'echouage' } as const;
+    expect(redigerLEntree({ sorte: 'grappin', fait })).toBe('L’Aigle reste en place au bout de ses lignes de grappin : L’Aigle ne passe pas : sa coque s’échouerait.');
+  });
+});
+
+describe('la cascade sans fenêtre trace le refus d’une ligne non tentable en entrée `refus`', () => {
+  const BANDE = cleDeFixture('bande-refus');
+  const MONO = cleDeFixture('mono-refus');
+  const journalApres = (avant: number) => banc.getState().journal.slice(avant);
+
+  beforeEach(() => {
+    avecLesTables({ appliers: { ...tablesDuJeu().appliers, [BANDE]: spyApplier([], () => null), [MONO]: spyApplier([], () => null) } });
+  });
+
+  it('bande : la rangée non tentable donne `refus`, la rangée tentable son `jet`, aucune `ligne`', () => {
+    const ko = combattantDeTest({ id: 'ko', label: 'Otto', kind: 'heros', ...INCONSCIENT });
+    const ok = combattantDeTest({ id: 'ok', label: 'Lise', kind: 'heros' });
+    banc.setState({ party: [ko, ok], journal: [], pendingCascade: null, battle: null });
+    const ligne = (c: Combatant, refus?: ReturnType<typeof refusNePeutTenter>) =>
+      ({ difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id: c.id, interactive: true, result: null, ...rollStep({ actor: c, test: TESTE_DE_TEST, difficulty: 'intermediaire', ...(refus ? { refus } : {}) }) });
+    const refus = refusNePeutTenter(ko, TESTE_DE_TEST);
+    const step = bandStep({ id: 'bande', kind: BANDE }, [ligne(ko, refus), ligne(ok)])!;
+    const avant = banc.getState().journal.length;
+    runCascadeImmediate(banc.getState, banc.setState, [step]);
+    expect(journalApres(avant)).toEqual([
+      { sorte: 'refus', raison: { motif: 'nonTentable', qui: nomDe(ko), quoi: TESTE_DE_TEST } },
+      expect.objectContaining({ sorte: 'jet' }),
+    ]);
+  });
+
+  it('mono : l’étape non tentable d’un porteur qu’aucun siège ne tient, validée d’office, donne son entrée `refus`', () => {
+    const ko = combattantDeTest({ id: 'ko', label: 'Otto', kind: 'pnj', ...INCONSCIENT });
+    banc.setState({ party: [], journal: [], pendingCascade: null, battle: null });
+    const refus = refusNePeutTenter(ko, { skill: { id: 'ragot' } });
+    const step = monoStep({
+      id: 'mono', kind: MONO, label: t('mf.rechercheActive'), actor: ko, difficulty: 'intermediaire', stake: combatStakeRef('marchand-ragot'),
+      ligne: { test: { skill: { id: 'ragot' } }, refus },
+    })!;
+    const avant = banc.getState().journal.length;
+    startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [step] });
+    banc.getState().jetValider('cascade');
+    expect(journalApres(avant)).toEqual([entreeDeRefus(refus)]);
+  });
+});

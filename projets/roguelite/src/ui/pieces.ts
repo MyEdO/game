@@ -13,6 +13,7 @@ import {
   type Visee,
   causesDEtat,
   formatMoney,
+  refusDit,
   refusDuMontant,
   refLabel,
   t,
@@ -202,7 +203,7 @@ export const ditLePrix = (prix: number | Money): string => dit(prix) || t('prix.
  *  elle est fermée et dit pourquoi au survol ; un prix nul sans `suite` se dit « gratuit ». `suite` : ce qui s'ajoute au
  *  prix (des trophées, la monnaie d'un plan). */
 export function achat(o: ({ prix: number; avoir: number } | { prix: Money; partie: J.PartieDuRoguelite }) & Achat) {
-  const refus = o.refus ?? ('avoir' in o ? J.refusDuPrix(o.avoir, o.prix) : refusDuMontant(o.partie.etat, o.prix, 'compagnie'));
+  const refus = o.refus ?? ('avoir' in o ? J.refusDuPrix(o.avoir, o.prix) : refusDit(refusDuMontant(o.partie.etat, o.prix, 'compagnie')));
   const prix = [dit(o.prix), o.suite].filter(Boolean).join(' · ') || t('prix.gratuit');
   return offreDAchat({ verbe: o.verbe, prix, commande: o.commande, refus, icone: o.icone });
 }

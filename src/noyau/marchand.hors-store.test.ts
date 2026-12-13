@@ -12,7 +12,7 @@ import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type Jeu, type P
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { statutLePlusHaut } from '../engine/statut.testkit';
 import { emptyScene } from './monde/scene';
-import { toBrass, priceToMoney, add as moneyAdd, fromBrass, formatMoney } from '../engine/money';
+import { toBrass, priceToMoney, add as moneyAdd, fromBrass } from '../engine/money';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import type { ItemInstance } from '../engine/types';
 import { itemFromTrappingById } from '../engine/items';
@@ -22,8 +22,8 @@ import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMais
 import {
   catalogEntryOf, contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
 } from './merchantFlow';
-import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { humanizeRefus } from './codex/humanize';
 
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
 
@@ -152,7 +152,7 @@ describe('#5277 — conditions de cotation du marché', () => {
         rabaisDIntermede: { beneficiaireId: s.party[0].id, articleId },
       });
       expect(devis.lignes[0]?.uniteEnRabais).toEqual(fromBrass(8));
-      expect(devis.refus).toBe(t('bourse.montantRefuse', { cost: formatMoney(devis.total) }));
+      expect(devis.refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: devis.total }));
       expect(devis.rabaisApplique).toBeUndefined();
     } finally {
       partie.fermer();
@@ -277,7 +277,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       expect(devisDeTroc(etat.merchant, etat, demande, findTrappingById).refus).toBe(texte);
       for (const args of choixDuTroc(etat, demande)) partie.envoyer({ type: 'fenetreChoisir', args });
       expect(partie.etat().merchant!.stock).toEqual([{ id: 'hallebarde', qty: 3 }]);
-      expect(partie.etat().journal.some((l) => texteDe(l).includes(texte))).toBe(true);
+      expect(partie.etat().refus?.texte).toBe(texte);
     } finally {
       partie.fermer();
     }

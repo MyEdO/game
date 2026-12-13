@@ -55,7 +55,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     expect(banc.getState().net.ownership[c.porteur], 'le siège qui ouvre tient le porteur').toBe(1);
     const journal = capterLeJournal(banc);
     banc.getState().ouvrirLaCreation(ENTREE);
-    expect([journal, banc.getState().creation], 'la seconde refusée, dite, la première intacte').toEqual([[t('creation.refus.ouverte', { siege: 'Invité' })], c]);
+    expect([journal, banc.getState().refus?.texte, banc.getState().creation], 'la seconde refusée, dite, la première intacte').toEqual([[], t('creation.refus.ouverte', { siege: 'Invité' }), c]);
   });
 
   it('le nom libre appartient au siège du brouillon, en dehors des clés de gestes offertes', () => {
@@ -246,7 +246,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     const suite = banc.getState().suiteDesBrouillons;
     const journal = capterLeJournal(banc);
     banc.getState().ouvrirLaCreation({ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe });
-    expect([journal, banc.getState().creation, banc.getState().suiteDesBrouillons]).toEqual([[t('pf.partyFull', { max: banc.getState().tailleDuGroupe })], null, suite]);
+    expect([journal, banc.getState().refus?.texte, banc.getState().creation, banc.getState().suiteDesBrouillons]).toEqual([[], t('pf.partyFull', { max: banc.getState().tailleDuGroupe }), null, suite]);
   });
 
   it('un geste ouvert d’une page au-delà de la première qui refuse est refusé par la fenêtre, le brouillon intact', () => {
@@ -263,7 +263,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     expect(refus, 'témoin : la fenêtre ne l’ouvre pas').not.toBeNull();
     const journal = capterLeJournal(banc);
     appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', cle]);
-    expect([journal, banc.getState().creation!.brouillon], 'refusé et dit, le brouillon intact').toEqual([[refus], brouillon]);
+    expect([journal, banc.getState().refus?.texte, banc.getState().creation!.brouillon], 'refusé et dit, le brouillon intact').toEqual([[], refus, brouillon]);
   });
 
   it('le siège qui crée parti, son porteur revient à l’hôte, qui tient la création', () => {

@@ -23,12 +23,13 @@ import { seedBattleRng } from './battleRng';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { DESIGNATIONS } from './designations';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { formatMoney, toBrass } from '../engine/money';
+import { toBrass } from '../engine/money';
 import { marchandEnVue } from './marchandEnVue';
 import { reglagesDesChoix } from './choixDeFenetre';
 import { actesDuSoinPayant, messageOpHorsDeSaCible } from './combatEffects';
 import { gestesDExploration } from './gestesDExploration';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
+import { humanizeRefus } from './codex/humanize';
 
 /** Un banc à deux engagés et deux compagnies ; `r` passe à la réserve de la compagnie du groupe. */
 function unMembreEnReserve() {
@@ -191,7 +192,7 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
 
 /** Le tarif d'un acte de la sœur, et le refus d'une bourse qui ne le couvre pas. */
 const TARIF = { gold: 0, silver: 5, brass: 0 };
-const REFUS_DU_TARIF = t('bourse.montantRefuse', { cost: formatMoney(TARIF) });
+const REFUS_DU_TARIF = humanizeRefus({ motif: 'bourseInsuffisante', cout: TARIF });
 
 /** `unMembreEnReserve`, `r` blessé et seul à avoir une bourse (10 CO), au contact d'une sœur qui vend ses soins
  *  (`medicalAid`, 5 pa l'acte), payés par le groupe ou, `portee`, par la compagnie. MyEdO/game#5464 */

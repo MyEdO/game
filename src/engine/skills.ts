@@ -12,11 +12,10 @@ import {
 } from './types';
 import { parseRefKey, refKey } from './careerSlots';
 import { avecSigne } from '../lib/avecSigne';
-import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { t, deElide } from '../i18n';
-import type { PlayerText } from '../i18n/playerText';
+import type { QuoiRefuse, RefusNonTentable } from './journal';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
 import { assistBonus, avecSource, type Cible } from './tests';
@@ -261,21 +260,15 @@ export function peutTenter(c: Combatant, sujet: SujetDuJet = {}, cat: Catalogue 
   return !isOutOfAction(c, cat) && (!sujet.skill || possesses(c, sujet.skill, cat));
 }
 
-/** Ce que nomme un refus : le Test d'une Compétence (spécialisation comprise) ou d'une Caractéristique, ou une action. */
-type QuoiRefuse = TestDesigne | { action: string };
-function quoiRefuse(quoi: QuoiRefuse, cat: Catalogue): PlayerText {
-  return 'action' in quoi ? t('refus.quoiAction', { action: quoi.action }) : t('refus.quoiTest', { de: deElide(testSkillLabel(quoi, cat)) });
-}
-
 /** Refus NOMMÉ du Test (par Compétence) ou de l'action que personne dans le groupe ne peut tenter
  *  (`peutTenter`). LDB 09 l.30. */
-export function refusPersonneNePeutTenter(quoi: QuoiRefuse, cat: Catalogue = catalogueDuProcessus()): PlayerText {
-  return t('refus.personneNePeutTenter', { quoi: quoiRefuse(quoi, cat) });
+export function refusPersonneNePeutTenter(quoi: QuoiRefuse): RefusNonTentable {
+  return { motif: 'nonTentable', qui: null, quoi };
 }
 
 /** Refus NOMMÉ, décliné par ACTEUR, d'un Test qu'il ne peut pas tenter (`peutTenter`). LDB 09 l.30. */
-export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse, cat: Catalogue = catalogueDuProcessus()): PlayerText {
-  return t('refus.nePeutTenter', { qui: nomDe(c), quoi: quoiRefuse(quoi, cat) });
+export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTentable {
+  return { motif: 'nonTentable', qui: nomDe(c), quoi };
 }
 
 /** Le personnage a-t-il AU MOINS UNE Augmentation dans `skillId` (spécialisation ciblée si `spec`) ?

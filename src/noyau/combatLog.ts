@@ -99,9 +99,9 @@ export function evLines(
  * Pourquoi ici et une seule fois : une ligne jouée pendant un combat qui n'atterrit que dans
  * `state.journal` « finit en rien » (le journal d'exploration n'est pas ouvrable en combat).
  *
- * Consommateurs : `cascade.ts` `commitStep`, `corruptionFlow.ts` `resolveRenounce`, et les deux
- * sorties de `noyau/combatFlow.ts` — `finishPlayerAction` (qui garde `markActed` / `action:null` au
- * site et passe le drain de `pendingLogQueue` en `extra`) et `castRefused`.
+ * Consommateurs : `cascade.ts` `commitStep`, `corruptionFlow.ts` `resolveRenounce`, et la sortie
+ * `finishPlayerAction` de `noyau/combatFlow.ts` (qui garde `markActed` / `action:null` au site et passe le
+ * drain de `pendingLogQueue` en `extra`).
  *
  * PROVENANCE `deFixe` sur les DEUX branches : `ecrireAuJournal` la pose pour le journal, ce puits la
  * pose ici pour le `battle.log` — une conséquence de dé POSÉ garde sa provenance, combat ouvert ou

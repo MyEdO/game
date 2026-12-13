@@ -55,6 +55,7 @@ import { t } from '../i18n';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import type { MapPlace, PlaceService } from './worldMap';
+import { humanizeRefus } from './codex/humanize';
 
 const source = { book: 'lustria', page: 212 };
 const BOIS = 'bois-de-fixture';
@@ -461,7 +462,7 @@ describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.
       const s = banc.getState();
       return [autrePortAuHasard(banc.getState, desEnSuite([0], { boucle: true, borne: true }))?.id ?? null, quaiDuGroupe(s, { vehicleId: COQUE }, conditionCtxDe(s), s.catalogue), refusDuPort(s)];
     };
-    expect([dePort(vacant()), dePort(enFonction())]).toEqual([[null, {}, t('lieu.sansPort')], [ICI, { escale: ICI }, t('port.sansNavire')]]);
+    expect([dePort(vacant()), dePort(enFonction())]).toEqual([[null, {}, t('lieu.sansPort')], [ICI, { escale: ICI }, humanizeRefus({ motif: 'sansNavire' })]]);
   });
 });
 
@@ -526,7 +527,6 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
     banc.setState({ vessel: { vehicleId: COQUE, escale: ICI, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'cale-de-fixture', cargoId: BOIS, enc: cale, basePriceGold: 0 }] } });
     return aLInterlude(banc);
   }
-  const dernierTexte = (banc: Banc) => texteDe(banc.getState().journal[banc.getState().journal.length - 1]);
 
   it('la phase des achats s’ouvre et liste les quatre offres du port, prises par le verbe `prendreLOffre`', () => {
     const banc = colonie(10);
@@ -551,7 +551,7 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
     const banc = colonie(21);
     const port = portIci(banc).id;
     banc.getState().prendreLOffre(port, 'exporter-du-bois');
-    expect([boisIci(banc), dernierTexte(banc)]).toEqual([30, REFUS_DU_COMMERCE]);
+    expect([boisIci(banc), banc.getState().refus?.texte]).toEqual([30, REFUS_DU_COMMERCE]);
   });
 });
 
@@ -677,7 +677,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     banc.setState({ ravitaillementEchange: { [ICI]: -1 } });
     valider(banc);
     expect([bourseDuColon(banc) - avant, banc.getState().ravitaillementEchange, banc.getState().pendingCascade]).toEqual([0, { [ICI]: -1 }, null]);
-    expect(journal(banc)).toContain(REFUS_DU_COMMERCE);
+    expect(banc.getState().refus?.texte).toBe(REFUS_DU_COMMERCE);
   });
 
   it('la bourse vidée entre l’ouverture et la conclusion : rien n’est pris ni reçu, et le refus du prix est écrit', () => {
@@ -687,7 +687,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     valider(banc);
     const refus = refusDuPrix(banc.getState(), prixHorsChoix(banc.getState(), { montant: { brass: Math.round(2400 * (1 + pct / 100)) }, payeur: 'groupe' }));
     expect([bourseDuColon(banc), boisIci(banc), banc.getState().pendingCascade]).toEqual([0, 30, null]);
-    expect(journal(banc)).toContain(refus);
+    expect(banc.getState().refus?.texte).toBe(refus);
   });
 
   it('la prise dont le prix se refuse au paiement s’arrête : ni Flow ni horloge, et le refus est écrit', () => {
@@ -697,7 +697,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     const offre = svc.offres.find((o) => o.id === 'importer-du-bois')!;
     const heure = banc.getState().gameTime;
     conclureLaPrise(banc.getState, banc.setState, { offre, flow: offre.flow, nom: svc.label, libelle: offre.id, clotures: [] }, 0);
-    expect([boisIci(banc), banc.getState().gameTime, journal(banc)[journal(banc).length - 1]]).toEqual([30, heure, refusDuPrix(banc.getState(), prixHorsChoix(banc.getState(), offre.prix!))]);
+    expect([boisIci(banc), banc.getState().gameTime, banc.getState().refus?.texte]).toEqual([30, heure, refusDuPrix(banc.getState(), prixHorsChoix(banc.getState(), offre.prix!))]);
   });
 
   it('le schéma refuse un Marchandage sur un montant non littéral : le prix d’un achat, un `money` d’une vente', () => {
