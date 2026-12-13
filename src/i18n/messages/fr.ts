@@ -3642,7 +3642,7 @@ export const fr = {
   'fleuve.evites': 'évités.',
   'fleuve.collision': 'collision !',
   'fleuve.collisionSansBarreur': 'aucun barreur — collision.',
-  'fleuve.barreurConnaitLePassage': "{peril} — le barreur connaît le passage et l'évite (Navigation).",
+  'fleuve.barreurConnaitLePassage': "{peril} — le barreur connaît le passage et l'évite.",
   'fleuve.detectionLabel': '{peril} — détection ({skill} {diff})',
   'fleuve.detectionReussie': 'évité',
   'fleuve.detectionRatee': 'impact !',

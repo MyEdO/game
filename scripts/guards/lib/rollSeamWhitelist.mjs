@@ -41,7 +41,7 @@ export const ROLL_SEAM_CORE = new Set([
 export const ROLL_SEAM_PHASE2_STOCK = new Map([
   ['src/noyau/combat/roundHooks.ts', 1],
   ['src/noyau/combatEffects.ts', 1],
-  ['src/noyau/combatFlow.ts', 2], // 5 → 3 (#1117 L4 : la voie INLINE des jets de fin de combat meurt — Contraction et Corruption sont des BANDES, résolues d'office pour les porteurs non pilotés) → 2 (#5042 V2 : Regard, Étreinte, Battement et Distraire de l'IA se jouent par l'offre ou le verbe du joueur)
+  ['src/noyau/combatFlow.ts', 1], // 5 → 3 (#1117 L4 : la voie INLINE des jets de fin de combat meurt — Contraction et Corruption sont des BANDES, résolues d'office pour les porteurs non pilotés) → 2 (#5042 V2 : Regard, Étreinte, Battement et Distraire de l'IA se jouent par l'offre ou le verbe du joueur) → 1 (#4574 classe T : le Test de Perception de Seconde Vue de `rerollWindsOfMagic` meurt, les Vents ont un seul corps, `tirerLesVents` de `combat/roundHooks.ts`)
   ['src/noyau/combatManeuvers.ts', 3], // 4 → 3 (#6639 : le Test `contre` figé de Distraire passe par `rollFrozenOpposedAttacker`)
   ['src/noyau/massBattleFlow.ts', 1],
   ['src/noyau/pursuitFlow.ts', 1],
