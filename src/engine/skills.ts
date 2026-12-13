@@ -304,6 +304,14 @@ function containedSocialPenalty(tester: Combatant, type: string, targetGroups: s
   return !actif;
 }
 
+/** `tester` possède-t-il un Trait psy à `aucunTestSocialEnvers` dont la Cible vise les groupes `targetGroups` : il ne
+ *  mène ni ne soutient alors un Test de Sociabilité avec eux, sauf immunité à la Psychologie. LDB 21 l.39 ; CRB 041 l.37 ; CRB 115 l.136 */
+export function testSocialInterdit(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (isPsychImmune(tester, undefined, cat)) return false;
+  const interlocuteur: SourcePsy = { genre: 'interlocuteur', groups: targetGroups };
+  return effectivePsychTraits(tester, cat).some((t) => t.cible && entreeDe('psychologies', t.type, cat)?.aucunTestSocialEnvers && vise(t.cible, interlocuteur, 'percu', tester, cat));
+}
+
 /** Les entrées de `psychology.json` qui DÉCLARENT un `containedSocialMod` et dont le malus « contenu »
  *  s'applique à `tester` envers `targetGroups` — SOURCE UNIQUE de la valeur et de l'étiquette : ni −20/−10
  *  ni `animosite`/`prejuge` ne sont écrits dans le moteur (un nouveau Trait le déclare en donnée). */

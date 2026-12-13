@@ -43,7 +43,7 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
     ],
     'psychology.json': [{
       id: PULSION, type: 'psychology', label: 'Pulsion du témoin', marqueCouleur: '#885555', rendu: null, source: SOURCE,
-      cibles: ['individu'], ...(a ? { attackDR: { vs: 'group', amount: 1 } } : {}),
+      cibles: ['individu'], ...(a ? { attaqueSaCible: true } : {}),
     }],
   });
 }

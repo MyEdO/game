@@ -184,6 +184,8 @@ export interface ActorView {
   visiblePassive?: boolean;
   /** L'acteur est-il un NAVIRE (`estNavire`) ? Lu par la Condition `navire`. */
   navire?: boolean;
+  /** L'acteur ignore-t-il la Psychologie (`isPsychImmune`) ? Lu par la Condition `immunitePsychologique`. CRB 115 l.136 */
+  immunitePsychologique?: boolean;
   /** L'acteur est-il hors de son terrain d'élection (`Combatant.offTerrain`) ? Lu par la Condition `horsDeSonTerrain`. */
   horsDeSonTerrain?: boolean;
 }
@@ -511,6 +513,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
     case 'visiblePassive': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.visiblePassive === true;
     case 'navire': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.navire === true;
+    case 'immunitePsychologique': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.immunitePsychologique === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
         refCouvre({ id: cond.id, spec: cond.spec }, s) && (s.advances ?? 0) >= (cond.advances ?? 0)));

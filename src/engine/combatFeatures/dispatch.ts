@@ -385,12 +385,12 @@ export function hasInstinctiveDiction(c: Combatant, cat: Catalogue = catalogueDu
   return featuresOf(c, cat).some(({ def }) => def.castNoMiscastOnDouble);
 }
 
-/** Effrayant : Indice de Peur du porteur, 0 sinon ; la somme des niveaux des capacités `causesFear: true`, ou le plus
- *  haut Indice chiffré, celui de sa Taille effective s'il est dit. LDB 10 « Effrayant » ; CRB 021 l.290 */
+/** Effrayant : Indice de Peur du porteur, 0 sinon ; la somme des niveaux des capacités `causesFear`, ou le plus
+ *  haut Indice chiffré (`peurChiffree`), celui de sa Taille effective s’il est dit. LDB 10 « Effrayant » ; CRB 021 l.290 */
 export function talentFearIndice(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const taille = effectiveSize(c.size);
-  const chiffres = featuresOf(c, cat).flatMap(({ def }) => (typeof def.causesFear === 'object' ? [def.causesFear.parTaille?.[taille] ?? def.causesFear.indice] : []));
-  return Math.max(levelSum(c, (d) => d.causesFear === true, cat), ...chiffres);
+  const chiffres = featuresOf(c, cat).flatMap(({ def }) => (def.peurChiffree ? [def.peurChiffree.parTaille?.[taille] ?? def.peurChiffree.indice] : []));
+  return Math.max(levelSum(c, (d) => !!d.causesFear, cat), ...chiffres);
 }
 
 /** Négociateur : LDB 10 l.818 ; appliqué par `engine/bargain`. */

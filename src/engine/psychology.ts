@@ -307,10 +307,10 @@ export function refreshDefendedPsych(c: Combatant, present: Combatant[], cat: Ca
   return changed;
 }
 
-/** Les Cibles des afflictions ACTIVES de `porteur` à pulsion d'attaque (`attackDR.vs: 'group'` : Animosité,
- *  Haine), que son vivier d'attaque vise en priorité. LDB 21 l.21, l.41 ; #3045 */
+/** Les Cibles des afflictions ACTIVES de `porteur` à pulsion d'attaque (`attaqueSaCible`), que son vivier d'attaque vise
+ *  en priorité. LDB 21 l.21, l.41 ; CRB 041 l.17, l.37 ; #3045 */
 export function ciblesAPulsion(porteur: Pick<Combatant, 'psychState'>, cat: Catalogue = catalogueDuProcessus()): CiblePsy[] {
-  return (porteur.psychState ?? []).flatMap((p) => (p.active && p.cible !== undefined && entreeDe('psychologies', p.type, cat)?.attackDR?.vs === 'group' ? [p.cible] : []));
+  return (porteur.psychState ?? []).flatMap((p) => (p.active && p.cible !== undefined && entreeDe('psychologies', p.type, cat)?.attaqueSaCible ? [p.cible] : []));
 }
 
 /** Les combattants en action, de TOUT `kind`, que vise en appartenance une Cible à pulsion de `porteur`
@@ -456,7 +456,7 @@ export function peurTerreurFromSize(foe: SizeCategory | undefined, self: SizeCat
 
 /**
  * Immunité à la Psychologie — PRÉDICAT CENTRAL (toute source d'immunité passe par ici) :
- * - trait « Immunité (Psychologie) » (`psychImmune`, LDB 85 l.143-144) ;
+ * - trait « Immunité (Psychologie) » (`psychImmune`, LDB 85 l.179) ;
  * - Frénésie active (LDB 21 l.33) ;
  * - Détermination « immunisé à Psychologie jusqu'à la fin du prochain Round » (LDB 17 l.59), via le
  *   compteur `psychImmuneRoundsLeft` (décrémenté au passage de Round) → l'immunité ne fait que RETARDER :

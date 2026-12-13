@@ -28,6 +28,10 @@ const doc = document(
     immuneToFromTarget: refs('psychology').optional(),
     /** CRB 041 l.39 */
     enversLaCibleToujours: z.literal(true).optional(),
+    /** LDB 21 l.21, l.41 ; CRB 041 l.17, l.37 */
+    attaqueSaCible: z.literal(true).optional(),
+    /** LDB 21 l.39 ; CRB 041 l.37 */
+    aucunTestSocialEnvers: z.literal(true).optional(),
     /** CRB 041 l.31 */
     combat: combatDePsychologieSchema.optional(),
     attackDR: nommerChamps(z.strictObject({ amount: z.number(), vs: z.enum(['source', 'group', 'any']) }), { amount: { label: 'Quantité' }, vs: { label: 'Contre' } }).optional(),
@@ -73,6 +77,11 @@ const doc = document(
     enversLaCibleToujours: {
       label: 'Toujours envers la Cible',
       hint: 'Le DR d’attaque et les immunités envers la Cible jouent dès que le Trait est possédé, affliction contenue comprise',
+    },
+    attaqueSaCible: { label: 'Contraint d’attaquer sa Cible', hint: 'L’affliction active pousse son porteur à s’en prendre d’abord à sa Cible' },
+    aucunTestSocialEnvers: {
+      label: 'Aucun Test social envers la Cible',
+      hint: 'Le porteur du Trait ne mène ni ne soutient un Test de Sociabilité avec un membre de sa Cible',
     },
     combat: { label: 'Capacités de combat', hint: 'Capacités de combat de l’affliction active, au niveau 1' },
     attackDR: { label: 'DR d’attaque', hint: 'Modificateur de DR en attaque, selon la cible (source/groupe/n’importe)' },

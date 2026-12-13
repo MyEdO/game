@@ -2213,10 +2213,12 @@
         "test": null,
         "max": 1,
         "combat": {
-          "causesFear": {
+          "peurChiffree": {
             "indice": 1,
             "parTaille": {
-              "grande": 2
+              "grande": 2,
+              "enorme": 2,
+              "monstrueuse": 2
             }
           }
         }
@@ -5738,6 +5740,26 @@
           "page": 101,
           "note": "MSRC 17 l.332"
         }
+      },
+      {
+        "id": "suivants-de-nurgle",
+        "label": "Suivants de Nurgle",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.162"
+        },
+        "pool": false
+      },
+      {
+        "id": "suivants-de-slaanesh",
+        "label": "Suivants de Slaanesh",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.164"
+        },
+        "pool": false
       }
     ],
     "source": {

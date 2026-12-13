@@ -64,6 +64,7 @@ import {
   isSocialTest,
   socialPsychLabel,
   socialPsychLines,
+  testSocialInterdit,
   testValue,
   refusPersonneNePeutTenter,
   refusNePeutTenter,
@@ -1440,7 +1441,10 @@ function preparerLeTestDeScene(
     const ligne = ligneStatut(acteur);
     return ligne ? [...lignesPsy(acteur), ligne] : lignesPsy(acteur);
   };
-  const admis = (c: Combatant): boolean => !parmi || parmi.includes(c.id);
+  // LDB 21 l.39 ; CRB 041 l.37
+  const interdit = (c: Combatant): boolean => !!groupes && testSocialInterdit(c, groupes, cat);
+  const admis = (c: Combatant): boolean => (!parmi || parmi.includes(c.id)) && !interdit(c);
+  if (imposed && !admis(imposed)) return undefined;
   // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
   // MDG 15 l.197 ; LDB 23 l.197
   const commune = parmi || imposed ? undefined : resoudreFlowTest(spec, { cc, groupe: s.party, catalogue: cat });
@@ -1457,7 +1461,7 @@ function preparerLeTestDeScene(
     ...(imposed ? { impose: imposed } : {}),
     // LDB 12 l.187-197
     soutiens: (jeteur) => soutiensPossibles(s, jeteur),
-    eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true,
+    eligible: (aidant, jeteur) => (adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true) && !interdit(aidant),
     ...(spec.noSupport ? { sansSoutien: true } : {}),
     dansLaValeur: lignesSociales,
   }, voies, {

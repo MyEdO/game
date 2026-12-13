@@ -12,7 +12,8 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { datasetArray } from '../data/overrides';
 import { tableTotale } from '../lib/tableTotale';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
-import { effectivePsychTraits, parsePsychTraits, peurTerreurFromSize, psychBranchOps, psychImmuneToFrom, sourceCombattant } from './psychology';
+import { ciblesAPulsion, effectivePsychTraits, parsePsychTraits, peurTerreurFromSize, psychBranchOps, psychImmuneToFrom, sourceCombattant } from './psychology';
+import { testSocialInterdit } from './skills';
 import { applyOps, incomingAttackLines } from './ops';
 import { elanApresGain, elanDe } from './elan';
 import { elanFixe } from './elan.testkit';
@@ -45,9 +46,9 @@ const PSYS = [
   psy('terreur', { resolution: 'terreur', failCondition: { id: 'brise' }, failAmount: { base: 'indice', perDegreeOfFailure: 1 }, becomes: { id: 'peur' } },
     { resolution: 'terreur', failCondition: { id: 'brise' }, failAmount: { base: 'indice', perDegreeOfFailure: 1, apresLePremier: true }, becomes: { id: 'peur' } }),
   psy('frenesie', { psychImmune: true, passive: [{ op: 'sbBonus', amount: 1 }] }, { psychImmune: true, combat: { meleeDamageBonus: true } }),
-  psy('haine', { ...CIBLEE, immuneToFromTarget: ['peur'], attackDR: { amount: 1, vs: 'group' } },
-    { ...CIBLEE, immuneToFromTarget: ['peur'], enversLaCibleToujours: true, attackDR: { amount: 1, vs: 'group' } }),
-  psy('animosite', { ...CIBLEE, endedByOtherPsych: true, attackDR: { amount: 1, vs: 'group' } }, { ...CIBLEE, endedByOtherPsych: true }),
+  psy('haine', { ...CIBLEE, immuneToFromTarget: ['peur'], attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true },
+    { ...CIBLEE, immuneToFromTarget: ['peur'], enversLaCibleToujours: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true }),
+  psy('animosite', { ...CIBLEE, endedByOtherPsych: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true }, { ...CIBLEE, endedByOtherPsych: true, attaqueSaCible: true }),
   psy('phobie', { ...CIBLEE, targetCauses: { kind: 'peur', indice: 1 } }),
 ];
 
@@ -177,5 +178,23 @@ describe('Animosity (CRB 041 l.17 ; CRB 115 l.15)', () => {
   it('active, aucun DR d’attaque au 5e ; +1 DR contre le groupe au 4e (LDB 21 l.21)', () => {
     const c = porteur({ psychState: [{ type: 'animosite', cible: ciblePsy.groupe('skaven'), active: true }] });
     expect([psychDRAdjust(c, skaven(), CRB), psychDRAdjust(c, skaven(), LDB)]).toEqual([0, 1]);
+  });
+});
+
+describe('Pulsion d’attaque de l’Animosité et de la Haine (CRB 041 l.17, l.37 ; LDB 21 l.21, l.41)', () => {
+  it('l’affliction active pousse vers sa Cible, au 5e comme au 4e', () => {
+    const c = porteur({ psychState: [{ type: 'animosite', cible: ciblePsy.groupe('skaven'), active: true }] });
+    expect([ciblesAPulsion(c, CRB), ciblesAPulsion(c, LDB)]).toEqual([[ciblePsy.groupe('skaven')], [ciblePsy.groupe('skaven')]]);
+  });
+});
+
+describe('Hatred : aucun Test social avec le groupe (CRB 041 l.37 ; LDB 21 l.39)', () => {
+  const haineux = () => porteur({ psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('skaven') }] });
+  it('le Trait possédé interdit le Test de Sociabilité avec un membre du groupe, et lui seul', () => {
+    const animeux = porteur({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('skaven') }] });
+    expect([testSocialInterdit(haineux(), ['skaven'], CRB), testSocialInterdit(haineux(), ['nain'], CRB), testSocialInterdit(animeux, ['skaven'], CRB)]).toEqual([true, false, false]);
+  });
+  it('témoin 4e : la même interdiction (LDB 21 l.39)', () => {
+    expect(testSocialInterdit(haineux(), ['skaven'], LDB)).toBe(true);
   });
 });

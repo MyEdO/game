@@ -73,7 +73,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   psychImmuneAvecElan: refs('psychology').optional(),
   /** LDB 21 l.33 ; `parsePsychTraits` (`engine/psych/registry.ts`) */
   psychType: idDe('psychology', { horsMarqueurs: ['psychImmune'] }).optional(),
-  /** LDB 85 l.143-144 */
+  /** LDB 85 l.179 */
   psychImmune: z.boolean().optional(),
   psychIndice: z.number().optional(),
   /** CRB 115 l.70 */

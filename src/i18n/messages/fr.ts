@@ -5526,6 +5526,8 @@ export const fr = {
   'codex.c.visiblePassive.non': '{qui} ne porte aucune atteinte VISIBLE',
   'codex.c.navire': '{qui} est un navire',
   'codex.c.navire.non': "{qui} n'est pas un navire",
+  'codex.c.immunitePsychologique': '{qui} ignore la Psychologie',
+  'codex.c.immunitePsychologique.non': '{qui} est soumis à la Psychologie',
   'codex.c.skill': '{sujet} possède la Compétence {nom}',
   'codex.c.skill.non': '{sujet} ne possède pas la Compétence {nom}',
   'codex.c.talent': '{sujet} possède le Talent {nom}',

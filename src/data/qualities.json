@@ -63,15 +63,27 @@
             "flow": {
               "kind": "si",
               "condition": {
-                "kind": "not",
-                "of": {
-                  "kind": "has",
-                  "who": "target",
-                  "what": "talent",
-                  "ref": {
-                    "id": "inebranlable"
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "inebranlable"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "immunitePsychologique",
+                      "who": "target"
+                    }
                   }
-                }
+                ]
               },
               "alors": {
                 "kind": "test",
@@ -104,6 +116,64 @@
             }
           }
         ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onAttackResolved",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "talent",
+                  "ref": {
+                    "id": "inebranlable"
+                  }
+                }
+              },
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "brise"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
       }
     ]
   },

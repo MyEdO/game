@@ -3685,6 +3685,220 @@
     ]
   },
   {
+    "id": "marque-de-nurgle",
+    "type": "traits",
+    "label": "Marque de Nurgle",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "115",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mark-of-chaos-god",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "6c359556239d104b"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 359,
+      "note": "CRB 115 l.162"
+    },
+    "capabilities": {
+      "psychType": "animosite",
+      "psychCible": "tzeentch",
+      "grantGroups": [
+        "nurgle"
+      ]
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "endurance",
+        "mod": 10
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "savoir-vivre",
+          "spec": "suivants-de-nurgle"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "effrayant"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "dur-a-cuire"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "endurci"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "machoires-d-acier"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "menacant"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "resistance",
+          "spec": "poison"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "resistance",
+          "spec": "maladie"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "robuste"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "perseverant"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "tres-resistant"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-slaanesh",
+    "type": "traits",
+    "label": "Marque de Slaanesh",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "115",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mark-of-chaos-god",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d2d17845910a0ea4"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 359,
+      "note": "CRB 115 l.164"
+    },
+    "capabilities": {
+      "psychType": "animosite",
+      "psychCible": "khorne",
+      "grantGroups": [
+        "slaanesh"
+      ]
+    },
+    "passive": [
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sans-peur"
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "savoir-vivre",
+          "spec": "suivants-de-slaanesh"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "attirant"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "baratiner"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "frappe-precise"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "maitrise-du-combat"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "sociable"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "exaltant"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "reflexes-foudroyants"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "doigts-de-fee"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "resistance",
+          "spec": "poison"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "perspicace"
+        }
+      }
+    ]
+  },
+  {
     "id": "aquatique",
     "type": "traits",
     "label": "Aquatique",

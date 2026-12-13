@@ -22,6 +22,8 @@ import { applyOps, type GameOp } from './ops';
 import { idsDeTest } from './idsDeTest.testkit';
 import { desDuTest } from './dice.testkit';
 import { elanFixe } from './elan.testkit';
+import { evalCondition } from './flowCore';
+import { conditionLockCtx } from './actorView';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import type { Combatant } from './types';
 
@@ -67,7 +69,7 @@ const TALENTS = [
     variants: [{ ...V5E, combat: { immunitePsyEnvers: ['peur'] } }],
   },
   talent('coeur-vaillant', { combat: { braveheart: true } }, { combat: { premierGainReduit: ['brise'] } }),
-  talent('effrayant', { max: 3, combat: { causesFear: true } }, { combat: { causesFear: { indice: 1, parTaille: { grande: 2 } } } }),
+  talent('effrayant', { max: 3, combat: { causesFear: true } }, { combat: { peurChiffree: { indice: 1, parTaille: { grande: 2 } } } }),
   talent('controle-de-la-frenesie', {}, { combat: { frenesieMaitrisee: true } }),
   talent('flagellant', { passive: [] }, { confereTrait: { id: 'insensible' } }),
 ];
@@ -132,6 +134,11 @@ describe('Construct (CRB 115 l.70 ; lecture A42 de #6165)', () => {
   });
   it('témoin 4e : immunité psychologique, Calme sur la Force Mentale (LDB 85 l.142)', () => {
     expect([parsePsychTraits([{ id: 'fabrique' }], LDB).psychImmune, effectiveSkillCharKey(fabrique(), { skill: { id: 'calme' } }, undefined, LDB)]).toEqual([true, 'force-mentale']);
+  });
+  it('la Condition `immunitePsychologique` lit l’immunité du porteur, qu’un Fabriqué n’a plus au 5e (CRB 115 l.136 ; LDB 85 l.179)', () => {
+    const immunise = (c: Combatant, cat: Catalogue) => evalCondition({ kind: 'immunitePsychologique', who: 'target' }, conditionLockCtx(c, cat), cat);
+    const fiche = (cat: Catalogue) => porteur({ traits: [{ id: 'fabrique' }], psychImmune: parsePsychTraits([{ id: 'fabrique' }], cat).psychImmune });
+    expect([immunise(fiche(CRB), CRB), immunise(fiche(LDB), LDB)]).toEqual([false, true]);
   });
 });
 

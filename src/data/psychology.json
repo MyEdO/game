@@ -393,7 +393,9 @@
         "failCondition": null,
         "failAmount": null,
         "becomes": null,
-        "test": null
+        "test": null,
+        "attaqueSaCible": null,
+        "aucunTestSocialEnvers": null
       }
     ]
   },
@@ -510,7 +512,9 @@
             "id": "calme"
           },
           "difficulty": "intermediaire"
-        }
+        },
+        "attaqueSaCible": null,
+        "aucunTestSocialEnvers": null
       }
     ]
   },
@@ -633,7 +637,9 @@
             "id": "calme"
           },
           "difficulty": "intermediaire"
-        }
+        },
+        "attaqueSaCible": null,
+        "aucunTestSocialEnvers": null
       }
     ]
   },
@@ -848,9 +854,12 @@
             "id": "calme"
           },
           "difficulty": "intermediaire"
-        }
+        },
+        "attaqueSaCible": true,
+        "aucunTestSocialEnvers": null
       }
-    ]
+    ],
+    "attaqueSaCible": true
   },
   {
     "id": "haine",
@@ -1048,9 +1057,13 @@
             "id": "calme"
           },
           "difficulty": "intermediaire"
-        }
+        },
+        "attaqueSaCible": true,
+        "aucunTestSocialEnvers": true
       }
-    ]
+    ],
+    "attaqueSaCible": true,
+    "aucunTestSocialEnvers": true
   },
   {
     "id": "prejuge",
@@ -1360,7 +1373,9 @@
         "failCondition": null,
         "failAmount": null,
         "becomes": null,
-        "test": null
+        "test": null,
+        "attaqueSaCible": null,
+        "aucunTestSocialEnvers": null
       }
     ]
   }
