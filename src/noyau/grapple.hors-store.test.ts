@@ -204,7 +204,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     const depuis = g().battle!.log.length;
     draineCascade(g, 5, undefined, () => 'degats');
     expect(avant - vif('e').wounds.current).toBe(3);
-    expect(faitsDepuis(depuis), 'la Localisation au lancer de Force, puis les Blessures (LDB 14 l.162)').toMatchObject([
+    expect(faitsDepuis(depuis), 'la Localisation au lancer de Force, puis les Blessures (LDB 14 l.163)').toMatchObject([
       { sorte: 'fait', fait: { genre: 'localisation', cible: 'e', valeur: hitLocationByShape(reverseRoll(30), undefined) }, source: EMPOIGNADE },
       { sorte: 'fait', fait: { genre: 'blessures', cible: 'e', valeur: -3 }, source: EMPOIGNADE },
     ]);

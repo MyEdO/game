@@ -2397,7 +2397,7 @@ export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combat
 export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, dr: number, forceRoll: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Applique {
   const faits = applyOps(mode === 'liberer' ? actor : foe, reglesDEmpoignade(cat).win[mode], { idNeuf, rng: battleRng(), caster: actor, auteurId: actor.id, sl: dr, source: GRAPPLE_SOURCE, catalogue: cat });
   if (mode !== 'degats') return faits;
-  const lieu = hitLocationByShape(reverseRoll(forceRoll), foe.bodyShape, cat); // LDB 14 l.162
+  const lieu = hitLocationByShape(reverseRoll(forceRoll), foe.bodyShape, cat); // LDB 14 l.163
   return [entreeDeFait(foe, { genre: 'localisation', cible: foe.id, camp: campOf(foe), valeur: lieu }, { entite: GRAPPLE_SOURCE }), ...faits];
 }
 
