@@ -14,7 +14,7 @@ import { getTestPolicy } from '../../engine/testPolicy';
 import { testValue, type TestDesigne } from '../../engine/skills';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
-  addCondition,
+  poserLEtat,
   isOutOfAction,
   COND,
   tickDeath,
@@ -108,14 +108,13 @@ function fatigueThreshold(c: Combatant, catalogue: Catalogue): number {
 }
 /** Conséquence d'un Test de Résistance « se-fatiguer » (LDB 16 l.97) — partagée par le hook (ENNEMIS)
  *  et l'applier (HÉROS). */
-function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Catalogue): EntreeDuJournal | null {
+function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Catalogue): Applique {
   if (success) {
     c.effortRounds = Math.max(0, (c.effortRounds ?? 0) - Math.max(0, sl));
-    return null;
+    return [];
   }
-  addCondition(c, COND.extenue, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, catalogue);
   c.effortRounds = 0;
-  return ligneDeTexte(t('turn.exhausted', { name: nomDe(c) }));
+  return poserLEtat(c, COND.extenue, 1, catalogue);
 }
 
 // ============================================================================================
@@ -255,9 +254,9 @@ export const TABLES = {
   appliers: {
     fatigue: (get, set, step, hero) => {
       if (!hero || !step.result) return;
-      const line = fatigueApply(hero, step.result.success, step.result.sl, get().catalogue);
+      const applique = fatigueApply(hero, step.result.success, step.result.sl, get().catalogue);
       set(touchActors(get()));
-      return { applique: [line ?? ligneDeTexte(t('turn.effortHeld', { name: nomDe(hero) }))] };
+      return { applique: step.result.success ? [ligneDeTexte(t('turn.effortHeld', { name: nomDe(hero) }))] : applique };
     },
     /** Étape de CHOIX « Durée + » (LDB 47 l.311, #543) — « vous POUVEZ effectuer un Test de Force Mentale » :
      *  sur Oui, pousse le Test dans la MÊME cascade (`sortProlongeTest`, réappendu = `liveMerge`) ; sur Renoncer
@@ -460,8 +459,7 @@ export const TABLES = {
           if (surfaceOf(get, c.id)) continue;
           const cible = testValue(c, RESISTANCE, undefined, catalogue);
           const t = rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
-          const line = fatigueApply(c, t.success, t.sl, catalogue);
-          if (line) sink(line, c);
+          for (const e of fatigueApply(c, t.success, t.sl, catalogue)) sink(e, c);
         }
       },
     },

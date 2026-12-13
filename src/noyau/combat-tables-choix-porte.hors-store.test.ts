@@ -26,7 +26,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { nomDe } from '../engine/nom';
-import { texteDe, MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -270,15 +270,26 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
     expect(st.fuite!.moverId).toBe(fuyard.id);
     expect(st.fuite!.foeId).toBe(frappeur.id);
     expect(st.fuite!.broken, 'Test `fuite` raté DR −1 → 1 + 1 États Brisés (LDB 15 l.66)').toBe(2);
-    expect(st.outcome?.map((l) => texteDe(l.entree)), 'l’étape DIT la fuite qu’elle complète, jamais une fenêtre vide').toEqual([
-      t('cs.fuiteReprise', { name: nomDe(fuyard), foe: nomDe(frappeur) }),
-      t('cs.panic', { name: nomDe(fuyard), broken: 2 }),
-    ]);
     expect(st.reveal).toBeUndefined();
     expect(st.options).toBeUndefined();
     expect(st.actorId, 'la reprise appartient au FUYARD').toBe(fuyard.id);
     expect(seatOwns(banc.getState(), 1, fuyard.id), 'COOP : le siège du frappeur ne l’acquitte pas').toBe(false);
     expect(seatOwns(banc.getState(), 1, frappeur.id), 'prémisse : ce siège tient bien le frappeur').toBe(true);
+
+    // La Déviation tranchée, le curseur arrive sur la reprise : son annonce DIT la fuite et les États Brisés qu'elle pose.
+    const g = banc.getState;
+    const deviation = parKind('deviation')!.id;
+    g().jetImposerLeResultat('cascadeTirage', 1, deviation);
+    if (parKind('deviation')!.options?.length) g().jetRegler('cascade', 'choix', 'subir', deviation);
+    g().jetValider('cascade');
+    const brise = { sorte: 'fait', nom: nomDe(fuyard), fait: { genre: 'etat', cible: fuyard.id, camp: 'groupe', id: 'brise', valeur: 2 } };
+    expect(parKind('mouvementDeFuite')!.outcome?.map((l) => l.entree), 'l’étape DIT la fuite qu’elle complète').toEqual([
+      { sorte: 'ligne', texte: t('cs.fuiteReprise', { name: nomDe(fuyard), foe: nomDe(frappeur) }) },
+      brise,
+    ]);
+    g().jetValider('cascade');
+    const brises = g().battle!.log.filter((e) => e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.id === 'brise' && e.entree.fait.cible === fuyard.id);
+    expect(brises.map((e) => e.entree), 'le Brisé est journalisé UNE fois').toEqual([brise]);
   });
 
   it('le TYPE interdit à un affichage de se donner la forme d’un tirage ou d’une décision', () => {

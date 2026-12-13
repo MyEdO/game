@@ -54,6 +54,14 @@ describe('le journal rédige la possession et la donnée désignée', () => {
     expect(redigerLEntree(entree!)).toBe(`Cobaye obtient 3× ${refLabel('trappings', { id: 'ration' })} (Générosité).`);
   });
 
+  it('un fait d’État dit la source qui le pose, et rien sans elle', () => {
+    const c = heros();
+    const sonne = { genre: 'etat', cible: c.id, camp: 'groupe', id: 'sonne', valeur: 1 } as const;
+    const etat = refLabel('etats', { id: 'sonne' });
+    expect(redigerLEntree(entreeDeFait(c, sonne, { libelle: fixtureText('Nausée') }))).toBe(`Cobaye reçoit 1 État ${etat} (Nausée).`);
+    expect(redigerLEntree(entreeDeFait(c, sonne))).toBe(`Cobaye reçoit 1 État ${etat}.`);
+  });
+
   it('le profil personnalisé reçu se dit par son nom', () => {
     const [entree] = applyOps(heros(), [{ op: 'giveTrapping', custom: 'Babiole' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Songe' });
     expect(redigerLEntree(entree!)).toBe('Cobaye obtient Babiole (Songe).');

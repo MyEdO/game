@@ -598,6 +598,9 @@ export function texteDeDuree(d: Exclude<DureeDuFait, { parRound: number }>): str
   return t('op.frag.plafondDeRounds', { n: d.rounds, s: d.rounds > 1 ? 's' : '' });
 }
 
+/** Le fragment de la source d'un fait, vide sans elle. */
+const fragmentDeSource = (source: string | undefined): string => (source ? t('op.frag.source', { src: source }) : '');
+
 function texteDEtat(f: FaitDEtat, name: string, source: string | undefined): string {
   const cond = conditionLabel(f.id);
   const d = f.duree;
@@ -607,11 +610,12 @@ function texteDEtat(f: FaitDEtat, name: string, source: string | undefined): str
     return t('cond.derivedGain', { name, cond, src, duree: d && !('parRound' in d) ? ` (${texteDeDuree(d)})` : '' });
   }
   if (f.verrouLeve) return t('cond.lockReleased', { name, cond });
-  if (f.valeur < 0) return t('op.etatRetire', { name, what: f.tous ? t('op.etatsTous') : t('op.etatsCertains', { n: -f.valeur }), cond });
+  const src = fragmentDeSource(source);
+  if (f.valeur < 0) return t('op.etatRetire', { name, what: f.tous ? t('op.etatsTous') : t('op.etatsCertains', { n: -f.valeur }), cond, src });
   if (d && 'parRound' in d) return t('op.etatParRound', { name, v: d.parRound, cond, src: nomDeSource({ label: source }) });
   const v = f.valeur;
-  if (d) return t('op.etatTemporaire', { name, v, cond, roundsTxt: texteDeDuree(d) });
-  return t('op.etat', { name, v, cond });
+  if (d) return t('op.etatTemporaire', { name, v, cond, roundsTxt: texteDeDuree(d), src });
+  return t('op.etat', { name, v, cond, src });
 }
 
 function texteDesBlessures(f: FaitDeBlessures, name: string): string {

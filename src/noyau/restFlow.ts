@@ -40,7 +40,7 @@ import { reposDeLaScene } from './monde/scene';
 import { peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
-import { addCondition, COND, faitsDesPoses, hasCondition } from '../engine/conditions';
+import { addCondition, COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import {
@@ -485,12 +485,8 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
   'animal-neglige': 'voyage/en-selle', 'soin-des-animaux': 'voyage/en-selle',
 };
 
-/** Un État Exténué posé au porteur, dit au journal. LDB 09 l.554 ; AA 09 l.15 */
-const poserLExtenue = (porteur: Combatant, cat: Catalogue): Applique =>
-  faitsDesPoses(porteur, [COND.extenue], () => addCondition(porteur, COND.extenue, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat)).map((f) => entreeDeFait(porteur, f));
-
 /** Un Échec pose un État Exténué au porteur de la rangée. LDB 09 l.554 */
-const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLExtenue(hero, get().catalogue) }));
+const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLEtat(hero, COND.extenue, 1, get().catalogue) }));
 
 /** Le Test de marche forcée du marcheur `h`, étape de nuit. LDB 51 l.195 */
 export const etapeDeMarcheForcee = (h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined =>
@@ -1370,7 +1366,7 @@ export const TABLES = {
       if (row.result!.success) return {};
       const cat = get().catalogue;
       const dejaExtenuee = hasCondition(bete, COND.extenue, cat);
-      const applique = poserLExtenue(bete, cat);
+      const applique = poserLEtat(bete, COND.extenue, 1, cat);
       if (!dejaExtenuee || !regle('entretien-des-animaux-suites', cat)) return { applique };
       const proprietaire = garanti(get().possessions.find((p) => p.uid === bete.id), bete.id, 'possession de la bête négligée').ownerId;
       const suite = tableStep({

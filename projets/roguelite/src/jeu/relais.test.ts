@@ -383,7 +383,7 @@ describe('le soin de l’hospice', () => {
       expect(refus).toBeNull();
       const opere = e.heros(id)!.c;
       expect(opere.dead).toBeFalsy();
-      expect(e.journal.join(' '), 'le chirurgien arrête l’Hémorragie entre deux passes').toMatch(/Hémorragique stoppé/);
+      expect(e.journal.join(' '), 'le chirurgien arrête l’Hémorragie entre deux passes').toMatch(/retire \d+ État Hémorragique/);
       expect(e.journal.join(' '), 'l’opération abandonnée').toContain(t('medic.interrupted', { healer: 'Chirurgien' }));
       expect(opere.traumas, 'la plaie d’origine reste à opérer').toContainEqual(expect.objectContaining({ label: 'Plaie', location: 'corps', needsSurgery: true }));
       expect(opere.criticalWounds ?? 0, 'au seuil des Blessures critiques (LDB 18 l.34)').toBeGreaterThanOrEqual(limiteDeCritiques(opere));

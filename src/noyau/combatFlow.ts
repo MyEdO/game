@@ -536,6 +536,7 @@ import {
   sortirDeLaRencontre,
   sourceDeLEtat,
   poserEtatAAuteur,
+  poserLEtat,
   testStatePenaltyParts,
 } from '../engine/conditions';
 import {
@@ -564,7 +565,7 @@ import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironment
 import { decayZones, discTiles, wallTiles, clampZoneTiles, resolveZoneMeters, casesDeLaZdE, casesCouvrent, type BattleZone } from './monde/zones';
 import { carryOverState, entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
-import { contractionDue, applyContraction, hasActiveCapability, diseaseDefs, type PorteurDeMaladies } from '../engine/disease';
+import { contractionDue, applyContraction, symptomeALaCapacite, diseaseDefs, type PorteurDeMaladies } from '../engine/disease';
 import {
   resolveCritique,
   jeuDeCritique,
@@ -2194,7 +2195,7 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
   const { battle, scene, mover, foe } = fuite;
   const log = [...battle.log];
   const brise = poserLeBrise(mover, broken, get().catalogue);
-  if (broken > 0) log.push(ev('peur', ligneDeTexte(tr('cs.panic', { name: nomDe(mover), broken })), mover.id));
+  if (brise) log.push(ev('peur', entreeDeFait(mover, brise), mover.id));
   for (const f of adversairesEngages({ active: mover, battle }, get().catalogue)) desengagerLeCouple(battle, mover, f);
   // Fuite à la Course du Mouvement + `fleeMovementBonus`, en mètres. LDB 15 l.68 ; LDB 15 l.18-31 ; LDB 14 l.179
   const geom = mountOf(battle, mover) ?? mover;
@@ -2909,14 +2910,14 @@ function plaieSurDegats(cible: Combatant, lieu: HitLocation, coup: AttackResult)
 }
 
 /** LES BLESSURES DU COUP sur `cible`, avant ses Blessures critiques : LDB 13 l.161 ; puis la réouverture d'une plaie
- *  critique (LDB 18 ; AA 07). Rend les pions d'Hémorragique de la rechute. Partagé par l'encaissement et la prévision
+ *  critique (LDB 18 ; AA 07). Rend le fait d'Hémorragique de la rechute. Partagé par l'encaissement et la prévision
  *  d'une fenêtre de Blessure critique (`faitsPrevusDuCritique`), qui le joue sur une copie. */
-function preEncaisser(cible: Combatant, lieu: HitLocation, blessures: number, coup: CoupSuspendu, auteur: string | null, cat: Catalogue): number {
+function preEncaisser(cible: Combatant, lieu: HitLocation, blessures: number, coup: CoupSuspendu, auteur: string | null, cat: Catalogue): FaitDEtat | null {
   basculerHorsDeCombat(cible, auteur, () => { cible.wounds.current = Math.max(0, cible.wounds.current - blessures); }, cat);
-  if (isInanimate(cible)) return 0;
+  if (isInanimate(cible)) return null;
   const rechute = reinjuryBleed(cible, lieu, { degats: degatsRecus(coup), blessures });
-  if (rechute > 0) poserEtatAAuteur(cible, COND.hemorragique, rechute, auteur, {}, undefined, cat);
-  return rechute;
+  if (rechute <= 0) return null;
+  return faitsDesPoses(cible, [COND.hemorragique], () => poserEtatAAuteur(cible, COND.hemorragique, rechute, auteur, {}, undefined, cat))[0] ?? null;
 }
 
 /** Le compte d'un coup suspendu après `n` Déviations, relu sur la cible intacte : arme, Projectile, ou coup du marin
@@ -3799,7 +3800,7 @@ function encaisserLeCoup(e: EncaissementDuCoup): { lancerDuTableau?: number; inf
   const { lieu, compte: { blessures } } = e.compte;
   const currentBefore = cible.wounds.current;
   const reinj = preEncaisser(cible, lieu, blessures, e.coup, e.auteur.id, get().catalogue);
-  if (reinj > 0) log.push(ligneDeTexte(tr('cf.rechuteHemorragie', { name: nomDe(cible), n: reinj, loc: locationLabel(lieu, cible.bodyShape) })));
+  if (reinj) log.push(entreeDeFait(cible, reinj));
   const applique = appliquerLesCritiques({
     get, set, target: cible, compte: e.compte, plan: e.plan, log, ctx: e.ctx, auteur: e.auteur, avantLeCoup, roll: e.roll,
     apres: apresLeCritiqueDe({ get, set, auteur: e.auteur, cible, lieu, log, arme: e.arme, woundsDealt: blessures }),
@@ -4097,12 +4098,9 @@ function appliquerLaTouche(
   // `effects: onHit → if woundsDealt>0 → exposeDisease(<id>)` sur les traits/qualité de l'ATTAQUANT,
   // dispatchés par le `fireTriggers('onHit')` ci-dessous. Op GÉNÉRIQUE unique, paramétrée par l'id de maladie.
   // Le bilan reste héros-only : exposer un non-héros est inerte. (LDB 20 l.25/51 ; LDB 85 l.187/225.)
-  // Nausée (LDB 20 l.170) : un Test de DÉPLACEMENT raté (Esquive) fait vomir → État Sonné.
-  if (res.defenderDetail?.mode === 'esquive' && !res.defenderDetail.success
-      && hasActiveCapability(target, 'nausea', get().catalogue) && !hasCondition(target, COND.sonne, get().catalogue)) {
-    addCondition(target, COND.sonne, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue);
-    critLog.push(ligneDeTexte(tr('cf.vomissementSonne', { name: nomDe(target) })));
-  }
+  // LDB 20 l.194.
+  const nausee = res.defenderDetail?.mode === 'esquive' && !res.defenderDetail.success ? symptomeALaCapacite(target, 'nausea', get().catalogue) : undefined;
+  if (nausee) critLog.push(...poserLEtat(target, COND.sonne, 1, get().catalogue, { entite: nausee }));
   // Effet DÉCLENCHÉ « à la perte de PB » authoré (Sang corrosif : 1d10 aux Engagés, BE+PA, min 1, sur
   // TOUTE Blessure subie — LDB 85 l.310). Le TYPE
   // d'attaque (`weapon.type`) voyage dans le contexte ; un effet peut s'y restreindre (`attackType`).
@@ -4706,7 +4704,7 @@ function oupsSansDe(c: Combatant, weapon: Weapon, r: OupsResolved, exposes: read
     case 'hitAlly':
       if (exposes.length) break;
       a.push(ligneDeTexte(tr('cf.maladresseSeSonne'), { rattache: true }));
-      for (const f of faitsDesPoses(c, [COND.sonne], () => addCondition(c, COND.sonne, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat))) a.push(entreeDeFait(c, f));
+      a.push(...poserLEtat(c, COND.sonne, 1, cat));
       break;
     case 'misfire':
       a.push(ligneDeTexte(tr('cf.maladresseRateLeTir'), { rattache: true }));
@@ -7583,7 +7581,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     loc = compte.lieu;
     blessures = compte.compte.blessures;
     const mReinj = preEncaisser(cible, loc, blessures, suspendu, caster.id, get().catalogue);
-    if (mReinj > 0) lignes.push(ligneDeTexte(tr('cf.rechuteHemorragie', { name: nomDe(cible), n: mReinj, loc: locationLabel(loc, cible.bodyShape) })));
+    if (mReinj) lignes.push(entreeDeFait(cible, mReinj));
     infligees = appliquerLesCritiques({
       get, set, target: cible, compte, plan, log: lignes, auteur: caster, avantLeCoup, roll: mres.roll ?? 0,
       ctx: { attackerId: caster.id, attackerKind: caster.kind, weapon: spell.label, critTwice: twice, coup: suspendu },
@@ -11470,7 +11468,7 @@ export const TABLES = {
     mouvementDeFuite: (get, set, step) => {
       const f = step.fuite;
       const brise = f && completeFlee(get, set, f.moverId, f.foeId, f.broken);
-      return brise ? { applique: entreesDesFaits(get(), [brise]) } : undefined;
+      return brise ? { applique: entreesDesFaits(get(), [brise]), dejaDites: true } : undefined;
     },
     /**
      * APPLIER de l'étape de SAUVEGARDE (#1508) : le dé est tombé (lancé ou POSÉ). La lecture est celle du
@@ -11781,12 +11779,13 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'plis', typeof PLIS>,
   annonces: {
-    /** Les États Brisés que la reprise de la Fuite pose (`completeFlee`), joués sur une copie du fuyard. */
+    /** La reprise de la Fuite, puis les États Brisés qu'elle pose (`completeFlee`), joués sur une copie du fuyard. */
     mouvementDeFuite: (s, step, cat) => {
       const f = step.fuite;
       const fuite = f && laFuite(s, f.moverId, f.foeId);
-      const brise = fuite && sansReactionAuxEtats(() => poserLeBrise(structuredClone(fuite.mover), f.broken, cat));
-      return brise ? entreesDesFaits(s, [brise]) : [];
+      if (!fuite) return [];
+      const brise = sansReactionAuxEtats(() => poserLeBrise(structuredClone(fuite.mover), f.broken, cat));
+      return [ligneDeTexte(tr('cs.fuiteReprise', { name: nomDe(fuite.mover), foe: nomDe(fuite.foe) })), ...(brise ? entreesDesFaits(s, [brise]) : [])];
     },
   } satisfies PartDeTable<'annonces', readonly ['mouvementDeFuite']>,
   tablesTirables: {},
