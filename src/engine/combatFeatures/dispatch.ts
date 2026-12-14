@@ -439,6 +439,11 @@ export function hasSurgery(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return featuresOf(c, cat).some(({ def }) => def.surgery);
 }
 
+/** CRB 021 l.680 */
+export function soinAuxUnites(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.soinAuxUnites);
+}
+
 /** Commandant d'équipe (AA 13 l.29-35) : le combattant porte le Talent qui l'autorise à diriger une
  *  équipe d'artillerie (Arme d'équipe) à portée de voix. Lu par l'affordance + la substitution de score. */
 export function hasCommandTeam(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {

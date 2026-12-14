@@ -164,6 +164,7 @@ import {
   jeterLAttaque,
   tueDOffice,
   armeADesarmer,
+  armeDeLaParadeOuDeLaMain,
   type SuiteDuMode,
   rangeBandId,
   paireTenue,
@@ -8211,7 +8212,7 @@ function departagerLElan(get: Get, meneur: Combatant, adversaire: Combatant, jet
  */
 function jouerLeDesarmement(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup, suivant: QueueDuCoup): boolean {
   const cat = get().catalogue;
-  const arme = armeADesarmer(target, q.res.parryWeapon, objetDuNarratif(get().campaignNarratif, cat), cat);
+  const arme = armeDeLaParadeOuDeLaMain(target, q.res.parryWeapon, objetDuNarratif(get().campaignNarratif, cat));
   if (!arme) return false;
   if (spendableAdvantage(get().battle, attacker) > 0) {
     if (!tenuParUnHumain(get(), attacker.id)) {
@@ -11032,7 +11033,7 @@ function frappeDuFrenetique(get: Get, frenetique: Combatant, cible: Combatant, i
  *  parerait ; jamais repousser. Tout mode armé renonce aux Dégâts de la touche. CRB 021 l.63 ; CRB 021 l.195 ;
  *  CRB 021 l.592 ; LDB 62 l.272-274 */
 const MODES_DE_TOUCHE_VOULUS: readonly { mode: ModeDeTouche; voulu: (cible: Combatant, s: ReturnType<Get>) => boolean }[] = [
-  { mode: 'desarmement', voulu: (cible, s) => !!armeADesarmer(cible, undefined, objetDuNarratif(s.campaignNarratif, s.catalogue), s.catalogue) },
+  { mode: 'desarmement', voulu: (cible, s) => !!armeDeLaParadeOuDeLaMain(cible, undefined, objetDuNarratif(s.campaignNarratif, s.catalogue)) },
   { mode: 'battement', voulu: (cible, s) => bestDefenseMode(cible, s.catalogue) === 'parade' },
 ];
 
@@ -11361,7 +11362,7 @@ export const TABLES = {
       const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Désarmer');
       const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Désarmer');
       const elan = departagerLElan(get, mover, foe, step.result).map((e) => e.entree);
-      const arme = step.result.success ? armeADesarmer(foe, undefined, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue) : undefined;
+      const arme = step.result.success ? armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue) : undefined;
       const marge = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition du Désarmer').netSL;
       const issue = arme ? jouerLeDesarmer(get, set, mover, foe, arme, marge) : { applique: [] };
       return { applique: [...elan, ...issue.applique, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)], ...(issue.insert ? { insert: issue.insert } : {}) };

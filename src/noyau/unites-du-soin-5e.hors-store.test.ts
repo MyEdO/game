@@ -1,5 +1,6 @@
 /** CRB 021 l.5+680, CRB 038 l.17+23+142+192 ; LDB 10 l.184. */
 import { expect, it } from 'vitest';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasSurgerySkill } from '../engine/healing';
@@ -9,12 +10,14 @@ import { drDuSoin, unitesOffertes } from './drDuSoin';
 import { jetsEnVue } from './jetsEnVue';
 import { fenetreDuDRDuSoin } from './soin';
 
-function infirmerie(catalogue = catalogueDuJeu5e(), avecTalent = true) {
+const TALENT_AUX_UNITES = 'soin-aux-unites-de-la-fixture';
+
+function infirmerie(catalogue = catalogueDuJeu5e(), talentId: string | null = 'chirurgie') {
   const banc = ouvrirLeBanc({ catalogue, desFixes: true, cadence: 'manuel' });
   const doc = combattantDeTest({
     kind: 'heros', id: 'doc', characteristics: { intelligence: 40 },
     skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }],
-    talents: avecTalent ? [{ talentId: 'chirurgie', times: 1 }] : [],
+    talents: talentId ? [{ talentId, times: 1 }] : [],
     items: [{ uid: 'b', label: 'Bandage de test', trappingId: 'bandages', kind: 'misc', enc: 0, equipped: false, qualities: [] }],
   });
   const patient = combattantDeTest({ kind: 'heros', id: 'patient', wounds: blessuresDeBase(24, 2) });
@@ -57,7 +60,7 @@ it.each([39, 30])('le choix au dé %i est réversible, persiste et remplace les 
 });
 
 it('la quatrième édition, un soigneur sans le Talent et un échec ferment le choix', () => {
-  for (const [cat, talent, de] of [[catalogueDuBanc(), true, 39], [catalogueDuJeu5e(), false, 39], [catalogueDuJeu5e(), true, 98]] as const) {
+  for (const [cat, talent, de] of [[catalogueDuBanc(), 'chirurgie', 39], [catalogueDuJeu5e(), null, 39], [catalogueDuJeu5e(), 'chirurgie', 98]] as const) {
     const { get } = infirmerie(cat, talent);
     get().jetImposerLeResultat('soins', de);
     expect(get().pendingHeal?.roll).toBe(de);
@@ -65,6 +68,17 @@ it('la quatrième édition, un soigneur sans le Talent et un échec ferment le c
     get().jetRegler('soins', 'unites', true);
     expect(get().pendingHeal?.unitesDuJet).toBeUndefined();
   }
+});
+
+/** Le champ décide, pas le cœur : au cœur 4e, un Talent de fixture qui déclare `soinAuxUnites` ouvre le choix. */
+it('au cœur 4e, le Talent qui déclare les unités du dé au soin ouvre le choix', () => {
+  const cat = catalogueAvec({ 'talents.json': [{
+    id: TALENT_AUX_UNITES, type: 'talents', label: 'Soin aux unités de la fixture', desc: 'Texte.', source: sourceDuCoeur('4e'), max: 1, test: null,
+    combat: { soinAuxUnites: true },
+  }] }, catalogueDuBanc().composition);
+  const { get } = infirmerie(cat, TALENT_AUX_UNITES);
+  get().jetImposerLeResultat('soins', 39);
+  expect(unitesOffertes(get(), get().pendingHeal)).toBe(9);
 });
 
 it('le choix est réservé à Guérison hors combat et au dé effectivement retenu', () => {

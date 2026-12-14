@@ -82,6 +82,7 @@
       "page": 155,
       "note": "LDB 12 « Soutien » / « Limites du Soutien »"
     },
+    "augmentationExigee": "toujours",
     "variants": [
       {
         "when": {
@@ -106,6 +107,7 @@
           "page": 132,
           "note": "CRB 024 l.144"
         },
+        "augmentationExigee": "competenceAvancee",
         "rangees": [
           {
             "id": "aide",

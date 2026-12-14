@@ -17,7 +17,8 @@ import {
 import { parseRefKey, refKey } from './careerSlots';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
+import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { QuoiRefuse, RefusNonTentable } from './journal';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
@@ -473,7 +474,7 @@ export function testValueSplit(
 }
 
 /** Les aidants qui peuvent soutenir `leader` sur `sujet`, dans l'ordre de `party`, sans plafond : chaque autre membre
- *  qui peut tenter (`peutTenter`), qui a son Augmentation là où l'édition l'exige, et qu'`eligible` admet (la géométrie,
+ *  qui peut tenter (`peutTenter`), qui a son Augmentation là où `soutien` l'exige (`augmentationExigee`), et qu'`eligible` admet (la géométrie,
  *  côté état). LDB 12 l.195-196 ; CRB 024 l.146 */
 export function aidantsEligibles(
   party: readonly Combatant[],
@@ -483,8 +484,8 @@ export function aidantsEligibles(
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant[] {
   const ref = sujet.skill;
-  // LDB 12 l.195 ; CRB 024 l.146
-  const advanceRequis = !!ref && (coeurDeLaPartie(cat) === '4e' || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
+  const advanceRequis = !!ref && (garanti(entreeDe('regles', 'soutien', cat)?.augmentationExigee, 'soutien', 'Augmentation exigée du Soutien') === 'toujours'
+    || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
   return party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
     && (ref && advanceRequis ? hasSkillAdvance(c, ref) : true)
     && (eligible ? eligible(c) : true));

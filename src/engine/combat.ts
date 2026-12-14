@@ -45,7 +45,7 @@ import { skillBaseValue, testValue, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
-import { coeurDeLaPartie, entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
@@ -1353,21 +1353,24 @@ export function armeDeMainPrincipale(c: Combatant, cat: Catalogue = catalogueDuP
   return tenues.reduce<Weapon | undefined>((m, w) => (m && effectiveWeaponDamage(m, force, cat) >= effectiveWeaponDamage(w, force, cat) ? m : w), undefined) ?? unarmedWeapon(undefined, cat);
 }
 
-/** L'arme tenue que `cible` perd : celle de la parade ou de la main principale au 5e. Le Désarmer du 4e peut aussi
- *  prendre une autre arme tenue si la principale ne convient pas. LDB 10 l.308 ; CRB 021 l.195 ; ADE II 02 l.738 */
-export function armeADesarmer(cible: Combatant, parade: Weapon | undefined, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
-  const objet = (w: Weapon) => estUneVraieArme(w) && w.derivedFromItem == null;
-  const peutTomber = (w: Weapon) => objet(w) && !fixeeALaMain(cible, w, resolveTrapping);
-  if (coeurDeLaPartie(cat) === '5e') {
-    // La main désigne l'objet, même Défensif ou à distance. Les armes de profil peuvent ne pas préciser la main.
-    const tenues = cible.weapons.filter((w) => w.mountSide === undefined && objet(w));
-    const arme = parade ?? tenues.find((w) => w.hand === 'main') ?? tenues.find((w) => w.hand === undefined);
-    return arme && arme.mountSide === undefined && peutTomber(arme) ? arme : undefined;
-  }
-  const arme = parade ?? armeDeMainPrincipale(cible, cat);
-  if (peutTomber(arme)) return arme;
-  if (parade) return undefined;
-  return cible.weapons.find((w) => w.mountSide === undefined && peutTomber(w));
+const objetTenu = (w: Weapon): boolean => estUneVraieArme(w) && w.derivedFromItem == null;
+
+/** ADE II 02 l.738 */
+const peutTomber = (cible: Combatant, w: Weapon, resolveTrapping: TrappingResolver): boolean => objetTenu(w) && !fixeeALaMain(cible, w, resolveTrapping);
+
+/** L'arme tenue que `cible` perd au mode de touche `desarmement` : celle de la parade, sinon celle de la main, même
+ *  Défensive ou à distance ; une arme de profil peut ne pas préciser sa main. CRB 021 l.195 */
+export function armeDeLaParadeOuDeLaMain(cible: Combatant, parade: Weapon | undefined, resolveTrapping: TrappingResolver): Weapon | undefined {
+  const tenues = cible.weapons.filter((w) => w.mountSide === undefined && objetTenu(w));
+  const arme = parade ?? tenues.find((w) => w.hand === 'main') ?? tenues.find((w) => w.hand === undefined);
+  return arme && arme.mountSide === undefined && peutTomber(cible, arme, resolveTrapping) ? arme : undefined;
+}
+
+/** L'arme tenue que `cible` perd à l'action `desarmer` : la principale, sinon une autre arme tenue. LDB 10 l.308 */
+export function armeADesarmer(cible: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+  const arme = armeDeMainPrincipale(cible, cat);
+  if (peutTomber(cible, arme, resolveTrapping)) return arme;
+  return cible.weapons.find((w) => w.mountSide === undefined && peutTomber(cible, w, resolveTrapping));
 }
 
 /** Arme d'une attaque gratuite, construite depuis sa manœuvre : libellé (`def.label`), NOM unique de la

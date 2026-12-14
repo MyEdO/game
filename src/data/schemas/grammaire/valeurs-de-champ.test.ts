@@ -257,6 +257,10 @@ const NOMMES = [
   'requis|pourAvancee',
   // `classeDeCarriere.depuis` : la Classe de l'une des carrières du porteur, passées comprises (AA 12 l.5).
   'toujours',
+  // `regles.momentDeLaRecuperation` : quand se joue le Test de récupération des Blessures (LDB 18 l.296 ; CRB 038 l.13).
+  'apresLeSommeil|finDuJour',
+  // `regles.augmentationExigee` : quand l'aidant d'un Soutien doit posséder une Augmentation (LDB 12 l.195 ; CRB 024 l.146).
+  'toujours|competenceAvancee',
   'intermediaire|complexe|difficile|tresDifficile',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
