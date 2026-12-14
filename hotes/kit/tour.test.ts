@@ -250,6 +250,24 @@ describe('la fenêtre place par place', () => {
     expect(camp.querySelector('.des')).toBeNull();
   });
 
+  it('pose l’autre camp touché à droite, sa localisation sur la silhouette, ses Blessures au sceau, et le Critique au centre', () => {
+    const touche: Entite = { type: 'entite', id: 'autre/kurt', ton: 'alerte', nom: 'Kurt', elements: [
+      { type: 'portrait', id: 'portrait', combattant: 'kurt' }, ligne('atteinte', 'Touché à la tête'), puce('tete', 'Localisation', 'Tête'), puce('blessures', 'Blessures perdues', '2'),
+      ligne('issue/0', 'Blessures', 'alerte'), ligne('issue/1', 'perdues', 'alerte'),
+    ] };
+    const critique: Entite = { type: 'entite', id: 'critique', ton: 'neutre', nom: 'Coup percutant', elements: [ligne('effet', 'Vous obtenez 1 État Sonné.')] };
+    const page = places([mira([ligne('critique', 'Critique sur Kurt')]), touche, critique]);
+    const droite = page.querySelector('[data-place="fenetre/droite"] .camp.droite.touche')!;
+    expect(droite.querySelector('[data-portrait="kurt"]')).not.toBeNull();
+    expect(droite.querySelector('.sous-titre')?.textContent).toBe('Touché à la tête');
+    expect([...droite.querySelectorAll('.silhouette .zone.touchee')]).toHaveLength(1);
+    expect(droite.querySelector('.sceau.grand')?.textContent).toBe('2');
+    expect([...droite.querySelectorAll('.issue b')].map((e) => e.textContent)).toEqual(['Blessures', 'perdues']);
+    const centre = page.querySelector('[data-place="fenetre/centre"] #critique')!;
+    expect(centre.querySelector('.titre')?.textContent).toBe('Coup percutant');
+    expect(centre.querySelector('p')?.textContent).toBe('Vous obtenez 1 État Sonné.');
+  });
+
   it('laisse à la fenêtre du jet ce que sa table ne place pas', () => {
     const page = places([mira([]), ligne('arme', 'Épée')]);
     expect(page.querySelector('[data-place="fenetre/gauche"] .camp')).toBeNull();

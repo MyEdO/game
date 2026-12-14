@@ -4,7 +4,7 @@ import type { Bouton, Choix, Element, Entite, Jet, Ligne } from '../../src/hote/
 import { fenetreDuBas, rondDeFin } from './ecran';
 import { campDuJet, bouton, dessinerLesElements, elementsDeLaPlace, gesteDuBouton, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
-import { campDuTesteur, LOCALISATIONS, silhouette, type Localisation } from './jet';
+import { camp, campDuTesteur, LOCALISATIONS, silhouette, type Localisation } from './jet';
 import { cadre, caseObjet, esc, type DessinDIcone } from './kit';
 import { d10, rangDePas, sceau } from './marques';
 import { mesureDesBlessures } from './fiche';
@@ -77,8 +77,8 @@ export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): strin
 }
 
 /** La fenêtre qui interrompt le tour, et les offres du tour pendant la décision ; puis la fenêtre place par place
- *  (`PLACES`, `fenetre/<place>`) : à gauche le héros ou son jet, au centre la consigne, au large la table qu'un jet
- *  impose, chacun par son id. */
+ *  (`PLACES`, `fenetre/<place>`) : à gauche le héros ou son jet, à droite l'autre camp, au centre la consigne ou le
+ *  Critique, au large la table qu'un jet impose, chacun par son id. */
 export const FENETRE_DE_COMBAT = {
   titre: { zone: 'fenetre.titre', icone: '' },
   cadres: [
@@ -87,7 +87,8 @@ export const FENETRE_DE_COMBAT = {
     {
       role: 'fenetre', ruban: '', places: {
         gauche: { zone: 'fenetre.corps', ids: ['heros/', 'jet'], rang: 0 },
-        centre: { zone: 'fenetre.corps', ids: ['consigne'] },
+        droite: { zone: 'fenetre.corps', ids: ['autre/'], rang: 0 },
+        centre: { zone: 'fenetre.corps', ids: ['consigne', 'critique'] },
         large: { zone: 'fenetre.corps', ids: ['table'] },
       },
     },
@@ -130,6 +131,27 @@ function heros(e: Entite, d: DessinsDeLHote): string {
   return `<div class="camp${e.ton === 'alerte' ? ' touche lanceur' : ''}">${visage?.type === 'portrait' ? d.portrait(visage.combattant) : ''}<div>${nom({ texte: esc(e.nom) + marques })}${sousTitre({ texte: sous })}${rangee}</div></div>`;
 }
 
+/** L'autre camp, en miroir (`camp`), dans l'ordre de ses éléments : son portrait, son nom, sa première ligne dessous ;
+ *  puis la silhouette de la puce dont l'id est une localisation (`LOCALISATIONS`), le sceau de chaque autre puce, les
+ *  lignes suivantes en issue. Atteint (`alerte`), il se lit touché. */
+function autre(e: Entite, d: DessinsDeLHote): string {
+  const visage = e.elements.find((x) => x.type === 'portrait');
+  const lignes = e.elements.filter((x) => x.type === 'ligne');
+  const marques = e.elements.map((x) => {
+    if (x.type !== 'puce') return '';
+    const partie = LOCALISATIONS.find((p) => p === x.id);
+    return partie ? silhouette(50, { [partie]: 'touchee' }) : sceau(esc(x.valeur ?? ''), 'grand');
+  }).join('');
+  return camp({
+    cote: 'droite', classe: e.ton === 'alerte' ? 'touche' : '', portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant) : '',
+    nom: esc(e.nom), ligne: esc(lignes[0]?.texte ?? ''), rangee: `<div class="des">${marques}${issueDeLaRangee(lignes.slice(1))}</div>`,
+  });
+}
+
+/** Le Critique : son nom en titre, ses lignes, son effet, dessous. */
+const critique = (e: Entite): string =>
+  `<div id="critique">${titreDuPanneau({ texte: esc(e.nom) })}<p data-texte="texte du critique">${e.elements.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : [])).join(' ')}</p></div>`;
+
 /** La table qu'un jet impose : son nom en titre ; le jet qui la tire, son sceau (vide avant le dé), son libellé et les
  *  lignes qui le suivent, l'une sous l'autre ; sa dernière ligne, le texte, qui défile. */
 function table(e: Entite): string {
@@ -144,10 +166,12 @@ function table(e: Entite): string {
 }
 
 /** La pièce de chaque place de la fenêtre, selon la forme de chaque élément : à gauche le testeur d'un jet à seuil ou le
- *  héros, au centre une ligne en consigne, au large la table ; un autre élément comme ailleurs (`dessinerLesElements`). */
+ *  héros, à droite l'autre camp, au centre une ligne en consigne ou le Critique, au large la table ; un autre élément
+ *  comme ailleurs (`dessinerLesElements`). */
 const PIECES_DE_LA_FENETRE: Record<keyof typeof FENETRE_DE_COMBAT.cadres[2]['places'], (e: Element, d: DessinsDeLHote) => string> = {
   gauche: (e, d) => (e.type === 'jet' && e.cible !== null ? testeur(e, d) : e.type === 'entite' ? heros(e, d) : dessinerLesElements([e], d)),
-  centre: (e, d) => (e.type === 'ligne' ? glose({ texte: esc(e.texte), variante: 'consigne', cle: 'consigne' }) : dessinerLesElements([e], d)),
+  droite: (e, d) => (e.type === 'entite' ? autre(e, d) : dessinerLesElements([e], d)),
+  centre: (e, d) => (e.type === 'ligne' ? glose({ texte: esc(e.texte), variante: 'consigne', cle: 'consigne' }) : e.type === 'entite' ? critique(e) : dessinerLesElements([e], d)),
   large: (e, d) => (e.type === 'entite' ? table(e) : dessinerLesElements([e], d)),
 };
 

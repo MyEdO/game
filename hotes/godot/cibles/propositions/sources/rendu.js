@@ -130,7 +130,6 @@
   const MISES = {
     reserve: (m) => `${pluriel(m.valeur, 'Point')} ${Kit.de(echapper(m.reserve))}`,
     test: (m) => `${echapper(m.test)} ≤ ${m.seuil}`,
-    critiqueSur: (m) => `Critique sur ${echapper(qui(m.critiqueSur).nom)}`,
     arme: (m) => echapper(m.arme),
     engagement: ({ engagement: g }) => `Engagée${Kit.separateur()}Avantage ${g.avantage}${Kit.separateur()}${echapper(qui(g.contre).nom)} ${g.adverse}`,
     menace: (m) => echapper(m.menace),
@@ -148,14 +147,12 @@
   const expose = (e) => `<div class="camp expose">${portraitDe(e.qui)}<div>${Kit.nom({ texte: echapper(qui(e.qui).nom) })}${Kit.sousTitre({ texte: echapper(e.exposition) })}
     <div class="points">${Kit.ligne({ libelle: 'Points de Corruption', valeur: `${e.corruption.points} / ${e.corruption.seuil}`, variante: 'mesure', format: 'nombre', dessous: Kit.rangDePas({ pleins: e.corruption.points, total: e.corruption.seuil, taille: 'petit', teinte: 'cire' }) })}</div></div></div>`;
   const HEROS = { testeur: (h) => testeur(h), heros: sansDe, expose };
-  /* à droite : l'autre camp, ce que le jet vise, ce qu'un Critique touche */
+  /* à droite : l'autre camp, ce que le jet vise */
   const AUTRES = {
     testeur: (a) => testeur(a, 'droite'),
     /* ce que le jet vise, sans dé : sa vie sous son rôle */
     vise: (v, cote = 'droite') => Kit.camp({ cote, classe: 'visee', portrait: portraitDe(v.qui), nom: echapper(qui(v.qui).nom), ligne: echapper(v.comme),
       rangee: `<div class="pv">${Kit.jauge(qui(v.qui).blessures / qui(v.qui).max, { taille: 'forte' })}<b class="rubrique">${qui(v.qui).blessures} / ${qui(v.qui).max}</b></div>` }),
-    touche: (t, cote = 'droite') => Kit.camp({ cote, classe: 'touche', portrait: portraitDe(t.qui), nom: echapper(qui(t.qui).nom), ligne: echapper(t.atteinte),
-      rangee: `<div class="des">${Kit.silhouette(50, { [t.zone]: 'touchee' })}${Kit.sceau(t.blessures, 'grand')}<div class="issue"><b>Blessures</b><b>perdues</b></div></div>` }),
     rangees: (r) => `<div class="rangees">${Kit.rubrique({ texte: 'Chacun lance son jet, les DR s’additionnent' })}${r.rangees.map((x) => Kit.ligneDeListe({ marque: portraitDuBuste(qui(x.qui).buste, { taille: 'menu' }), nom: Kit.nom({ texte: echapper(qui(x.qui).nom), taille: 'petit' }), cle: `rangée ${echapper(qui(x.qui).nom)}`, precision: `${echapper(x.poste)}${Kit.separateur()}${echapper(x.competence)}`, fin: `<span class="seuil">≤ ${x.seuil}</span>` })).join('')}</div>`,
     interlocuteur: (i, cote = 'droite') => Kit.camp({ cote, classe: 'parle', portrait: portraitDe(i.qui), nom: echapper(qui(i.qui).nom), ligne: echapper(i.comme), rangee: `<p data-texte="réplique">${echapper(i.dit)}</p>` }),
   };
@@ -248,7 +245,6 @@
       return { ...(annonce ? { gauche: annonce } : {}), ...lieu, droite: undefined };
     },
     consigne: (c) => Kit.glose({ texte: echapper(c.consigne), variante: 'consigne', cle: 'consigne' }),
-    critique: (c) => `<div id="critique">${Kit.titre({ texte: echapper(c.nom) })}<p data-texte="texte du critique">${echapper(c.effet)}</p></div>`,
     surincantation: (c) => {
       const axe = (a) => ('sansObjet' in a ? `<div class="axe ferme"><span class="rubrique">${echapper(a.nom)}</span><em>sans objet</em></div>`
         : `<div class="axe"><span class="rubrique">${echapper(a.nom)}</span>${Kit.rangDePas({ pleins: a.alloues, total: a.sur, taille: 'petit' })}<b>${'cibles' in a.effet ? pluriel(a.effet.cibles, 'cible') : `×${a.effet.facteur}`}</b>${Kit.moinsPlus('', { ...REGLAGE, moins: a.alloues > 0, plus: a.alloues < a.sur })}</div>`);

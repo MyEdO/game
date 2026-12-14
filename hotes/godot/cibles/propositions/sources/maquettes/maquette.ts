@@ -114,7 +114,6 @@ export interface HerosSansDe {
   mise:
     | { reserve: string; valeur: number }
     | { test: string; seuil: number }
-    | { critiqueSur: string }
     | { arme: string }
     | { engagement: { avantage: number; contre: string; adverse: number } }
     | { menace: string }
@@ -157,15 +156,6 @@ export interface Vise {
 }
 
 export type Zone = 'tete' | 'corps' | 'brasD' | 'brasG' | 'jambeD' | 'jambeG';
-
-/** Celui qu'un Critique touche : le combattant, la zone et ce qu'elle dit, les Blessures perdues. */
-export interface Touche {
-  role: 'touche';
-  qui: string;
-  zone: Zone;
-  atteinte: string;
-  blessures: number;
-}
 
 /** Une ligne du détail d'une carte : des mots, un Test et son seuil (contre un autre), un Niveau d'incantation, les DR
  *  d'un Test étendu, la distance d'un combattant et la portée, un prix, une mesure sur son maximum. */
@@ -284,8 +274,6 @@ export type Centre =
   | { role: 'choix'; annonce?: { round: number; sous: string } | { sort: string; lanceur: string; cible: string }; groupes: GroupeDeCartes[] }
   /** La consigne d'un geste à poser sur le champ. */
   | { role: 'consigne'; consigne: string }
-  /** L'effet d'un Coup Critique. */
-  | { role: 'critique'; nom: string; effet: string }
   /** La Surincantation d'un Sort tombé : les cibles supplémentaires choisies, les pas alloués, chaque axe, les cibles. */
   | { role: 'surincantation'; ni: number; sort: string; supplementaires: { choisies: number; sur: number }; pas: { alloues: number; sur: number }; axes: AxeDeSurincantation[]; cibles: { qui: string; comme: string }[] }
   /** Un Test étendu avant le dé : le Niveau d'incantation à atteindre, le Sort, le cumul de ses DR, la phrase ; ce qu'il
@@ -368,7 +356,7 @@ export interface Reserve {
 export interface Fenetre {
   titre: string;
   heros?: Testeur | HerosSansDe | Expose;
-  autre?: Testeur | Vise | Touche | Rangees | Interlocuteur;
+  autre?: Testeur | Vise | Rangees | Interlocuteur;
   centre: Centre;
   gestes: Geste[];
   reserves: Reserve[];
