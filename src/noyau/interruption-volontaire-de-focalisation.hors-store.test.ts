@@ -2,6 +2,7 @@
  * Interruption volontaire de la Focalisation et évacuation de l'énergie, sous `magie-vdm-incantation` : VDM 02 l.131,
  * l.139, l.141, l.153 ; hors option, LDB 46 l.128-146.
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn, buildAiInput, castSpell } from './combatFlow';
@@ -264,7 +265,7 @@ describe('Évacuer l’énergie (VDM 02 l.141)', () => {
     const { H, E } = auCombat();
     vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
     setGrapple(vivant(H.id), vivant(E.id));
-    vivant(H.id).conditions.push({ id: 'empetre', value: 1, sourceId: E.id });
+    projeterLesEtats(vivant(H.id), [...vivant(H.id).conditions, { id: 'empetre', value: 1, sourceId: E.id }]);
     expect(mountMovement(g().battle!, vivant(H.id), 2)).toBe(0);
     expect(offreDEvacuer(H.id)?.gate.ok).toBe(true);
   });

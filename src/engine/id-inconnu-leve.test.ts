@@ -20,10 +20,8 @@ import {
 } from './policy';
 import { coeurDeLaPartie, regleOffertePour } from '../data/schemas/catalogue/catalogue';
 import {
-  addCondition,
-  addTimedCondition,
-  addClockCondition,
-  removeCondition,
+  poserLEtat,
+  retirerLEtat,
   hasCondition,
   stacks,
   derivedStacks,
@@ -32,7 +30,6 @@ import {
   etatNonCumulable,
   soinDeDetermination,
   etatsPortesInconnus,
-  poserEtatAAuteur,
   conditionGating,
   restrictingConditions,
 } from './conditions';
@@ -89,10 +86,12 @@ describe('conditions — un id d’État hors du registre lève', () => {
   const connu = conditionIds()[0];
 
   it.each([
-    ['addCondition', (c: Combatant) => addCondition(c, INCONNU)],
-    ['addTimedCondition', (c: Combatant) => addTimedCondition(c, INCONNU, 1, 2)],
-    ['addClockCondition', (c: Combatant) => addClockCondition(c, INCONNU, 1, 60)],
-    ['removeCondition', (c: Combatant) => removeCondition(c, INCONNU, 1, [])],
+    ['poserLEtat', (c: Combatant) => poserLEtat(c, INCONNU, 1, catalogueDuProcessus())],
+    ['poserLEtat en Rounds', (c: Combatant) => poserLEtat(c, INCONNU, 1, catalogueDuProcessus(), { duree: { roundsLeft: 2 } })],
+    ['poserLEtat à l’horloge', (c: Combatant) => poserLEtat(c, INCONNU, 1, catalogueDuProcessus(), { duree: { depuis: 0, minutes: 60 } })],
+    ['poserLEtat jusqu’à la fin de la rencontre', (c: Combatant) => poserLEtat(c, INCONNU, 1, catalogueDuProcessus(), { duree: { finDeRencontre: true } })],
+    ['retirerLEtat', (c: Combatant) => retirerLEtat(c, INCONNU, 1, catalogueDuProcessus())],
+    ['retirerLEtat tous', (c: Combatant) => retirerLEtat(c, INCONNU, 'tous', catalogueDuProcessus())],
     ['hasCondition', (c: Combatant) => hasCondition(c, INCONNU)],
     ['stacks', (c: Combatant) => stacks(c, INCONNU)],
     ['derivedStacks', (c: Combatant) => derivedStacks(c, INCONNU)],
@@ -105,10 +104,10 @@ describe('conditions — un id d’État hors du registre lève', () => {
 
   it('un id du registre se pose, se lit et se retire', () => {
     const c = porteur();
-    poserEtatAAuteur(c, connu, 1, null);
+    poserLEtat(c, connu, 1, catalogueDuProcessus(), { auteur: null });
     expect(hasCondition(c, connu)).toBe(true);
     expect(stacks(c, connu)).toBe(1);
-    removeCondition(c, connu, 1, []);
+    retirerLEtat(c, connu, 1, catalogueDuProcessus());
     expect(hasCondition(c, connu)).toBe(false);
   });
 

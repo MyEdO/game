@@ -13,6 +13,7 @@
  *  5. la file de fin de combat est SCINDÉE par pilote : rangées manuelles influençables, témoins
  *     résolus d'office DANS LEUR PROPRE bande (jamais `interactive:false` dans la bande jouée).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -29,7 +30,7 @@ import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { checkBattleOver } from './combatFlow';
 import { applyEffects } from './combatEffects';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
 import type { CascadeStep, CascadeStepMeta } from './pendings';
@@ -345,7 +346,7 @@ describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
   it('fin de combat : le témoin HORS D’ACTION voit sa conséquence appliquée d’office, le manuel garde son jet', () => {
     const manuel = h('manuel', { hunger: { days: 2, tests: 0, failures: 0 } });
     const temoin = h('temoin', { hunger: { days: 2, tests: 0, failures: 0 } });
-    poserEtatAAuteur(temoin, 'inconscient', 1, null); // hors d'action → jamais un jet à influencer
+    poserLEtat(temoin, 'inconscient', 1, catalogueDuProcessus(), { auteur: null }); // hors d'action → jamais un jet à influencer
     const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bandit', characteristics: { endurance: 30 } as never,
       wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [], movement: 4, advantage: elanFixe(0)});
     const queue = nightBands([

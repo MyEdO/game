@@ -16,7 +16,7 @@ import { heroDuDuel, ouvrirLeDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { resolveMelee } from '../engine/combat';
 import { applyOps, type GameOp } from '../engine/ops';
-import { COND, hasCondition, poserEtatAAuteur, removeCondition, sortirDeLaRencontre, sourceDeLEtat } from '../engine/conditions';
+import { COND, hasCondition, sortirDeLaRencontre, sourceDeLEtat, poserLEtat, retirerLEtat, projeterLesEtats } from '../engine/conditions';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { resolveWeaponArea } from './combatArea';
 import { zonesRoundTick } from './monde/zones';
@@ -150,7 +150,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     const { H, E } = duel('ennemi');
     E.important = true;
     E.wounds.current = 1;
-    poserEtatAAuteur(E, COND.hemorragique, 1, null, {}, undefined, cat());
+    poserLEtat(E, COND.hemorragique, 1, cat(), { auteur: null });
     const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
     resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, location: 'corps', distanceTiles: 0 }, () => () => [], battleRng());
     expectHorsDeCombatPar(E, H);
@@ -177,7 +177,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     const { H, E, T } = duel('heros');
     T.important = true;
     T.wounds.current = 1;
-    poserEtatAAuteur(T, COND.hemorragique, 1, null, {}, undefined, cat());
+    poserLEtat(T, COND.hemorragique, 1, cat(), { auteur: null });
     H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: T.id }] as never;
     imposerLesD100(23, 95, 99, 99, 99);
     frappe(E, H);
@@ -284,7 +284,7 @@ describe('#5347 — une bascule, une émission', () => {
     const inconscient: GameOp[] = [{ op: 'condition', id: { id: 'inconscient' } } as GameOp];
     sortDe(H, E, inconscient);
     checkBattleOver(g, banc.setState);
-    removeCondition(vivant(E), COND.inconscient, 1, [], cat());
+    retirerLEtat(vivant(E), COND.inconscient, 1, cat());
     checkBattleOver(g, banc.setState);
     sortDe(H, vivant(E), inconscient);
     checkBattleOver(g, banc.setState);
@@ -297,7 +297,7 @@ describe('#5347 — une bascule, une émission', () => {
     H.fate = 2;
     H.important = true;
     H.wounds.current = 1;
-    poserEtatAAuteur(H, COND.hemorragique, 1, null, {}, undefined, cat());
+    poserLEtat(H, COND.hemorragique, 1, cat(), { auteur: null });
     imposerLesD100(11, 99, 54, 100, 99, 99, 99);
     const arme = E.weapons[0];
     applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng(), {}, cat()));
@@ -316,7 +316,7 @@ describe('#5347 — un combattant qui entre déjà hors de combat', () => {
   it('le héros Inconscient à l’entrée ne déclenche aucun `onSlain`', () => {
     const H2 = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H2', seed: 2 }, cat());
     H2.traits = [...(H2.traits ?? []), { id: TEMOIN.id }];
-    H2.conditions = [{ id: 'inconscient', value: 1 }];
+    projeterLesEtats(H2, [{ id: 'inconscient', value: 1 }]);
     const { E } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), H2] }, 'enc-mutants');
     E.dead = false;
     checkBattleOver(g, banc.setState);

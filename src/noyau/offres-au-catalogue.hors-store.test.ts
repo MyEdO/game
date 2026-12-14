@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
@@ -98,7 +98,7 @@ it('offre les soins des Blessures selon que la Guérison est de base dans la par
 
 it('offre les soins de l’Hémorragie selon le verrou de l’État dans la partie', () => {
   const actif = combattantDeTest({ id: 'actif', kind: 'heros', skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 1 }] });
-  poserEtatAAuteur(actif, 'hemorragique', 1, null, undefined, undefined, A);
+  poserLEtat(actif, 'hemorragique', 1, A, { auteur: null });
   expect(etats(actif).map((s) => offres(s, actif, 'soins').length)).toEqual([1, 0, 1]);
 });
 

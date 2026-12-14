@@ -19,7 +19,7 @@ import { bus, EVT } from './bus';
 import { effetsDeLAppel } from './effetsDeLAppel';
 import type { Evenement } from './partie';
 import { sauverLeBanc, chargerSurLeBanc } from './persistance/save.testkit';
-import { poserEtatAAuteur, sortirDeLaRencontre } from '../engine/conditions';
+import { sortirDeLaRencontre, poserLEtat } from '../engine/conditions';
 import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import type { Applique } from '../engine/faits';
 import { finalizeBattle } from './combatFlow';
@@ -160,7 +160,7 @@ describe('le combat manœuvre le navire posé et son bord le suit (#6523)', () =
     const { heros, coque } = auCombat({ x: 8, y: 1 });
     const journal: Applique = [];
     sortirDeLaRencontre(coque('n'), 'prise', null, journal, CAT);
-    poserEtatAAuteur(coque('m'), ETATS_HORS_DE_COMBAT.vehicule, 1, null, {}, undefined, CAT);
+    poserLEtat(coque('m'), ETATS_HORS_DE_COMBAT.vehicule, 1, CAT, { auteur: null });
     finalizeBattle(banc.getState, banc.setState);
     const { scene } = banc.getState();
     expect(scene!.entities.map((e) => e.id)).toContain('n');

@@ -7,7 +7,7 @@ import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { finalizeBattle } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
-import { COND, poserLEtat } from '../engine/conditions';
+import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { faitsDe, type FaitApplique } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -23,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const heros = (): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-  h.conditions = [];
+  projeterLesEtats(h, []);
   return h;
 };
 /** Les faits d'État de `id` parmi `faits`. */

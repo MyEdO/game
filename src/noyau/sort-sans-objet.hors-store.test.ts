@@ -3,11 +3,12 @@
  * sur une réussite, la cible dont l'effet certain n'a rien à changer reçoit la raison typée de `opSansObjet` au
  * journal (entrée `sansObjet`), que l'application des ops tait. Une cible sur laquelle l'effet porte n'en reçoit aucune.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { addCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 
@@ -47,7 +48,7 @@ describe('Sort réussi sans objet sur sa cible', () => {
   });
 
   it('cible Exténuée : l’État part, aucune raison sans objet n’est dite', () => {
-    const { banc, pretre, cible } = auTemple((h) => addCondition(h, 'extenue', 1));
+    const { banc, pretre, cible } = auTemple((h) => poserLEtat(h, 'extenue', 1, catalogueDuProcessus()));
     const lignes = benir(banc, pretre.id, cible.id);
     expect(lignes.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
     expect(banc.getState().party.find((c) => c.id === cible.id)!.conditions.some((c) => c.id === 'extenue')).toBe(false);

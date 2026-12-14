@@ -1,9 +1,10 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
 import { fireTriggers, freeAttackSourcesOf, effectSourcesOf } from './triggeredEffects';
 import { flowHasFreeAttack } from '../engine/flowCore';
-import { addCondition, hasCondition, stacks, COND, poserEtatAAuteur } from '../engine/conditions';
+import { hasCondition, stacks, COND, poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { type RNG } from '../engine/dice';
 import { deSelonLaPlage, desDuTest } from '../engine/dice.testkit';
@@ -37,7 +38,7 @@ const noRecover = (d10 = 1) => deSelonLaPlage((_min, max) => (max <= 10 ? d10 : 
 describe('Dispatcher unique — Traits ET États réagissent au même Trigger, sans chemin par-kind', () => {
   it('TRAIT Bestial (LDB 85) : En Flammes en fin de Round → gagne Brisé (effet de DONNÉE, plus de hook)', () => {
     const c = mk({ traits: [{ id: 'bestial' }] as never });
-    poserEtatAAuteur(c, COND.enFlammes, 1, null);
+    poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null });
     fire(c, noRecover());
     expect(hasCondition(c, COND.brise)).toBe(true);
   });
@@ -50,15 +51,15 @@ describe('Dispatcher unique — Traits ET États réagissent au même Trigger, s
 
   it('Bestial déjà Brisé → ne re-stacke pas (LDB 85 : un seul Brisé de peur du feu)', () => {
     const c = mk({ traits: [{ id: 'bestial' }] as never });
-    poserEtatAAuteur(c, COND.enFlammes, 1, null);
-    addCondition(c, COND.brise); // déjà Brisé d'une autre source
+    poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null });
+    poserLEtat(c, COND.brise, 1, catalogueDuProcessus()); // déjà Brisé d'une autre source
     fire(c, noRecover()); // récupération du Brisé neutralisée → on n'observe QUE le non-restack de Bestial
     expect(stacks(c, COND.brise)).toBe(1); // la Condition `brise == 0` empêche le re-stack
   });
 
   it('UN SEUL appel `fireTriggers(onRoundEnd)` joue à la fois l’effet de TRAIT et l’effet d’ÉTAT', () => {
     const c = mk({ traits: [{ id: 'bestial' }] as never }); // BE=4, PAmin=0
-    poserEtatAAuteur(c, COND.enFlammes, 1, null); // déclenche le TRAIT Bestial (→ Brisé) ET l'ÉTAT En Flammes (→ dégâts)
+    poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null }); // déclenche le TRAIT Bestial (→ Brisé) ET l'ÉTAT En Flammes (→ dégâts)
     const before = c.wounds.current;
     fire(c, noRecover(8)); // d10=8 → En Flammes : max(1, 8 − 4 − 0) = 4 PB ; d100=100 → pas de récupération du Brisé
     expect(hasCondition(c, COND.brise)).toBe(true); // effet de TRAIT (donnée)

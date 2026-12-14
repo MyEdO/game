@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -6,7 +7,7 @@ import { scenario } from '../../scenes/test-scenarios/22-dome';
 import { advanceTurn, resolveRoundBoundary } from '../combatFlow';
 import { startCascade } from '../cascade';
 import { revealToStep } from '../revealStep';
-import { COND, poserEtatAAuteur } from '../../engine/conditions';
+import { COND, poserLEtat } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
 import { faitDEtat, opPoseeDe } from '../../engine/journal.testkit';
 import { isImportantEvent } from '../combatLog';
@@ -34,7 +35,7 @@ describe('Ouverture du Round après une révélation d’entretien (#2916)', () 
     banc.getState().fenetreValider('debutDuRound');
     const b = banc.getState().battle!;
     const sorciere = b.combatants.find((c) => c.id === 'sorciere')!;
-    poserEtatAAuteur(sorciere, COND.hemorragique, 1, null); // ligne d'entretien de fin de Round → révélation héros
+    poserLEtat(sorciere, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null }); // ligne d'entretien de fin de Round → révélation héros
     const tireur = b.combatants.find((c) => c.label === 'Tireur gobelin')!;
     tireur.talents = [...(tireur.talents ?? []), { talentId: 'tir-rapide', times: 1 }]; // LDB 11 l.97-103
     for (const c of b.combatants) { c.loseNextAction = c.loseNextMovement = undefined; } // le Tir rapide du Round 1 a été payé à son tour

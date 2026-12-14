@@ -2,6 +2,7 @@
  * Le coup encaissé hors bataille (#3892) : le flux EXISTANT `applyAttackResult`, `battle` nul, l'assaillant passé
  * par valeur (ni en bataille, ni au groupe). `.claude/rules/moteur-et-flux.md:13`.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { heroDuDuel } from './combatDeTest.testkit';
 import { catalogueDeCibleInconsciente, frapper, frapperEnPrevoyant, horsBataille } from './coupHorsBataille.testkit';
@@ -10,7 +11,7 @@ import { catalogueDuBanc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { blesseDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { coupApplique } from '../engine/combat';
-import { addCondition, hasCondition, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
+import { hasCondition, isOutOfAction, poserLEtat } from '../engine/conditions';
 import { t as tr } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
@@ -62,14 +63,14 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
 
   it('perte de Surpris après la première tentative de toucher : LDB 16 l.139', () => {
     const { banc, H, E } = horsBataille(testScene());
-    addCondition(H, 'surpris');
+    poserLEtat(H, 'surpris', 1, catalogueDuProcessus());
     frapper(banc, E, H, [23, 95]);
     expect(hasCondition(H, 'surpris')).toBe(false);
   });
 
   it('mort-auto d’un héros Inconscient, Destin > 0 : `pendingFateSave` posé, rien ne lève : LDB 16 l.113', () => {
     const { banc, H, E } = horsBataille(testScene(), catalogueDeCibleInconsciente('mort-auto'));
-    poserEtatAAuteur(H, 'inconscient', 1, null);
+    poserLEtat(H, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     const res = frapper(banc, E, H, [23]);
     expect(res.autoKill).toBe(true);
     expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, cause: { genre: 'coup', assaillantId: E.id } });
@@ -78,7 +79,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
   it('mort-auto d’un héros Inconscient sans Destin : mort, constatée par le balayage du verbe : LDB 16 l.113 ; #5347', () => {
     const { banc, H, E } = horsBataille(testScene(), catalogueDeCibleInconsciente('mort-auto'));
     H.fate = 0;
-    poserEtatAAuteur(H, 'inconscient', 1, null);
+    poserLEtat(H, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     frapper(banc, E, H, [23]);
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     const h = porteurParId(banc.getState(), H.id)!;

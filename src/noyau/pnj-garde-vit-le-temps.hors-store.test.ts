@@ -25,7 +25,7 @@ import { applyOps } from '../engine/ops';
 import { testValue } from '../engine/skills';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { hasCondition, COND } from '../engine/conditions';
+import { hasCondition, COND, projeterLesEtats } from '../engine/conditions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { modificateurDeDifficulte, type Combatant } from '../engine/types';
@@ -164,7 +164,7 @@ describe('les Rounds écoulés de la sœur gardée', () => {
 
   it('un État à effet de fin de Round s’applique à chaque Round écoulé', () => {
     monte();
-    garder((c) => { c.conditions.push({ id: PLAIE.id, value: 1 } as never); });
+    garder((c) => { projeterLesEtats(c, [...c.conditions, { id: PLAIE.id, value: 1 } as never]); });
     const avant = soeur().wounds.current;
     s().avancerLeTemps(3 * TIME_COST.combatRound);
     expect(soeur().wounds.current).toBe(avant - 3);

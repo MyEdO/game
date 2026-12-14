@@ -1,15 +1,16 @@
 /**
  * LES VERROUS DE LA CONSOLE SONT CEUX DU NOYAU (#3059) : ce que la console grisait par un second verrou, le registre
  * (`actionGate`, lu par l'hôte texte et par la console) le refuse lui-même. Sans store : la partie lance un scénario,
- * et l'État se pose par la couture que le jeu appelle (`addCondition`).
+ * et l'État se pose par la couture que le jeu appelle (`poserLEtat`).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   creerPartie, etatInitialDuJeu, activeCombatant, actionGate, offresDeLActif,
   type ActionCtx, type EntreesDeLaPartie, type Intention, type Jeton, type Partie, type ResultatDeLAppel,
 } from './index';
-import { addCondition, poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { ACTION_GATES } from './actionRegistry';
 import { ACTIONS, findConditionById, type ActionDef } from '../data/index';
 import { aRecharger } from '../engine/weaponLoad';
@@ -100,11 +101,11 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'abandon-poste': { brise: false, sonne: false },
 };
 
-/** Les gates de `def` que l'État `etat`, posé par `addCondition`, fait passer d'ouvert à fermé, avec leur raison. */
+/** Les gates de `def` que l'État `etat`, posé par `poserLEtat`, fait passer d'ouvert à fermé, avec leur raison. */
 function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<string, string | undefined> {
   const noms = [def.gate].flat();
   const avant = new Map(noms.map((g) => [g, ACTION_GATES[g]({ ...ctx, def }).ok]));
-  poserEtatAAuteur(ctx.active, etat, 1, null);
+  poserLEtat(ctx.active, etat, 1, catalogueDuProcessus(), { auteur: null });
   try {
     const fermes = new Map<string, string | undefined>();
     for (const g of noms) {
@@ -113,7 +114,7 @@ function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<strin
     }
     return fermes;
   } finally {
-    ctx.active.conditions = ctx.active.conditions.filter((c) => c.id !== etat);
+    projeterLesEtats(ctx.active, ctx.active.conditions.filter((c) => c.id !== etat));
   }
 }
 
@@ -150,7 +151,7 @@ describe('État qui verrouille l’Action (LDB 16 l.52) : la raison du verdict e
     const partie = auTour('pastilles-entite', (c) => c.kind === 'heros');
     try {
       const ctx = contexte(partie);
-      addCondition(ctx.active, 'brise');
+      poserLEtat(ctx.active, 'brise', 1, catalogueDuProcessus());
       partie.envoyer({ type: 'armerLeMode', args: ['soins'] });
       expect(partie.etat().battle!.action, 'le Brisé a armé le Soin').toBeNull();
       expect(partie.etat().refus?.texte).toBe(actionGate('soins', ctx).reason);

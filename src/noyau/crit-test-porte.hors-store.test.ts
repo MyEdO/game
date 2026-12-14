@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -7,7 +8,7 @@ import { applyAttackResult, applyCriticalToTarget, openCombatEndCascade } from '
 import type { AttackResult } from '../engine/combat';
 import { resolveCritique } from '../engine/critical';
 import { testValue } from '../engine/skills';
-import { addCondition, stacks } from '../engine/conditions';
+import { stacks, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { resolveStake } from '../data';
@@ -173,7 +174,7 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     const armee = resolveCritique('ldb', mk('h', 'heros'), 'tete', makeRNG(1), { forcedRoll: 78 })
       .traumas.find((t) => t.critTrigger)!;
     (hero as unknown as { traumas: Trauma[] }).traumas = avecSequelles([], [armee]);
-    hero.conditions.push({ id: 'extenue', value: 1 } as never);
+    projeterLesEtats(hero, [...hero.conditions, { id: 'extenue', value: 1 } as never]);
     combat(hero, mk('e', 'ennemi'));
 
     // Un critique tête SUBSÉQUENT (dé 28 « Frappe à l'oreille » : la rangée n'a pas de nœud propre).
@@ -219,7 +220,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
   it.each(['en combat', 'hors combat'])('Doigt sectionné %s : la perte du côté touché précède l’unique Test de plaie', (milieu) => {
     seedBattleRng(1);
     const hero = mk('h', 'heros');
-    addCondition(hero, 'sonne', 2);
+    poserLEtat(hero, 'sonne', 2, catalogueDuProcessus());
     if (milieu === 'en combat') combat(hero, mk('e', 'ennemi'));
     else banc.setState({ party: [hero], scene: testScene() });
     subirCritique(hero, 'brasG', 83);

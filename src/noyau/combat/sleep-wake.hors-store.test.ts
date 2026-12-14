@@ -2,7 +2,8 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { hitModifiers } from './hitModifiers';
-import { isMagicallyAsleep, wakeSleeper } from '../../engine/conditions';
+import { COND, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { faitsDe, type Applique } from '../../engine/faits';
@@ -67,9 +68,9 @@ describe('wake-sleeper (modifier de touche)', () => {
     expect(res.autoKill).toBe(true); // inchangé (le modifier n'est pas intervenu)
   });
 
-  it('wakeSleeper retire l’Inconscient de sommeil : le réveillé est À Terre et Exténué (LDB 16 l.119)', () => {
+  it('le retrait de l’Inconscient de sommeil laisse le réveillé À Terre et Exténué (LDB 16 l.119)', () => {
     const target = mk();
-    wakeSleeper(target, []);
+    retirerLEtat(target, COND.inconscient, 1, catalogueDuProcessus());
     expect(target.conditions.map((c) => c.id).sort()).toEqual(['a-terre', 'extenue']);
   });
 });

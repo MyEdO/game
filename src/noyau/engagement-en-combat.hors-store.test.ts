@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -7,7 +8,7 @@ import { mountUp } from './mount';
 import { selectedAttackOption } from './combatManeuvers';
 import { refusDAttaque } from './targetingModes';
 import { createHero } from '../engine/character';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { disengageFrom, engage, isEngaged } from '../engine/engagement';
 import { testScene } from '../scenes/test-fixture';
 import type { AttackResult } from '../engine/combat';
@@ -52,7 +53,7 @@ describe('Engagement lu contre le combat (LDB 13 l.169-171, #5029)', () => {
     engage(h, ennemi);
     aSonTour(h);
     expect(mobileDuTour(get(), get().battle!)).toMatchObject({ refus: 'engage' });
-    poserEtatAAuteur(reluDans(get, ennemi), 'inconscient', 1, null);
+    poserLEtat(reluDans(get, ennemi), 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     expect(reluDans(get, h).engagedWith).toEqual([ennemi.id]);
     expect(mobileDuTour(get(), get().battle!)).not.toHaveProperty('refus');
   });
@@ -231,7 +232,7 @@ describe('Frappe Mortelle de Taille : une chaîne par Tour, nouée de touche en 
     ennemi.weapons = [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }];
     heros.forEach((h, i) => {
       h.pos = [{ x: 9, y: 10 }, { x: 12, y: 10 }, { x: 10, y: 9 }][i];
-      h.conditions = [{ id: 'surpris', value: 1 }];
+      projeterLesEtats(h, [{ id: 'surpris', value: 1 }]);
       h.wounds = blessuresDeBase(60, 60, h);
       h.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     });
@@ -287,7 +288,7 @@ describe('Frappe Mortelle de Taille : une chaîne par Tour, nouée de touche en 
     g2.pos = { x: 20, y: 10 };
     [h1, h2, h3, h4].forEach((h, i) => {
       h.pos = [{ x: 9, y: 10 }, { x: 11, y: 10 }, { x: 21, y: 10 }, { x: 19, y: 10 }][i];
-      h.conditions = [{ id: 'surpris', value: 1 }];
+      projeterLesEtats(h, [{ id: 'surpris', value: 1 }]);
       h.wounds = blessuresDeBase(60, 60, h);
       h.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     });

@@ -11,7 +11,7 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { resolveFreeAttacks, runEnemyAI, doAttack, fileDesGratuites } from './combatFlow';
 import { distanceDeContact } from './monde/footprint';
-import { addCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { emitCombatEvent } from './combatEvents';
 import { battleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -159,7 +159,7 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
     H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
     E.movement = 8;
     E.pos = { x: 12, y: 10 };
-    addCondition(E, 'a-terre', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, banc.getState().catalogue);
+    poserLEtat(E, 'a-terre', 1, banc.getState().catalogue);
     const avantage = E.advantage;
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, order: [E.id, H.id], baseOrder: [E.id, H.id], turn: 0, acted: false, movementUsed: 0 } });

@@ -3,7 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
-import { addCondition, combatTestPenalty, cannotDefend, poserEtatAAuteur } from './conditions';
+import { combatTestPenalty, cannotDefend, poserLEtat } from './conditions';
 import { incomingAttackLines } from './ops';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { evaluateTest, resolveOpposed, reverseRoll, cibleDuTest, DIFFICULTY_LADDER } from './tests';
@@ -251,24 +251,24 @@ describe('États en combat (LDB 16)', () => {
   const mkc = (): Combatant => combattantDeTest();
   it('pénalité de combat non-cumul : la pire pénalité d’un seul État', () => {
     const c = mkc();
-    addCondition(c, 'extenue', 3); // -30
-    addCondition(c, 'aveugle'); // -10
+    poserLEtat(c, 'extenue', 3, catalogueDuProcessus()); // -30
+    poserLEtat(c, 'aveugle', 1, catalogueDuProcessus()); // -10
     expect(combatTestPenalty(c)).toBe(-30); // pas -40 (non-cumul)
   });
   it('bonus d’attaquant : À Terre +20 prime sur Aveuglé +10', () => {
     const t = mkc();
-    addCondition(t, 'a-terre');
-    addCondition(t, 'aveugle');
+    poserLEtat(t, 'a-terre', 1, catalogueDuProcessus());
+    poserLEtat(t, 'aveugle', 1, catalogueDuProcessus());
     expect(incomingAttackLines(t, 'melee').reduce((n, l) => n + montantDe(l), 0)).toBe(20);
   });
   it('Surpris empêche de se défendre', () => {
     const t = mkc();
-    addCondition(t, 'surpris');
+    poserLEtat(t, 'surpris', 1, catalogueDuProcessus());
     expect(cannotDefend(t, catalogueDuProcessus())).toBe(true);
   });
   it('Empoisonné : endOfRound n’applique PLUS les dégâts (migrés en données — effects onRoundEnd → wounds {stacks})', () => {
     const c = blessuresSurLeProfil({ name: 'x', conditions: [], characteristics: { endurance: 30 }, skills: [], wounds: blessuresDeBase(10) }) as unknown as Combatant;
-    poserEtatAAuteur(c, 'empoisonne', 2, null);
+    poserLEtat(c, 'empoisonne', 2, catalogueDuProcessus(), { auteur: null });
     endOfRound(c, desDuTest, idsDeTest);
     // Dégâts de poison portés par la donnée (etats.json + fireConditionEffects, cf. state/etat-perround.test) :
     // endOfRound ne les applique pas → PB inchangés ici.
@@ -282,7 +282,7 @@ describe('États en combat (LDB 16)', () => {
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       wounds: blessuresDeBase(20),
     }) as unknown as Combatant;
-    poserEtatAAuteur(c, 'en-flammes', 3, null);
+    poserLEtat(c, 'en-flammes', 3, catalogueDuProcessus(), { auteur: null });
     endOfRound(c, deFixe(4), idsDeTest); // dégâts de feu portés par la donnée (cf. state/etat-perround.test)
     expect(c.wounds.current).toBe(20); // endOfRound seul : aucun dégât de feu
   });
@@ -295,7 +295,7 @@ describe('États en combat (LDB 16)', () => {
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       wounds: blessuresDeBase(10),
     }) as unknown as Combatant;
-    addCondition(c, 'sonne', 2);
+    poserLEtat(c, 'sonne', 2, catalogueDuProcessus());
     endOfRound(c, deFixe(5), idsDeTest); // la Résistance au Sonné est `effects: onRoundEnd test` (etats.json), résolue par le dispatcher
     expect(c.conditions.some((x) => x.id === 'sonne')).toBe(true);   // endOfRound ne retire aucun pion (cf. noyau/combat/round-upkeep-cascade.hors-store.test)
     expect(c.conditions.some((x) => x.id === 'extenue')).toBe(false);

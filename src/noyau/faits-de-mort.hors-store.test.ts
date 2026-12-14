@@ -1,4 +1,5 @@
 /** Le fait de mort (`constaterDeces`), EXACTEMENT un par chemin de combat : LDB 18 l.34 ; LDB 16 l.113 ; LDB 17 l.29. #4574 */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -7,7 +8,7 @@ import { finalizeHeroDeath, instantaneAvantLeCoup } from './combatFlow';
 import { faitsDuJournal } from './combatLog.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
-import { COND, poserEtatAAuteur } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { faitsDe, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { CauseDuDeces, Combatant } from '../engine/types';
@@ -41,7 +42,7 @@ describe('coup létal (`finalizeHeroDeath`, Critique mortel et mort-auto)', () =
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     H.fate = 0;
     H.wounds.current = 0;
-    poserEtatAAuteur(H, COND.inconscient, 1, null);
+    poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     frapper(banc, E, H, [30]);
     expect(faitsDuJournal(banc.getState().battle!.log, 'mort')).toEqual([{ kind: 'mort', fait: mortDe(H, 'coup') }]);
   });

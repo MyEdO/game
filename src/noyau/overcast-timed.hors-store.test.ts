@@ -3,6 +3,7 @@
  * allocation du surplus de DR (Durée ×n, +Cibles), décrément des États posés par
  * sort, ré-application « un par Round » via effet actif porteur.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -11,7 +12,7 @@ import { applyCast, overcastTargetCandidates } from './combatFlow';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import { applyOps } from '../engine/ops';
-import { addTimedCondition, addCondition, endOfRound, hasCondition, poserEtatAAuteur } from '../engine/conditions';
+import { endOfRound, hasCondition, poserLEtat } from '../engine/conditions';
 import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
@@ -38,9 +39,10 @@ beforeEach(() => {
 });
 
 describe('États à durée (ConditionInstance.roundsLeft)', () => {
-  it('addTimedCondition pose la durée ; endOfRound décrémente puis dissipe', () => {
+  it('la pose en Rounds dit et porte sa durée ; endOfRound décrémente puis dissipe', () => {
     const c = pair().ally;
-    addTimedCondition(c, 'sonne', 1, 2);
+    const pose = poserLEtat(c, 'sonne', 1, catalogueDuProcessus(), { duree: { roundsLeft: 2 } });
+    expect(faitsDe(pose)).toEqual([{ genre: 'etat', cible: c.id, camp: campOf(c), id: 'sonne', valeur: 1, duree: { rounds: 2 } }]);
     expect(c.conditions.find((x) => x.id === 'sonne')?.roundsLeft).toBe(2);
     endOfRound(c, makeRNG(1), idsDeTest);
     expect(hasCondition(c, 'sonne')).toBe(true);
@@ -51,12 +53,12 @@ describe('États à durée (ConditionInstance.roundsLeft)', () => {
 
   it('un ajout NON temporisé efface la durée (on n\'écourte jamais un État normal)', () => {
     const c = pair().ally;
-    addTimedCondition(c, 'aveugle', 1, 3);
-    addCondition(c, 'aveugle', 1);
+    poserLEtat(c, 'aveugle', 1, catalogueDuProcessus(), { duree: { roundsLeft: 3 } });
+    poserLEtat(c, 'aveugle', 1, catalogueDuProcessus());
     expect(c.conditions.find((x) => x.id === 'aveugle')?.roundsLeft).toBeUndefined();
   });
 
-  it('op condition.durationRounds → addTimedCondition (Régurgitation : Sonné 1d10 Rounds)', () => {
+  it('op condition.durationRounds → pose en Rounds (Régurgitation : Sonné 1d10 Rounds)', () => {
     const c = pair().ally;
     applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(2) });
     const inst = c.conditions.find((x) => x.id === 'sonne')!;
@@ -126,7 +128,7 @@ describe('overcastTargetCandidates — cibles supplémentaires proposables (moda
   it('bénéfique : le lanceur et un allié Inconscient restent proposables (un soin le réveille), un mort non', () => {
     const caster = stub('w', 'heros', 0);
     const ko = stub('h2', 'heros', 1, 0);
-    poserEtatAAuteur(ko, 'inconscient', 1, null);
+    poserLEtat(ko, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     const dead = { ...stub('h3', 'heros', 2), dead: true };
     const ids = overcastTargetCandidates(null, [caster, stub('h1', 'heros', 3), ko, dead], caster, 'h1', findSpellById('benediction-de-guerison')!, 'blessing', 0).map((c) => c.id);
     expect(ids).toEqual(['w', 'h2']);

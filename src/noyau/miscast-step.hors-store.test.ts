@@ -14,7 +14,7 @@ import {
 } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { hasBookMarker } from '../data/bookMarker';
-import { hasCondition } from '../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { corruptionThresholdExceeded } from '../engine/corruption';
@@ -539,7 +539,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     const hero = mageSolo();
     setDesFixes(true);
     const npc = { ...structuredClone(hero), id: 'npc-1', kind: 'ennemi' } as Combatant;
-    npc.conditions = [];
+    projeterLesEtats(npc, []);
     banc.setState({ party: [hero, npc] });
     seedBattleRng(2);
     applyMiscast(banc.getState, banc.setState, npc, 'majeure');

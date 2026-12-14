@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { hasCondition } from '../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
@@ -31,7 +31,7 @@ describe('À Terre — se relever / pas de Course (LDB 16 l.37, 18 l.15)', () =>
 
   it('À Terre + ≥1 PB → seRelever retire À Terre et consomme le Mouvement (pas l’Action)', () => {
     const { H } = setup();
-    H.conditions = [{ id: 'a-terre', value: 1 }];
+    projeterLesEtats(H, [{ id: 'a-terre', value: 1 }]);
     H.wounds = blessuresDeBase(12, 5, H);
     banc.setState({ battle: { ...banc.getState().battle! } });
     banc.getState().seRelever();
@@ -44,7 +44,7 @@ describe('À Terre — se relever / pas de Course (LDB 16 l.37, 18 l.15)', () =>
 
   it('À Terre + 0 PB → ne peut PAS se relever (LDB 18 l.15)', () => {
     const { H } = setup();
-    H.conditions = [{ id: 'a-terre', value: 1 }];
+    projeterLesEtats(H, [{ id: 'a-terre', value: 1 }]);
     H.wounds = blessuresDeBase(12, 0, H);
     banc.setState({ battle: { ...banc.getState().battle! } });
     banc.getState().seRelever();
@@ -54,7 +54,7 @@ describe('À Terre — se relever / pas de Course (LDB 16 l.37, 18 l.15)', () =>
 
   it('À Terre → ouvrirLaCourse n’ouvre rien (pas de Course au sol)', () => {
     const { H } = setup();
-    H.conditions = [{ id: 'a-terre', value: 1 }];
+    projeterLesEtats(H, [{ id: 'a-terre', value: 1 }]);
     H.wounds = blessuresDeBase(12, 5, H);
     banc.setState({ battle: { ...banc.getState().battle! }, pendingCascade: null });
     banc.getState().ouvrirLaCourse({ x: H.pos!.x + 6, y: H.pos!.y });

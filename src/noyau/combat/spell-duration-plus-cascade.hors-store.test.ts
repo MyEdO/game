@@ -1,10 +1,11 @@
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { openRoundEndCascade } from '../combatFlow';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { endOfRound, pendingPlusExtensions, addCondition, COND } from '../../engine/conditions';
+import { endOfRound, pendingPlusExtensions, COND, poserLEtat } from '../../engine/conditions';
 import { applyActiveEffect } from '../../engine/effetsActifs';
 import type { ActiveEffect } from '../../engine/types';
 import { testValue } from '../../engine/skills';
@@ -87,7 +88,7 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
    */
   it('le Test poussé garde sa cible : `testValue` de Force Mentale, base NUE et États en chips', () => {
     const { H } = setup();
-    addCondition(H, COND.extenue, 2);
+    poserLEtat(H, COND.extenue, 2, catalogueDuProcessus());
     const b = banc.getState().battle!;
     const voisin = { ...H, id: 'voisin-perturbant', label: 'P', traits: [{ id: 'perturbant' }], activeEffects: [], conditions: [], pos: { x: H.pos!.x + 1, y: H.pos!.y } };
     banc.setState({ battle: { ...b, combatants: [...b.combatants, voisin] } }); // l'aura du voisin se projette sur H (LDB 85 l.262)

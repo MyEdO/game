@@ -1,10 +1,11 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { applyOps, skillDRBonus, charDRBonusOf } from '../engine/ops';
-import { testStatePenalty, addCondition, poserEtatAAuteur } from '../engine/conditions';
+import { testStatePenalty, poserLEtat } from '../engine/conditions';
 import { crewRoleValue, crewTalentDR, crewTestModOf } from '../engine/crewMorale';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { rollCrewRole } from './shipManeuver';
@@ -61,11 +62,11 @@ describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
 
   it('ignoreStatePenalties{count:1} (« Les dames de L’Anguille », l.244) : ignore le PIRE État, pas les autres', () => {
     const c = mk('m4');
-    poserEtatAAuteur(c, 'empoisonne', 1, null); // −10
+    poserLEtat(c, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null }); // −10
     expect(testStatePenalty(c, 'calme')).toBe(-10);
     applyOps(c, [{ op: 'ignoreStatePenalties', count: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', rng: makeRNG(1), defaultUntilTime: 100 });
     expect(testStatePenalty(c, 'calme')).toBe(0); // l'unique État est ignoré
-    addCondition(c, 'extenue'); addCondition(c, 'extenue'); // Exténué ×2 = −20 (pire) ; Empoisonné −10 reste
+    poserLEtat(c, 'extenue', 1, catalogueDuProcessus()); poserLEtat(c, 'extenue', 1, catalogueDuProcessus()); // Exténué ×2 = −20 (pire) ; Empoisonné −10 reste
     expect(testStatePenalty(c, 'calme')).toBe(-10); // le pire (−20) ignoré → le suivant s'applique
   });
 });

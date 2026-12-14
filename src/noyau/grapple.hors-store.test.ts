@@ -11,7 +11,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { emptyScene } from './monde/scene';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { hasCondition, COND } from '../engine/conditions';
+import { hasCondition, COND, projeterLesEtats } from '../engine/conditions';
 import { hitLocationByShape } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
 import { unarmedWeapon } from '../engine/items';
@@ -231,7 +231,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     lutte();
     imposerLesD100(40);
     g().ouvrirLEmpoignade('e');
-    vif('h').conditions = [{ id: COND.empetre, value: 3, sourceId: 'e' }];
+    projeterLesEtats(vif('h'), [{ id: COND.empetre, value: 3, sourceId: 'e' }]);
     avanceEtapeCascade(g, (x) => (x.kind === 'empoignade' ? 30 : undefined));
     const depuis = g().battle!.log.length;
     draineCascade(g, 5, undefined, () => 'liberer');

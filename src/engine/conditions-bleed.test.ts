@@ -1,6 +1,6 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { raisonVerrouDe, bleedDeathRoll, loseWounds, applyZeroWounds, hasCondition, removeCondition } from './conditions';
+import { raisonVerrouDe, bleedDeathRoll, loseWounds, applyZeroWounds, hasCondition, retirerLEtat, projeterLesEtats } from './conditions';
 import { applyOps } from './ops';
 import { applyHealWounds } from './healing';
 import type { Combatant } from './types';
@@ -140,7 +140,7 @@ describe('Inconscient du saignement : verrou et jet de mort (LDB 16 l.105 ; AA 0
     expect(c.wounds.current).toBe(2);
     expect(hasCondition(c, 'inconscient', cat), 'verrou : Hémorragique encore porté').toBe(true);
     expect(faitsDe(verrouille)).toEqual([{ genre: 'blessures', ...sur, valeur: 2 }]);
-    removeCondition(c, 'hemorragique', 2, [], cat);
+    retirerLEtat(c, 'hemorragique', 2, cat);
     const reveil: Applique = [];
     applyHealWounds(c, 1, reveil, {}, cat);
     expect(faitsDe(reveil)).toEqual([{ genre: 'blessures', ...sur, valeur: 1 }, { genre: 'etat', ...sur, id: 'inconscient', valeur: -1 }, { genre: 'etat', ...sur, id: 'extenue', valeur: 1 }]);
@@ -191,14 +191,14 @@ describe('Hémorragie à la fin du Round (CRB 042 l.53-57)', () => {
     c.wounds.current = 1;
     expect(bleedDeathRoll(c, aucunDe, crb)).toEqual({ died: false, log: [] });
     expect(raisonVerrouDe(c, 'inconscient', crb)).toBeDefined();
-    removeCondition(c, 'hemorragique', 10, [], crb);
+    retirerLEtat(c, 'hemorragique', 10, crb);
     expect(raisonVerrouDe(c, 'inconscient', crb)).toBeUndefined();
   });
 
   it.each(['dixième pion', 'inconscience', 'zéro Blessure'])('le dernier fait suffit immédiatement, sans jet (%s)', (dernier) => {
     const c = mk(dernier === 'dixième pion' ? 9 : 10);
     c.fate = 0;
-    if (dernier === 'inconscience') c.conditions = c.conditions.filter((e) => e.id !== 'inconscient');
+    if (dernier === 'inconscience') projeterLesEtats(c, c.conditions.filter((e) => e.id !== 'inconscient'));
     if (dernier === 'zéro Blessure') c.wounds.current = 1;
     const sortie: Applique = [];
     if (dernier === 'zéro Blessure') loseWounds(c, 1, 'source', sortie, null, crb);

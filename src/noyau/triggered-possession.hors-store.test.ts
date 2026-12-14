@@ -15,6 +15,7 @@
  * toutes deux réelles : un INVITÉ qui possède un héros (`ownership`) et le siège MJ (`gmSeat`) qui
  * conduit les ennemis (bac-à-sable — `sieges.seatOwns`/`jetSurfaced`).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -24,7 +25,7 @@ import { applySurprise, approachFearTrigger, resolveFreeAttacks } from './combat
 import { applyTriggeredEffects } from './triggeredEffects';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { hasCondition, isOutOfAction, COND, poserEtatAAuteur } from '../engine/conditions';
+import { hasCondition, isOutOfAction, COND, poserLEtat } from '../engine/conditions';
 import { surfaceOf } from './rollSeam';
 import { modalOwnerOf } from './modalArbiter';
 import { humanControlled } from './netOwnership';
@@ -159,7 +160,7 @@ describe('#1262 lot 3 — un Test déclenché HORS fin de Round ne se roule pas 
    */
   it('porteur INCONSCIENT d’un autre siège : son étape existe quand même (#1265 — aucune harmonisation)', () => {
     const { H } = setupCoop();
-    poserEtatAAuteur(H, COND.inconscient, 1, null);
+    poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     const eff: TriggeredEffect = {
       trigger: 'onWoundLoss', on: 'soi',
       // `source` : l'entité porteuse, telle que `withSource` la tague au dispatcher — c'est d'elle que

@@ -3,6 +3,7 @@
  * à son porteur ; refusé sans objet, il reste aussi. Un outil qui soigne une maladie ne retire que celle qu'il vise.
  * LDB 67 l.13 ; MSR 08 l.70 ; LDB 13 l.106
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,7 +14,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { contractDisease } from '../engine/disease';
 import { desDuTest } from '../engine/dice.testkit';
-import { addCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
@@ -106,7 +107,7 @@ describe('Objet réutilisable — l’usage ne le consomme pas', () => {
   });
 
   it('la trousse à Test reste après usage', () => {
-    const banc = avecLObjet('trousse-du-banc', (h) => addCondition(h, 'extenue', 1));
+    const banc = avecLObjet('trousse-du-banc', (h) => poserLEtat(h, 'extenue', 1, catalogueDuProcessus()));
     const avant = banc.getState().journal.length;
     banc.actions.utiliserLObjet('objet');
     expect(banc.getState().journal.slice(avant).map((e) => texteDe(e))).toContain('Hans utilise : trousse-du-banc.');

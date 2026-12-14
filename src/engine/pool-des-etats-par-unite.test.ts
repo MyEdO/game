@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { combatTestPenalty, desavantageDesEtats, drDesEtats, poserEtatAAuteur, testStatePenalty } from './conditions';
+import { combatTestPenalty, desavantageDesEtats, drDesEtats, testStatePenalty, poserLEtat } from './conditions';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import type { Coeur } from './modeleDeProgression';
 import { avantageDuTest } from './reverseToken';
@@ -27,7 +27,7 @@ const sous = (coeur: Coeur): Catalogue => catalogueAvec({ 'etats.json': [
 
 function porteur(cat: Catalogue, ...etats: [string, number][]): Combatant {
   const c = combattantDeTest();
-  for (const [id, n] of etats) poserEtatAAuteur(c, id, n, null, {}, undefined, cat);
+  for (const [id, n] of etats) poserLEtat(c, id, n, cat, { auteur: null });
   return c;
 }
 

@@ -3,12 +3,13 @@
  * la Corruption et de l'argent est une entrée `fait` par fait, nommée par sa cible ; les faits sont le contrat positif de
  * chaque genre. Leur phrase est celle de l'hôte (`src/hote/faits-rediges.hors-store.test.ts`).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant, Weapon } from './types';
 import { applyOps, type OpsCtx, type GameOp } from './ops';
-import { addCondition, syncDerivedConditions, COND, poserEtatAAuteur } from './conditions';
+import { syncDerivedConditions, COND, poserLEtat } from './conditions';
 import { type Applique, type FaitApplique, estUnGain, faitsDe } from './faits';
 import { poserLeNommeur } from './nom';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -56,7 +57,7 @@ const CORPUS: Cas[] = [
     faits: [{ genre: 'blessures', ...sur, valeur: 3, vol: true }] },
   { nom: 'soin qui lève un verrou', jouer: () => {
     const c = heros();
-    poserEtatAAuteur(c, COND.hemorragique, 1, null, { ...{ unlockBy: 'medicalAid' } });
+    poserLEtat(c, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null, pose: { ...{ unlockBy: 'medicalAid' } } });
     return appliquer([{ op: 'heal', amount: 1 }], c);
   }, faits: [{ genre: 'blessures', ...sur, valeur: 1 }, { genre: 'etat', ...sur, id: COND.hemorragique, valeur: -1, verrouLeve: true }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }] },
   { nom: 'gain d’Avantage', jouer: () => appliquer([{ op: 'gainAdvantage', amount: 2 }]),
@@ -81,9 +82,9 @@ const CORPUS: Cas[] = [
     faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: 0, duree: { parRound: 2 } }] },
   { nom: 'État qui dépense l’Avantage', jouer: () => appliquer([{ op: 'condition', id: { id: COND.sonne } }], heros({ advantage: elanFixe(3)})),
     faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: 1 }, { genre: 'avantage', unite: 'avantage', ...sur, valeur: -3, total: 0 }] },
-  { nom: 'État non cumulable déjà porté', jouer: () => { const c = heros(); addCondition(c, COND.aTerre); return appliquer([{ op: 'condition', id: { id: COND.aTerre } }], c); },
+  { nom: 'État non cumulable déjà porté', jouer: () => { const c = heros(); poserLEtat(c, COND.aTerre, 1, catalogueDuProcessus()); return appliquer([{ op: 'condition', id: { id: COND.aTerre } }], c); },
     faits: [] },
-  { nom: 'État non cumulable déjà porté, en Rounds', jouer: () => { const c = heros(); poserEtatAAuteur(c, COND.inconscient, 1, null); return appliquer([{ op: 'condition', id: { id: COND.inconscient }, durationRounds: 2 }], c); },
+  { nom: 'État non cumulable déjà porté, en Rounds', jouer: () => { const c = heros(); poserLEtat(c, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null }); return appliquer([{ op: 'condition', id: { id: COND.inconscient }, durationRounds: 2 }], c); },
     faits: [] },
   { nom: 'Avantage dépensé à la perte du tour', jouer: () => appliquer([{ op: 'spendAdvantage' }], heros({ advantage: elanFixe(3)})),
     faits: [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: -3, total: 0 }] },
@@ -102,9 +103,9 @@ const CORPUS: Cas[] = [
     syncDerivedConditions(c);
     return appliquer([{ op: 'endTransform', tag: 'forme' }], c);
   }, faits: [{ genre: 'effet', ...sur, op: { op: 'endTransform', tag: 'forme' }, valeur: 1 }, { genre: 'etat', ...sur, id: COND.sonne, valeur: -1, porte: {} }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }] },
-  { nom: 'tout l’État retiré', jouer: () => { const c = heros(); addCondition(c, COND.extenue, 3); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, all: true }], c); },
+  { nom: 'tout l’État retiré', jouer: () => { const c = heros(); poserLEtat(c, COND.extenue, 3, catalogueDuProcessus()); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, all: true }], c); },
     faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: -3, tous: true }] },
-  { nom: 'pions d’État retirés', jouer: () => { const c = heros(); addCondition(c, COND.extenue, 3); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, value: 2 }], c); },
+  { nom: 'pions d’État retirés', jouer: () => { const c = heros(); poserLEtat(c, COND.extenue, 3, catalogueDuProcessus()); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, value: 2 }], c); },
     faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: -2 }] },
   { nom: 'Corruption retirée', jouer: () => appliquer([{ op: 'corruption', amount: -2 }], heros({ corruption: 5 })),
     faits: [{ genre: 'corruption', ...sur, valeur: -2, total: 3 }] },

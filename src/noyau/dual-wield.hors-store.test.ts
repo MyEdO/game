@@ -8,7 +8,7 @@ import { initialFields } from './stateFields';
 import { resolveDualSecond, applyAttackResult, advanceTurn, runEnemyAI } from './combatFlow';
 import { rollMeleeDefender, type AttackResult } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { makeRNG } from '../engine/dice';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -103,7 +103,7 @@ describe('resolveDualSecond : 2ᵉ attaque du Maniement de deux armes (LDB 10 l.
     const { h, f2 } = setupBattle();
     const off = flail();
     h.weapons = [W('m', 'main'), off];
-    f2.conditions = [{ id: 'surpris' } as any]; // ne se défend pas → résolution déterministe
+    projeterLesEtats(f2, [{ id: 'surpris' } as any]); // ne se défend pas → résolution déterministe
     h.skills = [];
     const rSans = resolveDualSecond(banc.getState, h, f2, off, reverseRoll(32)).res; // jet forcé = 23 (3 unités) → touche
     h.skills = [{ id: 'corps-a-corps', spec: 'fleau', advances: 0 } as any];
@@ -486,11 +486,11 @@ describe('Maniement de deux armes au tir (LDB 10 l.767-773 ; LDB 14 l.138)', () 
 
   it('cible Inconsciente : la 2e frappe touche d’office, à la mêlée comme au tir (LDB 16 l.113)', () => {
     const { h, f2 } = setupBattle(DEUX_ARMES);
-    f2.conditions = [{ id: 'inconscient' } as any];
+    projeterLesEtats(f2, [{ id: 'inconscient' } as any]);
     expect(resolveDualSecond(banc.getState, h, f2, h.weapons[1], 96).res.hit).toBe(true);
     const tir = tireur(objet('pistolet', 'p1'), objet('pistolet', 'p2'), [munition(5)]);
     const cible = vivant('f2');
-    cible.conditions = [{ id: 'inconscient' } as any];
+    projeterLesEtats(cible, [{ id: 'inconscient' } as any]);
     expect(resolveDualSecond(banc.getState, tir, cible, tir.weapons.find((w) => w.uid === 'p2')!, 96).res.hit).toBe(true);
   });
 
@@ -645,7 +645,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
   it('cible Sonnée : +1 Avantage avant chacune des deux frappes de mêlée (LDB 16 l.125)', () => {
     const h = herosAuto('h', { x: 6, y: 5 });
     h.wounds = blessuresDeBase(40);
-    h.conditions = [{ id: 'sonne', stacks: 1 } as any];
+    projeterLesEtats(h, [{ id: 'sonne', stacks: 1 } as any]);
     arene(ennemiAuTalent(), objet('arme-simple', 'e1'), objet('dague', 'd2'), [h], 2);
     jouerLeTour('e');
     expect(coupsPortes('e').map(aTouche)).toEqual([true, true]);

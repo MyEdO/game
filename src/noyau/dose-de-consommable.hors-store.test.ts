@@ -4,11 +4,12 @@
  * le verdict unique `refusDeConsommer`, celui que rend aussi le geste `utiliser` de `gestesDeLObjet`. La période
  * suivante la rouvre. LDB 72 l.22, l.24, l.28, l.30
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { addCondition, poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
@@ -68,7 +69,7 @@ describe('Dose — une par période et par buveur', () => {
   });
 
   it('Soude commune : une par rencontre', () => {
-    const banc = avecDeuxDoses('soude-commune', (h) => addCondition(h, 'sonne', 2));
+    const banc = avecDeuxDoses('soude-commune', (h) => poserLEtat(h, 'sonne', 2, catalogueDuProcessus()));
     banc.actions.utiliserLObjet('dose-1');
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2')))
       .toEqual({ journal: [], refus: 'Vétéran a déjà pris sa dose de Soude commune dans cette rencontre : l’objet est gardé.' });
@@ -85,7 +86,7 @@ describe('Dose — une par période et par buveur', () => {
   });
 
   it('Faxtoryll : une par Blessure Critique, la Critique suivante la rouvre', () => {
-    const hemorragique = (h: Combatant) => poserEtatAAuteur(h, 'hemorragique', 2, null);
+    const hemorragique = (h: Combatant) => poserLEtat(h, 'hemorragique', 2, catalogueDuProcessus(), { auteur: null });
     const banc = avecDeuxDoses('faxtoryll', hemorragique);
     banc.actions.utiliserLObjet('dose-1');
     retoucher(banc, hemorragique);
@@ -100,9 +101,9 @@ describe('Dose — une par période et par buveur', () => {
   });
 
   it('Potion de vitalité, sans Dose : se boit à volonté', () => {
-    const banc = avecDeuxDoses('potion-de-vitalite', (h) => addCondition(h, 'extenue', 2));
+    const banc = avecDeuxDoses('potion-de-vitalite', (h) => poserLEtat(h, 'extenue', 2, catalogueDuProcessus()));
     banc.actions.utiliserLObjet('dose-1');
-    retoucher(banc, (h) => addCondition(h, 'extenue', 1));
+    retoucher(banc, (h) => poserLEtat(h, 'extenue', 1, catalogueDuProcessus()));
     banc.actions.utiliserLObjet('dose-2');
     expect([porte(banc, 'dose-1'), porte(banc, 'dose-2')]).toEqual([false, false]);
   });

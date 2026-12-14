@@ -1,3 +1,4 @@
+import { projeterLesEtats } from '../engine/conditions';
 import { elanFixe } from '../engine/elan.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -263,7 +264,7 @@ describe('Piétinement en combat (store)', () => {
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-    H.conditions = [{ id: 'surpris', value: 1 }]; // ne se défend pas → résolution instantanée (patron l.250)
+    projeterLesEtats(H, [{ id: 'surpris', value: 1 }]); // ne se défend pas → résolution instantanée (patron l.250)
     banc.setState({ battle: { ...banc.getState().battle! } });
     const before = H.wounds.current;
     auTourDe(E.id);
@@ -284,7 +285,7 @@ describe('Piétinement en combat (store)', () => {
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-    H.conditions = [{ id: 'surpris', value: 1 }]; // Surpris → ne se défend pas → résolution instantanée (patron creatureFreeAttacks.hors-store.test.ts)
+    projeterLesEtats(H, [{ id: 'surpris', value: 1 }]); // Surpris → ne se défend pas → résolution instantanée (patron creatureFreeAttacks.hors-store.test.ts)
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 0 } });
     const before = H.wounds.current;
     auTourDe(E.id);
@@ -310,7 +311,7 @@ describe('Piétinement en combat (store)', () => {
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-    H.conditions = [{ id: 'surpris', value: 1 }];
+    projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     // L'ennemi a déjà bougé ce Tour (approche vers sa cible, `runEnemyAI` case 'move') → plus d'Action de
     // Mouvement à sacrifier pour le Piétinement gratuit de Se cabrer.
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: mountMovement(banc.getState().battle!, E, sceneMetresPerTile(banc.getState().scene)) } });
@@ -333,7 +334,7 @@ describe('Piétinement en combat (store)', () => {
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-    H.conditions = [{ id: 'surpris', value: 1 }];
+    projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     banc.setState({ battle: { ...banc.getState().battle! } });
     const before = H.wounds.current;
     auTourDe(E.id);
@@ -353,7 +354,7 @@ describe('Piétinement en combat (store)', () => {
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-    H.conditions = [{ id: 'surpris', value: 1 }];
+    projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     const spent = mountMovement(banc.getState().battle!, E, sceneMetresPerTile(banc.getState().scene));
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: spent } });
     const before = H.wounds.current;
@@ -378,7 +379,7 @@ describe('Piétinement en combat (store)', () => {
     E.movement = 4;
     H.size = 'moyenne';
     H.pos = { x: 10, y: 10 };
-    H.conditions = [{ id: 'surpris', value: 1 }]; // ne se défend pas → résolution instantanée
+    projeterLesEtats(H, [{ id: 'surpris', value: 1 }]); // ne se défend pas → résolution instantanée
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 0 } });
     expect(banc.getState().battle!.movementUsed).toBe(0);
     auTourDe(E.id);
@@ -400,7 +401,7 @@ describe('Piétinement en combat (store)', () => {
     E.pos = { x: 11, y: 10 }; // déjà adjacent à H → aucun Mouvement requis
     H.size = 'moyenne';
     H.pos = { x: 10, y: 10 };
-    H.conditions = [{ id: 'surpris', value: 1 }];
+    projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 0 } });
     auTourDe(E.id);
     runEnemyAI(banc.getState, banc.setState, E.id);
@@ -475,7 +476,7 @@ describe('Piétinement en combat (store)', () => {
     poserLElan(E, 5);
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(200, 200, H);
-    H.conditions = [{ id: 'surpris', value: 1 }];
+    projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     H.aiControlled = true; // porteur non tenu : ses Blessures critiques sans étape (LDB 63 l.30 ; #1858)
     auTourDe(E.id);
     expect(aiCreatureFreeAttacks(banc.getState, E)).toBe(false);

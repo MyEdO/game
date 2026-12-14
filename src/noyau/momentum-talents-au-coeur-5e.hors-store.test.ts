@@ -11,7 +11,7 @@ import { testScene } from '../scenes/test-fixture';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, DUEL_4E, ASSAUT, TUEUR, RENVERSEMENT, DETERMINE, ENFLAMMEE } from './elanDuDuel.testkit';
 import { advanceTurn, applyAttackResult, resolveFreeAttacks, subirLaCharge } from './combatFlow';
 import { elanDe, poserLElan } from '../engine/elan';
-import { poserEtatAAuteur, COND } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
@@ -110,7 +110,7 @@ describe('Talents du Momentum', () => {
       const { H } = duel(cat);
       apprendre(vif(H), DETERMINE);
       poserLElan(vif(H), elan);
-      poserEtatAAuteur(vif(H), COND.empoisonne, 1, null, {}, undefined, cat ?? banc.getState().catalogue);
+      poserLEtat(vif(H), COND.empoisonne, 1, cat ?? banc.getState().catalogue, { auteur: null });
       const tests: string[] = [];
       draineCascade(banc.getState, 30, (etape) => {
         if (etape.target == null) return undefined;
@@ -145,7 +145,7 @@ describe('Talents du Momentum', () => {
       const { H } = duel(DUEL_5E);
       apprendre(vif(H), DETERMINE);
       poserLElan(vif(H), 1);
-      poserEtatAAuteur(vif(H), COND.empoisonne, 1, null, {}, undefined, DUEL_5E);
+      poserLEtat(vif(H), COND.empoisonne, 1, DUEL_5E, { auteur: null });
       draineCascade(banc.getState, 30, undefined, () => 'non');
       expect(elanDe(vif(H))).toBe(0);
     });
@@ -162,8 +162,8 @@ describe('Talents du Momentum', () => {
       let enLigne = 0;
       let poses = 0;
       const off = bus.on(EVT.TEST_JETE, (j) => { if (j.porteur === c.id) enLigne++; });
-      poserEtatAAuteur(vif(c), COND.empoisonne, 1, null, {}, undefined, DUEL_5E);
-      poserEtatAAuteur(vif(c), COND.sonne, 1, null, {}, undefined, DUEL_5E);
+      poserLEtat(vif(c), COND.empoisonne, 1, DUEL_5E, { auteur: null });
+      poserLEtat(vif(c), COND.sonne, 1, DUEL_5E);
       off();
       draineCascade(banc.getState, 30, (etape) => {
         if (etape.target == null) return undefined;

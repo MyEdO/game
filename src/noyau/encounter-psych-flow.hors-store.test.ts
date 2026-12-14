@@ -5,7 +5,7 @@ import { sceneFearSources, openScriptedPsych } from './encounterPsychFlow';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { psychDRAdjust } from '../engine/combat';
-import { stacks } from '../engine/conditions';
+import { stacks, projeterLesEtats } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -303,7 +303,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     const h = timoreux('H', 60);
     h.talents = [];
     h.psychTraits = [{ type: 'phobie', cible: ciblePsy.groupe('bete'), indice: 1 }];
-    h.conditions = [{ id: 'extenue', value: 3 }];
+    projeterLesEtats(h, [{ id: 'extenue', value: 3 }]);
     banc.setState({ party: [h] });
     banc.getState().lancerLaScene(scene([ent({ id: 'arai', statblock: { type: 'statblock', label: 'Araignée géante', char: { B: 10 }, groups: ['bete'] } })]));
     const rangee = () => banc.getState().pendingCascade!.participants[0].participants![0];

@@ -4,7 +4,7 @@ import { Characteristics, Combatant, ItemInstance } from './types';
 import { encumbrancePenalties, effectiveMovement } from './encumbrance';
 import { charModLines, effectiveChar, malusDAgiliteDEncombrement } from './characteristics';
 import { refDeRegle } from './reglesChiffrees';
-import { poserLEtat, stacks } from './conditions';
+import { poserLEtat, stacks, projeterLesEtats } from './conditions';
 import { applyTravelFatigue } from './travel';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -102,10 +102,10 @@ describe('effectiveMovement', () => {
   });
   it('Sonné : déplacement réduit de moitié, arrondi à l’inférieur (LDB 16 l.125)', () => {
     const c = combatant({ movement: 4, enc: 0 });
-    c.conditions.push({ id: 'sonne', value: 1 });
+    projeterLesEtats(c, [...c.conditions, { id: 'sonne', value: 1 }]);
     expect(effectiveMovement(c, CAT)).toBe(2); // 4 → 2
     const odd = combatant({ movement: 3, enc: 0 });
-    odd.conditions.push({ id: 'sonne', value: 1 });
+    projeterLesEtats(odd, [...odd.conditions, { id: 'sonne', value: 1 }]);
     expect(effectiveMovement(odd, CAT)).toBe(1); // floor(3/2) = 1
   });
 });

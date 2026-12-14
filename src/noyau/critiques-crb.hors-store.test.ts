@@ -4,7 +4,7 @@ import { bibliothequeDe, composer, regleActive } from '../data/schemas/catalogue
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import type { AttackResult } from '../engine/combat';
-import { removeCondition, stacks } from '../engine/conditions';
+import { stacks, retirerLEtat } from '../engine/conditions';
 import { critiqueTriviale, jeuDeCritique } from '../engine/critical';
 import { faitsDe, type Applique } from '../engine/faits';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -109,7 +109,7 @@ it.each(['modale', 'cascade'] as const)('le dernier Test en %s précède les PB 
   expect(victime.critiquesEnCours).toEqual([{ id }]);
   expect(porteUnPionDuCritique(victime, id)).toBe(true);
   expect(victime.criticalWounds).toBe(1);
-  removeCondition(victime, 'hemorragique', 1, [], cat);
+  retirerLEtat(victime, 'hemorragique', 1, cat);
   expect(victime.criticalWounds).toBe(0);
   expect(victime.critiquesEnCours).toBeUndefined();
 });
@@ -212,11 +212,11 @@ it.each([true, false])('Sauvagerie sous AA suit la rangée du cœur jusqu’au d
   expect(table?.tableId).toBe('criticals-crb-corps');
   crit.ops = [{ op: 'condition', id: { id: 'hemorragique' }, value: 2 }];
   applyCriticalToTarget(cible, 'corps', 0, [], banc.setState, { get, ctx: { critTwice: true }, prerolled: crit, suppressReveal: true });
-  removeCondition(cible, 'hemorragique', 1, [], get().catalogue);
+  retirerLEtat(cible, 'hemorragique', 1, get().catalogue);
   expect(cible.criticalWounds).toBe(1);
   expect(cible.critiquesEnCours).toHaveLength(1);
   if (!maintien) banc.recomposer(cat);
-  removeCondition(cible, 'hemorragique', 1, [], get().catalogue);
+  retirerLEtat(cible, 'hemorragique', 1, get().catalogue);
   expect(cible.criticalWounds).toBe(0);
   expect(cible.critiquesEnCours).toBeUndefined();
 });
@@ -244,7 +244,7 @@ it.each([1, 99])('l’orteil garde son critique jusque dans le Test de plaie apr
   }];
   applyCriticalToTarget(cible, 'jambeG', 0, [], banc.setState, { get, prerolled: crit, suppressReveal: true });
   const id = cible.critiquesEnCours![0].id;
-  removeCondition(cible, 'hemorragique', 1, [], cat);
+  retirerLEtat(cible, 'hemorragique', 1, cat);
   expect(cible.criticalWounds).toBe(1);
   openCombatEndCascade(get, banc.setState);
   expect(get().pendingCascade?.participants[0]?.meta?.opsDeCtx?.gele).toMatchObject({

@@ -3,6 +3,7 @@
  * rencontre, puis le report sur le groupe (`finalizeBattle`, `REPORT_DE_COMBATTANT`). Ses Tests de fin de rencontre se
  * jouent dans la scène d'arrivée. LDB 18 l.171 ; LDB 19 l.70 ; LDB 20 l.25, l.90
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
@@ -14,7 +15,7 @@ import { applyEffects } from './combatEffects';
 import { registerScene } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
-import { addCondition, poserEtatAAuteur, COND } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { isPersistentCondition } from '../engine/persistence';
 import { corruptionThreshold } from '../engine/corruption';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
@@ -59,7 +60,7 @@ describe('le combat quitté se clôt sans issue (#5612)', () => {
   it('l’État persistant suit le héros, l’État de rencontre reste au combat (`REPORT_DE_COMBATTANT.conditions`)', () => {
     const { banc, H } = critiqueEncaisse();
     expect([isPersistentCondition(COND.hemorragique), isPersistentCondition(COND.assourdi)], 'prémisse : un État persistant, un de rencontre').toEqual([true, false]);
-    addCondition(inBattleId(banc.getState().battle!, H.id)!, COND.assourdi);
+    poserLEtat(inBattleId(banc.getState().battle!, H.id)!, COND.assourdi, 1, catalogueDuProcessus());
     quitter(banc);
     const etats = banc.getState().party[0].conditions.map((c) => c.id);
     expect(etats).toContain(COND.hemorragique);
@@ -89,7 +90,7 @@ describe('le combat quitté se clôt sans issue (#5612)', () => {
     inBattleId(b, E.id)!.traits = [...(inBattleId(b, E.id)!.traits ?? []), { id: 'corruption', arg: 'mineure' }];
     h.corruption = corruptionThreshold(h);
     // Hors d'action : son Test d'Exposition est résolu d'office (`routeBandByPilot`), raté ; le seuil reste à son joueur.
-    poserEtatAAuteur(h, COND.inconscient, 1, null);
+    poserLEtat(h, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     imposerLesD100(99, 99, 99, 99, 99, 99);
     quitter(banc);
     expect([g().scene!.id, g().party[0].corruption], 'prémisse : Points reportés au-delà du seuil').toEqual(['repli', corruptionThreshold(h) + 1]);

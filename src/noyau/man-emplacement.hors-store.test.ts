@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -18,7 +19,7 @@ import { firedWeapon, resolveAttack, buildAiInput, runEnemyAI, aiTurnLog, clearA
 import { availableAttacks } from './combatManeuvers';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { hydratePoste, recomputeLoadout, unarmedWeapon } from '../engine/items';
-import { addCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { crewedPenalty } from '../engine/crewedWeapon';
 import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -223,7 +224,7 @@ describe('(D) Affordance joueur — store `servirLePoste` / `quitterLePoste`', (
 
   it('Sonné, le héros prend quand même la pièce : son verrou est l’Action (LDB 16 l.125, LDB 13 l.106)', () => {
     const { poste, hero } = setup();
-    addCondition(hero, 'sonne');
+    poserLEtat(hero, 'sonne', 1, catalogueDuProcessus());
     banc.getState().servirLePoste();
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'hero')!.mannedPoste?.item.uid).toBe(poste.item.uid);
   });

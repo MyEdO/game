@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -8,7 +9,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings';
-import { addCondition, COND, poserEtatAAuteur } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { modalOwnerOf } from './modalArbiter';
 import { ligneDe } from '../engine/modLine.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -400,7 +401,7 @@ describe('Psychologie de combat — regroupement en BANDES', () => {
     banc.getState().ensemencerLeTirage(5);
     const { A, B, E1 } = duo();
     E1.causesPeur = 2;
-    for (const h of [A, B]) poserEtatAAuteur(h, COND.empoisonne, 2, null);
+    for (const h of [A, B]) poserLEtat(h, COND.empoisonne, 2, catalogueDuProcessus(), { auteur: null });
     openRoundEndCascade(banc.getState, banc.setState);
     const kinds = banc.getState().pendingCascade!.participants.map((s) => s.kind);
     expect(kinds.filter((k) => k === 'psychologieDeCombat').length).toBe(1);
@@ -470,7 +471,7 @@ describe('Psychologie de combat — regroupement en BANDES', () => {
     banc.getState().ensemencerLeTirage(3);
     const { A, B, E1 } = duo();
     E1.causesPeur = 2;
-    addCondition(A, COND.brise, 2); // −20 sur les Tests de A
+    poserLEtat(A, COND.brise, 2, catalogueDuProcessus()); // −20 sur les Tests de A
     openRoundEndCascade(banc.getState, banc.setState);
     const bande = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'psychologieDeCombat')!;
     const ra = bande.participants!.find((p) => p.id === A.id)!;

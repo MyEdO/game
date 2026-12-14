@@ -1,9 +1,10 @@
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { advanceTurn } from '../combatFlow';
 import { seedBattleRng } from '../battleRng';
 import { isImportantEvent } from '../combatLog';
-import { hasCondition, COND, poserEtatAAuteur } from '../../engine/conditions';
+import { hasCondition, COND, poserLEtat } from '../../engine/conditions';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat } from '../../engine/journal.testkit';
@@ -36,7 +37,7 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
   it('une Résistance ratée, sans pilote : le jet puis le fait d’Inconscient, avant le Tour suivant du même Round', () => {
     const { E, H, round } = setup();
     seedBattleRng(98); // Test de Résistance raté, 51 contre 30
-    poserEtatAAuteur(E, COND.hemorragique, 1, null);
+    poserLEtat(E, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null });
     advanceTurn(banc.getState, banc.setState);
     const b = banc.getState().battle!;
     expect(b.log.filter((e) => e.actorId === E.id).map((e) => ({ kind: e.kind, entree: donneeDe(e.entree) }))).toEqual([
@@ -49,7 +50,7 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
   it('une Résistance réussie permet de rester conscient et la fin du Round ne refait pas le Test', () => {
     const { E } = setup();
     seedBattleRng(7);
-    poserEtatAAuteur(E, COND.hemorragique, 1, null);
+    poserLEtat(E, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null });
     advanceTurn(banc.getState, banc.setState);
     expect(hasCondition(E, COND.inconscient)).toBe(false);
     seedBattleRng(98);
@@ -79,7 +80,7 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
   it('le mode LDB ne demande pas le Test de Résistance de fin de Tour', () => {
     const { E } = setup('ldb');
     seedBattleRng(98);
-    poserEtatAAuteur(E, COND.hemorragique, 1, null);
+    poserLEtat(E, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null });
     advanceTurn(banc.getState, banc.setState);
     expect(hasCondition(E, COND.inconscient)).toBe(false);
   });
@@ -89,7 +90,7 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
     H.wounds.current = 0;
     H.characteristics.endurance = 20;
     H.fate = 1;
-    poserEtatAAuteur(H, COND.hemorragique, 3, E.id);
+    poserLEtat(H, COND.hemorragique, 3, catalogueDuProcessus(), { auteur: E.id });
     banc.setState({ battle: { ...g().battle!, turn: 1 } });
     g().terminerLeTour();
     const cascade = g().pendingCascade!;

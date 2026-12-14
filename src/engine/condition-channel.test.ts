@@ -8,19 +8,18 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { applyOps, type GameOp } from './ops';
-import { addCondition, hasCondition, releaseConditionLocks, COND, poserEtatAAuteur } from './conditions';
+import { hasCondition, releaseConditionLocks, COND, poserLEtat } from './conditions';
 import type { FaitApplique } from './faits';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import type { EtatSansAuteur } from './conditions';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
-function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, valeur = 1): void {
-  addCondition<N>(c, id, valeur, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+function ajouter(c: Combatant, id: string, valeur = 1): void {
+  poserLEtat(c, id, valeur, cat, { auteur: null });
 }
 
 function hero(p: Partial<Combatant> = {}): Combatant {
@@ -75,7 +74,7 @@ describe("op 'removeCondition' → fait `etat` négatif, mesuré au retrait effe
   // LDB 16 l.76, l.78
   it('une demande de 2 sur UN seul pion : la ligne dit 1, le fait vaut −1, puis la sortie de l’État', () => {
     const c = hero();
-    poserEtatAAuteur(c, COND.empoisonne, 1, null, {}, undefined, cat);
+    poserLEtat(c, COND.empoisonne, 1, cat, { auteur: null });
     const lignes = appliquer(c, [{ op: 'removeCondition', id: { id: COND.empoisonne }, value: 2 }]);
     const faits = faitsDe(lignes);
     expect(lignes.map((e) => e.sorte), 'une entrée par fait, aucune prose').toEqual(['fait', 'fait']);
@@ -109,7 +108,7 @@ describe('les autres sources de mouvement d’État', () => {
   // LDB 18 ; LDB 16 l.109
   it('un verrou levé par un acte de soin rend la PERTE de son État, puis sa sortie', () => {
     const c = hero();
-    poserEtatAAuteur(c, COND.hemorragique, 1, null, { ...{ unlockBy: 'medicalAid' } }, undefined, cat);
+    poserLEtat(c, COND.hemorragique, 1, cat, { auteur: null, pose: { ...{ unlockBy: 'medicalAid' } } });
     const lignes = releaseConditionLocks(c, 'medicalAid', cat);
     const faits = faitsDe(lignes);
     expect(lignes).toHaveLength(2);

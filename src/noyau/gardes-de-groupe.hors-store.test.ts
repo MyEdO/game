@@ -3,6 +3,7 @@
  * refuse — composition du groupe, Rassemblement, table de taverne, récupération de nuit, réponse de
  * dialogue. Oracles littéraux.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -24,7 +25,7 @@ import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
-import { addCondition, hasCondition, poserEtatAAuteur } from '../engine/conditions';
+import { hasCondition, poserLEtat } from '../engine/conditions';
 import { ouvrirDialogue, reponsesDuNoeud } from './dialogue';
 import type { Dialogue } from './monde/scene';
 import type { Combatant } from '../engine/types';
@@ -141,13 +142,13 @@ describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.338, LDB 16
 
   it('Hémorragique : à stabiliser', () => {
     const a = blesse();
-    poserEtatAAuteur(a, 'hemorragique', 1, null);
+    poserLEtat(a, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
     expect(refusDeRecuperation(a)).toBe('instable');
   });
 
   it('Empoisonné : bloque le soin à 0 Blessure, pas au-dessus', () => {
     const a = blesse();
-    poserEtatAAuteur(a, 'empoisonne', 1, null);
+    poserLEtat(a, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null });
     expect(refusDeRecuperation(a)).toBeNull();
     a.wounds = { ...a.wounds, current: 0 };
     expect(refusDeRecuperation(a)).toBe('soinBloque');
@@ -156,8 +157,8 @@ describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.338, LDB 16
   it('Empoisonné à 0 Blessure : la nuit ne soigne aucune Blessure, mais l’Exténué se dissipe', () => {
     const a = blesse();
     a.wounds = { ...a.wounds, current: 0 };
-    poserEtatAAuteur(a, 'empoisonne', 1, null);
-    addCondition(a, 'extenue', 1);
+    poserLEtat(a, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null });
+    poserLEtat(a, 'extenue', 1, catalogueDuProcessus());
     applyRecoveryDay(a, { sl: 3, success: true }, []);
     expect(a.wounds.current).toBe(0);
     expect(hasCondition(a, 'extenue')).toBe(false);

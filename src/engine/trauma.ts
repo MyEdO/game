@@ -738,7 +738,7 @@ export function stampCriticalEscalation(
   if (esc.onHealGrant) {
     // « Une fois que la blessure est guérie… » (LDB 18 l.61/72) : marqueur de la Blessure critique EN COURS de
     // guérison, porteur de la cicatrice à octroyer. La guérison (retrait des États `whenClear`) est détectée par
-    // `settleHealedCriticals` au point unique de retrait d'État (`removeCondition`).
+    // `settleHealedCriticals` au point unique de retrait d'État (`retirerLEtat`).
     const label = tr('tra.healingScar', { label: traumaFicheById(esc.onHealGrant.scar, cat).label });
     traumas.push({ label, location, onHealGrant: { scar: esc.onHealGrant.scar, whenClear: [...esc.onHealGrant.whenClear] } });
   }
@@ -766,7 +766,7 @@ export function stampCriticalEscalation(
  * modificateurs non permanents n'ont pas été supprimés ») → pour chaque marqueur `onHealGrant` dont AUCUN des
  * États `whenClear` n'est plus porté : retire le marqueur, décompte la Blessure critique (`criticalWounds`) et
  * octroie la cicatrice (fiche `scar`, séquelle PERMANENTE visible/éditable). Appelé au POINT UNIQUE de retrait
- * d'État (`removeCondition`) — l'instant où le dernier État associé tombe. Idempotent (le marqueur retiré ne
+ * d'État (`retirerLEtat`) — l'instant où le dernier État associé tombe. Idempotent (le marqueur retiré ne
  * refait pas feu). Mute `c`, renvoie le journal. */
 export function settleHealedCriticals(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
   const carriers = (c.traumas ?? []).filter((t) => t.onHealGrant && !t.critiqueId);
@@ -887,7 +887,7 @@ export function surgeryTraumas(c: Combatant): Trauma[] {
 /** Retire le trauma chirurgical d'`uid` donné PARMI les blessures chirurgicales (le joueur choisit
  *  quelle Blessure Critique opérer s'il y en a plusieurs ; sans `uid` : la première), opération réussie ;
  *  décrémente `criticalWounds`. Mute `c`, renvoie le journal. Les dégâts et l'Infection de l'opération (LDB 10 l.184)
- *  sont appliqués par l'appelant (`medicFlow`) : ils dépendent de `loseWounds`/`addCondition`, hors de ce module pur. */
+ *  sont appliqués par l'appelant (`medicFlow`) : ils dépendent de `loseWounds`/`poserLEtat`, hors de ce module pur. */
 export function removeSurgicalTrauma(c: Combatant, uid?: string, cat: Catalogue = catalogueDuProcessus()): string[] {
   const surg = surgeryTraumas(c);
   const t = uid === undefined ? surg[0] : surg.find((x) => x.uid === uid);

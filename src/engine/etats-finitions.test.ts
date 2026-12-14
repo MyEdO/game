@@ -1,7 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { addCondition, testStatePenalty, combatTestPenalty, endOfRound, hasCondition, bleedDeathRoll, recoveredStacks } from './conditions';
+import { poserLEtat, testStatePenalty, combatTestPenalty, endOfRound, hasCondition, bleedDeathRoll, recoveredStacks } from './conditions';
 import { applyOps } from './ops';
 import { makeRNG } from './dice';
 import type { RNG } from './dice';
@@ -10,12 +10,11 @@ import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import type { EtatSansAuteur } from './conditions';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
-function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, valeur = 1): void {
-  addCondition<N>(c, id, valeur, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+function ajouter(c: Combatant, id: string, valeur = 1): void {
+  poserLEtat(c, id, valeur, cat, { auteur: null });
 }
 
 const C = (over: Partial<Combatant>): Combatant =>

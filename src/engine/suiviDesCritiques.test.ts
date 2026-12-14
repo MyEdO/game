@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { poserEtatAAuteur, removeActiveEffects, removeCondition } from './conditions';
+import { removeActiveEffects, poserLEtat, retirerLEtat } from './conditions';
 import { jeuDeCritique } from './critical';
 import { aucunDe } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -31,8 +31,8 @@ describe('Guérison par occurrence de Blessure critique', () => {
     const c = blesse();
     const critiqueId = ouvrirLeCritique(c, 'rang', jeu);
     expect(gelerOpsCtx({ ...ctx, critiqueId }).critiqueId).toBe(critiqueId);
-    poserEtatAAuteur(c, 'cumulable', 1, null, { critiqueId }, undefined, cat);
-    removeCondition(c, 'cumulable', 1, [], cat);
+    poserLEtat(c, 'cumulable', 1, cat, { pose: { critiqueId } });
+    retirerLEtat(c, 'cumulable', 1, cat);
     expect(c.criticalWounds).toBe(5);
     expect(c.roundsAvantMortParCritiques).toBe(2);
     const reprise = { ...blesse(), ...carryOverState(c, [], cat) };
@@ -55,16 +55,16 @@ describe('Guérison par occurrence de Blessure critique', () => {
     }
     expect(c.criticalWounds).toBe(6);
     expect(c.critiquesEnCours?.[0].id).not.toBe(c.critiquesEnCours?.[1].id);
-    removeCondition(c, id, 1, [], cat);
+    retirerLEtat(c, id, 1, cat);
     expect(c.criticalWounds).toBe(id === 'unique' ? 4 : 5);
-    removeCondition(c, id, 1, [], cat);
+    retirerLEtat(c, id, 1, cat);
     expect(c.criticalWounds).toBe(4);
   });
 
   it('copie les pions à la sortie, jusque dans leurs rattachements', () => {
     const c = blesse();
     const critiqueId = ouvrirLeCritique(c, 'rang', jeu);
-    poserEtatAAuteur(c, 'cumulable', 1, null, { critiqueId }, undefined, cat);
+    poserLEtat(c, 'cumulable', 1, cat, { pose: { critiqueId } });
     cloreLeCritique(c, critiqueId, cat);
     const sortie = carryOverState(c, [], cat);
     expect(sortie.conditions?.[0].pionsLies?.[0].critiqueId).toBe(critiqueId);
@@ -80,12 +80,12 @@ describe('Guérison par occurrence de Blessure critique', () => {
       { label: 'Fracture', location: 'jambeG', traumaId: 'fracture', kind: 'fracture', recoveryDays: 2, fractureSet: true },
       { label: 'Muscle', location: 'jambeG', traumaId: 'muscle', kind: 'dechirure', recoveryDays: 1 },
     ], critiqueId);
-    poserEtatAAuteur(c, 'cumulable', 1, null, { critiqueId }, undefined, cat);
+    poserLEtat(c, 'cumulable', 1, cat, { pose: { critiqueId } });
     cloreLeCritique(c, critiqueId, cat);
     removeSurgicalTrauma(c, c.traumas?.[0].uid, cat);
     tickTraumaRecovery(c, 1, () => { throw new Error('Test inattendu'); }, cat);
     expect(c.criticalWounds).toBe(5);
-    removeCondition(c, 'cumulable', 1, [], cat);
+    retirerLEtat(c, 'cumulable', 1, cat);
     expect(c.roundsAvantMortParCritiques).toBe(2);
     cureCriticalWounds(c, 1, cat);
     expect(c.criticalWounds).toBe(4);
@@ -113,11 +113,11 @@ describe('Guérison par occurrence de Blessure critique', () => {
       poserLesSequelles(c, [{
         label: 'Promesse', location: 'tete', onHealGrant: { scar: 'cicatrice-temoin', whenClear: ['cumulable'] },
       }], id);
-      poserEtatAAuteur(c, 'cumulable', 1, null, { critiqueId: id }, undefined, cat);
+      poserLEtat(c, 'cumulable', 1, cat, { pose: { critiqueId: id } });
       cloreLeCritique(c, id, cat);
     }
-    poserEtatAAuteur(c, 'cumulable', 1, null, {}, undefined, cat);
-    removeCondition(c, 'cumulable', 2, [], cat);
+    poserLEtat(c, 'cumulable', 1, cat);
+    retirerLEtat(c, 'cumulable', 2, cat);
     expect(c.conditions[0].value).toBe(1);
     expect(c.criticalWounds).toBe(4);
     expect(c.traumas?.map((t) => t.traumaId)).toEqual(['cicatrice-temoin']);

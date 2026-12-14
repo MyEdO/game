@@ -18,7 +18,7 @@ import { findSymptomById } from '../data';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { passiveTestModParts } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
-import { stacks, syncDerivedConditions } from '../engine/conditions';
+import { stacks, syncDerivedConditions, projeterLesEtats } from '../engine/conditions';
 import { purgeClockEffects } from './upkeep';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
@@ -108,7 +108,7 @@ describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 
   it('des convulsions Modérées reviennent au palier normal pendant une journée (LDB 20 l.157-159)', () => {
     const catalogue = catalogueDeTest({ 'symptoms.json': [findSymptomById('convulsions')!] });
     const h = fievreux();
-    h.conditions = [];
+    projeterLesEtats(h, []);
     h.diseases![0].symptoms = [{ symptomId: 'convulsions', severity: 'moderee' }];
     banc.setState({ mode: 'exploration', party: [h], gameTime: 0, catalogue } as never);
     const penalites = (c: Combatant) => passiveTestModParts(c, 'endurance', catalogue)

@@ -3,6 +3,7 @@
  * sans elle) et l'offre que paie la gratuite du Tentacule qui tient l'adversaire ; l'IA les joue sous son pilote.
  * LDB 14 l.161 ; LDB 85 l.405
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { tientLeTour } from './monde/combatants';
 import { elanDe, poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -39,7 +40,7 @@ function lutte(tenant: 'H' | 'E', membre?: string): { H: Combatant; E: Combatant
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const [a, b] = tenant === 'H' ? [H, E] : [E, H];
   empoigner(a, b, membre);
-  b.conditions = [...b.conditions.filter((c) => c.id !== 'empetre'), { id: 'empetre', value: 1, sourceId: a.id }];
+  projeterLesEtats(b, [...b.conditions.filter((c) => c.id !== 'empetre'), { id: 'empetre', value: 1, sourceId: a.id }]);
   poserLElan(H, 0); poserLElan(E, 0);
   banc.setState({ battle: { ...g().battle! } });
   return { H, E };
@@ -78,7 +79,7 @@ describe('le geste du joueur', () => {
   it('Sonné, il Brise par l’Avantage supérieur ; le Test lui reste fermé', () => {
     const { H, E } = lutte('E');
     poserLElan(vif(H), 2);
-    vif(H).conditions = [...vif(H).conditions, { id: 'sonne', value: 1 }];
+    projeterLesEtats(vif(H), [...vif(H).conditions, { id: 'sonne', value: 1 }]);
     banc.setState({ battle: { ...g().battle! } });
     expect(offres(H)).toContain('grapple');
     jouerLEmpoignade('grapple', E);

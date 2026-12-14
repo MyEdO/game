@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { acheterAuMarche, deDuMarchandeur, marchander, poserLeDeDuMarchandeur } from './cargaison.testkit';
 import { lesDesA } from './battleRng.testkit';
@@ -10,7 +11,7 @@ import { creditBourse } from './bourseFlow';
 import type { PortProfile } from '../engine/seaVoyage';
 import { acheterALaHalle } from './landMarketFlow';
 import { testValue, skillBaseValue } from '../engine/skills';
-import { COND, poserEtatAAuteur } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
 
@@ -41,7 +42,7 @@ function setSkill(c: Combatant, skillId: string, advances: number): void {
 function marchandeurEmpoisonne(c: Combatant): Combatant {
   setSkill(c, 'marchandage', 0);
   setSkill(c, 'marchandage', NUE - skillBaseValue(c, { skill: { id: 'marchandage' } }));
-  poserEtatAAuteur(c, COND.empoisonne, 1, null);
+  poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null });
   return c;
 }
 

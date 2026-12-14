@@ -3,6 +3,7 @@
  * LDB 17 l.61) : la pose par l'op `condition` portée, la dépense par `depenserLaDetermination`, la fin de Round par
  * ses hooks. La sortie de l'État est celle que ce fichier déclare (`declarerLesSorties`).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,7 +14,7 @@ import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
 
 import { t } from '../i18n';
 import { createHero } from '../engine/character';
-import { addCondition, hasCondition } from '../engine/conditions';
+import { hasCondition, poserLEtat } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
@@ -113,7 +114,7 @@ describe('le Point de Détermination dépensé ou regagné est un fait `reserve`
   // LDB 17 l.61
   it('retirer un État natif dit EXACTEMENT un pion retiré de cet État, sans ligne', () => {
     const h = preparer();
-    addCondition(vivant(h.id), 'assourdi', 2);
+    poserLEtat(vivant(h.id), 'assourdi', 2, catalogueDuProcessus());
     const l0 = banc.getState().battle!.log.length;
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'assourdi');
     const entrees = banc.getState().battle!.log.slice(l0).map((e) => e.entree);
