@@ -11,7 +11,7 @@ import { segments } from './saisies';
 import { nom } from './textes';
 
 export const TOUR = {
-  cadres: [{ role: 'socle', ruban: 'Gestes', zones: ['combat.actif', 'combat.rapides', 'combat.offres', 'combat.avis', 'combat.apercu'] }],
+  cadres: [{ role: 'socle', ruban: 'Gestes', zones: ['combat.actif', 'combat.rapides', 'combat.offres', 'combat.avis', 'combat.apercu', 'combat.ordre'] }],
   socle: [],
 } as const satisfies Gabarit;
 
@@ -41,7 +41,7 @@ function finDuTour(fin: Bouton | undefined, d: DessinsDeLHote): string {
 /** Toutes les offres restent jouables. Le geste de fin sort du menu et reste dans sa zone d'origine. */
 export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): string {
   const [socle] = TOUR.cadres;
-  const [qui, cases, offres, avis, apercu] = socle.zones;
+  const [qui, cases, offres, avis, apercu, ordre] = socle.zones;
   const actif = z[qui]?.[0];
   const parts = z[offres] ?? [];
   const fin = parts.flatMap((c) => c.valeurs).find((b) => b.touche === 'fin_de_tour');
@@ -54,7 +54,7 @@ export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): strin
   const portrait = dessinerLesElements(elements.filter((e) => e.type === 'portrait'), d);
   // Les raccourcis remplacent la jauge dans combat.actif. Le rang visible de ce même
   // personnage conserve ses blessures, sans lire les fiches des adversaires.
-  const courant = z['combat.ordre']?.find((r) => r.type === 'entite' && r.ton === 'alerte');
+  const courant = z[ordre]?.find((r) => r.type === 'entite' && r.ton === 'alerte');
   const pv = elements.find((e) => e.type === 'jauge')
     ?? (courant?.type === 'entite' ? courant.elements.find((e) => e.type === 'jauge') : undefined);
   const blessures = pv ? mesureDesBlessures(pv.courant, pv.max) : '';
@@ -77,7 +77,7 @@ export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): strin
 export const FENETRE_DE_COMBAT = {
   titre: { zone: 'fenetre.titre', icone: '' },
   cadres: [
-    { role: 'fenetre', ruban: '', zones: ['fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes'] },
+    { role: 'fenetre', ruban: '', zones: ['fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes', 'combat.actif'] },
     { role: 'socle', ruban: '', zones: ['combat.avis', 'combat.apercu', 'combat.offres', 'combat.rapides'] },
   ],
   socle: [],
@@ -146,7 +146,7 @@ export function bandeauDeJet(d: DessinsDeLHote, config: {
  *  du round) tiennent les deux panneaux de côté, au départ du combat. */
 export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): string {
   const [fenetre, tour] = FENETRE_DE_COMBAT.cadres;
-  const [etape, corps, reglages, gestes] = fenetre.zones;
+  const [etape, corps, reglages, gestes, qui] = fenetre.zones;
   const titre = z[FENETRE_DE_COMBAT.titre.zone]?.map((l) => esc(l.texte)).join('') ?? '';
   const zone = (cle: string, html: string) => html ? `<div data-zone="${cle}">${html}</div>` : '';
   const partie = (cle: typeof fenetre.zones[number] | typeof tour.zones[number], els: readonly Element[] = z[cle] ?? []) =>
@@ -154,8 +154,8 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
   const contenu = z[corps] ?? [];
   const jets = contenu.filter((e) => e.type === 'jet');
   // Un choix sans dé (début de round, batterie, destin…) laisse le plateau visible.
-  if (!jets.length && titre && z[gestes]?.length && (contenu.length || z[etape]?.length || z['combat.actif']?.length)) {
-    const actif = z['combat.actif']?.[0];
+  if (!jets.length && titre && z[gestes]?.length && (contenu.length || z[etape]?.length || z[qui]?.length)) {
+    const actif = z[qui]?.[0];
     const visage = actif?.elements.find((e) => e.type === 'portrait');
     const acteur = visage && actif ? d.portrait(visage.combattant) + nom({ texte: esc(actif.nom) }) : '';
     const contexte = acteur + partie(etape);
@@ -170,7 +170,7 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
     // Au début du round, l'hôte ne propose que la fin de tour fermée. Il n'y a pas encore de tour à jouer.
     const offres = z['combat.offres']?.flatMap((c) => c.valeurs) ?? [];
     const ferme = offres.length === 1 && offres[0].touche === 'fin_de_tour' && offres[0].refus !== null;
-    return panneau(fenetre.zones.map((cle) => partie(cle)).join(''), titre)
+    return panneau(fenetre.zones.map((cle) => cle === qui ? '' : partie(cle)).join(''), titre)
       + panneau(tour.zones.map((cle) => ferme && cle === 'combat.offres' ? '' : partie(cle)).join(''));
   }
   const [premier, ...suite] = jets;

@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // MyEdO/game#5236, #5742, #5209
 import { describe, expect, it } from 'vitest';
-import { bouton, choix, jauge, ligne, puce, type Bouton, type Jet, type Ligne } from '../../src/hote/elements';
+import { bouton, choix, jauge, ligne, puce, type Bouton, type Entite, type Jet, type Ligne } from '../../src/hote/elements';
 import { CADRES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
-import { attenteDuTour, barreDuTour, fenetreDeCombat } from './tour';
+import { attenteDuTour, barreDuTour } from './tour';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i data-portrait="${id}"></i>`,
@@ -22,7 +22,7 @@ const geste: Bouton = {
 const zones = {
   'fenetre.titre': [titre], 'fenetre.etape': [], 'fenetre.corps': [jet],
   'fenetre.reglages': [{ ...geste, id: 'regler', focus: false }], 'fenetre.gestes': [geste],
-  'combat.avis': [], 'combat.apercu': [], 'combat.offres': [], 'combat.rapides': [],
+  'combat.avis': [], 'combat.apercu': [], 'combat.offres': [], 'combat.rapides': [], 'combat.actif': [],
 } satisfies Parameters<typeof monterLeGabarit<'fenetreDeCombat'>>[1];
 
 function poser(html: string) {
@@ -176,9 +176,11 @@ describe('les variantes du jet de combat', () => {
   });
 });
 
-it('un choix sans dé garde le plateau, le réglage et le geste de validation', () => {
-  const page = poser(fenetreDeCombat({ ...zones, 'fenetre.corps': [titre] }, dessins));
+it('un choix sans dé garde le plateau, l’actif, le réglage et le geste de validation', () => {
+  const mira: Entite = { type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [{ type: 'portrait', id: 'portrait', combattant: 'mira' }] };
+  const page = poser(monterLeGabarit('fenetreDeCombat', { ...zones, 'fenetre.corps': [titre], 'combat.actif': [mira] }, dessins));
   expect(page.querySelector('.arbitrage')).not.toBeNull();
+  expect(page.querySelector('[data-place="fenetre/gauche"] [data-portrait="mira"]')).not.toBeNull();
   expect(jeuDuClic(page.querySelector('[data-zone="fenetre.gestes"] [data-jeu]'))).toEqual(geste.jeu);
   expect(page.querySelectorAll('[data-id="regler"]')).toHaveLength(1);
 });
