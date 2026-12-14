@@ -13,7 +13,7 @@ import { ev } from '../combatLog';
 import { createHero } from '../../engine/character';
 import { testScene } from '../../scenes/test-fixture';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { poserInconscient } from '../../engine/conditions';
+import { COND, poserLEtat } from '../../engine/conditions';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 
@@ -37,7 +37,7 @@ function mourant(): { H: Combatant; E: Combatant } {
   E.wounds = blessuresDeBase(10, 0, E);
   E.criticalWounds = 9;
   E.fate = 0;
-  poserInconscient(E, null);
+  poserLEtat(E, COND.inconscient, 1, get().catalogue, { auteur: null });
   banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
   return { H, E };
 }

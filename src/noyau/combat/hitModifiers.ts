@@ -34,7 +34,7 @@ import type { SeuilDeSauvegarde } from '../pendings';
 import { wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { tablesPosees } from '../tablesPosees';
 import { canPushback } from '../../engine/qualities/dispatch';
-import { isOutOfAction, loseWounds, isMagicallyAsleep, wakeSleeper } from '../../engine/conditions';
+import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { woundsFromHit } from '../../engine/woundsCalc';
@@ -359,11 +359,11 @@ export const TABLES = {
       // Salive analgésique (capability `wakelessBite`) — la morsure INDOLORE s'accroche à la proie sans la réveiller.
       id: 'wake-sleeper',
       order: 5,
-      toucher: ({ attacker, target, res }) => {
+      toucher: ({ etat, attacker, target, res }) => {
         if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { id: 'reveil' }] },
-          ecrire: () => { const sortie: Applique = []; wakeSleeper(target, sortie); return sortie; },
+          ecrire: () => retirerLEtat(target, COND.inconscient, 1, catalogueDu(etat)),
         };
       },
     },

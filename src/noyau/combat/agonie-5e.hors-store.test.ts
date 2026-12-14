@@ -4,7 +4,7 @@ import { composer, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {
-  bleedDeathRoll, COND, endOfRound, inDeathCondition, poserInconscient, poserInconscientDeSaignement,
+  bleedDeathRoll, COND, endOfRound, inDeathCondition, poserInconscientDeSaignement, poserLEtat,
   poserEtatAAuteur, purgerEtats, removeCondition, tickDeath, tickDurations,
 } from '../../engine/conditions';
 import { aucunDe, deFixe } from '../../engine/dice.testkit';
@@ -77,7 +77,7 @@ describe('Agonie à la pose d’Inconscient', () => {
   it('un Inconscient ordinaire ou de prière ne suffit pas, même à zéro et au-dessus du seuil', () => {
     for (const cause of ['ordinaire', 'priere']) {
       const c = blesse(4, 0);
-      if (cause === 'ordinaire') poserInconscient(c, null, undefined, crb);
+      if (cause === 'ordinaire') poserLEtat(c, COND.inconscient, 1, crb, { auteur: null });
       else assommer(c, { source: { kind: 'priere', id: 'priere-de-test' } });
       for (let i = 0; i < 4; i++) tickDeath(c, [], crb);
       expect(inDeathCondition(c, crb)).toBe(false);
@@ -174,8 +174,7 @@ describe('Réveil à la fin du saignement', () => {
 
   it.each(['round', 'horloge'] as const)('le sommeil échu (%s) attend le dernier pion, même après une sortie de combat', (mode) => {
     const c = saigne(4, 2);
-    const duree = mode === 'round' ? { roundsLeft: 1 } : { untilTime: 50 };
-    poserEtatAAuteur(c, COND.inconscient, 1, null, { causeDInconscience: 'sort' }, duree, crb);
+    poserLEtat(c, COND.inconscient, 1, crb, { auteur: null, pose: { causeDInconscience: 'sort' }, duree: mode === 'round' ? { roundsLeft: 1 } : { depuis: 0, minutes: 50 } });
     const b = ouvrirLeBanc({ catalogue: crb });
     const journal = mode === 'round' ? tickDurations(c, crb).journal : purgerLHorlogeAuRound(b.getState, b.setState, c, 50);
     expect(journal).toEqual([]);

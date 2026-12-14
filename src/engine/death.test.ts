@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { appliquerMortSubite, isOutOfAction, usesSuddenDeath, applyZeroWounds, tickDeath, hasCondition, inDeathCondition } from './conditions';
 import { setRule, resetRule } from './policy';
 import type { Combatant } from './types';
+import { ELAN_NUL } from './elan';
 import type { Applique } from './faits';
 import { donneeDe, faitDEtat } from './journal.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, blesseDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
@@ -14,6 +15,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant =>
     wounds: blessuresDeBase(12, 10),
     conditions: [],
     skills: [],
+    advantage: ELAN_NUL,
     ...over,
   })) as unknown as Combatant;
 

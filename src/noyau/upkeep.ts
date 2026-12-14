@@ -171,6 +171,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   const lignes: EntreeDuJournal[] = [];
   const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= a);
   const dissipes = exp.map((p) => p.label);
+  const abri: Applique = [];
   if (exp.length) {
     h.castPenalties = h.castPenalties!.filter((p) => !(p.untilTime != null && p.untilTime <= a));
   }
@@ -180,11 +181,12 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
     const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id);
     const { temps } = meteoDuLieu(get());
     if (isWeatherWarded(h) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
-      mettreALAbri(h, cat);
+      abri.push(...mettreALAbri(h, cat));
       dissipes.push(t('exp.peril'));
     }
   }
   for (const what of dissipes) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what })));
+  lignes.push(...abri);
   const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
   const { echus, geles } = echoirLesEffets(h, echuAHorloge(a), porte, cat);
   for (const e of echus) {

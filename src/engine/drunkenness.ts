@@ -3,11 +3,7 @@ import type { Combatant } from './types';
 import { RNG, rollDice } from './dice';
 import { findTableEntry } from './tables';
 import type { GameOp } from './ops';
-import {
-  addClockCondition,
-  faitsDesPoses,
-  removeActiveEffects,
-} from './conditions';
+import { poserLEtat, removeActiveEffects } from './conditions';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import type * as ivresse from '../data/schemas/defs/drunkenness';
 import { t } from '../i18n';
@@ -87,18 +83,17 @@ export const EFFET_D_IVRESSE = 'ivresse';
 /** 1ᵉʳ Test du dessoûlage (l.485) : le DR fixe la dissipation (10 − DR h). Lève l'état d'Ivresse et retire
  *  les ActiveEffect d'ivresse (marqués `effectId:'ivresse'` — identité, jamais le libellé). `{ log: [] }`
  *  si le combattant n'était pas ivre (no-op). Mute `c`. */
-export function soberUpDissipate(c: Combatant, drDissipation: number, cat: Catalogue = catalogueDuProcessus()): { log: string[] } {
+export function soberUpDissipate(c: Combatant, drDissipation: number, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): { log: string[] } {
   if (!c.drunk) return { log: [] };
   const dissipH = Math.max(0, 10 - drDissipation);
-  removeActiveEffects(c, (e) => e.effectId === EFFET_D_IVRESSE, undefined, cat);
+  removeActiveEffects(c, (e) => e.effectId === EFFET_D_IVRESSE, recueil, cat);
   c.drunk = undefined;
   return { log: [t('drunk.soberUp', { name: nomDe(c), h: dissipH })] };
 }
 
-/** 2ᵉ Test du dessoûlage : la gueule de bois que fixe le DR `drHangover`, posée à durée d'horloge (`addClockCondition`)
- *  dès `now` (minute `gameTime`) ; rend son fait. Mute `c`. LDB 09 l.485 */
+/** 2ᵉ Test du dessoûlage : la gueule de bois que fixe le DR `drHangover`, posée à durée d'horloge dès `now` (minute
+ *  `gameTime`) ; rend son fait. Mute `c`. LDB 09 l.485 */
 export function soberUpHangover(c: Combatant, now: number, drHangover: number, cat: Catalogue = catalogueDuProcessus()): Applique {
   const hangoverH = Math.max(1, 5 - drHangover);
-  return faitsDesPoses(c, ['extenue'], () => addClockCondition(c, 'extenue', 1, now + hangoverH * 60, cat))
-    .map((f) => entreeDeFait(c, { ...f, duree: { minutes: hangoverH * 60 } }, { libelle: t('step.gueuleDeBois') }));
+  return poserLEtat(c, 'extenue', 1, cat, { duree: { depuis: now, minutes: hangoverH * 60 }, source: { libelle: t('step.gueuleDeBois') } });
 }

@@ -177,9 +177,12 @@ export function gagnerLElan(c: Combatant, n: number, regle: RegleDElan, cat: Cat
   inscrire(c, elanApresGain(elanDe(c), n, plafondDElan(c, cat), regle, c, cat));
 }
 
-/** `c` perd `n` d'élan, ou tout, par la règle `regle`. LDB 14 l.219 */
-export function perdreLElan(c: Combatant, n: number | 'tout', regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): void {
-  inscrire(c, elanApresPerte(elanDe(c), n, regle, cat));
+/** `c` perd `n` d'élan, ou tout, par la règle `regle` ; le fait de la perte RÉELLE, `null` sans perte. LDB 14 l.219 */
+export function perdreLElan(c: Combatant, n: number | 'tout', regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): FaitDAvantage | null {
+  const avant = elanDe(c);
+  inscrire(c, elanApresPerte(avant, n, regle, cat));
+  const total = elanDe(c);
+  return total === avant ? null : faitDElan(c, total - avant, total, cat);
 }
 
 /** `c` porte au moins `n` d'élan, s'il peut en gagner (`peutGagnerLElan`) : sans plafond si `completeSansPlafond` joue,

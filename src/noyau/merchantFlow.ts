@@ -315,12 +315,13 @@ export function titulairesDuRabaisDIntermede(s: Jeu, m: MerchantState): Combatan
   return porteursDeLaVisite(s, m).filter((h) => !h.dead && effetActif(h, EFFET_DU_RABAIS_D_INTERMEDE));
 }
 
-/** Retire le droit des héros qui viennent de l'employer ou de quitter la période des achats. */
-export function sansRabaisDIntermede(s: Jeu, ids: readonly string[], cat: Catalogue = catalogueDuProcessus()): PatchDeFlux {
+/** Retire le droit des héros qui viennent de l'employer ou de quitter la période des achats ; ce que dit le retrait va
+ *  dans `recueil`. */
+export function sansRabaisDIntermede(s: Jeu, ids: readonly string[], recueil: Applique, cat: Catalogue = catalogueDuProcessus()): PatchDeFlux {
   if (!ids.length) return {};
   return ecrireActeur(s, ids, (h) => {
     const heros = structuredClone(h);
-    removeActiveEffects(heros, (e) => e.effectId === EFFET_DU_RABAIS_D_INTERMEDE, undefined, cat);
+    removeActiveEffects(heros, (e) => e.effectId === EFFET_DU_RABAIS_D_INTERMEDE, recueil, cat);
     return heros;
   });
 }
@@ -972,18 +973,19 @@ function payerLesAchats(get: Get, set: Set): void {
     newStock = newStock.map((l) => (l.id === c.id ? { ...l, qty: Math.max(0, l.qty - c.qty) } : l));
   }
   const distribution = [...(m.pendingDistribution ?? []), ...staged];
+  const rabais: Applique = [];
   set((s) => {
     const eid = s.merchant!.entityId;
     const persisted = s.merchantStocks[eid];
     const beneficiaire = devis.rabaisApplique?.beneficiaireId;
     return {
-      ...sansRabaisDIntermede(s, beneficiaire ? [beneficiaire] : [], cat),
+      ...sansRabaisDIntermede(s, beneficiaire ? [beneficiaire] : [], rabais, cat),
       // bargainPaid : le marché est SCELLÉ (payé) → pas de blocage du Marchandage au départ.
       merchant: { ...s.merchant!, stock: newStock, cart: [], selectionRabais: undefined, pendingDistribution: distribution.length ? distribution : null, bargainPaid: true },
       merchantStocks: { ...s.merchantStocks, [eid]: { ...persisted, stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime } },
     };
   });
-  get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('mf.achat') }));
+  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t('mf.achat') }), ...rabais]);
 }
 
 /** Range chaque achat payé chez le héros que lui donne la répartition (`marchand.repartition`) : corps de la validation

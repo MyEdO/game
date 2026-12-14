@@ -21,8 +21,7 @@ import { d10 } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { extendedTestStep } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { COND, faitsDesPoses, hasCondition, poserEtatAAuteur, releaseConditionLocks } from '../engine/conditions';
-import { entreeDeFait } from '../engine/faits';
+import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
 import { panserLaPlaie } from '../engine/plaiesOuvertes';
 import { catalogueDu } from '../engine/catalogueDu';
 import { exigeLeDeDeMaladresse, isHealable, maladresseDeSoin, type HealMode } from '../engine/healing';
@@ -149,8 +148,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
   } else { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);
     const { catalogue } = get();
-    const poserHemorragie = () => poserEtatAAuteur(patient, COND.hemorragique, 1, null, {}, undefined, catalogue);
-    for (const f of faitsDesPoses(patient, [COND.hemorragique], poserHemorragie)) log.push(entreeDeFait(patient, f));
+    log.push(...poserLEtat(patient, COND.hemorragique, 1, catalogue, { auteur: null }));
     const plaie = patient.traumas?.find((x) => x.uid === sg.traumaUid);
     perdreDesBlessures(get, set, patient, { blessures: harm, lieu: plaie?.location ?? 'corps', auteur: null, mitigation: 'sans' }, log, avantLaPasse); // #5173 c.7261759180 Q2
   }

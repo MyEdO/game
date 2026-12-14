@@ -15,6 +15,7 @@
  */
 import type { EntreeDuJournal } from './journal';
 import type { Applique } from './faits';
+import { projeterLesEtats } from './conditions';
 import type { FabriqueDId } from './fabriqueDId';
 import { d100, rollDice, tirer, type RNG } from './dice';
 import { findTableEntry } from './tables';
@@ -150,7 +151,7 @@ export function synchroniserLesEtatsNavals(cible: Combatant, source: Combatant, 
   const idsNavals = idsDesEtatsDuLivre('mer-des-griffes', cat);
   if (!idsNavals?.size) return;
   const naval = (etat: ConditionInstance) => idsNavals.has(etat.id);
-  cible.conditions = [...cible.conditions.filter((etat) => !naval(etat)), ...source.conditions.filter(naval).map((etat) => ({ ...etat }))];
+  projeterLesEtats(cible, [...cible.conditions.filter((etat) => !naval(etat)), ...source.conditions.filter(naval).map((etat) => ({ ...etat }))]);
 }
 
 /** MDG 13 l.718 */

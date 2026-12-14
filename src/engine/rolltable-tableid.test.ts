@@ -170,7 +170,7 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
     expect((c.mutations ?? []).some((m) => m.id === 'sang-acide')).toBe(true);
     expect((c.traits ?? []).some((t) => t.id === 'sang-corrosif')).toBe(true);
     // Expiration = MÊME couture que fin de Round / horloge / dissipation (removeActiveEffects).
-    removeActiveEffects(c, (e) => !!e.grantedMutation, undefined, catalogue);
+    removeActiveEffects(c, (e) => !!e.grantedMutation, [], catalogue);
     expect((c.mutations ?? []).some((m) => m.id === 'sang-acide')).toBe(false);
     expect((c.traits ?? []).some((t) => t.id === 'sang-corrosif')).toBe(false);
   });
@@ -180,7 +180,7 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
     attachMutation(c, rollMutation('edoc-phys-nurgle', fixed(4), undefined, catalogue), desDuTest, catalogue);
     expect((c.mutations ?? []).some((m) => m.id === 'sang-acide')).toBe(true);
     expect((c.activeEffects ?? []).some((e) => e.grantedMutation)).toBe(false); // permanent : pas de porteur
-    removeActiveEffects(c, () => true, undefined, catalogue); // aucune expiration ne l'atteint
+    removeActiveEffects(c, () => true, [], catalogue); // aucune expiration ne l'atteint
     expect((c.mutations ?? []).some((m) => m.id === 'sang-acide')).toBe(true);
   });
 });

@@ -13,7 +13,7 @@ import { frenzyTarget } from '../noyau/combatFlow';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { testValue } from '../engine/skills';
-import { poserInconscient } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { heroDuDuel, ouvrirLeDuel } from '../noyau/combatDeTest.testkit';
 import { COUR, courDeFerme } from '../scenes/fixtures/plans.testkit';
@@ -83,7 +83,7 @@ describe('projection d’un combattant hors du combat (MyEdO/game#5203)', () => 
       banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => {
         if (c.id === heros.id) {
           const inconscient = structuredClone(c);
-          poserInconscient(inconscient, null, undefined, CAT);
+          poserLEtat(inconscient, COND.inconscient, 1, CAT, { auteur: null });
           return inconscient;
         }
         return c.id === fuyard!.id ? { ...c, outOfRencontre: true, exitReason: 'fuite' as const } : c.id === mort!.id ? { ...c, dead: true } : c;
@@ -132,7 +132,7 @@ describe('la désignation au clic du champ (#5209)', () => {
         banc.setState((s) => {
           const parId = new Map(s.battle!.combatants.map((c) => [c.id, c]));
           const couche = { ...parId.get(aTerre!.id)!, pos: { ...debout!.pos! } };
-          poserInconscient(couche, null);
+          poserLEtat(couche, COND.inconscient, 1, s.catalogue, { auteur: null });
           parId.set(aTerre!.id, couche);
           const autres = s.battle!.combatants.filter((c) => !ordre.includes(c.id));
           return { battle: { ...s.battle!, combatants: [...autres, ...ordre.map((id) => parId.get(id)!)] } };

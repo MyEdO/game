@@ -20,6 +20,7 @@ import { makeRNG } from '../engine/dice';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -121,6 +122,8 @@ describe('Bordée sur un porteur tenu : la fenêtre de Déviation s’ouvre (LDB
       bordee(b, [coupCritique()], 0);
       draineCascade(banc.getState, 200, undefined, choix(cle));
       expect(hasCondition(enJeu('brute'), COND.surpris), cle).toBe(false);
+      const retraits = faitsDe(banc.getState().battle!.log.map((e) => e.entree)).filter((f) => f.genre === 'etat' && f.id === COND.surpris);
+      expect(retraits, `${cle} : le retrait dit une fois, après la reprise`).toEqual([{ genre: 'etat', cible: 'brute', camp: campOf(enJeu('brute')), id: COND.surpris, valeur: -1 }]);
     }
   });
 

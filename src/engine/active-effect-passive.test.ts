@@ -89,7 +89,7 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
     expect(cannotWieldTwoHanded(c)).toBe(false);
     expect(traumaSkillPenalty(c, 'marchandage')).toBe(0);
 
-    removeActiveEffects(c, (e) => e.effectId === 'determination');
+    removeActiveEffects(c, (e) => e.effectId === 'determination', []);
     expect(modsDuLot(c)).toHaveLength(4);
     expect(effectiveMovement(c)).toBe(1);
     expect(cannotWieldTwoHanded(c)).toBe(true);
@@ -141,7 +141,7 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
 
   it('effets RETIRÉS (Dissipation, expiration, purge) → plus un seul passif du sort', () => {
     const c = lanceLeSort();
-    removeActiveEffects(c, (e) => e.source?.id === SORT_ID);
+    removeActiveEffects(c, (e) => e.source?.id === SORT_ID, []);
     expect(modsDuLot(c)).toHaveLength(0);
     expect(effectiveMovement(c)).toBe(4);
     expect(cannotWieldTwoHanded(c)).toBe(false);

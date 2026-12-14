@@ -47,7 +47,6 @@ import { condCtx, faitsDuMouvement, payFromGroup } from './bourseFlow';
 import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, refusDuTrajet, type DevisDeTrajet } from './travelFlow';
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
-import { entreeDeFait } from '../engine/faits';
 import { openSequence } from './rollSeam';
 import { etapeDeMarcheForcee } from './restFlow';
 import { nightBands } from './nightBands';
@@ -590,7 +589,7 @@ function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
     const { catalogue } = get();
     const membres = membresDebout(get(), id);
     if (heures >= base - 1e-9) {
-      const fatigue = membres.flatMap((h) => applyTravelFatigue(h, catalogue).map((f) => entreeDeFait(h, f)));
+      const fatigue = membres.flatMap((h) => applyTravelFatigue(h, catalogue));
       set(touchActors(get()));
       if (fatigue.length) get().ecrireAuJournal(fatigue);
     }
