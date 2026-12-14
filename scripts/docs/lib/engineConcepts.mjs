@@ -125,6 +125,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/overcast.ts', 'Incantation en surtension (Overcast)'],
   ['src/engine/persistence.ts', 'Persistance (sauvegarde)'],
   ['src/engine/pick.ts', 'Sélection aléatoire pondérée'],
+  ['src/engine/polariteDesOps.ts', "Polarité des ops d'un sort (offensif, bénéfique, contrôle hostile)"],
   ['src/engine/policy.ts', 'Politique, règles optionnelles'],
   ['src/engine/polymorph.ts', 'Métamorphose, forme alternative'],
   ['src/engine/possession.ts', 'Possession (objet en main)'],

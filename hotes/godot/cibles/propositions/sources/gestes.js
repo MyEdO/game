@@ -57,13 +57,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
     planches: 'voyage/reparer', joyau: 'scenario/tresor', moitie: 'interface/partiel', main: 'objet/main',
     sac: 'objet/sac', habit: 'objet/cape', lettre: 'fichier/lettre', de: 'navigation/d10', baton: 'objet/baton',
     dague: 'objet/dague', fiole: 'objet/consommable', jambe: 'medical/jambe', parchemin: 'fichier/document',
-    selection: 'outil-de-carte/selection', terrain: 'outil-de-carte/peindre', hauteur: 'outil-de-carte/hauteur',
-    murs: 'outil-de-carte/mur', volee: 'outil-de-carte/volee', crenelage: 'outil-de-carte/crenelage',
-    decor: 'outil-de-carte/decor', personnage: 'outil-de-carte/personnage', baliste: 'objet/baliste',
-    depart: 'outil-de-carte/depart', zone: 'outil-de-carte/zone', gomme: 'outil-de-carte/gomme',
-    epingle: 'outil-de-carte/epingle', chemin: 'outil-de-carte/chemin', copier: 'fichier/copier',
-    coller: 'fichier/coller', dupliquer: 'fichier/dupliquer', refaire: 'interface/refaire',
-    couches: 'outil-de-carte/couches',
+    personnage: 'outil-de-carte/personnage', epingle: 'outil-de-carte/epingle',
   };
   /* le dessin du catalogue d'un pictogramme des maquettes, que `Kit.picto` trace */
   const dessin = (nom) => Kit.ICON_DEFS[ICONE[nom]];

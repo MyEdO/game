@@ -3,7 +3,7 @@
  *
  * `tickCombatAuto` regarde la modale ACTIVE (`pickActiveModalKey`) et, si le mode l'autorise et qu'elle
  * relève de l'autorité, la résout en enchaînant ses résolveurs de store — SANS jamais toucher aux
- * actions d'influence (`relancer`/`forcerLaReussite`/`pactiser`/`ajouterUnDR`) → « zéro dépense » par construction.
+ * actions d'influence (`gagnerUnAvantage`/`relancer`/`forcerLaReussite`/`pactiser`/`ajouterUnDR`) → « zéro dépense » par construction.
  *
  * Deux couches de politique (cf. critique : la granularité réelle des jets de combat est l'étape de
  * cascade, pas une clé modale) :
@@ -18,7 +18,11 @@
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { tourEnCoursDe } from './etat';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep, SauvegardeSuite } from './pendings';
+import type { Combatant } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { spellEffectOps } from '../engine/flowCore';
+import { harmOfOps, spellTargetHarm } from './monde/aiSpellValue';
 import {
   pickActiveModalKey,
   modalOwnerOf,
@@ -53,6 +57,8 @@ import { cadence, cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
 import { beatHold } from './combatDirector';
 import { programmer, enAttente, type Jeton } from './plateforme';
 import { fateSaveOptions } from '../engine/fortune';
+import { recompteurDuCoup } from './combat/compteDuCoupSuspendu';
+import { catalogueDu } from '../engine/catalogueDu';
 import { reglageDeLaQuantite, reglageDuChoix, type Reglage } from './reglages';
 import { reglagesDuFlux, VERBE_DE_REGLAGE, type ArgumentsDuReglage } from './reglagesDuJet';
 import { axesDeLaFenetre, VERBE_DE_CHOIX, type FenetreAChoix } from './choixDesFenetres';
@@ -361,6 +367,19 @@ function stepWindowDrive(s: Jeu, siege: number): readonly GesteDuJeu[] | typeof 
   return null; // aucune fenêtre ouverte : l'étape garde son propre drive
 }
 
+/** L'attaque suspendue `suite` met-elle `porteur` à 0 Blessure ou moins, ou lui inflige-t-elle un Critique, à son
+ *  estimation : le compte du coup ou du Projectile (`recompteurDuCoup`), le mal d'un sort (`spellTargetHarm`) ou des ops
+ *  d'une manœuvre (`harmOfOps`). #6166 */
+function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: SauvegardeSuite, cat: Catalogue): boolean {
+  if (suite.mode === 'sort') return suite.sort.critWound || spellTargetHarm(assaillant, porteur, suite.sort.spell, cat) >= porteur.wounds.current;
+  if (suite.mode === 'manoeuvre') {
+    const ops = (suite.touche.def.effects ?? []).flatMap((e) => spellEffectOps(e.flow));
+    return harmOfOps(assaillant, porteur, ops, cat, suite.touche.indice) >= porteur.wounds.current;
+  }
+  const coup = recompteurDuCoup(assaillant, porteur, suite, cat)(0).compte;
+  return coup.blessures >= porteur.wounds.current || coup.critiques.length > 0;
+}
+
 /** Jeton anti-ré-entrance / double-advance, par état (`Get`) : chaque séquence lancée y pose le sien et invalide les
  *  précédentes. */
 const sequenceCourante = new WeakMap<Get, object>();
@@ -539,16 +558,23 @@ export function tickCombatAuto(get: Get, set: Set): void {
       return;
     case 'choice':
       // Auto-combat, ou combattant que l'IA conduit (`destinTranche`) : le Sauvetage par Destin est dépensé
-      // automatiquement pour éviter la mort, `eviter` s'il est offert (`fateSaveOptions`), sinon `survivre`. En Rapide,
-      // le Destin d'un héros que mène son joueur NE se touche PAS (la modale reste — vrai choix du joueur).
+      // automatiquement pour éviter la mort, `eviter` s'il est offert (`fateSaveOptions`), sinon `survivre`. Avant les
+      // Dégâts, le coup ou le sort est nié s'il met le porteur à 0 Blessure ou moins ou lui inflige un Critique (`recompteurDuCoup`),
+      // sinon le Destin est gardé (#6166). En Rapide, le Destin d'un héros que mène son joueur NE se touche PAS (la
+      // modale reste — vrai choix du joueur).
       if (destinTranche(s) && pickActiveModalKey(s) === 'destin' && s.pendingFateSave) {
         const destin = s.pendingFateSave;
-        const eviter = fateSaveOptions(destin.source).includes('eviter');
+        const cat = catalogueDu(s);
+        const eviter = fateSaveOptions(destin.source, cat).includes('eviter');
+        const porteur = porteurParId(s, destin.heroId);
+        const assaillant = destin.source === 'avantLesDegats' ? porteurParId(s, destin.cause.assaillantId) : undefined;
+        const issue = destin.source !== 'avantLesDegats' ? (eviter ? 'eviter' : 'survivre')
+          : porteur && assaillant && attaqueLetale(assaillant, porteur, destin.suite, cat) ? 'eviter' : 'accepter';
         programmer(() => {
           const courant = get();
           if (courant.pendingFateSave !== destin || pickActiveModalKey(courant) !== 'destin'
             || siegeDeLaCadence(courant) !== siege || !destinTranche(courant)) return;
-          jouerPourLeSiege(courant, siege, () => courant.fenetreChoisir('destin', 'issue', eviter ? 'eviter' : 'survivre'));
+          jouerPourLeSiege(courant, siege, () => courant.fenetreChoisir('destin', 'issue', issue));
         }, beatHold(get, 'autoResolve'));
       }
       return;

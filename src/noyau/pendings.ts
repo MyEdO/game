@@ -430,7 +430,7 @@ export type PendingAttack = {
  *  Modale INFLUENÇABLE (Chance/Pacte/Résilience — `FLOWS.mainEnsanglantee`, calque `reload`). Sur RÉUSSITE, l'Action
  *  déclarée s'ouvre (le `pa`/`title`/`icon` FIGÉS — la cascade d'attaque reprend telle quelle) ; sur ÉCHEC,
  *  l'objet glisse (op `disarm`) et l'Action est consommée. Chemin IA = jet inline forcé côté `doAttack`. */
-export interface PendingHandGate {
+export interface PendingHandGate extends Pick<CibleMesuree, 'sources'> {
   attackerId: string;
   /** Main gatée (loadout actif) — pour le `disarm` sur Échec (convention DROITIER `main`/`secondaire`). */
   hand: Main;
@@ -591,7 +591,7 @@ export interface RevealEntry {
 }
 /** Exposition à une Influence corruptrice (LDB 19 l.23-75) ou seuil « Corrompu » (LDB 19 l.70). Lancer →
  *  Chance → Appliquer (gainCorruption). */
-export interface PendingCorruption {
+export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {
   heroId: string;
   /** 'exposition' (défaut — LDB 19 l.23-75 : Test pour ne pas GAGNER de Points) ou
    *  'seuil' (LDB 19 l.70 : Test au franchissement — échec → « Je te renie ! »/mutation). */
@@ -795,6 +795,11 @@ export interface ToucheDeProjectile {
   /** Les Blessures critiques de la touche déjà tranchées à leur fenêtre, dans l'ordre (#1426 ; LDB 63 l.30) —
    *  posées par la seule reprise de la fenêtre. */
   critiques?: readonly DecisionDeCritique[];
+  /** La sauvegarde « 1d10 ≥ Indice » de la touche déjà tombée à sa fenêtre, jumelle d'`AttackResult.sauvegarde` : la reprise
+   *  ne rejette pas le dé. LDB 85 l.98 */
+  sauvegarde?: AttackResult['sauvegarde'];
+  /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 ; CRB 070 l.31 */
+  destin?: AttackResult['destin'];
   /** IDENTITÉ du Sort source pour la dissipation (LDB 46 l.158-160), composée à l'ouverture du
    *  lancement (`applyCast`) : donnée pure, elle voyage telle quelle plutôt que d'être recomposée à la
    *  reprise — une 2ᵉ composition serait une 2ᵉ vérité. */
@@ -914,7 +919,46 @@ export type SauvegardeSuite =
     /** Ce que l'appelant fera APRÈS le coup — entrée par le haut, jamais parquée après coup. */
     suite?: SuiteDeCoup;
   }
-  | { mode: 'projectile'; touche: ToucheDeProjectile };
+  | { mode: 'projectile'; touche: ToucheDeProjectile }
+  | { mode: 'sort'; sort: SortSurLaCible }
+  | { mode: 'manoeuvre'; touche: ToucheDeManoeuvre };
+
+/**
+ * UN SORT NON PROJECTILE SUR UNE CIBLE, en DONNÉE, jumeau de `ToucheDeProjectile` : ce que son application par cible lit
+ * après les filtres de la cible (opposition, Prière interdite, immunité de Domaine, NI). Le Destin de la cible déjà décidé
+ * à sa fenêtre y voyage. CRB 025 l.25 ; CRB 071 l.153 ; #6166
+ */
+export interface SortSurLaCible {
+  casterId: string;
+  targetId: string;
+  spell: SpellData;
+  /** Le d100 de l'Incantation, lu par le Coup Critique d'une Incantation critique. LDB 46 l.30 */
+  roll: number;
+  /** DR du Sort tel que le subit la cible (`drDuSortContre`). */
+  sl: number;
+  /** Marge de DR de l'opposition perdue par la cible (`opposedOutcome`). */
+  marge?: number;
+  duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
+  overcastDurationSteps: number;
+  chosenTableRolls?: number;
+  conjureForm?: ConjureForm;
+  sourceSpell?: OpsCtx['sourceSpell'];
+  /** Blessure Critique choisie par le lanceur. LDB 46 l.30 */
+  critWound: boolean;
+  /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 */
+  destin?: AttackResult['destin'];
+}
+
+/** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
+ *  contre la cible, sa marge, et le Destin de la cible déjà décidé à sa fenêtre. LDB 85 ; CRB 025 l.25 ; #6166 */
+export interface ToucheDeManoeuvre {
+  attackerId: string;
+  targetId: string;
+  def: ManoeuvreComposee;
+  indice: number;
+  margin?: number;
+  destin?: AttackResult['destin'];
+}
 
 /** CHARGE d'une étape de SAUVEGARDE « 1d10 ≥ Indice » (#1508) : les seuils RESTANT à jouer (grappe
  *  dépendante — le N+1 ne s'ouvre que si le N a raté, `hitModifiers.seuilsDeSauvegarde`), le premier
@@ -1298,7 +1342,7 @@ export interface ForceDoorParticipant extends RollParticipant {
   /** Arme choisie avant le jet (réglage `enfoncerLaPorte.arme`, `armesDEnfoncement`) ; absente = mains nues. */
   armeUid?: string;
   /** Jet de Corps à corps de CE héros + dégâts infligés à la porte (`degatsDEnfoncement`), ou null = pas lancé. */
-  result: { roll: number; target: number; sl: DR; damage: number } | null;
+  result: ({ roll: number; sl: DR; damage: number } & CibleMesuree) | null;
 }
 /** Enfoncer une porte À PLUSIEURS (EDO Appendice 2, « Portes ») — flux multi PARALLÈLE : la porte est
  *  un OBJET (BE = Bonus d'Endurance, B = Blessures). Chaque héros frappe INDÉPENDAMMENT (Test de
@@ -2389,7 +2433,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
  *  (relance / +1 DR) → Résilience → « Appliquer » (jetValider('soins')). Soigneur/cible résolus par `actorIn`
  *  (combat ⇄ groupe, cf. combatOrParty). `intBonus` figé à l'ouverture. La CHIRURGIE n'est pas un
  *  mode de pendingHeal : c'est une opération « armée » sur l'infirmerie (noyau/medicFlow). */
-export interface PendingHeal {
+export interface PendingHeal extends Pick<CibleMesuree, 'sources'> {
   /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
   unitesDuJet?: number;
   healerId: string;
@@ -2421,7 +2465,7 @@ export interface PendingHeal {
 }
 
 /** CRB 038 l.27+88 ; LDB 10 l.184. Le Test simple n’a pas de cumul. */
-export interface PendingSurgery extends PendingBase {
+export interface PendingSurgery extends PendingBase, Pick<CibleMesuree, 'sources'> {
   /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
   unitesDuJet?: number;
   test?: TestDeSoin;

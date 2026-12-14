@@ -153,7 +153,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
     perdreDesBlessures(get, set, patient, { blessures: harm, lieu: plaie?.location ?? 'corps', auteur: null, mitigation: 'sans' }, log, avantLaPasse); // #5173 c.7261759180 Q2
   }
   finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
-  if (get().pendingFateSave?.heroId === patient.id) return;
+  if ([get().pendingFateSave, ...get().fateSaveQueue].some((p) => p?.heroId === patient.id)) return;
   suivreLaPasse(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined);
 }
 

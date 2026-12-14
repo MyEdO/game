@@ -256,10 +256,13 @@
    (héberger, l'attribution), jusqu'à 24 du bas */
 #tablee{position:absolute}
 
-/* 8. Outil d'édition : la barre tendue en haut ; à 1280 les volets de gauche en une colonne à onglets, l'inspecteur à
-   droite, tendus jusqu'au bas ; le plan tendu entre eux, le nord à son coin bas-droit, le pied dessous */
-#barre .croix{margin-right:13px}
-#volets .fond{height:100%;box-sizing:border-box}
-#plan .fond{height:100%}
-#nord{top:auto;bottom:34px}
-#pied{position:absolute}
+/* 8. Outil d'édition : l'illustration du document ouvert au rect du plan, sous le plan de travail du kit ; l'esquisse de
+   la scène le remplit ; la carte se dessine dans la surface de l'éditeur, à 9 du rect sous le bois du cadre, son plan
+   centré à l'échelle de son cadre à 28 de ses bords (`placerLePlan`, `hotes/pions/carteDEdition.ts`) ; les ronds du zoom
+   à 8 du coin bas droit de la surface (`monterLeZoom`, `hotes/pions/surfaceDEdition.ts`) */
+#plan{position:absolute}
+#plan>svg{display:block;width:100%;height:100%}
+#carte .champ-de-la-carte{inset:9px}
+#carte .cadre-de-la-carte{width:100%;height:100%}
+#carte [data-element="plan"]{width:calc(100cqw - 56px);height:calc((100cqw - 56px) * .64)}
+:is(#plan,#carte)>.ronds-du-zoom{position:absolute;right:17px;bottom:17px}

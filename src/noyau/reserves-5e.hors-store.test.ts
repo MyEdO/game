@@ -12,7 +12,7 @@ import { stacks, projeterLesEtats } from '../engine/conditions';
 import { restoreFortune } from '../engine/fortune';
 import { regainDetermination } from '../engine/session';
 import { applyActiveEffect } from '../engine/effetsActifs';
-import { fortuneMax, resolveMax, maximaDesReserves, reporterLaHausseDesMaxima, reservesPropres } from '../engine/talentEffects';
+import { fortuneMax, resolveMax, maximaDesReserves, reporterLaHausseDesMaxima, reservesPropres, resilienceDe } from '../engine/talentEffects';
 import { actorInfluenceView, fermetureDeLaResilience } from './rollFlowFactory';
 import type { Combatant, ConditionInstance } from '../engine/types';
 
@@ -55,10 +55,14 @@ describe('Réserves d\'un héros 5e (CRB 116 l.35)', () => {
   });
 
   it('un effet qui lit la Résilience lit le Destin', () => {
+    expect(resilienceDe(en5e(heros()))).toBe(5);
+  });
+
+  it('au cœur 4e, « Je ne faillirai pas ! » se juge sur la Fortune maximale que sa dépense diminue (#6017)', () => {
     const h = en5e(heros());
-    expect(actorInfluenceView(h).resilience).toBe(5);
+    expect(actorInfluenceView(h).resilience).toBe(3);
     expect(fermetureDeLaResilience(actorInfluenceView(h), { rolled: false, failed: false })).toBeNull();
-    h.fate = 0;
+    h.fortuneDeBase = 0;
     expect(fermetureDeLaResilience(actorInfluenceView(h), { rolled: false, failed: false })).toBe('sansResilience');
   });
 

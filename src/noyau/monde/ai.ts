@@ -49,13 +49,11 @@ import {
   hitProbability,
   HORIZON_DE_BENEFICE,
   isNeutralized,
-  opIsDamage,
-  opIsHostileControl,
   spellActionValue,
-  spellIsOffensive,
   spellTargetHarm,
   opValue,
 } from './aiSpellValue';
+import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
 import { spellEffectOps } from '../../engine/flowCore';
 

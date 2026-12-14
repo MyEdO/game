@@ -186,7 +186,7 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
-      const ecran = (source: NonNullable<Jeu['pendingFateSave']>['source']) => {
+      const ecran = (source: Exclude<NonNullable<Jeu['pendingFateSave']>['source'], 'avantLesDegats'>) => {
         const pendingFateSave: NonNullable<Jeu['pendingFateSave']> = source === 'hit'
           ? { heroId: heros.id, source, cause: { genre: 'coup' }, avantLeCoup: structuredClone(heros) }
           : source === 'immediate'

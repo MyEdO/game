@@ -21,7 +21,7 @@ import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const REGLES_DE_CORRUPTION = LIVRE_DE_CORRUPTION['regles.json'].map((r) => r.id === 'influences-corruptrices'
-  ? { ...r, tests: r.tests.map((test) => test.id === 'spirituelle' ? { ...test, label: 'Test du catalogue de la partie' } : test) }
+  ? { ...r, tests: r.tests?.map((test) => test.id === 'spirituelle' ? { ...test, label: 'Test du catalogue de la partie' } : test) }
   : r);
 const COMPETENCES_DE_CORRUPTION = LIVRE_DE_CORRUPTION['skills.json'].map((skill) =>
   skill.id === 'calme' ? { ...skill, label: 'Calme du banc', characteristic: 'intelligence' as const } : skill);

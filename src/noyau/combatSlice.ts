@@ -67,6 +67,9 @@ import {
   finishPlayerAction,
   checkBattleOver,
   resumeEnemyTurn,
+  reprendreApresSauvegarde,
+  cloreLaReprise,
+  avancerLaFileDuDestin,
   poursuivreLaSerie,
   advanceTurn,
   franchirLeTour,
@@ -249,7 +252,10 @@ import {
   poseDeterminationCanceller,
   isActionLocked,
   retirerLEtat,
+  raisonVerrouEtat,
+  removeActiveEffects,
 } from '../engine/conditions';
+import { applyActiveEffect } from '../engine/effetsActifs';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import {
   bandageSeul,
@@ -320,7 +326,8 @@ import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleVal
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
-import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, depenseOfferteDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { libelleDeLaFermeture } from './libelles';
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
@@ -448,8 +455,10 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 }
 
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
- *  `depenserLaDetermination` et de son offre `gesteDeDetermination`. LDB 17 l.59-61 */
+ *  `depenserLaDetermination` et de son offre `gesteDeDetermination`, d'abord l'offre de la dépense par l'édition de la
+ *  partie (`characteristics.options`). LDB 17 l.59-61 ; CRB 025 l.11 */
 function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): string | null {
+  if (!depenseOfferteDe('determination', option, catalogueDu(s))) return libelleDeLaFermeture('nonOffert');
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
     : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
       ?? (option === 'retirerUnEtat' ? (etat ? undefined : t('agate.stateNotCarried')) : s.battle ? undefined : t('cs.determinationHorsCombat'))) ?? null;
@@ -509,7 +518,8 @@ function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, 
 }
 
 /** La bataille reprend après le Destin : la limite de Round pour une mort lente ; sinon l'issue, que le Destin différait
- *  (`checkBattleOver`, #4860), puis le tour adverse (`resumeEnemyTurn`). */
+ *  (`checkBattleOver`, #4860), puis le tour adverse (`resumeEnemyTurn`). Avant les Dégâts, la touche suspendue a d'abord
+ *  rejoué son coup entier, après-coup compris (`reprendreApresSauvegarde`). */
 function reprendreApresLeDestin(get: Get, set: Set, source: FateSaveSource): void {
   if (source === 'slow') resolveRoundBoundary(get, set);
   else if (!checkBattleOver(get, set)) resumeEnemyTurn(get, set);
@@ -676,21 +686,15 @@ const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: 
 };
 
 /**
- * « Retirez un État » par Détermination (LDB 17 l.61) — SOURCE UNIQUE des DEUX dépenses (l'actif du tour,
- * un porteur par id). Rend `false` quand la dépense n'a RIEN levé : le point n'est alors pas débité.
- *
- * Un État PORTÉ par un canal passif (`derivedFrom`) ne se retire pas à la main : le fait le reposerait
- * aussitôt. On SUSPEND donc la SOURCE qui le porte (`suspendSource`, le même applier que la Racine de
- * terre — LDB 72 l.28), le temps de la fenêtre que l'op PORTEUSE déclare (`fenetreDetermination`,
- * `ResolveWindow` en donnée ; défaut LDB 16 l.117) ; la réconciliation retire l'État, et l'expiration
- * de la fenêtre le repose. Aucune famille d'entité n'est nommée ici.
- *
- * Le pion peut être PARTAGÉ avec une cause native (KO à 0 PB — LDB 16 l.115) : ce que la suspension n'a
- * pas emporté, le retrait de LDB 17 l.61 l'emporte.
- * Le seul REFUS est celui que la donnée déclare (`raisonRefusDetermination`), ÉVALUÉ D'ABORD : rien
- * n'est soigné ni débité sur une dépense refusée. `soigne` = les Blessures que `EtatData.resolveHeals`
- * déclare (LDB 17 l.61), rendues AVANT le retrait — c'est ce soin qui lève le verrou d'À Terre
- * (LDB 18 l.15). La dépense est ATOMIQUE : retrait non acquis, le soin est repris.
+ * « Retirez un État » par Détermination, SOURCE UNIQUE des deux dépenses (l'actif du tour, un porteur par id). Rend
+ * `false` quand la dépense n'a rien levé : le point n'est alors pas débité. Un État porté par un canal passif
+ * (`derivedFrom`) suspend sa source (`suspendSource`) le temps de la fenêtre (`fenetreDetermination`) ; ce que la
+ * suspension n'a pas emporté d'un pion partagé avec une cause native, le retrait l'emporte, verrou compris quand la
+ * dépense le dit (`verrouCompris`). Un État natif qui revient si sa cause tient (`EtatData.revientSiSaCauseTient`) et
+ * dont le verrou tient est mis de côté sur la même fenêtre (`ActiveEffect.etatMisDeCote`). Le refus
+ * (`raisonRefusDetermination`) est évalué d'abord ; le soin que l'État déclare (`EtatData.resolveHeals`) précède le
+ * retrait, et se reprend si rien n'est levé. LDB 17 l.61 ; LDB 16 l.115, l.117 ; LDB 18 l.15 ; LDB 72 l.28 ;
+ * CRB 025 l.11 ; CRB 042 l.33, l.137
  */
 function retireEtatParDetermination(c: Combatant, conditionName: string, now: number, a: Applique, cat: Catalogue): boolean {
   if (raisonRefusDetermination(c, conditionName, cat)) return false;
@@ -699,8 +703,12 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   const soin: Applique = [];
   const retrait: Applique = [];
   if (soigne > 0) applyHealWounds(c, soigne, soin, { wake: false }, cat);
-  const src = c.conditions.find((x) => x.id === conditionName)?.derivedFrom?.src;
-  const fenetre = src ? fenetreDetermination(c, conditionName, now, battleRng(), cat) : undefined;
+  const inst = c.conditions.find((x) => x.id === conditionName);
+  const src = inst?.derivedFrom?.src;
+  const rechute = !src && inst && entreeDe('etats', conditionName, cat)?.revientSiSaCauseTient && raisonVerrouEtat(inst, c, cat);
+  const fenetre = src || rechute ? fenetreDetermination(c, conditionName, now, battleRng(), cat) : undefined;
+  const miseDeCote = rechute && fenetre && inst ? { label: 'Détermination (conscience)', bonus: 0, duration: fenetre, effectId: determinationWindowId(conditionName), etatMisDeCote: structuredClone(inst) } : undefined;
+  if (miseDeCote) applyActiveEffect(c, miseDeCote, retrait, cat);
   if (src && fenetre) {
     // GRANULAIRE (#1695) : « Retirez un État » (LDB 17 l.61) — une source qui en porte PLUSIEURS
     // (Transmutation de Chamon : Aveuglé, Assourdi, Sonné) ne perd que celui que la dépense vise.
@@ -709,8 +717,10 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   }
   // LDB 17 l.61 ; Lustria 86 l.90
   const pions = (c.activeEffects ?? []).some((e) => e.retraitParDetermination === conditionName) ? stacks(c, conditionName, cat) : 1;
-  if (stacks(c, conditionName, cat) >= avant) retrait.push(...retirerLEtat(c, conditionName, pions, cat));
+  const portee = depenseOfferteDe('determination', 'retirerUnEtat', cat)?.verrouCompris ? 'verrouCompris' : 'natifs';
+  if (stacks(c, conditionName, cat) >= avant) retrait.push(...retirerLEtat(c, conditionName, pions, cat, undefined, portee));
   const retire = stacks(c, conditionName, cat) < avant;
+  if (!retire && miseDeCote) removeActiveEffects(c, (e) => e === miseDeCote, retrait, cat);
   // ATOMICITÉ : le point n'est pas débité quand rien n'est levé (appelants) — le soin ne doit pas rester
   // non plus. Reste ici le retrait qu'un PLANCHER de pions dérivés refuse (`retireEtat`).
   if (!retire && soigne > 0) {
@@ -2450,57 +2460,74 @@ export function createCombatSlice(get: Get, set: Set) {
 /** Les choix des fenêtres du combat (`CorpsDesChoix`) : `fenetreChoisir` les joue, parmi les valeurs que l'état ouvre
  *  (`OUVERTS_DU_CHOIX`). */
 export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' | 'cibleDeMonture' | 'debutDuRound'> {
-  /** Le Point de Destin sacrifié (LDB 17 l.29-32) résout la suspension `pendingFateSave`. */
+  /** Le Point de Destin sacrifié (LDB 17 l.29-32) résout la tête de la file `pendingFateSave`, que la fenêtre suivante
+   *  remplace (`avancerLaFileDuDestin`). Avant les Dégâts, la touche suspendue reprend avec le choix (CRB 025 l.25), ses
+   *  lignes closes par `cloreLaReprise` ; la dernière fenêtre tranchée rend la main à ce qui l'attendait, hors bataille
+   *  comme en bataille, où le tour adverse reprend ensuite. */
+  const reprendreApresLeChoix = (p: NonNullable<Jeu['pendingFateSave']>, issue: ChoixDesFenetres['destin']['issue']): void => {
+    if (p.source === 'avantLesDegats') {
+      const lignes = reprendreApresSauvegarde(get, set, p.suite, { destin: { nie: issue === 'eviter' } });
+      const cible = porteurParId(get(), p.heroId);
+      if (lignes.length && cible) cloreLaReprise(get, set, cible, lignes, p.cause.assaillantId);
+    }
+    if (get().pendingFateSave) {
+      set(touchActors(get()));
+      return;
+    }
+    if (get().battle) reprendreApresLeDestin(get, set, p.source);
+    else if (p.source === 'avantLesDegats') set(touchActors(get()));
+    else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, issue);
+  };
   const issues = {
     eviter: () => {
       const p = get().pendingFateSave;
-      if (p?.source !== 'hit') return; // `fateSaveOptions` : seul un coup s'évite
+      if (p?.source !== 'hit' && p?.source !== 'avantLesDegats') return; // `fateSaveOptions` : seul un coup s'évite
       const hero = porteurParId(get(), p.heroId);
-      set({ pendingFateSave: null });
+      avancerLaFileDuDestin(get, set);
       if (!hero) return;
-      // LDB 17 l.32 : le porteur rendu à son état d'avant le coup, puis le Point de Destin dépensé.
-      for (const cle of Object.keys(hero)) if (!(cle in p.avantLeCoup)) delete (hero as unknown as Record<string, unknown>)[cle];
-      Object.assign(hero, p.avantLeCoup);
-      // Les liens levés par la mise hors de combat (`clearEngagementOf`), reposés des deux côtés sur les vivants ; un lien
-      // vers un absent ou un hors de combat sort de la liste du héros.
-      for (const [cle, lier] of [['engagedWith', setEngaged], ['contactWith', setContact], ['grapplingWith', setGrapple]] as const) {
-        const vivants = (hero[cle] ?? []).map((id) => porteurParId(get(), id)).filter((o): o is Combatant => !!o && !isOutOfAction(o, get().catalogue));
-        if (hero[cle]) hero[cle] = vivants.map((o) => o.id);
-        for (const o of vivants) lier(hero, o);
+      // LDB 17 l.32 : le porteur rendu à son état d'avant le coup, puis le Point de Destin dépensé ; CRB 025 l.25 : avant
+      // les Dégâts, le coup n'a encore rien écrit sur lui.
+      if (p.source === 'hit') {
+        for (const cle of Object.keys(hero)) if (!(cle in p.avantLeCoup)) delete (hero as unknown as Record<string, unknown>)[cle];
+        Object.assign(hero, p.avantLeCoup);
+        // Les liens levés par la mise hors de combat (`clearEngagementOf`), reposés des deux côtés sur les vivants ; un lien
+        // vers un absent ou un hors de combat sort de la liste du héros.
+        for (const [cle, lier] of [['engagedWith', setEngaged], ['contactWith', setContact], ['grapplingWith', setGrapple]] as const) {
+          const vivants = (hero[cle] ?? []).map((id) => porteurParId(get(), id)).filter((o): o is Combatant => !!o && !isOutOfAction(o, get().catalogue));
+          if (hero[cle]) hero[cle] = vivants.map((o) => o.id);
+          for (const o of vivants) lier(hero, o);
+        }
       }
       const sacrifice = varierLaReserve(hero, 'fate', -1);
       const anim = acquireAnimositeOnFate(get, set, hero, p.cause.assaillantId); // ADE II 09 l.15
       journaliser(get, set, sacrifice ? [entreeDeFait(hero, sacrifice, { libelle: t('journal.destin.eviter') })] : [], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
-      if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'eviter');
+      reprendreApresLeChoix(p, 'eviter');
     },
     survivre: () => {
       const p = get().pendingFateSave;
-      if (!p) return;
+      if (!p || p.source === 'avantLesDegats') return; // `fateSaveOptions` : survivre ne s'offre qu'à la mort
       const hero = porteurParId(get(), p.heroId);
-      set({ pendingFateSave: null });
+      avancerLaFileDuDestin(get, set);
       if (!hero) return;
       const sortie: Applique = [];
       if (!survivreParLeDestin(hero, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), !!get().battle, sortie, get().catalogue)) return; // #237
       const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
       journaliser(get, set, sortie, 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
-      if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'survivre');
+      reprendreApresLeChoix(p, 'survivre');
     },
     accepter: () => {
       const p = get().pendingFateSave;
       if (!p) return;
       const hero = porteurParId(get(), p.heroId);
-      set({ pendingFateSave: null });
-      if (hero) {
+      avancerLaFileDuDestin(get, set);
+      if (hero && p.source !== 'avantLesDegats') {
         const mort: Applique = [];
         constaterDeces(hero, p.cause, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), mort, get().catalogue);
         journaliser(get, set, mort, 'mort', { actorId: hero.id });
       }
-      if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'accepter');
+      reprendreApresLeChoix(p, 'accepter');
     },
   } satisfies Record<ChoixDesFenetres['destin']['issue'], () => void>;
   return {
@@ -2515,7 +2542,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       },
     },
     debutDuRound: {
-      // LDB 17 l.25, LDB 62 l.298-300 : en tête de l'ordre du Round, 1 Chance sauf arme Rapide.
+      // LDB 17 l.25 ; LDB 62 l.298-300
       promouvoir: (heroId) => {
         const battle = garanti(get().battle, heroId, 'bataille de la pause');
         const hero = garanti(inBattleId(battle, heroId), heroId, 'héros promu');

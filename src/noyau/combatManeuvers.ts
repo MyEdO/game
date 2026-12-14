@@ -68,7 +68,8 @@ import { inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
 import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
-import type { CascadeStep, PendingDefense } from './pendings';
+import type { CascadeStep, PendingDefense, ToucheDeManoeuvre } from './pendings';
+import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { sizeGap } from '../engine/size';
 import { EFFET_BATTU } from '../engine/effetsActifs';
@@ -108,7 +109,7 @@ import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
@@ -178,6 +179,23 @@ export function applyManeuverEffects(
   const pull = tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, hadEmpetre);
   if (pull && pull.length) lines.push(...pull);
   return lines;
+}
+
+/** LA TOUCHE D'UNE MANŒUVRE SUR UNE CIBLE, RÉ-ENTRANTE (#6166) : une attaque qui la touche, son Destin s'offre avant les
+ *  effets (`destinAvantLesDegats`) et la reprise de sa fenêtre la rappelle avec la décision ; niée, la manœuvre n'a aucun
+ *  effet sur elle, sinon `applyManeuverEffects`. Lu par la voie silencieuse et par l'applier `defenseDeManoeuvre`.
+ *  CRB 025 l.25 ; LDB 85 */
+export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: ToucheDeManoeuvre): EntreeDuJournal[] {
+  const attacker = inBattleId(get().battle, touche.attackerId);
+  const tgt = inBattleId(get().battle, touche.targetId);
+  if (!attacker || !tgt) return [entreeDeConsequencePerdue({ libelle: dataLabel(touche.def.label) }, 'cible')];
+  const destin = destinAvantLesDegats(tgt, touche.destin, get().catalogue);
+  if (destin === 'offert') {
+    ouvrirLaFenetreDuDestin(get, set, { heroId: tgt.id, source: 'avantLesDegats', suite: { mode: 'manoeuvre', touche }, cause: { genre: 'coup', assaillantId: attacker.id } });
+    return [];
+  }
+  if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(attacker, tgt, undefined) }];
+  return applyManeuverEffects(get, set, attacker, touche.def, tgt, touche.indice, touche.margin, battleRng());
 }
 
 /** Adversaire ADJACENT, encore actif, plus petit que `c` d'au moins `ecart` catégories de Taille.
@@ -530,6 +548,10 @@ function indiceContre(attacker: Combatant, indice: number, projectile: Incantati
   return projectile ? degatsDuProjectileContre(attacker, indice, projectile, tgt, cat) : indice;
 }
 
+/** La touche de `def` sur `tgt`, en donnée (`ToucheDeManoeuvre`). */
+const toucheDeManoeuvre = (attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, margin: number | undefined): ToucheDeManoeuvre =>
+  ({ attackerId: attacker.id, targetId: tgt.id, def: structuredClone(def), indice, ...(margin != null ? { margin } : {}) });
+
 /** Les défenseurs SURFACÉS d'une manœuvre — influençables, ils jouent leur défense en cascade
  *  (`defenseDeManoeuvre`) et rien ne leur est appliqué à la résolution. MÊME prédicat que TOUTES les autres
  *  défenses (`defenseSurfaced`, #989). Opposition réelle exigée : jet d'attaquant présent, défense ≠
@@ -595,7 +617,7 @@ export function resolveManeuver(
       margin = opp.netSL + (def.modeDAvantage === 'variable' ? spent : 0);
     }
     emitCoupDeManoeuvre(attacker, def, tgt, true);
-    lines.push(...applyManeuverEffects(get, set, attacker, def, tgt, indiceContre(attacker, indice, projectile, tgt, cat), margin, rng));
+    lines.push(...appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, tgt, indiceContre(attacker, indice, projectile, tgt, cat), margin)));
   };
 
   // SUR SOI (transformation, mue, auto-buff) : aucune cible adverse ni opposition — jamais de cascade.
@@ -1068,7 +1090,7 @@ export const TABLES = {
       // +1 DR/Avantage variable), puis on applique les effets.
       const margin = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la défense de manœuvre').netSL + (def.modeDAvantage === 'variable' ? md.spent : 0);
       emitCoupDeManoeuvre(attacker, def, hero, true);
-      const journal = applyManeuverEffects(get, set, attacker, def, hero, indiceContre(attacker, md.indice, md.projectile, hero, get().catalogue), margin, battleRng());
+      const journal = appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, hero, indiceContre(attacker, md.indice, md.projectile, hero, get().catalogue), margin));
       syncManeuver();
       return { applique: journal };
     },

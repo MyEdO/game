@@ -78,10 +78,6 @@
     'titre-libre/toile': [-6, 176, 612, 58], 'titre-libre/corps': [4, 242, 976, 240],
     /* la colonne des entrées : la principale, l'instant qu'elle reprend, les autres */
     'entrees/principale': [0, 0, 330, 52], 'entrees/reprise': [4, 58, 326, 18], 'entrees/autres': [0, 88, 330, 372],
-    /* l'outil d'édition, sur la grille des colonnes : aux volets le contenu de l'ouvert, ses gestes au pied ; à
-       l'inspecteur ce qui est choisi, ses propriétés, la validation au pied */
-    'volets/plein': [10, 34, 202, 446], 'volets/geste': [10, 492, 202, 96],
-    'inspecteur/tete': [14, 26, 254, 58], 'inspecteur/corps': [14, 90, 254, 410], 'inspecteur/geste': [14, 503, 254, 100],
   };
   /* le rect d'une place dans la page, au relevé `place` de `rendre.mjs` : sa ligne, depuis le fond que la ligne de son
      cadre lui donne (le rect de `Kit.CADRES`, moins le bois) */
@@ -91,7 +87,9 @@
     const bois = parseFloat(getComputedStyle(piece).paddingLeft) * echelle, haut = parseFloat(getComputedStyle(piece).paddingTop) * echelle;
     return { x: cadre.x + bois + ligne[0] * echelle, y: cadre.y + haut + ligne[1] * echelle, width: ligne[2] * echelle, height: ligne[3] * echelle };
   };
-  const poserLesPlaces = () => document.querySelectorAll('#ui [data-place]').forEach((e) => {
+  /* chaque place d'une pièce de la page à sa ligne ; celles d'un écran que le kit monte hors de toute pièce (la colonne
+     de l'inspecteur de `GABARITS.edition`), le kit les dispose */
+  const poserLesPlaces = () => document.querySelectorAll('#ui [data-piece] [data-place]').forEach((e) => {
     const ligne = PLACES[e.dataset.place];
     if (!ligne) throw new Error(`place ${e.dataset.place} : hors table`);
     const piece = e.closest('[data-piece]'), fond = (piece.querySelector(':scope > .fond') ?? piece).getBoundingClientRect(), porteur = e.offsetParent.getBoundingClientRect();
@@ -707,76 +705,6 @@
     ...(c.attribution ? [Kit.cadre(`${c.attribution.heros.map((h) => Kit.rang({ portrait: portraitDuBuste(h.id), nom: echapper(h.nom), cle: `rang ${echapper(h.nom)}`, gothique: 'moyen', sous: echapper(h.carriere), fin: Kit.segments(c.attribution.joueurs.map(echapper).map((o) => [o, o]), echapper(h.joueur), '') })).join('')}
       <div class="mj"><div class="r">${Kit.nom({ texte: 'Maître du Jeu', taille: 'grand' })}<i>${echapper(c.attribution.maitre.note)}</i></div>${Kit.segments([c.attribution.maitre.sans, ...c.attribution.joueurs].map(echapper).map((o) => [o, o]), echapper(c.attribution.maitre.joueur ?? c.attribution.maitre.sans), '')}</div>`, { fond: 'parchemin', ruban: 'Attribution des héros', attrs: pose('attribution', { piece: 'volet-droit' }) })] : []),
     Kit.croix(dessin('croix'), 'data-piece="fermer"')];
-
-  /* ───────── l'éditeur ───────── */
-  /* la barre : le projet, les documents, les gestes par groupe ; seul le principal garde son libellé à 1280, les autres
-     leur pictogramme (`../dispositions.md`, « Outil d'édition ») ; la croix au bout */
-  const gesteDeLaBarre = (g) => (g.principal ? Kit.plaque(echapper(g.libelle), '', { icone: dessin(g.id), armee: true, taille: 'petite' })
-    : Kit.plaque('', '', { icone: dessin(g.id), fermee: !!g.ferme, taille: 'petite' }));
-  const barreDe = (e) => Kit.cadre(`${Kit.medaillon(dessin('plume'), { taille: 'moyen', inerte: true })}
-    <div>${Kit.titre({ texte: echapper(e.projet.nom), cle: 'titre', ecran: true })}${Kit.sousTitre({ texte: echapper(e.projet.sous) })}</div>
-    ${Kit.segments(e.documents.map(echapper).map((o) => [o, o]), echapper(e.document), '')}<div class="espace"></div>
-    ${e.gestes.map((g) => `<div class="lot-de-gestes">${g.map(gesteDeLaBarre).join('')}</div>`).join('')}${Kit.croix(dessin('croix'), '')}`, { fond: 'bois', attrs: pose('barre', { piece: 'barre-d-outils' }) });
-  /* les volets de gauche, une seule colonne en onglets : l'ouvert, son contenu au plein de la grille des colonnes, ses
-     gestes au pied (`colonne`) */
-  const voletsDe = (e, contenu) => Kit.cadre(colonneAuxPlaces('volets', contenu), { fond: 'bois', tete: Kit.onglets(e.volets.map((v) => [echapper(v), echapper(v)]), echapper(e.volet)), attrs: pose('volets') });
-  const outilDePalette = (e) => (o) => `<div class="o${o.id === e.outil ? ' la' : ''}">${Kit.picto(dessin(o.id), 20, o.id === e.outil ? '#2a1a08' : '#e2c06a', 1.5)}<span>${echapper(o.libelle)}</span></div>`;
-  const paletteDe = (e) => `<div class="outils">${e.outils.map(outilDePalette(e)).join('')}</div>`;
-  const validationDe = (v) => `${Kit.rubrique({ texte: 'Validation' })}<div class="valide">${Kit.picto(dessin('coche'), 15, '#3d5a1c', 2.2)}<span>${echapper(v)}</span></div>`;
-  const renvoiDeLaLogique = (nom) => Kit.ligneDeListe({ nom: echapper(nom), fin: Kit.picto(dessin('droite'), 14, '', 2) });
-  const VALEURS_DE_PROPRIETE = {
-    texte: (p) => echapper(p.texte),
-    valeurs: (p) => Kit.segments(p.valeurs.map((v, k) => [String(k), echapper(v)]), String(p.tenue), ''),
-    oui: (p) => ouiNon(p.oui),
-    defile: (p) => `<span class="pas-a-pas">${Kit.picto(dessin('gauche'), 13, '#5a4530', 2)}<b class="rubrique">${echapper(p.defile)}</b>${Kit.picto(dessin('droite'), 13, '#5a4530', 2)}</span>`,
-    nombre: (p) => Kit.moinsPlus(`<b class="copies">${p.nombre}</b>`, REGLAGE),
-  };
-  const proprieteDe = (p) => Kit.ligne({ libelle: echapper(p.libelle), valeur: VALEURS_DE_PROPRIETE[Object.keys(VALEURS_DE_PROPRIETE).find((k) => k in p)](p), etat: p.grise ? 'grise' : '' });
-  /* un geste dans le corps de l'inspecteur, une entrée parmi les autres */
-  const gesteDeLInspecteur = (libelle, icone) => `<div class="geste">${Kit.plaque(libelle, '', { icone: dessin(icone), taille: 'petite' })}</div>`;
-  /* l'inspecteur, sur la grille des colonnes (`colonne`) : en tête ce qui est choisi, ou l'outil armé ; au corps ses
-     propriétés, ou les options de l'outil (`liste` : celles d'un outil qui choisit parmi tous les genres du système, le
-     terrain) ; au pied la validation, ou ce qui retire ce qui est choisi (`supprimer`) */
-  const inspecteur = ({ genre, sous, corps, liste = false, validation, supprimer = '' }) => Kit.cadre(colonneAuxPlaces('inspecteur', {
-    tete: `${Kit.titre({ texte: genre, cle: 'choisi' })}${Kit.sousTitre({ texte: sous })}${Kit.filet()}`, corps, liste,
-    geste: validation ? validationDe(validation) : supprimer && Kit.plaque(supprimer, '', { icone: dessin('croix'), taille: 'petite' }),
-  }), { fond: 'parchemin', ruban: 'Inspecteur', attrs: pose('inspecteur') });
-  const inspecteurDe = (i, validation) => inspecteur({ genre: echapper(i.genre), sous: echapper(i.ou ?? i.options), validation, supprimer: echapper(i.supprimer ?? ''), liste: 'terrains' in i, corps: 'terrains' in i
-    ? `${Kit.rubrique({ texte: 'Pinceau' })}<div class="pinceau">${Kit.segments(i.pinceaux.valeurs.map((v, k) => [String(k), echapper(v)]), String(i.pinceaux.tenue), '')}</div>
-      ${Kit.rubrique({ texte: 'Terrains' })}<div class="terrains">${i.terrains.map((n) => `<b class="${n === i.terrain ? 'la' : ''}">${echapper(n)}</b>`).join('')}</div>`
-    : `${i.nom ? Kit.champ('Nom', '', { valeur: i.nom, enSaisie: true }) : ''}${i.proprietes.map(proprieteDe).join('')}
-      ${i.inventaire ? `${Kit.rubrique({ texte: 'Inventaire' })}${Kit.glose({ texte: echapper(i.inventaire.vide) })}${gesteDeLInspecteur(echapper(i.inventaire.ajouter), 'plus')}` : ''}
-      ${i.troupe ? `${Kit.rubrique({ texte: 'Poser une troupe' })}${i.troupe.map(proprieteDe).join('')}` : ''}
-      ${i.renvois.rubrique ? `${Kit.rubrique({ texte: echapper(i.renvois.rubrique) })}` : ''}${i.renvois.noms.map(renvoiDeLaLogique).join('')}` });
-  const PICTO_DU_POINTE = { selection: 'selection', terrain: 'terrain' };
-  /* l'éditeur de scène : le volet des scènes ou la palette, le plan quadrillé et ses couches, le pied, l'inspecteur */
-  const editeurDeScene = (e) => [fondDeTable(), barreDe(e),
-    voletsDe(e, e.volet === e.volets[0] ? { corps: e.scenes.noms.map((n) => Kit.ligneDeListe({ nom: echapper(n), choisie: n === e.scenes.ouverte })).join(''), liste: true,
-      geste: `<div class="gestes">${e.scenes.gestes.map((g, k) => Kit.plaque(echapper(g), '', { icone: k ? '' : dessin('plus'), taille: 'petite' })).join('')}</div>` } : { corps: paletteDe(e) }),
-    Kit.cadre(planDeScene(e.plan), { attrs: pose('plan'), tete: `
-      <div id="couches">${e.couches.noms.map((n, k) => Kit.plaque(echapper(n), '', { armee: k === e.couches.tenue, icone: k === e.couches.tenue ? dessin('couches') : '', taille: 'petite' })).join('')}${Kit.plaque(echapper(e.couches.ajouter), '', { icone: dessin('plus'), taille: 'petite' })}${e.couches.retirer ? Kit.plaque(echapper(e.couches.retirer.libelle), '', { fermee: true, taille: 'petite', bulle: raison(echapper(e.couches.retirer.refus)) }) : ''}</div>
-      <div id="nord" class="rubrique ombre">${Kit.picto(dessin('route'), 18)}Nord : ${e.nord}° dans le sens horaire</div>` }),
-    `<div id="pied" class="bois" data-piece="pied">${Kit.picto(dessin(PICTO_DU_POINTE[e.outil]), 16)}<span data-texte="pointé">${e.pointe.map(echapper).join(Kit.separateur())}</span><span class="v">${e.taille.cases[0]} × ${e.taille.cases[1]} cases${Kit.separateur()}${pluriel(e.taille.entites, 'entité')}</span></div>`,
-    inspecteurDe(e.inspecteur, e.validation)];
-  /* l'éditeur de la carte du monde : les lieux, les routes ou la palette ; la carte ; l'inspecteur du lieu choisi */
-  const editeurDeLaCarte = (e) => {
-    const lieu = (id) => e.lieux.find((l) => l.id === id), choisi = lieu(e.choisi), sesRoutes = e.routes.filter((r) => r.de === e.choisi || r.vers === e.choisi);
-    const depuis = `Depuis ${echapper(choisi.nom)}`;
-    const VOLETS = [
-      () => ({ corps: e.lieux.map((l) => Kit.ligneDeListe({ marque: Kit.picto(dessin('epingle'), 16), nom: echapper(l.nom), choisie: l.id === e.choisi })).join(''), liste: true }),
-      () => ({ corps: `<div id="routes">${e.routes.map((r) => Kit.ligneDeListe({ nom: `${echapper(lieu(r.de).nom)} – ${echapper(lieu(r.vers).nom)}`, precision: `${r.km} km${Kit.separateur()}${r.modes.map(echapper).join(', ')}` })).join('')}</div>`, liste: true }),
-      () => ({ corps: paletteDe(e) }),
-    ];
-    return [fondDeTable(), barreDe(e),
-      voletsDe(e, VOLETS[e.volets.indexOf(e.volet)]()),
-      Kit.cadre(carteDeLEditeur({ titre: echapper(e.carte), lieux: e.lieux.map((l) => ({ nom: echapper(l.nom), genre: l.genre, place: l.place, choisi: l.id === e.choisi })), routes: e.routes.map((r) => ({ de: e.lieux.indexOf(lieu(r.de)), vers: e.lieux.indexOf(lieu(r.vers)), km: r.km })) }), { fond: 'parchemin', attrs: pose('plan') }),
-      `<div id="pied" class="bois" data-piece="pied">${Kit.picto(dessin('epingle'), 16)}<span>${pluriel(e.lieux.length, 'lieu')}${Kit.separateur()}${pluriel(e.routes.length, 'route')}${Kit.separateur()}Modes : ${[...new Set(e.routes.flatMap((r) => r.modes))].map(echapper).join(', ')}</span></div>`,
-      inspecteur({ genre: 'Lieu', sous: `${echapper(e.document)}${Kit.separateur()}${e.lieu.coordonnees.join(', ')}`, validation: e.validation, corps: `${Kit.champ('Nom', '', { valeur: choisi.nom, enSaisie: true })}${Kit.ligne({ libelle: 'Scène', valeur: VALEURS_DE_PROPRIETE.defile({ defile: e.lieu.scene }) })}
-        ${Kit.rubrique({ texte: 'Plan du lieu' })}<div class="plan-du-lieu">${echapper(e.lieu.plan)}</div>
-        ${Kit.rubrique({ texte: `Établissements (${e.lieu.etablissements})` })}${gesteDeLInspecteur('Ajouter un établissement', 'plus')}
-        ${Kit.rubrique({ texte: `Routes (${sesRoutes.length})` })}${sesRoutes.map((r) => `${Kit.ligne({ libelle: echapper(lieu(r.de === e.choisi ? r.vers : r.de).nom), valeur: `${r.km} km`, format: 'nombre' })}
-          ${Kit.ligne({ libelle: 'Sens', valeur: Kit.segments([['deux', 'Les deux sens'], ['un', depuis]], r.deuxSens ? 'deux' : 'un', ''), variante: 'empilee' })}`).join('')}` })];
-  };
 
   /* ───────── les lieux et la route ───────── */
   /* le groupe du bandeau, ce que dit chaque héros : le poste ou l'activité qu'il tient, ou ce qui l'attend */
@@ -1707,9 +1635,30 @@
   GABARITS.gestion = GESTIONS[etat.decor];
   /* 9. Consultation : le Compendium, sur la table */
   GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', 'outils/outils.js'], poser: compendium };
-  /* 8. Outil d'édition : la scène vue de dessus ou la carte du monde, sur la table */
-  GABARITS.edition = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', 'outils/outils.js', 'outils/editeur.js'],
-    poser: 'lieux' in etat ? editeurDeLaCarte : editeurDeScene };
+  /* 8. Outil d'édition : le plan de travail du kit (`Kit.monterLeGabarit('edition')`) sur l'illustration du document
+     ouvert, ses ronds du zoom (`Kit.rondsDuZoom`) au coin du plan : l'esquisse de la scène (`planDeScene`,
+     `outils/editeur.js`), ou la carte du monde comme la surface de l'éditeur web (`hotes/pions/carteDEdition.ts`), le plan
+     de la zone `editeur.carte` dessiné par le kit aux symboles du projet (`Kit.DESSINS_DES_MOTIFS`) sous le titre de la
+     zone `editeur.titre` et la rose, puis annoté des cartouches de ses lieux et des distances de ses routes
+     (`Kit.annoterLePlan`) ; le kit s'accroche aux classes `edition edition-complete` de l'écran (`hotes/kit/ecran.css`),
+     ses feuilles celles du thème `edition` (`scripts/web/construire-une-page.mjs`) */
+  GABARITS.edition = {
+    feuilles: ['page', 'ecran', 'barreDEdition', 'voletsDEdition', 'inspecteurDEdition', '../pions/carteDEdition'].map((f) => `../../../../kit/${f}.css`), scripts: ['outils/editeur.js'],
+    poser: (e) => {
+      ecran.classList.add('edition', 'edition-complete');
+      const d = { icone: (id) => Kit.ICON_DEFS[id], motifs: { ...Kit.CADRE_DES_MOTIFS, dessins: Kit.DESSINS_DES_MOTIFS }, decor: { largeur: 100, hauteur: 64 } };
+      const carte = e.zones['editeur.carte'];
+      const zoom = Kit.rondsDuZoom({ zoomAvant: d.icone('interface/zoom-avant'), zoomArriere: d.icone('interface/zoom-arriere') });
+      const plan = document.createElement('div');
+      plan.innerHTML = Kit.dessinerLesElements(carte, d);
+      if (carte.length) Kit.annoterLePlan(plan.querySelector('svg'), carte[0], e.plan.routes, d.decor);
+      return [carte.length
+        ? `<div ${pose('carte', { piece: 'plan' })} class="carte-d-edition parchemin"><div class="champ-de-la-carte"><div class="cadre-de-la-carte">${plan.innerHTML}
+          <div class="titre-de-la-carte">${Kit.titre({ texte: echapper(e.zones['editeur.titre'][0].texte) })}${Kit.filet()}</div>${Kit.ROSE}</div></div>${zoom}</div>`
+        : `<div ${pose('plan')}>${planDeScene(e.decor)}${zoom}</div>`,
+      Kit.monterLeGabarit('edition', e.zones, d, { plan: e.plan })];
+    },
+  };
 
   const charger = (src) => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error(`script ${src}`)); document.body.append(s); });
   const lier = (href) => new Promise((ok, ko) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = ok; l.onerror = () => ko(new Error(`feuille ${href}`)); document.head.append(l); });
