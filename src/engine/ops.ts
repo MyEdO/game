@@ -16,7 +16,7 @@
 import type { z } from 'zod';
 import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
@@ -409,21 +409,18 @@ export function isValidFormula(f: unknown): f is Formula {
 }
 
 /**
- * FENÊTRE ouverte par une dépense de Point de Détermination sur l'État qu'une op `condition` PASSIVE
- * porte (`LDB 17 l.61`) : le fait source est SUSPENDU le temps de cette fenêtre — la réconciliation
- * retire alors l'État, l'échéance le repose si la cause tient toujours.
- *  - ABSENTE : `{ scale:'rounds', left:1 }`. `LDB 16 l.117` ne parle QUE de l'État *Inconscient* ;
- *    le défaut s'étend à tout État dérivé d'un canal passif (valeur maison, éditable par `resolveWindow`).
- *  - `'none'` : la dépense est REFUSÉE — `LDB 20 l.188`.
- *  - `rounds`/`clock` : durée AUTHORÉE, chaque terme étant une `Formula` (donc un `{rule}` éditable
- *    quand le livre ne chiffre pas la fenêtre — `LDB 20 l.170`).
- * DISTINCTE de `durationRounds`/`durationMinutes`/`durationHours`, qui sont la durée de l'ÉTAT POSÉ.
+ * FENÊTRE ouverte par une dépense de Point de Détermination sur l'État qu'une op `condition` PASSIVE porte : le fait
+ * source est SUSPENDU le temps de cette fenêtre, la réconciliation retire l'État, l'échéance le repose si la cause tient
+ * toujours. Absente : un Round (LDB 16 l.117, étendu en valeur maison à tout État dérivé) ; `'none'` : refus
+ * (LDB 20 l.188) ; `rounds`/`clock` : durée authorée en `Formula` (LDB 20 l.170). Distincte de la durée de l'État posé
+ * (`durationRounds`/`durationMinutes`/`durationHours`). LDB 17 l.61
  */
 export type ResolveWindow = z.output<typeof fenetreDeDeterminationSchema>;
 
-/** Résout la fenêtre ci-dessus en `Duration` — `undefined` = REFUS (`'none'`). PURE (`now` injecté). */
+/** Résout la fenêtre ci-dessus en `Duration` sous `cat`, `undefined` pour un refus. PURE (`now` injecté).
+ *  CRB 025 l.11 ; CRB 042 l.33, l.137 */
 export function resolveWindowDuration(w: ResolveWindow | undefined, ref: Combatant, now: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Duration | undefined {
-  if (w === undefined) return { scale: 'rounds', left: 1 };
+  if (w === undefined || coeurDeLaPartie(cat) === '5e') return { scale: 'rounds', left: 1 };
   if (w === 'none') return undefined;
   if (w.scale === 'rounds') return { scale: 'rounds', left: resolveFormula(w.left, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) };
   return { scale: 'clock', until: now + resolveFormula(w.minutes, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) };

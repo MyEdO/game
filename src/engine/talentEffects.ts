@@ -125,6 +125,9 @@ type ReserveVariee = 'fate' | 'fortune' | 'determination' | 'perteDeResilience';
 const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
   (reserve === 'fate' || reserve === 'fortune' ? reserve : modeleDe(hero).reserves[reserve]);
 
+/** Ce que porte la réserve `reserve` de `hero`, lu sur le champ que `varierLaReserve` fait varier. CRB 116 l.35 ; #6017 */
+export const valeurDeLaReserve = (hero: Combatant, reserve: ReserveVariee): number => hero[champVarie(hero, reserve)] ?? 0;
+
 /** Variation `delta` de la réserve `reserve` de `hero`, plancher 0 ; le fait de la variation RÉELLE, `null` sans
  *  variation. LDB 17 ; CRB 116 l.35 */
 export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number): FaitDeReserve | null {

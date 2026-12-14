@@ -8,11 +8,8 @@ import { campOf } from './relations';
 import { basculerHorsDeCombat, COND, faitsDesPoses, poserInconscientSiAbsent, purgerEtats, sortirDeLaRencontre } from './conditions';
 import { applyHealWounds } from './healing';
 
-/**
- * Relance d'un Test par un Point de Chance — LDB 17 l.23 ; unicité de la relance — LDB 12 l.40.
- * `ownRollFailed` se juge sur le jet PROPRE du personnage (LDB 12 l.13), jamais sur l'issue d'une
- * opposition.
- */
+/** Relance d'un Test par un Point de Chance au cœur 4e, `ownRollFailed` jugé sur le jet propre. LDB 17 l.23 ;
+ *  LDB 12 l.13, l.40 */
 export function canReroll(ownRollFailed: boolean, alreadyRerolled: boolean): boolean {
   return ownRollFailed && !alreadyRerolled;
 }

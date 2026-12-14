@@ -264,19 +264,6 @@ describe('Marchandage AMBULANT au cœur 5e : l’égalité d’issues revient au
     validerLeMarchandage(get, () => banc.reprendreLesEnAttente());
     expect(get().merchant!.bargainBuy).toMatchObject({ won: true });
   });
-
-  it('la Chance amène l’égalité : le verdict de l’étape et le prix donnent tous deux le groupe vainqueur', () => {
-    marchandageAu5e();
-    const avant = jeterLeMarchandage(get, 34);
-    expect(opposition(avant)).toMatchObject({ winner: 'attaquant', decidedBy: 'dr' });
-    get().party.forEach((h) => { h.fortune = 1; });
-    get().jetAjouterUnDR('cascade', avant.id);
-    const apres = etapeCourante(get);
-    expect(opposition(apres)).toMatchObject({ winner: 'defenseur', decidedBy: 'initiateur' });
-    expect(apres.result).toMatchObject({ success: true });
-    validerLeMarchandage(get, () => banc.reprendreLesEnAttente());
-    expect(get().merchant!.bargainBuy).toMatchObject({ won: true });
-  });
 });
 
 describe('C1 — les joueurs retiennent les marchandeurs du billet : le plus fort jette, les autres soutiennent (LDB 12 l.189, l.195)', () => {

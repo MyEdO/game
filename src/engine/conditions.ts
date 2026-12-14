@@ -757,12 +757,10 @@ export function fenetreDetermination(c: Combatant, conditionId: string, now: num
 }
 
 /**
- * RAISON pour laquelle un Point de Détermination ne peut RIEN sur cet État — `undefined` = la dépense
- * est ouverte. Consommée par le store ET par l'UI (l'affordance porte sa raison au survol, jamais un
- * bouton muet). Le refus est en DONNÉE : l'op porteuse déclare une fenêtre `'none'` (LDB 20 l.188).
- * Partout ailleurs la dépense passe : État non dérivé → retrait d'un pion (LDB 17 l.61) ; État dérivé
- * → la source est SUSPENDUE le temps de la fenêtre, et la cause qui tient repose l'État à l'échéance
- * (LDB 16 l.117).
+ * RAISON pour laquelle un Point de Détermination ne peut RIEN sur cet État — `undefined` = la dépense est ouverte.
+ * Consommée par le store ET par l'UI (l'affordance porte sa raison au survol). Le verrou de l'État
+ * (`raisonVerrouEtat`), puis, au cœur 4e, la fenêtre `'none'` que l'op porteuse déclare. LDB 17 l.61 ; LDB 16 l.117 ;
+ * LDB 20 l.188 ; CRB 042 l.137
  */
 export function raisonRefusDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const inst = c.conditions.find((x) => x.id === conditionId);
@@ -775,7 +773,7 @@ export function raisonRefusDetermination(c: Combatant, conditionId: string, cat:
     if (verrou) return verrou;
   }
   const src = inst?.derivedFrom?.src;
-  if (!src || opPorteuseDEtat(c, conditionId, cat)?.resolveWindow !== 'none') return undefined;
+  if (!src || coeurDeLaPartie(cat) === '5e' || opPorteuseDEtat(c, conditionId, cat)?.resolveWindow !== 'none') return undefined;
   return t('cond.refusDeterminationVerrou', {
     cond: libelleDeRef('etats', { id: conditionId }, undefined, cat),
     src: libelleDeRef(src.category, { id: src.id }, undefined, cat),
@@ -788,13 +786,14 @@ export function refusDeReserveDeDetermination(resolve: number): string | undefin
 }
 
 /**
- * Verdict UNIQUE d'une dépense de Détermination (LDB 17 l.59-61) — `undefined` = ouverte. Lu par le gate
- * `determination-en-reserve`, par le geste `depenserLaDetermination` et par `DeterminationButton`.
- * `conditionId` absent (LDB 17 l.59-60) : seule la réserve compte.
+ * Verdict UNIQUE d'une dépense de Détermination — `undefined` = ouverte. Lu par le gate `determination-en-reserve`, par
+ * le geste `depenserLaDetermination` et par `DeterminationButton`. `conditionId` absent : l'immunité de Psychologie ou
+ * les modificateurs de Critique, offerts au cœur 4e seul. LDB 17 l.59-61 ; CRB 025 l.7-11 ; #1816
  */
 export function refusDeDetermination(c: Combatant, conditionId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const reserve = refusDeReserveDeDetermination(determinationDe(c));
-  if (reserve || !conditionId) return reserve;
+  if (reserve) return reserve;
+  if (!conditionId) return coeurDeLaPartie(cat) === '5e' ? t('houseRules.refus.horsCoeur', { id: 'determination', coeur: '5e' }) : undefined;
   if (!c.conditions.some((x) => x.id === conditionId)) return t('agate.stateNotCarried');
   return raisonRefusDetermination(c, conditionId, cat);
 }
