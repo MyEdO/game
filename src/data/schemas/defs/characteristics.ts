@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { sourceRefSchema, charKeySchema } from '../grammaire/valeurs';
-import { fenetreDeDeterminationSchema, reserveVarieeSchema } from '../grammaire/mecanique';
+import { fenetreDeDeterminationSchema, momentDuDestinSchema, reserveVarieeSchema } from '../grammaire/mecanique';
 import { META_PROSE, proseAdressable } from '../grammaire/prose';
 
 export const file = 'characteristics.json';
@@ -38,7 +38,7 @@ const champs = {
    *  une dépense absente n'y est pas offerte. `reserve` : la réserve que la dépense débite ; `apresLeJet` : la dépense
    *  s'ouvre encore une fois le dé jeté ; `surEchecSeulement` : après un échec seulement ; `resolveWindow` : la fenêtre
    *  du retrait d'un État porté, qui prime sur celle de l'op porteuse ; `verrouCompris` : le retrait ôte un pion d'un État
-   *  verrouillé. Rendue en SECTION de la fiche par `registry.ts`.
+   *  verrouillé ; `moments` : les moments où une dépense de Destin s'offre. Rendue en SECTION de la fiche par `registry.ts`.
    *  LDB 17 l.19-68 ; CRB 025 l.7-32 */
   options: z
     .array(
@@ -51,6 +51,7 @@ const champs = {
         surEchecSeulement: z.boolean().optional(),
         resolveWindow: fenetreDeDeterminationSchema.optional(),
         verrouCompris: z.literal(true).optional(),
+        moments: z.array(momentDuDestinSchema).optional(),
       }), { type: 'characteristics', exigeProse: true }), {
         id: { label: 'identifiant' },
         label: { label: 'libellé' },
@@ -61,6 +62,7 @@ const champs = {
         surEchecSeulement: { label: 'après un échec seulement' },
         resolveWindow: { label: 'fenêtre du retrait' },
         verrouCompris: { label: 'verrou compris' },
+        moments: { label: 'moments offerts' },
       }),
     )
     .optional(),

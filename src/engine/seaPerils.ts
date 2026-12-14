@@ -53,12 +53,17 @@ export interface EntangleResult { entangled: boolean; manDR: number; mMod: numbe
 /** MDG 12 l.122-129 ; MDG 13 l.485-491 */
 export function debrisEntangleFor(hazard: SeaHazardDef, shipSize: ShipSize, roll: number): EntangleResult {
   if (hazard.entangleChancePct == null || roll > hazard.entangleChancePct) return { entangled: false, manDR: 0, mMod: 0 };
+  return { entangled: true, ...penaliteDEmpetrement(hazard, shipSize) };
+}
+
+/** Les pénalités de Man et de M d'un navire de Taille `taille` empêtré dans le péril `peril`. MDG 13 l.487-489 */
+export function penaliteDEmpetrement(peril: SeaHazardDef, taille: ShipSize): { manDR: number; mMod: number } {
   const sizes = shipSizeSchema.options;
-  const idx = sizes.indexOf(shipSize);
-  for (const p of hazard.entanglePenalties ?? []) {
+  const idx = sizes.indexOf(taille);
+  for (const p of peril.entanglePenalties ?? []) {
     const min = p.minSize ? sizes.indexOf(p.minSize) : 0;
     const max = p.maxSize ? sizes.indexOf(p.maxSize) : sizes.length - 1;
-    if (idx >= min && idx <= max) return { entangled: true, manDR: p.manDR, mMod: p.mMod };
+    if (idx >= min && idx <= max) return { manDR: p.manDR, mMod: p.mMod };
   }
-  return { entangled: true, manDR: 0, mMod: 0 };
+  return { manDR: 0, mMod: 0 };
 }

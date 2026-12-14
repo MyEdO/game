@@ -9,7 +9,7 @@ import {
   rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, savoirVoiesFluvialesBonus,
   riverControlKept, riverDayKm, riverDriftKm, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
-  effetsDuCritiqueFluvial, resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
+  resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
 } from './riverNavigation';
 import { rollShipCritical } from './shipCritical';
 import { jeuDesCritiquesFluviales, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
@@ -188,27 +188,13 @@ describe('Critiques de bateau (l.72-94)', () => {
         ...coque, ops: [{ op: 'condition', id: { id: 'derive' }, value: 1 }],
       }] } },
     });
-    for (const [catalogue, attendu] of [[cat, { hole: true }], [variante, { driftUntilRepair: true }], [cat, { hole: true }]] as const) {
+    for (const [catalogue, attendu] of [[cat, coque.ops], [variante, [derive]], [cat, coque.ops]] as const) {
       const result = rollShipCritical('coque', aucunDe, undefined, jeuDesCritiquesFluviales(catalogue), catalogue);
-      expect(effetsDuCritiqueFluvial(result.ops)).toEqual(attendu);
+      expect(result.ops).toEqual(attendu);
     }
   });
 
-  it('la vue « voyage » ne rend QUE ce que la COQUE encaisse : dérive (gréement l.78), percée (coque l.90)', () => {
-    expect(effetsDuCritiqueFluvial(critique('greement').ops)).toEqual({ driftUntilRepair: true });
-    expect(effetsDuCritiqueFluvial(critique('coque').ops)).toEqual({ hole: true });
-  });
-
-  /** Ce que le coup fait à l'ÉQUIPAGE ne se DÉRIVE plus ici (#1657 B3-2) : voyage et combat lisent la
-   *  MÊME source par le MÊME résolveur (`rollShipCritical` → nœud `test` rendu à la porte). Une
-   *  seconde dérivation qui renaîtrait ici rendrait de nouveau DEUX régimes de jet pour un fait RAW. */
-  it('AUCUNE conséquence d’équipage ne s’y dérive — le nœud vit dans la donnée, lu par le résolveur unique', () => {
-    for (const loc of ['greement', 'avirons', 'gouvernail', 'coque', 'superstructure'] as const) {
-      expect(
-        Object.keys(effetsDuCritiqueFluvial(critique(loc).ops)).filter((k) => !['driftUntilRepair', 'hole'].includes(k)),
-        `${loc} : une clé d’équipage est revenue dans la vue voyage`,
-      ).toEqual([]);
-    }
+  it('le coup à l’équipage reste un nœud de la donnée, lu par le résolveur unique (MSRC 07 l.78)', () => {
     expect(critique('greement').crewHit?.test?.test.characteristic).toBe('initiative');
   });
 });

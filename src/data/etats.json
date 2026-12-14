@@ -2401,6 +2401,201 @@
     "marqueCouleur": "#a07040"
   },
   {
+    "id": "echoue",
+    "type": "etats",
+    "label": "Échoué",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 112,
+      "note": "MDG 13 l.473"
+    },
+    "alsoIn": [
+      {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 30,
+        "quote": "Il doit être tiré afin d'être remis à l'eau."
+      }
+    ],
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "echouer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2ccc3c362ee923d3"
+        }
+      ]
+    },
+    "marqueCouleur": "#8a6a3a",
+    "nonCumulable": true
+  },
+  {
+    "id": "empetre-navire",
+    "type": "etats",
+    "label": "Empêtré dans des débris",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 112,
+      "note": "MDG 13 l.485-491"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "debris-marins",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "826173cf466f3b04"
+        }
+      ]
+    },
+    "marqueCouleur": "#5a7a4a",
+    "nonCumulable": true
+  },
+  {
+    "id": "hors-de-controle",
+    "type": "etats",
+    "label": "Hors de contrôle",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.37-41"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "notes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "07984432152a722d"
+        }
+      ]
+    },
+    "marqueCouleur": "#4a8ab0",
+    "nonCumulable": true
+  },
+  {
+    "id": "chavire",
+    "type": "etats",
+    "label": "Chaviré",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.37-41"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "notes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "07984432152a722d"
+        }
+      ]
+    },
+    "marqueCouleur": "#3a5a80",
+    "nonCumulable": true
+  },
+  {
+    "id": "reparation-temporaire",
+    "type": "etats",
+    "label": "Réparation temporaire",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 30,
+      "note": "MSRC 7 l.117"
+    },
+    "alsoIn": [
+      {
+        "book": "mer-des-griffes",
+        "page": 116
+      }
+    ],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reparations-temporaires",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c2b54842b3a8a931"
+        }
+      ]
+    },
+    "marqueCouleur": "#b08a50",
+    "nonCumulable": true
+  },
+  {
+    "id": "vehicule-endommage",
+    "type": "etats",
+    "label": "Véhicule endommagé",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.280"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "endommage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4b46677ad691af4f"
+        }
+      ]
+    },
+    "marqueCouleur": "#9a7a5a",
+    "nonCumulable": true
+  },
+  {
+    "id": "vehicule-hors-d-usage",
+    "type": "etats",
+    "label": "Véhicule hors d'usage",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.274"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "casse",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "8ae0e17fa1b4134e"
+        }
+      ]
+    },
+    "marqueCouleur": "#6a4a3a",
+    "nonCumulable": true
+  },
+  {
     "id": "digere",
     "type": "etats",
     "label": "Digéré",

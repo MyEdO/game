@@ -67,6 +67,7 @@ import {
   finishPlayerAction,
   checkBattleOver,
   resumeEnemyTurn,
+  reprendreApresSauvegarde,
   poursuivreLaSerie,
   advanceTurn,
   franchirLeTour,
@@ -515,7 +516,8 @@ function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, 
 }
 
 /** La bataille reprend après le Destin : la limite de Round pour une mort lente ; sinon l'issue, que le Destin différait
- *  (`checkBattleOver`, #4860), puis le tour adverse (`resumeEnemyTurn`). */
+ *  (`checkBattleOver`, #4860), puis le tour adverse (`resumeEnemyTurn`). Avant les Dégâts, la touche suspendue a d'abord
+ *  rejoué son coup entier, après-coup compris (`reprendreApresSauvegarde`). */
 function reprendreApresLeDestin(get: Get, set: Set, source: FateSaveSource): void {
   if (source === 'slow') resolveRoundBoundary(get, set);
   else if (!checkBattleOver(get, set)) resumeEnemyTurn(get, set);
@@ -2456,34 +2458,44 @@ export function createCombatSlice(get: Get, set: Set) {
 /** Les choix des fenêtres du combat (`CorpsDesChoix`) : `fenetreChoisir` les joue, parmi les valeurs que l'état ouvre
  *  (`OUVERTS_DU_CHOIX`). */
 export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' | 'cibleDeMonture' | 'debutDuRound'> {
-  /** Le Point de Destin sacrifié (LDB 17 l.29-32) résout la suspension `pendingFateSave`. */
+  /** Le Point de Destin sacrifié (LDB 17 l.29-32) résout la suspension `pendingFateSave`. Avant les Dégâts, la touche
+   *  suspendue reprend avec le choix (CRB 025 l.25) : son après-coup rend la main à ce qui l'attendait, hors bataille
+   *  comme en bataille, où le tour adverse reprend ensuite. */
+  const reprendreApresLeChoix = (p: NonNullable<Jeu['pendingFateSave']>, issue: ChoixDesFenetres['destin']['issue']): void => {
+    if (p.source === 'avantLesDegats') reprendreApresSauvegarde(get, set, p.suite, { destin: { nie: issue === 'eviter' } });
+    if (get().battle) reprendreApresLeDestin(get, set, p.source);
+    else if (p.source === 'avantLesDegats') set(touchActors(get()));
+    else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, issue);
+  };
   const issues = {
     eviter: () => {
       const p = get().pendingFateSave;
-      if (p?.source !== 'hit') return; // `fateSaveOptions` : seul un coup s'évite
+      if (p?.source !== 'hit' && p?.source !== 'avantLesDegats') return; // `fateSaveOptions` : seul un coup s'évite
       const hero = porteurParId(get(), p.heroId);
       set({ pendingFateSave: null });
       if (!hero) return;
-      // LDB 17 l.32 : le porteur rendu à son état d'avant le coup, puis le Point de Destin dépensé.
-      for (const cle of Object.keys(hero)) if (!(cle in p.avantLeCoup)) delete (hero as unknown as Record<string, unknown>)[cle];
-      Object.assign(hero, p.avantLeCoup);
-      // Les liens levés par la mise hors de combat (`clearEngagementOf`), reposés des deux côtés sur les vivants ; un lien
-      // vers un absent ou un hors de combat sort de la liste du héros.
-      for (const [cle, lier] of [['engagedWith', setEngaged], ['contactWith', setContact], ['grapplingWith', setGrapple]] as const) {
-        const vivants = (hero[cle] ?? []).map((id) => porteurParId(get(), id)).filter((o): o is Combatant => !!o && !isOutOfAction(o, get().catalogue));
-        if (hero[cle]) hero[cle] = vivants.map((o) => o.id);
-        for (const o of vivants) lier(hero, o);
+      // LDB 17 l.32 : le porteur rendu à son état d'avant le coup, puis le Point de Destin dépensé ; CRB 025 l.25 : avant
+      // les Dégâts, le coup n'a encore rien écrit sur lui.
+      if (p.source === 'hit') {
+        for (const cle of Object.keys(hero)) if (!(cle in p.avantLeCoup)) delete (hero as unknown as Record<string, unknown>)[cle];
+        Object.assign(hero, p.avantLeCoup);
+        // Les liens levés par la mise hors de combat (`clearEngagementOf`), reposés des deux côtés sur les vivants ; un lien
+        // vers un absent ou un hors de combat sort de la liste du héros.
+        for (const [cle, lier] of [['engagedWith', setEngaged], ['contactWith', setContact], ['grapplingWith', setGrapple]] as const) {
+          const vivants = (hero[cle] ?? []).map((id) => porteurParId(get(), id)).filter((o): o is Combatant => !!o && !isOutOfAction(o, get().catalogue));
+          if (hero[cle]) hero[cle] = vivants.map((o) => o.id);
+          for (const o of vivants) lier(hero, o);
+        }
       }
       const sacrifice = varierLaReserve(hero, 'fate', -1);
       const anim = acquireAnimositeOnFate(get, set, hero, p.cause.assaillantId); // ADE II 09 l.15
       journaliser(get, set, sacrifice ? [entreeDeFait(hero, sacrifice, { libelle: t('journal.destin.eviter') })] : [], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
-      if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'eviter');
+      reprendreApresLeChoix(p, 'eviter');
     },
     survivre: () => {
       const p = get().pendingFateSave;
-      if (!p) return;
+      if (!p || p.source === 'avantLesDegats') return; // `fateSaveOptions` : survivre ne s'offre qu'à la mort
       const hero = porteurParId(get(), p.heroId);
       set({ pendingFateSave: null });
       if (!hero) return;
@@ -2492,21 +2504,19 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
       journaliser(get, set, sortie, 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
-      if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'survivre');
+      reprendreApresLeChoix(p, 'survivre');
     },
     accepter: () => {
       const p = get().pendingFateSave;
       if (!p) return;
       const hero = porteurParId(get(), p.heroId);
       set({ pendingFateSave: null });
-      if (hero) {
+      if (hero && p.source !== 'avantLesDegats') {
         const mort: Applique = [];
         constaterDeces(hero, p.cause, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), mort, get().catalogue);
         journaliser(get, set, mort, 'mort', { actorId: hero.id });
       }
-      if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'accepter');
+      reprendreApresLeChoix(p, 'accepter');
     },
   } satisfies Record<ChoixDesFenetres['destin']['issue'], () => void>;
   return {
