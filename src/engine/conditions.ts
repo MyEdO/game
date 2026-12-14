@@ -499,12 +499,16 @@ function actLifts(unlockBy: import('./types').ConditionUnlock, act: import('./ty
 
 /** `c` porte-t-il un État dont l'acte `act` lève le verrou (`releaseConditionLocks` en retirerait un) ? */
 export function aUnVerrouLevePar(c: Combatant, act: import('./types').ConditionUnlock): boolean {
-  return c.conditions.some((inst) => { const acte = acteQuiLeve(inst); return (acte != null && actLifts(acte, act)) || inst.pionsLies?.some((p) => p.unlockBy && actLifts(p.unlockBy, act)); });
+  return [...c.conditions, ...etatsMisDeCote(c)].some((inst) => { const acte = acteQuiLeve(inst); return (acte != null && actLifts(acte, act)) || inst.pionsLies?.some((p) => p.unlockBy && actLifts(p.unlockBy, act)); });
 }
 
+/** Les instances d'État que les effets actifs de `c` ont mises de côté (`ActiveEffect.etatMisDeCote`). CRB 042 l.137 */
+const etatsMisDeCote = (c: Combatant): ConditionInstance[] => (c.activeEffects ?? []).flatMap((e) => (e.etatMisDeCote ? [e.etatMisDeCote] : []));
+
 /** Applique un acte de soin `act` : RETIRE tout État dont le verrou `unlockBy` est levé par cet acte (LDB 18 :
- *  « ne peut être retiré QUE par [acte] » ⇒ l'acte est ce qui le soigne). SOURCE UNIQUE appelée à chaque point
- *  de soin (`receiveMedicalAid`/soin magique → medicalAid/magic ; fin de Chirurgie → surgery). Pur ; renvoie le journal. */
+ *  « ne peut être retiré QUE par [acte] » ⇒ l'acte est ce qui le soigne), et lève le même verrou d'une instance mise de
+ *  côté (`etatsMisDeCote`). SOURCE UNIQUE appelée à chaque point de soin (`receiveMedicalAid`/soin magique →
+ *  medicalAid/magic ; fin de Chirurgie → surgery). Pur ; renvoie le journal. CRB 042 l.137 */
 export function releaseConditionLocks(
   c: Combatant, act: import('./types').ConditionUnlock, cat: Catalogue = catalogueDuProcessus(), critiqueId?: string | null,
 ): Applique {
@@ -527,10 +531,17 @@ export function releaseConditionLocks(
     delete inst.finDeRencontre;
     const avant = inst.value;
     const consequences: Applique = [];
-    retireEtat(c, inst.id, avant, false, consequences, cat); // LDB 18 l.53, l.308-311
+    retireEtat(c, inst.id, avant, 'natifs', consequences, cat); // LDB 18 l.53, l.308-311
     const apres = c.conditions.find((x) => x.id === inst.id)?.value ?? 0;
     sortie.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: apres - avant, verrouLeve: true }));
     sortie.push(...consequences);
+  }
+  for (const inst of etatsMisDeCote(c)) {
+    for (const p of inst.pionsLies ?? []) if (p.unlockBy && actLifts(p.unlockBy, act) && (choisi === undefined || p.critiqueId === choisi)) delete p.unlockBy;
+    const acte = acteQuiLeve(inst);
+    if (acte == null || !actLifts(acte, act)) continue;
+    delete inst.unlockBy;
+    delete inst.finDeRencontre;
   }
   return sortie;
 }
@@ -583,7 +594,7 @@ export function lierMainAuSaignement(c: Combatant, main: NonNullable<PionLie['ma
 
 /** Le premier pion libre part en premier. Les apports dérivés ne font pas partie des rangs.
  *  À l'échéance, seuls les pions de cette horloge disparaissent. CRB 038 l.111-117+132 */
-function retirerPionsLies(c: Combatant, inst: ConditionInstance, n: number, cat: Catalogue, cible?: (p: PionLie) => boolean): void {
+function retirerPionsLies(c: Combatant, inst: ConditionInstance, n: number, cat: Catalogue, cible?: (p: PionLie) => boolean, verrouCompris = false): void {
   if (!inst.pionsLies?.length) return;
   const avant = inst.pionsLies;
   let retraits = 0;
@@ -592,7 +603,7 @@ function retirerPionsLies(c: Combatant, inst: ConditionInstance, n: number, cat:
   for (const p of avant) {
     if (!cible) retraits += Math.min(n - retraits, p.rang - precedent - 1);
     precedent = p.rang;
-    if (cible ? cible(p) : retraits < n && !protege(p, c, cat)) retraits++;
+    if (cible ? cible(p) : retraits < n && (verrouCompris || !protege(p, c, cat))) retraits++;
     else restants.push({ ...p, rang: p.rang - retraits });
   }
   if (restants.length) inst.pionsLies = restants;
@@ -627,11 +638,17 @@ export function echoirPionsLies(c: Combatant, a: number, journal: Applique, cat:
   echoirLesPions(c, (p) => p.jusquA != null && p.jusquA <= a, journal, cat);
 }
 
-function retireEtat(c: Combatant, name: string, value: number, parSaSource: boolean, a: Applique, cat: Catalogue): void {
+/** Les pions qu'un retrait peut ôter : les natifs libres (`pionsRetirables`), les natifs verrou compris, ou tous ceux
+ *  de sa source. CRB 042 l.33 */
+type PorteeDuRetrait = 'natifs' | 'verrouCompris' | 'parSaSource';
+
+function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuRetrait, a: Applique, cat: Catalogue): void {
   const existing = inscriptible(c).conditions.find((x) => x.id === name);
-  const n = Math.min(value, pionsRetirables(c, name, parSaSource, cat));
-  if (!existing || n <= 0) return;
-  if (!parSaSource) retirerPionsLies(c, existing, n, cat);
+  if (!existing) return;
+  const libres = Math.min(value, pionsRetirables(c, name, portee === 'parSaSource', cat));
+  const n = portee === 'verrouCompris' ? Math.min(value, natifs(existing)) : libres;
+  if (n <= 0) return;
+  if (portee !== 'parSaSource') retirerPionsLies(c, existing, n, cat, undefined, n > libres);
   existing.value -= n;
   if (existing.value <= 0) {
     const avant = new Set(c.conditions.map((x) => x.id));
@@ -708,14 +725,16 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
   ];
 }
 
-/** Le retrait de `n` pions de l'État `id` de `c`, ou de tous (`'tous'`) : son fait, à la `source` qui le cause, puis les
- *  suites de sortie. Le fait porte `tous` quand `c` ne porte plus l'État. Le premier retrait d'un État au retrait
- *  différé (`retraitDiffere`) n'ôte rien et consomme le différé. CRB 115 l.62 */
-export function retirerLEtat(c: Combatant, id: ConditionId, n: number | 'tous', cat: Catalogue, source?: SourceDuFait): Applique {
+/** Le retrait de `n` pions de l'État `id` de `c`, ou de tous (`'tous'`), à la `portee` du retrait : son fait, à la
+ *  `source` qui le cause, puis les suites de sortie. Le fait porte `tous` quand `c` ne porte plus l'État. Le premier
+ *  retrait d'un État au retrait différé (`retraitDiffere`) n'ôte rien et consomme le différé. CRB 115 l.62 ; CRB 042 l.33 */
+export function retirerLEtat(
+  c: Combatant, id: ConditionId, n: number | 'tous', cat: Catalogue, source?: SourceDuFait, portee: Exclude<PorteeDuRetrait, 'parSaSource'> = 'natifs',
+): Applique {
   const differe = inscriptible(c).conditions.find((x) => x.id === id && x.retraitDiffere);
   if (differe) { delete differe.retraitDiffere; return []; }
   const suites: Applique = [];
-  const faits = faitsDesPoses(c, [id], () => retireEtat(c, id, n === 'tous' ? pionsPortes(c, id) : n, false, suites, cat));
+  const faits = faitsDesPoses(c, [id], () => retireEtat(c, id, n === 'tous' ? pionsPortes(c, id) : n, portee, suites, cat));
   const tous = n === 'tous' && !porteEtat(c, id);
   return [...faits.map((f) => entreeDeFait(c, tous ? { ...f, tous } : f, source)), ...suites];
 }
@@ -776,14 +795,14 @@ export function fenetreDetermination(c: Combatant, conditionId: string, now: num
 /**
  * RAISON pour laquelle un Point de Détermination ne peut RIEN sur cet État — `undefined` = la dépense est ouverte.
  * Consommée par le store ET par l'UI (l'affordance porte sa raison au survol). Le verrou de l'État
- * (`raisonVerrouEtat`), puis la fenêtre `'none'` du retrait (`fenetreDuRetrait`). LDB 17 l.61 ; LDB 16 l.117 ; LDB 20 l.188 ;
- * CRB 042 l.137
+ * (`raisonVerrouEtat`), sauf dépense `verrouCompris`, puis la fenêtre `'none'` du retrait (`fenetreDuRetrait`). LDB 17 l.61 ;
+ * LDB 16 l.117 ; LDB 20 l.188 ; CRB 042 l.33, l.137
  */
 export function raisonRefusDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const inst = c.conditions.find((x) => x.id === conditionId);
   // La dépense REND d'abord les Blessures que l'État déclare (LDB 17 l.61) : le verrou s'évalue sur le
-  // porteur TEL QU'IL SERA. Ce qui refuse encore refuserait aussi après le soin (LDB 18).
-  if (inst) {
+  // porteur TEL QU'IL SERA. Ce qui refuse encore refuserait aussi après le soin (LDB 18). CRB 042 l.33
+  if (inst && !depenseOfferteDe('determination', 'retirerUnEtat', cat)?.verrouCompris) {
     const soin = soinDeDetermination(c, conditionId, cat);
     const apres = soin > 0 ? { ...c, wounds: { ...c.wounds, current: c.wounds.current + soin } } : c;
     const verrou = raisonVerrouEtat(inst, apres, cat);
@@ -897,7 +916,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
       continue;
     }
     const consequences: Applique = [];
-    retireEtat(c, id, porteN - cibleN, true, consequences, cat); // la réconciliation EST la source du pion marqué : rien ne l'arrête
+    retireEtat(c, id, porteN - cibleN, 'parSaSource', consequences, cat); // la réconciliation EST la source du pion marqué : rien ne l'arrête
     const apres = inscriptible(c).conditions.find((x) => x.id === id);
     if (apres) apres.derivedFrom = cibleN > 0 ? { stacks: cibleN, ...(src ? { src } : {}) } : undefined;
     sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN }));
@@ -1322,9 +1341,19 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   // INCONDITIONNELLE — un `log?.push(...sync())` l'aurait court-circuitée chez tout appelant sans journal.
   const portes = syncDerivedConditions(c, cat);
   recueil.push(...rendus, ...portes);
+  for (const e of removed) if (e.etatMisDeCote) recueil.push(...reposerLEtatMisDeCote(c, e.etatMisDeCote, cat));
   reconcilierLesBlessures(c, recueil, cat);
   solderLesCritiques(c, cat);
   return removed;
+}
+
+/** L'instance `inst` mise de côté, reposée telle quelle sur `c` par la pose de son État si son verrou tient encore et que
+ *  `c` ne porte pas déjà l'État : le fait de la pose et ses suites. CRB 042 l.137 */
+function reposerLEtatMisDeCote(c: Combatant, inst: ConditionInstance, cat: Catalogue): Applique {
+  if (porteEtat(c, inst.id) || !raisonVerrouEtat(inst, c, cat)) return [];
+  const pose = poserLEtat(c, inst.id, inst.value, cat, { auteur: inst.sourceId ?? null });
+  inscriptible(c).conditions = c.conditions.map((x) => (x.id === inst.id ? inst : x));
+  return pose;
 }
 
 /** Échéance des effets actifs de `c` : un effet échu (`echu`) dont le Sort source porte le « + » est GELÉ

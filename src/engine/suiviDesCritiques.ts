@@ -1,11 +1,12 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { JeuDeCritique } from './critical';
 import { avecSequelles, traumaById } from './trauma';
-import type { Combatant } from './types';
+import type { Combatant, ConditionInstance } from './types';
 
-/** Une occurrence reste ouverte tant qu’un de ses pions est porté. */
+/** Une occurrence reste ouverte tant qu’un de ses pions est porté, ou mis de côté (`ActiveEffect.etatMisDeCote`). CRB 042 l.137 */
 export function porteUnPionDuCritique(c: Combatant, critiqueId: string): boolean {
-  return c.conditions.some((x) => x.critiquesLies?.includes(critiqueId) || x.pionsLies?.some((p) => p.critiqueId === critiqueId));
+  const lie = (x: ConditionInstance) => x.critiquesLies?.includes(critiqueId) || x.pionsLies?.some((p) => p.critiqueId === critiqueId);
+  return c.conditions.some(lie) || !!c.activeEffects?.some((e) => e.etatMisDeCote && lie(e.etatMisDeCote));
 }
 
 /** CRB 038 l.76+92. L'historique à vie distingue deux tirages de la même rangée.

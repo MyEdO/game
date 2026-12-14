@@ -133,6 +133,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "revientSiSaCauseTient": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -218,6 +219,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "revientSiSaCauseTient": null,
         "grantGroups": null,
         "typeDeDegats": null,
         "blessureRetenueParPion": null
@@ -293,6 +295,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "revientSiSaCauseTient": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -451,6 +454,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "revientSiSaCauseTient": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -750,6 +754,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": [],
+        "revientSiSaCauseTient": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -855,6 +860,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "revientSiSaCauseTient": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -1128,6 +1134,7 @@
             }
           }
         ],
+        "revientSiSaCauseTient": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -1292,6 +1299,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "revientSiSaCauseTient": null,
         "grantGroups": [
           "feu"
         ],
@@ -1372,6 +1380,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "revientSiSaCauseTient": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -1469,6 +1478,7 @@
         },
         "passive": [],
         "aLaSortie": [],
+        "revientSiSaCauseTient": null,
         "condition": true,
         "effects": [
           {
@@ -1546,6 +1556,7 @@
             }
           }
         ],
+        "revientSiSaCauseTient": null,
         "condition": null,
         "effects": [
           {
@@ -1703,6 +1714,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": 3,
         "aLaSortie": [],
+        "revientSiSaCauseTient": true,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -1996,6 +2008,7 @@
             "durationMinutes": 5
           }
         ],
+        "revientSiSaCauseTient": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -2152,6 +2165,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "revientSiSaCauseTient": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -2470,6 +2484,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "revientSiSaCauseTient": null,
         "grantGroups": null,
         "typeDeDegats": null
       }

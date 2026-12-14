@@ -249,7 +249,10 @@ import {
   poseDeterminationCanceller,
   isActionLocked,
   retirerLEtat,
+  raisonVerrouEtat,
+  removeActiveEffects,
 } from '../engine/conditions';
+import { applyActiveEffect } from '../engine/effetsActifs';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import {
   bandageSeul,
@@ -682,7 +685,9 @@ const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: 
  * « Retirez un État » par Détermination, SOURCE UNIQUE des deux dépenses (l'actif du tour, un porteur par id). Rend
  * `false` quand la dépense n'a rien levé : le point n'est alors pas débité. Un État porté par un canal passif
  * (`derivedFrom`) suspend sa source (`suspendSource`) le temps de la fenêtre (`fenetreDetermination`) ; ce que la
- * suspension n'a pas emporté d'un pion partagé avec une cause native, le retrait l'emporte. Le refus
+ * suspension n'a pas emporté d'un pion partagé avec une cause native, le retrait l'emporte, verrou compris quand la
+ * dépense le dit (`verrouCompris`). Un État natif qui revient si sa cause tient (`EtatData.revientSiSaCauseTient`) et
+ * dont le verrou tient est mis de côté sur la même fenêtre (`ActiveEffect.etatMisDeCote`). Le refus
  * (`raisonRefusDetermination`) est évalué d'abord ; le soin que l'État déclare (`EtatData.resolveHeals`) précède le
  * retrait, et se reprend si rien n'est levé. LDB 17 l.61 ; LDB 16 l.115, l.117 ; LDB 18 l.15 ; LDB 72 l.28 ;
  * CRB 025 l.11 ; CRB 042 l.33, l.137
@@ -694,8 +699,12 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   const soin: Applique = [];
   const retrait: Applique = [];
   if (soigne > 0) applyHealWounds(c, soigne, soin, { wake: false }, cat);
-  const src = c.conditions.find((x) => x.id === conditionName)?.derivedFrom?.src;
-  const fenetre = src ? fenetreDetermination(c, conditionName, now, battleRng(), cat) : undefined;
+  const inst = c.conditions.find((x) => x.id === conditionName);
+  const src = inst?.derivedFrom?.src;
+  const rechute = !src && inst && entreeDe('etats', conditionName, cat)?.revientSiSaCauseTient && raisonVerrouEtat(inst, c, cat);
+  const fenetre = src || rechute ? fenetreDetermination(c, conditionName, now, battleRng(), cat) : undefined;
+  const miseDeCote = rechute && fenetre && inst ? { label: 'Détermination (conscience)', bonus: 0, duration: fenetre, effectId: determinationWindowId(conditionName), etatMisDeCote: structuredClone(inst) } : undefined;
+  if (miseDeCote) applyActiveEffect(c, miseDeCote, retrait, cat);
   if (src && fenetre) {
     // GRANULAIRE (#1695) : « Retirez un État » (LDB 17 l.61) — une source qui en porte PLUSIEURS
     // (Transmutation de Chamon : Aveuglé, Assourdi, Sonné) ne perd que celui que la dépense vise.
@@ -704,8 +713,10 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   }
   // LDB 17 l.61 ; Lustria 86 l.90
   const pions = (c.activeEffects ?? []).some((e) => e.retraitParDetermination === conditionName) ? stacks(c, conditionName, cat) : 1;
-  if (stacks(c, conditionName, cat) >= avant) retrait.push(...retirerLEtat(c, conditionName, pions, cat));
+  const portee = depenseOfferteDe('determination', 'retirerUnEtat', cat)?.verrouCompris ? 'verrouCompris' : 'natifs';
+  if (stacks(c, conditionName, cat) >= avant) retrait.push(...retirerLEtat(c, conditionName, pions, cat, undefined, portee));
   const retire = stacks(c, conditionName, cat) < avant;
+  if (!retire && miseDeCote) removeActiveEffects(c, (e) => e === miseDeCote, retrait, cat);
   // ATOMICITÉ : le point n'est pas débité quand rien n'est levé (appelants) — le soin ne doit pas rester
   // non plus. Reste ici le retrait qu'un PLANCHER de pions dérivés refuse (`retireEtat`).
   if (!retire && soigne > 0) {

@@ -571,7 +571,8 @@
             "resolveWindow": {
               "scale": "rounds",
               "left": 1
-            }
+            },
+            "verrouCompris": true
           }
         ]
       }

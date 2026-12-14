@@ -1,6 +1,8 @@
-/** #5053 — LDB 17 l.61 ; LDB 18 l.15 ; CRB 025 l.7-11 ; CRB 038 l.9 ; CRB 042 l.111 ; CRB 116 l.35 */
+/** #5053 ; #6166 — LDB 17 l.61 ; LDB 18 l.15 ; CRB 025 l.7-11 ; CRB 038 l.9 ; CRB 042 l.33, l.111 ; CRB 116 l.35 */
 import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, composer } from '../../data/schemas/catalogue/catalogue';
+import { depense, reserve } from '../../data/catalogueAvec.testkit';
+import { livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { schema as etats, VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/etats';
 import { tableTotale } from '../../lib/tableTotale';
@@ -26,9 +28,14 @@ const etat = {
   }],
 };
 
+/** Le retrait d'un État par la Détermination au cœur 4e, par la Fortune verrou compris au 5e. */
+const DETERMINATION = reserve('determination', [depense('retirerUnEtat', '4e')], [depense('retirerUnEtat', '5e', { verrouCompris: true })]);
+
 function auSol(coeur: Coeur, verrou: ConditionLocks = {}) {
+  const banque = catalogueDuBanc();
   const catalogue = composer({
-    ...bibliothequeDe(catalogueDuBanc()),
+    ...bibliothequeDe(banque),
+    'characteristics.json': (livreDe(banque)['characteristics.json'] ?? []).map((e) => (e.id === 'determination' ? DETERMINATION : e)),
     'etats.json': [etat, ...['munition-logee', COND.inconscient, COND.hemorragique].map((id) => ({
       id, type: 'etats', label: id, desc: 'État du test.', marqueCouleur: '#ffffff', source,
     }))],
@@ -89,12 +96,13 @@ describe('À Terre à zéro Blessure', () => {
   it.each<[string, ConditionLocks]>([
     ['acte de soin', { unlockBy: 'surgery' }],
     ['prédicat', { lockedUntil: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 } }],
-  ])('5e, le verrou individuel du Critique (%s) interdit les deux gestes sans débiter la Fortune', (_, verrou) => {
+  ])('5e, le verrou individuel du Critique (%s) interdit le relèvement, la Fortune retire l’État verrou compris', (_, verrou) => {
     const { banc, porteur, lever, depense, retirer } = auSol('5e', verrou);
     expect(lever.ok).toBe(false);
-    expect(depense?.refus).toBeTruthy();
+    expect(depense?.refus).toBeNull();
     banc.getState().seRelever();
+    expect(porteur().conditions.length).toBe(1);
     retirer();
-    expect([porteur().conditions.length, porteur().wounds.current, porteur().fortune]).toEqual([1, 0, 1]);
+    expect([porteur().conditions.length, porteur().wounds.current, porteur().fortune]).toEqual([0, 0, 0]);
   });
 });
