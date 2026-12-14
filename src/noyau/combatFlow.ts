@@ -10974,15 +10974,17 @@ function frappeDeLaFrenesie(get: Get, input: EnemyTurnInput, b: EnemyAction, fre
   return cible ? frappeDuFrenetique(get, frenetique, cible, input, actionPrise) : null;
 }
 
-/** L'allié que `enemy` encourage : sous `commandementDuLDB`, de son Action, le plus proche à portée de voix qui a une Peur
- *  à surmonter, sans le bonus d'un encouragement (LDB 09 l.126 ; maison de l'action) ; sinon, avant son Action, le plus
- *  proche Brisé (`alliesAEncourager`, CRB 037 l.27 ; A51 de #6165). */
-function encouragementVoulu(get: Get, enemy: Combatant): Combatant | undefined {
+/** L'allié que `enemy` encourage : sous `commandementDuLDB`, de son Action, quand la décision `b` ne la prend pas (rien à
+ *  faire, ou un Mouvement sans frappe, `frappeDeLAction`), le plus proche à portée de voix qui a une Peur à surmonter, sans
+ *  le bonus d'un encouragement (LDB 09 l.126 ; maison de l'action) ; sinon, avant son Action, le plus proche Brisé
+ *  (`alliesAEncourager`, CRB 037 l.27 ; A51 de #6165). */
+function encouragementVoulu(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): Combatant | undefined {
   const { battle, scene, catalogue: cat } = get();
   if (!battle) return undefined;
   if (!regleDElanJoue('commandementDuLDB', cat)) return alliesAEncourager(scene, enemy, battle.combatants, COND.brise, cat)[0];
   const depuis = enemy.pos;
   if (!depuis || battle.acted || !canTakeAction(enemy, cat) || stacks(enemy, COND.brise, cat)) return undefined;
+  if (b.kind !== 'fin' && (b.kind !== 'deplacement' || frappeDeLAction(scene, battle, input, b, cat) > 0)) return undefined;
   return alliesAPorteeDeVoix(scene, enemy, battle.combatants)
     .filter((c) => c.pos && (c.psychState ?? []).some(sousPeur) && !(c.activeEffects ?? []).some((e) => e.testModContexte === 'psych'))
     .sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!))[0];
@@ -11143,7 +11145,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       jouerSousLePiloteIA(get, enemy, (a) => a.manoeuvrerSurSoi(maneuverId));
       if (combatAdvanceBlocked(get())) return;
       if (rienNaBouge(get, enemy, avant)) break;
-    } else if ((encourage = encouragementVoulu(get, enemy))) {
+    } else if ((encourage = encouragementVoulu(get, enemy, input, action))) {
       // Encourager l'allié d'`encouragementVoulu`, par le geste du joueur, puis l'IA re-décide. LDB 09 l.126 ; CRB 037 l.27
       const allieId = encourage.id; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
       const avant = etatDuGeste(get, enemy);

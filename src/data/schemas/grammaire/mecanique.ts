@@ -2496,19 +2496,23 @@ export const conditionSchema: z.ZodType<ConditionDans<never>> = conditionDe({});
  *  Psychologie `resiste` par la valeur de Commandement du porteur, tant que le porteur vérifie `valideSi` (CRB 021 l.720) ;
  *  ou un allié de son camp qui le voit ajoute son Niveau au DR de son premier Test de la Caractéristique `niveauAuDR`
  *  réussi du Round, le plus haut porteur en vue seul (LDB 10 l.1085). */
-export const chefDeGuerreSchema = z.union([
-  structureDuDomaine(nommerChamps(z.strictObject({
+export const chefDeGuerreSchema = z.discriminatedUnion('kind', [
+  structureDuDomaine(variante('Psychologie résistée', nommerChamps(z.strictObject({
+    kind: z.literal('resiste'),
     resiste: ref('psychology'),
     valideSi: conditionSchema,
   }), {
+    kind: { label: 'type' },
     resiste: { label: 'Psychologie résistée' },
     valideSi: { label: 'Porteur apte si', hint: 'Condition lue sur le porteur (cible de la Condition)' },
-  }), { raison: 'la résistance que le Commandement d’un chef prête à ses alliés : seul le def des Talents la compose', ticket: 6165 }),
-  structureDuDomaine(nommerChamps(z.strictObject({
+  })), { raison: 'la résistance que le Commandement d’un chef prête à ses alliés : seul le def des Talents la compose', ticket: 6165 }),
+  structureDuDomaine(variante('Niveau au DR', nommerChamps(z.strictObject({
+    kind: z.literal('niveauAuDR'),
     niveauAuDR: charKeySchema,
   }), {
+    kind: { label: 'type' },
     niveauAuDR: { label: 'Niveau au DR du Test de', hint: 'La Caractéristique du Test des alliés qui voient le porteur, une fois par Round' },
-  }), { raison: 'le DR que le Niveau d’un chef prête aux alliés qui le voient : seul le def des Talents la compose', ticket: 6165 }),
+  })), { raison: 'le DR que le Niveau d’un chef prête aux alliés qui le voient : seul le def des Talents la compose', ticket: 6165 }),
 ]);
 
 /** La Peur qu'une règle fait subir : son Indice, plus `parDRApresLePremier` par DR au-delà du premier ; `maison` trace

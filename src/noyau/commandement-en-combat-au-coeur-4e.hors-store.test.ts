@@ -9,7 +9,7 @@ import { testScene } from '../scenes/test-fixture';
 import { apprendre, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_4E, DUEL_5E } from './elanDuDuel.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
-import { openRoundEndCascade, runEnemyAI } from './combatFlow';
+import { aiTurnLog, clearAiTurnLog, openRoundEndCascade, runEnemyAI } from './combatFlow';
 import { combatAdvanceBlocked } from './combatGate';
 import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
@@ -33,8 +33,8 @@ afterEach(() => { vi.restoreAllMocks(); });
 const SEIGNEUR = idDeFixture('talent', 'seigneur-de-la-fixture');
 const TALENT_SEIGNEUR = {
   id: SEIGNEUR, type: 'talents', label: 'Seigneur de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 3, test: null,
-  chefDeGuerre: { niveauAuDR: 'force-mentale' },
-  variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, chefDeGuerre: { resiste: { id: 'peur' }, valideSi: { kind: 'not', of: { kind: 'any', of: [] } } } }],
+  chefDeGuerre: { kind: 'niveauAuDR', niveauAuDR: 'force-mentale' },
+  variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, chefDeGuerre: { kind: 'resiste', resiste: { id: 'peur' }, valideSi: { kind: 'not', of: { kind: 'any', of: [] } } } }],
 };
 const SEIGNEUR_4E = catalogueDuDuel({ regles: {} }, { talents: [TALENT_SEIGNEUR] });
 const SEIGNEUR_5E = catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [TALENT_SEIGNEUR] });
@@ -177,12 +177,22 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       void M;
     });
 
-    it('4e : l’ennemi encourage de son Action l’allié à portée de voix qui a Peur', () => {
+    it('4e : l’ennemi sans frappe à porter ce tour encourage de son Action l’allié à portée de voix qui a Peur', () => {
       const { H: [H], E: [C, R] } = combat([herosDeLElan()], 2);
       effrayer(R, H);
+      vif(H).pos = { x: 0, y: 0 };
       tourDeLIA(C, 1);
       banc.abandonner();
       expect(encouragements(R)).toEqual([10]);
+    });
+
+    it('4e : l’ennemi au contact frappe de son Action, l’allié qui a Peur reste sans encouragement', () => {
+      const { H: [H], E: [C, R] } = combat([herosDeLElan()], 2);
+      effrayer(R, H);
+      clearAiTurnLog();
+      tourDeLIA(C, 1);
+      banc.abandonner();
+      expect([aiTurnLog().map((t) => t.action), encouragements(R)]).toEqual([[`melee ${H.id}`], []]);
     });
   });
 

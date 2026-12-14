@@ -94,7 +94,7 @@ function chefDeGuerreDe<K extends 'resiste' | 'niveauAuDR'>(c: Combatant, cat: C
   for (const t of effectiveTalents(c, cat)) {
     const talent = entreeDe('talents', t.talentId, cat);
     const def = talent?.chefDeGuerre;
-    if (talent && def && forme in def) return { def: def as Extract<ChefDeGuerre, Record<K, unknown>>, talent, niveau: t.times };
+    if (talent && def?.kind === forme) return { def: def as Extract<ChefDeGuerre, { kind: K }>, talent, niveau: t.times };
   }
   return undefined;
 }

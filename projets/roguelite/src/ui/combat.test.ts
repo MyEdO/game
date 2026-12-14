@@ -17,7 +17,7 @@ function coupsSurUnAllie(issue: IssueDuCombat): Coup[] {
 
 describe('l’écran de combat annonce un coup porté sur son propre camp', () => {
   it('un tir dévié dans la mêlée : l’écran de combat annonce la touche et la ligne du noyau, qui en dit la cause (LDB 14 l.116)', () => {
-    const issue = combattreEnAuto(groupe(), ['gobelin'], 5);
+    const issue = combattreEnAuto(groupe(), ['gobelin'], 6);
     const [coup] = coupsSurUnAllie(issue);
     expect(coup).toMatchObject({ genre: 'distance', touche: true });
     const victime = issue.pas.flatMap((x) => x.plateau).find((q) => q.id === coup.vers)!.nom;
