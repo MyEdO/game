@@ -12,7 +12,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { reluDans } from './combatDeTest.testkit';
+import { donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 
 let banc: Banc;
@@ -37,7 +37,7 @@ function engage(): { H: Combatant; E: Combatant } {
   E.wounds = blessuresDeBase(300, 300, E);
   H.size = 'enorme';
   poserLElan(H, 3);
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false } });
+  donnerUnTourNeuf(banc, H.id);
   return { H: reluDans(banc.getState, H), E: reluDans(banc.getState, E) };
 }
 

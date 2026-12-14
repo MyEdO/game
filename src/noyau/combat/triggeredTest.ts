@@ -709,8 +709,9 @@ function choiceAffordable(get: Get, decider: Combatant | undefined, advantageCos
  * comme hors combat. Le DÉCIDEUR est `ctx.caster` (le porteur de l'effet : Frappe réactive = le héros
  * Chargé ; un sort = son lanceur). `after` = continuation reprise APRÈS la branche choisie.
  *  - coût d'Avantage resté GABARIT, coût d'Avantage d'un décideur HORS COMBAT (`LDB 14 l.219`), ou `prix` que ses
- *    payeurs ne couvrent pas (`refusDuPrix`, le décideur payant un prix `heros`, MyEdO/game#5468) : le nœud n'est pas offert, et jamais rendu
- *    gratuit ; la branche `non` puis la continuation se jouent.
+ *    payeurs ne couvrent pas (`refusDuPrix`, le décideur payant un prix `heros`, MyEdO/game#5468), ou branche `oui` ouverte
+ *    par un Test que sa cible ne joue pas (`resoudreFlowTest` : un objet inanimé visé par un Test de Compétence, LDB 12 l.160 ;
+ *    MDG 13 l.612) : le nœud n'est pas offert, et jamais rendu gratuit ; la branche `non` puis la continuation se jouent.
  *  - DÉCIDEUR SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient, cadence manuelle) → étape de
  *    CHOIX `choixDeclenche` dans la cascade (`options` oui/non, `defaultChoice:'non'`, la possession posée
  *    par le mint `choiceStep`) ; les Flows `oui`/`non`, le `cost`, l'`after`, le contexte d'ops PORTÉ
@@ -725,7 +726,9 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
   const cout = node.coutEnAvantage;
   const horsCombat = !decider || !inBattleId(ctx.get().battle, decider.id);
   const prix = node.prix && resoudreLePrix(ctx.get(), node.prix, decider?.id);
-  if (typeof cout === 'string' || (cout != null && horsCombat) || (prix && refusDuPrix(ctx.get(), prix))) {
+  const cat = ctx.get().catalogue;
+  const testNonJoue = node.oui.kind === 'test' && !!ctx.target && !resoudreFlowTest(node.oui.test, { cc: conditionsDuFlow(ctx, cat), sujet: ctx.target, catalogue: cat }).joue;
+  if (testNonJoue || typeof cout === 'string' || (cout != null && horsCombat) || (prix && refusDuPrix(ctx.get(), prix))) {
     runCombatFlow({ ...ctx }, node.non ?? EMPTY_FLOW);
     if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
     return;

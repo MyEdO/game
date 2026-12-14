@@ -134,12 +134,26 @@ export const fr = {
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
   'focalisation.perdue': '{name} perd les {dr} DR focalisés sur {sort}.',
   'focalisation.evacuee': '{name} évacue les {dr} DR focalisés sur {sort}.',
-  // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335 ; CRB 086 l.296
-  'recharge.complete': '{porteur} a rechargé {arme}.',
-  'recharge.partielle': '{porteur} recharge {arme} ({cumul}/{indice} DR).',
-  'recharge.partielleEnActions': '{porteur} recharge {arme} ({cumul}/{indice} Actions).',
-  // La ligne d'une Peur qui tient (entrée `peur`, `redigerLEntree`, `hote/journal.ts`). LDB 21 l.25.
-  'peur.persiste': "{porteur} reste sous l'emprise de la Peur {source} ({cumul}/{indice} DR).",
+  // L'issue critique d'un Round de Focalisation (`texteDeLaFocalisation`, `hote/journal.ts`). LDB 46 l.136 ; VDM 02 l.145
+  'focalisation.critique.lancable': '{name} — Focalisation CRITIQUE : {sort} est lançable au prochain Round (NI 0) !',
+  'focalisation.critique.bonus': '{name} — Focalisation CRITIQUE : {sort} (+{dr} DR, plus le Bonus de Force Mentale).',
+  // Le Round d'un Test étendu (entrée `etendu`, `texteDeLEtendu`, `hote/journal.ts`). LDB 12 l.174 ; CRB 076 l.111-113
+  'etendu.recharge.avance': '{porteur} recharge {objet} ({cumul}/{cible} DR).',
+  'etendu.recharge.atteint': '{porteur} a rechargé {objet}.',
+  'etendu.rechargeEnActions.avance': '{porteur} recharge {objet} ({cumul}/{cible} Actions).',
+  'etendu.rechargeEnActions.atteint': '{porteur} a rechargé {objet}.',
+  'etendu.peur.avance': "{porteur} reste sous l'emprise de la Peur {deObjet} ({cumul}/{cible} DR).",
+  'etendu.peur.echoue': "{porteur} reste sous l'emprise de la Peur {deObjet} : le cumul repart de zéro.",
+  'etendu.chirurgie.avance': '{porteur} opère {objet} — passe (total {cumul}/{cible}).',
+  'etendu.chirurgie.atteint': "{porteur} achève l'opération de {objet} ({cumul}/{cible}).",
+  'etendu.reeducation.avance': '{porteur} rééduque {objet} — passe (total {cumul}/{cible}).',
+  'etendu.reeducation.atteint': '{porteur} achève la rééducation de {objet} ({cumul}/{cible}).',
+  'etendu.reeducation.echoue': '{porteur} rate la passe sur {objet} : la rééducation est interrompue, le travail est à refaire.',
+  'etendu.focalisation.avance': 'Focalisation : {cumul}/{cible} DR.',
+  'etendu.focalisation.atteint': '{porteur} a focalisé assez de magie pour lancer {objet} (NI 0).',
+  'etendu.dissipation.avance': 'Dissipation de {objet} : cumul {cumul}/{cible} DR.',
+  'etendu.dissipation.atteint': '{objet} est dissipé.',
+  'etendu.dissipation.echoue': 'La Dissipation de {objet} échoue.',
   // La ligne d'un prix marchandé (fait `prix`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.335.
   'prix.achat': '{name} marchande le prix d’achat : {variation} %.',
   'prix.vente': '{name} marchande le prix de vente : {variation} %.',
@@ -2509,14 +2523,8 @@ export const fr = {
   // Cible d'individu sans nom connu (`libelleDeCible`, `engine/psych/ciblage.ts`).
   'cible.personneDeLaScene': 'une personne de la scène',
   'cible.personneChoisie': 'une personne choisie',
-  'cs.focusCrit': '{name} — Focalisation CRITIQUE : {spell} est lançable au prochain Round (NI 0) !',
   'cs.focusHarmonized': "Harmonisation aethyrique : le contrecoup est maîtrisé (pas d'Imparfaite).",
-  'cs.focusEnough': '{name} a focalisé assez de magie pour lancer {spell} (NI 0).',
-  'cs.focusProgress': 'Focalisation : {dr}/{ni} DR.',
   'cs.cannotDispel': 'Il faut la compétence Langue (Magick) pour dissiper un sort.',
-  'cs.dispelProgress': 'Dissipation de {spell} : cumul {total}/{ni} DR.',
-  'cs.dispelDone': '{spell} est dissipé{extra}.',
-  'cs.dispelFailed': 'La Dissipation de {spell} échoue.',
   // Recette navigateur (DEV, __wfrp) — messages de couture, hors narration de partie.
   'dev.creatorNotMounted': "✗ créateur non monté — ouvrir l'écran de création de personnage (__wfrp.screen('creator') ou équivalent)",
   'if.drawPending': '{name} ne peut rien entreprendre tant que les Événements de la période ne sont pas tirés.',
@@ -4206,11 +4214,8 @@ export const fr = {
   'medic.operationEnCours': 'Une opération est en cours.',
   'medic.acteNonPropose': '{pnj} ne propose pas cet acte.',
   'medic.aucunChirurgien': 'Aucun soigneur du groupe n’a le Talent Chirurgie.',
-  'medic.verbRecovery': 'rééduque',
-  'medic.verbSurgery': 'opère',
   'medic.chirurgieReussie': '{healer} opère {patient} avec succès.',
   'medic.chirurgieRatee': '{healer} échoue à opérer {patient}.',
-  'medic.pass': '{healer} {verb} {patient} — passe : DR {dr} (total {cum}/{target}).',
   'medic.blessuresDeMaladresse': 'Maladresse de soin — perte de Points de Blessure',
   'medic.afterSurgery': 'Suites de l’opération',
   'medic.interrupted': "{healer} interrompt l'opération — le travail est à refaire.",
@@ -4583,7 +4588,6 @@ export const fr = {
   'op.inversionIllimitee': 'à chaque Test',
   'cf.talentBeni': 'Béni',
   'cf.talentInvocation': 'Invocation',
-  'cs.fragTargetsFreed': ' ({n} cibles libérées)',
 
   // ── #1318 V8c₅ — NAUFRAGE en mer (`noyau/shipwreck.ts`, `wreck.*`, MDG 13 l.674 / LDB 09 l.372 /
   // LDB 18 l.344). La Compétence (Natation) vient de `skills.json` : jamais bakée au gabarit.

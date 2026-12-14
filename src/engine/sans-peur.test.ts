@@ -59,7 +59,7 @@ describe('Sans Peur (Ennemi) — Test de Calme Accessible (+20), un seul Test (L
   });
 
   it('PEUR : un échec laisse le porteur sujet (pas de progression, non surmontée)', () => {
-    expect(pasDePeur(0, { success: false, sl: -2 }, 3, true, cat)).toEqual({ calmeDR: 0, surmontee: false });
+    expect(pasDePeur(0, { success: false, sl: -2 }, 3, true, cat)).toEqual({ calmeDR: 0, surmontee: false, echoue: false });
   });
 
   it('TERREUR : réussite → la Peur héritée naît surmontée ; échec → Brisé + Peur subie (LDB 21 l.56)', () => {
@@ -83,9 +83,9 @@ describe('Sans Peur (Ennemi) — Test de Calme Accessible (+20), un seul Test (L
   });
 
   it('Sans Peur RÉUSSI ignore la Peur d’un seul Test ; RATÉ, le Test étendu reprend (LDB 10 l.1051 ; LDB 21 l.25)', () => {
-    expect(pasDePeur(0, { success: true, sl: 1 }, 3, true, cat)).toEqual({ calmeDR: 3, surmontee: true });
-    expect(pasDePeur(0, { success: false, sl: -2 }, 3, true, cat)).toEqual({ calmeDR: 0, surmontee: false });
-    expect(pasDePeur(0, { success: false, sl: -2 }, 0, true, cat), 'une Peur 0 : le Test étendu la surmonte').toEqual({ calmeDR: 0, surmontee: true });
+    expect(pasDePeur(0, { success: true, sl: 1 }, 3, true, cat)).toEqual({ calmeDR: 3, surmontee: true, echoue: false });
+    expect(pasDePeur(0, { success: false, sl: -2 }, 3, true, cat)).toEqual({ calmeDR: 0, surmontee: false, echoue: false });
+    expect(pasDePeur(0, { success: false, sl: -2 }, 0, true, cat), 'une Peur 0 : le Test étendu la surmonte').toEqual({ calmeDR: 0, surmontee: true, echoue: false });
   });
 
   it('le nom du Talent est son LIBELLÉ de donnée, jamais écrit en dur', () => {

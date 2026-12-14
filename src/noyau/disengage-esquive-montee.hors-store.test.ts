@@ -1,4 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
@@ -24,7 +25,7 @@ describe('Désengagement : Esquive du cavalier', () => {
     H.size = 'moyenne'; E.size = 'moyenne';
     H.engagedWith = [E.id]; E.engagedWith = [H.id];
     if (monte) H.mountId = 'monture-sonde';
-    banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false } });
+    donnerUnTourNeuf(banc, H.id);
     banc.getState().rompreLEngagement();
     expect(banc.getState().pendingDisengage?.phase).toBe('choix');
   }

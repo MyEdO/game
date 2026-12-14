@@ -20,7 +20,7 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
     case 'ligne': case 'narration': return e.texte;
     case 'plaie': return '';
     case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'mefiance': case 'peur': case 'qualiteJugee': case 'etenduEchoue': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'refus': case 'consequencePerdue': return '';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'etendu': case 'mefiance': case 'qualiteJugee': case 'etenduEchoue': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'refus': case 'consequencePerdue': return '';
     case 'chirurgie': return '';
     default: { const jamais: never = e; return jamais; }
   }
@@ -84,13 +84,12 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'grappin': return 'nom' in e.fait ? e.fait.nom : 'coque' in e.fait ? e.fait.coque : '';
     case 'ravitaillementEchange': case 'etatDuLieu': return e.lieu;
     case 'faveurAcquittee': case 'faveurRabaissee': return `${e.nom} ${e.owedTo}`;
-    case 'recharge': return `${e.porteur} ${e.arme}`;
+    case 'etendu': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
     case 'mefiance': return e.marchand;
     case 'recolteVide': return e.preneur;
     case 'sansObjet': return e.nom;
     case 'refus': return e.raison.motif === 'pose' ? e.raison.navire : 'qui' in e.raison ? e.raison.qui ?? '' : '';
     case 'consequencePerdue': return sourceEnClair(e.source);
-    case 'peur': return `${e.porteur} ${e.source}`;
     case 'qualiteJugee': return `${e.evaluateur} ${e.lot} ${e.qualite}`;
     case 'chirurgie': return e.phase === 'interruption' ? e.soignant : `${e.soignant} ${e.patient}`;
     case 'etenduEchoue': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;

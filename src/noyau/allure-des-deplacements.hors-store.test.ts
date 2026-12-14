@@ -6,6 +6,7 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -41,7 +42,7 @@ function setup(): { H: Combatant; E: Combatant } {
   E.pos = { x: 8, y: 10 };
   H.engagedWith = [];
   E.engagedWith = [];
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, acted: false, movementUsed: 0, movedPreAction: false } });
+  donnerUnTourNeuf(banc, H.id, { movedPreAction: false });
   deplacements = [];
   return { H, E };
 }

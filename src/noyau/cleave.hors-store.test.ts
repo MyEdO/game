@@ -16,7 +16,7 @@ import type { Combatant } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import type { BattleState } from './etat';
 import { draineCascade } from './cascade.testkit';
-import { reluDans } from './combatDeTest.testkit';
+import { donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { currentTargetingMode } from './targetingModes';
@@ -189,7 +189,7 @@ describe('Balayage en combat (store)', () => {
     suivante.pos = { x: 12, y: 10 };
     projeterLesEtats(suivante, []);
     suivante.wounds = blessuresDeBase(100, 100, suivante);
-    banc.setState({ battle: { ...battle, turn: battle.order.indexOf(cavalier.id), action: null, movementUsed: 0, acted: false } });
+    donnerUnTourNeuf(banc, cavalier.id);
     get().ensemencerLeTirage(2);
 
     doAttack(get, banc.setState, reluDans(get, cavalier), reluDans(get, primaire));

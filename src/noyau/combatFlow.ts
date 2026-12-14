@@ -446,7 +446,7 @@ import type { file as fichierDesActions } from '../data/schemas/defs/actions';
 import { applyHullCritical, exposedCrew, optsDeCritiqueDeCoque, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
-import { isInanimate, isStructure, ramVsNonDoor } from '../engine/structures';
+import { isInanimate, isStructure, peutLancerLeTest, ramVsNonDoor } from '../engine/structures';
 import {
   CATEGORIE_DES_CRITIQUES_DE_STRUCTURE,
   lireCritiqueDeStructure,
@@ -6618,7 +6618,8 @@ export function shareCastStep(get: Get, set: SetFn, playedIds: string[], casterI
 }
 
 /** Ouvre le multijet d'OPPOSITION d'un Sort `spec.opposed` (Fauche-démon → FM, Parole de Tzeentch →
- *  Int) : chaque cible (vivante) dont la garde `opposed.garde` est vraie oppose son Test à l'incantation FIGÉE, DANS
+ *  Int) : chaque cible (vivante, qui peut lancer ce Test : `peutLancerLeTest`, LDB 12 l.160) dont la garde
+ *  `opposed.garde` est vraie oppose son Test à l'incantation FIGÉE, DANS
  *  la modale de cast ; les autres subissent le Sort sans s'opposer (#6035).
  *  Cible dont un siège tient le jet (`jetSurfaced`) = rangée INTERACTIVE ; toute autre = rangée TÉMOIN
  *  (jet auto-roulé ici). MÊME table de vérité que le gate d'affichage de la rangée
@@ -6632,7 +6633,7 @@ export function openCastOpposition(get: Get, set: SetFn, pc: PendingCast, target
   const test = testDOppositionDeSort(spell.id, opposed);
   const caster = actorIn(get(), pc.casterId);
   const participants = targets
-    .filter((t) => !isOutOfAction(t, get().catalogue))
+    .filter((t) => !isOutOfAction(t, get().catalogue) && peutLancerLeTest(t, test))
     .filter((t) => !opposed.garde || evalCondition(opposed.garde, combatConditionCtx(t, { caster, now: get().gameTime })))
     .map((t) => ({ id: t.id, interactive: jetSurfaced(get(), t), ligne: rollLine({ actor: t, test, difficulty: 'intermediaire' }, get().catalogue), result: null }));
   if (!participants.length) return false;
@@ -9802,7 +9803,7 @@ export function emettreLApproche(battle: Pick<BattleState, 'combatants'>, acteur
  *  qui précède une frappe (`attackClickCommit`) l'écrivent. */
 export function journaliserLEscalade(get: Get, mover: Combatant, path: readonly Pt[]): void {
   const scene = get().scene;
-  if (scene && path.some((p, i) => i > 0 && climbEdgeBetween(scene, path[i - 1], p)?.climb)) {
+  if (scene && path.some((p, i) => i > 0 && climbEdgeBetween(scene, path[i - 1], p, get().catalogue)?.climb)) {
     get().battle!.log.push(ev('deplacement', ligneDeTexte(tr('climb.auto', { name: nomDe(mover) })), mover.id));
   }
 }
@@ -10163,8 +10164,8 @@ export function ouvrirLaRecharge(get: Get, set: SetFn, porteur: Combatant, arme:
 
 /** La recharge de `arme` par `porteur` portée à `avance` : la visée levée, l'arme chargée (`loadWeapon`) ou son cumul
  *  écrit (`setReloadProgress`), l'Action de chacun de `payeurs` (`payerLesActions`) et l'équipage sans tour propre de la
- *  pièce engagé sur sa coque (`crewActed`) ; rend le fait `recharge` et ceux du paiement. LDB 14 l.61 ; MDG 12 l.442-458 ;
- *  MDG 14 l.39, l.53 */
+ *  pièce engagé sur sa coque (`crewActed`) ; rend l'entrée `etendu` de la recharge et les faits du paiement.
+ *  LDB 14 l.61 ; MDG 12 l.442-458 ; MDG 14 l.39, l.53 */
 function finirLaRecharge(
   get: Get, set: SetFn, porteur: Combatant, arme: Weapon,
   avance: { cumul: number; indice: number; chargee: boolean; unite?: 'actions' }, payeurs: readonly string[], source: EffectSource | undefined,
@@ -10180,8 +10181,9 @@ function finirLaRecharge(
   const sansTour = (piece?.crewIds ?? []).filter((id) => !battle.order.includes(id));
   if (coque && sansTour.length) set({ battle: { ...get().battle!, crewActed: withCrewActed(get().battle!.crewActed, coque.id, sansTour) } });
   bus.emit(EVT.SCENE_DIRTY);
-  const { cumul, indice, unite } = avance;
-  return [{ sorte: 'recharge', porteur: nomDe(porteur), arme: dataLabel(arme.label), cumul, indice, ...(unite ? { unite } : {}) }, ...faits];
+  const commun = { sorte: 'etendu', porteur: nomDe(porteur), objet: dataLabel(arme.label), cumul: avance.cumul, cible: avance.indice } as const;
+  const entree: EntreeDuJournal = avance.unite ? { ...commun, test: 'rechargeEnActions' } : { ...commun, test: 'recharge' };
+  return [entree, ...faits];
 }
 
 /** Le geste de recharge sans Test de `arme` par `porteur` : son Action, ajoutée au cumul vers `actionsDeRecharge`.
@@ -10198,7 +10200,7 @@ function rechargerSansTest(get: Get, set: SetFn, porteur: Combatant, arme: Weapo
 
 /** Applique la recharge jetée `step` : cumul du Test étendu (`progresDeRecharge`), Avantage d'Évaluer du jeteur, et
  *  l'Action du porteur et des participants, l'aidant exempté hors `recharge-aidant-depense-son-action`
- *  (`finirLaRecharge`). LDB 62 l.335 ; LDB 13 l.106 (arbitrage #3595) ; AA 13 l.9, l.90 ; MDG 12 l.462 ; CRB 076 l.113 */
+ *  (`finirLaRecharge`). LDB 62 l.335 ; LDB 13 l.106 (arbitrage #3595) ; AA 13 l.9, l.90 ; MDG 12 l.462 */
 function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const battle = garanti(get().battle, step.id, 'combat de la recharge');
@@ -10206,11 +10208,11 @@ function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result:
   const jeteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'jeteur de la recharge');
   const arme = garanti(porteur.weapons.find((w) => (w.uid ?? '') === step.meta?.arme), String(step.meta?.arme), 'arme rechargée');
   const indice = garanti(step.extendedDrTarget, step.id, 'indice de la recharge');
-  const { total, done, echoue } = progresDeRecharge(step.result, reloadProgressOf(porteur, arme), indice, jeteur, arme, cat);
+  const { total, done } = progresDeRecharge(step.result, reloadProgressOf(porteur, arme), indice, jeteur, arme, cat);
   if (step.result.success && reloadGrantsAssessAdvantage(jeteur, cat)) campGain(get, jeteur, 1, 'contenu');
   const participants = participantsDuJet(step);
   const payeurs = [porteur.id, ...(regle('recharge-aidant-depense-son-action', cat) === true ? participants : participants.slice(0, 1))];
-  return finirLaRecharge(get, set, porteur, arme, { cumul: echoue ? 0 : total, indice, chargee: done }, payeurs, step.meta?.source);
+  return finirLaRecharge(get, set, porteur, arme, { cumul: total, indice, chargee: done }, payeurs, step.meta?.source);
 }
 
 /** L'étape de la dissipation du Sort `cible` par `lanceur` : tentée par le lanceur et les lanceurs du même Domaine qui ne
@@ -10255,10 +10257,10 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
     for (const c of tous) if (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId) c.dispel = undefined;
     const portes: Applique = [];
     const retraits = dissipateSpell(tous, sort.spellId, sort.spellCasterId, portes);
-    lignes.push(...portes, ligneDeTexte(tr('cs.dispelDone', { spell: libelle, extra: retraits.length > 1 ? tr('cs.fragTargetsFreed', { n: retraits.length }) : '' })));
+    lignes.push(...portes, { sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni });
     for (const { porteur, echus } of retraits) lignes.push(...jouerLesFinsDEffet(get, set, porteur, echus));
-  } else if (echoue) lignes.push({ sorte: 'etenduEchoue', etendu: 'dissipation', objet: libelle });
-  else lignes.push(ligneDeTexte(tr('cs.dispelProgress', { spell: libelle, total, ni: sort.ni })));
+  } else if (echoue) lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: 0, cible: sort.ni, echoue: true });
+  else lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni });
   set(touchActors(get()));
   return [...lignes, ...payerLesActions(get, set, [String(step.meta?.lanceur), ...participantsDuJet(step)], step.meta?.source)];
 }
@@ -10305,11 +10307,10 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
   const malepierreItem = malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, malepierreConsumed, cat);
   if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
-  const lignes: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res)];
+  const lignes: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res, cat)];
   const compUsed = (isCritical || isFumble) && useSpellComponent(caster, spell.id, lignes, cat);
   if (isCritical) {
     caster.focus = { spell: spell.id, dr: focusCriticalDR(caster, caster.focus.dr, ni, cat) };
-    lignes.push(ligneDeTexte(tr('cs.focusCrit', { name: nomDe(caster), spell: spell.label })));
     const seaMajeure = domainSeaFocusCritMiscastMajeure(spell, atSea, cat);
     if (hasFocusHarmony(caster, cat)) {
       if (seaMajeure) lignes.push(...applyMiscast(get, set, caster, 'mineure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
@@ -10318,7 +10319,7 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
   }
   // LDB 46 l.130, l.136
   if (caster.focus.dr >= ni) caster.focus = { ...caster.focus, roundsLeft: roundsDeReserveAboutie() };
-  lignes.push(ligneDeTexte(caster.focus.dr >= ni ? tr('cs.focusEnough', { name: nomDe(caster), spell: spell.label }) : tr('cs.focusProgress', { dr: caster.focus.dr, ni })));
+  lignes.push({ sorte: 'etendu', test: 'focalisation', porteur: nomDe(caster), objet: dataLabel(spell.label), cumul: caster.focus.dr, cible: ni });
   // LDB 46 l.140 ; VDM 02 l.149
   if (isFumble) lignes.push(...applyMiscast(get, set, caster, tableDeMaladresseDeFocalisation(cat), { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
   const enCombat = get().battle;
@@ -10737,24 +10738,18 @@ export function openRoundEndCascade(get: Get, set: SetFn): void {
 
 /**
  * Conséquence d'un Test de Calme de COMBAT POUR UNE RANGÉE : pose/met à jour le `psychState` du héros par la
- * branche réalisée (`appliquerLaBrancheDePsychologie`) et rend ce qu'elle a fait. La résolution kind-agnostique
- * (`rollTest(Calme)`) est faite par `FLOWS.cascadeEnBande` ; ici on interprète le résultat avec la déclaration
- * COMMUNE de la bande (`cp`) et ce qui est PROPRE au héros (`rm` : DR déjà cumulé, Sans Peur). Peur = Test ÉTENDU :
- * cumule `prevDR + DR` vers l'Indice (vainc à ≥ Indice) ; la Peur qui tient dit son cumul quand il progresse.
+ * branche réalisée (`appliquerLaBrancheDePsychologie`) et rend ce qu'elle a fait, et l'entrée `etendu` de la Peur qui
+ * tient. La résolution kind-agnostique (`rollTest(Calme)`) est faite par `FLOWS.cascadeEnBande` ; ici on interprète le
+ * résultat avec la déclaration COMMUNE de la bande (`cp`) et ce qui est PROPRE au héros (`rm` : DR déjà cumulé, Sans Peur).
+ * LDB 21 l.25 ; CRB 076 l.113
  * SOURCE UNIQUE de la résolution par héros — l'applier de bande l'appelle pour CHACUNE de ses rangées.
  */
 function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp: CombatPsychDecl, rm: CombatPsychRowMeta, r: { success: boolean; sl: number }, immune: boolean): Applique {
   const battle = get().battle;
-  // DÉTERMINATION (LDB 17 l.59) : immunité TEMPORAIRE — la Peur/Terreur/Trait est IGNORÉE ce Round,
-  // PAS vaincue. On NE cumule PAS le DR, on NE pose PAS de Brisé, on N'active PAS le trait ciblé : le
-  // `psychState` (et le `calmeDR` d'une Peur déjà entamée) reste INCHANGÉ. Le collecteur de Round saute
-  // ce héros tant que `psychImmuneRoundsLeft > 0` ; à l'expiration, la source reprend. La dépense se
-  // journalise à son verbe.
+  // LDB 17 l.59
   if (immune) return [];
   const res = psychResolution(cp.kind);
-  // Peur = Test ÉTENDU de Calme (LDB 21 l.25) : le pas `pasDePeur`, partagé avec l'IA, porte le cumul et
-  // Sans Peur (LDB 10 l.1051). C'est le SEUL terme que la donnée ne porte pas : il voyage dans l'op de
-  // pose de la branche.
+  // LDB 21 l.25 ; LDB 10 l.1051
   const pas = res.mode === 'terreur' || estCibleType(cp.kind, get().catalogue) ? undefined : pasDePeur(rm.prevDR, r, cp.indice, rm.sansPeur);
   // CONSÉQUENCES de la branche réalisée, en ops dérivées de `psychology.json` — les MÊMES que la
   // surface annonce (`meta.onSuccess`/`onFail`). Le DR du jet est versé au contexte : la quantité
@@ -10765,9 +10760,11 @@ function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp: Combat
   const applique = appliquerLaBrancheDePsychologie(get, hero, cp, issue, r.sl, cp.sourceName);
   const valentPourLesAutres = autres.flatMap((a) => appliquerLaBrancheDePsychologie(get, hero, { ...cp, ...a }, { ...issue, autreSource: true }, r.sl, a.sourceName));
   const phobie = res.mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, inBattleId(battle, cp.sourceId)) : null;
-  const progres: EntreeDuJournal[] = pas && !pas.surmontee && pas.calmeDR > rm.prevDR
-    ? [{ sorte: 'peur', porteur: nomDe(hero), source: cp.sourceName, cumul: pas.calmeDR, indice: cp.indice }]
-    : [];
+  const progres: EntreeDuJournal[] = [];
+  if (pas && !pas.surmontee) {
+    const commun = { sorte: 'etendu', test: 'peur', porteur: nomDe(hero), objet: cp.sourceName, cumul: pas.calmeDR, cible: cp.indice } as const;
+    progres.push(pas.echoue ? { ...commun, echoue: true } : commun);
+  }
   // Immunités croisées (LDB 21) : Animosité/Préjugé cèdent dès qu'on tombe sous un effet psy dominant.
   return [...applique, ...valentPourLesAutres, ...progres, ...(phobie ? [ligneDeTexte(phobie)] : []), ...psychologiesEclipsees(hero, get().catalogue)];
 }
