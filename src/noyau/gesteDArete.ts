@@ -15,7 +15,7 @@ import type { IdDeCombattant } from './designations';
 import type { MsgKey } from '../i18n';
 import { capaciteDuPas, caseOpposee, type AreteUtilisable, type CapaciteArete } from './aretes';
 import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranchissement, mouvementDeLEnjambee, mouvementDEscalade } from './fallMove';
-import { type Scene, isWalkable } from './monde/scene';
+import { type Scene, escaladeDuPas, isWalkable } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -322,9 +322,13 @@ function soldeDeLAction(get: Get, set: Set, actionSpent: boolean, mouvement: num
 type CorpsDuFranchissement = (get: Get, set: Set, verdict: GesteOuvert, from: Pt, to: Pt) => void;
 
 const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchissement>> = {
-  escalade: (get, set, verdict, from, to) => {
+  escalade: (get, set, verdict, from, vers) => {
     const { mobile: mover, scene, battle } = verdict;
     const cat = get().catalogue;
+    // L'arrivée se relit au pas (`escaladeDuPas`), comme la chute la relit à son plan (`planFranchissement`).
+    const escalade = escaladeDuPas(scene, from, vers, cat);
+    if (!escalade) throw new Error('franchirLArete : l’arête d’escalade ne porte pas de grimpe');
+    const to = escalade.arrivee;
     // Grimpeur (LDB 15 l.57) : porté par le mobile du geste (`gesteDArete`). Grimpant
     // (LDB 85 l.160-162, créature, combat seulement) : `autoClimb` dispense de tout Test — et de la garde
     // `requiresGrimpeur`, réservée au Talent joueur (`planClimb` arbitre `autoSucceed`, réf ci-dessous).

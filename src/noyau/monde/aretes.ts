@@ -17,8 +17,8 @@ import { EYE_H, hauteurDeLOeil } from './iso';
 import { METRES_PER_LEVEL } from './relief';
 import {
   casesDeFace,
-  climbEdgeBetween,
   edgeOf,
+  escaladeDuPas,
   heightAt,
   metresDEscalade,
   piedDEscalade,
@@ -111,23 +111,23 @@ function pieceDArete(scene: Scene, seg: WallSeg): PieceDArete {
   return 'mur';
 }
 
-/** L'escalade la plus haute que porte l'échelle `seg` de `scene` : parmi les pas que la mécanique franchit par elle
- *  (`climbEdgeBetween`), d'une case qu'elle sépare à sa couche, où l'on se tient (`solPraticable`), à la case de l'autre
- *  côté à sa couche ou à une couche au-dessus, celui de plus de mètres (`metresDEscalade`), son pied la plus basse de
- *  ses deux cases ; aucune hors d'une échelle ou sans pas qui monte. */
+/** L'escalade la plus haute que porte l'échelle `seg` de `scene` : parmi les pas qui s'escaladent par elle
+ *  (`escaladeDuPas`), d'une case qu'elle sépare à sa couche, où l'on se tient (`solPraticable`), jusqu'à leur arrivée où
+ *  l'on se tient, celui de plus de mètres (`metresDEscalade`), son pied la plus basse de ses deux cases ; aucune hors
+ *  d'une échelle ou sans pas qui monte. */
 function escaladeDeLEchelle(scene: Scene, seg: WallSeg, cat: Catalogue): { pied: Pt; arrivee: Pt; metres: number } | null {
   if (!estUneEchelle(seg)) return null;
   const z = seg.z ?? 0;
   const [a, b] = casesDeFace(seg, 'les-deux');
-  const pas = [[a, b], [b, a]].flatMap(([pied, arrivee]) => scene.layers.filter((l) => l.z >= z).flatMap((l) => {
-    const [de, vers] = [{ ...pied, z }, { ...arrivee, z: l.z }];
-    if (![de, vers].every((c) => inMapBounds(scene.dimensions, c) && solPraticable(scene, c.x, c.y, c.z, undefined, cat))) return [];
-    const portee = climbEdgeBetween(scene, de, vers);
-    if (!portee || edgeKey(portee) !== edgeKey(seg)) return [];
+  const tient = (c: Pt) => inMapBounds(scene.dimensions, c) && solPraticable(scene, c.x, c.y, c.z, undefined, cat);
+  const pas = [[a, b], [b, a]].flatMap(([pied, cible]) => {
+    const de = { ...pied, z };
+    const escalade = tient(de) ? escaladeDuPas(scene, de, cible, cat) : undefined;
+    if (!escalade || edgeKey(escalade.seg) !== edgeKey(seg) || !tient(escalade.arrivee)) return [];
+    const vers = escalade.arrivee;
     const bas = piedDEscalade(scene, de, vers);
-    const haut = bas === de ? vers : de;
-    return [{ pied: bas, arrivee: haut, metres: metresDEscalade(scene, de, vers) }];
-  }));
+    return [{ pied: bas, arrivee: bas === de ? vers : de, metres: metresDEscalade(scene, de, vers) }];
+  });
   const plusHaute = pas.reduce<(typeof pas)[number] | null>((m, p) => (!m || p.metres > m.metres ? p : m), null);
   return plusHaute && plusHaute.metres > 0 ? plusHaute : null;
 }

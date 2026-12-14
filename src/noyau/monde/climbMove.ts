@@ -29,7 +29,7 @@ export function planClimb(
   { fallerId, autoSucceed, appuiAdmissible }: { fallerId?: string; autoSucceed?: boolean; appuiAdmissible?: (appui: Pt) => boolean },
   cat: Catalogue,
 ): ClimbPlan | null {
-  const climb = climbEdgeBetween(scene, from, to)?.climb;
+  const climb = climbEdgeBetween(scene, from, to, cat)?.climb;
   if (!climb) return null;
   if (climb.kind === 'ladder') return { kind: 'free' };
   if (autoSucceed) return { kind: 'free', auto: true };

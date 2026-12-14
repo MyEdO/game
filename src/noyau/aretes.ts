@@ -33,7 +33,7 @@
  * réponse que la navigation d'exploration (`exploreNav.ts`) ; aucun contrôleur, aucun accès.
  */
 import { t, type MsgKey } from '../i18n';
-import { heightAt, edgeOf, isWalkable, porteMasquee, structureIsDown, type Scene, type WallSeg, type WallSide } from './monde/scene';
+import { escaladeDuPas, heightAt, edgeOf, isWalkable, porteMasquee, structureIsDown, type Scene, type WallSide } from './monde/scene';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { aretesA, cleArete } from './monde/wallIndex';
 import { mouvementDeLEnjambee, mouvementDEscalade, planFranchissement } from './fallMove';
@@ -113,9 +113,10 @@ const vue = (visible: ReadonlySet<string>, a: Pt, b: Pt, z: number): boolean =>
   visible.has(`${a.x},${a.y},${z}`) || visible.has(`${b.x},${b.y},${z}`);
 
 /**
- * La case D'EN FACE, vue depuis l'ancrage : le second bout du geste (grimper vers elle, sauter vers
- * elle). Dérivée des deux cases que l'arête sépare (`cotes`) plutôt que portée en champ de plus, qui
- * dirait deux fois la même géométrie. TOUJOURS définie : tous les dériveurs ancrent sur l'un des
+ * La case D'EN FACE, vue depuis l'ancrage, à la couche de l'arête : la case que vise le pas du geste (grimper vers elle,
+ * sauter vers elle), l'argument de `franchirLArete`. Son arrivée, le geste la relit : l'escalade par `escaladeDuPas`, la
+ * chute et l'enjambée par `planFranchissement`. Dérivée des deux cases que l'arête sépare (`cotes`) plutôt que portée en
+ * champ de plus, qui dirait deux fois la même géométrie. TOUJOURS définie : tous les dériveurs ancrent sur l'un des
  * deux côtés de l'arête (case de départ du portail, case du mobile, case du mur) — un ancrage qui ne
  * la borde pas est une invariante VIOLÉE, qui LÈVE en se nommant au lieu de rendre un `null` qu'un
  * appelant avalerait en silence.
@@ -172,27 +173,11 @@ interface Denivele {
   vars?: Record<string, number>;
 }
 
-/** Les segments grimpables (`climb`) de `scene`, par la clé `x,y,z` de chacune des deux cases qu'ils séparent, dans
- *  l'ordre du document. Mémoïsés par scène. */
-const grimpablesParCase = memoByRef((scene: Scene): ReadonlyMap<string, WallSeg[]> => {
-  const parCase = new Map<string, WallSeg[]>();
-  for (const w of scene.walls ?? []) {
-    if (!w.climb || (w.side !== 'N' && w.side !== 'E')) continue;
-    for (const c of cotes(w.x, w.y, w.side)) {
-      const k = `${c.x},${c.y},${w.z ?? 0}`;
-      const bordants = parCase.get(k);
-      if (bordants) bordants.push(w);
-      else parCase.set(k, [w]);
-    }
-  }
-  return parCase;
-});
-
 /**
  * Les DÉNIVELÉS du mobile posé en (x, y, z), hors brouillard. FRANCHISSEMENTS : ses quatre cardinaux, sondés par
  * `planFranchissement` — un plan `fall` (dénivelé descendant, arête franchissable comprise) donne une CHUTE, un plan
- * `enjamber` (arête franchissable de plain-pied) une ENJAMBÉE. ESCALADE : chaque arête `climb` de sa couche qu'il
- * BORDE ; on grimpe depuis sa case vers celle d'en face, le texte disant le sens du dénivelé.
+ * `enjamber` (arête franchissable de plain-pied) une ENJAMBÉE, et le pas qui s'escalade (`escaladeDuPas`) une ESCALADE,
+ * le texte disant le sens du dénivelé jusqu'à son arrivée.
  */
 function denivelesDuMobile(scene: Scene, x: number, y: number, z: number): Denivele[] {
   const offre = (e: { x: number; y: number; side: WallSide }, capacite: CapaciteArete, libelle: MsgKey, vars?: Record<string, number>): Denivele => ({
@@ -207,12 +192,8 @@ function denivelesDuMobile(scene: Scene, x: number, y: number, z: number): Deniv
     const plan = planFranchissement(scene, { x, y, z }, { x: x + dx, y: y + dy, z });
     if (plan.kind === 'fall') out.push(offre(e, 'chute', 'arete.sauterEnBas', { m: Math.round(plan.metres) }));
     if (plan.kind === 'enjamber') out.push(offre(e, 'enjamber', aretesA(scene, e.x, e.y, e.side, z).some((w) => w.window) ? 'arete.enjamberFenetre' : 'arete.enjamber'));
-  }
-  for (const w of grimpablesParCase(scene).get(`${x},${y},${z}`) ?? []) {
-    const [c1, c2] = cotes(w.x, w.y, w.side);
-    const vers = c1.x === x && c1.y === y ? c2 : c1;
-    const monte = heightAt(scene, vers.x, vers.y, z) > heightAt(scene, x, y, z);
-    out.push(offre(w, 'escalade', monte ? 'arete.escalader' : 'arete.descendreEnEscalade'));
+    const arrivee = escaladeDuPas(scene, { x, y, z }, { x: x + dx, y: y + dy })?.arrivee;
+    if (arrivee) out.push(offre(e, 'escalade', heightAt(scene, arrivee.x, arrivee.y, arrivee.z ?? 0) > heightAt(scene, x, y, z) ? 'arete.escalader' : 'arete.descendreEnEscalade'));
   }
   return out;
 }
@@ -265,7 +246,8 @@ export function franchissementsDeLaScene(scene: Scene, cat: Catalogue = catalogu
       const de = { x, y, z };
       const vers = caseOpposee(arete);
       if (capaciteDuPas(scene, de, vers) !== arete.capacite) return [];
-      if (arete.capacite === 'escalade') return [{ de, vers, arrivee: vers, mouvement: mouvementDEscalade(scene, de, vers, mpt) }];
+      const arrivee = arete.capacite === 'escalade' ? escaladeDuPas(scene, de, vers, cat)?.arrivee : undefined;
+      if (arrivee) return [{ de, vers, arrivee, mouvement: mouvementDEscalade(scene, de, arrivee, mpt) }];
       const plan = arete.capacite === 'enjamber' ? planFranchissement(scene, de, vers, cat) : null;
       return plan?.kind === 'enjamber' ? [{ de, vers, arrivee: { ...plan.to, z: plan.to.z ?? z }, mouvement: mouvementDeLEnjambee(plan.allege, mpt) }] : [];
     }))));

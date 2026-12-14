@@ -29,9 +29,11 @@ import {
   collapsedTileKey,
   dansLaZoneJouable,
   edgeOf,
+  escaladeDuPas,
   FABRIQUES_DE_CLE_D_ARETE,
   heightAt,
   isWalkable,
+  plafondDe,
   plancherPresent,
   porteAuteur,
   tileAt,
@@ -272,42 +274,58 @@ function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire, cat: Cata
   };
 }
 
-/** Un flanc : l'arête `place` entre les ponts de deux navires au contact, de l'un à l'autre une escalade facile ;
- *  `navire`, celui dont le pont est le plus haut ; `franchissable`, si l'arête porte déjà un segment franchissable des
- *  ponts posés (un plat-bord). LDB 15 l.53, l.55 ; CRB 032 l.13 */
+/** Un flanc : l'arête `place` entre les ponts de deux navires au contact, de l'un à l'autre une escalade facile, à la
+ *  couche de son pied ; `navire`, celui dont le pont est le plus haut ; `segmentPose`, si les ponts posés y portent déjà
+ *  le segment qui reçoit l'escalade (un plat-bord, ou la coque du pied d'un flanc entre deux couches). LDB 15 l.53, l.55 ;
+ *  CRB 032 l.13 */
 interface Flanc {
   place: { x: number; y: number; side: 'N' | 'E'; z: number };
   navire: string;
-  franchissable: boolean;
+  segmentPose: boolean;
 }
 
 /** Une scène dont les ponts des navires sont posés (`poserLeNavire`), ce que la marche y lit (`isWalkable`). */
 type SceneDesPontsPoses = SceneDesNavires & Parameters<typeof isWalkable>[0];
 
 /** Les flancs des navires de `scene`, ses ponts posés (`Flanc`) : chaque arête entre deux cases voisines orthogonales des
- *  ponts de deux navires, à la même couche, où l'on se tient (`isWalkable`), entre lesquelles le relief est une falaise
- *  (`gradeBetween`), et que les ponts posés laissent sans segment ou couvrent d'un segment franchissable. Retenus par
- *  `scene` et la version des datasets (`memoByRef`). */
+ *  ponts de deux navires, à toute couche, où l'on se tient (`isWalkable`), entre lesquelles le relief est une falaise
+ *  (`gradeBetween`), posée à la couche du pied, la plus basse des deux. À la même couche, les ponts posés laissent l'arête
+ *  sans segment ou la couvrent d'un segment franchissable. Entre deux couches, ils ne portent aucun segment non
+ *  franchissable au-dessus du pied ; au pied, la coque nue d'une cale à ciel ouvert (`plafondDe`) ou celle du navire haut
+ *  sous son pont reçoit l'escalade, et l'escalade de l'arête (`escaladeDuPas`) mène de l'une à l'autre. Retenus par
+ *  `scene` et la version des datasets (`memoByRef`). #6633 */
 const memoriserLesFlancs = memoByRefDeps<SceneDesPontsPoses, readonly Flanc[]>();
 const flancsDesNavires = (scene: SceneDesPontsPoses, cat: Catalogue): readonly Flanc[] =>
   memoriserLesFlancs(scene, [cat], () => {
-    const cases = new Map<string, { navire: string; hauteur: number }>();
-    const segments = new Map<string, WallSeg>();
+    const cases = new Map<string, { navire: string; case: Pt & { z: number }; hauteur: number }>();
+    const segments = new Map<string, { arete: WallSeg; navire: string }>();
     for (const { pose, navire } of naviresPoses(scene, cat)) {
       const e = emprise(navire, pose, cat);
-      for (const c of e.cases) if (isWalkable(scene, c.x, c.y, c.z, undefined, cat)) cases.set(`${c.x},${c.y},${c.z}`, { navire: pose.id, hauteur: c.hauteur });
-      for (const { arete, place } of e.aretes) segments.set(edgeKey(place), arete);
+      for (const c of e.cases) if (isWalkable(scene, c.x, c.y, c.z, undefined, cat)) cases.set(`${c.x},${c.y},${c.z}`, { navire: pose.id, case: { x: c.x, y: c.y, z: c.z }, hauteur: c.hauteur });
+      for (const { arete, place } of e.aretes) segments.set(edgeKey(place), { arete, navire: pose.id });
     }
-    return [...cases].flatMap(([cle, a]) => {
-      const [x, y, z] = cle.split(',').map(Number);
-      return [[1, 0], [0, 1]].flatMap(([dx, dy]): Flanc[] => {
-        const b = cases.get(`${x + dx},${y + dy},${z}`);
-        if (!b || b.navire === a.navire || gradeBetween(a.hauteur, b.hauteur) !== 'cliff') return [];
-        const place = { ...garanti(edgeOf(x, y, x + dx, y + dy), cle, 'arête du flanc'), z };
-        const segment = segments.get(edgeKey(place));
-        if (segment && !segment.crossable) return [];
-        return [{ place, navire: a.hauteur > b.hauteur ? a.navire : b.navire, franchissable: !!segment }];
-      });
+    const candidats = [...cases.values()].flatMap((a) => [[1, 0], [0, 1]].flatMap(([dx, dy]) =>
+      scene.layers.flatMap(({ z }) => cases.get(`${a.case.x + dx},${a.case.y + dy},${z}`) ?? []).flatMap((b) => {
+        if (b.navire === a.navire || gradeBetween(a.hauteur, b.hauteur) !== 'cliff') return [];
+        const [pied, haut] = a.hauteur < b.hauteur ? [a, b] : [b, a];
+        const arete = garanti(edgeOf(a.case.x, a.case.y, b.case.x, b.case.y), `${a.case.x},${a.case.y},${a.case.z}`, 'arête du flanc');
+        const place = { ...arete, z: pied.case.z };
+        const auPied = segments.get(edgeKey(place));
+        const ferme = (s: { arete: WallSeg } | undefined) => !!s && !s.arete.crossable;
+        const coqueGrimpable = (auPied?.navire === haut.navire && !auPied.arete.door && !auPied.arete.window) || plafondDe(scene, pied.case, cat) === Infinity;
+        const refuse = pied.case.z === haut.case.z
+          ? ferme(auPied)
+          : (ferme(auPied) && !coqueGrimpable) || scene.layers.some(({ z }) => z !== place.z && (z - place.z) * (haut.case.z - z) >= 0 && ferme(segments.get(edgeKey({ ...arete, z }))));
+        if (refuse) return [];
+        return [{ place, navire: haut.navire, segmentPose: !!auPied, pied: pied.case, haut: haut.case }];
+      })));
+    const essai = { ...scene, walls: [...(scene.walls ?? []), ...candidats.map(({ place }) => ({ ...place, climb: { kind: 'ladder' as const } }))] };
+    const places = new Set<string>();
+    return candidats.flatMap(({ place, navire, segmentPose, pied, haut }) => {
+      if (pied.z !== haut.z && (escaladeDuPas(essai, pied, haut, cat)?.arrivee.z ?? 0) !== haut.z) return [];
+      if (places.has(edgeKey(place))) return [];
+      places.add(edgeKey(place));
+      return [{ place, navire, segmentPose }];
     });
   });
 
@@ -318,8 +336,8 @@ const memoriserLaScenePosee = memoByRefDeps<Scene, Scene>();
 export function poserLesNavires(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
   return memoriserLaScenePosee(scene, [cat], () => {
     const posee = naviresPoses(scene, cat).reduce((s, { pose, navire }) => poserLeNavire(s, navire, pose, cat), scene);
-    return flancsDesNavires(posee, cat).reduce((s, { place: { x, y, side, z }, franchissable }) =>
-      patchWall(franchissable ? s : setEdgeWall(s, x, y, side, z, 'wall'), x, y, side, z, { climb: { kind: 'ladder' } }), posee);
+    return flancsDesNavires(posee, cat).reduce((s, { place: { x, y, side, z }, segmentPose }) =>
+      patchWall(segmentPose ? s : setEdgeWall(s, x, y, side, z, 'wall'), x, y, side, z, { climb: { kind: 'ladder' } }), posee);
   });
 }
 
