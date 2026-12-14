@@ -10,7 +10,7 @@ import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDe
 import { depense, reserve, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import {
-  hasCondition, poserInconscientDeSaignement, poserLEtat, raisonRefusDetermination, releaseConditionLocks, retirerLEtat, stacks,
+  hasCondition, limiteDeCritiques, poserInconscientDeSaignement, poserLEtat, raisonRefusDetermination, releaseConditionLocks, retirerLEtat, stacks,
   syncDerivedConditions,
 } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
@@ -90,6 +90,20 @@ describe('la Fortune retire l’Inconscient retenu par le saignement (CRB 042 l.
     retirerLEtat(heros(), 'hemorragique', 'tous', catalogue);
     finDuRound();
     expect(hasCondition(heros(), 'inconscient', catalogue)).toBe(false);
+  });
+
+  it('au cœur 5e, au-delà de sa limite de Critiques, la rechute relance le délai avant la mort (CRB 038 l.92)', () => {
+    const { heros, depenser, finDuRound, catalogue } = combat('5e', (h, cat) => {
+      h.criticalWounds = limiteDeCritiques(h, cat) + 1;
+      saigneEtTombe(h, cat);
+    });
+    const delai = limiteDeCritiques(heros(), catalogue);
+    expect(heros().roundsAvantMortParCritiques).toBe(delai);
+    depenser('inconscient');
+    expect(heros().roundsAvantMortParCritiques, 'l’Inconscient retiré arrête le délai').toBeUndefined();
+    finDuRound();
+    expect(hasCondition(heros(), 'inconscient', catalogue)).toBe(true);
+    expect(heros().roundsAvantMortParCritiques, 'l’Inconscient subi de nouveau relance le délai').toBe(delai);
   });
 
   it('au cœur 4e, le retrait sous verrou est refusé, raison dite, réserve intacte', () => {

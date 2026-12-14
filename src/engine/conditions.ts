@@ -406,8 +406,7 @@ function poserLesPions(
     });
     if (id === COND.inconscient && pose.causeDInconscience && !isInanimate(c) && regimeDesBlessures(cat).regime === 'crb') {
       if (pose.causeDInconscience === 'hemorragie') etats[etats.length - 1].reveilALArretDuSaignement = true;
-      const be = limiteDeCritiques(c, cat);
-      if ((c.criticalWounds ?? 0) > be) c.roundsAvantMortParCritiques = be;
+      amorcerLaMortParCritiques(c, cat);
     }
   }
   if (pose.critiqueId && !derivedFrom && etatNonCumulable(id, cat)) {
@@ -1353,7 +1352,15 @@ function reposerLEtatMisDeCote(c: Combatant, inst: ConditionInstance, cat: Catal
   if (porteEtat(c, inst.id) || !raisonVerrouEtat(inst, c, cat)) return [];
   const pose = poserLEtat(c, inst.id, inst.value, cat, { auteur: inst.sourceId ?? null });
   inscriptible(c).conditions = c.conditions.map((x) => (x.id === inst.id ? inst : x));
+  // CRB 042 l.137 ; CRB 038 l.92
+  if (inst.id === COND.inconscient && !isInanimate(c) && regimeDesBlessures(cat).regime === 'crb') amorcerLaMortParCritiques(c, cat);
   return pose;
+}
+
+/** Le délai avant la mort d'un porteur de plus de Critiques que sa limite, qui vient de subir l'Inconscient. CRB 038 l.92 */
+function amorcerLaMortParCritiques(c: Combatant, cat: Catalogue): void {
+  const be = limiteDeCritiques(c, cat);
+  if ((c.criticalWounds ?? 0) > be) c.roundsAvantMortParCritiques = be;
 }
 
 /** Échéance des effets actifs de `c` : un effet échu (`echu`) dont le Sort source porte le « + » est GELÉ
