@@ -197,6 +197,8 @@ const NOMMES = [
   // `armeAdverseSchema` (#6026) : ce qui touche le porteur, lu par la Condition `armeAdverse`.
   'corps|metal|leather|chaos|peau',
   'fortune|fate',
+  // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`.
+  'fortune|fate|determination|perteDeResilience',
   'floor|ceil',
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',

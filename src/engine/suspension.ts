@@ -26,18 +26,10 @@ export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefine
 }
 
 /**
- * La source `src` est-elle SUSPENDUE chez `c` par un effet actif ? `conditionId` = l'État que le mod
- * interrogé porte, quand c'en est un.
- *
- * Une suspension GRANULAIRE (`suppressedCondition`) n'écarte QUE l'État qu'elle NOMME : `LDB 17 l.61`
- * (« Retirez un État : si vous retirez l'État à Terre, regagnez 1 Point de Blessure lorsque vous vous
- * mettez debout. ») retire UN État, il n'annule rien d'autre de la source. `LDB 20 l.170` le dit sur le
- * cas limite : « Gagnez l'État *Inconscient*, même si la dépense de Points de Détermination peut vous
- * ramener à la conscience pendant quelques minutes. » — la conscience revient, la fièvre et son −10
- * RESTENT. Tout mod qui ne nomme pas d'État (`conditionId` absent) continue donc d'être ÉMIS.
- *
- * Une suspension PLEINE (`suppressedCondition` absent — op `suppressSymptom`, Racine de terre,
- * `LDB 72 l.28`) garde son régime : elle écarte TOUT ce que la source émet.
+ * La source `src` est-elle SUSPENDUE chez `c` par un effet actif ? `conditionId` = l'État que le mod interrogé porte,
+ * quand c'en est un. Une suspension GRANULAIRE (`suppressedCondition`) n'écarte que l'État qu'elle nomme, tout autre mod
+ * de la source reste émis ; une suspension PLEINE (`suppressedCondition` absent, op `suppressSymptom`) écarte tout ce
+ * que la source émet. LDB 17 l.61 ; LDB 20 l.170 ; LDB 72 l.28 ; CRB 042 l.137
  */
 export function sourceSuspended(c: { readonly activeEffects?: readonly ActiveEffect[] }, src: CodexTarget | undefined, conditionId?: string): boolean {
   if (!src) return false;

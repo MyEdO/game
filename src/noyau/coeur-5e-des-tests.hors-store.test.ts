@@ -279,13 +279,6 @@ describe('un jet relu garde le DR de sa Difficulté (CRB 024 l.58-63, l.67-75 ; 
     expect(issue(pose(get))).toEqual(issue(jet(pose(get).roll!, 50, 'difficile')));
   });
 
-  it('la Chance ajoute +1 DR aux −2 de la Difficulté', () => {
-    const get = ouvrir();
-    const { roll, success } = pose(get);
-    get().jetAjouterUnDR('activite');
-    expect(issue(pose(get))).toEqual({ success, sl: jet(roll!, 50, 'complexe').sl });
-  });
-
   it('la relance jette un dé neuf sous les mêmes −2', () => {
     const get = ouvrir();
     get().jetRelancer('activite');

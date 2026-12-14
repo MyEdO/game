@@ -166,7 +166,16 @@
       "label": "Regagner la Chance maintenant",
       "icon": "ressource/chance",
       "run": "restaurerLaFortune"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "ref": "CRB 076 l.73",
+        "hint": "« Non » : la Chance se regagne seulement au début de la séance. « Manuelle » : utilisez « Regagner la Chance maintenant » environ toutes les quatre heures de jeu lors d’une longue séance. « À titre indicatif » : surveillez vous-même le temps écoulé. Ce choix ne déclenche ni rappel ni récupération automatique."
+      }
+    ]
   },
   {
     "id": "combat-plafond-avantage",
@@ -1667,6 +1676,7 @@
     "group": "Maladies",
     "kind": "param",
     "default": 5,
+    "coeur": "4e",
     "min": 1,
     "max": 60,
     "step": 1,

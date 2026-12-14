@@ -9,7 +9,7 @@ import type { PsychParse } from './types';
 import type { PsychTrait } from '../psychology';
 import type { TraitList } from '../statEntry';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, offertASonEdition, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeOfferteDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { IdsParEspace } from '../../data/schemas/_ids.generated';
 import { ARG_JOKER } from '../../data/schemas/grammaire/reference';
 import { cibleDeLArg, ciblePsyLue, estCibleType, type CiblePsy } from './ciblage';
@@ -23,12 +23,11 @@ export const PSY = {
   frenesie: 'frenesie', peur: 'peur', terreur: 'terreur', animosite: 'animosite', haine: 'haine', prejuge: 'prejuge', phobie: 'phobie',
 } as const satisfies Record<string, IdsParEspace['psychology.json']>;
 
-/** La Psychologie `type` est-elle offerte au cœur de la partie (`offertASonEdition`, sur son entrée effective) : seul
+/** La Psychologie `type` est-elle offerte au cœur de la partie (`entreeOfferteDe`) : seul
  *  prédicat d'offre, lu par chaque pose et chaque lecture de Trait psy ; un type que le catalogue ne connaît pas
  *  passe. CRB 116 l.3-35 ; #1816 */
 export function psychologieOfferte(type: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const entree = entreeDe('psychologies', type, cat);
-  return !entree || offertASonEdition(entree, coeurDeLaPartie(cat), cat);
+  return !entreeDe('psychologies', type, cat) || !!entreeOfferteDe('psychologies', type, cat);
 }
 
 /** Cibles d'UNE instance : son `arg` est une seule Cible — plusieurs Cibles sont plusieurs instances,

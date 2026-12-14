@@ -56,7 +56,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * Un flux dont l'`outcome.won` NE reflète PAS son issue réelle fait donc échouer (a) ou (b).
  *
  * Observable = le Point de Chance : `opReroll` ne le dépense QUE si `rolled && !outcome.won` (via
- * `canReroll`) ET que la re-résolution aboutit. Le cas GAGNANT court-circuite AVANT toute re-résolution
+ * `fermetureDeLaRelance`, au cœur 4e) ET que la re-résolution aboutit. Le cas GAGNANT court-circuite AVANT toute re-résolution
  * (donc toujours sûr) ; le cas PERDANT exige une re-résolution valide (d'où les fixtures minimales mais
  * complètes ci-dessous, calquées sur `resilience-die-choice.hors-store.test.ts`).
  */

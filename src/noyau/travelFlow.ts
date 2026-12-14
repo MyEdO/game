@@ -72,7 +72,7 @@ import { ouvrirChute, jouerFlowEntier, applyEffectsLoot } from './combatEffects'
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import type { Applique } from '../engine/faits';
@@ -812,7 +812,7 @@ function runTravelDays(get: Get, set: Set): void {
       // jour calendaire (`marched`) — un seul Test de Résistance par jour, quel que soit le nombre de trajets.
       const totalFoot = prior.foot + hoursToday;
       const crossedFatigue = prior.foot < base - 1e-9 && totalFoot >= base - 1e-9;
-      const overBudget = totalFoot > base + 1e-9 && !prior.marched && offertASonEdition(entreeDe('regles', 'temps-de-voyage', get().catalogue)!, coeurDeLaPartie(get().catalogue), get().catalogue);
+      const overBudget = totalFoot > base + 1e-9 && !prior.marched && !!entreeOfferteDe('regles', 'temps-de-voyage', get().catalogue);
       for (const h of party) {
         if (h.dead || h.outOfRencontre) continue;
         if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }

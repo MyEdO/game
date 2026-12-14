@@ -1,6 +1,6 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { canReroll, fateSaveOptions, survivreParLeDestin } from './fortune';
+import { fateSaveOptions, survivreParLeDestin } from './fortune';
 import { evaluateTest, cibleDuTest } from './tests';
 import { rederivePassiveAttack } from './combat';
 import { rederiveCastSL, type SortNomme } from './magic';
@@ -30,21 +30,6 @@ const CAT = catalogueDeTest({
     { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
       ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
   ],
-});
-
-describe('canReroll — Chance : relance 1×/Test sur jet propre raté (LDB 12 l.40 ; jet propre raté : LDB 12 l.13)', () => {
-  it('jet raté, pas encore relancé → relance possible', () => {
-    expect(canReroll(true, false)).toBe(true);
-  });
-  it('jet raté mais déjà relancé → impossible (1 relance max, LDB 12 l.40)', () => {
-    expect(canReroll(true, true)).toBe(false);
-  });
-  it('jet réussi → impossible (relance réservée aux Tests échoués, LDB 17 l.23)', () => {
-    expect(canReroll(false, false)).toBe(false);
-  });
-  it('jet réussi et déjà relancé → impossible', () => {
-    expect(canReroll(false, true)).toBe(false);
-  });
 });
 
 const ranger = (CT = 50): Combatant =>

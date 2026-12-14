@@ -25,7 +25,9 @@
  * Costaud (Encombrement) est déjà appliqué par items.maxEncumbrance ; Petit/Massif (Taille)
  * par l'espèce. Les autres talents (combat, social…) sont hors périmètre.
  */
+import type { z } from 'zod';
 import type { Combatant, CharKey, TalentInstance } from './types';
+import type { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
 import type { ChampDeReserve, FaitDeReserve } from './faits';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -117,13 +119,15 @@ export function determinationDe(hero: Combatant): number {
   return hero[modeleDe(hero).reserves.determination] ?? 0;
 }
 
-/** La notion qu'un producteur fait varier : Chance et Destin tels quels, la Détermination et la perte de Résilience par
- *  le modèle de l'édition. CRB 116 l.35 */
-type ReserveVariee = 'fate' | 'fortune' | 'determination' | 'perteDeResilience';
+/** La notion qu'un producteur fait varier (`reserveVarieeSchema`). CRB 116 l.35 */
+export type ReserveVariee = z.output<typeof reserveVarieeSchema>;
 
 /** Le champ qu'écrit la réserve `reserve` de `hero`. CRB 116 l.35 */
 const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
   (reserve === 'fate' || reserve === 'fortune' ? reserve : modeleDe(hero).reserves[reserve]);
+
+/** Ce que porte la réserve `reserve` de `hero`, lu sur le champ que `varierLaReserve` fait varier. CRB 116 l.35 ; #6017 */
+export const valeurDeLaReserve = (hero: Combatant, reserve: ReserveVariee): number => hero[champVarie(hero, reserve)] ?? 0;
 
 /** Variation `delta` de la réserve `reserve` de `hero`, plancher 0 ; le fait de la variation RÉELLE, `null` sans
  *  variation. LDB 17 ; CRB 116 l.35 */

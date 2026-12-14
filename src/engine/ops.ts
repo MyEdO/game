@@ -407,20 +407,11 @@ export function isValidFormula(f: unknown): f is Formula {
   return FORMULA_OBJECT_KEYS.some((k) => k in o);
 }
 
-/**
- * FENÊTRE ouverte par une dépense de Point de Détermination sur l'État qu'une op `condition` PASSIVE
- * porte (`LDB 17 l.61`) : le fait source est SUSPENDU le temps de cette fenêtre — la réconciliation
- * retire alors l'État, l'échéance le repose si la cause tient toujours.
- *  - ABSENTE : `{ scale:'rounds', left:1 }`. `LDB 16 l.117` ne parle QUE de l'État *Inconscient* ;
- *    le défaut s'étend à tout État dérivé d'un canal passif (valeur maison, éditable par `resolveWindow`).
- *  - `'none'` : la dépense est REFUSÉE — `LDB 20 l.188`.
- *  - `rounds`/`clock` : durée AUTHORÉE, chaque terme étant une `Formula` (donc un `{rule}` éditable
- *    quand le livre ne chiffre pas la fenêtre — `LDB 20 l.170`).
- * DISTINCTE de `durationRounds`/`durationMinutes`/`durationHours`, qui sont la durée de l'ÉTAT POSÉ.
- */
+/** Fenêtre d'une dépense de Point de Détermination sur l'État que porte une op `condition` PASSIVE, distincte de la durée
+ *  de l'État posé (`durationRounds`/`durationMinutes`/`durationHours`). LDB 16 l.117 ; LDB 17 l.61 ; LDB 20 l.170, l.188 */
 export type ResolveWindow = z.output<typeof fenetreDeDeterminationSchema>;
 
-/** Résout la fenêtre ci-dessus en `Duration` — `undefined` = REFUS (`'none'`). PURE (`now` injecté). */
+/** Résout la fenêtre ci-dessus en `Duration` sous `cat`, `undefined` pour un refus. PURE (`now` injecté). */
 export function resolveWindowDuration(w: ResolveWindow | undefined, ref: Combatant, now: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Duration | undefined {
   if (w === undefined) return { scale: 'rounds', left: 1 };
   if (w === 'none') return undefined;

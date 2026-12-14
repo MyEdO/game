@@ -46,6 +46,7 @@ import { candidatsDeLEtape, participantsDuJet } from './rollSeam';
 import { secondReadOf } from './cascade';
 import type { CascadeRoll, CascadeStep } from './pendings';
 import { garanti } from '../lib/garanti';
+import { depense, reserve } from '../data/catalogueAvec.testkit';
 
 type Activite = Extract<NonNullable<LivreDeTest['activities.json']>[number], { flow?: undefined }>;
 type Bande = NonNullable<Activite['outcomes']>[number];
@@ -85,6 +86,7 @@ const catalogueDeBataille = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,
   ...LIVRE_DES_COMPETENCES,
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'],
+  'characteristics.json': [reserve('resilience', [depense('je-ne-faillirai-pas', '4e', { reserve: 'perteDeResilience', apresLeJet: true })])],
   'creatures.json': ['mutant', 'troll'].map((id) => ({ ...LIVRE_DU_PERSONNAGE['creatures.json'][0], id, label: id })),
   'etats.json': [
     ...ETATS_DU_COMBAT,

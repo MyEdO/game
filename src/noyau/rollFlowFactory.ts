@@ -5,9 +5,9 @@
  * Se libérer/Étouffer, Test de compétence, Évaluation, Marchandage, Soin…) suit le MÊME cycle de
  * vie, jusqu'ici copié-collé par flux dans le store (~6 actions × ~10 lignes chacune) :
  *
- *   ouvrir (pending posé) → Lancer (`lancer`) → Chance : relancer (`relancer`, LDB 12 : jet propre
- *   raté, 1× max) ou +1 DR (`ajouterUnDR`, LDB 17 l.24) → Résilience : réussite garantie
- *   (`forcerLaReussite`, LDB 17 l.68 : AVANT le jet ou après un échec) → Appliquer / Annuler.
+ *   ouvrir (pending posé) → Lancer (`lancer`) → Chance : relancer (`relancer`) ou +1 DR (`ajouterUnDR`) →
+ *   réussite forcée (`forcerLaReussite`), chaque dépense telle que sa réserve l'offre (`characteristics.options`) →
+ *   Appliquer / Annuler. LDB 12 l.40 ; LDB 17 l.23-24, l.68 ; CRB 025 l.10, l.32
  *
  * La fabrique centralise la plomberie commune (gardes, dépense de Chance/Résilience, drapeau
  * `rerolled`, patch de re-rendu) ; chaque flux ne déclare QUE sa partie métier via `RollFlowSpec`
@@ -24,12 +24,11 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, depenseOfferteDe, entreeOfferteDe, type Catalogue, type DepenseDeReserve } from '../data/schemas/catalogue/catalogue';
 import type { TestPolicy } from '../engine/testPolicy';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
 import type { Combatant, Difficulty, ReverseQuery } from '../engine/types';
-import { canReroll } from '../engine/fortune';
 import { chanceInterdite } from '../engine/skills';
 import { availableResistance, markResistanceUsed, resistanceForcedSL, resistanceImproves, type MenaceId } from '../engine/menace';
 import { consommerLaRelance, freeRerollOf } from '../engine/activeFlags';
@@ -72,9 +71,10 @@ import { TestOutcome } from '../engine/testOutcome';
 import { canFixDie, influencesLocally } from './netOwnership';
 import { VERBES_DE_JET, type RollVerb } from './flowVerbs';
 import { tableTotale } from '../lib/tableTotale';
+import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { perdreUnPointDeResilience, resilienceDe, varierLaReserve } from '../engine/talentEffects';
+import { valeurDeLaReserve, varierLaReserve, type ReserveVariee } from '../engine/talentEffects';
 import { entreeDeFait, type Applique, type FaitDeReserve } from '../engine/faits';
 
 // FENÊTRES D'INFLUENCE — prédicats PURS, écrits UNE fois, à côté des ops qui les exécutent
@@ -114,22 +114,29 @@ export type FermeturesDuJet = Record<RollVerb, FermetureDuJet | null>;
 export interface RollActorView {
   peutPactiser: boolean;
   fortune: number;
+  /** Ce que porte la réserve que débite le forçage (`forcerLaReussite.reserve`). LDB 17 l.68 ; CRB 025 l.30 ; CRB 116 l.35 ;
+   *  #6017 */
   resilience: number;
+  /** Les dépenses de Chance et de Résilience que jouent les verbes de même nom, telles que l'édition de la partie les
+   *  offre (`characteristics.options`), absentes sinon. LDB 17 l.23-24, l.68 ; CRB 025 l.10, l.32 */
+  relancer?: DepenseDeReserve;
+  ajouterUnDR?: DepenseDeReserve;
+  forcerLaReussite?: DepenseDeReserve;
+  /** Un Test relancé ne se relance plus : la règle de cadre `relance`, offerte à l'édition de la partie. LDB 12 l.40 */
+  relanceUnique: boolean;
   /** Relance GRATUITE armée (Bénédiction de Chance, `LDB 41`). */
   freeReroll: boolean;
   /** Aucun point de Chance à ce Test (`chanceInterdite`, CRB 047 l.77). */
   chanceInterdite: boolean;
 }
 
-/** État du jet de la rangée. `failed` se juge sur le jet PROPRE (`LDB 12 l.13`, cf. `canReroll`),
- *  jamais sur l'issue d'une opposition — celle-ci a son propre champ, `lost`. */
+/** État du jet de la rangée. `failed` se juge sur le jet PROPRE, jamais sur l'issue d'une opposition, qui a son propre
+ *  champ, `lost`. LDB 12 l.13 */
 export interface RollInfluenceView {
   rolled: boolean;
   failed: boolean;
   rerolled?: boolean;
-  /** Test OPPOSÉ : cette rangée PERD l'opposition, jet propre réussi compris. La Résilience s'y joue
-   *  (`LDB 17 l.68` : « S'il s'agit d'un Test opposé, vous l'emportez avec au moins DR +1 ») ; la
-   *  Chance, non (`canReroll` : le jet propre seul). */
+  /** Test OPPOSÉ : cette rangée PERD l'opposition, jet propre réussi compris. LDB 17 l.68 ; LDB 12 l.13 */
   lost?: boolean;
 }
 
@@ -149,40 +156,51 @@ export function actorInfluenceView(
   teste?: CeQueTeste,
   cat: Catalogue = catalogueDuProcessus(),
 ): RollActorView {
+  const forcerLaReussite = depenseOfferteDe('resilience', 'je-ne-faillirai-pas', cat);
+  const reserve = forcerLaReussite?.reserve;
   return {
-    peutPactiser: !!actor && estUnHeros(actor) && recoitLaCorruption(actor),
+    peutPactiser: !!entreeOfferteDe('regles', 'sombre-pacte', cat) && !!actor && estUnHeros(actor) && recoitLaCorruption(actor),
     fortune: over?.fortune ?? actor?.fortune ?? 0,
-    resilience: over?.resilience ?? (actor ? resilienceDe(actor) : 0),
+    resilience: over?.resilience ?? (actor && reserve ? valeurDeLaReserve(actor, reserve) : 0),
+    relancer: depenseOfferteDe('chance', 'relancer', cat),
+    ajouterUnDR: depenseOfferteDe('chance', 'ajouterUnDR', cat),
+    forcerLaReussite,
+    relanceUnique: !!entreeOfferteDe('regles', 'relance', cat),
     freeReroll: freeRerollAvailable(actor, teste),
     chanceInterdite: !!actor && !!teste && !('puissance' in teste) && chanceInterdite(actor, teste, cat),
   };
 }
 
-/** Chance — `LDB 17 l.23` + `LDB 12 l.40` ; ou relance gratuite `LDB 41`. Fenêtre de `opReroll`. */
+/** Chance, ou relance gratuite. `failed` se juge sur le jet propre. Fenêtre de `opReroll`. LDB 17 l.23 ; LDB 12 l.13,
+ *  l.40 ; CRB 025 l.10 ; CRB 076 l.97 ; LDB 41 */
 export function fermetureDeLaRelance(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
   if (!v.rolled) return 'jetNonLance';
-  if (!canReroll(v.failed, !!v.rerolled)) return v.rerolled ? 'dejaRelance' : 'jetReussi';
-  if (a.freeReroll) return null;
+  if (a.relanceUnique && v.rerolled) return 'dejaRelance';
+  if (a.freeReroll && v.failed) return null;
+  if (!a.relancer) return a.freeReroll ? 'jetReussi' : 'nonOffert';
+  if (a.relancer.surEchecSeulement && !v.failed) return 'jetReussi';
   if (a.chanceInterdite) return 'chanceInterdite';
   return a.fortune > 0 ? null : 'sansChance';
 }
 
-/** Chance « +1 DR » — `LDB 17 l.24`. Fenêtre de `opBonusSL`. */
+/** Chance « +1 DR » : LDB 17 l.24 ; #1816. Fenêtre de `opBonusSL`. */
 export function fermetureDuBonus(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
+  if (!a.ajouterUnDR) return 'nonOffert';
   if (!v.rolled) return 'jetNonLance';
   if (a.chanceInterdite) return 'chanceInterdite';
   return a.fortune > 0 ? null : 'sansChance';
 }
 
-/** Sombre Pacte — `LDB 19 l.17`. Fenêtre de `opDarkPact`. */
+/** Sombre Pacte : LDB 19 l.17 ; #1816. Fenêtre de `opDarkPact`. */
 export function fermetureDuPacte(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
   if (!v.rolled) return 'jetNonLance';
   return a.peutPactiser ? null : 'reserveAuxHeros';
 }
 
-/** Résilience « Je ne faillirai pas ! » — `LDB 17 l.68` : avant le jet, ou après un échec. Composée par
- *  `fermetureDuForcage`, fenêtre de `forcerLaReussite`. */
+/** « Je ne faillirai pas ! » : LDB 17 l.68 ; CRB 025 l.30-32. Composée par `fermetureDuForcage`, fenêtre de
+ *  `forcerLaReussite`. */
 export function fermetureDeLaResilience(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
+  if (!a.forcerLaReussite || (v.rolled && !a.forcerLaReussite.apresLeJet)) return 'nonOffert';
   if (v.rolled && !v.failed && !v.lost) return 'jetReussi';
   return a.resilience > 0 ? null : 'sansResilience';
 }
@@ -190,11 +208,10 @@ export function fermetureDeLaResilience(a: RollActorView, v: RollInfluenceView):
 /** Champs communs à tous les objets `pending*` gérés par la fabrique. */
 export interface PendingBase {
   rerolled?: boolean;
-  /** Réussite forcée par Résilience (LDB 17 l.68) — posé par `forcerLaReussite`, ouvre `imposerLeResultat`. */
+  /** Réussite forcée, posée par `forcerLaReussite`, qui ouvre `imposerLeResultat`. LDB 17 l.68 ; CRB 025 l.32 */
   forcee?: true;
-  /** MENACE à laquelle ce Test RÉSISTE (« Résistance (Menace) », LDB 10 l.1016-1020 : `maladie` /
-   *  `corruption` / `mutation` / `magie` / `poison`…) — posé par le SITE qui ouvre le pending/l'étape.
-   *  Présent + talent disponible ⇒ le verbe `resister` offre l'auto-succès (1× par spec et par séance). */
+  /** MENACE à laquelle ce Test résiste, posée par le site qui ouvre le pending ou l'étape ; lue par le verbe
+   *  `resister`. LDB 10 l.1016-1020 */
   menace?: MenaceId;
   /** DÉ FIXÉ à la main (option de confort « Dés fixés », `engine/fixedDie.ts`) — PROVENANCE, pas une
    *  règle : distingue le dé saisi par le joueur (aucun coût, jet évalué au naturel) du dé CHOISI de la
@@ -203,15 +220,9 @@ export interface PendingBase {
 }
 
 /**
- * Résolution FORCÉE — auto-succès du MÊME mécanisme pour DEUX sources RAW.
- * Passé en 5ᵉ argument de `resolve` :
- *  - `{}`               → `forcerLaReussite` (Résilience, LDB 17 l.68) : le flux applique son dé PAR
- *                          DÉFAUT (01 → DR max, ou, en Test opposé, le jet courant forcé à l'emporter) ;
- *  - `{ roll: n }`      → `imposerLeResultat` (Résilience) : le joueur a CHOISI le dé `n` (doit rester une réussite) ;
- *  - `{ sl: n }`        → `resister` (Résistance (Menace), LDB 10 l.1016-1020) : auto-succès à DR IMPOSÉ
- *                          (« utilisez votre Bonus d'Endurance comme DR pour le Test ») — pas de choix du dé.
- * Absent (`resolve` appelé sans ce paramètre) → jet NORMAL (RNG). Un seul résolveur porte donc tous
- * les cas, au lieu des dérives séparées `force`/`forceRoll` (le « code dérivé » d'avant).
+ * Résolution FORCÉE, 5ᵉ argument de `resolve` : `{}` pour `forcerLaReussite` (dé par défaut du flux), `{ roll: n }`
+ * pour `imposerLeResultat` (dé choisi), `{ sl: n }` pour `resister` (DR imposé). Absent : jet normal (RNG).
+ * LDB 17 l.68 ; CRB 025 l.32 ; LDB 10 l.1016-1020
  */
 export interface ForcedResolve {
   roll?: number;
@@ -539,14 +550,15 @@ function opRoll<P extends PendingBase>(
   if (patch) commit(patch);
 }
 
-/** Chance : relance d'un jet propre RATÉ (1× max), ou Bénédiction de Chance gratuite (LDB 12/41). */
+/** Relance par la Chance ou par une relance gratuite ; sa fenêtre est `fermetureDeLaRelance`. LDB 17 l.23 ; LDB 41 ;
+ *  CRB 025 l.10 */
 export function opReroll<P extends PendingBase>(
   slot: P, actor: Combatant | undefined, rolled: boolean, failed: boolean,
   reresolve: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>, teste?: CeQueTeste,
 ): void {
   const { catalogue: cat } = get();
   if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, teste, cat), { rolled, failed, rerolled: slot.rerolled })) return;
-  const free = freeRerollAvailable(actor, teste);
+  const free = failed && freeRerollAvailable(actor, teste);
   const patch = reresolve();
   if (!patch) return;
   if (free) {
@@ -578,16 +590,16 @@ export function opBonusSL<P extends PendingBase>(
   depenserLaChance(actor, get, set, (depense) => commit(patch, { touch: true, depense }));
 }
 
-/** Résilience « Je ne faillirai pas ! » — dé PAR DÉFAUT (LDB 17 l.68), AVANT ou après le jet ; sa fenêtre est
- *  `fermetureDuForcage`, jugée par l'appelant. Le point dépensé se journalise une fois le slot forcé posé, sur le canal
- *  du moment (`journaliser`). */
+/** « Je ne faillirai pas ! », dé par défaut ; sa fenêtre est `fermetureDuForcage`, jugée par l'appelant. Le point de
+ *  la réserve `reserve` que la dépense débite (`RollActorView.forcerLaReussite`) se journalise une fois le slot forcé
+ *  posé, sur le canal du moment (`journaliser`). LDB 17 l.68 ; CRB 025 l.30-32 ; CRB 116 l.35 ; #6017 */
 function opForceSuccess<P extends PendingBase>(
-  actor: Combatant, resolveForced: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>,
+  actor: Combatant, reserve: ReserveVariee, resolveForced: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>,
 ): boolean {
   const patch = resolveForced();
   if (!patch) return false; // `null` = rien à forcer sur ce dé → pas de dépense
   let fait: FaitDeReserve | null = null;
-  const commis = commit(patch, { forced: true, touch: true, depense: () => { fait = perdreUnPointDeResilience(actor); } });
+  const commis = commit(patch, { forced: true, touch: true, depense: () => { fait = varierLaReserve(actor, reserve, -1); } });
   if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
   return commis;
 }
@@ -608,18 +620,11 @@ function opResist<P extends PendingBase>(
 }
 
 /**
- * Dé CHOISI d'un jet. TROIS provenances, un seul mécanisme :
- *  - Résilience (LDB 17 l.68 : « au lieu de lancer les dés pour un Test, vous choisissez le résultat ») —
- *    slot `forcee`, le point est déjà dépensé par `forcerLaReussite`, le dé doit rester une réussite ;
- *  - option de confort « Dés fixés » (`fixed`) — aucune ressource, tout le d100 est permis, l'issue est
- *    celle du dé saisi, évaluée NORMALEMENT (réussite/échec, DR, doubles réels) ;
- *  - cible sans défense (`die.auChoix`, CRB 036 l.183) — le dé posé s'évalue comme un dé fixé, sans l'option.
- *
- * AUCUNE gate de possession ici : l'option « Dés fixés » est CLIENT-SIDE (elle n'arme que l'affordance
- * de CELUI qui clique, `netOwnership.canFixDie`), et l'autorisation d'un geste reçu par le réseau est
- * celle du SIÈGE ÉMETTEUR (`netOwnership.intentAllowedFor`) — la ré-évaluer ici avec l'état LOCAL de
- * l'hôte faisait tomber en silence le geste légitime d'un invité sur son propre héros.
- * Renvoie `true` si un patch a été commis (l'appelant journalise la valeur RÉELLEMENT appliquée).
+ * Dé CHOISI d'un jet, trois provenances : la réussite forcée (slot `forcee`, le point déjà dépensé par
+ * `forcerLaReussite`), le dé fixé de l'option de confort « Dés fixés » (`fixed`), la cible sans défense
+ * (`die.auChoix`). Aucune garde de possession : l'option s'arme au siège qui clique (`netOwnership.canFixDie`), un geste
+ * reçu par le réseau se juge au siège émetteur (`netOwnership.intentAllowedFor`). Renvoie `true` si un patch a été
+ * commis. LDB 17 l.68 ; CRB 025 l.32 ; CRB 036 l.183
  */
 function opSetForcedRoll<P extends PendingBase>(
   roll: number, resolveChosen: (roll: number) => Partial<P> | null, commit: Commit<P>,
@@ -632,12 +637,12 @@ function opSetForcedRoll<P extends PendingBase>(
   return commit(patch, fixed ? { fixed: true } : undefined);
 }
 
-/** Sombre Pacte : +1 Corruption pour relancer un Test déjà jeté, répétable (LDB 19 l.17). Héros only. */
+/** Sombre Pacte ; sa fenêtre est `fermetureDuPacte`. LDB 19 l.17 */
 function opDarkPact<P extends PendingBase>(
   actor: Combatant | undefined, rolled: boolean,
-  reresolve: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>,
+  reresolve: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>, cat: Catalogue,
 ): void {
-  if (!actor || fermetureDuPacte(actorInfluenceView(actor), { rolled, failed: false })) return;
+  if (!actor || fermetureDuPacte(actorInfluenceView(actor, undefined, undefined, cat), { rolled, failed: false })) return;
   const patch = reresolve();
   if (!patch) return;
   const lines = gainCorruption(get, set, actor, 1);
@@ -824,13 +829,13 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     if (!fixable) return 'deNonFixable';
     return dieRead?.(slot, actor, p, s) ? null : 'jetNonLance';
   };
-  /** Résilience (LDB 17 l.68) : fenêtre UNIQUE de `forcerLaReussite`, lue par l'op et par `fermetures`. Avant le jet, le
-   *  geste force sans dé quand le flux le sait, sinon il lance puis force. */
-  const fermetureDuForcage = (s: Jeu, get: Get<Jeu>, p: P, slot: Slot, actor: Combatant | undefined): FermetureDuJet | null => {
+  /** Fenêtre UNIQUE de `forcerLaReussite`, lue par l'op et par `fermetures`. Avant le jet, le geste force sans dé quand
+   *  le flux le sait, sinon il lance puis force. LDB 17 l.68 ; CRB 025 l.32 */
+  const fermetureDuForcage = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get<Jeu>, p: P, slot: Slot, actor: Combatant | undefined): FermetureDuJet | null => {
     if (!spec.caps?.forcer) return 'nonOffert';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!actor) return 'sansActeur';
-    return fermetureDeLaResilience(actorInfluenceView(actor), { rolled: spec.rolled(slot, s), failed: isFailed(slot, s), rerolled: slot.rerolled, lost: !!spec.perdu?.(slot) });
+    return fermetureDeLaResilience(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)), { rolled: spec.rolled(slot, s), failed: isFailed(slot, s), rerolled: slot.rerolled, lost: !!spec.perdu?.(slot) });
   };
   /** Le flux offre « +1 DR » sur ce slot (lentille, ou `bonus` sans garde ou dont la garde l'admet). */
   const bonusOffert = (slot: Slot): boolean => !!L || (!!spec.bonus && (!spec.bonus.guard || spec.bonus.guard(slot)));
@@ -840,25 +845,23 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     const s = get(); const p = pendingOf(s); if (!p) return false;
     const loc = locate(set, get, p, pid); if (!loc) return false;
     const actor = spec.actor(s, loc.slot, p); if (!actor) return false;
-    // Résilience « Je ne faillirai pas ! » (LDB 17 l.68) : réussite MINIMALE forcée (DR planché). Lentille :
-    // opposé binaire/flip → `forceWin` ; sinon `applyRoll(forcedTR au plancher)`. Repli = `resolve(…,{})`.
+    // LDB 17 l.68 ; CRB 025 l.32. Lentille : opposé binaire ou flip → `forceWin` ; sinon `applyRoll(forcedTR au
+    // plancher)`. Repli = `resolve(…,{})`.
     const resolveForced = L
       ? () => {
           const cur = L.actorTR(loc.slot);
           if (L.forceWin) return L.forceWin(loc.slot, actor!, cur);
           const tgt = L.dieTarget?.(loc.slot, actor!, s); if (tgt == null) return null;
           const floor = L.floorSL?.(loc.slot, actor!) ?? 1;
-          // « Vous choisissez le résultat » = LE MEILLEUR (LDB 17 l.68) : `bestForcedRoll` donne le dé DR-max
-          // SELON la policy (01 en standard, le plus haut en Fast DR). Opposé : `floorSL` garantit d'emporter
-          // (oppSL+1, LDB 17 l.68). Le plancher de DR vient DU FLUX (`floorSL`, défaut 1) — jamais un
-          // résiduel en dur : un flux peut déclarer 0 (Test rendu aux dés, #1000). Le dé porte l'`isDouble`
-          // (Critique) correct.
+          // `bestForcedRoll` : le dé DR-max selon la policy. Le plancher de DR vient du flux (`floorSL`, défaut 1 ;
+          // 0 pour un Test rendu aux dés, #1000). LDB 17 l.68 ; CRB 025 l.32
           const die = bestForcedRoll(tgt.valeur);
           const sl = Math.max(evaluateTest(die, tgt).sl, floor);
           return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p)), die, tgt, sl, cur?.base), p);
         }
       : () => spec.resolve(s, loc.slot, actor, get, {}, p);
-    return opForceSuccess(actor, resolveForced, get, set, loc.commit);
+    const reserve = garanti(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)).forcerLaReussite?.reserve, actor.id, 'réserve du forçage');
+    return opForceSuccess(actor, reserve, resolveForced, get, set, loc.commit);
   };
   const handlers: RollFlowHandlers = {
     fermetures(get, pid) {
@@ -973,24 +976,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const actor = spec.actor(s, loc.slot, p);
       const fermee = fermetureDuDeChoisi(loc.slot, actor, p, s);
       if (fermee) { refuserGesteDuSiege(get, set, libelleDeLaFermeture(fermee)); return; }
-      // PROVENANCE du dé : slot `forcee` ⇒ Résilience (le point est déjà dépensé, le dé doit rester une
-      // réussite) ; sinon ⇒ « dé fixé » (option de confort).
+      // Provenance du dé : slot `forcee`, le point déjà dépensé ; sinon dé fixé (option de confort).
       const fixed = !loc.slot.forcee;
-      // GARDE STRUCTURELLE (`fermetureDuDeChoisi`) : un dé fixé exige que le moteur sache le RÉÉVALUER (une cible
-      // à confronter). `picker` EST ce contrat. Sans lui, `spec.resolve(…, {roll, fixed})` retomberait sur la branche
-      // `if (forced)` du flux — auto-succès GRATUIT, saisie ignorée : le geste est refusé (cette garde tient aussi
-      // face à un intent réseau).
-      // DÉ CHOISI — UN seul chemin pour les DEUX provenances : la cible vient de l'ACCESSEUR (`read`),
-      // l'issue s'y réécrit par le même accesseur (`write`). Aucun résolveur de flux n'est sollicité :
-      // ils traitent `forced` comme un auto-succès et IGNORENT la valeur (les Tests opposés binaires
-      // relançaient même un dé ALÉATOIRE, faisant perdre le point de Résilience).
-      //  - dé FIXÉ (option de confort) : évaluation NATURELLE, sans plancher de DR ;
-      //  - dé de RÉSILIENCE (LDB 17 l.68) : le dé doit RESTER une réussite (`maxForcedRoll`), le DR est
-      //    planché (`floorSL` — Test opposé : « vous l'emportez avec au moins DR +1 »), la réussite ACHETÉE
-      //    est conservée (`reussiteForcee` : le point a acheté le jet, le dé choisi le réécrit sans en jeter un).
-      //    Le flux ne déclare que sa POLITIQUE, jamais une branche.
-      // Un dé qui n'est pas un Test (`jetDuDe` nul : pourcentage, dé de table) se lit sans jet (`evaluateTest`) : rien
-      // n'y est jeté, et la Résilience n'y achète que la réussite du dé choisi.
+      // Un seul chemin pour les deux provenances : la cible vient de l'accesseur (`read`), l'issue s'y réécrit par le
+      // même accesseur (`write`), sans résolveur de flux ; le dé fixé s'évalue au naturel, le dé choisi garde la réussite
+      // achetée (`maxForcedRoll`, `floorSL`, `reussiteForcee`). Un dé qui n'est pas un Test (`jetDuDe` nul) se lit sans
+      // jet (`evaluateTest`). LDB 17 l.68 ; CRB 025 l.32
       const resolveChosen = (r: number) => {
         const cur = dieRead?.(loc.slot, actor, p, s);
         if (!cur || !dieWrite) return null;
@@ -1052,7 +1043,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const loc = locate(set, get, p, pid); if (!loc) return;
       if (spec.jetImpose?.(loc.slot)) return;
       const actor = spec.actor(s, loc.slot, p);
-      opDarkPact(actor, spec.rolled(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit);
+      opDarkPact(actor, spec.rolled(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit, catalogueDu(s));
     },
     inverser(get, set, pid) {
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;

@@ -320,7 +320,8 @@ import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleVal
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
-import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, depenseOfferteDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { libelleDeLaFermeture } from './libelles';
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
@@ -448,8 +449,10 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 }
 
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
- *  `depenserLaDetermination` et de son offre `gesteDeDetermination`. LDB 17 l.59-61 */
+ *  `depenserLaDetermination` et de son offre `gesteDeDetermination`, d'abord l'offre de la dépense par l'édition de la
+ *  partie (`characteristics.options`). LDB 17 l.59-61 ; CRB 025 l.11 */
 function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): string | null {
+  if (!depenseOfferteDe('determination', option, catalogueDu(s))) return libelleDeLaFermeture('nonOffert');
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
     : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
       ?? (option === 'retirerUnEtat' ? (etat ? undefined : t('agate.stateNotCarried')) : s.battle ? undefined : t('cs.determinationHorsCombat'))) ?? null;
@@ -676,21 +679,13 @@ const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: 
 };
 
 /**
- * « Retirez un État » par Détermination (LDB 17 l.61) — SOURCE UNIQUE des DEUX dépenses (l'actif du tour,
- * un porteur par id). Rend `false` quand la dépense n'a RIEN levé : le point n'est alors pas débité.
- *
- * Un État PORTÉ par un canal passif (`derivedFrom`) ne se retire pas à la main : le fait le reposerait
- * aussitôt. On SUSPEND donc la SOURCE qui le porte (`suspendSource`, le même applier que la Racine de
- * terre — LDB 72 l.28), le temps de la fenêtre que l'op PORTEUSE déclare (`fenetreDetermination`,
- * `ResolveWindow` en donnée ; défaut LDB 16 l.117) ; la réconciliation retire l'État, et l'expiration
- * de la fenêtre le repose. Aucune famille d'entité n'est nommée ici.
- *
- * Le pion peut être PARTAGÉ avec une cause native (KO à 0 PB — LDB 16 l.115) : ce que la suspension n'a
- * pas emporté, le retrait de LDB 17 l.61 l'emporte.
- * Le seul REFUS est celui que la donnée déclare (`raisonRefusDetermination`), ÉVALUÉ D'ABORD : rien
- * n'est soigné ni débité sur une dépense refusée. `soigne` = les Blessures que `EtatData.resolveHeals`
- * déclare (LDB 17 l.61), rendues AVANT le retrait — c'est ce soin qui lève le verrou d'À Terre
- * (LDB 18 l.15). La dépense est ATOMIQUE : retrait non acquis, le soin est repris.
+ * « Retirez un État » par Détermination, SOURCE UNIQUE des deux dépenses (l'actif du tour, un porteur par id). Rend
+ * `false` quand la dépense n'a rien levé : le point n'est alors pas débité. Un État porté par un canal passif
+ * (`derivedFrom`) suspend sa source (`suspendSource`) le temps de la fenêtre (`fenetreDetermination`) ; ce que la
+ * suspension n'a pas emporté d'un pion partagé avec une cause native, le retrait l'emporte. Le refus
+ * (`raisonRefusDetermination`) est évalué d'abord ; le soin que l'État déclare (`EtatData.resolveHeals`) précède le
+ * retrait, et se reprend si rien n'est levé. LDB 17 l.61 ; LDB 16 l.115, l.117 ; LDB 18 l.15 ; LDB 72 l.28 ;
+ * CRB 025 l.11 ; CRB 042 l.33, l.137
  */
 function retireEtatParDetermination(c: Combatant, conditionName: string, now: number, a: Applique, cat: Catalogue): boolean {
   if (raisonRefusDetermination(c, conditionName, cat)) return false;
@@ -2515,7 +2510,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       },
     },
     debutDuRound: {
-      // LDB 17 l.25, LDB 62 l.298-300 : en tête de l'ordre du Round, 1 Chance sauf arme Rapide.
+      // LDB 17 l.25 ; LDB 62 l.298-300
       promouvoir: (heroId) => {
         const battle = garanti(get().battle, heroId, 'bataille de la pause');
         const hero = garanti(inBattleId(battle, heroId), heroId, 'héros promu');

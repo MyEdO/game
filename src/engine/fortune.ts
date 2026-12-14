@@ -8,14 +8,6 @@ import { campOf } from './relations';
 import { basculerHorsDeCombat, COND, poserInconscientSiAbsent, purgerLesEtats, sortirDeLaRencontre } from './conditions';
 import { applyHealWounds } from './healing';
 
-/**
- * Relance d'un Test par un Point de Chance — LDB 17 l.23 ; unicité de la relance — LDB 12 l.40.
- * `ownRollFailed` se juge sur le jet PROPRE du personnage (LDB 12 l.13), jamais sur l'issue d'une
- * opposition.
- */
-export function canReroll(ownRollFailed: boolean, alreadyRerolled: boolean): boolean {
-  return ownRollFailed && !alreadyRerolled;
-}
 
 /**
  * COUTURE UNIQUE de « début de séance de jeu » : la Chance de `h` regagnée jusqu'à `fortuneMax` (LDB 17 l.41 ;
