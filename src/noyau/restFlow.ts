@@ -469,9 +469,9 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   const restantes = vagues - Number(band.meta?.wave ?? 0) - 1;
   const ecoulees = band.kind === 'exposition-nocturne' && vagues > 1 ? Math.round(8 * 60 * restantes / vagues) : 0;
   return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, [], ecoulees);
-}, (_get, _set, band, _ctx, drops) => {
+}, (get, _set, band, _ctx, drops) => {
   // La vague suivante se construit après les délestages : le dernier la déclenche (`meta.nextWaveOf`).
-  if (!drops.length) return nextExposureWave(band);
+  if (!drops.length) return nextExposureWave(get, band);
   const last = drops[drops.length - 1];
   last.meta = { ...last.meta, nextWaveOf: String(band.id) };
   return [...drops];
@@ -1326,13 +1326,10 @@ export const TABLES = {
     'exposition-delestage': (get, set, step, hero, ctx) => {
       if (!hero || step.chosen == null) return;
       const band = ctx.steps.find((s) => s.id === step.meta?.nextWaveOf);
-      const insert = band ? nextExposureWave(band) : [];
-      if (step.chosen === 'jeter') {
-        const applique: Applique = [];
-        dropHeaviestPossession(hero, applique, { libelle: t('step.possessionLourde') }, get().catalogue); // LDB 18 l.332
-        return { applique, insert };
-      }
-      return { ...appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature), insert };
+      const applique: Applique = [];
+      if (step.chosen === 'jeter') dropHeaviestPossession(hero, applique, { libelle: t('step.possessionLourde') }, get().catalogue); // LDB 18 l.332
+      const sortie = step.chosen === 'jeter' ? { applique } : appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature);
+      return { ...sortie, insert: band ? nextExposureWave(get, band) : [] };
     },
     // LDB 09 l.554 ; MyEdO/game#6112
     campement: bandeDeNuit((get, _set, band, row, hero) => {

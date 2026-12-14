@@ -173,7 +173,7 @@ describe('Exposition et privations au cœur 5e', () => {
     const jet = deSelonLaPlage(() => 41);
     const sansRepos = rollBatchParticipant(scene, jet);
     const premiere = bande(true);
-    for (const vague of [premiere, nextExposureWave(premiere)[0]]) {
+    for (const vague of [premiere, nextExposureWave(installer(h).get, premiere)[0]]) {
       const ligne = vague.participants![0];
       expect(ligne.modsDR).toMatchObject([{ label: sac.label, dr: 2 }]);
       expect(rollBatchParticipant(ligne, jet)).toMatchObject({ target: sansRepos.target, sl: sansRepos.sl + 2 });
