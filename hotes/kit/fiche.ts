@@ -7,7 +7,16 @@
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Icone, Jauge, Ligne, Puce } from '../../src/hote/elements';
 import { CADRES, PLACES, aLaPlace, auxPlaces, cadreA, ecran, type Rect } from './ecran';
-import { carteDeLEntite, dessinerLesElements, elementsDeLaPlace, gesteDeLaPuce, gesteDuBouton, jetonsDesReserves, type DessinsDeLHote } from './elements';
+import {
+  carteDeLEntite,
+  dansLaCarte,
+  dessinerLesElements,
+  elementsDeLaPlace,
+  gesteDeLaPuce,
+  gesteDuBouton,
+  jetonsDesReserves,
+  type DessinsDeLHote,
+} from './elements';
 import { carteIllustree, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
 import { apercuDe, croix, esc, jauge, moinsPlus, onglets, picto, plaque, rond, type Apercu, type Reglage } from './kit';
@@ -293,6 +302,6 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
     fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
     o.avis ?? '',
   ].join('');
-  const cartes = (z['groupe.heros'] ?? []).map((e) => carteDeLEntite(e, d));
+  const cartes = (z['groupe.heros'] ?? []).map((e) => carteDeLEntite({ ...e, elements: e.elements.filter(dansLaCarte) }, d));
   return ecran({ nom: porteur.nom, cadres, ...(cartes.length ? { socle: { cartes } } : {}) });
 }

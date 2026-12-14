@@ -4,7 +4,8 @@ import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../../src/engine/bourse';
 import { toBrass } from '../../src/engine/money';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
-import type { CharKey } from '../../src/engine/types';
+import type { CharKey, Combatant } from '../../src/engine/types';
+import { COND } from '../../src/engine/conditions';
 import { poserLaCarriereDeTest } from '../../src/data/carriereDeTest.testkit';
 import { objetDeTest } from '../../src/engine/objetsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
@@ -42,10 +43,10 @@ const DESSINS: DessinsDeLHote = {
 const LIEU = lieuDeTest('bourg');
 
 /** La partie au bourg : un héros riche (une besace, une dague, une cape) près du colporteur (`sceneDuColporteur`),
- *  l'auberge du lieu, l'écran du lieu ouvert ; `etat` complète l'état de départ. */
-function auBourg(etat: Partial<EtatDeJeu> = {}): PartieDeLHote {
+ *  l'auberge du lieu, l'écran du lieu ouvert ; `etat` complète l'état de départ, `conditions` les États du héros. */
+function auBourg(etat: Partial<EtatDeJeu> = {}, conditions: Combatant['conditions'] = []): PartieDeLHote {
   const items = [objetDeTest('besace'), objetDeTest('dague'), objetDeTest('cape')];
-  const hero = withBourseMoney(combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', items }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
+  const hero = withBourseMoney(combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', items, conditions }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
   const scene = sceneDuColporteur();
   const partie = creerPartie({
     ...etatInitialDuJeu(), screen: 'campaign', party: [{ ...hero, pos: { x: 1, y: 1 } }], partyPos: { x: 1, y: 1 }, ...avecLaPosition(etatInitialDuJeu(), { lieu: LIEU }), scene, lieuOuvert: true,
@@ -166,7 +167,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
   });
 
   it('la fiche d’un héros : ouverte, une possession choisie, sa nature et ses faits au Compendium, son nom qui l’y ouvre, ôtée puis portée, une autre rangée', () => {
-    const o = auBourg({ lieuOuvert: false });
+    const o = auBourg({ lieuOuvert: false }, [{ id: COND.aTerre, value: 1 }]);
     const e = ecran(o);
     const id = o.partie.etat().party[0].id;
     const objet = (uid: string) => o.partie.etat().party[0].items!.find((i) => i.uid === uid)!;
@@ -187,6 +188,8 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     };
     e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === id && j.fiche.objet === undefined)[0]);
     expect(e.panneau()).toEqual({ fiche: { porteur: id } });
+    const auSocle = [...e.racine.querySelectorAll<HTMLElement>(`[data-entite][data-id="heros/${id}"] [data-jeu]`)].map((x) => JSON.parse(x.dataset.jeu!));
+    expect(auSocle, 'au socle, sa carte n\'a qu\'un geste : celui de sa fiche').toEqual([{ fiche: null }]);
     e.presser('section/possessions');
     const portee = choisir('porter');
     const avant = objet(portee).equipped;

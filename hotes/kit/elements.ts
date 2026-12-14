@@ -298,6 +298,11 @@ function partsDeLEntite(e: Entite, d: DessinsDeLHote) {
   };
 }
 
+/** Ce que la carte d'un héros du groupe garde : son portrait, ses lignes, ses jauges, ses puces sans geste et le bouton
+ *  qui ouvre sa fiche ; ses autres gestes et ses décisions vivent hors de sa carte, ou nulle part. MyEdO/game#6916 */
+export const dansLaCarte = (e: Element) => e.type === 'portrait' || e.type === 'ligne' || e.type === 'jauge'
+  || (e.type === 'puce' && !e.jeu) || (e.type === 'bouton' && 'fiche' in e.jeu);
+
 /** L'entité `e` en `carte` du kit, suivie de ses autres gestes : son premier bouton est le geste de la carte (son jeu,
  *  pressé, fermé de son refus en bulle) ; son portrait ou son icône au portrait, ses lignes en sous-titre, ses autres
  *  éléments au corps ; ses boutons suivants en plaques petites, hors de la carte. MyEdO/game#5236 */
