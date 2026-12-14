@@ -1,7 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee } from '../engine/journal';
-import { entreeDeFait, faitDePrivation, type Applique, type FaitApplique, type IssueDePrivation } from '../engine/faits';
+import {
+  entreeDeFait,
+  faitDEquipage,
+  faitDeGages,
+  faitDeJauge,
+  faitDePrivation,
+  type Applique,
+  type FaitApplique,
+  type IssueDePrivation,
+} from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -700,6 +709,30 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
   });
 });
 
+describe('le journal rédige un score du navire, l’effectif de son équipage et une solde impayée (MDG 14 l.143, l.293-302 ; MDG 13 l.148)', () => {
+  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
+  const PAS_DE_PAIE = { id: 'pas-de-paie', nom: 'Pas de paie' };
+  it.each<[string, FaitApplique, string, string]>([
+    ['Moral, facteur et bande', faitDeJauge(coque(), 'moral', -12, 63, { facteur: PAS_DE_PAIE, bande: { id: 'satisfait', nom: 'Satisfait' } }), 'La Sirène : Moral −12 (63) (Pas de paie) — « Satisfait ».', 'echec'],
+    ['Humeur de Manann en hausse', faitDeJauge(coque(), 'manann', 4, 14), 'La Sirène : Humeur de Manann +4 (14).', 'reussite'],
+    ['Salissures en hausse, une perte', faitDeJauge(coque(), 'salissures', 1, 2), 'La Sirène : Salissures +1 (niveau 2).', 'echec'],
+    ['perte', faitDEquipage(coque(), 'perte', -2, 13, 15), 'La Sirène : l’équipage perd 2 membre(s) (reste 13/15).', 'echec'],
+    ['mort, au rôle', faitDEquipage(coque(), 'mort', -1, 14, 15, { role: { id: 'navigateur', nom: 'Navigateur' } }), 'La Sirène : 1 membre(s) de l’équipage mort(s) (« Navigateur ») (reste 14/15).', 'echec'],
+    ['désertion', faitDEquipage(coque(), 'desertion', -3, 12, 15), 'La Sirène : 3 marin(s) ne sont pas revenus à bord (reste 12/15).', 'echec'],
+    ['tribut', faitDEquipage(coque(), 'tribut', -1, 14, 15), 'La Sirène : 1 marin(s) livré(s) au tribut (reste 14/15).', 'echec'],
+    ['recrue, sa solde', faitDEquipage(coque(), 'recrue', 2, 15, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 576 }), 'La Sirène : 2 recrue(s) à l’équipage (« Mousse ») (effectif 15/15) ; solde hebdomadaire 2 CO 8/–.', 'reussite'],
+    ['recueilli', faitDEquipage(coque(), 'recueilli', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) sans solde jusqu’au prochain port (effectif 15/15).', 'reussite'],
+    ['engagé', faitDEquipage(coque(), 'engage', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) rejoignent l’équipage pour une paie normale (effectif 15/15).', 'reussite'],
+    ['congédié, sa solde', faitDEquipage(coque(), 'congedie', -1, 14, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 0 }), 'La Sirène : 1 membre(s) débarqué(s) (« Mousse ») (effectif 14/15) ; solde hebdomadaire 0 sc.', 'echec'],
+    ['ajustement', faitDEquipage(coque(), 'ajustement', 3, 15, 15), 'La Sirène : registre de l’équipage +3 (effectif 15/15).', 'reussite'],
+    ['solde impayée', faitDeGages(coque(), 0), 'Les gages de La Sirène ne sont pas payés.', 'neutre'],
+  ])('%s', (_, fait, phrase, ton) => {
+    const e = entreeDeFait(coque(), fait);
+    expect(redigerLEntree(e)).toBe(phrase);
+    expect(tonDeLEntree(e)).toBe(ton);
+  });
+});
+
 describe('le journal rédige l’op, l’Effet, l’événement ou l’étape resté sans objet, raison par raison, en ton neutre', () => {
   /** Un péril de la collection, quel qu'il soit : sa phrase le nomme par son libellé. */
   const PERIL = garanti(catalogueDuProcessus()['sea-perils.json']?.hazards[0], 'hazards', 'un péril en mer au catalogue');
@@ -779,6 +812,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     roleSansTitulaire: [[{ motif: 'roleSansTitulaire', role: 'role-du-banc' }, `Cobaye : aucun marin ne tient le rôle « ${refLabel('crewRoles', { id: 'role-du-banc' })} », sans effet.`]],
     sansVolontaire: [[{ motif: 'sansVolontaire' }, t('eff.volontairesAucun', { question: 'Cobaye' })]],
     pillageSansCargaison: [[{ motif: 'pillageSansCargaison' }, 'Cobaye : les pillards ne trouvent aucune cargaison à prendre.']],
+    salissuresAuPire: [[{ motif: 'salissuresAuPire', niveau: 5 }, 'Cobaye : les Salissures sont déjà au pire (niveau 5).']],
     bourseIntacte: [[{ motif: 'bourseIntacte' }, t('if.noPurseEvent')]],
     marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],

@@ -10,7 +10,7 @@ import { catalogueDeCibleInconsciente, horsBataille } from './coupHorsBataille.t
 import { draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
-import { applyEffects } from './combatEffects';
+import { applyEffects, rendreALEquipage } from './combatEffects';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { checkBattleOver, fermerLaSerieSubie } from './combatFlow';
@@ -25,7 +25,7 @@ import { actorIn, combattantsDeLaSerie, porteurParId } from './monde/combatants'
 import { sansCorps } from './slotsDeJet';
 import { testScene } from '../scenes/test-fixture';
 import { entreeEnRencontre } from '../engine/persistence';
-import { stacks } from '../engine/conditions';
+import { applyZeroWounds, COND, inDeathCondition, limiteDeCritiques, poserLEtat, stacks } from '../engine/conditions';
 import { blessuresPosees } from '../engine/characteristics';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { resolveStake } from '../data';
@@ -43,6 +43,8 @@ import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { critiquesDe, texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
+import { navireVise } from './navireOps';
+import { membreDuBord } from './shipCrew';
 import { composerLeJeu } from '../hote/catalogue';
 
 afterEach(() => {
@@ -904,7 +906,31 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
     expect(s.vessel).toMatchObject({ crewLost: 1, crew: [{ roleId: 'navigateur', count: 14 }] });
-    expect(s.journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.membreDuBordMort', { role: 'Navigateur' }));
+    const coque = navireVise(s)!.coque;
+    expect(faitsDe(s.journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage'), 'I-L3.4 : la mort du membre une fois, l’effectif du bord une fois').toEqual([
+      expect.objectContaining({ genre: 'mort', cible: membre().id }),
+      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 14, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } },
+    ]);
+  });
+
+  it('C5-mort — le membre rendu à l’équipage en condition de mort, sans être mort : sa mort constatée une fois, l’effectif du bord une fois (LDB 18 l.34 ; MDG 14 l.293-302)', () => {
+    const { banc } = horsBataille(testScene());
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'navigateur', count: 15 }] } });
+    const cat = banc.getState().catalogue;
+    const poste = { roleId: 'navigateur', registre: 'crew' } as const;
+    const membre = membreDuBord(poste, 'membre-du-banc', cat);
+    applyOps(membre, [{ op: 'wounds', amount: membre.wounds.max, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+    applyZeroWounds(membre, null, [], cat);
+    poserLEtat(membre, COND.inconscient, 1, cat, { auteur: null });
+    membre.criticalWounds = limiteDeCritiques(membre, cat) + 1;
+    expect({ dead: membre.dead, mortLente: inDeathCondition(membre, cat) }, 'précondition : en condition de mort, pas encore mort').toEqual({ dead: undefined, mortLente: true });
+    rendreALEquipage(banc.getState, banc.setState, membre, poste);
+    const coque = navireVise(banc.getState())!.coque;
+    expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage')).toEqual([
+      { genre: 'mort', cible: membre.id, camp: 'neutre', cause: 'agonie', valeur: -1 },
+      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 14, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } },
+    ]);
+    expect(membre.dead).toBe(true);
   });
 
   it('un recueilli sans solde tiré meurt : l’effectif perd un membre, son rôle aux recueillis aussi (LDB 18 l.34 ; MDG 15 l.258)', () => {

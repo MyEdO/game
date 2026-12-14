@@ -97,7 +97,7 @@ describe('Moral d’équipage — données verbatim + recalcul hebdomadaire', ()
     const down = recalcMorale(75, ['pas-de-paie', 'capitaine-lache'], makeRNG(1), cat);
     expect(down.delta).toBeLessThan(0);
     expect(down.score).toBe(75 + down.delta);
-    expect(down.lines).toHaveLength(2);
+    expect(down.rolls.map((r) => r.id)).toEqual(['pas-de-paie', 'capitaine-lache']);
     // « Paie généreuse » (+2d10) + « capitaine compétent » (+2d10) le font remonter.
     const up = recalcMorale(50, ['paie-genereuse', 'capitaine-competent'], makeRNG(1), cat);
     expect(up.delta).toBeGreaterThan(0);
@@ -108,7 +108,7 @@ describe('Moral d’équipage — données verbatim + recalcul hebdomadaire', ()
     const r = recalcMorale(75, ['inexistant'], makeRNG(1), cat);
     expect(r.delta).toBe(0);
     expect(r.score).toBe(75);
-    expect(r.lines).toHaveLength(0);
+    expect(r.rolls).toEqual([]);
   });
 
   it('borne basse : un score très négatif retombe sur « canailles » (findTableEntry)', () => {
