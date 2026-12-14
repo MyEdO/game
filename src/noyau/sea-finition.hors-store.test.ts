@@ -191,7 +191,7 @@ describe('#28 Température en mer (MDG 13 l.203-225) — câblée au jour', () =
     const reste = get().vessel!.waterLitres!;
     expect(reste).toBeLessThan(500);
     expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'chargement')).toEqual([
-      expect.objectContaining({ source: { libelle: t('sv.sourceEauBue') }, fait: expect.objectContaining({ contenu: 'eau', cible: get().vessel!.uid, valeur: reste - 500, total: reste }) }),
+      expect.objectContaining({ source: { libelle: t('sv.sourceEauBue') }, fait: expect.objectContaining({ contenu: 'eauDouce', cible: get().vessel!.uid, valeur: reste - 500, total: reste }) }),
     ]);
   });
 });

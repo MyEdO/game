@@ -435,7 +435,7 @@ export interface DetailDeJauge {
  * Le détail d'une conséquence de genre `chargement`. MDG 14 l.242 ; MDG 15 l.33-36, l.250 ; #327
  */
 export interface DetailDeChargement {
-  /** Le contenu qui varie : `eau` (litres) ou `cargaison` (Enc). */
+  /** Le contenu qui varie : `eauDouce` (litres) ou `cargaison` (Enc). */
   contenu: FaitDeChargement['contenu'];
   /** La cargaison touchée : son id et son libellé à la naissance du fait ; absente pour l'eau. */
   objet?: Designe;

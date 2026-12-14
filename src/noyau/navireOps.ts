@@ -384,7 +384,7 @@ export function ajouterDeLEau(get: Get, set: Set, n: number, source: SourceDuFai
   const litres = n * LITRES_PAR_TONNEAU;
   set({ vessel: { ...vessel, waterLitres: vessel.waterLitres + litres } });
   const coque = garanti(navireVise(get()), vessel.uid, 'coque du navire de campagne').coque;
-  return litres ? [entreeDeFait(coque, faitDeChargement(coque, 'eau', litres, vessel.waterLitres + litres), source)] : [];
+  return litres ? [entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', litres, vessel.waterLitres + litres), source)] : [];
 }
 
 /**
