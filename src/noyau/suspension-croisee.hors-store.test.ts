@@ -142,14 +142,14 @@ describe('exploration : chaque tombant déclare SA hauteur', () => {
   });
 
   it('l’étape offre l’axe : `suspendu` porté, les quatre voies au premier tombant, aucun tombant déclaré', () => {
-    g().franchirLArete(rue);
+    g().franchirLArete(rue, 'chute');
     expect(courante()).toMatchObject({ kind: 'declaration-de-chute', actorId: A });
     expect(courante().meta!.chute).toMatchObject({ metres: 4, suspendu: 2, allege: 1, tombants: [{ id: A }, { id: B }] });
     expect(courante().options!.map((o) => o.key)).toEqual(['suspendreTenter', 'tenter', 'suspendreSauter', 'sauter']);
   });
 
   it('A se suspend (chute de 2 m), B saute de toute la hauteur (4 m)', () => {
-    g().franchirLArete(rue);
+    g().franchirLArete(rue, 'chute');
     avanceEtapeCascade(g, undefined, () => 'suspendreSauter');
     avanceEtapeCascade(g, undefined, () => 'sauter');
     expect(g().partyPos).toEqual({ x: 2, y: 1, z: 0 });
@@ -159,7 +159,7 @@ describe('exploration : chaque tombant déclare SA hauteur', () => {
   });
 
   it('deux tentants à des hauteurs différentes lisent chacun leur hauteur avant la réduction par les DR', () => {
-    g().franchirLArete(rue);
+    g().franchirLArete(rue, 'chute');
     avanceEtapeCascade(g, undefined, () => 'suspendreTenter');
     avanceEtapeCascade(g, undefined, () => 'tenter');
     const annonce = resolveStake(courante().stake!).text;
@@ -170,7 +170,7 @@ describe('exploration : chaque tombant déclare SA hauteur', () => {
   });
 
   it('se suspendre PUIS tenter : le Test réduit la hauteur de suspension (LDB 15 l.82)', () => {
-    g().franchirLArete(rue);
+    g().franchirLArete(rue, 'chute');
     avanceEtapeCascade(g, undefined, () => 'suspendreTenter');
     avanceEtapeCascade(g, undefined, () => 'sauter');
     expect(courante()).toMatchObject({ kind: 'chute-volontaire', actorId: A });
@@ -202,7 +202,7 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
 
   it('saut par une croisée, sans suspension : le pas + l’allège (1 m à ½ vitesse, 2 m/case → 1)', () => {
     const { H } = setup();
-    g().franchirLArete(rue);
+    g().franchirLArete(rue, 'chute');
     avanceEtapeCascade(g, undefined, () => 'sauter');
     drainerChutes();
     const b = g().battle!;
@@ -212,7 +212,7 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
 
   it('saut par une croisée d’allège 3 m : le pas + CETTE allège (3 m à ½ vitesse → 3 cases), jamais une valeur globale', () => {
     const { H } = setup(0, etage(undefined, 3));
-    g().franchirLArete(rue);
+    g().franchirLArete(rue, 'chute');
     expect(courante().meta!.chute).toMatchObject({ metres: 4, allege: 3 });
     avanceEtapeCascade(g, undefined, () => 'sauter');
     drainerChutes();
@@ -223,7 +223,7 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
 
   it('en se suspendant (`descente-facile`) : + la hauteur descendue (4 − 2 = 2 m à ½ vitesse → 2 cases)', () => {
     setup();
-    g().franchirLArete(rue);
+    g().franchirLArete(rue, 'chute');
     avanceEtapeCascade(g, undefined, () => 'suspendreSauter');
     drainerChutes();
     expect(g().battle!.movementUsed).toBe(4);
@@ -232,7 +232,7 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
 
   it('Mouvement restant qui ne couvre pas la suspension → les voies suspendues refusées NOMMÉMENT, rien ne bouge', () => {
     const { H } = setup(1); // Marche 4 − 1 = 3 < 4
-    g().franchirLArete(rue);
+    g().franchirLArete(rue, 'chute');
     const refus = t('fall.suspension.mouvementInsuffisant', { name: nomDe(H), cout: 4 });
     expect(courante().options!.filter((o) => o.refus).map((o) => [o.key, o.refus])).toEqual([['suspendreTenter', refus], ['suspendreSauter', refus]]);
     g().jetRegler('cascade', 'choix', 'suspendreSauter', courante().id);
@@ -244,7 +244,7 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
 
   it('Mouvement restant qui ne couvre pas l’allège → refus NOMMÉ au geste, aucune modale', () => {
     setup(3); // Marche 4 − 3 = 1 < 2
-    g().franchirLArete(rue);
+    g().franchirLArete(rue, 'chute');
     expect(g().pendingCascade).toBeNull();
     expect(journalise()).toMatch(/plus assez de Mouvement pour sauter par la fenêtre \(2 cases\)/);
   });
@@ -253,7 +253,7 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
     setRule('fenetre-suspension', 'libre');
     try {
       setup();
-      g().franchirLArete(rue);
+      g().franchirLArete(rue, 'chute');
       avanceEtapeCascade(g, undefined, () => 'suspendreSauter');
       drainerChutes();
       expect(g().battle!.movementUsed).toBe(2);

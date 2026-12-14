@@ -124,19 +124,19 @@ describe('sauter par la croisée d’étage — exploration', () => {
   beforeEach(() => explorer(etage(), { ...dedans, z: 1 }));
 
   it('ouvre la déclaration de la chute volontaire : 4 m, arrivée à la couche basse', () => {
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'chute');
     expect(courante()).toMatchObject({ kind: 'declaration-de-chute', meta: { chute: { metres: 4, to: { x: 2, y: 1, z: 0 } } } });
   });
 
   it('« Sauter » : l’atterrissage passe par `deplacerLeGroupe` — le déclencheur de la rue joue', () => {
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'chute');
     draineCascade(banc.getState, 200, undefined, () => 'sauter');
     expect(banc.getState().partyPos).toEqual({ x: 2, y: 1, z: 0 });
     expect(banc.getState().flags.__trigger_rue).toBe(true);
   });
 
   it('chute amortie à 0 m : l’atterrissage passe aussi par `deplacerLeGroupe`', () => {
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'chute');
     avanceEtapeCascade(banc.getState, undefined, () => 'tenter');
     expect(courante().kind).toBe('chute-volontaire');
     avanceEtapeCascade(banc.getState, () => 1);
@@ -149,14 +149,14 @@ describe('sauter par la croisée d’étage — exploration', () => {
 describe('enjamber la croisée de plain-pied — exploration', () => {
   it('le pas du groupe passe par `deplacerLeGroupe` : position, déclencheur joué', () => {
     explorer(plainPied(), { ...dedans, z: 0 });
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'enjamber');
     expect(banc.getState().partyPos).toEqual({ x: 2, y: 1, z: 0 });
     expect(banc.getState().flags.__trigger_rue).toBe(true);
   });
 
   it('croisée non franchissable → rien ne bouge', () => {
     explorer(plainPied(false), { ...dedans, z: 0 });
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'enjamber');
     expect(banc.getState().partyPos).toEqual({ ...dedans, z: 0 });
   });
 
@@ -164,7 +164,7 @@ describe('enjamber la croisée de plain-pied — exploration', () => {
     const sc = plainPied();
     sc.walls = [{ x: 1, y: 1, side: 'E', window: true, crossable: true }];
     explorer(sc, { ...dedans, z: 0 });
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'enjamber');
     expect(banc.getState().partyPos).toEqual({ ...dedans, z: 0 });
     expect(refusDit()).toBe(t('franchir.refus.muree'));
   });
@@ -173,7 +173,7 @@ describe('enjamber la croisée de plain-pied — exploration', () => {
     explorer(plainPied(), { ...dedans, z: 0 });
     const [h] = banc.getState().party;
     banc.setState({ party: [blessuresSurLeProfil({ ...h, wounds: { ...h.wounds, current: 0 } })] });
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'enjamber');
     expect(banc.getState().partyPos).toEqual({ ...dedans, z: 0 });
     expect(refusDit()).toBe(t('geste.refus.personne'));
   });
@@ -181,7 +181,7 @@ describe('enjamber la croisée de plain-pied — exploration', () => {
   it('dialogue ouvert → rien ne bouge (garde de `stepPartyDir`)', () => {
     explorer(plainPied(), { ...dedans, z: 0 });
     banc.setState({ dialogue: {} as never });
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'enjamber');
     expect(banc.getState().partyPos).toEqual({ ...dedans, z: 0 });
     expect(banc.getState().flags.__trigger_rue).toBeUndefined();
     banc.setState({ dialogue: null });
@@ -208,7 +208,7 @@ describe('enjamber la croisée — combat', () => {
 
   it('Mouvement seul : coût = 1 case + allège de 1 m à ½ vitesse (2 m/case → 1), Action intacte, aucun Test', () => {
     const { H } = setup();
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'enjamber');
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 2, y: 1 });
     expect(b.movementUsed).toBe(2);
@@ -219,7 +219,7 @@ describe('enjamber la croisée — combat', () => {
 
   it('le coût suit l’allège de CETTE croisée : 3 m à ½ vitesse (2 m/case → 3), soit 1 + 3 cases', () => {
     const { H } = setup(0, {}, plainPied(true, 3));
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'enjamber');
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 2, y: 1 });
     expect(b.movementUsed).toBe(4);
@@ -227,7 +227,7 @@ describe('enjamber la croisée — combat', () => {
 
   it('Mouvement restant insuffisant → refus NOMMÉ, rien ne bouge', () => {
     const { H } = setup(3); // Marche 4 − 3 = 1 < 2
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'enjamber');
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 1, y: 1 });
     expect(b.movementUsed).toBe(3);
@@ -236,7 +236,7 @@ describe('enjamber la croisée — combat', () => {
 
   it('Mouvement → Action → enjamber : refus NOMMÉ (`canMove`, `gesteDArete`), rien ne bouge', () => {
     const { H } = setup(1, { acted: true, movedPreAction: true }); // Marche 4 − 1 = 3 ≥ 2 : seul l'entrelacement refuse
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'enjamber');
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 1, y: 1 });
     expect(b.movementUsed).toBe(1);
@@ -247,7 +247,7 @@ describe('enjamber la croisée — combat', () => {
     const { H, foe } = setup();
     foe.dead = false;
     placeCombatant(foe, banc.getState().scene, dehors);
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'enjamber');
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 1, y: 1 });
     expect(b.movementUsed).toBe(0);
@@ -268,7 +268,7 @@ describe('sauter par la croisée : la rue lance une rencontre', () => {
     explorer(sc, { ...dedans, z: 1 });
     const hero = banc.getState().party[0];
     const avant = hero.wounds.current;
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'chute');
     avanceEtapeCascade(banc.getState, undefined, () => 'sauter');
     expect(banc.getState().battle, 'la rencontre est ouverte').not.toBeNull();
     expect(desChute(), 'le dé de chute attend, dans la séquence du combat').toEqual([[hero.id, 4, 'combat']]);
@@ -290,7 +290,7 @@ describe('sauter par la croisée : la rue lance une rencontre', () => {
     const second = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'K', seed: 2 });
     banc.setState({ party: [...banc.getState().party, second] });
     const [a, b] = banc.getState().party;
-    banc.getState().franchirLArete(dehors);
+    banc.getState().franchirLArete(dehors, 'chute');
     avanceEtapeCascade(banc.getState, undefined, () => 'sauter');
     expect(banc.getState().battle, 'une déclaration due : pas encore de rencontre').toBeNull();
     avanceEtapeCascade(banc.getState, undefined, () => 'sauter');
