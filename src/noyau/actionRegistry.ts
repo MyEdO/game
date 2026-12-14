@@ -269,10 +269,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'course-possible': (ctx) => verdict(refusDeCourse(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
   /** La dépense que l'entrée joue (`run`) est-elle offerte par la réserve qu'elle déclare (`rule`, de type
    *  `characteristic`), dans la liste de l'édition de la partie ? LDB 17 l.59-61 ; CRB 025 l.7-11 */
-  'depense-offerte': (ctx) => {
-    const reserve = ctx.def?.rule?.type === 'characteristic' ? entreeDe('characteristics', ctx.def.rule.id, catalogueDu(ctx)) : undefined;
-    return reserve && ctx.def?.run && depenseOfferteDe(reserve.id, ctx.def.run, catalogueDu(ctx))
-      ? ok : no(t('jouerAction.refus.offreAbsente', { action: ctx.def?.label ?? '' }));
+  'depense-offerte': ({ def, ...ctx }) => {
+    if (def?.rule?.type !== 'characteristic' || !def.run) throw new Error(`gate depense-offerte : l'entrée « ${def?.id} » ne déclare ni réserve (rule de type « characteristic ») ni dépense (run)`);
+    const cat = catalogueDu(ctx);
+    const reserve = entreeDe('characteristics', def.rule.id, cat);
+    return reserve && depenseOfferteDe(reserve.id, def.run, cat) ? ok : no(t('jouerAction.refus.offreAbsente', { action: def.label }));
   },
   /** Verdict `refusDeDetermination` (LDB 17 l.59-61, LDB 20 l.188), que lisent aussi `depenserLaDetermination` et `DeterminationButton`. */
   'determination-en-reserve': (ctx) => verdict(refusDeDetermination(ctx.active, ctx.args?.conditionId, catalogueDu(ctx)) ?? null),

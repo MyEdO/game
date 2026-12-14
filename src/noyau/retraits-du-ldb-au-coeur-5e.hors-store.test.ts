@@ -15,7 +15,7 @@ import { offresDeLActif } from './actionRegistry';
 import { raisonRefusDetermination, fenetreDetermination, syncDerivedConditions, derivedStacks } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { sourceDuCoeur } from '../data/catalogueAvec.testkit';
+import { depense, reserve, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { composer, fichierDuDataset, type Catalogue, type CleDeListe } from '../data/schemas/catalogue/catalogue';
 import { desDuTest } from '../engine/dice.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -23,16 +23,6 @@ import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
-
-/** Une dépense de fixture, sourcée au livre de base du cœur `coeur`. */
-const depense = (id: string, coeur: Coeur, champs: Record<string, unknown> = {}) =>
-  ({ id, label: id, desc: 'Dépense de fixture.', source: sourceDuCoeur(coeur), ...champs });
-
-/** Une réserve de fixture : ses dépenses du LDB, et celles de sa variante 5e. */
-const reserve = (id: string, options: readonly object[], options5e: readonly object[]) => ({
-  id, type: 'characteristics', abr: '', label: id, nature: 'compteur', desc: 'Réserve de fixture.', source: sourceDuCoeur('4e'),
-  options, variants: [{ when: { coeur: '5e' }, options: options5e }],
-});
 
 const CHANCE_5E = [depense('relancer', '5e', { surEchecSeulement: false })];
 const RESERVES = [
