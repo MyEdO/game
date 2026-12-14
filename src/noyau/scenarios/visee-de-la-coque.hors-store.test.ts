@@ -65,24 +65,32 @@ function navire(scenario: string, id: string): { raw: Scene; scene: Scene; coque
   return { raw, scene, coque };
 }
 
+/** Le pirate qui tient le camp de la barge. */
+const TIMONIER = 'pirate-1';
+
 /** La scène d'embuscade-fluviale où la barge des pirates, posée par ses ponts, reste en place et en lice : sans lignes de
- *  grappin qui la halent, ni équipage dont la chute la livrerait. */
+ *  grappin qui la halent, ni équipage dont la chute la livrerait, son camp tenu par le seul `TIMONIER`. LDB 13 l.19 */
 function sceneALaBargeSeule(): Scene {
   const scene = construire('embuscade-fluviale').scene;
+  const horsDuCombat = new Set(scene.encounters.flatMap((enc) => enc.members).map((m) => m.entityId.id)
+    .filter((id) => id !== BARGE_ENNEMIE && id !== TIMONIER && scene.entities.some((e) => e.id === id && !e.vehicule)));
   return {
     ...scene,
-    entities: scene.entities.map(({ crewIds, ...e }) => (e.id === BARGE_ENNEMIE ? e : { ...e, ...(crewIds && { crewIds }) })),
-    encounters: scene.encounters.map(({ grappins: _grappins, ...enc }) => enc),
+    entities: scene.entities.filter((e) => !horsDuCombat.has(e.id))
+      .map(({ crewIds, ...e }) => (e.id === BARGE_ENNEMIE ? e : { ...e, ...(crewIds && { crewIds }) })),
+    encounters: scene.encounters.map(({ grappins: _grappins, members, ...enc }) =>
+      ({ ...enc, members: members.filter((m) => !horsDuCombat.has(m.entityId.id)) })),
   };
 }
 
-/** Le combat d'embuscade-fluviale réduit au héros et à la coque, le héros armé d'un arc à Tir rapide en `pos`. */
+/** Le combat d'embuscade-fluviale réduit au héros, à la coque et au `TIMONIER`, le héros armé d'un arc à Tir rapide en
+ *  `pos`. */
 function combatContreLaCoque(pos: Case): { H: Combatant; coque: Combatant } {
   ouvrirLeCombat(banc, sceneALaBargeSeule(), [heroDuDuel()], 'enc-fluvial');
   const b = g().battle!;
   const coque = b.combatants.find((c) => c.id === BARGE_ENNEMIE)!;
   const H = b.combatants.find((c) => c.kind === 'heros' && !c.aiControlled)!;
-  for (const c of b.combatants) if (c !== H && c !== coque) c.dead = true;
+  for (const c of b.combatants) if (c !== H && c !== coque && c.id !== TIMONIER) c.dead = true;
   H.weapons = [ARC()];
   H.talents = [...(H.talents ?? []), { talentId: 'tir-rapide', times: 1 }];
   placeCombatant(H, g().scene, pos);
