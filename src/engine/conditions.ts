@@ -54,6 +54,7 @@ import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
+import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
 import type { TestDesigne } from './skills';
 import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy } from './grantedTraits';
@@ -268,6 +269,8 @@ export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThresh
   enRencontre?: boolean;
   /** Origine de la pose, distincte de l'identité de son auteur. CRB 038 l.92 */
   causeDInconscience?: ActiveEffect['origineDuCoup'] | 'sort' | 'hemorragie';
+  /** La pose est la fatigue de la Surcharge elle-même (`applyTravelFatigue`). LDB 61 l.33 */
+  deLaSurcharge?: true;
 };
 export type DureeDEtat = { roundsLeft: number } | { untilTime: number } | { finDeRencontre: true };
 
@@ -300,8 +303,9 @@ function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId:
   etatExige(id, cat);
   const entree = entreeDe('etats', id, cat);
   if (entree && !offertASonEdition(entree, coeurDeLaPartie(cat), cat)) return;
-  const pions = pionsDuPremierGain(c, id, value, pose, cat);
-  if (pions <= 0) return;
+  const premiers = pionsDuPremierGain(c, id, value, pose, cat);
+  if (premiers <= 0) return;
+  const pions = premiers + pionsDeLaSurcharge(c, id, pose, cat);
   const elanAvant = elanDe(c) !== 0 && !groupAdvantage(cat);
   const aLaPose = regleDElanJoue('etat', cat);
   if (elanAvant && aLaPose && !laPerteDElanRevientALEffet(c, cat)) perdreLElan(c, 'tout', 'etat', cat); // LDB 16 l.7
@@ -320,6 +324,13 @@ function pionsDuPremierGain(c: Combatant, id: string, value: number, pose: PoseD
   if (!featuresOf(c, cat).some(({ def }) => def.premierGainReduit?.some((r) => r === id))) return value;
   c.premiersGainsDeRencontre = [...(c.premiersGainsDeRencontre ?? []), id];
   return value - 1;
+}
+
+/** Les pions d'Exténué que gagne de plus `c` Surchargé, au palier atteint (`extenueSupplementaire`), hors fatigue de la
+ *  Surcharge et pions dérivés. LDB 61 l.33 ; LDB 51 l.195 */
+function pionsDeLaSurcharge(c: Combatant, id: string, pose: PoseDEtat, cat: Catalogue): number {
+  if (id !== COND.extenue || pose.derivedFrom || pose.deLaSurcharge || palierAtteint(c, cat) === 0) return 0;
+  return encumbrancePenalties(c, cat).extenueSupplementaire;
 }
 
 /** Les pions que pose `poserEtatSansBascule`, et leurs suites immédiates. */

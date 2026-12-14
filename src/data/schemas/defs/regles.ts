@@ -71,12 +71,13 @@ const rangeeSchema = nommerChamps(z.strictObject({
 
 /** Un Test que la règle NOMME, document embarqué : son libellé d'affichage, la ligne du livre qui le
  *  nomme, et son Test fixe (`testFixeSchema`), sous la clé que lit le moteur
- *  (`testDeRegle`, `TESTS_DE_REGLE`). Sa compétence et sa Difficulté sont exigées : le livre les nomme ; son
- *  libellé est UN, celui de l'entrée — `test.label` est refusé. */
+ *  (`testDeRegle`, `TESTS_DE_REGLE`). Sa compétence et sa Difficulté sont exigées ; une valeur que le livre ne
+ *  nomme pas porte sa raison (`maison`). Son libellé est UN, celui de l'entrée — `test.label` est refusé. */
 const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
   source: sourceRefSchema,
+  maison: maisonSchema.optional(),
   test: testFixeSchema,
 }).superRefine((t, ctx) => {
   if (t.test.label !== undefined)
@@ -85,6 +86,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Libellé', texte: { regime: 'designation' } },
   source: { label: 'Source' },
+  maison: { label: 'arbitrage maison' },
   test: { label: 'Test' },
 });
 

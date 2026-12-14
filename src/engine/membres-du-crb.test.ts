@@ -23,7 +23,7 @@ const livre: LivreDeTest = {
   ],
   'encumbranceTiers.json': [{
     id: 'leger', type: 'encumbranceTiers', label: 'Test', source,
-    tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, immobile: false,
+    tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false,
   }],
   'traumas.json': [
     fiche('doigt-ampute', { atteinte: 'doigts', seuilEscalade: 5 }, { portee: 'localisation', escalade: { atLeast: 4, versTraumaId: 'main-bras-ampute', mode: 'remplace' } }),

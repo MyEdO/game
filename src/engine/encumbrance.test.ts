@@ -4,24 +4,30 @@ import { Characteristics, Combatant, ItemInstance } from './types';
 import { encumbrancePenalties, effectiveMovement } from './encumbrance';
 import { charModLines, effectiveChar, malusDAgiliteDEncombrement } from './characteristics';
 import { refDeRegle } from './reglesChiffrees';
+import { poserLEtat, stacks } from './conditions';
+import { applyTravelFatigue } from './travel';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 
 const source = { book: 'livre-de-base' };
 /** Les quatre paliers déclarés par la suite (LDB 61 l.35-40), aux valeurs du témoin, le palier 2 à variante de cœur 5e
- *  qui pose un plancher d'Agilité (CRB 085 l.42) ; l'État qui réduit le Mouvement de moitié. */
+ *  qui pose un plancher d'Agilité (CRB 085 l.42) et aucun Exténué supplémentaire ; l'État qui réduit le Mouvement de
+ *  moitié, et l'Exténué. */
 const CAT = catalogueDeTest({
   'encumbranceTiers.json': [
-    { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, immobile: false, source },
-    { id: 'palier-1', type: 'encumbranceTiers', label: 'Palier 1', tier: 1, movePenalty: 1, moveFloor: 3, agilityPenalty: -15, agilityFloor: null, travelFatigue: 4, immobile: false, source },
+    { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source },
+    { id: 'palier-1', type: 'encumbranceTiers', label: 'Palier 1', tier: 1, movePenalty: 1, moveFloor: 3, agilityPenalty: -15, agilityFloor: null, travelFatigue: 4, extenueSupplementaire: 2, immobile: false, source },
     {
-      id: 'palier-2', type: 'encumbranceTiers', label: 'Palier 2', tier: 2, movePenalty: 2, moveFloor: 2, agilityPenalty: -25, agilityFloor: null, travelFatigue: 5, immobile: false, source,
-      variants: [{ when: { coeur: '5e' }, tier: 2, movePenalty: 2, moveFloor: 2, agilityPenalty: -25, agilityFloor: 12, travelFatigue: 5, immobile: false }],
+      id: 'palier-2', type: 'encumbranceTiers', label: 'Palier 2', tier: 2, movePenalty: 2, moveFloor: 2, agilityPenalty: -25, agilityFloor: null, travelFatigue: 5, extenueSupplementaire: 1, immobile: false, source,
+      variants: [{ when: { coeur: '5e' }, tier: 2, movePenalty: 2, moveFloor: 2, agilityPenalty: -25, agilityFloor: 12, travelFatigue: 5, extenueSupplementaire: 0, immobile: false }],
     },
-    { id: 'palier-3', type: 'encumbranceTiers', label: 'Palier 3', tier: 3, movePenalty: null, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, immobile: true, source },
+    { id: 'palier-3', type: 'encumbranceTiers', label: 'Palier 3', tier: 3, movePenalty: null, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 1, immobile: true, source },
   ],
-  'etats.json': [{ id: 'sonne', type: 'etats', label: 'Sonné', marqueCouleur: '#6a6a90', source, gating: { movement: 'half' } }],
+  'etats.json': [
+    { id: 'sonne', type: 'etats', label: 'Sonné', marqueCouleur: '#6a6a90', source, gating: { movement: 'half' } },
+    { id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#8a7a5a', source },
+  ],
 });
 const CAT_5E = composer(bibliothequeDe(CAT), { regles: livreDe(CAT).regles ?? {}, coeur: '5e' });
 
@@ -135,5 +141,31 @@ describe('Encombrement : malus de la Caractéristique Agilité (LDB 61 l.38-39 ;
     c.activeEffects = [{ label: 'Effet de test', characteristic: 'agilite', bonus: -15, duration: { scale: 'rounds', left: 3 } }];
     expect(effectiveChar(c, 'agilite', CAT_5E)).toBe(12);
     expect(malusDAgiliteDEncombrement(c, CAT_5E)).toBe(-3);
+  });
+});
+
+describe('Encombrement : Exténué supplémentaire d’un gain d’une autre cause (LDB 61 l.33 ; CRB 085 l.34)', () => {
+  it('cœur 4e : le porteur Surchargé gagne en plus les pions de son palier, le porteur léger rien de plus', () => {
+    const leger = combatant({ enc: 3 });
+    poserLEtat(leger, 'extenue', 1, CAT);
+    expect(stacks(leger, 'extenue')).toBe(1);
+    const palier1 = combatant({ enc: 8 });
+    poserLEtat(palier1, 'extenue', 1, CAT);
+    expect(stacks(palier1, 'extenue')).toBe(3);
+    const palier2 = combatant({ enc: 14 });
+    poserLEtat(palier2, 'extenue', 1, CAT);
+    expect(stacks(palier2, 'extenue')).toBe(2);
+  });
+
+  it('cœur 4e : la fatigue de voyage de la Surcharge elle-même ne pose que son palier', () => {
+    const c = combatant({ enc: 8 });
+    applyTravelFatigue(c, CAT);
+    expect(stacks(c, 'extenue')).toBe(4);
+  });
+
+  it('cœur 5e : la variante du palier ne pose aucun Exténué de plus', () => {
+    const c = combatant({ enc: 14 });
+    poserLEtat(c, 'extenue', 1, CAT_5E);
+    expect(stacks(c, 'extenue')).toBe(1);
   });
 });

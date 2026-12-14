@@ -3523,6 +3523,7 @@
           "page": 262,
           "note": "LDB 51 l.195"
         },
+        "maison": "LDB 51 l.195 ne nomme pas la Difficulté : un Test que le MJ ne modifie pas (LDB 12 l.9, l.137) se joue sans modificateur, Intermédiaire (+0) au Tableau (LDB 12 l.148), le défaut que le livre pose aux Tests opposés (LDB 12 l.166) et en Combat (LDB 13 l.118).",
         "test": {
           "skill": {
             "id": "resistance"

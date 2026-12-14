@@ -18,6 +18,7 @@ const doc = document(
     agilityPenalty: z.number(),
     agilityFloor: z.number().nullable(),
     travelFatigue: z.number(),
+    extenueSupplementaire: z.number(),
     immobile: z.boolean(),
   },
   {
@@ -33,6 +34,10 @@ const doc = document(
       hint: 'Plancher sous lequel le malus ne fait pas descendre l’Agilité (il ne relève jamais une Agilité déjà inférieure) ; null : aucun',
     },
     travelFatigue: { label: 'États gagnés en voyage', hint: 'États Exténué gagnés par journée de voyage à ce palier' },
+    extenueSupplementaire: {
+      label: 'Exténué supplémentaire',
+      hint: 'États Exténué gagnés en plus de tout gain d’Exténué venu d’une autre cause que la Surcharge, à ce palier',
+    },
     immobile: { label: 'Immobilisé', hint: 'Le porteur ne peut plus se déplacer à ce palier' },
   },
   {
