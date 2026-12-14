@@ -20,6 +20,8 @@ import { conditionCtxDe, creditBourse } from './bourseFlow';
 import { dayIndex, semainesCompletes } from '../engine/clock';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './combatEffects';
+import { refusDeLEdition } from './creation/engagement';
+import { cleDeProgression } from '../engine/modeleDeProgression';
 import type { CampsDeLaRencontre } from './compagnies';
 
 /** Ce qu'un scénario CONSTRUIT, à chaque appel de sa fabrique, sur les datasets VIVANTS (#1692). */
@@ -73,11 +75,16 @@ function exigerLeCombatDirect(get: Get, scene: Scene, rencontre: string | undefi
   if (refus) throw new Error(refus);
 }
 
-/** POSE du lancement : la porte du projet joué (`exigerUnProjetJouable`) et celle de son combat direct
- *  (`exigerLeCombatDirect`), avant toute écriture, puis groupe, projet ou scène. */
+/** POSE du lancement : la porte de l'édition de chaque membre du groupe sous le cœur de la partie
+ *  (`refusDeLEdition`, sur `cleDeProgression`), celle du projet joué (`exigerUnProjetJouable`) et celle de son combat
+ *  direct (`exigerLeCombatDirect`), avant toute écriture, puis groupe, projet ou scène. #6167 */
 export function poserLeLancement(get: Get, l: LancementDeScenario): void {
   const scenes = [l.scene, ...(l.extraScenes ?? [])];
   const { catalogue } = get();
+  for (const membre of l.party) {
+    const refus = refusDeLEdition(cleDeProgression(membre), catalogue);
+    if (refus) throw new Error(refus);
+  }
   exigerUnProjetJouable(scenes, l.worldMap, l.narratif, catalogue);
   exigerLeCombatDirect(get, l.scene, l.combatDirect);
   get().fixerLeGroupe(l.party);

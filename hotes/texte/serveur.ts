@@ -59,6 +59,7 @@ export interface EntreesDeNouvelle {
   cadence?: string;
   desFixes?: boolean;
   regles?: Record<string, unknown>;
+  coeur?: string;
 }
 export interface EntreesDeLire {
   quoi: Lecture;
