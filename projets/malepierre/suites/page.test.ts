@@ -163,12 +163,12 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     const p = page(stockage);
     expect(!!p.$('.vue [data-a="onglet"]'), 'la bande rouverte, hors de la fondation').toBe(true);
     p.cliquer(p.$(`.vue [data-id="fiche/${chef!.id}"]`));
-    expect(p.$('.vue [data-piece="identite"]')?.textContent).toContain(chef!.label);
+    expect(p.$('.vue [data-piece="identite-du-heros"]')?.textContent).toContain(chef!.label);
     p.cliquer(p.$('.vue [data-piece="fermer"]'));
     p.onglet('bande');
     expect([...p.racine.querySelectorAll<HTMLElement>('.membre')].map((m) => m.dataset.id)).toEqual([chef!.id, ...membres.map((h) => h.id)]);
     p.cliquer(p.$(`.membre[data-id="${membres[0]!.id}"]`));
-    expect(p.$('.vue [data-piece="identite"]')?.textContent).toContain(membres[0]!.label);
+    expect(p.$('.vue [data-piece="identite-du-heros"]')?.textContent).toContain(membres[0]!.label);
   }, 60_000);
 
   it('recruter depuis la bande rend la création visible sans devoir changer d’onglet', () => {

@@ -41,8 +41,10 @@ export const CADRES = {
   /* le combat */
   round: [22, 16, 214, 66], ordre: [22, 96, 134, 616], systeme: [1214, 18, 44, 44], 'fin-du-tour': [1133, 582, 104, 116],
   'journal-entier': [856, 70, 400, 236],
-  /* la fiche : l'identité, le profil, ses panneaux ; la création */
+  /* la fiche : l'identité, le profil, ses panneaux ; celle du héros, son identité et ses sections sous leurs onglets,
+     que la croix borde ; la création */
   identite: [26, 20, 340, 536], profil: [384, 20, 800, 96], figure: [384, 136, 180, 420], sections: [582, 136, 674, 420],
+  'identite-du-heros': [26, 20, 300, 536], 'sections-du-heros': [344, 38, 862, 518],
   'progression-gauche': [384, 136, 470, 420], 'progression-droite': [872, 136, 384, 420],
   etapes: [26, 12, 1228, 74], choix: [26, 96, 484, 460], detail: [527, 96, 370, 460], 'heros-neuf': [914, 96, 340, 460],
   /* la gestion et l'ouverture */
@@ -93,8 +95,9 @@ const prefixees = (prefixe: string, table: Record<string, number[]>): Record<str
  *  vise ; les trois colonnes sur toute la hauteur (`pleine-*`) ; la réserve et six places de plaque dans la rangée des
  *  gestes, la principale dans la première ; les testeurs à désigner au bout de la rangée, à la place des deux dernières
  *  plaques ; le camp d'un testeur dans la place `gauche` ou `droite` (`PLACES_DU_CAMP`).
- *  L'identité d'un héros (`ficheDuHeros`, `fiche.ts`) : sa tête, ses mesures, ses réserves sous le filet ; les cinq
- *  onglets de ses sections, une section absente laissant le sien vide.
+ *  L'identité d'un héros (`ficheDuHeros`, `fiche.ts`) : son portrait, ses réserves à côté de lui, son nom et ce qu'il
+ *  est, ses mesures, sa bourse et ses États, son profil ; les cinq onglets de ses sections, une section absente laissant
+ *  le sien vide.
  *  Le choix de la création (`creationDuHeros`, `creation.ts`) : quatre rangées, les deux dernières sous un filet, la
  *  rangée haute des deuxième et troisième ; le corps, la liste et son pied ; une place en couvre d'autres seulement
  *  quand aucune page ne les porte ensemble.
@@ -119,8 +122,9 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   ...Object.fromEntries(Array.from({ length: 6 }, (_, k) => [`fenetre/plaque-${k + 1}`, [246 + 114 * k, 141, 105, 40] as Rect])),
   'issue/suite': [0, 168, 560, 26], 'issue/geste': [153, 214, 254, 52],
   'carton/vignette': [20, 24, 140, 140], 'carton/tete': [184, 22, 734, 34], 'carton/texte': [184, 60, 654, 154], 'carton/texte-plein': [184, 60, 734, 154],
-  'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
-  ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32] as Rect])),
+  'identite-du-heros/portrait': [19, 15, 136, 168], 'identite-du-heros/reserves': [165, 15, 98, 168], 'identite-du-heros/nom': [19, 189, 244, 76],
+  'identite-du-heros/mesures': [19, 269, 244, 44], 'identite-du-heros/etats': [19, 321, 244, 58], 'identite-du-heros/profil': [19, 385, 244, 119],
+  ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections-du-heros/onglet-${k + 1}`, [8 + 164 * k, -18, 160, 32] as Rect])),
   'choix/rangee-1': [19, 15, 428, 104], 'choix/rangee-2': [19, 119, 428, 48], 'choix/rangee-3': [19, 167, 428, 149], 'choix/rangee-4': [19, 316, 428, 112],
   'choix/rangees-2-3': [19, 119, 428, 197], 'choix/corps': [19, 15, 428, 352], 'choix/pied': [19, 375, 428, 53],
   'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],

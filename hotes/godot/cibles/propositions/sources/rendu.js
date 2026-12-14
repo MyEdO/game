@@ -46,11 +46,10 @@
     ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`socle/geste-${k + 1}`, [470 + 90 * k, 24, 90, 72]])),
     /* l'actif au pied de l'ordre du tour, haut d'une ligne d'état qu'il porte ou non */
     'ordre/actif': [0, 458, 134, 158],
-    /* le pied de l'identité qui progresse : ses gestes, ou le niveau achevé (sa tête, ses mesures et ses réserves, aux
-       places du kit) */
-    'identite/pied': [19, 389, 284, 126],
-    /* les onglets de la progression, à ceux des sections du kit : cinq places, une section absente laisse la sienne vide */
-    ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`progression-droite/onglet-${k + 1}`, Kit.PLACES[`sections/onglet-${k + 1}`]])),
+    /* l'identité qui progresse : sa tête, ses mesures, ses réserves, son pied (ses gestes, ou le niveau achevé) */
+    'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221], 'identite/pied': [19, 389, 284, 126],
+    /* les onglets de la progression et des sections d'un dossier : cinq places, une section absente laisse la sienne vide */
+    ...Object.fromEntries(['progression-droite', 'sections'].flatMap((cadre) => Array.from({ length: 5 }, (_, k) => [`${cadre}/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32]]))),
     /* les onglets du panneau de bord : le bord, la station du héros choisi */
     'colonne-droite/onglet-1': [8, -18, 160, 32], 'colonne-droite/onglet-2': [174, -18, 160, 32],
     /* la grille des colonnes du lieu et de la route, et de la page d'un service (`colonne`, `gestes.js`) : la tête, le
