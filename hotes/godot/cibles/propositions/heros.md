@@ -10,7 +10,8 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
   `creation-competences-de-race`, `creation-competences-de-carriere`, `creation-talents`, `creation-talents-doublon`,
   `creation-talents-sorts-mineurs`, `creation-possessions`, `creation-identite`, `creation-presentation`) ;
 - `fiche-du-heros` : `fiche-possessions`, `fiche-possessions-composant`, `fiche-possessions-prothese`,
-  `fiche-possessions-faveur` ;
+  `fiche-possessions-faveur`, validés ; `fiche-armure`, `fiche-armure-piece`, `fiche-longue-liste`, `fiche-attaques`,
+  `fiche-competences`, `fiche-sept-onglets`, proposés avec la disposition du 2026-12-14 ;
 - `depense-d-experience` : `progression-depense-d-experience`, `progression-depense-d-experience-creneaux`,
   `progression-depense-d-experience-sorts` ;
 - `changement-de-carriere` : `progression-changement-de-carriere`, `progression-changement-de-carriere-saut`.
@@ -157,6 +158,17 @@ cartouche de la ligne pressée. Les gestes sont ceux de `src/noyau/gestesDeLObje
   (`voyage.md`) ; l'identité pose sa tête, ses mesures (Blessures) et ses réserves aux mêmes places que celle d'un
   dossier, les réserves sous un filet à hauteur fixe : celles du héros en jetons de la primitive `reserves` (pictogramme et
   disque, nom au survol, comme la fenêtre du bas), les compteurs d'un dossier nommés en toutes lettres.
+- Disposition proposée le 2026-12-14 (#6916, à valider : elle s'écarte des quatre états validés, `../validees.json`) :
+  deux panneaux. L'identité à gauche : le portrait, les réserves à côté de lui, le nom, l'espèce et la carrière, les
+  Blessures, la bourse et les États, le profil en deux rangs de six cases. Les sections à droite, sur toute la largeur,
+  leurs onglets se partageant la largeur au-delà de cinq. La figure en pied sort : l'équipement porté se lit dans une
+  table, « Armure portée », une rangée par localisation (`HitLocation`), une colonne par couche (souple, flexible,
+  rigide ; LDB 63 l.60, l.74), la somme des Points d'Armure au bout, la cape à part ; une pièce pressée s'ouvre comme une
+  ligne d'objet. À côté de la table, les panoplies l'une sous l'autre ; dessous, la liste qui défile (« Porté » pour ce
+  qui n'est pas une armure, « En vrac et rangé », « Faveurs dues ») et, sous les panoplies, l'objet ouvert ; sans objet
+  ouvert la liste prend la largeur, le vrac à côté de ce qui est porté. États `fiche-armure` (trois couches au Corps),
+  `fiche-armure-piece` (une pièce ouverte), `fiche-longue-liste`, `fiche-attaques` (deux cartes par rang),
+  `fiche-competences` (termes en trois colonnes), `fiche-sept-onglets`.
 - `fiche-possessions` (état `arme`) : la rangée des sets d'armes, celui en main cerné ; « + » crée un set
   (`creerLaPanoplie(membreId)`), une main pressée se garnit (`garnirLaPanoplie(membreId, loadoutId, slot, uid)`), la croix
   le supprime (`supprimerLaPanoplie(membreId, loadoutId)`), presser un set le prend (`prendreLaPanoplie`). Refus au
