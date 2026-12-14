@@ -8,14 +8,12 @@ de campagne et le Compendium, des écrans sans image d'intention ni cible écrit
 `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node sources/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) : `coop` (`ouvrir`, `salon`), `halle` (`la-main`), `editeur-de-scene` (`porte`,
 `outil-terrain`, `supprimer`), `editeur-carte-du-monde` et `compendium` (`consultation`, `atelier`, `index`, `recherche`) ;
-`maquettes/editeur.ts` porte le projet, les documents et la barre que les deux éditeurs partagent. Le plan de la scène,
-la carte de l'éditeur, la ligne de liste et la tablée vivent dans `sources/outils/` (`editeur.js`, `outils.js`,
-`outils.css`).
-Premières maquettes : chaque « choix à valider » attend l'utilisateur.
-- À valider (#4585) : les deux éditeurs sur la grille des colonnes (`dispositions.md`, « La grille intérieure ») : aux
-  volets, la liste au plein et les gestes de la scène au pied fixe du volet ; à l'inspecteur, ce qui est choisi en
-  tête, les propriétés au corps à écarts uniformes, la validation ou « Supprimer » au pied fixe ; la palette des
-  terrains de l'outil « Terrain » défile au corps (liste longue par nature) au lieu de descendre jusqu'au bas.
+Les deux éditeurs s'écrivent en zones de l'éditeur (`ZonesDeLEditeur`, `src/hote/editeur.ts`), que le kit monte
+(`GABARITS.edition`, `hotes/kit/gabarits.ts`) comme l'éditeur web : Clément a adopté ce rendu le 2026-12-14
+(https://github.com/MyEdO/game/issues/6789#issuecomment-7692374121) ; `maquettes/editeur.ts` porte le cadre commun aux
+deux documents. L'esquisse de la scène vit dans `sources/outils/editeur.js`, la ligne de liste et la tablée dans
+`sources/outils/` (`outils.js`, `outils.css`).
+Premières maquettes de la coop et du Compendium : chaque « choix à valider » attend l'utilisateur.
 
 Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (`coop.*` l.1419-1441, `ecran.salon.*` l.1484-1495,
 `party.slot.invite` l.1286, `groupe.refus.siege`, `ecran.editeur.*`, `ecran.compendium.*` l.892-932) ; talent
@@ -25,8 +23,8 @@ Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (`coop.*` l.1419-1
 Exemples chiffrés, sans valeur de règle : code de partie « K7M2QX », noms des joueurs (Karl, Lena, Otto), bourses de
 la halle vue en coop, « Feuillet 9 sur 15 ».
 
-Pièces neuves : tablée et sièges ; champ de saisie ; cases de code ; barre, palette d'outils, plan quadrillé et
-inspecteur de l'éditeur ; feuillets de liste et de fiche du registre.
+Pièces neuves : tablée et sièges ; champ de saisie ; cases de code ; feuillets de liste et de fiche du registre.
+L'éditeur prend celles du kit (`barreDEdition`, `voletsDEdition`, `inspecteurDEdition`).
 
 ## coop-ouvrir
 - État `ouvrir` de l'écran `coop`.
@@ -68,33 +66,29 @@ inspecteur de l'éditeur ; feuillets de liste et de fiche du registre.
 
 ## editeur-scene
 - État `porte` de l'écran `editeur-de-scene`.
-- Un plan de travail, pas un lieu. Barre : projet, documents « Scène », « Carte du monde », « Narratif », « Annuler »,
-  « Rétablir », « Copier », « Coller », « Dupliquer », « Enregistrer », « Tester la scène »
-(`src/hote/editeur.ts:347-367`).
-- À gauche, un volet à onglets « Scènes » et « Outil » (« Lieux », « Routes », « Outil » sur la carte) : « 4 scènes au projet » (les quatre du projet Diligence), « Nouvelle scène », « Dupliquer la scène »,
-  « Retirer la scène » ; palette des quinze outils du jeu, « Sélection » armé.
-- Au centre : la scène vue de dessus, quadrillée, couches (« Couche 0 », « Couche 1 », « Ajouter une couche »), Nord ;
-  une porte choisie, surlignée. Le plan est une esquisse, pas le relevé de la scène.
+- Un plan de travail, pas un lieu. Barre : projet, documents « Scène », « Carte du monde », « Narratif », les réglages du
+  projet, « Annuler », « Rétablir », « Copier », « Coller », « Dupliquer », « Enregistrer », « Tester la scène »
+  (`zonesDeLEditeur`, `src/hote/editeur.ts`).
+- À gauche, un volet à onglets « Scènes » et « Outil » (« Lieux », « Routes », « Outil » sur la carte) : les quatre
+  scènes du projet Diligence, « Nouvelle scène », « Dupliquer la scène », « Retirer la scène » ; palette des quinze
+  outils du jeu, « Sélection » armé.
+- Au centre : la scène vue de dessus, quadrillée, couches (« Couche 0 », « Couche 1 », « Ajouter une couche »,
+  « Retirer cette couche » fermée pour le rez), Nord, les ronds du zoom au coin ; une porte choisie, surlignée. Le plan
+  est une esquisse, pas le relevé de la scène.
 - À droite, l'inspecteur de la porte : Type, Fermée au départ, Porte secrète, Difficulté de Perception, Découvrable
-  depuis, Matériau, Apparence ; « Déclencheurs (1) », « Dialogues (0) », « Rencontres (0) » ; la validation.
-- Pied : « Arête 14, 8 E · couche 0 · Porte · Mur à ossature en bois » (`src/hote/editeur.ts:842`).
-- À valider : l'éditeur dans les matières du jeu (bois, laiton, parchemin) plutôt qu'en outil neutre ; trois colonnes
-  fixes (volet à onglets, plan, inspecteur) ; dans la barre, seul « Tester la scène » garde son libellé, les autres gestes
-  leur pictogramme (« Coller » et « Dupliquer » neufs au kit) ; le Nord en bas à droite du plan ; les outils en palette
-  d'icônes libellées ; les réglages d'une porte
-  secrète grisés tant qu'elle ne l'est pas ; la validation au pied de l'inspecteur ; la scène vue de dessus plutôt
-  qu'en isométrie pour l'édition.
+  depuis, Matériau, Apparence, Escaladable, « Supprimer » ; « Déclencheurs (1) », « Dialogues (0) », « Rencontres (0) » ;
+  la validation.
+- Pied : « Arête 14, 8 E · couche 0 · porte · Mur à ossature en bois » (`zonesDeLaScene`, `editeur.pointee`).
 
 ## editeur-carte-du-monde
-- Même plan de travail, document « Carte du monde ». À gauche : « Lieux (4) », « Routes (3) » avec distance et
-  modes, outils « Sélection », « Lieu », « Route », « Point d'intérêt ».
-- Au centre : la carte « La route d'Altdorf », les quatre lieux à leurs positions du projet, trois routes à sens
-  unique (40, 35, 115 km).
-- Inspecteur du lieu : « Nom », « Scène », « Plan du lieu » (« Aucun point d'intérêt désigné sur le plan. »),
-  « Établissements (0) », « Ajouter un établissement », sa route et son « Sens » (« Les deux sens », « Depuis … »).
-- À valider : la carte du monde sur parchemin dans le même cadre que la scène ; lieux et routes listés à gauche et
-  choisis aussi sur la carte ; la route d'un lieu éditée dans l'inspecteur du lieu ; le sens d'une route montré par
-  une flèche sur son étiquette.
+- Même plan de travail, document « Carte du monde ». À gauche : « Lieux (4) », « Ajouter un lieu », « Routes (3) »
+  avec distance et modes, outils « Sélection », « Lieu », « Route », « Point d'intérêt ».
+- Au centre : la carte « La route d'Altdorf », le plan de la zone `editeur.carte` dessiné et annoté par le kit comme
+  dans l'éditeur web (`annoterLePlan`, `hotes/kit/elements.ts`) : les quatre lieux à leurs positions du projet, leur
+  symbole, leur nom en cartouche, trois routes à sens unique et leur distance (« 40 km → »), la rose, les ronds du
+  zoom ; au pied, « 4 lieux · 3 routes ».
+- Inspecteur du lieu : « Nom », « Scène », « Plan du lieu », « Établissements (0) », « Ajouter un établissement », sa
+  route, sa distance et son sens (« 40 km → ») ; « Autres propriétés », « Logique de la carte », la validation.
 
 ## compendium
 - État `consultation` de l'écran `compendium`, gabarit 9 « Consultation » de `dispositions.md` : un plein écran à part,
@@ -154,26 +148,19 @@ inspecteur de l'éditeur ; feuillets de liste et de fiche du registre.
 
 ## editeur-outil-terrain
 - État `outil-terrain` de l'écran `editeur-de-scene` : l'outil « Terrain » armé dans la palette, rien de choisi. L'inspecteur
-  porte les options de l'outil : « Pinceau » (1×1, 3×3 armé, 5×5, « Rectangle ») et « Terrains », les vingt-cinq de
-  `src/data/terrains.json`, « Pavés » armé. Sur le plan, le pinceau de 3×3 sous le pointeur et les cases déjà
+  porte les options de l'outil : « Pinceau » (1×1, 3×3 armé, 5×5, « Rectangle ») et « Terrains », les vingt-six de
+  `src/data/terrains.json`, « Pavés » armé. Sous la palette, le « Calque de référence » replié. Sur le plan, le pinceau de 3×3 sous le pointeur et les cases déjà
   peintes ; au pied, « Case 10, 16 · couche 0 · Terre battue · 0 m » (`ecran.editeur.pointee`).
-- Gestes (`src/noyau/edition/session.ts:583-585`, `src/hote/editeur.ts:809-813`) : `{ geste: 'outil', outil: {
-  mode: 'terrain', terrain } }`, `{ geste: 'pinceau', taille }` (`PINCEAUX` 1, 3, 5), `{ geste: 'rectangle',
-  actif }`.
-- À valider : les options de l'outil à la place de l'inspecteur tant que rien n'est choisi, la même manière pour
-  les autres outils à options (Hauteur, Murs, Crénelage, Décor, Personnage, Navire, Zone) ; les terrains en grille
-  de deux colonnes.
+- Gestes (`options`, `src/hote/editeur.ts`) : `{ geste: 'outil', outil: { mode: 'terrain', terrain } }`,
+  `{ geste: 'pinceau', taille }` (1, 3, 5), `{ geste: 'rectangle', actif }`.
 
 ## editeur-supprimer
 - État `supprimer` de l'écran `editeur-de-scene` : un personnage choisi sur le plan (« Gustav », nom d'exemple). Inspecteur de l'entité
-  (`inspecteurDEntite`, `src/hote/editeur.ts:980-1004`) : « Nom », « Fiche », « Orientation », « Couche »,
-  « Inventaire », « Poser une troupe » et ses « Copies » (`{ geste: 'troupe', nombre }`), puis « Supprimer » au
-  pied (`{ geste: 'supprimer' }`, `src/noyau/edition/session.ts:625`, `:1388`).
+  (`inspecteurDEntite`, `src/hote/editeur.ts`) : « Nom », « Fiche », « Orientation », « Couche », « Inventaire »,
+  « Copies » et « Poser une troupe » (formulaire `troupe`), « Carrière », « Rencontres (0) », « Autres propriétés »,
+  puis « Supprimer » au pied (`{ geste: 'supprimer' }`).
 - Sur le plan, « Retirer cette couche » est fermée pour le rez, sa raison au survol (« Le rez ne se retire pas »,
   `ecran.editeur.couche.rez`).
-- À valider : « Supprimer » au pied de l'inspecteur de toute sélection (entité, arête, zone, entrée,
-  architecture), en une pression : « Annuler » de la barre le défait ; un retrait refusé (`refusDeRetrait`) est une
-  plaque de fer, sa raison au survol.
 
 ## Non dessiné
 - Coop : ouverture en cours, échec (« Service coop injoignable — réessayez. »), sans réseau, salon vu d'un invité,

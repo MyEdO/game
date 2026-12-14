@@ -181,7 +181,7 @@ const gesteDeFin = (b: Bouton, sousLaBanniere: boolean, d: DessinsDeLHote): stri
   ? plaque(esc(b.libelle), gesteDuBouton(b), { armee: true, fermee: b.refus !== null, taille: 'appel', titre: esc(b.refus ?? '') })
   : rondDeFin(d.icone('interface/jouer'), esc(b.libelle), { ferme: b.refus !== null, attrs: gesteDuBouton(b) }));
 
-interface PlanDEdition {
+export interface PlanDEdition {
   volet?: string;
   routes?: readonly { id: string; km: number; from?: { id: string }; modes: readonly string[] }[];
   nord?: number;
