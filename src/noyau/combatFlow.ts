@@ -445,7 +445,7 @@ import type { file as fichierDesActions } from '../data/schemas/defs/actions';
 import { applyHullCritical, exposedCrew, optsDeCritiqueDeCoque, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
-import { isInanimate, isStructure, ramVsNonDoor } from '../engine/structures';
+import { isInanimate, isStructure, peutLancerLeTest, ramVsNonDoor } from '../engine/structures';
 import {
   CATEGORIE_DES_CRITIQUES_DE_STRUCTURE,
   lireCritiqueDeStructure,
@@ -6617,7 +6617,8 @@ export function shareCastStep(get: Get, set: SetFn, playedIds: string[], casterI
 }
 
 /** Ouvre le multijet d'OPPOSITION d'un Sort `spec.opposed` (Fauche-démon → FM, Parole de Tzeentch →
- *  Int) : chaque cible (vivante) dont la garde `opposed.garde` est vraie oppose son Test à l'incantation FIGÉE, DANS
+ *  Int) : chaque cible (vivante, qui peut lancer ce Test : `peutLancerLeTest`, LDB 12 l.160) dont la garde
+ *  `opposed.garde` est vraie oppose son Test à l'incantation FIGÉE, DANS
  *  la modale de cast ; les autres subissent le Sort sans s'opposer (#6035).
  *  Cible dont un siège tient le jet (`jetSurfaced`) = rangée INTERACTIVE ; toute autre = rangée TÉMOIN
  *  (jet auto-roulé ici). MÊME table de vérité que le gate d'affichage de la rangée
@@ -6631,7 +6632,7 @@ export function openCastOpposition(get: Get, set: SetFn, pc: PendingCast, target
   const test = testDOppositionDeSort(spell.id, opposed);
   const caster = actorIn(get(), pc.casterId);
   const participants = targets
-    .filter((t) => !isOutOfAction(t, get().catalogue))
+    .filter((t) => !isOutOfAction(t, get().catalogue) && peutLancerLeTest(t, test))
     .filter((t) => !opposed.garde || evalCondition(opposed.garde, combatConditionCtx(t, { caster, now: get().gameTime })))
     .map((t) => ({ id: t.id, interactive: jetSurfaced(get(), t), ligne: rollLine({ actor: t, test, difficulty: 'intermediaire' }, get().catalogue), result: null }));
   if (!participants.length) return false;
