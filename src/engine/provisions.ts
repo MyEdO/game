@@ -193,7 +193,7 @@ function appliquerLaPrivation(
   const etat = c[besoin === 'faim' ? 'hunger' : 'thirst'] ??= { days: 0, tests: 0, failures: 0 };
   const impose = typeof issue !== 'boolean';
   const nombre = impose ? issue.echecs : 1;
-  if (impose && (besoin === 'faim' || crb)) etat.days += nombre;
+  if (impose) etat.days += nombre;
   let damage = 0;
   for (let i = 0; i < nombre && !c.dead; i++) {
     // Une journée écoulée est une épreuve de soif, même dans un lot différé.

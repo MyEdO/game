@@ -411,6 +411,12 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
     expect(r2.damage).toBe(7);
   });
 
+  it('un échec imposé de Soif compte son jour sans eau : le repos ne récupère plus (LDB 18 l.338-340)', () => {
+    const c = hero({ endurance: 30 });
+    applySoifTest(c, { echecs: 1 }, 3, fixed(95));
+    expect([c.thirst?.days, c.thirst?.failures, isThirsty(c)]).toEqual([1, 1, true]);
+  });
+
   it('isDeprived : affamé OU assoiffé bloque la récupération ; assoiffé seul suffit', () => {
     const c = hero({ rations: 1 }); // pas affamé
     c.thirst = { days: 2, tests: 1, failures: 0 };
