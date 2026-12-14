@@ -13,12 +13,13 @@ import type { Combatant } from '../engine/types';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DE_GUERISON } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { PERSONNAGE_DE_SCENE, TABLE_DU_BANC } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_INTERACTION } from './monde/seatingCatalogue.testkit';
 import { intentionDuClicDExploration, offresDExploration } from './interactionsDExploration';
 
-const CAT = catalogueDeTest(LIVRE_D_INTERACTION);
+const LIVRE = { ...LIVRE_D_INTERACTION, 'regles.json': REGLES_DE_GUERISON };
+const CAT = catalogueDeTest(LIVRE);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT, etat: { gameTime: 12 * 60 } }); });
@@ -63,8 +64,8 @@ it('l’offre, le plan et le geste d’assise lisent les places du catalogue de 
   const table = { ...TABLE_DU_BANC, id };
   const scene = banc.getState().scene!;
   banc.setState({ scene: { ...scene, entities: scene.entities.map((ent) => ent.id === PROP ? { ...ent, decor: { id } } : ent) } });
-  const avecPlace = catalogueDeTest({ ...LIVRE_D_INTERACTION, 'props.json': [table] });
-  const sansPlace = catalogueDeTest({ ...LIVRE_D_INTERACTION, 'props.json': [{ ...table, seatSlots: [] }] });
+  const avecPlace = catalogueDeTest({ ...LIVRE, 'props.json': [table] });
+  const sansPlace = catalogueDeTest({ ...LIVRE, 'props.json': [{ ...table, seatSlots: [] }] });
   const offres = () => offresDExploration(banc.getState()).find((porteur) => porteur.porteurId === PROP)?.offres;
   const clic = () => intentionDuClicDExploration(banc.getState(), { x: 5, y: 5 }, PROP);
 

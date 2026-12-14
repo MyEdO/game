@@ -3391,6 +3391,10 @@
       "page": 181,
       "note": "LDB 18 l.294-300"
     },
+    "momentDeLaRecuperation": "apresLeSommeil",
+    "soinDesAnimauxParSoinAuxAnimaux": false,
+    "maladresseDuSoin": false,
+    "plaiesOuvertes": false,
     "variants": [
       {
         "when": {
@@ -3416,7 +3420,11 @@
           "book": "core-rulebook-5e",
           "page": 170,
           "note": "CRB 038 l.13-35"
-        }
+        },
+        "momentDeLaRecuperation": "finDuJour",
+        "soinDesAnimauxParSoinAuxAnimaux": true,
+        "maladresseDuSoin": true,
+        "plaiesOuvertes": true
       }
     ]
   },
