@@ -23,6 +23,7 @@ import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { Coeur } from './modeleDeProgression';
+import { POLITIQUES_DU_COEUR, type PolitiqueDuCoeur } from './politiqueDuCoeur';
 import type { Elan } from './elan';
 
 declare const MAXIMUM_DES_BLESSURES: unique symbol;
@@ -2002,24 +2003,24 @@ export type CouvertDifficulty = (typeof COUVERT_DIFFICULTES)[number];
 /** La Difficulté d'un Test pour lequel aucune n'est indiquée (`LDB 12 l.166`). */
 export const DIFFICULTE_PAR_DEFAUT: Difficulty = 'intermediaire';
 
-/** Les deux colonnes de chaque Difficulté : le modificateur de la valeur au `4e` (`LDB 12 l.92-94`) et le modificateur
- *  de DR au `5e` (`CRB 024 l.67-75`) ; EDO App.2 l.156-165 sous `5e` : arbitrage #6162 du 2026-12-06. */
-const DIFFICULTES: Record<Difficulty, { readonly seuil: number; readonly dr: number }> = {
-  tresFacile: { seuil: 60, dr: 6 },
-  facile: { seuil: 40, dr: 4 },
-  accessible: { seuil: 20, dr: 2 },
-  intermediaire: { seuil: 0, dr: 0 },
-  complexe: { seuil: -10, dr: -1 },
-  difficile: { seuil: -20, dr: -2 },
-  tresDifficile: { seuil: -30, dr: -3 },
-  presqueImpossible: { seuil: -40, dr: -4 },
-  impossible: { seuil: -50, dr: -5 },
+/** Les deux colonnes de chaque Difficulté, une par échelle (`PolitiqueDuCoeur.echelle`) : le modificateur de la valeur
+ *  au `4e` (`LDB 12 l.92-94`) et le modificateur de DR au `5e` (`CRB 024 l.67-75`) ; EDO App.2 l.156-165 sous `5e` :
+ *  arbitrage #6162 du 2026-12-06. */
+export const DIFFICULTES: Record<Difficulty, Readonly<Record<PolitiqueDuCoeur['echelle'], number>>> = {
+  tresFacile: { valeur: 60, dr: 6 },
+  facile: { valeur: 40, dr: 4 },
+  accessible: { valeur: 20, dr: 2 },
+  intermediaire: { valeur: 0, dr: 0 },
+  complexe: { valeur: -10, dr: -1 },
+  difficile: { valeur: -20, dr: -2 },
+  tresDifficile: { valeur: -30, dr: -3 },
+  presqueImpossible: { valeur: -40, dr: -4 },
+  impossible: { valeur: -50, dr: -5 },
 };
 
-/** Le modificateur de la Difficulté `id` sous le cœur `coeur` : de valeur au `4e`, de DR au `5e`. Seule lecture de la
- *  table. LDB 12 l.92-94 ; CRB 024 l.67-75 */
+/** Le modificateur de la Difficulté `id` dans la colonne de la politique du cœur `coeur`. LDB 12 l.92-94 ; CRB 024 l.67-75 */
 export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
-  return coeur === '5e' ? DIFFICULTES[id].dr : DIFFICULTES[id].seuil;
+  return DIFFICULTES[id][POLITIQUES_DU_COEUR[coeur].echelle];
 }
 
 /** VOCABULAIRE FERMÉ des étapes qui se jettent en bande par la machinerie de nuit (`nightBands`, #1117) — la cascade
@@ -2136,4 +2137,4 @@ export const DIFFICULTY_NAMES: Record<Difficulty, string> = {
 /** Une Difficulté telle qu'elle s'affiche sous le cœur `coeur` : son nom et son modificateur, de valeur au `4e`
  *  (« Difficile (−20) »), de DR au `5e` (« Difficile (−2 DR) »). LDB 12 l.143-151 ; CRB 024 l.67-75 */
 export const libelleDeDifficulte = (d: Difficulty, coeur: Coeur): string =>
-  t(coeur === '5e' ? 'difficulty.cranDR' : 'difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(modificateurDeDifficulte(d, coeur)) });
+  t(POLITIQUES_DU_COEUR[coeur].echelle === 'dr' ? 'difficulty.cranDR' : 'difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(modificateurDeDifficulte(d, coeur)) });

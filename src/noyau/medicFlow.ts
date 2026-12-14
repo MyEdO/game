@@ -132,7 +132,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   }
   const sl = drDuSoin(ps);
-  const { total: cum, echoue } = extendedTestStep(sg.cumDR, { success: ps.success, sl }, sg.drCible, getTestPolicy(get().catalogue).coeur); // Test étendu mutualisé (LDB 12)
+  const { total: cum, echoue } = extendedTestStep(sg.cumDR, { success: ps.success, sl }, sg.drCible, getTestPolicy(get().catalogue)); // Test étendu mutualisé (LDB 12)
   set({ pendingSurgery: null, medic: { ...m, surgery: { ...sg, cumDR: cum, last: { roll: garanti(ps.roll, ps.healerId, 'jet de la passe'), sl } } } });
   const patient = patientDe(get(), m.patientId);
   if (!patient) return fermerLOperation(get, set);

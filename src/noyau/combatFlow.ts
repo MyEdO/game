@@ -428,7 +428,6 @@ import {
   estJete,
   verdictNaturel,
   reverseRoll,
-  seuilsDesPaliers,
   type VainqueurOppose,
   type TestResult,
   type CibleMesuree,
@@ -9137,7 +9136,7 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
   const netSL = defenderSL + bt.defSL - bt.attackerSL;
   const a: Applique = [];
   let brisee = false;
-  if (netSL >= seuilsDesPaliers(coeurDeLaPartie(catalogue)).stupefiant) {
+  if (netSL >= getTestPolicy(catalogue).paliers.stupefiant) {
     const reste = desDeBrisDeLame(attacker, drop, catalogue).filter((d) => !des.has(d.cle));
     if (reste.length) {
       ouvrirDeDeCasse(set, attacker, reste[0], { des: [...des], reprise: { mode: 'piegeALame', defenderId: defender.id, bt, defenderSL } }, catalogue);

@@ -2236,7 +2236,7 @@ function runRestart(get: Get, set: Set, eng: Combatant, restart: NonNullable<Ste
     const jet = { porteur: eng.id, teste: designeGaranti({ skill, characteristic }, label) };
     if (step.drCible != null) {
       let etape = { total: 0, done: step.drCible <= 0, echoue: false };
-      for (let i = 0; !etape.done && !etape.echoue && i < 20; i++) etape = extendedTestStep(etape.total, rollTest(jet, value, difficulty, rng), step.drCible, getTestPolicy(get().catalogue).coeur);
+      for (let i = 0; !etape.done && !etape.echoue && i < 20; i++) etape = extendedTestStep(etape.total, rollTest(jet, value, difficulty, rng), step.drCible, getTestPolicy(get().catalogue));
       tell(get, set, [ligneDeTexte(t('sv.engineStep', { name: nomDe(eng), label, diff: libelleDeDifficulte(difficulty, coeurDeLaPartie(get().catalogue)), need: step.drCible, issue: etape.done ? t('sv.engineCleared') : t('sv.engineStruggling') }))]);
     } else {
       let t = rollTest(jet, value, difficulty, rng);
@@ -3576,7 +3576,7 @@ export const TABLES = {
       if (!vessel || !inf) return;
       const rng = battleRng();
       const need = garanti(step.extendedDrTarget, step.id, 'total DR de l\'extermination');
-      const { total, done, echoue, sl } = extendedTestStep(inf.progres, step.result, need, getTestPolicy(get().catalogue).coeur);
+      const { total, done, echoue, sl } = extendedTestStep(inf.progres, step.result, need, getTestPolicy(get().catalogue));
       const progres = echoue ? 0 : total; // CRB 076 l.113
       const heures = rollDice(1, 10, rng);
       const { infestation: _exterminee, ...sansInfestation } = vessel;
@@ -3604,7 +3604,7 @@ export const TABLES = {
       const peril = plan?.vehicle && perilDeLEtat(plan.vehicle, EMPETRE_NAVIRE, get().catalogue);
       if (!step.result || !peril) return;
       const need = garanti(step.extendedDrTarget, step.id, 'total DR du dégagement');
-      const { total: progress, done, echoue } = extendedTestStep(plan.sea?.degagement ?? 0, step.result, need, getTestPolicy(get().catalogue).coeur);
+      const { total: progress, done, echoue } = extendedTestStep(plan.sea?.degagement ?? 0, step.result, need, getTestPolicy(get().catalogue));
       let j: EntreeDuJournal[];
       if (done) {
         patchSea(get, set, { degagement: undefined });

@@ -6,6 +6,8 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
  * `icon` et `maison` sont des clés d'ENVELOPPE, posées par la fabrique.
  */
 import { z } from 'zod';
+import type { Coeur } from '../../../engine/modeleDeProgression';
+import { POLITIQUES_DU_COEUR } from '../../../engine/politiqueDuCoeur';
 import { difficultySchema, formulaSchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
@@ -141,9 +143,10 @@ const doc = document(
     exiges: ['desc', 'source'],
     variantes: 'completes',
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
-      const e = v as { variants?: readonly { when?: { coeur?: string }; passive?: readonly { op: string; unite?: string }[] | null }[] };
+      const e = v as { variants?: readonly { when?: { coeur?: Coeur }; passive?: readonly { op: string; unite?: string }[] | null }[] };
       (e.variants ?? []).forEach((variante, i) => {
-        if (variante.when?.coeur !== '5e') return;
+        const coeur = variante.when?.coeur;
+        if (!coeur || POLITIQUES_DU_COEUR[coeur].echelle !== 'dr') return;
         (variante.passive ?? []).forEach((op, j) => {
           if (op.op === 'testMod' && !op.unite) ctx.addIssue({ code: 'custom', path: ['variants', i, 'passive', j, 'unite'], message: 'Un modificateur de Test d’une variante du cœur 5e se compte en DR ou en Désavantage (CRB 042 l.13) : « unite » manque.' });
         });

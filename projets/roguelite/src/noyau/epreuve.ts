@@ -7,7 +7,8 @@ import {
   EVT,
   type TestJete,
   libelleDeDifficulte,
-  getTestPolicy,
+  catalogueDu,
+  coeurDeLaPartie,
   peutTenter,
   TIME_COST,
   type Combatant,
@@ -85,7 +86,7 @@ export function partiesDuTest(flux: FluxDEpreuve): { competence: string; voies: 
   const { difficulty } = flux.test;
   return {
     competence: testSkillLabel(flux.test) ?? '', voies: voiesDuTestDeScene(flux.test, []).map((v) => testSkillLabel(v) ?? ''),
-    difficulte: difficulty ? libelleDeDifficulte(difficulty, getTestPolicy().coeur) : '',
+    difficulte: difficulty ? libelleDeDifficulte(difficulty, coeurDeLaPartie(catalogueDu({}))) : '',
   };
 }
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
-import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { Combatant } from './types';
 import { RNG, makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
@@ -77,7 +77,7 @@ const catalogue = catalogueDeTest({
     ...navigation,
     longsVoyages: { ...navigation.longsVoyages, vivresDeCale: [{ id: FRAIS }, { id: BISCUITS }] },
   },
-  'reglesOptionnelles.json': [{
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     id: 'mer-vivres-frais-peremption-jours', type: 'reglesOptionnelles', label: 'Péremption des vivres',
     group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30, ref: 'MDG 14 l.238',
   }],

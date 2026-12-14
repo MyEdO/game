@@ -53,7 +53,7 @@ describe('issue d’un Test au 5e', () => {
   });
 
   it('la politique du cœur 5e ne lit aucune règle optionnelle du 4e', () => {
-    expect(p5()).toMatchObject({ coeur: '5e', autoSuccessMax: 5, autoFailMin: 96, targetMax: Number.POSITIVE_INFINITY });
+    expect(p5()).toMatchObject({ autoSuccessMax: 5, autoFailMin: 96, targetMax: Number.POSITIVE_INFINITY, etendu: { drMinimum: true, sousZero: 'echoue' } });
   });
 
   it('Markus : Discrétion 39, dé 41, Difficulté Moyenne (+2 DR) : réussite +1 (CRB 024 l.120)', () => {
@@ -89,7 +89,7 @@ describe('issue d’un Test au 5e', () => {
   });
 
   it('les paliers du Tableau des Résultats (CRB 024 l.97-108)', () => {
-    expect([0, 1, -2, 3, -4, 5].map((sl) => slTier(sl, '5e'))).toEqual(['minime', 'normal', 'normal', 'impressionnant', 'impressionnant', 'stupefiant']);
+    expect([0, 1, -2, 3, -4, 5].map((sl) => slTier(sl, p5().paliers))).toEqual(['minime', 'normal', 'normal', 'impressionnant', 'impressionnant', 'stupefiant']);
   });
 });
 
@@ -130,12 +130,12 @@ describe('Test opposé au 5e', () => {
 
 describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
   it('une réussite apporte au moins +1, un échec retire au moins 1', () => {
-    expect(extendedTestStep(2, { success: true, sl: 0 }, 5, '5e')).toMatchObject({ sl: 1, total: 3, echoue: false });
-    expect(extendedTestStep(2, { success: false, sl: 0 }, 5, '5e')).toMatchObject({ sl: -1, total: 1, echoue: false });
+    expect(extendedTestStep(2, { success: true, sl: 0 }, 5, p5())).toMatchObject({ sl: 1, total: 3, echoue: false });
+    expect(extendedTestStep(2, { success: false, sl: 0 }, 5, p5())).toMatchObject({ sl: -1, total: 1, echoue: false });
   });
 
   it('un cumul qui passe sous 0 fait échouer le Test', () => {
-    expect(extendedTestStep(1, { success: false, sl: -2 }, 5, '5e')).toEqual({ total: -1, done: false, repart: false, echoue: true, sl: -2 });
+    expect(extendedTestStep(1, { success: false, sl: -2 }, 5, p5())).toEqual({ total: -1, done: false, repart: false, echoue: true, sl: -2 });
   });
 
   it('un Test étendu de scène qui échoue se ferme', () => {
