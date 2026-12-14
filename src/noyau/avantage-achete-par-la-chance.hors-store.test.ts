@@ -9,7 +9,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './ba
 import { depense, remplacerLesEntrees, reserve } from '../data/catalogueAvec.testkit';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { runFlow } from './combatEffects';
+import { applyEffects, runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -23,6 +23,19 @@ import { setEngaged } from '../engine/engagement';
 import { poserLElan } from '../engine/elan';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
+import { RULE_REF } from '../engine/ruleRefs';
+import { zonesDeLEcran } from '../hote/ecran';
+import { projeter } from '../hote/projection';
+import { fenetreADessiner } from '../hote/gestes';
+import { t } from '../i18n';
+import type { Jeu } from './index';
+
+/** Les puces de la Chance que l'écran de jet de la fenêtre de `etat` montre, chacune par la valeur qu'elle affiche. */
+const pucesDeLaChance = (etat: Jeu): unknown[] =>
+  zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps']
+    .flatMap((e) => (e.type === 'jet' ? e.modificateurs ?? [] : []))
+    .filter((m) => m.id.endsWith(`/${RULE_REF.chance.category}/${RULE_REF.chance.id}`))
+    .map((m) => m.valeur);
 
 /** La Chance de la fixture : la relance aux deux cœurs, l'Advantage au seul cœur 5e. */
 const CHANCE = reserve('chance', [depense('relancer', '4e', { surEchecSeulement: true })],
@@ -67,6 +80,33 @@ describe('l’Advantage acheté par la Chance sur un Test (CRB 025 l.9)', () => 
     imposerLesD100(72);
     b.getState().jetLancer('test');
     expect([b.getState().pendingTest?.roll, b.getState().pendingTest?.success]).toEqual([27, true]);
+  });
+
+  it('au résultat, l’écran du Test montre la Chance en source d’Avantage ; sans achat, aucune', () => {
+    const sans = banc('5e').banc;
+    ouvrir(sans);
+    imposerLesD100(72);
+    sans.getState().jetLancer('test');
+    expect(pucesDeLaChance(sans.getState()), 'témoin : sans achat').toEqual([]);
+    const { banc: b } = banc('5e');
+    ouvrir(b);
+    b.getState().jetGagnerUnAvantage('test');
+    imposerLesD100(72);
+    b.getState().jetLancer('test');
+    expect(pucesDeLaChance(b.getState())).toEqual([t('ecran.jet.avantage')]);
+  });
+
+  it('au résultat, l’écran du Test d’Exposition à la Corruption montre la Chance ; sans achat, aucune', () => {
+    const puces = (achete: boolean): unknown[] => {
+      const { banc: b } = banc('5e');
+      applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'H' }]);
+      expect(b.getState().pendingCorruption?.heroId, 'prémisse : l’Exposition de H').toBe('H');
+      if (achete) b.getState().jetGagnerUnAvantage('corruption');
+      b.getState().jetLancer('corruption');
+      return pucesDeLaChance(b.getState());
+    };
+    expect(puces(false), 'témoin : sans achat').toEqual([]);
+    expect(puces(true)).toEqual([t('ecran.jet.avantage')]);
   });
 
   it('un second achat sur le même Test est refusé, sans dépense', () => {
@@ -134,8 +174,13 @@ describe('l’Advantage acheté sur une attaque (CRB 025 l.9 ; CRB 024 l.54 ; CR
     b.getState().jetLancer('attaque');
     const r = b.getState().pendingAttack!.result!;
     expect(r.defenderDetail, 'prémisse : E se défend dans le jet de H').toBeDefined();
-    return { attaquant: r.attackerDetail!, des: [r.attackerRoll, r.defenderRoll], fortune: vif(H).fortune };
+    return { attaquant: r.attackerDetail!, des: [r.attackerRoll, r.defenderRoll], fortune: vif(H).fortune, puces: pucesDeLaChance(b.getState()) };
   }
+
+  it('au résultat, l’écran de l’attaque montre la Chance en source d’Avantage ; sans achat, aucune', () => {
+    expect(attaque(0, false).puces, 'témoin : sans achat').toEqual([]);
+    expect(attaque(0, true).puces).toEqual([t('ecran.jet.avantage')]);
+  });
 
   it('l’Advantage joue sur le jet de l’attaquant, jamais sur la défense de l’adversaire', () => {
     expect(attaque(0, false).des, 'témoin : sans achat, aucun dé inversé').toEqual([72, 50]);

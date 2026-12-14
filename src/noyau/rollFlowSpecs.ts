@@ -1533,7 +1533,7 @@ export const FLOWS = paresseux({
         return { result: { roll: f.roll, target: value, sl: f.sl, damage: degatsDEnfoncement(actor, arme, f.sl, p.doorBE) } };
       }
       const t = rollTest(jet, value, 'intermediaire', battleRng());
-      return { result: { roll: t.roll, target: t.target, sl: t.sl, damage: degatsDEnfoncement(actor, arme, t.sl, p.doorBE) } };
+      return { result: { ...cibleMesuree(t), roll: t.roll, sl: t.sl, damage: degatsDEnfoncement(actor, arme, t.sl, p.doorBE) } };
     },
     outcome: (r) => cleanRollOutcome(r.result), // d100 propre réussi (LDB 12 l.25-28)
     caps: { forcer: true },
@@ -1886,7 +1886,7 @@ export const FLOWS = paresseux({
         const f = forcedTR(jet, die, cibleDe(p), issue.sl);
         return { ...issue, roll: f.roll, sl: f.sl, forcee: true };
       }
-      return issueDuDeDuTest(_s, p, actor, jeterLeTest(jet, cibleDe(p), battleRng()));
+      return deDuTest.write(_s, p, actor, _get, jeterLeTest(jet, cibleDe(p), battleRng()));
     },
     outcome: (p) => rollOutcome(p), // d100 propre réussi (LDB 12 l.11)
     bonus: {
