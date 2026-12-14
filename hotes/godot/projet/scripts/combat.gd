@@ -40,7 +40,7 @@ extends Node
 ## : chaque `Liaison` y écrit un champ de l'élément dans une propriété du contrôle qui la porte (le ton en variation du
 ## thème, `art/theme.tres`), chaque `Geste` joue l'intention que l'élément porte par le signal `geste` de la zone (un
 ## bouton à bascule garde l'état que la vue lui donne ; le routeur envoie `{ fiche }` à `fiche`, `{ creation }` à
-## `creation`, `{ roster }` à `roster`, `{ lancer }` à `lancer`, `{ quitter }` à `quitter`, d'où il revient à l'accueil,
+## `creation`, `{ roster }` à `roster`, `{ lancer }` à `lancer`, `{ coeur }` à `coeur`, `{ quitter }` à `quitter`, d'où il revient à l'accueil,
 ## `{ sauvegardes }` au panneau des sauvegardes (`sauvegardes`), `{ reglages }` au panneau des réglages (`reglages`,
 ## `projet/scripts/reglages.gd`), `{ sauvegarder }` à `sauvegarder`, `{ charger }` à `charger`, la partie ouverte
 ## quittée d'abord et le combat rechargé, `{ salon }` au panneau du salon (`salon`, `projet/scripts/salon.gd`),
@@ -196,7 +196,8 @@ func _indexer_les_modeles() -> bool:
 
 
 ## L'intention d'un geste : la fiche que l'écran montre va à `fiche`, un geste de la création d'un héros à `creation`,
-## un geste sur le roster de l'hôte à `roster` (`_jouer_le_roster`), la campagne à lancer à `lancer`, la partie à
+## un geste sur le roster de l'hôte à `roster` (`_jouer_le_roster`), la campagne à lancer à `lancer`, le cœur de
+## règles sous lequel rouvrir la partie neuve à `coeur`, la partie à
 ## quitter à `quitter` (`_quitter`), le panneau des sauvegardes à ouvrir à `sauvegardes` ou à fermer
 ## (`_fermer_les_sauvegardes`), l'emplacement où écrire à `sauvegarder`, celui à charger à `_charger`, le panneau des
 ## réglages à ouvrir à `PanneauDesReglages.ouvrir`, le panneau du salon à ouvrir à `PanneauDuSalon.ouvrir`, le renvoi d'un terme
@@ -232,7 +233,7 @@ func _jouer(jeu: Dictionary) -> void:
 	if jeu.has("roster"):
 		_jouer_le_roster(jeu)
 		return
-	_suivre(_pont.appeler("fiche" if jeu.has("fiche") else "creation" if jeu.has("creation") else "lancer" if jeu.has("lancer") else "jouer", jeu))
+	_suivre(_pont.appeler("fiche" if jeu.has("fiche") else "creation" if jeu.has("creation") else "lancer" if jeu.has("lancer") else "coeur" if jeu.has("coeur") else "jouer", jeu))
 
 
 ## Un geste sur le roster de l'hôte (`roster`), sa suite suivie : le fichier qu'elle porte (`fichier`) est remis au
