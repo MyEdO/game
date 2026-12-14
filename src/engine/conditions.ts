@@ -643,8 +643,8 @@ type PorteeDuRetrait = 'natifs' | 'verrouCompris' | 'parSaSource';
 
 function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuRetrait, a: Applique, cat: Catalogue): void {
   const existing = inscriptible(c).conditions.find((x) => x.id === name);
-  if (!existing) return;
   const libres = Math.min(value, pionsRetirables(c, name, portee === 'parSaSource', cat));
+  if (!existing) return;
   const n = portee === 'verrouCompris' ? Math.min(value, natifs(existing)) : libres;
   if (n <= 0) return;
   if (portee !== 'parSaSource') retirerPionsLies(c, existing, n, cat, undefined, n > libres);
