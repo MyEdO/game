@@ -1421,15 +1421,23 @@ export function issueDuJetDIncantation(sort: SpellLike, res: CastResult, cat: Ca
 }
 
 /** L'entrée du journal d'un Round de Focalisation de `sort` par `lanceur`, son issue dérivée du résultat `res` : une
- *  réussite, forcée ou non, à son DR ; sinon un échec. LDB 46 l.128-132 */
-export function entreeDeFocalisation(lanceur: Combatant, sort: SortNomme, res: FocusResult): Extract<EntreeDuJournal, { sorte: 'focalisation' }> {
-  const issue: IssueDeLaFocalisation = res.success ? { id: 'reussie', dr: res.dr } : { id: 'echec' };
+ *  réussite, forcée ou non, à son DR, et son critique (`critiqueDeFocalisation`) ; sinon un échec. LDB 46 l.128-132, l.136 */
+export function entreeDeFocalisation(lanceur: Combatant, sort: SortNomme, res: FocusResult, cat: Catalogue = catalogueDuProcessus()): Extract<EntreeDuJournal, { sorte: 'focalisation' }> {
+  const issue: IssueDeLaFocalisation = res.success
+    ? { id: 'reussie', dr: res.dr, ...(res.isCritical ? { critique: critiqueDeFocalisation(cat) } : {}) }
+    : { id: 'echec' };
   return { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: sort.id }, issue };
 }
 
-/** DR accumulé après une Focalisation Critique. LDB 46 l.136 ; VDM 02 l.145 (option `magie-vdm-incantation`) */
+/** Ce qu'une Focalisation critique donne : le Sort lançable au prochain Round, ou un bonus de DR. LDB 46 l.136 ;
+ *  VDM 02 l.145 (option `magie-vdm-incantation`) */
+export function critiqueDeFocalisation(cat: Catalogue = catalogueDuProcessus()): 'lancable' | 'bonus' {
+  return regle('magie-vdm-incantation', cat) === true ? 'bonus' : 'lancable';
+}
+
+/** DR accumulé après une Focalisation Critique (`critiqueDeFocalisation`). LDB 46 l.136 ; VDM 02 l.145 */
 export function focusCriticalDR(caster: Combatant, dr: number, ni: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return regle('magie-vdm-incantation', cat) === true
+  return critiqueDeFocalisation(cat) === 'bonus'
     ? dr + bonus(effectiveChar(caster, 'force-mentale', cat))
     : Math.max(dr, ni);
 }

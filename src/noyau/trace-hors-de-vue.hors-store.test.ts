@@ -150,7 +150,7 @@ describe('porteur — le rechargement nomme son porteur par `nomDe`', () => {
     if (!c.weapons.some((w) => w.uid === arme.uid)) c.weapons.push(arme);
     ouvrirLaRecharge(s.banc.getState, s.banc.setState, c, arme);
     draineCascade(s.banc.getState);
-    const recharge = (s.banc.getState() as unknown as Jeu).battle!.log.filter((x) => x.entree.sorte === 'recharge').pop();
+    const recharge = (s.banc.getState() as unknown as Jeu).battle!.log.filter((x) => x.entree.sorte === 'etendu').pop();
     return { ligne: texteOuNomDe(garanti(recharge, c.id, 'entrée de recharge').entree), nom: c.label };
   }
 

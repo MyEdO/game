@@ -16,7 +16,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { openSequenceRound, setSequenceChargeUtile } from './sequenceCore';
-import { heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeTest.testkit';
+import { donnerUnTourNeuf, heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeTest.testkit';
 import { designeGaranti } from './ligneDeJet';
 import { testScene } from '../scenes/test-fixture';
 import { setRule } from '../engine/policy';
@@ -133,7 +133,7 @@ describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps 
     E.engagedWith = [H.id];
     poserLElan(H, avant[0]);
     poserLElan(E, avant[1]);
-    banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false } });
+    donnerUnTourNeuf(banc, H.id);
     jouerLAuContact(banc, E.id, issue);
     const lu = (id: string) => elanDe(banc.getState().battle!.combatants.find((c) => c.id === id)!);
     return [lu(H.id), lu(E.id)];
@@ -158,7 +158,7 @@ describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps 
       H.weapons = [{ ...MELEE, reach: 'Longue' }];
       H.engagedWith = [E.id];
       E.engagedWith = [H.id];
-      banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false } });
+      donnerUnTourNeuf(banc, H.id);
       campGain(banc.getState, H, 2, 'contenu');
       jouerLAuContact(banc, E.id, 'echec');
       reconcileAdvantageToPool(banc.getState, banc.getState().battle!.combatants.find((c) => c.id === H.id)!);

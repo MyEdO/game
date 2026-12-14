@@ -86,7 +86,8 @@ import { forageYield } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { payFromGroup, totalDesBourses } from './bourseFlow';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -223,18 +224,18 @@ const SKILL_CALME = (cat: Catalogue): string => refLabel('skills', { id: 'calme'
 /** LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 */
 interface PasDeNuit { debut: number; fin: number; minuit: boolean }
 
-/** CRB 038 l.13. En 5e, résoudre la journée avant les heures qui restent jusqu’à l’aube. */
+/** CRB 038 l.13. Récupération en fin de jour : résoudre la journée avant les heures qui restent jusqu’à l’aube. */
 function pasDeNuit(s: ReturnType<Get>): PasDeNuit {
   const { gameTime: debut, catalogue } = s;
   const aube = aubeApresNuits(debut, 1, catalogue);
   const borne = (dayIndex(debut) + 1) * MINUTES_PER_DAY;
-  const minuit = coeurDeLaPartie(catalogue) === '5e' && borne < aube;
+  const minuit = momentDeLaRecuperation(catalogue) === 'finDuJour' && borne < aube;
   return { debut, fin: minuit ? borne : aube, minuit };
 }
 
 /** L'aube du groupe reste indépendante de la clôture du jour, même pour une nuit commencée après minuit. */
 function reveillerLeGroupe(get: Get): void {
-  if (coeurDeLaPartie(get().catalogue) !== '5e') return;
+  if (momentDeLaRecuperation(get().catalogue) !== 'finDuJour') return;
   const lignes = fireClockTriggers(get, 'onWake', { rng: battleRng() }, get().party);
   if (lignes.length) get().ecrireAuJournal(lignes.map(({ entree }) => entree));
 }
@@ -293,7 +294,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
   const confierLeRepos = (rang: number, attente: RepriseDuRepos['phase']): void =>
     confierLaSuite(set, [{ verbe: 'reprendreLeRepos', reprise: { ...reprise, rang, bilan: entries, phase: attente } }]);
 
-  const quotidien = coeurDeLaPartie(get().catalogue) === '5e';
+  const quotidien = momentDeLaRecuperation(get().catalogue) === 'finDuJour';
   for (let rang = reprise.rang; rang < n;) {
     if (phase.genre === 'aube') {
       const pas = pasDeNuit(get());
@@ -574,7 +575,7 @@ export function deferredUpkeepSteps(
   const steps: BuiltCascadeStep[] = [];
   // Une bande se place au premier porteur rencontré. Reporter les récupérations après toutes les
   // plaies du même jour, y compris si le premier blessé du groupe n’a aucune plaie (CRB 038 l.13+31).
-  const tests = coeurDeLaPartie(cat) === '5e' ? [...deferred].sort((a, b) =>
+  const tests = momentDeLaRecuperation(cat) === 'finDuJour' ? [...deferred].sort((a, b) =>
     a.day - b.day || Number(a.kind === 'recuperation') - Number(b.kind === 'recuperation')) : deferred;
   for (const t of tests) {
     const h = porteurParId(s, t.heroId);
@@ -1137,7 +1138,7 @@ export function openRestNight(
     protegerAuCoucher(get, p);
     const { party, catalogue } = get();
     // Les repas de chaque nuit ont été payés à l'ouverture (partsDuRepos). Le premier est déjà servi.
-    if (nightsLeft < p.days && coeurDeLaPartie(catalogue) === '5e') {
+    if (nightsLeft < p.days && momentDeLaRecuperation(catalogue) === 'finDuJour') {
       const repas = party.flatMap((h) => (!h.dead && p.perHero[h.id] ? servirLaPitance(h, p.perHero[h.id].food) : []));
       if (repas.length) get().ecrireAuJournal(repas);
     }

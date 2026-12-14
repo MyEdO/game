@@ -6,6 +6,7 @@ export { CADRES, PLACES, fenetreDuBas, issueAuxPlaces, rondDeFin } from '../../.
 export { annoterLePlan, dessinerLesElements, ROSE } from '../../../../kit/elements';
 export * from '../../../../kit/figures';
 export { monterLeGabarit } from '../../../../kit/gabarits';
+export * from '../../../../kit/jet';
 export * from '../../../../kit/kit';
 export * from '../../../../kit/listes';
 export * from '../../../../kit/marques';

@@ -562,10 +562,10 @@ export function pasDePeur(
   indice: number,
   sansPeur = false,
   cat: Catalogue = catalogueDuProcessus(),
-): { calmeDR: number; surmontee: boolean } {
-  if (sansPeur && r.success) return { calmeDR: Math.max(prevDR, indice), surmontee: true };
+): { calmeDR: number; surmontee: boolean; echoue: boolean } {
+  if (sansPeur && r.success) return { calmeDR: Math.max(prevDR, indice), surmontee: true, echoue: false };
   const step = extendedTestStep(prevDR, r, indice, getTestPolicy(cat));
-  return { calmeDR: step.echoue ? 0 : step.total, surmontee: step.done };
+  return { calmeDR: step.echoue ? 0 : step.total, surmontee: step.done, echoue: step.echoue };
 }
 
 /** Libellé du Talent qui porte `fearImmune` (Sans Peur). LDB 10 l.1051 ; fiche `user-doctrine-ids-stables-labels-affichage` */

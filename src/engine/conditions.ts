@@ -83,7 +83,7 @@ import {
 } from './structures';
 import { featureLevel } from './combatFeatures/dispatch';
  // cycle runtime (magic→combat→conditions) : appelé à la lecture de la Mort subite, jamais à l'init
-import { aaDeathByCriticalCount } from './critical';
+import { aaDeathByCriticalCount, REGIMES_DE_CRITIQUE } from './critical';
  // cycle runtime (critical→combat→conditions) : appelé seulement dans inDeathCondition, jamais à l'init
 
 /** Les ids STABLES des États que le moteur nomme, typés par l'espace `etats.json` de `IdsParEspace` : un id hors
@@ -1683,9 +1683,9 @@ export const causeDeLaMortLente = (c: Combatant): Extract<CauseDuDeces, { genre:
 /** LDB 18 l.15 ; LDB 16 l.105 ; AA 07 l.5 ; AA 10 l.114 ; MDG 13 l.656. */
 export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   if (isInanimate(c) || c.wounds.current > 0) return;
-  const { coeur, regime } = regimeDesBlessures(cat);
+  const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
   // CRB 038 l.9 et l.96-98 ; CRB 042 l.53-55.
-  if (coeur === 'crb') {
+  if (REGIMES_DE_CRITIQUE[tablesDuCoeur].aZero === 'critiquesSeules') {
     if (regime === 'crb') {
       resoudreHemorragieImmediate(c, a, cat);
       if (!c.dead && c.wounds.current <= 0 && usesSuddenDeath(c, cat)) appliquerMortSubite(c, auteur, a, cat);
@@ -1759,8 +1759,8 @@ export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogu
 /** Upkeep de mort en fin de Round, émis dans `a` : LDB 18 l.15 ; MDG 13 l.656, l.674. */
 export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.dead || c.outOfRencontre || isInanimate(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
-  const { coeur, regime } = regimeDesBlessures(cat);
-  if (coeur === 'crb') {
+  const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
+  if (REGIMES_DE_CRITIQUE[tablesDuCoeur].aZero === 'critiquesSeules') {
     // CRB 038 l.9 et l.92
     if (regime === 'crb' && c.roundsAvantMortParCritiques != null && c.roundsAvantMortParCritiques > 0) c.roundsAvantMortParCritiques--;
     return;

@@ -69,7 +69,7 @@ function auTour(cat: Catalogue, premier: Combatant, second: Combatant): Banc {
 }
 
 const enJeu = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-const recharges = (banc: Banc): EntreeDuJournal[] => banc.getState().battle!.log.map((e) => e.entree).filter((e) => e.sorte === 'recharge');
+const recharges = (banc: Banc): EntreeDuJournal[] => banc.getState().battle!.log.map((e) => e.entree).filter((e) => e.sorte === 'etendu');
 const tourSuivant = (banc: Banc) => banc.setState({ battle: { ...banc.getState().battle!, acted: false } });
 
 describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Test (CRB 086 l.296)', () => {
@@ -87,8 +87,8 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     expect(weaponLoaded(enJeu(banc, 'h'), enJeu(banc, 'h').weapons[0])).toBe(true);
     expect(banc.getState().battle!.log.some((e) => e.entree.sorte === 'jet')).toBe(false);
     expect(recharges(banc)).toEqual([
-      { sorte: 'recharge', porteur: 'h', arme: 'Arbalète', cumul: 1, indice: 2, unite: 'actions' },
-      { sorte: 'recharge', porteur: 'h', arme: 'Arbalète', cumul: 2, indice: 2, unite: 'actions' },
+      { sorte: 'etendu', test: 'rechargeEnActions', porteur: 'h', objet: 'Arbalète', cumul: 1, cible: 2 },
+      { sorte: 'etendu', test: 'rechargeEnActions', porteur: 'h', objet: 'Arbalète', cumul: 2, cible: 2 },
     ]);
     expect(recharges(banc).map(redigerLEntree)).toEqual(['h recharge Arbalète (1/2 Actions).', 'h a rechargé Arbalète.']);
   });
@@ -98,7 +98,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     const banc = auTour(CAT_5E, H, tireur('e', 'ennemi', [EPEE]));
     banc.getState().rechargerLArme();
     expect(weaponLoaded(enJeu(banc, 'h'), enJeu(banc, 'h').weapons[0])).toBe(true);
-    expect(recharges(banc)).toEqual([{ sorte: 'recharge', porteur: 'h', arme: 'Arbalète', cumul: 1, indice: 1, unite: 'actions' }]);
+    expect(recharges(banc)).toEqual([{ sorte: 'etendu', test: 'rechargeEnActions', porteur: 'h', objet: 'Arbalète', cumul: 1, cible: 1 }]);
   });
 
   it('Recharge 1 et Rapid Reload : toujours prête, deux tirs sur deux tours sans recharger ; sans le talent, déchargée', () => {
@@ -132,7 +132,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     const banc5 = auTour(CAT_5E, tireur('h', 'heros', [repetition()]), tireur('e', 'ennemi', [EPEE]));
     expect(rechargeDuTour(enJeu(banc5, 'h'), banc5.getState().battle!, undefined, CAT_5E)?.arme.uid).toBe('w-arb');
     banc5.getState().rechargerLArme();
-    expect(recharges(banc5)).toEqual([{ sorte: 'recharge', porteur: 'h', arme: 'Arbalète', cumul: 1, indice: 3, unite: 'actions' }]);
+    expect(recharges(banc5)).toEqual([{ sorte: 'etendu', test: 'rechargeEnActions', porteur: 'h', objet: 'Arbalète', cumul: 1, cible: 3 }]);
     const banc4 = auTour(CAT_4E, tireur('h', 'heros', [repetition()]), tireur('e', 'ennemi', [EPEE]));
     expect(rechargeDuTour(enJeu(banc4, 'h'), banc4.getState().battle!, undefined, CAT_4E)).toBeUndefined();
   });
@@ -180,10 +180,10 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     expect(seul.getState().battle!.acted).toBe(false);
     expect(seul.getState().battle!.crewActed?.ship).toEqual(['chef']);
     expect(enJeu(seul, 'ship').postes![0].reloadProgress).toBe(1);
-    expect(recharges(seul)).toMatchObject([{ cumul: 1, indice: 4, unite: 'actions' }]);
+    expect(recharges(seul)).toMatchObject([{ test: 'rechargeEnActions', cumul: 1, cible: 4 }]);
     const servie = recharger([marin('chef', { x: 5, y: 5 }), marin('aide', { x: 5, y: 6 })]);
     expect([...servie.getState().battle!.crewActed!.ship].sort()).toEqual(['aide', 'chef']);
-    expect(recharges(servie)).toMatchObject([{ cumul: 1, indice: 2, unite: 'actions' }]);
+    expect(recharges(servie)).toMatchObject([{ test: 'rechargeEnActions', cumul: 1, cible: 2 }]);
   });
 
   it('l’IA recharge par le même geste : sans étape ni jet, son Action payée', () => {
@@ -192,7 +192,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     expect(banc.getState().pendingCascade).toBeNull();
     expect(banc.getState().battle!.acted).toBe(true);
     expect(reloadProgressOf(enJeu(banc, 'e'), enJeu(banc, 'e').weapons[0])).toBe(1);
-    expect(banc.getState().battle!.log.filter((e) => e.actorId === 'e').map((e) => e.entree.sorte)).toEqual(['recharge']);
+    expect(banc.getState().battle!.log.filter((e) => e.actorId === 'e').map((e) => e.entree.sorte)).toEqual(['etendu']);
   });
 
   it('l’option maison de l’aidant n’est offerte qu’au cœur 4e', () => {

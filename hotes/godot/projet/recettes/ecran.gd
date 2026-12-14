@@ -327,7 +327,8 @@ static func _cache_par_derniers(c: Node) -> bool:
 
 ## Chaque texte que l'élément `e` et ses éléments imbriqués disent (`DITS`, le nom d'une entité, la valeur d'une
 ## puce, le nom d'un point du plan, qu'un plan dit au survol quand le noyau le pose, `Plan.noms_lisibles`). Une valeur
-## de saisie ou de liste se dit par son libellé seul : son refus la désactive. Les traits d'un plan se dessinent sans rien dire.
+## de saisie ou de liste se dit par son libellé seul : son refus la désactive. Les traits d'un plan se dessinent sans rien dire,
+## un champ que Godot ne rend pas (`Noyau.CHAMPS_DU_KIT`) non plus.
 func _dits(e: Variant, valeur: bool = false) -> Array:
 	var dits := []
 	if e is Array:
@@ -338,7 +339,7 @@ func _dits(e: Variant, valeur: bool = false) -> Array:
 			var v: Variant = e[champ]
 			if v is String and (champ == "libelle" or not valeur and (DITS.has(champ) or champ == "nom" and (e.type == Noyau.TypeDElement.ENTITE or e.type == Noyau.TypeDElement.POINT) or champ == "valeur" and e.type == Noyau.TypeDElement.PUCE)):
 				dits.append(v)
-			elif v is Array:
+			elif v is Array and not Noyau.CHAMPS_DU_KIT.has(champ):
 				dits.append_array(_dits(v, e.type == Noyau.TypeDElement.LISTE or e.type == Noyau.TypeDeSaisie.SAISIE_CHOIX))
 	return dits
 

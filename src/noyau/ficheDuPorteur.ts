@@ -24,6 +24,7 @@ import {
   nomObserve,
 } from './visionDuGroupe';
 import type { NomDIndividu } from '../engine/psych/ciblage';
+import type { ChampDeReserve } from '../engine/faits';
 import { CHAR_KEYS, CHAR_LABELS, LOCALISATIONS_DE_COUP, locationLabel, type CharKey, type Combatant, type Destinee, type HitLocation } from '../engine/types';
 import { effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -31,7 +32,7 @@ import { isVehicle } from '../engine/coque';
 import { isEngin } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, testValue } from '../engine/skills';
-import { effectiveTalents, reservesPropres } from '../engine/talentEffects';
+import { effectiveTalents } from '../engine/talentEffects';
 import { isWearable, itemLabel, unitesDeLObjet } from '../engine/items';
 import { isHeld, isWeaponActive } from '../engine/weaponLoad';
 import { attackTestOf } from '../engine/combat';
@@ -112,12 +113,9 @@ export interface FicheDuPorteur {
   espece: Renvoyable | null;
   carriere: Renvoyable | null;
   blessures: [courant: number, max: number];
-  /** Ses Points de Destin, de Chance, de Résilience et de Détermination, `null` pour un porteur qui n'en a pas (une
-   *  créature ; la Résilience et la Détermination d'un héros 5e, `reservesPropres`). */
-  destin: number | null;
-  chance: number | null;
-  resilience: number | null;
-  determination: number | null;
+  /** Ses réserves de Points, par le champ qu'elles écrivent, et le modèle qui les lit ; absente, une réserve qu'il n'a
+   *  pas (une créature). LDB 17 ; CRB 116 l.35 */
+  reserves: Pick<Combatant, 'progression' | ChampDeReserve>;
   etats: { id: string; valeur: number }[];
   /** Sa bourse (`bourseOf`). */
   bourse: Money;
@@ -250,9 +248,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
   return {
     ...enTeteDuCombattant(c, nomDe(c), cat),
     espece: espece ? renvoyable('especes', espece.id, espece.label, cat) : null,
-    destin: c.fate ?? null,
-    chance: c.fortune ?? null,
-    ...reservesPropres(c),
+    reserves: { progression: c.progression, fate: c.fate, fortune: c.fortune, resilience: c.resilience, resolve: c.resolve, fortuneDeBase: c.fortuneDeBase },
     bourse: bourseOf(c),
     mouvement: effectiveMovement(c),
     caracteristiques: CHAR_KEYS.map((cle) => ({ cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat) })),

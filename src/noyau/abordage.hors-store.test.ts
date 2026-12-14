@@ -9,14 +9,22 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { BARGE, PLAT_BORD, bargeDuLivreDeTest, platBordDuLivreDeTest } from './navireDuLivreDeTest.testkit';
+import {
+  BARGE,
+  NAVIRE_A_PORTE,
+  PLAT_BORD,
+  bargeDuLivreDeTest,
+  navireAPorteDuLivreDeTest,
+  platBordDuLivreDeTest,
+  vehiculeDuLivreDeTest,
+} from './navireDuLivreDeTest.testkit';
 import { pontsDeLaFiche } from './pontsDeLaFiche';
 import { buildScene } from './mapSpec';
 import { sceneEnJeu } from './lisiere';
 import { pontsAuContact, provenanceDesNavires, type PoseDemandee } from './planDeNavire';
 import { deplacerLeNavire } from './monde/sceneInstance';
 import { aretesA } from './monde/wallIndex';
-import { climbTraverseFor, reachable, type Pt } from './monde/path';
+import { climbTraverseFor, reachable, tileKey, type Pt } from './monde/path';
 import { casesDeLArete, setStructureDown, structureIsDown, type Scene, type SceneEntity } from './monde/scene';
 import { planFranchissement } from './fallMove';
 import { capaciteDuPas, franchissementsDeLaScene } from './aretes';
@@ -47,7 +55,12 @@ const bargeComplexe = bargeDuLivreDeTest(COMPLEXE);
 /** Un décor de pont au couvert moyen. */
 const CAISSE = { ...decorBoiteDeTest(idDeFixture('prop', 'caisse-de-pont-du-livre-de-test')), cover: 'moyenne' as const };
 const CAT = catalogueAvec({
-  'vehicles.json': [bargeDuLivreDeTest(), bargeDuLivreDeTest(HAUTE, 1.95), { ...bargeComplexe, hull: { ...bargeComplexe.hull!, couvertPenalty: 'complexe' } }],
+  'vehicles.json': [
+    bargeDuLivreDeTest(),
+    bargeDuLivreDeTest(HAUTE, 1.95),
+    navireAPorteDuLivreDeTest(),
+    { ...bargeComplexe, hull: { ...bargeComplexe.hull!, couvertPenalty: 'complexe' } },
+  ],
   'props.json': [CAISSE],
   ...platBordDuLivreDeTest(),
 });
@@ -57,15 +70,19 @@ const PONT = 1;
 const barge = (id: string, ref: string, x: number, y: number, platBord: boolean): SceneEntity =>
   ({ id, kind: 'personnage', vehicule: { id: ref }, pos: { x, y }, facing: 'O', ...(platBord ? { upgrades: [{ id: PLAT_BORD }] } : {}) });
 
-/** Une rade de 16 × 12 cases d'eau, la barge `a` (ponts y 3-5) bord à bord avec la barge `b` du type `refDeB` (ponts
- *  y 6-8) : l'arête partagée est le côté nord des cases (5..9, 6) du pont principal. */
-const rade = (platBord: boolean, autres: SceneEntity[] = [], refDeB = BARGE): Scene => buildScene({
-  id: 'rade', label: 'Rade', size: [16, 12], terrain: 'eau', entities: [barge('a', BARGE, 6, 3, platBord), barge('b', refDeB, 6, 6, platBord), ...autres],
+/** Une rade de 16 × 12 cases d'eau, le navire `a` du type `refDeA` (ponts y 3-5) bord à bord avec le navire `b` du type
+ *  `refDeB` (ponts y 6-8) : l'arête partagée est le côté nord des cases (5..9, 6) de leurs ponts. */
+const rade = (platBord: boolean, autres: SceneEntity[] = [], refDeB = BARGE, refDeA = BARGE): Scene => buildScene({
+  id: 'rade', label: 'Rade', size: [16, 12], terrain: 'eau', entities: [barge('a', refDeA, 6, 3, platBord), barge('b', refDeB, 6, 6, platBord), ...autres],
 }, CAT);
 
 const surLePont = (x: number, y: number): Required<Pt> => ({ x, y, z: PONT });
+/** La case de `p`, sa couche comprise (0 quand la position la tait). */
+const caseDe = (p: Pt | undefined): Required<Pt> => ({ x: p!.x, y: p!.y, z: p!.z ?? 0 });
 
 const BAS: Required<Pt> = { x: 7, y: 5, z: PONT };
+/** La case du pont de `NAVIRE_A_PORTE` (couche 0, à 0 m) voisine de `HAUT`. */
+const BAS0: Required<Pt> = { x: 7, y: 5, z: 0 };
 const HAUT: Required<Pt> = { x: 7, y: 6, z: PONT };
 
 /** Les arêtes d'escalade de `scene` posée dont les deux cases sont aux ponts de deux navires différents. */
@@ -199,16 +216,16 @@ describe('au combat, sur les deux barges (#6523)', () => {
     banc.getState().ensemencerLeTirage(7);
   });
   /** La rade au combat (`rade`) et `autres` membres de la rencontre, le héros parti de la case `depart` du pont. */
-  const auCombat = ({ autres = [], depart = surLePont(7, 4), platBord = true, refDeB = BARGE }: { autres?: SceneEntity[]; depart?: Pt; platBord?: boolean; refDeB?: string } = {}) => {
+  const auCombat = ({ autres = [], depart = surLePont(7, 4), platBord = true, refDeB = BARGE, refDeA = BARGE }: { autres?: SceneEntity[]; depart?: Pt; platBord?: boolean; refDeB?: string; refDeA?: string } = {}) => {
     banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })] });
-    const auteur = rade(platBord, [{ id: 'depart', kind: 'heroStart', z: PONT, pos: { x: depart.x, y: depart.y } }, ...autres], refDeB);
+    const auteur = rade(platBord, [{ id: 'depart', kind: 'heroStart', z: depart.z ?? 0, pos: { x: depart.x, y: depart.y } }, ...autres], refDeB, refDeA);
     auteur.encounters = [{ id: 'enc', members: [{ entityId: { id: 'a' } }, { entityId: { id: 'b' } }, ...autres.map((e) => ({ entityId: { id: e.id } }))] }];
     banc.getState().lancerLaScene(auteur);
     banc.getState().lancerLeCombat('enc', undefined, { noSurprise: true });
     return (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   };
   /** Un pirate hostile de la rencontre, posé en `pos` du pont principal. */
-  const pirate = (pos: Pt): SceneEntity => ({ id: 'pirate', kind: 'personnage', z: PONT, pos: { x: pos.x, y: pos.y },
+  const pirate = (pos: Pt): SceneEntity => ({ id: 'pirate', kind: 'personnage', z: pos.z ?? 0, pos: { x: pos.x, y: pos.y },
     statblock: { type: 'statblock', label: 'Pirate', char: { M: 4, B: 12, 'capacite-de-combat': 40, force: 30, endurance: 30, agilite: 30, initiative: 30 } } });
   const bord = (p: Pt | undefined) => p && provenanceDesNavires(banc.getState().scene!, CAT).cases.get(`${p.x},${p.y},${p.z ?? 0}`);
 
@@ -265,6 +282,78 @@ describe('au combat, sur les deux barges (#6523)', () => {
       expect(bord(combattant('pirate').pos)).toBe(arrivee);
       expect(banc.getState().pendingCascade?.participants.some((e) => e.kind === 'declaration-de-chute' || e.kind === 'chute-volontaire') ?? false, 'aucune chute ouverte').toBe(false);
     });
+  });
+
+  describe('d’un pont bas de la couche 0 au pont haut de la couche 1 (#6633)', () => {
+    it.each([
+      { platBord: false, cout: 2 },
+      { platBord: true, cout: 3 },
+    ])('le héros monte puis redescend par `franchirLArete`, sans Test, $cout cases chaque fois (Plat-bord $platBord)', ({ platBord, cout }) => {
+      auCombat({ depart: BAS0, platBord, refDeA: NAVIRE_A_PORTE, refDeB: HAUTE });
+      const heros = () => banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+      placeCombatant(heros(), banc.getState().scene, BAS0, CAT);
+      for (const [de, vers] of [[BAS0, HAUT], [HAUT, BAS0]]) {
+        expect(caseDe(heros().pos)).toEqual(de);
+        donnerUnTourNeuf(banc, heros().id);
+        banc.getState().franchirLArete(vers);
+        expect(caseDe(heros().pos)).toEqual(vers);
+        expect(banc.getState().battle!.movementUsed).toBe(cout);
+        expect(banc.getState().battle!.acted, 'sans Test').toBe(false);
+        expect(banc.getState().pendingCascade ?? null, 'ni Test ni chute ouverts').toBeNull();
+      }
+    });
+
+    it('l’IA hostile monte à bord en escalade, sans ouvrir de chute', () => {
+      const combattant = auCombat({ autres: [pirate(BAS0)], depart: { x: 7, y: 7, z: PONT }, platBord: false, refDeA: NAVIRE_A_PORTE, refDeB: HAUTE });
+      expect(bord(combattant('pirate').pos)).toBe('a');
+      donnerUnTourNeuf(banc, 'pirate');
+      runEnemyAI(banc.getState, banc.setState, 'pirate');
+      banc.reprendreLesEnAttente();
+      expect(bord(combattant('pirate').pos)).toBe('b');
+      expect(banc.getState().pendingCascade?.participants.some((e) => e.kind === 'declaration-de-chute' || e.kind === 'chute-volontaire') ?? false, 'aucune chute ouverte').toBe(false);
+    });
+  });
+});
+
+describe('un pont bas de la couche 0 contre un pont haut de la couche 1, 1,95 m d’écart (#6633)', () => {
+  const scene = sceneEnJeu(rade(false, [], HAUTE, NAVIRE_A_PORTE), CAT);
+
+  it('le flanc entier porte l’escalade, à la couche du pont bas', () => {
+    expect([5, 6, 7, 8, 9].map((x) => !!aretesA(scene, x, 6, 'N', 0).some((w) => w.climb))).toEqual([true, true, true, true, true]);
+  });
+
+  it('monter et descendre sont l’escalade, jamais la chute : 2 cases dans les deux sens (LDB 15 l.53-55)', () => {
+    expect([capaciteDuPas(scene, BAS0, HAUT), capaciteDuPas(scene, HAUT, BAS0)]).toEqual(['escalade', 'escalade']);
+    expect(planFranchissement(scene, HAUT, BAS0, CAT)).toEqual({ kind: 'none', raison: 'escalade' });
+    const par = (de: Pt) => franchissementsDeLaScene(scene, CAT).find((f) => f.de.x === de.x && f.de.y === de.y && f.de.z === de.z && f.vers.y !== de.y);
+    expect([par(BAS0), par(HAUT)].map((f) => [caseDe(f?.arrivee), f?.mouvement])).toEqual([[HAUT, 2], [BAS0, 2]]);
+  });
+
+  it('un Grimpant passe d’un pas normal (LDB 85 l.160-162)', () => {
+    const traverse = climbTraverseFor([{ id: 'grimpant' }], CAT);
+    expect(reachable(scene, BAS0, 1, { blocked: new Set(), traverse }, CAT).get('7,6,1')).toBe(1);
+    expect(reachable(scene, HAUT, 1, { blocked: new Set(), traverse }, CAT).get(tileKey(BAS0.x, BAS0.y, BAS0.z))).toBe(1);
+    expect(reachable(scene, BAS0, 1, { blocked: new Set() }, CAT).has('7,6,1')).toBe(false);
+  });
+});
+
+describe('le pont bas sous un toit, contre la coque du navire haut percée d’une porte et d’une fenêtre (#6633)', () => {
+  const rangs = (rang: string) => ['+ + + + + +', rang, '+ + + + + +', rang, '+ + + + + +', rang, '+ + + + + +'].join('\n');
+  /** Le pont de 5 × 3 cases à 0 m, sous un toit qui le couvre entier à 2,5 m. */
+  const bas: ReturnType<typeof vehiculeDuLivreDeTest> = { ...vehiculeDuLivreDeTest('navire-couvert-du-livre-de-test'), ponts: [[rangs(' c c c c c '), rangs(' r r r r r ')], { c: 0, r: 2.5 }] };
+  /** Le pont de 5 × 3 cases à 1,95 m, sur une coque dont le bord nord, à la couche 0, est un mur, une porte, une fenêtre,
+   *  un mur, un mur. */
+  const haut: ReturnType<typeof vehiculeDuLivreDeTest> = {
+    ...vehiculeDuLivreDeTest('navire-a-coque-percee-du-livre-de-test'),
+    ponts: [[rangs('           ').replace('+ + + + + +', '+-+:+o+-+-+'), rangs(' p p p p p ')], { p: 1.95 }],
+  };
+  const cat = catalogueAvec({ 'vehicles.json': [bas, haut] });
+  const scene = sceneEnJeu(buildScene({
+    id: 'rade', label: 'Rade', size: [16, 12], terrain: 'eau', entities: [barge('a', bas.id, 6, 3, false), barge('b', haut.id, 6, 6, false)],
+  }, cat), cat);
+
+  it('seule la coque nue reçoit l’escalade, jamais sa porte ni sa fenêtre', () => {
+    expect([5, 6, 7, 8, 9].map((x) => !!aretesA(scene, x, 6, 'N', 0).some((w) => w.climb))).toEqual([true, false, false, true, true]);
   });
 });
 

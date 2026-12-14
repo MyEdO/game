@@ -17,13 +17,14 @@
  * N'importe JAMAIS `combat`/`ops` (`woundsCalc` peut le greffer).
  */
 import type { Combatant, Weapon, StructureData } from './types';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { resolveQualities, type QualityCarrier } from './qualities/dispatch';
 import { hasCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { inanimateCombatant } from './inanimate';
+import { CARACTERISTIQUE_D_OBJET, inanimateCombatant } from './inanimate';
 import { isVehicle } from './coque';
 import { chebyshev } from './grid';
 import { sizeGap, type SizeCategory } from './size';
@@ -70,6 +71,12 @@ export function isDoorEdgeStructure(s: StructureData): boolean {
  *  aux véhicules) → garder `isStructure`/`isVehicle` à ces sites-là. */
 export function isInanimate(c: Pick<Combatant, 'bodyShape' | 'inert'>): boolean {
   return isStructure(c) || isVehicle(c) || isObjet(c) || !!c.inert;
+}
+
+/** Ce porteur peut-il lancer un Test de ce sujet ? Un objet inanimé ne lance que le Test de sa Caractéristique
+ *  d'objet, sans Compétence. MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.327 */
+export function peutLancerLeTest(c: Pick<Combatant, 'bodyShape' | 'inert'>, sujet: SujetDuJet): boolean {
+  return !isInanimate(c) || (!sujet.skill && sujet.characteristic === CARACTERISTIQUE_D_OBJET);
 }
 
 function weaponHasCap(weapon: QualityCarrier | undefined, cap: 'siege' | 'ram', cat: Catalogue): boolean {

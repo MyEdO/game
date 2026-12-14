@@ -1,8 +1,10 @@
 /**
  * LES ÉLÉMENTS DE L'HÔTE (#4411) : les fabriques des maquettes de gabarit, aux formes de celles de l'hôte (`bouton`,
- * `choix`, `ligne`, `src/hote/elements.ts`), qu'une maquette n'importe qu'en type (`.claude/rules/maquettes.md`).
+ * `choix`, `ligne`, `puce`, `src/hote/elements.ts` ; `jet`, `src/hote/ecran.ts`), qu'une maquette n'importe qu'en type
+ * (`.claude/rules/maquettes.md`) ; les zones de la fenêtre de combat du kit, vides hors de celles qu'un état pose.
  */
-import type { Bouton, Choix, Jeu, Ligne, Ton } from '../../../../../../src/hote/elements.ts';
+import type { Bouton, Choix, Element, Entite, Jet, Jeu, Ligne, Portrait, Puce, Ton } from '../../../../../../src/hote/elements.ts';
+import type { monterLeGabarit } from '../../../../../kit/gabarits.ts';
 
 /** Un bouton qui joue `jeu`. */
 export const bouton = (id: string, libelle: string, jeu: Jeu, presse = false, refus: string | null = null): Bouton => ({
@@ -16,3 +18,26 @@ export const choix = (id: string, libelle: string, valeurs: Bouton[], type: Choi
 
 /** Une ligne. */
 export const ligne = (id: string, texte: string, ton: Ton = 'neutre', detail: string | null = null): Ligne => ({ type: 'ligne', id, ton, texte, detail, touche: null });
+
+/** Une puce : son libellé, sa valeur, ce qu'elle tait. */
+export const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null, ton: Ton = 'neutre'): Puce => ({ type: 'puce', id, ton, libelle, valeur, detail, jeu: null });
+
+/** Un jet dont seules les parties de `parties` sont dites. */
+export const jet = (id: string, parties: Partial<Omit<Jet, 'type' | 'id'>> & { libelle: string }): Jet => ({
+  type: 'jet', id, ton: 'neutre', qui: null, combattant: null, cible: null, resultat: null, dr: null, verdict: null, modificateurs: [], detail: null, ...parties,
+});
+
+/** Le portrait du combattant `combattant`. */
+export const portrait = (combattant: string): Portrait => ({ type: 'portrait', id: 'portrait', combattant });
+
+/** Une entité et ce qui la décrit. */
+export const entite = (id: string, nom: string, elements: Element[], ton: Ton = 'neutre'): Entite => ({ type: 'entite', id, ton, nom, elements });
+
+/** Les zones que la fenêtre de combat du kit lit (`GABARITS.fenetreDeCombat`). */
+export type ZonesDeLaFenetre = Parameters<typeof monterLeGabarit<'fenetreDeCombat'>>[1];
+
+/** Les zones de la fenêtre de combat : celles de `zones`, les autres vides. */
+export const zonesDeLaFenetre = (zones: Partial<ZonesDeLaFenetre>): ZonesDeLaFenetre => ({
+  'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [],
+  'combat.actif': [], 'combat.avis': [], 'combat.apercu': [], 'combat.offres': [], 'combat.rapides': [], ...zones,
+});

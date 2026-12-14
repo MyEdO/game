@@ -112,17 +112,17 @@ describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)',
       expect(banc.getState().battle!.acted).toBe(true); // recharger coûte l'Action
     });
 
-    it('le tour sans fenêtre écrit son jet, puis la `recharge` (le journal est sa seule surface, #4574)', () => {
+    it('le tour sans fenêtre écrit son jet, puis l’entrée `etendu` de la recharge (le journal est sa seule surface, #4574)', () => {
       seedBattleRng(7);
       const enemy = enemyWith({ pos: { x: 5, y: 5 }, weapons: [{ ...CROSSBOW, uid: 'w-arb', loaded: false, reloadProgress: 0 }] });
       auTourDeLArbaletrier(enemy);
 
       runEnemyAI(banc.getState, banc.setState, enemy.id);
 
-      const entrees = banc.getState().battle!.log.filter((x) => x.actorId === enemy.id && (x.entree.sorte === 'jet' || x.entree.sorte === 'recharge')).map((x) => x.entree);
-      expect(entrees.map((x) => x.sorte)).toEqual(['jet', 'recharge']);
+      const entrees = banc.getState().battle!.log.filter((x) => x.actorId === enemy.id && (x.entree.sorte === 'jet' || x.entree.sorte === 'etendu')).map((x) => x.entree);
+      expect(entrees.map((x) => x.sorte)).toEqual(['jet', 'etendu']);
       expect(entrees[0]).toMatchObject({ camp: { nom: 'Arbalétrier', sujet: { teste: { characteristic: 'capacite-de-tir' } } } }); // sans Projectiles : LDB 09 l.44
-      expect(entrees[1]).toMatchObject({ porteur: 'Arbalétrier', arme: 'Arbalète', indice: 1 });
+      expect(entrees[1]).toMatchObject({ test: 'recharge', porteur: 'Arbalétrier', objet: 'Arbalète', cible: 1 });
     });
 
     // La munition se fixe au CHARGEMENT : la voie IA (dispatch INLINE, aucune fenêtre) pose la MÊME capture

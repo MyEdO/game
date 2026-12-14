@@ -11,12 +11,15 @@
  * minces adaptateurs vers ce builder : donnée → `InanimateSpec` → ici.
  */
 import { ELAN_NUL } from './elan';
-import type { Combatant, Characteristics, BodyShape } from './types';
+import type { Combatant, Characteristics, BodyShape, CharKey } from './types';
 import type { TraitList } from './statEntry';
 import { emptyArmour } from './items';
 import { blessuresPosees } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+
+/** La seule Caractéristique au profil d'un objet inanimé, celle de ses Tests. MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.327 */
+export const CARACTERISTIQUE_D_OBJET = 'endurance' satisfies CharKey;
 
 const ZERO_CHARS: Characteristics = { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 };
 
@@ -54,7 +57,7 @@ export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueD
     label: s.label,
     kind: 'pnj',
     creatureId: s.refId,
-    characteristics: { ...ZERO_CHARS, endurance: s.hull?.e ?? 0 },
+    characteristics: { ...ZERO_CHARS, [CARACTERISTIQUE_D_OBJET]: s.hull?.e ?? 0 },
     advantage: ELAN_NUL,
     conditions: [],
     weapons: [],

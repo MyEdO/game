@@ -57,7 +57,7 @@ import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { libelleDeLEntite, LIBELLE_DE_RESERVE, redigerLEntree, texteDeDuree, tonDeLEntree } from './journal';
+import { libelleDeLEntite, RESERVES, redigerLEntree, texteDeDuree, tonDeLEntree } from './journal';
 import { soberUpHangover } from '../engine/drunkenness';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
@@ -136,7 +136,7 @@ describe('le journal rédige une réserve par le champ que le modèle de l’éd
       expect([perte.champ, depense.champ]).toEqual([reserves.perteDeResilience, reserves.determination]);
       expect([perte.valeur, depense.valeur]).toEqual([-1, -1]);
       const phrases = [perte, depense].map((f) => redigerLEntree(entreeDeFait(h, f)));
-      expect(phrases).toEqual([perte, depense].map((f) => `Cobaye : −1 Point de ${t(LIBELLE_DE_RESERVE[f.champ])} (total ${f.total}).`));
+      expect(phrases).toEqual([perte, depense].map((f) => `Cobaye : −1 Point de ${t(RESERVES[f.champ].libelle)} (total ${f.total}).`));
       if (progression === '5e') expect(phrases.join(' '), 'la 5e ne connaît ni Résilience ni Détermination').not.toMatch(/Résilience|Détermination/);
     });
   }
@@ -360,6 +360,11 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     expect(redigerLEntree(focalisation({ id: 'echec' }))).toBe(`Elsa échoue à focaliser ${nomDuSort}.`);
   });
 
+  it('une Focalisation critique dit son critique à la place de sa réussite (LDB 46 l.136 ; VDM 02 l.145)', () => {
+    expect(redigerLEntree(focalisation({ id: 'reussie', dr: 4, critique: 'lancable' }))).toBe(`Elsa — Focalisation CRITIQUE : ${nomDuSort} est lançable au prochain Round (NI 0) !`);
+    expect(redigerLEntree(focalisation({ id: 'reussie', dr: 4, critique: 'bonus' }))).toBe(`Elsa — Focalisation CRITIQUE : ${nomDuSort} (+4 DR, plus le Bonus de Force Mentale).`);
+  });
+
   it('la perte d’une réserve de Focalisation a sa phrase (LDB 46 l.130, l.144)', () => {
     expect(redigerLEntree(focalisation({ id: 'perdue', dr: 3 }))).toBe(`Elsa perd les 3 DR focalisés sur ${nomDuSort}.`);
   });
@@ -376,6 +381,44 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     // @ts-expect-error un nom brut ne se pose pas sur un champ `PlayerText`
     const brut: EntreeDuJournal = { sorte: 'incantation', lanceur: 'Elsa', sort, issue: { id: 'echec' } };
     expect([horsVocabulaire, charge, brut]).toHaveLength(3);
+  });
+});
+
+describe('le journal rédige le Round d’un Test étendu, par son test et sa phase (#6921 ; LDB 12 l.174 ; CRB 076 l.113)', () => {
+  const porteur = fixtureText('Ada');
+  const [arbalete, gobelin, kurt, dome] = ['Arbalète', 'Gobelin', 'Kurt', 'Dôme'].map((nom) => fixtureText(nom));
+
+  it('chaque phase de chaque test a sa phrase, et la rupture est au ton de l’échec', () => {
+    const cas: [EntreeDuJournal, string, 'neutre' | 'echec'][] = [
+      [{ sorte: 'etendu', test: 'recharge', porteur, objet: arbalete, cumul: 2, cible: 3 }, 'Ada recharge Arbalète (2/3 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'recharge', porteur, objet: arbalete, cumul: 4, cible: 3 }, 'Ada a rechargé Arbalète.', 'neutre'],
+      [{ sorte: 'etendu', test: 'rechargeEnActions', porteur, objet: arbalete, cumul: 1, cible: 2 }, 'Ada recharge Arbalète (1/2 Actions).', 'neutre'],
+      [{ sorte: 'etendu', test: 'rechargeEnActions', porteur, objet: arbalete, cumul: 2, cible: 2 }, 'Ada a rechargé Arbalète.', 'neutre'],
+      [{ sorte: 'etendu', test: 'peur', porteur, objet: gobelin, cumul: 1, cible: 3 }, "Ada reste sous l'emprise de la Peur de Gobelin (1/3 DR).", 'neutre'],
+      [{ sorte: 'etendu', test: 'peur', porteur, objet: gobelin, cumul: 3, cible: 3 }, "Ada reste sous l'emprise de la Peur de Gobelin (3/3 DR).", 'neutre'],
+      [{ sorte: 'etendu', test: 'peur', porteur, objet: gobelin, cumul: 0, cible: 3, echoue: true }, "Ada reste sous l'emprise de la Peur de Gobelin : le cumul repart de zéro.", 'echec'],
+      [{ sorte: 'etendu', test: 'chirurgie', porteur, objet: kurt, cumul: 5, cible: 7 }, 'Ada opère Kurt — passe (total 5/7).', 'neutre'],
+      [{ sorte: 'etendu', test: 'chirurgie', porteur, objet: kurt, cumul: 7, cible: 7 }, "Ada achève l'opération de Kurt (7/7).", 'neutre'],
+      [{ sorte: 'etendu', test: 'reeducation', porteur, objet: kurt, cumul: 4, cible: 6 }, 'Ada rééduque Kurt — passe (total 4/6).', 'neutre'],
+      [{ sorte: 'etendu', test: 'reeducation', porteur, objet: kurt, cumul: 6, cible: 6 }, 'Ada achève la rééducation de Kurt (6/6).', 'neutre'],
+      [{ sorte: 'etendu', test: 'reeducation', porteur, objet: kurt, cumul: 0, cible: 6, echoue: true }, 'Ada rate la passe sur Kurt : la rééducation est interrompue, le travail est à refaire.', 'echec'],
+      [{ sorte: 'etendu', test: 'focalisation', porteur, objet: dome, cumul: 4, cible: 7 }, 'Focalisation : 4/7 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'focalisation', porteur, objet: dome, cumul: 7, cible: 7 }, 'Ada a focalisé assez de magie pour lancer Dôme (NI 0).', 'neutre'],
+      [{ sorte: 'etendu', test: 'dissipation', objet: dome, cumul: 2, cible: 3 }, 'Dissipation de Dôme : cumul 2/3 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'dissipation', objet: dome, cumul: 3, cible: 3 }, 'Dôme est dissipé.', 'neutre'],
+      [{ sorte: 'etendu', test: 'dissipation', objet: dome, cumul: 0, cible: 3, echoue: true }, 'La Dissipation de Dôme échoue.', 'echec'],
+    ];
+    expect(cas.map(([e]) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual(cas.map(([, phrase, ton]) => [phrase, ton]));
+  });
+
+  it('la forme refuse la rupture d’un test qui ne se rompt pas, et un porteur à un test collectif', () => {
+    // @ts-expect-error la Focalisation ne rompt rien au cœur LDB (LDB 46 l.130)
+    const rompue: EntreeDuJournal = { sorte: 'etendu', test: 'focalisation', porteur, objet: fixtureText('Dôme'), cumul: 0, cible: 7, echoue: true };
+    // @ts-expect-error la dissipation est collective : un test d'équipe ne porte pas de meneur (LDB 46 l.160)
+    const menee: EntreeDuJournal = { sorte: 'etendu', test: 'dissipation', porteur, objet: fixtureText('Dôme'), cumul: 2, cible: 3, echoue: true };
+    // @ts-expect-error la chirurgie n'est un Test étendu qu'au cœur LDB, où son cumul ne se rompt pas (LDB 10 l.184 ; CRB 038 l.88)
+    const passeRompue: EntreeDuJournal = { sorte: 'etendu', test: 'chirurgie', porteur, objet: fixtureText('Kurt'), cumul: 0, cible: 7, echoue: true };
+    expect([rompue, menee, passeRompue]).toHaveLength(3);
   });
 });
 

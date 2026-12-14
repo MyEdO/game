@@ -5,7 +5,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
-import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DE_GUERISON, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { itemFromTrappingById } from './items';
 import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from './types';
 import { makeRNG, RNG } from './dice';
@@ -60,6 +60,7 @@ const vivre = (id: string, label: string, capabilities?: VivreDuBanc['capabiliti
 
 function catalogueDeProvisions(jours = 7, biscuitsPerissables = false) {
   return catalogueDeTest({
+    'regles.json': REGLES_DE_GUERISON,
     'trappings.json': [
       vivre(RATION, 'Ration du banc', { isRations: true }),
       vivre('grimoire', 'Livre du banc'),
