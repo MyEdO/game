@@ -1502,6 +1502,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'possession': return puce(`${cle}/possession/${i}`, libelleDeLObjetPossede(f.objet), avecSigne(f.valeur), null, ton);
     case 'jauge': return puce(`${cle}/jauge/${f.jauge}/${i}`, t(`ecran.jauge.${f.jauge}`), avecSigne(f.valeur), f.facteur?.nom ?? null, ton);
     case 'equipage': return puce(`${cle}/equipage/${i}`, t('ecran.bien.equipage'), avecSigne(f.valeur), f.role?.nom ?? null, ton);
+    case 'chargement': return puce(`${cle}/chargement/${f.contenu}/${i}`, f.objet ? f.objet.nom : t('ecran.bien.eau'), avecSigne(f.valeur), f.porteur?.nom ?? null, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom, t(`ecran.objet.${f.issue}`), null, ton);
   }
 }

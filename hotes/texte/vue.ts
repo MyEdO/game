@@ -213,7 +213,7 @@ function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { obj
  *  désigne. */
 function texteDeConsequence(c: ConsequenceEnVue): string {
   const d = c.detail;
-  const nomme = !d ? '' : 'id' in d ? ` ${d.id}` : 'objet' in d ? ` ${texteDeLObjet(d)}` : 'champ' in d ? ` ${d.champ}` : 'raison' in d ? ` ${d.raison}` : 'cause' in d ? ` ${d.cause}` : '';
+  const nomme = !d ? '' : 'id' in d ? ` ${d.id}` : 'contenu' in d ? ` ${d.contenu}${d.objet ? ` ${d.objet.id}` : ''}` : 'objet' in d ? ` ${texteDeLObjet(d)}` : 'champ' in d ? ` ${d.champ}` : 'raison' in d ? ` ${d.raison}` : 'cause' in d ? ` ${d.cause}` : '';
   return `${c.qui ?? 'hors de vue'} ${c.genre}${nomme} ${typeof c.valeur === 'number' ? avecSigne(c.valeur) : c.valeur}`;
 }
 

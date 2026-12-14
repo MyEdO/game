@@ -148,24 +148,25 @@ export function removeCargo(lots: CargoLot[], cargoId: string, enc: number): { l
 // ── RISQUE sur la marchandise (lot D #327) — avaries, voie d'eau, pillage ─────────────────────────
 
 /** RETIRE un MONTANT d'Enc au fil des lots SANS égard au type de bien (voie d'eau « gâte 1d10 Enc »
- *  MSRC 7 l.101 / MDG ; pillage partiel ; vol gradué) — arrondi à l'entier, lots vidés éliminés.
- *  PUR (nouvelle liste). */
-export function spoilCargoByEnc(lots: CargoLot[], enc: number): { lots: CargoLot[]; removed: number } {
+ *  MSRC 7 l.101 / MDG ; pillage partiel ; vol gradué) — arrondi à l'entier, lots vidés éliminés ; rend la perte de
+ *  chaque lot touché, dans l'ordre des lots. PUR (nouvelle liste). */
+export function spoilCargoByEnc(lots: CargoLot[], enc: number): { lots: CargoLot[]; pertes: { cargoId: string; enc: number }[] } {
   let left = Math.max(0, Math.round(enc));
   const remaining: CargoLot[] = [];
-  let removed = 0;
+  const pertes: { cargoId: string; enc: number }[] = [];
   for (const l of lots) {
     if (left <= 0) { remaining.push(l); continue; }
     const take = Math.min(Math.max(0, l.enc), left);
-    left -= take; removed += take;
+    left -= take;
+    if (take > 0) pertes.push({ cargoId: l.cargoId, enc: take });
     if (l.enc - take > 0) remaining.push({ ...l, enc: l.enc - take });
   }
-  return { lots: remaining, removed };
+  return { lots: remaining, pertes };
 }
 
 /** RETIRE un POURCENTAGE de l'Enc TOTAL (pillage/vol gradué) — arrondi à l'entier le plus proche, réparti
  *  au fil des lots (`spoilCargoByEnc`). `pct` borné 0..100. PUR (nouvelle liste). */
-export function spoilCargoByPct(lots: CargoLot[], pct: number): { lots: CargoLot[]; removed: number } {
+export function spoilCargoByPct(lots: CargoLot[], pct: number): { lots: CargoLot[]; pertes: { cargoId: string; enc: number }[] } {
   const p = Math.max(0, Math.min(100, pct));
   return spoilCargoByEnc(lots, Math.round(cargoTotalEnc(lots) * p / 100));
 }

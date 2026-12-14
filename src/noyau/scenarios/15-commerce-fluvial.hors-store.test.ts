@@ -12,7 +12,7 @@ import { distributeCredit, drainGroup, partyMoneyTotal, payFromGroup } from '../
 import { riverNavigation } from '../../data';
 import { setVesselHull } from '../seaVoyageFlow';
 import { appliquerAuNavire } from '../navireOps';
-import { CAMPAIGN_VESSEL_CARRIER_ID, primaryCargoCarrier } from '../../noyau/carriers';
+import { primaryCargoCarrier } from '../../noyau/carriers';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { encDeLaCapacite } from '../../engine/items';
 import { testValue } from '../../engine/skills';
@@ -124,7 +124,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     const offer = offers[0];
     // #327
     const carrierId = primaryCargoCarrier(get())!.id;
-    expect(carrierId).toBe(CAMPAIGN_VESSEL_CARRIER_ID);
+    expect(carrierId).toBe(get().vessel!.uid);
     const buyEnc = Math.min(carrierFreeEnc(primaryCargoCarrier(get())!), offer.enc);
     const purseBeforeBuy = toBrass(partyMoneyTotal(get));
     acheterAuMarche(get, 'marcheDeTerre', carrierId, offer.cargoId, buyEnc);

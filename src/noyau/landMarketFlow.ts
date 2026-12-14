@@ -56,11 +56,11 @@ import {
   wineEvalDifficulty, wineEvalReveal, rollTradeRumour, gossipRule,
   type TradeRumour, tradeRumourMult, type QualiteSecreteDuVin,
 } from '../engine/landCargo';
-import { type CargoLot, type CargoCarrier, findCargoById, loadCargo, carrierCanLoad, carrierFreeEnc, transferCargo } from '../engine/cargo';
+import { type CargoLot, type CargoCarrier, cargoTotalEnc, findCargoById, loadCargo, carrierCanLoad, carrierFreeEnc, transferCargo } from '../engine/cargo';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { bulkCarriers, lotDeCargaison, persistCarriersCargo, planDuTransfertDemande } from './carriers';
+import { bulkCarriers, faitsDeCargaison, lotDeCargaison, persistCarriersCargo, planDuTransfertDemande } from './carriers';
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
 
 import { refuserGeste } from './refusVisible';
@@ -256,8 +256,11 @@ export function deplacerLaCargaison(get: Get, set: Set, lotId: IdDeCargaison, to
   const { from, to, lot } = plan;
   const res = transferCargo(from, to, lotId, plan.enc, s.forgerUnId);
   set(persistCarriersCargo(s, [{ carrierId: from.id, cargo: res.from.cargo }, { carrierId: to.id, cargo: res.to.cargo }]));
-  const label = findCargoById(lot.cargoId, s.catalogue)?.label ?? lot.cargoId;
-  log(get, set, [ligneDeTexte(t('lm.transfert', { enc: res.moved, label, de: from.label, vers: to.label }))]);
+  const source = { libelle: t('lm.sourceTransfert') };
+  log(get, set, [
+    ...faitsDeCargaison(get(), from.id, [{ cargoId: lot.cargoId, enc: -res.moved }], cargoTotalEnc(res.from.cargo), source),
+    ...faitsDeCargaison(get(), to.id, [{ cargoId: lot.cargoId, enc: res.moved }], cargoTotalEnc(res.to.cargo), source),
+  ]);
 }
 
 /** Pourquoi un lot ne s'achète pas, avant le Marchandage (MSRC 13 l.131 ; EDOC 7). */

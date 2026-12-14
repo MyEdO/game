@@ -85,10 +85,10 @@ describe('refusAQuai — le navire de campagne à quai au lieu du groupe (#4214)
     expect(refusAQuai({ ...enD, vessel: null })).toEqual({ motif: 'sansNavire' });
   });
   it('navire à quai au lieu du groupe : aucun refus', () => {
-    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-du-banc', escale: 'D' } as never })).toBeNull();
+    expect(refusAQuai({ ...enD, vessel: { uid: 'navire-1', vehicleId: 'barge-du-banc', escale: 'D' } as never })).toBeNull();
   });
   it.each([['à quai ailleurs', 'S'], ['en mer', undefined]])('navire %s : refus nommé', (_cas, escale) => {
-    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-du-banc', escale } as never })).toEqual({ motif: 'pasAQuai' });
+    expect(refusAQuai({ ...enD, vessel: { uid: 'navire-1', vehicleId: 'barge-du-banc', escale } as never })).toEqual({ motif: 'pasAQuai' });
   });
 });
 

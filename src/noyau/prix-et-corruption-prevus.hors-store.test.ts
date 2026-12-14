@@ -22,7 +22,7 @@ import { testValue } from '../engine/skills';
 import { setRule } from '../engine/policy';
 import { partyMoneyTotal, payFromGroup } from './bourseFlow';
 import {
-  acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, etapeCourante, jeterLeMarchandage, marchander, marchanderChezLeMarchand, PORT_DE_TEST,
+  acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, NAVIRE_DE_TEST, etapeCourante, jeterLeMarchandage, marchander, marchanderChezLeMarchand, PORT_DE_TEST,
   poserLeDeDuMarchandeur, prixEnVue, trouverLAcheteur, validerLeMarchandage,
 } from './cargaison.testkit';
 import { lesDesA } from './battleRng.testkit';
@@ -212,8 +212,8 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
   it('port, achat d’un lot partiel : le prix payé est le prix affiché que le fait varie', () => {
     const meneur = negociateur();
     auPort(meneur);
-    const affiche = devisDAchatEnPort(get(), 'vessel', 'bois-mer', 20).estimationGold;
-    lesDesA(10, 100, () => expect(acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20)).toBeNull());
+    const affiche = devisDAchatEnPort(get(), NAVIRE_DE_TEST, 'bois-mer', 20).estimationGold;
+    lesDesA(10, 100, () => expect(acheterAuMarche(get, 'port', NAVIRE_DE_TEST, 'bois-mer', 20)).toBeNull());
     const { valeur, prix, libelles, varie } = marchandeGagne('port-achat-marchandage', meneur, 'achat');
     expect(-varie).toBe(toBrass(toMoney({ gold: Math.round(affiche * (1 + valeur / 100)) })));
     expect(prix.de, 'le prix de départ est le prix plein du devis').toEqual(toMoney({ gold: affiche }));
@@ -278,7 +278,7 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
 
   it('port, bourse entre le plancher et le prix, Marchandage perdu : la hausse prévue est celle du refus, la bourse ne bouge pas', () => {
     auPort(negociateur());
-    refusApresLeJet(devisDAchatEnPort(get(), 'vessel', 'bois-mer', 20), () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20), 'port-achat-marchandage');
+    refusApresLeJet(devisDAchatEnPort(get(), NAVIRE_DE_TEST, 'bois-mer', 20), () => acheterAuMarche(get, 'port', NAVIRE_DE_TEST, 'bois-mer', 20), 'port-achat-marchandage');
     expect(get().port!.offers[0].enc).toBe(40);
   });
 

@@ -44,7 +44,7 @@ import { petitePriereAnswered } from '../engine/prayer';
 import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import { referentDuLancer, valeurAuxDes, type Referent } from '../engine/formule';
-import { entreeDeFait, faitDEquipage, faitDePossession, objetPossede, sourceDuLot, type Applique, type FaitApplique } from '../engine/faits';
+import { entreeDeFait, faitDeChargement, faitDEquipage, faitDePossession, objetPossede, sourceDuLot, type Applique, type FaitApplique } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
 import { corruptionTarget, poseCorruptionPending, expositionPending, crochetsDeCorruption } from './corruptionFlow';
@@ -136,7 +136,7 @@ import { refusDeLaDesignation } from './campagne';
 import { traumaAvecConvalescence, poserLesSequelles, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
-import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
+import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
 import { avecLeMontant, toBrass, fromBrass } from '../engine/money';
 import {
   metaDuPrix,
@@ -236,7 +236,7 @@ import {
   porteursDuGroupe,
   rencontreEngagee,
 } from './monde/combatants';
-import { appliquerAuNavire, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
+import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
 import { humanizeFlowSentence, humanizeRefus } from './codex/humanize';
@@ -2966,23 +2966,28 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const next: typeof vessel = { ...vessel };
       if (e.label?.trim()) { next.label = e.label.trim(); parts.push(t('eff.navireNom', { label: e.label.trim() })); }
       if (e.saboteurDR != null) { next.saboteurDR = clampSaboteurDR(e.saboteurDR); parts.push(t('eff.navireSabotage', { n: next.saboteurDR })); }
-      if (e.waterLitres != null) { next.waterLitres = Math.max(0, e.waterLitres); parts.push(t('eff.navireEau', { n: next.waterLitres })); }
+      if (e.waterLitres != null) next.waterLitres = Math.max(0, e.waterLitres);
       if (e.vivre && e.provisions != null) {
         // Valeur absolue d'auteur : l'écart s'embarque daté de maintenant, ou se retire du lot le plus vieux au plus jeune.
         const lots = vessel.provisions ?? [];
         const ecart = e.provisions - rationsDuVivre(lots, e.vivre.id);
         next.provisions = ecart >= 0 ? embarquerDesVivres(lots, e.vivre.id, ecart, env.get().gameTime) : retirerDuVivre(lots, e.vivre.id, -ecart);
-        parts.push(t('eff.navireProvisions', { n: rationsDeCale(next.provisions) }));
       }
       if (e.crew && e.crew.length) next.crew = e.crew.filter((h) => h.roleId && h.count > 0);
       // Blessures de coque, valeurs ABSOLUES d'auteur (#308) : l'écart des Blessures courantes passe par la porte du navire
       // (`appliquerAuNavire`), qui en dit le fait, puis le maximum s'écrit en muet (`setVesselHull`).
       const hullMax = e.hullMax ?? vessel.wounds?.max ?? env.get().travelPlan?.vehicle?.wounds.max;
       const hasHullWrite = hullMax != null && (e.hullMax != null || e.hullCurrent != null);
-      if (!parts.length && !hasHullWrite && e.morale == null && !e.crew?.length) { env.get().ecrireAuJournal(ligneDeTexte(t('eff.navireSansChamp'))); return; }
+      if (!parts.length && !hasHullWrite && e.morale == null && !e.crew?.length && e.waterLitres == null && next.provisions === vessel.provisions) {
+        env.get().ecrireAuJournal(ligneDeTexte(t('eff.navireSansChamp')));
+        return;
+      }
       env.set({ vessel: next });
       const coque = navireVise(env.get())?.coque;
       const source = sourceDuLot({ label: libelleEffet('adjustVessel') });
+      const eau = (next.waterLitres ?? 0) - (vessel.waterLitres ?? 0);
+      if (coque && eau) env.get().ecrireAuJournal(entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', eau, next.waterLitres ?? 0), source));
+      if (coque) env.get().ecrireAuJournal(faitsDesVivres(coque, vessel.provisions ?? [], next.provisions ?? [], source, env.get().catalogue));
       if (coque && e.morale != null) env.get().ecrireAuJournal(applyShipMoraleDelta(env.get, env.set, coque, e.morale - vessel.morale.score, source));
       const ajustement = (next.crew ?? []).reduce((n, h) => n + h.count, 0) - (vessel.crew ?? []).reduce((n, h) => n + h.count, 0);
       if (coque && ajustement) {

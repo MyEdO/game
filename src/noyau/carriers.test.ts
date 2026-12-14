@@ -11,7 +11,6 @@ import {
   bulkCargoRefs,
   partyCargoTotalEnc,
   persistCarriersCargo,
-  CAMPAIGN_VESSEL_CARRIER_ID,
   type CarrierStateSlice,
 } from './carriers';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -78,8 +77,8 @@ describe('partyCarriers — couture d’état des porteurs (#327 lot B)', () => 
 
   it('le navire de campagne : Contenance navale + cale = vessel.cargo (source unique, verrou 1)', () => {
     const cargo = [lot('vin-eau-de-vie', 50)];
-    const vessel = { vehicleId: 'barge-fluviale', label: 'Le Cormoran', cargo } as CarrierStateSlice['vessel'];
-    const vc = carrierById(slice({ vessel }), CAMPAIGN_VESSEL_CARRIER_ID)!;
+    const vessel = { uid: 'cormoran', vehicleId: 'barge-fluviale', label: 'Le Cormoran', cargo } as CarrierStateSlice['vessel'];
+    const vc = carrierById(slice({ vessel }), 'cormoran')!;
     expect(vc).toMatchObject({ hull: 'coque', capacity: 300, label: 'Le Cormoran' }); // barge ship.capacity 300
     expect(vc.cargo).toBe(cargo); // pas de double stock
   });
@@ -96,8 +95,8 @@ describe('primaryCargoCarrier / bulkCargoRefs / persist (#327 lot C)', () => {
     const cart = vehiclePossession('v1', 'nel', 'charrette'); // chargement 25
     const mule = beastPossession('m1', 'nel', 'mule'); // encPortee 14
     expect(primaryCargoCarrier(slice({ party: [h], possessions: [mule, cart] }))!.id).toBe('v1'); // véhicule > bête
-    const vessel = { vehicleId: 'barge-fluviale', cargo: [] } as unknown as CarrierStateSlice['vessel'];
-    expect(primaryCargoCarrier(slice({ party: [h], possessions: [mule, cart], vessel }))!.id).toBe(CAMPAIGN_VESSEL_CARRIER_ID); // navire > tout
+    const vessel = { uid: 'barge', vehicleId: 'barge-fluviale', cargo: [] } as unknown as CarrierStateSlice['vessel'];
+    expect(primaryCargoCarrier(slice({ party: [h], possessions: [mule, cart], vessel }))!.id).toBe('barge'); // navire > tout
   });
 
   it('la barge amarrée rend sa cale accessible au groupe sur le même quai', () => {
@@ -108,9 +107,9 @@ describe('primaryCargoCarrier / bulkCargoRefs / persist (#327 lot C)', () => {
     const etat = slice({ party: groupe, possessions: [charrette], vessel });
     const auQuai = { ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('A') }) };
     const ailleurs = { ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('B') }) };
-    expect(primaryCargoCarrier(auQuai)?.id).toBe(CAMPAIGN_VESSEL_CARRIER_ID);
+    expect(primaryCargoCarrier(auQuai)?.id).toBe(vessel.uid);
     expect(bulkCargoRefs(auQuai).map((ref) => ref.lot)).toEqual(cargo);
-    expect(carrierById(ailleurs, CAMPAIGN_VESSEL_CARRIER_ID)).toBeUndefined();
+    expect(carrierById(ailleurs, vessel.uid)).toBeUndefined();
     expect(primaryCargoCarrier(ailleurs)?.id).toBe(charrette.uid);
     expect(bulkCargoRefs(ailleurs)).toEqual([]);
     expect(vessel.cargo).toBe(cargo);

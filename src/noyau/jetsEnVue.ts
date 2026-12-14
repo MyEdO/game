@@ -90,6 +90,7 @@ import {
   type ChampDeReserve,
   type DureeDuFait,
   type FaitApplique,
+  type FaitDeChargement,
   type FaitDeJauge,
   type IssueDObjet,
   type MitigationDesBlessures,
@@ -262,6 +263,8 @@ export interface DetailDEffet {
   duree?: DureeDuFait;
   /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
   arme?: ObjetTenu;
+  /** Le lieu que l'op vise : son id et son nom à la naissance du fait (le port d'une commission). */
+  lieu?: Designe;
 }
 
 /**
@@ -272,6 +275,8 @@ export interface DetailDePossession {
   /** Le bien entré ou sorti : `trapping` (son id au catalogue), `custom` (le nom de son profil personnalisé), ou
    *  `possession` (l'uid de la Possession du registre). */
   objet: { trapping: string } | { custom: string } | { possession: { id: string } };
+  /** Les unités du même objet que la cible détient après le fait, quand le fait les dit (vivres d'une cale). */
+  total?: number;
 }
 
 /**
@@ -427,6 +432,21 @@ export interface DetailDeJauge {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `chargement`. MDG 14 l.242 ; MDG 15 l.33-36, l.250 ; #327
+ */
+export interface DetailDeChargement {
+  /** Le contenu qui varie : `eauDouce` (litres) ou `cargaison` (Enc). */
+  contenu: FaitDeChargement['contenu'];
+  /** La cargaison touchée : son id et son libellé à la naissance du fait ; absente pour l'eau. */
+  objet?: Designe;
+  /** La Possession qui porte le chargement, quand la cible est son propriétaire. */
+  porteur?: Designe;
+  /** Le stock du même contenu sur le porteur après le fait. */
+  total: number;
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `equipage`. MDG 12 l.85 ; MDG 14 l.293-302
  */
 export interface DetailDEquipage {
@@ -500,7 +520,9 @@ export type DetailDeConsequence =
   /** Genre `jauge`. */
   | DetailDeJauge
   /** Genre `equipage`. */
-  | DetailDEquipage;
+  | DetailDEquipage
+  /** Genre `chargement`. */
+  | DetailDeChargement;
 
 /**
  * @contrat Vue

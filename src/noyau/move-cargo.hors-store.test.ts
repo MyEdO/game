@@ -6,7 +6,9 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { carrierById, persistCarriersCargo } from './carriers';
 import { t } from '../i18n';
 import type { WorldMap } from './worldMap';
-import type { CargoLot } from '../engine/cargo';
+import { findCargoById, type CargoLot } from '../engine/cargo';
+import { entreeDeFait } from '../engine/faits';
+import { possessionLabel } from '../engine/possession';
 import type { Possession } from '../engine/possession';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
@@ -56,6 +58,21 @@ describe('deplacerLaCargaison — transfert entre porteurs co-localisés', () =>
     get().deplacerLaCargaison('lot-b', 'cart', 5);
     expect(carrierById(get(), 'mule')!.cargo).toEqual([vin('lot-a', 4, 3)]);
     expect(carrierById(get(), 'cart')!.cargo).toEqual([vin('lot-b', 5, 9)]);
+  });
+
+  /** MUTATION : viser la Possession au lieu de son propriétaire (`faitsDeCargaison`, `carriers.ts`). I-L4.4 (#6869) */
+  it('C6-b — d’une charrette vers une mule : deux faits de chargement sur le propriétaire, chaque Possession en porteur', () => {
+    setup([], [vin('lot-1', 10)]);
+    const h = get().party[0];
+    const cat = get().catalogue;
+    const designe = (uid: string) => { const p = get().possessions.find((x) => x.uid === uid)!; return { id: uid, nom: possessionLabel(p, cat) }; };
+    const objet = { id: 'vin-eau-de-vie', nom: findCargoById('vin-eau-de-vie', cat)!.label };
+    get().deplacerLaCargaison('lot-1', 'mule', 6);
+    const source = { libelle: t('lm.sourceTransfert') };
+    expect(get().journal).toEqual([
+      entreeDeFait(h, { genre: 'chargement', cible: h.id, camp: 'groupe', contenu: 'cargaison', objet, porteur: designe('cart'), valeur: -6, total: 4 }, source),
+      entreeDeFait(h, { genre: 'chargement', cible: h.id, camp: 'groupe', contenu: 'cargaison', objet, porteur: designe('mule'), valeur: 6, total: 6 }, source),
+    ]);
   });
 
   it('REFUSE (moved 0) si le porteur cible est plein — plafond dur', () => {

@@ -38,6 +38,7 @@ import {
   ouvrirLeMarchandageDeVente,
   poserLeDeDuMarchandeur,
   validerLeMarchandage,
+  NAVIRE_DE_TEST,
 } from './cargaison.testkit';
 import { draineCascadeDifferee } from './cascade.testkit';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -124,7 +125,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     const H = marchandeur(45);
     auPortDeTest(get, set, [H]);
     const j0 = get().journal.length;
-    acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20);
+    acheterAuMarche(get, 'port', NAVIRE_DE_TEST, 'bois-mer', 20);
     const de = deDuMarchandeur(marchander(get), 3);
     poserLeDeDuMarchandeur(get, de);
     get().jetValider('cascade');
@@ -169,8 +170,8 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
 const MARCHES = [
   {
     nom: 'port', poser: (h: Combatant) => auPortDeTest(get, set, [h]),
-    acheter: () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20),
-    plein: () => toBrass(toMoney({ gold: devisDAchatEnPort(get(), 'vessel', 'bois-mer', 20).estimationGold })),
+    acheter: () => acheterAuMarche(get, 'port', NAVIRE_DE_TEST, 'bois-mer', 20),
+    plein: () => toBrass(toMoney({ gold: devisDAchatEnPort(get(), NAVIRE_DE_TEST, 'bois-mer', 20).estimationGold })),
   },
   {
     nom: 'halle', poser: (h: Combatant) => aLaHalleDeTest(get, set, [h]),

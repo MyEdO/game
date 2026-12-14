@@ -8,7 +8,7 @@ it('les stations suivent la pose au chantier et la mise reste individuelle', () 
   const banc = ouvrirLeBanc();
   const a = heroDuDuel();
   const b = heroDuDuel();
-  const vessel = { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, waterLitres: 290 };
+  const vessel = { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, waterLitres: 290 };
   banc.setState({ party: [a, b], vessel });
   const postes = () => bord(banc.getState(), false, 3)[1].elements;
   expect(postes().some((e) => e.id === 'station/nid-de-pie')).toBe(false);

@@ -301,7 +301,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
   beforeEach(() => banc.setState({ vessel: undefined }));
 
   it('aucun champ fourni → no-op journalisé, navire intact', () => {
-    banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, saboteurDR: -2 } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, saboteurDR: -2 } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel' }]);
     expect(banc.getState().vessel?.morale.score).toBe(75);
     expect(banc.getState().vessel?.saboteurDR).toBe(-2);
@@ -310,7 +310,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
   it('patch d\'un SEUL champ (saboteurDR) → Humeur de Manann/coque/Moral/nom/équipage INTACTS', () => {
     banc.setState({
       vessel: {
-        vehicleId: 'cogue',
+        uid: 'navire-1', vehicleId: 'cogue',
         label: 'Le Cormoran',
         morale: { score: 60, lastMoraleWeek: 2, factors: ['x'] },
         wounds: { current: 10, max: 30 },
@@ -330,19 +330,19 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
   });
 
   it('saboteurDR hors [-5,0] → clampé (MDG 14 l.45-47)', () => {
-    banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', saboteurDR: -9 }]);
     expect(banc.getState().vessel?.saboteurDR).toBe(-5);
   });
 
   it('patch hullCurrent seul (coque déjà endommagée) → max préservé', () => {
-    banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 10, max: 30 } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 10, max: 30 } } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', hullCurrent: 25 }]);
     expect(banc.getState().vessel?.wounds).toEqual({ current: 25, max: 30 });
   });
 
   it('#241 — patch waterLitres seul → posé, clampé à ≥0, reste des champs INTACT', () => {
-    banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, saboteurDR: -2 } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, saboteurDR: -2 } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', waterLitres: -5 }]);
     expect(banc.getState().vessel?.waterLitres).toBe(0);
     expect(banc.getState().vessel?.saboteurDR).toBe(-2);
@@ -358,7 +358,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
 describe('Op `manann` sur la cible `navire` (#213, #1652 — MDG 15 l.83-125)', () => {
   const manann = (o: Extract<GameOp, { op: 'manann' }>): Effect => ({ type: 'ops', on: 'navire', ops: [o] });
   beforeEach(() => {
-    banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
     banc.getState().ensemencerLeTirage(7);
   });
 

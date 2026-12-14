@@ -56,7 +56,7 @@ function setupPort(party: Combatant[]): void {
     party, scene,
     battle: null,
     worldMap: { id: 'm', nom: 'x', places: [{ id: 'P', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'scene-P' }, port: PORT }], routes: [] },
-    vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [], lastVoyageMilles: 0 },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [], lastVoyageMilles: 0 },
     port: { placeId: 'P', label: 'Port', port: structuredClone(PORT), offers: [{ cargoId: 'bois-mer', label: 'Bois', enc: LOT_ENC, basePrice: 10, surplus: false }] },
     journal: [],
     pendingCascade: null,
@@ -87,7 +87,7 @@ describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du dép
     marchandeurEmpoisonne(leader);
     setupPort([leader]);
     seedBattleRng(1);
-    acheterAuMarche(get, 'port', 'vessel', 'bois-mer', LOT_ENC);
+    acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', LOT_ENC);
     const step = marchander(get);
     expect(testValue(leader, { skill: { id: 'marchandage' } })).toBe(NUE + ETAT); // l'État pèse sur la valeur de Test…
     expect(step.base).toBe(NUE); // …mais PAS sur la Compétence (LDB 09 l.17)
@@ -98,7 +98,7 @@ describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du dép
     const [leader] = tousLesHerosDeScenario(idsDeTest);
     marchandeurEmpoisonne(leader);
     setupPort([leader]);
-    lesDesA(1, 20, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', LOT_ENC));
+    lesDesA(1, 20, () => acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', LOT_ENC));
     expect(departageEtLit()).toBeLessThan(0);
   });
 });

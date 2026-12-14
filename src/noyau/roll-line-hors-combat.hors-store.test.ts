@@ -69,7 +69,7 @@ describe('Naufrage — Natation montée par `rollStep` (#1153 L3)', () => {
     const jetee = testValue(nageur, { skill: { id: 'natation' }, characteristic: 'force' });
     expect(jetee, 'l’État sépare la nue de la valeur jetée — sinon le test ne prouve rien').toBeLessThan(nue);
     const diff = rule('mer-naufrage-natation') as Difficulty;
-    banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] }, } as never);
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] }, } as never);
 
     beginShipwreck(get, set);
     const step = get().pendingCascade!.participants.find((s) => s.kind === 'naufrageNatation')!;
