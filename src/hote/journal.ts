@@ -95,7 +95,7 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true,
 };
 
 /** Le libellé de la réserve qu'écrit un fait `reserve`, celui de la fiche. */
@@ -800,6 +800,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       src: source ? ` (${source})` : '',
     });
     case 'objet': return texteDObjet(f, name);
+    case 'amelioration': return t('journal.amelioration', {
+      name, amelioration: f.amelioration.nom, n: f.valeur > 1 ? ` ×${f.valeur}` : '', src: source ? ` (${source})` : '',
+    });
     case 'jauge': return t(`journal.jauge.${f.jauge}`, {
       name, delta: avecSigne(f.valeur), total: f.total,
       facteur: f.facteur ? t('journal.jauge.facteur', { facteur: f.facteur.nom }) : '',

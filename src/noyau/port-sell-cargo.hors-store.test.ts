@@ -17,6 +17,7 @@ import { entreeDeRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { humanizeRefus } from './codex/humanize';
 import { toMoney } from '../engine/money';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -93,7 +94,7 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     await drain();
     expect(get().pendingCascade).toBeNull();
     expect(get().vessel!.cargo).toHaveLength(0); // lot ENTIER vendu
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /vendus.*: (?!0 sc)\S/.test(l))).toBe(true); // revenu conclu (> 0)
+    expect(faitsDe(get().journal).some((f) => f.genre === 'argent' && f.valeur > 0)).toBe(true); // revenu conclu (> 0)
     expect(get().journal.map((e) => texteDe(e)).some((l) => /Aucun marchandeur — prix d’offre pris tel quel/.test(l))).toBe(true);
   });
 
