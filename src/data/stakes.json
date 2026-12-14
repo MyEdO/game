@@ -1797,6 +1797,23 @@
     }
   },
   {
+    "id": "intimider-test",
+    "type": "stakes",
+    "label": "Intimider",
+    "cascade": "flux",
+    "template": "Test opposé d’Intimidation contre Calme, ou contre le Commandement du chef d’une bande bien menée — réussi : la cible a Peur de l’intimidateur, d’Indice 1, plus 1 par DR au-delà du premier.",
+    "form": "descripteur",
+    "rule": {
+      "id": "peur",
+      "type": "psychology"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 169,
+      "note": "CRB 037 l.31-37"
+    }
+  },
+  {
     "id": "desarmer-test",
     "type": "stakes",
     "label": "Désarmer",
@@ -1896,142 +1913,6 @@
       "book": "livre-de-base",
       "page": 127,
       "note": "LDB 09 l.399"
-    }
-  },
-  {
-    "id": "soin-blessures",
-    "type": "stakes",
-    "label": "Soin de Blessures",
-    "cascade": "flux",
-    "template": "Réussi : le patient regagne Bonus d’Intelligence + DR Points de Blessure ; il ne bénéficie que d’un jet de Guérison par rencontre. Échec Stupéfiant : Infection Mineure.",
-    "form": "descripteur",
-    "rule": {
-      "id": "guerison",
-      "type": "skill"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 123,
-      "note": "LDB 09 l.243"
-    }
-  },
-  {
-    "id": "soin-blessures-bandages",
-    "type": "stakes",
-    "label": "Soin de Blessures sous Bandages",
-    "cascade": "flux",
-    "template": "Réussi : le patient regagne Bonus d’Intelligence + DR Points de Blessure, et aucune Infection ne se développera suite à la blessure ; il ne bénéficie que d’un jet de Guérison par rencontre. Réussi ou non : une unité de Bandages s’use, et le patient reçoit une Aide Médicale. Échec Stupéfiant : Infection Mineure.",
-    "form": "descripteur",
-    "rule": {
-      "id": "guerison",
-      "type": "skill"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 123,
-      "note": "LDB 09 l.260 ; LDB 18 l.311"
-    }
-  },
-  {
-    "id": "soin-hemorragie",
-    "type": "stakes",
-    "label": "Arrêt d’Hémorragie",
-    "cascade": "flux",
-    "template": "Réussi : 1 État Hémorragique retiré, et 1 de plus par DR.",
-    "form": "descripteur",
-    "rule": {
-      "id": "guerison",
-      "type": "skill"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 123,
-      "note": "LDB 09 l.243"
-    }
-  },
-  {
-    "id": "soin-hemorragie-bandages",
-    "type": "stakes",
-    "label": "Arrêt d’Hémorragie sous Bandages",
-    "cascade": "flux",
-    "template": "Réussi : 1 État Hémorragique retiré, 1 de plus par DR, et 1 de plus pour les Bandages. Réussi ou non : une unité de Bandages s’use, et le patient reçoit une Aide Médicale.",
-    "form": "descripteur",
-    "rule": {
-      "id": "guerison",
-      "type": "skill"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 123,
-      "note": "LDB 09 l.261 ; LDB 74 l.41 ; LDB 18 l.311"
-    }
-  },
-  {
-    "id": "soin-hemorragie-dexterite",
-    "type": "stakes",
-    "label": "Arrêt d’Hémorragie à la Dextérité",
-    "cascade": "flux",
-    "template": "Réussi : 1 État Hémorragique retiré. Réussi ou non : une unité de Bandages s’use, et le patient reçoit une Aide Médicale.",
-    "form": "descripteur",
-    "rule": {
-      "id": "dexterite",
-      "type": "characteristic"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 308,
-      "note": "LDB 74 l.41 ; LDB 18 l.311"
-    }
-  },
-  {
-    "id": "soin-dechirure",
-    "type": "stakes",
-    "label": "Soin d’une déchirure",
-    "cascade": "flux",
-    "template": "Le jet est consommé, réussi ou non — une seule fois par séquelle. Réussi sur une déchirure mineure : convalescence raccourcie d’1 jour + 1 par DR ; sur une déchirure majeure, la Guérison ne fait que diagnostiquer le délai restant.",
-    "form": "descripteur",
-    "rule": {
-      "id": "guerison",
-      "type": "skill"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 179,
-      "note": "LDB 18 l.222"
-    }
-  },
-  {
-    "id": "soin-munition-logee",
-    "type": "stakes",
-    "label": "Retrait d’une munition logée",
-    "cascade": "flux",
-    "template": "Réussi : 1 munition logée retirée. Raté : elle reste.",
-    "form": "descripteur",
-    "rule": {
-      "id": "guerison",
-      "type": "skill"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 291,
-      "note": "LDB 62 l.250"
-    }
-  },
-  {
-    "id": "soin-infection",
-    "type": "stakes",
-    "label": "Traiter une infection de plaie",
-    "cascade": "flux",
-    "template": "Réussi : une infection de plaie guérit. Raté : elle persiste.",
-    "form": "descripteur",
-    "rule": {
-      "id": "guerison",
-      "type": "skill"
-    },
-    "source": {
-      "book": "core-rulebook-5e",
-      "page": 171,
-      "note": "CRB 038 l.31"
     }
   },
   {
@@ -2814,6 +2695,23 @@
       "book": "core-rulebook-5e",
       "page": 169,
       "note": "CRB 037 l.29"
+    }
+  },
+  {
+    "id": "encouragement",
+    "type": "stakes",
+    "label": "Encourager",
+    "cascade": "combat",
+    "template": "Réussite : l’allié choisi perd un État Brisé, plus un par DR au-delà du premier, de lui ou d’un autre allié. Échec : rien.",
+    "form": "descripteur",
+    "rule": {
+      "id": "brise",
+      "type": "etat"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 169,
+      "note": "CRB 037 l.27"
     }
   },
   {

@@ -91,7 +91,8 @@ const PORTEURS_FIXES = DEFS_DE_DOCUMENT.flatMap((def) => {
   const donnee: unknown = JSON.parse(readFileSync(join(process.cwd(), def.root, def.file), 'utf8'));
   let chemin: readonly (string | number)[] | undefined;
   coDescendre(def.schema, donnee, (p) => {
-    if (!p.noeuds.includes(testFixeSchema)) return;
+    // Une variante complète déclare `test: null` pour l'absent (#6165) : aucun Test fixe à y altérer.
+    if (!p.noeuds.includes(testFixeSchema) || p.valeur === null) return;
     chemin = p.chemin;
     return 'arreter';
   });

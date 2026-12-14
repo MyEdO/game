@@ -67,6 +67,7 @@ import {
 } from '../engine/exposure';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { applyForcedMarch } from '../engine/travel';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
 import { nightBands, bandeDeNuit, type NightRowApplier, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
@@ -98,6 +99,7 @@ import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
+import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
 
@@ -485,11 +487,12 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
 /** Un Échec pose un État Exténué au porteur de la rangée. LDB 09 l.554 */
 const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLEtat(hero, COND.extenue, 1, get().catalogue) }));
 
-/** Le Test de marche forcée du marcheur `h`, étape de nuit. LDB 51 l.195 */
-export const etapeDeMarcheForcee = (h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined =>
-  monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: t('step.marcheForcee'), icon: 'voyage/a-pied',
-    rollLabel: SKILL_RESISTANCE(cat), difficulty: 'intermediaire', stake: stakeRef('nuit', 'marche-forcee', undefined, cat),
-    ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } } }, cat);
+/** Le Test de marche forcée du marcheur `h` (`testDeRegle`), étape de nuit. LDB 51 l.195 */
+export function etapeDeMarcheForcee(h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined {
+  const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
+  return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',
+    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill } } }, cat);
+}
 
 /** CRB 038 l.31, CRB 039 l.173-175. Les avances sans repos peuvent franchir plusieurs
  *  minuits. Recalculer le jet du lendemain après l'issue validée du jour, y compris
@@ -1445,7 +1448,7 @@ export const TABLES = {
       const suite = lendemainDeLInfection(hero, Number(step.meta?.day), Number(step.meta?.dernierJour), cat);
       return { applique, insert: nightBands(suite, get().pendingCascade?.participants === ctx.steps ? get : undefined) };
     },
-    'maladie-test-quotidien': bandeDeNuit((get, _set, _band, row, hero) => {
+    'maladie-test-quotidien': bandeDeNuit((get, set, _band, row, hero) => {
       // Échec d'un Test de cycle quotidien → applique ses ops d'échec (`meta.opsEchec`), via applyOps. Couvre
       // les DEUX porteurs de ce canal : le Test d'un SYMPTÔME (`onTick` — Blessé → contractDisease
       // 'blessure-purulente', Toxine, Vers) ET le Test porté par la MALADIE (`DiseaseDef.dailyTest` —
@@ -1458,7 +1461,7 @@ export const TABLES = {
       // octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
       const { forgerUnId, catalogue } = get();
-      return { applique: applyOps(hero, opsEchec, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, sl: row.result!.sl, source, catalogue }) };
+      return { applique: applyOps(hero, opsEchec, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, sl: row.result!.sl, source, catalogue, ...crochetDePerteHorsCoup(get, set) }) };
     }),
     'maladie-gangrene': bandeDeNuit((_get, _set, _band, row, hero) => {
       return { applique: applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0)) };

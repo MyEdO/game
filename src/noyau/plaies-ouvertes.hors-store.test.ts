@@ -10,7 +10,7 @@ import { applyOps } from '../engine/ops';
 import { loseWounds } from '../engine/conditions';
 import { aucunDe, deFixe } from '../engine/dice.testkit';
 import { infectionsActives, issueDeLInfection, suspendSymptom, tickDisease } from '../engine/disease';
-import { applyHealWounds, resolveBleedHeal, resolveWoundsHeal } from '../engine/healing';
+import { applyHealWounds, resolveSoinDEtat, resolveWoundsHeal } from '../engine/healing';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import type { Combatant, UpkeepDeferTest } from '../engine/types';
@@ -47,7 +47,7 @@ describe('Plaies ouvertes', () => {
   it('le Bandage, le soin réussi ou la magie effective ne protègent pas des pertes ultérieures', () => {
     const h = heros();
     perdre(h);
-    resolveBleedHeal(h, -1, false, { test: 'guerison', bandages: true, roll: 65 }, cat, 2);
+    resolveSoinDEtat(h, 'hemorragique', -1, false, { test: 'guerison', bandages: true, roll: 65 }, cat, 2);
     expect(clore(h)).toEqual([]);
     perdre(h);
     resolveWoundsHeal(h, 3, 0, true, aucunDe, { test: 'soin-aux-animaux', bandages: false }, cat);

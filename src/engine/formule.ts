@@ -173,5 +173,6 @@ export function slBonus(drs: DrsDuCtx, p?: PerSL): number {
   const sl = drLu(drs, p.de);
   if (sl == null || !Number.isFinite(sl)) return 0; // DR absent OU non fini → 0 (jamais de NaN propagé)
   const magnitude = p.onFailure ? Math.max(0, -sl) : Math.max(0, sl);
-  return Math.floor(magnitude / Math.max(1, p.every)) * p.amount;
+  const compte = p.apresLePremier ? Math.max(0, magnitude - 1) : magnitude; // CRB 024 l.26-27 ; CRB 042 l.105
+  return Math.floor(compte / Math.max(1, p.every)) * p.amount;
 }

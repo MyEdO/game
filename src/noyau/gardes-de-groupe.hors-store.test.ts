@@ -150,7 +150,7 @@ describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.338, LDB 16
     poserEtatAAuteur(a, 'empoisonne', 1, null);
     expect(refusDeRecuperation(a)).toBeNull();
     a.wounds = { ...a.wounds, current: 0 };
-    expect(refusDeRecuperation(a)).toBe('empoisonne');
+    expect(refusDeRecuperation(a)).toBe('soinBloque');
   });
 
   it('Empoisonné à 0 Blessure : la nuit ne soigne aucune Blessure, mais l’Exténué se dissipe', () => {

@@ -71,7 +71,7 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
     banc.setState({ battle: { ...banc.getState().battle!, turn: 1 } });
     advanceTurn(banc.getState, banc.setState);
     const dits = banc.getState().battle!.log.filter((e) => e.actorId === E.id);
-    expect(dits.map((e) => ({ kind: e.kind, entree: donneeDe(e.entree), important: isImportantEvent(e) }))).toEqual([
+    expect(dits.map((e) => ({ kind: e.kind, entree: donneeDe(e.entree), important: isImportantEvent(e, banc.getState().catalogue) }))).toEqual([
       { kind: 'etat', entree: faitDEtat(E.id, COND.inconscient), important: true },
     ]);
   });

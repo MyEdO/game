@@ -268,7 +268,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     c.wounds.current = 0;
     const bilan = { jets: [], constats: [] as EntreeDuJournal[] };
     const journal = restRecovery(c, deFixe(1), 1, bilan);
-    const sans: EntreeDuJournal = { sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'empoisonne' } };
+    const sans: EntreeDuJournal = { sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'soinBloque' } };
     expect(journal.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);
     expect(bilan.constats.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);
   });

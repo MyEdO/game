@@ -149,7 +149,258 @@
       "id": "fureur"
     },
     "marqueCouleur": "#c0301e",
-    "marqueVisuel": "rage"
+    "marqueVisuel": "rage",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "041",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "frenzy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "de197d970596866c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 184,
+          "note": "CRB 041 l.27-33"
+        },
+        "maison": "Fin quand plus aucun ennemi n’est en vue (CRB 115 l.114 ; lecture A36 de #6165) ; l’Exténué de la sortie se retire après 5 minutes (CRB 042 l.95 ; A15).",
+        "passive": [
+          {
+            "op": "grantFreeAttack",
+            "weapon": "held",
+            "when": "available"
+          }
+        ],
+        "effects": [
+          {
+            "trigger": "onTurnStart",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "sonne"
+                    },
+                    "op": ">",
+                    "value": 0
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "inconscient"
+                    },
+                    "op": ">",
+                    "value": 0
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "foeInLoS"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "endPsych",
+                          "type": {
+                            "id": "frenesie"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "capability",
+                        "who": "target",
+                        "id": "frenesieMaitrisee"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "durationMinutes": 5
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trigger": "onGainCondition",
+            "condition": "sonne",
+            "on": "soi",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "endPsych",
+                        "type": {
+                          "id": "frenesie"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "capability",
+                      "who": "target",
+                      "id": "frenesieMaitrisee"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "durationMinutes": 5
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "trigger": "onGainCondition",
+            "condition": "inconscient",
+            "on": "soi",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "endPsych",
+                        "type": {
+                          "id": "frenesie"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "capability",
+                      "who": "target",
+                      "id": "frenesieMaitrisee"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "durationMinutes": 5
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "gating": null,
+        "psychImmune": true,
+        "pasDeGainDElan": null,
+        "saufAllies": null,
+        "testUniqueAuPlusHaut": null,
+        "cibles": null,
+        "endedByOtherPsych": null,
+        "immuneToFromTarget": null,
+        "enversLaCibleToujours": null,
+        "combat": {
+          "meleeDamageBonus": true
+        },
+        "attackDR": null,
+        "immuneWhileActive": null,
+        "containedSocialMod": null,
+        "socialEnversLaCible": null,
+        "targetCauses": null,
+        "triggerOn": null,
+        "retestAt": null,
+        "stake": null,
+        "stakeForm": null,
+        "resolution": null,
+        "failCondition": null,
+        "failAmount": null,
+        "becomes": null,
+        "test": null,
+        "attaqueSaCible": null,
+        "aucunTestSocialEnvers": null
+      }
+    ]
   },
   {
     "id": "peur",
@@ -197,7 +448,81 @@
       "id": "effroi"
     },
     "marqueCouleur": "#8a70c0",
-    "marqueVisuel": "effroi"
+    "marqueVisuel": "effroi",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "041",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fear-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "ae41478352e147f4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 183,
+          "note": "CRB 041 l.21-25"
+        },
+        "maison": "Test de Calme Challenging (+0 SL) (CRB 024 l.77 ; lecture A24 de #6165) ; un jet par Round, surmontée quand le cumul atteint l’Indice (CRB 041 l.23 ; A27, A29) ; sous 0 DR, la tentative échoue, la Peur reste et le cumul repart de 0 (CRB 076 l.113 ; A31) ; le Momentum détenu reste (A26) ; l’Avantage va à la seule source (A28) ; « known allies » = les combattants du camp du porteur (CRB 041 l.23 ; A32) ; plusieurs sources : un seul cumul, porté par chaque Peur du Test unique (CRB 041 l.23).",
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "melee",
+            "amount": 1,
+            "unite": "avantage",
+            "vs": "source"
+          }
+        ],
+        "effects": null,
+        "gating": null,
+        "psychImmune": null,
+        "pasDeGainDElan": true,
+        "saufAllies": true,
+        "testUniqueAuPlusHaut": true,
+        "cibles": null,
+        "endedByOtherPsych": null,
+        "immuneToFromTarget": null,
+        "enversLaCibleToujours": null,
+        "combat": null,
+        "attackDR": null,
+        "immuneWhileActive": null,
+        "containedSocialMod": null,
+        "socialEnversLaCible": null,
+        "targetCauses": null,
+        "triggerOn": null,
+        "retestAt": null,
+        "stake": [
+          {
+            "genre": "etendu",
+            "titre": "Test étendu",
+            "effet": "les DR se cumulent d’un Round à l’autre vers l’Indice {indice}. Tant qu’il n’est pas atteint, vous ne gagnez pas de Momentum et les attaques de Corps à corps de sa source contre vous ont l’Avantage ; sous 0 DR, la tentative échoue et le cumul repart de 0."
+          }
+        ],
+        "stakeForm": "descripteur",
+        "resolution": "etendu",
+        "failCondition": null,
+        "failAmount": null,
+        "becomes": null,
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        },
+        "attaqueSaCible": null,
+        "aucunTestSocialEnvers": null
+      }
+    ]
   },
   {
     "id": "terreur",
@@ -251,7 +576,83 @@
       "id": "effroi"
     },
     "marqueCouleur": "#6a4aa0",
-    "marqueVisuel": "effroi"
+    "marqueVisuel": "effroi",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "041",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "terror-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "855fefdd72aaaac4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 184,
+          "note": "CRB 041 l.41-45"
+        },
+        "maison": "Test de Calme Challenging (+0 SL) (CRB 024 l.77 ; lecture A24 de #6165) ; échec : l’Indice plus un État Brisé par DR d’échec au-delà du premier, l’Indice seul à −0 DR (CRB 041 l.43 ; A33, A34) ; « known ally » = un combattant du camp du porteur (CRB 041 l.43 ; A32). Réussi, le Test pose la Terreur active, bornée à la rencontre, qui immunise contre toute Terreur (CRB 041 l.43) ; une source de Terreur que cette immunité couvre cause quand même la Peur de son Indice (CRB 041 l.45 ; lecture A56 de #6165).",
+        "passive": null,
+        "effects": null,
+        "gating": null,
+        "psychImmune": null,
+        "pasDeGainDElan": null,
+        "saufAllies": true,
+        "testUniqueAuPlusHaut": true,
+        "cibles": null,
+        "endedByOtherPsych": null,
+        "immuneToFromTarget": null,
+        "enversLaCibleToujours": null,
+        "combat": null,
+        "attackDR": null,
+        "immuneWhileActive": [
+          "terreur"
+        ],
+        "containedSocialMod": null,
+        "socialEnversLaCible": null,
+        "targetCauses": null,
+        "triggerOn": null,
+        "retestAt": null,
+        "stake": [
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "État Brisé — {indice} rang(s), +1 par DR d’échec au-delà du premier. Dans les deux cas la créature cause ensuite la Peur, d’Indice {indice}."
+          }
+        ],
+        "stakeForm": "descripteur",
+        "resolution": "terreur",
+        "failCondition": {
+          "id": "brise"
+        },
+        "failAmount": {
+          "base": "indice",
+          "perDegreeOfFailure": 1,
+          "apresLePremier": true
+        },
+        "becomes": {
+          "id": "peur"
+        },
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        },
+        "attaqueSaCible": null,
+        "aucunTestSocialEnvers": null
+      }
+    ]
   },
   {
     "id": "animosite",
@@ -374,7 +775,108 @@
     "rendu": {
       "id": "fureur"
     },
-    "marqueCouleur": "#c86a30"
+    "marqueCouleur": "#c86a30",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "041",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "animosity-target",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "060ad051dcd32032"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 183,
+          "note": "CRB 041 l.15-19"
+        },
+        "maison": "Test de Calme Challenging (+0 SL) (CRB 024 l.77 ; lecture A24 de #6165) ; « for a while » : l’Animosité active cesse quand aucun membre hostile de sa Cible n’est plus en vue (CRB 041 l.17 ; A41) ; « interacting with that group » : tout Test fondé sur la Sociabilité envers un interlocuteur ou un opposant perçu du groupe, Désavantage tant que le Trait est possédé ; « to oppose or disparage them » : +1 DR à ces mêmes Tests tant que l’affliction est active ; sans interlocuteur connu, rien (CRB 041 l.17 ; CRB 115 l.15 ; A49).",
+        "passive": null,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "cibleEnVue",
+                  "hostiles": true
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "endPsych",
+                      "instance": "courante"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "psychImmune": null,
+        "pasDeGainDElan": null,
+        "saufAllies": null,
+        "testUniqueAuPlusHaut": null,
+        "cibles": [
+          "groupe",
+          "individu"
+        ],
+        "endedByOtherPsych": true,
+        "immuneToFromTarget": null,
+        "enversLaCibleToujours": null,
+        "combat": null,
+        "attackDR": null,
+        "immuneWhileActive": null,
+        "containedSocialMod": null,
+        "socialEnversLaCible": {
+          "desavantage": true,
+          "drSiActive": 1
+        },
+        "targetCauses": null,
+        "triggerOn": null,
+        "retestAt": "roundEnd",
+        "stake": [
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "l’Animosité devient ACTIVE envers sa Cible : vous devez l’insulter, la dénigrer ou l’attaquer. Elle cesse dès qu’une Peur ou une Terreur vous saisit."
+          }
+        ],
+        "stakeForm": "descripteur",
+        "resolution": "simple",
+        "failCondition": null,
+        "failAmount": null,
+        "becomes": null,
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        },
+        "attaqueSaCible": true,
+        "aucunTestSocialEnvers": null
+      }
+    ],
+    "attaqueSaCible": true
   },
   {
     "id": "haine",
@@ -478,7 +980,110 @@
       "id": "fureur"
     },
     "marqueCouleur": "#a02020",
-    "marqueVisuel": "rage"
+    "marqueVisuel": "rage",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "041",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hatred-target",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f480ce31f73a745e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 184,
+          "note": "CRB 041 l.35-39"
+        },
+        "maison": "Retenue par un Test de Calme Challenging (+0 SL) en fin de Round (CRB 024 l.77 ; lecture A39 de #6165) ; le bonus et les immunités envers la Cible restent, Test réussi compris (CRB 041 l.39 ; A38).",
+        "passive": null,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "cibleEnVue"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "endPsych",
+                      "instance": "courante"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "psychImmune": null,
+        "pasDeGainDElan": null,
+        "saufAllies": null,
+        "testUniqueAuPlusHaut": null,
+        "cibles": [
+          "groupe",
+          "individu"
+        ],
+        "endedByOtherPsych": null,
+        "immuneToFromTarget": [
+          "peur"
+        ],
+        "enversLaCibleToujours": true,
+        "combat": null,
+        "attackDR": {
+          "amount": 1,
+          "vs": "group"
+        },
+        "immuneWhileActive": null,
+        "containedSocialMod": null,
+        "socialEnversLaCible": null,
+        "targetCauses": null,
+        "triggerOn": null,
+        "retestAt": "roundEnd",
+        "stake": [
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "la Haine devient ACTIVE envers sa Cible : vous devez la détruire par le moyen le plus rapide et le plus mortel. Réussi ou non, vous gardez +1 DR à vos attaques contre elle et ignorez la Peur qu’elle cause."
+          }
+        ],
+        "stakeForm": "descripteur",
+        "resolution": "simple",
+        "failCondition": null,
+        "failAmount": null,
+        "becomes": null,
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        },
+        "attaqueSaCible": true,
+        "aucunTestSocialEnvers": true
+      }
+    ],
+    "attaqueSaCible": true,
+    "aucunTestSocialEnvers": true
   },
   {
     "id": "prejuge",
@@ -734,6 +1339,67 @@
       "id": "effroi"
     },
     "marqueCouleur": "#9070b0",
-    "marqueVisuel": "effroi"
+    "marqueVisuel": "effroi",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "afraid-target",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "447b112b0a66addc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.7"
+        },
+        "maison": "Sans Rating de Peur de la Cible, l’Indice vaut 1 (CRB 115 l.104 ; lecture A30 de #6165).",
+        "passive": null,
+        "effects": null,
+        "gating": null,
+        "psychImmune": null,
+        "pasDeGainDElan": null,
+        "saufAllies": null,
+        "testUniqueAuPlusHaut": null,
+        "cibles": [
+          "groupe",
+          "individu"
+        ],
+        "endedByOtherPsych": null,
+        "immuneToFromTarget": null,
+        "enversLaCibleToujours": null,
+        "combat": null,
+        "attackDR": null,
+        "immuneWhileActive": null,
+        "containedSocialMod": null,
+        "socialEnversLaCible": null,
+        "targetCauses": {
+          "kind": "peur",
+          "indice": 1
+        },
+        "triggerOn": null,
+        "retestAt": null,
+        "stake": null,
+        "stakeForm": null,
+        "resolution": null,
+        "failCondition": null,
+        "failAmount": null,
+        "becomes": null,
+        "test": null,
+        "attaqueSaCible": null,
+        "aucunTestSocialEnvers": null
+      }
+    ]
   }
 ]

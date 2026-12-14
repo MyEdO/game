@@ -63,7 +63,8 @@ import {
   possesses,
   isSocialTest,
   socialPsychLabel,
-  socialPsychLines,
+  modificateursSociauxPsy,
+  testSocialInterdit,
   testValue,
   refusPersonneNePeutTenter,
   refusNePeutTenter,
@@ -108,6 +109,7 @@ import {
   ouvrirLesContagions,
   refusDuLancer,
 } from './combatFlow';
+import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import { placeById, quaiDuGroupe } from './worldMap';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
@@ -746,7 +748,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
   const now = base.now ?? etat.gameTime;
   const ctx = leafOpsCtx({
     ...base, now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
-    ...crochetsDeCorruption(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
+    ...crochetsDeCorruption(get, set), ...crochetDePerteHorsCoup(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
@@ -954,6 +956,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     idNeuf: etat.forgerUnId,
     catalogue: etat.catalogue,
     ...crochetsDeCorruption(get, set),
+    ...crochetDePerteHorsCoup(get, set),
     ...campAdvantageHooks(get),
     ...crochetDuSol(get, set),
     ...crochetDeZone(get),
@@ -1433,13 +1436,17 @@ function preparerLeTestDeScene(
     const ligne = statut && ligneDeStatut(statut.competence, actorStatus(acteur, cat), statut.target, { ...statut, reaction: options?.reaction }, cat);
     return ligne && ligne.value < 0 && hasActiveFlag(acteur, 'penalitesDeStatutIgnorees') ? { ...ligne, value: 0 } : ligne || undefined;
   };
-  // LDB 21 ; LDB 08
-  const lignesPsy = (acteur: Combatant) => (groupes ? socialPsychLines(acteur, groupes, cat) : []);
+  // LDB 21 ; LDB 08 ; CRB 041 l.17 ; CRB 115 l.15
+  const sociauxPsy = (acteur: Combatant) => (groupes ? modificateursSociauxPsy(acteur, groupes, cat) : { mods: [], modsDR: [], sources: [] });
+  const lignesPsy = (acteur: Combatant) => sociauxPsy(acteur).mods;
   const lignesSociales = (acteur: Combatant): ModLine[] => {
     const ligne = ligneStatut(acteur);
     return ligne ? [...lignesPsy(acteur), ligne] : lignesPsy(acteur);
   };
-  const admis = (c: Combatant): boolean => !parmi || parmi.includes(c.id);
+  // LDB 21 l.39 ; CRB 041 l.37
+  const interdit = (c: Combatant): boolean => !!groupes && testSocialInterdit(c, groupes, cat);
+  const admis = (c: Combatant): boolean => (!parmi || parmi.includes(c.id)) && !interdit(c);
+  if (imposed && !admis(imposed)) return undefined;
   // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
   // MDG 15 l.197 ; LDB 23 l.197
   const commune = parmi || imposed ? undefined : resoudreFlowTest(spec, { cc, groupe: s.party, catalogue: cat });
@@ -1456,12 +1463,13 @@ function preparerLeTestDeScene(
     ...(imposed ? { impose: imposed } : {}),
     // LDB 12 l.187-197
     soutiens: (jeteur) => soutiensPossibles(s, jeteur),
-    eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true,
+    eligible: (aidant, jeteur) => (adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true) && !interdit(aidant),
     ...(spec.noSupport ? { sansSoutien: true } : {}),
     dansLaValeur: lignesSociales,
   }, voies, {
     difficulty: (acteur) => decisionDe(acteur).difficulty,
-    ...(regarde ? { sources: (acteur: Combatant) => sourcesDuRegard(s, regarde, acteur, cat) } : {}),
+    sources: (acteur: Combatant) => [...(regarde ? sourcesDuRegard(s, regarde, acteur, cat) : []), ...sociauxPsy(acteur).sources],
+    surLeDR: (acteur: Combatant) => sociauxPsy(acteur).modsDR,
     sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
   }, cat);
   if (!groupe) return undefined;
@@ -1552,7 +1560,7 @@ export function openSkillTest(
     pendingTest: {
       actorId: def.id, label, skill, skillValue: def.value, difficulty: def.difficulty,
       sujet: sujetDeLaVoie(def.teste, { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }), // #2097 ; réf structurée pour talentTestSLBonus (LDB 10)
-      requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, psychMod: def.psychMod, psychDetail: def.psychDetail,
+      requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, ...(def.modsDR ? { modsDR: def.modsDR } : {}), psychMod: def.psychMod, psychDetail: def.psychDetail,
       itemUid: def.itemUid, isDouble: false, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,
       capriciousRoll, capriciousDR: capDR || undefined,

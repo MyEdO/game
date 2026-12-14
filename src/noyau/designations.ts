@@ -8,6 +8,7 @@
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { actesDeSoin, actesDeSoinOfferts, libelleDeLActe, type HealMode } from '../engine/healing';
 import { gestesOfferts } from './creation/vueDeLaCreation';
 import { herosHorsScene, herosPlaces, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { portesDuMobile } from './marcheDuGroupe';
@@ -138,6 +139,8 @@ export type IdDeSort = string;
 export type IdDePanoplie = string;
 /** Un État du catalogue (`etats.json`). */
 export type IdDeCondition = string;
+/** Un acte de soin de l'infirmerie : un acte du corps, ou l'État que l'acte retire (`actesDeSoin`). */
+export type IdDActeDeSoin = HealMode;
 /** Une Faveur due au groupe (`favors`), par son `id`. */
 export type IdDeFaveur = string;
 /** Une Activité du catalogue (`activities.json`) : d'interlude, de préparation ou Scène de bataille. */
@@ -434,6 +437,17 @@ export const DESIGNATIONS = {
   IdDeSort: { mot: 'id de sort', ...designationDeCollection('spells') },
   IdDePanoplie: { mot: 'id de panoplie', lire: (s) => sansDoublon(ids(lesPanoplies(s))), nom: (s) => parLabel(lesPanoplies(s)) },
   IdDeCondition: { mot: 'id d’État', ...designationDeCollection('etats') },
+  IdDActeDeSoin: {
+    mot: 'id d’acte de soin',
+    lire: (s) => actesDeSoinOfferts(catalogueDu(s)),
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return (id) => {
+        const acte = actesDeSoin(cat).find((a) => a === id);
+        return acte === undefined ? null : libelleDeLActe(acte, cat);
+      };
+    },
+  },
   IdDeFaveur: { mot: 'id de Faveur', lire: (s) => ids(s.favors), nom: (_s) => sansNom },
   IdDActivite: { mot: 'id d’Activité', ...designationDeCollection('activities') },
   IdDeRangeeDeSite: { mot: 'id de rangée de site', ...designationDeCollection('citesTemples') },

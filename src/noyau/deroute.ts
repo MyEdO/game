@@ -42,7 +42,8 @@ const estTue = (c: Combatant, cat: Catalogue): boolean => c.dead === true || hor
 
 const enBataille = (battle: BattleState, ids: readonly string[] = []): Combatant[] => ids.flatMap((id) => inBattleId(battle, id) ?? []);
 
-const membresDe = (battle: BattleState, camp: Camp): Combatant[] => enBataille(battle, battle.bandes?.[camp]?.effectif);
+/** Les membres de la bande `camp`, figée à l'ouverture du combat. */
+export const membresDe = (battle: BattleState, camp: Camp): Combatant[] => enBataille(battle, battle.bandes?.[camp]?.effectif);
 
 /** La morale de la bande `camp` : celle de la rencontre pour ses adversaires du groupe, sinon celle des règles
  *  optionnelles. MSRC 14 l.163-165 ; #5222 */
@@ -72,7 +73,7 @@ const etapeEnAttente = (s: Jeu, camp: Camp): boolean =>
   [s.pendingCascade, ...s.suspendedCascades].some((c) => c?.participants.slice(c.cursor).some((e) => e.kind === DEROUTE && e.meta?.bande === camp));
 
 /** Le chef de la bande parmi ses membres debout : le meneur pour le groupe, sinon le premier au meilleur Commandement. */
-function chefDe(s: Jeu, camp: Camp, aptes: Combatant[]): Combatant | undefined {
+export function chefDe(s: Jeu, camp: Camp, aptes: Combatant[]): Combatant | undefined {
   const meneur = camp === 'groupe' ? meneurDuMonde(s) : undefined;
   return aptes.find((c) => c.id === meneur?.id) ?? testeurDOffice({ membres: aptes, sansSoutien: true }, COMMANDEMENT, 'chef')?.actor;
 }

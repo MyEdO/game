@@ -35,7 +35,7 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
     'etats.json': [
       ...ETATS_DU_COMBAT,
       { ...ETAT, id: 'munition-logee', label: 'Munition du témoin' },
-      { ...ETAT, id: 'hemorragique', label: 'Hémorragie du témoin',
+      { ...ETAT, id: 'hemorragique', label: 'Hémorragie du témoin', retireParSoins: { libelle: 'Arrêter l’Hémorragie du témoin', difficulty: 'intermediaire' },
         ...(a ? {} : { lockedUntil: { kind: 'has', who: 'target', what: 'group', ref: { id: 'nain' } } }) },
     ],
     'skills.json': [CORPS_A_CORPS,
@@ -43,7 +43,7 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
     ],
     'psychology.json': [{
       id: PULSION, type: 'psychology', label: 'Pulsion du témoin', marqueCouleur: '#885555', rendu: null, source: SOURCE,
-      cibles: ['individu'], ...(a ? { attackDR: { vs: 'group', amount: 1 } } : {}),
+      cibles: ['individu'], ...(a ? { attaqueSaCible: true } : {}),
     }],
   });
 }

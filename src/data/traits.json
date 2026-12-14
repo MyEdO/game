@@ -46,7 +46,50 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : un Talent, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cold-blooded",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "96e8507107c16d6a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.62"
+        },
+        "capabilities": {
+          "premierRetraitDiffere": [
+            "surpris"
+          ]
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": 1,
+            "unite": "avantage",
+            "skills": [
+              {
+                "id": "calme"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "affame",
@@ -115,7 +158,93 @@
     ],
     "rendu": {
       "id": "morsure"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hungry",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "65002b14b5cd0b7f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.134"
+        },
+        "effects": [
+          {
+            "trigger": "onKill",
+            "on": "soi",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "accessible"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "loseTurn"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onCorpseFound",
+            "on": "soi",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "accessible"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "loseTurn"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "amphibie",
@@ -287,6 +416,11 @@
           "book": "core-rulebook-5e",
           "page": 356,
           "note": "CRB 115 l.19"
+        },
+        "capabilities": {
+          "psychImmuneAvecElan": [
+            "peur"
+          ]
         }
       }
     ],
@@ -799,7 +933,36 @@
     "capabilities": {
       "psychType": "phobie",
       "psychIndice": 0
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "afraid-target",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "447b112b0a66addc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.7"
+        },
+        "capabilities": {
+          "psychType": "phobie"
+        }
+      }
+    ]
   },
   {
     "id": "elite",
@@ -941,12 +1104,47 @@
     },
     "capabilities": {
       "mindless": true,
-      "woundsUseForce": true
+      "woundsUseForce": true,
+      "psychImmune": true
     },
     "passive": [
       {
         "op": "attackKeyword",
         "keyword": "magic"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "construct",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "107badc29500aa2d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.70"
+        },
+        "capabilities": {
+          "mindless": true,
+          "woundsUseForce": true,
+          "substitueLaCaracteristique": {
+            "de": "force-mentale",
+            "par": "endurance"
+          }
+        }
       }
     ]
   },
@@ -1879,7 +2077,37 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Effrayant, Peur 1 par prise, première prise (LDB 07 l.105), par point d’Indice ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fear-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "961c32edeab1bfda"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.104"
+        },
+        "capabilities": {
+          "psychType": "peur",
+          "psychIndice": 1
+        }
+      }
+    ]
   },
   {
     "id": "pisteur",
@@ -2347,6 +2575,32 @@
         }
       }
     ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "stupid",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d1e8a39763b7b506"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.304"
+        }
+      }
+    ],
     "rendu": null
   },
   {
@@ -2363,6 +2617,63 @@
     "grantsManeuvers": [
       {
         "id": "pietinement"
+      }
+    ],
+    "capabilities": {
+      "psychParTaille": [
+        {
+          "psych": {
+            "id": "peur"
+          },
+          "ecartMin": 1,
+          "indice": "ecart"
+        },
+        {
+          "psych": {
+            "id": "terreur"
+          },
+          "ecartMin": 2,
+          "indice": "ecart"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "size-various",
+              "secOcc": 1,
+              "b0": 0,
+              "finSec": "outnumbering-larger-creatures",
+              "finSecOcc": 1,
+              "b1": 3,
+              "sum": "d33b33f7022040e0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.204-256"
+        },
+        "capabilities": {
+          "psychParTaille": [
+            {
+              "psych": {
+                "id": "peur"
+              },
+              "ecartMin": 1,
+              "indice": 1
+            }
+          ]
+        }
       }
     ]
   },
@@ -2721,6 +3032,7 @@
     "capabilities": {
       "psychType": "animosite",
       "psychCible": "nurgle",
+      "psychReciproque": true,
       "grantGroups": [
         "tzeentch"
       ],
@@ -3310,6 +3622,7 @@
       "frenzyCapable": true,
       "psychType": "animosite",
       "psychCible": "slaanesh",
+      "psychReciproque": true,
       "grantGroups": [
         "khorne"
       ]
@@ -3395,6 +3708,222 @@
         "op": "grantCareerTalent",
         "talent": {
           "id": "vigilance"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-nurgle",
+    "type": "traits",
+    "label": "Marque de Nurgle",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "115",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mark-of-chaos-god",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "6c359556239d104b"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 359,
+      "note": "CRB 115 l.162"
+    },
+    "capabilities": {
+      "psychType": "animosite",
+      "psychCible": "tzeentch",
+      "psychReciproque": true,
+      "grantGroups": [
+        "nurgle"
+      ]
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "endurance",
+        "mod": 10
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "savoir-vivre",
+          "spec": "suivants-de-nurgle"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "effrayant"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "dur-a-cuire"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "endurci"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "machoires-d-acier"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "menacant"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "resistance",
+          "spec": "poison"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "resistance",
+          "spec": "maladie"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "robuste"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "perseverant"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "tres-resistant"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-slaanesh",
+    "type": "traits",
+    "label": "Marque de Slaanesh",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "115",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mark-of-chaos-god",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d2d17845910a0ea4"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 359,
+      "note": "CRB 115 l.164"
+    },
+    "capabilities": {
+      "psychType": "animosite",
+      "psychCible": "khorne",
+      "psychReciproque": true,
+      "grantGroups": [
+        "slaanesh"
+      ]
+    },
+    "passive": [
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sans-peur"
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "savoir-vivre",
+          "spec": "suivants-de-slaanesh"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "attirant"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "baratiner"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "frappe-precise"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "maitrise-du-combat"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "sociable"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "exaltant"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "reflexes-foudroyants"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "doigts-de-fee"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "resistance",
+          "spec": "poison"
+        }
+      },
+      {
+        "op": "grantCareerTalent",
+        "talent": {
+          "id": "perspicace"
         }
       }
     ]

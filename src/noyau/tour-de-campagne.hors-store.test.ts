@@ -15,6 +15,7 @@
  * déclarées compagnies de départ de la carte (plan § 3.12).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { ouvrirAuGroupe, ouvrirLeLancement, rouvrirLaSauvegarde, ErreurDeGeste, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from '../hote/partie';
 import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
@@ -989,6 +990,24 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       const marche = marcheDe(r, membre(r, 'mb'));
       auSiege(r, 'resoudreLeTour');
       expect(marcheDe(r, membre(r, 'mb')), 'la tranche n’est jugée qu’une fois').toEqual(marche);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('cœur 5e : à 8 h par jour, la tranche donne la Fatigue d’Encombrement, sans Test de marche forcée, règle du seul LDB (LDB 51 l.195 ; CRB 085 l.51 ; #1816)', () => {
+    const jeu5e: JeuOuvert = { ...JEU, composition: { regles: {}, coeur: '5e' } };
+    const o = lancerSur(carteDeBase(40));
+    const c = poserSous(o, 'Marcheurs', ['ma', 'mb'], X, GUILDE, 'marcheurs');
+    const r = avecLesMouvements(o, { ma: 4, mb: 4 }, { ma: 10 }, [], jeu5e);
+    try {
+      expect(coeurDeLaPartie(r.partie.etat().catalogue), 'rouverte au cœur 5e').toBe('5e');
+      const avant = avantLaMarche(membre(r, 'ma'));
+      expect(avant.fatigue, 'ma est Encombré').toBeGreaterThan(0);
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().tourDeCampagne!.trajets[c]?.H, 'l’allure du profil').toBe(8);
+      expect(marcheDe(r, membre(r, 'ma'))).toEqual([fatigueDe(avant.fatigue)]);
+      expect(marcheDe(r, membre(r, 'mb'))).toEqual([]);
     } finally {
       r.partie.fermer();
     }

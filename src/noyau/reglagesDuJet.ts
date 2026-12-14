@@ -11,7 +11,7 @@
 import { unitesOffertes } from './drDuSoin';
 import type { HitLocation } from '../engine/types';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
-import type { HealMode, TestDeSoin } from '../engine/healing';
+import type { TestDeSoin } from '../engine/healing';
 import type { DefenseMode } from '../engine/combat';
 import type { OvercastAxis } from '../engine/overcast';
 import type { FermetureDuJet } from './rollFlowFactory';
@@ -22,6 +22,7 @@ import type { ReactionDeBouclier } from './pendings';
 import type {
   IdDAtoutOptionnel,
   IdDeCapDePoussee,
+  IdDActeDeSoin,
   IdDeChanson,
   IdDeChoixDeCibles,
   IdDeCombattant,
@@ -133,7 +134,7 @@ export interface ReglagesDuJet {
   soins: {
     /** CRB 021 l.680 */
     unites: boolean;
-    mode: HealMode;
+    mode: IdDActeDeSoin;
     /** LDB 74 l.41 */
     test: TestDeSoin;
     /** LDB 74 l.41 ; `null` : sans Bandages. */

@@ -21,6 +21,7 @@ import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import {
   armeAdverseSchema,
+  marqueurDeGroupeSchema,
   attackKindSchema,
   contexteDeTestSchema,
   effetDurableSchema,
@@ -52,7 +53,15 @@ import {
 import type { FaitDeDureeDeMaladie, OpAppliquee, OpLevable } from '../../engine/faits';
 import type { QuoiRefuse, RaisonDuRefus, RaisonDuRefusDePose } from '../../engine/journal';
 import type { Camp, Relation } from '../../engine/relations';
-import { CHAR_LABELS, libelleDeDifficulte, HIT_LOCATION_LABELS, locationLabel, type CharKey, type ArmourBypass } from '../../engine/types';
+import {
+  CHAR_LABELS,
+  libelleDeDifficulte,
+  HIT_LOCATION_LABELS,
+  montantAffiche,
+  type CharKey,
+  type ArmourBypass,
+  locationLabel,
+} from '../../engine/types';
 import type { MotifDeRefusDeRecuperation } from '../../engine/rest';
 import { formatWardSave, traitLisible } from '../../engine/traits/dispatch';
 import { giveTrappingLabel } from '../../engine/items';
@@ -376,6 +385,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'location': return t(neg ? 'codex.c.location.non' : 'codex.c.location', { loc: HIT_LOCATION_LABELS[c.is] });
     case 'attackKind': return t(neg ? 'codex.c.attackKind.non' : 'codex.c.attackKind', { type: libelleDeValeur(attackKindSchema, c.is) });
     case 'armeAdverse': return t(neg ? 'codex.c.armeAdverse.non' : 'codex.c.armeAdverse', { arme: libelleDeValeur(armeAdverseSchema, c.is) });
+    case 'armeDuGroupe': return t(neg ? 'codex.c.armeDuGroupe.non' : 'codex.c.armeDuGroupe', { arme: libelleDeValeur(marqueurDeGroupeSchema, c.marqueur) });
     case 'startleCause': return t(neg ? 'codex.c.startleCause.non' : 'codex.c.startleCause', { cause: t(c.is === 'noise' ? 'codex.c.startleCause.bruit' : 'codex.c.startleCause.magie') });
     case 'woundsDealt': return t('codex.c.woundsDealt', { op: opWord(c.op, neg), valeur: c.value });
     case 'engagedAdvantageGap': return libelleDElan('ecartEngage', { op: opWord(c.op, neg), valeur: c.value }, cat);
@@ -408,6 +418,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'casterChaosDomain': return t(neg ? 'codex.c.casterChaosDomain.non' : 'codex.c.casterChaosDomain', { dieu: libelleDeValeur(domaineDuChaosSchema, c.is) });
     case 'visiblePassive': return t(neg ? 'codex.c.visiblePassive.non' : 'codex.c.visiblePassive', { qui: who(c.who) });
     case 'navire': return t(neg ? 'codex.c.navire.non' : 'codex.c.navire', { qui: who(c.who) });
+    case 'immunitePsychologique': return t(neg ? 'codex.c.immunitePsychologique.non' : 'codex.c.immunitePsychologique', { qui: who(c.who) });
     case 'skill': {
       const sujet = sujetDuGroupe(c.who);
       return `${t(neg ? 'codex.c.skill.non' : 'codex.c.skill', { sujet, nom: refLabel('skills', { id: c.id, spec: c.spec }, undefined, cat) })}${c.advances ? ` (≥${c.advances})` : ''}`;
@@ -675,11 +686,12 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'noHunger': return t('codex.op.sansFaim');
     case 'ignoreAnimosity': return t('codex.op.ignorerLAnimosite');
     case 'testMod': {
-      if (o.drDuBras) return t('codex.op.modificateurDeTest.bras', { mod: avecSigne(o.amount) });
+      if (o.duBras) return t('codex.op.modificateurDeTest.bras', { mod: avecSigne(o.amount) });
       const main = o.weaponHand ? t(`codex.op.modificateurDeTest.main.${o.weaponHand}`) : '';
+      const mod = montantAffiche(o.unite === 'desavantage' ? { sens: o.unite } : o.unite === 'dr' ? { dr: o.amount } : { value: o.amount });
       return o.characteristic
-        ? t(o.amount >= 0 ? 'codex.op.modificateurDeTest.car.gagne' : 'codex.op.modificateurDeTest.car.subit', { mod: avecSigne(o.amount), car: deElide(CHAR_LABELS[o.characteristic]), main })
-        : t(o.amount >= 0 ? 'codex.op.modificateurDeTest.gagne' : 'codex.op.modificateurDeTest.subit', { mod: avecSigne(o.amount), main });
+        ? t(o.amount >= 0 ? 'codex.op.modificateurDeTest.car.gagne' : 'codex.op.modificateurDeTest.car.subit', { mod, car: deElide(CHAR_LABELS[o.characteristic]), main })
+        : t(o.amount >= 0 ? 'codex.op.modificateurDeTest.gagne' : 'codex.op.modificateurDeTest.subit', { mod, main });
     }
     case 'weatherWard': return t('codex.op.protectionContreLaMeteo');
     case 'deathWard': return t('codex.op.mortSuspendue');
@@ -809,7 +821,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     }
     case 'crewTestMod': return t(o.mod >= 0 ? 'codex.op.modificateurDeTestDEquipage.gagne' : 'codex.op.modificateurDeTestDEquipage.subit', { mod: avecSigne(o.mod) });
     case 'fall': return 'table' in o.hauteur ? humanizeFall(o.hauteur.table.id, cat) : t('codex.chute.metres', { m: humanizeFormula(o.hauteur.metres, cat) });
-    case 'incomingAttackMod': return t('codex.op.modificateurDAttaqueSubie', { mod: avecSigne(o.amount) });
+    case 'incomingAttackMod': return t('codex.op.modificateurDAttaqueSubie', { mod: montantAffiche(o.unite === 'avantage' ? { sens: o.unite } : o.unite === 'dr' ? { dr: o.amount } : { value: o.amount }) });
     case 'incomingAdvantage': return libelleDElan('subi', { n: o.amount }, cat);
     // LDB 10 l.1026 ; LDB 85 l.302
     case 'incomingSpellDRMod': return typeof o.amount === 'number' && o.amount < 0
@@ -844,7 +856,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     }
     case 'delayed': return t('codex.op.differe', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'removeShipPoste': return t('codex.op.retraitDePoste', { familles: o.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') });
-    case 'teamCommander': return t('codex.op.commandantDEquipe');
+    case 'teamCommander': return t('codex.op.commandePar');
     case 'weaponRollMod': return t('codex.op.modificateurDeJetDArme');
     case 'weaponDamageMod': return t('codex.op.modificateurDeDegatsDArme');
     case 'armourPierce': { const categorie = armourBypassCatLabel(o.bypass); return categorie ? t('codex.op.perceArmure.categorie', { n: o.amount, cat: categorie }) : t('codex.op.perceArmure', { n: o.amount }); }

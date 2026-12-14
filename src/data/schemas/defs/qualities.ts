@@ -8,7 +8,7 @@ import { refs } from '../grammaire/ref';
 
 export const file = 'qualities.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'descRef', 'subType', 'capabilities', 'passive'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'descRef', 'subType', 'capabilities', 'passive', 'effects'] as const;
 
 /** LDB 60, LDB 62–63 */
 export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({

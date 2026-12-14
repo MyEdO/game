@@ -103,7 +103,7 @@ import type { VainqueurDeTaverne } from '../engine/tavernGame';
 import type { SellRelation } from '../engine/seaVoyage';
 import type { VoyageCadence } from './voyageCadence';
 import type { CharMode } from './creation/procedure';
-import type { HealMode } from '../engine/healing';
+import type { ActeDuCorps } from '../engine/healing';
 import type { bankWithdrawOutcome, EntrainementOption, GenreDeDepot } from '../engine/activities';
 import type { CargoRaidOutcome } from '../engine/cargo';
 import type { RiverPerilKind } from '../engine/riverNavigation';
@@ -115,7 +115,7 @@ import type { TavernGame } from '../engine/tavernGame';
 import type { psychResolution } from '../engine/psychology';
 import type { weaponGroupSkillMode } from '../engine/combat';
 import type { GroupeDArme, ManeuverDef, SkillData, TraitData, TrappingTypeId } from '../data/index';
-import type { PorteeDAssaut } from '../data/schemas/grammaire/mecanique';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import type { ChargeDAttaque } from './bus';
 import type { TypeDAttaque } from './combat/hitModifiers';
 import type { CleDeRegistre } from './modalArbiter';
@@ -146,9 +146,9 @@ import type { sequenceCumulsDeLaManche } from './sequenceCore';
 type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'aider' | 'annuler' | 'approvisionner'
   | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'carener' | 'ceder' | 'changer' | 'chanter'
   | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
-  | 'dissiper' | 'ecrire' | 'effacer' | 'embarquer' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
+  | 'dissiper' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
   | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
-  | 'incanter' | 'installer' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'manoeuvrer' | 'marchander' | 'marquer'
+  | 'incanter' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'manoeuvrer' | 'marchander' | 'marquer'
   | 'mener' | 'mettre' | 'monter' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
@@ -223,7 +223,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'greement' | 'groupe' | 'guerison' | 'gueule' | 'halle' | 'hasard' | 'haut' | 'hauteur' | 'hemorragie' | 'heros' | 'hors' | 'hostile' | 'hote'
   | 'hurlement' | 'hydrique' | 'ignoree' | 'ignorees' | 'ignorer' | 'illimite' | 'immobile' | 'immuniser' | 'imparfaite' | 'importe' | 'imposee'
   | 'incantation' | 'incident' | 'inconscient' | 'ineluctable' | 'infection' | 'infestation' | 'infirmerie' | 'information'
-  | 'inspecter' | 'instance' | 'intention' | 'interet' | 'interaction' | 'interdit' | 'interdite' | 'interdits' | 'interlude' | 'intermede' | 'interrompue' | 'inverse'
+  | 'inspecter' | 'instance' | 'intention' | 'interet' | 'interaction' | 'interdit' | 'interdite' | 'interdits' | 'interlude' | 'intermede' | 'interrompue' | 'intimidation' | 'inverse'
   | 'inventee' | 'inversion' | 'investir' | 'investisseurs' | 'invite' | 'invocation' | 'iso' | 'issue' | 'ivresse' | 'jambe' | 'jet' | 'jeter'
   | 'jeton' | 'jets' | 'jeu' | 'jeux' | 'joueur' | 'jour' | 'journal' | 'jungle' | 'jours' | 'jusqu' | 'jusqua' | 'l' | 'la' | 'lame' | 'lanceur'
   | 'langue' | 'le' | 'les' | 'levee' | 'liberation' | 'liberer' | 'liee' | 'lieu' | 'lieux' | 'ligne' | 'local' | 'localisation' | 'longue' | 'lot'
@@ -286,7 +286,7 @@ const verrousDuLexique: [
   Verrou<Mots<VoyageCadence>, MotDuLexique>,
   Verrou<Mots<ModeDEvaluation>, MotDuLexique>,
   Verrou<Mots<CounterDeclaration>, MotDuLexique>,
-  Verrou<Mots<HealMode>, MotDuLexique>,
+  Verrou<Mots<ActeDuCorps>, MotDuLexique>,
   Verrou<Mots<GenreDeDepot>, MotDuLexique>,
   Verrou<Mots<Main>, MotDuLexique>,
   Verrou<Mots<ReactionDeBouclier>, MotDuLexique>,

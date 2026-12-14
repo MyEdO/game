@@ -251,16 +251,24 @@ export const symptomSeveritySchema = enumNomme({ moderee: 'Modérée', grave: 'G
 export const varianteDeCibleSchema = enumNomme({ groupe: 'un Groupe', individu: 'une personne' });
 export type VarianteDeCible = z.infer<typeof varianteDeCibleSchema>;
 
-/** Restriction d'Action, de Mouvement et de défense qu'un Statut impose à son porteur (`gating` de `etats.json` et de
- *  `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 */
+/** PORTÉE d'attaque : celle d'un ASSAILLANT que vise un passif du défenseur (`incomingAttackMod`, `incomingAdvantage`,
+ *  `src/engine/ops.ts`), ou celle qu'un Statut interdit (`gatingDeStatutSchema`) ; `all` = mêlée ET distance. Source du
+ *  type moteur. */
+export const porteeDAssautSchema = enumNomme({ melee: 'au corps à corps', distance: 'à distance', all: 'au corps à corps et à distance' });
+export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
+
+/** Restriction d'Action, de Mouvement, de défense et d'attaque qu'un Statut impose à son porteur (`gating` de `etats.json`
+ *  et de `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
   movement: z.enum(['none', 'half', 'crawl']).optional(),
   cannotDefend: z.literal(true).optional(),
+  interdit: z.array(porteeDAssautSchema).min(1).optional(),
 }), {
   action: { label: 'Action' },
   movement: { label: 'Déplacement' },
   cannotDefend: { label: 'Défense impossible' },
+  interdit: { label: 'Attaques interdites' },
 });
 export type GatingDeStatut = z.output<typeof gatingDeStatutSchema>;
 
@@ -645,6 +653,23 @@ export const distraireSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), { tests: { label: 'Compétences du porteur' }, contre: { label: 'Compétence de la cible' }, portee: { label: 'portée (m)' } }),
 { raison: 'le Test opposé de Distraire, que seul le talent qui le porte déclare', ticket: 6163 });
 
+/** L'Indice de Peur que cause le porteur d'un Talent : `indice`, ou celui de sa Taille effective (`parTaille`).
+ *  CRB 021 l.290 */
+export const peurDuPorteurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  indice: z.number().int().min(1),
+  parTaille: z.partialRecord(z.lazy(() => sizeCategorySchema), z.number().int().min(1)).optional(),
+}), {
+  indice: { label: 'Indice' },
+  parTaille: { label: 'Indice par Taille', hint: 'Remplace l’Indice pour un porteur de cette Taille' },
+}), { raison: 'l’Indice de Peur chiffré d’un Talent : seules les capacités de combat le composent', ticket: 6165 });
+
+/** Les capacités de combat d'une affliction psychologique active (`featuresOf`), sous-ensemble de `combatFeatureSchema`.
+ *  CRB 041 l.31 */
+export const combatDePsychologieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  meleeDamageBonus: z.literal(true).optional(),
+}), { meleeDamageBonus: { label: 'bonus de dégâts au contact' } }),
+{ raison: 'les capacités de combat d’une affliction psychologique : seul le def des Psychologies les compose', ticket: 6165 });
+
 export const combatFeatureSchema = z.lazy(() =>
   nommerChamps(z.strictObject({
     /** Pénalité de main secondaire transformée par niveau (Ambidextre, LDB 10 : -20 → -10 à 1×, 0 à `zeroAt`).
@@ -766,11 +791,19 @@ export const combatFeatureSchema = z.lazy(() =>
     outnumberCount: z.array(enumNomme({ attaque: 'Attaque', defense: 'Défense' })).optional(),
     /** Cœur vaillant : tente de retirer le Brisé même Engagé (Calme en fin de Round). */
     braveheart: z.boolean().optional(),
+    /** Les États dont le porteur gagne un pion de moins à son premier gain de la rencontre (`premiersGainsDeRencontre`).
+     *  CRB 021 l.624 */
+    premierGainReduit: refs('etat').optional(),
+    /** Le porteur capable de Frénésie y entre sans Test, et n'en sort pas Exténué. CRB 021 l.59 */
+    frenesieMaitrisee: z.literal(true).optional(),
     /** Sans peur (LDB 10 l.1051) : PAS une immunité — détecte que le porteur a le Talent contre
      *  l'Ennemi spécifié (`ctx.spec` ; sans spec — talent ACCORDÉ par Flambeau de Vertu/Cœurs
      *  ardents — toutes sources). L'effet réel (un seul Test de Calme Accessible (+20), qui PEUT
      *  échouer) est résolu par `sansPeurVs`/`psychTest`/`pasDePeur` (psychology.ts). */
     fearImmune: z.boolean().optional(),
+    /** Les Psychologies auxquelles le porteur est immunisé quand leur source est du groupe de `ctx.spec` (toute source
+     *  sans spécialisation). CRB 021 l.258 */
+    immunitePsyEnvers: refs('psychology').optional(),
     /** Endurci : ignore niveau Points de Blessure perdus par l'État Hémorragique. */
     bleedIgnore: z.boolean().optional(),
     // ── Magie / psychologie ────────────────────────────────────────────────────
@@ -778,8 +811,10 @@ export const combatFeatureSchema = z.lazy(() =>
     focusNoMiscastOnDouble: z.boolean().optional(),
     /** Diction instinctive : pas d'Incantation Imparfaite sur un double RÉUSSI de Langue (Magick). */
     castNoMiscastOnDouble: z.boolean().optional(),
-    /** Effrayant : le porteur a un Indice de Peur égal à son niveau. */
+    /** Effrayant : le porteur a un Indice de Peur égal à son niveau. LDB 10 « Effrayant » */
     causesFear: z.boolean().optional(),
+    /** Effrayant chiffré : l'Indice `indice`, ou celui de la Taille du porteur (`parTaille`). CRB 021 l.290 */
+    peurChiffree: peurDuPorteurSchema.optional(),
     // ── Tests hors combat ──────────────────────────────────────────────────────
     /** Inverse un Test RATÉ de la Compétence référencée s'il devient réussi (Sociable → Ragot, Studieux →
      *  Recherche…). Réfs STRUCTURÉES `{ id, spec? }` (jamais un match par libellé) ; `capDR` plafonne le DR
@@ -818,7 +853,7 @@ export const combatFeatureSchema = z.lazy(() =>
     critRollTwice: z.boolean().optional(),
     /** Les dés que le porteur lance deux fois pour garder l'un (`lanceDeuxFois`, garde `rollSeam.gardeDeDeuxJets`). MSRC 17 l.307 */
     deuxJets: z.array(genreDeDeuxJetsSchema).optional(),
-  }), { offHandPenalty: { label: "malus de main secondaire" }, attackModes: { label: "modes d’attaque" }, dualStrikeDefense: { label: "pénalité de défense après double frappe" }, secondeArmeSansMomentum: { label: "seconde arme sans Momentum" }, paradeADeuxArmes: { label: "formes qui gagnent la Parade à deux armes", texte: { regime: "technique" } }, meleeDamageBonus: { label: "bonus de dégâts au contact" }, rangedDamageBonus: { label: "bonus de dégâts au tir" }, brawlDamageBonus: { label: "bonus de dégâts de bagarre" }, chargeDamageBonus: { label: "bonus de dégâts de charge" }, slayer: { label: "tueur" }, damageReduction: { label: "réduction des dégâts" }, critExtraWounds: { label: "Blessures critiques supplémentaires" }, rangedAPIgnore: { label: "armure ignorée au tir" }, ignoreCalledShotHead: { label: "ignorer la visée à la tête" }, ignoreCalledShotRanged: { label: "ignorer la visée à distance" }, reglesIgnorees: { label: "règles ignorées" }, sniper: { label: "tireur d’élite" }, initiativeBonus: { label: "bonus d’Initiative" }, strikeFirstRanged: { label: "tirer le premier" }, surpriseSave: { label: "sauvegarde de surprise" }, reloadDR: { label: "DR de rechargement" }, reduitLaRecharge: { label: "Recharge réduite de 1" }, runBonus: { label: "bonus de course" }, fleeBonus: { label: "bonus de fuite" }, pursuitTargetBonus: { label: "bonus de poursuite" }, shieldAdvantage: { label: "Avantage du bouclier" }, advantageDefenseReaction: { label: "réaction défensive avec Avantage" }, counterOnDefenseWin: { label: "riposte après défense réussie" }, counterRequiresFastParry: { label: "riposte avec parade rapide" }, counterDeclaredPerLevel: { label: "riposte déclarée, plafond par Niveau" }, stealAdvantage: { label: "vol d’Avantage" }, stealOne: { label: "voler un point" }, transferWeight: { label: "poids transféré" }, reloadAssessAdvantage: { label: "Avantage d’évaluation au rechargement" }, fearSizeAsMount: { label: "Taille de la monture pour la Peur" }, retreatCost: { label: "coût de retraite" }, keepAdvantageOnDisengage: { label: "conserver l’Avantage au désengagement" }, disengageWithLessAdvantage: { label: "désengagement avec moins d’Avantage" }, battement: { label: "battement" }, distraire: { label: "distraction" }, desarmer: { label: "désarmer au Test opposé" }, feinte: { label: "défense imposée par la feinte" }, couvreLeDesengagement: { label: "couvre le désengagement des alliés" }, transmetLElanAuRang: { label: "Momentum transmis au rang" }, armeLeModeDeTouche: { label: "mode de touche armé" }, outnumberCount: { label: "nombre pour la supériorité numérique" }, braveheart: { label: "courage" }, fearImmune: { label: "immunité à la Peur" }, bleedIgnore: { label: "ignorer le saignement" }, focusNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi de Focalisation" }, castNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi d’incantation" }, causesFear: { label: "Peur provoquée" }, reverseFailed: { label: "inverser les échecs" }, bargainBonus: { label: "bonus de marchandage" }, encumbranceBonus: { label: "bonus d’encombrement" }, corruptionThreshold: { label: "seuil de Corruption" }, surgery: { label: "chirurgie" }, exclutMortSubite: { label: "exclusion de la Mort Subite" }, castingKind: { label: "type d’incantation" }, commandTeam: { label: "équipe commandée" }, seaShanty: { label: "chant de marin" }, critRollTwice: { label: "double jet de Critique" }, deuxJets: { label: "deux jets, en garder un", hint: "Dés que le porteur lance deux fois avant de choisir le résultat gardé" } }),
+  }), { offHandPenalty: { label: "malus de main secondaire" }, attackModes: { label: "modes d’attaque" }, dualStrikeDefense: { label: "pénalité de défense après double frappe" }, secondeArmeSansMomentum: { label: "seconde arme sans Momentum" }, paradeADeuxArmes: { label: "formes qui gagnent la Parade à deux armes", texte: { regime: "technique" } }, meleeDamageBonus: { label: "bonus de dégâts au contact" }, rangedDamageBonus: { label: "bonus de dégâts au tir" }, brawlDamageBonus: { label: "bonus de dégâts de bagarre" }, chargeDamageBonus: { label: "bonus de dégâts de charge" }, slayer: { label: "tueur" }, damageReduction: { label: "réduction des dégâts" }, critExtraWounds: { label: "Blessures critiques supplémentaires" }, rangedAPIgnore: { label: "armure ignorée au tir" }, ignoreCalledShotHead: { label: "ignorer la visée à la tête" }, ignoreCalledShotRanged: { label: "ignorer la visée à distance" }, reglesIgnorees: { label: "règles ignorées" }, sniper: { label: "tireur d’élite" }, initiativeBonus: { label: "bonus d’Initiative" }, strikeFirstRanged: { label: "tirer le premier" }, surpriseSave: { label: "sauvegarde de surprise" }, reloadDR: { label: "DR de rechargement" }, reduitLaRecharge: { label: "Recharge réduite de 1" }, runBonus: { label: "bonus de course" }, fleeBonus: { label: "bonus de fuite" }, pursuitTargetBonus: { label: "bonus de poursuite" }, shieldAdvantage: { label: "Avantage du bouclier" }, advantageDefenseReaction: { label: "réaction défensive avec Avantage" }, counterOnDefenseWin: { label: "riposte après défense réussie" }, counterRequiresFastParry: { label: "riposte avec parade rapide" }, counterDeclaredPerLevel: { label: "riposte déclarée, plafond par Niveau" }, stealAdvantage: { label: "vol d’Avantage" }, stealOne: { label: "voler un point" }, transferWeight: { label: "poids transféré" }, reloadAssessAdvantage: { label: "Avantage d’évaluation au rechargement" }, fearSizeAsMount: { label: "Taille de la monture pour la Peur" }, retreatCost: { label: "coût de retraite" }, keepAdvantageOnDisengage: { label: "conserver l’Avantage au désengagement" }, disengageWithLessAdvantage: { label: "désengagement avec moins d’Avantage" }, battement: { label: "battement" }, distraire: { label: "distraction" }, desarmer: { label: "désarmer au Test opposé" }, feinte: { label: "défense imposée par la feinte" }, couvreLeDesengagement: { label: "couvre le désengagement des alliés" }, transmetLElanAuRang: { label: "Momentum transmis au rang" }, armeLeModeDeTouche: { label: "mode de touche armé" }, outnumberCount: { label: "nombre pour la supériorité numérique" }, braveheart: { label: "courage" }, premierGainReduit: { label: "un pion de moins au premier gain", hint: "États dont le premier gain de la rencontre compte un pion de moins" }, frenesieMaitrisee: { label: "Frénésie maîtrisée", hint: "Entre en Frénésie sans Test et n’en sort pas Exténué" }, fearImmune: { label: "immunité à la Peur" }, immunitePsyEnvers: { label: "immunités psychologiques envers le groupe", hint: "Envers le groupe de la spécialisation, toute source sans spécialisation" }, bleedIgnore: { label: "ignorer le saignement" }, focusNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi de Focalisation" }, castNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi d’incantation" }, causesFear: { label: "Peur provoquée" }, peurChiffree: { label: "Peur provoquée, chiffrée", hint: "Indice de Peur du porteur, ou celui de sa Taille" }, reverseFailed: { label: "inverser les échecs" }, bargainBonus: { label: "bonus de marchandage" }, encumbranceBonus: { label: "bonus d’encombrement" }, corruptionThreshold: { label: "seuil de Corruption" }, surgery: { label: "chirurgie" }, exclutMortSubite: { label: "exclusion de la Mort Subite" }, castingKind: { label: "type d’incantation" }, commandTeam: { label: "équipe commandée" }, seaShanty: { label: "chant de marin" }, critRollTwice: { label: "double jet de Critique" }, deuxJets: { label: "deux jets, en garder un", hint: "Dés que le porteur lance deux fois avant de choisir le résultat gardé" } }),
 );
 
 /**
@@ -851,15 +886,28 @@ export const variantWhenSchema = nommerChamps(z.strictObject({
  * un champ absent de la variante est hérité de l'entrée de base, un champ présent remplace celui de base EN ENTIER (le
  * livre republie l'entrée entière). `desc`/`source` d'une variante portent la règle stricte 5 (verbatim + folio) comme
  * l'ancre ; `folioIntegrity.mjs` les découvre à toute profondeur (#563).
+ *
+ * `exigees` : les champs qu'une variante COMPLÈTE déclare tous, `null` disant le champ absent de l'entrée effective ;
+ * une variante qui en omet un ne se charge pas (#6165).
  */
 export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, string>>(
   entrySchema: z.ZodObject<T>,
   resolved: readonly K[],
+  exigees: readonly K[] = [],
 ) {
   const mask = tableTotale(resolved, () => true);
   const noms = metaDesChamps(entrySchema, { exigees: true });
   const final = marquerProduit(
-    (entrySchema.pick(mask as Parameters<typeof entrySchema.pick>[0]) as unknown as z.ZodObject<Pick<T, K>>).partial().extend({ when: variantWhenSchema }),
+    (entrySchema.pick(mask as Parameters<typeof entrySchema.pick>[0]) as unknown as z.ZodObject<Pick<T, K>>).partial()
+      .extend(tableTotale(exigees, (cle) => {
+        const champ = entrySchema.shape[cle] as unknown as z.ZodType;
+        return (champ instanceof z.ZodOptional ? champ.unwrap() as z.ZodType : champ).nullable().optional();
+      }))
+      .extend({ when: variantWhenSchema })
+      .superRefine((v, ctx) => {
+        const manquantes = exigees.filter((cle) => !(cle in v));
+        if (manquantes.length) ctx.addIssue({ code: 'custom', message: `variante incomplète : déclare ${manquantes.join(', ')} (\`null\` : absent)` });
+      }),
     'variantOf',
     'variante',
     tableTotale(resolved, (cle) => entrySchema.shape[cle]),
@@ -1429,6 +1477,10 @@ export const hitLocationSchema = z.enum(LOCALISATIONS_DE_COUP);
 const LIBELLES_DES_MATIERES = { metal: 'métal', leather: 'cuir', chaos: 'armure du Chaos', peau: 'peau' } as const;
 export const matiereDArmureSchema = enumNomme(LIBELLES_DES_MATIERES);
 export type MatiereDArmure = z.infer<typeof matiereDArmureSchema>;
+
+/** Le marqueur de Groupe d'arme (`weaponGroups.json`) de l'arme du coup, testé par la Condition `armeDuGroupe` : à poudre
+ *  (`groupeAPoudre`), lancée (`groupeLance`). CRB 086 l.232-234 */
+export const marqueurDeGroupeSchema = enumNomme({ poudre: 'à poudre', lancee: 'lancée' });
 
 /** Ce qui touche le porteur, testé par la Condition `armeAdverse` : le contact du corps (mains nues, arme naturelle) ou la
  *  matière de l'arme adverse. LRCC 23 l.245 ; LDB 62 l.28 */

@@ -433,7 +433,8 @@
       "critique": "Critique",
       "mort-auto": "Mort automatique"
     },
-    "hint": "« Critique » (défaut) : l’attaque réussit en Coup Critique. « Mort automatique » : une attaque au corps à corps tue la cible Inconsciente. Avec les deux réglages, un tir à portée réussit en Coup Critique avec les Dégâts d’un tir à bout portant."
+    "hint": "« Critique » (défaut) : l’attaque réussit en Coup Critique. « Mort automatique » : une attaque au corps à corps tue la cible Inconsciente. Avec les deux réglages, un tir à portée réussit en Coup Critique avec les Dégâts d’un tir à bout portant.",
+    "coeur": "4e"
   },
   {
     "id": "combat-mort-subite",
@@ -497,6 +498,18 @@
     "coeur": "5e",
     "hint": "Avec les règles de blessures du livre de base 5e, les figurants soumis à la Mort Subite meurent à 0 Blessure. Les héros et les personnages Chanceux restent protégés.",
     "offreBlessures": "crb"
+  },
+  {
+    "id": "combat-cible-sans-defense-letale",
+    "type": "reglesOptionnelles",
+    "label": "Cible sans défense tuée",
+    "ref": "CRB 036 l.185",
+    "maison": "Le livre laisse au MJ le choix d’une partie plus létale (CRB 036 l.185) ; par défaut, l’attaque contre une cible sans défense touche au résultat choisi sans la tuer (lecture A47 de #6165).",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "coeur": "5e",
+    "hint": "Une attaque de corps à corps, ou à bout portant, contre une cible sans défense la tue."
   },
   {
     "id": "structure-soin-magique",

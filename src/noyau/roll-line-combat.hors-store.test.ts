@@ -144,7 +144,7 @@ describe('Guérison en combat (combatSlice) — canal HORS COMBAT (`testValue`),
     const ph = get().pendingHeal!;
     expect(ph.target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte(ph.difficulty, '4e'))).target);
 
-    get().jetRegler('soins', 'mode', 'hemorragie');
+    get().jetRegler('soins', 'mode', 'hemorragique');
     const ph2 = get().pendingHeal!;
     expect(ph2.target).toBe(clampTarget(cibleDuTest(v + modificateurDeDifficulte(ph2.difficulty, '4e'))).target);
 

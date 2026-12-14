@@ -13,6 +13,13 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { TraitList } from './statEntry';
 import { armourPhysiqueAt, effetsDArmureContre } from './armourBypass';
+import { encumbrancePenalties, palierAtteint } from './encumbrance';
+import { refDeRegle } from './reglesChiffrees';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+
+/** Le malus `mod` (≤ 0) borné pour que `base + mod` ne descende pas sous `plancher`, sans relever une `base` déjà en
+ *  dessous : `max(mod, min(0, plancher − base))`. EDO 11 l.190 ; LDB 61 l.38-39 ; CRB 085 l.41-42 */
+export const malusAuPlancher = (mod: number, plancher: number, base: number): number => Math.max(mod, Math.min(0, plancher - base));
 
 /** Bonus de Caractéristique = chiffre des dizaines (ex. 37 → 3). */
 export function bonus(value: number): number {
@@ -49,13 +56,40 @@ interface VolatileEntry { label: string; value: number; ref?: CodexTarget; pool?
  *  `effectiveChar` (leur Σ) et de `volatileCharLines` (leur affichage, issue #202). Un pool ne garde que
  *  son meilleur bonus et sa pire pénalité (`effectPool`) ; le reste — effets hors pool, réductions
  *  passives (traumatisme, faim…, `traumaCharPenaltiesLabeled`) — est retenu en entier. Sépare la BASE
- *  (permanente : `characteristics` + `passiveCharSum`) des contributions volatiles. `mods` : `passiveMods(c, cat)`. */
+ *  (permanente : `characteristics` + `passiveCharSum`) des contributions volatiles ; l'Agilité y ajoute son malus
+ *  d'Encombrement, hors pool (`chargeSurLAgilite`). `mods` : `passiveMods(c, cat)`. */
 function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
+  const retenues = volatilesHorsCharge(c, key, retenu, cat, mods);
+  if (key !== 'agilite') return retenues;
+  const charge = chargeSurLAgilite(c, retenues, cat, mods);
+  if (!charge) return retenues;
+  const regle = refDeRegle('encombrement');
+  return [...retenues, { label: refLabel('regles', regle, undefined, cat), value: charge, ref: regle, pool: undefined }];
+}
+
+/** `volatileCharEntries` sans le malus d'Encombrement. */
+function volatilesHorsCharge(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
   const entries: VolatileEntry[] = (c.activeEffects ?? []).filter((e) => e.characteristic === key && retenu(e))
     .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat) }));
   entries.push(...penalitesDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
+}
+
+/** Malus d'Encombrement de l'Agilité de `c`, borné par le plancher du palier (`agilityFloor`) sur l'Agilité sans ce malus
+ *  (base et contributions `horsCharge`). LDB 61 l.38-39 ; CRB 085 l.41-42, l.47 */
+function chargeSurLAgilite(c: Combatant, horsCharge: readonly VolatileEntry[], cat: Catalogue, mods: readonly PassiveMod[]): number {
+  if (palierAtteint(c, cat) === 0) return 0;
+  const { agilityPenalty, agilityFloor } = encumbrancePenalties(c, cat);
+  if (!agilityPenalty || agilityFloor == null) return agilityPenalty;
+  const sansCharge = horsCharge.reduce((s, e) => s + e.value, c.characteristics.agilite + sommeCharModsAdditifs(mods, 'agilite'));
+  return malusAuPlancher(agilityPenalty, agilityFloor, sansCharge);
+}
+
+/** Le malus d'Encombrement que porte l'Agilité effective de `c` (`effectiveChar`). LDB 61 l.38-39 ; CRB 085 l.41-42 */
+export function malusDAgiliteDEncombrement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  const mods = passiveMods(c, cat);
+  return chargeSurLAgilite(c, volatilesHorsCharge(c, 'agilite', () => true, cat, mods), cat, mods);
 }
 
 /** Contributions RETENUES d'une liste à pools de non-cumul : chaque pool garde son meilleur bonus et sa

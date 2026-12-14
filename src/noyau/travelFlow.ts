@@ -4,9 +4,8 @@
  * RAW (section « Voyage » du LDB, fichier source `51 - Magie du Chaos.md`) :
  *  - vitesse = Déplacement en km/h, le plus lent du groupe à pied (LDB 51 l.193) ; diligence M6 / barge M8
  *    (LDB 51 l.180-189, prix par km par passager — débités AVANT le départ) ;
- *  - 6 h de voyage par jour sans Test ; au-delà (marche forcée), Test de Résistance ou Exténué,
- *    +1 si Encombré (LDB 51 l.195) — à pied seulement (les passagers d'un transport ne marchent pas) ;
- *  - fatigue d'Encombrement par journée de voyage (LDB 61 l.46-48, `travelFatigue`) — à pied ;
+ *  - marche forcée, à pied, au cœur de sa règle (`testDeRegle`) : LDB 51 l.195 ;
+ *  - fatigue d'Encombrement par journée de voyage à pied (`applyTravelFatigue`) : LDB 61 l.46-48 ; CRB 085 l.51 ;
  *  - rencontres du jour (LDB 51 l.208 ; CRB 076 l.183) : le dé de cadence du Cœur, rencontre sur `perilDie` (défaut 8,
  *    paramétrable, 0 = off), tirée sur les tables du jour du Cœur à son lieu (`rencontresDeVoyage.ts`) ; en PLUS,
  *    péripéties d'AUTEUR par route (probabilité par jour + Effects d'éditeur).
@@ -73,7 +72,7 @@ import { ouvrirChute, jouerFlowEntier, applyEffectsLoot } from './combatEffects'
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import { entreeDeFait, type Applique } from '../engine/faits';
@@ -128,6 +127,7 @@ import {
   type EntreeDuJournal,
   campDuJet,
 } from '../engine/journal';
+import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { humanizeRefus } from './codex/humanize';
 
@@ -799,8 +799,8 @@ function runTravelDays(get: Get, set: Set): void {
       }
     }
 
-    // Fin de journée de route À PIED : fatigue d'Encombrement (p.295, non-jetée) + recensement des
-    // héros en MARCHE FORCÉE (LDB 51 l.195). Le JET de marche forcée est DIFFÉRÉ : s'il y a une halte de
+    // Fin de journée de route À PIED : fatigue d'Encombrement (non-jetée) + recensement des héros en MARCHE FORCÉE
+    // au cœur de sa règle (LDB 51 l.195 ; LDB 61 l.35-48 ; CRB 085 l.51). Le JET de marche forcée est DIFFÉRÉ : s'il y a une halte de
     // nuit, il ouvre la cascade influençable de la nuit ; sinon (arrivée/interruption) il est roulé
     // d'office ici (pas de halte où le présenter).
     const dayLines: EntreeDuJournal[] = [];
@@ -812,7 +812,7 @@ function runTravelDays(get: Get, set: Set): void {
       // jour calendaire (`marched`) — un seul Test de Résistance par jour, quel que soit le nombre de trajets.
       const totalFoot = prior.foot + hoursToday;
       const crossedFatigue = prior.foot < base - 1e-9 && totalFoot >= base - 1e-9;
-      const overBudget = totalFoot > base + 1e-9 && !prior.marched;
+      const overBudget = totalFoot > base + 1e-9 && !prior.marched && offertASonEdition(entreeDe('regles', 'temps-de-voyage', get().catalogue)!, coeurDeLaPartie(get().catalogue), get().catalogue);
       for (const h of party) {
         if (h.dead || h.outOfRencontre) continue;
         if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue).map((f) => entreeDeFait(h, f)); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
@@ -1303,7 +1303,7 @@ function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof
     const opLines: EntreeDuJournal[] = [];
     for (const h of get().party) {
       if (h.dead || h.outOfRencontre) continue;
-      opLines.push(...applyOps(h, r.entry.occupantOps, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue }));
+      opLines.push(...applyOps(h, r.entry.occupantOps, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, ...crochetDePerteHorsCoup(get, set) }));
     }
     set({ party: [...get().party] });
     lines.push(...opLines);

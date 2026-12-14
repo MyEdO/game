@@ -4,38 +4,57 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import {
   HEAL_SKILL, isHealable, availableHealModes, healableTargets,
-  healWoundsDelta, stopBleedOutcome, applyHealWounds, applyStopBleed,
-  lodgedAmmoCount, resolveExtractLodgedAmmo, healDifficulty, soinMagiqueOperant,
+  healWoundsDelta, pionsRetiresParSoins, applyHealWounds, resolveSoinDEtat, retraitParSoins,
+  blessuresRetenues, healDifficulty, soinMagiqueOperant, type ParametresDeSoin,
 } from './healing';
+import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../data/schemas/defs/etats';
 import { applyOps } from './ops';
+import { stacks } from './conditions';
+import { tableTotale } from '../lib/tableTotale';
 import { possesses } from './skills';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { nomDe } from './nom';
-import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
+type VarianteDEtat = NonNullable<NonNullable<LivreDeTest['etats.json']>[number]['variants']>[number];
 const etat = (id: string, champs: Partial<NonNullable<LivreDeTest['etats.json']>[number]> = {}): NonNullable<LivreDeTest['etats.json']>[number] =>
   ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source, ...champs });
+/** La variante `when` d'un État de fixture, complète (`CHAMPS_D_ETAT`), aux champs `champs`. */
+const variante = (when: VarianteDEtat['when'], champs: Partial<VarianteDEtat>): VarianteDEtat =>
+  ({ ...tableTotale(CHAMPS_D_ETAT, () => null), when, ...champs }) as VarianteDEtat;
 /** Les entrées que les soins lisent : la Guérison Avancée, les États qu'ils posent ou retirent, les règles des flux et
- *  celle du soin magique d'une Structure. */
-const sous = (regles: NonNullable<LivreDeTest['regles']> = {}): Catalogue => catalogueDeTest({
+ *  celle du soin magique d'une Structure, au cœur `coeur`. */
+const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e' = '4e'): Catalogue => composer({
+  ...AUX_ARMES_DE_TEST,
   'skills.json': [{ id: HEAL_SKILL, type: 'skills', label: 'Guérison', characteristic: 'intelligence', acces: 'avancee', source }],
   'etats.json': [
-    etat('hemorragique', { aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }] }),
+    etat('hemorragique', {
+      aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }],
+      retireParSoins: { libelle: 'Arrêter l’Hémorragie', difficulty: 'intermediaire', bandage: true, soinAuxAnimaux: true },
+      variants: [
+        variante({ coeur: '5e', blessures: 'coeur' }, { aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }], retireParSoins: { libelle: 'Arrêter l’Hémorragie', difficulty: 'intermediaire', intBonus: true, bandage: true } }),
+        variante({ blessures: 'aa' }, { aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }], retireParSoins: { libelle: 'Arrêter l’Hémorragie', difficulty: 'accessible', bandage: true, soinAuxAnimaux: true } }),
+      ],
+    }),
+    etat('empoisonne', {
+      retireParSoins: { libelle: 'Traiter l’Empoisonnement', difficulty: 'intermediaire' },
+      variants: [variante({ coeur: '5e' }, { retireParSoins: { libelle: 'Traiter l’Empoisonnement', difficulty: 'intermediaire', perSL: { every: 1, amount: 1, apresLePremier: true } } })],
+    }),
     etat('inconscient', { nonCumulable: true, aLaSortie: [{ op: 'condition', id: { id: 'a-terre' } }, { op: 'condition', id: { id: 'extenue' } }] }),
     etat('a-terre', { nonCumulable: true }),
     etat('extenue'),
-    etat('munition-logee'),
+    etat('munition-logee', { blessureRetenueParPion: true, retireParSoins: { libelle: 'Retirer une munition', difficulty: 'intermediaire', perSL: { every: 1, amount: 0 } } }),
   ],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', ref: 'AA 10 l.134',
     group: 'Combat', kind: 'flag', default: false,
   }],
-  regles,
-});
+}, { regles, coeur });
 const cat = sous();
+const auCrb = (regles: NonNullable<LivreDeTest['regles']> = {}): Catalogue => sous(regles, '5e');
 const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat };
 import { entreeDeFait, faitsDe, type Applique } from './faits';
 import { campOf } from './relations';
@@ -51,15 +70,13 @@ function hero(p: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 
-const livreDeSoin = { ...bibliothequeDe(cat), ...AUX_ARMES_DE_TEST };
-
 describe.each([
   { coeur: '4e', mode: 'ldb', retrait: 0 },
   { coeur: '4e', mode: 'aa', retrait: 0 },
   { coeur: '5e', mode: 'ldb', retrait: 2 },
   { coeur: '5e', mode: 'aa', retrait: 0 },
 ] as const)('Hémorragie et gain de PB — $coeur / $mode (CRB 042 l.57, LDB 16 l.107, AA 07 l.9)', ({ coeur, mode, retrait }) => {
-  const catalogue = composer(livreDeSoin, { coeur, regles: { 'combat-aa-blessures': mode } });
+  const catalogue = sous({ 'combat-aa-blessures': mode }, coeur);
 
   it('un soin ordinaire ne retire des pions qu’en régime CRB et seulement pour les PB effectivement rendus', () => {
     const patient = hero({ conditions: [{ id: 'hemorragique', value: 5 }] });
@@ -79,7 +96,7 @@ describe.each([
 });
 
 describe('Hémorragie et gain de PB par tout moyen (CRB 042 l.57)', () => {
-  const crb = composer(livreDeSoin, { coeur: '5e', regles: {} });
+  const crb = auCrb();
 
   it('le plafond des munitions logées peut empêcher tout retrait', () => {
     const patient = hero({ conditions: [{ id: 'hemorragique', value: 3 }, { id: 'munition-logee', value: 2 }] });
@@ -137,8 +154,8 @@ describe('engine/healing — gate compétence & cibles', () => {
 
   it('availableHealModes : « wounds » bloqué si déjà soigné cette rencontre ; « bleed » indépendant', () => {
     const t = hero({ wounds: blessuresDeBase(12, 5), conditions: [{ id: 'hemorragique', value: 2 }] });
-    expect(availableHealModes(t, cat)).toEqual(['blessures', 'hemorragie']);
-    expect(availableHealModes({ ...t, soinRencontreUtilise: true }, cat)).toEqual(['hemorragie']);
+    expect(availableHealModes(t, cat)).toEqual(['blessures', 'hemorragique']);
+    expect(availableHealModes({ ...t, soinRencontreUtilise: true }, cat)).toEqual(['hemorragique']);
   });
 
   it('healableTargets : les soignables du pool, inconscient inclus', () => {
@@ -162,34 +179,58 @@ describe('engine/healing — calculs DR (purs)', () => {
     expect(healWoundsDelta(3, -1, false, 'guerison')).toBe(0);  // échec mais BI+DR≥0 → rien
   });
 
+  /** Pions d'Hémorragie retirés par le Test `p` au DR `dr` sur `stacks` pions, sous la donnée réelle de `catalogue`. */
+  const saignement = (catalogue: Catalogue, dr: number, stacks: number, success: boolean, p: ParametresDeSoin, intBonus = 0) =>
+    pionsRetiresParSoins(retraitParSoins('hemorragique', catalogue)!, dr, stacks, success, p, catalogue, intBonus);
+
   it.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.23+27 et CRB 042 l.57 — %s retire BI + DR, plus un Bandage même sur échec', (test) => {
-    const crb = composer(livreDeSoin, { coeur: '5e', regles: {} });
+    const crb = auCrb();
     const avec = { test, bandages: true };
-    expect(stopBleedOutcome(2, 8, true, avec, crb, 4)).toBe(7);
-    expect(stopBleedOutcome(2, 3, true, avec, crb, 4)).toBe(3);
-    expect(stopBleedOutcome(-1, 8, false, avec, crb, 4)).toBe(1);
-    expect(stopBleedOutcome(-1, 8, false, { test, bandages: false }, crb, 4)).toBe(0);
+    expect(saignement(crb, 2, 8, true, avec, 4)).toBe(7);
+    expect(saignement(crb, 2, 3, true, avec, 4)).toBe(3);
+    expect(saignement(crb, -1, 8, false, avec, 4)).toBe(1);
+    expect(saignement(crb, -1, 8, false, { test, bandages: false }, 4)).toBe(0);
   });
 
   it('5e sous Aux Armes conserve le calcul classique et la Dextérité sous Bandages (AA 07 l.9)', () => {
-    const aa = composer(livreDeSoin, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
-    expect(stopBleedOutcome(2, 8, true, { test: 'guerison', bandages: true }, aa, 4)).toBe(4);
-    expect(stopBleedOutcome(-1, 8, false, { test: 'dexterite', bandages: true }, aa, 4)).toBe(0);
+    const aa = auCrb({ 'combat-aa-blessures': 'aa' });
+    expect(saignement(aa, 2, 8, true, { test: 'guerison', bandages: true }, 4)).toBe(4);
+    expect(saignement(aa, -1, 8, false, { test: 'dexterite', bandages: true }, 4)).toBe(0);
   });
 
-  it('stopBleedOutcome : retire 1+DR borné aux pions ; échec = rien', () => {
+  it('Hémorragie 4e : retire 1+DR borné aux pions ; échec = rien (LDB 16 l.107)', () => {
     const G = { test: 'guerison', bandages: false } as const;
-    expect(stopBleedOutcome(2, 5, true, G)).toBe(3);
-    expect(stopBleedOutcome(2, 2, true, G)).toBe(2);
-    expect(stopBleedOutcome(0, 3, true, G)).toBe(1);
-    expect(stopBleedOutcome(5, 3, false, G)).toBe(0);
+    expect(saignement(cat, 2, 5, true, G)).toBe(3);
+    expect(saignement(cat, 2, 2, true, G)).toBe(2);
+    expect(saignement(cat, 0, 3, true, G)).toBe(1);
+    expect(saignement(cat, 5, 3, false, G)).toBe(0);
   });
 
-  it('stopBleedOutcome sous Bandages : Guérison 1 + DR + 1 (LDB 09 l.261, LDB 74 l.41) ; Dextérité 1', () => {
-    expect(stopBleedOutcome(1, 4, true, { test: 'guerison', bandages: true })).toBe(3); // 4 − 3 = 1 restant
-    expect(stopBleedOutcome(1, 4, true, { test: 'guerison', bandages: false })).toBe(2); // 4 − 2 = 2 restants
-    expect(stopBleedOutcome(3, 4, true, { test: 'dexterite', bandages: true })).toBe(1); // 4 − 1 = 3 restants
-    expect(stopBleedOutcome(3, 4, false, { test: 'dexterite', bandages: true })).toBe(0);
+  it('Hémorragie 4e sous Bandages : Guérison 1 + DR + 1 (LDB 09 l.261, LDB 74 l.41) ; Dextérité 1', () => {
+    expect(saignement(cat, 1, 4, true, { test: 'guerison', bandages: true })).toBe(3);
+    expect(saignement(cat, 1, 4, true, { test: 'guerison', bandages: false })).toBe(2);
+    expect(saignement(cat, 3, 4, true, { test: 'dexterite', bandages: true })).toBe(1);
+    expect(saignement(cat, 3, 4, false, { test: 'dexterite', bandages: true })).toBe(0);
+  });
+
+  it('Empoisonné 4e : un Test de Guérison retire 1 + 1 par DR, sans Bandages (LDB 16 l.76)', () => {
+    const poison = retraitParSoins('empoisonne', cat)!;
+    const G = { test: 'guerison', bandages: true } as const;
+    expect([0, 1, 3].map((dr) => pionsRetiresParSoins(poison, dr, 9, true, G, cat))).toEqual([1, 2, 4]);
+    expect(pionsRetiresParSoins(poison, 3, 9, false, G, cat)).toBe(0);
+  });
+
+  it('Empoisonné 4e : le Test de Guérison d’un autre que le patient en retire 1 + 1 par DR (LDB 16 l.76)', () => {
+    const patient = hero({ id: 'p', conditions: [{ id: 'empoisonne', value: 4 }] });
+    resolveSoinDEtat(patient, 'empoisonne', 2, true, { test: 'guerison', bandages: false }, cat, 3);
+    expect(patient.conditions.find((c) => c.id === 'empoisonne')?.value).toBe(1);
+  });
+
+  it('un État sans `retireParSoins` n’a aucun acte de soin', () => {
+    expect(retraitParSoins('a-terre', cat)).toBeUndefined();
+    expect(retraitParSoins('a-terre', auCrb())).toBeUndefined();
+    const patient = hero({ wounds: blessuresDeBase(12), conditions: [{ id: 'a-terre', value: 1 }, { id: 'empoisonne', value: 1 }] });
+    expect(availableHealModes(patient, cat)).toEqual(['empoisonne']);
   });
 });
 
@@ -235,33 +276,39 @@ describe('engine/healing — mutateurs', () => {
     expect(lignes.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' ? [e.source?.entite] : []))).toEqual([{ kind: 'trait', id: 'regeneration' }]);
   });
 
-  it('applyStopBleed : retire les pions ; Exténué quand le dernier part (LDB 16 l.109)', () => {
+  it('resolveSoinDEtat : retire les pions ; Exténué quand le dernier part (LDB 16 l.109)', () => {
     const t = hero({ id: 't', conditions: [{ id: 'hemorragique', value: 2 }] });
-    applyStopBleed(t, 1, { test: 'guerison', bandages: false } as const, cat); // 1+1 = 2 pions retirés
+    resolveSoinDEtat(t, 'hemorragique', 1, true, { test: 'guerison', bandages: false }, cat, 0); // 1+1 = 2 pions retirés
     expect(t.conditions.find((c) => c.id === 'hemorragique')).toBeUndefined();
     expect(t.conditions.find((c) => c.id === 'extenue')).toBeTruthy();
   });
 });
 
 describe('engine/healing — healDifficulty (mode → Difficulté, variante combat-aa-blessures, AA 07 l.9)', () => {
+  it('la Difficulté posée par la source de l’État prime sur celle de la donnée (LDB 16 l.70)', () => {
+    const patient = hero({ conditions: [{ id: 'empoisonne', value: 2, difficulte: 'difficile' }] });
+    expect(healDifficulty('empoisonne', cat)).toBe('intermediaire');
+    expect(healDifficulty('empoisonne', cat, patient)).toBe('difficile');
+  });
+
   it('variante LDB (défaut) : wounds/bleed/ammo tous Intermédiaire (+0)', () => {
     expect(healDifficulty('blessures', cat)).toBe('intermediaire');
-    expect(healDifficulty('hemorragie', cat)).toBe('intermediaire');
-    expect(healDifficulty('munition', cat)).toBe('intermediaire');
+    expect(healDifficulty('hemorragique', cat)).toBe('intermediaire');
+    expect(healDifficulty('munition-logee', cat)).toBe('intermediaire');
   });
 
   it('variante AA : bleed devient Accessible (+20), wounds/ammo restent Intermédiaire (+0)', () => {
-    const auxArmes = catalogueDeTest({ ...livreDe(cat), ...AUX_ARMES_DE_TEST, regles: { 'combat-aa-blessures': 'aa' } });
+    const auxArmes = sous({ 'combat-aa-blessures': 'aa' });
     expect(healDifficulty('blessures', auxArmes)).toBe('intermediaire');
-    expect(healDifficulty('hemorragie', auxArmes)).toBe('accessible');
-    expect(healDifficulty('munition', auxArmes)).toBe('intermediaire');
+    expect(healDifficulty('hemorragique', auxArmes)).toBe('accessible');
+    expect(healDifficulty('munition-logee', auxArmes)).toBe('intermediaire');
   });
 });
 
 describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LDB 62 l.250, #473)', () => {
-  it('lodgedAmmoCount lit le marqueur `munition-logee` (empilable)', () => {
-    expect(lodgedAmmoCount(hero({ conditions: [] }), cat)).toBe(0);
-    expect(lodgedAmmoCount(hero({ conditions: [{ id: 'munition-logee', value: 2 }] }), cat)).toBe(2);
+  it('blessuresRetenues compte un pion par munition logée (empilable)', () => {
+    expect(blessuresRetenues(hero({ conditions: [] }), cat)).toBe(0);
+    expect(blessuresRetenues(hero({ conditions: [{ id: 'munition-logee', value: 2 }] }), cat)).toBe(2);
   });
 
   it('applyHealWounds : 1 munition logée bloque 1 Blessure de soin (plafond max−1)', () => {
@@ -285,18 +332,18 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     expect(faitsDe(a)).toEqual([]);
   });
 
-  it('resolveExtractLodgedAmmo : un succès sur deux munitions logées dit EXACTEMENT le pion retiré (LDB 62 l.250)', () => {
+  /** MUTATION : rendre `[]` sans pion de l'État (`resolveSoinDEtat`) — le soin sans objet ne se dit plus. */
+  it('l’acte `munition-logee` : un Test de Guérison réussi retire 1 munition quel que soit le DR et dit EXACTEMENT le pion retiré, un échec ne retire ni ne dit rien, sans munition logée le soin est sans objet (LDB 62 l.250)', () => {
+    const munition = retraitParSoins('munition-logee', cat)!;
+    const G = { test: 'guerison', bandages: false } as const;
+    expect([0, 1, 3].map((dr) => pionsRetiresParSoins(munition, dr, 9, true, G, cat))).toEqual([1, 1, 1]);
+    expect(pionsRetiresParSoins(munition, 3, 9, false, G, cat)).toBe(0);
     const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 2 }] });
-    expect(resolveExtractLodgedAmmo(t, true, cat)).toEqual([entreeDeFait(t, { genre: 'etat', cible: 't', camp: campOf(t), id: 'munition-logee', valeur: -1 })]);
-    expect(lodgedAmmoCount(t, cat)).toBe(1);
-  });
-
-  /** MUTATION : rendre `[]` sans munition logée (`resolveExtractLodgedAmmo`) — l'extraction sans objet ne se dit plus. */
-  it('resolveExtractLodgedAmmo : un échec ne retire ni ne dit rien ; sans munition logée, l’extraction est sans objet', () => {
-    const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 2 }] });
-    expect(resolveExtractLodgedAmmo(t, false, cat)).toEqual([]);
-    expect(lodgedAmmoCount(t, cat)).toBe(2);
+    expect(resolveSoinDEtat(t, 'munition-logee', 3, true, G, cat, 3)).toEqual([entreeDeFait(t, { genre: 'etat', cible: 't', camp: campOf(t), id: 'munition-logee', valeur: -1 })]);
+    expect(stacks(t, 'munition-logee', cat)).toBe(1);
+    expect(resolveSoinDEtat(t, 'munition-logee', 0, false, G, cat, 3)).toEqual([]);
+    expect(stacks(t, 'munition-logee', cat)).toBe(1);
     const t2 = hero({ id: 't2', conditions: [] });
-    expect(resolveExtractLodgedAmmo(t2, true, cat)).toEqual([{ sorte: 'sansObjet', nom: nomDe(t2), raison: { op: 'removeCondition', etat: 'munition-logee' } }]);
+    expect(resolveSoinDEtat(t2, 'munition-logee', 3, true, G, cat, 3)).toEqual([{ sorte: 'sansObjet', nom: nomDe(t2), raison: { op: 'removeCondition', etat: 'munition-logee' } }]);
   });
 });

@@ -540,7 +540,7 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 | `LDB 72 l.26` | `src/data/trappings.json` (`potion-de-vitalite`) | Potion de vitalité : retire tout *Exténué* |
 | `LDB 72 l.28` | `src/data/trappings.json` (`racine-de-terre`, `dose`) ; `src/engine/consumables.ts` : `doseDejaPrise` | Racine de terre : une dose par jour de jeu |
 | `LDB 72 l.30` | `src/data/trappings.json` (`soude-commune`, `dose`) ; `src/engine/persistence.ts` : `REPORT_DE_COMBATTANT` (`dosesDeRencontre`) | Soude commune : une dose par rencontre |
-| `LDB 74 l.41` | `src/engine/healing.ts` : `stopBleedOutcome` | Bandages : +1 pion *Hémorragique* retiré (pas « tout ») |
+| `LDB 74 l.41` | `src/engine/healing.ts` : `pionsRetiresParSoins` (`etats.json` › `hemorragique.retireParSoins.bandage`) | Bandages : +1 pion *Hémorragique* retiré (pas « tout ») |
 | `LDB 18 l.263` | `src/engine/items.ts` l.309 | Amputation → pas d'arme à 2 mains |
 
 **Fichiers engine** : `src/engine/encumbrance.ts`, `src/engine/items.ts`, `src/engine/consumables.ts`

@@ -13,14 +13,14 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
 import { effectiveSkillCharKey } from '../engine/skills';
-import { setConditionGainedHook, drDesTestsBruts, activeDRDuBras } from '../engine/conditions';
+import { setConditionGainedHook, drDesTestsBruts, activeDRDuBras, drDesEtats } from '../engine/conditions';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
 import { avecSource, poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible, type ModulateurDesJets } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
-import type { ReverseQuery } from '../engine/types';
+import { sommeDesModificateursDR, type ReverseQuery } from '../engine/types';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
@@ -64,15 +64,16 @@ const activiteJetee = (s: Jeu, heroId: string): string | undefined =>
  *  deux aventures tant qu'un intermède est ouvert, sur l'Activité que le porteur jette, et les sources que porte la
  *  cible, celles de sa monture comprises (`sourcesDeMonture`), seules comptées quand le porteur n'est pas résolu ; les
  *  jetons à usage unique qui ont servi lui sont retirés. Les sources de la monture restent sur le jet, même à solde nul.
- *  CRB 024 l.50-54, l.140 ; CRB 037 l.13 ; CRB 032 l.55 */
+ *  Les DR des États d'un Test hors attaque et parade (`drDesEtats`), que leur composition range sinon.
+ *  CRB 024 l.50-54, l.140 ; CRB 037 l.13 ; CRB 032 l.55 ; CRB 042 l.13 */
 function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
   if ('puissance' in jet.teste) return undefined;
   const s = get();
   const c = jet.porteur === null ? null : porteurParId(s, jet.porteur) ?? null;
   if (!c && !cible.sources.length) return undefined;
   const atteintes = c?.traumas?.some((t) => t.crb) || c?.activeEffects?.some((e) => e.testModHand && e.testModDR);
-  const effets = c && atteintes ? sequellesDuTest(c, entreeDe('skills', jet.teste.skill?.id, s.catalogue),
-    effectiveSkillCharKey(c, jet.teste, undefined, s.catalogue), cible.combat) : undefined;
+  const carac = c ? effectiveSkillCharKey(c, jet.teste, undefined, s.catalogue) : undefined;
+  const effets = c && atteintes ? sequellesDuTest(c, entreeDe('skills', jet.teste.skill?.id, s.catalogue), carac, cible.combat) : undefined;
   const cibleM = c ? [...sourcesDeMonture(s, c, s.catalogue), ...(effets?.sources ?? [])].reduce(avecSource, cible) : cible;
   const sources = cibleM === cible ? {} : { sources: cibleM.sources };
   const activite = c ? activiteJetee(s, c.id) : undefined;
@@ -80,7 +81,8 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   if (effets?.echec) return { roll, dr: 0, solde: 0, echec: true, ...sources };
   const bras = effets?.prise;
   const dr = (c ? drDesTestsBruts(c, q) : 0) + (effets?.dr ?? 0)
-    + (c && (bras?.weaponHand || bras?.deuxMains) ? activeDRDuBras(c, bras) : 0);
+    + (c && (bras?.weaponHand || bras?.deuxMains) ? activeDRDuBras(c, bras) : 0)
+    + (c && !cible.combat ? sommeDesModificateursDR(drDesEtats(c, { skill: q.skill?.id, characteristic: carac }, s.catalogue)) : 0);
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
   if (!m) return cibleM === cible && !dr ? undefined : { roll, dr: 0, sequelles: dr, solde: 0, ...sources };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));

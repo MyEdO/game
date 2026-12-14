@@ -125,8 +125,8 @@ Les personnes restées au hameau sont nourries et logées gratuitement.
 | Acte | Palier 1 | Palier 2 | Palier 3 |
 |---|---|---|---|
 | blessures | 6 CO | 3 CO | gratuit |
-| hemorragie | 6 CO | 3 CO | gratuit |
-| munition | 6 CO | 3 CO | gratuit |
+| hemorragique | 6 CO | 3 CO | gratuit |
+| munition-logee | 6 CO | 3 CO | gratuit |
 | traumatisme | 20 CO | 20 CO | 10 CO |
 | chirurgie | – | 60 CO | 30 CO |
 | Larmes de Shallya | – | 40 CO | 20 CO |

@@ -1,21 +1,4 @@
-/**
- * Pénalités d'Encombrement — Livre de base, « Surchargé » (p.295).
- *
- * Capacité sans pénalité = Bonus de Force + Bonus d'Endurance (cf. maxEncumbrance).
- * Au-delà, le Personnage est Surchargé, par paliers exprimés en multiples de la
- * capacité :
- *
- *   | Enc porté                | Pénalité                                   |
- *   |--------------------------|--------------------------------------------|
- *   | ≤ capacité               | aucune                                     |
- *   | ≤ 2× capacité (palier 1) | −1 Mouvement (min 3), −10 Agilité, +1 Fat. |
- *   | ≤ 3× capacité (palier 2) | −2 Mouvement (min 2), −20 Agilité, +2 Fat. |
- *   | > 3× capacité (palier 3) | immobilisé                                 |
- *
- * « Des pénalités de Mouvement […] sont appliquées immédiatement. » La Fatigue
- * du voyage (États Exténué) s'accumule en fin de journée de voyage — échelle
- * voyage, non appliquée automatiquement en combat tactique.
- */
+/** LDB 61 l.31-48 ; CRB 085 l.32-51 */
 import { Combatant } from './types';
 import { maxEncumbrance, totalEncumbrance } from './items';
 import { conditionGating } from './conditions';
@@ -23,6 +6,7 @@ import { piedsIndisponibles } from './jambes';
 import { traumaMovementHalved, passiveMoveMod, prosthesisMoveRestore } from './trauma';
 import { offTerrainMoveCap } from './ops';
 import { flyMeters } from './traits/dispatch';
+import { malusAuPlancher } from './characteristics';
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as encumbranceTiersDef from '../data/schemas/defs/encumbranceTiers';
 import { coeurDeLaPartie, collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -31,23 +15,28 @@ import { garanti } from '../lib/garanti';
 
 export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
 
-/** Profil de pénalité du palier `tier` (LDB 61 l.35-40) au catalogue `cat` (`encumbranceTiers.json`). Le palier 3
- *  porte `movePenalty: null` (immobilisé : le flag `immobile` court-circuite, plus d'`Infinity`). */
+/** Profil de pénalité du palier `tier` au catalogue `cat` (`encumbranceTiers.json`) ; le palier immobilisé porte
+ *  `movePenalty: null`, que `immobile` court-circuite. LDB 61 l.35-40 ; CRB 085 l.38-43 */
 const palier = (tier: EncumbrancePenalties['tier'], cat: Catalogue): EncumbrancePenalties =>
   ({ ...garanti(collectionDuCatalogue('encumbranceTiers', cat).find((p) => p.tier === tier), tier, 'palier d’Encombrement') });
 
-/** Pénalités d'Encombrement d'un combattant selon le Livre de base (p.295). Le PALIER (multiples de la
- *  capacité) est calculé ici ; les VALEURS du palier viennent de la donnée. */
-export function encumbrancePenalties(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EncumbrancePenalties {
-  const cap = maxEncumbrance(c);
+/** Palier d'Encombrement atteint par `c` : multiples de sa capacité, sans lire la donnée des paliers. LDB 61 l.35-40 ;
+ *  CRB 085 l.38-43 */
+export function palierAtteint(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EncumbrancePenalties['tier'] {
+  const cap = maxEncumbrance(c, cat);
   const enc = totalEncumbrance(c, cat);
-
   // Capacité non finie (combattant sans F/E — données incomplètes) : aucun palier (et surtout pas
   // « immobile », ce que donneraient les comparaisons `enc <= NaN` toutes fausses).
-  if (!Number.isFinite(cap) || enc <= cap) return palier(0, cat);
-  if (enc <= cap * 2) return palier(1, cat);
-  if (enc <= cap * 3) return palier(2, cat);
-  return palier(3, cat); // > 3× la capacité : « Vous ne pouvez pas vous déplacer. »
+  if (!Number.isFinite(cap) || enc <= cap) return 0;
+  if (enc <= cap * 2) return 1;
+  if (enc <= cap * 3) return 2;
+  return 3;
+}
+
+/** Pénalités d'Encombrement d'un combattant : les VALEURS du palier atteint (`palierAtteint`), lues dans la donnée.
+ *  LDB 61 l.35-40 ; CRB 085 l.38-43 */
+export function encumbrancePenalties(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EncumbrancePenalties {
+  return palier(palierAtteint(c, cat), cat);
 }
 
 /** Part du Mouvement que les États de `c` lui laissent à l'allure `allure`, lue en DONNÉES (`gating.movement`) :
@@ -68,11 +57,7 @@ export function mouvementDeVol(c: Combatant, cat: Catalogue = catalogueDuProcess
   return metres * part;
 }
 
-/**
- * Mouvement effectif après pénalité d'Encombrement.
- * effM = min(baseM, max(baseM − pénalité, plancher)) — le plancher n'augmente
- * jamais un Mouvement déjà inférieur ; 0 si immobilisé.
- */
+/** Mouvement effectif après pénalité d'Encombrement (`malusAuPlancher`) ; 0 si immobilisé. LDB 61 l.38-40 ; CRB 085 l.41-43 */
 export function effectiveMovement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const p = encumbrancePenalties(c, cat);
   const part = partSousLesEtats(c, 'marche', cat);
@@ -83,7 +68,7 @@ export function effectiveMovement(c: Combatant, cat: Catalogue = catalogueDuProc
   // « son M tombe à 1 » MDG 16 l.17 ; Aquatique → 0, MSRC 15 l.139) — les gates/demi-Mouvement s'appliquent dessus.
   const mv = offTerrainMoveCap(c, cat) ?? Math.max(0, c.movement + passiveMoveMod(c, cat));
   // `movePenalty` n'est null que sur le palier immobilisé (déjà court-circuité ci-dessus) → `?? 0` sûr.
-  const base = p.tier === 0 ? mv : Math.min(mv, Math.max(mv - (p.movePenalty ?? 0), p.moveFloor));
+  const base = mv + malusAuPlancher(-(p.movePenalty ?? 0), p.moveFloor, mv);
   // Demi-Mouvement : part des États (`partSousLesEtats`) OU traumatisme de jambe/torse (LDB 18 :
   // Déchirure/Fracture). Un seul halving (pas de cumul inventé). Fausse jambe PORTÉE mais pas encore
   // entraînée au Mouvement (100 PX, LDB 73 l.23) : +1 PM ignoré POST-halving (`prosthesisMoveRestore`) —
@@ -93,9 +78,4 @@ export function effectiveMovement(c: Combatant, cat: Catalogue = catalogueDuProc
     : (part === 0.5 || traumaMovementHalved(c, cat)) ? Math.floor(base / 2) + prosthesisMoveRestore(c) : base;
   // CRB 037 l.65 : boire lève le plafond, une immobilisation prime toujours.
   return c.thirst?.joursAvantMort != null && coeurDeLaPartie(cat) === '5e' ? Math.min(mouvement, 1) : mouvement;
-}
-
-/** Modificateur signé aux tests d'Agilité dû à l'Encombrement (0 / −10 / −20). */
-export function agilityTestPenalty(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return encumbrancePenalties(c, cat).agilityPenalty;
 }

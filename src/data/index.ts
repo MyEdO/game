@@ -1190,10 +1190,9 @@ export function findConditionById(id: string): EtatData | undefined {
 /** États PSYCHOLOGIQUES (LDB 21) — base app-owned éditable au Codex, prose ADRESSÉE au `Source/`
  *  (`descRef`, #1389 : première famille migrée). */
 export const psychologies = datasetDe<typeof psychologyDef>(psychologyJson);
-const psychologieParId = indexParId('psychologies', psychologies);
 /** Résout un état psychologique par son `id` STABLE. Absent → undefined (folding inerte). */
 export function findPsychologyById(id: string): PsychologyData | undefined {
-  return psychologieParId(id);
+  return entreeDe('psychologies', id, catalogueDuProcessus());
 }
 /** Libellé d'affichage d'un État par son id (repli sur l'id). SOURCE UNIQUE du nom d'État affiché. */
 export function conditionLabel(id: string): PlayerText {
@@ -1279,7 +1278,7 @@ export function skillIdByLabel(label: string, cat: Catalogue): string {
  *  STABLE. Un type y entre AVEC le lot qui migre son concept (patron `TYPES`,
  *  `schemas/grammaire/ref.ts`) — ce qui n'y est pas déclaré ne se résout pas par la porte. */
 const PAR_ID = {
-  skill: indexParId('skills', skills),
+  skill: (id: string) => entreeDe('skills', id, catalogueDuProcessus()),
 } satisfies Partial<Record<TypeEntite, (id: string) => unknown>>;
 /** Types d'entité que la porte résout — sous-ensemble DÉCLARÉ de `TypeEntite`. */
 export type TypeResolu = keyof typeof PAR_ID;

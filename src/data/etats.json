@@ -47,7 +47,96 @@
     "severity": 30,
     "aiThreat": 2,
     "marqueCouleur": "#9aa4b0",
-    "marqueVisuel": "bourdonnement"
+    "marqueVisuel": "bourdonnement",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "deafened",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "cdae67c510c53fb0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 186,
+          "note": "CRB 042 l.71-73"
+        },
+        "passive": [],
+        "condition": true,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire",
+                "label": "Résistance à l’Assourdi"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "assourdi"
+                      },
+                      "value": 1,
+                      "valuePerSL": {
+                        "every": 1,
+                        "amount": 1,
+                        "apresLePremier": true
+                      }
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            },
+            "tousLes": 6
+          }
+        ],
+        "gating": null,
+        "severity": 30,
+        "aiThreat": 2,
+        "perStack": true,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": null,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "grantGroups": null,
+        "typeDeDegats": null
+      }
+    ]
   },
   {
     "id": "a-terre",
@@ -99,7 +188,39 @@
           "value": 1
         },
         "lockedReason": "il faut regagner au moins 1 Blessure",
-        "resolveHeals": 1
+        "resolveHeals": 1,
+        "bloqueLeSoinAZero": null,
+        "retireParSoins": null,
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "melee",
+            "amount": 20
+          },
+          {
+            "op": "testMod",
+            "amount": -20,
+            "movementOnly": true
+          }
+        ],
+        "condition": null,
+        "effects": null,
+        "gating": {
+          "movement": "crawl"
+        },
+        "severity": 75,
+        "aiThreat": 3,
+        "perStack": null,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": true,
+        "recover": null,
+        "persistsAfterCombat": null,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "grantGroups": null,
+        "typeDeDegats": null,
+        "blessureRetenueParPion": null
       },
       {
         "when": {
@@ -122,8 +243,58 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 186,
-          "note": "CRB 042 l.109-111"
-        }
+          "note": "CRB 042 l.107-111 ; CRB 036 l.159, l.169"
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "desavantage",
+            "movementOnly": true
+          },
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "attaque": "melee"
+          },
+          {
+            "op": "incomingAttackMod",
+            "mode": "melee",
+            "amount": 1,
+            "unite": "avantage"
+          },
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": -1,
+            "unite": "dr",
+            "rangee": "couvert"
+          }
+        ],
+        "condition": true,
+        "effects": null,
+        "gating": {
+          "movement": "crawl"
+        },
+        "severity": 75,
+        "aiThreat": 3,
+        "perStack": null,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": true,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": null,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "grantGroups": null,
+        "typeDeDegats": null
       }
     ]
   },
@@ -174,7 +345,116 @@
     "severity": 65,
     "aiThreat": 4,
     "marqueCouleur": "#8a8aa8",
-    "marqueVisuel": "voile"
+    "marqueVisuel": "voile",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "blinded",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "c5cc30047f5afaef"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 185,
+          "note": "CRB 042 l.59-63"
+        },
+        "maison": "Tests reposant sur la vue : les Compétences dont la donnée porte le sens vue, plus Escalade et Chevaucher que le livre nomme (CRB 042 l.61 ; lecture A48 de #6165).",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "desavantage",
+            "attaque": "melee"
+          },
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "desavantage",
+            "sense": "vue"
+          },
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "desavantage",
+            "skills": [
+              {
+                "id": "escalade"
+              },
+              {
+                "id": "chevaucher"
+              }
+            ]
+          },
+          {
+            "op": "incomingAttackMod",
+            "mode": "melee",
+            "amount": 1,
+            "unite": "avantage",
+            "saufAttaquant": {
+              "id": "aveugle"
+            }
+          }
+        ],
+        "condition": true,
+        "effects": [
+          {
+            "trigger": "onTurnEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "aveugle"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "gating": {
+          "interdit": [
+            "distance"
+          ]
+        },
+        "severity": 65,
+        "aiThreat": 4,
+        "perStack": true,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": null,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "grantGroups": null,
+        "typeDeDegats": null
+      }
+    ]
   },
   {
     "id": "brise",
@@ -324,7 +604,156 @@
     "icon": "etat/brise",
     "severity": 70,
     "marqueCouleur": "#c060c0",
-    "marqueVisuel": "effroi"
+    "marqueVisuel": "effroi",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "broken",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "1df2f4e6f47ad779"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 185,
+          "note": "CRB 042 l.65-69"
+        },
+        "maison": "La fuite de Brisé n’est pas choisie : la clause « When you choose to Flee » (CRB 035 l.57) ne s’applique pas (lecture A12 de #6165).",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "exceptSkills": [
+              {
+                "id": "athletisme"
+              },
+              {
+                "id": "discretion"
+              }
+            ]
+          }
+        ],
+        "condition": true,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "hiddenFromFoes"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "brise"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire",
+                "label": "Récupération du Brisé",
+                "gate": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "engaged"
+                      }
+                    },
+                    {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "brise"
+                      },
+                      "op": ">",
+                      "value": 0
+                    }
+                  ]
+                }
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "brise"
+                      },
+                      "value": 1,
+                      "valuePerSL": {
+                        "every": 1,
+                        "amount": 1,
+                        "apresLePremier": true
+                      }
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "severity": 70,
+        "aiThreat": null,
+        "perStack": true,
+        "stacksReducedBy": null,
+        "restrictsAction": true,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": true,
+        "heuresParDefaut": null,
+        "aLaSortie": [],
+        "grantGroups": null,
+        "typeDeDegats": null
+      }
+    ]
   },
   {
     "id": "empetre",
@@ -356,7 +785,80 @@
     "severity": 60,
     "aiThreat": 5,
     "marqueCouleur": "#7aa050",
-    "marqueVisuel": "liens"
+    "marqueVisuel": "liens",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "entangled",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "0f8e5c1c54fcd5ad"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 186,
+          "note": "CRB 042 l.75-89"
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "movementOnly": true
+          },
+          {
+            "op": "incomingAttackMod",
+            "mode": "melee",
+            "amount": 1,
+            "unite": "dr"
+          }
+        ],
+        "condition": true,
+        "effects": null,
+        "gating": {
+          "movement": "none"
+        },
+        "severity": 60,
+        "aiThreat": 5,
+        "perStack": true,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": {
+          "characteristic": "force",
+          "opposedBy": "source",
+          "enjeu": "Test opposé de Force contre la source — gagné : 1 pion Empêtré retiré, et 1 de plus par DR au-delà du premier.",
+          "form": "descripteur",
+          "perSL": {
+            "every": 1,
+            "amount": 1,
+            "apresLePremier": true
+          }
+        },
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": null,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "grantGroups": null,
+        "typeDeDegats": null
+      }
+    ]
   },
   {
     "id": "empoisonne",
@@ -383,6 +885,11 @@
       }
     ],
     "perStack": true,
+    "bloqueLeSoinAZero": true,
+    "retireParSoins": {
+      "libelle": "Traiter l’Empoisonnement",
+      "difficulty": "intermediaire"
+    },
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -449,7 +956,182 @@
     "severity": 55,
     "aiThreat": 4,
     "marqueCouleur": "#5fc05a",
-    "marqueVisuel": "bulles"
+    "marqueVisuel": "bulles",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poisoned",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "b45fd2bad7594fad"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 186,
+          "note": "CRB 042 l.99-105"
+        },
+        "maison": "Difficulté des Tests d’Endurance et de Guérison : celle du poison quand il en porte une, sinon Intermédiaire (+0 DR) (CRB 042 l.105 ; lecture A17 de #6165). Inconscient : le Test d’Endurance revient tous les Bonus d’Endurance Rounds comptés depuis la pose, son échec tue (CRB 042 l.103 ; lecture A18). La Blessure critique d’une perte au-delà de 0 Blessure va au Corps (CRB 038 l.9 ; par analogie avec CRB 042 l.41 ; lecture A19).",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr"
+          }
+        ],
+        "condition": true,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "stacks": "self"
+                    },
+                    "ignoreTB": true,
+                    "ignoreAP": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire",
+                "label": "Résistance à l’Empoisonné",
+                "argDifficulty": true
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "empoisonne"
+                      },
+                      "value": 1,
+                      "valuePerSL": {
+                        "every": 1,
+                        "amount": 1,
+                        "apresLePremier": true
+                      }
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          },
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "tousLes": {
+              "bonusOf": "endurance"
+            },
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire",
+                "label": "Empoisonné et Inconscient",
+                "argDifficulty": true,
+                "gate": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "condition": "inconscient"
+                  },
+                  "op": ">",
+                  "value": 0
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "kill"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "severity": 55,
+        "aiThreat": 4,
+        "perStack": true,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": true,
+        "blessureRetenueParPion": null,
+        "retireParSoins": {
+          "libelle": "Traiter l’Empoisonnement",
+          "difficulty": "intermediaire",
+          "perSL": {
+            "every": 1,
+            "amount": 1,
+            "apresLePremier": true
+          }
+        },
+        "persistsAfterCombat": true,
+        "heuresParDefaut": null,
+        "aLaSortie": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            }
+          }
+        ],
+        "grantGroups": null,
+        "typeDeDegats": null
+      }
+    ]
   },
   {
     "id": "en-flammes",
@@ -517,7 +1199,107 @@
     "marqueVisuel": "feu",
     "marqueSon": {
       "id": "crepitement"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "ablaze",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "5cd93f3e7b84ef81"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 185,
+          "note": "CRB 042 l.37-43"
+        },
+        "maison": "Sans plancher d’1 Blessure : Ablaze n’est pas une attaque (CRB 036 l.48 ; lecture A9 de #6165). Test d’Athlétisme Challenging (+0 SL) par défaut (CRB 024 l.77 ; lecture A11). Une perte qui mène à 0 Blessure, puis chaque perte à 0 Blessure, ouvre une Blessure critique au Corps (CRB 042 l.41 ; CRB 038 l.9 ; lecture A10).",
+        "passive": null,
+        "condition": true,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "sum": [
+                        {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        {
+                          "stacks": "self"
+                        },
+                        -1
+                      ]
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "apFrom": "least",
+                    "critiqueAZero": true
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "severity": 58,
+        "aiThreat": 5,
+        "perStack": true,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire",
+          "enjeu": "Test d’Athlétisme Intermédiaire (+0 DR) — réussi : 1 pion En flammes retiré, et 1 de plus par DR au-delà du premier.",
+          "form": "descripteur",
+          "perSL": {
+            "every": 1,
+            "amount": 1,
+            "apresLePremier": true
+          }
+        },
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": true,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "grantGroups": [
+          "feu"
+        ],
+        "typeDeDegats": {
+          "id": "feu"
+        }
+      }
+    ]
   },
   {
     "id": "extenue",
@@ -539,7 +1321,61 @@
     "icon": "etat/extenue",
     "severity": 20,
     "marqueCouleur": "#8a8aa0",
-    "marqueVisuel": "souffle-court"
+    "marqueVisuel": "souffle-court",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fatigued",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "bf095f7053e21eff"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 186,
+          "note": "CRB 042 l.91-97"
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr"
+          }
+        ],
+        "condition": true,
+        "effects": null,
+        "gating": null,
+        "severity": 20,
+        "aiThreat": null,
+        "perStack": true,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": true,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "grantGroups": null,
+        "typeDeDegats": null
+      }
+    ]
   },
   {
     "id": "hemorragique",
@@ -571,6 +1407,12 @@
       }
     ],
     "perStack": true,
+    "retireParSoins": {
+      "libelle": "Arrêter l’Hémorragie",
+      "difficulty": "intermediaire",
+      "bandage": true,
+      "soinAuxAnimaux": true
+    },
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -626,7 +1468,131 @@
           "note": "CRB 042 l.53-57"
         },
         "passive": [],
-        "aLaSortie": []
+        "aLaSortie": [],
+        "condition": true,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "stacks": "self"
+                    },
+                    "ignoreTB": true,
+                    "ignoreAP": true,
+                    "jusquAZero": true
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "severity": 52,
+        "aiThreat": 4,
+        "perStack": true,
+        "stacksReducedBy": "bleedIgnore",
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "retireParSoins": {
+          "libelle": "Arrêter l’Hémorragie",
+          "difficulty": "intermediaire",
+          "intBonus": true,
+          "bandage": true
+        },
+        "persistsAfterCombat": true,
+        "heuresParDefaut": null,
+        "grantGroups": null,
+        "typeDeDegats": null,
+        "blessureRetenueParPion": null
+      },
+      {
+        "when": {
+          "blessures": "aa"
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 80,
+          "note": "AA 07 l.9"
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -10,
+            "diseases": [
+              "blessure-purulente",
+              "infection-mineure",
+              "infection-du-sang"
+            ]
+          }
+        ],
+        "aLaSortie": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            }
+          }
+        ],
+        "condition": null,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "stacks": "self"
+                    },
+                    "ignoreTB": true,
+                    "ignoreAP": true
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "severity": 52,
+        "aiThreat": 4,
+        "perStack": true,
+        "stacksReducedBy": "bleedIgnore",
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "retireParSoins": {
+          "libelle": "Arrêter l’Hémorragie",
+          "difficulty": "accessible",
+          "bandage": true,
+          "soinAuxAnimaux": true
+        },
+        "persistsAfterCombat": true,
+        "heuresParDefaut": null,
+        "grantGroups": null,
+        "typeDeDegats": null,
+        "blessureRetenueParPion": null
       }
     ]
   },
@@ -665,7 +1631,82 @@
     "aiThreat": 8,
     "couche": true,
     "marqueCouleur": "#6a6a90",
-    "marqueVisuel": "sommeil"
+    "marqueVisuel": "sommeil",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "unconscious",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "8af5006217041f77"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 187,
+          "note": "CRB 042 l.129-137"
+        },
+        "maison": "Posé sans durée, sans verrou et hors d’un Critique, l’Inconscient se réveille après 3 heures (CRB 042 l.135 ; lecture A23 de #6165).",
+        "passive": null,
+        "condition": true,
+        "effects": [
+          {
+            "trigger": "onGainCondition",
+            "on": "soi",
+            "condition": "inconscient",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "sonne"
+                    },
+                    "all": true
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "gating": {
+          "action": "none",
+          "movement": "none",
+          "cannotDefend": true
+        },
+        "severity": 100,
+        "aiThreat": 8,
+        "perStack": null,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": true,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": true,
+        "heuresParDefaut": 3,
+        "aLaSortie": [],
+        "grantGroups": null,
+        "typeDeDegats": null
+      }
+    ]
   },
   {
     "id": "sonne",
@@ -780,6 +1821,184 @@
           "id": "extenue"
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "stunned",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "29b94a92adb35513"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 186,
+          "note": "CRB 042 l.113-119"
+        },
+        "maison": "Hors combat, chaque Round écoulé retire 1 État Sonné, sans Test ; en combat, le Test de fin de Round : arbitrage de Clément du 2026-12-06 (#6156), valant au cœur 5e, où le CRB est muet hors combat. Plus de pions que le Bonus d’Endurance : Inconscient pour 3 heures (CRB 042 l.119 ; lecture A20 de #6165). L’Exténué de la sortie se retire après 5 minutes (CRB 042 l.95 ; lecture A15).",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr"
+          }
+        ],
+        "condition": true,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "roundDeCombat"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "sonne"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire",
+                "label": "Résistance au Sonné",
+                "gate": {
+                  "kind": "roundDeCombat"
+                }
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "sonne"
+                      },
+                      "value": 1,
+                      "valuePerSL": {
+                        "every": 1,
+                        "amount": 1,
+                        "apresLePremier": true
+                      }
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          },
+          {
+            "trigger": "onGainCondition",
+            "on": "soi",
+            "condition": "sonne",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "condition": "sonne"
+                },
+                "op": ">",
+                "value": {
+                  "who": "target",
+                  "characteristic": "endurance",
+                  "bonus": true
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "inconscient"
+                      },
+                      "value": 1,
+                      "durationHours": 3
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "gating": {
+          "movement": "half"
+        },
+        "severity": 80,
+        "aiThreat": 6,
+        "perStack": true,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": null,
+        "heuresParDefaut": null,
+        "aLaSortie": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "unlessCondition": {
+              "id": "extenue"
+            },
+            "durationMinutes": 5
+          }
+        ],
+        "grantGroups": null,
+        "typeDeDegats": null
+      }
     ]
   },
   {
@@ -829,7 +2048,114 @@
     "severity": 40,
     "aiThreat": 4,
     "marqueCouleur": "#e8b830",
-    "marqueVisuel": "sursaut"
+    "marqueVisuel": "sursaut",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "surprised",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "5599734311dfc2d4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 187,
+          "note": "CRB 042 l.121-127 ; CRB 036 l.159"
+        },
+        "maison": "Mêlée : +2 DR de la Condition, qui l’emporte sur le +1 DR de la table (CRB 042 l.123 contre CRB 036 l.168, arbitrage de Clément du 2026-09-16) ; distance : +1 DR de la table (CRB 036 l.159 ; lecture A21 de #6165). Surpris ne choisit pas de ne pas s’opposer : il n’est pas sans défense (CRB 036 l.187 ; lecture A22).",
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "melee",
+            "amount": 2,
+            "unite": "dr"
+          },
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": 1,
+            "unite": "dr"
+          }
+        ],
+        "condition": true,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "surpris"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trigger": "onAttacked",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "surpris"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "gating": {
+          "action": "none",
+          "movement": "none",
+          "cannotDefend": true
+        },
+        "severity": 40,
+        "aiThreat": 4,
+        "perStack": null,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": true,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": null,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "grantGroups": null,
+        "typeDeDegats": null
+      }
+    ]
   },
   {
     "id": "en-flammes-navire",
@@ -1081,7 +2407,72 @@
     },
     "desc": "Si l'empalement vient d'une arme à distance, la munition utilisée s'est fermement logée dans le corps de la cible. Les flèches et les carreaux nécessitent un Test de Guérison Intermédiaire pour être retirés – les balles nécessitent un chirurgien (voir le Talent Chirurgie au Chapitre 4 : Compétences et Talents). Chaque flèche ou balle non retirée vous empêche de guérir 1 de vos Blessures.",
     "persistsAfterCombat": true,
-    "marqueCouleur": "#909090"
+    "retireParSoins": {
+      "libelle": "Retirer une munition",
+      "difficulty": "intermediaire",
+      "perSL": {
+        "every": 1,
+        "amount": 0
+      }
+    },
+    "marqueCouleur": "#909090",
+    "blessureRetenueParPion": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "impale",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "19aab2b7a7a9360e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.234"
+        },
+        "maison": "Une arme de jet à Empaleuse (Javelot, CRB 086 l.191) ne loge aucune munition : CRB 086 l.234 ne nomme que flèches, carreaux et balles (lecture A54 de #6165).",
+        "passive": null,
+        "condition": null,
+        "effects": null,
+        "gating": null,
+        "severity": null,
+        "aiThreat": null,
+        "perStack": null,
+        "stacksReducedBy": null,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": true,
+        "retireParSoins": {
+          "libelle": "Retirer une munition",
+          "difficulty": "intermediaire",
+          "perSL": {
+            "every": 1,
+            "amount": 0
+          }
+        },
+        "persistsAfterCombat": true,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "grantGroups": null,
+        "typeDeDegats": null
+      }
+    ]
   },
   {
     "id": "besmirched",
@@ -1107,8 +2498,16 @@
       "note": "CRB 042 l.45-49"
     },
     "nonCumulable": true,
-    "persistsAfterCombat": true,
-    "desavantageAuTestBrut": "sociabilite",
-    "marqueCouleur": "#93613e"
+    "marqueCouleur": "#93613e",
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -1,
+        "characteristic": "sociabilite",
+        "unite": "desavantage"
+      }
+    ],
+    "condition": true,
+    "persistsAfterCombat": true
   }
 ]

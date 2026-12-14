@@ -47,7 +47,7 @@ import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
 import { isConsumable } from '../engine/consumables';
 import {
-  adversairesADesarmer, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
+  adversairesADesarmer, adversairesAIntimider, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { healableTargets, modesDOuverture } from '../engine/healing';
@@ -276,6 +276,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'set-commutable': ({ active, battle }) => ((active.loadouts?.length ?? 0) < 2 ? no(t('agate.singleLoadout')) : verdict(refusSetDejaChange(battle))),
   /** PERTINENCE d'un remède : le porteur a l'État que l'entrée déclare. */
   [GATE_ETAT_PORTE]: (ctx) => (instanceDeLEtat(ctx) ? ok : no(t('agate.stateNotCarried'))),
+  /** Le porteur n'a pas l'État que l'entrée déclare, miroir d'`etat-porte`. CRB 037 l.27 */
+  'sans-l-etat': (ctx) => (instanceDeLEtat(ctx) ? no(t('agate.sousLEtat')) : ok),
   /** REMÈDE ATTEIGNABLE : le porteur n'est pas hors d'état d'agir (`isOutOfAction`, lu aussi par
    *  `seRelever`), et l'instance de l'État n'est pas VERROUILLÉE — verrou de type (`etats.json`),
    *  d'instance, ou acte de soin attendu. Ce verrou (`raisonVerrouEtat`) est l'invariant que les deux
@@ -379,6 +381,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215 */
   'adversaire-a-desarmer': (ctx) => adversairesADesarmer(ctx.active, ctx.battle.combatants, objetDuNarratif(ctx.campaignNarratif, catalogueDu(ctx)), catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.aucuneArmeADesarmer')),
+  /** Un adversaire en vue à intimider (`adversairesAIntimider`). CRB 037 l.33 */
+  'adversaire-a-intimider': (ctx) => adversairesAIntimider(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))
+    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noIntimiderTarget')),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no(t('agate.notEngaged'))),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noBattement'))),
   'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDistraire'))),
@@ -399,8 +404,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'reserve-a-evacuer': (ctx) => (reserveAEvacuer(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noReserveToVent'))),
   /** Aucun Mouvement parcouru ce Tour (`movedPreAction`), un Mouvement perdu ou absent (Empoigné) n'en étant pas un. VDM 02 l.141 */
   'mouvement-non-entame': ({ battle }) => (battle.movedPreAction ? no(t('agate.movementStarted')) : ok),
-  /** Le Momentum se transmet sous la règle `leadership`. CRB 037 l.29 */
-  'regle-de-leadership': (ctx) => (regleDElanJoue('leadership', catalogueDu(ctx)) ? ok : no(t('agate.noLeadership'))),
+  /** Le Commandement en combat joue sous la règle `commandementEnCombat`. CRB 037 l.23-37 */
+  'regle-du-commandement-en-combat': (ctx) => (regleDElanJoue('commandementEnCombat', catalogueDu(ctx)) ? ok : no(t('agate.pasDeCommandementEnCombat'))),
   /** L'actif a le Momentum. CRB 037 l.29 */
   'momentum-transmissible': ({ active, battle }) => (spendableAdvantage(battle, active) > 0 ? ok : no(t('agate.noMomentum'))),
   /** L'actif a le Momentum, et des alliés du rang à qui le donner (`alliesDuRang`). CRB 021 l.228 */
@@ -418,7 +423,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'frenesie-possible', 'equipe-a-aider', 'regle-de-leadership', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
+  'frenesie-possible', 'equipe-a-aider', 'regle-du-commandement-en-combat', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -826,6 +831,8 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   pousserLEngin: {},
   aiderLEquipe: {},
   transmettreLeMomentum: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
+  encourager: { args: [{ cle: 'targetId' }, { entree: etatDeclare }], requis: ['targetId'] },
+  tenterDIntimider: { args: [{ cle: 'targetId', omissible: true }] },
   transmettreLaProtection: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   transmettreLeMomentumAuRang: {},
   // La barre : le barreur la tient, ou la coque elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre).
@@ -1004,6 +1011,7 @@ const CLES_DES_PREALABLES: Readonly<Record<string, readonly (keyof ContexteDOffr
   'battement-cible-eligible': ['targetId'],
   'distraire-cible-eligible': ['targetId'],
   'adversaire-a-desarmer': ['targetId'],
+  'adversaire-a-intimider': ['targetId'],
 };
 
 /** Les clés de case que l'entrée `def` désigne par un candidat (celles que son porteur DÉCLARE) ou par un préalable qui

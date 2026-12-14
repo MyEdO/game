@@ -19,6 +19,9 @@ export const CLE_PAR_CHAMP: Partial<Record<keyof Combatant, CleDuPorteur>> = {
   liveTraits: 'traits', conditions: 'etats', psychState: 'psychologies', diseases: 'symptoms', talents: 'talents',
 };
 
+/** Les champs propres à l'entrée d'un porteur : la Psychologie ciblée, que son instance pose active (`isPsychAfflictionActive`). */
+export const CHAMPS_DE_L_ENTREE: Partial<Record<CleDuPorteur, Record<string, unknown>>> = { psychologies: { cibles: ['groupe', 'individu'] } };
+
 /** Un porteur : son nom, le champ du combattant qu'il écrit, et sa pose de `passive` (mute `c`). */
 export type Porteur = readonly [nom: string, champ: keyof Combatant, poser: (c: Combatant, passive: OpPassive[]) => void];
 
@@ -30,7 +33,7 @@ export const PORTEURS_DU_CATALOGUE: readonly Porteur[] = [
   ['effet actif', 'activeEffects', (c, passive) => { c.activeEffects = [{ label: 'Effet de test', bonus: 0, duration: { scale: 'permanent' }, passive }]; }],
   ['Trait appliqué', 'liveTraits', (c) => { c.liveTraits = [{ id: ID_DE_PORTEUR } as never]; }],
   ['État', 'conditions', (c) => { c.conditions = [{ id: ID_DE_PORTEUR, value: 1 } as never]; }],
-  ['État psychologique', 'psychState', (c) => { c.psychState = [{ type: ID_DE_PORTEUR } as never]; }],
+  ['État psychologique', 'psychState', (c) => { c.psychState = [{ type: ID_DE_PORTEUR, active: true } as never]; }],
   ['symptôme', 'diseases', (c) => { c.diseases = [{ id: 'maladie-de-test', phase: 'active', symptoms: [{ symptomId: ID_DE_PORTEUR }] } as never]; }],
   ['talent', 'talents', (c) => { c.talents = [{ talentId: ID_DE_PORTEUR, times: 1 }]; }],
 ];
@@ -46,7 +49,7 @@ export const livreDesPorteurs = (passive: PassifDeCatalogue) => {
   return {
     'traits.json': [{ ...entree, type: 'traits' }],
     'etats.json': [{ ...entree, type: 'etats', marqueCouleur: '#808080' }],
-    'psychology.json': [{ ...entree, type: 'psychology', marqueCouleur: '#808080', rendu: null }],
+    'psychology.json': [{ ...entree, ...CHAMPS_DE_L_ENTREE.psychologies, type: 'psychology', marqueCouleur: '#808080', rendu: null }],
     'symptoms.json': [{ ...entree, type: 'symptoms' }],
     'talents.json': [{ ...entree, type: 'talents', max: 1, test: null }],
   } satisfies LivreDeTest;

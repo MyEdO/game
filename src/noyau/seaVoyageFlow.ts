@@ -281,6 +281,7 @@ import {
 import { humanizeRefus, refusDit } from './codex/humanize';
 import { type Applique } from '../engine/faits';
 import { recapDe } from './recapLine';
+import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 
 /** Id du prédicat de succès des Tests d'équipage résolus PAR CASCADE (MDG 14 l.13) — le flux naval
  *  injecte `crewTestSuccess` (socle unique, règle optionnelle `equipage-zero-dr-succes` comprise) dans
@@ -3341,7 +3342,7 @@ export const TABLES = {
       if (!step.result) return;
       const j: EntreeDuJournal[] = [];
       if (hero && !step.result.success) {
-        j.push(...applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, label: t('sv.fuiteDeVapeur'), catalogue: get().catalogue }));
+        j.push(...applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, label: t('sv.fuiteDeVapeur'), catalogue: get().catalogue, ...crochetDePerteHorsCoup(get, set) }));
         set({ party: [...get().party] });
       }
       const insert = buildPostProgressionSteps(get);

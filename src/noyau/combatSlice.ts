@@ -43,6 +43,7 @@ import {
   etapeDeDissipation,
   etapeDeFocalisation,
   etapeDeFrenesie,
+  entrerEnFrenesieSansTest,
   firedWeapon,
   openAttackCascade,
   glisseDeLaMain,
@@ -130,6 +131,7 @@ import {
   startBattement,
   startDistraire,
   startDesarmer,
+  startIntimider,
   adversairesADesarmer,
   meilleurTestDuDistraire,
   battementFoes,
@@ -227,8 +229,8 @@ import {
   unitesDeLObjet,
 } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { talentFearIndice, hasCommandTeam } from '../engine/combatFeatures/dispatch';
-import { alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
+import { talentFearIndice, hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
+import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
 import {
@@ -254,12 +256,11 @@ import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuver
 import {
   bandageSeul,
   modesDOuverture,
-  HEAL_MODES,
   raisonDeModeDeSoinEnCombat,
+  retraitParSoins,
   resolveWoundsHeal,
-  resolveBleedHeal,
+  resolveSoinDEtat,
   maladresseDeSoin,
-  resolveExtractLodgedAmmo,
   applyHealWounds,
   soinDOuverture,
   refusDuTestDeSoin,
@@ -400,6 +401,12 @@ import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJourna
 import { dataLabel } from '../data/schemas/dataLabel';
 
 type SpellData = EntreeDuDataset<'spells'>;
+
+/** La feuille qui lie `commande` à `chef` par un Test de Commandement de combat réussi (op `teamCommander`).
+ *  AA 13 l.29-35 ; CRB 021 l.720 */
+function lierAuChef(commande: Combatant, chef: Combatant): Flow {
+  return { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: commande.id, ops: [{ op: 'teamCommander', commanderId: chef.id }] } };
+}
 
 /** La barre d'un geste de combat hors des verbes de la barre (#3700) : son verdict (`etatDeLaBarre`), et un Sort qui
  *  désigne ses cibles ou pose sa zone (`pendingCast`), qu'elle ne compte pas, tient la main. */
@@ -1537,10 +1544,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active || isOutOfAction(active, get().catalogue) || !canTakeAction(active, get().catalogue) || !hasCommandTeam(active, get().catalogue)) return;
       const chiefs = teamCommandTargets(get().scene, active, battle.combatants);
       if (!chiefs.length) return;
-      const onSuccess: Flow = {
-        kind: 'sequence',
-        etapes: chiefs.map((c) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'teamCommander', commanderId: active.id }] } })),
-      };
+      const onSuccess: Flow = { kind: 'sequence', etapes: chiefs.map((c) => lierAuChef(c, active)) };
       const b = markActed(get, set);
       set({ battle: { ...b, action: null, log: [...b.log, evDuGeste('information', 'direction-equipe', { id: active.id, nom: nomDe(active) })] } }); // le Test EST l'Action (réussite ou non)
       openSkillTest(get, set,
@@ -1553,14 +1557,50 @@ export function createCombatSlice(get: Get, set: Set) {
       const battle = get().battle;
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
-      if (!active || !regleDElanJoue('leadership', get().catalogue) || spendableAdvantage(battle, active) <= 0) return;
+      if (!active || !regleDElanJoue('commandementEnCombat', get().catalogue) || spendableAdvantage(battle, active) <= 0) return;
       const allie = alliesAPorteeDeVoix(get().scene, active, battle.combatants).find((c) => c.id === allieId);
       if (!allie) return;
-      const onSuccess = cederLeMomentum(get, active, [allie]);
+      const onSuccess: Flow = { kind: 'sequence', etapes: [cederLeMomentum(get, active, [allie]), lierAuChef(allie, active)] }; // A53 de #6165
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', 'transmettre-le-momentum', { id: active.id, nom: nomDe(active) })] });
-      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.leadershipTest'), stake: combatStakeRef('momentum-transmis', undefined, get().catalogue) },
+      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.transmettreLeMomentumTest'), stake: combatStakeRef('momentum-transmis', undefined, get().catalogue) },
         combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
+    },
+    // CRB 037 l.27 ; A51 de #6165
+    encourager: (allieId: string, etat: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      const cat = get().catalogue;
+      if (!active?.pos || !regleDElanJoue('commandementEnCombat', cat) || stacks(active, etat, cat)) return;
+      const brises = alliesAEncourager(get().scene, active, battle.combatants, etat, cat);
+      const allie = brises.find((c) => c.id === allieId);
+      if (!allie) return void refuserGeste(get, set, t('agate.stateNotCarried'));
+      const proches = brises.filter((c) => c !== allie);
+      let retiresAvant = 0;
+      // L'allié à qui un État est retiré est lié au porteur : l'allié choisi d'office, un autre au DR qui lui en laisse un.
+      // A53 de #6165
+      const onSuccess: Flow = {
+        kind: 'sequence',
+        etapes: [allie, ...proches].flatMap((c): Flow[] => {
+          const value = 1 - retiresAvant;
+          const lien = retiresAvant ? { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '>=' as const, value: retiresAvant + 1 }, alors: lierAuChef(c, active) } : lierAuChef(c, active);
+          retiresAvant += stacks(c, etat, cat);
+          return [{ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'removeCondition', id: { id: etat }, value, valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] } }, lien];
+        }),
+      };
+      journaliser(get, set, [], 'information', { extra: [evDuGeste('information', 'encourager', { id: active.id, nom: nomDe(active) })] });
+      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.encouragerTest'), stake: combatStakeRef('encouragement', undefined, cat) },
+        combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    // CRB 037 l.31-37
+    tenterDIntimider: (foeId?: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over || battle.acted) return;
+      const active = activeCombatant(battle);
+      if (!active?.pos || !canTakeAction(active, get().catalogue) || !regleDElanJoue('commandementEnCombat', get().catalogue)) return;
+      startIntimider(get, set, active, foeId);
     },
     // CRB 021 l.228
     transmettreLeMomentumAuRang: () => {
@@ -1597,7 +1637,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const s = get();
       const b = s.battle;
       const active = b ? activeCombatant(b) : undefined;
-      if (b && active && wastesAction(active, b, s.pendingCleave) && !endTurnArmed(b)) { s.armerLaFinDuTour(); return; }
+      if (b && active && wastesAction(active, b, s.pendingCleave, catalogueDu(s)) && !endTurnArmed(b)) { s.armerLaFinDuTour(); return; }
       advanceTurn(get, set);
     },
     /** ARMEMENT du garde-fou « tour gâché » : le 1er geste de fin de tour EMPREINT l'économie du tour
@@ -2175,10 +2215,6 @@ export function createCombatSlice(get: Get, set: Set) {
     },
 
     // ── Guérison (LDB 09 l.254-269) — soin de Blessures / arrêt d'Hémorragie ──
-    // Variante AA (AA 07 l.9) : retirer un État Hémorragique passe par un Test de Guérison
-    // Accessible (+20) au lieu d'Intermédiaire (+0) — le soin de Blessures reste Intermédiaire dans
-    // les deux versions. Gaté par la règle optionnelle `combat-aa-blessures` (policy.ts).
-
     ouvrirLaGuerison: (targetId: string) => {
       // La barre du geste (`barreDuGeste`) ; le Soin armé.
       const barre = barreDuGeste(get());
@@ -2191,11 +2227,11 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!campAuContact(get().scene, battle, healer).some((c) => c.id === target.id)) return void refuserGesteDuSiege(get, set, t('cf.horsDePortee'));
       // L'acte d'ouverture : le premier que le soigneur ouvre sur la cible ; il se change par `jetRegler('soins', 'mode')`.
       const cat = get().catalogue;
-      const mode = modesDOuverture(target, healer, cat)[0] ?? HEAL_MODES[0];
+      const mode = modesDOuverture(target, healer, cat)[0] ?? 'blessures';
       const ouverture = soinDOuverture(healer, mode, target, cat);
       const raison = raisonDeModeDeSoinEnCombat(target, mode, cat) ?? (ouverture ? null : refusDuTestDeSoin(healer, mode, { test: 'guerison', bandages: false }, target, cat));
       if (raison || !ouverture) return void refuserGesteDuSiege(get, set, garanti(raison, mode, 'refus du soin'));
-      const { skillValue, difficulty, ligne } = jetDuSoigneur(healer, ouverture.test, mode, cat);
+      const { skillValue, difficulty, ligne } = jetDuSoigneur(healer, ouverture.test, mode, target, cat);
       set({
         pendingHeal: {
           healerId: healer.id, healerName: nomDe(healer), targetId: target.id,
@@ -2362,6 +2398,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || !peutEntrerEnFrenesie(active, get().catalogue)) return;
+      if (frenesieMaitrisee(active, get().catalogue)) return entrerEnFrenesieSansTest(get, set, active);
       const step = etapeDeFrenesie(get, active);
       if (step) ouvrirLEtape(get, set, step, t('fenetre.frenesie'));
     },
@@ -2594,24 +2631,24 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (p?.roll != null) set({ pendingHeal: { ...p, unitesDuJet: retenues ? p.roll : undefined } });
       },
       /** Jugé par `refusDuModeDuSoin`. Hors combat, l'acte recalcule son soin entier (`soinDeLActe` : soigneur,
-       *  ligne, Difficulté) ; en combat, la Difficulté dépend du mode (variante AA, cf. `healDifficulty`). */
+       *  ligne, Difficulté) ; en combat, la Difficulté dépend du mode (`healDifficulty`). */
       mode: (mode) => {
         const ph = garanti(get().pendingHeal, mode, 'soin de l’acte');
         const raison = refusDuModeDuSoin(get(), mode);
         if (raison) return void refuserGesteDuSiege(get, set, raison);
-        const bandagesDe = actePanse(mode) ? ph.bandagesDe : null;
+        const bandagesDe = actePanse(mode, get().catalogue) ? ph.bandagesDe : null;
         if (!get().battle) return void set({ pendingHeal: { ...soinDeLActe(get(), mode), bandagesDe } });
         const soigneur = actorIn(get(), ph.healerId);
+        const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
         // CRB 038 l.31. Le passage entre la pose seule et un Test change aussi la Compétence.
         if (soigneur && ph.mode !== mode && (ph.mode === 'bandage' || mode === 'bandage')) {
-          const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
           const ouverture = soinDOuverture(soigneur, mode, patient, get().catalogue);
           if (ouverture) {
-            const jet = jetDuSoigneur(soigneur, ouverture.test, mode, get().catalogue, ph.support);
+            const jet = jetDuSoigneur(soigneur, ouverture.test, mode, patient, get().catalogue, ph.support);
             return void set({ pendingHeal: { ...ph, mode, bandagesDe, test: ouverture.test, ...jet, clamped: undefined, ...cibleMesuree(jet.ligne) } });
           }
         }
-        const difficulty = difficulteDuSoin(ph.test, mode, get().catalogue);
+        const difficulty = difficulteDuSoin(ph.test, mode, get().catalogue, patient);
         const ligne = rollLine({
           actor: soigneur, ...(soigneur ? { test: IDS_DU_TEST_DE_SOIN[ph.test] } : {}),
           difficulty, valeur: ph.skillValue, soutien: ph.test === 'guerison' ? ph.support : undefined,
@@ -2625,7 +2662,8 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (!ph) return;
         if (refuseSi(get, set, () => refusDuTestDuSoin(get(), test))) return;
         const soigneur = garanti(actorIn(get(), ph.healerId), ph.healerId, 'soigneur combattant');
-        const { skillValue, difficulty, ligne } = jetDuSoigneur(soigneur, test, ph.mode, get().catalogue, ph.support);
+        const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
+        const { skillValue, difficulty, ligne } = jetDuSoigneur(soigneur, test, ph.mode, patient, get().catalogue, ph.support);
         set({ pendingHeal: { ...ph, test, skillValue, difficulty, clamped: undefined, ligne, ...cibleMesuree(ligne) } });
       },
       /** Jugé par `refusDesBandages` ; la route coop n'admet que le siège du porteur (`porteurDeLaValeur`). */
@@ -2911,12 +2949,11 @@ function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladresse?: num
     if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
   } else if (ph.mode === 'bandage') {
     if (panse) log.push(...panserLaPlaie(target));
-  } else if (ph.mode === 'hemorragie') {
-    log.push(...resolveBleedHeal(target, dr, ph.success, params, st.catalogue, ph.intBonus, deMaladresse));
+  } else if (retraitParSoins(ph.mode, st.catalogue)) {
+    log.push(...resolveSoinDEtat(target, ph.mode, dr, ph.success, params, st.catalogue, ph.intBonus, deMaladresse));
   } else {
-    // CRB 038 l.19+224+230+240 ; CRB 086 l.234 ; LDB 18 l.222 ; LDB 62 l.250
-    if (ph.mode === 'munition') log.push(...resolveExtractLodgedAmmo(target, ph.success, st.catalogue));
-    else if (ph.mode === 'infection') {
+    // CRB 038 l.19+224+230+240 ; LDB 18 l.222
+    if (ph.mode === 'infection') {
       if (ph.success) log.push(...traiterUneInfectionDePlaie(target));
       else log.push({ sorte: 'plaie', issue: 'persiste', nom: nomDe(target) });
     } else log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));

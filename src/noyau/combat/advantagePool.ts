@@ -16,7 +16,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import {
-  completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, libelleDElan, perdreLElan, plafondDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
+  elanApresGain, elanApresPerte, elanDe, faitDElan, libelleDElan, perdreLElan, peutGagnerLElan, plafondDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
 } from '../../engine/elan';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -58,9 +58,9 @@ function variation(c: Combatant, de: number, total: number, cat: Catalogue): Fai
  *  réserve de son camp, `total` = la réserve ; `null` sans variation, ou quand la règle ne joue pas. LDB 10 l.364 ;
  *  AA 13 l.51 ; CRB 021 l.199 ; LDB 14 l.197-198 ; AA 11 l.11-13. PUR. */
 function gainDeCamp(reserve: AdvantagePools | null, c: Combatant, avant: number, n: number, regle: RegleDElan, cat: Catalogue): FaitDAvantage | null {
-  if (n <= 0 || estDistrait(c) || !regleDElanJoue(regle, cat)) return null;
+  if (n <= 0 || !peutGagnerLElan(c, cat) || !regleDElanJoue(regle, cat)) return null;
   if (reserve) return variation(c, reserve[advantageCampOf(c)], Math.max(0, reserve[advantageCampOf(c)] + n), cat);
-  return variation(c, avant, elanApresGain(avant, n, plafondDElan(c, cat), regle, cat), cat);
+  return variation(c, avant, elanApresGain(avant, n, plafondDElan(c, cat), regle, c, cat), cat);
 }
 
 /** Applique les faits d'Avantage `faits` (`null` : aucun) à leurs porteurs, pris dans `porteurs` : en mode groupe, la
@@ -147,7 +147,7 @@ export function avantageDuCoup(
       if (!reserve) return poser(gainDeCamp(null, gagnant, avantDe(gagnant), 1, regle, cat));
       const de = advantageCampOf(perdant);
       const vers = advantageCampOf(gagnant);
-      const gagner = (): void => poser(variation(gagnant, reserve[vers], elanApresGain(reserve[vers], 1, Number.POSITIVE_INFINITY, regle, cat), cat));
+      const gagner = (): void => poser(variation(gagnant, reserve[vers], elanApresGain(reserve[vers], 1, Number.POSITIVE_INFINITY, regle, gagnant, cat), cat));
       if (reserve[de] > 0 && de !== vers) {
         return voler(volDUn, () => {
           poser(variation(perdant, reserve[de], elanApresPerte(reserve[de], 1, 'opposeDeMeleePerdu', cat), cat));
@@ -160,7 +160,7 @@ export function avantageDuCoup(
     const volTotal = renverse && pris > 1 ? sourceDuVolDeTousLesAvantages(gagnant) : undefined;
     if (volTotal) {
       return voler(volTotal, () => {
-        poser(variation(gagnant, avantDe(gagnant), elanApresGain(avantDe(gagnant), pris, plafondDElan(gagnant, cat), regle, cat), cat));
+        poser(variation(gagnant, avantDe(gagnant), elanApresGain(avantDe(gagnant), pris, plafondDElan(gagnant, cat), regle, gagnant, cat), cat));
         if (gagnant === attaquant) perdre(perdant, 'opposeDeMeleePerdu');
       });
     }
@@ -358,7 +358,7 @@ function campRestitue(get: Get, c: Combatant, n: number): void {
   if (n <= 0) return;
   const battle = get().battle;
   if (!groupAdvantage() || !battle) {
-    completerLElan(c, elanDe(c) + n, catalogueDu(get()));
+    poserLElan(c, elanDe(c) + n);
     return;
   }
   const pools = poolsOf(battle);

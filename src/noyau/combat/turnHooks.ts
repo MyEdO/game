@@ -216,7 +216,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
     }
     const teste = { characteristic: char } as const;
     const base = rawCombatTestBase(c, teste, undefined, cat);
-    const res = rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), combatTestPenalty(c, {}, cat), getTestPolicy(cat));
+    const res = rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), combatTestPenalty(c, { characteristic: char }, cat), getTestPolicy(cat));
     const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: { entite: src } } : {}) } as const;
     out.lines.push({ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success, contexte: { id: 'testDAgir' } });
     if (!res.success) out.loseMovement = true;

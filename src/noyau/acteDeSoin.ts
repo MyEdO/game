@@ -21,6 +21,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { testeurDOffice } from './rollSeam';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
+  acteDuBandage,
+  actesDeSoin,
   bandageSeul,
   porteDesBandages,
   besoinDuMode,
@@ -33,7 +35,6 @@ import {
   refusDesFournitures,
   refusDuTestDeSoin,
   estActeImmediat,
-  HEAL_MODES,
   type HealMode,
   type TestDeSoin,
 } from '../engine/healing';
@@ -120,7 +121,7 @@ function bestHealerFor(party: Combatant[], act: HealMode, patient: Combatant, ca
     if (soigneur) return { actor: soigneur.actor, value: soigneur.value, support: soigneur.support, test };
   }
   // CRB 042 l.57. Même sans Guérison, le porteur peut proposer de panser. Il doit encore engager son Bandage.
-  if (act !== 'hemorragie' && act !== 'bandage') return null;
+  if (!acteDuBandage(act, cat)) return null;
   const actor = party.find((h) => (soigneurId === undefined || h.id === soigneurId) && poseurDeBandage(h, cat, act));
   return actor ? { actor, value: testValue(actor, IDS_DU_TEST_DE_SOIN.dexterite, undefined, cat), test: 'dexterite' } : null;
 }
@@ -129,15 +130,11 @@ export function poseurDeBandage(h: Combatant, cat: Catalogue, act: HealMode): bo
   return bandageSeul('dexterite', cat, null, act) && porteDesBandages(h) && peutTenter(h, {}, cat);
 }
 
-/** Enjeu servi par chaque acte de soin ; `chirurgie`/`reeducation` : celui de l'opération que l'acte arme. */
-export const HEAL_STAKE: Record<Exclude<HealMode, 'bandage'>, FlowStakeId> = {
-  blessures: 'soin-blessures', hemorragie: 'soin-hemorragie', traumatisme: 'soin-dechirure', munition: 'soin-munition-logee',
-  infection: 'soin-infection',
-  chirurgie: 'chirurgie-test', reeducation: 'chirurgie-reeducation',
-};
-
 /** Les actes de soin qui arment une opération au long cours (`MedicState['surgery']`). */
 export type ActeOperatoire = Extract<HealMode, 'chirurgie' | 'reeducation'>;
+
+/** Enjeu servi par chaque opération que l'acte arme. */
+export const HEAL_STAKE: Record<ActeOperatoire, FlowStakeId> = { chirurgie: 'chirurgie-test', reeducation: 'chirurgie-reeducation' };
 /** L'acte arme-t-il une opération étendue (`medic.surgery`) ? */
 export const estOperation = (act: HealMode): act is ActeOperatoire => act === 'chirurgie' || act === 'reeducation';
 
@@ -302,7 +299,7 @@ export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pic
   if (!patient) return t('medic.patientIntrouvable');
   if (!isHealable(patient, catalogueDu(s))) return t('medic.rienASoigner', { name: nomDe(patient) });
   const infirmerie = { ...s, medic: { ...tenue, patientId }, pendingSurgery: null };
-  const refus = HEAL_MODES.filter((act) => besoinDuMode(patient, act, catalogueDu(s))).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
+  const refus = actesDeSoin(catalogueDu(s)).filter((act) => besoinDuMode(patient, act, catalogueDu(s))).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
   return refus.includes(null) ? null : refus[0];
 }
 
@@ -340,7 +337,7 @@ export function brouillonTenu(s: EtatDesPatients & Pick<Jeu, 'medic' | 'pendingH
     suite?.participants.some((e) => e.kind === 'maladresseDeSoin' && !e.committed));
   if (maladresse) return ph ? { pendingHeal: null } : {};
   if (ph?.targetId === m.patientId && refusDeLActeALInfirmerie(s, ph.mode) === null) return {};
-  const acte = (m.surgery ? [m.surgery.kind, ...HEAL_MODES] : HEAL_MODES).find((a) => refusDeLActeALInfirmerie(s, a) === null);
+  const acte = (m.surgery ? [m.surgery.kind, ...actesDeSoin(catalogueDu(s))] : actesDeSoin(catalogueDu(s))).find((a) => refusDeLActeALInfirmerie(s, a) === null);
   if (acte) return { pendingHeal: soinDeLActe(s, acte) };
   return ph ? { pendingHeal: null } : {};
 }

@@ -68,17 +68,17 @@ describe('skillDRBonus — Pisteur (LDB 85) : +Bonus d’Initiative au DR de Pis
 
 describe('incomingAttackLines — le modificateur imposé à l’attaquant, à la fiche du trait (LDB 85)', () => {
   it('Parasité : −10 en mêlée (l.257), une ligne liée au trait', () => {
-    expect(incomingAttackLines(mk({ traits: [{ id: 'parasite' }] }), 'melee', cat))
+    expect(incomingAttackLines(mk({ traits: [{ id: 'parasite' }] }), 'melee', {}, cat))
       .toEqual([{ label: refLabel('traits', { id: 'parasite' }, undefined, cat), value: -10, famille: 'circonstance', ref: { category: 'traits', id: 'parasite' } }]);
   });
   it('Nuée : +40 au tir (l.253), rien en mêlée', () => {
-    expect(incomingAttackLines(mk({ traits: [{ id: 'nuee' }] }), 'distance', cat))
+    expect(incomingAttackLines(mk({ traits: [{ id: 'nuee' }] }), 'distance', {}, cat))
       .toEqual([{ label: refLabel('traits', { id: 'nuee' }, undefined, cat), value: 40, famille: 'circonstance', ref: { category: 'traits', id: 'nuee' } }]);
-    expect(incomingAttackLines(mk({ traits: [{ id: 'nuee' }] }), 'melee', cat)).toEqual([]);
+    expect(incomingAttackLines(mk({ traits: [{ id: 'nuee' }] }), 'melee', {}, cat)).toEqual([]);
   });
   it('aucun effet à distance pour Parasité, ni sans trait', () => {
-    expect(incomingAttackLines(mk({ traits: [{ id: 'parasite' }] }), 'distance', cat)).toEqual([]);
-    expect(incomingAttackLines(mk(), 'melee', cat)).toEqual([]);
+    expect(incomingAttackLines(mk({ traits: [{ id: 'parasite' }] }), 'distance', {}, cat)).toEqual([]);
+    expect(incomingAttackLines(mk(), 'melee', {}, cat)).toEqual([]);
   });
 });
 

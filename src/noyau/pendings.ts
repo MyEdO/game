@@ -176,6 +176,7 @@ export type LigneDuCran = {
   value: number;
   base: number;
   mods?: ModLine[];
+  modsDR?: LigneDeDR[];
   support?: SupportDetail;
 } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 

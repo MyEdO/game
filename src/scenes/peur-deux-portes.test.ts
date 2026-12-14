@@ -6,6 +6,7 @@ import { collectRoundStartPsych, collectRoundEndPsych } from '../noyau/combatFlo
 import { testScene } from './test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 35, force: 40, endurance: 40, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 } as const;
 
@@ -17,9 +18,9 @@ const mk = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}):
     movement: 4, ...over,
   })) as unknown as Combatant;
 
-/** `get` minimal des collectes de Round : elles ne lisent que la bataille et la scène. */
+/** `get` minimal des collectes de Round : elles ne lisent que la bataille, la scène et le catalogue. */
 const getOf = (combatants: Combatant[], round = 1) =>
-  (() => ({ battle: { combatants, round, log: [] }, scene: testScene() })) as never;
+  (() => ({ battle: { combatants, round, log: [] }, scene: testScene(), catalogue: catalogueDuProcessus() })) as never;
 
 const at = (c: Combatant, x: number, y: number): Combatant => { c.pos = { x, y }; return c; };
 

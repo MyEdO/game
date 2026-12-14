@@ -24,6 +24,7 @@
  */
 import { campOf } from '../../engine/relations';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { Combatant, Weapon } from '../../engine/types';
 import { Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -588,6 +589,7 @@ function pousseeVersStructure(scene: Scene, chef: Combatant, cible: Combatant, a
 /** Choisit l'action d'un ennemi pour son tour. Pure et déterministe. */
 export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const resolveTrapping = input.resolveTrapping ?? findTrappingById;
+  const cat = input.catalogue ?? catalogueDuProcessus();
   const { enemy, scene, smoke, flying, facing, env: envDeMarche } = input;
   // Tenue de formation (#196) : Mouvement effectif plafonné à 0 → tout le reste de la fonction (approche,
   // repositionnement/kiting, fallback anti-immobilisme) énumère seulement la case courante — un ennemi déjà
@@ -617,13 +619,13 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const meleeDeStructure = input.meleeDeStructure;
   const structuresDeMelee = meleeDeStructure?.cibles ?? input.structures ?? [];
   if (input.heroes.length === 0 && structuresDeMelee.length === 0) return forced({ kind: 'fin' });
-  if (!canTakeAction(enemy) && effectiveMovement(enemy) === 0) return forced({ kind: 'fin' }); // ni Action ni Mouvement (Surpris LDB 16 l.135…) → passe la main (gating data-driven, plus de nom en dur)
+  if (!canTakeAction(enemy, cat) && effectiveMovement(enemy) === 0) return forced({ kind: 'fin' }); // ni Action ni Mouvement (Surpris LDB 16 l.135…) → passe la main (gating data-driven, plus de nom en dur)
   // En flammes (LDB 16 l.84) : un ennemi NON frénétique se roule au sol pour éteindre le feu (1d10/Round
   // est mortel). Un frénétique ignore le danger et continue d'attaquer (Frénésie, LDB 21 l.33) ; un
   // immunisé à ses Dégâts n'a rien à éteindre (LDB 85 l.174).
   // Action due à une Prière (LDB 40 l.74) : seules les Prières restent candidates (filtre de l'argmax).
   const priereImposee = prayerForActionBy(enemy) !== null;
-  if (hasCondition(enemy, 'en-flammes') && !isFrenzied(enemy) && !priereImposee && !degatsDeLEtatIgnores(enemy.traits, 'en-flammes')) return forced({ kind: 'liberation', state: 'en-flammes' });
+  if (hasCondition(enemy, 'en-flammes', cat) && !isFrenzied(enemy) && !priereImposee && !degatsDeLEtatIgnores(enemy.traits, 'en-flammes')) return forced({ kind: 'liberation', state: 'en-flammes' });
   const pos = enemy.pos!;
   // Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Diagonale incluse
   // (Chebyshev). Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.
@@ -831,7 +833,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const planProactiveSpend = (): EnemyAction | null => {
     const resolve = determinationDe(enemy);
     if (resolve <= 0) return null;
-    const clearable = restrictingConditions(enemy).find((rc) => rc.stacks <= resolve);
+    const clearable = restrictingConditions(enemy, cat).find((rc) => rc.stacks <= resolve);
     if (!clearable) return null;
     const reachableFoe = adjacentFoes.length > 0 || shootableHeroes.length > 0
       || [...reach.keys()].some((k) => heroes.some((h) => withinMelee(tileFromKey(k), h)));
@@ -841,7 +843,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Verrouillage d'Action data-driven (`restrictsAction`, ex. Brisé LDB 16 l.52) : Mouvement + Action doivent
   // servir à fuir/se cacher, Engagé compris (son geste passe alors par le Désengagement, LDB 15 l.43-61). AVANT de
   // fuir, l'IA tente de se RESSAISIR par la Détermination. PLUS de nom d'État en dur.
-  if (isActionLocked(enemy)) {
+  if (isActionLocked(enemy, cat)) {
     const spend = planProactiveSpend();
     if (spend) return forced(spend);
     return forced(fleeMove(true)); // fuir hors de vue (cachette prioritaire)
@@ -864,7 +866,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // un Empêtré : le cœur discrétionnaire ne produira aucun candidat (Mouvement 0) et le fallback final
   // l'enverra sur `recover empetre` (se libérer) — le bon comportement, plutôt que passer son tour.
   if (retreatBelow != null && !isBestial(enemy.traits) && !isFrenzied(enemy) && !isEngaged(enemy, input.combatants ?? input.heroes)
-      && !hasCondition(enemy, 'empetre') && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy) // ZI 13 l.193
+      && !hasCondition(enemy, 'empetre', cat) && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy) // ZI 13 l.193
       && enemy.wounds.current < enemy.wounds.max * retreatBelow) {
     return forced(fleeMove());
   }
@@ -968,7 +970,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   {
     const foe = heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');
     if (foe) {
-      const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, !!input.sansAction && canTakeAction(enemy, input.catalogue), isShooterOrCaster, input.catalogue) === 'briser' ? 'briser' : 'test';
+      const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, !!input.sansAction && canTakeAction(enemy, cat), isShooterOrCaster, input.catalogue) === 'briser' ? 'briser' : 'test';
       return forced({ kind: 'empoignade', targetId: foe.id, resolution });
     }
   }
@@ -1305,6 +1307,6 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
   // plutôt que perdre son tour (Test opposé de Force contre la source, l.66). Sinon, passe la main.
-  if (hasCondition(enemy, 'empetre') && !priereImposee && !input.sansAction) return { kind: 'liberation', state: 'empetre' };
+  if (hasCondition(enemy, 'empetre', cat) && !priereImposee && !input.sansAction) return { kind: 'liberation', state: 'empetre' };
   return { kind: 'fin' };
 }

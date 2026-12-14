@@ -757,7 +757,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
   const MOTIFS = {
     sansRecuperation: [
       [{ motif: 'sansRecuperation', cause: 'instable' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.instable')}.`],
-      [{ motif: 'sansRecuperation', cause: 'empoisonne' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.empoisonne')}.`],
+      [{ motif: 'sansRecuperation', cause: 'soinBloque' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.soinBloque')}.`],
       [{ motif: 'sansRecuperation', cause: 'prive' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.prive')}.`],
     ],
     critiqueEcartee: [

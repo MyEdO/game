@@ -3,7 +3,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
-import { addCondition, combatTestPenalty, meleeAttackerBonus, cannotDefend, poserEtatAAuteur } from './conditions';
+import { addCondition, combatTestPenalty, cannotDefend, poserEtatAAuteur } from './conditions';
+import { incomingAttackLines } from './ops';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { evaluateTest, resolveOpposed, reverseRoll, cibleDuTest, DIFFICULTY_LADDER } from './tests';
 import { bonus, maxWounds } from './characteristics';
@@ -258,12 +259,12 @@ describe('États en combat (LDB 16)', () => {
     const t = mkc();
     addCondition(t, 'a-terre');
     addCondition(t, 'aveugle');
-    expect(meleeAttackerBonus(t)).toBe(20);
+    expect(incomingAttackLines(t, 'melee').reduce((n, l) => n + montantDe(l), 0)).toBe(20);
   });
   it('Surpris empêche de se défendre', () => {
     const t = mkc();
     addCondition(t, 'surpris');
-    expect(cannotDefend(t)).toBe(true);
+    expect(cannotDefend(t, catalogueDuProcessus())).toBe(true);
   });
   it('Empoisonné : endOfRound n’applique PLUS les dégâts (migrés en données — effects onRoundEnd → wounds {stacks})', () => {
     const c = blessuresSurLeProfil({ name: 'x', conditions: [], characteristics: { endurance: 30 }, skills: [], wounds: blessuresDeBase(10) }) as unknown as Combatant;
@@ -327,7 +328,7 @@ describe('Avantage en combat (LDB Déplacement l.37 : +10 par point)', () => {
   });
 });
 import { createHero } from './character';
-import { modificateurDeDifficulte } from './types';
+import { modificateurDeDifficulte, montantDe } from './types';
 import type { ActiveEffect, Characteristics, Combatant, ItemInstance, SkillInstance, Weapon } from './types';
 import { effectiveChar } from './characteristics';
 import { endOfRound } from './conditions';

@@ -51,7 +51,7 @@ const doc = document(
     combatSubstitute: nommerChamps(z.strictObject({
       role: z.enum(['defense', 'attaque', 'lesDeux']),
       gate: z.literal('peur'),
-    }), { role: { label: 'Rôle' }, gate: { label: 'Condition d’accès' } }).optional(),
+    }), { role: { label: 'Rôle' }, gate: { label: 'Condition d’accès' } }).nullable().optional(),
     /** `capability` = une clé des capacités d'objet (`capabilities`, `schemas/defs/trappings.ts`). */
     tool: nommerChamps(z.strictObject({ capability: capaciteDObjetSchema, withoutMod: z.number() }), { capability: { label: 'Capacité' }, withoutMod: { label: 'Modificateur sans outil' } }).optional(),
     /** Compétence que compte la valeur d'un combattant (`valeurDuCombattant`). MyEdO/game#6609 */
@@ -100,6 +100,7 @@ const doc = document(
   /** LDB 09 l.40 */
   {
     exiges: ['desc', 'source'],
+    variantes: ['descRef', 'source', 'combatSubstitute'],
     espace: { marqueurs: ['specsOpen'] },
     affinerEntree: (entree) => entree.superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']])),
   },
@@ -107,5 +108,8 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+/** #6165 */
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
+export const cles = doc.cles;
 
 export const exposition = doc.exposition;

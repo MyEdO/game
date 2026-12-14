@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { combatFeatureSchema, sizeCategorySchema, specsSchema, specsSourceSchema, termeBonusDe, maxiSortsDuDomaine } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
+  chefDeGuerreSchema,
   conditionSchema,
   exigerLeRenduDuGeste,
   mecaniqueDe,
@@ -65,7 +66,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'test', 'max', 'combat', 'effects'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait'] as const;
 
 const doc = document(
   'talents',
@@ -90,6 +91,8 @@ const doc = document(
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
     combat: combatFeatureSchema.optional(),
+    /** CRB 021 l.720 */
+    chefDeGuerre: chefDeGuerreSchema.optional(),
     // Contenu de RÉFÉRENCE (PNJ/campagne, RAW cité par entrée) : hors graphe d'obtenabilité (#326).
     codexOnly: z.literal(true).optional(),
     /** Exigé, nullable, d'un talent à `effects` (`affinerEntree`). */
@@ -120,6 +123,7 @@ const doc = document(
       label: 'Fonction de combat',
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',
     },
+    chefDeGuerre: { label: 'Chef de guerre', hint: 'Les alliés commandés résistent à une Psychologie par le Commandement du porteur' },
     codexOnly: { label: 'Codex seulement', hint: 'Jamais proposé à l’achat/création (PNJ/campagne)' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     ...META_DE_LA_MARQUE,

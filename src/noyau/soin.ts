@@ -9,7 +9,7 @@ import type { Combatant } from '../engine/types';
 import type { SupportDetail } from '../engine/skills';
 import { peutTenter, testValue } from '../engine/skills';
 import {
-  actePanse, actesDeSoinOfferts, bandageSeul, difficulteDuSoin, IDS_DU_TEST_DE_SOIN, porteDesBandages, raisonDeModeDeSoinEnCombat, refusDuTestDeSoin, soinDOuverture, TESTS_DE_SOIN,
+  acteDuBandage, actePanse, actesDeSoinOfferts, bandageSeul, libelleDeLActe, difficulteDuSoin, IDS_DU_TEST_DE_SOIN, porteDesBandages, raisonDeModeDeSoinEnCombat, refusDuTestDeSoin, soinDOuverture, TESTS_DE_SOIN,
   type HealMode, type ParametresDeSoin, type TestDeSoin,
 } from '../engine/healing';
 import { t } from '../i18n';
@@ -33,11 +33,11 @@ const parametresDuSoin = (ph: Pick<PendingHeal, 'test' | 'bandagesDe'>): Paramet
 
 /** Valeur, Difficulté et ligne du Test de soin `test` d'un soigneur combattant ; Guérison : Soutien `support` fondu
  *  (LDB 12). Lu par l'ouverture en combat et par les réglages `soins.test`/`soins.mode`. */
-export function jetDuSoigneur(soigneur: Combatant, test: TestDeSoin, mode: HealMode, cat: CatalogueDeLaPartie['catalogue'], support?: SupportDetail): { skillValue: number; difficulty: PendingHeal['difficulty']; ligne: RollLineParts } {
+export function jetDuSoigneur(soigneur: Combatant, test: TestDeSoin, mode: HealMode, patient: Combatant, cat: CatalogueDeLaPartie['catalogue'], support?: SupportDetail): { skillValue: number; difficulty: PendingHeal['difficulty']; ligne: RollLineParts } {
   const ids = IDS_DU_TEST_DE_SOIN[test];
   const soutien = test === 'guerison' ? support : undefined;
   const skillValue = testValue(soigneur, ids, undefined, cat) + (soutien?.bonus ?? 0);
-  const difficulty = difficulteDuSoin(test, mode, cat);
+  const difficulty = difficulteDuSoin(test, mode, cat, patient);
   return { skillValue, difficulty, ligne: rollLine({ actor: soigneur, test: ids, difficulty, valeur: skillValue, soutien }, cat) };
 }
 
@@ -49,7 +49,7 @@ export function refusDesBandages(s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party'
   if (ph.roll != null) return t('heal.bandagesApresJet');
   if (porteurId == null && bandageSeul(ph.test, catalogueDu(s), ph.roll, ph.mode)) return t('heal.bandageAEngager');
   if (porteurId == null) return ph.test === 'dexterite' ? t('heal.bandagesConditionDeLaDexterite') : null;
-  if (!actePanse(ph.mode)) return t('heal.bandagesSansEffet');
+  if (!actePanse(ph.mode, catalogueDu(s))) return t('heal.bandagesSansEffet');
   if (s.battle && (ph.mode === 'bandage' || regimeDesBlessures(catalogueDu(s)).regime === 'crb') && porteurId !== ph.healerId && porteurId !== ph.targetId) return t('heal.bandagesHorsContact');
   const porteur = actorIn(s as Jeu, porteurId);
   return porteur && porteDesBandages(porteur) ? null : t('heal.bandagesAbsents', { name: nomOuAbsence(porteur, 'combattant', porteurId) });
@@ -102,7 +102,7 @@ export function fenetreDuSoin(s: Jeu & Partial<CatalogueDeLaPartie>): { patientI
   if (!ph) return null;
   const pool = (s.battle?.combatants ?? s.party).filter((c) => c.kind === 'heros');
   const porteurs = pool.filter((c) => porteDesBandages(c) || c.id === ph.bandagesDe);
-  const soigneurs = s.battle || !s.medic || s.medic.npc ? [] : s.party.filter((h) => ((ph.mode === 'hemorragie' || ph.mode === 'bandage') && poseurDeBandage(h, catalogueDu(s), ph.mode)) || TESTS_DE_L_INFIRMERIE.some((test) => peutTenter(h, IDS_DU_TEST_DE_SOIN[test], catalogueDu(s))));
+  const soigneurs = s.battle || !s.medic || s.medic.npc ? [] : s.party.filter((h) => (acteDuBandage(ph.mode, catalogueDu(s)) && poseurDeBandage(h, catalogueDu(s), ph.mode)) || TESTS_DE_L_INFIRMERIE.some((test) => peutTenter(h, IDS_DU_TEST_DE_SOIN[test], catalogueDu(s))));
   return {
     patientId: ph.targetId,
     soigneur: soigneurs.length ? {
@@ -111,13 +111,13 @@ export function fenetreDuSoin(s: Jeu & Partial<CatalogueDeLaPartie>): { patientI
     } : null,
     mode: {
       geste: gesteDuReglage('soins', 'mode'), libelle: libelleDuReglage('soins', 'mode', catalogueDu(s)), choisie: ph.mode,
-      options: actesDeSoinOfferts(catalogueDu(s)).map((mode) => ({ valeur: mode, libelle: t(`valeur.${mode}`), refus: refusDuModeDuSoin(s, mode) })),
+      options: actesDeSoinOfferts(catalogueDu(s)).map((mode) => ({ valeur: mode, libelle: libelleDeLActe(mode, catalogueDu(s)), refus: refusDuModeDuSoin(s, mode) })),
     },
     test: {
       geste: gesteDuReglage('soins', 'test'), libelle: libelleDuReglage('soins', 'test', catalogueDu(s)), choisie: ph.test,
       options: TESTS_DE_SOIN.map((test) => ({ valeur: test, libelle: libelleDuSoin(test, catalogueDu(s), ph.roll, ph.mode), refus: test === ph.test ? null : refusDuTestDuSoin(s, test) })),
     },
-    bandages: actePanse(ph.mode) && porteurs.length ? {
+    bandages: actePanse(ph.mode, catalogueDu(s)) && porteurs.length ? {
       geste: gesteDuReglage('soins', 'bandages'), libelle: libelleDuReglage('soins', 'bandages', catalogueDu(s)), choisie: ph.bandagesDe,
       options: [
         { valeur: null, libelle: t('heal.sansBandages'), refus: ph.bandagesDe == null ? null : refusDesBandages(s, null) },

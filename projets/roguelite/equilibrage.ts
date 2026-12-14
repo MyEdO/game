@@ -73,7 +73,7 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       let blessures = 0;
       payer('soins', () => {
         for (const { c: { id, wounds } } of e.roster) {
-          for (const acte of ['hemorragie', 'blessures'] as const) if (!J.refusDeLHospice(e, e.heros(id)!, acte)) J.confierALHospice(e, id, acte);
+          for (const acte of ['hemorragique', 'blessures'] as const) if (!J.refusDeLHospice(e, e.heros(id)!, acte)) J.confierALHospice(e, id, acte);
           blessures += e.heros(id)!.c.wounds.current - wounds.current;
         }
       });

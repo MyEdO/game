@@ -4,7 +4,6 @@ import { combatBaseValue, combatValueMods, combatValue, defenseBaseValue, defens
 import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from './trauma';
 import { skillBaseValue } from './skills';
 import { COND } from './conditions';
-import { RULE_REF } from './ruleRefs';
 import type { Characteristics, Combatant, ItemInstance, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -104,28 +103,27 @@ describe('identité combatValue = combatBaseValue + modificateurs (plafond −30
 });
 
 describe('defenseBaseValue / defenseValueMods — Esquive, Parade, substitution sociale', () => {
-  it('Esquive : nue = Agilité + Augmentations ; mobilité et effets actifs sont des modificateurs', () => {
-    const c = hero({ skills: SKILLS_DODGE, enc: 14, advantage: 4 }); // Encombrement palier 2 → −20
-    expect(defenseBaseValue(c, 'esquive', undefined, undefined, cat)).toBe(45);
+  it('Esquive : nue = Agilité effective, Encombrement compris, + Augmentations ; effets actifs sont des modificateurs (LDB 61 l.39)', () => {
+    const c = hero({ skills: SKILLS_DODGE, enc: 14, advantage: 4 }); // Encombrement palier 2 → Agilité −20
+    expect(defenseBaseValue(c, 'esquive', undefined, undefined, cat)).toBe(25);
     expect(defenseBaseValue(c, 'esquive', undefined, undefined, cat)).toBe(skillBaseValue(c, { skill: { id: 'esquive' }, characteristic: 'agilite' }, cat));
-    expect(defenseValueMods(c, 'esquive', undefined, cat)).toBe(-20);
+    expect(defenseValueMods(c, 'esquive', undefined, cat)).toBe(0);
     expect(defenseValue(c, 'esquive', undefined, undefined, cat)).toBe(25);
   });
 
-  it('Esquive : mobilité −20 + effet « déplacement » −20 = −40 NON plafonné (identité préservée)', () => {
+  it('Esquive : Agilité −20 d’Encombrement + effet « déplacement » −20 = −40 NON plafonné (identité préservée)', () => {
     const c = hero({ skills: SKILLS_DODGE, enc: 14, activeEffects: fx([{ testModChar: 'agilite', testMod: -20, testModMovementOnly: true }]) });
-    expect(defenseValueMods(c, 'esquive', undefined, cat)).toBe(-40);
+    expect(defenseValueMods(c, 'esquive', undefined, cat)).toBe(-20);
     expect(defenseValue(c, 'esquive', undefined, undefined, cat)).toBe(defenseBaseValue(c, 'esquive', undefined, undefined, cat) + defenseValueMods(c, 'esquive', undefined, cat));
     expect(defenseValue(c, 'esquive', undefined, undefined, cat)).toBe(5); // 45 − 40, PAS 45 − 30
   });
 
-  it('Esquive : Encombrement + Déchirure musculaire majeure de jambe = deux lignes nommées, sommées (LDB 14 l.95, #1827)', () => {
+  it('Esquive : Déchirure musculaire majeure de jambe en ligne nommée, sommée à l’Agilité d’Encombrement (LDB 14 l.95, #1827)', () => {
     const jambe = traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'majeur', 'jambeD'), { be: 3, d10: 5 }, 'jambeD', cat);
     const c = hero({ enc: 14, traumas: avecSequelles([], [jambe]) });
     const parts = defenseValueModParts(c, 'esquive', undefined, cat);
-    expect(parts.map((l) => [l.ref, l.value])).toEqual([[RULE_REF.encombrement, -20], [undefined, -20]]);
-    expect(parts[1].label).toBe(jambe.label);
-    expect(defenseValue(c, 'esquive', undefined, undefined, cat)).toBe(defenseBaseValue(c, 'esquive', undefined, undefined, cat) - 40);
+    expect(parts.map((l) => [l.label, l.value])).toEqual([[jambe.label, -20]]);
+    expect(defenseValue(c, 'esquive', undefined, undefined, cat)).toBe(defenseBaseValue(hero({ traumas: avecSequelles([], [jambe]) }), 'esquive', undefined, undefined, cat) - 40);
   });
 
   it('Parade : nue = celle du Corps à corps avec l’arme parante ; Social : la base fournie, sans modificateur', () => {

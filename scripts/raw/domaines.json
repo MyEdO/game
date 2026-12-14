@@ -48,7 +48,7 @@
     { "cle": "religion", "titre": "Religion (Prières, Bénédictions, Miracles)", "ticket": "#1825" },
     { "cle": "magie", "titre": "Magie (règles)", "ticket": "#1825" },
     { "cle": "economie", "titre": "Économie : monnaie, marché, marchandage & main-d'œuvre", "ticket": "#1825" },
-    { "cle": "equipement", "titre": "Équipement, objets & encombrement", "ticket": "#1825" },
+    { "cle": "equipement", "titre": "Équipement, objets & encombrement" },
     { "cle": "bestiaire", "titre": "Bestiaire & Profils de créature" },
     { "cle": "conversion", "titre": "Conversion entre éditions (traits, avantage, difficulté, résilience)", "ticket": "#1825" }
   ]

@@ -512,6 +512,12 @@ export interface ConditionInstance {
    *  décrémenté en fin de Round, l'État se dissipe à 0. Un ajout NON temporisé du même État
    *  efface la durée (l'État redevient régi par ses règles normales — on n'écourte jamais). */
   roundsLeft?: number;
+  /** Fins de Round écoulées depuis la pose, posé à 0 sur l'État dont un effet porte une période (`tousLes`) et compté par
+   *  `tickDurations` ; lu par `sourcesDEtats`. CRB 042 l.73, l.103 */
+  roundsDepuisLaPose?: number;
+  /** Le prochain retrait de cet État ne joue pas : posé au gain chez un porteur dont un Trait le diffère
+   *  (`premierRetraitDiffere`), consommé par l'op `removeCondition`. CRB 115 l.62 */
+  retraitDiffere?: true;
   /** Échéance d'HORLOGE (minute `gameTime`) d'un État à durée en heures/minutes (Belladone : sommeil
    *  « 1d10 + 4 heures », LDB 72 l.18) — posée par `addClockCondition` (op `condition.durationHours`),
    *  purgée par `purgeClockEffects` (upkeep, à chaque avance d'horloge). Exclusif de `roundsLeft`. */
@@ -1482,10 +1488,10 @@ export interface Combatant {
    *  `mountSide` (comme une morsure/un tentacule : dans `weapons`, HORS inventaire). Le canon reste la pièce
    *  du navire (vérité = la coque) ; ceci n'est que le lien « je suis à cette pièce ». KIND-AGNOSTIQUE. */
   mannedPoste?: ShipPoste;
-  /** Commandant d'équipe (AA 13 l.29-35) : `id` du commandant (Talent Commandant d'équipe) qui a RÉUSSI
-   *  à diriger CE chef de pièce. Tant que ce commandant reste vivant ET à portée de voix, l'équipe tire au
-   *  score de Projectiles du commandant (substitution re-validée à CHAQUE tir — `noyau/monde/commandTeam`). */
-  teamCommanderId?: string;
+  /** Les `id` des alliés qui ont RÉUSSI un Test de Commandement de combat sur CE combattant pendant la rencontre, le plus
+   *  récent en dernier, sans doublon ; chaque capacité de chef lit le plus récent qui la porte (`effectiveCommander`,
+   *  `noyau/monde/commandTeam`). AA 13 l.29-35 ; CRB 021 l.720 */
+  commandePar?: string[];
   /** L'id du héros dont CE héros est l'Homme de main, son patron (`affecterAuPatron`, `src/noyau/partyFlow.ts`) : le siège du
    *  patron le tient (`siegeDuHeros`). LDB 75 l.11, CRB 101 l.17 */
   patron?: string;
@@ -1823,6 +1829,9 @@ export interface Combatant {
   /** Objets (id de catalogue) à Dose de période `rencontre` déjà pris (`prendreLaDose`), vidé à l'entrée en combat
    *  comme `soinRencontreUtilise`. LDB 72 l.24, l.30 */
   dosesDeRencontre?: string[];
+  /** États (id) dont le premier gain de la rencontre a déjà compté un pion de moins (`premierGainReduit`), vidé à l'entrée
+   *  en combat comme `dosesDeRencontre`. CRB 021 l.624 */
+  premiersGainsDeRencontre?: string[];
   /** Par objet (id de catalogue) à Dose datée, la marque de la période où sa dernière dose fut prise : jour de jeu,
    *  ou compte des Blessures Critiques subies (`prendreLaDose`). LDB 72 l.22, l.28 */
   marquesDeDose?: Record<string, number>;

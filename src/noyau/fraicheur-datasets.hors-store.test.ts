@@ -120,19 +120,19 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
   });
 
   it('un État RENOMMÉ : le journal reconnaît le NOUVEAU libellé, et son importance suit l’id', () => {
-    expect(conditionIdInText('Grim est Sonné')).toBe('sonne');
+    expect(conditionIdInText('Grim est Sonné', banc.getState().catalogue)).toBe('sonne');
     setDataset('etats', etats.map((e) => (e.id === 'sonne' ? { ...e, label: 'Assommé' } : e)));
     banc.recomposerSurLaBase();
-    expect(conditionIdInText('Grim est Assommé')).toBe('sonne');
-    expect(conditionIdInText('Grim est Sonné')).toBeUndefined();
+    expect(conditionIdInText('Grim est Assommé', banc.getState().catalogue)).toBe('sonne');
+    expect(conditionIdInText('Grim est Sonné', banc.getState().catalogue)).toBeUndefined();
     // Ce que le journal en fait (`noyau/combatLog.isImportantEvent`) : la sévérité se lit sur l’ID rendu,
     // 80 pour `sonne` — le libellé n’a servi qu’à le reconnaître dans un texte français.
-    expect(conditionSeverity(conditionIdInText('Grim est Assommé')!)).toBe(80);
+    expect(conditionSeverity(conditionIdInText('Grim est Assommé', banc.getState().catalogue)!, banc.getState().catalogue)).toBe(80);
   });
 
   it('un marqueur NARRATIF hors catalogue (Pétrifié, LDB 85) reste reconnu par le même scan', () => {
-    expect(conditionIdInText('La statue : Ulrika est Pétrifié')).toBe('petrifie');
-    expect(conditionSeverity('petrifie')).toBe(95);
+    expect(conditionIdInText('La statue : Ulrika est Pétrifié', banc.getState().catalogue)).toBe('petrifie');
+    expect(conditionSeverity('petrifie', banc.getState().catalogue)).toBe(95);
   });
 
   it('une saison RETIRÉE de `weather` quitte le REGISTRE des tables d’étape, pour tout lecteur', () => {

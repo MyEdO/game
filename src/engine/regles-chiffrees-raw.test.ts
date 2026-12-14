@@ -109,6 +109,7 @@ const LIVRE: Required<TableDuCoeur> = {
   exposition: {},
   soutien: {},
   desengagement: {},
+  encombrement: {},
 };
 
 const CRB: TableDuCoeur = {
@@ -147,6 +148,7 @@ const CRB: TableDuCoeur = {
   'tir-dans-un-combat-au-corps-a-corps': { 'tir-dans-la-melee': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 036 l.203' } },
   'tirer-dans-le-tas': { groupe: { mod: 0, echelle: 'source', sens: 'avantage', seuil: 6, ref: 'CRB 036 l.199' } },
   desengagement: { 'en-surnombre': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 035 l.49' } },
+  encombrement: { 'resister-a-l-extenue': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 085 l.34' } },
   'climat-extreme': { 'climat-extreme': { mod: -3, echelle: 'dr', ref: 'CRB 036 l.160' } },
   'neige-eau-terrain-difficile': {
     profond: { mod: -1, echelle: 'dr', ref: 'CRB 036 l.167' },
@@ -226,6 +228,7 @@ const LIVRE_TESTS: { [R in RegleATest]: Record<(typeof TESTS_DE_REGLE)[R][number
     spirituelle: { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 19 l.29' },
   },
   corrompu: { contenir: { skill: 'resistance', difficulty: 'intermediaire', ref: 'LDB 19 l.70' } },
+  'temps-de-voyage': { 'marche-forcee': { skill: 'resistance', difficulty: 'intermediaire', ref: 'LDB 51 l.195' } },
 };
 
 describe('tests nommés — la donnée porte la compétence et la Difficulté du livre', () => {

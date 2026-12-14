@@ -1,6 +1,8 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { meleeAttackerBonus, incomingMeleeAdvantage, addCondition, COND, poserEtatAAuteur } from './conditions';
+import { incomingMeleeAdvantage, addCondition, COND, poserEtatAAuteur } from './conditions';
+import { incomingAttackLines } from './ops';
+import { montantDe } from './types';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -8,6 +10,8 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 import type { EtatSansAuteur } from './conditions';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const meleeAttackerBonus = (c: Combatant, opts: { flankRear?: boolean } | undefined, catalogue = cat): number =>
+  incomingAttackLines(c, 'melee', opts, catalogue).reduce((s, l) => s + montantDe(l), 0);
 
 function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, valeur = 1): void {
   addCondition<N>(c, id, valeur, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
@@ -20,7 +24,7 @@ const mk = (): Combatant => (blessuresSurLeProfil({
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
 })) as unknown as Combatant;
 
-describe('meleeAttackerBonus — bonus à l’attaquant lu en DONNÉES (etats.json, plus de branche par-nom)', () => {
+describe('incomingAttackLines — bonus à l’attaquant lu en DONNÉES (etats.json, plus de branche par-nom)', () => {
   it('À Terre → +20', () => {
     const c = mk(); ajouter(c, COND.aTerre);
     expect(meleeAttackerBonus(c, undefined, cat)).toBe(20);
