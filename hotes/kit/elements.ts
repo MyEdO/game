@@ -61,7 +61,7 @@ export interface DessinsDeLHote {
 }
 
 /** La teinte du kit d'un ton. */
-const TEINTE: Record<Ton, '' | 'or' | 'cire' | 'fer'> = { neutre: '', reussite: 'or', echec: 'cire', alerte: 'cire', ferme: 'fer' };
+export const TEINTE: Record<Ton, '' | 'or' | 'cire' | 'fer'> = { neutre: '', reussite: 'or', echec: 'cire', alerte: 'cire', ferme: 'fer' };
 
 /** Les attributs qui nomment un élément : son type, son id, son ton, et son détail en bulle. */
 const nomme = (type: string, id: string, ton: Ton | null = null, detail: string | null = null) =>

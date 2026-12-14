@@ -1,100 +1,124 @@
-/* La fiche du héros du kit (`ficheDuHeros`, `fiche.ts`), sur la scène fixe qui porte sa figure : le mur, les panneaux,
-   l'identité, le profil, la figure, les possessions et l'objet ouvert. Hors de cette scène, aucune règle. */
+/* La fiche du héros du kit (`ficheDuHeros`, `fiche.ts`), sur la scène fixe qui porte son identité : le mur, les panneaux,
+   l'identité et son profil, les possessions et l'objet ouvert, les Attaques, les termes. Hors de cette scène, aucune règle. */
 /* le mur de bois derrière la fiche, le ruban d'un cadre au-dessus de ses onglets */
-.scene-fixe:has(#figure) #mur{position:absolute;inset:0;filter:brightness(.5) saturate(.9)}
-.scene-fixe:has(#figure) #mur::after{content:"";position:absolute;inset:0;background:
+.scene-fixe:has(#identite) #mur{position:absolute;inset:0;filter:brightness(.5) saturate(.9)}
+.scene-fixe:has(#identite) #mur::after{content:"";position:absolute;inset:0;background:
   repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 128px,rgba(0,0,0,.55) 128px 130px),
   radial-gradient(120% 90% at 50% 38%,rgba(0,0,0,0) 40%,rgba(0,0,0,.72) 100%),
   linear-gradient(180deg,rgba(0,0,0,0) 72%,rgba(0,0,0,.8) 100%)}
-.scene-fixe:has(#figure) .cadre>.ruban{z-index:2}
+.scene-fixe:has(#identite) .cadre>.ruban{z-index:2}
 /* les panneaux */
-.scene-fixe:has(#figure) .pan>.fond{padding:15px 19px 14px}
-.scene-fixe:has(#figure) .pan>.fond.bois{padding:14px 16px}
-.scene-fixe:has(#figure) .pan:has(>.onglets)>.fond{padding-top:26px}
-.scene-fixe:has(#figure) .pan .filet{margin:9px 26px}
-.scene-fixe:has(#figure) .tete-l{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 5px}
-.scene-fixe:has(#figure) .tete-l>.plaque{flex:none}
-.scene-fixe:has(#figure) .lignes{display:flex;flex-direction:column}
-.scene-fixe:has(#figure) .deux{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
-.scene-fixe:has(#figure) .trois{display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px}
-.scene-fixe:has(#figure) .pan .rub+.lignes,.scene-fixe:has(#figure) .pan .rub+.deux,.scene-fixe:has(#figure) .pan .rub+.trois{margin-top:3px}
-.scene-fixe:has(#figure) .pan .lignes+.rub,.scene-fixe:has(#figure) .pan .deux+.rub,.scene-fixe:has(#figure) .pan .trois+.rub,.scene-fixe:has(#figure) .pan .tire+.rub{margin-top:10px}
-.scene-fixe:has(#figure) .ligne-de-liste .bulle-refus{left:auto;right:6px;top:calc(100% + 11px);bottom:auto;transform:none}
-.scene-fixe:has(#figure) .ligne-de-liste .bulle-refus::before{left:auto;right:24px;top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
-.scene-fixe:has(#figure) .ligne-de-liste .raison{font-family:"Fell SC";font-size:10.5px;letter-spacing:.9px;color:var(--rouille)}
-.scene-fixe:has(#figure) .val{flex:none;font-family:"Chiffres";font-size:14px;font-weight:600;color:var(--encre);min-width:24px;text-align:right}
-.scene-fixe:has(#figure) .trou{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--trait-encre);background:rgba(60,40,20,.08)}
-.scene-fixe:has(#figure) .prose{margin:6px 0 0;font-family:"Spectral";font-size:13px;line-height:18px;color:var(--encre);text-align:left;align-self:stretch}
-.scene-fixe:has(#figure) .faits{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
-.scene-fixe:has(#figure) .faits.trois{grid-template-columns:repeat(3,auto);justify-content:space-between}
-/* l'identité */
-.scene-fixe:has(#figure) .ident .tete{display:flex;gap:14px}
-.scene-fixe:has(#figure) .ident .tete>.q{flex:1;min-width:0}
-.scene-fixe:has(#figure) .ident .l{font-family:"Fell SC";font-size:12.5px;line-height:19px;letter-spacing:1px;color:var(--rouille);white-space:nowrap}
-.scene-fixe:has(#figure) .ident .tete .faits{margin-top:10px}
-.scene-fixe:has(#figure) .ident .libelle-valeur.mesure{margin-top:14px}
-.scene-fixe:has(#figure) .ident [data-place="identite/reserves"]{display:flex;flex-direction:column}
-.scene-fixe:has(#figure) .ident [data-place="identite/reserves"]>.reserves{flex:1;align-content:start}
-.scene-fixe:has(#figure) .ident .reserve .rub{white-space:normal}
-.scene-fixe:has(#figure) .ident .en-reserve{display:grid;grid-template-columns:repeat(4,66px);justify-content:space-between}
-/* le profil, la figure */
-.scene-fixe:has(#figure) .bande>.fond{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:0 6px}
-.scene-fixe:has(#figure) .bande .c{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:14px}
-.scene-fixe:has(#figure) .bande .c+.c{border-left:1px solid var(--filet-encre)}
-.scene-fixe:has(#figure) .bande .c .ab{font-family:"Fell SC";font-size:12.5px;line-height:15px;letter-spacing:1px;color:var(--rouille)}
-.scene-fixe:has(#figure) .bande .c .v{font-family:"Chiffres";font-size:23px;line-height:27px;color:var(--encre)}
-.scene-fixe:has(#figure) .bande .c .aug{font-family:"Chiffres";font-size:10.5px;line-height:13px;color:var(--encre-2);height:13px}
-.scene-fixe:has(#figure) .bande .c>.etiquette{margin-top:1px}
-.scene-fixe:has(#figure) .bande .c.carr::before{content:"";position:absolute;inset:6px 3px 5px;border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.45);box-shadow:0 0 0 1px var(--contour)}
-.scene-fixe:has(#figure) .bande .c>*{position:relative}
-/* la bande tient dans ses 96 : l'augmentation se pose au coin haut-droit de la valeur, la valeur décalée d'autant pour
-   que les deux tiennent dans le cadre de laiton d'une case de carrière */
-.scene-fixe:has(#figure) .bande .c .v{margin-right:16px}
-.scene-fixe:has(#figure) .bande .c .aug{position:absolute;top:32px;left:calc(50% + 9px);height:auto}
-.scene-fixe:has(#figure) .niche{flex:none;width:100%;height:100%;padding:4px;border-radius:2px;box-shadow:0 4px 10px var(--ombre),0 0 0 1px var(--contour)}
-.scene-fixe:has(#figure) .niche>div{width:100%;height:100%;background:radial-gradient(90% 70% at 50% 34%,#eadbb4,#d3bf90 60%,#b9a070);box-shadow:inset 0 0 0 1px var(--ombre),inset 0 0 22px var(--brou)}
-.scene-fixe:has(#figure) .niche svg{display:block;width:100%;height:100%}
+.scene-fixe:has(#identite) .pan>.fond{padding:15px 19px 14px}
+.scene-fixe:has(#identite) .pan>.fond.bois{padding:14px 16px}
+.scene-fixe:has(#identite) .pan:has(>.onglets)>.fond{padding-top:26px}
+.scene-fixe:has(#identite) .pan .filet{margin:9px 26px}
+.scene-fixe:has(#identite) .tete-l{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 5px}
+.scene-fixe:has(#identite) .tete-l>.plaque{flex:none}
+.scene-fixe:has(#identite) .lignes{display:flex;flex-direction:column}
+.scene-fixe:has(#identite) .deux{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.scene-fixe:has(#identite) .trois{display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px}
+.scene-fixe:has(#identite) .pan .rub+.lignes,.scene-fixe:has(#identite) .pan .rub+.deux,.scene-fixe:has(#identite) .pan .rub+.trois{margin-top:3px}
+.scene-fixe:has(#identite) .pan .lignes+.rub,.scene-fixe:has(#identite) .pan .deux+.rub,.scene-fixe:has(#identite) .pan .trois+.rub,.scene-fixe:has(#identite) .pan .tire+.rub{margin-top:10px}
+.scene-fixe:has(#identite) .ligne-de-liste .bulle-refus{left:auto;right:6px;top:calc(100% + 11px);bottom:auto;transform:none}
+.scene-fixe:has(#identite) .ligne-de-liste .bulle-refus::before{left:auto;right:24px;top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
+.scene-fixe:has(#identite) .ligne-de-liste .raison{font-family:"Fell SC";font-size:10.5px;letter-spacing:.9px;color:var(--rouille)}
+.scene-fixe:has(#identite) .val{flex:none;font-family:"Chiffres";font-size:14px;font-weight:600;color:var(--encre);min-width:24px;text-align:right}
+.scene-fixe:has(#identite) .trou{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--trait-encre);background:rgba(60,40,20,.08)}
+.scene-fixe:has(#identite) .prose{margin:6px 0 0;font-family:"Spectral";font-size:13px;line-height:18px;color:var(--encre);text-align:left;align-self:stretch}
+.scene-fixe:has(#identite) .faits{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+.scene-fixe:has(#identite) .faits.trois{grid-template-columns:repeat(3,auto);justify-content:space-between}
+/* l'identité : le portrait et, à côté de lui, les réserves l'une sous l'autre ; le nom et ce qu'il est ; les mesures ;
+   la bourse et les États ; le profil, six cases par rang */
+.scene-fixe:has(#identite) .identite-du-heros .l{font-family:"Fell SC";font-size:12.5px;line-height:19px;letter-spacing:1px;color:var(--rouille);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-fixe:has(#identite) .identite-du-heros .l>span{cursor:pointer}
+.scene-fixe:has(#identite) .identite-du-heros [data-place$="/nom"]{display:flex;flex-direction:column;justify-content:center}
+.scene-fixe:has(#identite) .identite-du-heros [data-place$="/reserves"]{display:flex;align-items:center;justify-content:center}
+.scene-fixe:has(#identite) .identite-du-heros .en-reserve{display:grid;grid-template-columns:66px;align-content:space-evenly;justify-content:center;height:100%;gap:0}
+.scene-fixe:has(#identite) .identite-du-heros [data-place$="/etats"]{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:5px 6px}
+.scene-fixe:has(#identite) .identite-du-heros [data-place$="/etats"]>[data-jeu]{cursor:pointer}
+.scene-fixe:has(#identite) .identite-du-heros [data-place$="/etats"]>[data-id="bourse"]{flex:0 0 100%}
+.scene-fixe:has(#identite) .identite-du-heros [data-place$="/profil"]{display:flex;flex-direction:column;gap:3px}
+.scene-fixe:has(#identite) .identite-du-heros .cases{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
+.scene-fixe:has(#identite) .identite-du-heros .c{display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.scene-fixe:has(#identite) .identite-du-heros .c:not(:nth-child(6n+1)){border-left:1px solid var(--filet-encre)}
+.scene-fixe:has(#identite) .identite-du-heros .c:nth-child(n+7){border-top:1px solid var(--filet-encre)}
+.scene-fixe:has(#identite) .identite-du-heros .c .ab{font-family:"Fell SC";font-size:11.5px;line-height:14px;letter-spacing:.8px;color:var(--rouille)}
+.scene-fixe:has(#identite) .identite-du-heros .c .v{font-family:"Chiffres";font-size:19px;line-height:23px;color:var(--encre)}
 
 /* les possessions */
-.scene-fixe:has(#figure) .sections>.fond{display:flex;flex-direction:column}
-.scene-fixe:has(#figure) .sections .rub+.sets{margin-top:10px}
-.scene-fixe:has(#figure) .sets{display:flex;gap:10px}
-.scene-fixe:has(#figure) .set{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;height:46px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
-.scene-fixe:has(#figure) .set.en-main{border:2px solid var(--laiton);background:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou)}
-.scene-fixe:has(#figure) .set.neuf{flex:none;width:46px;display:grid;grid-template-columns:none;place-items:center;border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;color:var(--encre-2)}
-.scene-fixe:has(#figure) .main{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:6px;padding:0 9px;min-width:0;color:var(--encre)}
-.scene-fixe:has(#figure) .main+.main{border-left:1px solid var(--filet-encre)}
-.scene-fixe:has(#figure) .main i{grid-column:1 / -1;font-family:"Fell SC";font-style:normal;font-size:10px;line-height:13px;letter-spacing:.9px;color:var(--rouille);white-space:nowrap}
-.scene-fixe:has(#figure) .main b{font-family:"Fell";font-weight:400;font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden}
-.scene-fixe:has(#figure) .main.vide b{grid-column:1 / -1;font-style:italic;color:rgba(42,29,18,.5)}
-.scene-fixe:has(#figure) .main.refusee i{color:rgba(90,58,28,.55)}
-.scene-fixe:has(#figure) .set .oter{position:absolute;right:-8px;top:-9px}
-.scene-fixe:has(#figure) .set .oter .bulle-refus{left:auto;right:-50px;bottom:calc(100% + 5px);transform:none}
-.scene-fixe:has(#figure) .set .oter .bulle-refus::before{left:auto;right:55px}
-.scene-fixe:has(#figure) .inventaire{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);column-gap:16px;margin-top:8px}
-.scene-fixe:has(#figure) .inventaire:has(>.ouvert){grid-template-columns:minmax(0,1fr) 340px}
-.scene-fixe:has(#figure) .inventaire .liste>.rub{margin-top:6px}
-.scene-fixe:has(#figure) .inventaire .liste>.rub:first-child{margin-top:0}
-.scene-fixe:has(#figure) .ouvert{display:flex;flex-direction:column;gap:4px;padding:9px 12px 10px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.34);box-shadow:0 2px 6px var(--brou);min-width:0}
-.scene-fixe:has(#figure) .ouvert .deux{column-gap:8px}
-.scene-fixe:has(#figure) .ouvert .ligne-de-liste>.plaque{flex:none;width:76px}
-.scene-fixe:has(#figure) .ouvert .nature{font-style:italic;margin:0}
-.scene-fixe:has(#figure) .gestes-o{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.scene-fixe:has(#figure) .gestes-o .plaque:has(.prix),.scene-fixe:has(#figure) .gestes-o .plaque:is(:first-child,:has(.prix)+*):is(:last-child,:has(+.plaque .prix)){grid-column:1 / -1}
-.scene-fixe:has(#figure) .gestes-o .bulle-refus{left:auto;right:0;transform:none}
-.scene-fixe:has(#figure) .gestes-o .bulle-refus::before{left:auto;right:60px}
-.scene-fixe:has(#figure) .cout{margin-left:auto;font-family:"Chiffres";font-size:11.5px;font-weight:600;color:var(--encre-2)}
-.scene-fixe:has(#figure) .ligne-de-liste.choisie .cout{color:var(--encre)}
+.scene-fixe:has(#identite) .sections>.fond{display:flex;flex-direction:column}
+.scene-fixe:has(#identite) .tenue{grid-area:p;min-width:0}
+.scene-fixe:has(#identite) .tenue .rub+.sets{margin-top:8px}
+.scene-fixe:has(#identite) .sets{display:flex;flex-direction:column;gap:8px}
+.scene-fixe:has(#identite) .set{position:relative;flex:none;min-width:0;display:grid;grid-template-columns:1fr 1fr;height:46px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
+.scene-fixe:has(#identite) .set.en-main{border:2px solid var(--laiton);background:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou)}
+.scene-fixe:has(#identite) .set.neuf{height:24px;display:grid;grid-template-columns:none;place-items:center;border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;color:var(--encre-2);cursor:pointer}
+.scene-fixe:has(#identite) .main{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:6px;padding:0 9px;min-width:0;color:var(--encre)}
+.scene-fixe:has(#identite) .main+.main{border-left:1px solid var(--filet-encre)}
+.scene-fixe:has(#identite) .main i{grid-column:1 / -1;font-family:"Fell SC";font-style:normal;font-size:10px;line-height:13px;letter-spacing:.9px;color:var(--rouille);white-space:nowrap}
+.scene-fixe:has(#identite) .main b{font-family:"Fell";font-weight:400;font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden}
+.scene-fixe:has(#identite) .main.vide b{grid-column:1 / -1;font-style:italic;color:rgba(42,29,18,.5)}
+.scene-fixe:has(#identite) .main.refusee i{color:rgba(90,58,28,.55)}
+.scene-fixe:has(#identite) .set .oter{position:absolute;right:-8px;top:-9px}
+.scene-fixe:has(#identite) .set .oter .bulle-refus{left:auto;right:-50px;bottom:calc(100% + 5px);transform:none}
+.scene-fixe:has(#identite) .set .oter .bulle-refus::before{left:auto;right:55px}
+/* la page : l'armure et, à côté d'elle, les panoplies ; dessous la liste et, sous les panoplies, l'objet ouvert ; sans
+   objet ouvert la liste prend la largeur, le vrac à côté de ce qui est porté ; sans armure, elle prend sa place, ou les panoplies le rang */
+.scene-fixe:has(#identite) .inventaire{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"a p" "a o" "l o";gap:0 20px}
+.scene-fixe:has(#identite) .inventaire:not(:has(>.ouvert)){grid-template-areas:"a p" "a p" "l l"}
+.scene-fixe:has(#identite) .inventaire:not(:has(>.armure)){grid-template-areas:"l p" "l o" "l o"}
+.scene-fixe:has(#identite) .inventaire:not(:has(>.armure,>.ouvert)){grid-template-areas:"p p" "p p" "l l"}
+.scene-fixe:has(#identite) .inventaire:not(:has(>.armure,>.ouvert)) .sets{flex-direction:row}
+.scene-fixe:has(#identite) .inventaire:not(:has(>.armure,>.ouvert)) .set:not(.neuf){flex:1}
+.scene-fixe:has(#identite) .inventaire:not(:has(>.armure,>.ouvert)) .set.neuf{width:46px;height:46px}
+.scene-fixe:has(#identite) .inventaire>.liste{grid-area:l;padding-right:6px}
+.scene-fixe:has(#identite) .inventaire:has(>.armure)>.liste,.scene-fixe:has(#identite) .inventaire:not(:has(>.ouvert))>.liste{margin-top:10px}
+.scene-fixe:has(#identite) .inventaire:not(:has(>.ouvert))>.liste{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start;column-gap:24px}
+.scene-fixe:has(#identite) .inventaire:not(:has(>.ouvert)) [data-groupe="vrac"]{grid-column:2;grid-row:1 / span 2}
+.scene-fixe:has(#identite) .inventaire .groupe{margin-bottom:8px}
+/* l'armure portée : une rangée par localisation, une colonne par couche, les Points d'Armure au bout */
+.scene-fixe:has(#identite) .armure{grid-area:a;min-width:0}
+.scene-fixe:has(#identite) .armure .table{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) 28px;margin-top:4px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
+.scene-fixe:has(#identite) .armure .table>*{height:21px;line-height:21px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-fixe:has(#identite) .armure .table>:not(:nth-child(-n+5)){border-top:1px solid var(--filet-encre)}
+.scene-fixe:has(#identite) .armure .table>:not(b,i:first-child){border-left:1px solid var(--filet-encre)}
+.scene-fixe:has(#identite) .armure .table>i{height:17px;line-height:17px;font-family:"Fell SC";font-style:normal;font-size:10px;letter-spacing:.9px;color:var(--rouille)}
+.scene-fixe:has(#identite) .armure .table>b{font-family:"Fell SC";font-weight:400;font-size:11px;letter-spacing:.5px;color:var(--rouille)}
+.scene-fixe:has(#identite) .armure .couche{font-family:"Fell";font-size:12.5px;color:var(--encre)}
+.scene-fixe:has(#identite) .armure .couche[data-jeu]{cursor:pointer}
+.scene-fixe:has(#identite) .armure .couche.sans{color:rgba(42,29,18,.4)}
+.scene-fixe:has(#identite) .armure .couche.large{grid-column:span 3}
+.scene-fixe:has(#identite) .armure .couche.choisie{background:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));box-shadow:inset 0 0 0 2px var(--laiton)}
+.scene-fixe:has(#identite) .armure .pa{text-align:center;padding:0;min-width:0}
+.scene-fixe:has(#identite) .inventaire>.ouvert{grid-area:o;min-height:0;margin-top:12px}
+.scene-fixe:has(#identite) .ouvert{display:flex;flex-direction:column;gap:4px;padding:9px 12px 10px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.34);box-shadow:0 2px 6px var(--brou);min-width:0}
+.scene-fixe:has(#identite) .ouvert .deux{column-gap:8px}
+.scene-fixe:has(#identite) .ouvert .ligne-de-liste>.plaque{flex:none;width:76px}
+.scene-fixe:has(#identite) .ouvert .nature{font-style:italic;margin:0}
+.scene-fixe:has(#identite) .gestes-o{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.scene-fixe:has(#identite) .gestes-o .plaque:has(.prix),.scene-fixe:has(#identite) .gestes-o .plaque:is(:first-child,:has(.prix)+*):is(:last-child,:has(+.plaque .prix)){grid-column:1 / -1}
+.scene-fixe:has(#identite) .gestes-o .bulle-refus{left:auto;right:0;transform:none}
+.scene-fixe:has(#identite) .gestes-o .bulle-refus::before{left:auto;right:60px}
+.scene-fixe:has(#identite) .cout{margin-left:auto;font-family:"Chiffres";font-size:11.5px;font-weight:600;color:var(--encre-2)}
+.scene-fixe:has(#identite) .ligne-de-liste.choisie .cout{color:var(--encre)}
 
-/* les Attaques : chaque arme en carte illustrée (`carteIllustree`), la carte de la fiche au clic du combat */
-.scene-fixe:has(#figure) .attaques .arme{display:flex;gap:18px;padding:12px;margin-bottom:12px;border:1px solid rgba(60,40,20,.45);background:rgba(255,245,215,.22);box-shadow:inset 0 0 14px rgba(120,90,40,.25);cursor:pointer}
-.scene-fixe:has(#figure) .attaques .vignette{flex:none;width:112px;height:112px;padding:3px;box-shadow:0 2px 5px rgba(0,0,0,.5),0 0 0 1px #1a1005}
-.scene-fixe:has(#figure) .attaques .vignette>div{height:100%;padding:16px;color:var(--or-moyen);background:radial-gradient(circle at 50% 40%,#4a3020,#1b100a 80%);box-shadow:inset 0 0 0 1px #000}
-.scene-fixe:has(#figure) .attaques .vignette svg{display:block;width:100%;height:100%}
-.scene-fixe:has(#figure) .attaques .mesures{display:flex;align-items:center;gap:11px;margin-top:7px}
-.scene-fixe:has(#figure) .attaques .mesures .rub{margin-right:16px}
-.scene-fixe:has(#figure) .attaques .mesures .m{margin-right:20px}
-.scene-fixe:has(#figure) .attaques .mesures .m>span{display:block;font-size:12px;line-height:14px;color:#5a4530}
-.scene-fixe:has(#figure) .attaques .mesures .m b{font-weight:600;font-size:16px;line-height:21px;color:#2a1d12;white-space:nowrap}
-.scene-fixe:has(#figure) .attaques .atouts{display:flex;gap:8px;margin-top:7px;height:24px}
-.scene-fixe:has(#figure) .attaques .atouts>span{cursor:pointer}
+/* les Attaques : chaque arme en carte illustrée (`carteIllustree`), deux par rang */
+.scene-fixe:has(#identite) .attaques{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.scene-fixe:has(#identite) .attaques .arme{display:flex;gap:12px;padding:10px;min-width:0;border:1px solid rgba(60,40,20,.45);background:rgba(255,245,215,.22);box-shadow:inset 0 0 14px rgba(120,90,40,.25);cursor:pointer}
+.scene-fixe:has(#identite) .attaques .vignette{flex:none;width:84px;height:84px;padding:3px;box-shadow:0 2px 5px rgba(0,0,0,.5),0 0 0 1px #1a1005}
+.scene-fixe:has(#identite) .attaques .vignette>div{height:100%;padding:12px;color:var(--or-moyen);background:radial-gradient(circle at 50% 40%,#4a3020,#1b100a 80%);box-shadow:inset 0 0 0 1px #000}
+.scene-fixe:has(#identite) .attaques .vignette svg{display:block;width:100%;height:100%}
+.scene-fixe:has(#identite) .attaques .mesures{display:flex;align-items:center;gap:8px;margin-top:5px}
+.scene-fixe:has(#identite) .attaques .mesures .rub{margin-right:8px}
+.scene-fixe:has(#identite) .attaques .mesures .m{margin-right:8px}
+.scene-fixe:has(#identite) .attaques .mesures .m>span{display:block;font-size:12px;line-height:14px;color:#5a4530}
+.scene-fixe:has(#identite) .attaques .mesures .m b{font-weight:600;font-size:15px;line-height:21px;color:#2a1d12;white-space:nowrap}
+.scene-fixe:has(#identite) .attaques .atouts{display:flex;gap:6px;margin-top:7px;height:24px}
+.scene-fixe:has(#identite) .attaques .atouts>span{cursor:pointer}
+/* une section de termes : trois colonnes de lignes */
+.scene-fixe:has(#identite) .termes{columns:3;column-gap:22px}
+.scene-fixe:has(#identite) .termes .ligne-de-liste{break-inside:avoid;cursor:pointer}
+/* les onglets qui se partagent la largeur du cadre */
+.scene-fixe:has(#identite) .sections>.onglets:has([data-onglet="partage"]){left:17px;right:17px;gap:4px}
+.scene-fixe:has(#identite) .sections>.onglets [data-onglet="partage"]{flex:1 1 0;min-width:0;height:32px}
+.scene-fixe:has(#identite) .sections>.onglets [data-onglet="partage"] :is(.plaque,.ruban){min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap;overflow:hidden}

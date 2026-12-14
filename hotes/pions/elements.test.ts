@@ -225,7 +225,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       const e = ecran(o);
       e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
       e.presser('section/progression');
-      const section = () => e.racine.querySelector<HTMLElement>('[data-piece="sections"]')!;
+      const section = () => e.racine.querySelector<HTMLElement>('[data-piece="sections-du-heros"]')!;
       expect(['carac/', 'competence/', 'talent/'].map((p) => section().querySelectorAll(`[data-element="entite"][data-id^="${p}"]`).length > 0), 'ses Caractéristiques, Compétences et Talents').toEqual([true, true, true]);
       const offre = section().querySelector<HTMLElement>('[data-element="entite"][data-id^="carac/"]')!;
       const carac = offre.dataset.id!.slice('carac/'.length) as CharKey;
@@ -247,22 +247,22 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       const fermer = () => e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="compendium.gestes"] [data-id="fermer"]'));
       e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
 
-      const puce = e.racine.querySelector<HTMLElement>('[data-piece="profil"] [data-jeu]')!;
+      const puce = e.racine.querySelector<HTMLElement>('[data-place="identite-du-heros/profil"] [data-jeu]')!;
       e.cliquer(puce);
       expect(e.panneau()).toMatchObject({ compendium: { fiche: fiche.fiche } });
       expect(montree(), 'l’entrée de la puce').toBe(renvoi(puce).id);
-      expect(e.racine.querySelector('[data-piece="profil"]'), 'la fiche cède la place').toBeNull();
+      expect(e.racine.querySelector('[data-place="identite-du-heros/profil"]'), 'la fiche cède la place').toBeNull();
       expect(e.racine.querySelector('[data-zone="compendium.fiche"] [data-id="tete"]'), 'la fiche de l’entrée').not.toBeNull();
       fermer();
       expect(e.panneau()).toEqual(fiche);
 
-      e.cliquer(suivant('[data-piece="identite"]', carriere));
+      e.cliquer(suivant('[data-piece="identite-du-heros"]', carriere));
       expect(montree(), 'la carrière').toBe(carriere);
       e.cliquer(suivant('[data-zone="compendium.fiche"]', talent));
       expect(montree(), 'son Talent, renvoi suivi').toBe(talent);
       fermer();
       expect(e.panneau()).toEqual(fiche);
-      expect(e.racine.querySelector('[data-piece="profil"]'), 'la fiche rouverte').not.toBeNull();
+      expect(e.racine.querySelector('[data-place="identite-du-heros/profil"]'), 'la fiche rouverte').not.toBeNull();
     });
   });
 

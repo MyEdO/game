@@ -46,16 +46,15 @@
     ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`socle/geste-${k + 1}`, [470 + 90 * k, 24, 90, 72]])),
     /* l'actif au pied de l'ordre du tour, haut d'une ligne d'état qu'il porte ou non */
     'ordre/actif': [0, 458, 134, 158],
-    /* le pied de l'identité qui progresse : ses gestes, ou le niveau achevé (sa tête, ses mesures et ses réserves, aux
-       places du kit) */
-    'identite/pied': [19, 389, 284, 126],
+    /* l'identité qui progresse : sa tête, ses mesures, ses réserves, son pied (ses gestes, ou le niveau achevé) */
+    'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221], 'identite/pied': [19, 389, 284, 126],
     /* la colonne du choix de la création : quatre rangées, chacune sa rubrique (ou sa tête) et sa liste, les deux dernières
        sous un filet ; la rangée haute des deuxième et troisième, la liste et son pied ; une place en couvre d'autres
        seulement quand aucune étape ne les porte ensemble (`../heros.md`, « Grille du choix ») */
     'choix/rangee-1': [19, 15, 428, 104], 'choix/rangee-2': [19, 119, 428, 48], 'choix/rangee-3': [19, 167, 428, 149], 'choix/rangee-4': [19, 316, 428, 112],
     'choix/rangees-2-3': [19, 119, 428, 197], 'choix/corps': [19, 15, 428, 352], 'choix/pied': [19, 375, 428, 53],
-    /* les onglets de la progression, à ceux des sections du kit : cinq places, une section absente laisse la sienne vide */
-    ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`progression-droite/onglet-${k + 1}`, Kit.PLACES[`sections/onglet-${k + 1}`]])),
+    /* les onglets de la progression : cinq places, une section absente laisse la sienne vide */
+    ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`progression-droite/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32]])),
     /* les onglets du panneau de bord : le bord, la station du héros choisi */
     'colonne-droite/onglet-1': [8, -18, 160, 32], 'colonne-droite/onglet-2': [174, -18, 160, 32],
     /* la grille des colonnes du lieu et de la route, et de la page d'un service (`colonne`, `gestes.js`) : la tête, le
