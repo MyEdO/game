@@ -22,7 +22,7 @@ const livre = {
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance de test', characteristic: 'endurance', acces: 'base', source }],
-  'stakes.json': ['faim-crb', 'soif-crb'].map((id) => ({
+  'stakes.json': ['faim', 'soif'].map((id) => ({
     id, type: 'stakes' as const, label: id, cascade: 'nuit' as const, template: 'Résister.', form: 'descripteur' as const, source,
   })),
 } satisfies LivreDeTest;

@@ -86,7 +86,7 @@ import { forageYield } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { payFromGroup, totalDesBourses } from './bourseFlow';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -449,7 +449,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
     return { applique: row.result!.success ? [] : [ligneDeTexte(t('exp.sealskinHeld', { name: nomDe(hero) }))] };
   }
   // LDB 18 l.332
-  const heavy = kind === 'chaleur' && coeurDeLaPartie(get().catalogue) === '4e' ? heaviestPossession(hero) : undefined;
+  const heavy = kind === 'chaleur' && entreeOfferteDe('stakes', 'exposition-delestage', get().catalogue) ? heaviestPossession(hero) : undefined;
   const drop = heavy ? choiceStep({
     id: `${band.id}-${row.id}-drop`, kind: 'exposition-delestage', actorId: hero.id, icon: 'objet/divers',
     label: t('step.possessionLourde'),
@@ -579,14 +579,13 @@ export function deferredUpkeepSteps(
   for (const t of tests) {
     const h = porteurParId(s, t.heroId);
     if (!h || h.dead) continue;
-    const enjeu = coeurDeLaPartie(cat) === '5e' && (t.kind === 'faim' || t.kind === 'soif' || t.kind === 'recuperation') ? `${t.kind}-crb` as const : t.kind;
     const st = monoStep({ id: `${t.kind}-${t.heroId}-${startIndex + steps.length}`, kind: t.kind, actor: h, label: dataLabel(t.label),
       // La compétence se DÉRIVE des ids quand le producteur les porte (Dessoûlage = Résistance à
       // l'alcool, LDB 09 l.485) ; sans ids, le repli reste la Résistance de l'entretien (LDB 18 l.338).
       icon: UPKEEP_STEP_ICON[t.kind] ?? 'navigation/des', rollLabel: testSkillLabel(t.test ?? {}, cat) ?? SKILL_RESISTANCE(cat),
       difficulty: t.difficulty,
       // L'ENTRÉE JOUÉE (le symptôme dû ce jour) entre dans la clé : le renvoi descend à SA fiche.
-      stake: stakeRef('nuit', enjeu, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
+      stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
       // Ligne montée par le wrapper d'entretien (`upkeep.ts`, `rollStep`) AU MOMENT du Test dû : la
       // remonter ici la calculerait sur un héros que l'entretien a changé entre-temps.
       montee: { base: t.base, ...(t.mods?.length ? { mods: t.mods } : {}), ...(t.modsDR ? { modsDR: t.modsDR } : {}), ...cibleMesuree(t) },

@@ -56,7 +56,7 @@ const PORTE_PAR_CASCADE = { nuit: true, voyage: false, flux: true, combat: true 
 
 /** Champs qu'une variante de `stakes.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`texteDeLEnjeu`). #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['label', 'template', 'source', 'rule'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['label', 'template', 'form', 'source', 'rule'] as const;
 
 const doc = document(
   'stakes',
