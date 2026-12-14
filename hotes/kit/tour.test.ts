@@ -52,7 +52,7 @@ describe('la fenêtre de combat du kit', () => {
     expect(page.querySelector('[data-place="fenetre/gauche"] [data-portrait="mira"]')).not.toBeNull();
     expect(page.querySelector('[data-place="fenetre/droite"] [data-portrait="kurt"]')).not.toBeNull();
     expect(page.querySelector('[data-place="fenetre/centre"] [data-id="regler"]')).not.toBeNull();
-    expect([...page.querySelectorAll('[data-primitive="d10"]')].map((e) => e.textContent)).toEqual(['3', '7', '0', '5']);
+    expect([...page.querySelectorAll('[data-primitive="d10"]')].map((e) => e.textContent)).toEqual(['30', '7', '0', '5']);
     expect(page.querySelector('[data-id="jet"]')?.getAttribute('data-bulle')).toBe(jet.detail);
     expect(jeuDuClic(page.querySelector('#suites [data-zone="fenetre.gestes"] .plaque.armee')!)).toEqual(geste.jeu);
   });
@@ -173,6 +173,39 @@ describe('les variantes du jet de combat', () => {
     expect(bascule.textContent).toBe(reglage.libelle);
     expect(bascule.classList.contains('allumee')).toBe(reglage.valeurs[0].libelle === 'Oui');
     expect(jeuDuClic(bascule)).toEqual(reglage.valeurs[1].jeu);
+  });
+
+  describe('la Défense avant le dé', () => {
+    const reaction = axe('defense', 'reaction', 'Réaction', [['Parade', 'parade'], ['Esquive', 'esquive'], ['Intimidation', 'social']]);
+    reaction.valeurs.forEach((b, k) => { b.detail = ['≤ 41', '≤ 34', '≤ 38'][k]; });
+    const attaque: Jet = { ...jet, id: 'attaque', combattant: 'kurt', qui: 'Kurt', resultat: '24' };
+    const corps = [ligne('arme', 'Hache'), ligne('cible', 'Cible : Mira'), ligne('sorte', 'Test opposé'), avant, attaque];
+
+    it('pose les réactions en cartes, leur seuil dessous, la retenue armée, chacune jouable, et l’attaque tombée en miroir', () => {
+      const page = fenetre({ ...zones, 'fenetre.corps': corps, 'fenetre.reglages': [reaction] });
+      const cartes = [1, 2, 3].map((k) => page.querySelector(`[data-place="fenetre/reglage-carte-${k}"] [data-primitive="carte"]`)!);
+      expect(cartes.map((c) => [c.querySelector('.n')?.textContent, c.querySelector('.c')?.textContent, c.classList.contains('armee')]))
+        .toEqual([['Parade', '≤ 41', true], ['Esquive', '≤ 34', false], ['Intimidation', '≤ 38', false]]);
+      expect(cartes.map(jeuDuClic)).toEqual(reaction.valeurs.map((b) => b.jeu));
+      expect(page.querySelector('[data-place="fenetre/reglage-sous"]')?.textContent).toBe('Hache · Cible : Mira');
+      expect([...page.querySelectorAll('[data-place="fenetre/droite"] [data-primitive="d10"]')].map((e) => e.textContent)).toEqual(['4', '20']);
+    });
+
+    it('règle l’arme de parade puis sa réponse en options, chacune jouable', () => {
+      const parade = axe('defense', 'armeDeParade', 'Parer avec', [['Rapière', null], ['Bouclier (2nde)', 'objet-2']]);
+      const riposte = axe('defense', 'riposte', 'Riposte', [['Oui', true], ['Non', false]]);
+      const page = fenetre({ ...zones, 'fenetre.corps': corps, 'fenetre.reglages': [reaction, parade, riposte] });
+      const lue = (k: number) => [...page.querySelectorAll(`[data-place="fenetre/reglage-pleine-${k}"] .options .plaque`)];
+      expect([2, 3].map((k) => lue(k).map((o) => [o.textContent, o.classList.contains('armee')]))).toEqual([[['Rapière', true], ['Bouclier (2nde)', false]], [['Oui', true], ['Non', false]]]);
+      expect([...lue(2), ...lue(3)].map(jeuDuClic)).toEqual([...parade.valeurs, ...riposte.valeurs].map((b) => b.jeu));
+    });
+
+    it('dit sous les cartes ce qui permet la réaction sociale', () => {
+      const page = fenetre({ ...zones, 'fenetre.corps': [...corps, puce('sociale', 'À la place de Corps à corps', 'Kurt a peur de Mira')], 'fenetre.reglages': [reaction] });
+      const ligne3 = page.querySelector('[data-place="fenetre/reglage-pleine-3"]')!;
+      expect([ligne3.querySelector('[data-primitive="rubrique"]')?.textContent, ligne3.querySelector('[data-primitive="etiquette"]')?.textContent])
+        .toEqual(['À la place de Corps à corps', 'Kurt a peur de Mira']);
+    });
   });
 
   it('pose à droite ce que le tir vise sans dé, sa vie en jauge sur son maximum', () => {

@@ -185,18 +185,6 @@ export interface Reglage {
   tenue: number;
 }
 
-/** Ce sur quoi porte un jet : l'arme ou le Sort, la cible. */
-export interface Porte {
-  arme: string;
-  cible: string;
-}
-
-/** Une réaction de Défense et son seuil. */
-export interface Reaction {
-  nom: string;
-  seuil: number;
-}
-
 /** Ce qu'un Test décide : son libellé, une issue et son effet par ligne, celle que le dé désigne. */
 export interface Enjeu {
   libelle: string;
@@ -257,8 +245,6 @@ export interface IssueDuJet {
 export type Centre =
   /** Un jet tombé, quelle que soit la situation qui l'ouvre. */
   | IssueDuJet
-  /** La réaction d'une Défense avant le dé, ses réglages ; `sociale`, ce qui la permet à la place du Corps à corps. */
-  | { role: 'defense'; porte: Porte; reactions: Reaction[]; tenue: number; reglages: Reglage[]; sociale?: string }
   /** Un choix en cartes, sous l'annonce de ce qui l'ouvre : le round qui débute, le Sort qu'un lanceur incante. */
   | { role: 'choix'; annonce?: { round: number; sous: string } | { sort: string; lanceur: string; cible: string }; groupes: GroupeDeCartes[] }
   /** La consigne d'un geste à poser sur le champ. */

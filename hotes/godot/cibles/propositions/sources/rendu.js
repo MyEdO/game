@@ -109,7 +109,6 @@
   const campDe = (id) => (qui(id).ennemi ? 'ennemi' : undefined);
   const portraitDe = (id, taille = 'grand') => portraitDuBuste(qui(id).buste, { camp: campDe(id), taille });
   const libelleDuModificateur = (m) => ('facteur' in m ? `${m.nom} ×${m.facteur}` : m.valeur === undefined ? m.nom : `${m.nom} ${Kit.avecSigne(m.valeur)}`);
-  const porte = ({ arme, cible }) => `${echapper(arme)}${Kit.separateur()}Cible : ${echapper(qui(cible).nom)}`;
   const regle = (libelle, corps, variante) => Kit.ligne({ libelle: echapper(libelle), valeur: corps, variante });
   const optionsDu = (r) => Kit.options(r.valeurs.map((v, k) => Kit.plaque(echapper(v), '', { taille: 'petite', armee: k === r.tenue })));
 
@@ -202,7 +201,6 @@
   /* une carte de choix au centre : son nom, la valeur qui décide (un seuil, un prix, une mesure) ; tout son détail au survol */
   const valeurDeCarte = (l) => (typeof l === 'string' ? '' : 'seuil' in l && !('contre' in l) ? `≤ ${l.seuil}` : ligneDeCarte(l));
   const carteDuCentre = (c) => Kit.carte({ nom: echapper(c.nom), sous: c.detail.map(valeurDeCarte).filter(Boolean).join(Kit.separateur()), attrs: '', courte: true, armee: !!c.choisie, bulle: raison(c.detail.map(ligneDeCarte).join(Kit.separateur()), { survolee: false }) });
-  const regles = (liste) => liste.map((r) => regle(r.libelle, optionsDu(r)));
   /* le lot qu'un Marchandage traite */
   const lotMarchande = (l) => `${echapper(l.nom)}${Kit.separateur()}${l.enc} Enc`;
   /* le centre de la fenêtre, et ce qu'il demande à sa mise en page (`combat/combat.css`, `combat-suite/suite.css`) */
@@ -217,11 +215,6 @@
         phrase: echapper(c.phrase),
       }),
       ...(c.enjeu ? { droite: enjeuDu(c.enjeu) } : {}),
-    }),
-    defense: (c, f) => Kit.reglage({
-      sous: porte(c.porte), mot: sorteDe(f),
-      cartes: c.reactions.map((r, k) => Kit.carte({ nom: echapper(r.nom), sous: `≤ ${r.seuil}`, attrs: '', courte: true, armee: k === c.tenue })),
-      lignes: ['', ...(c.sociale ? ['', regle('À la place de Corps à corps', modif(echapper(c.sociale)))] : regles(c.reglages))],
     }),
     choix: (c, f) => {
       const annonce = !c.annonce ? '' : 'round' in c.annonce

@@ -117,6 +117,12 @@ const formulaire = (f: Formulaire) =>
 const curseur = (c: Curseur) =>
   `<div ${nomme('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments }))}">${champ(esc(c.libelle), `min="${c.min}" max="${c.max}" step="${c.pas}"${c.refus ? ' disabled' : ''}`, { valeur: String(c.valeur), nature: 'nombre' })}</div>`;
 
+/** Les deux d10 du d100 `resultat`, la dizaine puis l'unité. */
+export const facesDuD100 = (resultat: string | null): string[] => {
+  const n = Number(resultat) % 100;
+  return resultat === null ? ['', ''] : [String(n - (n % 10)), String(n % 10)];
+};
+
 /** À gauche le premier testeur, à droite son opposant. Le dé masqué, les tables et les dés autres que
  *  le d100 gardent la lecture que sert la projection. */
 export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
@@ -125,7 +131,7 @@ export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   const resultat = de === null && (j.cible !== null || j.id === 'defense')
     ? d10('') + d10('') + sceau('', 'moyen', { etat: 'vide' })
     : deNumerique && (j.cible !== null || marchand)
-    ? de.padStart(2, '0').slice(-2).split('').map(d10).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
+    ? facesDuD100(de).map(d10).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
     : deNumerique ? d10(de) : marchand ? '' : esc(de ?? '');
   const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>

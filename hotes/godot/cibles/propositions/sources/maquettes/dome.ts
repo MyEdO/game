@@ -2,8 +2,8 @@
  * LE COMBAT DU DÔME (#4411) : ce que les états de la famille combat partagent : les combattants de la cour, les tours
  * qui s'y jouent, les gestes d'un jet avant et après le dé, les réserves des deux héros (`../combat/socle.js`).
  */
-import { bouton, puce } from './elements.ts';
-import type { Bouton, Puce } from '../../../../../../src/hote/elements.ts';
+import { bouton, choix, puce } from './elements.ts';
+import type { Bouton, Choix, Puce } from '../../../../../../src/hote/elements.ts';
 import type { Combat, Combattant, EntreeDuJournal, Geste, Reserve } from './maquette.ts';
 
 /** Les combattants de la cour. */
@@ -91,3 +91,12 @@ export const apresLeDe = (r: Reserves, { echec = false, relance = false, fige = 
  *  de sa raison. */
 export const boutonsDuJet = (gestes: GesteDuJet[], flux: string): Bouton[] =>
   gestes.map((g) => ({ ...bouton(`${g.verbe}@${flux}`, g.libelle, { type: g.verbe, args: [flux] }, false, g.refus ?? null), focus: !!g.principal }));
+
+/** Un réglage `reglage` d'un jet du flux `flux` (`jetRegler@<flux>#<reglage>`), ses valeurs, chacune l'argument qu'elle
+ *  joue, pressée ou non, son détail. */
+export const regler = (flux: string, reglage: string, libelle: string, valeurs: [string, string | boolean | null, { presse?: boolean; detail?: string }?][]): Choix => {
+  const id = `jetRegler@${flux}#${reglage}`;
+  return choix(id, libelle, valeurs.map(([nom, v, o = {}]): Bouton => ({
+    ...bouton(`${id}/${JSON.stringify(v)}`, nom, { type: 'jetRegler', args: [flux, reglage, v] }, o.presse ?? false), detail: o.detail ?? null,
+  })));
+};

@@ -2,10 +2,11 @@
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Jet, Ligne } from '../../src/hote/elements';
 import { fenetreDuBas, rondDeFin } from './ecran';
-import { campDuJet, bouton, dessinerLesElements, elementsDeLaPlace, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { campDuJet, bouton, dessinerLesElements, elementsDeLaPlace, facesDuD100, gesteDuBouton, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
 import { bascule, camp, campDuTesteur, LOCALISATIONS, options, reglage, silhouette, type CoteDuCamp, type Localisation } from './jet';
 import { cadre, caseObjet, esc, jauge, picto, plaque, rond, type DessinDIcone } from './kit';
+import { carte } from './figures';
 import { d10, rangDePas, reserves, sceau } from './marques';
 import { mesureDesBlessures } from './fiche';
 import { segments } from './saisies';
@@ -76,14 +77,16 @@ export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): strin
   return `<div class="barre-du-tour"><div class="avis-du-tour">${infos}</div><div data-zone="${offres}">${panneau}${finDuTour(fin, d)}</div></div>`;
 }
 
-/** Les réglages d'une attaque avant le dé, par l'id de leur geste (`jetRegler@attaque#<réglage>`). */
-const REGLAGE_D_ATTAQUE = (reglage: string) => `jetRegler@attaque#${reglage}`;
+/** Un réglage d'un jet du flux `flux`, par l'id de son geste (`jetRegler@<flux>#<réglage>`). */
+const REGLAGE = (flux: 'attaque' | 'defense') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
+const REGLAGE_D_ATTAQUE = REGLAGE('attaque');
+const REGLAGE_DE_DEFENSE = REGLAGE('defense');
 
 /** La fenêtre qui interrompt le tour, et les offres du tour pendant la décision ; puis la fenêtre place par place
- *  (`PLACES`, `fenetre/<place>`) : à gauche le héros ou son jet, à droite l'autre camp ou la défense, au centre la
- *  consigne ou le Critique, au large la table qu'un jet impose ; le réglage d'une attaque au centre (`reglage`) : ce
- *  qu'elle porte (`sous`), la sorte de son Test, la silhouette de sa localisation (`figure`), ses réglages, ses notes,
- *  sa localisation et ses bascules ; chacun par son id. */
+ *  (`PLACES`, `fenetre/<place>`) : à gauche le héros ou son jet, à droite l'autre camp ou le jet qui lui répond, au
+ *  centre la consigne ou le Critique, au large la table qu'un jet impose ; le réglage d'une attaque ou d'une Défense au
+ *  centre (`reglage`) : ce qu'elle porte (`sous`), la sorte de son Test, la silhouette de sa localisation (`figure`),
+ *  ses réactions en cartes, puis ses lignes (`LIGNES_DU_REGLAGE`) ; chacun par son id. */
 export const FENETRE_DE_COMBAT = {
   titre: { zone: 'fenetre.titre', icone: '' },
   cadres: [
@@ -92,13 +95,17 @@ export const FENETRE_DE_COMBAT = {
     {
       role: 'fenetre', ruban: '', places: {
         gauche: { zone: 'fenetre.corps', ids: ['heros/', 'jet'], rang: 0 },
-        droite: { zone: 'fenetre.corps', ids: ['autre/', 'defense'], rang: 0 },
+        droite: { zone: 'fenetre.corps', ids: ['autre/', 'defense', 'attaque'], rang: 0 },
         centre: { zone: 'fenetre.corps', ids: ['consigne', 'critique'] },
         large: { zone: 'fenetre.corps', ids: ['table'] },
         sous: { zone: 'fenetre.corps', ids: ['arme', 'cible'] },
         sorte: { zone: 'fenetre.corps', ids: ['sorte'] },
         figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
+        cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction')] },
         reglages: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('arme'), REGLAGE_D_ATTAQUE('atoutOptionnel')] },
+        parade: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('armeDeParade')] },
+        reponse: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('porteBouclier'), REGLAGE_DE_DEFENSE('riposte')] },
+        sociale: { zone: 'fenetre.corps', ids: ['sociale'] },
         notes: { zone: 'fenetre.corps', ids: ['note', 'degats', 'sansEquipe', 'tirDansLeTas', 'tirImmobile', 'bloque', 'drNet', 'issue', 'attente'] },
         localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
         bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'empoigner', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
@@ -108,11 +115,8 @@ export const FENETRE_DE_COMBAT = {
   socle: [],
 } as const satisfies Gabarit;
 
-/** Les deux d10 du d100 `resultat`, la dizaine puis l'unité. */
-const facesDuD100 = (resultat: string | null): string[] => {
-  const n = Number(resultat) % 100;
-  return resultat === null ? ['', ''] : [String(n - (n % 10)), String(n % 10)];
-};
+/** Les places de chaque ligne du réglage d'un jet au centre (`reglage`), dans leur ordre. */
+const LIGNES_DU_REGLAGE = [['reglages', 'notes'], ['localisation', 'parade'], ['bascules', 'reponse', 'sociale']] as const;
 
 /** L'issue d'une rangée, ligne à ligne : en rouge celle qui alerte. */
 const issueDeLaRangee = (els: readonly Element[]): string =>
@@ -233,30 +237,45 @@ function basculeDuChoix(c: Choix): string {
   return bascule(esc(c.libelle), allumee, autre && autre.refus === null ? `${gesteDuBouton(autre)} role="button" aria-pressed="${allumee}"` : '');
 }
 
+/** Une réaction en carte courte : son nom, ce qu'elle décide (`detail`), armée quand elle est retenue. */
+const carteDeReaction = (b: Bouton): string =>
+  carte({ nom: esc(b.libelle), sous: esc(b.detail ?? ''), attrs: gesteDuBouton(b), courte: true, armee: b.presse, fermee: b.refus !== null });
+
 /** Une note du réglage : une ligne en texte, une puce en étiquette. */
 const note = (e: Element, d: DessinsDeLHote): string =>
   e.type === 'ligne' ? `<p data-texte="note">${esc(e.texte)}</p>` : e.type === 'puce' ? etiquette({ texte: esc([e.libelle, e.valeur].filter(Boolean).join(' ')) }) : dessinerLesElements([e], d);
 
 /** Chaque choix d'une place dessiné par `piece`, un autre élément comme ailleurs (`dessinerLesElements`). */
-const parChoix = (piece: (c: Choix, d: DessinsDeLHote) => string) => (els: readonly Element[], d: DessinsDeLHote): string =>
-  els.map((e) => (e.type === 'choix' ? piece(e, d) : dessinerLesElements([e], d))).join('');
+const parChoix = (piece: (c: Choix, d: DessinsDeLHote) => string) => (els: readonly Element[], d: DessinsDeLHote): string[] =>
+  els.map((e) => (e.type === 'choix' ? piece(e, d) : dessinerLesElements([e], d)));
 
-/** La pièce de chaque place de la fenêtre, selon la forme de ses éléments : à gauche le testeur d'un jet à seuil ou le
+/** Ce qu'une place dit en texte : ses lignes, jointes par `entre`. */
+const textes = (entre: string) => (els: readonly Element[]): string[] => {
+  const dits = els.flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : []));
+  return dits.length ? [dits.join(entre)] : [];
+};
+
+/** Les pièces de chaque place de la fenêtre, selon la forme de ses éléments : à gauche le testeur d'un jet à seuil ou le
  *  héros, à droite l'autre camp ou le testeur en miroir, au centre une ligne en consigne ou le Critique, au large la
- *  table ; au réglage d'une attaque, ce qu'elle porte, sa sorte, sa silhouette, ses réglages en options, ses notes, sa
- *  localisation et ses bascules ; un autre élément comme ailleurs (`dessinerLesElements`). */
-const PIECES_DE_LA_FENETRE: Record<keyof typeof FENETRE_DE_COMBAT.cadres[2]['places'], (els: readonly Element[], d: DessinsDeLHote) => string> = {
-  gauche: (els, d) => els.map((e) => (e.type === 'jet' && e.cible !== null ? testeur(e, d) : e.type === 'entite' ? heros(e, d) : dessinerLesElements([e], d))).join(''),
-  droite: (els, d) => els.map((e) => (e.type === 'jet' ? testeur(e, d, 'droite') : e.type === 'entite' ? autre(e, d) : dessinerLesElements([e], d))).join(''),
-  centre: (els, d) => els.map((e) => (e.type === 'ligne' ? glose({ texte: esc(e.texte), variante: 'consigne', cle: 'consigne' }) : e.type === 'entite' ? critique(e) : dessinerLesElements([e], d))).join(''),
-  large: (els, d) => els.map((e) => (e.type === 'entite' ? table(e) : dessinerLesElements([e], d))).join(''),
-  sous: (els) => els.flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : [])).join(separateur()),
-  sorte: (els) => els.flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : [])).join(''),
+ *  table ; au réglage d'un jet, ce qu'il porte, sa sorte, sa silhouette, ses réactions en cartes, ses réglages en
+ *  options, ses notes, sa localisation, ses bascules et ce qui permet une réaction sociale ; un autre élément comme
+ *  ailleurs (`dessinerLesElements`). */
+const PIECES_DE_LA_FENETRE: Record<keyof typeof FENETRE_DE_COMBAT.cadres[2]['places'], (els: readonly Element[], d: DessinsDeLHote) => string[]> = {
+  gauche: (els, d) => els.map((e) => (e.type === 'jet' && e.cible !== null ? testeur(e, d) : e.type === 'entite' ? heros(e, d) : dessinerLesElements([e], d))),
+  droite: (els, d) => els.map((e) => (e.type === 'jet' ? testeur(e, d, 'droite') : e.type === 'entite' ? autre(e, d) : dessinerLesElements([e], d))),
+  centre: (els, d) => els.map((e) => (e.type === 'ligne' ? glose({ texte: esc(e.texte), variante: 'consigne', cle: 'consigne' }) : e.type === 'entite' ? critique(e) : dessinerLesElements([e], d))),
+  large: (els, d) => els.map((e) => (e.type === 'entite' ? table(e) : dessinerLesElements([e], d))),
+  sous: textes(separateur()),
+  sorte: textes(''),
   figure: parChoix(figure),
+  cartes: (els, d) => els.flatMap((e) => (e.type === 'choix' ? e.valeurs.map(carteDeReaction) : [dessinerLesElements([e], d)])),
   reglages: parChoix(optionsDuChoix),
-  notes: (els, d) => els.map((e) => note(e, d)).join(''),
+  parade: parChoix(optionsDuChoix),
+  reponse: parChoix(optionsDuChoix),
+  sociale: (els, d) => els.map((e) => (e.type === 'puce' ? regle({ libelle: esc(e.libelle), valeur: etiquette({ texte: esc(e.valeur ?? '') }) }) : dessinerLesElements([e], d))),
+  notes: (els, d) => els.map((e) => note(e, d)),
   localisation: parChoix(ligneDeLocalisation),
-  bascules: (els, d) => (els.length ? `<div class="bascules">${parChoix(basculeDuChoix)(els, d)}</div>` : ''),
+  bascules: (els, d) => (els.length ? [`<div class="bascules">${parChoix(basculeDuChoix)(els, d).join('')}</div>`] : []),
 };
 
 /** Les segments des réglages d'un jet que la table de la fenêtre ne place pas ; les listes, formulaires et décisions
@@ -313,13 +332,18 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
   const placees = Object.entries(aPlaces.places).map(([p, x]) => [p as keyof typeof aPlaces.places, elementsDeLaPlace(x, z)] as const);
   const prises = new Set(placees.flatMap(([, els]) => els));
   if (titre && contenu.length && [etape, corps, reglages].every((cle) => (z[cle] ?? []).every((e) => prises.has(e)))) {
-    const { sous, sorte, figure: silhouetteDuReglage, reglages: regles, notes, localisation, bascules, ...places } = Object.fromEntries(placees.map(([p, els]) =>
-      [p, PIECES_DE_LA_FENETRE[p](els, d)])) as Record<typeof placees[number][0], string>;
-    const centre = sous || silhouetteDuReglage ? reglage({ sous, mot: sorte, figure: silhouetteDuReglage, lignes: [regles + notes, localisation, bascules] }) : {};
+    const pieces = Object.fromEntries(placees.map(([p, els]) => [p, PIECES_DE_LA_FENETRE[p](els, d)])) as Record<typeof placees[number][0], string[]>;
+    const html = (p: typeof placees[number][0]) => pieces[p].join('');
+    const places = {
+      gauche: html('gauche'), droite: html('droite'), large: html('large'),
+      ...(html('sous') || html('figure')
+        ? reglage({ sous: html('sous'), mot: html('sorte'), figure: html('figure'), cartes: pieces.cartes, lignes: LIGNES_DU_REGLAGE.map((l) => l.map(html).join('')) })
+        : { centre: html('centre') }),
+    };
     const plaques = (z[gestes] ?? []).map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
     const jetons = contenu.flatMap((e) => (e.type === 'jet' ? e.reserves ?? [] : []));
     const reserve = jetons.length ? reserves(jetons.map((p) => ({ valeur: Number(p.valeur), icone: p.icone ? picto(d.icone(p.icone), 20, '', 1.8) : '', nom: esc(p.libelle) }))) : '';
-    return `<div class="barre-du-tour fenetre-du-tour">${infos}${fenetreDuBas(titre, { ...places, ...centre }, plaques, { reserve })}${zone(offres, finDuTour(fin, d))}</div>`;
+    return `<div class="barre-du-tour fenetre-du-tour">${infos}${fenetreDuBas(titre, places, plaques, { reserve })}${zone(offres, finDuTour(fin, d))}</div>`;
   }
   const jets = contenu.filter((e) => e.type === 'jet');
   // Un choix sans dé (début de round, batterie, destin…) laisse le plateau visible.
