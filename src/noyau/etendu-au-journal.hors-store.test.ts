@@ -555,7 +555,7 @@ describe('C3-e — chaque Round de la voile improvisée dit son cumul, son achè
       id: 'voile', kind: 'merEntretienCritique', label: fixtureText('voile'), actorId: h.id, extendedDrTarget: 80,
       result: { roll: 0, target: 0, sl: drFixe(dr), success: verdictFixe(dr >= 0) },
       meta: { activityId: ENTRETIEN, equipageVoileImprovisee: true, ouvrageDR, herosEntretien: h.id, indexCritique: 0, critiques: [cle] },
-    } as CascadeStep;
+    };
   }
   const appliquer = (step: CascadeStep) => applierDe('merEntretienCritique')!(g, banc.setState, step, undefined, { steps: [], index: 0 });
 
