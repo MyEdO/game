@@ -58,8 +58,8 @@ export function isArtilleryWeapon(w: Weapon, cat: Catalogue = catalogueDuProcess
 /** Ajustement d'un COUP PERSONNEL contre une coque (MDG 13) — consommé par `applyHit` :
  *  - `null` : la cible n'est pas une coque → chemin normal ;
  *  - `{ blocked }` : AUCUNE Blessure à la coque (petites armes l.605 / case « – » du tableau l.614) ;
- *  - `{ extraTB }` : BE SUPPLÉMENTAIRE soustrait des Dégâts (mult/flat du tableau déjà résolu :
- *    « 3 × BE » ⇔ +2×BE de plus ; « BE−1 » ⇔ −1), avec plancher 0 Blessure (un coup trop faible ricoche). */
+ *  - `{ extraTB }` : BE SUPPLÉMENTAIRE encaissé à l'étape 4 (LDB 13 l.159-163), jamais retranché des Dégâts
+ *    (mult/flat du tableau déjà résolu : « 3 × BE » ⇔ +2×BE de plus ; « BE−1 » ⇔ −1), avec plancher 0 Blessure. */
 export function hullHitAdjust(attackerSize: SizeCategory | undefined, weapon: Weapon, target: Combatant, cat: Catalogue = catalogueDuProcessus()):
   | { blocked: 'petites-armes' | 'taille' }
   | { extraTB: number }
