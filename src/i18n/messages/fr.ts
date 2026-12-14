@@ -6625,7 +6625,7 @@ export const fr = {
   'malepierre.solde': 'Solde de la bataille',
   'malepierre.bandeAdverse': 'Bande adverse',
   'malepierre.candidats': 'Hommes de main à louer',
-  'malepierre.refus.bataille': 'La bande doit aligner {n} membres vivants pour livrer bataille.',
+  'malepierre.refus.bataille': 'La bande doit aligner {n} membres en état de se battre pour livrer bataille.',
   'malepierre.refus.creationEnCours': 'Un membre se crée : engagez-le ou abandonnez sa création d’abord.',
   'malepierre.fonder.prete': 'Bande prête',
   'malepierre.fonder.titre': 'Fonder la bande',
