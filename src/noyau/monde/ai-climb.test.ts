@@ -47,7 +47,12 @@ describe("IA — Grimpant exploite les cases atteignables par-delà la falaise",
 
   it('SANS traverse, au pied de la falaise : l’IA joue le geste d’escalade vers le plateau', () => {
     expect(chooseEnemyAction(input(mk('e', 'ennemi', { x: 2, y: 2, h: 0 }), [hero], { movement: 4 })))
-      .toEqual({ kind: 'franchir', vers: { x: 2, y: 1, z: 0 }, thenTargetId: 'h' });
+      .toEqual({ kind: 'franchir', vers: { x: 2, y: 1, z: 0 }, geste: 'escalade', thenTargetId: 'h' });
+  });
+
+  it('SANS traverse, au haut de la falaise : l’IA descend en escalade, jamais par la chute que l’arête offre aussi (#6634)', () => {
+    expect(chooseEnemyAction(input(mk('e', 'ennemi', { x: 2, y: 1, h: 4 }), [mk('h', 'heros', { x: 2, y: 4, h: 0 })], { movement: 4 })))
+      .toEqual({ kind: 'franchir', vers: { x: 2, y: 2, z: 0 }, geste: 'escalade', thenTargetId: 'h' });
   });
 
   it('AVEC traverse (Grimpant) : franchit la falaise et se rapproche sur le plateau', () => {

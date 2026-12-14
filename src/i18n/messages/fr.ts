@@ -2268,7 +2268,7 @@ export const fr = {
   'franchir.refus.nonAdjacente': 'Franchissement refusé : la case visée n’est pas voisine.',
   'franchir.refus.aucuneSurface': 'Franchissement refusé : rien ne recevrait le saut de ce côté.',
   'franchir.refus.muree': 'Franchissement refusé : un mur barre le passage.',
-  'franchir.refus.escalade': 'Cette arête se grimpe : passez par l’escalade.',
+  'franchir.refus.nonOffert': 'Franchissement refusé : ce geste n’est pas offert de ce côté.',
   'franchir.refus.marche': 'Un simple pas suffit : marchez.',
   'climb.auto': '{name} escalade la paroi sans effort (Grimpant).',
   'fall.jumpSafe': '{name} saute dans le vide et amortit sa chute : aucun Dégât.',

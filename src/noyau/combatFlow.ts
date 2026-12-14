@@ -11123,9 +11123,9 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       bus.emit(EVT.SCENE_DIRTY);
     } else if (action.kind === 'franchir') {
       // Le geste d'arête du joueur (`franchirLArete`), puis l'IA re-décide sur le Mouvement qui reste.
-      const { vers } = action; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
+      const { vers, geste } = action; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
       const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, (a) => a.franchirLArete(vers));
+      jouerSousLePiloteIA(get, enemy, (a) => a.franchirLArete(vers, geste));
       if (combatAdvanceBlocked(get())) return;
       if (rienNaBouge(get, enemy, avant)) break;
     } else if ((gratuite = manoeuvreGratuiteVoulue(get, enemy, input, action))) {
