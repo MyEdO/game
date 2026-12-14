@@ -2,7 +2,7 @@
 
 Ticket: #6789, #6787
 
-Décision visuelle en attente de Clément. Les captures viennent de Chromium. L’éditeur utilise le projet publié La Diligence et le placement une rencontre de démonstration. Les maquettes de référence et le registre de validation restent inchangés.
+Clément a adopté le rendu du kit web de l’éditeur le 2026-12-14 ([décision](https://github.com/MyEdO/game/issues/6789#issuecomment-7692374121)) : les maquettes de l’éditeur se montent depuis sur le gabarit `edition` du kit, et le registre de validation inscrit leurs nouvelles empreintes. Les captures viennent de Chromium. L’éditeur utilise le projet publié La Diligence et le placement une rencontre de démonstration.
 
 ## Éditeur de campagne
 

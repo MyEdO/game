@@ -11,7 +11,7 @@ const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.
  *  posé à la sienne, l'ancrage et l'échelle de la scène, la lecture des fichiers, les filtres de listes et de domaines, la préférence de mouvement réduit, l'id des
  *  motifs d'un plan, les gestes du pointeur, le zoom d'un champ et la pose des ronds du zoom, et la lecture du jeu d'un clic, d'un curseur ou d'un formulaire et son branchement. Les interprètes
  *  du type de l'hôte qui composent les primitives : les éléments de la vue (`Element`), un bouton et les attributs de
- *  son jeu, la carte et le rang d'une entité, les symboles et le décor d'un plan, et le gabarit d'un écran. */
+ *  son jeu, la carte et le rang d'une entité, les symboles, le décor et les annotations d'un plan, et le gabarit d'un écran. */
 const OUTILS = new Set([
   // Les gabarits de gestion composent les primitives à partir des zones du moteur.
   'commerce', 'lieuDeCommerce', 'suiteDuCommerce', 'contexteDuMarche', 'repriseDuMarche',
@@ -23,7 +23,7 @@ const OUTILS = new Set([
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',
   'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom',
   'refDesMotifs', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',
-  'dessinerLesElements', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'groupeDuDecor', 'monterLeGabarit', 'hameauDuKit', 'voyageDuKit', 'lieu', 'barreDuTour', 'campDuJet', 'bandeauDeJet', 'fenetreDeCombat', 'attenteDuTour',
+  'dessinerLesElements', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'annoterLePlan', 'groupeDuDecor', 'monterLeGabarit', 'hameauDuKit', 'voyageDuKit', 'lieu', 'barreDuTour', 'campDuJet', 'bandeauDeJet', 'fenetreDeCombat', 'attenteDuTour',
 ]);
 const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filter(([n, v]) => typeof v === 'function' && !OUTILS.has(n)).map(([n]) => n));
 
