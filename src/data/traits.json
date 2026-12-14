@@ -2522,6 +2522,7 @@
       "book": "livre-de-base",
       "page": 341
     },
+    "maison": "« aux côtés d'un allié » (LDB 85 l.335) et « near any allies » (CRB 115 l.304) se lisent au contact (`allieAuContact`) : aucun des deux livres ne chiffre la distance, et « near » n'a de définition nulle part au CRB, qui ne pose que l'Engagement (CRB 035 l.29) (#6027).",
     "capabilities": {
       "stupid": true
     },
