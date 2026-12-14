@@ -31,9 +31,9 @@ const documents = {
   ...base,
   'regles.json': [...(base['regles.json'] ?? []), ...LIVRE_D_EXPOSITION['regles.json']],
   'skills.json': LIVRE_D_EXPOSITION['skills.json'],
-  'stakes.json': ['exposition-nocturne', 'exposition-crb'].map((id) => ({
+  'stakes.json': [['exposition-nocturne', 'core-rulebook-5e'], ['exposition-delestage', 'livre-de-base']].map(([id, book]) => ({
     id, type: 'stakes' as const, label: id, cascade: 'nuit' as const, template: 'Résister.', form: 'descripteur' as const,
-    source: { book: 'core-rulebook-5e', page: 170 },
+    source: { book, page: 170 },
   })),
 } satisfies LivreDeTest;
 const catalogue = composer(documents, { coeur: '5e', regles: { 'combat-mort-subite': 'off', 'exposition-dissipation-heures': 24 } });

@@ -1,7 +1,7 @@
 /** CRB 037 l.63-67 et 038 l.210, LDB 18 l.338-342 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
-import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { REGLES_DE_GUERISON, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
 import { deSelonLaPlage } from '../engine/dice.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -21,8 +21,9 @@ const livre = {
   'etats.json': ['inconscient', 'a-terre', 'extenue'].map((id) => ({ id, type: 'etats' as const, label: id, marqueCouleur: '#6a6a90', source })),
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': REGLES_DE_GUERISON,
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance de test', characteristic: 'endurance', acces: 'base', source }],
-  'stakes.json': ['faim-crb', 'soif-crb'].map((id) => ({
+  'stakes.json': ['faim', 'soif'].map((id) => ({
     id, type: 'stakes' as const, label: id, cascade: 'nuit' as const, template: 'Résister.', form: 'descripteur' as const, source,
   })),
 } satisfies LivreDeTest;

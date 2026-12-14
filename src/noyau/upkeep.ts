@@ -78,6 +78,7 @@ import { nomDe } from '../engine/nom';
 import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
 import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { openSequence, rollStep } from './rollSeam';
 import type { LigneDeDR, ModLine } from '../engine/types';
 import {
@@ -475,8 +476,8 @@ export function runDailyUpkeep(
   const today = dayIndex(gameTime);
   const entretienDu = today > last;
   if (!entretienDu && today <= derniereAube) return [];
-  // CRB 038 l.13, #6164 c.7655114408. La clôture est commune aux deux régimes de blessures du cœur 5e.
-  const quotidien = coeurDeLaPartie(cat) === '5e';
+  // CRB 038 l.13, #6164 c.7655114408. La clôture est commune aux deux régimes de blessures.
+  const quotidien = momentDeLaRecuperation(cat) === 'finDuJour';
   const recuperations = new Set<string>();
   const recuperer = (c: Combatant, d: number, defer: UpkeepDeferTest, dormeur: boolean): void => {
     const cle = `${d}:${c.id}`;

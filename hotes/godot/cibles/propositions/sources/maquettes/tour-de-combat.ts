@@ -6,6 +6,7 @@
  * AA 10 l.169, l.171.
  */
 import { COMBATTANTS, DIT, RESERVES, TOUR_DE_BERTA, TOUR_DE_L_ORC, TOUR_D_ILYANWE } from './dome.ts';
+import { bouton, entite, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
 import { PROFIL_D_ILYANWE } from './fiche-du-heros.ts';
 import type { ActionDuTour, BarreDeLActif, Combat, Combattant, Ecran, FamilleDActions, FicheDeSort, Rapides } from './maquette.ts';
 
@@ -132,12 +133,16 @@ export default {
       },
     },
     {
-      nom: 'visee-de-siege', gabarit: 'fenetre-du-bas', cour: { etat: 'visee-de-siege' }, combattants: COMBATTANTS,
+      nom: 'visee-de-siege', gabarit: 'fenetreDeCombat', cour: { etat: 'visee-de-siege' }, combattants: COMBATTANTS,
       combat: A_LA_PIECE('Berta sert le Mortier.'),
-      fenetre: {
-        titre: 'Viser', heros: { role: 'heros', qui: 'berta', mise: { arme: 'Mortier' }, marque: 'Pilonnage' },
-        centre: { role: 'consigne', consigne: 'Cliquez la case où poser la zone.' }, gestes: [{ libelle: 'Annuler' }], reserves: [],
-      },
+      zones: zonesDeLaFenetre({
+        'fenetre.titre': [ligne('titre', 'Viser')],
+        'fenetre.corps': [
+          entite('heros/berta', COMBATTANTS.berta.nom, [portrait('berta'), puce('pilonnage', 'Pilonnage', null), ligne('arme', 'Mortier')]),
+          ligne('consigne', 'Cliquez la case où poser la zone.'),
+        ],
+        'fenetre.gestes': [bouton('annuler', 'Annuler', { type: 'fenetreFermer', args: [] })],
+      }),
     },
   ],
 } satisfies Ecran;

@@ -356,7 +356,7 @@ describe('le socle du tour (#5209, #5742)', () => {
         valeurs: [fin, bouton('pause', 'Pause', { suite: [] })] }],
       'combat.rapides': [sort, libre, { ...sort, id: 'rapide/2', refus: 'Épuisé', presse: false },
         ...[3, 4, 5].map((n) => ({ ...libre, id: 'rapide/' + n }))],
-      'combat.avis': [], 'combat.apercu': [],
+      'combat.avis': [], 'combat.apercu': [], 'combat.ordre': [],
     }, DESSINS);
     const barre = document.querySelector('.barre-du-tour')!;
     expect(barre.querySelectorAll('.case-objet')).toHaveLength(6);

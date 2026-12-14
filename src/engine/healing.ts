@@ -117,8 +117,8 @@ export function refusDuTestDeSoin(
     return p.bandages ? null : t('heal.bandageAEngager');
   }
   // CRB 038 l.27+88. Le Talent reste exigé pour les deux Compétences.
-  const coeurCRB = regimeDesBlessures(cat).coeur === 'crb';
-  if (coeurCRB && p.test === 'guerison' && estUnAnimal(patient, cat)) return t('heal.exigeSoinAuxAnimaux');
+  const parSoinAuxAnimaux = entreeDe('regles', 'guerison-des-blessures', cat)?.soinDesAnimauxParSoinAuxAnimaux === true;
+  if (parSoinAuxAnimaux && p.test === 'guerison' && estUnAnimal(patient, cat)) return t('heal.exigeSoinAuxAnimaux');
   if (p.test !== 'dexterite' && actePanse(mode, cat) && regimeDesBlessures(cat).regime === 'crb') {
     if (soigneur) {
       const refus = refusDesFournitures(mode, patient, groupe ?? [soigneur], cat);
@@ -128,7 +128,7 @@ export function refusDuTestDeSoin(
   if (p.test === 'guerison') return soigneur && !possesses(soigneur, { id: HEAL_SKILL }, cat) ? t('heal.raisonSansGuerison') : null;
   if (p.test === 'soin-aux-animaux') {
     if (!estUnAnimal(patient, cat)) return t('heal.raisonPasUnAnimal');
-    if (!coeurCRB && mode !== 'blessures' && !retraitParSoins(mode, cat)?.soinAuxAnimaux) return t('heal.raisonSoinAuxAnimauxHorsActe');
+    if (!parSoinAuxAnimaux && mode !== 'blessures' && !retraitParSoins(mode, cat)?.soinAuxAnimaux) return t('heal.raisonSoinAuxAnimauxHorsActe');
     return soigneur && possesses(soigneur, { id: SOIN_AUX_ANIMAUX }, cat) ? null : t('heal.raisonSansSoinAuxAnimaux');
   }
   if (!soigneur) return t('heal.raisonDexteriteSansFiche');
@@ -395,9 +395,10 @@ export function resolveSoinDEtat(target: Combatant, etat: HealMode, sl: number, 
 
 /** CRB 038 l.19+27. Le double se lit sur le d100 validé, après les influences. */
 export function exigeLeDeDeMaladresse(soin: { test?: TestDeSoin; roll: number | null; success: boolean }, acte: HealMode, cat: Catalogue): boolean {
-  const regles = regimeDesBlessures(cat);
   return !soin.success && soin.test !== 'dexterite' && soin.roll != null && isDoubleRoll(soin.roll)
-    && (acte === 'chirurgie' || acte === 'infection' ? regles.coeur : regles.regime) === 'crb';
+    && (acte === 'chirurgie' || acte === 'infection'
+      ? entreeDe('regles', 'guerison-des-blessures', cat)?.maladresseDuSoin === true
+      : regimeDesBlessures(cat).regime === 'crb');
 }
 
 /** CRB 038 l.17+19+23+27. Le d10 de la cascade ne réarme pas le soin de l'incident.
@@ -439,6 +440,6 @@ export function resolveWoundsHeal(
   const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, success, p.test), log, {}, cat);
   if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
   // LDB 09 l.263
-  if (!crb && coeurDeLaPartie(cat) !== '5e' && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).coeur)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
+  if (!crb && coeurDeLaPartie(cat) !== '5e' && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
   return { log, healed };
 }

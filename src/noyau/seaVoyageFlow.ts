@@ -86,6 +86,7 @@ import { provenanceDesNavires } from './planDeNavire';
 import { sceneEnJeu } from './lisiere';
 import { freeTilesNear } from './summonFlow';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -1627,15 +1628,15 @@ function accosteAujourdhui(plan: TravelPlan, sea: SeaVoyageState): boolean {
   return plan.km - Math.min(plan.km, plan.kmDone + sea.milesToday) < 1e-9;
 }
 
-/** Fin d'un pas d'horloge en mer : entretien des Rounds en rapide et en 5e, puis en rapide le jour et le scorbut au jour
- *  franchi. En détaillé, l’entretien à bord se joue à minuit en 5e et à l’arrivée en 4e, avec le
+/** Fin d'un pas d'horloge en mer : entretien des Rounds en rapide et sous la récupération en fin de jour, puis en rapide le jour et le scorbut au jour
+ *  franchi. En détaillé, l’entretien à bord se joue à minuit sous la récupération en fin de jour, à l’arrivée sinon, avec le
  *  scorbut de qui ce repas mène à un multiple de `JOURS_DU_MOIS`. MDG 14 l.230 ; #4453 */
 function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number, apresLesRounds?: true): boolean {
   const jourFranchi = dayIndex(borneDuPas) > dayIndex(borneDuPas - minutes);
   const plan = get().travelPlan;
   const sea = plan?.sea;
-  const cinquieme = coeurDeLaPartie(get().catalogue) === '5e';
-  if (sea && (sea.fast || cinquieme) && minutes > 0 && !apresLesRounds
+  const finDuJour = momentDeLaRecuperation(get().catalogue) === 'finDuJour';
+  if (sea && (sea.fast || finDuJour) && minutes > 0 && !apresLesRounds
     && jouerLEntretienDesRoundsEcoules(get, set, minutes, borneDuPas) === MAIN_RENDUE) {
     suspendreLePasEnMer(get, set, borneDuPas, minutes, true);
     return false;
@@ -1645,7 +1646,7 @@ function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: num
     const steps = [...entretien.steps, ...(jourFranchi ? buildScurvySteps(get, set) : [])];
     if (steps.length
       && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', t('sv.fastTitle'))) return false;
-  } else if (plan && sea?.tempsEnMer && (cinquieme
+  } else if (plan && sea?.tempsEnMer && (finDuJour
     ? jourFranchi
     : borneDuPas >= sea.tempsEnMer.fin && accosteAujourdhui(plan, sea))) {
     const avant = joursSansFraisABord(get, set);
@@ -1681,7 +1682,7 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
       const exposes = [...porteurs, ...porteursDesBetes(get, set)];
       const restantes = temps.fin - debut;
       // CRB 038 l.13+31. La récupération se joue à minuit, même sans maladies ni vivres suivis.
-      const bornerAuJour = coeurDeLaPartie(catalogue) === '5e' || (sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null));
+      const bornerAuJour = momentDeLaRecuperation(catalogue) === 'finDuJour' || (sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null));
       const avantEntretien = bornerAuJour ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
       const avantEcheance = prochaineEcheance(get(), restantes);
       const avantScorbut = sea.fast ? avantLeProchainMoisSansFrais(porteurs, debut) : restantes;
@@ -2236,7 +2237,7 @@ function runRestart(get: Get, set: Set, eng: Combatant, restart: NonNullable<Ste
     const jet = { porteur: eng.id, teste: designeGaranti({ skill, characteristic }, label) };
     if (step.drCible != null) {
       let etape = { total: 0, done: step.drCible <= 0, echoue: false };
-      for (let i = 0; !etape.done && !etape.echoue && i < 20; i++) etape = extendedTestStep(etape.total, rollTest(jet, value, difficulty, rng), step.drCible, getTestPolicy(get().catalogue).coeur);
+      for (let i = 0; !etape.done && !etape.echoue && i < 20; i++) etape = extendedTestStep(etape.total, rollTest(jet, value, difficulty, rng), step.drCible, getTestPolicy(get().catalogue));
       tell(get, set, [ligneDeTexte(t('sv.engineStep', { name: nomDe(eng), label, diff: libelleDeDifficulte(difficulty, coeurDeLaPartie(get().catalogue)), need: step.drCible, issue: etape.done ? t('sv.engineCleared') : t('sv.engineStruggling') }))]);
     } else {
       let t = rollTest(jet, value, difficulty, rng);
@@ -3576,7 +3577,7 @@ export const TABLES = {
       if (!vessel || !inf) return;
       const rng = battleRng();
       const need = garanti(step.extendedDrTarget, step.id, 'total DR de l\'extermination');
-      const { total, done, echoue, sl } = extendedTestStep(inf.progres, step.result, need, getTestPolicy(get().catalogue).coeur);
+      const { total, done, echoue, sl } = extendedTestStep(inf.progres, step.result, need, getTestPolicy(get().catalogue));
       const progres = echoue ? 0 : total; // CRB 076 l.113
       const heures = rollDice(1, 10, rng);
       const { infestation: _exterminee, ...sansInfestation } = vessel;
@@ -3604,7 +3605,7 @@ export const TABLES = {
       const peril = plan?.vehicle && perilDeLEtat(plan.vehicle, EMPETRE_NAVIRE, get().catalogue);
       if (!step.result || !peril) return;
       const need = garanti(step.extendedDrTarget, step.id, 'total DR du dégagement');
-      const { total: progress, done, echoue } = extendedTestStep(plan.sea?.degagement ?? 0, step.result, need, getTestPolicy(get().catalogue).coeur);
+      const { total: progress, done, echoue } = extendedTestStep(plan.sea?.degagement ?? 0, step.result, need, getTestPolicy(get().catalogue));
       let j: EntreeDuJournal[];
       if (done) {
         patchSea(get, set, { degagement: undefined });

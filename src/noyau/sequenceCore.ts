@@ -212,7 +212,7 @@ export function sequenceCumulDuCamp<P>(
   camp: string,
   r: { success: boolean; sl: number },
 ): { total: number; done: boolean; echoue: boolean } {
-  return extendedTestStep(seq.cumuls[camp] ?? 0, r, seq.parametres.target ?? Number.POSITIVE_INFINITY, getTestPolicy().coeur);
+  return extendedTestStep(seq.cumuls[camp] ?? 0, r, seq.parametres.target ?? Number.POSITIVE_INFINITY, getTestPolicy());
 }
 
 /** Les cumuls de TOUS les camps après leur manche — un seul appel, un Record neuf. */

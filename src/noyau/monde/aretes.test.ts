@@ -129,12 +129,13 @@ describe('areteDessinee — la pièce', () => {
     expect(areteDessinee(s, echelle, CAT)).toMatchObject({ piece: 'echelle', hauteurM: 3, pied: 0 });
     expect(piece(s, { ...echelle, climb: { kind: 'surface' } }), 'une paroi à escalader reste un mur').toBe('mur');
   });
-  it('une échelle qui monte à l’étage, de cases plates au rez, haute de la cote de la case de l’étage où elle mène moins son pied', () => {
+  it('une échelle qui monte à l’étage au-dessus d’une case du rez où l’on ne se tient pas (#6633), haute de la cote de la case de l’étage où elle mène moins son pied', () => {
     const echelle: WallSeg = { x: 1, y: 2, side: 'N', climb: { kind: 'ladder' } };
-    const base = scene([echelle]);
+    const plat = scene([echelle]);
+    const base: Scene = { ...plat, layers: [{ ...plat.layers[0], tiles: plat.layers[0].tiles.map((t, i) => (i === 4 + 1 ? terrainAbsent(CAT) : t)) }] };
     const etage = 3.5;
     const s: Scene = { ...base, layers: [...base.layers, {
-      z: 1, tiles: base.layers[0].tiles.map((t, i) => (i === 4 + 1 ? t : terrainAbsent(CAT))), height: base.layers[0].tiles.map(() => etage),
+      z: 1, tiles: plat.layers[0].tiles.map((t, i) => (i === 4 + 1 ? t : terrainAbsent(CAT))), height: plat.layers[0].tiles.map(() => etage),
     }] };
     const { sens, ...dessinee } = areteDessinee(s, echelle, CAT);
     expect(dessinee).toMatchObject({ piece: 'echelle', pied: 0, hauteurM: etage });

@@ -72,8 +72,10 @@ import { ouvrirChute, jouerFlowEntier, applyEffectsLoot } from './combatEffects'
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
+import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
+import { rollTest, testDetail, type TestResult } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import type { Applique } from '../engine/faits';
 import type { Money } from '../engine/money';
@@ -1218,7 +1220,7 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
       out.hours += 1 / gallopKmh;
       continue;
     }
-    const stupefiant = roll.sl <= -seuilsDesPaliers(coeurDeLaPartie(get().catalogue)).stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
+    const stupefiant = roll.sl <= -getTestPolicy(get().catalogue).paliers.stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
     out.entries.push({
       actorId: driver.actor.id, icon: 'voyage/charrette', label: 'Conduite d’attelage (allure forcée)',
       // La rangée du récap NOMME ce qui compose la valeur : le Soutien des passagers (LDB 12, fondu
@@ -1356,18 +1358,18 @@ function buildForcedPaceStep(party: Combatant[], conducteur: Combatant | undefin
 
 // CRB 038 l.13. Un franchissement en route précède les choix du camp du soir.
 function ordreDuTrajet(get: Get, etapes: BuiltCascadeStep[], sante: BuiltCascadeStep[]): BuiltCascadeStep[] {
-  return coeurDeLaPartie(get().catalogue) === '5e'
+  return momentDeLaRecuperation(get().catalogue) === 'finDuJour'
     ? [...sante, ...etapes] : [...etapes, ...sante];
 }
 
 type Trajet = 'terrestre' | 'fleuve' | 'naufrage';
 
-/** LDB 20 l.206, EDOC 09 l.21, CRB 038 l.13+31. En 5e, les Tests du jour
+/** LDB 20 l.206, EDOC 09 l.21, CRB 038 l.13+31. Récupération en fin de jour : les Tests du jour
  *  se jouent avant le reliquat de trajet. L’étape de reprise reste dans la
  *  séquence du voyage, y compris si la table est sauvée à minuit. */
 export function avancerLeTrajet(get: Get, set: Set, minutes: number, trajet: Trajet = 'terrestre'): BuiltCascadeStep[] {
   const { catalogue, gameTime } = get();
-  if (coeurDeLaPartie(catalogue) !== '5e') return avancerAvecExposition(get, set, minutes, trajet);
+  if (momentDeLaRecuperation(catalogue) !== 'finDuJour') return avancerAvecExposition(get, set, minutes, trajet);
   if (minutes <= 0) return [];
   const minuit = minutesUntilNext(gameTime, 0) || MINUTES_PER_DAY;
   const duree = Math.min(minutes, minuit);
@@ -1592,7 +1594,7 @@ export const TABLES = {
         }
         return finalizeForcedPace(get, set, { km: Math.min(km, kmLeft), hours, vehicleOut: false }, []);
       }
-      const stupefiant = step.result.sl <= -seuilsDesPaliers(coeurDeLaPartie(get().catalogue)).stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
+      const stupefiant = step.result.sl <= -getTestPolicy(get().catalogue).paliers.stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
       const j: EntreeDuJournal[] = [ligneDeTexte(t('tf.marcheForceeRatee', { name }))];
       // MÊME résolveur pur que le repli synchrone (`forcedPaceBeastCheck`) : le Test de Résistance de
       // l.229 et son aggravation de l.253 n'ont qu'une définition. Le conducteur, lui, a déjà roulé —

@@ -2,6 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene, type Scene, type WallClimb } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
@@ -130,7 +131,8 @@ describe('franchirLArete, escalade — combat', () => {
     b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
     H.engagedWith = [];
     placeCombatant(H, sc, atPos);
-    banc.setState({ scene: sc, battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false, movedPreAction: false, reachable: new Map(), preview: null } });
+    banc.setState({ scene: sc });
+    donnerUnTourNeuf(banc, H.id, { movedPreAction: false, reachable: new Map(), preview: null });
     return { H };
   }
 

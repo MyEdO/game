@@ -1,4 +1,3 @@
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -10,9 +9,8 @@ import { applyAttackResult, checkBattleOver, resolveAttack } from '../../noyau/c
 import { draineCascade } from '../../noyau/cascade.testkit';
 import { garanti } from '../../lib/garanti';
 import { resolveShipUnits } from '../../noyau/shipCrew';
-import { rederivePassiveAttack } from '../../engine/combat';
-import { loseWounds, isOutOfAction, poserLEtat } from '../../engine/conditions';
-import { critiquesDuCoup, relanceLaLocalisation } from '../../engine/critical';
+import { isOutOfAction, stacks } from '../../engine/conditions';
+import { cliquerSurLeCombattant } from '../../noyau/combatOrParty';
 import { pathTo, type Pt } from '../../noyau/monde/path';
 import { moveEnv } from '../../noyau/monde/combatGeometry';
 import { distanceDeContact } from '../../noyau/monde/footprint';
@@ -21,14 +19,14 @@ import { capEnCombat, pontsAuContact, provenanceDesNavires } from '../../noyau/p
 import { manoeuvrerLeNavirePose } from '../../noyau/shipManeuver';
 import { capaciteDuPas } from '../../noyau/aretes';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
+import { franchirLeRound, lancerLeRoundDu } from '../ouvertureDuTour.testkit';
+import { lesDesA } from '../battleRng.testkit';
+import { weaponLoaded } from '../../engine/weaponLoad';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { BattleState } from '../../noyau/etat';
 import type { Scene } from '../../noyau/monde/scene';
 import { buildScene } from '../../noyau/mapSpec';
-import type { TestResult } from '../../engine/tests';
-import { makeRNG } from '../../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { issue } from '../../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,10 +64,6 @@ function auLarge(scene: Scene, decalages: Readonly<Record<string, number>>): Sce
 }
 
 const byId = (b: BattleState, id: string) => b.combatants.find((c) => c.id === id)!;
-
-/** Jet de touche RÉUSSI déterministe (le boarder/canonnier place ses coups) — la RÉSOLUTION (Dégâts, coque,
- *  Tailles, BE) reste celle du moteur réel via `rederivePassiveAttack`. */
-const goodHit: TestResult = { roll: 6, target: 70, ...issue(5, true), isDouble: false };
 
 /** `id` marche jusqu'à `dest` par le clic du joueur (`cliquerLaCase`), un pas par tour, le long d'un chemin réel
  *  (`pathTo`) ; `false` sans chemin. */
@@ -113,6 +107,48 @@ function settle(): void {
     banc.getState().jetLancer('cascade');
     banc.getState().fenetreFermer('cascade');
   }
+}
+
+/** Le chef de la première pièce servie du groupe et sa pièce, l'arme d'artillerie que `applyShipPostes` dérive de son
+ *  poste au démarrage. */
+function servant(): { gunner: Combatant; piece: Weapon } {
+  const gunner = banc.getState().battle!.combatants.find((c) => c.kind === 'heros' && c.mannedPoste)!;
+  return { gunner, piece: gunner.weapons.find((w) => w.uid === gunner.mannedPoste!.item.uid)! };
+}
+
+/** `gunner` tire sa pièce servie sur `cible` par le geste du joueur : l'attaque « poste » armée (`armerLAttaque`), le clic
+ *  sur la cible (`cliquerSurLeCombattant`), le jet de touche posé à 6 (réussi, sans double) et validé, puis la séquence
+ *  du coup jouée. */
+function tirerSur(gunner: string, cible: string): void {
+  donnerUnTourNeuf(banc, gunner);
+  if (banc.getState().battle!.selectedAttack !== 'poste') banc.getState().armerLAttaque('poste');
+  cliquerSurLeCombattant(banc.getState, cible, { confirm: true });
+  banc.getState().jetLancer('attaque');
+  banc.getState().jetImposerLeResultat('attaque', 6);
+  banc.getState().jetValider('attaque');
+  draineCascade(banc.getState);
+}
+
+/** `gunner` recharge `piece` par le geste du joueur (`rechargerLArme`), un Test étendu par tour, dés fixés à 1, jusqu'à ce
+ *  qu'elle soit chargée. Rend le nombre de tours (borné). */
+function chargerLaPiece(gunner: string, piece: Weapon): number {
+  let tours = 0;
+  for (; tours < 10 && !weaponLoaded(byId(banc.getState().battle!, gunner), piece); tours++) {
+    donnerUnTourNeuf(banc, gunner);
+    banc.getState().rechargerLArme(piece.uid);
+    draineCascade(banc.getState, 200, () => 1);
+  }
+  return tours;
+}
+
+/** La scène du scénario dont chaque pièce de la barge est une baliste à carreaux. MDG 12 l.377, l.381 ; MDG 13 l.584 */
+function aLaBaliste(scene: Scene): Scene {
+  return {
+    ...scene,
+    entities: scene.entities.map((e) => (e.id === BARGE
+      ? { ...e, postes: e.postes!.map((p) => ({ ...p, engin: { id: 'baliste' }, ammo: { 'carreau-de-baliste': 10 }, selectedAmmo: { id: 'carreau-de-baliste' } })) }
+      : e)),
+  };
 }
 
 /**
@@ -251,38 +287,69 @@ describe('Affordance de tir de pièce servie — ok / range / arc (chemin joueur
 });
 
 /**
- * BOUT-EN-BOUT : victoire par le NAUFRAGE — la bordée (artillerie servie) coule la cogue, dont l'équipage passe
- * par-dessus bord. On tire depuis le canon SERVI du poste (arme d'artillerie dérivée), résolution moteur réelle.
+ * BOUT-EN-BOUT, issue réelle du scénario : le premier coup du pierrier entame la cogue ET, par le Tir de zone de sa
+ * munition, son équipage exposé ; la bande rate son Test de Commandement et fuit, la cogue sans équipage est prise.
+ */
+describe('Combat naval e2e — VICTOIRE par PRISE sous le feu du pierrier', () => {
+  it('le pierrier touche la cogue et son équipage, la bande fuit, la cogue est prise à flot → victoire', () => {
+    launch(23);
+    const { gunner } = servant();
+    const crewIds = [...byId(banc.getState().battle!, COGUE).crewIds!];
+    expect(checkBattleOver(() => banc.getState(), banc.setState)).toBe(false);
+
+    tirerSur(gunner.id, COGUE);
+
+    const b = banc.getState().battle!;
+    const cogue = byId(b, COGUE);
+    const parLeTirDeZone = b.log.flatMap((l) => (l.entree.sorte === 'fait' && l.entree.fait.genre === 'blessures' && l.entree.source?.entite?.id === 'tir-de-zone' ? [l.entree.fait.cible] : []));
+    expect(parLeTirDeZone).toEqual(crewIds);
+    for (const id of crewIds) expect(byId(b, id).exitReason, id).toBe('fuite');
+    expect(cogue.wounds.current).toBeGreaterThan(0);
+    expect(cogue.wounds.current).toBeLessThan(cogue.wounds.max);
+    expect(stacks(cogue, 'naufrage')).toBe(0);
+    expect(cogue.exitReason).toBe('prise');
+    expect(b.over).toBe('victoire');
+  });
+});
+
+/**
+ * BOUT-EN-BOUT : victoire par le NAUFRAGE. La barge sert des balistes (`aLaBaliste`) : la coque tombe à 0 sans que
+ * l'équipage soit touché, le coup suivant est un Critique (MDG 13 l.656) qui la perce d'une Voie d'eau, l'Inondation
+ * monte à chaque Round jusqu'à l'Endurance et pose l'État Naufrage (MDG 13 l.674) ; l'équipage sombre avec elle.
  */
 describe('Combat naval e2e — VICTOIRE par NAUFRAGE', () => {
-  it('les pierriers coulent la cogue ; l\'équipage sombre avec elle → victoire', () => {
-    const battle = launch(23);
-    const cogue = byId(battle, COGUE);
-    // canonnier + son pierrier SERVI (arme d'artillerie dérivée par applyShipPostes au démarrage)
-    const gunner = battle.combatants.find((c) => c.kind === 'heros' && c.mannedPoste)!;
-    expect(gunner).toBeTruthy();
-    const piece = gunner.weapons.find((w) => w.subType === 'armes-de-siege')! as Weapon;
-    expect(piece).toBeTruthy();
+  it('les balistes amènent la coque à 0, un Critique ouvre une Voie d’eau, la cogue coule et son équipage avec elle → victoire', () => {
+    launch(23, aLaBaliste);
+    const { gunner, piece } = servant();
+    const crewIds = [...byId(banc.getState().battle!, COGUE).crewIds!];
+    const blessuresDeLEquipage = () => crewIds.map((id) => byId(banc.getState().battle!, id).wounds.current);
+    const intact = blessuresDeLEquipage();
 
-    let shots = 0;
-    while (cogue.wounds.current > 0 && shots < 20) {
-      const res = rederivePassiveAttack(gunner, cogue, piece, goodHit, 'distance', { rng: makeRNG(1595) });
-      if (res.hit && res.woundsLost) loseWounds(cogue, res.woundsLost, null, [], null);
-      shots++;
+    for (let tirs = 0; byId(banc.getState().battle!, COGUE).wounds.current > 0 && tirs < 20; tirs++) {
+      expect(chargerLaPiece(gunner.id, piece), 'pièce rechargée').toBeLessThan(10);
+      tirerSur(gunner.id, COGUE);
     }
-    expect(cogue.wounds.current).toBe(0); // coque à 0 par l'artillerie (Dégâts − BE − Blindage)
-    // MDG 13 l.656 : à 0, la coque reste en jeu et tout coup est un Critique.
-    expect(isOutOfAction(cogue)).toBe(false);
-    expect(critiquesDuCoup(cogue, { coupCritique: null, prise: true, current: 0, touche: true, relance: relanceLaLocalisation(cogue, { coupCritique: null, prise: true, current: 0 }), blessures: 0 }).critiques.map((c) => c.origine)).toEqual(['a-zero']);
-    settle();
+    expect(byId(banc.getState().battle!, COGUE).wounds.current).toBe(0);
+    expect(blessuresDeLEquipage()).toEqual(intact);
+    // MDG 13 l.656
+    expect(isOutOfAction(byId(banc.getState().battle!, COGUE))).toBe(false);
     expect(banc.getState().battle!.over).toBeFalsy();
-    // MDG 13 l.674 : l'Indice d'Inondation égal à l'Endurance la coule (chaîne Voie d'eau → naufrage : naval-damage.test).
-    poserLEtat(byId(banc.getState().battle!, COGUE), 'naufrage', 1, catalogueDuProcessus(), { auteur: null });
 
-    settle();
-    const b2 = banc.getState().battle!;
-    // équipage passé par-dessus bord (outOfRencontre) → plus aucun ennemi debout → VICTOIRE
-    for (const id of cogue.crewIds!) expect(isOutOfAction(byId(b2, id))).toBe(true);
-    expect(b2.over).toBe('victoire');
+    // Le coup à 0 est un Critique : d100 50 → Coque, d10 10 → Voie d'eau en dessous de la ligne de flottaison.
+    expect(chargerLaPiece(gunner.id, piece), 'pièce rechargée').toBeLessThan(10);
+    lesDesA(10, 50, () => tirerSur(gunner.id, COGUE));
+    expect(stacks(byId(banc.getState().battle!, COGUE), 'voie-d-eau')).toBeGreaterThan(0);
+
+    for (let rounds = 0; !banc.getState().battle!.over && rounds < 30; rounds++) {
+      franchirLeRound(banc, [gunner.id]);
+      lancerLeRoundDu(banc);
+    }
+
+    const b = banc.getState().battle!;
+    const naufrage = b.log.filter((l) => l.entree.sorte === 'fait' && l.entree.fait.genre === 'etat' && l.entree.fait.id === 'naufrage');
+    expect(naufrage.map((l) => l.entree.sorte === 'fait' && [l.entree.fait.cible, l.entree.source?.entite])).toEqual([[COGUE, { kind: 'etat', id: 'inondation' }]]);
+    for (const id of crewIds) expect(byId(b, id).exitReason, id).toBe('naufrage');
+    expect(isOutOfAction(byId(b, COGUE))).toBe(true);
+    expect(b.over).toBe('victoire');
   });
 });

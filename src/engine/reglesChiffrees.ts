@@ -14,6 +14,7 @@ import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { modificateurDeDifficulte, type LigneDeModificateur, type ModLine } from './types';
 import type { Coeur } from './modeleDeProgression';
+import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { findTierEntry } from './tables';
 import {
   RANGEES_DE_REGLE, TESTS_DE_REGLE,
@@ -52,9 +53,6 @@ function indexDuChamp<R extends string, E extends { readonly id: string }>(
   };
 }
 
-/** L'échelle d'un palier sous chaque cœur : la valeur au `4e`, le DR au `5e`. LDB 12 l.92-94 ; CRB 024 l.67-75 */
-const ECHELLE_DU_PALIER: Record<Coeur, 'valeur' | 'dr'> = { '4e': 'valeur', '5e': 'dr' };
-
 /** Le cœur des livres qui n'en déclarent aucun, les suppléments, que l'Appendice I convertit. CRB 116 l.3-19 */
 const COEUR_DES_SUPPLEMENTS: Coeur = '4e';
 
@@ -72,7 +70,7 @@ export interface RangeeEnVigueur {
 function lecture(r: RangeeDeRegleData, coeur: Coeur, converti: boolean): Pick<RangeeEnVigueur, 'echelle' | 'mod'> {
   if (r.sens !== undefined) return { echelle: 'source', mod: 0 };
   if (r.dr !== undefined) return { echelle: 'dr', mod: r.dr };
-  if (r.palier !== undefined) return { echelle: ECHELLE_DU_PALIER[coeur], mod: modificateurDeDifficulte(r.palier, coeur) };
+  if (r.palier !== undefined) return { echelle: POLITIQUES_DU_COEUR[coeur].echelle, mod: modificateurDeDifficulte(r.palier, coeur) };
   return converti ? { echelle: 'dr', mod: r.valeur! / 10 } : { echelle: 'valeur', mod: r.valeur! };
 }
 

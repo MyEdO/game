@@ -13,7 +13,8 @@ import {
   libelleDeDifficulte,
   type Difficulty,
 } from '../engine/types';
-import { getTestPolicy } from '../engine/testPolicy';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
 import type { DifficultyShown } from '../engine/combat';
 import { t } from '../i18n';
@@ -21,7 +22,7 @@ import { t } from '../i18n';
 export function difficultyText(difficulty: Difficulty, combined?: number): string {
   return combined != null
     ? t('difficulty.combinee', { mod: avecSigne(combined) })
-    : libelleDeDifficulte(difficulty, getTestPolicy().coeur);
+    : libelleDeDifficulte(difficulty, coeurDeLaPartie(catalogueDuProcessus()));
 }
 
 /** Même texte depuis la Difficulté transportée : `null` quand aucune n'a été résolue. */

@@ -316,11 +316,6 @@ const V8C2: Site[] = [
     apres: t('store.doorHolds', { label: 'Porte de chêne', n: 3, s: 's', left: 1, sB: '' }),
   },
   {
-    site: 'combatFlow.ts — dissipation (clé `cs.*` REPRISE, fragment optionnel)',
-    avant: `${'Dard de feu'} est dissipé${` (${3} cibles libérées)`}.`,
-    apres: t('cs.dispelDone', { spell: 'Dard de feu', extra: t('cs.fragTargetsFreed', { n: 3 }) }),
-  },
-  {
     site: 'travelFlow.ts — départ (fragment d’allure optionnel, minuscules du LABEL de donnée)',
     avant: `— En route vers ${'Altdorf'} (${42} km, ${'à pied'}${`, ${'galop'}`}) —`,
     apres: t('tf.depart', { to: 'Altdorf', km: 42, mode: 'à pied', allure: t('tf.fragmentDAllure', { allure: 'galop' }) }),
@@ -469,11 +464,6 @@ const V8C4: Site[] = [
     apres: t('upkeep.sleepDeprived', { name: HEROS3, n: 2, s: 's' }),
   },
   {
-    site: 'medicFlow.ts — passe de Chirurgie (signe du DR)',
-    avant: `${HEROS3} ${'opère'} ${'Kurt'} — passe : DR ${'+2'} (total ${5}/${10}).`,
-    apres: t('medic.pass', { healer: HEROS3, verb: t('medic.verbSurgery'), patient: 'Kurt', dr: '+2', cum: 5, target: 10 }),
-  },
-  {
     site: 'seaActivities.ts — Planque de Cartographie (≤ typographique, monnaie formatée)',
     avant: `${HEROS3} — Planque : ${'12 CO'} cachés sur la carte — retrait libre, découverte sur ≤ 50.`,
     apres: t('sact.stash', { name: HEROS3, money: '12 CO' }),
@@ -608,11 +598,11 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(12);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(15);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(14);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(10);
-    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(14);
+    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(13);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(88);
+    expect(TOUS.length).toBe(86);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

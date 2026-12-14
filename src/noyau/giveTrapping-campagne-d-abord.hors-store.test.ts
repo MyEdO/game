@@ -8,7 +8,7 @@ import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DE_GUERISON } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
@@ -111,6 +111,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
       'apparences.json': apparences,
       'trappings.json': trappings,
       'reglesOptionnelles.json': catalogueDuBanc()['reglesOptionnelles.json'],
+      'regles.json': REGLES_DE_GUERISON,
     }));
   const objetPriveRecu = () => banc.getState().party[0].items?.find((it) => it.trappingId === objet);
 

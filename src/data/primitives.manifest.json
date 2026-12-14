@@ -81,6 +81,15 @@
     "verrou": "raison-sans-objet.hors-store.test.ts, journal.test.ts"
   },
   {
+    "id": "etenduAuJournal",
+    "type": "primitives.manifest",
+    "label": "extendedTestStep/EtenduAcheveParUnFait/redigerLEntree",
+    "fichier": "src/engine/journal.ts",
+    "concept": "le cumul d'un Test étendu (LDB 12 l.174 ; CRB 076 l.111-113) : le pas commun `extendedTestStep` (`src/engine/tests.ts`), le progrès de chaque flux (`src/noyau/progresEtendu.ts`), l'entrée `etendu` du journal (`test`, `porteur` et `objet` figés par `nomDe`, `cumul` après le Round, `cible`, `echoue` à la rupture ; l'atteint se lit `cumul >= cible`), rédigée par le seul `texteDeLEtendu` (`src/hote/journal.ts`) ; un test dont un fait dit l'achèvement (`EtenduAcheveParUnFait`) ne le redit pas",
+    "perimetre": "recharge, Peur, passe de chirurgie et de rééducation, Focalisation, dissipation",
+    "verrou": "src/noyau/etendu-au-journal.hors-store.test.ts"
+  },
+  {
     "id": "campDuJet",
     "type": "primitives.manifest",
     "label": "campDuJet",

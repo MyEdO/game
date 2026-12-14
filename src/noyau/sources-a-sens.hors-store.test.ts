@@ -19,7 +19,7 @@ import {
   avecModificateur, avecSource, bumpSL, cibleBrute, cibleDuJetDeCombat, cibleDuTest, evaluateTest, jeterLeDe, jetPose, rejeuSansLaLigne, type JetDeTest,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollRangedAttacker } from '../engine/combat';
 import { soutienDe } from '../engine/skills';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -182,7 +182,7 @@ describe('le rejeu « sans cette ligne » rend le jet neuf sans elle, sous les d
     const policy = getTestPolicy(cat);
     const out: string[] = [];
     let k = 0;
-    const sets = () => (policy.coeur === '5e' ? [SOURCES[k++ % SOURCES.length], SOURCES[(k + 2) % SOURCES.length]] : [[]]);
+    const sets = () => (coeurDeLaPartie(cat) === '5e' ? [SOURCES[k++ % SOURCES.length], SOURCES[(k + 2) % SOURCES.length]] : [[]]);
     for (const combat of [true, false]) for (const diff of ['facile', 'intermediaire', 'difficile'] as const) for (const drC of combat ? [0, -1, 1] : [0])
     for (const w of [10, -20]) for (const v of [-20, 25, 75, 125]) for (const mdr of [0, 1, -1, 2]) for (const src of sets()) {
       const fab = (vv: number, dd: number, s: readonly LigneDeSource[]) => s.reduce(avecSource, combat ? cibleDuJetDeCombat(vv, diff, 0, policy, dd) : cibleDuTest(vv, diff, 0, policy));

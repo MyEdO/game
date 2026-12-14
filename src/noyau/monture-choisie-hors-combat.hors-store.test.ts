@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { scenario } from '../scenes/test-scenarios/entrainement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { setCadence } from '../engine/cadence';
@@ -38,7 +39,7 @@ function auContactDuCheval(rider: 'heros' | 'allie'): { cavalier: Combatant; che
   const cible = b.combatants.filter((c) => c.kind === 'ennemi').sort((x, y) => (y.pos?.x ?? 0) - (x.pos?.x ?? 0))[0];
   for (const c of b.combatants) if (c !== cheval && c !== cavalier && c !== cible) c.dead = true;
   placeCombatant(cavalier, banc.getState().scene, { x: cheval.pos!.x + 1, y: cheval.pos!.y });
-  banc.setState({ battle: { ...b, acted: false, movementUsed: 0, turn: b.order.indexOf(cavalier.id), action: null } });
+  donnerUnTourNeuf(banc, cavalier.id);
   expect(mountableNear(banc.getState(), banc.getState().battle!, banc.getState().scene, cavalier)?.id, 'prémisse : le Cheval libre au contact').toBe(cheval.id);
   return { cavalier, cheval };
 }
