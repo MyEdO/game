@@ -40,7 +40,7 @@ import { spawnEnemy } from '../monde/spawn';
 import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleOffertePour, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
@@ -208,11 +208,13 @@ function editionDeLEngagement(h: HerosEngage): Coeur {
 }
 
 /** Ce qui refuse l'édition du héros que `h` bâtira (`editionDeLEngagement`) sous le cœur de `cat` (`coeurDeLaPartie`) :
- *  un héros hors de l'édition 5e sous le cœur 5e ; `null` s'il est admis. #6161 */
+ *  un héros d'une autre édition sous un cœur qui n'offre pas la règle `creation-5e` (`regleOffertePour`) ; `null` s'il
+ *  est admis. #6161 */
 export function refusDeLEdition(h: HerosEngage, cat: Catalogue): string | null {
   const coeur = coeurDeLaPartie(cat);
   const edition = editionDeLEngagement(h);
-  return coeur === '5e' && edition !== coeur ? t('party.editionHorsCoeur', { edition, coeur }) : null;
+  const creation5e = garanti(entreeDe('reglesOptionnelles', 'creation-5e', cat), 'creation-5e', 'règle optionnelle');
+  return edition !== coeur && !regleOffertePour(creation5e, coeur) ? t('party.editionHorsCoeur', { edition, coeur }) : null;
 }
 
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à
