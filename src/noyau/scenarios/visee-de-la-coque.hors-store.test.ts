@@ -72,14 +72,13 @@ const TIMONIER = 'pirate-1';
  *  grappin qui la halent, ni équipage dont la chute la livrerait, son camp tenu par le seul `TIMONIER`. LDB 13 l.19 */
 function sceneALaBargeSeule(): Scene {
   const scene = construire('embuscade-fluviale').scene;
-  const horsDuCombat = new Set(scene.encounters.flatMap((enc) => enc.members).map((m) => m.entityId.id)
-    .filter((id) => id !== BARGE_ENNEMIE && id !== TIMONIER && scene.entities.some((e) => e.id === id && !e.vehicule)));
+  const horsDuCombat = new Set(scene.entities.filter((e) => !e.vehicule && e.id !== TIMONIER).map((e) => e.id));
   return {
     ...scene,
     entities: scene.entities.filter((e) => !horsDuCombat.has(e.id))
       .map(({ crewIds, ...e }) => (e.id === BARGE_ENNEMIE ? e : { ...e, ...(crewIds && { crewIds }) })),
     encounters: scene.encounters.map(({ grappins: _grappins, members, ...enc }) =>
-      ({ ...enc, members: members.filter((m) => !horsDuCombat.has(m.entityId.id)) })),
+      ({ ...enc, ...(members && { members: members.filter((m) => !horsDuCombat.has(m.entityId.id)) }) })),
   };
 }
 
