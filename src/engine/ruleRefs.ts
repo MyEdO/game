@@ -115,6 +115,7 @@ export type RuleId =
  */
 export const RANGEES_DE_REGLE = {
   exposition: ['sans-armure', 'couchage'],
+  'faim-et-soif': ['test-suivant'],
   viser: ['viser'],
   'viser-une-localisation': ['localisation'],
   'superiorite-numerique': ['deux-contre-un', 'trois-contre-un', 'encercle'],
@@ -198,7 +199,6 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   rapide: { category: 'qualities', id: 'rapide' },
   'commandant-d-equipe': { category: 'talents', id: 'commandant-d-equipe' },
   battement: { category: 'talents', id: 'battement' },
-  'faim-et-soif': { category: 'regles', id: 'faim-et-soif' },
   'combiner-les-difficultes': { category: 'regles', id: 'combiner-les-difficultes' },
   'navigation-derive': { category: 'regles', id: 'navigation-derive' },
   'navigation-greement': { category: 'regles', id: 'navigation-greement' },

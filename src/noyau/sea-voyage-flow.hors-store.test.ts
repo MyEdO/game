@@ -5361,7 +5361,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
         { id: symptome, type: 'symptoms', label: 'Toux', desc: 'La toux expose les personnes proches.', capabilities: { contagious: true } },
       ],
       'maladies.json': [...catalogue['maladies.json'], {
-        id: contagieuse, type: 'maladies', label: 'Infection', desc: 'Infection contagieuse.',
+        id: contagieuse, type: 'maladies', label: 'Infection', desc: 'Infection contagieuse.', source: { book: 'livre-de-base', page: 1 },
         contractDifficulty: 'accessible',
         incubation: { dice: { n: 1, sides: 10 }, unit: 'days' },
         duration: { dice: { n: 1, sides: 10 }, unit: 'days' },

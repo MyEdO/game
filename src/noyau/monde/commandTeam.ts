@@ -14,6 +14,7 @@ import { combatValue, type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { hasCommandTeam } from '../../engine/combatFeatures/dispatch';
 import { isOutOfAction, stacks } from '../../engine/conditions';
+import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
 import { chebyshev } from '../../engine/grid';
 import { evalCondition } from '../../engine/flowCore';
@@ -49,11 +50,12 @@ export function servesTeamWeapon(c: Combatant): boolean {
   return !!item && (item.qualities ?? []).some((q) => q.id === ARME_D_EQUIPE);
 }
 
-/** Les alliés que `chef` commande MAINTENANT : un autre combattant de SON camp, encore en action, À PORTÉE de voix.
- *  SOURCE UNIQUE de l'éligibilité d'un commandement en combat. AA 13 l.29-35 ; CRB 037 l.29 ; #6163 (Q5). PURE. */
+/** Les alliés que `chef` commande MAINTENANT : un autre combattant de SON camp, pas un objet inanimé (`isInanimate`), encore en
+ *  action, À PORTÉE de voix. SOURCE UNIQUE de l'éligibilité d'un commandement en combat. AA 13 l.29-35 ; CRB 037 l.29 ;
+ *  LDB 09 l.124-126 ; #6163 (Q5). PURE. */
 export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): Combatant[] {
   if (!chef.pos) return [];
-  return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isOutOfAction(c) && withinVoice(scene, chef, c));
+  return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && withinVoice(scene, chef, c));
 }
 
 /** Les alliés à portée de voix de `chef` qui portent l'État `etat`, le plus proche en tête, que `chef` peut encourager

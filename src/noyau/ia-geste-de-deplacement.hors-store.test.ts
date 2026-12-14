@@ -1,4 +1,5 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { jouerLesFenetresDuPiloteIA } from './cascade';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
@@ -157,7 +158,8 @@ function heroAuTour(vol: number | null): Combatant {
   H.pos = { x: 10, y: 10 };
   H.engagedWith = [];
   for (const e of b.combatants) if (e.kind === 'ennemi') e.pos = { x: 28, y: 1 };
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0, action: null, preview: null }, pendingCascade: null });
+  banc.setState({ pendingCascade: null });
+  donnerUnTourNeuf(banc, H.id, { preview: null });
   return H;
 }
 

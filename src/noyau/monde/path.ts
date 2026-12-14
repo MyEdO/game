@@ -136,7 +136,7 @@ function neighborsOfUncached(scene: Scene, p: Pt, edges: Set<string>, cat: Catal
       }
       const wallBlocked = barred(p.x, p.y, nx, ny);
       const climbed = traverse?.climb && traverse?.climbFullSpeed
-        ? climbEdgeBetween(scene, { x: p.x, y: p.y, z }, { x: nx, y: ny, z: nz })
+        ? climbEdgeBetween(scene, { x: p.x, y: p.y, z }, { x: nx, y: ny, z: nz }, cat)
         : undefined;
       if (climbed) { out.push(pointDeCase(nx, ny, nz)); continue; } // Grimpant : mur ET falaise bypassés, coût normal
       if (wallBlocked || solEntre(scene, p, { x: nx, y: ny, z: nz }, cat)) continue;

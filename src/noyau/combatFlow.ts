@@ -164,6 +164,7 @@ import {
   jeterLAttaque,
   tueDOffice,
   armeADesarmer,
+  armeDeLaParadeOuDeLaMain,
   type SuiteDuMode,
   rangeBandId,
   paireTenue,
@@ -445,7 +446,7 @@ import type { file as fichierDesActions } from '../data/schemas/defs/actions';
 import { applyHullCritical, exposedCrew, optsDeCritiqueDeCoque, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
-import { isInanimate, isStructure, ramVsNonDoor } from '../engine/structures';
+import { isInanimate, isStructure, peutLancerLeTest, ramVsNonDoor } from '../engine/structures';
 import {
   CATEGORIE_DES_CRITIQUES_DE_STRUCTURE,
   lireCritiqueDeStructure,
@@ -627,9 +628,9 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import {
-  coeurDeLaPartie,
   collectionDuCatalogue,
   entreeDe,
+  entreeOfferteDe,
   regle,
   regleActive,
   type Catalogue,
@@ -6617,7 +6618,8 @@ export function shareCastStep(get: Get, set: SetFn, playedIds: string[], casterI
 }
 
 /** Ouvre le multijet d'OPPOSITION d'un Sort `spec.opposed` (Fauche-démon → FM, Parole de Tzeentch →
- *  Int) : chaque cible (vivante) dont la garde `opposed.garde` est vraie oppose son Test à l'incantation FIGÉE, DANS
+ *  Int) : chaque cible (vivante, qui peut lancer ce Test : `peutLancerLeTest`, LDB 12 l.160) dont la garde
+ *  `opposed.garde` est vraie oppose son Test à l'incantation FIGÉE, DANS
  *  la modale de cast ; les autres subissent le Sort sans s'opposer (#6035).
  *  Cible dont un siège tient le jet (`jetSurfaced`) = rangée INTERACTIVE ; toute autre = rangée TÉMOIN
  *  (jet auto-roulé ici). MÊME table de vérité que le gate d'affichage de la rangée
@@ -6631,7 +6633,7 @@ export function openCastOpposition(get: Get, set: SetFn, pc: PendingCast, target
   const test = testDOppositionDeSort(spell.id, opposed);
   const caster = actorIn(get(), pc.casterId);
   const participants = targets
-    .filter((t) => !isOutOfAction(t, get().catalogue))
+    .filter((t) => !isOutOfAction(t, get().catalogue) && peutLancerLeTest(t, test))
     .filter((t) => !opposed.garde || evalCondition(opposed.garde, combatConditionCtx(t, { caster, now: get().gameTime })))
     .map((t) => ({ id: t.id, interactive: jetSurfaced(get(), t), ligne: rollLine({ actor: t, test, difficulty: 'intermediaire' }, get().catalogue), result: null }));
   if (!participants.length) return false;
@@ -8211,7 +8213,7 @@ function departagerLElan(get: Get, meneur: Combatant, adversaire: Combatant, jet
  */
 function jouerLeDesarmement(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup, suivant: QueueDuCoup): boolean {
   const cat = get().catalogue;
-  const arme = armeADesarmer(target, q.res.parryWeapon, objetDuNarratif(get().campaignNarratif, cat), cat);
+  const arme = armeDeLaParadeOuDeLaMain(target, q.res.parryWeapon, objetDuNarratif(get().campaignNarratif, cat));
   if (!arme) return false;
   if (spendableAdvantage(get().battle, attacker) > 0) {
     if (!tenuParUnHumain(get(), attacker.id)) {
@@ -8450,7 +8452,7 @@ function decideCombatEndHeroTests(
   const diseases: CombatEndDiseaseTest[] = [];
   // Infection Mineure post-critique (LDB 20 l.90) : Résistance Très Facile (+60) — sauf blessure PANSÉE
   // (LDB 18 l.298). Règle « Utilisation des Maladies » : seul 'full' (RAW) applique l'Infection Mineure.
-  if (c.tookCriticalThisFight && coeurDeLaPartie(cat) !== '5e') {
+  if (c.tookCriticalThisFight && entreeOfferteDe('maladies', 'infection-mineure', cat)) {
     const dressed = c.woundDressed;
     if (!c.dead && !dressed && dm === 'full' && contractionDue(c, 'infection-mineure', cat))
       diseases.push({ entry: 'infection', disease: 'infection-mineure', difficulty: 'tresFacile', label: stepPrecision(refLabel('maladies', { id: 'infection-mineure' }, undefined, cat), tr('step.blessureCritique')) });
@@ -9801,7 +9803,7 @@ export function emettreLApproche(battle: Pick<BattleState, 'combatants'>, acteur
  *  qui précède une frappe (`attackClickCommit`) l'écrivent. */
 export function journaliserLEscalade(get: Get, mover: Combatant, path: readonly Pt[]): void {
   const scene = get().scene;
-  if (scene && path.some((p, i) => i > 0 && climbEdgeBetween(scene, path[i - 1], p)?.climb)) {
+  if (scene && path.some((p, i) => i > 0 && climbEdgeBetween(scene, path[i - 1], p, get().catalogue)?.climb)) {
     get().battle!.log.push(ev('deplacement', ligneDeTexte(tr('climb.auto', { name: nomDe(mover) })), mover.id));
   }
 }
@@ -11028,7 +11030,7 @@ function frappeDuFrenetique(get: Get, frenetique: Combatant, cible: Combatant, i
  *  parerait ; jamais repousser. Tout mode armé renonce aux Dégâts de la touche. CRB 021 l.63 ; CRB 021 l.195 ;
  *  CRB 021 l.592 ; LDB 62 l.272-274 */
 const MODES_DE_TOUCHE_VOULUS: readonly { mode: ModeDeTouche; voulu: (cible: Combatant, s: ReturnType<Get>) => boolean }[] = [
-  { mode: 'desarmement', voulu: (cible, s) => !!armeADesarmer(cible, undefined, objetDuNarratif(s.campaignNarratif, s.catalogue), s.catalogue) },
+  { mode: 'desarmement', voulu: (cible, s) => !!armeDeLaParadeOuDeLaMain(cible, undefined, objetDuNarratif(s.campaignNarratif, s.catalogue)) },
   { mode: 'battement', voulu: (cible, s) => bestDefenseMode(cible, s.catalogue) === 'parade' },
 ];
 
@@ -11357,7 +11359,7 @@ export const TABLES = {
       const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Désarmer');
       const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Désarmer');
       const elan = departagerLElan(get, mover, foe, step.result).map((e) => e.entree);
-      const arme = step.result.success ? armeADesarmer(foe, undefined, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue) : undefined;
+      const arme = step.result.success ? armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue) : undefined;
       const marge = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition du Désarmer').netSL;
       const issue = arme ? jouerLeDesarmer(get, set, mover, foe, arme, marge) : { applique: [] };
       return { applique: [...elan, ...issue.applique, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)], ...(issue.insert ? { insert: issue.insert } : {}) };

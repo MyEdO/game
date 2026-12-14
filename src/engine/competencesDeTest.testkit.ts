@@ -42,13 +42,13 @@ const COMPETENCES = [
 ] satisfies NonNullable<LivreDeTest['skills.json']>;
 
 /** Les Compétences du Test, les deux règles optionnelles que lit leur Caractéristique alternative et la fiche du Soutien
- *  d'un Test (`soutienDe`), dont la variante 5e porte la rangée `aide`. LDB 12 l.198 ; CRB 024 l.144 */
+ *  d'un Test (`soutienDe`, `aidantsEligibles`), dont la variante 5e porte la rangée `aide`. LDB 12 l.195, l.198 ; CRB 024 l.144-146 */
 export const LIVRE_DES_COMPETENCES = {
   'skills.json': COMPETENCES,
   'regles.json': [{
-    id: 'soutien', type: 'regles', label: 'Soutien', desc: '', source: { book: 'livre-de-base', page: 155 },
+    id: 'soutien', type: 'regles', label: 'Soutien', desc: '', source: { book: 'livre-de-base', page: 155 }, augmentationExigee: 'toujours',
     variants: [{
-      when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 132 },
+      when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 132 }, augmentationExigee: 'competenceAvancee',
       rangees: [{ id: 'aide', label: 'Aide', sens: 'avantage', famille: 'jet' }],
     }],
   }],

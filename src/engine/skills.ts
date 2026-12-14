@@ -17,7 +17,8 @@ import {
 import { parseRefKey, refKey } from './careerSlots';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
+import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { QuoiRefuse, RefusNonTentable } from './journal';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
@@ -33,6 +34,7 @@ import {
   type EtatTestCtx,
 } from './conditions';
 import { sansEsquive } from './jambes';
+import { peutLancerLeTest } from './structures';
 import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
@@ -259,11 +261,12 @@ export function deBaseParEffet(c: Pick<Combatant, 'activeEffects'>, skill: strin
 }
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
- *  Contrat : Test ACTIF seulement ; un Test SUBI (LDB 16 l.74) ne le lit pas. Sans `skill` (Test de
- *  Caractéristique), seule la mise hors d'action compte. */
+ *  Contrat : Test ACTIF seulement ; un Test SUBI (LDB 16 l.74) ne le lit pas. Le porteur doit pouvoir lancer
+ *  le Test (`peutLancerLeTest` : un objet inanimé ne lance que celui de sa Caractéristique d'objet) ; sans
+ *  `skill` (Test de Caractéristique), seule la mise hors d'action compte en plus. */
 export function peutTenter(c: Combatant, sujet: SujetDuJet = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (entreeDe('skills', sujet.skill?.id, cat)?.sollicitation === 'appuisIndispensables' && sansEsquive(c)) return false;
-  return !isOutOfAction(c, cat) && (!sujet.skill || possesses(c, sujet.skill, cat));
+  return !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || possesses(c, sujet.skill, cat));
 }
 
 /** Refus NOMMÉ du Test (par Compétence) ou de l'action que personne dans le groupe ne peut tenter
@@ -473,7 +476,7 @@ export function testValueSplit(
 }
 
 /** Les aidants qui peuvent soutenir `leader` sur `sujet`, dans l'ordre de `party`, sans plafond : chaque autre membre
- *  qui peut tenter (`peutTenter`), qui a son Augmentation là où l'édition l'exige, et qu'`eligible` admet (la géométrie,
+ *  qui peut tenter (`peutTenter`), qui a son Augmentation là où `soutien` l'exige (`augmentationExigee`), et qu'`eligible` admet (la géométrie,
  *  côté état). LDB 12 l.195-196 ; CRB 024 l.146 */
 export function aidantsEligibles(
   party: readonly Combatant[],
@@ -483,8 +486,8 @@ export function aidantsEligibles(
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant[] {
   const ref = sujet.skill;
-  // LDB 12 l.195 ; CRB 024 l.146
-  const advanceRequis = !!ref && (coeurDeLaPartie(cat) === '4e' || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
+  const advanceRequis = !!ref && (garanti(entreeDe('regles', 'soutien', cat)?.augmentationExigee, 'soutien', 'Augmentation exigée du Soutien') === 'toujours'
+    || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
   return party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
     && (ref && advanceRequis ? hasSkillAdvance(c, ref) : true)
     && (eligible ? eligible(c) : true));
