@@ -54,7 +54,8 @@ import { voyageEnVue } from './voyageEnVue';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
 import { imposerLesD100 } from './battleRng.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { applyVesselCrewLoss, navigationDuNavire, shipboardSouls } from './shipCrew';
+import { applyVesselCrewLoss, navigationDuNavire, resolveVesselWeek, shipboardSouls } from './shipCrew';
+import { navireVise } from './navireOps';
 import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { applierDe, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
 import { feedFromMeal, noterLeRepas, rationCount } from '../engine/provisions';
@@ -82,20 +83,20 @@ import { rollLine } from './ligneDeJet';
 import { ligneDeTexte } from '../engine/journal';
 import { t } from '../i18n';
 import { hasCoat } from '../engine/exposure';
-import { applyOps } from '../engine/ops';
+import { applyOps, entreeSansObjet } from '../engine/ops';
 import { checkBattleOver } from './combatFlow';
 import { seaBoardEventById } from '../engine/seaVoyage';
 import { tonDuFait, type RecapEvent } from './recapLine';
 import { findSeaHazard, penaliteDEmpetrement, type SeaHazardDef } from '../engine/seaPerils';
 import { nomDe } from '../engine/nom';
 import { hullShipSize, shipSizeOfLength } from '../engine/coque';
-import { overspeedRow, foulingEffects } from '../engine/seaNavigation';
+import { overspeedRow } from '../engine/seaNavigation';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { COND, hasCondition, isOutOfAction, sourceDeLEtat, stacks } from '../engine/conditions';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
-import type { NetState } from './etat';
+import type { CampaignVessel, NetState } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { avancerLesMaladies, contagiousDiseases, contractDisease } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
@@ -111,7 +112,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
+import { entreeDeFait, faitDePossession, faitsDe, objetPossede, type FaitApplique } from '../engine/faits';
 import { texteDe, texteOuNomDe, jetDe, entreeDeMaladie } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -2743,7 +2744,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
       expect(contamines()).toEqual(pjs);
       const effectif = shipboardSouls(get()).crew;
       expect(effectif).toBeGreaterThan(0);
-      applyVesselCrewLoss(get, set, effectif, () => 1);
+      applyVesselCrewLoss(get, set, effectif, () => 1, 'perte');
       expect(get().vessel!.porteurDeLEquipage).toBeUndefined();
     } finally {
       fermer();
@@ -2836,6 +2837,43 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     expect(get().vessel!.cargo!.reduce((n, l) => n + l.enc, 0)).toBe(0); // cale vidée (pirate-pillage-pct 100 %)
     const p2 = get().pendingCascade;
     expect(p2?.participants.some((s) => s.kind === 'merPiratesTribut')).toBe(true); // choix du tribut offert
+  });
+
+  /** Livre un marin au tribut de Stromfels par la sommation réelle (« soumettre », puis « livrer ») ; rend les faits
+   *  d'équipage et de jauge que le tribut dit. */
+  function livrerUnMarin(): FaitApplique[] {
+    forceHail();
+    const sommation = get().pendingCascade!.participants[get().pendingCascade!.cursor];
+    get().jetRegler('cascade', 'choix', 'soumettre', sommation.id);
+    get().jetValider('cascade');
+    const tribut = get().pendingCascade!.participants[get().pendingCascade!.cursor];
+    expect(tribut.kind).toBe('merPiratesTribut');
+    const avant = get().journal.length;
+    get().jetRegler('cascade', 'choix', 'livrer', tribut.id);
+    get().jetValider('cascade');
+    draineCascade(get);
+    set({ pendingRest: null });
+    return faitsDe(get().journal.slice(avant)).filter((f) => f.genre === 'equipage' || f.genre === 'jauge');
+  }
+
+  it('« livrer » : UN fait d’équipage, sans jet de Moral ; le déplaisir de Manann joue au seul recalcul qui suit, une fois pour deux tributs (MDG 14 l.143, l.170)', () => {
+    const tribut = livrerUnMarin();
+    const coque = navireVise(get())!.coque;
+    expect(tribut).toEqual([{ genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'tribut', valeur: -1, effectif: 14, nominal: 15 }]);
+    expect(get().vessel!.morale).toEqual({ score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['deplaisir-de-manann'] });
+    livrerUnMarin();
+    expect(get().vessel!.morale.ponctuels, 'deux tributs la même semaine').toEqual(['deplaisir-de-manann']);
+    const semaine = (vessel: CampaignVessel, w: number) => resolveVesselWeek(vessel, coque, [], null, w, false, makeRNG(1), get().catalogue);
+    const suivante = semaine(get().vessel!, 1);
+    expect(suivante.factorRolls.map((r) => r.id), 'un seul jet au recalcul').toEqual(['deplaisir-de-manann']);
+    expect(suivante.vessel.morale).not.toHaveProperty('ponctuels');
+    expect(semaine(suivante.vessel, 2).factorRolls, 'la troisième semaine ne le rejoue pas').toEqual([]);
+  });
+
+  it('« livrer », règle `mer-moral-deplaisir-de-manann-au-tribut` désactivée : le tribut ne suscite aucun facteur', () => {
+    poserLaRegle('mer-moral-deplaisir-de-manann-au-tribut', false);
+    expect(livrerUnMarin().map((f) => f.genre)).toEqual(['equipage']);
+    expect(get().vessel!.morale).not.toHaveProperty('ponctuels');
   });
 });
 
@@ -4823,7 +4861,8 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
   }
   /** Le dé de Salissures n'a qu'UNE surface (#1291) : aucune entrée de procès-verbal ne le recopie. */
   const entreeSalissures = () => (get().travelPlan?.procesVerbal ?? []).find((e) => e.id?.startsWith('mer-salissures'));
-  const lignesDeMer = () => (get().travelPlan?.sea?.lines ?? []).map((e) => texteDe(e));
+  /** Ce que le Test de Salissures dit au fil de la journée : ses faits de jauge et ses sans-objet. */
+  const ditDesSalissures = () => (get().travelPlan?.sea?.lines ?? []).filter((e) => (e.sorte === 'fait' && e.fait.genre === 'jauge') || e.sorte === 'sansObjet');
 
   it('le septième jour ne déclenche aucun Test (MDG 13 l.148)', () => {
     jourDeMer(7);
@@ -4899,28 +4938,29 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     expect(get().vessel!.fouling).toEqual({ level: 1, lastTestDay: 11 });
   });
 
-  it('échec → +1 niveau, semaine notée, conséquence au fil de la journée, aucune entrée de procès-verbal', () => {
+  it('échec → +1 niveau, semaine notée, le fait de jauge au fil de la journée, aucune entrée de procès-verbal', () => {
     jourDeMer();
     jusquAuxSalissures(96);
     expect(get().vessel!.fouling).toEqual({ level: 1, lastTestDay: 11 });
-    expect(lignesDeMer()).toContain(t('sv.fouling', { level: 1, desc: foulingEffects(1, get().catalogue).desc }));
+    const coque = get().travelPlan!.vehicle!;
+    expect(ditDesSalissures()).toEqual([entreeDeFait(coque, { genre: 'jauge', cible: coque.id, camp: 'groupe', jauge: 'salissures', valeur: 1, total: 1 })]);
     expect(entreeSalissures()).toBeUndefined();
   });
 
-  it('réussite → niveau inchangé, semaine notée, conséquence au fil de la journée', () => {
+  it('réussite → niveau inchangé, semaine notée, la rangée du Test le dit seule', () => {
     jourDeMer();
     jusquAuxSalissures(5);
     expect(get().vessel!.fouling).toEqual({ level: 0, lastTestDay: 11 });
-    expect(lignesDeMer()).toContain(t('sv.foulingHolds'));
+    expect(ditDesSalissures()).toEqual([]);
     expect(entreeSalissures()).toBeUndefined();
   });
 
-  it('échec au niveau MAXIMUM → niveau inchangé, conséquence dite quand même', () => {
+  it('échec au niveau MAXIMUM → niveau inchangé, le sans-objet dit la borne, aucun fait de jauge', () => {
     set({ vessel: { ...get().vessel!, fouling: { level: 5 } } });
     jourDeMer();
     jusquAuxSalissures(96);
     expect(get().vessel!.fouling).toEqual({ level: 5, lastTestDay: 11 });
-    expect(lignesDeMer(), 'aucun jet silencieux, même sans effet').toContain(t('sv.foulingMax', { level: 5 }));
+    expect(ditDesSalissures()).toEqual([entreeSansObjet(get().travelPlan!.vehicle!, { motif: 'salissuresAuPire', niveau: 5 })]);
   });
 
   it('après sauvegarde, reprendre le même jour ne rejoue pas le Test, et le suivant tombe au seizième jour de mer', () => {

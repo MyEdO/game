@@ -61,8 +61,6 @@ export interface MoraleRecalc {
   score: number;
   /** Un jet PAR facteur appliqué (id/label/valeur signée) — surface le recalcul en procès-verbal (#229). */
   rolls: { id: string; label: string; rolled: number }[];
-  /** Une ligne par facteur appliqué (journal du recalcul). */
-  lines: string[];
 }
 
 /**
@@ -72,16 +70,14 @@ export interface MoraleRecalc {
 export function recalcMorale(current: number, activeFactorIds: string[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): MoraleRecalc {
   let delta = 0;
   const rolls: { id: string; label: string; rolled: number }[] = [];
-  const lines: string[] = [];
   for (const id of activeFactorIds) {
     const f = findMoraleFactor(id, cat);
     if (!f) continue;
     const rolled = tirerSigne(f.effect, rng);
     delta += rolled;
     rolls.push({ id: f.id, label: f.label, rolled });
-    lines.push(`${f.label} : ${avecSigne(rolled)} Moral.`);
   }
-  return { delta, score: current + delta, rolls, lines };
+  return { delta, score: current + delta, rolls };
 }
 
 /** MDG 14 l.147-179 */
@@ -305,6 +301,8 @@ export interface ShipMoraleState {
   lastMoraleWeek: number;
   /** Facteurs de Moral ACTIFS cette semaine (ids), édités par le MJ / l'éditeur. */
   factors: string[];
+  /** Facteurs de Moral (ids) qu'une circonstance a suscités : ils jouent une fois, au prochain recalcul. MDG 14 l.143 */
+  ponctuels?: string[];
 }
 
 /** Delta de MORAL d'un Test d'équipage de RUDE ÉPREUVE (MDG 14 l.110 : « Si le total de ce Test donne
