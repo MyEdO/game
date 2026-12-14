@@ -30,7 +30,7 @@ import { emptyScene } from './monde/scene';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { findTrappingById, findSpellById } from '../data';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
-import { stacks, derivedStacks, addCondition, removeCondition, syncDerivedConditions, fenetreDetermination, poserEtatAAuteur } from '../engine/conditions';
+import { stacks, derivedStacks, syncDerivedConditions, fenetreDetermination, poserLEtat, retirerLEtat, projeterLesEtats } from '../engine/conditions';
 import { dissipateSpell } from '../engine/dispel';
 import { suspendSource } from '../engine/suspension';
 import { passiveMods } from '../engine/trauma';
@@ -225,7 +225,7 @@ describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du So
     // Sonné a un `effects: onRoundEnd` de type `test` (etats.json) : l'énumérateur UNIQUE des sources
     // d'effets déclenchés (`effectSourcesOf` — voie inline ET collecteur de cascade) ne le propose plus.
     expect(effectSourcesOf(vue(cible.id), findTrappingById).some((s) => s.key === 'cond:sonne'), 'un Test de Résistance est proposé pour un Sonné PORTÉ').toBe(false);
-    addCondition(vue(cible.id), 'sonne', 2); // 2 pions NATIFS par-dessus le pion porté
+    poserLEtat(vue(cible.id), 'sonne', 2, catalogueDuProcessus()); // 2 pions NATIFS par-dessus le pion porté
     const source = effectSourcesOf(vue(cible.id), findTrappingById).find((s) => s.key === 'cond:sonne');
     expect(source, 'le Sonné NATIF ne déclenche plus rien').toBeTruthy();
     expect(source!.stacks, 'le Test porte sur la part NATIVE seule (plancher = pions dérivés)').toBe(2);
@@ -279,8 +279,8 @@ describe('Verrou d’État (LDB 18) et source d’un pion dérivé', () => {
     const c = vue(cible.id);
     // Un Critique pose un 2ᵉ Aveuglé, VERROUILLÉ « tant que tous les Hémorragique ne sont pas éliminés »
     // (Tête 46-50) — le porteur en a un, le verrou tient.
-    poserEtatAAuteur(c, 'hemorragique', 1, null);
-    addCondition(c, 'aveugle', 1, undefined, undefined, undefined, undefined, { lockedUntil: { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 } });
+    poserLEtat(c, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
+    poserLEtat(c, 'aveugle', 1, catalogueDuProcessus(), { pose: { lockedUntil: { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 } } });
     expect(stacks(c, 'aveugle')).toBe(2);
     for (let i = 0; i < 3; i++) finDeRound(); // le Sort expire
     const apres = vue(cible.id);
@@ -292,15 +292,15 @@ describe('Verrou d’État (LDB 18) et source d’un pion dérivé', () => {
   it('un pion ENTIÈREMENT dérivé part avec sa source même si un verrou a été posé par ailleurs', () => {
     lancerChamon(mage, cible);
     const c = vue(cible.id);
-    c.conditions.find((x) => x.id === 'sonne')!.unlockBy = 'medicalAid'; // verrou d'acte de soin (LDB 18)
+    projeterLesEtats(c, c.conditions.map((x) => (x.id === 'sonne' ? { ...x, unlockBy: 'medicalAid' as const } : x))); // verrou d'acte de soin (LDB 18)
     for (let i = 0; i < 3; i++) finDeRound();
     expect(stacks(vue(cible.id), 'sonne'), 'un pion verrouillé a survécu à la source qui le portait').toBe(0);
   });
 
   it('un retrait NATIF reste INERTE sur un pion verrouillé (LDB 18) — le verrou ne protège que de LUI', () => {
     const c = mk('heros', 'blesse');
-    addCondition(c, 'aveugle', 1, undefined, undefined, undefined, undefined, { unlockBy: 'medicalAid' });
-    removeCondition(c, 'aveugle', 1, []);
+    poserLEtat(c, 'aveugle', 1, catalogueDuProcessus(), { pose: { unlockBy: 'medicalAid' } });
+    retirerLEtat(c, 'aveugle', 1, catalogueDuProcessus());
     expect(stacks(c, 'aveugle'), 'le verrou d’acte de soin n’a pas tenu contre un retrait natif').toBe(1);
   });
 });
@@ -359,7 +359,7 @@ describe('pose d’un État porté : la durée dite au journal (#4948)', () => {
   it('deux porteurs du même État : la re-pose dit le reste du porteur le PLUS LONG', () => {
     const c = mk('heros', 'deux');
     for (const n of [2, 7]) applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: n }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Purifier la chair' });
-    c.conditions = c.conditions.filter((x) => x.id !== 'inconscient');
+    projeterLesEtats(c, c.conditions.filter((x) => x.id !== 'inconscient'));
     expect(faitsDe(syncDerivedConditions(c))).toEqual([expect.objectContaining({ genre: 'etat', id: 'inconscient', valeur: 1, duree: { rounds: 7 } })]);
   });
 });

@@ -12,6 +12,7 @@
  * Tout passe par le CHEMIN RÉEL : la Pneumonie contractée, son Test quotidien DIFFÉRÉ à la porte
  * d'entretien, son issue INJECTÉE (`upkeepPorte.testkit`, miroir strict des appliers de nuit).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -24,12 +25,12 @@ import {
   syncDerivedConditions,
   derivedStacks,
   stacks,
-  addCondition,
-  removeCondition,
   setConditionGainedHook,
   raisonRefusDetermination,
   fenetreDetermination,
-  poserEtatAAuteur,
+  retirerLEtat,
+  poserLEtat,
+  projeterLesEtats,
 } from './conditions';
 import { suspendSource } from './suspension';
 import { applyOps } from './ops';
@@ -115,11 +116,11 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
   });
 
   /** INVARIANT STRUCTUREL : un pion DÉRIVÉ ne se retire QUE par sa source. Le retrait direct
-   *  (`removeCondition` : sommeil, soin, dissipation, Détermination) est INERTE sur cette part — le
+   *  (`retirerLEtat` : sommeil, soin, dissipation, Détermination) est INERTE sur cette part — le
    *  fait le reposerait de toute façon à la réconciliation (`LDB 20 l.188`, `LDB 16 l.117`). */
-  it('`removeCondition` direct est INERTE sur le pion que la Fièvre porte', () => {
+  it('`retirerLEtat` direct est INERTE sur le pion que la Fièvre porte', () => {
     const { c } = pneumoniqueGrave();
-    removeCondition(c, 'inconscient', 1, []);
+    retirerLEtat(c, 'inconscient', 1, catalogueDuProcessus());
     expect(stacks(c, 'inconscient'), 'le pion dérivé a été retiré à la main').toBe(1);
     expect(derivedStacks(c, 'inconscient')).toBe(1);
   });
@@ -139,7 +140,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
    *  soit vous ne l'êtes pas. » Deux causes (KO à 0 PB et Fièvre (Grave)) partagent donc UN pion. */
   it('KO NATIF + Fièvre (Grave) : UN seul pion (l.115), et la fièvre qui redescend ne l’emporte pas', () => {
     const { c } = pneumoniqueGrave();
-    poserEtatAAuteur(c, 'inconscient', 1, null); // KO à 0 PB (LDB 16) — la pose native prend possession du pion
+    poserLEtat(c, 'inconscient', 1, catalogueDuProcessus(), { auteur: null }); // KO à 0 PB (LDB 16) — la pose native prend possession du pion
     expect(stacks(c, 'inconscient'), 'l’État Inconscient s’est cumulé').toBe(1);
     expect(derivedStacks(c, 'inconscient'), 'le pion appartient désormais à la cause NATIVE').toBe(0);
     applyOps(c, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } }], { auteurId: null, idNeuf: idsDeTest, rng: seq([]), defaultUntilTime: MINUTES_PER_DAY });
@@ -151,7 +152,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
    *  la réconciliation ne pose rien, elle NOMME le fait qui porte aussi l'État. */
   it('KO natif D’ABORD, fièvre (Grave) ensuite : toujours UN pion, nommé par la Fièvre', () => {
     const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!] });
-    poserEtatAAuteur(c, 'inconscient', 1, null);
+    poserLEtat(c, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     jourDePneumonie(c, false);
     expect(stacks(c, 'inconscient')).toBe(1);
     expect(derivedStacks(c, 'inconscient')).toBe(0);
@@ -208,7 +209,7 @@ describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l
   it('un Exténué NON dérivé (fatigue ordinaire) part au sommeil, celui du Malaise reste', () => {
     const c = infecte();
     dailyDiseaseUpkeep(c, seq([10]), ignore);
-    addCondition(c, 'extenue', 2); // deux pions de fatigue ordinaire
+    poserLEtat(c, 'extenue', 2, catalogueDuProcessus()); // deux pions de fatigue ordinaire
     expect(stacks(c, 'extenue')).toBe(3);
     applyRecoveryDay(c, null, []);
     expect(stacks(c, 'extenue')).toBe(1);
@@ -280,7 +281,7 @@ describe('la réconciliation reste BON MARCHÉ et sans dérive sur une suite de 
   it('un déclencheur qui touche B pendant la réconciliation de A : B reçoit bien son État dérivé', () => {
     const b = hero();
     const { c: a } = pneumoniqueGrave({ conditions: [] });
-    a.conditions = [];
+    projeterLesEtats(a, []);
     // Le hook est un GLOBAL de module que le store câble à sa création : la sonde REMET le précédent,
     // sinon les fichiers suivants du même worker jouent un combat sans déclencheur `onGainCondition`.
     const precedent = setConditionGainedHook((porteur) => {

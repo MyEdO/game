@@ -6,11 +6,12 @@
  * ne pose rien est refusé sans effet. Le verdict est celui que rend le geste `utiliser` de `gestesDeLObjet`.
  * LDB 16, LDB 72 l.20, LDB 72 l.24, MSRC 04 l.184-186
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { addCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
@@ -36,7 +37,7 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
   });
 
   it('Potion de vitalité, Exténué : bue, l’État part', () => {
-    const { banc } = avecLeProduit('potion-de-vitalite', (h) => addCondition(h, 'extenue', 2));
+    const { banc } = avecLeProduit('potion-de-vitalite', (h) => poserLEtat(h, 'extenue', 2, catalogueDuProcessus()));
     banc.actions.utiliserLObjet('produit');
     expect(produit(banc), 'consommée').toBeUndefined();
     expect(banc.getState().party[0].conditions.some((c) => c.id === 'extenue')).toBe(false);

@@ -12,7 +12,7 @@ import { draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -35,7 +35,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     H.pos = { x: 10, y: 10 }; H.size = 'moyenne';
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-    H.conditions = [{ id: 'surpris', value: 1 }]; // Surpris → ne se défend pas → résolution instantanée
+    projeterLesEtats(H, [{ id: 'surpris', value: 1 }]); // Surpris → ne se défend pas → résolution instantanée
     E.pos = { x: 11, y: 10 }; E.size = 'enorme';
     E.characteristics['capacite-de-combat'] = 85; E.characteristics.force = 45;
     banc.setState({ battle: { ...b, turn: b.order.indexOf(E.id), acted: false } });
@@ -342,7 +342,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'tentacules', count: 1, value: 4 }]; poserLElan(E, 0);
     E.size = 'moyenne';
     H.wounds = blessuresDeBase(300, 300, H);
-    H.conditions = []; // la proie se défendrait d'une frappe : toute frappe ouvrirait sa défense
+    projeterLesEtats(H, []); // la proie se défendrait d'une frappe : toute frappe ouvrirait sa défense
     empoigner(E, H, 'tentacules');
     expect(aiCreatureFreeAttacks(banc.getState, E), 'aucune défense ouverte').toBe(false);
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
@@ -357,7 +357,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const { H, E } = setup();
     E.traits = [{ id: 'morsure', value: 14 }]; poserLElan(E, 5); E.important = true;
     E.characteristics['capacite-de-combat'] = 30; E.wounds = blessuresDeBase(40, 40, E);
-    H.conditions = []; H.aiControlled = true; // l'IA défend le héros, comme en rencontre jouée
+    projeterLesEtats(H, []); H.aiControlled = true; // l'IA défend le héros, comme en rencontre jouée
     const T = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
     T.dead = false; T.pos = { x: 30, y: 30 }; // un allié debout : la mise hors de combat de E ne clôt pas le combat
     imposerLesD100(95, 11, 54, 95, 99, 99, 99, 99, 99, 99);

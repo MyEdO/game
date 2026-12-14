@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { jouerLesFenetresDuPiloteIA } from './cascade';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
@@ -16,7 +17,7 @@ import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { t } from '../i18n';
-import { addCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -127,7 +128,7 @@ describe('#5046 — le cavalier de l’IA prend le chemin et l’empreinte de sa
 describe('#5045 — le Vol de l’IA se plie aux États (`mouvementDeVol`, LDB 16 l.35, l.64 ; LDB 85 l.433)', () => {
   it('Empêtré : ni Vol ni Marche, il reste sur sa case', () => {
     const e = C('ennemi', 'e', 2, { traits: [{ id: 'vol', value: 20 }] });
-    addCondition(e, 'empetre');
+    poserLEtat(e, 'empetre', 1, catalogueDuProcessus());
     poser([e, C('heros', 'h', 25)], ['e', 'h']);
     tourDe('e', 1);
     expect(ici('e').pos).toEqual({ x: 2, y: 10 });
@@ -135,7 +136,7 @@ describe('#5045 — le Vol de l’IA se plie aux États (`mouvementDeVol`, LDB 1
 
   it('À Terre : il ne vole pas, il rampe de la moitié de sa Marche', () => {
     const e = C('ennemi', 'e', 2, { traits: [{ id: 'vol', value: 20 }] });
-    addCondition(e, 'a-terre');
+    poserLEtat(e, 'a-terre', 1, catalogueDuProcessus());
     poser([e, C('heros', 'h', 25)], ['e', 'h']);
     tourDe('e', 1);
     expect(chebyshev(ici('e').pos!, { x: 2, y: 10 })).toBeLessThanOrEqual(2);
@@ -194,7 +195,7 @@ const decision = (id: string) => chooseEnemyAction(buildAiInput(ici(id), g));
 describe('#5044 — le Brisé Engagé ne frappe pas : il fuit par le Désengagement du joueur (LDB 16 l.52 ; LDB 15 l.43-61)', () => {
   it('aucune frappe ; son départ du contact passe par l’étape de Désengagement ; le tour passe', () => {
     const e = C('ennemi', 'e', 10, { engagedWith: ['h'] });
-    addCondition(e, 'brise');
+    poserLEtat(e, 'brise', 1, catalogueDuProcessus());
     const h = C('heros', 'h', 11, { engagedWith: ['e'], aiControlled: true });
     poser([e, h], ['e', 'h']);
     tourDe('e', 1);
@@ -295,7 +296,7 @@ describe('#5044 — le héros en Auto-combat Brisé et Engagé se désengage PUI
   it.each([3, 0])('Avantage %s : il quitte le contact et le Déplacement réarmé l’éloigne', (avantage) => {
     banc = ouvrirLeBanc({ cadence: 'auto' });
     const h = C('heros', 'h', 10, { engagedWith: ['e'], advantage: elanFixe(avantage)});
-    addCondition(h, 'brise');
+    poserLEtat(h, 'brise', 1, catalogueDuProcessus());
     poser([h, C('ennemi', 'e', 11, { engagedWith: ['h'] })], ['h', 'e']);
     seedBattleRng(1);
     runEnemyAI(g, banc.setState, 'h');
@@ -308,7 +309,7 @@ describe('#5042 — touché en fuyant, le héros en Auto-combat joue sa fenêtre
   it('Brisé, Engagé et sans Action : il fuit, son Test de Calme se joue, et le tour passe', () => {
     banc = ouvrirLeBanc({ cadence: 'auto' });
     const h = C('heros', 'h', 10, { engagedWith: ['e'] });
-    addCondition(h, 'brise');
+    poserLEtat(h, 'brise', 1, catalogueDuProcessus());
     poser([h, C('ennemi', 'e', 11, { engagedWith: ['h'] })], ['h', 'e']);
     banc.setState({ party: [h], battle: { ...g().battle!, acted: true } });
     seedBattleRng(1);

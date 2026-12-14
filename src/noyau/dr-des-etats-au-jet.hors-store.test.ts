@@ -2,7 +2,7 @@
  *  États seul. CRB 042 l.11, l.13 ; CRB 024 l.58-63 */
 import { expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { cibleDuTest, jeterLeDe } from '../engine/tests';
@@ -19,7 +19,7 @@ it('deux États à −1 DR ôtent un DR au Test de Force, une fois', () => {
   const policy = getTestPolicy(cat);
   const jet = () => jeterLeDe({ porteur: h.id, teste: { characteristic: 'force' } }, 42, cibleDuTest(50, 'intermediaire', 0, policy), undefined, policy, cat).sl;
   const avant = jet();
-  poserEtatAAuteur(h, 'fourbu-de-fixture', 1, null, {}, undefined, cat);
-  poserEtatAAuteur(h, 'etourdi-de-fixture', 1, null, {}, undefined, cat);
+  poserLEtat(h, 'fourbu-de-fixture', 1, cat);
+  poserLEtat(h, 'etourdi-de-fixture', 1, cat);
   expect(jet()).toBe(avant - 1);
 });

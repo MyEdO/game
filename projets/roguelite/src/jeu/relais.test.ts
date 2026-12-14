@@ -1,3 +1,4 @@
+import { projeterLesEtats } from '../../../../src/engine/conditions';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   agirDansLaSalle, ameliorer, attendreUneSemaine, avancer, bourseDe, compagnieEpuisee, congedier, confierALHospice, enCouronnes, etablissementResolu,
@@ -231,7 +232,7 @@ describe('l’Auberge relais', () => {
       expect(lieu(p, id)?.noeud).toEqual(LOGEMENT_DE_L_HOSPICE);
       expect(ameliorer(p, 'relais')).toBeNull();
       sansVivres(p);
-      for (const h of p.roster) { h.c.wounds.current = 1; h.c.conditions = []; }
+      for (const h of p.roster) { h.c.wounds.current = 1; projeterLesEtats(h.c, []); }
       const avant = p.etat.gameTime;
       expect(attendreUneSemaine(p)).toBeNull();
       expect(p.etat.gameTime - avant).toBe(SEMAINE_DE_REPOS * MINUTES_PER_DAY);

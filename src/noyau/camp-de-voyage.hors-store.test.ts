@@ -1,8 +1,9 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { t } from '../i18n';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { campaignStart } from '../engine/clock';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { addCondition, stacks, syncDerivedConditions } from '../engine/conditions';
+import { stacks, syncDerivedConditions, poserLEtat } from '../engine/conditions';
 import { contractDiseaseOnce } from '../engine/disease';
 import { deFixe } from '../engine/dice.testkit';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
@@ -45,7 +46,7 @@ function preparerVoyage(options: {
     id: 'marcheur', label: 'Marcheur', kind: 'heros', characteristics: { intelligence: 40 },
     skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }],
   });
-  if (options.fatigue) addCondition(marcheur, 'extenue', 1);
+  if (options.fatigue) poserLEtat(marcheur, 'extenue', 1, catalogueDuProcessus());
   if (options.malaise) {
     contractDiseaseOnce(marcheur, 'rhume-commun', deFixe(5), undefined, catalogue);
     syncDerivedConditions(marcheur, catalogue);

@@ -11,6 +11,7 @@
  *  3. la RAFALE de seuils de Corruption (LDB 19 l.70, Test `corrompu`) : le slot `pendingCorruption` est UNIQUE, et une bande fait déborder N
  *     héros d'un seul applier : une file les sert tous, aucun Test roulé en silence.
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -343,7 +344,7 @@ describe('#1117 L4 — la pénalité d’ÉTATS pèse sur la rangée, des DEUX c
     // E 30 : la cible de Très Facile (+60) reste SOUS le plafond de 99 (`clampTarget`) — le test
     // mesure la pénalité d'États, pas l'écrêtage.
     for (const c of porteurs) { c.tookCriticalThisFight = true; c.characteristics.endurance = 30; c.skills = []; }
-    porteurs[0].conditions = [{ id: 'sonne', value: 1 }] as Combatant['conditions'];
+    projeterLesEtats(porteurs[0], [{ id: 'sonne', value: 1 }] as Combatant['conditions']);
 
     openCombatEndCascade(g, banc.setState);
     const bande = g().pendingCascade!.participants.find((s) => s.kind === 'maladieDeFinDeCombat')!;

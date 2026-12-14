@@ -5,6 +5,7 @@
  * nuit en alertes typées, et la note que les bourses paient, en Money ; le verbe refuse en le disant ce que le lieu
  * n'offre pas. LDB 66
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -14,7 +15,7 @@ import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import { isRation } from '../engine/provisions';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items';
 import { resetRule, rule, setRule } from '../engine/policy';
 import { fixtureText } from '../i18n/fixtureText';
@@ -102,7 +103,7 @@ describe('le repos en vue', () => {
 
   it('ce qui attend un dormeur, dans l’ordre : le repos qui ne soigne pas et son motif, le ventre vide, les Expositions', () => {
     const blesse = heros('Anna', 11);
-    poserEtatAAuteur(blesse, 'hemorragique', 1, null);
+    poserLEtat(blesse, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
     const { banc, vue } = campement([blesse], { scene: { ...emptyScene('blizzard', 4, 4), weather: { id: 'blizzard' } } });
     banc.actions.fenetreChoisir('repos', 'pitance', 'rien', blesse.id);
     expect(vue().dormeurs[0].alertes).toEqual([{ genre: 'refusDeRecuperation', motif: 'instable' }, { genre: 'ventreVide' }, { genre: 'expositions', n: Number(rule('exposition-tests-nuit-extreme')) }]);

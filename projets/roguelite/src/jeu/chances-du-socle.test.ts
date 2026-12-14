@@ -1,6 +1,7 @@
+import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { addCondition, COND } from '../../../../src/engine/conditions';
+import { COND, poserLEtat } from '../../../../src/engine/conditions';
 import { poserLesReglesDuRoguelite, probabiliteDeReussite, voiesTentables } from '../noyau';
 import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { ecranDeLExpedition } from '../ui/lieux';
@@ -22,7 +23,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
   it('« Qui intimide ? » : chaque carte dit la cible et les chances du Test que le noyau joue pour ce héros', () => {
     const e = devant('rencontre', 7);
     const groupe = herosDuGroupe(e);
-    addCondition(groupe[1].c, COND.extenue, 2);
+    poserLEtat(groupe[1].c, COND.extenue, 2, catalogueDuProcessus());
     const { epreuve } = ACTIONS_A_JET.intimider;
     const html = rendre(ecranDeLExpedition(e, '', null, '', { action: 'intimider' }));
     expect(html).toContain('Qui intimide ?');

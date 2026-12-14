@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import type { Combatant, ShipPoste } from '../engine/types';
@@ -7,7 +8,7 @@ import type { TravelPlan } from './travelFlow';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { applyShipPostes } from './monde/shipPostes';
-import { addCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { etapeDuGenre } from './cargaison.testkit';
 
 let banc: Banc;
@@ -110,7 +111,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
 
   it('chef Sonné → refusé : la recharge est son Action, qu’il ne peut prendre (LDB 16 l.125)', () => {
     const [, chef] = setup();
-    addCondition(chef, 'sonne');
+    poserLEtat(chef, 'sonne', 1, catalogueDuProcessus());
     banc.getState().rechargerLArme('canon');
     expect(recharge()).toBeUndefined();
   });

@@ -1,3 +1,4 @@
+import { projeterLesEtats } from '../engine/conditions';
 import { describe, it, expect } from 'vitest';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
@@ -175,7 +176,7 @@ describe('purgeExpiredSummons', () => {
     applySummon(h.get, h.set, c, { creature: { id: squelette }, count: 2, allyOfCaster: true, despawnIfCasterDown: true }, { rng: desDuTest, rounds: null, label: 'Relever les morts' });
     const b = h.state().battle;
     expect(purgeExpiredSummons(h.get, h.set, b, 5)).toHaveLength(0); // lanceur debout, pas d'expiration de durée
-    c.conditions = [{ id: 'inconscient', value: 1 }]; // le sorcier tombe
+    projeterLesEtats(c, [{ id: 'inconscient', value: 1 }]); // le sorcier tombe
     const squelettes = b.combatants.filter((x) => x.summon);
     expect(squelettes).toHaveLength(2);
     const gone = purgeExpiredSummons(h.get, h.set, b, 5); // les 2 squelettes s'effondrent

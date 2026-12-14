@@ -9,7 +9,7 @@ import { runEnemyAI, aiTurnLog, clearAiTurnLog } from './combatFlow';
 import { spawnEnemy } from './monde/spawn';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { areGrappling } from '../engine/grapple';
-import { stacks } from '../engine/conditions';
+import { stacks, projeterLesEtats } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 
@@ -40,7 +40,7 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
 /** Empoigné = `grapplingWith` + État *Empêtré* (les DEUX posés ensemble par `GRAPPLE.init`, LDB 14 l.159). */
 function grappled(e: Combatant, hId: string): void {
   e.grapplingWith = [hId];
-  e.conditions = [{ id: 'empetre', value: 1, sourceId: hId }];
+  projeterLesEtats(e, [{ id: 'empetre', value: 1, sourceId: hId }]);
 }
 
 describe('IA — Empoignade : agir quand on est Empoigné (LDB 14 l.161)', () => {
@@ -91,7 +91,7 @@ describe('IA Empoignade — dispatch (runEnemyAI) : l’Empoigné LUTTE, le tire
     const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 5, y: 5 });
     e.kind = 'ennemi'; e.movement = 4; e.engagedWith = ['h'];
     e.grapplingWith = ['h'];
-    e.conditions = [{ id: 'empetre', value: 1, sourceId: 'h' }];
+    projeterLesEtats(e, [{ id: 'empetre', value: 1, sourceId: 'h' }]);
     const h = herosDeScenario(idsDeTest, 'sorcier');
     h.id = 'h'; h.pos = { x: 6, y: 5 }; h.engagedWith = ['e']; poserLElan(h, 0);
     h.grapplingWith = ['e']; h.wounds = blessuresDeBase(30, 30, h);

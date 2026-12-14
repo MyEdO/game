@@ -4,6 +4,7 @@
  * caractéristiques égales, Sonné ×3 l'un et l'autre. Le dé de l'IA est posé sur la cible du héros
  * (réussite), puis juste au-dessus (échec).
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { aiHandGate, attackWardGate, openAttackCascade } from './combatFlow';
@@ -40,7 +41,7 @@ function jumeauxSonnes(): { H: Combatant; E: Combatant } {
   for (const c of [H, E]) {
     c.characteristics = { ...caracs };
     c.talents = [];
-    c.conditions = [{ id: 'sonne', value: 3 }];
+    projeterLesEtats(c, [{ id: 'sonne', value: 3 }]);
   }
   return { H, E };
 }
@@ -49,7 +50,7 @@ function jumeauxSonnes(): { H: Combatant; E: Combatant } {
  *  tour, avec ou sans Frénésie), aux dés de combat `de` : l'Action à la clôture de son Test, et sa Frénésie. */
 function tourDeLIA(de: number, sonne: boolean): { actionALaCloture: boolean | undefined; frenetique: boolean } {
   const { H, E } = jumeauxSonnes();
-  if (!sonne) E.conditions = [];
+  if (!sonne) projeterLesEtats(E, []);
   E.traits = [{ id: FRENETIQUE }];
   E.pos = { x: H.pos!.x + 11, y: H.pos!.y };
   banc.setState({ battle: { ...g().battle! } });
@@ -78,7 +79,7 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
 
   it('entrée en Frénésie hors Sonné : héros et IA jettent la même cible, et le Test prend l’Action de l’un et de l’autre (LDB 21 l.31 ; LDB 13 l.106)', () => {
     const { H } = jumeauxSonnes();
-    H.conditions = [];
+    projeterLesEtats(H, []);
     H.traits = [{ id: FRENETIQUE }];
     g().entrerEnFrenesie();
     const cible = g().pendingCascade!.participants[0].target!;
@@ -97,7 +98,7 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
     (E as { activeEffects?: unknown[] }).activeEffects = beni;
     cliquerSurLeCombattant(g, E.id, { confirm: true });
     expect(g().pendingCascade, 'le héros Sonné n’a pas d’Action pour attaquer').toBeNull();
-    H.conditions = []; E.conditions = [];
+    projeterLesEtats(H, []); projeterLesEtats(E, []);
     cliquerSurLeCombattant(g, E.id, { confirm: true });
     const cible = g().pendingCascade!.participants.find((st) => st.kind === 'protection')!.target!;
     (H as { activeEffects?: unknown[] }).activeEffects = beni;

@@ -4,6 +4,7 @@
  * choix qui suit la recherche d'acheteur sans lui. Rien n'est crédité ni retiré de la cale ou du convoi sans « Conclure »
  * validé ; seul le pilote immédiat conclut d'office. MSRC 13 l.158 ; MDG 15 l.385
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { testeurDOffice } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -13,7 +14,7 @@ import {
   poserLeDeDuMarchandeur, trancherLaConclusion,
 } from './cargaison.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { setRule } from '../engine/policy';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { partyMoneyTotal } from './bourseFlow';
@@ -69,7 +70,7 @@ const marchandeur = (): Combatant => tousLesHerosDeScenario(idsDeTest)[0];
 /** Un héros inconscient : il ne peut tenter aucun Test (LDB 09 l.30), le groupe n'a pas de marchandeur. */
 function inconscient(): Combatant {
   const h = tousLesHerosDeScenario(idsDeTest)[0];
-  poserEtatAAuteur(h, 'inconscient', 1, null);
+  poserLEtat(h, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
   return h;
 }
 

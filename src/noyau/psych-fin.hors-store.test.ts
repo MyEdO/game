@@ -1,9 +1,10 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fireTriggers, effectSourcesOf } from './triggeredEffects';
 import { createHero } from '../engine/character';
-import { addCondition, hasCondition, isOutOfAction, COND, poserEtatAAuteur } from '../engine/conditions';
+import { hasCondition, isOutOfAction, COND, poserLEtat } from '../engine/conditions';
 import {
   cibleEnVue,
   clearPsychOf,
@@ -73,7 +74,7 @@ describe('Fin d’une affliction ciblée en fin de Round : la Condition `cibleEn
   it('Haine et Préjugé : un membre Inconscient reste en vue, l’instance continue (#3045)', () => {
     const { H, E } = setup();
     H.psychState = [visant('haine', E.id), visant('prejuge', E.id)];
-    poserEtatAAuteur(E, COND.inconscient, 1, null);
+    poserLEtat(E, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     finDeRound(H);
     expect(isAfflictionActive(etat(H, 'haine')!)).toBe(true);
     expect(isAfflictionActive(etat(H, 'prejuge')!)).toBe(true);
@@ -106,7 +107,7 @@ describe('Fin d’une affliction ciblée en fin de Round : la Condition `cibleEn
   it('Animosité : la Cible Brisée s’est calmée, l’instance finit (LDB 21 l.19 ; #3045)', () => {
     const { H, E } = setup();
     H.psychState = [visant('animosite', E.id)];
-    addCondition(E, COND.brise);
+    poserLEtat(E, COND.brise, 1, catalogueDuProcessus());
     finDeRound(H);
     expect(isAfflictionActive(etat(H, 'animosite')!)).toBe(false);
   });
@@ -122,7 +123,7 @@ describe('Fin d’une affliction en gagnant un État (`onGainCondition`, LDB 21 
   it('Sonné : finit Animosité et Préjugé, pas la Haine (LDB 21 l.39)', () => {
     const { H, E } = setup();
     H.psychState = [visant('haine', E.id), visant('animosite', E.id), visant('prejuge', E.id)];
-    addCondition(live(H.id), COND.sonne);
+    poserLEtat(live(H.id), COND.sonne, 1, catalogueDuProcessus());
     expect(isAfflictionActive(etat(H, 'haine')!)).toBe(true);
     expect(isAfflictionActive(etat(H, 'animosite')!)).toBe(false);
     expect(isAfflictionActive(etat(H, 'prejuge')!)).toBe(false);
@@ -131,14 +132,14 @@ describe('Fin d’une affliction en gagnant un État (`onGainCondition`, LDB 21 
   it('Inconscient : finit la Haine (LDB 21 l.39)', () => {
     const { H, E } = setup();
     H.psychState = [visant('haine', E.id)];
-    poserEtatAAuteur(live(H.id), COND.inconscient, 1, null);
+    poserLEtat(live(H.id), COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     expect(isAfflictionActive(etat(H, 'haine')!)).toBe(false);
   });
 
   it.each([COND.sonne, COND.inconscient])('Frénésie : %s la finit, et le porteur gagne Exténué (LDB 21 l.35)', (gagne) => {
     const { H } = setup();
     H.psychState = [{ type: 'frenesie' }];
-    poserEtatAAuteur(live(H.id), gagne, 1, null);
+    poserLEtat(live(H.id), gagne, 1, catalogueDuProcessus(), { auteur: null });
     expect(etat(H, 'frenesie')).toBeUndefined();
     expect(hasCondition(live(H.id), COND.extenue)).toBe(true);
   });
@@ -157,7 +158,7 @@ describe('cibleEnVue — verdict pur d’une instance parmi les combattants en v
   it('un membre Inconscient est présent sans être hostile ; un mort n’est plus présent', () => {
     const { H, E } = setup();
     const haine = visant('haine', E.id);
-    poserEtatAAuteur(E, COND.inconscient, 1, null);
+    poserLEtat(E, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     expect(cibleEnVue(H, haine, [sourceCombattant(E)])).toEqual({ present: true, hostile: false });
     E.dead = true;
     expect(cibleEnVue(H, haine, [sourceCombattant(E)])).toEqual({ present: false, hostile: false });
@@ -267,7 +268,7 @@ describe('Fin en fin de Round : la Ligne de Vue de la scène, murs compris (LDB 
 describe('Frénésie entrée déjà Sonné : finie au début du Tour (LDB 21 l.35)', () => {
   it('l’État déjà tenu ne se « gagne » pas ; le début du Tour finit la Frénésie, et le porteur gagne Exténué', () => {
     const { H } = setup();
-    addCondition(live(H.id), COND.sonne);
+    poserLEtat(live(H.id), COND.sonne, 1, catalogueDuProcessus());
     live(H.id).psychState = [{ type: 'frenesie' }];
     fireTriggers(banc.getState, live(H.id), 'onTurnStart', { rng: battleRng(), set: banc.setState });
     expect(etat(H, 'frenesie')).toBeUndefined();

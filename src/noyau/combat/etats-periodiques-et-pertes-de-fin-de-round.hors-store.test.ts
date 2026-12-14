@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { poserEtatAAuteur } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/conditions';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../../engine/types';
 import { fireConditionEffects } from '../triggeredEffects';
@@ -27,7 +27,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 function porteur(cat: Catalogue, ...etats: string[]): Combatant {
   banc.recomposer(cat);
   const c = combattantDeTest({ id: 'porteur', kind: 'heros', wounds: blessuresDeBase(30) });
-  for (const id of etats) poserEtatAAuteur(c, id, 1, null, {}, undefined, cat);
+  for (const id of etats) poserLEtat(c, id, 1, cat, { auteur: null });
   return c;
 }
 

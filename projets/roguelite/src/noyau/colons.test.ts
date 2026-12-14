@@ -1,4 +1,5 @@
 /** Les postes du comptoir et la relève après une perte. MyEdO/game#6497, #6507. */
+import { projeterLesEtats } from '../../../../src/engine/conditions';
 import { describe, expect, it } from 'vitest';
 import { jouerLeJeu, jouerLeResultat } from '../../../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../../../src/hote/partie';
@@ -20,7 +21,7 @@ function auComptoir(etat: 'complet' | 'vacant' | 'mort' | 'sans-relais' | 'derou
     const { when: _when, refus: _refus, ...relais } = lu.data;
     lieu.services!.push(relais);
   }
-  if (etat === 'inconscients') for (const h of groupe) h.conditions = [{ id: 'inconscient', value: 1 }];
+  if (etat === 'inconscients') for (const h of groupe) projeterLesEtats(h, [{ id: 'inconscient', value: 1 }]);
   if (etat === 'deroute') for (const h of groupe) h.dead = true;
   if (etat === 'mort') groupe[1].dead = true;
   if (etat === 'vacant' || etat === 'sans-relais') groupe.splice(1, 1);

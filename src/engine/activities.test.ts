@@ -10,6 +10,7 @@
  *    Accessible (+20) de la Compétence de carrière ; Bronze 2d10 sc × Standing, Argent 1d10 pa
  *    × Standing, Or 1 CO × Standing ; échec → moitié ; Échec Stupéfiant (−6) → rien.
  */
+import { projeterLesEtats } from './conditions';
 import { describe, it, expect } from 'vitest';
 import type { RNG } from './dice';
 import { toBrass, priceToMoney } from './money';
@@ -293,7 +294,7 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
   it('defaultTravelRole : un héros qui ne peut tenter aucun poste n’en reçoit aucun d’office', () => {
     const ko = mk('K');
     ko.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
-    ko.conditions.push({ id: 'inconscient', value: 1 });
+    projeterLesEtats(ko, [...ko.conditions, { id: 'inconscient', value: 1 }]);
     expect(defaultTravelRole(ko, cat)).toBeNull();
     expect(stageAssignmentFromRoles([ko], cat)).toEqual({});
   });

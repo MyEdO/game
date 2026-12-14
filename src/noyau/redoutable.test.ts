@@ -1,7 +1,8 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { fireTriggers } from './triggeredEffects';
-import { addCondition, COND, poserEtatAAuteur } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -44,21 +45,21 @@ describe('Trait Redoutable (ZI) — Avantage minimum = Indice au début du tour'
 
   it('Empêtré → ne gagne PAS d’Avantage (garde, ZI 14 l.1045)', () => {
     const c = mk({ traits: [{ id: 'redoutable', value: 2 }] as never, advantage: elanFixe(0)});
-    addCondition(c, COND.empetre);
+    poserLEtat(c, COND.empetre, 1, catalogueDuProcessus());
     fire(c);
     expect(c.advantage).toBe(0);
   });
 
   it('Inconscient → ne gagne PAS d’Avantage (garde, ZI 14 l.1045)', () => {
     const c = mk({ traits: [{ id: 'redoutable', value: 2 }] as never, advantage: elanFixe(0)});
-    poserEtatAAuteur(c, COND.inconscient, 1, null);
+    poserLEtat(c, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     fire(c);
     expect(c.advantage).toBe(0);
   });
 
   it('Surpris → ne gagne PAS d’Avantage', () => {
     const c = mk({ traits: [{ id: 'redoutable', value: 2 }] as never, advantage: elanFixe(0)});
-    addCondition(c, COND.surpris);
+    poserLEtat(c, COND.surpris, 1, catalogueDuProcessus());
     fire(c);
     expect(c.advantage).toBe(0);
   });

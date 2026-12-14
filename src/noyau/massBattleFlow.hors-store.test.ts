@@ -24,7 +24,7 @@ import { batailleEnVue } from './batailleEnVue';
 import type { CharKey, Combatant } from '../engine/types';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { poserEtatAAuteur, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
@@ -457,7 +457,7 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
 
 describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : refus NOMMÉ, jamais un remplaçant', () => {
   /** Met un héros hors d'action par la couture des États (LDB 16 l.113). */
-  const ko = (h: Combatant): Combatant => { const c = structuredClone(h); poserEtatAAuteur(c, 'inconscient', 1, null, {}, undefined, banc.getState().catalogue); return c; };
+  const ko = (h: Combatant): Combatant => { const c = structuredClone(h); poserLEtat(c, 'inconscient', 1, banc.getState().catalogue, { auteur: null }); return c; };
 
   it('Planification (soutenable) : le meneur sans Savoir (Guerre) est refusé, budget intact', () => {
     start(); // soldat + chasseur, aucun n'a d'Augmentation en Savoir (Guerre)

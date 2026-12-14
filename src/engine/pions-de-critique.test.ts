@@ -6,7 +6,7 @@ import { applyOps } from './ops';
 import { catalogueDesCritiquesHauts } from './catalogueDesCritiquesHauts.testkit';
 import { carryOverState, entreeEnRencontre } from './persistence';
 import { ouvrirLeCritique, cloreLeCritique, porteUnPionDuCritique } from './suiviDesCritiques';
-import { tickDurations, pionsRetirables, releaseConditionLocks, removeCondition, stacks, echoirPionsLies, aUnVerrouLevePar } from './conditions';
+import { tickDurations, pionsRetirables, releaseConditionLocks, stacks, echoirPionsLies, aUnVerrouLevePar, retirerLEtat } from './conditions';
 
 const cat = catalogueDesCritiquesHauts('5e');
 
@@ -16,9 +16,9 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
     const c = combattantDeTest();
     const h = { op: 'condition', id: { id: 'hemorragique' }, value: 1 } as const;
     applyOps(c, [h, h, { op: 'handGate', dernierSaignement: true }, h], { ...ctx(), location: 'brasG' });
-    removeCondition(c, 'hemorragique', 1, [], cat);
+    retirerLEtat(c, 'hemorragique', 1, cat);
     expect(c.handGates).toEqual(['secondaire']);
-    removeCondition(c, 'hemorragique', 1, [], cat);
+    retirerLEtat(c, 'hemorragique', 1, cat);
     expect(c.handGates).toBeUndefined();
     expect(stacks(c, 'hemorragique', cat)).toBe(1);
   });
@@ -28,13 +28,13 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
     applyOps(c, [v, { ...v, pionDistinct: true, unlockBy: 'medicalAid', deverrouillerSeulement: true },
       { op: 'condition', id: { id: 'hemorragique' }, value: 2 },
       { ...v, pionDistinct: true, lockedUntil: { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 } }], ctx());
-    removeCondition(c, 'aveugle', 3, [], cat);
+    retirerLEtat(c, 'aveugle', 3, cat);
     expect(stacks(c, 'aveugle', cat)).toBe(2);
     expect(aUnVerrouLevePar(c, 'medicalAid')).toBe(true);
     releaseConditionLocks(c, 'medicalAid', cat);
     expect(stacks(c, 'aveugle', cat)).toBe(2);
     expect(pionsRetirables(c, 'aveugle', false, cat)).toBe(1);
-    removeCondition(c, 'hemorragique', 2, [], cat);
+    retirerLEtat(c, 'hemorragique', 2, cat);
     expect(pionsRetirables(c, 'aveugle', false, cat)).toBe(2);
   });
   it('réserve la chirurgie au pion du critique désigné', () => {
@@ -63,7 +63,7 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
     for (const critiqueId of ['a', 'b']) applyOps(c, [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }], { ...ctx(), critiqueId });
     expect(stacks(c, 'a-terre', cat)).toBe(1);
     for (const id of ['a', 'b']) expect(porteUnPionDuCritique(c, id)).toBe(true);
-    removeCondition(c, 'a-terre', 1, [], cat);
+    retirerLEtat(c, 'a-terre', 1, cat);
     for (const id of ['a', 'b']) expect(porteUnPionDuCritique(c, id)).toBe(false);
   });
   it('décompte chaque Sonné du critique en Rounds sans expirer le pion antérieur (CRB 038 l.155)', () => {
@@ -109,13 +109,13 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
     applyOps(retour, [libre], ctx());
     const reprise = entreeEnRencontre(retour, [], cat);
     expect(stacks(reprise, id, cat)).toBe(1);
-    removeCondition(reprise, id, 1, [], cat);
+    retirerLEtat(reprise, id, 1, cat);
     expect(reprise.criticalWounds).toBe(1);
     releaseConditionLocks(reprise, 'medicalAid', cat);
     if (id === 'aveugle') {
       expect(reprise.criticalWounds).toBe(1);
       expect(pionsRetirables(reprise, id, false, cat)).toBe(1);
-      removeCondition(reprise, id, 1, [], cat);
+      retirerLEtat(reprise, id, 1, cat);
     }
     expect(stacks(reprise, id, cat)).toBe(0);
     expect(reprise.criticalWounds).toBe(0);
@@ -128,7 +128,7 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
     expect(pionsRetirables(c, 'extenue', false, cat)).toBe(1);
     echoirPionsLies(c, 1440, [], cat);
     expect(stacks(c, 'extenue', cat)).toBe(2);
-    removeCondition(c, 'extenue', 2, [], cat);
+    retirerLEtat(c, 'extenue', 2, cat);
     expect(stacks(c, 'extenue', cat)).toBe(1);
     echoirPionsLies(c, 2880, [], cat);
     expect(stacks(c, 'extenue', cat)).toBe(0);

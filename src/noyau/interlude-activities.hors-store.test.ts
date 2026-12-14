@@ -22,7 +22,7 @@ import { activityById } from '../engine/activities';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { modificateurDeDifficulte } from '../engine/types';
 import { setDesFixes } from '../engine/fixedDie';
-import { stacks } from '../engine/conditions';
+import { stacks, projeterLesEtats } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
 import { pratiquer } from './interlude.testkit';
@@ -298,7 +298,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     const sansEtat = banc.getState().pendingActivity!.skillValue;
     banc.setState({ pendingActivity: null });
-    hero().conditions = [{ id: 'sonne', value: 3 }];
+    projeterLesEtats(hero(), [{ id: 'sonne', value: 3 }]);
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     expect(banc.getState().pendingActivity!.skillValue, 'Sonné ×3 : −30').toBe(sansEtat - 30);
   });
@@ -313,7 +313,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const pa = banc.getState().pendingActivity!;
     expect(pa.difficulty, 'Complexe, un cran plus dur hors Classe Lettres (`classGate` de l’Activité)').toBe('difficile');
     banc.setState({ pendingActivity: null });
-    hero().conditions = [{ id: 'sonne', value: 3 }];
+    projeterLesEtats(hero(), [{ id: 'sonne', value: 3 }]);
     pratiquer(banc.getState, h.id, 'recherche-de-savoir');
     expect(banc.getState().pendingActivity!.skillValue, 'Sonné ×3 : −30').toBe(pa.skillValue - 30);
   });

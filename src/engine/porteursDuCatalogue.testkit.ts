@@ -4,6 +4,7 @@
  * l'instance d'une entrée de catalogue (Trait, État, État psychologique, symptôme, talent) que déclare
  * `livreDesPorteurs`.
  */
+import { projeterLesEtats } from './conditions';
 import type { OpPassive } from './ops';
 import type { Combatant } from './types';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -32,7 +33,7 @@ export const PORTEURS_DU_CATALOGUE: readonly Porteur[] = [
   ['séquelle', 'traumas', (c, passive) => { c.traumas = [{ label: 'Séquelle de test', location: 'corps', ops: passive } as never]; }],
   ['effet actif', 'activeEffects', (c, passive) => { c.activeEffects = [{ label: 'Effet de test', bonus: 0, duration: { scale: 'permanent' }, passive }]; }],
   ['Trait appliqué', 'liveTraits', (c) => { c.liveTraits = [{ id: ID_DE_PORTEUR } as never]; }],
-  ['État', 'conditions', (c) => { c.conditions = [{ id: ID_DE_PORTEUR, value: 1 } as never]; }],
+  ['État', 'conditions', (c) => { projeterLesEtats(c, [{ id: ID_DE_PORTEUR, value: 1 } as never]); }],
   ['État psychologique', 'psychState', (c) => { c.psychState = [{ type: ID_DE_PORTEUR, active: true } as never]; }],
   ['symptôme', 'diseases', (c) => { c.diseases = [{ id: 'maladie-de-test', phase: 'active', symptoms: [{ symptomId: ID_DE_PORTEUR }] } as never]; }],
   ['talent', 'talents', (c) => { c.talents = [{ talentId: ID_DE_PORTEUR, times: 1 }]; }],

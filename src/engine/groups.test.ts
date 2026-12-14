@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, poserLeLecteurDeFaction, racesDe, selonLOrdreDesGroupes } from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
-import { removeCondition, poserEtatAAuteur } from './conditions';
+import { poserLEtat, retirerLEtat } from './conditions';
 import { combattantDeTest, profilDeTest } from './combattantDeTest.testkit';
 import { schema as groupsSchema } from '../data/schemas/defs/groups';
 import { ciblePsy } from './psych/ciblage';
@@ -329,9 +329,9 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ;
 
   it('un État porté accorde ses Groupes ; retiré, plus rien', () => {
     const c = combattantDeTest();
-    poserEtatAAuteur(c, 'etat-a-groupe', 1, null, undefined, undefined, cat);
+    poserLEtat(c, 'etat-a-groupe', 1, cat);
     expect(groupesDe(c, cat)).toEqual(['groupe-de-l-etat']);
-    removeCondition(c, 'etat-a-groupe', 99, [], cat);
+    retirerLEtat(c, 'etat-a-groupe', 99, cat);
     expect(groupesDe(c, cat)).toEqual([]);
   });
 
@@ -343,7 +343,7 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ;
     sousLeCatalogue(cat, () => {
       expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).toEqual([]);
       expect(targetedTrigger(vise, [sourceCombattant(source)])).toBeNull();
-      poserEtatAAuteur(source, 'etat-a-groupe', 1, null, undefined, undefined, cat);
+      poserLEtat(source, 'etat-a-groupe', 1, cat);
       const lieu = { genre: 'etiquette', id: 'scene', label: 'Scène', groups: [groupeDeLEtat] } as const;
       expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).toEqual(targetCausedSourcesFor(effraye, lieu));
       expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).not.toEqual([]);

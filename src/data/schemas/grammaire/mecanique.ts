@@ -189,7 +189,7 @@ export const fenetreDeDeterminationSchema = z.union([
  *  que la branche `carried` d'`applyOps` transporte réellement (`id`/`value`/`resolveWindow`, et la
  *  durée en Rounds de l'op, que l'effet porteur prend) : la durée d'HORLOGE, que la réconciliation ne sait
  *  pas dire au journal, la récurrence (l'effet porteur la tient), les VERROUS
- *  (la source EST le verrou), et les champs de LUTTE, figés par `addCondition` à la pose — que la
+ *  (la source EST le verrou), et les champs de LUTTE, figés par `poserLEtat` à la pose — que la
  *  réconciliation appelle NU. */
 export const CHAMPS_EXCLUS_DE_CARRIED = [
   'durationMinutes', 'durationHours', 'finDeRencontre', 'perRound', 'lockedUntil', 'unlockBy',

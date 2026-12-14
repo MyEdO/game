@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { aiApproachPlan, runEnemyAI } from './combatFlow';
@@ -7,7 +8,7 @@ import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { t } from '../i18n';
-import { addCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { budgetsDAllure } from './refusDuTour';
 import type { BattleState } from './etat';
@@ -52,7 +53,7 @@ function planFor(heroX: number, over: Partial<Combatant> = {}) {
 describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () => {
   it('À Terre ne fait que ramper (LDB 16 l.35, `gating.movement: crawl`) : ni Charge ni Course, le plan de Marche reste', () => {
     const enemy = C('ennemi', 'e', 2);
-    addCondition(enemy, 'a-terre');
+    poserLEtat(enemy, 'a-terre', 1, catalogueDuProcessus());
     const hero = C('heros', 'h', 25);
     const input: EnemyTurnInput = { enemy, heroes: [hero], scene: scene(), env: { blocked: new Set(['25,10']) }, movement: 2, manoeuvresSurSoiOffertes: [], spells: [] };
     const action = chooseEnemyAction(input);

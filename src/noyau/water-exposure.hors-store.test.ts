@@ -1,3 +1,4 @@
+import { projeterLesEtats } from '../engine/conditions';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -130,7 +131,7 @@ describe('exposition hydrique', () => {
 
   it('cumule les blessures et les pions en immersion sous A/B/A', () => {
     const [blesse, sain] = groupe();
-    blesse.conditions.push({ id: 'hemorragique', value: 2 });
+    projeterLesEtats(blesse, [...blesse.conditions, { id: 'hemorragique', value: 2 }]);
     expect([isWounded(blesse), isWounded(sain)]).toEqual([true, false]);
     for (const { cat, version, source, penalites } of allerRetour) {
       expect(autoExposureMods(blesse, 'immersion', cat)).toEqual([

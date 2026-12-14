@@ -2,6 +2,7 @@
  * Les gratuites d'un tour survivent à une étape de Blessure critique (#1595 7d, #1858) : LDB 63 l.30 ;
  * LDB 16 l.139 ; LDB 85 l.41-43.
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -38,7 +39,7 @@ function monte() {
   H.wounds = blessuresDeBase(60, 60, H);
   H.items = [harnois()];
   H.armour = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
-  H.conditions = [{ id: 'surpris', value: 1 }];
+  projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
   E.pos = { x: 11, y: 10 }; E.size = 'enorme';
   E.characteristics['capacite-de-combat'] = 85; E.characteristics.force = 45;
   E.traits = [{ id: 'morsure', value: 14 }] as Combatant['traits'];

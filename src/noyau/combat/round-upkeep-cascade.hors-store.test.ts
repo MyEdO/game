@@ -9,7 +9,7 @@ import type { BattleState } from '../etat';
 import { LIVRE_DE_SCENE } from '../monde/sceneCatalogue.testkit';
 import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
-import { addCondition, stacks, hasCondition, endOfRound, COND, poserEtatAAuteur } from '../../engine/conditions';
+import { stacks, hasCondition, endOfRound, COND, poserLEtat } from '../../engine/conditions';
 import { fireConditionEffects } from '../triggeredEffects';
 import { testScene } from '../../scenes/test-fixture';
 import { setCadence } from '../../engine/cadence';
@@ -98,7 +98,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     seedBattleRng(2); // seed donnant une réussite du Calme (le −10 du Brisé lui-même s'applique, LDB 16 l.52)
     const { H } = setup();
     H.characteristics['force-mentale'] = 95; // Calme élevé → Test réussi malgré le −10 de l'État Brisé
-    addCondition(H, COND.brise, 2, undefined, undefined, undefined, undefined, undefined, undefined, undefined, banc.getState().catalogue);
+    poserLEtat(H, COND.brise, 2, banc.getState().catalogue);
 
     openRoundEndCascade(banc.getState, banc.setState);
     const c = banc.getState().pendingCascade!;
@@ -133,8 +133,8 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
   it('Empoisonné : héros → étape poisonResist (influençable, non lancée) ; ennemi JAMAIS une étape (silence)', () => {
     seedBattleRng(3);
     const { H, E } = setup();
-    poserEtatAAuteur(H, COND.empoisonne, 2, null, {}, undefined, banc.getState().catalogue);
-    poserEtatAAuteur(E, COND.empoisonne, 2, null, {}, undefined, banc.getState().catalogue);
+    poserLEtat(H, COND.empoisonne, 2, banc.getState().catalogue, { auteur: null });
+    poserLEtat(E, COND.empoisonne, 2, banc.getState().catalogue, { auteur: null });
 
     openRoundEndCascade(banc.getState, banc.setState);
     const c = banc.getState().pendingCascade!;
@@ -155,7 +155,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     seedBattleRng(5); // graine où le Test (cible 85) réussit (roll 9)
     const { H } = setup();
     H.characteristics.endurance = 90; // Endurance élevée → Test de Résistance réussi
-    poserEtatAAuteur(H, COND.empoisonne, 1, null, {}, undefined, banc.getState().catalogue);
+    poserLEtat(H, COND.empoisonne, 1, banc.getState().catalogue, { auteur: null });
 
     openRoundEndCascade(banc.getState, banc.setState);
     const c = banc.getState().pendingCascade!;
@@ -173,7 +173,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     seedBattleRng(5);
     const { H } = setup();
     H.characteristics.endurance = 90; // Résistance haute → réussite
-    addCondition(H, COND.sonne, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, banc.getState().catalogue);
+    poserLEtat(H, COND.sonne, 1, banc.getState().catalogue);
 
     openRoundEndCascade(banc.getState, banc.setState);
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
@@ -188,8 +188,8 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
   it('Sonné : caveat RAW « 1 Exténué si pas déjà » — déjà Exténué → la Résistance vide le Sonné SANS empiler d’Exténué (LDB 16 l.129)', () => {
     const { H } = setup();
     H.characteristics.endurance = 90;
-    addCondition(H, COND.sonne, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, banc.getState().catalogue);
-    addCondition(H, COND.extenue, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, banc.getState().catalogue); // DÉJÀ Exténué
+    poserLEtat(H, COND.sonne, 1, banc.getState().catalogue);
+    poserLEtat(H, COND.extenue, 1, banc.getState().catalogue); // DÉJÀ Exténué
     // Résolution INLINE (hors cascade) avec un jet réussi forcé → on isole le caveat sur l’Exténué.
     fireConditionEffects(banc.getState, H, 'onRoundEnd', { rng: deFixe(1) as never });
     expect(hasCondition(H, COND.sonne, banc.getState().catalogue)).toBe(false);
@@ -198,7 +198,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
 
   it('Empoisonné data-driven : fireConditionEffects applique les DÉGÂTS puis résout le Test de Résistance INLINE (hors-combat, RAW l.66-72)', () => {
     const { H } = setup();
-    poserEtatAAuteur(H, COND.empoisonne, 2, null, {}, undefined, banc.getState().catalogue);
+    poserLEtat(H, COND.empoisonne, 2, banc.getState().catalogue, { auteur: null });
     const hpBefore = H.wounds.current;
     endOfRound(H, makeRNG(1), idsDeTest, undefined, banc.getState().catalogue);                             // endOfRound ne touche pas le poison (ni dégâts ni Test)
     expect(H.wounds.current).toBe(hpBefore);              // endOfRound seul : rien
@@ -213,7 +213,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
   it('cadence AUTO : un héros empoisonné N’ouvre PAS d’étape de cascade (auto-résolu comme un monstre — `surfaceOf` exige la cadence manuelle)', () => {
     setCadence('auto');
     const { H } = setup();
-    poserEtatAAuteur(H, COND.empoisonne, 1, null, {}, undefined, banc.getState().catalogue);
+    poserLEtat(H, COND.empoisonne, 1, banc.getState().catalogue, { auteur: null });
     openRoundEndCascade(banc.getState, banc.setState);
     const c = banc.getState().pendingCascade;
     // En rapide/auto le héros est joué/auto-résolu → son Test ne passe PAS par la cascade (résolu inline).

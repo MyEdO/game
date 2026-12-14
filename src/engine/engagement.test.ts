@@ -1,3 +1,4 @@
+import { projeterLesEtats } from './conditions';
 import { describe, it, expect } from 'vitest';
 import { Combatant } from './types';
 import { engagesDe, isEngaged, isEngagedWith, engage, disengageFrom, decayEngagement, chargeAdvantage, cibleDeMeleeOuverte } from './engagement';
@@ -46,7 +47,7 @@ describe('Engagé — pose / levée (LDB 13 l.169-171)', () => {
     const c = mk('c');
     engage(a, b);
     engage(a, c);
-    c.conditions = [{ id: 'inconscient', value: 1 }];
+    projeterLesEtats(c, [{ id: 'inconscient', value: 1 }]);
     expect(engagesDe(a, [a, b, c], cat).map((x) => x.id)).toEqual(['b']);
     expect([isEngagedWith(a, b, cat), isEngagedWith(a, c, cat)]).toEqual([true, false]);
     b.dead = true;

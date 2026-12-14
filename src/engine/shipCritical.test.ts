@@ -11,7 +11,7 @@ import { exposition as expositionNavale } from '../data/schemas/defs/ship-critic
 import { exposition as expositionFluviale } from '../data/schemas/defs/river-criticals';
 import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
 import { applyOps } from './ops';
-import { sourceDeLEtat, stacks } from './conditions';
+import { sourceDeLEtat, stacks, projeterLesEtats } from './conditions';
 import { inanimateCombatant } from './inanimate';
 import { makeRNG } from './dice';
 import { deMax, desDuTest } from './dice.testkit';
@@ -142,11 +142,11 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
   it('transmet les États du navire en préservant les autres États propres à chaque coque', () => {
     const trajet = ship();
     const combat = ship();
-    trajet.conditions = [{ id: 'voie-d-eau', value: 2 }, { id: 'a-terre', value: 1 }];
-    combat.conditions = [{ id: 'en-flammes-navire', value: 1 }, { id: 'extenue', value: 1 }];
+    projeterLesEtats(trajet, [{ id: 'voie-d-eau', value: 2 }, { id: 'a-terre', value: 1 }]);
+    projeterLesEtats(combat, [{ id: 'en-flammes-navire', value: 1 }, { id: 'extenue', value: 1 }]);
     synchroniserLesEtatsNavals(combat, trajet);
     expect(combat.conditions).toEqual([{ id: 'extenue', value: 1 }, { id: 'voie-d-eau', value: 2 }]);
-    combat.conditions[1].value = 3;
+    expect(combat.conditions[1]).not.toBe(trajet.conditions[0]);
     expect(trajet.conditions).toEqual([{ id: 'voie-d-eau', value: 2 }, { id: 'a-terre', value: 1 }]);
   });
 

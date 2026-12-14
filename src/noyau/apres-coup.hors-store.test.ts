@@ -9,6 +9,7 @@
  * état final. Les dés de suspension sont posés pour que le cas rejoigne l'état du témoin (sauvegarde et
  * sauvegarde Solide ratées, Critique subi).
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -354,7 +355,7 @@ describe('Piétinement suspendu par une sauvegarde : la suite joue à la reprise
     seedBattleRng(2);
     const h = mk('h', 'heros', { x: 0, y: 0 }, [arme('sw', 'Épée')]);
     h.traits = [{ id: 'demoniaque', value: 9 }] as never;
-    h.conditions = [{ id: 'surpris', value: 1 }] as never;
+    projeterLesEtats(h, [{ id: 'surpris', value: 1 }] as never);
     const e = mk('e', 'ennemi', { x: 1, y: 0 }, [arme('gr', 'Griffe')]);
     e.size = 'enorme'; poserLElan(e, 2); e.characteristics['capacite-de-combat'] = 85;
     // `acted: false` : le coup marque l'Action (`true`), la restitution `prevActed` la rend — la transition s'observe.

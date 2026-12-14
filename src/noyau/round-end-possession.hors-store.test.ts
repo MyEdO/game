@@ -27,7 +27,7 @@ import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
 import { seedBattleRng } from './battleRng';
-import { addCondition, stacks, hasCondition, COND, poserEtatAAuteur } from '../engine/conditions';
+import { stacks, hasCondition, COND, poserLEtat } from '../engine/conditions';
 import { testValue } from '../engine/skills';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { surfaceOf, rollSansPilote } from './rollSeam';
@@ -86,7 +86,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     seedBattleRng(5); // graine où la Résistance RÉUSSIT : un jet inline aurait déjà retiré le poison ici
     const H = setupCoop();
     H.characteristics.endurance = 90;
-    poserEtatAAuteur(H, COND.empoisonne, 1, null, {}, undefined, g().catalogue);
+    poserLEtat(H, COND.empoisonne, 1, g().catalogue, { auteur: null });
 
     franchitLeRound();
 
@@ -139,7 +139,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     const H = setupCoop();
     H.characteristics.endurance = 10;
     H.wounds.current = 0;
-    poserEtatAAuteur(H, COND.hemorragique, 1, null, {}, undefined, g().catalogue);
+    poserLEtat(H, COND.hemorragique, 1, g().catalogue, { auteur: null });
 
     const b = g().battle!;
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id) }, pendingRoundStart: null });
@@ -160,7 +160,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     const H = setupCoop();
     H.characteristics.endurance = 1; // BE 0 : dès le 1er Round à 0
     H.wounds.current = 0;
-    poserEtatAAuteur(H, COND.hemorragique, 1, null, {}, undefined, g().catalogue);
+    poserLEtat(H, COND.hemorragique, 1, g().catalogue, { auteur: null });
 
     franchitLeRound();
 
@@ -202,7 +202,7 @@ describe('#1262 lot 2 — les deux prédicats du circuit sont COUPLÉS (le déca
     seedBattleRng(5);
     const H = setupCoop();
     H.characteristics.endurance = 90;
-    poserEtatAAuteur(H, COND.empoisonne, 1, null, {}, undefined, g().catalogue);
+    poserLEtat(H, COND.empoisonne, 1, g().catalogue, { auteur: null });
 
     runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: () => {} } as never);
     const h = g().battle!.combatants.find((c) => c.id === H.id)!;
@@ -236,7 +236,7 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
   function porteurCharge(): Combatant {
     const H = setupCoop();
     H.characteristics.endurance = 45;
-    addCondition(H, COND.sonne, 2, undefined, undefined, undefined, undefined, undefined, undefined, undefined, g().catalogue);
+    poserLEtat(H, COND.sonne, 2, g().catalogue);
     H.auraMods = [{ op: { op: 'testMod', amount: -20 } }];
     return H;
   }
@@ -248,7 +248,7 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const H = porteurCharge();
     H.wounds.current = 0;
-    poserEtatAAuteur(H, COND.hemorragique, 1, null, {}, undefined, g().catalogue);
+    poserLEtat(H, COND.hemorragique, 1, g().catalogue, { auteur: null });
 
     expect(ouvrirLeTestDePerteDeSang(g, banc.setState, H)).toBe(true);
     const step = etapes().find((s) => s.kind === 'hemorragieInconscient')!;

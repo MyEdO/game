@@ -4,6 +4,7 @@
  * État (`degatsDeLEtatIgnores`). Immunité (Magie flamboyante) : Domaine du Feu, `immuneToSpellDomain`, lu
  * aussi par les zones persistantes (`zoneSansEffetSur`). ZI 08 l.28 ; VDM 10 l.153 ; VDM 13 l.24.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
@@ -17,7 +18,7 @@ import type { Pt } from './monde/path';
 import { avanceEtapeCascade, draineEtLit } from './cascade.testkit';
 import { ev } from './combatLog';
 import { createHero } from '../engine/character';
-import { hasCondition, COND, poserEtatAAuteur } from '../engine/conditions';
+import { hasCondition, COND, poserLEtat } from '../engine/conditions';
 import { catalogueDuBanc } from './banc.testkit';
 import { LIVRE_DU_SOUFFLE, SOUFFLE_DE_FIXTURE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFLE } from './betesDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -137,7 +138,7 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { E } = setup();
     E.traits = immunites('feu');
-    poserEtatAAuteur(E, 'en-flammes', 2, null);
+    poserLEtat(E, 'en-flammes', 2, catalogueDuProcessus(), { auteur: null });
     const avant = E.wounds.current;
     finDeRound();
     expect(vivant(E.id).wounds.current).toBe(avant);
@@ -147,7 +148,7 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { E } = setup();
     E.traits = immunites('poison');
-    poserEtatAAuteur(E, 'en-flammes', 2, null);
+    poserLEtat(E, 'en-flammes', 2, catalogueDuProcessus(), { auteur: null });
     const avant = E.wounds.current;
     finDeRound();
     expect(vivant(E.id).wounds.current).toBeLessThan(avant);

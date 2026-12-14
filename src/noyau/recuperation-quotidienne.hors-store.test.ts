@@ -1,4 +1,5 @@
 /** CRB 038 l.13, #6164 c.7655114408. La borne, le porteur et le reliquat de temps. */
+import { projeterLesEtats } from '../engine/conditions';
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -37,7 +38,7 @@ describe('Résistance en fin de journée', () => {
   it.each([[true, false, 5], [true, true, 8], [false, false, 0], [false, true, 3]] as const)(
     'succès %s, repos %s donne %i PB sans effacer les États de sommeil', (success, journeeDeRepos, gain) => {
       const h = blesse();
-      h.conditions = [{ id: 'extenue', value: 1 }, { id: 'a-terre', value: 1 }];
+      projeterLesEtats(h, [{ id: 'extenue', value: 1 }, { id: 'a-terre', value: 1 }]);
       applyRecoveryDay(h, { success, sl: success ? 2 : -1 }, [], cat, { blessuresARecuperer: 10, journeeDeRepos });
       expect(h.wounds.current).toBe(1 + gain);
       expect(h.conditions.map((c) => c.id)).toEqual(['extenue', 'a-terre']);
@@ -46,7 +47,7 @@ describe('Résistance en fin de journée', () => {
 
   it('un saignement CRB cède au seul PB regagné, le régime AA exige un autre soin', () => {
     const h = blesse();
-    h.conditions = [{ id: 'hemorragique', value: 2 }];
+    projeterLesEtats(h, [{ id: 'hemorragique', value: 2 }]);
     expect(needsRecoveryRoll(h, cat)).toBe(true);
     expect(needsRecoveryRoll(h, aa)).toBe(false);
     applyRecoveryDay(h, { success: true, sl: 2 }, [], cat, { blessuresARecuperer: 1, journeeDeRepos: false });

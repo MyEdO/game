@@ -5,6 +5,7 @@
  * siège joue son jet) ; héros contre la SALLE → mono à jet adverse FIGÉ dans `meta.opposed.aT` (#579),
  * dont la ré-opposition sous influence (Chance « +1 DR ») est vérifiée contre `resolveOpposed`.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, plafondDElan, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -21,7 +22,7 @@ import { HABITUE, tavernPartieEnCours, tavernParams } from './tavernFlow';
 import { TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { setRule, resetRule } from '../engine/policy';
-import { COND, hasCondition, poserEtatAAuteur } from '../engine/conditions';
+import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { findTavernGameById } from '../engine/tavernGame';
 import { bonus } from '../engine/characteristics';
 import { skillBaseValue } from '../engine/skills';
@@ -180,8 +181,8 @@ describe('jouerALaTaverne', () => {
   });
   function departageParLaNue(): void {
     const [a, b] = twoHeroes();
-    poserEtatAAuteur(a, COND.empoisonne, 1, null);
-    poserEtatAAuteur(b, COND.empoisonne, 1, null);
+    poserLEtat(a, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null });
+    poserLEtat(b, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null });
     banc.setState({ party: [a, b] });
     const cat = get().catalogue;
     const game = findTavernGameById('dominos', cat)!;

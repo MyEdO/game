@@ -12,7 +12,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { bus, EVT } from './bus';
 import { draineCascade, type ChoisitCle } from './cascade.testkit';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
@@ -47,7 +47,7 @@ function monte() {
     H.wounds = blessuresDeBase(60, 1, H);
     H.items = [harnois()];
     H.armour = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
-    H.conditions = [{ id: 'surpris', value: 1 }];
+    projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     H.fate = 0;
   });
   H1.dead = true; H1.wounds.current = 0;

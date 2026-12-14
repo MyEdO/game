@@ -4,6 +4,7 @@
  * blessée → `blessures`, morte → `destroyed:true` (items CO-LOCALISÉS), indemne → aucune Blessure portée ; ses États
  * qui sortent de la rencontre et ses Blessures critiques → `corps`, repris à la rencontre suivante et au repos.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,7 +14,7 @@ import { testScene } from '../scenes/test-fixture';
 import { inBattleId } from './monde/combatants';
 import type { Possession } from '../engine/possession';
 import type { ItemInstance } from '../engine/types';
-import { addCondition, hasCondition } from '../engine/conditions';
+import { hasCondition, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { betesHorsRencontre } from './monde/combatants';
 
 let banc: Banc;
@@ -68,8 +69,8 @@ describe('finalizeBattle — writeback de la bête possédée (#618, #4804)', ()
 
   it('ses États qui sortent de la rencontre et ses Blessures critiques reviennent à la rencontre suivante et au repos (#6143)', () => {
     const bete = rencontre();
-    addCondition(bete, 'extenue', 2);
-    addCondition(bete, 'a-terre', 1);
+    poserLEtat(bete, 'extenue', 2, catalogueDuProcessus());
+    poserLEtat(bete, 'a-terre', 1, catalogueDuProcessus());
     bete.criticalWounds = 1;
     bete.critEntriesSuffered = ['crit-test'];
     finalizeBattle(banc.getState, banc.setState);
@@ -96,12 +97,12 @@ describe('finalizeBattle — writeback de la bête possédée (#618, #4804)', ()
 
   it('remise de ses États et Critiques → la possession ne porte plus de corps (#6143)', () => {
     const bete = rencontre();
-    addCondition(bete, 'extenue', 1);
+    poserLEtat(bete, 'extenue', 1, catalogueDuProcessus());
     finalizeBattle(banc.getState, banc.setState);
     expect(possession()).toHaveProperty('corps');
     banc.getState().lancerLeCombat('enc-mutants');
     const suivante = inBattleId(banc.getState().battle!, 'pos-1')!;
-    suivante.conditions = [];
+    projeterLesEtats(suivante, []);
     finalizeBattle(banc.getState, banc.setState);
     expect(possession()).not.toHaveProperty('corps');
   });

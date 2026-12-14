@@ -1,7 +1,8 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
 import { findEffectTableById } from '../data/effectTables';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, poserEtatAAuteur } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { fortuneMax } from '../engine/talentEffects';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
@@ -58,7 +59,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const allie = combattantDeTest({
       id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2, resistanceUsed: ['maladie'],
     });
-    poserEtatAAuteur(allie, COND.inconscient, 1, null);
+    poserLEtat(allie, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     const temoin = combattantDeTest({ id: 't', kind: 'pnj', progression: '5e', fortune: 0, fortuneDeBase: 3 });
     const banc = ouvrirLeBanc({ etat: {
       party: [victime, allie, temoin],

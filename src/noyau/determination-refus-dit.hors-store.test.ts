@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { stacks } from '../engine/conditions';
+import { stacks, projeterLesEtats } from '../engine/conditions';
 import { t } from '../i18n';
 import type { Combatant, ConditionInstance } from '../engine/types';
 
@@ -34,7 +34,7 @@ describe('depenserLaDetermination — verdict `refusDeDetermination` (LDB 17 l.6
   it('PNJ à Détermination 2, Sonné ×2 : un pion retiré, un point débité', () => {
     const { E } = setup();
     E.resolve = 2;
-    E.conditions = [{ id: 'sonne', value: 2 }] as ConditionInstance[];
+    projeterLesEtats(E, [{ id: 'sonne', value: 2 }] as ConditionInstance[]);
     banc.getState().depenserLaDetermination(E.id, 'retirerUnEtat', 'sonne');
     expect(stacks(vivant(E.id), 'sonne')).toBe(1);
     expect(vivant(E.id).resolve).toBe(1);
@@ -43,7 +43,7 @@ describe('depenserLaDetermination — verdict `refusDeDetermination` (LDB 17 l.6
   it('héros piloté à Détermination 0 : le refus est DIT, rien ne bouge', () => {
     const { H } = setup();
     H.resolve = 0;
-    H.conditions = [{ id: 'sonne', value: 1 }] as ConditionInstance[];
+    projeterLesEtats(H, [{ id: 'sonne', value: 1 }] as ConditionInstance[]);
     banc.getState().depenserLaDetermination(H.id, 'retirerUnEtat', 'sonne');
     expect(banc.getState().refus?.texte).toBe(t('agate.noResolve'));
     expect(stacks(vivant(H.id), 'sonne')).toBe(1);
@@ -52,7 +52,7 @@ describe('depenserLaDetermination — verdict `refusDeDetermination` (LDB 17 l.6
   it('héros piloté, État non porté : le refus est DIT, le point reste', () => {
     const { H } = setup();
     H.resolve = 1;
-    H.conditions = [];
+    projeterLesEtats(H, []);
     banc.getState().depenserLaDetermination(H.id, 'retirerUnEtat', 'sonne');
     expect(banc.getState().refus?.texte).toBe(t('agate.stateNotCarried'));
     expect(vivant(H.id).resolve).toBe(1);

@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect, vi } from 'vitest';
 import type { Weather } from '../engine/travelStages';
 import * as fiches from '../noyau/ficheDuPorteur';
@@ -36,7 +37,7 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import { isRation } from '../engine/provisions';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById, itemLabel } from '../engine/items';
 import { resetRule, setRule } from '../engine/policy';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -521,7 +522,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
   const nuit = (o: { places?: Record<string, boolean>; weather?: Weather; tente?: boolean; days?: number; quality?: QualiteDeRepos; hemorragique?: boolean; rien?: boolean }) => {
     const anna = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Anna', seed: 11 }), { gold: 0, silver: 2, brass: 0 }, idsDeTest);
     anna.items = [...(anna.items ?? []).filter((i) => !isRation(i)), ...(o.tente ? [itemFromTrappingById('tente', idsDeTest)!] : [])];
-    if (o.hemorragique) poserEtatAAuteur(anna, 'hemorragique', 1, null);
+    if (o.hemorragique) poserLEtat(anna, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
     if (o.tente) setRule('exposition-tente-annule', true);
     try {
       const banc = ouvrirLeBanc({ graine: 7, etat: { party: [anna], ...(o.weather ? { scene: { ...emptyScene('s', 4, 4), weather: { id: o.weather } } } : {}) } as Partial<Jeu> });

@@ -601,7 +601,7 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
 });
 
 // ── Correction 1 : cadence-aware (héros → cascade influençable, PNJ → inline) + ré-entrance en cascade ──
-import { hasCondition } from '../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
 
 const addCrampes = (c: Combatant) => { c.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }]; };
 
@@ -694,7 +694,7 @@ describe('Test déclenché INLINE : la pénalité d’État lit la Compétence t
   const issue = (victimeATerre: boolean) => {
     const porteur = mk({ id: 'po' });
     const victime = mk({ id: 'vi' });
-    if (victimeATerre) victime.conditions = [{ id: 'a-terre', value: 1 }] as never;
+    if (victimeATerre) projeterLesEtats(victime, [{ id: 'a-terre', value: 1 }] as never);
     const sur = (id: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'condition', id: { id } }] } });
     const flow = { kind: 'test', test: { characteristic: 'agilite', skill: { id: 'athletisme' } }, reussite: sur('sonne'), echec: sur('aveugle') } as unknown as Flow;
     applyTriggeredEffects(noBattle(), porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { victim: victime, rng: de20 });

@@ -10,6 +10,7 @@
  * Le garde statique `roll-modal-invariant` exempte en bloc combatFlow/combatManeuvers (scan incapable de
  * distinguer défenseur héros vs IA) — d'où ce garde COMPORTEMENTAL complémentaire.
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -51,7 +52,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
       h.characteristics.agilite = 1; h.characteristics.force = 30; // BF 3 → blast 2 cases ; Ag 1 → Esquive quasi nulle → l'attaquant l'emporte
       h.wounds = blessuresDeBase(40, 40, h);
       h.skills = h.skills.filter((s) => s.id !== 'esquive');
-      h.conditions = []; // PAS Surpris → PEUT se défendre → étape de cascade influençable
+      projeterLesEtats(h, []); // PAS Surpris → PEUT se défendre → étape de cascade influençable
     }
     h1.pos = { x: 5, y: 8 };
     h2.pos = { x: 5, y: 9 };

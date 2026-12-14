@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
-import { bleedDeathRoll, COND, inDeathCondition, poserEtatAAuteur, poserLEtat } from './conditions';
+import { bleedDeathRoll, COND, inDeathCondition, poserLEtat } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { campDuJet } from './journal';
 import { nomDe } from './nom';
@@ -22,7 +22,7 @@ const cat = catalogueDuProcessus();
 function mourant(): Combatant {
   const c = combattantDeTest({ id: 'm', label: 'Mourant', fate: 1, criticalWounds: 9, wounds: blessuresDeBase(10, 0) });
   poserLEtat(c, COND.inconscient, 1, cat, { auteur: null });
-  poserEtatAAuteur(c, COND.hemorragique, 1, null, {}, undefined, cat);
+  poserLEtat(c, COND.hemorragique, 1, cat, { auteur: null });
   return c;
 }
 

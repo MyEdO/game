@@ -3,7 +3,7 @@ import { findTrappingById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { resolveMelee, resolveRanged } from './combat';
-import { cannotDefend, poserEtatAAuteur } from './conditions';
+import { cannotDefend, poserLEtat } from './conditions';
 import type { Combatant, Weapon } from './types';
 import { deFixe } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -33,13 +33,13 @@ const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, f
 describe('Attaque contre un Inconscient (LDB 16 l.113)', () => {
   it('un Inconscient ne peut pas se défendre', () => {
     const ko = mk();
-    poserEtatAAuteur(ko, 'inconscient', 1, null);
+    poserLEtat(ko, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     expect(cannotDefend(ko, catalogueDuProcessus())).toBe(true);
   });
 
   it('mêlée : touche automatiquement même sur un jet raté (98) et inflige un Critique', () => {
     const target = mk();
-    poserEtatAAuteur(target, 'inconscient', 1, null);
+    poserLEtat(target, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     // CC 40, jet 98 → échec normal ; vs Inconscient → « Je ne faillirai pas ! » : réussite + critique.
     const res = resolveMelee(mk(), target, sword, rngOf(98));
     expect(res.hit).toBe(true);
@@ -54,7 +54,7 @@ describe('Attaque contre un Inconscient (LDB 16 l.113)', () => {
 
   it('distance : touche automatiquement et inflige un Critique', () => {
     const target = mk();
-    poserEtatAAuteur(target, 'inconscient', 1, null);
+    poserLEtat(target, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     const res = resolveRanged(findTrappingById, mk(), target, bow, rngOf(95), 5, undefined, undefined, undefined, 2);
     expect(res.hit).toBe(true);
     expect(res.critical).toBe(true);
@@ -63,7 +63,7 @@ describe('Attaque contre un Inconscient (LDB 16 l.113)', () => {
   it('distance : Dégâts « à bout portant » > Dégâts à portée moyenne (même jet réussi)', () => {
     const consc = mk();
     const ko = mk();
-    poserEtatAAuteur(ko, 'inconscient', 1, null);
+    poserLEtat(ko, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     // Jet 35 ≤ CT 40 → réussite dans les deux cas ; l'Inconscient ajoute +6 DR (bout portant).
     const hitConsc = resolveRanged(findTrappingById, mk(), consc, bow, rngOf(35), 30, undefined, undefined, undefined, 2); // portée moyenne
     const hitKO = resolveRanged(findTrappingById, mk(), ko, bow, rngOf(35), 30, undefined, undefined, undefined, 2);
