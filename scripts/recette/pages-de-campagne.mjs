@@ -20,7 +20,7 @@ try {
       await page.locator('[data-tour]').click()
       await page.waitForFunction((numero) => document.querySelector('.hud .cartouche .etiquette')?.textContent === `Tour ${numero}`, tour)
     }
-    await page.goto(new URL('recette.html', dossier).href)
+    await page.goto(new URL('index.html', dossier).href)
     const cartouche = page.locator('.hud .cartouche')
     await cartouche.waitFor()
     assert.ok((await cartouche.textContent()).includes(titre))

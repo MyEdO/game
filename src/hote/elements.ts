@@ -201,11 +201,12 @@ export interface Choix {
 export interface Valeur { libelle: string; valeur: unknown; presse: boolean; refus: string | null }
 
 /** Une saisie d'un formulaire : sa position parmi les arguments du verbe (`nom`), et son contrôle. `fixe` : posée par
- *  la fenêtre, jamais saisie ;
+ *  la fenêtre, jamais saisie ; `saisieChoix` : `attente`, ce qui ferme le formulaire tant qu'aucune de ses valeurs
+ *  n'est pressée, s'il est requis (`attenteDuChoix`) ;
  *  `saisieMultiligne` : un texte sur plusieurs lignes, saisi tel quel. */
 export type Saisie =
   | { type: 'fixe'; id: string; nom: string; optionnel: boolean; valeur: unknown }
-  | { type: 'saisieChoix'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; valeurs: Valeur[] }
+  | { type: 'saisieChoix'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; attente: string; valeurs: Valeur[] }
   | { type: 'saisieNombre'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; valeur: number; min: number; max: number; pas: number }
   | { type: 'saisieTexte' | 'saisieMultiligne' | 'saisieJson'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; valeur: string }
   | { type: 'saisieObjet'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; champs: Saisie[] };
@@ -420,6 +421,9 @@ const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
     presse: estPressee(a, v.valeur), focus: false, detail: null, touche: null, refus: v.refus ?? g.raison,
   }));
 
+/** Ce qui ferme un formulaire tant que sa saisie à choix requise `libelle` attend sa valeur. MyEdO/game#5742 */
+export const attenteDuChoix = (libelle: string): string => t('ecran.formulaire.aChoisir', { libelle });
+
 /** La saisie de l'argument `a`, sous l'id `id`. */
 function saisie(id: string, a: ArgumentDuGeste): Saisie {
   const base = { id, nom: a.nom, optionnel: a.optionnel };
@@ -427,7 +431,7 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
   switch (a.saisie) {
     case 'fixe': return { ...base, type: 'fixe', valeur: a.valeur };
     case 'choix':
-    case 'selection': return { ...dite, type: 'saisieChoix', valeurs: (a.valeurs ?? []).map((v) => ({ libelle: v.libelle, valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
+    case 'selection': return { ...dite, type: 'saisieChoix', attente: attenteDuChoix(dite.libelle), valeurs: (a.valeurs ?? []).map((v) => ({ libelle: v.libelle, valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
     case 'nombre': return { ...dite, type: 'saisieNombre', valeur: typeof a.valeur === 'number' ? a.valeur : 0, ...(a.bornes ? { min: a.bornes.min, max: a.bornes.max, pas: a.bornes.pas ?? 1 } : SANS_BORNE) };
     case 'objet': return { ...dite, type: 'saisieObjet', champs: (a.champs ?? []).map((c) => saisie(`${id}/${c.nom}`, c)) };
     case 'texte': return { ...dite, type: 'saisieTexte', valeur: a.valeur == null ? '' : String(a.valeur) };

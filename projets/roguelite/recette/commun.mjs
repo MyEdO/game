@@ -67,7 +67,7 @@ function surLaPartieFixe(regler = () => {}) {
 
 /** Une page de la recette dans un contexte neuf, à la vue `[largeur, hauteur]`, sur le stockage `entrees`
  *  (`{ clé: valeur }`, vide par défaut : une partie neuve), prête quand `attendre` paraît. */
-async function page(navigateur, [width, height], entrees = {}, attendre = '.enseigne', chemin = 'grisefosse/recette.html') {
+async function page(navigateur, [width, height], entrees = {}, attendre = '.enseigne', chemin = 'grisefosse/index.html') {
   const contexte = await navigateur.newContext({
     viewport: { width, height },
     storageState: { cookies: [], origins: [{ origin: BASE, localStorage: Object.entries(entrees).map(([name, value]) => ({ name, value })) }] },

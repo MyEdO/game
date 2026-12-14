@@ -1180,6 +1180,7 @@ export const fr = {
   'ecran.compendium.refus.supprimerConfiguration': 'Une configuration unique ne se supprime pas.',
   'ecran.compendium.refus.supprimerCreation': 'Une entrée en création ne se supprime pas : abandonnez-la.',
   'ecran.formulaire.valeur.ajouter': 'Ajouter : {libelle}',
+  'ecran.formulaire.aChoisir': 'À choisir d’abord : {libelle}.',
   'ecran.formulaire.valeur.cle': 'Clé',
   'ecran.formulaire.adresse.sansSource': 'Le Source n’est pas servi : l’adresse s’édite sur le poste de développement.',
   'ecran.formulaire.adresse.sansChapitre': 'Choisissez le chapitre du passage.',

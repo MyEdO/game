@@ -85,7 +85,7 @@ async function controler(theme) {
   page.on('pageerror', (e) => erreurs.push(e.message))
   page.on('requestfailed', (r) => erreurs.push(r.url()))
   await page.addInitScript(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')) })
-  await page.goto(new URL('recette.html', dossier).href)
+  await page.goto(new URL('index.html', dossier).href)
   await page.locator('[data-a="onglet"][data-k="identite"]').click()
   await page.locator('[data-a="nom"]').fill('Greta Holzmann')
   await page.locator('[data-a="description"]').fill('Une ratière qui connaît les égouts du quartier des docks.')
