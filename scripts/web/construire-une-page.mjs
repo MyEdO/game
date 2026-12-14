@@ -1,6 +1,5 @@
-// Les constructions web du kit commun (`hotes/kit`), par vite, et leurs options communes à toute construction du dépôt
-// (`optionsDeVite`, `SORTIE_DE_VITE`, lues aussi par le pont de Godot). `construireUnePage` construit la page web d'un projet
-// pour le navigateur, sous `sortie` : `noyau.js` (la façade du noyau du projet, et tout module du dépôt qu'elle tire, une
+// Les constructions web du kit commun (`hotes/kit`), par vite, sur les options de `options-de-vite.mjs`.
+// `construireUnePage` construit la page web d'un projet pour le navigateur, sous `sortie` : `noyau.js` (la façade du noyau du projet, et tout module du dépôt qu'elle tire, une
 // seule fois avec ses états de module), `jeu.js` (l'entrée de la page), qui en importe la façade et ces modules par
 // `./noyau.js`, la page `index.html`, sa feuille `pions.css` (les feuilles du thème recollées dans l'ordre de la cascade), le kit
 // commun (`hotes/kit` : `kit.css`, les feuilles qu'il importe, dont sa tête `jetons.css`, et ses polices, sous
@@ -12,15 +11,11 @@ import { build } from 'vite';
 import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs';
 
 /** Le kit commun que toute page de projet lit à côté d'elle. */
 const KIT = join(dirname(fileURLToPath(import.meta.url)), '../../hotes/kit');
 
-/** Les options de vite de toute construction du dépôt, depuis le dossier `racine`, sans configuration de projet ni
- *  dossier public : les pages du kit et le pont de Godot (`hotes/godot/construire.mjs`). MyEdO/game#5192 */
-export const optionsDeVite = (racine) => ({ root: racine, configFile: false, publicDir: false, logLevel: 'warn' });
-/** La sortie de toute construction du dépôt : elle laisse le reste de son dossier, sans mesure de compression. */
-export const SORTIE_DE_VITE = { emptyOutDir: false, reportCompressedSize: false };
 /** La sortie d'une page : un paquet minifié pour le navigateur. */
 const SORTIE = { ...SORTIE_DE_VITE, target: 'es2022', minify: true };
 
