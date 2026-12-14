@@ -50,6 +50,7 @@ import {
   formatMoney,
   semainesDuConseil,
   catalogueDu,
+  RYTHME_DES_ACTIVITES,
   type Catalogue,
   pursuitOf,
   taverneEnVue,
@@ -827,26 +828,34 @@ const saisieDeValeurs = (nom: string, libelle: string, valeurs: readonly { libel
 /** Un choix de valeurs en boutons, en liste au-delà de `CHOIX_EN_BOUTONS`. */
 const typeDuChoix = (n: number): Choix['type'] => (n > CHOIX_EN_BOUTONS ? 'liste' : 'choix');
 
-/** L'interlude ouvert (`Projection.interlude`) : chaque héros en entité, ses Activités restantes, ses PX, sa bourse et
- *  l'Événement de sa période en puces, puis chaque choix de l'Activité qu'il compose, chaque valeur dite avec son coût,
- *  la sienne pressée et chacune fermée avec sa raison, et le bouton qui la pratique ; ses Activités jouées par leur
- *  verbe, un bouton sans cible, un choix de ses cibles sinon, chacune dite avec son prix et fermée avec sa raison ; son
- *  dépôt, chaque genre nommé ; puis les dépôts en banque (`libelleDuDepot`), chacun le bouton de son retrait. */
+/** L'interlude ouvert (`Projection.interlude`) : sa durée, son rythme au détail (`RYTHME_DES_ACTIVITES`), l'événement
+ *  régional et la perte de la clôture ; chaque héros en entité, ses Activités restantes en jauge sur celles qu'il a
+ *  reçues, ses PX, sa bourse et l'Événement de sa période en puces, l'Activité qu'il compose en entité à son nom, son
+ *  icône et son enjeu, puis chaque choix de cette Activité, chaque valeur dite avec son coût, la sienne pressée et
+ *  chacune fermée avec sa raison, et le bouton qui la pratique ; ses Activités jouées par leur verbe, un bouton sans
+ *  cible, un choix de ses cibles sinon, chacune dite avec son prix et fermée avec sa raison ; son dépôt, chaque genre
+ *  nommé ; puis les dépôts en banque (`libelleDuDepot`), chacun le bouton de son retrait. */
 function herosDeLInterlude(etat: Jeu, p: Projection): Element[] {
   const itl = p.interlude;
   if (!itl) return [];
   return [
-    ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines, s: pluriel(itl.semaines) })),
+    ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines, s: pluriel(itl.semaines) }), 'neutre', t('ecran.repit.rythme', {
+      ...RYTHME_DES_ACTIVITES, s: pluriel(RYTHME_DES_ACTIVITES.parSemaine),
+    })),
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
     ...(itl.gaspille ? [ligne('repit/cloture', t('ecran.repit.cloture', { montant: formatMoney(itl.gaspille) }), 'alerte')] : []),
     ...(itl.achats ?? []).map((g) => boutonDuNoyau(`repit/achats/${g.id}`, g)),
     ...itl.heros.map((h): Entite => ({
       type: 'entite', id: `repit/${h.id}`, ton: h.restantes ? 'neutre' : 'alerte', nom: h.nom,
       elements: [
-        puce('restantes', t('ecran.repit.restantes', { restantes: h.restantes, recues: h.recues }), null),
+        jauge('restantes', t('ecran.repit.restantes'), [h.restantes, h.recues]),
         puce('px', t('ecran.repit.px'), String(h.px)),
         puce('bourse', t('ecran.repit.bourse'), formatMoney(h.bourse)),
-        ...(h.evenement ? [puce('evenement', h.evenement.nom, null)] : []),
+        ...(h.evenement ? [puce('evenement', t('ecran.repit.evenement'), h.evenement.nom)] : []),
+        ...(h.composee ? [{
+          type: 'entite', id: 'composee', ton: 'neutre', nom: h.composee.libelle,
+          elements: [{ type: 'icone', id: 'icone', icone: h.composee.icone }, ...(h.composee.enjeu ? [ligne('enjeu', h.composee.enjeu)] : [])],
+        } satisfies Entite] : []),
         ...(itl.achats === null ? gestesDActiviteDeLInterlude(h) : []),
       ],
     })),

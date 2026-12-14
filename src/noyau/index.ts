@@ -715,6 +715,7 @@ export { recitEnVue, type RecitEnVue } from './recitEnVue';
 export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
 export { interludeEnVue, libelleDuDepot, type InterludeEnVue } from './interludeEnVue';
+export { RYTHME_DES_ACTIVITES } from './interludeFlow';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { TITRE_DE_LA_NUIT, gesteDuRepos } from './restFlow';
