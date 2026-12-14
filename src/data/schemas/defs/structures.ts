@@ -15,8 +15,6 @@ const doc = document(
     kind: z.enum(['porte', 'mur']),
     /** Nature d'AUTHORING (posable sur une arête) — redéfinit `kind` quand il diverge (Herse, #830). */
     edgeKind: z.enum(['porte', 'mur']).optional(),
-    /** AA 10 */
-    vehicle: z.boolean().optional(),
     /** RENDU (pas règle) : fortification de siège (rempart de pierre) vs cloison ordinaire. */
     fortified: z.boolean().optional(),
     char: nommerChamps(z.strictObject({ BE: z.number(), B: z.number() }), { BE: { label: 'Bonus d’Endurance' }, B: { label: 'Blessures' } }),
@@ -36,10 +34,6 @@ const doc = document(
   {
     kind: { label: 'Nature de la Structure', hint: 'Porte ou Mur, pour la résolution mécanique' },
     edgeKind: { label: 'Nature d’authoring', hint: 'Redéfinit kind quand elle diverge à la pose sur une arête' },
-    vehicle: {
-      label: 'Véhicule (partage la mécanique)',
-      hint: 'Partage la mécanique de Points de Vie d’une Structure mais jamais posable sur une arête',
-    },
     fortified: { label: 'Fortification (rendu)', hint: 'Rendu visuel seulement — jamais une règle' },
     char: { label: 'Blessures et Bonus d’Endurance' },
     traits: { label: 'Traits de Structure' },
