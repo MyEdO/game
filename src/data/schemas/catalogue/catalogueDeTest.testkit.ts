@@ -47,6 +47,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Tests', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'test-critiques-doubles', label: 'Succès / échec stupéfiants', ref: 'LDB 12 l.127',
     group: 'Tests', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'test-etendu-dr-minimum', label: 'Tests étendus : DR 0 = ±1 minimum', ref: 'LDB 12 l.185',
+    group: 'Tests', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'test-largeur-bandes-auto', label: 'Largeur des bandes automatiques', ref: 'LDB 12 l.32',
     group: 'Tests', kind: 'param', default: 5, min: 0, max: 10 },
   { type: 'reglesOptionnelles', id: 'maladie-mode', label: 'Utilisation des maladies', ref: 'LDB 20 l.35',

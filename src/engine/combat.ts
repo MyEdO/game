@@ -45,7 +45,7 @@ import { skillBaseValue, testValue, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
-import { coeurDeLaPartie, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
@@ -782,9 +782,8 @@ export function combineMods(mods: ModLine[], cat: Catalogue = catalogueDuProcess
     else if (m.value >= 0) pos += m.value;
     else neg += m.value;
   }
-  if (coeurDeLaPartie(cat) === '5e') return free + pos + neg;
-  const capBonus = regle('combat-plafond-bonus-difficulte', cat);
-  const capMalus = regle('combat-plafond-malus-difficulte', cat);
+  const capBonus = regleActive('combat-plafond-bonus-difficulte', cat) ?? Number.POSITIVE_INFINITY;
+  const capMalus = regleActive('combat-plafond-malus-difficulte', cat) ?? Number.POSITIVE_INFINITY;
   return free + Math.min(capBonus, pos) + Math.max(-capMalus, neg);
 }
 
@@ -820,7 +819,7 @@ export function composeDifficulty(declared: Difficulty, surLaCible: ModLine[], c
   const ecretage: ModLine[] = circCombined === circBrut
     ? []
     : [{ label: 'plafond Difficultés', value: circCombined - circBrut, famille: 'circonstance', ref: RULE_REF['combiner-les-difficultes'] }];
-  if (!circonstances.length || coeurDeLaPartie(cat) === '5e' || modificateurDeDifficulte(declared, '4e') !== 0) {
+  if (!circonstances.length || !entreeOfferteDe('regles', 'combiner-les-difficultes', cat) || modificateurDeDifficulte(declared, '4e') !== 0) {
     return { difficulty: declared, mods: [...surLaCible, ...ecretage], circCombined };
   }
   const parts = [...circonstances, ...ecretage];

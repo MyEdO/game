@@ -19,7 +19,6 @@ import {
   isImpressiveFailure,
   isAstoundingSuccess,
   isAstoundingFailure,
-  seuilsDesPaliers,
   ISSUE_AVANT_LE_JET,
   type CibleMesuree,
   type DR,
@@ -162,7 +161,8 @@ import { groupsFor } from '../engine/groups';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
 import { skillCharacteristicById } from '../engine/character';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refLabel, skillInstanceLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -1099,25 +1099,25 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     }
     case 'identify': {
       // ADE II 4 l.43-52 ; paliers du cœur, CRB 024 l.97-108
-      const coeur = coeurDeLaPartie(cat);
+      const { paliers } = getTestPolicy(cat);
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
       if (pa.success) {
         it.identified = true; // « le Personnage est capable d'identifier l'objet » (tout succès l'identifie)
-        if (isImpressiveSuccess(pa.success, pa.sl, coeur)) {
+        if (isImpressiveSuccess(pa.success, pa.sl, paliers)) {
           it.magicKnown = true;
           delete it.suspectedQualities;
-          return { lines: [ligneDeTexte(msg(isAstoundingSuccess(pa.success, pa.sl, coeur) ? 'if.identifyAstounding' : 'if.identifyImpressive', { name: nomDe(h), item: it.label }))] };
+          return { lines: [ligneDeTexte(msg(isAstoundingSuccess(pa.success, pa.sl, paliers) ? 'if.identifyAstounding' : 'if.identifyImpressive', { name: nomDe(h), item: it.label }))] };
         }
-        if (pa.sl < seuilsDesPaliers(coeur).normal) {
+        if (pa.sl < paliers.normal) {
           it.magicKnown = true;
           delete it.suspectedQualities;
           return { lines: [ligneDeTexte(msg('if.identifyMinimal', { name: nomDe(h), item: it.label }))] };
         }
         return { lines: [ligneDeTexte(msg('if.identifySuccess', { name: nomDe(h), item: it.label }))] };
       }
-      if (isImpressiveFailure(pa.success, pa.sl, coeur)) {
-        const fakes = falseQualities(it, isAstoundingFailure(pa.success, pa.sl, coeur) ? 2 : 1, cat);
+      if (isImpressiveFailure(pa.success, pa.sl, paliers)) {
+        const fakes = falseQualities(it, isAstoundingFailure(pa.success, pa.sl, paliers) ? 2 : 1, cat);
         if (fakes.length) {
           it.suspectedQualities = [...new Set([...(it.suspectedQualities ?? []), ...fakes])];
           return { lines: [ligneDeTexte(msg('if.identifyFakes', { name: nomDe(h), item: it.label, fakes: fakes.join(msg('if.fakesJoin')) }))] };
@@ -1144,7 +1144,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // ACE 12 l.33-42 ; paliers du cœur, CRB 024 l.97-108
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
-      if (pa.sl >= seuilsDesPaliers(coeurDeLaPartie(cat)).impressionnant) {
+      if (pa.sl >= getTestPolicy(cat).paliers.impressionnant) {
         it.identified = true;
         it.magicKnown = true;
         delete it.suspectedQualities;
@@ -1185,7 +1185,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     case 'reputation': {
       const entite = activitySource(pa);
       return depenserPourLaReputation(get, set, h, pa.costBrass ?? 0,
-        isAstoundingSuccess(pa.success, pa.sl, coeurDeLaPartie(cat)) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl, coeurDeLaPartie(cat)) ? -1 : 0,
+        isAstoundingSuccess(pa.success, pa.sl, getTestPolicy(cat).paliers) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl, getTestPolicy(cat).paliers) ? -1 : 0,
         entite && { entite });
     }
     case 'dissensionScout': {

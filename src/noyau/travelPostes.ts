@@ -458,7 +458,7 @@ function bilanDeLEtape(s: Jeu, stages: number, depuis: number) {
 /** La progression des `jets` de carte depuis `prev` vers `cible`, et le jet qui l'achève (`acheveur`). EDOC 8 l.161 ;
  *  LDB 12 l.170-185 */
 function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number) {
-  const { cloture, ...progres } = extendedTestSteps(prev, jets, cible, getTestPolicy().coeur);
+  const { cloture, ...progres } = extendedTestSteps(prev, jets, cible, getTestPolicy());
   return { cible, ...progres, acheveur: cloture === undefined ? undefined : jets[cloture] };
 }
 

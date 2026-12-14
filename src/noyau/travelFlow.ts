@@ -73,7 +73,8 @@ import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
+import { rollTest, testDetail, type TestResult } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import type { Applique } from '../engine/faits';
 import type { Money } from '../engine/money';
@@ -1218,7 +1219,7 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
       out.hours += 1 / gallopKmh;
       continue;
     }
-    const stupefiant = roll.sl <= -seuilsDesPaliers(coeurDeLaPartie(get().catalogue)).stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
+    const stupefiant = roll.sl <= -getTestPolicy(get().catalogue).paliers.stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
     out.entries.push({
       actorId: driver.actor.id, icon: 'voyage/charrette', label: 'Conduite d’attelage (allure forcée)',
       // La rangée du récap NOMME ce qui compose la valeur : le Soutien des passagers (LDB 12, fondu
@@ -1592,7 +1593,7 @@ export const TABLES = {
         }
         return finalizeForcedPace(get, set, { km: Math.min(km, kmLeft), hours, vehicleOut: false }, []);
       }
-      const stupefiant = step.result.sl <= -seuilsDesPaliers(coeurDeLaPartie(get().catalogue)).stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
+      const stupefiant = step.result.sl <= -getTestPolicy(get().catalogue).paliers.stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
       const j: EntreeDuJournal[] = [ligneDeTexte(t('tf.marcheForceeRatee', { name }))];
       // MÊME résolveur pur que le repli synchrone (`forcedPaceBeastCheck`) : le Test de Résistance de
       // l.229 et son aggravation de l.253 n'ont qu'une définition. Le conducteur, lui, a déjà roulé —

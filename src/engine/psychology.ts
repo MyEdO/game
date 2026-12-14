@@ -11,6 +11,7 @@ import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { RNG } from './dice';
 import { rollTest, extendedTestStep, jetPose, type JetPose } from './tests';
+import { getTestPolicy } from './testPolicy';
 import { bonus, effectiveChar } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -563,7 +564,7 @@ export function pasDePeur(
   cat: Catalogue = catalogueDuProcessus(),
 ): { calmeDR: number; surmontee: boolean } {
   if (sansPeur && r.success) return { calmeDR: Math.max(prevDR, indice), surmontee: true };
-  const step = extendedTestStep(prevDR, r, indice, coeurDeLaPartie(cat), cat);
+  const step = extendedTestStep(prevDR, r, indice, getTestPolicy(cat));
   return { calmeDR: step.echoue ? 0 : step.total, surmontee: step.done };
 }
 
