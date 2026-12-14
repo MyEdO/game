@@ -353,7 +353,7 @@
   {
     "id": "shipDamage",
     "type": "primitives.manifest",
-    "label": "damageHull/healHull/damageVesselHull/healVesselHull/damageCampaignVessel",
+    "label": "damageHull/healHull/damageVesselHull/healVesselHull",
     "fichier": "src/noyau/monde/shipDamage.ts",
     "concept": "dégâts/soin de coque, source unique de state.vessel.wounds",
     "perimetre": "voyage fluvial/maritime + combat naval",

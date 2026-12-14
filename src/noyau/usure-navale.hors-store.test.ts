@@ -6,9 +6,10 @@ import type { SeaEventDef } from '../engine/seaVoyage';
 import type { VehicleData } from '../engine/types';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
-import { buildSeaPlan, damageCampaignVessel, healVesselHull, runSeaDay, setVesselHull } from './seaVoyageFlow';
+import { buildSeaPlan, healVesselHull, runSeaDay, setVesselHull } from './seaVoyageFlow';
+import { appliquerAuNavire } from './navireOps';
+import { battleRng, seedBattleRng } from './battleRng';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const NAVIRE: Omit<VehicleData, 'id'> & { id: string } = {
@@ -84,10 +85,12 @@ describe('Usure du voyage (MDG 15 l.200)', () => {
     setVesselHull(get, set, courantApresSoin, 50);
     expect(get().vessel).toMatchObject({ usure: perte, wounds: { current: courantApresSoin, max: 50 } });
 
-    healVesselHull(get, set, get().travelPlan!.vehicle!, perte);
+    healVesselHull(get, set, get().travelPlan!.vehicle!, perte, { label: 'Calfatage' });
     expect(get().vessel!.wounds).toEqual({ current: 50, max: 50 });
     expect(get().vessel!.usure).toBeUndefined();
-    damageCampaignVessel(get, set, 5);
+    appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }] }, {
+      idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: 'Écueil',
+    });
     expect(get().vessel!.wounds).toEqual({ current: 45, max: 50 });
     expect(get().vessel!.usure).toBeUndefined();
   });

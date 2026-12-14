@@ -2971,16 +2971,24 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         parts.push(t('eff.navireProvisions', { n: rationsDeCale(next.provisions) }));
       }
       if (e.crew && e.crew.length) { next.crew = e.crew.filter((h) => h.roleId && h.count > 0); parts.push(t('eff.navireEquipage', { n: next.crew.reduce((s, h) => s + h.count, 0) })); }
-      // Blessures de coque : valeur ABSOLUE d'auteur → seam `setVesselHull` (#308, pas d'écriture directe
-      // de `vessel.wounds` — resynchronise aussi la copie de travail `travelPlan.vehicle` si active).
+      // Blessures de coque, valeurs ABSOLUES d'auteur (#308) : l'écart des Blessures courantes passe par la porte du navire
+      // (`appliquerAuNavire`), qui en dit le fait, puis le maximum s'écrit en muet (`setVesselHull`).
       const hullMax = e.hullMax ?? vessel.wounds?.max ?? env.get().travelPlan?.vehicle?.wounds.max;
       const hasHullWrite = hullMax != null && (e.hullMax != null || e.hullCurrent != null);
-      const hullCurrent = hasHullWrite ? (e.hullCurrent ?? hullMax) : undefined;
-      if (hasHullWrite) parts.push(t('eff.navireCoque', { cur: Math.max(0, Math.min(hullCurrent!, hullMax!)), max: hullMax! }));
-      if (!parts.length) { env.get().ecrireAuJournal(ligneDeTexte(t('eff.navireSansChamp'))); return; }
+      if (!parts.length && !hasHullWrite) { env.get().ecrireAuJournal(ligneDeTexte(t('eff.navireSansChamp'))); return; }
       env.set({ vessel: next });
-      if (hasHullWrite) setVesselHull(env.get, env.set, hullCurrent!, hullMax!);
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.navireModifie', { parts: parts.join(', ') })));
+      if (hasHullWrite) {
+        const cible = Math.max(0, Math.min(e.hullCurrent ?? hullMax, hullMax));
+        const ecart = cible - (vessel.wounds?.current ?? hullMax);
+        if (ecart) {
+          appliquerAuNavire(env.get, env.set, {
+            type: 'ops', on: 'navire',
+            ops: [ecart < 0 ? { op: 'wounds', amount: -ecart, ignoreTB: true, ignoreAP: true } : { op: 'heal', amount: ecart }],
+          }, { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null, label: libelleEffet('adjustVessel') }).forEach((l) => env.get().ecrireAuJournal(l));
+        }
+        setVesselHull(env.get, env.set, cible, hullMax);
+      }
+      if (parts.length) env.get().ecrireAuJournal(ligneDeTexte(t('eff.navireModifie', { parts: parts.join(', ') })));
     },
   },
 
