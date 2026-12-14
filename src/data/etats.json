@@ -2401,7 +2401,20 @@
         "quote": "Il doit être tiré afin d'être remis à l'eau."
       }
     ],
-    "desc": "Quand un navire s'est *Échoué*, il s'arrête net. Le vaisseau ne peut plus bouger jusqu'à ce qu'il soit dégagé du péril. Cette tâche nécessite un Test de Force avec une pénalité égale au total de points d'Encombrement du navire et de sa cargaison. N'importe quel nombre de Personnages, de bêtes de somme, etc. peut aider s'ils ont tous assez de cordes pour tirer.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "echouer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2ccc3c362ee923d3"
+        }
+      ]
+    },
     "marqueCouleur": "#8a6a3a",
     "nonCumulable": true
   },
@@ -2413,7 +2426,20 @@
       "book": "mer-des-griffes",
       "page": 112
     },
-    "desc": "S'ils entrent en collision avec un navire, ce dernier a 20 % de chances de s'y empêtrer, ce qui lui impose une pénalité en fonction de sa Taille :\n\n- Bateaux de Taille Minuscule à Petite : –2 DR à Man et –1 M.\n- Bateaux de Taille Moyenne à Grande : –1 DR à Man.\n- Bateaux de Taille supérieure à Grande : aucun effet.\n\nL'équipage peut dégager le bateau des Débris marins en réussissant un Test étendu de **Force Accessible (+20)** pour un total de 10 DR.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "debris-marins",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "826173cf466f3b04"
+        }
+      ]
+    },
     "marqueCouleur": "#5a7a4a",
     "nonCumulable": true
   },
@@ -2425,7 +2451,20 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 28
     },
-    "desc": "Le bateau dérive, hors de contrôle, à 25 % de sa vitesse normale, sans compter la force et la direction du vent qu'il faudra aussi ajouter. Les Tests de **Navigation** pour tenter de diriger le bateau subissent un malus de -20.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "notes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "07984432152a722d"
+        }
+      ]
+    },
     "marqueCouleur": "#4a8ab0",
     "nonCumulable": true
   },
@@ -2437,7 +2476,20 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 28
     },
-    "desc": "Si le Test échoue, la voile et le gréement tombent, le bateau se renverse et commence à prendre l'eau. Les Personnages peuvent faire un seul Test de **Navigation Accessible (+20)** par Round pour essayer de redresser le bateau ; chaque Test échoué ajoute un malus de -5 au Test suivant. S'il n'est pas redressé, le bateau coule en un nombre de tours égal à son Bonus d'Endurance.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "notes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "07984432152a722d"
+        }
+      ]
+    },
     "marqueCouleur": "#3a5a80",
     "nonCumulable": true
   },
@@ -2455,7 +2507,20 @@
         "page": 116
       }
     ],
-    "desc": "Cependant, le bateau doit faire un Test d'**Endurance Accessible (+20)** par jour de voyage : chaque échec inflige 1d10-4 Dégâts au bateau, là où la réparation temporaire se fragilise.\n\nCependant, le navire doit effectuer un Test d'Endurance pour chaque jour complet de voyage après les réparations temporaires. Il doit également effectuer ce Test chaque fois qu'un Test de Manœuvre doit avoir lieu. Chaque Test raté inflige 1d10–4 Dégâts, car la réparation temporaire cède.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reparations-temporaires",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c2b54842b3a8a931"
+        }
+      ]
+    },
     "marqueCouleur": "#b08a50",
     "nonCumulable": true
   },
@@ -2467,7 +2532,20 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 28
     },
-    "desc": "Un élément essentiel est endommagé : une roue se fend, l'essieu se déforme ou un problème similaire se produit. Le véhicule ne peut rouler qu'à une vitesse de marche jusqu'à ce qu'il soit réparé par quelqu'un possédant une Compétence Métier appropriée, comme Métier (Charpentier) ou Métier (Charron). S'il est conduit à une allure supérieure, le véhicule est *Cassé* après 1d10 rounds.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "endommage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4b46677ad691af4f"
+        }
+      ]
+    },
     "marqueCouleur": "#9a7a5a",
     "nonCumulable": true
   },
@@ -2479,7 +2557,20 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 28
     },
-    "desc": "Le véhicule ne peut plus être conduit tant qu'il n'a pas été réparé avec une Compétence Métier appropriée, comme Métier (Charpentier) ou Métier (Charron).\n\nLes véhicules accidentés doivent être réparés par quelqu'un possédant une Compétence appropriée, comme Métier (Charpentier) ou Métier (Charron) avant de pouvoir être conduits à nouveau.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "casse",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "8ae0e17fa1b4134e"
+        }
+      ]
+    },
     "marqueCouleur": "#6a4a3a",
     "nonCumulable": true
   },
