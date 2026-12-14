@@ -54,7 +54,7 @@ describe('la fenêtre de combat du kit', () => {
     expect(page.querySelector('[data-place="fenetre/centre"] [data-id="regler"]')).not.toBeNull();
     expect([...page.querySelectorAll('[data-primitive="d10"]')].map((e) => e.textContent)).toEqual(['30', '7', '0', '5']);
     expect(page.querySelector('[data-id="jet"]')?.getAttribute('data-bulle')).toBe(jet.detail);
-    expect(jeuDuClic(page.querySelector('#suites [data-zone="fenetre.gestes"] .plaque.armee')!)).toEqual(geste.jeu);
+    expect(jeuDuClic(page.querySelector('#suites[data-zone="fenetre.gestes"] .plaque.armee')!)).toEqual(geste.jeu);
   });
 
   it('laisse le jet masqué sans dé ni portrait, conserve les sept décisions et le refus', () => {

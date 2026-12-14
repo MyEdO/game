@@ -67,8 +67,8 @@
 .fenetre-du-tour #jet > .duel { height: 100%; padding: 0; }
 .fenetre-du-tour .duel > .place { overflow: auto; scrollbar-width: thin; line-height: 1.15; font-size: 14px; }
 .fenetre-du-tour .duel [data-place="fenetre/centre"] { text-align: center; }
-.fenetre-du-tour #suites > .place { inset: 0 !important; width: auto !important; }
-.fenetre-du-tour [data-zone="fenetre.gestes"] { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; max-height: 100%; overflow: auto; scrollbar-width: thin; }
+.fenetre-du-tour .duel #suites > .place { inset: 0 !important; width: auto !important; display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; overflow: auto; scrollbar-width: thin; }
+.fenetre-du-tour [data-zone="fenetre.gestes"]:not(#suites) { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; max-height: 100%; overflow: auto; scrollbar-width: thin; }
 .fenetre-du-tour .duel .plaque { height: auto; min-width: 0; flex: 0 1 auto; max-width: 100%; }
 .fenetre-du-tour .duel .plaque > div { white-space: normal; font-size: 13px; line-height: 1.1; padding: 3px 6px; }
 .fenetre-du-tour .duel .plaque[aria-pressed=true] { outline: 2px solid var(--or); }
@@ -115,8 +115,8 @@
   white-space:normal; overflow-wrap:anywhere; min-width:0; letter-spacing:0; padding:3px 6px;
 }
 .barre-du-tour .reglage-du-jet .segments button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
-.barre-du-tour [data-place="fenetre/droite"] .seuil-du-jet { order:1; }
-.barre-du-tour [data-place="fenetre/droite"] .sceau { order:-1; }
+.barre-du-tour .duel [data-place="fenetre/droite"] .seuil-du-jet { order:1; }
+.barre-du-tour .duel [data-place="fenetre/droite"] .sceau { order:-1; }
 /* La silhouette d'une localisation à choisir : chaque partie se joue, au clavier comme au clic. */
 .barre-du-tour .silhouette [data-partie] { cursor:pointer; outline:none; }
 .barre-du-tour .silhouette [data-partie]:is(:hover,:focus-visible) { stroke:var(--sang); stroke-width:3; }

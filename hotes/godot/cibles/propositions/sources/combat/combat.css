@@ -79,13 +79,8 @@
 /* le bandeau avant le dé : les réglages au centre, les sceaux encore vides */
 
 /* l'incantation : un seul camp, le sort au centre, sa cible à droite */
-#verdict.sort .dr{font-size:32px}
 .visee .pv{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;height:100%}
 .visee .pv b{font-weight:400;font-size:13.5px;white-space:nowrap}
-
-/* le coup critique */
-#critique{height:104px;padding:0 0 0 28px;border-left:1px solid rgba(60,40,20,.4)}
-#critique p{margin:5px 0 0;max-width:640px;font-size:15.5px;line-height:21px;color:#2a1d12}
 
 /* le titre d'un choix, à la place du héros */
 .annonce{height:92px;padding:12px 22px 0 0;text-align:right;border-right:1px solid rgba(60,40,20,.4)}
@@ -145,21 +140,5 @@
 .pastille-entite{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
 .pastille-entite span{font-size:12px;color:#f0e2c2;white-space:nowrap}
 
-/* les lignes de réglage, chacune à sa place (`PLACES_DU_REGLAGE`, `../rendu.js`) : ses options au centre de la ligne ;
-   dans une bande de 30, le libellé passe à la ligne serré et les options se resserrent */
-#jet div.libelle-valeur{align-items:center}
-#jet div.libelle-valeur+div.libelle-valeur{margin-top:4px}
-#jet .place>div.libelle-valeur{height:100%;align-content:center}
-#jet div.libelle-valeur>.rub{white-space:normal;line-height:13px}
-#jet div.libelle-valeur .options{gap:4px}
-#jet div.libelle-valeur .options .plaque{min-width:0}
-#jet div.libelle-valeur .options .plaque>div{padding:0 6px}
-#jet div.libelle-valeur>.valeur{display:flex;align-items:center;justify-content:flex-end;gap:8px}
-#jet div.libelle-valeur.empilee>.valeur{justify-content:flex-start}
-#jet .place>p[data-texte="note"]{margin:0;font-style:italic;font-size:12.5px;line-height:16px;color:#2a1d12;text-align:left}
-.bascules{display:flex;gap:16px;align-items:center;height:100%}
-.bascules .bascule span{line-height:14px}
-
 /* une suite de frappe : la consigne tient la place du meuble, le champ reste à cliquer */
 .glose.consigne{margin:14px 0 0;height:70px}
-

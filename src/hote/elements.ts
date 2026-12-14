@@ -65,6 +65,10 @@ export interface Puce {
 /** Une jauge : sa valeur courante sur son maximum, et ce qu'elle dit. */
 export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string }
 
+/** Un champ que le kit rend et que Godot ne rend pas : sa recette n'en exige aucun texte (`Noyau.CHAMPS_DU_KIT`,
+ *  `scripts/gen-noyau-godot.mjs`). */
+type ChampDuKit<T> = T;
+
 /**
  * @contrat Vue
  * Un jet : un Test, un tirage sur table ou un dé nu. Chaque partie est déjà dite (`null` : sans objet, `resultat` avant le
@@ -100,8 +104,8 @@ export interface Jet {
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */
   detail: string | null;
   /** les réserves que son testeur peut dépenser sur ce Test, une puce par réserve (`reserve/<champ>`) ; absent : nul
-   *  ne les dépense ici. */
-  reserves?: Puce[];
+   *  ne les dépense ici. Le kit les rend, Godot non (`ChampDuKit`). */
+  reserves?: ChampDuKit<Puce[]>;
 }
 
 /** Une entité de jeu et ce qui la décrit ; `page` : ce qu'elle désigne, ouvert (`Bouton.page`). */

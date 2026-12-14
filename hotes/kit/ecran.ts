@@ -159,15 +159,15 @@ export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string,
   Object.entries(contenus).flatMap(([nom, html]) => (html ? [`<div class="place" ${aLaPlace(cadre, nom, primitive, origine)}>${html}</div>`] : [])).join('');
 
 /** La fenêtre du bas, posée au rôle `fenetre` à la place du socle : son `ruban`, ses `places` (`fenetre/<nom>`), puis la
- *  rangée des gestes, une place par plaque (`plaques`, la principale en premier) et la `reserve` qu'elles dépensent,
- *  posée seulement quand elle porte quelque chose, pour ne pas couvrir le bas des places ;
+ *  rangée des gestes de la fenêtre (`fenetre.gestes`), une place par plaque (`plaques`, la principale en premier) et la
+ *  `reserve` qu'elles dépensent, posée seulement quand elle porte quelque chose, pour ne pas couvrir le bas des places ;
  *  `classe` : la variante de son fond. */
 export const fenetreDuBas = (ruban: string, places: AuxPlaces, plaques: readonly string[], { classe = '', reserve = '' } = {}): string => {
   const gestes = rectDeLaPlace('fenetre/gestes');
   const rangee = auxPlaces('fenetre', { reserve, ...Object.fromEntries(plaques.map((p, k) => [`plaque-${k + 1}`, p])) }, 'fenetreDuBas', gestes);
   return cadre(`
   ${auxPlaces('fenetre', places, 'fenetreDuBas')}
-  ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${rangee}</div>`}
+  ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" data-zone="fenetre.gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${rangee}</div>`}
 `, { fond: `parchemin ${classe}`, ruban, tete: clouer(), attrs: `id="jet" data-piece="fenetre" ${place(CADRES.fenetre)}` });
 };
 

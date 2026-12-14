@@ -439,7 +439,7 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
     const choix = partie(reglages);
     const decision = fenetreDuBas(titre, {
       gauche: contexte, centre: partie(corps), droite: choix,
-    }, [partie(gestes)], { classe: 'duel arbitrage' });
+    }, [dessinerLesElements(z[gestes] ?? [], d)], { classe: 'duel arbitrage' });
     return `<div class="barre-du-tour fenetre-du-tour">${tour.zones.map((cle) => partie(cle)).join('')}${decision}</div>`;
   }
   if (!jets.length) {
@@ -454,7 +454,7 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
   const contexte = partie(etape) + partie(corps, contenu.filter((e) => e.type !== 'jet'));
   const options = zone(reglages, reglagesDuJet(z[reglages] ?? [], d));
   const panneau = bandeauDeJet(d, {
-    titre, premier, suite, gestes: partie(gestes),
+    titre, premier, suite, gestes: dessinerLesElements(z[gestes] ?? [], d),
     centre: contexte + (suite.length ? options : ''),
     droite: options,
   });

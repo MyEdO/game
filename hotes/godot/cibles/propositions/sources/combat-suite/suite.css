@@ -3,7 +3,6 @@
 /* une table tirée, dans le gabarit du coup critique */
 .tete-c{display:flex;align-items:center;gap:22px}
 .tirage{display:flex;align-items:center;gap:10px;font-size:12px;line-height:15px;color:#5a2a12}
-#critique p.note{font-style:italic;font-size:14px;line-height:19px;color:#4a3420;margin-top:3px}
 
 /* l'exposition à la Corruption : qui, quelle nature, ce que le Test décide */
 .expose .points{margin-top:14px;width:196px}
