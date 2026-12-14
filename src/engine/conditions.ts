@@ -1205,30 +1205,36 @@ export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catal
 /** Restrictions d'Action/Mouvement/défense/attaque imposées par les STATUTS portés (États ET Psychologie) —
  *  lues en DONNÉES (`gatingDeStatutSchema`, etats.json/psychology.json), JAMAIS par-nom : un nouvel État/
  *  trait psy déclare son blocage dans le JSON et le moteur l'applique. Agrégation : `action:'none'`,
- *  `cannotDefend` et les portées `interdit` sont des OU (un seul statut bloquant suffit) ; le Mouvement prend le PIRE
+ *  `cannotDefend`, `sansCouvertDeStructure` et les portées `interdit` sont des OU (un seul statut bloquant suffit) ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
  *  qui ferme en plus la Course (`refusDeCourse`). */
 export type MouvementDuStatut = 'normal' | NonNullable<GatingDeStatut['movement']>;
 const RANG_DU_MOUVEMENT: Record<MouvementDuStatut, number> = { normal: 0, half: 1, crawl: 2, none: 3 };
-export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boolean; cannotDefend: boolean; movement: MouvementDuStatut; interdit: Set<Exclude<PorteeDAssaut, 'all'>> } {
-  let noAction = false; let cannotDefend = false; let movement: MouvementDuStatut = 'normal';
+export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boolean; cannotDefend: boolean; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; interdit: Set<Exclude<PorteeDAssaut, 'all'>> } {
+  let noAction = false; let cannotDefend = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
   const interdit = new Set<Exclude<PorteeDAssaut, 'all'>>();
   const apply = (g?: GatingDeStatut): void => {
     if (!g) return;
     if (g.action === 'none') noAction = true;
     if (g.cannotDefend) cannotDefend = true;
+    if (g.sansCouvertDeStructure) sansCouvertDeStructure = true;
     if (g.movement && RANG_DU_MOUVEMENT[g.movement] > RANG_DU_MOUVEMENT[movement]) movement = g.movement;
     for (const p of g.interdit ?? []) for (const x of p === 'all' ? ['melee', 'distance'] as const : [p]) interdit.add(x);
   };
   for (const cond of c.conditions ?? []) apply(entreeDe('etats', cond.id, cat)?.gating);
   for (const p of c.psychState ?? []) apply(entreeDe('psychologies', p.type, cat)?.gating);
-  return { noAction, cannotDefend, movement, interdit };
+  return { noAction, cannotDefend, sansCouvertDeStructure, movement, interdit };
 }
 
 /** Ne peut pas se défendre lors d'un Test opposé (Surpris LDB 16 l.135 / Inconscient l.113 « rien faire
  *  de votre tour ») — lu du `gating.cannotDefend` des statuts portés (données, jamais une liste par-nom). */
 export function cannotDefend(c: Combatant, cat: Catalogue): boolean {
   return conditionGating(c, cat).cannotDefend;
+}
+
+/** Le porteur perd le couvert de Structure au tir : lu du `gating.sansCouvertDeStructure` des statuts portés. AA 10 l.23 */
+export function sansCouvertDeStructure(c: Combatant, cat: Catalogue): boolean {
+  return conditionGating(c, cat).sansCouvertDeStructure;
 }
 
 /** Le combattant peut-il effectuer son Action ce tour ? Faux si un statut porté déclare `gating.action:

@@ -257,17 +257,20 @@ export type VarianteDeCible = z.infer<typeof varianteDeCibleSchema>;
 export const porteeDAssautSchema = enumNomme({ melee: 'au corps à corps', distance: 'à distance', all: 'au corps à corps et à distance' });
 export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
 
-/** Restriction d'Action, de Mouvement, de défense et d'attaque qu'un Statut impose à son porteur (`gating` de `etats.json`
- *  et de `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 */
+/** Restriction d'Action, de Mouvement, de défense, d'attaque et de couvert de Structure qu'un Statut impose à son porteur
+ *  (`gating` de `etats.json` et de `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ;
+ *  CRB 042 l.61 ; AA 10 l.23 */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
   movement: z.enum(['none', 'half', 'crawl']).optional(),
   cannotDefend: z.literal(true).optional(),
+  sansCouvertDeStructure: z.literal(true).optional(),
   interdit: z.array(porteeDAssautSchema).min(1).optional(),
 }), {
   action: { label: 'Action' },
   movement: { label: 'Déplacement' },
   cannotDefend: { label: 'Défense impossible' },
+  sansCouvertDeStructure: { label: 'Sans couvert de Structure' },
   interdit: { label: 'Attaques interdites' },
 });
 export type GatingDeStatut = z.output<typeof gatingDeStatutSchema>;
