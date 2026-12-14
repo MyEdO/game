@@ -67,8 +67,7 @@
 .fenetre-du-tour #jet > .duel { height: 100%; padding: 0; }
 .fenetre-du-tour .duel > .place { overflow: auto; scrollbar-width: thin; line-height: 1.15; font-size: 14px; }
 .fenetre-du-tour .duel [data-place="fenetre/centre"] { text-align: center; }
-.fenetre-du-tour #suites > .place { inset: 0 !important; width: auto !important; }
-.fenetre-du-tour .duel #suites > .place { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; overflow: auto; scrollbar-width: thin; }
+.fenetre-du-tour .duel #suites > .place { inset: 0 !important; width: auto !important; display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; overflow: auto; scrollbar-width: thin; }
 .fenetre-du-tour [data-zone="fenetre.gestes"] { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; max-height: 100%; overflow: auto; scrollbar-width: thin; }
 .fenetre-du-tour .duel .plaque { height: auto; min-width: 0; flex: 0 1 auto; max-width: 100%; }
 .fenetre-du-tour .duel .plaque > div { white-space: normal; font-size: 13px; line-height: 1.1; padding: 3px 6px; }
