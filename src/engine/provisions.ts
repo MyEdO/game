@@ -1,37 +1,12 @@
 /**
- * Provisions & Faim — Livre de base, « Faim et Soif » (LDB 18 l.337-343).
- *
- * CRB 037 l.63-67 : le malus progressif porte sur le DR. Les échecs donnent le Désavantage
- *  sans altérer les Caractéristiques. Seul le passage à zéro atteint le Mouvement ou l’Endurance.
- *
- * Règles du Livre de base :
- *  - « Les Tests de Résistance pour supporter la faim … sont de plus en plus difficiles
- *    (-10 % de plus pour chaque Test) » (LDB 18 l.338) → modificateur −10 × (Tests déjà tentés).
- *  - « Les Personnages qui n'ont ni nourriture ni boisson ne peuvent pas récupérer de Points
- *    de Blessure ou se débarrasser de l'État Exténué de manière naturelle » (LDB 18 l.338) → `isStarving`
- *    est lu par `rest.ts` (lève la dette documentée là-bas).
- *  - Nourriture (LDB 18 l.342) : « lorsque vous n'avez plus de nourriture, vous devez effectuer un Test
- *    de Résistance tous les deux jours. Sur un premier échec, vous subissez une pénalité de –10 en
- *    Force et Endurance. À partir du deuxième échec, toutes les autres Caractéristiques sont
- *    réduites de -10 et vous subissez 1d10 Dégâts, qui ignore les PA, avec un minimum de 1
- *    Blessure. » Lecture : les Dégâts ignorent les PA mais restent réduits par le Bonus
- *    d'Endurance (le « minimum de 1 » serait sinon sans objet — même formulation que l'Exposition).
- *  - Talent « Brouet » (LDB 10 l.139) : « subsister avec la moitié de la nourriture
- *    nécessaire » (1 ration / 2 jours) et « Test concernant la faim tous les 3 jours et pas 2 ».
- *  - SOIF / privation d'eau (LDB 18 l.340) : « chaque jour sans eau nécessite un Test de Résistance. Sur un
- *    premier échec, vous subissez une pénalité de −10 en Intelligence, Force Mentale et Sociabilité.
- *    À partir du deuxième échec, toutes les autres Caractéristiques sont réduites de −10 et vous
- *    subissez 1d10 Dégâts, qui ignore les PA, avec un minimum de 1 Blessure. » Modélisée par
- *    `dailyWaterUpkeep`, sur le MÊME patron que la Faim (Tests de plus en plus durs LDB 18 l.338, dégâts
- *    réduits du BE min 1). L'accès à l'eau est décidé par l'APPELANT (`hasWater`) : abondante par
- *    défaut au Reikland (rivières/puits/auberges) ; à sec en mer (`vessel.waterLitres` épuisé, MDG
- *    ch.14) ou sous la règle optionnelle `penurie-d-eau` (siège, désert, souterrain). « Ni nourriture
- *    ni boisson … ne peuvent pas récupérer » (LDB 18 l.338) → `isDeprived` = affamé OU assoiffé, lu par `rest.ts`.
+ * Faim et Soif : Tests de privation, pénalités et dégâts, lus sur la règle `faim-et-soif` (`penaliteDEchec`,
+ * `chuteSansCritique`, rangée `test-suivant`) et sur le Talent porteur de `subsisterAvecPeu`. `isDeprived` est lu par
+ * `rest.ts`. LDB 18 l.336-342 ; LDB 10 l.139 ; CRB 037 l.61-67
  *
  * La nourriture vient du garde-manger (`GardeManger`) choisi par l'appelant : les objets `isRations` du sac
- * (`rationsDuSac`, LDB 66 l.20), ou la cale du navire à bord en mer (`upkeep.ts`).
- * CHOIX documenté (canon muet sur la résorption) : manger à nouveau remet les compteurs ET les
- * malus de faim à zéro.
+ * (`rationsDuSac`, LDB 66 l.20), ou la cale du navire à bord en mer (`upkeep.ts`). L'accès à l'eau aussi (`hasWater`) :
+ * à sec en mer (`vessel.waterLitres`, MDG 14) ou sous la règle optionnelle `penurie-d-eau`.
+ * Manger à nouveau remet les compteurs et les malus de faim à zéro (valeur maison, le canon est muet).
  *
  * Le collecteur `passiveMods` lit les pénalités dans `passifsDePrivation`.
  */
