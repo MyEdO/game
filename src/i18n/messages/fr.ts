@@ -718,7 +718,7 @@ export const fr = {
   'ecran.apercu': '{cout} de Mouvement',
   'ecran.apercu.cible': 'Cible : {cible}',
   'ecran.separateur': ' · ',
-  // La fiche d'un héros (`zonesDeLaFiche`, `src/hote/ecran.ts`) : ses Points, ses onglets, le détail d'une Compétence.
+  // La fiche d'un héros (`zonesDeLaFiche`, `src/hote/fiche.ts`) : ses Points, ses onglets, le détail d'une Compétence.
   'ecran.bien.bete': 'Bête',
   'ecran.bien.serviteur': 'Serviteur',
   'ecran.bien.vehicule': 'Véhicule',

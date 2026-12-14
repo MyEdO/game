@@ -13,6 +13,7 @@ import type {
   Etiquette,
   GesteDEdition,
   GesteDuNoyau,
+  GesteFermable,
   GesteDuCompendium,
   GesteDuBrouillon,
   IdDeCouche,
@@ -371,6 +372,16 @@ export const bouton = (id: string, libelle: string, jeu: Jeu, presse = false, re
 /** Un geste du noyau (`GesteDuNoyau`) en bouton, pressé quand il dit l'état courant, refusé avec sa raison. */
 export const boutonDeGeste = (id: string, libelle: string, g: GesteDuNoyau, refus: string | null, presse = false): Bouton =>
   bouton(id, libelle, { type: g.verbe, args: g.args }, presse, refus);
+
+/** Un formulaire d'un geste du noyau : chaque argument que le geste pose en saisie fixe, puis `saisies`. */
+export function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: string; args: unknown[] }; refus: string | null }, saisies: Saisie[]): Formulaire {
+  const fixes = f.geste.args.map((valeur, i): Saisie => ({ type: 'fixe', id: `${id}/${i}`, nom: String(i), optionnel: false, valeur }));
+  return { type: 'formulaire', id, libelle, verbe: f.geste.verbe, focus: false, refus: f.refus, champs: [...fixes, ...saisies.map((x) => ({ ...x, id: `${id}/${x.id}` }))] };
+}
+
+/** Un geste du noyau nommé en bouton (`boutonDeGeste`). */
+export const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }): Bouton => boutonDeGeste(id, g.libelle, g.geste, g.refus);
+
 
 /** Un choix (ou une liste) parmi les boutons `valeurs`. */
 export const choix = (id: string, libelle: string, valeurs: Bouton[], type: Choix['type'] = 'choix'): Choix => ({
