@@ -68,6 +68,7 @@ import type {
   PendingCascade,
   ScheduledEffect,
   EtatDialogue,
+  SauvegardeSuite,
   Suite,
 } from './pendings';
 import type { MedicState } from './acteDeSoin';
@@ -863,9 +864,11 @@ export interface EtatDeJeu {
   /** Tir rapide (LDB 10) : id du héros dont la visée d'interruption est ARMÉE pendant la pause (badge de la
    *  frise) — le prochain clic sur un adversaire (carte OU frise) déclenche `declencherLeTirPreventif`. `null` = aucune. */
   preemptAiming: string | null;
-  /** Sauvetage par le Destin en attente (LDB 17 l.29-32). */
+  /** Sauvetage par le Destin en attente (LDB 17 l.29-32) ; avant les Dégâts, la touche suspendue que sa reprise
+   *  rejoue (CRB 025 l.25). */
   pendingFateSave: ({ heroId: string } & (
     | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
+    | { source: 'avantLesDegats'; suite: Extract<SauvegardeSuite, { mode: 'melee' }>; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
     | { source: 'immediate'; cause: Extract<CauseDuDeces, { genre: 'hemorragie' }> }
     | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' | 'suffocation' }> }
   )) | null;

@@ -199,6 +199,8 @@ const NOMMES = [
   'fortune|fate',
   // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`.
   'fortune|fate|determination|perteDeResilience',
+  // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
+  'hit|immediate|slow|avantLesDegats',
   'floor|ceil',
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',

@@ -53,6 +53,8 @@ import { cadence, cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
 import { beatHold } from './combatDirector';
 import { programmer, enAttente, type Jeton } from './plateforme';
 import { fateSaveOptions } from '../engine/fortune';
+import { compteDuCoup } from '../engine/combat';
+import { catalogueDu } from '../engine/catalogueDu';
 import { reglageDeLaQuantite, reglageDuChoix, type Reglage } from './reglages';
 import { reglagesDuFlux, VERBE_DE_REGLAGE, type ArgumentsDuReglage } from './reglagesDuJet';
 import { axesDeLaFenetre, VERBE_DE_CHOIX, type FenetreAChoix } from './choixDesFenetres';
@@ -539,16 +541,26 @@ export function tickCombatAuto(get: Get, set: Set): void {
       return;
     case 'choice':
       // Auto-combat, ou combattant que l'IA conduit (`destinTranche`) : le Sauvetage par Destin est dépensé
-      // automatiquement pour éviter la mort, `eviter` s'il est offert (`fateSaveOptions`), sinon `survivre`. En Rapide,
-      // le Destin d'un héros que mène son joueur NE se touche PAS (la modale reste — vrai choix du joueur).
+      // automatiquement pour éviter la mort, `eviter` s'il est offert (`fateSaveOptions`), sinon `survivre`. Avant les
+      // Dégâts, le coup est nié s'il met le porteur à 0 Blessure ou moins ou lui inflige un Critique (`compteDuCoup`),
+      // sinon le Destin est gardé (#6166). En Rapide, le Destin d'un héros que mène son joueur NE se touche PAS (la
+      // modale reste — vrai choix du joueur).
       if (destinTranche(s) && pickActiveModalKey(s) === 'destin' && s.pendingFateSave) {
         const destin = s.pendingFateSave;
-        const eviter = fateSaveOptions(destin.source).includes('eviter');
+        const cat = catalogueDu(s);
+        const eviter = fateSaveOptions(destin.source, cat).includes('eviter');
+        const porteur = porteurParId(s, destin.heroId);
+        const assaillant = destin.source === 'avantLesDegats' ? porteurParId(s, destin.suite.attackerId) : undefined;
+        const coup = destin.source === 'avantLesDegats' && porteur && assaillant
+          ? compteDuCoup(destin.suite.res, destin.suite.weapon, assaillant, porteur, 0, cat).compte
+          : undefined;
+        const issue = destin.source !== 'avantLesDegats' ? (eviter ? 'eviter' : 'survivre')
+          : coup && porteur && (coup.blessures >= porteur.wounds.current || coup.critiques.length > 0) ? 'eviter' : 'accepter';
         programmer(() => {
           const courant = get();
           if (courant.pendingFateSave !== destin || pickActiveModalKey(courant) !== 'destin'
             || siegeDeLaCadence(courant) !== siege || !destinTranche(courant)) return;
-          jouerPourLeSiege(courant, siege, () => courant.fenetreChoisir('destin', 'issue', eviter ? 'eviter' : 'survivre'));
+          jouerPourLeSiege(courant, siege, () => courant.fenetreChoisir('destin', 'issue', issue));
         }, beatHold(get, 'autoResolve'));
       }
       return;

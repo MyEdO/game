@@ -188,7 +188,12 @@
           "book": "livre-de-base",
           "page": 170,
           "note": "LDB 17 l.31"
-        }
+        },
+        "moments": [
+          "hit",
+          "slow",
+          "immediate"
+        ]
       },
       {
         "id": "eviter",
@@ -211,7 +216,10 @@
           "book": "livre-de-base",
           "page": 170,
           "note": "LDB 17 l.32"
-        }
+        },
+        "moments": [
+          "hit"
+        ]
       }
     ],
     "variants": [
@@ -241,7 +249,12 @@
               "book": "core-rulebook-5e",
               "page": 133,
               "note": "CRB 025 l.26"
-            }
+            },
+            "moments": [
+              "hit",
+              "slow",
+              "immediate"
+            ]
           },
           {
             "id": "eviter",
@@ -264,7 +277,10 @@
               "book": "core-rulebook-5e",
               "page": 133,
               "note": "CRB 025 l.25"
-            }
+            },
+            "moments": [
+              "avantLesDegats"
+            ]
           }
         ]
       }
