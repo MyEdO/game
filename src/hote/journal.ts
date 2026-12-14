@@ -414,13 +414,13 @@ function texteDuCoup(e: EntreeDuCoup): string {
   return [teteDuCoup(e), ...(e.incidents ?? []).map((i) => texteDeLIncident(i, e.issue.attaquant, cible))].join(' ');
 }
 
-const ISSUE_SANS_TOUCHE = { manque: 'touche.manque', echangeNeutre: 'touche.echangeNeutre' } as const satisfies Record<string, MsgKey>;
-
 function teteDuCoup(e: EntreeDuCoup): string {
   if ('chiffres' in e) return phraseDeTouche(e.issue, e.chiffres, e.sansPrise, !!e.incidents?.some((i) => i.id === 'martyr'));
   const i = e.issue;
   switch (i.id) {
-    case 'manque': case 'echangeNeutre': return t(ISSUE_SANS_TOUCHE[i.id], { attaquant: i.attaquant, cible: i.cible });
+    // CRB 025 l.25
+    case 'manque': return i.sort ? t('touche.sortDejoue', { attaquant: i.attaquant, sort: refLabel('spells', i.sort), cible: i.cible }) : t('touche.manque', { attaquant: i.attaquant, cible: i.cible });
+    case 'echangeNeutre': return t('touche.echangeNeutre', { attaquant: i.attaquant, cible: i.cible });
     case 'rateEtAvantage': return t('touche.rateEtAvantage', { attaquant: i.attaquant, cible: i.cible, gain: libelleDeLUnite('fragmentDeGain', { n: i.n }, i.unite) });
     case 'horsDePortee': return t('touche.horsDePortee', { attaquant: i.attaquant });
     // LDB 62 l.272

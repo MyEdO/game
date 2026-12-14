@@ -84,6 +84,7 @@ const STATE_FIELDS = {
   pendingRoundStart: { init: null, resetOn: [] },
   preemptAiming: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingFateSave: { init: null, resetOn: [] },
+  fateSaveQueue: { init: [], resetOn: [] },
   pendingVictory: { init: null, resetOn: ['combatStart'] },
   // Vol terrestre en cours (#327 A5.1) : marqueur SURVIVANT à l'ouverture de combat (posé APRÈS
   // lancerLeCombat), éteint explicitement au teardown (`denouerLeVol`). Transitoire — jamais persisté.

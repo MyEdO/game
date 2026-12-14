@@ -4,10 +4,8 @@
  * « Not Today! » s'offre (CRB 025 l.26). Au cœur 4e, rien ne change (LDB 17 l.31-32). #6166
  */
 import { describe, expect, it } from 'vitest';
-import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { depense, reserve } from '../data/catalogueAvec.testkit';
-import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
+import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuDestin } from './destin.testkit';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { activeCombatant, maybeRunEnemyTurn } from './combatFlow';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -21,18 +19,6 @@ import { resetCadence, setCadence } from '../engine/cadence';
 import { OUVERTS_DU_CHOIX } from './choixDeFenetre';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
-
-/** Le catalogue du banc au cœur `coeur`, son Destin de fixture : « survivre » à la mort ; « eviter » sous un coup mortel
- *  au LDB, avant les Dégâts au CRB. */
-function catalogueDuDestin(coeur: Coeur): Catalogue {
-  const { regles: _, ...livre } = livreDe(catalogueDuBanc(SANS_DEROUTE));
-  const vivantes = (livre['characteristics.json'] ?? []).filter((c) => c.id !== 'destin');
-  const MORTS = ['hit', 'slow', 'immediate'] as const;
-  const destin = reserve('destin',
-    [depense('survivre', '4e', { moments: [...MORTS] }), depense('eviter', '4e', { moments: ['hit'] })],
-    [depense('survivre', '5e', { moments: [...MORTS] }), depense('eviter', '5e', { moments: ['avantLesDegats'] })]);
-  return composer({ ...livre, 'characteristics.json': [...vivantes, destin] }, { coeur, regles: SANS_DEROUTE });
-}
 
 /** Le héros à 12 Blessures et 1 Destin face à E, au cœur `coeur`. */
 function duel(coeur: Coeur) {

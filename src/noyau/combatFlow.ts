@@ -121,7 +121,6 @@ import {
   compteDuCoup,
   profilDuCoup,
   apresDeviations,
-  localisationRelanceeDe,
   sansLeCoupCritiqueIgnore,
   type CompteDuCoup,
   toucheAuJetPose,
@@ -952,6 +951,7 @@ import type {
   QueueDuCoup,
   Suite,
 } from './pendings';
+import { causeDuProjectile, recompteurDuCoup } from './combat/compteDuCoupSuspendu';
 import { APRES_COUP, type JetDuGroupe, type DispersionDifferee, type FuiteDuCRB, type IssueOpposee } from './pendings';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import {
@@ -2644,10 +2644,23 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
 export function finalizeHeroDeath(get: Get, set: SetFn, hero: Combatant, avantLeCoup: Combatant, a: Applique, foe?: Combatant): void {
   const cause = { genre: 'coup', ...(foe ? { assaillantId: foe.id } : {}) } as const;
   if ((hero.fate ?? 0) > 0) {
-    set({ pendingFateSave: { heroId: hero.id, source: 'hit', avantLeCoup, cause } });
+    ouvrirLaFenetreDuDestin(get, set, { heroId: hero.id, source: 'hit', avantLeCoup, cause });
   } else {
     constaterDeces(hero, cause, foe?.id ?? null, a, get().catalogue);
   }
+}
+
+/** Ouvre la fenêtre de Destin `p` : elle prend le slot `pendingFateSave` s'il est libre, sinon son rang dans la file
+ *  (`fateSaveQueue`) ; une fenêtre en vol n'est jamais écrasée. LDB 17 l.29 ; CRB 025 l.25 */
+function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu['pendingFateSave']>): void {
+  if (get().pendingFateSave) set({ fateSaveQueue: [...get().fateSaveQueue, p] });
+  else set({ pendingFateSave: p });
+}
+
+/** La tête de la file du Destin tranchée : la fenêtre suivante prend le slot, seule couture où la file avance. */
+export function avancerLaFileDuDestin(get: Get, set: SetFn): void {
+  const [suivante, ...reste] = get().fateSaveQueue;
+  set({ pendingFateSave: suivante ?? null, fateSaveQueue: reste });
 }
 
 /** Le porteur tel qu'avant le coup : copie profonde, prise avant toute écriture du coup sur lui (Blessures, Critiques,
@@ -2702,11 +2715,11 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   let touche = false;
   for (const c of [...acteursEnJeu(get()), ...betesHorsRencontre(get())]) {
-    if (c.id === get().pendingFateSave?.heroId) continue;
+    if ([get().pendingFateSave, ...get().fateSaveQueue].some((p) => p?.heroId === c.id)) continue;
     // CRB 042 l.55. Le d10 et le Destin de la fin de Round ont leur propre reprise.
     if ((c.fate ?? 0) > 0 && hemorragieImmediate(c, get().catalogue)) {
       if (!get().pendingFateSave && !get().pendingCascade?.mortaliteDuRound) {
-        set({ pendingFateSave: { heroId: c.id, source: 'immediate', cause: { genre: 'hemorragie' } } });
+        ouvrirLaFenetreDuDestin(get, set, { heroId: c.id, source: 'immediate', cause: { genre: 'hemorragie' } });
       }
       continue;
     }
@@ -2882,15 +2895,6 @@ function preEncaisser(cible: Combatant, lieu: HitLocation, blessures: number, co
   if (isInanimate(cible)) return [];
   const rechute = reinjuryBleed(cible, lieu, { degats: degatsRecus(coup), blessures });
   return rechute > 0 ? poserLEtat(cible, COND.hemorragique, rechute, cat, { auteur }) : [];
-}
-
-/** Le compte d'un coup suspendu après `n` Déviations, relu sur la cible intacte : arme, Projectile, ou coup du marin
- *  (MDG 13 l.584). */
-function recompteurDuCoup(attaquant: Combatant, cible: Combatant, coup: CoupSuspendu, cat: Catalogue): (n: number) => CompteDuCoup {
-  const touche = coup.mode === 'marin' ? coup.coupDuMarin : coup;
-  return touche.mode === 'melee'
-    ? (n) => compteDuCoup(touche.res, touche.weapon, attaquant, cible, n, cat)
-    : (n) => compterLesCritiquesDuProjectile(touche.touche, attaquant, cible, n, cat);
 }
 
 /**
@@ -3501,12 +3505,13 @@ function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDeSauvega
 }
 
 /** RÉ-ENTRE dans le site qu'une fenêtre de la cible (sauvegarde, Destin avant les Dégâts) avait suspendu, avec sa
- *  décision. La décision voyage sur la TOUCHE elle-même (`AttackResult.sauvegarde`, `AttackResult.destin`, jumeaux des
+ *  décision. La décision voyage sur la TOUCHE elle-même (`AttackResult.sauvegarde`, `AttackResult.destin`, et leurs jumeaux
+ *  `ToucheDeProjectile.sauvegarde`, `ToucheDeProjectile.destin`, jumeaux des
  *  `critiques: DecisionDeCritique[]` de la ré-entrée) : elle survit ainsi à la fenêtre SUIVANTE (Déviation Critique), qui
  *  repasse par le registre sans rejouer de dé ni de choix. */
 export function reprendreApresSauvegarde(get: Get, set: SetFn, suite: SauvegardeSuite, decision: Pick<AttackResult, 'sauvegarde' | 'destin'>): EntreeDuJournal[] {
   if (suite.mode === 'projectile') {
-    const appliquee = appliquerToucheDeProjectile(get, set, suite.touche, decision.sauvegarde);
+    const appliquee = appliquerToucheDeProjectile(get, set, { ...suite.touche, ...decision });
     // La reprise JOUE ce que l'appelant avait DÉCLARÉ : le rebond relit les PB FRAIS de la cible — un
     // coup IGNORÉ par la sauvegarde (`LDB 85 l.98`) n'a réduit personne, il ne rebondit pas. Une
     // Déviation Critique enchaînée ici le remporte dans SA charge : c'est elle qui le jouera.
@@ -3516,30 +3521,6 @@ export function reprendreApresSauvegarde(get: Get, set: SetFn, suite: Sauvegarde
   resumeMeleeAfterSuspension(get, set, suite.attackerId, suite.targetId, suite.weapon,
     { ...suite.res, ...decision }, { ...(suite.sousAttaque ? { sousAttaque: true } : {}), ...(suite.suite ? { suite: suite.suite } : {}) });
   return [];
-}
-
-/** Le compte d'une touche de Projectile sur la cible après `n` Déviations, ses Blessures relues à PA−n à sa
- *  Localisation : LDB 63 l.30, l.32 ; LDB 18 l.53 ; LDB 63 l.78. */
-function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Combatant, cible: Combatant, n: number, cat: Catalogue): CompteDuCoup {
-  const { mres, spell, overcastDamageSteps } = touche;
-  // CRB 070 l.15+31
-  const relancee = jeuDeCritique(false, cat) === 'crb' ? undefined : localisationRelanceeDe({ hit: !!mres.hit, critLocation: touche.critLocation });
-  const relance = relancee !== undefined;
-  const loc = relancee ?? mres.location ?? 'corps';
-  const aPleinesPA = (): number => evaluateMissile(caster, cible, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
-  let blessures = relance && !mres.degatsTransferes ? aPleinesPA() : (mres.woundsLost ?? 0);
-  if ((n !== 0 || relance) && !mres.degatsTransferes) {
-    const devie = apresDeviations(cible, loc, n, { casse: relance }, cat);
-    const recalculees = evaluateMissile(caster, devie, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
-    blessures += Math.max(0, recalculees - aPleinesPA());
-  }
-  const compte = critiquesDuCoup(cible, {
-    coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current, touche: true, relance, blessures,
-  }, undefined, cat);
-  return {
-    compte: relance ? sansLeCoupCritiqueIgnore(compte, mres.roll ?? 0, apresDeviations(cible, loc, n, undefined, cat), loc, cat) : compte,
-    lieu: loc, coupCritique: compte.critiques.some((c) => estUnCoupCritique(c.origine)),
-  };
 }
 
 /** Ce que le plan des Blessures critiques d'un coup lit — arme ou Projectile. */
@@ -3957,7 +3938,7 @@ function appliquerLaTouche(
     encaisse: (c) => { checkFocusInterruption(get, set, c); },
     ouvrirSauvegarde: (seuils, courant) => { pousserSauvegarde(set, target.id, seuils, laSuite(courant)); },
     ouvrirLeDestin: (courant) => {
-      set({ pendingFateSave: { heroId: target.id, source: 'avantLesDegats', suite: laSuite(courant), cause: { genre: 'coup', assaillantId: attacker.id } } });
+      ouvrirLaFenetreDuDestin(get, set, { heroId: target.id, source: 'avantLesDegats', suite: laSuite(courant), cause: { genre: 'coup', assaillantId: attacker.id } });
     },
   });
   res = apresModifiers.res;
@@ -5964,7 +5945,7 @@ export function resolveDeviation(get: Get, set: SetFn, etapeId: string, dev: Pen
 
 /** Fin d'une reprise auto-contenue (Test opposé, Projectile) : cible neutralisée → on lève engagement +
  *  effets psy (parité avec la mêlée), le journal de la reprise, la fin de combat. */
-function cloreLaReprise(get: Get, set: SetFn, target: Combatant, log: EntreeDuJournal[], attackerId: string): void {
+export function cloreLaReprise(get: Get, set: SetFn, target: Combatant, log: EntreeDuJournal[], attackerId: string): void {
   if (isOutOfAction(target, get().catalogue)) {
     clearEngagementOf(get().battle?.combatants ?? [], target.id);
     clearPsychOf(get().battle?.combatants ?? [], target.id);
@@ -7442,7 +7423,8 @@ function runCastFlow(get: Get, set: SetFn, target: Combatant, caster: Combatant,
  *  s'il joue MAINTENANT ce qui suit la touche (le rebond d'« Attaques en chaîne ») ou s'il le laisse à
  *  la reprise. `appliquee` = la touche est close (y compris « rien à appliquer » : immunité de Domaine,
  *  DR retombé sous le NI, coup ignoré par une sauvegarde) ; les deux `suspendue-*` NOMMENT la fenêtre
- *  qui rendra la main, et chacune porte la touche dans SA charge. */
+ *  qui rendra la main (`suspendue-sauvegarde` : la sauvegarde, ou le Destin avant les Dégâts), et chacune porte la
+ *  touche dans SA charge. */
 type IssueDeTouche = 'appliquee' | 'suspendue-sauvegarde' | 'suspendue-deviation' | 'cible-absente';
 
 /** Ce que rend l'application d'une touche : ses lignes de journal ET son état de fenêtre. */
@@ -7457,9 +7439,6 @@ function clore(get: Get, touche: ToucheDeProjectile, lignes: EntreeDuJournal[], 
   if (get().battle) bus.emit(EVT.ANIM_ATTACK, { from: touche.de, to: touche.targetId, result, kind: 'spell', projectile: true, spell: touche.spell.id, defense: 'aucune' });
   return { issue: 'appliquee', lignes };
 }
-
-/** Cause du Coup Critique d'une touche de Projectile. LDB 46 l.30. */
-const causeDuProjectile = (t: Pick<ToucheDeProjectile, 'critWound'>): CauseCoupCritique | null => (t.critWound ? 'incantation-critique' : null);
 
 /**
  * LA TOUCHE d'un Projectile magique, APPLIQUÉE (#1508) — HISSÉE hors de la closure d'`applyCast` pour
@@ -7478,7 +7457,7 @@ const causeDuProjectile = (t: Pick<ToucheDeProjectile, 'critWound'>): CauseCoupC
  * (`planifierLesCritiques`, `appliquerLesCritiques`) ; une fenêtre de Critique la ré-entre avec ses
  * décisions (`ch.critiques`), sur la touche déjà passée par les sauvegardes.
  */
-function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectile, sauvegarde?: { sauve: boolean }): ToucheAppliquee {
+function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectile): ToucheAppliquee {
   const lignes: EntreeDuJournal[] = [];
   // `actorIn` (combat OU groupe) et non `inBattleId` : un Projectile se lance aussi HORS COMBAT
   // (couture D d'`applyCast`, `battle == null`) — les protagonistes y vivent dans le groupe.
@@ -7506,10 +7485,16 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     // Sauvegardes « après la touche » — MÊME registre ordonné que le coup physique
     // (`noyau/combat/hitModifiers`), et c'est SON site unique : Démoniaque/Protection (LDB 85 l.98),
     // Dôme (LDB 47 l.410, qui nomme les attaques magiques), Martyr.
+    // La décision d'une fenêtre déjà tranchée voyage sur la touche (`ch.sauvegarde`, `ch.destin`), que la fenêtre suivante
+    // emporte : aucun dé ni choix ne se rejoue à la reprise.
     const apresModifiers = runHitModifiers({
-      get, attacker: caster, target: cible, res: sauvegarde ? { ...coup, sauvegarde } : coup, attaque: 'magique', differe: false,
+      get, attacker: caster, target: cible, attaque: 'magique', differe: false,
+      res: { ...coup, ...(ch.sauvegarde ? { sauvegarde: ch.sauvegarde } : {}), ...(ch.destin ? { destin: ch.destin } : {}) },
       encaisse: (c) => { checkFocusInterruption(get, set, c); },
       ouvrirSauvegarde: (seuils) => { pousserSauvegarde(set, cible.id, seuils, { mode: 'projectile', touche: ch }); },
+      ouvrirLeDestin: () => {
+        ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', suite: { mode: 'projectile', touche: ch }, cause: { genre: 'coup', assaillantId: caster.id } });
+      },
     });
     if (apresModifiers.suspendu) return { issue: 'suspendue-sauvegarde', lignes }; // suspendu AVANT toute mutation : cette cible reprendra par l'applier
     coup = apresModifiers.res;
@@ -9373,7 +9358,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   // (1) Un mourant à Destin non résolu → suspend : la RESSOURCE en décide, comme au coup (`finalizeHeroDeath`). LDB 17 l.9, l.29
   const dying = battle.combatants.find((c) => (c.fate ?? 0) > 0 && inDeathCondition(c, catalogue));
   if (dying) {
-    set({ pendingFateSave: { heroId: dying.id, source: 'slow', cause: causeDeLaMortLente(dying) } });
+    ouvrirLaFenetreDuDestin(get, set, { heroId: dying.id, source: 'slow', cause: causeDeLaMortLente(dying) });
     return;
   }
   // (2) Finaliser les morts lentes restantes (sans Destin) ; leurs déclencheurs suivent au balayage (`constaterLesMisesHorsDeCombat`).
@@ -9389,7 +9374,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     .filter((d): d is { c: Combatant; annonce: EntreeDuJournal } => !!d.c && !d.c.dead && !d.c.outOfRencontre);
   const bleedFate = doomedBleed.find((d) => (d.c.fate ?? 0) > 0);
   if (bleedFate) {
-    set({ pendingFateSave: { heroId: bleedFate.c.id, source: 'slow', cause: { genre: 'hemorragie' } } });
+    ouvrirLaFenetreDuDestin(get, set, { heroId: bleedFate.c.id, source: 'slow', cause: { genre: 'hemorragie' } });
     return;
   }
   for (const d of doomedBleed) {

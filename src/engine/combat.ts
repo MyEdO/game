@@ -1998,8 +1998,8 @@ export function profilDuCoup(weapon: Weapon, retenu: boolean, cat: Catalogue = c
   return { ...w, qualities: kept, noFamilyQualities: true };
 }
 
-/** Qui frappe qui, gelés au jet par `nomDe`. */
-export interface CampsDuCoup { attaquant: PlayerText; cible: PlayerText }
+/** Qui frappe qui, gelés au jet par `nomDe` ; `sort` quand le coup est un Sort. LDB 46 l.30 ; CRB 025 l.25 */
+export interface CampsDuCoup { attaquant: PlayerText; cible: PlayerText; sort?: { id: string } }
 
 /** Termes d'une touche que l'application ne change pas. MDG 13 l.605, l.614 ; AA 10 l.98 ; ADE II 08 l.292 ; LDB 46 l.30. */
 export interface ToucheDuCoup extends CampsDuCoup {
@@ -2011,7 +2011,6 @@ export interface ToucheDuCoup extends CampsDuCoup {
   /** `siegeMultiplier` du coup quand il dépasse 1. ADE II 08 l.292 */
   siege?: number;
   coque?: 'petites-armes' | 'taille';
-  sort?: { id: string };
 }
 
 /** Ce que le coup a fait. LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
