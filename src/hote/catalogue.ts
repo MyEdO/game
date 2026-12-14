@@ -6,7 +6,7 @@
  */
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
-import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaComposition, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { composerLaComposition, texteDuRefus, type CompositionAJuger, type Livre, type Modifications } from '../data/schemas/catalogue/composition';
 import { memoByDeps } from '../lib/memoParIdentite';
 
@@ -31,9 +31,10 @@ const AUCUN_LIVRE: Livre = Object.freeze({});
 
 /** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition` (`composerLaComposition`), mémoïsé
  *  par la bibliothèque, la version de la base vivante (#5068), l'identité de ses modifications, celle de son livre,
- *  l'empreinte de ses règles et son cœur. Une composition refusée LÈVE en nommant ses refus. */
+ *  l'empreinte de ses règles et son cœur (`coeurDeLaComposition` : le défaut et le cœur qui le nomme partagent leur
+ *  catalogue). Une composition refusée LÈVE en nommant ses refus. */
 export const composerLeJeu = (composition: CompositionAJuger): Catalogue =>
-  retenu([bibliotheque, versionDeLaBibliotheque(), composition.modifications ?? AUCUNE_MODIFICATION, composition.livre ?? AUCUN_LIVRE, empreinte(composition.regles), composition.coeur], () => {
+  retenu([bibliotheque, versionDeLaBibliotheque(), composition.modifications ?? AUCUNE_MODIFICATION, composition.livre ?? AUCUN_LIVRE, empreinte(composition.regles), coeurDeLaComposition(composition)], () => {
     const composee = composerLaComposition(bibliotheque, composition);
     if (!composee.ok) throw new Error(`Composition refusée :\n${composee.refus.map(texteDuRefus).join('\n')}`);
     return composee.catalogue;
