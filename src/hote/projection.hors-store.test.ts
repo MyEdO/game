@@ -15,7 +15,7 @@ import { createHero } from '../engine/character';
 import { testValue } from '../engine/skills';
 import { COND, poserLEtat } from '../engine/conditions';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
-import { heroDuDuel, ouvrirLeDuel } from '../noyau/combatDeTest.testkit';
+import { donnerUnTourNeuf, heroDuDuel, ouvrirLeDuel } from '../noyau/combatDeTest.testkit';
 import { COUR, courDeFerme } from '../scenes/fixtures/plans.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -434,7 +434,8 @@ describe('le couvert de l’aperçu (`combat.apercu.couvert`, #5217)', () => {
       const abritee: Scene = { ...emptyScene('couvert-d-arete', 20, 20, CAT), walls: [{ x: 8, y: 8, side: 'N', structure: 'mur-a-ossature-en-bois' }] };
       placeCombatant(tireur, abritee, { x: 5, y: 5 });
       placeCombatant(cible!, abritee, { x: 8, y: 8 });
-      banc.setState({ scene: abritee, battle: { ...b, turn: b.order.indexOf(tireur.id), action: null, movementUsed: 0, acted: false, preview: { kind: 'attaque', targetId: cible!.id } } });
+      banc.setState({ scene: abritee });
+      donnerUnTourNeuf(banc, tireur.id, { preview: { kind: 'attaque', targetId: cible!.id } });
       const apercu = () => projeter(banc.getState() as EtatPourLaProjection, 0, 0, PROJECTION_SANS_BORNE).combat!.apercu!;
       expect(apercu().couvert, 'la Structure à ossature de bois abrite la cible (AA 10 l.23)').toMatchObject({ value: -10, ref: refDeRegle('cible-sous-couverture') });
       banc.setState({ scene: { ...abritee, walls: [] } });

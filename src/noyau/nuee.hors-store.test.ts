@@ -1,4 +1,5 @@
 import { poserLElan } from '../engine/elan';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -183,7 +184,7 @@ describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 
     const nuee = battle.combatants.find((c) => c.id === nueeId)!;
     const hero = battle.combatants.find((c) => c.id === heroId)!;
     engage(nuee, hero);
-    banc.setState({ battle: { ...battle, turn: battle.order.indexOf(nueeId), action: null, acted: false, movementUsed: 0 } });
+    donnerUnTourNeuf(banc, nueeId);
 
     banc.getState().rompreLEngagement();
 

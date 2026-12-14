@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { createHero } from '../engine/character';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
@@ -32,7 +33,8 @@ function auBordDuTablier() {
   b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
   H.engagedWith = [];
   placeCombatant(H, scene, { x: 7, y: 6, z: 1 });
-  banc.setState({ scene, journal: [], refus: null, battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false, movedPreAction: false, reachable: new Map(), preview: null } });
+  banc.setState({ scene, journal: [], refus: null });
+  donnerUnTourNeuf(banc, H.id, { movedPreAction: false, reachable: new Map(), preview: null });
   return H;
 }
 

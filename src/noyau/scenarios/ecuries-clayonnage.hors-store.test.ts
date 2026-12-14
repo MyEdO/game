@@ -1,4 +1,5 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { couvertDuTir, lineOfSightCover, makeLosMemo, type LosMemo } from '../../noyau/monde/lineOfSight';
 import { wallBetween, areteOcculteEntre, structureAt, emptyScene, type Scene } from '../../noyau/monde/scene';
@@ -97,8 +98,8 @@ function ouvrirCombat() {
 }
 type Bataille = ReturnType<typeof ouvrirCombat>;
 /** L'entrée d'IA du tour de `e` — le curseur de tour posé sur lui, comme le fait la boucle. */
-function entreeDuTour(b: Bataille, e: Bataille['combatants'][number]) {
-  banc.setState({ battle: { ...banc.getState().battle!, turn: b.order.indexOf(e.id), acted: false, action: null, movementUsed: 0 } });
+function entreeDuTour(e: Bataille['combatants'][number]) {
+  donnerUnTourNeuf(banc, e.id);
   return buildAiInput(e, banc.getState);
 }
 /** L'ennemi que la carte arme d'une arme à DISTANCE — nommé par son ARMEMENT, pas par son id. */
@@ -152,7 +153,7 @@ describe('IA hors siège — aucune décision ne porte sur une structure', () =>
   const decisionsDesEnnemis = () => {
     const b = ouvrirCombat();
     return b.combatants.filter((c) => c.kind === 'ennemi').map((e) => {
-      const input = entreeDuTour(b, e);
+      const input = entreeDuTour(e);
       const action = chooseEnemyAction(input) as { kind: string; targetId?: string; thenTargetId?: string };
       const cible = b.combatants.find((c) => c.id === (action.targetId ?? action.thenTargetId));
       return { ennemi: e, input, action, cible };
@@ -209,7 +210,7 @@ describe('IA — le mémo de Ligne de Vue du tour est PORTEUR (clé from→to)',
     const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
     expect(ennemis.length).toBeGreaterThan(0);
     for (const e of ennemis) {
-      const input = entreeDuTour(b, e);
+      const input = entreeDuTour(e);
       expect(input.losMemo, `${e.label} : aucun mémo de tour`).toBeTruthy();
       expect(chooseEnemyAction(input), `${e.label}`).toEqual(chooseEnemyAction({ ...input, losMemo: undefined }));
     }
@@ -219,7 +220,7 @@ describe('IA — le mémo de Ligne de Vue du tour est PORTEUR (clé from→to)',
     const b = ouvrirCombat();
     const tireurs = tireurDe(b);
     expect(tireurs.length, 'la fixture arme bien un tireur').toBe(1);
-    const input = entreeDuTour(b, tireurs[0]);
+    const input = entreeDuTour(tireurs[0]);
     expect(chooseEnemyAction(input).kind, 'mémo réel : il voit et il tire').toBe('tir');
     /** Le mémo AVEUGLE : il répond « rien n'est visible » sans jamais consulter la carte. */
     const aveugle: LosMemo = { cover: () => ({ blocked: true, cover: 'totale' }), clear: () => false };

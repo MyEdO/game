@@ -9802,7 +9802,7 @@ export function emettreLApproche(battle: Pick<BattleState, 'combatants'>, acteur
  *  qui précède une frappe (`attackClickCommit`) l'écrivent. */
 export function journaliserLEscalade(get: Get, mover: Combatant, path: readonly Pt[]): void {
   const scene = get().scene;
-  if (scene && path.some((p, i) => i > 0 && climbEdgeBetween(scene, path[i - 1], p)?.climb)) {
+  if (scene && path.some((p, i) => i > 0 && climbEdgeBetween(scene, path[i - 1], p, get().catalogue)?.climb)) {
     get().battle!.log.push(ev('deplacement', ligneDeTexte(tr('climb.auto', { name: nomDe(mover) })), mover.id));
   }
 }
