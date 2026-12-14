@@ -3,27 +3,35 @@
  * (LDB 14 l.17-20), sur la cour (`../../combat-suite.md`, sections `maladresse`).
  */
 import { COMBATTANTS, DIT, TOUR_D_ILYANWE } from './dome.ts';
-import type { Ecran, EtatDeCombat, Fenetre } from './maquette.ts';
+import { bouton, entite, jet, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
+import type { Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Element } from '../../../../../../src/hote/elements.ts';
 
-/** L'état `nom` sur le tour d'Ilyanwe. */
-const maladresse = (nom: string, fenetre: Fenetre): EtatDeCombat => ({
-  nom, gabarit: 'fenetre-du-bas', cour: { etat: 'jet' }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE([DIT.orc, DIT.charge, 'Ilyanwe la Voilée : maladresse (66) !']), fenetre,
+/** L'état `nom` sur le tour d'Ilyanwe : le jet qu'elle montre (`rangee`, le double raté ou la table tirée et son
+ *  sceau), la table qu'il lui impose (`table`), le geste qui avance. */
+const maladresse = (nom: string, rangee: Element[], table: Element[], geste: string): EtatDeLaFenetre => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'jet' }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE([DIT.orc, DIT.charge, 'Ilyanwe la Voilée : maladresse (66) !']),
+  zones: zonesDeLaFenetre({
+    'fenetre.titre': [ligne('titre', 'Maladresse')],
+    'fenetre.corps': [
+      entite('heros/ilyanwe', COMBATTANTS.ilyanwe.nom, [
+        portrait('ilyanwe'), ligne('motif', 'Échec sur un double : 66'), ...rangee,
+        ligne('issue/table', 'Tableau', 'alerte'), ligne('issue/nom', 'des Oups !', 'alerte'),
+      ], 'alerte'),
+      entite('table', 'Oups !', table),
+    ],
+    'fenetre.gestes': [{ ...bouton('suite', geste, { type: 'jetValider', args: ['cascade'] }), focus: true }],
+  }),
 });
-const OUPS = { tableau: 'Oups !' };
 
 export default {
   etats: [
-    maladresse('maladresse-tirage', {
-      titre: 'Maladresse',
-      heros: { role: 'subit', qui: 'ilyanwe', motif: { double: 66 }, des: [60, 6], issue: OUPS },
-      centre: { role: 'table', nom: 'Oups !', table: 'Tableau des Oups !', tire: null, texte: 'Tout Test de combat qui est un échec et dont le résultat du jet est un double est une Maladresse, ce qui signifie que quelque chose de très déplaisant vient de se produire.' },
-      gestes: [{ libelle: 'Lancer le dé', principal: true }], reserves: [],
-    }),
-    maladresse('maladresse', {
-      titre: 'Maladresse',
-      heros: { role: 'subit', qui: 'ilyanwe', motif: { double: 66 }, des: [60, 4], tire: 64, issue: OUPS },
-      centre: { role: 'table', nom: 'Oups !', table: 'Tableau des Oups !', texte: 'Vous trébuchez franchement et peinez à vous redresser. Vous perdez votre prochain Mouvement.' },
-      gestes: [{ libelle: 'Continuer', principal: true }], reserves: [],
-    }),
+    maladresse('maladresse-tirage', [jet('jet', { libelle: 'Corps à corps', resultat: '66' })], [
+      jet('tirage', { libelle: 'Tableau des Oups !' }), ligne('tirage/dit', 'à tirer au d100'),
+      ligne('texte', 'Tout Test de combat qui est un échec et dont le résultat du jet est un double est une Maladresse, ce qui signifie que quelque chose de très déplaisant vient de se produire.'),
+    ], 'Lancer le dé'),
+    maladresse('maladresse', [jet('jet', { libelle: 'Tableau des Oups !', resultat: '64' }), puce('tirage', 'Tableau des Oups !', '64')], [
+      ligne('texte', 'Vous trébuchez franchement et peinez à vous redresser. Vous perdez votre prochain Mouvement.'),
+    ], 'Continuer'),
   ],
 } satisfies Ecran;

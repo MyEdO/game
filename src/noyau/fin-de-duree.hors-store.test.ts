@@ -183,7 +183,7 @@ describe('fin de durée — un héros en bataille la vit une fois, sur sa copie 
 });
 
 describe('fin de durée — un sort dissipé s’achève et joue sa fin (LDB 46 l.160 ; VDM 08 l.518)', () => {
-  it('Dissiper le sort : l’effet part, sa fin se joue juste après la ligne de Dissipation', () => {
+  it('Dissiper le sort : l’effet part, sa fin se joue juste après l’entrée de Dissipation atteinte', () => {
     const { heros, ennemi } = ouvrirLeCombat();
     heros.skills = [...heros.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }];
     const sort = { spellId: 'sort-de-la-fixture-6043', ni: 1, casterId: ennemi.id, label: 'Sort de la fixture' };
@@ -196,9 +196,9 @@ describe('fin de durée — un sort dissipé s’achève et joue sa fin (LDB 46 
     expect(ennemi.activeEffects?.some((e) => e.flowAtExpiry)).toBe(false);
     expect(stacks(ennemi, COND.extenue)).toBe(avant + 1);
     const log = banc.getState().battle!.log.map((e) => e.entree);
-    const { index, suite } = finEtSuite(log, t('cs.dispelDone', { spell: sort.label, extra: '' }));
-    expect(index).toBeGreaterThanOrEqual(0);
-    expect(estExtenue(suite)).toBe(true);
+    const index = log.findIndex((e) => e.sorte === 'etendu' && e.test === 'dissipation');
+    expect(log[index]).toMatchObject({ sorte: 'etendu', test: 'dissipation', objet: sort.label, cible: sort.ni });
+    expect(estExtenue(log[index + 1])).toBe(true);
   });
 });
 

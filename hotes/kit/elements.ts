@@ -38,13 +38,22 @@ export const symbolesDesMotifs = (ref: ReadonlyMap<string, string>, motifs: Moti
 export const groupeDuDecor = (decor: Plan['decor'], ref: ReadonlyMap<string, string>, motifs: MotifsDuProjet, L: number, H: number, cote: number): string =>
   `<g class="decor">${decor.fragments.join('')}${decor.poses.map((p) => poseDuSymbole(ref.get(p.symbole)!, motifs, p.x * L, p.y * H, cote * p.echelle, p.miroir)).join('')}</g>`;
 
+/** Les éléments que prend une place de zones `zones` : ceux de sa `zone`, de ses `ids` s'il en nomme, un id fini par `/`
+ *  nommant chaque id qui commence par lui, le seul de rang `rang` parmi eux s'il en a un (`elements_de`,
+ *  `hotes/godot/projet/scripts/zone.gd`). */
+export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly string[]; rang?: number }, zones: Partial<Record<Z, readonly Element[]>>): readonly Element[] => {
+  const retenus = (zones[p.zone] ?? []).filter((e) => !p.ids || p.ids.some((i) => e.id === i || (i.endsWith('/') && e.id.startsWith(i))));
+  return p.rang === undefined ? retenus : retenus.slice(p.rang, p.rang + 1);
+};
+
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
- *  ses couches, le portrait d'un combattant, les symboles des plans (`MotifsDuProjet`) et le cadre de leur décor. */
+ *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette), les symboles des plans (`MotifsDuProjet`)
+ *  et le cadre de leur décor. */
 export interface DessinsDeLHote {
   icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
-  portrait: (combattant: string) => string;
+  portrait: (combattant: string, taille?: 'menu' | 'petit') => string;
   figurine?: (combattant: string) => string;
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;
@@ -68,7 +77,7 @@ export const gesteDuBouton = (b: Bouton) => `${nomme('bouton', b.id)} ${joue(b.j
 export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
 
 /** Le bouton joue une commande de l'hôte ou signale un geste local à la page. */
-export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'petite' | 'moyenne' | 'appel' = 'moyenne'): string {
+export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'petite' | 'moyenne' | 'appel' | 'geste' = 'moyenne'): string {
   const jeu = 'jeu' in b ? b : null;
   const attrs = jeu ? `${gesteDuBouton(jeu)} aria-pressed="${jeu.presse}"` : `data-geste="${esc(b.id)}"`;
   return plaque(esc(b.libelle), attrs, {
@@ -83,7 +92,8 @@ const choix = (c: Choix, d: DessinsDeLHote) => {
   return `<div ${nomme(c.type, c.id, c.ton)}>${rubrique({ texte: `${c.icone ? picto(d.icone(c.icone), 15) : ''}${esc(c.libelle)}` })}${c.type === 'liste' ? defile(valeurs) : valeurs}${c.refus ? glose({ texte: esc(c.refus), variante: 'avertissement' }) : ''}</div>`;
 };
 
-/** Une saisie, dans sa place qui dit son type, son argument et s'il est optionnel. */
+/** Une saisie, dans sa place qui dit son type, son argument et s'il est optionnel ; une saisie à choix requise, ce qui
+ *  ferme son formulaire tant qu'elle attend sa valeur (`data-attente`). */
 function saisie(s: Saisie): string {
   const place = (corps: string, valeurs = '') =>
     `<div ${nomme(s.type, s.id)} data-saisie="${s.type}" data-nom="${esc(s.nom)}" data-optionnel="${s.optionnel}"${valeurs}>${corps}</div>`;
@@ -91,7 +101,7 @@ function saisie(s: Saisie): string {
     case 'fixe': return place('', ` data-valeur="${esc(JSON.stringify(s.valeur))}"`);
     case 'saisieChoix': return place(
       `${rubrique({ texte: esc(s.libelle) })}${segments(s.valeurs.map((v, i) => [String(i), esc(v.libelle), v.refus] as const), String(s.valeurs.findIndex((v) => v.presse)), 'data-a="valeur"')}`,
-      ` data-valeurs="${esc(JSON.stringify(s.valeurs.map((v) => v.valeur)))}"`,
+      ` data-valeurs="${esc(JSON.stringify(s.valeurs.map((v) => v.valeur)))}"${s.optionnel ? '' : ` data-attente="${esc(s.attente)}"`}`,
     );
     case 'saisieNombre': return place(champ(esc(s.libelle), `min="${s.min}" max="${s.max}" step="${s.pas}"`, { valeur: String(s.valeur), nature: 'nombre' }));
     case 'saisieTexte':
@@ -101,13 +111,37 @@ function saisie(s: Saisie): string {
   }
 }
 
-/** Un formulaire : son libellé, ses saisies dans l'ordre des arguments de son verbe, puis la plaque qui le joue. */
-const formulaire = (f: Formulaire) =>
-  `<form ${nomme('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), 'data-a="formulaire"', { armee: f.focus || f.principal, fermee: f.refus !== null, titre: esc(f.refus ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
+/** L'attente de la première saisie à choix requise de `champs`, à toute profondeur, dont aucune valeur n'est pressée. */
+const attenteDes = (champs: readonly Saisie[]): string | undefined => {
+  for (const s of champs) {
+    if (s.type === 'saisieChoix' && !s.optionnel && !s.valeurs.some((v) => v.presse)) return s.attente;
+    if (s.type === 'saisieObjet') {
+      const a = attenteDes(s.champs);
+      if (a !== undefined) return a;
+    }
+  }
+  return undefined;
+};
+
+/** Un formulaire : son libellé, ses saisies dans l'ordre des arguments de son verbe, puis la plaque qui le joue, fermée
+ *  par son refus, ou, sans refus, par l'attente d'une saisie à choix requise (`data-attente` sur la plaque, que
+ *  `ouvrirSelonLesSaisies` relit). */
+const formulaire = (f: Formulaire) => {
+  const attente = f.refus === null ? attenteDes(f.champs) : undefined;
+  const raison = f.refus ?? attente;
+  const attrs = `data-a="formulaire"${f.refus === null ? ' data-attente' : ''}`;
+  return `<form ${nomme('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), attrs, { armee: f.focus || f.principal, fermee: raison !== undefined && raison !== null, titre: esc(raison ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
+};
 
 /** Un curseur : son libellé et le nombre réglé, son verbe et ses arguments posés sur sa place. */
 const curseur = (c: Curseur) =>
   `<div ${nomme('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments }))}">${champ(esc(c.libelle), `min="${c.min}" max="${c.max}" step="${c.pas}"${c.refus ? ' disabled' : ''}`, { valeur: String(c.valeur), nature: 'nombre' })}</div>`;
+
+/** Les deux d10 du d100 `resultat`, la dizaine puis l'unité. */
+export const facesDuD100 = (resultat: string | null): string[] => {
+  const n = Number(resultat) % 100;
+  return resultat === null ? ['', ''] : [String(n - (n % 10)), String(n % 10)];
+};
 
 /** À gauche le premier testeur, à droite son opposant. Le dé masqué, les tables et les dés autres que
  *  le d100 gardent la lecture que sert la projection. */
@@ -117,7 +151,7 @@ export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   const resultat = de === null && (j.cible !== null || j.id === 'defense')
     ? d10('') + d10('') + sceau('', 'moyen', { etat: 'vide' })
     : deNumerique && (j.cible !== null || marchand)
-    ? de.padStart(2, '0').slice(-2).split('').map(d10).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
+    ? facesDuD100(de).map(d10).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
     : deNumerique ? d10(de) : marchand ? '' : esc(de ?? '');
   const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
@@ -352,6 +386,20 @@ export function appelDuFormulaire(form: HTMLElement): Appel {
   return { type: form.dataset.verbe!, args };
 }
 
+/** La plaque du formulaire `form` qu'aucun refus ne ferme (`data-attente`), fermée comme `plaque` la ferme par l'attente
+ *  de sa première saisie à choix requise sans valeur, ouverte quand chacune en a une. */
+function ouvrirSelonLesSaisies(form: HTMLElement): void {
+  const b = form.querySelector<HTMLButtonElement>(':scope > [data-a="formulaire"][data-attente]');
+  if (!b) return;
+  const attente = [...form.querySelectorAll<HTMLElement>('[data-saisie="saisieChoix"][data-attente]')].find((p) => valeurDe(p) === undefined)?.dataset.attente;
+  b.disabled = attente !== undefined;
+  b.classList.toggle('fer', b.disabled);
+  b.classList.toggle('fermee', b.disabled);
+  b.classList.toggle('laiton', !b.disabled);
+  if (attente === undefined) delete b.dataset.bulle;
+  else b.dataset.bulle = attente;
+}
+
 /** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
  *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
  *  saisie à choix devient la valeur tenue. */
@@ -364,6 +412,8 @@ export function jeuDuClic(cible: EventTarget | null): Jeu | null {
       b.setAttribute('aria-pressed', String(b === presse));
       b.classList.toggle('la', b === presse);
     });
+    const form = presse.closest<HTMLElement>('form[data-verbe]');
+    if (form) ouvrirSelonLesSaisies(form);
     return null;
   }
   if (presse?.dataset.a === 'formulaire') return appelDuFormulaire(presse.closest<HTMLElement>('form')!);
@@ -382,6 +432,15 @@ export function jeuDuCurseur(champ: EventTarget | null): Jeu | null {
 /** Branche sur `racine` les clics et les réglages de ses éléments, chaque jeu remis à `jouer`. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
   racine.addEventListener('click', (ev) => {
+    const jeu = jeuDuClic(ev.target);
+    if (jeu) {
+      ev.preventDefault();
+      jouer(jeu);
+    }
+  });
+  // Une pièce dessinée de rôle bouton (une partie de la silhouette) se joue au clavier comme un bouton.
+  racine.addEventListener('keydown', (ev) => {
+    if ((ev.key !== 'Enter' && ev.key !== ' ') || !(ev.target instanceof Element) || ev.target.getAttribute('role') !== 'button') return;
     const jeu = jeuDuClic(ev.target);
     if (jeu) {
       ev.preventDefault();

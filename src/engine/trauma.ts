@@ -42,14 +42,15 @@ import type { FlowTestNode } from './flowCore';
 import { poserEnjeu } from './enjeuDuTest';
 import { isPainless, traitPassiveMods } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { entreeDuCodex, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
-import { RULE_REF, type CodexTarget } from './ruleRefs';
+import type { CodexTarget } from './ruleRefs';
+import { refDeRegle } from './reglesChiffrees';
 import { talentPassiveMods, traitsConferes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { sourceSuspended } from './suspension';
-import { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
+import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties } from './passifsDIvresse';
 import { hasActiveFlag } from './activeFlags';
 import { wornSocialMods, qualityWearMods } from './wearPenalty';
@@ -1116,11 +1117,11 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   if (c.diseases?.length && modSurvives(c, 'maladie', cat)) {
     out.push(...diseasePassiveOps(c, cat));
   }
-  const faim = { kind: 'faim' as const, src: RULE_REF['faim-et-soif'] };
-  if (c.hunger && coeurDeLaPartie(cat) === '4e' && modSurvives(c, 'faim', cat)) {
+  const faim = { kind: 'faim' as const, src: refDeRegle('faim-et-soif') };
+  if (c.hunger && penaliteDEchec('faim-et-soif', cat) === 'caracteristiques' && modSurvives(c, 'faim', cat)) {
     for (const key of CHAR_KEYS) for (const mod of hungerCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, ...faim });
   }
-  if (c.thirst && coeurDeLaPartie(cat) === '4e' && modSurvives(c, 'faim', cat)) { // LDB 18 l.340.
+  if (c.thirst && penaliteDEchec('faim-et-soif', cat) === 'caracteristiques' && modSurvives(c, 'faim', cat)) { // LDB 18 l.340.
     for (const key of CHAR_KEYS) for (const mod of thirstCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, ...faim });
   }
   // Ivresse (LDB 09 l.475) : kind `ivresse`. Gaté à la

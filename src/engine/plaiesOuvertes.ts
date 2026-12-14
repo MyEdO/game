@@ -1,11 +1,11 @@
-import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Applique } from './faits';
 import { nomDe } from './nom';
 import type { Combatant } from './types';
 
-/** CRB 038 l.31. Le risque dépend du cœur, y compris sous les blessures alternatives. */
+/** CRB 038 l.31 */
 export function plaiesOuvertesActives(cat: Catalogue): boolean {
-  return coeurDeLaPartie(cat) === '5e' && regle('maladie-mode', cat) === 'full';
+  return entreeDe('regles', 'guerison-des-blessures', cat)?.plaiesOuvertes === true && regle('maladie-mode', cat) === 'full';
 }
 
 /** CRB 039 l.175. Le traitement de la plaie laisse intacts les symptômes des maladies. */

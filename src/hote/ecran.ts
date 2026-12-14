@@ -31,6 +31,7 @@ import {
   partieEnCours,
   refusDeRenvoyer,
   fenetreDuJeu,
+  bandeCourante,
   cleDuGeste,
   dayIndex,
   formatJourImperial,
@@ -50,6 +51,7 @@ import {
   formatMoney,
   semainesDuConseil,
   catalogueDu,
+  RYTHME_DES_ACTIVITES,
   type Catalogue,
   pursuitOf,
   taverneEnVue,
@@ -102,6 +104,9 @@ import {
   type PlanDeLaCarte,
   type PlanMisEnPage,
   type FicheDuPorteur,
+  type ChampDeReserve,
+  type Combatant,
+  modeleDe,
   type GesteAChoix,
   type GesteDuNoyau,
   type GesteFermable,
@@ -146,7 +151,7 @@ import {
   type Projection,
 } from './projection';
 import { type FenetreADessiner } from './gestes';
-import { LIBELLE_DE_RESERVE, libelleDeLObjetPossede, libelleDuStupefiant, redigerLEntree, redigerSansRattache, texteDeDuree, tonDeLEntree } from './journal';
+import { RESERVES, libelleDeLObjetPossede, libelleDuStupefiant, redigerLEntree, redigerSansRattache, texteDeDuree, tonDeLEntree } from './journal';
 import { domainesDeLaPartie, type DomaineEnVue } from './domaines';
 import { redigerLeDocument } from './document';
 import { escale } from './escale';
@@ -188,6 +193,7 @@ import {
   type Ton,
   type Touche,
   TOUCHES_RAPIDES,
+  attenteDuChoix,
 } from './elements';
 import { fermetureDuCompendium, zonesDeConsultation, type ZonesDuCompendium } from './compendium';
 
@@ -822,31 +828,39 @@ function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: str
 /** Une saisie d'une valeur à choisir parmi des valeurs nommées, chacune fermée par sa raison et pressée si elle est
  *  saisie d'avance. */
 const saisieDeValeurs = (nom: string, libelle: string, valeurs: readonly { libelle: string; valeur: string; refus: string | null; presse?: boolean }[]): Saisie =>
-  ({ type: 'saisieChoix', id: nom, ton: 'neutre', nom, optionnel: false, libelle, valeurs: valeurs.map((v) => ({ presse: false, ...v })) });
+  ({ type: 'saisieChoix', id: nom, ton: 'neutre', nom, optionnel: false, libelle, attente: attenteDuChoix(libelle), valeurs: valeurs.map((v) => ({ presse: false, ...v })) });
 
 /** Un choix de valeurs en boutons, en liste au-delà de `CHOIX_EN_BOUTONS`. */
 const typeDuChoix = (n: number): Choix['type'] => (n > CHOIX_EN_BOUTONS ? 'liste' : 'choix');
 
-/** L'interlude ouvert (`Projection.interlude`) : chaque héros en entité, ses Activités restantes, ses PX, sa bourse et
- *  l'Événement de sa période en puces, puis chaque choix de l'Activité qu'il compose, chaque valeur dite avec son coût,
- *  la sienne pressée et chacune fermée avec sa raison, et le bouton qui la pratique ; ses Activités jouées par leur
- *  verbe, un bouton sans cible, un choix de ses cibles sinon, chacune dite avec son prix et fermée avec sa raison ; son
- *  dépôt, chaque genre nommé ; puis les dépôts en banque (`libelleDuDepot`), chacun le bouton de son retrait. */
+/** L'interlude ouvert (`Projection.interlude`) : sa durée, son rythme au détail (`RYTHME_DES_ACTIVITES`), l'événement
+ *  régional et la perte de la clôture ; chaque héros en entité, ses Activités restantes en jauge sur celles qu'il a
+ *  reçues, ses PX, sa bourse et l'Événement de sa période en puces, l'Activité qu'il compose en entité à son nom, son
+ *  icône et son enjeu, puis chaque choix de cette Activité, chaque valeur dite avec son coût, la sienne pressée et
+ *  chacune fermée avec sa raison, et le bouton qui la pratique ; ses Activités jouées par leur verbe, un bouton sans
+ *  cible, un choix de ses cibles sinon, chacune dite avec son prix et fermée avec sa raison ; son dépôt, chaque genre
+ *  nommé ; puis les dépôts en banque (`libelleDuDepot`), chacun le bouton de son retrait. */
 function herosDeLInterlude(etat: Jeu, p: Projection): Element[] {
   const itl = p.interlude;
   if (!itl) return [];
   return [
-    ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines, s: pluriel(itl.semaines) })),
+    ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines, s: pluriel(itl.semaines) }), 'neutre', t('ecran.repit.rythme', {
+      ...RYTHME_DES_ACTIVITES, s: pluriel(RYTHME_DES_ACTIVITES.parSemaine),
+    })),
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
     ...(itl.gaspille ? [ligne('repit/cloture', t('ecran.repit.cloture', { montant: formatMoney(itl.gaspille) }), 'alerte')] : []),
     ...(itl.achats ?? []).map((g) => boutonDuNoyau(`repit/achats/${g.id}`, g)),
     ...itl.heros.map((h): Entite => ({
       type: 'entite', id: `repit/${h.id}`, ton: h.restantes ? 'neutre' : 'alerte', nom: h.nom,
       elements: [
-        puce('restantes', t('ecran.repit.restantes', { restantes: h.restantes, recues: h.recues }), null),
+        jauge('restantes', t('ecran.repit.restantes'), [h.restantes, h.recues]),
         puce('px', t('ecran.repit.px'), String(h.px)),
         puce('bourse', t('ecran.repit.bourse'), formatMoney(h.bourse)),
-        ...(h.evenement ? [puce('evenement', h.evenement.nom, null)] : []),
+        ...(h.evenement ? [puce('evenement', t('ecran.repit.evenement'), h.evenement.nom)] : []),
+        ...(h.composee ? [{
+          type: 'entite', id: 'composee', ton: 'neutre', nom: h.composee.libelle,
+          elements: [{ type: 'icone', id: 'icone', icone: h.composee.icone }, ...(h.composee.enjeu ? [ligne('enjeu', h.composee.enjeu)] : [])],
+        } satisfies Entite] : []),
         ...(itl.achats === null ? gestesDActiviteDeLInterlude(h) : []),
       ],
     })),
@@ -986,11 +1000,11 @@ function tablesDeJeu(etat: Jeu & { readonly catalogue?: Catalogue }): Element[] 
       const premier = h.options.find((o) => !o.refus);
       const champs: Saisie[] = [
         { ...champ('gameId'), type: 'fixe', valeur: table.id },
-        { ...champ('opponent'), type: 'saisieChoix', libelle: t('tavern.visAvis'), valeurs: h.options.map((o) => ({
+        { ...champ('opponent'), type: 'saisieChoix', libelle: t('tavern.visAvis'), attente: attenteDuChoix(t('tavern.visAvis')), valeurs: h.options.map((o) => ({
           libelle: o.nom, valeur: o.valeur, presse: o === premier, refus: o.refus,
         })) },
       ];
-      if (table.allies.length) champs.push({ ...champ('allyProfil'), type: 'saisieChoix', libelle: t('tavern.allie'),
+      if (table.allies.length) champs.push({ ...champ('allyProfil'), type: 'saisieChoix', libelle: t('tavern.allie'), attente: attenteDuChoix(t('tavern.allie')),
         valeurs: table.allies.map((a, i) => ({ libelle: a.nom, valeur: a.id, presse: !i, refus: null })) });
       if (h.mise) champs.push(
         { ...champ('stakeBrass'), type: 'saisieNombre', libelle: t('tavern.miseUnitaire'), valeur: h.mise, min: 1, max: Math.max(1, h.bourse), pas: 1 },
@@ -1499,7 +1513,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'mort': return puce(`${cle}/mort/${i}`, t('ecran.mort'), null, null, ton);
     case 'mortSuspendue': return puce(`${cle}/mortSuspendue/${i}`, t('ecran.mortSuspendue'), null, null, ton);
     case 'retrait': return puce(`${cle}/retrait/${f.raison}/${i}`, t(`ecran.retrait.${f.raison}`), null, null, ton);
-    case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(LIBELLE_DE_RESERVE[f.champ]), avecSigne(f.valeur), null, ton);
+    case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(RESERVES[f.champ].libelle), avecSigne(f.valeur), null, ton);
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.peche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
     case 'planDInvention': return puce(`${cle}/planDInvention/${i}`, refLabel('trappings', { id: f.ouvrage }),
@@ -1515,6 +1529,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'jauge': return puce(`${cle}/jauge/${f.jauge}/${i}`, t(`ecran.jauge.${f.jauge}`), avecSigne(f.valeur), f.facteur?.nom ?? null, ton);
     case 'equipage': return puce(`${cle}/equipage/${i}`, t('ecran.bien.equipage'), avecSigne(f.valeur), f.role?.nom ?? null, ton);
     case 'chargement': return puce(`${cle}/chargement/${f.contenu}/${i}`, f.objet ? f.objet.nom : t('ecran.bien.eau'), avecSigne(f.valeur), f.porteur?.nom ?? null, ton);
+    case 'amelioration': return puce(`${cle}/amelioration/${f.amelioration.id}/${i}`, f.amelioration.nom, avecSigne(f.valeur), null, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom, t(`ecran.objet.${f.issue}`), null, ton);
   }
 }
@@ -1808,20 +1823,31 @@ const etatsEnPuces = (etats: FicheDuPorteur['etats']): Puce[] => etats.map((e) =
   return terme(puce(`etat/${e.id}`, libelle, String(e.valeur), null, 'alerte'), { libelle, renvoi: cibleDuCodex('etats', e.id) });
 });
 
+/** Les réserves de Points de `c`, une puce par champ (`reserve/<champ>`, `RESERVES`), sans double, celles qu'il a : sur
+ *  un Test (`test`), la Chance et les champs que son modèle lit pour la Résilience et la Détermination ; sur sa fiche, le
+ *  Destin en tête. LDB 17 l.23-24, l.29-32, l.57-68 ; CRB 025 l.30-32 ; CRB 116 l.35 */
+function reservesDuPorteur(c: Pick<Combatant, 'progression' | ChampDeReserve>, sur: 'test' | 'fiche'): Puce[] {
+  const { resilience, determination } = modeleDe(c).reserves;
+  const champs = new Set<ChampDeReserve>([...(sur === 'fiche' ? ['fate' as const] : []), 'fortune', resilience, determination]);
+  return [...champs].flatMap((champ) => {
+    const valeur = c[champ];
+    const { libelle, icone } = RESERVES[champ];
+    return valeur === undefined ? [] : [{ ...puce(`reserve/${champ}`, t(libelle), String(valeur)), ...(icone ? { icone } : {}) }];
+  });
+}
+
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce et sa carrière, chacune en puce qui ouvre le
- *  Compendium sur elle (`terme`) ; ses Blessures en jauge ;
- *  ses Points de Destin, de Chance, de Résilience et de Détermination, s'il en a ; sa bourse, s'il est un héros du groupe ; chacun de ses États en puce ;
- *  le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne. */
+ *  Compendium sur elle (`terme`) ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ; sa bourse,
+ *  s'il est un héros du groupe ; chacun de ses États en puce ; le bouton qui ouvre le Compendium sur la créature du
+ *  bestiaire qu'il désigne. */
 function porteurDeLaFiche(etat: Jeu, f: FicheDuPorteur): Entite {
-  const points = ([['destin', t('ecran.destin'), f.destin], ['chance', t('ecran.fiche.chance'), f.chance], ['resilience', t('ecran.fiche.resilience'), f.resilience], ['determination', t('ecran.fiche.determination'), f.determination]] as const)
-    .flatMap(([id, libelle, valeur]) => (valeur === null ? [] : [puce(id, libelle, String(valeur))]));
   return {
     type: 'entite', id: f.id, ton: 'neutre', nom: f.nom,
     elements: [
       ...(f.espece === null ? [] : [terme(puce('espece', f.espece.libelle, null), f.espece)]),
       ...(f.carriere === null ? [] : [terme(puce('carriere', f.carriere.libelle, null), f.carriere)]),
       jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
-      ...points,
+      ...reservesDuPorteur(f.reserves, 'fiche'),
       ...(etat.party.some((h) => h.id === f.id) ? [puce('bourse', t('ecran.bourse'), formatMoney(f.bourse))] : []),
       ...etatsEnPuces(f.etats),
       ...(f.profil === null ? [] : boutonDuRenvoi(f.profil)),
@@ -2209,11 +2235,15 @@ function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | 
   const reglages = new Set(gestesDeLaFenetre.filter((g) => g.reglage).map((g) => g.cle));
   const proprietaire = fenetreDuJeu(etat)?.proprietaire;
   const ditParSonJet = corps.some((e) => e.type === 'jet' && e.combattant !== null && e.combattant === proprietaire);
+  const testeurs = new Set([proprietaire, ...(bandeCourante(etat)?.participants ?? []).filter((r) => r.interactive !== false).map((r) => r.id)]);
   const etape = fenetre ? [fenetre.etape === fenetre.titre ? null : fenetre.etape, fenetre.proprietaire.genre === 'porteur' && !ditParSonJet ? fenetre.proprietaire.nom : null].filter((x): x is string => x !== null) : [];
   return {
     'fenetre.titre': fenetre ? [ligne('titre', fenetre.titre)] : [],
     'fenetre.etape': etape.length ? [ligne('etape', etape.join(t('ecran.separateur')))] : [],
-    'fenetre.corps': corps,
+    'fenetre.corps': corps.map((e) => {
+      const porteur = e.type === 'jet' && e.combattant !== null && testeurs.has(e.combattant) ? porteurParId(etat, e.combattant) : undefined;
+      return porteur ? { ...e, reserves: reservesDuPorteur(porteur, 'test') } : e;
+    }),
     'fenetre.reglages': gestes.filter((g) => reglages.has(g.id) && !portes.has(g.id)),
     'fenetre.gestes': gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)),
     'combat.tour': c ? [ligne('tour', c.tour === null ? t('ecran.round', { round: c.round }) : t('ecran.tour', { round: c.round, tour: c.tour, tours: c.tours }))] : [],

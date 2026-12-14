@@ -7,8 +7,10 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { testeurDOffice } from './rollSeam';
-import { ouvrirLeBanc, catalogueDuJeu5e, JEU_DE_TEST_5E } from './banc.testkit';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E } from './banc.testkit';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Coeur } from '../engine/modeleDeProgression';
 import { rollLine } from './ligneDeJet';
 import { cibleDe, jeterLeDe } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -24,14 +26,22 @@ import type { Combatant } from '../engine/types';
 
 const CAT_5E = catalogueDuJeu5e();
 const FORCE: TestDesigne = { characteristic: 'force' };
-const SOURCE = { book: 'core-rulebook-5e', page: 1 } as const;
 const AVANCEE = 'competence-avancee-6162';
 const DE_BASE = 'competence-de-base-6162';
+/** Une Compétence avancée et une de base, sourcées au livre de base du cœur `coeur`. */
+const competences = (coeur: Coeur) => [
+  { id: AVANCEE, type: 'skills', label: 'Avancée', desc: 'Compétence de test.', source: sourceDuCoeur(coeur), acces: 'avancee', characteristic: 'dexterite' },
+  { id: DE_BASE, type: 'skills', label: 'De base', desc: 'Compétence de test.', source: sourceDuCoeur(coeur), acces: 'base', characteristic: 'agilite' },
+] as never;
 /** Le jeu des tests 5e, une Compétence avancée et une de base déclarées. */
-const CAT_COMPETENCES = catalogueAvec({ 'skills.json': [
-  { id: AVANCEE, type: 'skills', label: 'Avancée', desc: 'Compétence de test.', source: SOURCE, acces: 'avancee', characteristic: 'dexterite' },
-  { id: DE_BASE, type: 'skills', label: 'De base', desc: 'Compétence de test.', source: SOURCE, acces: 'base', characteristic: 'agilite' },
-] as never }, JEU_DE_TEST_5E.composition);
+const CAT_COMPETENCES = catalogueAvec({ 'skills.json': competences('5e') }, JEU_DE_TEST_5E.composition);
+/** Le catalogue du banc au cœur 4e, les mêmes Compétences déclarées ; `augmentationExigee` remplace celle de la fiche
+ *  `soutien` quand la suite la pose. */
+function catalogue4e(augmentationExigee?: 'competenceAvancee'): Catalogue {
+  const { regles, ...livre } = livreDe(catalogueAvec({ 'skills.json': competences('4e') }, catalogueDuBanc().composition));
+  const fiches = (livre['regles.json'] ?? []).map((r) => (r.id === 'soutien' && augmentationExigee ? { ...r, augmentationExigee } : r));
+  return catalogueDeTest({ ...livre, 'regles.json': fiches, regles });
+}
 
 const heros = (id: string, force: number, skills: Combatant['skills'] = []): Combatant => blessuresSurLeProfil({
   id, name: id, label: id, kind: 'heros', characteristics: { force, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 40, 'capacite-de-tir': 40, initiative: 40, intelligence: 40, sociabilite: 40 },
@@ -52,8 +62,8 @@ function jetDuMeneur(groupe: Combatant[], de: number, cat: Catalogue = CAT_5E) {
 afterEach(() => { vi.restoreAllMocks(); });
 
 /** Le Soutien de `meneur` par les aidants éligibles de `groupe` sur la Compétence `id`. LDB 12 l.195 ; CRB 024 l.146 */
-const soutienDuGroupe = (groupe: Combatant[], meneur: Combatant, id: string) =>
-  soutienDe(meneur, { skill: { id } }, aidantsEligibles(groupe, meneur, { skill: { id } }, undefined, CAT_COMPETENCES).map((c) => c.id), CAT_COMPETENCES);
+const soutienDuGroupe = (groupe: Combatant[], meneur: Combatant, id: string, cat: Catalogue = CAT_COMPETENCES) =>
+  soutienDe(meneur, { skill: { id } }, aidantsEligibles(groupe, meneur, { skill: { id } }, undefined, cat).map((c) => c.id), cat);
 
 const issue = (tr: { roll: number; success: boolean; sl: number }) => ({ roll: tr.roll, success: tr.success, sl: tr.sl });
 
@@ -125,5 +135,16 @@ describe('au 4e, le Soutien reste +10 par aidant (LDB 12 l.187-200)', () => {
     expect([best.value, best.support]).toEqual([63, { count: 1, bonus: 10, ids: ['salundra'] }]);
     expect(ligne.sources).toBeUndefined();
     expect(issue(tr)).toEqual({ roll: 61, success: true, sl: 0 });
+  });
+
+  it('un Test de Compétence de base refuse l’aidant sans Augmentation (LDB 12 l.195)', () => {
+    const meneur = heros('meneur', 40, [{ id: DE_BASE, characteristic: 'agilite', advances: 10 }]);
+    expect(soutienDuGroupe([meneur, heros('aidant', 40)], meneur, DE_BASE, catalogue4e())).toEqual({ count: 0, bonus: 0, ids: [] });
+  });
+
+  /** La fiche `soutien` décide, pas le cœur : sous le cœur 4e, `augmentationExigee` à `competenceAvancee` admet l'aidant. */
+  it('au cœur 4e, la fiche qui n’exige l’Augmentation que pour une Compétence avancée accepte l’aidant sans Augmentation', () => {
+    const meneur = heros('meneur', 40, [{ id: DE_BASE, characteristic: 'agilite', advances: 10 }]);
+    expect(soutienDuGroupe([meneur, heros('aidant', 40)], meneur, DE_BASE, catalogue4e('competenceAvancee'))).toEqual({ count: 1, bonus: 10, ids: ['aidant'] });
   });
 });

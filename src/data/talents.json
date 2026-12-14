@@ -756,7 +756,12 @@
     "source": {
       "book": "livre-de-base",
       "page": 133
-    }
+    },
+    "passive": [
+      {
+        "op": "subsisterAvecPeu"
+      }
+    ]
   },
   {
     "id": "caid",
@@ -965,7 +970,11 @@
           "note": "CRB 021 l.680"
         },
         "max": 1,
-        "test": null
+        "test": null,
+        "combat": {
+          "surgery": true,
+          "soinAuxUnites": true
+        }
       }
     ]
   },

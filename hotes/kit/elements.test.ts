@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-// MyEdO/game#5205, MyEdO/game#5236
+// MyEdO/game#5205, MyEdO/game#5236, MyEdO/game#5742
 import { describe, expect, it } from 'vitest';
 import type { Formulaire, Saisie } from '../../src/hote/elements';
-import { appelDuFormulaire, dessinerLesElements, type DessinsDeLHote } from './elements';
+import { appelDuFormulaire, dessinerLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 
 /** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
 const DESSINS: DessinsDeLHote = {
@@ -36,5 +36,26 @@ describe('les saisies d’un formulaire lues comme Godot les lit (`saisie.gd`)',
     const form = formulaireRendu('verbe', [json, texte('dit', false, 'oui')]);
     form.querySelector<HTMLInputElement>('[data-saisie="saisieJson"] input')!.value = '{illisible';
     expect(appelDuFormulaire(form)).toEqual({ type: 'verbe', args: [null, 'oui'] });
+  });
+});
+
+/** Une saisie à choix `nom`, optionnelle ou requise, entre les valeurs `valeurs`, aucune pressée. */
+const aChoisir = (nom: string, optionnel: boolean, valeurs: string[]): Saisie => ({
+  type: 'saisieChoix', id: nom, ton: 'neutre', nom, optionnel, libelle: nom, attente: `À choisir : ${nom}`,
+  valeurs: valeurs.map((v) => ({ libelle: v, valeur: v, presse: false, refus: null })),
+});
+
+describe('un formulaire attend chaque saisie à choix requise', () => {
+  it('sa plaque reste fermée par l’attente de la première sans valeur, puis s’ouvre quand chacune en a une', () => {
+    const form = formulaireRendu('verbe', [aChoisir('ration', false, ['a', 'b']), aChoisir('heros', false, ['x']), aChoisir('libre', true, ['z'])]);
+    const plaque = form.querySelector<HTMLButtonElement>('[data-a="formulaire"]')!;
+    const presser = (nom: string, k: number) => jeuDuClic(form.querySelector(`[data-nom="${nom}"] [data-k="${k}"]`));
+    expect([plaque.disabled, plaque.dataset.bulle]).toEqual([true, 'À choisir : ration']);
+    expect(jeuDuClic(plaque)).toBeNull();
+    presser('ration', 1);
+    expect([plaque.disabled, plaque.dataset.bulle]).toEqual([true, 'À choisir : heros']);
+    presser('heros', 0);
+    expect([plaque.disabled, plaque.dataset.bulle]).toEqual([false, undefined]);
+    expect(jeuDuClic(plaque)).toEqual({ type: 'verbe', args: ['b', 'x'] });
   });
 });

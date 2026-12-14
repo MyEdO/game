@@ -36,7 +36,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
 import { weaponSkillId } from './combat';
 import { desavantagesDePrivation } from './passifsDePrivation';
-import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Issue d'un dé pour une rangée : dé, DR, réussite. */
 export type IssueDuDe = Pick<TestResult, 'roll' | 'sl' | 'success'>;
@@ -181,7 +181,7 @@ export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: numbe
   const distrait = !!c && estDistrait(c);
   const deLaCible = (sens: SensDuJeton) => cible.sources.filter((s) => s.sens === sens).length;
   // CRB 037 l.57-67
-  const privations = c && coeurDeLaPartie(cat) === '5e' ? desavantagesDePrivation(c, q.characteristic ?? caracDuTest(c, q, cat)) : 0;
+  const privations = c ? desavantagesDePrivation(c, q.characteristic ?? caracDuTest(c, q, cat), cat) : 0;
   const ctx = c && !cible.combat ? { skill: q.skill?.id, characteristic: caracDuTest(c, q, cat) } : undefined;
   const etats = c && ctx ? desavantageDesEtats(c, ctx, cat).length : 0;
   const passifs = c && ctx ? avantagesPassifs(c, ctx, cat).length : 0;

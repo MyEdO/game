@@ -191,7 +191,7 @@ export function freeFootFromStirrupStep(
   rng: RNG,
 ): { test: TestResult; total: number; done: boolean } {
   const test = rollTest({ porteur, teste: ATHLETISME }, valeurAthletisme, 'intermediaire', rng);
-  return { test, ...extendedTestStep(prevDR, test, STIRRUP_FREE_DR, getTestPolicy().coeur) };
+  return { test, ...extendedTestStep(prevDR, test, STIRRUP_FREE_DR, getTestPolicy()) };
 }
 
 /**

@@ -86,6 +86,7 @@ import { provenanceDesNavires } from './planDeNavire';
 import { sceneEnJeu } from './lisiere';
 import { freeTilesNear } from './summonFlow';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -187,7 +188,7 @@ import {
   SUCCES_MINIME_CAP,
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas } from '../engine/provisions';
-import { toMoney, toBrass, formatMoney, fromBrass } from '../engine/money';
+import { toMoney, toBrass } from '../engine/money';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
   appliquerCritiqueDeNavire,
@@ -287,7 +288,8 @@ import {
   type RefusNonTentable,
 } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
-import { entreeDeFait, faitDEquipage, faitDeChargement, faitDeJauge, type Applique } from '../engine/faits';
+import { entreeDeFait, faitDAmelioration, faitDEquipage, faitDeChargement, faitDeJauge, type Applique } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { recapDe } from './recapLine';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 
@@ -1626,15 +1628,15 @@ function accosteAujourdhui(plan: TravelPlan, sea: SeaVoyageState): boolean {
   return plan.km - Math.min(plan.km, plan.kmDone + sea.milesToday) < 1e-9;
 }
 
-/** Fin d'un pas d'horloge en mer : entretien des Rounds en rapide et en 5e, puis en rapide le jour et le scorbut au jour
- *  franchi. En détaillé, l’entretien à bord se joue à minuit en 5e et à l’arrivée en 4e, avec le
+/** Fin d'un pas d'horloge en mer : entretien des Rounds en rapide et sous la récupération en fin de jour, puis en rapide le jour et le scorbut au jour
+ *  franchi. En détaillé, l’entretien à bord se joue à minuit sous la récupération en fin de jour, à l’arrivée sinon, avec le
  *  scorbut de qui ce repas mène à un multiple de `JOURS_DU_MOIS`. MDG 14 l.230 ; #4453 */
 function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number, apresLesRounds?: true): boolean {
   const jourFranchi = dayIndex(borneDuPas) > dayIndex(borneDuPas - minutes);
   const plan = get().travelPlan;
   const sea = plan?.sea;
-  const cinquieme = coeurDeLaPartie(get().catalogue) === '5e';
-  if (sea && (sea.fast || cinquieme) && minutes > 0 && !apresLesRounds
+  const finDuJour = momentDeLaRecuperation(get().catalogue) === 'finDuJour';
+  if (sea && (sea.fast || finDuJour) && minutes > 0 && !apresLesRounds
     && jouerLEntretienDesRoundsEcoules(get, set, minutes, borneDuPas) === MAIN_RENDUE) {
     suspendreLePasEnMer(get, set, borneDuPas, minutes, true);
     return false;
@@ -1644,7 +1646,7 @@ function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: num
     const steps = [...entretien.steps, ...(jourFranchi ? buildScurvySteps(get, set) : [])];
     if (steps.length
       && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', t('sv.fastTitle'))) return false;
-  } else if (plan && sea?.tempsEnMer && (cinquieme
+  } else if (plan && sea?.tempsEnMer && (finDuJour
     ? jourFranchi
     : borneDuPas >= sea.tempsEnMer.fin && accosteAujourdhui(plan, sea))) {
     const avant = joursSansFraisABord(get, set);
@@ -1680,7 +1682,7 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
       const exposes = [...porteurs, ...porteursDesBetes(get, set)];
       const restantes = temps.fin - debut;
       // CRB 038 l.13+31. La récupération se joue à minuit, même sans maladies ni vivres suivis.
-      const bornerAuJour = coeurDeLaPartie(catalogue) === '5e' || (sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null));
+      const bornerAuJour = momentDeLaRecuperation(catalogue) === 'finDuJour' || (sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null));
       const avantEntretien = bornerAuJour ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
       const avantEcheance = prochaineEcheance(get(), restantes);
       const avantScorbut = sea.fast ? avantLeProchainMoisSansFrais(porteurs, debut) : restantes;
@@ -2235,7 +2237,7 @@ function runRestart(get: Get, set: Set, eng: Combatant, restart: NonNullable<Ste
     const jet = { porteur: eng.id, teste: designeGaranti({ skill, characteristic }, label) };
     if (step.drCible != null) {
       let etape = { total: 0, done: step.drCible <= 0, echoue: false };
-      for (let i = 0; !etape.done && !etape.echoue && i < 20; i++) etape = extendedTestStep(etape.total, rollTest(jet, value, difficulty, rng), step.drCible, getTestPolicy(get().catalogue).coeur);
+      for (let i = 0; !etape.done && !etape.echoue && i < 20; i++) etape = extendedTestStep(etape.total, rollTest(jet, value, difficulty, rng), step.drCible, getTestPolicy(get().catalogue));
       tell(get, set, [ligneDeTexte(t('sv.engineStep', { name: nomDe(eng), label, diff: libelleDeDifficulte(difficulty, coeurDeLaPartie(get().catalogue)), need: step.drCible, issue: etape.done ? t('sv.engineCleared') : t('sv.engineStruggling') }))]);
     } else {
       let t = rollTest(jet, value, difficulty, rng);
@@ -3019,11 +3021,15 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   if (!vessel || !v) { refuserGeste(get, set, t('sv.noVesselToCareen')); return []; }
   const devis = devisDeChantier(vessel, refusDit(refusDeGesteAQuai(get())), get().party, get().catalogue);
   if (devis.refusCarenage) { refuserGeste(get, set, devis.refusCarenage); return []; }
-  const { carenageGold: cost, carenagePct: pct } = devis;
-  const costMoney = toMoney({ gold: cost });
-  if (cost > 0) payFromGroup(get, set, costMoney, { motif: 'navire' });
+  const cost = toMoney({ gold: devis.carenageGold });
+  const debits = devis.carenageGold > 0 ? garanti(payFromGroup(get, set, cost, { motif: 'navire' }), vessel.vehicleId, 'débit du carénage que le devis couvre') : {};
   set({ vessel: { ...vessel, fouling: { ...vessel.fouling, level: 0 }, modificateurs: (vessel.modificateurs ?? []).filter((m) => m.jusqua !== 'carenage') } }); // MDG 15 l.185
-  return [ligneDeTexte(t('sv.careened', { cost: cost ? t('sv.fragCareenCost', { cost, pct }) : '' }))];
+  const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire caréné');
+  const source = { libelle: t('fleuve.caleSeche') };
+  return [
+    ...(devis.foulLevel > 0 ? [entreeDeFait(coque, faitDeJauge(coque, 'salissures', -devis.foulLevel, 0), source)] : []),
+    ...faitsDuMouvement(get(), debits, -1, source),
+  ];
 }
 
 /** Devis de POSE d'une Amélioration navale (MDG 12 l.195-364 ; MSRC 12 l.21-25, l.54-135) : coût et poids
@@ -3073,12 +3079,16 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const devis = devisDAmelioration(vessel, traitId, units, s.party, refusDuQuai, port?.ref, get().catalogue);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return []; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
-  const { gold, enc, label } = devis;
+  const { gold, label } = devis;
   const jours = joursDuChantier(get(), devis.duree, battleRng());
-  payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' });
+  const debits = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' }), traitId, 'débit de l’Amélioration que le devis couvre');
   set({ vessel: { ...navire, upgrades: [...(navire.upgrades ?? []), { id: traitId, ...(units > 1 ? { value: units } : {}) }] } });
   get().avancerLeTemps(jours * MINUTES_PER_DAY);
-  return [ligneDeTexte(t('sv.upgradeInstalled', { label, gold, enc: enc ? t('sv.fragUpgradeEnc', { enc }) : '', duree: t('sv.dureeJours', { n: jours }) }))];
+  const coque = garanti(navireVise(get())?.coque, navire.vehicleId, 'coque du navire amélioré');
+  return [
+    entreeDeFait(coque, faitDAmelioration(coque, { id: traitId, nom: label }, units)),
+    ...faitsDuMouvement(get(), debits, -1, { libelle: dataLabel(label) }),
+  ];
 }
 
 // ── Événements de PORT (ch.15 l.127-129 + l.239-263) ─────────────────────────────────────────────
@@ -3187,12 +3197,18 @@ function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeDuJourna
   set({ vessel: { ...reste, escale: placeId, ...(recueillis.length ? { crew } : {}), ...(enCours.length ? { commissions: enCours } : {}) } });
   const n = recueillis.reduce((s, h) => s + h.count, 0);
   const port = nomDuLieu(get().worldMap, placeId);
-  for (const c of livrees) mouvementDeLaBourseDuGroupe(get, set, c.brass);
-  const coque = n ? garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire à quai') : undefined;
+  const coque = n || livrees.length ? garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire à quai') : undefined;
   const { crew: effectif } = shipboardSouls(get());
+  const lieu = { id: placeId, nom: port };
   return [
-    ...(coque ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, effectif, effectif + (vessel.crewLost ?? 0)))] : []),
-    ...livrees.map((c) => ligneDeTexte(t('eff.commissionLivree', { label: c.label, port, montant: formatMoney(fromBrass(c.brass)) }))),
+    ...(coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, effectif, effectif + (vessel.crewLost ?? 0)))] : []),
+    ...(coque ? livrees.flatMap((c) => {
+      const source = { libelle: dataLabel(c.label) };
+      return [
+        entreeDeFait(coque, { genre: 'effet', cible: coque.id, camp: campOf(coque), op: { op: 'commission', montant: { brass: c.brass } }, valeur: -1, lieu }, source),
+        ...faitsDuMouvement(get(), mouvementDeLaBourseDuGroupe(get, set, c.brass), 1, source),
+      ];
+    }) : []),
   ];
 }
 
@@ -3561,7 +3577,7 @@ export const TABLES = {
       if (!vessel || !inf) return;
       const rng = battleRng();
       const need = garanti(step.extendedDrTarget, step.id, 'total DR de l\'extermination');
-      const { total, done, echoue, sl } = extendedTestStep(inf.progres, step.result, need, getTestPolicy(get().catalogue).coeur);
+      const { total, done, echoue, sl } = extendedTestStep(inf.progres, step.result, need, getTestPolicy(get().catalogue));
       const progres = echoue ? 0 : total; // CRB 076 l.113
       const heures = rollDice(1, 10, rng);
       const { infestation: _exterminee, ...sansInfestation } = vessel;
@@ -3589,7 +3605,7 @@ export const TABLES = {
       const peril = plan?.vehicle && perilDeLEtat(plan.vehicle, EMPETRE_NAVIRE, get().catalogue);
       if (!step.result || !peril) return;
       const need = garanti(step.extendedDrTarget, step.id, 'total DR du dégagement');
-      const { total: progress, done, echoue } = extendedTestStep(plan.sea?.degagement ?? 0, step.result, need, getTestPolicy(get().catalogue).coeur);
+      const { total: progress, done, echoue } = extendedTestStep(plan.sea?.degagement ?? 0, step.result, need, getTestPolicy(get().catalogue));
       let j: EntreeDuJournal[];
       if (done) {
         patchSea(get, set, { degagement: undefined });

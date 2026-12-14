@@ -93,7 +93,9 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
+  'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
+  'penaliteDEchec', 'chuteSansCritique'] as const;
 
 const doc = document(
   'regles',
@@ -113,6 +115,20 @@ const doc = document(
     resultatChoisi: z.boolean().optional(),
     /** LDB 09 l.287 ; CRB 037 l.33 */
     peurInfligee: peurInfligeeSchema.optional(),
+    /** LDB 18 l.296 ; CRB 038 l.13 */
+    momentDeLaRecuperation: enumNomme({ apresLeSommeil: 'Après une nuit de sommeil', finDuJour: 'À la fin de chaque jour' }).optional(),
+    /** CRB 038 l.27 */
+    soinDesAnimauxParSoinAuxAnimaux: z.boolean().optional(),
+    /** CRB 038 l.19 */
+    maladresseDuSoin: z.boolean().optional(),
+    /** CRB 038 l.31 */
+    plaiesOuvertes: z.boolean().optional(),
+    /** LDB 12 l.195 ; CRB 024 l.146 */
+    augmentationExigee: enumNomme({ toujours: 'Toujours', competenceAvancee: 'Pour une Compétence avancée' }).optional(),
+    /** LDB 18 l.329-342 ; CRB 037 l.57-67 */
+    penaliteDEchec: enumNomme({ caracteristiques: 'Pénalité aux Caractéristiques', desavantage: 'Désavantage' }).optional(),
+    /** CRB 037 l.57-67 */
+    chuteSansCritique: z.boolean().optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -124,6 +140,13 @@ const doc = document(
     resultatChoisi: { label: 'Résultat choisi', hint: 'Vrai : de corps à corps ou à bout portant, l’attaquant choisit le résultat de son jet contre une cible sans défense ; faux : le dé tiré réussit en Coup Critique, à toute portée' },
     peurInfligee: { label: 'Peur infligée', hint: 'L’Indice de la Peur que la règle fait subir, lu par le moteur' },
     rechargeParTestEtendu: { label: 'Rechargement par Test étendu', hint: 'Vrai : recharger est un Test étendu de Projectiles vers l’Indice de Recharge, interrompu par une blessure ; faux : autant d’Actions que l’Indice, sans Test' },
+    momentDeLaRecuperation: { label: 'Moment de la récupération', hint: 'Quand se joue le Test de récupération des Blessures, lu par le calendrier' },
+    soinDesAnimauxParSoinAuxAnimaux: { label: 'Soin aux animaux pour soigner un animal', hint: 'Vrai : tout soin d’un animal remplace Guérison par Soin aux animaux ; faux : Guérison soigne l’animal, Soin aux animaux seulement pour les actes qui le nomment' },
+    maladresseDuSoin: { label: 'Maladresse du soin', hint: 'Vrai : un Test de soin maladroit inflige 1d10 Blessures, sans descendre sous 1 ; faux : sans effet' },
+    plaiesOuvertes: { label: 'Plaies ouvertes', hint: 'Vrai : une perte de Blessures sans soin ni Bandage expose à l’Infection en fin de jour' },
+    augmentationExigee: { label: 'Augmentation exigée pour soutenir', hint: 'Quand l’aidant d’un Soutien doit posséder une Augmentation dans la Compétence du Test' },
+    penaliteDEchec: { label: 'Pénalité d’échec', hint: 'Ce qu’inflige un Test de privation échoué : −10 aux Caractéristiques nommées, ou le Désavantage aux Tests qu’elles fondent' },
+    chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
   },
   {
     codex: { keys: ['regles'] },

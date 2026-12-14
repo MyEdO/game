@@ -167,6 +167,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     const ni = findSpellById('manifestation-de-demon-mineur')!.cn ?? 0;
     expect(after.focus?.dr).toBe(1 + (Math.floor(cible / 10) - 3) + 3); // 1 (DR déjà accumulé) + DR du dé 33 + 3 (BFM), sous le NI 8
     expect(after.focus!.dr).toBeLessThan(ni);
+    expect(banc.getState().journal.find((e) => e.sorte === 'focalisation'), 'VDM 02 l.145').toMatchObject({ issue: { id: 'reussie', critique: 'bonus' } });
     retablirLaPartie('magie-vdm-incantation');
   });
 

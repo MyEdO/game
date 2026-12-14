@@ -39,7 +39,7 @@ import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
@@ -656,7 +656,7 @@ function applyBattleOutcome(mb: MassBattleState, o: BattleOutcomeDelta, amount: 
 /** ADE II 08 l.208, l.217 */
 function testResolution(success: boolean, sl: number, roll: number, def: Pick<ActivityDef, 'generalDownOn'>, cat: Catalogue): BattleResolution {
   const generalDown = def.generalDownOn === 'stupefying'
-    ? isAstoundingSuccess(success, sl, coeurDeLaPartie(cat))
+    ? isAstoundingSuccess(success, sl, getTestPolicy(cat).paliers)
     : success && def.generalDownOn === 'success';
   return { success, sl, roll, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
 }

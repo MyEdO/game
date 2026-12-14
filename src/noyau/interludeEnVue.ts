@@ -27,6 +27,7 @@ import { refusDeDecisionDeGroupe } from './netOwnership';
 import { libelleDuChoix } from './libelles';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 import type { PlayerText } from '../i18n/playerText';
@@ -59,10 +60,12 @@ export interface DepotEnVue {
 }
 
 /** Un héros de l'interlude : ses Activités restantes sur celles qu'il a reçues, ses PX et sa bourse, l'Événement de sa
- *  période (`null` tant que son dé n'est pas tombé), les choix de l'Activité qu'il compose et sa pratique (`null` : il
+ *  période (`null` tant que son dé n'est pas tombé), l'Activité qu'il compose, son icône et son enjeu par issue (`null` :
+ *  il n'en compose aucune, ou sa donnée ne déclare aucun enjeu), les choix de cette Activité et sa pratique (`null` : il
  *  n'en compose aucune), ses Activités jouées par leur verbe, et son dépôt en banque. */
 export interface HerosDInterlude {
   id: string; nom: PlayerText; restantes: number; recues: number; px: number; bourse: Money; evenement: { id: string; nom: string } | null;
+  composee: { id: string; libelle: string; icone: string; enjeu: string | null } | null;
   composition: ChoixDInterlude[]; pratiquer: GesteDInterlude | null; activites: ActiviteEnVue[]; depot: DepotAFaire;
 }
 
@@ -191,8 +194,10 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
     })) : null,
     heros: s.party.filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
       const st = itl.perHero[h.id];
+      const composee = st.composition?.activite ? entreeDe('activities', st.composition.activite, cat) : undefined;
       return {
         id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left, recues: st.granted, px: h.xp ?? 0, bourse: bourseOf(h), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
+        composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
         ...compositionDuHeros(s, h), activites: activitesDuHeros(s, h), depot: depotDuHeros(s, h),
       };
     }),

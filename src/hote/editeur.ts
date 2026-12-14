@@ -10,7 +10,8 @@
  * que l'hôte pose sur le monde, et le calque du plan ouvert, à l'affichage du calque (`calqueAffiche`), avec la planche
  * qu'il garde (`cheminDeLaPlanche`) et ce qu'il garde des calques (`memoireDesCalques`).
  */
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
@@ -46,7 +47,6 @@ import {
   DIFFICULTE_PAR_DEFAUT,
   DIFFICULTY_NAMES,
   libelleDeDifficulte,
-  getTestPolicy,
   FACES_D_ARETE,
   FIRE_ARCS,
   HAUTEURS,
@@ -204,7 +204,7 @@ import { libelleDuStatut } from '../noyau/index';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../lib/objet.mjs';
-import { bouton, choix, ligne, type Bouton, type Choix, type EsquisseDuPlan, type Formulaire, type Ligne, type Plan } from './elements';
+import { attenteDuChoix, bouton, choix, ligne, type Bouton, type Choix, type EsquisseDuPlan, type Formulaire, type Ligne, type Plan } from './elements';
 import { planDeLaCarte } from './ecran';
 import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
@@ -940,7 +940,7 @@ function ligneDeLaSelection(s: SessionDEdition): Ligne[] {
 const formulaireDuNom = (nom: string | undefined, optionnel: boolean, noms?: readonly string[]): Formulaire => ({
   type: 'formulaire', id: 'nommer', libelle: t('ecran.editeur.entite.nommer'), verbe: 'nommer', focus: false, refus: null,
   champs: [noms
-    ? { type: 'saisieChoix', id: 'nommer/nom', ton: 'neutre', nom: 'nom', optionnel, libelle: t('ecran.editeur.entite.nom'), valeurs: noms.map((n) => ({ libelle: n, valeur: n, presse: n === nom, refus: null })) }
+    ? { type: 'saisieChoix', id: 'nommer/nom', ton: 'neutre', nom: 'nom', optionnel, libelle: t('ecran.editeur.entite.nom'), attente: attenteDuChoix(t('ecran.editeur.entite.nom')), valeurs: noms.map((n) => ({ libelle: n, valeur: n, presse: n === nom, refus: null })) }
     : { type: 'saisieTexte', id: 'nommer/nom', ton: 'neutre', nom: 'nom', optionnel, libelle: t('ecran.editeur.entite.nom'), valeur: nom ?? '' }],
 });
 
@@ -1671,7 +1671,7 @@ function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
       };
       elements.push(
         choix('arete/perception', t('ecran.editeur.inspecteur.perception'), (Object.keys(DIFFICULTY_NAMES) as Difficulty[])
-          .map((d) => boutonDEdition(`arete/perception/${d}`, libelleDeDifficulte(d, getTestPolicy().coeur), choisir({ difficulty: d }), secret.difficulty === d)), 'liste'),
+          .map((d) => boutonDEdition(`arete/perception/${d}`, libelleDeDifficulte(d, coeurDeLaPartie(catalogueDuProcessus())), choisir({ difficulty: d }), secret.difficulty === d)), 'liste'),
         choix('arete/face', t('ecran.editeur.inspecteur.face'), FACES_D_ARETE.map(([f, libelle]) => boutonDEdition(`arete/face/${f}`, libelle, choisir({ face: f }), secret.face === f))),
         ...(secret.difficulty && secret.face ? [] : [ligne('arete/secreteIncomplete', t('ecran.editeur.inspecteur.secrete.incomplete'), 'alerte')]),
       );
@@ -1726,7 +1726,7 @@ function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   if (climb?.kind === 'surface') {
     elements.push(
       choix('arete/escalade/difficulte', t('ecran.editeur.inspecteur.escalade.difficulte'), (Object.keys(DIFFICULTY_NAMES) as Difficulty[])
-        .map((d) => boutonDEdition(`arete/escalade/difficulte/${d}`, libelleDeDifficulte(d, getTestPolicy().coeur), surLArete({ climb: { ...climb, difficulty: d } }), (climb.difficulty ?? DIFFICULTE_PAR_DEFAUT) === d)), 'liste'),
+        .map((d) => boutonDEdition(`arete/escalade/difficulte/${d}`, libelleDeDifficulte(d, coeurDeLaPartie(catalogueDuProcessus())), surLArete({ climb: { ...climb, difficulty: d } }), (climb.difficulty ?? DIFFICULTE_PAR_DEFAUT) === d)), 'liste'),
       bascule('grimpeur', !!climb.requiresGrimpeur, surLArete({ climb: { kind: 'surface', ...(climb.difficulty ? { difficulty: climb.difficulty } : {}), ...(climb.requiresGrimpeur ? {} : { requiresGrimpeur: true }) } })),
     );
   }

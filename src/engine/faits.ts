@@ -232,6 +232,15 @@ export interface FaitDEquipage extends FaitSurUneCible {
   solde?: number;
 }
 
+/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.197 */
+export interface FaitDAmelioration extends FaitSurUneCible {
+  genre: 'amelioration';
+  /** L'Amélioration installée, entrée de `navalTraits`. */
+  amelioration: Designe;
+  /** Unités installées (`value` du trait installé) ; 1 sans valeur. */
+  valeur: number;
+}
+
 /** Points d'Expérience reçus ou perdus. */
 export interface FaitDePx extends FaitSurUneCible {
   genre: 'px';
@@ -251,7 +260,7 @@ type Appliquee<O> = Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsomm
 export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Appliquee<O> : never) : never;
 
 /** Les ops dont un effet posé se consomme ou se lève (`FaitDEffet` à `valeur` −1). */
-export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'loseTurn' }>;
+export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'loseTurn' | 'commission' }>;
 
 /** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
  *  source de son lot (`sourceDuLot`). */
@@ -437,7 +446,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
-  | FaitDeJauge | FaitDEquipage | FaitDeChargement;
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -492,6 +501,10 @@ export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'kind'>, raison: Rai
  *  la Possession `porteur` quand le fait les dit. */
 export const faitDeChargement = (cible: Pick<Combatant, 'id' | 'kind'>, contenu: FaitDeChargement['contenu'], valeur: number, total: number, detail: Pick<FaitDeChargement, 'objet' | 'porteur'> = {}): FaitDeChargement =>
   ({ genre: 'chargement', cible: cible.id, camp: campOf(cible), contenu, ...detail, valeur, total });
+
+/** Le fait de l'Amélioration `amelioration` (`navalTraits`) installée sur `cible` (la coque), en `valeur` unités. */
+export const faitDAmelioration = (cible: Pick<Combatant, 'id' | 'kind'>, amelioration: Designe, valeur: number): FaitDAmelioration =>
+  ({ genre: 'amelioration', cible: cible.id, camp: campOf(cible), amelioration, valeur });
 
 /** Le fait de logement de `cible` pour la prise `prise` : `valeur` sous de cuivre (négative) payés, ou son départ impayé. */
 export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'kind'>, prise: FaitDeLogement['prise'], valeur: number, depart?: true): FaitDeLogement =>

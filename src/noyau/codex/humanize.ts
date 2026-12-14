@@ -684,6 +684,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'martyr': return t('codex.op.martyr');
     case 'noBreath': return t('codex.op.sansSouffle');
     case 'noHunger': return t('codex.op.sansFaim');
+    case 'subsisterAvecPeu': return t('codex.op.moitieDesRations');
     case 'ignoreAnimosity': return t('codex.op.ignorerLAnimosite');
     case 'testMod': {
       if (o.duBras) return t('codex.op.modificateurDeTest.bras', { mod: avecSigne(o.amount) });
@@ -1064,13 +1065,14 @@ const sourceNommee = (id: string, cat: Catalogue): string =>
   sourcesDuCatalogue(cat).find((src) => src.id === id)?.label ?? id;
 
 /** La levée de l'effet que l'op `o` a posé : un Trait accordé retiré, un effet durable levé, une Maladresse ignorée
- *  consommée. */
+ *  consommée, une commission livrée. */
 export function humanizeLevee(o: OpLevable, cat: Catalogue = catalogueDuProcessus()): string {
   switch (o.op) {
     case 'grantTrait': return t('codex.op.retraitDeTrait', { trait: traitLisible(o.trait, undefined, cat) });
     case 'effetDurable': return t('codex.op.retraitDEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
     case 'maladresseIgnoree': return t('codex.op.retraitDeMaladresseIgnoree');
     case 'loseTurn': return t('codex.op.tourRendu', { quoi: quoiDuTourPerdu(o) });
+    case 'commission': return t('codex.op.retraitDeCommission');
   }
   return assertNever(o);
 }
@@ -1174,7 +1176,8 @@ const CLE_DU_MOTIF = {
   aucuneBlessureARestaurer: 'sv.aucuneBlessureARestaurer',
   entretienSansNavire: 'sact.entretienSansNavire',
   entretienIndisponible: 'sact.entretienIndisponible',
-} as const satisfies Record<Exclude<RaisonDuRefus['motif'], 'nonTentable' | 'pose' | 'bourseInsuffisante' | 'sansMise'>, MsgKey>;
+  offreRetiree: 'lm.offreAbsente',
+} as const satisfies Record<Exclude<RaisonDuRefus['motif'], 'nonTentable' | 'pose' | 'bourseInsuffisante' | 'sansMise' | 'contenance'>, MsgKey>;
 
 /** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
  *  action. */
@@ -1190,6 +1193,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
     case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
     case 'sansMise': return t('sact.tradeNoStake', { name: r.qui });
+    case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });
     default: return t(CLE_DU_MOTIF[r.motif]);
   }
 }

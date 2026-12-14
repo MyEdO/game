@@ -55,10 +55,18 @@ export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
 /** Une puce : un libellé et sa valeur (un État et son nombre, un modificateur et son signe). `detail` : ce qu'elle
  *  change, montré à la demande ; `jeu` : ce qu'elle joue, pressée (le terme d'une fiche ouvre le Compendium sur
  *  l'entrée qu'il désigne), `null` si elle ne se presse pas. */
-export interface Puce { type: 'puce'; id: string; ton: Ton; libelle: string; valeur: string | null; detail: string | null; jeu: Jeu | null }
+export interface Puce {
+  type: 'puce'; id: string; ton: Ton; libelle: string; valeur: string | null; detail: string | null; jeu: Jeu | null;
+  /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
+  icone?: string;
+}
 
 /** Une jauge : sa valeur courante sur son maximum, et ce qu'elle dit. */
 export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string }
+
+/** Un champ que le kit rend et que Godot ne rend pas : sa recette n'en exige aucun texte (`Noyau.CHAMPS_DU_KIT`,
+ *  `scripts/gen-noyau-godot.mjs`). */
+type ChampDuKit<T> = T;
 
 /**
  * @contrat Vue
@@ -94,6 +102,9 @@ export interface Jet {
   modificateurs: Puce[];
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */
   detail: string | null;
+  /** les réserves que son testeur peut dépenser sur ce Test, une puce par réserve (`reserve/<champ>`) ; absent : nul
+   *  ne les dépense ici. Le kit les rend, Godot non (`ChampDuKit`). */
+  reserves?: ChampDuKit<Puce[]>;
 }
 
 /** Une entité de jeu et ce qui la décrit. */
@@ -201,11 +212,12 @@ export interface Choix {
 export interface Valeur { libelle: string; valeur: unknown; presse: boolean; refus: string | null }
 
 /** Une saisie d'un formulaire : sa position parmi les arguments du verbe (`nom`), et son contrôle. `fixe` : posée par
- *  la fenêtre, jamais saisie ;
+ *  la fenêtre, jamais saisie ; `saisieChoix` : `attente`, ce qui ferme le formulaire tant qu'aucune de ses valeurs
+ *  n'est pressée, s'il est requis (`attenteDuChoix`) ;
  *  `saisieMultiligne` : un texte sur plusieurs lignes, saisi tel quel. */
 export type Saisie =
   | { type: 'fixe'; id: string; nom: string; optionnel: boolean; valeur: unknown }
-  | { type: 'saisieChoix'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; valeurs: Valeur[] }
+  | { type: 'saisieChoix'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; attente: string; valeurs: Valeur[] }
   | { type: 'saisieNombre'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; valeur: number; min: number; max: number; pas: number }
   | { type: 'saisieTexte' | 'saisieMultiligne' | 'saisieJson'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; valeur: string }
   | { type: 'saisieObjet'; id: string; ton: Ton; nom: string; optionnel: boolean; libelle: string; champs: Saisie[] };
@@ -420,6 +432,9 @@ const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
     presse: estPressee(a, v.valeur), focus: false, detail: null, touche: null, refus: v.refus ?? g.raison,
   }));
 
+/** Ce qui ferme un formulaire tant que sa saisie à choix requise `libelle` attend sa valeur. MyEdO/game#5742 */
+export const attenteDuChoix = (libelle: string): string => t('ecran.formulaire.aChoisir', { libelle });
+
 /** La saisie de l'argument `a`, sous l'id `id`. */
 function saisie(id: string, a: ArgumentDuGeste): Saisie {
   const base = { id, nom: a.nom, optionnel: a.optionnel };
@@ -427,7 +442,7 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
   switch (a.saisie) {
     case 'fixe': return { ...base, type: 'fixe', valeur: a.valeur };
     case 'choix':
-    case 'selection': return { ...dite, type: 'saisieChoix', valeurs: (a.valeurs ?? []).map((v) => ({ libelle: v.libelle, valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
+    case 'selection': return { ...dite, type: 'saisieChoix', attente: attenteDuChoix(dite.libelle), valeurs: (a.valeurs ?? []).map((v) => ({ libelle: v.libelle, valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
     case 'nombre': return { ...dite, type: 'saisieNombre', valeur: typeof a.valeur === 'number' ? a.valeur : 0, ...(a.bornes ? { min: a.bornes.min, max: a.bornes.max, pas: a.bornes.pas ?? 1 } : SANS_BORNE) };
     case 'objet': return { ...dite, type: 'saisieObjet', champs: (a.champs ?? []).map((c) => saisie(`${id}/${c.nom}`, c)) };
     case 'texte': return { ...dite, type: 'saisieTexte', valeur: a.valeur == null ? '' : String(a.valeur) };

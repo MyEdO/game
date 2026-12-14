@@ -5,7 +5,7 @@ import { CAPTURES, erreurs, lancer, page, polices } from './commun.mjs';
 
 const navigateur = await lancer();
 try {
-  const p = await page(navigateur, [1280, 800], {}, '[data-graine]', 'recette.html');
+  const p = await page(navigateur, [1280, 800], {}, '[data-graine]', 'index.html');
   p.setDefaultTimeout(30000);
   const clic = (s) => p.locator(s + ':visible').first().click();
   const vue = () => p.locator('body').innerText();

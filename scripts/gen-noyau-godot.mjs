@@ -4,8 +4,9 @@
 // famille de `FAMILLES`, une `const` String par valeur de l'union ; un script Godot y lit l'id en accès statique
 // (`Noyau.Effet.COUP`), et un id renommé côté TypeScript casse au parse du script qui le lit (`godot:sonde`). Elle porte
 // aussi les listes qu'une scène vérifie à son instanciation (`Zone`, `Liaison`, #3328) : `SOURCES`, `CHAMPS`, `TYPES`,
-// `TONS`, et `TypeDElement` pour les comparaisons de code ; et `ZONES_DES_MEMBRES`, les zones des avant-bras et des
-// mains, sur lesquelles un objet rangé ne s'appuie pas (`MontageDeComposition._appuyer`, #4351).
+// `TONS`, et `TypeDElement` pour les comparaisons de code ; `ZONES_DES_MEMBRES`, les zones des avant-bras et des
+// mains, sur lesquelles un objet rangé ne s'appuie pas (`MontageDeComposition._appuyer`, #4351) ; et `CHAMPS_DU_KIT`,
+// les champs qu'aucun écran Godot ne rend, dont la recette d'écran n'exige aucun texte (#6896).
 //
 //   node scripts/gen-noyau-godot.mjs            écrit la cible
 //   node scripts/gen-noyau-godot.mjs --check    compare sans écrire
@@ -115,6 +116,18 @@ function dessinablesDe({ checker, program }, racine) {
   }
 }
 
+/** Les champs que le kit rend et que Godot ne rend pas : ceux de `ELEMENTS` typés `ChampDuKit<…>`. */
+function champsDuKitDe({ program }, racine) {
+  declaration({ program }, racine, ELEMENTS, 'ChampDuKit')
+  const champs = []
+  const marcher = (n) => {
+    if (ts.isPropertySignatureDeclaration(n) && n.type && ts.isTypeReferenceNode(n.type) && n.type.typeName.text === 'ChampDuKit') champs.push(n.name.text)
+    n.forEachChild(marcher)
+  }
+  marcher(fichier({ program }, racine, ELEMENTS))
+  return trie(champs)
+}
+
 /** Les valeurs de chaque famille, par classe, et les listes de l'instanciation des scènes. */
 export function noyauLu(racine = RACINE_DU_DEPOT) {
   const session = repoProgram(racine, () => [...new Set([...FAMILLES.map((f) => f.module), PONT, ELEMENTS, MEMBRES].map((m) => absolu(racine, m)))])
@@ -130,6 +143,7 @@ export function noyauLu(racine = RACINE_DU_DEPOT) {
         { nom: 'CHAMPS', dit: `Les champs de ce qu'une zone dessine (\`${ELEMENTS}\`)`, valeurs: champs },
         { nom: 'TYPES', dit: `Les types de ce qu'une zone dessine (\`${ELEMENTS}\`)`, valeurs: types },
         { nom: 'TONS', dit: `\`Ton\` (\`${ELEMENTS}\`)`, valeurs: trie(chaines(session.checker.getTypeAtLocation(declaration(session, racine, ELEMENTS, 'Ton').name))) },
+        { nom: 'CHAMPS_DU_KIT', dit: `Les champs que le kit rend et que Godot ne rend pas (\`ChampDuKit\`, \`${ELEMENTS}\`)`, valeurs: champsDuKitDe(session, racine) },
         { nom: 'ZONES_DES_MEMBRES', dit: `\`ZONES_DES_MEMBRES\` (\`${MEMBRES}\`)`, valeurs: trie(tupleDe(session, racine, MEMBRES, 'ZONES_DES_MEMBRES')) },
       ],
     }

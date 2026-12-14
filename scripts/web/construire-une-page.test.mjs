@@ -1,6 +1,7 @@
 // `construireUnePage` (construire-une-page.mjs) : un module que la page et la façade tirent toutes deux n'existe qu'une
 // fois dans la page construite, son état de module compris ; seul le module d'entrée de la page en est le point
-// d'entrée (`import.meta.main`). #5547 ; MyEdO/game#6695
+// d'entrée (`import.meta.main`) ; la page est un document complet, en mode standard et en UTF-8. #5547 ;
+// MyEdO/game#6695, MyEdO/game#5742
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -19,6 +20,7 @@ test('la page et la façade lisent le même état d’un module qu’elles tiren
     await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'A & <B>', theme: 'campagne' })
     const html = readFileSync(join(sortie, 'index.html'), 'utf8')
     assert.ok(html.includes('<title>A &amp; &lt;B&gt;</title>'))
+    assert.match(html, /^<!doctype html><html lang="fr"><head><meta charset="utf-8">/)
     assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['kit.css', 'pions.css'])
     const styles = readFileSync(join(sortie, 'pions.css'), 'utf8')
     assert.match(styles, /\.page-de-campagne/)

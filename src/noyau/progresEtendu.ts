@@ -12,7 +12,8 @@ import { garanti } from '../lib/garanti';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import { dispelOwnSpellDR, focalisationPour, type FocusResult, type SpellLike } from '../engine/magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { getTestPolicy } from '../engine/testPolicy';
 import type { Combatant, Weapon } from '../engine/types';
 
 /** Les rangées du Round `n` d'un Test étendu : le meneur, puis chacun de ses aidants. CRB 076 l.115 */
@@ -43,7 +44,7 @@ export function cibleDeLaRangee(p: Pick<PendingExtendedTest, 'aidants' | 'actorI
 export function progresDuRound(p: PendingExtendedTest, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestSteps> | null {
   const jets = rangeesDuRoundCourant(p).map((r) => r.result);
   if (!jets.length || jets.some((r) => !r)) return null;
-  return extendedTestSteps(p.total, jets.filter((r) => r != null), p.drCible, coeurDeLaPartie(cat));
+  return extendedTestSteps(p.total, jets.filter((r) => r != null), p.drCible, getTestPolicy(cat));
 }
 
 /** Progrès d'une recharge après le jet `jet` de `tireur` : son DR et son `reloadDRBonus` sur `arme`, depuis le cumul
@@ -52,7 +53,7 @@ export function progresDeRecharge(
   jet: { success: boolean; sl: number }, avant: number, indice: number, tireur: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus(),
 ): ReturnType<typeof extendedTestStep> {
   const talent = jet.success ? reloadDRBonus(tireur, arme, cat) : 0;
-  return extendedTestStep(avant, { success: jet.success, sl: jet.sl + talent }, indice, coeurDeLaPartie(cat));
+  return extendedTestStep(avant, { success: jet.success, sl: jet.sl + talent }, indice, getTestPolicy(cat));
 }
 
 /** Progrès d'une dissipation du Sort `sort` après le jet `jet` de l'équipe `participants` (son jeteur en tête) : son DR,
@@ -64,14 +65,14 @@ export function progresDeDissipation(
 ): ReturnType<typeof extendedTestStep> {
   const cumuls = participants.map((c) => (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId ? c.dispel.total : 0));
   const sl = jet.sl + dispelOwnSpellDR(sort.spellCasterId === participants[0]?.id, cat);
-  return extendedTestStep(Math.max(0, ...cumuls), { success: jet.success, sl }, sort.ni, coeurDeLaPartie(cat));
+  return extendedTestStep(Math.max(0, ...cumuls), { success: jet.success, sl }, sort.ni, getTestPolicy(cat));
 }
 
 /** Progrès d'une Activité à Test étendu (Artisanat, Rituel) après son jet, `null` sans cible. Lu par le
  *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; VDM 02 l.777 ; LDB 12 l.170-185 */
 export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
   if (pa.drTarget == null) return null;
-  return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl }, pa.drTarget, coeurDeLaPartie(cat)), cible: pa.drTarget };
+  return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl }, pa.drTarget, getTestPolicy(cat)), cible: pa.drTarget };
 }
 
 /** Progrès d'une Focalisation de `sort` par `lanceur` après son jet `res`, depuis la réserve du lanceur qui sert CE Sort
@@ -79,5 +80,5 @@ export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogue
  *  Focalisation (`combatFlow.ts`). LDB 46 l.130 ; VDM 02 l.131 ; LDB 12 l.170-185 */
 export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 'success' | 'dr' | 'sl'>, lanceur: Combatant, ni: number, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestStep> {
   const prev = lanceur.focus && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0;
-  return extendedTestStep(prev, { success: res.success, sl: res.success ? res.dr : res.sl ?? 0 }, ni, coeurDeLaPartie(cat));
+  return extendedTestStep(prev, { success: res.success, sl: res.success ? res.dr : res.sl ?? 0 }, ni, getTestPolicy(cat));
 }

@@ -86,7 +86,8 @@ import { forageYield } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { payFromGroup, totalDesBourses } from './bourseFlow';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -223,18 +224,18 @@ const SKILL_CALME = (cat: Catalogue): string => refLabel('skills', { id: 'calme'
 /** LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 */
 interface PasDeNuit { debut: number; fin: number; minuit: boolean }
 
-/** CRB 038 l.13. En 5e, résoudre la journée avant les heures qui restent jusqu’à l’aube. */
+/** CRB 038 l.13. Récupération en fin de jour : résoudre la journée avant les heures qui restent jusqu’à l’aube. */
 function pasDeNuit(s: ReturnType<Get>): PasDeNuit {
   const { gameTime: debut, catalogue } = s;
   const aube = aubeApresNuits(debut, 1, catalogue);
   const borne = (dayIndex(debut) + 1) * MINUTES_PER_DAY;
-  const minuit = coeurDeLaPartie(catalogue) === '5e' && borne < aube;
+  const minuit = momentDeLaRecuperation(catalogue) === 'finDuJour' && borne < aube;
   return { debut, fin: minuit ? borne : aube, minuit };
 }
 
 /** L'aube du groupe reste indépendante de la clôture du jour, même pour une nuit commencée après minuit. */
 function reveillerLeGroupe(get: Get): void {
-  if (coeurDeLaPartie(get().catalogue) !== '5e') return;
+  if (momentDeLaRecuperation(get().catalogue) !== 'finDuJour') return;
   const lignes = fireClockTriggers(get, 'onWake', { rng: battleRng() }, get().party);
   if (lignes.length) get().ecrireAuJournal(lignes.map(({ entree }) => entree));
 }
@@ -293,7 +294,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
   const confierLeRepos = (rang: number, attente: RepriseDuRepos['phase']): void =>
     confierLaSuite(set, [{ verbe: 'reprendreLeRepos', reprise: { ...reprise, rang, bilan: entries, phase: attente } }]);
 
-  const quotidien = coeurDeLaPartie(get().catalogue) === '5e';
+  const quotidien = momentDeLaRecuperation(get().catalogue) === 'finDuJour';
   for (let rang = reprise.rang; rang < n;) {
     if (phase.genre === 'aube') {
       const pas = pasDeNuit(get());
@@ -449,7 +450,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
     return { applique: row.result!.success ? [] : [ligneDeTexte(t('exp.sealskinHeld', { name: nomDe(hero) }))] };
   }
   // LDB 18 l.332
-  const heavy = kind === 'chaleur' && coeurDeLaPartie(get().catalogue) === '4e' ? heaviestPossession(hero) : undefined;
+  const heavy = kind === 'chaleur' && entreeOfferteDe('stakes', 'exposition-delestage', get().catalogue) ? heaviestPossession(hero) : undefined;
   const drop = heavy ? choiceStep({
     id: `${band.id}-${row.id}-drop`, kind: 'exposition-delestage', actorId: hero.id, icon: 'objet/divers',
     label: t('step.possessionLourde'),
@@ -574,19 +575,18 @@ export function deferredUpkeepSteps(
   const steps: BuiltCascadeStep[] = [];
   // Une bande se place au premier porteur rencontré. Reporter les récupérations après toutes les
   // plaies du même jour, y compris si le premier blessé du groupe n’a aucune plaie (CRB 038 l.13+31).
-  const tests = coeurDeLaPartie(cat) === '5e' ? [...deferred].sort((a, b) =>
+  const tests = momentDeLaRecuperation(cat) === 'finDuJour' ? [...deferred].sort((a, b) =>
     a.day - b.day || Number(a.kind === 'recuperation') - Number(b.kind === 'recuperation')) : deferred;
   for (const t of tests) {
     const h = porteurParId(s, t.heroId);
     if (!h || h.dead) continue;
-    const enjeu = coeurDeLaPartie(cat) === '5e' && (t.kind === 'faim' || t.kind === 'soif' || t.kind === 'recuperation') ? `${t.kind}-crb` as const : t.kind;
     const st = monoStep({ id: `${t.kind}-${t.heroId}-${startIndex + steps.length}`, kind: t.kind, actor: h, label: dataLabel(t.label),
       // La compétence se DÉRIVE des ids quand le producteur les porte (Dessoûlage = Résistance à
       // l'alcool, LDB 09 l.485) ; sans ids, le repli reste la Résistance de l'entretien (LDB 18 l.338).
       icon: UPKEEP_STEP_ICON[t.kind] ?? 'navigation/des', rollLabel: testSkillLabel(t.test ?? {}, cat) ?? SKILL_RESISTANCE(cat),
       difficulty: t.difficulty,
       // L'ENTRÉE JOUÉE (le symptôme dû ce jour) entre dans la clé : le renvoi descend à SA fiche.
-      stake: stakeRef('nuit', enjeu, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
+      stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
       // Ligne montée par le wrapper d'entretien (`upkeep.ts`, `rollStep`) AU MOMENT du Test dû : la
       // remonter ici la calculerait sur un héros que l'entretien a changé entre-temps.
       montee: { base: t.base, ...(t.mods?.length ? { mods: t.mods } : {}), ...(t.modsDR ? { modsDR: t.modsDR } : {}), ...cibleMesuree(t) },
@@ -1138,7 +1138,7 @@ export function openRestNight(
     protegerAuCoucher(get, p);
     const { party, catalogue } = get();
     // Les repas de chaque nuit ont été payés à l'ouverture (partsDuRepos). Le premier est déjà servi.
-    if (nightsLeft < p.days && coeurDeLaPartie(catalogue) === '5e') {
+    if (nightsLeft < p.days && momentDeLaRecuperation(catalogue) === 'finDuJour') {
       const repas = party.flatMap((h) => (!h.dead && p.perHero[h.id] ? servirLaPitance(h, p.perHero[h.id].food) : []));
       if (repas.length) get().ecrireAuJournal(repas);
     }

@@ -10,7 +10,7 @@ import {
   presserLaFenetre,
 } from '../../../hotes/pions/ecranDeCombat.testkit';
 import {
-  candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
+  candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
 import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu, Puce } from '../../../src/hote/elements';
@@ -118,6 +118,19 @@ function page(stockage: Stockage) {
   return { racine, $, cliquer, geste, onglet, jouant, mener, gardee, achever, creer, bataille };
 }
 
+/** Rend chaque membre de la bande que `stockage` garde à ses Blessures pleines (`heal`), chacun de ses États retiré
+ *  (`removeCondition`), pour qu'elle livre de nouveau bataille (`refusDeLivrer`), et garde la partie. #5742 */
+function soignerLaBande(stockage: Stockage) {
+  const o = reprendre(stockage)!;
+  for (const h of o.partie.etat().party) {
+    const etats = h.conditions.map((c) => ({ op: 'removeCondition' as const, id: { id: c.id }, all: true }));
+    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: [{ op: 'heal', amount: h.wounds.max }, ...etats] }]) });
+  }
+  expect(refusDeLivrer(o.partie.etat()), 'la bande soignée livre bataille').toBeNull();
+  expect(garder(o, stockage, DATE)).toBe(true);
+  o.partie.fermer();
+}
+
 /** Une partie de `membres` membres levés par la façade, `avant` jouée sur elle, gardée dans un stockage neuf. */
 function stockageDUneBande(graine: number, membres: number, avant: (o: PartieDeLHote) => void = () => {}) {
   const o: PartieDeLHote = ouvrir(graine);
@@ -212,7 +225,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const p = page(stockageDUneBande(11, 5));
+    const stockage = stockageDUneBande(11, 5);
+    let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
     const bourse = () => toBrass(totalDesBourses(p.gardee().party));
@@ -224,7 +238,10 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     p.cliquer(p.jouant((j) => 'type' in j && j.type === 'fenetreFermer' && j.args[0] === 'marchand')[0] ?? null);
 
     const groupe = new Set(p.gardee().party.map((h) => h.label));
-    const adverses = [...p.bataille(), ...p.bataille()];
+    const adverses = p.bataille();
+    soignerLaBande(stockage);
+    p = page(stockage);
+    adverses.push(...p.bataille());
     expect(adverses.length, 'des adverses affrontés').toBeGreaterThan(0);
     expect(adverses.filter((n) => groupe.has(n)), 'aucun adverse ne porte le nom d’un membre du groupe (#5717)').toEqual([]);
     const etat = p.gardee();
@@ -414,6 +431,35 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     o.partie.fermer();
   });
 
+  it('refusDeLivrer ne compte pas un membre vivant à 0 Blessure : la bande vaincue ne livre plus bataille (#5742)', () => {
+    const o = ouvrir(3);
+    leverLaBande(o, MEMBRES_POUR_LIVRER);
+    expect(refusDeLivrer(o.partie.etat()), 'cinq membres valides').toBeNull();
+    expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
+    const h = o.partie.etat().party[1]!;
+    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: [{ op: 'wounds', amount: 999, ignoreTB: true, ignoreAP: true, jusquAZero: true }] }]) });
+    const touche = o.partie.etat().party.find((x) => x.id === h.id)!;
+    expect([!!touche.dead, touche.wounds.current], 'témoin : le membre vivant, à 0 Blessure').toEqual([false, 0]);
+    expect(refusDeLivrer(o.partie.etat())).toBe(t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }));
+    o.partie.fermer();
+  });
+
+  it('au bourg, la tavernière vend une ration à la bande (#5742)', () => {
+    const o = ouvrir(3);
+    leverLaBande(o, MEMBRES_POUR_LIVRER);
+    expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
+    jouerLeJeu(o, { type: 'jouerAction', args: ['taverniere', 'commercer'] }, null);
+    const etal = marchandEnVue(o.partie.etat())!;
+    expect(etal.marchand, 'l’échoppe de la tavernière').toBe('taverniere');
+    const rations = () => o.partie.etat().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === 'ration').length;
+    const avant = rations();
+    jouerLeJeu(o, { type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', 'ration'] }, null);
+    jouerLeJeu(o, { type: 'fenetreChoisir', args: ['marchand', 'payer', true] }, null);
+    jouerLeJeu(o, { type: 'fenetreFermer', args: ['marchand'] }, null);
+    expect(rations(), 'la ration achetée, portée par un membre').toBe(avant + 1);
+    o.partie.fermer();
+  });
+
   it('une création ouverte à gages, la bataille, où le chef peut tomber, est refusée et dite ; abandonnée, elle se livre (#6048)', () => {
     const o = ouvrir(3);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
@@ -491,14 +537,15 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
 
   /** La page d'une bande prête, la bataille livrée ; `remontes`, les clics de l'écran de combat que la page a reçus. */
   function livree() {
-    const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
+    const stockage = stockageDUneBande(11, MEMBRES_POUR_LIVRER);
+    const p = page(stockage);
     const avant = p.gardee();
     p.geste('bataille');
     const combat = p.$('.combat')!;
     let remontes = 0;
     p.racine.addEventListener('click', (ev) => { if (combat.contains(ev.target as Node)) remontes++; });
     const racine = combat.firstElementChild as HTMLElement;
-    return { p, avant, combat, racine, remontes: () => remontes };
+    return { p, avant, combat, racine, remontes: () => remontes, stockage };
   }
 
   /** Le solde de la bataille : l'Expérience de chaque survivant a crû depuis `avant`. */
@@ -534,7 +581,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   }, 60_000);
 
   it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
-    const { p, avant, combat, racine, remontes } = livree();
+    const { p, avant, combat, racine, remontes, stockage } = livree();
     vi.runAllTimers();
     for (let n = 0; n < 5 && !racine.querySelector('.pion.actif.camp-heros'); n++) {
       presserLaFenetre(racine);
@@ -552,10 +599,13 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     expect(choix()?.getAttribute('aria-pressed'), 'la page n’offre pas le choix de la cadence').toBe('false');
     p.cliquer(choix());
     expect(choix()?.getAttribute('aria-pressed'), 'manuel non tenu').toBe('true');
-    p.geste('bataille');
+    soignerLaBande(stockage);
+    const suivante = page(stockage);
+    suivante.geste('bataille');
     vi.runAllTimers();
-    expect([combat.hidden, mainPosee(combat.firstElementChild as HTMLElement)], 'la bataille suivante s’ouvre la main posée').toEqual([false, true]);
-    solde(avant, p.gardee());
+    const ecran = suivante.$('.combat')!;
+    expect([ecran.hidden, mainPosee(ecran.firstElementChild as HTMLElement)], 'la bataille suivante s’ouvre la main posée').toEqual([false, true]);
+    solde(avant, suivante.gardee());
   }, 60_000);
 });
 

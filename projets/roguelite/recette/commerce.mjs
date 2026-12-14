@@ -10,7 +10,7 @@ const parties = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', sc
 const navigateur = await lancer();
 try {
   for (const cas of ['achat', 'vente', 'port']) {
-    const p = await page(navigateur, [1280, 720], parties[cas], '.commerce .ecran-plein', 'recette.html');
+    const p = await page(navigateur, [1280, 720], parties[cas], '.commerce .ecran-plein', 'index.html');
     p.setDefaultTimeout(30000);
     const clic = (s) => p.locator(s).first().click();
     const redimensionner = async (width, height) => {

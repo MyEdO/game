@@ -119,12 +119,12 @@ describe('Peur de combat : le Test étendu dit sa conséquence, jamais l’issue
     expect(rangee.outcome!.map((l) => l.entree)).toEqual([expect.objectContaining({ sorte: 'fait', fait: psy(H, 'peur', -1) })]);
   });
 
-  it('qui tient et progresse : l’entrée `peur` porte son cumul, sa source et son Indice', () => {
+  it('qui tient et progresse : l’entrée `etendu` porte son cumul, sa source et son Indice', () => {
     const { H, E } = peurEntamee(0);
     fin();
     const { rangee, dr } = jouerLaRangee(H, (cible) => cible - 10);
     expect(dr).toBe(1);
-    const attendu: EntreeDuJournal = { sorte: 'peur', porteur: nomDe(lu(H)), source: nomDe(lu(E)), cumul: 1, indice: 3 };
+    const attendu: EntreeDuJournal = { sorte: 'etendu', test: 'peur', porteur: nomDe(lu(H)), objet: nomDe(lu(E)), cumul: 1, cible: 3 };
     expect(rangee.outcome!.map((l) => l.entree)).toEqual([attendu]);
   });
 });

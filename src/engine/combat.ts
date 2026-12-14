@@ -45,7 +45,7 @@ import { skillBaseValue, testValue, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
-import { coeurDeLaPartie, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
@@ -782,9 +782,8 @@ export function combineMods(mods: ModLine[], cat: Catalogue = catalogueDuProcess
     else if (m.value >= 0) pos += m.value;
     else neg += m.value;
   }
-  if (coeurDeLaPartie(cat) === '5e') return free + pos + neg;
-  const capBonus = regle('combat-plafond-bonus-difficulte', cat);
-  const capMalus = regle('combat-plafond-malus-difficulte', cat);
+  const capBonus = regleActive('combat-plafond-bonus-difficulte', cat) ?? Number.POSITIVE_INFINITY;
+  const capMalus = regleActive('combat-plafond-malus-difficulte', cat) ?? Number.POSITIVE_INFINITY;
   return free + Math.min(capBonus, pos) + Math.max(-capMalus, neg);
 }
 
@@ -820,7 +819,7 @@ export function composeDifficulty(declared: Difficulty, surLaCible: ModLine[], c
   const ecretage: ModLine[] = circCombined === circBrut
     ? []
     : [{ label: 'plafond Difficultés', value: circCombined - circBrut, famille: 'circonstance', ref: RULE_REF['combiner-les-difficultes'] }];
-  if (!circonstances.length || coeurDeLaPartie(cat) === '5e' || modificateurDeDifficulte(declared, '4e') !== 0) {
+  if (!circonstances.length || !entreeOfferteDe('regles', 'combiner-les-difficultes', cat) || modificateurDeDifficulte(declared, '4e') !== 0) {
     return { difficulty: declared, mods: [...surLaCible, ...ecretage], circCombined };
   }
   const parts = [...circonstances, ...ecretage];
@@ -1354,21 +1353,24 @@ export function armeDeMainPrincipale(c: Combatant, cat: Catalogue = catalogueDuP
   return tenues.reduce<Weapon | undefined>((m, w) => (m && effectiveWeaponDamage(m, force, cat) >= effectiveWeaponDamage(w, force, cat) ? m : w), undefined) ?? unarmedWeapon(undefined, cat);
 }
 
-/** L'arme tenue que `cible` perd : celle de la parade ou de la main principale au 5e. Le Désarmer du 4e peut aussi
- *  prendre une autre arme tenue si la principale ne convient pas. LDB 10 l.308 ; CRB 021 l.195 ; ADE II 02 l.738 */
-export function armeADesarmer(cible: Combatant, parade: Weapon | undefined, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
-  const objet = (w: Weapon) => estUneVraieArme(w) && w.derivedFromItem == null;
-  const peutTomber = (w: Weapon) => objet(w) && !fixeeALaMain(cible, w, resolveTrapping);
-  if (coeurDeLaPartie(cat) === '5e') {
-    // La main désigne l'objet, même Défensif ou à distance. Les armes de profil peuvent ne pas préciser la main.
-    const tenues = cible.weapons.filter((w) => w.mountSide === undefined && objet(w));
-    const arme = parade ?? tenues.find((w) => w.hand === 'main') ?? tenues.find((w) => w.hand === undefined);
-    return arme && arme.mountSide === undefined && peutTomber(arme) ? arme : undefined;
-  }
-  const arme = parade ?? armeDeMainPrincipale(cible, cat);
-  if (peutTomber(arme)) return arme;
-  if (parade) return undefined;
-  return cible.weapons.find((w) => w.mountSide === undefined && peutTomber(w));
+const objetTenu = (w: Weapon): boolean => estUneVraieArme(w) && w.derivedFromItem == null;
+
+/** ADE II 02 l.738 */
+const peutTomber = (cible: Combatant, w: Weapon, resolveTrapping: TrappingResolver): boolean => objetTenu(w) && !fixeeALaMain(cible, w, resolveTrapping);
+
+/** L'arme tenue que `cible` perd au mode de touche `desarmement` : celle de la parade, sinon celle de la main, même
+ *  Défensive ou à distance ; une arme de profil peut ne pas préciser sa main. CRB 021 l.195 */
+export function armeDeLaParadeOuDeLaMain(cible: Combatant, parade: Weapon | undefined, resolveTrapping: TrappingResolver): Weapon | undefined {
+  const tenues = cible.weapons.filter((w) => w.mountSide === undefined && objetTenu(w));
+  const arme = parade ?? tenues.find((w) => w.hand === 'main') ?? tenues.find((w) => w.hand === undefined);
+  return arme && arme.mountSide === undefined && peutTomber(cible, arme, resolveTrapping) ? arme : undefined;
+}
+
+/** L'arme tenue que `cible` perd à l'action `desarmer` : la principale, sinon une autre arme tenue. LDB 10 l.308 */
+export function armeADesarmer(cible: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+  const arme = armeDeMainPrincipale(cible, cat);
+  if (peutTomber(cible, arme, resolveTrapping)) return arme;
+  return cible.weapons.find((w) => w.mountSide === undefined && peutTomber(cible, w, resolveTrapping));
 }
 
 /** Arme d'une attaque gratuite, construite depuis sa manœuvre : libellé (`def.label`), NOM unique de la
@@ -2073,9 +2075,7 @@ function applyHit(
   // Éthéré (LDB 85 l.134) : « ne peut être blessée que par les Attaques magiques » — une attaque
   // non magique (créature non Magique/Démoniaque, arme non magique) passe au travers : 0 Blessure.
   const dmgSize = dmgProxy?.size ?? attacker.size; // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)
-  // COQUE de navire (MDG 13) : petites armes sans effet sur le vaisseau (l.605) ; corps à corps mitigé
-  // par le TABLEAU DE COMPARAISON DES TAILLES (l.618-637), qui « remplace les modificateurs normaux » de
-  // Taille (l.616) → `noSize` ; plancher 0 Blessure (un coup trop faible ricoche, comme la bordée).
+  // MDG 13 l.605, l.614, l.616, l.618-637.
   const hullAdj = hullHitAdjust(dmgSize, weapon, defender, cat);
   const hullBlocked = !!hullAdj && 'blocked' in hullAdj;
   // AA 10 l.98
@@ -2113,9 +2113,6 @@ function applyHit(
   damage += talentDamageBonus(attacker, weapon, !!attacker.chargedThisTurn, cat);
   // LDB 85 l.361 ; ordre vis-à-vis de l'encaisse : séquence LDB 13 l.149-163 (étape 3 Dégâts, étape 4 encaisse).
   if (!noSize) damage *= sizeDamageMultiplier(dmgSize, defender.size, cat);
-  // Coque (MDG 13 l.618-637) : le BE ajusté du tableau (« 3 × BE » / « BE−1 ») est appliqué côté
-  // Dégâts (mathématiquement identique, sans écraser le clamp de PA) — « 3 × BE » ⇔ −2×BE de plus.
-  if (hullAdj && 'extraTB' in hullAdj) damage -= hullAdj.extraTB;
   // LDB 63 l.86, l.90 ; LDB 63 l.78 ; #1595 c.6225326419 R2.
   const ignoredAP = loc ? ignoredArmourAP(defender, loc, {
     roll: atkBd.roll, critical: isCritical, empaleuse: hasQuality(weapon, 'empaleuse', cat),
@@ -2135,7 +2132,8 @@ function applyHit(
   if (isObjet(defender) && !sansDegats) damage = degatsDEnfoncement(attacker, armeDeBris, dr, 0);
   const woundsLost = hullBlocked || sansDegats ? 0
     : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonus(effectiveChar(defender, 'endurance', cat)))
-    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage, paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker.size, cat); // MDG 12 l.232
+    // MDG 13 l.614, l.618-637 ; LDB 13 l.159-163.
+    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker.size, cat); // MDG 12 l.232
   const newWounds = defender.wounds.current - woundsLost;
   const defeated = newWounds <= 0;
   // LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544.

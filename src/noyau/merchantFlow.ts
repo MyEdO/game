@@ -16,7 +16,8 @@ import { isHeld } from '../engine/weaponLoad';
 import {
   bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, type BargainOutcome,
 } from '../engine/bargain';
-import { seuilsDesPaliers, estJete } from '../engine/tests';
+import { estJete } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { entreeDeFait, faitDArgent, faitDePossession, faitDePrix, objetPossede, type Applique, type ObjetPossede } from '../engine/faits';
 import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
@@ -65,7 +66,7 @@ import {
 import { actorStatus } from '../engine/social';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
@@ -382,7 +383,7 @@ const refusDeLaBourseDAchat = ({ payeur, party }: ContexteDAchat, montant: Money
  *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818 ; `bargainPct`). 0 sans
  *  négociateur. Plancher des devis de cargaison avant le jet (MSRC 13 l.127 ; MDG 15 l.335). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): number {
-  const stupefiant = seuilsDesPaliers(coeurDeLaPartie(cat)).stupefiant;
+  const stupefiant = getTestPolicy(cat).paliers.stupefiant;
   return Math.max(0, ...party.filter((h) => peutTenter(h, { skill: { id: 'marchandage' } }, cat)).map((h) => bargainPct(true, stupefiant, hasBargainBonus(h, cat))));
 }
 
@@ -1369,7 +1370,7 @@ export function prixDuMarchandage(s: Jeu, step: CascadeStep, cat: Catalogue = ca
   const issue = issueDuMarchandage({ attackerWins: VAINQUEUR_DU_GROUPE[opp.winner] === 'attaquant', netSL: opp.netSL }, hasBargainBonus(joueur, cat));
   const mode: ModeDeMarche | null = step.meta?.routeId !== undefined ? null : step.meta?.mode === 'vente' ? 'vente' : 'achat';
   // LDB 59 l.43
-  const mefiance = !!mode && !issue.won && issue.drNet >= seuilsDesPaliers(coeurDeLaPartie(cat)).stupefiant;
+  const mefiance = !!mode && !issue.won && issue.drNet >= getTestPolicy(cat).paliers.stupefiant;
   const variation = mode ? variationDuMarchandage(issue, mode) : 0;
   return { issue, mefiance, applique: [
     ...(mode && variation ? [entreeDeFait(joueur, faitDePrix(joueur, variation, mode))] : []),

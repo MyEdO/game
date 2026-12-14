@@ -3076,7 +3076,7 @@ describe('services portuaires (#30)', () => {
     set({ vessel: { ...get().vessel!, escale: lieuDeTest('A') } });
     creditBourse(get, set, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
     const lines = installerLAmelioration(get, set, 'nid-de-pie');
-    expect(texteDe(lines[0])).toContain('Nid-de-pie');
+    expect(faitsDe(lines)[0]).toMatchObject({ genre: 'amelioration', amelioration: { id: 'nid-de-pie' }, valeur: 1 });
     expect(partyMoneyTotal(get).gold).toBe(5);
     expect(get().vessel!.upgrades).toEqual([{ id: 'nid-de-pie' }]);
     // Un Trait de CONSTRUCTION ne se pose pas après coup (ch.12 l.169).
@@ -5361,7 +5361,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
         { id: symptome, type: 'symptoms', label: 'Toux', desc: 'La toux expose les personnes proches.', capabilities: { contagious: true } },
       ],
       'maladies.json': [...catalogue['maladies.json'], {
-        id: contagieuse, type: 'maladies', label: 'Infection', desc: 'Infection contagieuse.',
+        id: contagieuse, type: 'maladies', label: 'Infection', desc: 'Infection contagieuse.', source: { book: 'livre-de-base', page: 1 },
         contractDifficulty: 'accessible',
         incubation: { dice: { n: 1, sides: 10 }, unit: 'days' },
         duration: { dice: { n: 1, sides: 10 }, unit: 'days' },

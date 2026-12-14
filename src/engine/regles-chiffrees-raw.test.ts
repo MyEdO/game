@@ -106,6 +106,7 @@ const LIVRE: Required<TableDuCoeur> = {
   'equipe-incomplete-machine-de-guerre': { 'equipe-incomplete': { mod: -20, ref: 'ADE II 8 l.233' } },
   avantage: { 'par-point': { mod: 10, ref: 'LDB 14 l.215' } },
   'allure-forcee-attelage': { 'par-km': { mod: -10, ref: 'EDOC 07 l.229' } },
+  'faim-et-soif': { 'test-suivant': { mod: -10, ref: 'LDB 18 l.338' } },
   exposition: {},
   soutien: {},
   desengagement: {},
@@ -117,6 +118,7 @@ const CRB: TableDuCoeur = {
     'sans-armure': { mod: 1, echelle: 'dr', ref: 'CRB 037 l.59' },
     couchage: { mod: 2, echelle: 'dr', ref: 'CRB 100 l.46' },
   },
+  'faim-et-soif': { 'test-suivant': { mod: -1, echelle: 'dr', ref: 'CRB 037 l.63' } },
   'portee-d-une-arme': {
     'bout-portant': { mod: 2, echelle: 'dr', plafondMetres: 4, ref: 'CRB 036 l.158 ; CRB 086 l.126' },
     courte: { mod: 1, echelle: 'dr', plafond: 0.5, ref: 'CRB 036 l.158' },

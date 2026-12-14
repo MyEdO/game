@@ -1,10 +1,10 @@
 /** Les termes du Marchandage visibles avant le dé et à la reprise de la fenêtre (#6674).
  * Aucun tirage. Les montants conclus d'un négoce sont les faits de prix de la réponse. */
-import { type Catalogue, coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { type BargainOutcome, type SensDuPrix, variationDuMarchandage, variationDuNegoce } from '../engine/bargain';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { type Money, fromBrass } from '../engine/money';
-import { seuilsDesPaliers } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { prixParPassager, vehicleTravel } from '../engine/travel';
 import { billetDAuteur } from './billetFlow';
 import type { Jeu } from './etat';
@@ -83,7 +83,7 @@ export function marchandageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, step: Ca
     : variationDuMarchandage({ won, drNet, negotiator }, sens);
   const enjeux: EnjeuDuPrix[] = [];
   if (!revele && !billets?.some((b) => b.paliers.length)) {
-    const seuil = seuilsDesPaliers(coeurDeLaPartie(cat)).stupefiant;
+    const seuil = getTestPolicy(cat).paliers.stupefiant;
     const gain = variation(true, 0);
     enjeux.push({ issue: 'gagne', pourcent: gain },
       { issue: 'stupefiant', pourcent: variation(true, seuil) },

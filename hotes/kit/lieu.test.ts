@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
-/** Le registre de l'interlude reste séparé des héros. MyEdO/game#5236, #6503, #5481 */
-import { expect, it } from 'vitest';
-import type { Entite } from '../../src/hote/elements';
+/** L'interlude du kit sur la maquette validée `interlude-interlude-en-ville` (`hotes/godot/cibles/validees.json`) : les
+ *  Activités restantes à gauche, le lieu choisi à droite, les avis au sceau sous elles, l'Activité en cours sur la carte
+ *  du héros. Le registre de l'interlude reste séparé des héros. MyEdO/game#5742, #5236, #6503, #5481 */
+import { describe, expect, it } from 'vitest';
+import type { Element, Entite } from '../../src/hote/elements';
+import { CADRES } from './ecran';
 import { appelDuFormulaire, type DessinsDeLHote } from './elements';
 import { lieu } from './lieu';
 
 const dessins: DessinsDeLHote = {
-  icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
+  icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i class="portrait" data-qui="${id}"></i>`,
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
 };
 const soldat: Entite = {
@@ -26,6 +29,102 @@ const colonie: Entite = {
   elements: [{ type: 'entite', id: 'etablissement/ferme', nom: 'Ferme', ton: 'neutre',
     elements: [{ type: 'puce', id: 'fait/0', libelle: 'Structure', valeur: 'Vacante', ton: 'neutre', detail: null, jeu: null }] }],
 };
+
+/** Un héros de l'interlude tel que la projection le pose (`herosDeLInterlude`) à la phase des Activités : ses
+ *  Activités restantes en jauge, l'Événement de sa période, l'Activité qu'il compose s'il en compose une, le choix de
+ *  l'Activité et le bouton qui la pratique. */
+const membre = (id: string, nom: string, restantes: number, recues: number, evenement: string, composee?: string): Entite => ({
+  type: 'entite', id: `repit/${id}`, nom, ton: 'neutre',
+  elements: [
+    { type: 'jauge', id: 'restantes', ton: 'neutre', libelle: 'Activités restantes', courant: restantes, max: recues, texte: `${restantes} / ${recues}` },
+    { type: 'puce', id: 'px', ton: 'neutre', libelle: 'PX', valeur: '50', detail: null, jeu: null },
+    { type: 'puce', id: 'evenement', ton: 'neutre', libelle: 'Événement', valeur: evenement, detail: null, jeu: null },
+    ...(composee ? [{ type: 'entite', id: 'composee', ton: 'neutre', nom: composee, elements: [{ type: 'icone', id: 'icone', icone: 'repos/chope' }, { type: 'ligne', id: 'enjeu', ton: 'neutre', texte: 'Réussite : un gain.', detail: null, touche: null }] } satisfies Entite] : []),
+    { type: 'choix', id: 'activite', ton: 'neutre', libelle: 'Activité', focus: false, refus: null, valeurs: [
+      { type: 'bouton', id: 'activite/0', libelle: 'Revenus', jeu: { type: 'composerActivite', args: [id, 'revenus'] }, presse: composee === 'Revenus', focus: false, detail: null, touche: null, refus: null },
+    ] },
+    { type: 'bouton', id: 'pratiquer', libelle: 'Entreprendre', jeu: { type: 'pratiquerActivite', args: [id] }, presse: false, focus: false, detail: null, touche: null, refus: null },
+  ],
+});
+/** La carte d'un héros du groupe (`herosDuGroupe`) : son portrait, sa carrière, ses Blessures. */
+const carteDuHeros = (id: string, nom: string, carriere: string): Entite => ({
+  type: 'entite', id: `heros/${id}`, nom, ton: 'neutre',
+  elements: [
+    { type: 'portrait', id: 'portrait', combattant: id },
+    { type: 'ligne', id: 'carriere', ton: 'neutre', texte: carriere, detail: null, touche: null },
+    { type: 'jauge', id: 'blessures', ton: 'neutre', libelle: 'Blessures', courant: 11, max: 12, texte: '11 / 12' },
+  ],
+});
+const ligne = (id: string, texte: string, detail: string | null = null): Element => ({ type: 'ligne', id, ton: 'neutre', texte, detail, touche: null });
+
+/** L'interlude : Bjorn compose une Activité, Mira n'en compose aucune. */
+const interlude = (selection = {}) => {
+  const page = document.createElement('main');
+  page.innerHTML = lieu({
+    'fenetre.titre': [{ type: 'ligne', id: 'titre', ton: 'neutre', texte: 'Entre deux aventures', detail: null, touche: null }],
+    'fenetre.corps': [
+      ligne('repit/semaines', '1 semaine de répit', '1 Activité par semaine, 3 au plus'),
+      ligne('repit/regional', 'Événement régional : Météo radieuse'), ligne('repit/cloture', 'Le groupe perdra 3 CO.'),
+      membre('bjorn', 'Bjorn', 1, 3, 'Profits abondants', 'Revenus'), membre('mira', 'Mira', 2, 3, 'Rien à signaler'),
+    ],
+    'groupe.heros': [carteDuHeros('bjorn', 'Bjorn', 'Chasseur'), carteDuHeros('mira', 'Mira', 'Éclaireuse')],
+  }, dessins, selection);
+  return page;
+};
+/** Le cadre posé au rôle `role` de `CADRES`, par son rectangle. */
+const auRole = (page: HTMLElement, role: keyof typeof CADRES) => page.querySelector(`.place-cadre[data-rect="${CADRES[role].join(' ')}"]`);
+
+describe('l’interlude sur la maquette validée', () => {
+  it('les Activités restantes tiennent la colonne de gauche : le rythme, un rang par héros, son Événement et ses losanges', () => {
+    const gauche = auRole(interlude(), 'colonne-gauche')!;
+    expect(gauche.querySelector('.ruban')?.textContent).toBe('L’interlude');
+    expect(gauche.querySelector('.titre')?.textContent).toBe('Activités restantes');
+    expect(gauche.querySelector('.sous-titre')?.textContent).toBe('1 Activité par semaine, 3 au plus');
+    const rangs = [...gauche.querySelectorAll<HTMLElement>('.habitant')];
+    expect(rangs.map((r) => r.querySelector('.rang .sous-titre')?.textContent)).toEqual(['Événement · Profits abondants', 'Événement · Rien à signaler']);
+    expect(rangs.map((r) => [r.querySelectorAll('.pas > i').length, r.querySelectorAll('.pas > i:not(.vide)').length])).toEqual([[3, 1], [3, 2]]);
+    expect(rangs[0].querySelector('.pas')?.getAttribute('aria-label')).toBe('1 sur 3');
+  });
+
+  it('le lieu choisi tient la colonne de droite : son nom, l’Activité prise en entier, le geste qui la pratique', () => {
+    const droite = auRole(interlude({ service: 'activites' }), 'colonne-droite')!;
+    expect(droite.querySelector('.titre')?.textContent).toBe('Activités');
+    expect(droite.querySelector('.activite.prise')?.textContent).toContain('Revenus');
+    expect(droite.querySelector('.activite.prise i')?.textContent).toBe('Réussite : un gain.');
+    expect(droite.querySelector('[data-id="pratiquer"]')).not.toBeNull();
+  });
+
+  it('les avis se posent sous les Activités restantes, chacun à son sceau, l’événement régional compris', () => {
+    const note = auRole(interlude(), 'note')!;
+    expect([...note.querySelectorAll('.avis')].map((a) => [a.querySelector('[data-primitive="sceau"]') !== null, a.textContent])).toEqual([
+      [true, 'Le groupe perdra 3 CO.'], [true, 'Événement régional : Météo radieuse'],
+    ]);
+    expect(interlude().querySelector('.interlude')?.textContent?.match(/Événement régional/g)).toHaveLength(1);
+  });
+
+  it('la carte du héros dit l’Activité en cours, ou l’attente du héros choisi qui n’en compose aucune', () => {
+    const page = interlude({ membre: 'repit/mira' });
+    const carte = (id: string) => page.querySelector(`.socle-compagnie .carte[data-membre-du-lieu="repit/${id}"]`)!;
+    expect(carte('bjorn').querySelector('.c')?.textContent).toBe('Chasseur');
+    expect(carte('bjorn').querySelector('[data-id="blessures"]')).not.toBeNull();
+    expect(carte('bjorn').querySelector('.en-cours [data-primitive="medaillon"]')).not.toBeNull();
+    expect(carte('bjorn').querySelector('.en-cours')?.textContent).toBe('Revenus');
+    expect(carte('mira').querySelector('.etiquette')?.textContent).toBe('À envoyer en ville');
+    expect(carte('bjorn').querySelector('.etiquette')).toBeNull();
+  });
+
+  it('le titre nomme l’écran, puis sa durée', () => {
+    const titre = auRole(interlude(), 'cartouche')!;
+    expect(titre.querySelector('.n')?.textContent).toBe('Entre deux aventures');
+    expect(titre.querySelector('.sous-titre')?.textContent).toBe('1 semaine de répit');
+  });
+
+  it('l’enseigne des Activités dit ce qu’on y fait et porte le portrait du héros qui s’y rend', () => {
+    const enseigne = interlude().querySelector('.enseigne[data-service="activites"]')!;
+    expect(enseigne.querySelector('.rubrique')?.textContent).toBe('Entreprendre une Activité');
+    expect([...enseigne.querySelectorAll('.qui > .portrait, .qui > div > .portrait')].map((p) => p.getAttribute('data-qui'))).toEqual(['bjorn']);
+  });
+});
 
 it('le domaine ouvre ses structures sans prendre une place du groupe ni devenir un héros sélectionnable', () => {
   const page = document.createElement('main');

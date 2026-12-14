@@ -82,6 +82,7 @@
       "page": 155,
       "note": "LDB 12 « Soutien » / « Limites du Soutien »"
     },
+    "augmentationExigee": "toujours",
     "variants": [
       {
         "when": {
@@ -106,6 +107,7 @@
           "page": 132,
           "note": "CRB 024 l.144"
         },
+        "augmentationExigee": "competenceAvancee",
         "rangees": [
           {
             "id": "aide",
@@ -939,7 +941,27 @@
           "book": "core-rulebook-5e",
           "page": 170,
           "note": "CRB 037 l.63-67"
-        }
+        },
+        "penaliteDEchec": "desavantage",
+        "chuteSansCritique": true,
+        "rangees": [
+          {
+            "id": "test-suivant",
+            "label": "Tests déjà subis",
+            "dr": -1,
+            "famille": "jet"
+          }
+        ]
+      }
+    ],
+    "penaliteDEchec": "caracteristiques",
+    "chuteSansCritique": false,
+    "rangees": [
+      {
+        "id": "test-suivant",
+        "label": "Tests déjà subis",
+        "valeur": -10,
+        "famille": "jet"
       }
     ]
   },
@@ -3391,6 +3413,10 @@
       "page": 181,
       "note": "LDB 18 l.294-300"
     },
+    "momentDeLaRecuperation": "apresLeSommeil",
+    "soinDesAnimauxParSoinAuxAnimaux": false,
+    "maladresseDuSoin": false,
+    "plaiesOuvertes": false,
     "variants": [
       {
         "when": {
@@ -3416,7 +3442,11 @@
           "book": "core-rulebook-5e",
           "page": 170,
           "note": "CRB 038 l.13-35"
-        }
+        },
+        "momentDeLaRecuperation": "finDuJour",
+        "soinDesAnimauxParSoinAuxAnimaux": true,
+        "maladresseDuSoin": true,
+        "plaiesOuvertes": true
       }
     ]
   },
@@ -3480,9 +3510,13 @@
             "dr": 2,
             "famille": "jet"
           }
-        ]
+        ],
+        "penaliteDEchec": "desavantage",
+        "chuteSansCritique": true
       }
-    ]
+    ],
+    "penaliteDEchec": "caracteristiques",
+    "chuteSansCritique": false
   },
   {
     "id": "fractures",

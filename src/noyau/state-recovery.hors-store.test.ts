@@ -322,7 +322,7 @@ describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a
     expect(etapeDuGenre(banc.getState, 'recharge'), 'aucune fenêtre ne reste ouverte').toBeUndefined();
     expect(banc.getState().battle!.acted, 'la clôture a joué').toBe(true);
     const duJet = banc.getState().battle!.log.slice(l0).filter((x) => x.actorId === H.id).map((x) => x.entree.sorte);
-    expect(duJet).toEqual(['jet', 'recharge']);
+    expect(duJet).toEqual(['jet', 'etendu']);
   });
 
   it('Frénésie de l’invité : la cascade la roule sans fenêtre, son jet a une seule trace', () => {

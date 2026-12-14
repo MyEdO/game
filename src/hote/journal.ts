@@ -6,7 +6,6 @@ import {
   CHAR_LABELS,
   conditionLabel,
   libelleDeDifficulte,
-  getTestPolicy,
   formatMoney,
   fromBrass,
   jourImperial,
@@ -32,6 +31,7 @@ import {
   type DureeDuFait,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type EtenduAcheveParUnFait,
   type IncidentDuCoup,
   type ToucheDuCoup,
   type FaitApplique,
@@ -42,6 +42,7 @@ import {
   type FaitDIvresse,
   type FaitDObjet,
   type ChampDeReserve,
+  type IconId,
   type IssueDObjet,
   penaliteDIvresse,
   rangeeDIvresse,
@@ -66,6 +67,8 @@ import {
   type SourceDuFait,
   CATEGORY_BY_SOURCE_KIND,
   libelleDeLUnite,
+  catalogueDu,
+  coeurDeLaPartie,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 
@@ -94,13 +97,18 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true,
 };
 
-/** Le libellé de la réserve qu'écrit un fait `reserve`, celui de la fiche. */
-export const LIBELLE_DE_RESERVE = {
-  fate: 'ecran.destin', fortune: 'ecran.fiche.chance', resilience: 'ecran.fiche.resilience', resolve: 'ecran.fiche.determination', fortuneDeBase: 'ecran.fiche.baseDeChance',
-} as const satisfies Record<ChampDeReserve, MsgKey>;
+/** Chaque réserve de Points, par le champ qu'elle écrit : son libellé, celui de la fiche, et l'id de son dessin au registre
+ *  des icônes (`null` : sans). LDB 17 ; CRB 116 l.35 */
+export const RESERVES = {
+  fate: { libelle: 'ecran.destin', icone: 'ressource/destin' },
+  fortune: { libelle: 'ecran.fiche.chance', icone: 'interface/etoile' },
+  resilience: { libelle: 'ecran.fiche.resilience', icone: 'ressource/resilience' },
+  resolve: { libelle: 'ecran.fiche.determination', icone: 'melee/poing' },
+  fortuneDeBase: { libelle: 'ecran.fiche.baseDeChance', icone: null },
+} as const satisfies { [C in ChampDeReserve]: { libelle: MsgKey; icone: IconId | null } };
 
 /** Le nom du bien d'un fait de possession : son libellé au catalogue, le nom de son profil personnalisé, ou celui de la
  *  Possession du registre. */
@@ -121,11 +129,19 @@ export function redigerSansRattache(e: EntreeDuJournal): string | null {
 /** Le texte d'un Test étendu échoué, par ce qu'il visait. CRB 076 l.113 */
 function texteDeLEtenduEchoue(e: Extract<EntreeDuJournal, { sorte: 'etenduEchoue' }>): string {
   switch (e.etendu) {
-    case 'dissipation': return t('cs.dispelFailed', { spell: e.objet });
     case 'degagement': return t('sv.disentangleFailed', { label: e.objet });
     case 'ouvrage': return t('if.craftFailed', { name: e.porteur, label: e.objet });
     case 'rituel': return t('if.ritualFailed', { name: e.porteur, label: e.objet });
   }
+}
+
+/** Le texte du Round d'un Test étendu, par son test et sa phase : rompu sous `echoue`, atteint à `cumul >= cible` hors des
+ *  tests dont un fait dit l'achèvement (`EtenduAcheveParUnFait`), sinon en avance. LDB 12 l.174 ; CRB 076 l.113 */
+function texteDeLEtendu(e: Extract<EntreeDuJournal, { sorte: 'etendu' }>): string {
+  const params = { porteur: 'porteur' in e ? e.porteur : '', objet: e.objet, deObjet: deElide(e.objet), cumul: e.cumul, cible: e.cible };
+  if (e.echoue) return t(`etendu.${e.test}.echoue`, params);
+  if (e.cumul < e.cible || e.test === ('peur' satisfies EtenduAcheveParUnFait)) return t(`etendu.${e.test}.avance`, params);
+  return t(`etendu.${e.test}.atteint`, params);
 }
 
 function texteDeLEntree(e: EntreeDuJournal): string | null {
@@ -157,18 +173,14 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'chirurgie': {
       const healer = e.soignant;
       if (e.phase === 'interruption') return t('medic.interrupted', { healer });
-      const patient = e.patient;
-      if (e.phase === 'operation') return t(e.reussie ? 'medic.chirurgieReussie' : 'medic.chirurgieRatee', { healer, patient });
-      const verb = t(e.acte === 'reeducation' ? 'medic.verbRecovery' : 'medic.verbSurgery');
-      return t('medic.pass', { healer, verb, patient, dr: avecSigne(e.dr), cum: e.cumul, target: e.cible });
+      return t(e.reussie ? 'medic.chirurgieReussie' : 'medic.chirurgieRatee', { healer, patient: e.patient });
     }
+    case 'etendu': return texteDeLEtendu(e);
     case 'etenduEchoue': return texteDeLEtenduEchoue(e);
     case 'sansObjet': return humanizeSansObjet(e.raison, e.nom);
     case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
     case 'narration': return e.nombre === undefined ? e.texte : t('op.nombreNarratif', { text: e.texte, n: e.nombre });
-    case 'peur': return t('peur.persiste', { porteur: e.porteur, source: deElide(e.source), cumul: e.cumul, indice: e.indice });
-    case 'recharge': return e.cumul >= e.indice ? t('recharge.complete', { porteur: e.porteur, arme: e.arme }) : t(e.unite === 'actions' ? 'recharge.partielleEnActions' : 'recharge.partielle', { porteur: e.porteur, arme: e.arme, cumul: e.cumul, indice: e.indice });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -239,13 +251,13 @@ function drDuCamp(c: CampDuJet, dr: number): string {
 const nomDuSujet = (s: SujetDuCamp): PlayerText => ('libelle' in s ? s.libelle : testSkillLabel(s.teste));
 
 /** La Difficulté d'un sujet de Test ; rien pour un dé qui n'en est pas un. */
-const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? libelleDeDifficulte(s.difficulte, getTestPolicy().coeur) : '');
+const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? libelleDeDifficulte(s.difficulte, coeurDeLaPartie(catalogueDu({}))) : '');
 
 /** Le libellé d'un Test résolu sans fenêtre : la Compétence ou la Caractéristique, sa précision, sa Difficulté. */
 function libelleDuSujet(s: SujetDuCamp): string {
   if ('libelle' in s) return s.libelle;
   const sujet = s.precision ? stepPrecision(testSkillLabel(s.teste), libelleDeLaSource(s.precision)) : testSkillLabel(s.teste);
-  return t('casc.traceTestLabel', { sujet: deElide(sujet), diff: libelleDeDifficulte(s.difficulte, getTestPolicy().coeur) });
+  return t('casc.traceTestLabel', { sujet: deElide(sujet), diff: libelleDeDifficulte(s.difficulte, coeurDeLaPartie(catalogueDu({}))) });
 }
 
 /** Ce que la ligne d'un jet dit : son libellé, son issue, si elle nomme le porteur et si elle montre le DR. */
@@ -447,12 +459,12 @@ function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' 
   }
 }
 
-/** La ligne d'un Round de Focalisation. LDB 46 l.128-132 */
+/** La ligne d'un Round de Focalisation, et son critique. LDB 46 l.128-132, l.136 ; VDM 02 l.145 */
 function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisation' }>): string {
   const i = e.issue;
   const nom = { name: e.lanceur, sort: refLabel('spells', e.sort) };
   switch (i.id) {
-    case 'reussie': return t('focalisation.reussie', { ...nom, dr: i.dr });
+    case 'reussie': return t(i.critique ? `focalisation.critique.${i.critique}` : 'focalisation.reussie', { ...nom, dr: i.dr });
     case 'echec': return t('focalisation.echec', nom);
     case 'perdue': return t('focalisation.perdue', { ...nom, dr: i.dr });
     case 'evacuee': return t('focalisation.evacuee', { ...nom, dr: i.dr });
@@ -590,17 +602,18 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
- *  un Effondrement, pour une chute de passerelle, pour un rechargement, pour une Peur qui tient, pour une qualité jugée,
- *  pour un échange de ravitaillement, pour une op sans objet, pour une conséquence perdue et pour une narration ; l'échec du groupe pour la
- *  méfiance d'un marchand et pour un Test étendu échoué. */
+ *  un Effondrement, pour une chute de passerelle, pour une qualité jugée, pour un échange de ravitaillement, pour une op
+ *  sans objet, pour une conséquence perdue, pour une narration et pour le Round d'un Test étendu qui tient ; l'échec du
+ *  groupe pour la méfiance d'un marchand et pour un Test étendu rompu ou échoué. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'plaie': return 'neutre';
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': return 'neutre';
     case 'chirurgie': return 'neutre';
+    case 'etendu': return e.echoue ? 'echec' : 'neutre';
     case 'mefiance': case 'etenduEchoue': case 'recolteVide': return 'echec';
   }
 }
@@ -768,7 +781,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     }
     case 'reserve': {
       const n = Math.abs(f.valeur);
-      const fragments = { name, n, s: pluriel(n), res: t(LIBELLE_DE_RESERVE[f.champ]), src: source ? ` (${source})` : '', total: f.total };
+      const fragments = { name, n, s: pluriel(n), res: t(RESERVES[f.champ].libelle), src: source ? ` (${source})` : '', total: f.total };
       if (f.valeur < 0) return t('op.ressourcePerdue', fragments);
       return t('op.ressourceGagnee', { ...fragments, duree: fragmentPendant(f.duree) });
     }
@@ -799,6 +812,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       src: source ? ` (${source})` : '',
     });
     case 'objet': return texteDObjet(f, name);
+    case 'amelioration': return t('journal.amelioration', {
+      name, amelioration: f.amelioration.nom, n: f.valeur > 1 ? ` ×${f.valeur}` : '', src: source ? ` (${source})` : '',
+    });
     case 'jauge': return t(`journal.jauge.${f.jauge}`, {
       name, delta: avecSigne(f.valeur), total: f.total,
       facteur: f.facteur ? t('journal.jauge.facteur', { facteur: f.facteur.nom }) : '',
