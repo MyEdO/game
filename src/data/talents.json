@@ -756,7 +756,12 @@
     "source": {
       "book": "livre-de-base",
       "page": 133
-    }
+    },
+    "passive": [
+      {
+        "op": "subsisterAvecPeu"
+      }
+    ]
   },
   {
     "id": "caid",

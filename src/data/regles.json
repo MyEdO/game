@@ -941,7 +941,27 @@
           "book": "core-rulebook-5e",
           "page": 170,
           "note": "CRB 037 l.63-67"
-        }
+        },
+        "penaliteDEchec": "desavantage",
+        "chuteSansCritique": true,
+        "rangees": [
+          {
+            "id": "test-suivant",
+            "label": "Tests déjà subis",
+            "dr": -1,
+            "famille": "jet"
+          }
+        ]
+      }
+    ],
+    "penaliteDEchec": "caracteristiques",
+    "chuteSansCritique": false,
+    "rangees": [
+      {
+        "id": "test-suivant",
+        "label": "Tests déjà subis",
+        "valeur": -10,
+        "famille": "jet"
       }
     ]
   },
@@ -3490,9 +3510,13 @@
             "dr": 2,
             "famille": "jet"
           }
-        ]
+        ],
+        "penaliteDEchec": "desavantage",
+        "chuteSansCritique": true
       }
-    ]
+    ],
+    "penaliteDEchec": "caracteristiques",
+    "chuteSansCritique": false
   },
   {
     "id": "fractures",

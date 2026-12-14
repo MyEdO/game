@@ -3989,7 +3989,6 @@ export const fr = {
   // ── #1318 V8c₄ — FAIM & SOIF (`engine/provisions.ts`, `prov.*`, LDB 18 l.338/340/342). Le libellé
   // du modificateur cumulatif et les libellés d'étape différée (Faim/Soif) sont du texte JOUEUR : ils
   // s'affichent sur la ligne de jet de la cascade de nuit, pas seulement au journal.
-  'prov.penaltyTestsTaken': 'Tests déjà subis',
   'prov.faim': 'Faim',
   'prov.soif': 'Soif',
   // Gabarit NEUTRE : la Compétence lancée vient de `skills.json` (`refLabel`), jamais bakée ici —
@@ -5497,6 +5496,7 @@ export const fr = {
   'codex.op.martyr': 'voit les Dégâts qu’il subit reçus à sa place par le lanceur',
   'codex.op.sansSouffle': "n'a plus besoin de respirer",
   'codex.op.sansFaim': "n'a plus besoin de manger ni de boire",
+  'codex.op.moitieDesRations': 'subsiste avec la moitié de la nourriture nécessaire, et ne teste la faim que tous les 3 jours',
   'codex.op.ignorerLAnimosite': 'ignore ses Animosités et Préjugés',
   'codex.op.modificateurDeTest.bras': '{mod} DR aux Tests qui utilisent le bras touché',
   'codex.op.modificateurDeTest.gagne': 'gagne {mod} aux Tests{main}',

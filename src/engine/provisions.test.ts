@@ -5,7 +5,9 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
-import { catalogueDeTest, REGLES_DE_GUERISON, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX, type LivreDeTest,
+} from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { itemFromTrappingById } from './items';
 import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from './types';
 import { makeRNG, RNG } from './dice';
@@ -33,7 +35,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { lotsDeCale } from './caleDeTest.testkit';
 import { effectiveChar } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
-import { RULE_REF } from './ruleRefs';
+import { refDeRegle } from './reglesChiffrees';
 import { restRecovery, needsRecoveryRoll } from './rest';
 import { stacks, poserLEtat } from './conditions';
 import { deSelonLaPlage } from './dice.testkit';
@@ -60,7 +62,8 @@ const vivre = (id: string, label: string, capabilities?: VivreDuBanc['capabiliti
 
 function catalogueDeProvisions(jours = 7, biscuitsPerissables = false) {
   return catalogueDeTest({
-    'regles.json': REGLES_DE_GUERISON,
+    'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF],
+    'talents.json': [{ id: 'brouet', type: 'talents', label: 'Brouet du banc', source, max: 1, test: null, specs: [], passive: [{ op: 'subsisterAvecPeu' }] }],
     'trappings.json': [
       vivre(RATION, 'Ration du banc', { isRations: true }),
       vivre('grimoire', 'Livre du banc'),
@@ -257,7 +260,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), (spec) => { kind = spec.kind; mods = spec.mods; }, catalogue); // j2 : Test DÛ → différé
     expect(kind).toBe('faim');
     // La pénalité voyage NOMMÉE avec sa règle depuis le producteur (jamais étiquetée à la couture d'entretien).
-    expect(mods).toEqual([{ value: 0, label: 'Tests déjà subis', famille: 'jet', ref: RULE_REF['faim-et-soif'] }]); // 1ᵉʳ Test → pénalité 0
+    expect(mods).toEqual([{ value: 0, label: 'Tests déjà subis', famille: 'jet', ref: refDeRegle('faim-et-soif') }]); // 1ᵉʳ Test → pénalité 0
     expect(r.log).toEqual([]); // RIEN de pré-résolu (pas de « ÉCHEC » dans le journal)
     expect(c.hunger?.tests).toBe(0); // le compteur de Test reste à 0 ici (incrémenté seulement à la validation)
     expect(c.hunger?.days).toBe(2); // la faim a bien progressé d'un jour
@@ -409,6 +412,12 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
     expect(r1.damage).toBe(0);
     const r2 = applySoifTest(c, false, 3, fixed(95)); // 2ᵉ échec → dégâts
     expect(r2.damage).toBe(7);
+  });
+
+  it('un échec imposé de Soif compte son jour sans eau : le repos ne récupère plus (LDB 18 l.338-340)', () => {
+    const c = hero({ endurance: 30 });
+    applySoifTest(c, { echecs: 1 }, 3, fixed(95));
+    expect([c.thirst?.days, c.thirst?.failures, isThirsty(c)]).toEqual([1, 1, true]);
   });
 
   it('isDeprived : affamé OU assoiffé bloque la récupération ; assoiffé seul suffit', () => {
