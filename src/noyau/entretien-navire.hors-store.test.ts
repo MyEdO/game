@@ -16,7 +16,8 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, inexplique } from './cascade.testkit';
 import type { CampaignVessel } from './etat';
 import { emptyScene } from './monde/scene';
-import { applyVesselCritical, buildSeaPlan, mDeCroisiere } from './seaVoyageFlow';
+import { applyVesselCritical, buildSeaPlan, mDeCroisiere, voyageShip } from './seaVoyageFlow';
+import { nomDe } from '../engine/nom';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
 import type { WorldMap } from './worldMap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -233,12 +234,21 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     expect(get().pendingRest).not.toBeNull();
   });
 
-  it('restaure 6 Blessures ordinaires pour 4 Enc sans Test, même sans Métier', () => {
-    const { getState: get } = fixture('port', { usure: 2, cargo: [lot(PIECES, 4)] }, [heros(0)]);
+  it('restaure 6 Blessures ordinaires pour 4 Enc sans Test, même sans Métier, et dit les pièces prises puis les Blessures', () => {
+    const { getState: get } = fixture('port', { usure: 2, cargo: [lot(PIECES, 1)] }, [heros(0, undefined, 3)]);
     entretien(get);
     choisir(get, 'blessures');
     expect(courant(get).quantity).toMatchObject({ min: 1, max: 8 });
+    const coque = voyageShip(get)!.hull;
+    const avant = get().journal.length;
     saisir(get, 6);
+    const faits = get().journal.slice(avant).filter((e) => e.sorte === 'fait');
+    expect(faits.map((e) => e.sorte === 'fait' && e.fait.genre)).toEqual(['possession', 'possession', 'possession', 'blessures']);
+    expect(faits[3]).toEqual({
+      sorte: 'fait', nom: nomDe(coque), source: { entite: { kind: 'activite', id: ACTIVITE } },
+      fait: { genre: 'blessures', cible: 'navire-essai', camp: 'groupe', valeur: 6 },
+    });
+    expect(encDeLaCapacite(get().party, 'shipParts')).toBe(0);
     expect(get().vessel!.wounds).toEqual({ current: 48, max: 50 });
     expect(get().vessel!.usure).toBe(2);
     expect(stock(get, PIECES)).toBe(0);

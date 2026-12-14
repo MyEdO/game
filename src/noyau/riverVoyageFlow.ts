@@ -182,10 +182,11 @@ function riverHull(vessel: Jeu['vessel'], ficheDeRoute: VehicleData, cat: Catalo
   const navire = profilDeCampagne ? vessel : undefined;
   const coque = vehicleCombatant(profilDeCampagne ?? ficheDeRoute, navire?.uid, 'fluvial');
   if (!coque) return null;
+  coque.kind = 'heros';
   if (navire) {
     lierLaCoqueDeCampagne(coque, navire);
     coque.label = nomDuNavire(navire, cat);
-    syncHullWoundsFromVessel(coque, navire);
+    syncHullWoundsFromVessel(coque, navire, cat);
     coque.upgrades = navire.upgrades ? [...navire.upgrades] : undefined;
   }
   return coque;
@@ -659,7 +660,7 @@ function holeBoat(get: Get, set: Set, plan: TravelPlan, tell: (l: EntreeDuJourna
     if (res.success) {
       // Réparation temporaire (l.116) : restaure 1d10 Blessures de coque.
       const healed = Math.min(plan.vehicle!.wounds.max - plan.vehicle!.wounds.current, tirer(navigationFluviale(catalogue).temporaryRepair.woundsPerRepair, rng));
-      healVesselHull(get, set, plan.vehicle!, healed);
+      healVesselHull(get, set, plan.vehicle!, healed, { label: t('step.fleuveReparationDeBreche') });
       set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, holed: false } } });
       poserLaReparationTemporaire(get, set); // MSRC 7 l.117
       tell([ligneDeTexte(t('fleuve.coqueTient', { n: healed }))]);
@@ -688,17 +689,14 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, 
   const coque = plan.vehicle!;
   const j: EntreeDuJournal[] = [];
   const insert: BuiltCascadeStep[] = [];
-  const damageHull = (dmg: number, note: string) => {
-    damageVesselHull(get, set, coque, dmg);
-    j.push(ligneDeTexte(t('fleuve.coqueTouchee', { peril: peril.label, dmg, note, cur: coque.wounds.current, max: coque.wounds.max })));
-  };
+  const damageHull = (dmg: number) => j.push(...damageVesselHull(get, set, coque, dmg, { label: peril.label }));
   if (peril.kind === 'navigation' && peril.onFail) {
     // Débris (l.125) : Test de Navigation d'évitement INFLUENÇABLE (step.result), +Savoir (l.13) → contrôle gardé.
     const res = step.result;
     const savoir = savoirDuBarreur(get, porteurParId(get(), step.actorId ?? ''));
     const avoided = res ? riverControlKept(res.success, res.sl, savoir) : false;
     j.push(ligneDeTexte(t('fleuve.manoeuvreDEvitement', { peril: peril.label, issue: t(res ? (avoided ? 'fleuve.evites' : 'fleuve.collision') : 'fleuve.collisionSansBarreur') })));
-    if (!avoided) for (let i = 0; i < peril.onFail.hullHits; i++) damageHull(peril.onFail.damagePerHit, t('fleuve.fragmentDeCollision'));
+    if (!avoided) for (let i = 0; i < peril.onFail.hullHits; i++) damageHull(peril.onFail.damagePerHit);
   } else if (peril.kind === 'perception' && peril.onHit) {
     // Rochers / eaux peu profondes (l.136) : succès AUTO avec la Compétence Navigation ; sinon Agilité (+0),
     // INFLUENÇABLE (#270) si le jet se surface pour le barreur (`fleuveDetectionDePeril`).
@@ -723,7 +721,7 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, 
         : ligneDeTexte(t('fleuve.impactDuPeril', { peril: peril.label })));
       if (!detect?.success) {
         const impact = resolveRiverImpact(peril.onHit, rng);
-        damageHull(impact.hullDamage, '');
+        damageHull(impact.hullDamage);
         if (impact.echoue) insert.push(...applyEchouageSteps(get, set, step.id, j));
         if (impact.holed) insert.push(...applyBoatCritical(get, set, plan, river, coque, 'coque', (l) => j.push(...l), rng, step.id)); // Critique coque = percée (l.88)
       }
@@ -738,7 +736,7 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, 
 export function applyEchouage(get: Get, set: Set, tell: (l: EntreeDuJournal[]) => void): void {
   const coque = get().travelPlan!.vehicle!;
   const degats = echouageDamage(get().catalogue);
-  damageVesselHull(get, set, coque, degats);
+  damageVesselHull(get, set, coque, degats, { label: t('fleuve.sourceEchouage') });
   const { penalite, encombrement } = echouagePenalty(get);
   // Chemin IA/synchrone (`fleuveEchouageForce` gate l'acteur JOUEUR ci-dessus) : aucune rangée nulle
   // part pour ce jet — le journal est la SEULE surface, il PORTE le jet (#295 Lot 5, gardé nominativement).
@@ -782,7 +780,7 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
   }
   const coque = get().travelPlan!.vehicle!;
   const degats = echouageDamage(get().catalogue);
-  damageVesselHull(get, set, coque, degats);
+  damageVesselHull(get, set, coque, degats, { label: t('fleuve.sourceEchouage') });
   const { penalite } = echouagePenalty(get);
   j.push(ligneDeTexte(t('fleuve.echouage', { dmg: degats })));
   const st = monoStep({
@@ -1017,8 +1015,7 @@ const APPLIERS = {
     if (!peril?.obstacle) return;
     const coque = get().travelPlan!.vehicle!;
     if (step.chosen === 'forcer') {
-      damageVesselHull(get, set, coque, peril.obstacle.ramDamage);
-      return { applique: [ligneDeTexte(t('fleuve.forceAuBelier', { peril: peril.label, dmg: peril.obstacle.ramDamage, cur: coque.wounds.current, max: coque.wounds.max }))] };
+      return { applique: damageVesselHull(get, set, coque, peril.obstacle.ramDamage, { label: peril.label }) };
     }
     if (!peril.clear) return { applique: [ligneDeTexte(t('fleuve.deblaySimple', { peril: peril.label }))] };
     const c = rollBarrageClearing(peril.clear, battleRng());
@@ -1043,7 +1040,7 @@ const APPLIERS = {
     const name = nomDe(garanti(hero, step.actorId, 'charpentier'));
     if (step.result.success) {
       const healed = Math.min(plan.vehicle!.wounds.max - plan.vehicle!.wounds.current, tirer(navigationFluviale(get().catalogue).temporaryRepair.woundsPerRepair, battleRng()));
-      healVesselHull(get, set, plan.vehicle!, healed);
+      healVesselHull(get, set, plan.vehicle!, healed, { label: t('step.fleuveReparationDeBreche') });
       set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, holed: false } } });
       poserLaReparationTemporaire(get, set); // MSRC 7 l.117
       return { applique: [ligneDeTexte(t('fleuve.colmatageReussi', { name, n: healed }), { ton: 'reussite' })] };
@@ -1065,8 +1062,7 @@ const APPLIERS = {
     const impact = resolveRiverImpact(peril.onHit, rng);
     const plan = get().travelPlan!;
     const coque = plan.vehicle!;
-    damageVesselHull(get, set, coque, impact.hullDamage);
-    j.push(ligneDeTexte(t('fleuve.coqueTouchee', { peril: peril.label, dmg: impact.hullDamage, note: '', cur: coque.wounds.current, max: coque.wounds.max })));
+    j.push(...damageVesselHull(get, set, coque, impact.hullDamage, { label: peril.label }));
     const insert: BuiltCascadeStep[] = [];
     if (impact.echoue) insert.push(...applyEchouageSteps(get, set, step.id, j));
     if (impact.holed) insert.push(...applyBoatCritical(get, set, plan, plan.river!, coque, 'coque', (l) => j.push(...l), rng, step.id));
