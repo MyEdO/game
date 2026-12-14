@@ -98,7 +98,7 @@ export function testValue(
   c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const { skill: ref, characteristic, disease } = sujet;
+  const { skill: ref, characteristic, disease, contexte } = sujet;
   if (!ref && !characteristic) return 0;
   // `ref.id` = skillId STABLE (multilingue : jamais un libellé). La compétence possédée est trouvée par id ;
   // `ref.spec` cible une spécialisation précise (Savoir (Magie), Métier (Forgeron)…) quand le héros en possède
@@ -108,7 +108,7 @@ export function testValue(
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
-  const states = testStatePenalty(c, skill, { sense, disease, characteristic: ck }, cat);
+  const states = testStatePenalty(c, skill, { sense, disease, contexte, characteristic: ck }, cat);
   const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // séquelle permanente (fracture Langue l.300 ; Surdité l.363)
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
@@ -150,11 +150,13 @@ export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(
 /** La voie de Test que désigne la clé `cle` (`cleDuTeste`). */
 export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
-export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease'> & Pick<FlowTest, 'modificateurs'>;
+export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte'> & Pick<FlowTest, 'modificateurs'>;
 
-/** Le membre de `membres` à la plus faible valeur de Test au `sujet` (`testValue`), le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 */
-export function plusFaibleAuTest(membres: readonly Combatant[], sujet: SujetContextualise, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
-  return membres.reduce<Combatant | undefined>((a, b) => (!a || testValue(b, sujet, undefined, cat) < testValue(a, sujet, undefined, cat) ? b : a), undefined);
+/** Le membre de `membres` à la plus faible, ou à la meilleure valeur de Test au `sujet` (`testValue`), selon `sens`, le
+ *  premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.273 */
+export function membreAuTest(membres: readonly Combatant[], sujet: SujetContextualise, sens: 'plusFaible' | 'meilleur', cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
+  const avant = (b: number, a: number): boolean => (sens === 'plusFaible' ? b < a : b > a);
+  return membres.reduce<Combatant | undefined>((a, b) => (!a || avant(testValue(b, sujet, undefined, cat), testValue(a, sujet, undefined, cat)) ? b : a), undefined);
 }
 
 /**
@@ -173,12 +175,12 @@ export function testValueParts(
   c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ModLine[] {
-  const { skill: ref, characteristic, disease } = sujet;
+  const { skill: ref, characteristic, disease, contexte } = sujet;
   if (!ref && !characteristic) return []; // ni compétence ni caractéristique : `testValue` rend 0
   const skill = ref?.id;
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const out: ModLine[] = [];
-  out.push(...testStatePenaltyParts(c, skill, { sense, disease, characteristic: ck }, cat)); // LDB 16 l.13, l.105
+  out.push(...testStatePenaltyParts(c, skill, { sense, disease, contexte, characteristic: ck }, cat)); // LDB 16 l.13, l.105
   for (const m of traumaSkillPenaltyParts(c, skill, sense, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveSkillParts(c, skill, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
@@ -229,7 +231,7 @@ export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue =
  *  intrinsèques + Encombrement/Traumatisme, SANS la pénalité d'État (réappliquée en version combat par
  *  l'appelant). Utilisée par les Tests de RÉCUPÉRATION d'États (Empoisonné… : −10 d'État compté une fois). */
 export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, { sense, disease: sujet.disease, characteristic: sujet.characteristic }, cat);
+  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, { sense, disease: sujet.disease, contexte: sujet.contexte, characteristic: sujet.characteristic }, cat);
 }
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —

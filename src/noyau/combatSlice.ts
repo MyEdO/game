@@ -214,7 +214,7 @@ import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurat
 import { ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait, faitsDe } from '../engine/faits';
-import { effectiveChar, bonus } from '../engine/characteristics';
+import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
 import {
   recomputeLoadout,
@@ -1552,54 +1552,80 @@ export function createCombatSlice(get: Get, set: Set) {
         combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // CRB 037 l.29 ; CRB 024 l.77
+    // Sous `commandementDuLDB`, le Test est l'Action, et la réussite transfère 1 Avantage, plus 1 par DR (LDB 09 l.128 ;
+    // LDB 13 l.106) ; sinon le Momentum se perd avant le Test, et l'allié qui le gagne est lié au porteur (CRB 037 l.29 ;
+    // CRB 024 l.77 ; A53 de #6165).
     transmettreLeMomentum: (allieId: string) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
-      if (!active || !regleDElanJoue('commandementEnCombat', get().catalogue) || spendableAdvantage(battle, active) <= 0) return;
+      const cat = get().catalogue;
+      if (!active || spendableAdvantage(battle, active) <= 0) return;
+      const duLDB = regleDElanJoue('commandementDuLDB', cat);
+      if (duLDB && (battle.acted || !canTakeAction(active, cat))) return;
       const allie = alliesAPorteeDeVoix(get().scene, active, battle.combatants).find((c) => c.id === allieId);
       if (!allie) return;
-      const onSuccess: Flow = { kind: 'sequence', etapes: [cederLeMomentum(get, active, [allie]), lierAuChef(allie, active)] }; // A53 de #6165
+      const onSuccess: Flow = duLDB ? cederLeMomentum(get, active, [allie], true) : { kind: 'sequence', etapes: [cederLeMomentum(get, active, [allie]), lierAuChef(allie, active)] };
+      if (duLDB) set({ battle: { ...markActed(get, set), action: null } }); // le Test EST l'Action
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', 'transmettre-le-momentum', { id: active.id, nom: nomDe(active) })] });
-      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.transmettreLeMomentumTest'), stake: combatStakeRef('momentum-transmis', undefined, get().catalogue) },
+      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: garanti(entreeDe('actions', 'transmettre-le-momentum', cat), 'transmettre-le-momentum', 'action').label, stake: combatStakeRef('momentum-transmis', undefined, cat) },
         combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // CRB 037 l.27 ; A51 de #6165
+    // Sous `commandementDuLDB` : LDB 09 l.124-126 ; LDB 13 l.106, l.118. Sinon : CRB 037 l.27 ; A51 de #6165.
     encourager: (allieId: string, etat: string) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       const cat = get().catalogue;
-      if (!active?.pos || !regleDElanJoue('commandementEnCombat', cat) || stacks(active, etat, cat)) return;
-      const brises = alliesAEncourager(get().scene, active, battle.combatants, etat, cat);
-      const allie = brises.find((c) => c.id === allieId);
-      if (!allie) return void refuserGeste(get, set, t('agate.stateNotCarried'));
-      const proches = brises.filter((c) => c !== allie);
-      let retiresAvant = 0;
-      // L'allié à qui un État est retiré est lié au porteur : l'allié choisi d'office, un autre au DR qui lui en laisse un.
-      // A53 de #6165
-      const onSuccess: Flow = {
-        kind: 'sequence',
-        etapes: [allie, ...proches].flatMap((c): Flow[] => {
-          const value = 1 - retiresAvant;
-          const lien = retiresAvant ? { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '>=' as const, value: retiresAvant + 1 }, alors: lierAuChef(c, active) } : lierAuChef(c, active);
-          retiresAvant += stacks(c, etat, cat);
-          return [{ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'removeCondition', id: { id: etat }, value, valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] } }, lien];
-        }),
-      };
+      if (!active?.pos || stacks(active, etat, cat)) return;
+      let onSuccess: Flow;
+      if (regleDElanJoue('commandementDuLDB', cat)) {
+        if (battle.acted || !canTakeAction(active, cat)) return;
+        const voix = alliesAPorteeDeVoix(get().scene, active, battle.combatants);
+        const allie = voix.find((c) => c.id === allieId);
+        if (!allie) return;
+        const depuis = active.pos;
+        const ordre = [allie, ...voix.filter((c) => c !== allie && c.pos).sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!))];
+        const bsoc = bonusDe(active, 'sociabilite', undefined, cat);
+        const libelle = garanti(entreeDe('actions', 'encourager', cat), 'encourager', 'action').label;
+        onSuccess = {
+          kind: 'sequence',
+          etapes: ordre.map((c, i): Flow => {
+            const bonus: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, label: libelle, ops: [{ op: 'testMod', amount: 10, contexte: 'psych', durationRounds: 2 }] } };
+            return i < bsoc ? bonus : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: i - bsoc + 1 }, alors: bonus };
+          }),
+        };
+        set({ battle: { ...markActed(get, set), action: null } }); // le Test EST l'Action
+      } else {
+        const brises = alliesAEncourager(get().scene, active, battle.combatants, etat, cat);
+        const allie = brises.find((c) => c.id === allieId);
+        if (!allie) return void refuserGeste(get, set, t('agate.stateNotCarried'));
+        const proches = brises.filter((c) => c !== allie);
+        let retiresAvant = 0;
+        // L'allié à qui un État est retiré est lié au porteur : l'allié choisi d'office, un autre au DR qui lui en laisse un.
+        // A53 de #6165
+        onSuccess = {
+          kind: 'sequence',
+          etapes: [allie, ...proches].flatMap((c): Flow[] => {
+            const value = 1 - retiresAvant;
+            const lien = retiresAvant ? { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '>=' as const, value: retiresAvant + 1 }, alors: lierAuChef(c, active) } : lierAuChef(c, active);
+            retiresAvant += stacks(c, etat, cat);
+            return [{ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'removeCondition', id: { id: etat }, value, valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] } }, lien];
+          }),
+        };
+      }
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', 'encourager', { id: active.id, nom: nomDe(active) })] });
       openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.encouragerTest'), stake: combatStakeRef('encouragement', undefined, cat) },
         combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // CRB 037 l.31-37
+    // LDB 09 l.273 ; CRB 037 l.31-37
     tenterDIntimider: (foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
-      if (!active?.pos || !canTakeAction(active, get().catalogue) || !regleDElanJoue('commandementEnCombat', get().catalogue)) return;
+      if (!active?.pos || !canTakeAction(active, get().catalogue)) return;
       startIntimider(get, set, active, foeId);
     },
     // CRB 021 l.228

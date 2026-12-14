@@ -102,6 +102,7 @@ import {
   hitLocationSchema,
   mainSchema,
   messageDeTermeDeJet,
+  maisonSchema,
   meteoImposeeSchema,
   statutSchema,
   ouReserve,
@@ -1666,7 +1667,9 @@ const DECLARATIONS_D_OPS = {
     unite: enumNomme({ dr: 'en DR', desavantage: 'en Désavantage', avantage: 'en Avantage' }).optional(),
     duBras: z.literal(true).optional(),
     weaponHand: mainSchema.optional(),
-  }), { op: { label: "opération"  }, amount: { label: "quantité" }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }),
+    contexte: contexteDeTestSchema.optional(),
+    ...CHAMPS_D_ECHEANCE,
+  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), { ...META_D_ECHEANCE, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, op: { label: "opération"  }, amount: { label: "quantité" }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }),
   incomingAttackMod: nommerChamps(z.strictObject({
     op: z.literal('incomingAttackMod'),
     mode: porteeDAssautSchema,
@@ -2489,15 +2492,40 @@ function conditionDe(regimes: RegimesDeCondition): z.ZodType<Condition> {
 /** L'algèbre `Condition` de la famille FERMÉE : aucune Condition réservée. */
 export const conditionSchema: z.ZodType<ConditionDans<never>> = conditionDe({});
 
-/** La capacité Chef de guerre d'un Talent : un allié qu'il a commandé résiste à la Psychologie `resiste` par la valeur de
- *  Commandement du porteur, tant que le porteur vérifie `valideSi`. CRB 021 l.720 */
-export const chefDeGuerreSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  resiste: ref('psychology'),
-  valideSi: conditionSchema,
+/** La capacité Chef de guerre d'un Talent, sous l'une de ses deux formes : un allié qu'il a commandé résiste à la
+ *  Psychologie `resiste` par la valeur de Commandement du porteur, tant que le porteur vérifie `valideSi` (CRB 021 l.720) ;
+ *  ou un allié de son camp qui le voit ajoute son Niveau au DR de son premier Test de la Caractéristique `niveauAuDR`
+ *  réussi du Round, le plus haut porteur en vue seul (LDB 10 l.1085). */
+export const chefDeGuerreSchema = z.discriminatedUnion('kind', [
+  structureDuDomaine(variante('Psychologie résistée', nommerChamps(z.strictObject({
+    kind: z.literal('resiste'),
+    resiste: ref('psychology'),
+    valideSi: conditionSchema,
+  }), {
+    kind: { label: 'type' },
+    resiste: { label: 'Psychologie résistée' },
+    valideSi: { label: 'Porteur apte si', hint: 'Condition lue sur le porteur (cible de la Condition)' },
+  })), { raison: 'la résistance que le Commandement d’un chef prête à ses alliés : seul le def des Talents la compose', ticket: 6165 }),
+  structureDuDomaine(variante('Niveau au DR', nommerChamps(z.strictObject({
+    kind: z.literal('niveauAuDR'),
+    niveauAuDR: charKeySchema,
+  }), {
+    kind: { label: 'type' },
+    niveauAuDR: { label: 'Niveau au DR du Test de', hint: 'La Caractéristique du Test des alliés qui voient le porteur, une fois par Round' },
+  })), { raison: 'le DR que le Niveau d’un chef prête aux alliés qui le voient : seul le def des Talents la compose', ticket: 6165 }),
+]);
+
+/** La Peur qu'une règle fait subir : son Indice, plus `parDRApresLePremier` par DR au-delà du premier ; `maison` trace
+ *  une valeur que le livre ne chiffre pas. LDB 09 l.287 ; CRB 037 l.33 */
+export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  indice: z.number().int().min(1),
+  parDRApresLePremier: z.number().int().min(0),
+  maison: maisonSchema.optional(),
 }), {
-  resiste: { label: 'Psychologie résistée' },
-  valideSi: { label: 'Porteur apte si', hint: 'Condition lue sur le porteur (cible de la Condition)' },
-}), { raison: 'la résistance que le Commandement d’un chef prête à ses alliés : seul le def des Talents la compose', ticket: 6165 });
+  indice: { label: 'Indice de Peur' },
+  parDRApresLePremier: { label: 'Indice en plus par DR après le premier' },
+  maison: { label: 'Valeur maison', texte: { regime: 'technique' } },
+}), { raison: 'la Peur qu’une règle fait subir : seul le def des Règles la compose', ticket: 6165 });
 
 /** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
  *  clé de la donnée seule. Un Flow authoré peut DIRE ce qu'il met en jeu sans qu'aucun texte n'entre au

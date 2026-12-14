@@ -950,6 +950,9 @@ export interface ActiveEffect {
    *  que l'État À Terre/Empêtré (engine/conditions `isMovementSkill`). Lu par `testValue`/`defenseValue`
    *  (Esquive). Absent = tous les Tests de la carac visée. */
   testModMovementOnly?: boolean;
+  /** RESTREINT `testMod` aux Tests de ce contexte (op `testMod.contexte`), lu par `effectGlobalTestLines` contre le contexte
+   *  du Test (`EtatTestCtx.contexte`). LDB 09 l.126 */
+  testModContexte?: ContexteDeTest;
   /** Modif. d'ATTRIBUT SECONDAIRE posé par l'op `attrMod` exécutée (Bonnet de fou « +4 Blessures »,
    *  LDB 71 l.20) — résolu numérique à l'application. `wounds` lu par `effectiveMaxWounds` ;
    *  `fortune`/`resolve` par `fortuneMax`/`resolveMax` (talentEffects). */
@@ -1916,6 +1919,9 @@ export interface Combatant {
   /** Réaction de Porte-Bouclier (variante AA 13 l.84) déjà employée ce Round : « une fois par Round ».
    *  Posé par `applyShieldReaction`, purgé au franchissement de Round. */
   usedShieldReactionRound?: boolean;
+  /** Le Round où le combattant a pris le DR d'un Chef de guerre en vue (`drDuChefDeGuerreEnVue`) : une fois par Round.
+   *  LDB 10 l.1085 */
+  chefDeGuerreRound?: number;
   /** Ripostes jouées ce Round, plafonnées par `ContreSurDefense.plafond` (LDB 10 l.1037). Purgé au
    *  franchissement de Round. */
   ripostesThisRound?: number;

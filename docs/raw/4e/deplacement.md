@@ -139,9 +139,13 @@ Ces règles s'appliquent en et hors combat.
 > « S'il voyage plus rapidement ou plus loin, donnez un État *Exténué* à ceux échouant à ce Test,
 > et un État *Exténué* supplémentaire si le Personnage est Encombré (voir page 293). »
 
-- Test : **Résistance Intermédiaire (+0)**.
+- Test : **Résistance** (LDB 51 l.195). Sa Difficulté n'est pas nommée : **Intermédiaire (+0) déduite**,
+  valeur `maison` de `regles.json › temps-de-voyage` (un Test que le MJ ne modifie pas, LDB 12 l.9 et l.137, se joue
+  sans modificateur, Intermédiaire au Tableau, LDB 12 l.148 ; défaut des Tests opposés, LDB 12 l.166, et du Combat,
+  LDB 13 l.118).
 - Échec → +1 Exténué.
-- Échec + Surchargé → +2 Exténué (1 marche forcée + 1 Encombrement).
+- Échec + Surchargé → +2 Exténué : le +1 de LDB 51 l.195 est celui de LDB 61 l.33, compté une fois (pose générique,
+  `extenueSupplementaire` d'`encumbranceTiers.json`).
 - Plafond journalier de marche forcée : **non défini par le canon** (paramétrable en jeu : 10 h/j
   par défaut).
 
@@ -442,14 +446,17 @@ Navires : MDG 13 l.656.
 
 ### Seuils de surcharge et pénalités
 
-**Source :** LDB 61 l.34-41 (verbatim)
+**Source :** LDB 61 l.35-40 (verbatim)
 
 | Enc | Pénalité |
 |---|---|
 | Jusqu'à la limite | Pas de pénalité |
-| Jusqu'au double de la limite | −1 Mouvement (min 3), −10 en Agilité, +1 Fatigue du voyage |
-| Jusqu'au triple de la limite | −2 Mouvement (min 2), −20 en Agilité, +2 Fatigue du voyage |
-| Plus de ×3 | Impossible de se déplacer |
+| Jusqu'au double de la limite | -1 Mouvement (min : 3), -10 en Agilité, +1 Fatigue du voyage |
+| Jusqu'au triple de la limite | -2 Mouvement (min : 2), -20 en Agilité, +2 Fatigue du voyage |
+| Plus de x 3 | Vous ne pouvez pas vous déplacer. |
+
+**Au-delà du triple** : LDB 61 l.40 ne chiffre que l'immobilité ; les pénalités du triple (l.39) s'y gardent, valeur
+`maison` du palier 3 d'`encumbranceTiers.json`.
 
 **Fatigue du Voyage** : États *Exténué* accumulés à la **fin d'une journée de voyage**, annulés
 uniquement par un long repos. LDB 61 l.47-48.

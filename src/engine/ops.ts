@@ -2170,7 +2170,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'testMod': {
-        const duree = durationFromCtx(ctx);
+        const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         // `characteristic` présent = modificateur QUALIFIÉ (Mystracine « +10 aux Tests d'Endurance et de FM,
         // −10 Ag/I/Int », LDB 71 l.33) → `testModChar`, lu par `testValue` pour les seuls Tests de cette
         // Caractéristique ; absent = mod GLOBAL (lu par `effectGlobalTestMod`, qui EXCLUT les qualifiés).
@@ -2182,8 +2182,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.characteristic ? { testModChar: o.characteristic } : {}),
           ...(o.weaponHand ? { testModHand: o.weaponHand } : {}),
           ...(o.movementOnly ? { testModMovementOnly: true } : {}),
+          ...(o.contexte ? { testModContexte: o.contexte } : {}),
         });
-        appliquer(o, duree);
+        const { durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, ...charge } = o;
+        appliquer(charge, duree);
         break;
       }
       case 'attrMod': {

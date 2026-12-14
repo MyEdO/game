@@ -25,7 +25,7 @@ import type { Possession } from './possession';
 import { RNG } from './dice';
 import { rollTest, testDetail } from './tests';
 import { testValue } from './skills';
-import { addCondition, faitsDesPoses, poserLEtat } from './conditions';
+import { faitsDesPoses, poserEtatAAuteur, poserLEtat } from './conditions';
 import type { Applique, FaitDEtat } from './faits';
 import { encumbrancePenalties } from './encumbrance';
 import { testDeRegle } from './reglesChiffrees';
@@ -231,7 +231,7 @@ export interface ForcedMarchResult {
 /** Le RÉSULTAT d'un Test de marche forcée, séparé du jet pour le différer en cascade : les faits de l'échec. Mute `c`.
  *  Partagé par `forcedMarchTest` (eager) et l'applicateur de cascade « marche-forcee ». LDB 51 l.195 ; LDB 61 l.33 */
 export function applyForcedMarch(c: Combatant, success: boolean, cat: Catalogue = catalogueDuProcessus()): Applique {
-  return success ? [] : poserLEtat(c, 'extenue', encumbrancePenalties(c, cat).tier > 0 ? 2 : 1, cat);
+  return success ? [] : poserLEtat(c, 'extenue', 1, cat);
 }
 
 /** Le Test de marche forcée du jour de `c` (`testDeRegle`), roulé sur `rng`, et ses faits (`applyForcedMarch`). Mute `c` ;
@@ -258,5 +258,5 @@ export function applyTravelFatigue(c: Combatant, cat: Catalogue = catalogueDuPro
   if (c.dead) return [];
   const n = encumbrancePenalties(c, cat).travelFatigue;
   if (n <= 0) return [];
-  return faitsDesPoses(c, ['extenue'], () => addCondition(c, 'extenue', n, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat));
+  return faitsDesPoses(c, ['extenue'], () => poserEtatAAuteur(c, 'extenue', n, null, { deLaSurcharge: true }, undefined, cat));
 }

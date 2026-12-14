@@ -21,8 +21,8 @@ const cat = catalogueDeTest({
   ],
   /** Les paliers 0 et 1 d'Encombrement (LDB 61 l.37-38). */
   'encumbranceTiers.json': [
-    { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, immobile: false, source: PAGE_DES_PALIERS },
-    { id: 'palier-1', type: 'encumbranceTiers', label: 'Palier 1', tier: 1, movePenalty: 1, moveFloor: 3, agilityPenalty: -10, agilityFloor: null, travelFatigue: 1, immobile: false, source: PAGE_DES_PALIERS },
+    { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source: PAGE_DES_PALIERS },
+    { id: 'palier-1', type: 'encumbranceTiers', label: 'Palier 1', tier: 1, movePenalty: 1, moveFloor: 3, agilityPenalty: -10, agilityFloor: null, travelFatigue: 1, extenueSupplementaire: 0, immobile: false, source: PAGE_DES_PALIERS },
   ],
 });
 

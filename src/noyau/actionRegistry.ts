@@ -14,7 +14,7 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
-import { elanDe, libelleDElan, regleDElanJoue } from '../engine/elan';
+import { elanDe, libelleDElan } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
@@ -404,10 +404,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'reserve-a-evacuer': (ctx) => (reserveAEvacuer(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noReserveToVent'))),
   /** Aucun Mouvement parcouru ce Tour (`movedPreAction`), un Mouvement perdu ou absent (Empoigné) n'en étant pas un. VDM 02 l.141 */
   'mouvement-non-entame': ({ battle }) => (battle.movedPreAction ? no(t('agate.movementStarted')) : ok),
-  /** Le Commandement en combat joue sous la règle `commandementEnCombat`. CRB 037 l.23-37 */
-  'regle-du-commandement-en-combat': (ctx) => (regleDElanJoue('commandementEnCombat', catalogueDu(ctx)) ? ok : no(t('agate.pasDeCommandementEnCombat'))),
-  /** L'actif a le Momentum. CRB 037 l.29 */
-  'momentum-transmissible': ({ active, battle }) => (spendableAdvantage(battle, active) > 0 ? ok : no(t('agate.noMomentum'))),
+  /** L'actif a de l'élan à transférer. LDB 09 l.128 ; CRB 037 l.29 */
+  'momentum-transmissible': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 ? ok : no(libelleDElan('manque', { n: 1, dispo: 0 }, catalogueDu(ctx)))),
   /** L'actif a le Momentum, et des alliés du rang à qui le donner (`alliesDuRang`). CRB 021 l.228 */
   'rang-a-transmettre': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 && alliesDuRang(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)).length ? ok : no(t('agate.noRank'))),
   /** La réaction de Porte-Bouclier qui prête les PA du bouclier, bouclier en main. CRB 021 l.592 */
@@ -423,7 +421,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'frenesie-possible', 'equipe-a-aider', 'regle-du-commandement-en-combat', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
+  'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */

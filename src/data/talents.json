@@ -5800,7 +5800,9 @@
           "skill": {
             "id": "commandement"
           },
-          "manual": true
+          "when": {
+            "kind": "roundDeCombat"
+          }
         }
       ]
     },
@@ -5809,6 +5811,11 @@
     "source": {
       "book": "livre-de-base",
       "page": 145
+    },
+    "maison": "« pendant la guerre » : toute rencontre de combat (LDB 10 l.1081) ; les subalternes : les alliés du camp qui voient le porteur ; « un Test de Force Mentale par Round » : le premier Test de la seule Force Mentale réussi du Round, l’allié « pouvant » ajouter le bonus (LDB 10 l.1085 ; lecture de #6165).",
+    "chefDeGuerre": {
+      "kind": "niveauAuDR",
+      "niveauAuDR": "force-mentale"
     },
     "variants": [
       {
@@ -5837,6 +5844,7 @@
         "test": null,
         "maison": "« allies you influence with Leadership during battle » : l’allié sur qui le porteur réussit un Test de Commandement de combat (Encourager : l’allié choisi, et chaque autre allié à qui un État Brisé est retiré ; Transmettre le Momentum ; Diriger l’équipe) (CRB 021 l.720 ; lecture A53 de #6165) ; la valeur empruntée est la valeur de Commandement du porteur, les modificateurs du Test de l’allié restant les siens, et l’allié prend la meilleure des deux (A52) ; elle vaut aussi contre le Calme qu’il oppose à Intimider, dont l’effet est la Peur (CRB 037 l.31-33 ; A55).",
         "chefDeGuerre": {
+          "kind": "resiste",
           "resiste": {
             "id": "peur"
           },

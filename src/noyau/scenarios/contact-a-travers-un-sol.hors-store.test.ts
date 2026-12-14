@@ -168,8 +168,8 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
 
 describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personnages (LDB 14 l.110)', () => {
   /** Les coques rendues à la bataille (la barge des pirates, camp ennemi, et celle des héros), réunies par leurs
-   *  grappins, un héros H au contact de la barge des pirates et d’un Pirate E, et, sur demande, un second Pirate D au
-   *  contact de H ; c'est au tour de E, piloté par l'IA. La morale est celle du banc (`SANS_DEROUTE`), pas celle de la
+   *  grappins, un héros H au contact de la barge des pirates et d’un Pirate E, déjà sous la Peur de E, qui n'a donc rien à
+   *  gagner à l'intimider, et, sur demande, un second Pirate D au contact de H ; c'est au tour de E, piloté par l'IA. La morale est celle du banc (`SANS_DEROUTE`), pas celle de la
    *  rencontre, que les pirates écartés du duel feraient tester. */
   function abordage(second?: 'ennemi') {
     const { H, E, T: D, poser } = duel('embuscade-fluviale', 'enc-fluvial', second);
@@ -181,6 +181,7 @@ describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personna
     poser(E, { x: 3, y: 1, z: 0 });
     if (D) poser(D, { x: 5, y: 1, z: 0 });
     E.aiControlled = true;
+    H.psychState = [{ type: 'peur', sourceId: E.id }];
     banc.setState({ battle: { ...banc.getState().battle!, order: [H.id, E.id], turn: 0, deroute: undefined }, pendingDefense: null });
     return { H, E, B, D };
   }

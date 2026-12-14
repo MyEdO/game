@@ -355,18 +355,52 @@
         "attackType": "distance",
         "coupCritique": true,
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "condition",
-                "id": {
-                  "id": "munition-logee"
-                }
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "armeDuGroupe",
+              "marqueur": "lancee"
+            }
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "armeDuGroupe",
+              "marqueur": "poudre"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "munition-logee"
+                    },
+                    "pionDistinct": true,
+                    "unlockBy": "surgery"
+                  }
+                ]
               }
-            ]
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "munition-logee"
+                    }
+                  }
+                ]
+              }
+            }
           }
         }
       }
@@ -380,64 +414,7 @@
           "book": "core-rulebook-5e",
           "page": 304,
           "note": "CRB 086 l.232-234"
-        },
-        "effects": [
-          {
-            "trigger": "onCrit",
-            "on": "victime",
-            "attackType": "distance",
-            "coupCritique": true,
-            "flow": {
-              "kind": "si",
-              "condition": {
-                "kind": "not",
-                "of": {
-                  "kind": "armeDuGroupe",
-                  "marqueur": "lancee"
-                }
-              },
-              "alors": {
-                "kind": "si",
-                "condition": {
-                  "kind": "armeDuGroupe",
-                  "marqueur": "poudre"
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "munition-logee"
-                        },
-                        "pionDistinct": true,
-                        "unlockBy": "surgery"
-                      }
-                    ]
-                  }
-                },
-                "sinon": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "munition-logee"
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        ]
+        }
       }
     ]
   },

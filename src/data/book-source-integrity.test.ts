@@ -120,12 +120,13 @@ describe('intégrité du folio — source.page pointe sur la page qui porte la d
  * nommant les entrées comme leur livre les intitule. Plafonné pour la même raison que les stocks :
  * sans plafond, « la garde couvre de plus en plus » n'est qu'un commentaire.
  * Classes identifiées :
- *  - phrase coupée par un encadré : `reseau-routier.json:patrouille-routiere` (« LES JUSTICIERS ») ;
+ *  - phrase coupée par un encadré : `reseau-routier.json:patrouille-routiere` (« LES JUSTICIERS »),
+ *    `regles.json:intimider-en-combat` (deux blocs de part et d'autre d'un encadré) ;
  *  - chapitre sans aucun marqueur `data-folio` : 9 entrées de `trappings.json` dans LDB `64 - Sacs et
  *    contenants`, `69 - Outils professionnels et Ateliers` et `72 - Herbes et potions` (verdict
  *    `sans-marqueur`).
  */
-const UNRESOLVED_MAX = 488;
+const UNRESOLVED_MAX = 489;
 
 describe('intégrité du folio — voie TITRE de section, et skip BRUYANT de ce qui reste (#1200)', () => {
   it('aucune entrée ne déclare un folio réfuté par le titre de sa section (#1225)', () => {

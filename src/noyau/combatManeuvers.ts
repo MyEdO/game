@@ -14,6 +14,7 @@ import { campOf, type Camp } from '../engine/relations';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type Weapon, CHAR_LABELS } from '../engine/types';
+import { regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
@@ -36,7 +37,7 @@ import {
 import { isInanimate } from '../engine/structures';
 import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { hasSkillAdvance, meilleurTestDe, plusFaibleAuTest, testValue, possesses, type TestDesigne } from '../engine/skills';
+import { hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { isBestial, traitCapability, maneuverPaidByMovement } from '../engine/traits/dispatch';
@@ -953,15 +954,14 @@ function opposantDuGroupe(get: Get, camp: Camp, cibles: readonly Combatant[]): {
   const aptes = membresDe(garanti(battle, camp, 'combat d’Intimider'), camp).filter((c) => !isOutOfAction(c, cat) && !stacks(c, COND.brise, cat));
   const chef = chefDe(get(), camp, aptes);
   if (chef && hasSkillAdvance(chef, COMMANDEMENT.skill!)) return { opposant: chef, test: COMMANDEMENT };
-  return { opposant: garanti(plusFaibleAuTest(cibles, CALME, cat), camp, 'groupe d’Intimider'), test: CALME };
+  return { opposant: garanti(membreAuTest(cibles, CALME, 'plusFaible', cat), camp, 'groupe d’Intimider'), test: CALME };
 }
 
-/** L'étape du Test d'Intimidation de `mover` contre `cibles` : contre le Calme de l'adversaire seul, Difficile contre un
- *  groupe (`camp`), opposé par `opposantDuGroupe`. CRB 037 l.33-37 */
-function etapeDIntimider(get: Get, mover: Combatant, cibles: readonly Combatant[], camp?: Camp): BuiltCascadeStep | undefined {
+/** L'étape du Test d'Intimidation de `mover` contre `cibles`, à la Difficulté `difficulty`, opposé par `opposition`.
+ *  LDB 09 l.273 ; CRB 037 l.33-37 */
+function etapeDIntimider(get: Get, mover: Combatant, cibles: readonly Combatant[], opposition: { opposant: Combatant; test: TestDesigne }, difficulty: Difficulty): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const { opposant, test } = camp ? opposantDuGroupe(get, camp, cibles) : { opposant: cibles[0], test: CALME };
-  const difficulty: Difficulty = camp ? 'difficile' : DIFFICULTE_PAR_DEFAUT;
+  const { opposant, test } = opposition;
   // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
   const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);
   const aT = rollFrozenOpposedAttacker(opposant, test, DIFFICULTE_PAR_DEFAUT, 0, cat, ligne);
@@ -974,22 +974,31 @@ function etapeDIntimider(get: Get, mover: Combatant, cibles: readonly Combatant[
   }, cat);
 }
 
-/** L'étape de l'Intimidation que désigne la clé `cle` : un adversaire en vue, ou la bande `bande:<camp>` en vue. */
+/** L'étape de l'Intimidation que désigne la clé `cle` : sous `commandementDuLDB`, l'adversaire en vue `cle`, puis les autres
+ *  du plus proche au plus loin, contre le meilleur Calme d'entre eux (LDB 09 l.273 ; maison de l'action) ; sinon cet
+ *  adversaire seul, contre son Calme, ou la bande `bande:<camp>` en vue, Difficile (CRB 037 l.33-37). */
 function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep | undefined {
-  const foes = get().battle ? adversairesAIntimider(get().battle!, get().scene, mover, get().catalogue) : [];
+  const cat = get().catalogue;
+  const foes = get().battle ? adversairesAIntimider(get().battle!, get().scene, mover, cat) : [];
   if (!cle.startsWith(CLE_DE_BANDE)) {
     const foe = foes.find((c) => c.id === cle);
-    return foe && etapeDIntimider(get, mover, [foe]);
+    if (!foe) return undefined;
+    if (!regleDElanJoue('commandementDuLDB', cat)) return etapeDIntimider(get, mover, [foe], { opposant: foe, test: CALME }, DIFFICULTE_PAR_DEFAUT);
+    const depuis = garanti(mover.pos, mover.id, 'case de l’intimidateur');
+    const cibles = [foe, ...foes.filter((c) => c !== foe && c.pos).sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!))];
+    return etapeDIntimider(get, mover, cibles, { opposant: garanti(membreAuTest(cibles, CALME, 'meilleur', cat), mover.id, 'cibles d’Intimider'), test: CALME }, DIFFICULTE_PAR_DEFAUT);
   }
   const camp = cle.slice(CLE_DE_BANDE.length) as Camp;
-  return etapeDIntimider(get, mover, foes.filter((c) => campOf(c) === camp), camp);
+  const bande = foes.filter((c) => campOf(c) === camp);
+  return etapeDIntimider(get, mover, bande, opposantDuGroupe(get, camp, bande), 'difficile');
 }
 
-/** Ouvre l'Intimider de `mover` contre `foeId`, sinon le choix parmi ses adversaires en vue et leurs bandes d'au moins deux
- *  en vue, le premier par défaut. CRB 037 l.31-37 */
+/** Ouvre l'Intimider de `mover` contre `foeId`, sinon le choix parmi ses adversaires en vue, et, sous `commandementDuCRB`,
+ *  leurs bandes d'au moins deux en vue, le premier par défaut. LDB 09 l.273 ; CRB 037 l.31-37 */
 export function startIntimider(get: Get, set: SetFn, mover: Combatant, foeId?: string): void {
-  const foes = get().battle ? adversairesAIntimider(get().battle!, get().scene, mover, get().catalogue) : [];
-  const bandes = [...new Set(foes.map(campOf))].filter((camp) => foes.filter((c) => campOf(c) === camp).length > 1);
+  const cat = get().catalogue;
+  const foes = get().battle ? adversairesAIntimider(get().battle!, get().scene, mover, cat) : [];
+  const bandes = regleDElanJoue('commandementDuCRB', cat) ? [...new Set(foes.map(campOf))].filter((camp) => foes.filter((c) => campOf(c) === camp).length > 1) : [];
   const options = [
     ...foes.map((c) => ({ key: c.id, label: nomDe(c) })),
     ...bandes.map((camp) => ({ key: `${CLE_DE_BANDE}${camp}`, label: t('fenetre.intimiderLaBande', { n: foes.filter((c) => campOf(c) === camp).length }) })),

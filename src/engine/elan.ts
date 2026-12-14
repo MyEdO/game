@@ -54,7 +54,7 @@ const REGLES_DE_L_ELAN = {
   desengagementAdversesRate: ['5e'], // CRB 035 l.51
   desengagementReussi: ['4e'], // LDB 15 l.49
   sortDuMemeDomaine: ['4e'], // LDB 46 l.125
-  empoignadeGagnee: ['4e'], // LDB 14 l.208
+  testOpposeGagne: ['4e'], // LDB 14 l.208
   contenu: ['4e', '5e'], // CRB 116 l.15
   completeSansPlafond: ['4e'], // MDG 16 l.11
   opposeDeMeleePerdu: ['4e'], // LDB 14 l.219
@@ -75,7 +75,8 @@ const REGLES_DE_L_ELAN = {
   desengagementParAcrobaties: ['5e'], // CRB 035 l.49
   fuiteDuLDB: ['4e'], // LDB 15 l.59-68
   fuiteDuCRB: ['5e'], // CRB 035 l.57
-  commandementEnCombat: ['5e'], // CRB 037 l.23-37
+  commandementDuLDB: ['4e'], // LDB 09 l.124-128, l.273, l.287
+  commandementDuCRB: ['5e'], // CRB 037 l.23-37
   porteBouclierDegats: ['4e'], // AA 13 l.84
   porteBouclierApresOpposeGagne: ['5e'], // CRB 021 l.592
   porteBouclierPreteSesPa: ['5e'], // CRB 021 l.592

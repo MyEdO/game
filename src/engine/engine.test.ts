@@ -8,7 +8,7 @@ import { incomingAttackLines } from './ops';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { evaluateTest, resolveOpposed, reverseRoll, cibleDuTest, DIFFICULTY_LADDER } from './tests';
 import { bonus, maxWounds } from './characteristics';
-import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from './combattantDeTest.testkit';
 import { effectiveWeaponDamage } from './weaponDamage';
 import {
   hitLocation,
@@ -248,7 +248,7 @@ describe('Sur la défensive (+20 en défense, LDB Combat l.118)', () => {
 });
 
 describe('États en combat (LDB 16)', () => {
-  const mkc = (): Combatant => ({ conditions: [] } as unknown as Combatant);
+  const mkc = (): Combatant => combattantDeTest();
   it('pénalité de combat non-cumul : la pire pénalité d’un seul État', () => {
     const c = mkc();
     addCondition(c, 'extenue', 3); // -30
