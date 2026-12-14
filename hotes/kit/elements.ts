@@ -83,7 +83,8 @@ const choix = (c: Choix, d: DessinsDeLHote) => {
   return `<div ${nomme(c.type, c.id, c.ton)}>${rubrique({ texte: `${c.icone ? picto(d.icone(c.icone), 15) : ''}${esc(c.libelle)}` })}${c.type === 'liste' ? defile(valeurs) : valeurs}${c.refus ? glose({ texte: esc(c.refus), variante: 'avertissement' }) : ''}</div>`;
 };
 
-/** Une saisie, dans sa place qui dit son type, son argument et s'il est optionnel. */
+/** Une saisie, dans sa place qui dit son type, son argument et s'il est optionnel ; une saisie à choix requise, ce qui
+ *  ferme son formulaire tant qu'elle attend sa valeur (`data-attente`). */
 function saisie(s: Saisie): string {
   const place = (corps: string, valeurs = '') =>
     `<div ${nomme(s.type, s.id)} data-saisie="${s.type}" data-nom="${esc(s.nom)}" data-optionnel="${s.optionnel}"${valeurs}>${corps}</div>`;
@@ -91,7 +92,7 @@ function saisie(s: Saisie): string {
     case 'fixe': return place('', ` data-valeur="${esc(JSON.stringify(s.valeur))}"`);
     case 'saisieChoix': return place(
       `${rubrique({ texte: esc(s.libelle) })}${segments(s.valeurs.map((v, i) => [String(i), esc(v.libelle), v.refus] as const), String(s.valeurs.findIndex((v) => v.presse)), 'data-a="valeur"')}`,
-      ` data-valeurs="${esc(JSON.stringify(s.valeurs.map((v) => v.valeur)))}"`,
+      ` data-valeurs="${esc(JSON.stringify(s.valeurs.map((v) => v.valeur)))}"${s.optionnel ? '' : ` data-attente="${esc(s.attente)}"`}`,
     );
     case 'saisieNombre': return place(champ(esc(s.libelle), `min="${s.min}" max="${s.max}" step="${s.pas}"`, { valeur: String(s.valeur), nature: 'nombre' }));
     case 'saisieTexte':
@@ -101,9 +102,27 @@ function saisie(s: Saisie): string {
   }
 }
 
-/** Un formulaire : son libellé, ses saisies dans l'ordre des arguments de son verbe, puis la plaque qui le joue. */
-const formulaire = (f: Formulaire) =>
-  `<form ${nomme('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), 'data-a="formulaire"', { armee: f.focus || f.principal, fermee: f.refus !== null, titre: esc(f.refus ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
+/** L'attente de la première saisie à choix requise de `champs`, à toute profondeur, dont aucune valeur n'est pressée. */
+const attenteDes = (champs: readonly Saisie[]): string | undefined => {
+  for (const s of champs) {
+    if (s.type === 'saisieChoix' && !s.optionnel && !s.valeurs.some((v) => v.presse)) return s.attente;
+    if (s.type === 'saisieObjet') {
+      const a = attenteDes(s.champs);
+      if (a !== undefined) return a;
+    }
+  }
+  return undefined;
+};
+
+/** Un formulaire : son libellé, ses saisies dans l'ordre des arguments de son verbe, puis la plaque qui le joue, fermée
+ *  par son refus, ou, sans refus, par l'attente d'une saisie à choix requise (`data-attente` sur la plaque, que
+ *  `ouvrirSelonLesSaisies` relit). */
+const formulaire = (f: Formulaire) => {
+  const attente = f.refus === null ? attenteDes(f.champs) : undefined;
+  const raison = f.refus ?? attente;
+  const attrs = `data-a="formulaire"${f.refus === null ? ' data-attente' : ''}`;
+  return `<form ${nomme('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), attrs, { armee: f.focus || f.principal, fermee: raison !== undefined && raison !== null, titre: esc(raison ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
+};
 
 /** Un curseur : son libellé et le nombre réglé, son verbe et ses arguments posés sur sa place. */
 const curseur = (c: Curseur) =>
@@ -352,6 +371,20 @@ export function appelDuFormulaire(form: HTMLElement): Appel {
   return { type: form.dataset.verbe!, args };
 }
 
+/** La plaque du formulaire `form` qu'aucun refus ne ferme (`data-attente`), fermée comme `plaque` la ferme par l'attente
+ *  de sa première saisie à choix requise sans valeur, ouverte quand chacune en a une. */
+function ouvrirSelonLesSaisies(form: HTMLElement): void {
+  const b = form.querySelector<HTMLButtonElement>(':scope > [data-a="formulaire"][data-attente]');
+  if (!b) return;
+  const attente = [...form.querySelectorAll<HTMLElement>('[data-saisie="saisieChoix"][data-attente]')].find((p) => valeurDe(p) === undefined)?.dataset.attente;
+  b.disabled = attente !== undefined;
+  b.classList.toggle('fer', b.disabled);
+  b.classList.toggle('fermee', b.disabled);
+  b.classList.toggle('laiton', !b.disabled);
+  if (attente === undefined) delete b.dataset.bulle;
+  else b.dataset.bulle = attente;
+}
+
 /** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
  *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
  *  saisie à choix devient la valeur tenue. */
@@ -364,6 +397,8 @@ export function jeuDuClic(cible: EventTarget | null): Jeu | null {
       b.setAttribute('aria-pressed', String(b === presse));
       b.classList.toggle('la', b === presse);
     });
+    const form = presse.closest<HTMLElement>('form[data-verbe]');
+    if (form) ouvrirSelonLesSaisies(form);
     return null;
   }
   if (presse?.dataset.a === 'formulaire') return appelDuFormulaire(presse.closest<HTMLElement>('form')!);

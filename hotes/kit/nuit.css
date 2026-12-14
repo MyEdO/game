@@ -52,5 +52,5 @@
 .halte-de-nuit .table-de-jeu summary { font-size:17px; color:var(--or-eclat); cursor:pointer; padding:5px; border-bottom:1px solid var(--filet-or-vif); }
 .halte-de-nuit .table-de-jeu form,.halte-de-nuit .table-de-jeu [data-element="saisieObjet"] { display:grid; gap:7px; min-width:0; }
 .halte-de-nuit .table-de-jeu form { margin-block:10px; }
-.halte-de-nuit .table-de-jeu .segments { display:flex; flex-wrap:wrap; height:auto; gap:2px; }
+.halte-de-nuit .table-de-jeu .segments { display:flex; height:auto; gap:2px; }
 .halte-de-nuit .table-de-jeu .segments button { flex:auto; white-space:normal; }

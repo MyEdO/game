@@ -291,6 +291,9 @@ export interface BankDeposit {
 // puis le dénouement de GROUPE (les bourses) une fois tous les dés tombés.
 // ---------------------------------------------------------------------------
 
+/** Les Activités d'un héros par semaine d'interlude, et leur plafond. LDB 23 l.5 ; CRB 048 l.5 */
+export const RYTHME_DES_ACTIVITES = { parSemaine: 1, plafond: 3 } as const;
+
 /** La séquence des tirages est SA propre séquence (`purpose:'interlude'`, doctrine du slot #942 L1) :
  *  l'interlude ne s'ouvre jamais en combat, et aucun autre `purpose` hors-combat ne doit y fusionner. */
 const INTERLUDE_PURPOSE = 'interlude' as const;
@@ -462,7 +465,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), commande ? { entite: { kind: 'activite', id: commande.id } } : { libelle: msg('interlude.commande') }));
     }
   }
-  const baseLeft = Math.min(3, w); // « 1/semaine, max 3 » (LDB 23 l.5)
+  const baseLeft = Math.min(RYTHME_DES_ACTIVITES.plafond, RYTHME_DES_ACTIVITES.parSemaine * w);
   const perHero: Record<string, InterludeHeroState> = {};
   for (const h of party) {
     // LDB 23 l.54-56 ; CRB 048 l.35

@@ -1,10 +1,10 @@
 // Les constructions web du kit commun (`hotes/kit`), par vite, sur les options de `options-de-vite.mjs`.
 // `construireUnePage` construit la page web d'un projet pour le navigateur, sous `sortie` : `noyau.js` (la façade du noyau du projet, et tout module du dépôt qu'elle tire, une
 // seule fois avec ses états de module), `jeu.js` (l'entrée de la page), qui en importe la façade et ces modules par
-// `./noyau.js`, la page `index.html`, sa feuille `pions.css` (les feuilles du thème recollées dans l'ordre de la cascade), le kit
-// commun (`hotes/kit` : `kit.css`, les feuilles qu'il importe, dont sa tête `jetons.css`, et ses polices, sous
-// `polices/`) et la page de recette `recette.html`, la page enveloppée en document complet (`enveloppe`). Lu par
-// l'exception `outillage` de la ligne de `COUCHES` du projet. #5582
+// `./noyau.js`, la page `index.html` en document complet (`enveloppe`), sa feuille `pions.css` (les feuilles du thème
+// recollées dans l'ordre de la cascade) et le kit commun (`hotes/kit` : `kit.css`, les feuilles qu'il importe, dont sa
+// tête `jetons.css`, et ses polices, sous `polices/`). Lu par l'exception `outillage` de la ligne de `COUCHES` du
+// projet. #5582, MyEdO/game#5742
 // `construireLePaquetDuKit` construit le paquet du kit d'une page chargée par `<script>` hors module (`file://`), qui
 // publie les exports de son entrée sous `globalThis.Kit`. #5236
 import { build } from 'vite';
@@ -108,12 +108,10 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
     },
   });
   writeFileSync(join(sortie, feuilleDePage), feuilles.map((f) => readFileSync(f, 'utf8')).join('\n'));
-  writeFileSync(join(sortie, 'index.html'), html);
+  writeFileSync(join(sortie, 'index.html'), enveloppe(html));
   const kit = readFileSync(join(KIT, 'kit.css'), 'utf8');
   for (const feuille of ['kit.css', ...[...kit.matchAll(/@import url\(([^)]+)\)/g)].map(([, url]) => url)]) copyFileSync(join(KIT, feuille), join(sortie, feuille));
   cpSync(join(KIT, 'polices'), join(sortie, 'polices'), { recursive: true });
-  // La page de recette : la page enveloppée, jamais publiée.
-  writeFileSync(join(sortie, 'recette.html'), enveloppe(html));
 }
 
 /**
@@ -128,10 +126,11 @@ const pointDEntree = (entree) => ({
 });
 
 /**
- * Le document complet d'une page `html`, enveloppée comme l'hôte des artefacts l'enveloppe.
+ * Le document complet d'une page `html` : rendu en mode standard, lu en UTF-8, à la largeur de l'appareil.
+ * MyEdO/game#5742
  * @param {string} html
  */
-export const enveloppe = (html) =>
+const enveloppe = (html) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${html}</body></html>`;
 
 /**

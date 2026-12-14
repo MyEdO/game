@@ -9,7 +9,11 @@ import { describe, it, expect } from 'vitest';
 import { drainer, table, enFocus } from './pont.testkit';
 import type { Bouton, Choix, Element, Entite, Puce } from '../../../src/hote/elements';
 import type { Suite } from './pont';
-import { t } from '../../../src/i18n';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pluriel, t } from '../../../src/i18n';
+import { RYTHME_DES_ACTIVITES } from '../../../src/noyau/interludeFlow';
 
 function partie() {
   const { appel } = table();
@@ -47,10 +51,18 @@ describe('l’interlude par le pont', () => {
       expect(pas, 'les dés d’Événement tombent, la rangée à choix renoncée').toBeLessThan(12);
       suite = jouer(enFocus(suite.vue) ?? renoncer(suite));
     }
-    expect(suite.vue.zones['fenetre.corps'][0], 'la durée de l’interlude').toMatchObject({ id: 'repit/semaines', texte: '3 semaines de répit' });
+    expect(suite.vue.zones['fenetre.corps'].find((e) => e.id === 'repit/semaines'), 'la durée de l’interlude, son rythme au détail').toMatchObject({
+      texte: '3 semaines de répit', detail: t('ecran.repit.rythme', { ...RYTHME_DES_ACTIVITES, s: pluriel(RYTHME_DES_ACTIVITES.parSemaine) }),
+    });
+    const ecran = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../projet/ecrans/interlude.tscn'), 'utf8');
+    const semaines = [...ecran.matchAll(/source = "fenetre\.corps"\nids = PackedStringArray\(([^)]*)\)/g)].flatMap((m) => [...m[1].matchAll(/"([^"]*)"/g)].map((i) => i[1]));
+    expect(suite.vue.zones['fenetre.corps'].filter((e) => e.type === 'ligne').map((e) => e.id).filter((id) => !semaines.includes(id)), 'chaque ligne du corps va à la zone « Semaines », aucune à un onglet des héros').toEqual([]);
+    const recues = Math.min(RYTHME_DES_ACTIVITES.plafond, RYTHME_DES_ACTIVITES.parSemaine * 3);
     const sigmund = heros(suite, SIGMUND);
-    expect(sigmund.elements.filter((e): e is Puce => e.type === 'puce').map((p) => [p.libelle, p.valeur]), 'ses Activités, ses PX, sa bourse et l’Événement de sa période').toEqual([
-      ['Activités : 3 / 3', null], ['PX', '0'], ['Bourse', '0 sc'], ['Allié inculpé', null],
+    expect(sigmund.elements.find((e) => e.id === 'composee'), 'aucune Activité en cours avant de composer').toBeUndefined();
+    expect(sigmund.elements.find((e) => e.id === 'restantes'), 'ses Activités restantes sur celles qu’il a reçues').toMatchObject({ type: 'jauge', courant: recues, max: recues });
+    expect(sigmund.elements.filter((e): e is Puce => e.type === 'puce').map((p) => [p.libelle, p.valeur]), 'ses PX, sa bourse et l’Événement de sa période').toEqual([
+      ['PX', '0'], ['Bourse', '0 sc'], ['Événement', 'Allié inculpé'],
     ]);
     const composer = parLibelle(sigmund);
     expect(composer.Activité, 'l’Activité à composer, en liste').toMatchObject({ type: 'liste', refus: null });
@@ -69,6 +81,9 @@ describe('l’interlude par le pont', () => {
     expect((apprentissage.Entreprendre as Bouton).refus, 'sans Talent choisi, l’Apprentissage ne se pratique pas').toBe(t('interlude.choisir.talent'));
 
     suite = jouer(valeur(parLibelle(heros(suite, SIGMUND)).Activité, 'Revenus'));
+    expect(heros(suite, SIGMUND).elements.find((e) => e.id === 'composee'), 'l’Activité en cours, à son nom et à son icône').toMatchObject({
+      type: 'entite', nom: 'Revenus', elements: expect.arrayContaining([expect.objectContaining({ type: 'icone', id: 'icone' })]),
+    });
     const revenus = parLibelle(heros(suite, SIGMUND)).Entreprendre as Bouton;
     expect(revenus.refus, 'les Revenus se pratiquent').toBeNull();
     suite = jouer(revenus);
@@ -77,6 +92,6 @@ describe('l’interlude par le pont', () => {
     suite = jouer(focus(suite));
     suite = jouer(suite.vue.zones['fenetre.gestes'].find((b): b is Bouton => b.type === 'bouton' && b.libelle === 'Appliquer')!);
     expect(suite.vue.disposition, 'l’interlude revient').toBe('interlude');
-    expect(parLibelle(heros(suite, SIGMUND))['Activités : 2 / 3'], 'une Activité de moins').toBeDefined();
+    expect(heros(suite, SIGMUND).elements.find((e) => e.id === 'restantes'), 'une Activité de moins').toMatchObject({ courant: recues - 1, max: recues });
   });
 });

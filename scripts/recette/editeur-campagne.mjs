@@ -21,7 +21,7 @@ try {
   const erreurs = []
   page.on('pageerror', (e) => erreurs.push(e.message))
   page.on('requestfailed', (r) => erreurs.push(r.url()))
-  await page.goto(new URL('recette.html', dossier).href)
+  await page.goto(new URL('index.html', dossier).href)
   assert.deepEqual(erreurs, [])
   await page.waitForFunction(() => window.lireLEdition !== undefined)
   await page.evaluate(() => document.fonts.ready)
