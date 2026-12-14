@@ -17,7 +17,7 @@ import { clampTarget, cibleDuTest } from '../engine/tests';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { rule } from '../engine/policy';
 import { lignesDe, renvoieA } from '../engine/modLine.testkit';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
@@ -144,9 +144,9 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     expect(faim!.base, 'Niveau de Compétence NU (LDB 09 l.17), plus la valeur fondue').toBe(nue);
 
     const mods = faim!.mods ?? [];
-    const cumul = lignesDe(mods, RULE_REF['faim-et-soif']).reduce((s, m) => s + m.value, 0);
+    const cumul = lignesDe(mods, refDeRegle('faim-et-soif')).reduce((s, m) => s + m.value, 0);
     expect(cumul, 'la pénalité cumulative (LDB 18 l.338) reste une ligne NOMMÉE').toBe(-20);
-    const etat = mods.filter((m) => !renvoieA(RULE_REF['faim-et-soif'])(m)).reduce((s, m) => s + m.value, 0);
+    const etat = mods.filter((m) => !renvoieA(refDeRegle('faim-et-soif'))(m)).reduce((s, m) => s + m.value, 0);
     expect(etat, 'l’État Empoisonné a SA chip, distincte de la base').toBe(jetee - nue);
     expect(etat).toBeLessThan(0);
 
