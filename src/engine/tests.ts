@@ -189,6 +189,16 @@ export function relancer<T>(fn: () => T): T {
   try { return fn(); } finally { enRelance = avant; }
 }
 
+let sourceDuPorteur: { readonly porteur: string; readonly source: LigneDeSource } | undefined;
+
+/** Joue `fn` avec la source `source` posée sur chaque jet NEUF de `porteur` (`jeterLeDe`), et sur nul autre, au patron de
+ *  `relancer`. CRB 025 l.9 ; CRB 024 l.52-54 */
+export function avecLaSourceDuPorteur<T>(porteur: string, source: LigneDeSource, fn: () => T): T {
+  const avant = sourceDuPorteur;
+  sourceDuPorteur = { porteur, source };
+  try { return fn(); } finally { sourceDuPorteur = avant; }
+}
+
 function observer(jet: JetDeTest, r: TestResult): TestResult {
   observateur?.(jet, r, { ...(enRelance ? { relance: true as const } : {}), ...(r.forcee ? { forcee: true as const } : {}) });
   return r;
@@ -209,13 +219,14 @@ export function poserLeModulateurDesJets(fn: ModulateurDesJets | undefined): Mod
   return precedent;
 }
 
-/** Le dé `roll` jeté pour `jet` contre `cible` : l'issue d'un jet NEUF, modulée par l'Avantage et le Désavantage du
- *  porteur (`ModulateurDesJets`), dont le DR entre dans la cible avant l'évaluation, que l'observateur reçoit ; le dé
- *  naturel et le solde pris y restent (`deNaturel`, `soldeDAvantage`). Un dé déjà posé se relit par `evaluateTest`, qui
- *  n'observe rien. CRB 024 l.50-54 */
+/** Le dé `roll` jeté pour `jet` contre `cibleDuJet` : l'issue d'un jet NEUF, modulée par l'Avantage et le Désavantage du
+ *  porteur (`ModulateurDesJets`), la source de sa portée comprise (`avecLaSourceDuPorteur`), dont le DR entre dans la
+ *  cible avant l'évaluation, que l'observateur reçoit ; le dé naturel et le solde pris y restent (`deNaturel`,
+ *  `soldeDAvantage`). Un dé déjà posé se relit par `evaluateTest`, qui n'observe rien. CRB 024 l.50-54 */
 export function jeterLeDe(
-  jet: JetDeTest, roll: number, cible: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  jet: JetDeTest, roll: number, cibleDuJet: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
+  const cible = sourceDuPorteur && jet.porteur === sourceDuPorteur.porteur ? avecSource(cibleDuJet, sourceDuPorteur.source) : cibleDuJet;
   const m = modulateur?.(jet, roll, cible);
   const prise = { ...(m && m.roll !== roll ? { deNaturel: roll } : {}), ...(m?.solde ? { soldeDAvantage: m.solde } : {}) };
   const c = m?.sources ? fabriquerCible(cible.valeur, cible.dr, cible.combat, m.sources) : cible;
