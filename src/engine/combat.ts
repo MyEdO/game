@@ -641,8 +641,8 @@ export interface RollBreakdown extends JetPose {
 }
 
 /** Ce qui ôte au coup toute prise sur sa cible : MDG 13 l.605, l.614 ; ADE II 08 l.296, l.300 ; LDB 85 l.98, l.278 ; LDB 47 l.358 ;
- *  LDB 85 l.134 ; LDB 14 l.159 ; LDB 62 l.76, AA 10 l.192, #4202. */
-export type SansPrise = 'coque-bloquee' | 'structure-immune' | 'sauvegarde' | 'bouclier-anti-fleches' | 'ethere' | 'empoignade' | 'sans-degats';
+ *  LDB 85 l.134 ; LDB 14 l.159 ; LDB 62 l.76, AA 10 l.192, #4202 ; CRB 025 l.25, #6166. */
+export type SansPrise = 'coque-bloquee' | 'structure-immune' | 'sauvegarde' | 'bouclier-anti-fleches' | 'ethere' | 'empoignade' | 'sans-degats' | 'destin';
 
 /** Le RNG du tirage de la Localisation relancée, et la Localisation figée d'une re-dérivation du même jet.
  *  LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544. */
@@ -702,6 +702,9 @@ export interface AttackResult {
    *  de touche APPLIQUE l'issue au lieu d'en redemander un, et un coup qui repasse par le registre après
    *  une autre fenêtre (Déviation) ne rejoue pas la sauvegarde. */
   sauvegarde?: { sauve: boolean };
+  /** Le Destin dépensé ou gardé par la cible avant les Dégâts de CE coup, DÉCIDÉ à sa fenêtre (`pendingFateSave`), jamais
+   *  par le moteur : jumeau de `sauvegarde`, le registre de touche applique l'issue à la ré-entrée. CRB 025 l.25 ; #6166 */
+  destin?: { nie: boolean };
   /** +1 Avantage gagné par l'attaquant (true) ou le défenseur (false), null = aucun. */
   advantageTo: Exclude<VainqueurOppose, 'egalite'> | null;
   defenderDefeated: boolean;
@@ -1888,10 +1891,10 @@ export function toucheAvecPrise(res: Pick<AttackResult, 'hit' | 'sansPrise'>): b
   return res.hit && !res.sansPrise;
 }
 
-/** Le coup touche et n'est pas IGNORÉ (sauvegarde, projectile détruit) : il porte ses effets de touche,
- *  même sans prise. LDB 85 l.98, l.278 ; LDB 47 l.358 ; LDB 85 l.75, l.417 ; LDB 14 l.159. */
+/** Le coup touche et n'est pas IGNORÉ (sauvegarde, projectile détruit, Destin dépensé) : il porte ses effets de touche,
+ *  même sans prise. LDB 85 l.98, l.278 ; LDB 47 l.358 ; LDB 85 l.75, l.417 ; LDB 14 l.159 ; CRB 025 l.25. */
 export function toucheNonIgnoree(res: Pick<AttackResult, 'hit' | 'sansPrise'>): boolean {
-  return res.hit && res.sansPrise !== 'sauvegarde' && res.sansPrise !== 'bouclier-anti-fleches';
+  return res.hit && res.sansPrise !== 'sauvegarde' && res.sansPrise !== 'bouclier-anti-fleches' && res.sansPrise !== 'destin';
 }
 
 /** La Localisation relancée du coup, verdict de sa naissance (`critLocation`), SEUL lecteur ; celui d'un coup sans
@@ -1944,9 +1947,10 @@ export function compteDuCoup(
   };
 }
 
-/** Le coup tel qu'il s'appliquera, Empoignade déclarée comprise. LDB 14 l.159 ; #1595 c.6230022636. */
+/** Le coup tel qu'il s'appliquera, Empoignade déclarée comprise ; un coup déjà sans prise n'empoigne pas. LDB 14 l.159 ;
+ *  LDB 85 l.98 ; #1595 c.6230022636 ; #6166. */
 export function coupAApplique(res: AttackResult, grapple: boolean | undefined, cible: Pick<Combatant, 'bodyShape' | 'inert'>): AttackResult {
-  return grapple && res.hit && peutEtreEmpoigne(cible) ? { ...res, woundsLost: 0, autoKill: false, sansPrise: 'empoignade' } : res;
+  return grapple && toucheAvecPrise(res) && peutEtreEmpoigne(cible) ? { ...res, woundsLost: 0, autoKill: false, sansPrise: 'empoignade' } : res;
 }
 
 /** L'entrée de journal du coup `res` sur ses chiffres : seule construction de l'entrée d'un coup, au jet comme à

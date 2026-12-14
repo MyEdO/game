@@ -14,6 +14,7 @@ import { getTestPolicy } from './testPolicy';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { RANGEES_DE_REGLE } from './ruleRefs';
+import { depense, reserve } from '../data/catalogueAvec.testkit';
 
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
 const CAT = catalogueDeTest({
@@ -49,11 +50,15 @@ const cible = (E = 30): Combatant =>
 const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] };
 
 describe('fateSaveOptions — options offertes du sacrifice de Destin (LDB 17 l.29-32)', () => {
+  const MORTS = ['hit', 'slow', 'immediate'] as const;
+  const DESTIN = catalogueDeTest({
+    'characteristics.json': [reserve('destin', [depense('survivre', '4e', { moments: [...MORTS] }), depense('eviter', '4e', { moments: ['hit'] })])],
+  });
   it('sur le coup qui porte : « Meurs un autre jour » puis « Comment ça a pu rater ? », ordre du livre', () => {
-    expect(fateSaveOptions('hit')).toEqual(['survivre', 'eviter']);
+    expect(fateSaveOptions('hit', DESTIN)).toEqual(['survivre', 'eviter']);
   });
   it('sur une mort lente : « Meurs un autre jour » seul (lecture de LDB 17 l.32)', () => {
-    expect(fateSaveOptions('slow')).toEqual(['survivre']);
+    expect(fateSaveOptions('slow', DESTIN)).toEqual(['survivre']);
   });
 });
 

@@ -1,7 +1,9 @@
 import { fortuneMax, varierLaReserve } from './talentEffects';
 import { hasActiveFlag } from './activeFlags';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { momentDuDestinSchema } from '../data/schemas/grammaire/mecanique';
+import type { z } from 'zod';
 import type { CauseDuDeces, Combatant, EffectSource } from './types';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import { campOf } from './relations';
@@ -22,16 +24,26 @@ export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcess
   return { heros, fait: h.fate != null ? varierLaReserve(heros, 'fortune', fortuneMax(h, cat) - (h.fortune ?? 0)) : null };
 }
 
-/** Sauvetage par le Destin (LDB 17 l.29) : sur le coup qui porte (`hit`) ou sur une mort lente (`slow`). */
-export type FateSaveSource = 'hit' | 'slow' | 'immediate';
+/** Moment du Sauvetage par le Destin (`momentDuDestinSchema`). LDB 17 l.29 ; CRB 025 l.25-27 */
+export type FateSaveSource = z.output<typeof momentDuDestinSchema>;
 
-/** Option du sacrifice : `survivre` LDB 17 l.31, `eviter` LDB 17 l.32. */
-export type FateSaveOption = 'survivre' | 'eviter';
+/** Options du sacrifice, dont le geste est codé : `survivre` LDB 17 l.31, `eviter` LDB 17 l.32. */
+const OPTIONS_DU_DESTIN = ['survivre', 'eviter'] as const;
+export type FateSaveOption = (typeof OPTIONS_DU_DESTIN)[number];
 
-/** Options OFFERTES selon la source, dans l'ordre du livre : LDB 17 l.31-32. Source unique de la
- *  fenêtre, de son enjeu, du choix `destin.issue` et de l'auto-combat. */
-export function fateSaveOptions(source: FateSaveSource): readonly FateSaveOption[] {
-  return source === 'hit' ? ['survivre', 'eviter'] : ['survivre'];
+/** L'option de la donnée qui déclare un moment est l'une de celles dont le geste est codé : sinon la donnée est fausse. */
+function optionDuDestin(id: string): FateSaveOption {
+  const option = OPTIONS_DU_DESTIN.find((o) => o === id);
+  if (!option) throw new Error(`characteristics « destin » : l'option « ${id} » déclare un moment sans geste de Destin`);
+  return option;
+}
+
+/** Options que l'édition de la partie OFFRE à `source` (`characteristics.options` du Destin, leurs `moments`), dans
+ *  l'ordre de la donnée. Source unique de la fenêtre, de son enjeu, du choix `destin.issue` et de l'auto-combat.
+ *  LDB 17 l.31-32 ; CRB 025 l.25-26 */
+export function fateSaveOptions(source: FateSaveSource, cat: Catalogue): readonly FateSaveOption[] {
+  return (entreeDe('characteristics', 'destin', cat)?.options ?? [])
+    .flatMap((o) => (o.moments?.includes(source) ? [optionDuDestin(o.id)] : []));
 }
 
 /** L'entité que la cause d'une mort désigne : la maladie, ou la source de l'effet. */

@@ -411,9 +411,9 @@ const ISSUES_DU_DESTIN = ['eviter', 'survivre', 'accepter'] as const;
 /** Les valeurs ouvertes de chaque choix, table TOTALE sur `ChoixDesFenetres`. */
 export const OUVERTS_DU_CHOIX = {
   destin: {
-    issue: reglage('destin', 'issue', (s) => {
+    issue: reglage('destin', 'issue', (s, _pid, cat) => {
       const p = s.pendingFateSave;
-      const offertes = p ? fateSaveOptions(p.source) : [];
+      const offertes = p ? fateSaveOptions(p.source, cat) : [];
       return p ? ISSUES_DU_DESTIN.filter((v) => v === 'accepter' || offertes.includes(v)).map((v) => ouverte(v, t(`valeur.issue.${v}`))) : [];
     }),
   },
