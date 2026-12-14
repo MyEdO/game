@@ -409,7 +409,7 @@ export interface SeaRecapChrome {
 /** Ce qui a fait la Progression d'un jour de mer : `derive` en milles, `vent` le sens de la dérive le long du trajet.
  *  MDG 13 l.288-298, l.473 ; MDG 14 l.55, l.61-65 */
 type CauseDuJourEnMer =
-  | { cause: 'test' | 'plancher' | 'avaries' | 'echoue' }
+  | { cause: 'test' | 'manqueDeBras' | 'avaries' | 'echoue' }
   | { cause: 'encalmine'; ancre: true } | { cause: 'encalmine'; derive: number }
   | { cause: 'affale'; ancre: true } | { cause: 'affale'; derive: number; vent: 1 | 0 | -1 };
 
@@ -1361,7 +1361,7 @@ function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = t
   else {
     // Aucun membre apte (LDB 16, État Inconscient) au rôle du Test (`shipCrew`, rôles épinglés compris) :
     // Progression au plancher de Manque de bras (MDG 14 l.55).
-    applySeaProgress(get, set, capToSuccesMinime(UNDERCREW_DR), 'plancher');
+    applySeaProgress(get, set, capToSuccesMinime(UNDERCREW_DR), 'manqueDeBras');
     steps.push(...buildPostProgressionSteps(get));
   }
   return steps;
@@ -1823,7 +1823,7 @@ function noteManieurs(get: Get, set: Set, step: CascadeStep): void {
 }
 
 /** Applique les MILLES du jour depuis le total du Test de Progression (±10 %/DR, ch.15 l.78), et sa cause. */
-function applySeaProgress(get: Get, set: Set, progressionDR: number, cause: 'test' | 'plancher' = 'test'): void {
+function applySeaProgress(get: Get, set: Set, progressionDR: number, cause: 'test' | 'manqueDeBras' = 'test'): void {
   const plan = get().travelPlan!;
   const eff = effectiveSeaM(get);
   if (eff.m == null || plan.sea!.sailsDown) { patchSea(get, set, { milesToday: 0 }); return; }

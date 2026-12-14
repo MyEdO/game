@@ -3787,7 +3787,7 @@ export const fr = {
   'sv.detailCrew': 'Tout l’équipage contribue ; le rôle essentiel compte double.',
   'sv.detailNav': 'Un seul barreur soutenu par le groupe.',
   'recap.mer.cause.test': 'Progression au Test du jour.',
-  'recap.mer.cause.plancher': "Progression au plancher de Manque de bras : aucun membre d'équipage apte.",
+  'recap.mer.cause.manqueDeBras': "Progression au plancher de Manque de bras : aucun membre d'équipage apte.",
   'recap.mer.cause.avaries': 'Les avaries du gréement empêchent le navire de se déplacer.',
   'recap.mer.cause.echoue': "Le navire reste échoué : aucune progression tant qu'il n'est pas dégagé.",
   'recap.mer.cause.encalmine.ancre': "Encalminé, l'ancre est jetée.",

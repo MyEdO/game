@@ -4824,7 +4824,7 @@ describe('aucun PJ apte : la journée se joue au plancher de Manque de bras (MDG
     runSeaDay(get, set);
     desabonner();
 
-    expect(causes, 'la Progression du jour se fait au plancher').toEqual([{ cause: 'plancher' }]);
+    expect(causes, 'la Progression du jour se fait au plancher').toEqual([{ cause: 'manqueDeBras' }]);
     const etapes: CascadeStep[] = get().pendingCascade?.participants ?? [];
     expect(etapes.some((e) => e.kind === 'equipage-progression'), 'une étape de Progression a été posée sans PJ apte').toBe(false);
 
