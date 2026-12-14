@@ -1948,6 +1948,17 @@
     "hint": "Au recalcul hebdomadaire du Moral, le facteur « La maladie fait rage au sein de l'équipage » (–2d10) compte quand au moins un Personnage vivant porte une maladie contagieuse déclarée (toux et éternuements), incubation exclue. Désactiver : ce facteur ne compte jamais de lui-même."
   },
   {
+    "id": "mer-moral-deplaisir-de-manann-au-tribut",
+    "type": "reglesOptionnelles",
+    "label": "Le tribut à Stromfels suscite le déplaisir de Manann",
+    "ref": "MDG 14 l.143, l.170",
+    "maison": "MDG 14 l.170 donne le facteur « Les circonstances à bord vont très certainement susciter le déplaisir de Manann | –2d10 » sans dire quelles circonstances le suscitent ; l.143 (« Le Moral doit être recalculé une fois par semaine ») le place au recalcul hebdomadaire : défaut maison = livrer un marin au tribut de Stromfels en est une, comptée au seul recalcul qui suit.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "hint": "Livrer un marin au tribut de Stromfels fait compter le facteur « Les circonstances à bord vont très certainement susciter le déplaisir de Manann » (–2d10) une fois, au recalcul hebdomadaire du Moral qui suit ; deux tributs dans la même semaine ne le comptent qu'une fois. Désactiver : le tribut ne suscite aucun facteur."
+  },
+  {
     "id": "exposition-tests-nuit-difficile",
     "type": "reglesOptionnelles",
     "label": "Exposition : Tests par nuit (difficile)",

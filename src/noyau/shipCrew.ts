@@ -4,8 +4,7 @@
  * `CrewAssignment[]` que `resolveBattery`/la manœuvre attendent. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
-import { avecSigne } from '../lib/avecSigne';
-import { entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeRefus, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -30,8 +29,10 @@ import {
   type CrewAssignment,
   type UndercrewPenalty,
 } from '../engine/crewMorale';
-import { fromBrass, formatMoney } from '../engine/money';
-import { bourseCouvre, payerLesGages } from './bourseFlow';
+import { fromBrass } from '../engine/money';
+import { bourseCouvre, payerLesGages, porteursDeLaCotisation, refusDesPorteurs } from './bourseFlow';
+import { navireVise } from './navireOps';
+import { tonDuFait } from './recapLine';
 import { cadenceAuto } from '../engine/cadence';
 import { deMonde, type RNG } from '../engine/dice';
 import { REGISTRES_DU_BORD, type BattleState, type CampaignVessel, type Jeu, type RegistreDuBord } from './etat';
@@ -72,7 +73,7 @@ import { ligneDeContraction } from './contraction';
 import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStepMeta } from './pendings';
 import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import type { Applique } from '../engine/faits';
+import { entreeDeFait, faitDEquipage, faitDeGages, faitDeJauge, type Applique, type RaisonDEquipage } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
@@ -503,22 +504,17 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
   return lines;
 }
 
-/**
- * Applique un DELTA de Moral au NAVIRE DE CAMPAGNE (MDG 14 — Rude épreuve l.110 : le Moral évolue en jeu,
- * pas seulement au recalc hebdomadaire) : PERSISTE sur `CampaignVessel.morale.score` quand la coque EST le
- * navire de campagne (sinon no-op : une coque adverse/transitoire ne suit pas de Moral). Renvoie les lignes
- * de journal (delta + changement de bande éventuel — « Des canailles que je ne parviens pas à mater »).
- */
-export function applyShipMoraleDelta(get: Get, set: SetFn, ship: Combatant, delta: number): EntreeDuJournal[] {
+/** Le Moral du navire de campagne `ship` varie de `delta` : son fait `jauge`, et la bande atteinte quand elle change,
+ *  sous la `source` qui le fait varier ; rien pour une autre coque. MDG 14 l.110, l.187-202 */
+export function applyShipMoraleDelta(get: Get, set: SetFn, ship: Combatant, delta: number, source?: SourceDuFait): EntreeDuJournal[] {
   const { vessel, catalogue } = get();
   if (!delta || !vessel || !estLeNavireDeCampagne(ship, vessel)) return [];
   const before = vessel.morale.score;
   const after = before + delta;
   set({ vessel: { ...vessel, morale: { ...vessel.morale, score: after } } });
-  const lines = [ligneDeTexte(t('crew.moraleDelta', { delta: avecSigne(delta), before, after }))];
-  const bandAfter = moraleBand(after, catalogue);
-  if (bandAfter.id !== moraleBand(before, catalogue).id) lines.push(ligneDeTexte(t('crew.moraleBand', { titre: bandAfter.label })));
-  return lines;
+  const bande = moraleBand(after, catalogue);
+  const detail = bande.id !== moraleBand(before, catalogue).id ? { bande: { id: bande.id, nom: bande.label } } : {};
+  return [entreeDeFait(ship, faitDeJauge(ship, 'moral', delta, after, detail), source)];
 }
 
 /** CONSEIL DE BORD hebdomadaire (#229) : phase `choix` de la paie (aucune mutation), puis `bilan` où le
@@ -543,10 +539,11 @@ export interface PendingCouncil extends PendingBase {
 
 /** Résultat PUR d'une semaine d'entretien du navire (paie + recalcul du Moral). */
 export interface VesselWeekOutcome {
-  /** Navire mis à jour (Moral recalculé, `lastMoraleWeek` avancé, `wagesOwed` cumulé). */
+  /** Navire mis à jour (Moral recalculé, `lastMoraleWeek` avancé, `wagesOwed` cumulé, `ponctuels` joués). */
   vessel: CampaignVessel;
-  /** Ligne de journal de la PAIE (ou null : aucun équipage salarié). */
-  paidLine: string | null;
+  /** La PAIE de la semaine : le montant versé (0 au choix gratuit), ou le refus des bourses ; `null` sans équipage
+   *  salarié. */
+  paie: { valeur: number } | { refus: RaisonDuRefus } | null;
   /** Solde EFFECTIVEMENT versée cette semaine (sous de cuivre). */
   costBrass: number;
   /** Jets de Moral par facteur (surface le recalcul en procès-verbal). */
@@ -554,7 +551,7 @@ export interface VesselWeekOutcome {
   delta: number;
   before: number;
   after: number;
-  /** Journal complet (paie + Moral recalculé + un jet par facteur). */
+  /** Le recalcul du Moral : un fait `jauge` par facteur, la bande atteinte sur le dernier quand elle change. */
   lines: EntreeDuJournal[];
 }
 type MoraleRoll = { id: string; label: string; rolled: number };
@@ -562,55 +559,62 @@ type MoraleRoll = { id: string; label: string; rolled: number };
 /**
  * Cœur PUR de l'entretien HEBDOMADAIRE du navire de campagne (MDG 14) : PAIE de l'équipage salarié selon
  * la DÉCISION `decision` (id d'un facteur de paie de `PAY_CHOICES`, ou null = pas d'équipage salarié) PUIS
- * recalcul du Moral. Ne lit ni ne mute le store — prend le navire + les porteurs dont les bourses paient (leur
- * solvabilité : `bourseCouvre`), renvoie le navire recalculé + le coût à débiter (`costBrass`) + le procès-verbal ; le DÉBIT
- * de groupe (gages, sans bénéficiaire unique) est appliqué par l'appelant via `payerLesGages`. La solde =
- * `payChoiceCostBrass(barème, decision)` (le barème `wageMul` de chaque choix, en donnée) ; un choix
- * GRATUIT (`wageMul: 0`, ou un groupe insolvable qui s'y replie) cumule la solde due dans `wagesOwed`. Le facteur de
- * paie et, sous `maladie` (`maladieFaitRage`, calculé par l'appelant), les facteurs `maladieFaitRage` de la donnée ne
- * sont injectés que pour le recalcul de CETTE semaine, jamais persistés dans `morale.factors` (édités par l'auteur).
- * MDG 14 l.172, l.208 ; #216/#229/#4058. RNG injecté.
+ * recalcul du Moral, dont les faits visent `coque`. Ne lit ni ne mute le store — prend le navire + les porteurs dont les
+ * bourses paient (leur verdict : `refusDesPorteurs`), renvoie le navire recalculé + le coût à débiter (`costBrass`) + la
+ * paie + le procès-verbal ; le DÉBIT de groupe (gages, sans bénéficiaire unique) est appliqué par l'appelant via
+ * `payerLesGages`. La solde = `payChoiceCostBrass(barème, decision)` (le barème `wageMul` de chaque choix, en donnée) ;
+ * un choix GRATUIT (`wageMul: 0`, ou un groupe insolvable qui s'y replie) cumule la solde due dans `wagesOwed`. Le facteur
+ * de paie, sous `maladie` (`maladieFaitRage`, calculé par l'appelant) les facteurs `maladieFaitRage` de la donnée, et les
+ * facteurs `ponctuels` du navire ne sont injectés que pour le recalcul de CETTE semaine, jamais persistés dans
+ * `morale.factors` (édités par l'auteur) ; les `ponctuels` joués se vident. MDG 14 l.143, l.172, l.208 ; #216/#229/#4058.
+ * RNG injecté.
  */
-export function resolveVesselWeek(vessel: CampaignVessel, porteurs: readonly Combatant[], decision: string | null, week: number, maladie: boolean, rng: RNG, cat: Catalogue = catalogueDuProcessus()): VesselWeekOutcome {
+export function resolveVesselWeek(vessel: CampaignVessel, coque: Pick<Combatant, 'id' | 'kind' | 'label'>, porteurs: readonly Combatant[], decision: string | null, week: number, maladie: boolean, rng: RNG, cat: Catalogue = catalogueDuProcessus()): VesselWeekOutcome {
   const wageBrass = weeklyCrewWageBrass(vessel.crew, cat);
-  const lines: EntreeDuJournal[] = [];
   let paidFactor: string | null = null;
-  let paidLine: string | null = null;
+  let paie: VesselWeekOutcome['paie'] = null;
   let costBrass = 0;
   let wagesOwed = vessel.wagesOwed ?? 0;
   if (wageBrass > 0 && decision && isPayChoice(decision, cat)) {
     if (isFreePayChoice(decision, cat)) {
       paidFactor = decision;
       wagesOwed += wageBrass;
-      paidLine = t('crew.unpaid', { money: formatMoney(fromBrass(wageBrass)) });
+      paie = { valeur: 0 };
     } else {
       costBrass = payChoiceCostBrass(wageBrass, decision, cat);
-      const cost = fromBrass(costBrass);
-      if (bourseCouvre(porteurs, cost)) {
+      const refus = refusDesPorteurs(porteurs, fromBrass(costBrass));
+      if (!refus) {
         paidFactor = decision;
-        paidLine = t('crew.paid', { money: formatMoney(cost) });
+        paie = { valeur: costBrass };
       } else {
         // Bourse insuffisante → repli sur le choix GRATUIT du registre + dette (défaut de la cadence
         // auto ; en Conseil de bord manuel l'option non payable est désactivée, ce repli ne s'y produit pas).
         paidFactor = freePayChoiceId(cat);
         costBrass = 0;
         wagesOwed += wageBrass;
-        paidLine = t('crew.cannotPay', { money: formatMoney(cost) });
+        paie = { refus };
       }
     }
-    lines.push(ligneDeTexte(paidLine));
   }
-  const injectes = [...(paidFactor ? [paidFactor] : []), ...(maladie ? facteursDeMaladieFaitRage(cat) : [])];
+  const { ponctuels = [], ...morale } = vessel.morale;
+  const injectes = [...(paidFactor ? [paidFactor] : []), ...(maladie ? facteursDeMaladieFaitRage(cat) : []), ...ponctuels];
   const factorsThisWeek = [...vessel.morale.factors, ...injectes.filter((f) => !vessel.morale.factors.includes(f))];
   const before = vessel.morale.score;
   const r = recalcMorale(before, factorsThisWeek, rng, cat);
   const newVessel: CampaignVessel = {
     ...vessel,
-    morale: { ...vessel.morale, score: r.score, lastMoraleWeek: week },
+    morale: { ...morale, score: r.score, lastMoraleWeek: week },
     ...(wagesOwed ? { wagesOwed } : {}),
   };
-  lines.push(ligneDeTexte(t('crew.moraleRecalc', { score: r.score, band: moraleBand(r.score, cat).label })), ...r.lines.map((l) => ligneDeTexte(l)));
-  return { vessel: newVessel, paidLine, costBrass, factorRolls: r.rolls, delta: r.delta, before, after: r.score, lines };
+  const bande = moraleBand(r.score, cat);
+  const bandeAtteinte = bande.id !== moraleBand(before, cat).id ? { bande: { id: bande.id, nom: bande.label } } : {};
+  let total = before;
+  const lines = r.rolls.map((roll, i) => {
+    total += roll.rolled;
+    const detail = { facteur: { id: roll.id, nom: roll.label }, ...(i === r.rolls.length - 1 ? bandeAtteinte : {}) };
+    return entreeDeFait(coque, faitDeJauge(coque, 'moral', roll.rolled, total, detail));
+  });
+  return { vessel: newVessel, paie, costBrass, factorRolls: r.rolls, delta: r.delta, before, after: r.score, lines };
 }
 
 /** Décision de paie PAR DÉFAUT de la cadence auto (#216) : paie RÉGULIÈRE dès qu'il y a un équipage
@@ -659,17 +663,19 @@ export function semainesDuConseil(s: Jeu & Partial<CatalogueDeLaPartie>): number
 /** Règle chaque semaine franchie, de `lastMoraleWeek + 1` à `week` (MDG 14 l.143, l.293-302) : une solde et un
  *  recalcul du Moral par semaine, sous la même `decision`. Débite le groupe semaine après semaine (la solvabilité de
  *  chaque semaine lit la bourse restante). Renvoie le procès-verbal cumulé du bloc. */
-function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, week: number, rng: RNG): Pick<VesselWeekOutcome, 'factorRolls' | 'delta' | 'before' | 'after' | 'lines'> {
+function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, week: number, rng: RNG): Pick<VesselWeekOutcome, 'delta' | 'before' | 'after' | 'lines'> {
   const { vessel: navire, party, catalogue } = get();
   let vessel = garanti(navire, week, 'navire de campagne');
+  const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
   const maladie = maladieFaitRage(party, porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER)?.porteur, catalogue);
-  const bloc = { factorRolls: [] as MoraleRoll[], delta: 0, before: vessel.morale.score, after: vessel.morale.score, lines: [] as EntreeDuJournal[] };
+  const bloc = { delta: 0, before: vessel.morale.score, after: vessel.morale.score, lines: [] as EntreeDuJournal[] };
   for (let w = vessel.morale.lastMoraleWeek + 1; w <= week; w++) {
-    const out = resolveVesselWeek(vessel, get().party, decision, w, maladie, rng, catalogue);
+    const out = resolveVesselWeek(vessel, coque, porteursDeLaCotisation(get()), decision, w, maladie, rng, catalogue);
     if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass));
     vessel = out.vessel;
     set({ vessel });
-    bloc.factorRolls.push(...out.factorRolls);
+    const { paie } = out;
+    if (paie) bloc.lines.push(...('refus' in paie ? [entreeDeRefus(paie.refus)] : []), entreeDeFait(coque, faitDeGages(coque, 'refus' in paie ? 0 : paie.valeur)));
     bloc.lines.push(...out.lines);
     bloc.delta += out.delta;
     bloc.after = out.after;
@@ -677,16 +683,11 @@ function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, week: 
   return bloc;
 }
 
-/** Une entrée de procès-verbal (`NightEntry`) par jet de facteur de Moral — non-d100 (dés signés `+2d10`),
- *  donc ligne de PV LECTURE SEULE (le recalcul de Moral n'est pas un Test influençable par la Chance). #229 */
-function factorLedger(rolls: MoraleRoll[]): NightEntry[] {
-  return rolls.map((f, i) => ({
-    id: `council-factor-${i}`,
-    icon: 'scenario/naval',
-    label: f.label,
-    issue: [ligneDeTexte(t('crew.factorMorale', { delta: avecSigne(f.rolled) }))],
-    tone: f.rolled > 0 ? 'reussite' : f.rolled < 0 ? 'echec' : 'neutre',
-  }));
+/** Une entrée de procès-verbal (`NightEntry`) par fait `jauge` d'un facteur de Moral de `entrees` — non-d100 (dés signés
+ *  `+2d10`), donc ligne de PV LECTURE SEULE (le recalcul de Moral n'est pas un Test influençable par la Chance). #229 */
+function factorLedger(entrees: readonly EntreeDuJournal[]): NightEntry[] {
+  return entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'jauge' && e.fait.facteur ? [{ e, fait: e.fait, facteur: e.fait.facteur }] : []))
+    .map(({ e, fait, facteur }, i) => ({ id: `council-factor-${i}`, icon: 'scenario/naval', label: facteur.nom, issue: [e], tone: tonDuFait(fait) }));
 }
 
 /**
@@ -703,7 +704,7 @@ function arreterLaPaie(get: Get, set: SetFn, decision: string): void {
   if (!s.vessel) return;
   const semaines = semainesDuConseil(s);
   const bloc = reglerLesSemaines(get, set, decision, s.vessel.morale.lastMoraleWeek + semaines, battleRng());
-  set({ pendingCouncil: { ...p, phase: 'bilan', decision, semaines, results: factorLedger(bloc.factorRolls), delta: bloc.delta, before: bloc.before, after: bloc.after } });
+  set({ pendingCouncil: { ...p, phase: 'bilan', decision, semaines, results: factorLedger(bloc.lines), delta: bloc.delta, before: bloc.before, after: bloc.after } });
   get().ecrireAuJournal(bloc.lines);
 }
 
@@ -806,20 +807,25 @@ export function inscrireLesRecrues(
   return { vessel: modifierUnRegistre(recrute, { roleId, registre: 'crew' }, admis), admis };
 }
 
-/** MDG 12 l.85 ; MDG 14 l.192-202, l.293-302 ; MDG 15 l.202-218, l.245, l.258 */
+/** L'effectif de l'équipage perd `delta` marins (gagne, négatif), borné à l'effectif nominal, retirés des registres par
+ *  `selection` : la seule couture d'une variation d'effectif, qui la dit en UN fait `equipage` de `raison` sur la coque
+ *  du navire de campagne (`navireVise`), sous la `source` qui le fait varier. MDG 12 l.85 ; MDG 14 l.192-202, l.293-302 ;
+ *  MDG 15 l.202-218, l.245, l.258 */
 export function applyVesselCrewLoss(
   get: Get,
   set: SetFn,
   delta: number,
   selection: ((postes: number) => number) | PosteDuBord | { postes: readonly PosteDuBord[] },
-): { lignes: EntreeDuJournal[]; variation: number } {
+  raison: RaisonDEquipage,
+  source?: SourceDuFait,
+): { applique: Applique; variation: number } {
   const { vessel, catalogue } = get();
-  if (!delta || !vessel) return { lignes: [], variation: 0 };
+  if (!delta || !vessel) return { applique: [], variation: 0 };
   const nominal = effectifNominal(vessel, catalogue);
   const before = vessel.crewLost ?? 0;
   const after = Math.max(0, Math.min(nominal, before + delta));
   const variation = after - before;
-  if (!variation) return { lignes: [], variation };
+  if (!variation) return { applique: [], variation };
 
   let suivant: CampaignVessel = { ...vessel, crewLost: after };
   if (typeof selection === 'function') {
@@ -834,8 +840,11 @@ export function applyVesselCrewLoss(
   }
   if (variation > 0) suivant = bornerLesRegistresDuBord(suivant, catalogue);
   set({ vessel: after < nominal ? suivant : avecLEquipage(suivant, undefined) });
-  const lignes = [ligneDeTexte(t('crew.crewDelta', { delta: avecSigne(-variation), left: nominal - after, nominal }))];
-  return { lignes, variation };
+  const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
+  const role = typeof selection !== 'function' && 'roleId' in selection
+    ? { role: { id: selection.roleId, nom: dataLabel(garanti(entreeDe('crewRoles', selection.roleId, catalogue), selection.roleId, 'rôle d’équipage').label) } } : {};
+  const solde = raison === 'recrue' || raison === 'congedie' ? { solde: weeklyCrewWageBrass(get().vessel?.crew, catalogue) } : {};
+  return { applique: [entreeDeFait(coque, faitDEquipage(coque, raison, -variation, nominal - after, nominal, { ...role, ...solde }), source)], variation };
 }
 
 /** Le membre de l'équipage au `poste` comme combattant : le profil de son rôle (`CrewRoleData.profil`), nommé par son
@@ -846,32 +855,28 @@ export function membreDuBord(poste: PosteDuBord, id: string, cat: Catalogue = ca
 }
 
 /** Un membre de l'équipage au `poste` meurt : l'effectif perd une personne (`applyVesselCrewLoss`), et son registre une
- *  personne à son rôle. Rend le journal. LDB 18 l.34 ; MDG 14 l.293-302 */
-export function perdreUnMembreDuBord(get: Get, set: SetFn, poste: PosteDuBord): EntreeDuJournal[] {
-  return applyVesselCrewLoss(get, set, 1, poste).lignes;
+ *  personne à son rôle. Rend son fait `equipage`. LDB 18 l.34 ; MDG 14 l.293-302 */
+export function perdreUnMembreDuBord(get: Get, set: SetFn, poste: PosteDuBord): Applique {
+  return applyVesselCrewLoss(get, set, 1, poste, 'mort').applique;
 }
 
 /**
- * DÉSERTION à la relâche à terre ACCORDÉE (MDG 14 l.192-202) : « Si l'équipage reçoit la permission de faire
- * relâche à terre, lancez 1d100 pour chaque membre d'équipage. Sur un résultat de [04 / 16] ou moins, ce
- * membre ne revient pas sur le bateau. » Seuil = `moraleBand(score).desertionRoll` (04 bande satisfaite,
- * 16 bande canailles ; ABSENT au-dessus de 75 → aucune désertion). Population = effectif PNJ PRÉSENT du
- * navire de campagne (`nominal − crewLost`, le MÊME agrégat que l'Embrigadement et le Manque de bras — pas
- * d'individus) ; les partants sont retirés par la couture partagée `applyVesselCrewLoss`. Événement SUBI
- * (pas un Test de héros, MDG 14 l.192-202). La FENÊTRE de ce dé existe et vit chez l'appelant : l'étape
- * `merDesertion` ouverte par `seaVoyageFlow` (`openWorldTest`) ; ce corps en est le rejeu POST-POSE, d'où
- * la porte SILENCIEUSE du canal (`deMonde`) — un dé par membre présent. RNG injecté. Renvoie le journal.
+ * DÉSERTION à la relâche à terre ACCORDÉE, seuil = `moraleBand(score).desertionRoll`, sur l'effectif PNJ PRÉSENT
+ * (`shipboardSouls`) ; les partants sont retirés par la couture partagée `applyVesselCrewLoss`. La FENÊTRE de ce dé vit
+ * chez l'appelant : l'étape `merDesertion` ouverte par `seaVoyageFlow` (`openWorldTest`) ; ce corps en est le rejeu
+ * POST-POSE, d'où la porte SILENCIEUSE du canal (`deMonde`), un dé par membre présent. RNG injecté. Rend le fait
+ * `equipage` des partants. MDG 14 l.187-202
  */
-export function resolveShoreLeaveDesertion(get: Get, set: SetFn, rng: RNG): EntreeDuJournal[] {
+export function resolveShoreLeaveDesertion(get: Get, set: SetFn, rng: RNG): Applique {
   const { vessel, catalogue } = get();
   if (!vessel) return [];
   const threshold = moraleBand(vessel.morale.score, catalogue).desertionRoll;
-  if (!threshold) return []; // Moral > 75 : bande sans seuil de désertion (MDG 14 l.187-191)
+  if (!threshold) return []; // MDG 14 l.187-191
   const present = shipboardSouls(get()).crew;
   const postes: PosteDuBord[] = [];
   for (let i = 0; i < present; i++) if (deMonde(rng) <= threshold) postes.push(posteDuMembre({ vessel }, i, catalogue));
   if (!postes.length) return [];
-  return [ligneDeTexte(t('crew.desertion', { n: postes.length })), ...applyVesselCrewLoss(get, set, postes.length, { postes }).lignes];
+  return applyVesselCrewLoss(get, set, postes.length, { postes }, 'desertion').applique;
 }
 
 /** Le choix du Conseil de bord (`CorpsDesChoix`) : la paie de la semaine. #229 */

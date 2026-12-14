@@ -116,10 +116,11 @@ export interface FaitDeTrainDeVie extends FaitSurUneCible {
   valeur: number;
 }
 
-/** Les gages d'un membre engagé à gages : payés par sa compagnie, ou impayés et le membre part. LDB 75 l.5 ; MyEdO/game#5222 */
+/** Les gages d'un membre engagé à gages, ou la solde de l'équipage d'un navire : payés, ou impayés (et le membre part
+ *  s'il est `depart`). LDB 75 l.5 ; MDG 14 l.143 ; MyEdO/game#5222 */
 export interface FaitDeGages extends FaitSurUneCible {
   genre: 'gages';
-  /** Ce que sa compagnie a payé, en sous de cuivre ; 0 quand il part impayé. */
+  /** Ce qui a été payé, en sous de cuivre ; 0 quand rien ne l'est. */
   valeur: number;
   depart?: true;
 }
@@ -181,6 +182,40 @@ export interface FaitDePeche extends FaitSurUneCible {
   valeur: number;
   /** Péché après le fait. */
   total: number;
+}
+
+/** Un score du navire qui varie : le Moral de l'équipage, l'Humeur de Manann, le niveau de Salissures. MDG 14 l.141-143 ;
+ *  MDG 15 l.83-125 ; MDG 13 l.148 */
+export interface FaitDeJauge extends FaitSurUneCible {
+  genre: 'jauge';
+  jauge: 'moral' | 'manann' | 'salissures';
+  /** Variation signée réelle ; jamais 0 (la borne se dit par `entreeSansObjet`). */
+  valeur: number;
+  /** La jauge après le fait. */
+  total: number;
+  /** Le facteur qui a joué (`crewMoraleFactors`, `seaManannFactors`). */
+  facteur?: Designe;
+  /** La bande de Moral atteinte, quand le fait en change. */
+  bande?: Designe;
+}
+
+/** Pourquoi l'effectif de l'équipage, ou un de ses registres, varie. */
+export type RaisonDEquipage = 'perte' | 'mort' | 'desertion' | 'tribut' | 'recrue' | 'recueilli' | 'engage' | 'congedie' | 'ajustement';
+
+/** L'effectif de l'équipage d'un navire, ou un de ses registres, qui varie. MDG 12 l.85 ; MDG 14 l.293-302 */
+export interface FaitDEquipage extends FaitSurUneCible {
+  genre: 'equipage';
+  raison: RaisonDEquipage;
+  /** Marins entrés (+) ou sortis (−) ; pour `engage`, les recueillis passés à la paie normale. */
+  valeur: number;
+  /** Effectif présent après le fait. */
+  effectif: number;
+  /** Effectif nominal du navire. */
+  nominal: number;
+  /** Le rôle, quand le fait en vise un. */
+  role?: Designe;
+  /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre (embauche, congé). */
+  solde?: number;
 }
 
 /** Points d'Expérience reçus ou perdus. */
@@ -383,7 +418,8 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
-  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
+  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
+  | FaitDeJauge | FaitDEquipage;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -422,6 +458,16 @@ export const faitDePx = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number):
 /** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ impayé. */
 export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: true): FaitDeGages =>
   ({ genre: 'gages', cible: cible.id, camp: campOf(cible), valeur, ...(depart ? { depart } : {}) });
+
+/** Le fait de jauge `jauge` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sous le `facteur` qui a joué et
+ *  vers la `bande` atteinte. */
+export const faitDeJauge = (cible: Pick<Combatant, 'id' | 'kind'>, jauge: FaitDeJauge['jauge'], valeur: number, total: number, detail: Pick<FaitDeJauge, 'facteur' | 'bande'> = {}): FaitDeJauge =>
+  ({ genre: 'jauge', cible: cible.id, camp: campOf(cible), jauge, valeur, total, ...detail });
+
+/** Le fait d'équipage de `cible` (la coque) pour la `raison` : `valeur` marins entrés (+) ou sortis (−), l'`effectif`
+ *  présent et `nominal` après le fait, le `role` visé et la `solde` hebdomadaire quand le fait les dit. */
+export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'kind'>, raison: RaisonDEquipage, valeur: number, effectif: number, nominal: number, detail: Pick<FaitDEquipage, 'role' | 'solde'> = {}): FaitDEquipage =>
+  ({ genre: 'equipage', cible: cible.id, camp: campOf(cible), raison, valeur, effectif, nominal, ...detail });
 
 /** Le fait de logement de `cible` pour la prise `prise` : `valeur` sous de cuivre (négative) payés, ou son départ impayé. */
 export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'kind'>, prise: FaitDeLogement['prise'], valeur: number, depart?: true): FaitDeLogement =>

@@ -1469,10 +1469,11 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
     expect(checkBattleOver(get, set)).toBe(true);
     draineCascade(get);
     expect(get().battle!.over).toBe('victoire');
-    const ecart = Math.abs(get().vessel!.manann!.score - avant);
+    const apres = get().vessel!.manann!.score;
+    const ecart = Math.abs(apres - avant);
     expect(ecart).toBeGreaterThanOrEqual(2);
     expect(ecart).toBeLessThanOrEqual(20);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('Humeur');
+    expect(faitsDe(get().journal).filter((f) => f.genre === 'jauge')).toEqual([expect.objectContaining({ jauge: 'manann', valeur: apres - avant, total: apres })]);
   });
 
   it('Triton non vaincu (défaite) : l’Humeur ne bouge pas', () => {

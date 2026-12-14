@@ -1266,6 +1266,8 @@ export type RaisonSansObjet =
   | { motif: 'sansVolontaire' }
   /** Aucune cargaison à piller. */
   | { motif: 'pillageSansCargaison' }
+  /** Le navire est déjà au pire niveau de salissures. MDG 13 l.148 */
+  | { motif: 'salissuresAuPire'; niveau: number }
   /** Aucun événement ne ponctionne les bourses. */
   | { motif: 'bourseIntacte' }
   /** Le sort tombe sur un marin sans fiche. */
