@@ -10,6 +10,7 @@ import {
   cibleDuCodex,
   codexLookupById,
   conditionLabel,
+  damageString,
   dossierDuBien,
   estEquipee,
   favorRequiredActivities,
@@ -20,6 +21,7 @@ import {
   membreParId,
   modeleDe,
   niveauSuivant,
+  noteDesConditionnels,
   offresDeCarac,
   offresDeCompetence,
   offresDeSort,
@@ -27,6 +29,7 @@ import {
   placeDuHeros,
   porteurEnVue,
   possessionsEnVue,
+  rangeSpecLabel,
   refKey,
   refusDeSupprimerSet,
   setADeuxMains,
@@ -303,6 +306,23 @@ const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte): Bouton
       ]),
     };
   });
+
+/** La page des Attaques de `f` : chaque arme en entité, son dessin, la valeur de son Test, ses Dégâts (`degats`, sa
+ *  formule ; `degats/total`, leur total), son Allonge ou sa Portée, la note de ses Dégâts conditionnels, ses Atouts et
+ *  Défauts, chacun en puce, et le bouton qui ouvre le Compendium sur elle. */
+const pageDesAttaques = (f: FicheDuPorteur): Entite => groupe('attaques', t('ecran.statbloc.attaques'), f.armes.map((a, i) => {
+  const { degats, portee, allonge, conditionnels } = a.profil;
+  const note = noteDesConditionnels(conditionnels);
+  return groupe(`arme/${i}`, a.libelle, [
+    iconeDe(a.icone),
+    puce('test', t('ecran.statbloc.test'), String(a.valeur)),
+    ...(degats ? [puce('degats', t('codex.fiche.degats'), damageString(degats.formule)), puce('degats/total', t('codex.fiche.degats'), String(degats.total))] : []),
+    ...(portee !== null ? [puce('portee', t('codex.fiche.portee'), rangeSpecLabel(portee))] : allonge ? [puce('allonge', t('codex.fiche.allonge'), allonge)] : []),
+    ...(note ? [puce('conditionnels', note, null)] : []),
+    ...a.qualites.map((x, j) => terme(puce(`qualite/${j}`, x.libelle, null), x)),
+    ...boutonDuRenvoi(a),
+  ]);
+}));
 
 /** Le dessin d'une Faveur. */
 const ICONE_DE_FAVEUR = iconeDe('fichier/document');
@@ -591,6 +611,7 @@ export function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): ZonesDe
   if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [] };
   const sections = sectionsDeLaFiche(etat, f, ouverte);
   const pages: { [K in keyof typeof SECTIONS_DU_STATBLOC]?: Entite } = {
+    attaques: pageDesAttaques(f),
     possessions: pageDesPossessions(etat, f, sections.possessions.filter((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('possession/')), ouverte),
   };
   return {

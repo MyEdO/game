@@ -638,7 +638,7 @@ export {
   type PossessionDeLaFiche,
   type Renvoyable,
 } from './ficheDuPorteur';
-export { weaponStatParts } from '../engine/weaponStats';
+export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine/weaponStats';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { gesteDeSoins, refusDeSoins } from './medicFlow';
 export { devisDeTrajet } from './travelFlow';

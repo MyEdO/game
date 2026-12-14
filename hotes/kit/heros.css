@@ -85,3 +85,16 @@
 .scene-fixe:has(#figure) .gestes-o .bulle-refus::before{left:auto;right:60px}
 .scene-fixe:has(#figure) .cout{margin-left:auto;font-family:"Chiffres";font-size:11.5px;font-weight:600;color:var(--encre-2)}
 .scene-fixe:has(#figure) .ligne-de-liste.choisie .cout{color:var(--encre)}
+
+/* les Attaques : chaque arme en carte illustrée (`carteIllustree`), la carte de la fiche au clic du combat */
+.scene-fixe:has(#figure) .attaques .arme{display:flex;gap:18px;padding:12px;margin-bottom:12px;border:1px solid rgba(60,40,20,.45);background:rgba(255,245,215,.22);box-shadow:inset 0 0 14px rgba(120,90,40,.25);cursor:pointer}
+.scene-fixe:has(#figure) .attaques .vignette{flex:none;width:112px;height:112px;padding:3px;box-shadow:0 2px 5px rgba(0,0,0,.5),0 0 0 1px #1a1005}
+.scene-fixe:has(#figure) .attaques .vignette>div{height:100%;padding:16px;color:var(--or-moyen);background:radial-gradient(circle at 50% 40%,#4a3020,#1b100a 80%);box-shadow:inset 0 0 0 1px #000}
+.scene-fixe:has(#figure) .attaques .vignette svg{display:block;width:100%;height:100%}
+.scene-fixe:has(#figure) .attaques .mesures{display:flex;align-items:center;gap:11px;margin-top:7px}
+.scene-fixe:has(#figure) .attaques .mesures .rub{margin-right:16px}
+.scene-fixe:has(#figure) .attaques .mesures .m{margin-right:20px}
+.scene-fixe:has(#figure) .attaques .mesures .m>span{display:block;font-size:12px;line-height:14px;color:#5a4530}
+.scene-fixe:has(#figure) .attaques .mesures .m b{font-weight:600;font-size:16px;line-height:21px;color:#2a1d12;white-space:nowrap}
+.scene-fixe:has(#figure) .attaques .atouts{display:flex;gap:8px;margin-top:7px;height:24px}
+.scene-fixe:has(#figure) .attaques .atouts>span{cursor:pointer}

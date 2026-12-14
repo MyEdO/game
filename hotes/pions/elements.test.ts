@@ -205,6 +205,12 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     e.cliquer(geste('main'));
     expect([ficheDuPorteur(o.partie.etat(), id)!.possessions.find((p) => p.uid === tenue)?.etat, ou(tenue)], 'prise en main, sa ligne le dit')
       .toEqual([{ sorte: 'enMain' }, t('ecran.fiche.enMain')]);
+    e.presser('section/attaques');
+    const armes = ficheDuPorteur(o.partie.etat(), id)!.armes;
+    const cartes = [...e.racine.querySelectorAll<HTMLElement>('.attaques .arme')];
+    expect(armes.length, 'une arme tenue').toBeGreaterThan(0);
+    expect(cartes.map((c) => [c.querySelector('.nom-propre')?.textContent, c.querySelector('.disque')?.textContent, JSON.parse(c.dataset.jeu ?? 'null')?.compendium?.id]),
+      'chaque arme en carte : son nom, son Test, son renvoi au Compendium en geste de la carte').toEqual(armes.map((a) => [a.libelle, String(a.valeur), a.renvoi?.id]));
   });
 
   describe('une carrière de fixture', () => {

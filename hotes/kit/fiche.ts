@@ -8,7 +8,7 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Icone, Jauge, Ligne, Puce } from '../../src/hote/elements';
 import { CADRES, PLACES, aLaPlace, auxPlaces, cadreA, ecran, type Rect } from './ecran';
 import { carteDeLEntite, dessinerLesElements, elementsDeLaPlace, gesteDeLaPuce, gesteDuBouton, jetonsDesReserves, type DessinsDeLHote } from './elements';
-import { cartouche } from './figures';
+import { carteIllustree, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
 import { apercuDe, croix, esc, jauge, moinsPlus, onglets, picto, plaque, rond, type Apercu, type Reglage } from './kit';
 import { filet, ligneDeListe, puce as puceDeListe, separateur } from './listes';
@@ -197,6 +197,31 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
     <div class="gestes-o">${o.elements.filter((e) => e !== renvoi).map(gesteDObjet).join('')}</div></div>`;
 }
 
+/** Une arme de la page des Attaques en carte illustrée : son dessin, son nom, son Test, ses Dégâts (`degats`, leur
+ *  total entre parenthèses), son Allonge ou sa Portée, ses Atouts et Défauts en pastilles qui ouvrent le Compendium, la
+ *  note de ses Dégâts conditionnels ; son renvoi au Compendium, le geste de la carte. */
+const armeDu = (a: Entite, d: DessinsDeLHote) => {
+  const els = a.elements;
+  const test = puceDe(els, 'test');
+  const [degats, total] = [puceDe(els, 'degats'), puceDe(els, 'degats/total')];
+  const mesure = (p: Puce, valeur = esc(p.valeur ?? '')) => ({ libelle: esc(p.libelle), valeur });
+  const portee = puceDe(els, 'allonge') ?? puceDe(els, 'portee');
+  const conditionnels = puceDe(els, 'conditionnels');
+  const renvoi = boutonDe(els, 'renvoi');
+  return carteIllustree({
+    vignette: picto(d.icone(iconeDe(a) ?? 'objet/divers'), 100, '', 1.3), nom: esc(a.nom),
+    ...(test ? { test: { libelle: esc(test.libelle), valeur: test.valeur ?? '' } } : {}),
+    mesures: [...(degats ? [mesure(degats, `${esc(degats.valeur ?? '')}${total ? ` (${esc(total.valeur ?? '')})` : ''}`)] : []), ...(portee ? [mesure(portee)] : [])],
+    atouts: els.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('qualite/')).map((q) => `<span ${gesteDeLaPuce(q)}>${etiquette({ texte: esc(q.libelle), variante: 'pastille' })}</span>`),
+    corps: conditionnels ? glose({ texte: esc(conditionnels.libelle) }) : '',
+    attrs: renvoi ? gesteDuBouton(renvoi) : '',
+  });
+};
+
+/** La page des Attaques ouverte : chaque arme en carte illustrée (`armeDu`), qui défilent. */
+const pageDesAttaques = (page: Entite, _objet: Entite | undefined, d: DessinsDeLHote) =>
+  defile(page.elements.flatMap((e) => (e.type === 'entite' ? [armeDu(e, d)] : [])).join(''), { classe: 'attaques', liste: true });
+
 /** La page des possessions ouverte : les panoplies (`panoplies`), le geste qui en crée une en panoplie neuve ; ce qui
  *  est porté (`porte`), en vrac ou rangé (`vrac`), les Faveurs dues (`faveurs`), l'objet ouvert. */
 function pageDesPossessions(page: Entite, objet: Entite | undefined, d: DessinsDeLHote): string {
@@ -211,10 +236,16 @@ function pageDesPossessions(page: Entite, objet: Entite | undefined, d: DessinsD
           ${lignes(entiteDe(page.elements, 'faveurs'), faveurDu)}</div>${objet ? ouvertDu(objet, d) : ''}</div>`;
 }
 
+/** Le rendu de la page d'une section, par la place de la table `FICHE` qui la tient. */
+const PAGES_PAR_PLACE: Partial<Record<keyof typeof FICHE.cadres[3]['places'], (page: Entite, objet: Entite | undefined, d: DessinsDeLHote) => string>> = {
+  'onglet-1': pageDesAttaques,
+  'onglet-5': pageDesPossessions,
+};
+
 /** La fiche du héros (`FICHE`) sur les zones `z` : l'identité (le portrait de son porteur par son id, `d.portrait`, son
  *  nom, ses lignes, ses mesures, ses réserves en jetons), le profil, la figure achevée, les sections, l'onglet de chacune
  *  à sa place et ceux que la table ne place pas après eux, l'ouverte (`o.pressee`, la première sinon) en page quand
- *  elle en a une (`pageDesPossessions`), ses éléments sinon ; la croix ; `o.avis`, le refus que l'hôte dit ; le groupe
+ *  elle en a une, par la place qui la tient (`PAGES_PAR_PLACE`), ses éléments sinon ; la croix ; `o.avis`, le refus que l'hôte dit ; le groupe
  *  au socle. */
 export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { pressee?: string; avis?: string } = {}): string {
   const [identite, profil, , sections] = FICHE.cadres;
@@ -250,7 +281,8 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   };
   const tetes: [string, string][] = [...placees.map(([, e]) => e), ...autres].map((e) => [e.id, esc(e.nom)]);
   const objet = z['fiche.objet']?.[0];
-  const contenu = ouverte?.page ? pageDesPossessions(ouverte.page, objet, d) : defile(dessinerLesElements(ouverte?.elements ?? [], d), { liste: true });
+  const rendu = PAGES_PAR_PLACE[placees.find(([, e]) => e === ouverte)?.[0] as keyof typeof PAGES_PAR_PLACE];
+  const contenu = ouverte?.page && rendu ? rendu(ouverte.page, objet, d) : defile(dessinerLesElements(ouverte?.elements ?? [], d), { liste: true });
   const fermer = z['fiche.gestes']?.find((b) => b.id === 'fermer');
   const cadres = [
     '<div id="mur" class="bois"></div>',

@@ -68,7 +68,7 @@ export function degatsConditionnels(w: PorteurDeDegats, cat: Catalogue = catalog
 }
 
 /** Les Dégâts conditionnels `conditions` en une note, `null` sans condition. */
-const noteDesConditionnels = (conditions: readonly DegatsConditionnels[]): string | null =>
+export const noteDesConditionnels = (conditions: readonly DegatsConditionnels[]): string | null =>
   conditions.length
     ? conditions.map((c) => (c.genre === 'belier' ? t('ws.belier', { dmg: damageString(c.repli) }) : c.genre === 'siege' ? t('ws.siege', { mult: c.mult }) : t('ws.conditionnels'))).join(' · ')
     : null;
