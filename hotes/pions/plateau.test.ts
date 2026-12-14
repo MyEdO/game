@@ -239,6 +239,12 @@ describe('la zone jouable du plateau (#6441)', () => {
     expect(jour.opacites[1]).toBeGreaterThan(jour.opacites[0]);
     expect(new Set([jour.id, nuit.id, ailleurs.id]).size).toBe(3);
   });
+
+  it('laisse passer tout geste vers les cases qu’il voile (#5742)', () => {
+    const d = document.createElement('div');
+    d.innerHTML = plateau(4, 3, { x: 1, y: 1, w: 2, h: 1 }, 0.18).svg;
+    expect(d.querySelector('.ambiance')!.getAttribute('pointer-events')).toBe('none');
+  });
 });
 
 describe('le hors-carte du plateau (#6438)', () => {

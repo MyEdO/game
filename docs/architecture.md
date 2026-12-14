@@ -350,7 +350,7 @@ scripts/mods/               Garde `mods:check` (`verifier.mjs`) : validation str
                             moteur, `tsc` et bancs de chaque mod, sur une copie sous os.tmpdir() ;
                             racine d'un mod (`racines.mjs`) ; banc du mur des mods (`murDeMod.test.mjs`)
 scripts/web/                Construction de la page web d'un projet (`construire-une-page.mjs`, #5582) : façade
-                            du noyau, entrée de la page, feuille recollée, kit commun et page de recette,
+                            du noyau, entrée de la page en document complet, feuille recollée et kit commun,
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
                             page de `PAGES` nomme le script qui la construit, projet, planche du kit, galerie des pions ou planche avant/après, #5971 ;

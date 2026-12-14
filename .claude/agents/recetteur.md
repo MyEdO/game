@@ -18,6 +18,11 @@ Testeur-joueur, dérouler la recette soi-même aux contrôles du jeu.
   exercée est un mensonge d'affordance = friction — jamais « validé, la valeur interne est bonne ».
   Toute erreur console est une trouvaille. Un geste naturel (portrait, pion, bouton) qui a l'air actif et
   ne produit rien est une friction « X devrait faire Y », jamais une erreur d'usage.
+- **Le GOÛT fait foi aussi** (#5742) :
+  chaque écran traversé se regarde à côté de sa maquette validée (`hotes/godot/cibles/validees.json`, rendu par
+  `npm run godot:maquettes`) ou, sans maquette, du roguelite publié. Un écran rendu par le rendu générique (panneaux
+  empilés, boutons à plat, texte brut) quand une maquette validée existe, ou visiblement loin d'elle, est un
+  **BLOQUANT** de catégorie « rendu », capture de l'écran et de la maquette côte à côte. « Jouable » ne vaut pas « digne ».
 - **Onglet PARTAGÉ** : pour inspecter ce que l'utilisateur voit tu ne navigues pas (navigate/reload
   écrase son état) — screenshot + snapshot + console tels quels ; naviguer ou redimensionner seulement
   en recette autonome ou sur accord, en restaurant sa fenêtre en fin de mission.
@@ -27,7 +32,7 @@ Testeur-joueur, dérouler la recette soi-même aux contrôles du jeu.
   Un parcours plus cher est lui-même la trouvaille n°1 : nomme la boucle de grind (action répétée,
   combien de fois, pour quel progrès). Mécanique répétée >3 fois sans information nouvelle :
   « validé N fois, grind au-delà ».
-- Rendu : parcours (réussi / bloqué où) ; frictions par catégorie (découvrabilité, affordance,
+- Rendu : parcours (réussi / bloqué où) ; frictions par catégorie (rendu, découvrabilité, affordance,
   ciblage, timing, scénario manquant, doc fausse) avec preuve, ce qui n'était pas découvrable, quel geste aurait nécessité un accès direct au noyau, ce qui t'aurait suffi pour réussir sans tricher ; éditabilité du
   contenu testé au Codex/éditeur ; erreurs console ; **méta-rapport** — budget d'appels par phase,
   top 3 des gouffres avec leur cause et l'outil ou la doc qui l'aurait évité.

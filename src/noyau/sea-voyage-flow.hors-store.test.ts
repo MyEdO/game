@@ -76,7 +76,7 @@ import {
 } from './cascade.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { crewRoleValue } from '../engine/crewMorale';
-import { savoirOceansBonus } from '../engine/seaNavigation';
+import { savoirOceansBonus, seaMilesPerDay } from '../engine/seaNavigation';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import { buildBand, displayStep, stepPrecision, testeurDOffice } from './rollSeam';
 import { rollLine } from './ligneDeJet';
@@ -1488,7 +1488,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
   });
 });
 
-describe('progression — message « Encalminé »/« Voiles affalées » piloté par la STRUCTURE (sailsDown / m===null), pas par le libellé FR du vent', () => {
+describe('progression — cause « encalminé »/« affalé » pilotée par la STRUCTURE (sailsDown / m===null), pas par le libellé FR du vent', () => {
   beforeEach(freshState);
 
   // Mer calme (calme-plat → cellule `encalmine` sur TOUS les aspects, ch.13 l.276) → eff.m === null,
@@ -1499,31 +1499,27 @@ describe('progression — message « Encalminé »/« Voiles affalées » pilot�
     set({ travelPlan: { ...plan, sea } });
   }
 
-  it('mer calme (eff.m === null), voiles NON affalées → message « Encalminé »', () => {
+  it('mer calme (eff.m === null), voiles NON affalées → cause « encalminé »', () => {
     planAtProgression(false);
     runSeaDay(get, set);
-    const journal = get().journal;
-    expect(journal.some((l) => texteDe(l).includes('Encalminé'))).toBe(true);
-    expect(journal.some((l) => texteDe(l).includes('affalées'))).toBe(false);
+    expect(get().travelPlan!.sea!.causeDuJour).toMatchObject({ cause: 'encalmine' });
   });
 
-  it('voiles affalées (sailsDown), MÊME mer calme → message « Voiles affalées » (la structure prime sur le libellé du vent)', () => {
+  it('voiles affalées (sailsDown), MÊME mer calme → cause « affalé » (la structure prime sur le libellé du vent)', () => {
     planAtProgression(true);
     runSeaDay(get, set);
-    const journal = get().journal;
-    expect(journal.some((l) => texteDe(l).includes('affalées'))).toBe(true);
-    expect(journal.some((l) => texteDe(l).includes('Encalminé'))).toBe(false);
+    expect(get().travelPlan!.sea!.causeDuJour).toMatchObject({ cause: 'affale' });
   });
 });
 
 describe('voiles affalées sans ancre : la dérive est créditée le long du trajet (MDG 13 l.294, l.262-270)', () => {
-  function derive(windFrom: 'ouest' | 'est' | 'nord', upgrades?: { id: string }[]): { miles: number; ligne: string | undefined } {
+  function derive(windFrom: 'ouest' | 'est' | 'nord', upgrades?: { id: string }[]): { miles: number; cause: SeaVoyageState['causeDuJour'] } {
     freshState();
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
     const vehicle = upgrades ? { ...plan.vehicle!, upgrades } : plan.vehicle!;
     set({ travelPlan: { ...plan, vehicle, kmDone: 100, sea: { ...plan.sea!, windFrom, sailsDown: true } } });
     runSeaDay(get, set);
-    return { miles: get().travelPlan!.sea!.milesToday, ligne: get().journal.map((e) => texteDe(e)).find((l) => l.includes('affalées')) };
+    return { miles: get().travelPlan!.sea!.milesToday, cause: get().travelPlan!.sea!.causeDuJour };
   }
 
   it('cap est : vent d’ouest → vers l’avant, vent d’est → vers l’arrière, vent du nord → nul ; même dérive', () => {
@@ -1534,13 +1530,43 @@ describe('voiles affalées sans ancre : la dérive est créditée le long du tra
     expect(arriere.miles).toBeGreaterThan(0);
     expect(face.miles).toBe(-arriere.miles);
     expect(lateral.miles).toBe(0);
-    expect(arriere.ligne).toContain(`${arriere.miles} milles gagnés`);
-    expect(face.ligne).toContain(`${arriere.miles} milles perdus`);
-    expect(lateral.ligne).toContain('aucun mille');
+    expect([arriere.cause, face.cause, lateral.cause]).toEqual([
+      { cause: 'affale', derive: arriere.miles, vent: 1 }, { cause: 'affale', derive: arriere.miles, vent: -1 }, { cause: 'affale', derive: arriere.miles, vent: 0 },
+    ]);
   });
 
   it('ancre jetée : aucune dérive', () => {
-    expect(derive('ouest', [{ id: 'ancre' }]).miles).toBe(0);
+    expect(derive('ouest', [{ id: 'ancre' }])).toEqual({ miles: 0, cause: { cause: 'affale', ancre: true } });
+  });
+});
+
+// MDG 13 l.294, l.298 ; sea-weather.json `encalmine.maison` (#6869)
+describe('le jour de mer clos porte la cause de sa Progression dans son chrome, la distance dans kmFrom/kmTo', () => {
+  beforeEach(freshState);
+
+  /** Le jour dont l'état naval passe par `poser`, joué jusqu'à la halte du soir ; rend son relevé. */
+  function jourClos(poser: (sea: SeaVoyageState) => Partial<SeaVoyageState>) {
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
+    set({ travelPlan: { ...plan, kmDone: 100, sea: { ...plan.sea!, ...poser(plan.sea!) } } });
+    runSeaDay(get, set);
+    for (let i = 0; i < 80 && get().pendingCascade && !get().pendingRest; i++) stepCascade();
+    expect(get().pendingRest, 'prémisse : le jour se clôt sur la halte').toBeTruthy();
+    return get().travelPlan!.log![0];
+  }
+
+  it('encalminé sans ancre : la cause porte la dérive au courant de la donnée, et le jour ne gagne aucun mille (C8-a)', () => {
+    const origine = get().catalogue;
+    const meteo = origine['sea-weather.json'];
+    banc.recomposer(catalogueDeTest({ ...livreDe(origine), 'sea-weather.json': { ...meteo, encalmine: { ...meteo.encalmine, currentM: 3 } } }));
+    const jour = jourClos((sea) => ({ weather: { ...sea.weather, vent: 'calme-plat' } }));
+    expect(jour.sea!.progression).toEqual({ cause: 'encalmine', derive: Math.round(seaMilesPerDay(3, true, 0, get().catalogue)) });
+    expect(jour.kmTo).toBe(jour.kmFrom);
+  });
+
+  it('affalé sous un vent de face : la cause porte la dérive et le vent, et le jour recule d’autant (C8-b)', () => {
+    const jour = jourClos(() => ({ windFrom: 'est', sailsDown: true }));
+    expect(jour.sea!.progression).toEqual({ cause: 'affale', derive: jour.kmFrom - jour.kmTo, vent: -1 });
+    expect(jour.kmTo).toBeLessThan(jour.kmFrom);
   });
 });
 
@@ -3942,7 +3968,7 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     etatDuPeril('echoue', 'rocher');
     runSeaDay(get, set);
     expect(get().travelPlan!.sea!.milesToday).toBe(0);
-    expect(get().journal.some((l) => texteDe(l).includes('ÉCHOUÉ'))).toBe(true);
+    expect(get().travelPlan!.sea!.causeDuJour).toEqual({ cause: 'echoue' });
   });
 
   it('ÉCHOUÉ, cargaison de 18 Enc : le Test de Force de dégagement reste Intermédiaire et porte −18 sur la cible (MDG 13 l.473)', () => {
@@ -4785,7 +4811,7 @@ describe('#1341 (site maritime) — `engineerOf` demande la spec Métier par ID,
 describe('aucun PJ apte : la journée se joue au plancher de Manque de bras (MDG 14 l.55)', () => {
   beforeEach(freshState);
 
-  it('la Progression est journalisée au plancher, sans Test d’équipage posé, puis la défaite est CONSTATÉE', () => {
+  it('la Progression se fait au plancher, sans Test d’équipage posé, puis la défaite est CONSTATÉE', () => {
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
     set({
       travelPlan: plan,
@@ -4793,10 +4819,12 @@ describe('aucun PJ apte : la journée se joue au plancher de Manque de bras (MDG
       journal: [],
       partyWiped: false,
     });
+    const causes: unknown[] = [];
+    const desabonner = banc.subscribe((etat) => { const cause = etat.travelPlan?.sea?.causeDuJour; if (cause && !causes.includes(cause)) causes.push(cause); });
     runSeaDay(get, set);
+    desabonner();
 
-    const journal = get().journal.map((e) => texteDe(e)).join(' | ');
-    expect(journal, 'la Progression du jour n’est pas journalisée au plancher').toMatch(/Progression du jour, au plancher de Manque de bras/);
+    expect(causes, 'la Progression du jour se fait au plancher').toEqual([{ cause: 'manqueDeBras' }]);
     const etapes: CascadeStep[] = get().pendingCascade?.participants ?? [];
     expect(etapes.some((e) => e.kind === 'equipage-progression'), 'une étape de Progression a été posée sans PJ apte').toBe(false);
 
@@ -5168,10 +5196,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       jusquAuSlotLibre((etape) => etape.kind === 'equipage-progression' ? 1 : undefined);
       uneJourneeComptee(cas);
       const recap = get().travelPlan!.log![0];
-      const progression = recap.lines.filter((l) => texteDe(l.entree).startsWith('Progression du jour'));
-      expect(progression, cas).toHaveLength(d10 === 7 ? 0 : 1);
+      expect(recap.sea!.progression, cas).toEqual(d10 === 7 ? { cause: 'avaries' } : { cause: 'test' });
       expect(recap.kmTo > recap.kmFrom, cas).toBe(d10 === 2);
-      expect(recap.lines.some((l) => texteDe(l.entree) === t('sv.avariesImmobiles')), cas).toBe(d10 === 7);
     }
   });
 
@@ -5209,7 +5235,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       const recap = get().travelPlan!.log![0];
       const testDeProgression = String(entreeDe('crewTestTypes', 'progression', get().catalogue)!.label);
       expect(etapes.includes('equipage-progression') || recap.lines.some((l) => texteDe(l.entree).startsWith(testDeProgression)), `l’équipage joue son Test de Progression (${cas})`).toBe(true);
-      expect(recap.lines.filter((l) => texteDe(l.entree).startsWith('Progression du jour')), `Progression appliquée (${cas})`).toHaveLength(1);
+      expect(recap.sea!.progression, `Progression appliquée (${cas})`).toEqual({ cause: 'test' });
       expect(recap.kmTo, `milles parcourus (${cas})`).toBeGreaterThan(recap.kmFrom);
       expect(etapes.includes('equipage-orientation') || recap.lines.some((l) => texteDe(l.entree).startsWith('Orientation')), `l’Orientation suit (${cas})`).toBe(true);
     }
@@ -5600,6 +5626,26 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     expect(get().travelPlan!.interrupted, 'le voyage reste interrompu').toBe(true);
   });
 
+  it('un jour tronqué par un péril d’auteur après un jour joué : son relevé ne porte aucune cause de Progression, pas celle de la veille', () => {
+    const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
+    const vessel = get().vessel;
+    get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: seaMap, projet: null });
+    set({ vessel } as never); // lancerLaScene remet le vessel de campagne — repose-le
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'jourParJour' })!;
+    set({ vessel: { ...get().vessel!, daysToEvent: 5 }, travelPlan: plan });
+    runSeaDay(get, set);
+    jusquAuSlotLibre(affalerRate);
+    expect(get().travelPlan!.log![0].sea!.progression, 'prémisse : le premier jour a joué sa Progression').toBeDefined();
+    set({ pendingRest: null, worldMap: { ...seaMap, routes: [{ ...seaMap.routes[0], perils: [{ label: 'Écueil', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'ilot' } }] }] }] } } as never);
+    runSeaDay(get, set);
+    expect(etapeAuSlot(), 'prémisse : le péril tient le slot, en tête du jour').toBe('perilDeScene');
+    jusquAuSlotLibre();
+    expect(get().travelPlan!.interrupted, 'prémisse : le péril a tronqué le jour').toBe(true);
+    const [, tronque] = get().travelPlan!.log!;
+    expect(tronque.sea).toMatchObject({ hullDelta: expect.any(Number) });
+    expect(tronque.sea!.progression).toBeUndefined();
+  });
+
   /** Le jour de mer dont le premier péril joue `effects(priant)` (le priant a Prière à 200 avances, sa Petite Prière
    *  exaucée d'office) et dont le second, qui survient toujours, pose `encore` ; joué jusqu'au slot libre, chaque combat
    *  gagné sur-le-champ. */
@@ -5873,7 +5919,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       jusquAuSlotLibre();
       const plan = get().travelPlan!;
       expect(plan.kmDone).toBe(plan.km - 1);
-      expect(plan.log?.[0]?.lines.some((l) => texteDe(l.entree).includes('reste ÉCHOUÉ'))).toBe(true);
+      expect(plan.log?.[0]?.sea?.progression).toEqual({ cause: 'echoue' });
       expect(get().pendingShoreLeave).toBeNull();
       uneJourneeComptee(cadence);
     });
@@ -6166,9 +6212,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
   it('un voilier immobilisé sans ancre dérive par tempête sans Test d’Affaler', () => {
     expect(jouerLaJourneeAvecCritique(0, 7, { tempete: true })).toMatchObject({ m: 0, milles: 23, dr: undefined });
     expect(get().vessel?.criticals).toHaveLength(1);
-    const lignes = get().travelPlan!.log![0].lines.map((ligne) => texteDe(ligne.entree));
-    expect(lignes.some((l) => l.startsWith('Navire livré au vent') && l.includes('23 milles'))).toBe(true);
-    expect(lignes.some((l) => l.startsWith('Progression du jour') || l.startsWith('Voiles affalées'))).toBe(false);
+    expect(get().travelPlan!.log![0].sea!.progression).toEqual({ cause: 'affale', derive: 23, vent: 1 });
   });
 
   it('Coque 8 : la Voie d’eau touche la coque en voyage', () => {

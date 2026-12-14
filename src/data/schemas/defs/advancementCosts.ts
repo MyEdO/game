@@ -60,17 +60,19 @@ const doc = document(
           });
         }
       }),
-    // CONTIGUÏTÉ des bandes — invariant du DATASET, pas de l'entrée : une bande seule ne sait pas si
+    // CONTIGUÏTÉ des bandes de chaque table (clé `progression`), depuis 0 jusqu'à la borne haute de sa
+    // dernière bande — invariant du DATASET, pas de l'entrée : une bande seule ne sait pas si
     // sa voisine s'arrête là où elle commence. `affinerDataset` (patron `names.ts`) le porte donc
     // après l'emballage par famille, et les trois portes le voient (elles valident le FICHIER,
     // `validateDataset`/`schemaForFile`).
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {
         const bandes = (v as { id?: string; min?: number; max?: number | null; progression?: '5e' }[]) ?? [];
-        const ecarts = [
-          ...ecartsDeCouverture(bandes.filter((b) => b.progression === undefined), 0, 'ouverte', (b) => `la bande « ${b.id} »`),
-          ...ecartsDeCouverture(bandes.filter((b) => b.progression === '5e'), 0, 14, (b) => `la bande « ${b.id} »`),
-        ];
+        const ecarts = [...new Set(bandes.map((b) => b.progression))].flatMap((cle) => {
+          const table = bandes.filter((b) => b.progression === cle);
+          const derniere = table.reduce((a, b) => ((b.min ?? 0) > (a.min ?? 0) ? b : a));
+          return ecartsDeCouverture(table, 0, derniere.max ?? 'ouverte', (b) => `la bande « ${b.id} »`);
+        });
         if (ecarts.length) {
           ctx.addIssue({
             code: 'custom',

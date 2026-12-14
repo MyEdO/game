@@ -50,6 +50,7 @@ import {
   formatMoney,
   semainesDuConseil,
   catalogueDu,
+  RYTHME_DES_ACTIVITES,
   type Catalogue,
   pursuitOf,
   taverneEnVue,
@@ -188,6 +189,7 @@ import {
   type Ton,
   type Touche,
   TOUCHES_RAPIDES,
+  attenteDuChoix,
 } from './elements';
 import { fermetureDuCompendium, zonesDeConsultation, type ZonesDuCompendium } from './compendium';
 
@@ -822,31 +824,39 @@ function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: str
 /** Une saisie d'une valeur à choisir parmi des valeurs nommées, chacune fermée par sa raison et pressée si elle est
  *  saisie d'avance. */
 const saisieDeValeurs = (nom: string, libelle: string, valeurs: readonly { libelle: string; valeur: string; refus: string | null; presse?: boolean }[]): Saisie =>
-  ({ type: 'saisieChoix', id: nom, ton: 'neutre', nom, optionnel: false, libelle, valeurs: valeurs.map((v) => ({ presse: false, ...v })) });
+  ({ type: 'saisieChoix', id: nom, ton: 'neutre', nom, optionnel: false, libelle, attente: attenteDuChoix(libelle), valeurs: valeurs.map((v) => ({ presse: false, ...v })) });
 
 /** Un choix de valeurs en boutons, en liste au-delà de `CHOIX_EN_BOUTONS`. */
 const typeDuChoix = (n: number): Choix['type'] => (n > CHOIX_EN_BOUTONS ? 'liste' : 'choix');
 
-/** L'interlude ouvert (`Projection.interlude`) : chaque héros en entité, ses Activités restantes, ses PX, sa bourse et
- *  l'Événement de sa période en puces, puis chaque choix de l'Activité qu'il compose, chaque valeur dite avec son coût,
- *  la sienne pressée et chacune fermée avec sa raison, et le bouton qui la pratique ; ses Activités jouées par leur
- *  verbe, un bouton sans cible, un choix de ses cibles sinon, chacune dite avec son prix et fermée avec sa raison ; son
- *  dépôt, chaque genre nommé ; puis les dépôts en banque (`libelleDuDepot`), chacun le bouton de son retrait. */
+/** L'interlude ouvert (`Projection.interlude`) : sa durée, son rythme au détail (`RYTHME_DES_ACTIVITES`), l'événement
+ *  régional et la perte de la clôture ; chaque héros en entité, ses Activités restantes en jauge sur celles qu'il a
+ *  reçues, ses PX, sa bourse et l'Événement de sa période en puces, l'Activité qu'il compose en entité à son nom, son
+ *  icône et son enjeu, puis chaque choix de cette Activité, chaque valeur dite avec son coût, la sienne pressée et
+ *  chacune fermée avec sa raison, et le bouton qui la pratique ; ses Activités jouées par leur verbe, un bouton sans
+ *  cible, un choix de ses cibles sinon, chacune dite avec son prix et fermée avec sa raison ; son dépôt, chaque genre
+ *  nommé ; puis les dépôts en banque (`libelleDuDepot`), chacun le bouton de son retrait. */
 function herosDeLInterlude(etat: Jeu, p: Projection): Element[] {
   const itl = p.interlude;
   if (!itl) return [];
   return [
-    ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines, s: pluriel(itl.semaines) })),
+    ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines, s: pluriel(itl.semaines) }), 'neutre', t('ecran.repit.rythme', {
+      ...RYTHME_DES_ACTIVITES, s: pluriel(RYTHME_DES_ACTIVITES.parSemaine),
+    })),
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
     ...(itl.gaspille ? [ligne('repit/cloture', t('ecran.repit.cloture', { montant: formatMoney(itl.gaspille) }), 'alerte')] : []),
     ...(itl.achats ?? []).map((g) => boutonDuNoyau(`repit/achats/${g.id}`, g)),
     ...itl.heros.map((h): Entite => ({
       type: 'entite', id: `repit/${h.id}`, ton: h.restantes ? 'neutre' : 'alerte', nom: h.nom,
       elements: [
-        puce('restantes', t('ecran.repit.restantes', { restantes: h.restantes, recues: h.recues }), null),
+        jauge('restantes', t('ecran.repit.restantes'), [h.restantes, h.recues]),
         puce('px', t('ecran.repit.px'), String(h.px)),
         puce('bourse', t('ecran.repit.bourse'), formatMoney(h.bourse)),
-        ...(h.evenement ? [puce('evenement', h.evenement.nom, null)] : []),
+        ...(h.evenement ? [puce('evenement', t('ecran.repit.evenement'), h.evenement.nom)] : []),
+        ...(h.composee ? [{
+          type: 'entite', id: 'composee', ton: 'neutre', nom: h.composee.libelle,
+          elements: [{ type: 'icone', id: 'icone', icone: h.composee.icone }, ...(h.composee.enjeu ? [ligne('enjeu', h.composee.enjeu)] : [])],
+        } satisfies Entite] : []),
         ...(itl.achats === null ? gestesDActiviteDeLInterlude(h) : []),
       ],
     })),
@@ -986,11 +996,11 @@ function tablesDeJeu(etat: Jeu & { readonly catalogue?: Catalogue }): Element[] 
       const premier = h.options.find((o) => !o.refus);
       const champs: Saisie[] = [
         { ...champ('gameId'), type: 'fixe', valeur: table.id },
-        { ...champ('opponent'), type: 'saisieChoix', libelle: t('tavern.visAvis'), valeurs: h.options.map((o) => ({
+        { ...champ('opponent'), type: 'saisieChoix', libelle: t('tavern.visAvis'), attente: attenteDuChoix(t('tavern.visAvis')), valeurs: h.options.map((o) => ({
           libelle: o.nom, valeur: o.valeur, presse: o === premier, refus: o.refus,
         })) },
       ];
-      if (table.allies.length) champs.push({ ...champ('allyProfil'), type: 'saisieChoix', libelle: t('tavern.allie'),
+      if (table.allies.length) champs.push({ ...champ('allyProfil'), type: 'saisieChoix', libelle: t('tavern.allie'), attente: attenteDuChoix(t('tavern.allie')),
         valeurs: table.allies.map((a, i) => ({ libelle: a.nom, valeur: a.id, presse: !i, refus: null })) });
       if (h.mise) champs.push(
         { ...champ('stakeBrass'), type: 'saisieNombre', libelle: t('tavern.miseUnitaire'), valeur: h.mise, min: 1, max: Math.max(1, h.bourse), pas: 1 },
@@ -1050,6 +1060,17 @@ function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Lig
       ligne('mer/temps', t('sv.weatherOfDay', { weather: j.tempsEnMer ?? mer.meteo.vent, from: mer.windFrom, heading: mer.heading })),
     );
     if (meteoSeule) return navigation;
+    const p = mer.progression;
+    if (p) {
+      const cause = p.cause === 'encalmine'
+        ? ('ancre' in p ? t('recap.mer.cause.encalmine.ancre') : t('recap.mer.cause.encalmine.derive', { derive: p.derive }))
+        : p.cause === 'affale'
+          ? ('ancre' in p ? t('recap.mer.cause.affale.ancre')
+            : t(p.vent === 1 ? 'recap.mer.cause.affale.arriere' : p.vent === 0 ? 'recap.mer.cause.affale.lateral' : 'recap.mer.cause.affale.face', { derive: p.derive }))
+          : t(p.cause === 'test' ? 'recap.mer.cause.test' : p.cause === 'manqueDeBras' ? 'recap.mer.cause.manqueDeBras' : p.cause === 'avaries' ? 'recap.mer.cause.avaries' : 'recap.mer.cause.echoue');
+      navigation.push(ligne('mer/progression', cause, p.cause === 'avaries' || p.cause === 'echoue' ? 'alerte' : 'neutre'));
+    }
+    if (mer.panne) navigation.push(ligne('mer/panne', t('recap.mer.panne', mer.panne), 'alerte'));
     navigation.push(
       ligne('mer/bord', t('ecran.voyage.bord', { variation: avecSigne(mer.hullDelta), moral: mer.morale, humeur: mer.manann })),
       ligne('mer/restant', t('ecran.voyage.restant', { jours: mer.daysLeft })),
@@ -1061,6 +1082,7 @@ function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Lig
     navigation.push(ligne('fleuve/vent', t('fleuve.ventDuJour', { force: j.forceDuVent ?? fleuve.vent.force, dir })),
       ligne('fleuve/effet', t('ecran.voyage.effetDuVent', { effet: avecSigne(fleuve.pourcentageDuVent) })));
     if (fleuve.derive) navigation.push(ligne('fleuve/derive', t('fleuve.modificateurDeDerive'), 'alerte'));
+    if (fleuve.echoue) navigation.push(ligne('fleuve/echoue', t('recap.fleuve.echoue'), 'alerte'));
     if (fleuve.sansBarreur) navigation.push(ligne('fleuve/barre', t('fleuve.sansBarreur'), 'alerte'));
     if (fleuve.sansReparateur) navigation.push(ligne('fleuve/reparation', humanizeRefus({ motif: 'sansReparateur' }), 'alerte'));
   }

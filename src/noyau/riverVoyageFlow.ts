@@ -19,7 +19,6 @@
  * Test d'Exposition par la couture de l'Effet de scène (`combatEffects.openWaterExposure`), sous le `kind`
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
-import { avecSigne } from '../lib/avecSigne';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { positionDuGroupe } from './compagnies';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -399,7 +398,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   if (navigation) steps.push(navigation);
   else {
     // LDB 09 l.30 ; #2588 Q1
-    logs.push(entreeDeRefus(refusPersonneNePeutTenter({ skill: competence })), ligneDeTexte(t('fleuve.sansBarreur')));
+    logs.push(entreeDeRefus(refusPersonneNePeutTenter({ skill: competence })));
     patchDay(get, set, { forceDrift: !riverControlKept(ECHEC_SANS_JET.success, ECHEC_SANS_JET.sl, 0), sansBarreur: true });
   }
 
@@ -486,12 +485,6 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   const kmDay = sunk || echoue ? 0
     : ctx?.forceDrift ? riverDriftKm(baseKm, catalogue)
     : riverDayKm(baseKm, ctx?.pourcentageDuVent ?? 0, river.dayAgilityFactor ?? 1);
-  if (!sunk && !echoue) {
-    const note = ctx?.forceDrift ? t('fleuve.fragmentDeDerive', { pct: driftPctOfSpeed(catalogue) })
-      : ctx?.pourcentageDuVent ? t('fleuve.fragmentDeVent', { pct: avecSigne(ctx.pourcentageDuVent) })
-      : t('fleuve.fragmentDePoint');
-    log(get, set, [ligneDeTexte(t('fleuve.progression', { km: Math.round(kmDay), note }))]);
-  }
 
   const jour: TravelRecapDay = {
     kmFrom: plan.kmDone, kmTo: Math.min(plan.km, plan.kmDone + kmDay), hours: 24, lines: lignesDuJour(done),

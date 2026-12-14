@@ -445,26 +445,28 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     expect(lignes).toContainEqual(['recit/jour/0', expect.any(String), [[expect.stringMatching(/^Une rencontre .*3 → 4$/), 'echec'], [event.text, 'neutre']]]);
   });
 
-  it('le vent et la dérive au fleuve, sans répéter la ligne du barreur', () => {
-    const river = { vent: { force: 'fort', direction: 'cote' as const }, pourcentageDuVent: 20, derive: true, sansBarreur: true as const, sansReparateur: true as const };
-    const lines = [{ entree: ligneDeTexte(t('fleuve.sansBarreur')) }];
-    const lignes = recit({ ...base, status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, river, lines }] });
+  it('le vent, la dérive, l’échouage et le barreur absent au fleuve se disent par le chrome du jour', () => {
+    const river = { vent: { force: 'fort', direction: 'cote' as const }, pourcentageDuVent: 20, derive: true, echoue: true as const, sansBarreur: true as const, sansReparateur: true as const };
+    const lignes = recit({ ...base, status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, river, lines: [] }] });
     expect(lignes).toContainEqual(['recit/jour/0', expect.any(String), [
       [expect.stringContaining(t('fleuve.ventDeCote')), 'neutre'], [t('ecran.voyage.effetDuVent', { effet: '+20' }), 'neutre'],
-      [t('fleuve.modificateurDeDerive'), 'alerte'], [humanizeRefus({ motif: 'sansReparateur' }), 'alerte'], [t('fleuve.sansBarreur'), 'neutre'],
+      [t('fleuve.modificateurDeDerive'), 'alerte'], [t('recap.fleuve.echoue'), 'alerte'], [t('fleuve.sansBarreur'), 'alerte'], [humanizeRefus({ motif: 'sansReparateur' }), 'alerte'],
     ]]);
   });
 
-  it('le jour de mer donne le cap, la variation de coque, le moral et l’eau même épuisée', () => {
+  it('le jour de mer donne le cap, la cause de sa Progression, la panne, la variation de coque, le moral et l’eau même épuisée', () => {
     const cat = ouvrirLeBanc().getState().catalogue;
     const meteo = cat['sea-weather.json']!.table.entries[0];
     const sea = {
       meteo: { precipitations: meteo.precipitations.id, visibilite: meteo.visibilite.id, vent: meteo.vent.id, temperature: meteo.temperature.id },
       windFrom: 'ouest' as const, heading: 'est' as const, hullDelta: -3, morale: 52, manann: 4, waterLitres: 0, daysLeft: 2,
+      progression: { cause: 'affale' as const, derive: 7, vent: -1 as const }, panne: { minutes: 40, perdus: 3 },
     };
     const lignes = recit({ ...base, mode: 'mer', status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, sea, lines: [] }] });
     expect(lignes).toContainEqual(['recit/jour/0', expect.stringContaining('12 milles'), [
-      [expect.stringContaining('ouest (cap est)'), 'neutre'], [t('ecran.voyage.bord', { variation: '−3', moral: 52, humeur: 4 }), 'neutre'],
+      [expect.stringContaining('ouest (cap est)'), 'neutre'],
+      [t('recap.mer.cause.affale.face', { derive: 7 }), 'neutre'], [t('recap.mer.panne', { minutes: 40, perdus: 3 }), 'alerte'],
+      [t('ecran.voyage.bord', { variation: '−3', moral: 52, humeur: 4 }), 'neutre'],
       [t('ecran.voyage.restant', { jours: 2 }), 'neutre'], [t('ecran.voyage.eau', { litres: 0 }), 'neutre'],
     ]]);
   });

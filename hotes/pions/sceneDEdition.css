@@ -10,8 +10,6 @@
   left: calc(var(--droite-du-plan) - 8px); top: calc(var(--bas-du-plan) - 8px);
   transform: translate(-100%, -100%);
 }
-/* Le voile d'ambiance couvre toute la scène. Les gestes doivent atteindre la case levée ou le décor dessous. */
-.champ-de-la-scene .plateau-sol :is(.ambiance, .lueur) { pointer-events: none; }
 .champ-de-la-scene.plan-de-scene {
   background: #22291c;
   cursor: crosshair;

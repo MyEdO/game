@@ -49,3 +49,6 @@
   .liste-a-choisir > .deroulant { width: calc(100vw - 16px); }
   .liste-a-choisir .colonne, .liste-a-choisir .colonne.a-plat { width: 100%; }
 }
+/* la rangée de valeurs d'une saisie à choix de formulaire (`saisie` de `elements.ts`) : à la ligne plutôt que hors de sa
+   place. MyEdO/game#5742 */
+[data-saisie="saisieChoix"]>.segments{flex-wrap:wrap;max-width:100%}

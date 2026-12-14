@@ -7,7 +7,7 @@ try {
   for (const projet of ['atelier-pnj', 'chroniques', 'ubersreik', 'malepierre', 'roguelite', 'roguelite/grisefosse']) {
     const page = await navigateur.newPage({ viewport: { width: 320, height: 568 } })
     await page.route('**/jeu.js', (route) => route.abort(), { times: 1 })
-    await page.goto(new URL(`../../dist/${projet}/recette.html`, import.meta.url).href)
+    await page.goto(new URL(`../../dist/${projet}/index.html`, import.meta.url).href)
     const reprise = page.getByRole('button', { name: 'Réessayer' })
     await reprise.waitFor()
     assert.ok(await reprise.evaluate((el) => document.activeElement === el && el.getBoundingClientRect().right <= innerWidth))
