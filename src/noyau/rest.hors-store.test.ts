@@ -22,7 +22,7 @@ import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engi
 import { texteDe } from '../engine/journal.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from '../engine/faits';
 import { isDeepStrictEqual } from 'node:util';
-import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -68,6 +68,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
     const catalogue = catalogueDeTest({
       'reglesOptionnelles.json': REGLES_DES_FLUX.filter(({ id }) => id === 'combat-aa-avantage-groupe'),
       regles: { 'combat-aa-avantage-groupe': avantageDeGroupe },
+      'regles.json': REGLES_DE_GUERISON,
       'etats.json': [
         { type: 'etats', id: fatigue, label: 'Exténué', marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 168 } },
         ...['hemorragique', 'empoisonne', 'a-terre', 'munition-logee'].map((id) => ({ type: 'etats' as const, id, label: id, marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 168 } })),

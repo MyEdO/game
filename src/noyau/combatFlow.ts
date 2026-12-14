@@ -635,6 +635,7 @@ import {
   type Catalogue,
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   documentDesCritiquesDeStructure,
@@ -8656,7 +8657,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
       return !!c && surfaceOf(get, id) && !isOutOfAction(c, get().catalogue);
     };
     // Jusqu'au dernier jet d'office, la file retient les PNJ hébergés pour plusieurs Tests (#5350).
-    const pilotage = coeurDeLaPartie(get().catalogue) === '5e' ? pilote : manual;
+    const pilotage = momentDeLaRecuperation(get().catalogue) === 'finDuJour' ? pilote : manual;
     for (const st of nightBands(queued)) routeBandByPilot(get, set, st, steps, pilotage);
     set({ deferredUpkeepQueue: [] });
   }

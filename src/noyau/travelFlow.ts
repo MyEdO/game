@@ -72,7 +72,8 @@ import { ouvrirChute, jouerFlowEntier, applyEffectsLoot } from './combatEffects'
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { rollTest, testDetail, type TestResult } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
@@ -1357,18 +1358,18 @@ function buildForcedPaceStep(party: Combatant[], conducteur: Combatant | undefin
 
 // CRB 038 l.13. Un franchissement en route précède les choix du camp du soir.
 function ordreDuTrajet(get: Get, etapes: BuiltCascadeStep[], sante: BuiltCascadeStep[]): BuiltCascadeStep[] {
-  return coeurDeLaPartie(get().catalogue) === '5e'
+  return momentDeLaRecuperation(get().catalogue) === 'finDuJour'
     ? [...sante, ...etapes] : [...etapes, ...sante];
 }
 
 type Trajet = 'terrestre' | 'fleuve' | 'naufrage';
 
-/** LDB 20 l.206, EDOC 09 l.21, CRB 038 l.13+31. En 5e, les Tests du jour
+/** LDB 20 l.206, EDOC 09 l.21, CRB 038 l.13+31. Récupération en fin de jour : les Tests du jour
  *  se jouent avant le reliquat de trajet. L’étape de reprise reste dans la
  *  séquence du voyage, y compris si la table est sauvée à minuit. */
 export function avancerLeTrajet(get: Get, set: Set, minutes: number, trajet: Trajet = 'terrestre'): BuiltCascadeStep[] {
   const { catalogue, gameTime } = get();
-  if (coeurDeLaPartie(catalogue) !== '5e') return avancerAvecExposition(get, set, minutes, trajet);
+  if (momentDeLaRecuperation(catalogue) !== 'finDuJour') return avancerAvecExposition(get, set, minutes, trajet);
   if (minutes <= 0) return [];
   const minuit = minutesUntilNext(gameTime, 0) || MINUTES_PER_DAY;
   const duree = Math.min(minutes, minuit);

@@ -1,7 +1,7 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
 import { comptePorteursDeSuite, confierLaSuite, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { purgeSurAvanceDHorloge } from './upkeep';
-import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
@@ -64,7 +64,7 @@ function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: E
     const jour = dayIndex(s.gameTime);
     // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée.
     const minuit = (jour + 1) * MINUTES_PER_DAY;
-    const couper = !s.battle && s.gameTime + restantes > minuit && coeurDeLaPartie(s.catalogue) === '5e';
+    const couper = !s.battle && s.gameTime + restantes > minuit && momentDeLaRecuperation(s.catalogue) === 'finDuJour';
     const minutes = reprise?.minutes ?? (couper ? minuit - s.gameTime : restantes);
     if (!reprise) {
       restantes -= minutes;
@@ -126,7 +126,7 @@ type EcheanceDExposition = Extract<Cloture, { verbe: 'poursuivreLAttente' }>['ec
  *  d'horloge rompt la continuité d'une attente, comme un abri ou un changement de cadence. */
 function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: EcheanceDExposition } {
   const s = get();
-  if (s.travelPlan || coeurDeLaPartie(s.catalogue) !== '5e') return { duree: minutes };
+  if (s.travelPlan || momentDeLaRecuperation(s.catalogue) !== 'finDuJour') return { duree: minutes };
   const { temps } = meteoDuLieu(s);
   const id = temps && weatherCondition(temps, s.catalogue).temperature?.id;
   const def = id && temperatureDef(id, s.catalogue);
