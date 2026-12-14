@@ -919,7 +919,46 @@ export type SauvegardeSuite =
     /** Ce que l'appelant fera APRÈS le coup — entrée par le haut, jamais parquée après coup. */
     suite?: SuiteDeCoup;
   }
-  | { mode: 'projectile'; touche: ToucheDeProjectile };
+  | { mode: 'projectile'; touche: ToucheDeProjectile }
+  | { mode: 'sort'; sort: SortSurLaCible }
+  | { mode: 'manoeuvre'; touche: ToucheDeManoeuvre };
+
+/**
+ * UN SORT NON PROJECTILE SUR UNE CIBLE, en DONNÉE, jumeau de `ToucheDeProjectile` : ce que son application par cible lit
+ * après les filtres de la cible (opposition, Prière interdite, immunité de Domaine, NI). Le Destin de la cible déjà décidé
+ * à sa fenêtre y voyage. CRB 025 l.25 ; CRB 071 l.153 ; #6166
+ */
+export interface SortSurLaCible {
+  casterId: string;
+  targetId: string;
+  spell: SpellData;
+  /** Le d100 de l'Incantation, lu par le Coup Critique d'une Incantation critique. LDB 46 l.30 */
+  roll: number;
+  /** DR du Sort tel que le subit la cible (`drDuSortContre`). */
+  sl: number;
+  /** Marge de DR de l'opposition perdue par la cible (`opposedOutcome`). */
+  marge?: number;
+  duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
+  overcastDurationSteps: number;
+  chosenTableRolls?: number;
+  conjureForm?: ConjureForm;
+  sourceSpell?: OpsCtx['sourceSpell'];
+  /** Blessure Critique choisie par le lanceur. LDB 46 l.30 */
+  critWound: boolean;
+  /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 */
+  destin?: AttackResult['destin'];
+}
+
+/** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
+ *  contre la cible, sa marge, et le Destin de la cible déjà décidé à sa fenêtre. LDB 85 ; CRB 025 l.25 ; #6166 */
+export interface ToucheDeManoeuvre {
+  attackerId: string;
+  targetId: string;
+  def: ManoeuvreComposee;
+  indice: number;
+  margin?: number;
+  destin?: AttackResult['destin'];
+}
 
 /** CHARGE d'une étape de SAUVEGARDE « 1d10 ≥ Indice » (#1508) : les seuils RESTANT à jouer (grappe
  *  dépendante — le N+1 ne s'ouvre que si le N a raté, `hitModifiers.seuilsDeSauvegarde`), le premier

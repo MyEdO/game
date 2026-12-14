@@ -428,13 +428,13 @@ export type PerSL = z.output<typeof perSLSchema>;
  *  rendent leur MOYENNE (`n×(faces+1)/2 + plus`) ; `(X)`/`(Bonus de X)` la valeur réelle (déterministe) ;
  *  `{rolled}` une valeur de référence neutre (le dé moyen d'un d10 ≈ 5,5) ; `{rule}` la valeur de la règle,
  *  comme `resolveFormula` (terme PUR et déterministe : il se score comme il se résout) ; les axes
- *  relationnels (Indice/stacks/écart d'Avantage/PB infligés) absents au planning → 0. `{minimum}` borne
+ *  relationnels (stacks/écart d'Avantage/PB infligés) absents au planning → 0, l'Indice aussi sauf `indice` connu. `{minimum}` borne
  *  l'espérance de `of` — approximation : E[max(n,X)] ≥ max(n,E[X]). `cible` : la cible candidate que lit
  *  `surLaCible` (#5927). PUR, sans RNG. */
-export function formulaExpectation(f: Formula, ref: Combatant, cat: Catalogue = catalogueDuProcessus(), cible: Combatant | undefined = undefined): number {
+export function formulaExpectation(f: Formula, ref: Combatant, cat: Catalogue = catalogueDuProcessus(), cible: Combatant | undefined = undefined, indice: number | undefined = undefined): number {
   const referent = cible ? referentDuLancer(ref, cible, cat) : caracDuCombattant(ref, cat);
-  const espere = (t: TermeDeJet): number => ('tire' in t && t.de !== undefined ? evaluer<TermeDeJet>(t.de, referent, espere, undefined, undefined, undefined, undefined, cat) : jetEspere(t));
-  return evaluer<TermeDeJet>(f, referent, espere, undefined, undefined, undefined, undefined, cat);
+  const espere = (t: TermeDeJet): number => ('tire' in t && t.de !== undefined ? evaluer<TermeDeJet>(t.de, referent, espere, indice, undefined, undefined, undefined, cat) : jetEspere(t));
+  return evaluer<TermeDeJet>(f, referent, espere, indice, undefined, undefined, undefined, cat);
 }
 
 /** Le terme de jet à son espérance (`formulaExpectation`) : dé moyen, `{rolled}` 5,5, `{sl}`, une valeur liée relue

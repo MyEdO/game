@@ -7,7 +7,8 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
-import { opValue, spellIsOffensive } from './aiSpellValue';
+import { opValue } from './aiSpellValue';
+import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { emptyScene } from './scene';
 import { findSpellById, type SpellData } from '../../data';
 import { isDispellableSpell } from '../../engine/magic';

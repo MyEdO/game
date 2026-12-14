@@ -18,7 +18,11 @@
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { tourEnCoursDe } from './etat';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep, SauvegardeSuite } from './pendings';
+import type { Combatant } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { spellEffectOps } from '../engine/flowCore';
+import { harmOfOps, spellTargetHarm } from './monde/aiSpellValue';
 import {
   pickActiveModalKey,
   modalOwnerOf,
@@ -363,6 +367,19 @@ function stepWindowDrive(s: Jeu, siege: number): readonly GesteDuJeu[] | typeof 
   return null; // aucune fenêtre ouverte : l'étape garde son propre drive
 }
 
+/** L'attaque suspendue `suite` met-elle `porteur` à 0 Blessure ou moins, ou lui inflige-t-elle un Critique, à son
+ *  estimation : le compte du coup ou du Projectile (`recompteurDuCoup`), le mal d'un sort (`spellTargetHarm`) ou des ops
+ *  d'une manœuvre (`harmOfOps`). #6166 */
+function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: SauvegardeSuite, cat: Catalogue): boolean {
+  if (suite.mode === 'sort') return suite.sort.critWound || spellTargetHarm(assaillant, porteur, suite.sort.spell, cat) >= porteur.wounds.current;
+  if (suite.mode === 'manoeuvre') {
+    const ops = (suite.touche.def.effects ?? []).flatMap((e) => spellEffectOps(e.flow));
+    return harmOfOps(assaillant, porteur, ops, cat, suite.touche.indice) >= porteur.wounds.current;
+  }
+  const coup = recompteurDuCoup(assaillant, porteur, suite, cat)(0).compte;
+  return coup.blessures >= porteur.wounds.current || coup.critiques.length > 0;
+}
+
 /** Jeton anti-ré-entrance / double-advance, par état (`Get`) : chaque séquence lancée y pose le sien et invalide les
  *  précédentes. */
 const sequenceCourante = new WeakMap<Get, object>();
@@ -551,11 +568,8 @@ export function tickCombatAuto(get: Get, set: Set): void {
         const eviter = fateSaveOptions(destin.source, cat).includes('eviter');
         const porteur = porteurParId(s, destin.heroId);
         const assaillant = destin.source === 'avantLesDegats' ? porteurParId(s, destin.cause.assaillantId) : undefined;
-        const coup = destin.source === 'avantLesDegats' && porteur && assaillant
-          ? recompteurDuCoup(assaillant, porteur, destin.suite, cat)(0).compte
-          : undefined;
         const issue = destin.source !== 'avantLesDegats' ? (eviter ? 'eviter' : 'survivre')
-          : coup && porteur && (coup.blessures >= porteur.wounds.current || coup.critiques.length > 0) ? 'eviter' : 'accepter';
+          : porteur && assaillant && attaqueLetale(assaillant, porteur, destin.suite, cat) ? 'eviter' : 'accepter';
         programmer(() => {
           const courant = get();
           if (courant.pendingFateSave !== destin || pickActiveModalKey(courant) !== 'destin'

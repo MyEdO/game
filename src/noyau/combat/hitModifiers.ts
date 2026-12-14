@@ -4,7 +4,8 @@
  * touche » vivent ICI, chacune étant un modifier ordonné par `order` qui TESTE
  * une condition et TRANSFORME `res` (l'`AttackResult`). SITE UNIQUE des deux chemins de touche :
  * le coup physique (`applyAttackResult`) et le Projectile magique (`applyCast`/`appliquerTouchePourCible`),
- * qui n'a pas d'arme — la nature du coup se lit sur `ctx.attaque`, jamais sur `weapon.type`.
+ * qui n'a pas d'arme — la nature du coup se lit sur `ctx.attaque`, jamais sur `weapon.type`. La décision du Destin avant
+ * les Dégâts (`destinAvantLesDegats`) y vit aussi pour le sort non Projectile et la manœuvre, qui n'ont pas de chaîne.
  *
  * N'importe RIEN de combatFlow → pas de cycle. Les helpers propres aux sauvegardes (`martyrGuardOf`,
  * `wardedAgainst`, `organicProjectile`) vivent ici.
@@ -23,12 +24,13 @@
  */
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
-import type { Get } from '../flowTypes';
+import type { Get, Set as SetFn } from '../flowTypes';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
-import { armeADesarmer, toucheAvecPrise, type AttackResult, type SuiteDuMode } from '../../engine/combat';
+import { armeADesarmer, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
 import { fateSaveOptions } from '../../engine/fortune';
 import { sizeGap } from '../../engine/size';
 import { pousseeAuBouclierPayable } from './porteBouclier';
@@ -155,6 +157,26 @@ export function seuilsDeSauvegarde(
  */
 export function toucheSauvee(res: AttackResult): AttackResult {
   return { ...res, woundsLost: 0, damage: 0, autoKill: false, sansPrise: 'sauvegarde' };
+}
+
+/** Le Destin de `cible` sur une attaque qui la touche, SITE UNIQUE de sa décision (coup, Projectile, sort, manœuvre) :
+ *  `decision` déjà prise à sa fenêtre, `nie` ou `garde` ; sinon `offert` quand la cible en a et que le cœur l'offre
+ *  avant les Dégâts. CRB 025 l.25 ; CRB 076 l.71 ; lecture #6166 du 2026-12-14 */
+export function destinAvantLesDegats(cible: Combatant, decision: AttackResult['destin'], cat: Catalogue): 'offert' | 'nie' | 'garde' {
+  if (decision) return decision.nie ? 'nie' : 'garde';
+  return (cible.fate ?? 0) > 0 && fateSaveOptions('avantLesDegats', cat).includes('eviter') ? 'offert' : 'garde';
+}
+
+/** L'issue d'une attaque niée par le Destin de `cible` : tenue pour manquée. CRB 025 l.25 */
+export function issueNiee(attaquant: Combatant, cible: Combatant, sort: CampsDuCoup['sort']): CampsDuCoup & { id: 'manque' } {
+  return { id: 'manque', attaquant: nomDe(attaquant), cible: nomDe(cible), ...(sort ? { sort } : {}) };
+}
+
+/** Ouvre la fenêtre de Destin `p` : elle prend le slot `pendingFateSave` s'il est libre, sinon son rang dans la file
+ *  (`fateSaveQueue`) ; une fenêtre en vol n'est jamais écrasée. LDB 17 l.29 ; CRB 025 l.25 */
+export function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu['pendingFateSave']>): void {
+  if (get().pendingFateSave) set({ fateSaveQueue: [...get().fateSaveQueue, p] });
+  else set({ pendingFateSave: p });
 }
 
 /** Projectile « constitué de matière organique » (Bouclier anti-flèches, LDB 47) — flag maison
@@ -420,13 +442,12 @@ export const TABLES = {
       id: 'destin-avant-les-degats',
       order: 20,
       toucher: ({ etat, attacker, target, res }) => {
-        if (res.destin) {
-          const sort = 'cible' in res.issue && res.issue.sort ? { sort: res.issue.sort } : {};
-          return { res: res.destin.nie ? { ...toucheSauvee(res), sansPrise: 'destin', advantageTo: null, issue: { id: 'manque', attaquant: nomDe(attacker), cible: nomDe(target), ...sort } } : res };
-        }
-        const offert = toucheAvecPrise(res) && (target.fate ?? 0) > 0
-          && fateSaveOptions('avantLesDegats', catalogueDu(etat)).includes('eviter');
-        return offert ? { res, destin: true } : { res };
+        if (!res.destin && !toucheAvecPrise(res)) return { res };
+        const destin = destinAvantLesDegats(target, res.destin, catalogueDu(etat));
+        if (destin === 'offert') return { res, destin: true };
+        if (destin === 'garde') return { res };
+        const sort = 'cible' in res.issue ? res.issue.sort : undefined;
+        return { res: { ...toucheSauvee(res), sansPrise: 'destin', advantageTo: null, issue: issueNiee(attacker, target, sort) } };
       },
     },
     {
