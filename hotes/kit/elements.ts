@@ -47,13 +47,13 @@ export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly
 };
 
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
- *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette), les symboles des plans (`MotifsDuProjet`)
+ *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `affiche` en tête d'une fiche), les symboles des plans (`MotifsDuProjet`)
  *  et le cadre de leur décor. */
 export interface DessinsDeLHote {
   icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
-  portrait: (combattant: string, taille?: 'menu' | 'petit') => string;
+  portrait: (combattant: string, taille?: 'menu' | 'petit' | 'affiche') => string;
   figurine?: (combattant: string) => string;
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;

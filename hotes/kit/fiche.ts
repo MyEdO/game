@@ -225,7 +225,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const placesDuPorteur = Object.values(identite.places).flatMap((p) => elementsDeLaPlace(p, lues));
   const restes = [...porteur.elements.filter((e) => !placesDuPorteur.includes(e)), ...identite.zones.flatMap((x) => z[x] ?? [])];
   const tete = auxPlaces('identite', {
-    tete: teteDe(d.portrait(porteur.id), esc(porteur.nom), lignes),
+    tete: teteDe(d.portrait(porteur.id, 'affiche'), esc(porteur.nom), lignes),
     mesures: mesures.join(''),
     reserves: `${filet({ fondu: true, losange: true })}${reserves(jetonsDesReserves(jetons, d), 'grand')}${dessinerLesElements(restes, d)}`,
   }, 'ficheDuHeros');

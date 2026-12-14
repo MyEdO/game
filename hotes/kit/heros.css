@@ -36,7 +36,7 @@
 .scene-fixe:has(#figure) .ident [data-place="identite/reserves"]{display:flex;flex-direction:column}
 .scene-fixe:has(#figure) .ident [data-place="identite/reserves"]>.reserves{flex:1;align-content:start}
 .scene-fixe:has(#figure) .ident .reserve .rub{white-space:normal}
-.scene-fixe:has(#figure) .ident .en-reserve{justify-content:space-between}
+.scene-fixe:has(#figure) .ident .en-reserve{display:grid;grid-template-columns:repeat(4,66px);justify-content:space-between}
 /* le profil, la figure */
 .scene-fixe:has(#figure) .bande>.fond{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:0 6px}
 .scene-fixe:has(#figure) .bande .c{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:14px}
@@ -71,7 +71,8 @@
 .scene-fixe:has(#figure) .set .oter{position:absolute;right:-8px;top:-9px}
 .scene-fixe:has(#figure) .set .oter .bulle-refus{left:auto;right:-50px;bottom:calc(100% + 5px);transform:none}
 .scene-fixe:has(#figure) .set .oter .bulle-refus::before{left:auto;right:55px}
-.scene-fixe:has(#figure) .inventaire{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:16px;margin-top:8px}
+.scene-fixe:has(#figure) .inventaire{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);column-gap:16px;margin-top:8px}
+.scene-fixe:has(#figure) .inventaire:has(>.ouvert){grid-template-columns:minmax(0,1fr) 340px}
 .scene-fixe:has(#figure) .inventaire .liste>.rub{margin-top:6px}
 .scene-fixe:has(#figure) .inventaire .liste>.rub:first-child{margin-top:0}
 .scene-fixe:has(#figure) .ouvert{display:flex;flex-direction:column;gap:4px;padding:9px 12px 10px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.34);box-shadow:0 2px 6px var(--brou);min-width:0}
