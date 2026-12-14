@@ -74,7 +74,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     it('un navire de campagne possédé (vessel non-null) mais SANS voyage maritime ET SANS combat d\'abordage : pas atSea (régression)', () => {
       const w = wizard('cieux');
       freshCastState(w, null);
-      banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } as never });
+      banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } as never });
       banc.getState().ensemencerLeTirage(21);
       banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId, missile: false, result: null } });
       banc.getState().jetLancer('incantation');

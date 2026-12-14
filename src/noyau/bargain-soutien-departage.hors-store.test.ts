@@ -64,7 +64,7 @@ function setupPort(party: Combatant[]): void {
     party, scene,
     battle: null,
     worldMap: { id: 'm', nom: 'x', places: [{ id: 'P', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'scene-P' }, port: PORT }], routes: [] },
-    vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 40, basePriceGold: 10 }], lastVoyageMilles: 0 },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 40, basePriceGold: 10 }], lastVoyageMilles: 0 },
     port: { placeId: 'P', label: 'Port', port: structuredClone(PORT), offers: [{ cargoId: 'bois-mer', label: 'Bois', enc: 40, basePrice: 10, surplus: false }] },
     journal: [],
     pendingCascade: null,
@@ -89,7 +89,7 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
   it('CÂBLAGE : la porte du seam pose la Compétence NUE en `step.base`, le Soutien en ligne de mod', () => {
     const { leader, helper } = pairAvecSoutien();
     setupPort([leader, helper]);
-    acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20);
+    acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 20);
     const step = marchander(get);
     expect(step.kind).toBe('port-achat-marchandage');
     expect(step.base).toBe(45); // Niveau de Compétence NU (LDB 09 l.17) — la grandeur du départage (l.160)
@@ -100,7 +100,7 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
   it('ACHAT, DR égal, le DR de vendeur au camp du commerçant : la Compétence NUE du meneur (40) perd contre la sienne — surcoût', () => {
     const { leader, helper } = pairAvecSoutien(40);
     setupPort([leader, helper]);
-    lesDesA(1, 1, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20));
+    lesDesA(1, 1, () => acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 20));
     const etape = marchander(get);
     expect(etape.meta?.opposed?.aT.base).toBeGreaterThan(40);
     expect(marchandeEtLit(deDuMarchandeur(etape, 0, { marchand: buySellerDR(true, false) }))).toBeGreaterThan(0);

@@ -60,6 +60,7 @@ import {
   vivresDuGroupe,
   type GardeManger,
 } from '../engine/provisions';
+import { faitsDesVivres, navireVise } from './navireOps';
 import { hasActiveFlag } from '../engine/activeFlags';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
@@ -77,7 +78,6 @@ import { nomDe } from '../engine/nom';
 import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
 import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { openSequence, rollStep } from './rollSeam';
 import type { LigneDeDR, ModLine } from '../engine/types';
 import {
@@ -264,11 +264,8 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
   if (!pourris.length) return [];
   const provisions = vessel.provisions.filter((l) => !lotPerime(l, now, cat));
   set({ vessel: { ...vessel, provisions } });
-  const lignes = [...new Set(pourris.map((l) => l.vivre))].map((vivre) => ligneDeTexte(t('eff.provisionsPourries', {
-    perdues: rationsDeCale(pourris.filter((l) => l.vivre === vivre)),
-    vivre: refLabel('trappings', { id: vivre }, undefined, cat),
-    total: rationsDeCale(provisions),
-  })));
+  const coque = navireVise(get())?.coque;
+  const lignes = coque ? faitsDesVivres(coque, vessel.provisions, provisions, { libelle: t('upkeep.sourceVivresPourris') }, cat) : [];
   get().ecrireAuJournal(lignes);
   return lignes;
 }
@@ -694,11 +691,10 @@ export function runDailyUpkeep(
     }
   }
   const vessel = get().vessel;
-  const prises = cale ? rationsDeCale(provisions) - rationsDeCale(cale.lots) : 0;
-  if (cale && vessel && prises > 0) {
+  if (cale && provisions && vessel && rationsDeCale(provisions) > rationsDeCale(cale.lots)) {
     set({ vessel: { ...vessel, provisions: cale.lots } });
-    const left = rationsDeCale(cale.lots);
-    lines.unshift({ entree: ligneDeTexte(t('upkeep.holdUsed', { n: prises, left, s: left > 1 ? 's' : '' })) });
+    const coque = navireVise(get())?.coque;
+    if (coque) lines.unshift(...faitsDesVivres(coque, provisions, cale.lots, { libelle: t('upkeep.sourceRepasALaCale') }, cat).map((entree) => ({ entree })));
   }
   // La fiche gardée d'un PNJ de scène, chaque jour franchi, où que soit sa scène : maladies, convalescence et nuit. Hors
   // bataille, ses Tests différés sont ceux d'un héros, joués d'office, et le premier l'héberge parmi les acteurs en jeu

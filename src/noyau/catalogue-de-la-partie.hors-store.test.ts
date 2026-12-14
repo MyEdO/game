@@ -84,6 +84,7 @@ describe('le catalogue de la partie', () => {
       'vehicles.json': [{ ...profil, ship: { ...coque, crew } }],
       'crew-roles.json': roles,
       'creatures.json': profils,
+      'etats.json': collectionDuCatalogue('etats', base),
     });
     const a = catalogueDuNavire(coque.crew + 2);
     const b = catalogueDuNavire(coque.crew + 1);
@@ -93,7 +94,7 @@ describe('le catalogue de la partie', () => {
         id: 'mer-du-banc', label: 'Mer du banc', places: [{ id: lieuDeTest('quai'), label: 'Quai', pos: { x: 0, y: 0 }, scene: { id: 'quai' } }], routes: [],
       },
       vessel: {
-        vehicleId: profil.id, escale: lieuDeTest('quai'), morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        uid: 'navire-1', vehicleId: profil.id, escale: lieuDeTest('quai'), morale: { score: 75, lastMoraleWeek: 0, factors: [] },
         crew: [{ roleId: 'mousse', count: coque.crew - 1 }], recueillisSansSolde,
       },
     });

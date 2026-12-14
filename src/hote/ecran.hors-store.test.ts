@@ -112,7 +112,7 @@ describe('la pastille d’une offre par candidat (`combat.offres`)', () => {
 describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-243)', () => {
   const brouillard = { type: 'puce', libelle: 'Brouillard', valeur: '−2 DR' };
   const vessel = (): CampaignVessel => ({
-    vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+    uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
     meteosImposees: [{ label: 'Brouillard', jusqua: 30 * MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
   });
   const zones = (etat: Jeu) => zonesDeLEcran(

@@ -369,8 +369,9 @@ export type RegistreDuBord = (typeof REGISTRES_DU_BORD)[number];
 /** Navire que le groupe possède/commande en campagne — survit aux jours et aux combats (≠ la coque
  *  transitoire d'un combat). Son Moral est recalculé hebdomadairement. */
 export interface CampaignVessel {
-  /** Identité de l'instance, distincte de la fiche de véhicule. */
-  uid?: string;
+  /** Identité de l'instance, distincte de la fiche de véhicule : l'id de sa coque, de son porteur de cargaison, et de la
+   *  Possession navire qui est ce navire. I1 (#6869) */
+  uid: string;
   vehicleId: string;
   /** #230 — Nom d'instance authoré. Sans nom, l'affichage reprend le libellé du type. */
   label?: string;

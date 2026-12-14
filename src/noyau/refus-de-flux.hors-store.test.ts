@@ -14,6 +14,7 @@ import {
   auPortDeTest,
   etapeCourante,
   marchander,
+  NAVIRE_DE_TEST,
   poserLeDeDuMarchandeur,
   prixEnVue,
   trancher,
@@ -39,7 +40,7 @@ function achatOuvert() {
   const get = banc.getState;
   auPortDeTest(get, banc.setState, [marchand()]);
   banc.setState({ scene: emptyScene('scene-P', 2, 2) });
-  lesDesA(10, 100, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20));
+  lesDesA(10, 100, () => acheterAuMarche(get, 'port', NAVIRE_DE_TEST, 'bois-mer', 20));
   return { banc, get, set: banc.setState, reprendre: () => banc.reprendreLesEnAttente() };
 }
 

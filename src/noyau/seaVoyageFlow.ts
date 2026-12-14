@@ -34,7 +34,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
 import { activitiesFor } from '../engine/activities';
-import { nomDuNavire } from './carriers';
+import { faitsDeCargaison, nomDuNavire } from './carriers';
 import { estLeNavireDeCampagne, estUneCoqueNavale, lierLaCoqueDeCampagne, uidDeCampagnePourLaCoque } from './monde/coqueDeCampagne';
 import { ouvrirLeRepos } from './restFlow';
 import { preparerLEntretienQuotidien } from './horloge';
@@ -186,7 +186,7 @@ import {
   rudeEpreuveMoraleDelta,
   SUCCES_MINIME_CAP,
 } from '../engine/crewMorale';
-import { mangerLaCale, noterLeRepas, rationsDeCale } from '../engine/provisions';
+import { mangerLaCale, noterLeRepas } from '../engine/provisions';
 import { toMoney, toBrass, formatMoney, fromBrass } from '../engine/money';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
@@ -270,7 +270,7 @@ import { idDansLaSequence, dieStep, participantsDuJet } from './rollSeam';
 import { coqueParId, equipageApte, inBattleId, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
-import { appliquerAuNavire, lierLesRetoursDesMarins, navireVise, referentDuNavire, scinderLeRetourDesMarins } from './navireOps';
+import { appliquerAuNavire, faitsDesVivres, lierLesRetoursDesMarins, navireVise, referentDuNavire, scinderLeRetourDesMarins } from './navireOps';
 import type { PlayerText } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
@@ -287,7 +287,7 @@ import {
   type RefusNonTentable,
 } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
-import { entreeDeFait, faitDEquipage, faitDeJauge, type Applique } from '../engine/faits';
+import { entreeDeFait, faitDEquipage, faitDeChargement, faitDeJauge, type Applique } from '../engine/faits';
 import { recapDe } from './recapLine';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 
@@ -445,16 +445,15 @@ export function vesselManann(vessel: CampaignVessel | null, cat: Catalogue): Man
   return vessel?.manann ?? manannBase(cat);
 }
 
-/** Facteur de Moral de disette (MDG 14 l.171). */
+/** Facteur de Moral de disette. MDG 14 l.171 */
 const FOOD_SHORTAGE_FACTOR = 'nourriture-insuffisante';
 
 /**
- * VIVRES de l'équipage PNJ sur `days` jour(s) depuis l'heure de jeu : l'effectif nominal (`shipboardSouls().crew`)
- * mange une ration par marin et par jour sur `vessel.provisions` (`mangerLaCale`). Le dernier jour fait la nourriture
- * du prochain recalcul hebdomadaire : à court, `nourriture-insuffisante` ; couvert par un seul vivre, le facteur qui
- * le déclare (`vivreSeul`, crew-morale.json) ; les deux s'excluent. Le repas de chaque jour écrit le régime de bord
- * de l'équipage collectif (`noterLeRepas`). `provisions` absent : vivres non suivis, aucune consommation.
- * MDG 14 l.143, l.156, l.166, l.171, l.230-232, l.238, l.263 ; #245 ; #1652 ; #4058 ; #4243
+ * VIVRES de l'équipage PNJ sur `days` jour(s) depuis l'heure de jeu, sur `vessel.provisions` (`mangerLaCale`), leurs
+ * faits dits sur la coque. Le facteur de nourriture du dernier jour (`nourriture-insuffisante`, ou le `vivreSeul` de
+ * crew-morale.json) va aux facteurs `ponctuels` du prochain recalcul, à la place de celui d'un jour précédent ; le repas
+ * de chaque jour écrit le régime de bord de l'équipage collectif (`noterLeRepas`). `provisions` absent : aucune
+ * consommation. MDG 14 l.143, l.156, l.166, l.171, l.230-232, l.238, l.263 ; #245 ; #1652 ; #4058 ; #4243
  */
 function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeDuJournal[] {
   const { vessel, gameTime: now, catalogue } = get();
@@ -463,25 +462,20 @@ function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeDuJourna
   const need = crew * Math.max(0, days);
   if (vessel.provisions == null || need <= 0) return [];
   const { lots: provisions, manque, repas } = mangerLaCale(vessel.provisions, crew, days, now, catalogue);
-  const left = rationsDeCale(provisions);
-  const short = manque > 0;
   const vivre = repas[repas.length - 1];
   const seul = vivre ? facteurDuVivreSeul(vivre, catalogue)?.id : undefined;
-  const actif = short ? FOOD_SHORTAGE_FACTOR : seul ?? null;
-  const deVivreSeul = facteursDeVivreSeul(catalogue);
-  const factors = [
-    ...vessel.morale.factors.filter((f) => f !== FOOD_SHORTAGE_FACTOR && !deVivreSeul.includes(f)),
-    ...(actif ? [actif] : []),
-  ];
-  set({ vessel: { ...vessel, provisions, morale: { ...vessel.morale, factors } } });
+  const actif = manque > 0 ? FOOD_SHORTAGE_FACTOR : seul ?? null;
+  const deNourriture = [FOOD_SHORTAGE_FACTOR, ...facteursDeVivreSeul(catalogue)];
+  const { ponctuels: joues = [], ...morale } = vessel.morale;
+  const ponctuels = [...joues.filter((f) => !deNourriture.includes(f)), ...(actif ? [actif] : [])];
+  set({ vessel: { ...vessel, provisions, morale: { ...morale, ...(ponctuels.length ? { ponctuels } : {}) } } });
   const equipage = porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER);
   if (equipage) {
     for (const r of repas) noterLeRepas(equipage.porteur, r, catalogue);
     equipage.ecrire();
   }
-  return [ligneDeTexte(short
-    ? t('sv.crewFoodOut')
-    : t('sv.crewFoodLeft', { need, left, s: left > 1 ? 's' : '' }))];
+  const coque = navireVise(get())?.coque;
+  return coque ? faitsDesVivres(coque, vessel.provisions, provisions, { libelle: t('sv.sourceRepasDeLEquipage') }, catalogue) : [];
 }
 
 /** RECHARGE les Blessures du Combattant-coque de trajet depuis `vessel.wounds` — SOURCE UNIQUE (#296).
@@ -560,7 +554,6 @@ export function voyageShip(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): { vess
 export function coqueDuNavireDeCampagne(plan: TravelPlan | null | undefined, vessel: CampaignVessel | null | undefined): Combatant | undefined {
   const coque = plan?.vehicle;
   if (estLeNavireDeCampagne(coque, vessel)) return coque;
-  if (plan?.sea && vessel && vessel.uid === undefined && coque?.creatureId === vessel.vehicleId) return coque;
 }
 
 function avecBlessuresDeCoque(vessel: CampaignVessel, current: number, max: number): CampaignVessel {
@@ -623,10 +616,10 @@ export function spoilVesselCargoOnLeak(get: Get, set: Set): EntreeDuJournal[] {
   if (!vessel?.cargo?.length) return [];
   const enc = rollDice(1, 10, battleRng());
   const r = spoilCargoByEnc(vessel.cargo, enc);
-  if (!r.removed) return [];
+  if (!r.pertes.length) return [];
   set({ vessel: { ...vessel, cargo: r.lots } });
-  // MSRC 7 l.101 / MDG
-  return [ligneDeTexte(t('sv.leakSpoils', { enc: r.removed }))];
+  // MSRC 7 l.101
+  return faitsDeCargaison(get(), vessel.uid, r.pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(r.lots), { libelle: t('sv.sourceVoieDEau') });
 }
 
 /** `propulsionDuNavire` MARITIME de la COQUE `hull` (au `mode` du jour d'un navire mixte), que le schéma
@@ -1966,17 +1959,15 @@ export function continueSeaDayAfterCascade(get: Get, set: Set): void {
   }
   if (infestation) jouerFlowEntier(runFlow(get, set, infestation.chaqueNuit, infestation.label));
 
-  // Eau douce (ch.13 l.209-213 + ch.14 l.242) : consommation par bande de Température × POPULATION EMBARQUÉE
-  // (héros + effectif PNJ nominal, `shipboardSouls` — MDG 14 l.238 : « l'équipage … a besoin de beaucoup
-  // d'eau »), si le navire suit ses tonneaux (`vessel.waterLitres`). À sec, la Soif se joue à l'entretien
-  // quotidien (`upkeep.ts`, `hasWater`), LDB 18 l.340.
+  // MDG 13 l.209-213 ; MDG 14 l.238, l.242 ; LDB 18 l.340
   const vessel0 = get().vessel;
   if (vessel0?.waterLitres != null) {
     const souls = shipboardSouls(get()).total;
     const need = souls * dailyWaterLitres(sea.weather.temperature, get().catalogue);
     const left = Math.max(0, vessel0.waterLitres - need);
     set({ vessel: { ...vessel0, waterLitres: left } });
-    tell(get, set, [ligneDeTexte(left > 0 ? t('sv.freshWater', { need, souls, left }) : t('sv.waterDry'))]);
+    const coque = navireVise(get())?.coque;
+    if (coque && left !== vessel0.waterLitres) tell(get, set, [entreeDeFait(coque, faitDeChargement(coque, 'eau', left - vessel0.waterLitres, left), { libelle: t('sv.sourceEauBue') })]);
   }
   // Vivres de l'équipage PNJ (MDG 14 l.238/250) : l'effectif nominal mange sur les vivres de la cale.
   tell(get, set, consumeCrewProvisions(get, set, 1));
@@ -2956,8 +2947,7 @@ function reparerEnCaleSeche(get: Get, set: Set, voie: VoieDeReparationFluviale):
   if (devis.refus) { refuserGeste(get, set, humanizeRefus(devis.refus)); return; }
   const porteur = garanti(devis.porteur, voie, 'réparateur à la cale sèche');
   const { vessel, escale } = chantier;
-  const vesselUid = vessel.uid ?? s.forgerUnId('navire');
-  if (!vessel.uid) set({ vessel: { ...vessel, uid: vesselUid } });
+  const vesselUid = vessel.uid;
   const { permanentRepairWounds, permanentRepairHours } = navigationFluviale(s.catalogue);
   const valeurs = { degats: formatDice(permanentRepairWounds.dice), heures: formatDice(permanentRepairHours.dice), plafond: devis.plafond };
   const stake = devis.missing <= 0 ? stakeRef('voyage', 'fleuve-reparation-permanente', { values: { heures: valeurs.heures } }, s.catalogue)
@@ -2971,7 +2961,7 @@ function reparerEnCaleSeche(get: Get, set: Set, voie: VoieDeReparationFluviale):
 
 function chantierDeLaReparation(s: Jeu, step: CascadeStep, cat: Catalogue): ChantierFluvial | undefined {
   const chantier = chantierFluvial(s, cat);
-  if (!chantier?.vessel.uid || chantier.vessel.uid !== step.meta?.vesselUid || chantier.escale !== step.meta.escale) return undefined;
+  if (!chantier || chantier.vessel.uid !== step.meta?.vesselUid || chantier.escale !== step.meta.escale) return undefined;
   const { constructeur, artisanId, specialiteReparation } = step.meta;
   if (constructeur !== undefined) return chantier.cale.constructeur === constructeur ? chantier : undefined;
   if (!chantier.cale.materiauxPourLeGroupe || typeof specialiteReparation !== 'string') return undefined;
@@ -3646,8 +3636,8 @@ export const TABLES = {
         const vessel = get().vessel;
         if (vessel?.cargo?.length) {
           const r = spoilCargoByPct(vessel.cargo, pct);
-          if (r.removed) set({ vessel: { ...get().vessel!, cargo: r.lots } });
-          j.push(ligneDeTexte(t('sv.pillaged', { enc: r.removed, pct })));
+          if (r.pertes.length) set({ vessel: { ...get().vessel!, cargo: r.lots } });
+          j.push(...faitsDeCargaison(get(), vessel.uid, r.pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(r.lots), { libelle: t('sv.sourcePillage') }));
         } else j.push(entreeDeSansObjet(dataLabel(garanti(get().travelPlan?.sea?.boarding, 'merPiratesSommation', 'navire hostile en vue').label), { motif: 'pillageSansCargaison' }));
         const tribut = choiceStep({
           id: 'merPiratesTribut', kind: 'merPiratesTribut', icon: 'nautique/vent', actorId: seaDecider(get),

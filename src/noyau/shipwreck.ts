@@ -142,10 +142,8 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   let cargaison: DocumentDeNaufrage['cargaison'] = null;
   if (vessel) {
     const { sombre, applique } = perdreLeNavireDeCampagne(get, set, vessel, { libelle: t('wreck.title') });
-    if (sombre) {
-      cargaison = { nom: possessionLabel(sombre, cat) };
-      opening.push(ligneDeTexte(t('wreck.cargoSinks', { label: cargaison.nom })), ...applique);
-    }
+    if (sombre) cargaison = { nom: possessionLabel(sombre, cat) };
+    opening.push(...applique);
   }
   set({ party, travelPlan: null, travelRecap: null, worldMapOpen: false });
   get().ecrireAuJournal([ligneDeTexte(t('wreck.banner')), ...opening, ...noyades]);

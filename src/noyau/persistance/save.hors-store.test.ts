@@ -225,7 +225,7 @@ describe('lireSave — reprise ou refus', () => {
 it('charge les anciens registres dans les bornes de l’effectif, avec la solde offerte actualisée', () => {
   const base = etatInitialDuJeu();
   const vessel = {
-    vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+    uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
     crewLost: 5,
     wagesOwed: 288,
     crew: [{ roleId: 'mousse', count: 12 }],

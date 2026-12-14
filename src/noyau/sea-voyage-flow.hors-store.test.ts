@@ -948,11 +948,12 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   }
 
   it('Extermination à DR négatif : au soir, le dé `nombre` sur le héros tiré, la journée close, `chaqueNuit` jouée ; puis la série', () => {
+    set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 100, basePriceGold: 1 }] } });
     const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 1);
     expect(s.travelPlan!.kmDone).toBeGreaterThan(0);
     expect(s.pendingRest).toBeTruthy();
     expect(s.vessel!.infestation!.assaillie).toBeUndefined();
-    expect(s.journal.map((e) => texteDe(e))).toContain(t('eff.cargaisonPerdueEnc', { enc: 0 }));
+    expect(faitsDe(s.journal).filter((f) => f.genre === 'chargement' && f.contenu === 'cargaison')).toEqual([expect.objectContaining({ cible: s.vessel!.uid, valeur: s.vessel!.cargo![0].enc - 100 })]);
     expect(s.pendingCascade).toMatchObject({ purpose: 'sequence' });
     const [etape, ...autres] = etapesDAttaques(s);
     expect(autres).toEqual([]);
@@ -2219,17 +2220,17 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     driveFast();
     const v = get().vessel!;
     expect(quantitesDeCale(v.provisions)).toEqual({});
-    expect(v.morale.factors).toContain('nourriture-insuffisante');
+    expect(v.morale.ponctuels).toContain('nourriture-insuffisante');
   });
 
   it('#245 — l’équipage mange le frais, puis la nourriture préservée, puis les biscuits de mer (MDG 14 l.238, l.263)', () => {
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [BISCUITS]: 70, [PRESERVEE]: 100, [FRAIS]: 30 }), morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-insuffisante'] } } });
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [BISCUITS]: 70, [PRESERVEE]: 100, [FRAIS]: 30 }), morale: { score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['nourriture-insuffisante'] } } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     const v = get().vessel!;
     // 15 PNJ et 3 héros × 7 jours = 126 : les 30 frais, puis 96 des 100 préservées ; les biscuits restent entiers.
     expect(quantitesDeCale(v.provisions)).toEqual({ [PRESERVEE]: 4, [BISCUITS]: 70 });
-    expect(v.morale.factors).not.toContain('nourriture-insuffisante');
+    expect(v.morale.ponctuels ?? []).not.toContain('nourriture-insuffisante');
   });
 
   // 15 PNJ × 7 jours et 3 héros × 7 jours = 126 rations ; le dernier repas de l'équipage (15 rations, avant les 3 des
@@ -2240,50 +2241,53 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     driveFast();
     const v = get().vessel!;
     expect(quantitesDeCale(v.provisions)).toEqual({ [BISCUITS]: 24 });
-    expect(v.morale.factors).toEqual(['nourriture-biscuits-de-mer']);
+    expect(v.morale.ponctuels).toEqual(['nourriture-biscuits-de-mer']);
   });
 
   it('#1652 — dernier jour mêlé (nourriture préservée puis biscuits) → aucun facteur de nourriture (MDG 14 l.166)', () => {
     // Avant le dernier repas de l'équipage, 108 rations mangées : il prend les 7 dernières préservées et 8 biscuits.
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [PRESERVEE]: 115, [BISCUITS]: 70 }), morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-biscuits-de-mer'] } } });
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [PRESERVEE]: 115, [BISCUITS]: 70 }), morale: { score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['nourriture-biscuits-de-mer'] } } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     const v = get().vessel!;
     expect(quantitesDeCale(v.provisions)).toEqual({ [BISCUITS]: 59 });
-    expect(v.morale.factors).toEqual([]);
+    expect(v.morale.ponctuels).toBeUndefined();
   });
 
   it('#1652 — jour court sur des biscuits → « nourriture-insuffisante » seul, les deux facteurs s’excluent (MDG 14 l.166, l.171)', () => {
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [BISCUITS]: 100 }), morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-biscuits-de-mer'] } } });
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [BISCUITS]: 100 }), morale: { score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['nourriture-biscuits-de-mer'] } } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     const v = get().vessel!;
     expect(quantitesDeCale(v.provisions)).toEqual({});
-    expect(v.morale.factors).toEqual(['nourriture-insuffisante']);
+    expect(v.morale.ponctuels).toEqual(['nourriture-insuffisante']);
   });
 
   it('#4058 — frais pour tout l’effectif chaque jour → « nourriture-au-dessus-des-rations » (MDG 14 l.156)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 130, [BISCUITS]: 50 }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
-    expect(get().vessel!.morale.factors).toEqual(['nourriture-au-dessus-des-rations']);
+    expect(get().vessel!.morale.ponctuels).toEqual(['nourriture-au-dessus-des-rations']);
   });
 
   it('#4058 — frais épuisé, dernier jour aux biscuits → « nourriture-biscuits-de-mer » remplace le facteur du frais (MDG 14 l.156, l.166)', () => {
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 30, [BISCUITS]: 100 }), morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-au-dessus-des-rations'] } } });
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 30, [BISCUITS]: 100 }), morale: { score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['nourriture-au-dessus-des-rations'] } } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
-    expect(get().vessel!.morale.factors).toEqual(['nourriture-biscuits-de-mer']);
+    expect(get().vessel!.morale.ponctuels).toEqual(['nourriture-biscuits-de-mer']);
   });
 
   it('#4058 — dernier jour mêlé (frais puis préservée) → aucun facteur de nourriture (MDG 14 l.156)', () => {
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 100, [PRESERVEE]: 50 }), morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-au-dessus-des-rations'] } } });
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 100, [PRESERVEE]: 50 }), morale: { score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['nourriture-au-dessus-des-rations'] } } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
-    expect(get().vessel!.morale.factors).toEqual([]);
+    expect(get().vessel!.morale.ponctuels).toBeUndefined();
   });
 
   describe('#4058 — le frais pourrit (règle `mer-vivres-frais-peremption-jours`, MDG 14 l.238)', () => {
+    /** Les faits des vivres pourris jetés de la cale. */
+    const pourris = () => get().journal.flatMap((e) => (e.sorte === 'fait' && e.source?.libelle === t('upkeep.sourceVivresPourris') ? [e.fait] : []));
+
     it('le voyage rapide ne mange pas un lot qui pourrit en route : l’équipage passe aux biscuits', () => {
       banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 3 }));
       // Frais embarqué la veille : pourri au 3e jour de la traversée (jour 2 depuis le départ).
@@ -2295,7 +2299,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       const v = get().vessel!;
       // 15 PNJ : 2 jours de frais (30), 5 jours de biscuits (75) ; 3 héros : 1 jour de frais (3), 6 de biscuits (18).
       expect(quantitesDeCale(v.provisions)).toEqual({ [BISCUITS]: 7 });
-      expect(v.morale.factors).toEqual(['nourriture-biscuits-de-mer']);
+      expect(v.morale.ponctuels).toEqual(['nourriture-biscuits-de-mer']);
     });
 
     it('en mer, le frais pourri sort de la cale au passage de l’horloge, journal à l’appui', () => {
@@ -2306,7 +2310,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       // 3 jours de frais pour l'équipage (45) et 2 pour les héros (6), puis 10 préservées et 10 biscuits, le reste à court ;
       // au 3e jour, les 149 frais pourris partent.
       expect(quantitesDeCale(get().vessel!.provisions)).toEqual({});
-      expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.provisionsPourries', { perdues: 149, vivre: 'Nourriture, courses/journée', total: 20 }));
+      expect(pourris()).toEqual([expect.objectContaining({ genre: 'possession', cible: get().vessel!.uid, objet: expect.objectContaining({ trapping: FRAIS }), valeur: -149, total: 0 })]);
     });
 
     it('à quai, la durée suit la règle : posée à 1 jour, le frais de la veille est jeté, la préservée et les biscuits restent', () => {
@@ -2314,7 +2318,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       set({ vessel: { ...get().vessel!, provisions: cale({ [FRAIS]: 12, [PRESERVEE]: 5, [BISCUITS]: 7 }) }, journal: [] });
       get().avancerLeTemps(24 * 60);
       expect(quantitesDeCale(get().vessel!.provisions)).toEqual({ [PRESERVEE]: 5, [BISCUITS]: 7 });
-      expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.provisionsPourries', { perdues: 12, vivre: 'Nourriture, courses/journée', total: 12 }));
+      expect(pourris()).toEqual([expect.objectContaining({ genre: 'possession', cible: get().vessel!.uid, objet: expect.objectContaining({ trapping: FRAIS }), valeur: -12, total: 0 })]);
     });
   });
 
@@ -2434,8 +2438,12 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       expect(get().travelPlan).toBeNull();
       expect(sacs()).toEqual([5, 5, 5]);
       expect(quantitesDeCale(get().vessel!.provisions)).toEqual({ [BISCUITS]: 500 - 18 * 7 });
-      expect(get().journal.map((e) => texteDe(e))).toContain(t('upkeep.holdUsed', { n: 3, left: 500 - 18 * 7, s: 's' }));
-      expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession'), 'la cale nourrit : le sac ne dit rien').toEqual([]);
+      const coque = get().vessel!.uid;
+      const repas = get().journal.flatMap((e) => (e.sorte === 'fait' && e.source?.libelle === t('upkeep.sourceRepasALaCale') ? [e.fait] : []));
+      expect(repas.length, 'un repas du groupe à la cale par jour').toBeGreaterThan(0);
+      expect(repas, 'chaque repas sort 3 rations de la cale, sur la coque').toEqual(repas.map(() => expect.objectContaining({ genre: 'possession', cible: coque, valeur: -3 })));
+      expect(repas[repas.length - 1]).toMatchObject({ total: 500 - 18 * 7 });
+      expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.cible !== coque), 'la cale nourrit : le sac ne dit rien').toEqual([]);
     });
 
     it('un vivre frais de la cale remet à zéro le compte des jours sans vivre frais', () => {
@@ -6163,8 +6171,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     expect(lignes.some((l) => l.startsWith('Progression du jour') || l.startsWith('Voiles affalées'))).toBe(false);
   });
 
-  it.each([false, true])('Coque 8 : la Voie d’eau touche la coque en voyage (ancien format sans UID : %s)', (sansUid) => {
-    if (sansUid) set({ vessel: { ...get().vessel!, uid: undefined } });
+  it('Coque 8 : la Voie d’eau touche la coque en voyage', () => {
     const avant = get().party.map((h) => h.wounds.current);
     jouerLaJourneeAvecCritique(1, 8);
     expect(stacks(get().travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);

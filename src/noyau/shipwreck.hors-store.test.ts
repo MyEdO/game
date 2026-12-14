@@ -30,6 +30,7 @@ import { avecLaPosition } from './compagnies';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { cleDeDe } from '../engine/faitsDOp';
 import { fixtureText } from '../i18n/fixtureText';
+import type { PlayerText } from '../i18n/playerText';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -348,6 +349,12 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.656, l.674)', () 
 describe('beginShipwreck — cascade Possession (#618 SOCLE POSSESSIONS, dernier item DoD)', () => {
   beforeEach(freshState);
 
+  /** Le lot `cargoId` perdu de la cale (`enc` signé), son reste `total`, sur la coque `coque` du navire de campagne. */
+  const lotPerdu = (coque: string, cargoId: string, enc: number, total: number, libelle: PlayerText) => expect.objectContaining({
+    sorte: 'fait', source: { libelle },
+    fait: expect.objectContaining({ genre: 'chargement', contenu: 'cargaison', cible: coque, objet: expect.objectContaining({ id: cargoId }), valeur: enc, total }),
+  });
+
   it('navire coulé (vehicleId=cogue) → possessions EMBARQUÉES dessus toutes destroyed ; avec-son-proprietaire intacte', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
     set({ party: [swim(get().party[0], 200)] } as never);
@@ -367,14 +374,17 @@ describe('beginShipwreck — cascade Possession (#618 SOCLE POSSESSIONS, dernier
       uid: 'pos-3', nature: 'bete', ownerId: get().party[0].id, location: { kind: 'avec-son-proprietaire' },
       items: [], ref: { id: 'mule' },
     };
-    set({ possessions: [navire, embarquee1, embarquee2, surLaTerreFerme] });
+    set({ vessel: { ...get().vessel!, uid: navire.uid, cargo: [...get().vessel!.cargo!, { uid: 'lot-2', cargoId: 'sel', enc: 20, basePriceGold: 1 }] }, possessions: [navire, embarquee1, embarquee2, surLaTerreFerme] });
     const journal = capterLesEntrees(banc);
 
     beginShipwreck(get, set);
     drainSwimCascade();
     const proprietaire = get().party[0];
     const perte = (p: Possession) => entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: p.uid, nom: possessionLabel(p, get().catalogue) } }, -1), { libelle: t('wreck.title') });
-    expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession'), 'un fait de perte par possession sombrée, chez son propriétaire').toEqual([navire, embarquee1, embarquee2].map(perte));
+    expect(journal.filter((e) => e.sorte === 'fait' && (e.fait.genre === 'possession' || e.fait.genre === 'chargement')),
+      'chaque lot de la cale perdu sur la coque, puis un fait de perte par possession sombrée, chez son propriétaire').toEqual([
+      lotPerdu(navire.uid, 'bois-mer', -100, 20, t('wreck.title')), lotPerdu(navire.uid, 'sel', -20, 0, t('wreck.title')), ...[navire, embarquee1, embarquee2].map(perte),
+    ]);
 
     const byUid = (uid: string) => get().possessions.find((p) => p.uid === uid);
     expect(byUid('pos-navire')?.destroyed).toBe(true);
@@ -390,11 +400,25 @@ describe('beginShipwreck — cascade Possession (#618 SOCLE POSSESSIONS, dernier
       items: [], vehicleId: 'cogue', naval: { morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     };
     const bete: Possession = { uid: 'pos-1', nature: 'bete', ownerId: h2.id, location: { kind: 'embarquee', hostUid: 'pos-navire' }, items: [], ref: { id: 'mule' } };
-    set({ vessel: { ...get().vessel!, escale: lieuDeTest('A') }, possessions: [navire, bete] });
+    set({ vessel: { ...get().vessel!, uid: navire.uid, escale: lieuDeTest('A') }, possessions: [navire, bete] });
     const source = { libelle: fixtureText('Incendie du port') };
     const perte = (p: Possession, proprietaire: Combatant) =>
       entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: p.uid, nom: possessionLabel(p, get().catalogue) } }, -1), source);
-    expect(sinistrerLesCoques(get, set, 100, new Map([[cleDeDe(0, 'coque'), 1]]), source)).toEqual([perte(navire, h1), perte(bete, h2)]);
+    expect(sinistrerLesCoques(get, set, 100, new Map([[cleDeDe(0, 'coque'), 1]]), source))
+      .toEqual([lotPerdu(navire.uid, 'bois-mer', -100, 0, source.libelle), perte(navire, h1), perte(bete, h2)]);
+  });
+
+  it('deux cogues possédées : seule sombre la Possession qui est le navire de campagne, par son uid (I1, #6869)', () => {
+    setRule('mer-naufrage-natation', 'intermediaire');
+    set({ party: [swim(get().party[0], 200)] } as never);
+    const cogue = (uid: string): Possession => ({
+      uid, nature: 'navire', ownerId: get().party[0].id, location: { kind: 'avec-son-proprietaire' },
+      items: [], vehicleId: 'cogue', naval: { morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    });
+    set({ vessel: { ...get().vessel!, uid: 'pos-campagne' }, possessions: [cogue('pos-autre'), cogue('pos-campagne')] });
+    beginShipwreck(get, set);
+    drainSwimCascade();
+    expect(get().possessions.map((p) => [p.uid, p.destroyed ?? false])).toEqual([['pos-autre', false], ['pos-campagne', true]]);
   });
 });
 

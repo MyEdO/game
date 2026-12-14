@@ -22,7 +22,7 @@ import {
   vendreALaHalle,
   type LandOffer,
 } from './landMarketFlow';
-import { bulkCarriers, CAMPAIGN_VESSEL_CARRIER_ID, primaryCargoCarrier } from './carriers';
+import { bulkCarriers, primaryCargoCarrier } from './carriers';
 import type { CargoCarrier, CargoLot } from '../engine/cargo';
 import type { Money } from '../engine/money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -69,9 +69,9 @@ const avecLAchat = <E extends { achat?: BrouillonDAchat }>(etat: E, achat: Broui
 /** MDG 15 l.319, l.325 */
 const PORT: FormuleDeMarche = {
   offres: (s) => s.port?.offers ?? [],
-  porteurs: (s, cat) => bulkCarriers(s, cat).filter((c) => c.id === CAMPAIGN_VESSEL_CARRIER_ID),
+  porteurs: (s, cat) => bulkCarriers(s, cat).filter((c) => c.id === s.vessel?.uid),
   devis: (s, porteurId, cargoId, enc) => devisDAchatEnPort(s, porteurId, cargoId, enc),
-  refusDuPorteur: (_s, porteurId) => (porteurId === CAMPAIGN_VESSEL_CARRIER_ID ? null : t('port.horsDuNavire')),
+  refusDuPorteur: (s, porteurId) => (porteurId === s.vessel?.uid ? null : t('port.horsDuNavire')),
   devisDeVente: devisDeVenteAuPort,
   refusDeVente: refusDeVenteAuPort,
   refusDeBradage: refusDeBradageEnPort,

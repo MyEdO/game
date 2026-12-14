@@ -3,7 +3,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { cargoTotalEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
-import { bulkCarriers, CAMPAIGN_VESSEL_CARRIER_ID, nomDuNavire, planDeTransfert } from './carriers';
+import { bulkCarriers, nomDuNavire, planDeTransfert } from './carriers';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { nomDeLaMarchandise } from './etatsDesLieux';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -47,7 +47,7 @@ export function possessionsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
   });
   const v = s.vessel;
   if (v) biens.push({
-    uid: 'campagne', nature: 'campagne', nom: nomDuNavire(v, cat),
+    uid: v.uid, nature: 'campagne', nom: nomDuNavire(v, cat),
     charge: cargoTotalEnc(v.cargo ?? []), capacite: entreeDe('vehicles', v.vehicleId, cat)?.ship?.capacity,
     lieu: v.escale && nomDuLieu(s.worldMap, v.escale), blessures: v.wounds, moral: v.morale.score, eau: v.waterLitres,
   });
@@ -81,11 +81,10 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const emplacement = p?.location.kind;
   const embarquer = p && emplacement !== 'embarquee' && !prive ? ciblesDEmbarquement(s, uid) : null;
   const porteurs = bulkCarriers(s, cat);
-  const fromId = v ? CAMPAIGN_VESSEL_CARRIER_ID : uid;
   const lots = (v?.cargo ?? p?.cargo ?? []).map((lot) => {
-    const choix = { fromId, lotId: lot.uid };
+    const choix = { fromId: uid, lotId: lot.uid };
     const plan = planDeTransfert(porteurs, choix);
-    const retenu = plan.from?.id === fromId && plan.lot?.uid === lot.uid;
+    const retenu = plan.from?.id === uid && plan.lot?.uid === lot.uid;
     return {
       nom: nomDeLaMarchandise(s, lot.cargoId), enc: lot.enc,
       destinations: !retenu ? [] : plan.dests.map((to) => {

@@ -800,7 +800,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
    *  imposés. Rend le banc, le héros et le membre à son dernier état dans la série. */
   function serieSurLeMembre(registres: Partial<CampaignVessel>, des: number[], nombre: number, o = op, { catalogue, tirage = 100 }: { catalogue?: EntreesDuBanc['catalogue']; tirage?: number } = {}) {
     const { banc, H } = horsBataille(testScene(), catalogue);
-    banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...registres } });
+    banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...registres, uid: 'navire-1' } });
     imposerLesD100(tirage);
     applyEffects(banc.getState, banc.setState, [auHasard(o)]);
     const etape = banc.getState().pendingCascade!.participants[0];
@@ -835,7 +835,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
       const n: Record<string, number> = {};
       let indices = 1;
       for (let i = 0; i < indices; i++) {
-        banc.setState({ ...avant, vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...registres } });
+        banc.setState({ ...avant, vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...registres, uid: 'navire-1' } });
         let tire = false;
         vi.spyOn(battleRng(), 'int').mockImplementation((min, max) => {
           if (tire) return min;
@@ -872,7 +872,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     ['15 présents sans inscrit : 15 postes, le dernier tient le rôle par défaut', {}, [0, 16 * 15 - 1], 'mousse'],
   ])('bornes du tirage, %s (MDG 15 l.161 ; MDG 14 l.15)', (_, registres, bornes, cible) => {
     const { banc } = horsBataille(testScene());
-    banc.setState({ vessel: registres && { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...registres } });
+    banc.setState({ vessel: registres && { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...registres, uid: 'navire-1' } });
     imposerLesD100(100);
     applyEffects(banc.getState, banc.setState, [auHasard(op)]);
     expect(vi.mocked(battleRng().int).mock.calls[0]).toEqual(bornes);
@@ -959,7 +959,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
   it('en bataille : refus nommé, aucun état posé', () => {
     const banc = ouvrirLeBanc();
     heroFaceAUnEnnemi(banc, testScene());
-    banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
     const avant = etatTouche(banc.getState());
     expect(() => applyEffects(banc.getState, banc.setState, [auHasard(op)])).toThrow(t('eff.attaquesSubiesSerieEngagee'));
     expect(etatTouche(banc.getState())).toEqual(avant);

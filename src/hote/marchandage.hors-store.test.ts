@@ -22,6 +22,7 @@ import {
   poserLeDeDuMarchandeur,
   trouverLAcheteur,
   prixEnVue,
+  NAVIRE_DE_TEST,
 } from '../noyau/cargaison.testkit';
 import { formatMoney, type Jeu } from '../noyau/index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -59,7 +60,7 @@ for (const port of [false, true]) for (const achat of [false, true]) {
     else aLaHalleDeTest(get, banc.setState, [h]);
     banc.setState({ scene: emptyScene('scene-P', 2, 2) });
     if (achat) lesDesA(10, 100, () => {
-      if (port) acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20);
+      if (port) acheterAuMarche(get, 'port', NAVIRE_DE_TEST, 'bois-mer', 20);
       else acheterAuMarche(get, 'marcheDeTerre', CONVOI_DE_TEST, 'vin-eau-de-vie', 10);
     });
     else {

@@ -13,7 +13,6 @@ import { findCargoById, type CargoDef } from '../engine/cargo';
 import { currentSeason } from '../engine/travelStages';
 import { devisDAchatDeCargaison } from './landMarketFlow';
 import { devisDAchatEnPort } from './portFlow';
-import { CAMPAIGN_VESSEL_CARRIER_ID } from './carriers';
 import { composerLeJeu } from '../hote/catalogue';
 import { withBourseMoney } from '../engine/bourse';
 import { PA_PER_CO, fromBrass, toBrass } from '../engine/money';
@@ -50,7 +49,7 @@ function prixDuLivre(p: Partie, cargoId: string): number {
 function marcheDeRecolte(voie: 'terre' | 'mer', regionConnue: boolean) {
   const mer = voie === 'mer';
   const fenetre = mer ? 'port' : 'marcheDeTerre';
-  const porteur = mer ? CAMPAIGN_VESSEL_CARRIER_ID : 'convoi';
+  const porteur = mer ? 'navire' : 'convoi';
   const aliment = mer ? 'cereales' : 'vivres';
   const nonAliment = mer ? 'sel' : 'metal';
   const offreDe = (cargoId: string) => {
@@ -74,7 +73,7 @@ function marcheDeRecolte(voie: 'terre' | 'mer', regionConnue: boolean) {
     party: [h],
     modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: reikland, prixDesAlimentsPct: 100 }],
     ...(mer ? {
-      vessel: { uid: 'navire', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: lieuDeTest('A'), cargo: [reserve] },
+      vessel: { uid: porteur, vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: lieuDeTest('A'), cargo: [reserve] },
       port: { placeId: lieuDeTest('A'), label: 'Marché', port: maritime, offers: [offre, autreOffre].map((o) => ({ ...o, surplus: false })) },
     } : {
       possessions: [{ uid: porteur, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [reserve] }],
@@ -106,7 +105,7 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
   });
 
   it('mer : un lot de 10 Enc d’un bien à P CO au livre coûte 10·P CO avant Marchandage (MDG 15 l.436)', () => {
-    const vessel = { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: 'A' } as unknown as CampaignVessel;
+    const vessel = { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: 'A' } as unknown as CampaignVessel;
     const p = partie({
       id: 'm', label: 'Mer', routes: [],
       places: [{ id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a' }, port: { taille: 4, richesse: 4, production: ['sel', 'metaux', 'bois-mer'] } as never }],
@@ -117,7 +116,7 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
       expect(offres.length, 'port sans offre de bien à prix saisonnier').toBeGreaterThan(0);
       for (const o of offres) {
         const P = prixDuLivre(p, o.cargoId);
-        expect(devisDAchatEnPort(p.etat(), CAMPAIGN_VESSEL_CARRIER_ID, o.cargoId, 10).estimationGold, `${o.cargoId} à ${P} CO l’Enc`).toBe(Math.round(10 * P));
+        expect(devisDAchatEnPort(p.etat(), 'navire-1', o.cargoId, 10).estimationGold, `${o.cargoId} à ${P} CO l’Enc`).toBe(Math.round(10 * P));
       }
     } finally {
       p.fermer();

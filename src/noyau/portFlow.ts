@@ -83,7 +83,7 @@ import { vivrePerissable, type QuantitesDeVivres } from '../engine/provisions';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
-import { CAMPAIGN_VESSEL_CARRIER_ID } from './carriers';
+import { faitsDeCargaison } from './carriers';
 
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -220,7 +220,7 @@ export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
   const plancherGold = termes?.prixGoldAu(consigne ?? -remiseMaximaleDeMarchandage(s.party, cat)) ?? 0;
   const base = { enc: want, max, estimationGold: termes?.prixGoldAu(consigne ?? 0) ?? 0, plancherGold, surcharge: want > libre, offre };
   const refus = !offre || !s.vessel ? t('port.offreAbsente')
-    : porteurId !== CAMPAIGN_VESSEL_CARRIER_ID ? t('port.horsDuNavire') : want <= 0 ? humanizeRefus({ motif: 'calePleine' })
+    : porteurId !== s.vessel.uid ? t('port.horsDuNavire') : want <= 0 ? humanizeRefus({ motif: 'calePleine' })
     : termes?.refus?.raison ?? refusDit(refusDuMontant(s, toMoney({ gold: plancherGold })));
   return refus === null && offre ? { ...base, offre, refus } : { ...base, refus: refus ?? t('port.offreAbsente') };
 }
@@ -581,7 +581,7 @@ function dechargerLeLot(get: Get, set: Set, uid: string): EntreeDuJournal[] {
   const cargo = (vessel.cargo ?? []).flatMap((l) => (l.uid !== uid ? [l] : l.enc > perdus ? [{ ...l, enc: l.enc - perdus }] : []));
   const { perteAuDechargement: _p, ...reste } = vessel;
   set({ vessel: { ...reste, cargo } });
-  return [ligneDeTexte(t('eff.perteDechargee', { enc: perdus, cargo: findCargoById(lot.cargoId, get().catalogue)?.label ?? lot.cargoId }))];
+  return perdus ? faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: -perdus }], cargoTotalEnc(cargo), { libelle: t('eff.sourcePerteAuDechargement') }) : [];
 }
 
 /** Refus de brader le lot `cargoId` au port ouvert : port qui ne rachète pas ce lot (`dumpingPricePct` nul,
@@ -742,8 +742,8 @@ export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeViv
   const achats = (Object.entries(quantites) as [Id<'trapping'>, number][]).filter(([, n]) => n > 0);
   const lines = [
     ligneDeTexte(t('port.avitaille', { rations: achats.reduce((s, [, n]) => s + n, 0), tonneaux, cost: formatMoney(devis.total) })),
-    ...achats.flatMap(([id, n]) => ajouterDesRations(get, set, n, id)),
-    ...(tonneaux > 0 ? ajouterDeLEau(get, set, tonneaux) : []),
+    ...achats.flatMap(([id, n]) => ajouterDesRations(get, set, n, id, { libelle: t('ecran.escale.avitailler') })),
+    ...(tonneaux > 0 ? ajouterDeLEau(get, set, tonneaux, { libelle: t('ecran.escale.avitailler') }) : []),
   ];
   get().ecrireAuJournal(lines);
   return lines;

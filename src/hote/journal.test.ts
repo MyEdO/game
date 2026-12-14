@@ -3,9 +3,11 @@ import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee } from '../engine/journal';
 import {
   entreeDeFait,
+  faitDeChargement,
   faitDEquipage,
   faitDeGages,
   faitDeJauge,
+  faitDePossession,
   faitDePrivation,
   type Applique,
   type FaitApplique,
@@ -730,6 +732,34 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
     const e = entreeDeFait(coque(), fait);
     expect(redigerLEntree(e)).toBe(phrase);
     expect(tonDeLEntree(e)).toBe(ton);
+  });
+});
+
+describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d’un vivre de cale et le port d’une commission (MDG 14 l.242 ; MDG 15 l.33-36, l.250, l.261 ; #6869)', () => {
+  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
+  const VIN = { id: 'vin', nom: 'Vin' };
+  const CHARRETTE = { id: 'pos-1', nom: 'Charrette' };
+  const tempete = { libelle: fixtureText('Tempête') };
+  it.each<[string, FaitApplique, string, string]>([
+    ['eau embarquée', faitDeChargement(coque(), 'eau', 200, 450), 'La Sirène : +200 L d’eau douce (reste 450 L) (Tempête).', 'reussite'],
+    ['eau bue', faitDeChargement(coque(), 'eau', -30, 420), 'La Sirène : −30 L d’eau douce (reste 420 L) (Tempête).', 'echec'],
+    ['tonneaux à sec', faitDeChargement(coque(), 'eau', -20, 0), 'La Sirène : −20 L d’eau douce, les tonneaux sont à sec (Tempête).', 'echec'],
+    ['lot chargé', faitDeChargement(coque(), 'cargaison', 10, 60, { objet: VIN }), 'La Sirène : +10 Enc de Vin (reste 60 Enc) (Tempête).', 'reussite'],
+    ['lot perdu d’une Possession', faitDeChargement(coque(), 'cargaison', -30, 10, { objet: VIN, porteur: CHARRETTE }), 'La Sirène : −30 Enc de Vin (« Charrette ») (reste 10 Enc) (Tempête).', 'echec'],
+    ['dernier lot perdu', faitDeChargement(coque(), 'cargaison', -10, 0, { objet: VIN }), 'La Sirène : −10 Enc de Vin, plus aucune cargaison (Tempête).', 'echec'],
+    ['vivre de cale, son reste', faitDePossession(coque(), { trapping: 'ration', nom: fixtureText('Ration') }, -9, 3), 'La Sirène perd 9× Ration (reste 3) (Tempête).', 'echec'],
+  ])('%s', (_, fait, phrase, ton) => {
+    const e = entreeDeFait(coque(), fait, tempete);
+    expect(redigerLEntree(e)).toBe(phrase);
+    expect(tonDeLEntree(e)).toBe(ton);
+  });
+
+  it('la pose d’une commission dit le port qui l’attend', () => {
+    const c = coque();
+    const pose = (lieu?: { id: string; nom: string }) => entreeDeFait(c, {
+      genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'commission', montant: { brass: 48_000 } }, valeur: 1, ...(lieu ? { lieu } : {}),
+    }, tempete);
+    expect(redigerLEntree(pose({ id: 'altdorf', nom: 'Altdorf' }))).toBe(redigerLEntree(pose())?.replace(' (Tempête).', ' — Altdorf (Tempête).'));
   });
 });
 

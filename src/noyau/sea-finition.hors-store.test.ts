@@ -188,8 +188,11 @@ describe('#28 Température en mer (MDG 13 l.203-225) — câblée au jour', () =
     get().partirEnVoyage('r1', 'mer');
     await runOneSeaDay();
     // Une journée entière est passée : l'eau a été consommée (crew × litres de la bande).
-    expect(get().vessel!.waterLitres).toBeLessThan(500);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Eau douce|À SEC/);
+    const reste = get().vessel!.waterLitres!;
+    expect(reste).toBeLessThan(500);
+    expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'chargement')).toEqual([
+      expect.objectContaining({ source: { libelle: t('sv.sourceEauBue') }, fait: expect.objectContaining({ contenu: 'eau', cible: get().vessel!.uid, valeur: reste - 500, total: reste }) }),
+    ]);
   });
 });
 
@@ -322,7 +325,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     get().ouvrirLePort();
     const offer = get().port!.offers[0];
     const before = partyMoneyTotal(get).gold;
-    acheterAuMarche(get, 'port', 'vessel', offer.cargoId, Math.min(10, offer.enc));
+    acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, Math.min(10, offer.enc));
     await drainPortSellCascade(); // #266 — l'achat marchande par cascade (openRoll), comme la vente
     const vessel = get().vessel!;
     expect((vessel.cargo ?? []).length).toBe(1);
@@ -358,8 +361,8 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     get().fenetreChoisir('port', 'offre', offer.cargoId);
     const plafond = Math.min(offer.enc, 160); // plafond dur : 450 − 290
     expect(reglageDuChoixDeFenetre(get(), 'port', 'encombrement').bornes?.max, 'l’Enc se borne au plafond dur').toBe(plafond);
-    expect(acheterAuMarche(get, 'port', 'vessel', offer.cargoId, plafond + 1), 'au-delà du plafond dur').toBe(t('choix.refus.bornes'));
-    acheterAuMarche(get, 'port', 'vessel', offer.cargoId, plafond);
+    expect(acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond + 1), 'au-delà du plafond dur').toBe(t('choix.refus.bornes'));
+    acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond);
     await drainPortSellCascade(); // #266 — Marchandage d'achat SURFACÉ (cascade openRoll)
     const enc = (get().vessel!.cargo ?? []).reduce((s, l) => s + l.enc, 0);
     expect(enc).toBeLessThanOrEqual(450); // jamais au-delà du maximum absolu (150 %)

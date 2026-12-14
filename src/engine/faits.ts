@@ -199,6 +199,20 @@ export interface FaitDeJauge extends FaitSurUneCible {
   bande?: Designe;
 }
 
+/** L'eau ou la cargaison d'un porteur qui varie. MDG 14 l.242 ; MDG 15 l.33-36, l.250 ; #327 */
+export interface FaitDeChargement extends FaitSurUneCible {
+  genre: 'chargement';
+  contenu: 'eau' | 'cargaison';
+  /** La cargaison (`cargoes`) touchée ; absent pour l'eau. */
+  objet?: Designe;
+  /** La Possession qui porte le chargement, quand la cible est son propriétaire (charrette, bête). */
+  porteur?: Designe;
+  /** Variation signée : litres (eau), Enc (cargaison) ; jamais 0. */
+  valeur: number;
+  /** Le stock du même contenu sur le porteur après le fait. */
+  total: number;
+}
+
 /** Pourquoi l'effectif de l'équipage, ou un de ses registres, varie. */
 export type RaisonDEquipage = 'perte' | 'mort' | 'desertion' | 'tribut' | 'recrue' | 'recueilli' | 'engage' | 'congedie' | 'ajustement';
 
@@ -247,6 +261,8 @@ export type FaitDEffet = FaitSurUneCible & {
   duree?: DureeDuFait;
   /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
   arme?: ObjetTenu;
+  /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.261 */
+  lieu?: Designe;
 } & ({ op: OpAppliquee; valeur: 1 } | { op: OpLevable; valeur: -1 });
 
 /** La Localisation qu'une Blessure critique frappe. */
@@ -311,6 +327,8 @@ export interface FaitDePossession extends FaitSurUneCible {
   objet: ObjetPossede;
   /** Le nombre d'unités entrées (+) ou sorties (−) ; jamais 0. */
   valeur: number;
+  /** Le nombre d'unités du même objet que la cible détient après le fait (les vivres d'une cale). */
+  total?: number;
 }
 
 /** Une affliction psychologique où la cible tombe (`valeur` 1) ou dont elle sort (`valeur` −1). LDB 21 l.9 */
@@ -419,7 +437,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
-  | FaitDeJauge | FaitDEquipage;
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -440,9 +458,10 @@ export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, 
 export const faitDePrix = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, sens: SensDuPrix, prix?: FaitDePrix['prix']): FaitDePrix =>
   ({ genre: 'prix', cible: cible.id, camp: campOf(cible), valeur, sens, ...(prix ? { prix } : {}) });
 
-/** Le fait de possession de `valeur` unités (signée) du bien `objet` sur `cible`. */
-export const faitDePossession = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetPossede, valeur: number): FaitDePossession =>
-  ({ genre: 'possession', cible: cible.id, camp: campOf(cible), objet, valeur });
+/** Le fait de possession de `valeur` unités (signée) du bien `objet` sur `cible`, qui en détient `total` après lui quand
+ *  le fait le dit. */
+export const faitDePossession = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetPossede, valeur: number, total?: number): FaitDePossession =>
+  ({ genre: 'possession', cible: cible.id, camp: campOf(cible), objet, valeur, ...(total !== undefined ? { total } : {}) });
 
 /** Le bien qu'est l'instance `it` : son trapping, ou son profil personnalisé, par son libellé à la naissance du fait. */
 export const objetPossede = (it: Pick<ItemInstance, 'trappingId' | 'label'>): ObjetPossede =>
@@ -468,6 +487,11 @@ export const faitDeJauge = (cible: Pick<Combatant, 'id' | 'kind'>, jauge: FaitDe
  *  présent et `nominal` après le fait, le `role` visé et la `solde` hebdomadaire quand le fait les dit. */
 export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'kind'>, raison: RaisonDEquipage, valeur: number, effectif: number, nominal: number, detail: Pick<FaitDEquipage, 'role' | 'solde'> = {}): FaitDEquipage =>
   ({ genre: 'equipage', cible: cible.id, camp: campOf(cible), raison, valeur, effectif, nominal, ...detail });
+
+/** Le fait de chargement `contenu` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sur la cargaison `objet` et
+ *  la Possession `porteur` quand le fait les dit. */
+export const faitDeChargement = (cible: Pick<Combatant, 'id' | 'kind'>, contenu: FaitDeChargement['contenu'], valeur: number, total: number, detail: Pick<FaitDeChargement, 'objet' | 'porteur'> = {}): FaitDeChargement =>
+  ({ genre: 'chargement', cible: cible.id, camp: campOf(cible), contenu, ...detail, valeur, total });
 
 /** Le fait de logement de `cible` pour la prise `prise` : `valeur` sous de cuivre (négative) payés, ou son départ impayé. */
 export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'kind'>, prise: FaitDeLogement['prise'], valeur: number, depart?: true): FaitDeLogement =>

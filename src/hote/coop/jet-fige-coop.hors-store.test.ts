@@ -116,7 +116,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     });
     if (enMer) {
       banc.setState({ gameTime: 8 * 60, vessel: {
-        vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
         meteosImposees: [{ label: 'Brouillard', jusqua: MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
       } });
       const plan = buildSeaPlan(banc.getState, 'route', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' })!;
