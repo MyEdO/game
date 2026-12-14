@@ -95,7 +95,7 @@ export const FENETRE_DE_COMBAT = {
     { role: 'socle', ruban: '', zones: ['combat.avis', 'combat.apercu', 'combat.offres', 'combat.rapides'] },
     {
       role: 'fenetre', ruban: '', places: {
-        gauche: { zone: 'fenetre.corps', ids: ['heros/', 'jet'], rang: 0 },
+        gauche: { zone: 'fenetre.corps', ids: ['heros/', 'jet', 'defense/jet'], rang: 0 },
         droite: { zone: 'fenetre.corps', ids: ['autre/', 'defense', 'attaque'], rang: 0 },
         centre: { zone: 'fenetre.corps', ids: ['consigne', 'critique'] },
         large: { zone: 'fenetre.corps', ids: ['table'] },

@@ -22,7 +22,7 @@ const avant = (nom: string, test: string, seuil: number, reglages: Choix[], corp
     'fenetre.titre': [ligne('titre', 'Défense')],
     'fenetre.corps': [
       ligne('arme', 'Hache'), ligne('cible', 'Cible : Berta'), ligne('sorte', 'Test opposé'),
-      jet('jet', { qui: COMBATTANTS.berta.nom, combattant: 'berta', libelle: test, cible: `≤ ${seuil}`, reserves: reservesDuJet(RESERVES.berta) }),
+      jet('defense/jet', { qui: COMBATTANTS.berta.nom, combattant: 'berta', libelle: test, cible: `≤ ${seuil}`, reserves: reservesDuJet(RESERVES.berta) }),
       jet('attaque', { qui: COMBATTANTS.orc.nom, combattant: 'orc', libelle: COUP.test, cible: `≤ ${COUP.seuil}`, resultat: '24', dr: 'DR +1', verdict: 'Réussite', ton: 'reussite' }),
       ...corps,
     ],

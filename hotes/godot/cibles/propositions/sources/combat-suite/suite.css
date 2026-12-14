@@ -1,21 +1,5 @@
 /* Suite du combat (#3935) : ce que les états de magie et de réaction ajoutent à `../combat/combat.css`. */
 
-/* la surincantation : le sort, les pas à répartir par axe, les cibles désignées */
-#verdict.surinc{display:grid;grid-template-columns:1fr 236px;column-gap:16px;height:116px;padding:0 14px 0 16px;text-align:left}
-.surinc .sort .sous-titre{margin-bottom:4px}
-.surinc .sort p{margin-top:4px}
-.axes .t{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#4a3420;padding-bottom:0;border-bottom:1px solid rgba(60,40,20,.4);margin-bottom:3px}
-.axes .t .nom-propre{white-space:nowrap}
-.axe{display:grid;grid-template-columns:62px 44px 1fr 46px;align-items:center;height:20px;font-size:12.5px;color:#2a1d12}
-.axe em{grid-column:2/5;font-size:12.5px;color:#8a7a5c}
-.axe b{font-family:"Fell SC";font-weight:400;font-size:14px;text-align:right;padding-right:10px}
-.axe.ferme{color:#8a7a5c}
-.cibles-du-sort{display:flex;flex-direction:column;gap:9px;padding-left:16px}
-.c-s{display:flex;flex-direction:row-reverse;align-items:center;gap:11px;text-align:right}
-.c-s .nom-propre{white-space:nowrap}
-.c-s .sous-titre{white-space:nowrap}
-
-
 /* une table tirée, dans le gabarit du coup critique */
 .tete-c{display:flex;align-items:center;gap:22px}
 .tirage{display:flex;align-items:center;gap:10px;font-size:12px;line-height:15px;color:#5a2a12}
@@ -25,10 +9,6 @@
 .expose .points{margin-top:14px;width:196px}
 .points .pas{margin-left:5px}
 .deux{display:flex;gap:12px;margin-top:8px}
-
-/* ce qu'un Test décide, la ligne que le dé désigne */
-.enjeu{padding-left:22px}
-.enjeu table{margin-top:6px}
 
 /* la relance : le premier jet reste lisible */
 .relance{color:#5a2a12;white-space:nowrap}

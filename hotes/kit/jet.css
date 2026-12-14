@@ -1,5 +1,5 @@
 /* Les pièces du jet de la fenêtre du bas (`jet.ts`, #3935, #6896) : le camp, le verdict, le réglage, les conséquences,
-   les testeurs, la bascule, la silhouette des localisations. Une seule source, que `kit.css` et la feuille des maquettes
+   les testeurs, la bascule, la silhouette des localisations, la Surincantation et ce qu'un Test décide (`tour.ts`). Une seule source, que `kit.css` et la feuille des maquettes
    (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après le récit (`recit.css`). */
 /* le fond ne range rien : chaque place y a son rect (`PLACES`, `ecran.ts`), le contenu s'y adapte */
 #jet .place{min-width:0}
@@ -76,3 +76,21 @@
 .silhouette .zone{fill:rgba(74,52,32,.3);stroke:#3a2815;stroke-width:1.3;stroke-linejoin:round}
 .silhouette .zone.choisie{fill:#dcb85c;stroke:#2a1a08;stroke-width:1.5}
 .silhouette .zone.touchee{fill:#9c2a1a;stroke:#4a0f08;stroke-width:1.5}
+/* la surincantation : le sort, les pas à répartir par axe, les cibles désignées */
+#verdict.surinc{display:grid;grid-template-columns:minmax(0,1fr) 192px;column-gap:12px;height:auto;padding:0 6px 0 10px;text-align:left}
+.surinc .sort .sous-titre{margin-bottom:4px}
+.axes .t{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#4a3420;padding-bottom:0;border-bottom:1px solid rgba(60,40,20,.4);margin-bottom:3px}
+.axes .t .nom-propre{white-space:nowrap}
+.axe{display:grid;grid-template-columns:52px 40px 1fr 40px;align-items:center;height:20px;font-size:12.5px;color:#2a1d12}
+.axe em{grid-column:2/5;font-size:12.5px;color:#8a7a5c}
+.axe b{font-family:"Fell SC";font-weight:400;font-size:14px;text-align:right;padding-right:10px}
+.axe.ferme{color:#8a7a5c}
+.cibles-du-sort{display:flex;flex-direction:column;gap:9px;padding-left:10px}
+.c-s{display:flex;flex-direction:row-reverse;align-items:center;gap:11px;text-align:right}
+.c-s .nom-propre{white-space:nowrap}
+.c-s .sous-titre{white-space:nowrap}
+#verdict.surinc .sort p{font-size:12px;line-height:16px}
+/* ce qu'un Test décide (`enjeu`) : la ligne que le dé désigne, l'effet d'une issue passe à la ligne serré, sa rangée au plus de deux lignes */
+#jet .enjeu{padding-left:14px;height:100%}
+#jet .enjeu table{margin-top:6px}
+#jet .enjeu td.valeur{white-space:normal;line-height:17px}
