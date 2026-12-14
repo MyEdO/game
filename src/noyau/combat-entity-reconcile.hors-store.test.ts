@@ -1,12 +1,20 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver, finishCombatEnd } from './combatFlow';
 import { removeEntities } from './combatPlacement';
 import { seatPoseOf, seatSlotsOf } from './monde/seating';
 import { createHero } from '../engine/character';
 import { inanimateCombatant } from '../engine/inanimate';
+import { isInanimate } from '../engine/structures';
+import { vehicleCombatant } from '../engine/vehicle';
+import { poserLEtat } from '../engine/conditions';
+import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
+import type { Combatant } from '../engine/types';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { NAVIRE_A_PORTE, navireAPorteDuLivreDeTest, vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { reliefEtToitureDeTest, testScene } from '../scenes/test-fixture';
 import { type Scene, type SceneEntity } from './monde/scene';
 
@@ -76,32 +84,131 @@ describe('Identité unifiée SceneEntity ↔ Combatant (fix embuscade)', () => {
   });
 });
 
-describe('checkBattleOver — un engin INERTE ne compte ni pour la victoire ni pour la défaite (AA 10 l.136-193)', () => {
-  const mkInertEngine = (id: string, kind: 'ennemi' | 'heros') => {
-    const c = inanimateCombatant({ id, label: 'Baliste', refId: 'baliste', bodyShape: 'engin', inert: true });
+describe('checkBattleOver — un camp sans personne en action est vaincu, quel qu’objet inanimé lui reste (LDB 13 l.19 ; MDG 13 l.119 ; MDG 14 l.128)', () => {
+  const chariot = vehiculeDuLivreDeTest('chariot-du-livre-de-test');
+  const chariotTerrestre = { ...chariot, hull: { ...chariot.hull!, propulsion: 'terrestre' as const } };
+  const vehicules = { 'vehicles.json': [navireAPorteDuLivreDeTest(), chariotTerrestre] };
+  const CAT = catalogueAvec(vehicules, catalogueDuBanc(SANS_DEROUTE).composition);
+  beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
+
+  const porteurs: [string, (id: string) => Combatant][] = [
+    ['coque navale sans équipage', (id) => vehicleCombatant(entreeDe('vehicles', NAVIRE_A_PORTE, CAT)!, id, undefined, CAT)!],
+    ['coque terrestre', (id) => vehicleCombatant(entreeDe('vehicles', chariot.id, CAT)!, id, undefined, CAT)!],
+    ['engin inerte', (id) => inanimateCombatant({ id, label: 'Baliste', refId: 'baliste', bodyShape: 'engin', inert: true })],
+  ];
+  const poser = (porteur: (id: string) => Combatant, id: string, kind: 'ennemi' | 'heros'): Combatant => {
+    const c = porteur(id);
     c.kind = kind; c.pos = { x: 1, y: 1 };
+    banc.getState().battle!.combatants.push(c);
     return c;
   };
+  const aTerre = (kind: 'ennemi' | 'heros') => { for (const c of banc.getState().battle!.combatants) if (c.kind === kind && !isInanimate(c)) c.dead = true; };
+  const constater = () => { banc.setState({ battle: { ...banc.getState().battle! } }); checkBattleOver(banc.getState, banc.setState); draineCascade(banc.getState); };
 
-  it('victoire NON bloquée par un engin ENNEMI inerte (immune) — on tue l’équipage, pas la pièce', () => {
+  it.each(porteurs)('%s HOSTILE : les ennemis à terre → victoire', (_, porteur) => {
     startFixtureCombat();
-    const b = banc.getState().battle!;
-    for (const c of b.combatants) if (c.kind === 'ennemi') c.dead = true; // ennemis/équipage vaincus
-    b.combatants.push(mkInertEngine('empl-enemy', 'ennemi'));            // l'affût ennemi reste (immune, jamais tué)
-    banc.setState({ battle: { ...b } });
-    checkBattleOver(banc.getState, banc.setState);
-    draineCascade(banc.getState);
-    expect(banc.getState().battle!.over).toBe('victoire'); // l'engin inerte ne maintient PAS enemiesAlive
+    poser(porteur, 'porteur-hostile', 'ennemi');
+    aTerre('ennemi');
+    constater();
+    expect(banc.getState().battle!.over).toBe('victoire');
   });
 
-  it('défaite NON bloquée par un engin ALLIÉ inerte (`kind:hero`)', () => {
+  it.each(porteurs)('%s du GROUPE : les héros à terre → défaite', (_, porteur) => {
     startFixtureCombat();
-    const b = banc.getState().battle!;
-    for (const c of b.combatants) if (c.kind === 'heros') c.dead = true; // groupe anéanti
-    b.combatants.push(mkInertEngine('empl-ally', 'heros'));             // l'affût allié reste
-    banc.setState({ battle: { ...b } });
+    poser(porteur, 'porteur-allie', 'heros');
+    aTerre('heros');
+    constater();
+    expect(banc.getState().battle!.over).toBe('defaite');
+  });
+
+  it('à la clôture de la fin de combat (`finishCombatEnd`), la coque alliée sans équipage ne garde pas le groupe en vie', () => {
+    startFixtureCombat();
+    poser(porteurs[0][1], 'coque-alliee', 'heros');
+    aTerre('heros');
+    banc.setState({ battle: { ...banc.getState().battle! } });
+    finishCombatEnd(banc.getState, banc.setState);
+    expect(banc.getState().battle!.over).toBe('defaite');
+  });
+
+  it('contre-témoin : un ennemi debout à côté de la coque hostile garde la bataille ouverte', () => {
+    startFixtureCombat();
+    poser(porteurs[0][1], 'coque-hostile', 'ennemi');
+    const [, ...tombes] = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi' && !isInanimate(c));
+    for (const c of tombes) c.dead = true;
+    constater();
+    expect(banc.getState().battle!.over).toBeNull();
+  });
+
+  it('une monture de scène hostile debout, les autres ennemis à terre : la bataille reste ouverte (LDB 14 l.184 ; CRB 036 l.243)', () => {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    banc.setState({ party: [hero], battle: null });
+    banc.getState().lancerLaScene(testScene());
+    const sc = banc.getState().scene!;
+    banc.setState({ scene: { ...sc, encounters: sc.encounters.map((e) => ({ ...e, members: (e.members ?? []).map((m, i) => (i === 0 ? { ...m, mount: true } : m)) })) } });
+    banc.getState().lancerLeCombat('enc-mutants');
+    const ennemis = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+    expect(ennemis.filter((c) => c.mountable).length, 'prémisse : une monture de scène').toBe(1);
+    for (const c of ennemis.filter((x) => !x.mountable)) c.dead = true;
+    constater();
+    expect(banc.getState().battle!.over).toBeNull();
+  });
+
+  it('une coque terrestre hostile spawnée par la scène, sa créature à terre → victoire', () => {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    banc.setState({ party: [hero], battle: null });
+    const sc = testScene();
+    const [garde] = sc.encounters[0].members!;
+    banc.getState().lancerLaScene({
+      ...sc,
+      entities: [...sc.entities, { id: 'chariot', kind: 'personnage', vehicule: { id: chariot.id }, pos: { x: 12, y: 4 } }],
+      encounters: [{ ...sc.encounters[0], members: [garde, { entityId: { id: 'chariot' }, side: 'ennemi' }] }],
+    });
+    banc.getState().lancerLeCombat('enc-mutants');
+    const battle = banc.getState().battle!;
+    expect(battle.combatants.filter((c) => c.kind === 'ennemi').map((c) => [c.id, isInanimate(c)]), 'prémisse').toEqual([[garde.entityId.id, false], ['chariot', true]]);
+    aTerre('ennemi');
+    constater();
+    expect(banc.getState().battle!.over).toBe('victoire');
+  });
+
+  it('l’équipage d’une coque fuit en déroute : la coque est prise dans la même passe → victoire (MDG 13 l.420 ; MSRC 14 l.163-165)', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueAvec(vehicules, catalogueDuBanc({ 'deroute-seuil-fuite': 50 }).composition) });
+    startFixtureCombat();
+    const coque = poser(porteurs[0][1], 'coque-en-deroute', 'ennemi');
+    coque.crewIds = enrolledEntityIds();
+    const [tombe1, tombe2, fuyard] = coque.crewIds.map((id) => banc.getState().battle!.combatants.find((c) => c.id === id)!);
+    tombe1.dead = true; tombe2.dead = true;
+    banc.setState({ battle: { ...banc.getState().battle! } });
     checkBattleOver(banc.getState, banc.setState);
-    expect(banc.getState().battle!.over).toBe('defaite'); // l'engin inerte ne maintient PAS heroesAlive
+    expect([fuyard.exitReason, coque.exitReason], 'une seule passe : la fuite, puis la prise').toEqual(['fuite', 'prise']);
+    draineCascade(banc.getState);
+    expect(banc.getState().battle!.over).toBe('victoire');
+  });
+
+  describe('woundsThreshold sur une coque à équipage (MDG 15 l.143)', () => {
+    const coqueEquipee = (): Combatant => {
+      startFixtureCombat();
+      const coque = poser(porteurs[0][1], 'coque-cible', 'ennemi');
+      coque.crewIds = enrolledEntityIds();
+      const b = banc.getState().battle!;
+      banc.setState({ battle: { ...b, victoryCondition: { type: 'woundsThreshold', targetId: { id: coque.id }, atOrBelowPercent: 50 } } });
+      return coque;
+    };
+
+    it('l’équipage à terre, la coque prise au-dessus du seuil → victoire', () => {
+      const coque = coqueEquipee();
+      aTerre('ennemi');
+      constater();
+      expect(coque.exitReason, 'prémisse : la coque est prise').toBe('prise');
+      expect(banc.getState().battle!.over).toBe('victoire');
+    });
+
+    it('la coque coulée au-dessus du seuil, son équipage par-dessus bord → victoire', () => {
+      const coque = coqueEquipee();
+      poserLEtat(coque, ETATS_HORS_DE_COMBAT.vehicule, 1, CAT, { auteur: null });
+      constater();
+      expect(banc.getState().battle!.over).toBe('victoire');
+    });
   });
 });
 

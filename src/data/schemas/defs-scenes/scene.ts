@@ -695,8 +695,9 @@ export const threatTierSchema = z.enum(['dangereuse', 'tresDangereuse', 'extreme
  *  des `Trigger`/`SceneEffectZone` (`inRect`, `combatGeometry.ts`) — aucun 2e mécanisme de zone.
  *  `woundsThreshold` (#215) : sortie à seuil de dommage partiel — une cible à `atOrBelowPercent` % de
  *  ses Blessures de départ OU MOINS sort du combat : `targetId` désigne un membre de la rencontre
- *  (`MEMBRES_DE_LA_RENCONTRE`, son `entityId` = `Combatant.id` au spawn) ; absent, CHAQUE adversaire sort
- *  ainsi, et la victoire vient quand aucun ne reste (`MDG 15 l.143`, `l.166-168`). Un navire amène son
+ *  (`MEMBRES_DE_LA_RENCONTRE`, son `entityId` = `Combatant.id` au spawn), et la victoire vient à son seuil OU
+ *  quand aucun adversaire ne reste ; absent, CHAQUE adversaire sort ainsi, et la victoire vient quand aucun ne
+ *  reste (`MDG 15 l.143`, `l.166-168`). Un navire amène son
  *  pavillon, une créature est repoussée. Le RAW ne chiffre AUCUN seuil de reddition ; seul précédent
  *  chiffré, le monstre marin à la moitié de ses Blessures (`MDG 15 l.143`, `l.166-168`).
  *  `atOrBelowPercent` reste une valeur ÉDITABLE par rencontre (AGENTS.md règle 7).

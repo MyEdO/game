@@ -55,6 +55,7 @@ import { garanti } from '../lib/garanti';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 import { avecLeMontant, fromBrass, toBrass } from '../engine/money';
 import { checkBattleOver } from './combatFlow';
+import { isInanimate } from '../engine/structures';
 import { humanizeFlow } from './codex/humanize';
 import { currentPort, devisDAchatEnPort, devisDAvitaillement, ouvrirLePort, recruterLEquipage, rolesRecrutables, vivresAchetables } from './portFlow';
 import { nomDuNavire } from './carriers';
@@ -1497,11 +1498,12 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
     expect(faitsDe(get().journal).filter((f) => f.genre === 'jauge')).toEqual([expect.objectContaining({ jauge: 'manann', valeur: apres - avant, total: apres })]);
   });
 
-  it('Triton non vaincu (défaite) : l’Humeur ne bouge pas', () => {
+  it('Triton non vaincu (défaite) : les personnes du groupe à terre, la coque à flot, l’Humeur ne bouge pas', () => {
     enMer();
     const avant = vesselManann(get().vessel!, get().catalogue).score;
     jouerFlowEntier(runFlow(get, set, consequence('triton')!, 'Triton !'));
-    for (const c of get().battle!.combatants.filter((x) => x.kind === 'heros')) c.dead = true;
+    expect(get().battle!.combatants.some((x) => x.kind === 'heros' && isInanimate(x)), 'prémisse : la coque du groupe').toBe(true);
+    for (const c of get().battle!.combatants.filter((x) => x.kind === 'heros' && !isInanimate(x))) c.dead = true;
     expect(checkBattleOver(get, set)).toBe(true);
     expect(get().battle!.over).toBe('defaite');
     expect(vesselManann(get().vessel!, get().catalogue).score).toBe(avant);

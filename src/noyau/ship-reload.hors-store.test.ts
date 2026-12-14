@@ -158,11 +158,13 @@ describe('cycle bordée → recharge → re-bordée (MDG 12-14)', () => {
   const foe = (): Combatant =>
     combattantDeTest({ id: 'target', label: 'Cogue', kind: 'ennemi', bodyShape: 'vehicule', creatureId: 'knarr', pos: { x: 9, y: 5 },
       characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 40, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-      wounds: blessuresDeBase(90), advantage: elanFixe(0), conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], crewIds: [] });
+      wounds: blessuresDeBase(90), advantage: elanFixe(0), conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], crewIds: ['matelot'] });
+  /** L'équipage de la Cogue, qui tient son camp en lice. LDB 13 l.19 */
+  const matelot = (): Combatant => combattantDeTest({ id: 'matelot', label: 'Matelot', kind: 'ennemi', pos: { x: 9, y: 7 } });
 
   it('une pièce qui a tiré ne re-tire pas ; elle redevient prête après un Test de recharge réussi', () => {
     seedBattleRng(1);
-    const all = [cycleShip(), gunnerPJ(), foe()];
+    const all = [cycleShip(), gunnerPJ(), foe(), matelot()];
     applyShipPostes(all);
     banc.setState({ battle: { combatants: all, order: ['ship'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never, party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, scene: null as never });
     // Round 1 : bordée tribord → la pièce tire puis est DÉCHARGÉE.

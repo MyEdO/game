@@ -7,7 +7,8 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 // Banc de RENDU de la caraque (#2987) : une coque `caraque` de vehicles.json, ses postes armés de canons moyens
 // sur chaque bord, des Améliorations d'instance, ses sabords compris, et l'emblème de son apparence d'auteur, que
-// l'hôte pose sur les surfaces `blason` de son élément 3D. La cogue adverse ouvre le combat.
+// l'hôte pose sur les surfaces `blason` de son élément 3D. La cogue adverse, et son équipage, ouvrent le combat.
+// MDG 15 l.171 ; MDG 14 l.128. Valeur d'adaptation : deux pirates à bord de la cogue.
 
 const CARAQUE = 'caraque-rendu';
 const AMELIORATIONS = ['sabord', 'figure-de-proue', 'ancre', 'nid-de-pie', 'clinfoc', 'fourquines', 'embarcation-de-bord', 'safran'];
@@ -29,10 +30,18 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       postes: POSTES.flatMap(([bord, n]) => Array.from({ length: n }, () => canon(bord))),
       upgrades: AMELIORATIONS.map((id) => ({ id })),
       appearance: { embleme: { id: 'taureau-rouge' } } } as SceneEntity,
-    { id: 'cogue-rendu', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 20, y: 5 }, facing: 'O', label: 'La cogue pirate' } as SceneEntity,
+    { id: 'cogue-rendu', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 20, y: 5 }, facing: 'O', label: 'La cogue pirate',
+      crewIds: ['pirate-1', 'pirate-2'] } as SceneEntity,
+    { id: 'pirate-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 20, y: 4 }, label: 'Pirate' },
+    { id: 'pirate-2', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 20, y: 6 }, label: 'Pirate' },
   ],
   encounters: [
-    { id: 'caraque', members: [{ entityId: { id: CARAQUE }, side: 'allie' }, { entityId: { id: 'cogue-rendu' }, side: 'ennemi' }] },
+    { id: 'caraque', members: [
+      { entityId: { id: CARAQUE }, side: 'allie' },
+      { entityId: { id: 'cogue-rendu' }, side: 'ennemi' },
+      { entityId: { id: 'pirate-1' }, side: 'ennemi' },
+      { entityId: { id: 'pirate-2' }, side: 'ennemi' },
+    ] },
   ],
 }, cat);
 
