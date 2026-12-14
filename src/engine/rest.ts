@@ -239,7 +239,7 @@ export function applyRecoveryDay(
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
     reprendreConnaissance(c, a, undefined, cat);
-    a.push(...retirerLEtat(c, COND.aTerre, stacks(c, COND.aTerre, cat), cat));
+    a.push(...retirerLEtat(c, COND.aTerre, 'tous', cat));
   }
   // Le réveil ci-dessus retire TOUT l'Inconscient : celui qu'un fait toujours vivant PORTE (Fièvre
   // (Grave), LDB 20 l.170 — « vous obligeant à rester alité ») revient par la réconciliation.
