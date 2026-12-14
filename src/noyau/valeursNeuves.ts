@@ -218,6 +218,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'noBreath': return { op: 'noBreath' };
     case 'noHunger': return { op: 'noHunger' };
     case 'subsisterAvecPeu': return { op: 'subsisterAvecPeu' };
+    case 'nourriParLeFourrage': return { op: 'nourriParLeFourrage' };
     case 'weatherWard': return { op: 'weatherWard' };
     case 'deathWard': return { op: 'deathWard' };
     case 'damageArmour': return { op: 'damageArmour', material: 'cuir' };

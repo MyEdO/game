@@ -50,6 +50,7 @@ import { weatherTestMods } from '../engine/weatherTestMod';
  // #341
 import { partyHasTent, exposureFirstFailChars } from '../engine/exposure';
 import { donnerLesRations } from '../engine/provisions';
+import { passiveMods } from '../engine/trauma';
 import { effectiveSkillCharKey } from '../engine/skills';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
@@ -443,8 +444,12 @@ function bilanDeLEtape(s: Jeu, stages: number, depuis: number) {
   const tous = plan?.stage?.results;
   if (!plan || !tous) return null;
   const results = tous.slice(depuis);
-  const fourrages = new Map<string, number>();
-  for (const r of results) if (r.resolver === 'forage') fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + forageYield(r, 'recherche'));
+  const fourrages = new Map<string, { rations: number; tests: number }>();
+  for (const r of results) {
+    if (r.resolver !== 'forage') continue;
+    const f = fourrages.get(r.activityId) ?? { rations: 0, tests: 0 };
+    fourrages.set(r.activityId, { rations: f.rations + forageYield(r, 'recherche'), tests: f.tests + 1 });
+  }
   const jetsDeCarte = aggregateActivityOutcomes(results).etendus.mapMade ?? [];
   const cible = results.find((r) => r.drTarget != null)?.drTarget ?? 2 * stages;
   return {
@@ -482,7 +487,13 @@ function solderLeBilan(get: Get, set: Set, stages: number, depuis: number): { ap
   const bilan = bilanDeLEtape(get(), stages, depuis);
   if (!bilan) return undefined;
   const vivants = get().party.filter((x) => !x.dead && !x.outOfRencontre);
-  const rations = bilan.fourrages.flatMap(([id, n]) => donnerLesRations(vivants, n, get().forgerUnId, get().catalogue, { entite: { kind: 'activite', id } }));
+  const { forgerUnId, catalogue } = get();
+  const nourrisParLeFourrage = vivants.filter((h) => passiveMods(h, catalogue).some((m) => m.op.op === 'nourriParLeFourrage')); // CRB 021 l.618-620
+  const rations = bilan.fourrages.flatMap(([id, { rations: n, tests }]) => {
+    const source = { entite: { kind: 'activite', id } } as const;
+    return [...donnerLesRations(vivants, n, forgerUnId, catalogue, source),
+      ...nourrisParLeFourrage.flatMap((h) => donnerLesRations([h], tests, forgerUnId, catalogue, source))];
+  });
   // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
   if (bilan.carte) set({ travelPlan: { ...get().travelPlan!, extendedProgress: bilan.carte.done ? bilan.carte.cible : bilan.carte.echoue ? 0 : bilan.carte.total } }); // CRB 076 l.113
   const acheve = bilan.carte?.acheveur ? appliquerLAchevement(get, bilan.carte.acheveur) : [];

@@ -54,7 +54,7 @@ import {
 } from '../engine/rest';
 import { contractionDue, applyDiseaseGangrene, tirageDeDureeDeLInfection, infectionsActives, issueDeLaPlaie, issueDeLInfection } from '../engine/disease';
 import { applyOps } from '../engine/ops';
-import { applyFractureEnd } from '../engine/trauma';
+import { applyFractureEnd, passiveMods } from '../engine/trauma';
 import type { DeferredUpkeepTest } from './upkeep';
 import {
   exposureTestCount,
@@ -1341,7 +1341,8 @@ export const TABLES = {
       });
       const pourvus = ids('pourvus');
       const testes = [...ids('testes'), hero.id];
-      const applique: Applique = [];
+      const applique: Applique = campeurs.filter((h) => passiveMods(h, catalogue).some((m) => m.op.op === 'nourriParLeFourrage')) // CRB 021 l.618-620
+        .flatMap((h) => donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t('step.campement') }));
       const insert: BuiltCascadeStep[] = [];
       if (row.result!.success) {
         const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);
