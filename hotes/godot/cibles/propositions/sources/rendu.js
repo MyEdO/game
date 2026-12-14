@@ -225,16 +225,6 @@
       return { ...(annonce ? { gauche: annonce } : {}), ...lieu, droite: undefined };
     },
     consigne: (c) => Kit.glose({ texte: echapper(c.consigne), variante: 'consigne', cle: 'consigne' }),
-    surincantation: (c) => {
-      const axe = (a) => ('sansObjet' in a ? `<div class="axe ferme"><span class="rubrique">${echapper(a.nom)}</span><em>sans objet</em></div>`
-        : `<div class="axe"><span class="rubrique">${echapper(a.nom)}</span>${Kit.rangDePas({ pleins: a.alloues, total: a.sur, taille: 'petit' })}<b>${'cibles' in a.effet ? pluriel(a.effet.cibles, 'cible') : `×${a.effet.facteur}`}</b>${Kit.moinsPlus('', { ...REGLAGE, moins: a.alloues > 0, plus: a.alloues < a.sur })}</div>`);
-      return { centre: `<div id="verdict" class="surinc">
-        <div class="sort">${Kit.sousTitre({ texte: `Sort${Kit.separateur()}Niveau d’incantation ${c.ni}` })}${Kit.titre({ texte: echapper(c.sort) })}
-          <p data-texte="consigne">Cibles supplémentaires : ${c.supplementaires.choisies} / ${c.supplementaires.sur}, à cliquer sur la carte.</p></div>
-        <div class="axes"><div class="t"><span class="rubrique">Surincantation</span>${Kit.nom({ texte: `${c.pas.alloues} pas sur ${c.pas.sur}`, cle: 'pas' })}</div>${c.axes.map(axe).join('')}</div>
-      </div>`,
-      droite: `<div class="cibles-du-sort">${c.cibles.map((x) => `<div class="c-s">${portraitDe(x.qui, 'petit')}<div>${Kit.nom({ texte: echapper(qui(x.qui).nom), taille: 'petit' })}${Kit.sousTitre({ texte: echapper(x.comme) })}</div></div>`).join('')}</div>` };
-    },
     nature: (c) => ({ ...Kit.reglage({ sous: echapper(c.libelle), mot: 'Test simple', cartes: c.cartes.map(carteDuCentre) }), droite: enjeuDu(c.enjeu) }),
     tests: (c) => {
       const nom = (l) => `${echapper(qui(l.qui).nom)}${l.poste ? `, ${echapper(l.poste)}` : ''}${Kit.separateur()}${echapper(l.test)} ≤ ${l.seuil}${l.de === undefined ? '' : `${Kit.separateur()}dé ${l.de}`}`;

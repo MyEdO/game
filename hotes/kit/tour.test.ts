@@ -281,13 +281,21 @@ describe('les variantes du jet de combat', () => {
     expect(jetons.map((j) => [j.getAttribute('data-bulle'), j.classList.contains('vide')])).toEqual([['Chance : 2', false], ['Résilience : 0', true]]);
   });
 
-  it('les choix de surincantation gardent leurs valeurs numériques et les cibles supplémentaires', () => {
-    const reglage = axe('incantation', 'surincantationCibles', 'Cibles', [['Aucune', 0], ['Une', 1], ['Deux', 2]]);
+  it('la Surincantation pose ses pas, chaque axe et son −/+ qui joue la valeur voisine, l’axe sans objet fermé, les cibles du Sort à droite', () => {
+    const cibles = axe('incantation', 'surincantationCibles', 'Cibles', [['Aucune', 0], ['Une', 1], ['Deux', 2]]);
+    cibles.valeurs.forEach((b, k) => { b.presse = k === 1; b.detail = `${k + 1} cibles`; });
+    const zone = { ...choix('jetRegler@incantation#surincantationZone', 'Zone', []), refus: 'sans objet' };
+    const kurt: Entite = { type: 'entite', id: 'cible/kurt', ton: 'neutre', nom: 'Kurt', elements: [{ type: 'portrait', id: 'portrait', combattant: 'kurt' }, ligne('comme', 'Cible du sort')] };
     const page = fenetre({ ...zones, 'fenetre.corps': [
-      ligne('ni', 'NI 7'), ligne('sort', 'Dôme'), jet, puce('surincantation', 'Pas', '2 / 3'), ligne('cibles', '1 cible sur 2'),
-    ], 'fenetre.reglages': [reglage] });
-    expect(page.querySelector('[data-place="fenetre/centre"]')?.textContent).toContain('1 cible sur 2');
-    expect([...page.querySelectorAll('[data-place="fenetre/droite"] .segments button')].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
+      jet, ligne('ni', 'NI 7'), ligne('sort', 'Dôme'), puce('surincantation', 'Pas', '1 pas sur 2'), ligne('cibles', '1 cible sur 2'), kurt,
+    ], 'fenetre.reglages': [cibles, zone] });
+    const centre = page.querySelector('[data-place="fenetre/centre"] .surinc')!;
+    expect([centre.querySelector('[data-texte="consigne"]')?.textContent, centre.querySelector('[data-texte="pas"]')?.textContent]).toEqual(['1 cible sur 2', '1 pas sur 2']);
+    const [ouvert, ferme] = [...centre.querySelectorAll('.axe')];
+    expect([ouvert.querySelector('[data-primitive="rangDePas"]')?.getAttribute('aria-label'), ouvert.querySelector('b')?.textContent]).toEqual(['1 sur 2', '2 cibles']);
+    expect([...ouvert.querySelectorAll('[data-primitive="moinsPlus"] [data-jeu]')].map(jeuDuClic)).toEqual([cibles.valeurs[0].jeu, cibles.valeurs[2].jeu]);
+    expect([ferme.classList.contains('ferme'), ferme.querySelector('em')?.textContent]).toEqual([true, 'sans objet']);
+    expect(page.querySelector('[data-place="fenetre/droite"] .cibles-du-sort [data-portrait="kurt"]')?.getAttribute('data-taille')).toBe('petit');
   });
 
   it.each(['dissipation', 'focalisation'])('la %s joue le dé de sa propre étape puis valide la cascade', (genre) => {

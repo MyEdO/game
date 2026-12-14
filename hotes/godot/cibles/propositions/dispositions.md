@@ -458,13 +458,13 @@ Règle 4 du même plan.
 
 | Mot | Écrit dans | Id proposé |
 |---|---|---|
-| « Fin du tour » | `R:299` | `combat.fin-du-tour` |
-| « Journal » | `R:298`, `R:394`, `R:1135` | `mot.journal` |
-| « Libre » | `R:321` | `mot.libre` |
+| « Fin du tour » | `R:289` | `combat.fin-du-tour` |
+| « Journal » | `R:288`, `R:384`, `R:1125` | `mot.journal` |
+| « Libre » | `R:311` | `mot.libre` |
 | « Bourses du groupe » | `sources/gestes.js:412` | `bourse.groupe` |
 | « Total » | `sources/gestes.js:412`, `:413` | `mot.total` |
 | « Page 1 sur N » | `sources/gestes.js:383` | `page.rang` : « Page {n} sur {sur} » |
 | « Testeur » | `testeursDu` de `R` | `jet.testeur` |
 | « Réussite », « Échec », « Critique » | `R:178` | `verdict.reussite`, `verdict.echec`, `verdict.critique` |
-| « Cadence du voyage », « Jour par jour », « Sous vos ordres » | `R:742-743` | `voyage.cadence`, `cadence.jourParJour`, `cadence.commande` |
-| « Nouveau héros », « Précédent » | `R:1294`, `R:1296` | `creation.nouveau-heros`, `creation.precedent` |
+| « Cadence du voyage », « Jour par jour », « Sous vos ordres » | `R:732-733` | `voyage.cadence`, `cadence.jourParJour`, `cadence.commande` |
+| « Nouveau héros », « Précédent » | `R:1284`, `R:1286` | `creation.nouveau-heros`, `creation.precedent` |

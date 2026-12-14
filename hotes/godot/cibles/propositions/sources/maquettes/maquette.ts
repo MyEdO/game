@@ -185,9 +185,6 @@ export interface Enjeu {
   tombee: number | null;
 }
 
-/** Un axe de Surincantation : son nom ; ses pas alloués sur ses pas et ce qu'ils donnent, ou sans objet. */
-export type AxeDeSurincantation = { nom: string; alloues: number; sur: number; effet: { cibles: number } | { facteur: number } } | { nom: string; sansObjet: true };
-
 /** Le verdict d'un Test, du point de vue de celui qui agit (LDB 12 l.105-117, l.124-127). */
 export type Verdict = 'reussite' | 'echec' | 'critique';
 
@@ -242,8 +239,6 @@ export type Centre =
   | { role: 'choix'; annonce?: { round: number; sous: string } | { sort: string; lanceur: string; cible: string }; groupes: GroupeDeCartes[] }
   /** La consigne d'un geste à poser sur le champ. */
   | { role: 'consigne'; consigne: string }
-  /** La Surincantation d'un Sort tombé : les cibles supplémentaires choisies, les pas alloués, chaque axe, les cibles. */
-  | { role: 'surincantation'; ni: number; sort: string; supplementaires: { choisies: number; sur: number }; pas: { alloues: number; sur: number }; axes: AxeDeSurincantation[]; cibles: { qui: string; comme: string }[] }
   /** La nature d'une Influence corruptrice, à choisir avant le dé, et ce que le Test décide. */
   | { role: 'nature'; libelle: string; cartes: Carte[]; enjeu: Enjeu }
   /** Les Tests de plusieurs testeurs, ligne à ligne : leur nom, leur Test commun, chaque ligne, la règle qui les départage ;
