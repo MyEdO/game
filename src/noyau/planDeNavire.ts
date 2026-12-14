@@ -312,7 +312,7 @@ const flancsDesNavires = (scene: SceneDesPontsPoses, cat: Catalogue): readonly F
         const place = { ...arete, z: pied.case.z };
         const auPied = segments.get(edgeKey(place));
         const ferme = (s: { arete: WallSeg } | undefined) => !!s && !s.arete.crossable;
-        const coqueGrimpable = (auPied?.navire === haut.navire && !auPied.arete.door && !auPied.arete.window) || plafondDe(scene, pied.case, cat) === Infinity;
+        const coqueGrimpable = (auPied?.navire === haut.navire && !porteAuteur(auPied.arete) && !auPied.arete.window) || plafondDe(scene, pied.case, cat) === Infinity;
         const refuse = pied.case.z === haut.case.z
           ? ferme(auPied)
           : (ferme(auPied) && !coqueGrimpable) || scene.layers.some(({ z }) => z !== place.z && (z - place.z) * (haut.case.z - z) >= 0 && ferme(segments.get(edgeKey({ ...arete, z }))));
