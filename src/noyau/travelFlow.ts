@@ -107,7 +107,7 @@ import {
   synchroniserAvariesDuNavire,
   coqueDuNavireDeCampagne,
 } from './seaVoyageFlow';
-import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
+import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente, type RiverVoyageState } from './riverVoyageFlow';
 import type { BuiltCascadeStep } from './stepBrand';
 import { sommeDesModificateursDR, verser, type Combatant, type Difficulty, type ModificateursDuTest } from '../engine/types';
 
@@ -231,7 +231,7 @@ export interface TravelPlan {
   sea?: import('./seaVoyageFlow').SeaVoyageState;
   /** État FLUVIAL du trajet (route `river` — MSRC 7) : vent, dérive/chavirage, jours à flot.
    *  Présent = la résolution du jour est déléguée à `riverVoyageFlow.runRiverDays`. */
-  river?: import('./riverVoyageFlow').RiverVoyageState;
+  river?: RiverVoyageState;
   /** L'Étape EDOC en cours (météo/saison/postes accumulés) — posée par `buildStageSteps` à son ouverture, lue par les
    *  appliers de poste/exposition et par chaque jour de l'Étape, remplacée par l'Étape suivante. EDOC 08 l.9, l.90 */
   stage?: StageContext;
