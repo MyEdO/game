@@ -26,8 +26,9 @@ import { deplacerLeNavire } from './monde/sceneInstance';
 import { aretesA } from './monde/wallIndex';
 import { climbTraverseFor, reachable, tileKey, type Pt } from './monde/path';
 import { casesDeLArete, setStructureDown, structureIsDown, type Scene, type SceneEntity } from './monde/scene';
-import { planFranchissement } from './fallMove';
-import { capaciteDuPas, franchissementsDeLaScene } from './aretes';
+import { mouvementDeLaChute, planFranchissement } from './fallMove';
+import { sceneMetresPerTile } from '../geometry/grid';
+import { capacitesDuPas, franchissementsDeLaScene } from './aretes';
 import { aretesDeLaScene, toutesLesAretesDeLaScene } from './monde/aretes';
 import { distanceDeContact } from './monde/footprint';
 import { lineOfSightCover } from './monde/lineOfSight';
@@ -104,7 +105,7 @@ describe('barge contre barge, bord à bord (#6523)', () => {
     const scene = sceneEnJeu(rade(true), CAT);
     expect(reachable(scene, surLePont(7, 5), 1, { blocked: new Set() }, CAT).has('7,6,1')).toBe(false);
     expect(planFranchissement(scene, surLePont(7, 5), surLePont(7, 6), CAT)).toEqual({ kind: 'enjamber', to: surLePont(7, 6), allege: 1 });
-    expect(capaciteDuPas(scene, surLePont(7, 5), surLePont(7, 6))).toBe('enjamber');
+    expect(capacitesDuPas(scene, surLePont(7, 5), surLePont(7, 6))).toEqual(['enjamber']);
   });
 
   it('Plat-bord installé : la mêlée par-dessus (arbitrage #4105) et le tir (MSRC 12 l.111) sont à −20', () => {
@@ -215,7 +216,7 @@ describe('au combat, sur les deux barges (#6523)', () => {
       for (const [de, vers] of [[BAS, HAUT], [HAUT, BAS]]) {
         expect(heros().pos).toMatchObject(de);
         donnerUnTourNeuf(banc, heros().id);
-        banc.getState().franchirLArete(vers);
+        banc.getState().franchirLArete(vers, 'escalade');
         expect(heros().pos).toMatchObject(vers);
         expect(banc.getState().battle!.movementUsed).toBe(cout);
         expect(banc.getState().pendingCascade ?? null, 'aucune chute ouverte').toBeNull();
@@ -247,7 +248,7 @@ describe('au combat, sur les deux barges (#6523)', () => {
       for (const [de, vers] of [[BAS0, HAUT], [HAUT, BAS0]]) {
         expect(caseDe(heros().pos)).toEqual(de);
         donnerUnTourNeuf(banc, heros().id);
-        banc.getState().franchirLArete(vers);
+        banc.getState().franchirLArete(vers, 'escalade');
         expect(caseDe(heros().pos)).toEqual(vers);
         expect(banc.getState().battle!.movementUsed).toBe(cout);
         expect(banc.getState().battle!.acted, 'sans Test').toBe(false);
@@ -274,9 +275,10 @@ describe('un pont bas de la couche 0 contre un pont haut de la couche 1, 1,95 m 
     expect([5, 6, 7, 8, 9].map((x) => !!aretesA(scene, x, 6, 'N', 0).some((w) => w.climb))).toEqual([true, true, true, true, true]);
   });
 
-  it('monter et descendre sont l’escalade, jamais la chute : 2 cases dans les deux sens (LDB 15 l.53-55)', () => {
-    expect([capaciteDuPas(scene, BAS0, HAUT), capaciteDuPas(scene, HAUT, BAS0)]).toEqual(['escalade', 'escalade']);
-    expect(planFranchissement(scene, HAUT, BAS0, CAT)).toEqual({ kind: 'none', raison: 'escalade' });
+  it('monter est l’escalade ; du haut, l’escalade ou la chute à dessein : 2 cases d’escalade dans les deux sens (LDB 15 l.53-55, l.82)', () => {
+    expect(capacitesDuPas(scene, BAS0, HAUT)).toEqual(['escalade']);
+    expect(capacitesDuPas(scene, HAUT, BAS0)).toEqual(['chute', 'escalade']);
+    expect(planFranchissement(scene, HAUT, BAS0, CAT)).toEqual({ kind: 'fall', metres: 1.95, to: BAS0 });
     const par = (de: Pt) => franchissementsDeLaScene(scene, CAT).find((f) => f.de.x === de.x && f.de.y === de.y && f.de.z === de.z && f.vers.y !== de.y);
     expect([par(BAS0), par(HAUT)].map((f) => [caseDe(f?.arrivee), f?.mouvement])).toEqual([[HAUT, 2], [BAS0, 2]]);
   });
@@ -332,8 +334,13 @@ describe.each([
     expect(lineOfSightCover(scene, bas.pos!, haut.pos!, [], [], CAT).blocked).toBe(false);
   });
 
-  it(`monter et descendre sont l’escalade, ${cout} cases dans les deux sens`, () => {
-    expect([capaciteDuPas(scene, BAS, HAUT), capaciteDuPas(scene, HAUT, BAS)]).toEqual(['escalade', 'escalade']);
+  it(`monter est l’escalade ; du haut, l’escalade ou la chute à dessein ; ${cout} cases d’escalade dans les deux sens`, () => {
+    expect(capacitesDuPas(scene, BAS, HAUT)).toEqual(['escalade']);
+    expect(capacitesDuPas(scene, HAUT, BAS)).toEqual(['chute', 'escalade']);
+    const chute = planFranchissement(scene, HAUT, BAS, CAT);
+    expect(chute).toEqual({ kind: 'fall', metres: 1.95 - 0.8, to: BAS, ...(platBord ? { allege: 1 } : {}) });
+    if (chute.kind !== 'fall') throw new Error('du haut, la chute');
+    expect(mouvementDeLaChute(chute, false, sceneMetresPerTile(scene)), 'le pas, et l’allège du Plat-bord').toBe(platBord ? 2 : 1);
     const par = (de: Pt) => franchissementsDeLaScene(scene, CAT).find((f) => f.de.x === de.x && f.de.y === de.y && f.de.z === de.z);
     expect([par(BAS), par(HAUT)].map((f) => [f?.arrivee, f?.mouvement])).toEqual([[HAUT, cout], [BAS, cout]]);
   });
@@ -350,12 +357,13 @@ describe('le Plat-bord du flanc abattu (#6523)', () => {
   /** La rade, Plat-bord installé, barge haute, chaque segment du flanc abattu. */
   const abattu = (): Scene => [5, 6, 7, 8, 9].reduce((sc, x) => setStructureDown(sc, x, 6, 'N', PONT, true), sceneEnJeu(rade(true, [], HAUTE), CAT) as Scene);
 
-  it('de haut en bas, le pas est la chute, et le relais de l’IA ne l’offre pas ; de bas en haut, il reste l’escalade', () => {
+  it('de haut en bas, la chute ou l’escalade, et le relais de l’IA gagne l’escalade ; de bas en haut, l’escalade seule', () => {
     const scene = abattu();
-    expect([capaciteDuPas(scene, HAUT, BAS), capaciteDuPas(scene, BAS, HAUT)]).toEqual(['chute', 'escalade']);
+    expect(capacitesDuPas(scene, HAUT, BAS)).toEqual(['chute', 'escalade']);
+    expect(capacitesDuPas(scene, BAS, HAUT)).toEqual(['escalade']);
     const par = (de: Pt) => franchissementsDeLaScene(scene, CAT).filter((f) => f.de.x === de.x && f.de.y === de.y && f.de.z === de.z && f.vers.y !== de.y);
-    expect(par(HAUT)).toEqual([]);
-    expect(par(BAS).map((f) => f.arrivee)).toEqual([HAUT]);
+    expect(par(HAUT).map((f) => [f.geste, f.arrivee])).toEqual([['escalade', BAS]]);
+    expect(par(BAS).map((f) => [f.geste, f.arrivee])).toEqual([['escalade', HAUT]]);
   });
 });
 

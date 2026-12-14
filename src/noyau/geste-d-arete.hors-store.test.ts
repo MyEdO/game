@@ -14,7 +14,8 @@ import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege, GUEST_INTENTS } from './intentionsDeSiege';
 import { planFranchissement } from './fallMove';
 import { draineCascade } from './cascade.testkit';
-import { REFUS_FRANCHISSEMENT, gesteDArete, type GesteDeplacant } from './gesteDArete';
+import { REFUS_FRANCHISSEMENT, gesteDArete } from './gesteDArete';
+import type { GesteDeplacant } from './aretes';
 import { climbMovementCost } from '../engine/movement';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { t, type MsgKey } from '../i18n';
@@ -66,9 +67,9 @@ const top = { x: 2, y: 0 };
 
 type CasGeste = { geste: GesteDeplacant; scene: () => Scene; de: Pt; vers: Pt; agir: (vers: Pt) => void };
 const CAS: readonly CasGeste[] = [
-  { geste: 'escalade', scene: () => falaise({ kind: 'ladder' }), de: foot, vers: top, agir: (vers) => g().franchirLArete(vers) },
-  { geste: 'chute', scene: () => falaise(), de: top, vers: foot, agir: (vers) => g().franchirLArete(vers) },
-  { geste: 'enjamber', scene: croisee, de: { x: 1, y: 1 }, vers: { x: 2, y: 1 }, agir: (vers) => g().franchirLArete(vers) },
+  { geste: 'escalade', scene: () => falaise({ kind: 'ladder' }), de: foot, vers: top, agir: (vers) => g().franchirLArete(vers, 'escalade') },
+  { geste: 'chute', scene: () => falaise(), de: top, vers: foot, agir: (vers) => g().franchirLArete(vers, 'chute') },
+  { geste: 'enjamber', scene: croisee, de: { x: 1, y: 1 }, vers: { x: 2, y: 1 }, agir: (vers) => g().franchirLArete(vers, 'enjamber') },
 ];
 
 /** Le refus du dernier geste, dit à l’écran en combat comme hors combat (`refuserGeste`). */
@@ -154,18 +155,18 @@ describe('#2190, #3611 — la case de départ se lit dans l’état : une destin
     const { H } = combat(c.scene(), ailleurs);
     banc.setState({ net: { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
     expect(GUEST_INTENTS.has('franchirLArete')).toBe(true);
-    expect(intentAllowedFor(g(), 1, 'franchirLArete', [c.vers])).toBe(true);
+    expect(intentAllowedFor(g(), 1, 'franchirLArete', [c.vers, c.geste])).toBe(true);
     const recus: string[] = [];
     const recevoirLeRefus = (texte: string): void => { recus.push(texte); };
     const raison = t(refusDuPas(c));
-    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'franchirLArete', [c.vers], recevoirLeRefus)).toBe('appliquee');
+    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'franchirLArete', [c.vers, c.geste], recevoirLeRefus)).toBe('appliquee');
     expect(aAgi(H.id, ailleurs)).toBe(false);
     expect(recus).toEqual([raison]);
     expect(g().refus).toBeNull();
     expect(g().journal).toEqual([]);
     const b = g().battle!;
     placeCombatant(b.combatants.find((x) => x.id === H.id)!, g().scene!, c.de);
-    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'franchirLArete', [c.vers], recevoirLeRefus)).toBe('appliquee');
+    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'franchirLArete', [c.vers, c.geste], recevoirLeRefus)).toBe('appliquee');
     expect(g().battle!.combatants.find((x) => x.id === H.id)!.pos).toMatchObject(c.vers);
     expect(recus).toEqual([raison]);
     expect(g().refus).toBeNull();
@@ -186,7 +187,7 @@ describe('#3611 — toute destination hostile se refuse, dite, sans lever ni dé
     banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: { x: 2, y: 2 }, scene, pendingCascade: null, dialogue: null, journal: [] });
     const plan = planFranchissement(scene, { x: 2, y: 2 }, vers);
     if (plan.kind !== 'none') throw new Error('une scène sans arête ne planifie aucun franchissement');
-    expect(() => g().franchirLArete(vers)).not.toThrow();
+    expect(() => g().franchirLArete(vers, 'chute')).not.toThrow();
     expect(g().partyPos).toEqual({ x: 2, y: 2 });
     dit(REFUS_FRANCHISSEMENT[plan.raison]);
   });
@@ -222,7 +223,7 @@ describe('couple monté (LDB 14 l.179 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui
 describe('coûts et refus NOMMÉS (A4)', () => {
   it('escalade, combat : Mouvement restant sous le coût → refus NOMMÉ, rien ne bouge', () => {
     const { H } = combat(falaise({ kind: 'ladder' }), foot, { movementUsed: 3 });
-    g().franchirLArete(top);
+    g().franchirLArete(top, 'escalade');
     expect(aAgi(H.id, foot)).toBe(false);
     expect(g().battle!.movementUsed).toBe(3);
     dit('climb.mouvementInsuffisant', { name: H.label, cout: climbMovementCost(4, sceneMetresPerTile(g().scene!)) });
@@ -239,14 +240,14 @@ describe('coûts et refus NOMMÉS (A4)', () => {
 
   it('escalade à Test, Action déjà prise → refus NOMMÉ (pas d’Action gratuite)', () => {
     const { H } = combat(falaise({ kind: 'surface' }), foot, { acted: true });
-    g().franchirLArete(top);
+    g().franchirLArete(top, 'escalade');
     expect(aAgi(H.id, foot)).toBe(false);
     dit('climb.actionDejaPrise', { name: H.label });
   });
 
   it('chute : « Tenter » avec l’Action déjà prise → refus NOMMÉ, la déclaration reste au choix', () => {
     const { H } = combat(falaise(), top, { acted: true });
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     const p = g().pendingCascade!;
     const declaration = p.participants[p.cursor];
     g().jetRegler('cascade', 'choix', 'tenter', declaration.id);
@@ -276,17 +277,43 @@ describe('coûts et refus NOMMÉS (A4)', () => {
     const creux = falaise({ kind: 'ladder' });
     creux.layers[0].tiles[2] = 'vide' as Terrain;
     explorer(creux, foot);
-    g().franchirLArete(top);
+    g().franchirLArete(top, 'escalade');
     expect(g().partyPos).toEqual(foot);
     dit('climb.sommetInaccessible', { name: hero.label });
     explorer(falaise(), foot);
     const plan = planFranchissement(falaise(), foot, top);
     if (plan.kind !== 'none') throw new Error('le sens ascendant doit être un plan `none`');
-    g().franchirLArete(top);
+    g().franchirLArete(top, 'chute');
     dit(REFUS_FRANCHISSEMENT[plan.raison]);
     explorer(croiseeDEtage(), { x: 1, y: 1, z: 1 });
-    g().franchirLArete({ x: 2, y: 1 });
+    g().franchirLArete({ x: 2, y: 1 }, 'chute');
     expect(chuteOuverte(), 'la capacité de la croisée d’étage est la chute').toBe(true);
+  });
+});
+
+describe('un geste que l’arête n’offre pas se refuse, NOMMÉ, sans lever (#6634)', () => {
+  const explorer = (scene: Scene, pos: Pt) => {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: pos, scene, pendingCascade: null, dialogue: null, journal: [] });
+  };
+
+  it.each([{ kind: 'ladder' }, { kind: 'surface' }] as WallClimb[])('« chute » depuis le pied d’une escalade ($kind) : la raison du plan', (climb) => {
+    explorer(falaise(climb), foot);
+    const plan = planFranchissement(falaise(climb), foot, top);
+    if (plan.kind !== 'none') throw new Error('le pied d’une escalade ne planifie aucune chute');
+    expect(() => g().franchirLArete(top, 'chute')).not.toThrow();
+    expect(g().partyPos).toEqual(foot);
+    expect(g().pendingCascade).toBeNull();
+    dit(REFUS_FRANCHISSEMENT[plan.raison]);
+  });
+
+  it('« escalade » sur une arête de chute pure : `franchir.refus.nonOffert`', () => {
+    explorer(falaise(), top);
+    expect(planFranchissement(falaise(), top, foot).kind).toBe('fall');
+    expect(() => g().franchirLArete(foot, 'escalade')).not.toThrow();
+    expect(g().partyPos).toEqual(top);
+    expect(g().pendingCascade).toBeNull();
+    dit('franchir.refus.nonOffert');
   });
 });
 
@@ -380,7 +407,7 @@ describe('Test d’Escalade (LDB 15 l.57) : celui du GRIMPEUR', () => {
 
   it('un héros faible grimpe : le Test est le sien, pas celui du meilleur du groupe', () => {
     const { H } = deuxHeros();
-    g().franchirLArete(top);
+    g().franchirLArete(top, 'escalade');
     expect(g().pendingTest?.actorId).toBe(H.id);
   });
 
@@ -390,7 +417,7 @@ describe('Test d’Escalade (LDB 15 l.57) : celui du GRIMPEUR', () => {
     placeCombatant(H, g().scene!, { x: 3, y: 3 });
     placeCombatant(foe, g().scene!, foot);
     banc.setState({ net: { ...NET0, gmSeat: 0 }, battle: { ...g().battle!, turn: g().battle!.order.indexOf(foe.id) } });
-    g().franchirLArete(top);
+    g().franchirLArete(top, 'escalade');
     expect(g().pendingTest?.actorId).toBe(foe.id);
   });
 });

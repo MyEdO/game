@@ -110,7 +110,7 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
 
   it('en descente, l’enjeu d’Escalade annonce le seuil, la hauteur et le retour à l’appui sur les autres échecs', () => {
     banc.setState({ scene: cliff(), mode: 'exploration', partyPos: { x: 2, y: 0 } });
-    banc.getState().franchirLArete({ x: 2, y: 1 });
+    banc.getState().franchirLArete({ x: 2, y: 1 }, 'escalade');
     const resolu = resolveStake(firstStep().stake!);
     expect(resolu.text).toContain('−4 DR ou moins ou une Maladresse entraîne 4 m de chute');
     expect(resolu.text).toContain('Sur les autres échecs, vous restez à votre point de départ');

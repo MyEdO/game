@@ -12,8 +12,8 @@
  */
 import { positionDuGroupe } from './compagnies';
 import { refusDOuvrirLaCarte } from './travelFlow';
-import { aretesUtilisables, casesADenivele, type ContexteAretes } from './aretes';
-import { aretesOffertes, GESTES_DEPLACANTS, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
+import { aretesUtilisables, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
+import { aretesOffertes, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
 import { cheminMarchable, marcheOuverte } from './marcheDuGroupe';
 import { offresDExploration } from './interactionsDExploration';
 import { estDebout, meneurDuMonde } from './monde/combatants';
@@ -118,13 +118,14 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
   }
   out.push(...gestesSansScene(s));
   if (!gestesDeplacantsOuverts(s)) return out;
-  const bordees = new Set(duGroupe.map((a) => a.cle));
+  const bordees = new Set(duGroupe.map((a) => `${a.cle}|${a.capacite}`));
   const ailleurs: (GesteDExploration & { pas: number; arete: string })[] = [];
   for (const { x, y } of casesADenivele(scene, z, cat)) {
     if (x === partyPos.x && y === partyPos.y) continue;
     for (const { arete, geste } of denivelesBordes({ scene, visible, controleur: { x, y, z }, activeZ: z, catalogue: cat })) {
-      if (bordees.has(arete.cle)) continue;
-      bordees.add(arete.cle);
+      const cle = `${arete.cle}|${arete.capacite}`;
+      if (bordees.has(cle)) continue;
+      bordees.add(cle);
       const marche = marcheVers(s, chemins, arete.ancrage);
       if (marche) ailleurs.push({ libelle: t('exploration.ailleurs', { geste: arete.libelle, x, y }), gestes: [...marche.gestes, geste], pas: marche.pas, arete: arete.libelle });
     }
