@@ -8,6 +8,11 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
+import { runFlow } from './combatEffects';
+import { testFlow } from './monde/flow';
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { imposerLesD100 } from './battleRng.testkit';
+import { fermeturesDuFlux } from './verbesOuverts';
 import { canActFirst, hasMeaningfulOption } from './turnEconomy';
 import { gainCorruption } from './corruptionFlow';
 import { actorInfluenceView, fermetureDeLaRelance, fermetureDeLaResilience, fermetureDuBonus, fermetureDuPacte } from './rollFlowFactory';
@@ -85,6 +90,24 @@ describe('« Je ne faillirai pas ! » (LDB 17 l.68 ; CRB 025 l.30-32)', () => {
         reserve: a.resilience,
       }).toEqual(attendu);
     });
+});
+
+describe('la relance d’un résultat choisi par « Je ne faillirai pas ! » (CRB 025 l.32 ; CRB 076 l.97)', () => {
+  it.each([['4e', 'jetReussi'], ['5e', 'jetImpose']] as const)('au cœur %s, la relance est fermée : %s', (coeur, ferme) => {
+    expect(fermetureDeLaRelance(vue(coeur), { rolled: true, failed: false, forcee: true })).toBe(ferme);
+  });
+
+  it('au cœur 5e, le Test forcé ne se relance pas : la réussite et la Chance restent', () => {
+    const b = ouvrirLeBanc({ catalogue: catalogueDesDepenses('5e') });
+    b.setState({ party: [heros({ fortune: 3 })], battle: null, mode: 'exploration', journal: [], pendingTest: null });
+    runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+    b.getState().jetForcerLaReussite('test');
+    expect(fermeturesDuFlux(b.getState(), 'test').relancer).toBe('jetImpose');
+    imposerLesD100(95);
+    b.getState().jetRelancer('test');
+    expect({ success: b.getState().pendingTest?.success, rerolled: b.getState().pendingTest?.rerolled, fortune: b.getState().party[0].fortune, fate: b.getState().party[0].fate })
+      .toEqual({ success: true, rerolled: undefined, fortune: 3, fate: 2 });
+  });
 });
 
 describe('le Sombre Pacte (LDB 19 l.17)', () => {
