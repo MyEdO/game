@@ -160,9 +160,9 @@ export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possession
 /** CRB 038 l.13+27. Les bêtes qui accompagnent le groupe, sur la copie présente dans la file de combat
  *  quand elle existe. Sans récupération en fin de jour, elles se reposent uniquement hors rencontre. */
 export function betesALEntretien(s: Parameters<typeof betesHorsRencontre>[0]): Combatant[] {
-  if (s.battle && momentDeLaRecuperation(catalogueDu(s)) !== 'finDuJour') return [];
   const betes = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && s.party.some((h) => h.id === p.ownerId) && possessionLaOuEstLeGroupe(s, p));
-  return betes.length ? betes.map((p) => inBattleId(s.battle, p.uid) ?? tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue)) : [];
+  if (!betes.length || (s.battle && momentDeLaRecuperation(catalogueDu(s)) !== 'finDuJour')) return [];
+  return betes.map((p) => inBattleId(s.battle, p.uid) ?? tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue));
 }
 
 /** Les porteurs du groupe : hors rencontre, les membres de la compagnie du groupe (`membresDeLaCompagnieDuGroupe`), puis
