@@ -3,9 +3,24 @@
    (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après le récit (`recit.css`). */
 /* le fond ne range rien : chaque place y a son rect (`PLACES`, `ecran.ts`), le contenu s'y adapte */
 #jet .place{min-width:0}
+/* la fenêtre tient sa police, son fond plein et ses marges, quelle que soit la page qui la pose (`page.css`) */
+#jet{font-family:"Spectral",serif}
+#jet>.fond{height:100%;padding:0}
+#jet .vide{margin:0}
 #jet .place>.carte{width:100%;height:100%}
+#jet .place>.carte .c{-webkit-line-clamp:4}
+/* une plaque est un bloc ; seule dans sa place, elle en prend la largeur */
+#jet .plaque{display:block}
+#jet .place>.plaque{width:100%}
 .camp{position:relative;display:flex;gap:14px;align-items:flex-start}
 #jet .place>.camp{height:100%}
+#jet .camp{gap:10px}
+#jet .camp .des{gap:3px}
+#jet .camp .nom-propre{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;white-space:normal}
+#jet .camp.droite .nom-propre{justify-content:flex-end}
+#jet .annonce{white-space:nowrap}
+/* ce que le jet vise : sa vie sous son rôle, la jauge à la largeur de sa colonne */
+#jet .visee .pv .jauge{width:auto}
 .camp:is(.droite,.cible){flex-direction:row-reverse;text-align:right}
 /* ce que le choix vise : son nom sur deux lignes au plus, dans l'identité étroite du troisième emplacement */
 .camp .nom-propre{white-space:nowrap}
@@ -31,9 +46,11 @@
 .camp .des .issue b{display:block;font-family:"Fell SC";font-weight:400;font-size:15px;letter-spacing:1px;color:var(--sang)}
 .camp .des .issue span{font-size:14px;color:#2a1d12;font-weight:600}
 .camp>.place>.sous-titre{max-height:28px;overflow:hidden}
-#verdict{text-align:center;padding:2px 8px 0;border-left:1px solid rgba(60,40,20,.4);border-right:1px solid rgba(60,40,20,.4);height:104px}
-#verdict .dr{font-size:30px;line-height:36px;color:#3a1a10;margin-top:2px}
+#verdict{text-align:center;padding:2px 4px 0;border-left:1px solid rgba(60,40,20,.4);border-right:1px solid rgba(60,40,20,.4);height:104px}
+#verdict .dr{font-size:30px;line-height:normal;color:#3a1a10;margin:0}
 #verdict p{margin:2px 0 0;font-style:italic;font-size:14px;line-height:18px;color:#2a1d12}
+#verdict>p{font-size:13px;line-height:17px}
+#verdict .sous-titre{display:flex;justify-content:center;align-items:center;gap:7px}
 /* le verdict d'un jet tombé (`verdict`) : le cadre du centre, vide ; chaque rang dans sa place fixe, le mot générique
    de la couleur de l'issue, les conséquences en pièces, le DR en petit, la phrase sur deux lignes au plus */
 #verdict.grille{height:112px}
@@ -94,3 +111,49 @@
 #jet .enjeu{padding-left:14px;height:100%}
 #jet .enjeu table{margin-top:6px}
 #jet .enjeu td.valeur{white-space:normal;line-height:17px}
+/* la table tirée et la table de Tests, dans la place large : la tête fixe, le reste défile */
+#jet .place>:is(#critique,#verdict.tests){height:100%;display:flex;flex-direction:column}
+#jet .place>#critique>.defile{flex:1}
+#jet #critique .defile p{margin-top:3px}
+#critique .tete-c{display:flex;align-items:center;gap:18px}
+#critique .tete-c .tirage{min-width:0}
+#critique .tirage .sceau b{font-size:14px}
+/* les rangées d'un Test d'équipage tiennent au-dessus des suites : leur intitulé sur une ligne, une rangée à la hauteur de son portrait */
+#jet .rangees{padding-left:16px;max-width:272px;height:calc(100% + 4px);margin-top:-4px}
+/* les deux natures d'une Corruption tiennent dans leur colonne : les cartes s'y partagent la largeur, leur ligne passe à la ligne */
+#jet .nature .carte{min-width:0}
+#jet .nature .carte .qui{white-space:normal}
+/* les lignes de réglage, chacune à sa place (`PLACES_DU_REGLAGE`, `ecran.ts`) : ses options au centre de la ligne ;
+   dans une bande de 30, le libellé passe à la ligne serré et les options se resserrent */
+#jet div.libelle-valeur{align-items:center}
+#jet div.libelle-valeur+div.libelle-valeur{margin-top:4px}
+#jet .place>div.libelle-valeur{height:100%;align-content:center}
+#jet div.libelle-valeur>.rub{white-space:normal;line-height:13px}
+#jet div.libelle-valeur .options{gap:4px}
+#jet div.libelle-valeur .options .plaque{min-width:0}
+#jet div.libelle-valeur .options .plaque>div{padding:0 6px}
+#jet div.libelle-valeur>.valeur{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+#jet div.libelle-valeur.empilee>.valeur{justify-content:flex-start}
+#jet .place>p[data-texte="note"]{margin:0;font-style:italic;font-size:12.5px;line-height:16px;color:#2a1d12;text-align:left}
+/* les bascules d'un jet avant le dé, côte à côte ; entre les deux camps, une bascule passe à la ligne */
+#jet .bascules{display:flex;gap:16px;align-items:center;height:100%}
+#jet .bascules .bascule span{line-height:14px}
+#jet .place .bascules .bascule{white-space:normal}
+/* le Critique et la table tirée au centre ; ce que le jet vise, sa vie en jauge ; la consigne d'une suite de frappe */
+#critique{height:104px;padding:0 0 0 28px;border-left:1px solid rgba(60,40,20,.4)}
+#critique p{margin:5px 0 0;max-width:640px;font-size:15.5px;line-height:21px;color:#2a1d12}
+#critique p.note{font-style:italic;font-size:14px;line-height:19px;color:#4a3420;margin-top:3px}
+#jet .tirage{display:flex;align-items:center;gap:10px;font-size:12px;line-height:15px;color:#5a2a12}
+#verdict.sort .dr{font-size:32px}
+#jet .visee .pv{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;height:100%}
+#jet .visee .pv b{font-weight:400;font-size:13.5px;white-space:nowrap}
+.fenetre-du-tour #jet .glose.consigne{margin:14px 0 0;height:70px}
+:where(#jet) .pas.petit{margin-left:4px}
+/* la manœuvre en Test d'équipage : le virage au centre, une rangée par héros en rôle */
+#jet .reglages .l{font-size:12px;color:#4a3420;margin:5px 0 4px}
+#jet .reglages .enjeux{display:flex;justify-content:center;gap:7px;margin-top:3px}
+#jet .rangees .rub{white-space:normal;margin-bottom:0}
+#jet .rangee{display:flex;align-items:center;gap:9px;height:31px}
+#jet .rangee .q{flex:1;min-width:0;display:flex;flex-direction:column;white-space:nowrap}
+#jet .rangee .q span{font-size:10.5px;line-height:12px;color:#4a3420}
+#jet .rangee .seuil{flex:none;font-family:"Grenze Gotisch";font-weight:600;font-size:19px;color:#2a1d12}
