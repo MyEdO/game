@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { type EntreeDuJournal } from '../engine/journal';
@@ -11,7 +12,7 @@ import { spawnEnemy } from './monde/spawn';
 import { emptyScene } from './monde/scene';
 import { toucheAuJetPose, type AttackResult, type JetDePiece } from '../engine/combat';
 import { damageArmour } from '../engine/items';
-import { addCondition, hasCondition, COND } from '../engine/conditions';
+import { hasCondition, COND, poserLEtat } from '../engine/conditions';
 import type { Combatant, Weapon, ItemInstance, HitLocation } from '../engine/types';
 import type { CoupDeTouche } from './pendings';
 import { evaluateMissile } from '../engine/magic';
@@ -20,6 +21,7 @@ import { makeRNG } from '../engine/dice';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -117,10 +119,12 @@ describe('Bordée sur un porteur tenu : la fenêtre de Déviation s’ouvre (LDB
   it('Surpris tombe au premier tir de la bordée, après Dévier comme après Subir (LDB 16 l.139)', () => {
     for (const cle of ['devier', 'subir'] as const) {
       const b = brute();
-      addCondition(b, COND.surpris);
+      poserLEtat(b, COND.surpris, 1, catalogueDuProcessus());
       bordee(b, [coupCritique()], 0);
       draineCascade(banc.getState, 200, undefined, choix(cle));
       expect(hasCondition(enJeu('brute'), COND.surpris), cle).toBe(false);
+      const retraits = faitsDe(banc.getState().battle!.log.map((e) => e.entree)).filter((f) => f.genre === 'etat' && f.id === COND.surpris);
+      expect(retraits, `${cle} : le retrait dit une fois, après la reprise`).toEqual([{ genre: 'etat', cible: 'brute', camp: campOf(enJeu('brute')), id: COND.surpris, valeur: -1 }]);
     }
   });
 

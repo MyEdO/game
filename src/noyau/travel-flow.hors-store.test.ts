@@ -7,6 +7,7 @@
  * du jour se clôt sur le calcul de la progression puis enchaîne la halte
  * de nuit / l'arrivée. La marche forcée reste une étape de la cascade de NUIT (inchangée).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { MALADIE_DE_TEST, TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
@@ -52,7 +53,7 @@ import { campaignStart, dayIndex } from '../engine/clock';
 import { allumerLesEtapes, reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { applierQuiOuvre, avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
-import { addCondition, stacks } from '../engine/conditions';
+import { stacks, poserLEtat } from '../engine/conditions';
 import { jouerFlowEntier, runFlow } from './combatEffects';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { setCadence } from '../engine/cadence';
@@ -1769,7 +1770,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
 
     it('Récupérer exclue pour l’Exténué de l’Étape, levé par le camp ou toujours là ; Pratiquer une Compétence offre ses Compétences', () => {
       const cora = hero({ id: 'c', label: 'Cora', travelRole: { activityId: 'approvisionnement' }, items: [ration('rc')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] });
-      addCondition(cora, 'extenue', 1);
+      poserLEtat(cora, 'extenue', 1, catalogueDuProcessus());
       partir([
         hero({ id: 'a', label: 'Anna', travelRole: { activityId: 'plein-air' }, items: [ration('ra')], skills: [{ id: 'survie-en-exterieur', advances: 5 } as any] }),
         hero({ id: 'b', label: 'Bert', travelRole: { activityId: 'monter-camp' }, items: [ration('rb')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any, { id: 'pistage', advances: 10 } as any] }),

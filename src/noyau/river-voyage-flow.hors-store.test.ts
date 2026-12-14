@@ -722,13 +722,17 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     expect(get().journal.map((e) => texteDe(e)).some((l) => /^Progression du jour/.test(l)), 'le jour est allé à son terme').toBe(true);
   });
 
-  it('FORCER au bélier → +10 Dégâts à la coque (l.128), journal explicite', () => {
+  it('FORCER au bélier → +10 Dégâts à la coque du groupe (l.128), dits sous le barrage', () => {
     launch(false, 45, { riverPerils: [{ perilId: 'barrage', chancePct: 100 }] });
     seedBattleRng(7);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     drainChoosing('forcer');
     expect(get().travelPlan!.vehicle!.wounds.current).toBe(50); // 60 − 10 (ram, l.128)
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('forcé au bélier');
+    const blessures = get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' ? [{ fait: e.fait, source: e.source }] : []));
+    expect(blessures).toEqual([{
+      fait: { genre: 'blessures', cible: get().travelPlan!.vehicle!.id, camp: 'groupe', valeur: -10, mitigation: 'sans' },
+      source: { libelle: findRiverPeril('barrage', get().catalogue)!.label },
+    }]);
   });
 
   it('DÉBLAYER à la main → coque INTACTE, objets/Enc déblayés, progression du jour amputée', () => {

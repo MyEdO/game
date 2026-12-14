@@ -1,7 +1,7 @@
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
@@ -24,7 +24,7 @@ import { batailleEnVue } from './batailleEnVue';
 import type { CharKey, Combatant } from '../engine/types';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
@@ -457,7 +457,7 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
 
 describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : refus NOMMÉ, jamais un remplaçant', () => {
   /** Met un héros hors d'action par la couture des États (LDB 16 l.113). */
-  const ko = (h: Combatant): Combatant => { const c = structuredClone(h); poserEtatAAuteur(c, 'inconscient', 1, null, {}, undefined, banc.getState().catalogue); return c; };
+  const ko = (h: Combatant): Combatant => { const c = structuredClone(h); poserLEtat(c, 'inconscient', 1, banc.getState().catalogue, { auteur: null }); return c; };
 
   it('Planification (soutenable) : le meneur sans Savoir (Guerre) est refusé, budget intact', () => {
     start(); // soldat + chasseur, aucun n'a d'Augmentation en Savoir (Guerre)
@@ -831,6 +831,25 @@ describe('Duel (l.225) — vraie Scène de combat + intervention', () => {
     expect(after.resolvedScenes).toContain('duel');
     expect(banc.getState().screen).toBe('massBattle');
     expect(banc.getState().party.every((h) => !h.dead)).toBe(true);
+  });
+
+  it('le repli dit chaque État de chaque héros repoussé, tout entier (#6842)', () => {
+    start({ situations: [['duel']] });
+    auRound();
+    const mb = mbState();
+    const h = banc.getState().party[0];
+    poserLEtat(h, 'munition-logee', 2, banc.getState().catalogue);
+    poserLEtat(h, 'inconscient', 1, banc.getState().catalogue, { auteur: null });
+    banc.setState({
+      massBattle: { ...mb, combatScene: { sceneId: 'duel', hits: 2, hitters: [h.id] } },
+      mode: 'battle', battle: { over: 'defaite', combatants: [] } as any,
+    });
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreFermer('repli');
+    expect(faitsDe(entrees).filter((f) => f.genre === 'etat' && f.cible === h.id)).toEqual([
+      { genre: 'etat', cible: h.id, camp: 'groupe', id: 'munition-logee', valeur: -2, tous: true },
+      { genre: 'etat', cible: h.id, camp: 'groupe', id: 'inconscient', valeur: -1, tous: true },
+    ]);
   });
 });
 

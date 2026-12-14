@@ -16,7 +16,7 @@ import { datasetArray } from '../data/overrides';
 import { fearSourceFor, isPsychImmune, parsePsychTraits, psychImmuneToFrom, sansPeurVs, sourceCombattant } from './psychology';
 import { effectiveSkillCharKey } from './skills';
 import { talentFearIndice, frenesieMaitrisee } from './combatFeatures/dispatch';
-import { avantagesPassifs } from './conditions';
+import { avantagesPassifs, retirerLEtat } from './conditions';
 import { effectiveChar } from './characteristics';
 import { applyOps, type GameOp } from './ops';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -171,6 +171,14 @@ describe('Cold-blooded (CRB 115 l.62)', () => {
     const c = froid();
     const retirer: Extract<GameOp, { op: 'removeCondition' }> = { op: 'removeCondition', id: { id: 'surpris' }, value: 1 };
     expect([jouer(c, { op: 'condition', id: { id: 'surpris' } }, CRB), jouer(c, retirer, CRB), jouer(c, retirer, CRB)]).toEqual([1, 1, 0]);
+  });
+  it('la porte de retrait le diffère aussi hors de l’op, quand on l’attaque : le premier retrait ne rend aucun fait', () => {
+    const c = froid();
+    jouer(c, { op: 'condition', id: { id: 'surpris' } }, CRB);
+    const premier = retirerLEtat(c, 'surpris', 1, CRB);
+    const pionsApres = c.conditions.find((x) => x.id === 'surpris')?.value ?? 0;
+    retirerLEtat(c, 'surpris', 1, CRB);
+    expect([premier, pionsApres, c.conditions.find((x) => x.id === 'surpris')?.value ?? 0]).toEqual([[], 1, 0]);
   });
   it('témoin 4e : aucun Avantage, Surpris perdu au premier retrait (LDB 85 l.13)', () => {
     const c = froid();

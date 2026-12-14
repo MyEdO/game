@@ -15,6 +15,7 @@
  * En SOLO les deux prédicats coïncident (`ownsLocal` vrai pour tous) : ces régressions y sont
  * INVISIBLES — d'où le harnais à deux sièges (#1262 B7).
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -165,7 +166,7 @@ describe('#1262 lot 5c — la fin de combat ne contracte plus en silence', () =>
     c.characteristics.endurance = 30;
     c.tookCriticalThisFight = true;
     c.wounds.current = 0;
-    c.conditions = [{ id: 'inconscient', value: 1 }] as Combatant['conditions'];
+    projeterLesEtats(c, [{ id: 'inconscient', value: 1 }] as Combatant['conditions']);
 
     openCombatEndCascade(g, banc.setState);
 

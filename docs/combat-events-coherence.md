@@ -73,7 +73,7 @@ appelé par `checkBattleOver`, avant le calcul de victoire, et à la fin de chaq
 (`Combatant.misHorsDeCombat`, lu par le terme de `Formula` `{ misHorsDeCombat }`) ; `onDeath` part une fois au passage
 à `dead` (garde `mortNotifiee`), sans `onKill`. L'auteur s'écrit par la primitive de bascule
 (`basculerHorsDeCombat`, `src/engine/conditions.ts`), que composent `loseWounds`, `applyZeroWounds`,
-`constaterDeces`, `poserInconscient`, `sortirDeLaRencontre` et les ops `kill`/`banish`/`reduceToZero`
+`constaterDeces`, `poserLEtat`, `sortirDeLaRencontre` et les ops `kill`/`banish`/`reduceToZero`
 (`OpsCtx.caster`, ou la source de l'État qui joue les ops) : chaque appelant passe son auteur, ou `null`.
 
 **Cadavre rencontré (#5576).** `onCorpseFound` part à la fin du tour du porteur, juste avant `onTurnEnd`
@@ -170,7 +170,7 @@ incrémentant `target.criticalWounds` (`noyau/combatFlow.ts`), **sans mourir** t
 
 ### 4b. Suspecté (non clos par lecture statique) : « X est hors combat » puis ils continuent (#2661)
 - Le journal dit la mise hors de combat par les faits d'État de la cible (À Terre, Inconscient,
-  `faitsDesPoses`), et `isOutOfAction(target)` la dérive.
+  `poserLEtat`), et `isOutOfAction(target)` la dérive.
 - Un héros à Destin : `finalizeHeroDeath` pose `pendingFateSave` et **suspend** sans tuer.
 - Or Inconscient ⇒ `isOutOfAction` ⇒ devrait être filtré du ciblage. **S'ils continuent**, un invariant
   casse (gate IA vs `pendingFateSave` vs désync d'objet combattant).

@@ -5,6 +5,7 @@
  * ne mène plus le couple. La règle et le Trait de guerre sont des fixtures.
  * CRB 032 l.55 ; CRB 035 l.55-57 ; CRB 042 l.67 ; CRB 115 l.238, l.354 ; arbitrage #4202
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { jouerLeTourDeLIA, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
@@ -25,7 +26,7 @@ import { bibliothequeDe, composer, type Catalogue, type Composition } from '../d
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { engage } from '../engine/engagement';
-import { addCondition, stacks } from '../engine/conditions';
+import { stacks, poserLEtat } from '../engine/conditions';
 import { chebyshev } from '../engine/grid';
 import { poserLElan } from '../engine/elan';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
@@ -172,7 +173,7 @@ describe('#6793 — la monture non dressée Engagée Fuit à l’ouverture de so
 
 describe('#6793 — la monture Brisée (CRB 042 l.67)', () => {
   it('la monture menée par l’IA refuit à son tour, son cavalier avec elle, sans frapper', () => {
-    poser('ennemi', ({ M }) => { addCondition(M, 'brise'); });
+    poser('ennemi', ({ M }) => { poserLEtat(M, 'brise', 1, catalogueDuProcessus()); });
     const depart = chebyshev(ici('M').pos!, ici('E').pos!);
     jouerLeTourDeLIA(banc, 'E', 'M');
     expect(g().battle!.log.filter((l) => l.kind === 'attaque' && (l.actorId === 'M' || l.actorId === 'H')), 'aucune frappe').toEqual([]);
@@ -192,7 +193,7 @@ describe('#6793 — la monture Brisée (CRB 042 l.67)', () => {
   });
 
   it('le cavalier ne mène pas le couple : son Mouvement est refusé', () => {
-    poser('heros', ({ M }) => { addCondition(M, 'brise'); });
+    poser('heros', ({ M }) => { poserLEtat(M, 'brise', 1, catalogueDuProcessus()); });
     ouvrirLeTourSuivant(banc, 'E', 'H');
     expect(mobileDuTour(g(), g().battle!)).toMatchObject({ refus: 'montureEnFuite' });
     const avant = { ...ici('H').pos! };
@@ -243,7 +244,7 @@ describe('#6793 — un seul couple : chaque geste qui déplace ou désengage un 
     expect(reculPerturbant(g(), ici('E'), ici('C'), 2, g().catalogue), 'recul').toEqual({ pos: { x: 8, y: 10 }, moved: 2 });
     scene();
     Object.assign(ici('E'), { size: 'grande' });
-    addCondition(ici('C'), 'empetre');
+    poserLEtat(ici('C'), 'empetre', 1, catalogueDuProcessus());
     tablesPosees().apresToucheDeManoeuvre(g, banc.setState, ici('E'), { kind: 'langue' } as never, ici('C'), 0);
     expect([ici('C').pos, ici('coque').pos], 'traction').toEqual([{ x: 11, y: 10 }, { x: 20, y: 4 }]);
   });
@@ -264,7 +265,7 @@ describe('#6793 — un seul couple : chaque geste qui déplace ou désengage un 
     poser('heros', () => {});
     Object.assign(ici('E'), { pos: { x: 18, y: 10 }, size: 'grande' });
     Object.assign(ici('H'), { size: 'moyenne' });
-    addCondition(ici('H'), 'empetre');
+    poserLEtat(ici('H'), 'empetre', 1, catalogueDuProcessus());
     tablesPosees().apresToucheDeManoeuvre(g, banc.setState, ici('E'), { kind: 'langue' } as never, ici('H'), 0);
     expect(ici('H').pos!.x, 'tiré vers E').toBeGreaterThan(10);
     expect(ici('M').pos, 'la monture suit').toEqual(ici('H').pos);

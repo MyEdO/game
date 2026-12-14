@@ -11,7 +11,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import { runEnemyAI } from './combatFlow';
-import { stacks } from '../engine/conditions';
+import { stacks, projeterLesEtats } from '../engine/conditions';
 import type { CombatEvent } from './combatLog';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -146,7 +146,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     const caster = enemy({ id: 'src', label: 'Liane', dead: true });
     const h = hero({ id: 'h', conditions: [] });
     applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: 40 }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, catalogue: CAT });
-    h.conditions.find((c) => c.id === ENTRAVE)!.sourceId = 'src';
+    projeterLesEtats(h, h.conditions.map((c) => (c.id === ENTRAVE ? { ...c, sourceId: 'src' } : c)));
     setBattle([h, caster], 'h');
     banc.getState().seRemettreDeLEtat(ENTRAVE);
     const opp = etape()!.meta?.opposed;
@@ -161,7 +161,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     const h = hero({ id: 'h', conditions: [] });
     applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: { charOf: 'force-mentale' } }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, catalogue: CAT });
     // L'op ne pose pas de sourceId — on simule une entrave dont la source serait aussi présente :
-    h.conditions.find((c) => c.id === ENTRAVE)!.sourceId = 'src';
+    projeterLesEtats(h, h.conditions.map((c) => (c.id === ENTRAVE ? { ...c, sourceId: 'src' } : c)));
     setBattle([h, caster], 'h');
     banc.getState().seRemettreDeLEtat(ENTRAVE);
     // FM figée, PAS la Force 80 de la source vivante ; nom de la source si présente
@@ -237,7 +237,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
 
 /** L'État `etat` : 1 pion NATIF sous 2 pions PORTÉS par un effet (LDB 16 l.11) — seul le natif se retire. */
 function sousLesFlammesPortees(c: Combatant, etat: string): Combatant {
-  c.conditions = [{ id: etat, value: 1 }];
+  projeterLesEtats(c, [{ id: etat, value: 1 }]);
   applyOps(c, [{ op: 'condition', id: { id: etat }, value: 2, carried: true, durationRounds: 3 }], { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, label: 'Flammes portées', catalogue: CAT });
   return c;
 }
@@ -300,7 +300,7 @@ describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a
   it('récupération de l’invité : la cascade la roule sans fenêtre, son jet a une seule trace', () => {
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'rapide' });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.conditions = [{ id: FLAMMES, value: 2 }];
+    projeterLesEtats(H, [{ id: FLAMMES, value: 2 }]);
     banc.setState({ battle: { ...banc.getState().battle! }, net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;

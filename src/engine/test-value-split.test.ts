@@ -1,7 +1,8 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { testValue, skillBaseValue, testValueParts, testValueSplit } from './skills';
-import { COND, poserEtatAAuteur } from './conditions';
+import { COND, poserLEtat } from './conditions';
 import { ligneDe } from './modLine.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data';
@@ -29,7 +30,7 @@ function hero(over: Partial<Combatant> = {}): Combatant {
 
 function empoisonne(): Combatant {
   const c = hero();
-  poserEtatAAuteur(c, COND.empoisonne, 1, null);
+  poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null });
   return c;
 }
 

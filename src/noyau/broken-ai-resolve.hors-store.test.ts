@@ -6,7 +6,7 @@ import { chooseEnemyAction } from './monde/ai';
 import { runEnemyAI, aiTurnLog, clearAiTurnLog } from './combatFlow';
 import { spawnEnemy } from './monde/spawn';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { stacks } from '../engine/conditions';
+import { stacks, projeterLesEtats } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 
@@ -69,7 +69,7 @@ describe('IA Brisé — dispatch : la dépense retire l\'État puis une vraie ac
   it('ennemi Brisé+Détermination, Engagé → depenserLaDetermination retire le Brisé (−1 Détermination), action réelle dispatchée', () => {
     const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 5, y: 5 });
     e.kind = 'ennemi';
-    e.conditions = [{ id: 'brise', value: 1 }];
+    projeterLesEtats(e, [{ id: 'brise', value: 1 }]);
     e.resolve = 1;
     e.engagedWith = ['h'];
     e.movement = 4;

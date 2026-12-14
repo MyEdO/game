@@ -4,10 +4,14 @@
  * échec, l'Action et le Mouvement de son tour du MÊME Round sont perdus (`loseTurn`, replié par `ouvrirLeTour`).
  * Matrice : porteur × guidé/seul × réussite/échec, au franchissement de Round et à l'ouverture du Round 1.
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { tientLeTour } from './monde/combatants';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { effectiveChar } from '../engine/characteristics';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { heroDuDuel, ouvrirLeCombat } from './combatDeTest.testkit';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { advanceTurn } from './combatFlow';
@@ -187,7 +191,7 @@ describe('Stupide au Round 1, la pause validée avant le Test d’ouverture : h�
 describe('Stupide : l’IA qui perd son tour ne joue aucun geste de son budget (LDB 85 l.335 ; LDB 14 l.175-187)', () => {
   it('Empêtrée, elle ne tente pas de se libérer : l’Action est perdue', () => {
     const { P } = monter('ia', false);
-    relu(P.id).conditions = [...relu(P.id).conditions, { id: 'empetre', value: 1 }];
+    projeterLesEtats(relu(P.id), [...relu(P.id).conditions, { id: 'empetre', value: 1 }]);
     deDeCombat(DE.echec);
     franchirLeRound(banc, [P.id]);
     lancerLeRoundDu(banc);
@@ -252,4 +256,23 @@ describe('Stupide : le journal du début de Round suit l’ordre des porteurs, a
     franchirLeRound(banc, ids);
     expect(blocs(avant, 'etat', ids)).toHaveLength(2);
   });
+});
+
+describe('Stupide par cœur : guidé par un allié non Stupide au contact, sinon Test d’Intelligence Facile (LDB 85 l.335 ; CRB 115 l.304)', () => {
+  /** Facile : +40 à la cible au cœur 4e (LDB 12 l.146), +4 DR au cœur 5e (CRB 024 l.67-75 ; CRB 115 l.304). */
+  const FACILE = { '4e': { cible: 40, dr: 0 }, '5e': { cible: 0, dr: 4 } } as const;
+  for (const coeur of ['4e', '5e'] as const) for (const guide of [true, false]) {
+    it(`${coeur}, l’IA Stupide ${guide ? 'guidée au contact ne teste pas' : 'seule teste l’Intelligence, Facile'}`, () => {
+      const cat = composer(BIBLIOTHEQUE, { regles: SANS_DEROUTE, coeur });
+      banc = ouvrirLeBanc({ catalogue: cat });
+      const { P } = monter('ia', guide);
+      deDeCombat(50);
+      franchirLeRound(banc, [P.id]);
+      lancerLeRoundDu(banc);
+      const jets = g().battle!.log.filter((l) => l.actorId === P.id && l.kind === 'etat').map((l) => l.entree);
+      if (guide) return void expect(jets).toEqual([]);
+      const cible = effectiveChar(relu(P.id), 'intelligence', cat) + FACILE[coeur].cible;
+      expect(jets).toMatchObject([{ sorte: 'jet', camp: { sujet: { teste: { characteristic: 'intelligence' }, difficulte: 'facile' }, roll: 50, cible, dr: Math.floor(cible / 10) - 5 + FACILE[coeur].dr } }]);
+    });
+  }
 });

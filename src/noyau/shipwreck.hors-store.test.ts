@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -14,7 +15,7 @@ import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { seedBattleRng } from './battleRng';
 import { setRule, resetRule } from '../engine/policy';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import type { WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
@@ -62,7 +63,7 @@ function swim(h: Combatant, f: number): Combatant {
 /** Héros Inconscient : ne peut PAS nager → noyade DÉTERMINISTE (chemin sans jet dans `beginShipwreck`). */
 function knockedOut(h: Combatant): Combatant {
   const c = { ...h, conditions: [...(h.conditions ?? [])] };
-  poserEtatAAuteur(c as never, 'inconscient', 1, null);
+  poserLEtat(c as never, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
   return c;
 }
 
@@ -406,7 +407,7 @@ describe('détection en combat — coque de campagne coulée → naufrage (pas d
     hull.id = 'hull-campagne'; hull.kind = 'ennemi';
     hull.crewIds = heroes.map((h) => h.id);
     hull.wounds = { ...hull.wounds, current: 0 };
-    if (coulee) poserEtatAAuteur(hull, 'naufrage', 1, null); // MDG 13 l.674
+    if (coulee) poserLEtat(hull, 'naufrage', 1, catalogueDuProcessus(), { auteur: null }); // MDG 13 l.674
     return hull;
   };
 

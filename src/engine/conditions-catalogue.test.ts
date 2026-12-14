@@ -2,8 +2,18 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { COND, echoirLesEffets, echuAHorloge, isConditionLocked, nightmareCheck, peutEntrerEnFrenesie,
-  poserEtatAAuteur, reposerLesEffetsActifs, soinDeDetermination, tickDurations } from './conditions';
+import {
+  COND,
+  echoirLesEffets,
+  echuAHorloge,
+  isConditionLocked,
+  nightmareCheck,
+  peutEntrerEnFrenesie,
+  reposerLesEffetsActifs,
+  soinDeDetermination,
+  tickDurations,
+  poserLEtat,
+} from './conditions';
 import { deFixe } from './dice.testkit';
 import { grantTrait } from './grantedTraits';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
@@ -73,7 +83,7 @@ afterEach(() => {
 it('évalue le verrou posé sur une instance sous le catalogue de son porteur', () => {
   const verrouille = (cat: Catalogue) => {
     const porteur = combattantDeTest({ groups: ['nain'] });
-    poserEtatAAuteur(porteur, etatSansVerrou, 1, null, { lockedUntil: verrou }, undefined, cat);
+    poserLEtat(porteur, etatSansVerrou, 1, cat, { pose: { lockedUntil: verrou } });
     return isConditionLocked(porteur.conditions[0], porteur, cat);
   };
   expect(catalogues.map(verrouille)).toEqual([true, false, true]);
@@ -83,7 +93,7 @@ it('évalue le verrou posé sur une instance sous le catalogue de son porteur', 
 it('évalue indépendamment le verrou déclaré par le type d’État', () => {
   const verrouille = (cat: Catalogue) => {
     const porteur = combattantDeTest({ groups: ['nain'] });
-    poserEtatAAuteur(porteur, etatAvecVerrou, 1, null, {}, undefined, cat);
+    poserLEtat(porteur, etatAvecVerrou, 1, cat);
     return isConditionLocked(porteur.conditions[0], porteur, cat);
   };
   expect(catalogues.map(verrouille)).toEqual([true, false, true]);
@@ -94,7 +104,7 @@ it('plafonne le soin de Détermination en lisant la munition logée sous le mêm
     const porteur = combattantDeTest({ kind: 'heros' });
     porteur.wounds.current = 8;
     expect(porteur.wounds.max).toBe(12);
-    poserEtatAAuteur(porteur, 'munition-logee', 1, null, {}, undefined, cat);
+    poserLEtat(porteur, 'munition-logee', 1, cat);
     return soinDeDetermination(porteur, COND.aTerre, cat);
   };
   expect(catalogues.map(soin)).toEqual([2, 3, 2]);
@@ -162,7 +172,7 @@ it('retire un ancien Trait sans UID par structure et provenance à l’échéanc
   reposerLesEffetsActifs(porteur, [{ ...effet, duration: { scale: 'clock', until: 5 }, grantedTrait: ancien }], a);
   grantTrait(porteur, autre, undefined, a);
 
-  expect(echoirLesEffets(porteur, echuAHorloge(5), undefined, a).echus.map((e) => e.grantedTrait)).toEqual([ancien]);
+  expect(echoirLesEffets(porteur, echuAHorloge(5), [], a).echus.map((e) => e.grantedTrait)).toEqual([ancien]);
 
   expect(porteur.traits).toEqual([autre]);
   expect(porteur.liveTraits).toEqual([autre]);

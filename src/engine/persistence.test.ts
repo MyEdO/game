@@ -81,8 +81,8 @@ describe('persistence — carryOverState', () => {
   it('ne partage pas les références de conditions (copie défensive)', () => {
     const c = baseCombatant({ conditions: [{ id: 'hemorragique', value: 1 }] });
     const s = carryOverState(c, [], cat);
-    s.conditions![0].value = 99;
-    expect(c.conditions[0].value).toBe(1);
+    expect(s.conditions).toEqual(c.conditions);
+    expect(s.conditions![0]).not.toBe(c.conditions[0]);
   });
   it('reporte soinRencontreUtilise (limite 1 soin/rencontre survit au combat)', () => {
     expect(carryOverState(baseCombatant({ soinRencontreUtilise: true }), [], cat).soinRencontreUtilise).toBe(true);

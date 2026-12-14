@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { attackModifiers } from './combat';
-import { poserEtatAAuteur } from './conditions';
+import { poserLEtat } from './conditions';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import type { Coeur } from './modeleDeProgression';
 import { sommeDesModificateursDR, type Combatant, type LigneDeModificateur, type Weapon } from './types';
@@ -33,7 +33,7 @@ const COUVERT: LigneDeModificateur = { label: 'Couvert', famille: 'circonstance'
 
 function cible(cat: Catalogue, etats: string[], over: Partial<Combatant> = {}): Combatant {
   const c = combattantDeTest({ id: 'cible', ...over });
-  for (const id of etats) poserEtatAAuteur(c, id, 1, null, {}, undefined, cat);
+  for (const id of etats) poserLEtat(c, id, 1, cat, { auteur: null });
   return c;
 }
 const deLaCible = (lignes: readonly { ref?: { id: string } }[], ids: string[]) => lignes.filter((l) => l.ref && ids.includes(l.ref.id));

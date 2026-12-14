@@ -19,7 +19,7 @@ import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import {
   buildSeaPlan, portRepairVessel, installerLAmelioration, runSeaDay, continueSeaDayAfterCascade, continueSeaDayAfterExhaustion, continuerLeTempsEnMer,
-  resolvePortArrival, damageVesselHull, healVesselHull,
+  resolvePortArrival, damageVesselHull, healVesselHull, heurterLePeril,
   buildOverspeedSteps, engineerOf, etapeDEquipage, entrerDansLeTourbillon, applyVesselCritical, type SeaVoyageState,
   millesDeCroisiere, mDeCroisiere, SEA_BOARD_EVENT_TABLE,
 } from './seaVoyageFlow';
@@ -87,6 +87,7 @@ import { checkBattleOver } from './combatFlow';
 import { seaBoardEventById } from '../engine/seaVoyage';
 import { tonDuFait, type RecapEvent } from './recapLine';
 import { findSeaHazard } from '../engine/seaPerils';
+import { nomDe } from '../engine/nom';
 import { shipSizeOfLength } from '../engine/coque';
 import { overspeedRow, foulingEffects } from '../engine/seaNavigation';
 import type { RegleOptionnelleId } from '../engine/policy';
@@ -426,10 +427,10 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
   it('un Dégât de coque en cours de traversée se lit IDENTIQUEMENT sur vessel (damageVesselHull)', () => {
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
     set({ travelPlan: plan });
-    damageVesselHull(get, set, get().travelPlan!.vehicle!, 8);
+    damageVesselHull(get, set, get().travelPlan!.vehicle!, 8, { label: 'Écueil' });
     expect(get().vessel!.wounds!.current).toBe(get().travelPlan!.vehicle!.wounds.current);
     expect(get().vessel!.wounds!.current).toBe(plan.vehicle!.wounds.max - 8);
-    healVesselHull(get, set, get().travelPlan!.vehicle!, 3);
+    healVesselHull(get, set, get().travelPlan!.vehicle!, 3, { label: 'Calfatage' });
     expect(get().vessel!.wounds!.current).toBe(get().travelPlan!.vehicle!.wounds.current);
     expect(get().vessel!.wounds!.current).toBe(plan.vehicle!.wounds.max - 5);
   });
@@ -459,7 +460,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
   it('la journée close ne porte que le DELTA de coque ; après un soin, la coque vive suit et la chronique du jour clos garde son delta', () => {
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     const hull0 = get().travelPlan!.vehicle!.wounds.current;
-    damageVesselHull(get, set, get().travelPlan!.vehicle!, 10);
+    damageVesselHull(get, set, get().travelPlan!.vehicle!, 10, { label: 'Écueil' });
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
       if (!get().pendingCascade) break;
       stepCascade();
@@ -467,7 +468,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
     const day = get().travelPlan!.log!.slice(-1)[0]!;
     expect(day.sea!.hullDelta).toBe(-10); // ce que la journée a coûté à la coque
     // Réparation APRÈS la clôture : la surface vive suit, et la chronique du jour clos garde son delta.
-    healVesselHull(get, set, get().travelPlan!.vehicle!, 10);
+    healVesselHull(get, set, get().travelPlan!.vehicle!, 10, { label: 'Calfatage' });
     expect(get().vessel!.wounds!.current).toBe(hull0);
     expect(day.sea!.hullDelta).toBe(-10);
   });
@@ -3677,19 +3678,38 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     expect(seaBoardEventById('collision-soudaine', get().catalogue)?.consequence).toEqual({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'perilDeMer', collision: { id: 'rocher' } }] } });
   });
 
-  it('le dégât suit l’IC ÉDITÉ en donnée (pas 47 figé) — modifier `sea-perils.json` en mémoire change le résultat', () => {
-    const rocher = findSeaHazard('rocher')!;
-    const originalIc = rocher.ic;
-    try {
-      rocher.ic = 5; // valeur ÉDITÉE, jamais l'ancien magic number 47
+  /** Les Blessures que la coque a perdues sous le péril `libelle`, telles que le journal les dit. */
+  const blessuresDuPeril = (libelle: string) => get().journal.flatMap((e) => (
+    e.sorte === 'fait' && e.fait.genre === 'blessures' && e.source?.libelle === libelle ? [e.fait.valeur] : []));
+
+  // MDG 13 l.446, l.475-479
+  it('heurter un péril dit les Blessures que perd la coque du groupe, sous le péril', () => {
+    set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
+    const coque = get().travelPlan!.vehicle!;
+    const avant = coque.wounds.current;
+    const j = heurterLePeril(get, set, coque, 'iceberg', battleRng());
+    const perte = get().travelPlan!.vehicle!.wounds.current - avant;
+    expect(perte).toBeLessThan(0);
+    expect(j).toEqual([{
+      sorte: 'fait', nom: nomDe(coque), source: { libelle: findSeaHazard('iceberg')!.label },
+      fait: { genre: 'blessures', cible: get().vessel!.uid, camp: 'groupe', valeur: perte, mitigation: 'sans' },
+    }]);
+  });
+
+  it('le dégât suit l’IC de la donnée : dix points d’IC de plus, dix Blessures de plus', () => {
+    const blessuresSousLIC = (ic: number) => {
+      freshState();
+      const cat = get().catalogue;
+      const perils = cat['sea-perils.json'];
+      banc.recomposer(catalogueDeTest({ ...livreDe(cat), 'sea-perils.json': { ...perils, hazards: perils.hazards.map((h) => (h.id === 'rocher' ? { ...h, ic } : h)) } }));
       const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
       set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'collision-soudaine' } } });
       runSeaDay(get, set);
-      expect(get().journal.some((l) => texteDe(l).includes('Rocher IC 5'))).toBe(true);
-      expect(get().journal.some((l) => texteDe(l).includes('IC 47'))).toBe(false);
-    } finally {
-      rocher.ic = originalIc;
-    }
+      const [valeur, ...autres] = blessuresDuPeril(findSeaHazard('rocher', get().catalogue)!.label);
+      expect(autres).toEqual([]);
+      return valeur;
+    };
+    expect(blessuresSousLIC(40) - blessuresSousLIC(30)).toBe(-10);
   });
 
   it('l’op `perilDeMer` résout chacun des 4 périls de la donnée (dégâts de coque encaissés)', () => {
@@ -3701,8 +3721,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
       const before = get().travelPlan!.vehicle!.wounds.current;
       runSeaDay(get, set);
       const hazard = findSeaHazard(id)!;
-      expect(get().journal.some((l) => texteDe(l).includes(`${hazard.label} IC ${hazard.ic}`))).toBe(true);
-      expect(get().travelPlan!.vehicle!.wounds.current).toBeLessThanOrEqual(before);
+      expect(blessuresDuPeril(hazard.label)).toEqual([get().travelPlan!.vehicle!.wounds.current - before]);
     }
   });
 

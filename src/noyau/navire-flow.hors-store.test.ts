@@ -1,5 +1,6 @@
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { findSeaHazard } from '../engine/seaPerils';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { candidatsDuTest, catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -782,7 +783,8 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     poserLesEvenements('boardEvents', seaEvents.boardEvents.entries.map((e) => (e.id === 'collision-soudaine' ? { ...e, consequence: surLeNavire([{ op: 'perilDeMer', collision: { id: 'iceberg' } }]) } : e)));
     jour('collision-soudaine');
     expect(journal()).not.toContain('évité');
-    expect(journal()).toContain('Iceberg');
+    expect(get().journal.some((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur < 0
+      && e.source?.libelle === findSeaHazard('iceberg', get().catalogue)!.label)).toBe(true);
   });
 
   it.each([['maelstrom', 'maelstrom'], ['puissant-vortex', 'puissant-vortex']])('%s : la crise d’évasion du tourbillon s’ouvre (MDG 13 l.514-537)', (evenement, tourbillon) => {

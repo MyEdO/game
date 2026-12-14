@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -10,7 +11,7 @@ import { draineCascade } from '../../noyau/cascade.testkit';
 import { garanti } from '../../lib/garanti';
 import { resolveShipUnits } from '../../noyau/shipCrew';
 import { rederivePassiveAttack } from '../../engine/combat';
-import { loseWounds, isOutOfAction, poserEtatAAuteur } from '../../engine/conditions';
+import { loseWounds, isOutOfAction, poserLEtat } from '../../engine/conditions';
 import { critiquesDuCoup, relanceLaLocalisation } from '../../engine/critical';
 import { pathTo, type Pt } from '../../noyau/monde/path';
 import { moveEnv } from '../../noyau/monde/combatGeometry';
@@ -274,7 +275,7 @@ describe('Combat naval e2e — VICTOIRE par NAUFRAGE', () => {
     settle();
     expect(banc.getState().battle!.over).toBeFalsy();
     // MDG 13 l.674 : l'Indice d'Inondation égal à l'Endurance la coule (chaîne Voie d'eau → naufrage : naval-damage.test).
-    poserEtatAAuteur(byId(banc.getState().battle!, COGUE), 'naufrage', 1, null);
+    poserLEtat(byId(banc.getState().battle!, COGUE), 'naufrage', 1, catalogueDuProcessus(), { auteur: null });
 
     settle();
     const b2 = banc.getState().battle!;

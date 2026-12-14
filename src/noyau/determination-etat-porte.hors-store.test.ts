@@ -3,6 +3,7 @@
  * LDB 17 l.61) : la pose par l'op `condition` portée, la dépense par `depenserLaDetermination`, la fin de Round par
  * ses hooks. La sortie de l'État est celle que ce fichier déclare (`declarerLesSorties`).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,7 +14,7 @@ import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
 
 import { t } from '../i18n';
 import { createHero } from '../engine/character';
-import { addCondition, hasCondition } from '../engine/conditions';
+import { hasCondition, poserLEtat } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
@@ -66,13 +67,14 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
   it('Détermination dépensée : l’État est RETIRÉ, puis REGAGNÉ en fin de Round tant que le porteur dure', () => {
     const h = preparer();
     const n = roundsDuPorteur(h);
+    const porte = { src: h.conditions.find((x) => x.id === 'inconscient')!.derivedFrom!.src! };
     const l0 = banc.getState().battle!.log.length;
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');
     expect(hasCondition(vivant(h.id), 'inconscient'), 'le retrait A LIEU (LDB 17 l.61)').toBe(false);
     expect(vivant(h.id).resolve).toBe(0);
-    expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree), 'la dépense dit EXACTEMENT le point dépensé par son option, le pion porté retiré, puis sa sortie').toEqual([
+    expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree), 'la dépense dit EXACTEMENT le point dépensé par son option, le pion porté retiré par sa source (I-2), puis sa sortie').toEqual([
       { sorte: 'fait', fait: { genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'resolve', valeur: -1, total: 0 }, nom: 'H', source: { entite: { kind: 'action', id: 'determination-etat' } } },
-      { sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'inconscient', valeur: -1 }, nom: 'H' },
+      { sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'inconscient', porte, valeur: -1 }, nom: 'H' },
       expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'assourdi', valeur: 1 } }),
     ]);
 
@@ -112,7 +114,7 @@ describe('le Point de Détermination dépensé ou regagné est un fait `reserve`
   // LDB 17 l.61
   it('retirer un État natif dit EXACTEMENT un pion retiré de cet État, sans ligne', () => {
     const h = preparer();
-    addCondition(vivant(h.id), 'assourdi', 2);
+    poserLEtat(vivant(h.id), 'assourdi', 2, catalogueDuProcessus());
     const l0 = banc.getState().battle!.log.length;
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'assourdi');
     const entrees = banc.getState().battle!.log.slice(l0).map((e) => e.entree);

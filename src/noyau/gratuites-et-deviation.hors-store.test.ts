@@ -2,6 +2,7 @@
  * Les gratuites d'un tour survivent à une étape de Blessure critique (#1595 7d, #1858) : LDB 63 l.30 ;
  * LDB 16 l.139 ; LDB 85 l.41-43.
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -38,7 +39,7 @@ function monte() {
   H.wounds = blessuresDeBase(60, 60, H);
   H.items = [harnois()];
   H.armour = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
-  H.conditions = [{ id: 'surpris', value: 1 }];
+  projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
   E.pos = { x: 11, y: 10 }; E.size = 'enorme';
   E.characteristics['capacite-de-combat'] = 85; E.characteristics.force = 45;
   E.traits = [{ id: 'morsure', value: 14 }] as Combatant['traits'];
@@ -68,11 +69,11 @@ describe('Gratuites de créature et Déviation (LDB 63 l.30, #1858)', () => {
       expect(etapesDeDeviation(), 'une étape de Blessure critique est ouverte').toHaveLength(1);
       expect(reluDans(banc.getState, E).pendingFreeAttacks, 'Piétinement reste en tête de file pendant l’étape').toEqual(['pietinement']);
       expect(reluDans(banc.getState, E).freeAttacksThisTurn?.pietinement ?? 0, 'Piétinement ne part pas par-dessus l’étape').toBe(0);
-      expect(reluDans(banc.getState, H).conditions.some((c) => c.id === 'surpris'), 'la Morsure, première tentative, a ôté Surpris (LDB 16 l.139)').toBe(false);
 
       jouerJusquAuBout(cle);
 
       const b = banc.getState().battle!;
+      expect(b.combatants.find((c) => c.id === H.id)!.conditions.some((c) => c.id === 'surpris'), 'la tentative achevée a ôté Surpris (LDB 16 l.139)').toBe(false);
       expect({ round: b.round, turn: b.turn }, 'toujours le tour de la créature').toEqual(tour);
       const e = b.combatants.find((c) => c.id === E.id)!;
       expect(e.freeAttacksThisTurn?.pietinement, 'Piétinement est parti une fois').toBe(1);

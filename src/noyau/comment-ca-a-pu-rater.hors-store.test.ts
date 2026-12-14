@@ -3,6 +3,7 @@
  * critiques, séquelles, historique des Critiques, États —, le Point de Destin reste dépensé ; « Meurs un autre jour »
  * (l.31) garde les effets du coup hors Hémorragique. #3988 ; #5693
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLElan } from '../engine/elan';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeCibleInconsciente, frapper, horsBataille } from './coupHorsBataille.testkit';
@@ -16,7 +17,7 @@ import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
 import { empoigner, membreDeLaPrise } from '../engine/grapple';
 import { testScene } from '../scenes/test-fixture';
-import { COND, poserEtatAAuteur } from '../engine/conditions';
+import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
@@ -34,14 +35,14 @@ const etatDuPorteur = (c: Combatant) => ({
 
 /** En bataille, le héros à 1 Blessure frappé d'un double qui le dépasse : deux Blessures critiques (LDB 18 l.53),
  *  Mâchoire fracturée (Tête 51-55) puis Décapitation (100), la mort suspendue au Destin. */
-function coupADeuxCritiques(poser: (h: Combatant, e: Combatant) => void = () => {}) {
+function coupADeuxCritiques(poser: (h: Combatant, e: Combatant) => void = () => {}, des = [11, 90, 1]) {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   H.wounds.current = 1;
   poser(H, E);
   const avant = { ...etatDuPorteur(H), fate: H.fate ?? 0 };
   expect(avant.fate).toBeGreaterThan(0);
-  frapper(banc, E, H, [11, 90, 1], MELEE);
+  frapper(banc, E, H, des, MELEE);
   // Les deux fenêtres de Blessure critique, chaque sévérité posée, puis « Subir ».
   expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(53), () => 'subir')).toBe('deviation');
   expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir')).toBe('deviation');
@@ -69,7 +70,7 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
     expect([H.criticalWounds, H.critEntriesSuffered], 'chemin : un Critique antérieur porté').toEqual([1, ['machoire-fracturee']]);
     expect(H.traumas?.length, 'chemin : sa séquelle portée').toBeGreaterThan(0);
     H.wounds.current = 0;
-    if (!H.conditions.some((c) => c.id === COND.inconscient)) poserEtatAAuteur(H, COND.inconscient, 1, null);
+    if (!H.conditions.some((c) => c.id === COND.inconscient)) poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     const avant = etatDuPorteur(H);
     const fate = H.fate ?? 0;
     frapper(banc, E, H, [30]);
@@ -92,6 +93,14 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
     ]);
   });
 
+  it('le héros Surpris perd l’État à la tentative, et le Destin ne le lui rend pas ; le retrait est dit une fois (LDB 16 l.139 ; LDB 17 l.32)', () => {
+    const { banc, H } = coupADeuxCritiques((h) => { poserLEtat(h, COND.surpris, 1, catalogueDuBanc(SANS_DEROUTE)); }, [11, 1]);
+    banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
+    expect(hasCondition(H, COND.surpris)).toBe(false);
+    expect(faitsDuJournal(banc.getState().battle!.log, 'etat').filter(({ fait }) => fait.id === COND.surpris && fait.cible === H.id).map(({ fait }) => fait))
+      .toEqual([{ genre: 'etat', cible: H.id, camp: 'groupe', id: COND.surpris, valeur: -1 }]);
+  });
+
   it('« Meurs un autre jour » (l.31 ; arbitrage #5693) : les effets du coup restent sur le porteur hors Hémorragique, 1 Blessure au moins, Destin −1', () => {
     const { banc, H, avant, apresLeCoup } = coupADeuxCritiques();
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
@@ -111,7 +120,7 @@ describe('« Comment ça a pu rater ? » en bataille : les liens du héros réta
     const banc = ouvrirLeBanc({ catalogue: catalogueDeCibleInconsciente('mort-auto', SANS_DEROUTE) });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     H.wounds.current = 0;
-    poserEtatAAuteur(H, COND.inconscient, 1, null);
+    poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     frapper(banc, E, H, [30]);
     expect(banc.getState().pendingFateSave, 'chemin : la mort-auto suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
@@ -121,7 +130,7 @@ describe('« Comment ça a pu rater ? » en bataille : les liens du héros réta
   });
 
   it('coup à deux Critiques sur un Hémorragique, hors de combat à 0 Blessure : Engagé H↔E des deux côtés', () => {
-    const { banc, H, E } = coupADeuxCritiques((h) => poserEtatAAuteur(h, COND.hemorragique, 1, null));
+    const { banc, H, E } = coupADeuxCritiques((h) => poserLEtat(h, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null }));
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     const h = vivant(banc, H.id);
     expect(h.engagedWith, 'chemin : le héros reste Engagé').toContain(E.id);

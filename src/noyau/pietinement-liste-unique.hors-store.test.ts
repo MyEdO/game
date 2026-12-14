@@ -4,6 +4,7 @@
  * (`attaquesNaturelles`) alimente la barre d'attaques, la porte d'action et la file de l'IA.
  * LDB 85 l.387 ; LDB 85 l.344 ; LDB 85 l.350-351 ; LDB 85 l.314 — #1765.
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -44,7 +45,7 @@ function engage(tourDe: 'heros' | 'creature', o: { tailleE: SizeCategory; taille
   E.characteristics['capacite-de-combat'] = 85; poserLElan(E, o.advantageE ?? 6);
   poserLElan(H, 6);
   H.wounds = blessuresDeBase(200, 200, H);
-  H.conditions = [{ id: 'surpris', value: 1 }] as never;
+  projeterLesEtats(H, [{ id: 'surpris', value: 1 }] as never);
   const porteur = tourDe === 'heros' ? H : E;
   banc.setState({ battle: { ...b, turn: b.order.indexOf(porteur.id), action: null, movementUsed: o.movementUsed ?? 0, acted: false } });
   return { H, E };

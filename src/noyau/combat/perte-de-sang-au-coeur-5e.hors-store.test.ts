@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
-import { hasCondition } from '../../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../../engine/conditions';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from '../banc.testkit';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { applyOps } from '../../engine/ops';
@@ -48,9 +48,9 @@ function duel(pb: number, choix: { aa?: boolean; deux?: boolean; ennemi?: boolea
   const h = blesseDeTest(pb, {
     id: 'h', kind: 'heros', pos: { x: 2, y: 2 }, fate: 1, conditions: choix.ennemi ? [] : saigne(),
   });
-  if (choix.inconscient) h.conditions.push({ id: 'inconscient', value: 1 }, { id: 'autre-perte', value: 1 });
+  if (choix.inconscient) projeterLesEtats(h, [...h.conditions, { id: 'inconscient', value: 1 }, { id: 'autre-perte', value: 1 }]);
   const autre = combattantDeTest({ id: 'autre', kind: 'heros', pos: { x: 4, y: 3 } });
-  if (choix.deux) { autre.wounds.current = 0; autre.conditions = saigne(); }
+  if (choix.deux) { autre.wounds.current = 0; projeterLesEtats(autre, saigne()); }
   const e = blesseDeTest(choix.ennemi ? pb : 10, {
     id: 'e', kind: 'ennemi', pos: { x: 7, y: 7 }, porteurDeFiche: FICHE_DE_TEST, conditions: choix.ennemi ? saigne() : [],
   });
@@ -130,7 +130,7 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
 
   it('dix pions puis zéro à la fin du Round laissent le choix de Destin avant le retrait', () => {
     const { avancer, actif, getState } = duel(2, { inconscient: true });
-    actif('h').conditions.find((e) => e.id === 'hemorragique')!.value = 10;
+    projeterLesEtats(actif('h'), actif('h').conditions.map((e) => (e.id === 'hemorragique' ? { ...e, value: 10 } : e)));
     avancer();
     expect(getState().pendingFateSave).toMatchObject({ heroId: 'h', source: 'slow', cause: { genre: 'hemorragie' } });
     expect(actif('h').fate).toBe(1);
@@ -141,7 +141,7 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
   it.each([0, 1])('le dixième pion est inscrit avant le choix immédiat, même suivi d’un soin de %i PB', (soin) => {
     const { actif, getState, setState, catalogue, bataille } = duel(0, { inconscient: true });
     const h = actif('h');
-    h.conditions.find((e) => e.id === 'hemorragique')!.value = 9;
+    projeterLesEtats(h, h.conditions.map((e) => (e.id === 'hemorragique' ? { ...e, value: 9 } : e)));
     const journal = applyOps(h, [{ op: 'condition', id: { id: 'hemorragique' } }],
       { catalogue, auteurId: 'source', idNeuf: idsDeTest, rng: aucunDe, round: 1 });
     expect(faitsDe(journal)).toMatchObject([{ genre: 'etat', valeur: 1, id: 'hemorragique' }]);

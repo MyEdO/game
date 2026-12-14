@@ -24,9 +24,9 @@ import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisat
 import {
   type PoseDEtat,
   lierMainAuSaignement,
-  poserEtatAAuteur,
+  poserLEtat,
+  retirerLEtat,
   sourceDeLEtat,
-  removeCondition,
   loseWounds,
   hasCondition,
   releaseConditionLocks,
@@ -35,7 +35,6 @@ import {
   removeActiveEffects,
   effetActif,
   pionsRetirables,
-  faitsDesPoses,
   reconcilierLesBlessures,
 } from './conditions';
 import { MINUTES_PER_DAY, joursParSemaine, minutesParSemaine } from './clock';
@@ -1597,10 +1596,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const heures = sansDuree ? entreeDe('etats', id, cat)?.heuresParDefaut : undefined; // CRB 042 l.135
         const clockMin = minutesDHorloge(heures != null ? { durationHours: heures } : o, sujets, ctx);
         const rounds = clockMin == null && o.durationRounds != null ? formuleDuCtx(o.durationRounds, sujets, ctx) : undefined;
-        const avantageAvant = elanDe(target);
-        const suitesDeLaPose: Applique = [];
         const poseDeLOp: PoseDEtat = {
-          suites: suitesDeLaPose, pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId,
+          pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId,
           escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulte: o.difficulte,
           causeDInconscience: ctx.origineDuCoup ?? (sourceDuCtx(ctx)?.kind === 'sort' ? 'sort' : undefined),
         };
@@ -1615,18 +1612,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         } else if (clockMin != null) {
           // État à durée d'HORLOGE (Belladone/Fleur de lune : sommeil « 1d10+4/5 heures ») — échéance
           // résolue MAINTENANT depuis ctx.now, purgée par purgeClockEffects (patron castPenalty.minutes).
-          const min = clockMin;
-          for (const f of faitsDesPoses(target, [id], () => poserEtatAAuteur(target, id, v, auteur, poseDeLOp, { untilTime: (ctx.now ?? 0) + min }, cat)))
-            emettre(target, { ...f, duree: { minutes: min } });
+          absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: { depuis: ctx.now ?? 0, minutes: clockMin } }));
         } else if (rounds != null) {
-          for (const f of faitsDesPoses(target, [id], () => poserEtatAAuteur(target, id, v, auteur, poseDeLOp, { roundsLeft: rounds }, cat)))
-            emettre(target, { ...f, duree: { rounds } });
+          absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: { roundsLeft: rounds } }));
         } else {
-          for (const f of faitsDesPoses(target, [id], () => poserEtatAAuteur(target, id, v, auteur, { ...poseDeLOp, lockedUntil: o.lockedUntil, unlockBy: o.unlockBy }, o.finDeRencontre ? { finDeRencontre: true } : undefined, cat))) // verrous : prédicat d'état / acte de soin (LDB 18)
-            emettre(target, { ...f, ...(o.finDeRencontre ? { duree: { rencontre: true } } : {}) });
+          // verrous : prédicat d'état / acte de soin (LDB 18)
+          const pose = { ...poseDeLOp, lockedUntil: o.lockedUntil, unlockBy: o.unlockBy };
+          absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose, duree: o.finDeRencontre ? { finDeRencontre: true } : undefined }));
         }
-        if (avantageAvant > 0 && !elanDe(target)) emettre(target, faitDElan(target, -avantageAvant, 0, cat)); // LDB 16 l.7
-        absorber(suitesDeLaPose);
         // Empoignade (LDB 14 l.159) : le flag `grapple` pose la relation symétrique entre l'attaquant
         // (`ctx.caster`) et la cible — UNE seule fois (les ré-applications perRound ne portent pas le flag).
         if (o.grapple && ctx.caster && ctx.caster.id !== target.id) empoigner(ctx.caster, target, ctx.attackKind);
@@ -1635,18 +1628,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'removeCondition': {
         const id = (o.id?.id ?? target.conditions[0]?.id)!; // `opSansObjet` : un État retirable est porté
         // `all` : retire TOUT l'État (Potion de vitalité « tout État Exténué ») ; sinon `value` pions (défaut 1).
-        const v = o.all
-          ? (target.conditions.find((x) => x.id === id)?.value ?? 1)
-          : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL);
-        if (v <= 0) break;
-        const instance = target.conditions.find((x) => x.id === id);
-        if (instance?.retraitDiffere) { delete instance.retraitDiffere; break; } // CRB 115 l.62
-        const avant = instance?.value ?? 0;
-        const consequences: Applique = [];
-        removeCondition(target, id, v, consequences, cat);
-        const retires = avant - (target.conditions.find((x) => x.id === id)?.value ?? 0);
-        emettre(target, { genre: 'etat', ...sur(target), id, valeur: -retires, ...(o.all ? { tous: true } : {}) });
-        absorber(consequences);
+        const v = o.all ? 'tous' : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL);
+        if (v !== 'tous' && v <= 0) break;
+        absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx)));
         break;
       }
       case 'endPsych': {
@@ -2878,7 +2862,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           const recoit = saisisseur
             ? (_c: Combatant, objet: ItemInstance) => { recevoirEnMainLibre(saisisseur, objet, cat); emettre(saisisseur, faitDePossession(saisisseur, objetPossede(objet), unitesDeLObjet(objet))); }
             : ctx.onLacher;
-          if (!ganteletRetient(target, tenue, sortie, cat)) emettre(target, lacherLaTenue(target, tenue, ctx.idNeuf, recoit, cat));
+          if (!ganteletRetient(target, tenue, sortie, cat)) {
+            const chute: Applique = [];
+            emettre(target, lacherLaTenue(target, tenue, ctx.idNeuf, recoit, chute, cat));
+            absorber(chute);
+          }
         }
         break;
       }

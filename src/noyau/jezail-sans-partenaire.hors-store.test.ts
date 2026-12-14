@@ -2,11 +2,12 @@
  * Le jezaïl à malepierre tiré sans partenaire perd Pointue et Précise : l'arme effective de `firedWeapon`, la même
  * pour un PNJ et un héros, et la fenêtre d'attaque qui dit la perte. ZI 13 l.193 ; #4202
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { addCondition, COND, poserEtatAAuteur } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant, Weapon } from '../engine/types';
 import { findTrappingById, findCreatureById } from '../data';
@@ -67,13 +68,13 @@ describe.each([
 
   it('un allié adjacent À Terre mais conscient : gardées', () => {
     const allie = voisin('allie', camp(), 6, 5);
-    addCondition(allie, COND.aTerre);
+    poserLEtat(allie, COND.aTerre, 1, catalogueDuProcessus());
     expect(qualitesTirees(tireur(), [allie])).toEqual(expect.arrayContaining(PERDUES));
   });
 
   it('un allié adjacent Inconscient, ou mort : perdues', () => {
     const inconscient = voisin('inconscient', camp(), 6, 5);
-    poserEtatAAuteur(inconscient, COND.inconscient, 1, null);
+    poserLEtat(inconscient, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     const mort = { ...voisin('mort', camp(), 4, 5), dead: true };
     const q = qualitesTirees(tireur(), [inconscient, mort]);
     expect(q.filter((id) => PERDUES.includes(id))).toEqual([]);

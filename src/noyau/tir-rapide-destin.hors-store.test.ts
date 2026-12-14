@@ -3,6 +3,7 @@
  * (LDB 17 l.29-32). La boucle des Tirs rapides de l'IA (LDB 11 l.97-103) : les tireurs restants tirent une fois,
  * puis le Round s'ouvre. L'acteur actif mis hors de combat par le coup : son tour passe au suivant.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { activeCombatant, advanceTurn } from './combatFlow';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -20,7 +21,7 @@ import { heroDuDuel, MELEE, ouvrirLeDuel } from './combatDeTest.testkit';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { COND, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
+import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
 import { toursPerdusPosesSur } from './combatLog.testkit';
 
 let banc: Banc;
@@ -161,7 +162,7 @@ describe('#4860 — l’acteur actif tenu par un joueur, mis hors de combat par 
     banc.recomposer(catalogueDeCibleInconsciente('mort-auto', SANS_DEROUTE));
     const { H, E } = duelAuTourDeH();
     H.wounds.current = 0;
-    if (!H.conditions.some((c) => c.id === COND.inconscient)) poserEtatAAuteur(H, COND.inconscient, 1, null);
+    if (!H.conditions.some((c) => c.id === COND.inconscient)) poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     expect(activeCombatant(g().battle!)?.id, 'chemin : le tour est à H').toBe(H.id);
     frapper(banc, E, H, [30], MELEE);
     expect(g().pendingFateSave, 'chemin : la mort-auto suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });

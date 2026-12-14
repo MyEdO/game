@@ -5,6 +5,7 @@
  * le plateau anime, à qui appartient le cap d'entrée de scène ? UN SEUL id, celui de `meneurDuMonde`
  * (`src/noyau/monde/combatants.ts`). Les REPLIS de l'élection vivent en `combatants.test.ts`.
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -216,7 +217,7 @@ describe('un seul meneur — le Grimpeur lu est celui du meneur debout', () => {
     const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     const b = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 2 });
     a.wounds.current = 0;
-    a.conditions = [...a.conditions, { id: 'inconscient', value: 1 }];
+    projeterLesEtats(a, [...a.conditions, { id: 'inconscient', value: 1 }]);
     b.talents = [...(b.talents ?? []), { talentId: 'grimpeur', times: 1 }];
     poser([a, b], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
     banc.getState().franchirLArete(SOMMET);

@@ -12,8 +12,18 @@ import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/def
 import { tableTotale } from '../../lib/tableTotale';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {
-  canTakeAction, cannotDefend, conditionGating, desavantageDesEtats, drDesEtats, hasCondition, hasSurgeryLockedCondition, poserEtatAAuteur,
-  removeCondition, stacks, testStatePenalty,
+  canTakeAction,
+  cannotDefend,
+  conditionGating,
+  desavantageDesEtats,
+  drDesEtats,
+  hasCondition,
+  hasSurgeryLockedCondition,
+  stacks,
+  testStatePenalty,
+  poserLEtat,
+  retirerLEtat,
+  projeterLesEtats,
 } from '../../engine/conditions';
 import { applyOps, incomingAttackLines } from '../../engine/ops';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -145,7 +155,7 @@ const LDB = sous('4e');
 
 function porteur(cat: Catalogue, etats: [string, number][], over: Parameters<typeof combattantDeTest>[0] = {}): Combatant {
   const c = combattantDeTest({ id: 'porteur', kind: 'heros', wounds: blessuresDeBase(30), ...over });
-  for (const [id, n] of etats) poserEtatAAuteur(c, id, n, null, {}, undefined, cat);
+  for (const [id, n] of etats) poserLEtat(c, id, n, cat, { auteur: null });
   return c;
 }
 const dr = (c: Combatant, ctx: Parameters<typeof drDesEtats>[1]) => drDesEtats(c, ctx, CRB).reduce((n, l) => n + l.dr, 0);
@@ -225,12 +235,12 @@ describe('onGainCondition et aLaSortie (CRB 042 l.115-119, l.131-133)', () => {
   });
   it('plus de pions que le Bonus d’Endurance : l’État posé au gain retire tous les pions, dont la sortie pose un Fatigued', () => {
     const c = endurci();
-    poserEtatAAuteur(c, 'sonne', 3, null, {}, undefined, CRB);
+    poserLEtat(c, 'sonne', 3, CRB);
     expect([stacks(c, 'sonne', CRB), hasCondition(c, 'inconscient', CRB), stacks(c, 'extenue', CRB)]).toEqual([0, true, 1]);
   });
   it('autant de pions que le Bonus d’Endurance : rien posé', () => {
     const c = endurci();
-    poserEtatAAuteur(c, 'sonne', 2, null, {}, undefined, CRB);
+    poserLEtat(c, 'sonne', 2, CRB);
     expect([stacks(c, 'sonne', CRB), hasCondition(c, 'inconscient', CRB)]).toEqual([2, false]);
   });
   it.each([['5e', CRB], ['4e', LDB]] as const)('hors combat, 480 Rounds écoulés retirent tous les Sonné sans ouvrir de Test, au cœur %s (#6156)', (_, cat) => {
@@ -245,7 +255,7 @@ describe('onGainCondition et aLaSortie (CRB 042 l.115-119, l.131-133)', () => {
 describe('tousLes : un Test toutes les minutes depuis la pose (CRB 042 l.73)', () => {
   it('le Test n’est offert qu’au sixième Round, sans malus de sens', () => {
     const c = porteur(CRB, [['assourdi', 1]]);
-    const offerts = [5, 6].map((n) => { c.conditions[0].roundsDepuisLaPose = n; return sourcesDEtats(c, CRB).length; });
+    const offerts = [5, 6].map((n) => { projeterLesEtats(c, [{ ...c.conditions[0], roundsDepuisLaPose: n }, ...c.conditions.slice(1)]); return sourcesDEtats(c, CRB).length; });
     expect(offerts).toEqual([0, 1]);
     expect(testStatePenalty(c, 'perception', { sense: 'ouie' }, CRB)).toBe(0);
   });
@@ -263,7 +273,7 @@ describe('retireParSoins, bloqueLeSoinAZero et blessureRetenueParPion (CRB 042 l
   it('à 0 Blessure, aucun soin ; le dernier pion retiré pose un Fatigued', () => {
     const c = porteur(CRB, [['empoisonne', 2]], { wounds: blessuresDeBase(30, 0) });
     expect(applyHealWounds(c, 5, [], {}, CRB)).toBe(0);
-    removeCondition(c, 'empoisonne', 2, [], CRB);
+    retirerLEtat(c, 'empoisonne', 2, CRB);
     expect(stacks(c, 'extenue', CRB)).toBe(1);
   });
   it('chaque pion retient une Blessure que le soin ne rend pas, sous les deux cœurs', () => {
@@ -373,7 +383,7 @@ describe('testMod en Désavantage sur une Caractéristique (CRB 042 l.47)', () =
 describe('la perte du Momentum à la pose d’une Condition (CRB 042 l.7)', () => {
   const elanApres = (id: string, n: number, portes: [string, number][] = []) => {
     const c = combattantDeTest({ advantage: elanFixe(1), conditions: portes.map(([p, v]) => ({ id: p, value: v })) });
-    poserEtatAAuteur(c, id, n, null, {}, undefined, CRB);
+    poserLEtat(c, id, n, CRB, { auteur: null });
     return elanDe(c);
   };
   it('une Condition non cumulable re-posée sur elle-même : rien gagné, rien perdu', () => {

@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, laisserTomber, recomputeLoadout } from '../engine/items';
-import { addCondition, COND, poserEtatAAuteur } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { defaultParryWeapon, finishMelee, rangedDefenseModes } from '../engine/combat';
 import { protectriceAP } from '../engine/qualities/dispatch';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
@@ -81,14 +81,14 @@ describe.each([
     const loin = porteur('loin', kind, { x: 7, y: 5 }, [BOUCLIER]);
     const ordinaire = porteur('ordinaire', kind, { x: 6, y: 5 }, ['bouclier']);
     const inconscient = porteur('inconscient', kind, { x: 4, y: 5 }, [BOUCLIER]);
-    poserEtatAAuteur(inconscient, COND.inconscient, 1, null);
+    poserLEtat(inconscient, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     const ennemi = porteur('ennemi', adverse(kind), { x: 5, y: 6 }, [BOUCLIER]);
     const tous = [T, loin, ordinaire, inconscient, ennemi];
     expect(tous.map((c) => bouclierDuBinome(null, tous, c))).toEqual(tous.map(() => undefined));
   });
 
   it('le partenaire pose le bouclier, ou le tireur lâche le jezaïl : le binôme cesse, la Course revient', () => {
-    for (const lacher of [(_T: Combatant, P: Combatant) => laisserTomber(P, tenu(P, BOUCLIER), idsDeTest), (T: Combatant) => laisserTomber(T, tenu(T, JEZAIL), idsDeTest)]) {
+    for (const lacher of [(_T: Combatant, P: Combatant) => laisserTomber(P, tenu(P, BOUCLIER), idsDeTest, []), (T: Combatant) => laisserTomber(T, tenu(T, JEZAIL), idsDeTest, [])]) {
       const { T, P } = binome();
       const battle = combat([T, P]);
       expect([refusDeCourse(null, battle, T), refusDeCourse(null, battle, P)]).toEqual([
@@ -133,7 +133,7 @@ describe.each([
       ennemi.engagedWith = [...(ennemi.engagedWith ?? []), X.id];
       expect(peutFuir({ active: X, battle, scene: null })).toBe(false);
       expect(refusDEsquiveDeDesengagement({ active: X, battle, scene: null }, catalogueDuProcessus())).toBeNull();
-      addCondition(X, COND.brise);
+      poserLEtat(X, COND.brise, 1, catalogueDuProcessus());
       expect(refusDuBinome(null, battle, X)).toBeNull();
       expect(peutFuir({ active: X, battle, scene: null })).toBe(true);
     }
@@ -201,7 +201,7 @@ describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit —
 
   it('un partenaire PNJ Brisé lâche le bouclier à sa case et s’éloigne', () => {
     const P = porteur('partenaire', 'ennemi', { x: 6, y: 5 }, [BOUCLIER]);
-    addCondition(P, COND.brise);
+    poserLEtat(P, COND.brise, 1, catalogueDuProcessus());
     const T = technomage({ x: 5, y: 5 });
     const heros = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: 9, y: 5 } });
     const scene = { id: 's', label: '', dimensions: { w: 14, h: 12 }, layers: [{ z: 0, tiles: Array(168).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never;

@@ -61,8 +61,8 @@ export interface EffetsRetires {
 /** Retire de TOUS les combattants les effets actifs d'un Sort DISSIPÉ (réversion propre des octrois via
  *  `removeActiveEffects`, comme l'expiration naturelle). Rend, par combattant nettoyé, les effets retirés : le Sort
  *  dissipé s'achève, sa fin (`flowAtExpiry`) se joue (LDB 46 l.160 ; VDM 08 l.518). `recueil` reçoit ce que la
- *  réconciliation dit des États PORTÉS qui partent avec le Sort (#1695) : sans lui, trois États tomberaient sans une ligne. */
-export function dissipateSpell(combatants: Combatant[], spellId: string, casterId: string, recueil: Applique | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): EffetsRetires[] {
+ *  réconciliation dit des États PORTÉS qui partent avec le Sort (#1695), que l'appelant verse à son journal. */
+export function dissipateSpell(combatants: Combatant[], spellId: string, casterId: string, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): EffetsRetires[] {
   return combatants.flatMap((porteur) => {
     const echus = removeActiveEffects(porteur, (e) => isFromSpell(e, spellId, casterId), recueil, cat);
     return echus.length ? [{ porteur, echus }] : [];

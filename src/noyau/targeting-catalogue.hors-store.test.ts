@@ -3,7 +3,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CORPS_A_CORPS, ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
@@ -105,7 +105,7 @@ it('le réticule et la sélection Tab ne proposent que l’Hémorragie que la pa
     skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 1 }],
   });
   const allie = combattantDeTest({ id: 'allie', kind: 'heros', pos: { x: 3, y: 2 } });
-  poserEtatAAuteur(allie, 'hemorragique', 1, null, undefined, undefined, A);
+  poserLEtat(allie, 'hemorragique', 1, A, { auteur: null });
   combat(banc, actif, allie, 'soins');
   const mesures = [A, B, A].map((catalogue) => {
     const get = () => ({ ...banc.getState(), catalogue });

@@ -37,8 +37,10 @@ import { choiceStep, composeRollLabel, effectiveTarget, idDansLaSequence, monoSt
 import {
   blessuresDeCoqueARestaurer, coqueDuNavireDeCampagne, debiterPiecesDetachees, encDePiecesDetachees,
   etapeDEquipage, fixerLesCritiquesDuNavire, noteSeaLine, openSeaHalt, patchSea,
-  poserLesActivitesDuNavire, reprendreLaProgressionApresLaVoile, setVesselHull,
+  poserLesActivitesDuNavire, reprendreLaProgressionApresLaVoile,
 } from './seaVoyageFlow';
+import { appliquerAuNavire } from './navireOps';
+import { battleRng } from './battleRng';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -531,7 +533,7 @@ function preparerTravaux(get: Get, set: Set, step: CascadeStep, hero: Combatant,
   return repriseDEntretien(get, set, hero, def, suite, refus);
 }
 
-function soinDUsure(get: Get, set: Set, etat: EtatDEntretien, faits: Applique, source: SourceDuFait): string {
+function soinDUsure(get: Get, set: Set, etat: EtatDEntretien, faits: Applique, source: SourceDuFait): string | undefined {
   const refus = refusDeLUsure(etat);
   if (refus) return refus;
   const debit = debiterPiecesDetachees(etat.vessel, get().party, etat.taille, source, get().catalogue);
@@ -539,11 +541,12 @@ function soinDUsure(get: Get, set: Set, etat: EtatDEntretien, faits: Applique, s
   faits.push(...debit.faits);
   // MDG 15 l.304
   set({ party: debit.party, vessel: { ...debit.vessel, usure: undefined } });
-  setVesselHull(get, set, etat.courant + etat.usure, etat.maximum);
-  return t('sact.entretienUsureReparee', { n: etat.usure, enc: etat.taille });
+  faits.push(...appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: etat.usure }] }, {
+    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: source.entite,
+  }));
 }
 
-function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number, faits: Applique, source: SourceDuFait): string {
+function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number, faits: Applique, source: SourceDuFait): string | undefined {
   if (n < 1 || n > plafondDesBlessures(etat, get().catalogue)) return t('sact.entretienTravauxCaducs');
   const enc = piecesDeLaReparation(n, etat.lissage, get().catalogue);
   const debit = debiterPiecesDetachees(etat.vessel, get().party, enc, source, get().catalogue);
@@ -551,8 +554,9 @@ function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number, f
   faits.push(...debit.faits);
   // MDG 15 l.306
   set({ party: debit.party, vessel: debit.vessel });
-  setVesselHull(get, set, etat.courant + n, etat.maximum);
-  return t('sact.entretienBlessuresReparees', { n, enc });
+  faits.push(...appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: n }] }, {
+    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: source.entite,
+  }));
 }
 
 function devisDuCritique(step: CascadeStep, etat: EtatDEntretien, pieces: number) {
@@ -577,7 +581,7 @@ function soinDuCritique(
   // MDG 15 l.306
   const critiques = (etat.vessel.criticals ?? []).filter((_, i) => i !== index);
   set({ party: debit.party });
-  fixerLesCritiquesDuNavire(get, set, { ...debit.vessel, cargo: cale.lots }, critiques);
+  faits.push(...fixerLesCritiquesDuNavire(get, set, { ...debit.vessel, cargo: cale.lots }, critiques));
   suite.critiquesTentes = (suite.critiquesTentes ?? []).map(Number).filter((i) => i !== index)
     .map((i) => String(i > index ? i - 1 : i));
   return t('sact.entretienCritiqueRepare', { note: noteDuCritiqueDeNavire(note, get().catalogue), pieces, bois });
@@ -596,9 +600,9 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
   const hero = actorIn(get(), String(step.meta?.herosEntretien));
   if (!hero) return;
   const reprendLeJour = step.meta?.repriseProgression === true;
-  const reprendre = (message?: string) => {
-    if (!reprendLeJour) return repriseDEntretien(get, set, hero, def, suite, message);
-    const lignes = lignesDEntretien(message);
+  const reprendre = (message?: string, faits: Applique = []) => {
+    if (!reprendLeJour) return repriseDEntretien(get, set, hero, def, suite, message, faits);
+    const lignes = [...faits, ...lignesDEntretien(message)];
     noteSeaLine(get, set, lignes);
     return { applique: lignes, insert: reprendreLaProgressionApresLaVoile(get, set) };
   };
@@ -624,8 +628,7 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
     const cleActuelle = actuel && critiqueVise(step, { vessel: actuel }, index);
     if (!actuel || cleActuelle !== cle) return reprendre(t('sact.entretienTravauxCaducs'));
     const critiques = (actuel.criticals ?? []).map((c) => reparationDeVoile(c, get().catalogue) ? marquerLaVoileImprovisee(c) : c);
-    fixerLesCritiquesDuNavire(get, set, actuel, critiques);
-    return reprendre(t('sact.entretienVoileInstallee'));
+    return reprendre(t('sact.entretienVoileInstallee'), fixerLesCritiquesDuNavire(get, set, actuel, critiques));
   }
   const prochain = choiceStep({
     id: idDansLaSequence(get, 'merEntretienCritique', reprendLeJour ? 'travelDay' : 'seaActivities'), kind: 'merEntretienCritique',

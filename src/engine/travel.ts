@@ -25,8 +25,8 @@ import type { Possession } from './possession';
 import { RNG } from './dice';
 import { rollTest, testDetail } from './tests';
 import { testValue } from './skills';
-import { faitsDesPoses, poserEtatAAuteur, poserLEtat } from './conditions';
-import type { Applique, FaitDEtat } from './faits';
+import { poserLEtat } from './conditions';
+import type { Applique } from './faits';
 import { encumbrancePenalties } from './encumbrance';
 import { testDeRegle } from './reglesChiffrees';
 import { slowestMovement } from './movement';
@@ -252,11 +252,11 @@ export function forcedMarchTest(c: Combatant, rng: RNG, cat: Catalogue = catalog
   return { entree, applique, d };
 }
 
-/** Fatigue d'Encombrement d'une journée de voyage à pied (`travelFatigue`). Mute `c`, rend les faits d'État posés
- *  (`faitsDesPoses`). LDB 61 l.35-48 ; CRB 085 l.38-43, l.51 */
-export function applyTravelFatigue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDEtat[] {
+/** Fatigue d'Encombrement d'une journée de voyage à pied (`travelFatigue`) : États Exténué selon le palier de
+ *  surcharge. Mute `c`, rend la pose (`poserLEtat`). LDB 61 l.35-48 ; CRB 085 l.38-43, l.51 */
+export function applyTravelFatigue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
   if (c.dead) return [];
   const n = encumbrancePenalties(c, cat).travelFatigue;
   if (n <= 0) return [];
-  return faitsDesPoses(c, ['extenue'], () => poserEtatAAuteur(c, 'extenue', n, null, { deLaSurcharge: true }, undefined, cat));
+  return poserLEtat(c, 'extenue', n, cat, { pose: { deLaSurcharge: true } });
 }

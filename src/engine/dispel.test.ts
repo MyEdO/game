@@ -62,7 +62,7 @@ describe('dispel — retrait à la dissipation', () => {
     const ecorce = { spellId: 'ecorce', ni: 4, casterId: 'mage', label: 'Écorce' };
     cast(a, ecorce); cast(b, ecorce);
     cast(a, { spellId: 'benediction', ni: 0, casterId: 'pretre', label: 'Bénédiction' }, 'force', 20); // autre sort sur a (carac F ≠ FM → coexiste)
-    const retraits = dissipateSpell([a, b], 'ecorce', 'mage', undefined, CAT);
+    const retraits = dissipateSpell([a, b], 'ecorce', 'mage', [], CAT);
     expect(retraits.map((r) => r.porteur)).toEqual([a, b]); // a et b nettoyés
     expect((a.activeEffects ?? []).some((e) => e.spell?.spellId === 'ecorce')).toBe(false);
     expect((b.activeEffects ?? []).length).toBe(0);

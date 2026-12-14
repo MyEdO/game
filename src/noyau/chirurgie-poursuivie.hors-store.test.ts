@@ -7,7 +7,7 @@ import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId } from '../engine/trauma';
-import { COND, hasCondition, inDeathCondition, raisonVerrouEtat, poserEtatAAuteur } from '../engine/conditions';
+import { COND, hasCondition, inDeathCondition, raisonVerrouEtat, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { raisonDeModeDeSoin } from '../engine/healing';
 import { TIME_COST } from '../engine/timeCost';
 import { campDuJet } from '../engine/journal';
@@ -120,9 +120,8 @@ describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul
 describe('#5470 — une Hémorragie que seule la Chirurgie lève (LDB 18)', () => {
   it('ne s’offre pas au soin, qui dit son verrou', () => {
     const p = patient(12);
-    poserEtatAAuteur(p, 'hemorragique', 1, null, undefined, undefined, s().catalogue);
+    poserLEtat(p, 'hemorragique', 1, s().catalogue, { auteur: null, pose: { unlockBy: 'surgery' } });
     const bleed = p.conditions.find((x) => x.id === 'hemorragique')!;
-    bleed.unlockBy = 'surgery';
     expect(raisonDeModeDeSoin(p, 'hemorragique')).toBe(raisonVerrouEtat(bleed, p, s().catalogue));
     expect(raisonDeModeDeSoin(p, 'hemorragique')).not.toBeNull();
   });
@@ -175,7 +174,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     s().jetLancer('soins');
     s().jetLancer('chirurgie');
     s().jetImposerLeResultat('chirurgie', 85);
-    leChirurgien().conditions.push({ id: 'inconscient', value: 1 });
+    projeterLesEtats(leChirurgien(), [...leChirurgien().conditions, { id: 'inconscient', value: 1 }]);
     s().jetValider('chirurgie');
     expect(s().medic?.surgery).toBeUndefined();
     expect(s().pendingSurgery).toBeNull();
@@ -265,7 +264,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
   const aLAgonie = (c: Combatant) => {
     c.fate = 5;
     c.wounds.current = 0;
-    c.conditions = [{ id: COND.hemorragique, value: 3 }, { id: COND.inconscient, value: 1 }];
+    projeterLesEtats(c, [{ id: COND.hemorragique, value: 3 }, { id: COND.inconscient, value: 1 }]);
   };
   const etatDe = (c: Combatant) => ({ dead: !!c.dead, fate: c.fate, hemo: hasCondition(c, COND.hemorragique, s().catalogue), extenue: hasCondition(c, COND.extenue, s().catalogue), w: c.wounds.current });
 
@@ -282,7 +281,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     expect(apres.outOfRencontre).toBeFalsy();
     expect(faitsDe(s().journal)).toEqual([
       { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: 4 },
-      { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.hemorragique, valeur: -3 },
+      { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.hemorragique, valeur: -3, tous: true },
       { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.extenue, valeur: 1 },
       { genre: 'blessures', cible: H.id, camp: 'groupe', valeur: 1 },
     ]);
@@ -291,7 +290,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
   it('Hémorragie interne (LDB 18 l.152) : le pion verrouillé par la Chirurgie part aussi, un seul Point de Destin, Exténué une fois', () => {
     const H = saigne();
     aLAgonie(H);
-    H.conditions = [{ id: COND.hemorragique, value: 1, unlockBy: 'surgery' }, { id: COND.inconscient, value: 1 }];
+    projeterLesEtats(H, [{ id: COND.hemorragique, value: 1, unlockBy: 'surgery' }, { id: COND.inconscient, value: 1 }]);
     banc.setState({ mode: 'exploration', battle: null, party: [H], pendingCascade: null, journal: [] });
     seedBattleRng(15);
     jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);

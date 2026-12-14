@@ -7,6 +7,7 @@
  * posées au catalogue de la partie ; la Frénésie, l'action `focalisation` et le sort focalisé, dont le code tient l'id,
  * y sont remplacés par leur fixture.
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -104,9 +105,9 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
 
   it('un État cumulé se nomme suivi de sa valeur ; porté une fois, par son seul nom', () => {
     const { E } = duel();
-    E.conditions = [{ id: ENGOURDI, value: 2 }];
+    projeterLesEtats(E, [{ id: ENGOURDI, value: 2 }]);
     expect(textes(E.id)).toEqual(['Engourdi 2']);
-    E.conditions = [{ id: ENGOURDI, value: 1 }];
+    projeterLesEtats(E, [{ id: ENGOURDI, value: 1 }]);
     expect(textes(E.id)).toEqual(['Engourdi']);
   });
 

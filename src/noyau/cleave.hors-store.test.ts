@@ -10,7 +10,7 @@ import { occupiesTile, footprintN } from './monde/footprint';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById, recomputeLoadout, weaponFromItem } from '../engine/items';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
@@ -118,7 +118,7 @@ describe('Balayage en combat (store)', () => {
     }
     for (const c of [primaire, suivante, horsAllonge]) {
       c.size = 'moyenne';
-      c.conditions = [{ id: 'surpris', value: 1 }];
+      projeterLesEtats(c, [{ id: 'surpris', value: 1 }]);
       c.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     }
     primaire.important = false;
@@ -184,10 +184,10 @@ describe('Balayage en combat (store)', () => {
     primaire.porteurDeFiche = FICHE_DE_TEST;
     primaire.aiControlled = true;
     primaire.important = false;
-    primaire.conditions = [{ id: 'surpris', value: 1 }];
+    projeterLesEtats(primaire, [{ id: 'surpris', value: 1 }]);
     primaire.wounds = blessuresDeBase(12, 1, primaire);
     suivante.pos = { x: 12, y: 10 };
-    suivante.conditions = [];
+    projeterLesEtats(suivante, []);
     suivante.wounds = blessuresDeBase(100, 100, suivante);
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf(cavalier.id), action: null, movementUsed: 0, acted: false } });
     get().ensemencerLeTirage(2);
@@ -219,7 +219,7 @@ describe('Balayage en combat (store)', () => {
     primaire.pos = { x: 8, y: 10 };
     primaire.important = false;
     primaire.wounds = blessuresDeBase(12, 1, primaire);
-    primaire.conditions = [{ id: 'surpris', value: 1 }];
+    projeterLesEtats(primaire, [{ id: 'surpris', value: 1 }]);
     primaire.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     voisine.pos = { x: 7, y: 10 };
     autre.pos = { x: 14, y: 10 };
@@ -255,7 +255,7 @@ describe('Balayage en combat (store)', () => {
     H1.pos = { x: 9, y: 10 };
     H2.pos = { x: 11, y: 10 };
     for (const h of [H1, H2]) {
-      h.conditions = [{ id: 'surpris', value: 1 }]; // ne peuvent pas se défendre → résolution instantanée
+      projeterLesEtats(h, [{ id: 'surpris', value: 1 }]); // ne peuvent pas se défendre → résolution instantanée
       h.wounds = blessuresDeBase(60, 60, h);
       h.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     }
@@ -299,8 +299,8 @@ describe('Balayage en combat (store)', () => {
     const [H1, H2] = b.combatants.filter((c) => c.kind === 'heros');
     H1.pos = { x: 9, y: 10 };
     H2.pos = { x: 11, y: 10 };
-    H1.conditions = defendu ? [] : [{ id: 'surpris', value: 1 }];
-    H2.conditions = [];
+    projeterLesEtats(H1, defendu ? [] : [{ id: 'surpris', value: 1 }]);
+    projeterLesEtats(H2, []);
     for (const h of [H1, H2]) {
       h.wounds = blessuresDeBase(60, 60, h);
       h.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -341,7 +341,7 @@ describe('Balayage en combat (store)', () => {
     primary.dead = true; // cible primaire TUÉE en un coup (déclencheur Frappe Mortelle)
     primary.pos = { x: 9, y: 10 }; // E se recale ICI après le kill (LDB 14 l.9)
     h2.pos = { x: 8, y: 10 }; // adjacent à la case du MORT (où E se déplace), pas à la case d'origine de E
-    h2.conditions = [{ id: 'surpris', value: 1 }]; // pas de défense → enchaînement instantané
+    projeterLesEtats(h2, [{ id: 'surpris', value: 1 }]); // pas de défense → enchaînement instantané
     h2.wounds = blessuresDeBase(60, 60, h2);
     h2.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     banc.setState({ battle: { ...b } });
@@ -498,7 +498,7 @@ describe('Balayage en combat (store)', () => {
     small.size = 'moyenne';
     small.pos = { x: 11, y: 11 }; // SOUS l’empreinte 3×3 ancrée en (10,10) → (10..12, 10..12)
     small.wounds = blessuresDeBase(200, 200, small);
-    small.conditions = [{ id: 'surpris', value: 1 }]; // pas de défense → enchaînement instantané, survit
+    projeterLesEtats(small, [{ id: 'surpris', value: 1 }]); // pas de défense → enchaînement instantané, survit
     small.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     banc.setState({ battle: { ...b } });
 

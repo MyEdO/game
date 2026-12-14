@@ -7,6 +7,7 @@
  * nuit `sleepParty` (chemin EAGER — cheat `reposerLeGroupe`, clôture d'interlude) reste testé par
  * rest.hors-store.test / upkeep-cascade.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -30,7 +31,7 @@ import { seedBattleRng } from './battleRng';
 import { emptyScene, reposDeScene } from './monde/scene';
 import { toBrass, type Money } from '../engine/money';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
-import { stacks, addCondition } from '../engine/conditions';
+import { stacks, poserLEtat } from '../engine/conditions';
 
 import { dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -251,7 +252,7 @@ describe('régression T-bourse (#531, buildNightCascade) — gages débités CET
 
   it('la dissipation d’Exténué (mutation eager, sans jet) du héros DÉBITÉ pour les gages est PERSISTÉE', () => {
     const solo = hero({ id: 'h1', label: 'Hilda', wounds: blessuresDeBase(12), items: [ration('r1')] }); // PB plein → needsRecoveryRoll=false
-    addCondition(solo, 'extenue', 1);
+    poserLEtat(solo, 'extenue', 1, catalogueDuProcessus());
     banc.setState({
       party: [solo], battle: null, pendingRest: null, scene: emptyScene('scene-test', 10, 10),
       vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 1 }] },

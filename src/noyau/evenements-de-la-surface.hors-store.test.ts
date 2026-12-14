@@ -3,6 +3,7 @@
  * reçoit chaque Test jeté (`TestJete`), dans l'ordre des jets, avec ce qu'il teste ; la Compétence d'un Test
  * d'incantation se lit aussi dans sa ligne de jet (`JetEnVue`), le sort en contexte. L'hôte n'importe que `./index`.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import {
   creerPartie, etatInitialDuJeu, jetsEnVue, type ChargeDAttaque, type EntreesDeLaPartie, type Evenement, type Jeton, type ResultatDeLAppel,
@@ -14,7 +15,7 @@ import { groupeDeScenario, herosDeScenario, tousLesHerosDeScenario } from '../sc
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { SANS_DEROUTE, surUnBancHorsTest } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { createHero } from '../engine/character';
@@ -194,7 +195,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     const garde = ouverture.etat();
     ouverture.fermer();
     const { H, E, patch } = auContact(garde);
-    poserEtatAAuteur(E, 'inconscient', 1, null);
+    poserLEtat(E, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     const partie = creerPartie({ ...garde, ...patch }, ENTREES);
     try {
       partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
@@ -366,7 +367,7 @@ describe('événements du noyau — lus par la seule surface', () => {
       for (const e of autres) e.dead = true;
       E.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; poserLElan(E, 2); E.characteristics['capacite-de-tir'] = 85;
       E.pos = { x: 5, y: 5 };
-      b.combatants.filter((c) => c.kind === 'heros').forEach((h, i) => { h.conditions = []; h.pos = { x: 5, y: 8 + i }; });
+      b.combatants.filter((c) => c.kind === 'heros').forEach((h, i) => { projeterLesEtats(h, []); h.pos = { x: 5, y: 8 + i }; });
       banc.setState({ battle: { ...b, turn: b.order.indexOf(E.id), acted: true } });
       aiCreatureFreeAttacks(banc.getState, E);
       return banc.getState();

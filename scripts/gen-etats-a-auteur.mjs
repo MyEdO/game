@@ -2,7 +2,7 @@
 // hors de combat (`ETATS_HORS_DE_COMBAT`, src/engine/etatsHorsDeCombat.ts), puis, jusqu'au point fixe, chaque État dont
 // un effet joue une op `wounds` ou `kill`, ou pose (`condition`) un État déjà retenu. Une cible de CODE de `GENERATORS`
 // (scripts/docs/lib/cibles-generees.mjs), `src/engine/etatsAAuteur.generated.ts`, jamais commitée : la pose d'un de
-// ces États nomme son auteur (`poserEtatAAuteur`, src/engine/conditions.ts).
+// ces États nomme son auteur (`poserLEtat`, src/engine/conditions.ts).
 //
 //   node scripts/gen-etats-a-auteur.mjs            écrit la cible
 //   node scripts/gen-etats-a-auteur.mjs --check    compare sans écrire

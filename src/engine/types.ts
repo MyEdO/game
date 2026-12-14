@@ -516,10 +516,10 @@ export interface ConditionInstance {
    *  `tickDurations` ; lu par `sourcesDEtats`. CRB 042 l.73, l.103 */
   roundsDepuisLaPose?: number;
   /** Le prochain retrait de cet État ne joue pas : posé au gain chez un porteur dont un Trait le diffère
-   *  (`premierRetraitDiffere`), consommé par l'op `removeCondition`. CRB 115 l.62 */
+   *  (`premierRetraitDiffere`), consommé par la porte de retrait (`retirerLEtat`). CRB 115 l.62 */
   retraitDiffere?: true;
   /** Échéance d'HORLOGE (minute `gameTime`) d'un État à durée en heures/minutes (Belladone : sommeil
-   *  « 1d10 + 4 heures », LDB 72 l.18) — posée par `addClockCondition` (op `condition.durationHours`),
+   *  « 1d10 + 4 heures », LDB 72 l.18) — posée par `poserLEtat` à durée `{ depuis, minutes }` (op `condition.durationHours`),
    *  purgée par `purgeClockEffects` (upkeep, à chaque avance d'horloge). Exclusif de `roundsLeft`. */
   untilTime?: number;
   /** Durée de RENCONTRE : l'État tombe à la clôture du combat (`carryOverState`) ou à l'Aide médicale
@@ -529,13 +529,13 @@ export interface ConditionInstance {
   /** VERROU conditionnel (LDB 18 : Blessures critiques) : un État posé par un Critique ne peut être RETIRÉ
    *  que lorsque cette Condition (algèbre flowCore) est VRAIE. Ex. « Aveuglé qui ne peut pas être retiré
    *  tant que tous les États Hémorragique n'ont pas été éliminés » (Tête 46-50) ⇒ `compare {condition:
-   *  'hemorragique'} == 0`. Tant que le verrou tient, `removeCondition` (dont l'auto-dissipation) est INERTE
+   *  'hemorragique'} == 0`. Tant que le verrou tient, `retirerLEtat` (dont l'auto-dissipation) est INERTE
    *  sur cet État. Évalué par `isConditionLocked`. */
   lockedUntil?: import('./flowCore').Condition;
   /** VERROU d'ACTE de soin (LDB 18) : un État posé par un Critique « ne peut être retiré que par [acte] »
    *  (Aveuglé/Sonné/Inconscient « par Aide Médicale », Hémorragique « par Chirurgie »). Porté sur l'INSTANCE
    *  (aucun trauma porteur), levé par l'acte NOMMÉ via `releaseConditionLocks` (qui RETIRE alors l'État —
-   *  l'acte est ce qui le « soigne »). Tant qu'il est posé, `removeCondition` (récupération naturelle,
+   *  l'acte est ce qui le « soigne »). Tant qu'il est posé, `retirerLEtat` (récupération naturelle,
    *  auto-dissipation) est INERTE sur cet État. Évalué par `isConditionLocked`. */
   unlockBy?: ConditionUnlock;
   /** MARQUAGE d'un État DÉRIVÉ d'un canal PASSIF (op `condition` dans `passive`/`passiveBySeverity` —
@@ -547,7 +547,7 @@ export interface ConditionInstance {
   derivedFrom?: { stacks: number; src?: CodexTarget };
 }
 
-/** Les DEUX verrous de retrait d'un `ConditionInstance`, groupés — argument unique d'`addCondition`
+/** Les DEUX verrous de retrait d'un `ConditionInstance`, groupés — champ `pose` de `poserLEtat`
  *  (prédicat d'état `LDB 18`, acte de soin `LDB 18`). */
 export interface ConditionLocks {
   lockedUntil?: import('./flowCore').Condition;
@@ -1641,7 +1641,8 @@ export interface Combatant {
   wounds: { current: number; readonly max: MaximumDesBlessures; ecart: number; perduesSousZero?: number };
   /** L'élan : `src/engine/elan.ts`, sa seule porte. */
   readonly advantage: Elan;
-  conditions: ConditionInstance[];
+  /** Les États : `src/engine/conditions.ts`, leurs seules portes. */
+  readonly conditions: readonly Readonly<ConditionInstance>[];
   /** Armes actives du porteur. */
   weapons: Weapon[];
   /** PA des pièces, mutations et du blindage. Les PA du Trait se lisent sur son instance via `armourPhysiqueAt`. */
@@ -1748,7 +1749,7 @@ export interface Combatant {
   /** Mains « ensanglantées » par un Critique Main ensanglantée (AA 07 l.117, op `handGate`) : chaque main
    *  gatée impose un Test de Dextérité (+20) AVANT toute Action employant l'arme qu'elle tient
    *  (`attackHandGate`) ; sur un Échec, l'objet glisse (op `disarm`). Le gate tient TANT QUE l'État
-   *  Hémorragique tient — `removeCondition` purge ce marqueur dès que l'Hémorragique tombe à 0. */
+   *  Hémorragique tient — `retirerLEtat` purge ce marqueur dès que l'Hémorragique tombe à 0. */
   handGates?: Main[];
   /** Points de Corruption (LDB 19) — dérive de l'âme vers le Chaos. Gagnés par expositions/
    *  Sombres Pactes/contrecoups magiques ; au-delà de BFM+BE : Test `corrompu` (LDB 19 l.70). Persisté. */
@@ -1962,7 +1963,7 @@ export interface Combatant {
   contactWith?: string[];
   /** « Empoignés » (LDB 14 l.159, Option « Empoignade ») : adversaires avec qui ce combattant est en
    *  Empoignade. Relationnel et symétrique (comme `engagedWith`/`contactWith`), posé par paire ; l'État
-   *  *Empêtré* de l'Empoigné est une DONNÉE distincte (addCondition). Purgé sur sortie de combat par
+   *  *Empêtré* de l'Empoigné est une DONNÉE distincte (`poserLEtat`). Purgé sur sortie de combat par
    *  `clearEngagementOf` (qui lève engagement + contact + Empoignade d'un coup). */
   grapplingWith?: string[];
   /** L'attaque naturelle (`attackKind`) par laquelle ce combattant TIENT chaque adversaire Empoigné, par id de l'adversaire (posée

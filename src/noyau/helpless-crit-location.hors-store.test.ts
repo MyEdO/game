@@ -1,3 +1,4 @@
+import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -45,7 +46,7 @@ describe('#124 — cible Inconsciente : choix de Localisation (RAW-2 gratuit, LD
 
   it("attaquant PILOTÉ (joueur) contre une cible Inconsciente : le picker de Localisation existant devient utilisable, et la loc CHOISIE est celle réellement appliquée", () => {
     const { E } = setup();
-    E.conditions = [{ id: 'inconscient', value: 1 }];
+    projeterLesEtats(E, [{ id: 'inconscient', value: 1 }]);
     E.important = true; // LDB 18 l.44 : hors Mort subite
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     // Débloqué DÈS la déclaration (avant tout jet) : même mécanisme que la Résilience (`pa.forcee`),
@@ -65,7 +66,7 @@ describe('#124 — cible Inconsciente : choix de Localisation (RAW-2 gratuit, LD
 
   it("l'IA (doAttack) contre une cible Inconsciente : aucun pendingAttack, aucun choix — le tirage RAW par défaut s'applique", () => {
     const { H, E } = setup();
-    H.conditions = [{ id: 'inconscient', value: 1 }];
+    projeterLesEtats(H, [{ id: 'inconscient', value: 1 }]);
     // PA à 0 partout : évite d'entrer dans la Déviation Critique (LDB 63 l.30, feature DISTINCTE de #124)
     // qui suspendrait aussi — on isole ici le comportement du picker de Localisation.
     H.items = (H.items ?? []).filter((i) => i.kind !== 'armor'); H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };

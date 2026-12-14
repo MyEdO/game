@@ -13,6 +13,7 @@
  *
  * NADJ 16 l.88-90.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { effectiveChar } from '../engine/characteristics';
 import { d100, makeRNG } from '../engine/dice';
 import { alcoholFailures, DRUNK_CARACS, isDrunk } from '../engine/drunkenness';
@@ -28,7 +29,7 @@ import { findTavernGameById } from '../engine/tavernGame';
 import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { effectiveTarget } from './rollSeam';
 import { testValue } from '../engine/skills';
-import { COND, poserEtatAAuteur } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { closeSequenceRound, sequenceAbandonEtatOf } from './sequenceCore';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -500,7 +501,7 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
 
   it('un joueur SOUS LA TABLE arrête la partie avant terme (l.88)', () => {
     const a = seul();
-    poserEtatAAuteur(a, COND.inconscient, 1, null);
+    poserLEtat(a, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     banc.setState({ party: [a], sequence: partie(a.id, { tour: 1 }, { joueur: 0, adversaire: 1 }) });
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 }));
     expect(get().journal.some((l) => texteDe(l).includes('sous la table'))).toBe(true);

@@ -38,9 +38,9 @@ describe('grantPsychTrait.durationHours : le Trait vit sous un effet d’horloge
     const c = combattantDeTest({ psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('skaven') }] });
     applyOps(c, [haineDuRival(1)], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, now: 0, source: SOURCE });
     c.psychState = [{ type: 'haine', cible: ciblePsy.individu('rival'), active: true }, { type: 'haine', cible: ciblePsy.groupe('skaven'), active: true }];
-    expect(removeActiveEffects(c, echu(59))).toHaveLength(0);
+    expect(removeActiveEffects(c, echu(59), [])).toHaveLength(0);
     expect(haineDe(c)).toHaveLength(2);
-    removeActiveEffects(c, echu(60));
+    removeActiveEffects(c, echu(60), []);
     expect(c.psychTraits, 'la Haine native reste').toEqual([{ type: 'haine', cible: ciblePsy.groupe('skaven') }]);
     expect(c.psychState, 'seule l’affliction du Trait échu cesse').toEqual([
       { type: 'haine', cible: ciblePsy.individu('rival'), active: false }, { type: 'haine', cible: ciblePsy.groupe('skaven'), active: true },
@@ -52,8 +52,8 @@ describe('grantPsychTrait.durationHours : le Trait vit sous un effet d’horloge
     applyOps(c, [haineDuRival(1)], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, now: 0, source: SOURCE });
     applyOps(c, [{ op: 'suppressPsych' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, now: 0, defaultDurationRounds: 5 });
     expect(c.psychTraits ?? []).toHaveLength(0);
-    removeActiveEffects(c, echu(60));
-    removeActiveEffects(c, (e) => !!e.suppressedPsych);
+    removeActiveEffects(c, echu(60), []);
+    removeActiveEffects(c, (e) => !!e.suppressedPsych, []);
     expect(c.psychTraits, 'la Frénésie revient, la Haine échue non').toEqual([{ type: 'frenesie' }]);
   });
 
@@ -63,7 +63,7 @@ describe('grantPsychTrait.durationHours : le Trait vit sous un effet d’horloge
     applyOps(c, [{ op: 'removePsychTrait', psychType: { id: 'haine' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.activeEffects?.some((e) => e.grantedPsychTrait) ?? false).toBe(false);
     applyOps(c, [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, cible: refDeCible(ciblePsy.individu('rival')) }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, source: SOURCE });
-    removeActiveEffects(c, echu(60));
+    removeActiveEffects(c, echu(60), []);
     expect(haineDe(c), 'le Trait reposé sans durée survit').toHaveLength(1);
   });
 

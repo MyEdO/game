@@ -8,7 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { createHero } from '../engine/character';
-import { poserInconscientDeSaignement, stacks, COND, poserEtatAAuteur } from '../engine/conditions';
+import { poserInconscientDeSaignement, stacks, COND, poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -57,19 +57,19 @@ function soignerParLaBenediction(patient: (c: Combatant) => void): Combatant {
 
 describe('Soin d’un sort (op heal) : réveil et Hémorragie', () => {
   it('un Inconscient à 0 Blessure regagne 1 Blessure et reprend connaissance (LDB 18 l.15)', () => {
-    const b = soignerParLaBenediction((c) => poserEtatAAuteur(c, COND.inconscient, 1, null, undefined, undefined, catalogue()));
+    const b = soignerParLaBenediction((c) => poserLEtat(c, COND.inconscient, 1, catalogue(), { auteur: null }));
     expect(b.wounds.current).toBe(1);
     expect(stacks(b, COND.inconscient, catalogue())).toBe(0);
   });
 
   it('un saignement de 2 États : 1 Blessure guérie en retire 1, l’Inconscient du saignement tient (LDB 16 l.105, l.107)', () => {
-    const b = soignerParLaBenediction((c) => { poserEtatAAuteur(c, COND.hemorragique, 2, null, undefined, undefined, catalogue()); poserInconscientDeSaignement(c, null, catalogue()); });
+    const b = soignerParLaBenediction((c) => { poserLEtat(c, COND.hemorragique, 2, catalogue(), { auteur: null }); poserInconscientDeSaignement(c, null, catalogue()); });
     expect(stacks(b, COND.hemorragique, catalogue())).toBe(1);
     expect(stacks(b, COND.inconscient, catalogue())).toBe(1);
   });
 
   it('le dernier État Hémorragique retiré pose sa sortie, et le héros reprend connaissance : la sienne', () => {
-    const b = soignerParLaBenediction((c) => { poserEtatAAuteur(c, COND.hemorragique, 1, null, undefined, undefined, catalogue()); poserInconscientDeSaignement(c, null, catalogue()); });
+    const b = soignerParLaBenediction((c) => { poserLEtat(c, COND.hemorragique, 1, catalogue(), { auteur: null }); poserInconscientDeSaignement(c, null, catalogue()); });
     expect(stacks(b, COND.hemorragique, catalogue())).toBe(0);
     expect(stacks(b, COND.inconscient, catalogue())).toBe(0);
     expect(stacks(b, 'surpris', catalogue())).toBe(1);
@@ -80,7 +80,7 @@ describe('Soin d’un sort (op heal) : réveil et Hémorragie', () => {
   it('les faits du soin : Blessures, Hémorragique et sa sortie, réveil et sa sortie, chacun sa ligne', () => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 13 }, catalogue());
     c.wounds.current = 0;
-    poserEtatAAuteur(c, COND.hemorragique, 1, null, undefined, undefined, catalogue());
+    poserLEtat(c, COND.hemorragique, 1, catalogue(), { auteur: null });
     poserInconscientDeSaignement(c, null, catalogue());
     const lignes = applyOps(c, [{ op: 'heal', amount: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: { int: () => 1 }, sourceSpellId: SOIN.id, catalogue: catalogue() });
     const faits = faitsDe(lignes);
@@ -91,7 +91,7 @@ describe('Soin d’un sort (op heal) : réveil et Hémorragie', () => {
   it('une potion (heal hors sort) ne retire aucune Hémorragie (LDB 16 l.107)', () => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 13 }, catalogue());
     c.wounds.current = 2;
-    poserEtatAAuteur(c, COND.hemorragique, 1, null, undefined, undefined, catalogue());
+    poserLEtat(c, COND.hemorragique, 1, catalogue(), { auteur: null });
     applyOps(c, [{ op: 'heal', amount: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: { int: () => 1 }, catalogue: catalogue() });
     expect(stacks(c, COND.hemorragique, catalogue())).toBe(1);
   });

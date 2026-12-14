@@ -54,7 +54,7 @@ const DATASETS_A_ENTREE: readonly DatasetAEntree[] = Object.values(CHAMPS_A_ENTR
 
 /** Un combattant persisté, tel qu'il arrive du stockage : ses États, ses Traits psychologiques et ses ids d'entrée de
  *  dataset sont lus sans être présumés. */
-type Porteur = { conditions?: ConditionInstance[] } & Partial<Pick<Combatant, 'advantage' | 'psychTraits' | 'psychState' | 'activeEffects' | ChampAEntree>>;
+type Porteur = { readonly conditions?: readonly Readonly<ConditionInstance>[] } & Partial<Pick<Combatant, 'advantage' | 'psychTraits' | 'psychState' | 'activeEffects' | ChampAEntree>>;
 
 /** Les champs de `p` dont l'id ne désigne aucune entrée de son dataset au catalogue `cat`. */
 const champsInconnus = (p: Porteur, cat: Catalogue): ChampAEntree[] =>

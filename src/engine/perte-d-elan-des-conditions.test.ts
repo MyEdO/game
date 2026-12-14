@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { poserEtatAAuteur, setConditionGainedHook, type ReactionALEtat } from './conditions';
+import { setConditionGainedHook, type ReactionALEtat, poserLEtat } from './conditions';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { elanDe } from './elan';
 import { elanFixe } from './elan.testkit';
@@ -34,7 +34,7 @@ describe('élan perdu à la pose d’un État', () => {
   /** L'élan de 1 d'un porteur de `portes` après la pose de `n` pions de `id` sous `coeur`, et les réactions. */
   function poser(coeur: Coeur, id: string, n: number, portes: string[] = []): { elan: number; reactions: string[] } {
     const c = combattantDeTest({ advantage: elanFixe(1), conditions: portes.map((p) => ({ id: p, value: 1 })) });
-    poserEtatAAuteur(c, id, n, null, {}, undefined, sous(coeur));
+    poserLEtat(c, id, n, sous(coeur), { auteur: null });
     return { elan: elanDe(c), reactions };
   }
 

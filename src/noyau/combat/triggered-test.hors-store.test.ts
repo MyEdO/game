@@ -4,9 +4,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import {
-  addCondition, addTimedCondition, addClockCondition, stacks, hasCondition, combatTestPenalty, COND, poserEtatAAuteur,
-} from '../../engine/conditions';
+import { stacks, hasCondition, combatTestPenalty, COND, poserLEtat, type DureeDeLaPose } from '../../engine/conditions';
 import { rawCombatTestBase, skillBaseValue } from '../../engine/skills';
 import { inexplique } from '../cascade.testkit';
 import { initialNet } from '../etat';
@@ -24,7 +22,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 function sonner(c: Combatant, valeur = 1): void {
-  addCondition(c, COND.sonne, valeur, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+  poserLEtat(c, COND.sonne, valeur, cat);
 }
 
 /**
@@ -162,14 +160,14 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     expect(stacks(porteur(), COND.sonne, cat)).toBe(0);
   });
 
-  it.each([addTimedCondition, addClockCondition])('la cadence automatique peut retirer un Sonné temporisé dès son gain (%#)', (ajouter) => {
+  it.each<DureeDeLaPose>([{ roundsLeft: 5 }, { depuis: 0, minutes: 5 }])('la cadence automatique peut retirer un Sonné temporisé dès son gain (%o)', (duree) => {
     const { H } = setup();
     setCadence('auto');
     seedBattleRng(8);
     H.characteristics.endurance = 90;
     H.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
 
-    ajouter(H, COND.sonne, 1, 5, cat);
+    poserLEtat(H, COND.sonne, 1, cat, { duree });
 
     expect(stacks(H, COND.sonne, cat)).toBe(0);
     expect(banc.getState().pendingCascade).toBeNull();
@@ -195,7 +193,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     const { H } = setup();
     H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
 
-    poserEtatAAuteur(H, COND.empoisonne, 1, null, {}, undefined, cat); // gain d'un AUTRE État → le filtre `condition:'sonne'` bloque
+    poserLEtat(H, COND.empoisonne, 1, cat, { auteur: null }); // gain d'un AUTRE État → le filtre `condition:'sonne'` bloque
 
     expect(banc.getState().pendingCascade).toBeNull(); // pas de Mâchoires (condition ≠ sonne)
     expect(hasCondition(H, COND.empoisonne, cat)).toBe(true);   // l'Empoisonné est bien posé
@@ -223,7 +221,7 @@ it('« Tout résoudre » du siège invité s’arrête devant le Test d’entret
   const hote = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 2 }, cat);
   for (const c of [invite, hote]) {
     c.characteristics['force-mentale'] = 90;
-    addCondition(c, COND.brise, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+    poserLEtat(c, COND.brise, 1, cat);
   }
   banc.setState({
     party: [invite, hote],

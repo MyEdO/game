@@ -76,7 +76,7 @@ describe('`applyActiveEffect` et `removeActiveEffects`', () => {
     const c = blesse();
     applyActiveEffect(c, { ...e }, [], cat);
     expect(c.wounds).toMatchObject({ max: 12 + n, current: 10 + n });
-    removeActiveEffects(c, () => true, undefined, cat);
+    removeActiveEffects(c, () => true, [], cat);
     expect(c.wounds).toMatchObject({ max: 12, current: 10 });
   });
 
@@ -85,7 +85,7 @@ describe('`applyActiveEffect` et `removeActiveEffects`', () => {
     applyActiveEffect(c, effet({ attrMods: { wounds: -3 } }), [], cat);
     expect(c.wounds).toMatchObject({ max: 9, current: 7 });
     c.wounds = { ...c.wounds, current: 2 };
-    removeActiveEffects(c, () => true, undefined, cat);
+    removeActiveEffects(c, () => true, [], cat);
     expect(c.wounds).toMatchObject({ max: 12, current: 5 });
     applyActiveEffect(c, effet({ attrMods: { wounds: -6 } }), [], cat);
     expect(c.wounds).toMatchObject({ max: 6, current: 0 });
@@ -145,7 +145,7 @@ describe('la part perdue sous 0 s’éteint dès que le courant remonte au-dessu
     applyActiveEffect(c, effet({ attrMods: { wounds: -6 } }), [], cat);
     expect(c.wounds).toEqual({ current: 0, max: 6, ecart: 0, perduesSousZero: 5 });
     soigneEtFrappe(c);
-    removeActiveEffects(c, () => true, undefined, cat);
+    removeActiveEffects(c, () => true, [], cat);
     expect(c.wounds).toEqual({ current: 6, max: 12, ecart: 0 });
   });
 

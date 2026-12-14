@@ -75,7 +75,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
-import { entreeDeFait, type Applique } from '../engine/faits';
+import type { Applique } from '../engine/faits';
 import type { Money } from '../engine/money';
 import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
@@ -619,7 +619,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // Dégâts des Problèmes de véhicule (`applyVehicleProblem`). Créée sous les Étapes EDOC, ou dès que
   // l'allure est FORCÉE (EDOC 07 l.253 : Échec Stupéfiant de Conduite d'attelage → Problème de véhicule).
   const vehicle = mode !== 'pied' && mode !== 'monture' && (regle('voyage-etapes', catalogue) || allure === 'galop')
-    ? (() => { const v = entreeDe('vehicles', mode, catalogue); return v ? vehicleCombatant(v) : undefined; })()
+    ? (() => { const v = entreeDe('vehicles', mode, catalogue); const coque = v && vehicleCombatant(v); return coque && { ...coque, kind: 'heros' as const }; })()
     : undefined;
   const plan: TravelPlan = {
     routeId, fromPlaceId: from.id, toPlaceId: to.id, mode, departAt: get().gameTime,
@@ -652,8 +652,8 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   const coque = coqueDuNavireDeCampagne(plan, vessel);
   if (coque && vessel) {
     vehicle = { ...coque };
-    if (plan.sea) synchroniserAvariesDuNavire(vehicle, vessel);
-    else syncHullWoundsFromVessel(vehicle, vessel);
+    if (plan.sea) synchroniserAvariesDuNavire(vehicle, vessel, get().catalogue);
+    else syncHullWoundsFromVessel(vehicle, vessel, get().catalogue);
   }
   // Le jour INTERROMPU, resté sur `plan.recap` (l'embuscade a lu sa météo), est un jour FINI : il entre
   // au log, et la suite part d'une journée neuve ou de la halte (`runTravelDays`, #2533).
@@ -815,7 +815,7 @@ function runTravelDays(get: Get, set: Set): void {
       const overBudget = totalFoot > base + 1e-9 && !prior.marched && !!entreeOfferteDe('regles', 'temps-de-voyage', get().catalogue);
       for (const h of party) {
         if (h.dead || h.outOfRencontre) continue;
-        if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue).map((f) => entreeDeFait(h, f)); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
+        if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
         if (overBudget) marchHeroes.push(h.id);
       }
       if (overBudget && marchHeroes.length) markMarchedToday(get, set, today0);

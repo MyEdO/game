@@ -3,6 +3,7 @@
  * de fin encore ouvertes (seuil de Corruption, renoncement, mutation) et les Effets `onVictory` écrivent la copie du
  * groupe, que la sortie de l'écran de victoire garde. LDB 19 l.70 ; LDB 17 l.67
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -23,7 +24,7 @@ import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
-import { COND, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
+import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
 import { applyEffects } from './combatEffects';
 
 let banc: Banc;
@@ -257,7 +258,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     const fate = H.fate ?? 0;
     expect(fate, 'chemin : un Point de Destin à dépenser').toBeGreaterThan(0);
     H.wounds.current = 0;
-    poserEtatAAuteur(H, COND.inconscient, 1, null);
+    poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     frapper(banc, E, H, [30]);
     expect(g().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
     expect(g().battle!.over, 'la défaite attend le Destin').toBeFalsy();

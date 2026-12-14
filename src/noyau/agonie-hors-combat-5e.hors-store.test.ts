@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition, poserEtatAAuteur } from '../engine/conditions';
+import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { TIME_COST } from '../engine/timeCost';
 import type { Combatant } from '../engine/types';
@@ -94,7 +94,7 @@ describe('Hors combat, l’entretien des Rounds au cœur 5e', () => {
   it.each([{ lots: [3] }, { lots: [2, 1] }, { lots: [1, 1, 1] }, { lots: [8] }])(
     'à PB positifs, sans effet périodique, le décès est unique au troisième Round (lots $lots)', ({ lots }) => {
       const h = blesseDeTest(5, { id: 'h', kind: 'heros', progression: '5e', fate: 0, criticalWounds: 4, characteristics: { endurance: 30 } });
-      poserEtatAAuteur(h, COND.inconscient, 1, 'source', { causeDInconscience: 'attaque' }, undefined, catalogue);
+      poserLEtat(h, COND.inconscient, 1, catalogue, { auteur: 'source', pose: { causeDInconscience: 'attaque' } });
       const { get, journal, avancer, porteur } = groupe(h);
       let ecoules = 0;
       for (const n of lots) {

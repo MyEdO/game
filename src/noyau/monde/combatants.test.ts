@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import type { Scene } from './scene';
 import { CAP_GROUPE, capDuGroupe, estDebout, meneurDuMonde, meneurDeboutDuMonde, niMortNiATerre, poserCapDuGroupe } from './combatants';
 import { mouvementDuGroupe, optionsDeCheminDuGroupe } from './exploreNav';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction, projeterLesEtats } from '../../engine/conditions';
 import { maxJumpTiles } from '../../engine/movement';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { createHero } from '../../engine/character';
@@ -169,7 +169,7 @@ describe('mouvementDuGroupe — l’allure du traînard NI MORT NI À TERRE', ()
   it('un INCONSCIENT à Blessures restantes COMPTE encore, un héros À TERRE non', () => {
     const debout = vrai('debout', 1);
     const ko = vrai('ko', 2);
-    (ko as unknown as { conditions: { id: string; value: number }[] }).conditions = [{ id: 'inconscient', value: 1 }];
+    projeterLesEtats(ko, [{ id: 'inconscient', value: 1 }]);
     expect(niMortNiATerre(ko), 'la population de la portée de saut ne regarde que mort / 0 Blessure').toBe(true);
     expect(mouvementDuGroupe([debout])).toBeGreaterThan(1);
     // Il COMPTE, et c'est `effectiveMovement` (gating de l'État, données) qui le met à 0 — pas ce module.

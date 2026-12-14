@@ -5,7 +5,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CauseDuDeces, Combatant, EffectSource } from './types';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import { campOf } from './relations';
-import { basculerHorsDeCombat, COND, faitsDesPoses, poserInconscientSiAbsent, purgerEtats, sortirDeLaRencontre } from './conditions';
+import { basculerHorsDeCombat, COND, poserInconscientSiAbsent, purgerLesEtats, sortirDeLaRencontre } from './conditions';
 import { applyHealWounds } from './healing';
 
 
@@ -64,11 +64,9 @@ export function survivreParLeDestin(
   delete c.hemorragieFatale;
   delete c.roundsAvantMortParCritiques;
   a.push(entreeDeFait(c, sacrifice));
-  const sortieDuSaignement: Applique = [];
-  for (const f of faitsDesPoses(c, [COND.hemorragique], () => purgerEtats(c, (x) => x.id === COND.hemorragique, sortieDuSaignement, cat))) a.push(entreeDeFait(c, f));
-  a.push(...sortieDuSaignement);
+  a.push(...purgerLesEtats(c, (x) => x.id === COND.hemorragique, cat));
   if (c.wounds.current < 1) applyHealWounds(c, 1 - c.wounds.current, a, { wake: false }, cat);
-  for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscientSiAbsent(c, auteur, cat))) a.push(entreeDeFait(c, f));
+  a.push(...poserInconscientSiAbsent(c, auteur, cat));
   if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur, a, cat);
   return true;
 }

@@ -3,6 +3,7 @@
  * conséquence que l'État déclare (`EtatData.aLaSortie`) est posée, et chaque pose a sa ligne au journal. Les sorties
  * sont celles que ce fichier déclare (`declarerLesSorties`), jamais celles de la donnée livrée.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -11,22 +12,23 @@ import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
-import { stacks, removeCondition, releaseConditionLocks, tickDurations, removeActiveEffects, purgerEtats } from '../engine/conditions';
+import { stacks, releaseConditionLocks, tickDurations, removeActiveEffects, purgerLesEtats, retirerLEtat, projeterLesEtats } from '../engine/conditions';
 import { applyHealWounds } from '../engine/healing';
 import { applyOps } from '../engine/ops';
 import { carryOverState } from '../engine/persistence';
 import { purgeClockEffects } from './upkeep';
-import { type Applique, faitsDe } from '../engine/faits';
+import type { Applique } from '../engine/faits';
 import type { Combatant, ConditionInstance } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
 
 const vide = (): Applique => ([]);
 const porteur = (conditions: ConditionInstance[], blessures = 12): Combatant =>
   combattantDeTest({ id: 'h', label: 'Hilde', kind: 'heros', conditions, wounds: blessuresDeBase(12, blessures) });
 /** Les ids des États portés, avec leurs pions. */
 const portes = (c: Pick<Combatant, 'conditions'>): Record<string, number> => Object.fromEntries(c.conditions.map((x) => [x.id, x.value]));
+/** La ligne de journal de la variation de `valeur` pions de `id` sur `c`. */
+const ligneDEtat = (c: Combatant, id: string, valeur: number) => expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: c.id, camp: 'groupe', id, valeur } });
 /** La ligne de journal d'une pose d'1 pion de `id` sur `c`. */
-const ligneDePose = (c: Combatant, id: string) => expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: c.id, camp: 'groupe', id, valeur: 1 } });
+const ligneDePose = (c: Combatant, id: string) => ligneDEtat(c, id, 1);
 
 declarerLesSorties({
   brise: [{ op: 'condition', id: { id: 'aveugle' } }],
@@ -44,49 +46,44 @@ describe('sorties simultanées (#4993)', () => {
   it('Sonné et Inconscient sortis ensemble : le « si absent » de Sonné se lit AVANT la sortie, quel que soit l’ordre', () => {
     for (const ordre of [['sonne', 'inconscient'], ['inconscient', 'sonne']]) {
       const c = porteur(ordre.map((id) => ({ id, value: 1 })));
-      purgerEtats(c, (x) => x.id === 'sonne' || x.id === 'inconscient', vide());
+      purgerLesEtats(c, (x) => x.id === 'sonne' || x.id === 'inconscient', catalogueDuProcessus());
       expect(portes(c), ordre.join(' puis ')).toEqual({ 'a-terre': 1, extenue: 2 });
     }
   });
 });
 
-describe('removeCondition : la sortie suit le DERNIER pion', () => {
+describe('retirerLEtat : son fait, puis la sortie au DERNIER pion', () => {
   it('un pion restant ne pose rien, le dernier pose la sortie et sa ligne', () => {
     const c = porteur([{ id: 'hemorragique', value: 2 }]);
-    const a = vide();
-    removeCondition(c, 'hemorragique', 1, a);
+    expect(retirerLEtat(c, 'hemorragique', 1, catalogueDuProcessus())).toEqual([ligneDEtat(c, 'hemorragique', -1)]);
     expect(portes(c)).toEqual({ hemorragique: 1 });
-    removeCondition(c, 'hemorragique', 1, a);
+    const dernier = retirerLEtat(c, 'hemorragique', 1, catalogueDuProcessus());
     expect(portes(c)).toEqual({ surpris: 1 });
-    expect(a).toEqual([ligneDePose(c, 'surpris')]);
-    expect(faitsDe(a)).toEqual([{ genre: 'etat', cible: 'h', camp: 'groupe', id: 'surpris', valeur: 1 }]);
+    expect(dernier).toEqual([ligneDEtat(c, 'hemorragique', -1), ligneDePose(c, 'surpris')]);
   });
 
   it('la variante 5e de la fiche porte elle aussi la sortie de la fixture', () => {
     const c = porteur([{ id: 'hemorragique', value: 1 }]);
-    const a = vide();
-    removeCondition(c, 'hemorragique', 1, a, catalogueDuJeu5e());
+    const a = retirerLEtat(c, 'hemorragique', 1, catalogueDuJeu5e());
     expect(portes(c)).toEqual({ surpris: 1 });
-    expect(a).toEqual([ligneDePose(c, 'surpris')]);
+    expect(a).toEqual([ligneDEtat(c, 'hemorragique', -1), ligneDePose(c, 'surpris')]);
   });
 
   it('une sortie à deux poses : les deux, dans leur ordre', () => {
     const c = porteur([{ id: 'inconscient', value: 1 }]);
-    const a = vide();
-    removeCondition(c, 'inconscient', 1, a);
+    const a = retirerLEtat(c, 'inconscient', 1, catalogueDuProcessus());
     expect(portes(c)).toEqual({ 'a-terre': 1, extenue: 1 });
-    expect(a).toEqual([ligneDePose(c, 'a-terre'), ligneDePose(c, 'extenue')]);
+    expect(a).toEqual([ligneDEtat(c, 'inconscient', -1), ligneDePose(c, 'a-terre'), ligneDePose(c, 'extenue')]);
   });
 
   it('l’`unlessCondition` : la pose si le porteur n’a pas l’État, rien s’il l’a', () => {
     const sans = porteur([{ id: 'sonne', value: 1 }]);
-    removeCondition(sans, 'sonne', 1, vide());
+    retirerLEtat(sans, 'sonne', 1, catalogueDuProcessus());
     expect(portes(sans)).toEqual({ extenue: 1 });
     const avec = porteur([{ id: 'sonne', value: 1 }, { id: 'extenue', value: 1 }]);
-    const a = vide();
-    removeCondition(avec, 'sonne', 1, a);
+    const a = retirerLEtat(avec, 'sonne', 1, catalogueDuProcessus());
     expect(portes(avec)).toEqual({ extenue: 1 });
-    expect(a.map((e) => texteDe(e))).toEqual([]);
+    expect(a).toEqual([ligneDEtat(avec, 'sonne', -1)]);
   });
 
   it('l’op `removeCondition` (flux d’un État) : le retrait, puis la sortie', () => {
@@ -135,13 +132,13 @@ describe('chaque voie de retrait traverse la même sortie', () => {
     const a = vide();
     const sorti = carryOverState(c, a);
     expect(portes(sorti as Combatant)).toEqual({ extenue: 1 });
-    expect(a).toEqual([ligneDePose(c, 'extenue')]);
+    expect(a).toEqual([expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: c.id, camp: 'groupe', id: 'inconscient', valeur: -1, tous: true } }), ligneDePose(c, 'extenue')]);
     expect(portes(c), 'le combattant de la rencontre n’est pas touché').toEqual({ inconscient: 1 });
   });
 
   it('purge d’horloge : l’État d’horloge échu pose sa sortie, au journal', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    hero.conditions = [{ id: 'inconscient', value: 1, untilTime: 10 }];
+    projeterLesEtats(hero, [{ id: 'inconscient', value: 1, untilTime: 10 }]);
     banc.setState({ party: [hero], gameTime: 20 });
     const lignes = purgeClockEffects(banc.getState, banc.setState).map((l) => l.entree);
     const h = banc.getState().party[0];
@@ -161,7 +158,7 @@ describe('chaque voie de retrait traverse la même sortie', () => {
     const b = banc.getState().battle!;
     const H = b.combatants.find((x) => x.kind === 'heros')!;
     H.resolve = 1;
-    H.conditions = [{ id: 'brise', value: 1 }];
+    projeterLesEtats(H, [{ id: 'brise', value: 1 }]);
     banc.setState({ battle: { ...b } });
     banc.getState().depenserLaDetermination(H.id, 'retirerUnEtat', 'brise');
     const apres = banc.getState().battle!.combatants.find((x) => x.id === H.id)!;

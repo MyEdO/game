@@ -1,8 +1,9 @@
 /**
  * UN VERDICT, LU PAR L'OFFRE ET PAR LE GESTE (#3059) : la Course, le Désengagement, le verrou d'État et les commits
  * publics du Soin, de la Focalisation et de la Dissipation se jouent sans store, sur le duel de
- * `combatDeTest.testkit.ts`. Chaque État se pose par la couture que le jeu appelle (`addCondition`, `engage`).
+ * `combatDeTest.testkit.ts`. Chaque État se pose par la couture que le jeu appelle (`poserLEtat`, `engage`).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -26,7 +27,7 @@ import { computeMoveReach, computeRunReach } from './combatFlow';
 import { mountMovement, mountUp, mouvementDeMarche, mouvementDeCourse } from './mount';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { testScene } from '../scenes/test-fixture';
-import { addCondition, refusVerrouDAction, poserEtatAAuteur } from '../engine/conditions';
+import { refusVerrouDAction, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { engage } from '../engine/engagement';
 import { chebyshev } from '../engine/grid';
 import { distanceDeCourse } from '../engine/movement';
@@ -153,7 +154,7 @@ describe('Course (LDB 15 l.41) : « la distance couverte vient en plus de celle 
   it('Brisé court pour fuir (LDB 16 l.52)', () => {
     const { partie, H } = duel();
     try {
-      addCondition(H, 'brise');
+      poserLEtat(H, 'brise', 1, catalogueDuProcessus());
       expect(actionGate('course', contexte(partie))).toEqual({ ok: true });
       const zone = computeRunReach(lire(partie));
       expect(zone.size).toBeGreaterThan(0);
@@ -211,7 +212,7 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
     const { banc, H } = duelSurLeBanc();
     const zone = computeRunReach(lire(banc));
     expect(zone.size, 'témoin : la Course est offerte debout').toBeGreaterThan(0);
-    addCondition(H, 'a-terre');
+    poserLEtat(H, 'a-terre', 1, catalogueDuProcessus());
     expect(actionGate('course', contexte(banc))).toEqual({ ok: false, reason: t('agate.prone') });
     expect(computeRunReach(lire(banc)).size).toBe(0);
     banc.jouerLaCase('course');
@@ -225,9 +226,9 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
       const plein = effectiveMovement(H);
       const moitie = Math.floor(plein / 2);
       const sous = (etats: string[]): number => {
-        for (const e of etats) poserEtatAAuteur(H, e, 1, null);
+        for (const e of etats) poserLEtat(H, e, 1, catalogueDuProcessus(), { auteur: null });
         const m = effectiveMovement(H);
-        H.conditions = H.conditions.filter((c) => !etats.includes(c.id));
+        projeterLesEtats(H, H.conditions.filter((c) => !etats.includes(c.id)));
         return m;
       };
       expect([sous(['a-terre']), sous(['sonne']), sous(['a-terre', 'sonne'])]).toEqual([moitie, moitie, moitie]);
@@ -241,7 +242,7 @@ describe('Clic d’attaque : les refus élémentaires du tour (`refusDuTour.ts`)
   it('Brisé : la frappe est refusée (LDB 16 l.52), et le refus est dit', () => {
     const { partie, H, E } = duel();
     try {
-      addCondition(H, 'brise');
+      poserLEtat(H, 'brise', 1, catalogueDuProcessus());
       envoyer(partie, 'cliquerLaCase', { ...E.pos! }, E.id, { confirm: true });
       expect(partie.etat().pendingAttack ?? null).toBeNull();
       expect(refusDit(partie)).toBe(refusVerrouDAction(H, CAT));
@@ -257,7 +258,7 @@ describe('Brisé en donnée (LDB 16 l.52, `restrictsAction`) : la Marche du verr
     try {
       E.pos = { x: H.pos!.x + 4, y: H.pos!.y }; // à distance : des cases rapprocheraient
       const libre = computeMoveReach(lire(partie));
-      addCondition(H, 'brise');
+      poserLEtat(H, 'brise', 1, catalogueDuProcessus());
       const fuite = computeMoveReach(lire(partie));
       expect(fuite.size).toBeGreaterThan(0);
       expect(fuite.size).toBeLessThan(libre.size);
@@ -282,7 +283,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
     const { partie, H, E } = duel();
     try {
       engage(H, E);
-      addCondition(H, 'sonne');
+      poserLEtat(H, 'sonne', 1, catalogueDuProcessus());
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
       expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: t('agate.unableToAct'), canFuir: true });
@@ -368,7 +369,7 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
     it(`${commit({ id: 'H' } as Combatant, { id: 'E' } as Combatant).type} : le Brisé est refusé par le verdict de son entrée`, () => {
       const { partie, H, E } = duel();
       try {
-        addCondition(H, 'brise');
+        poserLEtat(H, 'brise', 1, catalogueDuProcessus());
         jouer(partie, partie.envoyer(commit(H, E)));
         expect(partie.etat().pendingCascade).toBeNull();
         expect(refusDit(partie)).toBe(refusVerrouDAction(H, CAT));
@@ -380,7 +381,7 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
 
   it('ouvrirLaGuerison, que commet le clic du Soin : le Brisé est refusé par le verdict de son entrée', () => {
     const { banc, H } = duelSurLeBanc();
-    addCondition(H, 'brise');
+    poserLEtat(H, 'brise', 1, catalogueDuProcessus());
     banc.getState().ouvrirLaGuerison(H.id);
     expect(banc.getState().pendingHeal).toBeNull();
     expect(banc.getState().refus?.texte).toBe(refusVerrouDAction(H, CAT));

@@ -39,7 +39,7 @@ import { traitOctroye } from './psych/opsPsy';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { fateSaveOrDie } from './fortune';
-import { faitsDesPoses, loseWounds, poserEtatAAuteur } from './conditions';
+import { loseWounds, poserLEtat } from './conditions';
 import { campOf } from './relations';
 import { suspendSource } from './suspension';
 import { diseasePassiveOps, maladieDeclaree, severiteEffective, srcSymptome, symptomSuppressed } from './passifsDeMaladie';
@@ -333,7 +333,7 @@ function applyOnFailInline(
     } else if (op.op === 'condition') {
       // Pose par la SOURCE UNIQUE (LDB 16 l.115 non-cumul, l.7 perte d'Avantage, déclencheur de gain).
       const valeur = typeof op.value === 'number' ? op.value : 1;
-      for (const f of faitsDesPoses(c, [op.id.id], () => poserEtatAAuteur(c, op.id.id, valeur, null, {}, undefined, cat))) sortie.push(entreeDeFait(c, f));
+      sortie.push(...poserLEtat(c, op.id.id, valeur, cat, { auteur: null }));
     }
   }
 }

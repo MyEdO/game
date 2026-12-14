@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { poserEtatAAuteur, recoveredStacks } from './conditions';
+import { recoveredStacks, poserLEtat } from './conditions';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { slBonus } from './formule';
 import { applyHealWounds } from './healing';
@@ -34,7 +34,7 @@ describe.each(['4e', '5e'] as const)('un État qui bloque le soin à 0 Blessure,
   const cat: Catalogue = catalogueAvec({ 'etats.json': [etat('venimeux', { bloqueLeSoinAZero: true, perStack: true }, coeur)] } as never, { regles: {}, coeur });
   const soigne = (blessures: number): number => {
     const c = combattantDeTest({ wounds: blessuresDeBase(10, blessures) });
-    poserEtatAAuteur(c, 'venimeux', 1, null, {}, undefined, cat);
+    poserLEtat(c, 'venimeux', 1, cat);
     const a: Applique = [];
     return applyHealWounds(c, 3, a, {}, cat);
   };
@@ -52,7 +52,7 @@ describe('la Caractéristique substituée d’un Test de Compétence', () => {
   ] } as never, { regles, coeur: '5e' });
   const valeurSous = (c: Catalogue, etats: boolean): number => {
     const porteur = combattantDeTest();
-    if (etats) poserEtatAAuteur(porteur, 'trouble', 1, null, {}, undefined, c);
+    if (etats) poserLEtat(porteur, 'trouble', 1, c);
     return testValue(porteur, { skill: { id: 'intimidation' } }, undefined, c);
   };
   it('pèse sur le Test d’Intimidation substitué sur la Force Mentale', () => {

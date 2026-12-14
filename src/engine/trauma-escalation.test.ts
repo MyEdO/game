@@ -5,7 +5,7 @@ import { receiveMedicalAid, tickTraumaEscalation, tickTraumaRecovery, stampCriti
   recoverableTraumas, hasRecoverableTrauma, hasLimbAwaitingAid, recoverDisabledLimb, cannotWieldTwoHanded,
   traumaMovementHalved, reinjuryBleed, removeSurgicalTrauma, plaieDAmputation } from './trauma';
 import { resolveCritique } from './critical';
-import { addCondition, removeCondition, hasCondition, releaseConditionLocks, tickDurations } from './conditions';
+import { hasCondition, releaseConditionLocks, tickDurations, poserLEtat, retirerLEtat } from './conditions';
 import { faitsDe } from './faits';
 import { applyOps } from './ops';
 import type { Combatant, Trauma, HitLocation } from './types';
@@ -279,8 +279,8 @@ describe('#166 — « Épaule luxée »/« Genou démis » : membre désactivé 
 
   it('Sonné « jusqu’à Aide Médicale » (Épaule luxée/Genou démis) : `unlockBy:medicalAid` le retient, l’Aide le retire', () => {
     const c = C({ traumas: [{ uid: 't8', label: 'x', location: 'brasD', awaitingMedicalAid: true, drCible: 6 }] });
-    addCondition(c, 'sonne', 1, undefined, undefined, undefined, undefined, { unlockBy: 'medicalAid' }, undefined, undefined, cat);
-    removeCondition(c, 'sonne', 1, [], cat); // récupération d’État normale : INERTE (verrouillé)
+    poserLEtat(c, 'sonne', 1, cat, { pose: { unlockBy: 'medicalAid' } });
+    retirerLEtat(c, 'sonne', 1, cat); // récupération d’État normale : INERTE (verrouillé)
     expect(hasCondition(c, 'sonne', cat)).toBe(true);
     releaseConditionLocks(c, 'medicalAid', cat); // Aide reçue → l’acte retire l’État
     expect(hasCondition(c, 'sonne', cat)).toBe(false);

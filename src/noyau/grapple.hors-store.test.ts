@@ -11,7 +11,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { emptyScene } from './monde/scene';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { hasCondition, COND } from '../engine/conditions';
+import { hasCondition, COND, projeterLesEtats } from '../engine/conditions';
 import { hitLocationByShape } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
 import { unarmedWeapon } from '../engine/items';
@@ -170,6 +170,14 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     expect([areGrappling(vif('h'), vif('e')), hasCondition(vif('h'), COND.empetre), g().battle!.acted, g().pendingCascade]).toEqual([false, false, false, null]);
   });
 
+  it('briser dit tout l’Empêtré du héros retiré (LDB 14 l.161)', () => {
+    lutte({ advantage: elanFixe(2), conditions: [{ id: COND.empetre, value: 2, sourceId: 'e' }] });
+    const l0 = g().battle!.log.length;
+    g().ouvrirLEmpoignade('e');
+    draineCascade(g, 5, undefined, () => 'briser');
+    expect(faitsDepuis(l0)).toEqual([{ sorte: 'fait', fait: { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.empetre, valeur: -2, tous: true }, nom: 'h' }]);
+  });
+
   it('l’Avantage supérieur et une arme à distance : briser par défaut', () => {
     lutte({ advantage: elanFixe(2), weapons: [ARC] });
     g().ouvrirLEmpoignade('e');
@@ -223,7 +231,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     lutte();
     imposerLesD100(40);
     g().ouvrirLEmpoignade('e');
-    vif('h').conditions = [{ id: COND.empetre, value: 3, sourceId: 'e' }];
+    projeterLesEtats(vif('h'), [{ id: COND.empetre, value: 3, sourceId: 'e' }]);
     avanceEtapeCascade(g, (x) => (x.kind === 'empoignade' ? 30 : undefined));
     const depuis = g().battle!.log.length;
     draineCascade(g, 5, undefined, () => 'liberer');

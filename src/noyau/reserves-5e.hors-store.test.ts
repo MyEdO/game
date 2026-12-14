@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { stacks } from '../engine/conditions';
+import { stacks, projeterLesEtats } from '../engine/conditions';
 import { restoreFortune } from '../engine/fortune';
 import { regainDetermination } from '../engine/session';
 import { applyActiveEffect } from '../engine/effetsActifs';
@@ -46,7 +46,7 @@ function enCombat(pose: (h: Combatant) => void): Combatant {
 
 describe('Réserves d\'un héros 5e (CRB 116 l.35)', () => {
   it('une dépense de Détermination (retirer un État) consomme la Fortune', () => {
-    const h = enCombat((c) => { en5e(c); c.conditions = [{ id: 'sonne', value: 2 }] as ConditionInstance[]; });
+    const h = enCombat((c) => { en5e(c); projeterLesEtats(c, [{ id: 'sonne', value: 2 }] as ConditionInstance[]); });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'sonne');
     const lu = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(stacks(lu, 'sonne')).toBe(1);
@@ -107,7 +107,7 @@ describe('Réserves d\'un héros 5e (CRB 116 l.35)', () => {
 
 describe('Réserves d\'un héros 4e (LDB 17 l.41, l.53)', () => {
   it('Chance sur le Destin, Détermination sur la Résilience, dépense sur la Détermination', () => {
-    const h = enCombat((c) => { c.resolve = 2; c.conditions = [{ id: 'sonne', value: 1 }] as ConditionInstance[]; });
+    const h = enCombat((c) => { c.resolve = 2; projeterLesEtats(c, [{ id: 'sonne', value: 1 }] as ConditionInstance[]); });
     expect(fortuneMax(h)).toBe(h.fate);
     expect(resolveMax(h)).toBe(h.resilience);
     const chance = h.fortune;

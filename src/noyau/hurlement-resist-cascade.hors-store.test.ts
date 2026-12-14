@@ -5,6 +5,7 @@
  * gratuite IA → `aiCreatureFreeAttacks`) : (1) ouvre l'étape influençable (Brisé DIFFÉRÉ), (2) SUSPEND
  * le tour, (3) reprend proprement à la fermeture (pas de double, pas d'orphelin).
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -42,7 +43,7 @@ describe('Hurlement fantomatique — Test de Résistance influençable (héros m
       h.wounds = blessuresDeBase(40, 40, h);
       h.characteristics.endurance = 1; // Résistance minime → échec quasi certain → Brisé attendu sur validation
       h.skills = h.skills.filter((s) => s.id !== 'resistance');
-      h.conditions = [];
+      projeterLesEtats(h, []);
     }
     b.combatants.find((c) => c.label === 'H1')!.pos = { x: 6, y: 5 };
     b.combatants.find((c) => c.label === 'H2')!.pos = { x: 5, y: 6 };

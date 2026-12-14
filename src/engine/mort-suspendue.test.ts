@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
-import { bleedDeathRoll, COND, inDeathCondition, poserEtatAAuteur, poserInconscient } from './conditions';
+import { bleedDeathRoll, COND, inDeathCondition, poserLEtat } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { campDuJet } from './journal';
 import { nomDe } from './nom';
@@ -21,8 +21,8 @@ const cat = catalogueDuProcessus();
 /** À 0 PB, Inconscient, Hémorragique, plus de Critiques que son BE (LDB 18 l.34), un Point de Destin. */
 function mourant(): Combatant {
   const c = combattantDeTest({ id: 'm', label: 'Mourant', fate: 1, criticalWounds: 9, wounds: blessuresDeBase(10, 0) });
-  poserInconscient(c, null, undefined, cat);
-  poserEtatAAuteur(c, COND.hemorragique, 1, null, {}, undefined, cat);
+  poserLEtat(c, COND.inconscient, 1, cat, { auteur: null });
+  poserLEtat(c, COND.hemorragique, 1, cat, { auteur: null });
   return c;
 }
 

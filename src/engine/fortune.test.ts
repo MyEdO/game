@@ -107,7 +107,7 @@ describe('survivreParLeDestin — « Meurs un autre jour » émet chaque mutatio
     return faitsDe(a);
   };
   const sacrifice = { genre: 'reserve', cible: 'h', camp: 'groupe', champ: 'fate', valeur: -1, total: 1 };
-  const sortieDHemorragie = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.hemorragique, valeur: -1 };
+  const sortieDHemorragie = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.hemorragique, valeur: -1, tous: true };
   const extenue = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.extenue, valeur: 1 };
   const blessureRendue = { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: 1 };
   const inconscient = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.inconscient, valeur: 1 };

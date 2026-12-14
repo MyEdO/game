@@ -243,6 +243,15 @@
     "verrou": "journal.test.ts (hote) ; ops.test.ts ; resilience-au-journal.hors-store.test.ts"
   },
   {
+    "id": "porteDesEtats",
+    "type": "primitives.manifest",
+    "label": "poserLEtat/retirerLEtat/purgerLesEtats/projeterLesEtats",
+    "fichier": "src/engine/conditions.ts",
+    "concept": "portes du champ `conditions` d'un porteur (#6842) : `poserLEtat` pose un État et rend son fait (sa durée comprise, `ModalitesDePose`), puis le fait `avantage` de l'élan que la pose fait perdre (`perdreLElan`, sauf perte déléguée au Talent qui lit `elanEnJeu`), puis ses suites ; l'auteur d'un État à auteur est exigé par le type (`EtatSansAuteur`) ; `retirerLEtat` retire `n` pions ou `'tous'` et rend son fait, `tous` lu au résultat, puis les suites de sortie ; `purgerLesEtats` retire, chacun tout entier, les États qu'un prédicat désigne ; `projeterLesEtats` recopie des États dont la variation est déjà dite (patron `reposerLesEffetsActifs`) ; la réconciliation des pions portés (`syncDerivedConditions`) passe par le même cœur ; le champ est fermé (`readonly`, `engine/types.ts`) : ses seules écritures passent par l'accès `inscriptible` de `conditions.ts` (patron `Inscriptible` d'`elan.ts`), refusés au type l'assignation, `push`/`splice` et la mutation d'un champ d'instance ; non murés : la reconstruction par décomposition et `Object.assign`",
+    "perimetre": "toute pose, tout retrait et toute purge d'État du moteur et du noyau ; le recueil requis de `removeActiveEffects`, `echoirLesEffets` et `dissipateSpell`",
+    "verrou": "poser-et-retirer-un-etat.test.ts (engine) ; conditions-champ-ferme.test.ts (engine) ; etats-de-rencontre-dits.hors-store.test.ts ; sortie-d-etat.hors-store.test.ts"
+  },
+  {
     "id": "referentAuGroupe",
     "type": "primitives.manifest",
     "label": "referentAuGroupe",
@@ -344,7 +353,7 @@
   {
     "id": "shipDamage",
     "type": "primitives.manifest",
-    "label": "damageHull/healHull/damageVesselHull/healVesselHull/damageCampaignVessel",
+    "label": "damageHull/healHull/damageVesselHull/healVesselHull",
     "fichier": "src/noyau/monde/shipDamage.ts",
     "concept": "dégâts/soin de coque, source unique de state.vessel.wounds",
     "perimetre": "voyage fluvial/maritime + combat naval",

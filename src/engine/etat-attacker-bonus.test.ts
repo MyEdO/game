@@ -1,20 +1,19 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { incomingMeleeAdvantage, addCondition, COND, poserEtatAAuteur } from './conditions';
+import { incomingMeleeAdvantage, COND, poserLEtat } from './conditions';
 import { incomingAttackLines } from './ops';
 import { montantDe } from './types';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import type { EtatSansAuteur } from './conditions';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const meleeAttackerBonus = (c: Combatant, opts: { flankRear?: boolean } | undefined, catalogue = cat): number =>
   incomingAttackLines(c, 'melee', opts, catalogue).reduce((s, l) => s + montantDe(l), 0);
 
-function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, valeur = 1): void {
-  addCondition<N>(c, id, valeur, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+function ajouter(c: Combatant, id: string, valeur = 1): void {
+  poserLEtat(c, id, valeur, cat, { auteur: null });
 }
 
 /** Combattant nu (le bonus dépend UNIQUEMENT des États portés, lus en données via passiveMods). */
@@ -42,7 +41,7 @@ describe('incomingAttackLines — bonus à l’attaquant lu en DONNÉES (etats.j
     expect(meleeAttackerBonus(c, undefined, cat)).toBe(20);
   });
   it('aucun État pertinent (Empoisonné n’octroie pas de bonus) → 0', () => {
-    const c = mk(); poserEtatAAuteur(c, COND.empoisonne, 1, null, {}, undefined, cat);
+    const c = mk(); poserLEtat(c, COND.empoisonne, 1, cat, { auteur: null });
     expect(meleeAttackerBonus(c, undefined, cat)).toBe(0);
   });
 });

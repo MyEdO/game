@@ -21,6 +21,7 @@
  * Le chemin est le VRAI : le noyau (`depenserLaDetermination`), sur un héros dont la Fièvre est passée
  * (Grave) par le Test quotidien de la Pneumonie.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -31,11 +32,11 @@ import {
   syncDerivedConditions,
   derivedStacks,
   stacks,
-  addCondition,
   raisonRefusDetermination,
   fenetreDetermination,
   poseDeterminationCanceller,
-  poserEtatAAuteur,
+  poserLEtat,
+  projeterLesEtats,
 } from '../engine/conditions';
 import { passiveMods } from '../engine/trauma';
 import { purgeClockEffects } from './upkeep';
@@ -147,7 +148,7 @@ describe('Détermination et État porté par un passif (LDB 20 l.170)', () => {
 
   it('sur un État NON dérivé, la dépense reste le retrait d’UN pion (LDB 17 l.61) — aucune fenêtre', () => {
     const h = malade();
-    h.conditions = [{ id: 'aveugle', value: 2 }];
+    projeterLesEtats(h, [{ id: 'aveugle', value: 2 }]);
     banc.setState({ mode: 'battle', battle: mkBattle(h), party: [h], gameTime: 10_000 } as never);
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'aveugle');
     const c0 = banc.getState().battle!.combatants[0];
@@ -243,7 +244,7 @@ describe('KO à 0 PB + Fièvre (Grave) : un seul pion, et la dépense réveille 
   it('le point est DÉBITÉ et la conscience revient', () => {
     const h = malade();
     h.wounds.current = 0;
-    poserEtatAAuteur(h, 'inconscient', 1, null); // KO à 0 PB — le pion est partagé avec la Fièvre
+    poserLEtat(h, 'inconscient', 1, catalogueDuProcessus(), { auteur: null }); // KO à 0 PB — le pion est partagé avec la Fièvre
     expect(stacks(h, 'inconscient'), 'les deux causes ont empilé deux pions').toBe(1);
     banc.setState({ mode: 'battle', battle: mkBattle(h), party: [h], gameTime: 10_000 } as never);
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');
@@ -255,7 +256,7 @@ describe('KO à 0 PB + Fièvre (Grave) : un seul pion, et la dépense réveille 
   it('la fièvre le rendort à l’échéance de la fenêtre (la cause tient toujours)', () => {
     const h = malade();
     h.wounds.current = 0;
-    poserEtatAAuteur(h, 'inconscient', 1, null);
+    poserLEtat(h, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     banc.setState({ mode: 'battle', battle: mkBattle(h), party: [h], gameTime: 10_000 } as never);
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');
     banc.setState({ gameTime: 10_000 + (rule('maladie-conscience-determination-minutes') as number) } as never);
@@ -291,8 +292,8 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
   /** Aucune op porteuse ne déclare de fenêtre → le DÉFAUT de LDB 16 l.117 (un Round), jamais un refus. */
   it('porteur SANS fenêtre déclarée : la fin du Round', () => {
     const c = { id: 'x', label: 'Cobaye', conditions: [], activeEffects: [] } as unknown as Combatant;
-    addCondition(c, 'sonne');
-    c.conditions[0].derivedFrom = { stacks: 1, src: { category: 'symptoms', id: 'convulsions' } };
+    poserLEtat(c, 'sonne', 1, catalogueDuProcessus());
+    projeterLesEtats(c, [{ ...c.conditions[0], derivedFrom: { stacks: 1, src: { category: 'symptoms', id: 'convulsions' } } }]);
     expect(fenetreDetermination(c, 'sonne', 10_000, desDuTest)).toEqual({ scale: 'rounds', left: 1 });
   });
 
