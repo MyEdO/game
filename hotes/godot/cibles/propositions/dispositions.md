@@ -39,9 +39,8 @@ elle, ou le plein, le corps sur la bande de la tête quand le panneau n'en a pas
 d'une partie, ce que le patient paie), le geste au pied, la note sous lui ;
 à gauche sous le cartouche, le corps prend la hauteur que la note laisse au plein du rail des services, dont la note
 se pose sous le dernier service que la colonne peut porter, quel qu'en soit le nombre, et au carnet les documents remis
-sous elle ; aux volets de l'outil d'édition, la liste au plein et ses gestes au pied ; à l'inspecteur, ce qui est
-choisi, ses propriétés, la validation ou « Supprimer » au pied) ; les hôtes d'une scène de commerce, chacun à la case de son genre (`commerce.md`) ; le carton d'un arrêt (vignette, titre, texte, choix ou paies et parts, geste) ; le camp d'un testeur dans la fenêtre
-(portrait, identité, rangée des dés, issue). Le relevé `place` compare chaque place à sa ligne (depuis le fond que la ligne du cadre donne) ; le relevé
+sous elle) ; les hôtes d'une scène de commerce, chacun à la case de son genre (`commerce.md`) ; le carton d'un arrêt (vignette, titre, texte, choix ou paies et parts, geste) ; le camp d'un testeur dans la fenêtre
+(portrait, identité, rangée des dés, issue). Le relevé `place` compare chaque place d'une pièce à sa ligne (depuis le fond que la ligne du cadre donne), le kit disposant celles d'un écran qu'il monte hors de toute pièce ; le relevé
 `habille` signale un fond qui sort de la boîte intérieure de son cadre, ou des clous, ferrures et ruban autres qu'au
 premier état du même rôle. Le relevé `contenu` (`sources/contenus.mjs`) compare d'un état à l'autre du même gabarit
 le rect de ce que chaque place porte, sous la clé porteur + rôle (le rôle : la pièce, la place, la première classe, le
@@ -220,9 +219,10 @@ défilement).
 la bannière d'un combat, action unique dessous, sans socle ; ce que l'issue rend se lit ensuite dans la fenêtre du bas.
 Une issue qui porte un texte (bataille de masse) reste un carton.
 
-**8. Outil d'édition** : `barre-d-outils` (« Tester la scène » en dernier, contre la croix), `volets` en une colonne à
-onglets, `plan` et son `pied`, `inspecteur` ; les actions de la barre qui ne tiennent plus perdent leur libellé et
-gardent leur pictogramme.
+**8. Outil d'édition** : `barre-d-outils` (« Tester la scène » en dernier), `volets` en une colonne à onglets, `plan`
+et son `pied`, `inspecteur` ; les actions de la barre qui ne tiennent plus perdent leur libellé et gardent leur
+pictogramme. Le kit le monte (`GABARITS.edition`, `hotes/kit/gabarits.ts`) sur les zones de l'éditeur, comme l'éditeur
+web, rendu que Clément a adopté le 2026-12-14 (https://github.com/MyEdO/game/issues/6789#issuecomment-7692374121).
 
 **9. Consultation** (le Compendium) : un plein écran à part, trois cadres fixes d'un état à l'autre. La
 `barre-du-compendium` : le titre, retour et suivant (les fiches vues), une seule recherche, dans tout le Compendium, le
@@ -405,6 +405,7 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `EtatDeCombat` :386 | `'fenetre'` | `gabarit` |
 | `TourDeCombat` :483 | `'tour'` | `gabarit` |
 | `IssueDuCombat` :505 | `'issue'` | `gabarit` |
+| `EtatDEdition` :516 | `'edition'` | `gabarit` |
 | `Poursuite` :601 | `'poursuite'` | `decor` `mer`, `foret` |
 | `Voyage` :669 | `'voyage'` | `decor` `route`, `fleuve`, `traversee` |
 | `Bord` :716 | `'bord'` | `decor` `bord` |
@@ -430,8 +431,6 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `MenuDeLaPartie` :1798 | `'menu'` | `decor` `jeu` d'`ouverture` |
 | `Chapitre` :1835 | `'chapitre'` | `decor` `relais`, `altdorf` |
 | `Compendium` :1953 | `'compendium'` | `gabarit` |
-| `EditeurDeScene` :2032 | `'editeur-de-scene'` | **forme** : pas de `lieux` (`R:1799`) |
-| `EditeurDeLaCarte` :2055 | `'editeur-de-la-carte'` | **forme** : `'lieux' in etat` (`R:1799`) |
 
 Les unions internes sans littéral reçoivent le leur dans le lot de leur gabarit. `rendu.js` les teste par leur forme à 23 endroits : `R:191`, `R:227`, `R:252-257`, `R:302`, `R:337`, `R:351`, `R:352`, `R:388`, `R:543-545`, `R:826`, `R:872`, `R:881`, `R:896`, `R:978`, `R:1008`, `R:1051`, `R:1055`, `R:1121`, `R:1225`, `R:1226`, `R:1419`, `R:1562`, `R:1724`.
 

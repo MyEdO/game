@@ -4,13 +4,10 @@
  * (ADE II 08 l.175, ADE II 08 l.223), puis le combat qui s'enlise, chacun son titre et sa sortie, sur la cour. Chaque
  * état porte les zones du récit (`ZonesDuRecit`, `src/hote/recit.ts`), que le kit monte (`GABARITS.recit`).
  */
-import type { Bouton, Choix, Element, Entite, Jeu, Ligne, Ton } from '../../../../../../src/hote/elements.ts';
+import type { Bouton, Choix, Element, Entite, Ton } from '../../../../../../src/hote/elements.ts';
 import type { ZonesDuRecit } from '../../../../../../src/hote/recit.ts';
+import { bouton, choix, ligne } from './elements.ts';
 import type { Ecran, IssueDuCombat } from './maquette.ts';
-
-const ligne = (id: string, texte: string, ton: Ton = 'neutre'): Ligne => ({ type: 'ligne', id, ton, texte, detail: null, touche: null });
-const bouton = (id: string, libelle: string, jeu: Jeu, { presse = false, focus = false, detail = null as string | null } = {}): Bouton =>
-  ({ type: 'bouton', id, libelle, jeu, presse, focus, refus: null, detail, touche: null });
 /** Le titre : l'issue au ton `ton`, sa suite, une ligne par part. */
 const titre = (nom: string, ton: Ton, ...suite: string[]): Entite[] => [{ type: 'entite', id: 'issue', ton, nom, elements: suite.map((s, i) => ligne(`suite/${i}`, s)) }];
 /** Le membre `nom` et ses pertes, une ligne chacune. */
@@ -23,11 +20,9 @@ const vaincu = (i: number, nom: string, nombre: number, depecer?: string): Eleme
 /** Les membres qui peuvent prendre un objet, chacun sa charge. */
 const COMPAGNIE = [{ id: 'ilyanwe', nom: 'Ilyanwe la Voilée', charge: 'Enc 4 / 6' }, { id: 'berta', nom: 'Berta', charge: 'Enc 5 / 8' }];
 /** L'objet `nom` du butin, au rang `i`, et son destinataire `a` parmi la compagnie. */
-const objet = (i: number, nom: string, a: string): Choix => ({
-  type: 'choix', id: `ligne/${i}`, ton: 'neutre', libelle: nom, focus: false, refus: null,
-  valeurs: COMPAGNIE.map((m) => bouton(`ligne/${i}/${m.id}`, m.nom, { type: 'fenetreChoisir', args: ['victoire', 'ligne', { ligne: i, pid: m.id }] }, { presse: m.id === a, detail: m.charge })),
-});
-const fermer = (cle: string, libelle: string): Bouton[] => [bouton('fermer', libelle, { type: 'fenetreFermer', args: [cle] }, { focus: true })];
+const objet = (i: number, nom: string, a: string): Choix => choix(`ligne/${i}`, nom,
+  COMPAGNIE.map((m) => ({ ...bouton(`ligne/${i}/${m.id}`, m.nom, { type: 'fenetreChoisir', args: ['victoire', 'ligne', { ligne: i, pid: m.id }] }, m.id === a), detail: m.charge })));
+const fermer = (cle: string, libelle: string): Bouton[] => [{ ...bouton('fermer', libelle, { type: 'fenetreFermer', args: [cle] }), focus: true }];
 const issue = (nom: string, zones: ZonesDuRecit): IssueDuCombat => ({ nom, gabarit: 'recit', cour: { etat: nom }, zones });
 /** Une fin sans victoire : son titre et sa suite, rien dans la fenêtre du bas. */
 const sansButin = (titres: Entite[], geste: Bouton[]): ZonesDuRecit => ({ 'recit.titre': titres, 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [], 'recit.geste': geste });
@@ -64,6 +59,6 @@ export default {
     issue('fin-defaite', sansButin(titre('Défaite', 'echec', 'Le combat est perdu, la compagnie reprend pied sur les lieux.'), fermer('defaite', 'Reprendre'))),
     issue('fin-repli', sansButin(titre('Repoussés', 'echec', 'Les héros sont soignés, la bataille continue.'), fermer('repli', 'Poursuivre la bataille'))),
     issue('fin-aneantissement', sansButin(titre('Le groupe a péri', 'echec', 'Aucun héros ne tient debout.'), fermer('aneantissement', 'Retour au menu'))),
-    issue('fin-impasse', sansButin(titre('Le combat s’enlise', 'neutre'), [bouton('fermer', 'Reprendre', { finDuCombat: true }, { focus: true })])),
+    issue('fin-impasse', sansButin(titre('Le combat s’enlise', 'neutre'), [{ ...bouton('fermer', 'Reprendre', { finDuCombat: true }), focus: true }])),
   ],
 } satisfies Ecran;

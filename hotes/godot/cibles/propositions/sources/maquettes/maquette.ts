@@ -5,7 +5,9 @@
  * de rendu (`../rendu.js`) le dessine avec les pièces du kit (`../gestes.js`, `../../kit.md`), `../rendre.mjs` la
  * capture.
  */
+import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur.ts';
 import type { ZonesDuRecit } from '../../../../../../src/hote/recit.ts';
+import type { PlanDEdition } from '../../../../../kit/gabarits.ts';
 
 /** Un écran : ses états, chacun à son nom. */
 export interface Ecran {
@@ -13,7 +15,7 @@ export interface Ecran {
 }
 
 export type Etat = EtatDeCombat | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | Creation | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
-  | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EditeurDeScene | EditeurDeLaCarte;
+  | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition;
 
 /* ───────── le combat ───────── */
 
@@ -505,6 +507,18 @@ export interface IssueDuCombat {
   gabarit: 'recit';
   cour: Cour;
   zones: ZonesDuRecit;
+}
+
+/** L'éditeur de campagne, sur son plan de travail : les zones de l'éditeur que l'hôte projette (`zonesDeLEditeur`,
+ *  `src/hote/editeur.ts`), les repères du plan (`PlanDEdition`), que le kit monte (`GABARITS.edition`,
+ *  `hotes/kit/gabarits.ts`) ; `decor`, ce que montre l'esquisse de la scène sous le plan : la porte choisie, le
+ *  personnage choisi, le côté du pinceau sous le pointeur. */
+export interface EtatDEdition {
+  nom: string;
+  gabarit: 'edition';
+  zones: ZonesDeLEditeur;
+  plan: PlanDEdition;
+  decor?: { porte?: boolean; personnage?: string; pinceau?: number };
 }
 
 /* ───────── les lieux et la route ───────── */
@@ -1977,82 +1991,4 @@ export interface Coop {
   heberger?: { aide: string; attente: string; geste: string; refus: string };
   invitation?: { code: string; joueurs: Joueur[]; quitter: string };
   attribution?: { joueurs: string[]; heros: { id: string; nom: string; carriere: string; joueur: string }[]; maitre: { sans: string; joueur?: string; note: string } };
-}
-
-/** Un geste de la barre de l'éditeur : son id (son pictogramme), son libellé ; `principal` ; `ferme`. */
-export interface GesteDeLEditeur {
-  id: string;
-  libelle: string;
-  principal?: true;
-  ferme?: true;
-}
-
-/** L'éditeur, son cadre commun : le projet, les documents et l'ouvert, les gestes de la barre par groupe ; les volets de
- *  gauche (leur titre) et l'ouvert ; les outils (leur id, leur nom) et l'armé ; la validation de l'inspecteur. */
-export interface Editeur {
-  projet: { nom: string; sous: string };
-  documents: string[];
-  document: string;
-  gestes: GesteDeLEditeur[][];
-  volets: string[];
-  volet: string;
-  outils: Entree[];
-  outil: string;
-  validation?: string;
-}
-
-/** Une ligne de l'inspecteur : son libellé ; sa valeur (des mots, un choix parmi des valeurs, oui ou non, une valeur à
- *  faire défiler, un nombre à régler), grisée quand elle est sans objet. */
-export type Propriete = { libelle: string; grise?: true } & (
-  | { texte: string }
-  | { valeurs: string[]; tenue: number }
-  | { oui: boolean }
-  | { defile: string }
-  | { nombre: number }
-);
-
-/** Ce que l'inspecteur montre : ce qui est choisi (son genre, où il est, son nom saisi, ses propriétés, son inventaire,
- *  la troupe à poser, les renvois de la logique, « Supprimer »), ou les options de l'outil armé (ses pinceaux, ses
- *  terrains). */
-export type Inspecteur =
-  | {
-    genre: string; ou: string; nom?: string; proprietes: Propriete[]; inventaire?: { vide: string; ajouter: string };
-    troupe?: Propriete[]; renvois: { rubrique?: string; noms: string[] }; supprimer?: string;
-  }
-  | { genre: string; options: string; pinceaux: { valeurs: string[]; tenue: number }; terrains: string[]; terrain: string };
-
-/** L'éditeur de scène : le cadre commun, les scènes du projet et l'ouverte, les gestes du volet des scènes ; les couches
- *  et la tenue (le retrait refusé du rez, lu au survol), le nord en degrés ; sur le plan, la porte ou le personnage
- *  choisi, le pinceau sous le pointeur ; l'inspecteur ; au pied, ce que pointe le curseur et la taille de la scène. */
-export interface EditeurDeScene extends Editeur {
-  nom: string;
-  gabarit: 'edition';
-  scenes: { noms: string[]; ouverte: string; gestes: string[] };
-  couches: { noms: string[]; tenue: number; ajouter: string; retirer?: { libelle: string; refus: string } };
-  nord: number;
-  plan: { porte?: true; personnage?: string; pinceau?: number };
-  inspecteur: Inspecteur;
-  pointe: string[];
-  taille: { cases: [number, number]; entites: number };
-}
-
-/** Un lieu de la carte du monde : son id, son nom, son genre (son pictogramme), sa place sur la carte. */
-export interface LieuDeLaCarte {
-  id: string;
-  nom: string;
-  genre: 'hameau' | 'voyage' | 'village';
-  place: [number, number];
-}
-
-/** L'éditeur de la carte du monde : le cadre commun, le titre de la carte, les lieux et le choisi, les routes (d'où, vers
- *  où, leur longueur, leurs modes, à double sens) ; l'inspecteur du lieu choisi (ses coordonnées, sa scène, son plan,
- *  ses établissements ; ses routes). */
-export interface EditeurDeLaCarte extends Editeur {
-  nom: string;
-  gabarit: 'edition';
-  carte: string;
-  lieux: LieuDeLaCarte[];
-  choisi: string;
-  routes: { de: string; vers: string; km: number; modes: string[]; deuxSens?: true }[];
-  lieu: { coordonnees: [number, number]; scene: string; plan: string; etablissements: number };
 }
