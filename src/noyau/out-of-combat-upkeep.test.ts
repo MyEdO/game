@@ -181,13 +181,16 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
   });
 
   it('Immunité (Feu) dispense de la boucle de dégâts périodiques (LDB 85 l.174)', () => {
-    const immunise = mk({ id: 'Immune', conditions: [{ id: 'en-flammes', value: 1 }] });
-    immunise.traits = [{ id: 'immunite', arg: 'feu' }];
-    const sonde = espionneEffets(immunise, []);
-    const banc = decor([immunise]);
+    const immunise = () => Object.assign(mk({ id: 'Immune', conditions: [{ id: 'en-flammes', value: 1 }] }), { traits: [{ id: 'immunite', arg: 'feu' }] });
+    const auRound = immunise();
+    const sondeAuRound = espionneEffets(auRound, []);
+    avancer(decor([auRound]), 1);
+    const immune = immunise();
+    const sonde = espionneEffets(immune, []);
+    const banc = decor([immune]);
     avancer(banc, 480);
-    expect(porteur(banc, immunise).wounds.current).toBe(10);
-    expect(sonde.lectures).toBeLessThan(10);
+    expect(porteur(banc, immune).wounds.current).toBe(10);
+    expect(sonde.lectures, 'aucune lecture par Round écoulé').toBe(sondeAuRound.lectures);
 
     const brule = mk({ id: 'Brûlé', conditions: [{ id: 'en-flammes', value: 1 }] });
     const sondeBrule = espionneEffets(brule, []);
