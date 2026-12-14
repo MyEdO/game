@@ -172,6 +172,8 @@ const NOMMES = [
   'pied|jambe',
   'appuis|appuisIndispensables|priseDouble|parole|menace|attrait',
   'apresLeSommeil|finDuJour',
+  // `regles.penaliteDEchec` : ce qu'inflige un Test de privation échoué (LDB 18 l.329-342 ; CRB 037 l.57-67).
+  'caracteristiques|desavantage',
   'vue|ouie|odorat',
   'toute|khorne|nurgle|slaanesh|tzeentch',
   'vue|ouie',
