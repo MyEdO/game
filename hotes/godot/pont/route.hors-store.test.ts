@@ -16,6 +16,7 @@ import type { TravelRecapDay } from '../../../src/noyau/travelFlow';
 import type { SeaVoyageState } from '../../../src/noyau/seaVoyageFlow';
 import { DEFAULT_VOYAGE_ORDERS } from '../../../src/noyau/voyageCadence';
 import { t } from '../../../src/i18n';
+import { activityById } from '../../../src/engine/activities';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
@@ -149,7 +150,8 @@ describe('la journée de route par le pont', () => {
   it('les jets lancés et validés, le bilan de l’Étape puis la Rencontre qu’il fait tirer (son nom) vont au journal, et la nuit s’ouvre (EDOC 8 l.161, l.182-233)', () => {
     const r = enRoute();
     expect(r.appel('sauvegarder', { sauvegarder: 1 }).ok, 'la partie se sauvegarde en route').toBe(true);
-    const etapes = (JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 1))!) as SaveGame).data.travelPlan?.etapes;
+    const trajet = (JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 1))!) as SaveGame).data.travelPlan;
+    const etapes = trajet?.etapes;
     expect(etapes, 'prémisse : le trajet fixe ses Étapes au départ').toBeGreaterThan(0);
     let s = r.suite;
     for (let pas = 0; s.vue.disposition === 'voyage'; pas++) {
@@ -158,10 +160,12 @@ describe('la journée de route par le pont', () => {
     }
     expect(s.vue.projection.fenetre?.cle, 'la halte de nuit').toBe('repos');
     const textes = r.lignes.map((l) => l.texte);
-    // La carte vise le double des Étapes du trajet (EDOC 8 l.161) : le bilan dit sa progression vers elle, ou son achèvement.
+    // La carte vise le double des Étapes du trajet (EDOC 8 l.161) : le bilan dit sa progression vers elle, ou la carte remise,
+    // la ligne de son Activité, à son achèvement.
     const cible = 2 * etapes!;
-    const bilans = [t('tp.mapDone', { dr: cible }), ...Array.from({ length: cible }, (_, total) => t('tp.mapProgress', { total, target: cible }))];
-    const carte = textes.findIndex((x) => bilans.some((b) => b === x));
+    const cartographie = garanti(Object.values(trajet?.postes ?? {}).map((p) => activityById(p.activityId)).find((a) => a?.stageOutcome === 'mapMade'), 'mapMade', 'poste de la carte');
+    const bilans = Array.from({ length: cible }, (_, cumul) => t('etendu.activite.avance', { objet: cartographie.label, cumul, cible }));
+    const carte = textes.findIndex((x) => bilans.some((b) => b === x) || x.endsWith(`(${cartographie.label}).`));
     expect(carte, 'le bilan de l’Étape, au journal').toBeGreaterThanOrEqual(0);
     expect(r.appel('sauvegarder', { sauvegarder: 2 }).ok, 'la partie se sauvegarde à la halte').toBe(true);
     const plan = garanti((JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 2))!) as SaveGame).data.travelPlan, 'travelPlan', 'trajet sauvegardé');

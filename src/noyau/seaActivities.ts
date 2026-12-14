@@ -59,6 +59,7 @@ import {
 } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
 import { recapDe } from './recapLine';
+import { nomDuNavire } from './carriers';
 
 /** Choix d'un héros pour la semaine : une Activité du catalogue 'mer' (+ mise du Commerce d'opportunité). */
 export interface SeaActivityPick {
@@ -610,9 +611,9 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
   const index = Number(step.meta?.indexCritique);
   const cle = vessel ? critiqueVise(step, { vessel }, index) : undefined;
   const voilure = cle === undefined ? undefined : reparationDeVoile(cle, get().catalogue);
-  if (!voilure || cle === undefined) return reprendre(t('sact.entretienTravauxCaducs'));
+  if (!vessel || !voilure || cle === undefined) return reprendre(t('sact.entretienTravauxCaducs'));
   if (step.options && step.chosen !== 'poursuivre') return reprendre();
-  if (voileImproviseeDuNavire(vessel?.criticals, get().catalogue)) return reprendre(t('sact.entretienMatATerre'));
+  if (voileImproviseeDuNavire(vessel.criticals, get().catalogue)) return reprendre(t('sact.entretienMatATerre'));
   if (step.options) {
     if (!step.meta) return reprendre();
     const prochain = testDeLaVoileImprovisee(get, def, step.meta, voilure);
@@ -622,13 +623,14 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
   const cible = garanti(step.extendedDrTarget, step.id, 'total DR de la voile improvisée');
   const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), step.result, cible, getTestPolicy(get().catalogue));
   get().avancerLeTemps(TIME_COST.combatRound);
-  if (resultat.echoue) return reprendre(t('sact.entretienEchec')); // CRB 076 l.113
+  const voile = { sorte: 'etendu', test: 'voile', objet: nomDuNavire(vessel, get().catalogue), cible } as const;
+  if (resultat.echoue) return reprendre(undefined, [{ ...voile, cumul: 0, echoue: true }]); // CRB 076 l.113
   if (resultat.done) {
     const actuel = get().vessel;
     const cleActuelle = actuel && critiqueVise(step, { vessel: actuel }, index);
     if (!actuel || cleActuelle !== cle) return reprendre(t('sact.entretienTravauxCaducs'));
     const critiques = (actuel.criticals ?? []).map((c) => reparationDeVoile(c, get().catalogue) ? marquerLaVoileImprovisee(c) : c);
-    return reprendre(t('sact.entretienVoileInstallee'), fixerLesCritiquesDuNavire(get, set, actuel, critiques));
+    return reprendre(undefined, [...fixerLesCritiquesDuNavire(get, set, actuel, critiques), { ...voile, cumul: resultat.total }]);
   }
   const prochain = choiceStep({
     id: idDansLaSequence(get, 'merEntretienCritique', reprendLeJour ? 'travelDay' : 'seaActivities'), kind: 'merEntretienCritique',
@@ -640,7 +642,9 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
     ],
     meta: { ...step.meta, ouvrageDR: resultat.total },
   });
-  return prochain ? { insert: [prochain] } : undefined;
+  const avance: Applique = [{ ...voile, cumul: resultat.total }];
+  if (reprendLeJour) noteSeaLine(get, set, avance);
+  return { applique: avance, ...(prochain ? { insert: [prochain] } : {}) };
 }
 
 function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combatant | undefined) {

@@ -854,7 +854,7 @@ export function buildVoyageCrewStep(get: Get, testTypeId: string, kind: Extract<
 
 /** Étape du jour qui se joue même sans titulaire : le Test d'équipage, ou à défaut la même étape (même id,
  *  même `kind`) portée par le monde, sans jet ni issue, titrée par son enjeu ; son applier joue alors le
- *  repli sans résultat (`totalDeCrise`, applier `equipage-embuscade`). MDG 14 l.55 */
+ *  repli sans résultat (`issueDeCrise`, applier `equipage-embuscade`). MDG 14 l.55 */
 function etapeDEquipageOuDuMonde(get: Get, testTypeId: string, kind: Extract<GenreDEtape, VoyageStakeId>, opts: CrewStepOpts = {}): BuiltCascadeStep {
   return buildVoyageCrewStep(get, testTypeId, kind, opts) ?? displayStep({
     id: idDansLaSequence(get, kind), kind, worldOwner: true, icon: opts.icon ?? 'voyage/ancre',
@@ -2154,19 +2154,19 @@ function affalerConsequence(get: Get, set: Set, step: CascadeStep): Applique | u
   return undefined;
 }
 
-/** DR net d'une manche de crise : l'issue du Test d'équipage, ou le plancher de Manque de bras quand l'étape
+/** L'issue d'une manche de crise : celle du Test d'équipage, ou un échec au plancher de Manque de bras quand l'étape
  *  n'a pas d'issue (aucun titulaire, `etapeDEquipageOuDuMonde`). MDG 14 l.55 */
-function totalDeCrise(step: CascadeStep): number {
-  return step.result?.sl ?? capToSuccesMinime(UNDERCREW_DR);
+function issueDeCrise(step: CascadeStep): { success: boolean; sl: number } {
+  return { success: step.result?.success ?? false, sl: step.result?.sl ?? capToSuccesMinime(UNDERCREW_DR) };
 }
 
 /**
  * Cœur d'UNE manche de CRISE (Poursuite ch.13 l.354-370 / Tourbillon ch.13 l.514-528) : dispatche sur
- * `sea.crisis.kind`, applique l'issue et journalise (recap). `total` = DR net de l'équipage —
- * `totalDeCrise` de l'étape. Peut ouvrir l'abordage (Poursuite « caught », `startChaseBoarding` →
+ * `sea.crisis.kind`, applique l'issue et journalise (recap). `issue` = l'issue de la manche, son DR net de l'équipage
+ * (`issueDeCrise`). Peut ouvrir l'abordage (Poursuite « caught », `startChaseBoarding` →
  * `interrupted`) : appelée par les seuls appliers `poursuite`/`tourbillon`, sous le pilote du jour.
  */
-function resolveSeaCrisisRound(get: Get, set: Set, total: number): EntreeDuJournal[] {
+function resolveSeaCrisisRound(get: Get, set: Set, issue: { success: boolean; sl: number }): EntreeDuJournal[] {
   const plan = get().travelPlan;
   const sea = plan?.sea;
   if (!sea?.crisis) return [];
@@ -2177,7 +2177,7 @@ function resolveSeaCrisisRound(get: Get, set: Set, total: number): EntreeDuJourn
     const eff = effectiveSeaM(get);
     const myM = eff.m ?? 1;
     const foe = rollTest({ porteur: null, teste: VOILE_DU_POURSUIVANT }, c.foeSkill, 'intermediaire', rng);
-    const avance = eff.avarieBloquante ? 0 : pursuitDistanceGain(myM, total + pursuitLowMPenalty(myM, cat), cat);
+    const avance = eff.avarieBloquante ? 0 : pursuitDistanceGain(myM, issue.sl + pursuitLowMPenalty(myM, cat), cat);
     const gain = avance - pursuitDistanceGain(c.foeM, foe.sl + pursuitLowMPenalty(c.foeM, cat), cat);
     const distance = c.distance + gain;
     const j = [ligneDeTexte(t('sv.chase', { label: c.label, issue: gain >= 0 ? t('sv.chaseGain') : t('sv.chaseLoss'), gain: avecSigne(gain), distance, escapeAt: c.escapeAt }))];
@@ -2199,16 +2199,16 @@ function resolveSeaCrisisRound(get: Get, set: Set, total: number): EntreeDuJourn
   }
   const c = sea.crisis;
   const w = findWhirlpool(c.whirlpoolId, get().catalogue)!;
-  const progress = c.progress + Math.max(0, total + w.manDR);
+  // LDB 12 l.174 ; MDG 13 l.528, l.533-537 ; CRB 076 l.113 ; #6162 (maison)
+  const { total, done, echoue } = extendedTestStep(c.progress, { success: issue.success, sl: issue.sl + w.manDR }, c.need, getTestPolicy(get().catalogue));
+  const progress = echoue ? 0 : total;
   const hull = plan!.vehicle!;
   const dmg = Math.max(0, w.ic - Math.floor(effectiveChar(hull, 'endurance', get().catalogue) / 10));
   const faits = damageVesselHull(get, set, hull, dmg, { label: w.label });
-  const j = [ligneDeTexte(t('sv.whirlpoolGrind', { label: w.label, dmg, progress, need: c.need })), ...faits];
-  if (progress >= c.need) {
-    patchSea(get, set, { crisis: undefined });
-    // MDG 13 l.528
-    j.push(ligneDeTexte(t('sv.whirlpoolEscaped')));
-  } else patchSea(get, set, { crisis: { ...c, progress } });
+  const evasion = { sorte: 'etendu', test: 'evasion', objet: dataLabel(w.label), cible: c.need } as const;
+  const j: EntreeDuJournal[] = [echoue ? { ...evasion, cumul: 0, echoue: true } : { ...evasion, cumul: progress }, ...faits];
+  if (done) patchSea(get, set, { crisis: undefined });
+  else patchSea(get, set, { crisis: { ...c, progress } });
   noteSeaLine(get, set, j);
   return j;
 }
@@ -3565,9 +3565,9 @@ export const TABLES = {
       return insert.length ? { insert } : undefined;
     },
     /** Manche de Poursuite (ch.13 l.354-370) — issue partagée avec la poursuite terrestre (`engine/pursuit`). */
-    'equipage-poursuite': (get, set, step) => ({ applique: resolveSeaCrisisRound(get, set, totalDeCrise(step)) }),
+    'equipage-poursuite': (get, set, step) => ({ applique: resolveSeaCrisisRound(get, set, issueDeCrise(step)) }),
     /** Manche d'Évasion du Tourbillon (ch.13 l.514-528) : chaque manche coûte des Dégâts de collision. */
-    'equipage-tourbillon': (get, set, step) => ({ applique: resolveSeaCrisisRound(get, set, totalDeCrise(step)) }),
+    'equipage-tourbillon': (get, set, step) => ({ applique: resolveSeaCrisisRound(get, set, issueDeCrise(step)) }),
     /** Extermination des nuisibles : MDG 14 l.98-104 ; MDG 15 l.161, l.176 */
     'equipage-extermination': (get, set, step) => {
       if (!step.result) return;
@@ -3581,10 +3581,8 @@ export const TABLES = {
       const heures = rollDice(1, 10, rng);
       const { infestation: _exterminee, ...sansInfestation } = vessel;
       set({ vessel: done ? sansInfestation : { ...vessel, infestation: { ...inf, progres, ...(sl < 0 ? { assaillie: true as const } : {}) } } });
-      const j = [
-        ligneDeTexte(t(done ? 'sv.verminCleared' : echoue ? 'sv.verminFailed' : 'sv.verminProgress', { label: inf.label, progress: progres, need })),
-        ligneDeTexte(t('sv.dureeHeures', { n: heures })),
-      ];
+      const extermination = { sorte: 'etendu', test: 'extermination', objet: dataLabel(inf.label), cumul: progres, cible: need } as const;
+      const j: EntreeDuJournal[] = [echoue ? { ...extermination, echoue: true } : extermination, ligneDeTexte(t('sv.dureeHeures', { n: heures }))];
       noteSeaLine(get, set, j);
       return { applique: j };
     },
@@ -3597,24 +3595,24 @@ export const TABLES = {
       noteSeaLine(get, set, j);
       return { applique: j };
     },
-    /** Dégagement des Débris marins (MDG 13 l.491, #444) : Test ÉTENDU de Force (`hazard.freeTest`, total
-     *  DR posé à la collision) — même cumul mutualisé que l'Extermination (`extendedTestStep`) ci-dessus. */
+    /** Dégagement des Débris marins (`hazard.freeTest`, cible posée à la collision). MDG 13 l.491 ; #444 */
     'mer-degagement-debris': (get, set, step) => {
       const plan = get().travelPlan;
       const peril = plan?.vehicle && perilDeLEtat(plan.vehicle, EMPETRE_NAVIRE, get().catalogue);
       if (!step.result || !peril) return;
       const need = garanti(step.extendedDrTarget, step.id, 'total DR du dégagement');
       const { total: progress, done, echoue } = extendedTestStep(plan.sea?.degagement ?? 0, step.result, need, getTestPolicy(get().catalogue));
+      const degagement = { sorte: 'etendu', test: 'degagement', objet: dataLabel(peril.label), cible: need } as const;
       let j: EntreeDuJournal[];
       if (done) {
         patchSea(get, set, { degagement: undefined });
-        j = [...leverLePerilDeLaCoque(get, set, EMPETRE_NAVIRE, { libelle: t('sv.degagement') }), ligneDeTexte(t('sv.disentangled', { label: peril.label, progress, need }))];
+        j = leverLePerilDeLaCoque(get, set, EMPETRE_NAVIRE, { libelle: t('sv.degagement') });
       } else if (echoue) { // CRB 076 l.113
         patchSea(get, set, { degagement: 0 });
-        j = [{ sorte: 'etenduEchoue', etendu: 'degagement', objet: dataLabel(peril.label) }];
+        j = [{ ...degagement, cumul: 0, echoue: true }];
       } else {
         patchSea(get, set, { degagement: progress });
-        j = [ligneDeTexte(t('sv.disentangleProgress', { label: peril.label, progress, need }))];
+        j = [{ ...degagement, cumul: progress }];
       }
       noteSeaLine(get, set, j);
       return { applique: j };

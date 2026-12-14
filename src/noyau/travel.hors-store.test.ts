@@ -670,7 +670,8 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // cascade travelDay (poste Établir des cartes, Test étendu) → drainer
     const j = banc.getState().journal;
-    expect(j.some((l) => texteDe(l).includes('Cartographie') || texteDe(l).includes("carte de l'itinéraire est ACHEVÉE"))).toBe(true);
+    // Le cumul se dit par l'entrée `etendu`, la carte achevée par le seul fait de la carte remise.
+    expect(j.some((e) => (e.sorte === 'etendu' && e.test === 'activite') || (e.sorte === 'fait' && e.fait.genre === 'possession'))).toBe(true);
   });
 
   it('véhicule à coque : `plan.vehicle` est bâti depuis la facette hull (Diligence E45/B50)', () => {
