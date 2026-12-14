@@ -6,7 +6,6 @@ import {
   CHAR_LABELS,
   conditionLabel,
   libelleDeDifficulte,
-  getTestPolicy,
   formatMoney,
   fromBrass,
   jourImperial,
@@ -67,6 +66,8 @@ import {
   type SourceDuFait,
   CATEGORY_BY_SOURCE_KIND,
   libelleDeLUnite,
+  catalogueDu,
+  coeurDeLaPartie,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 
@@ -244,13 +245,13 @@ function drDuCamp(c: CampDuJet, dr: number): string {
 const nomDuSujet = (s: SujetDuCamp): PlayerText => ('libelle' in s ? s.libelle : testSkillLabel(s.teste));
 
 /** La Difficulté d'un sujet de Test ; rien pour un dé qui n'en est pas un. */
-const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? libelleDeDifficulte(s.difficulte, getTestPolicy().coeur) : '');
+const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? libelleDeDifficulte(s.difficulte, coeurDeLaPartie(catalogueDu({}))) : '');
 
 /** Le libellé d'un Test résolu sans fenêtre : la Compétence ou la Caractéristique, sa précision, sa Difficulté. */
 function libelleDuSujet(s: SujetDuCamp): string {
   if ('libelle' in s) return s.libelle;
   const sujet = s.precision ? stepPrecision(testSkillLabel(s.teste), libelleDeLaSource(s.precision)) : testSkillLabel(s.teste);
-  return t('casc.traceTestLabel', { sujet: deElide(sujet), diff: libelleDeDifficulte(s.difficulte, getTestPolicy().coeur) });
+  return t('casc.traceTestLabel', { sujet: deElide(sujet), diff: libelleDeDifficulte(s.difficulte, coeurDeLaPartie(catalogueDu({}))) });
 }
 
 /** Ce que la ligne d'un jet dit : son libellé, son issue, si elle nomme le porteur et si elle montre le DR. */

@@ -26,6 +26,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, depenseOfferteDe, entreeOfferteDe, type Catalogue, type DepenseDeReserve } from '../data/schemas/catalogue/catalogue';
 import type { TestPolicy } from '../engine/testPolicy';
+import { POLITIQUES_DU_COEUR } from '../engine/politiqueDuCoeur';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
 import type { Combatant, Difficulty, LigneDeSource, ReverseQuery } from '../engine/types';
@@ -838,12 +839,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     return !spec.multi && spec.jetImpose?.(p as unknown as Slot) ? 'jetImpose' : null;
   };
   /** La voie d'INVERSION du slot (LDB 23 l.209/218 ; LDB 10) : l'acteur, le dé courant, le Test visé et l'ÉVALUATION
-   *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. Le `5e`
-   *  ne l'offre pas : son inversion est l'Avantage du jet (CRB 024 l.50-54). */
+   *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. Offerte selon
+   *  l'`inversion` de la politique du cœur (LDB 12 l.42 ; CRB 024 l.50-54). */
   const voieDInversion = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get<Jeu>, p: P, slot: Slot):
     { actor: Combatant; cur: { roll: number; cible: Cible }; q: ReverseQuery; evaluer: EvaluationDeRangee; policy: TestPolicy | undefined } | FermetureDuJet => {
     const rev = spec.reverse;
-    if (!rev || coeurDeLaPartie(catalogueDu(s)) === '5e') return 'nonOffert';
+    if (!rev || POLITIQUES_DU_COEUR[coeurDeLaPartie(catalogueDu(s))].inversion !== 'verbe') return 'nonOffert';
     if (spec.jetImpose?.(slot)) return 'jetImpose';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!spec.rolled(slot, s)) return 'jetNonLance';

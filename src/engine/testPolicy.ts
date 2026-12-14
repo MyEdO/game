@@ -1,5 +1,6 @@
 /**
- * Politique de résolution d'un Test d100 (LDB 12) — dérivée du registre des règles optionnelles.
+ * Politique de résolution d'un Test d100 (LDB 12 ; CRB 024) : la politique du cœur de la partie (`POLITIQUES_DU_COEUR`),
+ * ses bandes réglées par les règles optionnelles du LDB quand le cœur ne les fixe pas.
  *
  * `evaluateTest`, `rollTest` et `maxForcedRoll` (tests.ts) LISENT cette policy : c'est le SEUL
  * endroit qui décide comment une réussite, un DR et les bandes automatiques sont calculés. Changer
@@ -12,39 +13,21 @@
  */
 import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueBranche, rule, type RegleOptionnelleId } from './policy';
-import type { Coeur } from './modeleDeProgression';
+import { POLITIQUES_DU_COEUR, type PolitiqueDuCoeur } from './politiqueDuCoeur';
 
-export type BandsMode = 'normal' | 'inverted' | 'off';
-export type SLMode = 'standard' | 'fast';
+/** La politique d'un Test résolue sous un catalogue : celle de son cœur, bandes réglées. */
+export type TestPolicy = Omit<PolitiqueDuCoeur, 'bandes'> & NonNullable<PolitiqueDuCoeur['bandes']>;
 
-export interface TestPolicy {
-  /** Le cœur de règles de la partie (#6161). */
-  coeur: Coeur;
-  /** 01..autoSuccessMax = bande basse (LDB 12 l.28). */
-  autoSuccessMax: number;
-  /** autoFailMin..00 = bande haute (LDB 12 l.28). */
-  autoFailMin: number;
-  bandsMode: BandsMode;
-  slMode: SLMode;
-  /** Bornes d'une valeur cible (LDB 12 : 1..99). */
-  targetMin: number;
-  targetMax: number;
-}
-
-/** Politique d'un Test au `5e`, sans règle optionnelle : bandes 01-05 et 96-100, valeur sans plafond. CRB 024 l.14, l.39 */
-const POLICY_5E: TestPolicy = Object.freeze({
-  coeur: '5e', autoSuccessMax: 5, autoFailMin: 96, bandsMode: 'normal', slMode: 'standard', targetMin: 1, targetMax: Number.POSITIVE_INFINITY,
-});
-
-/** Politique effective d'un Test sous le catalogue reçu. LDB 12 l.28, l.77, l.102. */
+/** Politique effective d'un Test sous le catalogue reçu. LDB 12 l.28, l.77, l.102, l.170-185. */
 export function getTestPolicy(cat?: Catalogue): TestPolicy {
-  const coeur = coeurDeLaPartie(cat ?? catalogueBranche());
-  if (coeur === '5e') return POLICY_5E;
+  const { bandes, ...politique } = POLITIQUES_DU_COEUR[coeurDeLaPartie(cat ?? catalogueBranche())];
+  if (bandes) return { ...politique, ...bandes };
   const lire = <I extends RegleOptionnelleId>(id: I) => cat ? regle(id, cat) : rule(id);
   // Largeur des bandes auto réglable (LDB 12 l.32) : 01..N réussite, (101−N)..00 échec. Défaut 5 → 01-05 / 96-00.
   const bandWidth = lire('test-largeur-bandes-auto');
   return {
-    coeur,
+    ...politique,
+    etendu: { ...politique.etendu, drMinimum: politique.etendu.drMinimum || lire('test-etendu-dr-minimum') },
     autoSuccessMax: bandWidth,
     autoFailMin: 101 - bandWidth,
     bandsMode: lire('test-bandes-auto'),

@@ -188,6 +188,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/testDeGroupe.ts', 'Test de groupe : candidats, voies et Soutien'],
   ['src/engine/testOutcome.ts', 'Issue de test (Degrés de Réussite)'],
   ['src/engine/testPolicy.ts', 'Politique de test'],
+  ['src/engine/politiqueDuCoeur.ts', 'Politique de test'],
   ['src/engine/tests.ts', 'Tests (jets de caractéristique)'],
   ['src/engine/timeCost.ts', 'Coût en temps'],
   ['src/engine/trainDeVie.ts', 'Train de vie : conserver les apparences'],

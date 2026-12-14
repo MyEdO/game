@@ -3,7 +3,7 @@
  * de cargaison (MDG 15 l.335/385, MSRC 13 l.127/158 → WFJDR p.291 = LDB 59 l.43).
  */
 import type { TestDesigne } from './skills';
-import { seuilsDesPaliers, type OpposedResult } from './tests';
+import type { OpposedResult } from './tests';
 import { getTestPolicy } from './testPolicy';
 
 /** Le sens d'un prix marchandé : ce que le groupe achète ou ce qu'il vend. */
@@ -40,7 +40,7 @@ export const FACTEUR_DE_VENTE_SANS_MARCHANDAGE = SANS_MARCHANDAGE_PCT.vente / 10
 
 /** Points de pourcentage au-delà du Marchandage gagné : LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547 (2026-10-09). */
 function bargainExtraPct(drNet: number, negotiator: boolean): number {
-  return (drNet >= seuilsDesPaliers(getTestPolicy().coeur).stupefiant ? BARGAIN_ASTOUNDING_PCT : 0) + (negotiator ? NEGOTIATOR_PCT : 0);
+  return (drNet >= getTestPolicy().paliers.stupefiant ? BARGAIN_ASTOUNDING_PCT : 0) + (negotiator ? NEGOTIATOR_PCT : 0);
 }
 
 /** Ampleur d'un Marchandage, en points de pourcentage : LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547 (2026-10-09). */

@@ -29,8 +29,8 @@ export type CategorieDeRencontre = NonNullable<EntreeDuDataset<'effectTables'>['
 export function stageEncounterCategory(results: readonly TravelActivityResult[]): CategorieDeRencontre | null {
   const tested = results.filter((r) => r.roll != null);
   if (!tested.length) return null;
-  const coeur = getTestPolicy().coeur;
-  if (tested.some((r) => isImpressiveSuccess(r.success, r.sl, coeur))) return 'positives';
+  const { paliers } = getTestPolicy();
+  if (tested.some((r) => isImpressiveSuccess(r.success, r.sl, paliers))) return 'positives';
   const failed = tested.filter((r) => !r.success).length;
   if (failed === 0) return null;
   return failed * 2 > tested.length ? 'dangereuses' : 'fortuites';
