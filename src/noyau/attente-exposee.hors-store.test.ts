@@ -84,14 +84,14 @@ it.each(['intérieur', 'temps clément', 'autre avance'] as const)('interruption
   expect(get().gameTime).toBe(debut + 720);
 });
 
-it('les calendriers de voyage et de 4e gardent leur cadence', () => {
+it('le voyage garde son calendrier ; au cœur 4e, l’attente expose à la cadence de la température (LDB 18 l.328)', () => {
   const { set, attendre } = installer('neige');
   set({ travelPlan: {
     routeId: 'r', fromPlaceId: idDeLieuSchema.parse('a'), toPlaceId: idDeLieuSchema.parse('b'),
     mode: 'pied', hoursPerDay: 8, km: 24, kmDone: 1, interrupted: true,
   } });
   expect(attendre(480)).toHaveLength(0);
-  expect(installer('blizzard', '4e').attendre(480)).toHaveLength(0);
+  expect(installer('blizzard', '4e').attendre(480)).toHaveLength(480 / 120);
 });
 
 it.each([
