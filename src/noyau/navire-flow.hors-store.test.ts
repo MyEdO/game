@@ -778,7 +778,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
       throw new Error('la pose du Marsouin dit ses jours tirés');
     }
     const { jours } = pose.op.jusqua;
-    expect(pose).toMatchObject({ cible: get().vessel!.uid, valeur: 1, op: { evite: ['rocher', 'bas-fonds'] }, duree: { minutes: jours * MINUTES_PER_DAY } });
+    expect(pose).toMatchObject({ cible: get().vessel!.uid, valeur: 1, op: { evite: ['rocher', 'bas-fonds'] } });
     expect(jours).toBeGreaterThanOrEqual(1);
     expect(jours).toBeLessThanOrEqual(10);
     expect(mod.jusqua).toBeGreaterThan(get().gameTime);

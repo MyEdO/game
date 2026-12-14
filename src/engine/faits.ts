@@ -202,7 +202,7 @@ export interface FaitDeJauge extends FaitSurUneCible {
 /** L'eau ou la cargaison d'un porteur qui varie. MDG 14 l.242 ; MDG 15 l.33-36, l.250 ; #327 */
 export interface FaitDeChargement extends FaitSurUneCible {
   genre: 'chargement';
-  contenu: 'eau' | 'cargaison';
+  contenu: 'eauDouce' | 'cargaison';
   /** La cargaison (`cargoes`) touchée ; absent pour l'eau. */
   objet?: Designe;
   /** La Possession qui porte le chargement, quand la cible est son propriétaire (charrette, bête). */

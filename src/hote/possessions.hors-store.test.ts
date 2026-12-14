@@ -34,7 +34,7 @@ it('les deux membres retrouvent la cogue commune, seul le propriétaire voit ses
     expect(aLaTimoniere.some((b) => b.nom === nom)).toBe(false);
   }
   for (const biens of [auCapitaine, aLaTimoniere]) {
-    const cogue = biens.find((b) => b.id === 'bien/campagne')!;
+    const cogue = biens.find((b) => b.id === `bien/${getState().vessel!.uid}`)!;
     expect(cogue.nom).toBe('Cogue');
     expect(cogue.elements).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: 'blessures', valeur: '15 / 50' }),
@@ -57,20 +57,21 @@ it('ouvre la cale, déplace une partie du lot et relit les traits, les améliora
     const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
     return zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur, objet } }, null, [])['fiche.objet'][0]?.elements;
   };
+  const navire = `bien/${getState().vessel!.uid}`;
   const panneau = (objet: string, id = 'contenu') => dossier(objet).find((e): e is Entite => e.type === 'entite' && e.id === id)!.elements;
-  expect(panneau('bien/campagne', 'volets')).toContainEqual(expect.objectContaining({
-    id: 'volet/charge', jeu: { fiche: { porteur: capitaine.id, objet: 'bien/campagne/charge' } },
+  expect(panneau(navire, 'volets')).toContainEqual(expect.objectContaining({
+    id: 'volet/charge', jeu: { fiche: { porteur: capitaine.id, objet: `${navire}/charge` } },
   }));
-  expect(panneau('bien/campagne', 'profil')).toContainEqual(expect.objectContaining({ libelle: 'Cap', valeur: '300' }));
-  expect(panneau('bien/campagne/ameliorations')).toContainEqual(expect.objectContaining({ nom: 'Clinfoc' }));
-  expect(panneau('bien/campagne/equipage')).toContainEqual(expect.objectContaining({ id: 'voiles', valeur: '8' }));
-  expect(panneau('bien/campagne/charge')).toContainEqual(expect.objectContaining({ nom: 'Laine', elements: expect.arrayContaining([
+  expect(panneau(navire, 'profil')).toContainEqual(expect.objectContaining({ libelle: 'Cap', valeur: '300' }));
+  expect(panneau(`${navire}/ameliorations`)).toContainEqual(expect.objectContaining({ nom: 'Clinfoc' }));
+  expect(panneau(`${navire}/equipage`)).toContainEqual(expect.objectContaining({ id: 'voiles', valeur: '8' }));
+  expect(panneau(`${navire}/charge`)).toContainEqual(expect.objectContaining({ nom: 'Laine', elements: expect.arrayContaining([
     expect.objectContaining({ verbe: 'deplacerLaCargaison', champs: [
       expect.objectContaining({ valeur: 'laine' }), expect.objectContaining({ valeur: charrette }), expect.objectContaining({ min: 1, max: 25 }),
     ] }),
   ]) }));
   actions.deplacerLaCargaison('laine', charrette, 20);
-  expect(panneau('bien/campagne', 'identite')).toContainEqual(expect.objectContaining({ id: 'charge', courant: 20 }));
+  expect(panneau(navire, 'identite')).toContainEqual(expect.objectContaining({ id: 'charge', courant: 20 }));
   expect(panneau('bien/' + charrette, 'identite')).toContainEqual(expect.objectContaining({ id: 'charge', courant: 20, max: 25 }));
   expect(dossier('bien/' + charrette, timoniere.id)).toBeUndefined();
   expect(panneau('bien/' + charrette, 'gestes')).not.toContainEqual(expect.objectContaining({ id: 'confirmer' }));

@@ -741,9 +741,9 @@ describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d�
   const CHARRETTE = { id: 'pos-1', nom: 'Charrette' };
   const tempete = { libelle: fixtureText('Tempête') };
   it.each<[string, FaitApplique, string, string]>([
-    ['eau embarquée', faitDeChargement(coque(), 'eau', 200, 450), 'La Sirène : +200 L d’eau douce (reste 450 L) (Tempête).', 'reussite'],
-    ['eau bue', faitDeChargement(coque(), 'eau', -30, 420), 'La Sirène : −30 L d’eau douce (reste 420 L) (Tempête).', 'echec'],
-    ['tonneaux à sec', faitDeChargement(coque(), 'eau', -20, 0), 'La Sirène : −20 L d’eau douce, les tonneaux sont à sec (Tempête).', 'echec'],
+    ['eau embarquée', faitDeChargement(coque(), 'eauDouce', 200, 450), 'La Sirène : +200 L d’eau douce (reste 450 L) (Tempête).', 'reussite'],
+    ['eau bue', faitDeChargement(coque(), 'eauDouce', -30, 420), 'La Sirène : −30 L d’eau douce (reste 420 L) (Tempête).', 'echec'],
+    ['tonneaux à sec', faitDeChargement(coque(), 'eauDouce', -20, 0), 'La Sirène : −20 L d’eau douce, les tonneaux sont à sec (Tempête).', 'echec'],
     ['lot chargé', faitDeChargement(coque(), 'cargaison', 10, 60, { objet: VIN }), 'La Sirène : +10 Enc de Vin (reste 60 Enc) (Tempête).', 'reussite'],
     ['lot perdu d’une Possession', faitDeChargement(coque(), 'cargaison', -30, 10, { objet: VIN, porteur: CHARRETTE }), 'La Sirène : −30 Enc de Vin (« Charrette ») (reste 10 Enc) (Tempête).', 'echec'],
     ['dernier lot perdu', faitDeChargement(coque(), 'cargaison', -10, 0, { objet: VIN }), 'La Sirène : −10 Enc de Vin, plus aucune cargaison (Tempête).', 'echec'],

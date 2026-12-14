@@ -129,7 +129,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
   const quantite = (formule: Formula) => resolveFormula(formule, ref, ctx.rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
   const joursTires = (duree: Formula) => Math.max(0, Math.round(quantite(duree)));
   const source = sourceDuLot(ctx);
-  const poser = (op: OpAppliquee, detail: Pick<FaitDEffet, 'duree' | 'lieu'> = {}): EntreeDuJournal[] =>
+  const poser = (op: OpAppliquee, detail: Pick<FaitDEffet, 'lieu'> = {}): EntreeDuJournal[] =>
     [entreeDeFait(coque, { genre: 'effet', cible: coque.id, camp: campOf(coque), op, valeur: 1, ...detail }, source)];
   switch (o.op) {
     case 'shipMorale':
@@ -168,7 +168,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
         label: nomDeSource(ctx), ...(o.m !== undefined ? { m: o.m } : {}), ...(o.manDR !== undefined ? { manDR: o.manDR } : {}), ...(o.evite ? { evite: [...o.evite] } : {}), jusqua,
       };
       set({ vessel: { ...vessel, modificateurs: [...modificateursActifs(vessel.modificateurs, now), mod] } });
-      return jours === undefined ? poser(o) : poser({ ...o, jusqua: { jours } }, { duree: { minutes: jours * MINUTES_PER_DAY } });
+      return poser(jours === undefined ? o : { ...o, jusqua: { jours } });
     }
     case 'meteoImposee': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
@@ -182,7 +182,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
         ...(o.aggravation ? { aggravation: structuredClone(o.aggravation) } : {}), // #2097
       };
       set({ vessel: { ...vessel, meteosImposees: [...meteosActives(vessel.meteosImposees, now), meteo] } });
-      return poser({ ...o, jours }, { duree: { minutes: jours * MINUTES_PER_DAY } });
+      return poser({ ...o, jours });
     }
     case 'cargaison': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
@@ -384,7 +384,7 @@ export function ajouterDeLEau(get: Get, set: Set, n: number, source: SourceDuFai
   const litres = n * LITRES_PAR_TONNEAU;
   set({ vessel: { ...vessel, waterLitres: vessel.waterLitres + litres } });
   const coque = garanti(navireVise(get()), vessel.uid, 'coque du navire de campagne').coque;
-  return litres ? [entreeDeFait(coque, faitDeChargement(coque, 'eau', litres, vessel.waterLitres + litres), source)] : [];
+  return litres ? [entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', litres, vessel.waterLitres + litres), source)] : [];
 }
 
 /**
