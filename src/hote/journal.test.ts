@@ -57,7 +57,7 @@ import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { libelleDeLEntite, LIBELLE_DE_RESERVE, redigerLEntree, texteDeDuree, tonDeLEntree } from './journal';
+import { libelleDeLEntite, RESERVES, redigerLEntree, texteDeDuree, tonDeLEntree } from './journal';
 import { soberUpHangover } from '../engine/drunkenness';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
@@ -136,7 +136,7 @@ describe('le journal rédige une réserve par le champ que le modèle de l’éd
       expect([perte.champ, depense.champ]).toEqual([reserves.perteDeResilience, reserves.determination]);
       expect([perte.valeur, depense.valeur]).toEqual([-1, -1]);
       const phrases = [perte, depense].map((f) => redigerLEntree(entreeDeFait(h, f)));
-      expect(phrases).toEqual([perte, depense].map((f) => `Cobaye : −1 Point de ${t(LIBELLE_DE_RESERVE[f.champ])} (total ${f.total}).`));
+      expect(phrases).toEqual([perte, depense].map((f) => `Cobaye : −1 Point de ${t(RESERVES[f.champ].libelle)} (total ${f.total}).`));
       if (progression === '5e') expect(phrases.join(' '), 'la 5e ne connaît ni Résilience ni Détermination').not.toMatch(/Résilience|Détermination/);
     });
   }

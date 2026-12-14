@@ -18,7 +18,7 @@
   .commerce .place-cadre { min-width:0; }
   .commerce .place-cadre > .cadre.pan > .fond { max-height:58vh; }
   .commerce .retour { position:static; flex-direction:row; align-items:center; margin-inline:16px; }
-  .commerce [data-zone="fenetre.gestes"] { order:-1; }
+  .commerce .scene-fixe > [data-zone="fenetre.gestes"] { order:-1; }
   .commerce .place-cadre .ruban { max-width:90%; }
 }
 .commerce .decision-commerciale .fond { text-align:center; justify-content:safe center; }

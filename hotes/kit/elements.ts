@@ -38,13 +38,22 @@ export const symbolesDesMotifs = (ref: ReadonlyMap<string, string>, motifs: Moti
 export const groupeDuDecor = (decor: Plan['decor'], ref: ReadonlyMap<string, string>, motifs: MotifsDuProjet, L: number, H: number, cote: number): string =>
   `<g class="decor">${decor.fragments.join('')}${decor.poses.map((p) => poseDuSymbole(ref.get(p.symbole)!, motifs, p.x * L, p.y * H, cote * p.echelle, p.miroir)).join('')}</g>`;
 
+/** Les éléments que prend une place de zones `zones` : ceux de sa `zone`, de ses `ids` s'il en nomme, un id fini par `/`
+ *  nommant chaque id qui commence par lui, le seul de rang `rang` parmi eux s'il en a un (`elements_de`,
+ *  `hotes/godot/projet/scripts/zone.gd`). */
+export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly string[]; rang?: number }, zones: Partial<Record<Z, readonly Element[]>>): readonly Element[] => {
+  const retenus = (zones[p.zone] ?? []).filter((e) => !p.ids || p.ids.some((i) => e.id === i || (i.endsWith('/') && e.id.startsWith(i))));
+  return p.rang === undefined ? retenus : retenus.slice(p.rang, p.rang + 1);
+};
+
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
- *  ses couches, le portrait d'un combattant, les symboles des plans (`MotifsDuProjet`) et le cadre de leur décor. */
+ *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette), les symboles des plans (`MotifsDuProjet`)
+ *  et le cadre de leur décor. */
 export interface DessinsDeLHote {
   icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
-  portrait: (combattant: string) => string;
+  portrait: (combattant: string, taille?: 'menu' | 'petit') => string;
   figurine?: (combattant: string) => string;
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;
@@ -68,7 +77,7 @@ export const gesteDuBouton = (b: Bouton) => `${nomme('bouton', b.id)} ${joue(b.j
 export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
 
 /** Le bouton joue une commande de l'hôte ou signale un geste local à la page. */
-export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'petite' | 'moyenne' | 'appel' = 'moyenne'): string {
+export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'petite' | 'moyenne' | 'appel' | 'geste' = 'moyenne'): string {
   const jeu = 'jeu' in b ? b : null;
   const attrs = jeu ? `${gesteDuBouton(jeu)} aria-pressed="${jeu.presse}"` : `data-geste="${esc(b.id)}"`;
   return plaque(esc(b.libelle), attrs, {
@@ -128,6 +137,12 @@ const formulaire = (f: Formulaire) => {
 const curseur = (c: Curseur) =>
   `<div ${nomme('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments }))}">${champ(esc(c.libelle), `min="${c.min}" max="${c.max}" step="${c.pas}"${c.refus ? ' disabled' : ''}`, { valeur: String(c.valeur), nature: 'nombre' })}</div>`;
 
+/** Les deux d10 du d100 `resultat`, la dizaine puis l'unité. */
+export const facesDuD100 = (resultat: string | null): string[] => {
+  const n = Number(resultat) % 100;
+  return resultat === null ? ['', ''] : [String(n - (n % 10)), String(n % 10)];
+};
+
 /** À gauche le premier testeur, à droite son opposant. Le dé masqué, les tables et les dés autres que
  *  le d100 gardent la lecture que sert la projection. */
 export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
@@ -136,7 +151,7 @@ export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   const resultat = de === null && (j.cible !== null || j.id === 'defense')
     ? d10('') + d10('') + sceau('', 'moyen', { etat: 'vide' })
     : deNumerique && (j.cible !== null || marchand)
-    ? de.padStart(2, '0').slice(-2).split('').map(d10).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
+    ? facesDuD100(de).map(d10).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
     : deNumerique ? d10(de) : marchand ? '' : esc(de ?? '');
   const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
@@ -417,6 +432,15 @@ export function jeuDuCurseur(champ: EventTarget | null): Jeu | null {
 /** Branche sur `racine` les clics et les réglages de ses éléments, chaque jeu remis à `jouer`. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
   racine.addEventListener('click', (ev) => {
+    const jeu = jeuDuClic(ev.target);
+    if (jeu) {
+      ev.preventDefault();
+      jouer(jeu);
+    }
+  });
+  // Une pièce dessinée de rôle bouton (une partie de la silhouette) se joue au clavier comme un bouton.
+  racine.addEventListener('keydown', (ev) => {
+    if ((ev.key !== 'Enter' && ev.key !== ' ') || !(ev.target instanceof Element) || ev.target.getAttribute('role') !== 'button') return;
     const jeu = jeuDuClic(ev.target);
     if (jeu) {
       ev.preventDefault();

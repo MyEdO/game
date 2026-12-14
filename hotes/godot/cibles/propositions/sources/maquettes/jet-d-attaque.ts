@@ -4,10 +4,13 @@
  * l'enchaînement de la Frappe mortelle (LDB 14 l.5-9), sur la cour (`../../combat.md`).
  */
 import { apresLeDe, COMBATTANTS, DIT, RESERVES, reserves, TOUR, TOUR_D_ILYANWE, TOUR_DE_BERTA } from './dome.ts';
+import { bouton, jet, ligne, puce, zonesDeLaFenetre } from './elements.ts';
 import type { Ecran, Etat, Testeur } from './maquette.ts';
 
 /** La Parade de l'Orc, tombée. */
 const PARADE: Testeur = { role: 'testeur', qui: 'orc', test: 'Parade', seuil: 35, jet: { des: [70, 0], dr: -4, reussite: false } };
+/** Berta, qui jette. */
+const BERTA = { qui: COMBATTANTS.berta.nom, combattant: 'berta' };
 const AVANTAGE = [{ nom: 'Avantage', valeur: 10 }];
 const APRES_RELANCE = { ...RESERVES.ilyanwe, chance: RESERVES.ilyanwe.chance - 1 };
 
@@ -40,24 +43,28 @@ export default {
     relance('relance-a-la-chance', false),
     relance('relance-chance-survolee', true),
     {
-      nom: 'seconde-frappe', gabarit: 'fenetre-du-bas', cour: { etat: 'seconde-frappe' }, combattants: { ...COMBATTANTS, orc: { ...COMBATTANTS.orc, blessures: 11 } },
+      nom: 'seconde-frappe', gabarit: 'fenetreDeCombat', cour: { etat: 'seconde-frappe' }, combattants: { ...COMBATTANTS, orc: { ...COMBATTANTS.orc, blessures: 11 } },
       combat: TOUR_DE_BERTA([DIT.orc, 'Berta attaque Orc.', 'Berta touche Orc (Corps) : 10 dégâts − 7 (BE+PA) = 3 Blessures']),
-      fenetre: {
-        titre: 'Second coup',
-        heros: { role: 'testeur', qui: 'berta', test: 'Bouclier (2nde −20)', seuil: 21, des: [0, 2], modificateurs: [{ nom: 'Jet inversé', de: 20, vers: 2 }] },
-        centre: { role: 'consigne', consigne: 'Cliquez un adversaire à portée de votre seconde arme.' },
-        gestes: [{ libelle: 'Renoncer au second coup' }], reserves: [],
-      },
+      zones: zonesDeLaFenetre({
+        'fenetre.titre': [ligne('titre', 'Second coup')],
+        'fenetre.corps': [
+          jet('jet', { ...BERTA, libelle: 'Bouclier (2nde −20)', cible: '≤ 21', resultat: '02', modificateurs: [puce('jet/inversion', 'Jet inversé', '20 → 02')] }),
+          ligne('consigne', 'Cliquez un adversaire à portée de votre seconde arme.'),
+        ],
+        'fenetre.gestes': [bouton('renoncer', 'Renoncer au second coup', { type: 'fenetreFermer', args: [] })],
+      }),
     },
     {
-      nom: 'frappe-mortelle', gabarit: 'fenetre-du-bas', cour: { etat: 'frappe-mortelle' }, combattants: COMBATTANTS,
+      nom: 'frappe-mortelle', gabarit: 'fenetreDeCombat', cour: { etat: 'frappe-mortelle' }, combattants: COMBATTANTS,
       combat: TOUR(2, 3, ['berta', 'orc'], [DIT.orc, 'Berta attaque Tireur gobelin.', 'Berta tue Tireur gobelin d’un seul coup.']),
-      fenetre: {
-        titre: 'Enchaînement',
-        heros: { role: 'testeur', qui: 'berta', test: 'Épée', seuil: 41, modificateurs: [{ nom: 'Enchaînement', rang: 1, sur: 4 }] },
-        centre: { role: 'consigne', consigne: 'Cliquez un adversaire adjacent que vous n’avez pas encore frappé.' },
-        gestes: [{ libelle: 'Arrêter' }], reserves: [],
-      },
+      zones: zonesDeLaFenetre({
+        'fenetre.titre': [ligne('titre', 'Enchaînement')],
+        'fenetre.corps': [
+          jet('jet', { ...BERTA, libelle: 'Épée', cible: '≤ 41', modificateurs: [puce('jet/enchainement', 'Enchaînement', '1 sur 4')] }),
+          ligne('consigne', 'Cliquez un adversaire adjacent que vous n’avez pas encore frappé.'),
+        ],
+        'fenetre.gestes': [bouton('arreter', 'Arrêter', { type: 'fenetreFermer', args: [] })],
+      }),
     },
   ],
 } satisfies Ecran;
