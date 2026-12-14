@@ -129,8 +129,9 @@ export interface RollActorView {
   forcerLaReussite?: DepenseDeReserve;
   /** Un Test relancé ne se relance plus : la règle de cadre `relance`, offerte à l'édition de la partie. LDB 12 l.40 */
   relanceUnique: boolean;
-  /** Relance GRATUITE armée (Bénédiction de Chance, `LDB 41`). */
-  freeReroll: boolean;
+  /** Relance GRATUITE armée, après un échec seulement si sa source la restreint (`freeRerollAvailable`). LDB 41 l.64 ;
+   *  CRB 048 l.76, l.96 ; CRB 066 l.101 */
+  freeReroll?: Pick<DepenseDeReserve, 'surEchecSeulement'>;
   /** Aucun point de Chance à ce Test (`chanceInterdite`, CRB 047 l.77). */
   chanceInterdite: boolean;
 }
@@ -152,9 +153,11 @@ export interface RollInfluenceView {
 /** La Compétence (id) d'un Test, ou `undefined`. */
 const competenceDuTest = (teste: CeQueTeste | undefined): string | undefined => (teste && 'skill' in teste ? teste.skill?.id : undefined);
 
-/** Relance GRATUITE armée sur l'acteur pour le Test `teste`. LDB 41 ; CRB 048 l.76, l.96 */
-export function freeRerollAvailable(actor: Combatant | null | undefined, teste: CeQueTeste | undefined): boolean {
-  return freeRerollOf(actor, competenceDuTest(teste));
+/** Relance GRATUITE armée sur l'acteur pour le Test `teste` : celle d'un Test réussi comme raté, sinon celle d'un
+ *  échec seulement. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 */
+export function freeRerollAvailable(actor: Combatant | null | undefined, teste: CeQueTeste | undefined): RollActorView['freeReroll'] {
+  if (freeRerollOf(actor, competenceDuTest(teste), false)) return {};
+  return freeRerollOf(actor, competenceDuTest(teste), true) ? { surEchecSeulement: true } : undefined;
 }
 
 /** Construit la vue de ressources — CONSTRUCTEUR UNIQUE : l'acteur fait foi, les primitives ne
@@ -186,7 +189,7 @@ export function actorInfluenceView(
 export function fermetureDeLaRelance(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
   if (!v.rolled) return 'jetNonLance';
   if (a.relanceUnique && v.rerolled) return 'dejaRelance';
-  if (a.freeReroll && v.failed) return null;
+  if (a.freeReroll && (v.failed || !a.freeReroll.surEchecSeulement)) return null;
   if (!a.relancer) return a.freeReroll ? 'jetReussi' : 'nonOffert';
   if (a.relancer.surEchecSeulement && !v.failed) return 'jetReussi';
   if (v.forcee) return 'jetImpose';
@@ -589,11 +592,11 @@ export function opReroll<P extends PendingBase>(
 ): void {
   const { catalogue: cat } = get();
   if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, teste, cat), { rolled, failed, rerolled: slot.rerolled, forcee: slot.forcee })) return;
-  const free = failed && freeRerollAvailable(actor, teste);
+  const free = freeRerollOf(actor, competenceDuTest(teste), failed);
   const patch = reresolve();
   if (!patch) return;
   if (free) {
-    const label = consommerLaRelance(actor, competenceDuTest(teste));
+    const label = consommerLaRelance(actor, competenceDuTest(teste), failed);
     get().ecrireAuJournal(ligneDeTexte(t('roll.freeReroll', { name: nomDe(actor), src: label ?? t('roll.blessingFallback') })));
     commit(patch, { rerolled: true, touch: true });
     return;
