@@ -225,33 +225,7 @@
 .acquis .gestes .bulle-refus{left:auto;right:0;transform:none}
 .acquis .gestes .bulle-refus::before{left:auto;right:60px}
 
-/* ───────── la fiche : les possessions ───────── */
-.sections>.fond{display:flex;flex-direction:column}
-.sections .rub+.sets{margin-top:10px}
-.sets{display:flex;gap:10px}
-.set{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;height:46px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
-.set.en-main{border:2px solid var(--laiton);background:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou)}
-.set.neuf{flex:none;width:46px;display:grid;grid-template-columns:none;place-items:center;border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;color:var(--encre-2)}
-.main{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:6px;padding:0 9px;min-width:0;color:var(--encre)}
-.main+.main{border-left:1px solid var(--filet-encre)}
-.main i{grid-column:1 / -1;font-family:"Fell SC";font-style:normal;font-size:10px;line-height:13px;letter-spacing:.9px;color:var(--rouille);white-space:nowrap}
-.main b{font-family:"Fell";font-weight:400;font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden}
-.main.vide b{grid-column:1 / -1;font-style:italic;color:rgba(42,29,18,.5)}
-.main.refusee i{color:rgba(90,58,28,.55)}
-.set .oter{position:absolute;right:-8px;top:-9px}
-.set .oter .bulle-refus{left:auto;right:-50px;bottom:calc(100% + 5px);transform:none}
-.set .oter .bulle-refus::before{left:auto;right:55px}
-.inventaire{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:16px;margin-top:8px}
-.inventaire .liste>.rub{margin-top:6px}
-.inventaire .liste>.rub:first-child{margin-top:0}
-.ouvert{display:flex;flex-direction:column;gap:4px;padding:9px 12px 10px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.34);box-shadow:0 2px 6px var(--brou);min-width:0}
-.ouvert .deux{column-gap:8px}
-.ouvert .ligne-de-liste>.plaque{flex:none;width:76px}
-.ouvert .nature{font-style:italic;margin:0}
-.gestes-o{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.gestes-o .plaque:has(.prix),.gestes-o .plaque:is(:first-child,:has(.prix)+*):is(:last-child,:has(+.plaque .prix)){grid-column:1 / -1}
-.gestes-o .bulle-refus{left:auto;right:0;transform:none}
-.gestes-o .bulle-refus::before{left:auto;right:60px}
+/* le coût au bout d'une ligne */
 .cout{margin-left:auto;font-family:"Chiffres";font-size:11.5px;font-weight:600;color:var(--encre-2)}
 .ligne-de-liste.choisie .cout{color:var(--encre)}
 

@@ -104,8 +104,8 @@ export interface Jet {
   reserves?: Puce[];
 }
 
-/** Une entité de jeu et ce qui la décrit. */
-export interface Entite { type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[] }
+/** Une entité de jeu et ce qui la décrit ; `page` : ce qu'elle désigne, ouvert (`Bouton.page`). */
+export interface Entite { type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[]; page?: Entite }
 
 /** Un verbe de la partie et ses arguments. */
 export interface Appel { type: string; args: unknown[] }
@@ -179,6 +179,9 @@ export interface Bouton {
   touche: Touche | null;
   /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
   icone?: string;
+  /** ce qu'il désigne, ouvert : son nom nu, ses parts et ses faits en éléments placés par leur id ; le libellé dit le
+   *  même en mots, composé dans le même appel. Absent : rien à ouvrir. */
+  page?: Entite;
 }
 
 /**

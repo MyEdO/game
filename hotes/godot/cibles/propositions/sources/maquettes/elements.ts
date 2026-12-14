@@ -1,7 +1,8 @@
 /**
  * LES ÉLÉMENTS DE L'HÔTE (#4411) : les fabriques des maquettes de gabarit, aux formes de celles de l'hôte (`bouton`,
  * `choix`, `ligne`, `puce`, `src/hote/elements.ts` ; `jet`, `src/hote/ecran.ts`), qu'une maquette n'importe qu'en type
- * (`.claude/rules/maquettes.md`) ; les zones de la fenêtre de combat du kit, vides hors de celles qu'un état pose.
+ * (`.claude/rules/maquettes.md`) ; les zones de la fenêtre de combat du kit, vides hors de celles qu'un état pose, et
+ * celles de sa fiche.
  */
 import type { Bouton, Choix, Element, Entite, Jet, Jeu, Ligne, Portrait, Puce, Ton } from '../../../../../../src/hote/elements.ts';
 import type { monterLeGabarit } from '../../../../../kit/gabarits.ts';
@@ -35,6 +36,9 @@ export const entite = (id: string, nom: string, elements: Element[], ton: Ton = 
 
 /** Les zones que la fenêtre de combat du kit lit (`GABARITS.fenetreDeCombat`). */
 export type ZonesDeLaFenetre = Parameters<typeof monterLeGabarit<'fenetreDeCombat'>>[1];
+
+/** Les zones que la fiche du kit lit (`GABARITS.fiche`). */
+export type ZonesDeLaFiche = Parameters<typeof monterLeGabarit<'fiche'>>[1];
 
 /** Les zones de la fenêtre de combat : celles de `zones`, les autres vides. */
 export const zonesDeLaFenetre = (zones: Partial<ZonesDeLaFenetre>): ZonesDeLaFenetre => ({

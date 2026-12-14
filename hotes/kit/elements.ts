@@ -5,11 +5,11 @@
  * l'instant où il se joue (`jeuDuClic`). Un plan cite les dessins de ses symboles, que le projet donne
  * (`MotifsDuProjet`), posés une fois. MyEdO/game#5628, MyEdO/game#5652
  */
-import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Saisie, Ton } from '../../src/hote/elements';
+import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
 import { carte, rang } from './figures';
 import { esc, jauge, picto, plaque, type DessinDIcone } from './kit';
 import { separateur } from './listes';
-import { d10, sceau } from './marques';
+import { d10, sceau, type Reserve } from './marques';
 import { defile } from './pages';
 import { champ, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
@@ -72,6 +72,12 @@ const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id et son jeu (`jeuDuClic`). */
 export const gesteDuBouton = (b: Bouton) => `${nomme('bouton', b.id)} ${joue(b.jeu)}`;
+/** Les attributs de la puce `p` sur la pièce du kit qui la porte : son id, son ton et son jeu quand elle en a un. */
+export const gesteDeLaPuce = (p: Puce) => `${nomme('puce', p.id, p.ton)}${p.jeu ? ` ${joue(p.jeu)}` : ''}`;
+
+/** Les jetons de réserve des puces `jetons` (`reserves` du kit) : chacun sa valeur, son pictogramme, son nom. */
+export const jetonsDesReserves = (jetons: readonly Puce[], d: DessinsDeLHote): Reserve[] =>
+  jetons.map((p) => ({ valeur: Number(p.valeur), icone: p.icone ? picto(d.icone(p.icone), 20, '', 1.8) : '', nom: esc(p.libelle) }));
 
 /** Le geste local à une page, sans commande du noyau à sérialiser. */
 export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
@@ -252,7 +258,7 @@ function element(e: Element, d: DessinsDeLHote): string {
       if (e.prix) return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: `${esc(e.libellePrix ?? '')} <del>${esc(e.prix.de)}</del> → <strong>${esc(e.prix.vers)}</strong>` })}</div>`;
       return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
     case 'puce': return e.jeu
-      ? plaque(esc(e.libelle), `${nomme('puce', e.id, e.ton)} ${joue(e.jeu)}`, { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
+      ? plaque(esc(e.libelle), gesteDeLaPuce(e), { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
       : `<span ${nomme('puce', e.id, e.ton, e.detail)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
     case 'jauge': return `<div ${nomme('jauge', e.id, e.ton)}>${ligne({ libelle: esc(e.libelle), valeur: esc(e.texte), variante: 'mesure', format: 'nombre', dessous: jauge(e.courant / Math.max(1, e.max)) })}</div>`;
     case 'jet': return campDuJet(e, d);

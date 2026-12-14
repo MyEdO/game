@@ -163,10 +163,12 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     const p = page(stockage);
     expect(!!p.$('.vue [data-a="onglet"]'), 'la bande rouverte, hors de la fondation').toBe(true);
     p.cliquer(p.$(`.vue [data-id="fiche/${chef!.id}"]`));
+    expect(p.$('.vue [data-piece="identite"]')?.textContent).toContain(chef!.label);
+    p.cliquer(p.$('.vue [data-piece="fermer"]'));
     p.onglet('bande');
     expect([...p.racine.querySelectorAll<HTMLElement>('.membre')].map((m) => m.dataset.id)).toEqual([chef!.id, ...membres.map((h) => h.id)]);
     p.cliquer(p.$(`.membre[data-id="${membres[0]!.id}"]`));
-    expect(p.$('[data-zone="fiche.porteur"]')?.textContent).toContain(membres[0]!.label);
+    expect(p.$('.vue [data-piece="identite"]')?.textContent).toContain(membres[0]!.label);
   }, 60_000);
 
   it('recruter depuis la bande rend la création visible sans devoir changer d’onglet', () => {
@@ -278,7 +280,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(p.$(`.vue [data-id="depot/${second}"]`)).not.toBeNull();
     p.cliquer(p.$(`.vue [data-id="fiche/${second}"]`));
     expect(p.$('.vue .ecran-plein.lieu')).toBeNull();
-    p.cliquer(p.$('.vue [data-zone="fiche.gestes"] [data-id="fermer"]'));
+    p.cliquer(p.$('.vue [data-piece="fermer"]'));
     expect(p.$(`.vue [data-id="depot/${second}"]`)).not.toBeNull();
     p.cliquer(p.$(`.vue .habitant[data-membre-du-lieu="repit/${chef}"]`));
     p.cliquer(p.$('.vue [data-service="activites"]'));

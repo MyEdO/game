@@ -93,6 +93,8 @@ const prefixees = (prefixe: string, table: Record<string, number[]>): Record<str
  *  vise ; les trois colonnes sur toute la hauteur (`pleine-*`) ; la réserve et six places de plaque dans la rangée des
  *  gestes, la principale dans la première ; les testeurs à désigner au bout de la rangée, à la place des deux dernières
  *  plaques ; le camp d'un testeur dans la place `gauche` ou `droite` (`PLACES_DU_CAMP`).
+ *  L'identité d'un héros (`ficheDuHeros`, `fiche.ts`) : sa tête, ses mesures, ses réserves sous le filet ; les cinq
+ *  onglets de ses sections, une section absente laissant le sien vide.
  *  L'issue (`issueAuxPlaces`) : sous la bannière, ce que l'issue laisse, sur sa largeur ; la sortie.
  *  Le carton d'un arrêt : la vignette, le titre, le texte jusqu'au geste (de toute la largeur du titre sans sceau à
  *  droite : `texte-plein`), les cartes du choix (ou les paies et les parts qui les règlent) posées sur le bas du texte
@@ -114,6 +116,8 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   ...Object.fromEntries(Array.from({ length: 6 }, (_, k) => [`fenetre/plaque-${k + 1}`, [246 + 114 * k, 141, 105, 40] as Rect])),
   'issue/suite': [0, 168, 560, 26], 'issue/geste': [153, 214, 254, 52],
   'carton/vignette': [20, 24, 140, 140], 'carton/tete': [184, 22, 734, 34], 'carton/texte': [184, 60, 654, 154], 'carton/texte-plein': [184, 60, 734, 154],
+  'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
+  ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32] as Rect])),
   'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   'carton/gestes': [20, 218, 902, 40],
 };
@@ -125,9 +129,9 @@ const ETIREMENT_EN_LARGEUR = 240;
 export const place = (rect: readonly number[]) => `data-rect="${rect.join(' ')}" style="left:${rect[0]}px;top:${rect[1]}px${rect[2] ? `;width:${rect[2]}px;height:${rect[3]}px` : ''}"`;
 
 /** Un cadre du kit posé à son rectangle de la scène fixe ; `etire` : il prend la place que l'écran laisse au-delà de la
- *  vue de référence (`ajusterLaScene`). */
-export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: boolean } = {}) =>
-  `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '' })}</div>`;
+ *  vue de référence (`ajusterLaScene`) ; `attrs` : ceux du cadre, qui le nomment. */
+export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: boolean; attrs?: string } = {}) =>
+  `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '', attrs: o.attrs ?? '' })}</div>`;
 
 /** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe. */
 export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: string | string[]; cle?: string }) =>
@@ -143,14 +147,16 @@ function rectDeLaPlace(nom: string): Rect {
   return rect;
 }
 
-/** Chaque contenu `contenus` du cadre `cadre` à sa place (`<cadre>/<nom>`, `PLACES`), posé en style relatif à son
- *  porteur, dont `origine` est le coin dans le fond du cadre ; `primitive` : celle qui pose. */
-export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, [ox, oy]: readonly number[] = [0, 0]): string =>
-  Object.entries(contenus).flatMap(([nom, html]) => {
-    if (!html) return [];
-    const [x, y, l, h] = rectDeLaPlace(`${cadre}/${nom}`);
-    return [`<div class="place" data-primitive="${primitive}" data-emplacement="place" data-place="${cadre}/${nom}" style="position:absolute;left:${x - ox}px;top:${y - oy}px;width:${l}px;height:${h}px">${html}</div>`];
-  }).join('');
+/** Les attributs de la place `nom` du cadre `cadre` (`<cadre>/<nom>`, `PLACES`), posée en style relatif à son porteur,
+ *  dont `origine` est le coin dans le fond du cadre ; `primitive` : celle qui pose. */
+export const aLaPlace = (cadre: string, nom: string, primitive: string, [ox, oy]: readonly number[] = [0, 0]): string => {
+  const [x, y, l, h] = rectDeLaPlace(`${cadre}/${nom}`);
+  return `data-primitive="${primitive}" data-emplacement="place" data-place="${cadre}/${nom}" style="position:absolute;left:${x - ox}px;top:${y - oy}px;width:${l}px;height:${h}px"`;
+};
+
+/** Chaque contenu `contenus` du cadre `cadre` à sa place (`aLaPlace`). */
+export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, origine: readonly number[] = [0, 0]): string =>
+  Object.entries(contenus).flatMap(([nom, html]) => (html ? [`<div class="place" ${aLaPlace(cadre, nom, primitive, origine)}>${html}</div>`] : [])).join('');
 
 /** La fenêtre du bas, posée au rôle `fenetre` à la place du socle : son `ruban`, ses `places` (`fenetre/<nom>`), puis la
  *  rangée des gestes, une place par plaque (`plaques`, la principale en premier) et la `reserve` qu'elles dépensent,

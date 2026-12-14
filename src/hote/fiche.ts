@@ -6,12 +6,15 @@
 import {
   autresCarrieres,
   buildAdvancementView,
+  catalogueDu,
   cibleDuCodex,
   conditionLabel,
   dossierDuBien,
+  favorRequiredActivities,
   ficheDuPorteur,
   formatMoney,
   gestesDeLObjet,
+  loadoutLabel,
   membreParId,
   modeleDe,
   niveauSuivant,
@@ -23,7 +26,10 @@ import {
   porteurEnVue,
   possessionsEnVue,
   refKey,
+  refusDeSupprimerSet,
+  setADeuxMains,
   weaponStatParts,
+  type CatalogueDeLaPartie,
   type ChampDeReserve,
   type Combatant,
   type EntreeDeLaFiche,
@@ -51,6 +57,7 @@ import {
   type Element,
   type Entite,
   type FicheOuverte,
+  type Icone,
   type Jeu as JeuDeLHote,
   type Puce,
 } from './elements';
@@ -61,7 +68,8 @@ import {
  */
 export interface ZonesDeLaFiche {
   /**
-   * la fiche ouverte (`ficheDuPorteur`, surface du noyau), en statbloc : le combattant en entité : son espèce et sa
+   * la fiche ouverte (`ficheDuPorteur`, surface du noyau), en statbloc : le combattant en entité, son id celui du
+   * combattant, dont l'hôte montre le portrait (`DessinsDeLHote.portrait`) : son espèce et sa
    * carrière, chacune en puce, ses Blessures en jauge, ses Points de Destin, de Chance, de Résilience et de
    * Détermination quand il en a, sa bourse s'il est un héros du groupe, chacun de ses États en puces, puis le bouton
    * « Compendium » (`renvoi`) de la créature du bestiaire qu'il désigne. Chaque terme de la fiche qui désigne une entrée
@@ -90,7 +98,11 @@ export interface ZonesDeLaFiche {
    * au libellé, ses mentions et leur nombre en valeur ; Progression, d'un membre du groupe : ses PX en puce, puis
    * chaque groupe d'offres de sa vue d'avancement sous son titre en ligne (`groupe/<groupe>`), Caractéristiques,
    * Compétences, Talents, Niveau suivant, chaque offre en entité : ses points, son coût, puis le bouton qui joue son
-   * achat, refusé avec sa raison.
+   * achat, refusé avec sa raison. Les Possessions ont leur `page` : les panoplies d'un héros du groupe
+   * (`panoplie/<id>`, la tenue au ton `reussite`), chaque main en puce, prise par l'arme de l'autre main au ton
+   * `ferme`, ses gestes `prendre` et `oter`, puis `creer` ; ce qu'il porte (`porte`) et ce qui est en vrac ou rangé
+   * (`vrac`), chaque possession en bouton, sa `page` son dessin, son nom nu, son contenant (`ou`) et son nombre ; ses
+   * Faveurs dues (`faveurs`), chacune en bouton qui l'ouvre, sa `page` son dessin, son niveau et son solde.
    */
   'fiche.sections': Entite[];
   /** le livre et la page du profil dont le combattant est l'instance, en puce qui ouvre le Compendium sur ce livre
@@ -103,7 +115,9 @@ export interface ZonesDeLaFiche {
    * raison que le verbe applique, en combat celle de l'inventaire : la porter, pressé quand elle l'est ; la tenir en
    * main principale ou secondaire, pressé pour la main qui la tient, qu'il vide ; l'utiliser ; la ranger dans chaque
    * contenant où elle tient, ou l'en sortir ; la donner à chaque porteur à ses côtés ; la poser au sol, à la case du
-   * groupe, avec le contenu de son contenant (`poserLObjet`) ; l'évaluer, la détecter.
+   * groupe, avec le contenu de son contenant (`poserLObjet`) ; l'évaluer, la détecter. Sa `page` : son dessin, son
+   * nom nu, son contenant (`sous`). Ou la Faveur choisie (`faveur/<id>`) : le geste qui la rompt, sa `page` son
+   * dessin, à qui elle est due (`sous`), sa nature et son solde.
    */
   'fiche.objet': Entite[];
 }
@@ -235,13 +249,7 @@ function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte):
     sorts: entrees('sort', f.sorts),
     prieres: entrees('priere', f.prieres),
     possessions: [
-      ...[...f.possessions]
-        .sort((a, b) => Number(b.equipee) - Number(a.equipee))
-        .map((p) => {
-          const choisie = ouverte.objet === p.uid;
-          const libelle = p.nombre > 1 ? t('ecran.fiche.possession', { libelle: p.libelle, nombre: p.nombre }) : p.libelle;
-          return boutonDeFiche(`possession/${p.uid}`, libelle, { porteur: f.id, ...(choisie ? {} : { objet: p.uid }) }, choisie);
-        }),
+      ...boutonsDesPossessions(f, ouverte),
       ...possessionsEnVue(etat, f.id).map((b): Entite => ({
         type: 'entite', id: `bien/${b.uid}`, ton: 'neutre', nom: b.nom,
         elements: [
@@ -259,6 +267,91 @@ function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte):
     ],
     progression: progressionDeLaFiche(etat, f.id),
   };
+}
+
+/** Chaque possession de `f` en bouton qui la nomme, les équipées d'abord : il la choisit (`ouverte.objet`), la choisie,
+ *  pressée, se laisse ; sa `page`, son nom nu, le contenant où elle est rangée et son nombre. */
+const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte): Bouton[] => [...f.possessions]
+  .sort((a, b) => Number(b.equipee) - Number(a.equipee))
+  .map((p) => {
+    const choisie = ouverte.objet === p.uid;
+    const libelle = p.nombre > 1 ? t('ecran.fiche.possession', { libelle: p.libelle, nombre: p.nombre }) : p.libelle;
+    return {
+      ...boutonDeFiche(`possession/${p.uid}`, libelle, { porteur: f.id, ...(choisie ? {} : { objet: p.uid }) }, choisie),
+      page: groupe(p.uid, p.libelle, [
+        ICONE_D_OBJET,
+        ...(p.contenant === null ? [] : [puce('ou', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null)]),
+        ...(p.nombre > 1 ? [puce('nombre', t('ecran.fiche.nombre', { nombre: p.nombre }), null)] : []),
+      ]),
+    };
+  });
+
+/** Le dessin d'une possession, sur sa page, et celui d'une Faveur. */
+const ICONE_D_OBJET: Icone = { type: 'icone', id: 'icone', icone: 'objet/divers' };
+const ICONE_DE_FAVEUR: Icone = { type: 'icone', id: 'icone', icone: 'fichier/document' };
+
+/** Une entité `id` de nom `nom`, au ton neutre, faite de `elements`. */
+const groupe = (id: string, nom: string, elements: Element[], ton: Entite['ton'] = 'neutre'): Entite => ({ type: 'entite', id, ton, nom, elements });
+
+/** La page des possessions de `f` : les panoplies d'un héros du groupe (`panoplie/<id>`, celle qu'il tient au ton
+ *  `reussite`), chaque main en puce, au ton `ferme` quand l'arme de l'autre main la prend, les gestes qui la prennent et
+ *  qui l'ôtent, puis celui qui en crée une ; ce qu'il porte (`porte`) et ce qui est en vrac ou rangé (`vrac`), les
+ *  boutons `possessions` ; ses Faveurs dues (`faveurs`), chacune en bouton qui l'ouvre (`objetDeLaFiche`), sa page, son
+ *  niveau et les Activités consécutives qui l'acquittent. LDB 14 l.138 ; LDB 23 l.141-151 */
+function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, possessions: Bouton[], ouverte: FicheOuverte): Entite {
+  const heros = placeDuHeros(etat, f.id) ? membreParId(etat, f.id) : undefined;
+  const cat = catalogueDu(etat);
+  const nomDeLObjet = (uid: string | undefined) => f.possessions.find((p) => p.uid === uid)?.libelle ?? null;
+  const panoplies = heros ? [groupe('panoplies', t('ecran.fiche.panoplies'), [
+    ...(heros.loadouts ?? []).map((lo) => {
+      const tenue = heros.activeLoadoutId === lo.id;
+      return groupe(`panoplie/${lo.id}`, loadoutLabel(lo, heros, cat), [
+        puce('main', t('ecran.objet.main'), nomDeLObjet(lo.main)),
+        puce('secondaire', t('ecran.objet.secondaire'), nomDeLObjet(lo.secondaire), null, setADeuxMains(heros, lo, cat) ? 'ferme' : 'neutre'),
+        boutonDeGeste('prendre', t('ecran.fiche.prendre'), { verbe: 'prendreLaPanoplie', args: [f.id, lo.id] }, null, tenue),
+        boutonDeGeste('oter', t('ecran.fiche.oter'), { verbe: 'supprimerLaPanoplie', args: [f.id, lo.id] }, refusDeSupprimerSet(etat, heros, lo.id)),
+      ], tenue ? 'reussite' : 'neutre');
+    }),
+    boutonDeGeste('creer', t('ecran.fiche.creerLaPanoplie'), { verbe: 'creerLaPanoplie', args: [f.id] }, null),
+  ])] : [];
+  const parSorte = (equipee: boolean) => possessions.filter((b) => f.possessions.find((p) => `possession/${p.uid}` === b.id)?.equipee === equipee);
+  const faveurs = etat.favors.filter((x) => x.heroId === f.id && x.sens === 'due').map((x) => {
+    const id = `faveur/${x.id}`;
+    const choisie = ouverte.objet === id;
+    const requises = favorRequiredActivities(x.level);
+    return {
+      ...boutonDeFiche(id, x.owedTo, { porteur: f.id, ...(choisie ? {} : { objet: id }) }, choisie),
+      page: groupe(x.id, x.owedTo, [
+        ICONE_DE_FAVEUR,
+        puce('niveau', t(`ecran.faveur.${x.level}`), null),
+        ...(requises === null ? [] : [jauge('solde', t('ecran.faveur.solde'), [x.progress, requises])]),
+      ]),
+    };
+  });
+  return groupe('possessions', t('ecran.statbloc.possessions'), [
+    ...panoplies,
+    groupe('porte', t('ecran.fiche.porte'), parSorte(true)),
+    groupe('vrac', t('ecran.fiche.vrac'), parSorte(false)),
+    ...(faveurs.length ? [groupe('faveurs', t('ecran.fiche.faveurs'), faveurs)] : []),
+  ]);
+}
+
+/** La Faveur due `objet` (`faveur/<id>`) de `f`, ouverte : sa page, son niveau, à qui elle est due, sa nature et les
+ *  Activités consécutives qui l'acquittent ; le geste qui la rompt. LDB 23 l.141-151 */
+function faveurDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[] {
+  const x = etat.favors.find((v) => `faveur/${v.id}` === objet && v.heroId === f.id && v.sens === 'due');
+  if (!x) return [];
+  const nom = t('ecran.faveur.nom', { niveau: t(`ecran.faveur.${x.level}`) });
+  const requises = favorRequiredActivities(x.level);
+  return [{
+    ...groupe(objet, nom, [boutonDeGeste('rompre', t('ecran.faveur.rompre'), { verbe: 'rompreLaFaveur', args: [f.id, x.id] }, null)]),
+    page: groupe(x.id, nom, [
+      ICONE_DE_FAVEUR,
+      ligne('sous', t('ecran.faveur.due', { creancier: x.owedTo })),
+      ligne('nature', x.desc),
+      ...(requises === null ? [] : [jauge('solde', t('ecran.faveur.solde'), [x.progress, requises])]),
+    ]),
+  }];
 }
 
 /** Une offre de la vue d'avancement en entité de nom `nom` : ses points en puce quand elle en a (`points`, `null` :
@@ -341,7 +434,6 @@ function dossierDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[]
   const [, uid, volet = 'etat'] = objet.split('/');
   const b = dossierDuBien(etat, f.id, uid);
   if (!b) return [];
-  const groupe = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, nom, ton: 'neutre', elements });
   const choisir = (cle: string, libelle: string) => boutonDeFiche('volet/' + cle, libelle,
     { porteur: f.id, objet: 'bien/' + uid + '/' + cle }, volet === cle);
   const v = b.vehicule;
@@ -435,6 +527,7 @@ function dossierDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[]
  *  contenant ou l'en sortir, la donner à un porteur à ses côtés, la poser au sol, l'évaluer, la détecter. */
 function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): Entite[] {
   if (ouverte.objet?.startsWith('bien/')) return dossierDeLaFiche(etat, f, ouverte.objet);
+  if (ouverte.objet?.startsWith('faveur/')) return faveurDeLaFiche(etat, f, ouverte.objet);
   const p = f.possessions.find((x) => x.uid === ouverte.objet);
   const g = p && gestesDeLObjet(etat, f.id, p.uid);
   if (!p || !g) return [];
@@ -457,7 +550,10 @@ function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): En
     simple('evaluer'),
     simple('detecter'),
   ];
-  return [{ type: 'entite', id: p.uid, ton: p.equipee ? 'reussite' : 'neutre', nom: p.libelle, elements: elements.filter((e): e is Element => e !== null) }];
+  return [{
+    ...groupe(p.uid, p.libelle, elements.filter((e): e is Element => e !== null), p.equipee ? 'reussite' : 'neutre'),
+    page: groupe(p.uid, p.libelle, [ICONE_D_OBJET, ...(p.contenant === null ? [] : [ligne('sous', t('ecran.objet.contenant', { contenant: p.contenant.nom }))])]),
+  }];
 }
 
 /** Les zones de la fiche `ouverte`, le statbloc de son porteur : sa tête, sa fermeture, son profil, chaque section
@@ -467,12 +563,15 @@ export function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): ZonesDe
   const f = ouverte && porteurEnVue(etat, ouverte.porteur) && ficheDuPorteur(etat, ouverte.porteur);
   if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [] };
   const sections = sectionsDeLaFiche(etat, f, ouverte);
+  const pages: { [K in keyof typeof SECTIONS_DU_STATBLOC]?: Entite } = {
+    possessions: pageDesPossessions(etat, f, sections.possessions.filter((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('possession/')), ouverte),
+  };
   return {
     'fiche.porteur': [porteurDeLaFiche(etat, f)],
     'fiche.gestes': [boutonDeFiche('fermer', t('ecran.fiche.fermer'), null, false)],
     'fiche.profil': profilDeLaFiche(f),
     'fiche.sections': (Object.keys(SECTIONS_DU_STATBLOC) as (keyof typeof SECTIONS_DU_STATBLOC)[]).flatMap((k): Entite[] =>
-      sections[k].length ? [{ type: 'entite', id: `section/${k}`, ton: 'neutre', nom: t(SECTIONS_DU_STATBLOC[k]), elements: sections[k] }] : []),
+      sections[k].length ? [{ ...groupe(`section/${k}`, t(SECTIONS_DU_STATBLOC[k]), sections[k]), ...(pages[k] ? { page: pages[k] } : {}) }] : []),
     'fiche.source': f.source === null ? [] : [terme(puce('source', t('ecran.statbloc.source', { source: f.source.libelle }), null), f.source)],
     'fiche.objet': objetDeLaFiche(etat, f, ouverte),
   };

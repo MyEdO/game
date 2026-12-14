@@ -4,6 +4,7 @@
 export * from '../../../../kit/bustes';
 export { CADRES, PLACES, fenetreDuBas, issueAuxPlaces, rondDeFin } from '../../../../kit/ecran';
 export { annoterLePlan, dessinerLesElements, ROSE } from '../../../../kit/elements';
+export { figure } from '../../../../kit/fiche';
 export * from '../../../../kit/figures';
 export { monterLeGabarit } from '../../../../kit/gabarits';
 export * from '../../../../kit/jet';

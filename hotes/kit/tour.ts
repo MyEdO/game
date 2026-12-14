@@ -2,10 +2,10 @@
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Jauge, Jet, Ligne } from '../../src/hote/elements';
 import { fenetreDuBas, rondDeFin } from './ecran';
-import { campDuJet, bouton, dessinerLesElements, elementsDeLaPlace, facesDuD100, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { campDuJet, bouton, dessinerLesElements, elementsDeLaPlace, facesDuD100, gesteDuBouton, jetonsDesReserves, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
 import { bascule, camp, campDuTesteur, LOCALISATIONS, options, reglage, silhouette, type CoteDuCamp, type Localisation } from './jet';
-import { cadre, caseObjet, esc, jauge, moinsPlus, picto, plaque, rond, type DessinDIcone } from './kit';
+import { cadre, caseObjet, esc, jauge, moinsPlus, plaque, rond, type DessinDIcone } from './kit';
 import { carte } from './figures';
 import { d10, rangDePas, reserves, sceau } from './marques';
 import { mesureDesBlessures } from './fiche';
@@ -426,7 +426,7 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
     const plaques = (z[gestes] ?? []).map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
     // Les réserves du seul testeur placé à gauche : chaque autre jet d'une bande porte les siennes, dépensées à son tour.
     const jetons = placees.find(([p]) => p === 'gauche')?.[1].flatMap((e) => (e.type === 'jet' ? e.reserves ?? [] : [])) ?? [];
-    const reserve = jetons.length ? reserves(jetons.map((p) => ({ valeur: Number(p.valeur), icone: p.icone ? picto(d.icone(p.icone), 20, '', 1.8) : '', nom: esc(p.libelle) }))) : '';
+    const reserve = jetons.length ? reserves(jetonsDesReserves(jetons, d)) : '';
     return `<div class="barre-du-tour fenetre-du-tour">${infos}${fenetreDuBas(titre, places, plaques, { reserve })}${zone(offres, finDuTour(fin, d))}</div>`;
   }
   const jets = contenu.filter((e) => e.type === 'jet');

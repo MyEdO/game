@@ -8,7 +8,7 @@
 import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur.ts';
 import type { ZonesDuRecit } from '../../../../../../src/hote/recit.ts';
 import type { PlanDEdition } from '../../../../../kit/gabarits.ts';
-import type { ZonesDeLaFenetre } from './elements.ts';
+import type { ZonesDeLaFenetre, ZonesDeLaFiche } from './elements.ts';
 
 /** Un écran : ses états, chacun à son nom. */
 export interface Ecran {
@@ -1540,75 +1540,14 @@ export interface Creation {
   groupe: HerosDuGroupe[];
 }
 
-/** Une main d'un set d'armes : l'arme (son pictogramme, son nom), ou vide. */
-export type Main = { id: string; nom: string } | null;
-
-/** Un set d'armes : ses deux mains ; `enMain`, celui que le héros tient ; `deuxMains`, l'arme prend la seconde main ;
- *  le refus de le supprimer, lu au survol. */
-export interface SetDArmes {
-  principale: Main;
-  secondaire: Main;
-  enMain?: true;
-  deuxMains?: true;
-  refus?: string;
-  survol?: true;
-}
-
-/** Un objet du héros : son pictogramme, son nom, sa précision, où il est, ou combien il en a ; `pressee`. */
-export interface ObjetDuHeros {
-  id: string;
-  nom: string;
-  precision?: string;
-  ou?: string;
-  nombre?: number;
-  pressee?: true;
-}
-
-/** Un geste sur l'objet ouvert : son libellé, ce vers quoi il va ; `principal` ; fermé, sa raison, lue au survol. */
-export interface GesteDObjet extends Geste {
-  vers?: string;
-}
-
-/** La ligne pressée, ouverte : son pictogramme, son nom, ce qu'il est ; ses faits, les Sorts auxquels le lier, les paliers
- *  d'un entraînement et les PX à dépenser, la Faveur (sa nature, son solde, ce que coûte la rompre) ; ses gestes. */
-export interface ObjetOuvert {
-  icone: string;
-  nom: string;
-  sous: string;
-  faits?: Fait[];
-  lier?: { nom: string; ni: number; choisi?: true }[];
-  entrainement?: { px: number; paliers: { texte: string; px: number; acquis?: true }[] };
-  faveur?: { nature: string; solde: Compte; rompre: string };
-  gestes: GesteDObjet[];
-}
-
-/** L'identité du héros sur sa fiche : son buste, son nom, son espèce, sa carrière, ses Blessures, ses réserves. */
-export interface IdentiteDuHeros {
-  id: string;
-  nom: string;
-  espece: string;
-  carriere: string;
-  blessures: Compte;
-  reserves: Reserve[];
-}
-
-/** Une section de la fiche du héros ; ses onglets suivent cet ordre, un héros sans Sorts laisse leur place vide. */
-export type SectionDeLaFiche = 'attaques' | 'competences' | 'talents' | 'sorts' | 'possessions';
-
-/** La fiche du héros, ouverte sur ses possessions : l'identité, le profil, les sections ; les sets d'armes, ce qu'il porte,
- *  ce qui est en vrac ou rangé, les Faveurs dues (le créancier, le niveau, le solde), la ligne ouverte ; le groupe. */
+/** La fiche du héros : les zones de la fiche que le kit monte (`GABARITS.fiche`, `hotes/kit/fiche.ts`), la section
+ *  `pressee` ouverte ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ; le groupe. */
 export interface FicheDuHeros {
   nom: string;
   gabarit: 'fiche';
-  identite: IdentiteDuHeros;
-  profil: { carac: Carac; valeur: number }[];
-  sections: SectionDeLaFiche[];
-  ouverte: SectionDeLaFiche;
-  sets: SetDArmes[];
-  porte: ObjetDuHeros[];
-  vrac: ObjetDuHeros[];
-  faveurs?: { creancier: string; niveau: string; solde: Compte; pressee?: true }[];
-  ouvert: ObjetOuvert;
+  zones: ZonesDeLaFiche;
+  pressee: string;
+  survol?: string;
   groupe: HerosDuGroupe[];
 }
 

@@ -33,7 +33,7 @@ export {
   reserveDuHeros,
   type AdversaireDuCombat,
 } from './compagnies';
-export type { JeuDuNoyau } from './machinerieDuNoyau';
+export type { CatalogueDeLaPartie, JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
@@ -194,6 +194,7 @@ export {
   itemFromTrappingById,
   itemsEncumbrance,
   loadoutCreate,
+  loadoutLabel,
   loadoutSetSlot,
   maxEncumbrance,
   objetsDeLInventaire,
@@ -201,6 +202,7 @@ export {
   profilDArmeDuGabarit,
   reachRankOf,
   recomputeLoadout,
+  setADeuxMains,
   totalEncumbrance,
   unitesDeLObjet,
   unitesDuTrapping,
@@ -209,6 +211,7 @@ export {
   type ObjetDAuteur,
   type GabaritDObjet,
 } from '../engine/items';
+export { favorRequiredActivities } from '../engine/favor';
 export {
   carriereActuelle,
   designationsDeCarriere,
@@ -775,6 +778,7 @@ export {
   refusDeLancer,
   refusDeMettreEnReserve,
   refusDeRenvoyer,
+  refusDeSupprimerSet,
   refusEmplacementDeMain,
   simulerAchatsDeProgression,
 } from './partyFlow';

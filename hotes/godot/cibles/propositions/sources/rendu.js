@@ -46,18 +46,16 @@
     ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`socle/geste-${k + 1}`, [470 + 90 * k, 24, 90, 72]])),
     /* l'actif au pied de l'ordre du tour, haut d'une ligne d'état qu'il porte ou non */
     'ordre/actif': [0, 458, 134, 158],
-    /* le pied de l'identité qui progresse : ses gestes, ou le niveau achevé ; l'identité d'un héros ou d'une possession :
-       sa tête, ses mesures, ses réserves sous le filet */
+    /* le pied de l'identité qui progresse : ses gestes, ou le niveau achevé (sa tête, ses mesures et ses réserves, aux
+       places du kit) */
     'identite/pied': [19, 389, 284, 126],
-    'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
     /* la colonne du choix de la création : quatre rangées, chacune sa rubrique (ou sa tête) et sa liste, les deux dernières
        sous un filet ; la rangée haute des deuxième et troisième, la liste et son pied ; une place en couvre d'autres
        seulement quand aucune étape ne les porte ensemble (`../heros.md`, « Grille du choix ») */
     'choix/rangee-1': [19, 15, 428, 104], 'choix/rangee-2': [19, 119, 428, 48], 'choix/rangee-3': [19, 167, 428, 149], 'choix/rangee-4': [19, 316, 428, 112],
     'choix/rangees-2-3': [19, 119, 428, 197], 'choix/corps': [19, 15, 428, 352], 'choix/pied': [19, 375, 428, 53],
-    /* les onglets des sections de la fiche, des dossiers et de la progression : cinq places, une section absente laisse
-       la sienne vide */
-    ...Object.fromEntries(['sections', 'progression-droite'].flatMap((c) => Array.from({ length: 5 }, (_, k) => [`${c}/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32]]))),
+    /* les onglets de la progression, à ceux des sections du kit : cinq places, une section absente laisse la sienne vide */
+    ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`progression-droite/onglet-${k + 1}`, Kit.PLACES[`sections/onglet-${k + 1}`]])),
     /* les onglets du panneau de bord : le bord, la station du héros choisi */
     'colonne-droite/onglet-1': [8, -18, 160, 32], 'colonne-droite/onglet-2': [174, -18, 160, 32],
     /* la grille des colonnes du lieu et de la route, et de la page d'un service (`colonne`, `gestes.js`) : la tête, le
@@ -1280,7 +1278,7 @@
   const valeurDeLAcquis = (a) => (typeof a.valeur === 'string' ? `${echapper(a.valeur)}${a.bourse === undefined ? '' : `, et ${prix(a.bourse)} en bourse`}` : `${a.valeur.n} sur ${a.valeur.sur}`);
   const acquisDe = (a) => Kit.ligne({ libelle: `${echapper(a.rubrique)}${a.px && a.valeur !== undefined ? compte(`+${px(a.px)}`) : ''}`, variante: 'empilee', cle: `acquis ${echapper(a.rubrique)}`,
     ...(a.valeur === undefined ? { valeur: px(a.px), format: 'nombre' } : { valeur: valeurDeLAcquis(a) }) });
-  const herosEnCreation = (h) => Kit.cadre(`<div class="niche laiton"><div>${figure(h.pose, { palette: !!h.palette })}</div></div>
+  const herosEnCreation = (h) => Kit.cadre(`<div class="niche laiton"><div>${Kit.figure(h.pose, { palette: !!h.palette })}</div></div>
     <div class="acquis">${Kit.nom({ texte: echapper(h.nom ?? 'Nouveau héros'), taille: 'grand', cle: 'nom du héros' })}${h.acquis.map(acquisDe).join('')}
       <div class="gestes">${Kit.plaque(`${echapper(h.geste.libelle)} ${Kit.picto(dessin('chevron_d'), 16, '', 2)}`, '', { armee: !h.geste.refus, fermee: !!h.geste.refus, bulle: h.geste.refus && h.geste.survol ? raison(echapper(h.geste.refus)) : '' })}
         ${Kit.plaque(`${Kit.picto(dessin('chevron_g'), 15, '', 2)} Précédent`, '', { taille: 'petite' })}</div></div>`, { fond: 'bois', classe: 'pan', attrs: pose('heros-neuf') });
@@ -1419,38 +1417,23 @@
   const caseDuProfil = (ab, valeur, nom) => `<div class="c"><span class="ab">${ab}</span><span class="v">${valeur}</span>${nom ? raison(nom, { survolee: false }) : ''}</div>`;
   const bandeDu = (profil, caseDe, titre = 'Caractéristiques') => Kit.cadre(profil.map(caseDe).join(''), { fond: 'parchemin', ruban: titre, classe: 'bande', attrs: pose('bande', { piece: 'profil' }) });
 
-  /* la fiche du héros : l'identité, le profil, la figure, les sections ; les possessions ouvertes, la ligne pressée */
-  const mainDu = (libelle, m, prise) => `<div class="main${m ? '' : ' vide'}${prise ? ' refusee' : ''}"><i>${libelle}</i>${m ? `${Kit.picto(dessin(m.id), 16, '', 1.5)}<b data-texte="main ${echapper(m.nom)}">${echapper(m.nom)}</b>` : `<b>${prise ? 'Prise' : 'Vide'}</b>`}</div>`;
-  const setDu = (s) => `<div class="set${s.enMain ? ' en-main' : ''}">${mainDu('Main principale', s.principale, false)}${mainDu('Main secondaire', s.secondaire, !!s.deuxMains)}
-    <div class="oter">${Kit.rond(dessin('croix'), 'Ôter', '', 'menu', s.refus ? { ferme: true } : { arme: true })}${s.refus && s.survol ? raison(echapper(s.refus)) : ''}</div></div>`;
-  const objetDu = (o) => Kit.ligneDeListe({ marque: Kit.picto(dessin(o.id), 17, '', 1.5), nom: nomDe(o.nom, o.precision), cle: echapper(o.nom), choisie: !!o.pressee, fin: `<span class="raison">${o.ou ? echapper(o.ou) : `× ${o.nombre}`}</span>` });
-  /* les gestes de la ligne ouverte : deux par rang, celui qui va vers quelque chose sur tout le rang */
-  const gesteDObjet = (g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal, fermee: !!g.refus, prix: g.vers ? echapper(g.vers) : '', taille: 'petite', bulle: g.refus && g.survol ? raison(echapper(g.refus)) : '' });
-  const ouvertDu = (o) => `<div class="ouvert">${Kit.cartouche({ icone: dessin(o.icone), nom: echapper(o.nom), sous: echapper(o.sous), cle: 'objet ouvert' })}
-    ${o.faits ? `<div class="faits trois">${o.faits.map(faitDu).join('')}</div>` : ''}
-    ${o.lier ? `${Kit.rubrique({ texte: 'Lier à un sort', note: 'd’Arcane ou de Domaine, connu' })}<div class="deux">${o.lier.map((s) => optionDe({ nom: s.nom, ...(s.choisi ? { choisie: true } : {}) }, `<span class="cout">NI ${s.ni}</span>`)).join('')}</div>` : ''}
-    ${o.entrainement ? `${teteDeListe(Kit.rubrique({ texte: 'S’entraîner' }), compte(`${px(o.entrainement.px)} à dépenser`, 'or'))}${o.entrainement.paliers.map((x) => Kit.ligneDeListe({ marque: x.acquis ? Kit.rond(dessin('coche'), 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: echapper(x.texte), cle: echapper(x.texte), fin: x.acquis ? Kit.rubrique({ texte: `${px(x.px)}${Kit.separateur()}acquis` }) : Kit.plaque('', '', { prix: px(x.px), taille: 'petite' }) })).join('')}` : ''}
-    ${o.faveur ? `<p class="prose nature" data-texte="nature de la Faveur">${echapper(o.faveur.nature)}</p>${Kit.ligneDeListe({ nom: 'Activités consécutives à l’interlude', fin: `<span class="val">${o.faveur.solde.n} / ${o.faveur.solde.sur}</span>` })}
-      ${Kit.glose({ texte: `Rompre : ${echapper(o.faveur.rompre)}`, variante: 'avertissement' })}` : ''}
-    <div class="gestes-o">${o.gestes.map(gesteDObjet).join('')}</div></div>`;
-  const faveurDu = (f) => Kit.ligneDeListe({ marque: Kit.sceau(dessin('parchemin'), 'menu'), nom: echapper(f.creancier), cle: echapper(f.creancier), choisie: !!f.pressee, fin: `<span class="raison">${echapper(f.niveau)}${Kit.separateur()}${f.solde.n} / ${f.solde.sur}</span>` });
-  /* les sections de la fiche, dans l'ordre de leurs onglets */
-  const SECTIONS_DE_LA_FICHE = { attaques: 'Attaques', competences: 'Compétences', talents: 'Talents', sorts: 'Sorts', possessions: 'Possessions' };
-  const ficheDuHeros = (f) => {
-    const h = f.identite;
-    return [
-      '<div id="mur" class="bois"></div>',
-      identiteDe(h.id, echapper(h.nom), [echapper(h.espece), echapper(h.carriere)], [{ nom: 'Blessures', valeur: h.blessures.n, sur: h.blessures.sur, teinte: 'cire' }], Kit.reserves(h.reserves.map(jetonDe), 'grand')),
-      bandeDu(f.profil, (x) => caseDuProfil(x.carac, x.valeur)),
-      figureDe(figure(1)),
-      Kit.cadre(`${Kit.rubrique({ texte: 'Panoplies', note: 'celle que le héros tient est cernée de laiton' })}
-        <div class="sets">${f.sets.map(setDu).join('')}<div class="set neuf">${Kit.picto(dessin('plus'), 18, '', 1.8)}</div></div>
-        <div class="inventaire"><div class="liste">${Kit.rubrique({ texte: 'Porté' })}<div class="lignes">${f.porte.map(objetDu).join('')}</div>
-          ${Kit.rubrique({ texte: 'En vrac et rangé' })}<div class="lignes">${f.vrac.map(objetDu).join('')}</div>
-          ${f.faveurs ? `${Kit.rubrique({ texte: 'Faveurs dues' })}<div class="lignes">${f.faveurs.map(faveurDu).join('')}</div>` : ''}</div>${ouvertDu(f.ouvert)}</div>`, { fond: 'parchemin', tete: ongletsAuxPlaces(Object.keys(SECTIONS_DE_LA_FICHE).map((s) => f.sections.includes(s) && SECTIONS_DE_LA_FICHE[s]), SECTIONS_DE_LA_FICHE[f.ouverte], 'sections'), classe: 'pan sections', attrs: pose('sections') }),
-      bandeauDu(f.groupe), Kit.croix(dessin('croix'), 'data-piece="fermer"'), coinsHorsCombat(),
-    ];
+  /* la fiche du héros, au gabarit du kit (`Kit.monterLeGabarit('fiche')`) sur ses zones, la section pressée ouverte ; la
+     raison du refus du bouton survolé en bulle ouverte, dans sa plaque ou après son rond ; le groupe */
+  const boutonsDe = (els, id) => els.flatMap((e) => [...(e.type === 'bouton' && e.id === id ? [e] : []), ...boutonsDe([...(e.elements ?? []), ...(e.page ? [e.page] : []), ...(e.valeurs ?? [])], id)]);
+  const survole = (html, id, zones) => {
+    if (!id) return html;
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    const b = t.content.querySelector(`[data-element="bouton"][data-id="${id}"]`);
+    const bulle = raison(echapper(boutonsDe(Object.values(zones).flat(), id)[0].refus));
+    if (b.classList.contains('plaque')) b.firstElementChild.insertAdjacentHTML('beforeend', bulle);
+    else b.insertAdjacentHTML('afterend', bulle);
+    return t.innerHTML;
   };
+  const ficheDuHeros = (f) => [
+    survole(Kit.monterLeGabarit('fiche', f.zones, { icone: (id) => Kit.ICON_DEFS[id], portrait: (id) => portraitDuBuste(id, { taille: 'affiche' }) }, { pressee: f.pressee }), f.survol, f.zones),
+    bandeauDu(f.groupe), coinsHorsCombat(),
+  ];
 
   /* la progression : l'identité qui porte les PX et ce que le niveau exige ; ses gestes, ou le niveau achevé */
   const exigence = (e) => Kit.ligneDeListe({ marque: e.fait ? Kit.rond(dessin('coche'), 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: echapper(e.texte), cle: echapper(e.texte), fin: e.compte ? `<span class="cpt chiffres">${e.compte.n} / ${e.compte.sur}</span>` : '' });
@@ -1501,7 +1484,7 @@
     poser(suite.querySelector('.rail.fait'), centre(stations.filter((s) => s.classList.contains('faite')).at(-1)));
   };
   /* le héros, au gabarit de la fiche : sa création, sa fiche, ses dépenses, son changement de carrière */
-  const HEROS_EN_FICHE = (e) => ('etapes' in e ? [creation, tracerLaFrise] : 'sets' in e ? [ficheDuHeros] : 'competences' in e ? [depense] : [changement, tracerLeChemin]);
+  const HEROS_EN_FICHE = (e) => ('etapes' in e ? [creation, tracerLaFrise] : 'zones' in e ? [ficheDuHeros] : 'competences' in e ? [depense] : [changement, tracerLeChemin]);
 
   /* ───────── les gabarits : leurs feuilles, leurs scripts, leur pose ───────── */
   /* la cour du combat, ou la mer du combat naval (`voyage/navale.js`) */
@@ -1523,7 +1506,7 @@
   /* 3. Fiche : le dossier d'une possession sur la mer, ou le héros sur le mur */
   GABARITS.fiche = 'possession' in etat
     ? { feuilles: ['lieux-et-nuit/commun.css', 'combat/combat.css', 'voyage/navale.css', 'heros/heros.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js', 'combat/socle.js', 'voyage/voyage.js', 'voyage/navale.js'], poser: dossier, tracer: peindreLeDossier }
-    : { feuilles: ['lieux-et-nuit/commun.css', 'heros/heros.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js', 'heros/heros.js'], poser: (e) => HEROS_EN_FICHE(e)[0](e), tracer: (e) => HEROS_EN_FICHE(e)[1]?.() };
+    : { feuilles: ['lieux-et-nuit/commun.css', 'heros/heros.css', '../../../../kit/heros.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js', 'heros/heros.js'], poser: (e) => HEROS_EN_FICHE(e)[0](e), tracer: (e) => HEROS_EN_FICHE(e)[1]?.() };
   /* 4. Lieu et voyage : un décor par lieu, ses feuilles et ses scripts */
   const LIEU = { feuilles: ['lieux-et-nuit/commun.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js'] };
   const ROUTE = { feuilles: [...LIEU.feuilles, 'voyage/voyage.css', 'combat-suite/suite.css'], scripts: [...LIEU.scripts, 'voyage/voyage.js', 'combat-suite/decors.js'] };

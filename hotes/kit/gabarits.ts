@@ -32,6 +32,8 @@ import { LIEU, lieu, type ChoixDuLieu } from './lieu';
 import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
 import { TOUR, barreDuTour, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
+import { dossier } from './dossier';
+import { FICHE, ficheDuHeros } from './fiche';
 import { HAMEAU, VOYAGE, hameauDuKit, voyageDuKit, type DessinsDuVoyage, type VuesDuVoyage } from './voyage';
 import { listeAChoisir } from './saisies';
 import { glose, releve, rubrique } from './textes';
@@ -48,11 +50,11 @@ type Zone = keyof Zones;
 export interface PlaceDuGabarit { zone: Zone; ids?: readonly string[]; rang?: number; rubrique?: string; vide?: string; classe?: string }
 
 /** Un cadre d'un gabarit : son rôle dans la scène fixe, son ruban (vide, aucun), son `fond` (`cadreA`), et les zones
- *  qu'il porte dans leur ordre, dans la rangée du kit (`.gestes`, `page.css`) s'il est `rangee` ; ou la fenêtre du bas
- *  (`fenetreDuBas`), ses places (`fenetre/<place>`), chacune ses éléments. */
+ *  qu'il porte dans leur ordre, dans la rangée du kit (`.gestes`, `page.css`) s'il est `rangee` ; ou ses places
+ *  (`<role>/<place>`), chacune ses éléments, et les zones qu'il porte hors d'elles (`zones`). */
 export type CadreDuGabarit =
   | { role: keyof typeof CADRES; ruban: string; fond?: string; rangee?: true; zones: readonly Zone[] }
-  | { role: 'fenetre'; ruban: string; places: Readonly<Record<string, PlaceDuGabarit>> };
+  | { role: keyof typeof CADRES; ruban: string; places: Readonly<Record<string, PlaceDuGabarit>>; zones?: readonly Zone[] };
 
 /** Un gabarit : le titre s'il en a un (l'id de son icône, la zone de l'entité qui le nomme, posé au cartouche ou,
  *  `au: 'issue'`, en bannière d'issue), ses cadres, les zones de son socle dans leur ordre, la zone du geste qui le
@@ -72,6 +74,7 @@ const GABARITS_PAR_ZONES = {
   lieu: LIEU,
   combat: TOUR,
   fenetreDeCombat: FENETRE_DE_COMBAT,
+  fiche: FICHE,
   gestion: {
     titre: { icone: 'repos/chope', zone: 'groupe.titre' },
     cadres: [
@@ -110,7 +113,7 @@ const GABARITS_PAR_ZONES = {
 export const GABARITS = { ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE };
 type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
-type ZonesDuCadre<C> = C extends { zones: readonly (infer Z)[] } ? Z : C extends { places: infer P } ? P[keyof P] extends infer Q ? Q extends { zone: infer Z } ? Z : never : never : never;
+type ZonesDuCadre<C> = (C extends { zones: readonly (infer Z)[] } ? Z : never) | (C extends { places: infer P } ? P[keyof P] extends infer Q ? Q extends { zone: infer Z } ? Z : never : never : never);
 /** Les zones que nomme le gabarit `N`. */
 type ZonesDuGabarit<N extends keyof Gabarits> = Extract<(Gabarits[N] extends { titre: { zone: infer T } } ? T : never) | Gabarits[N]['socle'][number] | ZonesDuCadre<Gabarits[N]['cadres'][number]>
   | (Gabarits[N] extends { geste: infer G } ? G : never), Zone>;
@@ -221,7 +224,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string }];
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string }];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
@@ -239,6 +242,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'lieu') return lieu(lues, d, o.selection, o.avis);
   if (nom === 'combat') return barreDuTour(lues, d);
   if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d);
+  if (nom === 'fiche') return dossier(lues, d, o.avis) || ficheDuHeros(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];
