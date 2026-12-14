@@ -81,6 +81,7 @@ export {
   type ContexteDuJet,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type EtenduAcheveParUnFait,
   type FaitDuGrappin,
   type FaitDuTour,
   type RecapTone,

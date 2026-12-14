@@ -31,6 +31,7 @@ import {
   type DureeDuFait,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type EtenduAcheveParUnFait,
   type IncidentDuCoup,
   type ToucheDuCoup,
   type FaitApplique,
@@ -128,11 +129,19 @@ export function redigerSansRattache(e: EntreeDuJournal): string | null {
 /** Le texte d'un Test étendu échoué, par ce qu'il visait. CRB 076 l.113 */
 function texteDeLEtenduEchoue(e: Extract<EntreeDuJournal, { sorte: 'etenduEchoue' }>): string {
   switch (e.etendu) {
-    case 'dissipation': return t('cs.dispelFailed', { spell: e.objet });
     case 'degagement': return t('sv.disentangleFailed', { label: e.objet });
     case 'ouvrage': return t('if.craftFailed', { name: e.porteur, label: e.objet });
     case 'rituel': return t('if.ritualFailed', { name: e.porteur, label: e.objet });
   }
+}
+
+/** Le texte du Round d'un Test étendu, par son test et sa phase : rompu sous `echoue`, atteint à `cumul >= cible` hors des
+ *  tests dont un fait dit l'achèvement (`EtenduAcheveParUnFait`), sinon en avance. LDB 12 l.174 ; CRB 076 l.113 */
+function texteDeLEtendu(e: Extract<EntreeDuJournal, { sorte: 'etendu' }>): string {
+  const params = { porteur: 'porteur' in e ? e.porteur : '', objet: e.objet, deObjet: deElide(e.objet), cumul: e.cumul, cible: e.cible };
+  if (e.echoue) return t(`etendu.${e.test}.echoue`, params);
+  if (e.cumul < e.cible || e.test === ('peur' satisfies EtenduAcheveParUnFait)) return t(`etendu.${e.test}.avance`, params);
+  return t(`etendu.${e.test}.atteint`, params);
 }
 
 function texteDeLEntree(e: EntreeDuJournal): string | null {
@@ -164,18 +173,14 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'chirurgie': {
       const healer = e.soignant;
       if (e.phase === 'interruption') return t('medic.interrupted', { healer });
-      const patient = e.patient;
-      if (e.phase === 'operation') return t(e.reussie ? 'medic.chirurgieReussie' : 'medic.chirurgieRatee', { healer, patient });
-      const verb = t(e.acte === 'reeducation' ? 'medic.verbRecovery' : 'medic.verbSurgery');
-      return t('medic.pass', { healer, verb, patient, dr: avecSigne(e.dr), cum: e.cumul, target: e.cible });
+      return t(e.reussie ? 'medic.chirurgieReussie' : 'medic.chirurgieRatee', { healer, patient: e.patient });
     }
+    case 'etendu': return texteDeLEtendu(e);
     case 'etenduEchoue': return texteDeLEtenduEchoue(e);
     case 'sansObjet': return humanizeSansObjet(e.raison, e.nom);
     case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
     case 'narration': return e.nombre === undefined ? e.texte : t('op.nombreNarratif', { text: e.texte, n: e.nombre });
-    case 'peur': return t('peur.persiste', { porteur: e.porteur, source: deElide(e.source), cumul: e.cumul, indice: e.indice });
-    case 'recharge': return e.cumul >= e.indice ? t('recharge.complete', { porteur: e.porteur, arme: e.arme }) : t(e.unite === 'actions' ? 'recharge.partielleEnActions' : 'recharge.partielle', { porteur: e.porteur, arme: e.arme, cumul: e.cumul, indice: e.indice });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -454,12 +459,12 @@ function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' 
   }
 }
 
-/** La ligne d'un Round de Focalisation. LDB 46 l.128-132 */
+/** La ligne d'un Round de Focalisation, et son critique. LDB 46 l.128-132, l.136 ; VDM 02 l.145 */
 function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisation' }>): string {
   const i = e.issue;
   const nom = { name: e.lanceur, sort: refLabel('spells', e.sort) };
   switch (i.id) {
-    case 'reussie': return t('focalisation.reussie', { ...nom, dr: i.dr });
+    case 'reussie': return t(i.critique ? `focalisation.critique.${i.critique}` : 'focalisation.reussie', { ...nom, dr: i.dr });
     case 'echec': return t('focalisation.echec', nom);
     case 'perdue': return t('focalisation.perdue', { ...nom, dr: i.dr });
     case 'evacuee': return t('focalisation.evacuee', { ...nom, dr: i.dr });
@@ -597,17 +602,18 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
- *  un Effondrement, pour une chute de passerelle, pour un rechargement, pour une Peur qui tient, pour une qualité jugée,
- *  pour un échange de ravitaillement, pour une op sans objet, pour une conséquence perdue et pour une narration ; l'échec du groupe pour la
- *  méfiance d'un marchand et pour un Test étendu échoué. */
+ *  un Effondrement, pour une chute de passerelle, pour une qualité jugée, pour un échange de ravitaillement, pour une op
+ *  sans objet, pour une conséquence perdue, pour une narration et pour le Round d'un Test étendu qui tient ; l'échec du
+ *  groupe pour la méfiance d'un marchand et pour un Test étendu rompu ou échoué. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'plaie': return 'neutre';
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': return 'neutre';
     case 'chirurgie': return 'neutre';
+    case 'etendu': return e.echoue ? 'echec' : 'neutre';
     case 'mefiance': case 'etenduEchoue': case 'recolteVide': return 'echec';
   }
 }
