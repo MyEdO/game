@@ -201,7 +201,9 @@ export type RaisonDuRefus =
   | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }
   | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
   | { motif: 'entretienSansNavire' | 'entretienIndisponible' }
-  | { motif: 'sansMise'; qui: PlayerText };
+  | { motif: 'sansMise'; qui: PlayerText }
+  | { motif: 'offreRetiree' }
+  | { motif: 'contenance'; porteur: PlayerText; libre: number; capacite: number };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 

@@ -4,6 +4,7 @@ import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee } from '../engine/
 import {
   entreeDeFait,
   faitDeChargement,
+  faitDAmelioration,
   faitDEquipage,
   faitDeGages,
   faitDeJauge,
@@ -760,6 +761,21 @@ describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d�
       genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'commission', montant: { brass: 48_000 } }, valeur: 1, ...(lieu ? { lieu } : {}),
     }, tempete);
     expect(redigerLEntree(pose({ id: 'altdorf', nom: 'Altdorf' }))).toBe(redigerLEntree(pose())?.replace(' (Tempête).', ' — Altdorf (Tempête).'));
+  });
+});
+
+describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 12 l.197 ; MDG 15 l.261 ; #6869)', () => {
+  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
+  const chantier = { libelle: fixtureText('Chantier') };
+  it.each<[string, FaitApplique, string, string]>([
+    ['une Amélioration', faitDAmelioration(coque(), { id: 'ancre', nom: 'Ancre' }, 1), 'La Sirène : Ancre installée (Chantier).', 'reussite'],
+    ['deux unités', faitDAmelioration(coque(), { id: 'cabine', nom: 'Cabine' }, 2), 'La Sirène : Cabine installée ×2 (Chantier).', 'reussite'],
+    ['la commission livrée à son port', { genre: 'effet', cible: 'n', camp: 'groupe', op: { op: 'commission', montant: { brass: 48_000 } }, valeur: -1, lieu: { id: 'altdorf', nom: 'Altdorf' } },
+      'La Sirène livre le colis — Altdorf (Chantier).', 'neutre'],
+  ])('%s', (_, fait, phrase, ton) => {
+    const e = entreeDeFait(coque(), fait, chantier);
+    expect(redigerLEntree(e)).toBe(phrase);
+    expect(tonDeLEntree(e)).toBe(ton);
   });
 });
 

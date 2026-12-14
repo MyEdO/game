@@ -98,7 +98,8 @@ describe('le marché de cargaison par le pont', () => {
     expect(corps(jete)['jets/0/enjeu/0']).toBeUndefined();
     expect(corps(jete)['jets/0/issue']).toMatchObject({ type: 'ligne' });
     expect(corps(jete)['jets/0/drNet']).toMatchObject({ type: 'ligne' });
-    expect(corps(jete)['jets/0/consequence/0']).toMatchObject({ prix: { de: formatMoney(de), vers: formatMoney(vers) } });
+    const consequences = Object.keys(corps(jete)).filter((id) => id.startsWith('jets/0/consequence/'));
+    expect(corps(jete)[consequences[consequences.length - 1]], 'les biens et l’argent de l’achat, puis son prix').toMatchObject({ prix: { de: formatMoney(de), vers: formatMoney(vers) } });
   });
 
   it('un lot acheté : son porteur et son Enc, sa vente, son bradage, son transfert vers la mule', () => {
