@@ -17,7 +17,7 @@ import { elanApresGain, elanApresPerte, elanDe, plafondDElan, poserLElan, type R
 import { applyOps, type GameOp } from '../engine/ops';
 import { loseWounds, COND, poserLEtat } from '../engine/conditions';
 import { avantageDuCoup, etatDAvantage } from './combat/advantagePool';
-import { heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeTest.testkit';
+import { donnerUnTourNeuf, heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeTest.testkit';
 import { avecLesConditions } from './elanDuDuel.testkit';
 import { franchirLeRound } from './ouvertureDuTour.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -130,7 +130,7 @@ describe('Momentum au cœur 5e, au combat', () => {
     const H = b.combatants.find((c) => c.kind === 'heros')!;
     const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
     for (const m of ennemis.slice(n)) m.dead = true;
-    banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, acted: false, movementUsed: 0, movedPreAction: false } });
+    donnerUnTourNeuf(banc, H.id, { movedPreAction: false });
     return { H, E: ennemis.slice(0, n) };
   }
   /** Les lignes du journal du combat, rédigées. */

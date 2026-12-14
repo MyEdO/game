@@ -3,6 +3,7 @@
  * Détermination, munitions, Destin et Résilience, horloge, marchand.
  */
 import { elanDe, poserLElan } from '../engine/elan';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { degatsSubis } from '../engine/repair';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -1072,7 +1073,7 @@ describe('Boucle de jeu (store)', () => {
     E.engagedWith = [H.id];
     poserLElan(H, 1);
     poserLElan(E, 0);
-    banc.setState({ battle: { ...st.battle!, turn: st.battle!.order.indexOf(H.id), action: null, movementUsed: 0, movedPreAction: false, acted: false } });
+    donnerUnTourNeuf(banc, H.id, { movedPreAction: false });
     banc.getState().rompreLEngagement();
     banc.getState().jetRegler('desengagement', 'sacrifier', true);
     const b = banc.getState().battle!;

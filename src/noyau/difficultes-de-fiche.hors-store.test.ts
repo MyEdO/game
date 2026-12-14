@@ -1,4 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
@@ -69,7 +70,7 @@ function auCombat(): { H: Combatant; E: Combatant } {
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 15, y: 10 };
   H.engagedWith = [];
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, acted: false, movementUsed: 0, movedPreAction: false } });
+  donnerUnTourNeuf(banc, H.id, { movedPreAction: false });
   return { H, E };
 }
 
@@ -86,7 +87,7 @@ function enSelle({ dejaEnSelle = true } = {}): { R: Combatant; monture: Combatan
   const R = b.combatants.find((c) => c.id === 'sorcier-de-test')!;
   R.pos = { x: monture.pos!.x + 1, y: monture.pos!.y };
   if (dejaEnSelle) mountUp(R, monture, []);
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(R.id), action: null, acted: false, movementUsed: 0, movedPreAction: false, runBudget: null } });
+  donnerUnTourNeuf(banc, R.id, { movedPreAction: false, runBudget: null });
   return { R, monture };
 }
 
