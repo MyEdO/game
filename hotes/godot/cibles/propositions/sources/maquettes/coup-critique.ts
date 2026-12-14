@@ -4,18 +4,24 @@
  * (`../../combat.md`, section `coup-critique`).
  */
 import { COMBATTANTS, DIT, TOUR_D_ILYANWE } from './dome.ts';
+import { bouton, entite, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
 import type { Ecran } from './maquette.ts';
 
 export default {
   etats: [{
-    nom: 'coup-critique', gabarit: 'fenetre-du-bas', cour: { etat: 'coup-critique' }, combattants: { ...COMBATTANTS, orc: { ...COMBATTANTS.orc, blessures: 9 } },
+    nom: 'coup-critique', gabarit: 'fenetreDeCombat', cour: { etat: 'coup-critique' }, combattants: { ...COMBATTANTS, orc: { ...COMBATTANTS.orc, blessures: 9 } },
     combat: TOUR_D_ILYANWE([DIT.orc, DIT.charge, 'Ilyanwe la Voilée touche Orc (Tête) : 10 dégâts − 7 (BE+PA) = 3 Blessures — CRITIQUE !']),
-    fenetre: {
-      titre: 'Coup critique',
-      heros: { role: 'heros', qui: 'ilyanwe', mise: { critiqueSur: 'orc' } },
-      centre: { role: 'critique', nom: 'Coup percutant', effet: 'Le sang obscurcit votre vision, et vous percevez des points blancs et des flashs de lumière. Vous obtenez 1 État Sonné.' },
-      autre: { role: 'touche', qui: 'orc', zone: 'tete', atteinte: 'Touché à la tête', blessures: 2 },
-      gestes: [{ libelle: 'Continuer', principal: true }], reserves: [],
-    },
+    zones: zonesDeLaFenetre({
+      'fenetre.titre': [ligne('titre', 'Coup critique')],
+      'fenetre.corps': [
+        entite('heros/ilyanwe', COMBATTANTS.ilyanwe.nom, [portrait('ilyanwe'), ligne('critique', 'Critique sur Orc')]),
+        entite('autre/orc', COMBATTANTS.orc.nom, [
+          portrait('orc'), ligne('atteinte', 'Touché à la tête'), puce('tete', 'Localisation', 'Tête'), puce('blessures', 'Blessures perdues', '2'),
+          ligne('issue/blessures', 'Blessures', 'alerte'), ligne('issue/perdues', 'perdues', 'alerte'),
+        ], 'alerte'),
+        entite('critique', 'Coup percutant', [ligne('effet', 'Le sang obscurcit votre vision, et vous percevez des points blancs et des flashs de lumière. Vous obtenez 1 État Sonné.')]),
+      ],
+      'fenetre.gestes': [{ ...bouton('continuer', 'Continuer', { type: 'jetValider', args: ['cascade'] }), focus: true }],
+    }),
   }],
 } satisfies Ecran;

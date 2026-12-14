@@ -14,9 +14,8 @@ import { type FlowStakeId, type StakeRef, type SkillRef } from '../data';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import { cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { peutTenter, testValue, type SupportDetail } from '../engine/skills';
-import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testeurDOffice } from './rollSeam';
 import { bonus, effectiveChar } from '../engine/characteristics';
@@ -156,7 +155,7 @@ function ligneDuSoigneur(healer: { actor?: Combatant; skill: number; support?: S
 
 // CRB 038 l.27+88
 function testDuPraticien(patient: Combatant, cat: Catalogue): 'guerison' | 'soin-aux-animaux' {
-  return regimeDesBlessures(cat).coeur === 'crb' && estUnAnimal(patient, cat) ? 'soin-aux-animaux' : 'guerison';
+  return entreeDe('regles', 'guerison-des-blessures', cat)?.soinDesAnimauxParSoinAuxAnimaux === true && estUnAnimal(patient, cat) ? 'soin-aux-animaux' : 'guerison';
 }
 
 /** Le soigneur de l'acte `act` sur `patient` : le chirurgien figé de l'opération armée qu'il reprend, le PNJ payant
@@ -194,7 +193,7 @@ export const patientDe = (s: EtatDesPatients, id: string | null): Combatant | un
 export function soinSansAcces(s: Jeu & { readonly catalogue?: Catalogue }, p: PendingHeal): boolean {
   if (p.roll != null || p.test === 'dexterite' || s.medic?.surgery?.kind === p.mode) return false;
   const cat = catalogueDu(s);
-  if (regimeDesBlessures(cat).coeur !== 'crb') return false;
+  if (entreeDe('regles', 'guerison-des-blessures', cat)?.soinDesAnimauxParSoinAuxAnimaux !== true) return false;
   const cible = patientDuSoin(s, p.targetId);
   const soigneur = actorIn(s, p.healerId) ?? null;
   if (!cible || (!soigneur && !s.medic?.npc)) return true;
@@ -361,7 +360,7 @@ export function passeDeLOperation(s: EtatDesPatients & Pick<Jeu, 'medic'>): Pend
 export function cibleDeLOperation(
   s: EtatDesPatients, p: Pick<PendingHeal, 'targetId' | 'plaie'>, kind: ActeOperatoire, cat: Catalogue,
 ): number | undefined {
-  if (kind === 'chirurgie') return regimeDesBlessures(cat).coeur === 'crb' ? undefined : regle('chirurgie-dr-cible', cat);
+  if (kind === 'chirurgie') return regleActive('chirurgie-dr-cible', cat);
   const patient = garanti(patientDe(s, p.targetId), p.targetId, 'patient de l’opération');
   const aReeduquer = recoverableTraumas(patient);
   return garanti(aReeduquer.find((x) => x.uid === p.plaie) ?? aReeduquer[0], patient.id, 'membre à rééduquer').drCible;

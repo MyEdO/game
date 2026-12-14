@@ -723,6 +723,7 @@ export { TITRE_DE_LA_NUIT, gesteDuRepos } from './restFlow';
 export { gesteDeLaisserPasserLeTemps } from './horloge';
 export { fenetreDuButin, REGLAGES_DU_BUTIN } from './fenetreDuButin';
 export { fenetreDeDetermination } from './determinationDuJet';
+export { bandeCourante } from './rollFlowSpecs';
 export {
   libelleDuGeste,
   libelleDuReglage,

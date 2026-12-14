@@ -1,4 +1,4 @@
-import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DE_GUERISON, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { profilDeTest } from '../engine/combattantDeTest.testkit';
 import { depense, reserve } from '../data/catalogueAvec.testkit';
 
@@ -51,6 +51,7 @@ export const LIVRE_DE_CORRUPTION = {
     { id: 'corrompu', type: 'regles', label: 'Corrompu', desc: '', source,
       tests: [test('contenir', 'Seuil de Corruption franchi', 'resistance')] },
     { id: 'sombre-pacte', type: 'regles', label: 'Sombre Pacte', desc: '', source },
+    ...REGLES_DE_GUERISON,
   ],
   'characteristics.json': [reserve('resilience', [depense('je-te-renie', '4e')])],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {

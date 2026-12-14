@@ -53,7 +53,7 @@ export function marchandage(z: Fenetre, d: DessinsDeLHote, contexte: Contexte = 
   ].filter(Boolean).join('');
   const points = contexte.reserves?.length ? reserves(contexte.reserves.map((r) =>
     ({ nom: esc(r.nom), valeur: r.valeur, icone: picto(d.icone(r.icone)) }))) : '';
-  const choix = `<div data-zone="fenetre.gestes">${points}${dessinerLesElements(gestes, d)}</div>`;
+  const choix = points + dessinerLesElements(gestes, d);
   const panneau = bandeauDeJet(d, { titre, premier: heros, suite: [vendeur], centre, gestes: choix, marchand: true });
   return `<div class="place-cadre fenetre-du-tour marchandage" ${place(CADRES.fenetre)}>${panneau}</div>`;
 }

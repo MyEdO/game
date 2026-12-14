@@ -45,7 +45,7 @@ import {
 } from './disease';
 import { MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
-import { regimeDesBlessures } from './regimeDesBlessures';
+import { momentDeLaRecuperation, regimeDesBlessures } from './regimeDesBlessures';
 import { applyHealWounds, cappedHealAmount, soinBloqueAZero } from './healing';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -231,7 +231,7 @@ export function applyRecoveryDay(
   const removable = starving ? 0 : Math.max(0, fat - derives);
   if (removable > 0) a.push(...retirerLEtat(c, 'extenue', removable, cat));
   // LDB 18 l.296 ; LDB 62 l.250 ; LDB 20 l.145 ; LDB 18 l.28
-  if (regimeDesBlessures(cat).coeur === 'crb') {
+  if (momentDeLaRecuperation(cat) === 'finDuJour') {
     a.push(...syncDerivedConditions(c, cat));
     return;
   }
@@ -252,7 +252,7 @@ export function applyRecoveryDay(
  *  Partagé par la nuit du groupe (`buildNightCascade`) et celle d'un membre de la réserve (`runDailyUpkeep`). */
 export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
-  if (regimeDesBlessures(cat).coeur === 'ldb' && needsRecoveryRoll(c, cat)) {
+  if (momentDeLaRecuperation(cat) === 'apresLeSommeil' && needsRecoveryRoll(c, cat)) {
     jet(testDeRecuperation());
   } else {
     const sans = entreeSansRecuperation(c, cat);
@@ -288,7 +288,7 @@ export function restRecovery(
   for (let d = 0; d < Math.max(1, days); d++) {
     // volet a (LDB 18 l.296) : Test de Résistance Accessible (+20) — lancé seulement si utile (PB < max, non affamé).
     let roll: { sl: number; success: boolean } | null = null;
-    if (regimeDesBlessures(cat).coeur === 'ldb' && needsRecoveryRoll(c, cat)) {
+    if (momentDeLaRecuperation(cat) === 'apresLeSommeil' && needsRecoveryRoll(c, cat)) {
       const recuperation = testDeRecuperation();
       const base = testValue(c, recuperation.test, undefined, cat);
       const res = rollTest({ porteur: c.id, teste: recuperation.test }, base, recuperation.difficulty, rng, 0, undefined, cat);

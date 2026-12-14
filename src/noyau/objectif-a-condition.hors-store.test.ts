@@ -6,7 +6,7 @@
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DE_GUERISON } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_INTERACTION } from './monde/seatingCatalogue.testkit';
 import { MOIS_DE_FIXTURE } from '../engine/profilsDeVoyageDeTest.testkit';
@@ -21,6 +21,7 @@ import type { EtatDeJeu } from './etat';
 
 const cat = catalogueDeTest({
   ...LIVRE_DE_SCENE,
+  'regles.json': REGLES_DE_GUERISON,
   'reglesOptionnelles.json': LIVRE_D_INTERACTION['reglesOptionnelles.json'],
   'calendarMonths.json': MOIS_DE_FIXTURE,
   'calendarWeekdays.json': [{ id: 'jour-du-test', type: 'calendarWeekdays', label: 'Jour du test', source: { book: 'livre-de-base', page: 1 } }],

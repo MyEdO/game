@@ -4,12 +4,30 @@
  * qu'elle impose, à tirer puis tirée (LDB 46 l.28, l.36-55), sur la cour (`../../combat-suite.md`, sections
  * `surincantation` à `incantation-imparfaite`).
  */
-import { apresLeDe, COMBATTANTS, DIT, RESERVES, reserves, TOUR_D_ILYANWE } from './dome.ts';
-import type { Ecran, EntreeDuJournal, EtatDeCombat, Fenetre, Testeur } from './maquette.ts';
+import { apresLeDe, boutonsDuJet, COMBATTANTS, DIT, regler, RESERVES, reserves, reservesDuJet, TOUR_D_ILYANWE } from './dome.ts';
+import { bouton, choix, entite, jet, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
+import type { Ecran, EntreeDuJournal, EtatDeCombat, EtatDeLaFenetre, Fenetre, Testeur } from './maquette.ts';
+import type { Element } from '../../../../../../src/hote/elements.ts';
 
 /** L'état `nom` sur le tour d'Ilyanwe, dont le journal dit `journal`, la cour marquée de `marques`. */
 const incantation = (nom: string, journal: EntreeDuJournal[], fenetre: Fenetre, marques: 'cerne'[] = []): EtatDeCombat => ({
   nom, gabarit: 'fenetre-du-bas', cour: { etat: 'incantation', marques }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE(journal), fenetre,
+});
+const IMPARFAITE = 'Incantation Imparfaite Mineure';
+/** L'Incantation Imparfaite `nom` sur le tour d'Ilyanwe, dont le journal dit `journal` : ce qui l'y mène (`motif`), le
+ *  d100 qui l'impose (`resultat`) et ce qu'il en lit (`issue`), la table qu'elle tire, le geste qui avance. */
+const imparfaite = (nom: string, journal: EntreeDuJournal[], motif: string, resultat: string, [lu, de]: [string, string], table: Element[], geste: string): EtatDeLaFenetre => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'incantation', marques: [] }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE(journal),
+  zones: zonesDeLaFenetre({
+    'fenetre.titre': [ligne('titre', 'Incantation Imparfaite')],
+    'fenetre.corps': [
+      entite('heros/ilyanwe', COMBATTANTS.ilyanwe.nom, [
+        portrait('ilyanwe'), ligne('motif', motif), jet('jet', { libelle: 'Langue (Magick)', resultat }), ligne('issue/lu', lu, 'alerte'), ligne('issue/de', de),
+      ], 'alerte'),
+      ...table,
+    ],
+    'fenetre.gestes': [{ ...bouton('suite', geste, { type: 'jetValider', args: ['cascade'] }), focus: true }],
+  }),
 });
 const LANGUE: Testeur = { role: 'testeur', qui: 'ilyanwe', test: 'Langue (Magick)', seuil: 85, jet: { des: [30, 4], dr: 5, reussite: true } };
 const CRITIQUE = 'Ilyanwe la Voilée incante Fléchette : Critique (33) !';
@@ -29,15 +47,27 @@ export default {
       autre: { role: 'vise', qui: 'orc', comme: 'Cible du sort' },
       gestes: apresLeDe(RESERVES.ilyanwe, { fige: true, survol: 'relancer' }), reserves: reserves(RESERVES.ilyanwe),
     }),
-    incantation('surincantation', [DIT.gobelin, DIT.orc, 'Ilyanwe la Voilée incante Fléchette.'], {
-      titre: 'Incantation', heros: LANGUE,
-      centre: {
-        role: 'surincantation', ni: 0, sort: 'Fléchette', supplementaires: { choisies: 1, sur: 1 }, pas: { alloues: 1, sur: 2 },
-        axes: [{ nom: 'Cibles', alloues: 1, sur: 2, effet: { cibles: 2 } }, { nom: 'Portée', alloues: 0, sur: 2, effet: { facteur: 1 } }, { nom: 'Zone', sansObjet: true }, { nom: 'Durée', sansObjet: true }],
-        cibles: [{ qui: 'orc', comme: 'Cible du sort' }, { qui: 'gobelin', comme: 'Cible supplémentaire' }],
-      },
-      gestes: apresLeDe(RESERVES.ilyanwe), reserves: reserves(RESERVES.ilyanwe),
-    }, ['cerne']),
+    {
+      nom: 'surincantation', gabarit: 'fenetreDeCombat', cour: { etat: 'incantation', marques: ['cerne'] }, combattants: COMBATTANTS,
+      combat: TOUR_D_ILYANWE([DIT.gobelin, DIT.orc, 'Ilyanwe la Voilée incante Fléchette.']),
+      zones: zonesDeLaFenetre({
+        'fenetre.titre': [ligne('titre', 'Incantation')],
+        'fenetre.corps': [
+          jet('jet', { qui: COMBATTANTS.ilyanwe.nom, combattant: 'ilyanwe', libelle: 'Langue (Magick)', cible: '≤ 85', resultat: '34', dr: 'DR +5', verdict: 'Réussite', ton: 'reussite', reserves: reservesDuJet(RESERVES.ilyanwe) }),
+          ligne('nature', 'Sort'), ligne('ni', 'Niveau d’incantation 0'), ligne('sort', 'Fléchette'),
+          ligne('cibles', 'Cibles supplémentaires : 1 / 1, à cliquer sur la carte.'), puce('surincantation', 'Surincantation', '1 pas sur 2'),
+          entite('cible/orc', COMBATTANTS.orc.nom, [portrait('orc'), ligne('comme', 'Cible du sort')]),
+          entite('cible/gobelin', COMBATTANTS.gobelin.nom, [portrait('gobelin'), ligne('comme', 'Cible supplémentaire')]),
+        ],
+        'fenetre.reglages': [
+          regler('incantation', 'surincantationCibles', 'Cibles', [['Aucune', 0, { detail: '1 cible' }], ['Une', 1, { presse: true, detail: '2 cibles' }], ['Deux', 2, { detail: '3 cibles' }]]),
+          regler('incantation', 'surincantationPortee', 'Portée', [['Aucune', 0, { presse: true, detail: '×1' }], ['Une', 1, { detail: '×2' }], ['Deux', 2, { detail: '×3' }]]),
+          { ...choix('jetRegler@incantation#surincantationZone', 'Zone', []), refus: 'sans objet' },
+          { ...choix('jetRegler@incantation#surincantationDuree', 'Durée', []), refus: 'sans objet' },
+        ],
+        'fenetre.gestes': boutonsDuJet(apresLeDe(RESERVES.ilyanwe), 'incantation'),
+      }),
+    },
     incantation('incantation-critique', [DIT.gobelin, DIT.orc, CRITIQUE], {
       titre: 'Incantation Critique',
       heros: { role: 'testeur', qui: 'ilyanwe', test: 'Langue (Magick) · Fléchette sur Orc', seuil: 85, jet: { des: [30, 3], dr: 5, reussite: true, critique: true } },
@@ -52,17 +82,17 @@ export default {
       },
       gestes: apresLeDe(RESERVES.ilyanwe), reserves: reserves(RESERVES.ilyanwe),
     }),
-    incantation('incantation-imparfaite-tirage', [DIT.orc, CRITIQUE, EMBALLENT], {
-      titre: 'Incantation Imparfaite',
-      heros: { role: 'subit', qui: 'ilyanwe', motif: 'Incantation Critique', des: [30, 3], issue: { critique: 33 } },
-      centre: { role: 'table', nom: 'Les Vents s’emballent', table: 'Incantation Imparfaite Mineure', tire: null, texte: 'À moins que vous n’ayez le Talent Diction instinctive, effectuez un lancer sur le Tableau des Incantations Imparfaites Mineures lorsque la puissance dépasse votre contrôle.' },
-      gestes: [{ libelle: 'Lancer le dé', principal: true }], reserves: [],
-    }),
-    incantation('incantation-imparfaite', [DIT.orc, 'Ilyanwe la Voilée lance Fléchette sur Orc.', EMBALLENT], {
-      titre: 'Incantation Imparfaite',
-      heros: { role: 'subit', qui: 'ilyanwe', motif: 'Influence malfaisante', des: [10, 8], issue: { unites: 8 } },
-      centre: { role: 'table', nom: 'Rupture', table: 'Incantation Imparfaite Mineure', tire: 33, texte: 'Votre nez, vos yeux et vos oreilles saignent abondamment. Gagnez 1d10 États Hémorragique.' },
-      gestes: [{ libelle: 'Continuer', principal: true }], reserves: [],
-    }),
+    imparfaite('incantation-imparfaite-tirage', [DIT.orc, CRITIQUE, EMBALLENT], 'Incantation Critique', '33', ['Critique : 33', 'du jet d’Incantation'], [
+      entite('table', 'Les Vents s’emballent', [
+        jet('tirage', { libelle: IMPARFAITE }), ligne('tirage/dit', 'à tirer au d100'),
+        ligne('texte', 'À moins que vous n’ayez le Talent Diction instinctive, effectuez un lancer sur le Tableau des Incantations Imparfaites Mineures lorsque la puissance dépasse votre contrôle.'),
+      ]),
+    ], 'Lancer le dé'),
+    imparfaite('incantation-imparfaite', [DIT.orc, 'Ilyanwe la Voilée lance Fléchette sur Orc.', EMBALLENT], 'Influence malfaisante', '18', ['8 aux unités', 'du jet d’Incantation'], [
+      entite('table', 'Rupture', [
+        jet('tirage', { libelle: IMPARFAITE, resultat: '33' }), ligne('tirage/dit', 'tirée au d100'),
+        ligne('texte', 'Votre nez, vos yeux et vos oreilles saignent abondamment. Gagnez 1d10 États Hémorragique.'),
+      ]),
+    ], 'Continuer'),
   ],
 } satisfies Ecran;

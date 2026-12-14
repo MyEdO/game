@@ -7,9 +7,11 @@
  * `chanterLaChanson`, `servirLePoste`, `quitterLePoste` (`src/noyau/combatSlice.ts`), les fenêtres `manoeuvreDuNavire` et
  * `tirDeBatterie` (`src/noyau/modalArbiter.ts`).
  */
-import { avantLeDe, reserves } from './dome.ts';
+import { avantLeDe, boutonsDuJet, regler, reservesDuJet } from './dome.ts';
 import { combattants, RESERVES } from './compagnie.ts';
-import type { ActionDuTour, Case, Combat, EtatDeCombat, Ecran, Fenetre, MerDuCombat } from './maquette.ts';
+import { jet, ligne, puce, zonesDeLaFenetre } from './elements.ts';
+import type { ActionDuTour, Case, Combat, Ecran, EtatDeLaFenetre, MerDuCombat } from './maquette.ts';
+import type { Choix, Element, Jet } from '../../../../../../src/hote/elements.ts';
 
 const COMBATTANTS = combattants({
   cogue: { nom: 'Cogue pirate', buste: 'navire', ennemi: true, blessures: 50, max: 50, etats: [] },
@@ -24,39 +26,46 @@ const MER: MerDuCombat = {
 };
 /** Le tour de Mira, le deuxième des six du round. */
 const TOUR_DE_MIRA: Combat = { round: 1, tour: { rang: 2, sur: 6 }, ordre: ['mira', 'cogue', 'pirate', 'bjorn', 'greta'], suivant: ['aldric'], journal: JOURNAL };
-const fenetre = (nom: string, f: Fenetre): EtatDeCombat => ({ nom, gabarit: 'fenetre-du-bas', cour: MER, combattants: COMBATTANTS, combat: TOUR_DE_MIRA, fenetre: f });
-const ROLE_ESSENTIEL = [{ nom: 'Rôle essentiel', facteur: 2 }];
+type Heros = keyof typeof RESERVES;
+/** Le jet de `qui` à son poste, avant le dé, ses réserves sur son jet ; `id`, sa place dans la fenêtre. */
+const aSonPoste = (id: string, qui: Heros, poste: string, libelle: string, seuil: number, parties: Partial<Jet> = {}): Jet =>
+  jet(id, { qui: COMBATTANTS[qui].nom, combattant: qui, poste: { nom: poste }, libelle, cible: `≤ ${seuil}`, reserves: reservesDuJet(RESERVES[qui]), ...parties });
+const ROLE_ESSENTIEL = [puce('roleEssentiel', 'Rôle essentiel', '×2')];
+/** Les autres rôles du Test d'équipage, chacun lancé à son tour. */
+const rangees = (...rangs: [Heros, string, string, number][]): Element[] =>
+  [ligne('rangees', 'Chacun lance son jet, les DR s’additionnent'), ...rangs.map(([qui, poste, competence, seuil]) => aSonPoste(`rangee/${qui}`, qui, poste, competence, seuil))];
+/** L'état `nom` du Test de `testeur`, son corps et ses réglages. */
+const fenetre = (nom: string, titre: string, testeur: Heros, corps: Element[], reglages: Choix[]): EtatDeLaFenetre => ({
+  nom, gabarit: 'fenetreDeCombat', cour: MER, combattants: COMBATTANTS, combat: TOUR_DE_MIRA,
+  zones: zonesDeLaFenetre({
+    'fenetre.titre': [ligne('titre', titre)], 'fenetre.corps': corps, 'fenetre.reglages': reglages,
+    'fenetre.gestes': boutonsDuJet(avantLeDe(RESERVES[testeur]), 'cascade'),
+  }),
+});
 const action = (id: string, libelle: string, o: Partial<ActionDuTour> = {}): ActionDuTour => ({ id, libelle, ...o });
 
 export default {
   etats: [
-    fenetre('combat-naval', {
-      titre: 'Manœuvre',
-      heros: { role: 'testeur', qui: 'mira', poste: 'Timonier', test: 'Voile', seuil: 41, modificateurs: ROLE_ESSENTIEL },
-      centre: { role: 'equipage', fait: 'la cogue', reglage: { libelle: 'Virage', valeurs: ['Bâbord 45°', 'Cap tenu', 'Tribord 45°'], tenue: 2 }, notes: [{ nom: 'Man de la cogue', dr: -1 }, { nom: 'Peu maniable', dr: -1 }] },
-      autre: { role: 'rangees', rangees: [
-        { qui: 'greta', poste: 'Capitaine', competence: 'Commandement', seuil: 44 },
-        { qui: 'aldric', poste: 'Navigateur', competence: 'Orientation', seuil: 52 },
-        { qui: 'bjorn', poste: 'Mousse', competence: 'Voile ou Ramer', seuil: 31 }] },
-      gestes: avantLeDe(RESERVES.mira), reserves: reserves(RESERVES.mira),
-    }),
-    fenetre('combat-naval-bordee', {
-      titre: 'Tir de batterie',
-      heros: { role: 'testeur', qui: 'bjorn', poste: 'Artilleur', test: 'Projectiles (Poudre noire)', seuil: 47, modificateurs: ROLE_ESSENTIEL },
-      centre: { role: 'equipage', fait: 'bordée de bâbord', cible: 'cogue', reglage: { libelle: 'Munition des pièces qui portent', valeurs: ['Boulet et poudre', 'Mitraille et poudre'], tenue: 0 }, notes: [{ pieces: 2, bord: 'bâbord' }, 'Un DR pour toutes'] },
-      autre: { role: 'rangees', rangees: [
-        { qui: 'greta', poste: 'Capitaine', competence: 'Commandement', seuil: 44 },
-        { qui: 'mira', poste: 'Timonier', competence: 'Voile', seuil: 41 }] },
-      gestes: avantLeDe(RESERVES.bjorn), reserves: reserves(RESERVES.bjorn),
-    }),
-    fenetre('combat-naval-chanson', {
-      titre: 'Chanson de marin',
-      heros: { role: 'testeur', qui: 'aldric', poste: 'Chansonnier', test: 'Divertissement (Chant)', seuil: 43 },
-      centre: { role: 'simple', sur: 'La Sterne · une seule chanson par quart', phrase: 'L’effet dure trois minutes plus un nombre de minutes égal au DR.', cartes: [
-        { nom: 'Naviguons tous ensemble, ho hisse, ho hisse…', detail: ['+10 sur les Tests individuels d’un Test d’équipage'], choisie: true },
-        { nom: 'Jacques Bret a rencontré notre acier sur les mers !', detail: ['+1 DR sur tout Test de Corps à corps réussi'] }] },
-      gestes: avantLeDe(RESERVES.aldric), reserves: reserves(RESERVES.aldric),
-    }),
+    fenetre('combat-naval', 'Manœuvre', 'mira', [
+      ligne('fait', 'la cogue'), ligne('sorte', 'Test d’équipage'),
+      aSonPoste('jet', 'mira', 'Timonier', 'Voile', 41, { modificateurs: ROLE_ESSENTIEL }),
+      puce('modificateur/man', 'Man de la cogue', '−1 DR'), puce('modificateur/peuManiable', 'Peu maniable', '−1 DR'),
+      ...rangees(['greta', 'Capitaine', 'Commandement', 44], ['aldric', 'Navigateur', 'Orientation', 52], ['bjorn', 'Mousse', 'Voile ou Ramer', 31]),
+    ], [regler('manoeuvreDuNavire', 'virage', 'Virage', [['Bâbord 45°', -1], ['Cap tenu', 0], ['Tribord 45°', 1, { presse: true }]])]),
+    fenetre('combat-naval-bordee', 'Tir de batterie', 'bjorn', [
+      ligne('fait', 'bordée de bâbord'), ligne('cible', `Cible : ${COMBATTANTS.cogue.nom}`), ligne('sorte', 'Test d’équipage'),
+      aSonPoste('jet', 'bjorn', 'Artilleur', 'Projectiles (Poudre noire)', 47, { modificateurs: ROLE_ESSENTIEL }),
+      puce('modificateur/pieces', '2 pièces à bâbord', null), puce('modificateur/unDR', 'Un DR pour toutes', null),
+      ...rangees(['greta', 'Capitaine', 'Commandement', 44], ['mira', 'Timonier', 'Voile', 41]),
+    ], [regler('tirDeBatterie', 'munition', 'Munition des pièces qui portent', [['Boulet et poudre', 'boulet', { presse: true }], ['Mitraille et poudre', 'mitraille']])]),
+    fenetre('combat-naval-chanson', 'Chanson de marin', 'aldric', [
+      ligne('sujet', 'La Sterne · une seule chanson par quart'), ligne('sorte', 'Test simple'),
+      aSonPoste('jet', 'aldric', 'Chansonnier', 'Divertissement (Chant)', 43),
+      ligne('phrase', 'L’effet dure trois minutes plus un nombre de minutes égal au DR.'),
+    ], [regler('chansonDeMarin', 'chanson', 'Chanson', [
+      ['Naviguons tous ensemble, ho hisse, ho hisse…', 'naviguons', { presse: true, detail: '+10 sur les Tests individuels d’un Test d’équipage' }],
+      ['Jacques Bret a rencontré notre acier sur les mers !', 'jacquesBret', { detail: '+1 DR sur tout Test de Corps à corps réussi' }],
+    ])]),
     {
       nom: 'meuble-piece-de-bord', gabarit: 'combat', cour: MER, combattants: COMBATTANTS,
       combat: { round: 1, tour: { rang: 4, sur: 6 }, ordre: ['bjorn', 'greta'], suivant: ['aldric', 'mira', 'cogue', 'pirate'], journal: JOURNAL },

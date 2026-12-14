@@ -5,8 +5,6 @@
 .etat-n b{font-size:15px;color:#2a1d12;font-weight:600}
 .ident .renommer{display:flex;align-items:center;gap:7px;margin-top:8px}
 /* la manœuvre en Test d'équipage : le virage au centre, une rangée par héros en rôle */
-#jet .reglages .l{font-size:12px;color:#4a3420;margin:5px 0 4px}
-#jet .reglages .enjeux{display:flex;justify-content:center;gap:7px;margin-top:3px}
 .rangees{padding-left:16px;max-width:250px}
 .rangees .rub{white-space:normal;margin-bottom:0}
 .rangee{display:flex;align-items:center;gap:9px;height:31px}

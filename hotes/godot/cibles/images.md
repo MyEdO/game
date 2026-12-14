@@ -259,6 +259,6 @@ commune. Deux socles de gestes se posent sur les trois, et aucune famille n'en r
 `hotes/kit/jetons.css`) : la définition unique de chaque pièce d'interface,
 cotes et signatures dans `propositions/kit.md`, chacune posée à chaque taille et dans chaque état sur la planche
 (`sources/kit/planche-*.html`). Le jet
-(`combat/jet.css`, `jet.js`) : le bandeau du bas, ses camps et son verdict, le testeur et les réglages d'avant le dé,
+(`hotes/kit/jet.ts`, `jet.css`) : le bandeau du bas, ses camps et son verdict, le testeur et les réglages d'avant le dé,
 les réserves du héros, les gestes d'avant et d'après le dé ouverts ou fermés selon la règle (LDB 17 l.23-24, l.68),
 les dés réglables de la Résilience, le choix par carte.
