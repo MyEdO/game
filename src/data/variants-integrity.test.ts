@@ -28,6 +28,8 @@ import * as optionsDef from './schemas/defs/reglesOptionnelles';
 import * as psychologyDef from './schemas/defs/psychology';
 import * as skillsDef from './schemas/defs/skills';
 import * as encumbranceTiersDef from './schemas/defs/encumbranceTiers';
+import * as actionsDef from './schemas/defs/actions';
+import * as stakesDef from './schemas/defs/stakes';
 import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -69,6 +71,8 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [psychologyDef.file, [...psychologyDef.cles]],
   [skillsDef.file, [...skillsDef.cles]],
   [encumbranceTiersDef.file, [...encumbranceTiersDef.cles]],
+  [actionsDef.file, [...actionsDef.cles]],
+  [stakesDef.file, [...stakesDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -283,6 +287,8 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [skillsDef.file, skillsDef.VARIANT_RESOLVED_FIELDS],
   [optionsDef.file, optionsDef.VARIANT_RESOLVED_FIELDS],
   [encumbranceTiersDef.file, encumbranceTiersDef.VARIANT_RESOLVED_FIELDS],
+  [actionsDef.file, actionsDef.VARIANT_RESOLVED_FIELDS],
+  [stakesDef.file, stakesDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
 /** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */

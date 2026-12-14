@@ -180,7 +180,7 @@ export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantag
  *  `testStatePenaltyParts`, `engine/skills.ts`) — un Test de COMBAT leur substitue `conditionModLines`.
  *  Le découpage positionnel est VÉRIFIÉ par l'oracle du canal (`rawCombatTestBase`), jamais supposé. */
 function partsHorsEtats(actor: Combatant, t: NonNullable<RollLineBase['test']>, cat: Catalogue): ModLine[] {
-  const etats = testStatePenaltyParts(actor, t.skill?.id, { sense: t.sense, disease: t.disease, characteristic: t.characteristic }, cat).filter((p) => p.value !== 0).length;
+  const etats = testStatePenaltyParts(actor, t.skill?.id, { sense: t.sense, disease: t.disease, contexte: t.contexte, characteristic: t.characteristic }, cat).filter((p) => p.value !== 0).length;
   return testValueParts(actor, t, t.sense, cat).slice(etats);
 }
 
@@ -203,7 +203,7 @@ function combatValueSplit(
     ? skillBaseValue(actor, t, cat)
     : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) - charLines.reduce((s, l) => s + l.value, 0);
   const parts = canal.kind === 'test'
-    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease }, cat)]
+    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease, contexte: t?.contexte }, cat)]
     : [...charLines, ...combatValueModParts(actor, canal.kind, canal.weapon, cat)];
   const sum = parts.reduce((s, p) => s + p.value, 0);
   if (nue + sum + fused !== sup.base) return { ...sup, exact: false };
@@ -215,7 +215,7 @@ function combatChannelValue(actor: Combatant | undefined, canal: RollLineCombat,
   if (!actor) return 0;
   return canal.kind === 'test'
     ? rawCombatTestBase(actor, t, t.sense, cat)
-      + conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease }, cat).reduce((s, m) => s + m.value, 0)
+      + conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease, contexte: t?.contexte }, cat).reduce((s, m) => s + m.value, 0)
     : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) + combatValueModParts(actor, canal.kind, canal.weapon, cat).reduce((s, m) => s + m.value, 0);
 }
 

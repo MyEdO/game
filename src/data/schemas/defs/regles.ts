@@ -15,7 +15,7 @@ import { document } from '../grammaire/document';
 import { difficultySchema, enumNomme, maisonSchema, palierSchema, porteeDAssautSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
-import { sensDuJetonSchema, testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
+import { sensDuJetonSchema, testFixeSchema, porteurDeTestFixe, peurInfligeeSchema } from '../grammaire/mecanique';
 
 export const file = 'regles.json';
 export const famille = 'entite';
@@ -93,7 +93,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee'] as const;
 
 const doc = document(
   'regles',
@@ -111,6 +111,8 @@ const doc = document(
     rechargeParTestEtendu: z.boolean().optional(),
     /** LDB 16 l.113 ; CRB 036 l.183 */
     resultatChoisi: z.boolean().optional(),
+    /** LDB 09 l.287 ; CRB 037 l.33 */
+    peurInfligee: peurInfligeeSchema.optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -120,6 +122,7 @@ const doc = document(
     chargeAvecLaTailleDeLaMonture: { label: 'Charge avec la Taille de la monture', hint: 'Vrai : la Charge montée prend la Force et la Taille de la monture ; faux : le meilleur Bonus de Force du couple, la Taille du cavalier' },
     cibleEngageeExigee: { label: 'Cible engagée exigée', hint: 'Vrai : un attaquant Engagé ne frappe au Corps à corps qu’un de ses Engagés ; faux : toute cible à son Allonge' },
     resultatChoisi: { label: 'Résultat choisi', hint: 'Vrai : de corps à corps ou à bout portant, l’attaquant choisit le résultat de son jet contre une cible sans défense ; faux : le dé tiré réussit en Coup Critique, à toute portée' },
+    peurInfligee: { label: 'Peur infligée', hint: 'L’Indice de la Peur que la règle fait subir, lu par le moteur' },
     rechargeParTestEtendu: { label: 'Rechargement par Test étendu', hint: 'Vrai : recharger est un Test étendu de Projectiles vers l’Indice de Recharge, interrompu par une blessure ; faux : autant d’Actions que l’Indice, sans Test' },
   },
   {

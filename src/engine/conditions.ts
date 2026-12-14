@@ -26,6 +26,7 @@ import {
   type ConditionId,
   type RaisonDuRetrait,
   type ReverseQuery,
+  type ContexteDeTest,
   type CauseDuDeces,
 } from './types';
 import { evalCondition, flowLitLaCondition, walkFlow } from './flowCore';
@@ -909,12 +910,13 @@ function effectGlobalTestMod(e: ActiveEffect): number {
   return e.testModChar == null ? (e.testMod ?? 0) : 0;
 }
 
-/** Lignes des `testMod` GLOBAUX d'effets actifs, partagées par les deux détails nommés : les Sorts
- *  entre eux (LDB 46 l.119) et une même Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité
- *  (`retenirParPool`) ; le reste se somme (LDB 14 l.95). Hors du pool des États (LDB 16 l.13) et
- *  du gate `ignoreStatePenalties`. */
-function effectGlobalTestLines(c: Combatant, cat: Catalogue): ModLine[] {
-  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
+/** Lignes des `testMod` GLOBAUX d'effets actifs, partagées par les deux détails nommés, chacun borné à son contexte
+ *  (`testModContexte`) qui doit être celui du Test (`ctx.contexte`) : les Sorts entre eux (LDB 46 l.119) et une même
+ *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.95).
+ *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 */
+function effectGlobalTestLines(c: Combatant, ctx: Pick<EtatTestCtx, 'contexte'>, cat: Catalogue): ModLine[] {
+  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).filter((e) => e.testModContexte == null || e.testModContexte === ctx.contexte)
+    .map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
   return retenirParPool(lignes).map(({ pool: _pool, ...ligne }) => ligne);
 }
 
@@ -1041,7 +1043,7 @@ export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat:
   for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, poolWinner(auras)]) {
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   }
-  out.push(...effectGlobalTestLines(c, cat));
+  out.push(...effectGlobalTestLines(c, ctx, cat));
   for (const m of passiveGlobalTestParts(c, cat)) {
     const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
     if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
@@ -1067,7 +1069,7 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
 /** CONTEXTE d'un Test lu par le pool d'États (LDB 16 l.13) : Compétence testée, sens sollicité,
  *  maladie à laquelle le Test résiste, déplacement déclaré, Caractéristique testée (absente : celle de la Compétence),
  *  portée de l'attaque quand le Test en est une. */
-export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'> }
+export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest }
 
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */
@@ -1144,7 +1146,7 @@ export function testStatePenaltyParts(c: Combatant, skill: string | undefined = 
   const out: ModLine[] = [];
   const best = gagnantsDesEtats(c, { ...ctx, skill }, cat).pourcent;
   if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
-  out.push(...effectGlobalTestLines(c, cat));
+  out.push(...effectGlobalTestLines(c, ctx, cat));
   for (const m of passiveGlobalTestParts(c, cat)) {
     const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
     if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »

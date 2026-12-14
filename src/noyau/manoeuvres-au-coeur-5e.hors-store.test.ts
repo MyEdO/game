@@ -97,7 +97,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       distraire(E, true);
       expect(distrait(E)?.duration, 'jusqu’à la fin du prochain Turn de H').toEqual({ scale: 'tours', par: H.id, left: 2 });
       expect(elanDe(vif(E)), 'le Momentum perdu').toBe(0);
-      expect(campGain(banc.getState, vif(E), 1, 'commandementEnCombat'), 'aucun regain').toBeNull();
+      expect(campGain(banc.getState, vif(E), 1, 'commandementDuCRB'), 'aucun regain').toBeNull();
       expect(elanDe(vif(E))).toBe(0);
       expect(avantageDuTest(vif(E), RAGOT, 71, cibleDuTest(50), DISTRAIRE_5E), 'aucun Test avec l’Advantage').toBeNull();
     });

@@ -795,6 +795,73 @@
     ]
   },
   {
+    "id": "intimider-en-combat",
+    "type": "regles",
+    "label": "Intimider en combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intimidation-f-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "40094284e181d541"
+        },
+        {
+          "kind": "blocs",
+          "sec": "le-vieux-monde-est-une-scene",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "ebc68bb3f48559e4"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 124,
+      "note": "LDB 09 l.273, l.287"
+    },
+    "peurInfligee": {
+      "indice": 1,
+      "parDRApresLePremier": 0,
+      "maison": "L’Indice de la Peur d’Intimidation n’est pas chiffré (LDB 09 l.287) : 1, le plus bas que le livre pose (Sort Peur, Indice 1) ; la cible en sort par le Test étendu de Calme de LDB 21 l.25."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "037",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "intimidate-in-combat",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ce64db6317424c88"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 169,
+          "note": "CRB 037 l.33"
+        },
+        "peurInfligee": {
+          "indice": 1,
+          "parDRApresLePremier": 1
+        }
+      }
+    ]
+  },
+  {
     "id": "sur-la-defensive",
     "type": "regles",
     "label": "Sur la défensive",

@@ -18,10 +18,12 @@ import { rule } from '../../engine/policy';
 import { chebyshev } from '../../engine/grid';
 import { evalCondition } from '../../engine/flowCore';
 import { effectiveTalents } from '../../engine/talentsPossedes';
-import { skillBaseValue, type TestDesigne } from '../../engine/skills';
+import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
 import type { Combatant, Difficulty, Weapon } from '../../engine/types';
+import type { BattleState } from '../etat';
+import { sourcesEnVue } from './porteurs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { combatConditionCtx } from '../combat/flowEval';
 import { rollLine } from '../ligneDeJet';
 import { type Scene } from './scene';
@@ -85,23 +87,39 @@ const COMMANDANT_D_EQUIPE: CapaciteDeChef = {
   tient: (chef, commande, scene) => withinVoice(scene, commande, chef),
 };
 
-/** Le Chef de guerre que porte un Talent de `c`, et ce Talent. CRB 021 l.720 */
-function chefDeGuerreDe(c: Combatant, cat: Catalogue) {
+type ChefDeGuerre = NonNullable<EntreeDuDataset<'talents'>['chefDeGuerre']>;
+
+/** Le Chef de guerre de la forme `forme` que porte un Talent de `c`, ce Talent et son Niveau. CRB 021 l.720 ; LDB 10 l.1085 */
+function chefDeGuerreDe<K extends 'resiste' | 'niveauAuDR'>(c: Combatant, cat: Catalogue, forme: K) {
   for (const t of effectiveTalents(c, cat)) {
     const talent = entreeDe('talents', t.talentId, cat);
-    if (talent?.chefDeGuerre) return { def: talent.chefDeGuerre, talent };
+    const def = talent?.chefDeGuerre;
+    if (talent && def && forme in def) return { def: def as Extract<ChefDeGuerre, Record<K, unknown>>, talent, niveau: t.times };
   }
   return undefined;
 }
 
 /** Le Chef de guerre se tient tant qu'il vérifie la Condition de son Talent, sans portée. CRB 021 l.720 */
 const CHEF_DE_GUERRE: CapaciteDeChef = {
-  porte: (c, cat) => chefDeGuerreDe(c, cat) !== undefined,
+  porte: (c, cat) => chefDeGuerreDe(c, cat, 'resiste') !== undefined,
   tient: (chef, _commande, _scene, cat) => {
-    const porte = chefDeGuerreDe(chef, cat);
+    const porte = chefDeGuerreDe(chef, cat, 'resiste');
     return !!porte && evalCondition(porte.def.valideSi, combatConditionCtx(chef, { catalogue: cat }), cat);
   },
 };
+
+/** Le DR que prête à `allie` le plus haut Chef de guerre de son camp qu'il voit, en action, au Test de la seule
+ *  Caractéristique `niveauAuDR` de sa forme : son Niveau, tant que `allie` ne l'a pas pris ce Round
+ *  (`chefDeGuerreRound`) ; 0 sinon. LDB 10 l.1085 ; maison de Seigneur de guerre. PURE. */
+export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, allie: Combatant, test: SujetContextualise, cat: Catalogue): number {
+  if (!scene || test.skill || !test.characteristic || allie.chefDeGuerreRound === battle.round) return 0;
+  const niveaux = [...sourcesEnVue(battle, scene, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]
+    .flatMap((s) => {
+      const porte = chefDeGuerreDe(s, cat, 'niveauAuDR');
+      return porte && porte.def.niveauAuDR === test.characteristic ? [porte.niveau] : [];
+    });
+  return Math.max(0, ...niveaux);
+}
 
 /** Le chef de `commande` pour la `capacite` : le plus récent de `commandePar` qui la porte, s'il est en action et la
  *  tient encore, sinon aucun (sans repli sur un plus ancien). Re-validé à CHAQUE lecture : le bonus lapse de lui-même.
@@ -122,7 +140,7 @@ export function valeurDuChefDeGuerre(
   scene: Scene | null, combatants: readonly Combatant[], spec: { actor: Combatant; test: TestDesigne; difficulty: Difficulty; combat?: { kind: 'test'; weapon?: never } }, psych: string, cat: Catalogue,
 ): { valeur: number; dansLaValeur: ModLine[] } | Record<string, never> {
   const chef = effectiveCommander(scene, spec.actor, combatants, CHEF_DE_GUERRE, cat);
-  const porte = chef && chefDeGuerreDe(chef, cat);
+  const porte = chef && chefDeGuerreDe(chef, cat, 'resiste');
   if (!chef || !porte || porte.def.resiste.id !== psych) return {};
   const ecart = skillBaseValue(chef, COMMANDEMENT, cat) - skillBaseValue(spec.actor, spec.test, cat);
   if (ecart <= 0) return {};

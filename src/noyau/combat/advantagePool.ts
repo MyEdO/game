@@ -261,13 +261,20 @@ export function campSpend(get: Get, c: Combatant, n: number): FaitDAvantage | nu
   return variation(c, avant, spendableAdvantage(battle, c), catalogueDu(get()));
 }
 
-/** SEUL transfert de Momentum : `donneur` le perd (`campSpend`), et le Flow rendu le donne à chacun des `receveurs`.
- *  CRB 037 l.29 ; CRB 021 l.228 */
-export function cederLeMomentum(get: Get, donneur: Combatant, receveurs: readonly Combatant[]): Flow {
-  campSpend(get, donneur, 1);
+/** SEUL transfert d'élan, d'1 à chacun des `receveurs` par élan que `donneur` perd : sans `apresReussite`, il le perd
+ *  tout de suite (`campSpend`), une fois, et le Flow rendu le donne ; avec, le Flow rendu, joué à la réussite du Test, le
+ *  transfère une fois, puis une fois de plus par DR, tant que l'élan dépensable de `donneur` le paie. CRB 037 l.29 ;
+ *  CRB 021 l.228 ; LDB 09 l.128 */
+export function cederLeMomentum(get: Get, donneur: Combatant, receveurs: readonly Combatant[], apresReussite = false): Flow {
+  const don: Flow[] = receveurs.map((r) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: r.id, ops: [{ op: 'gainAdvantage', amount: 1 }] } }));
+  if (!apresReussite) {
+    campSpend(get, donneur, 1);
+    return { kind: 'sequence', etapes: don };
+  }
+  const transfert: Flow = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: donneur.id, ops: [{ op: 'spendAdvantage', amount: 1 }] } }, ...don] };
   return {
     kind: 'sequence',
-    etapes: receveurs.map((r) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: r.id, ops: [{ op: 'gainAdvantage', amount: 1 }] } })),
+    etapes: Array.from({ length: spendableAdvantage(get().battle, donneur) }, (_, dr): Flow => (dr ? { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: dr }, alors: transfert } : transfert)),
   };
 }
 

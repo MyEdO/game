@@ -864,21 +864,42 @@
   {
     "id": "transmettre-le-momentum",
     "type": "actions",
-    "label": "Transmettre le Momentum",
+    "label": "Transférer l’Avantage",
     "icon": "action/commander",
     "surface": "grille",
     "gate": [
-      "regle-du-commandement-en-combat",
+      "action-libre",
       "momentum-transmissible"
     ],
     "run": "transmettreLeMomentum",
     "candidates": "allies-a-portee-de-voix",
-    "coutAction": "gratuit",
+    "coutAction": "action",
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 169,
-      "note": "CRB 037 l.29"
+      "book": "livre-de-base",
+      "page": 120,
+      "note": "LDB 09 l.128 ; LDB 13 l.106"
     },
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "maison": "L’Avantage en plus de chaque DR va à l’allié choisi (LDB 09 l.128 « alloué aux alliés de votre choix »)."
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Transmettre le Momentum",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 169,
+          "note": "CRB 037 l.29"
+        },
+        "gate": "momentum-transmissible",
+        "coutAction": "gratuit"
+      }
+    ],
     "rendu": null
   },
   {
@@ -888,22 +909,37 @@
     "icon": "action/commander",
     "surface": "grille",
     "gate": [
-      "regle-du-commandement-en-combat",
+      "action-libre",
       "sans-l-etat"
     ],
     "run": "encourager",
     "candidates": "allies-a-portee-de-voix",
-    "coutAction": "gratuit",
-    "maison": "Les États Brisés retirés en plus vont d’abord à l’allié choisi, puis aux alliés Brisés les plus proches à portée de voix, pour le joueur comme pour l’IA (CRB 037 l.27 « from that ally or another » ; lecture A51 de #6165).",
+    "coutAction": "action",
+    "maison": "Les subalternes : les alliés du camp à portée de voix ; les encouragés sont l’allié choisi, puis les plus proches, jusqu’à Bonus de Sociabilité + DR (LDB 09 l.124-126 ; lecture de #6165) ; l’IA encourage l’allié le plus proche qui a une Psychologie à tester.",
     "rule": {
       "id": "brise",
       "type": "etat"
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 169,
-      "note": "CRB 037 l.27"
+      "book": "livre-de-base",
+      "page": 120,
+      "note": "LDB 09 l.124-126 ; LDB 13 l.106, l.118"
     },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 169,
+          "note": "CRB 037 l.27"
+        },
+        "maison": "Les États Brisés retirés en plus vont d’abord à l’allié choisi, puis aux alliés Brisés les plus proches à portée de voix, pour le joueur comme pour l’IA (CRB 037 l.27 « from that ally or another » ; lecture A51 de #6165).",
+        "gate": "sans-l-etat",
+        "coutAction": "gratuit"
+      }
+    ],
     "rendu": null
   },
   {
@@ -913,18 +949,30 @@
     "icon": "drapeau/peur",
     "surface": "grille",
     "gate": [
-      "regle-du-commandement-en-combat",
       "action-libre",
       "adversaire-a-intimider"
     ],
     "run": "tenterDIntimider",
     "coutAction": "action",
-    "maison": "Le groupe : les adversaires en vue d’une même bande ; « bien mené » : son chef est debout, ni Brisé ni Inconscient, et a des Augmentations en Commandement (CRB 037 l.33-37 ; lecture A50 de #6165).",
+    "maison": "Un seul Test opposé, contre le meilleur Calme des adversaires en vue ; la Peur touche jusqu’à Bonus de Force + DR d’entre eux, l’adversaire choisi d’abord, puis les plus proches (LDB 09 l.273, l.287 ; l’opposant d’un groupe est muet, LDB 12 l.160-166).",
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 169,
-      "note": "CRB 037 l.31-37"
+      "book": "livre-de-base",
+      "page": 124,
+      "note": "LDB 09 l.273, l.287"
     },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 169,
+          "note": "CRB 037 l.31-37"
+        },
+        "maison": "Le groupe : les adversaires en vue d’une même bande ; « bien mené » : son chef est debout, ni Brisé ni Inconscient, et a des Augmentations en Commandement (CRB 037 l.33-37 ; lecture A50 de #6165)."
+      }
+    ],
     "rendu": null
   },
   {

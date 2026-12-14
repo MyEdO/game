@@ -48,7 +48,7 @@ export const GATES_D_ACTION = [
   'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'coop', 'equipage-suffisant', 'navire-action',
   'arme-a-recharger', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'set-de-melee', 'tireur',
   'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'poste-servi',
-  'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame', 'regle-du-commandement-en-combat',
+  'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
   'desarmement-connu', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'rang-a-transmettre',
 ] as const;
@@ -153,6 +153,10 @@ const champs = {
 /** L'entrée que les deux raffinements lisent, au type de ses champs. */
 type EntreeAction = { id: string } & z.output<z.ZodObject<typeof champs>>;
 
+/** Champs qu'une variante de `actions.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
+ *  (`entreeDe`). LDB 13 l.106 ; #1816 */
+export const VARIANT_RESOLVED_FIELDS = ['label', 'source', 'maison', 'gate', 'coutAction'] as const;
+
 const doc = document(
   'actions',
   famille,
@@ -191,6 +195,7 @@ const doc = document(
   },
   {
     exiges: ['icon'],
+    variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const a = v as EntreeAction;
@@ -253,5 +258,6 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+export const cles = doc.cles;
 
 export const exposition = doc.exposition;

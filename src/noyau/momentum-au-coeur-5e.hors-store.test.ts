@@ -108,7 +108,7 @@ describe('Momentum au cœur 5e', () => {
 
   it.each<RegleDElan>([
     'opposeGagneParEsquive', 'toucheSansOpposition', 'fuiteAdverse', 'desengagementAdverseRate', 'desengagementReussi',
-    'sortDuMemeDomaine', 'empoignadeGagnee', 'completeSansPlafond',
+    'sortDuMemeDomaine', 'testOpposeGagne', 'completeSansPlafond',
   ])('la règle de gain du LDB « %s » ne joue pas (#1816)', (regle) => {
     expect(elanApresGain(0, 1, 1, regle, undefined, CAT_5E)).toBe(0);
   });

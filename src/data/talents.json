@@ -5800,7 +5800,9 @@
           "skill": {
             "id": "commandement"
           },
-          "manual": true
+          "when": {
+            "kind": "roundDeCombat"
+          }
         }
       ]
     },
@@ -5809,6 +5811,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 145
+    },
+    "maison": "« pendant la guerre » : toute rencontre de combat (LDB 10 l.1081) ; les subalternes : les alliés du camp qui voient le porteur ; « un Test de Force Mentale par Round » : le premier Test de la seule Force Mentale réussi du Round, l’allié « pouvant » ajouter le bonus (LDB 10 l.1085 ; lecture de #6165).",
+    "chefDeGuerre": {
+      "niveauAuDR": "force-mentale"
     },
     "variants": [
       {

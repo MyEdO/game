@@ -1,13 +1,13 @@
 /**
  * Encourager et Intimider au cœur `5e` (#6165), joués sous le jeu des tests 5e (`DUEL_5E`), depuis le CRB : un Test de
  * Commandement retire l'État Brisé d'un allié, plus un par DR après le premier (CRB 037 l.27, A51) ; un Test
- * d'Intimidation opposé fait Peur à la cible, d'Indice 1 plus 1 par DR après le premier (CRB 037 l.31-37). Témoin 4e :
- * ni l'un ni l'autre ne s'offre.
+ * d'Intimidation opposé fait Peur à la cible, d'Indice 1 plus 1 par DR après le premier (CRB 037 l.31-37). Le cœur
+ * 4e : `commandement-en-combat-au-coeur-4e.hors-store.test.ts`.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_4E, DUEL_5E } from './elanDuDuel.testkit';
+import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_5E } from './elanDuDuel.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { poserLElan } from '../engine/elan';
 import { openRoundEndCascade, runEnemyAI } from './combatFlow';
@@ -262,14 +262,5 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       vif(E).dead = true;
       expect(offres(H, 'intimider').map((o) => o.gate)).toEqual([{ ok: false, reason: 'aucun adversaire en vue à intimider' }]);
     });
-  });
-
-  it('témoin 4e : ni Encourager ni Intimider ne s’offrent, et leurs verbes ne font rien', () => {
-    const { H: [M, A], E: [E] } = combat([herosDeLElan(), herosDeLElan('A')], 1, DUEL_4E);
-    briser(A, 1);
-    expect([...offres(M, 'encourager'), ...offres(M, 'intimider')]).toEqual([]);
-    banc.getState().encourager(A.id, COND.brise);
-    banc.getState().tenterDIntimider(E.id);
-    expect([banc.getState().pendingTest, banc.getState().pendingCascade]).toEqual([null, null]);
   });
 });

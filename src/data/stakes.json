@@ -1801,17 +1801,30 @@
     "type": "stakes",
     "label": "Intimider",
     "cascade": "flux",
-    "template": "Test opposé d’Intimidation contre Calme, ou contre le Commandement du chef d’une bande bien menée — réussi : la cible a Peur de l’intimidateur, d’Indice 1, plus 1 par DR au-delà du premier.",
+    "template": "Test opposé d’Intimidation contre le meilleur Calme des adversaires en vue — réussi : jusqu’à Bonus de Force + DR d’entre eux ont Peur de l’intimidateur, d’Indice 1. Le gagnant gagne +1 Avantage.",
     "form": "descripteur",
     "rule": {
       "id": "peur",
       "type": "psychology"
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 169,
-      "note": "CRB 037 l.31-37"
-    }
+      "book": "livre-de-base",
+      "page": 124,
+      "note": "LDB 09 l.273, l.287 ; LDB 14 l.208"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Test opposé d’Intimidation contre Calme, ou contre le Commandement du chef d’une bande bien menée — réussi : la cible a Peur de l’intimidateur, d’Indice 1, plus 1 par DR au-delà du premier.",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 169,
+          "note": "CRB 037 l.31-37"
+        }
+      }
+    ]
   },
   {
     "id": "desarmer-test",
@@ -2683,36 +2696,67 @@
   {
     "id": "momentum-transmis",
     "type": "stakes",
-    "label": "Transmettre le Momentum",
+    "label": "Transférer l’Avantage",
     "cascade": "combat",
-    "template": "Réussite : l’allié choisi gagne le Momentum. Échec : rien. Le Momentum du meneur est perdu dans les deux cas.",
+    "template": "Réussite : l’allié choisi gagne 1 Avantage, plus 1 par DR, pris à l’Avantage du meneur. Échec : rien.",
     "form": "descripteur",
     "rule": {
       "id": "avantage",
       "type": "regle"
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 169,
-      "note": "CRB 037 l.29"
-    }
+      "book": "livre-de-base",
+      "page": 120,
+      "note": "LDB 09 l.128"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Transmettre le Momentum",
+        "template": "Réussite : l’allié choisi gagne le Momentum. Échec : rien. Le Momentum du meneur est perdu dans les deux cas.",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 169,
+          "note": "CRB 037 l.29"
+        }
+      }
+    ]
   },
   {
     "id": "encouragement",
     "type": "stakes",
     "label": "Encourager",
     "cascade": "combat",
-    "template": "Réussite : l’allié choisi perd un État Brisé, plus un par DR au-delà du premier, de lui ou d’un autre allié. Échec : rien.",
+    "template": "Réussite : l’allié choisi, puis les plus proches à portée de voix, jusqu’à Bonus de Sociabilité + DR, gagnent +10 aux Tests de Psychologie jusqu’à la fin du prochain Round. Échec : rien.",
     "form": "descripteur",
     "rule": {
-      "id": "brise",
-      "type": "etat"
+      "id": "commandement",
+      "type": "skill"
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 169,
-      "note": "CRB 037 l.27"
-    }
+      "book": "livre-de-base",
+      "page": 120,
+      "note": "LDB 09 l.126"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Réussite : l’allié choisi perd un État Brisé, plus un par DR au-delà du premier, de lui ou d’un autre allié. Échec : rien.",
+        "rule": {
+          "id": "brise",
+          "type": "etat"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 169,
+          "note": "CRB 037 l.27"
+        }
+      }
+    ]
   },
   {
     "id": "competence-avantage",
