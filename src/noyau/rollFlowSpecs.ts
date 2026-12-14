@@ -444,6 +444,7 @@ function requeteDEtape(st: CascadeStep, rangee: { teste?: CeQueTeste }): Reverse
  *  `lancer` ; `jetAnnuler` et `jetValider` agissent sur la fenêtre entière, sans rangée. */
 export interface VerbesDeJet {
   [NOM_DU_VERBE_DE_JET.lancer]: (flux: FluxDuVerbe<'lancer'>, pid?: IdDeRangee) => void;
+  [NOM_DU_VERBE_DE_JET.gagnerUnAvantage]: (flux: FluxDuVerbe<'gagnerUnAvantage'>, pid?: IdDeRangee) => void;
   [NOM_DU_VERBE_DE_JET.relancer]: (flux: FluxDuVerbe<'relancer'>, pid?: IdDeRangee) => void;
   [NOM_DU_VERBE_DE_JET.ajouterUnDR]: (flux: FluxDuVerbe<'ajouterUnDR'>, pid?: IdDeRangee) => void;
   [NOM_DU_VERBE_DE_JET.pactiser]: (flux: FluxDuVerbe<'pactiser'>, pid?: IdDeRangee) => void;
@@ -494,6 +495,7 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
       if (rangee !== undefined || !rangeeFacultative(f, 'lancer')) h.lancer(get, set, rangee);
       else h.lancerSansRangee(get, set, FLOW_VERBS[f].kind === 'multi' && FLOW_VERBS[f].pidIsActor);
     }),
+    [NOM_DU_VERBE_DE_JET.gagnerUnAvantage]: simple('gagnerUnAvantage'),
     [NOM_DU_VERBE_DE_JET.relancer]: simple('relancer'),
     [NOM_DU_VERBE_DE_JET.ajouterUnDR]: simple('ajouterUnDR'),
     [NOM_DU_VERBE_DE_JET.pactiser]: simple('pactiser'),
@@ -1531,7 +1533,7 @@ export const FLOWS = paresseux({
         return { result: { roll: f.roll, target: value, sl: f.sl, damage: degatsDEnfoncement(actor, arme, f.sl, p.doorBE) } };
       }
       const t = rollTest(jet, value, 'intermediaire', battleRng());
-      return { result: { roll: t.roll, target: t.target, sl: t.sl, damage: degatsDEnfoncement(actor, arme, t.sl, p.doorBE) } };
+      return { result: { ...cibleMesuree(t), roll: t.roll, sl: t.sl, damage: degatsDEnfoncement(actor, arme, t.sl, p.doorBE) } };
     },
     outcome: (r) => cleanRollOutcome(r.result), // d100 propre réussi (LDB 12 l.25-28)
     caps: { forcer: true },
@@ -1884,7 +1886,7 @@ export const FLOWS = paresseux({
         const f = forcedTR(jet, die, cibleDe(p), issue.sl);
         return { ...issue, roll: f.roll, sl: f.sl, forcee: true };
       }
-      return issueDuDeDuTest(_s, p, actor, jeterLeTest(jet, cibleDe(p), battleRng()));
+      return deDuTest.write(_s, p, actor, _get, jeterLeTest(jet, cibleDe(p), battleRng()));
     },
     outcome: (p) => rollOutcome(p), // d100 propre réussi (LDB 12 l.11)
     bonus: {

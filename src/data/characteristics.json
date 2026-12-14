@@ -398,6 +398,29 @@
               "note": "CRB 025 l.10"
             },
             "surEchecSeulement": false
+          },
+          {
+            "id": "gagnerUnAvantage",
+            "label": "Gagner un Avantage",
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "025",
+              "parts": [
+                {
+                  "kind": "blocs",
+                  "sec": "spend-a-fortune-point-to",
+                  "secOcc": 1,
+                  "b0": 0,
+                  "b1": 0,
+                  "sum": "ff4d888ac3d7936f"
+                }
+              ]
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 133,
+              "note": "CRB 025 l.9"
+            }
           }
         ]
       }
