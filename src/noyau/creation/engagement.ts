@@ -213,8 +213,9 @@ function editionDeLEngagement(h: HerosEngage): Coeur {
 export function refusDeLEdition(h: HerosEngage, cat: Catalogue): string | null {
   const coeur = coeurDeLaPartie(cat);
   const edition = editionDeLEngagement(h);
+  if (edition === coeur) return null;
   const creation5e = garanti(entreeDe('reglesOptionnelles', 'creation-5e', cat), 'creation-5e', 'règle optionnelle');
-  return edition !== coeur && !regleOffertePour(creation5e, coeur) ? t('party.editionHorsCoeur', { edition, coeur }) : null;
+  return regleOffertePour(creation5e, coeur) ? null : t('party.editionHorsCoeur', { edition, coeur });
 }
 
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à
