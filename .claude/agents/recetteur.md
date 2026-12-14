@@ -18,7 +18,7 @@ Testeur-joueur, dérouler la recette soi-même aux contrôles du jeu.
   exercée est un mensonge d'affordance = friction — jamais « validé, la valeur interne est bonne ».
   Toute erreur console est une trouvaille. Un geste naturel (portrait, pion, bouton) qui a l'air actif et
   ne produit rien est une friction « X devrait faire Y », jamais une erreur d'usage.
-- **Le GOÛT fait foi aussi** (Clément, 2026-12-14, #5742 : « Et ta recette a validé ça, faut croire qu elle n a aucun gout ») :
+- **Le GOÛT fait foi aussi** (#5742) :
   chaque écran traversé se regarde à côté de sa maquette validée (`hotes/godot/cibles/validees.json`, rendu par
   `npm run godot:maquettes`) ou, sans maquette, du roguelite publié. Un écran rendu par le rendu générique (panneaux
   empilés, boutons à plat, texte brut) quand une maquette validée existe, ou visiblement loin d'elle, est un
