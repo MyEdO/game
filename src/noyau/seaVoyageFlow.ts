@@ -188,7 +188,7 @@ import {
   SUCCES_MINIME_CAP,
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas } from '../engine/provisions';
-import { toMoney, toBrass, formatMoney, fromBrass } from '../engine/money';
+import { toMoney, toBrass } from '../engine/money';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
   appliquerCritiqueDeNavire,
@@ -288,7 +288,8 @@ import {
   type RefusNonTentable,
 } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
-import { entreeDeFait, faitDEquipage, faitDeChargement, faitDeJauge, type Applique } from '../engine/faits';
+import { entreeDeFait, faitDAmelioration, faitDEquipage, faitDeChargement, faitDeJauge, type Applique } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { recapDe } from './recapLine';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 
@@ -3020,11 +3021,15 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   if (!vessel || !v) { refuserGeste(get, set, t('sv.noVesselToCareen')); return []; }
   const devis = devisDeChantier(vessel, refusDit(refusDeGesteAQuai(get())), get().party, get().catalogue);
   if (devis.refusCarenage) { refuserGeste(get, set, devis.refusCarenage); return []; }
-  const { carenageGold: cost, carenagePct: pct } = devis;
-  const costMoney = toMoney({ gold: cost });
-  if (cost > 0) payFromGroup(get, set, costMoney, { motif: 'navire' });
+  const cost = toMoney({ gold: devis.carenageGold });
+  const debits = devis.carenageGold > 0 ? garanti(payFromGroup(get, set, cost, { motif: 'navire' }), vessel.vehicleId, 'débit du carénage que le devis couvre') : {};
   set({ vessel: { ...vessel, fouling: { ...vessel.fouling, level: 0 }, modificateurs: (vessel.modificateurs ?? []).filter((m) => m.jusqua !== 'carenage') } }); // MDG 15 l.185
-  return [ligneDeTexte(t('sv.careened', { cost: cost ? t('sv.fragCareenCost', { cost, pct }) : '' }))];
+  const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire caréné');
+  const source = { libelle: t('fleuve.caleSeche') };
+  return [
+    ...(devis.foulLevel > 0 ? [entreeDeFait(coque, faitDeJauge(coque, 'salissures', -devis.foulLevel, 0), source)] : []),
+    ...faitsDuMouvement(get(), debits, -1, source),
+  ];
 }
 
 /** Devis de POSE d'une Amélioration navale (MDG 12 l.195-364 ; MSRC 12 l.21-25, l.54-135) : coût et poids
@@ -3074,12 +3079,16 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const devis = devisDAmelioration(vessel, traitId, units, s.party, refusDuQuai, port?.ref, get().catalogue);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return []; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
-  const { gold, enc, label } = devis;
+  const { gold, label } = devis;
   const jours = joursDuChantier(get(), devis.duree, battleRng());
-  payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' });
+  const debits = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' }), traitId, 'débit de l’Amélioration que le devis couvre');
   set({ vessel: { ...navire, upgrades: [...(navire.upgrades ?? []), { id: traitId, ...(units > 1 ? { value: units } : {}) }] } });
   get().avancerLeTemps(jours * MINUTES_PER_DAY);
-  return [ligneDeTexte(t('sv.upgradeInstalled', { label, gold, enc: enc ? t('sv.fragUpgradeEnc', { enc }) : '', duree: t('sv.dureeJours', { n: jours }) }))];
+  const coque = garanti(navireVise(get())?.coque, navire.vehicleId, 'coque du navire amélioré');
+  return [
+    entreeDeFait(coque, faitDAmelioration(coque, { id: traitId, nom: label }, units)),
+    ...faitsDuMouvement(get(), debits, -1, { libelle: dataLabel(label) }),
+  ];
 }
 
 // ── Événements de PORT (ch.15 l.127-129 + l.239-263) ─────────────────────────────────────────────
@@ -3188,12 +3197,18 @@ function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeDuJourna
   set({ vessel: { ...reste, escale: placeId, ...(recueillis.length ? { crew } : {}), ...(enCours.length ? { commissions: enCours } : {}) } });
   const n = recueillis.reduce((s, h) => s + h.count, 0);
   const port = nomDuLieu(get().worldMap, placeId);
-  for (const c of livrees) mouvementDeLaBourseDuGroupe(get, set, c.brass);
-  const coque = n ? garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire à quai') : undefined;
+  const coque = n || livrees.length ? garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire à quai') : undefined;
   const { crew: effectif } = shipboardSouls(get());
+  const lieu = { id: placeId, nom: port };
   return [
-    ...(coque ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, effectif, effectif + (vessel.crewLost ?? 0)))] : []),
-    ...livrees.map((c) => ligneDeTexte(t('eff.commissionLivree', { label: c.label, port, montant: formatMoney(fromBrass(c.brass)) }))),
+    ...(coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, effectif, effectif + (vessel.crewLost ?? 0)))] : []),
+    ...(coque ? livrees.flatMap((c) => {
+      const source = { libelle: dataLabel(c.label) };
+      return [
+        entreeDeFait(coque, { genre: 'effet', cible: coque.id, camp: campOf(coque), op: { op: 'commission', montant: { brass: c.brass } }, valeur: -1, lieu }, source),
+        ...faitsDuMouvement(get(), mouvementDeLaBourseDuGroupe(get, set, c.brass), 1, source),
+      ];
+    }) : []),
   ];
 }
 

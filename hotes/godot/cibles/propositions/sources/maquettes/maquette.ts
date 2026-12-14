@@ -8,13 +8,14 @@
 import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur.ts';
 import type { ZonesDuRecit } from '../../../../../../src/hote/recit.ts';
 import type { PlanDEdition } from '../../../../../kit/gabarits.ts';
+import type { ZonesDeLaFenetre } from './elements.ts';
 
 /** Un écran : ses états, chacun à son nom. */
 export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeCombat | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | Creation | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeCombat | EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | Creation | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
   | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition;
 
 /* ───────── le combat ───────── */
@@ -70,9 +71,8 @@ export interface MerDuCombat {
   batterie: Case[];
 }
 
-/** Ce qui s'ajoute au nom d'un testeur : un modificateur et sa valeur, un jet inversé, un rang parmi plusieurs, un DR
- *  qui compte plusieurs fois. */
-export type Modificateur = { nom: string; valeur?: number } | { nom: string; de: number; vers: number } | { nom: string; rang: number; sur: number } | { nom: string; facteur: number };
+/** Ce qui s'ajoute au nom d'un testeur : un modificateur et sa valeur, un DR qui compte plusieurs fois. */
+export type Modificateur = { nom: string; valeur?: number };
 
 /** Les deux d10 : la dizaine, l'unité. */
 export type Des = [number, number];
@@ -114,7 +114,6 @@ export interface HerosSansDe {
   mise:
     | { reserve: string; valeur: number }
     | { test: string; seuil: number }
-    | { critiqueSur: string }
     | { arme: string }
     | { engagement: { avantage: number; contre: string; adverse: number } }
     | { menace: string }
@@ -122,18 +121,6 @@ export interface HerosSansDe {
     | { decidePour: string }
     | { testeur: true };
   cout?: string;
-  marque?: string;
-}
-
-/** Celui qui subit la table qu'un jet impose : ce qui l'y mène (une table, un double), les dés et le d100 de la table
- *  tirée, l'issue du jet qui l'impose. */
-export interface Subit {
-  role: 'subit';
-  qui: string;
-  motif: string | { double: number };
-  des: Des;
-  tire?: number;
-  issue: { critique: number } | { unites: number } | { tableau: string };
 }
 
 /** Celle qu'une Influence corruptrice expose : la combattante, l'exposition, ses Points de Corruption sur son seuil. */
@@ -168,17 +155,6 @@ export interface Vise {
   comme: string;
 }
 
-export type Zone = 'tete' | 'corps' | 'brasD' | 'brasG' | 'jambeD' | 'jambeG';
-
-/** Celui qu'un Critique touche : le combattant, la zone et ce qu'elle dit, les Blessures perdues. */
-export interface Touche {
-  role: 'touche';
-  qui: string;
-  zone: Zone;
-  atteinte: string;
-  blessures: number;
-}
-
 /** Une ligne du détail d'une carte : des mots, un Test et son seuil (contre un autre), un Niveau d'incantation, les DR
  *  d'un Test étendu, la distance d'un combattant et la portée, un prix, une mesure sur son maximum. */
 export type LigneDeCarte = string | { test: string; seuil: number; contre?: number } | { ni: number } | { aCumuler: number } | { qui: string; distance: number; portee: number } | { prix: Sous } | { mesure: string; valeur: number; sur: number };
@@ -202,40 +178,12 @@ export interface GroupeDeCartes {
   cartes: Carte[];
 }
 
-/** Un réglage d'un jet avant le dé : son libellé, ses valeurs, celle qui est tenue. */
-export interface Reglage {
-  libelle: string;
-  valeurs: string[];
-  tenue: number;
-}
-
-/** Un réglage qui s'allume ou s'éteint. */
-export interface Bascule {
-  libelle: string;
-  allumee: boolean;
-}
-
-/** Ce sur quoi porte un jet : l'arme ou le Sort, la cible. */
-export interface Porte {
-  arme: string;
-  cible: string;
-}
-
-/** Une réaction de Défense et son seuil. */
-export interface Reaction {
-  nom: string;
-  seuil: number;
-}
-
 /** Ce qu'un Test décide : son libellé, une issue et son effet par ligne, celle que le dé désigne. */
 export interface Enjeu {
   libelle: string;
   issues: { issue: string; effet: string }[];
   tombee: number | null;
 }
-
-/** Un axe de Surincantation : son nom ; ses pas alloués sur ses pas et ce qu'ils donnent, ou sans objet. */
-export type AxeDeSurincantation = { nom: string; alloues: number; sur: number; effet: { cibles: number } | { facteur: number } } | { nom: string; sansObjet: true };
 
 /** Le verdict d'un Test, du point de vue de celui qui agit (LDB 12 l.105-117, l.124-127). */
 export type Verdict = 'reussite' | 'echec' | 'critique';
@@ -287,24 +235,10 @@ export interface IssueDuJet {
 export type Centre =
   /** Un jet tombé, quelle que soit la situation qui l'ouvre. */
   | IssueDuJet
-  /** Les réglages d'une attaque : la localisation (la zone choisie et son malus, « Au hasard » offert), les réglages,
-   *  les bascules, la note de ce qu'ils font. */
-  | { role: 'attaque'; porte: Porte; localisation: { libelle: string; zone: { id: Zone; nom: string } | null; malus: number | null; hasard: boolean }; reglages: Reglage[]; bascules: Bascule[]; note?: string }
-  /** La réaction d'une Défense avant le dé, ses réglages ; `sociale`, ce qui la permet à la place du Corps à corps. */
-  | { role: 'defense'; porte: Porte; reactions: Reaction[]; tenue: number; reglages: Reglage[]; sociale?: string }
   /** Un choix en cartes, sous l'annonce de ce qui l'ouvre : le round qui débute, le Sort qu'un lanceur incante. */
   | { role: 'choix'; annonce?: { round: number; sous: string } | { sort: string; lanceur: string; cible: string }; groupes: GroupeDeCartes[] }
   /** La consigne d'un geste à poser sur le champ. */
   | { role: 'consigne'; consigne: string }
-  /** L'effet d'un Coup Critique. */
-  | { role: 'critique'; nom: string; effet: string }
-  /** Une table qu'un jet impose : son nom, la table, sa règle ou l'effet tiré ; son d100, `null` à tirer. */
-  | { role: 'table'; nom: string; table: string; texte: string; tire?: number | null }
-  /** La Surincantation d'un Sort tombé : les cibles supplémentaires choisies, les pas alloués, chaque axe, les cibles. */
-  | { role: 'surincantation'; ni: number; sort: string; supplementaires: { choisies: number; sur: number }; pas: { alloues: number; sur: number }; axes: AxeDeSurincantation[]; cibles: { qui: string; comme: string }[] }
-  /** Un Test étendu avant le dé : le Niveau d'incantation à atteindre, le Sort, le cumul de ses DR, la phrase ; ce qu'il
-   *  décide. */
-  | { role: 'etendu'; ni: number; sort: string; cumul: number; phrase: string; enjeu?: Enjeu }
   /** La nature d'une Influence corruptrice, à choisir avant le dé, et ce que le Test décide. */
   | { role: 'nature'; libelle: string; cartes: Carte[]; enjeu: Enjeu }
   /** Les Tests de plusieurs testeurs, ligne à ligne : leur nom, leur Test commun, chaque ligne, la règle qui les départage ;
@@ -312,23 +246,11 @@ export type Centre =
   | { role: 'tests'; nom: string; test: string; lignes: LigneDeTest[]; regle?: { texte: string; effet: string }; somme?: true }
   /** Le Marchandage avant le dé : le lot, son estimation, ce que chaque issue du Test opposé fait au prix. */
   | { role: 'marchandage'; lot: LotMarchande; estimation: Sous; enjeux: EnjeuDuMarchandage[] }
-  /** Un Test d'équipage avant le dé : ce que le navire fait, sa cible, le réglage qui vaut pour tout le bord, ce qui le
-   *  modifie. */
-  | { role: 'equipage'; fait: string; cible?: string; reglage: Reglage; notes: NoteDEquipage[] }
   /** Un Test simple avant le dé : ce qui le pose, sa difficulté, les cartes du choix qu'il porte, la phrase de ce qu'il
    *  décide. */
   | { role: 'simple'; sur: string; difficulte?: { nom: string; valeur: number }; cartes?: Carte[]; phrase: string }
   /** Les réponses d'un dialogue, la première en tête. */
   | { role: 'dialogue'; reponses: Reponse[] };
-
-/** Ce qui modifie un Test d'équipage : un DR qui s'ajoute, les pièces d'un bord qui tirent, une règle. */
-export type NoteDEquipage = { nom: string; dr: number } | { pieces: number; bord: string } | string;
-
-/** Les autres rôles d'un Test d'équipage, chacun lancé à son tour : le héros, son poste, sa compétence, son seuil. */
-export interface Rangees {
-  role: 'rangees';
-  rangees: { qui: string; poste: string; competence: string; seuil: number }[];
-}
 
 /** Le lot marchandé : sa denrée, son Encombrement. */
 export interface LotMarchande {
@@ -362,6 +284,8 @@ export interface LigneDeTest {
 /** Un geste de la fenêtre : son libellé ; `principal`, celui qui la fait avancer ; sa raison de refus, lue au survol. */
 export interface Geste {
   libelle: string;
+  /** le verbe du noyau qu'il joue. */
+  verbe?: string;
   principal?: true;
   refus?: string;
   survol?: true;
@@ -381,8 +305,8 @@ export interface Reserve {
  *  dépensent. */
 export interface Fenetre {
   titre: string;
-  heros?: Testeur | HerosSansDe | Subit | Expose;
-  autre?: Testeur | Vise | Touche | Rangees | Interlocuteur;
+  heros?: Testeur | HerosSansDe | Expose;
+  autre?: Testeur | Vise | Interlocuteur;
   centre: Centre;
   gestes: Geste[];
   reserves: Reserve[];
@@ -396,6 +320,17 @@ export interface EtatDeCombat {
   combattants: Record<string, Combattant>;
   combat: Combat | null;
   fenetre: Fenetre;
+}
+
+/** Un état du combat sous la fenêtre de combat du kit, posée sur la cour et le tour qui se joue : les zones de l'écran
+ *  que l'hôte projette, que le kit monte (`GABARITS.fenetreDeCombat`, `hotes/kit/gabarits.ts`). */
+export interface EtatDeLaFenetre {
+  nom: string;
+  gabarit: 'fenetreDeCombat';
+  cour: Cour | MerDuCombat;
+  combattants: Record<string, Combattant>;
+  combat: Combat;
+  zones: ZonesDeLaFenetre;
 }
 
 /** Une action de la barre : son id (`src/data/actions.json` quand le jeu la nomme), son libellé ; armée, sa liste

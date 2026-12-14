@@ -4,6 +4,7 @@ import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee } from '../engine/
 import {
   entreeDeFait,
   faitDeChargement,
+  faitDAmelioration,
   faitDEquipage,
   faitDeGages,
   faitDeJauge,
@@ -56,7 +57,7 @@ import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { libelleDeLEntite, LIBELLE_DE_RESERVE, redigerLEntree, texteDeDuree, tonDeLEntree } from './journal';
+import { libelleDeLEntite, RESERVES, redigerLEntree, texteDeDuree, tonDeLEntree } from './journal';
 import { soberUpHangover } from '../engine/drunkenness';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
@@ -135,7 +136,7 @@ describe('le journal rédige une réserve par le champ que le modèle de l’éd
       expect([perte.champ, depense.champ]).toEqual([reserves.perteDeResilience, reserves.determination]);
       expect([perte.valeur, depense.valeur]).toEqual([-1, -1]);
       const phrases = [perte, depense].map((f) => redigerLEntree(entreeDeFait(h, f)));
-      expect(phrases).toEqual([perte, depense].map((f) => `Cobaye : −1 Point de ${t(LIBELLE_DE_RESERVE[f.champ])} (total ${f.total}).`));
+      expect(phrases).toEqual([perte, depense].map((f) => `Cobaye : −1 Point de ${t(RESERVES[f.champ].libelle)} (total ${f.total}).`));
       if (progression === '5e') expect(phrases.join(' '), 'la 5e ne connaît ni Résilience ni Détermination').not.toMatch(/Résilience|Détermination/);
     });
   }
@@ -760,6 +761,21 @@ describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d�
       genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'commission', montant: { brass: 48_000 } }, valeur: 1, ...(lieu ? { lieu } : {}),
     }, tempete);
     expect(redigerLEntree(pose({ id: 'altdorf', nom: 'Altdorf' }))).toBe(redigerLEntree(pose())?.replace(' (Tempête).', ' — Altdorf (Tempête).'));
+  });
+});
+
+describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 12 l.197 ; MDG 15 l.261 ; #6869)', () => {
+  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
+  const chantier = { libelle: fixtureText('Chantier') };
+  it.each<[string, FaitApplique, string, string]>([
+    ['une Amélioration', faitDAmelioration(coque(), { id: 'ancre', nom: 'Ancre' }, 1), 'La Sirène : Ancre installée (Chantier).', 'reussite'],
+    ['deux unités', faitDAmelioration(coque(), { id: 'cabine', nom: 'Cabine' }, 2), 'La Sirène : Cabine installée ×2 (Chantier).', 'reussite'],
+    ['la commission livrée à son port', { genre: 'effet', cible: 'n', camp: 'groupe', op: { op: 'commission', montant: { brass: 48_000 } }, valeur: -1, lieu: { id: 'altdorf', nom: 'Altdorf' } },
+      'La Sirène livre le colis — Altdorf (Chantier).', 'neutre'],
+  ])('%s', (_, fait, phrase, ton) => {
+    const e = entreeDeFait(coque(), fait, chantier);
+    expect(redigerLEntree(e)).toBe(phrase);
+    expect(tonDeLEntree(e)).toBe(ton);
   });
 });
 

@@ -12,6 +12,7 @@ import {
   applyVesselCritical,
   buildSeaPlan,
   continueSeaDayAfterCascade,
+  devisDAmelioration,
   finalizePortArrivalTo,
   installerLAmelioration,
   portCareenVessel,
@@ -20,6 +21,7 @@ import {
   vesselManann,
 } from './seaVoyageFlow';
 import { quitterLeLieu } from './lieuFlow';
+import { navireVise } from './navireOps';
 import { rollPortRepair } from '../engine/shipBuild';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { rollShipCritical } from '../engine/shipCritical';
@@ -48,9 +50,10 @@ import { shipboardSouls } from './shipCrew';
 import { t } from '../i18n';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { applyOps, type GameOp } from '../engine/ops';
-import { faitsDe, nomDeSource, type FaitApplique } from '../engine/faits';
+import { entreeDeFait, faitDAmelioration, faitDArgent, faitsDe, nomDeSource, type FaitApplique } from '../engine/faits';
+import { garanti } from '../lib/garanti';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
-import { avecLeMontant, formatMoney, fromBrass, toBrass } from '../engine/money';
+import { avecLeMontant, fromBrass, toBrass } from '../engine/money';
 import { checkBattleOver } from './combatFlow';
 import { humanizeFlow } from './codex/humanize';
 import { currentPort, devisDAchatEnPort, devisDAvitaillement, ouvrirLePort, recruterLEquipage, rolesRecrutables, vivresAchetables } from './portFlow';
@@ -1661,6 +1664,23 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     expect(get().vessel!.commissions).toBeUndefined();
   });
 
+  /** MUTATION : livrer la commission sans son port (`accosterLeNavire`, seaVoyageFlow.ts). I-L6.1 (#6869) */
+  it('C10-d — la commission livrée se lève sur la coque avec son port, puis l’argent de chaque héros crédité par tête (MDG 15 l.261)', () => {
+    escale('offre-de-mission');
+    avanceEtapeCascade(get, undefined, () => 'oui');
+    const [{ label }] = get().vessel!.commissions!;
+    escale(null);
+    const n = get().journal.length;
+    finalizePortArrivalTo(get, set, deuxPorts.places[0], true);
+    const coque = navireVise(get())!.coque;
+    const source = { libelle: fixtureText(label) };
+    const part = (200 * 240) / 3;
+    expect(get().journal.slice(n).filter((e) => e.sorte === 'fait' && (e.fait.genre === 'effet' || e.fait.genre === 'argent'))).toEqual([
+      entreeDeFait(coque, { genre: 'effet', cible: coque.id, camp: 'groupe', op: { op: 'commission', montant: { brass: 200 * 240 } }, valeur: -1, lieu: { id: 'A', nom: deuxPorts.places[0].label } }, source),
+      ...get().party.map((h) => entreeDeFait(h, faitDArgent(h, part), source)),
+    ]);
+  });
+
   it('Offre de mission : refuser le colis ne pose aucune commission', () => {
     escale('offre-de-mission');
     avanceEtapeCascade(get, undefined, () => 'non');
@@ -1721,14 +1741,29 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const poser = (traitId: string, d100: number) => {
       imposerLesD100(d100);
       const avant = get().gameTime;
-      const lignes = installerLAmelioration(get, set, traitId).map((e) => texteDe(e));
+      installerLAmelioration(get, set, traitId);
       vi.restoreAllMocks();
-      return { lignes, jours: (get().gameTime - avant) / MINUTES_PER_DAY };
+      return { jours: (get().gameTime - avant) / MINUTES_PER_DAY };
     };
     expect(poser('blindage-fer', 30)).toMatchObject({ jours: 3 });
-    const ancre = poser('ancre', 70);
-    expect(ancre.jours).toBe(7);
-    expect(ancre.lignes[0]).toContain(t('sv.dureeJours', { n: 7 }));
+    expect(poser('ancre', 70)).toMatchObject({ jours: 7 });
+  });
+
+  /** MUTATION : désigner l'Amélioration dans `traits` (`installerLAmelioration`, seaVoyageFlow.ts). I-L6.2 (#6869) */
+  it('C10-c — l’Amélioration installée se désigne dans `navalTraits`, puis l’argent de chaque héros débité (MDG 12 l.197)', () => {
+    escale(null);
+    const [payeur] = get().party;
+    creditBourse(get, set, payeur.id, { gold: 100000, silver: 0, brass: 0 });
+    const cat = get().catalogue;
+    const devis = devisDAmelioration(get().vessel, 'ancre', 1, get().party, null, undefined, cat);
+    const applique = installerLAmelioration(get, set, 'ancre');
+    const coque = navireVise(get())!.coque;
+    const [amelioration] = faitsDe(applique).flatMap((f) => (f.genre === 'amelioration' ? [f.amelioration] : []));
+    expect(applique).toEqual([
+      entreeDeFait(coque, faitDAmelioration(coque, { id: 'ancre', nom: garanti(entreeDe('navalTraits', 'ancre', cat), 'ancre', 'Amélioration').label }, 1)),
+      entreeDeFait(payeur, faitDArgent(payeur, -toBrass({ gold: garanti(devis.gold, 'ancre', 'prix de l’ancre'), silver: 0, brass: 0 })), { libelle: fixtureText(amelioration.nom) }),
+    ]);
+    expect(entreeDe('navalTraits', amelioration.id, cat)?.label).toBe(amelioration.nom);
   });
 
   /** À quai à Erengrad avec la seule rangée `id` à l'escale, cale suivie (10 rations-jour, 100 L), 10 CO de plus. */
@@ -1775,13 +1810,17 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     expect(devis.vivres.find((v) => v.id === PRESERVEE)?.prix).toEqual(fromBrass(RATION_PRESERVEE * facteur));
 
     const avant = cale();
+    const n = get().journal.length;
     get().avitaillerLeNavire(quantites, 1);
     expect(cale()).toEqual({
       provisions: { [PRESERVEE]: 11, [FRAIS]: 4, [BISCUITS]: 2 },
       eau: avant.eau! + 145,
       bourse: avant.bourse - total,
     });
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('port.avitaille', { rations: 7, tonneaux: 1, cost: formatMoney(devis.total) }));
+    const dits = get().journal.slice(n);
+    const argent = dits.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'argent');
+    expect(dits.slice(0, argent).every((e) => e.sorte === 'fait' && (e.fait.genre === 'possession' || e.fait.genre === 'chargement')), 'les biens, puis l’argent').toBe(true);
+    expect(dits.slice(argent).reduce((somme, e) => somme + (e.sorte === 'fait' && e.fait.genre === 'argent' ? e.fait.valeur : 0), 0)).toBe(-total);
   });
 
   it('à quai en région inconnue les vivres payants sont refusés, les vivres gratuits et l’eau restent accessibles', () => {

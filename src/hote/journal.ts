@@ -41,6 +41,7 @@ import {
   type FaitDIvresse,
   type FaitDObjet,
   type ChampDeReserve,
+  type IconId,
   type IssueDObjet,
   penaliteDIvresse,
   rangeeDIvresse,
@@ -95,13 +96,18 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true,
 };
 
-/** Le libellé de la réserve qu'écrit un fait `reserve`, celui de la fiche. */
-export const LIBELLE_DE_RESERVE = {
-  fate: 'ecran.destin', fortune: 'ecran.fiche.chance', resilience: 'ecran.fiche.resilience', resolve: 'ecran.fiche.determination', fortuneDeBase: 'ecran.fiche.baseDeChance',
-} as const satisfies Record<ChampDeReserve, MsgKey>;
+/** Chaque réserve de Points, par le champ qu'elle écrit : son libellé, celui de la fiche, et l'id de son dessin au registre
+ *  des icônes (`null` : sans). LDB 17 ; CRB 116 l.35 */
+export const RESERVES = {
+  fate: { libelle: 'ecran.destin', icone: 'ressource/destin' },
+  fortune: { libelle: 'ecran.fiche.chance', icone: 'interface/etoile' },
+  resilience: { libelle: 'ecran.fiche.resilience', icone: 'ressource/resilience' },
+  resolve: { libelle: 'ecran.fiche.determination', icone: 'melee/poing' },
+  fortuneDeBase: { libelle: 'ecran.fiche.baseDeChance', icone: null },
+} as const satisfies { [C in ChampDeReserve]: { libelle: MsgKey; icone: IconId | null } };
 
 /** Le nom du bien d'un fait de possession : son libellé au catalogue, le nom de son profil personnalisé, ou celui de la
  *  Possession du registre. */
@@ -769,7 +775,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     }
     case 'reserve': {
       const n = Math.abs(f.valeur);
-      const fragments = { name, n, s: pluriel(n), res: t(LIBELLE_DE_RESERVE[f.champ]), src: source ? ` (${source})` : '', total: f.total };
+      const fragments = { name, n, s: pluriel(n), res: t(RESERVES[f.champ].libelle), src: source ? ` (${source})` : '', total: f.total };
       if (f.valeur < 0) return t('op.ressourcePerdue', fragments);
       return t('op.ressourceGagnee', { ...fragments, duree: fragmentPendant(f.duree) });
     }
@@ -800,6 +806,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       src: source ? ` (${source})` : '',
     });
     case 'objet': return texteDObjet(f, name);
+    case 'amelioration': return t('journal.amelioration', {
+      name, amelioration: f.amelioration.nom, n: f.valeur > 1 ? ` ×${f.valeur}` : '', src: source ? ` (${source})` : '',
+    });
     case 'jauge': return t(`journal.jauge.${f.jauge}`, {
       name, delta: avecSigne(f.valeur), total: f.total,
       facteur: f.facteur ? t('journal.jauge.facteur', { facteur: f.facteur.nom }) : '',

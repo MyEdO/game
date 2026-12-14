@@ -57,7 +57,7 @@
 .depart .plaque{flex:none}
 .depart p{margin:4px 0 0;font-style:italic;font-size:12.5px;line-height:16px;color:var(--creme-2)}
 
-/* le Marchandage : le bandeau de jet du combat (`../combat/jet.css`, lié avant cette feuille), à sa place ; ce que la
+/* le Marchandage : le bandeau de jet du combat (`hotes/kit/jet.css`, que `../gestes.css` importe), à sa place ; ce que la
    famille y change : un centre plus large pour les prix, des libellés sur une ligne */
 #jet .fond{grid-template-columns:1fr 340px 1fr}
 .camp .issue b{text-transform:none}

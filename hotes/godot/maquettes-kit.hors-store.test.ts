@@ -19,7 +19,7 @@ import { listerEntrees } from '../../scripts/guards/lib/lister.mjs';
 const RACINE = fileURLToPath(new URL('../../', import.meta.url));
 const SOURCES = 'hotes/godot/cibles/propositions/sources/';
 /** Le kit, depuis la racine : un dossier (fini par `/`) et tout ce qu'il contient, ou un fichier. */
-const KIT = ['hotes/kit/', ...['gestes.js', 'combat/jet.js', 'lieux-et-nuit/commun.js', 'outils/outils.js'].map((f) => `${SOURCES}${f}`)];
+const KIT = ['hotes/kit/', ...['gestes.js', 'lieux-et-nuit/commun.js', 'outils/outils.js'].map((f) => `${SOURCES}${f}`)];
 /** Une marque écrite : en attribut, par `dataset` ou par `setAttribute`. */
 const ECRITURE = /data-(?:primitive|emplacement)\s*=|dataset\.(?:primitive|emplacement)\s*=(?!=)|setAttribute\(\s*['"`]data-(?:primitive|emplacement)/;
 
@@ -94,7 +94,7 @@ describe('la tête du kit', () => {
     const importe = (chemin: string) => [...readFileSync(join(RACINE, chemin), 'utf8').matchAll(/@import url\(([^)]+)\)/g)]
       .map(([, url]) => relative(RACINE, join(RACINE, chemin, '..', url ?? '')).split('\\').join('/'));
     expect(importe('hotes/kit/kit.css')).toEqual([JETONS, 'hotes/kit/ronds.css', 'hotes/kit/plaques.css', 'hotes/kit/titres.css', 'hotes/kit/cadres.css', 'hotes/kit/lignes.css',
-      'hotes/kit/jauges.css', 'hotes/kit/portraits.css', 'hotes/kit/pages.css', 'hotes/kit/onglets.css', 'hotes/kit/bourses.css', 'hotes/kit/saisies.css', 'hotes/kit/bulles.css', 'hotes/kit/recit.css']);
+      'hotes/kit/jauges.css', 'hotes/kit/portraits.css', 'hotes/kit/pages.css', 'hotes/kit/onglets.css', 'hotes/kit/bourses.css', 'hotes/kit/saisies.css', 'hotes/kit/bulles.css', 'hotes/kit/recit.css', 'hotes/kit/jet.css']);
     expect(importe(`${SOURCES}gestes.css`)).toEqual(importe('hotes/kit/kit.css'));
   });
 });

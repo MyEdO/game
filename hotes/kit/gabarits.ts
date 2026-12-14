@@ -15,8 +15,18 @@ import { barreDEdition } from './barreDEdition';
 import { voletsDEdition } from './voletsDEdition';
 import { inspecteurDEdition } from './inspecteurDEdition';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, rondDeFin } from './ecran';
-import { bouton, carteDeLEntite, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from './elements';
+import {
+  bouton,
+  carteDeLEntite,
+  dessinerLesElements,
+  elementsDeLaPlace,
+  gesteDuBouton,
+  rangDeLEntite,
+  type DessinsDeLHote,
+  type GesteDePage,
+} from './elements';
 import { cartouche } from './figures';
+import { options } from './jet';
 import { actionDeCoin, cadre, esc, picto, plaque } from './kit';
 import { LIEU, lieu, type ChoixDuLieu } from './lieu';
 import { ligneDeListe, separateur } from './listes';
@@ -31,13 +41,15 @@ type Zones = ZonesDeLEcran & ZonesDeLaSuite & ZonesDuSalon & ZonesDuRecit & Zone
 /** Une zone que nomme un gabarit. */
 type Zone = keyof Zones;
 
-/** Une place d'un cadre (`PLACES`, `<role>/<place>`) : la zone qu'elle montre, sous sa rubrique, `vide` ce qu'elle dit
- *  sans élément ; `classe` la nomme à sa feuille (`recit.css`). */
-interface PlaceDuGabarit { zone: Zone; rubrique: string; vide?: string; classe: string }
+/** Une place d'un cadre (`PLACES`, `<role>/<place>`) : les éléments qu'elle prend à sa zone, ceux de ses `ids` s'il en
+ *  nomme, un id fini par `/` nommant chaque id qui commence par lui (une famille aux ids tirés de la donnée), le seul de
+ *  rang `rang` parmi eux s'il en a un (`hotes/godot/projet/scripts/zone.gd`) ; `rubrique`, celle sous laquelle elle les
+ *  montre, `vide` ce qu'elle dit sans élément, `classe` qui la nomme à sa feuille (`recit.css`). */
+export interface PlaceDuGabarit { zone: Zone; ids?: readonly string[]; rang?: number; rubrique?: string; vide?: string; classe?: string }
 
 /** Un cadre d'un gabarit : son rôle dans la scène fixe, son ruban (vide, aucun), son `fond` (`cadreA`), et les zones
  *  qu'il porte dans leur ordre, dans la rangée du kit (`.gestes`, `page.css`) s'il est `rangee` ; ou la fenêtre du bas
- *  (`fenetreDuBas`), ses places (`fenetre/<place>`), chacune sa zone. */
+ *  (`fenetreDuBas`), ses places (`fenetre/<place>`), chacune ses éléments. */
 export type CadreDuGabarit =
   | { role: keyof typeof CADRES; ruban: string; fond?: string; rangee?: true; zones: readonly Zone[] }
   | { role: 'fenetre'; ruban: string; places: Readonly<Record<string, PlaceDuGabarit>> };
@@ -157,7 +169,7 @@ function dessinerLaPlace(els: readonly Element[], d: DessinsDeLHote): string {
     const suivant = els[k + 1];
     switch (e.type) {
       case 'entite': return entiteALaPlace(e);
-      case 'ligne': return ligneDeListe({ nom: esc(e.texte), fin: suivant?.type === 'bouton' ? `<div class="options">${bouton(suivant, d, 'petite')}</div>` : '' });
+      case 'ligne': return ligneDeListe({ nom: esc(e.texte), fin: suivant?.type === 'bouton' ? options([bouton(suivant, d, 'petite')]) : '' });
       case 'bouton': return els[k - 1]?.type === 'ligne' ? '' : bouton(e, d);
       case 'choix':
       case 'liste': return choixALaPlace(e, d);
@@ -172,7 +184,7 @@ const placeDuGabarit = (p: PlaceDuGabarit, els: readonly Element[], d: DessinsDe
   const corps = els.length
     ? els.every((e) => e.type === 'ligne' || e.type === 'bouton') ? dessinerLaPlace(els, d) : defile(dessinerLaPlace(els, d), { liste: true })
     : p.vide ? glose({ texte: esc(p.vide) }) : '';
-  return `<div class="${p.classe}">${rubrique({ texte: esc(p.rubrique) })}${corps}</div>`;
+  return `<div class="${p.classe ?? ''}">${p.rubrique ? rubrique({ texte: esc(p.rubrique) }) : ''}${corps}</div>`;
 };
 
 /** Le geste `b` qui ferme l'écran : sous la bannière d'issue, en plaque d'appel ; sinon au rond maître de la fin du tour
@@ -244,7 +256,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
       { ruban: esc(o.compagnie.titre), fond: 'bois', classe: 'effectif' });
     return `<div class="fondation">${titreDeLaPhase}${recruter}${groupe}${actionDeCoin(bouton(o.geste, d, 'appel'), '')}</div>`;
   }
-  const aPlaces = g.cadres.some((c) => 'places' in c && Object.values(c.places).some((p) => zone(p.zone).length));
+  const aPlaces = g.cadres.some((c) => 'places' in c && Object.values(c.places).some((p) => elementsDeLaPlace(p, lues).length));
   const gestes = g.geste ? zone(g.geste).filter((e): e is Bouton => e.type === 'bouton') : [];
   const sousLaBanniere = t?.au === 'issue' && !aPlaces;
   const fin = gestes.map((b) => gesteDeFin(b, sousLaBanniere, d)).join('');
@@ -253,7 +265,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
     : cartoucheAuTitre(cartoucheDuTitre(e, t.icone, d)))) : [];
   const cadres = g.cadres.flatMap((c) => {
     if ('places' in c) {
-      return aPlaces ? [fenetreDuBas(esc(c.ruban), Object.fromEntries(Object.entries(c.places).map(([p, x]) => [p, placeDuGabarit(x, zone(x.zone), d)])), [])] : [];
+      return aPlaces ? [fenetreDuBas(esc(c.ruban), Object.fromEntries(Object.entries(c.places).map(([p, x]) => [p, placeDuGabarit(x, elementsDeLaPlace(x, lues), d)])), [])] : [];
     }
     if (nom === 'edition' && o.plan) {
       const poser = (contenu: string, axes: string, classe: string) =>
