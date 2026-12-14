@@ -113,6 +113,7 @@ import {
   entreeDe,
   ouvertParSaRegle,
   regle,
+  regleActive,
   type Catalogue,
   type EntreeDuDataset,
 } from '../../data/schemas/catalogue/catalogue';
@@ -140,8 +141,8 @@ export interface CreatorDraft
   extends Required<Pick<ChoixDeCreation, 'seed' | 'specChoices' | 'speciesTalentChoices' | 'randomSpecPicks' | 'talentRerolls' | 'skillAdvances' | 'pettySpells'>>,
     Pick<ChoixDeCreation, 'careerTalent' | 'trappingChoices' | 'talentsRolled'>,
     Pick<HeroDetails, 'age' | 'height' | 'eyes' | 'hair'> {
-  /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture : celle du cœur 5e de la partie
-   *  (`coeurDeLaPartie`), sinon celle de la règle `creation-5e`. */
+  /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture : celle de la règle `creation-5e` active,
+   *  sinon celle du cœur de la partie (`coeurDeLaPartie`). */
   procedure: CleDeProgression;
   // 1) Espèce
   /** `id` STABLE de l'espèce (`SpeciesData.id`) — ≠ libellé. */
@@ -219,7 +220,7 @@ export function newDraft(seed: number, cat: Catalogue = catalogueDuProcessus()):
   // Page blanche cérémonielle (arbitrage 2026-07-13) : aucune race/carrière pré-tirée — l'id vide
   // signifie « non choisi », la fiche vivante démarre grisée et se remplit choix par choix.
   return {
-    procedure: coeurDeLaPartie(cat) === '5e' || regle('creation-5e', cat) ? '5e' : '4e',
+    procedure: regleActive('creation-5e', cat) ? '5e' : coeurDeLaPartie(cat),
     seed,
     speciesId: '',
     careerId: '',
