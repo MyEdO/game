@@ -160,8 +160,8 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
       expect(actionGate('desarmer', { ...contexte, args: { targetId: 'h' } })).toEqual({ ok: false, reason: t('agate.aucuneArmeADesarmer') });
     });
 
-    /** La mécanique est celle de l'appelant, sous un même catalogue au cœur 4e : l'action perd toute arme tenue (LDB 10
-     *  l.308), le mode de touche seulement celle de la parade ou de la main (CRB 021 l.195). */
+    /** La mécanique est celle de l'appelant, sous un même catalogue au cœur 4e : l'action perd toute arme tenue
+     *  (LDB 10 l.308), le mode de touche seulement celle de la parade ou de la main (CRB 021 l.195). */
     it('une arme en main secondaire seule se perd à l’action, et au mode de touche seulement sur sa parade', () => {
       const uid = duel();
       const e = vif('e');
