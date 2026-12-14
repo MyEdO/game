@@ -21,7 +21,7 @@ const hero = (p: Partial<Combatant>): Combatant => blessuresSurLeProfil({
   items: [], movement: 4, ...p,
 }) as Combatant;
 
-const BENEDICTION: ActiveEffect = { label: 'Bénédiction de Chance', bonus: 0, duration: { scale: 'permanent' }, freeReroll: true };
+const BENEDICTION: ActiveEffect = { label: 'Bénédiction de Chance', bonus: 0, duration: { scale: 'permanent' }, freeReroll: true, relanceSurEchecSeulement: true };
 
 /** Le Test de Faim de l'affamée « A » (2 Points de Chance, 2 de Résilience, 3 de Destin), jeté à l'issue `issue` ou
  *  à jeter (`nonJete`), dans la cascade du repos ; `effets` : ses effets actifs ; `catalogue` : celui de la partie. */
