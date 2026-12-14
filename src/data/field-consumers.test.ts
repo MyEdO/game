@@ -494,7 +494,6 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   PlanDEspece: ['omis'],
   PsychologyData: ['stakeForm'],
   QualityData: ['aspect'],
-  SeaWeatherData: ['encalmine'],
   SecondaryRef: ['quote'],
   SkillData: ['provenanceDeLaValeur', 'specsOpen'],
   SourceRef: ['note'],
