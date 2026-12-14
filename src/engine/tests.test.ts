@@ -11,7 +11,6 @@ import {
   isImpressiveFailure,
   isAstoundingSuccess,
   isAstoundingFailure,
-  seuilsDesPaliers,
   assistBonus,
   cibleDuTest,
 } from './tests';
@@ -25,9 +24,8 @@ import { deFixe } from './dice.testkit';
 const sous = (regles: Composition['regles'] = {}) => catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, regles });
 const cat = sous();
 
-const P = (over: Partial<TestPolicy> = {}): TestPolicy => ({
-  coeur: '4e', autoSuccessMax: 5, autoFailMin: 96, bandsMode: 'normal', slMode: 'standard', targetMin: 1, targetMax: 99, ...over,
-});
+const P = (over: Partial<TestPolicy> = {}): TestPolicy => ({ ...getTestPolicy(cat), ...over });
+const { paliers: PALIERS } = getTestPolicy(cat);
 
 describe('evaluateTest — bandes automatiques (LDB 12 l.28, l.32)', () => {
   it("'normal' : 01-05 = réussite auto même si cible < jet ; DR ≥ +1", () => {
@@ -164,23 +162,23 @@ describe('Bascule in-game : éditer UNE règle change le comportement (preuve «
 
 describe('Tableau des Résultats au 4e — paliers de DR (LDB 12 l.104-114, primitive partagée)', () => {
   it('slTier par magnitude (succès comme échec)', () => {
-    expect([0, 1].map((sl) => slTier(sl, '4e'))).toEqual(['minime', 'minime']);
-    expect([2, -3].map((sl) => slTier(sl, '4e'))).toEqual(['normal', 'normal']);
-    expect([4, -5].map((sl) => slTier(sl, '4e'))).toEqual(['impressionnant', 'impressionnant']);
-    expect([6, -9].map((sl) => slTier(sl, '4e'))).toEqual(['stupefiant', 'stupefiant']);
+    expect([0, 1].map((sl) => slTier(sl, PALIERS))).toEqual(['minime', 'minime']);
+    expect([2, -3].map((sl) => slTier(sl, PALIERS))).toEqual(['normal', 'normal']);
+    expect([4, -5].map((sl) => slTier(sl, PALIERS))).toEqual(['impressionnant', 'impressionnant']);
+    expect([6, -9].map((sl) => slTier(sl, PALIERS))).toEqual(['stupefiant', 'stupefiant']);
   });
   it('seuils RAW exposés par cœur', () => {
-    expect(seuilsDesPaliers('4e')).toEqual({ normal: 2, impressionnant: 4, stupefiant: 6 });
+    expect(PALIERS).toEqual({ normal: 2, impressionnant: 4, stupefiant: 6 });
   });
   it('prédicats Impressionnant/Stupéfiant tiennent compte du succès', () => {
-    expect(isImpressiveSuccess(true, 4, '4e')).toBe(true);
-    expect(isImpressiveSuccess(true, 6, '4e')).toBe(true); // « ou mieux »
-    expect(isImpressiveSuccess(false, 4, '4e')).toBe(false); // un échec n'est jamais un Succès Impressionnant
-    expect(isAstoundingSuccess(true, 5, '4e')).toBe(false);
-    expect(isImpressiveFailure(false, -4, '4e')).toBe(true);
-    expect(isImpressiveFailure(true, -4, '4e')).toBe(false);
-    expect(isAstoundingFailure(false, -6, '4e')).toBe(true);
-    expect(isAstoundingFailure(false, -5, '4e')).toBe(false);
+    expect(isImpressiveSuccess(true, 4, PALIERS)).toBe(true);
+    expect(isImpressiveSuccess(true, 6, PALIERS)).toBe(true); // « ou mieux »
+    expect(isImpressiveSuccess(false, 4, PALIERS)).toBe(false); // un échec n'est jamais un Succès Impressionnant
+    expect(isAstoundingSuccess(true, 5, PALIERS)).toBe(false);
+    expect(isImpressiveFailure(false, -4, PALIERS)).toBe(true);
+    expect(isImpressiveFailure(true, -4, PALIERS)).toBe(false);
+    expect(isAstoundingFailure(false, -6, PALIERS)).toBe(true);
+    expect(isAstoundingFailure(false, -5, PALIERS)).toBe(false);
   });
 });
 

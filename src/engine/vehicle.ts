@@ -184,9 +184,9 @@ export function forcedPaceBeastCheck(a: ForcedPaceAnimal, rng: RNG): ForcedPaceA
   const resistance = rollTest(JET_DE_LA_BETE, a.valeurResistance, DIFFICULTE_DE_LA_BETE, rng);
   const etats: string[] = [];
   if (!resistance.success) etats.push(COND.extenue);
-  const { coeur } = getTestPolicy();
-  if (isImpressiveFailure(resistance.success, resistance.sl, coeur)) etats.push(COND.extenue);
-  const blessures = isAstoundingFailure(resistance.success, resistance.sl, coeur)
+  const { paliers } = getTestPolicy();
+  if (isImpressiveFailure(resistance.success, resistance.sl, paliers)) etats.push(COND.extenue);
+  const blessures = isAstoundingFailure(resistance.success, resistance.sl, paliers)
     ? Math.max(1, d10(rng) - (a.be ?? 0))
     : 0;
   return { resistance, etats, blessures };

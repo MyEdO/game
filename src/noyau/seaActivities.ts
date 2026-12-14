@@ -620,7 +620,7 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
   }
   if (!step.result) return;
   const cible = garanti(step.extendedDrTarget, step.id, 'total DR de la voile improvisée');
-  const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), step.result, cible, getTestPolicy(get().catalogue).coeur);
+  const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), step.result, cible, getTestPolicy(get().catalogue));
   get().avancerLeTemps(TIME_COST.combatRound);
   if (resultat.echoue) return reprendre(t('sact.entretienEchec')); // CRB 076 l.113
   if (resultat.done) {

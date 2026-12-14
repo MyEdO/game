@@ -30,8 +30,8 @@ import { evalCondition, spellOps, type FlowTestNode } from './flowCore';
 import { buildActorView } from './actorView';
 import { entreeDeFait, type Applique, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { seuilsDesPaliers } from './tests';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { getTestPolicy } from './testPolicy';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { GameOp, RaisonSansObjet } from './ops';
 import type { PsychTrait } from './psychology';
@@ -554,7 +554,7 @@ export function applyDiseasePersist(
   const log: EntreeDuJournal[] = [];
   const remove = () => { c.diseases = (c.diseases ?? []).filter((d) => d !== dz); };
   const cure = () => { remove(); log.push(ligneDeTexte(guerison(c, dz, cat))); };
-  const seuils = seuilsDesPaliers(coeurDeLaPartie(cat));
+  const seuils = getTestPolicy(cat).paliers;
   if (success) cure();
   else if (sl <= -seuils.stupefiant) {
     remove();
