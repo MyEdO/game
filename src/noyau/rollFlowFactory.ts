@@ -24,8 +24,9 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { depenseOfferteDe, entreeOfferteDe, type Catalogue, type DepenseDeReserve } from '../data/schemas/catalogue/catalogue';
-import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
+import { coeurDeLaPartie, depenseOfferteDe, entreeOfferteDe, type Catalogue, type DepenseDeReserve } from '../data/schemas/catalogue/catalogue';
+import type { TestPolicy } from '../engine/testPolicy';
+import { POLITIQUES_DU_COEUR } from '../engine/politiqueDuCoeur';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
 import type { Combatant, Difficulty, LigneDeSource, ReverseQuery } from '../engine/types';
@@ -839,11 +840,11 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   };
   /** La voie d'INVERSION du slot (LDB 23 l.209/218 ; LDB 10) : l'acteur, le dé courant, le Test visé et l'ÉVALUATION
    *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. Offerte selon
-   *  `TestPolicy.inversion` (LDB 12 l.42 ; CRB 024 l.50-54). */
+   *  l'`inversion` de la politique du cœur (LDB 12 l.42 ; CRB 024 l.50-54). */
   const voieDInversion = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get<Jeu>, p: P, slot: Slot):
     { actor: Combatant; cur: { roll: number; cible: Cible }; q: ReverseQuery; evaluer: EvaluationDeRangee; policy: TestPolicy | undefined } | FermetureDuJet => {
     const rev = spec.reverse;
-    if (!rev || getTestPolicy(catalogueDu(s)).inversion !== 'verbe') return 'nonOffert';
+    if (!rev || POLITIQUES_DU_COEUR[coeurDeLaPartie(catalogueDu(s))].inversion !== 'verbe') return 'nonOffert';
     if (spec.jetImpose?.(slot)) return 'jetImpose';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!spec.rolled(slot, s)) return 'jetNonLance';
