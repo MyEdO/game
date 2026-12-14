@@ -132,15 +132,14 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   }
   const sl = drDuSoin(ps);
-  const { total: cum } = extendedTestStep(sg.cumDR, { success: ps.success, sl }, sg.drCible, getTestPolicy(get().catalogue).coeur); // Test étendu mutualisé (LDB 12)
+  const { total: cum, echoue } = extendedTestStep(sg.cumDR, { success: ps.success, sl }, sg.drCible, getTestPolicy(get().catalogue).coeur); // Test étendu mutualisé (LDB 12)
   set({ pendingSurgery: null, medic: { ...m, surgery: { ...sg, cumDR: cum, last: { roll: garanti(ps.roll, ps.healerId, 'jet de la passe'), sl } } } });
   const patient = patientDe(get(), m.patientId);
   if (!patient) return fermerLOperation(get, set);
   const recovery = sg.kind === 'reeducation';
   const harm = recovery ? 0 : battleRng().int(1, 10);
-  const log: EntreeDuJournal[] = [{
-    sorte: 'chirurgie', phase: 'passe', soignant: sg.healerName, patient: nomDe(patient), acte: sg.kind, dr: sl, cumul: cum, cible: sg.drCible,
-  }];
+  const passe = { sorte: 'etendu', test: sg.kind, porteur: sg.healerName, objet: nomDe(patient), cumul: cum, cible: sg.drCible } as const;
+  const log: EntreeDuJournal[] = [echoue && passe.test === 'reeducation' ? { ...passe, test: passe.test, cumul: 0, echoue: true } : passe]; // CRB 076 l.113 ; CRB 038 l.88
   const avant = comptePorteursDeSuite(get());
   if (recovery) {
     // CRB 038 l.19+142+192
@@ -163,13 +162,19 @@ function suivreLaPasse(get: Get, set: Set, applique: SignalDeSuite): void {
   cloturer(get, set, applique, [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLOperation' }]);
 }
 
-/** Ferme l'opération armée et sa passe : le cumul du Test étendu est perdu (LDB 12 l.170-174), dit au journal dès
- *  qu'une passe a été appliquée. */
+/** Ferme l'opération armée et sa passe (`retirerLOperation`) : le cumul du Test étendu est perdu (LDB 12 l.170-174),
+ *  dit au journal dès qu'une passe a été appliquée. */
 function fermerLOperation(get: Get, set: Set): void {
+  const sg = retirerLOperation(get, set);
+  if (sg.last) get().ecrireAuJournal({ sorte: 'chirurgie', phase: 'interruption', soignant: sg.healerName });
+}
+
+/** Retire l'opération armée et sa passe, sans rien dire au journal ; rend l'opération retirée. */
+function retirerLOperation(get: Get, set: Set): NonNullable<MedicState['surgery']> {
   const m = garanti(get().medic, 'medic', 'infirmerie de l’opération fermée');
   const sg = garanti(m.surgery, m.patientId ?? undefined, 'opération fermée');
   set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
-  if (sg.last) get().ecrireAuJournal({ sorte: 'chirurgie', phase: 'interruption', soignant: sg.healerName });
+  return sg;
 }
 
 /** L'opération après le Round de sa passe : fermée quand le patient est mort ou absent, ou le chirurgien d'une fiche
@@ -187,7 +192,8 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const chirurgien = m.npc ? undefined : patientDe(get(), sg.healerId ?? null);
   const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient, catalogueDu(get())));
   if (!patient || patient.dead || chirurgienHorsDEtat) return fermerLOperation(get, set);
-  if (sg.drCible == null || sg.cumDR < 0) return fermerLOperation(get, set); // CRB 076 l.113
+  if (sg.cumDR < 0) return void retirerLOperation(get, set); // CRB 076 l.113
+  if (sg.drCible == null) return fermerLOperation(get, set);
   if (sg.cumDR < sg.drCible) return void set(touchActors(get()));
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });

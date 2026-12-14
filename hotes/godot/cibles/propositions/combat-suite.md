@@ -116,7 +116,7 @@ exemple.
 - La Focalisation en Test étendu (LDB 46 l.128-136), étape `focalisation` de la cascade (`etapeDeFocalisation`,
   `src/noyau/combatFlow.ts`), dans le gabarit de la Dissipation :
   à gauche le lanceur et son jet de Focalisation ; au centre le Sort, son Niveau d'incantation et le cumul des DR en
-  losanges, « Focalisation : 4/7 DR. » (`cs.focusProgress`) ; à droite ce que la Focalisation ouvre : le NI ramené à
+  losanges, « Focalisation : 4/7 DR. » (`etendu.focalisation.avance`) ; à droite ce que la Focalisation ouvre : le NI ramené à
   0 au Round suivant (l.132), le Critique qui rend le Sort lançable au Round suivant quel que soit le cumul (l.136),
   la magie perdue si l'Incantation échoue (l.132). Gestes d'après le dé du socle.
 - Verbes : `focaliserLeSort(lanceurId, spellId)` ouvre l'étape (pastille « Focaliser » de la barre), puis
@@ -145,7 +145,7 @@ exemple.
 ## focalisation-atteinte, focalisation-critique
 - Les deux fins de la Focalisation. Atteinte : le cumul rejoint le Niveau d'incantation, tous les losanges pleins,
   « Focalisation complète — le NI du Sort est atteint. » (phrase de la maquette, sans clé au catalogue ; le journal
-  dit `cs.focusEnough`), la ligne « 7 DR cumulés » de la colonne
+  dit `etendu.focalisation.atteint`), la ligne « 7 DR cumulés » de la colonne
   de droite en cire (LDB 46 l.132). Critique : un double réussi, « Critique » sous le sceau, la ligne « Critique » en
   cire, le Sort lançable au Round suivant quel que soit le cumul (LDB 46 l.136, `appliquerLaFocalisation`,
   `src/noyau/combatFlow.ts`).
@@ -153,7 +153,7 @@ exemple.
 - Verbes : `jetValider('cascade')` sur « Appliquer » ; `jetAjouterUnDR`, `jetPactiser` sur `('cascade', etapeId)` restent
   ouverts.
 - À valider : la ligne tombée marquée en cire dans la colonne de droite, comme au Test de Corruption ; la phrase du
-  Critique sous le cumul (« Dôme est lançable au prochain Round (NI 0) ! », `cs.focusCrit`) ; dés 31 et 33 d'exemple.
+  Critique sous le cumul (« Dôme est lançable au prochain Round (NI 0) ! », `focalisation.critique.lancable`) ; dés 31 et 33 d'exemple.
 
 ## incantation-imparfaite
 - Le gabarit du coup critique : à gauche le lanceur et les deux dés du jet, l'unité à 8 (Influences malfaisantes,
