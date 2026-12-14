@@ -17,6 +17,7 @@ import { inspecteurDEdition } from './inspecteurDEdition';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, rondDeFin } from './ecran';
 import { bouton, carteDeLEntite, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from './elements';
 import { cartouche } from './figures';
+import { options } from './jet';
 import { actionDeCoin, cadre, esc, picto, plaque } from './kit';
 import { LIEU, lieu, type ChoixDuLieu } from './lieu';
 import { ligneDeListe, separateur } from './listes';
@@ -157,7 +158,7 @@ function dessinerLaPlace(els: readonly Element[], d: DessinsDeLHote): string {
     const suivant = els[k + 1];
     switch (e.type) {
       case 'entite': return entiteALaPlace(e);
-      case 'ligne': return ligneDeListe({ nom: esc(e.texte), fin: suivant?.type === 'bouton' ? `<div class="options">${bouton(suivant, d, 'petite')}</div>` : '' });
+      case 'ligne': return ligneDeListe({ nom: esc(e.texte), fin: suivant?.type === 'bouton' ? options([bouton(suivant, d, 'petite')]) : '' });
       case 'bouton': return els[k - 1]?.type === 'ligne' ? '' : bouton(e, d);
       case 'choix':
       case 'liste': return choixALaPlace(e, d);

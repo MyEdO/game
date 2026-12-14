@@ -4,6 +4,7 @@ import type { Bouton, Choix, Element, Entite, Jet, Ligne } from '../../src/hote/
 import { fenetreDuBas, rondDeFin } from './ecran';
 import { campDuJet, bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
+import { LOCALISATIONS, silhouette, type Localisation } from './jet';
 import { cadre, caseObjet, esc, type DessinDIcone } from './kit';
 import { rangDePas } from './marques';
 import { mesureDesBlessures } from './fiche';
@@ -84,23 +85,27 @@ export const FENETRE_DE_COMBAT = {
 } as const satisfies Gabarit;
 
 
-const CORPS = ['tete', 'corps', 'brasD', 'brasG', 'jambeD', 'jambeG'];
-
-/** Une localisation est un choix de la fenêtre d’attaque. Chaque partie de la silhouette reste
- * un bouton du noyau, y compris au clavier. Une autre anatomie garde ses libellés en toutes lettres. */
+/** Une localisation est un choix de la fenêtre d’attaque. Chaque partie de la silhouette (`silhouette`) reste
+ * un bouton du noyau, y compris au clavier (`brancherLesElements`). Une autre anatomie garde ses libellés en toutes lettres. */
 function visee(c: Choix, d: DessinsDeLHote): string | null {
   const critique = c.id === 'jetRegler@attaque#localisationDuCritique';
   if (!critique && c.id !== 'jetRegler@attaque#localisation') return null;
   const positions = c.valeurs.map(({ jeu }) => 'args' in jeu ? jeu.args[2] : undefined);
-  if (!CORPS.every((p) => positions.includes(p)) || positions.some((p) =>
-    p !== null && (typeof p !== 'string' || !CORPS.includes(p)))) return null;
+  const estPartie = (p: unknown): p is Localisation => typeof p === 'string' && (LOCALISATIONS as readonly string[]).includes(p);
+  if (!LOCALISATIONS.every((p) => positions.includes(p)) || positions.some((p) => p !== null && !estPartie(p))) return null;
   const hasard = c.valeurs.find((_, i) => positions[i] === null);
   const cible = c.valeurs.find((b) => b.presse);
-  const parties = c.valeurs.map((b, i) => positions[i] === null ? '' :
-    `<button type="button" ${gesteDuBouton(b)} data-partie="${positions[i]}" aria-label="${esc(b.libelle)}" aria-pressed="${b.presse}"
-      data-bulle="${esc(b.refus ?? b.detail ?? b.libelle)}"${b.refus !== null ? ' disabled' : ''}></button>`).join('');
+  const etats: Partial<Record<Localisation, string>> = {};
+  const parties: Partial<Record<Localisation, string>> = {};
+  c.valeurs.forEach((b, i) => {
+    const p = positions[i];
+    if (!estPartie(p)) return;
+    if (b.presse) etats[p] = 'choisie';
+    parties[p] = `${b.refus === null ? `${gesteDuBouton(b)} tabindex="0"` : 'aria-disabled="true"'} role="button" data-partie="${p}" aria-label="${esc(b.libelle)}" aria-pressed="${b.presse}"
+      data-bulle="${esc(b.refus ?? b.detail ?? b.libelle)}"`;
+  });
   return `<div class="visee-du-jet" data-element="${c.type}" data-id="${esc(c.id)}">
-    <div class="silhouette-du-jet" role="group" aria-label="${esc(c.libelle)}">${parties}</div>
+    <div class="silhouette-du-jet" role="group" aria-label="${esc(c.libelle)}">${silhouette(90, etats, parties)}</div>
     <div class="zone-visee">${esc(c.libelle)}${cible && cible !== hasard ? ` <b>${esc(cible.libelle)}</b>` : ''}
       ${hasard ? bouton(hasard, d, 'petite') : ''}</div>
     ${c.refus ? esc(c.refus) : ''}</div>`;

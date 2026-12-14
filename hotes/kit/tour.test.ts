@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { bouton, choix, jauge, ligne, puce, type Bouton, type Entite, type Jet, type Ligne } from '../../src/hote/elements';
 import { CADRES } from './ecran';
-import { jeuDuClic, type DessinsDeLHote } from './elements';
+import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
 import { attenteDuTour, barreDuTour } from './tour';
 
@@ -109,10 +109,11 @@ describe('les variantes du jet de combat', () => {
   it('avant le dé, propose les six localisations et le hasard sans dévoiler la cible de parade', () => {
     const reglage = localiser(false);
     const page = fenetre({ ...zones, 'fenetre.corps': [...coup, avant, defense], 'fenetre.reglages': [reglage] });
-    expect(page.querySelectorAll('.silhouette-du-jet button')).toHaveLength(6);
+    expect(page.querySelectorAll('.silhouette-du-jet [data-primitive="silhouette"] [data-partie][role="button"]')).toHaveLength(6);
     expect(page.querySelectorAll('[data-primitive="sceau"].vide')).toHaveLength(2);
     expect(page.querySelector('[data-place="fenetre/droite"] .seuil-du-jet')).toBeNull();
     expect(page.querySelector('[data-partie="tete"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(page.querySelector('[data-partie="tete"]')?.classList.contains('choisie')).toBe(true);
     expect([...page.querySelectorAll('.visee-du-jet [data-jeu]')].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
   });
 
@@ -123,8 +124,22 @@ describe('les variantes du jet de combat', () => {
     expect(page.textContent).not.toContain('Au hasard');
     expect(page.textContent).toContain('DR net +3');
     expect(jeuDuClic(page.querySelector('[data-partie="jambeD"]'))).toEqual(reglage.valeurs[4].jeu);
-    expect(page.querySelector('[data-partie="corps"]:disabled')?.getAttribute('data-bulle')).toBe('Partie inaccessible');
+    expect(page.querySelector('[data-partie="corps"][aria-disabled="true"]')?.getAttribute('data-bulle')).toBe('Partie inaccessible');
     expect(jeuDuClic(page.querySelector('[data-partie="corps"]'))).toBeNull();
+  });
+
+  it('joue une partie de la silhouette au clavier, jamais une partie refusée', () => {
+    const reglage = localiser(true);
+    reglage.valeurs[1].refus = 'Partie inaccessible';
+    const page = fenetre({ ...zones, 'fenetre.corps': [...coup, jet], 'fenetre.reglages': [reglage] });
+    const joues: unknown[] = [];
+    brancherLesElements(page, (jeu) => joues.push(jeu));
+    const touche = (partie: string, key: string) => page.querySelector(`[data-partie="${partie}"]`)!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    touche('jambeD', 'Enter');
+    touche('brasD', ' ');
+    touche('corps', 'Enter');
+    touche('tete', 'a');
+    expect(joues).toEqual([reglage.valeurs[4].jeu, reglage.valeurs[2].jeu]);
   });
 
   it('une anatomie différente garde toutes les valeurs et leur nom', () => {

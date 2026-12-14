@@ -62,6 +62,7 @@ import { dialogue } from './dialogues';
 import { ecran, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
 import { encadreImprime } from './encadreImprime';
 import { fiche } from './fiche';
+import * as jet from './jet';
 import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
 
 /** Les icônes du catalogue que la planche passe à ses pièces, par le nom de leur rôle sur la planche. */
@@ -262,6 +263,31 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
       + rondDeFin(D.suivant, 'Reprendre'),
   })}</div></div>`, 640)));
 
+/** Une scène d'écran réduite de moitié, la fenêtre du bas `fenetre` au bas. */
+const reduite = (nom: string, fenetre: string) => `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({ nom, classe: 'lieu', cadres: fenetre })}</div></div>`;
+
+/** Les pièces du jet dans la fenêtre du bas : un duel tombé, puis un jet avant le dé ; les pièces seules dessous. */
+const jets = (D: Dessins) => {
+  const heros = portrait(BUSTES.bjorn, 'heros', { taille: 'grand' });
+  const touches = [{ icone: picto(D.blessures, 17, '', 1.8), nom: 'Blessures', valeur: '−4', ton: 'perte', bulle: '' }, { icone: null, nom: 'État', valeur: 'À terre', ton: 'perte', bulle: '' }];
+  return feuille('Jet', 'bois',
+    suite(piece("fenetreDuBas(ruban, { gauche: campDuTesteur(…), droite: campDuTesteur({ cote: 'droite', … }), ...verdict(…) }, plaques)", reduite('Duel', fenetreDuBas('Jet d’attaque', {
+      gauche: jet.campDuTesteur({ portrait: heros, nom: 'Bjorn', ligne: 'Corps à corps', seuil: '≤ 45', des: ['2', '3'], total: '23', sens: 'reussite', mot: 'Réussite', dr: 'DR +2' }),
+      droite: jet.campDuTesteur({ cote: 'droite', portrait: heros, nom: 'Kurt', ligne: 'Esquive', seuil: '≤ 30', des: ['1', '6'], total: '61', mot: 'Échec', dr: 'DR −3' }),
+      ...jet.verdict({ sous: 'Corps à corps', mot: 'Réussite', sens: 'reussite', consequences: jet.consequences(touches), dr: 'DR net +5', phrase: 'Bjorn touche Kurt.' }),
+    }, [plaque('Appliquer', '', { taille: 'geste', armee: true })])), 640),
+    piece("…reglage({ figure: silhouette(86, …), lignes: [options(…), bascule(…)] }) · camp({ cote: 'droite', rangee: silhouette(50, …) }) · testeurs(…)", reduite('Avant le dé', fenetreDuBas('Jet d’attaque', {
+      gauche: jet.campDuTesteur({ portrait: heros, nom: 'Bjorn', ligne: 'Corps à corps', seuil: '≤ 45', reglage: reglage(D) }),
+      droite: jet.camp({ cote: 'droite', classe: 'touche', portrait: heros, nom: 'Kurt', ligne: 'Touché', rangee: `<div class="des">${jet.silhouette(50, { brasG: 'touchee' })}</div>` }),
+      ...jet.reglage({ sous: 'Épée', mot: 'Test opposé', figure: jet.silhouette(86, { tete: 'choisie' }),
+        lignes: [jet.options([plaque('Prudente', '', { taille: 'petite', armee: true }), plaque('Normale', '', { taille: 'petite' })]), jet.bascule('Charge', true)], phrase: 'Bjorn vise la tête.' }),
+      testeurs: jet.testeurs('Testeur', [heros, portrait(BUSTES.bjorn, 'heros', { taille: 'menu' })], 0),
+    }, [plaque('Lancer', '', { taille: 'geste', armee: true })])), 640)),
+    suite(piece('bascule(libelle, allumee)', `${jet.bascule('Charge', true)}${jet.bascule('Riposte')}`),
+      piece("silhouette(86, { tete: 'choisie', brasD: 'touchee' })", jet.silhouette(86, { tete: 'choisie', brasD: 'touchee' })),
+      piece('consequences(liste)', `<div id="jet">${jet.consequences(touches)}</div>`)));
+};
+
 /** La teinte de chaque visuel, de chaque projectile et de chaque traînée sur la planche, celle d'un rendu qui le porte
  *  (`rendus.json`) ou du Domaine qui le joue (`domains.json`). */
 const TEINTES: Record<NomDeVisuel | NomDeProjectile | NomDeTrainee, string> = {
@@ -346,7 +372,7 @@ const marquesDesEtats = (fond: 'bois' | 'parchemin') => feuille(`Marques des Ét
 /** La planche entière, ses feuilles l'une sous l'autre, aux dessins du catalogue d'icônes que `icone` donne par id. */
 export const planche = (icone: (id: string) => DessinDIcone) => {
   const D = Object.fromEntries(Object.entries(ICONES).map(([role, id]) => [role, icone(id)])) as Dessins;
-  return [boutons(D), plaques(D), saisies(D, 'parchemin'), saisies(D, 'bois'), portraits(D), marques(D, 'bois'), marques(D, 'parchemin'), titres('bois'), titres('parchemin'), listes(D, 'bois'), listes(D, 'parchemin'), registre(), cote(), pages(D), ecrans(D), effets(), sons(D), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
+  return [boutons(D), plaques(D), saisies(D, 'parchemin'), saisies(D, 'bois'), portraits(D), marques(D, 'bois'), marques(D, 'parchemin'), titres('bois'), titres('parchemin'), listes(D, 'bois'), listes(D, 'parchemin'), registre(), cote(), pages(D), ecrans(D), jets(D), effets(), sons(D), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
 };
 
 /** Le dessin d'une scène d'effet de la planche, à l'échelle `k`, de graine `graine`. */

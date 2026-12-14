@@ -388,6 +388,15 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
       jouer(jeu);
     }
   });
+  // Une pièce dessinée de rôle bouton (une partie de la silhouette) se joue au clavier comme un bouton.
+  racine.addEventListener('keydown', (ev) => {
+    if ((ev.key !== 'Enter' && ev.key !== ' ') || !(ev.target instanceof Element) || ev.target.getAttribute('role') !== 'button') return;
+    const jeu = jeuDuClic(ev.target);
+    if (jeu) {
+      ev.preventDefault();
+      jouer(jeu);
+    }
+  });
   // Entrée dans une saisie unique soumet le formulaire HTML, sans cliquer la plaque du kit.
   racine.addEventListener('submit', (ev) => {
     const form = ev.target;

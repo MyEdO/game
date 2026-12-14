@@ -11,7 +11,7 @@ au pied les six emplacements rapides, toujours visibles (#6296) ; le portrait au
 en onglets, « Action », « Situation », « Gestes ») et ses
 états `combat-rapides`, `combat-liste`, `cible-survolee`, `tour-adverse`, `journal-ouvert`, `fiche-au-clic`,
 `meuble-engage-a-terre`, `meuble-tireur`, `meuble-chef-de-piece`, `cible-montee`, `visee-de-siege`.
-`sources/combat/` garde les socles de la cour (`cour.js`, `socle.js`, `jet.js` et leurs feuilles).
+`sources/combat/` garde les socles de la cour (`cour.js`, `socle.js` et leurs feuilles) ; les pièces du jet sont au kit (`hotes/kit/jet.ts`, `jet.css`).
 Rien n'est validé : chaque « choix à valider » attend l'utilisateur.
 
 Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (« Localisation », « Au hasard », « Retenir ses coups »,
@@ -22,7 +22,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 ## Bandeau du jet : réserves et issue du camp (#4411)
 - Fiches `user-doctrine-icone-identifie-survol-detaille` et `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`.
 - À valider : chaque réserve, un jeton dans une case de largeur fixe, son pictogramme à gauche du disque, sans nom
-  écrit ; le nom et la valeur (« Chance : 3 ») dans la bulle du jeton survolé (`reserves`, `sources/combat/jet.js`).
+  écrit ; le nom et la valeur (« Chance : 3 ») dans la bulle du jeton survolé (`reserves`, `hotes/kit/marques.ts`).
   Pictogrammes (`PICTO_DE_LA_RESERVE`, `sources/rendu.js`) : Chance `etoile`, Résilience `coeur`, Détermination
   `poing` (un poing fermé, quatre jointures et le pouce replié, qui ne se lit plus en main ouverte à 20 px), Destin
   `noeud` (le nœud du fil du destin : le sablier se confondait à 20 px avec le `fin` de la fin du tour ; `roue` et
@@ -31,7 +31,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
   jeton par lanceur, identifié par son portrait `menu`.
 - À valider : l'issue du camp est le verdict écrit suivi du DR, sur une ligne, de la couleur du verdict (« Réussite
   DR +2 » vert, « Échec DR −3 » rouge sang, « Critique DR +5 » vert, le mot sur une marque d'or), du pied du portrait sur
-  la largeur du camp (place `issue`, 272 de large), à 10 px de la rangée des réserves (`camp`, `sources/combat/jet.js`).
+  la largeur du camp (place `issue`, 272 de large), à 10 px de la rangée des réserves (`campDuTesteur`, `hotes/kit/jet.ts`).
   Le sceau du total garde son état (vert la réussite, cerclé d'or le critique, rouge l'échec), mais la couleur seule ne
   dit pas le verdict : le mot s'écrit, aucune bulle au survol du sceau. Le cercle d'or du critique est neuf et épais de
   3 px pour se voir à la taille de jeu (`.sceau.critique`, `sources/gestes.css`).
@@ -49,7 +49,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
   (la Défense de Berta tombe en « Échec » quand l'Orc la touche). Les mots par situation du lot précédent (« Touche »,
   « Manquée », « Parée », « Touché », « Contré », « Lancé », « Gagné ») disparaissent : ce qu'ils disaient devient une
   conséquence. « Pour fuite je prefere "Echec" » (utilisateur, 2026-11-20) en est un cas.
-- À valider : les conséquences, une pièce chacune (`consequences`, `sources/combat/jet.js`) : le pictogramme et la
+- À valider : les conséquences, une pièce chacune (`consequences`, `hotes/kit/jet.ts`) : le pictogramme et la
   valeur signée, de la couleur de son ton pour celui qui agit (vert le gain, rouge sang la perte) ; le nom, la cible et
   le détail au survol, dans la bulle (fiche `user-doctrine-icone-identifie-survol-detaille`). Un genre sans pictogramme
   écrit son nom dans un filet pointillé, la pièce marquée `data-sans-icone` : « Car si un jour la fuite donne des etats
@@ -103,7 +103,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - À valider : une zone choisie (Tête, en laiton plein) plutôt que « Au hasard » ; malus en étiquette « −20 au Test »
   et seuil déjà corrigé ; « Au hasard » en petite plaque sombre ; bascule en interrupteur de fer à bouton de laiton ;
   sceau de résultat avant le dé en empreinte vide ; gestes « Lancer » (laiton plein, `verbe.lancer`), « Résilience »
-  (LDB 17 l.68) et « Annuler » (`verbe.annuler`), réserves du héros à gauche (`sources/combat/jet.js`) ; centre
+  (LDB 17 l.68) et « Annuler » (`verbe.annuler`), réserves du héros à gauche (`reserves`, `hotes/kit/marques.ts`) ; centre
   élargi de 300 à 380 px, le bandeau ne bouge pas.
 
 ## jet-de-defense (J1 à J8)
@@ -115,7 +115,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 
 ## incantation (J10)
 - Bandeau à un seul camp lanceur ; le centre porte le sort en gothique et « Sort · Niveau d'incantation 0 ».
-- À valider : cible à droite sur les places du camp de droite (`fiche`, `sources/combat/jet.js`), le portrait au rect
+- À valider : cible à droite sur les places du camp de droite (`camp`, `hotes/kit/jet.ts`), le portrait au rect
   de celui de l'adversaire (« pourquoi les portrait a droite explosent en taille sans raison ? », utilisateur,
   2026-11-20), la jauge des Blessures à la rangée des dés ; seuil « Langue
   (Magick) ≤ 85 » d'exemple ; mêmes cinq gestes qu'à l'attaque.
@@ -263,7 +263,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   (2nde −20) »), « Localisation » (« Au hasard » choisie, une zone de la silhouette sinon), bascules « Des deux
   armes » et « Retenir ses coups » ; à mains nues, « Empoigner » et sa note du jeu.
 - À valider : une seule grille du centre avant le dé pour toute la classe (« Chaque élément doit avoir sa place »,
-  utilisateur, 2026-11-20), primitive `reglage` (`sources/combat/jet.js`), places `PLACES_DU_REGLAGE`
+  utilisateur, 2026-11-20), primitive `reglage` (`hotes/kit/jet.ts`), places `PLACES_DU_REGLAGE`
   (`sources/rendu.js`), le cadre du centre celui du jet tombé (`#verdict.grille`, 112). Inventaire (état : places) :
   attaque ×4 et `localisation-du-critique` : sous, mot, figure, lignes 1-3 ; `defense-avant-le-de`, `defense-riposte` :
   sous, mot, cartes 1-2, lignes 2-3 ; `defense-sociale` : sous, mot, cartes 1-3, ligne 3 ; `marchandage-avant-le-de` :

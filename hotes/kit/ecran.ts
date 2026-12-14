@@ -58,9 +58,9 @@ export const CADRES = {
 } satisfies Record<string, Rect>;
 /** Les places du camp d'un testeur dans la place `gauche` de la fenêtre, en miroir dans `droite` : le portrait,
  *  l'identité, la rangée des dés à un y fixe, l'issue (le verdict et le DR, une ligne) du pied du portrait sur la largeur
- *  du camp, à 10 px au-dessus de la rangée des gestes (`camp`, `combat/jet.js` des maquettes). */
+ *  du camp, à 10 px au-dessus de la rangée des gestes (`camp`, `jet.ts`). */
 const PLACES_DU_CAMP = { portrait: [0, 0, 74, 92], identite: [86, 0, 186, 50], des: [86, 54, 186, 50], issue: [0, 98, 272, 18] };
-/** Un jet avant le dé au centre de la fenêtre, quelle que soit sa situation (`reglage`, `combat/jet.js` des maquettes) ;
+/** Un jet avant le dé au centre de la fenêtre, quelle que soit sa situation (`reglage`, `jet.ts`) ;
  *  une nature absente laisse sa place vide (inventaire : `hotes/godot/cibles/propositions/combat.md`, « Grille du centre
  *  avant le dé ») : ce sur quoi il porte, au rect de la même ligne du jet tombé ; la sorte du Test et sa difficulté ; la
  *  figure (la silhouette des localisations) et, à côté d'elle, trois lignes de réglage de 280 ; sans figure, trois lignes
@@ -75,7 +75,7 @@ const PLACES_DU_REGLAGE = {
   'carte-1': [308, 53, 161, 26], 'carte-2': [473, 53, 161, 26], 'carte-3': [308, 83, 161, 26], 'carte-4': [473, 83, 161, 26],
   cumul: [308, 88, 326, 14], phrase: [308, 104, 326, 34],
 };
-/** Un jet tombé au centre de la fenêtre, quelle que soit sa situation (`verdict`, `combat/jet.js` des maquettes) : ce
+/** Un jet tombé au centre de la fenêtre, quelle que soit sa situation (`verdict`, `jet.ts`) : ce
  *  sur quoi il porte, la grande ligne de l'issue, la ligne des conséquences, le DR (net, ou le cumul d'un Test étendu
  *  sur le DR visé), la phrase d'issue ; une conséquence absente laisse sa ligne vide. */
 const PLACES_DE_L_ISSUE = { sous: [308, 14, 326, 14], mot: [308, 28, 326, 38], consequences: [308, 66, 326, 22], dr: [308, 88, 326, 14], phrase: [308, 104, 326, 34] };
@@ -145,7 +145,7 @@ function rectDeLaPlace(nom: string): Rect {
 
 /** Chaque contenu `contenus` du cadre `cadre` à sa place (`<cadre>/<nom>`, `PLACES`), posé en style relatif à son
  *  porteur, dont `origine` est le coin dans le fond du cadre ; `primitive` : celle qui pose. */
-const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, [ox, oy]: readonly number[] = [0, 0]): string =>
+export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, [ox, oy]: readonly number[] = [0, 0]): string =>
   Object.entries(contenus).flatMap(([nom, html]) => {
     if (!html) return [];
     const [x, y, l, h] = rectDeLaPlace(`${cadre}/${nom}`);
