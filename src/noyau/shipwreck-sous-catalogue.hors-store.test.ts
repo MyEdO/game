@@ -100,7 +100,6 @@ function denouerLesTestsDeNatation() {
   expect(get().pendingCascade).toBeNull();
 }
 
-const coque = t('wreck.sinks', { ship: 'Alouette' });
 const cargaison = t('wreck.cargoSinks', { label: 'Cale du banc' });
 
 describe('naufrage sous le catalogue de la partie', () => {
@@ -109,9 +108,9 @@ describe('naufrage sous le catalogue de la partie', () => {
       const { version, diff, mod, cible, issue } = temoin;
       embarquer(cat, [nageur('Pilote'), nageur('Mousse', true), inconscient()]);
       beginShipwreck(get, banc.setState);
-      expect(journal.slice(0, 3)).toEqual([t('wreck.banner'), coque, cargaison]);
+      expect(journal.slice(0, 2)).toEqual([t('wreck.banner'), cargaison]);
       expect(morts(), 'le marin inconscient se noie, dit après la bannière et l’ouverture').toEqual([noye('Marin')]);
-      expect(faitsDe(entrees.slice(3, 5))).toEqual([coquePerdue('Pilote'), noye('Marin')]);
+      expect(faitsDe(entrees.slice(2, 4))).toEqual([coquePerdue('Pilote'), noye('Marin')]);
       const [pilote, mousse] = banc.getState().pendingCascade!.participants;
       for (const step of [pilote, mousse]) {
         expect(step).toMatchObject({
@@ -183,8 +182,8 @@ describe('naufrage sous le catalogue de la partie', () => {
     expect(banc.getState().document).toMatchObject({
       genre: 'naufrage', navire: { nom: 'Alouette' }, heros: [{ id: 'Marin', nom: 'Marin', issue: 'inconscient' }],
     });
-    expect(journal.slice(0, 3)).toEqual([t('wreck.banner'), coque, cargaison]);
-    expect(faitsDe(entrees.slice(3, 5))).toEqual([coquePerdue('Marin'), noye('Marin')]);
+    expect(journal.slice(0, 2)).toEqual([t('wreck.banner'), cargaison]);
+    expect(faitsDe(entrees.slice(2, 4))).toEqual([coquePerdue('Marin'), noye('Marin')]);
     expect(morts()).toEqual([noye('Marin')]);
     expect(banc.getState().partyWiped).toBe(true);
   });

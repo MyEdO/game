@@ -39,7 +39,7 @@ function halte(s: Etat): Commande[] {
   if (!plan?.interrupted) return [];
   const route = s.worldMap?.routes.find((r) => r.id === plan.routeId);
   const bloque = route && !plan.sea && !plan.river &&
-    devisDeTrajet(s, 'groupe', route, plan.fromPlaceId, plan.mode, { allure: plan.vehicleLame ? undefined : plan.allure }).kmh <= 0;
+    devisDeTrajet(s, 'groupe', route, plan.fromPlaceId, plan.mode, { allure: plan.vehicle && hasCondition(plan.vehicle, 'vehicule-endommage', s.catalogue) ? undefined : plan.allure }).kmh <= 0;
   const reprise: Commande = {
     id: NOM_DE_VERBE.reprendreLeVoyage, titre: 'Reprendre le voyage',
     refus: bloque ? 'Le groupe ne peut pas encore avancer.' : null,

@@ -55,7 +55,9 @@ const champs = {
     source: { label: 'Source' },
   }),
   horsDeControle: nommerChamps(z.strictObject({ navPenalty: z.number(), source: sourceRefSchema }), { navPenalty: { label: 'Pénalité de Navigation' }, source: { label: 'Source' } }),
-  echouage: nommerChamps(z.strictObject({ hullDamage: z.number(), source: sourceRefSchema }), { hullDamage: { label: 'Dégâts de coque' }, source: { label: 'Source' } }),
+  echouage: nommerChamps(z.strictObject({ hullDamage: z.number(), source: sourceRefSchema, maison: maisonSchema.optional() }), {
+    hullDamage: { label: 'Dégâts de coque' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
+  }),
   /** MSRC 7 l.109-111 */
   permanentRepairCarpenterPenalty: z.int().nonpositive(),
   permanentRepairGoldPerDamage: z.int().positive(),
