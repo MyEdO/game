@@ -613,14 +613,15 @@ function degradeRadial(attributs: string, arrets: [number, string, number][]): [
 
 /** Le voile de l'éclairage ambiant de `terrain` sur toute la boîte `boite` : sa pénombre (`horsCarte.penombre`) d'autant
  *  plus dense que le palier (`TerrainEnVue.palier`) est bas, plus dense encore en s'éloignant du centre (cx, cy) de la
- *  zone jouable, et pleine au-delà de `rayon` (son demi-empan à l'écran), sur le reste de la boîte. */
+ *  zone jouable, et pleine au-delà de `rayon` (son demi-empan à l'écran), sur le reste de la boîte. Il couvre les cases
+ *  sans jamais prendre un geste : le clic du joueur atteint la case ou le décor dessous. */
 function voileDeLAmbiance({ palier, horsCarte: { penombre } }: TerrainEnVue, [cx, cy]: [number, number], rayon: number, boite: Boite): string {
   const [x, y] = [+cx.toFixed(2), +cy.toFixed(2)];
   const [def, url] = degradeRadial(
     ` gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="${+rayon.toFixed(2)}" gradientTransform="translate(${x},${y}) scale(1,${TH / TW}) translate(${-x},${-y})"`,
     [[0.55, penombre, (1 - palier) * 0.5], [1, penombre, Math.min(0.92, 0.7 + (1 - palier) * 0.25)]],
   );
-  return `${def}<rect class="ambiance" x="${boite.x}" y="${boite.y}" width="${boite.largeur}" height="${boite.hauteur}" fill="${url}"/>`;
+  return `${def}<rect class="ambiance" pointer-events="none" x="${boite.x}" y="${boite.y}" width="${boite.largeur}" height="${boite.hauteur}" fill="${url}"/>`;
 }
 
 /** La lueur `l` (`TerrainEnVue.lueurs`) posée autour de son foyer : sa couleur, en écran, vive à son cœur, faible à son
