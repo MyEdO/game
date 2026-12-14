@@ -446,14 +446,14 @@ Navires : MDG 13 l.656.
 
 ### Seuils de surcharge et pénalités
 
-**Source :** LDB 61 l.34-41 (verbatim)
+**Source :** LDB 61 l.35-40 (verbatim)
 
 | Enc | Pénalité |
 |---|---|
 | Jusqu'à la limite | Pas de pénalité |
-| Jusqu'au double de la limite | −1 Mouvement (min 3), −10 en Agilité, +1 Fatigue du voyage |
-| Jusqu'au triple de la limite | −2 Mouvement (min 2), −20 en Agilité, +2 Fatigue du voyage |
-| Plus de ×3 | Impossible de se déplacer |
+| Jusqu'au double de la limite | -1 Mouvement (min : 3), -10 en Agilité, +1 Fatigue du voyage |
+| Jusqu'au triple de la limite | -2 Mouvement (min : 2), -20 en Agilité, +2 Fatigue du voyage |
+| Plus de x 3 | Vous ne pouvez pas vous déplacer. |
 
 **Au-delà du triple** : LDB 61 l.40 ne chiffre que l'immobilité ; les pénalités du triple (l.39) s'y gardent, valeur
 `maison` du palier 3 d'`encumbranceTiers.json`.
