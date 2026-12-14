@@ -7,7 +7,7 @@ import { createHero } from '../../engine/character';
 import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
 import { testScene } from '../../scenes/test-fixture';
-import { hasCondition } from '../../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../../engine/conditions';
 import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, bumpSL, type TestResult, cibleDuTest } from '../../engine/tests';
 import { jete, drFixe } from '../../engine/tests.testkit';
 import { testValue, skillBaseValue } from '../../engine/skills';
@@ -160,7 +160,7 @@ describe('G4 — VOIE MONO : cascade opposée influençable et jet INLINE', () =
     // Résistance NUE du héros portée au-dessus de la Force nue de l'attaquant, puis 2 Exténué (−20)
     // qui fondent sa valeur TESTÉE en dessous : les deux grandeurs s'inversent.
     H.characteristics.endurance += 55 - skillBaseValue(H, { skill: { id: 'resistance' } });
-    H.conditions.push({ id: 'extenue', value: 2 } as never);
+    projeterLesEtats(H, [...H.conditions, { id: 'extenue', value: 2 } as never]);
     expect(skillBaseValue(H, { skill: { id: 'resistance' } })).toBe(55);
     expect(testValue(H, { skill: { id: 'resistance' } })).toBeLessThan(testValue(wielder, { characteristic: 'force' }));
 
@@ -196,7 +196,7 @@ describe('G4 — VOIE MONO : cascade opposée influençable et jet INLINE', () =
       banc.setState({ pendingLogQueue: [] });
       fireTriggers(banc.getState, wielder, 'onHit', { victim: prey, weapon: assommante(), location: 'tete', rng: makeRNG(1), set: banc.setState });
       const live = banc.getState().battle!.combatants.find((c) => c.id === prey.id)!;
-      live.conditions = live.conditions.filter((x) => x.id !== 'sonne');
+      projeterLesEtats(live, live.conditions.filter((x) => x.id !== 'sonne'));
       expect(hasCondition(live, 'sonne'), 'la conséquence est bien rejouable germe après germe').toBe(false);
     }
     expect(REPLIS_DEUX_CIBLES.count, 'la branche inline oppose deux jets dont l’un n’a pas de nue').toBe(avant);

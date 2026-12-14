@@ -25,7 +25,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { poserEtatAAuteur, COND } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { cibleMesuree } from '../engine/tests';
 import { catalogueDu } from '../engine/catalogueDu';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -62,7 +62,7 @@ function enCombat(banc: Banc, h: Combatant, ...autres: Combatant[]): void {
 /** L'acteur, dans le pool où le jeu le lit (combat, sinon groupe), devient Exténué : la valeur change après l'ouverture. */
 function exterue(banc: Banc, id: string): void {
   const s = banc.getState();
-  const touche = (c: Combatant) => { if (c.id !== id) return c; const x = structuredClone(c); poserEtatAAuteur(x, COND.extenue, 1, null, undefined, undefined, s.catalogue); return x; };
+  const touche = (c: Combatant) => { if (c.id !== id) return c; const x = structuredClone(c); poserLEtat(x, COND.extenue, 1, s.catalogue); return x; };
   banc.setState(s.battle ? { battle: { ...s.battle, combatants: s.battle.combatants.map(touche) } } : { party: s.party.map(touche) });
 }
 

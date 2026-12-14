@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -34,7 +35,7 @@ import { effectiveChar } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { RULE_REF } from './ruleRefs';
 import { restRecovery, needsRecoveryRoll } from './rest';
-import { addCondition, stacks } from './conditions';
+import { stacks, poserLEtat } from './conditions';
 import { deSelonLaPlage } from './dice.testkit';
 import { nomDe } from './nom';
 import { MINUTES_PER_DAY } from './clock';
@@ -333,7 +334,7 @@ describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans pro
     const c = hero({ rations: 0 });
     c.hunger = { days: 2, tests: 1, failures: 0 };
     c.wounds.current = 5;
-    addCondition(c, 'extenue', 2);
+    poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
     const log = restRecovery(c, makeRNG(1), 1, undefined, catalogue);
     expect(c.wounds.current).toBe(5);
     expect(stacks(c, 'extenue')).toBe(2);
@@ -343,7 +344,7 @@ describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans pro
   it('nourri : le repos fonctionne normalement', () => {
     const c = hero({ rations: 1 });
     c.wounds.current = 5;
-    addCondition(c, 'extenue', 2);
+    poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
     restRecovery(c, makeRNG(1), 1, undefined, catalogue);
     expect(c.wounds.current).toBeGreaterThan(5);
     expect(stacks(c, 'extenue')).toBe(0);

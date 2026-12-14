@@ -237,7 +237,7 @@ export { locationLabel } from './types';
 /** Main ensanglantée (AA 07 l.117) : la main tenant `weaponUid` est-elle « ensanglantée » (marqueur
  *  `handGates`, op `handGate`) ? Renvoie la main gatée (`'main'`/`'secondaire'`) — qui impose un Test de
  *  Dextérité (+20) AVANT l'Action, Échec → `disarm` — ou `null`. La DURÉE (« tant que vous êtes sous
- *  l'effet de cet État ») est portée par le marqueur lui-même : `removeCondition` le PURGE dès que
+ *  l'effet de cet État ») est portée par le marqueur lui-même : `retirerLEtat` le PURGE dès que
  *  l'Hémorragique tombe à 0 (lever machinerie UNIQUE) → sa seule présence suffit ici. Le marqueur
  *  par-main identifie QUELLE main. PUR — SOURCE UNIQUE des deux chemins (joueur/IA). */
 export function attackHandGate(c: Combatant, weaponUid?: string): Main | null {

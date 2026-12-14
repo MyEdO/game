@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -6,7 +7,7 @@ import { testScene } from '../scenes/test-fixture';
 import { ownsLocal, intentAllowedFor } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { castingBaseValue, incantationArcane } from '../engine/magic';
-import { addCondition, COND } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { libelleDOppositionDeSort } from './jetsEnVue';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -105,7 +106,7 @@ describe('Incantation opposée (SpellSpec.opposed — multijet)', () => {
     const { H, E } = setup();
     E.characteristics['force-mentale'] = 40;
     E.skills = [];
-    addCondition(E, COND.extenue);
+    poserLEtat(E, COND.extenue, 1, catalogueDuProcessus());
     frozenCast(H, E, 'fauche-demon', 6);
     banc.getState().jetValider('incantation');
     const pco = banc.getState().pendingCastOpposition!;

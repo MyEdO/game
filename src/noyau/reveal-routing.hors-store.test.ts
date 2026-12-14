@@ -3,6 +3,7 @@
  * s'affiche que si un HÉROS est concerné (il subit ou inflige) — un Coup Critique purement
  * ennemi↔ennemi reste au journal/bandeau.
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type EntreeDuJournal } from '../engine/journal';
@@ -79,7 +80,7 @@ describe('entretien de fin de Round — partition héros/ennemis (spec coop §4b
 
   it('États récurrents ENNEMIS seuls → pas de modale, mais le journal de combat les porte', () => {
     const st = banc.getState();
-    for (const c of st.battle!.combatants) if (c.kind === 'ennemi') c.conditions.push({ id: 'hemorragique', value: 1 });
+    for (const c of st.battle!.combatants) if (c.kind === 'ennemi') projeterLesEtats(c, [...c.conditions, { id: 'hemorragique', value: 1 }]);
     crossRound();
     const steps = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'round');
     expect(steps).toHaveLength(0);
@@ -90,8 +91,8 @@ describe('entretien de fin de Round — partition héros/ennemis (spec coop §4b
   it('État récurrent sur un HÉROS → modale de Round avec SA ligne, sans les lignes ennemies', () => {
     const st = banc.getState();
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    H.conditions.push({ id: 'hemorragique', value: 1 });
-    for (const c of st.battle!.combatants) if (c.kind === 'ennemi') c.conditions.push({ id: 'hemorragique', value: 1 });
+    projeterLesEtats(H, [...H.conditions, { id: 'hemorragique', value: 1 }]);
+    for (const c of st.battle!.combatants) if (c.kind === 'ennemi') projeterLesEtats(c, [...c.conditions, { id: 'hemorragique', value: 1 }]);
     crossRound();
     const reveal = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'round')?.reveal;
     expect(reveal).toBeTruthy();

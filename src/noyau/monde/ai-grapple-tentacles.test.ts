@@ -1,3 +1,4 @@
+import { projeterLesEtats } from '../../engine/conditions';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, EnemyTurnInput } from './ai';
@@ -29,7 +30,7 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
 /** Empoigné (côté tenant) : `grapplingWith` + État *Empêtré* (posés ensemble, LDB 14 l.159). */
 function holds(e: Combatant, hId: string): void {
   e.grapplingWith = [hId];
-  e.conditions = [{ id: 'empetre', value: 1, sourceId: hId }];
+  projeterLesEtats(e, [{ id: 'empetre', value: 1, sourceId: hId }]);
 }
 
 describe('IA — Tentacules/Langue : l’Empoignade tenue ne VERROUILLE pas la créature (LDB 85 l.405/213)', () => {

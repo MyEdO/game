@@ -94,6 +94,12 @@ export const COND = {
   hemorragique: 'hemorragique', inconscient: 'inconscient', sonne: 'sonne', surpris: 'surpris',
 } as const satisfies Record<string, IdsParEspace['etats.json']>;
 
+/** Le porteur dont les portes de ce module écrivent les États. */
+type Inscriptible = { conditions: ConditionInstance[] };
+/** L'accès écrivable aux États de `c`, celui des seules portes de ce module (`Combatant.conditions` est en lecture
+ *  seule). Patron : `elan.ts` (`Inscriptible`). #6842 */
+const inscriptible = (c: Pick<Combatant, 'conditions'>): Inscriptible => c as Inscriptible;
+
 /** Compte les pions portés pour les états canoniques que le moteur manipule directement. */
 function pionsPortes(c: Combatant, id: ConditionId): number {
   return c.conditions.find((etat) => etat.id === id)?.value ?? 0;
@@ -302,15 +308,6 @@ function poserEtat(
   return basculerHorsDeCombat(c, auteur, () => poserEtatSansBascule(c, id, value, auteur, pose, duree, cat, suites), cat);
 }
 
-/** La pose d'un État qui peut mettre hors de combat (`ETATS_A_AUTEUR`), ou lu d'une donnée : son auteur est dit,
- *  `null` sans auteur. #5347 */
-export function poserEtatAAuteur(
-  c: Combatant, id: string, value: number, auteur: string | null,
-  pose: PoseDEtat = {}, duree: DureeDeLaPose | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): void {
-  poserEtat(c, id, value, auteur, pose, duree, cat, []);
-}
-
 /** La pose d'un État et ce qu'elle fait à l'élan : sa perte à toute pose (`etat`), ou au seul pion gagné d'une Condition
  *  (`conditionGagnee`, mesuré par `faitsDesPoses`) ; la réaction `onConditionGained` suit la même règle, une par pose.
  *  Un État hors de l'édition de la partie ne se pose pas (`offertASonEdition`). CRB 116 l.3-35 ; #1816 ; LDB 16 l.7 */
@@ -358,7 +355,8 @@ function poserLesPions(
   let duree = dureeDeLInstance(dureeDeLaPose);
   const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte, derivedFrom } = pose;
   // CRB 038 l.111+114+117+155. Un verrou ou une échéance peut n'appartenir qu'aux nouveaux pions.
-  const existing = c.conditions.find((x) => x.id === id);
+  const etats = inscriptible(c).conditions;
+  const existing = etats.find((x) => x.id === id);
   const aSeparer = pose.pionDistinct || (existing?.pionsLies && duree && 'roundsLeft' in duree);
   const distinct = aSeparer && !etatNonCumulable(id, cat) && !derivedFrom
     && (pose.unlockBy || pose.lockedUntil || (duree && !('finDeRencontre' in duree)));
@@ -393,7 +391,7 @@ function poserLesPions(
     else if ('roundsLeft' in duree && existing.roundsLeft != null) existing.roundsLeft = Math.max(existing.roundsLeft, duree.roundsLeft);
     else if ('untilTime' in duree && existing.untilTime != null) existing.untilTime = Math.max(existing.untilTime, duree.untilTime);
   } else {
-    c.conditions.push({
+    etats.push({
       id, value: etatNonCumulable(id, cat) ? Math.min(1, value) : value, ...duree,
       ...(escapeStrength != null ? { escapeStrength } : {}),
       ...(escapeThreshold != null ? { escapeThreshold } : {}),
@@ -408,17 +406,17 @@ function poserLesPions(
       ...(!derivedFrom && retraitsDifferes(c, cat).includes(id) ? { retraitDiffere: true as const } : {}),
     });
     if (id === COND.inconscient && pose.causeDInconscience && !isInanimate(c) && regimeDesBlessures(cat).regime === 'crb') {
-      if (pose.causeDInconscience === 'hemorragie') c.conditions[c.conditions.length - 1].reveilALArretDuSaignement = true;
+      if (pose.causeDInconscience === 'hemorragie') etats[etats.length - 1].reveilALArretDuSaignement = true;
       const be = limiteDeCritiques(c, cat);
       if ((c.criticalWounds ?? 0) > be) c.roundsAvantMortParCritiques = be;
     }
   }
   if (pose.critiqueId && !derivedFrom && etatNonCumulable(id, cat)) {
-    const inst = existing ?? c.conditions[c.conditions.length - 1];
+    const inst = existing ?? etats[etats.length - 1];
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
   if (distinct || (pose.critiqueId && !derivedFrom && !etatNonCumulable(id, cat))) {
-    const inst = existing ?? c.conditions[c.conditions.length - 1];
+    const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }),
@@ -431,31 +429,6 @@ function poserLesPions(
   }
 }
 
-/** La pose d'un État qui ne peut mettre hors de combat (`EtatSansAuteur`), sans auteur. */
-export function addCondition<N extends string>(
-  c: Combatant,
-  name: N & EtatSansAuteur<N>,
-  value = 1,
-  escapeStrength: number | undefined = undefined,
-  escapeThreshold: number | undefined = undefined,
-  entangleOnFail: boolean | undefined = undefined,
-  struggleDamage: number | undefined = undefined,
-  pose: ConditionLocks | undefined = undefined,
-  difficulte: Difficulty | undefined = undefined,
-  finDeRencontre: true | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): void {
-  poserEtat(c, name, value, null, { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, ...pose, difficulte }, finDeRencontre ? { finDeRencontre } : undefined, cat, []);
-}
-
-export function addTimedCondition<N extends string>(c: Combatant, name: N & EtatSansAuteur<N>, value: number, rounds: number, cat: Catalogue = catalogueDuProcessus()): void {
-  poserEtat(c, name, value, null, {}, { roundsLeft: rounds }, cat, []);
-}
-
-export function addClockCondition<N extends string>(c: Combatant, name: N & EtatSansAuteur<N>, value: number, until: number, cat: Catalogue = catalogueDuProcessus()): void {
-  poserEtat(c, name, value, null, {}, { depuis: 0, minutes: until }, cat, []);
-}
-
 // CRB 042 l.55+135
 function saignementRetientLeReveil(c: Combatant, cat: Catalogue): boolean {
   return pionsPortes(c, COND.hemorragique) > 0 && regimeDesBlessures(cat).regime === 'crb';
@@ -463,7 +436,7 @@ function saignementRetientLeReveil(c: Combatant, cat: Catalogue): boolean {
 
 /** Consomme la durée du sommeil sans annoncer un réveil empêché. CRB 042 l.55+135 */
 export function differerReveilDuDormeur(c: Combatant, echu: (x: ConditionInstance) => boolean, cat: Catalogue): boolean {
-  const inc = c.conditions?.find((x) => x.id === COND.inconscient);
+  const inc = inscriptible(c).conditions?.find((x) => x.id === COND.inconscient);
   if (!inc || !echu(inc) || !saignementRetientLeReveil(c, cat)) return false;
   delete inc.roundsLeft;
   delete inc.untilTime;
@@ -540,7 +513,7 @@ export function releaseConditionLocks(
   // Sans plaie sélectionnée, une seule chirurgie vise le premier critique encore verrouillé.
   const choisi = critiqueId !== undefined ? critiqueId : (act === 'surgery'
     ? c.conditions.flatMap((inst) => inst.pionsLies ?? []).find((p) => p.unlockBy === act && p.critiqueId)?.critiqueId : undefined);
-  for (const inst of [...c.conditions]) {
+  for (const inst of [...inscriptible(c).conditions]) {
     // « cannot be removed until » débloque (l.114), « only ... through » retire le seul pion visé (l.170+172).
     const vises = inst.pionsLies?.filter((p) => p.unlockBy && actLifts(p.unlockBy, act) && (choisi === undefined || p.critiqueId === choisi));
     if (vises?.length) {
@@ -600,7 +573,7 @@ function nombreProtege(inst: ConditionInstance, c: Combatant, cat: Catalogue): n
 
 /** Associe la main au dernier saignement natif. CRB 038 l.132 */
 export function lierMainAuSaignement(c: Combatant, main: NonNullable<PionLie['main']>): boolean {
-  const inst = c.conditions.find((x) => x.id === COND.hemorragique);
+  const inst = inscriptible(c).conditions.find((x) => x.id === COND.hemorragique);
   if (!inst || natifs(inst) <= 0) return false;
   const rang = natifs(inst);
   const lien = inst.pionsLies?.find((p) => p.rang === rang);
@@ -656,14 +629,14 @@ export function echoirPionsLies(c: Combatant, a: number, journal: Applique, cat:
 }
 
 function retireEtat(c: Combatant, name: string, value: number, parSaSource: boolean, a: Applique, cat: Catalogue): void {
-  const existing = c.conditions.find((x) => x.id === name);
+  const existing = inscriptible(c).conditions.find((x) => x.id === name);
   const n = Math.min(value, pionsRetirables(c, name, parSaSource, cat));
   if (!existing || n <= 0) return;
   if (!parSaSource) retirerPionsLies(c, existing, n, cat);
   existing.value -= n;
   if (existing.value <= 0) {
     const avant = new Set(c.conditions.map((x) => x.id));
-    c.conditions = c.conditions.filter((x) => x.id !== name);
+    inscriptible(c).conditions = c.conditions.filter((x) => x.id !== name);
     sortirEtats(c, [name], avant, () => true, a, cat);
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
@@ -697,18 +670,13 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
   }
 }
 
-/** Retire `value` pions de l'État `name` ; la sortie de sa dernière instance est émise dans `a` (`sortirEtats`). */
-export function removeCondition(c: Combatant, name: string, value: number, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
-  retireEtat(c, name, value, false, a, cat);
-}
-
 /** PURGE : retire de `c` toute instance d'État que `pred` désigne, verrou compris, par la même sortie que
  *  `retirerLEtat` ; une conséquence que `pred` désignerait n'est pas posée. */
-export function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue): void {
   const sortis = (c.conditions ?? []).filter(pred).map((x) => x.id);
   if (!sortis.length) return;
   const avant = new Set(c.conditions.map((x) => x.id));
-  c.conditions = c.conditions.filter((x) => !pred(x));
+  inscriptible(c).conditions = c.conditions.filter((x) => !pred(x));
   sortirEtats(c, sortis, avant, (x) => !pred(x), a, cat);
   settleHealedCriticals(c, cat);
   solderLesCritiques(c, cat);
@@ -742,8 +710,11 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
 }
 
 /** Le retrait de `n` pions de l'État `id` de `c`, ou de tous (`'tous'`) : son fait, à la `source` qui le cause, puis les
- *  suites de sortie. Le fait porte `tous` quand `c` ne porte plus l'État. */
+ *  suites de sortie. Le fait porte `tous` quand `c` ne porte plus l'État. Le premier retrait d'un État au retrait
+ *  différé (`retraitDiffere`) n'ôte rien et consomme le différé. CRB 115 l.62 */
 export function retirerLEtat(c: Combatant, id: ConditionId, n: number | 'tous', cat: Catalogue, source?: SourceDuFait): Applique {
+  const differe = inscriptible(c).conditions.find((x) => x.id === id && x.retraitDiffere);
+  if (differe) { delete differe.retraitDiffere; return []; }
   const suites: Applique = [];
   const faits = faitsDesPoses(c, [id], () => retireEtat(c, id, n === 'tous' ? pionsPortes(c, id) : n, false, suites, cat));
   const tous = n === 'tous' && !porteEtat(c, id);
@@ -753,7 +724,7 @@ export function retirerLEtat(c: Combatant, id: ConditionId, n: number | 'tous', 
 /** Les États de `c` reconstruits d'une image `etats` qui les a déjà dits : ni geste, ni fait, ni réaction. Réciproque
  *  des portes de pose et de retrait, comme `reposerLesEffetsActifs` l'est de `removeActiveEffects`. */
 export function projeterLesEtats(c: Combatant, etats: readonly ConditionInstance[]): void {
-  c.conditions = [...etats];
+  inscriptible(c).conditions = [...etats];
 }
 
 /** Vérifie un état déjà porté, y compris pendant une partie composée sans sa déclaration. */
@@ -888,7 +859,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
   const sortie: Applique = [];
   // `?? []` : un porteur FORGÉ (coque de navire, sonde de test) peut n'avoir aucune liste d'États — la
   // réconciliation reste inerte sur lui, elle ne lève pas.
-  const portees = c.conditions ?? [];
+  const portees = inscriptible(c).conditions ?? [];
   const ids = new Set([...cible.keys(), ...portees.filter((x) => x.derivedFrom).map((x) => x.id)]);
   for (const id of ids) {
     const voulu = cible.get(id);
@@ -912,7 +883,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
     const src = voulu?.src ?? porte?.src;
     const fait = { genre: 'etat', cible: c.id, camp: campOf(c), id, porte: src ? { src } : {} } as const;
     if (cibleN > porteN) {
-      c.conditions = portees; // la liste EXISTE dès qu'on y pose (porteur forgé sans `conditions`)
+      inscriptible(c).conditions = portees; // la liste EXISTE dès qu'on y pose (porteur forgé sans `conditions`)
       const suites: Applique = [];
       const perte = poserEtat(c, id, cibleN - porteN, null, { derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } }, undefined, cat, suites);
       // #4948
@@ -924,7 +895,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
     }
     const consequences: Applique = [];
     retireEtat(c, id, porteN - cibleN, true, consequences, cat); // la réconciliation EST la source du pion marqué : rien ne l'arrête
-    const apres = c.conditions.find((x) => x.id === id);
+    const apres = inscriptible(c).conditions.find((x) => x.id === id);
     if (apres) apres.derivedFrom = cibleN > 0 ? { stacks: cibleN, ...(src ? { src } : {}) } : undefined;
     sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN }));
     sortie.push(...consequences);
@@ -937,13 +908,6 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
 export function isMagicallyAsleep(c: Combatant): boolean {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
   return !!inc && (inc.roundsLeft != null || inc.untilTime != null) && c.wounds.current > 0;
-}
-
-/** Réveille un dormeur magique : retire son Inconscient de sommeil. Le dormeur, éveillé, encaisse
- *  l'attaque qui l'a réveillé (il n'a pas pu la défendre — il dormait). */
-export function wakeSleeper(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
-  const inc = c.conditions.find((x) => x.id === COND.inconscient);
-  if (inc) removeCondition(c, COND.inconscient, inc.value, a, cat);
 }
 
 /** Le `testMod` GLOBAL porté par UN effet actif — CRITÈRE UNIQUE. EXCLUT les mods char-QUALIFIÉS
@@ -1509,14 +1473,14 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     log.push(...porte);
   }
   // CRB 038 l.155
-  for (const x of c.conditions) {
+  for (const x of inscriptible(c).conditions) {
     for (const p of x.pionsLies ?? []) if (p.roundsLeft != null) p.roundsLeft--;
     if (x.roundsDepuisLaPose != null) x.roundsDepuisLaPose++; // CRB 042 l.73
   }
   echoirLesPions(c, (p) => p.roundsLeft != null && p.roundsLeft <= 0, log, cat);
   // États à DURÉE posés par un sort (« qui dure N Rounds ») : décrément, dissipation à 0.
   if (c.conditions.some((x) => x.roundsLeft != null)) {
-    for (const x of c.conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;
+    for (const x of inscriptible(c).conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;
     const echu = (x: ConditionInstance) => x.roundsLeft != null && x.roundsLeft <= 0;
     differerReveilDuDormeur(c, echu, cat);
     log.push(...purgerLesEtats(c, echu, cat));
@@ -1694,7 +1658,7 @@ export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique
 }
 
 /** Les faits d'État que `poser` a produits sur `c`, pour les États `ids` : la variation de leurs pions, sans ligne. */
-export function faitsDesPoses(c: Combatant, ids: readonly ConditionId[], poser: () => void): FaitDEtat[] {
+function faitsDesPoses(c: Combatant, ids: readonly ConditionId[], poser: () => void): FaitDEtat[] {
   const avant = ids.map((id) => pionsPortes(c, id));
   poser();
   return ids.flatMap((id, i): FaitDEtat[] => {

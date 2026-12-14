@@ -15,7 +15,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { elanApresGain, elanApresPerte, elanDe, plafondDElan, poserLElan, type RegleDElan } from '../engine/elan';
 import { applyOps, type GameOp } from '../engine/ops';
-import { loseWounds, poserEtatAAuteur, COND } from '../engine/conditions';
+import { loseWounds, COND, poserLEtat } from '../engine/conditions';
 import { avantageDuCoup, etatDAvantage } from './combat/advantagePool';
 import { heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeTest.testkit';
 import { avecLesConditions } from './elanDuDuel.testkit';
@@ -102,7 +102,7 @@ describe('Momentum au cœur 5e', () => {
     loseWounds(blesse, 1, null, [], null, CAT_5E);
     expect(elanDe(blesse), 'Dégâts').toBe(0);
     const affecte = avecMomentum('affecte');
-    poserEtatAAuteur(affecte, COND.empoisonne, 1, null, {}, undefined, avecLesConditions(CAT_5E, [COND.empoisonne]));
+    poserLEtat(affecte, COND.empoisonne, 1, avecLesConditions(CAT_5E, [COND.empoisonne]), { auteur: null });
     expect(elanDe(affecte), 'État').toBe(0);
   });
 

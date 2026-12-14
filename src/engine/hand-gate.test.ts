@@ -2,13 +2,14 @@
  * Main ensanglantée (Aux Armes bras 46-50, l.2569) — marqueur PAR-MAIN (op `handGate`), gate
  * `attackHandGate` (Test de Dextérité +20 par Action) et sa LEVÉE quand l'Hémorragique tombe à 0.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Main } from './types';
 import { applyOps } from './ops';
 import { attackHandGate } from './combat';
-import { removeCondition, poserEtatAAuteur } from './conditions';
+import { poserLEtat, retirerLEtat } from './conditions';
 import { makeRNG } from './dice';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -49,7 +50,7 @@ describe("op:'handGate' — marqueur PAR-MAIN keyé par la Localisation du coup 
   });
 });
 
-describe('attackHandGate — gate actif = marqueur présent (durée purgée par removeCondition), main depuis l\'arme', () => {
+describe('attackHandGate — gate actif = marqueur présent (durée purgée par retirerLEtat), main depuis l\'arme', () => {
   const gated = (hands: Main[] = ['main']) => hero({ handGates: hands, conditions: [{ id: 'hemorragique', value: 2 }] });
 
   it('arme de la main gatée → cette main ; arme de l\'autre main → null', () => {
@@ -73,13 +74,13 @@ describe('attackHandGate — gate actif = marqueur présent (durée purgée par 
   });
 });
 
-describe('removeCondition — l\'Hémorragique tombé à 0 PURGE les marqueurs de main (le gate suit l\'État)', () => {
+describe('retirerLEtat — l\'Hémorragique tombé à 0 PURGE les marqueurs de main (le gate suit l\'État)', () => {
   it('tant qu\'il reste des pions Hémorragique, le marqueur tient ; à 0, il est purgé', () => {
     const c = hero({ handGates: ['main', 'secondaire'] });
-    poserEtatAAuteur(c, 'hemorragique', 2, null);
-    removeCondition(c, 'hemorragique', 1, []); // reste 1 pion
+    poserLEtat(c, 'hemorragique', 2, catalogueDuProcessus(), { auteur: null });
+    retirerLEtat(c, 'hemorragique', 1, catalogueDuProcessus()); // reste 1 pion
     expect(c.handGates).toEqual(['main', 'secondaire']);
-    removeCondition(c, 'hemorragique', 1, []); // 0 → purge
+    retirerLEtat(c, 'hemorragique', 1, catalogueDuProcessus()); // 0 → purge
     expect(c.handGates).toBeUndefined();
   });
 });

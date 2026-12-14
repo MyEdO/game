@@ -1,6 +1,7 @@
+import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { poserLesReglesDuRoguelite } from '../noyau';
-import { COND, hasCondition, poserEtatAAuteur } from '../../../../src/engine/conditions';
+import { COND, hasCondition, poserLEtat } from '../../../../src/engine/conditions';
 import { agirDansLaSalle, EPREUVES, herosDuGroupe, recrue, refusDAction, salleAChoisir, PROFILS } from './index';
 import { blessures, devant, recit } from './salles.testkit';
 import { gainEnCouronnes } from './bourse.testkit';
@@ -83,7 +84,7 @@ describe('la cache piégée, salle à choix', () => {
   it('un héros hors de combat n’est pas proposé : refusé sans rien jouer, la salle reste ouverte', () => {
     const e = devant('tresor', 7);
     const h = e.roster[0];
-    poserEtatAAuteur(h.c, COND.inconscient, 1, null);
+    poserLEtat(h.c, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     expect(refusDAction(h, 'fouiller')).toBe('Hors de combat.');
     expect(agirDansLaSalle(e, 'fouiller', h.c.id)).toBe('Hors de combat.');
     expect(salleAChoisir(e)).toBe(true);
@@ -92,7 +93,7 @@ describe('la cache piégée, salle à choix', () => {
   it('un héros qui saigne jette d’abord : le temps de l’action court après le Test, puis il est repris hors de combat (#2689)', () => {
     const e = devant('tresor', 8, ['chasseur']);
     const h = herosDuGroupe(e).find((g) => g.c.career === 'chasseur')!;
-    h.c.wounds.current = 2; poserEtatAAuteur(h.c, COND.hemorragique, 2, null);
+    h.c.wounds.current = 2; poserLEtat(h.c, COND.hemorragique, 2, catalogueDuProcessus(), { auteur: null });
     const r = recit(agirDansLaSalle(e, 'desarmer', h.c.id));
     const repris = herosDuGroupe(e).find((g) => g.c.id === h.c.id)!;
     expect(r.epreuve!.testeur).toBe(h.c.id);

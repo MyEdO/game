@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -6,7 +7,7 @@ import { resolveRoundBoundary } from '../combatFlow';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { ev } from '../combatLog';
-import { hasCondition, loseWounds, stacks, COND, poserEtatAAuteur } from '../../engine/conditions';
+import { hasCondition, loseWounds, stacks, COND, poserLEtat } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -63,7 +64,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
   /** Porteur de `n` Hémorragique amené à 0 PB par un coup : la règle le rend Inconscient (LDB 16 l.105). */
   function saigneInconscient(c: Combatant, n: number) {
     c.wounds = { ...c.wounds, current: 3 };
-    poserEtatAAuteur(c, COND.hemorragique, n, null);
+    poserLEtat(c, COND.hemorragique, n, catalogueDuProcessus(), { auteur: null });
     loseWounds(c, 10, null, [], null);
     expect(hasCondition(c, COND.inconscient), 'Inconscient posé par la règle, pas par la fixture').toBe(true);
   }
@@ -87,7 +88,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
     const { E } = setup();
     seedBattleRng(7);
     E.wounds = blessuresDeBase(20, 5, E);
-    poserEtatAAuteur(E, COND.hemorragique, 3, null);
+    poserLEtat(E, COND.hemorragique, 3, catalogueDuProcessus(), { auteur: null });
     endRound();
     const e = banc.getState().battle!.combatants.find((x) => x.id === E.id)!;
     expect(e.wounds.current).toBe(2);
@@ -98,7 +99,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
     const { E } = setup();
     seedBattleRng(7); // 1ᵉʳ d100 ≤ 20 → mort
     E.wounds = blessuresDeBase(20, 2, E);
-    poserEtatAAuteur(E, COND.hemorragique, 2, null);
+    poserLEtat(E, COND.hemorragique, 2, catalogueDuProcessus(), { auteur: null });
     endRound();
     const e = banc.getState().battle!.combatants.find((x) => x.id === E.id)!;
     expect(hasCondition(e, COND.inconscient)).toBe(true);

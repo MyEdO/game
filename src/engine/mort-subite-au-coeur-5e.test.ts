@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { composer, type Composition } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from './combattantDeTest.testkit';
-import { applyZeroWounds, hasCondition, isOutOfAction, loseWounds, sourceDeLEtat, tickDeath, usesSuddenDeath } from './conditions';
+import { applyZeroWounds, hasCondition, isOutOfAction, loseWounds, sourceDeLEtat, tickDeath, usesSuddenDeath, projeterLesEtats } from './conditions';
 import { faitsDe, type Applique } from './faits';
 
 const source = { book: 'livre-de-base', page: 1 };
@@ -49,7 +49,7 @@ describe.each([
   it('un pion Hémorragique à zéro ne suffit à faire perdre connaissance que sous le LDB (LDB 16 l.105)', () => {
     const cat = catalogue(coeur, aa);
     const h = heros();
-    h.conditions.push({ id: 'hemorragique', value: 1 });
+    projeterLesEtats(h, [...h.conditions, { id: 'hemorragique', value: 1 }]);
     loseWounds(h, 3, 'e', [], null, cat);
     expect([h.wounds.current, hasCondition(h, 'inconscient', cat)]).toEqual([0, saignement]);
   });

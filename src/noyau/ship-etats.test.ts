@@ -1,6 +1,7 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { fireConditionEffects } from './triggeredEffects';
-import { stacks, poserEtatAAuteur } from '../engine/conditions';
+import { stacks, poserLEtat } from '../engine/conditions';
 import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
 import { makeRNG } from '../engine/dice';
@@ -15,14 +16,14 @@ const ship = () => vehicleCombatant(findVehicleById('diligence')!)!;
 describe('États navals — data-driven, tickés par fireConditionEffects (MDG 13)', () => {
   it('En flammes (navire) : 1 Blessure par Round et par pion, à plat', () => {
     const c = ship(); // 50 PB, BE 4
-    poserEtatAAuteur(c, 'en-flammes-navire', 3, null);
+    poserLEtat(c, 'en-flammes-navire', 3, catalogueDuProcessus(), { auteur: null });
     tick(c);
     expect(c.wounds.current).toBe(47); // −3 (ignore le Bonus d'Endurance, ≠ 1d10+ humain)
   });
 
   it("Voie d'eau : chaque Round, l'Indice grossit le cumul d'Inondation", () => {
     const c = ship();
-    poserEtatAAuteur(c, 'voie-d-eau', 4, null);
+    poserLEtat(c, 'voie-d-eau', 4, catalogueDuProcessus(), { auteur: null });
     tick(c);
     expect(stacks(c, 'inondation')).toBe(4);
     tick(c);
@@ -31,7 +32,7 @@ describe('États navals — data-driven, tickés par fireConditionEffects (MDG 1
 
   it("Inondation ≥ moitié de l'Endurance → Alourdi (seuil relatif à une Caractéristique)", () => {
     const c = ship(); // E 45 → moitié 22,5
-    poserEtatAAuteur(c, 'inondation', 23, null);
+    poserLEtat(c, 'inondation', 23, catalogueDuProcessus(), { auteur: null });
     tick(c);
     expect(stacks(c, 'alourdi')).toBe(1);
     expect(stacks(c, 'naufrage')).toBe(0); // 23 < 45
@@ -41,7 +42,7 @@ describe('États navals — data-driven, tickés par fireConditionEffects (MDG 1
 
   it("Inondation ≥ Endurance → le navire COULE (Naufrage)", () => {
     const c = ship();
-    poserEtatAAuteur(c, 'inondation', 45, null); // = Endurance
+    poserLEtat(c, 'inondation', 45, catalogueDuProcessus(), { auteur: null }); // = Endurance
     tick(c);
     expect(stacks(c, 'naufrage')).toBe(1);
     expect(stacks(c, 'alourdi')).toBe(1);

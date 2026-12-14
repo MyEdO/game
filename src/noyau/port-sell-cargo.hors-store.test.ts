@@ -1,10 +1,11 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { acheterAuMarche, deDuMarchandeur, marchander, marchanderEtLire, ouvrirLeMarchandageDeVente } from './cargaison.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascadeDifferee } from './cascade.testkit';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
@@ -86,7 +87,7 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     // relation 'sansProduction' (bois absent de production/surplus) : gossip=null, cible=(taille+demande)×10.
     // Aucun marchandeur : nul ne peut tenter le Test (LDB 09 l.30). MDG 15 l.385
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
-    poserEtatAAuteur(hero, 'inconscient', 1, null);
+    poserLEtat(hero, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     setup({ taille: 10, richesse: 4, production: [] }, [hero]);
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     await drain();

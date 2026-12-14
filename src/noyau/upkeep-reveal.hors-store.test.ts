@@ -1,3 +1,4 @@
+import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { advanceTurn } from './combatFlow';
@@ -25,7 +26,7 @@ describe('Entretien de Round en révélation (store)', () => {
 
   it('un franchissement de Round avec hémorragie pousse UNE révélation « Fin du Round » groupée', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    hero.conditions = [{ id: 'hemorragique', value: 2 }];
+    projeterLesEtats(hero, [{ id: 'hemorragique', value: 2 }]);
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');

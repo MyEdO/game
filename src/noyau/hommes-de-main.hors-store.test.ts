@@ -5,6 +5,7 @@
  * L'Homme de main reçoit la moitié arrondie à l'inférieur de chaque gain de PX de son patron, et aucun gain direct.
  * Après le report d'une victoire, un Effet de scène vise le groupe engagé, jamais la réserve (#5649).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, capterLeJournal, capterLesEntrees, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
@@ -39,7 +40,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { tableDIntermede, type evenementDuJet } from './verdictsDInterlude';
 import { applyOps } from '../engine/ops';
-import { COND, removeCondition } from '../engine/conditions';
+import { COND, retirerLEtat } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
 import { battleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
@@ -451,7 +452,7 @@ describe('l’antagoniste mis hors de combat par le groupe, crédité à chaque 
     const remis = lie();
     expect(victoireSurE(remis, (E) => {
       assomme(remis, 'a', E);
-      removeCondition(E, COND.inconscient, 1, []);
+      retirerLEtat(E, COND.inconscient, 1, catalogueDuProcessus());
       constater(remis);
       assomme(remis, 'b', E);
     })).toEqual({ a: 15, b: 7, c: 15, r: 0 });

@@ -4,16 +4,14 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant, ConditionLocks, ConditionUnlock } from './types';
 import type { Condition } from './flowCore';
 import {
-  addCondition,
-  type EtatSansAuteur,
-  removeCondition,
   hasCondition,
   stacks,
   isConditionLocked,
   raisonVerrouEtat,
   releaseConditionLocks,
   hasSurgeryLockedCondition,
-  poserEtatAAuteur,
+  poserLEtat,
+  retirerLEtat,
 } from './conditions';
 import { t } from '../i18n';
 import { applyOps } from './ops';
@@ -32,8 +30,8 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
 
-function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, valeur = 1, verrou?: ConditionLocks, catalogue = cat): void {
-  addCondition<N>(c, id, valeur, undefined, undefined, undefined, undefined, verrou, undefined, undefined, catalogue);
+function ajouter(c: Combatant, id: string, valeur = 1, verrou?: ConditionLocks, catalogue = cat): void {
+  poserLEtat(c, id, valeur, catalogue, { auteur: null, pose: { ...verrou } });
 }
 
 /** Toutes les rangées de Blessure critique, les 8 documents-tables confondus (LDB + Aux Armes) —
@@ -51,29 +49,29 @@ function mk(): Combatant {
 const noHemo: Condition = { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 };
 
 describe('Verrou d’État de Critique — lockedUntil (LDB 18)', () => {
-  it('Aveuglé verrouillé tant qu’un Hémorragique subsiste : removeCondition inerte', () => {
+  it('Aveuglé verrouillé tant qu’un Hémorragique subsiste : retirerLEtat inerte', () => {
     const c = mk();
-    poserEtatAAuteur(c, 'hemorragique', 2, null, {}, undefined, cat);
+    poserLEtat(c, 'hemorragique', 2, cat, { auteur: null });
     ajouter(c, 'aveugle', 1, { lockedUntil: noHemo });
     expect(isConditionLocked(c.conditions.find((x) => x.id === 'aveugle')!, c, cat)).toBe(true);
-    removeCondition(c, 'aveugle', 1, [], cat); // auto-dissipation / soin : bloqué
+    retirerLEtat(c, 'aveugle', 1, cat); // auto-dissipation / soin : bloqué
     expect(hasCondition(c, 'aveugle', cat)).toBe(true);
   });
 
   it('une fois les Hémorragique éliminés, l’Aveuglé se déverrouille et part', () => {
     const c = mk();
-    poserEtatAAuteur(c, 'hemorragique', 1, null, {}, undefined, cat);
+    poserLEtat(c, 'hemorragique', 1, cat, { auteur: null });
     ajouter(c, 'aveugle', 1, { lockedUntil: noHemo });
-    removeCondition(c, 'hemorragique', 1, [], cat); // Hémorragique = 0
+    retirerLEtat(c, 'hemorragique', 1, cat); // Hémorragique = 0
     expect(isConditionLocked(c.conditions.find((x) => x.id === 'aveugle')!, c, cat)).toBe(false);
-    removeCondition(c, 'aveugle', 1, [], cat);
+    retirerLEtat(c, 'aveugle', 1, cat);
     expect(hasCondition(c, 'aveugle', cat)).toBe(false);
   });
 
   it('sans lockedUntil : aucun verrou (comportement inchangé)', () => {
     const c = mk();
     ajouter(c, 'sonne', 2);
-    removeCondition(c, 'sonne', 1, [], cat);
+    retirerLEtat(c, 'sonne', 1, cat);
     expect(stacks(c, 'sonne', cat)).toBe(1);
   });
 });
@@ -81,14 +79,14 @@ describe('Verrou d’État de Critique — lockedUntil (LDB 18)', () => {
 describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / magic)', () => {
   const withLock = (cond: string, unlockBy: ConditionUnlock): Combatant => {
     const c = mk();
-    poserEtatAAuteur(c, cond, 1, null, { ...{ unlockBy } }, undefined, cat);
+    poserLEtat(c, cond, 1, cat, { auteur: null, pose: { ...{ unlockBy } } });
     return c;
   };
 
-  it('unlockBy verrouille l’État : removeCondition (récupération naturelle) inerte tant qu’il tient', () => {
+  it('unlockBy verrouille l’État : retirerLEtat (récupération naturelle) inerte tant qu’il tient', () => {
     const c = withLock('sonne', 'medicalAid');
     expect(isConditionLocked(c.conditions[0], c, cat)).toBe(true);
-    removeCondition(c, 'sonne', 1, [], cat); // auto-dissipation / récupération par Round : bloquée
+    retirerLEtat(c, 'sonne', 1, cat); // auto-dissipation / récupération par Round : bloquée
     expect(hasCondition(c, 'sonne', cat)).toBe(true);
   });
 
@@ -128,7 +126,7 @@ describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / 
 
   it('op heal SANS sort (potion/objet) = Aide Médicale : lève medicalAid mais PAS un verrou surgery', () => {
     const c = mk();
-    poserEtatAAuteur(c, 'hemorragique', 1, null, { ...{ unlockBy: 'surgery' } }, undefined, cat);
+    poserLEtat(c, 'hemorragique', 1, cat, { auteur: null, pose: { ...{ unlockBy: 'surgery' } } });
     ajouter(c, 'sonne', 1, { unlockBy: 'medicalAid' });
     applyOps(c, [{ op: 'heal', amount: 1 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Potion' }); // pas de sourceSpellId → medicalAid
     expect(hasCondition(c, 'sonne', cat)).toBe(false); // verrou medicalAid levé
@@ -205,11 +203,11 @@ describe('le verrou s’évalue contre la vue COMPLÈTE du porteur (#1599)', () 
     c.characteristics.force = 20;
     ajouter(c, 'sonne', 1, { lockedUntil: forceAuMoins30 });
     expect(isConditionLocked(c.conditions[0], c, cat), 'Force 20 : le verrou doit TENIR').toBe(true);
-    removeCondition(c, 'sonne', 1, [], cat);
+    retirerLEtat(c, 'sonne', 1, cat);
     expect(hasCondition(c, 'sonne', cat)).toBe(true);
     c.characteristics.force = 35;
     expect(isConditionLocked(c.conditions[0], c, cat), 'Force 35 : le verrou doit TOMBER').toBe(false);
-    removeCondition(c, 'sonne', 1, [], cat);
+    retirerLEtat(c, 'sonne', 1, cat);
     expect(hasCondition(c, 'sonne', cat)).toBe(false);
   });
 
@@ -226,7 +224,7 @@ describe('le verrou s’évalue contre la vue COMPLÈTE du porteur (#1599)', () 
       const c = mk();
       c.traits = [{ id, arg: 'poison' }];
       ajouter(c, 'sonne', 1, { lockedUntil: { kind: 'has', who: 'target', what: 'immunity', ref: { id: 'poison' } } }, catalogue);
-      removeCondition(c, 'sonne', 1, [], catalogue);
+      retirerLEtat(c, 'sonne', 1, catalogue);
       return hasCondition(c, 'sonne', catalogue);
     };
     expect([jouer(catalogueAvecImmunite), jouer(cat), jouer(catalogueAvecImmunite)]).toEqual([false, true, false]);
@@ -245,7 +243,7 @@ describe('le verrou s’évalue contre la vue COMPLÈTE du porteur (#1599)', () 
       c.criticalWounds = 1;
       c.traumas = [{ uid: 'trauma-1', label: 'Blessure', location: 'corps', onHealGrant: { whenClear: ['sonne'], scar: id } }];
       ajouter(c, 'sonne', 1, undefined, catalogue);
-      removeCondition(c, 'sonne', 1, [], catalogue);
+      retirerLEtat(c, 'sonne', 1, catalogue);
       expect(c.criticalWounds).toBe(0);
       expect(c.traumas?.map((t) => t.traumaId)).toEqual([id]);
       return c.traumas?.[0]?.label;
@@ -304,17 +302,17 @@ describe('la donnée ne peut pas authorer un verrou sur un sujet non garanti (#1
  * de parse que le verrou d'instance — il vaut pour TOUTE instance de l'État, quelle que soit sa cause.
  */
 describe('verrou de TYPE — une instance NUE de l’État en hérite', () => {
-  it('À Terre à 0 Blessure : `removeCondition` est inerte, et se lève dès 1 Blessure regagnée', () => {
+  it('À Terre à 0 Blessure : `retirerLEtat` est inerte, et se lève dès 1 Blessure regagnée', () => {
     expect(entreeDe('etats', 'a-terre', cat)!.lockedUntil, 'la donnée ne porte plus le verrou : la sonde ne mesure rien').toBeDefined();
     const c = mk();
     c.wounds.current = 0;
     ajouter(c, 'a-terre', 1); // pose NUE : aucun verrou d'instance
     expect(isConditionLocked(c.conditions[0], c, cat)).toBe(true);
-    removeCondition(c, 'a-terre', 1, [], cat);
+    retirerLEtat(c, 'a-terre', 1, cat);
     expect(hasCondition(c, 'a-terre', cat), 'À Terre retiré à 0 Blessure (LDB 18 l.15)').toBe(true);
     c.wounds.current = 1;
     expect(isConditionLocked(c.conditions[0], c, cat)).toBe(false);
-    removeCondition(c, 'a-terre', 1, [], cat);
+    retirerLEtat(c, 'a-terre', 1, cat);
     expect(hasCondition(c, 'a-terre', cat)).toBe(false);
   });
 
@@ -323,7 +321,7 @@ describe('verrou de TYPE — une instance NUE de l’État en hérite', () => {
   it('verrou d’INSTANCE sur un État qui porte AUSSI un verrou de type : la raison est celle de l’instance', () => {
     const c = mk();
     c.wounds.current = 5;
-    poserEtatAAuteur(c, 'hemorragique', 1, null, {}, undefined, cat);
+    poserLEtat(c, 'hemorragique', 1, cat, { auteur: null });
     ajouter(c, 'a-terre', 1, { lockedUntil: noHemo });
     const inst = c.conditions.find((x) => x.id === 'a-terre')!;
     expect(isConditionLocked(inst, c, cat), 'l’Hémorragique tient encore : l’État est verrouillé').toBe(true);

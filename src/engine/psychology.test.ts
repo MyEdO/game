@@ -1,3 +1,4 @@
+import { projeterLesEtats } from './conditions';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
@@ -188,7 +189,7 @@ describe('Valeur de Calme : la valeur de Test, États compris (LDB 16 l.125)', (
   it('Sonné ×3 retire 30 à la Force Mentale plus les avances de Calme', () => {
     const c = { id: 'c', kind: 'ennemi', characteristics: { 'force-mentale': 50 }, skills: [{ id: 'calme', advances: 10 }], talents: [], traits: [], conditions: [], items: [], weapons: [] } as unknown as Combatant;
     expect(calmeValue(c, cat)).toBe(60);
-    c.conditions = [{ id: 'sonne', value: 3 }];
+    projeterLesEtats(c, [{ id: 'sonne', value: 3 }]);
     expect(calmeValue(c, cat)).toBe(30);
   });
 });

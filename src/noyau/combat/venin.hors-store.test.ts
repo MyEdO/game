@@ -5,7 +5,7 @@ import { fireTriggers } from '../triggeredEffects';
 import { createHero } from '../../engine/character';
 import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
-import { stacks } from '../../engine/conditions';
+import { stacks, projeterLesEtats } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -37,7 +37,7 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
     const serpent = enemies[0];
     const proie = enemies[1];
     enemies.slice(2).forEach((e) => (e.dead = true));
-    for (const c of [H, proie]) { c.wounds = blessuresDeBase(200, 200, c); c.conditions = []; }
+    for (const c of [H, proie]) { c.wounds = blessuresDeBase(200, 200, c); projeterLesEtats(c, []); }
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { H, serpent, proie };
   }

@@ -170,7 +170,7 @@ incrémentant `target.criticalWounds` (`noyau/combatFlow.ts`), **sans mourir** t
 
 ### 4b. Suspecté (non clos par lecture statique) : « X est hors combat » puis ils continuent (#2661)
 - Le journal dit la mise hors de combat par les faits d'État de la cible (À Terre, Inconscient,
-  `faitsDesPoses`), et `isOutOfAction(target)` la dérive.
+  `poserLEtat`), et `isOutOfAction(target)` la dérive.
 - Un héros à Destin : `finalizeHeroDeath` pose `pendingFateSave` et **suspend** sans tuer.
 - Or Inconscient ⇒ `isOutOfAction` ⇒ devrait être filtré du ciblage. **S'ils continuent**, un invariant
   casse (gate IA vs `pendingFateSave` vs désync d'objet combattant).

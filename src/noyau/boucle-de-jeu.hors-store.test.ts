@@ -20,7 +20,7 @@ import { testScene } from '../scenes/test-fixture';
 import { emptyScene, type ActionAuthoree } from './monde/scene';
 import { actionsDe, cleActionJouee } from './monde/usable';
 import { modificateurDeDifficulte, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { fleeBackstab, fleeTouche } from './pendings';
 import { applyAttackResult, computeMoveReach, advanceTurn, activeCombatant } from './combatFlow';
@@ -742,7 +742,7 @@ describe('Boucle de jeu (store)', () => {
     let st = banc.getState();
     const heroC = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const enemy = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    enemy.conditions.push({ id: 'sonne', value: 1 });
+    projeterLesEtats(enemy, [...enemy.conditions, { id: 'sonne', value: 1 }]);
     poserLElan(heroC, 0);
     heroC.pos = { x: enemy.pos!.x - 1, y: enemy.pos!.y }; // adjacent
     const turn = st.battle!.order.indexOf(heroC.id);
@@ -863,7 +863,7 @@ describe('Boucle de jeu (store)', () => {
     banc.getState().fenetreValider('debutDuRound');
     const st = banc.getState();
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    H.conditions.push({ id: 'sonne', value: 1 });
+    projeterLesEtats(H, [...H.conditions, { id: 'sonne', value: 1 }]);
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     E.pos = { x: H.pos!.x + 1, y: H.pos!.y }; // adjacent : seul le Sonné bloque l'attaque
     const turn = st.battle!.order.indexOf(H.id);
@@ -885,7 +885,7 @@ describe('Boucle de jeu (store)', () => {
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     E.pos = { x: H.pos!.x + 1, y: H.pos!.y }; // adjacent
-    E.conditions.push({ id: 'sonne', value: 1 }); // l'ennemi est Sonné
+    projeterLesEtats(E, [...E.conditions, { id: 'sonne', value: 1 }]); // l'ennemi est Sonné
     for (const c of st.battle!.combatants) if (c.kind === 'ennemi' && c.id !== E.id) c.dead = true;
     const woundsBefore = H.wounds.current;
     banc.setState({
@@ -2256,7 +2256,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
   it('retire un État, ne consomme pas l’Action, décrémente la Détermination', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 2;
-    h.conditions = [{ id: 'aveugle', value: 1 }];
+    projeterLesEtats(h, [{ id: 'aveugle', value: 1 }]);
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'aveugle');
     const b = banc.getState().battle!;
@@ -2268,7 +2268,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
   it('retirer À Terre fait regagner 1 PB (l.66)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
-    h.conditions = [{ id: 'a-terre', value: 1 }];
+    projeterLesEtats(h, [{ id: 'a-terre', value: 1 }]);
     h.wounds = blessuresDeBase(12, 5, h);
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
@@ -2280,7 +2280,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
   it('retirer À Terre : munition logée plafonne le regagne de PB (LDB 62 l.250)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
-    h.conditions = [{ id: 'a-terre', value: 1 }, { id: 'munition-logee', value: 1 }];
+    projeterLesEtats(h, [{ id: 'a-terre', value: 1 }, { id: 'munition-logee', value: 1 }]);
     h.wounds = blessuresDeBase(12, 11, h);
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
@@ -2291,7 +2291,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
   it('sans Détermination : aucun effet', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 0;
-    h.conditions = [{ id: 'aveugle', value: 1 }];
+    projeterLesEtats(h, [{ id: 'aveugle', value: 1 }]);
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'aveugle');
     expect(banc.getState().battle!.combatants[0].conditions.find((c) => c.id === 'aveugle')).toBeTruthy();
@@ -2300,7 +2300,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
   it('depenserLaDetermination (par id, hors mode actif) : retirer À Terre fait regagner 1 PB (l.66)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
-    h.conditions = [{ id: 'a-terre', value: 1 }];
+    projeterLesEtats(h, [{ id: 'a-terre', value: 1 }]);
     h.wounds = blessuresDeBase(12, 5, h);
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
@@ -2312,7 +2312,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
   it('depenserLaDetermination : munition logée plafonne le regagne de PB (LDB 62 l.250)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
-    h.conditions = [{ id: 'a-terre', value: 1 }, { id: 'munition-logee', value: 1 }];
+    projeterLesEtats(h, [{ id: 'a-terre', value: 1 }, { id: 'munition-logee', value: 1 }]);
     h.wounds = blessuresDeBase(12, 11, h);
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');

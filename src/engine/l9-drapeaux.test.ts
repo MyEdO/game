@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
@@ -5,7 +6,7 @@ import type { Combatant, ItemInstance } from './types';
 import type { RNG } from './dice';
 import { hasActiveFlag, consumeActiveFlag } from './activeFlags';
 import { applyOps, opSansObjet } from './ops';
-import { addCondition, hasCondition, combatTestPenalty, testStatePenalty, endOfRound, poserEtatAAuteur } from './conditions';
+import { hasCondition, combatTestPenalty, testStatePenalty, endOfRound, poserLEtat } from './conditions';
 import { resolveCritique } from './critical';
 import { findSpellById } from '../data';
 import { spellOps } from './flowCore';
@@ -59,23 +60,23 @@ describe('activeFlags — drapeaux portés par un ActiveEffect (Jalon 2.6 L9)', 
 describe("Endurance de l'anachorète — « ne subit aucune pénalité causée par les États » (LDB 42)", () => {
   it('combatTestPenalty : pénalités d’États annulées sous le drapeau (Sonné + Exténué)', () => {
     const c = mk();
-    addCondition(c, 'sonne');
-    addCondition(c, 'extenue', 2);
+    poserLEtat(c, 'sonne', 1, catalogueDuProcessus());
+    poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
     expect(combatTestPenalty(c)).toBe(-20);
     c.activeEffects = [{ label: 'Endurance de l’anachorète', bonus: 0, duration: { scale: 'rounds', left: 3 }, ignoreStatePenalties: true }];
     expect(combatTestPenalty(c)).toBe(0);
   });
   it('combatTestPenalty : l’aura Perturbante (trait, pas un État) n’est PAS annulée', () => {
     const c = mk();
-    addCondition(c, 'sonne'); // −10, annulé par le drapeau
+    poserLEtat(c, 'sonne', 1, catalogueDuProcessus()); // −10, annulé par le drapeau
     c.auraMods = [{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' } }]; // aura projetée (aurasDuCombat) : trait, ≠ État
     c.activeEffects = [{ label: 'Endurance', bonus: 0, duration: { scale: 'rounds', left: 3 }, ignoreStatePenalties: true }];
     expect(combatTestPenalty(c)).toBe(-20); // l'aura survit au drapeau (Endurance de l'anachorète, LDB 42)
   });
   it('testStatePenalty : annulée sous le drapeau (Empoisonné, déplacement À Terre)', () => {
     const c = mk();
-    poserEtatAAuteur(c, 'empoisonne', 1, null);
-    addCondition(c, 'a-terre');
+    poserLEtat(c, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null });
+    poserLEtat(c, 'a-terre', 1, catalogueDuProcessus());
     expect(testStatePenalty(c, 'athletisme')).toBe(-20);
     c.activeEffects = [{ label: 'Endurance', bonus: 0, duration: { scale: 'rounds', left: 3 }, ignoreStatePenalties: true }];
     expect(testStatePenalty(c, 'athletisme')).toBe(0);
@@ -95,7 +96,7 @@ describe('Sommeil — « Si la cible possède un État À Terre, elle gagne Inco
   it('onlyIfCondition : cible À Terre → Inconscient pour la durée du sort (BFM du lanceur)', () => {
     const caster = mk({ id: 'w', label: 'Sorcier' });
     const target = mk({ id: 't', label: 'Cible' });
-    addCondition(target, 'a-terre');
+    poserLEtat(target, 'a-terre', 1, catalogueDuProcessus());
     applyOps(target, [{ op: 'condition', id: { id: 'inconscient' }, durationRounds: { bonusOf: 'force-mentale' }, onlyIfCondition: { id: 'a-terre' } }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, label: 'Sommeil' });
     expect(hasCondition(target, 'inconscient')).toBe(true);
     expect(target.conditions.find((x) => x.id === 'inconscient')?.roundsLeft).toBe(4); // BFM 40 → 4
@@ -113,7 +114,7 @@ describe('Sommeil — « Si la cible possède un État À Terre, elle gagne Inco
   it('unlessCondition : cible déjà À Terre → l’op À Terre ne double pas l’État', () => {
     const caster = mk({ id: 'w' });
     const target = mk({ id: 't' });
-    addCondition(target, 'a-terre');
+    poserLEtat(target, 'a-terre', 1, catalogueDuProcessus());
     applyOps(target, [{ op: 'condition', id: { id: 'a-terre' }, unlessCondition: { id: 'a-terre' } }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, label: 'Sommeil' });
     expect(target.conditions.filter((x) => x.id === 'a-terre')).toHaveLength(1);
     expect(target.conditions.find((x) => x.id === 'a-terre')?.value).toBe(1);

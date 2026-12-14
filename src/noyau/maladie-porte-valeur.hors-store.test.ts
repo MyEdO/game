@@ -20,6 +20,7 @@
  * composantes NOMMÉES, États compris (`LDB 16 l.90` : « une pénalité de -10 à tous vos Tests »). Les
  * écarts que les tests ci-dessous mesurent sont donc mesurés, jamais recopiés (#1685).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -28,7 +29,7 @@ import { battleRng } from './battleRng';
 import { contractDisease, tickDisease } from '../engine/disease';
 import { porteEntretien, applique } from '../engine/upkeepPorte.testkit';
 import { testValue, skillBaseValue } from '../engine/skills';
-import { addCondition, stacks, syncDerivedConditions } from '../engine/conditions';
+import { stacks, syncDerivedConditions, poserLEtat } from '../engine/conditions';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { modificateurDeDifficulte, type Combatant } from '../engine/types';
 import { creditBourse } from './bourseFlow';
@@ -85,7 +86,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
   it('ver de carie (MSRC 16 l.90) : étape influençable, cible = `testValue` d’ENDURANCE, États comptés', () => {
     // J+7 : la cadence du ver (`afterDays: 7`) démarre — le Test tombe alors chaque jour.
     const h = rendMalade('h1', 'vers-de-carie', 8);
-    addCondition(h, 'extenue', 2); // LDB 16 l.90
+    poserLEtat(h, 'extenue', 2, catalogueDuProcessus()); // LDB 16 l.90
     banc.setState((s) => ({ party: [...s.party] }));
     // Valeurs du soir : LDB 18 l.296.
     const nue = skillBaseValue(h, { characteristic: 'endurance' });

@@ -20,7 +20,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { actionALaClotureDeLaFrenesie, deDeCombat, franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { combatAdvanceBlocked } from './combatGate';
-import { hasCondition } from '../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import type { Scene } from './monde/scene';
 import { ciblePsy } from '../engine/psych/ciblage';
 
@@ -82,7 +82,7 @@ function tourDuFrenetique(distance: number, fm: number, de: number, { scene = te
   E.pos = { x: 4 + distance, y: 8 };
   E.traits = [...(E.traits ?? []), { id: 'frenesie' }];
   E.characteristics = { ...E.characteristics, 'force-mentale': fm };
-  if (etat) E.conditions = [...E.conditions, { id: etat, value: 1 }];
+  if (etat) projeterLesEtats(E, [...E.conditions, { id: etat, value: 1 }]);
   banc.setState({ battle: { ...g().battle! } });
   deDeCombat(de);
   const actionALaCloture = actionALaClotureDeLaFrenesie(banc, () => jouerLeTourDeLIA(banc, H.id, E.id));

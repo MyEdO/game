@@ -4,6 +4,7 @@
  * rendu de sa manœuvre : touché quand ses effets s'appliquent, manqué quand la cible l'évite ou y résiste. Le chemin
  * réel : `resolveManeuver`, la défense en cascade d'un héros (`defenseDeManoeuvre`) ou le chemin silencieux (`hitOne`).
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -66,7 +67,7 @@ function monter() {
   E.pos = { x: 5, y: 5 };
   h.pos = { x: 5, y: 8 };
   h.characteristics.initiative = 1;
-  h.conditions = [];
+  projeterLesEtats(h, []);
   coups = [];
   return { E, h };
 }

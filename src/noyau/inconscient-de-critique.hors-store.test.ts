@@ -2,6 +2,7 @@
  * L'Inconscient d'une Blessure critique dure la rencontre, ou jusqu'à une Aide médicale, sauf indication contraire :
  * il tombe à la clôture du combat. LDB 18 l.53 ; arbitrage #4948 (Clément, 2026-11-24, « À la fin du combat »).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -10,7 +11,7 @@ import { finalizeBattle } from './combatFlow';
 import { inBattleId } from './monde/combatants';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
-import { removeCondition, stacks, tickDeath, COND, poserEtatAAuteur } from '../engine/conditions';
+import { stacks, tickDeath, COND, poserLEtat, retirerLEtat } from '../engine/conditions';
 import { suffocationTick } from '../engine/suffocation';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { testScene } from '../scenes/test-fixture';
@@ -74,18 +75,18 @@ describe('Inconscient d’une Critique (LDB 18 l.53)', () => {
 
   it('un KO à 0 Blessure, puis une Critique : l’État reste celui du KO, que rien ne verrouille', () => {
     const id = enCombat();
-    poserEtatAAuteur(auCombat(id), COND.inconscient, 1, null);
+    poserLEtat(auCombat(id), COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     jouer([INCONSCIENT_DE_CRITIQUE]);
     clore();
     const h = auGroupe(id);
-    removeCondition(h, COND.inconscient, 1, []);
+    retirerLEtat(h, COND.inconscient, 1, catalogueDuProcessus());
     expect(stacks(h, COND.inconscient)).toBe(0);
   });
 
   it('retrait natif : l’Inconscient d’une Critique ne se retire pas avant la fin de la rencontre', () => {
     const id = enCombat();
     jouer([INCONSCIENT_DE_CRITIQUE]);
-    removeCondition(auCombat(id), COND.inconscient, 1, []);
+    retirerLEtat(auCombat(id), COND.inconscient, 1, catalogueDuProcessus());
     expect(stacks(auCombat(id), COND.inconscient)).toBe(1);
   });
 });

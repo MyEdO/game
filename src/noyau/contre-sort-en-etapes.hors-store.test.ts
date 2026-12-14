@@ -39,7 +39,7 @@ import { nomDe } from '../engine/nom';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { lesDesA } from './battleRng.testkit';
 import { tableTotale } from '../lib/tableTotale';
-import { COND, testStatePenalty } from '../engine/conditions';
+import { COND, testStatePenalty, projeterLesEtats } from '../engine/conditions';
 
 const SORT = sortDeTest('sort-contre-sort-en-etapes', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -251,7 +251,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     const cible = (conditions: Combatant['conditions']): number => {
       banc = ouvrirLeBanc({ catalogue: catalogueDeLaSuite() });
       const ilyanwe = lanceur('ilyanwe', 'heros', 60, 20);
-      ilyanwe.conditions = conditions;
+      projeterLesEtats(ilyanwe, conditions);
       return rangeeDe([ilyanwe, lanceur('berta', 'heros', 20, 0)], ['solo', 'passer'], 'ilyanwe').target!;
     };
     const saine = cible([]);

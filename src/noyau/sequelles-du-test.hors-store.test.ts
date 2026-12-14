@@ -3,7 +3,7 @@
 import { expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import { poserEtatAAuteur } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecSequelles, tickTraumaRecovery, treatTrauma, type SequelleNeuve } from '../engine/trauma';
@@ -96,7 +96,7 @@ it('cumule les causes une seule fois, la salissure grève la Sociabilité, Comp�
   const { h, jet } = bancDe(lesion('os', 'corps', { kind: 'fracture' }), lesion('nez-ampute'));
   h.thirst = { days: 2, tests: 1, failures: 1 };
   h.hunger = { days: 2, tests: 1, failures: 1 };
-  poserEtatAAuteur(h, 'salissure-du-test', 1, null, {}, undefined, cat);
+  poserLEtat(h, 'salissure-du-test', 1, cat);
   const social = jet({ characteristic: 'sociabilite' }, 16);
   const charme = jet({ skill: { id: 'charme' } }, 16);
   const force = jet({ characteristic: 'force' }, 16);

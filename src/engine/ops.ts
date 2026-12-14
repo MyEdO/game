@@ -1639,8 +1639,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `all` : retire TOUT l'État (Potion de vitalité « tout État Exténué ») ; sinon `value` pions (défaut 1).
         const v = o.all ? 'tous' : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL);
         if (v !== 'tous' && v <= 0) break;
-        const instance = target.conditions.find((x) => x.id === id);
-        if (instance?.retraitDiffere) { delete instance.retraitDiffere; break; } // CRB 115 l.62
         absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx)));
         break;
       }

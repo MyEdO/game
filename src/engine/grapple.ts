@@ -23,7 +23,7 @@ export function areGrappling(a: Combatant, b: Combatant): boolean {
 }
 
 /** Pose l'Empoignade symétriquement (LDB 14 l.159 : « vous ET votre adversaire êtes Empoignés »).
- *  Idempotent. L'État *Empêtré* de l'adversaire est posé À PART (donnée, via addCondition). */
+ *  Idempotent. L'État *Empêtré* de l'adversaire est posé À PART (donnée, via `poserLEtat`). */
 export function setGrapple(a: Combatant, b: Combatant): void {
   for (const [x, y] of [[a, b], [b, a]] as const) {
     x.grapplingWith ??= [];

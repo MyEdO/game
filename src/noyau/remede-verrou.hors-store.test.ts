@@ -10,7 +10,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { ACTION_GATES, actionGate, type ActionCtx } from './actionRegistry';
-import { hasCondition } from '../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { findConditionById, type ActionDef } from '../data/index';
 import { t } from '../i18n';
 import type { ConditionInstance } from '../engine/types';
@@ -42,7 +42,7 @@ const ctxDe = (def?: ActionDef): ActionCtx => {
 describe('remède d’État — un État VERROUILLÉ refuse le Test, et le dit', () => {
   it('En flammes verrouillé par un acte de soin : la case est fermée ET le dispatcher n’ouvre rien', () => {
     const { H } = setup();
-    H.conditions = [{ id: 'en-flammes', value: 1, unlockBy: 'medicalAid' }] as ConditionInstance[];
+    projeterLesEtats(H, [{ id: 'en-flammes', value: 1, unlockBy: 'medicalAid' }] as ConditionInstance[]);
     banc.setState({ battle: { ...banc.getState().battle! } });
     const verdict = actionGate('roulade', ctxDe());
     expect(verdict.ok, 'un remède offert sur un État que le Test ne peut pas ôter').toBe(false);
@@ -54,7 +54,7 @@ describe('remède d’État — un État VERROUILLÉ refuse le Test, et le dit',
 
   it('TÉMOIN — sans verrou, la même case est offerte et le Test s’ouvre', () => {
     const { H } = setup();
-    H.conditions = [{ id: 'en-flammes', value: 1 }] as ConditionInstance[];
+    projeterLesEtats(H, [{ id: 'en-flammes', value: 1 }] as ConditionInstance[]);
     banc.setState({ battle: { ...banc.getState().battle! } });
     expect(actionGate('roulade', ctxDe()).ok).toBe(true);
     banc.getState().seRemettreDeLEtat('en-flammes');
@@ -68,7 +68,7 @@ describe('remède d’État — un État VERROUILLÉ refuse le Test, et le dit',
     const etat = 'assourdi';
     expect(findConditionById(etat)!.recover, 'la fixture a gagné un Test : elle ne mesure plus rien').toBeUndefined();
     expect(findConditionById(etat)!.lockedUntil, 'la fixture a gagné un verrou').toBeUndefined();
-    H.conditions = [{ id: etat, value: 1 }] as ConditionInstance[];
+    projeterLesEtats(H, [{ id: etat, value: 1 }] as ConditionInstance[]);
     banc.setState({ battle: { ...banc.getState().battle! } });
     const def = { id: idDeFixture('action', 'remede-fixture'), rule: { id: etat, type: 'etat' } } as ActionDef;
     expect(ACTION_GATES['etat-porte'](ctxDe(def)).ok, 'l’État est porté').toBe(true);

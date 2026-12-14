@@ -16,7 +16,7 @@ import { recomputeLoadout } from './items';
 import type { ItemInstance } from './types';
 import { fixtureText } from '../i18n/fixtureText';
 import { createHero } from './character';
-import { poserEtatAAuteur } from './conditions';
+import { poserLEtat } from './conditions';
 import { LIVRE_DE_CREATION } from './creationDeTest.testkit';
 import { makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
@@ -65,7 +65,7 @@ const RETEST_DE_HAINE = opPsy.pose('haine', { cible: ciblePsy.groupe('elfe'), ac
 
 const maladie = (minutesLeft: number) => ({ id: 'infection-mineure', symptoms: [], phase: 'active' as const, minutesLeft, durationMinutes: 10 * MINUTES_PER_DAY });
 
-/** Les fiches de la matrice, chacune posée par la couture de son fait (États par `addCondition`, Trait
+/** Les fiches de la matrice, chacune posée par la couture de son fait (États par `poserLEtat`, Trait
  *  accordé par l'op `grantTrait`), le reste par les champs de fiche que la partie porte. */
 const FICHES: Record<string, () => Combatant> = {
   vierge: () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'V', seed: 1 }, catalogueDeLaMatrice),
@@ -78,9 +78,9 @@ const FICHES: Record<string, () => Combatant> = {
   haineFinie: () => ({ ...FICHES.vierge(), psychState: [{ type: 'haine', cible: ciblePsy.groupe('elfe'), active: false }] }),
   enFrenesie: () => { const c = FICHES.vierge(); applyOps(c, [opPsy.pose('frenesie')], ctx()); return c; },
   enForme: () => { const c = FICHES.vierge(); applyOps(c, [PRENDRE_LA_FORME], ctx()); return c; },
-  extenue: () => { const c = FICHES.vierge(); poserEtatAAuteur(c, 'extenue', 2, null, {}, undefined, catalogueDeLaMatrice); return c; },
-  aTerreVerrouille: () => { const c = FICHES.vierge(); c.wounds = { ...c.wounds, current: 0 }; poserEtatAAuteur(c, 'a-terre', 1, null, {}, undefined, catalogueDeLaMatrice); return c; },
-  aTerre: () => { const c = FICHES.vierge(); poserEtatAAuteur(c, 'a-terre', 1, null, {}, undefined, catalogueDeLaMatrice); return c; },
+  extenue: () => { const c = FICHES.vierge(); poserLEtat(c, 'extenue', 2, catalogueDeLaMatrice); return c; },
+  aTerreVerrouille: () => { const c = FICHES.vierge(); c.wounds = { ...c.wounds, current: 0 }; poserLEtat(c, 'a-terre', 1, catalogueDeLaMatrice); return c; },
+  aTerre: () => { const c = FICHES.vierge(); poserLEtat(c, 'a-terre', 1, catalogueDeLaMatrice); return c; },
   traitAccorde: () => { const c = FICHES.vierge(); applyOps(c, [{ op: 'grantTrait', trait: { id: 'amphibie' } } as GameOp], ctx()); return c; },
   malade: () => ({ ...FICHES.vierge(), diseases: [maladie(5 * MINUTES_PER_DAY)] }),
   maladeAuDernierJour: () => ({ ...FICHES.vierge(), diseases: [maladie(MINUTES_PER_DAY)] }),

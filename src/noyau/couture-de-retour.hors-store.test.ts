@@ -1,3 +1,4 @@
+import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -180,7 +181,7 @@ describe('coutures du héros en combat (#2312)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     poserLElan(h, 3); h.tookCriticalThisFight = true; h.woundDressed = true; h.roundsAtZero = 2; h.soinRencontreUtilise = true;
     h.dosesDeRencontre = ['potion-de-guerison']; h.marquesDeDose = { 'racine-de-terre': 3 };
-    h.engagedWith = ['x']; h.conditions = [{ id: 'au-sol', value: 1 }, { id: 'extenue', value: 1 }] as never;
+    h.engagedWith = ['x']; projeterLesEtats(h, [{ id: 'au-sol', value: 1 }, { id: 'extenue', value: 1 }] as never);
     const c = entreeEnRencontre(h, []);
     expect(c).toMatchObject({ advantage: 0, tookCriticalThisFight: false, woundDressed: false, roundsAtZero: 0, soinRencontreUtilise: false, dosesDeRencontre: [], marquesDeDose: { 'racine-de-terre': 3 }, engagedWith: [] });
     expect([isPersistentCondition('au-sol'), isPersistentCondition('extenue')]).toEqual([false, true]);

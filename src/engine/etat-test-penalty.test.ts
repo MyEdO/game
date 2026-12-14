@@ -1,17 +1,6 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  addCondition,
-  combatTestPenalty,
-  combatTestPenaltyParts,
-  COND,
-  conditionGating,
-  conditionSeverity,
-  type EtatSansAuteur,
-  isOutOfAction,
-  poserEtatAAuteur,
-  testStatePenalty,
-} from './conditions';
+import { combatTestPenalty, combatTestPenaltyParts, COND, conditionGating, conditionSeverity, isOutOfAction, testStatePenalty, poserLEtat } from './conditions';
 import { conditionModLines, baseTestModLines, baseTestMods, defenseModifiers, GRAPPLE_TEST_CTX } from './combat';
 import { montantDe, type Combatant } from './types';
 import { incomingAttackLines } from './ops';
@@ -25,8 +14,8 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
 
-function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, valeur = 1): void {
-  addCondition<N>(c, id, valeur, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+function ajouter(c: Combatant, id: string, valeur = 1): void {
+  poserLEtat(c, id, valeur, cat, { auteur: null });
 }
 
 const mk = (): Combatant => (blessuresSurLeProfil({
@@ -36,7 +25,7 @@ const mk = (): Combatant => (blessuresSurLeProfil({
 })) as unknown as Combatant;
 
 it('fait jouer restrictions et pénalités de déplacement sous le seul catalogue reçu', () => {
-  const id = 'gel-du-temoin';
+  const id: string = 'gel-du-temoin';
   const source = { book: 'livre-de-base', page: 167 } as const;
   const etat = {
     id, type: 'etats', label: 'Gel du témoin', source, marqueCouleur: '#7799cc',
@@ -56,7 +45,7 @@ it('fait jouer restrictions et pénalités de déplacement sous le seul catalogu
     'skills.json': [{ ...competence, movement: false }],
   });
   const acteur = mk();
-  poserEtatAAuteur(acteur, id, 2, 's', {}, undefined, avec);
+  poserLEtat(acteur, id, 2, avec, { auteur: 's' });
   expect(acteur.conditions).toEqual([{ id, value: 1, sourceId: 's' }]);
   expect(conditionGating(acteur, avec)).toEqual({ noAction: true, cannotDefend: true, movement: 'crawl', interdit: new Set() });
   expect(conditionSeverity(id, avec)).toBe(42);
@@ -71,7 +60,7 @@ it('fait jouer restrictions et pénalités de déplacement sous le seul catalogu
 });
 
 describe('Hémorragique : −10 par pion aux Tests de résistance aux infections (LDB 16 l.105, l.11, #1138)', () => {
-  const saignant = (pions: number) => { const c = mk(); for (let i = 0; i < pions; i++) poserEtatAAuteur(c, COND.hemorragique, 1, null, {}, undefined, cat); return c; };
+  const saignant = (pions: number) => { const c = mk(); for (let i = 0; i < pions; i++) poserLEtat(c, COND.hemorragique, 1, cat, { auteur: null }); return c; };
   it('Blessure Purulente, Infection Mineure, Infection du Sang : −10 × pions', () => {
     for (const disease of ['blessure-purulente', 'infection-mineure', 'infection-du-sang']) {
       expect(combatTestPenalty(saignant(1), { skill: 'resistance', disease }, cat)).toBe(-10);
@@ -146,7 +135,7 @@ describe('pénalités de Test d’État lues en DONNÉES (etats.json passive tes
       expect(combatTestPenalty(c, {}, cat)).toBe(-20);
     });
     it('Empoisonné ×3 → −30', () => {
-      const c = mk(); poserEtatAAuteur(c, COND.empoisonne, 1, null, {}, undefined, cat); poserEtatAAuteur(c, COND.empoisonne, 1, null, {}, undefined, cat); poserEtatAAuteur(c, COND.empoisonne, 1, null, {}, undefined, cat);
+      const c = mk(); poserLEtat(c, COND.empoisonne, 1, cat, { auteur: null }); poserLEtat(c, COND.empoisonne, 1, cat, { auteur: null }); poserLEtat(c, COND.empoisonne, 1, cat, { auteur: null });
       expect(combatTestPenalty(c, {}, cat)).toBe(-30);
     });
     it('Aveuglé ×2 → −20 à un Test d’Arme', () => {
@@ -217,9 +206,9 @@ describe('composantes NOMMÉES de la pénalité de Test (combatTestPenaltyParts)
   });
 
   it('ex æquo (Sonné −10 puis Empoisonné −10) : départage DÉTERMINISTE — le premier collecté', () => {
-    const c = mk(); ajouter(c, COND.sonne); poserEtatAAuteur(c, COND.empoisonne, 1, null, {}, undefined, cat);
+    const c = mk(); ajouter(c, COND.sonne); poserLEtat(c, COND.empoisonne, 1, cat, { auteur: null });
     expect(combatTestPenaltyParts(c, {}, cat).map((p) => p.ref)).toEqual([{ category: 'etats', id: 'sonne' }]);
-    const c2 = mk(); poserEtatAAuteur(c2, COND.empoisonne, 1, null, {}, undefined, cat); ajouter(c2, COND.sonne);
+    const c2 = mk(); poserLEtat(c2, COND.empoisonne, 1, cat, { auteur: null }); ajouter(c2, COND.sonne);
     expect(combatTestPenaltyParts(c2, {}, cat).map((p) => p.ref)).toEqual([{ category: 'etats', id: 'empoisonne' }]);
   });
 

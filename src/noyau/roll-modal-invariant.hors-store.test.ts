@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLElan } from '../engine/elan';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -32,7 +33,7 @@ import { gainCorruption } from './corruptionFlow';
 import { createHero } from '../engine/character';
 import { buildWeapon } from '../engine/items';
 import { seedBattleRng } from './battleRng';
-import { addCondition, COND, poserEtatAAuteur } from '../engine/conditions';
+import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';
 
 import { testScene } from '../scenes/test-fixture';
 
@@ -199,7 +200,7 @@ function behavioralFloor(): void {
   {
     seedBattleRng(3);
     const { H } = freshCombat();
-    poserEtatAAuteur(H, COND.empoisonne, 2, null);
+    poserLEtat(H, COND.empoisonne, 2, catalogueDuProcessus(), { auteur: null });
     openRoundEndCascade(get, set);
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche' && s.actorId === H.id), 'upkeep Empoisonné doit REMONTER').toBeTruthy();
   }
@@ -225,7 +226,7 @@ function behavioralFloor(): void {
     seedBattleRng(7);
     const { H } = freshCombat();
     H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
-    addCondition(H, COND.sonne, 2);
+    poserLEtat(H, COND.sonne, 2, catalogueDuProcessus());
     accepterMachoires();
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche' && s.actorId === H.id), 'Test déclenché (Mâchoires) doit REMONTER').toBeTruthy();
   }
@@ -235,7 +236,7 @@ function behavioralFloor(): void {
     const { H, E } = freshCombat();
     E.pos = { x: 11, y: 10 };
     E.weapons = [buildWeapon({ label: 'Épée', attackKind: 'arme', damage: { plusBF: true, flat: 4 }, uid: 'epee' })];
-    H.conditions = []; // pas Surpris → peut se défendre
+    projeterLesEtats(H, []); // pas Surpris → peut se défendre
     expect(maybeOpenDefense(get, set, E, H, E.weapons[0]), 'attaque IA sur héros doit OUVRIR la défense').toBe(true);
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'jetDeDefense' && s.actorId === H.id), 'défense réactive doit REMONTER').toBeTruthy();
   }
@@ -246,7 +247,7 @@ function behavioralFloor(): void {
     E.traits = [{ id: 'souffle', value: 14, arg: 'feu' }];
     poserLElan(E, 2); E.characteristics['capacite-de-tir'] = 85; E.characteristics.endurance = 40; E.pos = { x: 5, y: 5 };
     H.pos = { x: 5, y: 8 };
-    H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive'); H.conditions = [];
+    H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive'); projeterLesEtats(H, []);
     set({ battle: { ...get().battle!, turn: get().battle!.order.indexOf(E.id), acted: true } });
     aiCreatureFreeAttacks(get, E);
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'defenseDeManoeuvre' && s.actorId === H.id), 'défense de manœuvre doit REMONTER').toBeTruthy();
@@ -289,7 +290,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     const { E } = freshCombat();
     E.talents = [...(E.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
     set({ net: { ...get().net, gmSeat: 0 } }); // rôle MJ posé sur le siège 0 (bac-à-sable) → conduit les ennemis
-    addCondition(E, COND.sonne, 2); // onGainCondition → routeTriggeredTest → resolveFlowTest → humanControlled(E)=true
+    poserLEtat(E, COND.sonne, 2, catalogueDuProcessus()); // onGainCondition → routeTriggeredTest → resolveFlowTest → humanControlled(E)=true
     const c = get().pendingCascade;
     expect(c, 'l’ennemi assigné doit ouvrir une cascade').toBeTruthy();
     accepterMachoires();
@@ -302,7 +303,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     E.characteristics.endurance = 90; // Résistance réussie → retrait inline
     E.talents = [...(E.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
     set({ net: { ...get().net, gmSeat: undefined } });
-    addCondition(E, COND.sonne, 2);
+    poserLEtat(E, COND.sonne, 2, catalogueDuProcessus());
     expect(get().pendingCascade, 'ennemi IA → jamais de cascade').toBeNull();
   });
 
@@ -339,7 +340,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     H.aiControlled = true; H.characteristics.endurance = 90;
     H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
     set({ net: { ...get().net, gmSeat: undefined } });
-    addCondition(H, COND.sonne, 2);
+    poserLEtat(H, COND.sonne, 2, catalogueDuProcessus());
     expect(get().pendingCascade, 'héros piloté-IA → pas de cascade').toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -44,7 +45,7 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
     H.pos = { x: 10, y: 10 }; E.pos = { x: 12, y: 10 };
     poserLElan(H, 3); // +30 à la valeur TESTÉE d'incantation, +0 au Niveau de Compétence
     E.characteristics.intelligence = 90;
-    E.conditions = [{ id: 'extenue', value: 2 }] as never; // −20 à sa valeur TESTÉE
+    projeterLesEtats(E, [{ id: 'extenue', value: 2 }] as never); // −20 à sa valeur TESTÉE
     banc.setState({ battle: { ...b } });
     return { H, E };
   }

@@ -1,9 +1,10 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { stampCriticalEscalation, settleHealedCriticals, removeSurgicalTrauma, passiveSkillSum, surgeryTraumas, avecSequelles } from './trauma';
 import { resolveCritique } from './critical';
-import { removeCondition, poserEtatAAuteur } from './conditions';
+import { poserLEtat, retirerLEtat, projeterLesEtats } from './conditions';
 import { applyOps, skillDRBonus } from './ops';
 import type { Combatant, HitLocation } from './types';
 import type { RNG } from './dice';
@@ -43,7 +44,7 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
       traumas: [{ uid: 't1', label: 'x (en cours de guérison)', location: 'tete', onHealGrant: { scar: 'cicatrice-spectaculaire', whenClear: ['hemorragique'] } }] });
     expect(settleHealedCriticals(c)).toEqual([]); // Hémorragique encore porté
     expect(c.traumas!.some((t) => t.onHealGrant)).toBe(true);
-    c.conditions = []; // tous les États associés retirés
+    projeterLesEtats(c, []); // tous les États associés retirés
     const log = settleHealedCriticals(c);
     expect(log.join(' ')).toMatch(/cicatrice/i);
     expect(c.criticalWounds).toBe(0); // Blessure critique guérie ⇒ décomptée (LDB 18 l.304)
@@ -58,12 +59,12 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
     expect(passiveSkillSum(c, 'intimidation')).toBe(0);
   });
 
-  it('déclenchement au POINT UNIQUE de retrait d\'État (removeCondition)', () => {
+  it('déclenchement au POINT UNIQUE de retrait d\'État (retirerLEtat)', () => {
     const c = C({ criticalWounds: 1,
       traumas: [{ uid: 't2', label: 'x', location: 'tete', onHealGrant: { scar: 'cicatrice-spectaculaire', whenClear: ['hemorragique'] } }] });
-    poserEtatAAuteur(c, 'hemorragique', 1, null);
+    poserLEtat(c, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
     expect(c.traumas!.some((t) => t.onHealGrant)).toBe(true); // l'ajout d'État ne guérit pas
-    removeCondition(c, 'hemorragique', 1, []); // dernier État associé tombe → guérison
+    retirerLEtat(c, 'hemorragique', 1, catalogueDuProcessus()); // dernier État associé tombe → guérison
     expect(c.traumas!.some((t) => t.traumaId === 'cicatrice-spectaculaire')).toBe(true);
     expect(c.traumas!.some((t) => t.onHealGrant)).toBe(false);
   });
@@ -72,9 +73,9 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
     const c = C({ criticalWounds: 2, // 1 nez cassé (en cours) + 1 autre Blessure critique
       conditions: [{ id: 'hemorragique', value: 2 }, { id: 'sonne', value: 1 }],
       traumas: [{ uid: 't3', label: 'x', location: 'tete', onHealGrant: { scar: 'cicatrice-nez-casse', whenClear: ['hemorragique', 'sonne'] } }] });
-    removeCondition(c, 'hemorragique', 2, []);
+    retirerLEtat(c, 'hemorragique', 2, catalogueDuProcessus());
     expect(c.traumas!.some((t) => t.onHealGrant)).toBe(true); // Sonné encore porté
-    removeCondition(c, 'sonne', 1, []);
+    retirerLEtat(c, 'sonne', 1, catalogueDuProcessus());
     const scar = c.traumas!.find((t) => t.traumaId === 'cicatrice-nez-casse');
     expect(scar).toBeTruthy();
     expect(scar!.needsSurgery).toBe(true);
@@ -101,7 +102,7 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
     expect(c.traumas.some((t) => t.onHealGrant)).toBe(true);
     // guérison : on retire l'Hémorragique → cicatrice octroyée automatiquement
     const hemo = c.conditions.find((x) => x.id === 'hemorragique')!;
-    removeCondition(c, 'hemorragique', hemo.value, []);
+    retirerLEtat(c, 'hemorragique', hemo.value, catalogueDuProcessus());
     expect(c.traumas.some((t) => t.traumaId === 'cicatrice-spectaculaire')).toBe(true);
     expect(c.criticalWounds).toBe(0);
   });

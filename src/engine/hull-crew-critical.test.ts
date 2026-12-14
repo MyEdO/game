@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -5,7 +6,7 @@ import { applyHullCritical, exposedCrew } from './shipCritical';
 import { vehicleCombatant } from './vehicle';
 import { findVehicleById } from '../data';
 import { makeRNG } from './dice';
-import { usesSuddenDeath, isOutOfAction, applyZeroWounds, tickDeath, hasCondition, COND, poserEtatAAuteur } from './conditions';
+import { usesSuddenDeath, isOutOfAction, applyZeroWounds, tickDeath, hasCondition, COND, poserLEtat } from './conditions';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { critiquesDeNavireDe } from './journal.testkit';
@@ -93,7 +94,7 @@ describe('Coque — à 0 PB reste en jeu, ne sort que coulée (ni figurant, ni I
   it('coulée (État naufrage, MDG 13 l.674) → hors de combat', () => {
     const s = hull();
     s.wounds.current = 0;
-    poserEtatAAuteur(s, 'naufrage', 1, null);
+    poserLEtat(s, 'naufrage', 1, catalogueDuProcessus(), { auteur: null });
     expect(isOutOfAction(s)).toBe(true);
   });
   it('coque intacte (PB > 0) → toujours en combat', () => {

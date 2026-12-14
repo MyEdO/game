@@ -15,7 +15,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { actionGate } from './actionRegistry';
 import { finalizeBattle } from './combatFlow';
-import { hasCondition, raisonRefusDetermination } from '../engine/conditions';
+import { hasCondition, raisonRefusDetermination, projeterLesEtats } from '../engine/conditions';
 import { findConditionById } from '../data/index';
 import { t } from '../i18n';
 import type { Combatant, ConditionInstance } from '../engine/types';
@@ -38,7 +38,7 @@ function setup(pb: number, resolve: number, inst: Partial<ConditionInstance> = {
   H.engagedWith = [];
   H.resolve = resolve;
   H.wounds.current = pb;
-  H.conditions = [{ id: 'a-terre', value: 1, ...inst }] as ConditionInstance[];
+  projeterLesEtats(H, [{ id: 'a-terre', value: 1, ...inst }] as ConditionInstance[]);
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, acted: false } });
   return { H };
 }
@@ -102,7 +102,7 @@ describe('Détermination — « Retirez un État » relève d’À Terre à 0 Bl
     const h = vivant(H.id);
     // « Chaque flèche ou balle non retirée vous empêche de guérir 1 de vos Blessures » (LDB 62 l.250) :
     // assez de munitions logées pour que le plafond de soin rende 0 — le verrou tient donc.
-    h.conditions = [...h.conditions, { id: 'munition-logee', value: h.wounds.max } as ConditionInstance];
+    projeterLesEtats(h, [...h.conditions, { id: 'munition-logee', value: h.wounds.max } as ConditionInstance]);
     expect(raisonRefusDetermination(h, 'a-terre'), 'le soin est nul : le verrou doit refuser').toBe(findConditionById('a-terre')!.lockedReason);
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
     const apres = vivant(H.id);

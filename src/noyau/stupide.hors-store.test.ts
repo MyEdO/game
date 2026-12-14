@@ -4,6 +4,7 @@
  * échec, l'Action et le Mouvement de son tour du MÊME Round sont perdus (`loseTurn`, replié par `ouvrirLeTour`).
  * Matrice : porteur × guidé/seul × réussite/échec, au franchissement de Round et à l'ouverture du Round 1.
  */
+import { projeterLesEtats } from '../engine/conditions';
 import { tientLeTour } from './monde/combatants';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -187,7 +188,7 @@ describe('Stupide au Round 1, la pause validée avant le Test d’ouverture : h�
 describe('Stupide : l’IA qui perd son tour ne joue aucun geste de son budget (LDB 85 l.335 ; LDB 14 l.175-187)', () => {
   it('Empêtrée, elle ne tente pas de se libérer : l’Action est perdue', () => {
     const { P } = monter('ia', false);
-    relu(P.id).conditions = [...relu(P.id).conditions, { id: 'empetre', value: 1 }];
+    projeterLesEtats(relu(P.id), [...relu(P.id).conditions, { id: 'empetre', value: 1 }]);
     deDeCombat(DE.echec);
     franchirLeRound(banc, [P.id]);
     lancerLeRoundDu(banc);

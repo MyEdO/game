@@ -24,7 +24,7 @@ import { testScene } from '../scenes/test-fixture';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { initialNet } from './etat';
-import { COND } from '../engine/conditions';
+import { COND, projeterLesEtats } from '../engine/conditions';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 
@@ -103,7 +103,7 @@ describe('hors combat : l’offre tombe au Round de l’échéance (LDB 47 l.311
     const banc = ouvrirLeBanc({ graine: 1, desFixes: true });
     const t0 = banc.getState().gameTime;
     const h = heros('h', 50, [souillure(t0 + 3), temoin(10)]);
-    h.conditions = [{ id: COND.inconscient, value: 1 }];
+    projeterLesEtats(h, [{ id: COND.inconscient, value: 1 }]);
     banc.setState({ party: [h] });
     banc.getState().avancerLeTemps(10);
     expect(banc.getState().pendingCascade?.participants.some((x) => x.kind === 'sortProlongeChoix') ?? false).toBe(false);
@@ -174,7 +174,7 @@ describe('en combat : l’offre tombe dans la fin de Round où l’horloge écho
     faible.characteristics['force-mentale'] = 5;
     for (const e of [fort, faible, inconscient]) e.activeEffects = [souillure(until)];
     inconscient.characteristics['force-mentale'] = 90;
-    inconscient.conditions = [{ id: COND.inconscient, value: 1 }];
+    projeterLesEtats(inconscient, [{ id: COND.inconscient, value: 1 }]);
     banc.setState({ battle: { ...b, turn: b.order.length - 1 }, pendingCascade: null });
     return { banc, h, fort, faible };
   }
