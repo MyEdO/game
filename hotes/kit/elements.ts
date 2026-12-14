@@ -38,6 +38,14 @@ export const symbolesDesMotifs = (ref: ReadonlyMap<string, string>, motifs: Moti
 export const groupeDuDecor = (decor: Plan['decor'], ref: ReadonlyMap<string, string>, motifs: MotifsDuProjet, L: number, H: number, cote: number): string =>
   `<g class="decor">${decor.fragments.join('')}${decor.poses.map((p) => poseDuSymbole(ref.get(p.symbole)!, motifs, p.x * L, p.y * H, cote * p.echelle, p.miroir)).join('')}</g>`;
 
+/** Les éléments que prend une place de zones `zones` : ceux de sa `zone`, de ses `ids` s'il en nomme, un id fini par `/`
+ *  nommant chaque id qui commence par lui, le seul de rang `rang` parmi eux s'il en a un (`elements_de`,
+ *  `hotes/godot/projet/scripts/zone.gd`). */
+export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly string[]; rang?: number }, zones: Partial<Record<Z, readonly Element[]>>): readonly Element[] => {
+  const retenus = (zones[p.zone] ?? []).filter((e) => !p.ids || p.ids.some((i) => e.id === i || (i.endsWith('/') && e.id.startsWith(i))));
+  return p.rang === undefined ? retenus : retenus.slice(p.rang, p.rang + 1);
+};
+
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
  *  ses couches, le portrait d'un combattant, les symboles des plans (`MotifsDuProjet`) et le cadre de leur décor. */
 export interface DessinsDeLHote {
@@ -68,7 +76,7 @@ export const gesteDuBouton = (b: Bouton) => `${nomme('bouton', b.id)} ${joue(b.j
 export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
 
 /** Le bouton joue une commande de l'hôte ou signale un geste local à la page. */
-export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'petite' | 'moyenne' | 'appel' = 'moyenne'): string {
+export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'petite' | 'moyenne' | 'appel' | 'geste' = 'moyenne'): string {
   const jeu = 'jeu' in b ? b : null;
   const attrs = jeu ? `${gesteDuBouton(jeu)} aria-pressed="${jeu.presse}"` : `data-geste="${esc(b.id)}"`;
   return plaque(esc(b.libelle), attrs, {

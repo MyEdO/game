@@ -8,13 +8,14 @@
 import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur.ts';
 import type { ZonesDuRecit } from '../../../../../../src/hote/recit.ts';
 import type { PlanDEdition } from '../../../../../kit/gabarits.ts';
+import type { ZonesDeLaFenetre } from './elements.ts';
 
 /** Un écran : ses états, chacun à son nom. */
 export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeCombat | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | Creation | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeCombat | EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | Creation | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
   | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition;
 
 /* ───────── le combat ───────── */
@@ -123,17 +124,6 @@ export interface HerosSansDe {
     | { testeur: true };
   cout?: string;
   marque?: string;
-}
-
-/** Celui qui subit la table qu'un jet impose : ce qui l'y mène (une table, un double), les dés et le d100 de la table
- *  tirée, l'issue du jet qui l'impose. */
-export interface Subit {
-  role: 'subit';
-  qui: string;
-  motif: string | { double: number };
-  des: Des;
-  tire?: number;
-  issue: { critique: number } | { unites: number } | { tableau: string };
 }
 
 /** Celle qu'une Influence corruptrice expose : la combattante, l'exposition, ses Points de Corruption sur son seuil. */
@@ -298,8 +288,6 @@ export type Centre =
   | { role: 'consigne'; consigne: string }
   /** L'effet d'un Coup Critique. */
   | { role: 'critique'; nom: string; effet: string }
-  /** Une table qu'un jet impose : son nom, la table, sa règle ou l'effet tiré ; son d100, `null` à tirer. */
-  | { role: 'table'; nom: string; table: string; texte: string; tire?: number | null }
   /** La Surincantation d'un Sort tombé : les cibles supplémentaires choisies, les pas alloués, chaque axe, les cibles. */
   | { role: 'surincantation'; ni: number; sort: string; supplementaires: { choisies: number; sur: number }; pas: { alloues: number; sur: number }; axes: AxeDeSurincantation[]; cibles: { qui: string; comme: string }[] }
   /** Un Test étendu avant le dé : le Niveau d'incantation à atteindre, le Sort, le cumul de ses DR, la phrase ; ce qu'il
@@ -381,7 +369,7 @@ export interface Reserve {
  *  dépensent. */
 export interface Fenetre {
   titre: string;
-  heros?: Testeur | HerosSansDe | Subit | Expose;
+  heros?: Testeur | HerosSansDe | Expose;
   autre?: Testeur | Vise | Touche | Rangees | Interlocuteur;
   centre: Centre;
   gestes: Geste[];
@@ -396,6 +384,17 @@ export interface EtatDeCombat {
   combattants: Record<string, Combattant>;
   combat: Combat | null;
   fenetre: Fenetre;
+}
+
+/** Un état du combat sous la fenêtre de combat du kit, posée sur la cour et le tour qui se joue : les zones de l'écran
+ *  que l'hôte projette, que le kit monte (`GABARITS.fenetreDeCombat`, `hotes/kit/gabarits.ts`). */
+export interface EtatDeLaFenetre {
+  nom: string;
+  gabarit: 'fenetreDeCombat';
+  cour: Cour | MerDuCombat;
+  combattants: Record<string, Combattant>;
+  combat: Combat;
+  zones: ZonesDeLaFenetre;
 }
 
 /** Une action de la barre : son id (`src/data/actions.json` quand le jeu la nomme), son libellé ; armée, sa liste

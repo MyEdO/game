@@ -458,13 +458,13 @@ Règle 4 du même plan.
 
 | Mot | Écrit dans | Id proposé |
 |---|---|---|
-| « Fin du tour » | `R:427` | `combat.fin-du-tour` |
-| « Journal » | `R:516`, `R:1337` | `mot.journal` |
-| « Libre » | `R:447` | `mot.libre` |
+| « Fin du tour » | `R:335` | `combat.fin-du-tour` |
+| « Journal » | `R:334`, `R:430`, `R:1171` | `mot.journal` |
+| « Libre » | `R:357` | `mot.libre` |
 | « Bourses du groupe » | `sources/gestes.js:412` | `bourse.groupe` |
 | « Total » | `sources/gestes.js:412`, `:413` | `mot.total` |
 | « Page 1 sur N » | `sources/gestes.js:383` | `page.rang` : « Page {n} sur {sur} » |
 | « Testeur » | `testeursDu` de `R` | `jet.testeur` |
-| « Réussite », « Échec », « Critique » | `R:954` | `verdict.reussite`, `verdict.echec`, `verdict.critique` |
-| « Cadence du voyage », « Jour par jour », « Sous vos ordres » | `R:943-944` | `voyage.cadence`, `cadence.jourParJour`, `cadence.commande` |
-| « Nouveau héros », « Précédent » | `R:1498`, `R:1500` | `creation.nouveau-heros`, `creation.precedent` |
+| « Réussite », « Échec », « Critique » | `R:185` | `verdict.reussite`, `verdict.echec`, `verdict.critique` |
+| « Cadence du voyage », « Jour par jour », « Sous vos ordres » | `R:778-779` | `voyage.cadence`, `cadence.jourParJour`, `cadence.commande` |
+| « Nouveau héros », « Précédent » | `R:1330`, `R:1332` | `creation.nouveau-heros`, `creation.precedent` |

@@ -2,14 +2,16 @@
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Jet, Ligne } from '../../src/hote/elements';
 import { fenetreDuBas, rondDeFin } from './ecran';
-import { campDuJet, bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { campDuJet, bouton, dessinerLesElements, elementsDeLaPlace, gesteDuBouton, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
 import { LOCALISATIONS, silhouette, type Localisation } from './jet';
 import { cadre, caseObjet, esc, type DessinDIcone } from './kit';
-import { rangDePas } from './marques';
+import { d10, rangDePas, sceau } from './marques';
 import { mesureDesBlessures } from './fiche';
 import { segments } from './saisies';
-import { nom } from './textes';
+import { etiquette, nom, sousTitre, titre as titreDuPanneau } from './textes';
+import { separateur } from './listes';
+import { defile } from './pages';
 
 export const TOUR = {
   cadres: [{ role: 'socle', ruban: 'Gestes', zones: ['combat.actif', 'combat.rapides', 'combat.offres', 'combat.avis', 'combat.apercu', 'combat.ordre'] }],
@@ -74,16 +76,68 @@ export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): strin
   return `<div class="barre-du-tour"><div class="avis-du-tour">${infos}</div><div data-zone="${offres}">${panneau}${finDuTour(fin, d)}</div></div>`;
 }
 
-/** La fenêtre qui interrompt le tour, et les offres du tour pendant la décision. */
+/** La fenêtre qui interrompt le tour, et les offres du tour pendant la décision ; puis la fenêtre place par place
+ *  (`PLACES`, `fenetre/<place>`) : à gauche le héros, au large la table qu'un jet impose, chacun par son id. */
 export const FENETRE_DE_COMBAT = {
   titre: { zone: 'fenetre.titre', icone: '' },
   cadres: [
     { role: 'fenetre', ruban: '', zones: ['fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes', 'combat.actif'] },
     { role: 'socle', ruban: '', zones: ['combat.avis', 'combat.apercu', 'combat.offres', 'combat.rapides'] },
+    {
+      role: 'fenetre', ruban: '', places: {
+        gauche: { zone: 'fenetre.corps', ids: ['heros/'], rang: 0 },
+        large: { zone: 'fenetre.corps', ids: ['table'] },
+      },
+    },
   ],
   socle: [],
 } as const satisfies Gabarit;
 
+/** Les deux d10 du d100 `resultat`, la dizaine puis l'unité. */
+const facesDuD100 = (resultat: string | null): string[] => {
+  const n = Number(resultat) % 100;
+  return resultat === null ? ['', ''] : [String(n - (n % 10)), String(n % 10)];
+};
+
+/** L'issue d'une rangée, ligne à ligne : en rouge celle qui alerte. */
+const issueDeLaRangee = (els: readonly Element[]): string =>
+  `<div class="issue">${els.map((e) => (e.type !== 'ligne' ? '' : e.ton === 'alerte' ? `<b>${esc(e.texte)}</b>` : `<span>${esc(e.texte)}</span>`)).join('')}</div>`;
+
+/** Le héros qui choisit ou subit sans seuil, dans l'ordre de ses éléments : son portrait ; son nom suivi de ses puces,
+ *  ses lignes dessous ; puis son jet, ses deux d10, le sceau de chaque puce qui le suit et les lignes de son issue.
+ *  Menacé (`alerte`), il se lit en rouge. */
+function heros(e: Entite, d: DessinsDeLHote): string {
+  const k = e.elements.findIndex((x) => x.type === 'jet');
+  const [avant, apres] = k < 0 ? [e.elements, []] : [e.elements.slice(0, k), e.elements.slice(k + 1)];
+  const jet = e.elements[k];
+  const visage = e.elements.find((x) => x.type === 'portrait');
+  const marques = avant.map((x) => (x.type === 'puce' ? ` ${etiquette({ texte: esc(x.libelle) })}` : '')).join('');
+  const sous = avant.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : [])).join(separateur());
+  const rangee = jet?.type === 'jet'
+    ? `<div class="des">${facesDuD100(jet.resultat).map(d10).join('')}${apres.map((x) => (x.type === 'puce' ? sceau(esc(x.valeur ?? ''), 'grand') : '')).join('')}${issueDeLaRangee(apres)}</div>`
+    : '';
+  return `<div class="camp${e.ton === 'alerte' ? ' touche lanceur' : ''}">${visage?.type === 'portrait' ? d.portrait(visage.combattant) : ''}<div>${nom({ texte: esc(e.nom) + marques })}${sousTitre({ texte: sous })}${rangee}</div></div>`;
+}
+
+/** La table qu'un jet impose : son nom en titre ; le jet qui la tire, son sceau (vide avant le dé), son libellé et les
+ *  lignes qui le suivent, l'une sous l'autre ; sa dernière ligne, le texte, qui défile. */
+function table(e: Entite): string {
+  const lignes = e.elements.filter((x) => x.type === 'ligne');
+  const tirage = e.elements.find((x) => x.type === 'jet');
+  const nomme = titreDuPanneau({ texte: esc(e.nom) });
+  const texte = defile(`<p data-texte="texte de la table">${esc(lignes[lignes.length - 1].texte)}</p>`);
+  if (tirage?.type !== 'jet') return `<div id="critique">${nomme}${texte}</div>`;
+  const dit = [tirage.libelle, ...lignes.slice(0, -1).map((l) => l.texte)].map(esc).join('<br>');
+  const marque = tirage.resultat === null ? sceau('', 'moyen', { etat: 'vide' }) : sceau(esc(tirage.resultat), 'moyen');
+  return `<div id="critique"><div class="tete-c">${nomme}<div class="tirage">${marque}<span class="rubrique">${dit}</span></div></div>${texte}</div>`;
+}
+
+/** La pièce de chaque place de la fenêtre : chaque élément dans sa forme, une entité selon sa place, un autre élément
+ *  comme ailleurs (`dessinerLesElements`). */
+const PIECES_DE_LA_FENETRE: Record<keyof typeof FENETRE_DE_COMBAT.cadres[2]['places'], (e: Entite, d: DessinsDeLHote) => string> = {
+  gauche: heros,
+  large: table,
+};
 
 /** Une localisation est un choix de la fenêtre d’attaque. Chaque partie de la silhouette (`silhouette`) reste
  * un bouton du noyau, y compris au clavier (`brancherLesElements`). Une autre anatomie garde ses libellés en toutes lettres. */
@@ -147,16 +201,32 @@ export function bandeauDeJet(d: DessinsDeLHote, config: {
   }, [gestes], { classe: attaque ? 'duel attaque' : seul ? 'duel simple' : 'duel oppose' });
 }
 
-/** Chaque jet garde sa zone, chaque décision garde son Jeu. Les décisions sans dé (par exemple l'ordre
- *  du round) tiennent les deux panneaux de côté, au départ du combat. */
+/** Chaque jet garde sa zone, chaque décision garde son Jeu. La fenêtre dont la table place chaque élément de l'étape, du
+ *  corps et des réglages se dessine place par place (`PIECES_DE_LA_FENETRE`), ses gestes en plaques. Les décisions sans
+ *  dé (par exemple l'ordre du round) tiennent les deux panneaux de côté, au départ du combat. */
 export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): string {
-  const [fenetre, tour] = FENETRE_DE_COMBAT.cadres;
+  const [fenetre, tour, aPlaces] = FENETRE_DE_COMBAT.cadres;
   const [etape, corps, reglages, gestes, qui] = fenetre.zones;
   const titre = z[FENETRE_DE_COMBAT.titre.zone]?.map((l) => esc(l.texte)).join('') ?? '';
   const zone = (cle: string, html: string) => html ? `<div data-zone="${cle}">${html}</div>` : '';
   const partie = (cle: typeof fenetre.zones[number] | typeof tour.zones[number], els: readonly Element[] = z[cle] ?? []) =>
     zone(cle, dessinerLesElements(els, d));
   const contenu = z[corps] ?? [];
+  const [avis, apercu, offres, rapides] = tour.zones;
+  const fin = z[offres]?.flatMap((c) => c.valeurs).find((b) => b.touche === 'fin_de_tour');
+  const autres = (z[offres] ?? []).flatMap((c) => {
+    const valeurs = c.valeurs.filter((b) => b !== fin);
+    return valeurs.length ? [{ ...c, valeurs }] : [];
+  });
+  const infos = partie(avis) + partie(apercu) + partie(offres, autres) + partie(rapides);
+  const placees = Object.entries(aPlaces.places).map(([p, x]) => [p as keyof typeof aPlaces.places, elementsDeLaPlace(x, z)] as const);
+  const prises = new Set(placees.flatMap(([, els]) => els));
+  if (titre && contenu.length && [etape, corps, reglages].every((cle) => (z[cle] ?? []).every((e) => prises.has(e)))) {
+    const places = Object.fromEntries(placees.map(([p, els]) =>
+      [p, els.map((e) => (e.type === 'entite' ? PIECES_DE_LA_FENETRE[p](e, d) : dessinerLesElements([e], d))).join('')]));
+    const plaques = (z[gestes] ?? []).map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
+    return `<div class="barre-du-tour fenetre-du-tour">${infos}${fenetreDuBas(titre, places, plaques)}${zone(offres, finDuTour(fin, d))}</div>`;
+  }
   const jets = contenu.filter((e) => e.type === 'jet');
   // Un choix sans dé (début de round, batterie, destin…) laisse le plateau visible.
   if (!jets.length && titre && z[gestes]?.length && (contenu.length || z[etape]?.length || z[qui]?.length)) {
@@ -184,18 +254,11 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
   const vise = (e: Element) => attaque && suite.length === 0 && e.id === 'cible';
   const contexte = partie(etape) + partie(corps, contenu.filter((e) => e.type !== 'jet' && !vise(e)));
   const options = zone(reglages, reglagesDuJet(z[reglages] ?? [], d));
-  const [avis, apercu, offres, rapides] = tour.zones;
-  const fin = z[offres]?.flatMap((c) => c.valeurs).find((b) => b.touche === 'fin_de_tour');
-  const autres = (z[offres] ?? []).flatMap((c) => {
-    const valeurs = c.valeurs.filter((b) => b !== fin);
-    return valeurs.length ? [{ ...c, valeurs }] : [];
-  });
   const panneau = bandeauDeJet(d, {
     titre, premier, suite, attaque, gestes: partie(gestes),
     centre: contexte + (suite.length || attaque ? options : ''),
     droite: attaque ? partie(corps, contenu.filter(vise)) : options,
   });
-  const infos = partie(avis) + partie(apercu) + partie(offres, autres) + partie(rapides);
   return `<div class="barre-du-tour fenetre-du-tour">${infos}${panneau}${zone(offres, finDuTour(fin, d))}</div>`;
 }
 

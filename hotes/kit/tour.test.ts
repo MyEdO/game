@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#5236, #5742, #5209
 import { describe, expect, it } from 'vitest';
-import { bouton, choix, jauge, ligne, puce, type Bouton, type Entite, type Jet, type Ligne } from '../../src/hote/elements';
+import { bouton, choix, jauge, ligne, puce, type Bouton, type Element, type Entite, type Jet, type Ligne } from '../../src/hote/elements';
 import { CADRES } from './ecran';
 import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
@@ -198,4 +198,41 @@ it('un choix sans dé garde le plateau, l’actif, le réglage et le geste de va
   expect(page.querySelector('[data-place="fenetre/gauche"] [data-portrait="mira"]')).not.toBeNull();
   expect(jeuDuClic(page.querySelector('[data-zone="fenetre.gestes"] [data-jeu]'))).toEqual(geste.jeu);
   expect(page.querySelectorAll('[data-id="regler"]')).toHaveLength(1);
+});
+
+describe('la fenêtre place par place', () => {
+  const mira = (elements: Element[], ton: Entite['ton'] = 'neutre'): Entite => ({ type: 'entite', id: 'heros/mira', ton, nom: 'Mira', elements: [{ type: 'portrait', id: 'portrait', combattant: 'mira' }, ...elements] });
+  const table = (elements: Element[]): Entite => ({ type: 'entite', id: 'table', ton: 'neutre', nom: 'Oups !', elements });
+  const places = (corps: Element[]) => fenetre({ ...zones, 'fenetre.corps': corps, 'fenetre.reglages': [] });
+
+  it('pose le héros qui subit à gauche, ses dés, le sceau de son tirage et son issue, et la table au large', () => {
+    const page = places([
+      mira([ligne('motif', 'Échec sur un double : 66'), { ...avant, cible: null, resultat: '64' }, puce('tirage', 'Tableau', '64'), ligne('issue/0', 'Tableau', 'alerte'), ligne('issue/1', 'des Oups !')], 'alerte'),
+      table([ligne('texte', 'Vous trébuchez.')]),
+    ]);
+    const gauche = page.querySelector('[data-place="fenetre/gauche"] .camp.touche.lanceur')!;
+    expect(gauche.querySelector('[data-portrait="mira"]')).not.toBeNull();
+    expect(gauche.querySelector('.sous-titre')?.textContent).toBe('Échec sur un double : 66');
+    expect([...gauche.querySelectorAll('[data-primitive="d10"]')].map((e) => e.textContent)).toEqual(['60', '4']);
+    expect(gauche.querySelector('.sceau.grand')?.textContent).toBe('64');
+    expect([...gauche.querySelectorAll('.issue > *')].map((e) => [e.tagName, e.textContent])).toEqual([['B', 'Tableau'], ['SPAN', 'des Oups !']]);
+    const large = page.querySelector('[data-place="fenetre/large"] #critique')!;
+    expect(large.querySelector('.titre')?.textContent).toBe('Oups !');
+    expect(large.querySelector('.tirage')).toBeNull();
+    expect(large.querySelector('.defile p')?.textContent).toBe('Vous trébuchez.');
+    expect(jeuDuClic(page.querySelector('#suites .plaque.armee')!)).toEqual(geste.jeu);
+  });
+
+  it('montre le tirage d’une table à tirer, son sceau vide, son libellé et ce qu’il dit', () => {
+    const page = places([mira([ligne('motif', 'Critique')]), table([{ ...avant, id: 'tirage', cible: null, libelle: 'Tableau des Oups !' }, ligne('dit', 'à tirer au d100'), ligne('texte', 'Tirez.')])]);
+    const tirage = page.querySelector('[data-place="fenetre/large"] .tete-c .tirage')!;
+    expect(tirage.querySelector('.sceau.vide')).not.toBeNull();
+    expect(tirage.querySelector('.rubrique')?.innerHTML).toBe('Tableau des Oups !<br>à tirer au d100');
+    expect(page.querySelector('[data-place="fenetre/large"] .defile p')?.textContent).toBe('Tirez.');
+  });
+
+  it('laisse à la fenêtre du jet ce que sa table ne place pas', () => {
+    const page = places([mira([]), ligne('arme', 'Épée')]);
+    expect(page.querySelector('[data-place="fenetre/gauche"] .camp')).toBeNull();
+  });
 });
