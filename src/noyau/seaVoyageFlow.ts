@@ -350,6 +350,10 @@ export interface SeaVoyageState {
   lighthouseDR?: number;
   /** Voiles affalées aujourd'hui (vents trop forts) : ancre jetée ou dérive à 25 % (ch.13 l.294). */
   sailsDown?: boolean;
+  /** Ce qui a fait la Progression du jour (`SeaRecapChrome.progression`), vidé au jour suivant. */
+  causeDuJour?: CauseDuJourEnMer;
+  /** Panne de machine du jour (`SeaRecapChrome.panne`), vidée au jour suivant. MDG 12 l.313 */
+  panneDuJour?: { minutes: number; perdus: number };
   /** DR cumulés du Test étendu de dégagement des Débris marins. MDG 13 l.491 */
   degagement?: number;
   crisis?: SeaCrisis;
@@ -397,7 +401,17 @@ export interface SeaRecapChrome {
   manann: number;
   waterLitres?: number;
   daysLeft: number;
+  /** Absente : le jour s'est clos avant sa Progression (péril d'auteur, scène ou combat qui le tronque). */
+  progression?: CauseDuJourEnMer;
+  panne?: { minutes: number; perdus: number };
 }
+
+/** Ce qui a fait la Progression d'un jour de mer : `derive` en milles, `vent` le sens de la dérive le long du trajet.
+ *  MDG 13 l.288-298, l.473 ; MDG 14 l.55, l.61-65 */
+type CauseDuJourEnMer =
+  | { cause: 'test' | 'manqueDeBras' | 'avaries' | 'echoue' }
+  | { cause: 'encalmine'; ancre: true } | { cause: 'encalmine'; derive: number }
+  | { cause: 'affale'; ancre: true } | { cause: 'affale'; derive: number; vent: 1 | 0 | -1 };
 
 /** Précipitations du jour de mer ACTIF (MDG 13 l.185) — la déclaration `pont` d'une ligne de jet
  *  (`ligneDeJet.rollLine`) hors combat, et la source de `Combatant.envPrecipitation` à l'ouverture d'un combat. `undefined` hors
@@ -1292,14 +1306,10 @@ export function reprendreLaProgressionApresLaVoile(get: Get, set: Set): BuiltCas
 
 function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = true): BuiltCascadeStep[] {
   const steps: BuiltCascadeStep[] = [];
-  // ÉCHOUÉ (MDG 13 l.471-473, #444) : « il s'arrête net… ne peut plus bouger jusqu'à ce qu'il soit
-  // dégagé » — AUCUNE Progression tant que le Test de Force n'a pas réussi ; le reste de la journée
-  // (crise/embuscade/entretien…) continue quand même (miroir Encalminé/Affaler ci-dessous).
+  // MDG 13 l.471-473 ; #444
   const echouage = perilDeLEtat(get().travelPlan!.vehicle!, ECHOUE, get().catalogue);
   if (echouage) {
-    // MDG 13 l.473
-    tell(get, set, [ligneDeTexte(t('sv.stranded', { hazard: echouage.label }))]);
-    patchSea(get, set, { milesToday: 0 });
+    patchSea(get, set, { milesToday: 0, causeDuJour: { cause: 'echoue' } });
     const st = buildStrandedOrEntangledStep(get, 'intermediaire', 'mer-degagement', { penalite: seaStrandingPenalty(get) });
     pousseSi(steps, st);
     steps.push(...buildPostProgressionSteps(get));
@@ -1311,8 +1321,7 @@ function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = t
   // Critique au gréement, jamais du fait que les voiles soient affalées ce jour — RAW).
   const eff = effectiveSeaM(get);
   if (eff.avarieBloquante) {
-    tell(get, set, [ligneDeTexte(t('sv.avariesImmobiles'))]);
-    patchSea(get, set, { milesToday: 0, effMToday: 0 });
+    patchSea(get, set, { milesToday: 0, effMToday: 0, causeDuJour: { cause: 'avaries' } });
     if (eff.affaler) poserLaDeriveSousLeVent(get, set);
     return buildPostProgressionSteps(get);
   }
@@ -1329,9 +1338,12 @@ function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = t
   if (sea.sailsDown || effAfterAffaler.m === null) {
     const anchored = shipHasNavalTrait(hullNavalTraits(plan.vehicle!, get().catalogue), 'ancre');
     if (!sea.sailsDown) {
-      const drift = anchored ? 0 : Math.round(seaMilesPerDay(M_DU_COURANT, true, 0, get().catalogue));
-      tell(get, set, [ligneDeTexte(t('sv.becalmedLine', { suite: anchored ? t('sv.fragAnchorDown') : t('sv.fragDrift', { drift }) }))]);
-      patchSea(get, set, { milesToday: 0 });
+      // MDG 13 l.298 ; sea-weather.json `encalmine.maison`
+      const cat = get().catalogue;
+      patchSea(get, set, {
+        milesToday: 0,
+        causeDuJour: anchored ? { cause: 'encalmine', ancre: true } : { cause: 'encalmine', derive: Math.round(seaMilesPerDay(cat['sea-weather.json'].encalmine.currentM, true, 0, cat)) },
+      });
     } else {
       poserLaDeriveSousLeVent(get, set);
     }
@@ -1349,37 +1361,31 @@ function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = t
   else {
     // Aucun membre apte (LDB 16, État Inconscient) au rôle du Test (`shipCrew`, rôles épinglés compris) :
     // Progression au plancher de Manque de bras (MDG 14 l.55).
-    tell(get, set, applySeaProgress(get, set, capToSuccesMinime(UNDERCREW_DR), 'sv.progressOfDayPlancher'));
+    applySeaProgress(get, set, capToSuccesMinime(UNDERCREW_DR), 'manqueDeBras');
     steps.push(...buildPostProgressionSteps(get));
   }
   return steps;
 }
 
-/** M du courant qui tire un navire encalminé. MDG 13 l.298. */
-const M_DU_COURANT = 1;
 /** Sens de la dérive sous le vent le long du trajet, par vent relatif (MDG 13 l.262-270, l.294). */
 const DRIFT_ALONG_ROUTE: Record<WindAspect, -1 | 0 | 1> = { arriere: 1, lateral: 0, face: -1 };
-const DRIFT_EFFECT_KEY = { 1: 'sv.driftAhead', 0: 'sv.driftAbeam', [-1]: 'sv.driftBack' } as const;
 
-/** MDG 13 l.262-270, l.294 */
+/** Pose aussi la cause `affale` du jour, qui l'emporte sur `avaries` quand les deux tombent le même jour : la dérive fait
+ *  les milles du jour. MDG 13 l.262-270, l.294 */
 function poserLaDeriveSousLeVent(get: Get, set: Set): void {
   const plan = get().travelPlan!;
   const sea = plan.sea!;
   const hull = plan.vehicle!;
   const anchored = shipHasNavalTrait(hullNavalTraits(hull, get().catalogue), 'ancre');
-  const annonce = sea.sailsDown ? 'sv.sailsDownLine' : 'sv.ventSansVoiles';
   if (anchored) {
-    tell(get, set, [ligneDeTexte(t(annonce, { suite: t('sv.fragAnchorWait') }))]);
-    patchSea(get, set, { milesToday: 0 });
+    patchSea(get, set, { milesToday: 0, causeDuJour: { cause: 'affale', ancre: true } });
     return;
   }
   const mNormal = mDeCroisiere({ vehicleId: hull.creatureId, upgrades: hull.upgrades }, get().catalogue);
   const drift = Math.round(seaMilesPerDay(mNormal, true, 0, get().catalogue) * (affalerDe(get().catalogue).driftPctOfSpeed / 100));
   const sens = DRIFT_ALONG_ROUTE[windAspect(sea.heading, sea.windFrom)];
   const credited = Math.max(-plan.kmDone, sens * drift);
-  const effet = t(DRIFT_EFFECT_KEY[sens], { miles: Math.abs(credited) });
-  tell(get, set, [ligneDeTexte(t(annonce, { suite: t('sv.fragWindPush', { drift, effet }) }))]);
-  patchSea(get, set, { milesToday: credited });
+  patchSea(get, set, { milesToday: credited, causeDuJour: { cause: 'affale', derive: drift, vent: sens } });
 }
 
 /** Journée de PURE ROUTINE, seule résolue d'un bloc sous ordres (`jouerLaJournee` commandée) : ni crise, ni
@@ -1816,18 +1822,16 @@ function noteManieurs(get: Get, set: Set, step: CascadeStep): void {
   patchSea(get, set, { manieursToday: [...new Set([...(get().travelPlan?.sea?.manieursToday ?? []), ...ids])] });
 }
 
-/** Applique les MILLES du jour depuis le total du Test de Progression (±10 %/DR, ch.15 l.78). Renvoie
- *  la ligne d'annonce `cle` (le call-site décide du canal — `tell()` build-time ou `applique` d'applier). */
-function applySeaProgress(get: Get, set: Set, progressionDR: number, cle: 'sv.progressOfDay' | 'sv.progressOfDayPlancher' = 'sv.progressOfDay'): EntreeDuJournal[] {
+/** Applique les MILLES du jour depuis le total du Test de Progression (±10 %/DR, ch.15 l.78), et sa cause. */
+function applySeaProgress(get: Get, set: Set, progressionDR: number, cause: 'test' | 'manqueDeBras' = 'test'): void {
   const plan = get().travelPlan!;
   const eff = effectiveSeaM(get);
-  if (eff.m == null || plan.sea!.sailsDown) { patchSea(get, set, { milesToday: 0 }); return []; }
+  if (eff.m == null || plan.sea!.sailsDown) { patchSea(get, set, { milesToday: 0 }); return; }
   const cat = get().catalogue;
   const miles = Math.round(seaMilesPerDay(eff.m, regle('mer-voguer-de-nuit', cat), progressionDR, cat));
   // `effMToday` PERSISTE le M effectif qui a servi à CETTE Progression, pour que le Test de survitesse (#443)
   // le lise sans le recalculer après coup.
-  patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.mode ?? undefined });
-  return [ligneDeTexte(t(cle, { miles }))];
+  patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.mode ?? undefined, causeDuJour: { cause } });
 }
 
 /** Tonneau d'eau contaminé (MDG 14 l.209) — DEUX volets INDÉPENDANTS, chacun UNE bande dont les porteurs à bord
@@ -2093,6 +2097,8 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     morale: shipMoraleScore(get, hull), manann: vesselManann(get().vessel, get().catalogue).score,
     waterLitres: get().vessel?.waterLitres,
     daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), get().catalogue), get().catalogue),
+    ...(sea.causeDuJour ? { progression: sea.causeDuJour } : {}),
+    ...(sea.panneDuJour ? { panne: sea.panneDuJour } : {}),
   };
   // Météo du LENDEMAIN, sous les météos imposées au navire.
   const { weather, windFrom } = meteoDuJour(get, plan.routeId, hull, sea.weather.vent, rng);
@@ -2100,6 +2106,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     daysAtSea, lines: [],
     weather, windFrom,
     milesToday: 0, effMToday: undefined, modeToday: undefined, sailsDown: false, lighthouseDR: 0, paceToday: undefined, manieursToday: undefined,
+    causeDuJour: undefined, panneDuJour: undefined,
     hullAtDayStart: hull.wounds.current,
   });
   set({ travelPlan: { ...get().travelPlan!, kmDone, procesVerbal: undefined } });
@@ -2284,10 +2291,7 @@ export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, 
     const baseM = garanti(effectiveSeaM(get).m, get().travelPlan?.routeId, 'M du navire à vapeur');
     const speedFactor = b.mSet === 0 ? 0 : b.mMod ? Math.max(0, (baseM + b.mMod) / baseM) : 1; // vitesse pendant la fenêtre
     const miles = Math.max(0, Math.round(miles0 - miles0 * Math.min(1, windowMin / MINUTES_PER_DAY) * (1 - speedFactor)));
-    if (miles !== miles0) {
-      patchSea(get, set, { milesToday: miles });
-      tell(get, set, [ligneDeTexte(t('sv.engineDown', { min: Math.round(windowMin), miles: miles0 - miles }))]);
-    }
+    if (miles !== miles0) patchSea(get, set, { milesToday: miles, panneDuJour: { minutes: Math.round(windowMin), perdus: miles0 - miles } });
   }
   return [];
 }
@@ -3265,7 +3269,7 @@ export const TABLES = {
       // RANGÉE (`table.result.lines`) et ne se re-verse pas au journal : une seule voix par étape.
       const etapesPrepareesDavance = get().travelPlan?.sea
         && !steps.some((etape) => etape.meta?.construireLaProgression === true);
-      if (etapesPrepareesDavance) patchSea(get, set, { sailsDown: false, milesToday: 0, effMToday: undefined, modeToday: undefined });
+      if (etapesPrepareesDavance) patchSea(get, set, { sailsDown: false, milesToday: 0, effMToday: undefined, modeToday: undefined, causeDuJour: undefined });
       const ligne = ligneDeTexte(resolveBoardEvent(get, set, event, tiree));
       if (etapesPrepareesDavance) pushStep(set, phaseDeProgressionDuJour(), 'travelDay');
       return { applique: [ligne], ...(etapesPrepareesDavance ? { stopSequence: true as const } : {}) };
@@ -3348,7 +3352,8 @@ export const TABLES = {
     'equipage-progression': (get, set, step) => {
       if (!step.result) return;
       const total = step.result.sl;
-      const j = applySeaProgress(get, set, total);
+      applySeaProgress(get, set, total);
+      const j: EntreeDuJournal[] = [];
       const plan = get().travelPlan;
       const hull = plan?.vehicle;
       const rng = battleRng();
@@ -3540,10 +3545,9 @@ export const TABLES = {
     'merProgressionNavigation': (get, set, step) => {
       if (!step.result) return;
       noteManieurs(get, set, step);
-      const j = applySeaProgress(get, set, step.result.sl);
-      noteSeaLine(get, set, j);
+      applySeaProgress(get, set, step.result.sl);
       const insert = buildPostProgressionSteps(get);
-      return { applique: j, insert: insert.length ? insert : undefined };
+      return insert.length ? { insert } : undefined;
     },
     /** Manche de Poursuite (ch.13 l.354-370) — issue partagée avec la poursuite terrestre (`engine/pursuit`). */
     'equipage-poursuite': (get, set, step) => ({ applique: resolveSeaCrisisRound(get, set, totalDeCrise(step)) }),

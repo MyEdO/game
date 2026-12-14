@@ -688,6 +688,7 @@
   "encalmine": {
     "currentM": 1,
     "towM": 1,
-    "towManDR": -4
+    "towManDR": -4,
+    "maison": "MDG 13 l.298 (« soit le navire reste en place, soit il est tiré dans la direction du courant ») ne dit pas où porte le courant par rapport à la route. MDG 13 l.294 (voisine) : « sinon il se déplace à 25 % de sa vitesse normale dans la direction dans laquelle le vent le pousse » ; la projection sur la route est celle du code. Sans direction du courant modélisée, défaut maison = le navire encalminé sans ancre dérive au Mouvement du courant (`currentM`) sans gagner ni perdre de milles sur la route (#6869)."
   }
 }

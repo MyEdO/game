@@ -1050,6 +1050,17 @@ function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Lig
       ligne('mer/temps', t('sv.weatherOfDay', { weather: j.tempsEnMer ?? mer.meteo.vent, from: mer.windFrom, heading: mer.heading })),
     );
     if (meteoSeule) return navigation;
+    const p = mer.progression;
+    if (p) {
+      const cause = p.cause === 'encalmine'
+        ? ('ancre' in p ? t('recap.mer.cause.encalmine.ancre') : t('recap.mer.cause.encalmine.derive', { derive: p.derive }))
+        : p.cause === 'affale'
+          ? ('ancre' in p ? t('recap.mer.cause.affale.ancre')
+            : t(p.vent === 1 ? 'recap.mer.cause.affale.arriere' : p.vent === 0 ? 'recap.mer.cause.affale.lateral' : 'recap.mer.cause.affale.face', { derive: p.derive }))
+          : t(p.cause === 'test' ? 'recap.mer.cause.test' : p.cause === 'manqueDeBras' ? 'recap.mer.cause.manqueDeBras' : p.cause === 'avaries' ? 'recap.mer.cause.avaries' : 'recap.mer.cause.echoue');
+      navigation.push(ligne('mer/progression', cause, p.cause === 'avaries' || p.cause === 'echoue' ? 'alerte' : 'neutre'));
+    }
+    if (mer.panne) navigation.push(ligne('mer/panne', t('recap.mer.panne', mer.panne), 'alerte'));
     navigation.push(
       ligne('mer/bord', t('ecran.voyage.bord', { variation: avecSigne(mer.hullDelta), moral: mer.morale, humeur: mer.manann })),
       ligne('mer/restant', t('ecran.voyage.restant', { jours: mer.daysLeft })),
@@ -1061,6 +1072,7 @@ function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Lig
     navigation.push(ligne('fleuve/vent', t('fleuve.ventDuJour', { force: j.forceDuVent ?? fleuve.vent.force, dir })),
       ligne('fleuve/effet', t('ecran.voyage.effetDuVent', { effet: avecSigne(fleuve.pourcentageDuVent) })));
     if (fleuve.derive) navigation.push(ligne('fleuve/derive', t('fleuve.modificateurDeDerive'), 'alerte'));
+    if (fleuve.echoue) navigation.push(ligne('fleuve/echoue', t('recap.fleuve.echoue'), 'alerte'));
     if (fleuve.sansBarreur) navigation.push(ligne('fleuve/barre', t('fleuve.sansBarreur'), 'alerte'));
     if (fleuve.sansReparateur) navigation.push(ligne('fleuve/reparation', humanizeRefus({ motif: 'sansReparateur' }), 'alerte'));
   }

@@ -431,7 +431,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     expect(decisions.length, 'le barrage posé est rencontré').toBeGreaterThan(0);
     expect(new Set(decisions), 'le barrage (MSRC 7 l.128) est la seule décision de la descente').toEqual(new Set(['fleuveChoixDObstacle']));
     expect(positionDuGroupe(get())?.lieu).toBe('p-altdorf');
-    const jours = journal.filter((l) => /^Progression du jour/.test(l)).length;
+    const jours = journal.filter((l) => /^Vent du jour/.test(l)).length; // une annonce du vent par jour de descente
     expect(jours, `journal :\n${journal.join('\n')}`).toBeGreaterThan(1);
     // Un dé d'Exposition par jour, et un Test de Résistance par héros pour chaque exposition.
     const jets = entrees.flatMap((e) => (e.sorte === 'jet' ? [e] : []));
