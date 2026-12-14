@@ -2392,7 +2392,8 @@
     "label": "Échoué",
     "source": {
       "book": "mer-des-griffes",
-      "page": 112
+      "page": 112,
+      "note": "MDG 13 l.473"
     },
     "alsoIn": [
       {
@@ -2424,7 +2425,8 @@
     "label": "Empêtré dans des débris",
     "source": {
       "book": "mer-des-griffes",
-      "page": 112
+      "page": 112,
+      "note": "MDG 13 l.485-491"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -2449,7 +2451,8 @@
     "label": "Hors de contrôle",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 28
+      "page": 28,
+      "note": "MSRC 7 l.37-41"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
@@ -2474,7 +2477,8 @@
     "label": "Chaviré",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 28
+      "page": 28,
+      "note": "MSRC 7 l.37-41"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
@@ -2499,7 +2503,8 @@
     "label": "Réparation temporaire",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 30
+      "page": 30,
+      "note": "MSRC 7 l.117"
     },
     "alsoIn": [
       {
@@ -2530,7 +2535,8 @@
     "label": "Véhicule endommagé",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 28
+      "page": 28,
+      "note": "EDOC 07 l.280"
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -2555,7 +2561,8 @@
     "label": "Véhicule hors d'usage",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 28
+      "page": 28,
+      "note": "EDOC 07 l.274"
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",

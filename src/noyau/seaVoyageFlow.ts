@@ -497,8 +497,8 @@ export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignV
 export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'reparationTemporaire'>, cat: Catalogue): void {
   syncHullWoundsFromVessel(hull, vessel, cat);
   hull.critEntriesSuffered = vessel.criticals ? [...vessel.criticals] : undefined;
-  const autres = hull.conditions.filter((etat) => etat.id !== REPARATION_TEMPORAIRE);
-  projeterLesEtats(hull, vessel.reparationTemporaire ? [...autres, { id: REPARATION_TEMPORAIRE, value: 1 }] : autres);
+  if (!vessel.reparationTemporaire) retirerLEtat(hull, REPARATION_TEMPORAIRE, 'tous', cat);
+  else if (!hasCondition(hull, REPARATION_TEMPORAIRE, cat)) poserLEtat(hull, REPARATION_TEMPORAIRE, 1, cat);
 }
 
 const REPARATION_TEMPORAIRE = 'reparation-temporaire';
