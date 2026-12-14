@@ -396,6 +396,7 @@ import {
   sourceDuCtx,
   type GameOp,
   type OpsCtx,
+  type PerteHorsCoup,
   DIFFICULTE_DE_LA_GARDE_PAR_FM,
 } from '../engine/ops';
 import { applySummon } from './summonFlow';
@@ -437,8 +438,8 @@ import {
   ISSUE_AVANT_LE_JET,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { effectiveChar, bonus, bonusDe, forceDuPorteur } from '../engine/characteristics';
-import { testValue, type TestDesigne } from '../engine/skills';
+import { effectiveChar, bonus, bonusDe, bonusDeForce, forceDuPorteur } from '../engine/characteristics';
+import { membreAuTest, testValue, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -508,6 +509,7 @@ import {
   mainLibrePour,
 } from '../engine/items';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
+import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { bouclierDeLaDefense, casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { itemCapability } from '../engine/capabilities';
 import { mouvementDeVol } from '../engine/encumbrance';
@@ -518,6 +520,7 @@ import {
   hasCondition,
   cannotDefend,
   canTakeAction,
+  conditionGating,
   applyZeroWounds,
   loseWounds,
   hemorragieImmediate,
@@ -753,6 +756,8 @@ import {
   ciblesDePulsion,
   pasDePeur,
   difficulteDEntreeEnFrenesie,
+  psychImmuneToFrom,
+  sourceCombattant,
 } from '../engine/psychology';
 import { subirLaTerreur } from './cibleAcquise';
 import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
@@ -846,7 +851,7 @@ import {
   adjacentAuMeneur,
   type SignalDeSuite,
 } from './combatEffects';
-import { teamCommandMod } from './monde/commandTeam';
+import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep, ORDRE_MORTALITE, tirerLesVents } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
 import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
@@ -900,6 +905,7 @@ import {
   battementFoes,
   distraireFoes,
   adversairesADesarmer,
+  adversairesAIntimider,
   meilleurTestDuDistraire,
   resolveDistraire,
   resolveBattement,
@@ -1136,7 +1142,7 @@ function effectifDeLArmeSuffisant(active: Combatant, arme: Weapon, combatants: C
   return !poste || arme.uid !== poste.item.uid || pushCrewOk(poste, arme, combatants, cat);
 }
 
-interface RefusDuTir { reason: 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'engaged'; detail: string; need?: string }
+interface RefusDuTir { reason: 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'engaged' | 'interdite'; detail: string; need?: string }
 
 /** Tir refusé, quel que soit le porteur — LÉGALITÉ de l'arme employée (tir en étant *Engagé*, `LDB 14 l.41` ; armes à distance
  *  bannies de la rencontre) ou RESSOURCE : arme à défaut Recharge non chargée (LDB 62 l.335) ou plus
@@ -1191,11 +1197,14 @@ export function paireDesDeuxArmes(get: Get<JeuAvecCatalogue>, c: Combatant): { p
 }
 
 /** Refus d'une attaque de `active` à l'arme `w` qui ne dépendent pas de la cible : effectif de la pièce
- *  servie, puis, pour un tir, légalité et ressource. LDB 14 l.41 ; LDB 62 l.335 ; NADJ 06 l.181 ; AA 10 l.148 */
+ *  servie, portée que ses statuts interdisent (`conditionGating`), puis, pour un tir, légalité et ressource.
+ *  LDB 14 l.41 ; LDB 62 l.335 ; NADJ 06 l.181 ; AA 10 l.148 ; CRB 042 l.61 */
 function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w: Weapon): RefusDuTir | null {
   const b = get().battle;
   if (!effectifDeLArmeSuffisant(active, w, b?.combatants ?? [], catalogueDu(get())))
     return { reason: 'sous-effectif', detail: tr('cf.refusSousEffectif', { name: nomDe(active), arme: w.label }) };
+  if (conditionGating(active, catalogueDu(get())).interdit.has(w.type === 'distance' ? 'distance' : 'melee'))
+    return { reason: 'interdite', detail: tr('cf.refusAttaqueInterdite', { name: nomDe(active), arme: w.label }) };
   if (w.type !== 'distance') return null;
   // Tir en étant *Engagé* : impossible sauf Atout d'arme Pistolet (`LDB 14 l.41`, `LDB 62 l.284-285`).
   // Refus AVANT les gates de ressource : recharger ne débloquerait rien.
@@ -1268,9 +1277,8 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   const surprised = battle.combatants.filter((c) => (campOf(c) === 'groupe') === groupeSurpris && !isOutOfAction(c, cat));
   const ambushers = battle.combatants.filter((c) => (campOf(c) === 'groupe') !== groupeSurpris && !isOutOfAction(c, cat));
   if (!surprised.length || !ambushers.length) return;
-  // L'embusqueur de référence = la Discrétion la plus FAIBLE du groupe (l.77). Furtif (
-  // LDB 85 l.152-154) : « Ajoutez son bonus d'Agilité au DR de tous ses Tests de Discrétion » → attackerBonusSL.
-  const sneak = ambushers.reduce((a, b) => (testValue(b, { skill: { id: 'discretion' } }, undefined, cat) < testValue(a, { skill: { id: 'discretion' } }, undefined, cat) ? b : a));
+  // LDB 13 l.77 ; LDB 85 l.152-154 (Furtif → `attackerBonusSL`)
+  const sneak = garanti(membreAuTest(ambushers, { skill: { id: 'discretion' } }, 'plusFaible', cat), 'embuscade', 'embusqueur');
   const sneakDR = skillDRBonus(sneak, { id: 'discretion' }, undefined, cat); // Furtif : +Bonus d'Agilité au DR (donnée : passive skillDRBonus)
   // Conséquence d'une défaite du guetteur : l'État Surpris. Vigilance (talent `vigilance`) interpose AVANT un
   // Test de Perception (+0) cadence-aware — réussite = pas de Surprise, échec = Surpris.
@@ -1733,7 +1741,7 @@ export function resolveDualSecond(
   const res = mode === 'aucune'
     ? resolveMeleePassive(attacker, target, arme, atk, { rng: battleRng(), catalogue: cat }, opts?.location, env, undefined, false, compo)
     : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), lignesDeDefense, defaultParryWeapon(target), arme, undefined, cat), mode, { rng: battleRng() }, opts?.location, env, lignesDeDefense, undefined, defaultParryWeapon(target), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
-  if (res.hit && tueDOffice(target, cat)) res.autoKill = true;
+  if (res.hit && tueDOffice(target, 'melee', cat)) res.autoKill = true;
   return { res, weapon: arme, defenseEnv: lignesDeDefense };
 }
 
@@ -1921,7 +1929,7 @@ export function previewCast(
   const ctx = opts?.ctx ? castContextMods(opts.ctx.s, caster, opts.ctx.target, spell, { skipWard: opts.ctx.skipWard }, cat) : null;
   const mods: ModLine[] = [
     // LDB 16 l.13
-    ...testStatePenaltyParts(caster, ci.skill.id, {}, cat),
+    ...testStatePenaltyParts(caster, ci.skill.id, { characteristic: castingCharKey(caster, ci, cat) }, cat),
     ...(advLine ? [advLine] : []),
     ...(penLine ? [penLine] : []),
     ...(ctx?.mods ?? []),
@@ -2549,7 +2557,7 @@ export function retenuParLaPeur(
   const geste = intent.kind === 'tile' ? { x: intent.pt.x, y: intent.pt.y, ...(intent.pt.z != null ? { z: intent.pt.z } : {}) } : { adversaire: intent.id };
   const step = monoStep({
     id: idDansLaSequence(get, APPROCHE_KIND), kind: APPROCHE_KIND, label: tr('fenetre.approche'), actor: active,
-    ligne: { test }, difficulty: test.difficulty,
+    ligne: { test: { ...test, contexte: 'psych' } }, difficulty: test.difficulty,
     contexte: 'psych', // ADE II 09 l.33
     stake: stakeRef('flux', 'approche-test', undefined, cat),
     meta: { source: { kind: 'psychologie', id: PSY.peur }, sourcePsy: feared.id, ...geste, ...(intent.intentionId ? { intentionId: intent.intentionId } : {}) },
@@ -3446,7 +3454,7 @@ function apresLeCritiqueDe(a: ApresLeCritique): (issue: IssueDuCritique, origine
     if (!battle) return;
     emitCombatEvent('onCrit', {
       get, set, battle, self: auteur, sink: (entree) => log.push(entree),
-      triggerCtx: { victim: cible, weapon: a.arme, location: lieu, woundsDealt: a.woundsDealt, attackType: a.arme?.type, origine, sansBlessureCritique: issue === 'aucune', rng: battleRng() },
+      triggerCtx: { victim: cible, weapon: a.arme, location: lieu, woundsDealt: a.woundsDealt, ...(a.arme && faitsDeLArmeAdverse(a.arme, get().catalogue)), origine, sansBlessureCritique: issue === 'aucune', rng: battleRng() },
     });
   };
 }
@@ -3765,21 +3773,23 @@ function encaisserLeCoup(e: EncaissementDuCoup): { lancerDuTableau?: number; inf
   return applique;
 }
 
-/** Une perte de `blessures` Blessures hors d'un coup, puis ses Blessures critiques à la Localisation `lieu`, sans
- *  Déviation ni auteur : #5173 c.7261759180 Q1 ; LDB 18 l.17, l.53 ; LDB 63 l.30. `avantLeCoup` : le porteur avant
+/** La perte `perte` hors d'un coup, puis ses Blessures critiques à sa Localisation, sans Déviation ; rend les Blessures
+ *  perdues. #5173 c.7261759180 Q1 ; LDB 18 l.17, l.53 ; LDB 63 l.30 ; CRB 038 l.9. `avantLeCoup` : le porteur avant
  *  toute écriture de la source de la perte (`instantaneAvantLeCoup`, LDB 17 l.32). */
 export function perdreDesBlessures(
-  get: Get, set: SetFn, porteur: Combatant, blessures: number, lieu: HitLocation, log: EntreeDuJournal[], avantLeCoup: Combatant,
-): void {
-  const perte = { coupCritique: null, prise: true, current: porteur.wounds.current };
+  get: Get, set: SetFn, porteur: Combatant, perte: PerteHorsCoup, log: EntreeDuJournal[], avantLeCoup: Combatant,
+): number {
+  const { blessures, lieu } = perte;
+  const coup = { coupCritique: null, prise: true, current: porteur.wounds.current };
   const cat = get().catalogue;
-  const relance = relanceLaLocalisation(porteur, perte, undefined, cat);
-  const compte = critiquesDuCoup(porteur, { ...perte, touche: false, relance, blessures }, undefined, cat);
-  loseWounds(porteur, blessures, null, log, 'sans', cat);
+  const relance = relanceLaLocalisation(porteur, coup, undefined, cat);
+  const compte = critiquesDuCoup(porteur, { ...coup, touche: false, relance, blessures, critiqueAZero: perte.critiqueAZero }, undefined, cat);
+  const perdues = loseWounds(porteur, blessures, perte.auteur, log, perte.mitigation, cat, undefined, perte.source);
   appliquerLesCritiques({
     get, set, target: porteur, compte: { compte, lieu, coupCritique: false }, plan: compte.critiques.map(() => ({})), log, ctx: {},
     auteur: undefined, avantLeCoup, roll: 0, // `roll` : lu par la seule Déviation, qu'aucune décision ne porte
   });
+  return perdues;
 }
 
 /** Coup finalisé : Premier sang (#471), 0 PB → À Terre (LDB 18 l.15), puis levée des liens d'une cible hors
@@ -4145,7 +4155,7 @@ function appliquerLaTouche(
   const auJournal = (id: string) => (entree: EntreeDuJournal): void => { log.push(ev('etat', entree, id)); };
   if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
   // Le touché réagit à la touche, l'attaquant en `victim`, les faits de son arme à plat. LRCC 23 l.245
-  if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon), rng: battleRng() } });
+  if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
   // Combat de masse (ADE II 08 l.139/145) : une Scène de COMBAT compte les touches des PJ sur l'ennemi
   // (−1/touche) ; no-op hors bataille de masse. Réduction PUIS résolue à la victoire (massBattleResumeCombat).
   if (res.hit) massBattleTrackHit(get, set, attacker, target);
@@ -4164,11 +4174,13 @@ function appliquerLaTouche(
   // Salve (Aux Armes p.126) : un héros qui tire une arme à Salve gardant des tirs (chambered > 0) ne
   // consomme PAS son Action — il peut tirer encore ce tour (chaque tir suivant à −10 cumulatif).
   const salvoContinues = tireSesMunitions(attacker) && weapon.type === 'distance' && hasQuality(weapon, 'salve', cat) && (loadRegister(attacker, weapon).chambered ?? 0) > 0;
+  // La défense sociale perdue met fin à la Peur que le défenseur cause à l'attaquant. LDB 09 l.287
+  if (res.hit && res.defenderDetail?.mode === 'social') clearPsychOf([attacker], target.id, cat);
   // Effet déclenché « après résolution de l'attaque » (touche OU raté) — dispatcher générique via le bus.
   // Point d'émission = fin de résolution d'attaque (LDB 14, Test de combat résolu). Inerte sans donnée.
   emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
   // Le visé réagit à l'attaque, touché ou non, l'attaquant en `victim`, les faits de son arme à plat. LDB 48 l.134
-  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon), rng: battleRng() } });
+  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
   // SEAM `onOwnTestFailed` (MSRC 16 — Crampes) : le PORTEUR qui ÉCHOUE son PROPRE Test réagit. Une passe
   // d'armes porte DEUX Tests du porteur : (a) l'ATTAQUANT rate son jet d'attaque CC/CT (`attackerDetail`) ;
   // (b) le DÉFENSEUR rate sa Parade/Esquive (`defenderDetail`, Test opposé). PAS la défense adverse d'un
@@ -6224,7 +6236,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     source: miscastRowSource(tableId, tirage.rangee.id),
     catalogue: cat,
     ...(ctx.divinite ? { divinite: ctx.divinite } : {}),
-    ...crochetsDeCorruption(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
+    ...crochetsDeCorruption(get, set), ...crochetDePerteHorsCoup(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
   };
   // LDB 40 l.46
   absorber([...sansObjetDeLaRangee(caster, m.ops, opsCtx), ...applyOps(caster, severity === 'colere' ? [...m.ops, { op: 'sinMod', amount: -1 }] : m.ops, opsCtx)]);
@@ -9731,7 +9743,7 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
 /** L'action spéciale qu'une créature joue à la place de sa frappe (#5042), par l'offre ou le verbe du joueur : Regard
  *  pétrifiant ou Étreinte glaciale sur `cible` (son Avantage : tout, LDB 85 l.290), Battement (LDB 10 l.103 ;
  *  AA 13 l.17) d'un adversaire armé qui a de l'Avantage, Désarmer (LDB 10 l.306) d'un adversaire à désarmer
- *  (`adversairesADesarmer`), sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
+ *  (`adversairesADesarmer`), Intimider la cible (`intimidationVoulue`), sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
  *  adversaire non distrait qui a de l'Avantage, au contact sans portée du Talent. `action` : elle a pris l'Action du
  *  tour. `null` : aucune. */
 function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jouer: () => void; action: boolean } | null {
@@ -9744,10 +9756,22 @@ function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jou
   const cat = get().catalogue;
   const [desarme] = hasDesarmer(enemy, cat) ? adversairesADesarmer(enemy, battle.combatants, objetDuNarratif(get().campaignNarratif, cat), cat) : [];
   if (desarme) return { action: true, jouer: () => get().tenterDeDesarmer(desarme.id) };
+  if (intimidationVoulue(get, enemy, cible)) return { action: true, jouer: () => get().tenterDIntimider(cible.id) };
   const aPortee = (c: Combatant): boolean => distraireDe(enemy, cat)?.portee !== undefined || distanceDeContact(get().scene, enemy, c, cat) <= 1;
   const distrait = meilleurTestDuDistraire(enemy, cat) ? distraireFoes(get().scene, enemy, battle, cat).find((c) => !estDistrait(c) && spendableAdvantage(battle, c) > 0 && aPortee(c)) : undefined;
   if (distrait) return { action: false, jouer: () => get().tenterDeDistraire(distrait.id) };
   return null;
+}
+
+/** Politique maison de l'IA : intimider `cible` en vue, sans l'attaquer, quand elle n'est ni déjà sujette à sa Peur ni
+ *  immunisée, et que la valeur d'Intimidation de `enemy` passe la meilleure valeur d'attaque de ses armes. LDB 09 l.273 ;
+ *  CRB 037 l.33 */
+function intimidationVoulue(get: Get, enemy: Combatant, cible: Combatant): boolean {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !adversairesAIntimider(battle, scene, enemy, cat).some((c) => c.id === cible.id)) return false;
+  if ((cible.psychState ?? []).some((p) => sousPeur(p) && p.sourceId === enemy.id) || psychImmuneToFrom(cible, sourceCombattant(enemy), PSY.peur, cat)) return false;
+  const attaque = Math.max(0, ...enemy.weapons.map((w) => combatValue(enemy, w.type, w, cat)));
+  return testValue(enemy, { skill: { id: 'intimidation' } }, undefined, cat) > attaque;
 }
 
 /** Le sort de ZONE d'un tour d'IA (ZdE, LDB 47 l.28), au centre décidé par l'IA pure. */
@@ -10408,9 +10432,22 @@ function appliquerLaFrenesie(get: Get, set: SetFn, step: CascadeStep & { result:
   const battle = garanti(get().battle, step.id, 'combat de la Frénésie');
   const porteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de la Frénésie');
   const geste = step.meta?.source;
-  const pose = step.result.success ? applyOps(porteur, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: geste }) : [];
+  const pose = step.result.success ? poserLaFrenesie(get, porteur, geste) : [];
   set(touchActors(get()));
   return [...pose, ...payerLesActions(get, set, [porteur.id, ...participantsDuJet(step)], geste)];
+}
+
+/** Pose la Frénésie sur `porteur`, au nom du `geste`. LDB 21 l.31 */
+function poserLaFrenesie(get: Get, porteur: Combatant, geste: EffectSource | undefined): Applique {
+  return applyOps(porteur, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: geste });
+}
+
+/** L'entrée en Frénésie sans Test de `porteur`, qui la maîtrise (`frenesieMaitrisee`) : la Frénésie posée, sans Action ni
+ *  Test. CRB 021 l.59 ; CRB 034 l.39 */
+export function entrerEnFrenesieSansTest(get: Get, set: SetFn, porteur: Combatant): void {
+  const pose = poserLaFrenesie(get, porteur, entiteDAction('frenesie'));
+  set(touchActors(get()));
+  journaliser(get, set, pose, 'frenesie', { actorId: porteur.id, entite: entiteDAction('frenesie') });
 }
 
 /** Un Test de Psychologie de combat DÛ (cumul `prevDR` = 0 sauf Peur étendue), allégé par Sans Peur
@@ -10437,9 +10474,39 @@ function lecturePsy(get: Get, c: Combatant): { battle: BattleState; sources: Sou
   const neuves = sources.flatMap((source): SourceNeuve[] => {
     const src = fearSourceFor(c, source, riderFearSize(battle, c)); // AA 13 l.25
     const id = idDeSource(source);
-    return src && !sourceDejaAffrontee(c, id) ? [{ source, id, label: libelleDeSource(source), ...src }] : [];
+    if (!src || sourceDejaAffrontee(c, id) || (allieConnu(c, source) && entreeDe('psychologies', src.kind, cat)?.saufAllies)) return [];
+    return [{ source, id, label: libelleDeSource(source), ...src }];
   });
   return { battle, sources, neuves };
+}
+
+/** La source est un combattant du camp de `c`. CRB 041 l.23, l.43 ; lecture A32 de #6165 */
+const allieConnu = (c: Combatant, s: SourceEnVue): boolean => s.genre === 'combattant' && campOf(s.c) === campOf(c);
+
+/** Les Tests dus d'un type à `testUniqueAuPlusHaut` réduits au seul de plus haut Indice, au cumul le plus avancé du type ;
+ *  les autres types passent. CRB 041 l.23, l.43 */
+function unTestAuPlusHaut(dues: PsychDue[], cat: Catalogue): PsychDue[] {
+  const unique = (d: PsychDue): boolean => !d.cible && !!entreeDe('psychologies', d.kind, cat)?.testUniqueAuPlusHaut;
+  return dues.flatMap((d) => {
+    if (!unique(d)) return [d];
+    const memeType = dues.filter((x) => x.kind === d.kind && unique(x));
+    const retenu = memeType.reduce((a, b) => (b.indice > a.indice ? b : a));
+    return retenu === d ? [{ ...d, prevDR: Math.max(...memeType.map((x) => x.prevDR)) }] : [];
+  });
+}
+
+/** Les autres sources que vaut le Test unique `cp` de `c` : celles du même type, posées ou neuves, d'Indice égal ou
+ *  inférieur. CRB 041 l.23, l.43 */
+function autresSourcesDuTestUnique(get: Get, c: Combatant, cp: CombatPsychDecl): { sourceId: string; sourceName: PlayerText; indice: number }[] {
+  const cat = get().catalogue;
+  if (cp.cible || !entreeDe('psychologies', cp.kind, cat)?.testUniqueAuPlusHaut) return [];
+  const l = lecturePsy(get, c);
+  if (!l) return [];
+  const posees = cp.kind === PSY.peur
+    ? (c.psychState ?? []).filter((p) => sousPeur(p)).map((p) => ({ sourceId: p.sourceId!, sourceName: nomDeLaSource(l, p.sourceId!, cat), indice: indiceDePeur(p) }))
+    : [];
+  const neuves = l.neuves.filter((n) => n.kind === cp.kind).map((n) => ({ sourceId: n.id, sourceName: n.label, indice: n.indice }));
+  return [...posees, ...neuves].filter((x) => x.sourceId !== cp.sourceId && x.indice <= cp.indice);
 }
 
 function dueDeSource(c: Combatant, n: SourceNeuve): PsychDue {
@@ -10474,7 +10541,7 @@ export function collectRoundStartPsych(get: Get, c: Combatant, round: number): P
   const l = lecturePsy(get, c);
   if (!l) return [];
   return [
-    ...l.neuves.filter((n) => n.kind === PSY.terreur || sansPeurVs(c, n.source)).map((n) => dueDeSource(c, n)),
+    ...unTestAuPlusHaut(l.neuves.filter((n) => n.kind === PSY.terreur || sansPeurVs(c, n.source)).map((n) => dueDeSource(c, n)), get().catalogue),
     ...retestsCibles(c, l.sources, round, 'roundStart', get().catalogue),
     ...targetedTriggers(c, l.sources).map((tt): PsychDue => ({ kind: tt.type, sourceId: tt.sourceId, sourceName: nomDeLaSource(l, tt.sourceId, get().catalogue), indice: 0, prevDR: 0, cible: tt.cible, sansPeur: false })),
   ];
@@ -10487,10 +10554,12 @@ export function collectRoundEndPsych(get: Get, c: Combatant, round: number): Psy
   const l = lecturePsy(get, c);
   if (!l) return [];
   return [
-    ...l.neuves.filter((n) => n.kind === PSY.peur).map((n) => dueDeSource(c, n)),
-    ...(c.psychState ?? []).filter((p) => sousPeur(p) && p.lastTestRound !== round).map((p): PsychDue => ({
-      kind: PSY.peur, sourceId: p.sourceId!, sourceName: nomDeLaSource(l, p.sourceId!, get().catalogue), indice: indiceDePeur(p), prevDR: p.calmeDR ?? 0, sansPeur: false,
-    })),
+    ...unTestAuPlusHaut([
+      ...l.neuves.filter((n) => n.kind === PSY.peur).map((n) => dueDeSource(c, n)),
+      ...(c.psychState ?? []).filter((p) => sousPeur(p) && p.lastTestRound !== round).map((p): PsychDue => ({
+        kind: PSY.peur, sourceId: p.sourceId!, sourceName: nomDeLaSource(l, p.sourceId!, get().catalogue), indice: indiceDePeur(p), prevDR: p.calmeDR ?? 0, sansPeur: false,
+      })),
+    ], get().catalogue),
     ...retestsCibles(c, l.sources, round, 'roundEnd', get().catalogue),
   ];
 }
@@ -10540,6 +10609,7 @@ function psychDueFor(get: Get, c: Combatant, t: PsychDue, round: number): Combat
   const skillLabel = refLabel('skills', skill, undefined, get().catalogue);
   // LDB 21 l.25 ; LDB 12 l.174
   const extended = psychResolution(t.kind).mode === 'etendu';
+  const ligne = { actor: c, test: { skill, contexte: 'psych' as const }, combat: { kind: 'test' as const }, difficulty }; // LDB 21 l.9
   return {
     decl: { kind: t.kind, sourceId: t.sourceId, sourceName: t.sourceName, indice: t.indice, cible: t.cible, round },
     row: {
@@ -10548,10 +10618,10 @@ function psychDueFor(get: Get, c: Combatant, t: PsychDue, round: number): Combat
       // héros face à la MÊME source ne partagent pas forcément le Talent.
       label: sansPeur ? stepSansPeur(skillLabel) : skillLabel,
       teste: { skill: structuredClone(skill) }, difficulty, // #2097
-      // Ligne montée par le monteur CANONIQUE (#1153), canal `combat` NON-attaque : base NUE, pénalité
-      // d'États NOMMÉE (LDB 16 : « -10 à tous vos Tests » par palier) et comptée UNE fois dans la cible.
-      // La calculer à la main ici l'oubliait : un héros Brisé ×2 testait sa Peur à pleine valeur.
-      ...rollStep({ actor: c, test: { skill }, combat: { kind: 'test' }, difficulty }, get().catalogue),
+      // Ligne montée par le monteur CANONIQUE (#1153), canal `combat` NON-attaque : base nue, pénalité d'États nommée et
+      // comptée une fois dans la cible (LDB 16 l.13), bonus des Tests de Psychologie (LDB 09 l.126). La valeur du Chef de
+      // guerre qui a commandé `c` y est fondue. CRB 021 l.720
+      ...rollStep({ ...ligne, ...valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], ligne, t.kind, get().catalogue) }, get().catalogue),
       ...(extended ? { extendedDrTarget: t.indice, extendedDrDone: t.prevDR } : {}),
       ...(sansPeur ? { meta: { sansPeur: true } } : {}),
     },
@@ -10657,12 +10727,8 @@ export function openRoundEndCascade(get: Get, set: SetFn): void {
   if (!battle || battle.over || get().pendingFateSave) return; // une séquence en vol n'interdit rien : doctrine du slot (`startCascade`)
   const steps: BuiltCascadeStep[] = [];
   for (const c of get().battle!.combatants) {
-    // SURFACE (#1262), pas affordance locale : le porteur d'un AUTRE siège entre dans la cascade — c'est
-    // SON joueur qui roulera. Prédicat MIROIR des hooks `roundBoundary` (roundHooks) et du dispatcher
-    // (`deferInteractiveTest`) : décaler l'un des deux perdrait ou doublerait le Test. `isOutOfAction`
-    // reste le critère MÉTIER du site : ici le porteur hors d'action est SAUTÉ, là où la fin de combat
-    // (`openCombatEndCascade`) le fait tomber dans la voie INLINE — ÉCART AU RAW suivi par #1265
-    // (Test d'entretien de fin de Round : LDB 16 l.68-78).
+    // Le porteur de tout siège entre par sa surface (#1262), même prédicat que les hooks `roundBoundary` et
+    // `deferInteractiveTest` ; le porteur hors d'action est sauté (`isOutOfAction`). LDB 16 l.68-78
     if (!surfaceOf(get, c.id) || isOutOfAction(c, get().catalogue)) continue;
     steps.push(...collectHeroRoundEndUpkeep(get, c));
   }
@@ -10698,13 +10764,17 @@ function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp: Combat
   // CONSÉQUENCES de la branche réalisée, en ops dérivées de `psychology.json` — les MÊMES que la
   // surface annonce (`meta.onSuccess`/`onFail`). Le DR du jet est versé au contexte : la quantité
   // d'État de l'échec (`valuePerSL{onFailure}`) s'y résout. LDB 21 l.54-56
-  const applique = appliquerLaBrancheDePsychologie(get, hero, cp, { success: r.success, calmeDR: pas?.calmeDR, surmontee: pas?.surmontee, sansPeur: rm.sansPeur, round: cp.round }, r.sl, cp.sourceName);
+  const issue = { success: r.success, calmeDR: pas?.calmeDR, surmontee: pas?.surmontee, sansPeur: rm.sansPeur, round: cp.round };
+  // Le Test unique vaut pour les autres sources sans leur infliger l'échec. CRB 041 l.23, l.43
+  const autres = autresSourcesDuTestUnique(get, hero, cp);
+  const applique = appliquerLaBrancheDePsychologie(get, hero, cp, issue, r.sl, cp.sourceName);
+  const valentPourLesAutres = autres.flatMap((a) => appliquerLaBrancheDePsychologie(get, hero, { ...cp, ...a }, { ...issue, autreSource: true }, r.sl, a.sourceName));
   const phobie = res.mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, inBattleId(battle, cp.sourceId)) : null;
   const progres: EntreeDuJournal[] = pas && !pas.surmontee && pas.calmeDR > rm.prevDR
     ? [{ sorte: 'peur', porteur: nomDe(hero), source: cp.sourceName, cumul: pas.calmeDR, indice: cp.indice }]
     : [];
   // Immunités croisées (LDB 21) : Animosité/Préjugé cèdent dès qu'on tombe sous un effet psy dominant.
-  return [...applique, ...progres, ...(phobie ? [ligneDeTexte(phobie)] : []), ...psychologiesEclipsees(hero, get().catalogue)];
+  return [...applique, ...valentPourLesAutres, ...progres, ...(phobie ? [ligneDeTexte(phobie)] : []), ...psychologiesEclipsees(hero, get().catalogue)];
 }
 
 // === TRACE DE DÉCISION IA (DEV uniquement) ==================================================
@@ -10896,6 +10966,22 @@ function frappeDeLaFrenesie(get: Get, input: EnemyTurnInput, b: EnemyAction, fre
   return cible ? frappeDuFrenetique(get, frenetique, cible, input, actionPrise) : null;
 }
 
+/** L'allié que `enemy` encourage : sous `commandementDuLDB`, de son Action, quand la décision `b` ne la prend pas (rien à
+ *  faire, ou un Mouvement sans frappe, `frappeDeLAction`), le plus proche à portée de voix qui a une Peur à surmonter, sans
+ *  le bonus d'un encouragement (LDB 09 l.126 ; maison de l'action) ; sinon, avant son Action, le plus proche Brisé
+ *  (`alliesAEncourager`, CRB 037 l.27 ; A51 de #6165). */
+function encouragementVoulu(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): Combatant | undefined {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle) return undefined;
+  if (!regleDElanJoue('commandementDuLDB', cat)) return alliesAEncourager(scene, enemy, battle.combatants, COND.brise, cat)[0];
+  const depuis = enemy.pos;
+  if (!depuis || battle.acted || !canTakeAction(enemy, cat) || stacks(enemy, COND.brise, cat)) return undefined;
+  if (b.kind !== 'fin' && (b.kind !== 'deplacement' || frappeDeLAction(scene, battle, input, b, cat) > 0)) return undefined;
+  return alliesAPorteeDeVoix(scene, enemy, battle.combatants)
+    .filter((c) => c.pos && (c.psychState ?? []).some(sousPeur) && !(c.activeEffects ?? []).some((e) => e.testModContexte === 'psych'))
+    .sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!))[0];
+}
+
 /** La manœuvre sur soi GRATUITE que l'IA joue avant l'Action décidée `b`, ou `undefined` (#5042, design jugé du
  *  2026-11-28) : parmi celles que la barre lui offre, celle dont la frappe espérée est la meilleure, son prix payé
  *  (`avantageDebite`) et ses ops subies par un clone. Le clone qu'elle met en Frénésie suit le critère de l'entrée par
@@ -11006,6 +11092,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   let pieceServie = false;
   let pousseeJouee: EnemyAction | undefined;
   let gratuite: string | undefined;
+  let encourage: Combatant | undefined;
   for (let safety = 8; safety > 0; safety--) {
     if (action.kind === 'depenseDeRessource') {
       const before = stacks(enemy, action.id, get().catalogue);
@@ -11048,6 +11135,13 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       const maneuverId = gratuite; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
       const avant = etatDuGeste(get, enemy);
       jouerSousLePiloteIA(get, enemy, (a) => a.manoeuvrerSurSoi(maneuverId));
+      if (combatAdvanceBlocked(get())) return;
+      if (rienNaBouge(get, enemy, avant)) break;
+    } else if ((encourage = encouragementVoulu(get, enemy, input, action))) {
+      // Encourager l'allié d'`encouragementVoulu`, par le geste du joueur, puis l'IA re-décide. LDB 09 l.126 ; CRB 037 l.27
+      const allieId = encourage.id; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
+      const avant = etatDuGeste(get, enemy);
+      jouerSousLePiloteIA(get, enemy, (a) => a.encourager(allieId, COND.brise));
       if (combatAdvanceBlocked(get())) return;
       if (rienNaBouge(get, enemy, avant)) break;
     } else if (entreraitEnFrenesie(get, enemy, input, action)) {
@@ -11221,7 +11315,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -11277,6 +11371,30 @@ export const TABLES = {
       const marge = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition du Désarmer').netSL;
       const issue = arme ? jouerLeDesarmer(get, set, mover, foe, arme, marge) : { applique: [] };
       return { applique: [...elan, ...issue.applique, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)], ...(issue.insert ? { insert: issue.insert } : {}) };
+    },
+    // La Peur de l'Indice de la règle `intimider-en-combat` (`peurInfligee`) au DR net de l'opposition figée, sur chaque cible
+    // que sa psychologie n'en immunise pas, sous `commandementDuLDB` les Bonus de Force + DR premières ; +1 Avantage au
+    // gagnant sous `testOpposeGagne` ; puis l'Action (`payerLesActions`). LDB 09 l.273, l.287 ; LDB 14 l.208 ; CRB 037 l.33-35 ;
+    // CRB 041 l.17
+    intimider: (get, set, step) => {
+      if (!estJete(step.result)) return {};
+      const battle = garanti(get().battle, step.id, 'combat d’Intimider');
+      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur d’Intimider');
+      const opposant = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'opposant d’Intimider');
+      const cat = get().catalogue;
+      const net = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition d’Intimider').netSL;
+      const peur = garanti(entreeDe('regles', 'intimider-en-combat', cat)?.peurInfligee, step.id, 'Peur d’Intimider');
+      const indice = peur.indice + peur.parDRApresLePremier * Math.max(0, net - 1);
+      const source = sourceCombattant(mover);
+      const visees = (garanti(step.meta?.cibles, step.id, 'cibles d’Intimider') as string[]).flatMap((id) => inBattleId(battle, id) ?? []);
+      const cibles = !step.result.success ? [] : regleDElanJoue('commandementDuLDB', cat) ? visees.slice(0, Math.max(0, bonusDeForce(mover, cat) + net)) : visees;
+      const peurs = cibles.filter((c) => !psychImmuneToFrom(c, source, PSY.peur, cat)).flatMap((c) =>
+        applyOps(c, [opPsy.pose(PSY.peur, { indice, sourceId: mover.id, calmeDR: 0 })], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: mover.id, source: { kind: 'action', id: 'intimider' }, label: nomDe(mover), catalogue: cat }));
+      const gagnant = step.result.success ? mover : opposant;
+      const gain = step.result.statuQuo ? null : campGain(get, gagnant, 1, 'testOpposeGagne');
+      if (gain) gagnant.gainedAdvThisRound = true;
+      set(touchActors(get()));
+      return { applique: [...peurs, ...(gain ? [entreeDeFait(gagnant, gain, { entite: { kind: 'action', id: 'intimider' } })] : []), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
     // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 13 l.17
     battement: (get, set, step) => {
@@ -11376,7 +11494,7 @@ export const TABLES = {
       actor.freeAttacksThisTurn = { ...actor.freeAttacksThisTurn, [cleDeLaPriseResolue(foe)]: 1 };
       const { statuQuo, success } = step.result;
       const [gagnant, perdant] = success ? [actor, foe] : [foe, actor];
-      const gain = statuQuo ? null : campGain(get, gagnant, 1, 'empoignadeGagnee');
+      const gain = statuQuo ? null : campGain(get, gagnant, 1, 'testOpposeGagne');
       if (gain) gagnant.gainedAdvThisRound = true;
       const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
       const paye = [...applique, ...(gain ? [entreeDeFait(gagnant, gain, { entite: GRAPPLE_SOURCE })] : []), ...pertes.map((e) => e.entree)];

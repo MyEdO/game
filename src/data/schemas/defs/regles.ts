@@ -12,10 +12,10 @@
 import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
-import { difficultySchema, enumNomme, maisonSchema, palierSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { difficultySchema, enumNomme, maisonSchema, palierSchema, porteeDAssautSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
-import { porteeDAssautSchema, sensDuJetonSchema, testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
+import { sensDuJetonSchema, testFixeSchema, porteurDeTestFixe, peurInfligeeSchema } from '../grammaire/mecanique';
 
 export const file = 'regles.json';
 export const famille = 'entite';
@@ -71,12 +71,13 @@ const rangeeSchema = nommerChamps(z.strictObject({
 
 /** Un Test que la règle NOMME, document embarqué : son libellé d'affichage, la ligne du livre qui le
  *  nomme, et son Test fixe (`testFixeSchema`), sous la clé que lit le moteur
- *  (`testDeRegle`, `TESTS_DE_REGLE`). Sa compétence et sa Difficulté sont exigées : le livre les nomme ; son
- *  libellé est UN, celui de l'entrée — `test.label` est refusé. */
+ *  (`testDeRegle`, `TESTS_DE_REGLE`). Sa compétence et sa Difficulté sont exigées ; une valeur que le livre ne
+ *  nomme pas porte sa raison (`maison`). Son libellé est UN, celui de l'entrée — `test.label` est refusé. */
 const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
   source: sourceRefSchema,
+  maison: maisonSchema.optional(),
   test: testFixeSchema,
 }).superRefine((t, ctx) => {
   if (t.test.label !== undefined)
@@ -85,13 +86,14 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Libellé', texte: { regime: 'designation' } },
   source: { label: 'Source' },
+  maison: { label: 'arbitrage maison' },
   test: { label: 'Test' },
 });
 
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee'] as const;
 
 const doc = document(
   'regles',
@@ -107,6 +109,10 @@ const doc = document(
     cibleEngageeExigee: z.boolean().optional(),
     /** LDB 62 l.335 ; CRB 086 l.296 */
     rechargeParTestEtendu: z.boolean().optional(),
+    /** LDB 16 l.113 ; CRB 036 l.183 */
+    resultatChoisi: z.boolean().optional(),
+    /** LDB 09 l.287 ; CRB 037 l.33 */
+    peurInfligee: peurInfligeeSchema.optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -115,6 +121,8 @@ const doc = document(
     motifExclusionDeCorruption: { label: 'Motif de l’exclusion maison', texte: { regime: 'technique' } },
     chargeAvecLaTailleDeLaMonture: { label: 'Charge avec la Taille de la monture', hint: 'Vrai : la Charge montée prend la Force et la Taille de la monture ; faux : le meilleur Bonus de Force du couple, la Taille du cavalier' },
     cibleEngageeExigee: { label: 'Cible engagée exigée', hint: 'Vrai : un attaquant Engagé ne frappe au Corps à corps qu’un de ses Engagés ; faux : toute cible à son Allonge' },
+    resultatChoisi: { label: 'Résultat choisi', hint: 'Vrai : de corps à corps ou à bout portant, l’attaquant choisit le résultat de son jet contre une cible sans défense ; faux : le dé tiré réussit en Coup Critique, à toute portée' },
+    peurInfligee: { label: 'Peur infligée', hint: 'L’Indice de la Peur que la règle fait subir, lu par le moteur' },
     rechargeParTestEtendu: { label: 'Rechargement par Test étendu', hint: 'Vrai : recharger est un Test étendu de Projectiles vers l’Indice de Recharge, interrompu par une blessure ; faux : autant d’Actions que l’Indice, sans Test' },
   },
   {

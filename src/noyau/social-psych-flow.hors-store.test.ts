@@ -9,7 +9,7 @@ import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { PsychTrait } from '../engine/psychology';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
@@ -69,5 +69,22 @@ describe('Test de Sociabilité vs groupe haï (dialogue) — malus psy appliqué
     const pt = banc.getState().pendingTest!;
     expect(pt.psychMod ?? 0).toBe(0); // actif → compulsion, pas le −20 contenu
     expect(pt.skillValue).toBe(50);
+  });
+});
+
+describe('Test de Sociabilité envers le groupe de l’Animosité au cœur 5e : Désavantage et DR au jet (CRB 041 l.17 ; CRB 115 l.15 ; A49)', () => {
+  const cat5e = catalogueDuJeu5e();
+  const jet = (actif: boolean) => {
+    const banc5e = ouvrirLeBanc({ catalogue: cat5e });
+    const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Gotrek', seed: 1, speciesTalentChoices: PERSPICACE }, cat5e);
+    a.psychTraits = [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }];
+    if (actif) a.psychState = [{ type: 'animosite', cible: ciblePsy.groupe('elfe'), active: true }];
+    banc5e.setState({ party: [a], pendingTest: null, battle: null });
+    runFlow(banc5e.getState, banc5e.setState, testFlow({ skill: { id: 'charme' }, vsGroups: ['elfe'] }, EMPTY_FLOW, EMPTY_FLOW));
+    const pt = banc5e.getState().pendingTest!;
+    return [pt.psychMod ?? 0, (pt.sources ?? []).filter((l) => l.cause === 'psychologies/animosite').map((l) => l.sens), (pt.modsDR ?? []).filter((l) => l.ref?.id === 'animosite').map((l) => l.dr)];
+  };
+  it('possédée : un Désavantage, aucune valeur ; active : plus +1 DR', () => {
+    expect([jet(false), jet(true)]).toEqual([[0, ['desavantage'], []], [0, ['desavantage'], [1]]]);
   });
 });

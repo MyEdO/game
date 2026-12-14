@@ -41,7 +41,6 @@ import { bonus, bonusDeForce, bonusPassifDeForce, effectiveChar, baseWithTraits,
 import { degatsDEnfoncement, woundsFromHit } from './woundsCalc';
 import { peutEtreEmpoigne } from './grapple';
 import { isInanimate, isObjet, isStructure, structureEnduranceMult, structureTaille, structureImmune, siegeMultiplier } from './structures';
-import { agilityTestPenalty } from './encumbrance';
 import { skillBaseValue, testValue, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
@@ -79,7 +78,9 @@ import { findTableEntry } from './tables';
 import { maxBy } from './pick';
 import {
   combatTestPenaltyParts,
-  meleeAttackerBonusLines,
+  drDesEtats,
+  desavantageDesEtats,
+  avantagesPassifs,
   cannotDefend,
   hasCondition,
   COND,
@@ -122,7 +123,7 @@ import {
   type TrappingResolver,
 } from './items';
 import { incomingAttackLines, incomingDamageNullified, skillDRBonus, offTerrainTestDR } from './ops';
-import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, vise } from './psychology';
+import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
 import {
   qualitySum,
   attackModQualityIds,
@@ -522,14 +523,12 @@ export function defenseValueMods(c: Combatant, mode: DefenseMode, weapon: Weapon
 
 /** Les MÊMES modificateurs, en composantes NOMMÉES — SOURCE UNIQUE dont `defenseValueMods` est la Σ,
  *  sur le patron de `combatValueModParts`. Parade : ceux de la valeur de Corps à corps. Esquive :
- *  Encombrement (LDB 61 l.35-40), séquelles de jambe (LDB 18 l.220/229/285), `testMod` passifs
+ *  séquelles de jambe (LDB 18 l.220/229/285), `testMod` passifs
  *  d'Agilité, effets actifs d'Agilité (Esquive = Test de déplacement, #193) — sommés (LDB 14 l.95). */
 export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   if (mode === 'social') return []; // valeur fournie clé en main par la couche état
   if (mode === 'parade') return combatValueModParts(c, 'melee', weapon ?? defaultParryWeapon(c), cat);
-  const enc = agilityTestPenalty(c);
   return [
-    ...(enc ? [{ label: 'Encombrement', value: enc, famille: 'jet' as const, ref: RULE_REF.encombrement }] : []),
     ...traumaDodgePenaltyParts(c, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat)),
     ...passiveTestModParts(c, 'agilite', cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
     ...activeCharTestModParts(c, 'agilite', { movement: true }),
@@ -900,26 +899,23 @@ export function weaponReachPenalty(attackerWeapon: Weapon, targetMelee: Weapon |
 }
 
 /**
- * Modificateur de DEGRÉ DE RÉUSSITE psychologique de l'attaquant CONTRE `target` (LDB 21) — RAW en DR,
- * jamais en valeur cible : Peur −1 DR (l.29, vs la source, sauf immunité Haine/Amour) ; Haine/Animosité
- * +1 DR contre le groupe haï (l.22/41) ; Amour/Camaraderie +1 DR (défense des aimés/du groupe, l.77/82).
- * Immunité psychologique (trait/Frénésie/Détermination, LDB 17 l.59) → 0. Sans Peur (LDB 10) ne donne pas
- * d'immunité d'office : le malus suit l'ÉTAT réel (`sousPeur`).
- * Appliqué à `atkSL` à chaque résolution d'attaque (cœur opposé + passes non opposées), une seule fois.
+ * DR psychologique de l'attaquant contre `target`, porté par l'`attackDR` de chaque Psychologie active, nul sous
+ * immunité (`isPsychImmune`) ; appliqué une fois à `atkSL` par résolution d'attaque. LDB 21 l.21, l.27, l.41, l.75,
+ * l.81 ; LDB 17 l.59 ; CRB 041 l.39
  */
 export function psychDRAdjust(attacker: Combatant, target: Combatant | null, cat: Catalogue = catalogueDuProcessus()): number {
   if (!target || isPsychImmune(attacker, undefined, cat)) return 0;
   const psy = attacker.psychState ?? [];
-  // Peur ANNULÉE si une affliction active immunise l'attaquant à ce CANAL (Haine vs son groupe l.41,
-  // Amour l.75 dont l’`active` porte déjà « tant que vous défendez ») — siège UNIQUE `psychImmuneToFrom`,
-  // partagé avec `fearSourceFor` et la porte hors combat : un seul verdict, aucun roster requis ici.
+  // Siège unique de l'immunité de canal, partagé avec `fearSourceFor`. LDB 21 l.41, l.75
   const fearCancelled = psychImmuneToFrom(attacker, sourceCombattant(target), PSY.peur, cat);
-  // Chaque état psy porte sa contribution `attackDR` (±1) + son ciblage `vs` en DONNÉES — plus de ±1 ni de
-  // type (`peur`/`haine`/…) codé par-nom : un nouvel état psy (Phobie…) déclare son DR dans le JSON.
   let dr = 0;
+  // CRB 041 l.39
+  const toujours = traitsToujoursEnvers(attacker, sourceCombattant(target), cat);
+  for (const d of toujours) if (d.attackDR?.vs === 'group') dr += d.attackDR.amount;
   for (const p of psy) {
-    const adr = entreeDe('psychologies', p.type, cat)?.attackDR;
-    if (!adr) continue;
+    const entree = entreeDe('psychologies', p.type, cat);
+    const adr = entree?.attackDR;
+    if (!adr || (adr.vs === 'group' && entree.enversLaCibleToujours)) continue;
     const applies = adr.vs === 'source'
       ? p.sourceId === target.id && sousPeur(p)
       : adr.vs === 'group'
@@ -961,7 +957,9 @@ export function attackModifiers(
 ): ModificateursDuTest {
   const out: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(out, advantageModLine(attacker, cat));
-  out.mods.push(...conditionModLines(attacker, { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind) }, cat));
+  const etat: EtatTestCtx = { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind), characteristic: weapon.resolveChar ?? (opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat'), attaque: opts.kind };
+  out.mods.push(...conditionModLines(attacker, etat, cat));
+  verser(out, ...drDesEtats(attacker, etat, cat), ...desavantageDesEtats(attacker, etat, cat), ...avantagesPassifs(attacker, etat, cat));
   if (attacker.nextActionPenalty) out.mods.push({ label: 'Maladresse (Round précédent)', value: attacker.nextActionPenalty, famille: 'jet', ref: RULE_REF['maladresse-tableau-des-oups'] });
   // Amputation (LDB 18 l.251/263) : pénalité CONTEXTUELLE à l'arme — s'applique ssi l'arme implique la main blessée.
   out.modsDR.push(...drDePrise(attacker, weapon));
@@ -983,13 +981,10 @@ export function attackModifiers(
     const salvoShots = salve ? (attacker.shotsThisTurn ?? 0) : 0;
     if (salve && salvoShots > 0) out.mods.push({ label: `${salve.def.key} (tir suivant)`, value: salve.caps!.salvo! * salvoShots, famille: 'jet', ref: { category: 'qualities', id: salve.id } });
     // Une Nuée ignore la Taille (LDB 85 l.253) ; son bonus au tir est une op de son trait.
-    if (target) out.mods.push(...incomingAttackLines(target, 'distance', cat));
+    if (target) verser(out, ...incomingAttackLines(target, 'distance', { attaquant: attacker, deja: opts.env }, cat));
     if (target && !target.swarm && !reglesIgnorees(attacker, cat).has('taille-cible-au-tir')) verser(out, ligneDeTailleAuTir(attacker, target, cat)); // Tireur d'élite (LDB 10)
   } else if (target) {
-    // Cible vulnérable : une ligne PAR État qui l'expose (« +20 À Terre », « +10 Assourdi » de dos),
-    // chacune liée à sa fiche — jamais un « Cible vulnérable » anonyme qui fond deux règles distinctes.
-    out.mods.push(...meleeAttackerBonusLines(target, { flankRear: opts.flankRear }, cat));
-    out.mods.push(...incomingAttackLines(target, 'melee', cat)); // LDB 85 l.257
+    verser(out, ...incomingAttackLines(target, 'melee', { attaquant: attacker, flankRear: opts.flankRear, deja: opts.env }, cat));
     // Option « Longueur d'Arme » (LDB 62 l.172).
     verser(out, weaponReachPenalty(weapon, target.weapons?.find((w) => w.type === 'melee'), cat));
   }
@@ -1119,7 +1114,9 @@ export function defenseModifiers(
 ): ModificateursDuTest {
   const out: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(out, advantageModLine(defender, cat));
-  out.mods.push(...conditionModLines(defender, { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined }, cat));
+  const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined };
+  out.mods.push(...conditionModLines(defender, etat, cat));
+  if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat), ...avantagesPassifs(defender, etat, cat));
   if (defender.defensiveStance) verser(out, ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat));
   if (mode !== 'social') verser(out, ...(defenseEnv?.[mode] ?? []));
   if (mode === 'parade') {
@@ -1265,14 +1262,33 @@ export function rollMeleeAttacker(
   return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'melee', weapon, { cat }), defender, 'melee', m.sources, cat); // LDB 12 l.160
 }
 
+/** La portée d'un coup contre une cible sans défense : le tir à bout portant s'y distingue. LDB 16 l.113 ; CRB 036 l.183 */
+export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant';
+
 /** Le d100 `roll` de l'attaque `jet` contre `cible`, de valeur nue `base`, observé une fois, la cible portant les
- *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, par `forcedTR`.
- *  LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 */
-export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, kind: 'melee' | 'distance', sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
+ *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, selon la règle
+ *  `cible-sans-defense` (`auResultatChoisi`). LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 ; CRB 036 l.183 */
+export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
   const cible = sources.reduce(avecSource, cibleNue);
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
-  const sl = Math.max(evaluateTest(roll, cible).sl, 0) + (kind === 'distance' ? 6 : 0);
+  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(cible, cat) : roll, cible), base };
+  const sl = Math.max(evaluateTest(roll, cible).sl, 0) + (portee === 'melee' ? 0 : 6);
   return { ...forcedTR(jet, roll, cible, sl, base), isDouble: true };
+}
+
+/** Le dé que l'attaquant choisit contre une cible sans défense : la réussite au meilleur DR, Critique compris. CRB 036 l.183 ;
+ *  lecture A47 de #6165 */
+function resultatChoisi(cible: Cible, cat: Catalogue): number {
+  const rang = (r: number): [number, number, number] => {
+    const e = evaluateTest(r, cible, undefined, undefined, cat);
+    return [e.success ? 1 : 0, e.isDouble ? 1 : 0, e.sl];
+  };
+  let choisi = 1;
+  for (let r = 2; r <= 100; r++) {
+    const [a, b] = [rang(r), rang(choisi)];
+    if (a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] > b[2])))) choisi = r;
+  }
+  return choisi;
 }
 
 /** Jet du DÉFENSEUR seul (Parade = Corps à corps, Esquive = Agilité + avances ;
@@ -1560,9 +1576,21 @@ function passiveOutcome(
 /** Cible sans défense possible face à une attaque (LDB 16 l.113). */
 export const isHelplessTarget = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => hasCondition(c, COND.inconscient, cat);
 
-/** Le coup de corps à corps tue `defender` d'office. LDB 16 l.113 ; règle `combat-cible-inconsciente`. */
-export function tueDOffice(defender: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return isHelplessTarget(defender, cat) && regle('combat-cible-inconsciente', cat) === 'mort-auto';
+/** L'attaque contre une cible sans défense prend-elle le résultat choisi : règle `cible-sans-defense`, entrée effective de
+ *  `cat`. LDB 16 l.113 ; CRB 036 l.183 */
+const auResultatChoisi = (cat: Catalogue): boolean => entreeDe('regles', 'cible-sans-defense', cat)?.resultatChoisi === true;
+
+/** Le dé d'une attaque de portée `portee` contre `defender` est-il au choix de l'attaquant : cible sans défense, de corps à
+ *  corps ou à bout portant, sous la règle `cible-sans-defense` au résultat choisi. CRB 036 l.183 */
+export const deAuChoixContre = (defender: Combatant, portee: PorteeDuCoup, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  portee !== 'distance' && isHelplessTarget(defender, cat) && auResultatChoisi(cat);
+
+/** Le coup de portée `portee` tue `defender` d'office : règle `combat-cible-sans-defense-letale` de corps à corps ou à bout
+ *  portant sous la règle `cible-sans-defense` au résultat choisi, sinon règle `combat-cible-inconsciente` de corps à corps.
+ *  LDB 16 l.113 ; CRB 036 l.185 */
+export function tueDOffice(defender: Combatant, portee: PorteeDuCoup, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (!isHelplessTarget(defender, cat) || portee === 'distance') return false;
+  return auResultatChoisi(cat) ? regleActive('combat-cible-sans-defense-letale', cat) === true : portee === 'melee' && regleActive('combat-cible-inconsciente', cat) === 'mort-auto';
 }
 
 /** Résout une attaque de mêlée (Test opposé de Corps à corps). Orchestrateur :
@@ -1579,7 +1607,7 @@ export function resolveMelee(
   // Un OBJET INANIMÉ (structure de siège / véhicule-coque / affût inerte) n'a ni CC/Ag, ni Parade, ni Esquive → jamais de défense.
   const defenseMode = (cannotDefend(defender, cat) || isInanimate(defender)) ? 'aucune' : opts.defense ?? 'parade';
   const atk = rollMeleeAttacker(attacker, defender, weapon, rng, opts.location, opts.env, opts.flankRear, cat);
-  const autoKill = tueDOffice(defender, cat);
+  const autoKill = tueDOffice(defender, 'melee', cat);
   let res: AttackResult;
   // Difficulté COMPOSÉE ICI, une fois, avec les mods COMPLETS (flanc/dos compris — `rollMeleeAttacker`
   // les a déjà pesés sur la cible) : les deux branches la reçoivent FIGÉE, aucune ne la recompose
@@ -1653,8 +1681,7 @@ export function rangedDefenseModes(
   const modes = new Set<'parade' | 'esquive'>();
   if (isEngagedWith(attacker, defender)) modes.add('parade'); // tireur Engagé (l.70) : toute Corps à corps
   else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (l.307) ; ZI 13 l.193
-  const rangeM = porteeDeTir(resolveTrapping, attacker, weapon, cat);
-  if (distanceTiles != null && rangeM != null && rangeBandId(distanceTiles, rangeM, metresPerTile, cat) === 'bout-portant')
+  if (porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat) === 'bout-portant')
     modes.add('esquive'); // Bout Portant (l.62)
   if ((bouclierQuiCompte(defender, bouclierDuBinome, cat)?.pa ?? 0) >= 2) modes.add('esquive'); // CRB 087 l.36
   if (sansEsquive(defender)) modes.delete('esquive');
@@ -1707,7 +1734,8 @@ export function resolveRanged(
     return { hit: false, attackerRoll: 0, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: { id: 'horsDePortee', attaquant: nomDe(attacker) } };
   const m = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }) };
-  const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, 'distance', m.sources, cat); // LDB 12 l.160 ; LDB 16 l.113
+  const portee = porteeDuTir(distanceTiles, rangeM, metresPerTile, cat);
+  const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat); // LDB 12 l.160 ; LDB 16 l.113
   const atkBd = bd(attackTestLabel(attacker, weapon, 'distance', cat), atkVal, atk, composeAttack(avecDR(m, modsDR ?? []), cat), cat);
   // Tir DÉFENDU (RAW : Protectrice 2+ LDB 62 l.296 / Bout Portant 14 l.40 / tireur Engagé 14 l.41) →
   // Test OPPOSÉ, cœur partagé avec la mêlée (`combineOpposed`). L'Inconscient ne se défend pas.
@@ -1715,7 +1743,14 @@ export function resolveRanged(
     const def = rollMeleeDefender(defender, defense.mode, rng, defense.defenseEnv, defense.parryWeapon ?? defaultParryWeapon(defender), weapon, undefined, cat);
     return combineOpposed(attacker, defender, weapon, atk, def, defense.mode, atkBd, { rng, catalogue: cat }, { location, parryWeapon: defense.parryWeapon, defenseEnv: defense.defenseEnv, withhold, bouclierDuBinome: defense.bouclierDuBinome }, cat);
   }
-  return passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { rng, catalogue: cat }, location, undefined, withhold);
+  const res = passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { rng, catalogue: cat }, location, undefined, withhold);
+  if (res.hit && tueDOffice(defender, portee, cat)) res.autoKill = true;
+  return res;
+}
+
+/** La portée d'un tir à `distanceTiles` cases d'une arme de Portée `rangeMeters` : bout portant dans sa première bande. */
+export function porteeDuTir(distanceTiles: number | undefined, rangeMeters: number | null | undefined, metresPerTile: number, cat: Catalogue): PorteeDuCoup {
+  return distanceTiles != null && rangeMeters != null && rangeBandId(distanceTiles, rangeMeters, metresPerTile, cat) === 'bout-portant' ? 'bout-portant' : 'distance';
 }
 
 /** Jet d'attaque FIGÉ d'un TIR (Test de Projectiles, mods de portée/Taille/État inclus) — mirror de
@@ -1735,7 +1770,8 @@ export function rollRangedAttacker(
   const m = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }) };
   const cible = cibleDuJetDeCombat(combatValue(attacker, 'distance', weapon, cat), 'intermediaire', combineMods(m.mods, cat));
-  return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'distance', weapon, { cat }), defender, 'distance', m.sources, cat); // LDB 12 l.160
+  const portee = porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat);
+  return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat); // LDB 12 l.160
 }
 
 /** Test OPPOSÉ d'un TIR DÉFENDU (RAW Protectrice 2+/Bout Portant/tireur Engagé) à partir des jets

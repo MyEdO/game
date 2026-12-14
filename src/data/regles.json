@@ -21,7 +21,41 @@
       "book": "livre-de-base",
       "page": 293,
       "note": "LDB 61 « Surchargé »"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "085",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "overburdened",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "b4b2075c9a4fd2bb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 299,
+          "note": "CRB 085 l.34-43"
+        },
+        "rangees": [
+          {
+            "id": "resister-a-l-extenue",
+            "label": "Surchargé",
+            "sens": "desavantage",
+            "famille": "circonstance"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "soutien",
@@ -756,6 +790,73 @@
             "id": "calme"
           },
           "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "intimider-en-combat",
+    "type": "regles",
+    "label": "Intimider en combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intimidation-f-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "40094284e181d541"
+        },
+        {
+          "kind": "blocs",
+          "sec": "le-vieux-monde-est-une-scene",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "ebc68bb3f48559e4"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 123,
+      "note": "LDB 09 l.273, l.287"
+    },
+    "peurInfligee": {
+      "indice": 1,
+      "parDRApresLePremier": 0,
+      "maison": "L’Indice de la Peur d’Intimidation n’est pas chiffré (LDB 09 l.287) : 1, le plus bas que le livre pose (Sort Peur, Indice 1) ; la cible en sort par le Test étendu de Calme de LDB 21 l.25."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "037",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "intimidate-in-combat",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ce64db6317424c88"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 169,
+          "note": "CRB 037 l.33"
+        },
+        "peurInfligee": {
+          "indice": 1,
+          "parDRApresLePremier": 1
         }
       }
     ]
@@ -2351,6 +2452,58 @@
     ]
   },
   {
+    "id": "cible-sans-defense",
+    "type": "regles",
+    "label": "Cible sans défense",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "inconscient",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "350f1475a3841490"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 169,
+      "note": "LDB 16 l.113"
+    },
+    "resultatChoisi": false,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "helpless-targets",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "7b12e45add93d973"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 167,
+          "note": "CRB 036 l.181-187"
+        },
+        "resultatChoisi": true
+      }
+    ]
+  },
+  {
     "id": "combat-monte",
     "type": "regles",
     "label": "Combat monté",
@@ -3427,7 +3580,25 @@
       "book": "livre-de-base",
       "page": 262,
       "note": "LDB 51 l.193-197"
-    }
+    },
+    "tests": [
+      {
+        "id": "marche-forcee",
+        "label": "Marche forcée",
+        "source": {
+          "book": "livre-de-base",
+          "page": 262,
+          "note": "LDB 51 l.195"
+        },
+        "maison": "LDB 51 l.195 ne nomme pas la Difficulté : un Test que le MJ ne modifie pas (LDB 12 l.9, l.137) se joue sans modificateur, Intermédiaire (+0) au Tableau (LDB 12 l.148), le défaut que le livre pose aux Tests opposés (LDB 12 l.166) et en Combat (LDB 13 l.118).",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "peripeties-de-voyage",

@@ -13,10 +13,19 @@ import { campOf } from '../../engine/relations';
 import { combatValue, type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { hasCommandTeam } from '../../engine/combatFeatures/dispatch';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction, stacks } from '../../engine/conditions';
 import { rule } from '../../engine/policy';
 import { chebyshev } from '../../engine/grid';
-import type { Combatant, Weapon } from '../../engine/types';
+import { evalCondition } from '../../engine/flowCore';
+import { effectiveTalents } from '../../engine/talentsPossedes';
+import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
+import type { Combatant, Difficulty, Weapon } from '../../engine/types';
+import type { BattleState } from '../etat';
+import { sourcesEnVue } from './porteurs';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { combatConditionCtx } from '../combat/flowEval';
+import { rollLine } from '../ligneDeJet';
 import { type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 
@@ -47,8 +56,16 @@ export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combat
   return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isOutOfAction(c) && withinVoice(scene, chef, c));
 }
 
+/** Les alliés à portée de voix de `chef` qui portent l'État `etat`, le plus proche en tête, que `chef` peut encourager
+ *  s'il ne le porte pas : SOURCE UNIQUE du verbe et de l'IA. CRB 037 l.27. PURE. */
+export function alliesAEncourager(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[], etat: string, cat: Catalogue): Combatant[] {
+  if (!chef.pos || stacks(chef, etat, cat)) return [];
+  const depuis = chef.pos;
+  return alliesAPorteeDeVoix(scene, chef, combatants).filter((c) => stacks(c, etat, cat) > 0).sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!));
+}
+
 /** Chefs de pièce QUE `commander` peut diriger MAINTENANT : un allié à portée de voix (`alliesAPorteeDeVoix`) servant une
- *  Arme d'équipe. SOURCE UNIQUE de l'éligibilité (affordance JOUEUR + IA). PURE. */
+ *  Arme d'équipe. SOURCE UNIQUE de l'éligibilité de l'affordance du joueur. PURE. */
 export function teamCommandTargets(scene: Scene | null, commander: Combatant, combatants: Combatant[]): Combatant[] {
   return alliesAPorteeDeVoix(scene, commander, combatants).filter(servesTeamWeapon);
 }
@@ -58,15 +75,78 @@ export function canAidTeam(scene: Scene | null, commander: Combatant, combatants
   return hasCommandTeam(commander) && teamCommandTargets(scene, commander, combatants).length > 0;
 }
 
-/** Le commandant ENCORE valide pour CE chef de pièce : il existe, est en action, porte le Talent, ET reste à
- *  portée de voix. Re-validé à CHAQUE tir (pas d'expiry à gérer) — s'il meurt ou s'éloigne, `undefined` →
- *  le bonus lapse de lui-même. PURE. */
-export function effectiveCommander(scene: Scene | null, chief: Combatant, combatants: Combatant[]): Combatant | undefined {
-  const id = chief.teamCommanderId;
-  if (!id) return undefined;
-  const cmd = combatants.find((c) => c.id === id);
-  if (!cmd || isOutOfAction(cmd) || !hasCommandTeam(cmd) || !withinVoice(scene, chief, cmd)) return undefined;
-  return cmd;
+/** Une capacité de chef que lit le lien `commandePar` : qui la porte, et si le chef la tient encore pour `commande`. */
+interface CapaciteDeChef {
+  porte(c: Combatant, cat: Catalogue): boolean;
+  tient(chef: Combatant, commande: Combatant, scene: Scene | null, cat: Catalogue): boolean;
+}
+
+/** Le Commandant d'équipe se tient à portée de voix de la pièce. AA 13 l.29-35 */
+const COMMANDANT_D_EQUIPE: CapaciteDeChef = {
+  porte: (c, cat) => hasCommandTeam(c, cat),
+  tient: (chef, commande, scene) => withinVoice(scene, commande, chef),
+};
+
+type ChefDeGuerre = NonNullable<EntreeDuDataset<'talents'>['chefDeGuerre']>;
+
+/** Le Chef de guerre de la forme `forme` que porte un Talent de `c`, ce Talent et son Niveau. CRB 021 l.720 ; LDB 10 l.1085 */
+function chefDeGuerreDe<K extends 'resiste' | 'niveauAuDR'>(c: Combatant, cat: Catalogue, forme: K) {
+  for (const t of effectiveTalents(c, cat)) {
+    const talent = entreeDe('talents', t.talentId, cat);
+    const def = talent?.chefDeGuerre;
+    if (talent && def?.kind === forme) return { def: def as Extract<ChefDeGuerre, { kind: K }>, talent, niveau: t.times };
+  }
+  return undefined;
+}
+
+/** Le Chef de guerre se tient tant qu'il vérifie la Condition de son Talent, sans portée. CRB 021 l.720 */
+const CHEF_DE_GUERRE: CapaciteDeChef = {
+  porte: (c, cat) => chefDeGuerreDe(c, cat, 'resiste') !== undefined,
+  tient: (chef, _commande, _scene, cat) => {
+    const porte = chefDeGuerreDe(chef, cat, 'resiste');
+    return !!porte && evalCondition(porte.def.valideSi, combatConditionCtx(chef, { catalogue: cat }), cat);
+  },
+};
+
+/** Le DR que prête à `allie` le plus haut Chef de guerre de son camp qu'il voit, en action, au Test de la seule
+ *  Caractéristique `niveauAuDR` de sa forme : son Niveau, tant que `allie` ne l'a pas pris ce Round
+ *  (`chefDeGuerreRound`) ; 0 sinon. LDB 10 l.1085 ; maison de Seigneur de guerre. PURE. */
+export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, allie: Combatant, test: SujetContextualise, cat: Catalogue): number {
+  if (!scene || test.skill || !test.characteristic || allie.chefDeGuerreRound === battle.round) return 0;
+  const niveaux = [...sourcesEnVue(battle, scene, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]
+    .flatMap((s) => {
+      const porte = chefDeGuerreDe(s, cat, 'niveauAuDR');
+      return porte && porte.def.niveauAuDR === test.characteristic ? [porte.niveau] : [];
+    });
+  return Math.max(0, ...niveaux);
+}
+
+/** Le chef de `commande` pour la `capacite` : le plus récent de `commandePar` qui la porte, s'il est en action et la
+ *  tient encore, sinon aucun (sans repli sur un plus ancien). Re-validé à CHAQUE lecture : le bonus lapse de lui-même.
+ *  AA 13 l.29-35 ; CRB 021 l.720 ; #6165. PURE. */
+export function effectiveCommander(
+  scene: Scene | null, commande: Combatant, combatants: readonly Combatant[], capacite: CapaciteDeChef, cat: Catalogue = catalogueDuProcessus(),
+): Combatant | undefined {
+  const chef = (commande.commandePar ?? []).flatMap((id) => combatants.find((c) => c.id === id) ?? []).filter((c) => capacite.porte(c, cat)).pop();
+  return chef && !isOutOfAction(chef, cat) && capacite.tient(chef, commande, scene, cat) ? chef : undefined;
+}
+
+const COMMANDEMENT: TestDesigne = { skill: { id: 'commandement' } };
+
+/** Ce que `spec` fond dans sa valeur quand son acteur résiste à la Psychologie `psych` : sa valeur relevée à la valeur
+ *  NUE de Commandement de son Chef de guerre apte, l'écart nommé au Talent, ses propres modificateurs gardés ; rien
+ *  si son Chef de guerre ne la résiste pas ou n'a pas mieux. CRB 021 l.720 ; A52, A55 de #6165. PURE. */
+export function valeurDuChefDeGuerre(
+  scene: Scene | null, combatants: readonly Combatant[], spec: { actor: Combatant; test: TestDesigne; difficulty: Difficulty; combat?: { kind: 'test'; weapon?: never } }, psych: string, cat: Catalogue,
+): { valeur: number; dansLaValeur: ModLine[] } | Record<string, never> {
+  const chef = effectiveCommander(scene, spec.actor, combatants, CHEF_DE_GUERRE, cat);
+  const porte = chef && chefDeGuerreDe(chef, cat, 'resiste');
+  if (!chef || !porte || porte.def.resiste.id !== psych) return {};
+  const ecart = skillBaseValue(chef, COMMANDEMENT, cat) - skillBaseValue(spec.actor, spec.test, cat);
+  if (ecart <= 0) return {};
+  const nue = rollLine(spec.combat ? { ...spec, combat: spec.combat } : { actor: spec.actor, test: spec.test, difficulty: spec.difficulty }, cat);
+  const valeur = nue.base + nue.mods.reduce((s, m) => s + m.value, 0);
+  return { valeur: valeur + ecart, dansLaValeur: [{ label: porte.talent.label, value: ecart, famille: 'jet', ref: { category: 'talents', id: porte.talent.id } }] };
 }
 
 /** Substitution « Commandant d'équipe » (AA) en `ModLine` pour `attackEnv` : le `base` du jet est le score
@@ -76,8 +156,8 @@ export function effectiveCommander(scene: Scene | null, chief: Combatant, combat
  *  les Difficultés » (`LDB 14 l.48/95`). PURE — couvre l'aperçu ET la résolution (même `env`). */
 export function teamCommandMod(scene: Scene | null, chief: Combatant, weapon: Weapon, combatants: Combatant[]): ModLine | null {
   // Seulement quand le chef tire l'ARME D'ÉQUIPE servie (« quand ils tirent avec l'arme », AA 13 l.35).
-  if (!chief.mannedPoste || chief.teamCommanderId == null || weapon.uid !== chief.mannedPoste.item.uid) return null;
-  const cmd = effectiveCommander(scene, chief, combatants);
+  if (!chief.mannedPoste || weapon.uid !== chief.mannedPoste.item.uid) return null;
+  const cmd = effectiveCommander(scene, chief, combatants, COMMANDANT_D_EQUIPE);
   if (!cmd) return null;
   const delta = combatValue(cmd, 'distance', weapon) - combatValue(chief, 'distance', weapon);
   if (delta === 0) return null; // aucune substitution à montrer

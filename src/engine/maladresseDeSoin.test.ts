@@ -3,12 +3,14 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest } from './combattantDeTest.testkit';
 import { aucunDe } from './dice.testkit';
-import { resolveBleedHeal, resolveWoundsHeal } from './healing';
+import { resolveSoinDEtat, resolveWoundsHeal } from './healing';
 
 const livre = {
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': ['munition-logee', 'hemorragique', 'inconscient'].map((id) => ({
     id, type: 'etats' as const, label: id, marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 1 },
+    ...(id === 'munition-logee' && { blessureRetenueParPion: true as const }),
+    ...(id === 'hemorragique' && { retireParSoins: { libelle: 'Arrêter l’Hémorragie', difficulty: 'intermediaire' as const, intBonus: true as const, bandage: true as const } }),
   })),
 } satisfies LivreDeTest;
 const cat = composer(livre, { coeur: '5e', regles: {} });
@@ -31,7 +33,7 @@ describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.17+19+23+27 
   it('Hémorragie seule, le Bandage retire un pion malgré le double raté et le droit au soin reste inchangé', () => {
     for (const utilise of [false, true]) {
       const c = blesseDeTest(6, { soinRencontreUtilise: utilise, conditions: [{ id: 'hemorragique', value: 3 }] });
-      resolveBleedHeal(c, -2, false, { test, bandages: true, roll: 100 }, cat, 3, 3);
+      resolveSoinDEtat(c, 'hemorragique', -2, false, { test, bandages: true, roll: 100 }, cat, 3, 3);
       expect([c.wounds.current, c.conditions[0].value, c.soinRencontreUtilise]).toEqual([3, 2, utilise]);
     }
   });

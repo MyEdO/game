@@ -5,7 +5,9 @@ import type { Combatant } from './types';
 import type { FaitDAvantage } from './faits';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { estDistrait } from './effetsActifs';
+import { isPsychAfflictionActive } from './psychology';
 import { bonus, effectiveChar } from './characteristics';
 import type { Coeur } from './modeleDeProgression';
 import { t, type MsgKey } from '../i18n';
@@ -52,13 +54,14 @@ const REGLES_DE_L_ELAN = {
   desengagementAdversesRate: ['5e'], // CRB 035 l.51
   desengagementReussi: ['4e'], // LDB 15 l.49
   sortDuMemeDomaine: ['4e'], // LDB 46 l.125
-  empoignadeGagnee: ['4e'], // LDB 14 l.208
+  testOpposeGagne: ['4e'], // LDB 14 l.208
   contenu: ['4e', '5e'], // CRB 116 l.15
   completeSansPlafond: ['4e'], // MDG 16 l.11
   opposeDeMeleePerdu: ['4e'], // LDB 14 l.219
   meleeRate: ['5e'], // CRB 037 l.17
   degats: ['4e', '5e'], // LDB 14 l.219 ; CRB 037 l.17
-  etat: ['4e', '5e'], // LDB 16 l.7 ; CRB 037 l.17 ; CRB 042 l.7
+  etat: ['4e'], // LDB 16 l.7
+  conditionGagnee: ['5e'], // CRB 037 l.17 ; CRB 042 l.7
   finDeRencontre: ['4e', '5e'], // LDB 14 l.219 ; CRB 037 l.17
   finDeRound: ['4e'], // LDB 14 l.219
   surnombre: ['4e'], // LDB 14 l.110
@@ -72,7 +75,8 @@ const REGLES_DE_L_ELAN = {
   desengagementParAcrobaties: ['5e'], // CRB 035 l.49
   fuiteDuLDB: ['4e'], // LDB 15 l.59-68
   fuiteDuCRB: ['5e'], // CRB 035 l.57
-  leadership: ['5e'], // CRB 037 l.29
+  commandementDuLDB: ['4e'], // LDB 09 l.124-128, l.273, l.287
+  commandementDuCRB: ['5e'], // CRB 037 l.23-37
   porteBouclierDegats: ['4e'], // AA 13 l.84
   porteBouclierApresOpposeGagne: ['5e'], // CRB 021 l.592
   porteBouclierPreteSesPa: ['5e'], // CRB 021 l.592
@@ -147,10 +151,18 @@ export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogu
   return c && regleActive('combat-plafond-avantage-bi', cat) ? bonus(effectiveChar(c, 'initiative', cat)) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
 }
 
-/** L'élan `avant` après un gain de `n` par la règle `regle`, sous `plafond` ; `avant` si la règle ne joue pas. LDB 14 l.198 */
-export function elanApresGain<T extends Elan | number>(avant: T, n: number, plafond: number, regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): T {
+/** `porteur` peut-il gagner de l'élan : ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
+ *  fiche (`undefined`) le peut. LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 */
+export function peutGagnerLElan(porteur: Combatant | undefined, cat: Catalogue): boolean {
+  return !porteur || (!estDistrait(porteur)
+    && !(porteur.psychState ?? []).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan));
+}
+
+/** L'élan `avant` de `porteur` après un gain de `n` par la règle `regle`, sous `plafond` ; `avant` si la règle ne joue
+ *  pas ou si `porteur` ne peut le gagner (`peutGagnerLElan`). LDB 14 l.198 */
+export function elanApresGain<T extends Elan | number>(avant: T, n: number, plafond: number, regle: RegleDElan, porteur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): T {
   const de = valeur(avant);
-  return memeForme(n > 0 && regleDElanJoue(regle, cat) ? Math.min(plafond, de + n) : de);
+  return memeForme(n > 0 && regleDElanJoue(regle, cat) && peutGagnerLElan(porteur, cat) ? Math.min(plafond, de + n) : de);
 }
 
 /** L'élan `avant` après une perte de `n`, ou de tout, par la règle `regle`, plancher 0 ; `avant` si la règle ne joue
@@ -162,7 +174,7 @@ export function elanApresPerte<T extends Elan | number>(avant: T, n: number | 't
 
 /** `c` gagne `n` d'élan par la règle `regle`, sous son plafond (`plafondDElan`). LDB 14 l.198 */
 export function gagnerLElan(c: Combatant, n: number, regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): void {
-  inscrire(c, elanApresGain(elanDe(c), n, plafondDElan(c, cat), regle, cat));
+  inscrire(c, elanApresGain(elanDe(c), n, plafondDElan(c, cat), regle, c, cat));
 }
 
 /** `c` perd `n` d'élan, ou tout, par la règle `regle` ; le fait de la perte RÉELLE, `null` sans perte. LDB 14 l.219 */
@@ -173,9 +185,10 @@ export function perdreLElan(c: Combatant, n: number | 'tout', regle: RegleDElan,
   return total === avant ? null : faitDElan(c, total - avant, total, cat);
 }
 
-/** `c` porte au moins `n` d'élan : sans plafond si `completeSansPlafond` joue, sous son plafond (`plafondDElan`) sinon.
- *  MDG 16 l.11 ; CRB 116 l.15 ; CRB 037 l.11 */
+/** `c` porte au moins `n` d'élan, s'il peut en gagner (`peutGagnerLElan`) : sans plafond si `completeSansPlafond` joue,
+ *  sous son plafond (`plafondDElan`) sinon. MDG 16 l.11 ; CRB 116 l.15 ; CRB 037 l.11 */
 export function completerLElan(c: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): void {
+  if (!peutGagnerLElan(c, cat)) return;
   const voulu = regleDElanJoue('completeSansPlafond', cat) ? n : Math.min(n, plafondDElan(c, cat));
   if (elanDe(c) < voulu) inscrire(c, voulu);
 }

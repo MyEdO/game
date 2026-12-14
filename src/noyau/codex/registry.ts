@@ -1068,7 +1068,9 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
     case 'wounds': {
       // LDB 46 l.63, l.69 ; LDB 40 l.68.
       const ignore = [o.ignoreTB ? tr('codex.fiche.leBonusDEndurance') : null, o.ignoreAP ? tr('codex.fiche.lesPa') : null].filter(Boolean);
-      return { t: 'kv', k: tr('codex.fiche.blessures'), v: `${miscastAmountLabel(o.amount)}${ignore.length ? tr('codex.fiche.ignorant', { v: ignore.join(tr('codex.fiche.et')) }) : ''}` };
+      // CRB 042 l.41, l.53
+      const drapeaux = `${o.jusquAZero ? tr('codex.fiche.jusquAZero') : ''}${o.critiqueAZero ? tr('codex.fiche.critiqueAZero') : ''}`;
+      return { t: 'kv', k: tr('codex.fiche.blessures'), v: `${miscastAmountLabel(o.amount)}${ignore.length ? tr('codex.fiche.ignorant', { v: ignore.join(tr('codex.fiche.et')) }) : ''}${drapeaux}` };
     }
     case 'corruption':
       return { t: 'kv', k: tr('codex.fiche.corruption'), v: tr('codex.fiche.pointS', { v: humanizeFormula(o.amount as Formula, cat) }) };
@@ -1400,16 +1402,15 @@ const CODEX_SPECS = {
     },
   },
   encumbranceTiers: {
-    label: 'codex.fiche.surchargePaliersDEncombrement', group: 'tables', sourceRef: 'LDB 61',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('encumbranceTiers', cat).map((t) => ({
-      id: t.id, label: t.label,
+    label: 'codex.fiche.surchargePaliersDEncombrement', group: 'tables', sourceRef: 'LDB 61, CRB 085',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('encumbranceTiers', cat).map((t) => depuisEnveloppe(t, {
       meta: facts(
-        fact(tr('codex.fiche.penaliteDeMouvement'), t.immobile ? tr('codex.fiche.immobilise') : (t.movePenalty ? tr('codex.fiche.plancher2', { movePenalty: t.movePenalty, moveFloor: t.moveFloor }) : tr('codex.fiche.aucune'))),
-        fact(tr('codex.fiche.penaliteDAgilite'), t.agilityPenalty ? String(t.agilityPenalty) : null),
+        fact(tr('codex.fiche.penaliteDeMouvement'), t.immobile ? tr('codex.fiche.immobilise') : (t.movePenalty ? tr('codex.fiche.plancher2', { malus: t.movePenalty, plancher: t.moveFloor }) : tr('codex.fiche.aucune'))),
+        fact(tr('codex.fiche.penaliteDAgilite'), !t.agilityPenalty ? null
+          : t.agilityFloor == null ? String(t.agilityPenalty) : tr('codex.fiche.plancher2', { malus: -t.agilityPenalty, plancher: t.agilityFloor })),
         fact(tr('codex.fiche.fatigueDeVoyageEtatsExtenue'), t.travelFatigue || null),
       ),
-      source: src(t.source, cat),
-    })),
+    }, cat)),
   },
   riverNavigation: {
     label: 'codex.fiche.navigationFluvialeVentChavirageEchouage', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MSRC 7',

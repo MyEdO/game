@@ -22,7 +22,7 @@ const documents = {
   'etats.json': [
     { ...etat, id: 'hemorragique', label: 'Saignement de test', perStack: true, effects: [{
       trigger: 'onRoundEnd', on: 'soi', flow: {
-        kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { stacks: 'self' }, ignoreTB: true, ignoreAP: true }] },
+        kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { stacks: 'self' }, ignoreTB: true, ignoreAP: true, jusquAZero: true }] },
       },
     }] },
     { ...etat, id: 'autre-perte', label: 'Autre perte de test', effects: [{

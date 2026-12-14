@@ -34,7 +34,7 @@ const mk = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSu
 } as Combatant) as Combatant;
 const GUERISON = [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] as Combatant['skills'];
 const blesse = (id: string) => mk(id, { wounds: blessuresDeBase(14, 4), conditions: [{ id: 'hemorragique', value: 2 }] });
-const BARBIER: MedicNpc = { id: 'medecin-de-scene', label: fixtureText('Barbier'), skill: { id: 'guerison', value: 45 }, intBonus: 3, acts: [{ act: 'blessures', montant: { gold: 0, silver: 2, brass: 0 } }, { act: 'hemorragie', montant: { gold: 0, silver: 3, brass: 0 } }] };
+const BARBIER: MedicNpc = { id: 'medecin-de-scene', label: fixtureText('Barbier'), skill: { id: 'guerison', value: 45 }, intBonus: 3, acts: [{ act: 'blessures', montant: { gold: 0, silver: 2, brass: 0 } }, { act: 'hemorragique', montant: { gold: 0, silver: 3, brass: 0 } }] };
 
 /** Le groupe `party` hors combat, en coop : chaque héros au siège que `sieges` lui donne. */
 function poser(party: Combatant[], sieges: Record<string, number>): void {
@@ -71,7 +71,7 @@ describe('R3-D — après une validation ou une annulation, l’acte suivant res
     g().jetLancer('soins');
     g().jetValider('soins');
     expect(g().medic).not.toBeNull();
-    expect(g().pendingHeal).toMatchObject({ targetId: 'p', mode: 'hemorragie', roll: null });
+    expect(g().pendingHeal).toMatchObject({ targetId: 'p', mode: 'hemorragique', roll: null });
     expect(offerts()).toEqual(expect.arrayContaining(['jetLancer@soins', 'jetRegler@soins#mode']));
   });
 
@@ -95,7 +95,7 @@ describe('R3-D — après une validation ou une annulation, l’acte suivant res
 describe('R3-A — soin lancé par un soigneur PNJ : la fenêtre au patient, son seul siège valide', () => {
   it('le patient lance, puis seul son siège valide ; le PNJ n’a aucune ressource que quiconque dépense', () => {
     poser([mk('doc'), blesse('p'), blesse('q')], { doc: 0, p: 1, q: 2 });
-    ouvrirLeMedecin(g, banc.setState, 'p', { ...BARBIER, acts: [{ act: 'blessures' }, { act: 'hemorragie' }] });
+    ouvrirLeMedecin(g, banc.setState, 'p', { ...BARBIER, acts: [{ act: 'blessures' }, { act: 'hemorragique' }] });
     expect(appliquerLIntentionDUnSiege(g, 1, 'jetLancer', ['soins'])).toBe('appliquee');
     expect(g().pendingHeal?.roll).not.toBeNull();
     expect(modalOwnerOf(g())).toBe('p');
@@ -125,8 +125,8 @@ describe('R4-E — aucun argent créé par l’infirmerie d’un PNJ payant', ()
     const avant = argent();
     ouvrirLeMedecin(g, banc.setState, 'p', BARBIER);
     expect(argent()).toBe(avant);
-    expect(appliquerLIntentionDUnSiege(g, 1, 'jetRegler', ['soins', 'mode', 'hemorragie'])).toBe('appliquee');
-    expect(g().pendingHeal?.mode).toBe('hemorragie');
+    expect(appliquerLIntentionDUnSiege(g, 1, 'jetRegler', ['soins', 'mode', 'hemorragique'])).toBe('appliquee');
+    expect(g().pendingHeal?.mode).toBe('hemorragique');
     expect(offerts()).not.toContain('jetAnnuler@soins');
     for (let i = 0; i < 3; i++) appliquerLIntentionDUnSiege(g, 1, 'jetAnnuler', ['soins']);
     expect(argent()).toBe(avant);

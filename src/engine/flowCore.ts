@@ -71,6 +71,7 @@ import { croissanceDuLieu, etablissementsBatis, niveauEnVue, ravitaillementDuLie
 import { faveursDuesDe } from './favor';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export { poserEnjeu } from './enjeuDuTest';
@@ -184,6 +185,8 @@ export interface ActorView {
   visiblePassive?: boolean;
   /** L'acteur est-il un NAVIRE (`estNavire`) ? Lu par la Condition `navire`. */
   navire?: boolean;
+  /** L'acteur ignore-t-il la Psychologie (`isPsychImmune`) ? Lu par la Condition `immunitePsychologique`. CRB 115 l.136 */
+  immunitePsychologique?: boolean;
   /** L'acteur est-il hors de son terrain d'élection (`Combatant.offTerrain`) ? Lu par la Condition `horsDeSonTerrain`. */
   horsDeSonTerrain?: boolean;
 }
@@ -260,6 +263,8 @@ export interface ConditionCtx {
   matiereAdverse?: MatiereDArmure;
   /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`, `onAttacked`) — lue par la Condition `armeAdverse`. */
   contactDuCorps?: boolean;
+  /** Groupe de l'arme du coup (`groupeDeLArme` ; `onHitTaken`, `onAttacked`, `onCrit`) — lu par la Condition `armeDuGroupe`. */
+  groupeAdverse?: string;
   /** CAUSE de l'effarouchement courant ('noise'/'magic') — lue par la Condition `startleCause` (exemption Dressé). */
   startleCause?: 'noise' | 'magic';
   /** Un adversaire vivant est-il dans la Ligne de Vue du porteur — lu par la Condition `foeInLoS`
@@ -465,6 +470,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'location': return ctx.location != null && ctx.location === cond.is;
     case 'attackKind': return ctx.attackKind != null && ctx.attackKind === cond.is;
     case 'armeAdverse': return cond.is === 'corps' ? ctx.contactDuCorps === true : ctx.matiereAdverse === cond.is;
+    case 'armeDuGroupe': return ctx.groupeAdverse != null && porteLeMarqueur('weaponGroup', cond.marqueur, ctx.groupeAdverse, cat);
     case 'startleCause': return ctx.startleCause != null && ctx.startleCause === cond.is;
     case 'woundsDealt': return applyCompareOp(ctx.woundsDealt ?? 0, cond.op, cond.value);
     case 'engagedAdvantageGap': return applyCompareOp(ctx.engagedAdvantageGap ?? 0, cond.op, cond.value);
@@ -511,6 +517,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
     case 'visiblePassive': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.visiblePassive === true;
     case 'navire': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.navire === true;
+    case 'immunitePsychologique': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.immunitePsychologique === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
         refCouvre({ id: cond.id, spec: cond.spec }, s) && (s.advances ?? 0) >= (cond.advances ?? 0)));

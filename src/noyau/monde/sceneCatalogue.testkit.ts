@@ -97,7 +97,7 @@ export const LIVRE_DU_PERSONNAGE = {
   }],
   'encumbranceTiers.json': [{
     id: 'sans-encombrement', type: 'encumbranceTiers', label: 'Sans encombrement', tier: 0, movePenalty: 0, moveFloor: 0,
-    agilityPenalty: 0, travelFatigue: 0, immobile: false, source: { book: 'livre-de-base', page: 1 },
+    agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source: { book: 'livre-de-base', page: 1 },
   }],
 } satisfies LivreDeTest;
 

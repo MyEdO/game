@@ -330,13 +330,13 @@ export function castingBaseValue(c: Combatant, test: TestDIncantation, cat: Cata
  * actifs (castPenalties) et, EN COMBAT, par l'Avantage (LDB 46 l.125).
  */
 export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'caracDuLanceur' | 'sort'>, cat: Catalogue = catalogueDuProcessus()): number {
-  return castingBaseValue(c, test, cat) + testStatePenalty(c, test.skill.id, {}, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat) + (advantageModLine(c, cat)?.value ?? 0);
+  return castingBaseValue(c, test, cat) + testStatePenalty(c, test.skill.id, { characteristic: castingCharKey(c, test, cat) }, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat) + (advantageModLine(c, cat)?.value ?? 0);
 }
 
 /** Valeur TESTÉE d'une Focalisation : le Niveau de Compétence, les États (LDB 16 l.13) et les contrecoups, sans
  *  l'Avantage (LDB 46 l.125). */
 export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spec?: string }, cat: Catalogue = catalogueDuProcessus()): number {
-  return castingBaseValue(c, { skill }, cat) + testStatePenalty(c, skill.id, {}, cat) + castPenaltyMod(c, skill.id, undefined, cat);
+  return castingBaseValue(c, { skill }, cat) + testStatePenalty(c, skill.id, { characteristic: castingCharKey(c, { skill }, cat) }, cat) + castPenaltyMod(c, skill.id, undefined, cat);
 }
 
 /** La ligne des contrecoups (`castPenaltyMod`) au Test de `skill` qui lance `sort`, `null` sans contrecoup. */

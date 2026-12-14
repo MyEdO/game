@@ -87,6 +87,10 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 const NOMMES = [
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
   'compagnie',
+  // `testMod.unite` et `incomingAttackMod.unite`, `incomingAttackMod.rangee` (#6165) : l'unité d'une pénalité d'État ou d'un apport à l'attaquant, la rangée de table qu'il partage. CRB 036 l.159 ; CRB 042 l.13 ; CRB 115 l.62
+  'dr|desavantage|avantage',
+  'dr|avantage',
+  'couvert',
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
   'N|NE|E|SE|S|SO|O|NO',
@@ -174,7 +178,7 @@ const NOMMES = [
   'base|avancee',
   // `givePossessionSchema.nature` (`effets.ts`) : la nature de la possession donnée, MDG 14 l.143 ; Lustria 88 l.33.
   'bete|serviteur|vehicule|navire',
-  'blessures|hemorragie|munition|traumatisme|chirurgie|reeducation|infection',
+  'blessures|traumatisme|chirurgie|reeducation|infection',
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
   // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.385, l.393
@@ -291,6 +295,8 @@ const NOMMES = [
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 12 l.60-62).
   'amateurDArt|amateurDeTheatre',
   'source-d-eau|blessures-et-etats',
+  // `incomingAttackMod.vs` : l'attaquant admis, la source de l'affliction (CRB 041 l.25).
+  'source',
   'weeks|days|hours|minutes',
   // `issueDuTestSchema` : l'issue du Test de Commerce d'opportunité (MDG 15 l.274-286).
   'reussite|echec',
@@ -349,7 +355,7 @@ const NOMMES = [
   'sl|st|legs|arms|head',
   // Payloads d'`OP_DEFS` : `armourBypassCategorieSchema`, `loseTurnWhatSchema`, `zoneShapeSchema`
   // (`grammaire/mecanique.ts`) ;
-  // `porteeDAssautSchema` (`grammaire/mecanique.ts`), source du type moteur `PorteeDAssaut`.
+  // `porteeDAssautSchema` (`grammaire/valeurs.ts`), source du type moteur `PorteeDAssaut`.
   'melee|distance|all',
   'action|movement',
   'all|metal|nonMagic|nonMetal',
@@ -369,6 +375,8 @@ const NOMMES = [
   'porteuse|voisine|les-deux',
   // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364
   'potions|lieuxDeLaCarte',
+  // `marqueurDeGroupeSchema` : le marqueur de groupe d'arme que lit la Condition `armeDuGroupe`. CRB 086 l.232-234
+  'poudre|lancee',
   // `posteSideSchema` (#3606 M1f) : le bord d'un poste, à la fiche de navire comme au poste monté d’une scène (`authoredShipPosteSchema.side`).
   'proue|tribord|poupe|babord',
   // `typeDeFoyerSchema` (#2820) : l'espace d'ids d'un foyer de règle (`foyerDeRegleSchema`).

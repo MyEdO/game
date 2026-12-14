@@ -376,6 +376,9 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Ce que teste le dé du slot (#4848), le sujet qui calcule sa cible : le jet que la fabrique construit sur un dé
      *  choisi ou fixé le nomme. `undefined` : un dé qui n'est pas un Test (pourcentage, dé de table, dé d'étal). */
     teste: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P) => CeQueTeste | undefined;
+    /** Le dé est au choix de l'acteur par la règle, sans l'option « Dés fixés » ni dépense : cible sans défense
+     *  (`deAuChoixContre`). CRB 036 l.183 */
+    auChoix?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => boolean;
   };
   /**
    * Traits déclaratifs du flux. `forcer` : ce flux offre la Résilience (LDB 17 l.68, GLOBALE),
@@ -605,11 +608,12 @@ function opResist<P extends PendingBase>(
 }
 
 /**
- * Dé CHOISI d'un jet. DEUX provenances, un seul mécanisme :
+ * Dé CHOISI d'un jet. TROIS provenances, un seul mécanisme :
  *  - Résilience (LDB 17 l.68 : « au lieu de lancer les dés pour un Test, vous choisissez le résultat ») —
  *    slot `forcee`, le point est déjà dépensé par `forcerLaReussite`, le dé doit rester une réussite ;
  *  - option de confort « Dés fixés » (`fixed`) — aucune ressource, tout le d100 est permis, l'issue est
- *    celle du dé saisi, évaluée NORMALEMENT (réussite/échec, DR, doubles réels).
+ *    celle du dé saisi, évaluée NORMALEMENT (réussite/échec, DR, doubles réels) ;
+ *  - cible sans défense (`die.auChoix`, CRB 036 l.183) — le dé posé s'évalue comme un dé fixé, sans l'option.
  *
  * AUCUNE gate de possession ici : l'option « Dés fixés » est CLIENT-SIDE (elle n'arme que l'affordance
  * de CELUI qui clique, `netOwnership.canFixDie`), et l'autorisation d'un geste reçu par le réseau est
@@ -886,7 +890,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         pactiser: fige(impose ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits))),
         forcerLaReussite: fige(fermetureDuForcage(s, get, p, slot, actor)),
         // Le dé FIXÉ se juge au siège qui le pose (`canFixDie`) ; l'op ne le rejuge pas (`VerbesDeJet.jetImposerLeResultat`).
-        imposerLeResultat: fige(fermetureDuDeChoisi(slot, actor, p, s) ?? (!slot.forcee && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null)),
+        imposerLeResultat: fige(fermetureDuDeChoisi(slot, actor, p, s) ?? (!slot.forcee && !spec.die?.auChoix?.(s, p) && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null)),
         resister: !spec.caps?.resister ? 'nonOffert' : temoin ? 'rangeeTemoin' : parActeur((a) => fermetureDeLaResistance(a, menace, rolled, spec.outcome(slot, s), cat)),
         annuler: fige(fermetureDeLAnnulation(s, p)),
         inverser: fige(typeof voie === 'string' ? voie : null),

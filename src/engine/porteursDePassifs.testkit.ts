@@ -3,7 +3,7 @@
  * fabriquée d'un porteur (Trait, État, État psychologique, symptôme, talent) se pose par le seam `setDataset` ;
  * `resetData` la retire.
  */
-import { CLE_PAR_CHAMP, ID_DE_PORTEUR, PORTEURS_DU_CATALOGUE, type CleDuPorteur, type Porteur } from './porteursDuCatalogue.testkit';
+import { CHAMPS_DE_L_ENTREE, CLE_PAR_CHAMP, ID_DE_PORTEUR, PORTEURS_DU_CATALOGUE, type CleDuPorteur, type Porteur } from './porteursDuCatalogue.testkit';
 import { datasetArray, setDataset } from '../data/overrides';
 
 export { ID_DE_PORTEUR, type Porteur } from './porteursDuCatalogue.testkit';
@@ -15,6 +15,6 @@ const ajouterAuCatalogue = (cle: CleDuPorteur, entree: Record<string, unknown>) 
 /** Chaque porteur du collecteur, son entrée de catalogue posée sur la base du processus. */
 export const PORTEURS: readonly Porteur[] = PORTEURS_DU_CATALOGUE.map(([nom, champ, poser]): Porteur => [nom, champ, (c, passive) => {
   const cle = CLE_PAR_CHAMP[champ];
-  if (cle) ajouterAuCatalogue(cle, { passive });
+  if (cle) ajouterAuCatalogue(cle, { ...CHAMPS_DE_L_ENTREE[cle], passive });
   poser(c, passive);
 }]);

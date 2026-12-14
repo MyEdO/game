@@ -54,6 +54,10 @@ const requisesParDiscriminant = {
  *  voyage n'en exige pas : `stake-rule-ratchet.test.ts` énumère son stock sans foyer. */
 const PORTE_PAR_CASCADE = { nuit: true, voyage: false, flux: true, combat: true } as const satisfies Record<StakeCascade, boolean>;
 
+/** Champs qu'une variante de `stakes.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
+ *  (`texteDeLEnjeu`). #1816 */
+export const VARIANT_RESOLVED_FIELDS = ['label', 'template', 'source', 'rule'] as const;
+
 const doc = document(
   'stakes',
   famille,
@@ -94,6 +98,7 @@ const doc = document(
   },
   {
     exiges: ['source'],
+    variantes: VARIANT_RESOLVED_FIELDS,
     espace: { discriminant: 'cascade', chargeParDiscriminant, requisesParDiscriminant },
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
@@ -124,5 +129,6 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+export const cles = doc.cles;
 
 export const exposition = doc.exposition;

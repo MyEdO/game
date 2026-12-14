@@ -1,7 +1,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { hasCondition, stacks } from '../engine/conditions';
-import { applyStopBleed } from '../engine/healing';
+import { resolveSoinDEtat } from '../engine/healing';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resolveCritique } from '../engine/critical';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
@@ -252,7 +253,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
 
   it('des Premiers Secours retirent Hémorragique, évitant la mort (LDB 09 l.261 ; LDB 16 l.107-109)', () => {
     const c = mk({ current: 3, conditions: [{ id: 'hemorragique', value: 3 }] });
-    applyStopBleed(c, 2, { test: 'guerison', bandages: false });
+    resolveSoinDEtat(c, 'hemorragique', 2, true, { test: 'guerison', bandages: false }, catalogueDuProcessus(), 0);
     const banc = decor([c], { graine: 7 });
     avancer(banc);
     expect(porteur(banc, c).dead).toBeFalsy();

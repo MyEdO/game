@@ -267,11 +267,11 @@ describe('Les lectures de Psychologie suivent le catalogue de leur partie', () =
     expect(lireC).not.toHaveBeenCalled();
   });
 
-  it('le pas de Peur retient le cœur de la partie du Test étendu', () => {
+  it('le pas de Peur retient le cœur de la partie du Test étendu ; au 5e, la tentative sous 0 DR repart de 0 (lecture A31 de #6165)', () => {
     const coeur5e = composer(bibliothequeDe(b), { coeur: '5e', regles: {} });
-    expect([b, coeur5e, b].map((cat) => pasDePeur(0, { success: false, sl: -2 }, 1, false, cat))).toEqual([
+    expect([b, coeur5e, b].map((cat) => pasDePeur(1, { success: false, sl: -2 }, 3, false, cat))).toEqual([
       { calmeDR: 0, surmontee: false },
-      { calmeDR: -2, surmontee: false },
+      { calmeDR: 0, surmontee: false },
       { calmeDR: 0, surmontee: false },
     ]);
     expect(lireC).not.toHaveBeenCalled();

@@ -16,7 +16,7 @@ import { schema as schemaSorts } from './spells';
 import { mesureDuParse } from '../grammaire/ref';
 import domainsVivants from '../../domains.json';
 import speciesJson from '../../species.json';
-import skillsJson from '../../skills.json';
+import skillsVivants from '../../skills.json';
 import actionsJson from '../../actions.json';
 import spellsVivants from '../../spells.json';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
@@ -25,9 +25,11 @@ import { versDisque } from '../grammaire/prose';
 
 type Entree = Record<string, unknown>;
 
-/** `domains.json` sous sa forme disque : la prose adressée (`descRef`) se matérialise dans la racine vivante au chargement. */
+/** `domains.json`, `spells.json` et `skills.json` sous leur forme disque : la prose adressée (`descRef`) se matérialise dans
+ *  la racine vivante au chargement. */
 const domainsJson = versDisque(domainsVivants);
 const spellsJson = versDisque(spellsVivants);
+const skillsJson = versDisque(skillsVivants);
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
   const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());

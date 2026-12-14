@@ -4,12 +4,26 @@ import { idsDeTest } from '../idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../items';
 import {
-  talentDamageBonus, isSlayer, talentDamageReduction, talentCritExtraWounds, talentRangedAPIgnore,
-  sniperRangeAdjust, talentInitiativeBonus,
-  canPreemptRanged, hasSurpriseSave, reloadDRBonus, runMovementBonus, fleeMovementBonus,
-  shieldAdvantageLevel, contreSurDefenseGagnee, sourceDuVolDeTousLesAvantages, outnumberCountBonus,
-  hasBraveheart, bleedIgnoreLevel, talentFearIndice,
-  talentReverseFailed, offHandPenalty,
+  talentDamageBonus,
+  isSlayer,
+  talentDamageReduction,
+  talentCritExtraWounds,
+  talentRangedAPIgnore,
+  sniperRangeAdjust,
+  talentInitiativeBonus,
+  canPreemptRanged,
+  reloadDRBonus,
+  runMovementBonus,
+  fleeMovementBonus,
+  shieldAdvantageLevel,
+  contreSurDefenseGagnee,
+  outnumberCountBonus,
+  hasBraveheart,
+  bleedIgnoreLevel,
+  talentFearIndice,
+  talentReverseFailed,
+  offHandPenalty,
+  sourceDuVolDeTousLesAvantages,
 } from './dispatch';
 import { talentTestSLBonus, talentSpellDRMod } from '../magic';
 import { attackModifiers, woundsFromHit } from '../combat';
@@ -95,10 +109,9 @@ describe('initiative / économie d’action (LDB 10)', () => {
     expect(reloadDRBonus(c, w({ type: 'distance', subType: 'arbalete' }))).toBe(1);
     expect(reloadDRBonus(c, w({ type: 'distance', subType: 'poudre-noire' }))).toBe(3);
   });
-  it('Sprinter / Fuite ! / Vigilance / Maîtrise du combat', () => {
+  it('Sprinter / Fuite ! / Maîtrise du combat', () => {
     expect(runMovementBonus(mk([{ name: 'Sprinter', times: 1 }]))).toBe(1);
     expect(fleeMovementBonus(mk([{ name: 'Fuite !', times: 1 }]))).toBe(1);
-    expect(hasSurpriseSave(mk([{ name: 'Vigilance', times: 1 }]))).toBe(true);
     expect(outnumberCountBonus(mk([{ name: 'Maîtrise du combat', times: 2 }]), 'defense')).toBe(2);
     expect(outnumberCountBonus(mk([{ name: 'Maîtrise du combat', times: 2 }]), 'attaque'), 'au 4e, seulement dépassé (LDB 10 l.765)').toBe(0);
   });

@@ -6,17 +6,24 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
  * `icon` et `maison` sont des clés d'ENVELOPPE, posées par la fabrique.
  */
 import { z } from 'zod';
-import { charKeySchema, difficultySchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
+import { difficultySchema, formulaSchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { conditionSchema, executeesDe, jetSchema, passifsDe, sujetsNonGarantis, triggeredEffectSchema } from '../grammaire/mecanique';
+import {
+  conditionSchema,
+  executeesDe,
+  jetSchema,
+  passifsDe,
+  perSLSchema,
+  retireParSoinsSchema,
+  sujetsNonGarantis,
+  triggeredEffectSchema,
+} from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';
 
 export const file = 'etats.json';
 export const famille = 'entite';
-/** LDB 17 l.61 ; LDB 18 l.15 ; CRB 025 l.7-11 ; CRB 042 l.111 ; CRB 116 l.35 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'passive', 'aLaSortie', 'lockedUntil', 'lockedReason', 'resolveHeals'] as const;
 
 const recoverSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
@@ -26,12 +33,15 @@ const recoverSchema = nommerChamps(z.strictObject({
   enjeu: z.string(),
   /** Forme déclarée de `enjeu` (garde `stake-form.test.ts`). */
   form: stakeFormSchema,
+  /** Pions retirés en plus du premier. Absent : un par DR. CRB 042 l.43 */
+  perSL: perSLSchema.optional(),
 }), {
   ...metaDesChamps(jetSchema, { exigees: true }),
   opposedBy: { label: 'opposition' },
   opposedDifficulty: { label: 'difficulté de l’opposant', hint: 'Absente : Intermédiaire (LDB 12 l.166)' },
   enjeu: { label: 'enjeu' },
   form: { label: 'forme' },
+  perSL: { label: 'pions en plus, par DR', hint: 'Absent : un pion de plus par DR' },
 });
 
 /** `EtatData.lockedUntil` : même contexte d'évaluation que le verrou d'instance (`conditionLockCtx`),
@@ -51,8 +61,8 @@ const doc = document(
   famille,
   {
     passive: passifsDe().optional(),
-    /** CRB 042 l.47 */
-    desavantageAuTestBrut: charKeySchema.optional(),
+    /** CRB 042 l.15-29 */
+    condition: z.literal(true).optional(),
     effects: z.array(triggeredEffectSchema).optional(),
     gating: gatingDeStatutSchema.optional(),
     severity: z.number().optional(),
@@ -69,8 +79,15 @@ const doc = document(
     lockedReason: z.string().optional(),
     /** LDB 17 l.61. */
     resolveHeals: z.number().int().min(1).optional(),
+    /** LDB 16 l.74 ; CRB 042 l.103 */
+    bloqueLeSoinAZero: z.literal(true).optional(),
+    /** LDB 62 l.250 ; CRB 086 l.234 */
+    blessureRetenueParPion: z.literal(true).optional(),
+    retireParSoins: retireParSoinsSchema.optional(),
     /** LDB 16 l.56/70/84/92/107/117 ; LDB 62 l.250. */
     persistsAfterCombat: z.boolean().optional(),
+    /** CRB 042 l.135 */
+    heuresParDefaut: formulaSchema.optional(),
     /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
     aLaSortie: executeesDe().optional(),
     /** EDOC 12 l.170-197 ; #3045 */
@@ -80,7 +97,7 @@ const doc = document(
     ...champsDeMarque,
   },
   {
-    desavantageAuTestBrut: { label: 'Désavantage au Test de cette seule Caractéristique' },
+    condition: { label: 'Condition du livre', hint: 'Sa pose gagnée fait perdre le Momentum au cœur 5e' },
     passive: { label: 'Effets passifs', hint: 'Effets mécaniques appliqués en continu tant que l’État est actif' },
     effects: { label: 'Effets déclenchés' },
     gating: { label: 'Restrictions Action/Mouvement/défense', hint: 'Limite Action/Mouvement/défense pendant l’État' },
@@ -103,7 +120,11 @@ const doc = document(
       label: 'Blessures rendues par la Détermination',
       hint: 'Blessures regagnées quand un point de Détermination retire cet État (À Terre : 1)',
     },
+    bloqueLeSoinAZero: { label: 'Soin bloqué à 0 Blessure', hint: 'Le porteur à 0 Blessure ne regagne aucune Blessure tant qu’il porte l’État' },
+    blessureRetenueParPion: { label: 'Une Blessure retenue par pion', hint: 'Chaque pion porté retient une Blessure que nul soin ne rend' },
+    retireParSoins: { label: 'Retiré par un Test de soin', hint: 'L’acte de soin qui retire l’État, de soi ou d’autrui' },
     persistsAfterCombat: { label: 'Persiste hors combat' },
+    heuresParDefaut: { label: 'Durée par défaut (heures)', hint: 'Un pion posé sans durée, sans verrou et hors d’un Critique tombe après ce nombre d’heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     aLaSortie: { label: 'À la sortie', hint: 'États gagnés quand le dernier pion de cet État quitte son porteur, quelle que soit la voie' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },
     typeDeDegats: { label: 'Type de Dégâts', hint: 'Les effets déclenchés de l’État sont des Dégâts de ce Type : une Immunité à ce Type les annule' },
@@ -113,11 +134,25 @@ const doc = document(
     codex: { keys: ['etats'] },
     edit: { dataset: 'etats' },
   },
-  { exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS },
+  {
+    exiges: ['desc', 'source'],
+    variantes: 'completes',
+    affinerEntree: (entree) => entree.superRefine((v, ctx) => {
+      const e = v as { variants?: readonly { when?: { coeur?: string }; passive?: readonly { op: string; unite?: string }[] | null }[] };
+      (e.variants ?? []).forEach((variante, i) => {
+        if (variante.when?.coeur !== '5e') return;
+        (variante.passive ?? []).forEach((op, j) => {
+          if (op.op === 'testMod' && !op.unite) ctx.addIssue({ code: 'custom', path: ['variants', i, 'passive', j, 'unite'], message: 'Un modificateur de Test d’une variante du cœur 5e se compte en DR ou en Désavantage (CRB 042 l.13) : « unite » manque.' });
+        });
+      });
+    }),
+  },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+/** #1816 ; #6165 */
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
 export const cles = doc.cles;

@@ -130,7 +130,7 @@ export type HoverTargeting =
    *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
    *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
    *  d'une attaque qui coûte l'Action, l'Action dépensée. */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'interdite' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
   /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`modesDOuverture`). */
   | { kind: 'invalid'; reason: 'sans-soin-de-combat' }
   | {
@@ -761,9 +761,8 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       pa = { attackerId: active.id, targetId: target.id, location: null, result: null, ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
     }
   }
-  // Cible Inconsciente (LDB 16 l.113) : l'attaquant gagne « Je ne faillirai pas ! » SANS dépenser de
-  // Résilience → réutilise le MÊME picker de Localisation (`pa.forcee`/CritLocationPicker, LDB 17 l.68)
-  // que le Critique forcé par Résilience. Réservé au joueur humain qui PILOTE (`pilotedByHuman`).
+  // Cible sans défense : le picker de Localisation du Critique forcé (`pa.forcee`, LDB 17 l.68), au seul
+  // joueur humain qui pilote (`pilotedByHuman`). LDB 16 l.113 ; CRB 036 l.183
   if (isHelplessTarget(target, cat) && pilotedByHuman(get(), active)) pa = { ...pa, forcee: true };
   if (coutPaye) pa = { ...pa, coutPaye };
   if (active.chargedThisTurn) pa = { ...pa, fromCharge: true }; // LDB 15 l.35

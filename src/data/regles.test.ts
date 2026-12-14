@@ -98,4 +98,11 @@ describe('regles.json — un seul libellé par Test nommé', () => {
     expect(r.success).toBe(false);
     expect(r.error?.issues.map((i) => i.path.slice(-2).join('.'))).toContain('test.label');
   });
+
+  it('un Test nommé porte la raison d’une valeur que le livre ne nomme pas (`maison`)', () => {
+    const maison = 'Difficulté de test : Accessible (+20).';
+    const r = parserSousCatalogue(schema, [{ ...porteuse, tests: porteuse.tests.map((t, i) => (i ? t : { ...t, maison })) }], catalogueDuProcessus());
+    expect(r.error?.issues ?? []).toEqual([]);
+    expect(r.data?.[0]?.tests?.[0]?.maison).toBe(maison);
+  });
 });

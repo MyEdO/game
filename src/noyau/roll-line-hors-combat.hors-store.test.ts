@@ -218,10 +218,9 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
 });
 
 /**
- * VOLET A (#1153) — les 5 lignes que `restFlow` montait HORS monteur : leur cible sortait d'un
- * helper qui intégrait déjà la Difficulté ou la pénalité (`forcedMarchTarget`),
- * donc ni le cliquet lexical ni `inexplique` ne les voyaient. L'abri de fortune était l'angle mort
- * DOUBLE (Soutien du testeur fondu dans la base, `target = base`).
+ * VOLET A (#1153) — les 5 étapes de nuit de `restFlow` montent leur ligne par `rollStep` : la base est la valeur nue,
+ * la Difficulté et les pénalités restent des lignes que le cliquet lexical et `inexplique` voient ; l'abri de fortune
+ * garde le Soutien du testeur hors de la base.
  */
 describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 volet A)', () => {
   const restPending = (party: Combatant[], lodging: string): PendingRest => ({
@@ -244,7 +243,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     const nue = skillBaseValue(marcheur, { skill: { id: 'resistance' }, characteristic: 'endurance' });
     const jetee = testValue(marcheur, { skill: { id: 'resistance' }, characteristic: 'endurance' });
     expect(jetee, 'l’État sépare la nue de la valeur jetée').toBeLessThan(nue);
-    expect(st.base, 'la base n’est plus `forcedMarchTarget` (valeur FONDUE)').toBe(nue);
+    expect(st.base, 'la base est la valeur nue, pas la valeur jetée').toBe(nue);
     expect(st.target).toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte('intermediaire', '4e'))).target);
     expect(inexplique(st)).toBe(0);
   });

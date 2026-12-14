@@ -2,8 +2,8 @@ import { nommerChamps } from '../grammaire/meta';
 /** LDB 21 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { enumNomme, gatingDeStatutSchema, enjeuParIssueSchema, stakeFormSchema, varianteDeCibleSchema } from '../grammaire/valeurs';
-import { mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, testFixeSchema } from '../grammaire/mecanique';
+import { combatDePsychologieSchema, enumNomme, gatingDeStatutSchema, enjeuParIssueSchema, stakeFormSchema, varianteDeCibleSchema } from '../grammaire/valeurs';
+import { mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, socialEnversLaCibleSchema, testFixeSchema } from '../grammaire/mecanique';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';
 
@@ -21,12 +21,28 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'endPsych.instance': 'admis', 'condition.cibleEnVue': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     gating: gatingDeStatutSchema.optional(),
     psychImmune: z.boolean().optional(),
+    /** CRB 041 l.25 */
+    pasDeGainDElan: z.literal(true).optional(),
+    /** CRB 041 l.23, l.43 */
+    saufAllies: z.literal(true).optional(),
+    /** CRB 041 l.23, l.43 */
+    testUniqueAuPlusHaut: z.literal(true).optional(),
     cibles: z.array(varianteDeCibleSchema).min(1).optional(),
     endedByOtherPsych: z.boolean().optional(),
     immuneToFromTarget: refs('psychology').optional(),
+    /** CRB 041 l.39 */
+    enversLaCibleToujours: z.literal(true).optional(),
+    /** LDB 21 l.21, l.41 ; CRB 041 l.17, l.37 */
+    attaqueSaCible: z.literal(true).optional(),
+    /** LDB 21 l.39 ; CRB 041 l.37 */
+    aucunTestSocialEnvers: z.literal(true).optional(),
+    /** CRB 041 l.31 */
+    combat: combatDePsychologieSchema.optional(),
     attackDR: nommerChamps(z.strictObject({ amount: z.number(), vs: z.enum(['source', 'group', 'any']) }), { amount: { label: 'Quantité' }, vs: { label: 'Contre' } }).optional(),
     immuneWhileActive: refs('psychology').optional(),
     containedSocialMod: z.number().optional(),
+    /** CRB 041 l.17 ; CRB 115 l.15 */
+    socialEnversLaCible: socialEnversLaCibleSchema.optional(),
     targetCauses: nommerChamps(z.strictObject({ kind: idDe('psychology'), indice: z.number() }), { kind: { label: 'Type' }, indice: { label: 'Indice' } }).optional(),
     triggerOn: z.enum(['encounter', 'threatened']).optional(),
     retestAt: enumNomme({ roundStart: 'début du Round', roundEnd: 'fin du Round' }).optional(),
@@ -43,7 +59,9 @@ const doc = document(
       .strictObject({
         base: z.union([z.literal('indice'), z.number()]).optional(),
         perDegreeOfFailure: z.number().optional(),
-      }), { base: { label: 'Base' }, perDegreeOfFailure: { label: 'Par degré d’échec' } })
+        /** CRB 041 l.43 */
+        apresLePremier: z.literal(true).optional(),
+      }), { base: { label: 'Base' }, perDegreeOfFailure: { label: 'Par degré d’échec' }, apresLePremier: { label: 'au-delà du premier DR d’échec' } })
       .optional(),
     becomes: ref('psychology').optional(),
     test: testFixeSchema.optional(),
@@ -55,17 +73,37 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     gating: { label: 'Restrictions Action/Mouvement/défense' },
     psychImmune: { label: 'Immunise à toute Psychologie' },
+    pasDeGainDElan: { label: 'Aucun gain de Momentum', hint: 'Son porteur ne gagne pas de Momentum tant qu’elle est active' },
+    saufAllies: { label: 'Sauf alliés connus', hint: 'Une source du camp du porteur ne la lui cause pas' },
+    testUniqueAuPlusHaut: {
+      label: 'Un seul Test au plus haut Indice',
+      hint: 'Plusieurs sources se testent en un seul Test contre l’Indice le plus haut, dont l’issue vaut pour toute source d’Indice égal ou inférieur',
+    },
     cibles: {
       label: 'Cibles admises',
       hint: 'Ce que la Cible peut désigner : un Groupe, une personne (Amour : des individus seulement)',
     },
     endedByOtherPsych: { label: 'Levée par un autre état psy' },
     immuneToFromTarget: { label: 'Immunités face à la Cible' },
+    enversLaCibleToujours: {
+      label: 'Toujours envers la Cible',
+      hint: 'Le DR d’attaque et les immunités envers la Cible jouent dès que le Trait est possédé, affliction contenue comprise',
+    },
+    attaqueSaCible: { label: 'Contraint d’attaquer sa Cible', hint: 'L’affliction active pousse son porteur à s’en prendre d’abord à sa Cible' },
+    aucunTestSocialEnvers: {
+      label: 'Aucun Test social envers la Cible',
+      hint: 'Le porteur du Trait ne mène ni ne soutient un Test de Sociabilité avec un membre de sa Cible',
+    },
+    combat: { label: 'Capacités de combat', hint: 'Capacités de combat de l’affliction active, au niveau 1' },
     attackDR: { label: 'DR d’attaque', hint: 'Modificateur de DR en attaque, selon la cible (source/groupe/n’importe)' },
     immuneWhileActive: { label: 'Immunités pendant l’état' },
     containedSocialMod: {
       label: 'Modificateur social (contenue)',
       hint: 'Malus au Test de Sociabilité du porteur envers sa Cible tant que le Trait reste contenu (Test réussi) — Animosité −20, Préjugé −10',
+    },
+    socialEnversLaCible: {
+      label: 'Tests de Sociabilité envers la Cible',
+      hint: 'Désavantage tant que le Trait est possédé, DR tant que l’affliction est active, aux Tests fondés sur la Sociabilité envers un membre perçu de la Cible',
     },
     targetCauses: {
       label: 'Régime causé par sa Cible',
@@ -95,6 +133,7 @@ const doc = document(
   },
   {
     exiges: ['desc', 'source'],
+    variantes: 'completes',
     // `psychImmune` : sous-liste marquée de `traits.json › capabilities.psychType` ; `becomes` : de l'op `beginPsych`.
     espace: { marqueurs: ['psychImmune', 'becomes'] },
     // `plafondsDesGratuitesDArme` (`noyau/refusDuTour.ts`) ne joue que l'attaque gratuite « proposée ». #5676
@@ -109,5 +148,8 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+/** #1816 ; #6165 */
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
+export const cles = doc.cles;

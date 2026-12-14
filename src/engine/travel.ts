@@ -13,8 +13,7 @@
  *  - Coûts de trajet (LDB 51 l.178-189) : « par kilomètre parcouru », diligence Déplacement 6
  *    (Intérieur 2 sous / Extérieur 1 sou par km), barge Déplacement 8 (Cabine 5 / Pont 2 sous
  *    par km) ; « modèles plus rapides/lents : prix ×2 / ÷2, Mouvement ±1 » → paramétrable.
- *  - Fatigue d'Encombrement (LDB 61 l.35-40, déjà codée) : `encumbrancePenalties().travelFatigue`
- *    États Exténué « par journée de voyage » (paliers de surcharge) — enfin consommée ici.
+ *  - Fatigue d'Encombrement : `applyTravelFatigue`. LDB 61 l.35-48 ; CRB 085 l.38-43, l.51
  *
  * Tout est PARAMÉTRABLE par la donnée (carte du monde / route, éditeur) ; les défauts ci-dessous
  * sont les valeurs RAW citées, ou des choix documentés quand le canon est muet.
@@ -29,6 +28,7 @@ import { testValue } from './skills';
 import { poserLEtat } from './conditions';
 import type { Applique } from './faits';
 import { encumbrancePenalties } from './encumbrance';
+import { testDeRegle } from './reglesChiffrees';
 import { slowestMovement } from './movement';
 import { Money, fromBrass } from './money';
 import { bargainPct, NEGOTIATOR_PCT, type BargainOutcome } from './bargain';
@@ -228,26 +228,21 @@ export interface ForcedMarchResult {
   d: ReturnType<typeof testDetail>;
 }
 
-const RESISTANCE_DE_MARCHE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
-
-/** Cible du Test de marche forcée (Résistance +0, LDB 51 l.195) — base de l'étape de cascade. */
-export function forcedMarchTarget(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, RESISTANCE_DE_MARCHE, undefined, cat);
-}
-
 /** Le RÉSULTAT d'un Test de marche forcée, séparé du jet pour le différer en cascade : les faits de l'échec. Mute `c`.
- *  Partagé par `forcedMarchTest` (eager) et l'applicateur de cascade « marche-forcee ». LDB 51 l.195 */
+ *  Partagé par `forcedMarchTest` (eager) et l'applicateur de cascade « marche-forcee ». LDB 51 l.195 ; LDB 61 l.33 */
 export function applyForcedMarch(c: Combatant, success: boolean, cat: Catalogue = catalogueDuProcessus()): Applique {
-  return success ? [] : poserLEtat(c, 'extenue', encumbrancePenalties(c).tier > 0 ? 2 : 1, cat);
+  return success ? [] : poserLEtat(c, 'extenue', 1, cat);
 }
 
-/** Le Test de marche forcée du jour de `c`, et ses faits (`applyForcedMarch`). Mute `c` ; null = mort. LDB 51 l.195 */
+/** Le Test de marche forcée du jour de `c` (`testDeRegle`), roulé sur `rng`, et ses faits (`applyForcedMarch`). Mute `c` ;
+ *  null = mort. LDB 51 l.195 */
 export function forcedMarchTest(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ForcedMarchResult | null {
   if (c.dead) return null;
-  const base = forcedMarchTarget(c, cat);
-  const sujet = { teste: { skill: RESISTANCE_DE_MARCHE.skill }, difficulte: 'intermediaire' } as const;
+  const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
+  const base = testValue(c, { skill: test.skill }, undefined, cat);
+  const sujet = { teste: { skill: test.skill }, difficulte: test.difficulty };
   const tr = rollTest({ porteur: c.id, teste: sujet.teste }, base, sujet.difficulte, rng);
-  const d = testDetail(refLabel('skills', RESISTANCE_DE_MARCHE.skill, undefined, cat), base, tr, sujet.difficulte);
+  const d = testDetail(refLabel('skills', test.skill, undefined, cat), base, tr, sujet.difficulte);
   const applique = applyForcedMarch(c, tr.success, cat);
   // Test résolu SANS fenêtre (jour de marche) : le journal est sa seule surface.
   const entree: EntreeDuJournal = {
@@ -258,10 +253,10 @@ export function forcedMarchTest(c: Combatant, rng: RNG, cat: Catalogue = catalog
 }
 
 /** Fatigue d'Encombrement d'une journée de voyage à pied (`travelFatigue`) : États Exténué selon le palier de
- *  surcharge. Mute `c`, rend la pose (`poserLEtat`). LDB 61 l.35-48 */
+ *  surcharge. Mute `c`, rend la pose (`poserLEtat`). LDB 61 l.35-48 ; CRB 085 l.38-43, l.51 */
 export function applyTravelFatigue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
   if (c.dead) return [];
-  const n = encumbrancePenalties(c).travelFatigue;
+  const n = encumbrancePenalties(c, cat).travelFatigue;
   if (n <= 0) return [];
-  return poserLEtat(c, 'extenue', n, cat);
+  return poserLEtat(c, 'extenue', n, cat, { pose: { deLaSurcharge: true } });
 }

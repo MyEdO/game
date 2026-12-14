@@ -13,6 +13,7 @@ import {
 import { tableTotale } from '../../../lib/tableTotale';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
+import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import {
@@ -22,6 +23,8 @@ import {
   metaDAura,
   passifsDe,
   porteLaCondition,
+  psychParTailleSchema,
+  substitutionDeCaracteristiqueSchema,
   REGIMES_DES_EFFETS_DECLENCHES,
   type EntreeAGeste,
 } from '../grammaire/mecanique';
@@ -66,13 +69,21 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   unstable: z.boolean().optional(),
   painless: z.boolean().optional(),
   psychImmuneIfAhead: z.boolean().optional(),
+  /** CRB 115 l.19 */
+  psychImmuneAvecElan: refs('psychology').optional(),
   /** LDB 21 l.33 ; `parsePsychTraits` (`engine/psych/registry.ts`) */
   psychType: idDe('psychology', { horsMarqueurs: ['psychImmune'] }).optional(),
-  /** LDB 85 l.143-144 */
+  /** LDB 85 l.179 */
   psychImmune: z.boolean().optional(),
   psychIndice: z.number().optional(),
+  /** CRB 115 l.70 */
+  substitueLaCaracteristique: substitutionDeCaracteristiqueSchema.optional(),
+  /** LDB 85 l.381-383 ; CRB 115 l.234 */
+  psychParTaille: listeSansCle(z.array(psychParTailleSchema)).optional(),
   /** MDG 07 l.250 */
   psychCible: idDe('groupe').optional(),
+  /** CRB 115 l.160-166 ; MDG 07 l.250 ; EDOC 13 l.522 */
+  psychReciproque: z.literal(true).optional(),
   /** MDG 07 l.250 */
   grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
   /** LDB 21 l.31 ; LDB 85 l.150 ; LDB 10 l.506 */
@@ -84,6 +95,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   freeTrample: ref('maneuver').optional(),
   bestial: z.boolean().optional(),
   coldBlooded: z.boolean().optional(),
+  /** Les États que le porteur ne perd pas la première fois qu'il devrait les perdre, après chaque gain. CRB 115 l.62 */
+  premierRetraitDiffere: refs('etat').optional(),
   stupid: z.boolean().optional(),
   territorial: z.boolean().optional(),
   /** LDB 14 l.182 */
@@ -135,10 +148,14 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   unstable: { label: 'Instable' },
   painless: { label: 'Insensible à la douleur' },
   psychImmuneIfAhead: { label: 'Immunité psychologique en supériorité' },
+  psychImmuneAvecElan: { label: 'Immunités psychologiques avec Momentum', hint: 'Psychologies auxquelles le porteur est immunisé tant qu’il a du Momentum' },
   psychType: { label: 'Type psychologique' },
   psychImmune: { label: 'Immunité psychologique' },
   psychIndice: { label: 'Indice psychologique' },
+  substitueLaCaracteristique: { label: 'Caractéristique substituée', hint: 'Tout Test fondé sur une Caractéristique se fait sur une autre, Compétences comprises' },
+  psychParTaille: { label: 'Psychologie causée par la Taille', hint: 'Envers qui est plus petit, si la créature est agressive' },
   psychCible: { label: 'Cible psychologique' },
+  psychReciproque: { label: 'Psychologie réciproque', hint: 'Les membres de la Cible psychologique portent le même type envers les Groupes accordés, perçus' },
   grantGroups: { label: 'Groupes accordés' },
   frenzyCapable: { label: 'Frénésie' },
   mindless: { label: 'Sans esprit' },
@@ -146,6 +163,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   freeTrample: { label: 'Manœuvre pour une Action de Mouvement', hint: 'Manœuvre que le porteur peut payer de son Action de Mouvement plutôt que de son Avantage' },
   bestial: { label: 'Bestial' },
   coldBlooded: { label: 'À sang-froid' },
+  premierRetraitDiffere: { label: 'Premier retrait différé', hint: 'États que le porteur garde la première fois qu’il devrait les perdre' },
   stupid: { label: 'Stupide' },
   territorial: { label: 'Territorial' },
   skittishMount: { label: 'Monture craintive' },
@@ -178,7 +196,7 @@ const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyo
 
 /** Champs qu'une variante de `traits.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive'] as const;
 
 /** MyEdO/game#6609 */
 const provenancesExigees = exigerLesProvenances([['valeur', 'provenanceDeLaValeur', 'de la valeur du Trait']]);

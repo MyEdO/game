@@ -46,7 +46,7 @@ import {
 import { MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
 import { regimeDesBlessures } from './regimeDesBlessures';
-import { applyHealWounds, cappedHealAmount } from './healing';
+import { applyHealWounds, cappedHealAmount, soinBloqueAZero } from './healing';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -68,20 +68,15 @@ function unstable(c: Combatant, cat: Catalogue): boolean {
   return regimeDesBlessures(cat).regime !== 'crb' && hasCondition(c, 'hemorragique', cat);
 }
 
-/** Empoisonné à 0 Blessure : aucune Blessure soignée. LDB 16 l.74 */
-function soinEmpoisonne(c: Combatant, cat: Catalogue): boolean {
-  return hasCondition(c, 'empoisonne', cat) && c.wounds.current === 0;
-}
-
 /** Le motif d'un repos qui ne rend aucune Blessure (`rest.refus.<motif>`). */
-export type MotifDeRefusDeRecuperation = 'instable' | 'empoisonne' | 'prive';
+export type MotifDeRefusDeRecuperation = 'instable' | 'soinBloque' | 'prive';
 
-/** Pourquoi le repos ne rend à `c` aucune Blessure : États à stabiliser (`unstable`), Empoisonné à 0
- *  Blessure (`soinEmpoisonne`), privation (`isDeprived`) ; `null` sinon. Verdict de `needsRecoveryRoll`,
+/** Pourquoi le repos ne rend à `c` aucune Blessure : États à stabiliser (`unstable`), soin bloqué à 0
+ *  Blessure (`soinBloqueAZero`), privation (`isDeprived`) ; `null` sinon. Verdict de `needsRecoveryRoll`,
  *  du soin d'`applyRecoveryDay` et des alertes du repos en vue. LDB 16 l.74, l.105 ; LDB 18 l.338 */
 export function refusDeRecuperation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): MotifDeRefusDeRecuperation | null {
   if (unstable(c, cat)) return 'instable';
-  if (soinEmpoisonne(c, cat)) return 'empoisonne';
+  if (soinBloqueAZero(c, cat)) return 'soinBloque';
   return isDeprived(c) ? 'prive' : null;
 }
 

@@ -244,7 +244,7 @@ describe('Clic d’attaque : les refus élémentaires du tour (`refusDuTour.ts`)
       addCondition(H, 'brise');
       envoyer(partie, 'cliquerLaCase', { ...E.pos! }, E.id, { confirm: true });
       expect(partie.etat().pendingAttack ?? null).toBeNull();
-      expect(refusDit(partie)).toBe(refusVerrouDAction(H));
+      expect(refusDit(partie)).toBe(refusVerrouDAction(H, CAT));
     } finally {
       partie.fermer();
     }
@@ -371,7 +371,7 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
         addCondition(H, 'brise');
         jouer(partie, partie.envoyer(commit(H, E)));
         expect(partie.etat().pendingCascade).toBeNull();
-        expect(refusDit(partie)).toBe(refusVerrouDAction(H));
+        expect(refusDit(partie)).toBe(refusVerrouDAction(H, CAT));
       } finally {
         partie.fermer();
       }
@@ -383,6 +383,6 @@ describe('Commits publics sous un État qui verrouille l’Action (LDB 16 l.52) 
     addCondition(H, 'brise');
     banc.getState().ouvrirLaGuerison(H.id);
     expect(banc.getState().pendingHeal).toBeNull();
-    expect(banc.getState().refus?.texte).toBe(refusVerrouDAction(H));
+    expect(banc.getState().refus?.texte).toBe(refusVerrouDAction(H, CAT));
   });
 });

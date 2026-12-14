@@ -6,7 +6,12 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById } from '../engine/items';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import {
+  catalogueDuJeu5e,
+  ouvrirLeBanc,
+  type Banc,
+  capterLesEntrees,
+} from './banc.testkit';
 import { entreeDeFait, faitDePossession } from '../engine/faits';
 import { possessionLabel } from '../engine/possession';
 import { seedBattleRng } from './battleRng';
@@ -214,6 +219,15 @@ describe('partirEnVoyage — à pied', () => {
     const rangee = travelRecap!.days.flatMap((d) => d.entries ?? []).find((e) => e.label === t('step.marcheForcee'));
     expect(rangee?.issue, 'l’issue de la rangée du récap').toMatchObject(faits);
     expect(rangee?.issue).toHaveLength(faits.length);
+  });
+
+  it('cœur 5e : l’allure de 10 h/jour ne recense aucune marche forcée, règle du seul LDB (LDB 51 l.195 ; #1816)', () => {
+    banc.recomposer(catalogueDuJeu5e());
+    setup(map({ km: 30 }));
+    banc.getState().partirEnVoyage('r1', 'pied', { hoursPerDay: 10 });
+    const st = banc.getState();
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
+    expect(st.journal.filter((e) => e.sorte === 'jet' && e.contexte?.id === 'marcheForcee')).toEqual([]);
   });
 });
 

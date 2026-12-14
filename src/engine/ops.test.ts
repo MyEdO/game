@@ -67,6 +67,7 @@ const cat = catalogueDeTest({
     ...['hemorragique', 'extenue', 'a-terre', 'inconscient', 'en-flammes', 'munition-logee'].map((id) => ({
       id, type: 'etats' as const, label: id, marqueCouleur: '#808080', source,
       ...(id === 'a-terre' || id === 'inconscient' ? { nonCumulable: true } : {}),
+      ...(id === 'munition-logee' && { blessureRetenueParPion: true as const }),
     })),
   ],
   'traits.json': [

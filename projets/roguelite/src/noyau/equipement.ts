@@ -27,6 +27,7 @@ import {
   reachRankOf,
   profilDArmeDuGabarit,
   encumbrancePenalties,
+  malusDAgiliteDEncombrement,
   qualityWearMods,
   wornArmourPenalty,
   consommableDe,
@@ -176,5 +177,5 @@ export function refusDUsage(s: Jeu, c: Combatant, uid: string): string | null {
 /** Encombrement porté et capacité sans pénalité (BF + BE). LDB 61 */
 export const encombrement = (c: Combatant): { porte: number; capacite: number; mouvement: number; agilite: number; immobile: boolean } => {
   const p = encumbrancePenalties(c);
-  return { porte: totalEncumbrance(c), capacite: maxEncumbrance(c), mouvement: p.movePenalty ?? 0, agilite: p.agilityPenalty, immobile: p.immobile };
+  return { porte: totalEncumbrance(c), capacite: maxEncumbrance(c), mouvement: p.movePenalty ?? 0, agilite: malusDAgiliteDEncombrement(c), immobile: p.immobile };
 };

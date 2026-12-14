@@ -16,7 +16,7 @@
  */
 import { Combatant, HitLocation, type EffectSource } from './types';
 import { RNG } from './dice';
-import { bonus, effectiveChar } from './characteristics';
+import { bonus, effectiveChar, malusAuPlancher } from './characteristics';
 import { talentCorruptionThreshold } from './combatFeatures/talents';
 import { findTableEntry } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -146,12 +146,12 @@ export function mutationLimitExceeded(c: Combatant, cat: Catalogue = catalogueDu
 }
 
 /** `charMod` à plancher résolu en delta FIGÉ sur la base PERMANENTE du porteur (`characteristics` +
- *  `passiveCharSum`, hors pool volatil) : `max(mod, min(0, plancher − base))`, jamais positif. EDO 11 l.190 ; #1853. */
+ *  `passiveCharSum`, hors pool volatil) par `malusAuPlancher`. EDO 11 l.190 ; #1853. */
 function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[number], cat: Catalogue): NonNullable<Mutation['passive']>[number] {
   if (op.op !== 'charMod' || op.min == null) return op;
   const { min, ...fige } = op;
   const base = c.characteristics[op.characteristic] + passiveCharSum(c, op.characteristic, cat);
-  return { ...fige, mod: Math.max(op.mod, Math.min(0, min - base)) };
+  return { ...fige, mod: malusAuPlancher(op.mod, min, base) };
 }
 
 /** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`. EDOC 12 l.217, l.241 */

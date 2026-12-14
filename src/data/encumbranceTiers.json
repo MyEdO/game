@@ -7,7 +7,9 @@
     "movePenalty": 0,
     "moveFloor": 0,
     "agilityPenalty": 0,
+    "agilityFloor": null,
     "travelFatigue": 0,
+    "extenueSupplementaire": 0,
     "immobile": false,
     "source": {
       "book": "livre-de-base",
@@ -23,13 +25,35 @@
     "movePenalty": 1,
     "moveFloor": 3,
     "agilityPenalty": -10,
+    "agilityFloor": null,
     "travelFatigue": 1,
+    "extenueSupplementaire": 1,
     "immobile": false,
     "source": {
       "book": "livre-de-base",
       "page": 293,
       "note": "Table Surchargé, LDB 61 l.35-40"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 299,
+          "note": "Table Overburdened Examples, CRB 085 l.38-43"
+        },
+        "tier": 1,
+        "movePenalty": 1,
+        "moveFloor": 3,
+        "agilityPenalty": -10,
+        "agilityFloor": null,
+        "travelFatigue": 1,
+        "extenueSupplementaire": 0,
+        "immobile": false
+      }
+    ]
   },
   {
     "id": "tier-2",
@@ -39,13 +63,35 @@
     "movePenalty": 2,
     "moveFloor": 2,
     "agilityPenalty": -20,
+    "agilityFloor": null,
     "travelFatigue": 2,
+    "extenueSupplementaire": 1,
     "immobile": false,
     "source": {
       "book": "livre-de-base",
       "page": 293,
       "note": "Table Surchargé, LDB 61 l.35-40"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 299,
+          "note": "Table Overburdened Examples, CRB 085 l.38-43"
+        },
+        "tier": 2,
+        "movePenalty": 2,
+        "moveFloor": 2,
+        "agilityPenalty": -20,
+        "agilityFloor": 10,
+        "travelFatigue": 2,
+        "extenueSupplementaire": 0,
+        "immobile": false
+      }
+    ]
   },
   {
     "id": "tier-3",
@@ -55,12 +101,36 @@
     "movePenalty": null,
     "moveFloor": 0,
     "agilityPenalty": -20,
+    "agilityFloor": null,
     "travelFatigue": 2,
+    "extenueSupplementaire": 1,
     "immobile": true,
     "source": {
       "book": "livre-de-base",
       "page": 293,
       "note": "Table Surchargé, LDB 61 l.35-40"
-    }
+    },
+    "maison": "LDB 61 l.40 ne chiffre au-delà du triple que l’immobilité : les pénalités du triple (l.39) s’y gardent.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 299,
+          "note": "Table Overburdened Examples, CRB 085 l.38-43"
+        },
+        "maison": "CRB 085 l.43 ne chiffre au-delà du triple que l’immobilité : les pénalités du triple (l.42), plancher compris, s’y gardent.",
+        "tier": 3,
+        "movePenalty": null,
+        "moveFloor": 0,
+        "agilityPenalty": -20,
+        "agilityFloor": 10,
+        "travelFatigue": 2,
+        "extenueSupplementaire": 0,
+        "immobile": true
+      }
+    ]
   }
 ]

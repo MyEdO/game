@@ -9,12 +9,12 @@ import {
   conditionSeverity,
   type EtatSansAuteur,
   isOutOfAction,
-  meleeAttackerBonus,
   poserEtatAAuteur,
   testStatePenalty,
 } from './conditions';
 import { conditionModLines, baseTestModLines, baseTestMods, defenseModifiers, GRAPPLE_TEST_CTX } from './combat';
-import type { Combatant } from './types';
+import { montantDe, type Combatant } from './types';
+import { incomingAttackLines } from './ops';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
@@ -58,13 +58,13 @@ it('fait jouer restrictions et pénalités de déplacement sous le seul catalogu
   const acteur = mk();
   poserEtatAAuteur(acteur, id, 2, 's', {}, undefined, avec);
   expect(acteur.conditions).toEqual([{ id, value: 1, sourceId: 's' }]);
-  expect(conditionGating(acteur, avec)).toEqual({ noAction: true, cannotDefend: true, movement: 'crawl' });
+  expect(conditionGating(acteur, avec)).toEqual({ noAction: true, cannotDefend: true, movement: 'crawl', interdit: new Set() });
   expect(conditionSeverity(id, avec)).toBe(42);
   expect(isOutOfAction(acteur, avec)).toBe(false);
   const lignes = [{ label: 'Gel du témoin', value: -17, famille: 'jet', ref: { category: 'etats', id } }];
   expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, avec)).toEqual(lignes);
   expect(testStatePenalty(acteur, 'athletisme', {}, avec)).toBe(-17);
-  expect(conditionGating(acteur, sans)).toEqual({ noAction: false, cannotDefend: false, movement: 'half' });
+  expect(conditionGating(acteur, sans)).toEqual({ noAction: false, cannotDefend: false, movement: 'half', interdit: new Set() });
   expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, sans)).toEqual([]);
   expect(testStatePenalty(acteur, 'athletisme', {}, sans)).toBe(0);
   expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, avec)).toEqual(lignes);
@@ -163,7 +163,7 @@ describe('pénalités de Test d’État lues en DONNÉES (etats.json passive tes
     });
     it('Assourdi ×3 : le bonus de flanc/dos reste +10 (LDB 16 l.29)', () => {
       const c = mk(); ajouter(c, COND.assourdi); ajouter(c, COND.assourdi); ajouter(c, COND.assourdi);
-      expect(meleeAttackerBonus(c, { flankRear: true }, cat)).toBe(10);
+      expect(incomingAttackLines(c, 'melee', { flankRear: true }, cat).reduce((n, l) => n + montantDe(l), 0)).toBe(10);
     });
     it('À Terre ne se cumule pas (LDB 16 l.37) : 2 pions → toujours −20', () => {
       const c = mk(); ajouter(c, COND.aTerre); ajouter(c, COND.aTerre);

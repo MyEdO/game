@@ -8,13 +8,16 @@ import {
   Combatant,
   CharKey,
   estCharKey,
+  montantAffiche,
+  verser,
+  type LigneDeModificateur,
   type LigneDeSource,
+  type ModificateursDuTest,
 } from './types';
 import { parseRefKey, refKey } from './careerSlots';
-import { avecSigne } from '../lib/avecSigne';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { QuoiRefuse, RefusNonTentable } from './journal';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
@@ -29,7 +32,6 @@ import {
   isOutOfAction,
   type EtatTestCtx,
 } from './conditions';
-import { agilityTestPenalty } from './encumbrance';
 import { sansEsquive } from './jambes';
 import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
@@ -37,11 +39,12 @@ import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
 import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
-import { RULE_REF, type CodexTarget } from './ruleRefs';
+import type { CodexTarget } from './ruleRefs';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
 import { nomDe } from './nom';
+import { caracteristiqueSubstituee } from './traits/dispatch';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -68,7 +71,8 @@ export function skillCharKeyById(skillId: string, cat: Catalogue = catalogueDuPr
 /** Caractéristique EFFECTIVE d'un Test de compétence — POINT UNIQUE (consommé par `testValue` ET
  *  `castingValue`) : explicite > carac de l'INSTANCE possédée (défaut DATA-DRIVEN : un statbloc peut
  *  porter une carac alternative) > carac de la Compétence (JSON, par id) > repli ; PUIS surcharge par
- *  règle optionnelle « caractéristique alternative » (`altCharKey` : Métier/Intimidation/Magie ogre). */
+ *  règle optionnelle « caractéristique alternative » (`altCharKey` : Métier/Intimidation/Magie ogre), et enfin la
+ *  Caractéristique qu'un Trait du porteur y substitue (`caracteristiqueSubstituee`). CRB 115 l.70 */
 export function effectiveSkillCharKey(
   c: Combatant,
   sujet: SujetDuJet,
@@ -76,17 +80,17 @@ export function effectiveSkillCharKey(
   cat: Catalogue = catalogueDuProcessus(),
 ): CharKey {
   const { skill: ref, characteristic: explicit } = sujet;
-  if (explicit) return explicit;
+  if (explicit) return caracteristiqueSubstituee(c.traits, explicit, cat);
   const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
   let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
-  return ck;
+  return caracteristiqueSubstituee(c.traits, ck, cat);
 }
 
 /** Valeur de test d'un personnage pour une compétence ou une caractéristique. Mêmes modulations qu'en
  *  combat (le canon ne distingue pas) : Caractéristique EFFECTIVE (buffs magiques + pénalités de
- *  Traumatisme, LDB 18, via `effectiveChar`), pénalités d'États (LDB 16, `testStatePenalty`), pénalité
- *  d'Encombrement sur l'Agilité (LDB 61), port d'armure (LDB 63) et objet Laid sur la Sociabilité (LDB 60).
+ *  Traumatisme, LDB 18, et Encombrement, LDB 61, via `effectiveChar`), pénalités d'États (LDB 16, `testStatePenalty`),
+ *  port d'armure (LDB 63) et objet Laid sur la Sociabilité (LDB 60).
  *  `sense` (optionnel) : sens NARRATIVEMENT sollicité par CE Test de Perception (vue/ouïe — déterminé par
  *  l'appelant/la scène, cf. Talent Sens aiguisé `manual:true`) ; restreint les `skillMod` sense-scopés
  *  (Surdité, LDB 18 — `traumaSkillPenalty`). Absent, tout `skillMod` sense-scopé s'applique (`senseMatches`). */
@@ -94,7 +98,7 @@ export function testValue(
   c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const { skill: ref, characteristic, disease } = sujet;
+  const { skill: ref, characteristic, disease, contexte } = sujet;
   if (!ref && !characteristic) return 0;
   // `ref.id` = skillId STABLE (multilingue : jamais un libellé). La compétence possédée est trouvée par id ;
   // `ref.spec` cible une spécialisation précise (Savoir (Magie), Métier (Forgeron)…) quand le héros en possède
@@ -104,8 +108,7 @@ export function testValue(
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
-  const states = testStatePenalty(c, skill, { sense, disease }, cat);
-  const enc = ck === 'agilite' ? agilityTestPenalty(c) : 0; // charge : couche d'ÉTAT orthogonale (≠ passif d'élément)
+  const states = testStatePenalty(c, skill, { sense, disease, contexte, characteristic: ck }, cat);
   const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // séquelle permanente (fracture Langue l.300 ; Surdité l.363)
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
@@ -117,7 +120,7 @@ export function testValue(
   // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
   const fxChar = activeCharTestMod(c, ck, { movement: isMovementSkill(skill, cat) });
   const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
-  return base + (sk?.advances ?? 0) + states + enc + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
+  return base + (sk?.advances ?? 0) + states + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
 }
 
 /** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
@@ -147,7 +150,14 @@ export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(
 /** La voie de Test que désigne la clé `cle` (`cleDuTeste`). */
 export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
-export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease'> & Pick<FlowTest, 'modificateurs'>;
+export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte'> & Pick<FlowTest, 'modificateurs'>;
+
+/** Le membre de `membres` à la plus faible, ou à la meilleure valeur de Test au `sujet` (`testValue`), selon `sens`, le
+ *  premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.273 */
+export function membreAuTest(membres: readonly Combatant[], sujet: SujetContextualise, sens: 'plusFaible' | 'meilleur', cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
+  const avant = (b: number, a: number): boolean => (sens === 'plusFaible' ? b < a : b > a);
+  return membres.reduce<Combatant | undefined>((a, b) => (!a || avant(testValue(b, sujet, undefined, cat), testValue(a, sujet, undefined, cat)) ? b : a), undefined);
+}
 
 /**
  * DÉCOMPOSITION EXHAUSTIVE de `testValue` en composantes NOMMÉES — LE socle d'affichage de tout Test
@@ -165,16 +175,12 @@ export function testValueParts(
   c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ModLine[] {
-  const { skill: ref, characteristic, disease } = sujet;
+  const { skill: ref, characteristic, disease, contexte } = sujet;
   if (!ref && !characteristic) return []; // ni compétence ni caractéristique : `testValue` rend 0
   const skill = ref?.id;
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const out: ModLine[] = [];
-  out.push(...testStatePenaltyParts(c, skill, { sense, disease }, cat)); // LDB 16 l.13, l.105
-  // Encombrement (LDB 61 « Surchargé ») : ne pèse QUE sur un Test d'Agilité — aucune source d'entité à
-  // nommer (la charge est un état du sac, pas un élément), d'où la règle elle-même en renvoi Codex.
-  const enc = ck === 'agilite' ? agilityTestPenalty(c) : 0;
-  if (enc) out.push({ label: 'Encombrement', value: enc, famille: 'jet', ref: RULE_REF.encombrement });
+  out.push(...testStatePenaltyParts(c, skill, { sense, disease, contexte, characteristic: ck }, cat)); // LDB 16 l.13, l.105
   for (const m of traumaSkillPenaltyParts(c, skill, sense, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveSkillParts(c, skill, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
@@ -225,7 +231,7 @@ export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue =
  *  intrinsèques + Encombrement/Traumatisme, SANS la pénalité d'État (réappliquée en version combat par
  *  l'appelant). Utilisée par les Tests de RÉCUPÉRATION d'États (Empoisonné… : −10 d'État compté une fois). */
 export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, { sense, disease: sujet.disease }, cat);
+  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, { sense, disease: sujet.disease, contexte: sujet.contexte, characteristic: sujet.characteristic }, cat);
 }
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —
@@ -273,56 +279,60 @@ export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTenta
 
 /** Le personnage a-t-il AU MOINS UNE Augmentation dans `skillId` (spécialisation ciblée si `spec`) ?
  *  Prédicat d'éligibilité au SOUTIEN — LDB 12 l.195. Plus strict que `actorHasSkill` (simple présence). */
-function hasSkillAdvance(c: Combatant, ref: RefDesignee): boolean {
+export function hasSkillAdvance(c: Combatant, ref: RefDesignee): boolean {
   return c.skills.some((s) => refCouvre(ref, s) && (s.advances ?? 0) >= 1);
 }
 
-/** Le malus social « contenu » de `type` s'applique-t-il envers `targetGroups` ? (LDB 21) Vrai si le
- *  tester POSSÈDE le trait visant ce groupe ET n'est PAS en état ACTIF pour lui. Le modificateur est en
- *  effet l'issue du Test de Psychologie RÉUSSI (Animosité l.19 / Préjugé l.48) — ou, hors combat (pas de
- *  Test modélisé), la manifestation par défaut du trait possédé. En état ACTIF (Test ÉCHOUÉ) ce malus
- *  DISPARAÎT : le personnage est sous compulsion (attaquer l.24 / insulter l.52), pas socialement « contenu ».
- *  SIÈGE UNIQUE de la lecture des Traits psy CIBLÉS pour un Test social : `socialPsychMod` (valeur) et
- *  `socialPsychLabel` (affichage) en dépendent tous deux, donc l'immunité à la Psychologie (LDB 17 l.59,
- *  Détermination) s'y lit UNE fois, par le MÊME prédicat que la Peur/Terreur (`isPsychImmune`) : tant
- *  qu'elle dure, aucun de ces malus ne se manifeste, et l'étiquette disparaît avec lui. */
-function containedSocialPenalty(tester: Combatant, type: string, targetGroups: string[], cat: Catalogue): boolean {
+/** `tester` possède-t-il un Trait psy à `aucunTestSocialEnvers` dont la Cible vise les groupes `targetGroups` : il ne
+ *  mène ni ne soutient alors un Test de Sociabilité avec eux, sauf immunité à la Psychologie. LDB 21 l.39 ; CRB 041 l.37 ; CRB 115 l.136 */
+export function testSocialInterdit(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): boolean {
   if (isPsychImmune(tester, undefined, cat)) return false;
   const interlocuteur: SourcePsy = { genre: 'interlocuteur', groups: targetGroups };
-  const possede = effectivePsychTraits(tester, cat).some((t) => t.type === type && t.cible && vise(t.cible, interlocuteur, 'percu', tester, cat));
-  if (!possede) return false;
-  const actif = (tester.psychState ?? []).some((p) => p.type === type && p.active && p.cible && vise(p.cible, interlocuteur, 'percu', tester, cat));
-  return !actif;
+  return effectivePsychTraits(tester, cat).some((t) => t.cible && entreeDe('psychologies', t.type, cat)?.aucunTestSocialEnvers && vise(t.cible, interlocuteur, 'percu', tester, cat));
 }
 
-/** Les entrées de `psychology.json` qui DÉCLARENT un `containedSocialMod` et dont le malus « contenu »
- *  s'applique à `tester` envers `targetGroups` — SOURCE UNIQUE de la valeur et de l'étiquette : ni −20/−10
- *  ni `animosite`/`prejuge` ne sont écrits dans le moteur (un nouveau Trait le déclare en donnée). */
-function containedSocialEntries(tester: Combatant, targetGroups: string[], cat: Catalogue): { id: string; label: string; mod: number }[] {
-  return collectionDuCatalogue('psychologies', cat)
-    .filter((p) => p.containedSocialMod != null && containedSocialPenalty(tester, p.id, targetGroups, cat))
-    .map((p) => ({ id: p.id, label: p.label, mod: p.containedSocialMod! }));
+/** Les lignes sociales que l'entrée psy `p` pose à son porteur envers un membre de sa Cible, selon que l'affliction y est
+ *  `active` : le % du Trait contenu (`containedSocialMod`), le Désavantage du Trait possédé et le DR de l'affliction
+ *  active (`socialEnversLaCible`). LDB 21 l.19, l.48 ; CRB 041 l.17 ; CRB 115 l.15 ; lecture A49 de #6165 */
+export function lignesSocialesDeLaPsy(p: EntreeDuDataset<'psychologies'>, active: boolean): LigneDeModificateur[] {
+  const commun = { label: p.label, famille: 'jet' as const, ref: { category: 'psychologies', id: p.id } };
+  const lignes: LigneDeModificateur[] = [];
+  if (p.containedSocialMod != null && !active) lignes.push({ ...commun, value: p.containedSocialMod });
+  if (p.socialEnversLaCible?.desavantage) lignes.push({ ...commun, sens: 'desavantage', cause: `psychologies/${p.id}` });
+  if (p.socialEnversLaCible?.drSiActive && active) lignes.push({ ...commun, dr: p.socialEnversLaCible.drSiActive });
+  return lignes;
 }
 
-/** Pénalité de Sociabilité des Traits psy ciblés de `tester` envers les groupes `targetGroups` (LDB 21,
- *  `containedSocialMod`) — cumulable. À consommer sur un Test de Sociabilité ciblé (dialogue/interaction). */
+/** Les modificateurs sociaux des Traits psy ciblés de `tester` envers `targetGroups`, rangés par unité : chaque Trait
+ *  possédé dont la Cible vise ces groupes donne ses lignes (`lignesSocialesDeLaPsy`), selon que son affliction y est
+ *  active. Seule lecture des Traits psy ciblés d'un Test social ; l'immunité à la Psychologie (LDB 17 l.59) les tait. */
+export function modificateursSociauxPsy(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): ModificateursDuTest {
+  const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
+  if (isPsychImmune(tester, undefined, cat)) return m;
+  const interlocuteur: SourcePsy = { genre: 'interlocuteur', groups: targetGroups };
+  const traits = effectivePsychTraits(tester, cat);
+  for (const p of collectionDuCatalogue('psychologies', cat)) {
+    if (!traits.some((t) => t.type === p.id && t.cible && vise(t.cible, interlocuteur, 'percu', tester, cat))) continue;
+    const active = (tester.psychState ?? []).some((a) => a.type === p.id && a.active && a.cible && vise(a.cible, interlocuteur, 'percu', tester, cat));
+    verser(m, ...lignesSocialesDeLaPsy(p, active));
+  }
+  return m;
+}
+
+/** Pénalité de Sociabilité en valeur des Traits psy ciblés de `tester` envers `targetGroups` — cumulable. */
 export function socialPsychMod(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): number {
-  return containedSocialEntries(tester, targetGroups, cat).reduce((sum, e) => sum + e.mod, 0);
+  return socialPsychLines(tester, targetGroups, cat).reduce((sum, l) => sum + l.value, 0);
 }
 
-/** UNE ligne de mod PAR Trait psy « contenu » qui pèse (LDB 21) — la forme que consomme le monteur de
- *  jet (`dansLaValeur`) quand ce malus a été FONDU dans une valeur. Chaque ligne porte la fiche Codex
- *  de SA psychologie — catégorie `psychologies`, celle qui indexe `psychology.json` par id (la
- *  catégorie `psychologie` liste des TRAITS, elle ne résoudrait que par homonymie) — jamais une somme
- *  anonyme : c'est la même donnée que `socialPsychMod` (Σ) et `socialPsychLabel` (texte), par source. */
+/** Les lignes en valeur de `modificateursSociauxPsy`, que le monteur de jet reçoit fondues (`dansLaValeur`). */
 export function socialPsychLines(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  return containedSocialEntries(tester, targetGroups, cat)
-    .map((e) => ({ label: e.label, value: e.mod, famille: 'jet' as const, ref: { category: 'psychologies', id: e.id } }));
+  return modificateursSociauxPsy(tester, targetGroups, cat).mods;
 }
 
 /** Libellé lisible du malus psy social (pour la modale de Test), ou undefined si aucun. Ex. « Animosité −20 ». */
 export function socialPsychLabel(tester: Combatant, targetGroups: string[], cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  const parts = containedSocialEntries(tester, targetGroups, cat).map((e) => `${e.label} ${avecSigne(e.mod)}`);
+  const m = modificateursSociauxPsy(tester, targetGroups, cat);
+  const parts = [...m.mods, ...m.modsDR, ...m.sources].map((l) => `${l.label} ${montantAffiche(l)}`);
   return parts.length ? parts.join(' · ') : undefined;
 }
 

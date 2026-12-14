@@ -37,7 +37,7 @@ const BASELINES: Record<string, number> = {
   'src/engine/traits/dispatch.ts': 2, // isUnstable, isBestial
   'src/noyau/monde/ai.ts': 6,
   'src/noyau/combatManeuvers.ts': 1, // isBestial
-  'src/engine/rest.ts': 3,
+  'src/engine/rest.ts': 2,
   'src/engine/combat.ts': 4,
   // `determination: { category: 'characteristics', id: 'determination' }` matche la signature textuelle
   // `id: 'determination` de `TRAIT_TALENT_RX` : une entrée de TABLE d'ids stables du Codex (#1078), pas une
@@ -45,7 +45,6 @@ const BASELINES: Record<string, number> = {
   'src/engine/ruleRefs.ts': 1,
   'src/noyau/restFlow.ts': 1, // AA 09 l.15
   'src/noyau/travelPostes.ts': 1,
-  'src/engine/healing.ts': 2,
   // #6056 — stock révélé par le volet `hasQuality`/`qualityIndice` et par la portée hôtes et projets, GELÉ.
   'src/engine/conjuredWeapons.ts': 1,
   'src/engine/items.ts': 11,
@@ -56,7 +55,6 @@ const BASELINES: Record<string, number> = {
   'src/engine/woundsCalc.ts': 1,
   'src/noyau/combatFlow.ts': 4,
   'src/noyau/testsDeScene.ts': 1,
-  'projets/roguelite/src/noyau/soins.ts': 2,
 };
 
 /** Nombre de sites réactifs par-nom, par fichier relatif (uniquement les fichiers non-vides). */

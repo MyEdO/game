@@ -21,7 +21,7 @@ import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch'
 import { aPassifVisible } from './trauma';
 import { groupesDe } from './groups';
 import { immunityTypes } from './traits/dispatch';
-import { PSY, sousPeur } from './psychology';
+import { isPsychImmune, PSY, sousPeur } from './psychology';
 import type { ActorView, ConditionCtx } from './flowCore';
 import { effectiveTalents } from './talentEffects';
 import { estNavire } from './coque';
@@ -52,6 +52,13 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   let visible: boolean | undefined;
   Object.defineProperty(vue, 'visiblePassive', {
     get: () => (visible ??= aPassifVisible(c, cat)),
+    enumerable: true,
+    configurable: true,
+  });
+  // Paresseux pour la même raison : une seule famille de `Condition` le lit. CRB 115 l.136
+  let immunise: boolean | undefined;
+  Object.defineProperty(vue, 'immunitePsychologique', {
+    get: () => (immunise ??= isPsychImmune(c, undefined, cat)),
     enumerable: true,
     configurable: true,
   });

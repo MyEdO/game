@@ -28,9 +28,9 @@ it('le Talent composé garde la chirurgie et laisse le DR de réussite par nivea
   const { doc } = infirmerie();
   const crb = catalogueDuJeu5e();
   const ldb = catalogueDuBanc();
-  expect(entreeDe('talents', 'chirurgie', crb)).toMatchObject({
-    max: 1, test: null, source: { book: 'core-rulebook-5e', page: 127 },
-  });
+  const chirurgie = entreeDe('talents', 'chirurgie', crb);
+  expect(chirurgie).toMatchObject({ max: 1, source: { book: 'core-rulebook-5e', page: 127 } });
+  expect(chirurgie).not.toHaveProperty('test');
   for (const cat of [crb, ldb]) {
     expect(hasSurgerySkill(doc, cat)).toBe(true);
     expect(talentTestSLBonus(doc, { skill: { id: 'guerison' } }, () => true, cat)).toBe(cat === crb ? 0 : 1);

@@ -284,16 +284,27 @@ export function isUnstable(traits: TraitList | undefined, cat: Catalogue = catal
   return traitCapability(traits, 'unstable', cat);
 }
 
-/** Insensible à la douleur (LDB 85 l.195) : pénalités de Critiques (hors amputations) ignorées. */
+/** Insensible à la douleur : capacité `painless`. LDB 85 l.195 */
 export function isPainless(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'painless', cat);
 }
 
 
 // ── Psychologie / IA ──────────────────────────────────────────────────────────────────────────────
-/** Belliqueux (LDB 85 l.51) : immunité psy si plus d'Avantages que `foesMaxAdvantage`. */
+/** Belliqueux : capacité `psychImmuneIfAhead`, comparée à `foesMaxAdvantage`. LDB 85 l.51 */
 export function bellicosePsychImmune(c: Pick<Combatant, 'traits' | 'advantage'>, foesMaxAdvantage: number, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(c.traits, 'psychImmuneIfAhead', cat) && elanDe(c) > foesMaxAdvantage;
+}
+
+/** Les Psychologies auxquelles un Trait du porteur immunise tant qu'il a du Momentum (`psychImmuneAvecElan`). CRB 115 l.19 */
+export function immunitesPsyAvecElan(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return (traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.psychImmuneAvecElan ?? []);
+}
+
+/** La Caractéristique sur laquelle le porteur fait un Test fondé sur `ck` : celle qu'un de ses Traits y substitue
+ *  (`substitueLaCaracteristique`), sinon `ck`. CRB 115 l.70 */
+export function caracteristiqueSubstituee(traits: TraitsDesignes | undefined, ck: CharKey, cat: Catalogue = catalogueDuProcessus()): CharKey {
+  return (traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.substitueLaCaracteristique).find((s) => s?.de === ck)?.par ?? ck;
 }
 
 /** Fabriqué (LDB 85 l.142). */
@@ -306,9 +317,14 @@ export function isBestial(traits: TraitList | undefined, cat: Catalogue = catalo
   return traitCapability(traits, 'bestial', cat);
 }
 
-/** À sang-froid (LDB 85 l.13) : peut inverser ses Tests de FM échoués. */
+/** À sang-froid : capacité `coldBlooded`. LDB 85 l.13 */
 export function isColdBlooded(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'coldBlooded', cat);
+}
+
+/** Les États dont un Trait du porteur diffère le premier retrait après chaque gain (`premierRetraitDiffere`). CRB 115 l.62 */
+export function retraitsDifferes(c: Pick<Combatant, 'traits'>, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return (c.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.premierRetraitDiffere ?? []);
 }
 
 /** Stupide (LDB 85 l.335). */

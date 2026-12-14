@@ -23,7 +23,8 @@ import {
   plancher,
   traitOctroyeLisible,
 } from './humanize';
-import { CHAR_LABELS, HIT_LOCATION_LABELS } from '../../engine/types';
+import { CHAR_LABELS, HIT_LOCATION_LABELS, montantAffiche } from '../../engine/types';
+import { lignesSocialesDeLaPsy } from '../../engine/skills';
 import { giveTrappingLabel } from '../../engine/items';
 import { deDeLaTableTiree, facesDuDe, fourchette } from '../../engine/tables';
 import { statName } from '../../engine/statEntry';
@@ -129,11 +130,12 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     }
     case 'beginPsych': {
       const label = refLabel('psychologies', { id: o.type.id }, undefined, cat);
-      // LDB 21 l.19, l.25, l.48
-      const mod = o.active === false ? entreeDe('psychologies', o.type.id, cat)?.containedSocialMod : undefined;
+      // LDB 21 l.19, l.25, l.48 ; CRB 041 l.17 ; CRB 115 l.15
+      const entree = o.active != null ? entreeDe('psychologies', o.type.id, cat) : undefined;
+      const sociales = entree ? lignesSocialesDeLaPsy(entree, o.active === true) : [];
       const badge = [
         (o.cible ? libelleDeCible(cibleDeRef(o.cible), undefined, cat) : undefined) ?? (o.indice != null ? humanizeFormula(o.indice, cat) : undefined),
-        mod != null ? t('codex.ligne.sociabilite', { mod: avecSigne(mod) }) : undefined,
+        ...sociales.map((l) => t('codex.ligne.sociabilite', { mod: montantAffiche(l) })),
       ].filter((s) => !!s).join(' · ') || undefined;
       return { t: 'ref', category: 'psychologies', id: o.type.id, label, show: label, badge };
     }

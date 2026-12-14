@@ -162,14 +162,14 @@ it('la chirurgie ne répare que la plaie choisie sur un même membre', () => {
 
 // CRB 038 l.17+19+142+192+224+230+240 ; CRB 086 l.234
 describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.27 · %s', (test) => {
-  it.each(['fracture', 'dechirure', 'munition', 'reeducation'] as const)('le double raté blesse sans rouvrir le soin de l’incident en %s', (acte) => {
+  it.each(['fracture', 'dechirure', 'munition-logee', 'reeducation'] as const)('le double raté blesse sans rouvrir le soin de l’incident en %s', (acte) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), desFixes: true });
     const doc = combattantDeTest({ id: 'doc', kind: 'heros', skills: [{ id: test, advances: 10, characteristic: 'intelligence' }] });
     const patient = combattantDeTest({
       ...(test === 'soin-aux-animaux' ? { groups: ['bete'], traits: [{ id: 'bestial' }] } : {}),
       id: 'patient', kind: 'heros', wounds: blessuresDeBase(12, 2), soinRencontreUtilise: true,
-      conditions: acte === 'munition' ? [{ id: 'munition-logee', value: 1 }] : [],
-      traumas: acte === 'munition' ? [] : [{
+      conditions: acte === 'munition-logee' ? [{ id: 'munition-logee', value: 1 }] : [],
+      traumas: acte === 'munition-logee' ? [] : [{
         uid: 'plaie-1', label: 'Lésion', location: 'brasG', crb: true,
         ...(acte === 'reeducation' ? { drCible: 6 } : { kind: acte, severity: 'mineur' as const, recoveryDays: 33, recoveryTotal: 33 }),
       }],

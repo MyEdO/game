@@ -16,7 +16,7 @@ describe('Réduction directe du bras (CRB 038 l.142)', () => {
     const poses: SequelleNeuve[] = [];
     stampCriticalEscalation(poses, { medicalAidGate: {
       label: 'Épaule', drCible: 6, disable: [{ op: 'maxWeaponHands', hands: 1 }],
-      sansAidePrealable: true, recoveryPenalty: [{ op: 'testMod', amount: -1, drDuBras: true }],
+      sansAidePrealable: true, recoveryPenalty: [{ op: 'testMod', amount: -1, unite: 'dr', duBras: true }],
     } }, 'brasG', c, rng, [], undefined, cat);
     c.traumas = avecSequelles([], poses);
     expect(recoverableTraumas(c)).toHaveLength(1);

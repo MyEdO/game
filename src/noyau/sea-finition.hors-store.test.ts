@@ -153,7 +153,10 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
   });
 
   it('la bande d’Épuisement à deux rangées, l’une ratée : exactement le fait de +1 Exténué de qui l’a ratée (MDG 13 l.111)', () => {
-    const [rate, tient] = get().party;
+    // Qui rate n'est pas Surchargé : ni la bourse du groupe (`party[0]`) ni objet porté. LDB 61 l.33
+    const [, sansCharge, tient] = get().party;
+    const rate = { ...sansCharge!, items: [] };
+    set({ party: get().party.map((h) => (h.id === rate.id ? rate : h)) } as never);
     const rangee = (h: Combatant, reussi: boolean) => ({ difficulty: 'complexe' as const, teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 40, target: 40,
       result: reussi ? { roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true) } : { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) } });
     set({ pendingCascade: cascadeDeTest([{ id: 'bande-ep', kind: 'mer-epuisement', label: fixtureText('Épuisement'), aggregate: 'none', participants: [rangee(rate!, false), rangee(tient!, true)] }]) });

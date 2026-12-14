@@ -1,5 +1,6 @@
 import { elanFixe } from './elan.testkit';
 import { findTrappingById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { resolveMelee, resolveRanged } from './combat';
 import { cannotDefend, poserEtatAAuteur } from './conditions';
@@ -33,7 +34,7 @@ describe('Attaque contre un Inconscient (LDB 16 l.113)', () => {
   it('un Inconscient ne peut pas se défendre', () => {
     const ko = mk();
     poserEtatAAuteur(ko, 'inconscient', 1, null);
-    expect(cannotDefend(ko)).toBe(true);
+    expect(cannotDefend(ko, catalogueDuProcessus())).toBe(true);
   });
 
   it('mêlée : touche automatiquement même sur un jet raté (98) et inflige un Critique', () => {

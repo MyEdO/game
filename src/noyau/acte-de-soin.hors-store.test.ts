@@ -64,10 +64,10 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
 
   it('jet lancé : l’acte refusé, dit « Le jet est lancé. »', () => {
     poser([hero({ id: 'doc' }), saignant()]);
-    expect(banc.getState().pendingHeal?.mode).toBe('hemorragie');
+    expect(banc.getState().pendingHeal?.mode).toBe('hemorragique');
     banc.getState().jetLancer('soins');
     const lance = banc.getState().pendingHeal;
-    banc.getState().jetRegler('soins', 'mode', 'hemorragie');
+    banc.getState().jetRegler('soins', 'mode', 'hemorragique');
     expect(banc.getState().pendingHeal).toBe(lance);
     expect(dernierRefus()).toBe('Le jet est lancé.');
   });
@@ -86,7 +86,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
   it('Rééducation sans Aide Médicale : refusée, dit « Aide Médicale requise avant de rééduquer le membre. »', () => {
     poser([hero({ id: 'doc' }), saignant({ traumas: [{ uid: 't1', label: 'Épaule luxée', location: 'brasD', drCible: 6, awaitingMedicalAid: true, ops: [] }] })]);
     banc.getState().jetRegler('soins', 'mode', 'reeducation');
-    expect(banc.getState().pendingHeal?.mode).toBe('hemorragie');
+    expect(banc.getState().pendingHeal?.mode).toBe('hemorragique');
     expect(dernierRefus()).toBe('Aide Médicale requise avant de rééduquer le membre.');
   });
 
@@ -94,7 +94,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
     poser([saignant({ wounds: blessuresDeBase(12, 4) })], { npc: BARBIER });
     creditBourse(banc.getState, banc.setState, 'p', { gold: 5, silver: 0, brass: 0 });
     expect(banc.getState().pendingHeal?.mode).toBe('blessures');
-    banc.getState().jetRegler('soins', 'mode', 'hemorragie');
+    banc.getState().jetRegler('soins', 'mode', 'hemorragique');
     expect(banc.getState().pendingHeal?.mode).toBe('blessures');
     expect(dernierRefus()).toBe('Barbier ne propose pas cet acte.');
   });
@@ -102,20 +102,20 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
   it('aucun chirurgien au groupe : la Chirurgie refusée, dit « Aucun soigneur du groupe n’a le Talent Chirurgie. »', () => {
     poser([hero({ id: 'doc' }), saignant({ traumas: [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never] })]);
     banc.getState().jetRegler('soins', 'mode', 'chirurgie');
-    expect(banc.getState().pendingHeal?.mode).toBe('hemorragie');
+    expect(banc.getState().pendingHeal?.mode).toBe('hemorragique');
     expect(dernierRefus()).toBe('Aucun soigneur du groupe n’a le Talent Chirurgie.');
   });
 
   it('aucun soigneur au groupe : aucun brouillon ; le verdict dit « Aucun membre du groupe ne peut tenter un Test de Guérison. »', () => {
     poser([saignant()]);
     expect(banc.getState().pendingHeal).toBeNull();
-    expect(refusDeLActeALInfirmerie(banc.getState(), 'hemorragie')).toBe('Aucun membre du groupe ne peut tenter un Test de Guérison.');
+    expect(refusDeLActeALInfirmerie(banc.getState(), 'hemorragique')).toBe('Aucun membre du groupe ne peut tenter un Test de Guérison.');
   });
 
   it('raison du patient : Blessures pleines, dit « Blessures au maximum »', () => {
     poser([hero({ id: 'doc' }), saignant()]);
     banc.getState().jetRegler('soins', 'mode', 'blessures');
-    expect(banc.getState().pendingHeal?.mode).toBe('hemorragie');
+    expect(banc.getState().pendingHeal?.mode).toBe('hemorragique');
     expect(dernierRefus()).toBe('Blessures au maximum');
   });
 
@@ -133,7 +133,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
     const chir = hero({ id: 'chir', label: 'Chirurgienne', skills: [{ id: 'guerison', advances: 5, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] });
     poser([doc, chir, saignant({ traumas: [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never] })]);
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { doc: 1, chir: 2, p: 0 }, slots: [1, 2, 0, 0], seatNames: { 0: 'Hôte', 1: 'A', 2: 'B' } } } as never);
-    expect(banc.getState().pendingHeal).toMatchObject({ mode: 'hemorragie', healerId: 'doc' });
+    expect(banc.getState().pendingHeal).toMatchObject({ mode: 'hemorragique', healerId: 'doc' });
     const lancer = () => [0, 1, 2].map((siege) => intentAllowedFor(banc.getState(), siege, 'jetLancer', ['soins']));
     expect(lancer()).toEqual([false, true, false]);
     banc.getState().jetRegler('soins', 'mode', 'chirurgie');
@@ -145,7 +145,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
     poser([hero({ id: 'p', label: 'Patient', skills: [], wounds: blessuresDeBase(12, 4) })], { npc: BARBIER });
     creditBourse(banc.getState, banc.setState, 'p', { gold: 5, silver: 0, brass: 0 });
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { p: 1 }, slots: [1, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } }, journal: [] } as never);
-    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetRegler', ['soins', 'mode', 'hemorragie'])).toBe('appliquee');
+    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetRegler', ['soins', 'mode', 'hemorragique'])).toBe('appliquee');
     expect(banc.getState().pendingHeal?.mode).toBe('blessures');
     expect(banc.getState().journal).toEqual([]);
   });
@@ -206,7 +206,7 @@ describe('ouvrirLaGuerison et `soins.mode` lisent le filtre de combat', () => {
   it('Hémorragie demandée en combat : le jet se pose', () => {
     poserLeCombat('local');
     banc.getState().ouvrirLaGuerison('al');
-    banc.getState().jetRegler('soins', 'mode', 'hemorragie');
-    expect(banc.getState().pendingHeal?.mode).toBe('hemorragie');
+    banc.getState().jetRegler('soins', 'mode', 'hemorragique');
+    expect(banc.getState().pendingHeal?.mode).toBe('hemorragique');
   });
 });

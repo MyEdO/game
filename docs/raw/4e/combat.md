@@ -1868,6 +1868,10 @@ Les États **Exténué** dus à l'Encombrement sont **accumulés à la fin d'une
 
 > « chaque fois que vous gagnez un État _Exténué_ en étant Surchargé, pour une raison autre que la Surcharge, gagnez +1 État supplémentaire. » — `LDB 61 l.33`
 
+Le retrait de cet Exténué supplémentaire n'est pas dit. LDB 16 l.92 laisse alléger la charge « peut permettre » de retirer l'Exténué dû à la charge, LDB 61 l.48 réserve au long repos la Fatigue du voyage. Valeur `maison` : le pion de plus est un Exténué ordinaire, retiré comme les autres.
+
+> « Pour retirer un État _Exténué_, il faut normalement du repos, un Sort ou un effet divin, mais, dans certaines conditions, par exemple lorsque l'État _Exténué_ est dû à une charge portée trop importante (voir Encombrement à la page 293), le fait de faire des modifications (comme porter moins de pièges, par exemple), peut permettre de retirer l'État. » — `LDB 16 l.92`
+
 > « Des pénalités de Mouvement pour l'Encombrement sont appliquées immédiatement et peuvent seulement être retirées en se débarrassant de l'Équipement. » — `LDB 61 l.44`
 
 **Note de référencement** : ce chapitre est **LDB 61 — « Encombrement »** (le chapitre 62 du livre est « Les armes »). La table « Exemples d'Encombrement » et toutes les règles ci-dessus vivent dans `61 - Encombrement.md`.
@@ -2399,7 +2403,9 @@ Chaque arme peut porter un ou plusieurs **Atouts** (avantages) et **Défauts** (
 
 #### Règle — Retrait d'un projectile Empaleuse (LDB 62 l.250)
 
-> « Si l'empalement vient d'une **arme à distance**, la munition utilisée s'est fermement logée dans le corps de la cible. Les **flèches et les carreaux** nécessitent un **Test de Guérison Intermédiaire** pour être retirés – les **balles** nécessitent un **chirurgien** (Talent Chirurgie). Chaque flèche ou balle **non retirée vous empêche de guérir 1 de vos Blessures**. » — `LDB 62 l.250`
+> « Si l'empalement vient d'une arme à distance, la munition utilisée s'est fermement logée dans le corps de la cible. Les flèches et les carreaux nécessitent un Test de Guérison Intermédiaire pour être retirés – les balles nécessitent un chirurgien (voir le Talent Chirurgie au Chapitre 4 : Compétences et Talents). Chaque flèche ou balle non retirée vous empêche de guérir 1 de vos Blessures. » — `LDB 62 l.250`
+
+Le chirurgien est le porteur du Talent Chirurgie ([talents.md § Chirurgie](talents.md#chirurgie), LDB 10 l.182-184) : la balle logée porte le verrou de la Chirurgie, levé par l'acte Opérer. Une arme de jet (Javelot, LDB 62 l.88) ne loge rien : le passage ne nomme que flèches, carreaux et balles (valeur `maison` de l'État Munition logée).
 
 ### Défauts d'arme (LDB 63)
 

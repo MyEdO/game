@@ -64,3 +64,11 @@ test('une union qui recopie un espace d’ids est une donnée, hors du lexique',
   assert.doesNotThrow(() => litterauxDuLexique({ acheter: [parametre('char', caracteristique)] }, {}, LEXIQUE, [new Set(['force', 'capacite-de-tir', 'endurance'])]))
   assert.throws(() => litterauxDuLexique({ acheter: [parametre('char', caracteristique)] }, {}, LEXIQUE, [new Set(['force'])]), /acheter\(char\) `force`/)
 })
+
+test('une union qui porte un espace d’ids entier le tient pour une donnée ; ses autres membres restent au lexique', () => {
+  const acte = (...autres) => ({ genre: 'union', membres: [litteral('trot'), ...autres, litteral('force'), litteral('capacite-de-tir')] })
+  const espace = new Set(['force', 'capacite-de-tir'])
+  assert.doesNotThrow(() => litterauxDuLexique({ soigner: [parametre('acte', acte())] }, {}, LEXIQUE, [espace]))
+  assert.throws(() => litterauxDuLexique({ soigner: [parametre('acte', acte(litteral('gallopFast')))] }, {}, LEXIQUE, [espace]), /soigner\(acte\) `gallopFast`/)
+  assert.throws(() => litterauxDuLexique({ soigner: [parametre('acte', acte())] }, {}, LEXIQUE, [new Set([...espace, 'endurance'])]), /soigner\(acte\) `force`/)
+})

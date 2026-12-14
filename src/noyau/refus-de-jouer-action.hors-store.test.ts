@@ -12,6 +12,7 @@ import { emptyScene, type ActionAuthoree, type SceneEntity } from './monde/scene
 type Flow = ActionAuthoree['flow'];
 import { gestesDExploration } from './gestesDExploration';
 import { estOperation } from './acteDeSoin';
+import type { ActeDuCorps } from '../engine/healing';
 import { EFFECT_HANDLERS, applyEffects } from './combatEffects';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { draineCascade } from './cascade.testkit';
@@ -64,14 +65,14 @@ function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
 }
 
 /** Le patient qui porte ce que l'acte traite (`besoinDuMode`). LDB 09 l.256 ; LDB 18 */
-type ActePayant = NonNullable<Extract<Effect, { type: 'medicalAid' }>['acts']>[number]['act'];
+type ActePayant = Exclude<ActeDuCorps, 'bandage'> | 'hemorragique' | 'munition-logee';
 const PATIENTS: Record<ActePayant, () => Combatant> = {
   infection: () => heros({ infectionsDePlaie: 1 }), // CRB 038 l.31
   blessures: () => heros({ wounds: blessuresDeBase(12, 6) }),
-  hemorragie: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
+  hemorragique: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
   traumatisme: () => heros({ traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),
   chirurgie: () => heros({ conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] }),
-  munition: () => heros({ conditions: [{ id: 'munition-logee', value: 1 }] }),
+  'munition-logee': () => heros({ conditions: [{ id: 'munition-logee', value: 1 }] }),
   reeducation: () => heros({ traumas: [{ uid: 'luxation', id: 'epaule-luxee', label: 'Épaule luxée', location: 'brasG', drCible: 6 } as never] }),
 };
 const ACTES = Object.keys(PATIENTS) as (keyof typeof PATIENTS)[];
@@ -89,7 +90,7 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
     expect(estOperation(acte) ? banc.getState().pendingSurgery : banc.getState().pendingHeal?.roll, 'l’acte se joue').toBeTruthy();
 
     // Le contre-exemple doit lui aussi avoir accès aux soins de son édition.
-    const autre = acte === 'blessures' ? 'hemorragie' : 'blessures';
+    const autre = acte === 'blessures' ? 'hemorragique' : 'blessures';
     poser(flow, [PATIENTS[autre]()]);
     const refusee = jouerLOffre();
     expect(refusee.refus, 'un patient que l’acte ne traite pas').toBe(t('medic.acteNonPropose', { pnj: 'Sœur' }));

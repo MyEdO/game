@@ -31,7 +31,151 @@
     },
     "capabilities": {
       "firearm": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "blackpowder",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "91909a9a3fb67733"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.208"
+        },
+        "effects": [
+          {
+            "trigger": "onAttackResolved",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "inebranlable"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "immunitePsychologique",
+                      "who": "target"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "accessible"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "brise"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onAttackResolved",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "talent",
+                  "ref": {
+                    "id": "inebranlable"
+                  }
+                }
+              },
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "brise"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "a-repetition",
@@ -211,19 +355,65 @@
         "attackType": "distance",
         "coupCritique": true,
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "condition",
-                "id": {
-                  "id": "munition-logee"
-                }
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "armeDuGroupe",
+              "marqueur": "lancee"
+            }
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "armeDuGroupe",
+              "marqueur": "poudre"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "munition-logee"
+                    },
+                    "pionDistinct": true,
+                    "unlockBy": "surgery"
+                  }
+                ]
               }
-            ]
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "munition-logee"
+                    }
+                  }
+                ]
+              }
+            }
           }
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.232-234"
         }
       }
     ]

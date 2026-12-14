@@ -161,6 +161,6 @@ describe('Médecin (PNJ) — soins payants (LDB 75), via l’infirmerie', () => 
     const acts = aids.flatMap((e: any) => e.acts as { act: string; montant?: { brass?: unknown } }[]);
     expect(acts.every((a) => typeof a.montant?.brass === 'number' && a.montant.brass >= 4 * 12 && a.montant.brass <= 6 * 12)).toBe(true); // 4-6 pistoles RAW
     const medecin = aids.find((e: any) => e.entityId.id === 'medecin') as any;
-    expect(new Set(medecin.acts.map((a: { act: string }) => a.act))).toEqual(new Set(['blessures', 'hemorragie', 'traumatisme', 'chirurgie']));
+    expect(new Set(medecin.acts.map((a: { act: string }) => a.act))).toEqual(new Set(['blessures', 'hemorragique', 'traumatisme', 'chirurgie']));
   });
 });

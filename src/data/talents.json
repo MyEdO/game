@@ -1020,7 +1020,39 @@
     },
     "combat": {
       "braveheart": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "stout-hearted",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "77757653cd06dc74"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 126,
+          "note": "CRB 021 l.624"
+        },
+        "test": null,
+        "combat": {
+          "premierGainReduit": [
+            "brise"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "combat-deloyal",
@@ -1306,7 +1338,38 @@
         }
       }
     ],
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "battle-rage",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "31fa5a8a5773e23b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.59"
+        },
+        "test": null,
+        "combat": {
+          "frenesieMaitrisee": true
+        },
+        "effects": []
+      }
+    ]
   },
   {
     "id": "cooperatif",
@@ -2122,7 +2185,45 @@
     },
     "combat": {
       "causesFear": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "frightening",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "49fd7e2f3153fd7c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.290"
+        },
+        "test": null,
+        "max": 1,
+        "combat": {
+          "peurChiffree": {
+            "indice": 1,
+            "parTaille": {
+              "grande": 2,
+              "enorme": 2,
+              "monstrueuse": 2
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "endurci",
@@ -2569,6 +2670,103 @@
         "talent": {
           "id": "frenesie"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "flagellant",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6d5e7b7688a81531"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.274"
+        },
+        "test": null,
+        "passive": [],
+        "confereTrait": {
+          "id": "insensible-a-la-douleur"
+        },
+        "effects": [
+          {
+            "trigger": "onWoundLoss",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "psych",
+                      "ref": {
+                        "id": "frenesie"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "frenesie"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "frenesie"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Entrer en Frénésie",
+                "icon": "drapeau/frenesie",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "beginPsych",
+                        "type": {
+                          "id": "frenesie"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -3124,7 +3322,34 @@
     "source": {
       "book": "livre-de-base",
       "page": 139
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "unshakeable",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "45916946f8d6ad3b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.708"
+        },
+        "test": null
+      }
+    ]
   },
   {
     "id": "infatigable",
@@ -5008,7 +5233,39 @@
     },
     "combat": {
       "fearImmune": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fearless-enemy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "928b170957f501c6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.258"
+        },
+        "test": null,
+        "combat": {
+          "immunitePsyEnvers": [
+            "peur"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "saut-carpe",
@@ -5483,6 +5740,26 @@
           "page": 101,
           "note": "MSRC 17 l.332"
         }
+      },
+      {
+        "id": "suivants-de-nurgle",
+        "label": "Suivants de Nurgle",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.162"
+        },
+        "pool": false
+      },
+      {
+        "id": "suivants-de-slaanesh",
+        "label": "Suivants de Slaanesh",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.164"
+        },
+        "pool": false
       }
     ],
     "source": {
@@ -5523,7 +5800,9 @@
           "skill": {
             "id": "commandement"
           },
-          "manual": true
+          "when": {
+            "kind": "roundDeCombat"
+          }
         }
       ]
     },
@@ -5532,7 +5811,80 @@
     "source": {
       "book": "livre-de-base",
       "page": 145
-    }
+    },
+    "maison": "« pendant la guerre » : toute rencontre de combat (LDB 10 l.1081) ; les subalternes : les alliés du camp qui voient le porteur ; « un Test de Force Mentale par Round » : le premier Test de la seule Force Mentale réussi du Round, l’allié « pouvant » ajouter le bonus (LDB 10 l.1085 ; lecture de #6165).",
+    "chefDeGuerre": {
+      "kind": "niveauAuDR",
+      "niveauAuDR": "force-mentale"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "war-leader",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "09f6cf67273aa080"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.720"
+        },
+        "test": null,
+        "maison": "« allies you influence with Leadership during battle » : l’allié sur qui le porteur réussit un Test de Commandement de combat (Encourager : l’allié choisi, et chaque autre allié à qui un État Brisé est retiré ; Transmettre le Momentum ; Diriger l’équipe) (CRB 021 l.720 ; lecture A53 de #6165) ; la valeur empruntée est la valeur de Commandement du porteur, les modificateurs du Test de l’allié restant les siens, et l’allié prend la meilleure des deux (A52) ; elle vaut aussi contre le Calme qu’il oppose à Intimider, dont l’effet est la Peur (CRB 037 l.31-33 ; A55).",
+        "chefDeGuerre": {
+          "kind": "resiste",
+          "resiste": {
+            "id": "peur"
+          },
+          "valideSi": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "condition": "brise"
+                  },
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "condition": "inconscient"
+                  },
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "psych",
+                  "ref": {
+                    "id": "peur"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "sens-aiguise",

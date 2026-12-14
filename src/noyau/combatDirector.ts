@@ -12,6 +12,7 @@
 import type { Get } from './flowTypes';
 import { TEMPO } from './monde/tempo';
 import { lastEventTone, type CombatTone } from './combatLog';
+import { catalogueDu } from '../engine/catalogueDu';
 
 /** Facteur de tenue par ton : un temps fort reste affiché plus longtemps. */
 const TONE_HOLD: Record<CombatTone, number> = { normal: 1, strong: 1.25, grave: 1.5 };
@@ -19,6 +20,6 @@ const TONE_HOLD: Record<CombatTone, number> = { normal: 1, strong: 1.25, grave: 
 /** Tenue (ms) d'un beat : base `TEMPO[base]` × facteur de ton de la dernière ligne importante du combat. */
 export function beatHold(get: Get, base: keyof typeof TEMPO): number {
   const b = get().battle;
-  const tone: CombatTone = b ? lastEventTone(b.log) : 'normal';
+  const tone: CombatTone = b ? lastEventTone(b.log, catalogueDu(get())) : 'normal';
   return Math.round(TEMPO[base] * TONE_HOLD[tone]);
 }

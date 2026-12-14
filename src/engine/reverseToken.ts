@@ -30,7 +30,7 @@ import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
 import { estDistrait } from './effetsActifs';
 import { effectiveSkillCharKey } from './skills';
-import { desavantageDesEtats, isMovementSkill, removeActiveEffects } from './conditions';
+import { avantagesPassifs, desavantageDesEtats, isMovementSkill, removeActiveEffects } from './conditions';
 import type { Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
@@ -182,8 +182,10 @@ export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: numbe
   const deLaCible = (sens: SensDuJeton) => cible.sources.filter((s) => s.sens === sens).length;
   // CRB 037 l.57-67
   const privations = c && coeurDeLaPartie(cat) === '5e' ? desavantagesDePrivation(c, q.characteristic ?? caracDuTest(c, q, cat)) : 0;
-  const etats = c && desavantageDesEtats(c, q, cat) ? 1 : 0;
-  const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage')) - contre.length - deLaCible('desavantage') - privations - etats;
+  const ctx = c && !cible.combat ? { skill: q.skill?.id, characteristic: caracDuTest(c, q, cat) } : undefined;
+  const etats = c && ctx ? desavantageDesEtats(c, ctx, cat).length : 0;
+  const passifs = c && ctx ? avantagesPassifs(c, ctx, cat).length : 0;
+  const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage') + passifs) - contre.length - deLaCible('desavantage') - privations - etats;
   if (!net) return null;
   const m = moduleParLeSolde(roll, cible, net, getTestPolicy(cat));
   const change = m.roll !== roll || m.dr !== 0;

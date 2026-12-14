@@ -351,8 +351,8 @@ describe('le soin de l’hospice', () => {
   it('un acte que l’état du héros ne demande pas est refusé avant tout débit', () => {
     const { e, id } = aLHospice(1, 3);
     try {
-      expect(refusDeLHospice(e, e.heros(id)!, 'hemorragie')).toBeTruthy();
-      expect(confierALHospice(e, id, 'hemorragie')).toBe(refusDeLHospice(e, e.heros(id)!, 'hemorragie'));
+      expect(refusDeLHospice(e, e.heros(id)!, 'hemorragique')).toBeTruthy();
+      expect(confierALHospice(e, id, 'hemorragique')).toBe(refusDeLHospice(e, e.heros(id)!, 'hemorragique'));
       expect(couronnes(e.roster)).toBe(1000);
     } finally { e.session.partie.fermer(); }
   });
@@ -388,7 +388,7 @@ describe('le soin de l’hospice', () => {
       expect(e.journal.join(' '), 'l’opération abandonnée').toContain(t('medic.interrupted', { healer: 'Chirurgien' }));
       expect(opere.traumas, 'la plaie d’origine reste à opérer').toContainEqual(expect.objectContaining({ label: 'Plaie', location: 'corps', needsSurgery: true }));
       expect(opere.criticalWounds ?? 0, 'au seuil des Blessures critiques (LDB 18 l.34)').toBeGreaterThanOrEqual(limiteDeCritiques(opere));
-      const soinsEntreLesPasses = (1000 - couronnes(e.roster) - TARIFS_DE_L_HOSPICE.chirurgie[2]!) / TARIFS_DE_L_HOSPICE.hemorragie[2]!;
+      const soinsEntreLesPasses = (1000 - couronnes(e.roster) - TARIFS_DE_L_HOSPICE.chirurgie[2]!) / TARIFS_DE_L_HOSPICE.hemorragique[2]!;
       expect(Number.isInteger(soinsEntreLesPasses) && soinsEntreLesPasses > 0, 'l’opération, puis chaque soin entre deux passes à son tarif').toBe(true);
       expect(lieu(e, id)?.noeud).toEqual(LOGEMENT_DE_L_HOSPICE);
       expect(e.heros(id)!.sejour).toEqual({ ou: 'hospice', reste: SEMAINE_DE_REPOS, total: SEMAINE_DE_REPOS });

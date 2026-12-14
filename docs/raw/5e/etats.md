@@ -575,7 +575,7 @@ Le résumé d'Appendix IV omet toute la phrase des durées (nuit de sommeil, que
 
 - [Stunned — étourdi : Movement réduit et seuil d'Unconscious](#stunned--étourdi--movement-réduit-et-seuil-dunconscious)
 - [Poisoned — empoisonné : -1 SL, Wound perdue et Endurance](#poisoned--empoisonné---1-sl-wound-perdue-et-endurance)
-- aire `equipement` (fiche à extraire) — Encumbrance, `CRB 085`
+- aire [`equipement`](equipement.md#overburdened--paliers-de-pénalité) — Encumbrance, `CRB 085`
 - aire [`psychologie`](psychologie.md) — *Frenzy*, `CRB 041`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eetatssilence-raw-a-few-minutes-et-a-night-s-sleep)

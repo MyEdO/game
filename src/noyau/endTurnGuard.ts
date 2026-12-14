@@ -2,6 +2,7 @@ import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import type { PendingCleave } from './pendings';
 import { canTakeAction } from '../engine/conditions';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 // GARDE-FOU « TOUR GÂCHÉ » (spec HUD combat §1c-bis, COIN) — module FEUILLE : finir son tour avec
 // l'Action INTACTE demande DEUX gestes. La POLITIQUE est celle de l'entrée de registre `fin-de-tour`
@@ -30,8 +31,8 @@ export function actionPrise(battle: BattleState, pendingCleave: PendingCleave | 
 /** Finir le tour MAINTENANT gâcherait-il l'Action ? (elle est intacte et l'acteur peut encore agir) —
  *  prédicat UNIQUE du garde-fou : l'entrée de registre et la plaque de sortie de la console lisent le
  *  même, elles ne peuvent plus diverger. */
-export function wastesAction(active: Combatant, battle: BattleState, pendingCleave: PendingCleave | null): boolean {
-  return !actionPrise(battle, pendingCleave) && canTakeAction(active);
+export function wastesAction(active: Combatant, battle: BattleState, pendingCleave: PendingCleave | null, cat: Catalogue): boolean {
+  return !actionPrise(battle, pendingCleave) && canTakeAction(active, cat);
 }
 
 /** Le 2ᵉ geste de fin de tour est-il ARMÉ pour l'économie COURANTE ? (`battle.endTurnArmed` porte

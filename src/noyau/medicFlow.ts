@@ -34,6 +34,7 @@ import { touchActors } from './combatOrParty';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { refusEnCombat } from './verrousDeFiche';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
+import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { pushDie } from './rollSeam';
 import { cloturer, revealPurpose, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
@@ -149,7 +150,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
     const { catalogue } = get();
     log.push(...poserLEtat(patient, COND.hemorragique, 1, catalogue, { auteur: null }));
     const plaie = patient.traumas?.find((x) => x.uid === sg.traumaUid);
-    perdreDesBlessures(get, set, patient, harm, plaie?.location ?? 'corps', log, avantLaPasse); // #5173 c.7261759180 Q2
+    perdreDesBlessures(get, set, patient, { blessures: harm, lieu: plaie?.location ?? 'corps', auteur: null, mitigation: 'sans' }, log, avantLaPasse); // #5173 c.7261759180 Q2
   }
   finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   if (get().pendingFateSave?.heroId === patient.id) return;
@@ -184,7 +185,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const sg = garanti(m.surgery, m.patientId ?? undefined, 'opération poursuivie');
   const patient = patientDe(get(), m.patientId);
   const chirurgien = m.npc ? undefined : patientDe(get(), sg.healerId ?? null);
-  const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient));
+  const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient, catalogueDu(get())));
   if (!patient || patient.dead || chirurgienHorsDEtat) return fermerLOperation(get, set);
   if (sg.drCible == null || sg.cumDR < 0) return fermerLOperation(get, set); // CRB 076 l.113
   if (sg.cumDR < sg.drCible) return void set(touchActors(get()));
@@ -198,7 +199,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
       const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
       log.push(...applyOps(patient, penalty, {
         idNeuf, rng: battleRng(), auteurId: null, critiqueId, now, defaultUntilTime: now + d10(battleRng()) * 24 * 60, catalogue,
-        source: { kind: 'regle', id: 'blessures-critiques' },
+        source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetDePerteHorsCoup(get, set),
       }));
     }
     solderLesCritiques(patient, get().catalogue);

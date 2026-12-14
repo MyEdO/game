@@ -2,7 +2,13 @@
  * États (conditions) — Livre de base, chapitre « États ».
  * Gestion minimale pour le combat tactique : ajout, empilement, retrait.
  */
-import { elanDe, perdreLElan } from './elan';
+import {
+  elanDe,
+  perdreLElan,
+  regleDElanJoue,
+} from './elan';
+import { featuresOf } from './combatFeatures/dispatch';
+import { retraitsDifferes, traitPassiveMods } from './traits/dispatch';
 import { suffocationTick } from './suffocation';
 import { plaiesOuvertesActives } from './plaiesOuvertes';
 import { regimeDesBlessures } from './regimeDesBlessures';
@@ -13,6 +19,8 @@ import {
   Combatant,
   ActiveEffect,
   type LigneDeDR,
+  type LigneDeSource,
+  type CharKey,
   ConditionInstance,
   effectRef,
   type ModLine,
@@ -22,6 +30,7 @@ import {
   type ConditionId,
   type RaisonDuRetrait,
   type ReverseQuery,
+  type ContexteDeTest,
   type CauseDuDeces,
 } from './types';
 import { evalCondition, flowLitLaCondition, walkFlow } from './flowCore';
@@ -29,10 +38,12 @@ import { conditionLockCtx } from './actorView';
 import { tickRound, tickTurn, type Duration } from './duration';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait } from './faits';
 import { campOf, estUnHeros } from './relations';
@@ -42,11 +53,13 @@ import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { memeSource } from './suspension';
-import type { GameOp, PairedSense } from './ops';
+import type { GameOp, PairedSense, PerSL } from './ops';
+import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
+import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
 import type { TestDesigne } from './skills';
 import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy } from './grantedTraits';
@@ -73,11 +86,8 @@ import { featureLevel } from './combatFeatures/dispatch';
 import { aaDeathByCriticalCount } from './critical';
  // cycle runtime (critical→combat→conditions) : appelé seulement dans inDeathCondition, jamais à l'init
 
-/** Les 12 États CANONIQUES (LDB 16) à comportement moteur, par `id` STABLE (slug d'etats.json). Le
- *  moteur (pénalités, fin de Round, récupération) les référence via ces constantes — JAMAIS de chaîne
- *  magique. `ConditionInstance.id` reste OUVERT (string) : le Codex peut créer d'AUTRES États (posés/
- *  affichés ; leur mécanique RAW serait à câbler). Chaque valeur est typée par l'espace `etats.json` de
- *  `IdsParEspace` : un id hors catalogue ne compile pas. */
+/** Les ids STABLES des États que le moteur nomme, typés par l'espace `etats.json` de `IdsParEspace` : un id hors
+ *  catalogue ne compile pas. `ConditionInstance.id` reste ouvert à tout État du catalogue. LDB 16 */
 export const COND = {
   assourdi: 'assourdi', aTerre: 'a-terre', aveugle: 'aveugle', brise: 'brise',
   empetre: 'empetre', empoisonne: 'empoisonne', enFlammes: 'en-flammes', extenue: 'extenue',
@@ -89,17 +99,21 @@ function pionsPortes(c: Combatant, id: ConditionId): number {
   return c.conditions.find((etat) => etat.id === id)?.value ?? 0;
 }
 
+/** L'État `id` est-il connu de `cat` (`etatConnu`) ou de l'index des ids (`lecturesDuProcessus`) : compter les pions d'un
+ *  État que le catalogue partiel de la partie ne compose pas ne lève pas ; un id hors des deux LÈVE. #5073 ; #1463 LD.1 */
+function exigerUnEtatCompte(id: string, cat: Catalogue): void {
+  if (!etatConnu(id, cat) && !lecturesDuProcessus().idsDe('etat').has(id)) throw new Error(t('etats.inconnu', { id }));
+}
+
 /** Nombre de pions (cumul) d'un État donné. */
-export function stacks(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus('bibliotheque')): number {
-  etatExige(name, cat);
+export function stacks(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus()): number {
+  exigerUnEtatCompte(name, cat);
   return pionsPortes(c, name);
 }
 
-/** Cet État ne porte-t-il JAMAIS plus d'un pion ? Drapeau de DONNÉE (`etats.json`, `nonCumulable`),
- *  porté par les trois États que le RAW dit non cumulables — LDB 16 l.115 (Inconscient : « L'État
- *  *Inconscient* ne se cumule pas – soit vous êtes *Inconscient*, soit vous ne l'êtes pas. »), l.37
- *  (À Terre), l.137 (Surpris). SOURCE UNIQUE du plafond, lue par la pose NATIVE (`poserEtat`) comme
- *  par la réconciliation des États DÉRIVÉS : deux causes, un seul pion. */
+/** Cet État ne porte-t-il jamais plus d'un pion : champ `nonCumulable` de l'entrée effective. Source unique du plafond,
+ *  lue par la pose native (`poserEtat`) et par la réconciliation des États dérivés. LDB 16 l.37, l.115, l.137 ;
+ *  CRB 042 l.49, l.111, l.125, l.133 */
 export function etatNonCumulable(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   etatExige(id, cat);
   return entreeDe('etats', id, cat)?.nonCumulable === true;
@@ -117,12 +131,12 @@ export const NARRATIVE_MARKERS: readonly { id: string; label: string; severity: 
  *  (`NARRATIVE_MARKERS`), `undefined` hors des deux. SOURCE UNIQUE du jeu d'ids d'État connus : le
  *  prédicat d'une frontière (`!!etatConnu(id)` : console `devtools.condition`), la sévérité (`conditionSeverity`) et l'icone
  *  (`gameIso/effectIcons.conditionMeta`) le composent. */
-export function etatConnu(id: string, cat: Catalogue = catalogueDuProcessus('bibliotheque')): { label: string; severity?: number; icon?: IconId } | undefined {
+export function etatConnu(id: string, cat: Catalogue): { label: string; severity?: number; icon?: IconId } | undefined {
   return entreeDe('etats', id, cat) ?? NARRATIVE_MARKERS.find((marqueur) => marqueur.id === id);
 }
 
 /** L'État `id` que `etatConnu` résout ; un id hors des deux LÈVE (#1463 LD.1, #2995). */
-export function etatExige(id: string, cat: Catalogue = catalogueDuProcessus('bibliotheque')): { label: string; severity?: number; icon?: IconId } {
+export function etatExige(id: string, cat: Catalogue): { label: string; severity?: number; icon?: IconId } {
   const etat = etatConnu(id, cat);
   if (!etat) throw new Error(t('etats.inconnu', { id }));
   return etat;
@@ -130,13 +144,13 @@ export function etatExige(id: string, cat: Catalogue = catalogueDuProcessus('bib
 
 /** Les ids d'État hors de `etatConnu` sous `cat` que portent des combattants PERSISTÉS (sauvegarde, roster, export de
  *  héros), lus tels qu'ils arrivent du stockage : `[]` = le document se charge (#1463 LD.1). */
-export function etatsPortesInconnus(porteurs: unknown, cat: Catalogue = catalogueDuProcessus('bibliotheque')): string[] {
+export function etatsPortesInconnus(porteurs: unknown, cat: Catalogue): string[] {
   if (!Array.isArray(porteurs)) return [];
   return porteurs.flatMap((c: Partial<Pick<Combatant, 'conditions'>> | null) => (Array.isArray(c?.conditions) ? c.conditions : []).map((x) => x.id).filter((id) => !etatConnu(id, cat)));
 }
 
 /** Ids que `etatConnu` résout, catalogue vivant puis marqueurs — la liste rendue par un refus. */
-export function etatIdsConnus(cat: Catalogue = catalogueDuProcessus('bibliotheque')): string[] {
+export function etatIdsConnus(cat: Catalogue): string[] {
   return [...collectionDuCatalogue('etats', cat).map((etat) => etat.id), ...NARRATIVE_MARKERS.map((marqueur) => marqueur.id)];
 }
 
@@ -144,7 +158,7 @@ export function etatIdsConnus(cat: Catalogue = catalogueDuProcessus('bibliothequ
  *  narratifs), `undefined` sinon — la logique reste keyée par ID, le libellé n'est que le motif
  *  cherché dans un texte FRANÇAIS. SOURCE UNIQUE du scan, partagée par l'importance d'un évènement
  *  (`noyau/combatLog`) et son icone (`gameIso/combatNarration`) ; meurt avec le journal STRUCTURÉ (#1330). */
-export function conditionIdInText(text: string, cat: Catalogue = catalogueDuProcessus('bibliotheque')): string | undefined {
+export function conditionIdInText(text: string, cat: Catalogue): string | undefined {
   for (const etat of collectionDuCatalogue('etats', cat)) {
     if (text.includes(dataLabel(etat.label, etat.id))) return etat.id;
   }
@@ -156,7 +170,7 @@ export function conditionIdInText(text: string, cat: Catalogue = catalogueDuProc
  *  CONNU qui n'en déclare pas, un id hors registre LÈVE (`etatExige`). SOURCE UNIQUE partagée par l'icône
  *  (`gameIso/effectIcons.conditionMeta`, `important` = sévérité ≥ 50) ET l'importance d'un évènement de
  *  combat pour le bandeau/la cadence (`noyau/combatLog.isImportantEvent`). */
-export function conditionSeverity(id: string, cat: Catalogue = catalogueDuProcessus('bibliotheque')): number {
+export function conditionSeverity(id: string, cat: Catalogue): number {
   return etatExige(id, cat).severity ?? 10;
 }
 
@@ -198,11 +212,14 @@ export function sansReactionAuxEtats<T>(fn: () => T): T {
   }
 }
 
-/** Retrait d'États « 1 + DR » borné au nombre de pions présents (LDB 16 : Empêtré l.61,
- *  En flammes l.77, Empoisonné l.70, Sonné l.125, arrêt d'Hémorragie l.107). Un Test raté n'en retire aucun. */
-export function recoveredStacks(dr: number, stacks: number, success: boolean): number {
+/** Un pion de plus par DR. LDB 16 l.66, l.76, l.84, l.107, l.127 */
+const UN_PAR_DR: PerSL = { every: 1, amount: 1 };
+
+/** Pions retirés par un Test réussi au DR `dr`, un plus l'échelle `parDR` (`slBonus`), bornés aux `stacks` présents ; aucun sur
+ *  un échec. LDB 16 l.66, l.76, l.84, l.107, l.127 ; CRB 042 l.43 */
+export function recoveredStacks(dr: number, stacks: number, success: boolean, parDR: PerSL = UN_PAR_DR): number {
   if (!success || stacks <= 0) return 0;
-  return Math.min(stacks, 1 + Math.max(0, dr));
+  return Math.min(stacks, 1 + slBonus({ sl: dr }, parDR));
 }
 
 /** EMPILEMENT d'une pose sur un pion DÉJÀ PORTÉ — SOURCE UNIQUE des poseurs (`poserEtat`, cœur de la porte
@@ -255,6 +272,8 @@ export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThresh
   enRencontre?: boolean;
   /** Origine de la pose, distincte de l'identité de son auteur. CRB 038 l.92 */
   causeDInconscience?: ActiveEffect['origineDuCoup'] | 'sort' | 'hemorragie';
+  /** La pose est la fatigue de la Surcharge elle-même (`applyTravelFatigue`). LDB 61 l.33 */
+  deLaSurcharge?: true;
 };
 /** La durée d'une pose, que son fait porte. */
 export type DureeDeLaPose = { roundsLeft: number } | { depuis: number; minutes: number } | { finDeRencontre: true };
@@ -292,13 +311,51 @@ export function poserEtatAAuteur(
   poserEtat(c, id, value, auteur, pose, duree, cat, []);
 }
 
+/** La pose d'un État et ce qu'elle fait à l'élan : sa perte à toute pose (`etat`), ou au seul pion gagné d'une Condition
+ *  (`conditionGagnee`, mesuré par `faitsDesPoses`) ; la réaction `onConditionGained` suit la même règle, une par pose.
+ *  Un État hors de l'édition de la partie ne se pose pas (`offertASonEdition`). CRB 116 l.3-35 ; #1816 ; LDB 16 l.7 */
 function poserEtatSansBascule(
-  c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
+  c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, duree: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): FaitDAvantage | null {
-  let duree = dureeDeLInstance(dureeDeLaPose);
   etatExige(id, cat);
-  const faits: FaitsDeLaPose = { elanEnJeu: elanDe(c) !== 0 && !groupAdvantage(cat) };
-  const perte = faits.elanEnJeu && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'etat', cat) : null; // LDB 16 l.7 ; CRB 042 l.7
+  const entree = entreeDe('etats', id, cat);
+  if (entree && !offertASonEdition(entree, coeurDeLaPartie(cat), cat)) return null;
+  const premiers = pionsDuPremierGain(c, id, value, pose, cat);
+  if (premiers <= 0) return null;
+  const pions = premiers + pionsDeLaSurcharge(c, id, pose, cat);
+  const elanAvant = elanDe(c) !== 0 && !groupAdvantage(cat);
+  const aLaPose = regleDElanJoue('etat', cat);
+  const perteALaPose = elanAvant && aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'etat', cat) : null; // LDB 16 l.7
+  const gagne = faitsDesPoses(c, [id], () => poserLesPions(c, id, pions, sourceId, pose, duree, cat, suites)).length > 0;
+  const faits: FaitsDeLaPose = {
+    elanEnJeu: elanAvant && (aLaPose || (gagne && entreeDe('etats', id, cat)?.condition === true && regleDElanJoue('conditionGagnee', cat))),
+  };
+  const perteAuGain = faits.elanEnJeu && !aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'conditionGagnee', cat) : null; // CRB 042 l.7
+  if (aLaPose || gagne) onConditionGained?.(c, id, faits);
+  return perteALaPose ?? perteAuGain;
+}
+
+/** Les `value` pions de l'État `id` que gagne `c`, un de moins au premier gain de la rencontre d'un État que l'une de ses
+ *  capacités réduit (`premierGainReduit`), compté dans `premiersGainsDeRencontre`. CRB 021 l.624 */
+function pionsDuPremierGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
+  if (value <= 0 || pose.derivedFrom || c.premiersGainsDeRencontre?.includes(id)) return value;
+  if (!featuresOf(c, cat).some(({ def }) => def.premierGainReduit?.some((r) => r === id))) return value;
+  c.premiersGainsDeRencontre = [...(c.premiersGainsDeRencontre ?? []), id];
+  return value - 1;
+}
+
+/** Les pions d'Exténué que gagne de plus `c` Surchargé, au palier atteint (`extenueSupplementaire`), hors fatigue de la
+ *  Surcharge et pions dérivés. LDB 61 l.33 ; LDB 51 l.195 */
+function pionsDeLaSurcharge(c: Combatant, id: string, pose: PoseDEtat, cat: Catalogue): number {
+  if (id !== COND.extenue || pose.derivedFrom || pose.deLaSurcharge || palierAtteint(c, cat) === 0) return 0;
+  return encumbrancePenalties(c, cat).extenueSupplementaire;
+}
+
+/** Les pions que pose `poserEtatSansBascule`, et leurs suites immédiates, versées à `suites`. */
+function poserLesPions(
+  c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
+): void {
+  let duree = dureeDeLInstance(dureeDeLaPose);
   const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte, derivedFrom } = pose;
   // CRB 038 l.111+114+117+155. Un verrou ou une échéance peut n'appartenir qu'aux nouveaux pions.
   const existing = c.conditions.find((x) => x.id === id);
@@ -347,6 +404,8 @@ function poserEtatSansBascule(
       ...(unlockBy != null ? { unlockBy } : {}),
       ...(derivedFrom ? { derivedFrom } : {}),
       ...(sourceId != null ? { sourceId } : {}),
+      ...(entreeDe('etats', id, cat)?.effects?.some((e) => e.tousLes != null) ? { roundsDepuisLaPose: 0 } : {}),
+      ...(!derivedFrom && retraitsDifferes(c, cat).includes(id) ? { retraitDiffere: true as const } : {}),
     });
     if (id === COND.inconscient && pose.causeDInconscience && !isInanimate(c) && regimeDesBlessures(cat).regime === 'crb') {
       if (pose.causeDInconscience === 'hemorragie') c.conditions[c.conditions.length - 1].reveilALArretDuSaignement = true;
@@ -370,8 +429,6 @@ function poserEtatSansBascule(
   if (id === COND.hemorragique || id === COND.inconscient) {
     resoudreHemorragieImmediate(c, suites, cat);
   }
-  onConditionGained?.(c, id, faits);
-  return perte;
 }
 
 /** La pose d'un État qui ne peut mettre hors de combat (`EtatSansAuteur`), sans auteur. */
@@ -452,8 +509,8 @@ export function raisonVerrouDe(c: Combatant, name: string, cat: Catalogue = cata
 
 /** Blessures que la dépense d'un point de Détermination REND en retirant cet État (`EtatData.resolveHeals`,
  *  LDB 17 l.61) — EFFECTIVES : même plafond que le soin lui-même (`cappedHealAmount`, LDB 62 l.250). */
-export function soinDeDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus('bibliotheque')): number {
-  etatExige(conditionId, cat);
+export function soinDeDetermination(c: Combatant, conditionId: string, cat: Catalogue): number {
+  exigerUnEtatCompte(conditionId, cat);
   return cappedHealAmount(c, entreeDe('etats', conditionId, cat)?.resolveHeals ?? 0, cat);
 }
 
@@ -704,16 +761,16 @@ function porteEtat(c: Combatant, id: ConditionId): boolean {
   return c.conditions.some((etat) => etat.id === id);
 }
 
-export function hasCondition(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus('bibliotheque')): boolean {
-  etatExige(name, cat);
+export function hasCondition(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  exigerUnEtatCompte(name, cat);
   return porteEtat(c, name);
 }
 
 /** Pions de l'État `name` POSÉS par la réconciliation d'un canal passif (`ConditionInstance.derivedFrom`).
  *  Lu par les sites qui doivent laisser ces pions-là en place (le sommeil ne dissipe pas un Exténué que
  *  le Malaise porte, LDB 20 l.188 : « dont vous ne pourrez vous défaire qu'une fois votre maladie guérie »). */
-export function derivedStacks(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus('bibliotheque')): number {
-  etatExige(name, cat);
+export function derivedStacks(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus()): number {
+  exigerUnEtatCompte(name, cat);
   return c.conditions.find((x) => x.id === name)?.derivedFrom?.stacks ?? 0;
 }
 
@@ -875,10 +932,8 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
   return sortie;
 }
 
-/** Sommeil MAGIQUE (sort Sommeil → Inconscient À DURÉE ; Belladone/Fleur de lune → Inconscient d'horloge) :
- *  le dormeur est Inconscient MAIS a des PB (≠ un KO à 0 PB). On le distingue par la présence d'une durée
- *  d'État (`roundsLeft`/`untilTime`) sur son Inconscient ET `wounds.current > 0`. Lu par le modifier de
- *  réveil-à-l'attaque (« bruits/bousculade la réveillent », sort Sommeil) — sans MJ, le moteur applique la règle. */
+/** `c` dort : son Inconscient porte une durée (`roundsLeft`/`untilTime`) et il a des Blessures. Lu par le réveil à
+ *  l'attaque. LDB 47 l.269 ; LDB 72 l.18 */
 export function isMagicallyAsleep(c: Combatant): boolean {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
   return !!inc && (inc.roundsLeft != null || inc.untilTime != null) && c.wounds.current > 0;
@@ -897,12 +952,13 @@ function effectGlobalTestMod(e: ActiveEffect): number {
   return e.testModChar == null ? (e.testMod ?? 0) : 0;
 }
 
-/** Lignes des `testMod` GLOBAUX d'effets actifs, partagées par les deux détails nommés : les Sorts
- *  entre eux (LDB 46 l.119) et une même Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité
- *  (`retenirParPool`) ; le reste se somme (LDB 14 l.95). Hors du pool des États (LDB 16 l.13) et
- *  du gate `ignoreStatePenalties`. */
-function effectGlobalTestLines(c: Combatant, cat: Catalogue): ModLine[] {
-  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
+/** Lignes des `testMod` GLOBAUX d'effets actifs, partagées par les deux détails nommés, chacun borné à son contexte
+ *  (`testModContexte`) qui doit être celui du Test (`ctx.contexte`) : les Sorts entre eux (LDB 46 l.119) et une même
+ *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.95).
+ *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 */
+function effectGlobalTestLines(c: Combatant, ctx: Pick<EtatTestCtx, 'contexte'>, cat: Catalogue): ModLine[] {
+  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).filter((e) => e.testModContexte == null || e.testModContexte === ctx.contexte)
+    .map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
   return retenirParPool(lignes).map(({ pool: _pool, ...ligne }) => ligne);
 }
 
@@ -919,15 +975,6 @@ function etatTestMods(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op:
  *  de L'Anguille », MDG 09 l.244 : « peut ignorer un État », UN seul au choix). Σ des effets actifs porteurs. */
 function ignoredStatesCount(c: Combatant): number {
   return (c.activeEffects ?? []).reduce((s, e) => s + (e.ignoreStatesCount ?? 0), 0);
-}
-
-/** Les États qui imposent le Désavantage au Test d'une Caractéristique seule ne se cumulent pas.
- *  CRB 042 l.13+47+49 ; #6164 */
-export function desavantageDesEtats(c: Combatant, q: ReverseQuery, cat: Catalogue): boolean {
-  if (!q.characteristic || q.skill || hasActiveFlag(c, 'ignoreStatePenalties')) return false;
-  const etats = new Set(c.conditions.map((x) => x.id));
-  const concernes = [...etats].filter((id) => entreeDe('etats', id, cat)?.desavantageAuTestBrut === q.characteristic);
-  return concernes.length > ignoredStatesCount(c);
 }
 
 /** Un candidat du POOL non-cumul (LDB 16 l.13), avec l'identité de ce qui l'octroie. `nature` = la
@@ -950,6 +997,49 @@ function dropWorst(cand: PoolCandidate[], n: number): PoolCandidate[] {
  *  ex æquo ne détrône pas le tenant. */
 function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
   return cand.reduce<PoolCandidate | undefined>((best, x) => (best == null || x.amount < best.amount ? x : best), undefined);
+}
+
+/** L'unité d'un modificateur d'État au Test : `pourcent` quand son op ne porte pas d'`unite` ; l'Avantage, qui ne se pose
+ *  pas en pool, se lit à `avantagesPassifs`. */
+type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage'>;
+
+/** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
+ *  (`dropWorst`, MDG 09 l.244) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
+function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Partial<Record<UniteDuPool, PoolCandidate>> {
+  if (hasActiveFlag(c, 'ignoreStatePenalties')) return {};
+  const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
+  for (const m of etatTestMods(c, cat)) {
+    if (m.op.movementOnly && !impliqueDeplacement(ctx, cat)) continue; // LDB 16 l.35, l.64
+    if (m.op.unite === 'avantage' || !etatScopeApplies(m.op, ctx, cat)) continue;
+    cand[m.op.unite ?? 'pourcent'].push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src });
+  }
+  const n = ignoredStatesCount(c);
+  return { pourcent: poolWinner(dropWorst(cand.pourcent, n)), dr: poolWinner(dropWorst(cand.dr, n)), desavantage: poolWinner(dropWorst(cand.desavantage, n)) };
+}
+
+/** Le modificateur de DR que les États de `c` imposent au Test `ctx`, au nom de l'État gagnant. CRB 042 l.11, l.13 */
+export function drDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] {
+  const g = gagnantsDesEtats(c, ctx, cat).dr;
+  return g?.amount ? [{ label: srcLabel(g.src, g.nature, cat), dr: g.amount, famille: 'jet', ref: g.src }] : [];
+}
+
+/** La source de Désavantage que les États de `c` imposent au Test `ctx`, une au plus, au nom de l'État gagnant.
+ *  CRB 042 l.13 ; CRB 024 l.54 */
+export function desavantageDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeSource[] {
+  const g = gagnantsDesEtats(c, ctx, cat).desavantage;
+  return g?.src ? [{ label: srcLabel(g.src, g.nature, cat), famille: 'jet', ref: g.src, sens: 'desavantage', cause: `${g.src.category}/${g.src.id}` }] : [];
+}
+
+/** Les sources d'Avantage que les modificateurs passifs de `c` (`testMod { unite: 'avantage' }`) donnent au Test `ctx`, une
+ *  par modificateur, ceux de tous ses Traits compris : un Avantage ne se cuit pas au profil, à la différence des
+ *  modificateurs de Caractéristique que `passiveMods` ne lit qu'aux Traits appliqués en direct. CRB 024 l.50-54 ;
+ *  CRB 115 l.62 */
+export function avantagesPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeSource[] {
+  const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
+  const mods = [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
+  return mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat)
+    ? [{ label: srcLabel(m.src, '', cat), famille: 'jet' as const, ref: m.src, sens: 'avantage' as const, cause: `${m.src.category}/${m.src.id}` }]
+    : []));
 }
 
 /** Nom d'AFFICHAGE d'un candidat du POOL. RÈGLE GÉNÉRALE (#1153) : une composante se nomme par son
@@ -987,26 +1077,15 @@ export { effectRef } from './types';
  * Les familles se SOMMENT entre elles (LDB 14 l.95).
  */
 export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  let cand: PoolCandidate[] = [];
-  // Endurance de l'anachorète (LDB 42) : « ne subit aucune pénalité causée par les États » —
-  // n'efface QUE les pénalités d'État (l'aura Perturbante est un trait, pas un État).
-  if (!hasActiveFlag(c, 'ignoreStatePenalties')) {
-    for (const m of etatTestMods(c, cat)) {
-      if (m.op.movementOnly && !impliqueDeplacement(ctx, cat)) continue; // LDB 16 l.35, l.64
-      if (!etatScopeApplies(m.op, ctx, cat)) continue;
-      cand.push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src }); // magnitude/portée en données (etats.json) ; déjà ×pions (Exténué)
-    }
-    cand = dropWorst(cand, ignoredStatesCount(c)); // « peut ignorer un État » (MDG 09 l.244)
-  }
   // Auras de combat (`auraMods`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
   // `ignoreStatePenalties` (LDB 42) et dans leur PROPRE pool (LDB 85 l.262).
   const auras: PoolCandidate[] = [];
   for (const m of c.auraMods ?? []) if (m.op.op === 'testMod' && m.op.characteristic == null) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
   const out: ModLine[] = [];
-  for (const best of [poolWinner(cand), poolWinner(auras)]) {
+  for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, poolWinner(auras)]) {
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   }
-  out.push(...effectGlobalTestLines(c, cat));
+  out.push(...effectGlobalTestLines(c, ctx, cat));
   for (const m of passiveGlobalTestParts(c, cat)) {
     const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
     if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
@@ -1025,13 +1104,14 @@ export function combatTestPenalty(c: Combatant, ctx: EtatTestCtx = {}, cat: Cata
 // Représentation) non classables à l'id de base → non couvertes.
 /** Le Test `skill` est-il classé « déplacement » (`SkillData.movement`) ? Réutilisée par #193
  *  (Épaule luxée/Genou démis : `testMod.movementOnly` = MÊME catégorie que l'État À Terre/Empêtré). */
-export function isMovementSkill(skill: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus('bibliotheque')): boolean {
+export function isMovementSkill(skill: string | undefined = undefined, cat: Catalogue): boolean {
   return !!entreeDe('skills', skill, cat)?.movement;
 }
 
 /** CONTEXTE d'un Test lu par le pool d'États (LDB 16 l.13) : Compétence testée, sens sollicité,
- *  maladie à laquelle le Test résiste, déplacement déclaré. */
-export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean }
+ *  maladie à laquelle le Test résiste, déplacement déclaré, Caractéristique testée (absente : celle de la Compétence),
+ *  portée de l'attaque quand le Test en est une. */
+export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest }
 
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */
@@ -1041,17 +1121,20 @@ function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
 
 /** Une pénalité d'État RESTREINTE pèse-t-elle sur ce Test ? Sens (LDB 16 l.29, l.45) : la Compétence
  *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Maladie
- *  (LDB 16 l.105) : le Test résiste à l'une des maladies visées. */
+ *  (LDB 16 l.105) : le Test résiste à l'une des maladies visées. Compétences visées ou exclues (LDB 16 l.52 ;
+ *  CRB 042 l.61), Caractéristique (CRB 042 l.47), Test d'attaque (CRB 036 l.169). */
 function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
   if (op.sense && !(entreeDe('skills', ctx.skill, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
+  if (op.skills && !op.skills.some((r) => r.id === ctx.skill)) return false;
+  if (op.exceptSkills?.some((r) => r.id === ctx.skill)) return false;
+  if (op.characteristic && op.characteristic !== (ctx.characteristic ?? entreeDe('skills', ctx.skill, cat)?.characteristic)) return false;
+  if (op.attaque && !(ctx.attaque && (op.attaque === 'all' || op.attaque === ctx.attaque))) return false;
   return !op.diseases || op.diseases.some((id) => id === ctx.disease);
 }
 
-/** Σ des `testMod` char-QUALIFIÉS ACTIFS (op `testMod{characteristic}` exécutée, #193) pour la Caractéristique
- *  `ck` — POINT UNIQUE partagé par `testValue` (Tests hors-combat), `combatValue`/`defenseValue`
- *  parade (Tests d'arme, `weaponHand` gaté) et `defenseValue` Esquive (`movement:true`). `weaponHand`/
- *  `movement` : contexte du Test COURANT, opposé aux gates portés par l'effet (`testModHand`/
- *  `testModMovementOnly`) — absents des DEUX côtés = mod global (comportement historique). */
+/** Les `testMod` actifs qualifiés par la Caractéristique `ck` (#193), lus par `testValue`, `combatValue` et
+ *  `defenseValue` ; `weaponHand` et `movement` sont le contexte du Test, que filtrent `testModHand` et
+ *  `testModMovementOnly` de l'effet. */
 export function activeCharTestModParts(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): ModLine[] {
   return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testMod ? [{ label: e.label, value: e.testMod, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
@@ -1103,21 +1186,9 @@ export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, c
  */
 export function testStatePenaltyParts(c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   const out: ModLine[] = [];
-  let cand: PoolCandidate[] = [];
-  // Endurance de l'anachorète (LDB 42) : aucune pénalité d'État pour la durée (les modificateurs de
-  // Sort/symptôme restent). Pas d'État du tout : rien à mettre au pool non plus.
-  if (c.conditions?.length && !hasActiveFlag(c, 'ignoreStatePenalties')) {
-    for (const m of etatTestMods(c, cat)) {
-      if (m.op.movementOnly && !impliqueDeplacement({ ...ctx, skill }, cat)) continue; // LDB 16 l.35, l.64
-      if (!etatScopeApplies(m.op, { ...ctx, skill }, cat)) continue;
-      if (m.op.exceptSkills?.some((r) => r.id === skill)) continue; // LDB 16 l.52
-      cand.push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src });
-    }
-    cand = dropWorst(cand, ignoredStatesCount(c)); // « peut ignorer un État » (MDG 09 l.244)
-  }
-  const best = poolWinner(cand);
+  const best = gagnantsDesEtats(c, { ...ctx, skill }, cat).pourcent;
   if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
-  out.push(...effectGlobalTestLines(c, cat));
+  out.push(...effectGlobalTestLines(c, ctx, cat));
   for (const m of passiveGlobalTestParts(c, cat)) {
     const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
     if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
@@ -1132,43 +1203,9 @@ export function testStatePenalty(c: Combatant, skill: string | undefined = undef
 }
 
 /**
- * Bonus pour TOUCHER en mêlée une cible affectée, en lignes NOMMÉES par l'État qui les octroie —
- * SOURCE UNIQUE de la somme (`meleeAttackerBonus`) et de son affichage (chip « +20 À Terre »).
- * Lues en DONNÉES (`incomingAttackMod` des `passive` d'État, kind `etat`). Deux familles :
- *  - INCONDITIONNELS (À Terre/Surpris +20, Aveuglé +10 — `LDB 16 l.35/l.135/l.45`) : le MEILLEUR
- *    seul. `LDB 16 l.13`, `l.37`, `l.137` ; non-cumul sans source : #1138.
- *  - flanc/derrière (Assourdi +10, `flankRear:true`, `LDB 16 l.29`) : bonus SUPPLÉMENTAIRE ADDITIF,
- *    appliqué SEULEMENT si `opts.flankRear` (l'appelant a établi l'angle via le facing) ; « ce bonus
- *    n'est pas augmenté avec de multiples États *Assourdi* » (l.29) → max entre entrées flankRear.
- * Ex æquo : le PREMIER dans l'ordre de collecte l'emporte (comparaison stricte), comme `poolWinner`.
- * L'état de l'adversaire est SITUATIONNEL pour qui le frappe : `famille: 'circonstance'` (partition
- * de `combineMods`, `LDB 14 l.48` et `l.96`), donc plafonné avec les autres circonstances.
- */
-export function meleeAttackerBonusLines(target: Combatant, opts: { flankRear?: boolean } | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  let best: PoolCandidate | undefined;  // pool non-cumul des bonus inconditionnels
-  let flank: PoolCandidate | undefined; // bonus flanc/dos ADDITIF (« supplémentaire »)
-  for (const m of passiveMods(target, cat)) {
-    if (m.kind !== 'etat' || m.op.op !== 'incomingAttackMod') continue;
-    if (m.op.mode !== 'melee' && m.op.mode !== 'all') continue;
-    const cand: PoolCandidate = { amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src };
-    if (m.op.flankRear) { if (opts?.flankRear && cand.amount > (flank?.amount ?? 0)) flank = cand; }
-    else if (cand.amount > (best?.amount ?? 0)) best = cand;
-  }
-  return [best, flank]
-    .filter((c): c is PoolCandidate => !!c?.amount)
-    .map((c) => ({ label: srcLabel(c.src, c.nature, cat), value: c.amount, famille: 'circonstance' as const, ref: c.src }));
-}
-
-/** Σ de `meleeAttackerBonusLines` — la VALEUR que le jet applique (l'affichage et le jet lisent les
- *  mêmes composantes). */
-export function meleeAttackerBonus(target: Combatant, opts: { flankRear?: boolean } | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return meleeAttackerBonusLines(target, opts, cat).reduce((s, l) => s + l.value, 0);
-}
-
-/**
  * Avantage(s) GAGNÉ(s) par l'assaillant qui frappe `target` en mêlée — lu en DONNÉES (`passive`
  * `incomingAdvantage` melee/all, kind `etat`). LDB 16 l.125.
- * Non-cumul : le MEILLEUR seul (comme `meleeAttackerBonus`). ≠ bonus de TOUCHE (`meleeAttackerBonus`).
+ * Non-cumul : le MEILLEUR seul. ≠ bonus de TOUCHE (`incomingAttackLines`).
  */
 export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   let best = 0;
@@ -1180,49 +1217,51 @@ export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catal
   return best;
 }
 
-/** Restrictions d'Action/Mouvement/défense imposées par les STATUTS portés (États ET Psychologie) —
+/** Restrictions d'Action/Mouvement/défense/attaque imposées par les STATUTS portés (États ET Psychologie) —
  *  lues en DONNÉES (`gatingDeStatutSchema`, etats.json/psychology.json), JAMAIS par-nom : un nouvel État/
- *  trait psy déclare son blocage dans le JSON et le moteur l'applique. Agrégation : `action:'none'` et
- *  `cannotDefend` sont des OU (un seul statut bloquant suffit) ; le Mouvement prend le PIRE
+ *  trait psy déclare son blocage dans le JSON et le moteur l'applique. Agrégation : `action:'none'`,
+ *  `cannotDefend` et les portées `interdit` sont des OU (un seul statut bloquant suffit) ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
  *  qui ferme en plus la Course (`refusDeCourse`). */
 export type MouvementDuStatut = 'normal' | NonNullable<GatingDeStatut['movement']>;
 const RANG_DU_MOUVEMENT: Record<MouvementDuStatut, number> = { normal: 0, half: 1, crawl: 2, none: 3 };
-export function conditionGating(c: Combatant, cat: Catalogue = catalogueDuProcessus('bibliotheque')): { noAction: boolean; cannotDefend: boolean; movement: MouvementDuStatut } {
+export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boolean; cannotDefend: boolean; movement: MouvementDuStatut; interdit: Set<Exclude<PorteeDAssaut, 'all'>> } {
   let noAction = false; let cannotDefend = false; let movement: MouvementDuStatut = 'normal';
+  const interdit = new Set<Exclude<PorteeDAssaut, 'all'>>();
   const apply = (g?: GatingDeStatut): void => {
     if (!g) return;
     if (g.action === 'none') noAction = true;
     if (g.cannotDefend) cannotDefend = true;
     if (g.movement && RANG_DU_MOUVEMENT[g.movement] > RANG_DU_MOUVEMENT[movement]) movement = g.movement;
+    for (const p of g.interdit ?? []) for (const x of p === 'all' ? ['melee', 'distance'] as const : [p]) interdit.add(x);
   };
   for (const cond of c.conditions ?? []) apply(entreeDe('etats', cond.id, cat)?.gating);
   for (const p of c.psychState ?? []) apply(entreeDe('psychologies', p.type, cat)?.gating);
-  return { noAction, cannotDefend, movement };
+  return { noAction, cannotDefend, movement, interdit };
 }
 
 /** Ne peut pas se défendre lors d'un Test opposé (Surpris LDB 16 l.135 / Inconscient l.113 « rien faire
  *  de votre tour ») — lu du `gating.cannotDefend` des statuts portés (données, jamais une liste par-nom). */
-export function cannotDefend(c: Combatant, cat: Catalogue = catalogueDuProcessus('bibliotheque')): boolean {
+export function cannotDefend(c: Combatant, cat: Catalogue): boolean {
   return conditionGating(c, cat).cannotDefend;
 }
 
 /** Le combattant peut-il effectuer son Action ce tour ? Faux si un statut porté déclare `gating.action:
  *  'none'` (Sonné « incapable d'effectuer votre Action », LDB 16 l.125 ; Surpris/Inconscient). Données. */
-export function canTakeAction(c: Combatant, cat: Catalogue = catalogueDuProcessus('bibliotheque')): boolean {
+export function canTakeAction(c: Combatant, cat: Catalogue): boolean {
   return !conditionGating(c, cat).noAction;
 }
 
 /** Le combattant peut-il ENTRER en Frénésie : un Test de Force Mentale, donc son Action (`canTakeAction`), capable
  *  et pas déjà en Frénésie. Prédicat du geste `entrerEnFrenesie`, joué par le joueur et par l'IA. LDB 21 l.31 ;
  *  LDB 13 l.106 ; LDB 16 l.125 */
-export function peutEntrerEnFrenesie(c: Combatant, cat: Catalogue = catalogueDuProcessus('bibliotheque')): boolean {
+export function peutEntrerEnFrenesie(c: Combatant, cat: Catalogue): boolean {
   return canTakeAction(c, cat) && isFrenzyCapable(c, cat) && !isFrenzied(c);
 }
 
 /** États portés par `c` dont la DONNÉE déclare `restrictsAction` (Brisé : Mouvement + Action verrouillés
  *  pour fuir/se cacher, LDB 16 l.52) — lus en DONNÉES (etats.json), JAMAIS par-nom. `stacks` = pions portés. */
-export function restrictingConditions(c: Combatant, cat: Catalogue = catalogueDuProcessus('bibliotheque')): { id: string; stacks: number }[] {
+export function restrictingConditions(c: Combatant, cat: Catalogue): { id: string; stacks: number }[] {
   const out: { id: string; stacks: number }[] = [];
   for (const cond of c.conditions ?? []) {
     if (entreeDe('etats', cond.id, cat)?.restrictsAction) out.push({ id: cond.id, stacks: cond.value });
@@ -1232,7 +1271,7 @@ export function restrictingConditions(c: Combatant, cat: Catalogue = catalogueDu
 
 /** Refus de l'État qui verrouille l'Action et le Mouvement du porteur (`restrictsAction`), nommé depuis la
  *  donnée ; `null` s'il est libre. Lu par le gate `hors-verrou-d-etat` et par le clic d'attaque. `LDB 16 l.52`. */
-export function refusVerrouDAction(c: Combatant, cat: Catalogue = catalogueDuProcessus('bibliotheque')): string | null {
+export function refusVerrouDAction(c: Combatant, cat: Catalogue): string | null {
   const verrou = restrictingConditions(c, cat)[0];
   if (!verrou) return null;
   return t('cs.stateLockFlee', { name: nomDe(c), etat: entreeDe('etats', verrou.id, cat)?.label ?? verrou.id });
@@ -1240,7 +1279,7 @@ export function refusVerrouDAction(c: Combatant, cat: Catalogue = catalogueDuPro
 
 /** Le combattant porte-t-il un État qui VERROUILLE son Action (`restrictsAction`) ? Une seule vérité de
  *  données partagée par le gate de hotbar (`armerLeMode`) ET l'IA (`planProactiveSpend`). */
-export function isActionLocked(c: Combatant, cat: Catalogue = catalogueDuProcessus('bibliotheque')): boolean {
+export function isActionLocked(c: Combatant, cat: Catalogue): boolean {
   return restrictingConditions(c, cat).length > 0;
 }
 
@@ -1472,6 +1511,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   // CRB 038 l.155
   for (const x of c.conditions) {
     for (const p of x.pionsLies ?? []) if (p.roundsLeft != null) p.roundsLeft--;
+    if (x.roundsDepuisLaPose != null) x.roundsDepuisLaPose++; // CRB 042 l.73
   }
   echoirLesPions(c, (p) => p.roundsLeft != null && p.roundsLeft <= 0, log, cat);
   // États à DURÉE posés par un sort (« qui dure N Rounds ») : décrément, dissipation à 0.

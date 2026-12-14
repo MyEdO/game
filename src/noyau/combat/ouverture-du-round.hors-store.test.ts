@@ -78,7 +78,7 @@ describe('Ouverture du Round après une révélation d’entretien (#2916)', () 
       { kind: 'etat', fait: faitDEtat(sorciere.id, 'a-terre') },
       { kind: 'etat', fait: faitDEtat(sorciere.id, 'inconscient') },
     ]);
-    expect(chute.map(isImportantEvent)).toEqual([true, true]);
+    expect(chute.map((e) => isImportantEvent(e, CAT))).toEqual([true, true]);
   });
 
   it('séquence en vol d’un autre `purpose` au franchissement : sa fermeture ouvre le Round, une fois', () => {

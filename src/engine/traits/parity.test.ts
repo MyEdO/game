@@ -209,6 +209,10 @@ const DISPATCH = new Set<string>([
   // (achats hors-Carrière au tarif normal — `talentEffects.careerTalentAdditions`) + `capabilities.markMutations`
   // (tirage 1d10/3 Mutations alternées mental/phys, `noyau/monde/spawn.spawnMutations`).
   'marque-de-tzeentch',
+  // Marques de Nurgle et de Slaanesh (CRB 115 l.162, l.164) : `capabilities.psychType`/`psychCible`/`grantGroups`
+  // (parsePsychTraits, `groupesDe`) + `passive` (`charMod`, `grantTalent`, `grantCareerTalent`), même canal que
+  // les Marques de Khorne et de Tzeentch.
+  'marque-de-nurgle', 'marque-de-slaanesh',
   // Ogre (ADE II 2 l.751, folio 31) : `capabilities.encumbranceFactor`/`consumptionFactor` (donnée)
   // — lus par `combatFeatures/dispatch.traitEncumbranceFactor` (composé max talent/trait dans `items.maxEncumbrance`)
   // et `provisions.traitConsumptionFactor` (composé dans `dailyFoodUpkeep`). Canal
