@@ -208,6 +208,22 @@ describe('les variantes du jet de combat', () => {
     });
   });
 
+  it('pose un Test étendu avant le dé : son étape et son Niveau d’incantation, son cumul en pas, sa phrase, ce qu’il décide à droite', () => {
+    const page = fenetre({
+      ...zones, 'fenetre.etape': [ligne('etape', 'Dôme')], 'fenetre.reglages': [],
+      'fenetre.corps': [
+        ligne('ni', 'NI 7'), ligne('sorte', 'Test étendu'), avant, { ...jauge('cumul', 'Cumul', [2, 7]), texte: '2 DR sur 7' }, ligne('phrase', 'Encore 5 DR.'),
+        { type: 'entite', id: 'enjeu', ton: 'neutre', nom: 'Ce qu’elle ouvre', elements: [puce('issue/0', '7 DR cumulés', 'NI 0'), puce('issue/1', 'Critique', 'lançable')] },
+      ],
+    });
+    expect(['sous', 'mot', 'phrase'].map((p) => page.querySelector(`[data-place="fenetre/reglage-${p}"]`)?.textContent)).toEqual(['Dôme · NI 7', 'Test étendu', 'Encore 5 DR.']);
+    const cumul = page.querySelector('[data-place="fenetre/reglage-cumul"]')!;
+    expect([cumul.querySelector('[data-primitive="rangDePas"]')?.getAttribute('aria-label'), cumul.querySelector('[data-texte="cumul"]')?.textContent]).toEqual(['2 sur 7', '2 DR sur 7']);
+    const enjeu = page.querySelector('[data-place="fenetre/droite"] .enjeu')!;
+    expect(enjeu.querySelector('[data-primitive="rubrique"]')?.textContent).toBe('Ce qu’elle ouvre');
+    expect([...enjeu.querySelectorAll('tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))).toEqual([['7 DR cumulés', 'NI 0'], ['Critique', 'lançable']]);
+  });
+
   it('pose à droite ce que le tir vise sans dé, sa vie en jauge sur son maximum', () => {
     const vise: Entite = { type: 'entite', id: 'autre/kurt', ton: 'neutre', nom: 'Kurt', elements: [
       { type: 'portrait', id: 'portrait', combattant: 'kurt' }, ligne('comme', 'Cible du tir'), jauge('blessures', 'Blessures', [9, 14]),
@@ -327,7 +343,7 @@ describe('la fenêtre place par place', () => {
   });
 
   it('laisse à la fenêtre du jet ce que sa table ne place pas', () => {
-    const page = places([mira([]), ligne('ni', 'NI 7')]);
+    const page = places([mira([]), ligne('horsDeLaTable', 'Sans place')]);
     expect(page.querySelector('[data-place="fenetre/gauche"] .camp')).toBeNull();
   });
 });

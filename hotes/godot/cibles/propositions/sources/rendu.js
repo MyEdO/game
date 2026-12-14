@@ -238,12 +238,6 @@
       </div>`,
       droite: `<div class="cibles-du-sort">${c.cibles.map((x) => `<div class="c-s">${portraitDe(x.qui, 'petit')}<div>${Kit.nom({ texte: echapper(qui(x.qui).nom), taille: 'petit' })}${Kit.sousTitre({ texte: echapper(x.comme) })}</div></div>`).join('')}</div>` };
     },
-    /* un Test étendu avant le dé : le Sort et son Niveau d'incantation sur la ligne du jet tombé, le cumul à la place du DR */
-    etendu: (c) => ({
-      ...Kit.reglage({ sous: `${echapper(c.sort)}${Kit.separateur()}Niveau d’incantation ${c.ni}`, mot: 'Test étendu',
-        cumul: `<div class="dr-du-jet rubrique">${Kit.rangDePas({ pleins: c.cumul, total: c.ni, taille: 'petit' })}<b data-texte="cumul">${c.cumul} DR sur ${c.ni}</b></div>`, phrase: echapper(c.phrase) }),
-      ...(c.enjeu ? { droite: enjeuDu(c.enjeu) } : {}),
-    }),
     nature: (c) => ({ ...Kit.reglage({ sous: echapper(c.libelle), mot: 'Test simple', cartes: c.cartes.map(carteDuCentre) }), droite: enjeuDu(c.enjeu) }),
     tests: (c) => {
       const nom = (l) => `${echapper(qui(l.qui).nom)}${l.poste ? `, ${echapper(l.poste)}` : ''}${Kit.separateur()}${echapper(l.test)} ≤ ${l.seuil}${l.de === undefined ? '' : `${Kit.separateur()}dé ${l.de}`}`;

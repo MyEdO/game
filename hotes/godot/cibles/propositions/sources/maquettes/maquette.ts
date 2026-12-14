@@ -251,9 +251,6 @@ export type Centre =
   | { role: 'consigne'; consigne: string }
   /** La Surincantation d'un Sort tombé : les cibles supplémentaires choisies, les pas alloués, chaque axe, les cibles. */
   | { role: 'surincantation'; ni: number; sort: string; supplementaires: { choisies: number; sur: number }; pas: { alloues: number; sur: number }; axes: AxeDeSurincantation[]; cibles: { qui: string; comme: string }[] }
-  /** Un Test étendu avant le dé : le Niveau d'incantation à atteindre, le Sort, le cumul de ses DR, la phrase ; ce qu'il
-   *  décide. */
-  | { role: 'etendu'; ni: number; sort: string; cumul: number; phrase: string; enjeu?: Enjeu }
   /** La nature d'une Influence corruptrice, à choisir avant le dé, et ce que le Test décide. */
   | { role: 'nature'; libelle: string; cartes: Carte[]; enjeu: Enjeu }
   /** Les Tests de plusieurs testeurs, ligne à ligne : leur nom, leur Test commun, chaque ligne, la règle qui les départage ;
