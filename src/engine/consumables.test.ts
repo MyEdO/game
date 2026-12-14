@@ -22,7 +22,7 @@ const doFlow = (ops: import('./ops').GameOp[]): Flow => ({ kind: 'effet', effet:
 const source = { book: 'livre-de-base', page: 307 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const fiche = (id: string, consumable?: Objet['consumable']): Objet => ({
-  id, type: 'trappings', label: id, categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source,
+  id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source,
   ...(consumable ? { consumable } : {}),
 });
 const cat = catalogueDeTest({

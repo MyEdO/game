@@ -34,7 +34,7 @@ const livre = {
   'maladies.json': [{ type: 'maladies', id: maladie, label: 'Maladie du témoin', source, contractDifficulty: 'intermediaire',
     incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: symptome }] }],
   'trappings.json': [MAINS_NUES_DE_TEST, {
-    id: produit, type: 'trappings', label: 'Remède du témoin', categorie: 'trapping', subType: null,
+    id: produit, type: 'trappings', label: 'Remède du témoin', accord: 'masculin', categorie: 'trapping', subType: null,
     availability: null, qualities: [], price: null, source,
     variants: [{ when: { coeur: '5e' }, dose: 'jour', consumableDuration: { hours: 24 }, consumable: {
       kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', label: 'Efficacité' },

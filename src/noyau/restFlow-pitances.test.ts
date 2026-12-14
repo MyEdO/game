@@ -13,7 +13,7 @@ const catalogue = catalogueDeTest({
     couchages: [{ id: 'repas', source }],
   }],
   'trappings.json': [{
-    id: 'vivres-du-banc', type: 'trappings', label: 'Vivres du banc', categorie: 'trapping', subType: null,
+    id: 'vivres-du-banc', type: 'trappings', label: 'Vivres du banc', accord: 'masculinPluriel', categorie: 'trapping', subType: null,
     availability: 'commune', qualities: [], price: null, capabilities: { isRations: true }, source,
   }],
 });

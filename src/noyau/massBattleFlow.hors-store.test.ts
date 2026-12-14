@@ -92,7 +92,7 @@ const catalogueDeBataille = catalogueDeTest({
       source: { book: 'livre-de-base', page: 297 } },
   ],
   'trappings.json': [{
-    id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+    id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee', subType: null,
     availability: null, qualities: [], price: null, unarmed: true, damage: { plusBF: true, flat: 0 },
     source: { book: 'livre-de-base', page: 294 },
   }],

@@ -51,7 +51,7 @@ import {
   skillInstanceLabel,
   sourceRefLabel,
 } from '../data/schemas/catalogue/libelles';
-import type { NatureDeMention, SourceRef } from '../data/schemas/grammaire/valeurs';
+import type { Accord, NatureDeMention, SourceRef } from '../data/schemas/grammaire/valeurs';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';
@@ -87,13 +87,14 @@ export interface ArmureDeLaFiche { localisation: { id: HitLocation; nom: PlayerT
  *  le lit, sa description sous les règles actives, `null` sans description. */
 export interface EntreeDeLaFiche extends Renvoyable { desc: string | null }
 
-/** Une possession : l'objet qui la désigne (`uid`, le premier de celles comptées ensemble), son nom (`itemLabel`), son
- *  icône (`iconeDeLObjet`), où elle est (`etat`), combien en sont portées, l'argent qu'elle tient (`null` sans
+/** Une possession : l'objet qui la désigne (`uid`, le premier de celles comptées ensemble), son nom (`itemLabel`) et son
+ *  accord (celui de son objet du catalogue, le masculin sans lui), son icône (`iconeDeLObjet`), où elle est (`etat`), combien en sont portées, l'argent qu'elle tient (`null` sans
  *  argent), le contenant où elle est rangée, son `uid` et son nom (`null` : en vrac), et l'objet du catalogue qu'elle
  *  instancie (`trappingId`). Des instances égales hors `uid` et `qty`, au même état, qui ne tiennent ni argent ni objet
  *  (`container`), se comptent ensemble. */
 export interface PossessionDeLaFiche extends Renvoyable {
   uid: string;
+  accord: Accord;
   icone: string;
   /** Tenue par le set actif (`enMain`, `isWeaponActive`), portée (`portee`, `equipped` de ce qui n'est pas une arme
    *  à tenir), dans un autre de ses sets (`autrePanoplie`) ; sinon un composant d'incantation (`isSpellComponent`) et
@@ -257,7 +258,8 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     }
     const sac = it.inside ? items.find((i) => i.uid === it.inside) : undefined;
     const possession = {
-      uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it, cat), cat), icone: iconeDeLObjet(it, cat), etat, nombre: unitesDeLObjet(it),
+      uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it, cat), cat), accord: entreeDe('trappings', it.trappingId, cat)?.accord ?? 'masculin',
+      icone: iconeDeLObjet(it, cat), etat, nombre: unitesDeLObjet(it),
       argent: it.money ?? null, contenant: sac ? { uid: sac.uid, nom: itemLabel(sac, cat) } : null,
     };
     possessions.push(possession);

@@ -26,7 +26,7 @@ const NAVIRE = idDeFixture('vehicle', 'navire-de-fixture');
 const BAGAGE = idDeFixture('trapping', 'bagage-de-fixture');
 const OBJET = idDeFixture('trapping', 'objet-de-fixture');
 const objet = (id: string, label: string): NonNullable<LivreDeTest['trappings.json']>[number] =>
-  ({ id, type: 'trappings', label, categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE });
+  ({ id, type: 'trappings', label, accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE });
 
 /** La bête de fixture, un navire et deux objets, déclarés au catalogue de la partie. */
 const CAT = catalogueAvec({

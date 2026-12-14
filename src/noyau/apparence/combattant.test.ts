@@ -66,7 +66,7 @@ const AUTRE_TEINTE = 'combattant-autre-teinte' as Id<'material', 'couleur'>;
 const SOURCE = { book: 'combattant-livre', page: 1 };
 
 const gardeRobe = { type: 'garde-robe' } as const;
-const trappings = { type: 'trappings', categorie: 'melee', subType: null, availability: null, qualities: [], price: null, source: SOURCE } satisfies Omit<NonNullable<LivreDeTest['trappings.json']>[number], 'id' | 'label'>;
+const trappings = { type: 'trappings', accord: 'masculin', categorie: 'melee', subType: null, availability: null, qualities: [], price: null, source: SOURCE } satisfies Omit<NonNullable<LivreDeTest['trappings.json']>[number], 'id' | 'label'>;
 const groupes = { type: 'weaponGroups', kind: 'armour', source: SOURCE } as const;
 const traitNaval = { type: 'naval-traits', desc: 'Trait de fixture.' } as const;
 const groupeCuir = { ...groupes, id: GROUPE_CUIR, label: 'Cuir de test', matiere: 'leather', couche: 0, seuil: 0, teinte: { id: TEINTE_CUIR } } as const;
@@ -123,8 +123,8 @@ const cat = catalogueDeTest({
     { ...gardeRobe, id: POINT_DE_L_ORNEMENT, kind: 'emplacement', label: 'Accroche d’ornement de test', couvreChef: 'ornement' },
   ],
   'trappings.json': [
-    { ...trappings, id: ARME, label: 'Arme tenue de test', shape: { id: FORME } },
-    { ...trappings, id: ARME_RANGEE, label: 'Arme rangée de test', shape: { id: FORME }, rangement: { id: RANGEMENT } },
+    { ...trappings, accord: 'feminin', id: ARME, label: 'Arme tenue de test', shape: { id: FORME } },
+    { ...trappings, accord: 'feminin', id: ARME_RANGEE, label: 'Arme rangée de test', shape: { id: FORME }, rangement: { id: RANGEMENT } },
     { ...trappings, id: OBJET_CASQUE, label: 'Casque de test', categorie: 'armor', loc: 'Tête' },
     { ...trappings, id: OBJET_PLASTRON, label: 'Plastron de test', categorie: 'armor', subType: { id: GROUPE_METAL as Id<'weaponGroup'> }, loc: 'Corps' },
   ],

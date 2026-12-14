@@ -42,7 +42,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 const SOURCE = { book: 'livre-de-base', page: 294 };
 const CAT = catalogueDeTest({
   'trappings.json': [{
-    id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+    id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee', subType: null,
     availability: null, qualities: [], price: null, source: SOURCE, unarmed: true,
     damage: { plusBF: true, flat: 0 },
   }],

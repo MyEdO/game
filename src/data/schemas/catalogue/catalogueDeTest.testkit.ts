@@ -26,7 +26,7 @@ export const livreDe = (cat: Catalogue): LivreDeTest => ({ ...bibliothequeDe(cat
 
 /** Les Mains nues d'un catalogue privé : l'arme de repli que tout recalcul de l'équipement lit (`unarmedWeapon`). */
 export const MAINS_NUES_DE_TEST = {
-  id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+  id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee', subType: null,
   availability: null, qualities: [], price: null, source: { book: 'livre-de-base', page: 1 }, unarmed: true,
   damage: { plusBF: true, flat: 0 },
 } satisfies NonNullable<LivreDeTest['trappings.json']>[number];

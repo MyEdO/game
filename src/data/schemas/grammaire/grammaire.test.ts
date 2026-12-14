@@ -461,7 +461,7 @@ describe('document() — emballage du DATASET par famille (#1467 L1b)', () => {
     // Consommateur : `presetPnjObjet.profil` (`defs-scenes/narratif.ts`), `entreePartielle.optional()` — le sceau le sert.
     expect(parserSousCatalogue(entreePartielle.optional(), undefined, CATALOGUE).success).toBe(true);
     expect(parserSousCatalogue(entreePartielle.optional(), { max: 2 }, CATALOGUE).success).toBe(true);
-    expect(cles).toEqual(['id', 'type', 'label', 'labelF', 'desc', 'descRef', 'source', 'alsoIn', 'maison', 'icon', 'max']);
+    expect(cles).toEqual(['id', 'type', 'label', 'labelF', 'desc', 'descRef', 'source', 'alsoIn', 'maison', 'icon', 'accord', 'max']);
     // Sur un document à `rangee` comme en famille `record`, la charge EST un champ de l'entrée.
     expect(REPLIQUES.rangees.cles).toContain('die');
     expect(REPLIQUES.rangees.cles).toContain('entries');
@@ -630,7 +630,7 @@ describe('tout def `entite` tient son enveloppe de `document()`', () => {
  */
 describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureur ne voit plus', () => {
   const RACINE = resolve(__dirname, '../..');
-  const CLES = ['labelF', 'desc', 'source', 'alsoIn', 'maison', 'icon'] as const;
+  const CLES = ['labelF', 'desc', 'source', 'alsoIn', 'maison', 'icon', 'accord'] as const;
   type Cle = (typeof CLES)[number];
 
   /**
@@ -770,6 +770,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'spells.json · source',
     'tavernGames.json · desc',
     'tavernGames.json · source',
+    'trappings.json · accord',
     'trappings.json · source',
     // #677 — `reseau-routier` naît adopté : ses 15 entrées portent toutes leur folio EDOC, `source`
     // est donc exigible dès la création. `desc` ne l'est pas (les 6 compagnies de la liste l.27-34

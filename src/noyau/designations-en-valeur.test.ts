@@ -364,7 +364,7 @@ it('nomme l’objet à ramasser d’une action de décor sous le catalogue de la
   });
   const livre = (label: string) => catalogueDeTest({
     'trappings.json': [{
-      id, label, type: 'trappings', categorie: 'trapping', subType: null, availability: null, qualities: [],
+      id, label, type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [],
       price: null, source: { book: 'livre-de-base', page: 1 },
     }],
   });

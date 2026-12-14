@@ -1585,7 +1585,7 @@ const CORPS_NEUFS: { readonly [R in RegistreCreable]: (narratif: NarratifBlock, 
   },
   documents: () => ({ titre: tr('ecran.editeur.narratif.documentNeuf'), prose: '' }),
   etats: () => ({ label: tr('ecran.editeur.narratif.etatNeuf'), forme: { kind: 'heros' } }),
-  objets: () => ({ type: 'trappings', label: tr('ecran.editeur.narratif.objetNeuf'), categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }),
+  objets: () => ({ type: 'trappings', label: tr('ecran.editeur.narratif.objetNeuf'), accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }),
 };
 
 /** Ce que l'écriture d'une entrée d'un registre du narratif lui fait porter, la règle de son écrivain web : chaque stade

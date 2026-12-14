@@ -11,7 +11,7 @@ import { ecranDeLaBande, type Membre } from './bande';
 /** Le catalogue de fixture qui porte la Bourse. */
 const CATALOGUE = catalogueDeTest({
   'trappings.json': [{
-    id: 'bourse', type: 'trappings', label: 'Bourse de test', categorie: 'trapping', subType: null,
+    id: 'bourse', type: 'trappings', label: 'Bourse de test', accord: 'feminin', categorie: 'trapping', subType: null,
     availability: null, price: null, qualities: [], source: { book: 'livre-de-base', page: 301 },
   }],
 });

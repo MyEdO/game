@@ -32,7 +32,7 @@ const maladie = (id: string): MaladieDuBanc => ({
   incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: 'jusquAuTraitement', symptoms: [],
 });
 const objet = (id: string, champs: Pick<ObjetDuBanc, 'consumable' | 'reutilisable'>): ObjetDuBanc => ({
-  id, type: 'trappings', label: id, categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, ...champs,
+  id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, ...champs,
 });
 const catalogue = catalogueDeTest({
   ...base,

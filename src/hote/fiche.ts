@@ -55,7 +55,7 @@ import {
   type Renvoyable,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
-import { t } from '../i18n';
+import { t, type MsgKey } from '../i18n';
 import { RESERVES } from './journal';
 import {
   avecCout,
@@ -285,13 +285,18 @@ function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte):
   };
 }
 
-/** Où est la possession `p`, dit en bout de sa ligne : en main, dans une autre panoplie, le Sort qu'un composant
- *  favorise ou qu'il est à lier, le contenant où elle est rangée ; rien de ce qui est porté, que sa rubrique dit. */
+/** « Porté », accordé à la possession (`PossessionDeLaFiche.accord`). */
+const PORTEE = {
+  masculin: 'ecran.fiche.porte', feminin: 'ecran.fiche.portee', masculinPluriel: 'ecran.fiche.portes', femininPluriel: 'ecran.fiche.portees',
+} as const satisfies Record<PossessionDeLaFiche['accord'], MsgKey>;
+
+/** Où est la possession `p`, dit en bout de sa ligne : en main, portée (accordée à elle), dans une autre panoplie, le
+ *  Sort qu'un composant favorise ou qu'il est à lier, le contenant où elle est rangée. */
 function ouEst(p: PossessionDeLaFiche): string | null {
   switch (p.etat?.sorte) {
     case 'enMain': return t('ecran.fiche.enMain');
     case 'autrePanoplie': return t('ecran.fiche.autrePanoplie');
-    case 'portee': return null;
+    case 'portee': return t(PORTEE[p.accord]);
     case 'composant': return p.etat.lie ?? t('ecran.fiche.aLier');
     default: return p.contenant === null ? null : t('ecran.objet.contenant', { contenant: p.contenant.nom });
   }

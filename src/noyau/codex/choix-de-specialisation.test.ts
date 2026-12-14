@@ -24,7 +24,7 @@ import { parserSousCatalogue, jugerSousCatalogue } from '../../data/schemas/cata
 
 const SOURCE = { book: 'livre-de-la-suite-codex', page: 1 };
 const COMPETENCE = { type: 'skills', characteristic: 'dexterite', acces: 'base', desc: 'Compétence de test.', source: SOURCE } as const;
-const OBJET = { type: 'trappings', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE } as const;
+const OBJET = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE } as const;
 const LINGUISTIQUE = {
   id: 'linguistique', type: 'talents', label: 'Talent de lecture', max: 1,
   test: { raw: 'Langue en test', matches: [] }, source: SOURCE,
@@ -60,8 +60,8 @@ const CAT = catalogueDeTest({
     },
   }],
   'trappings.json': [
-    { ...OBJET, id: 'corde', label: 'Corde de la suite', qualities: [] },
-    { ...OBJET, id: 'chambre-commune-nuit', label: 'Chambre de la suite', service: true, qualities: [] },
+    { ...OBJET, accord: 'feminin', id: 'corde', label: 'Corde de la suite', qualities: [] },
+    { ...OBJET, accord: 'feminin', id: 'chambre-commune-nuit', label: 'Chambre de la suite', service: true, qualities: [] },
   ],
 });
 

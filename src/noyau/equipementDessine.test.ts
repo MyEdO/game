@@ -24,7 +24,7 @@ const [lame, hampe] = jugerSousCatalogue(catalogueDesRacines, () => {
 const VARIANTE = 'forme-privee';
 const OBJET = 'objet-prive';
 const instrument: NonNullable<LivreDeTest['trappings.json']>[number] = {
-  id: OBJET, type: 'trappings', label: 'Objet privé', source, categorie: 'melee',
+  id: OBJET, type: 'trappings', label: 'Objet privé', accord: 'masculin', source, categorie: 'melee',
   subType: null, availability: null, price: null, qualities: [],
   damage: { plusBF: true, flat: 4 }, shape: { id: lame }, formChoices: [lame],
 };

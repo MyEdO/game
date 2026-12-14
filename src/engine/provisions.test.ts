@@ -54,7 +54,7 @@ const livreDeNavigation = catalogueDu({})['sea-navigation.json']!;
 
 type VivreDuBanc = NonNullable<LivreDeTest['trappings.json']>[number];
 const vivre = (id: string, label: string, capabilities?: VivreDuBanc['capabilities']): VivreDuBanc => ({
-  id, type: 'trappings', label, categorie: 'trapping', subType: null, enc: 0,
+  id, type: 'trappings', accord: 'masculin', label, categorie: 'trapping', subType: null, enc: 0,
   availability: null, price: null, qualities: [], capabilities, source,
 });
 

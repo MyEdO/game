@@ -41,7 +41,7 @@ const catalogueDeLaMatrice = catalogueDeTest({
     characteristics: [], skills: [], talents: [], status: { tier: 'bronze', standing: 1 }, trappings: [{ id: armeDeTest }], source,
   }],
   'trappings.json': [{
-    id: armeDeTest, type: 'trappings', label: 'Lame de la matrice', categorie: 'melee', subType: null,
+    id: armeDeTest, type: 'trappings', label: 'Lame de la matrice', accord: 'feminin', categorie: 'melee', subType: null,
     damage: { flat: 1, plusBF: true }, availability: null, price: null, qualities: [], source,
   }],
   'etats.json': [

@@ -70,8 +70,8 @@ const catalogue = catalogueDeTest({
     { type: 'symptoms', id: symptome('touxEternuements'), label: 'Toux et éternuements', source: ldb, capabilities: { contagious: true } },
   ],
   'trappings.json': [
-    { id: FRAIS, type: 'trappings', label: 'Vivres frais', categorie: 'trapping', subType: null, availability: null, price: null, qualities: [], source: mdg },
-    { id: BISCUITS, type: 'trappings', label: 'Biscuits de mer', categorie: 'trapping', subType: null, availability: null, price: null, qualities: [], source: mdg, capabilities: { isRations: true } },
+    { id: FRAIS, type: 'trappings', label: 'Vivres frais', accord: 'masculinPluriel', categorie: 'trapping', subType: null, availability: null, price: null, qualities: [], source: mdg },
+    { id: BISCUITS, type: 'trappings', label: 'Biscuits de mer', accord: 'masculinPluriel', categorie: 'trapping', subType: null, availability: null, price: null, qualities: [], source: mdg, capabilities: { isRations: true } },
   ],
   'sea-navigation.json': {
     ...navigation,
