@@ -37,8 +37,8 @@ const champs = {
    *  l'adresse de son passage (`descRef`) ; la liste de l'édition de la partie est celle de la variante de son cœur,
    *  une dépense absente n'y est pas offerte. `reserve` : la réserve que la dépense débite ; `apresLeJet` : la dépense
    *  s'ouvre encore une fois le dé jeté ; `surEchecSeulement` : après un échec seulement ; `resolveWindow` : la fenêtre
-   *  du retrait d'un État porté, qui prime sur celle de l'op porteuse ; `moments` : les moments où une dépense de Destin
-   *  s'offre. Rendue en SECTION de la fiche par `registry.ts`.
+   *  du retrait d'un État porté, qui prime sur celle de l'op porteuse ; `verrouCompris` : le retrait ôte un pion d'un État
+   *  verrouillé ; `moments` : les moments où une dépense de Destin s'offre. Rendue en SECTION de la fiche par `registry.ts`.
    *  LDB 17 l.19-68 ; CRB 025 l.7-32 */
   options: z
     .array(
@@ -50,6 +50,7 @@ const champs = {
         apresLeJet: z.boolean().optional(),
         surEchecSeulement: z.boolean().optional(),
         resolveWindow: fenetreDeDeterminationSchema.optional(),
+        verrouCompris: z.literal(true).optional(),
         moments: z.array(momentDuDestinSchema).optional(),
       }), { type: 'characteristics', exigeProse: true }), {
         id: { label: 'identifiant' },
@@ -60,6 +61,7 @@ const champs = {
         apresLeJet: { label: 'après le jet' },
         surEchecSeulement: { label: 'après un échec seulement' },
         resolveWindow: { label: 'fenêtre du retrait' },
+        verrouCompris: { label: 'verrou compris' },
         moments: { label: 'moments offerts' },
       }),
     )
