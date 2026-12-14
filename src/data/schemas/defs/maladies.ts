@@ -76,7 +76,7 @@ const doc = document(
     edit: { dataset: 'maladies' },
   },
   {
-    exiges: ['desc'],
+    exiges: ['desc', 'source'],
     affinerEntree: (entree) => entree.refine(
       ({ testDeContraction }: { testDeContraction?: SujetDuJet }) =>
         !testDeContraction || testDeContraction.skill != null || testDeContraction.characteristic != null,

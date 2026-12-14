@@ -5,7 +5,7 @@ import type { Combatant } from './types';
 import {
   HEAL_SKILL, isHealable, availableHealModes, healableTargets,
   healWoundsDelta, pionsRetiresParSoins, applyHealWounds, resolveSoinDEtat, retraitParSoins,
-  blessuresRetenues, healDifficulty, soinMagiqueOperant, type ParametresDeSoin,
+  blessuresRetenues, healDifficulty, soinMagiqueOperant, resolveWoundsHeal, type ParametresDeSoin,
 } from './healing';
 import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../data/schemas/defs/etats';
 import { applyOps } from './ops';
@@ -16,7 +16,7 @@ import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { nomDe } from './nom';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 type VarianteDEtat = NonNullable<NonNullable<LivreDeTest['etats.json']>[number]['variants']>[number];
@@ -345,5 +345,40 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     expect(stacks(t, 'munition-logee', cat)).toBe(1);
     const t2 = hero({ id: 't2', conditions: [] });
     expect(resolveSoinDEtat(t2, 'munition-logee', 3, true, G, cat, 3)).toEqual([{ sorte: 'sansObjet', nom: nomDe(t2), raison: { op: 'removeCondition', etat: 'munition-logee' } }]);
+  });
+});
+
+/** Infection mineure sur Échec Stupéfiant de Guérison, sous Aux Armes pour que le régime ne masque pas l'offre : la maladie
+ *  sourcée à `livre`, les livres des deux cœurs déclarés. LDB 09 l.263 ; CRB 116 l.3-35 */
+describe('Infection mineure d’un Échec Stupéfiant de Guérison, lue sur l’offre de la maladie (LDB 09 l.263)', () => {
+  const livreDuCoeur = (id: string, coeur: '4e' | '5e') => ({ id, type: 'books' as const, label: id, abbr: id, language: 'VF', folder: null, coeur });
+  const sousInfection = (coeur: '4e' | '5e', livre: string): Catalogue => {
+    const { regles, ...documents } = livreDe(sous({ 'combat-aa-blessures': 'aa' }, coeur));
+    return composer({
+      ...documents,
+      'books.json': [...(documents['books.json'] ?? []), livreDuCoeur('livre-de-base', '4e'), livreDuCoeur('core-rulebook-5e', '5e')],
+      'maladies.json': [{
+        id: 'infection-mineure', type: 'maladies', label: 'Infection mineure', desc: 'Maladie de fixture.', source: { book: livre, page: 1 },
+        contractDifficulty: 'accessible', incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [],
+      }],
+    }, { regles: regles ?? {}, coeur });
+  };
+  const infecte = (catalogue: Catalogue): boolean => {
+    const patient = hero({ id: 'patient' });
+    resolveWoundsHeal(patient, 0, -6, false, desDuTest, { test: 'guerison', bandages: false }, catalogue);
+    return (patient.diseases ?? []).some((d) => d.id === 'infection-mineure');
+  };
+
+  it('au cœur 4e, la maladie du livre de base est contractée', () => {
+    expect(infecte(sousInfection('4e', 'livre-de-base'))).toBe(true);
+  });
+
+  it('au cœur 5e, la maladie du livre de base n’est pas offerte : aucune infection', () => {
+    expect(infecte(sousInfection('5e', 'livre-de-base'))).toBe(false);
+  });
+
+  /** L'offre décide, pas le cœur : au 5e, la maladie d'un livre sans cœur est offerte et contractée. */
+  it('au cœur 5e, la maladie d’un livre sans cœur est offerte et contractée', () => {
+    expect(infecte(sousInfection('5e', 'aux-armes'))).toBe(true);
   });
 });
