@@ -653,7 +653,7 @@ export class RefIrresoluble extends Error {
 function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehicule: string } | { engin: string }>, cat: Catalogue, id: string, pos?: { x: number; y: number; z?: number }, opts?: SpawnExtras): Combatant {
   if (porteur.vehicule !== undefined) {
     // MDG 13 : la coque (`vehicleCombatant`, facette `hull`), à PV, sans arme ni Mouvement, immune à la Psychologie,
-    // sans `inert` : elle garde son tour et compte à la fin du combat (`checkBattleOver`). `kind: 'ennemi'`, que
+    // sans `inert` : elle garde son tour ; objet inanimé, elle ne tient pas son camp (`checkBattleOver`). `kind: 'ennemi'`, que
     // `side: 'allie'` du membre change en `'heros'` (`combatSlice`).
     const coque = entreeDe('vehicles', porteur.vehicule, cat);
     const c = coque && vehicleCombatant(coque, id);
