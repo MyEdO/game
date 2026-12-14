@@ -1143,6 +1143,7 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'roleSansTitulaire': return t('sansObjet.roleSansTitulaire', { name, role: refLabel('crewRoles', { id: r.role }, undefined, cat) });
     case 'sansVolontaire': return t('eff.volontairesAucun', { question: name });
     case 'pillageSansCargaison': return t('sansObjet.pillageSansCargaison', { name });
+    case 'salissuresAuPire': return t('sansObjet.salissuresAuPire', { name, niveau: r.niveau });
     case 'bourseIntacte': return t('if.noPurseEvent');
     case 'marinSansFiche': return t('sansObjet.marinSansFiche', { name });
     case 'chuteSansDegat': return t('fall.jumpSafe', { name });

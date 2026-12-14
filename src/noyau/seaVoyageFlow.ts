@@ -270,7 +270,7 @@ import { idDansLaSequence, dieStep, participantsDuJet } from './rollSeam';
 import { coqueParId, equipageApte, inBattleId, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
-import { appliquerAuNavire, lierLesRetoursDesMarins, referentDuNavire, scinderLeRetourDesMarins } from './navireOps';
+import { appliquerAuNavire, lierLesRetoursDesMarins, navireVise, referentDuNavire, scinderLeRetourDesMarins } from './navireOps';
 import type { PlayerText } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
@@ -287,7 +287,7 @@ import {
   type RefusNonTentable,
 } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
-import { type Applique } from '../engine/faits';
+import { entreeDeFait, faitDEquipage, faitDeJauge, type Applique } from '../engine/faits';
 import { recapDe } from './recapLine';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 
@@ -497,8 +497,9 @@ export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignV
 export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'reparationTemporaire'>, cat: Catalogue): void {
   syncHullWoundsFromVessel(hull, vessel, cat);
   hull.critEntriesSuffered = vessel.criticals ? [...vessel.criticals] : undefined;
-  if (!vessel.reparationTemporaire) retirerLEtat(hull, REPARATION_TEMPORAIRE, 'tous', cat);
-  else if (!hasCondition(hull, REPARATION_TEMPORAIRE, cat)) poserLEtat(hull, REPARATION_TEMPORAIRE, 1, cat);
+  const portee = hasCondition(hull, REPARATION_TEMPORAIRE, cat);
+  if (!vessel.reparationTemporaire && portee) retirerLEtat(hull, REPARATION_TEMPORAIRE, 'tous', cat);
+  else if (vessel.reparationTemporaire && !portee) poserLEtat(hull, REPARATION_TEMPORAIRE, 1, cat);
 }
 
 const REPARATION_TEMPORAIRE = 'reparation-temporaire';
@@ -3193,8 +3194,10 @@ function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeDuJourna
   const n = recueillis.reduce((s, h) => s + h.count, 0);
   const port = nomDuLieu(get().worldMap, placeId);
   for (const c of livrees) mouvementDeLaBourseDuGroupe(get, set, c.brass);
+  const coque = n ? garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire à quai') : undefined;
+  const { crew: effectif } = shipboardSouls(get());
   return [
-    ...(n ? [ligneDeTexte(t('eff.recueillisEngages', { n }))] : []),
+    ...(coque ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, effectif, effectif + (vessel.crewLost ?? 0)))] : []),
     ...livrees.map((c) => ligneDeTexte(t('eff.commissionLivree', { label: c.label, port, montant: formatMoney(fromBrass(c.brass)) }))),
   ];
 }
@@ -3412,11 +3415,11 @@ export const TABLES = {
       const r = weeklyFoulingLevel(before, step.result.success, get().catalogue);
       const lastTestDay = garanti(step.meta?.foulingDay, step.id, 'jour du Test de Salissures');
       set({ vessel: { ...vessel, fouling: { level: r.level, lastTestDay } } });
-      const line = ligneDeTexte(step.result.success ? t('sv.foulingHolds')
-        : r.gained ? t('sv.fouling', { level: r.level, desc: foulingEffects(r.level, get().catalogue).desc })
-        : t('sv.foulingMax', { level: r.level }));
-      noteSeaLine(get, set, [line]);
-      return { applique: [line] };
+      if (step.result.success) return { applique: [] };
+      const coque = garanti(navireVise(get())?.coque, step.id, 'coque du navire aux Salissures');
+      const j = [r.gained ? entreeDeFait(coque, faitDeJauge(coque, 'salissures', r.level - before, r.level)) : entreeSansObjet(coque, { motif: 'salissuresAuPire', niveau: r.level })];
+      noteSeaLine(get, set, j);
+      return { applique: j };
     },
     /** Réparation par le groupe au chantier, navire à quai (`refusDeGesteAQuai`) : l'issue du Test ouvre ses dés, celui des
      *  Blessures si les pièces du groupe en paient (`plafondDeLaReparationDuGroupe`) ; une réussite sur une coque sans
@@ -3662,19 +3665,22 @@ export const TABLES = {
       // La reprise du jour à la fermeture de cette séquence : la pile (`reprendreLaPile`).
       return { applique: j };
     },
-    /** TRIBUT à Stromfels (A5.3 #327) : livrer un marin = perte réelle d'équipage (`applyVesselCrewLoss`) +
-     *  déplaisir de Manann (facteur de Moral RAW −2d10, MDG 14 : sacrifier une âme à Stromfels, ennemi de
-     *  Manann) ; refuser = abordage immédiat. AUCUNE perte silencieuse (tout dénoué au journal/à l'écran). */
+    /** TRIBUT à Stromfels (A5.3 #327) : livrer un marin (`applyVesselCrewLoss`), et, sous la règle
+     *  `mer-moral-deplaisir-de-manann-au-tribut`, le facteur `deplaisir-de-manann` noté ponctuel pour le prochain recalcul ;
+     *  refuser = abordage immédiat. MDG 14 l.143, l.170 */
     'merPiratesTribut': (get, set, step) => {
       const j: EntreeDuJournal[] = [];
       if (step.chosen === 'refuser') {
         j.push(ligneDeTexte(t('sv.tributeRefused')));
         startChaseBoarding(get, set);
       } else {
-        j.push(...applyVesselCrewLoss(get, set, 1, (postes) => indiceDeMembreDuBord(battleRng(), postes)).lignes);
-        j.push(ligneDeTexte(t('sv.sailorGiven')));
-        const ship = get().travelPlan?.vehicle;
-        if (ship) for (const l of applyShipMoraleDelta(get, set, ship, -rollDice(2, 10, battleRng()))) j.push(l); // déplaisir de Manann (MDG 14)
+        j.push(...applyVesselCrewLoss(get, set, 1, (postes) => indiceDeMembreDuBord(battleRng(), postes), 'tribut').applique);
+        const vessel = get().vessel;
+        const ponctuels = vessel?.morale.ponctuels ?? [];
+        const deplaisir = 'deplaisir-de-manann';
+        if (vessel && regle('mer-moral-deplaisir-de-manann-au-tribut', get().catalogue) && !ponctuels.includes(deplaisir)) {
+          set({ vessel: { ...vessel, morale: { ...vessel.morale, ponctuels: [...ponctuels, deplaisir] } } });
+        }
       }
       return { applique: j };
     },

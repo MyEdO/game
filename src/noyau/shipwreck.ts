@@ -101,8 +101,7 @@ function shorePlace(get: Get): MapPlace | undefined {
 /** Le navire de campagne sombre : l'État Naufrage sur sa coque, à moins que l'Inondation ne l'y ait déjà posé.
  *  MDG 13 l.674 */
 function sombrerAvecLeNavire(get: Get, set: Set): Applique {
-  const visee = navireVise(get());
-  const coque = visee && ('enVoyage' in visee ? visee.enVoyage : visee.bati.hull);
+  const coque = navireVise(get())?.coque;
   if (!coque || hasCondition(coque, ETATS_HORS_DE_COMBAT.vehicule, get().catalogue)) return [];
   return appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id: ETATS_HORS_DE_COMBAT.vehicule }, value: 1 }] }, {
     idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: t('wreck.title'),

@@ -90,11 +90,13 @@ import {
   type ChampDeReserve,
   type DureeDuFait,
   type FaitApplique,
+  type FaitDeJauge,
   type IssueDObjet,
   type MitigationDesBlessures,
   type ObjetTenu,
   type OpAppliquee,
   type PrixDuNegoce,
+  type RaisonDEquipage,
 } from '../engine/faits';
 import type { SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
@@ -410,6 +412,39 @@ export interface DetailDuRetrait {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `jauge`. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148
+ */
+export interface DetailDeJauge {
+  /** Le score du navire : `moral`, `manann` ou `salissures`. */
+  jauge: FaitDeJauge['jauge'];
+  /** La jauge après le fait. */
+  total: number;
+  /** Le facteur qui a joué : son id et son libellé à la naissance du fait. */
+  facteur?: Designe;
+  /** La bande de Moral atteinte, quand le fait en change. */
+  bande?: Designe;
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `equipage`. MDG 12 l.85 ; MDG 14 l.293-302
+ */
+export interface DetailDEquipage {
+  /** Pourquoi l'effectif varie : `perte`, `mort`, `desertion`, `tribut`, `recrue`, `recueilli`, `engage`, `congedie` ou
+   *  `ajustement`. */
+  raison: RaisonDEquipage;
+  /** Effectif présent après le fait. */
+  effectif: number;
+  /** Effectif nominal du navire. */
+  nominal: number;
+  /** Le rôle visé : son id et son libellé à la naissance du fait. */
+  role?: Designe;
+  /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre. */
+  solde?: number;
+}
+
+/**
+ * @contrat Vue
  * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie et l'Aide Médicale
  * n'en portent aucun.
  */
@@ -461,7 +496,11 @@ export type DetailDeConsequence =
   /** Genre `mort`. */
   | DetailDeMort
   /** Genre `retrait`. */
-  | DetailDuRetrait;
+  | DetailDuRetrait
+  /** Genre `jauge`. */
+  | DetailDeJauge
+  /** Genre `equipage`. */
+  | DetailDEquipage;
 
 /**
  * @contrat Vue

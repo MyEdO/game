@@ -349,7 +349,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
   });
 
   it('patch morale seul → score changé, semaine/facteurs préservés', () => {
-    banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 3, factors: ['a'] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 3, factors: ['a'] } } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', morale: 20 }]);
     expect(banc.getState().vessel?.morale).toEqual({ score: 20, lastMoraleWeek: 3, factors: ['a'] });
   });
