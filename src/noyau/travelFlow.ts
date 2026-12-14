@@ -76,7 +76,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
-import { entreeDeFait, type Applique } from '../engine/faits';
+import type { Applique } from '../engine/faits';
 import type { Money } from '../engine/money';
 import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
@@ -815,7 +815,7 @@ function runTravelDays(get: Get, set: Set): void {
       const overBudget = totalFoot > base + 1e-9 && !prior.marched;
       for (const h of party) {
         if (h.dead || h.outOfRencontre) continue;
-        if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue).map((f) => entreeDeFait(h, f)); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
+        if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
         if (overBudget) marchHeroes.push(h.id);
       }
       if (overBudget && marchHeroes.length) markMarchedToday(get, set, today0);

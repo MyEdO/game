@@ -170,6 +170,14 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     expect([areGrappling(vif('h'), vif('e')), hasCondition(vif('h'), COND.empetre), g().battle!.acted, g().pendingCascade]).toEqual([false, false, false, null]);
   });
 
+  it('briser dit tout l’Empêtré du héros retiré (LDB 14 l.161)', () => {
+    lutte({ advantage: elanFixe(2), conditions: [{ id: COND.empetre, value: 2, sourceId: 'e' }] });
+    const l0 = g().battle!.log.length;
+    g().ouvrirLEmpoignade('e');
+    draineCascade(g, 5, undefined, () => 'briser');
+    expect(faitsDepuis(l0)).toEqual([{ sorte: 'fait', fait: { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.empetre, valeur: -2, tous: true }, nom: 'h' }]);
+  });
+
   it('l’Avantage supérieur et une arme à distance : briser par défaut', () => {
     lutte({ advantage: elanFixe(2), weapons: [ARC] });
     g().ouvrirLEmpoignade('e');

@@ -22,7 +22,6 @@ import { rollTest, type TestResult } from './tests';
 import { effectiveChar, bonus } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import {
-  removeCondition,
   retirerLEtat,
   reprendreConnaissance,
   stacks,
@@ -30,7 +29,6 @@ import {
   nightmareCheck,
   syncDerivedConditions,
   derivedStacks,
-  faitsDesPoses,
   COND,
   TEST_DES_CAUCHEMARS,
 } from './conditions';
@@ -246,10 +244,7 @@ export function applyRecoveryDay(
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
     reprendreConnaissance(c, a, undefined, cat);
-    const aTerre = stacks(c, COND.aTerre, cat);
-    if (aTerre > 0) {
-      for (const f of faitsDesPoses(c, [COND.aTerre], () => removeCondition(c, COND.aTerre, aTerre, a, cat))) a.push(entreeDeFait(c, f));
-    }
+    a.push(...retirerLEtat(c, COND.aTerre, stacks(c, COND.aTerre, cat), cat));
   }
   // Le réveil ci-dessus retire TOUT l'Inconscient : celui qu'un fait toujours vivant PORTE (Fièvre
   // (Grave), LDB 20 l.170 — « vous obligeant à rester alité ») revient par la réconciliation.

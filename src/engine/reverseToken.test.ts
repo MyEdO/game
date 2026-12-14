@@ -19,27 +19,27 @@ const mk = (): Combatant => combattantDeTest({ label: 'X' });
 
 describe('consumeReverseToken (LDB 23 l.209/218)', () => {
   it('0 excédent : sans jeton, rien à consommer', () => {
-    expect(consumeReverseToken(mk(), { skill: { id: 'corps-a-corps' } }, CAT)).toBe(false);
+    expect(consumeReverseToken(mk(), { skill: { id: 'corps-a-corps' } }, [], CAT)).toBe(false);
   });
 
   it('cas nominal : jeton scopé à une Compétence — consommé UNE fois, puis épuisé', () => {
     const c = mk();
     applyOps(c, [{ op: 'grantReverseToken', skill: { id: 'corps-a-corps' }}], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CAT, label: 'Entraînement au Combat' });
-    expect(consumeReverseToken(c, { skill: { id: 'corps-a-corps' } }, CAT)).toBe(true);
-    expect(consumeReverseToken(c, { skill: { id: 'corps-a-corps' } }, CAT)).toBe(false); // épuisé
+    expect(consumeReverseToken(c, { skill: { id: 'corps-a-corps' } }, [], CAT)).toBe(true);
+    expect(consumeReverseToken(c, { skill: { id: 'corps-a-corps' } }, [], CAT)).toBe(false); // épuisé
   });
 
   it("scope : ne couvre pas une AUTRE Compétence que celle du jeton", () => {
     const c = mk();
     applyOps(c, [{ op: 'grantReverseToken', skill: { id: 'corps-a-corps' }}], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CAT, label: 'Entraînement au Combat' });
-    expect(consumeReverseToken(c, { skill: { id: 'projectiles' } }, CAT)).toBe(false);
-    expect(consumeReverseToken(c, { skill: { id: 'corps-a-corps' } }, CAT)).toBe(true); // toujours là
+    expect(consumeReverseToken(c, { skill: { id: 'projectiles' } }, [], CAT)).toBe(false);
+    expect(consumeReverseToken(c, { skill: { id: 'corps-a-corps' } }, [], CAT)).toBe(true); // toujours là
   });
 
   it("jeton SANS `skill` (Observer une cible, l.218) : couvre tout Test", () => {
     const c = mk();
     applyOps(c, [{ op: 'grantReverseToken' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CAT, label: 'Observer une cible' });
-    expect(consumeReverseToken(c, { skill: { id: 'ragot' } }, CAT)).toBe(true);
+    expect(consumeReverseToken(c, { skill: { id: 'ragot' } }, [], CAT)).toBe(true);
   });
 
   it("expiration adventure : posé avec `duration:{scale:'adventure'}` (purgé à l'interlude suivant)", () => {

@@ -285,7 +285,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     const c = spawnEnemy({ ref: 'triton' }, 'triton', undefined, undefined, cat);
     const trident = c.weapons.find((w) => w.trappingId === 'trident-de-triton')!;
     expect(trident.damage).toMatchObject({ plusBF: false, flat: 16 });
-    const armeLachee = laisserTomber(c, trident, () => 'aucun-nouvel-objet', cat)!;
+    const armeLachee = laisserTomber(c, trident, () => 'aucun-nouvel-objet', [], cat)!;
     expect(armeLachee.uid).toBe(trident.uid);
     expect(weaponFromItem(armeLachee, undefined, undefined, undefined, cat).damage).toMatchObject({ plusBF: true, flat: 6 });
     expect(c.weapons.some((w) => w.trappingId === 'trident-de-triton')).toBe(false);

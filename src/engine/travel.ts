@@ -26,8 +26,8 @@ import type { Possession } from './possession';
 import { RNG } from './dice';
 import { rollTest, testDetail } from './tests';
 import { testValue } from './skills';
-import { addCondition, faitsDesPoses, poserLEtat } from './conditions';
-import type { Applique, FaitDEtat } from './faits';
+import { poserLEtat } from './conditions';
+import type { Applique } from './faits';
 import { encumbrancePenalties } from './encumbrance';
 import { slowestMovement } from './movement';
 import { Money, fromBrass } from './money';
@@ -258,10 +258,10 @@ export function forcedMarchTest(c: Combatant, rng: RNG, cat: Catalogue = catalog
 }
 
 /** Fatigue d'Encombrement d'une journée de voyage à pied (`travelFatigue`) : États Exténué selon le palier de
- *  surcharge. Mute `c`, rend les faits d'État posés (`faitsDesPoses`). LDB 61 l.35-48 */
-export function applyTravelFatigue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDEtat[] {
+ *  surcharge. Mute `c`, rend la pose (`poserLEtat`). LDB 61 l.35-48 */
+export function applyTravelFatigue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
   if (c.dead) return [];
   const n = encumbrancePenalties(c).travelFatigue;
   if (n <= 0) return [];
-  return faitsDesPoses(c, ['extenue'], () => addCondition(c, 'extenue', n, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat));
+  return poserLEtat(c, 'extenue', n, cat);
 }

@@ -75,7 +75,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { perdreUnPointDeResilience, resilienceDe, varierLaReserve } from '../engine/talentEffects';
-import { entreeDeFait, type FaitDeReserve } from '../engine/faits';
+import { entreeDeFait, type Applique, type FaitDeReserve } from '../engine/faits';
 
 // FENÊTRES D'INFLUENCE — prédicats PURS, écrits UNE fois, à côté des ops qui les exécutent
 // (`opReroll`, `opBonusSL`, `opDarkPact`, `opForceSuccess`) et qui les appellent pour se garder. Ils rendent
@@ -1054,7 +1054,9 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const voie = voieDInversion(s, get, p, loc.slot); if (typeof voie === 'string') return;
-      const tr = applyReverse(voie.actor, voie.q, voie.cur.roll, voie.cur.cible, voie.evaluer, voie.policy); if (!tr) return;
+      const jeton: Applique = [];
+      const tr = applyReverse(voie.actor, voie.q, voie.cur.roll, voie.cur.cible, jeton, voie.evaluer, voie.policy); if (!tr) return;
+      if (jeton.length) get().ecrireAuJournal(jeton);
       const ev = spec.reverse!.evaluate(s, loc.slot, voie.actor, get, tr, p); if (!ev) return;
       loc.commit(ev.patch, { touch: true });
     },

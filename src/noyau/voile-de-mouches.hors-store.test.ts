@@ -99,7 +99,7 @@ describe('Voile de mouches — aura mobile du lanceur (LRCC 23 l.411)', () => {
   it('à la fin du sort, aura et malus de tir disparaissent', () => {
     const { W, A, E, F } = terrain();
     const battle = banc.getState().battle!;
-    dissipateSpell(battle.combatants, 'nuee-de-mouches', W);
+    dissipateSpell(battle.combatants, 'nuee-de-mouches', W, []);
     banc.setState({ battle: { ...battle } });
     expect(malus(A)).toBe(0);
     expect(malus(E)).toBe(0);

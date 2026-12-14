@@ -630,19 +630,21 @@ function finishInterludeDraw(get: Get, set: Set): Applique {
   }
   const etat = get();
   const achats = echoppesDInterlude({ ...etat, interlude: { ...etat.interlude!, perHero } }).some((echoppe) => echoppe.refus === null);
-  fixerLaPhaseDInterlude(set, achats ? 'achats' : 'activities', perHero);
+  sortie.push(...fixerLaPhaseDInterlude(set, achats ? 'achats' : 'activities', perHero));
   return sortie;
 }
 
-/** CRB 044 l.23 ; CRB 047 l.41 */
-function fixerLaPhaseDInterlude(set: Set, phase: 'achats' | 'activities', perHero?: InterludeState['perHero']): void {
+/** Fixe la phase de l'intermède ; rend ce que dit le retrait des rabais qu'elle clôt. CRB 044 l.23 ; CRB 047 l.41 */
+function fixerLaPhaseDInterlude(set: Set, phase: 'achats' | 'activities', perHero?: InterludeState['perHero']): Applique {
+  const rabais: Applique = [];
   set((s: Jeu & Partial<CatalogueDeLaPartie>) => {
     const courant = s.interlude!;
     const interlude = { ...courant, phase, perHero: perHero ?? courant.perHero };
     if (phase === 'achats') return { interlude };
     const titulaires = s.party.filter((h) => effetActif(h, EFFET_DU_RABAIS_D_INTERMEDE)).map((h) => h.id);
-    return { ...sansRabaisDIntermede(s, titulaires, catalogueDu(s)), interlude };
+    return { ...sansRabaisDIntermede(s, titulaires, rabais, catalogueDu(s)), interlude };
   });
+  return rabais;
 }
 
 // ── Activités (LDB 23) — flux de jet par modale (fabrique rollFlow) ────────────────────────────
@@ -1834,7 +1836,10 @@ export function validationsDInterlude(get: Get, set: Set) {
   return {
     interlude: () => {
       const interlude = get().interlude;
-      if (interlude?.phase === 'achats') fixerLaPhaseDInterlude(set, 'activities');
+      if (interlude?.phase === 'achats') {
+        const rabais = fixerLaPhaseDInterlude(set, 'activities');
+        if (rabais.length) get().ecrireAuJournal(rabais);
+      }
       else cloreLInterlude(get, set);
     },
   } satisfies Partial<ValidationsDeFenetre>;

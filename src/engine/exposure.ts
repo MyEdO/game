@@ -5,10 +5,10 @@ import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { estLigneDeDR, CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
 import type { RNG } from './dice';
-import { COND, faitsDesPoses, loseWounds, poserInconscient, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
+import { COND, loseWounds, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
-import { entreeDeFait, type Applique } from './faits';
+import type { Applique } from './faits';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
 import { degatsDePrivation, EFFET_D_EXPOSITION, PREMIER_ECHEC } from './passifsDePrivation';
@@ -58,8 +58,10 @@ const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
 export const perilDExposition = (e: ActiveEffect): boolean => e.perilDExposition === true;
 
 /** La mise à l'abri lève le péril mortel, le répit seul dissipe les pénalités. #6164 c.7652158286 */
-export function mettreALAbri(c: Combatant, cat: Catalogue): void {
-  removeActiveEffects(c, perilDExposition, undefined, cat);
+export function mettreALAbri(c: Combatant, cat: Catalogue): Applique {
+  const recueil: Applique = [];
+  removeActiveEffects(c, perilDExposition, recueil, cat);
+  return recueil;
 }
 
 /** CRB 037 l.57-59 ; CRB 100 l.46. Un seul couchage utilisé au repos, dans le paquetage du campeur. */
@@ -153,7 +155,7 @@ export function applyExposureFailure(
     } else for (const k of (failures === 1 ? PREMIER_ECHEC : SECOND_FAIL)[kind]) {
       applyActiveEffect(c, { label, effectId, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     }
-    const extenue = kind === 'chaleur' ? poserLEtat(c, 'extenue', 1, cat, { entite: source, libelle: label }) : []; // LDB 18 l.330
+    const extenue = kind === 'chaleur' ? poserLEtat(c, 'extenue', 1, cat, { source: { entite: source, libelle: label } }) : []; // LDB 18 l.330
     const penalite = crb
       ? t('exp.desavantage', { name: nomDe(c), cause: label, tests: failures === 1 ? exposureFirstFailChars(kind) : t('exp.tousLesTests') })
       : kind === 'froid'
@@ -170,7 +172,7 @@ export function applyExposureFailure(
   let annonce;
   if (crb && chute && !c.dead) {
     // CRB 037 l.57-59. Un soin et une rechute ne repoussent pas l'échéance.
-    for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscientSiAbsent(c, null, cat))) log.push(entreeDeFait(c, f));
+    log.push(...poserInconscientSiAbsent(c, null, cat));
     if (!c.activeEffects?.some(perilDExposition)) {
       const heures = bonusDe(c, 'endurance', undefined, cat);
       const reste = heures * 60 - minutesDejaEcoulees;
@@ -182,7 +184,7 @@ export function applyExposureFailure(
       }
     }
   } else if (!crb && kind === 'froid' && chute) { // LDB 18 l.334
-    for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscient(c, null, undefined, cat))) log.push(entreeDeFait(c, f));
+    log.push(...poserLEtat(c, COND.inconscient, 1, cat, { auteur: null }));
   }
   if (annonce) log.push(ligneDeTexte(annonce));
   fixerLEcheanceDExposition(c, minuteDuTest, cat);

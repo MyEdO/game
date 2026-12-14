@@ -67,7 +67,7 @@ describe('Durée d’horloge « + » — LDB 47 l.311 ; LRCC 23 l.107', () => {
 
   it('à l’échéance d’horloge, l’effet « + » est GELÉ et l’autre retiré', () => {
     const c = dummy({ activeEffects: [aHorloge('souillure-de-test', 5), aHorloge('veille-de-test', 5), aHorloge('veille-de-test', 9)] });
-    const { echus, geles } = echoirLesEffets(c, echuAHorloge(5), undefined, catalogueDesDurees);
+    const { echus, geles } = echoirLesEffets(c, echuAHorloge(5), [], catalogueDesDurees);
     expect(echus.map((e) => [e.sourceSpellId, e.duration])).toEqual([['veille-de-test', { scale: 'clock', until: 5 }]]);
     expect(geles.map((e) => e.sourceSpellId)).toEqual(['souillure-de-test']);
     expect(c.activeEffects!.map((e) => [e.sourceSpellId, e.awaitingExtension])).toEqual([['souillure-de-test', true], ['veille-de-test', undefined]]);
@@ -75,7 +75,7 @@ describe('Durée d’horloge « + » — LDB 47 l.311 ; LRCC 23 l.107', () => {
 
   it('l’offre d’horloge n’est due qu’à partir de son échéance ; celle d’un effet en Rounds l’est toujours', () => {
     const horloge = dummy({ activeEffects: [aHorloge('souillure-de-test', 5)] });
-    echoirLesEffets(horloge, echuAHorloge(10), undefined, catalogueDesDurees);
+    echoirLesEffets(horloge, echuAHorloge(10), [], catalogueDesDurees);
     const [offre] = pendingPlusExtensions(horloge);
     const rounds = dummy({ activeEffects: [plusEffect(1)] });
     endOfRound(rounds, desDuTest, idsDeTest, undefined, catalogueDesDurees);
@@ -85,7 +85,7 @@ describe('Durée d’horloge « + » — LDB 47 l.311 ; LRCC 23 l.107', () => {
 
   it('une prolongation réussie donne +1 Round, regelé au Round suivant', () => {
     const c = dummy({ activeEffects: [aHorloge('souillure-de-test', 5)] });
-    echoirLesEffets(c, echuAHorloge(5), undefined, catalogueDesDurees);
+    echoirLesEffets(c, echuAHorloge(5), [], catalogueDesDurees);
     resolvePlusExtension(c, pendingPlusExtensions(c)[0]!, true, catalogueDesDurees);
     expect(c.activeEffects!.map((e) => [e.awaitingExtension, e.duration])).toEqual([[undefined, { scale: 'rounds', left: 1 }]]);
     endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);

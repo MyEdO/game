@@ -66,13 +66,14 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
   it('Détermination dépensée : l’État est RETIRÉ, puis REGAGNÉ en fin de Round tant que le porteur dure', () => {
     const h = preparer();
     const n = roundsDuPorteur(h);
+    const porte = { src: h.conditions.find((x) => x.id === 'inconscient')!.derivedFrom!.src! };
     const l0 = banc.getState().battle!.log.length;
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');
     expect(hasCondition(vivant(h.id), 'inconscient'), 'le retrait A LIEU (LDB 17 l.61)').toBe(false);
     expect(vivant(h.id).resolve).toBe(0);
-    expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree), 'la dépense dit EXACTEMENT le point dépensé par son option, le pion porté retiré, puis sa sortie').toEqual([
+    expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree), 'la dépense dit EXACTEMENT le point dépensé par son option, le pion porté retiré par sa source (I-2), puis sa sortie').toEqual([
       { sorte: 'fait', fait: { genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'resolve', valeur: -1, total: 0 }, nom: 'H', source: { entite: { kind: 'action', id: 'determination-etat' } } },
-      { sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'inconscient', valeur: -1 }, nom: 'H' },
+      { sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'inconscient', porte, valeur: -1 }, nom: 'H' },
       expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'assourdi', valeur: 1 } }),
     ]);
 

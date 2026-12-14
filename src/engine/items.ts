@@ -1108,12 +1108,15 @@ export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: C
 }
 
 /** `c` lâche la vraie arme tenue `w` (`estUneVraieArme`) : l'objet qui en tombe passe à `onLacher` (dépôt au sol), sans
- *  lui l'arme reste à son porteur, mains nues. Rend le fait du lâcher. LDB 62 l.280 ; LDB 18 l.107 ; ZI 13 l.193 */
-export function lacherLaTenue(c: Combatant, w: Weapon, idNeuf: FabriqueDId, onLacher: ((c: Combatant, it: ItemInstance) => void) | undefined, cat: Catalogue = catalogueDuProcessus()): FaitDObjet {
+ *  lui l'arme reste à son porteur, mains nues. Rend le fait du lâcher ; ce que dit la chute de l'objet
+ *  (`laisserTomber`) va dans `recueil`. LDB 62 l.280 ; LDB 18 l.107 ; ZI 13 l.193 */
+export function lacherLaTenue(
+  c: Combatant, w: Weapon, idNeuf: FabriqueDId, onLacher: ((c: Combatant, it: ItemInstance) => void) | undefined, recueil: Applique, cat: Catalogue = catalogueDuProcessus(),
+): FaitDObjet {
   const fait = faitDObjet(c, objetTenu(w), 'lachee');
   if (!onLacher) lacherLArme(c, w, cat);
   else {
-    const tombe = laisserTomber(c, w, idNeuf, cat);
+    const tombe = laisserTomber(c, w, idNeuf, recueil, cat);
     if (tombe) onLacher(c, tombe);
   }
   return fait;
@@ -1232,10 +1235,11 @@ export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catal
 }
 
 /**
- * Rend l'objet abandonné, avec son état de charge et son usure, à déposer au sol par l'appelant.
+ * Rend l'objet abandonné, avec son état de charge et son usure, à déposer au sol par l'appelant ; ce que le retrait de
+ * l'effet qui accordait l'arme dit va dans `recueil`.
  * LDB 60 l.50 ; LDB 62 l.280 ; CRB 036 l.80 ; LDB 14 l.142 ; LDB 85 l.31 ; #4330
  */
-export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
+export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   if (weapon.natural) return undefined;
   const it = objetSourceDeLArme(c, weapon);
   if (it && (c.items ?? []).includes(it)) {
@@ -1255,7 +1259,7 @@ export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId,
   const apparence = apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat)[weapon.trappingId!]?.id;
   if (apparence !== undefined) choisirApparenceDObjet(catalogue, apparence, trappingDuCatalogue(cat), cat);
   Object.assign(catalogue, trait.etatDArme);
-  const efface = removeActiveEffects(c, (effet) => !!effet.grantedTrait && sameInstance(effet.grantedTrait, trait), undefined, cat);
+  const efface = removeActiveEffects(c, (effet) => !!effet.grantedTrait && sameInstance(effet.grantedTrait, trait), recueil, cat);
   if (!efface.length) removeGrantedTrait(c, trait, cat);
   return catalogue;
 }

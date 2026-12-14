@@ -282,7 +282,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     expect(apres.outOfRencontre).toBeFalsy();
     expect(faitsDe(s().journal)).toEqual([
       { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: 4 },
-      { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.hemorragique, valeur: -3 },
+      { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.hemorragique, valeur: -3, tous: true },
       { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.extenue, valeur: 1 },
       { genre: 'blessures', cible: H.id, camp: 'groupe', valeur: 1 },
     ]);

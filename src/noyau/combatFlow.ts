@@ -86,7 +86,6 @@ import {
   type Applique,
   type FaitApplique,
   type FaitDAvantage,
-  type FaitDEtat,
   type FaitDObjet,
   type IssueDObjet,
 } from '../engine/faits';
@@ -514,9 +513,8 @@ import { itemCapability } from '../engine/capabilities';
 import { mouvementDeVol } from '../engine/encumbrance';
 import {
   isOutOfAction,
-  addCondition,
   appliquerMortSubite,
-  removeCondition,
+  retirerLEtat,
   hasCondition,
   cannotDefend,
   canTakeAction,
@@ -531,13 +529,11 @@ import {
   COND,
   isActionLocked,
   sansReactionAuxEtats,
-  faitsDesPoses,
   ligneDeFinDEffet,
   ecoulerLeTourDe,
   basculerHorsDeCombat,
   sortirDeLaRencontre,
   sourceDeLEtat,
-  poserEtatAAuteur,
   poserLEtat,
   testStatePenaltyParts,
 } from '../engine/conditions';
@@ -2162,13 +2158,13 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
  * Déviation Critique (applier `mouvementDeFuite` ci-dessous) — le Mouvement se calcule donc toujours sur l'état
  * du fuyard APRÈS le coup (une Blessure critique à la jambe le ralentit).
  */
-export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: string, broken: number): FaitDEtat | null {
+export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: string, broken: number): Applique {
   const fuite = laFuite(get(), moverId, foeId);
-  if (!fuite) return null;
+  if (!fuite) return [];
   const { battle, scene, mover, foe } = fuite;
   const log = [...battle.log];
   const brise = poserLeBrise(mover, broken, get().catalogue);
-  if (brise) log.push(ev('peur', entreeDeFait(mover, brise), mover.id));
+  for (const e of brise) log.push(ev('peur', e, mover.id));
   for (const f of adversairesEngages({ active: mover, battle }, get().catalogue)) desengagerLeCouple(battle, mover, f);
   // Fuite à la Course du Mouvement + `fleeMovementBonus`, en mètres. LDB 15 l.68 ; LDB 15 l.18-31 ; LDB 14 l.179
   const geom = mountOf(battle, mover) ?? mover;
@@ -2287,11 +2283,10 @@ function laFuite(s: Pick<Jeu, 'battle' | 'scene'>, moverId: string, foeId: strin
   return battle && scene && mover && foe ? { battle, scene, mover, foe } : null;
 }
 
-/** Les États Brisés d'une Fuite ratée sur le fuyard (LDB 15 l.66), et leur fait. Partagé par `completeFlee` et
+/** Les États Brisés d'une Fuite ratée sur le fuyard (LDB 15 l.66), et leur pose. Partagé par `completeFlee` et
  *  l'annonce de son étape de reprise (`mouvementDeFuite`), qui le joue sur une copie. */
-function poserLeBrise(fuyard: Combatant, broken: number, cat: Catalogue): FaitDEtat | null {
-  if (broken <= 0) return null;
-  return faitsDesPoses(fuyard, [COND.brise], () => addCondition(fuyard, COND.brise, broken, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat))[0] ?? null;
+function poserLeBrise(fuyard: Combatant, broken: number, cat: Catalogue): Applique {
+  return broken > 0 ? poserLEtat(fuyard, COND.brise, broken, cat) : [];
 }
 
 /** L'étape du Test opposé de Corps à corps d'Au contact de `mover` contre `foe` : le jet de `foe` figé à la construction
@@ -2833,13 +2828,7 @@ function appliquerLesOpsDuCritique(
   const applique = applyOps(cible, ops, ctx);
   // Même à zéro PB, des Blessures sont reçues. Le pion d'une plaie antérieure n'appartient
   // pas au nouveau critique. Une prévision arrêtée avant les Blessures n'en pose aucun.
-  if (rechute && (ctx.blessuresRecues ?? 0) > 0) {
-    const suites: Applique = [];
-    const poses = faitsDesPoses(cible, [COND.hemorragique], () =>
-      poserEtatAAuteur(cible, COND.hemorragique, rechute, auteur, { suites }, undefined, contexte.catalogue));
-    for (const f of poses) applique.push(entreeDeFait(cible, f));
-    applique.push(...suites);
-  }
+  if (rechute && (ctx.blessuresRecues ?? 0) > 0) applique.push(...poserLEtat(cible, COND.hemorragique, rechute, catalogueDu(contexte), { auteur }));
   return applique;
 }
 
@@ -2878,14 +2867,13 @@ function plaieSurDegats(cible: Combatant, lieu: HitLocation, coup: AttackResult)
 }
 
 /** LES BLESSURES DU COUP sur `cible`, avant ses Blessures critiques : LDB 13 l.161 ; puis la réouverture d'une plaie
- *  critique (LDB 18 ; AA 07). Rend le fait d'Hémorragique de la rechute. Partagé par l'encaissement et la prévision
+ *  critique (LDB 18 ; AA 07). Rend la pose d'Hémorragique de la rechute. Partagé par l'encaissement et la prévision
  *  d'une fenêtre de Blessure critique (`faitsPrevusDuCritique`), qui le joue sur une copie. */
-function preEncaisser(cible: Combatant, lieu: HitLocation, blessures: number, coup: CoupSuspendu, auteur: string | null, cat: Catalogue): FaitDEtat | null {
+function preEncaisser(cible: Combatant, lieu: HitLocation, blessures: number, coup: CoupSuspendu, auteur: string | null, cat: Catalogue): Applique {
   basculerHorsDeCombat(cible, auteur, () => { cible.wounds.current = Math.max(0, cible.wounds.current - blessures); }, cat);
-  if (isInanimate(cible)) return null;
+  if (isInanimate(cible)) return [];
   const rechute = reinjuryBleed(cible, lieu, { degats: degatsRecus(coup), blessures });
-  if (rechute <= 0) return null;
-  return faitsDesPoses(cible, [COND.hemorragique], () => poserEtatAAuteur(cible, COND.hemorragique, rechute, auteur, {}, undefined, cat))[0] ?? null;
+  return rechute > 0 ? poserLEtat(cible, COND.hemorragique, rechute, cat, { auteur }) : [];
 }
 
 /** Le compte d'un coup suspendu après `n` Déviations, relu sur la cible intacte : arme, Projectile, ou coup du marin
@@ -3768,8 +3756,7 @@ function encaisserLeCoup(e: EncaissementDuCoup): { lancerDuTableau?: number; inf
   const { get, set, cible, log, avantLeCoup } = e;
   const { lieu, compte: { blessures } } = e.compte;
   const currentBefore = cible.wounds.current;
-  const reinj = preEncaisser(cible, lieu, blessures, e.coup, e.auteur.id, get().catalogue);
-  if (reinj) log.push(entreeDeFait(cible, reinj));
+  log.push(...preEncaisser(cible, lieu, blessures, e.coup, e.auteur.id, get().catalogue));
   const applique = appliquerLesCritiques({
     get, set, target: cible, compte: e.compte, plan: e.plan, log, ctx: e.ctx, auteur: e.auteur, avantLeCoup, roll: e.roll,
     apres: apresLeCritiqueDe({ get, set, auteur: e.auteur, cible, lieu, log, arme: e.arme, woundsDealt: blessures }),
@@ -3937,9 +3924,6 @@ function appliquerLaTouche(
   // toutes ses sorties écrivent la ligne de journal du geste, que le bandeau prend alors. Le réticule
   // d'intention de l'attaquant n'a donc plus lieu d'être ici, quel que soit le chemin qui a mené à l'application.
   clearActorAim(get, set, attacker.id);
-  // LDB 16 l.139 ; LDB 85 l.43. Une reprise de fenêtre de Blessure critique (`decides`) rejoue la même tentative.
-  const sortieDuSurpris: Applique = [];
-  if (decides.length === 0 && hasCondition(target, COND.surpris, get().catalogue)) removeCondition(target, COND.surpris, 1, sortieDuSurpris, get().catalogue);
   // Sauvegardes SYNCHRONES « après la touche » en registre ordonné (noyau/combat/hitModifiers) :
   // 5 réveil d'un dormeur → 8 Bouclier anti-flèches → 10 sauvegarde « 1d10 ≥ Indice », UNIQUE (traits
   // propres ET Trait octroyé par un Dôme, RNG) → 40 Martyr → 50 Perturbante.
@@ -3949,7 +3933,6 @@ function appliquerLaTouche(
   // ci-dessous. Les modifiers posent leurs incidents dans `res.incidents` (journalisés par `coupApplique`
   // en fin de coup) → `sink` no-op ici. `encaisse` : ce qu'un TIERS a pris (Martyr) — l'interruption de
   // Focalisation du prêtre vit ici, le registre n'important rien de ce module.
-  const tiersLog: EntreeDuJournal[] = sortieDuSurpris;
   // La SAUVEGARDE « 1d10 ≥ Indice » (LDB 85 l.98 / l.278, LDB 47 l.410) ne se roule plus ici : le registre
   // la DÉCLARE, la porte la joue, et la résolution du coup est SUSPENDUE jusque-là — AUCUNE mutation de la
   // cible avant (ni Empoignade, ni mort-auto, ni Critique), exactement comme la fenêtre de Déviation
@@ -3977,6 +3960,7 @@ function appliquerLaTouche(
     attacker.aiming = false;
     if (weapon.type === 'melee' && !isInanimate(target)) engage(attacker, target); // Engagé symétrique (LDB 13 l.174-175) — jamais avec un objet INANIMÉ
     if (!isInanimate(target)) markAttacked(attacker, target); // trace orientée du Round (LDB 85 l.383, `agressifEnvers`)
+    const surpris = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
     const avantLeCoup = instantaneAvantLeCoup(target);
     basculerHorsDeCombat(target, attacker.id, () => { target.wounds.current = 0; }, get().catalogue);
     const mort: Applique = [];
@@ -3987,7 +3971,10 @@ function appliquerLaTouche(
     }
     bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: target.id, result: res, kind: 'melee', defense: 'aucune', weapon, parryWeapon: res.parryWeapon, creatureAttack: creatureAttackKind(weapon), coup: coupApplique(res) });
     const b = get().battle ? markActed(get, set) : null; // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
-    const log = [ev('attaque', ligneDeTexte(tr('cf.achevementSansDefense', { name: nomDe(attacker), foe: nomDe(target) })), attacker.id, target.id), ...evLines(mort, 'mort', target.id)];
+    const log = [
+      ev('attaque', ligneDeTexte(tr('cf.achevementSansDefense', { name: nomDe(attacker), foe: nomDe(target) })), attacker.id, target.id),
+      ...evLines(surpris, 'information', target.id), ...evLines(mort, 'mort', target.id),
+    ];
     journaliserLeCoup(get, set, b, log, true);
     bus.emit(EVT.SCENE_DIRTY);
     checkBattleOver(get, set);
@@ -4010,8 +3997,9 @@ function appliquerLaTouche(
 
   if (weapon.type === 'melee' && !isInanimate(target)) engage(attacker, target); // Engagé symétrique sur toute attaque de mêlée (LDB 13 l.169-171) — jamais avec un objet INANIMÉ
   if (!isInanimate(target)) markAttacked(attacker, target); // trace orientée du Round (LDB 85 l.383, `agressifEnvers`) — tir compris
+  // LDB 16 l.139 ; LDB 85 l.43. La passe qui achève la tentative, première ou reprise, avant l'instantané.
+  const critLog: EntreeDuJournal[] = retirerLEtat(target, COND.surpris, 1, get().catalogue);
   const avantLeCoup = instantaneAvantLeCoup(target); // LDB 17 l.32 — avant Renversement, Empoignade et Blessures
-  const critLog: EntreeDuJournal[] = [...tiersLog];
   // Avantage de l'attaquant (LDB 13 l.123, étape « 1 : Lancer pour Toucher ») — crédité AVANT le bloc
   // Critique (LDB 13 l.177, après les étapes 2 et 3) : un déclencheur `onCrit` lit ainsi la MÊME réserve
   // que `onHit`, et l'offre à X Avantages qu'il pose (Taillade, AA 08 l.87) est abordable comme le store
@@ -4069,7 +4057,7 @@ function appliquerLaTouche(
   // Le bilan reste héros-only : exposer un non-héros est inerte. (LDB 20 l.25/51 ; LDB 85 l.187/225.)
   // LDB 20 l.194.
   const nausee = res.defenderDetail?.mode === 'esquive' && !res.defenderDetail.success ? symptomeALaCapacite(target, 'nausea', get().catalogue) : undefined;
-  if (nausee) critLog.push(...poserLEtat(target, COND.sonne, 1, get().catalogue, { entite: nausee }));
+  if (nausee) critLog.push(...poserLEtat(target, COND.sonne, 1, get().catalogue, { source: { entite: nausee } }));
   // Effet DÉCLENCHÉ « à la perte de PB » authoré (Sang corrosif : 1d10 aux Engagés, BE+PA, min 1, sur
   // TOUTE Blessure subie — LDB 85 l.310). Le TYPE
   // d'attaque (`weapon.type`) voyage dans le contexte ; un effet peut s'y restreindre (`attackType`).
@@ -4120,7 +4108,9 @@ function appliquerLaTouche(
   const log = [ev(evKind, entree, attacker.id, target.id), ...evLines(apresModifiers.consequences, 'information', attacker.id, target.id)];
   // LDB 14 l.142-151 ; #4330
   if (isThrownWeapon(weapon, cat) && attacker.pos && target.pos) {
-    const lancee = laisserTomber(attacker, weapon, get().forgerUnId, cat);
+    const chute: Applique = [];
+    const lancee = laisserTomber(attacker, weapon, get().forgerUnId, chute, cat);
+    log.push(...evLines(chute, 'etat', attacker.id));
     // LRCC 23 l.69 : lancer l'arme conjurée met fin à son Sort, rien ne tombe (`refusDePoser`, objetsAuSol).
     const sort = lancee?.conjured ? attacker.activeEffects?.find((e) => e.conjuredSet?.itemUid === lancee.uid)?.spell : undefined;
     if (sort) {
@@ -7541,8 +7531,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     const { plan, compte } = planifie;
     loc = compte.lieu;
     blessures = compte.compte.blessures;
-    const mReinj = preEncaisser(cible, loc, blessures, suspendu, caster.id, get().catalogue);
-    if (mReinj) lignes.push(entreeDeFait(cible, mReinj));
+    lignes.push(...preEncaisser(cible, loc, blessures, suspendu, caster.id, get().catalogue));
     infligees = appliquerLesCritiques({
       get, set, target: cible, compte, plan, log: lignes, auteur: caster, avantLeCoup, roll: mres.roll ?? 0,
       ctx: { attackerId: caster.id, attackerKind: caster.kind, weapon: spell.label, critTwice: twice, coup: suspendu },
@@ -9153,7 +9142,10 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
     a.push(entreeDeFait(attacker, usure));
     brisee = usure.issue === 'brisee';
   }
-  if (brisee) a.push(entreeDeFait(attacker, lacherLaTenue(attacker, drop, forgerUnId, crochetDuSol(get, set).onLacher, catalogue)));
+  if (brisee) {
+    const chute: Applique = [];
+    a.push(entreeDeFait(attacker, lacherLaTenue(attacker, drop, forgerUnId, crochetDuSol(get, set).onLacher, chute, catalogue)), ...chute);
+  }
   else a.push(...applyOps(attacker, [{ op: 'disarm' }], { rng: battleRng(), idNeuf: forgerUnId, catalogue, auteurId: defender.id, armeVisee: drop, ...crochetDuSol(get, set) }));
   journaliser(get, set, a, 'information', { actorId: defender.id });
   // `actorId` : le défenseur piégeur, propriétaire de la modale en coop.
@@ -11362,8 +11354,7 @@ export const TABLES = {
         return test ? { insert: [test] } : {};
       }
       clearGrapple(actor, foe);
-      const sortie: Applique = [];
-      removeCondition(actor, COND.empetre, stacks(actor, COND.empetre, get().catalogue), sortie, get().catalogue);
+      const sortie = retirerLEtat(actor, COND.empetre, 'tous', get().catalogue);
       set(touchActors(get()));
       bus.emit(EVT.SCENE_DIRTY);
       return { applique: [ligneDeTexte(tr('cs.grappleBreak', { name: nomDe(actor), foe: nomDe(foe) })), ...sortie] };
@@ -11423,8 +11414,8 @@ export const TABLES = {
      *  fois le Critique tranché (Dévier/Subir), la fuite se complète ICI — jamais avant (LDB 15 l.68). */
     mouvementDeFuite: (get, set, step) => {
       const f = step.fuite;
-      const brise = f && completeFlee(get, set, f.moverId, f.foeId, f.broken);
-      return brise ? { applique: entreesDesFaits(get(), [brise]), dejaDites: true } : undefined;
+      const brise = f ? completeFlee(get, set, f.moverId, f.foeId, f.broken) : [];
+      return brise.length ? { applique: brise, dejaDites: true } : undefined;
     },
     /**
      * APPLIER de l'étape de SAUVEGARDE (#1508) : le dé est tombé (lancé ou POSÉ). La lecture est celle du
@@ -11741,7 +11732,7 @@ export const TABLES = {
       const fuite = f && laFuite(s, f.moverId, f.foeId);
       if (!fuite) return [];
       const brise = sansReactionAuxEtats(() => poserLeBrise(structuredClone(fuite.mover), f.broken, cat));
-      return [ligneDeTexte(tr('cs.fuiteReprise', { name: nomDe(fuite.mover), foe: nomDe(fuite.foe) })), ...(brise ? entreesDesFaits(s, [brise]) : [])];
+      return [ligneDeTexte(tr('cs.fuiteReprise', { name: nomDe(fuite.mover), foe: nomDe(fuite.foe) })), ...brise];
     },
   } satisfies PartDeTable<'annonces', readonly ['mouvementDeFuite']>,
   tablesTirables: {},

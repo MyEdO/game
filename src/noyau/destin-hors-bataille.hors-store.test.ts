@@ -63,6 +63,7 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
     expect(faitsDe(s.journal.slice(dit))).toEqual([
       { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 },
       { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.inconscient, valeur: 1 },
+      { genre: 'avantage', cible: H.id, camp: 'groupe', unite: 'avantage', valeur: -1, total: 0 },
     ]);
   });
 

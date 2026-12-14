@@ -577,7 +577,7 @@ function soinDuCritique(
   // MDG 15 l.306
   const critiques = (etat.vessel.criticals ?? []).filter((_, i) => i !== index);
   set({ party: debit.party });
-  fixerLesCritiquesDuNavire(get, set, { ...debit.vessel, cargo: cale.lots }, critiques);
+  faits.push(...fixerLesCritiquesDuNavire(get, set, { ...debit.vessel, cargo: cale.lots }, critiques));
   suite.critiquesTentes = (suite.critiquesTentes ?? []).map(Number).filter((i) => i !== index)
     .map((i) => String(i > index ? i - 1 : i));
   return t('sact.entretienCritiqueRepare', { note: noteDuCritiqueDeNavire(note, get().catalogue), pieces, bois });
@@ -596,9 +596,9 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
   const hero = actorIn(get(), String(step.meta?.herosEntretien));
   if (!hero) return;
   const reprendLeJour = step.meta?.repriseProgression === true;
-  const reprendre = (message?: string) => {
-    if (!reprendLeJour) return repriseDEntretien(get, set, hero, def, suite, message);
-    const lignes = lignesDEntretien(message);
+  const reprendre = (message?: string, faits: Applique = []) => {
+    if (!reprendLeJour) return repriseDEntretien(get, set, hero, def, suite, message, faits);
+    const lignes = [...faits, ...lignesDEntretien(message)];
     noteSeaLine(get, set, lignes);
     return { applique: lignes, insert: reprendreLaProgressionApresLaVoile(get, set) };
   };
@@ -624,8 +624,7 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
     const cleActuelle = actuel && critiqueVise(step, { vessel: actuel }, index);
     if (!actuel || cleActuelle !== cle) return reprendre(t('sact.entretienTravauxCaducs'));
     const critiques = (actuel.criticals ?? []).map((c) => reparationDeVoile(c, get().catalogue) ? marquerLaVoileImprovisee(c) : c);
-    fixerLesCritiquesDuNavire(get, set, actuel, critiques);
-    return reprendre(t('sact.entretienVoileInstallee'));
+    return reprendre(t('sact.entretienVoileInstallee'), fixerLesCritiquesDuNavire(get, set, actuel, critiques));
   }
   const prochain = choiceStep({
     id: idDansLaSequence(get, 'merEntretienCritique', reprendLeJour ? 'travelDay' : 'seaActivities'), kind: 'merEntretienCritique',

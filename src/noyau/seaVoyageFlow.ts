@@ -140,7 +140,7 @@ import {
 } from '../engine/seaNavigation';
 import { exposureFirstFailChars } from '../engine/exposure';
 import { pursuitOutcome } from '../engine/pursuit';
-import { poserEtatAAuteur, poserLEtat, removeCondition } from '../engine/conditions';
+import { poserLEtat, projeterLesEtats, retirerLEtat } from '../engine/conditions';
 import { effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { findSeaHazard, findWhirlpool, strandingOccurs, strandingPenaltyLine, debrisEntangleFor } from '../engine/seaPerils';
 import {
@@ -509,17 +509,20 @@ function indiceDesVoiesDEau(critiques: readonly string[] | undefined, cat: Catal
   return pionsParEtat.get(VOIE_D_EAU) ?? 0;
 }
 
-export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVessel, criticals: string[]): void {
+/** Les Blessures critiques `criticals` du navire `vessel`, et sur sa coque de trajet la Voie d'eau qu'une réparation
+ *  colmate : rend ce retrait. MDG 13 l.670-676, l.740-744 ; MDG 15 l.306 */
+export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVessel, criticals: string[]): Applique {
   const prochain = { ...vessel, criticals };
   const plan = get().travelPlan;
   const coque = coqueDuNavireDeCampagne(plan, vessel);
-  if (!coque || !plan) { set({ vessel: prochain }); return; }
+  if (!coque || !plan) { set({ vessel: prochain }); return []; }
   const vehicle = { ...coque, conditions: coque.conditions.map((etat) => ({ ...etat })) };
   synchroniserAvariesDuNavire(vehicle, prochain);
   const { catalogue } = get();
   const voieColmatee = indiceDesVoiesDEau(vessel.criticals, catalogue) - indiceDesVoiesDEau(criticals, catalogue);
-  if (voieColmatee > 0) removeCondition(vehicle, VOIE_D_EAU, voieColmatee, [], get().catalogue);
+  const colmatage = voieColmatee > 0 ? retirerLEtat(vehicle, VOIE_D_EAU, voieColmatee, catalogue) : [];
   set({ vessel: prochain, travelPlan: { ...plan, vehicle } });
+  return colmatage;
 }
 
 /** Le navire de campagne, ses données de type et sa COQUE de trajet (Blessures PERSISTÉES, #30). */
@@ -536,7 +539,7 @@ export function voyageShip(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): { vess
   hull.label = nomDuNavire(vessel, cat); // #230 — le rendu reste keyé par creatureId
   synchroniserAvariesDuNavire(hull, vessel);
   const voiesDEau = indiceDesVoiesDEau(vessel.criticals, cat);
-  if (voiesDEau) poserEtatAAuteur(hull, VOIE_D_EAU, voiesDEau, null, {}, undefined, cat);
+  if (voiesDEau) projeterLesEtats(hull, [...hull.conditions, { id: VOIE_D_EAU, value: voiesDEau }]);
   hull.upgrades = vessel.upgrades ? [...vessel.upgrades] : undefined;
   hull.saboteurDR = vessel.saboteurDR;
   hull.cargoEnc = cargoTotalEnc(vessel.cargo ?? []); // #243 — surcharge (cargoOverload) sur la manœuvre de trajet
@@ -2719,11 +2722,11 @@ export function portRepairVessel(get: Get, set: Set): EntreeDuJournal[] {
   const cost = Math.ceil(prix);
   payFromGroup(get, set, toMoney({ gold: cost }), { motif: 'navire' });
   const repare = avecBlessuresDeCoque(get().vessel!, max, max);
-  fixerLesCritiquesDuNavire(get, set, { ...repare, reparationTemporaire: undefined }, []);
+  const colmatage = fixerLesCritiquesDuNavire(get, set, { ...repare, reparationTemporaire: undefined }, []);
   const jours = constructeur ? joursDuChantier(get(), constructeur.duree, rng) : null;
   const duree = jours !== null ? t('sv.dureeJours', { n: jours }) : t('sv.dureeHeures', { n: Math.max(1, heures) });
   get().avancerLeTemps(jours !== null ? jours * MINUTES_PER_DAY : Math.max(1, heures) * 60);
-  return [ligneDeTexte(t('sv.hullRefit', { ship: v.label, missing, cost, lissage: lissage ? t('sv.fragSmoothed', { pct: reparation.lissageRepairSurcoutPct }) : '', duree, competence, reussis, tests }))];
+  return [ligneDeTexte(t('sv.hullRefit', { ship: v.label, missing, cost, lissage: lissage ? t('sv.fragSmoothed', { pct: reparation.lissageRepairSurcoutPct }) : '', duree, competence, reussis, tests })), ...colmatage];
 }
 
 /** Le lot de cale `l` est-il des pièces détachées de navire : sa marchandise déclare `shipParts`.

@@ -121,8 +121,8 @@ describe('Entraînement au Combat (LDB 23 l.205-209) — jeton d’inversion SCO
     banc.getState().jetValider('activite');
     expect(banc.getState().pendingActivity).toBeNull();
     const hero = banc.getState().party[0];
-    expect(consumeReverseToken(hero, { skill: { id: pa.teste.skill!.id } })).toBe(true);
-    expect(consumeReverseToken(hero, { skill: { id: pa.teste.skill!.id } })).toBe(false); // épuisé, une seule utilisation
+    expect(consumeReverseToken(hero, { skill: { id: pa.teste.skill!.id } }, [])).toBe(true);
+    expect(consumeReverseToken(hero, { skill: { id: pa.teste.skill!.id } }, [])).toBe(false); // épuisé, une seule utilisation
   });
 });
 
