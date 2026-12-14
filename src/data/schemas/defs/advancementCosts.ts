@@ -15,6 +15,10 @@ import { ecartsDeCouverture, plageOuverteSchema } from '../grammaire/valeurs';
 export const file = 'advancementCosts.json';
 export const famille = 'entite';
 
+/** La borne haute des Augmentations déjà achetées de chaque table de `advancementCosts.json`, par sa clé `progression`
+ *  (absente : `ldb`). LDB 07 l.70 ; CRB 045 l.33-52 */
+const BORNE_HAUTE_DE_LA_TABLE: Readonly<Record<'ldb' | '5e', number | 'ouverte'>> = { ldb: 'ouverte', '5e': 14 };
+
 const doc = document(
   'advancementCosts',
   famille,
@@ -60,19 +64,16 @@ const doc = document(
           });
         }
       }),
-    // CONTIGUÏTÉ des bandes de chaque table (clé `progression`), depuis 0 jusqu'à la borne haute de sa
-    // dernière bande — invariant du DATASET, pas de l'entrée : une bande seule ne sait pas si
+    // CONTIGUÏTÉ des bandes de chaque table (clé `progression`), depuis 0 jusqu'à sa borne haute
+    // (`BORNE_HAUTE_DE_LA_TABLE`) — invariant du DATASET, pas de l'entrée : une bande seule ne sait pas si
     // sa voisine s'arrête là où elle commence. `affinerDataset` (patron `names.ts`) le porte donc
     // après l'emballage par famille, et les trois portes le voient (elles valident le FICHIER,
     // `validateDataset`/`schemaForFile`).
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {
         const bandes = (v as { id?: string; min?: number; max?: number | null; progression?: '5e' }[]) ?? [];
-        const ecarts = [...new Set(bandes.map((b) => b.progression))].flatMap((cle) => {
-          const table = bandes.filter((b) => b.progression === cle);
-          const derniere = table.reduce((a, b) => ((b.min ?? 0) > (a.min ?? 0) ? b : a));
-          return ecartsDeCouverture(table, 0, derniere.max ?? 'ouverte', (b) => `la bande « ${b.id} »`);
-        });
+        const ecarts = Object.entries(BORNE_HAUTE_DE_LA_TABLE).flatMap(([cle, borne]) =>
+          ecartsDeCouverture(bandes.filter((b) => (b.progression ?? 'ldb') === cle), 0, borne, (b) => `la bande « ${b.id} »`));
         if (ecarts.length) {
           ctx.addIssue({
             code: 'custom',
