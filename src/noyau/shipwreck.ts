@@ -9,6 +9,7 @@ import { lieuDuGroupe, placeById, visiblePlaces, type WorldMap, type MapPlace } 
 import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { hasCondition, isOutOfAction } from '../engine/conditions';
+import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { constaterDeces } from '../engine/fortune';
 import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -102,8 +103,8 @@ function shorePlace(get: Get): MapPlace | undefined {
 function sombrerAvecLeNavire(get: Get, set: Set): Applique {
   const visee = navireVise(get());
   const coque = visee && ('enVoyage' in visee ? visee.enVoyage : visee.bati.hull);
-  if (!coque || hasCondition(coque, 'naufrage', get().catalogue)) return [];
-  return appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id: 'naufrage' }, value: 1 }] }, {
+  if (!coque || hasCondition(coque, ETATS_HORS_DE_COMBAT.vehicule, get().catalogue)) return [];
+  return appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id: ETATS_HORS_DE_COMBAT.vehicule }, value: 1 }] }, {
     idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: t('wreck.title'),
   });
 }

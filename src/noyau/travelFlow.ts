@@ -713,7 +713,7 @@ function runTravelDays(get: Get, set: Set): void {
 
     // Vitesse du jour (à pied, l'Encombrement/les États du moment comptent ; en selle, l'allure et les
     // Incidents de monte de la veille — recalculée chaque jour). EDOC 07 l.280
-    const auPas = !!plan.vehicle && hasCondition(plan.vehicle, VEHICULE_ENDOMMAGE, get().catalogue);
+    const auPas = vehiculeAuPas(plan, get().catalogue);
     const kmh = vitesseSurLaRoute(worldMap, route, party, get().possessions, plan.mode, auPas ? undefined : plan.allure, get().catalogue);
     if (kmh <= 0) {
       set({ travelPlan: { ...plan, interrupted: true } });
@@ -1277,6 +1277,10 @@ function applyVehicleProblemToTravel(get: Get, set: Set, out: Pick<ForcedPaceDay
 
 const VEHICULE_ENDOMMAGE = 'vehicule-endommage';
 const VEHICULE_HORS_D_USAGE = 'vehicule-hors-d-usage';
+
+/** Le véhicule du trajet `plan` ne roule qu'au pas. EDOC 07 l.274 */
+export const vehiculeAuPas = (plan: TravelPlan, cat: Catalogue): boolean =>
+  !!plan.vehicle && hasCondition(plan.vehicle, VEHICULE_ENDOMMAGE, cat);
 
 /** Dégâts d'un Problème de véhicule DÉJÀ tranché (Cassé/Accident remappés le cas échéant) — coque
  *  (`applyVehicleProblem`) + occupants (`occupantOps`). Partagé par le chemin synchrone
