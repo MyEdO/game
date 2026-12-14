@@ -71,6 +71,16 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'param', default: 6, min: 1, max: 8 },
 ];
 
+/** La Guérison des Blessures que tout repos, toute avance d'horloge et tout soin lisent (`momentDeLaRecuperation`,
+ *  `plaiesOuvertesActives`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.294-300 ; CRB 038 l.13-35 */
+export const REGLES_DE_GUERISON: NonNullable<LivreDeTest['regles.json']> = [
+  { id: 'guerison-des-blessures', type: 'regles', label: 'Guérison des Blessures', desc: 'Guérison de fixture.',
+    source: { book: 'livre-de-base', page: 181 },
+    momentDeLaRecuperation: 'apresLeSommeil', soinDesAnimauxParSoinAuxAnimaux: false, maladresseDuSoin: false, plaiesOuvertes: false,
+    variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 },
+      momentDeLaRecuperation: 'finDuJour', soinDesAnimauxParSoinAuxAnimaux: true, maladresseDuSoin: true, plaiesOuvertes: true }] },
+];
+
 /** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */
 const IDS_DE_FIXTURE = { collection: 'ids', catalogue: 'ids de fixture' } as const satisfies PorteeLocale;
 

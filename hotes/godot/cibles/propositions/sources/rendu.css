@@ -1,40 +1,5 @@
 /* La page de rendu des maquettes (#4411) : chaque bloc d'un gabarit ancré dans la vue logique (`../dispositions.md`,
    § « Vue de référence et ancrages »), par-dessus les feuilles des pièces qu'elle charge. Se lie en dernier. */
-/* 6. Fenêtre du bas : centrée, 960 de large, à 8 du bas ; chaque place à son rect (`PLACES`, `rendu.js`), le contenu s'y adapte */
-#jet .camp{gap:10px}
-#jet .camp .des{gap:3px}
-#jet .place>.carte .c{-webkit-line-clamp:4}
-#verdict{padding:2px 4px 0}
-#verdict .dr{line-height:normal;margin:0}
-#verdict>p{font-size:13px;line-height:17px}
-#jet .camp .nom-propre{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;white-space:normal}
-#jet .camp.droite .nom-propre{justify-content:flex-end}
-#verdict .sous-titre{display:flex;justify-content:center;align-items:center;gap:7px}
-#jet .annonce{white-space:nowrap}
-/* la table tirée et la table de Tests, dans la place large : la tête fixe, le reste défile */
-#jet .place>:is(#critique,#verdict.tests){height:100%;display:flex;flex-direction:column}
-#jet .place>#critique>.defile{flex:1}
-#jet #critique .defile p{margin-top:3px}
-/* ce que le jet vise : sa vie sous son rôle, la jauge à la largeur de sa colonne */
-#jet .visee .pv .jauge{width:auto}
-/* le centre d'un jet avant le dé tient entre les deux camps : une bascule passe à la ligne */
-#jet .place .bascules .bascule{white-space:normal}
-#verdict.surinc{grid-template-columns:minmax(0,1fr) 192px;column-gap:12px;height:auto;padding:0 6px 0 10px}
-#verdict.surinc .axe{grid-template-columns:52px 40px 1fr 40px}
-#verdict.surinc .sort p{font-size:12px;line-height:16px}
-#jet .cibles-du-sort{padding-left:10px}
-#critique .tete-c{display:flex;align-items:center;gap:18px}
-#critique .tete-c .tirage{min-width:0}
-#critique .tirage .sceau b{font-size:14px}
-/* les rangées d'un Test d'équipage tiennent au-dessus des suites : leur intitulé sur une ligne, une rangée à la hauteur de son portrait */
-#jet .rangees{max-width:272px;height:calc(100% + 4px);margin-top:-4px}
-#jet .enjeu{padding-left:14px;height:100%}
-/* les deux natures d'une Corruption tiennent dans leur colonne : les cartes s'y partagent la largeur, leur ligne passe à la ligne */
-#jet .nature .carte{min-width:0}
-#jet .nature .carte .qui{white-space:normal}
-/* l'effet d'une issue passe à la ligne serré, sa rangée au plus de deux lignes */
-#jet .enjeu td.valeur{white-space:normal;line-height:17px}
-
 /* 2. Gestion : le cartouche 24 / 20, la croix 22 / 18, le panneau de commande à gauche sous le cartouche, jusqu'à 24
    du bas puis il défile ; le registre tendu jusqu'aux signets, au bord droit, et à 24 du bas (80 sous une action de
    coin), ses lignes défilent */

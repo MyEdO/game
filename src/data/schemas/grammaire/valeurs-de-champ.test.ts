@@ -171,6 +171,7 @@ const NOMMES = [
   'main|bras',
   'pied|jambe',
   'appuis|appuisIndispensables|priseDouble|parole|menace|attrait',
+  'apresLeSommeil|finDuJour',
   'vue|ouie|odorat',
   'toute|khorne|nurgle|slaanesh|tzeentch',
   'vue|ouie',

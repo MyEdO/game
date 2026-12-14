@@ -10,7 +10,7 @@ import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { seatPoseOf, type SeatOccupant } from './monde/seating';
 import { constaterLesMisesHorsDeCombat, releaseSeatsOfDowned } from './combatFlow';
 import { TIME_COST } from '../engine/timeCost';
-import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { buildEncounter } from './monde/encounterAuthoring';
 import { PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
@@ -21,6 +21,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 const CAT = catalogueDeTest({
   ...LIVRE_DES_ASSISES,
   ...LIVRE_DU_CONVIVE,
+  'regles.json': REGLES_DE_GUERISON,
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
     { id: 'combat-methode-initiative', type: 'reglesOptionnelles', label: 'Initiative', ref: 'LDB 13 l.29',
