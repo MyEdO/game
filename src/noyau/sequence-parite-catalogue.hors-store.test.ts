@@ -347,11 +347,6 @@ const V8C2: Site[] = [
     apres: t('fleuve.progression', { km: 18, note: t('fleuve.fragmentDeDerive', { pct: 25 }) }),
   },
   {
-    site: 'riverVoyageFlow.ts — échouage (le renflouage est une entrée de jet rattachée)',
-    avant: `Le bateau s'échoue (coque −${12} Dégâts, l.99).`,
-    apres: t('fleuve.echouage', { dmg: 12 }),
-  },
-  {
     site: 'riverVoyageFlow.ts — vent du jour (force lue à la DONNÉE + direction en 2ᵉ clé)',
     avant: `Vent du jour : ${'Modéré'} ; vent relatif : ${'vent contraire'}.`,
     apres: t('fleuve.ventDuJour', { force: riverForceLabel('modere', catalogueDuBanc()), dir: t('fleuve.ventContraire') }),
@@ -590,7 +585,7 @@ const V8C5: Site[] = [
     apres: t('shipManv.failLine', { helmsman: t('shipManv.crewFallback'), ship: 'La Mouette', dr: -2 }),
   },
   {
-    site: 'shipwreck.ts — la coque coule corps et biens (MDG 13 l.674)',
+    site: 'hote/document.ts — la coque coule corps et biens (MDG 13 l.674)',
     avant: `${'La Mouette'} sombre corps et biens.`,
     apres: t('wreck.sinks', { ship: 'La Mouette' }),
   },
@@ -648,11 +643,11 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(12);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(19);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(18);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(14);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(14);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(96);
+    expect(TOUS.length).toBe(95);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

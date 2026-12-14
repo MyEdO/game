@@ -39,7 +39,6 @@ import {
   ditParLAppel,
 } from './banc.testkit';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
-import { ligneDeTexte } from '../engine/journal';
 import { avanceEtapeCascade, draineCascade, inexplique, soutienDe } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import { refusDeDecisionDeGroupe } from './netOwnership';
@@ -573,8 +572,10 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(piecesDe(get), '6 Blessures = 2 tranches = 4 Enc').toBe(10 - 4);
   });
 
-  it('coque pleine sous le seul marqueur temporaire : la réussite le lève, sans dé de Blessures ni pièce dépensée', () => {
-    const { getState: get } = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 0)], navire({ wounds: { current: B, max: B }, reparationTemporaire: true }));
+  it('coque pleine sous le seul marqueur temporaire : la réussite lève « Réparation temporaire » (−1), sans dé de Blessures ni pièce dépensée (MDG 13 l.651)', () => {
+    const banc = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 0)], navire({ wounds: { current: B, max: B }, reparationTemporaire: true }));
+    const { getState: get } = banc;
+    const journal = capterLesEntrees(banc);
     expect(refus(get)).toBeNull();
     get().reparerParLeGroupe();
     const cle = { dataset: 'voyage', kind: 'mer-reparation-du-groupe-permanente' } as const;
@@ -582,6 +583,9 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(texteDeLEnjeu(cle, get().catalogue)?.texte).toBeTruthy();
     imposerLesD100(1, 30);
     expect(draineCascade(get, 10)).toEqual(['mer-reparation-du-groupe', 'mer-reparation-du-groupe-duree']);
+    expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toEqual([
+      expect.objectContaining({ source: { libelle: t('sv.reparationDuGroupe') }, fait: expect.objectContaining({ genre: 'etat', id: 'reparation-temporaire', camp: 'groupe', valeur: -1 }) }),
+    ]);
     expect(get().vessel!.reparationTemporaire).toBeUndefined();
     expect(get().vessel!.wounds).toEqual({ current: B, max: B });
   });
@@ -635,7 +639,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(get().party.map((h) => encDeLaCapacite([h], 'shipParts'))).toEqual([0, 1]);
   });
 
-  it('cale vide, pièces portées : le journal dit le fait de possession du porteur, puis la réparation (MDG 15 l.306)', () => {
+  it('cale vide, pièces portées : le journal dit le fait de possession du porteur, puis les Blessures rendues à la coque (MDG 15 l.306)', () => {
     const banc = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 2)], navire({ wounds: { current: B - 3, max: B } }));
     const piece = garanti(banc.getState().party[0].items?.find((i) => i.trappingId === PIECES), PIECES, 'pièce portée');
     const journal = capterLesEntrees(banc);
@@ -644,7 +648,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     const i = journal.findIndex((e) => e.sorte === 'fait');
     expect(journal.slice(i, i + 2)).toEqual([
       entreeDeFait(porteur, faitDePossession(porteur, objetPossede(piece), -2), { libelle: t('sv.reparationDuGroupeBlessures') }),
-      ligneDeTexte(t('sv.reparationDuGroupeReussie', { n: 3, enc: 2 })),
+      expect.objectContaining({ sorte: 'fait', source: { libelle: t('sv.reparationDuGroupeBlessures') }, fait: expect.objectContaining({ genre: 'blessures', camp: 'groupe', valeur: 3 }) }),
     ]);
   });
 

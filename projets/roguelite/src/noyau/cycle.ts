@@ -6,7 +6,7 @@ import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 import {
   COND, devisDeTrajet, encumbrancePenalties, flowFromEffects, gesteDuRepos, hasCondition, refusDeSoins,
   domainesEnVue, echoppesDuLieu, fenetreDuJeu, formatMoney, interludeEnVue, isOutOfAction, lieuDuGroupe, marchandEnVue, nomEnVue, poursuitesEnVue, refusDeLaBoutique, refusDuMarche, refusDuPort,
-  trajetsDepuis, type ResultatDeLAppel,
+  trajetsDepuis, vehiculeAuPas, type ResultatDeLAppel,
 } from '../../../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR } from './cote';
 import { recrues } from './colons';
@@ -39,7 +39,7 @@ function halte(s: Etat): Commande[] {
   if (!plan?.interrupted) return [];
   const route = s.worldMap?.routes.find((r) => r.id === plan.routeId);
   const bloque = route && !plan.sea && !plan.river &&
-    devisDeTrajet(s, 'groupe', route, plan.fromPlaceId, plan.mode, { allure: plan.vehicleLame ? undefined : plan.allure }).kmh <= 0;
+    devisDeTrajet(s, 'groupe', route, plan.fromPlaceId, plan.mode, { allure: vehiculeAuPas(plan, s.catalogue) ? undefined : plan.allure }).kmh <= 0;
   const reprise: Commande = {
     id: NOM_DE_VERBE.reprendreLeVoyage, titre: 'Reprendre le voyage',
     refus: bloque ? 'Le groupe ne peut pas encore avancer.' : null,

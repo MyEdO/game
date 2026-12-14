@@ -8,7 +8,8 @@ import { arriverAuLieu } from './lieuFlow';
 import { lieuDuGroupe, placeById, visiblePlaces, type WorldMap, type MapPlace } from './worldMap';
 import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
-import { isOutOfAction } from '../engine/conditions';
+import { hasCondition, isOutOfAction } from '../engine/conditions';
+import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { constaterDeces } from '../engine/fortune';
 import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -18,6 +19,7 @@ import { rollSansPilote, rollStep } from './rollSeam';
 import { humanControlled } from './netOwnership';
 import { possessionLabel } from '../engine/possession';
 import { perdreLeNavireDeCampagne } from './possessionsFlow';
+import { appliquerAuNavire, navireVise } from './navireOps';
 import type { CascadeStep } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -96,6 +98,17 @@ function shorePlace(get: Get): MapPlace | undefined {
   return lieuDuGroupe(get());
 }
 
+/** Le navire de campagne sombre : l'État Naufrage sur sa coque, à moins que l'Inondation ne l'y ait déjà posé.
+ *  MDG 13 l.674 */
+function sombrerAvecLeNavire(get: Get, set: Set): Applique {
+  const visee = navireVise(get());
+  const coque = visee && ('enVoyage' in visee ? visee.enVoyage : visee.bati.hull);
+  if (!coque || hasCondition(coque, ETATS_HORS_DE_COMBAT.vehicule, get().catalogue)) return [];
+  return appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id: ETATS_HORS_DE_COMBAT.vehicule }, value: 1 }] }, {
+    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: t('wreck.title'),
+  });
+}
+
 // MDG 13 l.674
 export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] } = {}): void {
   const cat = get().catalogue;
@@ -126,7 +139,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   const stake = pilotes.size ? stakeRef('voyage', 'mer-naufrage-nage', undefined, cat) : undefined;
 
   // MDG 13 l.674
-  const opening: EntreeDuJournal[] = [ligneDeTexte(t('wreck.sinks', { ship: navire.nom }))];
+  const opening: EntreeDuJournal[] = sombrerAvecLeNavire(get, set);
   let cargaison: DocumentDeNaufrage['cargaison'] = null;
   if (vessel) {
     const { sombre, applique } = perdreLeNavireDeCampagne(get, set, vessel, { libelle: t('wreck.title') });
