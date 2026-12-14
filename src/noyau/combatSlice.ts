@@ -68,6 +68,8 @@ import {
   checkBattleOver,
   resumeEnemyTurn,
   reprendreApresSauvegarde,
+  cloreLaReprise,
+  avancerLaFileDuDestin,
   poursuivreLaSerie,
   advanceTurn,
   franchirLeTour,
@@ -2458,11 +2460,20 @@ export function createCombatSlice(get: Get, set: Set) {
 /** Les choix des fenêtres du combat (`CorpsDesChoix`) : `fenetreChoisir` les joue, parmi les valeurs que l'état ouvre
  *  (`OUVERTS_DU_CHOIX`). */
 export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' | 'cibleDeMonture' | 'debutDuRound'> {
-  /** Le Point de Destin sacrifié (LDB 17 l.29-32) résout la suspension `pendingFateSave`. Avant les Dégâts, la touche
-   *  suspendue reprend avec le choix (CRB 025 l.25) : son après-coup rend la main à ce qui l'attendait, hors bataille
+  /** Le Point de Destin sacrifié (LDB 17 l.29-32) résout la tête de la file `pendingFateSave`, que la fenêtre suivante
+   *  remplace (`avancerLaFileDuDestin`). Avant les Dégâts, la touche suspendue reprend avec le choix (CRB 025 l.25), ses
+   *  lignes closes par `cloreLaReprise` ; la dernière fenêtre tranchée rend la main à ce qui l'attendait, hors bataille
    *  comme en bataille, où le tour adverse reprend ensuite. */
   const reprendreApresLeChoix = (p: NonNullable<Jeu['pendingFateSave']>, issue: ChoixDesFenetres['destin']['issue']): void => {
-    if (p.source === 'avantLesDegats') reprendreApresSauvegarde(get, set, p.suite, { destin: { nie: issue === 'eviter' } });
+    if (p.source === 'avantLesDegats') {
+      const lignes = reprendreApresSauvegarde(get, set, p.suite, { destin: { nie: issue === 'eviter' } });
+      const cible = porteurParId(get(), p.heroId);
+      if (lignes.length && cible) cloreLaReprise(get, set, cible, lignes, p.cause.assaillantId);
+    }
+    if (get().pendingFateSave) {
+      set(touchActors(get()));
+      return;
+    }
     if (get().battle) reprendreApresLeDestin(get, set, p.source);
     else if (p.source === 'avantLesDegats') set(touchActors(get()));
     else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, issue);
@@ -2472,7 +2483,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const p = get().pendingFateSave;
       if (p?.source !== 'hit' && p?.source !== 'avantLesDegats') return; // `fateSaveOptions` : seul un coup s'évite
       const hero = porteurParId(get(), p.heroId);
-      set({ pendingFateSave: null });
+      avancerLaFileDuDestin(get, set);
       if (!hero) return;
       // LDB 17 l.32 : le porteur rendu à son état d'avant le coup, puis le Point de Destin dépensé ; CRB 025 l.25 : avant
       // les Dégâts, le coup n'a encore rien écrit sur lui.
@@ -2497,7 +2508,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const p = get().pendingFateSave;
       if (!p || p.source === 'avantLesDegats') return; // `fateSaveOptions` : survivre ne s'offre qu'à la mort
       const hero = porteurParId(get(), p.heroId);
-      set({ pendingFateSave: null });
+      avancerLaFileDuDestin(get, set);
       if (!hero) return;
       const sortie: Applique = [];
       if (!survivreParLeDestin(hero, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), !!get().battle, sortie, get().catalogue)) return; // #237
@@ -2510,7 +2521,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const p = get().pendingFateSave;
       if (!p) return;
       const hero = porteurParId(get(), p.heroId);
-      set({ pendingFateSave: null });
+      avancerLaFileDuDestin(get, set);
       if (hero && p.source !== 'avantLesDegats') {
         const mort: Applique = [];
         constaterDeces(hero, p.cause, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), mort, get().catalogue);

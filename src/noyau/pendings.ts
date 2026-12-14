@@ -795,6 +795,11 @@ export interface ToucheDeProjectile {
   /** Les Blessures critiques de la touche déjà tranchées à leur fenêtre, dans l'ordre (#1426 ; LDB 63 l.30) —
    *  posées par la seule reprise de la fenêtre. */
   critiques?: readonly DecisionDeCritique[];
+  /** La sauvegarde « 1d10 ≥ Indice » de la touche déjà tombée à sa fenêtre, jumelle d'`AttackResult.sauvegarde` : la reprise
+   *  ne rejette pas le dé. LDB 85 l.98 */
+  sauvegarde?: AttackResult['sauvegarde'];
+  /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 ; CRB 070 l.31 */
+  destin?: AttackResult['destin'];
   /** IDENTITÉ du Sort source pour la dissipation (LDB 46 l.158-160), composée à l'ouverture du
    *  lancement (`applyCast`) : donnée pure, elle voyage telle quelle plutôt que d'être recomposée à la
    *  reprise — une 2ᵉ composition serait une 2ᵉ vérité. */

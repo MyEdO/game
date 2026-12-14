@@ -30,7 +30,6 @@ import type { Combatant, Weapon } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
 import { armeADesarmer, toucheAvecPrise, type AttackResult, type SuiteDuMode } from '../../engine/combat';
 import { fateSaveOptions } from '../../engine/fortune';
-import { garanti } from '../../lib/garanti';
 import { sizeGap } from '../../engine/size';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../pendings';
@@ -243,9 +242,8 @@ export interface HitModifierCtx {
    *  résolution avant toute mutation. Canal REQUIS : c'est la seule façon d'obtenir un dé ici. */
   ouvrirSauvegarde: (seuils: SeuilDeSauvegarde[], res: AttackResult) => void;
   /** LA PORTE du choix du Destin avant les Dégâts (CRB 025 l.25) : l'appelant ouvre la fenêtre de Destin de la cible sur
-   *  la touche `res` et SUSPEND sa résolution avant toute mutation. Absente au Projectile magique, que le modifier
-   *  `destin-avant-les-degats` écarte. #6166 */
-  ouvrirLeDestin?: (res: AttackResult) => void;
+   *  la touche `res` et SUSPEND sa résolution avant toute mutation. Canal REQUIS, comme `ouvrirSauvegarde`. #6166 */
+  ouvrirLeDestin: (res: AttackResult) => void;
   /** Un TIERS a encaissé à la place de la cible (Martyr) — l'appelant en tire ce qui ne relève pas des
    *  modificateurs (l'interruption de Focalisation vit dans `combatFlow`, que ce module n'importe pas). */
   encaisse?: (c: Combatant, pb: number) => void;
@@ -337,7 +335,7 @@ export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
     return issue.res;
   });
   if (fin.seuils) ctx.ouvrirSauvegarde(fin.seuils, fin.res);
-  if (fin.destin) garanti(ctx.ouvrirLeDestin, ctx.target.id, 'porte du Destin avant les Dégâts')(fin.res);
+  if (fin.destin) ctx.ouvrirLeDestin(fin.res);
   return { res: fin.res, suspendu: fin.suspendu, consequences };
 }
 
@@ -416,16 +414,17 @@ export const TABLES = {
       },
     },
     {
-      // CRB 025 l.25 ; CRB 076 l.71 : la touche d'une attaque sur un porteur de Destin, au cœur qui offre `eviter` avant les
+      // CRB 025 l.25 ; CRB 076 l.71 ; CRB 070 l.31 : la touche d'une attaque, Projectile magique compris, sur un porteur de Destin, au cœur qui offre `eviter` avant les
       // Dégâts, attend son choix ; niée, elle compte comme manquée (lecture #6166 du 2026-12-14). Après la sauvegarde
       // « 1d10 ≥ Indice », dé de l'attaque (CRB 115 l.378), avant Martyr et le mode de touche, qui écrivent.
       id: 'destin-avant-les-degats',
       order: 20,
-      toucher: ({ etat, attacker, target, attaque, res }) => {
+      toucher: ({ etat, attacker, target, res }) => {
         if (res.destin) {
-          return { res: res.destin.nie ? { ...toucheSauvee(res), sansPrise: 'destin', advantageTo: null, issue: { id: 'manque', attaquant: nomDe(attacker), cible: nomDe(target) } } : res };
+          const sort = 'cible' in res.issue && res.issue.sort ? { sort: res.issue.sort } : {};
+          return { res: res.destin.nie ? { ...toucheSauvee(res), sansPrise: 'destin', advantageTo: null, issue: { id: 'manque', attaquant: nomDe(attacker), cible: nomDe(target), ...sort } } : res };
         }
-        const offert = attaque !== 'magique' && toucheAvecPrise(res) && (target.fate ?? 0) > 0
+        const offert = toucheAvecPrise(res) && (target.fate ?? 0) > 0
           && fateSaveOptions('avantLesDegats', catalogueDu(etat)).includes('eviter');
         return offert ? { res, destin: true } : { res };
       },
