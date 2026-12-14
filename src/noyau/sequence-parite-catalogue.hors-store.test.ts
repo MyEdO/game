@@ -291,14 +291,9 @@ const V8C2: Site[] = [
     apres: t('step.sujetPrecision', { sujet: 'Fièvre', precision: MALADIE }),
   },
   {
-    site: 'combatEffects.ts — Humeur de Manann (le SIGNE est porté par l’appelant)',
-    avant: `Humeur de Manann : ${''}${-3} (${'Tempête essuyée'}).`,
-    apres: t('eff.facteurDeManann', { delta: `${''}${-3}`, factor: 'Tempête essuyée' }),
-  },
-  {
     site: 'combatEffects.ts — ajustement du navire (fragments joints par l’appelant)',
-    avant: `Ajustement du navire : ${['nom « La Sirène »', 'moral 5'].join(', ')}.`,
-    apres: t('eff.navireModifie', { parts: [t('eff.navireNom', { label: NAVIRE }), t('eff.navireMoral', { n: 5 })].join(', ') }),
+    avant: `Ajustement du navire : ${['nom « La Sirène »', 'sabotage 2 DR'].join(', ')}.`,
+    apres: t('eff.navireModifie', { parts: [t('eff.navireNom', { label: NAVIRE }), t('eff.navireSabotage', { n: 2 })].join(', ') }),
   },
   {
     site: 'combatEffects.ts — protection magique contre l’exposition (fragment de 2ᵉ clé)',
@@ -345,11 +340,6 @@ const V8C2: Site[] = [
     site: 'riverVoyageFlow.ts — progression du jour (branche DÉRIVE, tiret cadratin + %)',
     avant: `Progression du jour : ${18} km${' (dérive — 25 % de la vitesse).'}`,
     apres: t('fleuve.progression', { km: 18, note: t('fleuve.fragmentDeDerive', { pct: 25 }) }),
-  },
-  {
-    site: 'riverVoyageFlow.ts — échouage (le renflouage est une entrée de jet rattachée)',
-    avant: `Le bateau s'échoue (coque −${12} Dégâts, l.99).`,
-    apres: t('fleuve.echouage', { dmg: 12 }),
   },
   {
     site: 'riverVoyageFlow.ts — vent du jour (force lue à la DONNÉE + direction en 2ᵉ clé)',
@@ -414,11 +404,6 @@ const V8C3: Site[] = [
     site: 'shipCrew.ts — chanson de marin entonnée (guillemets français + minutes calculées)',
     avant: `${HEROS3} entonne « ${CHANSON} » (${3 + Math.max(0, 2)} min).`,
     apres: t('crew.shantyStart', { name: HEROS3, shanty: CHANSON, min: 3 + Math.max(0, 2) }),
-  },
-  {
-    site: 'shipCrew.ts — delta d’effectif (le SIGNE − U+2212 est porté par l’appelant)',
-    avant: `Équipage : ${'−'}${3} membre(s) (reste ${17}/${20}).`,
-    apres: t('crew.crewDelta', { delta: `${'−'}${3}`, left: 17, nominal: 20 }),
   },
   {
     // CORRIGÉ (micro-passe) : la clé rendait « babord » ; MDG 13 l.322 écrit « bâbord ».
@@ -590,7 +575,7 @@ const V8C5: Site[] = [
     apres: t('shipManv.failLine', { helmsman: t('shipManv.crewFallback'), ship: 'La Mouette', dr: -2 }),
   },
   {
-    site: 'shipwreck.ts — la coque coule corps et biens (MDG 13 l.674)',
+    site: 'hote/document.ts — la coque coule corps et biens (MDG 13 l.674)',
     avant: `${'La Mouette'} sombre corps et biens.`,
     apres: t('wreck.sinks', { ship: 'La Mouette' }),
   },
@@ -648,11 +633,11 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(12);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(19);
-    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(14);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(17);
+    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(13);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(14);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(96);
+    expect(TOUS.length).toBe(93);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

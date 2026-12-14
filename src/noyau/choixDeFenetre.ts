@@ -79,7 +79,7 @@ import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './car
 import { bulkCarriers } from './carriers';
 import { carrierFreeEnc, findCargoById } from '../engine/cargo';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
-import { resilienceDe } from '../engine/talentEffects';
+import { valeurDeLaReserve } from '../engine/talentEffects';
 import { gestesOfferts } from './creation/vueDeLaCreation';
 import {
   VERBE_DE_CHOIX, declarationDuChoixNomme, estAxeDe, estFenetreAChoix, type AxeDe, type AxeDuChoix, type CorpsDesChoix, type FenetreAChoix, type OuvertsDuChoix,
@@ -411,14 +411,14 @@ const ISSUES_DU_DESTIN = ['eviter', 'survivre', 'accepter'] as const;
 /** Les valeurs ouvertes de chaque choix, table TOTALE sur `ChoixDesFenetres`. */
 export const OUVERTS_DU_CHOIX = {
   destin: {
-    issue: reglage('destin', 'issue', (s) => {
+    issue: reglage('destin', 'issue', (s, _pid, cat) => {
       const p = s.pendingFateSave;
-      const offertes = p ? fateSaveOptions(p.source) : [];
+      const offertes = p ? fateSaveOptions(p.source, cat) : [];
       return p ? ISSUES_DU_DESTIN.filter((v) => v === 'accepter' || offertes.includes(v)).map((v) => ouverte(v, t(`valeur.issue.${v}`))) : [];
     }),
   },
   // LDB 17 l.67
-  renier: { renier: reglage('renier', 'renier', ouiNon((s) => !!s.pendingRenounce, (s, renier, cat) => { const renieur = corruptionTarget(s, s.pendingRenounce?.heroId, cat); return renier && (!renieur || resilienceDe(renieur) <= 0) ? libelleDeLaFermeture('sansResilience') : null; })) },
+  renier: { renier: reglage('renier', 'renier', ouiNon((s) => !!s.pendingRenounce, (s, renier, cat) => { const renieur = corruptionTarget(s, s.pendingRenounce?.heroId, cat); return renier && (!renieur || valeurDeLaReserve(renieur, 'perteDeResilience') <= 0) ? libelleDeLaFermeture('sansResilience') : null; })) },
   cibleDeMonture: {
     cible: reglage('cibleDeMonture', 'cible', (s) => {
       const nom = DESIGNATIONS.IdDuCoupleMonte.nom(s);

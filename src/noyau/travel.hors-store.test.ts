@@ -975,9 +975,13 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(problem).toBe(true);
   });
 
-  it('attelage « Endommagé » : le reste du trajet se fait à la cadence de base (vehicleLame)', () => {
+  it('attelage « Endommagé » : la coque du trajet porte l’État au camp du groupe, et le jour suivant roule à la cadence de base (EDOC 07 l.280)', () => {
     reglerLaPartie('voyage-allures', true);
     // On cherche une graine où le Problème tiré est « Endommagé » (01-50 Incontrôlable maîtrisé exclu).
+    const endommage = () => {
+      const vehicule = banc.getState().travelPlan?.vehicle;
+      return !!vehicule?.conditions.some((e) => e.id === 'vehicule-endommage');
+    };
     let lame = false;
     for (let seed = 1; seed <= 60 && !lame; seed++) {
       seedBattleRng(seed);
@@ -985,13 +989,25 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       creditBourse(banc.getState, banc.setState, 'h', { gold: 5, silver: 0, brass: 0 });
       banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', allure: 'galop' });
       drainCascade(); // #270 : le Test de Conduite d'attelage au km est une étape influençable (conducteur piloté par un humain)
-      if (banc.getState().travelPlan?.vehicleLame) lame = true;
+      lame = endommage();
       while (banc.getState().pendingRest && banc.getState().travelPlan && !lame) {
         sleepThroughHalt();
-        if (banc.getState().travelPlan?.vehicleLame) lame = true;
+        lame = endommage();
       }
     }
     expect(lame).toBe(true);
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('Endommagé'))).toBe(true);
+    const vehicule = banc.getState().travelPlan!.vehicle!;
+    expect(banc.getState().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'vehicule-endommage')).toEqual([
+      expect.objectContaining({ fait: expect.objectContaining({ genre: 'etat', id: 'vehicule-endommage', cible: vehicule.id, camp: 'groupe', valeur: 1 }) }),
+    ]);
+    const st = banc.getState();
+    const auPas = devisDeTrajet(st, 'groupe', st.worldMap!.routes[0], lieuDeTest('pa'), 'diligence').kmh;
+    const jours = () => banc.getState().travelPlan?.log ?? [];
+    const avant = jours().length;
+    sleepThroughHalt();
+    drainCascade();
+    expect(jours().length).toBeGreaterThan(avant);
+    const suivant = jours()[jours().length - 1];
+    expect((suivant.kmTo - suivant.kmFrom) / suivant.hours).toBeCloseTo(auPas);
   });
 });

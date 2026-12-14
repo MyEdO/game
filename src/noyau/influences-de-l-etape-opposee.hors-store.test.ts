@@ -1,7 +1,8 @@
 /**
  * Les influences ouvertes après le dé d'une étape OPPOSÉE de la cascade (Au contact, Distraire), aux cœurs 4e et 5e :
- * la Chance suit le jet propre, la Résilience la perte de l'opposition (`RollInfluenceView`). LDB 12 l.13, l.160 ;
- * LDB 17 l.23, l.24, l.68 ; LDB 19 l.17 ; CRB 024 l.83 ; LDB 62 l.176 ; LDB 10 l.364
+ * au 4e, la Chance suit le jet propre, la Résilience la perte de l'opposition (`RollInfluenceView`) ; au 5e, la seule
+ * relance de Fortune. LDB 12 l.13, l.160 ; LDB 17 l.23, l.24, l.68 ; LDB 19 l.17 ; CRB 024 l.83 ; CRB 025 l.7-11,
+ * l.32 ; LDB 62 l.176 ; LDB 10 l.364
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -60,11 +61,12 @@ function verbesApresLeDe(ouvrir: () => void, adverse: number, meneur: number): s
 
 const PERDU = ['ajouterUnDR', 'pactiser', 'forcerLaReussite', 'valider'];
 const GAGNE = ['ajouterUnDR', 'pactiser', 'valider'];
+const RELANCE_5E = ['relancer', 'valider'];
 const CAS = [
-  { nom: 'jet propre raté, opposition perdue', adverse: 10, meneur: 90, '4e': ['relancer', ...PERDU], '5e': ['relancer', ...PERDU] },
-  { nom: 'jet propre réussi, opposition perdue', adverse: 10, meneur: 35, '4e': PERDU, '5e': PERDU },
-  { nom: 'même DR, même valeur (statu quo au 4e, l’initiateur l’emporte au 5e)', adverse: 30, meneur: 30, '4e': PERDU, '5e': GAGNE },
-  { nom: 'opposition gagnée', adverse: 90, meneur: 10, '4e': GAGNE, '5e': GAGNE },
+  { nom: 'jet propre raté, opposition perdue', adverse: 10, meneur: 90, '4e': ['relancer', ...PERDU], '5e': RELANCE_5E },
+  { nom: 'jet propre réussi, opposition perdue', adverse: 10, meneur: 35, '4e': PERDU, '5e': RELANCE_5E },
+  { nom: 'même DR, même valeur (statu quo au 4e, l’initiateur l’emporte au 5e)', adverse: 30, meneur: 30, '4e': PERDU, '5e': RELANCE_5E },
+  { nom: 'opposition gagnée', adverse: 90, meneur: 10, '4e': GAGNE, '5e': RELANCE_5E },
 ] as const;
 
 for (const coeur of ['4e', '5e'] as const) {

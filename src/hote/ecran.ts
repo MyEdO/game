@@ -1454,13 +1454,16 @@ function victoire(etat: Jeu): Element[] {
   return r ? [...r['recit.titre'].flatMap((e) => e.elements), ...r['recit.pertes'], ...r['recit.vaincus'].filter((e) => e.type === 'ligne')] : [];
 }
 
-/** Le Sauvetage par le Destin en attente : ce qui emporte le héros, sa mort sans sacrifice au détail, et ses Points de
- *  Destin. */
+/** Le Sauvetage par le Destin en attente : ce qui emporte le héros, ce qu'il subit sans sacrifice au détail (sa mort, ou
+ *  le coup ou le sort avant les Dégâts), et ses Points de Destin. */
 function destinEnJeu(etat: Jeu, cle: string): Element[] {
   const p = etat.pendingFateSave;
   const heros = p && porteurParId(etat, p.heroId);
   if (!heros) return [];
-  return [ligne(`${cle}/enjeu`, t(`ecran.destin.${p.source}`), 'alerte', t('ecran.destin.refus')), puce(`${cle}/points`, t('ecran.destin'), String(heros.fate ?? 0))];
+  const [enjeu, refus] = p.source === 'avantLesDegats'
+    ? [t(`ecran.destin.avantLesDegats.${p.suite.mode}`), t(`ecran.destin.refus.avantLesDegats.${p.suite.mode}`)]
+    : [t(`ecran.destin.${p.source}`), t('ecran.destin.refus')];
+  return [ligne(`${cle}/enjeu`, enjeu, 'alerte', refus), puce(`${cle}/points`, t('ecran.destin'), String(heros.fate ?? 0))];
 }
 
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
@@ -1507,6 +1510,8 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     }
     case 'prix': return puce(`${cle}/prix/${i}`, t(`ecran.prix.${f.sens}`), t('ecran.prix.pourcent', { variation: avecSigne(f.valeur) }), null, ton);
     case 'possession': return puce(`${cle}/possession/${i}`, libelleDeLObjetPossede(f.objet), avecSigne(f.valeur), null, ton);
+    case 'jauge': return puce(`${cle}/jauge/${f.jauge}/${i}`, t(`ecran.jauge.${f.jauge}`), avecSigne(f.valeur), f.facteur?.nom ?? null, ton);
+    case 'equipage': return puce(`${cle}/equipage/${i}`, t('ecran.bien.equipage'), avecSigne(f.valeur), f.role?.nom ?? null, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom, t(`ecran.objet.${f.issue}`), null, ton);
   }
 }

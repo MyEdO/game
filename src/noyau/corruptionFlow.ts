@@ -40,7 +40,7 @@ import {
   mutationTableIds, mutationAt, mutationOfRow, mutationSubTableFor, mutationTableDie, mutationTablePlayerLabel, mutationTableRows,
 } from '../data/schemas/catalogue/mutations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, depenseOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { TABLES_DE_CIBLES } from '../data/schemas/catalogue/obsessions';
 import { tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/mecanique';
@@ -74,7 +74,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
-import { perdreUnPointDeResilience, resilienceDe } from '../engine/talentEffects';
+import { perdreUnPointDeResilience, valeurDeLaReserve } from '../engine/talentEffects';
 import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
@@ -449,8 +449,8 @@ function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles
   return lines;
 }
 
-/** Résolution du choix « Je te renie ! » (LDB 17 l.67) : `renier` → −1 Résilience, pas de
- *  mutation NI de perte de Points de Corruption ; sinon la mutation s'applique. */
+/** Résolution du choix « Je te renie ! » : `renier` perd le point que la fenêtre a lu ; sinon la mutation
+ *  s'applique. LDB 17 l.67 ; CRB 116 l.35 */
 export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
   const pr = get().pendingRenounce;
   if (!pr) return;
@@ -502,7 +502,8 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
   const hero = actorIn(get(), pc.heroId);
   if (!hero || !recoitLaCorruption(hero, get().catalogue) || pc.roll == null) return;
   if (pc.kind === 'seuil') {
-    if (!pc.success && resilienceDe(hero) > 0) {
+    const renier = !!depenseOfferteDe('resilience', 'je-te-renie', get().catalogue);
+    if (!pc.success && renier && valeurDeLaReserve(hero, 'perteDeResilience') > 0) {
       set({ pendingRenounce: { heroId: hero.id, testRoll: pc.roll, testTarget: pc.target ?? 0, align: pc.align } });
     } else if (!pc.success) {
       for (const l of applyMutation(get, set, hero, pc.align)) get().ecrireAuJournal(l);

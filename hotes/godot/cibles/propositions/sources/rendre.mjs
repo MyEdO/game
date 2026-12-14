@@ -196,8 +196,9 @@ const releve = ([largeur, hauteur, ILLUSTRATIONS]) => {
     if (!t) return [`${e.dataset.piece} : hors table`]
     return Object.keys(t).some((k) => Math.abs(r[k] - t[k]) > 1) ? [`${e.dataset.piece} : ${n(r)} au lieu de ${n(t)}`] : []
   }) : []
-  /* une place hors du rect de sa ligne de la table des places (`PLACE_ATTENDUE`, `rendu.js`), ou sans ligne */
-  const places = globalThis.PLACE_ATTENDUE ? [...document.querySelectorAll('[data-place]')].filter((e) => !e.closest('[data-mobile]')).flatMap((e) => {
+  /* une place d'une pièce hors du rect de sa ligne de la table des places (`PLACE_ATTENDUE`, `rendu.js`), ou sans
+     ligne ; hors de toute pièce, le kit la dispose dans l'écran qu'il monte */
+  const places = globalThis.PLACE_ATTENDUE ? [...document.querySelectorAll('[data-piece] [data-place]')].filter((e) => !e.closest('[data-mobile]')).flatMap((e) => {
     const t = globalThis.PLACE_ATTENDUE(e), r = e.getBoundingClientRect(), n = (q) => ['x', 'y', 'width', 'height'].map((k) => Math.round(q[k])).join(',')
     if (!t) return [`${e.dataset.place} : hors table`]
     return Object.keys(t).some((k) => Math.abs(r[k] - t[k]) > 1) ? [`${e.dataset.place} : ${n(r)} au lieu de ${n(t)}`] : []

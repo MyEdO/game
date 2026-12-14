@@ -6,6 +6,7 @@
  * `reglages.ts`).
  */
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
 import type { OptionDeDetermination } from './combatSlice';
 import type { ChoixNomme } from './reglages';
@@ -14,6 +15,8 @@ import { fenetreDuJeu, VERBES_DU_JET_PSY } from './combatAuto';
 import { bandeCourante } from './rollFlowSpecs';
 import { actorIn } from './monde/combatants';
 import { refusDeDetermination } from '../engine/conditions';
+import { catalogueDu } from '../engine/catalogueDu';
+import { depenseOfferteDe } from '../data/schemas/catalogue/catalogue';
 import { libelleDeLaFermeture, libelleDuLitteral, libelleDuParametre } from './libelles';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
@@ -32,14 +35,15 @@ function jetDuPorteur(s: Jeu, id: IdDeCombattant): { psy: boolean; lance: boolea
   return bande && rangee ? { psy: !!(bande.psychologieDeCombat || bande.psychologieDeRencontre), lance: !!rangee.result } : null;
 }
 
-/** Le refus de l'immunité à la Psychologie de `porteur` (LDB 17 l.59) : pendant son jet, contre la Psychologie de ce
- *  jet et avant lui ; sa réserve (`refusDeDetermination`) ; hors de tout jet, hors combat, où les Rounds ne courent
- *  pas. `undefined` : ouverte. */
-export function refusDImmunite(s: Jeu, porteur: Combatant): string | undefined {
+/** Le refus de l'immunité à la Psychologie de `porteur` (LDB 17 l.59) : sa dépense offerte par l'édition de la partie
+ *  (`characteristics.options`) ; pendant son jet, contre la Psychologie de ce jet et avant lui ; sa réserve
+ *  (`refusDeDetermination`) ; hors de tout jet, hors combat, où les Rounds ne courent pas. `undefined` : ouverte. */
+export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant): string | undefined {
+  if (!depenseOfferteDe('determination', 'immuniserALaPsychologie', catalogueDu(s))) return libelleDeLaFermeture('nonOffert');
   const jet = jetDuPorteur(s, porteur.id);
   if (jet?.lance) return libelleDeLaFermeture('jetLance');
   if (jet && !jet.psy) return t('cs.determinationSansMalusPsy');
-  return refusDeDetermination(porteur) ?? (jet || s.battle ? undefined : t('cs.determinationHorsCombat'));
+  return refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? (jet || s.battle ? undefined : t('cs.determinationHorsCombat'));
 }
 
 /** L'offre de la Détermination dans la fenêtre d'un jet où la Psychologie se joue : le porteur, chacun fermé par son
@@ -54,7 +58,7 @@ const libelle = (parametre: string): string => garanti(libelleDuParametre(DEPENS
 
 /** La fenêtre de la Détermination quand l'étape d'un Test de scène ou d'une bande tient la main : ses porteurs sont le
  *  testeur, chaque rangée de la bande ; `null` hors d'elles. PUR. */
-export function fenetreDeDetermination(s: Jeu): FenetreDeDetermination | null {
+export function fenetreDeDetermination(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDeDetermination | null {
   const etape = fenetreDuJeu(s)?.etape;
   if (!etape) return null;
   const ids = etape.jet === 'test' ? [s.pendingTest?.actorId] : bandeCourante(s) === etape ? (etape.participants ?? []).filter((p) => p.interactive !== false).map((p) => p.id) : null;

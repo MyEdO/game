@@ -1,6 +1,6 @@
-/* Les dessins de l'éditeur de campagne (#3935, #4411) (`../rendu.js`, écrans `editeur-de-scene` et
-   `editeur-carte-du-monde`) : la scène vue de dessus, une esquisse quadrillée de la cour de La Diligence et non le relevé
-   de la scène du projet ; la carte du monde sur parchemin, ses lieux et ses routes. Maquette hors du jeu. */
+/* Le dessin de l'éditeur de campagne (#3935, #4411) (`../rendu.js`, écran `editeur-de-scene`) : la scène vue de dessus,
+   une esquisse quadrillée de la cour de La Diligence et non le relevé de la scène du projet, sous le plan de travail
+   du kit. Maquette hors du jeu. */
 /* ───────── la scène vue de dessus ───────── */
 const C = 30; // côté d'une case, en px
 /* `porte`, la porte de la cuisine choisie ; `personnage`, le nom du personnage choisi ; `pinceau`, le côté du pinceau
@@ -52,26 +52,5 @@ const planDeScene = ({ porte: porteChoisie = false, personnage = null, pinceau =
   return `<svg viewBox="0 0 1053 622" preserveAspectRatio="xMidYMid slice">${o.join('')}</svg>`;
 };
 
-/* ───────── la carte du monde ───────── */
-/* `titre`, le titre de la carte ; `lieux`, chacun { nom, genre, place: [x, y], choisi } ; `routes`, chacune
-   { de, vers, km } par rang de lieu, à sens unique */
-const carteDeLEditeur = ({ titre, lieux, routes }) => {
-  const r = alea(23), o = [];
-  o.push(`<path d="M690,-10c30,60 -10,110 30,160c40,50 0,110 -50,170c-40,50 -30,130 -90,190c-30,40 -20,80 -40,120" fill="none" stroke="#6f8a96" stroke-width="15" opacity=".55" stroke-linecap="round"/><path d="M690,-10c30,60 -10,110 30,160c40,50 0,110 -50,170c-40,50 -30,130 -90,190c-30,40 -20,80 -40,120" fill="none" stroke="#9ab4bc" stroke-width="5" opacity=".6"/>`);
-  o.push(`<text x="662" y="330" font-family="Fell" font-style="italic" font-size="17" fill="#3d5560" transform="rotate(-62 662 330)">Le Reik</text>`);
-  for (let i = 0; i < 150; i++) { const x = 30 + r() * 990, y = 30 + r() * 570; if (Math.abs(x - 640 + (y - 300) * .3) < 60 || lieux.some(({ place: [a, b] }) => Math.hypot(x - a, y - b) < 46)) continue; const h = 9 + r() * 7; o.push(`<path d="M${x},${y - h}l${h * .5},${h}h${-h}z" fill="#55623a" opacity="${.35 + r() * .35}"/>`); }
-  const chemin = ({ de, vers, km }) => { const [x1, y1] = lieux[de].place, [x2, y2] = lieux[vers].place; const mx = (x1 + x2) / 2 + (y2 - y1) * .14, my = (y1 + y2) / 2 - (x2 - x1) * .14; const tx = (x1 + x2) / 2 + (y2 - y1) * .07, ty = (y1 + y2) / 2 - (x2 - x1) * .07;
-    return `<path d="M${x1},${y1}Q${mx},${my} ${x2},${y2}" fill="none" stroke="#5a2a12" stroke-width="3" stroke-dasharray="9 6"/><g transform="translate(${tx + 14} ${ty + 26})"><rect x="-50" y="-17" width="124" height="29" rx="2" fill="#e6d5ad" stroke="#5a4530"/><text x="12" y="4" text-anchor="middle" font-family="DejaVu Sans,Arial" font-size="17.500" fill="#2a1d12">${km} km →</text></g>`; };
-  o.push(...routes.map(chemin));
-  const glyphe = { hameau: '<path d="M-9,7v-9l9,-8l9,8v9z" fill="#3a1a10"/><rect x="-2.500" y="0" width="5" height="7" fill="#e6d5ad"/>', voyage: '<path d="M0,9v-20M0,-9h11l3,3l-3,3h-11" fill="none" stroke="#3a1a10" stroke-width="2.600"/>', village: '<path d="M-13,8v-11l5,-4l5,4v-9l3,-4l3,4v9l5,-4l5,4v11z" fill="#3a1a10"/>' };
-  /* l'étiquette d'un lieu : au-dessus d'un village, à gauche des autres, sous le point quand il est choisi */
-  lieux.forEach(({ nom, genre, place: [x, y], choisi }) => { const l = nom.length * 12.5 + 30;
-    const [ex, ey] = genre === 'village' ? [x - l / 2, y - 60] : choisi ? [x - l / 2, y + 32] : [x - l - 26, y - 10];
-    o.push(`${choisi ? `<circle cx="${x}" cy="${y}" r="27" fill="#fff3c8" opacity=".55"/><circle cx="${x}" cy="${y}" r="23" fill="none" stroke="#b8923a" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${y}" r="17" fill="#e6d5ad" stroke="#3a1a10" stroke-width="2"/><g transform="translate(${x} ${y})">${glyphe[genre]}</g>
-      <g transform="translate(${ex} ${ey})"><rect width="${l}" height="34" rx="2" fill="${choisi ? '#3c110b' : '#e6d5ad'}" stroke="${choisi ? '#e2c06a' : '#5a4530'}"/><text x="${l / 2}" y="24" text-anchor="middle" font-family="Fell SC" font-size="21" letter-spacing=".8" fill="${choisi ? '#f0e2c2' : '#2a1d12'}">${nom}</text></g>`); });
-  o.push(`<text x="40" y="66" font-family="Grenze Gotisch" font-weight="600" font-size="38" fill="#3a1a10">${titre}</text><path d="M40,80h270" stroke="#5a4530"/>`);
-  o.push(`<g transform="translate(960 536)" fill="none" stroke="#5a4530" stroke-width="1.500"><circle r="34"/><path d="M0,-44L9,0L0,44L-9,0zM-44,0L0,-9L44,0L0,9z" fill="#e6d5ad"/><path d="M0,-44L9,0H-9z" fill="#5a2a12"/></g><text x="960" y="482" text-anchor="middle" font-family="Fell SC" font-size="14" fill="#3a1a10">N</text>`);
-  return `<svg viewBox="0 0 1053 622" preserveAspectRatio="xMidYMid meet">${o.join('')}</svg>`;
-};
 // Partagé avec la page de rendu.
-Object.assign(globalThis, { planDeScene, carteDeLEditeur });
+Object.assign(globalThis, { planDeScene });

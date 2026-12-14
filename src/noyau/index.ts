@@ -629,7 +629,7 @@ export { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur, type EntreeDeLaFich
 export { weaponStatParts } from '../engine/weaponStats';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { gesteDeSoins, refusDeSoins } from './medicFlow';
-export { devisDeTrajet } from './travelFlow';
+export { devisDeTrajet, vehiculeAuPas } from './travelFlow';
 export { gesteDeDetermination, gesteDIncantation } from './combatSlice';
 export { autresCarrieres, buildAdvancementView, offresDeSort, type TalentDesigne } from './monde/advancement';
 export {

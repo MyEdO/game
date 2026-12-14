@@ -5,8 +5,8 @@
  * CRB 115 l.206-216 ; CRB 116 l.3-19 ; CRB 021 l.63.
  */
 import { describe, it, expect } from 'vitest';
-import { attackEnv, engagesDuTirDansLaMelee, intoCrowdStanceBlock, maybeOpenDefense, openAttackCascade, previewDefense, resolveAttack } from './combatFlow';
-import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
+import { attackEnv, engagesDuTirDansLaMelee, intoCrowdStanceBlock, previewDefense, resolveAttack } from './combatFlow';
+import { battleRng, poserBattleRng } from './battleRng';
 import { initialNet, type BattleState } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get } from './flowTypes';
@@ -254,46 +254,6 @@ describe('la Taille de deux acteurs se compare au cran du cœur (CRB 115 l.206-2
     const plusPetite = (cat: Catalogue) =>
       evalCondition(conditionDe(entreeDe('maneuvers', 'caudale', cat)), { flags: {}, gameTime: 0, woundsDealt: 1, target: vue(halfelin, cat), caster: vue(humain, cat) });
     expect([plusPetite(CAT_5E), plusPetite(CAT_4E)]).toEqual([false, true]);
-  });
-});
-
-describe('un jet de combat repris par la Chance compte son DR une fois (CRB 024 l.58-75 ; LDB 17 l.24)', () => {
-  const EFFET_DR = (dr: number) => [{ label: 'Effet du témoin', testModChar: 'capacite-de-combat', testModDR: dr }] as never;
-  /** Deux combattants engagés au contact sous le cœur 5e, sans jet joué. */
-  function contact(seed: number, a: Combatant, d: Combatant): Banc {
-    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    seedBattleRng(seed);
-    a.engagedWith = [d.id];
-    d.engagedWith = [a.id];
-    const battle = {
-      combatants: [a, d], order: [a.id, d.id], baseOrder: [a.id, d.id], turn: 0, round: 1, action: null, selectedSpellId: null,
-      reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
-    } as unknown as BattleState;
-    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null });
-    return banc;
-  }
-  const combattant = (id: string, kind: 'heros' | 'ennemi', x: number, over: Partial<Combatant> = {}) =>
-    mk(id, x, { kind, pos: { x, y: 10 }, weapons: [EPEE], fortune: 3, ...over });
-
-  it('la défense qui dépense +1 DR : son DR de parade n’est pas recompté', () => {
-    const banc = contact(4, combattant('e', 'ennemi', 7, { characteristics: { ...mk('x', 0).characteristics, 'capacite-de-combat': 95 } }), combattant('h', 'heros', 6, { activeEffects: EFFET_DR(-1) }));
-    const [e, h] = banc.getState().battle!.combatants;
-    expect(maybeOpenDefense(banc.getState, banc.setState, e, h, EPEE)).toBeTruthy();
-    banc.getState().jetLancer('defense');
-    const avant = banc.getState().pendingDefense!.result!.defenderDetail!;
-    expect(avant.modsDR?.map((l) => l.dr)).toEqual([-1]);
-    banc.getState().jetAjouterUnDR('defense');
-    expect(banc.getState().pendingDefense!.result!.defenderDetail!.sl - avant.sl).toBe(1);
-  });
-
-  it('l’attaque qui dépense +1 DR : le DR de parade adverse n’est pas recompté', () => {
-    const banc = contact(4, combattant('h', 'heros', 6), combattant('e', 'ennemi', 7, { activeEffects: EFFET_DR(-1) }));
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null, weaponUid: EPEE.uid }, 'Attaque', 'action/attaquer');
-    banc.getState().jetLancer('attaque');
-    const avant = banc.getState().pendingAttack!.result!.defenderDetail!;
-    expect(avant.modsDR?.map((l) => l.dr)).toEqual([-1]);
-    banc.getState().jetAjouterUnDR('attaque');
-    expect(banc.getState().pendingAttack!.result!.defenderDetail!.sl).toBe(avant.sl);
   });
 });
 

@@ -1,13 +1,16 @@
 import type { Combatant } from '../engine/types';
 import type { BattleState, Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { isOutOfAction } from '../engine/conditions';
 import { canStrikeFirst } from '../engine/qualities/dispatch';
-import { ACTION_GATES, type ActionCtx } from './actionRegistry';
+import { ACTION_GATES, actionGate, type ActionCtx } from './actionRegistry';
 import type { GateDAction } from '../data/schemas/defs/actions';
 import { desengagementSansAction } from './combat/desengagement';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
 import { catalogueDu } from '../engine/catalogueDu';
+import { depenseOfferteDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /**
  * Le héros actif a-t-il ENCORE une option UTILE ce tour ? (R6 du diagnostic lisibilité-combat). Sert au
@@ -21,44 +24,44 @@ import { catalogueDu } from '../engine/catalogueDu';
 export function hasMeaningfulOption(ctx: ActionCtx): boolean {
   if (ctx.active.kind !== 'heros') return false;
   // Action disponible · Mouvement restant · désengagement sans Action (LDB 15 l.47, LDB 85 l.253, l.373-374) · Piétinement gratuit
-  // (LDB 85) · attaque d'Arme gratuite de Frénésie (LDB 21 l.33) · Détermination en réserve (LDB 17 l.59-61).
+  // (LDB 85) · attaque d'Arme gratuite de Frénésie (LDB 21 l.33) · dépense de Détermination sans État offerte et payable
+  // (LDB 17 l.59-60).
   const gates: GateDAction[] = [
     'action-libre',
     'mouvement-restant',
     'pietinement-gratuit',
     'attaque-libre-frenesie',
-    'determination-en-reserve',
   ];
-  return gates.some((g) => ACTION_GATES[g](ctx).ok) || desengagementSansAction(ctx, catalogueDu(ctx));
+  return gates.some((g) => ACTION_GATES[g](ctx).ok)
+    || ['determination-psychologie', 'determination-critique'].some((id) => actionGate(id, ctx).ok)
+    || desengagementSansAction(ctx, catalogueDu(ctx));
 }
 
 /**
- * Ce combattant peut-il AGIR EN PREMIER ce Round (réordonnancement d'initiative) ? LDB 17 l.25, LDB 62 l.298-300.
- * Lu par la frise d'initiative pendant la pause de début de Round ; le CONTRÔLE (qui réordonne qui) est filtré par
- * `actFirstIds` (`controlsCombatant`). Tir rapide (LDB 11 l.97-103) : `declencherLeTirPreventif`. Pur.
+ * Ce combattant peut-il AGIR EN PREMIER ce Round (réordonnancement d'initiative) sous `cat` ? Lu par la frise
+ * d'initiative pendant la pause de début de Round ; le CONTRÔLE (qui réordonne qui) est filtré par `actFirstIds`
+ * (`controlsCombatant`). La Chance n'y paie que si sa dépense `promouvoir` est offerte. Tir rapide :
+ * `declencherLeTirPreventif`. Pur. LDB 17 l.25 ; LDB 62 l.298-300 ; LDB 11 l.97-103 ; #1816
  */
-export function canActFirst(c: Combatant, battle: BattleState): boolean {
-  // ÉLIGIBILITÉ par RESSOURCE/position (Chance ou arme Rapide) — le `kind` n'est PAS un gate ici : le
-  // CONTRÔLE (qui peut réordonner qui) est appliqué par `actFirstIds` (`controlsCombatant`).
+export function canActFirst(c: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (isOutOfAction(c)) return false;
-  if (battle.order[0] === c.id) return false; // déjà en tête de l'ordre du Round
-  // Réordonnancement d'initiative : Chance (LDB 17 l.25) ou arme Rapide (LDB 62 l.298-300).
-  return (c.fortune ?? 0) > 0 || canStrikeFirst(c.weapons);
+  if (battle.order[0] === c.id) return false;
+  const chance = !!depenseOfferteDe('chance', 'promouvoir', cat);
+  return (chance && (c.fortune ?? 0) > 0) || canStrikeFirst(c.weapons);
 }
 
 /** Les héros que le choix `debutDuRound.promouvoir` accepte pendant la pause de début de Round : ceux que le siège qui décide
  *  contrôle (`controlsCombatant`) et qui peuvent agir en premier (`canActFirst`). Vide hors pause. LDB 17 l.25. */
-export function actFirstIds(s: Jeu): string[] {
+export function actFirstIds(s: Jeu & Partial<CatalogueDeLaPartie>): string[] {
   const battle = s.battle;
   if (!battle || battle.over || !s.pendingRoundStart) return [];
   return battle.order.filter((id) => {
     const c = inBattleId(battle, id);
-    return !!c && controlsCombatant(s, c) && canActFirst(c, battle);
+    return !!c && controlsCombatant(s, c) && canActFirst(c, battle, catalogueDu(s));
   });
 }
 
-/** Le RÉORDONNANCEMENT d'initiative est-il gratuit pour `c` ? (arme Rapide LDB 62 l.298-300 ; sinon il coûte
- *  1 point de Chance, LDB 17 l.25). Tir rapide (interruption hors de l'ordre, LDB 10) ne réordonne pas. */
+/** Le RÉORDONNANCEMENT d'initiative est-il gratuit pour `c` ? LDB 62 l.298-300 ; LDB 17 l.25 */
 export function freeActFirst(c: Combatant): boolean {
-  return canStrikeFirst(c.weapons); // arme Rapide (LDB 62)
+  return canStrikeFirst(c.weapons);
 }

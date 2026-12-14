@@ -21,13 +21,15 @@ import { regle, regleActive } from '../data/schemas/catalogue/catalogue';
 import { composeDifficulty, jeterLAttaque } from '../engine/combat';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, type Combatant } from '../engine/types';
 import { unarmedWeapon } from '../engine/items';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { JET_DE_TEST } from '../engine/tests.testkit';
 import { t } from '../i18n';
 import type { CascadeStep, PendingExtendedTest } from './pendings';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { findSeaHazard } from '../engine/seaPerils';
 
 const CAT_5E = catalogueDuJeu5e();
 const p5 = () => getTestPolicy(CAT_5E);
@@ -175,10 +177,11 @@ describe('un Test étendu dont le cumul passe sous 0 échoue comme à court d’
 
   it('le dégagement des Débris repart de zéro, et le journal le dit', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    banc.setState({ travelPlan: { sea: { lines: [], entangled: { label: 'Débris', progress: 1, need: 6 } } } as never });
+    banc.setState({ travelPlan: { vehicle: combattantDeTest({ id: 'coque' }), sea: { lines: [], degagement: 1 } } } as never);
+    poserSurLaCoqueDuTrajet(banc, 'empetre-navire', 'debris-marins');
     const issue = appliquer('mer-degagement-debris', 6, banc.getState, banc.setState);
-    expect(banc.getState().travelPlan!.sea!.entangled!.progress).toBe(0);
-    expect(issue).toEqual({ applique: [{ sorte: 'etenduEchoue', etendu: 'degagement', objet: 'Débris' }] });
+    expect(banc.getState().travelPlan!.sea!.degagement).toBe(0);
+    expect(issue).toEqual({ applique: [{ sorte: 'etenduEchoue', etendu: 'degagement', objet: findSeaHazard('debris-marins', CAT_5E)!.label }] });
   });
 
   it('dans une séquence, le camp dont le cumul passe sous 0 perd la course', () => {
@@ -277,13 +280,6 @@ describe('un jet relu garde le DR de sa Difficulté (CRB 024 l.58-63, l.67-75 ; 
   it('le jet posé porte ses −2', () => {
     const get = ouvrir();
     expect(issue(pose(get))).toEqual(issue(jet(pose(get).roll!, 50, 'difficile')));
-  });
-
-  it('la Chance ajoute +1 DR aux −2 de la Difficulté', () => {
-    const get = ouvrir();
-    const { roll, success } = pose(get);
-    get().jetAjouterUnDR('activite');
-    expect(issue(pose(get))).toEqual({ success, sl: jet(roll!, 50, 'complexe').sl });
   });
 
   it('la relance jette un dé neuf sous les mêmes −2', () => {

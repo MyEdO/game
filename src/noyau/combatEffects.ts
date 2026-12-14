@@ -44,7 +44,7 @@ import { petitePriereAnswered } from '../engine/prayer';
 import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import { referentDuLancer, valeurAuxDes, type Referent } from '../engine/formule';
-import { entreeDeFait, faitDePossession, objetPossede, type Applique, type FaitApplique } from '../engine/faits';
+import { entreeDeFait, faitDEquipage, faitDePossession, objetPossede, sourceDuLot, type Applique, type FaitApplique } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
 import { corruptionTarget, poseCorruptionPending, expositionPending, crochetsDeCorruption } from './corruptionFlow';
@@ -72,7 +72,7 @@ import {
 } from '../engine/skills';
 import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
 import { cibleDe, cibleMesuree, probabiliteDeReussite, ISSUE_AVANT_LE_JET, auDRRequis } from '../engine/tests';
-import { restoreFortune } from '../engine/fortune';
+import { constaterDeces, restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { acquisitionPsychoActive, CALME, calmeDAcquisition } from '../engine/psychology';
 import { ouvrirLeTrauma } from './cibleAcquise';
@@ -83,6 +83,7 @@ import { documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif
 import { revealClue, discreditClue } from './monde/clues';
 import { moraleBase } from '../engine/crewMorale';
 import {
+  applyShipMoraleDelta,
   clampSaboteurDR,
   contracterABord,
   perdreUnMembreDuBord,
@@ -217,7 +218,7 @@ import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCasca
 import { premierOffert, sorteSemee } from '../data/schemas/catalogue/semences';
 import { designeGaranti, sujetDeLaVoie } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
-import { inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
+import { causeDeLaMortLente, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -1334,15 +1335,19 @@ function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositi
   }
 }
 
-/** Le `membre` de l'équipage à son `poste` sort de la série d'attaques subies : mort (`inDeathCondition`), il quitte
- *  l'effectif et son registre (`perdreUnMembreDuBord`) ; sinon il revient à l'équipage, qui reçoit ses expositions.
- *  Ses Blessures, Critiques et États ne persistent pas. LDB 18 l.34 ; LDB 20 l.25/51 ; MDG 15 l.161-164 */
+/** Le `membre` de l'équipage à son `poste` sort de la série d'attaques subies : mort, ou en condition de mort
+ *  (`inDeathCondition`) et sa mort alors constatée, il quitte l'effectif et son registre (`perdreUnMembreDuBord`) ; sinon
+ *  il revient à l'équipage, qui reçoit ses expositions. Ses Blessures, Critiques et États ne persistent pas. LDB 18 l.34 ;
+ *  LDB 20 l.25/51 ; MDG 15 l.161-164 */
 export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste: PosteDuBord): void {
-  const role = refLabel('crewRoles', { id: poste.roleId }, undefined, get().catalogue);
-  if (membre.dead || inDeathCondition(membre, get().catalogue)) {
-    [ligneDeTexte(t('eff.membreDuBordMort', { role })), ...perdreUnMembreDuBord(get, set, poste)].forEach((l) => get().ecrireAuJournal(l));
+  const cat = get().catalogue;
+  if (membre.dead || inDeathCondition(membre, cat)) {
+    const a: Applique = [];
+    if (!membre.dead) constaterDeces(membre, causeDeLaMortLente(membre), null, a, cat);
+    get().ecrireAuJournal([...a, ...perdreUnMembreDuBord(get, set, poste)]);
     return;
   }
+  const role = refLabel('crewRoles', { id: poste.roleId }, undefined, cat);
   get().ecrireAuJournal(ligneDeTexte(t('eff.membreDuBordRevient', { role })));
   exposerLEquipage(get, set, equipageABord(get, set), membre.diseaseExposure ?? []);
 }
@@ -2960,7 +2965,6 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const parts: string[] = [];
       const next: typeof vessel = { ...vessel };
       if (e.label?.trim()) { next.label = e.label.trim(); parts.push(t('eff.navireNom', { label: e.label.trim() })); }
-      if (e.morale != null) { next.morale = { ...vessel.morale, score: e.morale }; parts.push(t('eff.navireMoral', { n: e.morale })); }
       if (e.saboteurDR != null) { next.saboteurDR = clampSaboteurDR(e.saboteurDR); parts.push(t('eff.navireSabotage', { n: next.saboteurDR })); }
       if (e.waterLitres != null) { next.waterLitres = Math.max(0, e.waterLitres); parts.push(t('eff.navireEau', { n: next.waterLitres })); }
       if (e.vivre && e.provisions != null) {
@@ -2970,17 +2974,33 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         next.provisions = ecart >= 0 ? embarquerDesVivres(lots, e.vivre.id, ecart, env.get().gameTime) : retirerDuVivre(lots, e.vivre.id, -ecart);
         parts.push(t('eff.navireProvisions', { n: rationsDeCale(next.provisions) }));
       }
-      if (e.crew && e.crew.length) { next.crew = e.crew.filter((h) => h.roleId && h.count > 0); parts.push(t('eff.navireEquipage', { n: next.crew.reduce((s, h) => s + h.count, 0) })); }
-      // Blessures de coque : valeur ABSOLUE d'auteur → seam `setVesselHull` (#308, pas d'écriture directe
-      // de `vessel.wounds` — resynchronise aussi la copie de travail `travelPlan.vehicle` si active).
+      if (e.crew && e.crew.length) next.crew = e.crew.filter((h) => h.roleId && h.count > 0);
+      // Blessures de coque, valeurs ABSOLUES d'auteur (#308) : l'écart des Blessures courantes passe par la porte du navire
+      // (`appliquerAuNavire`), qui en dit le fait, puis le maximum s'écrit en muet (`setVesselHull`).
       const hullMax = e.hullMax ?? vessel.wounds?.max ?? env.get().travelPlan?.vehicle?.wounds.max;
       const hasHullWrite = hullMax != null && (e.hullMax != null || e.hullCurrent != null);
-      const hullCurrent = hasHullWrite ? (e.hullCurrent ?? hullMax) : undefined;
-      if (hasHullWrite) parts.push(t('eff.navireCoque', { cur: Math.max(0, Math.min(hullCurrent!, hullMax!)), max: hullMax! }));
-      if (!parts.length) { env.get().ecrireAuJournal(ligneDeTexte(t('eff.navireSansChamp'))); return; }
+      if (!parts.length && !hasHullWrite && e.morale == null && !e.crew?.length) { env.get().ecrireAuJournal(ligneDeTexte(t('eff.navireSansChamp'))); return; }
       env.set({ vessel: next });
-      if (hasHullWrite) setVesselHull(env.get, env.set, hullCurrent!, hullMax!);
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.navireModifie', { parts: parts.join(', ') })));
+      const coque = navireVise(env.get())?.coque;
+      const source = sourceDuLot({ label: libelleEffet('adjustVessel') });
+      if (coque && e.morale != null) env.get().ecrireAuJournal(applyShipMoraleDelta(env.get, env.set, coque, e.morale - vessel.morale.score, source));
+      const ajustement = (next.crew ?? []).reduce((n, h) => n + h.count, 0) - (vessel.crew ?? []).reduce((n, h) => n + h.count, 0);
+      if (coque && ajustement) {
+        const effectif = shipboardSouls(env.get()).crew;
+        env.get().ecrireAuJournal(entreeDeFait(coque, faitDEquipage(coque, 'ajustement', ajustement, effectif, effectif + (vessel.crewLost ?? 0)), source));
+      }
+      if (hasHullWrite) {
+        const cible = Math.max(0, Math.min(e.hullCurrent ?? hullMax, hullMax));
+        const ecart = cible - (vessel.wounds?.current ?? hullMax);
+        if (ecart) {
+          appliquerAuNavire(env.get, env.set, {
+            type: 'ops', on: 'navire',
+            ops: [ecart < 0 ? { op: 'wounds', amount: -ecart, ignoreTB: true, ignoreAP: true } : { op: 'heal', amount: ecart }],
+          }, { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null, label: libelleEffet('adjustVessel') }).forEach((l) => env.get().ecrireAuJournal(l));
+        }
+        setVesselHull(env.get, env.set, cible, hullMax);
+      }
+      if (parts.length) env.get().ecrireAuJournal(ligneDeTexte(t('eff.navireModifie', { parts: parts.join(', ') })));
     },
   },
 

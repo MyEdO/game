@@ -1,5 +1,6 @@
 import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { profilDeTest } from '../engine/combattantDeTest.testkit';
+import { depense, reserve } from '../data/catalogueAvec.testkit';
 
 type TableDeNature = NonNullable<LivreDeTest['mutation-nature.json']>[number];
 type TableDeMutations = NonNullable<LivreDeTest['mutationTables.json']>[number];
@@ -49,7 +50,9 @@ export const LIVRE_DE_CORRUPTION = {
     ] },
     { id: 'corrompu', type: 'regles', label: 'Corrompu', desc: '', source,
       tests: [test('contenir', 'Seuil de Corruption franchi', 'resistance')] },
+    { id: 'sombre-pacte', type: 'regles', label: 'Sombre Pacte', desc: '', source },
   ],
+  'characteristics.json': [reserve('resilience', [depense('je-te-renie', '4e')])],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     id: 'corruption-tables-edoc', type: 'reglesOptionnelles', label: 'Tables de Corruption', ref: 'EDOC 12 l.63',
     source, group: 'Corruption', kind: 'mode', default: 'ldb', options: ['ldb', 'khorne', 'nurgle'],

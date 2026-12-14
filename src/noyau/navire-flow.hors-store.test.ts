@@ -1,5 +1,6 @@
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { findSeaHazard } from '../engine/seaPerils';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { candidatsDuTest, catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -782,7 +783,8 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     poserLesEvenements('boardEvents', seaEvents.boardEvents.entries.map((e) => (e.id === 'collision-soudaine' ? { ...e, consequence: surLeNavire([{ op: 'perilDeMer', collision: { id: 'iceberg' } }]) } : e)));
     jour('collision-soudaine');
     expect(journal()).not.toContain('évité');
-    expect(journal()).toContain('Iceberg');
+    expect(get().journal.some((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur < 0
+      && e.source?.libelle === findSeaHazard('iceberg', get().catalogue)!.label)).toBe(true);
   });
 
   it.each([['maelstrom', 'maelstrom'], ['puissant-vortex', 'puissant-vortex']])('%s : la crise d’évasion du tourbillon s’ouvre (MDG 13 l.514-537)', (evenement, tourbillon) => {
@@ -1467,10 +1469,11 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
     expect(checkBattleOver(get, set)).toBe(true);
     draineCascade(get);
     expect(get().battle!.over).toBe('victoire');
-    const ecart = Math.abs(get().vessel!.manann!.score - avant);
+    const apres = get().vessel!.manann!.score;
+    const ecart = Math.abs(apres - avant);
     expect(ecart).toBeGreaterThanOrEqual(2);
     expect(ecart).toBeLessThanOrEqual(20);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('Humeur');
+    expect(faitsDe(get().journal).filter((f) => f.genre === 'jauge')).toEqual([expect.objectContaining({ jauge: 'manann', valeur: apres - avant, total: apres })]);
   });
 
   it('Triton non vaincu (défaite) : l’Humeur ne bouge pas', () => {

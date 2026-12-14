@@ -1,13 +1,15 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
+import { actorInfluenceView } from './rollFlowFactory';
+import { fermeturesDuFlux } from './verbesOuverts';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
-import { modeleDe } from '../engine/modeleDeProgression';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -21,14 +23,14 @@ const hero = (p: Partial<Combatant>): Combatant => blessuresSurLeProfil({
 
 const BENEDICTION: ActiveEffect = { label: 'Bénédiction de Chance', bonus: 0, duration: { scale: 'permanent' }, freeReroll: true };
 
-/** Le Test de Faim de l'affamée « A » (2 Points de Chance, 2 de Résilience), jeté à l'issue `issue`, dans la cascade
- *  du repos ; `effets` : ses effets actifs. */
-function testDeFaimJete(issue: 'reussi' | 'rate', effets: ActiveEffect[] = []) {
-  const banc = ouvrirLeBanc();
+/** Le Test de Faim de l'affamée « A » (2 Points de Chance, 2 de Résilience, 3 de Destin), jeté à l'issue `issue` ou
+ *  à jeter (`nonJete`), dans la cascade du repos ; `effets` : ses effets actifs ; `catalogue` : celui de la partie. */
+function testDeFaimJete(issue: 'reussi' | 'rate' | 'nonJete', effets: ActiveEffect[] = [], catalogue: Catalogue | undefined = undefined) {
+  const banc = ouvrirLeBanc(catalogue ? { catalogue } : {});
   banc.setState({ battle: null, mode: 'exploration', journal: [], pendingCascade: null, pendingRest: null, scene: emptyScene('scene-test', 10, 10) });
   const ration = { ...itemFromTrappingById('ration', idsDeTest)!, uid: 'r1', enc: 0 };
   banc.setState({ party: [
-    hero({ id: 'A', label: 'Affamée', hunger: { days: 1, tests: 0, failures: 0 }, fortune: 2, resilience: 2, resolve: 2, activeEffects: effets }),
+    hero({ id: 'A', label: 'Affamée', hunger: { days: 1, tests: 0, failures: 0 }, fortune: 2, resilience: 2, resolve: 2, fate: 3, activeEffects: effets }),
     hero({ id: 'B', label: 'Repue', items: [ration] }),
   ] });
   banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
@@ -37,7 +39,7 @@ function testDeFaimJete(issue: 'reussi' | 'rate', effets: ActiveEffect[] = []) {
   banc.getState().fenetreValider('repos');
   const p = banc.getState().pendingCascade!;
   const resultat = issue === 'reussi' ? { roll: 20, sl: drFixe(1), success: verdictFixe(true) } : { roll: 100, sl: drFixe(-5), success: verdictFixe(false) };
-  banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s) => (s.kind !== 'faim' ? s : {
+  if (issue !== 'nonJete') banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s) => (s.kind !== 'faim' ? s : {
     ...s, participants: s.participants!.map((r) => (r.id === 'A' ? { ...r, result: { ...resultat, target: r.target } } : r)),
   })) } });
   const j0 = banc.getState().journal.length;
@@ -63,11 +65,11 @@ describe('la Chance et la Résilience dépensées sur un jet sont un fait `reser
     expect(affamee().fortune).toBe(1);
   });
 
-  it('forcer la réussite écrit EXACTEMENT le Point du champ que le modèle de l’édition diminue', () => {
+  it('forcer la réussite débite EXACTEMENT le Point de la réserve que sa fenêtre a lue (#6017)', () => {
     const { banc, reserves, affamee } = testDeFaimJete('rate');
+    const lue = actorInfluenceView(affamee(), undefined, undefined, banc.getState().catalogue).resilience;
     banc.getState().jetForcerLaReussite('cascadeEnBande', 'A');
-    const champ = modeleDe(affamee()).reserves.perteDeResilience;
-    expect(reserves()).toEqual([{ genre: 'reserve', cible: 'A', camp: 'groupe', champ, valeur: -1, total: 1 }]);
+    expect(reserves()).toEqual([{ genre: 'reserve', cible: 'A', camp: 'groupe', champ: 'resilience', valeur: -1, total: lue - 1 }]);
   });
 
   it('la relance gratuite d’une Bénédiction de Chance ne dépense aucune réserve', () => {
@@ -75,5 +77,68 @@ describe('la Chance et la Résilience dépensées sur un jet sont un fait `reser
     banc.getState().jetRelancer('cascadeEnBande', 'A');
     expect(reserves()).toEqual([]);
     expect(affamee().fortune).toBe(2);
+  });
+});
+
+/** CRB 025 l.7-11, l.30-32 ; CRB 076 l.95 ; LDB 17 l.24 ; LDB 19 l.17 ; #1816 */
+describe('au cœur 5e, la Chance et le Destin dépensés sur un jet (#6166)', () => {
+  const fermeture = (banc: ReturnType<typeof testDeFaimJete>['banc']) => fermeturesDuFlux(banc.getState(), 'cascadeEnBande', 'A');
+
+  it('« +1 DR » n’est pas offert et ne dépense rien', () => {
+    const { banc, reserves, affamee } = testDeFaimJete('reussi', [], catalogueDuJeu5e());
+    expect(fermeture(banc).ajouterUnDR).toBe('nonOffert');
+    banc.getState().jetAjouterUnDR('cascadeEnBande', 'A');
+    expect([reserves(), affamee().fortune]).toEqual([[], 2]);
+  });
+
+  it('la Chance relance un Test réussi, puis relance encore, un Point par relance', () => {
+    const { banc, reserves } = testDeFaimJete('reussi', [], catalogueDuJeu5e());
+    banc.getState().jetRelancer('cascadeEnBande', 'A');
+    banc.getState().jetRelancer('cascadeEnBande', 'A');
+    expect(reserves()).toEqual([
+      { genre: 'reserve', cible: 'A', camp: 'groupe', champ: 'fortune', valeur: -1, total: 1 },
+      { genre: 'reserve', cible: 'A', camp: 'groupe', champ: 'fortune', valeur: -1, total: 0 },
+    ]);
+  });
+
+  it('témoin 4e : la Chance ne relance pas un Test réussi', () => {
+    const { banc, reserves } = testDeFaimJete('reussi');
+    expect(fermeture(banc).relancer).toBe('jetReussi');
+    banc.getState().jetRelancer('cascadeEnBande', 'A');
+    expect(reserves()).toEqual([]);
+  });
+
+  /** LDB 41 l.64 ; CRB 066 l.101 */
+  it('la Bénédiction de Chance ne relance pas un Test réussi : la Chance le relance, et la Bénédiction reste armée', () => {
+    const { banc, reserves, affamee } = testDeFaimJete('reussi', [BENEDICTION], catalogueDuJeu5e());
+    banc.getState().jetRelancer('cascadeEnBande', 'A');
+    expect([reserves(), affamee().activeEffects]).toEqual([
+      [{ genre: 'reserve', cible: 'A', camp: 'groupe', champ: 'fortune', valeur: -1, total: 1 }], [BENEDICTION],
+    ]);
+  });
+
+  /** LDB 41 l.64 ; CRB 066 l.101 */
+  it('la Bénédiction de Chance relance un Test raté sans dépenser de réserve, et se consomme', () => {
+    const { banc, reserves, affamee } = testDeFaimJete('rate', [BENEDICTION], catalogueDuJeu5e());
+    banc.getState().jetRelancer('cascadeEnBande', 'A');
+    expect([reserves(), affamee().fortune, affamee().activeEffects]).toEqual([[], 2, []]);
+  });
+
+  it('« Je ne faillirai pas ! » se paie en Destin avant le jet', () => {
+    const { banc, reserves } = testDeFaimJete('nonJete', [], catalogueDuJeu5e());
+    banc.getState().jetForcerLaReussite('cascadeEnBande', 'A');
+    expect(reserves()).toEqual([{ genre: 'reserve', cible: 'A', camp: 'groupe', champ: 'fate', valeur: -1, total: 2 }]);
+  });
+
+  it('« Je ne faillirai pas ! » n’est plus offert une fois le dé jeté', () => {
+    const { banc, reserves } = testDeFaimJete('rate', [], catalogueDuJeu5e());
+    expect(fermeture(banc).forcerLaReussite).toBe('nonOffert');
+    banc.getState().jetForcerLaReussite('cascadeEnBande', 'A');
+    expect(reserves()).toEqual([]);
+  });
+
+  it.each([['4e', null], ['5e', 'reserveAuxHeros']] as const)('le Sombre Pacte au cœur %s : %s', (coeur, ferme) => {
+    const { banc } = testDeFaimJete('rate', [], coeur === '5e' ? catalogueDuJeu5e() : undefined);
+    expect(fermeture(banc).pactiser).toBe(ferme);
   });
 });

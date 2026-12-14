@@ -94,7 +94,7 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true,
 };
 
 /** Le libellé de la réserve qu'écrit un fait `reserve`, celui de la fiche. */
@@ -414,13 +414,13 @@ function texteDuCoup(e: EntreeDuCoup): string {
   return [teteDuCoup(e), ...(e.incidents ?? []).map((i) => texteDeLIncident(i, e.issue.attaquant, cible))].join(' ');
 }
 
-const ISSUE_SANS_TOUCHE = { manque: 'touche.manque', echangeNeutre: 'touche.echangeNeutre' } as const satisfies Record<string, MsgKey>;
-
 function teteDuCoup(e: EntreeDuCoup): string {
   if ('chiffres' in e) return phraseDeTouche(e.issue, e.chiffres, e.sansPrise, !!e.incidents?.some((i) => i.id === 'martyr'));
   const i = e.issue;
   switch (i.id) {
-    case 'manque': case 'echangeNeutre': return t(ISSUE_SANS_TOUCHE[i.id], { attaquant: i.attaquant, cible: i.cible });
+    // CRB 025 l.25
+    case 'manque': return i.sort ? t('touche.sortDejoue', { attaquant: i.attaquant, sort: refLabel('spells', i.sort), cible: i.cible }) : t('touche.manque', { attaquant: i.attaquant, cible: i.cible });
+    case 'echangeNeutre': return t('touche.echangeNeutre', { attaquant: i.attaquant, cible: i.cible });
     case 'rateEtAvantage': return t('touche.rateEtAvantage', { attaquant: i.attaquant, cible: i.cible, gain: libelleDeLUnite('fragmentDeGain', { n: i.n }, i.unite) });
     case 'horsDePortee': return t('touche.horsDePortee', { attaquant: i.attaquant });
     // LDB 62 l.272
@@ -745,7 +745,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'standing': return f.raison === 'revenus' ? t('if.standingRegagne', { name })
       : t(f.valeur > 0 ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name, statut: libelleDuStatut(f.statut) });
     case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
-    case 'gages': return f.depart ? t('gages.depart', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
+    case 'gages': return f.depart ? t('gages.depart', { name }) : f.valeur === 0 ? t('gages.impayes', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
     case 'logement': return f.depart ? t('logement.depart', { name }) : t(`logement.paye.${f.prise}`, { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'mort': return t(`journal.mort.${f.cause}`, { name, src: nomDeSource({ label: source }) });
     case 'mortSuspendue': return t('journal.mortSuspendue', { name });
@@ -791,6 +791,17 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       return t(f.valeur > 0 ? 'journal.possession.gain' : 'journal.possession.perte', { name, count: n > 1 ? `${n}× ` : '', item: libelleDeLObjetPossede(f.objet), src: nomDeSource({ label: source }) });
     }
     case 'objet': return texteDObjet(f, name);
+    case 'jauge': return t(`journal.jauge.${f.jauge}`, {
+      name, delta: avecSigne(f.valeur), total: f.total,
+      facteur: f.facteur ? t('journal.jauge.facteur', { facteur: f.facteur.nom }) : '',
+      bande: f.bande ? t('journal.jauge.bande', { bande: f.bande.nom }) : '',
+      src: source ? ` (${source})` : '',
+    });
+    case 'equipage': return t(`journal.equipage.${f.raison}`, {
+      name, n: Math.abs(f.valeur), delta: avecSigne(f.valeur), effectif: f.effectif, nominal: f.nominal,
+      role: f.role ? t('journal.equipage.role', { role: f.role.nom }) : '',
+      solde: f.solde !== undefined ? t('journal.equipage.solde', { solde: formatMoney(fromBrass(f.solde)) }) : '',
+    });
     case 'px': return t('op.px', { name, n: f.valeur, src: nomDeSource({ label: source }) });
     case 'planDInvention': {
       const label = refLabel('trappings', { id: f.ouvrage });

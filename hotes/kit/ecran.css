@@ -45,8 +45,9 @@
 .socle-compagnie.a-choisir { box-shadow: 0 0 0 2px var(--laiton), 0 0 22px var(--halo-vif); }
 .socle-compagnie.a-choisir > .ruban { font-size: 17px; }
 
-/* Les deux barres du gabarit d'édition laissent le centre du plateau au pointeur. */
-.edition .place-cadre > .edition-barre-d-outils > .fond { padding: 3px 55px 3px 6px; }
+/* Les deux barres du gabarit d'édition laissent le centre du plateau au pointeur ; la barre d'outils tient sur sa
+   hauteur, sans défiler. */
+.edition .place-cadre > .edition-barre-d-outils > .fond { padding: 3px 55px 3px 6px; overflow: visible; }
 .edition:not(.edition-complete) .edition-barre-d-outils .gestes { gap: 5px; }
 .edition:not(.edition-complete) .edition-barre-d-outils .plaque { height: 36px; min-height: 36px; }
 .edition:not(.edition-complete) .edition-barre-d-outils .plaque > div { font-size: 13px; letter-spacing: .3px; padding: 0 7px; }
@@ -95,7 +96,7 @@
   gap: 10px; align-items: center; padding: 0 14px; border-radius: 3px; white-space: nowrap;
   box-shadow: 0 0 0 1px var(--contour), inset 0 0 0 1px var(--filet-or); font-size: 13.5px; color: #f0e2c2;
 }
-.pied-du-plan > div { display: flex; align-items: center; gap: 10px; overflow-x: auto; scrollbar-width: thin; }
+.pied-du-plan > div { display: flex; align-items: center; gap: 10px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .pied-du-plan > span { margin-left: auto; color: var(--creme-2); }
 .pied-du-plan .glose { color: inherit; margin: 0; font-size: inherit; }
 .pied-du-plan .glose.avertissement { color: var(--or); }

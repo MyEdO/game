@@ -9,6 +9,8 @@ import { z } from 'zod';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { sourceRefSchema, charKeySchema } from '../grammaire/valeurs';
+import { fenetreDeDeterminationSchema, momentDuDestinSchema, reserveVarieeSchema } from '../grammaire/mecanique';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 
 export const file = 'characteristics.json';
 export const famille = 'entite';
@@ -30,22 +32,37 @@ const champs = {
    *  'extra' (Destin/Résilience), 'mv' (Mouvement), 'points' (Extra Points), 'compteur' (Chance,
    *  Détermination, Corruption, Péché). */
   nature: z.enum(['roll', 'wounds', 'extra', 'mv', 'points', 'compteur']),
-  /** DÉPENSES offertes par une ressource (Résilience : « Je ne faillirai pas ! » / « Je te renie ! » ;
-   *  demain le Destin et ses deux sauvetages) — amendement A de #1117 : la règle vit sur l'ENTITÉ qui
-   *  la porte, `regles.json` ne garde que les règles de CADRE. `desc` est un VERBATIM (règle 5).
-   *  Rendue en SECTION de la fiche par `registry.ts` (patron `symptoms.onTick`). */
+  /** DÉPENSES offertes par une ressource, une par geste du moteur (son `id`) : amendement A de #1117, la règle vit sur
+   *  l'ENTITÉ qui la porte, `regles.json` ne garde que les règles de CADRE. Sa prose est un verbatim (règle 5) ou
+   *  l'adresse de son passage (`descRef`) ; la liste de l'édition de la partie est celle de la variante de son cœur,
+   *  une dépense absente n'y est pas offerte. `reserve` : la réserve que la dépense débite ; `apresLeJet` : la dépense
+   *  s'ouvre encore une fois le dé jeté ; `surEchecSeulement` : après un échec seulement ; `resolveWindow` : la fenêtre
+   *  du retrait d'un État porté, qui prime sur celle de l'op porteuse ; `verrouCompris` : le retrait ôte un pion d'un État
+   *  verrouillé ; `moments` : les moments où une dépense de Destin s'offre. Rendue en SECTION de la fiche par `registry.ts`.
+   *  LDB 17 l.19-68 ; CRB 025 l.7-32 */
   options: z
     .array(
-      nommerChamps(z.strictObject({
+      nommerChamps(proseAdressable(z.strictObject({
         id: z.string(),
         label: z.string(),
-        desc: z.string(),
         source: sourceRefSchema,
-      }), {
+        reserve: reserveVarieeSchema.optional(),
+        apresLeJet: z.boolean().optional(),
+        surEchecSeulement: z.boolean().optional(),
+        resolveWindow: fenetreDeDeterminationSchema.optional(),
+        verrouCompris: z.literal(true).optional(),
+        moments: z.array(momentDuDestinSchema).optional(),
+      }), { type: 'characteristics', exigeProse: true }), {
         id: { label: 'identifiant' },
         label: { label: 'libellé' },
-        desc: { label: 'texte' },
+        ...META_PROSE,
         source: { label: 'source' },
+        reserve: { label: 'réserve débitée' },
+        apresLeJet: { label: 'après le jet' },
+        surEchecSeulement: { label: 'après un échec seulement' },
+        resolveWindow: { label: 'fenêtre du retrait' },
+        verrouCompris: { label: 'verrou compris' },
+        moments: { label: 'moments offerts' },
       }),
     )
     .optional(),
@@ -75,11 +92,15 @@ const doc = document(
   {
     idDocument: characteristicIdSchema,
     exiges: ['desc', 'source'],
+    variantes: ['options'],
     affinerEntree: (entree) => entree.superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']])),
   },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+/** #6166 */
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
+export const cles = doc.cles;

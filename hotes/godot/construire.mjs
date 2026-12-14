@@ -65,6 +65,7 @@ import { gzipSync, inflateRawSync } from 'node:zlib'
 import { Linter } from 'eslint'
 import { build } from 'vite'
 import { entreeDHote } from '../../scripts/entree-d-hote.mjs'
+import { optionsDeVite, SORTIE_DE_VITE } from '../../scripts/web/options-de-vite.mjs'
 import { ecrireTexteAtomique } from '../../scripts/guards/lib/ecritureJsonAtomique.mjs'
 import { enFileBornee } from '../../scripts/guards/lib/fileBornee.mjs'
 import { listerArbre, listerDossier } from '../../scripts/guards/lib/lister.mjs'
@@ -142,10 +143,7 @@ export async function empaqueter(sortie, mode) {
   process.env.NODE_ENV = mode
   try {
     const resultat = await build({
-      root: RACINE,
-      configFile: false,
-      publicDir: false,
-      logLevel: 'warn',
+      ...optionsDeVite(RACINE),
       mode,
       plugins: entree.greffons,
       build: {
@@ -154,9 +152,7 @@ export async function empaqueter(sortie, mode) {
         rolldownOptions: { input: entree.entree },
         write: sortie !== null,
         ...(sortie ? { outDir: sortie } : {}),
-        emptyOutDir: false,
-        copyPublicDir: false,
-        reportCompressedSize: false,
+        ...SORTIE_DE_VITE,
       },
     })
     const { code, moduleIds } = morceauDe(resultat, PONT)
@@ -183,16 +179,12 @@ const PROCESSUS = 'vivant.mjs'
  *  son chemin et les ids des modules qu'il porte (`avisDesPaquets`). */
 export async function empaqueterLeProcessus(sortie) {
   const resultat = await build({
-    root: RACINE,
-    configFile: false,
-    publicDir: false,
-    logLevel: 'warn',
+    ...optionsDeVite(RACINE),
     ssr: { noExternal: true },
     build: {
       ssr: EMBARQUE,
       outDir: sortie,
-      emptyOutDir: false,
-      copyPublicDir: false,
+      ...SORTIE_DE_VITE,
       rolldownOptions: { output: { entryFileNames: PROCESSUS } },
     },
   })

@@ -68,6 +68,7 @@ import type {
   PendingCascade,
   ScheduledEffect,
   EtatDialogue,
+  SauvegardeSuite,
   Suite,
 } from './pendings';
 import type { MedicState } from './acteDeSoin';
@@ -863,12 +864,17 @@ export interface EtatDeJeu {
   /** Tir rapide (LDB 10) : id du héros dont la visée d'interruption est ARMÉE pendant la pause (badge de la
    *  frise) — le prochain clic sur un adversaire (carte OU frise) déclenche `declencherLeTirPreventif`. `null` = aucune. */
   preemptAiming: string | null;
-  /** Sauvetage par le Destin en attente (LDB 17 l.29-32). */
+  /** Sauvetage par le Destin en attente, TÊTE de sa file (LDB 17 l.29-32) ; avant les Dégâts, la touche suspendue que sa
+   *  reprise rejoue, coup ou Projectile magique (CRB 025 l.25 ; CRB 070 l.31). Posé par `ouvrirLaFenetreDuDestin`. */
   pendingFateSave: ({ heroId: string } & (
     | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
+    | { source: 'avantLesDegats'; suite: SauvegardeSuite; cause: Required<Extract<CauseDuDeces, { genre: 'coup' }>> }
     | { source: 'immediate'; cause: Extract<CauseDuDeces, { genre: 'hemorragie' }> }
     | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' | 'suffocation' }> }
   )) | null;
+  /** Les fenêtres de Destin qui suivent `pendingFateSave` dans une même résolution, dans l'ordre où elles sont dues : la
+   *  suivante prend le slot quand la tête est tranchée (`avancerLaFileDuDestin`), patron de `corruptionQueue`. */
+  fateSaveQueue: NonNullable<EtatDeJeu['pendingFateSave']>[];
   /** Récompenses de victoire capturées (écran de fin de combat) ; null hors victoire. */
   pendingVictory: PendingVictory | null;
   /** VOL TERRESTRE en cours (#327) : le combat courant est né d'une péripétie dangereuse terrestre —

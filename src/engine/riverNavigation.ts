@@ -1,6 +1,5 @@
 /** MSRC 07 l.11-17/21-41/72-105/119-166 */
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
-import type { GameOp } from './ops';
 import { deDeLaTableTiree, findTableEntry } from './tables';
 import { basculesDeForce } from './forceDuVent';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -19,8 +18,6 @@ type RiverNavigationData = Catalogue['river-navigation.json'];
 
 /** Cellule d'EFFET DU VENT (l.29-33). */
 export type RiverWindEffect = RiverNavigationData['windForces']['entries'][number]['effet'][RiverWindDirId];
-
-interface CritDef { driftUntilRepair?: boolean; hole?: boolean }
 
 export const navigationFluviale = (cat: Catalogue) => garanti(cat['river-navigation.json'], 'river-navigation.json', 'document river-navigation.json');
 
@@ -124,17 +121,6 @@ export function capsizeSinkTurns(hullEndurance: number): number {
  *  à son Endurance »). PUR. */
 export function holeSinkMinutes(hullEndurance: number): number {
   return hullEndurance;
-}
-
-// ── Critiques de bateau (l.72-94) ────────────────────────────────────────────────────────────────
-
-/** MSRC 07 l.72-94 */
-export function effetsDuCritiqueFluvial(ops: readonly GameOp[]): CritDef {
-  const hasCond = (id: string) => ops.some((o) => o.op === 'condition' && o.id.id === id);
-  return {
-    driftUntilRepair: hasCond('derive') || undefined,
-    hole: hasCond('voie-d-eau') || undefined,
-  };
 }
 
 // ── Dangers (l.119-166) ──────────────────────────────────────────────────────────────────────────

@@ -1,0 +1,47 @@
+/**
+ * LE COMPTE d'un coup suspendu, PUR : arme, Projectile magique ou coup du marin, relu sur la cible intacte. Lu par
+ * l'application (`combatFlow`) et par la décision de l'automate (`combatAuto`, module feuille qui n'importe rien de
+ * `combatFlow`).
+ */
+import { apresDeviations, compteDuCoup, localisationRelanceeDe, sansLeCoupCritiqueIgnore, type CompteDuCoup } from '../../engine/combat';
+import { critiquesDuCoup, estUnCoupCritique, jeuDeCritique, type CauseCoupCritique } from '../../engine/critical';
+import { evaluateMissile } from '../../engine/magic';
+import type { Combatant } from '../../engine/types';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { CoupSuspendu, ToucheDeProjectile } from '../pendings';
+
+/** Cause du Coup Critique d'une touche de Projectile. LDB 46 l.30. */
+export const causeDuProjectile = (t: Pick<ToucheDeProjectile, 'critWound'>): CauseCoupCritique | null => (t.critWound ? 'incantation-critique' : null);
+
+/** Le compte d'une touche de Projectile sur la cible après `n` Déviations, ses Blessures relues à PA−n à sa
+ *  Localisation : LDB 63 l.30, l.32 ; LDB 18 l.53 ; LDB 63 l.78. */
+function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Combatant, cible: Combatant, n: number, cat: Catalogue): CompteDuCoup {
+  const { mres, spell, overcastDamageSteps } = touche;
+  // CRB 070 l.15+31
+  const relancee = jeuDeCritique(false, cat) === 'crb' ? undefined : localisationRelanceeDe({ hit: !!mres.hit, critLocation: touche.critLocation });
+  const relance = relancee !== undefined;
+  const loc = relancee ?? mres.location ?? 'corps';
+  const aPleinesPA = (): number => evaluateMissile(caster, cible, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
+  let blessures = relance && !mres.degatsTransferes ? aPleinesPA() : (mres.woundsLost ?? 0);
+  if ((n !== 0 || relance) && !mres.degatsTransferes) {
+    const devie = apresDeviations(cible, loc, n, { casse: relance }, cat);
+    const recalculees = evaluateMissile(caster, devie, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
+    blessures += Math.max(0, recalculees - aPleinesPA());
+  }
+  const compte = critiquesDuCoup(cible, {
+    coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current, touche: true, relance, blessures,
+  }, undefined, cat);
+  return {
+    compte: relance ? sansLeCoupCritiqueIgnore(compte, mres.roll ?? 0, apresDeviations(cible, loc, n, undefined, cat), loc, cat) : compte,
+    lieu: loc, coupCritique: compte.critiques.some((c) => estUnCoupCritique(c.origine)),
+  };
+}
+
+/** Le compte d'un coup suspendu après `n` Déviations, relu sur la cible intacte : arme, Projectile, ou coup du marin
+ *  (MDG 13 l.584). */
+export function recompteurDuCoup(attaquant: Combatant, cible: Combatant, coup: CoupSuspendu, cat: Catalogue): (n: number) => CompteDuCoup {
+  const touche = coup.mode === 'marin' ? coup.coupDuMarin : coup;
+  return touche.mode === 'melee'
+    ? (n) => compteDuCoup(touche.res, touche.weapon, attaquant, cible, n, cat)
+    : (n) => compterLesCritiquesDuProjectile(touche.touche, attaquant, cible, n, cat);
+}

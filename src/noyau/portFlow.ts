@@ -24,7 +24,7 @@ import { ouvrirEtal } from './etalLotFlow';
 import { estBateauFluvial, lieuDuGroupe, placeById, portDuLieu, type MapPlace } from './worldMap';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
-import type { Applique } from '../engine/faits';
+import { entreeDeFait, faitDEquipage, type Applique } from '../engine/faits';
 import {
   appliqueDuChoixDeNegoce,
   marchandeurDuGroupe,
@@ -59,8 +59,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { ajouterDeLEau, ajouterDesRations } from './navireOps';
-import { applyVesselCrewLoss, inscrireLesRecrues } from './shipCrew';
+import { ajouterDeLEau, ajouterDesRations, navireVise } from './navireOps';
+import { applyVesselCrewLoss, inscrireLesRecrues, shipboardSouls } from './shipCrew';
 import { t } from '../i18n';
 import { soldeDuRole, weeklyCrewWageBrass } from '../engine/crewMorale';
 import {
@@ -655,7 +655,7 @@ export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refus
  *  dans le roster `vessel.crew` (`CrewHire[]`, #216). La solde HEBDOMADAIRE (`soldeDuRole`,
  *  MDG 14 l.293-302) est prélevée à l'entretien (`resolveVesselWeek`) : le moteur ne débite JAMAIS à
  *  l'embauche (aucune avance dans le modèle), la bourse ne bouge pas ici. Un rôle sans barème n'est
- *  pas recrutable. Renvoie le journal (ligne de solde totale recalculée). */
+ *  pas recrutable. Renvoie le journal (fait `equipage` `recrue`, solde totale recalculée). */
 export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1): EntreeDuJournal[] {
   const etat = get();
   const refus = refusDEmbauche(roleId, refusDit(refusDeGesteAQuai(etat)), etat.catalogue);
@@ -667,7 +667,11 @@ export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1)
   const recrute = inscrireLesRecrues(vessel, roleId, count, etat.catalogue);
   if (!recrute.admis) { refuserGeste(get, set, t('eff.equipageComplet')); return []; }
   set({ vessel: recrute.vessel });
-  const lines = [ligneDeTexte(t('port.hired', { count: recrute.admis, role: role.label, wage: formatMoney(priceToMoney(solde.weekly)), total: formatMoney(fromBrass(weeklyCrewWageBrass(recrute.vessel.crew, etat.catalogue))) }))];
+  const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de l’embauche');
+  const { crew: effectif } = shipboardSouls(get());
+  const lines = [entreeDeFait(coque, faitDEquipage(coque, 'recrue', recrute.admis, effectif, effectif + (recrute.vessel.crewLost ?? 0), {
+    role: { id: role.id, nom: role.label }, solde: weeklyCrewWageBrass(recrute.vessel.crew, etat.catalogue),
+  }))];
   log(get, set, lines);
   return lines;
 }
@@ -682,12 +686,9 @@ export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1)
   const vessel = garanti(get().vessel, 'vessel', 'navire du débarquement');
   const inscrits = (vessel.crew ?? []).reduce((n, h) => n + (h.roleId === roleId ? h.count : 0), 0);
   const demandes = Math.max(0, Math.min(Math.floor(count), inscrits));
-  const { variation } = applyVesselCrewLoss(get, set, demandes, { roleId, registre: 'crew' });
-  if (!variation) return [];
-  const role = entreeDe('crewRoles', roleId, cat);
-  const lines = [ligneDeTexte(t('port.dismissed', { count: variation, role: role?.label ?? roleId, total: formatMoney(fromBrass(weeklyCrewWageBrass(get().vessel?.crew, cat))) }))];
-  log(get, set, lines);
-  return lines;
+  const { applique } = applyVesselCrewLoss(get, set, demandes, { roleId, registre: 'crew' }, 'congedie');
+  log(get, set, applique);
+  return applique;
 }
 
 /** Les vivres de la cale qui s'achètent à quai, au prix de l'unité (ration-jour) : ceux que le catalogue fait tenir

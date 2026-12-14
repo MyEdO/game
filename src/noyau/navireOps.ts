@@ -23,7 +23,7 @@ import {
   type OpDuNavire,
   type OpsCtx,
 } from '../engine/ops';
-import { nomDeSource, sourceDuLot } from '../engine/faits';
+import { entreeDeFait, faitDeJauge, nomDeSource, sourceDuLot } from '../engine/faits';
 import { nomDuNavire } from './carriers';
 import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { ecrireLesPorteurs } from './monde/carrier';
@@ -37,6 +37,7 @@ import { cargoBasePrice, spoilCargoByEnc, spoilCargoByPct, valeurDeLaCargaison }
 import {
   addManann,
   applyManannFactor,
+  findManannFactor,
   meteosActives,
   modificateursActifs,
   rollRandomCargo,
@@ -81,31 +82,31 @@ import { autrePortAuHasard } from './portFlow';
 import { formatMoney, fromBrass } from '../engine/money';
 import type { Get, Set } from './flowTypes';
 
-/** La coque que visent les ops du navire : celle du voyage en cours, sinon celle du navire de campagne bâtie
- *  (`voyageShip`) ; `null` sans navire. PUR. */
-export function navireVise(s: Jeu): { enVoyage: Combatant } | { bati: NonNullable<ReturnType<typeof voyageShip>> } | null {
+/** La coque que visent les ops du navire : celle du voyage en cours (`enVoyage`), sinon celle du navire de campagne
+ *  bâtie (`voyageShip`) ; `null` sans navire. PUR. */
+export function navireVise(s: Jeu): { coque: Combatant; enVoyage: boolean } | null {
   const enVoyage = coqueDuNavireDeCampagne(s.travelPlan, s.vessel);
-  if (s.travelPlan && enVoyage) return { enVoyage };
+  if (s.travelPlan && enVoyage) return { coque: enVoyage, enVoyage: true };
   const bati = voyageShip(() => s);
-  return bati ? { bati } : null;
+  return bati ? { coque: bati.hull, enVoyage: false } : null;
 }
 
 /** La coque visée par `navire`, et l'écriture qui la persiste ; `null` sans navire de campagne à coque. */
 function coqueVisee(get: Get, set: Set): { coque: Combatant; persister: () => void } | null {
   const visee = navireVise(get());
   if (!visee) return null;
-  if ('enVoyage' in visee) {
-    return { coque: visee.enVoyage, persister: () => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p } }); persistHullWounds(get, set); } };
+  const { coque } = visee;
+  if (visee.enVoyage) {
+    return { coque, persister: () => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p } }); persistHullWounds(get, set); } };
   }
-  const { bati } = visee;
-  return { coque: bati.hull, persister: () => setVesselHull(get, set, bati.hull.wounds.current, bati.hull.wounds.max) };
+  return { coque, persister: () => setVesselHull(get, set, coque.wounds.current, coque.wounds.max) };
 }
 
 /** Le RÉFÉRENT des formules du navire de campagne : sa coque, sa Taille (longueur, MDG 12 l.54) et la valeur de
  *  sa cargaison (MDG 15 l.247) ; `null` sans navire de campagne à coque. PUR. */
 export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referent | null {
   const visee = navireVise(s);
-  return visee && referentDeLaCoque(() => s, 'enVoyage' in visee ? visee.enVoyage : visee.bati.hull, catalogueDu(s));
+  return visee && referentDeLaCoque(() => s, visee.coque, catalogueDu(s));
 }
 
 /** Référent d'une valeur de scène sans combattant (valeur liée `combatEffects.lierLaSuite`, op de la bourse du groupe, prix d'un
@@ -131,22 +132,23 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
   const joursTires = (duree: Formula) => Math.max(0, Math.round(quantite(duree)));
   switch (o.op) {
     case 'shipMorale':
-      return applyShipMoraleDelta(get, set, coque, tirerSigne(o.delta, ctx.rng));
+      return applyShipMoraleDelta(get, set, coque, tirerSigne(o.delta, ctx.rng), sourceDuLot(ctx));
     case 'manann': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       const { catalogue } = get();
       const mood = vesselManann(vessel, catalogue);
       if ('facteur' in o && o.facteur !== undefined) {
-        const facteur = o.facteur.id;
-        const deja = mood.applied.includes(facteur);
-        const { mood: next, delta, label } = applyManannFactor(mood, facteur, ctx.rng, catalogue);
-        if (deja) return [entreeSansObjet(coque, { op: 'manann' })];
+        const facteur = garanti(findManannFactor(o.facteur.id, catalogue), o.facteur.id, 'facteur de l’Humeur de Manann');
+        if (mood.applied.includes(facteur.id)) return [entreeSansObjet(coque, { op: 'manann' })];
+        const { mood: next, delta } = applyManannFactor(mood, facteur.id, ctx.rng, catalogue);
         set({ vessel: { ...vessel, manann: next } });
-        return [ligneDeTexte(t('eff.facteurDeManann', { delta: avecSigne(delta), factor: label ?? facteur }))];
+        return [entreeDeFait(coque, faitDeJauge(coque, 'manann', delta, next.score, { facteur: { id: facteur.id, nom: facteur.label } }), sourceDuLot(ctx))];
       }
       const delta = tirerSigne(o.delta, ctx.rng);
-      set({ vessel: { ...vessel, manann: addManann(mood, delta) } });
-      return [ligneDeTexte(t('sv.manannMood', { delta: avecSigne(delta), score: vesselManann(get().vessel, catalogue).score }))];
+      if (!delta) return [];
+      const next = addManann(mood, delta);
+      set({ vessel: { ...vessel, manann: next } });
+      return [entreeDeFait(coque, faitDeJauge(coque, 'manann', delta, next.score), sourceDuLot(ctx))];
     }
     case 'shipCritical': {
       const n = Math.max(0, Math.round(quantite(o.count)));
@@ -218,8 +220,8 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
       return ajouterDesVivres(get, set, joursTires(o.jours), o.vivre.id);
     case 'equipage':
       return o.perdusPct !== undefined
-        ? changerLEquipage(get, set, coque, -Math.round(shipboardSouls(get()).crew * o.perdusPct / 100), undefined, undefined, ctx.rng)
-        : changerLEquipage(get, set, coque, Math.round(quantite(o.delta)), o.role?.id, o.sansSolde, ctx.rng);
+        ? changerLEquipage(get, set, coque, -Math.round(shipboardSouls(get()).crew * o.perdusPct / 100), undefined, undefined, ctx.rng, sourceDuLot(ctx))
+        : changerLEquipage(get, set, coque, Math.round(quantite(o.delta)), o.role?.id, o.sansSolde, ctx.rng, sourceDuLot(ctx));
     case 'perilDeMer':
       return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id, ctx.rng) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
     case 'navireHostile':
@@ -261,13 +263,12 @@ const libelleDuPeril = (id: string, cat: Catalogue): string => garanti(findSeaHa
 /** Change l'effectif de `delta` marins (`applyVesselCrewLoss`, borné à l'effectif nominal) ; un recueilli au
  *  rôle `roleId` entre au roster `crew`, ou à `recueillisSansSolde` jusqu'au prochain port. MDG 15 l.202-204,
  *  l.213-218, l.258 ; MDG 14 l.293-302 */
-function changerLEquipage(get: Get, set: Set, coque: Combatant, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | undefined, rng: RNG): EntreeDuJournal[] {
-  const { lignes, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 || roleId === undefined ? (postes) => indiceDeMembreDuBord(rng, postes) : {
+function changerLEquipage(get: Get, set: Set, coque: Combatant, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | undefined, rng: RNG, source: SourceDuFait | undefined): EntreeDuJournal[] {
+  const { applique, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 || roleId === undefined ? (postes) => indiceDeMembreDuBord(rng, postes) : {
     roleId, registre: sansSolde ? 'recueillisSansSolde' : 'crew',
-  });
+  }, delta <= 0 ? 'perte' : sansSolde ? 'recueilli' : 'recrue', source);
   if (delta > 0 && variation === 0) return [entreeSansObjet(coque, { op: 'equipage', ...(roleId !== undefined ? { role: roleId } : {}) })];
-  if (variation >= 0 || roleId === undefined) return lignes;
-  return [...lignes, ligneDeTexte(t('eff.equipageRole', { n: -variation, role: dataLabel(garanti(entreeDe('crewRoles', roleId, get().catalogue), roleId, 'rôle d’équipage').label), sansSolde: sansSolde ? t('eff.equipageSansSolde') : '' }))];
+  return applique;
 }
 
 const idDeRoleABord = idDe('crewRole');
