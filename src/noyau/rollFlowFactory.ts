@@ -24,7 +24,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, entreeOfferteDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, depenseOfferteDe, entreeOfferteDe, type Catalogue, type DepenseDeReserve } from '../data/schemas/catalogue/catalogue';
 import type { TestPolicy } from '../engine/testPolicy';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
@@ -109,9 +109,6 @@ export const FERMETURES_DITES: ReadonlySet<FermetureDuJet> = new Set<FermetureDu
 /** Ce qui ferme chaque verbe de jet (`null` : ouvert), clôture (`valider`) comprise, lu par `RollFlowHandlers.fermetures`. */
 export type FermeturesDuJet = Record<RollVerb, FermetureDuJet | null>;
 
-/** Une dépense de réserve (`characteristics.options`), effective sous le cœur de la partie. */
-type DepenseDeReserve = NonNullable<EntreeDuDataset<'characteristics'>['options']>[number];
-
 /** Ressources d'influence du jeteur — dérivées du `Combatant`, ou fournies en primitives par une
  *  vue pure (rangée sans objet `Combatant`). Construite par `actorInfluenceView`, jamais à la main. */
 export interface RollActorView {
@@ -159,15 +156,14 @@ export function actorInfluenceView(
   teste?: CeQueTeste,
   cat: Catalogue = catalogueDuProcessus(),
 ): RollActorView {
-  const chance = entreeDe('characteristics', 'chance', cat)?.options;
-  const forcerLaReussite = entreeDe('characteristics', 'resilience', cat)?.options?.find((o) => o.id === 'je-ne-faillirai-pas');
+  const forcerLaReussite = depenseOfferteDe('resilience', 'je-ne-faillirai-pas', cat);
   const reserve = forcerLaReussite?.reserve;
   return {
     peutPactiser: !!entreeOfferteDe('regles', 'sombre-pacte', cat) && !!actor && estUnHeros(actor) && recoitLaCorruption(actor),
     fortune: over?.fortune ?? actor?.fortune ?? 0,
     resilience: over?.resilience ?? (actor && reserve ? valeurDeLaReserve(actor, reserve) : 0),
-    relancer: chance?.find((o) => o.id === 'relancer'),
-    ajouterUnDR: chance?.find((o) => o.id === 'ajouterUnDR'),
+    relancer: depenseOfferteDe('chance', 'relancer', cat),
+    ajouterUnDR: depenseOfferteDe('chance', 'ajouterUnDR', cat),
     forcerLaReussite,
     relanceUnique: !!entreeOfferteDe('regles', 'relance', cat),
     freeReroll: freeRerollAvailable(actor, teste),
@@ -180,9 +176,9 @@ export function actorInfluenceView(
 export function fermetureDeLaRelance(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
   if (!v.rolled) return 'jetNonLance';
   if (a.relanceUnique && v.rerolled) return 'dejaRelance';
-  if (a.relancer?.surEchecSeulement && !v.failed) return 'jetReussi';
-  if (a.freeReroll) return null;
-  if (!a.relancer) return 'nonOffert';
+  if (a.freeReroll && v.failed) return null;
+  if (!a.relancer) return a.freeReroll ? 'jetReussi' : 'nonOffert';
+  if (a.relancer.surEchecSeulement && !v.failed) return 'jetReussi';
   if (a.chanceInterdite) return 'chanceInterdite';
   return a.fortune > 0 ? null : 'sansChance';
 }
@@ -562,7 +558,7 @@ export function opReroll<P extends PendingBase>(
 ): void {
   const { catalogue: cat } = get();
   if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, teste, cat), { rolled, failed, rerolled: slot.rerolled })) return;
-  const free = freeRerollAvailable(actor, teste);
+  const free = failed && freeRerollAvailable(actor, teste);
   const patch = reresolve();
   if (!patch) return;
   if (free) {

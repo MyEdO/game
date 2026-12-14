@@ -35,7 +35,7 @@ import { tickRound, tickTurn, type Duration } from './duration';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
-import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, depenseOfferteDe, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
@@ -749,7 +749,7 @@ function opPorteuseDEtat(c: Combatant, conditionId: string, cat: Catalogue): Ext
  *  l'offre, sinon celle que l'op PORTEUSE déclare (`ResolveWindow`), quel que soit le type de son porteur.
  *  LDB 17 l.61 ; CRB 025 l.11 ; CRB 042 l.137 */
 const fenetreDuRetrait = (c: Combatant, conditionId: string, cat: Catalogue): ResolveWindow | undefined =>
-  entreeDe('characteristics', 'determination', cat)?.options?.find((o) => o.id === 'retirerUnEtat')?.resolveWindow
+  depenseOfferteDe('determination', 'retirerUnEtat', cat)?.resolveWindow
     ?? opPorteuseDEtat(c, conditionId, cat)?.resolveWindow;
 
 /**

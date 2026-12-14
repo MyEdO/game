@@ -81,7 +81,7 @@ import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, depenseOfferteDe, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { BattleActionMode, GateDAction, RunDAction, SelecteurDAction } from '../data/schemas/defs/actions';
 import { garanti } from '../lib/garanti';
@@ -269,9 +269,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'course-possible': (ctx) => verdict(refusDeCourse(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
   /** La dépense que l'entrée joue (`run`) est-elle offerte par la réserve qu'elle déclare (`rule`, de type
    *  `characteristic`), dans la liste de l'édition de la partie ? LDB 17 l.59-61 ; CRB 025 l.7-11 */
-  'depense-offerte': (ctx) =>
-    (ctx.def?.rule?.type === 'characteristic' && entreeDe('characteristics', ctx.def.rule.id, catalogueDu(ctx))?.options?.some((o) => o.id === ctx.def?.run)
-      ? ok : no(t('jouerAction.refus.offreAbsente', { action: ctx.def?.label ?? '' }))),
+  'depense-offerte': (ctx) => {
+    const reserve = ctx.def?.rule?.type === 'characteristic' ? entreeDe('characteristics', ctx.def.rule.id, catalogueDu(ctx)) : undefined;
+    return reserve && ctx.def?.run && depenseOfferteDe(reserve.id, ctx.def.run, catalogueDu(ctx))
+      ? ok : no(t('jouerAction.refus.offreAbsente', { action: ctx.def?.label ?? '' }));
+  },
   /** Verdict `refusDeDetermination` (LDB 17 l.59-61, LDB 20 l.188), que lisent aussi `depenserLaDetermination` et `DeterminationButton`. */
   'determination-en-reserve': (ctx) => verdict(refusDeDetermination(ctx.active, ctx.args?.conditionId, catalogueDu(ctx)) ?? null),
   'attaque-libre-frenesie': (ctx) =>

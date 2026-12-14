@@ -108,6 +108,22 @@ describe('au cœur 5e, la Chance et le Destin dépensés sur un jet (#6166)', ()
     expect(reserves()).toEqual([]);
   });
 
+  /** LDB 41 l.64 ; CRB 066 l.101 */
+  it('la Bénédiction de Chance ne relance pas un Test réussi : la Chance le relance, et la Bénédiction reste armée', () => {
+    const { banc, reserves, affamee } = testDeFaimJete('reussi', [BENEDICTION], catalogueDuJeu5e());
+    banc.getState().jetRelancer('cascadeEnBande', 'A');
+    expect([reserves(), affamee().activeEffects]).toEqual([
+      [{ genre: 'reserve', cible: 'A', camp: 'groupe', champ: 'fortune', valeur: -1, total: 1 }], [BENEDICTION],
+    ]);
+  });
+
+  /** LDB 41 l.64 ; CRB 066 l.101 */
+  it('la Bénédiction de Chance relance un Test raté sans dépenser de réserve, et se consomme', () => {
+    const { banc, reserves, affamee } = testDeFaimJete('rate', [BENEDICTION], catalogueDuJeu5e());
+    banc.getState().jetRelancer('cascadeEnBande', 'A');
+    expect([reserves(), affamee().fortune, affamee().activeEffects]).toEqual([[], 2, []]);
+  });
+
   it('« Je ne faillirai pas ! » se paie en Destin avant le jet', () => {
     const { banc, reserves } = testDeFaimJete('nonJete', [], catalogueDuJeu5e());
     banc.getState().jetForcerLaReussite('cascadeEnBande', 'A');

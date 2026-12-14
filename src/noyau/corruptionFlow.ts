@@ -40,7 +40,7 @@ import {
   mutationTableIds, mutationAt, mutationOfRow, mutationSubTableFor, mutationTableDie, mutationTablePlayerLabel, mutationTableRows,
 } from '../data/schemas/catalogue/mutations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, depenseOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { TABLES_DE_CIBLES } from '../data/schemas/catalogue/obsessions';
 import { tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/mecanique';
@@ -502,7 +502,7 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
   const hero = actorIn(get(), pc.heroId);
   if (!hero || !recoitLaCorruption(hero, get().catalogue) || pc.roll == null) return;
   if (pc.kind === 'seuil') {
-    const renier = !!entreeDe('characteristics', 'resilience', get().catalogue)?.options?.some((o) => o.id === 'je-te-renie');
+    const renier = !!depenseOfferteDe('resilience', 'je-te-renie', get().catalogue);
     if (!pc.success && renier && valeurDeLaReserve(hero, 'perteDeResilience') > 0) {
       set({ pendingRenounce: { heroId: hero.id, testRoll: pc.roll, testTarget: pc.target ?? 0, align: pc.align } });
     } else if (!pc.success) {

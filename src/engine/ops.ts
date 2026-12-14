@@ -408,13 +408,8 @@ export function isValidFormula(f: unknown): f is Formula {
   return FORMULA_OBJECT_KEYS.some((k) => k in o);
 }
 
-/**
- * FENÊTRE ouverte par une dépense de Point de Détermination sur l'État qu'une op `condition` PASSIVE porte : le fait
- * source est SUSPENDU le temps de cette fenêtre, la réconciliation retire l'État, l'échéance le repose si la cause tient
- * toujours. Absente : un Round (LDB 16 l.117, étendu en valeur maison à tout État dérivé) ; `'none'` : refus
- * (LDB 20 l.188) ; `rounds`/`clock` : durée authorée en `Formula` (LDB 20 l.170). Distincte de la durée de l'État posé
- * (`durationRounds`/`durationMinutes`/`durationHours`). LDB 17 l.61
- */
+/** Fenêtre d'une dépense de Point de Détermination sur l'État que porte une op `condition` PASSIVE, distincte de la durée
+ *  de l'État posé (`durationRounds`/`durationMinutes`/`durationHours`). LDB 16 l.117 ; LDB 17 l.61 ; LDB 20 l.170, l.188 */
 export type ResolveWindow = z.output<typeof fenetreDeDeterminationSchema>;
 
 /** Résout la fenêtre ci-dessus en `Duration` sous `cat`, `undefined` pour un refus. PURE (`now` injecté). */

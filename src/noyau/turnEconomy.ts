@@ -9,7 +9,7 @@ import { desengagementSansAction } from './combat/desengagement';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { depenseOfferteDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /**
@@ -46,7 +46,7 @@ export function hasMeaningfulOption(ctx: ActionCtx): boolean {
 export function canActFirst(c: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (isOutOfAction(c)) return false;
   if (battle.order[0] === c.id) return false;
-  const chance = !!entreeDe('characteristics', 'chance', cat)?.options?.some((o) => o.id === 'promouvoir');
+  const chance = !!depenseOfferteDe('chance', 'promouvoir', cat);
   return (chance && (c.fortune ?? 0) > 0) || canStrikeFirst(c.weapons);
 }
 

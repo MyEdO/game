@@ -16,7 +16,7 @@ import { bandeCourante } from './rollFlowSpecs';
 import { actorIn } from './monde/combatants';
 import { refusDeDetermination } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { depenseOfferteDe } from '../data/schemas/catalogue/catalogue';
 import { libelleDeLaFermeture, libelleDuLitteral, libelleDuParametre } from './libelles';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
@@ -39,7 +39,7 @@ function jetDuPorteur(s: Jeu, id: IdDeCombattant): { psy: boolean; lance: boolea
  *  (`characteristics.options`) ; pendant son jet, contre la Psychologie de ce jet et avant lui ; sa réserve
  *  (`refusDeDetermination`) ; hors de tout jet, hors combat, où les Rounds ne courent pas. `undefined` : ouverte. */
 export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant): string | undefined {
-  if (!entreeDe('characteristics', 'determination', catalogueDu(s))?.options?.some((o) => o.id === 'immuniserALaPsychologie')) return libelleDeLaFermeture('nonOffert');
+  if (!depenseOfferteDe('determination', 'immuniserALaPsychologie', catalogueDu(s))) return libelleDeLaFermeture('nonOffert');
   const jet = jetDuPorteur(s, porteur.id);
   if (jet?.lance) return libelleDeLaFermeture('jetLance');
   if (jet && !jet.psy) return t('cs.determinationSansMalusPsy');
