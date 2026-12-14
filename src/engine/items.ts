@@ -927,7 +927,9 @@ export function isOffHandEligible(it: ItemInstance, cat: Catalogue = catalogueDu
   return hasQuality(it, 'pistolet', cat); // Atout Pistolet (qualities.json id) — seule arme à distance utilisable de la 2nde main
 }
 
-type ArmourLayer = 'souple' | 'flexible' | 'rigide';
+/** Les couches d'armure, la table de la fiche dans cet ordre. LDB 63 l.60, l.74 */
+export const COUCHES_D_ARMURE = ['souple', 'flexible', 'rigide'] as const;
+export type ArmourLayer = (typeof COUCHES_D_ARMURE)[number];
 
 /** LDB 63 l.60, l.74 */
 export function armourLayer(it: QualityCarrier, cat: Catalogue = catalogueDuProcessus()): ArmourLayer {
@@ -1908,7 +1910,7 @@ export function wornArmourPoints<I extends GabaritDObjet>(
   exclude: ((it: I) => boolean) | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ArmourPoints {
-  const couches: Record<ArmourLayer, ArmourPoints> = { souple: emptyArmour(), flexible: emptyArmour(), rigide: emptyArmour() };
+  const couches = Object.fromEntries(COUCHES_D_ARMURE.map((c) => [c, emptyArmour()])) as Record<ArmourLayer, ArmourPoints>;
   for (const it of items) {
     if (!it.equipped || it.kind !== 'armor' || !it.pa || !it.locs || it.destroyed) continue;
     if (exclude?.(it)) continue;
@@ -1916,7 +1918,7 @@ export function wornArmourPoints<I extends GabaritDObjet>(
     for (const l of it.locs) couche[l] = Math.max(couche[l], paNette(it, l));
   }
   const armour = emptyArmour();
-  for (const l of Object.keys(armour) as HitLocation[]) armour[l] = couches.souple[l] + couches.flexible[l] + couches.rigide[l];
+  for (const l of Object.keys(armour) as HitLocation[]) armour[l] = COUCHES_D_ARMURE.reduce((n, c) => n + couches[c][l], 0);
   return armour;
 }
 

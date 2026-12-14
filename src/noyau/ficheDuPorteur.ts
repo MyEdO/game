@@ -192,7 +192,7 @@ const enTeteDuCombattant = (c: Combatant, nom: PlayerText, cat: Catalogue): EnTe
 });
 
 /** Le porteur de la fiche : le combattant de la partie ou le personnage de la scène en vue hors rencontre. */
-function porteurDeLaFiche(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
+export function porteurDeLaFiche(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
   const porteur = porteurParId(s, id);
   if (porteur) return porteur;
   const entite = s.scene?.entities.find((e) => e.id === id);

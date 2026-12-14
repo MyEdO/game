@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { drainer, ficheDuHeros, sectionDeLaFiche, suiteDe, table, enFocus } from './pont.testkit';
 import type { Suite } from './pont';
-import type { Bouton, Choix, Entite, Jeu } from '../../../src/hote/elements';
+import type { Bouton, Choix, Entite, Jeu, Puce } from '../../../src/hote/elements';
 
 const { appel } = table();
 
@@ -34,7 +34,32 @@ const choisir = (s: Suite, libelle: string): Suite => {
 /** Un geste joué par le pont, ses jetons rejoués. */
 const jouer = (jeu: Jeu): Suite => drainer(appel, appel('jouer', jeu)).suite;
 
+/** L'entité `id` de la page des possessions de la fiche ouverte (`page` de sa section, que le kit lit). */
+const dansLaPage = (s: Suite, id: string): Entite | undefined =>
+  s.vue.zones['fiche.sections'].find((e) => e.id === 'section/possessions')?.page?.elements.find((e): e is Entite => e.type === 'entite' && e.id === id);
+
 describe('l’inventaire d’un héros par le pont', () => {
+  it('la page des possessions dit l’armure portée par localisation et par couche, hors de « Porté » ; une pièce ouvre son objet', () => {
+    let { suite: s } = drainer(appel, appel('demarrer', { scenario: 'porte-close', graine: 7 }));
+    while (s.vue.projection.fenetre) s = jouer(enFocus(s.vue)!.jeu);
+    s = suiteDe(appel('fiche', ficheDuHeros(s.vue, 'Apothicaire').jeu));
+    const armure = dansLaPage(s, 'armure')!;
+    const rangees = armure.elements as Entite[];
+    expect(rangees.map((r) => [r.id, r.nom]), 'une rangée par localisation, la cape à part').toEqual([
+      ['localisation/tete', 'Tête'], ['localisation/brasG', 'Bras gauche'], ['localisation/brasD', 'Bras droit'], ['localisation/corps', 'Corps'],
+      ['localisation/jambeG', 'Jambe gauche'], ['localisation/jambeD', 'Jambe droite'], ['cape', 'Cape'],
+    ]);
+    const corps = (s2: Suite) => ((dansLaPage(s2, 'armure')!.elements as Entite[]).find((r) => r.id === 'localisation/corps')!.elements as Puce[]);
+    expect(corps(s).map((p) => [p.id, p.libelle, p.valeur, p.ton]), 'au Corps, la pièce de chaque couche, puis ses PA').toEqual([
+      ['couche/souple', 'Souple', 'Justaucorps de cuir', 'neutre'], ['couche/flexible', 'Flexible', null, 'neutre'], ['couche/rigide', 'Rigide', null, 'neutre'], ['pa', 'PA', '1'],
+    ].map(([id, libelle, valeur, ton = 'neutre']) => [id, libelle, valeur, ton]));
+    expect(dansLaPage(s, 'porte')!.elements.map((b) => (b as Bouton).libelle), 'l’armure portée sort de « Porté »').not.toContain('Justaucorps de cuir');
+    s = suiteDe(appel('fiche', corps(s)[0].jeu!));
+    expect([choisie(s)?.nom, corps(s)[0].ton], 'la pièce pressée ouvre son objet, cernée').toEqual(['Justaucorps de cuir', 'reussite']);
+    expect(geste(s, 'porter').libelle, 'portée, la pièce s’ôte').toBe('Ôter');
+    appel('quitter');
+  });
+
   it('hors combat, chaque geste d’une possession se joue et change la partie', () => {
     let { suite: s } = drainer(appel, appel('demarrer', { scenario: 'porte-close', graine: 7 }));
     while (s.vue.projection.fenetre) s = jouer(enFocus(s.vue)!.jeu);

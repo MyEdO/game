@@ -8,16 +8,22 @@ import {
   buildAdvancementView,
   catalogueDu,
   cibleDuCodex,
+  COUCHES_D_ARMURE,
   codexLookupById,
   conditionLabel,
   damageString,
   dossierDuBien,
+  emplacementDArmure,
+  emplacementDeCape,
   estEquipee,
   favorRequiredActivities,
   ficheDuPorteur,
   formatMoney,
   gestesDeLObjet,
+  itemLabel,
   loadoutLabel,
+  LOCALISATIONS_DE_COUP,
+  locationLabel,
   membreParId,
   modeleDe,
   niveauSuivant,
@@ -27,6 +33,7 @@ import {
   offresDeSort,
   offresDeTalent,
   placeDuHeros,
+  porteurDeLaFiche,
   porteurEnVue,
   possessionsEnVue,
   rangeSpecLabel,
@@ -34,6 +41,7 @@ import {
   refusDeSupprimerSet,
   setADeuxMains,
   weaponStatParts,
+  wornArmourPoints,
   type CatalogueDeLaPartie,
   type ChampDeReserve,
   type Combatant,
@@ -41,6 +49,7 @@ import {
   type FicheDuPorteur,
   type GesteAChoix,
   type GesteFermable,
+  type ItemInstance,
   type Jeu,
   type PossessionDeLaFiche,
   type Renvoyable,
@@ -174,7 +183,7 @@ export function reservesDuPorteur(c: Pick<Combatant, 'progression' | ChampDeRese
  *  Compendium sur elle (`terme`) ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ; sa bourse,
  *  s'il est un héros du groupe ; chacun de ses États en puce ; le bouton qui ouvre le Compendium sur la créature du
  *  bestiaire qu'il désigne. */
-function porteurDeLaFiche(etat: Jeu, f: FicheDuPorteur): Entite {
+function teteDeLaFiche(etat: Jeu, f: FicheDuPorteur): Entite {
   return {
     type: 'entite', id: f.id, ton: 'neutre', nom: f.nom,
     elements: [
@@ -328,11 +337,14 @@ const pageDesAttaques = (f: FicheDuPorteur): Entite => entite('attaques', t('ecr
 /** Le dessin d'une Faveur. */
 const ICONE_DE_FAVEUR = iconeDe('fichier/document');
 
-/** La page des possessions de `f` : les panoplies d'un héros du groupe (`panoplie/<id>`, celle qu'il tient au ton
+/** La page des possessions de `f` : son armure portée (`armure`), une rangée par localisation (`localisation/<id>`),
+ *  la pièce de chaque couche (`couche/<couche>`, `emplacementDArmure`), son nom ou `null`, qui ouvre l'objet, au ton
+ *  `reussite` quand il est ouvert, et ses Points d'Armure (`pa`, `wornArmourPoints`), puis la cape (`emplacementDeCape`) ;
+ *  les panoplies d'un héros du groupe (`panoplie/<id>`, celle qu'il tient au ton
  *  `reussite`), chaque main en puce, au ton `ferme` quand l'arme de l'autre main la prend, les gestes qui la prennent et
- *  qui l'ôtent, puis celui qui en crée une ; ce qu'il porte (`porte`) et ce qui est en vrac ou rangé (`vrac`), les
+ *  qui l'ôtent, puis celui qui en crée une ; ce qu'il porte d'autre (`porte`) et ce qui est en vrac ou rangé (`vrac`), les
  *  boutons `possessions` ; ses Faveurs dues (`faveurs`), chacune en bouton qui l'ouvre (`objetDeLaFiche`), sa page, son
- *  niveau et les Activités consécutives qui l'acquittent. LDB 14 l.138 ; LDB 23 l.141-151 */
+ *  niveau et les Activités consécutives qui l'acquittent. LDB 14 l.138 ; LDB 23 l.141-151 ; LDB 63 l.60, l.74 */
 function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, possessions: Bouton[], ouverte: FicheOuverte): Entite {
   const heros = placeDuHeros(etat, f.id) ? membreParId(etat, f.id) : undefined;
   const cat = catalogueDu(etat);
@@ -353,7 +365,26 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     }),
     boutonDeGeste('creer', t('ecran.fiche.creerLaPanoplie'), { verbe: 'creerLaPanoplie', args: [f.id] }, null),
   ])] : [];
-  const parSorte = (equipee: boolean) => possessions.filter((b) => f.possessions.some((p) => `possession/${p.uid}` === b.id && estEquipee(p) === equipee));
+  const c = porteurDeLaFiche(etat, f.id)!;
+  const items = c.items ?? [];
+  const enArmure = new Set<string>();
+  /** La pièce `it` de la case `id` : son nom, qui ouvre l'objet ; vide sans elle. */
+  const piece = (id: string, libelle: string, it: ItemInstance | undefined): Puce => {
+    if (!it) return puce(id, libelle, null);
+    enArmure.add(it.uid);
+    const choisie = ouverte.objet === it.uid;
+    return { ...puce(id, libelle, itemLabel(it, cat), null, choisie ? 'reussite' : 'neutre'), jeu: { fiche: { porteur: f.id, ...(choisie ? {} : { objet: it.uid }) } } };
+  };
+  const pa = wornArmourPoints(items, undefined, cat);
+  const armure = entite('armure', t('ecran.fiche.armure'), [
+    ...LOCALISATIONS_DE_COUP.map((l) => entite(`localisation/${l}`, locationLabel(l, c.bodyShape), [
+      ...COUCHES_D_ARMURE.map((k) => piece(`couche/${k}`, t(`ecran.fiche.couche.${k}`), emplacementDArmure(items, [l], k, cat).porte)),
+      puce('pa', t('ecran.fiche.pa'), String(pa[l])),
+    ])),
+    entite('cape', t('ecran.fiche.cape'), [piece('piece', t('ecran.fiche.cape'), emplacementDeCape(items).porte)]),
+  ]);
+  const parSorte = (equipee: boolean) => possessions.filter((b) => !enArmure.has(b.id.slice('possession/'.length))
+    && f.possessions.some((p) => `possession/${p.uid}` === b.id && estEquipee(p) === equipee));
   const faveurs = etat.favors.filter((x) => x.heroId === f.id && x.sens === 'due').map((x) => {
     const id = `faveur/${x.id}`;
     const choisie = ouverte.objet === id;
@@ -368,6 +399,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     };
   });
   return entite('possessions', t('ecran.statbloc.possessions'), [
+    armure,
     ...panoplies,
     entite('porte', t('ecran.fiche.porte'), parSorte(true)),
     entite('vrac', t('ecran.fiche.vrac'), parSorte(false)),
@@ -613,7 +645,7 @@ export function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): ZonesDe
     possessions: pageDesPossessions(etat, f, sections.possessions.filter((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('possession/')), ouverte),
   };
   return {
-    'fiche.porteur': [porteurDeLaFiche(etat, f)],
+    'fiche.porteur': [teteDeLaFiche(etat, f)],
     'fiche.gestes': [boutonDeFiche('fermer', t('ecran.fiche.fermer'), null, false)],
     'fiche.profil': profilDeLaFiche(f),
     'fiche.sections': (Object.keys(SECTIONS_DU_STATBLOC) as (keyof typeof SECTIONS_DU_STATBLOC)[]).flatMap((k): Entite[] =>
