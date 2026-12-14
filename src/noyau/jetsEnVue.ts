@@ -691,9 +691,11 @@ export function referenceDuSujet(sujet: CeQueTeste | { skill?: RefDesignee; char
   return sujet?.characteristic ? { genre: 'caracteristique', id: sujet.characteristic } : null;
 }
 
+/** La ligne du Test `test` de `qui` : ses sources sont celles du jet posé `r`, la porte des jets comprise (`jeterLeDe`),
+ *  à défaut celles qu'annonce `options` avant le jet. CRB 024 l.50-54 */
 function ligne(qui: string | null | undefined, test: string, r: JetLu, cible: number | null | undefined, options: ReglagesDeLigne = {}, cat: Catalogue): LigneLue {
   const { id, reference, sort, masque, composition, seuil, mods, modsDR, forcee } = options;
-  const sources = options.sources ?? r?.sources;
+  const sources = r?.sources ?? options.sources;
   const c = r?.target ?? cible ?? null;
   const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ ...r, target: c }), undefined, getTestPolicy(cat)).success);
   const dr = r ? r.sl ?? 0 : null;
@@ -921,17 +923,17 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   },
   mainEnsanglantee: (s, cat) => {
     const p = s.pendingHandGate;
-    return p && vue('mainEnsanglantee', [ligneFixe(p.attackerId, 'dexterite', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
+    return p && vue('mainEnsanglantee', [ligneFixe(p.attackerId, 'dexterite', p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
   },
   soins: (s, cat) => {
     const p = s.pendingHeal;
     if (p && bandageSeul(p.test, cat, p.roll, p.mode)) return vue('soins', [ligne(p.healerId, libelleDuSoin(p.test, cat, p.roll, p.mode), null, null, {}, cat)]);
-    return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { roll: p.roll, target: p.target, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)]);
+    return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)]);
   },
   chirurgie: (s, cat) => {
     const p = s.pendingSurgery;
     return p && vue('chirurgie', [ligneFixe(p.healerId, p.test ?? 'guerison', p.roll != null
-      ? { roll: p.roll, target: p.target, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)],
+      ? { ...cibleMesuree(p), roll: p.roll, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)],
     null, undefined, p.drCible == null ? 'simple' : 'etendu');
   },
   corruption: (s, cat) => {
@@ -942,16 +944,16 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const fait = hero && gain > 0 ? faitDuGainDeCorruption(s, hero, gain, cat) : null;
     const libelle = refLabel('skills', p.test.skill, undefined, cat);
     const cible = cibleDuLecteur(s, p.heroId, (c) => ligneDuTestNomme(c, p.test, cat));
-    return vue('corruption', [{ ...ligne(p.heroId, libelle, p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, cible, { reference: referenceDuSujet(p.test) }, cat),
+    return vue('corruption', [{ ...ligne(p.heroId, libelle, p.roll != null ? { ...cibleMesuree({ ...p, target: p.target ?? 0 }), roll: p.roll, sl: p.sl, success: p.success } : null, cible, { reference: referenceDuSujet(p.test) }, cat),
       ...(fait ? { faits: [fait] } : {}) }]);
   },
   test: (s, cat) => {
     const p = s.pendingTest;
-    return p && vue('test', [ligne(p.actorId, libelleDuTestDeScene(p), p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, { reference: referenceDuSujet(p.sujet), mods: p.mods, modsDR: p.modsDR, sources: cibleMesuree(p).sources }, cat)]);
+    return p && vue('test', [ligne(p.actorId, libelleDuTestDeScene(p), p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p.target, { reference: referenceDuSujet(p.sujet), mods: p.mods, modsDR: p.modsDR, sources: p.sources }, cat)]);
   },
   activite: (s, cat) => {
     const pa = s.pendingActivity;
-    return pa && vue('activite', [ligne(pa.heroId, pa.skillLabel, pa.roll != null ? { roll: pa.roll, target: pa.target, sl: pa.sl, success: pa.success } : null, pa.target, undefined, cat)]);
+    return pa && vue('activite', [ligne(pa.heroId, pa.skillLabel, pa.roll != null ? { ...cibleMesuree(pa), roll: pa.roll, sl: pa.sl, success: pa.success } : null, pa.target, undefined, cat)]);
   },
   chansonDeMarin: (s, cat) => s.pendingShanty && vue('chansonDeMarin', [ligneFixe(s.pendingShanty.singerId, 'chant', s.pendingShanty.result, undefined, undefined, cat)]),
   manoeuvreDuNavire: (s, cat) => s.pendingShipManeuver && vue('manoeuvreDuNavire', rangees(s.pendingShipManeuver.participants, (p) => ligne(p.id, libelleDeRole(p, cat), jete(p.result), undefined, undefined, cat))),

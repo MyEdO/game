@@ -430,7 +430,7 @@ export type PendingAttack = {
  *  Modale INFLUENÇABLE (Chance/Pacte/Résilience — `FLOWS.mainEnsanglantee`, calque `reload`). Sur RÉUSSITE, l'Action
  *  déclarée s'ouvre (le `pa`/`title`/`icon` FIGÉS — la cascade d'attaque reprend telle quelle) ; sur ÉCHEC,
  *  l'objet glisse (op `disarm`) et l'Action est consommée. Chemin IA = jet inline forcé côté `doAttack`. */
-export interface PendingHandGate {
+export interface PendingHandGate extends Pick<CibleMesuree, 'sources'> {
   attackerId: string;
   /** Main gatée (loadout actif) — pour le `disarm` sur Échec (convention DROITIER `main`/`secondaire`). */
   hand: Main;
@@ -591,7 +591,7 @@ export interface RevealEntry {
 }
 /** Exposition à une Influence corruptrice (LDB 19 l.23-75) ou seuil « Corrompu » (LDB 19 l.70). Lancer →
  *  Chance → Appliquer (gainCorruption). */
-export interface PendingCorruption {
+export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {
   heroId: string;
   /** 'exposition' (défaut — LDB 19 l.23-75 : Test pour ne pas GAGNER de Points) ou
    *  'seuil' (LDB 19 l.70 : Test au franchissement — échec → « Je te renie ! »/mutation). */
@@ -1342,7 +1342,7 @@ export interface ForceDoorParticipant extends RollParticipant {
   /** Arme choisie avant le jet (réglage `enfoncerLaPorte.arme`, `armesDEnfoncement`) ; absente = mains nues. */
   armeUid?: string;
   /** Jet de Corps à corps de CE héros + dégâts infligés à la porte (`degatsDEnfoncement`), ou null = pas lancé. */
-  result: { roll: number; target: number; sl: DR; damage: number } | null;
+  result: ({ roll: number; sl: DR; damage: number } & CibleMesuree) | null;
 }
 /** Enfoncer une porte À PLUSIEURS (EDO Appendice 2, « Portes ») — flux multi PARALLÈLE : la porte est
  *  un OBJET (BE = Bonus d'Endurance, B = Blessures). Chaque héros frappe INDÉPENDAMMENT (Test de
@@ -2433,7 +2433,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
  *  (relance / +1 DR) → Résilience → « Appliquer » (jetValider('soins')). Soigneur/cible résolus par `actorIn`
  *  (combat ⇄ groupe, cf. combatOrParty). `intBonus` figé à l'ouverture. La CHIRURGIE n'est pas un
  *  mode de pendingHeal : c'est une opération « armée » sur l'infirmerie (noyau/medicFlow). */
-export interface PendingHeal {
+export interface PendingHeal extends Pick<CibleMesuree, 'sources'> {
   /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
   unitesDuJet?: number;
   healerId: string;
@@ -2465,7 +2465,7 @@ export interface PendingHeal {
 }
 
 /** CRB 038 l.27+88 ; LDB 10 l.184. Le Test simple n’a pas de cumul. */
-export interface PendingSurgery extends PendingBase {
+export interface PendingSurgery extends PendingBase, Pick<CibleMesuree, 'sources'> {
   /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
   unitesDuJet?: number;
   test?: TestDeSoin;

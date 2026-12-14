@@ -4,7 +4,7 @@
  */
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { composer, type Catalogue, type Composition } from './schemas/catalogue/catalogue';
+import { composer, fichierDuDataset, type Catalogue, type CleDeListe, type Composition } from './schemas/catalogue/catalogue';
 import type { LivreDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 
@@ -40,4 +40,9 @@ export const depense = (id: string, coeur: Coeur, champs: Partial<DepenseDeTest>
 export const reserve = (id: ReserveDeTest['id'], options: DepenseDeTest[], options5e?: DepenseDeTest[]): ReserveDeTest => ({
   id, type: 'characteristics', abr: '', label: id, nature: 'compteur', desc: 'Réserve de fixture.', source: sourceDuCoeur('4e'),
   options, ...(options5e ? { variants: [{ when: { coeur: '5e' }, options: options5e }] } : {}),
+});
+
+/** Le document du dataset `cle` de `bibliotheque`, où chaque entrée de `fixtures` remplace celle de même id. #6166 */
+export const remplacerLesEntrees = (bibliotheque: Readonly<Record<string, unknown>>, cle: CleDeListe, fixtures: readonly { id: string }[]) => ({
+  [fichierDuDataset(cle)]: (bibliotheque[fichierDuDataset(cle)] as readonly { id: string }[]).map((e) => fixtures.find((f) => f.id === e.id) ?? e),
 });

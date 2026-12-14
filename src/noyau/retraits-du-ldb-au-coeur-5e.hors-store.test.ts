@@ -15,8 +15,8 @@ import { offresDeLActif } from './actionRegistry';
 import { raisonRefusDetermination, fenetreDetermination, syncDerivedConditions, derivedStacks } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { depense, reserve, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import { composer, fichierDuDataset, type Catalogue, type CleDeListe } from '../data/schemas/catalogue/catalogue';
+import { depense, remplacerLesEntrees, reserve, sourceDuCoeur } from '../data/catalogueAvec.testkit';
+import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { desDuTest } from '../engine/dice.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { emptyScene } from './monde/scene';
@@ -36,14 +36,9 @@ const RESERVES = [
 /** Les règles de cadre de la fixture, sourcées au LDB : offertes au seul cœur 4e. */
 const CADRE = ['relance', 'sombre-pacte'].map((id) => ({ id, type: 'regles', label: id, desc: 'Règle de fixture.', source: sourceDuCoeur('4e') }));
 
-/** Le document vivant du dataset `cle`, où chaque entrée de `fixtures` remplace celle de même id. */
-const remplacer = (cle: CleDeListe, fixtures: readonly { id: string }[]) => ({
-  [fichierDuDataset(cle)]: (BIBLIOTHEQUE[fichierDuDataset(cle)] as readonly { id: string }[]).map((e) => fixtures.find((f) => f.id === e.id) ?? e),
-});
-
 /** La base vivante sous le cœur `coeur`, ses réserves et ses règles de cadre remplacées par celles de la fixture. */
 const catalogueDesDepenses = (coeur: Coeur, reserves: readonly { id: string }[] = RESERVES): Catalogue => composer(
-  { ...BIBLIOTHEQUE, ...remplacer('characteristics', reserves), ...remplacer('regles', CADRE) },
+  { ...BIBLIOTHEQUE, ...remplacerLesEntrees(BIBLIOTHEQUE, 'characteristics', reserves), ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', CADRE) },
   coeur === '5e' ? JEU_DE_TEST_5E.composition : { regles: {} },
 );
 
