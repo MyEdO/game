@@ -108,9 +108,7 @@
   /* le camp d'un combattant : l'ennemi se passe, le héros ou le PNJ suit son buste (`CAMP`, `gestes.js`) */
   const campDe = (id) => (qui(id).ennemi ? 'ennemi' : undefined);
   const portraitDe = (id, taille = 'grand') => portraitDuBuste(qui(id).buste, { camp: campDe(id), taille });
-  const libelleDuModificateur = (m) => ('facteur' in m ? `${m.nom} ×${m.facteur}` : m.valeur === undefined ? m.nom : `${m.nom} ${Kit.avecSigne(m.valeur)}`);
-  const regle = (libelle, corps, variante) => Kit.ligne({ libelle: echapper(libelle), valeur: corps, variante });
-  const optionsDu = (r) => Kit.options(r.valeurs.map((v, k) => Kit.plaque(echapper(v), '', { taille: 'petite', armee: k === r.tenue })));
+  const libelleDuModificateur = (m) => (m.valeur === undefined ? m.nom : `${m.nom} ${Kit.avecSigne(m.valeur)}`);
 
   /* le camp d'un testeur, à gauche ou en miroir à droite : son poste, son Test et son seuil, ses dés posés ou tombés */
   const testeur = (t, cote = '') => {
@@ -152,7 +150,6 @@
     /* ce que le jet vise, sans dé : sa vie sous son rôle */
     vise: (v, cote = 'droite') => Kit.camp({ cote, classe: 'visee', portrait: portraitDe(v.qui), nom: echapper(qui(v.qui).nom), ligne: echapper(v.comme),
       rangee: `<div class="pv">${Kit.jauge(qui(v.qui).blessures / qui(v.qui).max, { taille: 'forte' })}<b class="rubrique">${qui(v.qui).blessures} / ${qui(v.qui).max}</b></div>` }),
-    rangees: (r) => `<div class="rangees">${Kit.rubrique({ texte: 'Chacun lance son jet, les DR s’additionnent' })}${r.rangees.map((x) => Kit.ligneDeListe({ marque: portraitDuBuste(qui(x.qui).buste, { taille: 'menu' }), nom: Kit.nom({ texte: echapper(qui(x.qui).nom), taille: 'petit' }), cle: `rangée ${echapper(qui(x.qui).nom)}`, precision: `${echapper(x.poste)}${Kit.separateur()}${echapper(x.competence)}`, fin: `<span class="seuil">≤ ${x.seuil}</span>` })).join('')}</div>`,
     interlocuteur: (i, cote = 'droite') => Kit.camp({ cote, classe: 'parle', portrait: portraitDe(i.qui), nom: echapper(qui(i.qui).nom), ligne: echapper(i.comme), rangee: `<p data-texte="réplique">${echapper(i.dit)}</p>` }),
   };
 
@@ -255,12 +252,6 @@
     marchandage: (c, f) => Kit.reglage({
       sous: `${lotMarchande(c.lot)}${Kit.separateur()}estimation ${prix(c.estimation)}`, mot: sorteDe(f),
       cartes: c.enjeux.map((e) => Kit.carte({ nom: echapper(e.issue), sous: e.enPlus ? `${e.pourcent} % de plus` : `${Kit.avecSigne(e.pourcent)} %`, attrs: '', courte: true })),
-    }),
-    /* le Test d'équipage avant le dé (MDG 14 l.13) : ni simple, ni opposé, ni étendu (`../voyage.md`, « À valider ») */
-    equipage: (c) => Kit.reglage({
-      sous: `${echapper(c.fait)}${c.cible ? `${Kit.separateur()}Cible : ${echapper(qui(c.cible).nom)}` : ''}`, mot: 'Test d’équipage',
-      lignes: [regle(c.reglage.libelle, optionsDu(c.reglage), 'empilee')],
-      phrase: c.notes.map((n) => modif(typeof n === 'string' ? echapper(n) : 'dr' in n ? `${echapper(n.nom)} ${Kit.avecSigne(n.dr)} DR` : `${pluriel(n.pieces, 'pièce')} à ${echapper(n.bord)}`)).join(' '),
     }),
     /* le Test simple avant le dé : ce qui le pose et le jour du voyage où il tombe, sa difficulté, les cartes du choix
        qu'il porte, ce qu'il décide */

@@ -94,7 +94,7 @@ export const boutonsDuJet = (gestes: GesteDuJet[], flux: string): Bouton[] =>
 
 /** Un réglage `reglage` d'un jet du flux `flux` (`jetRegler@<flux>#<reglage>`), ses valeurs, chacune l'argument qu'elle
  *  joue, pressée ou non, son détail. */
-export const regler = (flux: string, reglage: string, libelle: string, valeurs: [string, string | boolean | null, { presse?: boolean; detail?: string }?][]): Choix => {
+export const regler = (flux: string, reglage: string, libelle: string, valeurs: [string, string | number | boolean | null, { presse?: boolean; detail?: string }?][]): Choix => {
   const id = `jetRegler@${flux}#${reglage}`;
   return choix(id, libelle, valeurs.map(([nom, v, o = {}]): Bouton => ({
     ...bouton(`${id}/${JSON.stringify(v)}`, nom, { type: 'jetRegler', args: [flux, reglage, v] }, o.presse ?? false), detail: o.detail ?? null,

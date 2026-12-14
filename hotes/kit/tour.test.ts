@@ -8,7 +8,7 @@ import { monterLeGabarit } from './gabarits';
 import { attenteDuTour, barreDuTour } from './tour';
 
 const dessins: DessinsDeLHote = {
-  icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i data-portrait="${id}"></i>`,
+  icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id, taille) => `<i data-portrait="${id}" data-taille="${taille ?? ''}"></i>`,
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
 };
 const jet: Jet = {
@@ -222,6 +222,46 @@ describe('les variantes du jet de combat', () => {
     const enjeu = page.querySelector('[data-place="fenetre/droite"] .enjeu')!;
     expect(enjeu.querySelector('[data-primitive="rubrique"]')?.textContent).toBe('Ce qu’elle ouvre');
     expect([...enjeu.querySelectorAll('tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))).toEqual([['7 DR cumulés', 'NI 0'], ['Critique', 'lançable']]);
+  });
+
+  describe('le Test d’équipage avant le dé', () => {
+    const reserves = (chance: string) => [puce('reserve/fortune', 'Chance', chance)];
+    const rangee = (qui: string, poste: string, seuil: string): Jet => ({ ...avant, id: `rangee/${qui}`, qui, combattant: qui, poste: { nom: poste }, libelle: 'Voile', cible: seuil, reserves: reserves('1') });
+    const virage = axe('manoeuvreDuNavire', 'virage', 'Virage', [['Tribord 45°', 1], ['Cap tenu', 0]]);
+    const corps = [
+      ligne('fait', 'la cogue'), ligne('sorte', 'Test d’équipage'), { ...avant, poste: { nom: 'Timonier' }, reserves: reserves('2') },
+      puce('modificateur/man', 'Man de la cogue', '−1 DR'), ligne('rangees', 'Chacun lance son jet'), rangee('greta', 'Capitaine', '≤ 44'), rangee('aldric', 'Navigateur', '≤ 52'),
+    ];
+
+    it('liste à droite les autres rôles sous leur règle, chacun son portrait de liste, son poste et son Test, son seuil', () => {
+      const page = fenetre({ ...zones, 'fenetre.corps': corps, 'fenetre.reglages': [virage] });
+      const liste = page.querySelector('[data-place="fenetre/droite"] .rangees')!;
+      expect(liste.querySelector('[data-primitive="rubrique"]')?.textContent).toBe('Chacun lance son jet');
+      expect([...liste.querySelectorAll('[data-primitive="ligneDeListe"]')].map((l) => [l.querySelector('[data-portrait]')?.getAttribute('data-taille'), l.querySelector('.precision')?.textContent, l.querySelector('.seuil')?.textContent]))
+        .toEqual([['menu', 'Capitaine · Voile', '≤ 44'], ['menu', 'Navigateur · Voile', '≤ 52']]);
+    });
+
+    it('pose au pied les seules réserves du testeur à gauche, chaque autre rôle gardant les siennes pour son tour', () => {
+      const page = fenetre({ ...zones, 'fenetre.corps': corps, 'fenetre.reglages': [virage] });
+      expect([...page.querySelectorAll('[data-place="fenetre/reserve"] .res')].map((j) => j.getAttribute('data-bulle'))).toEqual(['Chance : 2']);
+    });
+
+    it('empile le réglage du bord sous son libellé, chaque valeur jouable, et écrit ses modificateurs en étiquettes', () => {
+      const page = fenetre({ ...zones, 'fenetre.corps': corps, 'fenetre.reglages': [virage] });
+      const ligne1 = page.querySelector('[data-place="fenetre/reglage-pleine-1"] [data-primitive="ligne"]')!;
+      expect(ligne1.classList.contains('empilee')).toBe(true);
+      expect([...ligne1.querySelectorAll('.plaque')].map(jeuDuClic)).toEqual(virage.valeurs.map((b) => b.jeu));
+      expect(page.querySelector('[data-place="fenetre/reglage-phrase"] [data-primitive="etiquette"]')?.textContent).toBe('Man de la cogue −1 DR');
+    });
+
+    it('pose un choix en cartes, son détail au survol, la retenue armée', () => {
+      const chanson = axe('chansonDeMarin', 'chanson', 'Chanson', [['Naviguons', 'naviguons'], ['Jacques Bret', 'jacquesBret']]);
+      chanson.valeurs[0].detail = '+10 aux Tests individuels';
+      const page = fenetre({ ...zones, 'fenetre.corps': [ligne('sujet', 'La Sterne'), ligne('sorte', 'Test simple'), avant], 'fenetre.reglages': [chanson] });
+      const cartes = [1, 2].map((k) => page.querySelector(`[data-place="fenetre/reglage-carte-${k}"] [data-primitive="carte"]`)!);
+      expect(cartes.map((c) => [c.querySelector('.n')?.textContent, c.getAttribute('data-bulle'), c.classList.contains('armee')])).toEqual([['Naviguons', '+10 aux Tests individuels', true], ['Jacques Bret', null, false]]);
+      expect(cartes.map(jeuDuClic)).toEqual(chanson.valeurs.map((b) => b.jeu));
+    });
   });
 
   it('pose à droite ce que le tir vise sans dé, sa vie en jauge sur son maximum', () => {

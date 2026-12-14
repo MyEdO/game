@@ -72,7 +72,7 @@ export interface MerDuCombat {
 }
 
 /** Ce qui s'ajoute au nom d'un testeur : un modificateur et sa valeur, un DR qui compte plusieurs fois. */
-export type Modificateur = { nom: string; valeur?: number } | { nom: string; facteur: number };
+export type Modificateur = { nom: string; valeur?: number };
 
 /** Les deux d10 : la dizaine, l'unité. */
 export type Des = [number, number];
@@ -178,13 +178,6 @@ export interface GroupeDeCartes {
   cartes: Carte[];
 }
 
-/** Un réglage d'un jet avant le dé : son libellé, ses valeurs, celle qui est tenue. */
-export interface Reglage {
-  libelle: string;
-  valeurs: string[];
-  tenue: number;
-}
-
 /** Ce qu'un Test décide : son libellé, une issue et son effet par ligne, celle que le dé désigne. */
 export interface Enjeu {
   libelle: string;
@@ -258,23 +251,11 @@ export type Centre =
   | { role: 'tests'; nom: string; test: string; lignes: LigneDeTest[]; regle?: { texte: string; effet: string }; somme?: true }
   /** Le Marchandage avant le dé : le lot, son estimation, ce que chaque issue du Test opposé fait au prix. */
   | { role: 'marchandage'; lot: LotMarchande; estimation: Sous; enjeux: EnjeuDuMarchandage[] }
-  /** Un Test d'équipage avant le dé : ce que le navire fait, sa cible, le réglage qui vaut pour tout le bord, ce qui le
-   *  modifie. */
-  | { role: 'equipage'; fait: string; cible?: string; reglage: Reglage; notes: NoteDEquipage[] }
   /** Un Test simple avant le dé : ce qui le pose, sa difficulté, les cartes du choix qu'il porte, la phrase de ce qu'il
    *  décide. */
   | { role: 'simple'; sur: string; difficulte?: { nom: string; valeur: number }; cartes?: Carte[]; phrase: string }
   /** Les réponses d'un dialogue, la première en tête. */
   | { role: 'dialogue'; reponses: Reponse[] };
-
-/** Ce qui modifie un Test d'équipage : un DR qui s'ajoute, les pièces d'un bord qui tirent, une règle. */
-export type NoteDEquipage = { nom: string; dr: number } | { pieces: number; bord: string } | string;
-
-/** Les autres rôles d'un Test d'équipage, chacun lancé à son tour : le héros, son poste, sa compétence, son seuil. */
-export interface Rangees {
-  role: 'rangees';
-  rangees: { qui: string; poste: string; competence: string; seuil: number }[];
-}
 
 /** Le lot marchandé : sa denrée, son Encombrement. */
 export interface LotMarchande {
@@ -330,7 +311,7 @@ export interface Reserve {
 export interface Fenetre {
   titre: string;
   heros?: Testeur | HerosSansDe | Expose;
-  autre?: Testeur | Vise | Rangees | Interlocuteur;
+  autre?: Testeur | Vise | Interlocuteur;
   centre: Centre;
   gestes: Geste[];
   reserves: Reserve[];

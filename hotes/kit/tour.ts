@@ -11,7 +11,7 @@ import { d10, rangDePas, reserves, sceau } from './marques';
 import { mesureDesBlessures } from './fiche';
 import { segments } from './saisies';
 import { etiquette, glose, ligne as regle, nom, rubrique, sousTitre, titre as titreDuPanneau } from './textes';
-import { separateur } from './listes';
+import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
 
 export const TOUR = {
@@ -78,16 +78,16 @@ export function barreDuTour(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): strin
 }
 
 /** Un réglage d'un jet du flux `flux`, par l'id de son geste (`jetRegler@<flux>#<réglage>`). */
-const REGLAGE = (flux: 'attaque' | 'defense') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
+const REGLAGE = (flux: 'attaque' | 'defense' | 'manoeuvreDuNavire' | 'tirDeBatterie' | 'chansonDeMarin') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
 const REGLAGE_D_ATTAQUE = REGLAGE('attaque');
 const REGLAGE_DE_DEFENSE = REGLAGE('defense');
 
 /** La fenêtre qui interrompt le tour, et les offres du tour pendant la décision ; puis la fenêtre place par place
- *  (`PLACES`, `fenetre/<place>`) : à gauche le héros ou son jet, à droite l'autre camp ou le jet qui lui répond, puis
- *  ce que le Test décide (`enjeu`), au centre la consigne ou le Critique, au large la table qu'un jet impose ; le
+ *  (`PLACES`, `fenetre/<place>`) : à gauche le héros ou son jet, à droite (`A_DROITE`) l'autre camp ou le jet qui lui
+ *  répond, les autres rôles d'un Test d'équipage, ce que le Test décide, au centre la consigne ou le Critique, au large la table qu'un jet impose ; le
  *  réglage d'un jet au centre (`reglage`) : son étape et ce qu'il porte (`sous`), la sorte de son Test, la silhouette
- *  de sa localisation (`figure`), ses réactions en cartes, ses lignes (`LIGNES_DU_REGLAGE`), le cumul d'un Test étendu
- *  et sa phrase ; chacun par son id. */
+ *  de sa localisation (`figure`), ses cartes, ses lignes (`LIGNES_DU_REGLAGE`), le cumul d'un Test étendu et sa phrase,
+ *  ses modificateurs compris ; chacun par son id. */
 export const FENETRE_DE_COMBAT = {
   titre: { zone: 'fenetre.titre', icone: '' },
   cadres: [
@@ -100,16 +100,19 @@ export const FENETRE_DE_COMBAT = {
         centre: { zone: 'fenetre.corps', ids: ['consigne', 'critique'] },
         large: { zone: 'fenetre.corps', ids: ['table'] },
         etape: { zone: 'fenetre.etape', ids: ['etape'] },
-        sous: { zone: 'fenetre.corps', ids: ['arme', 'cible', 'ni'] },
+        sous: { zone: 'fenetre.corps', ids: ['fait', 'sujet', 'arme', 'cible', 'ni'] },
         sorte: { zone: 'fenetre.corps', ids: ['sorte'] },
         figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
         cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction')] },
+        cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('chansonDeMarin')('chanson')] },
+        equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('manoeuvreDuNavire')('virage'), REGLAGE('tirDeBatterie')('munition')] },
         reglages: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('arme'), REGLAGE_D_ATTAQUE('atoutOptionnel')] },
         parade: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('armeDeParade')] },
         reponse: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('porteBouclier'), REGLAGE_DE_DEFENSE('riposte')] },
         sociale: { zone: 'fenetre.corps', ids: ['sociale'] },
         cumul: { zone: 'fenetre.corps', ids: ['cumul'] },
-        phrase: { zone: 'fenetre.corps', ids: ['phrase'] },
+        phrase: { zone: 'fenetre.corps', ids: ['phrase', 'modificateur/'] },
+        rangees: { zone: 'fenetre.corps', ids: ['rangees', 'rangee/'] },
         enjeu: { zone: 'fenetre.corps', ids: ['enjeu'] },
         notes: { zone: 'fenetre.corps', ids: ['note', 'degats', 'sansEquipe', 'tirDansLeTas', 'tirImmobile', 'bloque', 'drNet', 'issue', 'attente'] },
         localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
@@ -121,7 +124,9 @@ export const FENETRE_DE_COMBAT = {
 } as const satisfies Gabarit;
 
 /** Les places de chaque ligne du réglage d'un jet au centre (`reglage`), dans leur ordre. */
-const LIGNES_DU_REGLAGE = [['reglages', 'notes'], ['localisation', 'parade'], ['bascules', 'reponse', 'sociale']] as const;
+const LIGNES_DU_REGLAGE = [['reglages', 'equipage', 'notes'], ['localisation', 'parade'], ['bascules', 'reponse', 'sociale']] as const;
+/** Les places à droite de la fenêtre, dans leur ordre. */
+const A_DROITE = ['droite', 'rangees', 'enjeu'] as const;
 
 /** L'issue d'une rangée, ligne à ligne : en rouge celle qui alerte. */
 const issueDeLaRangee = (els: readonly Element[]): string =>
@@ -228,9 +233,9 @@ function ligneDeLocalisation(c: Choix, d: DessinsDeLHote): string {
   return regle({ libelle: esc(c.libelle), valeur: `${partie}${hasard}` });
 }
 
-/** Un choix court en options côte à côte sous son libellé, la valeur pressée armée. */
-const optionsDuChoix = (c: Choix): string => regle({
-  libelle: esc(c.libelle),
+/** Un choix court en options côte à côte sous son libellé (empilées : en dessous), la valeur pressée armée. */
+const optionsDuChoix = (variante?: 'empilee') => (c: Choix): string => regle({
+  libelle: esc(c.libelle), variante,
   valeur: options(c.valeurs.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { taille: 'petite', armee: b.presse, fermee: b.refus !== null }))),
 });
 
@@ -245,6 +250,20 @@ function basculeDuChoix(c: Choix): string {
 /** Une réaction en carte courte : son nom, ce qu'elle décide (`detail`), armée quand elle est retenue. */
 const carteDeReaction = (b: Bouton): string =>
   carte({ nom: esc(b.libelle), sous: esc(b.detail ?? ''), attrs: gesteDuBouton(b), courte: true, armee: b.presse, fermee: b.refus !== null });
+
+/** Une carte d'un choix au centre, son détail au survol, armée quand elle est retenue. */
+const carteAuSurvol = (b: Bouton): string =>
+  carte({ nom: esc(b.libelle), sous: '', titre: esc(b.detail ?? ''), attrs: gesteDuBouton(b), courte: true, armee: b.presse, fermee: b.refus !== null });
+
+/** Les autres rôles d'un Test d'équipage, chacun lancé à son tour : la règle qui les additionne en rubrique, puis
+ *  chaque jet en ligne de liste, son portrait, son nom, son poste et son Test, son seuil. */
+const rangees = (els: readonly Element[], d: DessinsDeLHote): string => `<div class="rangees">${els.map((e) => (
+  e.type === 'ligne' ? rubrique({ texte: esc(e.texte) })
+    : e.type === 'jet' ? ligneDeListe({
+      marque: e.combattant ? d.portrait(e.combattant, 'menu') : '', nom: nom({ texte: esc(e.qui ?? ''), taille: 'petit' }),
+      precision: [e.poste?.nom, e.libelle].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()), fin: `<span class="seuil">${esc(e.cible ?? '')}</span>`,
+    })
+      : dessinerLesElements([e], d))).join('')}</div>`;
 
 /** Le cumul d'un Test étendu : ses DR en pas sur ce qu'il vise, son texte. */
 const cumul = (j: Jauge): string =>
@@ -270,9 +289,11 @@ const textes = (entre: string) => (els: readonly Element[]): string[] => {
 
 /** Les pièces de chaque place de la fenêtre, selon la forme de ses éléments : à gauche le testeur d'un jet à seuil ou le
  *  héros, à droite l'autre camp ou le testeur en miroir, au centre une ligne en consigne ou le Critique, au large la
- *  table ; au réglage d'un jet, son étape et ce qu'il porte, sa sorte, sa silhouette, ses réactions en cartes, ses
- *  réglages en options, ses notes, sa localisation, ses bascules, ce qui permet une réaction sociale, son cumul et sa
- *  phrase ; à droite après l'autre camp, ce que le Test décide ; un autre élément comme ailleurs (`dessinerLesElements`). */
+ *  table ; au réglage d'un jet, son étape et ce qu'il porte, sa sorte, sa silhouette, ses réactions en cartes et ses
+ *  choix en cartes au survol, ses réglages en options (empilées pour un Test d'équipage), ses notes, sa localisation,
+ *  ses bascules, ce qui permet une réaction sociale, son cumul, sa phrase et ses modificateurs en étiquettes ; à droite
+ *  après l'autre camp, les autres rôles d'un Test d'équipage et ce que le Test décide ; un autre élément comme ailleurs
+ *  (`dessinerLesElements`). */
 const PIECES_DE_LA_FENETRE: Record<keyof typeof FENETRE_DE_COMBAT.cadres[2]['places'], (els: readonly Element[], d: DessinsDeLHote) => string[]> = {
   gauche: (els, d) => els.map((e) => (e.type === 'jet' && e.cible !== null ? testeur(e, d) : e.type === 'entite' ? heros(e, d) : dessinerLesElements([e], d))),
   droite: (els, d) => els.map((e) => (e.type === 'jet' ? testeur(e, d, 'droite') : e.type === 'entite' ? autre(e, d) : dessinerLesElements([e], d))),
@@ -283,15 +304,21 @@ const PIECES_DE_LA_FENETRE: Record<keyof typeof FENETRE_DE_COMBAT.cadres[2]['pla
   sorte: textes(''),
   figure: parChoix(figure),
   cartes: (els, d) => els.flatMap((e) => (e.type === 'choix' ? e.valeurs.map(carteDeReaction) : [dessinerLesElements([e], d)])),
-  reglages: parChoix(optionsDuChoix),
-  parade: parChoix(optionsDuChoix),
-  reponse: parChoix(optionsDuChoix),
+  cartesAuSurvol: (els, d) => els.flatMap((e) => (e.type === 'choix' ? e.valeurs.map(carteAuSurvol) : [dessinerLesElements([e], d)])),
+  equipage: parChoix(optionsDuChoix('empilee')),
+  reglages: parChoix(optionsDuChoix()),
+  parade: parChoix(optionsDuChoix()),
+  reponse: parChoix(optionsDuChoix()),
   sociale: (els, d) => els.map((e) => (e.type === 'puce' ? regle({ libelle: esc(e.libelle), valeur: etiquette({ texte: esc(e.valeur ?? '') }) }) : dessinerLesElements([e], d))),
   notes: (els, d) => els.map((e) => note(e, d)),
   localisation: parChoix(ligneDeLocalisation),
   bascules: (els, d) => (els.length ? [`<div class="bascules">${parChoix(basculeDuChoix)(els, d).join('')}</div>`] : []),
   cumul: (els, d) => els.map((e) => (e.type === 'jauge' ? cumul(e) : dessinerLesElements([e], d))),
-  phrase: textes(' '),
+  phrase: (els, d) => {
+    const dits = els.map((e) => (e.type === 'ligne' ? esc(e.texte) : e.type === 'puce' ? etiquette({ texte: esc([e.libelle, e.valeur].filter(Boolean).join(' ')) }) : dessinerLesElements([e], d)));
+    return dits.length ? [dits.join(' ')] : [];
+  },
+  rangees: (els, d) => (els.length ? [rangees(els, d)] : []),
   enjeu: (els, d) => els.map((e) => (e.type === 'entite' ? enjeu(e) : dessinerLesElements([e], d))),
 };
 
@@ -353,16 +380,17 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
     const html = (p: typeof placees[number][0]) => pieces[p].join('');
     const sous = [html('etape'), html('sous')].filter(Boolean).join(separateur());
     const places = {
-      gauche: html('gauche'), droite: html('droite') + html('enjeu'), large: html('large'),
+      gauche: html('gauche'), droite: A_DROITE.map(html).join(''), large: html('large'),
       ...(sous || html('figure')
         ? reglage({
-          sous, mot: html('sorte'), figure: html('figure'), cartes: pieces.cartes, lignes: LIGNES_DU_REGLAGE.map((l) => l.map(html).join('')),
+          sous, mot: html('sorte'), figure: html('figure'), cartes: [...pieces.cartes, ...pieces.cartesAuSurvol], lignes: LIGNES_DU_REGLAGE.map((l) => l.map(html).join('')),
           cumul: html('cumul'), phrase: html('phrase'),
         })
         : { centre: html('centre') }),
     };
     const plaques = (z[gestes] ?? []).map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
-    const jetons = contenu.flatMap((e) => (e.type === 'jet' ? e.reserves ?? [] : []));
+    // Les réserves du seul testeur placé à gauche : chaque autre jet d'une bande porte les siennes, dépensées à son tour.
+    const jetons = placees.find(([p]) => p === 'gauche')?.[1].flatMap((e) => (e.type === 'jet' ? e.reserves ?? [] : [])) ?? [];
     const reserve = jetons.length ? reserves(jetons.map((p) => ({ valeur: Number(p.valeur), icone: p.icone ? picto(d.icone(p.icone), 20, '', 1.8) : '', nom: esc(p.libelle) }))) : '';
     return `<div class="barre-du-tour fenetre-du-tour">${infos}${fenetreDuBas(titre, places, plaques, { reserve })}${zone(offres, finDuTour(fin, d))}</div>`;
   }
