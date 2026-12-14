@@ -123,8 +123,6 @@ export function redigerSansRattache(e: EntreeDuJournal): string | null {
 function texteDeLEtenduEchoue(e: Extract<EntreeDuJournal, { sorte: 'etenduEchoue' }>): string {
   switch (e.etendu) {
     case 'degagement': return t('sv.disentangleFailed', { label: e.objet });
-    case 'ouvrage': return t('if.craftFailed', { name: e.porteur, label: e.objet });
-    case 'rituel': return t('if.ritualFailed', { name: e.porteur, label: e.objet });
   }
 }
 
@@ -133,7 +131,7 @@ function texteDeLEtenduEchoue(e: Extract<EntreeDuJournal, { sorte: 'etenduEchoue
 function texteDeLEtendu(e: Extract<EntreeDuJournal, { sorte: 'etendu' }>): string {
   const params = { porteur: 'porteur' in e ? e.porteur : '', objet: e.objet, deObjet: deElide(e.objet), cumul: e.cumul, cible: e.cible };
   if (e.echoue) return t(`etendu.${e.test}.echoue`, params);
-  if (e.cumul < e.cible || e.test === ('peur' satisfies EtenduAcheveParUnFait)) return t(`etendu.${e.test}.avance`, params);
+  if (e.cumul < e.cible || e.test === ('peur' satisfies EtenduAcheveParUnFait) || e.test === ('ouvrage' satisfies EtenduAcheveParUnFait)) return t(`etendu.${e.test}.avance`, params);
   return t(`etendu.${e.test}.atteint`, params);
 }
 

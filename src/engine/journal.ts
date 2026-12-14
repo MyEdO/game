@@ -217,14 +217,16 @@ export type FaitDuGrappin =
   | { genre: 'reunies'; coque: PlayerText }
   | { genre: 'echappee' };
 
-/** Un Test étendu mené par un porteur nommé. LDB 62 l.335 ; CRB 086 l.296 ; LDB 21 l.25 ; LDB 10 l.184 ; LDB 46 l.128-132 */
-type EtenduMene = 'recharge' | 'rechargeEnActions' | 'peur' | 'chirurgie' | 'reeducation' | 'focalisation';
-/** Un Test étendu tenté par une équipe, un équipage ou le groupe. LDB 46 l.160 */
-type EtenduCollectif = 'dissipation';
-/** Les Tests étendus dont le cumul se rompt : ceux que le cœur 5e mène. CRB 076 l.113 ; CRB 038 l.88, l.142 ; CRB 086 l.296 */
-type EtenduRompu = 'peur' | 'reeducation' | 'dissipation';
-/** Les Tests étendus dont l'achèvement se dit par le fait de sa conséquence, jamais par l'entrée. LDB 21 l.25 */
-export type EtenduAcheveParUnFait = 'peur';
+/** Un Test étendu mené par un porteur nommé. LDB 62 l.335 ; CRB 086 l.296 ; LDB 21 l.25 ; LDB 10 l.184 ; LDB 46 l.128-132 ;
+ *  LDB 23 l.78, l.102 ; VDM 02 l.777 */
+type EtenduMene = 'recharge' | 'rechargeEnActions' | 'peur' | 'chirurgie' | 'reeducation' | 'focalisation' | 'ouvrage' | 'rituel';
+/** Un Test étendu tenté par une équipe, un équipage ou le groupe. LDB 46 l.160 ; LDB 12 l.174 */
+type EtenduCollectif = 'dissipation' | 'scene';
+/** Les Tests étendus dont le cumul se rompt : ceux que le cœur 5e mène, et le Test de scène à ses tentatives épuisées.
+ *  CRB 076 l.113 ; CRB 038 l.88, l.142 ; CRB 086 l.296 ; CRB 048 l.98-127 ; MDG 15 l.274-286 */
+type EtenduRompu = 'peur' | 'reeducation' | 'dissipation' | 'ouvrage' | 'rituel' | 'scene';
+/** Les Tests étendus dont l'achèvement se dit par le fait de sa conséquence, jamais par l'entrée. LDB 21 l.25 ; LDB 23 l.102 */
+export type EtenduAcheveParUnFait = 'peur' | 'ouvrage';
 
 type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
 
@@ -243,8 +245,8 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  LDB 12 l.174 ; CRB 076 l.111-113 ; `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
  *  le groupe le connaît. LDB 59 l.43 ; `qualiteJugee` : la qualité qu'un évaluateur
  *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 ;
- *  `etenduEchoue` : le Test étendu dont l'échec ramène le cumul à zéro, `objet` ce qu'il vise et `porteur` qui le mène, tels
- *  que le groupe les connaît. CRB 076 l.113 ; `sansObjet` : une op, un Effet, un événement ou une étape resté sans objet sur son sujet `nom`, et sa `raison`.
+ *  `etenduEchoue` : le Test étendu dont l'échec ramène le cumul à zéro, `objet` ce qu'il vise, tel que le groupe le connaît.
+ *  CRB 076 l.113 ; `sansObjet` : une op, un Effet, un événement ou une étape resté sans objet sur son sujet `nom`, et sa `raison`.
  *  `refus` : un geste, un Test ou une étape de flux qui n'a pas lieu, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
  *  (`absent`), n'est pas en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
@@ -287,7 +289,6 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'chirurgie'; phase: 'operation'; soignant: PlayerText; patient: PlayerText; reussie: boolean }
   | { sorte: 'chirurgie'; phase: 'interruption'; soignant: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'degagement'; objet: PlayerText }
-  | { sorte: 'etenduEchoue'; etendu: 'ouvrage' | 'rituel'; porteur: PlayerText; objet: PlayerText }
   | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
   | { sorte: 'refus'; raison: RaisonDuRefus }
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
