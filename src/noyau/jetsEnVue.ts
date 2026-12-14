@@ -447,6 +447,15 @@ export interface DetailDeChargement {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `amelioration`. MDG 12 l.197
+ */
+export interface DetailDAmelioration {
+  /** L'Amélioration installée : son id (`navalTraits`) et son libellé à la naissance du fait. */
+  amelioration: Designe;
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `equipage`. MDG 12 l.85 ; MDG 14 l.293-302
  */
 export interface DetailDEquipage {
@@ -522,7 +531,9 @@ export type DetailDeConsequence =
   /** Genre `equipage`. */
   | DetailDEquipage
   /** Genre `chargement`. */
-  | DetailDeChargement;
+  | DetailDeChargement
+  /** Genre `amelioration`. */
+  | DetailDAmelioration;
 
 /**
  * @contrat Vue
