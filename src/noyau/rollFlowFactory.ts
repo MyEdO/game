@@ -144,6 +144,8 @@ export interface RollInfluenceView {
   avantageAchete?: boolean;
   /** Test OPPOSÉ : cette rangée PERD l'opposition, jet propre réussi compris. LDB 17 l.68 ; LDB 12 l.13 */
   lost?: boolean;
+  /** Résultat choisi par une réussite forcée (`PendingBase.forcee`) : aucun dé à relancer. CRB 025 l.32 ; CRB 076 l.97 */
+  forcee?: boolean;
 }
 
 /** La Compétence (id) d'un Test, ou `undefined`. */
@@ -186,6 +188,7 @@ export function fermetureDeLaRelance(a: RollActorView, v: RollInfluenceView): Fe
   if (a.freeReroll && v.failed) return null;
   if (!a.relancer) return a.freeReroll ? 'jetReussi' : 'nonOffert';
   if (a.relancer.surEchecSeulement && !v.failed) return 'jetReussi';
+  if (v.forcee) return 'jetImpose';
   if (a.chanceInterdite) return 'chanceInterdite';
   return a.fortune > 0 ? null : 'sansChance';
 }
@@ -584,7 +587,7 @@ export function opReroll<P extends PendingBase>(
   reresolve: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>, teste?: CeQueTeste,
 ): void {
   const { catalogue: cat } = get();
-  if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, teste, cat), { rolled, failed, rerolled: slot.rerolled })) return;
+  if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, teste, cat), { rolled, failed, rerolled: slot.rerolled, forcee: slot.forcee })) return;
   const free = failed && freeRerollAvailable(actor, teste);
   const patch = reresolve();
   if (!patch) return;
@@ -917,7 +920,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       if (!slot) return fenetre ? { ...partout('sansJet'), annuler: fermetureDeLAnnulation(s, p), valider } : partout('sansJet');
       const actor = spec.actor(s, slot, p);
       const rolled = spec.rolled(slot, s);
-      const faits: RollInfluenceView = { rolled, failed: isFailed(slot, s), rerolled: slot.rerolled };
+      const faits: RollInfluenceView = { rolled, failed: isFailed(slot, s), rerolled: slot.rerolled, forcee: slot.forcee };
       const vue = actorInfluenceView(actor, undefined, jetDuDe(s, slot, actor, p)?.teste, cat);
       const impose = !!spec.jetImpose?.(slot);
       const temoin = passive(slot, s, get, p);

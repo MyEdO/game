@@ -790,7 +790,8 @@ import {
   type CastableSpell,
   type AiCandTrace,
 } from './monde/ai';
-import { HORIZON_DE_BENEFICE, cloneSousLesOps, spellActionValue, spellIsOffensive } from './monde/aiSpellValue';
+import { HORIZON_DE_BENEFICE, cloneSousLesOps, spellActionValue } from './monde/aiSpellValue';
+import { spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
 import type { DiceSpec, RNG } from '../engine/dice';
 import { bus, EVT } from './bus';
@@ -877,6 +878,9 @@ import {
 // Sauvegardes post-touche en registre `HitModifier` ordonné (noyau/combat/hitModifiers, module FEUILLE) : SITE UNIQUE
 // des sauvegardes de touche (applyAttackResult, applyCast), et leur prévision (`faitsAuJet`).
 import {
+  destinAvantLesDegats,
+  issueNiee,
+  ouvrirLaFenetreDuDestin,
   runHitModifiers,
   toucheAuJet,
   toucheSauvee,
@@ -898,6 +902,7 @@ import {
   rollManeuverAttacker,
   maneuverAttackerDifficulty,
   resolveManeuver,
+  appliquerLaManoeuvreSurCible,
   avantageDebite,
   availableAttacks,
   attaqueImmediate,
@@ -945,6 +950,7 @@ import type {
   RebondDeChaine,
   SeuilDeSauvegarde,
   SauvegardeSuite,
+  SortSurLaCible,
   SuiteDeCoup,
   ToucheDeProjectile,
   PendingCasseDArme,
@@ -2650,13 +2656,6 @@ export function finalizeHeroDeath(get: Get, set: SetFn, hero: Combatant, avantLe
   }
 }
 
-/** Ouvre la fenêtre de Destin `p` : elle prend le slot `pendingFateSave` s'il est libre, sinon son rang dans la file
- *  (`fateSaveQueue`) ; une fenêtre en vol n'est jamais écrasée. LDB 17 l.29 ; CRB 025 l.25 */
-function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu['pendingFateSave']>): void {
-  if (get().pendingFateSave) set({ fateSaveQueue: [...get().fateSaveQueue, p] });
-  else set({ pendingFateSave: p });
-}
-
 /** La tête de la file du Destin tranchée : la fenêtre suivante prend le slot, seule couture où la file avance. */
 export function avancerLaFileDuDestin(get: Get, set: SetFn): void {
   const [suivante, ...reste] = get().fateSaveQueue;
@@ -3510,6 +3509,12 @@ function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDeSauvega
  *  `critiques: DecisionDeCritique[]` de la ré-entrée) : elle survit ainsi à la fenêtre SUIVANTE (Déviation Critique), qui
  *  repasse par le registre sans rejouer de dé ni de choix. */
 export function reprendreApresSauvegarde(get: Get, set: SetFn, suite: SauvegardeSuite, decision: Pick<AttackResult, 'sauvegarde' | 'destin'>): EntreeDuJournal[] {
+  if (suite.mode === 'sort') {
+    const [caster, cible] = [actorIn(get(), suite.sort.casterId), actorIn(get(), suite.sort.targetId)];
+    if (!caster || !cible) return [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: suite.sort.spell.id } }, 'cible')];
+    return appliquerLeSortSurCible(get, set, caster, cible, { ...suite.sort, ...(decision.destin ? { destin: decision.destin } : {}) });
+  }
+  if (suite.mode === 'manoeuvre') return appliquerLaManoeuvreSurCible(get, set, { ...suite.touche, ...(decision.destin ? { destin: decision.destin } : {}) });
   if (suite.mode === 'projectile') {
     const appliquee = appliquerToucheDeProjectile(get, set, { ...suite.touche, ...decision });
     // La reprise JOUE ce que l'appelant avait DÉCLARÉ : le rebond relit les PB FRAIS de la cible — un
@@ -7561,6 +7566,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   }
   // Interruption de Focalisation : un Projectile magique blesse aussi un focaliseur (LDB 46 l.144).
   checkFocusInterruption(get, set, cible);
+  lignes.push(...riderDuDomaine(get, set, caster, spell, cible));
   return clore(get, ch, avecLaLigne({ ...coup, location: loc, woundsLost: blessures, critiques: infligees }), { ...mres, location: loc, woundsLost: blessures }, infligees);
 }
 
@@ -7582,27 +7588,69 @@ function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant, touche
   const caster = actorIn(get(), touche.casterId);
   if (!caster) return { issue: 'cible-absente', lignes: [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: touche.spell.id } }, 'cible')] };
   const spell = touche.spell;
-  // Immunité de Domaine (`domainesImmunises` : Manifestation de Ghur, #18 ; VDM 13 l.24, l.61 ; ZI 08 l.28) :
-  // ses Dégâts ET ses effets sont sautés sur cette cible.
-  if (immuneToSpellDomain(cible.traits, spell.domainId?.id, get().catalogue)) return clore(get, touche, [entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuDomaine', sort: spell.id })], { ...touche.mres, woundsLost: 0 }, 0);
-  const lignes: EntreeDuJournal[] = [];
-  let mres = touche.mres;
+  const atteinte = atteinteDuSort(get, caster, spell, cible, { mres: touche.mres, zoneTalentMod: touche.zoneTalentMod });
+  if (!atteinte.atteint) return clore(get, touche, atteinte.lignes, { ...touche.mres, woundsLost: 0 }, 0);
   // LDB 18 l.53, l.55.
   const critLocation = localisationRelanceeDuProjectile(touche, cible, get().catalogue);
-  // Résistance à la Magie (LDB 85 l.302 / LDB 10 l.1026) : le DR du Sort est réduit CONTRE cette
-  // cible — les Dégâts en découlent (`evaluateMissile`), le plancher de 1 Blessure reste celui du
-  // RAW (LDB 13 l.155-163). Le jet figé (roll/Surincantation) n'est pas rejoué : seul le DR change.
-  const drMod = spellDRModFor(cible, touche.zoneTalentMod, get().catalogue);
-  if (drMod !== 0) {
-    lignes.push(ligneDeTexte(tr('cf.resistanceALaMagie', { name: nomDe(cible), mr: -drMod })));
-    if (!spellLandsOn(mres, cible, touche.zoneTalentMod, get().catalogue)) {
-      lignes.push(ligneDuSortSousLeNI(cible, spell.label, spellSLFor(mres.sl, cible, touche.zoneTalentMod, get().catalogue), mres.niRequired ?? 0));
-      return clore(get, touche, lignes, { ...mres, woundsLost: 0 }, 0);
-    }
-    mres = evaluateMissile(caster, cible, spell, { ...mres, zoneSpellDRMod: touche.zoneTalentMod }, mres.location, touche.overcastDamageSteps, get().catalogue);
-  }
+  // Les Dégâts suivent le DR réduit par la Résistance à la Magie ; le jet figé n'est pas rejoué. LDB 85 l.302 ; LDB 13 l.155-163
+  const mres = atteinte.drMod !== 0
+    ? evaluateMissile(caster, cible, spell, { ...touche.mres, zoneSpellDRMod: touche.zoneTalentMod }, touche.mres.location, touche.overcastDamageSteps, get().catalogue)
+    : touche.mres;
   const appliquee = appliquerToucheDeProjectile(get, set, { ...touche, mres, critLocation });
-  return { issue: appliquee.issue, lignes: [...lignes, ...appliquee.lignes] };
+  return { issue: appliquee.issue, lignes: [...atteinte.lignes, ...appliquee.lignes] };
+}
+
+/** Ce qui retient le Sort `spell` de `caster` d'atteindre `cible`, FILTRE UNIQUE par cible de tout lancement, Projectile
+ *  ou non : l'opposition remportée (`resiste`), la Prière interdite (LDB 40 l.64), l'immunité de Domaine (VDM 13 l.24,
+ *  l.61 ; ZI 08 l.28), le NI sous la Résistance à la Magie (LDB 85 l.302 ; LDB 10 l.1026 ; LDB 46 l.24). Rend ses lignes
+ *  et le modificateur de DR de la Résistance ; une cible qu'il n'atteint pas n'a ni effet ni fenêtre de Destin. #6166 */
+function atteinteDuSort(
+  get: Get, caster: Combatant, spell: SpellData, cible: Combatant,
+  p: { mres: Pick<CastResult, 'cast' | 'sl' | 'niRequired'>; zoneTalentMod: number; resiste?: boolean },
+): { atteint: boolean; lignes: EntreeDuJournal[]; drMod: number } {
+  const cat = get().catalogue;
+  const sans = (lignes: EntreeDuJournal[]) => ({ atteint: false, lignes, drMod: 0 });
+  if (p.resiste) return sans([ligneDeTexte(tr('cf.sortResiste', { name: nomDe(cible), spell: spell.label }))]);
+  if (prayerBannedOn(cible, caster, spell, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'priereInterdite', sort: spell.id })]);
+  if (immuneToSpellDomain(cible.traits, spell.domainId?.id, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuDomaine', sort: spell.id })]);
+  const drMod = spellDRModFor(cible, p.zoneTalentMod, cat);
+  if (drMod === 0) return { atteint: true, lignes: [], drMod };
+  const lignes = [ligneDeTexte(tr('cf.resistanceALaMagie', { name: nomDe(cible), mr: -drMod }))];
+  if (spellLandsOn(p.mres, cible, p.zoneTalentMod, cat)) return { atteint: true, lignes, drMod };
+  return sans([...lignes, ligneDuSortSousLeNI(cible, spell.label, spellSLFor(p.mres.sl, cible, p.zoneTalentMod, cat), p.mres.niRequired ?? 0)]);
+}
+
+/** Les riders « à la touche » du Domaine du lancement sur `cible` (`domains.json`), un effet du Sort : joués par
+ *  l'application par cible, une fois sa touche non ignorée. LDB 48 ; LRCC 23 l.105 ; LDB 85 l.98 ; CRB 025 l.25 */
+function riderDuDomaine(get: Get, set: SetFn, caster: Combatant, spell: SpellData, cible: Combatant): EntreeDuJournal[] {
+  return applyTriggeredEffects(get, caster, domainOnHitEffects(auDomaineDuLancement(caster, spell, get().catalogue), get().catalogue), 'onHit', { victim: cible, rng: battleRng(), set });
+}
+
+/**
+ * UN SORT NON PROJECTILE APPLIQUÉ À UNE CIBLE qu'il atteint (`atteinteDuSort`), jumeau d'`appliquerToucheDeProjectile` :
+ * RÉ-ENTRANT, la reprise du Destin le rappelle avec la décision (`SortSurLaCible.destin`). Un sort offensif
+ * (`spellIsOffensive`) est une attaque contre la cible : son Destin s'offre avant les effets, et nié le sort n'en a aucun
+ * sur elle. Puis les effets `target`, le Coup Critique d'une Incantation critique et le rider de Domaine.
+ * CRB 025 l.25 ; CRB 071 l.153 ; CRB 067 l.13 ; LDB 46 l.30 ; LDB 18 l.21 ; #6166
+ */
+function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible: Combatant, s: SortSurLaCible): EntreeDuJournal[] {
+  const spell = s.spell;
+  if (spellIsOffensive(spell, get().catalogue)) {
+    const destin = destinAvantLesDegats(cible, s.destin, get().catalogue);
+    if (destin === 'offert') {
+      ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', suite: { mode: 'sort', sort: s }, cause: { genre: 'coup', assaillantId: caster.id } });
+      return [];
+    }
+    if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(caster, cible, { id: spell.id }) }];
+  }
+  const avantLeCoup = s.critWound ? instantaneAvantLeCoup(cible) : null; // LDB 17 l.32
+  const lignes = runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
+    sl: s.sl, ...(s.marge != null ? { marge: s.marge } : {}), duree: s.duree, overcastDurationSteps: s.overcastDurationSteps,
+    chosenTableRolls: s.chosenTableRolls, sourceSpell: s.sourceSpell, conjureForm: s.conjureForm,
+  }));
+  // LDB 46 l.30 ; LDB 18 l.21
+  if (avantLeCoup && cible.wounds.current < avantLeCoup.wounds.current) applyCoupCritiqueSec(get, set, cible, s.roll, 'incantation-critique', { attackerId: caster.id, weapon: spell.label }, lignes, caster, avantLeCoup);
+  return [...lignes, ...riderDuDomaine(get, set, caster, spell, cible)];
 }
 
 /**
@@ -7855,42 +7903,17 @@ export function applyCast(
       if (durationMult > 1 && duree.defaultUntilTime != null) logLines.push(ligneDeTexte(tr('cf.surincantationDureeMin', { mult: durationMult })));
       for (const t of targets) {
         if (t !== ancre) logLines.push(ligneDeTexte(tr('cf.sortProlonge', { spell: spell.label, name: nomDe(t) })));
-        // OPPOSITION (spec.opposed) résolue dans la modale : une cible qui l'a emporté RÉSISTE (aucune
-        // op) ; sinon les ops portent sur la MARGE de DR (l'écart de l'opposition → échelles `perSL`).
+        // L'opposition résolue dans la modale : la cible qui l'a emportée résiste ; sinon les ops portent sur sa marge de DR.
         const opp = extras?.opposedOutcome?.[t.id];
-        if (opp?.resisted) { logLines.push(ligneDeTexte(tr('cf.sortResiste', { name: nomDe(t), spell: spell.label }))); continue; }
-        // LDB 40 l.64
-        if (prayerBannedOn(t, caster, spell, get().catalogue)) { logLines.push(entreeDeSansObjet(nomDe(t), { motif: 'priereInterdite', sort: spell.id })); continue; }
-        // Immunité de Domaine (`domainesImmunises` : Manifestation de Ghur, #18 ; VDM 13 l.24, l.61 ; ZI 08 l.28).
-        if (immuneToSpellDomain(t.traits, spell.domainId?.id, get().catalogue)) { logLines.push(entreeDeSansObjet(nomDe(t), { motif: 'immuniteAuDomaine', sort: spell.id })); continue; }
-        // Résistance à la Magie (LDB 85 l.302 / LDB 10 l.1026) : le DR du Sort est réduit CONTRE cette
-        // cible — magnitude et durée échelonnées sur `ctx.sl` suivent ; sous le NI, le Sort ne l'affecte plus.
-        const drMod = spellDRModFor(t, zoneMod(t), get().catalogue);
-        if (drMod !== 0) {
-          logLines.push(ligneDeTexte(tr('cf.resistanceALaMagie', { name: nomDe(t), mr: -drMod })));
-          if (!spellLandsOn(res, t, zoneMod(t), get().catalogue)) {
-            logLines.push(ligneDuSortSousLeNI(t, spell.label, slFor(t), res.niRequired ?? 0));
-            continue;
-          }
-        }
-        const avantLeCoup = effetCritique === 'critique' ? instantaneAvantLeCoup(t) : null; // LDB 17 l.32
-        logLines.push(
-          // Tout sort passe par le système Flow/EffectOp : `spell.effects` (Flow éditable, feuilles
-          // `on:'target'`) → `runCombatFlow` (exécuteur unique, after-aware) → applyOps. Les feuilles
-          // `on:'caster'` sont appliquées à part.
-          ...runCastFlow(get, set, t, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
-            sl: slFor(t), ...(opp ? { marge: opp.margin } : {}), duree, overcastDurationSteps, chosenTableRolls, sourceSpell, conjureForm: extras?.conjureForm,
-          })),
-        );
-        // LDB 46 l.30 ; LDB 18 l.21
-        if (avantLeCoup && t.wounds.current < avantLeCoup.wounds.current) {
-          const critLog: EntreeDuJournal[] = [];
-          applyCoupCritiqueSec(get, set, t, res.roll, 'incantation-critique', { attackerId: caster.id, weapon: spell.label }, critLog, caster, avantLeCoup);
-          logLines.push(...critLog);
-        }
-        // Métamorphose (Forme bestiale, LDB 48) : op `polymorph` du Flow (on:'target') — appliquée
-        // ci-dessus par runCastFlow → applyOps (expansion charMod différentiel + grantTrait via
-        // engine/polymorph, auto-restitués à l'expiration). Plus de site dédié.
+        const atteinte = atteinteDuSort(get, caster, spell, t, { mres: res, zoneTalentMod: zoneMod(t), resiste: opp?.resisted });
+        logLines.push(...atteinte.lignes);
+        if (!atteinte.atteint) continue;
+        logLines.push(...appliquerLeSortSurCible(get, set, caster, t, {
+          casterId: caster.id, targetId: t.id, spell: structuredClone(spell), roll: res.roll, sl: slFor(t), ...(opp ? { marge: opp.margin } : {}),
+          duree, overcastDurationSteps, ...(chosenTableRolls != null ? { chosenTableRolls } : {}),
+          ...(extras?.conjureForm ? { conjureForm: extras.conjureForm } : {}), ...(sourceSpell ? { sourceSpell } : {}),
+          critWound: effetCritique === 'critique', // LDB 46 l.30
+        }));
       }
       // LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101
       if (spec.breathAttack && ancre) {
@@ -7930,17 +7953,6 @@ export function applyCast(
   // le lance (LRCC 23 l.105).
   if (res.cast) {
     const sortDuDomaine = auDomaineDuLancement(caster, spell, get().catalogue);
-    for (const t of targets) {
-      // Une cible qui a EMPORTÉ l'opposition (spec.opposed) résiste au Sort entier : pas de rider de Domaine.
-      if (extras?.opposedOutcome?.[t.id]?.resisted) continue;
-      // Immunité de Domaine (`domainesImmunises`) : le rider est un effet du Sort. VDM 13 l.24, l.61 ; ZI 08 l.28
-      if (immuneToSpellDomain(t.traits, spell.domainId?.id, get().catalogue)) continue;
-      // Riders « à la touche » du Domaine = DONNÉE (`domains.json`), dispatchés comme les autres onHit ;
-      // le gating « cible adverse / vivante / résiste par Talent » vit dans les Conditions Flow.
-      logLines.push(...applyTriggeredEffects(get, caster, domainOnHitEffects(sortDuDomaine, get().catalogue), 'onHit', { victim: t, rng: battleRng(), set }));
-    }
-    // (L'arc de zone des Cieux/Azyr est un `effects` AUTHORÉ du domaine — ciblage `on:{near:'victime'}` +
-    //  op `wounds bypassArmour:'metal'` — dispatché par le `domainOnHitEffects` ci-dessus, plus de code dédié.)
     // Ops post-incantation au LANCEUR (Bête → Peur 1) — paramètre en données (DomainData.casterOps).
     logLines.push(...domainCasterOps(caster, sortDuDomaine, battleRng(), get().forgerUnId, get().catalogue));
     // Effets sur le LANCEUR (feuilles `on:'caster'` de `spell.effects` — Vol de vie « retirez tout État
