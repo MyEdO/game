@@ -68,11 +68,11 @@ describe('Gratuites de créature et Déviation (LDB 63 l.30, #1858)', () => {
       expect(etapesDeDeviation(), 'une étape de Blessure critique est ouverte').toHaveLength(1);
       expect(reluDans(banc.getState, E).pendingFreeAttacks, 'Piétinement reste en tête de file pendant l’étape').toEqual(['pietinement']);
       expect(reluDans(banc.getState, E).freeAttacksThisTurn?.pietinement ?? 0, 'Piétinement ne part pas par-dessus l’étape').toBe(0);
-      expect(reluDans(banc.getState, H).conditions.some((c) => c.id === 'surpris'), 'la Morsure, première tentative, a ôté Surpris (LDB 16 l.139)').toBe(false);
 
       jouerJusquAuBout(cle);
 
       const b = banc.getState().battle!;
+      expect(b.combatants.find((c) => c.id === H.id)!.conditions.some((c) => c.id === 'surpris'), 'la tentative achevée a ôté Surpris (LDB 16 l.139)').toBe(false);
       expect({ round: b.round, turn: b.turn }, 'toujours le tour de la créature').toEqual(tour);
       const e = b.combatants.find((c) => c.id === E.id)!;
       expect(e.freeAttacksThisTurn?.pietinement, 'Piétinement est parti une fois').toBe(1);

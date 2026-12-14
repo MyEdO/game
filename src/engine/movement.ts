@@ -3,8 +3,8 @@
  */
 import { RNG } from './dice';
 import { effectiveChar } from './characteristics';
-import { loseWounds, addCondition, faitsDesPoses } from './conditions';
-import { type Applique, entreeDeFait } from './faits';
+import { loseWounds, poserLEtat } from './conditions';
+import type { Applique } from './faits';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type JetPose } from './tests';
@@ -151,8 +151,5 @@ export function applyFall(c: Combatant, metres: number, d10Chute: number, a: App
   const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
   const lost = Math.max(0, 3 * m + d10Chute - be);
   loseWounds(c, lost, null, a, { pa: 'ignores', be: 'deduit' }, cat); // LDB 15 l.80
-  if (lost > be) {
-    const poser = () => addCondition(c, 'a-terre', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
-    for (const f of faitsDesPoses(c, ['a-terre'], poser)) a.push(entreeDeFait(c, f));
-  }
+  if (lost > be) a.push(...poserLEtat(c, 'a-terre', 1, cat));
 }

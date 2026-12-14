@@ -628,7 +628,10 @@ function protegerAuCoucher(get: Get, p: PendingRest): void {
     const couchage = p.perHero[h.id]?.lodging;
     if (!couchage || !h.activeEffects?.some(perilDExposition)) continue;
     const nuit = expositionDeLaNuit(get);
-    if (couchage !== 'dehors' || (nuit.tente && !nuit.tests)) mettreALAbri(h, get().catalogue);
+    if (couchage !== 'dehors' || (nuit.tente && !nuit.tests)) {
+      const abri = mettreALAbri(h, get().catalogue);
+      if (abri.length) get().ecrireAuJournal(abri);
+    }
   }
 }
 
@@ -1311,12 +1314,12 @@ export const TABLES = {
       const camperIds = String(step.meta?.campers ?? '').split(',').filter(Boolean);
       const nuit = expositionDeLaNuit(get);
       const tests = exposureTestCount(nuit.severite, sheltered, get().catalogue);
-      if (sheltered && !tests) for (const h of get().party) if (camperIds.includes(h.id)) mettreALAbri(h, get().catalogue);
-      if (get().pendingCascade?.restNights?.auCoucher) return { applique: [] };
+      const abri = sheltered && !tests ? get().party.flatMap((h) => (camperIds.includes(h.id) ? mettreALAbri(h, get().catalogue) : [])) : [];
+      if (get().pendingCascade?.restNights?.auCoucher) return { applique: abri };
       const { bande, applique } = buildExposureBand(get, camperIds, nuit, tests);
       const bandeEnCours = get().pendingCascade?.participants === ctx.steps;
       return {
-        applique,
+        applique: [...abri, ...applique],
         insert: bande.length ? nightBands(bande, bandeEnCours ? get : undefined) : [],
       };
     },
@@ -1419,7 +1422,8 @@ export const TABLES = {
       // (patron `insert`, re-bandée par la fabrique) : AUCUN jet silencieux (#253), et la gueule de bois
       // est due par TOUTE rangée du dessoûlage, pas seulement par les perdantes.
       const { catalogue } = get();
-      const d = soberUpDissipate(hero, row.result!.sl);
+      const retraits: Applique = [];
+      const d = soberUpDissipate(hero, row.result!.sl, retraits);
       const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
       const hangover = monoStep({
         id: `dessoulage-hangover-${hero.id}`, kind: 'dessoulage-gueule-de-bois', actor: hero, icon: 'temps/nuit',
@@ -1428,7 +1432,7 @@ export const TABLES = {
         ligne: { test: alcool },
         ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}),
       }, catalogue);
-      return { applique: d.log.map((x) => ligneDeTexte(x)), insert: hangover ? [hangover] : [] };
+      return { applique: [...d.log.map((x) => ligneDeTexte(x)), ...retraits], insert: hangover ? [hangover] : [] };
     }),
     'dessoulage-gueule-de-bois': bandeDeNuit((get, _set, _band, row, hero) => {
       // LDB 09 l.485

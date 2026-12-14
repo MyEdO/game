@@ -11,7 +11,9 @@ import { avarieDeVoile, reparationDeVoile, rollShipCritical } from '../engine/sh
 import { TIME_COST } from '../engine/timeCost';
 import { customTrapping, encDeLaCapacite } from '../engine/items';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { faitsDe } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, inexplique } from './cascade.testkit';
 import type { CampaignVessel } from './etat';
@@ -288,7 +290,11 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
 
     choisir(get, '1');
     saisir(get, 12);
+    const entrees = capterLesEntrees({ getState: get, setState: set });
     tester(get, 1);
+    const coque = get().travelPlan!.vehicle!;
+    expect(faitsDe(entrees).flatMap((f) => (f.genre === 'etat' ? [f] : [])), 'la Voie d’eau colmatée, dite sur la coque (MDG 15 l.306)')
+      .toEqual([{ genre: 'etat', cible: coque.id, camp: campOf(coque), id: 'voie-d-eau', valeur: -1 }]);
     expect(get().vessel!.criticals).toEqual([ancienneNote]);
     expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual([ancienneNote]);
     expect(stacks(get().travelPlan!.vehicle!, 'voie-d-eau')).toBe(0);

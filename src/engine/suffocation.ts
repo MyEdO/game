@@ -34,8 +34,8 @@
  */
 import type { Combatant } from './types';
 import { hasActiveFlag } from './activeFlags';
-import { faitsDesPoses, loseWounds, poserInconscient } from './conditions';
-import { type Applique, entreeDeFait } from './faits';
+import { loseWounds, poserLEtat } from './conditions';
+import type { Applique } from './faits';
 import { bonus, effectiveChar } from './characteristics';
 import { offTerrainSuffocates } from './ops';
 import { itemCapability } from './capabilities';
@@ -84,7 +84,7 @@ export function prepareBreathHold(c: Combatant, cat: Catalogue = catalogueDuProc
 
 /** L'Inconscient de la suffocation, émis dans `a`, et le décompte de `be` Rounds qu'il ouvre : LDB 18 l.346. */
 function perdreConnaissance(c: Combatant, a: Applique, be: number, cat: Catalogue): number {
-  for (const f of faitsDesPoses(c, ['inconscient'], () => poserInconscient(c, null, undefined, cat))) a.push(entreeDeFait(c, f));
+  a.push(...poserLEtat(c, 'inconscient', 1, cat, { auteur: null }));
   return (c.suffocationCountdown = be);
 }
 

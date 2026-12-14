@@ -16,7 +16,7 @@ import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
 import { empoigner, membreDeLaPrise } from '../engine/grapple';
 import { testScene } from '../scenes/test-fixture';
-import { COND, poserEtatAAuteur } from '../engine/conditions';
+import { COND, hasCondition, poserEtatAAuteur, poserLEtat } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
@@ -34,14 +34,14 @@ const etatDuPorteur = (c: Combatant) => ({
 
 /** En bataille, le héros à 1 Blessure frappé d'un double qui le dépasse : deux Blessures critiques (LDB 18 l.53),
  *  Mâchoire fracturée (Tête 51-55) puis Décapitation (100), la mort suspendue au Destin. */
-function coupADeuxCritiques(poser: (h: Combatant, e: Combatant) => void = () => {}) {
+function coupADeuxCritiques(poser: (h: Combatant, e: Combatant) => void = () => {}, des = [11, 90, 1]) {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   H.wounds.current = 1;
   poser(H, E);
   const avant = { ...etatDuPorteur(H), fate: H.fate ?? 0 };
   expect(avant.fate).toBeGreaterThan(0);
-  frapper(banc, E, H, [11, 90, 1], MELEE);
+  frapper(banc, E, H, des, MELEE);
   // Les deux fenêtres de Blessure critique, chaque sévérité posée, puis « Subir ».
   expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(53), () => 'subir')).toBe('deviation');
   expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir')).toBe('deviation');
@@ -90,6 +90,14 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
     expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree), 'EXACTEMENT le Point de Destin sacrifié, nommé par son option').toEqual([
       { sorte: 'fait', fait: { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 }, nom: nomDe(H), source: { libelle: t('journal.destin.eviter') } },
     ]);
+  });
+
+  it('le héros Surpris perd l’État à la tentative, et le Destin ne le lui rend pas ; le retrait est dit une fois (LDB 16 l.139 ; LDB 17 l.32)', () => {
+    const { banc, H } = coupADeuxCritiques((h) => { poserLEtat(h, COND.surpris, 1, catalogueDuBanc(SANS_DEROUTE)); }, [11, 1]);
+    banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
+    expect(hasCondition(H, COND.surpris)).toBe(false);
+    expect(faitsDuJournal(banc.getState().battle!.log, 'etat').filter(({ fait }) => fait.id === COND.surpris && fait.cible === H.id).map(({ fait }) => fait))
+      .toEqual([{ genre: 'etat', cible: H.id, camp: 'groupe', id: COND.surpris, valeur: -1 }]);
   });
 
   it('« Meurs un autre jour » (l.31 ; arbitrage #5693) : les effets du coup restent sur le porteur hors Hémorragique, 1 Blessure au moins, Destin −1', () => {

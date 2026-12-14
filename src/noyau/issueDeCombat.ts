@@ -18,7 +18,8 @@ import { avecLaPosition } from './compagnies';
 import { lieuDuGroupe, placeById } from './worldMap';
 import { flowFromEffects } from './monde/flow';
 import type { Get, Set } from './flowTypes';
-import { purgerEtats } from '../engine/conditions';
+import { purgerLesEtats } from '../engine/conditions';
+import type { Applique } from '../engine/faits';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -88,14 +89,17 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
      *  `combatLost` alimente le camp allié (Duel l.223 : −20 ; Percée l.175 : Charge), et la bataille CONTINUE. */
     repli: () => {
       get().denouerLeVol('defaite'); // combat perdu = le convoi est pillé (vol-terrestre-defaite-pct, #327)
+      const cat = get().catalogue;
+      const retraits: Applique = [];
       const heal = (c: import('../engine/types').Combatant): import('../engine/types').Combatant => {
         const soigne = {
           ...c, wounds: { ...c.wounds, current: c.wounds.max }, criticalWounds: 0, dead: false, deces: undefined, outOfRencontre: false,
         };
-        purgerEtats(soigne, () => true, []);
+        retraits.push(...purgerLesEtats(soigne, () => true, cat));
         return soigne;
       };
       set({ party: get().party.map(heal), battle: null, mode: 'exploration' });
+      if (retraits.length) get().ecrireAuJournal(retraits);
       massBattleFlow.massBattleResumeCombat(get, set, 0, 'defaite');
       resumeSuspendedCascade(get, set); // teardown de combat (couture universelle), comme la victoire
     },

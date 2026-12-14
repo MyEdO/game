@@ -307,7 +307,7 @@ describe('le journal rédige un coup (#4574)', () => {
     expect(avec([{ id: 'tirDevieDansLaMelee' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);
     expect(avec([{ id: 'riposte' }])).toBe(`${tete} Brawn contre-attaque en défendant.`);
     expect(avec([{ id: 'reactionDeBouclier' }])).toBe(`${tete} Brawn riposte du bouclier comme si c’était son Action.`);
-    expect(avec([{ id: 'reveil' }, { id: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant — le sommeil se rompt. Brawn contre-attaque en défendant.`);
+    expect(avec([{ id: 'reveil' }, { id: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant. Brawn contre-attaque en défendant.`);
     expect(avec([{ id: 'martyr', pretre: fixtureText('Prêtre') }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin (BE doublé).');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps }, incidents: [{ id: 'riposte' }] })).toBe('Brawn manque Gobelin. Brawn contre-attaque en défendant.');
   });

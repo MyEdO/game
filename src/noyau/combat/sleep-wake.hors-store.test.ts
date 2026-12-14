@@ -5,6 +5,7 @@ import { hitModifiers } from './hitModifiers';
 import { isMagicallyAsleep, wakeSleeper } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
+import { faitsDe, type Applique } from '../../engine/faits';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 /**
@@ -21,14 +22,14 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 }) as unknown as Combatant);
 
 const wakeMod = () => hitModifiers().find((m) => m.id === 'wake-sleeper')!;
-const run = (attacker: Combatant, target: Combatant, autoKill = true): AttackResult => {
+const ecrit = (attacker: Combatant, target: Combatant, autoKill = true): { res: AttackResult; applique: Applique } => {
   const issue = wakeMod().toucher({
     attacker, target, weapon: { type: 'melee', name: 'Épée' } as never, attaque: 'melee', differe: false,
     res: { hit: true, autoKill } as unknown as AttackResult, etat: { battle: { combatants: [] } } as never,
   });
-  issue.ecrire?.();
-  return issue.res;
+  return { res: issue.res, applique: issue.ecrire?.() ?? [] };
 };
+const run = (attacker: Combatant, target: Combatant, autoKill = true): AttackResult => ecrit(attacker, target, autoKill).res;
 
 beforeEach(() => { ouvrirLeBanc(); });
 
@@ -52,6 +53,11 @@ describe('wake-sleeper (modifier de touche)', () => {
     const res = run(foe(), target);
     expect(target.conditions.find((c) => c.id === 'inconscient')).toBeUndefined(); // réveillé
     expect(res.autoKill).toBe(false); // pas achevé — il se relève
+  });
+
+  it('le réveil dit l’Inconscient retiré, puis À Terre et Exténué qu’il cause (LDB 47 l.277 ; LDB 16 l.119)', () => {
+    const { applique } = ecrit(foe(), mk());
+    expect(faitsDe(applique).flatMap((f) => (f.genre === 'etat' ? [[f.id, f.valeur]] : []))).toEqual([['inconscient', -1], ['a-terre', 1], ['extenue', 1]]);
   });
 
   it('une créature à Salive analgésique NE réveille PAS sa proie (morsure indolore → s’accroche et draine)', () => {

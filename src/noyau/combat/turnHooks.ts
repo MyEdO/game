@@ -14,7 +14,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
 import { ev } from '../combatLog';
 import {
-  isOutOfAction, combatTestPenalty, COND, faitsDesPoses, poserInconscientDeSaignement, sourceDeLEtat,
+  isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat,
 } from '../../engine/conditions';
 import { rawCombatTestBase, testValue, type TestDesigne } from '../../engine/skills';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -170,9 +170,7 @@ export function ouvrirLesTestsDuRound(get: Get, set: SetFn, reprise: NonNullable
 /** AA 07 l.5 ; CRB 042 l.53 */
 function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Applique, catalogue: Catalogue): void {
   if (success) return;
-  const suites: Applique = [];
-  for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscientDeSaignement(c, sourceDeLEtat(c, COND.hemorragique), catalogue, suites))) a.push(entreeDeFait(c, f));
-  a.push(...suites);
+  a.push(...poserInconscientDeSaignement(c, sourceDeLEtat(c, COND.hemorragique), catalogue));
 }
 
 // ============================================================================================

@@ -9,7 +9,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { synchroniserArmesDuProfil } from './creatureEquip';
 import { recomputeLoadout } from './items';
-import { isConditionLocked, isOutOfAction, pionsRetirables, purgerEtats, removeActiveEffects, removeCondition, sansReactionAuxEtats } from './conditions';
+import { isConditionLocked, isOutOfAction, pionsRetirables, purgerLesEtats, removeActiveEffects, retirerLEtat, sansReactionAuxEtats } from './conditions';
 import type { Applique } from './faits';
 
 /** Cet État suit-il le porteur hors du combat ? Drapeau DÉCLARÉ sur l'entrée d'`etats.json`
@@ -142,18 +142,18 @@ function purgerEtatsDeRencontre(c: Combatant, a: Applique, cat: Catalogue): void
     if (!x.pionsLies || x.finDeRencontre || tient.has(x) || isPersistentCondition(x.id, cat)) continue;
     const libres = pionsRetirables(c, x.id, false, cat);
     if (libres === x.value - (x.derivedFrom?.stacks ?? 0)) continue;
-    removeCondition(c, x.id, libres, a, cat);
+    a.push(...retirerLEtat(c, x.id, libres, cat));
     tient.add(x);
   }
-  purgerEtats(c, (x) => !!x.finDeRencontre || (!isPersistentCondition(x.id, cat) && !tient.has(x)), a, cat);
+  a.push(...purgerLesEtats(c, (x) => !!x.finDeRencontre || (!isPersistentCondition(x.id, cat) && !tient.has(x)), cat));
 }
 
 /** Couture de RETOUR (fin de combat, `finalizeBattle`) : tout ce qui sort du combattant vers le héros du
- *  groupe, selon `REPORT_DE_COMBATTANT`, lu sur une copie dont les États de rencontre sont purgés (`purgerEtats`),
+ *  groupe, selon `REPORT_DE_COMBATTANT`, lu sur une copie sans élan dont les États de rencontre sont purgés (`purgerLesEtats`),
  *  et les effets bornés à la rencontre (`ActiveEffect.finDeRencontre`, ou comptés en Turns) retirés, leurs sorties
  *  émises dans `a`, sans réaction de combat. Copie défensive. CRB 021 l.63 ; CRB 021 l.199 */
 export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Partial<Combatant> {
-  const copie: Combatant = { ...c, conditions: structuredClone(c.conditions) };
+  const copie: Combatant = { ...c, advantage: ELAN_NUL, conditions: structuredClone(c.conditions) };
   sansReactionAuxEtats(() => purgerEtatsDeRencontre(copie, a, cat));
   removeActiveEffects(copie, (e) => !!e.finDeRencontre || e.duration.scale === 'tours', a, cat);
   return champsQuiSortent(copie);
@@ -193,7 +193,7 @@ export function ficheSousLaGardee(h: Combatant, c: Readonly<Combatant>, cat: Cat
 }
 
 /** Couture d'ENTRÉE (`lancerLeCombat`) : le combattant né du héros du groupe, selon `REPORT_DE_COMBATTANT`, ses États
- *  de rencontre purgés (`purgerEtats`), leurs sorties émises dans `a`, sans réaction de combat, et marqué déjà notifié
+ *  de rencontre purgés (`purgerLesEtats`), leurs sorties émises dans `a`, sans réaction de combat, et marqué déjà notifié
  *  s'il entre hors de combat ou mort (`slainNotified`, `mortNotifiee`). Copie défensive ; la position reste à poser par
  *  l'appelant. */
 export function entreeEnRencontre(h: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Combatant {

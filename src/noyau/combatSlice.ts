@@ -213,7 +213,7 @@ import {
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
 import { ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn } from '../engine/dispel';
-import { type Applique, type FaitApplique, entreeDeFait, faitsDe } from '../engine/faits';
+import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
 import {
@@ -235,7 +235,6 @@ import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
 import {
   isOutOfAction,
-  removeCondition,
   canTakeAction,
   peutEntrerEnFrenesie,
   stacks,
@@ -249,7 +248,6 @@ import {
   soinDeDetermination,
   poseDeterminationCanceller,
   isActionLocked,
-  faitsDesPoses,
   retirerLEtat,
 } from '../engine/conditions';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
@@ -703,23 +701,15 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   if (soigne > 0) applyHealWounds(c, soigne, soin, { wake: false }, cat);
   const src = c.conditions.find((x) => x.id === conditionName)?.derivedFrom?.src;
   const fenetre = src ? fenetreDetermination(c, conditionName, now, battleRng(), cat) : undefined;
-  const suites: Applique = [];
-  const pose = faitsDesPoses(c, [conditionName], () => {
-    if (src && fenetre) {
-      // GRANULAIRE (#1695) : « Retirez un État » (LDB 17 l.61) — une source qui en porte PLUSIEURS
-      // (Transmutation de Chamon : Aveuglé, Assourdi, Sonné) ne perd que celui que la dépense vise.
-      suspendSource(c, src, fenetre, 'Détermination (conscience)', determinationWindowId(conditionName), conditionName);
-      // Le retrait du pion visé est dit par `faitsDesPoses` : la réconciliation n'en verse que les suites.
-      const r = syncDerivedConditions(c, cat);
-      const dit = faitsDe(r).find((f): f is Extract<FaitApplique, { genre: 'etat' }> => f.genre === 'etat' && f.id === conditionName && f.valeur < 0);
-      suites.push(...r.filter((e) => e.sorte !== 'fait' || e.fait !== dit));
-    }
-    // LDB 17 l.61 ; Lustria 86 l.90
-    const pions = (c.activeEffects ?? []).some((e) => e.retraitParDetermination === conditionName) ? stacks(c, conditionName, cat) : 1;
-    if (stacks(c, conditionName, cat) >= avant) removeCondition(c, conditionName, pions, suites, cat);
-  });
-  for (const f of pose) retrait.push(entreeDeFait(c, f));
-  retrait.push(...suites);
+  if (src && fenetre) {
+    // GRANULAIRE (#1695) : « Retirez un État » (LDB 17 l.61) — une source qui en porte PLUSIEURS
+    // (Transmutation de Chamon : Aveuglé, Assourdi, Sonné) ne perd que celui que la dépense vise.
+    suspendSource(c, src, fenetre, 'Détermination (conscience)', determinationWindowId(conditionName), conditionName);
+    retrait.push(...syncDerivedConditions(c, cat));
+  }
+  // LDB 17 l.61 ; Lustria 86 l.90
+  const pions = (c.activeEffects ?? []).some((e) => e.retraitParDetermination === conditionName) ? stacks(c, conditionName, cat) : 1;
+  if (stacks(c, conditionName, cat) >= avant) retrait.push(...retirerLEtat(c, conditionName, pions, cat));
   const retire = stacks(c, conditionName, cat) < avant;
   // ATOMICITÉ : le point n'est pas débité quand rien n'est levé (appelants) — le soin ne doit pas rester
   // non plus. Reste ici le retrait qu'un PLANCHER de pions dérivés refuse (`retireEtat`).

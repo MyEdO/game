@@ -135,7 +135,7 @@ describe('chaque voie de retrait traverse la même sortie', () => {
     const a = vide();
     const sorti = carryOverState(c, a);
     expect(portes(sorti as Combatant)).toEqual({ extenue: 1 });
-    expect(a).toEqual([ligneDePose(c, 'extenue')]);
+    expect(a).toEqual([expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: c.id, camp: 'groupe', id: 'inconscient', valeur: -1, tous: true } }), ligneDePose(c, 'extenue')]);
     expect(portes(c), 'le combattant de la rencontre n’est pas touché').toEqual({ inconscient: 1 });
   });
 

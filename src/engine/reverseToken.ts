@@ -31,6 +31,7 @@ import { isColdBlooded } from './traits/dispatch';
 import { estDistrait } from './effetsActifs';
 import { effectiveSkillCharKey } from './skills';
 import { avantagesPassifs, desavantageDesEtats, isMovementSkill, removeActiveEffects } from './conditions';
+import type { Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
 import { weaponSkillId } from './combat';
@@ -99,11 +100,12 @@ function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue): ActiveE
 }
 
 /** Consomme le jeton d'inversion de `c` couvrant `q` (le plus spécifique), le retire de `c.activeEffects`
- *  sauf s'il est illimité, et renvoie `true` — `false` si aucun jeton ne correspond (rien de consommé). */
-export function consumeReverseToken(c: Combatant, q: ReverseQuery, cat: Catalogue = catalogueDuProcessus()): boolean {
+ *  sauf s'il est illimité (ce que son retrait dit va dans `recueil`), et renvoie `true` — `false` si aucun jeton ne
+ *  correspond (rien de consommé). */
+export function consumeReverseToken(c: Combatant, q: ReverseQuery, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
   const jeton = jetonApplicable(c, q, cat);
   if (!jeton) return false;
-  if (!jeton.reverseToken!.illimite) removeActiveEffects(c, (e) => e === jeton, undefined, cat);
+  if (!jeton.reverseToken!.illimite) removeActiveEffects(c, (e) => e === jeton, recueil, cat);
   return true;
 }
 
@@ -156,11 +158,12 @@ export function reversePreview(c: Combatant, q: ReverseQuery, roll: number, cibl
 
 /** Applique RÉELLEMENT l'inversion (Talent d'abord — gratuit, illimité — puis jeton, consommé) : rend le
  *  Test naturel que la rangée évalue, `null` si aucune voie n'est offerte (0 gaspillage). Le jeton permute
- *  TOUJOURS une fois offert (choix du joueur, #558) : l'issue peut rester ratée ou dégrader un succès. */
-export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee = TEST_NATUREL, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): TestResult | null {
+ *  TOUJOURS une fois offert (choix du joueur, #558) : l'issue peut rester ratée ou dégrader un succès. Ce que le retrait
+ *  du jeton dit va dans `recueil`. */
+export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, recueil: Applique, evaluer: EvaluationDeRangee = TEST_NATUREL, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): TestResult | null {
   const inv = inversion(c, q, roll, cible, evaluer, policy, cat);
   if (!inv) return null;
-  if (!inv.viaTalent) consumeReverseToken(c, q, cat);
+  if (!inv.viaTalent) consumeReverseToken(c, q, recueil, cat);
   return inv.tr;
 }
 

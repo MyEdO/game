@@ -162,7 +162,7 @@ it('retire un ancien Trait sans UID par structure et provenance à l’échéanc
   reposerLesEffetsActifs(porteur, [{ ...effet, duration: { scale: 'clock', until: 5 }, grantedTrait: ancien }], a);
   grantTrait(porteur, autre, undefined, a);
 
-  expect(echoirLesEffets(porteur, echuAHorloge(5), undefined, a).echus.map((e) => e.grantedTrait)).toEqual([ancien]);
+  expect(echoirLesEffets(porteur, echuAHorloge(5), [], a).echus.map((e) => e.grantedTrait)).toEqual([ancien]);
 
   expect(porteur.traits).toEqual([autre]);
   expect(porteur.liveTraits).toEqual([autre]);

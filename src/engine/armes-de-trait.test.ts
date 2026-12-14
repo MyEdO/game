@@ -61,7 +61,7 @@ describe('état des armes de Trait', () => {
     const c = entreeEnRencontre(h, []);
     const armeDeTrait = c.weapons.find((arme) => arme.uid !== epee.uid && estUneVraieArme(arme))!;
     const tenue = c.weapons.find((arme) => arme.uid === epee.uid)!;
-    expect(laisserTomber(c, tenue, idsDeTest)?.uid).toBe(epee.uid);
+    expect(laisserTomber(c, tenue, idsDeTest, [])?.uid).toBe(epee.uid);
     lacherLArme(c, armeDeTrait);
 
     const sorti = sortieDeRencontre(h, c, []);
@@ -103,14 +103,14 @@ describe('état des armes de Trait', () => {
     expect(c.liveTraits?.find((t) => t.uid === seconde.uid)?.etatDArme?.loaded).toBeUndefined();
 
     const retrouve = relire(c);
-    expect(laisserTomber(retrouve, premiere, idsDeTest)?.damageTaken).toBeUndefined();
+    expect(laisserTomber(retrouve, premiere, idsDeTest, [])?.damageTaken).toBeUndefined();
     recomputeLoadout(retrouve);
     const arme = retrouve.weapons.find((w) => w.trappingId === 'arbalete')!;
     expect(arme.uid).toBe(seconde.uid);
     expect(arme.damageTaken).toBe(1);
     expect(weaponLoaded(retrouve, arme)).toBe(true);
 
-    const objet = laisserTomber(retrouve, arme, idsDeTest)!;
+    const objet = laisserTomber(retrouve, arme, idsDeTest, [])!;
     expect(objet.uid).not.toBe(arme.uid);
     expect(objet).toMatchObject({
       trappingId: 'arbalete', loaded: true, reloadProgress: 0,
@@ -118,7 +118,7 @@ describe('état des armes de Trait', () => {
     });
     recomputeLoadout(retrouve);
     expect(retrouve.weapons.some((w) => w.trappingId === 'arbalete')).toBe(false);
-    expect(laisserTomber(retrouve, arme, idsDeTest)).toBeUndefined();
+    expect(laisserTomber(retrouve, arme, idsDeTest, [])).toBeUndefined();
   });
 
   it('deux octrois de même source expirent chacun avec leur instance après relecture', () => {
@@ -130,10 +130,10 @@ describe('état des armes de Trait', () => {
     const [premiere, seconde] = c.weapons.filter((w) => w.trappingId === 'arbalete');
     expect(endommagerLArmeTenue(c, seconde)).toBe('usee');
     const retrouve = relire(c);
-    removeActiveEffects(retrouve, (e) => e.duration.scale === 'rounds' && e.duration.left === 1);
+    removeActiveEffects(retrouve, (e) => e.duration.scale === 'rounds' && e.duration.left === 1, []);
     expect(retrouve.weapons.some((w) => w.uid === premiere.uid)).toBe(false);
     expect(retrouve.weapons.find((w) => w.uid === seconde.uid)?.damageTaken).toBe(1);
-    removeActiveEffects(retrouve, (e) => e.duration.scale === 'rounds' && e.duration.left === 2);
+    removeActiveEffects(retrouve, (e) => e.duration.scale === 'rounds' && e.duration.left === 2, []);
     expect(retrouve.weapons.some((w) => w.trappingId === 'arbalete')).toBe(false);
   });
 
@@ -142,7 +142,7 @@ describe('état des armes de Trait', () => {
     applyOps(c, [{ op: 'grantNaturalWeapon', label: 'Crocs nouveaux', damage: 1 }], contexte());
     const avant = c.weapons.map((arme) => arme.uid);
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'armure', value: 1 }, durationRounds: 1 }], contexte());
-    removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left === 1);
+    removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left === 1, []);
     expect(c.weapons.map((arme) => arme.uid)).toEqual(avant);
   });
 
@@ -181,7 +181,7 @@ describe('état des armes de Trait', () => {
       expect(new Set(uids).size).toBe(2);
       recomputeLoadout(c);
       expect(armes().map((arme) => arme.uid)).toEqual(uids);
-      removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left === 1);
+      removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left === 1, []);
       expect(c.weapons.map((arme) => arme.uid)).toEqual(existantes);
     } finally {
       setDataset('traits', imprimes);
@@ -198,7 +198,7 @@ describe('état des armes de Trait', () => {
     expect(apparencesCandidates(arme())).toEqual(apparence);
     recomputeLoadout(c);
     expect(apparencesCandidates(arme())).toEqual(apparence);
-    const objet = laisserTomber(c, arme(), idsDeTest)!;
+    const objet = laisserTomber(c, arme(), idsDeTest, [])!;
     expect(apparencesCandidates(objet)).toEqual(apparence);
   });
 });
