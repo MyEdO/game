@@ -231,6 +231,25 @@ describe('la fenêtre place par place', () => {
     expect(page.querySelector('[data-place="fenetre/large"] .defile p')?.textContent).toBe('Tirez.');
   });
 
+  it('pose le testeur d’un jet à seuil à gauche, ses dés avant le sceau vide, et la consigne au centre', () => {
+    const page = places([{ ...avant, cible: '≤ 21', resultat: '02' }, ligne('consigne', 'Cliquez un adversaire.')]);
+    const camp = page.querySelector('[data-place="fenetre/gauche"] [data-primitive="camp"]')!;
+    expect(camp.querySelector('[data-portrait="mira"]')).not.toBeNull();
+    expect(camp.querySelector('.seuil')?.textContent).toBe('≤ 21');
+    expect([...camp.querySelectorAll('[data-primitive="d10"]')].map((e) => e.textContent)).toEqual(['0', '2']);
+    expect(camp.querySelector('.sceau.grand.vide')).not.toBeNull();
+    expect(page.querySelector('[data-place="fenetre/centre"] .glose.consigne')?.textContent).toBe('Cliquez un adversaire.');
+  });
+
+  it('dit le héros sans dé, son nom suivi de sa marque et ce qu’il tient dessous', () => {
+    const page = places([mira([puce('pilonnage', 'Pilonnage', null), ligne('arme', 'Mortier')]), ligne('consigne', 'Cliquez la case.')]);
+    const camp = page.querySelector('[data-place="fenetre/gauche"] .camp')!;
+    expect(camp.classList.contains('touche')).toBe(false);
+    expect(camp.querySelector('.nom-propre .etiquette')?.textContent).toBe('Pilonnage');
+    expect(camp.querySelector('.sous-titre')?.textContent).toBe('Mortier');
+    expect(camp.querySelector('.des')).toBeNull();
+  });
+
   it('laisse à la fenêtre du jet ce que sa table ne place pas', () => {
     const page = places([mira([]), ligne('arme', 'Épée')]);
     expect(page.querySelector('[data-place="fenetre/gauche"] .camp')).toBeNull();

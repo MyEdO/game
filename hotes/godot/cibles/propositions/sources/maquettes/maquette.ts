@@ -71,9 +71,8 @@ export interface MerDuCombat {
   batterie: Case[];
 }
 
-/** Ce qui s'ajoute au nom d'un testeur : un modificateur et sa valeur, un jet inversé, un rang parmi plusieurs, un DR
- *  qui compte plusieurs fois. */
-export type Modificateur = { nom: string; valeur?: number } | { nom: string; de: number; vers: number } | { nom: string; rang: number; sur: number } | { nom: string; facteur: number };
+/** Ce qui s'ajoute au nom d'un testeur : un modificateur et sa valeur, un DR qui compte plusieurs fois. */
+export type Modificateur = { nom: string; valeur?: number } | { nom: string; facteur: number };
 
 /** Les deux d10 : la dizaine, l'unité. */
 export type Des = [number, number];
@@ -123,7 +122,6 @@ export interface HerosSansDe {
     | { decidePour: string }
     | { testeur: true };
   cout?: string;
-  marque?: string;
 }
 
 /** Celle qu'une Influence corruptrice expose : la combattante, l'exposition, ses Points de Corruption sur son seuil. */

@@ -108,7 +108,7 @@
   /* le camp d'un combattant : l'ennemi se passe, le héros ou le PNJ suit son buste (`CAMP`, `gestes.js`) */
   const campDe = (id) => (qui(id).ennemi ? 'ennemi' : undefined);
   const portraitDe = (id, taille = 'grand') => portraitDuBuste(qui(id).buste, { camp: campDe(id), taille });
-  const libelleDuModificateur = (m) => ('de' in m ? `${m.nom} : ${m.de} → ${d100(m.vers)}` : 'rang' in m ? `${m.nom} ${m.rang} sur ${m.sur}` : 'facteur' in m ? `${m.nom} ×${m.facteur}` : m.valeur === undefined ? m.nom : `${m.nom} ${Kit.avecSigne(m.valeur)}`);
+  const libelleDuModificateur = (m) => ('facteur' in m ? `${m.nom} ×${m.facteur}` : m.valeur === undefined ? m.nom : `${m.nom} ${Kit.avecSigne(m.valeur)}`);
   const porte = ({ arme, cible }) => `${echapper(arme)}${Kit.separateur()}Cible : ${echapper(qui(cible).nom)}`;
   const regle = (libelle, corps, variante) => Kit.ligne({ libelle: echapper(libelle), valeur: corps, variante });
   const optionsDu = (r) => Kit.options(r.valeurs.map((v, k) => Kit.plaque(echapper(v), '', { taille: 'petite', armee: k === r.tenue })));
@@ -142,7 +142,7 @@
   const MENACES = ['menace', 'corruption'];
   const sansDe = (h) => {
     const mise = Object.keys(MISES).find((k) => k in h.mise);
-    return `<div class="camp${MENACES.includes(mise) ? ' touche lanceur' : ''}">${portraitDe(h.qui)}<div>${Kit.nom({ texte: `${echapper(qui(h.qui).nom)}${h.marque ? ` ${modif(echapper(h.marque))}` : ''}` })}${Kit.sousTitre({ texte: MISES[mise](h.mise) })}${h.cout ? modif(echapper(h.cout)) : ''}</div></div>`;
+    return `<div class="camp${MENACES.includes(mise) ? ' touche lanceur' : ''}">${portraitDe(h.qui)}<div>${Kit.nom({ texte: echapper(qui(h.qui).nom) })}${Kit.sousTitre({ texte: MISES[mise](h.mise) })}${h.cout ? modif(echapper(h.cout)) : ''}</div></div>`;
   };
   /* celle qu'une Influence corruptrice expose : ses Points de Corruption sur son seuil */
   const expose = (e) => `<div class="camp expose">${portraitDe(e.qui)}<div>${Kit.nom({ texte: echapper(qui(e.qui).nom) })}${Kit.sousTitre({ texte: echapper(e.exposition) })}
