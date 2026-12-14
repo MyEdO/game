@@ -153,7 +153,7 @@ describe('la fiche d’un porteur par le pont', () => {
     const rang = s.vue.zones['combat.ordre'].find((r): r is Entite => r.type === 'entite' && r.id.endsWith('/enemy-enc-dome-1'));
     expect([orc.nom, orc.nom.length > 0], 'la fiche nomme son porteur comme son rang dans l’ordre du tour').toEqual([rang?.nom, true]);
     expect(orc.elements.some((e) => e.id === 'bourse'), 'un adversaire n’a pas de bourse').toBe(false);
-    expect(orc.elements.map((e) => e.id).filter((id) => ['espece', 'carriere', 'destin', 'chance', 'resilience', 'determination'].includes(id)), 'ni espèce, ni carrière, ni Points pour une créature').toEqual([]);
+    expect(orc.elements.map((e) => e.id).filter((id) => ['espece', 'carriere'].includes(id) || id.startsWith('reserve/')), 'ni espèce, ni carrière, ni Points pour une créature').toEqual([]);
     expect(HEROS.some((h) => ficheDuHeros(s.vue, h).presse), 'aucun héros pressé').toBe(false);
     expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Armure', 'Traits', 'Talents']);
     expect(puces(s, 'talents').map((p) => p.libelle), 'le Trait Vision nocturne accorde le Talent homonyme (LDB 85 l.429)').toEqual(['Vision nocturne']);

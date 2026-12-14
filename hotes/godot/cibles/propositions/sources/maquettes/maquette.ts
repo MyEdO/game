@@ -155,8 +155,6 @@ export interface Vise {
   comme: string;
 }
 
-export type Zone = 'tete' | 'corps' | 'brasD' | 'brasG' | 'jambeD' | 'jambeG';
-
 /** Une ligne du détail d'une carte : des mots, un Test et son seuil (contre un autre), un Niveau d'incantation, les DR
  *  d'un Test étendu, la distance d'un combattant et la portée, un prix, une mesure sur son maximum. */
 export type LigneDeCarte = string | { test: string; seuil: number; contre?: number } | { ni: number } | { aCumuler: number } | { qui: string; distance: number; portee: number } | { prix: Sous } | { mesure: string; valeur: number; sur: number };
@@ -185,12 +183,6 @@ export interface Reglage {
   libelle: string;
   valeurs: string[];
   tenue: number;
-}
-
-/** Un réglage qui s'allume ou s'éteint. */
-export interface Bascule {
-  libelle: string;
-  allumee: boolean;
 }
 
 /** Ce sur quoi porte un jet : l'arme ou le Sort, la cible. */
@@ -265,9 +257,6 @@ export interface IssueDuJet {
 export type Centre =
   /** Un jet tombé, quelle que soit la situation qui l'ouvre. */
   | IssueDuJet
-  /** Les réglages d'une attaque : la localisation (la zone choisie et son malus, « Au hasard » offert), les réglages,
-   *  les bascules, la note de ce qu'ils font. */
-  | { role: 'attaque'; porte: Porte; localisation: { libelle: string; zone: { id: Zone; nom: string } | null; malus: number | null; hasard: boolean }; reglages: Reglage[]; bascules: Bascule[]; note?: string }
   /** La réaction d'une Défense avant le dé, ses réglages ; `sociale`, ce qui la permet à la place du Corps à corps. */
   | { role: 'defense'; porte: Porte; reactions: Reaction[]; tenue: number; reglages: Reglage[]; sociale?: string }
   /** Un choix en cartes, sous l'annonce de ce qui l'ouvre : le round qui débute, le Sort qu'un lanceur incante. */
@@ -336,6 +325,8 @@ export interface LigneDeTest {
 /** Un geste de la fenêtre : son libellé ; `principal`, celui qui la fait avancer ; sa raison de refus, lue au survol. */
 export interface Geste {
   libelle: string;
+  /** le verbe du noyau qu'il joue. */
+  verbe?: string;
   principal?: true;
   refus?: string;
   survol?: true;

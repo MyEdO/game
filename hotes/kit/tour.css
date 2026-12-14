@@ -102,23 +102,11 @@
   .fenetre-du-tour .camp-du-jet .portrait { width: 42px; height: 52px; }
 }
 
-/* Le coup réglé avant le dé et la localisation du Critique après le dé (#4411).
-   Les six boutons conservent l'ordre des valeurs de la fenêtre pour la navigation au clavier. */
-.fenetre-du-tour .attaque [data-place="fenetre/centre"] { height:124px !important; }
-.fenetre-du-tour .attaque [data-place="fenetre/centre"] > [data-zone="fenetre.corps"] {
-  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:2px 6px;
-}
-.fenetre-du-tour .attaque :is([data-id="arme"], [data-id="cible"]) .glose {
-  font:13px/1.1 "Fell SC",serif;
-}
-.fenetre-du-tour .attaque [data-id="degats"] .etiquette { font-size:12px; height:18px; }
-.fenetre-du-tour .attaque [data-id="issue"] .glose { font-size:14px; line-height:1.15; }
-.fenetre-du-tour .attaque [data-id="drNet"] .glose { font-weight:bold; }
 .barre-du-tour .duel [data-zone="fenetre.reglages"] {
   display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:3px 6px; padding:3px;
   position:relative; font:13px/1.1 "Fell SC",serif;
 }
-.barre-du-tour .reglage-du-jet, .barre-du-tour .zone-visee {
+.barre-du-tour .reglage-du-jet {
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 5px;
   max-width:100%; flex:1 1 auto;
 }
@@ -127,19 +115,13 @@
   white-space:normal; overflow-wrap:anywhere; min-width:0; letter-spacing:0; padding:3px 6px;
 }
 .barre-du-tour .reglage-du-jet .segments button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
-.barre-du-tour [data-zone="fenetre.reglages"]:has(.visee-du-jet) { padding-left:64px; min-height:90px; }
 .barre-du-tour [data-place="fenetre/droite"] .seuil-du-jet { order:1; }
 .barre-du-tour [data-place="fenetre/droite"] .sceau { order:-1; }
-.barre-du-tour .attaque [data-place="fenetre/droite"] [data-id="cible"] .glose { font-size:17px; text-align:right; }
-.barre-du-tour .visee-du-jet { flex:1 0 100%; }
-.barre-du-tour .zone-visee b { font:600 16px/1.1 "Grenze Gotisch",serif; }
-.barre-du-tour .silhouette-du-jet { position:absolute; left:1px; top:50%; transform:translateY(-50%); }
-.barre-du-tour .silhouette-du-jet [data-partie] { cursor:pointer; outline:none; }
-.barre-du-tour .silhouette-du-jet [data-partie]:is(:hover,:focus-visible) { stroke:var(--sang); stroke-width:3; }
-.barre-du-tour .silhouette-du-jet [aria-disabled=true] { opacity:.45; cursor:not-allowed; }
+/* La silhouette d'une localisation à choisir : chaque partie se joue, au clavier comme au clic. */
+.barre-du-tour .silhouette [data-partie] { cursor:pointer; outline:none; }
+.barre-du-tour .silhouette [data-partie]:is(:hover,:focus-visible) { stroke:var(--sang); stroke-width:3; }
+.barre-du-tour .silhouette [aria-disabled=true] { opacity:.45; cursor:not-allowed; }
 @media (max-width:959px) {
-  .barre-du-tour [data-zone="fenetre.reglages"]:has(.visee-du-jet) { min-height:126px; padding-left:103px; }
-  .barre-du-tour .silhouette-du-jet .silhouette { width:72px; height:120px; }
   .barre-du-tour .reglage-du-jet .segments button { min-height:30px; }
 }
 

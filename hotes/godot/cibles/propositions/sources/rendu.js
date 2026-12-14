@@ -218,16 +218,6 @@
       }),
       ...(c.enjeu ? { droite: enjeuDu(c.enjeu) } : {}),
     }),
-    attaque: (c, f) => {
-      const l = c.localisation;
-      const zone = l.zone ? `${Kit.nom({ texte: echapper(l.zone.nom), taille: 'grand' })}${l.malus === null ? '' : modif(`${Kit.avecSigne(l.malus)} au Test`)}` : '';
-      return Kit.reglage({
-        sous: porte(c.porte), mot: sorteDe(f), figure: Kit.silhouette(86, l.zone ? { [l.zone.id]: 'choisie' } : {}),
-        lignes: [`${regles(c.reglages).join('')}${c.note ? `<p data-texte="note">${echapper(c.note)}</p>` : ''}`,
-          regle(l.libelle, `${zone}${l.hasard || !l.zone ? Kit.rond(dessin('des'), 'Au hasard', '', 'menu', { arme: !l.zone }) : ''}`),
-          c.bascules.length ? `<div class="bascules">${c.bascules.map((b) => Kit.bascule(echapper(b.libelle), b.allumee)).join('')}</div>` : ''],
-      });
-    },
     defense: (c, f) => Kit.reglage({
       sous: porte(c.porte), mot: sorteDe(f),
       cartes: c.reactions.map((r, k) => Kit.carte({ nom: echapper(r.nom), sous: `≤ ${r.seuil}`, attrs: '', courte: true, armee: k === c.tenue })),

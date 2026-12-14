@@ -106,15 +106,18 @@ const fenetre = (z: Parameters<typeof monterLeGabarit<'fenetreDeCombat'>>[1]) =>
   poser(monterLeGabarit('fenetreDeCombat', z, dessins));
 
 describe('les variantes du jet de combat', () => {
-  it('avant le dé, propose les six localisations et le hasard sans dévoiler la cible de parade', () => {
+  it('avant le dé, pose la silhouette et la ligne de la localisation, chaque partie et le hasard jouables, la cible de parade tue', () => {
     const reglage = localiser(false);
     const page = fenetre({ ...zones, 'fenetre.corps': [...coup, avant, defense], 'fenetre.reglages': [reglage] });
-    expect(page.querySelectorAll('.silhouette-du-jet [data-primitive="silhouette"] [data-partie][role="button"]')).toHaveLength(6);
+    const figure = page.querySelector('[data-place="fenetre/reglage-figure"]')!;
+    expect(figure.querySelectorAll('[data-primitive="silhouette"] [data-partie][role="button"]')).toHaveLength(6);
     expect(page.querySelectorAll('[data-primitive="sceau"].vide')).toHaveLength(2);
-    expect(page.querySelector('[data-place="fenetre/droite"] .seuil-du-jet')).toBeNull();
-    expect(page.querySelector('[data-partie="tete"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(page.querySelector('[data-partie="tete"]')?.classList.contains('choisie')).toBe(true);
-    expect([...page.querySelectorAll('.visee-du-jet [data-jeu]')].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
+    expect(page.querySelector('[data-place="fenetre/droite"] [data-primitive="camp"] .seuil')?.textContent).toBe('');
+    expect(figure.querySelector('[data-partie="tete"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(figure.querySelector('[data-partie="tete"]')?.classList.contains('choisie')).toBe(true);
+    const hasard = page.querySelector('[data-place="fenetre/reglage-ligne-2"] [data-primitive="rond"]')!;
+    expect([...figure.querySelectorAll('[data-jeu]'), hasard].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
+    expect(page.querySelector('[data-place="fenetre/reglage-sous"]')?.textContent).toBe('Bâton de combat · Cible adverse');
   });
 
   it('après le dé, localise un critique sans proposer le hasard et respecte le refus', () => {
@@ -122,7 +125,7 @@ describe('les variantes du jet de combat', () => {
     reglage.valeurs[1].refus = 'Partie inaccessible';
     const page = fenetre({ ...zones, 'fenetre.corps': [...coup, jet, ligne('drNet', 'DR net +3')], 'fenetre.reglages': [reglage] });
     expect(page.textContent).not.toContain('Au hasard');
-    expect(page.textContent).toContain('DR net +3');
+    expect(page.querySelector('[data-place="fenetre/reglage-ligne-1"]')?.textContent).toContain('DR net +3');
     expect(jeuDuClic(page.querySelector('[data-partie="jambeD"]'))).toEqual(reglage.valeurs[4].jeu);
     expect(page.querySelector('[data-partie="corps"][aria-disabled="true"]')?.getAttribute('data-bulle')).toBe('Partie inaccessible');
     expect(jeuDuClic(page.querySelector('[data-partie="corps"]'))).toBeNull();
@@ -145,26 +148,48 @@ describe('les variantes du jet de combat', () => {
   it('une anatomie différente garde toutes les valeurs et leur nom', () => {
     const reglage = axe('attaque', 'localisation', 'Localisation', [['Queue', 'queue'], ['Corps', 'corps']]);
     const page = fenetre({ ...zones, 'fenetre.corps': [...coup, avant], 'fenetre.reglages': [reglage] });
-    expect(page.querySelector('.silhouette-du-jet')).toBeNull();
-    expect(page.textContent).toContain('Queue');
-    expect([...page.querySelectorAll('[data-zone="fenetre.reglages"] [data-jeu]')].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
+    const figure = page.querySelector('[data-place="fenetre/reglage-figure"]')!;
+    expect(figure.querySelector('[data-primitive="silhouette"]')).toBeNull();
+    expect(figure.textContent).toContain('Queue');
+    expect([...figure.querySelectorAll('[data-jeu]')].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
+  });
+
+  it('les options d’un réglage sous le coup, la valeur pressée armée, chacune jouable', () => {
+    const reglage = axe('attaque', 'arme', 'Arme', [['Épée', null], ['Bouclier', 'objet-2']]);
+    const page = fenetre({ ...zones, 'fenetre.corps': [...coup, avant, defense], 'fenetre.reglages': [localiser(false), reglage] });
+    const options = [...page.querySelectorAll('[data-place="fenetre/reglage-ligne-1"] .options .plaque')];
+    expect(options.map((o) => [o.textContent, o.classList.contains('armee')])).toEqual([['Épée', true], ['Bouclier', false]]);
+    expect(options.map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
   });
 
   it.each([
-    axe('attaque', 'arme', 'Arme', [['Épée', null], ['Bouclier', 'objet-2']]),
     axe('attaque', 'deuxArmes', 'Des deux armes', [['Oui', true], ['Non', false]]),
-    axe('attaque', 'retenirSesCoups', 'Retenir ses coups', [['Oui', true], ['Non', false]]),
+    axe('attaque', 'retenirSesCoups', 'Retenir ses coups', [['Non', false], ['Oui', true]]),
     axe('attaque', 'empoigner', 'Empoigner', [['Oui', true], ['Non', false]]),
     axe('attaque', 'sansLaCorde', 'Tirer sans la corde', [['Oui', true], ['Non', false]]),
-  ])('le réglage $libelle est jouable sous le coup', (reglage) => {
-    const tir = reglage.id.endsWith('#sansLaCorde');
-    const page = fenetre({
-      ...zones, 'fenetre.corps': [...coup, avant, ...(tir ? [] : [defense])],
-      'fenetre.reglages': [localiser(false), reglage],
-    });
-    const options = page.querySelectorAll('[data-place="fenetre/centre"] .segments button');
-    expect([...options].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
-    if (tir) expect(page.querySelector('[data-place="fenetre/droite"]')?.textContent).toContain('Cible adverse');
+  ])('la bascule $libelle s’allume sur la valeur pressée et joue l’autre', (reglage) => {
+    const page = fenetre({ ...zones, 'fenetre.corps': [...coup, avant], 'fenetre.reglages': [localiser(false), reglage] });
+    const bascule = page.querySelector('[data-place="fenetre/reglage-ligne-3"] [data-primitive="bascule"]')!;
+    expect(bascule.textContent).toBe(reglage.libelle);
+    expect(bascule.classList.contains('allumee')).toBe(reglage.valeurs[0].libelle === 'Oui');
+    expect(jeuDuClic(bascule)).toEqual(reglage.valeurs[1].jeu);
+  });
+
+  it('pose à droite ce que le tir vise sans dé, sa vie en jauge sur son maximum', () => {
+    const vise: Entite = { type: 'entite', id: 'autre/kurt', ton: 'neutre', nom: 'Kurt', elements: [
+      { type: 'portrait', id: 'portrait', combattant: 'kurt' }, ligne('comme', 'Cible du tir'), jauge('blessures', 'Blessures', [9, 14]),
+    ] };
+    const page = fenetre({ ...zones, 'fenetre.corps': [...coup, avant, vise], 'fenetre.reglages': [localiser(false)] });
+    const droite = page.querySelector('[data-place="fenetre/droite"] .camp.droite.visee')!;
+    expect(droite.querySelector('.sous-titre')?.textContent).toBe('Cible du tir');
+    expect(droite.querySelector('.pv .rubrique')?.textContent).toBe('9 / 14');
+  });
+
+  it('pose au pied des gestes les réserves que le testeur dépense sur son jet, une vide sans Point', () => {
+    const reserves = [puce('reserve/fortune', 'Chance', '2'), puce('reserve/resilience', 'Résilience', '0')];
+    const page = fenetre({ ...zones, 'fenetre.corps': [...coup, { ...avant, reserves }, defense], 'fenetre.reglages': [localiser(false)] });
+    const jetons = [...page.querySelectorAll('[data-place="fenetre/reserve"] [data-primitive="reserves"] .res')];
+    expect(jetons.map((j) => [j.getAttribute('data-bulle'), j.classList.contains('vide')])).toEqual([['Chance : 2', false], ['Résilience : 0', true]]);
   });
 
   it('les choix de surincantation gardent leurs valeurs numériques et les cibles supplémentaires', () => {
@@ -269,7 +294,7 @@ describe('la fenêtre place par place', () => {
   });
 
   it('laisse à la fenêtre du jet ce que sa table ne place pas', () => {
-    const page = places([mira([]), ligne('arme', 'Épée')]);
+    const page = places([mira([]), ligne('ni', 'NI 7')]);
     expect(page.querySelector('[data-place="fenetre/gauche"] .camp')).toBeNull();
   });
 });

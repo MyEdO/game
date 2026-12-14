@@ -4,51 +4,68 @@
  * localisation qu'elle choisit pour son Critique (LDB 17 l.68), sur la cour (`../../combat.md`, sections
  * `jet-avant-le-de`).
  */
-import { apresLeDe, avantLeDe, COMBATTANTS, DIT, RESERVES, reserves, TOUR_D_ILYANWE, TOUR_DE_BERTA } from './dome.ts';
-import type { Bascule, Centre, Ecran, EtatDeCombat, Testeur } from './maquette.ts';
+import { apresLeDe, avantLeDe, boutonsDuJet, COMBATTANTS, DIT, RESERVES, reservesDuJet, TOUR_D_ILYANWE, TOUR_DE_BERTA, type Reserves } from './dome.ts';
+import { bouton, choix, entite, jet, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
+import type { Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Bouton, Choix, Element, Jet } from '../../../../../../src/hote/elements.ts';
 
-const PARADE: Testeur = { role: 'testeur', qui: 'orc', test: 'Parade', seuil: 35 };
-const AU_HASARD = { libelle: 'Localisation', zone: null, malus: null, hasard: true };
-const eteinte = (libelle: string): Bascule => ({ libelle, allumee: false });
-/** Berta règle son attaque sur l'Orc avant le dé : son Test, ce qu'elle porte et règle, ce qu'elle vise. */
-const deBerta = (nom: string, test: string, seuil: number, centre: Omit<Extract<Centre, { role: 'attaque' }>, 'role' | 'localisation'>, autre: EtatDeCombat['fenetre']['autre'] = PARADE): EtatDeCombat => ({
-  nom, gabarit: 'fenetre-du-bas', cour: { etat: nom }, combattants: COMBATTANTS, combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta attaque Orc.']),
-  fenetre: {
-    titre: 'Attaque', heros: { role: 'testeur', qui: 'berta', test, seuil }, centre: { role: 'attaque', localisation: AU_HASARD, ...centre }, autre,
-    gestes: avantLeDe(RESERVES.berta, { annuler: true }), reserves: reserves(RESERVES.berta),
-  },
+/** Un réglage de l'attaque (`jetRegler@attaque#<reglage>`), ses valeurs, chacune l'argument qu'elle joue. */
+const regler = (reglage: string, libelle: string, valeurs: [string, string | boolean | null, { presse?: boolean; detail?: string }?][]): Choix => {
+  const id = `jetRegler@attaque#${reglage}`;
+  return choix(id, libelle, valeurs.map(([nom, v, o = {}]): Bouton => ({
+    ...bouton(`${id}/${JSON.stringify(v)}`, nom, { type: 'jetRegler', args: ['attaque', reglage, v] }, o.presse ?? false), detail: o.detail ?? null,
+  })));
+};
+const PARTIES = [['Tête', 'tete'], ['Corps', 'corps'], ['Bras droit', 'brasD'], ['Bras gauche', 'brasG'], ['Jambe droite', 'jambeD'], ['Jambe gauche', 'jambeG']] as const;
+/** La localisation visée : la partie `choisie` (au prix `malus`), sinon le hasard. */
+const localisation = (choisie: string | null, malus?: string) => regler('localisation', 'Localisation', [
+  ...PARTIES.map(([nom, id]): [string, string, { presse: boolean; detail?: string }] => [nom, id, { presse: id === choisie, ...(id === choisie && malus ? { detail: malus } : {}) }]),
+  ['Au hasard', null, { presse: choisie === null }],
+]);
+/** Une bascule de l'attaque, allumée ou non. */
+const bascule = (reglage: string, libelle: string, allumee = false) => regler(reglage, libelle, [['Oui', true, { presse: allumee }], ['Non', false, { presse: !allumee }]]);
+
+/** Le testeur de l'attaque, ses réserves sur son jet. */
+const attaquant = (qui: 'ilyanwe' | 'berta', libelle: string, cible: string, reserves: Reserves, parties: Partial<Jet> = {}): Jet =>
+  jet('jet', { qui: COMBATTANTS[qui].nom, combattant: qui, libelle, cible, reserves: reservesDuJet(reserves), ...parties });
+/** La Parade de l'Orc, avant le dé ou tombée. */
+const parade = (parties: Partial<Jet> = {}): Jet => jet('defense', { qui: COMBATTANTS.orc.nom, combattant: 'orc', libelle: 'Parade', cible: '≤ 35', ...parties });
+/** L'arme et la cible du coup. */
+const porte = (arme: string): Element[] => [ligne('arme', arme), ligne('cible', 'Cible : Orc')];
+
+/** L'état `nom`, son corps et ses réglages, ses gestes. */
+const attaque = (nom: string, combat: EtatDeLaFenetre['combat'], corps: Element[], reglages: Choix[], gestes: Bouton[]): EtatDeLaFenetre => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: nom }, combattants: COMBATTANTS, combat,
+  zones: zonesDeLaFenetre({ 'fenetre.titre': [ligne('titre', 'Attaque')], 'fenetre.corps': corps, 'fenetre.reglages': reglages, 'fenetre.gestes': gestes }),
 });
+const AU_TOUR_DE_BERTA = TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta attaque Orc.']);
+/** Berta règle son attaque sur l'Orc avant le dé : son Test, ce qu'elle porte et règle, ce qu'elle vise. */
+const deBerta = (nom: string, test: string, seuil: number, arme: string, reglages: Choix[], { note, vise = false }: { note?: string; vise?: boolean } = {}) => attaque(nom, AU_TOUR_DE_BERTA, [
+  ...porte(arme), ligne('sorte', vise ? 'Test simple' : 'Test opposé'), attaquant('berta', test, `≤ ${seuil}`, RESERVES.berta),
+  vise
+    ? entite('autre/orc', COMBATTANTS.orc.nom, [portrait('orc'), ligne('comme', 'Cible du tir'), { type: 'jauge', id: 'blessures', ton: 'neutre', libelle: 'Blessures', courant: 14, max: 14, texte: '14 / 14' }])
+    : parade(),
+  ...(note ? [ligne('note', note)] : []),
+], [localisation(null), ...reglages], boutonsDuJet(avantLeDe(RESERVES.berta, { annuler: true }), 'attaque'));
 
 export default {
   etats: [
-    {
-      nom: 'jet-avant-le-de', gabarit: 'fenetre-du-bas', cour: { etat: 'jet-avant-le-de' }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE(),
-      fenetre: {
-        titre: 'Attaque',
-        heros: { role: 'testeur', qui: 'ilyanwe', test: 'Corps à corps (Armes d’hast)', seuil: 28, modificateurs: [{ nom: 'Avantage', valeur: 10 }] },
-        centre: { role: 'attaque', porte: { arme: 'Bâton de combat', cible: 'orc' }, localisation: { libelle: 'Localisation', zone: { id: 'tete', nom: 'Tête' }, malus: -20, hasard: true }, reglages: [], bascules: [eteinte('Retenir ses coups')] },
-        autre: PARADE,
-        gestes: avantLeDe(RESERVES.ilyanwe, { annuler: true }), reserves: reserves(RESERVES.ilyanwe),
-      },
-    },
-    deBerta('jet-avant-le-de-armes', 'Corps à corps (Base)', 41, {
-      porte: { arme: 'Épée', cible: 'orc' }, reglages: [{ libelle: 'Arme', valeurs: ['Épée', 'Bouclier (2nde −20)'], tenue: 0 }], bascules: [eteinte('Des deux armes'), eteinte('Retenir ses coups')],
-    }),
-    deBerta('jet-avant-le-de-empoigner', 'Corps à corps (Bagarre)', 41, {
-      porte: { arme: 'Mains nues', cible: 'orc' }, reglages: [], bascules: [{ libelle: 'Empoigner', allumee: true }], note: 'Sur une touche : aucun Dégât ; Empoignade + Empêtré (cible).',
-    }),
-    deBerta('jet-avant-le-de-harpon', 'Projectiles (Arbalète)', 33, {
-      porte: { arme: 'Lance-harpon', cible: 'orc' }, reglages: [], bascules: [eteinte('Tirer sans la corde (60 m, sans Immobilisante)')], note: 'Corde tenue : Immobilisante, Portée 20.',
-    }, { role: 'vise', qui: 'orc', comme: 'Cible du tir' }),
-    {
-      nom: 'localisation-du-critique', gabarit: 'fenetre-du-bas', cour: { etat: 'localisation-du-critique' }, combattants: COMBATTANTS, combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta attaque Orc.']),
-      fenetre: {
-        titre: 'Attaque',
-        heros: { role: 'testeur', qui: 'berta', test: 'Corps à corps (Base)', seuil: 41, modificateurs: [{ nom: 'Résultat choisi' }], jet: { des: [10, 1], dr: 3, reussite: true } },
-        centre: { role: 'attaque', porte: { arme: 'Épée', cible: 'orc' }, localisation: { libelle: 'Localisation du Critique', zone: { id: 'tete', nom: 'Tête' }, malus: null, hasard: false }, reglages: [], bascules: [] },
-        autre: { ...PARADE, jet: { des: [60, 2], dr: -3, reussite: false } },
-        gestes: apresLeDe({ ...RESERVES.berta, resilience: 0 }), reserves: reserves({ ...RESERVES.berta, resilience: 0 }),
-      },
-    },
+    attaque('jet-avant-le-de', TOUR_D_ILYANWE(), [
+      ...porte('Bâton de combat'), ligne('sorte', 'Test opposé'),
+      attaquant('ilyanwe', 'Corps à corps (Armes d’hast)', '≤ 28', RESERVES.ilyanwe, { modificateurs: [puce('avantage', 'Avantage', '+10')] }), parade(),
+    ], [localisation('tete', '−20 au Test'), bascule('retenirSesCoups', 'Retenir ses coups')], boutonsDuJet(avantLeDe(RESERVES.ilyanwe, { annuler: true }), 'attaque')),
+    deBerta('jet-avant-le-de-armes', 'Corps à corps (Base)', 41, 'Épée', [
+      regler('arme', 'Arme', [['Épée', null, { presse: true }], ['Bouclier (2nde −20)', 'objet-2']]), bascule('deuxArmes', 'Des deux armes'), bascule('retenirSesCoups', 'Retenir ses coups'),
+    ]),
+    deBerta('jet-avant-le-de-empoigner', 'Corps à corps (Bagarre)', 41, 'Mains nues', [bascule('empoigner', 'Empoigner', true)], { note: 'Sur une touche : aucun Dégât ; Empoignade + Empêtré (cible).' }),
+    deBerta('jet-avant-le-de-harpon', 'Projectiles (Arbalète)', 33, 'Lance-harpon', [bascule('sansLaCorde', 'Tirer sans la corde (60 m, sans Immobilisante)')], { note: 'Corde tenue : Immobilisante, Portée 20.', vise: true }),
+    attaque('localisation-du-critique', AU_TOUR_DE_BERTA, [
+      ...porte('Épée'), ligne('sorte', 'Test opposé'),
+      attaquant('berta', 'Corps à corps (Base)', '≤ 41', { ...RESERVES.berta, resilience: 0 }, {
+        modificateurs: [puce('resultat', 'Résultat choisi', null)], resultat: '11', dr: 'DR +3', verdict: 'Réussite', ton: 'reussite',
+      }),
+      parade({ resultat: '62', dr: 'DR −3', verdict: 'Échec', ton: 'echec' }),
+    ], [regler('localisationDuCritique', 'Localisation du Critique', PARTIES.map(([nom, id]) => [nom, id, { presse: id === 'tete' }]))],
+    boutonsDuJet(apresLeDe({ ...RESERVES.berta, resilience: 0 }), 'attaque')),
   ],
 } satisfies Ecran;

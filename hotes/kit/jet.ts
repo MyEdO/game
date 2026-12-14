@@ -87,9 +87,9 @@ export const reglage = ({ sous, mot, figure = '', lignes = [], cartes = [], cumu
 /** Un choix exclusif court : ses `plaques`, une par option, côte à côte. */
 export const options = (plaques: readonly string[]): string => `<div class="options" data-primitive="options">${plaques.join('')}</div>`;
 
-/** Une option qui s'allume ou s'éteint, sous son `libelle`. */
-export const bascule = (libelle: string, allumee = false): string =>
-  `<div class="bascule${allumee ? ' allumee' : ''}" data-primitive="bascule"><i class="fer"><b class="laiton"></b></i><span class="rubrique">${libelle}</span></div>`;
+/** Une option qui s'allume ou s'éteint, sous son `libelle` ; `attrs` : ceux du geste qui la bascule. */
+export const bascule = (libelle: string, allumee = false, attrs = ''): string =>
+  `<div class="bascule${allumee ? ' allumee' : ''}"${attrs ? ` ${attrs}` : ''} data-primitive="bascule"><i class="fer"><b class="laiton"></b></i><span class="rubrique">${libelle}</span></div>`;
 
 /** Les localisations du corps, dans l'ordre de leurs zones. */
 export const LOCALISATIONS = ['tete', 'corps', 'brasD', 'brasG', 'jambeD', 'jambeG'] as const;

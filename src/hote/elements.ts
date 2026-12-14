@@ -55,7 +55,11 @@ export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
 /** Une puce : un libellé et sa valeur (un État et son nombre, un modificateur et son signe). `detail` : ce qu'elle
  *  change, montré à la demande ; `jeu` : ce qu'elle joue, pressée (le terme d'une fiche ouvre le Compendium sur
  *  l'entrée qu'il désigne), `null` si elle ne se presse pas. */
-export interface Puce { type: 'puce'; id: string; ton: Ton; libelle: string; valeur: string | null; detail: string | null; jeu: Jeu | null }
+export interface Puce {
+  type: 'puce'; id: string; ton: Ton; libelle: string; valeur: string | null; detail: string | null; jeu: Jeu | null;
+  /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
+  icone?: string;
+}
 
 /** Une jauge : sa valeur courante sur son maximum, et ce qu'elle dit. */
 export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string }
@@ -94,6 +98,9 @@ export interface Jet {
   modificateurs: Puce[];
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */
   detail: string | null;
+  /** les réserves que son testeur peut dépenser sur ce Test, une puce par réserve (`reserve/<champ>`) ; absent : nul
+   *  ne les dépense ici. */
+  reserves?: Puce[];
 }
 
 /** Une entité de jeu et ce qui la décrit. */
