@@ -340,7 +340,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     // jamais cassé.
     expect(get().pendingCascade).toBeNull();
     expect((get().vessel!.cargo ?? []).length).toBeLessThanOrEqual(cargoLen);
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /vendus|intéressé|Ragot/.test(l))).toBe(true);
+    expect(get().journal.some((e) => (e.sorte === 'fait' && e.fait.genre === 'chargement' && e.fait.valeur < 0) || /intéressé|Ragot/.test(texteDe(e)))).toBe(true);
   });
 
   it('#243 — headroom nominal vs plafond dur de surcharge (Cogue : Contenance 300, dur 450)', () => {
