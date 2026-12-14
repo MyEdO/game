@@ -8,7 +8,7 @@ import type { CharKey } from '../../src/engine/types';
 import { poserLaCarriereDeTest } from '../../src/data/carriereDeTest.testkit';
 import { objetDeTest } from '../../src/engine/objetsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
-import { CLIC_DU_CHAMP, creerPartie, etatInitialDuJeu, type EtatDeJeu } from '../../src/noyau/index';
+import { CLIC_DU_CHAMP, codexLookupById, creerPartie, ficheDuPorteur, etatInitialDuJeu, type EtatDeJeu } from '../../src/noyau/index';
 import { narratif } from '../../src/noyau/monde/clues.fixture';
 import { revealClue } from '../../src/noyau/monde/clues';
 import { avecLaPosition } from '../../src/noyau/compagnies';
@@ -165,14 +165,18 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(() => e.cliquer(fixer.querySelector<HTMLElement>('[data-a="formulaire"]'))).toThrow(/jetImposerLeResultat : roll : /);
   });
 
-  it('la fiche d’un héros : ouverte, une possession choisie, ôtée puis portée, une autre rangée', () => {
+  it('la fiche d’un héros : ouverte, une possession choisie, sa nature et ses faits au Compendium, son nom qui l’y ouvre, ôtée puis portée, une autre rangée', () => {
     const o = auBourg({ lieuOuvert: false });
     const e = ecran(o);
     const id = o.partie.etat().party[0].id;
     const objet = (uid: string) => o.partie.etat().party[0].items!.find((i) => i.uid === uid)!;
     const geste = (gid: string) => e.racine.querySelector<HTMLElement>(`.ouvert [data-id="${gid}"]`);
-    /** Ce que la possession ouverte est : son contenant. */
-    const sous = () => e.racine.querySelector('.ouvert .sous-titre');
+    /** Ce que la possession ouverte est, ses faits, son nom au Compendium. */
+    const sous = () => e.racine.querySelector('.ouvert .sous-titre')?.textContent;
+    const faits = () => [...e.racine.querySelectorAll('.ouvert .faits .rub')].map((x) => x.textContent);
+    const nomAuCompendium = () => e.racine.querySelector<HTMLElement>('.ouvert .cartouche [data-id="renvoi"]');
+    /** Où la ligne de la possession `uid` la dit. */
+    const ou = (uid: string) => e.racine.querySelector(`[data-id="possession/${uid}"] .raison`)?.textContent;
     /** La première possession de la fiche dont le geste `gid` se joue, choisie. */
     const choisir = (gid: string): string => {
       for (const { uid } of o.partie.etat().party[0].items!) {
@@ -191,10 +195,16 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     e.cliquer(geste('porter'));
     expect(objet(portee).equipped).toBe(avant);
     const rangee = choisir('ranger/0');
-    expect(sous()).toBeNull();
+    const auCodex = codexLookupById('trappings', objet(rangee).trappingId);
+    expect([sous(), faits()], 'la nature et les faits de sa fiche au Compendium').toEqual([auCodex?.sub, auCodex?.meta?.map((x) => x.label)]);
+    expect(JSON.parse(nomAuCompendium()!.dataset.jeu!), 'son nom ouvre le Compendium sur elle').toMatchObject({ compendium: { categorie: 'trappings', id: objet(rangee).trappingId } });
     e.cliquer(geste('ranger/0'));
     expect(e.panneau()).toEqual({ fiche: { porteur: id, objet: rangee } });
-    expect(sous()?.textContent).toContain(t('ecran.objet.contenant', { contenant: '' }).trim());
+    expect(ou(rangee)).toContain(t('ecran.objet.contenant', { contenant: '' }).trim());
+    const tenue = choisir('main');
+    e.cliquer(geste('main'));
+    expect([ficheDuPorteur(o.partie.etat(), id)!.possessions.find((p) => p.uid === tenue)?.etat, ou(tenue)], 'prise en main, sa ligne le dit')
+      .toEqual([{ sorte: 'enMain' }, t('ecran.fiche.enMain')]);
   });
 
   describe('une carrière de fixture', () => {

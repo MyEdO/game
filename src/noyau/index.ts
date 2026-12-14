@@ -628,7 +628,16 @@ export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } fro
 export { fenetreDuSoin, fenetreDuDRDuSoin } from './soin';
 export { difficultyText } from './difficultyText';
 export { fenetreDeDefense } from './fenetreDeDefense';
-export { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur, type EntreeDeLaFiche, type FicheDuPorteur, type Renvoyable } from './ficheDuPorteur';
+export {
+  enTeteDuPorteur,
+  estEquipee,
+  ficheDuCombattant,
+  ficheDuPorteur,
+  type EntreeDeLaFiche,
+  type FicheDuPorteur,
+  type PossessionDeLaFiche,
+  type Renvoyable,
+} from './ficheDuPorteur';
 export { weaponStatParts } from '../engine/weaponStats';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { gesteDeSoins, refusDeSoins } from './medicFlow';

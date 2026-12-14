@@ -170,7 +170,8 @@ const gesteDObjet = (e: Element) => {
   const [vers] = e.valeurs;
   return plaque(esc(e.libelle), vers ? gesteDe(vers) : '', { fermee: e.refus !== null || !vers, prix: vers ? esc(vers.libelle) : '', taille: 'petite' });
 };
-/** L'objet ouvert (`fiche.objet`) : son cartouche (le dessin, le nom et ce qu'il est, de sa `page`), ses faits
+/** L'objet ouvert (`fiche.objet`) : son cartouche (le dessin, le nom et ce qu'il est, de sa `page`), son nom qui ouvre
+ *  le Compendium sur lui (`renvoi`), ses faits
  *  (`fait/`), les Sorts auxquels le lier (`lier`), son entraînement (`entrainement`), la nature d'une Faveur, son solde
  *  et ce que coûte la rompre ; ses gestes, deux par rang. */
 function ouvertDu(o: Entite, d: DessinsDeLHote): string {
@@ -183,7 +184,9 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
   const solde = jaugeDe(els, 'solde');
   const rompre = puceDe(els, 'rompre');
   const coche = d.icone('interface/fait');
-  return `<div class="ouvert">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: esc(o.page?.nom ?? o.nom), sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
+  const renvoi = boutonDe(o.elements, 'renvoi');
+  const nom = esc(o.page?.nom ?? o.nom);
+  return `<div class="ouvert">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: renvoi ? `<span ${gesteDuBouton(renvoi)}>${nom}</span>` : nom, sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
     ${faits.length ? `<div class="faits trois">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
     ${lier ? `${rubrique({ texte: esc(lier.libelle), note: MOTS.lier })}<div class="deux">${lier.valeurs.map((s) => ligneDeListe({ marque: puceDeListe(s.presse ? coche : undefined), nom: esc(s.libelle), cle: esc(s.libelle), choisie: s.presse, refusee: s.refus !== null, attrs: gesteDuBouton(s), fin: `<span class="cout">${esc(s.detail ?? '')}</span>` })).join('')}</div>` : ''}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
@@ -191,7 +194,7 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
       fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteDe(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
     ${nature ? `<p class="prose nature" data-texte="nature de la Faveur">${esc(nature.texte)}</p>${solde ? ligneDeListe({ nom: esc(solde.libelle), fin: `<span class="val">${solde.courant} / ${solde.max}</span>` }) : ''}
       ${rompre ? glose({ texte: esc(rompre.libelle), variante: 'avertissement' }) : ''}` : ''}
-    <div class="gestes-o">${o.elements.map(gesteDObjet).join('')}</div></div>`;
+    <div class="gestes-o">${o.elements.filter((e) => e !== renvoi).map(gesteDObjet).join('')}</div></div>`;
 }
 
 /** La page des possessions ouverte : les panoplies (`panoplies`), le geste qui en crée une en panoplie neuve ; ce qui

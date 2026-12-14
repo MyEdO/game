@@ -33,7 +33,9 @@ import { isEngin } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, testValue } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentEffects';
-import { isWearable, itemLabel, unitesDeLObjet } from '../engine/items';
+import { activeLoadout, formeResolue, isWearable, itemLabel, unitesDeLObjet, type SourceDeForme } from '../engine/items';
+import { itemCapability } from '../engine/capabilities';
+import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { isHeld, isWeaponActive } from '../engine/weaponLoad';
 import { attackTestOf } from '../engine/combat';
 import { profilDArme, type ProfilDArme } from '../engine/weaponStats';
@@ -72,9 +74,10 @@ export interface CompetenceDeLaFiche extends Renvoyable, RefDesignee { valeur: n
 export interface TalentDeLaFiche extends Renvoyable { fois: number; desc: string | null }
 
 /** Une arme tenue, puis rangée dans un autre de ses sets (`armesDuCombattant`, MyEdO/game#5817) : son nom, la valeur du Test qui l'emploie (`attackTestOf`, à la
- *  même valeur que ses Compétences, `testValue`), son profil pour son porteur (`profilDArme`) et ses Atouts et Défauts
- *  (`resolveQualities`) ; l'arme désignée par son identité de catalogue (`trappingId`, sinon `builtinId`). */
-export interface ArmeDeLaFiche extends Renvoyable { valeur: number; profil: ProfilDArme; qualites: Renvoyable[] }
+ *  même valeur que ses Compétences, `testValue`), son profil pour son porteur (`profilDArme`), ses Atouts et Défauts
+ *  (`resolveQualities`) et son icône (`iconeDeLObjet`) ; l'arme désignée par son identité de catalogue (`trappingId`,
+ *  sinon `builtinId`). */
+export interface ArmeDeLaFiche extends Renvoyable { valeur: number; profil: ProfilDArme; qualites: Renvoyable[]; icone: string }
 
 /** Les Points d'Armure effectifs d'une localisation qui en porte (`effectiveArmourAt`) : la localisation, son id et son
  *  nom à la forme du corps (`locationLabel`), et ses PA. */
@@ -84,18 +87,31 @@ export interface ArmureDeLaFiche { localisation: { id: HitLocation; nom: PlayerT
  *  le lit, sa description sous les règles actives, `null` sans description. */
 export interface EntreeDeLaFiche extends Renvoyable { desc: string | null }
 
-/** Une possession : l'objet qui la désigne (`uid`, le premier de celles comptées ensemble), son nom (`itemLabel`), si
- *  elle est équipée (une arme : tenue dans le set actif, `isWeaponActive` ; ce qui se porte : portée ou tenue, `isHeld`),
- *  combien en sont portées, l'argent qu'elle tient (`null` sans argent), le contenant où elle est rangée, son `uid` et
- *  son nom (`null` : en vrac), et l'objet du catalogue qu'elle instancie (`trappingId`). Des instances égales hors `uid`
- *  et `qty`, équipées de même, qui ne tiennent ni argent ni objet (`container`), se comptent ensemble. */
+/** Une possession : l'objet qui la désigne (`uid`, le premier de celles comptées ensemble), son nom (`itemLabel`), son
+ *  icône (`iconeDeLObjet`), où elle est (`etat`), combien en sont portées, l'argent qu'elle tient (`null` sans
+ *  argent), le contenant où elle est rangée, son `uid` et son nom (`null` : en vrac), et l'objet du catalogue qu'elle
+ *  instancie (`trappingId`). Des instances égales hors `uid` et `qty`, au même état, qui ne tiennent ni argent ni objet
+ *  (`container`), se comptent ensemble. */
 export interface PossessionDeLaFiche extends Renvoyable {
   uid: string;
-  equipee: boolean;
+  icone: string;
+  /** Tenue par le set actif (`enMain`, `isWeaponActive`), portée (`portee`, `equipped` de ce qui n'est pas une arme
+   *  à tenir), dans un autre de ses sets (`autrePanoplie`) ; sinon un composant d'incantation (`isSpellComponent`) et
+   *  le Sort qu'il favorise (`lie`, `null` : à lier) ; `null` : en vrac ou rangée. LDB 46 l.113 */
+  etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | null;
   nombre: number;
   argent: Money | null;
   contenant: { uid: string; nom: string } | null;
 }
+
+/** La possession `p` est équipée : tenue par le set actif ou portée. */
+export const estEquipee = (p: Pick<PossessionDeLaFiche, 'etat'>): boolean => p.etat?.sorte === 'enMain' || p.etat?.sorte === 'portee';
+
+/** L'icône de l'objet ou de l'arme `x` : celle de sa fiche, de sa forme (`formeResolue`, racine de `apparences.json`),
+ *  de son Groupe (`groupeDeLArme`), à défaut `objet/divers`. Patron : `renduDeLArme` (`effetsDeLAppel.ts`). */
+const iconeDeLObjet = (x: SourceDeForme & { subType?: string; weaponGroup?: string }, cat: Catalogue): string =>
+  entreeDe('trappings', x.trappingId, cat)?.icon ?? entreeDe('apparences', formeResolue(x, cat), cat)?.icon
+    ?? entreeDe('weaponGroups', groupeDeLArme(x, cat), cat)?.icon ?? 'objet/divers';
 
 /** Les mentions d'une nature (`mentionsParNature`) : sa nature, son libellé de rubrique, et chacune, son libellé et son
  *  nombre. */
@@ -224,9 +240,16 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
   const items = c.items ?? [];
   const possessions: PossessionDeLaFiche[] = [];
   const empilables = new Map<string, PossessionDeLaFiche>();
+  const actif = activeLoadout(c);
+  const enPanoplie = new Set((c.loadouts ?? []).filter((lo) => lo !== actif).flatMap((lo) => [lo.main, lo.secondaire]));
   for (const it of items) {
-    const equipee = (it.kind === 'melee' || it.kind === 'distance') && !isWearable(it, cat) ? isWeaponActive(c, it.uid) : isHeld(c, it);
-    const cle = it.money || it.container ? null : `${equipee}|${jsonCanonique({ ...it, uid: undefined, qty: undefined })}`;
+    const aTenir = (it.kind === 'melee' || it.kind === 'distance') && !isWearable(it, cat);
+    const etat: PossessionDeLaFiche['etat'] = isWeaponActive(c, it.uid) ? { sorte: 'enMain' }
+      : !aTenir && isHeld(c, it) ? { sorte: 'portee' }
+        : enPanoplie.has(it.uid) ? { sorte: 'autrePanoplie' }
+          : itemCapability(it, 'isSpellComponent') ? { sorte: 'composant', lie: it.sortLie === undefined ? null : entreeDe('spells', it.sortLie, cat)?.label ?? it.sortLie }
+            : null;
+    const cle = it.money || it.container ? null : `${jsonCanonique(etat)}|${jsonCanonique({ ...it, uid: undefined, qty: undefined })}`;
     const meme = cle === null ? undefined : empilables.get(cle);
     if (meme) {
       meme.nombre += unitesDeLObjet(it);
@@ -234,7 +257,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     }
     const sac = it.inside ? items.find((i) => i.uid === it.inside) : undefined;
     const possession = {
-      uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it, cat), cat), equipee, nombre: unitesDeLObjet(it),
+      uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it, cat), cat), icone: iconeDeLObjet(it, cat), etat, nombre: unitesDeLObjet(it),
       argent: it.money ?? null, contenant: sac ? { uid: sac.uid, nom: itemLabel(sac, cat) } : null,
     };
     possessions.push(possession);
@@ -255,6 +278,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => ({
       ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), valeur: testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat), profil: profilDArme(w, force, cat),
       qualites: resolveQualities(w, cat).map((q) => instance('qualities', q.id, qualityRefLabel(q.instance, cat), cat)),
+      icone: iconeDeLObjet(w, cat),
     })),
     armure: LOCALISATIONS_DE_COUP.flatMap((l) => {
       const pa = effectiveArmourAt(c, l, cat);

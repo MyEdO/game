@@ -82,6 +82,7 @@
     "id": "baton",
     "type": "apparences",
     "label": "Bâton de combat",
+    "icon": "objet/baton",
     "maniement": "hampe",
     "rendu": {
       "id": "arme-contondante"
@@ -151,7 +152,8 @@
   {
     "id": "bourse",
     "type": "apparences",
-    "label": "Bourse"
+    "label": "Bourse",
+    "icon": "ressource/bourse"
   },
   {
     "id": "etui_a_parchemin",
@@ -192,7 +194,8 @@
   {
     "id": "livre",
     "type": "apparences",
-    "label": "Livre"
+    "label": "Livre",
+    "icon": "navigation/compendium"
   },
   {
     "id": "faux",
@@ -221,6 +224,7 @@
     "id": "couteau",
     "type": "apparences",
     "label": "Couteau",
+    "icon": "objet/dague",
     "maniement": "lame1m"
   },
   {
@@ -233,17 +237,20 @@
     "id": "dague",
     "type": "apparences",
     "label": "Dague",
+    "icon": "objet/dague",
     "maniement": "lame1m"
   },
   {
     "id": "dague_ballock",
     "type": "apparences",
-    "label": "Dague ballock"
+    "label": "Dague ballock",
+    "icon": "objet/dague"
   },
   {
     "id": "dague_funeste",
     "type": "apparences",
-    "label": "Dague Funeste"
+    "label": "Dague Funeste",
+    "icon": "objet/dague"
   },
   {
     "id": "demi_lance",
@@ -353,6 +360,7 @@
     "id": "grande_hache",
     "type": "apparences",
     "label": "Grande hache",
+    "icon": "objet/hache",
     "maniement": "lourde2m"
   },
   {
@@ -363,12 +371,14 @@
   {
     "id": "hache",
     "type": "apparences",
-    "label": "Hache"
+    "label": "Hache",
+    "icon": "objet/hache"
   },
   {
     "id": "hache_armes",
     "type": "apparences",
-    "label": "Hache d'armes"
+    "label": "Hache d'armes",
+    "icon": "objet/hache"
   },
   {
     "id": "hache_arquebuse",
@@ -379,6 +389,7 @@
     "id": "hache_lancer",
     "type": "apparences",
     "label": "Hache de lancer",
+    "icon": "objet/hache",
     "maniement": "jet"
   },
   {
@@ -455,12 +466,14 @@
     "id": "main_gauche",
     "type": "apparences",
     "label": "Main Gauche",
+    "icon": "objet/dague",
     "maniement": "parade"
   },
   {
     "id": "marteau_guerre",
     "type": "apparences",
     "label": "Marteau de guerre",
+    "icon": "objet/marteau",
     "maniement": "lourde2m",
     "rendu": {
       "id": "arme-contondante"
@@ -470,6 +483,7 @@
     "id": "masse",
     "type": "apparences",
     "label": "Masse",
+    "icon": "objet/marteau",
     "rendu": {
       "id": "arme-contondante"
     }
@@ -478,6 +492,7 @@
     "id": "massue",
     "type": "apparences",
     "label": "Massue",
+    "icon": "objet/marteau",
     "rendu": {
       "id": "arme-contondante"
     }
@@ -578,7 +593,8 @@
   {
     "id": "surin_aigle",
     "type": "apparences",
-    "label": "Surin de l'aigle"
+    "label": "Surin de l'aigle",
+    "icon": "objet/dague"
   },
   {
     "id": "tromblon",

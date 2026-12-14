@@ -7890,6 +7890,7 @@
     "id": "composant-d-incantation",
     "type": "trappings",
     "label": "Composant d’incantation",
+    "icon": "objet/consommable",
     "capabilities": {
       "isSpellComponent": true
     },

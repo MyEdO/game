@@ -8,8 +8,10 @@ import {
   buildAdvancementView,
   catalogueDu,
   cibleDuCodex,
+  codexLookupById,
   conditionLabel,
   dossierDuBien,
+  estEquipee,
   favorRequiredActivities,
   ficheDuPorteur,
   formatMoney,
@@ -37,6 +39,7 @@ import {
   type GesteAChoix,
   type GesteFermable,
   type Jeu,
+  type PossessionDeLaFiche,
   type Renvoyable,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -269,26 +272,40 @@ function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte):
   };
 }
 
+/** Où est la possession `p`, dit en bout de sa ligne : en main, dans une autre panoplie, le Sort qu'un composant
+ *  favorise ou qu'il est à lier, le contenant où elle est rangée ; rien de ce qui est porté, que sa rubrique dit. */
+function ouEst(p: PossessionDeLaFiche): string | null {
+  switch (p.etat?.sorte) {
+    case 'enMain': return t('ecran.fiche.enMain');
+    case 'autrePanoplie': return t('ecran.fiche.autrePanoplie');
+    case 'portee': return null;
+    case 'composant': return p.etat.lie ?? t('ecran.fiche.aLier');
+    default: return p.contenant === null ? null : t('ecran.objet.contenant', { contenant: p.contenant.nom });
+  }
+}
+
+/** Le dessin d'un objet, sur sa page. */
+const iconeDe = (icone: string): Icone => ({ type: 'icone', id: 'icone', icone });
+
 /** Chaque possession de `f` en bouton qui la nomme, les équipées d'abord : il la choisit (`ouverte.objet`), la choisie,
- *  pressée, se laisse ; sa `page`, son nom nu, le contenant où elle est rangée et son nombre. */
+ *  pressée, se laisse ; sa `page`, son nom nu, son dessin, où elle est (`ouEst`) et son nombre. */
 const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte): Bouton[] => [...f.possessions]
-  .sort((a, b) => Number(b.equipee) - Number(a.equipee))
+  .sort((a, b) => Number(estEquipee(b)) - Number(estEquipee(a)))
   .map((p) => {
     const choisie = ouverte.objet === p.uid;
     const libelle = p.nombre > 1 ? t('ecran.fiche.possession', { libelle: p.libelle, nombre: p.nombre }) : p.libelle;
     return {
       ...boutonDeFiche(`possession/${p.uid}`, libelle, { porteur: f.id, ...(choisie ? {} : { objet: p.uid }) }, choisie),
       page: groupe(p.uid, p.libelle, [
-        ICONE_D_OBJET,
-        ...(p.contenant === null ? [] : [puce('ou', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null)]),
+        iconeDe(p.icone),
+        ...[ouEst(p)].flatMap((ou) => (ou === null ? [] : [puce('ou', ou, null)])),
         ...(p.nombre > 1 ? [puce('nombre', t('ecran.fiche.nombre', { nombre: p.nombre }), null)] : []),
       ]),
     };
   });
 
-/** Le dessin d'une possession, sur sa page, et celui d'une Faveur. */
-const ICONE_D_OBJET: Icone = { type: 'icone', id: 'icone', icone: 'objet/divers' };
-const ICONE_DE_FAVEUR: Icone = { type: 'icone', id: 'icone', icone: 'fichier/document' };
+/** Le dessin d'une Faveur. */
+const ICONE_DE_FAVEUR = iconeDe('fichier/document');
 
 /** Une entité `id` de nom `nom`, au ton neutre, faite de `elements`. */
 const groupe = (id: string, nom: string, elements: Element[], ton: Entite['ton'] = 'neutre'): Entite => ({ type: 'entite', id, ton, nom, elements });
@@ -301,20 +318,24 @@ const groupe = (id: string, nom: string, elements: Element[], ton: Entite['ton']
 function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, possessions: Bouton[], ouverte: FicheOuverte): Entite {
   const heros = placeDuHeros(etat, f.id) ? membreParId(etat, f.id) : undefined;
   const cat = catalogueDu(etat);
-  const nomDeLObjet = (uid: string | undefined) => f.possessions.find((p) => p.uid === uid)?.libelle ?? null;
+  /** La main `id` qui tient l'objet `uid` : son nom et son dessin, vide sans lui. */
+  const main = (id: 'main' | 'secondaire', uid: string | undefined, ton: Puce['ton'] = 'neutre'): Puce => {
+    const p = f.possessions.find((x) => x.uid === uid);
+    return { ...puce(id, t(`ecran.objet.${id}`), p?.libelle ?? null, null, ton), ...(p ? { icone: p.icone } : {}) };
+  };
   const panoplies = heros ? [groupe('panoplies', t('ecran.fiche.panoplies'), [
     ...(heros.loadouts ?? []).map((lo) => {
       const tenue = heros.activeLoadoutId === lo.id;
       return groupe(`panoplie/${lo.id}`, loadoutLabel(lo, heros, cat), [
-        puce('main', t('ecran.objet.main'), nomDeLObjet(lo.main)),
-        puce('secondaire', t('ecran.objet.secondaire'), nomDeLObjet(lo.secondaire), null, setADeuxMains(heros, lo, cat) ? 'ferme' : 'neutre'),
+        main('main', lo.main),
+        main('secondaire', lo.secondaire, setADeuxMains(heros, lo, cat) ? 'ferme' : 'neutre'),
         boutonDeGeste('prendre', t('ecran.fiche.prendre'), { verbe: 'prendreLaPanoplie', args: [f.id, lo.id] }, null, tenue),
         boutonDeGeste('oter', t('ecran.fiche.oter'), { verbe: 'supprimerLaPanoplie', args: [f.id, lo.id] }, refusDeSupprimerSet(etat, heros, lo.id)),
       ], tenue ? 'reussite' : 'neutre');
     }),
     boutonDeGeste('creer', t('ecran.fiche.creerLaPanoplie'), { verbe: 'creerLaPanoplie', args: [f.id] }, null),
   ])] : [];
-  const parSorte = (equipee: boolean) => possessions.filter((b) => f.possessions.find((p) => `possession/${p.uid}` === b.id)?.equipee === equipee);
+  const parSorte = (equipee: boolean) => possessions.filter((b) => f.possessions.some((p) => `possession/${p.uid}` === b.id && estEquipee(p) === equipee));
   const faveurs = etat.favors.filter((x) => x.heroId === f.id && x.sens === 'due').map((x) => {
     const id = `faveur/${x.id}`;
     const choisie = ouverte.objet === id;
@@ -522,7 +543,8 @@ function dossierDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[]
 
 /** La possession choisie de la fiche `f` (`FicheOuverte.objet`) en entité : son nom, au ton `reussite` quand elle est
  *  équipée ; son nombre, son argent et le contenant où elle est rangée en puces ; le bouton qui ouvre le Compendium sur
- *  l'objet du catalogue qu'elle instancie ; puis chacun de ses gestes
+ *  l'objet du catalogue qu'elle instancie ; sa page, son dessin, sa nature (`sous`) et ses faits (`fait/<k>`), ceux
+ *  de sa fiche au Compendium (`codexLookupById`) ; puis chacun de ses gestes
  *  (`gestesDeLObjet`), refusé avec sa raison : la porter, la tenir dans une main, l'utiliser, la ranger dans un
  *  contenant ou l'en sortir, la donner à un porteur à ses côtés, la poser au sol, l'évaluer, la détecter. */
 function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): Entite[] {
@@ -550,9 +572,14 @@ function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): En
     simple('evaluer'),
     simple('detecter'),
   ];
+  const fiche = p.renvoi ? codexLookupById(p.renvoi.categorie, p.renvoi.id) : undefined;
   return [{
-    ...groupe(p.uid, p.libelle, elements.filter((e): e is Element => e !== null), p.equipee ? 'reussite' : 'neutre'),
-    page: groupe(p.uid, p.libelle, [ICONE_D_OBJET, ...(p.contenant === null ? [] : [ligne('sous', t('ecran.objet.contenant', { contenant: p.contenant.nom }))])]),
+    ...groupe(p.uid, p.libelle, elements.filter((e): e is Element => e !== null), estEquipee(p) ? 'reussite' : 'neutre'),
+    page: groupe(p.uid, p.libelle, [
+      iconeDe(p.icone),
+      ...(fiche?.sub ? [ligne('sous', fiche.sub)] : []),
+      ...(fiche?.meta ?? []).map((x, i) => puce(`fait/${i}`, x.label, x.value)),
+    ]),
   }];
 }
 
