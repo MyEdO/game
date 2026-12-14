@@ -35,7 +35,7 @@ import { tickRound, tickTurn, type Duration } from './duration';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
@@ -49,7 +49,7 @@ import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { memeSource } from './suspension';
-import type { GameOp, PairedSense, PerSL } from './ops';
+import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -302,8 +302,7 @@ export function poserEtatAAuteur(
  *  Un État hors de l'édition de la partie ne se pose pas (`offertASonEdition`). CRB 116 l.3-35 ; #1816 */
 function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, duree: DureeDEtat | undefined, cat: Catalogue): void {
   etatExige(id, cat);
-  const entree = entreeDe('etats', id, cat);
-  if (entree && !offertASonEdition(entree, coeurDeLaPartie(cat), cat)) return;
+  if (entreeDe('etats', id, cat) && !entreeOfferteDe('etats', id, cat)) return;
   const premiers = pionsDuPremierGain(c, id, value, pose, cat);
   if (premiers <= 0) return;
   const pions = premiers + pionsDeLaSurcharge(c, id, pose, cat);
@@ -746,21 +745,27 @@ function opPorteuseDEtat(c: Combatant, conditionId: string, cat: Catalogue): Ext
   return undefined;
 }
 
+/** La fenêtre du retrait de l'État `conditionId` : celle de la dépense `retirerUnEtat` telle que l'édition de la partie
+ *  l'offre, sinon celle que l'op PORTEUSE déclare (`ResolveWindow`), quel que soit le type de son porteur.
+ *  LDB 17 l.61 ; CRB 025 l.11 ; CRB 042 l.137 */
+const fenetreDuRetrait = (c: Combatant, conditionId: string, cat: Catalogue): ResolveWindow | undefined =>
+  entreeDe('characteristics', 'determination', cat)?.options?.find((o) => o.id === 'retirerUnEtat')?.resolveWindow
+    ?? opPorteuseDEtat(c, conditionId, cat)?.resolveWindow;
+
 /**
  * FENÊTRE ouverte par un Point de Détermination sur l'État `conditionId` — `undefined` = REFUS.
  * SOURCE UNIQUE, PURE (`now` injecté), lue par le noyau (`depenserLaDetermination`) et par la raison
- * ci-dessous. La fenêtre est celle que l'op PORTEUSE déclare (`ResolveWindow`), quel que soit le type
- * de son porteur : rien ici ne nomme une famille d'entité.
+ * ci-dessous (`fenetreDuRetrait`).
  */
 export function fenetreDetermination(c: Combatant, conditionId: string, now: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Duration | undefined {
-  return resolveWindowDuration(opPorteuseDEtat(c, conditionId, cat)?.resolveWindow, c, now, rng, cat);
+  return resolveWindowDuration(fenetreDuRetrait(c, conditionId, cat), c, now, rng, cat);
 }
 
 /**
  * RAISON pour laquelle un Point de Détermination ne peut RIEN sur cet État — `undefined` = la dépense est ouverte.
  * Consommée par le store ET par l'UI (l'affordance porte sa raison au survol). Le verrou de l'État
- * (`raisonVerrouEtat`), puis, au cœur 4e, la fenêtre `'none'` que l'op porteuse déclare. LDB 17 l.61 ; LDB 16 l.117 ;
- * LDB 20 l.188 ; CRB 042 l.137
+ * (`raisonVerrouEtat`), puis la fenêtre `'none'` du retrait (`fenetreDuRetrait`). LDB 17 l.61 ; LDB 16 l.117 ; LDB 20 l.188 ;
+ * CRB 042 l.137
  */
 export function raisonRefusDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const inst = c.conditions.find((x) => x.id === conditionId);
@@ -773,7 +778,7 @@ export function raisonRefusDetermination(c: Combatant, conditionId: string, cat:
     if (verrou) return verrou;
   }
   const src = inst?.derivedFrom?.src;
-  if (!src || coeurDeLaPartie(cat) === '5e' || opPorteuseDEtat(c, conditionId, cat)?.resolveWindow !== 'none') return undefined;
+  if (!src || fenetreDuRetrait(c, conditionId, cat) !== 'none') return undefined;
   return t('cond.refusDeterminationVerrou', {
     cond: libelleDeRef('etats', { id: conditionId }, undefined, cat),
     src: libelleDeRef(src.category, { id: src.id }, undefined, cat),
@@ -787,13 +792,12 @@ export function refusDeReserveDeDetermination(resolve: number): string | undefin
 
 /**
  * Verdict UNIQUE d'une dépense de Détermination — `undefined` = ouverte. Lu par le gate `determination-en-reserve`, par
- * le geste `depenserLaDetermination` et par `DeterminationButton`. `conditionId` absent : l'immunité de Psychologie ou
- * les modificateurs de Critique, offerts au cœur 4e seul. LDB 17 l.59-61 ; CRB 025 l.7-11 ; #1816
+ * le geste `depenserLaDetermination` et par `DeterminationButton`. `conditionId` absent : seule la réserve compte ; l'offre
+ * de la dépense se juge sur sa donnée (`depense-offerte`). LDB 17 l.59-61
  */
 export function refusDeDetermination(c: Combatant, conditionId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const reserve = refusDeReserveDeDetermination(determinationDe(c));
-  if (reserve) return reserve;
-  if (!conditionId) return coeurDeLaPartie(cat) === '5e' ? t('houseRules.refus.horsCoeur', { id: 'determination', coeur: '5e' }) : undefined;
+  if (reserve || !conditionId) return reserve;
   if (!c.conditions.some((x) => x.id === conditionId)) return t('agate.stateNotCarried');
   return raisonRefusDetermination(c, conditionId, cat);
 }

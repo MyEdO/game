@@ -323,6 +323,7 @@ import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { libelleDeLaFermeture } from './libelles';
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
@@ -450,8 +451,10 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 }
 
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
- *  `depenserLaDetermination` et de son offre `gesteDeDetermination`. LDB 17 l.59-61 */
+ *  `depenserLaDetermination` et de son offre `gesteDeDetermination`, d'abord l'offre de la dépense par l'édition de la
+ *  partie (`characteristics.options`). LDB 17 l.59-61 ; CRB 025 l.11 */
 function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): string | null {
+  if (!entreeDe('characteristics', 'determination', catalogueDu(s))?.options?.some((o) => o.id === option)) return libelleDeLaFermeture('nonOffert');
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
     : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
       ?? (option === 'retirerUnEtat' ? (etat ? undefined : t('agate.stateNotCarried')) : s.battle ? undefined : t('cs.determinationHorsCombat'))) ?? null;

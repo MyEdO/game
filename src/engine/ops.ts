@@ -16,7 +16,7 @@
 import type { z } from 'zod';
 import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
-import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
@@ -417,10 +417,9 @@ export function isValidFormula(f: unknown): f is Formula {
  */
 export type ResolveWindow = z.output<typeof fenetreDeDeterminationSchema>;
 
-/** Résout la fenêtre ci-dessus en `Duration` sous `cat`, `undefined` pour un refus. PURE (`now` injecté).
- *  CRB 025 l.11 ; CRB 042 l.33, l.137 */
+/** Résout la fenêtre ci-dessus en `Duration` sous `cat`, `undefined` pour un refus. PURE (`now` injecté). */
 export function resolveWindowDuration(w: ResolveWindow | undefined, ref: Combatant, now: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Duration | undefined {
-  if (w === undefined || coeurDeLaPartie(cat) === '5e') return { scale: 'rounds', left: 1 };
+  if (w === undefined) return { scale: 'rounds', left: 1 };
   if (w === 'none') return undefined;
   if (w.scale === 'rounds') return { scale: 'rounds', left: resolveFormula(w.left, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) };
   return { scale: 'clock', until: now + resolveFormula(w.minutes, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) };

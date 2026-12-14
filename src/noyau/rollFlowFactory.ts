@@ -5,9 +5,9 @@
  * Se libérer/Étouffer, Test de compétence, Évaluation, Marchandage, Soin…) suit le MÊME cycle de
  * vie, jusqu'ici copié-collé par flux dans le store (~6 actions × ~10 lignes chacune) :
  *
- *   ouvrir (pending posé) → Lancer (`lancer`) → Chance : relancer (`relancer`, LDB 12 : jet propre
- *   raté, 1× max) ou +1 DR (`ajouterUnDR`, LDB 17 l.24) → Résilience : réussite garantie
- *   (`forcerLaReussite`, LDB 17 l.68 : AVANT le jet ou après un échec) → Appliquer / Annuler.
+ *   ouvrir (pending posé) → Lancer (`lancer`) → Chance : relancer (`relancer`) ou +1 DR (`ajouterUnDR`) →
+ *   réussite forcée (`forcerLaReussite`), chaque dépense telle que sa réserve l'offre (`characteristics.options`) →
+ *   Appliquer / Annuler. LDB 12 l.40 ; LDB 17 l.23-24, l.68 ; CRB 025 l.10, l.32
  *
  * La fabrique centralise la plomberie commune (gardes, dépense de Chance/Résilience, drapeau
  * `rerolled`, patch de re-rendu) ; chaque flux ne déclare QUE sa partie métier via `RollFlowSpec`
@@ -24,12 +24,11 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, entreeOfferteDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { TestPolicy } from '../engine/testPolicy';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
 import type { Combatant, Difficulty, ReverseQuery } from '../engine/types';
-import { canReroll } from '../engine/fortune';
 import { chanceInterdite } from '../engine/skills';
 import { availableResistance, markResistanceUsed, resistanceForcedSL, resistanceImproves, type MenaceId } from '../engine/menace';
 import { consommerLaRelance, freeRerollOf } from '../engine/activeFlags';
@@ -72,10 +71,10 @@ import { TestOutcome } from '../engine/testOutcome';
 import { canFixDie, influencesLocally } from './netOwnership';
 import { VERBES_DE_JET, type RollVerb } from './flowVerbs';
 import { tableTotale } from '../lib/tableTotale';
+import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { valeurDeLaReserve, varierLaReserve } from '../engine/talentEffects';
-import type { Coeur } from '../engine/modeleDeProgression';
+import { valeurDeLaReserve, varierLaReserve, type ReserveVariee } from '../engine/talentEffects';
 import { entreeDeFait, type FaitDeReserve } from '../engine/faits';
 
 // FENÊTRES D'INFLUENCE — prédicats PURS, écrits UNE fois, à côté des ops qui les exécutent
@@ -110,23 +109,32 @@ export const FERMETURES_DITES: ReadonlySet<FermetureDuJet> = new Set<FermetureDu
 /** Ce qui ferme chaque verbe de jet (`null` : ouvert), clôture (`valider`) comprise, lu par `RollFlowHandlers.fermetures`. */
 export type FermeturesDuJet = Record<RollVerb, FermetureDuJet | null>;
 
+/** Une dépense de réserve (`characteristics.options`), effective sous le cœur de la partie. */
+type DepenseDeReserve = NonNullable<EntreeDuDataset<'characteristics'>['options']>[number];
+
 /** Ressources d'influence du jeteur — dérivées du `Combatant`, ou fournies en primitives par une
  *  vue pure (rangée sans objet `Combatant`). Construite par `actorInfluenceView`, jamais à la main. */
 export interface RollActorView {
-  /** Le cœur de règles de la partie (`coeurDeLaPartie`). #6161 */
-  coeur: Coeur;
   peutPactiser: boolean;
   fortune: number;
-  /** La réserve qui paie le forçage. LDB 17 l.68 ; CRB 025 l.30 ; CRB 116 l.35 ; #6017 */
+  /** Ce que porte la réserve que débite le forçage (`forcerLaReussite.reserve`). LDB 17 l.68 ; CRB 025 l.30 ; CRB 116 l.35 ;
+   *  #6017 */
   resilience: number;
+  /** Les dépenses de Chance et de Résilience que jouent les verbes de même nom, telles que l'édition de la partie les
+   *  offre (`characteristics.options`), absentes sinon. LDB 17 l.23-24, l.68 ; CRB 025 l.10, l.32 */
+  relancer?: DepenseDeReserve;
+  ajouterUnDR?: DepenseDeReserve;
+  forcerLaReussite?: DepenseDeReserve;
+  /** Un Test relancé ne se relance plus : la règle de cadre `relance`, offerte à l'édition de la partie. LDB 12 l.40 */
+  relanceUnique: boolean;
   /** Relance GRATUITE armée (Bénédiction de Chance, `LDB 41`). */
   freeReroll: boolean;
   /** Aucun point de Chance à ce Test (`chanceInterdite`, CRB 047 l.77). */
   chanceInterdite: boolean;
 }
 
-/** État du jet de la rangée. `failed` se juge sur le jet PROPRE (`LDB 12 l.13`, cf. `canReroll`),
- *  jamais sur l'issue d'une opposition — celle-ci a son propre champ, `lost`. */
+/** État du jet de la rangée. `failed` se juge sur le jet PROPRE, jamais sur l'issue d'une opposition, qui a son propre
+ *  champ, `lost`. LDB 12 l.13 */
 export interface RollInfluenceView {
   rolled: boolean;
   failed: boolean;
@@ -151,29 +159,37 @@ export function actorInfluenceView(
   teste?: CeQueTeste,
   cat: Catalogue = catalogueDuProcessus(),
 ): RollActorView {
-  const coeur = coeurDeLaPartie(cat);
+  const chance = entreeDe('characteristics', 'chance', cat)?.options;
+  const forcerLaReussite = entreeDe('characteristics', 'resilience', cat)?.options?.find((o) => o.id === 'je-ne-faillirai-pas');
+  const reserve = forcerLaReussite?.reserve;
   return {
-    coeur,
-    peutPactiser: coeur === '4e' && !!actor && estUnHeros(actor) && recoitLaCorruption(actor),
+    peutPactiser: !!entreeOfferteDe('regles', 'sombre-pacte', cat) && !!actor && estUnHeros(actor) && recoitLaCorruption(actor),
     fortune: over?.fortune ?? actor?.fortune ?? 0,
-    resilience: over?.resilience ?? (actor ? valeurDeLaReserve(actor, coeur === '5e' ? 'fate' : 'perteDeResilience') : 0),
+    resilience: over?.resilience ?? (actor && reserve ? valeurDeLaReserve(actor, reserve) : 0),
+    relancer: chance?.find((o) => o.id === 'relancer'),
+    ajouterUnDR: chance?.find((o) => o.id === 'ajouterUnDR'),
+    forcerLaReussite,
+    relanceUnique: !!entreeOfferteDe('regles', 'relance', cat),
     freeReroll: freeRerollAvailable(actor, teste),
     chanceInterdite: !!actor && !!teste && !('puissance' in teste) && chanceInterdite(actor, teste, cat),
   };
 }
 
-/** Chance : LDB 17 l.23 ; LDB 12 l.40 ; CRB 025 l.10 ; CRB 076 l.95 ; relance gratuite : LDB 41. Fenêtre de `opReroll`. */
+/** Chance, ou relance gratuite. `failed` se juge sur le jet propre. Fenêtre de `opReroll`. LDB 17 l.23 ; LDB 12 l.13,
+ *  l.40 ; CRB 025 l.10 ; CRB 076 l.97 ; LDB 41 */
 export function fermetureDeLaRelance(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
   if (!v.rolled) return 'jetNonLance';
-  if (a.coeur === '4e' && !canReroll(v.failed, !!v.rerolled)) return v.rerolled ? 'dejaRelance' : 'jetReussi';
+  if (a.relanceUnique && v.rerolled) return 'dejaRelance';
+  if (a.relancer?.surEchecSeulement && !v.failed) return 'jetReussi';
   if (a.freeReroll) return null;
+  if (!a.relancer) return 'nonOffert';
   if (a.chanceInterdite) return 'chanceInterdite';
   return a.fortune > 0 ? null : 'sansChance';
 }
 
 /** Chance « +1 DR » : LDB 17 l.24 ; #1816. Fenêtre de `opBonusSL`. */
 export function fermetureDuBonus(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
-  if (a.coeur === '5e') return 'nonOffert';
+  if (!a.ajouterUnDR) return 'nonOffert';
   if (!v.rolled) return 'jetNonLance';
   if (a.chanceInterdite) return 'chanceInterdite';
   return a.fortune > 0 ? null : 'sansChance';
@@ -188,7 +204,7 @@ export function fermetureDuPacte(a: RollActorView, v: RollInfluenceView): Fermet
 /** « Je ne faillirai pas ! » : LDB 17 l.68 ; CRB 025 l.30-32. Composée par `fermetureDuForcage`, fenêtre de
  *  `forcerLaReussite`. */
 export function fermetureDeLaResilience(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
-  if (v.rolled && a.coeur === '5e') return 'nonOffert';
+  if (!a.forcerLaReussite || (v.rolled && !a.forcerLaReussite.apresLeJet)) return 'nonOffert';
   if (v.rolled && !v.failed && !v.lost) return 'jetReussi';
   return a.resilience > 0 ? null : 'sansResilience';
 }
@@ -579,15 +595,15 @@ export function opBonusSL<P extends PendingBase>(
 }
 
 /** « Je ne faillirai pas ! », dé par défaut ; sa fenêtre est `fermetureDuForcage`, jugée par l'appelant. Le point de
- *  la réserve qui paie le forçage (`RollActorView.resilience`) se journalise une fois le slot forcé posé, sur le canal
- *  du moment (`journaliser`). LDB 17 l.68 ; CRB 025 l.30-32 ; CRB 116 l.35 ; #6017 */
+ *  la réserve `reserve` que la dépense débite (`RollActorView.forcerLaReussite`) se journalise une fois le slot forcé
+ *  posé, sur le canal du moment (`journaliser`). LDB 17 l.68 ; CRB 025 l.30-32 ; CRB 116 l.35 ; #6017 */
 function opForceSuccess<P extends PendingBase>(
-  actor: Combatant, coeur: Coeur, resolveForced: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>,
+  actor: Combatant, reserve: ReserveVariee, resolveForced: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>,
 ): boolean {
   const patch = resolveForced();
   if (!patch) return false; // `null` = rien à forcer sur ce dé → pas de dépense
   let fait: FaitDeReserve | null = null;
-  const commis = commit(patch, { forced: true, touch: true, depense: () => { fait = varierLaReserve(actor, coeur === '5e' ? 'fate' : 'perteDeResilience', -1); } });
+  const commis = commit(patch, { forced: true, touch: true, depense: () => { fait = varierLaReserve(actor, reserve, -1); } });
   if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
   return commis;
 }
@@ -848,7 +864,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
           return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p)), die, tgt, sl, cur?.base), p);
         }
       : () => spec.resolve(s, loc.slot, actor, get, {}, p);
-    return opForceSuccess(actor, coeurDeLaPartie(catalogueDu(s)), resolveForced, get, set, loc.commit);
+    const reserve = garanti(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)).forcerLaReussite?.reserve, actor.id, 'réserve du forçage');
+    return opForceSuccess(actor, reserve, resolveForced, get, set, loc.commit);
   };
   const handlers: RollFlowHandlers = {
     fermetures(get, pid) {

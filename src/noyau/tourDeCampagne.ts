@@ -67,7 +67,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { fluxDerive, makeRNG } from '../engine/dice';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
-import { coeurDeLaPartie, entreeDe, offertASonEdition, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeOfferteDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Scene } from './monde/scene';
 
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, ou voyager par la route `route` vers le lieu `vers` au mode
@@ -594,7 +594,7 @@ function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
       set(touchActors(get()));
       if (fatigue.length) get().ecrireAuJournal(fatigue);
     }
-    if (heures <= base + 1e-9 || !offertASonEdition(entreeDe('regles', 'temps-de-voyage', catalogue)!, coeurDeLaPartie(catalogue), catalogue)) continue;
+    if (heures <= base + 1e-9 || !entreeOfferteDe('regles', 'temps-de-voyage', catalogue)) continue;
     const etapes = membres.flatMap((h) => etapeDeMarcheForcee(h, catalogue) ?? []);
     openSequence(get, set, { title: testDeRegle('temps-de-voyage', 'marche-forcee', catalogue).label, purpose: 'test', steps: nightBands(etapes) });
   }

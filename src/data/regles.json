@@ -4378,6 +4378,30 @@
     }
   },
   {
+    "id": "relance",
+    "type": "regles",
+    "label": "Relance",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-attirail-majeur-a-probabilites-de-von-meinkopt",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "0e94c9cdfae9b8f2"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 150,
+      "note": "LDB 12 l.40"
+    }
+  },
+  {
     "id": "tests-opposes",
     "type": "regles",
     "label": "Tests opposés",

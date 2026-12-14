@@ -165,7 +165,110 @@
     "source": {
       "book": "livre-de-base",
       "page": 34
-    }
+    },
+    "options": [
+      {
+        "id": "survivre",
+        "label": "Meurs un autre jour",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "depenser-du-destin",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "857da8cdb11fd340"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 170,
+          "note": "LDB 17 l.31"
+        }
+      },
+      {
+        "id": "eviter",
+        "label": "Comment ça a pu rater ?",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "depenser-du-destin",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "857da8cdb11fd340"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 170,
+          "note": "LDB 17 l.32"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "options": [
+          {
+            "id": "survivre",
+            "label": "Meurs un autre jour",
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "025",
+              "parts": [
+                {
+                  "kind": "blocs",
+                  "sec": "cheating-death",
+                  "secOcc": 1,
+                  "b0": 1,
+                  "b1": 1,
+                  "sum": "700a60d91527f998"
+                }
+              ]
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 133,
+              "note": "CRB 025 l.26"
+            }
+          },
+          {
+            "id": "eviter",
+            "label": "Comment ça a pu rater ?",
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "025",
+              "parts": [
+                {
+                  "kind": "blocs",
+                  "sec": "cheating-death",
+                  "secOcc": 1,
+                  "b0": 1,
+                  "b1": 1,
+                  "sum": "700a60d91527f998"
+                }
+              ]
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 133,
+              "note": "CRB 025 l.25"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "chance",
@@ -177,7 +280,112 @@
     "source": {
       "book": "livre-de-base",
       "page": 34
-    }
+    },
+    "options": [
+      {
+        "id": "relancer",
+        "label": "Relancer un Test",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "depenser-de-la-chance",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "dcd9fd94e10e3a77"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 170,
+          "note": "LDB 17 l.23"
+        },
+        "surEchecSeulement": true
+      },
+      {
+        "id": "ajouterUnDR",
+        "label": "Ajouter +1 DR",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "depenser-de-la-chance",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "dcd9fd94e10e3a77"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 170,
+          "note": "LDB 17 l.24"
+        }
+      },
+      {
+        "id": "promouvoir",
+        "label": "Agir en premier",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "depenser-de-la-chance",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "dcd9fd94e10e3a77"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 170,
+          "note": "LDB 17 l.25"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "options": [
+          {
+            "id": "relancer",
+            "label": "Relancer un Test",
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "025",
+              "parts": [
+                {
+                  "kind": "blocs",
+                  "sec": "spend-a-fortune-point-to",
+                  "secOcc": 1,
+                  "b0": 0,
+                  "b1": 0,
+                  "sum": "ff4d888ac3d7936f"
+                }
+              ]
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 133,
+              "note": "CRB 025 l.10"
+            },
+            "surEchecSeulement": false
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "resilience",
@@ -199,7 +407,9 @@
           "book": "livre-de-base",
           "page": 171,
           "note": "LDB 17 « Dépenser de la Résilience »"
-        }
+        },
+        "reserve": "perteDeResilience",
+        "apresLeJet": true
       },
       {
         "id": "je-te-renie",
@@ -210,6 +420,40 @@
           "page": 171,
           "note": "LDB 17 « Dépenser de la Résilience »"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "options": [
+          {
+            "id": "je-ne-faillirai-pas",
+            "label": "Je ne faillirai pas !",
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "025",
+              "parts": [
+                {
+                  "kind": "blocs",
+                  "sec": "achieving-the-impossible",
+                  "secOcc": 1,
+                  "b0": 1,
+                  "b1": 1,
+                  "sum": "62cad3f0223c838b"
+                }
+              ]
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 133,
+              "note": "CRB 025 l.32"
+            },
+            "reserve": "fate",
+            "apresLeJet": false
+          }
+        ]
       }
     ]
   },
@@ -224,7 +468,114 @@
       "book": "livre-de-base",
       "page": 171,
       "note": "LDB 17 « Résilience et Détermination »"
-    }
+    },
+    "options": [
+      {
+        "id": "immuniserALaPsychologie",
+        "label": "Immunité Psychologie",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "depenser-de-la-determination",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "e91ad7b09132355f"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 171,
+          "note": "LDB 17 l.59"
+        }
+      },
+      {
+        "id": "ignorerLesCritiques",
+        "label": "Ignorer les modificateurs de critique",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "depenser-de-la-determination",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "e91ad7b09132355f"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 171,
+          "note": "LDB 17 l.60"
+        }
+      },
+      {
+        "id": "retirerUnEtat",
+        "label": "Retirer un État",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "depenser-de-la-determination",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "e91ad7b09132355f"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 171,
+          "note": "LDB 17 l.61"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "options": [
+          {
+            "id": "retirerUnEtat",
+            "label": "Retirer un État",
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "025",
+              "parts": [
+                {
+                  "kind": "blocs",
+                  "sec": "spend-a-fortune-point-to",
+                  "secOcc": 1,
+                  "b0": 0,
+                  "b1": 0,
+                  "sum": "ff4d888ac3d7936f"
+                }
+              ]
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 133,
+              "note": "CRB 025 l.11 ; CRB 042 l.137 ; CRB 116 l.35"
+            },
+            "resolveWindow": {
+              "scale": "rounds",
+              "left": 1
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "extra-points",

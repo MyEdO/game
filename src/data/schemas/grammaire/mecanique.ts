@@ -171,6 +171,10 @@ const apFromSchema = enumNomme(
 /** Ressource de destin que l'op `gainResource` crédite. */
 export const ressourceDeDestinSchema = enumNomme({ fortune: 'Chance', fate: 'Destin' });
 
+/** Réserve qu'une dépense débite ou qu'un producteur fait varier (`varierLaReserve`) : la Chance et le Destin tels quels, la
+ *  Détermination et la perte de Résilience par le modèle de l'édition. LDB 17 ; CRB 025 l.30 ; CRB 116 l.35 */
+export const reserveVarieeSchema = enumNomme({ fortune: 'Chance', fate: 'Destin', determination: 'Détermination', perteDeResilience: 'perte de Résilience' });
+
 /** Sens d'arrondi de la fraction de l'op `lifeSteal`. */
 const arrondiSchema = enumNomme({ floor: 'inférieur', ceil: 'supérieur' });
 

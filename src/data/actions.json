@@ -712,7 +712,10 @@
     "label": "Immunité Psychologie",
     "icon": "action/se-defendre",
     "surface": "grille",
-    "gate": "determination-en-reserve",
+    "gate": [
+      "depense-offerte",
+      "determination-en-reserve"
+    ],
     "run": "immuniserALaPsychologie",
     "coutAction": "gratuit",
     "maison": "dépense d’un point de Détermination, hors Action/Mouvement — imputation du moteur.",
@@ -728,7 +731,10 @@
     "label": "Ignorer les modificateurs de critique",
     "icon": "journal/soin",
     "surface": "grille",
-    "gate": "determination-en-reserve",
+    "gate": [
+      "depense-offerte",
+      "determination-en-reserve"
+    ],
     "run": "ignorerLesCritiques",
     "coutAction": "gratuit",
     "maison": "dépense d’un point de Détermination, hors Action/Mouvement — imputation du moteur.",
@@ -744,7 +750,10 @@
     "label": "Retirer un État",
     "icon": "ressource/determination",
     "surface": "pastille-etat",
-    "gate": "determination-en-reserve",
+    "gate": [
+      "depense-offerte",
+      "determination-en-reserve"
+    ],
     "run": "retirerUnEtat",
     "candidates": "etats-retirables",
     "coutAction": "gratuit",
