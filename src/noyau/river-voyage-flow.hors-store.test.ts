@@ -362,10 +362,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
       continueRiverDayAfterCascade(getDuVoyage, set);
       const km = second ? 16 : 50;
       expect(get().travelPlan?.kmDone).toBe(km);
-      expect(get().journal.map((e) => texteDe(e))).toContain(second
-        ? 'Progression du jour : 16 km (dérive — 40 % de la vitesse).'
-        : 'Progression du jour : 50 km (vent +25 %).');
-      expect(get().travelPlan?.log).toMatchObject([{ kmFrom: 0, kmTo: km, river: { derive: second, vent: { force: 'leger', direction: 'arriere' } } }]);
+      expect(get().travelPlan?.log).toMatchObject([{ kmFrom: 0, kmTo: km, river: { derive: second, pourcentageDuVent: second ? 0 : 25, vent: { force: 'leger', direction: 'arriere' } } }]);
       expect(get().travelPlan?.river?.windForce).toBe('leger');
     } finally {
       vent.mockRestore();
@@ -530,7 +527,6 @@ describe('jour fluvial sans personne qui sache : les refus sont des entrées `re
       { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { action: t('step.riverRepair') } } },
       { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { skill: competence } } },
     ]);
-    expect(log[log.indexOf(refus[1]) + 1]).toEqual(ligneDeTexte(t('fleuve.sansBarreur')));
     expect(get().travelPlan?.river?.day).toMatchObject({ sansReparateur: true, sansBarreur: true });
   });
 });
@@ -590,7 +586,6 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     const j = get().journal.map((e) => texteDe(e)).join('\n');
     expect(j).toContain('Vent du jour'); // table des vents (l.21)
     expect(j).toMatch(/cap|barre|contrôle/); // conséquence de Navigation de l'étape (l.15), #295 Lot 1
-    expect(j).toContain('Progression du jour');
     // ENCHAÎNEMENT : la journée s'achève sur une halte de nuit OU l'arrivée (45 km ≈ une journée de barge).
     expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B').toBeTruthy();
   });
@@ -717,9 +712,9 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     expect(cur.kind).toBe('fleuveChoixDObstacle');
     expect(cur.options!.map((o) => o.key).sort()).toEqual(['deblayer', 'forcer']);
     expect(cur.defaultChoice, 'MSRC 7 l.128 : le choix revient aux Personnages').toBeUndefined();
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /^Progression du jour/.test(l)), 'le jour est suspendu au choix').toBe(false);
+    expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', 'le jour est suspendu au choix').toBeFalsy();
     drainChoosing('forcer');
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /^Progression du jour/.test(l)), `journal :\n${get().journal.map((e) => texteDe(e)).join('\n')}`).toBe(true);
+    expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', `journal :\n${get().journal.map((e) => texteDe(e)).join('\n')}`).toBeTruthy();
   });
 
   it('cadence COMMANDÉE (#2545) : après la décision, la suite du jour (Débris) se résout d’un bloc — aucun jet n’attend le joueur', () => {
@@ -734,7 +729,7 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     get().jetValider('cascade'); // « Valider » : le geste du joueur qui tranche
     const apres = get().pendingCascade;
     expect(apres?.purpose ?? null, `la fenêtre du JOUR s’est refermée — journal :\n${get().journal.map((e) => texteDe(e)).join('\n')}`).not.toBe('travelDay');
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /^Progression du jour/.test(l)), 'le jour est allé à son terme').toBe(true);
+    expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', 'le jour est allé à son terme').toBeTruthy();
   });
 
   it('FORCER au bélier → +10 Dégâts à la coque du groupe (l.128), dits sous le barrage', () => {

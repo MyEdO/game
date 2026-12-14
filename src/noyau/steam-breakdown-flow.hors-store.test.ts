@@ -4,7 +4,7 @@ import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { buildSeaPlan, applySteamBreakdown, engineerOf, runSeaDay } from './seaVoyageFlow';
+import { buildSeaPlan, applySteamBreakdown, continueSeaDayAfterExhaustion, engineerOf, runSeaDay } from './seaVoyageFlow';
 import { STEAM_BREAKDOWNS } from '../data';
 import { seedBattleRng, battleRng } from './battleRng';
 import type { WorldMap } from './worldMap';
@@ -83,6 +83,15 @@ describe('Panne de Vapeur — résolution first-class (MDG 12 l.313-352)', () =>
   it('« Rupture du réservoir » (coolMinutes 20+1d10) : les ~25 min de refroidissement coûtent des milles sur la journée', () => {
     applySteamBreakdown(get, set, entry('rupture-du-reservoir'), battleRng());
     expect(get().travelPlan!.sea!.milesToday).toBeLessThan(80); // refroidissement obligatoire → immobilisation mesurable
+  });
+
+  it('la panne immobilisante passe au relevé du jour clos : ses minutes et les milles qu’elle a coûtés (C8-d)', () => {
+    applySteamBreakdown(get, set, entry('rupture-du-reservoir'), battleRng());
+    continueSeaDayAfterExhaustion(get, set);
+    const [jour] = get().travelPlan!.log!;
+    expect(jour.sea!.panne).toEqual({ minutes: expect.any(Number), perdus: 80 - (jour.kmTo - jour.kmFrom) });
+    expect(jour.sea!.panne!.minutes).toBeGreaterThan(0);
+    expect(get().travelPlan!.sea!.panneDuJour, 'le jour suivant repart sans panne').toBeUndefined();
   });
 
   it('« Feu éteint » (Test étendu de Force + Métier) : les DEUX Tests de redémarrage sont roulés', () => {
