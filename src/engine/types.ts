@@ -859,8 +859,8 @@ export interface ActiveEffect {
    *  durée + la réf de l'enchant à retirer à l'expiration (`dropExpiredGrantedWeapons`). Calqué sur
    *  `conjuredSet`. (L'arme invoquée n'en a pas : son objet est retiré en bloc.) */
   enchantRef?: { itemUid: string; enchantId: string };
-  /** Relance gratuite, consommée à l'usage au point de relance des flux de jet (engine/activeFlags). LDB 41 ; CRB 048
-   *  l.76, l.96 */
+  /** Relance gratuite, consommée à l'usage au point de relance des flux de jet (engine/activeFlags).
+   *  LDB 41 ; CRB 048 l.76, l.96 */
   freeReroll?: boolean;
   /** La relance gratuite (`freeReroll`) ne vaut que pour un Test de ces Compétences (ids). CRB 048 l.76, l.96 */
   competencesDeRelance?: string[];
