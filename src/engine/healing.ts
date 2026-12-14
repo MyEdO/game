@@ -33,7 +33,7 @@ import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { EtatData } from '../data';
 import { regimeDesBlessures } from './regimeDesBlessures';
@@ -440,6 +440,6 @@ export function resolveWoundsHeal(
   const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, success, p.test), log, {}, cat);
   if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
   // LDB 09 l.263
-  if (!crb && coeurDeLaPartie(cat) !== '5e' && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
+  if (entreeOfferteDe('maladies', 'infection-mineure', cat) && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
   return { log, healed };
 }

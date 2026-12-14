@@ -386,7 +386,7 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
 
 describe('le journal rédige le Round d’un Test étendu, par son test et sa phase (#6921 ; LDB 12 l.174 ; CRB 076 l.113)', () => {
   const porteur = fixtureText('Ada');
-  const [arbalete, gobelin, kurt, dome] = ['Arbalète', 'Gobelin', 'Kurt', 'Dôme'].map((nom) => fixtureText(nom));
+  const [arbalete, gobelin, kurt, dome, dague, pierre, serrure] = ['Arbalète', 'Gobelin', 'Kurt', 'Dôme', 'Dague', 'Pierre', 'Serrure'].map((nom) => fixtureText(nom));
 
   it('chaque phase de chaque test a sa phrase, et la rupture est au ton de l’échec', () => {
     const cas: [EntreeDuJournal, string, 'neutre' | 'echec'][] = [
@@ -407,6 +407,15 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
       [{ sorte: 'etendu', test: 'dissipation', objet: dome, cumul: 2, cible: 3 }, 'Dissipation de Dôme : cumul 2/3 DR.', 'neutre'],
       [{ sorte: 'etendu', test: 'dissipation', objet: dome, cumul: 3, cible: 3 }, 'Dôme est dissipé.', 'neutre'],
       [{ sorte: 'etendu', test: 'dissipation', objet: dome, cumul: 0, cible: 3, echoue: true }, 'La Dissipation de Dôme échoue.', 'echec'],
+      [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 3, cible: 5 }, 'Ada avance son ouvrage : 3/5 DR (Dague).', 'neutre'],
+      [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 5, cible: 5 }, 'Ada avance son ouvrage : 5/5 DR (Dague).', 'neutre'],
+      [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 0, cible: 5, echoue: true }, 'Ada rate son ouvrage (Dague) : le travail repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'rituel', porteur, objet: pierre, cumul: 2, cible: 4 }, 'Ada focalise Pierre : 2/4 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'rituel', porteur, objet: pierre, cumul: 4, cible: 4 }, 'Ada achève le Rituel Pierre !', 'neutre'],
+      [{ sorte: 'etendu', test: 'rituel', porteur, objet: pierre, cumul: 0, cible: 4, echoue: true }, 'Ada rate le Rituel Pierre : la Focalisation repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 2, cible: 6 }, 'Serrure : DR cumulé 2 / 6.', 'neutre'],
+      [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 7, cible: 6 }, 'Serrure : réussi (DR cumulé 7 / 6).', 'neutre'],
+      [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 3, cible: 6, echoue: true }, 'Serrure : échoué (DR cumulé 3 / 6).', 'echec'],
     ];
     expect(cas.map(([e]) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual(cas.map(([, phrase, ton]) => [phrase, ton]));
   });
@@ -418,7 +427,9 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
     const menee: EntreeDuJournal = { sorte: 'etendu', test: 'dissipation', porteur, objet: fixtureText('Dôme'), cumul: 2, cible: 3, echoue: true };
     // @ts-expect-error la chirurgie n'est un Test étendu qu'au cœur LDB, où son cumul ne se rompt pas (LDB 10 l.184 ; CRB 038 l.88)
     const passeRompue: EntreeDuJournal = { sorte: 'etendu', test: 'chirurgie', porteur, objet: fixtureText('Kurt'), cumul: 0, cible: 7, echoue: true };
-    expect([rompue, menee, passeRompue]).toHaveLength(3);
+    // @ts-expect-error le Test de scène est collectif : il ne porte pas de meneur (LDB 12 l.174)
+    const sceneMenee: EntreeDuJournal = { sorte: 'etendu', test: 'scene', porteur, objet: fixtureText('Serrure'), cumul: 2, cible: 6 };
+    expect([rompue, menee, passeRompue, sceneMenee]).toHaveLength(4);
   });
 });
 

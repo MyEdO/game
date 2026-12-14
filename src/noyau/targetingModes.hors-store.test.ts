@@ -6,6 +6,7 @@
 import { etapeDuGenre } from './cargaison.testkit';
 import { poserLElan } from '../engine/elan';
 import { CORPS_A_CORPS, ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
+import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { currentTargetingMode, TILE_MODES, TARGETING_MODES } from './targetingModes';
@@ -43,8 +44,7 @@ const CAT = catalogueDeTest({
   'regles.json': [
     { id: 'avantage', type: 'regles', label: 'Avantage de test', desc: '', source: SOURCE,
       rangees: [{ id: 'par-point', label: 'Avantage', valeur: 10, famille: 'jet' }] },
-    { id: 'soutien', type: 'regles', label: 'Soutien de test', desc: '', source: SOURCE,
-      variants: [{ when: { coeur: '5e' }, rangees: [{ id: 'aide', label: 'Aide', famille: 'jet', sens: 'avantage' }] }] },
+    ...LIVRE_DES_COMPETENCES['regles.json'],
   ],
   'etats.json': [...ETATS_DU_COMBAT,
     { id: 'hemorragique', type: 'etats', label: 'Hémorragie de test', marqueCouleur: '#885555', source: SOURCE },

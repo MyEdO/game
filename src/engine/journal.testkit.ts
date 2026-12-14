@@ -92,7 +92,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'consequencePerdue': return sourceEnClair(e.source);
     case 'qualiteJugee': return `${e.evaluateur} ${e.lot} ${e.qualite}`;
     case 'chirurgie': return e.phase === 'interruption' ? e.soignant : `${e.soignant} ${e.patient}`;
-    case 'etenduEchoue': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
+    case 'etenduEchoue': return e.objet;
   }
 }
 

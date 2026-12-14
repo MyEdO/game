@@ -10,11 +10,11 @@ import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { restRecovery, type RestRoll } from '../engine/rest';
 import type { EntreeDuJournal } from '../engine/journal';
-import { catalogueDeTest, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const catalogueDeCauchemars = (nonCumulable: boolean) => catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
-  'regles.json': REGLES_DE_GUERISON,
+  'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF],
   'skills.json': [{
     type: 'skills', id: 'calme', label: 'Calme', characteristic: 'force-mentale', acces: 'base',
     source: { book: 'livre-de-base', page: 119 },

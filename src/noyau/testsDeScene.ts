@@ -37,6 +37,7 @@ import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import { recapDe } from './recapLine';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 export function creerActionsDesTestsDeScene(get: Get, set: Set) {
   return {
@@ -117,13 +118,12 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       const issue = progresDuRound(p, get().catalogue);
       if (!issue) return; // le Round courant doit avoir été lancé, chacune de ses rangées
       const { total, done } = issue;
-      // BORNE d'essais (Commerce d'opportunité, MDG 15 l.274-286 : « ≤ 3 tentatives ») — cible non
-      // atteinte à la DERNIÈRE tentative permise = une ISSUE (résolue par `outcome`), pas une boucle infinie. Un Test
-      // qui `echoue` (CRB 076 l.113) se ferme de même.
+      // MDG 15 l.274-286 ; CRB 076 l.113
       const exhausted = !done && (issue.echoue || (p.tentativesMax != null && roundsOuverts(p) >= p.tentativesMax));
+      const etendu = { sorte: 'etendu', test: 'scene', objet: dataLabel(p.label), cumul: total, cible: p.drCible } as const;
       if (done || exhausted) {
         sortirDeLHote(get, set, { pendingExtendedTest: null }, () => { // ferme la cascade-hôte aussi
-          get().ecrireAuJournal(ligneDeTexte(t('store.extendedDone', { label: p.label, issue: t(done ? 'store.extendedOk' : 'store.extendedKo'), total, target: p.drCible })));
+          get().ecrireAuJournal(done ? etendu : { ...etendu, echoue: true });
           if (done && p.flag) set({ flags: { ...get().flags, [p.flag]: true } }); // gate la suite (porte/serrure d'éditeur)
           // Issue de DOMAINE en donnée (kind-agnostique) : appliée qu'elle ait réussi ou buté sur `tentativesMax`.
           if (p.outcome) {
@@ -135,6 +135,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         return;
       }
       // Round suivant : la cascade-hôte (1 étape) reste, seul `pendingExtendedTest` gagne un Round (re-rendu).
+      get().ecrireAuJournal(etendu);
       set({ pendingExtendedTest: { ...p, total, rounds: [...p.rounds, ...rangeesDuRound(p, roundsOuverts(p) + 1)] } });
     },
     enfoncerLaPorte: () => {

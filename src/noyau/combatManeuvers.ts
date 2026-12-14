@@ -32,6 +32,7 @@ import {
   attackTestOf,
   defenseTestOf,
   armeADesarmer,
+  armeDeLaParadeOuDeLaMain,
   armeDeMainPrincipale,
 } from '../engine/combat';
 import { isInanimate, peutLancerLeTest } from '../engine/structures';
@@ -73,7 +74,7 @@ import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin } from './comb
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { sizeGap } from '../engine/size';
 import { EFFET_BATTU } from '../engine/effetsActifs';
-import { distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
+import { armeLeModeDeTouche, distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Op d'attaque gratuite (Frénésie/talent) — narrowing partagé. */
@@ -852,12 +853,15 @@ export function distraireFoes(scene: Scene | null, mover: Combatant, battle: Bat
     && (portee === undefined || distanceDeContact(scene, mover, c, cat) * sceneMetresPerTile(scene) <= portee));
 }
 
-/** Adversaires ÉLIGIBLES au désarmement de `c` : Engagés, pas de Taille supérieure, une arme tenue à perdre
- *  (`armeADesarmer`) — SOURCE UNIQUE : gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.306 ;
- *  CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
+/** Adversaires ÉLIGIBLES au désarmement de `c` : Engagés, pas de Taille supérieure, une arme tenue à perdre, celle du
+ *  mode de touche que `c` arme (`armeDeLaParadeOuDeLaMain`), sinon celle de l'action (`armeADesarmer`) — SOURCE UNIQUE :
+ *  gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
 export function adversairesADesarmer(c: Combatant, combatants: readonly Combatant[], resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const armeAPerdre = armeLeModeDeTouche(c, 'desarmement', cat)
+    ? (f: Combatant) => armeDeLaParadeOuDeLaMain(f, undefined, resolveTrapping)
+    : (f: Combatant) => armeADesarmer(f, resolveTrapping, cat);
   return engagesDe(c, combatants, cat).filter((f) =>
-    campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeADesarmer(f, undefined, resolveTrapping, cat));
+    campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeAPerdre(f));
 }
 
 /** Les alliés au contact de `c` (`alliesAuContactParmi`) qui portent comme lui le Talent qui transmet le Momentum au rang
@@ -936,7 +940,7 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
   const { teste, ligne } = corpsACorps(mover, armeDeMainPrincipale(mover, cat));
   const { flags, gameTime } = get();
   const bonusSlOnSuccess = talentTestSLBonus(mover, teste, (cond) => evalCondition(cond, { flags, gameTime, roundDeCombat: true, actionDuTest: 'desarmer' }, cat), cat);
-  const tenue = armeADesarmer(foe, undefined, objetDuNarratif(get().campaignNarratif, cat), cat);
+  const tenue = armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, cat), cat);
   const adverse = corpsACorps(foe, tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat));
   const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, 0, cat, adverse.ligne);
   return monoStep({

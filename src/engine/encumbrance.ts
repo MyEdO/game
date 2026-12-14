@@ -9,7 +9,7 @@ import { flyMeters } from './traits/dispatch';
 import { malusAuPlancher } from './characteristics';
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as encumbranceTiersDef from '../data/schemas/defs/encumbranceTiers';
-import { coeurDeLaPartie, collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 
@@ -77,5 +77,5 @@ export function effectiveMovement(c: Combatant, cat: Catalogue = catalogueDuProc
   const mouvement = pieds ? (pieds >= 2 ? Math.min(base, 1) : Math.ceil(base / 2))
     : (part === 0.5 || traumaMovementHalved(c, cat)) ? Math.floor(base / 2) + prosthesisMoveRestore(c) : base;
   // CRB 037 l.65 : boire lève le plafond, une immobilisation prime toujours.
-  return c.thirst?.joursAvantMort != null && coeurDeLaPartie(cat) === '5e' ? Math.min(mouvement, 1) : mouvement;
+  return c.thirst?.joursAvantMort != null ? Math.min(mouvement, 1) : mouvement;
 }

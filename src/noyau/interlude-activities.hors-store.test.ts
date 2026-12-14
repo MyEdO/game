@@ -186,7 +186,8 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.getState().jetValider('activite');
     expect(hero().ritual).toBeUndefined();
     expect(st().left).toBe(1);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/achève le Rituel/);
+    const rituel = { sorte: 'etendu', test: 'rituel', porteur: nomDe(h), objet: findSpellById('graver-une-pierre-d-ogham')!.label, cible: 25 };
+    expect(banc.getState().journal.filter((e) => e.sorte === 'etendu'), 'chaque Round dit son cumul, l’achèvement compris (VDM 02 l.777)').toEqual([{ ...rituel, cumul: 10 }, { ...rituel, cumul: 30 }]);
   });
 
   it('Rituel au NI FORMULE (`cn: null`, #879 volet 2) : `openRitualFocus` refuse, non engageable en Activité', () => {
