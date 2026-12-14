@@ -39,6 +39,9 @@ export type Ton = 'neutre' | (typeof TONS_DU_THEME)[number] | 'ferme';
  *  jouer (la case libre d'un emplacement rapide). */
 export interface Ligne {
   type: 'ligne'; id: string; ton: Ton; texte: string; detail: string | null; touche: Touche | null;
+  /** Les pages d'un parcours à étapes, chacune un bouton qui y va : la pressée, l'ouverte ; refusée, une page au-delà de
+   *  la première qui ne se quitte pas. Le texte dit l'ouverte et son rang. Le kit les rend, Godot non (`ChampDuKit`). */
+  etapes?: ChampDuKit<Bouton[]>;
   /** Une issue du prix avant le dé, en points de pourcentage. Le texte reste lisible seul. */
   enjeu?: { issue: string; pourcent: number; enPlus: boolean; seuil?: number; mefiance?: boolean };
   /** Les deux montants déjà libellés, pour barrer le prix initial. */
@@ -60,6 +63,8 @@ export interface Puce {
   type: 'puce'; id: string; ton: Ton; libelle: string; valeur: string | null; detail: string | null; jeu: Jeu | null;
   /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
   icone?: string;
+  /** ce qu'elle désigne, ouvert (`Bouton.page`). */
+  page?: Entite;
 }
 
 /** Une jauge : sa valeur courante sur son maximum, et ce qu'elle dit. */
@@ -209,6 +214,8 @@ export interface Choix {
   valeurs: Bouton[];
   /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
   icone?: string;
+  /** ce qu'il règle, ouvert (`Bouton.page`). */
+  page?: Entite;
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
@@ -394,6 +401,9 @@ export const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }
 export const choix = (id: string, libelle: string, valeurs: Bouton[], type: Choix['type'] = 'choix'): Choix => ({
   type, id, ton: 'neutre', libelle, focus: false, refus: null, valeurs,
 });
+
+/** Une entité `id` de nom `nom`, faite de `elements`, à son ton. */
+export const entite = (id: string, nom: string, elements: Element[], ton: Ton = 'neutre'): Entite => ({ type: 'entite', id, ton, nom, elements });
 
 /** Une ligne. */
 export const ligne = (id: string, texte: string, ton: Ton = 'neutre', detail: string | null = null): Ligne => ({ type: 'ligne', id, ton, texte, detail, touche: null });

@@ -95,6 +95,9 @@ const prefixees = (prefixe: string, table: Record<string, number[]>): Record<str
  *  plaques ; le camp d'un testeur dans la place `gauche` ou `droite` (`PLACES_DU_CAMP`).
  *  L'identité d'un héros (`ficheDuHeros`, `fiche.ts`) : sa tête, ses mesures, ses réserves sous le filet ; les cinq
  *  onglets de ses sections, une section absente laissant le sien vide.
+ *  Le choix de la création (`creationDuHeros`, `creation.ts`) : quatre rangées, les deux dernières sous un filet, la
+ *  rangée haute des deuxième et troisième ; le corps, la liste et son pied ; une place en couvre d'autres seulement
+ *  quand aucune page ne les porte ensemble.
  *  L'issue (`issueAuxPlaces`) : sous la bannière, ce que l'issue laisse, sur sa largeur ; la sortie.
  *  Le carton d'un arrêt : la vignette, le titre, le texte jusqu'au geste (de toute la largeur du titre sans sceau à
  *  droite : `texte-plein`), les cartes du choix (ou les paies et les parts qui les règlent) posées sur le bas du texte
@@ -118,6 +121,8 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'carton/vignette': [20, 24, 140, 140], 'carton/tete': [184, 22, 734, 34], 'carton/texte': [184, 60, 654, 154], 'carton/texte-plein': [184, 60, 734, 154],
   'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
   ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32] as Rect])),
+  'choix/rangee-1': [19, 15, 428, 104], 'choix/rangee-2': [19, 119, 428, 48], 'choix/rangee-3': [19, 167, 428, 149], 'choix/rangee-4': [19, 316, 428, 112],
+  'choix/rangees-2-3': [19, 119, 428, 197], 'choix/corps': [19, 15, 428, 352], 'choix/pied': [19, 375, 428, 53],
   'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   'carton/gestes': [20, 218, 902, 40],
 };

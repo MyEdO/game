@@ -53,6 +53,7 @@ import {
   boutonDeGeste,
   boutonDuNoyau,
   choix,
+  entite,
   formulaireDuNoyau,
   jauge,
   ligne,
@@ -299,7 +300,7 @@ const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte): Bouton
     const libelle = p.nombre > 1 ? t('ecran.fiche.possession', { libelle: p.libelle, nombre: p.nombre }) : p.libelle;
     return {
       ...boutonDeFiche(`possession/${p.uid}`, libelle, { porteur: f.id, ...(choisie ? {} : { objet: p.uid }) }, choisie),
-      page: groupe(p.uid, p.libelle, [
+      page: entite(p.uid, p.libelle, [
         iconeDe(p.icone),
         ...[ouEst(p)].flatMap((ou) => (ou === null ? [] : [puce('ou', ou, null)])),
         ...(p.nombre > 1 ? [puce('nombre', t('ecran.fiche.nombre', { nombre: p.nombre }), null)] : []),
@@ -310,10 +311,10 @@ const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte): Bouton
 /** La page des Attaques de `f` : chaque arme en entité, son dessin, la valeur de son Test, ses Dégâts (`degats`, sa
  *  formule ; `degats/total`, leur total), son Allonge ou sa Portée, la note de ses Dégâts conditionnels, ses Atouts et
  *  Défauts, chacun en puce, et le bouton qui ouvre le Compendium sur elle. */
-const pageDesAttaques = (f: FicheDuPorteur): Entite => groupe('attaques', t('ecran.statbloc.attaques'), f.armes.map((a, i) => {
+const pageDesAttaques = (f: FicheDuPorteur): Entite => entite('attaques', t('ecran.statbloc.attaques'), f.armes.map((a, i) => {
   const { degats, portee, allonge, conditionnels } = a.profil;
   const note = noteDesConditionnels(conditionnels);
-  return groupe(`arme/${i}`, a.libelle, [
+  return entite(`arme/${i}`, a.libelle, [
     iconeDe(a.icone),
     puce('test', t('ecran.statbloc.test'), String(a.valeur)),
     ...(degats ? [puce('degats', t('codex.fiche.degats'), damageString(degats.formule)), puce('degats/total', t('codex.fiche.degats'), String(degats.total))] : []),
@@ -326,9 +327,6 @@ const pageDesAttaques = (f: FicheDuPorteur): Entite => groupe('attaques', t('ecr
 
 /** Le dessin d'une Faveur. */
 const ICONE_DE_FAVEUR = iconeDe('fichier/document');
-
-/** Une entité `id` de nom `nom`, au ton neutre, faite de `elements`. */
-const groupe = (id: string, nom: string, elements: Element[], ton: Entite['ton'] = 'neutre'): Entite => ({ type: 'entite', id, ton, nom, elements });
 
 /** La page des possessions de `f` : les panoplies d'un héros du groupe (`panoplie/<id>`, celle qu'il tient au ton
  *  `reussite`), chaque main en puce, au ton `ferme` quand l'arme de l'autre main la prend, les gestes qui la prennent et
@@ -343,10 +341,10 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     const p = f.possessions.find((x) => x.uid === uid);
     return { ...puce(id, t(`ecran.objet.${id}`), p?.libelle ?? null, null, ton), ...(p ? { icone: p.icone } : {}) };
   };
-  const panoplies = heros ? [groupe('panoplies', t('ecran.fiche.panoplies'), [
+  const panoplies = heros ? [entite('panoplies', t('ecran.fiche.panoplies'), [
     ...(heros.loadouts ?? []).map((lo) => {
       const tenue = heros.activeLoadoutId === lo.id;
-      return groupe(`panoplie/${lo.id}`, loadoutLabel(lo, heros, cat), [
+      return entite(`panoplie/${lo.id}`, loadoutLabel(lo, heros, cat), [
         main('main', lo.main),
         main('secondaire', lo.secondaire, setADeuxMains(heros, lo, cat) ? 'ferme' : 'neutre'),
         boutonDeGeste('prendre', t('ecran.fiche.prendre'), { verbe: 'prendreLaPanoplie', args: [f.id, lo.id] }, null, tenue),
@@ -362,18 +360,18 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     const requises = favorRequiredActivities(x.level);
     return {
       ...boutonDeFiche(id, x.owedTo, { porteur: f.id, ...(choisie ? {} : { objet: id }) }, choisie),
-      page: groupe(x.id, x.owedTo, [
+      page: entite(x.id, x.owedTo, [
         ICONE_DE_FAVEUR,
         puce('niveau', t(`ecran.faveur.${x.level}`), null),
         ...(requises === null ? [] : [jauge('solde', t('ecran.faveur.solde'), [x.progress, requises])]),
       ]),
     };
   });
-  return groupe('possessions', t('ecran.statbloc.possessions'), [
+  return entite('possessions', t('ecran.statbloc.possessions'), [
     ...panoplies,
-    groupe('porte', t('ecran.fiche.porte'), parSorte(true)),
-    groupe('vrac', t('ecran.fiche.vrac'), parSorte(false)),
-    ...(faveurs.length ? [groupe('faveurs', t('ecran.fiche.faveurs'), faveurs)] : []),
+    entite('porte', t('ecran.fiche.porte'), parSorte(true)),
+    entite('vrac', t('ecran.fiche.vrac'), parSorte(false)),
+    ...(faveurs.length ? [entite('faveurs', t('ecran.fiche.faveurs'), faveurs)] : []),
   ]);
 }
 
@@ -385,8 +383,8 @@ function faveurDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[] 
   const nom = t('ecran.faveur.nom', { niveau: t(`ecran.faveur.${x.level}`) });
   const requises = favorRequiredActivities(x.level);
   return [{
-    ...groupe(objet, nom, [boutonDeGeste('rompre', t('ecran.faveur.rompre'), { verbe: 'rompreLaFaveur', args: [f.id, x.id] }, null)]),
-    page: groupe(x.id, nom, [
+    ...entite(objet, nom, [boutonDeGeste('rompre', t('ecran.faveur.rompre'), { verbe: 'rompreLaFaveur', args: [f.id, x.id] }, null)]),
+    page: entite(x.id, nom, [
       ICONE_DE_FAVEUR,
       ligne('sous', t('ecran.faveur.due', { creancier: x.owedTo })),
       ligne('nature', x.desc),
@@ -510,8 +508,8 @@ function dossierDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[]
   if (b.place !== undefined && !n) infos.push(puce('place', t('ecran.bien.place'), String(b.place)));
   const etatDuBien: Element[] = v?.desc ? [ligne('livre', v.desc)] : [];
   const decrire = (xs: readonly { libelle: string; desc?: string | null }[]) => xs.map((x, i) =>
-    groupe('trait/' + i, x.libelle, x.desc ? [ligne('texte', x.desc)] : []));
-  if (b.traits.length) etatDuBien.push(groupe('traits', t('ecran.bien.traits'), decrire(b.traits)));
+    entite('trait/' + i, x.libelle, x.desc ? [ligne('texte', x.desc)] : []));
+  if (b.traits.length) etatDuBien.push(entite('traits', t('ecran.bien.traits'), decrire(b.traits)));
   if (n) {
     if (b.eau !== undefined) etatDuBien.push(puce('eau', t('ecran.bien.eau'), String(b.eau)));
     if (b.vivres !== undefined) etatDuBien.push(puce('vivres', t('ecran.bien.vivres'), String(b.vivres)));
@@ -527,7 +525,7 @@ function dossierDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[]
     valeurs: b.embarquer.choix.map((c, i) => boutonDeGeste('embarquement/' + i, c.nom, c.geste, c.refus)),
   });
   if (b.abandon) gestes.push(choisir('abandon', t('ecran.bien.abandonner')));
-  const chargement: Element[] = b.lots.map((lot, i) => groupe('lot/' + i, lot.nom, [
+  const chargement: Element[] = b.lots.map((lot, i) => entite('lot/' + i, lot.nom, [
     puce('enc', t('ecran.bien.encombrement'), String(lot.enc)),
     ...(lot.destinations.length ? lot.destinations.map((x, j) => formulaireDuNoyau('transfert/' + i + '/' + j,
       t('ecran.bien.transfert', { nom: x.nom }), x, [{
@@ -535,28 +533,28 @@ function dossierDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[]
         min: x.maxEnc ? 1 : 0, max: x.maxEnc, pas: 1, valeur: x.maxEnc,
       }])) : [ligne('refus', t('cg.aucunPorteurColocalise'), 'alerte')]),
   ]));
-  if (b.objets.length) chargement.push(groupe('objets', t('ecran.statbloc.possessions'), b.objets.map((x, i) => ligne('objet/' + i, x))));
-  if (b.embarques.length) chargement.push(groupe('abord', t('ecran.bien.aBord'), b.embarques.map((x, i) => groupe('bien/' + i, x.nom, [
+  if (b.objets.length) chargement.push(entite('objets', t('ecran.statbloc.possessions'), b.objets.map((x, i) => ligne('objet/' + i, x))));
+  if (b.embarques.length) chargement.push(entite('abord', t('ecran.bien.aBord'), b.embarques.map((x, i) => entite('bien/' + i, x.nom, [
     puce('place', t('ecran.bien.place'), String(x.enc)), boutonDeGeste('debarquement/' + i, t(`ecran.bien.${NOM_DE_VERBE.debarquer}`), x.geste, x.refus),
   ]))));
   const volets = [
-    groupe('etat', t('ecran.bien.etat'), etatDuBien),
-    ...(n ? [groupe('equipage', t('ecran.bien.equipage'), [
+    entite('etat', t('ecran.bien.etat'), etatDuBien),
+    ...(n ? [entite('equipage', t('ecran.bien.equipage'), [
       puce('equipage', t('ecran.bien.equipage'), String(n.crew)),
       ...(n.sail ? [puce('voiles', t('ecran.bien.voiles'), String(n.sail.crew))] : []),
       puce('pertes', t('ecran.bien.pertes'), String(b.pertes)),
       ...b.equipage.map((x, i) => puce('role/' + i, x.nom ?? t('ecran.bien.equipage'), String(x.nombre))),
     ])] : []),
-    groupe('charge', n ? t('ecran.bien.cargaison') : t('ecran.bien.chargement'), chargement.length ? chargement : [ligne('vide', t('ecran.bien.vide'))]),
-    ...(n ? [groupe('ameliorations', t('ecran.bien.ameliorations'), b.ameliorations.length ? decrire(b.ameliorations) : [ligne('vide', t('ecran.bien.aucune'))])] : []),
+    entite('charge', n ? t('ecran.bien.cargaison') : t('ecran.bien.chargement'), chargement.length ? chargement : [ligne('vide', t('ecran.bien.vide'))]),
+    ...(n ? [entite('ameliorations', t('ecran.bien.ameliorations'), b.ameliorations.length ? decrire(b.ameliorations) : [ligne('vide', t('ecran.bien.aucune'))])] : []),
   ];
-  const actif = volet === 'abandon' && b.abandon ? groupe('abandon', t('ecran.bien.abandonner'), [
+  const actif = volet === 'abandon' && b.abandon ? entite('abandon', t('ecran.bien.abandonner'), [
     ligne('perte', t('ecran.bien.perte'), 'alerte'), boutonDeGeste('confirmer', t('ecran.bien.confirmer'), b.abandon.geste, b.abandon.refus),
   ]) : volets.find((v) => v.id === volet) ?? volets[0];
-  return [groupe('dossier/' + uid, b.nom, [
-    groupe('identite', b.nom, infos), groupe('profil', b.modele, profil),
-    groupe('volets', b.nom, volets.map((v) => choisir(v.id, v.nom))),
-    groupe('gestes', b.nom, gestes), groupe('contenu', actif.nom, actif.elements),
+  return [entite('dossier/' + uid, b.nom, [
+    entite('identite', b.nom, infos), entite('profil', b.modele, profil),
+    entite('volets', b.nom, volets.map((v) => choisir(v.id, v.nom))),
+    entite('gestes', b.nom, gestes), entite('contenu', actif.nom, actif.elements),
     boutonDeFiche('retour', t('ecran.bien.retour'), { porteur: f.id }, false),
   ])];
 }
@@ -594,8 +592,8 @@ function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): En
   ];
   const fiche = p.renvoi ? codexLookupById(p.renvoi.categorie, p.renvoi.id) : undefined;
   return [{
-    ...groupe(p.uid, p.libelle, elements.filter((e): e is Element => e !== null), estEquipee(p) ? 'reussite' : 'neutre'),
-    page: groupe(p.uid, p.libelle, [
+    ...entite(p.uid, p.libelle, elements.filter((e): e is Element => e !== null), estEquipee(p) ? 'reussite' : 'neutre'),
+    page: entite(p.uid, p.libelle, [
       iconeDe(p.icone),
       ...(fiche?.sub ? [ligne('sous', fiche.sub)] : []),
       ...(fiche?.meta ?? []).map((x, i) => puce(`fait/${i}`, x.label, x.value)),
@@ -619,7 +617,7 @@ export function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): ZonesDe
     'fiche.gestes': [boutonDeFiche('fermer', t('ecran.fiche.fermer'), null, false)],
     'fiche.profil': profilDeLaFiche(f),
     'fiche.sections': (Object.keys(SECTIONS_DU_STATBLOC) as (keyof typeof SECTIONS_DU_STATBLOC)[]).flatMap((k): Entite[] =>
-      sections[k].length ? [{ ...groupe(`section/${k}`, t(SECTIONS_DU_STATBLOC[k]), sections[k]), ...(pages[k] ? { page: pages[k] } : {}) }] : []),
+      sections[k].length ? [{ ...entite(`section/${k}`, t(SECTIONS_DU_STATBLOC[k]), sections[k]), ...(pages[k] ? { page: pages[k] } : {}) }] : []),
     'fiche.source': f.source === null ? [] : [terme(puce('source', t('ecran.statbloc.source', { source: f.source.libelle }), null), f.source)],
     'fiche.objet': objetDeLaFiche(etat, f, ouverte),
   };

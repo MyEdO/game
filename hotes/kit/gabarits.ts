@@ -33,6 +33,7 @@ import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
 import { TOUR, barreDuTour, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
 import { dossier } from './dossier';
+import { creationDuHeros } from './creation';
 import { FICHE, ficheDuHeros } from './fiche';
 import { HAMEAU, VOYAGE, hameauDuKit, voyageDuKit, type DessinsDuVoyage, type VuesDuVoyage } from './voyage';
 import { listeAChoisir } from './saisies';
@@ -67,7 +68,8 @@ export interface Gabarit {
   classe?: 'lieu';
 }
 
-/** Les gabarits d'écran. `gestion` : la compagnie à composer (`nouvelle-partie`), créer le sien avant de recruter.
+/** Les gabarits d'écran. `creation` : la création d'un héros (`creationDuHeros`), la frise de ses pages, le choix de la
+ *  page ouverte et son détail, le héros en création et les gestes de la page. `gestion` : la compagnie à composer (`nouvelle-partie`), créer le sien avant de recruter.
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
@@ -75,6 +77,15 @@ const GABARITS_PAR_ZONES = {
   combat: TOUR,
   fenetreDeCombat: FENETRE_DE_COMBAT,
   fiche: FICHE,
+  creation: {
+    cadres: [
+      { role: 'etapes', ruban: '', zones: ['creation.titre', 'groupe.gestes'] },
+      { role: 'choix', ruban: '', zones: ['creation.corps'] },
+      { role: 'detail', ruban: '', zones: [] },
+      { role: 'heros-neuf', ruban: '', zones: ['groupe.gestes', 'creation.gestes'] },
+    ],
+    socle: ['groupe.heros'],
+  },
   gestion: {
     titre: { icone: 'repos/chope', zone: 'groupe.titre' },
     cadres: [
@@ -243,6 +254,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'combat') return barreDuTour(lues, d);
   if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d);
   if (nom === 'fiche') return dossier(lues, d, o.avis) || ficheDuHeros(lues, d, o);
+  if (nom === 'creation') return creationDuHeros(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];

@@ -1,0 +1,124 @@
+// @vitest-environment jsdom
+// MyEdO/game#6916
+import { describe, expect, it } from 'vitest';
+import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { Bouton, Choix, Element, Entite, Jauge, Ligne, Puce } from '../../src/hote/elements';
+import { creationDuHeros } from './creation';
+import type { DessinsDeLHote } from './elements';
+
+const dessins: DessinsDeLHote = {
+  icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '', figurine: () => '',
+  motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
+};
+const bouton = (id: string, libelle: string, o: Partial<Bouton> = {}): Bouton => ({
+  type: 'bouton', id, libelle, jeu: { type: id, args: [] }, presse: false, focus: false, touche: null, refus: null, detail: null, ...o,
+});
+const puce = (id: string, libelle: string, valeur: string | null = null): Puce => ({ type: 'puce', id, ton: 'neutre', libelle, valeur, detail: null, jeu: null });
+const ligne = (id: string, texte: string): Ligne => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
+const jauge = (id: string, libelle: string, courant: number, max: number): Jauge => ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte: `${courant} / ${max}` });
+const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, ton: 'neutre', nom, elements });
+const choix = (id: string, valeurs: Bouton[], page?: Entite): Choix => ({ type: 'choix', id, ton: 'neutre', libelle: id, focus: false, refus: null, valeurs, ...(page ? { page } : {}) });
+/** Un compteur de 0 à `sur`, `n` pressé, chaque pas au-delà refusé. */
+const compteur = (id: string, n: number, sur: number, page: Entite) =>
+  choix(id, Array.from({ length: sur + 1 }, (_, k) => bouton(`${id}/${k}`, String(k), { presse: k === n, refus: k > n ? 'Plus rien à répartir.' : null })), page);
+
+const PAGES = ['species', 'career', 'chars', 'star', 'presentation'];
+/** Les zones de la création ouverte à la page `ouverte`, son corps `corps`, la suivante refusée de `refus`. */
+const zones = (ouverte: string, corps: Element[], refus: string | null = null): Partial<ZonesDeLEcran> => ({
+  'creation.titre': [{ ...ligne('page', 'titre'), etapes: PAGES.map((p) => bouton(p, `Page ${p}`, { presse: p === ouverte, jeu: { creation: { geste: 'page', args: [p as 'chars'] } } })) }],
+  'creation.corps': corps,
+  'creation.gestes': [bouton('precedente', 'Précédent'), bouton('suivante', 'Suivant', { refus })],
+  'groupe.gestes': [bouton('creer', 'Créer', { page: entite('heros', 'Astrid <neuve>', [
+    entite('acquis/species', 'Race', [puce('valeur', 'Humains'), puce('gain/px', 'PX', '+20 PX')]),
+    entite('acquis/chars', 'Caractéristiques', [puce('gain/px', 'PX', '+50 PX')]),
+  ]) })],
+});
+/** Une Caractéristique tirée : sa page (son dé, sa valeur, ce dont elle se compose). */
+const tiree = (cle: string, nom: string, de: number, valeur: number): Puce => ({ ...puce(`carac/${cle}`, cle, String(valeur)), page: entite(`carac/${cle}`, nom, [puce('de', `${de} aux dés`, String(de)), puce('valeur', cle, String(valeur)), ligne('sous', `${de} aux dés + 20`)]) });
+const METHODE = choix('methode', [
+  bouton('methode/0', 'Garder', { presse: true, page: entite('methode', 'Garder les jets', [puce('gain/px', 'PX', '+50 PX')]) }),
+  bouton('methode/1', 'Répartir', { page: entite('methode', 'Répartir 100 points', []) }),
+]);
+const AUGMENTATION = compteur('augmentation/F', 2, 5, entite('augmentation/F', 'Force', [puce('carac', 'F'), puce('valeur', 'F', '33'), jauge('reste', 'À répartir', 0, 5)]));
+
+const poser = (z: Partial<ZonesDeLEcran>, pressee?: string) => {
+  const page = document.createElement('main');
+  page.innerHTML = creationDuHeros(z, dessins, { pressee });
+  return page;
+};
+const place = (page: HTMLElement, nom: string) => page.querySelector<HTMLElement>(`[data-place="choix/${nom}"]`);
+
+describe('la création d’un héros au gabarit du kit', () => {
+  it('rien sans page ouverte', () => {
+    expect(creationDuHeros({ 'creation.corps': [METHODE] }, dessins)).toBe('');
+  });
+
+  it('la frise : chaque page jouant son geste, les faites cochées, l’ouverte en ruban à son rang, la croix du bouton qui ouvre la création', () => {
+    const page = poser(zones('chars', [METHODE]));
+    const etapes = [...page.querySelectorAll<HTMLElement>('#etapes .etape')];
+    expect(etapes.map((e) => [e.dataset.id, e.className.replace('etape ', '')])).toEqual([['species', 'faite'], ['career', 'faite'], ['chars', 'en-cours'], ['star', 'a-venir'], ['presentation', 'a-venir']]);
+    expect(page.querySelector('.en-cours')!.textContent).toBe('Page chars3/5');
+    expect(JSON.parse(etapes[3].dataset.jeu!)).toEqual({ creation: { geste: 'page', args: ['star'] } });
+    expect(page.querySelector<HTMLElement>('#etapes .croix [data-id]')!.dataset.id).toBe('creer');
+  });
+
+  it('les places de la page : la méthode et ses gains, le tirage et le sien, chaque compteur réglé vers ses voisines', () => {
+    const tirage = bouton('tirage', 'Relancer', { page: entite('tirage', 'Relancer les dix 2d10', [puce('gain/px', 'PX', 'sans PX')]) });
+    const page = poser(zones('chars', [METHODE, tirage, tiree('F', 'Force', 11, 31), AUGMENTATION]));
+    const methodes = [...place(page, 'rangee-1')!.querySelectorAll('.ligne-de-liste')];
+    expect(methodes.map((l) => [l.textContent, l.classList.contains('choisie')])).toEqual([[expect.stringContaining('Garder les jets'), true], [expect.stringContaining('Répartir 100 points'), false]]);
+    expect(methodes[0].textContent).toContain('+50 PX');
+    const relance = place(page, 'rangee-2')!.querySelector<HTMLElement>('[data-id="tirage"]')!;
+    expect(relance.textContent).toBe('Relancer les dix 2d10sans PX');
+    const aug = place(page, 'rangee-3')!;
+    expect(aug.textContent).toContain('À répartir');
+    expect(aug.querySelector('.ligne-de-liste')!.textContent).toContain('Force');
+    expect(aug.querySelector('.val')!.textContent).toBe('33');
+    const [moins, plus] = [...aug.querySelectorAll<HTMLButtonElement>('.moins-plus button')];
+    expect([moins.dataset.id, moins.disabled, plus.dataset.id, plus.disabled]).toEqual(['augmentation/F/1', false, 'augmentation/F/3', true]);
+  });
+
+  it('les Points à répartir : ce qu’il en reste, en cire tant qu’il en reste, et les bornes, sans tirage', () => {
+    const points = choix('carac/F', [bouton('carac/F/9', '9', { presse: true }), bouton('carac/F/10', '10')],
+      entite('carac/F', 'Force', [puce('points', '9 points', '9'), puce('valeur', 'F', '29'), ligne('bornes', 'De 4 à 18 points.'), jauge('reste', 'À répartir', 4, 100)]));
+    const page = poser(zones('chars', [METHODE, points], 'Total 96/100.'));
+    const rangee = place(page, 'rangee-2')!;
+    const reste = rangee.querySelector('.etiquette')!;
+    expect(reste.textContent).toMatch(/^À répartir.*4 \/ 100$/);
+    expect(reste.className).toContain('cire');
+    expect(rangee.textContent).toContain('De 4 à 18 points.');
+    expect(page.querySelector('#detail .c.carr .pts.nb')!.textContent).toBe('9');
+  });
+
+  it('le détail : le profil, la pressée cernée, sa page ; les jets qu’elle échange quand ses valeurs en portent', () => {
+    const jets = choix('carac/I', [
+      bouton('carac/I/0', '11', { page: entite('jet', '11', [puce('carac', 'CC')]) }),
+      bouton('carac/I/1', '14', { presse: true, page: entite('jet', '14', [puce('carac', 'I')]) }),
+    ], entite('carac/I', 'Initiative', [puce('de', '14 aux dés', '14'), puce('valeur', 'I', '36'), ligne('sous', '14 aux dés + 20 + 2'), puce('fait/b', 'Blessures', 'BF + (2 × BE)')]));
+    const page = poser(zones('chars', [tiree('F', 'Force', 11, 31), { ...jets, libelle: 'I' }]), 'carac/I');
+    const cases = [...page.querySelectorAll<HTMLElement>('#detail .profil-c .c')];
+    expect(cases.map((c) => [c.querySelector('.ab')!.textContent, c.querySelector('.v')!.textContent, c.classList.contains('carr')])).toEqual([['F', '31', false], ['I', '36', true]]);
+    const detail = page.querySelector<HTMLElement>('#detail')!;
+    expect(detail.querySelector('.ruban')!.textContent).toBe('Profil');
+    expect(detail.querySelector('.titre')!.textContent).toBe('Initiative');
+    expect([...detail.querySelectorAll<HTMLElement>('.jet')].map((j) => [j.dataset.id, j.textContent, j.classList.contains('pris')])).toEqual([['carac/I/0', '11CC', false], ['carac/I/1', '14I', true]]);
+    expect(detail.querySelector('.faits')!.textContent).toContain('Blessures');
+  });
+
+  it('une page au corps du choix y pose ses éléments, sans détail', () => {
+    const page = poser(zones('star', [bouton('tirage', 'Signe au d100')]));
+    expect(place(page, 'corps')!.querySelector('[data-id="tirage"]')).not.toBeNull();
+    expect(page.querySelector('#detail')).toBeNull();
+    expect(page.querySelector('#choix')!.className).toContain('signe');
+  });
+
+  it('le héros en création : son nom échappé, un acquis par page, ce qu’il retient ou ses PX ; la suivante fermée de son refus, la précédente après', () => {
+    const page = poser(zones('chars', [METHODE], 'Total 96/100.'));
+    const heros = page.querySelector<HTMLElement>('#heros-neuf')!;
+    expect(heros.querySelector('.nom-propre')!.textContent).toBe('Astrid <neuve>');
+    const acquis = [...heros.querySelectorAll<HTMLElement>('.acquis > .libelle-valeur')];
+    expect(acquis.map((a) => a.textContent!.replace(/\s+/g, ' ').trim())).toEqual([expect.stringMatching(/^Race\s*\+20 PX\s*Humains$/), expect.stringMatching(/^Caractéristiques\s*\+50 PX$/)]);
+    const gestes = [...heros.querySelectorAll<HTMLButtonElement>('.gestes .plaque')];
+    expect(gestes.map((b) => [b.dataset.id, b.disabled])).toEqual([['suivante', true], ['precedente', false]]);
+  });
+});

@@ -806,10 +806,12 @@ export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouill
 export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 export { cheminLisible, fauteLisible, type Faute } from '../data/schemas/validate';
 export {
+  acquisDuBrouillon,
   apresLeGeste,
   brouillonDeLaPartie,
   cleDuGesteDeCreation,
   nomsDesGestesDuBrouillon,
+  pagesAtteignables,
   pagesDeCreation,
   PARTS_DU_GAIN,
   refusDeLaPage,

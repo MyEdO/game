@@ -73,7 +73,7 @@
 .pills>.etiquette{position:relative}
 .filigrane{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);opacity:.5}
 
-/* ───────── création : la colonne du choix, ses places (`choix/*`, `../rendu.js`) ───────── */
+/* ───────── création : la colonne du choix, ses places (`choix/*`, `PLACES` de `hotes/kit/ecran.ts`) ───────── */
 #choix .place{display:flex;flex-direction:column}
 #choix .place>.filet:first-child{margin:4px 26px 5px}
 #choix .tete-l{flex:none;height:28px;margin:0 0 4px}
@@ -84,11 +84,7 @@
 #choix .comptes:first-child{margin-top:0}
 #choix .ligne-ecrite{margin-top:0}
 
-/* ───────── création : les Caractéristiques ───────── */
-.methodes .etiquette{margin-left:auto}
-.tirage-c{display:flex;align-items:center;gap:10px;height:44px;margin-top:4px}
-.tirage-c>.l{flex:1}
-.tirage-c .plaque{flex:none;width:250px}
+/* ───────── création : le profil de la présentation ───────── */
 .profil-c{align-self:stretch;flex:none;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.25)}
 .profil-c>.fond{display:grid;grid-template-columns:repeat(6,1fr)}
 .profil-c .c{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0}
@@ -101,10 +97,6 @@
 .profil-c .v{font-family:"Chiffres";font-size:19px;line-height:23px;color:var(--encre)}
 .profil-c .pts{height:22px;display:grid;place-items:center;font-family:"Fell SC";font-size:10px;letter-spacing:.6px;color:var(--rouille)}
 .profil-c .pts.nb{font-family:"Chiffres";font-size:13.5px;font-weight:600;letter-spacing:0;color:var(--encre-2)}
-.jets{align-self:stretch;display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:2px 0}
-.jet{display:flex;align-items:center;gap:5px;padding:2px 6px 2px 2px;border:2px solid transparent;border-radius:3px}
-.jet i{font-family:"Fell SC";font-style:normal;font-size:11px;letter-spacing:.8px;color:var(--rouille)}
-.jet.pris{border-color:var(--laiton);background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour)}
 
 /* ───────── création : le signe astral ───────── */
 .signe .tirage{margin-bottom:-2px}

@@ -11,6 +11,10 @@ import {
   draftSpecies,
   draftWealth,
   dotationsDuNiveauSuivantOffertes,
+  gainDEspece,
+  gainDesCaracteristiques,
+  gainDeCarriere,
+  xpTotal,
   especesOffertes,
   languesDEspece,
   newDraft,
@@ -35,7 +39,16 @@ import {
 } from './brouillon';
 import { avecLesFaces } from './remplir.testkit';
 import { remplirJusquAuTirage } from './defauts';
-import { apresLeGeste, brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage, type RubriqueDeCreation } from './vueDeLaCreation';
+import {
+  acquisDuBrouillon,
+  apresLeGeste,
+  brouillonDeLaPartie,
+  pagesAtteignables,
+  pagesDeCreation,
+  refusDeLaPage,
+  rubriquesDeLaPage,
+  type RubriqueDeCreation,
+} from './vueDeLaCreation';
 import { advancementLabel, careerLabelFor, refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle } from '../../data/schemas/catalogue/catalogue';
@@ -441,7 +454,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(palier.sujet).toEqual({ genre: 'competence', id: ref.id, spec: ref.spec, nom: advancementLabel('skills', ref, cat) });
     expect(palier.options.map((o) => o.genre === 'palier' && o.n)).toEqual([0, 3, 5]);
     const reparti = du(rubriquesDeLaPage(apresLeGeste(d, du(chars, 'methode', 'choix').options[2].geste, cat), 'chars', undefined, cat), 'carac/force', 'choix');
-    expect(reparti.sujet).toEqual({ genre: 'carac', cle: 'force' });
+    expect(reparti.sujet).toMatchObject({ genre: 'carac', cle: 'force', composition: { porte: { points: expect.any(Number) } } });
   });
 
   it('la bourse : son montant en Money et les faces de ses dés', () => {
@@ -568,5 +581,35 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
 
   it('la présentation : le Destin des premiers tirages gardés', () => {
     expect(donnee(rubriquesDeLaPage(avecLesFaces(garde()), 'presentation', undefined, cat), 'ohFickleFate')).toEqual({ genre: 'ohFickleFate', destin: 1 });
+  });
+});
+
+describe('les acquis du brouillon : chaque page jusqu’à l’ouverte, au rang des pages (LDB 05 l.337-341)', () => {
+  /** Un brouillon dont la race et la carrière sont tirées et gardées, et les dix 2d10 tombés. */
+  const tire = () => avecLesFaces(avecLeJetDeCarriere(avecLeJetDEspece(newDraft(1), 42), 1));
+
+  it('chaque page dit ce qu’elle retient et le gain qu’elle vaut, de la première à l’ouverte', () => {
+    const d = tire();
+    const pages = pagesDeCreation(d);
+    const acquis = acquisDuBrouillon(d, 'chars');
+    expect(acquis.map((a) => a.page)).toEqual(pages.slice(0, pages.indexOf('chars') + 1));
+    const de = (page: string) => acquis.find((a) => a.page === page)!;
+    expect(de('species')).toMatchObject({ retenu: { genre: 'entite', id: d.speciesId }, gain: gainDEspece(d) });
+    expect(de('career')).toMatchObject({ retenu: { genre: 'entite', id: d.careerId }, gain: gainDeCarriere(d) });
+    expect(de('chars')).toEqual({ page: 'chars', retenu: { genre: 'methode', methode: d.charMode }, gain: gainDesCaracteristiques(d) });
+  });
+
+  it('les PX de toutes les pages font ceux du brouillon (`xpTotal`)', () => {
+    const d = tire();
+    expect(xpTotal(d)).toBeGreaterThan(0);
+    expect(acquisDuBrouillon(d, 'presentation').reduce((n, a) => n + (a.gain.px ?? 0), 0)).toBe(xpTotal(d));
+  });
+
+  it('avant les dix 2d10, la méthode n’est pas retenue et les pages atteignables s’arrêtent aux Caractéristiques', () => {
+    const d = avecLeJetDeCarriere(avecLeJetDEspece(newDraft(1), 42), 1);
+    expect(acquisDuBrouillon(d, 'chars').find((a) => a.page === 'chars')!.retenu).toBeNull();
+    expect(refusDeLaPage(d, 'chars')).not.toBeNull();
+    const atteignables = pagesAtteignables(d);
+    expect(atteignables[atteignables.length - 1]).toBe('chars');
   });
 });

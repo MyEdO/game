@@ -8,14 +8,14 @@
 import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur.ts';
 import type { ZonesDuRecit } from '../../../../../../src/hote/recit.ts';
 import type { PlanDEdition } from '../../../../../kit/gabarits.ts';
-import type { ZonesDeLaFenetre, ZonesDeLaFiche } from './elements.ts';
+import type { ZonesDeLaCreation, ZonesDeLaFenetre, ZonesDeLaFiche } from './elements.ts';
 
 /** Un écran : ses états, chacun à son nom. */
 export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeCombat | EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | Creation | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeCombat | EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | Creation | CreationDuHeros | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
   | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition;
 
 /* ───────── le combat ───────── */
@@ -1353,44 +1353,6 @@ export interface HerosEnCreation {
   geste: Geste;
 }
 
-/** Une case du profil en création : la Caractéristique, son nom, sa valeur ; ce qu'elle porte (le 2d10 tiré, ou les
- *  points répartis), ou d'où elle vient ; ses Augmentations de carrière. */
-export interface CaseEnCreation {
-  carac: Carac;
-  nom: string;
-  valeur: number;
-  de?: number;
-  points?: number;
-  origine?: string;
-  augmentations?: number;
-}
-
-/** Une répartition d'Augmentations : sa rubrique et sa note, ce qui reste sur le total ; ses lignes (la Caractéristique,
- *  le nom, les Augmentations sur leur maximum, la valeur qui en sort). */
-export interface Repartition {
-  rubrique: string;
-  note: string;
-  reste: Compte;
-  lignes: { carac?: Carac; nom: string; augmentations: Compte; valeur: number }[];
-}
-
-/** Les Caractéristiques : la méthode tenue parmi les trois et ce qu'elle rapporte, les points à répartir et leurs bornes ;
- *  l'espèce et ce qu'elle ajoute, le profil, la Caractéristique pressée, sa page, ce que les dés portent quand on les
- *  réassigne ; les répartitions de carrière, de Destin et de Résilience. */
-export interface PageDesCaracteristiques {
-  etape: 'caracteristiques';
-  methodes: { id: 'garder' | 'reassigner' | 'points'; nom: string; px?: number }[];
-  methode: 'garder' | 'reassigner' | 'points';
-  points?: { reste: Compte; min: number; max: number };
-  espece: { nom: string; valeur: number };
-  profil: CaseEnCreation[];
-  pressee: Carac;
-  texte?: string;
-  faits: Fait[];
-  jets?: { de: number; carac: Carac }[];
-  repartitions: Repartition[];
-}
-
 /** Le signe astral : le d100 et le signe qu'il tire, ses PX ; les vingt signes, le signe tenu ; les variantes que le d10
  *  départage ; la page du signe (son nom de constellation, son nom classique, ses dates, ce qu'on voit au ciel, ses
  *  attributs de départ, son texte). */
@@ -1535,7 +1497,7 @@ export interface Creation {
   gabarit: 'fiche';
   etapes: string[];
   rang: number;
-  page: PageDesCaracteristiques | PageDuSigne | PageDesCompetencesDeRace | PageDesCompetencesDeCarriere | PageDesTalents | PageDesPossessions | PageDeLIdentite | PageDeLaPresentation;
+  page: PageDuSigne | PageDesCompetencesDeRace | PageDesCompetencesDeCarriere | PageDesTalents | PageDesPossessions | PageDeLIdentite | PageDeLaPresentation;
   heros: HerosEnCreation;
   groupe: HerosDuGroupe[];
 }
@@ -1545,7 +1507,21 @@ export interface Creation {
 export interface FicheDuHeros {
   nom: string;
   gabarit: 'fiche';
+  kit: 'fiche';
   zones: ZonesDeLaFiche;
+  pressee: string;
+  survol?: string;
+  groupe: HerosDuGroupe[];
+}
+
+/** La création d'un héros au kit : les zones de la création qu'il monte (`GABARITS.creation`, `hotes/kit/creation.ts`),
+ *  l'élément `pressee` ouvert au détail ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ; le
+ *  groupe. */
+export interface CreationDuHeros {
+  nom: string;
+  gabarit: 'fiche';
+  kit: 'creation';
+  zones: ZonesDeLaCreation;
   pressee: string;
   survol?: string;
   groupe: HerosDuGroupe[];

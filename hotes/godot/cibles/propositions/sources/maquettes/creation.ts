@@ -5,7 +5,9 @@
  * (l.542-583), identité (l.432, l.590, l.705-768), présentation. Vue : `rubriquesDeLaPage` (`src/noyau/creation/vueDeLaCreation.ts`).
  * Les étapes Race et Carrière suivent les images proposées (`../../../maquettes/`).
  */
-import type { Acquis, Carac, CaseEnCreation, Creation, Ecran, HerosDuGroupe, HerosEnCreation, PageDesCaracteristiques, TalentTire } from './maquette.ts';
+import type { Bouton, Element, Entite } from '../../../../../../src/hote/elements.ts';
+import { bouton, choix, entite, jauge, ligne, puce } from './elements.ts';
+import type { Acquis, Carac, Creation, CreationDuHeros, Ecran, HerosDuGroupe, HerosEnCreation, TalentTire } from './maquette.ts';
 
 const ETAPES = ['Race', 'Carrière', 'Caractéristiques', 'Signe astral', 'Compétences de race', 'Compétences de carrière', 'Talents', 'Possessions', 'Identité', 'Présentation'];
 
@@ -29,44 +31,84 @@ const POSSESSIONS: Acquis = { rubrique: 'Possessions', valeur: 'Sept', bourse: 8
 const SUIVANT = { libelle: 'Suivant', principal: true } as const;
 const heros = (acquis: Acquis[], pose: number, refus?: string): HerosEnCreation => ({ acquis, pose, geste: refus ? { ...SUIVANT, refus, survol: true } : SUIVANT });
 
-/* ───────── les Caractéristiques ───────── */
+/* ───────── les Caractéristiques, aux zones de la création du kit (`GABARITS.creation`, `hotes/kit/creation.ts`) ───────── */
 const NOMS: [Carac, string][] = [['CC', 'Capacité de Combat'], ['CT', 'Capacité de Tir'], ['F', 'Force'], ['E', 'Endurance'], ['I', 'Initiative'], ['Ag', 'Agilité'], ['Dex', 'Dextérité'], ['Int', 'Intelligence'], ['FM', 'Force Mentale'], ['Soc', 'Sociabilité']];
+/** Les pages de la création, par leur id, dans l'ordre des étapes. */
+const PAGES = ['species', 'career', 'chars', 'star', 'skills.race', 'skills.career', 'skills.talents', 'trappings', 'details', 'presentation'];
 /** Les dix 2d10 tirés, dans l'ordre du profil. */
 const JETS = [11, 8, 7, 13, 14, 10, 16, 12, 9, 15];
 const AUGMENTATIONS: Partial<Record<Carac, number>> = { F: 0, I: 2, Dex: 3 };
 const HUMAINS = 20;
-/** Le profil quand chaque Caractéristique porte `porte`, aux dés ou en points. */
-const profil = (porte: number[], en: 'de' | 'points'): CaseEnCreation[] => {
-  const cases = NOMS.map(([carac, nom], k): CaseEnCreation => ({ carac, nom, [en]: porte[k], valeur: porte[k] + HUMAINS + (AUGMENTATIONS[carac] ?? 0), ...(carac in AUGMENTATIONS ? { augmentations: AUGMENTATIONS[carac] } : {}) }));
-  const bonus = (c: Carac) => Math.floor(cases.find((x) => x.carac === c)!.valeur / 10);
-  return [{ carac: 'M', nom: 'Mouvement', valeur: 4, origine: 'Humains' }, ...cases, { carac: 'B', nom: 'Blessures', valeur: bonus('F') + 2 * bonus('E') + bonus('FM'), origine: 'calculé' }];
-};
-/** Les répartitions de l'étape, sur le profil `p`. */
-const repartitions = (p: CaseEnCreation[]): PageDesCaracteristiques['repartitions'] => {
-  const valeur = (c: Carac) => p.find((x) => x.carac === c)!.valeur;
-  return [
-    { rubrique: 'Augmentations de carrière', note: 'Artiste Apprentie', reste: { n: 0, sur: 5 }, lignes: [
-      { carac: 'F', nom: 'Force', augmentations: { n: 0, sur: 5 }, valeur: valeur('F') },
-      { carac: 'I', nom: 'Initiative', augmentations: { n: 2, sur: 5 }, valeur: valeur('I') },
-      { carac: 'Dex', nom: 'Dextérité', augmentations: { n: 3, sur: 5 }, valeur: valeur('Dex') }] },
-    { rubrique: 'Destin et Résilience', note: 'Humains : 2 et 1', reste: { n: 0, sur: 3 }, lignes: [
-      { nom: 'Destin', augmentations: { n: 1, sur: 3 }, valeur: 3 },
-      { nom: 'Résilience', augmentations: { n: 2, sur: 3 }, valeur: 3 }] },
-  ];
-};
-const METHODES: PageDesCaracteristiques['methodes'] = [{ id: 'garder', nom: 'Garder les jets', px: 50 }, { id: 'reassigner', nom: 'Réassigner les jets', px: 25 }, { id: 'points', nom: 'Répartir 100 points' }];
+const BORNES = { min: 4, max: 18 };
+type Methode = 'garder' | 'reassigner' | 'points';
+const METHODES: { id: Methode; nom: string; px?: number }[] = [{ id: 'garder', nom: 'Garder les jets', px: 50 }, { id: 'reassigner', nom: 'Réassigner les jets', px: 25 }, { id: 'points', nom: 'Répartir 100 points' }];
 const DEXTERITE = 'Elle indique votre capacité à accomplir des tâches manuelles délicates telles que jouer d\'un instrument de musique ou confectionner habilement des objets. Elle vous aide aussi pour les tours de passe-passe ou pour faire les poches.';
-const FAITS = [{ rubrique: 'Blessures', valeur: 'BF + (2 × BE) + BFM' }, { rubrique: 'Chance, Détermination', valeur: 'Destin, Résilience' }];
-const caracteristiques = (nom: string, methode: PageDesCaracteristiques['methode'], porte: number[], retenu: Acquis, refus?: string): Creation => {
-  const p = profil(porte, methode === 'points' ? 'points' : 'de');
-  const reassignes = methode === 'reassigner' ? { jets: JETS.map((de) => ({ de, carac: NOMS[porte.indexOf(de)][0] })) } : { texte: DEXTERITE };
-  const points = methode === 'points' ? { points: { reste: { n: 100 - porte.reduce((a, b) => a + b, 0), sur: 100 }, min: 4, max: 18 } } : {};
-  return {
-    nom, gabarit: 'fiche', etapes: ETAPES, rang: 3,
-    page: { etape: 'caracteristiques', methodes: METHODES, methode, ...points, espece: { nom: 'Humains', valeur: HUMAINS }, profil: p, pressee: 'Dex', ...reassignes, faits: FAITS, repartitions: repartitions(p) },
-    heros: heros([...ACQUIS.slice(0, 2), retenu], 0.3, refus), groupe: groupe(),
+const FAITS = [puce('fait/blessures', 'Blessures', 'BF + (2 × BE) + BFM'), puce('fait/chance', 'Chance, Détermination', 'Destin, Résilience')];
+const PLUS_RIEN = 'Plus rien à répartir.';
+const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+
+/** Un geste de la création, sans commande à jouer. */
+const geste = (id: string, libelle: string, refus: string | null = null, presse = false): Bouton => bouton(id, libelle, { type: id, args: [] }, presse, refus);
+/** Les PX d'un gain, en puce de gain. */
+const gainDePx = (valeur: string) => puce('gain/px', 'PX de création', valeur);
+/** Un compteur de `0` à `sur`, `n` pressé, chaque pas au-delà de ce qu'il reste refusé, sa page. */
+const compteur = (id: string, n: number, sur: number, reste: number, page: Entite) =>
+  ({ ...choix(id, page.nom, Array.from({ length: sur + 1 }, (_, k) => geste(`${id}/${k}`, String(k), k > n + reste ? PLUS_RIEN : null, k === n))), page });
+
+/** Les éléments du choix des Caractéristiques à la méthode `methode`, chaque Caractéristique portant `porte`. */
+function caracteristiques(methode: Methode, porte: number[]): Element[] {
+  const points = methode === 'points';
+  const reste = 100 - porte.reduce((a, b) => a + b, 0);
+  const valeurs = new Map(NOMS.map(([c], k) => [c, porte[k] + HUMAINS + (AUGMENTATIONS[c] ?? 0)]));
+  const valeur = (c: Carac) => valeurs.get(c)!;
+  const bonus = (c: Carac) => Math.floor(valeur(c) / 10);
+  const page = (c: Carac, nom: string, k: number) => {
+    const sous = `${points ? `${porte[k]} points` : `${porte[k]} aux dés`} + ${HUMAINS} des Humains + ${pluriel(AUGMENTATIONS[c] ?? 0, 'Augmentation')}`;
+    return entite(`carac/${c}`, nom, [
+      points ? puce('points', `${porte[k]} points`, String(porte[k])) : puce('de', `${porte[k]} aux dés`, String(porte[k])),
+      puce('valeur', c, String(valeur(c))), ligne('sous', sous),
+      ...(points ? [ligne('bornes', `De ${BORNES.min} à ${BORNES.max} points par Caractéristique.`), jauge('reste', 'À répartir', reste, 100)] : []),
+      ...(c === 'Dex' ? [ligne('texte', DEXTERITE)] : []), ...FAITS,
+    ]);
   };
-};
+  const carac = ([c, nom]: [Carac, string], k: number): Element => {
+    const p = page(c, nom, k);
+    if (methode === 'garder') return { ...puce(`carac/${c}`, c, String(valeur(c))), page: p };
+    if (methode === 'reassigner') {
+      return { ...choix(`carac/${c}`, c, JETS.map((de, i) => ({ ...geste(`carac/${c}/${i}`, String(de), null, de === porte[k]), page: entite('jet', String(de), [puce('carac', NOMS[porte.indexOf(de)][0], null)]) }))), page: p };
+    }
+    return { ...choix(`carac/${c}`, c, Array.from({ length: BORNES.max - BORNES.min + 1 }, (_, i) => BORNES.min + i).map((n) => geste(`carac/${c}/${n}`, String(n), n > porte[k] + reste ? PLUS_RIEN : null, n === porte[k])), 'liste'), page: p };
+  };
+  const fixe = (c: Carac, nom: string, v: number, origine: string) => ({ ...puce(`carac/${c}`, c, String(v)), page: entite(`carac/${c}`, nom, [puce('origine', origine, null), puce('valeur', c, String(v)), ...FAITS]) });
+  const augmentation = (c: Carac) => compteur(`augmentation/${c}`, AUGMENTATIONS[c]!, 5, 0,
+    entite(`augmentation/${c}`, NOMS.find(([x]) => x === c)![1], [puce('carac', c, null), puce('valeur', c, String(valeur(c))), jauge('reste', 'À répartir', 0, 5), ligne('note', 'Artiste Apprentie')]));
+  const reserve = (id: string, nom: string, n: number) => compteur(id, n, 3, 0, entite(id, nom, [puce('valeur', nom, '3'), jauge('reste', 'À répartir', 0, 3), ligne('note', 'Humains : 2 et 1')]));
+  return [
+    choix('methode', 'Méthode', METHODES.map((m) => ({ ...geste(`methode/${m.id}`, m.nom, null, m.id === methode), page: entite('methode', m.nom, m.px ? [gainDePx(`+${m.px} PX`)] : []) }))),
+    ...(points ? [] : [{ ...geste('tirage', 'Relancer les dix 2d10'), page: entite('tirage', 'Relancer les dix 2d10', [gainDePx('sans PX')]) }]),
+    fixe('M', 'Mouvement', 4, 'Humains'), ...NOMS.map(carac), fixe('B', 'Blessures', bonus('F') + 2 * bonus('E') + bonus('FM'), 'calculé'),
+    ...(['F', 'I', 'Dex'] as Carac[]).map(augmentation),
+    reserve('destin', 'Destin', 1), reserve('resilience', 'Résilience', 2),
+  ];
+}
+
+/** Un acquis du héros en création à la page `page` : sa rubrique, ce qu'il retient, ses PX. */
+const acquisALaPage = (page: string, a: Acquis) => entite(`acquis/${page}`, a.rubrique, [
+  ...(typeof a.valeur === 'string' ? [puce('valeur', a.valeur, null)] : []), ...(a.px ? [gainDePx(`+${a.px} PX`)] : []),
+]);
+
+/** L'état `nom` de la page des Caractéristiques à la méthode `methode` : chaque Caractéristique porte `porte`, la page
+ *  retient `retenu` ; `refus`, celui de la suivante, lu au survol. */
+const pageDesCaracteristiques = (nom: string, methode: Methode, porte: number[], retenu: Acquis, refus?: string): CreationDuHeros => ({
+  nom, gabarit: 'fiche', kit: 'creation', pressee: 'carac/Dex', ...(refus ? { survol: 'suivante' } : {}), groupe: groupe(),
+  zones: {
+    'creation.titre': [{ ...ligne('page', 'Caractéristiques (3/10)'), etapes: PAGES.map((p, k) => geste(p, ETAPES[k], null, p === 'chars')) }],
+    'creation.corps': caracteristiques(methode, porte),
+    'creation.gestes': [geste('precedente', 'Précédent'), geste('suivante', 'Suivant', refus ?? null)],
+    'groupe.gestes': [{ ...geste('creer', 'Nouveau héros'), page: entite('heros', 'Nouveau héros', [...ACQUIS.slice(0, 2), retenu].map((a, k) => acquisALaPage(PAGES[k], a))) }],
+    'groupe.heros': [],
+  },
+});
 
 const MINEURS = ['Alerte', 'Amitié animale', 'Bruits', 'Choc', 'Conservation', 'Coup de vent', 'Créer un petit animal', 'Drain', 'Éblouissant', 'En catimini', 'Feux follets', 'Flamme magique', 'Fléchette', 'Lumière', 'Murmures', 'Pas léger', 'Protection contre la pluie', 'Purification de l\'eau', 'Putréfaction', 'Repères', 'Secousse', 'Serrure ouverte', 'Sommeil', 'Source', 'Tendre l\'oreille'];
 const RETENUS = ['Fléchette', 'Lumière', 'Sommeil'];
@@ -93,9 +135,9 @@ const talents = (nom: string, deuxieme: TalentTire, sorciere: boolean): Creation
 
 export default {
   etats: [
-    caracteristiques('creation-caracteristiques', 'garder', JETS, ACQUIS[2]),
-    caracteristiques('creation-caracteristiques-reassigner', 'reassigner', [9, 8, 7, 13, 14, 10, 16, 12, 11, 15], { rubrique: 'Caractéristiques', valeur: 'Jets réassignés', px: 25 }),
-    caracteristiques('creation-caracteristiques-points', 'points', [9, 8, 7, 13, 14, 10, 16, 10, 4, 5], { rubrique: 'Caractéristiques', valeur: 'Cent points répartis' }, 'Répartition des 100 Points : total 96/100 Points.'),
+    pageDesCaracteristiques('creation-caracteristiques', 'garder', JETS, ACQUIS[2]),
+    pageDesCaracteristiques('creation-caracteristiques-reassigner', 'reassigner', [9, 8, 7, 13, 14, 10, 16, 12, 11, 15], { rubrique: 'Caractéristiques', valeur: 'Jets réassignés', px: 25 }),
+    pageDesCaracteristiques('creation-caracteristiques-points', 'points', [9, 8, 7, 13, 14, 10, 16, 10, 4, 5], { rubrique: 'Caractéristiques', valeur: 'Cent points répartis' }, 'Répartition des 100 Points : total 96/100 Points.'),
     {
       nom: 'creation-signe-astral', gabarit: 'fiche', etapes: ETAPES, rang: 4,
       page: {

@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { avecLesFaces } from '../noyau/creation/remplir.testkit';
 import { zonesDeLaCreation } from './creation';
-import { etatInitialDuJeu, type PageDeCreation } from '../noyau/index';
+import { acquisDuBrouillon, etatInitialDuJeu, pagesAtteignables, pagesDeCreation, refusDeLaPage, type PageDeCreation } from '../noyau/index';
+import { t } from '../i18n';
 import {
   draftSpecies,
   draftWealth,
@@ -21,11 +22,12 @@ import {
   avecLeSecondLancer,
   withCareer,
   withCareerTalent,
+  withCharMode,
   withSpecies,
   xpTotal,
   type CreatorDraft,
 } from '../noyau/creation/brouillon';
-import type { Bouton, Choix, Element, Jet, Puce } from './elements';
+import type { Bouton, Choix, Element, Entite, Jauge, Jet, Ligne, Puce } from './elements';
 import { resetRule, setRule } from '../engine/policy';
 import {
   randomSpeciesTable,
@@ -132,6 +134,47 @@ describe('l’hôte compose la création depuis ses données', () => {
       const d = withCareer(humain(7), CARRIERE_FIXTURE);
       expect(de<Choix>(d, 'trappings', adresseDeCreation.dotation([7, 0])).valeurs.map((b) => b.libelle)).toEqual(fabricationAtouts().map((id) => findQualityById(id)!.label));
     });
+  });
+
+  it('chaque élément des Caractéristiques porte sa page, composée avec lui (LDB 05 l.337-341)', () => {
+    const parId = <T extends Element>(page: Entite | undefined, id: string) => page!.elements.find((e) => e.id === id) as T;
+    const d = avecLesFaces(soldat());
+    const force = de<Puce>(d, 'chars', 'carac/force');
+    expect(force.page).toMatchObject({ id: 'carac/force', nom: CHAR_LABELS.force });
+    expect(parId<Puce>(force.page, 'valeur')).toMatchObject({ libelle: charAbr('force'), valeur: force.valeur });
+    expect(parId<Puce>(force.page, 'de').valeur).toMatch(/^\d+$/);
+    expect(parId<Ligne>(force.page, 'sous').texte).toContain(parId<Puce>(force.page, 'de').libelle);
+    const methodes = de<Choix>(d, 'chars', 'methode').valeurs;
+    expect(methodes.map((b) => parId<Puce>(b.page, 'gain/px')?.valeur)).toEqual([`+${XP_CHARS_KEPT} PX`, `+${XP_CHARS_REASSIGNED} PX`, undefined]);
+
+    const reassigne = de<Choix>(withCharMode(d, 'reassigne'), 'chars', 'carac/force');
+    expect(reassigne.page!.nom).toBe(CHAR_LABELS.force);
+    expect(reassigne.valeurs.map((b) => [b.page!.nom, parId<Puce>(b.page, 'carac').libelle])).toEqual(reassigne.valeurs.map((b) => [b.libelle, expect.any(String)]));
+    expect(parId<Puce>(reassigne.valeurs.find((b) => b.presse)!.page, 'carac').libelle).toBe(charAbr('force'));
+
+    const points = de<Choix>(withCharMode(d, 'repartition'), 'chars', 'carac/force');
+    expect(parId<Jauge>(points.page, 'reste')).toMatchObject({ courant: expect.any(Number), max: 100 });
+    expect(parId<Ligne>(points.page, 'bornes').texte).toMatch(/^De \d+ à \d+ points/);
+    expect(parId<Puce>(points.page, 'points').valeur).toBe(points.valeurs.find((b) => b.presse)!.libelle);
+  });
+
+  it('la frise : une étape par page, l’ouverte pressée, celles au-delà de la bloquante fermées de sa raison', () => {
+    const d = avecLeJetDeCarriere(avecLeJetDEspece(newDraft(1), 42), 1);
+    const titre = zonesDeLaCreation(creant(d), { page: 'chars' })['creation.titre'][0] as Ligne;
+    const pages = pagesDeCreation(d);
+    expect(titre.etapes!.map((b) => [b.id, b.libelle, b.presse])).toEqual(pages.map((p) => [p, t(`crea.page.${p}`), p === 'chars']));
+    const atteignables = pagesAtteignables(d);
+    expect(titre.etapes!.map((b) => b.refus)).toEqual(pages.map((p) => (atteignables.includes(p) ? null : refusDeLaPage(d, 'chars'))));
+  });
+
+  it('le bouton qui ouvre la création ouvre le héros en création : un acquis par page jusqu’à l’ouverte, son gain', () => {
+    const d = avecLesFaces(avecLeJetDeCarriere(avecLeJetDEspece(newDraft(1), 42), 1));
+    const heros = zonesDeLaCreation(creant(d), { page: 'chars' })['groupe.gestes'][0].page!;
+    const acquis = acquisDuBrouillon(d, 'chars');
+    expect(heros.elements.map((e) => [e.id, (e as Entite).nom])).toEqual(acquis.map((a) => [`acquis/${a.page}`, t(`crea.page.${a.page}`)]));
+    const espece = heros.elements[0] as Entite;
+    expect(espece.elements.find((e) => e.id === 'gain/px')).toMatchObject({ type: 'puce', valeur: `+${XP_SPECIES_ACCEPTED} PX` });
+    expect(espece.elements.find((e) => e.id === 'valeur')).toMatchObject({ libelle: (acquis[0].retenu as { nom: string }).nom });
   });
 
   it('le gain de PX d’une page est signé, le total de la présentation un nombre nu', () => {

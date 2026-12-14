@@ -6,8 +6,8 @@
  * (`src/noyau/partyFlow.ts`, LDB 14 l.138), composant `acheterLaComposante` (LDB 46 l.107-113), prothèse
  * `entrainerLaProthese` (LDB 73 l.19, l.23), Faveur `src/noyau/favorFlow.ts` (LDB 23 l.141-151).
  */
-import type { Bouton, Element, Entite, Icone, Jauge, Puce } from '../../../../../../src/hote/elements.ts';
-import { bouton, choix, entite, ligne, puce, type ZonesDeLaFiche } from './elements.ts';
+import type { Bouton, Element, Entite, Icone, Puce } from '../../../../../../src/hote/elements.ts';
+import { bouton, choix, entite, jauge, ligne, puce, type ZonesDeLaFiche } from './elements.ts';
 import type { Carac, Ecran, FicheDuHeros, HerosDuGroupe } from './maquette.ts';
 
 const CARACS: Carac[] = ['M', 'CC', 'CT', 'F', 'E', 'I', 'Ag', 'Dex', 'Int', 'FM', 'Soc', 'B'];
@@ -19,8 +19,6 @@ export const PROFIL_D_ILYANWE = profil([5, 33, 30, 26, 45, 62, 58, 52, 80, 70, 2
 const geste = (id: string, libelle: string, refus: string | null = null, presse = false): Bouton => bouton(id, libelle, { type: id, args: [] }, presse, refus);
 /** Le dessin `id`. */
 const icone = (id: string): Icone => ({ type: 'icone', id: 'icone', icone: id });
-/** Une jauge `courant` sur `max`. */
-const jauge = (id: string, libelle: string, courant: number, max: number): Jauge => ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte: `${courant} / ${max}` });
 /** Une puce et son dessin. */
 const puceDessinee = (id: string, libelle: string, valeur: string | null, dessin?: string, ton: Puce['ton'] = 'neutre'): Puce => ({ ...puce(id, libelle, valeur, null, ton), ...(dessin ? { icone: dessin } : {}) });
 
@@ -79,7 +77,7 @@ const zones = (lu: Entite, valeurs: { carac: Carac; valeur: number }[], ouvertes
 
 /** La fiche d'Ilyanwe, la ligne `pressee` de son vrac ouverte. */
 const ilyanwe = (nom: string, pressee: 'dague' | 'composant', objetOuvert: Entite, survol?: string): FicheDuHeros => ({
-  nom, gabarit: 'fiche', pressee: 'section/possessions', ...(survol ? { survol } : {}), groupe: groupe('ilyanwe'),
+  nom, gabarit: 'fiche', kit: 'fiche', pressee: 'section/possessions', ...(survol ? { survol } : {}), groupe: groupe('ilyanwe'),
   zones: zones(porteur('ilyanwe', 'Ilyanwe la Voilée', 'Hauts elfes', 'Sorcière', 17, [4, 4, 3, 3]), PROFIL_D_ILYANWE, sections(['attaques', 'competences', 'talents', 'sorts', 'possessions'], possessions(
     [panoplie('baton', ['objet/baton', 'Bâton de combat'], null, { tenue: true, prise: true }), panoplie('dague', ['objet/dague', 'Dague'], null)],
     [objet('baton', 'objet/baton', 'Bâton de combat', 'En main'), objet('robe', 'objet/cape', 'Robe', 'Portée'), objet('sac', 'objet/sac', 'Sac à dos', 'Porté')],
@@ -91,7 +89,7 @@ const ilyanwe = (nom: string, pressee: 'dague' | 'composant', objetOuvert: Entit
 
 /** La fiche de Berta, sa `pressee` ouverte. */
 const berta = (nom: string, pressee: 'prothese' | 'faveur', objetOuvert: Entite, survol?: string): FicheDuHeros => ({
-  nom, gabarit: 'fiche', pressee: 'section/possessions', ...(survol ? { survol } : {}), groupe: groupe('berta'),
+  nom, gabarit: 'fiche', kit: 'fiche', pressee: 'section/possessions', ...(survol ? { survol } : {}), groupe: groupe('berta'),
   zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', 12, [2, 2, 2, 2]), profil([4, 41, 33, 38, 36, 31, 30, 28, 27, 34, 29, 12]), sections(['attaques', 'competences', 'talents', 'possessions'], possessions(
     [panoplie('epee', ['objet/arme', 'Arme simple'], ['objet/bouclier', 'Bouclier'], { tenue: true, refus: 'Dernière panoplie — un héros en garde toujours une.' })],
     [objet('epee', 'objet/arme', 'Arme simple', 'En main'), objet('bouclier', 'objet/bouclier', 'Bouclier', 'En main'), objet('veste', 'objet/cape', 'Veste de cuir', 'Portée'),

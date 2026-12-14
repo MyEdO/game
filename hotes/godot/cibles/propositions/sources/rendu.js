@@ -49,11 +49,6 @@
     /* le pied de l'identité qui progresse : ses gestes, ou le niveau achevé (sa tête, ses mesures et ses réserves, aux
        places du kit) */
     'identite/pied': [19, 389, 284, 126],
-    /* la colonne du choix de la création : quatre rangées, chacune sa rubrique (ou sa tête) et sa liste, les deux dernières
-       sous un filet ; la rangée haute des deuxième et troisième, la liste et son pied ; une place en couvre d'autres
-       seulement quand aucune étape ne les porte ensemble (`../heros.md`, « Grille du choix ») */
-    'choix/rangee-1': [19, 15, 428, 104], 'choix/rangee-2': [19, 119, 428, 48], 'choix/rangee-3': [19, 167, 428, 149], 'choix/rangee-4': [19, 316, 428, 112],
-    'choix/rangees-2-3': [19, 119, 428, 197], 'choix/corps': [19, 15, 428, 352], 'choix/pied': [19, 375, 428, 53],
     /* les onglets de la progression, à ceux des sections du kit : cinq places, une section absente laisse la sienne vide */
     ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`progression-droite/onglet-${k + 1}`, Kit.PLACES[`sections/onglet-${k + 1}`]])),
     /* les onglets du panneau de bord : le bord, la station du héros choisi */
@@ -1262,18 +1257,11 @@
   const compteurNomme = (r) => `<div class="reserve">${Kit.disque(r.valeur, { taille: 'grand' })}${Kit.rubrique({ texte: echapper(r.nom) })}</div>`;
 
   /* la frise des étapes : cochées, le ruban de celle qui s'ouvre, les clous de celles à venir, la croix au bout ; le rail
-     se trace une fois posée (`tracerLaFrise`) */
+     se trace une fois posée (`Kit.tracerLaFrise`) */
   const friseDesEtapes = (etapes, rang) => Kit.cadre(`<div class="suite"><i class="rail"></i><i class="rail fait"></i>${etapes.map((nom, k) => (k < rang - 1
     ? `<div class="etape faite">${Kit.rond(dessin('coche'), 'Fait', '', 'menu', { marque: true })}<span class="rubrique">${echapper(nom)}</span></div>`
     : k === rang - 1 ? `<div class="etape en-cours">${Kit.ruban(`${echapper(nom)}<small class="chiffres">${rang}/${etapes.length}</small>`)}</div>`
       : `<div class="etape a-venir"><i class="clou"></i>${k === rang ? `<span class="rubrique">${echapper(nom)}</span>` : ''}</div>`)).join('')}</div>${Kit.croix(dessin('croix'), '')}`, { fond: 'bois', attrs: pose('etapes') });
-  const tracerLaFrise = () => {
-    const suite = document.querySelector('#etapes .suite'), etapes = [...suite.querySelectorAll('.etape')];
-    const centre = (e) => e.offsetLeft + e.offsetWidth / 2, debut = centre(etapes[0]);
-    const poser = (rail, fin) => Object.assign(rail.style, { left: `${debut}px`, width: `${fin - debut}px` });
-    poser(suite.querySelector('.rail:not(.fait)'), centre(etapes.at(-1)));
-    poser(suite.querySelector('.rail.fait'), centre(suite.querySelector('.en-cours')));
-  };
   /* ce que le héros en création a retenu : sa rubrique et ses PX, ce qui est retenu ; sans rien, le total des PX */
   const valeurDeLAcquis = (a) => (typeof a.valeur === 'string' ? `${echapper(a.valeur)}${a.bourse === undefined ? '' : `, et ${prix(a.bourse)} en bourse`}` : `${a.valeur.n} sur ${a.valeur.sur}`);
   const acquisDe = (a) => Kit.ligne({ libelle: `${echapper(a.rubrique)}${a.px && a.valeur !== undefined ? compte(`+${px(a.px)}`) : ''}`, variante: 'empilee', cle: `acquis ${echapper(a.rubrique)}`,
@@ -1288,25 +1276,6 @@
 
   /* chaque étape : le choix à gauche, le ruban du détail, le détail au milieu ; la classe du choix */
   const ETAPES_DE_CREATION = {
-    caracteristiques: (p) => {
-      const points = p.methode === 'points', visee = p.profil.find((x) => x.carac === p.pressee);
-      const porte = (x) => (x.origine ? `<span class="pts">${echapper(x.origine)}</span>` : points ? `<span class="pts nb">${x.points}</span>` : `<span class="pts">${Kit.sceau(x.de, 'petit')}</span>`);
-      const caseDe = (x) => `<div class="c${x.carac === p.pressee ? ' carr' : ''}"><span class="ab">${x.carac}</span>${porte(x)}<span class="v">${x.valeur}</span>${points && !x.origine ? Kit.moinsPlus('', { ...REGLAGE, moins: x.points > p.points.min, plus: x.points < p.points.max && p.points.reste.n > 0 }) : ''}</div>`;
-      const ligne = (r, l) => Kit.ligneDeListe({ marque: l.carac ? car(l.carac) : '', nom: echapper(l.nom), cle: echapper(l.nom),
-        fin: `${Kit.rangDePas({ pleins: l.augmentations.n, total: l.augmentations.sur, forme: 'clous' })}${Kit.moinsPlus('', { ...REGLAGE, moins: l.augmentations.n > 0, plus: r.reste.n > 0 && l.augmentations.n < l.augmentations.sur })}<span class="val">${l.valeur}</span>` });
-      const methode = (m) => optionDe({ nom: m.nom, ...(m.id === p.methode ? { choisie: true } : {}) }, m.px ? compte(`+${px(m.px)}`, m.id === p.methode ? 'or' : '') : '');
-      return [places('choix', { 'rangee-1': `${Kit.rubrique({ texte: 'Méthode' })}<div class="lignes methodes">${p.methodes.map(methode).join('')}</div>`,
-        'rangee-2': `<div class="tirage-c">${points
-    ? `${compte(`À répartir${Kit.separateur()}${p.points.reste.n} / ${p.points.reste.sur}`, p.points.reste.n ? 'cire' : 'or')}${Kit.glose({ texte: `De ${p.points.min} à ${p.points.max} points par Caractéristique.` })}`
-    : `${Kit.sceau(dessin('des'), 'moyen')}<div class="l">${Kit.rubrique({ texte: 'Les dix 2d10', note: 'tirés' })}</div>${Kit.plaque('Relancer les dix 2d10', '', { prix: 'sans PX', taille: 'petite' })}`}</div>`,
-        ...Object.fromEntries(p.repartitions.map((r, k) => [`rangee-${k + 3}`, `${Kit.filet({ fondu: true, losange: true })}${teteDeListe(Kit.rubrique({ texte: echapper(r.rubrique), note: echapper(r.note) }), reste(r.reste))}<div class="lignes">${r.lignes.map((l) => ligne(r, l)).join('')}</div>`])) }),
-      'Profil',
-      `<div class="profil-c"><div class="fond">${p.profil.map(caseDe).join('')}</div></div>
-        ${nomDuDetail(visee.nom, `${points ? `${visee.points} points` : `${visee.de} aux dés`} + ${p.espece.valeur} des ${echapper(p.espece.nom)} + ${pluriel(visee.augmentations ?? 0, 'Augmentation')}`)}
-        ${p.jets ? `${Kit.rubrique({ texte: `Le jet ${Kit.de(echapper(visee.nom))}`, note: 'en prendre un autre échange les deux' })}<div class="jets">${p.jets.map((j) => `<div class="jet${j.carac === p.pressee ? ' pris' : ''}">${Kit.sceau(j.de, 'petit')}<i>${j.carac}</i></div>`).join('')}</div>`
-    : `${Kit.filet({ fondu: true, losange: true })}<p class="prose" data-texte="texte de la caractéristique">${echapper(p.texte)}</p>`}
-        <div class="faits pied">${p.faits.map(faitDu).join('')}</div>`];
-    },
     signe: (p) => [places('choix', { 'rangee-1': `<div class="tirage">${Kit.sceau(p.tirage.de, 'maitre')}<div class="col">${Kit.rubrique({ texte: 'Signe au d100', note: 'tiré' })}
         ${optionDe({ nom: p.tenu, choisie: true }, compte(`+${px(p.tirage.px)}`, 'or'))}${Kit.glose({ texte: `Le signe gardé tel que le dé l’a tiré vaut ses PX.` })}</div></div>`,
       'rangees-2-3': `${Kit.rubrique({ texte: 'Signe astral' })}${Kit.defile(p.signes.map((s) => optionDe({ nom: s, ...(s === p.tenu ? { choisie: true } : {}) })).join(''), { classe: 'deux signes', liste: true })}`,
@@ -1417,8 +1386,8 @@
   const caseDuProfil = (ab, valeur, nom) => `<div class="c"><span class="ab">${ab}</span><span class="v">${valeur}</span>${nom ? raison(nom, { survolee: false }) : ''}</div>`;
   const bandeDu = (profil, caseDe, titre = 'Caractéristiques') => Kit.cadre(profil.map(caseDe).join(''), { fond: 'parchemin', ruban: titre, classe: 'bande', attrs: pose('bande', { piece: 'profil' }) });
 
-  /* la fiche du héros, au gabarit du kit (`Kit.monterLeGabarit('fiche')`) sur ses zones, la section pressée ouverte ; la
-     raison du refus du bouton survolé en bulle ouverte, dans sa plaque ou après son rond ; le groupe */
+  /* la fiche du héros ou sa création, au gabarit du kit (`Kit.monterLeGabarit`) sur ses zones, l'élément pressé ouvert ;
+     la raison du refus du bouton survolé en bulle ouverte, dans sa plaque ou après son rond ; le groupe */
   const boutonsDe = (els, id) => els.flatMap((e) => [...(e.type === 'bouton' && e.id === id ? [e] : []), ...boutonsDe([...(e.elements ?? []), ...(e.page ? [e.page] : []), ...(e.valeurs ?? [])], id)]);
   const survole = (html, id, zones) => {
     if (!id) return html;
@@ -1430,8 +1399,8 @@
     else b.insertAdjacentHTML('afterend', bulle);
     return t.innerHTML;
   };
-  const ficheDuHeros = (f) => [
-    survole(Kit.monterLeGabarit('fiche', f.zones, { icone: (id) => Kit.ICON_DEFS[id], portrait: (id) => portraitDuBuste(id, { taille: 'affiche' }) }, { pressee: f.pressee }), f.survol, f.zones),
+  const auKitDuHeros = (f) => [
+    survole(Kit.monterLeGabarit(f.kit, f.zones, { icone: (id) => Kit.ICON_DEFS[id], portrait: (id) => portraitDuBuste(id, { taille: 'affiche' }) }, { pressee: f.pressee }), f.survol, f.zones),
     bandeauDu(f.groupe), coinsHorsCombat(),
   ];
 
@@ -1484,7 +1453,8 @@
     poser(suite.querySelector('.rail.fait'), centre(stations.filter((s) => s.classList.contains('faite')).at(-1)));
   };
   /* le héros, au gabarit de la fiche : sa création, sa fiche, ses dépenses, son changement de carrière */
-  const HEROS_EN_FICHE = (e) => ('etapes' in e ? [creation, tracerLaFrise] : 'zones' in e ? [ficheDuHeros] : 'competences' in e ? [depense] : [changement, tracerLeChemin]);
+  const tracerLaFrise = () => Kit.tracerLaFrise(document);
+  const HEROS_EN_FICHE = (e) => ('kit' in e ? [auKitDuHeros, tracerLaFrise] : 'etapes' in e ? [creation, tracerLaFrise] : 'competences' in e ? [depense] : [changement, tracerLeChemin]);
 
   /* ───────── les gabarits : leurs feuilles, leurs scripts, leur pose ───────── */
   /* la cour du combat, ou la mer du combat naval (`voyage/navale.js`) */
@@ -1506,7 +1476,7 @@
   /* 3. Fiche : le dossier d'une possession sur la mer, ou le héros sur le mur */
   GABARITS.fiche = 'possession' in etat
     ? { feuilles: ['lieux-et-nuit/commun.css', 'combat/combat.css', 'voyage/navale.css', 'heros/heros.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js', 'combat/socle.js', 'voyage/voyage.js', 'voyage/navale.js'], poser: dossier, tracer: peindreLeDossier }
-    : { feuilles: ['lieux-et-nuit/commun.css', 'heros/heros.css', '../../../../kit/heros.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js', 'heros/heros.js'], poser: (e) => HEROS_EN_FICHE(e)[0](e), tracer: (e) => HEROS_EN_FICHE(e)[1]?.() };
+    : { feuilles: ['lieux-et-nuit/commun.css', 'heros/heros.css', '../../../../kit/heros.css', '../../../../kit/creation.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js', 'heros/heros.js'], poser: (e) => HEROS_EN_FICHE(e)[0](e), tracer: (e) => HEROS_EN_FICHE(e)[1]?.() };
   /* 4. Lieu et voyage : un décor par lieu, ses feuilles et ses scripts */
   const LIEU = { feuilles: ['lieux-et-nuit/commun.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js'] };
   const ROUTE = { feuilles: [...LIEU.feuilles, 'voyage/voyage.css', 'combat-suite/suite.css'], scripts: [...LIEU.scripts, 'voyage/voyage.js', 'combat-suite/decors.js'] };
