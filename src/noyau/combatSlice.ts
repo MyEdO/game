@@ -1572,9 +1572,7 @@ export function createCombatSlice(get: Get, set: Set) {
         combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // Sous `commandementDuLDB`, le Test est l'Action, et la réussite donne +10 aux Tests de Psychologie jusqu'à la fin du
-    // prochain Round à l'allié choisi, puis aux plus proches à portée de voix, Bonus de Sociabilité + DR en tout (LDB 09
-    // l.124-126 ; LDB 13 l.106, l.118) ; sinon la réussite retire des États `etat` (CRB 037 l.27 ; A51 de #6165).
+    // Sous `commandementDuLDB` : LDB 09 l.124-126 ; LDB 13 l.106, l.118. Sinon : CRB 037 l.27 ; A51 de #6165.
     encourager: (allieId: string, etat: string) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
