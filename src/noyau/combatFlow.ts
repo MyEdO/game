@@ -1489,11 +1489,13 @@ export function attackEnv(
     poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
     // Couvert de PONT du défenseur (#248) : le servant d'un poste (`crewPosteOf`, chef ET support) ou qui se tient sur
     // une case des ponts d'une coque posée (`provenanceDesNavires`) reçoit le couvert de la coque (`couvertDuPoste`),
-    // le plus protecteur avec celui du terrain. MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23.
+    // le plus protecteur avec celui du terrain. Une cible Surprise perd le couvert de Structure (arêtes et coque), une
+    // cible inanimée celui de la coque. MDG 12 l.364 ; MSRC 12 l.85 ; AA 10 l.23 ; MSRC 12 l.111 ; LDB 16 l.133-139.
+    const surpris = hasCondition(target, COND.surpris, cat);
     const servi = crewPosteOf(target.id, battle.combatants);
     const bord = target.pos && provenanceDesNavires(scene, cat).cases.get(`${target.pos.x},${target.pos.y},${target.pos.z ?? 0}`);
-    const coque = servi?.hull ?? (bord === undefined || bord === target.id ? undefined : inBattleId(battle, bord));
-    const cover = couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
+    const coque = surpris || isInanimate(target) ? undefined : servi?.hull ?? (bord === undefined ? undefined : inBattleId(battle, bord));
+    const cover = surpris ? los.cover : couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
     couvrir(coque ? couvertLePlusProtecteur(cover, couvertDuPoste(coque, servi?.poste, cat)) : cover);
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
     // Tir en bougeant (LDB 14 l.70) : si l'on bouge ET tire au même Round. Le Mouvement étant

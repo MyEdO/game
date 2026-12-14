@@ -28,6 +28,9 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { attackEnv, runEnemyAI } from './combatFlow';
 import type { Get } from './flowTypes';
 import { montantDe, type Combatant, type Weapon } from '../engine/types';
+import { COND, poserLEtat } from '../engine/conditions';
+import { decorBoiteDeTest } from './monde/sceneCatalogue.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -38,7 +41,16 @@ import { sauverLeBanc, chargerSurLeBanc } from './persistance/save.testkit';
 
 /** Une barge du livre de test au pont principal à 1,95 m, plus d'un pas au-dessus de celui de `BARGE` (0,8 m). */
 const HAUTE = 'barge-haute-du-livre-de-test';
-const CAT = catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest(), bargeDuLivreDeTest(HAUTE, 1.95)], ...platBordDuLivreDeTest() });
+/** Une barge du livre de test à la Pénalité de Couvert Complexe (AA 10 l.37). */
+const COMPLEXE = 'barge-complexe-du-livre-de-test';
+const bargeComplexe = bargeDuLivreDeTest(COMPLEXE);
+/** Un décor de pont au couvert moyen. */
+const CAISSE = { ...decorBoiteDeTest(idDeFixture('prop', 'caisse-de-pont-du-livre-de-test')), cover: 'moyenne' as const };
+const CAT = catalogueAvec({
+  'vehicles.json': [bargeDuLivreDeTest(), bargeDuLivreDeTest(HAUTE, 1.95), { ...bargeComplexe, hull: { ...bargeComplexe.hull!, couvertPenalty: 'complexe' } }],
+  'props.json': [CAISSE],
+  ...platBordDuLivreDeTest(),
+});
 const PONT = 1;
 
 /** La barge `id` du type `ref` au cap O, son empreinte en (x, y) : ses ponts de 5 × 3 cases de (x − 1, y) à (x + 3, y + 2). */
@@ -66,17 +78,20 @@ const flancs = (scene: Scene): string[] => {
   }).map((w) => `${w.x},${w.y},${w.side},${w.z ?? 0}`).sort();
 };
 
-const coque = (id: string, platBord: boolean): Combatant =>
-  combattantDeTest({ id, creatureId: BARGE, ...(platBord ? { upgrades: [{ id: PLAT_BORD }] } : {}) });
+const coque = (id: string, platBord: boolean, type = BARGE): Combatant =>
+  combattantDeTest({ id, creatureId: type, bodyShape: 'vehicule', ...(platBord ? { upgrades: [{ id: PLAT_BORD }] } : {}) });
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 3 }, qualities: [] } as unknown as Weapon;
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 
-/** La ligne de couvert de l'attaque de `de` sur `vers` à l'arme `arme`, dans la rade posée. */
-function couvertDeLAttaque(platBord: boolean, de: Pt, vers: Pt, arme: Weapon): number | undefined {
+/** La ligne de couvert de l'attaque de `de` sur `vers` à l'arme `arme`, dans la rade posée avec `autres`, la barge `b` du
+ *  type `refDeB`, la cible au corps `corps` et Surprise si `surpris`. */
+function couvertDeLAttaque(platBord: boolean, de: Pt, vers: Pt, arme: Weapon,
+  { refDeB = BARGE, corps = {}, surpris = false, autres = [] }: { refDeB?: string; corps?: Partial<Combatant>; surpris?: boolean; autres?: SceneEntity[] } = {}): number | undefined {
   const attaquant = combattantDeTest({ id: 'att', kind: 'ennemi', pos: de });
-  const cible = combattantDeTest({ id: 'cib', kind: 'heros', pos: vers });
-  const combatants = [attaquant, cible, coque('a', platBord), coque('b', platBord)];
-  const get = (() => ({ scene: sceneEnJeu(rade(platBord), CAT), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT })) as unknown as Get;
+  const cible = combattantDeTest({ id: 'cib', kind: 'heros', pos: vers, ...corps });
+  if (surpris) poserLEtat(cible, COND.surpris, 1, CAT);
+  const combatants = [attaquant, cible, coque('a', platBord), coque('b', platBord, refDeB)];
+  const get = (() => ({ scene: sceneEnJeu(rade(platBord, autres, refDeB), CAT), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT })) as unknown as Get;
   const ligne = ligneDe(attackEnv(get, attaquant, cible, arme).env, refDeRegle('cible-sous-couverture'));
   return ligne && montantDe(ligne);
 }
@@ -115,6 +130,34 @@ describe('barge contre barge, bord à bord (#6523)', () => {
   it('deux Plats-bords au contact : un seul segment par arête partagée', () => {
     const scene = sceneEnJeu(rade(true), CAT);
     for (let x = 5; x <= 9; x++) expect(aretesA(scene, x, 6, 'N', PONT), `arête (${x}, 6, N)`).toHaveLength(1);
+  });
+});
+
+describe('le couvert propre de la barge, au tir sur qui se tient sur son pont (AA 10 l.23 ; AA 10 l.37 ; LDB 16 l.133-139)', () => {
+  const tir = (opts: Parameters<typeof couvertDeLAttaque>[4] = {}, platBord = false) =>
+    couvertDeLAttaque(platBord, surLePont(7, 5), surLePont(7, 8), arc, { refDeB: COMPLEXE, ...opts });
+  const caisse: SceneEntity = { id: 'caisse', kind: 'prop', z: PONT, pos: { x: 7, y: 7 }, decor: { id: CAISSE.id } } as SceneEntity;
+
+  it('le héros sur le pont d’une barge Complexe : −10', () => {
+    expect(tir()).toBe(-10);
+  });
+
+  it('le même héros Surpris : aucune ligne de couvert, Plat-bord installé ou non', () => {
+    expect(tir({ surpris: true })).toBeUndefined();
+    expect(tir({ surpris: true }, true)).toBeUndefined();
+    expect(couvertDeLAttaque(true, surLePont(7, 8), surLePont(7, 5), arc, { surpris: true }), 'le Plat-bord de l’arête traversée').toBeUndefined();
+  });
+
+  it('Surpris derrière un décor couvrant : la ligne du décor reste', () => {
+    expect(tir({ surpris: true, autres: [caisse] })).toBe(-20);
+  });
+
+  it('un objet inanimé sur le pont : aucune ligne de couvert', () => {
+    expect(tir({ corps: { bodyShape: 'objet' } })).toBeUndefined();
+  });
+
+  it('la mêlée de pont à pont reste sans couvert (MDG 12 l.364)', () => {
+    expect(couvertDeLAttaque(false, surLePont(7, 5), surLePont(7, 6), epee, { refDeB: COMPLEXE })).toBeUndefined();
   });
 });
 

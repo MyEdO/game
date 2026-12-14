@@ -4758,17 +4758,17 @@ Règles d'*Aux Armes* pour attaquer/défendre des **Structures** (véhicules, em
 Une « Structure » est tout élément **trop grand et trop résistant** pour être détruit par les Tests étendus de Force du Livre de Règles (les Tests de Force conviennent pour enfoncer une porte ou réduire une chaise en miettes, pas pour une herse en fer renforcée ou une muraille de château). `AA 10 l.9-11`
 
 Profil d'une Structure (colonnes du tableau) :
-- **ENC** — points d'Encombrement qui s'appliquent quand la Structure est transportée. `AA 10 l.16`
-- **Limite d'Encombrement** — combien de points d'Encombrement la Structure peut elle-même *supporter* avant de manquer d'espace ou de plier sous le poids ; restreint la quantité d'artillerie qu'on peut y placer (le MJ juge le raisonnable : une barge transporte beaucoup d'artillerie en théorie, mais surtout stockée en cale et donc inutilisable en combat). `AA 10 l.16-19`
+- **ENC** — points d'Encombrement qui s'appliquent quand la Structure est transportée. `AA 10 l.19`
+- **Limite d'Encombrement** — combien de points d'Encombrement la Structure peut elle-même *supporter* avant de manquer d'espace ou de plier sous le poids ; restreint la quantité d'artillerie qu'on peut y placer (le MJ juge le raisonnable : une barge transporte beaucoup d'artillerie en théorie, mais surtout stockée en cale et donc inutilisable en combat). `AA 10 l.19`
 - **Endurance** — modifie les Dégâts subis (comme l'Endurance d'un Personnage). `AA 10 l.101-102`
 - **Blessures** — quantité de Dégâts encaissable. Pour les murs, le profil ne représente qu'une **bande de 5 mètres** de la Structure : sa destruction laisse la majorité du reste intact. `AA 10 l.53` `AA 10 l.102`
 - **Pénalité de Couvert** — Difficulté par défaut du tir d'un assaillant contre un Personnage à couvert dans/derrière la Structure (on présume qu'il s'en sert *activement* comme couvert : accroupi derrière les plats-bords, plongé derrière les créneaux). Ne s'applique pas si la cible subit l'État *Surpris* ou se comporte d'une manière ne lui fournissant pas de couvert ; d'autres modificateurs (portée, taille de cible) peuvent s'ajouter au gré du MJ. `AA 10 l.22-23`
 
-> Note RAW : les règles de Dégâts aux Structures pourraient servir pour les véhicules, mais le supplément recommande d'employer plutôt celles de *L'Ennemi dans l'Ombre – Compagnon* (véhicules) et de *Mort sur le Reik – Compagnon* (navires) pour leurs Dégâts dédiés. `AA 10 l.25`
+> Note RAW : les règles de Dégâts aux Structures pourraient servir pour les véhicules, mais le supplément recommande d'employer plutôt celles de *L'Ennemi dans l'Ombre – Compagnon* (véhicules) et de *Mort sur le Reik – Compagnon* (navires) pour leurs Dégâts dédiés. `AA 10 l.13-15`
 
 #### Tableau des Structures Courantes
 
-| Structure | ENC | Endurance | Blessures | Limite d'Encombrement | Pénalité de Couvert |
+| Structure | ENC | Limite d'Encombrement | Endurance | Blessures | Pénalité de Couvert |
 |---|---|---|---|---|---|
 | **VÉHICULES** | | | | | |
 | Charrette | 10 | 30 | 25 | 10 | Intermédiaire (+0) |
