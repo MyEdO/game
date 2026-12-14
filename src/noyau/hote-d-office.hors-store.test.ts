@@ -24,7 +24,6 @@ import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import type { PendingKey } from './stateFields';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -91,7 +90,9 @@ describe('Étape hôte hors bataille : tenue, elle parque ; non tenue, ses verbe
     banc.getState().ouvrirLeTestEtendu({ actorId: c.id, label: 'Enfoncer la porte', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 100, tentativesMax: 3 });
     expect(banc.getState().pendingExtendedTest, 'trois Rounds joués : la borne d’essais clôt le Test').toBeNull();
     expect(banc.getState().pendingCascade).toBeNull();
-    expect(banc.getState().journal.some((l) => texteDe(l).startsWith('Enfoncer la porte : échoué'))).toBe(true);
+    const rounds = banc.getState().journal.flatMap((e) => (e.sorte === 'etendu' ? [{ test: e.test, objet: e.objet, cible: e.cible, echoue: e.echoue }] : []));
+    const round = { test: 'scene', objet: 'Enfoncer la porte', cible: 100, echoue: undefined };
+    expect(rounds, 'chaque Round dit son cumul, le dernier sa rupture (LDB 12 l.174 ; MDG 15 l.274-286)').toEqual([round, round, { ...round, echoue: true }]);
   });
 
   for (const m of MEMBRES) {

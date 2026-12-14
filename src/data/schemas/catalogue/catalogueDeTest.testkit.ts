@@ -81,6 +81,15 @@ export const REGLES_DE_GUERISON: NonNullable<LivreDeTest['regles.json']> = [
       momentDeLaRecuperation: 'finDuJour', soinDesAnimauxParSoinAuxAnimaux: true, maladresseDuSoin: true, plaiesOuvertes: true }] },
 ];
 
+/** La Faim et la Soif que tout entretien et tout Test de privation lisent (`penaliteDEchec`, `chuteSansCritique`, rangée
+ *  `test-suivant`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.336-342 ; CRB 037 l.61-67 */
+export const REGLES_DE_FAIM_ET_SOIF: NonNullable<LivreDeTest['regles.json']> = [
+  { id: 'faim-et-soif', type: 'regles', label: 'Faim et Soif', desc: 'Privation de fixture.', source: { book: 'livre-de-base', page: 181 },
+    penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', valeur: -10, famille: 'jet' }],
+    variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 }, penaliteDEchec: 'desavantage', chuteSansCritique: true,
+      rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }] }] },
+];
+
 /** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */
 const IDS_DE_FIXTURE = { collection: 'ids', catalogue: 'ids de fixture' } as const satisfies PorteeLocale;
 

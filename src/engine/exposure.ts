@@ -11,11 +11,11 @@ import { bonusDe } from './characteristics';
 import type { Applique } from './faits';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
-import { degatsDePrivation, EFFET_D_EXPOSITION, PREMIER_ECHEC } from './passifsDePrivation';
+import { chuteSansCritique, degatsDePrivation, EFFET_D_EXPOSITION, penaliteDEchec, PREMIER_ECHEC } from './passifsDePrivation';
 import { estUneArmureDuPorteur, itemLabel, retirerLesUnites, unitesDeLObjet } from './items';
 import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import { nomDe } from './nom';
 
@@ -66,7 +66,6 @@ export function mettreALAbri(c: Combatant, cat: Catalogue): Applique {
 
 /** CRB 037 l.57-59 ; CRB 100 l.46. Un seul couchage utilisé au repos, dans le paquetage du campeur. */
 export function drDExposition(c: Combatant, kind: ExposureKind, cat: Catalogue, auRepos = false): LigneDeDR[] {
-  if (coeurDeLaPartie(cat) !== '5e') return [];
   const couchage = kind === 'froid' && auRepos && c.items?.find((i) => itemCapability(i, 'couchage') && unitesDeLObjet(i) > 0);
   if (kind === 'froid' ? !couchage : c.items?.some((i) => i.equipped && estUneArmureDuPorteur(i))) return [];
   const ligne = ligneDeRegle('exposition', couchage ? 'couchage' : 'sans-armure', {}, cat);
@@ -144,19 +143,20 @@ export function applyExposureFailure(
   const label = kind === 'froid' ? t('exp.labelFroid') : t('exp.labelChaleur');
   const effectId = EFFET_D_EXPOSITION[kind];
   const avant = c.wounds.current;
-  const crb = coeurDeLaPartie(cat) === '5e';
+  const desavantage = penaliteDEchec('exposition', cat) === 'desavantage';
+  const sansCritique = chuteSansCritique('exposition', cat);
   const source = { kind: 'regle', id: 'exposition' } as const;
   let wounds = 0;
   if (failures <= 2) {
     const pertes: Applique = [];
-    if (crb) {
+    if (desavantage) {
       // CRB 037 l.57-59
       applyActiveEffect(c, { label, effectId, source, bonus: 0, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     } else for (const k of (failures === 1 ? PREMIER_ECHEC : SECOND_FAIL)[kind]) {
       applyActiveEffect(c, { label, effectId, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     }
     const extenue = kind === 'chaleur' ? poserLEtat(c, 'extenue', 1, cat, { source: { entite: source, libelle: label } }) : []; // LDB 18 l.330
-    const penalite = crb
+    const penalite = desavantage
       ? t('exp.desavantage', { name: nomDe(c), cause: label, tests: failures === 1 ? exposureFirstFailChars(kind) : t('exp.tousLesTests') })
       : kind === 'froid'
       ? (failures === 1 ? t('exp.shivers', { name: nomDe(c) }) : t('exp.frozen', { name: nomDe(c) }))
@@ -170,7 +170,7 @@ export function applyExposureFailure(
   }
   const chute = avant > 0 && c.wounds.current <= 0;
   let annonce;
-  if (crb && chute && !c.dead) {
+  if (sansCritique && chute && !c.dead) {
     // CRB 037 l.57-59. Un soin et une rechute ne repoussent pas l'échéance.
     log.push(...poserInconscientSiAbsent(c, null, cat));
     if (!c.activeEffects?.some(perilDExposition)) {
@@ -183,7 +183,7 @@ export function applyExposureFailure(
         annonce = t('exp.sombre', { name: nomDe(c), heures: reste / 60 });
       }
     }
-  } else if (!crb && kind === 'froid' && chute) { // LDB 18 l.334
+  } else if (!sansCritique && kind === 'froid' && chute) { // LDB 18 l.334
     log.push(...poserLEtat(c, COND.inconscient, 1, cat, { auteur: null }));
   }
   if (annonce) log.push(ligneDeTexte(annonce));
