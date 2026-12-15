@@ -3,7 +3,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
-import { sangleDeBouclierSchema } from '../grammaire/valeurs';
+import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
 import { refs } from '../grammaire/ref';
 
 export const file = 'qualities.json';
@@ -42,8 +42,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   salvo: z.number().optional(),
   /** Tir de zone : nuage de projectiles (Indice). */
   areaFire: z.boolean().optional(),
-  /** À Explosion : la zone d'Indice mètres autour du point visé. LDB 62 l.254 */
-  explosion: z.boolean().optional(),
+  /** À Explosion : l'Indice chiffre le rayon ou le diamètre de l'aire autour du point visé. LDB 62 l.254 ; CRB 086 l.212 */
+  explosion: enumNomme({ radius: 'rayon', diameter: 'diamètre' }).optional(),
+  /** CRB 086 l.212 */
+  sansOpposition: z.boolean().optional(),
   /** Arme d'équipe : sous-effectif (Indice), pénalité par Défaut redoublé. */
   crewedTeam: z.number().optional(),
   /** Protectrice : Indice PA en opposant. */
@@ -94,7 +96,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
   areaFire: { label: 'Tir de zone' },
-  explosion: { label: 'Explosion' },
+  explosion: { label: 'Explosion', hint: 'Ce que l’Indice chiffre de l’aire : son rayon ou son diamètre' },
+  sansOpposition: { label: 'Sans opposition', hint: 'L’attaque de l’arme n’offre aucun mode de défense' },
   crewedTeam: { label: 'Équipe de servants', hint: 'Pénalité par Défaut redoublé du sous-effectif' },
   parryAP: { label: 'Armure de parade' },
   sangle: { label: 'Port sanglé du bouclier' },

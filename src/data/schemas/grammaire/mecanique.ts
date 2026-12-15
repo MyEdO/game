@@ -810,6 +810,8 @@ const DECLARATIONS_D_OPS = {
     armureDoublee: z.boolean().optional(),
     /** CRB 086 l.304 ; LDB 62 l.327 */
     sansMinimumDeBlessure: z.boolean().optional(),
+    /** CRB 086 l.212 */
+    sansDR: z.boolean().optional(),
   }), {
     op: { label: "opération" },
     mode: { label: "mode" },
@@ -818,6 +820,7 @@ const DECLARATIONS_D_OPS = {
     chargeGated: { label: "exiger une Charge" },
     armureDoublee: { label: "PA doublés contre l’arme" },
     sansMinimumDeBlessure: { label: "sans minimum de 1 Blessure" },
+    sansDR: { label: "DR hors des Dégâts" },
   }),
   weaponRollMod: nommerChamps(z.strictObject({
     op: z.literal('weaponRollMod'),

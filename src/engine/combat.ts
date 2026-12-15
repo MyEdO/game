@@ -1677,6 +1677,7 @@ export function belowMinRangeBand(distanceTiles: number, rangeMeters: number, mi
  *  - Parade : tireur **Engagé** avec sa cible (tir au contact) → « n'importe quelle Corps à corps » (LDB 14 l.44) ;
  *  - Esquive : tir à **Bout Portant** (LDB 14 l.40), ou bouclier qui compte (`bouclierQuiCompte`) de 2 PA ou plus, à
  *    toute portée (CRB 087 l.36).
+ * Une arme dont une qualité porte `sansOpposition` n'en offre aucun.
  * `[]` = tir non défendable → résolution non opposée habituelle.
  */
 export function rangedDefenseModes(
@@ -1691,6 +1692,7 @@ export function rangedDefenseModes(
   cat: Catalogue = catalogueDuProcessus(),
 ): ('parade' | 'esquive')[] {
   if (cannotDefend(defender, cat)) return []; // Surpris / À Terre… : pas de réaction (LDB 16)
+  if (resolveQualities(weapon, cat).some((r) => r.caps?.sansOpposition)) return []; // CRB 086 l.212
   const modes = new Set<'parade' | 'esquive'>();
   if (isEngagedWith(attacker, defender)) modes.add('parade'); // tireur Engagé (l.70) : toute Corps à corps
   else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (l.307) ; ZI 13 l.193

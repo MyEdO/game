@@ -429,7 +429,8 @@ export interface DamageStep {
 }
 
 /** Ajustement de Dégâts dû aux qualités (ops PASSIVES `weaponDamageMod`) : Dévastatrice (DR = max(DR, dé
- *  des unités)), Percutante (+ dé des unités) ; **annulés** si une qualité Inoffensive est présente. `extra` =
+ *  des unités)), Percutante (+ dé des unités) ; **annulés** si une qualité Inoffensive est présente ; `sansDR` retire
+ *  le DR, les unités de Dévastatrice restent. `extra` =
  *  qualités conférées hors arme (ex. par la Taille, LDB 85 l.360). Épuisante (`chargeGated`, LDB 62 l.319) :
  *  les Atouts de Dégâts DE L'ARME ne valent qu'en Charge (`ctx.charged`) — pas ceux conférés par la Taille. Pur. */
 export function qualityDamageStep(
@@ -450,8 +451,9 @@ export function qualityDamageStep(
   for (const id of extra)
     for (const op of passiveOf(id, cat)) if (op.op === 'weaponDamageMod') extraOps.push(op);
   const ops = [...armOps, ...extraOps];
-  if (ops.some((op) => op.negateAtouts)) return { dmgDR: ctx.effDR, bonus: 0 };
-  const dmgDR = ops.some((op) => op.mode === 'maxUnits') ? Math.max(ctx.effDR, ctx.units) : ctx.effDR;
+  const effDR = ops.some((op) => op.sansDR) ? 0 : ctx.effDR; // CRB 086 l.212
+  if (ops.some((op) => op.negateAtouts)) return { dmgDR: effDR, bonus: 0 };
+  const dmgDR = ops.some((op) => op.mode === 'maxUnits') ? Math.max(effDR, ctx.units) : effDR;
   const bonus = ops.some((op) => op.plusUnits) ? ctx.units : 0;
   return { dmgDR, bonus };
 }

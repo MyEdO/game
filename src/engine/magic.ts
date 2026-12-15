@@ -69,7 +69,7 @@ import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { sourceDuTraitA } from './armourBypass';
 import { wornArmourPoints, type GabaritDObjet } from './items';
 import { LOCALISATIONS_DE_COUP } from './localisations';
-import { casesDansLaPortee, casesDansLaPorteeSansPlancher } from './grid';
+import { casesDansLaPortee, casesDansLaPorteeSansPlancher, rayonDuDisque } from './grid';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
 import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance } from './types';
@@ -583,8 +583,8 @@ export function formeDeLaZdE(
   if (target?.kind !== 'area') return null;
   const m = valeurSansTirage(target.meters, caster, cat) * multiplicateurDeZone('arcane', paliers.zone, cat);
   switch (target.span) {
-    case 'radius': return { kind: 'disque', rayon: casesDansLaPorteeSansPlancher(m, metresPerTile) };
-    case 'diameter': return { kind: 'disque', rayon: casesDansLaPorteeSansPlancher(m / 2, metresPerTile) };
+    case 'radius':
+    case 'diameter': return { kind: 'disque', rayon: rayonDuDisque(target.span, m, metresPerTile) };
     case 'ligne-longueur': return formeDeLigne(valeurSansTirage(garanti(target.largeur, target.span, 'largeur de la ligne'), caster, cat), m, metresPerTile);
     case 'ligne-largeur': {
       const range = spell.range;

@@ -2,17 +2,18 @@
  * Les qualités d'arme du CRB sous le cœur 5e, déclarées par la suite au patron de leur variante : Défensive (un seul bonus,
  * Déséquilibrée l'emporte), Perforante (2 PA ignorés), Inoffensive (PA doublés, sans minimum de Blessure, aux deux cœurs),
  * Pistolet (au contact de la cible, sans modificateur de portée ; tenu de la main secondaire), et la visée de la Tête
- * qu'un Talent lève pour les qualités qu'il nomme. CRB 086 l.220, l.250, l.254, l.304 ; LDB 62 l.327 ; LDB 10 ; #6968
+ * qu'un Talent lève pour les qualités qu'il nomme ; À explosion (Dégâts sans DR, sans opposition). CRB 086 l.212, l.220, l.250, l.254, l.304 ;
+ * LDB 62 l.327 ; LDB 10 ; #6968
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { attackModifiers } from './combat';
+import { attackModifiers, rangedDefenseModes } from './combat';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { isOffHandEligible } from './items';
-import { bonusDOpposition } from './qualities/dispatch';
+import { bonusDOpposition, qualityDamageStep } from './qualities/dispatch';
 import type { Combatant, ItemInstance, ModificateursDuTest, Weapon } from './types';
 import { woundsFromHit } from './woundsCalc';
 
@@ -23,6 +24,8 @@ const INOFFENSIVE = 'inoffensive-de-fixture';
 const PISTOLET = 'pistolet-de-fixture';
 const ASSOMMANTE = 'assommante-de-fixture';
 const FRAPPE = 'frappe-a-la-tete-de-fixture';
+const EXPLOSION = 'a-explosion-de-fixture';
+const DEVASTATRICE = 'devastatrice-de-fixture';
 
 type Qualite = NonNullable<LivreDeTest['qualities.json']>[number];
 const qualite = (id: string, mecanique: Partial<Qualite>, variante5e: Partial<Qualite> = {}): Qualite => ({
@@ -38,6 +41,8 @@ const FIXTURES: Omit<LivreDeTest, 'regles'> = {
     qualite(INOFFENSIVE, { passive: [{ op: 'weaponDamageMod', negateAtouts: true, armureDoublee: true, sansMinimumDeBlessure: true }] }),
     qualite(PISTOLET, { capabilities: { canFireWhileEngaged: true } }, { capabilities: { canFireWhileEngaged: true, sansModificateurDePorteeAuContact: true } }),
     qualite(ASSOMMANTE, {}),
+    qualite(EXPLOSION, { capabilities: { explosion: 'radius' } }, { capabilities: { explosion: 'diameter', sansOpposition: true }, passive: [{ op: 'weaponDamageMod', sansDR: true }] }),
+    qualite(DEVASTATRICE, { passive: [{ op: 'weaponDamageMod', mode: 'maxUnits' }] }),
   ],
   'talents.json': [{
     id: FRAPPE, type: 'talents', label: FRAPPE, max: 1, test: null, desc: 'Talent de fixture.', specs: [], source: sourceDuCoeur('4e'),
@@ -113,5 +118,21 @@ describe('Visée de la Tête sans pénalité : le Talent nomme ses qualités (LD
   };
   it('avec une arme de la qualité nommée : aucune pénalité ; sans elle : la pénalité', () => {
     expect({ nommee: vise([ASSOMMANTE]), autre: vise([DEFENSIVE]) }).toEqual({ nommee: 0, autre: 1 });
+  });
+});
+
+describe('À explosion (CRB 086 l.212 ; LDB 62 l.254)', () => {
+  const bombe = (qualites: string[]): Weapon => arme('bombe', qualites, { type: 'distance', range: 20 });
+  it('sous 5e : le DR n’entre pas dans les Dégâts ; Dévastatrice garde le dé des unités ; sous 4e, le DR compte', () => {
+    const pas = (w: Weapon, coeur: '4e' | '5e') => qualityDamageStep(w, { effDR: 4, units: 7 }, [], CAT[coeur]);
+    expect({ '5e': pas(bombe([EXPLOSION]), '5e'), devastatrice: pas(bombe([EXPLOSION, DEVASTATRICE]), '5e'), '4e': pas(bombe([EXPLOSION]), '4e') })
+      .toEqual({ '5e': { dmgDR: 0, bonus: 0 }, devastatrice: { dmgDR: 7, bonus: 0 }, '4e': { dmgDR: 4, bonus: 0 } });
+  });
+  it('sous 5e : l’attaque n’offre aucun mode de défense, même au contact ; sous 4e, la Parade au contact reste', () => {
+    const modes = (coeur: '4e' | '5e') => {
+      const tireur = combattantDeTest({ id: 'tireur', engagedWith: ['cible'] });
+      return rangedDefenseModes(() => undefined, tireur, cible({ engagedWith: ['tireur'] }), bombe([EXPLOSION]), 1, true, 2, undefined, CAT[coeur]);
+    };
+    expect({ '5e': modes('5e'), '4e': modes('4e').includes('parade') }).toEqual({ '5e': [], '4e': true });
   });
 });

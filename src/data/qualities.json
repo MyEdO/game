@@ -528,8 +528,44 @@
       "page": 298
     },
     "capabilities": {
-      "explosion": true
-    }
+      "explosion": "radius"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "blast-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "81915280ce4afeb3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.210-212 ; LDB 62 l.254"
+        },
+        "capabilities": {
+          "explosion": "diameter",
+          "sansOpposition": true
+        },
+        "passive": [
+          {
+            "op": "weaponDamageMod",
+            "sansDR": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "immobilisante",
