@@ -46,14 +46,15 @@ import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde,
 import { referentDuLancer, valeurAuxDes, type Referent } from '../engine/formule';
 import {
   entreeDeFait,
+  faitDAcquis,
   faitDeChargement,
-  faitDeChute,
   faitDEquipage,
   faitDePossession,
   objetPossede,
   sourceDuLot,
   type Applique,
   type FaitApplique,
+  faitDeChute,
 } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
@@ -2449,7 +2450,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if ('refus' in a) return void env.get().ecrireAuJournal(ligneDeTexte(a.refus));
       const { sp, who } = a;
       env.mutateHero(who.id, (h) => ({ ...h, spells: [...(h.spells ?? []), sp.id] }));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.sortAppris', { name: nomDe(who), spell: sp.label })));
+      env.get().ecrireAuJournal(entreeDeFait(who, faitDAcquis(who, { quoi: 'sort', sort: { id: sp.id } }, false)));
     },
   },
   petitePriere: {

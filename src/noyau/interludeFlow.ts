@@ -10,7 +10,7 @@ import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { CloturesDuJet } from './rollFlowSpecs';
-import { entreeDeFait, faitDArgent, faitDePossession, objetPossede, type Applique } from '../engine/faits';
+import { entreeDeFait, faitDAcquis, faitDArgent, faitDePossession, objetPossede, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { d10, roll, rollDice } from '../engine/dice';
@@ -1083,7 +1083,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         const ligne = apprendreLeTalent(get, set, h, talentId, tuteur, sourceDuTuteur);
         return { lines: ligne ? [ligne] : [] };
       }
-      depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) })); // PX perdus en vain (échec)
+      depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur); // PX perdus en vain (échec)
       const learnFails = { ...st.learnFails };
       learnFails[talentId] = (learnFails[talentId] ?? 0) + 1; // clé = id stable du Talent, +10 à la reprise
       payerLePrix(get, set, tuteur, sourceDuTuteur);
@@ -1298,8 +1298,8 @@ export function orderItem(get: Get, set: Set, heroId: string, trappingId: string
   for (const e of [...faitsDuMouvement(get(), debits, -1, source), differe]) get().ecrireAuJournal(e);
 }
 /** Acquiert le Talent `talentId` hors carrière pour `h` (PX du Talent, effets d'acquisition), puis paie le tuteur
- *  `tuteur` ; débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit sur l'acteur écrit. Rend la ligne de
- *  journal, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.66-72 ; CRB 048 l.224-226 */
+ *  `tuteur` ; débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit sur l'acteur écrit. Rend l'entrée du
+ *  Talent acquis, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.66-72 ; CRB 048 l.224-226 */
 function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, tuteur: PrixResolu, source: SourceDuFait | undefined): EntreeDuJournal | null {
   const cat = get().catalogue;
   let r: ReturnType<typeof engineBuyTalent> = { ok: false, cost: 0 };
@@ -1311,10 +1311,10 @@ function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, t
     applyTalentAcquisition(appris, talentId, undefined, cat);
     reporterLaHausseDesMaxima(appris, maximaAvant, cat);
     return appris;
-  });
+  }, source);
   if (!r.ok) return null;
   payerLePrix(get, set, tuteur, source);
-  return ligneDeTexte(msg('if.learnTalentOk', { name: nomDe(h), label: refLabel('talents', { id: talentId }, undefined, cat), cost: r.cost, tutor: formatMoney(tuteur.montant) }));
+  return entreeDeFait(h, faitDAcquis(h, { quoi: 'talent', talent: { id: talentId } }, true), source);
 }
 
 /** Apprentissage SANS Test d'un modèle qui n'en demande pas (`ModeleDeProgression.apprentissage`) : Talent acquis, tuteur
@@ -1340,6 +1340,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
   if (!st || !h || !opt) return;
   const { kind, id, spec } = opt;
   const cat = get().catalogue;
+  const source: SourceDuFait = { entite: { kind: 'activite', id: def.id } };
   let r: ReturnType<typeof engineBuyCharAdvance> = { ok: false, cost: 0 };
   const accepte = depenserPx(get, set, heroId, (lu) => {
     const entraine = structuredClone(lu);
@@ -1354,16 +1355,16 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
     if (!r.ok) return lu;
     reporterLaHausseDesMaxima(entraine, maximaAvant, cat);
     return entraine;
-  });
+  }, source);
   if (!accepte) return;
   if (!r.ok) {
     refuserGeste(get, set, t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: r.reason ?? '' }));
     return;
   }
   // Tuteur débité APRÈS les Augmentations : la Bourse se lit sur l'acteur écrit (`actorIn`).
-  payerLePrix(get, set, tuteur, { entite: { kind: 'activite', id: def.id } });
+  payerLePrix(get, set, tuteur, source);
   depenserDesActivites(get, set, heroId, def);
-  get().ecrireAuJournal(ligneDeTexte(t('if.entrainementDone', { name: nomDe(h), label: opt.label, cost: r.cost, tutor: formatMoney(tuteur.montant) })));
+  get().ecrireAuJournal(entreeDeFait(h, faitDAcquis(h, opt.kind === 'caracteristique' ? { quoi: 'caracteristique', caracteristique: { id: opt.id } } : { quoi: 'competence', competence: { id: opt.id, ...(opt.spec === undefined ? {} : { spec: opt.spec }) } }, true), source));
 }
 
 /** Ce que le tuteur d'une Activité enseigne : un Talent, ou l'option d'Entraînement (`cleDEntrainement`). */

@@ -355,7 +355,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
     'src/noyau/partyFlow.ts | set((etat) => ecrireActeur(etat, [...gains.keys()], (c) => ({ ...c, xp: (c.xp ?? 0) + gains.get(c.id)!.n })));': 'gain',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
-    'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }));': 'depense',
+    'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur);': 'depense',
     'projets/roguelite/balayage.ts | h.c.xp = 1e6;': 'fixture',
     'projets/roguelite/balayage.ts | e.heros(id)!.c.xp = 1e6;': 'fixture',
     'projets/roguelite/recette/debords.mjs | membres(e)[LANCEUR].xp = 3000;': 'fixture',

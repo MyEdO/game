@@ -122,7 +122,7 @@ import {
 } from './bourseFlow';
 import { refusDit } from './codex/humanize';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
-import { entreeDeFait, faitDArgent, faitDeGages, faitDePossession, faitDePx, objetPossede } from '../engine/faits';
+import { entreeDeFait, faitDAcquis, faitDArgent, faitDeGages, faitDePossession, faitDePx, objetPossede, type FaitDAcquis } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -171,6 +171,7 @@ import {
   retirerPourLaDestinee,
 } from './successionDeDestinee';
 import { garanti } from '../lib/garanti';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
@@ -494,11 +495,16 @@ export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montan
 }
 
 /** SEULE couture de dépense de PX : le refus (`refusDepensePx`) tombe ici, sinon `depense` s'écrit par
- *  `ecrireActeur`. Rend `false` au refus. */
-export function depenserPx(get: Get, set: Set, heroId: string, depense: (h: Combatant) => Combatant): boolean {
+ *  `ecrireActeur`, et le journal dit l'écart de PX qu'elle a écrit, sous `source`, s'il n'est pas nul. Rend `false` au
+ *  refus. */
+export function depenserPx(get: Get, set: Set, heroId: string, depense: (h: Combatant) => Combatant, source: SourceDuFait | undefined): boolean {
   const refus = refusDepensePx(get());
   if (refus) return !refuserGeste(get, set, refus);
+  const avant = membreParId(get(), heroId)?.xp ?? 0;
   set((s) => ecrireActeur(s, heroId, depense));
+  const apres = membreParId(get(), heroId);
+  const ecart = (apres?.xp ?? 0) - avant;
+  if (apres && ecart !== 0) get().ecrireAuJournal(entreeDeFait(apres, faitDePx(apres, ecart), source));
   return true;
 }
 
@@ -508,10 +514,10 @@ export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeD
   [K in V]: { verbe: K; args: Parameters<ActionsDuNoyau[K]> };
 }[V];
 
-/** Un achat résolu : le héros changé, son coût, son message, la Corruption qu'il rapporte et la mutation que risque le
- *  Niveau neuf qu'il atteint (`niveauNeuf`) ; ou son refus. EDOC 13 l.143 */
+/** Un achat résolu : le héros changé, son coût, le fait de ce qu'il acquiert, la Corruption qu'il rapporte et la mutation
+ *  que risque le Niveau neuf qu'il atteint (`niveauNeuf`) ; ou son refus. EDOC 13 l.143 */
 type ResolutionDAchat = {
-  heros: Combatant; cout: number; message: string; corruption?: number;
+  heros: Combatant; cout: number; acquis: FaitDAcquis; corruption?: number;
   mutation?: { carriere: string; niveau: number; risque: MutationDEntreeDeNiveau };
 } | { refus: string };
 
@@ -532,8 +538,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
       const { perte, cout, rang } = offre;
       const apres = { ...heros };
       acheterLaReeducation(apres, perte, rang, cout);
-      return { heros: apres, cout,
-        message: t('pf.mainEntrainee', { name: nomDe(heros), cout }) };
+      return { heros: apres, cout, acquis: faitDAcquis(apres, { quoi: 'main' }, false) };
     }
     case 'acheterLeSort': return resoudreAchatDuSort(heros, geste.args[1], opts, catalogueDu(s));
     case 'changerDeCarriere': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2]);
@@ -566,30 +571,31 @@ export function simulerAchatsDeProgression(
 /** Joue l'achat `geste`, sous la remise `opts` ; seule couture qui applique la Corruption d'un achat (`gainCorruption`)
  *  et ouvre le dé de la mutation de son Niveau neuf (`ouvrirLaMutationDEntreeDeNiveau`). Rend `true` quand il est fait. */
 export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): boolean {
-  let message: string | null = null;
+  let acquis: FaitDAcquis | null = null;
+  let refus: string | null = null;
   let corruption = 0;
   let mutation: Extract<ResolutionDAchat, { heros: Combatant }>['mutation'];
-  let fait = false;
   if (!depenserPx(get, set, geste.args[0], (heros) => {
     const achat = resoudreAchatDeProgression(get(), heros, geste, opts);
     if ('refus' in achat) {
-      message = achat.refus;
+      refus = achat.refus;
       return heros;
     }
-    message = achat.message;
+    acquis = achat.acquis;
     corruption = achat.corruption ?? 0;
     mutation = achat.mutation;
-    fait = true;
     return achat.heros;
-  })) return false;
-  if (message !== null) get().ecrireAuJournal(ligneDeTexte(message));
+  }, undefined)) return false;
+  if (refus !== null) return !refuserGeste(get, set, refus);
+  if (acquis === null) return false;
+  get().ecrireAuJournal(entreeDeFait(garanti(membreParId(get(), geste.args[0]), geste.args[0], 'héros de l’achat'), acquis));
   const hero = corruption || mutation ? membreParId(get(), geste.args[0]) : undefined;
   if (hero && corruption) {
     for (const l of gainCorruption(get, set, hero, corruption)) get().ecrireAuJournal(l);
     set(touchActors(get()));
   }
   if (hero && mutation) ouvrirLaMutationDEntreeDeNiveau(get, set, hero, mutation.carriere, mutation.niveau, mutation.risque);
-  return fait;
+  return true;
 }
 
 export function acheterLaCaracteristique(get: Get, set: Set, heroId: string, char: CharKey): void {
@@ -605,8 +611,7 @@ function resoudreAchatDeCaracteristique(s: EtatDAvancement, heros: Combatant, ch
   const clone = structuredClone(heros);
   const r = engineBuyCharAdvance(clone, char, inC, cat);
   if (!r.ok) return { refus: t('pf.refused', { name: nomDe(clone), what, reason: r.reason ?? '' }) };
-  const message = t('pf.advanceBought', { name: nomDe(clone), what, cost: r.cost, hors: inC ? '' : t('pf.fragOutOfCareer') });
-  return { heros: clone, cout: r.cost, message };
+  return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'caracteristique', caracteristique: { id: char } }, !inC) };
 }
 
 export function acheterLaCompetence(get: Get, set: Set, heroId: string, skill: RefDesignee): void {
@@ -634,8 +639,7 @@ function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: 
     const slot = freeSlotFor(ctx.sSlots, ctx.designations, skillId, spec, slots, cat);
     if (slot) designateSlot(clone, ctx.career, slot, skillId, spec, slots, cat);
   }
-  const message = t('pf.advanceBought', { name: nomDe(clone), what, cost: r.cost, hors: inC ? '' : t('pf.fragOutOfCareer') });
-  return { heros: clone, cout: r.cost, message };
+  return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'competence', competence: skill }, !inC) };
 }
 
 function herosAvecDesignation(
@@ -705,8 +709,7 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   applyTalentAcquisition(clone, talentId, spec, cat);
   reporterLaHausseDesMaxima(clone, maximaAvant, cat);
   const q = castingKindOf(talentId, cat) === 'mineure' ? bonus(effectiveChar(clone, 'force-mentale', cat)) : 0;
-  const message = `${t('pf.talentBought', { name: nomDe(clone), label, cost: r.cost })}${q > 0 ? t('pf.minorMagicIncluded', { n: q }) : ''}`;
-  return { heros: clone, cout: r.cost, message };
+  return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'talent', talent, ...(q > 0 ? { sortsMineurs: q } : {}) }, false) };
 }
 
 /** LDB 46 l.14-20 ; LDB 10 l.704-708, l.714 ; ACE 12 l.55 */
@@ -720,10 +723,8 @@ function resoudreAchatDuSort(heros: Combatant, spellId: string, opts: OptionsDAc
   const chaos = talent.kind === 'chaos';
   if (chaos && full > 0) acquerirTalent(clone, { id: talent.talentId, spec: talent.spec }, cat);
   engineBuySpell(clone, sp.id, cout);
-  const message = cout > 0
-    ? t('pf.spellLearned', { name: nomDe(clone), spell: sp.label, cost: cout, remise: cout < full ? t('pf.fragSpellDiscount', { n: full - cout }) : '' })
-    : t('pf.spellGranted', { name: nomDe(clone), spell: sp.label });
-  return { heros: clone, cout, message, ...(chaos ? { corruption: 1 } : {}) };
+  const acquis = faitDAcquis(clone, { quoi: 'sort', sort: { id: sp.id }, ...(full === 0 ? { inclus: true } : cout < full ? { remise: full - cout } : {}) }, false);
+  return { heros: clone, cout, acquis, ...(chaos ? { corruption: 1 } : {}) };
 }
 
 /** L'offre d'apprendre le sort `spellId` au héros `heroId` (`acheterLeSort`), `null` sans lui : son refus est celui de
@@ -959,7 +960,7 @@ export function terminerLaSeance(get: Get, set: Set): void {
 export function entrainerLaProthese(get: Get, set: Set, uid: string): void {
   const heroId = herosPorteur(get, set, uid);
   if (!heroId) return;
-  let msg: EntreeDuJournal | null = null;
+  let acquis: FaitDAcquis | null = null;
   let refus: string | null = null;
   if (!depenserPx(get, set, heroId, (h) => {
     const clone: Combatant = structuredClone(h);
@@ -968,18 +969,19 @@ export function entrainerLaProthese(get: Get, set: Set, uid: string): void {
     const tier = nextProsthesisTier(it);
     if (!tier) {
       // Prothèse non entraînable (aucun palier déclaré / non portée) vs. déjà entièrement maîtrisée.
-      if (it.equipped && (it.prosthesisTraining?.length ?? 0) > 0) msg = ligneDeTexte(t('pf.prosthesisTrained', { name: nomDe(clone), item: it.label }));
-      else refus = t('pf.prosthesisNotTrainable', { name: nomDe(clone) });
+      refus = it.equipped && (it.prosthesisTraining?.length ?? 0) > 0
+        ? t('pf.prosthesisTrained', { name: nomDe(clone), item: it.label })
+        : t('pf.prosthesisNotTrainable', { name: nomDe(clone) });
       return h;
     }
     refus = refusDePx(clone, tier.px);
     if (refus) return h;
     clone.xp = (clone.xp ?? 0) - tier.px;
     grantProsthesisTier(it, tier);
-    msg = ligneDeTexte(t('pf.prosthesisTierBought', { name: nomDe(clone), item: it.label, tier: tier.label, cost: tier.px }));
+    acquis = faitDAcquis(clone, { quoi: 'palier', objet: objetTenu(it), palier: dataLabel(tier.label) }, false);
     return clone;
-  })) return;
-  if (msg) get().ecrireAuJournal(msg);
+  }, undefined)) return;
+  if (acquis) get().ecrireAuJournal(entreeDeFait(garanti(membreParId(get(), heroId), heroId, 'porteur de la prothèse'), acquis));
   if (refus) refuserGeste(get, set, refus);
 }
 
@@ -1003,7 +1005,8 @@ function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newC
   const risque = niveauNeuf(clone, newCareer, newLevel) ? entreeDe('careers', newCareer, cat)?.mutationALEntreeDeNiveau : undefined;
   const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat));
   if (!r.ok) return { refus: t('pf.careerRefused', { name: nomDe(clone), reason: r.reason ?? '' }) };
-  return { heros: clone, cout: r.cost, ...(risque ? { mutation: { carriere: newCareer, niveau: newLevel, risque } } : {}), message: t('pf.careerChanged', { name: nomDe(clone), career: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat), level: newLevel, cost: r.cost }) };
+  const carriere = { id: newCareer, nom: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat) };
+  return { heros: clone, cout: r.cost, ...(risque ? { mutation: { carriere: newCareer, niveau: newLevel, risque } } : {}), acquis: faitDAcquis(clone, { quoi: 'carriere', carriere, niveau: newLevel }, false) };
 }
 
 /** Couture de la composition du groupe (ajout, retrait, remplacement, intentions coop comprises) : en

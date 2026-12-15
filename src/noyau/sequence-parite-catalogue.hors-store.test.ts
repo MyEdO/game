@@ -464,15 +464,14 @@ const V8C4: Site[] = [
     apres: t('port.overloaded', { pct: 130, label: 'Lourde', m: -1, dr: -2 }),
   },
   {
-    site: 'partyFlow.ts — sort mémorisé (remise universitaire en fragment, U+2212)',
-    avant: `${HEROS3} mémorise ${'Dard de feu'} (−${100} PX${`, remise de ${100} PX — Recherche universitaire`}).`,
-    apres: t('pf.spellLearned', { name: HEROS3, spell: 'Dard de feu', cost: 100, remise: t('pf.fragSpellDiscount', { n: 100 }) }),
+    site: 'hote/journal.ts — sort acquis (remise universitaire en fragment)',
+    avant: `${HEROS3} apprend ${'Dard de feu'}${`, remise de ${100} PX — Recherche universitaire`}.`,
+    apres: t('journal.acquis.sort', { name: HEROS3, spell: 'Dard de feu', remise: t('pf.fragSpellDiscount', { n: 100 }) }),
   },
   {
-    // CORRIGÉ : `${newCareer}` rendait l'ID de carrière (« carrière → chasseur-de-primes »).
-    site: 'partyFlow.ts — changement de carrière (CARRIÈRE lue à la donnée, U+2212)',
-    avant: `${HEROS3} : carrière → ${'Chasseur de primes'} (niv. ${2}, −${100} PX).`,
-    apres: t('pf.careerChanged', { name: HEROS3, career: dataLabel(findCareerById('chasseur-de-primes')!.label), level: 2, cost: 100 }),
+    site: 'hote/journal.ts — carrière acquise (CARRIÈRE lue à la donnée)',
+    avant: `${HEROS3} : carrière → ${'Chasseur de primes'} (niv. ${2}).`,
+    apres: t('journal.acquis.carriere', { name: HEROS3, career: dataLabel(findCareerById('chasseur-de-primes')!.label), level: 2 }),
   },
 ];
 

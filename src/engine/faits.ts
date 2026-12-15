@@ -20,6 +20,7 @@ import type { CodexTarget } from './ruleRefs';
 import type {
   BodyShape,
   CauseDuDeces,
+  CharKey,
   Combatant,
   ConditionId,
   HitLocation,
@@ -264,6 +265,27 @@ export interface FaitDeDesignation extends FaitSurUneCible {
     | { quoi: 'personne'; personne: Designe };
 }
 
+/** Ce qu'un achat de progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent, un Sort (la
+ *  remise de PX qu'il a reçue, ou inclus au Talent sans PX), un rang de rééducation de la main secondaire, un Niveau de
+ *  carrière (son libellé à la naissance du fait) ou un palier d'entraînement d'une prothèse.
+ *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 12 l.55 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
+export type Acquis =
+  | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
+  | { quoi: 'competence'; competence: RefDesignee }
+  | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
+  | { quoi: 'sort'; sort: { id: string }; remise?: number; inclus?: true }
+  | { quoi: 'main' }
+  | { quoi: 'carriere'; carriere: Designe; niveau: number }
+  | { quoi: 'palier'; objet: ObjetTenu; palier: PlayerText };
+
+/** Une progression acquise par la cible, hors de sa carrière quand `horsCarriere`. */
+export interface FaitDAcquis extends FaitSurUneCible {
+  genre: 'acquis';
+  valeur: 1;
+  acquis: Acquis;
+  horsCarriere?: true;
+}
+
 /** Points d'Expérience reçus ou perdus. */
 export interface FaitDePx extends FaitSurUneCible {
   genre: 'px';
@@ -503,7 +525,7 @@ export type FaitDeDepot = FaitSurUneCible & { genre: 'depot'; montant: number; v
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
-  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute;
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDAcquis;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -540,6 +562,10 @@ export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: numbe
 
 /** Le fait de `valeur` PX (signée) reçus par `cible`. */
 export const faitDePx = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDePx => ({ genre: 'px', cible: cible.id, camp: campOf(cible), valeur });
+
+/** Le fait de la progression `acquis` acquise par `cible`, hors de sa carrière quand `horsCarriere`. */
+export const faitDAcquis = (cible: Pick<Combatant, 'id' | 'kind'>, acquis: Acquis, horsCarriere: boolean): FaitDAcquis =>
+  ({ genre: 'acquis', cible: cible.id, camp: campOf(cible), valeur: 1, acquis, ...(horsCarriere ? { horsCarriere: true } : {}) });
 
 /** Le fait de la chute de `metres` de `cible`, depuis la table de hauteur `table` quand elle en vient. */
 export const faitDeChute = (cible: Pick<Combatant, 'id' | 'kind'>, metres: number, table?: { id: string }): FaitDeChute =>
