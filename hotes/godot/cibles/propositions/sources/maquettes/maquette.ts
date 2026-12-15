@@ -1334,11 +1334,11 @@ export interface Fait {
   valeur: string;
 }
 
-/** Ce que le héros en création a retenu à une étape : sa rubrique, ce qui est retenu (un mot, ou un compte sur un total),
- *  sa bourse, les PX qu'il vaut ; sans rien de retenu, le total des PX. */
+/** Ce que le héros en création a retenu à une étape : sa rubrique, ce qui est retenu, sa bourse, les PX qu'il vaut ; sans
+ *  rien de retenu, le total des PX. */
 export interface Acquis {
   rubrique: string;
-  valeur?: string | Compte;
+  valeur?: string;
   bourse?: Sous;
   px?: number;
 }
@@ -1363,89 +1363,6 @@ export interface PageDuSigne {
   tenu: string;
   variantes: { d10: string; nom: string }[];
   page: { constellation: string; classique: string; dates: string; ciel: string; attributs: { carac: Carac; valeur: number }[]; texte: string };
-}
-
-/** Une Compétence de race : sa Caractéristique et sa valeur, son nom, sa précision, le palier pris. */
-export interface CompetenceDeRace {
-  carac: Carac;
-  base: number;
-  nom: string;
-  precision?: string;
-  palier: 0 | 3 | 5;
-}
-
-/** Les Compétences de race : l'espèce, les Compétences, chaque palier et ce qui en est pris. */
-export interface PageDesCompetencesDeRace {
-  etape: 'competencesDeRace';
-  espece: string;
-  competences: CompetenceDeRace[];
-  paliers: { palier: 3 | 5; pris: Compte }[];
-}
-
-/** Une Compétence de carrière : sa Caractéristique, son nom, sa précision, ses Augmentations de carrière sur leur
- *  maximum, celles de race, son Test ; `pressee`. */
-export interface CompetenceDeCarriere {
-  carac: Carac;
-  nom: string;
-  precision?: string;
-  augmentations: Compte;
-  race: number;
-  test: number;
-  pressee?: true;
-}
-
-/** Les Compétences de carrière : le niveau, les Compétences, ce qui reste à répartir ; la page de la Compétence pressée
- *  (sa Caractéristique et sa valeur, ses spécialisations, son texte). */
-export interface PageDesCompetencesDeCarriere {
-  etape: 'competencesDeCarriere';
-  niveau: string;
-  competences: CompetenceDeCarriere[];
-  reste: Compte;
-  page: { carac: { nom: string; valeur: number }; specialisations: string[]; texte: string[] };
-}
-
-/** Un Talent tiré au d100 : le dé, le Talent ; `utilisation`, il se précise ; déjà retenu, ce qu'il en reste et le geste
- *  qui le relance. */
-export interface TalentTire {
-  de: number;
-  nom: string;
-  precision?: string;
-  utilisation?: true;
-  doublon?: { raison: string; relance: string };
-}
-
-/** Les Talents : ceux de la race, acquis et au choix ; les trois tirages ; le Talent de carrière ; la page du Talent de
- *  carrière retenu (son pictogramme, son niveau, son Maxi, ses Tests, son texte), ou celle des Sorts qu'il inclut
- *  (combien, lesquels sont retenus, la raison de ceux qu'on ne peut plus prendre, son texte). */
-export interface PageDesTalents {
-  etape: 'talents';
-  race: { acquis: string[]; auChoix: Option[] };
-  tirages: TalentTire[];
-  carriere: Option[];
-  page:
-    | { talent: string; icone: string; niveau: string; maxi: string; tests: string; texte: string }
-    | { talent: string; niveau: string; reste: Compte; sorts: { nom: string; retenu?: true; survol?: true }[]; refus: string; texte: string };
-}
-
-/** Un objet du bagage : son dessin, son nom, sa note, son nombre, la somme qu'il contient ; `choisi`. */
-export interface ObjetDuBagage {
-  id: 'costume' | 'dague' | 'bourse' | 'pinceau' | 'pince' | 'cure' | 'peigne';
-  nom: string;
-  note?: string;
-  nombre?: number;
-  somme?: Sous;
-  choisi?: true;
-}
-
-/** Les possessions : la bourse au dé (le jet, la somme, le Statut, la formule), le choix du niveau, les dotations ; le
- *  bagage, l'objet pris (son pictogramme, son nom, ce qu'il est, son prix). */
-export interface PageDesPossessions {
-  etape: 'possessions';
-  bourse: { de: number; somme: Sous; statut: string; formule: string };
-  auChoix: { niveau: string; options: Option[] };
-  dotations: { rubrique: string; objets: { nom: string; precision?: string; note?: string; nombre?: number }[] }[];
-  bagage: ObjetDuBagage[];
-  pris: { icone: string; nom: string; sous: string; prix: Sous };
 }
 
 /** Un trait du physique tiré aux dés : le jet, son nom, sa formule, ce qu'il donne. */
@@ -1497,7 +1414,7 @@ export interface Creation {
   gabarit: 'fiche';
   etapes: string[];
   rang: number;
-  page: PageDuSigne | PageDesCompetencesDeRace | PageDesCompetencesDeCarriere | PageDesTalents | PageDesPossessions | PageDeLIdentite | PageDeLaPresentation;
+  page: PageDuSigne | PageDeLIdentite | PageDeLaPresentation;
   heros: HerosEnCreation;
   groupe: HerosDuGroupe[];
 }

@@ -707,6 +707,7 @@ export const fr = {
   'ecran.designation.personne': 'Personne désignée',
   'ecran.acquis.main': 'Main secondaire',
   'ecran.acquis.niveau': 'Niveau {n}',
+  'ecran.chute': 'Chute de {m}\u00a0m',
   'ecran.aideMedicale': 'Aide Médicale',
   'ecran.ivresse': 'Ivresse',
   'ecran.experience': 'PX',
@@ -1998,8 +1999,6 @@ export const fr = {
   'op.blessures': '{name} subit {n} Blessure(s){mitig}{src}.',
   'op.soin': '{name} regagne {n} Blessure(s).',
   'op.soinNul': '{name} ne regagne aucune Blessure.',
-  'op.chute': '{name} — {table} : chute de {m} m.',
-  'op.chute.sansTable': '{name} : chute de {m} m.',
   // Les deux DÉS de la chute, tels que la porte les montre (#1508) — la hauteur (MDG 13 l.684) puis les
   // Dégâts (LDB 15 l.80). Le libellé dit ce que le dé DÉCIDE, l'unité vit sur la déclaration.
   'op.chute.deHauteur': 'Hauteur de chute — {table}',
@@ -2207,12 +2206,8 @@ export const fr = {
   // chacun tombe sous `pf.spellAlreadyKnown` ou `pf.spellCannotLearn`, d'où les deux causes.
   'eff.sortSansApprenti': 'Personne ne peut apprendre {spell} (déjà connu ou Talent manquant).',
   'eff.navirePossede': 'Le groupe prend possession du navire : {name}.',
-  // Ce QU'UN tombant encaisse, dit à la résolution de son dé de chute (applier `chuteDe`, #1508) —
-  // même forme que la ligne de l'op `fall`.
+  // La hauteur d'un tentant dans l'enjeu de la chute volontaire à plusieurs hauteurs (`suiteDeLaChute`).
   'eff.chuteDeLaCible': '{name} — chute de {m} m.',
-  // L'Effet d'auteur ANNONCE la chute ; ce que chacun encaisse se dit à la résolution de SON dé
-  // (étape à dé nu ouverte par `ouvrirChute`, #1508).
-  'eff.chuteOuverte': 'Chute de {m}\u00a0m : {noms}.',
   'eff.rituelGaranti': '{name} incante {sort} (rituel garanti).',
   'eff.chuteAtterrissageRefuse': 'Chute annulée : rien ne porterait le groupe à l’arrivée.',
   'eff.titreDeMaladie': 'Maladie — {disease}',
@@ -3182,6 +3177,10 @@ export const fr = {
   'step.jetDeGarde': '{roll} — {ligne}',
   'step.jetGarde': 'jet gardé',
   'step.jetEcarte': 'jet écarté',
+  // Initiative de combat du cœur 5e (combat/initiativeDeCombat), CRB 033 l.29
+  'step.initiativeDeCombat': 'Initiative de combat',
+  'step.initiativeOpposee': 'Test d’Initiative opposé',
+  'step.initiativeAvantApres': 'Agir avant ou après {autre}',
   // Nuit, repos, Étape
   'step.exposition': 'Exposition',
   'step.froid': 'froid',
@@ -3254,6 +3253,8 @@ export const fr = {
   // Un bouton de choix est du texte joueur au même titre que le titre d'étape (`step.*`) ; il en est
   // séparé parce qu'il se lit en position d'ACTION, pas de situation. ──
   'opt.renoncer': 'Renoncer',
+  'opt.agirAvant': 'Agir avant',
+  'opt.agirApres': 'Agir après',
   'opt.auCout': '{invite} ({cout})',
   'opt.avantageInsuffisant': 'Avantages insuffisants : {n} requis, {dispo} disponible(s).',
   'opt.momentumInsuffisant': 'Momentum insuffisant : {n} requis, {dispo} disponible(s).',
@@ -4735,6 +4736,8 @@ export const fr = {
   'journal.acquis.horsCarriere': ', hors carrière',
   'journal.monture.monte': '{name} enfourche {monture}.',
   'journal.monture.descend': '{name} quitte sa monture ({monture}).',
+  'journal.chute': '{name} chute de {m}\u00a0m.',
+  'journal.chute.table': '{name} chute de {m}\u00a0m ({table}).',
   'journal.effet.arme': '{name} {effet} ({arme}){duree} ({src}).',
   'journal.objet.armure.usee': '{name} : son armure perd 1 PA ({lieu}).',
   'journal.objet.armure.brisee': '{name} : son armure devient inutilisable ({lieu}).',
@@ -5181,7 +5184,10 @@ export const fr = {
   'crea.vue.signe': 'Signe astral',
   'crea.vue.competencesDEspece': 'Répartition par défaut',
   'crea.vue.competencesDeCarriere': 'Répartition simple',
-  'crea.vue.specialite': 'Spécialisation de {nom}',
+  'crea.vue.specialite': 'Spécialisation {nom}',
+  'crea.vue.testDeLaCompetence': '{carac} {base}, {n} Augmentation{s}',
+  'crea.vue.plafondParCompetence': '{n} Augmentations au plus par Compétence.',
+  'crea.vue.especeHorsDuBareme': 'Augmentations de race : acquises, hors des {quota} et des {plafond}.',
   'crea.vue.tirerTalents': 'Tirer {n} Talents au {die}',
   'crea.vue.dejaPossede': 'Déjà possédé',
   'crea.vue.auMaxi': 'Maxi atteint : sans effet si gardé',
@@ -5189,8 +5195,11 @@ export const fr = {
   'crea.vue.utilisation': 'Utilisation de {nom}',
   'crea.vue.talentDeCarriere': 'Talent de carrière',
   'crea.vue.sortsMineurs': 'Magie mineure ({n} sorts)',
+  'crea.vue.maxi': 'Maxi',
+  'crea.vue.tests': 'Tests',
   'crea.vue.tirerBourse': 'Tirer la bourse',
   'crea.vue.bourse': 'Bourse',
+  'crea.vue.formuleDeLaBourse': '{formule} × Standing',
   'crea.vue.auChoix': 'Au choix',
   'crea.vue.jetEcarte': 'Jet écarté',
   'crea.vue.sexe': 'Sexe',

@@ -857,24 +857,29 @@ const formesDeLaScene = (scene: Scene, cat: Catalogue) => formesRetenues(scene, 
  *  vision, ses décors connus, le palier de sa lumière ou le catalogue changent. */
 const terrainRetenu = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
 
-/** Les cases des pions que l'écran pose sur le plateau : le groupe (`casesDuGroupe`), chaque combattant posé en vue
- *  (`combattantEnVue`) et chaque entité connue qui n'est pas un décor (`entitesConnues`). MyEdO/game#6476 */
-const casesDesPions = (etat: EtatPourLaProjection): Pt[] => [
-  ...casesDuGroupe(etat),
-  ...(etat.battle?.combatants ?? []).flatMap((c) => (c.pos && combattantEnVue(etat, c) ? [{ x: c.pos.x, y: c.pos.y, z: c.pos.z ?? 0 }] : [])),
-  ...entitesConnues(etat).flatMap(({ genre, pos: [x, y, z] }) => (genre === 'prop' ? [] : [{ x, y, z }])),
-];
+/** Les cases des pions que l'écran pose sur le plateau : le groupe (`casesDuGroupe`), et les autres, chaque combattant
+ *  posé en vue (`combattantEnVue`) et chaque entité connue qui n'est pas un décor (`entitesConnues`).
+ *  MyEdO/game#6476 MyEdO/game#6953 */
+const casesDesPions = (etat: EtatPourLaProjection): { groupe: Pt[]; autres: Pt[] } => ({
+  groupe: casesDuGroupe(etat),
+  autres: [
+    ...(etat.battle?.combatants ?? []).flatMap((c) => (c.pos && combattantEnVue(etat, c) ? [{ x: c.pos.x, y: c.pos.y, z: c.pos.z ?? 0 }] : [])),
+    ...entitesConnues(etat).flatMap(({ genre, pos: [x, y, z] }) => (genre === 'prop' ? [] : [{ x, y, z }])),
+  ],
+});
 
 /** Le terrain que le groupe connaît (`TerrainEnVue`) au regard `tactique` du noyau, dégagé au-dessus de chacun de ses
- *  pions (`casesDesPions`) : les cases que montre `masqueDuRegard`, les toits que ne lève pas `buildRoofs`
- *  (`roofOccupied`), puisqu'un pion se pose par-dessus le plateau. Le même objet tant que ce que le groupe en connaît ne
- *  change pas : le masque du regard, les toits levés, celui de la vision (`VisionDuMonde.masque`, 0 inconnue, 128
- *  explorée, 255 vue), les décors connus, le palier de la lumière et le catalogue de l'état (`catalogueDu`). */
+ *  pions (`casesDesPions`), le groupe et les autres (`masqueDuRegard`, MyEdO/game#6953) : les cases que montre
+ *  `masqueDuRegard`, les toits que ne lève pas `buildRoofs` (`roofOccupied`), puisqu'un pion se pose par-dessus le
+ *  plateau. Le même objet tant que ce que le groupe en connaît ne change pas : le masque du regard, les toits levés,
+ *  celui de la vision (`VisionDuMonde.masque`, 0 inconnue, 128 explorée, 255 vue), les décors connus, le palier de la
+ *  lumière et le catalogue de l'état (`catalogueDu`). */
 export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const scene = garanti(etat.scene, 'scene', 'scène du terrain en vue');
   const cat = catalogueDu(etat);
-  const pions = casesDesPions(etat);
-  const regard = masqueDuRegard(scene, pions, 'tactique', cat).masque;
+  const { groupe, autres } = casesDesPions(etat);
+  const pions = [...groupe, ...autres];
+  const regard = masqueDuRegard(scene, groupe, 'tactique', cat, autres).masque;
   const leves = buildRoofs(scene, { allies: pions }, cat).flatMap((r) => (r.states.roofOccupied ? [r.key] : []));
   const { masque } = visionDuMonde({ ...etat, scene });
   const connus = entitesConnues(etat).filter((e) => e.genre === 'prop');

@@ -41,7 +41,7 @@ import type { PairedSense } from '../engine/ops';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup, PendingDeuxJets, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
+  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
@@ -62,6 +62,7 @@ import {
   porteursDeLEtape,
   compteurDeSequence,
   rollTableStep,
+  roulerDe,
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RefusNonTentable } from '../engine/journal';
@@ -1604,37 +1605,55 @@ export function tableStepDone(spec: TableDoneSpec, cat: Catalogue = catalogueDuP
 /** Le genre de l'étape de GARDE « deux jets, en garder un » (`gardeDeDeuxJets`). MSRC 17 l.307 */
 export const DEUX_JETS = 'deuxJets';
 
-/** Les deux jets d'une garde, tirés au montage par la porte. */
+/** Les deux jets d'une garde à table, tirés au montage par la porte. */
 export type DeuxJets = readonly [CascadeTableResult, CascadeTableResult];
+
+/** Les deux jets d'une garde à dé nu, tirés au montage par la porte. CRB 021 l.141 */
+export type DeuxDes = readonly [CascadeDeResult, CascadeDeResult];
 
 /** POLITIQUE de garde : le jet que la résolution immédiate retient d'office (`defaultChoice`), par `kind` de l'étape
  *  doublée (table `politiquesDeGarde`) ; sans entrée, `plusHaut`. */
 export type PolitiqueDeGarde = (get: Get, etape: TableSpec, jets: DeuxJets) => 0 | 1;
 
 /** La politique par défaut : le dé naturel le plus haut, le premier à égalité. */
-export const plusHaut: PolitiqueDeGarde = (_get, _etape, [a, b]) => (b.roll > a.roll ? 1 : 0);
+export const plusHaut = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll > a.roll ? 1 : 0);
 
 /**
- * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table `etape` est DOUBLÉE. Ses deux jets sont tirés AU
- * MONTAGE par le résolveur unique (`rollTableStep`, RNG des dés de la cascade `battleRng`, celui des pilotes de
- * `cascade.ts`), puis offerts en `choix` à `choisit` ; la politique du `kind` doublé pose le `defaultChoice`.
- * L'applicateur (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé (`tableStepDone`). Un `forcedRoll` déjà
- * présent au montage : pas de garde, l'étape doublée telle quelle. MSRC 17 l.307
+ * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table ou à dé nu `etape` est DOUBLÉE. Ses deux jets sont tirés AU
+ * MONTAGE par le résolveur unique (`rollTableStep` ou `roulerDe`, RNG des dés de la cascade `battleRng`, celui des pilotes de
+ * `cascade.ts`), puis offerts en `choix` à `choisit` ; la politique du `kind` doublé pose le `defaultChoice` (à dé nu :
+ * `plusHaut`). L'applicateur (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé. Un `forcedRoll` déjà
+ * présent au montage : pas de garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141
  */
-export function gardeDeDeuxJets(get: Get, etape: TableSpec, choisit: string): BuiltCascadeStep | undefined {
+export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string): BuiltCascadeStep | undefined {
+  if ('spec' in etape) {
+    const pose = dieStep(etape);
+    if (!pose?.de || etape.forcedRoll != null) return pose;
+    const de = pose.de;
+    const rng = battleRng();
+    const jets: DeuxDes = [roulerDe(de, de.spec, rng), roulerDe(de, de.spec, rng)];
+    return etapeDeGarde(etape, choisit, jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: String(j.total) })), plusHaut(get, etape, jets), { etape, jets });
+  }
   if (etape.table.forcedRoll != null) return tableStep(etape);
   const rng = battleRng();
   const jets: DeuxJets = [rollTableStep(etape.table, rng, { get }), rollTableStep(etape.table, rng, { get })];
   const garde = (tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
+  return etapeDeGarde(etape, choisit, jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id })), garde, { etape, jets });
+}
+
+/** L'étape de CHOIX d'une garde : les deux jets en options, `garde` par défaut, la charge pour l'applicateur. */
+function etapeDeGarde(
+  etape: TableSpec | DieStepSpec, choisit: string, options: readonly PlayerText[], garde: 0 | 1, deuxJets: PendingDeuxJets,
+): BuiltCascadeStep | undefined {
   return choiceStep({
     id: `${etape.id}-${DEUX_JETS}`,
     kind: DEUX_JETS,
     label: stepDetail(etape.label, t('step.deuxJets')),
     ...(etape.icon ? { icon: etape.icon } : {}),
     actorId: choisit,
-    options: jets.map((j, i) => ({ key: String(i), label: t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id }) })),
+    options: options.map((label, i) => ({ key: String(i), label })),
     defaultChoice: String(garde),
-    deuxJets: { etape, jets },
+    deuxJets,
   });
 }
 
@@ -1648,20 +1667,26 @@ export const TABLES = {
     [DEUX_JETS]: (get, _set, step, porteur) => {
       const charge = step.deuxJets;
       const gardeAt = Number(step.chosen);
-      const garde = charge?.jets[gardeAt];
-      if (!charge || !garde) return;
-      const { etape, jets } = charge;
+      if (!charge?.jets[gardeAt]) return;
       const nom = porteur ? nomDe(porteur) : null;
-      const suivante = tableStepDone({ ...etape, result: garde }, get().catalogue);
-      return {
-        applique: jets.map(({ roll, die }, i): EntreeDuJournal => ({
-          sorte: 'de', nom, libelle: stepDetail(etape.label, t(i === gardeAt ? 'step.jetGarde' : 'step.jetEcarte')), roll, total: die,
-        })),
-        ...(suivante ? { insert: [suivante] } : {}),
-      };
+      const applique = charge.jets.map((j, i): EntreeDuJournal => ({
+        sorte: 'de', nom, libelle: stepDetail(charge.etape.label, t(i === gardeAt ? 'step.jetGarde' : 'step.jetEcarte')), roll: j.roll, total: 'die' in j ? j.die : j.total,
+      }));
+      const suivante = gardeADe(charge) ? deGarde(charge.etape, charge.jets[gardeAt]) : tableStepDone({ ...charge.etape, result: charge.jets[gardeAt] }, get().catalogue);
+      return { applique, ...(suivante ? { insert: [suivante] } : {}) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
+
+/** La garde `charge` double-t-elle une étape à dé nu. */
+const gardeADe = (charge: PendingDeuxJets): charge is Extract<PendingDeuxJets, { jets: DeuxDes }> => 'spec' in charge.etape;
+
+/** L'étape à dé nu `etape` DÉJÀ tirée au jet gardé `garde` : la déclaration de `dieStep`, son résultat posé. CRB 021 l.141 */
+function deGarde(etape: DieStepSpec, garde: CascadeDeResult): BuiltCascadeStep | undefined {
+  const pose = dieStep(etape);
+  // eslint-disable-next-line murs/marques -- #6968 : porte de garde du seam — l'étape mintée par `dieStep` reçoit le jet gardé tiré par la porte.
+  return pose?.de ? ({ ...pose, de: { ...pose.de, result: garde } } as BuiltCascadeStep) : undefined;
+}
 
 /** Ce qui est vrai de TOUTE étape d'AFFICHAGE : une conséquence DÉJÀ arrivée, donnée à LIRE. Zéro dé,
  *  zéro décision — l'étape est l'interaction `'affichage'` (`stepInteraction`), acquittée par « Continuer ». */
@@ -1976,8 +2001,10 @@ export function openSequence(get: Get, set: Set, opts: {
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary' | { mortaliteDuRound: NonNullable<PendingCascade['mortaliteDuRound']> };
+  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary' | { mortaliteDuRound: NonNullable<PendingCascade['mortaliteDuRound']> }
+    | { ouvertureDuCombat: NonNullable<PendingCascade['ouvertureDuCombat']> };
   mortaliteDuRound?: never;
+  ouvertureDuCombat?: never;
   travelHalt?: never;
   restNights?: never;
   turnBoundary?: never;

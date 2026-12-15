@@ -714,7 +714,34 @@
     "source": {
       "book": "livre-de-base",
       "page": 124
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "020",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "intuition-i-basic",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e8cb2975d53fd11a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 112,
+          "note": "CRB 020 l.147-149"
+        },
+        "combatAdvantage": null
+      }
+    ]
   },
   {
     "id": "langue",
@@ -1329,7 +1356,34 @@
     "source": {
       "book": "livre-de-base",
       "page": 127
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "020",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pray-fel-advanced",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6d6143138e616b4a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 113,
+          "note": "CRB 020 l.211-213"
+        },
+        "combatAdvantage": null
+      }
+    ]
   },
   {
     "id": "projectiles",
@@ -2067,7 +2121,34 @@
       "book": "livre-de-base",
       "page": 129
     },
-    "specsOpen": true
+    "specsOpen": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "020",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "lore-int-advanced-grouped",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "51a90ef6da51c3b5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 112,
+          "note": "CRB 020 l.161-165"
+        },
+        "combatAdvantage": null
+      }
+    ]
   },
   {
     "id": "signes-secrets",
@@ -2279,7 +2360,34 @@
     "source": {
       "book": "livre-de-base",
       "page": 131
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "020",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "outdoor-survival-int-basic",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "48db23dd190d4a60"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 112,
+          "note": "CRB 020 l.177-179"
+        },
+        "combatAdvantage": null
+      }
+    ]
   },
   {
     "id": "voile",

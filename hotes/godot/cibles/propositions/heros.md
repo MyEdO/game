@@ -16,8 +16,9 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
   `progression-depense-d-experience-sorts` ;
 - `changement-de-carriere` : `progression-changement-de-carriere`, `progression-changement-de-carriere-saut`.
 
-Les dessins de la famille (figure du héros, ciel du signe, objets du bagage, filigrane, signature) vivent dans
-`sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css`, sur le bandeau de `sources/lieux-et-nuit/`.
+Les dessins de la famille (figure du héros, ciel du signe, objets du bagage, signature) vivent dans
+`sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css`, sur le bandeau de `sources/lieux-et-nuit/` ; le
+filigrane au pied d'une page est au kit (`FILIGRANE`, `hotes/kit/creation.ts`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
 
 La création suit le découpage du code (`src/noyau/creation/vueDeLaCreation.ts:402-413`) : dix étapes, dont « Signe
@@ -74,11 +75,16 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - À valider : champ « Dieux » absent.
 
 ## creation-competences-de-race (5/10)
+- L'état monte le gabarit `creation` du kit à `CREATION['skills.race']` : la liste au corps (avec ce qui n'est pas une
+  Compétence, langues et spécialisations, rendu par le kit), les comptes des paliers au pied, les cartes au détail, lus
+  de la page de chaque choix `palier/<i>` (`pageDeLaCompetence`, `src/hote/creation.ts`).
 - Les douze Compétences de la race, trois pastilles 0 / +3 / +5 chacune ; six cartes au centre ; « Répartition par
   défaut » (3 à +5, 3 à +3 : LDB 05 l.484). Les cartes portent la Caractéristique de la présentation (Int 37,
   Évaluation 42 à ce stade). « Suivant » fermé, sa raison en bulle au survol.
 
 ## creation-competences-de-carriere (6/10)
+- L'état monte le gabarit `creation` du kit à `CREATION['skills.career']` : les compteurs au corps, ce qu'il reste et
+  le plafond de la pressée au pied, sa page au détail (Test, spécialisations, texte de `skills.json`).
 - Huit lignes à dix clous et pastilles −/+, « À répartir » ; la Compétence pressée au centre avec ses
   spécialisations (40 Augmentations, 10 au plus : LDB 05 l.535). L'Augmentation de race est une pastille de cire
   devant les dix clous, hors des quarante et des dix ; les Tests sont ceux de la présentation (Évaluation 47,
@@ -86,21 +92,28 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - À valider : « Suivant » refusé tant qu'il reste des points.
 
 ## creation-talents (7/10)
+- Les trois états montent le gabarit `creation` du kit à `CREATION['skills.talents']` : l'acquis, le choix de la race,
+  les tirés (leur jet au dé de leur table, leur état, leur utilisation, leur relance) et le Talent de carrière aux
+  rangées ; au détail, la page de l'option choisie (`pageDuTalent`, `src/hote/creation.ts` : Maxi `talentMaxLabel`,
+  Tests et description de `talents.json`, le niveau de carrière) et le compteur des sorts qu'elle inclut.
 - Race et carrière sur une page ; les trois tirages en sceaux (LDB 05 l.514-531) ; le Talent de carrière parmi quatre
   lignes (un seul : LDB 05 l.535), une grisée, sa raison en bulle au survol.
 - État `doublon` (`creation-talents-doublon`) : le tirage 68 rend « Perspicace », déjà retenu « Au choix » ; la ligne
   dit « Maxi atteint : sans effet si gardé » et offre « Relancer Perspicace » (`relancerLeTalent(adresse)`,
-  `src/noyau/creation/vueDeLaCreation.ts:320-321` ; LDB 05 l.484, table l.505-531). Un Talent sous son Maxi dit
+  `src/noyau/creation/vueDeLaCreation.ts:661` ; LDB 05 l.484, table l.505-531). Un Talent sous son Maxi dit
   « Déjà possédé ». Le tirage d'exemple remplace « Chanceux ».
 - État `sorts-mineurs` (`creation-talents-sorts-mineurs`) : autre héros d'exemple, une Sorcière novice dont le Talent de
   carrière retenu est « Magie mineure » ; la page du centre liste les Sorts de Magie mineure en pastilles, « Magie
-  mineure (3 sorts) » et son compte ; les trois retenus en laiton (`sortMineur(id)`, `vueDeLaCreation.ts:331-336`),
+  mineure (3 sorts) » et son compte ; les trois retenus en laiton (`sortMineur(id)`, `vueDeLaCreation.ts:672-675`),
   les autres fermés, « Plus rien à répartir. » au survol. Quota = Bonus de Force Mentale (LDB 10 l.714 ; 3 est un
   exemple). Prose : extrait verbatim du Talent (`src/data/talents.json`, `magie-mineure`).
 - À valider : pastille « Utilisation » ; l'état `doublon` garde la page du Talent de carrière au centre ; vingt-cinq
   Sorts du Livre de base montrés, la liste réelle est celle que sert le noyau (`idsDeLaSousListe('spell', 'mineure')`).
 
 ## creation-possessions (8/10)
+- L'état monte le gabarit `creation` du kit à `CREATION.trappings` : la bourse tombée (son dé, le Statut du niveau 1 et
+  la formule de son gain, `pageDeLaBourse`, `src/hote/creation.ts`), le choix du niveau, chaque dotation en liste ; au
+  détail, le bagage à ses vignettes (fonds de `heros.js`, `DessinsDeLHote.fond`) et l'objet pris.
 - La bourse au dé (1d10 × Standing : LDB 05 l.578), le seul choix réel en trois lignes, la dotation de Classe en
   liste ; « Le bagage » en vignettes d'objets.
 - À valider : titre « Le bagage » ; pictogrammes d'objets neufs.

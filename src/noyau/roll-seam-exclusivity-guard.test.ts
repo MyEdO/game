@@ -1211,7 +1211,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     const zod = "import { z } from 'zod';\nexport const s = z.strictObject({ n: z.number().int().min(1), m: z.number().int().positive() });\n";
     expect(scanDesHorsPorte('src/data/schemas/faux.ts', zod, desRollers()), 'un validateur d’entier ne tire aucun dé').toEqual([]);
     const initiative = 'export function ordre(c, rng) { return rng.int(1, 10) + bonus(c); }\n';
-    expect(scanDesHorsPorte('src/state/x.ts', initiative, desRollers()).map((s) => s.name), 'forme de combatSetup.ts:31').toEqual(['rng.int']);
+    expect(scanDesHorsPorte('src/state/x.ts', initiative, desRollers()).map((s) => s.name), 'forme de `rollInitiative` (combatSetup.ts)').toEqual(['rng.int']);
     const etal = 'export function lot(base, min, max) { return base.int(min, max); }\n';
     expect(scanDesHorsPorte('src/state/x.ts', etal, desRollers()).map((s) => s.name), 'forme d’etalLot.ts:60').toEqual(['rng.int']);
     const battle = 'export function victime(crowd) { return crowd[battleRng().int(0, crowd.length - 1)]; }\n';

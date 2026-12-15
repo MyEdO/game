@@ -406,41 +406,48 @@ interface RetraitDuRegard {
   coupes: Record<string, number>;
 }
 
-/** Ce que le regard `regard` retire du volume du monde pour le groupe posé sur `allies` : au plateau, les couches
+/** Ce que le regard `regard` retire du volume du monde pour le groupe posé sur `groupe` : au plateau, les couches
  *  au-dessus de la sienne (`activeZ`) et ce qui la couvre (`couvrantsDeLaCouche`) au-dessus de son pied le plus haut ;
- *  en tactique, le couvercle au-dessus de sa tête (`clearedSpace`, `overheadCells`, et les cases des ponts de chaque
- *  navire qui a une case de pont à la verticale d'un allié, aux couches au-dessus de la sienne : ses cases `x,y,z` dont
- *  le sol dépasse le pied le plus haut du groupe) ; en immersion, rien. Un navire dont il ôte des cases de ses ponts
- *  (`provenanceDesNavires`) est coupé au plus bas de leurs sols (`coupes`, en mètres) : son modèle ne montre rien de cette
- *  hauteur et au-dessus, et le volume rien des cases de ses ponts aux couches au-dessus du groupe dont le sol y est. */
-function retraitDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, cat: Catalogue): RetraitDuRegard {
-  const couche = coucheDuGroupe(scene, allies, cat);
+ *  en tactique, le couvercle au-dessus de la tête de chaque pion, du groupe et des `autres` pions que l'hôte pose : le
+ *  sien (`clearedSpace`, `overheadCellsByAlly`) et les cases des ponts de chaque navire qui a une case de pont à sa
+ *  verticale, aux couches au-dessus de la sienne, dont le sol dépasse son pied, et, pour un pion hors du groupe, aussi
+ *  le pied le plus haut du groupe ; moins les cases où se tient un pion ; en immersion, rien. Un navire dont il ôte des
+ *  cases de ses ponts (`provenanceDesNavires`) est coupé au plus bas de leurs sols (`coupes`, en mètres) : son modèle ne
+ *  montre rien de cette hauteur et au-dessus, et le volume rien des cases de ses ponts aux couches au-dessus du groupe
+ *  dont le sol y est. Un hôte qui montre le navire par son modèle, coupé à une seule hauteur, montre au-dessus du vide
+ *  le pion du groupe qui se tient sur un pont au-dessus d'un autre : la coupe sert le pion abrité. MyEdO/game#6953 */
+function retraitDuRegard(scene: Scene, groupe: readonly Pt[], regard: Regard, cat: Catalogue, autres: readonly Pt[] = []): RetraitDuRegard {
+  const couche = coucheDuGroupe(scene, groupe, cat);
   const activeZ = regard === 'plateau' ? couche : undefined;
-  const pied = Math.max(-Infinity, ...allies.map((a) => piedDe(scene, a)));
-  const auDessus = (cle: string): boolean => { const [x, y, z] = cle.split(',').map(Number); return heightAt(scene, x, y, z) > pied; };
+  const piedDuGroupe = Math.max(-Infinity, ...groupe.map((a) => piedDe(scene, a)));
+  const sol = (cle: string): number => { const [x, y, z] = cle.split(',').map(Number); return heightAt(scene, x, y, z); };
   const ponts = [...provenanceDesNavires(scene, cat).cases].map(([cle, navire]) => {
     const [x, y, z] = cle.split(',').map(Number);
-    return { cle, navire, x, y, z, sol: heightAt(scene, x, y, z) };
+    return { cle, navire, x, y, z, sol: sol(cle) };
   });
-  const pontsDesNaviresSurAllie = (a: Pt): string[] => {
-    const surAllie = ponts.filter(({ cle, z }) => z > (a.z ?? 0) && auDessus(cle));
-    const couvrants = new Set(surAllie.filter(({ x, y }) => x === a.x && y === a.y).map(({ navire }) => navire));
-    return surAllie.filter(({ navire }) => couvrants.has(navire)).map(({ cle }) => cle);
+  const pions = [...groupe, ...autres];
+  const occupees = new Set(pions.map((a) => spaceCellKey(a.x, a.y, a.z ?? 0)));
+  const couvercleDuPion = (dessus: ReadonlyMap<string, ReadonlySet<string>>) => (a: Pt, i: number): string[] => {
+    const seuil = i < groupe.length ? piedDe(scene, a) : Math.max(piedDe(scene, a), piedDuGroupe);
+    const surPion = ponts.filter(({ z, sol: h }) => z > (a.z ?? 0) && h > seuil);
+    const couvrants = new Set(surPion.filter(({ x, y }) => x === a.x && y === a.y).map(({ navire }) => navire));
+    return [...[...dessus.get(spaceCellKey(a.x, a.y, a.z ?? 0)) ?? []].filter((cle) => sol(cle) > seuil),
+      ...surPion.filter(({ navire }) => couvrants.has(navire)).map(({ cle }) => cle)];
   };
   const couvercle = regard === 'tactique'
-    ? new Set([...[...clearedSpace(scene, allies, cat).overheadCells].filter(auDessus), ...allies.flatMap(pontsDesNaviresSurAllie)])
-    : regard === 'plateau' ? new Set([...couvrantsDeLaCouche(scene, couche, cat)].filter(auDessus)) : new Set<string>();
+    ? new Set(pions.flatMap(couvercleDuPion(clearedSpace(scene, pions, cat).overheadCellsByAlly)).filter((cle) => !occupees.has(cle)))
+    : regard === 'plateau' ? new Set([...couvrantsDeLaCouche(scene, couche, cat)].filter((cle) => sol(cle) > piedDuGroupe)) : new Set<string>();
   const coupes: Record<string, number> = {};
-  for (const { cle, navire, z, sol } of ponts)
-    if ((activeZ !== undefined && z > activeZ) || couvercle.has(cle)) coupes[navire] = Math.min(coupes[navire] ?? Infinity, sol);
-  const sousLaCoupe = ponts.filter(({ navire, z, sol }) => z > couche && sol >= (coupes[navire] ?? Infinity)).map(({ cle }) => cle);
+  for (const { cle, navire, z, sol: h } of ponts)
+    if ((activeZ !== undefined && z > activeZ) || couvercle.has(cle)) coupes[navire] = Math.min(coupes[navire] ?? Infinity, h);
+  const sousLaCoupe = ponts.filter(({ cle, navire, z, sol: h }) => z > couche && h >= (coupes[navire] ?? Infinity) && !occupees.has(cle)).map(({ cle }) => cle);
   return { ...(activeZ !== undefined ? { activeZ } : {}), couvercle: new Set([...couvercle, ...sousLaCoupe]), coupes };
 }
 
 /** Le masque de ce que le regard `regard` retire du volume du monde de `scene` (`retraitDuMonde`) pour le groupe posé
- *  sur `allies` (`retraitDuRegard`). PUR. */
-export function masqueDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, cat: Catalogue = catalogueDuProcessus()): RetraitDuMonde {
-  const { activeZ, couvercle } = retraitDuRegard(scene, allies, regard, cat);
+ *  sur `groupe` et les `autres` pions que l'hôte pose (`retraitDuRegard`). PUR. */
+export function masqueDuRegard(scene: Scene, groupe: readonly Pt[], regard: Regard, cat: Catalogue = catalogueDuProcessus(), autres: readonly Pt[] = []): RetraitDuMonde {
+  const { activeZ, couvercle } = retraitDuRegard(scene, groupe, regard, cat, autres);
   return retraitDuMonde(scene, activeZ, couvercle, cat);
 }
 

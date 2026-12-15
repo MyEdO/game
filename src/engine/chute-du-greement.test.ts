@@ -19,7 +19,6 @@ import { setEnTete } from '../data/overrides';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { texteDe } from './journal.testkit';
 
 // #1657 B3-2b-c — TOMBER DU GRÉEMENT (MDG 13 l.678-688).
 //
@@ -129,12 +128,13 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
       const gabier = marin('gabier', { shipStation: 'greement' } as Partial<Combatant>);
       const vigie = marin('vigie', { shipStation: 'nid-de-pie' } as Partial<Combatant>);
       const be = 3; // Endurance 31 → BE 3
-      // La ligne de chute ouvre le journal de chaque op ; les lignes de ses États la suivent.
-      const lignes = [
+      // Le fait de la chute ouvre le journal de chaque op ; les faits de ses États le suivent.
+      const chutes = [
         applyOps(gabier, ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(seed), hull: MOYENNE })[0],
         applyOps(vigie, ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(seed), hull: MOYENNE })[0],
-      ];
-      const metres = lignes.map((l) => Number(/chute de (\d+) m/.exec(texteDe(l))![1]));
+      ].map((e) => (e.sorte === 'fait' && e.fait.genre === 'chute' ? e.fait : undefined));
+      expect(chutes.map((f) => f?.table), 'MDG 13 l.684').toEqual([{ id: 'tomberDuGreement' }, { id: 'tomberDuGreement' }]);
+      const metres = chutes.map((f) => f!.valeur);
       expect(metres[0], `seed ${seed} : gréement = 2d10 m`).toBeGreaterThanOrEqual(2);
       expect(metres[0], `seed ${seed} : gréement = 2d10 m`).toBeLessThanOrEqual(20);
       expect(metres[1], 'nid-de-pie : 25 m, hauteur FIXE du livre').toBe(25);

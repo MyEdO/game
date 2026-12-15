@@ -26,7 +26,7 @@ import {
   type EtatDeLaBarre,
 } from './actionRegistry';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { SuiteDeCoup, PendingHeal, PendingAttack, EnchainementDuCoup } from './pendings';
+import type { SuiteDeCoup, PendingCascade, PendingHeal, PendingAttack, EnchainementDuCoup } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu, issueDOppose } from './pendings';
 import { SceneEntity, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
@@ -327,7 +327,7 @@ import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleVal
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
-import { actionDuVerbe, depenseOfferteDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, coeurDeLaPartie, depenseOfferteDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { libelleDeLaFermeture } from './libelles';
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
@@ -371,8 +371,9 @@ import { canCastFromGrimoire } from '../engine/grimoire';
 import { moveReachFor, tileKey, Pt } from './monde/path';
 import { chebyshev } from '../engine/grid';
 import { distanceDeCombat } from './monde/footprint';
-import { combatOrder, rollInitiative } from './combatSetup';
-import { dansLaZoneJouable, isMerScene } from './monde/scene';
+import { combatOrder, departageEn5e, rollInitiative, type Departage } from './combatSetup';
+import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './combat/initiativeDeCombat';
+import { dansLaZoneJouable, isMerScene, type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { bus, EVT } from './bus';
 import {
@@ -771,6 +772,48 @@ export const DETERMINATION_CONSCIENCE_ID = 'determination-conscience';
  *  État » par point) ouvrent DEUX fenêtres — la seconde n'écrase plus la première. */
 export const determinationWindowId = (conditionId: string): string => `${DETERMINATION_CONSCIENCE_ID}:${conditionId}`;
 
+/** L'ordre d'Initiative d'ouverture (`combatOrder`) trié par `departage`, sans les objets inanimés hors coque, qui restent
+ *  ciblables dans `battle.combatants` (`isInanimate`). MDG 14 ; LDB 62 l.331 */
+function ordreDOuverture(all: Combatant[], scene: Scene, cat: Catalogue, departage?: Departage): string[] {
+  const turnlessIds = new Set(all.filter((c) => isInanimate(c) && !isVehicle(c)).map((c) => c.id));
+  return combatOrder(all, isMerScene(scene), battleRng(), cat, departage).filter((id) => !turnlessIds.has(id));
+}
+
+/** La phase d'Initiative du cœur 5e close : l'ordre se pose (`departageEn5e`), ses égalités exactes se départagent
+ *  (`ouvrirLeDepartage`), puis l'ouverture du combat se poursuit. CRB 033 l.29 */
+function reprendreLOuverture(get: Get, set: Set, ouverture: NonNullable<PendingCascade['ouvertureDuCombat']>): void {
+  const battle = get().battle;
+  const scene = get().scene;
+  if (!battle || !scene) return;
+  if (!battle.order.length) {
+    const order = ordreDOuverture(battle.combatants, scene, get().catalogue, departageEn5e);
+    set({ battle: { ...battle, order, baseOrder: order } });
+    if (ouvrirLeDepartage(get, set, ouverture)) return;
+  }
+  poursuivreLOuverture(get, set, ouverture);
+}
+
+/** L'ouverture d'un combat dont l'ordre est posé : effets « début de combat », météo, Vents, orage, Surprise, crochets du
+ *  Round 1, puis la pause de début de Round une fois la séquence d'ouverture close (borne `roundBoundary`). LDB 13 l.21-23 ;
+ *  LDB 17 l.25 ; LDB 46 l.179-190 ; EDOC 8 l.82 ; MDG 13 l.185 */
+function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<PendingCascade['ouvertureDuCombat']>): void {
+  const battle = get().battle;
+  if (!battle) return;
+  const auJournal = (entree: EntreeDuJournal, c?: Combatant) => { battle.log.push(ev('detail', entree, c?.id)); };
+  emitCombatEvent('onCombatStart', {
+    get, set, battle, sink: auJournal,
+    audience: battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)),
+    triggerCtx: { rng: battleRng() },
+  });
+  stampEnvWeatherAtCombatStart(get, set);
+  windsOfMagicAtCombatStart(get, set);
+  startleOnStormAtCombatStart(get, set);
+  if (surprise) { if (isMerScene(get().scene)) applyNavalSurprisePosition(get, set, surprise); else applySurprise(get, set, surprise); }
+  fireRoundStartTriggers(get, set, battle, auJournal);
+  bornerLaSequenceOuverte(get, set, 'roundBoundary');
+  if (!get().pendingCascade) enterRoundStartPause(get, set);
+}
+
 /** CLÔTURE d'une cascade — partagée par la validation d'étape (`validerLEtape`) et la sortie de son bilan (`terminerLaCascade`),
  *  posée par `brancherLeJeu` pour la reprise d'une séquence parquée. Le JOUR de voyage
  *  (`purpose:'travelDay'`) se ROUTE par domaine — fluvial (recalcul des km puis halte/arrivée) OU
@@ -832,6 +875,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // Fin de combat : l'écran de victoire/défaite prend la main. EXCLUSION MÉTIER déclarée avec les deux
   // bornes suivantes (jamais un accident de chaîne) — combat TERMINÉ ⇒ ni tour à reprendre, ni Round
   // suivant à ouvrir.
+  if (done?.ouvertureDuCombat) { reprendreLOuverture(get, set, done.ouvertureDuCombat); handled = true; }
   if (done?.combatEndBoundary) { finishCombatEnd(get, set); handled = true; } // Tests de fin de combat clos → écran de victoire/défaite
   // PRÉCÉDENCE déclarée `maneuverResume` > `roundBoundary` (le défaut que corrige #942 L1 était l'inverse :
   // la borne de Round, première dans la chaîne, AFFAMAIT la reprise de tour d'une séquence FUSIONNÉE).
@@ -2120,22 +2164,16 @@ export function createCombatSlice(get: Get, set: Set) {
       const groupeProtege = enc.surprise === 'groupe'
         && (opts?.noSurprise === 'groupe' || (!!travelPlan?.land && groupeAuxAguets(travelPlan.stage)));
       const doSurprise = !!enc.surprise && opts?.noSurprise !== true && !groupeProtege;
-      // Initiative : on fixe l'Initiative de chaque combattant (point nommé `rollInitiative` — seam de la
-      // règle « méthode d'Initiative »). Combat instinctif (LDB 10) : +10 × niveau, via talentInitiativeBonus.
-      for (const c of all) c.initiative = rollInitiative(c, battleRng());
+      // Initiative du cœur 4e à l'ouverture (`rollInitiative`) ; celle du cœur 5e se tire par la porte après la pose du
+      // combat (`ouvrirLaPhaseDInitiative`). LDB 13 l.29 ; CRB 033 l.29
+      const phaseDInitiative = coeurDeLaPartie(get().catalogue) === '5e';
+      if (!phaseDInitiative) for (const c of all) c.initiative = rollInitiative(c, battleRng());
       // Effrayant (LDB 10) : le porteur inspire Peur (Indice = niveau) — comme un statbloc « Peur N ».
       for (const c of all) {
         const fear = talentFearIndice(c, cat);
         if (fear > 0) c.causesPeur = Math.max(c.causesPeur ?? 0, fear);
       }
-      // Ordre d'initiative (arme « Lente » en dernier, LDB 62 l.331). À l'échelle MER, l'équipage est PASSAGER
-      // (hors `order`) : seules les coques ont un tour (navire-unité, MDG 14). Au person-scale, ordre complet.
-      // Un objet inanimé hors coque — Structure de siège, objet noté BE et B, affût inerte servi (`isInanimate`) — n'a PAS de
-      // tour (ni piloté par l'IA ni par le joueur : le laisser dans `order` figerait la boucle de tour). Il RESTE dans
-      // `combatants` (ciblable / servable) ; seul son slot d'`order` est retiré — même traitement que les passagers de
-      // coque (MDG 14). Les coques-VÉHICULES, elles, GARDENT leur tour (unité navire).
-      const turnlessIds = new Set(all.filter((c) => isInanimate(c) && !isVehicle(c)).map((c) => c.id));
-      const order = combatOrder(all, isMerScene(scene), battleRng(), get().catalogue).filter((id) => !turnlessIds.has(id)); // départage RAW des égalités exactes par Test d'Ag (LDB 13 l.31)
+      const order = phaseDInitiative ? [] : ordreDOuverture(all, scene, get().catalogue);
       const battle: BattleState = {
         combatants: all,
         order,
@@ -2179,37 +2217,9 @@ export function createCombatSlice(get: Get, set: Set) {
       // La rencontre est celle du GROUPE : chaque membre, entrant ou non, y repart de ses compteurs de rencontre
       // (`compteursDeRencontreRemis`). #5347 ; MyEdO/game#5204
       set({ ...resetFields('combatStart'), battle, mode: 'battle', scene: deboutScene, party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
-      // Les lignes des effets d'ouverture partent au journal de combat.
-      const auJournal = (entree: EntreeDuJournal, c?: Combatant) => { battle.log.push(ev('detail', entree, c?.id)); };
-      // Effets « début de combat » authorés de chaque combattant (inerte tant qu'aucune donnée ne porte
-      // un effet `onCombatStart`) — APRÈS la pose du `battle`.
-      emitCombatEvent('onCombatStart', {
-        get, set, battle, sink: auJournal,
-        audience: battle.combatants.filter((c) => !isOutOfAction(c, cat)),
-        triggerCtx: { rng: battleRng() },
-      });
-      // Météo du JOUR estampillée sur chaque combattant (#341 ; Précipitations MDG 13 l.185) : SOURCE des
-      // canaux `weatherTestMods` et `precipitationTestMods` — AVANT tout jet de ce combat.
-      stampEnvWeatherAtCombatStart(get, set);
-      // Option « Vents Tourbillonnants » (LDB 46 l.179-190, #491) : tirage 1d10 de la force des Vents
-      // + Test de Perception (Seconde vue) des porteurs — AVANT tout jet d'Incantation/Focalisation.
-      windsOfMagicAtCombatStart(get, set);
-      // Éclairs de la pluie diluvienne (EDOC 8 l.82, #341) : les montures Nerveuses non Dressées (Guerre)
-      // sont effrayées à l'ouverture d'une embuscade sous l'orage — MÊME dispatcher onStartled/'noise'.
-      startleOnStormAtCombatStart(get, set);
-      // Surprise APRÈS la pose du `battle` : le Test du guetteur est cadence-aware (héros manuel → cascade
-      // influençable, qui s'ouvre AVANT la pause d'ouverture ; embusqué ennemi → inline dans le journal).
-      // COUCHE MER : la Surprise ne pose PAS l'État Surpris (une coque n'a ni Action ni psychologie — ce serait un
-      // « tour gratuit de créature ») ; elle se traduit en AVANTAGE DE POSITION (l'assaillant a eu le temps de se
-      // placer : entrée plus PRÈS + bord déjà aligné). Repérés (Perception réussie) → placement authoré (~150 m).
-      if (doSurprise) { if (isMerScene(scene)) applyNavalSurprisePosition(get, set, enc.surprise!); else applySurprise(get, set, enc.surprise!); }
-      // Début du Round 1, après la Surprise (LDB 13 l.21-23) : effets « début de Round » (Régénération, Stupide…), par le
-      // chemin du franchissement (`fireRoundStartTriggers`). La pause de début de Round (LDB 17 l.25 :
-      // frise d'Initiative, pré-emption) n'est posée qu'une fois la séquence d'ouverture close (borne `roundBoundary`),
-      // comme aux Rounds suivants.
-      fireRoundStartTriggers(get, set, battle, auJournal);
-      bornerLaSequenceOuverte(get, set, 'roundBoundary');
-      if (!get().pendingCascade) enterRoundStartPause(get, set);
+      const ouverture = doSurprise ? { surprise: enc.surprise! } : {};
+      if (!phaseDInitiative) poursuivreLOuverture(get, set, ouverture);
+      else if (!ouvrirLaPhaseDInitiative(get, set, ouverture)) reprendreLOuverture(get, set, ouverture);
       get().orienterLesCombattants();
       bus.emit(EVT.SCENE_DIRTY);
     },

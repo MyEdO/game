@@ -16,6 +16,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   fastStrike: z.boolean().optional(),
   /** Lente : frappe en dernier. */
   slowStrike: z.boolean().optional(),
+  /** Bonus à l'Initiative de combat de l'arme de la main principale, hors paire tenue. CRB 086 l.224 */
+  bonusDInitiative: z.number().optional(),
   /** Dangereuse : Maladresse sur tout Test raté incluant un 9. */
   fumbleOn9: z.boolean().optional(),
   /** Chiffres de Maladresse (dizaines OU unités). AA 08 l.542 */
@@ -77,6 +79,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
 }), {
   fastStrike: { label: 'Frappe rapide' },
   slowStrike: { label: 'Frappe lente' },
+  bonusDInitiative: { label: 'Bonus d’Initiative de combat' },
   fumbleOn9: { label: 'Maladresse sur un 9' },
   fumbleDigits: { label: 'Chiffres de maladresse' },
   pushback: { label: 'Repousse' },
