@@ -14,7 +14,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ciblePsy, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
 import { campOf } from '../engine/relations';
 import { entreeDeFait } from '../engine/faits';
-import { entreeDeSansObjet, ligneDeTexte, type Designe, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { entreeDeSansObjet, type Designe, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { BattleState } from './etat';
@@ -172,11 +172,14 @@ describe('Trait envers la personne choisie (VDM 10 l.327) : l’individu nommé 
     enBataille([lanceur, cible, p, ...autres]);
     return { cible: enJeu('cible'), p };
   };
-  /** La désignation, puis le Trait envers P, nommé. */
-  const attendu = (cible: Combatant) => [
-    ligneDeTexte(t('op.personneDesignee', { src: LIBELLE, name: 'Cible du banc', personne: 'Pnom' })),
-    traitAccorde(cible, 'prejuge', ciblePsy.individu('p'), { id: 'p', nom: 'Pnom' }, { entite: SOURCE, libelle: fixtureText(LIBELLE) }),
-  ];
+  /** La désignation de P, puis le Trait envers P, nommé. */
+  const attendu = (cible: Combatant) => {
+    const src = { entite: SOURCE, libelle: fixtureText(LIBELLE) };
+    return [
+      entreeDeFait(cible, { genre: 'designation', cible: cible.id, camp: campOf(cible), valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Pnom' } } }, src),
+      traitAccorde(cible, 'prejuge', ciblePsy.individu('p'), { id: 'p', nom: 'Pnom' }, src),
+    ];
+  };
 
   /** MUTATION : `nomDIndividu` retiré de l'`oc` de `runCombatFlow` (`combat/triggeredTest.ts`) — `envers` manque, rouge. */
   it('C8f (i) — décideur non surfacé : la personne désignée d’office, nommée', () => {
@@ -199,8 +202,11 @@ describe('Trait envers la personne choisie (VDM 10 l.327) : l’individu nommé 
       runCombatFlow({ get: banc.getState, set: banc.setState, caster: enJeu('lanceur'), target: cible, label: LIBELLE, opsCtx: { source, label: LIBELLE } }, { kind: 'effet', effet: resiste });
       draineEtapes(banc.getState, 5, () => 100);
     });
+    const src = { entite: source, libelle: fixtureText(LIBELLE) };
+    /** La désignation d'office part dans la file différée (`enfilerAuJournal`), vidée après la reprise de la fenêtre. */
     expect(journal.filter((e) => e.sorte === 'fait')).toEqual([
-      { ...traitAccorde(cible, 'prejuge', ciblePsy.individu('p'), { id: 'p', nom: 'Pnom' }, { entite: source, libelle: fixtureText(LIBELLE) }), deFixe: true },
+      { ...traitAccorde(cible, 'prejuge', ciblePsy.individu('p'), { id: 'p', nom: 'Pnom' }, src), deFixe: true },
+      { ...entreeDeFait(cible, { genre: 'designation', cible: 'h1', camp: 'groupe', valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Pnom' } } }, src), deFixe: true },
     ]);
   });
 });
