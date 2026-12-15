@@ -1651,7 +1651,7 @@
         },
         "manieAussi": {
           "base": {
-            "retire": [
+            "removeQualities": [
               "defensive"
             ]
           }

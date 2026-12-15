@@ -77,7 +77,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
       objet.equipped = true;
       objet.qualities.push({ id: 'solide', value: 2 });
       const c = porteur([objet], [{ id: 'arme', arg: 'fleuret', value: 9, profilDArme: {
-        allonge: 'Courte', retire: ['empaleuse'], qualites: [{ id: 'defensive' }],
+        allonge: 'Courte', removeQualities: ['empaleuse'], qualites: [{ id: 'defensive' }],
       } }]);
 
       ajusterTraitsDuProfil(c, [objet], [], { armureDecriteParLeTrait: false, traitsImprimes: c.traits ?? [] }, catalogueDuProcessus());

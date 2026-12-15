@@ -4,7 +4,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { applyShipPostes, servingCrewPresent, servablePostes } from './shipPostes';
 import { firedWeapon } from '../combatFlow';
-import { armeSansEquipe } from '../../engine/weaponDamage';
+import { armeSousLaConsequence } from '../../engine/weaponDamage';
 import { hasQuality, resolveQualities } from '../../engine/qualities/dispatch';
 import { combatValue } from '../../engine/combat';
 import { mannedPosteWeapon, hydratePoste } from '../../engine/items';
@@ -123,15 +123,17 @@ describe('(b) Poudre noire — Ingénierie qualifie pour un canon (l.3816)', () 
 // (c) BALISTE SOLO — l'arme « relativement simple » (l.3818) perd ses Atouts, garde ses Défauts.
 // ───────────────────────────────────────────────────────────────────────────────────────────────
 describe('(c) Baliste solo — perd ses Atouts, conserve ses Défauts (l.3818)', () => {
-  it('`armeSansEquipe(baliste)` retire TOUS les Atouts et conserve TOUS les Défauts (Recharge, Arme d’équipe)', () => {
-    const w = armeSansEquipe(engineWeapon('baliste'));
+  it('`armeSousLaConsequence(baliste, perteSansEquipe)` retire TOUS les Atouts et conserve TOUS les Défauts (Recharge, Arme d’équipe)', () => {
+    const baliste = engineWeapon('baliste');
+    const w = armeSousLaConsequence(baliste, baliste.perteSansEquipe);
     expect(resolveQualities(w).filter((r) => r.data?.polarite === 'atout')).toEqual([]); // Atouts retirés
     expect(hasQuality(w, 'recharge')).toBe(true); // Défaut conservé
     expect(hasQuality(w, 'arme-d-equipe')).toBe(true); // Défaut conservé
   });
 
   it('une pièce sans `perteSansEquipe` maniée seule GARDE ses Atouts', () => {
-    const w = armeSansEquipe(engineWeapon('batterie-tonnerre-de-feu'));
+    const batterie = engineWeapon('batterie-tonnerre-de-feu');
+    const w = armeSousLaConsequence(batterie, batterie.perteSansEquipe);
     expect(hasQuality(w, 'salve')).toBe(true);
   });
 });

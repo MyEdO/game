@@ -12,7 +12,7 @@ import { issueAgregee } from './tests';
 import { attackDRAdjust, crewedTeamIndice } from './qualities/dispatch';
 import { mannedPosteWeapon, loadedAmmo, weaponWithAmmo } from './items';
 import { crewedFireWeapon } from './crewedWeapon';
-import { armeSansEquipe, sansEquipe } from './weaponDamage';
+import { armeSousLaConsequence, sansEquipe } from './weaponDamage';
 import { exposedCrew } from './shipCritical';
 import type { Combatant, ShipPoste, Weapon, ItemInstance } from './types';
 
@@ -58,7 +58,7 @@ export function resolveVolley(
     if (ammo) weapon = weaponWithAmmo(weapon, ammo, cat);
     const presents = abstract ? crewedTeamIndice(weapon, cat) : servants.length;
     weapon = crewedFireWeapon(weapon, presents, cat);
-    if (sansEquipe(presents)) weapon = armeSansEquipe(weapon); // AA 10 l.148
+    if (sansEquipe(presents)) weapon = armeSousLaConsequence(weapon, weapon.perteSansEquipe); // AA 10 l.148
     const gunDR = dr + attackDRAdjust(weapon, success, cat); // LDB 62 l.288, l.323
     const jet: JetDePiece = { piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: d100(rng), ...issueAgregee(gunDR, success) };
     shots.push({ tireur, weapon, ammo, jet, posteUid: poste.item.uid, reload: weapon.reload ?? 0 });

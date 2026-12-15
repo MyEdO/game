@@ -99,7 +99,7 @@ describe('Option commune des profils d’armement (AA 02 l.17-21 ; AA 08 l.63-77
 
     setRule(REGLE, true);
     expect(findTrappingById('epee-batarde')?.manieAussi?.base?.mains).toBe(1);
-    expect(findTrappingById('main-gauche')?.manieAussi?.base?.retire).toEqual(['defensive']);
+    expect(findTrappingById('main-gauche')?.manieAussi?.base?.removeQualities).toEqual(['defensive']);
     expect(findWeaponGroupById('escrime')?.manieAussi?.base).toEqual({});
     expect(codexLookupById('weaponGroups', 'escrime')?.source).toEqual({ book: 'AA', page: 93 });
     expect(findTrappingById('marteau-a-bec-de-corbin')?.manieAussi).toBe(corbin);

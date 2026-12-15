@@ -46,6 +46,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
 import { entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { ConsequenceDeManiement } from '../data/schemas/trappings.types';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
@@ -89,9 +90,10 @@ import {
   effetActif,
   type EtatTestCtx,
 } from './conditions';
-import { effectiveWeaponDamage, effectiveWeapon } from './weaponDamage';
+import { armeSousLaConsequence, effectiveWeaponDamage, effectiveWeapon } from './weaponDamage';
 import { appliquerAtoutOptionnel } from './atoutsOptionnels';
-import { maniementRetenu, opposeSansMainSecondaire, speDeCorpsACorps } from './weaponGroup';
+import { maniementRetenu, opposeSansMainSecondaire, sansAugmentationDuGroupe, speDuGroupe, type ManiementRetenu } from './weaponGroup';
+import { profilDuPorteur } from './statblock';
 import { cibleSansVue, drDePrise } from './sequellesDuTest';
 import { perteDeLaMainPrincipale } from './bras';
 import { sansEsquive } from './jambes';
@@ -253,16 +255,9 @@ export function attackHandGate(c: Combatant, weaponUid?: string): Main | null {
   return arme?.hands === 2 ? c.handGates[0] ?? null : null;
 }
 
-/** Une Spé acceptée pour couvrir le Groupe d'une arme, et son MODE : `'complet'` (bonus intégral, AUCUNE
- *  perte d'Atout) ou `'degrade'` (bonus intégral MAIS l'arme perd tous ses Atouts en gardant ses
- *  Défauts — Arbalète/Lancer par toute autre Spé de Tir, LDB 62 l.184 ; Ingénierie par Poudre noire,
- *  l.188). Consommé par `matchGroupSpec`, SOURCE UNIQUE de `combatValue`/`weaponGroupSkillMode`. */
-interface SpecAcceptance { spec: string; mode: 'complet' | 'degrade' }
-
-/** Sentinelle « n'importe quelle Spé de Projectiles » (Arbalète/Lancer utilisés avec une AUTRE Spé de
- *  Tir que la sienne, « votre Compétence de Tir » sans restriction de Groupe, LDB 62 l.184) — jamais un
- *  id de Groupe réel (`WeaponGroupData.id`). */
-const ANY_RANGED_SPEC = '*';
+/** Une Spé acceptée pour couvrir le Groupe d'une arme : celle de son Groupe, ou celle du maniement alternatif retenu
+ *  (`maniementRetenu`), qui porte sa conséquence. Consommé par `matchGroupSpec`. */
+interface SpecAcceptance { spec: string; maniement?: ManiementRetenu }
 
 /** Contexte d'un Test de combat : le catalogue lu, et l'opposition d'une attaque par l'arme (Test de défense). */
 interface ContexteDuTest { readonly cat: Catalogue; readonly enOpposition?: boolean }
@@ -276,21 +271,12 @@ function penaliteEviteeEnOpposition(c: Combatant, weapon: Weapon, ctx: ContexteD
   return l ? -(estLigneDeDR(l) ? l.dr * 10 : montantDe(l)) : 0;
 }
 
-/** LDB 09 l.156, l.423. LDB 62 l.180, l.184-192. AA 08 l.188, l.343 */
-function acceptableSpecs(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest): SpecAcceptance[] {
-  const maniement = kind === 'melee' ? maniementRetenu(c, weapon, weapon.hands, ctx.cat, penaliteEviteeEnOpposition(c, weapon, ctx)) : undefined;
-  if (maniement) return [{ spec: maniement.groupe, mode: 'complet' }];
-  const gid = groupeDeLArme(weapon, ctx.cat) ?? ''; // id de Groupe d'arme (`WeaponGroupData.id`). AA 10 l.178-193 ; AA 10 l.230
-  if (!gid) return [];
-  if (gid === 'poudre-noire' || gid === 'poudre-noire-et-ingenierie')
-    return [{ spec: 'poudre-noire', mode: 'complet' }, { spec: 'ingenierie', mode: 'complet' }]; // LDB 62 l.192
-  if (gid === 'explosifs')
-    return [{ spec: 'explosifs', mode: 'complet' }, { spec: 'ingenierie', mode: 'complet' }]; // LDB 62 l.192
-  if (gid === 'ingenierie')
-    return [{ spec: 'ingenierie', mode: 'complet' }, { spec: 'poudre-noire', mode: 'degrade' }]; // LDB 62 l.188
-  if (kind === 'distance' && (gid === 'arbalete' || gid === 'lancer'))
-    return [{ spec: gid, mode: 'complet' }, { spec: ANY_RANGED_SPEC, mode: 'degrade' }]; // LDB 62 l.184
-  return [{ spec: gid, mode: 'complet' }];
+/** LDB 09 l.156, l.423. LDB 62 l.180, l.188-192. AA 08 l.188, l.343. CRB 086 l.104-118 */
+function acceptableSpecs(c: Combatant, weapon: Weapon, ctx: ContexteDuTest): SpecAcceptance[] {
+  const maniement = maniementRetenu(c, weapon, weapon.hands, ctx.cat, penaliteEviteeEnOpposition(c, weapon, ctx));
+  if (maniement) return [{ spec: maniement.groupe, maniement }];
+  const gid = groupeDeLArme(weapon, ctx.cat); // id de Groupe d'arme (`WeaponGroupData.id`). AA 10 l.178-193 ; AA 10 l.230
+  return gid ? [{ spec: gid }] : [];
 }
 
 /** Compétence d'un Test d'Arme selon le mode d'attaque (Corps à corps / Projectiles). */
@@ -298,28 +284,13 @@ export function weaponSkillId(kind: 'melee' | 'distance'): 'corps-a-corps' | 'pr
   return kind === 'melee' ? 'corps-a-corps' : 'projectiles';
 }
 
-/**
- * Spé du combattant qui couvre le Groupe de l'arme, avec son MODE (`SpecAcceptance`) — SOURCE UNIQUE
- * consommée par `combatValue` (le bonus de Test est TOUJOURS intégral, cf. LDB 62 l.184 « votre
- * Compétence de Tir ») et `weaponGroupSkillMode` (info dégradée transmise à `effectiveWeapon`). Les
- * entrées EXPLICITES (`spec` réel) priment sur la sentinelle `ANY_RANGED_SPEC`, essayée en dernier
- * (meilleure Spé de Tir disponible, dégradée). `null` si aucune Spé du `skillId` de `kind` ne matche.
- */
-function matchGroupSpec(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest): { advances: number; mode: 'complet' | 'degrade'; spec?: string } | null {
-  const skillId = weaponSkillId(kind);
-  const matching = c.skills.filter((s) => s.id === skillId);
-  if (!matching.length) return null;
-  const wanted = acceptableSpecs(c, weapon, kind, ctx);
-  for (const w of wanted) {
-    if (w.spec === ANY_RANGED_SPEC) continue; // essayée en dernier, cf. plus bas
+/** Spé du combattant qui couvre le Groupe de l'arme (`acceptableSpecs`), ses Augmentations et la conséquence du
+ *  maniement qui l'ouvre ; `null` si aucune Spé du `skillId` de `kind` ne la couvre. */
+function matchGroupSpec(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest): { advances: number; spec: string; maniement?: ManiementRetenu } | null {
+  const matching = c.skills.filter((s) => s.id === weaponSkillId(kind));
+  for (const w of acceptableSpecs(c, weapon, ctx)) {
     const sk = matching.find((s) => s.spec === w.spec);
-    if (sk) return { advances: sk.advances, mode: w.mode, spec: w.spec };
-  }
-  if (wanted.some((w) => w.spec === ANY_RANGED_SPEC)) {
-    const best = matching.reduce<Combatant['skills'][number] | undefined>((m, s) => (!m || s.advances > m.advances ? s : m), undefined);
-    // Pas de `spec` rendue : la MEILLEURE instance n'est pas désignable par sa `spec` (deux instances
-    // peuvent la partager) — l'appelant s'en tient aux Augmentations retenues ici.
-    if (best) return { advances: best.advances, mode: 'degrade' };
+    if (sk) return { advances: sk.advances, spec: w.spec, maniement: w.maniement };
   }
   return null;
 }
@@ -338,27 +309,39 @@ const groupeExige = (weapon: Weapon): boolean => !!weapon.subType && !weapon.san
 
 /** Compétence RETENUE pour un Test de combat : Caractéristique testée + Spé du Groupe de l'arme
  *  (LDB 62 l.138-139) et ses Augmentations. Aucun modificateur — SÉLECTION pure, partagée par la
- *  valeur NUE (`combatBaseValue`) et la somme des modificateurs (`combatValueMods`). LDB 62 l.151 */
-function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon: Weapon | undefined, ctx: ContexteDuTest): { charKey: CharKey; skill?: RefDesignee; advances: number } {
+ *  valeur NUE (`combatBaseValue`) et la somme des modificateurs (`combatValueMods`). `consequence` : celle du
+ *  maniement retenu (`manieAussi`), ou, `sansAugmentation`, celle du Groupe maniée sans Augmentation dans sa Spé
+ *  (`GroupeDArme.sansAugmentation`), Test sur la Caractéristique seule. LDB 62 l.139 ; LDB 62 l.151 ; CRB 086 l.19 */
+function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon: Weapon | undefined, ctx: ContexteDuTest): { charKey: CharKey; skill?: RefDesignee; advances: number; consequence?: ConsequenceDeManiement; sansAugmentation?: true } {
   // Résolution ALTERNATIVE déclarée par l'arme (bélier → Force, ADE II 8 l.233) : Caractéristique BRUTE,
   // aucune Compétence associée (comme l'Empoignade, `rollGrappleForce`) — court-circuite CC/CT et la Spé du Groupe.
   if (weapon?.resolveChar) return { charKey: weapon.resolveChar, advances: 0 };
   const charKey = combatCharKey(kind, weapon);
-  if (weapon && weaponUnmastered(c, weapon)) return { charKey, advances: 0 }; // arme inhabituelle non maîtrisée : carac brute (ACE 12 l.17-21)
   const skillId = weaponSkillId(kind);
+  // Créature du Bestiaire sans Compétences imprimées. CRB 103 l.19 ; #6968
+  const profil = c.porteurDeFiche?.parcours || c.porteurDeFiche?.statblock ? undefined : profilDuPorteur(c.porteurDeFiche, ctx.cat);
+  const sansAugmentation = (w: Weapon, skill?: RefDesignee) => {
+    if (profil && !profil.skills?.length) return { charKey, ...(skill ? { skill } : {}), advances: 0 };
+    const consequence = sansAugmentationDuGroupe(w, ctx.cat);
+    return { charKey, ...(skill ? { skill } : {}), advances: 0, sansAugmentation: true as const, ...(consequence ? { consequence } : {}) };
+  };
+  // Arme inhabituelle non maîtrisée : carac brute (ACE 12 l.17-21).
+  if (weapon && weaponUnmastered(c, weapon)) return groupeExige(weapon) ? sansAugmentation(weapon) : { charKey, advances: 0 };
   const matching = c.skills.filter((s) => s.id === skillId);
-  if (matching.length === 0) return { charKey, advances: 0 };
   if (!weapon || !groupeExige(weapon)) {
+    if (matching.length === 0) return { charKey, advances: 0 };
     const meilleure = Math.max(0, ...matching.map((s) => s.advances));
     // La Spé `opposeSansMainSecondaire` que l'arme ouvre se désigne quand elle donne le meilleur Test.
     const evitee = weapon ? penaliteEviteeEnOpposition(c, weapon, ctx) : 0;
     const maniement = weapon && kind === 'melee' ? maniementRetenu(c, weapon, weapon.hands, ctx.cat, evitee) : undefined;
-    const parante = maniement && opposeSansMainSecondaire(maniement.groupe, ctx.cat) ? speDeCorpsACorps(c, maniement.groupe, ctx.cat) : undefined;
+    const parante = maniement && opposeSansMainSecondaire(maniement.groupe, ctx.cat) ? speDuGroupe(c, maniement.groupe, ctx.cat) : undefined;
     if (maniement && parante && parante.advances + evitee > meilleure) return { charKey, skill: { id: skillId, spec: maniement.groupe }, advances: parante.advances };
     return { charKey, skill: { id: skillId }, advances: meilleure };
   }
+  if (matching.length === 0) return sansAugmentation(weapon);
   const m = matchGroupSpec(c, weapon, kind, ctx);
-  return { charKey, skill: { id: skillId, ...(m?.spec ? { spec: m.spec } : {}) }, advances: m?.advances ?? 0 };
+  if (!m) return sansAugmentation(weapon, { id: skillId });
+  return { charKey, skill: { id: skillId, spec: m.spec }, advances: m.advances, ...(m.maniement ? { consequence: m.maniement } : {}) };
 }
 
 /**
@@ -421,7 +404,7 @@ export function combatValue(c: Combatant, kind: 'melee' | 'distance', weapon: We
  */
 export function attackTestOf(c: Combatant, weapon: Weapon | undefined, kind: 'melee' | 'distance', ctx: ContexteDuTest): TestDesigne {
   if (weapon?.resolveChar) return { characteristic: weapon.resolveChar };
-  const spec = combatSkillPick(c, kind, weapon, ctx).skill?.spec ?? (weapon && groupeExige(weapon) ? acceptableSpecs(c, weapon, kind, ctx)[0]?.spec : undefined);
+  const spec = combatSkillPick(c, kind, weapon, ctx).skill?.spec ?? (weapon && groupeExige(weapon) ? acceptableSpecs(c, weapon, ctx)[0]?.spec : undefined);
   return { skill: { id: weaponSkillId(kind), ...(spec ? { spec } : {}) } };
 }
 
@@ -445,28 +428,23 @@ export function weaponUnmastered(c: Combatant, weapon: Weapon): boolean {
 }
 
 /**
- * MODE de la Spé (de Corps à corps / Projectiles) qui couvre le **Groupe** de l'arme (LDB 62 l.138-139,
- * exceptions l.184-192) — réutilise `matchGroupSpec`/`acceptableSpecs`, SOURCE UNIQUE des Spés autorisées
- * par Groupe (comme `combatValue`). `'aucun'` si l'arme n'a pas de Groupe (`subType` absent), si elle est
- * INHABITUELLE non maîtrisée (ACE 12 l.17-21), ou si aucune Augmentation ne la couvre. Consommé par le funnel
- * de contexte d'arme (`WeaponContext.groupSkillMode`, lu par `effectiveWeapon`).
- */
-export function weaponGroupSkillMode(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): 'complet' | 'degrade' | 'aucun' {
-  if (!weapon.subType) return 'aucun';
-  if (weaponUnmastered(c, weapon)) return 'aucun'; // arme inhabituelle non maîtrisée (ACE 12 l.17-21) : Défauts du Groupe
-  return matchGroupSpec(c, weapon, kind, { cat })?.mode ?? 'aucun';
-}
-
-/**
- * Le combattant possède-t-il la Spécialisation EXACTE (de Corps à corps / Projectiles) du **Groupe** de
- * l'arme (LDB 62 l.138-139), en mode PLEIN uniquement — un accès dégradé (l.184-192, via une AUTRE Spé de
- * Tir) n'est PAS « la Spé du Groupe » : la Qualification d'Arme d'équipe (AA 10 l.228-247, `hasCrewSkill`)
- * distingue ce cas précis (un tireur à l'Arc ne QUALIFIE PAS une pièce d'Arbalète, même si son propre Test
- * de tir dégradé reste possible — `combatValue`). Réutilise `weaponGroupSkillMode`.
- * Sert aussi aux règles de Groupe CONTEXTUELLES (Fléau sans compétence → Dangereuse, LDB 62 l.146-147).
+ * Le combattant possède-t-il la Spécialisation (de Corps à corps / Projectiles) qui couvre le **Groupe** de l'arme
+ * (LDB 62 l.138-139) sans pénalité : celle du Groupe, ou un maniement alternatif (`manieAussi`) qui ne lui fait perdre
+ * aucune qualité ni ne pèse sur le DR. Un maniement pénalisé (Ingénierie par Poudre noire, LDB 62 l.188 ; CRB 086 l.118)
+ * n'est PAS « la Spé du Groupe » : la Qualification d'Arme d'équipe (AA 10 l.228-247, `hasCrewSkill`) le distingue. Faux
+ * pour une arme sans Groupe (`subType`) ou INHABITUELLE non maîtrisée (ACE 12 l.17-21).
  */
 export function hasWeaponGroupSkill(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): boolean {
-  return weaponGroupSkillMode(c, weapon, kind, cat) === 'complet';
+  if (!weapon.subType || weaponUnmastered(c, weapon)) return false;
+  const m = matchGroupSpec(c, weapon, kind, { cat });
+  return !!m && !m.maniement?.removeQualities?.length && !m.maniement?.removeType && !m.maniement?.dr;
+}
+
+/** `c` manie-t-il `weapon` sans Augmentation dans la Spé de son Groupe (`combatSkillPick`) : sur la Caractéristique seule,
+ *  sous la conséquence du Groupe (`GroupeDArme.sansAugmentation`), qu'en jette `effectiveWeapon`. LDB 62 l.139 ;
+ *  LDB 62 l.180-184 ; CRB 086 l.19 ; CRB 086 l.104-114 */
+export function manieSansAugmentation(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): boolean {
+  return combatSkillPick(c, kind, weapon, { cat }).sansAugmentation === true;
 }
 
 /** Mode de défense STRUCTUREL. `social` = SUBSTITUTION d'une Compétence sociale à Corps à corps
@@ -495,9 +473,11 @@ export function substitutionJetee(defender: Combatant, skillId: string, cat: Cat
 /** Contexte d'une Parade : l'arme oppose une attaque. LDB 62 l.151 */
 const EN_OPPOSITION = { enOpposition: true } as const;
 
-/** Arme de parade PAR DÉFAUT du défenseur, à défaut d'arme déclarée : la main principale. */
-export function defaultParryWeapon(c: Combatant): Weapon | undefined {
-  return c.weapons[0];
+/** Arme de parade du défenseur : la déclarée (`uid`) qu'il tient, sinon la main principale, sous la conséquence de son
+ *  maniement (`combatSkillPick`). LDB 62 l.139 ; CRB 086 l.19 */
+export function defaultParryWeapon(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uid: string | undefined = undefined): Weapon | undefined {
+  const w = (uid ? c.weapons.find((x) => x.uid === uid) : undefined) ?? c.weapons[0];
+  return w && armeSousLaConsequence(w, combatSkillPick(c, 'melee', w, { ...EN_OPPOSITION, cat }).consequence);
 }
 
 /**
@@ -509,7 +489,7 @@ export function defaultParryWeapon(c: Combatant): Weapon | undefined {
  */
 export function defenseBaseValue(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, socialBase: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (mode === 'social') return socialBase ?? 0; // base = Test de la Compétence sociale (Intimidation/Dressage), calculée en amont
-  if (mode === 'parade') return combatBaseValue(c, 'melee', weapon ?? defaultParryWeapon(c), { ...EN_OPPOSITION, cat });
+  if (mode === 'parade') return combatBaseValue(c, 'melee', weapon ?? defaultParryWeapon(c, cat), { ...EN_OPPOSITION, cat });
   return skillBaseValue(c, { skill: { id: 'esquive' }, characteristic: 'agilite' }, cat);
 }
 
@@ -527,7 +507,7 @@ export function defenseValueMods(c: Combatant, mode: DefenseMode, weapon: Weapon
  *  d'Agilité, effets actifs d'Agilité (Esquive = Test de déplacement, #193) — sommés (LDB 14 l.95). */
 export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   if (mode === 'social') return []; // valeur fournie clé en main par la couche état
-  if (mode === 'parade') return combatValueModParts(c, 'melee', weapon ?? defaultParryWeapon(c), cat);
+  if (mode === 'parade') return combatValueModParts(c, 'melee', weapon ?? defaultParryWeapon(c, cat), cat);
   return [
     ...traumaDodgePenaltyParts(c, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat)),
     ...passiveTestModParts(c, 'agilite', cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
@@ -551,7 +531,7 @@ export function defenseTestOf(c: Combatant, mode: DefenseMode, weapon: Weapon | 
 
 /** Test d'une défense Parade ou Esquive, la même arme que `defenseBaseValue`. LDB 13 l.161-167 */
 function testDeDefenseArmee(c: Combatant, mode: ModeDeDefenseArmee, weapon: Weapon | undefined, cat: Catalogue): TestDesigne {
-  return mode === 'parade' ? attackTestOf(c, weapon ?? defaultParryWeapon(c), 'melee', { ...EN_OPPOSITION, cat }) : { skill: { id: 'esquive' } };
+  return mode === 'parade' ? attackTestOf(c, weapon ?? defaultParryWeapon(c, cat), 'melee', { ...EN_OPPOSITION, cat }) : { skill: { id: 'esquive' } };
 }
 
 /** Détail d'un jet (pour l'affichage : base, modificateurs, cible, d100 et DR). */
@@ -1029,6 +1009,9 @@ export function attackModifiers(
   // Précipitations sur le pont (MDG 13 l.185, #1936) : canal `precipitationTestMods`, lu depuis `attacker.envPrecipitation`.
   const tested = combatSkillPick(attacker, opts.kind, weapon, { cat }); // LDB 62 l.180
   out.mods.push(...precipitationTestMods(attacker.envPrecipitation, tested.skill, cat));
+  // DR du maniement hors de la Spé du Groupe. CRB 086 l.114 ; CRB 086 l.118
+  const groupe = groupeDeLArme(weapon, cat);
+  if (tested.consequence?.dr && groupe) out.modsDR.push({ label: entreeDe('weaponGroups', groupe, cat)?.label ?? groupe, dr: tested.consequence.dr, famille: 'jet', ref: { category: 'weaponGroups', id: groupe } });
   // Modificateurs WEAPON-CONTEXTUELS dérivés de la SCÈNE (couvert / obscurité / météo au TIR /
   // mouvement / tir-mêlée), calculés côté state (combatFlow) et injectés ici — la table de
   // Difficultés de Combat n'est pas exhaustive.
@@ -1132,7 +1115,7 @@ export function defenseModifiers(
     const amp = weapon ? amputationCombatPenalty(defender, weapon) : 0;
     if (amp) out.mods.push({ label: 'Amputation', value: amp, famille: 'jet', ref: RULE_REF.amputation });
     // AA 08 l.236
-    const parante = weapon ?? defaultParryWeapon(defender);
+    const parante = weapon ?? defaultParryWeapon(defender, cat);
     if (parante) out.modsDR.push(...drDePrise(defender, parante));
     if (!parante?.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante?.hand, deuxMains: parante?.hands === 2 }));
   }
@@ -1453,7 +1436,7 @@ function combineOpposed(
   cat: Catalogue,
 ): AttackResult {
   const { location, dmgProxy } = opts;
-  const parryWeapon = opts.parryWeapon ?? defaultParryWeapon(defender);
+  const parryWeapon = opts.parryWeapon ?? defaultParryWeapon(defender, cat);
   const defLabel = defenseMode === 'social' ? (opts.sub?.label ?? DEFENSE_LABEL.parade) : DEFENSE_LABEL[defenseMode];
   // Difficulté de la DÉFENSE : mêmes modificateurs que le jet réellement roulé (`defenseTargetMods`,
   // Rapide compris) — sans lui, la ligne résolue annoncerait une Difficulté que la cible contredit. Son DR compté
@@ -1626,8 +1609,8 @@ export function resolveMelee(
   if (defenseMode === 'aucune') {
     res = resolveMeleePassive(attacker, defender, weapon, atk, { rng, catalogue: cat }, opts.location, opts.env, opts.dmgProxy, opts.withhold, compo);
   } else {
-    const def = rollMeleeDefender(defender, defenseMode, rng, opts.defenseEnv, defaultParryWeapon(defender), weapon, opts.sub, cat);
-    res = finishMelee(attacker, defender, weapon, atk, def, defenseMode, { rng, catalogue: cat }, opts.location, opts.env, opts.defenseEnv, opts.dmgProxy, defaultParryWeapon(defender), opts.withhold, opts.sub, compo, opts.bouclierDuBinome, cat);
+    const def = rollMeleeDefender(defender, defenseMode, rng, opts.defenseEnv, defaultParryWeapon(defender, cat), weapon, opts.sub, cat);
+    res = finishMelee(attacker, defender, weapon, atk, def, defenseMode, { rng, catalogue: cat }, opts.location, opts.env, opts.defenseEnv, opts.dmgProxy, defaultParryWeapon(defender, cat), opts.withhold, opts.sub, compo, opts.bouclierDuBinome, cat);
   }
   if (autoKill && res.hit) res.autoKill = true;
   return res;
@@ -1714,7 +1697,7 @@ export function bestRangedDefense(
 ): { mode: 'parade' | 'esquive'; parryWeapon?: Weapon; bouclierDuBinome?: Weapon } | undefined {
   const modes = rangedDefenseModes(resolveTrapping, attacker, defender, weapon, distanceTiles, los, metresPerTile, bouclierDuBinome, cat);
   if (!modes.length) return undefined;
-  const parryWeapon = rangedOpposeWeapon(defender.weapons, cat) ?? defaultParryWeapon(defender);
+  const parryWeapon = defaultParryWeapon(defender, cat, rangedOpposeWeapon(defender.weapons, cat)?.uid);
   const valOf = (m: 'parade' | 'esquive') => defenseValue(defender, m, m === 'parade' ? parryWeapon : undefined, undefined, cat);
   const best = maxBy(modes, valOf)!.item; // `modes` non vide (garde ci-dessus) ; first-max = mode le plus défensif.
   return best === 'parade' ? { mode: best, parryWeapon, bouclierDuBinome } : { mode: best, bouclierDuBinome };
@@ -1750,7 +1733,7 @@ export function resolveRanged(
   // Tir DÉFENDU (RAW : Protectrice 2+ LDB 62 l.296 / Bout Portant 14 l.40 / tireur Engagé 14 l.41) →
   // Test OPPOSÉ, cœur partagé avec la mêlée (`combineOpposed`). L'Inconscient ne se défend pas.
   if (defense && !isHelplessTarget(defender, cat)) {
-    const def = rollMeleeDefender(defender, defense.mode, rng, defense.defenseEnv, defense.parryWeapon ?? defaultParryWeapon(defender), weapon, undefined, cat);
+    const def = rollMeleeDefender(defender, defense.mode, rng, defense.defenseEnv, defense.parryWeapon ?? defaultParryWeapon(defender, cat), weapon, undefined, cat);
     return combineOpposed(attacker, defender, weapon, atk, def, defense.mode, atkBd, { rng, catalogue: cat }, { location, parryWeapon: defense.parryWeapon, defenseEnv: defense.defenseEnv, withhold, bouclierDuBinome: defense.bouclierDuBinome }, cat);
   }
   const res = passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { rng, catalogue: cat }, location, undefined, withhold);

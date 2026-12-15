@@ -324,8 +324,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   weaponGroup?: string;
   /** Bloque la fusion des qualités de FAMILLE du Groupe (`resolveQualities`, `WeaponGroupData.qualities`)
    *  SANS effacer `subType`/`weaponGroup` — la compétence/talent (`combatValue`/`talentDamageBonus`, lus
-   *  par `subType`) restent NET-IDENTIQUES. Posé par les profils EXHAUSTIFS (improvisée, Fléau sans Spé,
-   *  Groupe dégradé, Retenir ses coups) qui remplacent la liste de qualités par un ensemble volontairement
+   *  par `subType`) restent NET-IDENTIQUES. Posé par les profils EXHAUSTIFS (improvisée, Retenir ses coups) qui remplacent la liste de qualités par un ensemble volontairement
    *  clos — sans ce drapeau, une qualité de FAMILLE réapparaîtrait (absente de la liste propre). */
   noFamilyQualities?: boolean;
   /** Passifs d'ARME conférés par une ALTÉRATION (op `augmentWeapon.passive`, repliés par `applyEnchants`) —
@@ -435,10 +434,6 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
   chambered?: number;
 }
-
-/** Qualités perdues par une arme tirée sans équipe, au vocabulaire des retraits de `WeaponEnchant` : par id
- *  STABLE, ou tous les Atouts (polarité lue au registre). AA 10 l.148 ; ZI 13 l.193 */
-export type PerteSansEquipe = Pick<WeaponEnchant, 'removeQualities'> & { removeType?: 'atout' };
 
 /** Enchantement d'ARME (op `augmentWeapon` — B. de Droiture, Marteau ardent, Épée de justice ;
  *  arme invoquée — Épée ardente de Rhuin). PORTÉ PAR L'OBJET (`ItemInstance.enchants`, source de

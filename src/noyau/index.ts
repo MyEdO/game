@@ -368,7 +368,7 @@ export type {
 export {
   attackTestOf,
   combatBaseValue,
-  weaponGroupSkillMode,
+  hasWeaponGroupSkill,
   weaponSkillId,
 } from '../engine/combat';
 export { armeDefensiveAUneMain } from '../engine/weaponGroup';

@@ -25,7 +25,6 @@ import {
   type CharKey,
   type Main,
   MAINS,
-  type PerteSansEquipe,
   type ActiveEffect,
   estLigneDeDR,
   montantDe,
@@ -45,7 +44,7 @@ import {
   qualitesDesPiecesDuLivre, qualityInstance,
 } from '../data/schemas/catalogue/objets';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import type { ArmeDerivee, ItemCapabilities, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
+import type { ArmeDerivee, ConsequenceDeManiement, ItemCapabilities, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { t } from '../i18n';
 import {
@@ -312,7 +311,7 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   trappingId?: string;
   weaponGroup?: string;
   defaultAmmo?: string;
-  perteSansEquipe?: PerteSansEquipe;
+  perteSansEquipe?: ConsequenceDeManiement;
   indirect?: boolean;
   bladed?: boolean;
   organicProjectile?: boolean;
@@ -1351,7 +1350,7 @@ export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | 
     ...(traitsConferes?.length ? { traitsConferes } : {}),
   };
   if (!ajustements) return w;
-  const { allonge, ajusteeAuPorteur, groupesDeManiement, qualites, retire, sansSpecialisation } = ajustements;
+  const { allonge, ajusteeAuPorteur, groupesDeManiement, qualites, removeQualities, sansSpecialisation } = ajustements;
   if (allonge !== undefined) w.reach = allonge;
   if (ajusteeAuPorteur) w.sizeless = true;
   if (groupesDeManiement) {
@@ -1359,9 +1358,9 @@ export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | 
     w.manieAussi = { ...maniements, ...w.manieAussi };
   }
   if (sansSpecialisation) w.sansSpecialisation = true;
-  if (qualites === undefined && retire === undefined) return w;
+  if (qualites === undefined && removeQualities === undefined) return w;
   const ajoutees = new Map<string, QualityInstance>(qualites?.map((q) => [q.id, qualityInstance(q)]));
-  const retirees = new Set<string>(retire);
+  const retirees = new Set<string>(removeQualities);
   w.qualities = [
     ...w.qualities.filter((q) => !ajoutees.has(q.id) && !retirees.has(q.id)),
     ...[...ajoutees.values()].filter((q) => !retirees.has(q.id)),

@@ -898,7 +898,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const defenseur = actorIn(s, pd.defenderId);
     const referenceAttaque = referenceDeLAttaque(attaquant, pd.weapon, cat);
     const test = defenseur && defenseTestOf(defenseur, pd.result?.defenderDetail?.mode ?? pd.mode,
-      pd.result?.parryWeapon ?? parryWeaponOf(defenseur, pd), pd.substituteSkillId, cat);
+      pd.result?.parryWeapon ?? parryWeaponOf(defenseur, pd, cat), pd.substituteSkillId, cat);
     const referenceDefense = referenceDuSujet(test || undefined);
     if (pd.result) return lireCoup('defense', pd.attackerId, pd.defenderId, pd.result, referenceAttaque, referenceDefense, fenetreDeDefense(s)?.issue?.faits, cat);
     const revele = jetFigeRevele(s, JET_FIGE.defense(pd));

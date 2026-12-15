@@ -7,7 +7,7 @@ import type * as trappingsDef from './defs/trappings';
 import type { EmplacementId } from './defs/garde-robe';
 import type { QualiteDObjetRef, QualityRef } from './grammaire/reference';
 import type { MatiereDArmure, SecondaryRef, SourceRef } from './grammaire/valeurs';
-import type { Availability, PerteSansEquipe, Weapon } from '../../engine/types';
+import type { Availability, Weapon, WeaponDamageSpec, WeaponEnchant } from '../../engine/types';
 import type { ConsumableDuration, PeriodeDeDose } from '../../engine/consumables';
 import type { TriggeredEffect } from '../../engine/flowCore';
 import type { Money } from '../../engine/money';
@@ -95,7 +95,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  Groupe dit qui le sert, pas ce qu'il tire (#3771). */
   rendu?: { id: string };
   /** Cf. `Weapon.perteSansEquipe`. AA 10 l.148 ; ZI 13 l.193 */
-  perteSansEquipe?: PerteSansEquipe;
+  perteSansEquipe?: ConsequenceDeManiement;
   /** Cf. `Weapon.bouclierDEquipe`. ZI 13 l.193 */
   bouclierDEquipe?: { id: string };
   /** Pièce à TIR INDIRECT (mortier/catapulte — « arc élevé », AA 10 l.169/171) : peut viser une CASE au sol.
@@ -146,7 +146,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  maîtrise (`Combatant.masteredWeapons`) pour être maniée avec la Compétence du Groupe. Flag
    *  d'AUTEUR (artefacts uniques : « le couteau de lancer de Harald L'Infâme ») — éditable au Codex. */
   requiresMastery?: boolean;
-  /** Maniements de l'arme dans d'autres Groupes de Corps à corps que `subType`, par id de Groupe
+  /** Maniements de l'arme par la Spécialisation d'autres Groupes que `subType`, par id de Groupe
    *  (`WeaponGroupData.id`) ; ils s'ajoutent à ceux de son Groupe (`GroupeDArme.manieAussi`), et l'emportent
    *  sur eux à Groupe égal. Choix : `maniementRetenu` (`engine/weaponGroup.ts`). AA 08 l.188 ; AA 08 l.190 ;
    *  AA 08 l.314 ; AA 08 l.343 */
@@ -254,13 +254,20 @@ export type TrappingResolver = (id: string) => TrappingData | undefined;
 /** Profil d'arme d'une DONNÉE (`TrappingData.derivedWeapon`) : la `Weapon` du moteur, ses Groupes désignés
  *  par `ref('weaponGroup')`. Le moteur l'arme par `armeDeLaDonnee` (`engine/items.ts`). */
 export type ArmeDerivee = Omit<Weapon, 'subType' | 'weaponGroup'> & { subType?: { id: string }; weaponGroup?: { id: string } };
-/** Maniement d'une arme dans un autre Groupe de Corps à corps que le sien, ouvert au porteur qui en possède
- *  la Spé. `qualites` y remplacent celles de même id de l'arme, `retire` y ôte les qualités nommées (de
- *  l'arme ou de son Groupe) ; `aPied` : seulement quand le porteur n'est pas monté ; `mains` : l'arme y est
- *  tenue à une main. */
-export interface ManiementAlternatif {
+/** Ce que subit une arme maniée hors de sa Spécialisation ou tirée sans équipe : `qualites` remplacent celles de même
+ *  id de l'arme, `removeQualities` ôte les qualités nommées (de l'arme ou de son Groupe), `removeType` tous ses Atouts,
+ *  `dr` pèse sur le Test d'attaque, `damage` remplace ses Dégâts. Au vocabulaire des retraits de `WeaponEnchant`.
+ *  LDB 62 l.139 ; CRB 086 l.19 ; AA 10 l.148 */
+export interface ConsequenceDeManiement extends Pick<WeaponEnchant, 'removeQualities'> {
   qualites?: QualityRef[];
-  retire?: string[];
+  removeType?: 'atout';
+  dr?: number;
+  damage?: WeaponDamageSpec;
+}
+
+/** Maniement d'une arme par la Spécialisation d'un autre Groupe que le sien, ouvert au porteur qui la possède, avec sa
+ *  conséquence ; `aPied` : seulement quand le porteur n'est pas monté ; `mains` : l'arme y est tenue à une main. */
+export interface ManiementAlternatif extends ConsequenceDeManiement {
   aPied?: true;
   mains?: 1;
 }

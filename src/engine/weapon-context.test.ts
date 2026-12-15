@@ -8,7 +8,7 @@ import { resolveMelee, hasWeaponGroupSkill, combatValue, attackTestOf } from './
 import { weaponHands, recomputeLoadout, itemFromTrappingById, weaponFromItem, setADeuxMains, loadoutSetSlot, activeLoadout } from './items';
 import { maniementRetenu } from './weaponGroup';
 import { resolveQualities } from './qualities/dispatch';
-import { dangerousNine, hasQuality } from './qualities/dispatch';
+import { hasQuality } from './qualities/dispatch';
 import { makeRNG } from './dice';
 import type { Weapon, Combatant, SkillInstance } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -18,7 +18,6 @@ import {
 
 // Règles d'arme CONTEXTUELLES de Groupe (Issue #43.1, LDB 62) :
 //  - 43.1c Lance de cavalerie hors Charge → Arme improvisée (l.59)
-//  - 43.1b Fléau sans la Spécialisation → Défaut Dangereuse, aucun autre Atout (l.146-147)
 //  - 43.1a Cavalerie (2M) à pied → vraie arme à Deux Mains (l.142-143)
 
 type Groupe = Extract<NonNullable<LivreDeTest['weaponGroups.json']>[number], { kind: 'weapon' }>;
@@ -70,7 +69,7 @@ const sous = (regles: LivreDeTest['regles'] = {}): Catalogue => catalogueDeTest(
     { ...melee, id: 'fleuret', label: 'Fleuret', subType: { id: 'escrime' }, reach: 'Moyenne', damage: { plusBF: true, flat: 3 }, qualities: [{ id: 'pointue' }, { id: 'inoffensive' }, { id: 'rapide' }, { id: 'empaleuse' }] },
     {
       ...melee, id: 'main-gauche', label: 'Main gauche', subType: { id: 'parade' }, reach: 'Très courte', damage: { plusBF: true, flat: 2 },
-      qualities: [{ id: 'defensive' }], variants: [{ when: AA, source: SOURCE, manieAussi: { base: { retire: ['defensive'] } } }],
+      qualities: [{ id: 'defensive' }], variants: [{ when: AA, source: SOURCE, manieAussi: { base: { removeQualities: ['defensive'] } } }],
     },
   ],
   regles,
@@ -136,25 +135,7 @@ describe('43.1c — Lance de cavalerie hors Charge → Arme improvisée (LDB 62 
   });
 });
 
-describe('43.1b — Fléau sans la Spécialisation → Dangereuse + aucun Atout (LDB 62 l.146-147)', () => {
-  it('SANS compétence → Dangereuse ajoutée, Atouts (Perturbante/À Enroulement) retirés', () => {
-    const w = effectiveWeapon(fleau(), { hasGroupSkill: false }, cat);
-    expect(w.qualities).toEqual([{ id: 'dangereuse' }]);
-    expect(hasQuality(w, 'perturbante', cat)).toBe(false);
-    expect(w.damage).toEqual({ plusBF: true, flat: 5 }); // Dégâts inchangés (seul l'Atout change)
-  });
-  it('un jet RATÉ incluant un 9 déclenche la Maladresse (Dangereuse)', () => {
-    const w = effectiveWeapon(fleau(), { hasGroupSkill: false }, cat);
-    expect(dangerousNine(w, 19, false, cat)).toBe(true);  // raté + 9 aux unités
-    expect(dangerousNine(w, 90, false, cat)).toBe(true);  // raté + 9 aux dizaines
-    expect(dangerousNine(w, 19, true, cat)).toBe(false);  // réussite : pas de Maladresse Dangereuse
-  });
-  it('AVEC compétence → Fléau intact (pas Dangereuse, Atouts conservés)', () => {
-    const w = effectiveWeapon(fleau(), { hasGroupSkill: true }, cat);
-    expect(hasQuality(w, 'dangereuse', cat)).toBe(false);
-    expect(hasQuality(w, 'perturbante', cat)).toBe(true);
-    expect(dangerousNine(w, 19, false, cat)).toBe(false);
-  });
+describe('Fléau sans la Spécialisation : le Test se fait sur la Caractéristique (LDB 62 l.139)', () => {
   it('hasWeaponGroupSkill : la Spé « Corps à corps (Fléau) » est détectée (réutilise acceptableSpecs)', () => {
     const sans = combatant({ skills: [] });
     const avec = combatant({ skills: [{ id: 'corps-a-corps', spec: 'fleau', advances: 10 } as any] });
@@ -165,39 +146,7 @@ describe('43.1b — Fléau sans la Spécialisation → Dangereuse + aucun Atout 
     // Perso avec Corps à corps (Épées)+20, AUCUNE Spé Fléau : maniant un Fléau sans sa Spé, le Test
     // se fait sur la Caractéristique SEULE — jamais gonflé par les avances d'un AUTRE Groupe.
     const c = combatant({ skills: [{ id: 'corps-a-corps', spec: 'epees', advances: 20 } as any] });
-    const w = effectiveWeapon(fleau(), { hasGroupSkill: false }, cat);
-    expect(w.subType).toBe('fleau'); // le Groupe reste PORTÉ (compétence/talent net-identiques) — seules les qualités changent
-    expect(combatValue(c, 'melee', w, cat)).toBe(c.characteristics['capacite-de-combat']); // 55, PAS 55+20=75
-  });
-});
-
-describe('effectiveWeapon — Groupes d’Armes à distance dégradés (LDB 62 l.184/188)', () => {
-  const arbalete = (): Weapon => ({
-    label: 'Arbalète', type: 'distance', subType: 'arbalete', range: 60,
-    damage: { plusBF: false, flat: 12 }, qualities: [{ id: 'precise' }, { id: 'imprecise' }],
-  });
-
-  it('mode dégradé → tous les Atouts perdus (Précise), Défauts conservés (Imprécise)', () => {
-    const w = effectiveWeapon(arbalete(), { groupSkillMode: 'degrade' }, cat);
-    expect(w.qualities).toEqual([{ id: 'imprecise' }]);
-    expect(hasQuality(w, 'precise', cat)).toBe(false);
-    expect(hasQuality(w, 'imprecise', cat)).toBe(true);
-    expect(w.damage).toEqual({ plusBF: false, flat: 12 }); // Dégâts inchangés
-  });
-
-  it('mode plein → profil inchangé (même référence)', () => {
-    const w = arbalete();
-    expect(effectiveWeapon(w, { groupSkillMode: 'complet' }, cat)).toBe(w);
-  });
-
-  it('mode none (aucune Spé) → profil inchangé', () => {
-    const w = arbalete();
-    expect(effectiveWeapon(w, { groupSkillMode: 'aucun' }, cat)).toBe(w);
-  });
-
-  it('sans ctx.groupSkillMode → profil inchangé (non-régression)', () => {
-    const w = arbalete();
-    expect(effectiveWeapon(w, undefined, cat)).toBe(w);
+    expect(combatValue(c, 'melee', fleau(), cat)).toBe(c.characteristics['capacite-de-combat']); // 55, PAS 55+20=75
   });
 });
 

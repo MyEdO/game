@@ -9,10 +9,13 @@
     "rendu": {
       "id": "arme-blanche"
     },
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137."
+      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
     }
   },
   {
@@ -25,10 +28,13 @@
     "rendu": {
       "id": "coup-de-poing"
     },
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137."
+      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
     }
   },
   {
@@ -41,10 +47,13 @@
     "rendu": {
       "id": "arme-blanche"
     },
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137."
+      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
     }
   },
   {
@@ -57,10 +66,13 @@
     "rendu": {
       "id": "arme-blanche"
     },
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137."
+      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
     }
   },
   {
@@ -73,10 +85,13 @@
     "rendu": {
       "id": "arme-blanche"
     },
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137."
+      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
     }
   },
   {
@@ -89,15 +104,19 @@
     "rendu": {
       "id": "arme-blanche"
     },
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137."
+      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
     },
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -106,6 +125,21 @@
         },
         "manieAussi": {
           "base": {}
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 300,
+          "note": "CRB 086 l.27"
+        },
+        "manieAussi": {
+          "base": {
+            "removeType": "atout"
+          }
         }
       }
     ]
@@ -120,10 +154,18 @@
     "rendu": {
       "id": "arme-contondante"
     },
+    "sansAugmentation": {
+      "qualites": [
+        {
+          "id": "dangereuse"
+        }
+      ],
+      "removeType": "atout"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137."
+      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139, l.147 ; CRB 086 l.19, l.31."
     }
   },
   {
@@ -138,10 +180,13 @@
     },
     "manieLesDefensives": true,
     "opposeSansMainSecondaire": true,
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Armes Défensives à une main et main secondaire, LDB 62 l.151."
+      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Armes Défensives à une main et main secondaire, LDB 62 l.151. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
     },
     "variants": [
       {
@@ -169,11 +214,29 @@
     "rendu": {
       "id": "arbalete"
     },
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 297,
-      "note": "Groupes d'Armes à distance, LDB 62 l.178."
-    }
+      "note": "Groupes d'Armes à distance, LDB 62 l.178. Maniées sans Augmentation, LDB 62 l.184."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.114"
+        },
+        "sansAugmentation": {
+          "dr": -1
+        }
+      }
+    ]
   },
   {
     "id": "arc",
@@ -218,10 +281,13 @@
       "id": "explosifs"
     },
     "lancee": true,
+    "manieAussi": {
+      "ingenierie": {}
+    },
     "source": {
       "book": "livre-de-base",
       "page": 297,
-      "note": "Groupes d'Armes à distance, LDB 62 l.178."
+      "note": "Groupes d'Armes à distance, LDB 62 l.178. Maniées en Ingénierie, LDB 62 l.192 ; CRB 086 l.110."
     },
     "variants": [
       {
@@ -271,11 +337,29 @@
       "id": "jet"
     },
     "lancee": true,
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 297,
-      "note": "Groupes d'Armes à distance, LDB 62 l.178."
-    }
+      "note": "Groupes d'Armes à distance, LDB 62 l.178. Maniées sans Augmentation, LDB 62 l.184."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.114"
+        },
+        "sansAugmentation": {
+          "dr": -1
+        }
+      }
+    ]
   },
   {
     "id": "ingenierie",
@@ -296,11 +380,33 @@
       "id": "poudre-noire"
     },
     "poudre": true,
+    "manieAussi": {
+      "poudre-noire": {
+        "removeType": "atout"
+      }
+    },
     "source": {
       "book": "livre-de-base",
       "page": 297,
-      "note": "Groupes d'Armes à distance, LDB 62 l.178. Atouts Poudre noire et Dévastatrice, LDB 62 l.99."
-    }
+      "note": "Groupes d'Armes à distance, LDB 62 l.178. Atouts Poudre noire et Dévastatrice, LDB 62 l.99. Maniées en Poudre noire, LDB 62 l.188."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.118"
+        },
+        "manieAussi": {
+          "poudre-noire": {
+            "dr": -2
+          }
+        }
+      }
+    ]
   },
   {
     "id": "poudre-noire",
@@ -321,10 +427,13 @@
       "id": "poudre-noire"
     },
     "poudre": true,
+    "manieAussi": {
+      "ingenierie": {}
+    },
     "source": {
       "book": "livre-de-base",
       "page": 297,
-      "note": "Groupes d'Armes à distance, LDB 62 l.178. Atouts Poudre noire et Dévastatrice, LDB 62 l.99."
+      "note": "Groupes d'Armes à distance, LDB 62 l.178. Atouts Poudre noire et Dévastatrice, LDB 62 l.99. Maniées en Ingénierie, LDB 62 l.192 ; CRB 086 l.110."
     }
   },
   {

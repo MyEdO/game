@@ -35,7 +35,7 @@ import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../..
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
 import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
-import { manieAussiSchema, perteSansEquipeSchema, qualiteDObjetRefSchema, weaponSchema, type QualiteDObjetRef } from '../grammaire/reference';
+import { consequenceDeManiementSchema, manieAussiSchema, qualiteDObjetRefSchema, weaponSchema, type QualiteDObjetRef } from '../grammaire/reference';
 import {
   affinerAvecCatalogues,
   idDe,
@@ -144,7 +144,7 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   indirect: z.boolean().optional(),
   /** ADE II 08 l.251-253. */
   minRangeBand: z.enum(RANGEES_DE_REGLE['portee-d-une-arme']).optional(),
-  perteSansEquipe: perteSansEquipeSchema.optional(),
+  perteSansEquipe: consequenceDeManiementSchema.optional(),
   onHitEffects: z.array(triggeredEffectSchema).optional(),
   /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.410-424 ; ADE II 02 l.712 */
   munitions: refs('trapping', { sousListe: 'ammunition' }).optional(),
@@ -351,7 +351,7 @@ const doc = document(
     },
     manieAussi: {
       label: 'Aussi maniée en',
-      hint: 'Par Groupe de Corps à corps qui manie aussi l’arme : ses Atouts et Défauts, ses mains, à pied seulement',
+      hint: 'Par Groupe d’arme dont la Spécialisation manie aussi l’arme : ses Atouts et Défauts, son DR, ses Dégâts, ses mains, à pied seulement',
     },
     prosthesisTraining: {
       label: 'Paliers d’entraînement (prothèse)',
