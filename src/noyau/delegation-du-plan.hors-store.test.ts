@@ -6,7 +6,7 @@
  * Carte, scènes, échoppe, article et plan DÉCLARÉS par le banc du plan (`delegationDuPlan.testkit.ts`).
  */
 import { describe, expect, it } from 'vitest';
-import type { Banc } from './banc.testkit';
+import { capterLesEntrees, type Banc } from './banc.testkit';
 import { ARTICLE, ECHOPPE, ETAL, LIBELLE_DE_L_OFFRE, OFFRE_D_ACHAT, REF_DE_L_ARTICLE, ouvrirLeBancDuPlan, type BancDuPlan } from './delegationDuPlan.testkit';
 import { engage } from './creation/engagement.testkit';
 import { initialNet } from './etat';
@@ -15,7 +15,6 @@ import { ecrireActeur } from './monde/combatants';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { jouerPourLIA } from './cascade';
-import { texteDe } from '../engine/journal.testkit';
 import { canalDuNoyau } from './delegationDuPlan';
 import { echoppesDInterlude } from './interludeFlow';
 import { nomDe } from '../engine/nom';
@@ -31,6 +30,9 @@ const bourse = (id: string) => lu.bourse(id);
 const unites = (id: string) => lu.unites(id);
 const enStock = () => lu.enStock();
 const stockTire = () => lu.stockTire();
+
+/** Le geste du héros `a1`, premier vivant de la compagnie qui prend l'offre d'achat de l'échoppe. */
+const PRISE_DE_L_OFFRE = { sorte: 'geste', acteur: { id: 'a1', nom: 'Héros a1' }, geste: { verbe: 'accepterLOffre', offre: LIBELLE_DE_L_OFFRE, lieu: 'L’échoppe' } };
 
 /** Le banc du plan (`ouvrirLeBancDuPlan`), son échoppe sans offre de boutique si `sansBoutique`. */
 function ouvrir(xp: number, groupeAilleurs: boolean, sansBoutique = false): void {
@@ -79,11 +81,9 @@ describe('une seule source de ce qu’un établissement offre : l’offre qui ou
   it('la délégation prend l’offre d’achat de l’échoppe, quel que soit son id, que le journal nomme, et y achète', () => {
     ouvrir(1000, false);
     stockTire();
-    const lignes: string[] = [];
-    const stop = banc.subscribe((s, p) => { if (s.journal !== p.journal) lignes.push(texteDe(s.journal[s.journal.length - 1])); });
+    const entrees = capterLesEntrees(banc);
     g().suivreLePlanDuHeros('a1');
-    stop();
-    expect(lignes).toContain(t('store.actionJouee', { what: 'L’échoppe', action: LIBELLE_DE_L_OFFRE }));
+    expect(entrees).toContainEqual(PRISE_DE_L_OFFRE);
     expect(unites('a1')).toBe(1);
   });
 
@@ -189,8 +189,8 @@ describe('le canal du noyau (MyEdO/game#5214 D2)', () => {
     const journal = g().journal.length;
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
     expect(refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ silver: 1 }) }));
-    expect(g().journal.slice(journal).map(texteDe), 'le refus revient au canal ; le journal ne dit que la prise de l’offre d’achat (#5477)')
-      .toEqual([t('store.actionJouee', { what: 'L’échoppe', action: LIBELLE_DE_L_OFFRE })]);
+    expect(g().journal.slice(journal), 'le refus revient au canal ; le journal ne dit que la prise de l’offre d’achat (#5477)')
+      .toEqual([PRISE_DE_L_OFFRE]);
     expect([unites('a1'), g().merchant]).toEqual([0, null]);
   });
 });
