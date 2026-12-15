@@ -42,6 +42,7 @@ import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleOffertePour, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAleatoires';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
@@ -133,7 +134,8 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
   if (h.niveau !== undefined && h.budget) return { refus: t('party.niveauEtBudget') };
   const refusB = h.budget ? refusDuBudget(h.budget) : null;
   if (refusB) return { refus: refusB };
-  if (h.plan !== undefined && entreeDe('plansDeCarriere', h.plan, cat)?.carriere.id !== h.brouillon.careerId) {
+  const plan = h.plan === undefined ? undefined : entreeDe('plansDeCarriere', h.plan, cat);
+  if (h.plan !== undefined && (!plan || carriereSousLEdition(plan.carriere.id, cat) !== h.brouillon.careerId)) {
     return { refus: t('party.planHorsCarriere', { plan: h.plan, carriere: carriereDansLeCatalogue({ career: h.brouillon.careerId }, cat) }) };
   }
   const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation || h.budget) ? refusDeDecisionDeGroupe(s) : null;

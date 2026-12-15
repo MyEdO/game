@@ -58,8 +58,12 @@ function sousLEdition(id: string, cat: Catalogue): string[] {
 
 /** La carrière `c` se tire-t-elle pour `sp` : ouverte par sa règle, sa race dans ses `races`, et une carrière sous
  *  l'édition de la partie (`sousLEdition`), elle-même ou sa jumelle. CRB 013 l.9-13 ; #1816 */
+/** La carrière que joue, sous l'édition de `cat`, une carrière nommée par une donnée (profil de compagnie, plan de
+ *  carrière) : elle-même ou sa jumelle (`sousLEdition`), aucune sinon. CRB 013 l.9-13 ; #1816 */
+export const carriereSousLEdition = (id: string, cat: Catalogue): string | undefined => sousLEdition(id, cat)[0];
+
 const admiseAuTirage = (c: CareerData | undefined, sp: SpeciesData, cat: Catalogue): boolean =>
-  c !== undefined && ouvertParSaRegle(c, cat) && c.races?.includes(sp.refChar) === true && sousLEdition(c.id, cat).length > 0;
+  c !== undefined && ouvertParSaRegle(c, cat) && c.races?.includes(sp.refChar) === true && carriereSousLEdition(c.id, cat) !== undefined;
 
 /** Les carrières admises au tirage (`admiseAuTirage`) à la place de `tiree`. ADE I 07 l.9-23 ; Middenheim 09 l.57 ;
  *  AA 05 l.135-140 ; VDM 03 l.11 ; #1816 */

@@ -37,6 +37,7 @@ import {
 import { magieMineureOuverte } from '../engine/grimoire';
 import { talentMaxReached } from '../engine/careerSlots';
 import { planDe } from './monde/planDuNiveau';
+import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 
@@ -47,19 +48,23 @@ const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTie
  *  `null` (`jouerPourLIA`). */
 type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void) => string | null;
 
-/** Ce qui apparie un membre à la recrue `r` : la carrière d'une recrue de la création, la créature d'une recrue de la
- *  donnée (`Combatant.creatureId`). MyEdO/game#5958 */
-const appariement = (r: RecrueDuProfil<Livre>): ((h: Combatant) => boolean) =>
-  'fiche' in r ? (h) => h.creatureId === r.fiche.ref : (h) => h.career === r.carriere;
+/** La carrière que joue la recrue `r` sous l'édition de `cat` (`carriereSousLEdition`), que l'ouverture a admise
+ *  (`refusDuProfil`). #1816 */
+const carriereDeLaRecrue = (r: RecrueDeCarriere<Livre>, cat: Catalogue): string => carriereSousLEdition(r.carriere, cat) ?? r.carriere;
+
+/** Ce qui apparie un membre à la recrue `r` : la carrière d'une recrue de la création (`carriereDeLaRecrue`), la créature
+ *  d'une recrue de la donnée (`Combatant.creatureId`). MyEdO/game#5958 */
+const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) => boolean) =>
+  'fiche' in r ? (h) => h.creatureId === r.fiche.ref : (h) => h.career === carriereDeLaRecrue(r, cat);
 
 /** Les recrues du profil `p` qui manquent à l'effectif vivant `vivants`, dans leur ordre : celles qu'aucun membre ne
  *  couvre, chaque membre vivant couvrant une recrue qui l'apparie (`appariement`) ; aucune si l'effectif est complet.
  *  MyEdO/game#5958 */
-function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combatant[]): RecrueDuProfil<Livre>[] {
+function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combatant[], cat: Catalogue): RecrueDuProfil<Livre>[] {
   if (vivants.length >= p.effectif) return [];
   const libres = [...vivants];
   return p.recrues.filter((r) => {
-    const i = libres.findIndex(appariement(r));
+    const i = libres.findIndex(appariement(r, cat));
     if (i < 0) return true;
     libres.splice(i, 1);
     return false;
@@ -73,7 +78,7 @@ function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combat
 function talentDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue): RefDesignee | undefined {
   const especeSeule = probeHero(d, false, false, cat);
   const libre = (o: RefDesignee) => !talentMaxReached(especeSeule, o.id, o.spec, cat);
-  const vises = planDe({ career: r.carriere, planDeCarriere: r.plan }, cat)?.talents['1'] ?? [];
+  const vises = planDe({ career: carriereDeLaRecrue(r, cat), planDeCarriere: r.plan }, cat)?.talents['1'] ?? [];
   const options = careerTalentOptions(d, cat);
   for (const v of vises) {
     for (const o of options) {
@@ -88,7 +93,7 @@ function talentDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogu
  *  mineure (`magieMineureOuverte`), chacun par `withPettySpellToggled`, dans l'ordre du plan. LDB 10 l.714 */
 function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue): CreatorDraft {
   const ouverts = magieMineureOuverte(probeHero(d, true, false, cat), cat);
-  const vises = planDe({ career: r.carriere, planDeCarriere: r.plan }, cat)?.sorts?.['1'] ?? [];
+  const vises = planDe({ career: carriereDeLaRecrue(r, cat), planDeCarriere: r.plan }, cat)?.sorts?.['1'] ?? [];
   return vises.filter(({ id }) => ouverts.includes(id)).reduce<CreatorDraft>((b, { id }) => withPettySpellToggled(b, id, cat), { ...d, pettySpells: [] });
 }
 
@@ -104,7 +109,8 @@ function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: numbe
   if ('fiche' in r) return { fiche: r.fiche };
   const cat = lire().catalogue;
   const vierge = newDraft(graine, cat);
-  const doue = lire().leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece), r.carriere) : recrueDeLaCarriere(vierge, r.carriere), 'skills');
+  const carriere = carriereDeLaRecrue(r, cat);
+  const doue = lire().leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece), carriere) : recrueDeLaCarriere(vierge, carriere), 'skills');
   if ('refus' in doue) return undefined;
   const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
   const brouillon = lire().leverLeBrouillon(sortsDuPlan(vise, r, cat), 'presentation');
@@ -130,7 +136,7 @@ const vivantsDe = (s: Jeu, compagnie: IdDeCompagnie): Combatant[] => effectifDeL
 export function engagerLEffectifDeDepart(get: Get, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>): void {
   const graine = battleRng().graine();
   const jouer: JouerPourLIA = (acteurId, geste) => jouerPourLIA(get, acteurId, geste);
-  for (const r of recruesManquantes(p, vivantsDe(get(), compagnie))) engagerLaRecrue(get, jouer, compagnie, p, r, graine, 'pose');
+  for (const r of recruesManquantes(p, vivantsDe(get(), compagnie), get().catalogue)) engagerLaRecrue(get, jouer, compagnie, p, r, graine, 'pose');
 }
 
 /** La compagnie `compagnie` lève-t-elle une recrue sur `s` : pas si la mort l'a vidée (`videeParLaMort`) ; une compagnie
@@ -150,7 +156,7 @@ function leveUneRecrue(s: ReturnType<Get>, compagnie: IdDeCompagnie): boolean {
  *  que l'état (`lire`) et ne joue que les verbes du joueur (`jouer`). */
 function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, tour: number): void {
   const graine = battleRng().graine();
-  if (leveUneRecrue(lire(), compagnie)) recruesManquantes(p, vivantsDe(lire(), compagnie)).some((r) => engagerLaRecrue(lire, jouer, compagnie, p, r, graine, `${tour}`));
+  if (leveUneRecrue(lire(), compagnie)) recruesManquantes(p, vivantsDe(lire(), compagnie), lire().catalogue).some((r) => engagerLaRecrue(lire, jouer, compagnie, p, r, graine, `${tour}`));
   for (const { id } of vivantsDe(lire(), compagnie)) jouer(id, (actions) => actions.suivreLePlanDuHeros(id));
 }
 
