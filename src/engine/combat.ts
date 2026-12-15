@@ -436,6 +436,8 @@ export function weaponUnmastered(c: Combatant, weapon: Weapon): boolean {
  */
 export function hasWeaponGroupSkill(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!weapon.subType || weaponUnmastered(c, weapon)) return false;
+  const gid = groupeDeLArme(weapon, cat);
+  if (gid && speDuGroupe(c, gid, cat)) return true;
   const m = matchGroupSpec(c, weapon, kind, { cat });
   return !!m && !m.maniement?.removeQualities?.length && !m.maniement?.removeType && !m.maniement?.dr;
 }

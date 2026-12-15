@@ -59,6 +59,7 @@ function ouvrirLeCombat(armeId: string, munitionId?: string, { ancienneSauvegard
   const heros = combattantDeTest({
     id: 'tireur', kind: 'heros', pos: { x: 2, y: 2 },
     characteristics: { 'capacite-de-tir': 60, force: 40 },
+    skills: [{ id: 'projectiles', spec: 'entraves', characteristic: 'capacite-de-tir', advances: 0 }],
     items: munition ? [objet, munition] : [objet],
     loadouts: [{ id: 'tir', main: objet.uid }], activeLoadoutId: 'tir',
   });
