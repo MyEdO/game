@@ -336,10 +336,14 @@ export type DetailDePsychologie =
  * Le détail d'une conséquence de genre `privation`.
  */
 export interface DetailDePrivation {
-  /** Ce qui manque : `faim` ou `soif`. */
-  besoin: 'faim' | 'soif';
+  /** Ce qui manque : `faim`, `soif`, l'abri du `froid` ou de la `chaleur`, ou l'`air`. */
+  besoin: 'faim' | 'soif' | 'froid' | 'chaleur' | 'air';
   /** Une aggravation, dont la conséquence de genre `blessures` qui la suit dit les Blessures retirées. */
   aggrave?: true;
+  /** Le souffle qui reste, en secondes. LDB 18 l.346 */
+  souffle?: number;
+  /** Les Rounds avant la mort par suffocation. LDB 18 l.346 */
+  roundsAvantMort?: number;
 }
 
 /**

@@ -359,15 +359,20 @@ export type IssueDePrivation =
   /** Elle en sort. */
   | { valeur: -1 };
 
-/** Une privation de nourriture (`faim`) ou d'eau (`soif`). LDB 18 l.338-342 */
-export type FaitDePrivation = FaitSurUneCible & {
-  genre: 'privation';
-  besoin: 'faim' | 'soif';
-  /** CRB 037 l.65-67 : le premier échec impose le Désavantage, le passage à zéro atteint le profil. */
-  desavantage?: true;
-  endurancePerdue?: number;
-  joursAvantMort?: number;
-} & IssueDePrivation;
+/** Une privation de nourriture (`faim`) ou d'eau (`soif`), une Exposition au froid ou à la chaleur, une privation d'air.
+ *  LDB 18 l.326-346 ; CRB 037 l.57-59 */
+export type FaitDePrivation = FaitSurUneCible & { genre: 'privation' } & (
+  | ({
+    besoin: 'faim' | 'soif';
+    /** CRB 037 l.65-67 : le premier échec impose le Désavantage, le passage à zéro atteint le profil. */
+    desavantage?: true;
+    endurancePerdue?: number;
+    joursAvantMort?: number;
+  } & IssueDePrivation)
+  /** `aggrave` : le second échec. LDB 18 l.330, l.334 ; CRB 037 l.57-59 */
+  | { besoin: 'froid' | 'chaleur'; valeur: 1; aggrave?: true; desavantage?: true }
+  /** Privé d'air (`valeur` 1), le souffle qui reste en secondes, ou les Rounds avant la mort. LDB 18 l.344-346 */
+  | ({ besoin: 'air' } & ({ valeur: 1 } | { valeur: 0; souffle: number } | { valeur: 0; roundsAvantMort: number })));
 
 /** Une fiche de Traumatisme (`traumas.json`) posée, et ses unités (LDB 18 l.247, l.281). */
 export interface FicheDeSequelle {
@@ -525,7 +530,7 @@ export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'kind'>, prise: Fai
   ({ genre: 'logement', cible: cible.id, camp: campOf(cible), valeur, prise, ...(depart ? { depart } : {}) });
 
 /** Le fait de privation `issue` de `cible` pour le besoin `besoin`. */
-export const faitDePrivation = (cible: Pick<Combatant, 'id' | 'kind'>, besoin: FaitDePrivation['besoin'], issue: IssueDePrivation): FaitDePrivation =>
+export const faitDePrivation = (cible: Pick<Combatant, 'id' | 'kind'>, besoin: 'faim' | 'soif', issue: IssueDePrivation): Extract<FaitDePrivation, { besoin: 'faim' | 'soif' }> =>
   ({ genre: 'privation', cible: cible.id, camp: campOf(cible), besoin, ...issue });
 
 export type NatureDEffet = 'effet' | 'metamorphose' | 'mutation' | 'contrecoup' | 'lumiere' | 'sequelle';

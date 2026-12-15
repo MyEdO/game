@@ -289,9 +289,10 @@ export interface BattleState {
   advantagePools?: import('../engine/advantagePool').AdvantagePools;
   /** Mort par Hémorragique (LDB 16 l.105) — combattants pour qui le jet de fin de Round (10 %/pion) a
    *  donné la MORT ce Round : marqués par le hook `bleed-death` (jet RNG, une fois), FINALISÉS par
-   *  `resolveRoundBoundary` (qui peut SUSPENDRE pour un héros à Destin). `annonce` = l'entrée de
-   *  journal de la mort, annoncée APRÈS la décision de Destin. Purgé une fois tous finalisés. */
-  bleedDoomed?: { id: string; annonce: EntreeDuJournal }[];
+   *  `resolveRoundBoundary` (qui peut SUSPENDRE pour un héros à Destin). `annonce` = le jet d'agonie qui l'a
+   *  donnée, annoncé APRÈS la décision de Destin ; absente pour une mort sans jet (CRB 042 l.55). Purgé une fois
+   *  tous finalisés. */
+  bleedDoomed?: { id: string; annonce?: EntreeDuJournal }[];
   /** Instantané positionnel pris au PREMIER segment de Mouvement du Tour (R6) : permet
    *  d'ANNULER tout le déplacement tant qu'aucune Action n'a été prise (`annulerLeDeplacement`). Restaure
    *  positions de TOUS les combattants (un grand a pu en déplacer d'autres), orientation et
@@ -370,8 +371,7 @@ export type RegistreDuBord = (typeof REGISTRES_DU_BORD)[number];
 /** Navire que le groupe possède/commande en campagne — survit aux jours et aux combats (≠ la coque
  *  transitoire d'un combat). Son Moral est recalculé hebdomadairement. */
 export interface CampaignVessel {
-  /** Identité de l'instance, distincte de la fiche de véhicule : l'id de sa coque, de son porteur de cargaison, et de la
-   *  Possession navire qui est ce navire. I1 (#6869) */
+  /** Identité de l'instance, distincte de la fiche de véhicule : l'id de sa coque et de son porteur de cargaison. I1 (#6869) */
   uid: string;
   vehicleId: string;
   /** #230 — Nom d'instance authoré. Sans nom, l'affichage reprend le libellé du type. */

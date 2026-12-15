@@ -47,9 +47,10 @@ import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
 import { isConsumable } from '../engine/consumables';
 import {
-  adversairesADesarmer, adversairesAIntimider, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
+  adversairesADesarmer, adversairesAIntimider, animauxADresser, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
+import { possesses } from '../engine/skills';
 import { healableTargets, modesDOuverture } from '../engine/healing';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
@@ -392,6 +393,15 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Un adversaire en vue à intimider (`adversairesAIntimider`). CRB 037 l.33 */
   'adversaire-a-intimider': (ctx) => adversairesAIntimider(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noIntimiderTarget')),
+  /** Une Compétence possédée dont la substitution en combat tient à la Peur que cause cette action. LDB 09 l.204-207 ;
+   *  CRB 020 l.61-65 */
+  'dressage-en-combat': (ctx) => (ctx.active.skills.some((s) => {
+    const cause = entreeDe('skills', s.id, catalogueDu(ctx))?.combatSubstitute?.peurDeLAction;
+    return cause !== undefined && cause.id === ctx.def?.id && possesses(ctx.active, { id: s.id, spec: s.spec }, catalogueDu(ctx));
+  }) ? ok : no(t('agate.noDressageEnCombat'))),
+  /** Un animal en vue à dresser (`animauxADresser`). LDB 09 l.204 */
+  'animal-a-dresser': (ctx) => animauxADresser(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))
+    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noDresserTarget')),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no(t('agate.notEngaged'))),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noBattement'))),
   'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDistraire'))),
@@ -429,7 +439,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte',
+  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -838,7 +848,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   aiderLEquipe: {},
   transmettreLeMomentum: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   encourager: { args: [{ cle: 'targetId' }, { entree: etatDeclare }], requis: ['targetId'] },
-  tenterDIntimider: { args: [{ cle: 'targetId', omissible: true }] },
+  tenterDIntimider: { args: [{ entree: (def) => def.id }, { cle: 'targetId', omissible: true }] },
   transmettreLaProtection: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   transmettreLeMomentumAuRang: {},
   // La barre : le barreur la tient, ou la coque elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre).
@@ -1018,6 +1028,7 @@ const CLES_DES_PREALABLES: Readonly<Record<string, readonly (keyof ContexteDOffr
   'distraire-cible-eligible': ['targetId'],
   'adversaire-a-desarmer': ['targetId'],
   'adversaire-a-intimider': ['targetId'],
+  'animal-a-dresser': ['targetId'],
 };
 
 /** Les clés de case que l'entrée `def` désigne par un candidat (celles que son porteur DÉCLARE) ou par un préalable qui

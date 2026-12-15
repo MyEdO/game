@@ -203,9 +203,9 @@ describe('le ton d’une conséquence de maladie, de soin ou d’alcool se déri
   });
 });
 
-/** La puce de chaque conséquence de maladie, de soin, d'alcool et de psychologie, à la révélation d'une étape (`zonesDeLEcran`). */
-describe('la puce d’une conséquence de maladie, de soin, d’alcool ou de psychologie (#4574 ; #6840)', () => {
-  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Trait accordé envers un individu et cauchemars : leur libellé, leur valeur, leur ton', () => {
+/** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation et de psychologie, à la révélation d'une étape (`zonesDeLEcran`). */
+describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation ou de psychologie (#4574 ; #6840)', () => {
+  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition, air, Trait accordé envers un individu et cauchemars : leur libellé, leur valeur, leur ton', () => {
     const catalogue = catalogueDeLaPartie([]);
     const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
     try {
@@ -218,6 +218,10 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool ou de psy
         { genre: 'aideMedicale', ...lui, valeur: 1 },
         { genre: 'ivresse', ...lui, valeur: 1, total: 4 },
         { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 },
+        { genre: 'privation', ...lui, besoin: 'froid', valeur: 1, aggrave: true },
+        { genre: 'privation', ...lui, besoin: 'air', valeur: 0, souffle: 10 },
+        { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
+        { genre: 'privation', ...lui, besoin: 'air', valeur: 0, roundsAvantMort: 1 },
         { genre: 'effet', ...lui, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
         { genre: 'psychologie', ...lui, trauma: 'cauchemars', valeur: 1 },
       ];
@@ -233,6 +237,10 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool ou de psy
         ['Aide Médicale', null, null, 'reussite'],
         ['Ivresse', '−30', null, 'echec'],
         ['Déchirure musculaire (Mineure)', 'Bras gauche', null, 'reussite'],
+        ['Exposition (froid)', '+1', null, 'echec'],
+        ['Suffocation', '10 s d’air', null, 'neutre'],
+        ['Suffocation', '+1', null, 'echec'],
+        ['Suffocation', 'mort dans 1 Round', null, 'neutre'],
         [refLabel('psychologies', { id: 'animosite' }), 'Grogne', null, 'neutre'],
         ['Cauchemars', '+1', null, 'neutre'],
       ]);

@@ -859,11 +859,13 @@ export interface ActiveEffect {
    *  durée + la réf de l'enchant à retirer à l'expiration (`dropExpiredGrantedWeapons`). Calqué sur
    *  `conjuredSet`. (L'arme invoquée n'en a pas : son objet est retiré en bloc.) */
   enchantRef?: { itemUid: string; enchantId: string };
-  /** « Peut relancer le prochain Test auquel elle échoue » (Bénédiction de Chance, LDB 41) —
-   *  consommé à l'usage au point de relance des flux de jet (engine/activeFlags). */
+  /** Relance gratuite, consommée à l'usage au point de relance des flux de jet (engine/activeFlags).
+   *  LDB 41 ; CRB 048 l.76, l.96 */
   freeReroll?: boolean;
   /** La relance gratuite (`freeReroll`) ne vaut que pour un Test de ces Compétences (ids). CRB 048 l.76, l.96 */
   competencesDeRelance?: string[];
+  /** La relance gratuite (`freeReroll`) ne vaut qu'après un échec. LDB 41 l.64 ; CRB 066 l.101 */
+  relanceSurEchecSeulement?: true;
   /** « Deux lancers, choisissez le meilleur » quand le PORTEUR inflige une Blessure Critique
    *  (Bénédiction de Sauvagerie, LDB 41) — lu par `resolveCritique` via l'attaquant. */
   critRollTwice?: boolean;

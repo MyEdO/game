@@ -101,7 +101,7 @@ export type DocumentEnVue = { genre: 'auteur'; titre: string; texte: string } | 
 export function documentEnVue(s: Jeu): DocumentEnVue | null {
   const doc = s.document;
   if (!doc || fenetreDuJeu(s)?.cle !== 'document') return null;
-  if (doc.genre === 'naufrage') return { genre: doc.genre, navire: doc.navire, cargaison: doc.cargaison, heros: doc.heros, rivage: doc.rivage };
+  if (doc.genre === 'naufrage') return { genre: doc.genre, navire: doc.navire, heros: doc.heros, rivage: doc.rivage };
   return { genre: 'auteur', titre: doc.title, texte: doc.text };
 }
 

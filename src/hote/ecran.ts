@@ -136,7 +136,7 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne } from '../lib/avecSigne';
-import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
+import { elision, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import {
   combattantDeLEcran,
@@ -1482,6 +1482,11 @@ function destinEnJeu(etat: Jeu, cle: string): Element[] {
   return [ligne(`${cle}/enjeu`, enjeu, 'alerte', refus), puce(`${cle}/points`, t('ecran.destin'), String(heros.fate ?? 0))];
 }
 
+/** Le libellé d'un besoin de privation sur sa puce. */
+const LIBELLE_DE_PRIVATION = {
+  faim: 'prov.faim', soif: 'prov.soif', froid: 'exp.labelFroid', chaleur: 'exp.labelChaleur', air: 'suff.libelle',
+} as const satisfies Record<Extract<FaitVisible, { genre: 'privation' }>['besoin'], MsgKey>;
+
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
 type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
 function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
@@ -1493,7 +1498,10 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'psychologie': return 'trauma' in f
       ? puce(`${cle}/psychologie/${f.trauma}/${i}`, t('rf.nightmaresLabel'), avecSigne(f.valeur), null, ton)
       : puce(`${cle}/psychologie/${f.id}/${i}`, refLabel('psychologies', { id: f.id }), avecSigne(f.valeur), null, ton);
-    case 'privation': return puce(`${cle}/privation/${f.besoin}/${i}`, t(`prov.${f.besoin}`), avecSigne(f.valeur), null, ton);
+    case 'privation': return puce(`${cle}/privation/${f.besoin}/${i}`, t(LIBELLE_DE_PRIVATION[f.besoin]),
+      'souffle' in f ? t('ecran.privation.souffle', { s: f.souffle })
+        : 'roundsAvantMort' in f ? t('ecran.privation.roundsAvantMort', { n: f.roundsAvantMort, s: pluriel(f.roundsAvantMort) })
+        : avecSigne(f.valeur), null, ton);
     case 'sequelle': {
       const fiches = f.fiches.map(({ fiche }) => traumaFicheById(fiche));
       const detail = fiches.flatMap((x) => (x.desc ? [x.desc] : [])).join('\n\n');

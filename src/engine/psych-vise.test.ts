@@ -173,8 +173,8 @@ describe('sousPeur : une seule définition, aucun défaut d’Indice (LDB 21 l.2
     expect(vue([peur({ indice: 1, surmontee: true })])).toEqual([]);
   });
 
-  it('`indiceDePeur` est le seul lecteur de l’Indice : une Peur sans Indice vaut le plancher du Test étendu', () => {
+  it('`indiceDePeur` est le seul lecteur de l’Indice : une Peur sans Indice n’en a aucun (LDB 09 l.204 ; M1 de #6901)', () => {
     expect(indiceDePeur(peur({ indice: 3 }))).toBe(3);
-    expect(indiceDePeur(peur({}))).toBe(0);
+    expect(indiceDePeur(peur({}))).toBeUndefined();
   });
 });

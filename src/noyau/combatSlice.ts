@@ -3,6 +3,7 @@
  * combat (`cliquerLeCombattant`, `cliquerLaCaseDuCombat`), attaque, défense et cascade, désengagement, monture, fin de tour, pause de
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
+import type { IdDIntimidation } from './designations';
 import { avecSigne } from '../lib/avecSigne';
 import { elanDe, fragmentDuGain, libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -1620,13 +1621,13 @@ export function createCombatSlice(get: Get, set: Set) {
         combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // LDB 09 l.273 ; CRB 037 l.31-37
-    tenterDIntimider: (foeId?: string) => {
+    // LDB 09 l.204, l.273 ; CRB 037 l.31-37
+    tenterDIntimider: (intimidationId: IdDIntimidation, foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active?.pos || !canTakeAction(active, get().catalogue)) return;
-      startIntimider(get, set, active, foeId);
+      startIntimider(get, set, active, intimidationId, foeId);
     },
     // CRB 021 l.228
     transmettreLeMomentumAuRang: () => {

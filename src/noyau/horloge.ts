@@ -126,20 +126,19 @@ type EcheanceDExposition = Extract<Cloture, { verbe: 'poursuivreLAttente' }>['ec
  *  d'horloge rompt la continuité d'une attente, comme un abri ou un changement de cadence. */
 function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: EcheanceDExposition } {
   const s = get();
-  if (s.travelPlan || momentDeLaRecuperation(s.catalogue) !== 'finDuJour') return { duree: minutes };
+  if (s.travelPlan) return { duree: minutes };
   const { temps } = meteoDuLieu(s);
   const id = temps && weatherCondition(temps, s.catalogue).temperature?.id;
   const def = id && temperatureDef(id, s.catalogue);
   // CRB 038 l.13+31. Même à l'abri, laisser la validation de la Faim ou de la Soif
   // exposer une plaie pour le jour suivant avant d'en préparer la clôture.
-  const prochainMinuit = (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY;
-  if (!id || !def || !def.exposure || !def.testEveryHours) {
-    return { duree: Math.min(minutes, prochainMinuit - s.gameTime) };
-  }
+  const borne = momentDeLaRecuperation(s.catalogue) === 'finDuJour'
+    ? Math.min(s.gameTime + minutes, (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY) : s.gameTime + minutes;
+  if (!id || !def || !def.exposure || !def.testEveryHours) return { duree: borne - s.gameTime };
   const intervalle = def.testEveryHours * 60;
   const groupe = groupeEnJeu(s);
   // L'entretien du jour précède le prochain Test d'Exposition, même à heure égale.
-  let fin = Math.min(s.gameTime + minutes, prochainMinuit);
+  let fin = borne;
   for (const h of groupe) {
     if (isWeatherWarded(h)) {
       delete h.attenteExposee;

@@ -42395,7 +42395,7 @@
    "label": "Sur le fleuve",
    "dimensions": {
     "w": 22,
-    "h": 14
+    "h": 20
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -42425,6 +42425,94 @@
     {
      "z": 0,
      "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "herbe",
+      "boue",
+      "boue",
+      "sable",
+      "herbe",
+      "herbe",
+      "sable",
+      "boue",
+      "boue",
+      "boue",
+      "sable",
+      "sable",
+      "herbe",
+      "boue",
+      "boue",
+      "herbe",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "sable",
+      "herbe",
+      "boue",
       "eau",
       "eau",
       "eau",
@@ -42472,222 +42560,162 @@
       "eau",
       "eau",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
       "eau",
       "eau",
       "eau",
       "eau",
-      "planches",
-      "planches",
       "eau",
-      "planches",
-      "planches",
       "eau",
-      "planches",
-      "planches",
       "eau",
-      "planches",
-      "planches",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
       "eau",
       "eau",
       "eau",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
       "eau",
       "eau",
       "eau",
       "eau",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
       "eau",
       "eau",
       "eau",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
       "eau",
       "eau",
       "eau",
       "eau",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
       "eau",
       "eau",
       "eau",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
       "eau",
       "eau",
       "eau",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
-      "planches",
       "eau",
       "eau",
-      "planches",
-      "planches",
-      "planches",
       "eau",
       "eau",
       "eau",
       "eau",
       "eau",
-      "planches",
-      "planches",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
       "eau",
       "eau",
       "eau",
       "eau",
       "eau",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
-      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
       "planches",
       "planches",
+      "eau",
       "eau",
       "eau",
       "eau",
@@ -42707,6 +42735,14 @@
       "eau",
       "eau",
       "eau",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
       "eau",
       "eau",
       "eau",
@@ -42714,6 +42750,15 @@
       "eau",
       "eau",
       "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
       "eau",
       "eau",
       "eau",
@@ -42732,7 +42777,94 @@
       "eau",
       "eau",
       "eau",
-      "eau"
+      "sable",
+      "boue",
+      "boue",
+      "sable",
+      "sable",
+      "herbe",
+      "boue",
+      "boue",
+      "herbe",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "sable",
+      "boue",
+      "boue",
+      "herbe",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "sable",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
      ]
     }
    ],
@@ -42741,114 +42873,430 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
+      "x": 11,
+      "y": 13
+     },
+     "z": 2
+    },
+    {
+     "id": "barge-adverse",
+     "kind": "personnage",
+     "vehicule": {
+      "id": "barge-fluviale"
+     },
+     "pos": {
+      "x": 11,
+      "y": 5
+     },
+     "facing": "E",
+     "label": "Barge des pirates",
+     "crewIds": [
+      "marinier-adverse-1",
+      "marinier-adverse-2",
+      "marinier-adverse-3"
+     ]
+    },
+    {
+     "id": "barge-du-groupe",
+     "kind": "personnage",
+     "vehicule": {
+      "id": "barge-fluviale"
+     },
+     "pos": {
+      "x": 11,
+      "y": 12
+     },
+     "facing": "E",
+     "label": "Barge des aventuriers",
+     "crewIds": [
+      "batelier-1",
+      "batelier-2"
+     ]
+    },
+    {
+     "id": "marinier-adverse-1",
+     "kind": "personnage",
+     "creature": {
+      "id": "pirate-fluvial"
+     },
+     "pos": {
       "x": 9,
+      "y": 6
+     },
+     "z": 1,
+     "facing": "S",
+     "label": "Marinier"
+    },
+    {
+     "id": "marinier-adverse-2",
+     "kind": "personnage",
+     "creature": {
+      "id": "pirate-fluvial"
+     },
+     "pos": {
+      "x": 13,
+      "y": 6
+     },
+     "z": 1,
+     "facing": "S",
+     "label": "Marinier"
+    },
+    {
+     "id": "marinier-adverse-3",
+     "kind": "personnage",
+     "creature": {
+      "id": "pirate-fluvial"
+     },
+     "pos": {
+      "x": 15,
+      "y": 6
+     },
+     "z": 1,
+     "facing": "S",
+     "label": "Marinier"
+    },
+    {
+     "id": "batelier-1",
+     "kind": "personnage",
+     "creature": {
+      "id": "batelier"
+     },
+     "pos": {
+      "x": 9,
+      "y": 12
+     },
+     "z": 1,
+     "facing": "N",
+     "label": "Batelier"
+    },
+    {
+     "id": "batelier-2",
+     "kind": "personnage",
+     "creature": {
+      "id": "batelier"
+     },
+     "pos": {
+      "x": 12,
+      "y": 14
+     },
+     "z": 1,
+     "facing": "N",
+     "label": "Batelier"
+    },
+    {
+     "id": "decor-0",
+     "kind": "prop",
+     "decor": {
+      "id": "pilotis"
+     },
+     "pos": {
+      "x": 1,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pilotis"
+     },
+     "pos": {
+      "x": 4,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pilotis"
+     },
+     "pos": {
+      "x": 4,
+      "y": 15
+     }
+    },
+    {
+     "id": "decor-3",
+     "kind": "prop",
+     "decor": {
+      "id": "pilotis"
+     },
+     "pos": {
+      "x": 1,
+      "y": 15
+     }
+    },
+    {
+     "id": "decor-4",
+     "kind": "prop",
+     "decor": {
+      "id": "bitte-d-amarrage"
+     },
+     "pos": {
+      "x": 2,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-5",
+     "kind": "prop",
+     "decor": {
+      "id": "bitte-d-amarrage"
+     },
+     "pos": {
+      "x": 3,
+      "y": 15
+     }
+    },
+    {
+     "id": "decor-6",
+     "kind": "prop",
+     "decor": {
+      "id": "saule"
+     },
+     "pos": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "id": "decor-7",
+     "kind": "prop",
+     "decor": {
+      "id": "saule"
+     },
+     "pos": {
+      "x": 16,
+      "y": 3
+     }
+    },
+    {
+     "id": "decor-8",
+     "kind": "prop",
+     "decor": {
+      "id": "saule"
+     },
+     "pos": {
+      "x": 19,
+      "y": 16
+     }
+    },
+    {
+     "id": "decor-9",
+     "kind": "prop",
+     "decor": {
+      "id": "saule"
+     },
+     "pos": {
+      "x": 8,
+      "y": 16
+     }
+    },
+    {
+     "id": "decor-10",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 0,
       "y": 4
      }
     },
     {
+     "id": "decor-11",
      "kind": "prop",
      "decor": {
-      "id": "caisse"
+      "id": "roseaux"
      },
-     "id": "prop-0",
      "pos": {
-      "x": 11,
-      "y": 3
+      "x": 1,
+      "y": 4
      }
     },
     {
+     "id": "decor-12",
      "kind": "prop",
      "decor": {
-      "id": "caisse"
+      "id": "roseaux"
      },
-     "id": "prop-1",
-     "pos": {
-      "x": 16,
-      "y": 9
-     }
-    },
-    {
-     "kind": "prop",
-     "decor": {
-      "id": "tonneaux-pile"
-     },
-     "id": "prop-2",
      "pos": {
       "x": 6,
-      "y": 10
+      "y": 4
      }
     },
     {
+     "id": "decor-13",
      "kind": "prop",
      "decor": {
-      "id": "cargaison-bachee"
+      "id": "roseaux"
      },
-     "id": "prop-3",
+     "pos": {
+      "x": 7,
+      "y": 4
+     }
+    },
+    {
+     "id": "decor-14",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 19,
+      "y": 4
+     }
+    },
+    {
+     "id": "decor-15",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 20,
+      "y": 4
+     }
+    },
+    {
+     "id": "decor-16",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 21,
+      "y": 4
+     }
+    },
+    {
+     "id": "decor-17",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 12,
+      "y": 4
+     }
+    },
+    {
+     "id": "decor-18",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 0,
+      "y": 15
+     }
+    },
+    {
+     "id": "decor-19",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
      "pos": {
       "x": 5,
-      "y": 3
+      "y": 15
      }
     },
     {
+     "id": "decor-20",
      "kind": "prop",
      "decor": {
-      "id": "cargaison-bachee"
+      "id": "roseaux"
      },
-     "id": "prop-4",
      "pos": {
-      "x": 14,
-      "y": 3
+      "x": 6,
+      "y": 15
      }
     },
     {
+     "id": "decor-21",
      "kind": "prop",
      "decor": {
-      "id": "cargaison-bachee"
+      "id": "roseaux"
      },
-     "id": "prop-5",
-     "pos": {
-      "x": 9,
-      "y": 9
-     }
-    },
-    {
-     "kind": "prop",
-     "decor": {
-      "id": "cargaison-bachee"
-     },
-     "id": "prop-6",
      "pos": {
       "x": 16,
-      "y": 10
+      "y": 15
      }
     },
     {
+     "id": "decor-22",
      "kind": "prop",
      "decor": {
-      "id": "mat-de-navire"
+      "id": "roseaux"
      },
-     "id": "prop-7",
      "pos": {
-      "x": 8,
+      "x": 17,
+      "y": 15
+     }
+    },
+    {
+     "id": "decor-23",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 21,
+      "y": 15
+     }
+    },
+    {
+     "id": "decor-24",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 10,
       "y": 3
      }
     },
     {
+     "id": "decor-25",
      "kind": "prop",
      "decor": {
-      "id": "mat-de-navire"
+      "id": "roseaux"
      },
-     "id": "prop-8",
      "pos": {
-      "x": 14,
-      "y": 9
+      "x": 13,
+      "y": 16
+     }
+    },
+    {
+     "id": "decor-26",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 21,
+      "y": 3
+     }
+    },
+    {
+     "id": "decor-27",
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "pos": {
+      "x": 0,
+      "y": 16
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 17,
-     "y": 9
+     "x": 12,
+     "y": 6,
+     "z": 1
     }
    },
    "dialogues": [],
@@ -42856,14 +43304,93 @@
    "encounters": [
     {
      "id": "rencontre",
-     "members": [],
+     "members": [
+      {
+       "entityId": {
+        "id": "barge-adverse"
+       }
+      },
+      {
+       "entityId": {
+        "id": "barge-du-groupe"
+       },
+       "side": "allie"
+      },
+      {
+       "entityId": {
+        "id": "marinier-adverse-1"
+       }
+      },
+      {
+       "entityId": {
+        "id": "marinier-adverse-2"
+       }
+      },
+      {
+       "entityId": {
+        "id": "marinier-adverse-3"
+       }
+      },
+      {
+       "entityId": {
+        "id": "batelier-1"
+       },
+       "side": "allie"
+      },
+      {
+       "entityId": {
+        "id": "batelier-2"
+       },
+       "side": "allie"
+      }
+     ],
      "adversaire": {
       "id": "adverse"
+     },
+     "grappins": [
+      {
+       "coque": {
+        "id": "barge-adverse"
+       },
+       "cible": {
+        "id": "barge-du-groupe"
+       },
+       "lanceurs": [
+        {
+         "id": "marinier-adverse-1"
+        },
+        {
+         "id": "marinier-adverse-2"
+        },
+        {
+         "id": "marinier-adverse-3"
+        }
+       ],
+       "BE": 3,
+       "B": 8
+      }
+     ],
+     "deroute": {
+      "premierTest": 0,
+      "difficulte": "accessible",
+      "abordage": {
+       "difficulte": "intermediaire",
+       "fuiteDesAbordeurs": 50
+      }
      }
     }
    ],
    "flags": {},
-   "desc": "Sur le fleuve."
+   "desc": "Sur le fleuve.",
+   "zoneJouable": {
+    "x": 0,
+    "y": 3,
+    "w": 22,
+    "h": 14
+   },
+   "lisiere": {
+    "id": "rive-du-reik"
+   }
   }
  ],
  "worldMap": {

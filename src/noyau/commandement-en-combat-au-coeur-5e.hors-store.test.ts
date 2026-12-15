@@ -106,7 +106,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     it('réussi contre un adversaire : il a Peur de l’intimidateur, d’Indice 1 plus 1 par DR après le premier', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
       imposerLesD100(96, 1);
-      banc.getState().tenterDIntimider(E.id);
+      banc.getState().tenterDIntimider('intimider', E.id);
       const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'intimider')!;
       expect([etape.difficulty, etape.meta?.opposed?.attackerId], 'contre le Calme de la cible').toEqual(['intermediaire', E.id]);
       banc.getState().jetLancer('cascade', etape.id);
@@ -119,7 +119,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     it('raté : aucune Peur', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
       imposerLesD100(1, 96);
-      banc.getState().tenterDIntimider(E.id);
+      banc.getState().tenterDIntimider('intimider', E.id);
       const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'intimider')!;
       banc.getState().jetLancer('cascade', etape.id);
       banc.getState().jetValider('cascade');
@@ -130,7 +130,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     it('le groupe : Difficile, opposé au plus faible Calme sans chef qui le mène, la Peur sur chacun', () => {
       const { H: [H], E } = combat([herosDeLElan()], 2);
       vif(E[1]).skills = [...vif(E[1]).skills, { id: 'calme', characteristic: 'force-mentale', advances: -20 }];
-      banc.getState().tenterDIntimider();
+      banc.getState().tenterDIntimider('intimider');
       const choix = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'cibleDIntimidation')!;
       expect(choix.options!.map((o) => o.key), 'chaque adversaire, puis la bande').toEqual([E[0].id, E[1].id, 'bande:hostile']);
       imposerLesD100(96, 1);
@@ -214,7 +214,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
         const { H: [H], E: [C, R] } = combat([herosDeLElan()], 2, CHEF_5E);
         chef(C);
         if (lie) lier(R, C);
-        banc.getState().tenterDIntimider(R.id);
+        banc.getState().tenterDIntimider('intimider', R.id);
         const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'intimider')!;
         void H;
         return (etape.meta!.opposed as { aT: { target: number } }).aT.target;

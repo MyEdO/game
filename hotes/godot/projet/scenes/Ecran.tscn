@@ -433,6 +433,15 @@ script = ExtResource("1_zone")
 source = "groupe.titre"
 masque = NodePath("../../../../..")
 
+[node name="Coeur" type="HBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Groupe/Colonnes/Recrues/Pile"]
+
+[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Groupe/Colonnes/Recrues/Pile/Coeur" node_paths=PackedStringArray("masque")]
+script = ExtResource("1_zone")
+source = "groupe.coeur"
+masque = NodePath("../../../../..")
+formes = PackedStringArray("choix:reglageEnSegments")
+repli = true
+
 [node name="Avis" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Groupe/Colonnes/Recrues/Pile"]
 
 [node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Groupe/Colonnes/Recrues/Pile/Avis" node_paths=PackedStringArray("masque")]

@@ -186,6 +186,33 @@ describe('le journal rédige la Faim et la Soif (LDB 18 l.338-342)', () => {
   });
 });
 
+describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.330, l.334, l.344-346 ; CRB 037 l.57-59)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  it.each<[string, FaitApplique, string]>([
+    ['froid, 1er échec', { genre: 'privation', ...sur, besoin: 'froid', valeur: 1 }, 'Cobaye grelotte — −10 Capacité de Tir/Agilité/Dextérité (Exposition au froid).'],
+    ['froid, 2e échec', { genre: 'privation', ...sur, besoin: 'froid', valeur: 1, aggrave: true },
+      'Cobaye est transi — −10 Capacité de Combat/Force/Endurance/Initiative/Intelligence/Force Mentale/Sociabilité.'],
+    ['chaleur, 1er échec', { genre: 'privation', ...sur, besoin: 'chaleur', valeur: 1 }, 'Cobaye suffoque de chaleur — −10 Intelligence/Force Mentale.'],
+    ['chaleur, 2e échec', { genre: 'privation', ...sur, besoin: 'chaleur', valeur: 1, aggrave: true },
+      'Cobaye est accablé — −10 Capacité de Combat/Capacité de Tir/Force/Endurance/Initiative/Agilité/Dextérité/Sociabilité.'],
+    ['froid, Désavantage du 1er échec', { genre: 'privation', ...sur, besoin: 'froid', valeur: 1, desavantage: true },
+      'Cobaye — Exposition (froid) — Désavantage aux Tests (Capacité de Tir/Agilité/Dextérité).'],
+    ['chaleur, Désavantage du 2e échec', { genre: 'privation', ...sur, besoin: 'chaleur', valeur: 1, aggrave: true, desavantage: true },
+      'Cobaye — Exposition (chaleur) — Désavantage aux Tests (tous).'],
+    ['air, souffle retenu', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, souffle: 10 }, 'Cobaye retient son souffle (10 s d\'air).'],
+    ['air, privé d’air', { genre: 'privation', ...sur, besoin: 'air', valeur: 1 }, 'Cobaye n\'a plus d\'air — la suffocation commence.'],
+    ['air, Rounds avant la mort', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, roundsAvantMort: 3 }, 'Cobaye étouffe — mort dans 3 Round(s).'],
+  ])('%s', (_cas, f, texte) => {
+    expect(redigerLEntree(entreeDeFait(heros(), f))).toBe(texte);
+  });
+
+  it('la perte de la suffocation se dit sous sa source', () => {
+    const h = heros();
+    expect(redigerLEntree(entreeDeFait(h, { genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -1, mitigation: 'sans' }, { libelle: t('suff.libelle') })))
+      .toBe('Cobaye subit 1 Blessure(s) (ignorant BE et PA) (Suffocation).');
+  });
+});
+
 /** Un camp de Test : la Caractéristique `characteristic`, à la Difficulté `difficulte`. */
 const campDe = (characteristic: CharKey, extra: Partial<Pick<CampDuJet, 'nom' | 'sujet' | 'roll' | 'cible' | 'dr'>> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
   ({ ...campDuJet(fixtureText('Brawn'), { teste: { characteristic }, difficulte }, { roll: 45, target: 60, success: true, sl: 2 }), ...extra });

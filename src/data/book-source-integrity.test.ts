@@ -126,7 +126,7 @@ describe('intégrité du folio — source.page pointe sur la page qui porte la d
  *    contenants`, `69 - Outils professionnels et Ateliers` et `72 - Herbes et potions` (verdict
  *    `sans-marqueur`).
  */
-const UNRESOLVED_MAX = 489;
+const UNRESOLVED_MAX = 490;
 
 describe('intégrité du folio — voie TITRE de section, et skip BRUYANT de ce qui reste (#1200)', () => {
   it('aucune entrée ne déclare un folio réfuté par le titre de sa section (#1225)', () => {

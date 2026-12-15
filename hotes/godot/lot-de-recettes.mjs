@@ -79,6 +79,7 @@ export const JEUX_DU_PARCOURS = {
   campagne: { campagne: [] },
   carte: { carte: [] },
   roster: { roster: [] },
+  'partie-5e': { 'partie-5e': [] },
   reglages: { reglages: [] },
   editeur: { editeur: [] },
   compendium: { compendium: [] },
