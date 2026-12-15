@@ -9,7 +9,7 @@
 import {
   apercuDuHeros, caracteristiquesTirees, careerCharKeys, careerSkillEntries, carrieresOffertes, careerTalentOptions, gainDeCarriere, gainDuProchainJet, charRollPairs, jetLu, gainDesCaracteristiques, choixDesYeux,
   gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftStatus, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
-  dotationsDuBrouillon, dotationsDuNiveauSuivantOffertes, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
+  dotationsDuNiveauSuivantOffertes, dotationsParSource, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
   rerollDraftChars, rerollDraftTalent, rollDraftDetails, rollDraftName,
   rollDraftTalents, rollDraftWealth, skillsSubDone, skillsSubMessage, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
@@ -66,6 +66,7 @@ import { gainDeStatut, type Money, type Status } from '../../engine/money';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
 import type { DeDeTable } from '../../engine/tables';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { parLibelle } from '../../lib/ordre.mjs';
 import {
   atoutChoisi,
   brancheChoisie,
@@ -84,6 +85,7 @@ import type { AdresseDeCreation } from '../../engine/adresseDeCreation';
 import type { RefASpecialisation, RefDesignee } from '../../data/schemas/grammaire/ref';
 import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { ficheDuCombattant, type PossessionDeLaFiche } from '../ficheDuPorteur';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 import { t } from '../../i18n';
@@ -254,7 +256,7 @@ type CompetenceEnVue = {
 type TalentEnVue = { nom: PlayerText; precision: PlayerText | null; maxi: string; tests: string | null; texte: string | null; note: PlayerText | null };
 
 /** Ce dont une Caractéristique se compose : ce qui la porte (le dé lu, `jetLu`, ou ses Points et leurs bornes), la part
- *  fixe de l'espèce et son nom, ses Augmentations, sa valeur. LDB 05 l.337-341 ; CRB 014 l.5-17 */
+ *  fixe de l'espèce et le nom de sa race, ses Augmentations, sa valeur. LDB 05 l.337-341 ; CRB 014 l.5-17 */
 type CompositionDeLaCaracteristique = {
   porte: { de: number } | { points: number; bornes: BornesDesPoints };
   fixe: number;
@@ -280,7 +282,8 @@ type OptionDeCreation = { geste: GesteDuBrouillon; choisie: boolean; refus: stri
 );
 
 /** Une valeur : une part d'un gain, un total de PX, le Destin des premiers tirages gardés, une Caractéristique, une
- *  entité retenue, un Talent en vue, son état et le jet qui l'a tiré, une langue courante et ses points, un nom, un âge, une taille, des couleurs. */
+ *  entité retenue, un Talent en vue, son état et le jet qui l'a tiré, une langue courante et ses points, un nom, les dotations d'une
+ *  source et leurs objets, le bagage, un âge, une taille, des couleurs. */
 type DonneeDeValeur =
   | { genre: 'gain'; part: keyof Gain; n: number }
   | { genre: 'pxTotal'; px: number }
@@ -297,6 +300,8 @@ type DonneeDeValeur =
   | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | null; talent: TalentEnVue; jet: { de: DiceSpec; n: number } | null }
   | { genre: 'langue'; id: string; spec?: string; nom: PlayerText; points: number }
   | { genre: 'nom'; nom: string }
+  | { genre: 'dotations'; source: PlayerText; objets: PlayerText[] }
+  | { genre: 'bagage'; objets: PossessionDeLaFiche[] }
   | { genre: 'age'; ans: number; jet: JetDuPhysique | null }
   | { genre: 'taille'; cm: number; jet: JetDuPhysique | null }
   | { genre: 'yeux'; couleurs: CouleurEnVue[]; jet: JetDuPhysique | null }
@@ -374,9 +379,9 @@ function famillesDEspeces(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue): {
 
 const libelleDeCarriere = (d: CreatorDraft, id: string, cat: Catalogue) => careerLabelFor({ career: id, appearance: { sex: d.apparence.sex } }, cat);
 
-/** Le nom du Niveau 1 de la carrière du brouillon `d`, au sexe du héros ; `null` sans carrière. */
-function nomDuNiveau(d: CreatorDraft, cat: Catalogue): PlayerText | null {
-  const niveau = draftLevel(d, 1, cat);
+/** Le nom du Niveau `rang` de la carrière du brouillon `d`, au sexe du héros ; `null` sans carrière. */
+function nomDuNiveau(d: CreatorDraft, cat: Catalogue, rang = 1): PlayerText | null {
+  const niveau = draftLevel(d, rang, cat);
   return niveau ? displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF) : null;
 }
 
@@ -433,7 +438,7 @@ function especeEnVue(d: CreatorDraft, sp: SpeciesData, cat: Catalogue): EspeceEn
 }
 
 /** 1) La race (LDB 04 l.87-101) : le tirage, puis la famille à sa plage du Tableau des Races aléatoires et sa lignée,
- *  l'espèce choisie en vue (`especeEnVue`). */
+ *  chacune le gain du tirage gardé qu'elle vaut (CRB 006 l.7), l'espèce choisie en vue (`especeEnVue`). */
 function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat);
   const offertes = especesOffertes(d, cat);
@@ -447,12 +452,23 @@ function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catal
     const rangee = table.entries.find((e) => e.ids.includes(f.especes[0].id));
     return rangee ? { plage: { de, min: rangee.min, max: rangee.max } } : {};
   };
+  /** Le gain du tirage que vaut l'espèce du geste `g` (`gainDEspece`), quand elle est de la rangée tirée. */
+  const gainDuChoix = (g: GesteDuBrouillon): { gain?: Gain } => {
+    const gain = gainDEspece(apresLeGeste(d, g, cat));
+    return PARTS_DU_GAIN.some((part) => gain[part]) ? { gain } : {};
+  };
   return [
     d.speciesRoll
       ? jet('tirage', { tirage: 'espece', de, jet: d.speciesRoll.roll, especes: d.speciesRoll.ids.map((id) => ({ id, nom: dataLabel(offertes.find((s) => s.id === id)!.label) })) })
       : gesteDe('tirage', geste('tirerLEspece'), { genre: 'tirage', de, gain: procedureDe(d).especeAcceptee }),
-    choix('famille', null, familles.map((f) => ({ ...nomme(dataLabel(f.famille), geste('espece', sp && f === famille ? sp.id : f.especes[0].id), f === famille), ...plage(f) }))),
-    ...(contexte.choixComplets || lignees.length > 1 ? [choix('lignee', null, lignees.map((s) => nomme(dataLabel(s.variant ?? s.label), geste('espece', s.id), s === ligneeChoisie)))] : []),
+    choix('famille', null, familles.map((f) => {
+      const g = geste('espece', sp && f === famille ? sp.id : f.especes[0].id);
+      return { ...nomme(dataLabel(f.famille), g, f === famille), ...gainDuChoix(g), ...plage(f) };
+    })),
+    ...(contexte.choixComplets || lignees.length > 1 ? [choix('lignee', null, lignees.map((s) => {
+      const g = geste('espece', s.id);
+      return { ...nomme(dataLabel(s.variant ?? s.label), g, s === ligneeChoisie), ...gainDuChoix(g) };
+    }))] : []),
     ...(sp ? [valeur('espece', { genre: 'espece', id: sp.id, nom: dataLabel(sp.label), espece: especeEnVue(d, sp, cat) }, sp.desc ?? null)] : []),
     ...gains(gainDEspece(d)),
   ];
@@ -537,13 +553,15 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
   const paires = charRollPairs(d);
   const sp = draftSpecies(d, cat);
   const { cles } = pointsARepartir(d, cat);
+  /** Le nom de la race de l'espèce `s`, celui que le profil porte (`documentDeRace`). */
+  const famille = (s: SpeciesData) => dataLabel(documentDeRace(s.refChar, cat).groupe);
   const avecAugmentations = (cle: CharKey) => valeurs[cle] + (d.charAdvancesAlloc[cle] ?? 0);
   /** La composition de la Caractéristique `cle` : son dé lu ou ses Points, sa part d'espèce, ses Augmentations ; `null`
    *  sans espèce, hors de l'espèce, ou avant les dés. */
   const composition = (cle: CharKey): CompositionDeLaCaracteristique | null => {
     const base = sp ? baseDEspece(sp, cle) : null;
     if (!sp || base === null) return null;
-    const reste = { espece: dataLabel(sp.label), augmentations: d.charAdvancesAlloc[cle] ?? 0, valeur: avecAugmentations(cle) };
+    const reste = { espece: famille(sp), augmentations: d.charAdvancesAlloc[cle] ?? 0, valeur: avecAugmentations(cle) };
     if (d.charMode === 'repartition') return { porte: { points: d.pointBuy[cle], bornes: procedureDe(d).caracteristiques.points }, fixe: base, ...reste };
     const paire = paires[d.charMode === 'reassigne' ? d.assignment[cle] : CHAR_KEYS.indexOf(cle)];
     if (!paire) return null;
@@ -567,12 +585,12 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
   const niveau = nomDuNiveau(d, cat);
   const relancer = geste('relancerLesCaracteristiques');
   /** Le sujet du compteur de la réserve `champ` : elle, et la part de l'espèce en Destin et Résilience. */
-  const reserve = (champ: 'fate' | 'resilience'): SujetDuChoix => ({ genre: 'reserves', champ, espece: sp && reserves ? { nom: dataLabel(sp.label), destin: reserves.fate, resilience: reserves.resilience } : null });
+  const reserve = (champ: 'fate' | 'resilience'): SujetDuChoix => ({ genre: 'reserves', champ, espece: sp && reserves ? { nom: famille(sp), destin: reserves.fate, resilience: reserves.resilience } : null });
   return [
     choix('methode', null, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, gain: gainDeLaMethode(d, m, cat), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
     ...(d.charMode === 'repartition' ? []
       : [paires.length ? gesteDe('tirage', relancer, { genre: 'gain', gain: gainDesCaracteristiques(apresLeGeste(d, relancer, cat), cat) }) : gesteDe('tirage', geste('tirerLesCaracteristiques'))]),
-    ...(sp ? [valeur('carac/mouvement', { genre: 'mouvement', n: sp.movement, espece: dataLabel(sp.label) }, desc('mouvement'))] : []),
+    ...(sp ? [valeur('carac/mouvement', { genre: 'mouvement', n: sp.movement, espece: famille(sp) }, desc('mouvement'))] : []),
     ...CHAR_KEYS.map(carac),
     ...(sp ? [valeur('carac/blessure', { genre: 'blessures', n: d.charMode === 'repartition' || paires.length ? effectiveMaxWounds(apercuDuHeros(d, cat), cat) : null }, desc('blessure'))] : []),
     ...careerCharKeys(d, cat).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`,
@@ -699,8 +717,8 @@ function competencesEnVue(d: CreatorDraft, note: PlayerText | null, paliers: Com
   };
 }
 
-/** 4a) Les Compétences de race (LDB 05 l.484 ; CRB 008 l.55-59) : les langues courantes, puis chaque Compétence de la liste
- *  à un palier que la procédure ouvre, la spécialisation d'un joker. */
+/** 4a) Les Compétences de race (LDB 05 l.484 ; CRB 008 l.55-59) : les langues courantes, puis chaque Compétence de la liste,
+ *  dans l'ordre de lecture de son nom (`parLibelle`), à un palier que la procédure ouvre, la spécialisation d'un joker. */
 function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat);
   const quotas = quotasDEspece(d, cat);
@@ -710,11 +728,12 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
   return [
     ...langues.refs.map((r, i) => valeur(`langue/${i}`, { genre: 'langue', id: r.id, ...specDe(r.spec), nom: refLabel('skills', r, undefined, cat), points: langues.points })),
     gesteDe('defaut', geste('competencesDEspece')),
-    ...speciesSkillRefs(d, cat).flatMap((ref, i) => {
+    ...speciesSkillRefs(d, cat).map((ref, i) => {
       const retenue = speciesSkillPick(d, ref, cat);
+      return { ref, i, retenue, nom: retenue?.spec ? refLabel('skills', retenue, undefined, cat) : advancementLabel('skills', ref, cat) };
+    }).sort((a, b) => parLibelle(a.nom, b.nom)).flatMap(({ ref, i, retenue, nom }) => {
       const palier = speciesSkillTier(d, ref, cat);
       const designee = retenue?.spec ? retenue : ref;
-      const nom = retenue?.spec ? refLabel('skills', retenue, undefined, cat) : advancementLabel('skills', ref, cat);
       const autres = [...d.speciesPlus5, ...d.speciesPlus3].filter((r) => r !== retenue);
       return [
         choix(`palier/${i}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, get competence() { return enVue(retenue?.spec ? retenue : ref.choix == null ? ref : null, designee, nom); } },
@@ -833,16 +852,36 @@ function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, 
   }
 }
 
+/** Le bagage du héros que crée le brouillon `d` : les possessions de sa fiche (`apercuDuHeros`, `ficheDuCombattant`). */
+const bagageDuBrouillon = (d: CreatorDraft, cat: Catalogue): PossessionDeLaFiche[] =>
+  ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat)?.possessions ?? [];
+
+/** Le nom de la source `source` des dotations du brouillon `d` (`dotationsParSource`) : sa classe, son Niveau 1, son Niveau 2. */
+const nomDeLaSource = (d: CreatorDraft, source: ReturnType<typeof dotationsParSource>[number]['source'], cat: Catalogue): PlayerText | null =>
+  (source === 'classe' ? classeDeLaCarriere(d, cat) : nomDuNiveau(d, cat, source === 'niveau' ? 1 : 2));
+
 /** 5) Les possessions (LDB 05 l.542-583) : la bourse tirée, ses dés et le Statut qui les donne (`gainDeStatut`,
- *  LDB 05 l.576-578), puis chaque emplacement de dotation à trancher. */
+ *  LDB 05 l.576-578), puis chaque emplacement de dotation à trancher, les dotations de chaque source
+ *  (`dotationsParSource`) et le bagage du héros (`bagageDuBrouillon`). LDB 05 l.552 ; CRB 016 l.9-11 */
 function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const bourse = draftWealth(d, undefined, cat);
   const statut = draftStatus(d, undefined, cat);
+  const parSource = dotationsParSource(d, cat);
+  const dotations = parSource.flatMap(({ source, refs }) => {
+    const nom = nomDeLaSource(d, source, cat);
+    return refs.length && nom ? [{ source: nom, objets: refs.map((r) => trappingRefLabel(r, cat)) }] : [];
+  });
   return [
     d.wealthRoll
       ? jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de: gainDeStatut(statut.tier, statut.standing).de, statut })
       : gesteDe('bourse', geste('tirerLaBourse')),
-    ...(draftLevel(d, undefined, cat) ? emplacementsDeDotation(dotationsDuBrouillon(d, cat)).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)) : []),
+    ...(draftLevel(d, undefined, cat)
+      ? [
+          ...emplacementsDeDotation(parSource.flatMap((s) => s.refs)).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)),
+          ...dotations.map((x, k) => valeur(`dotations/${k}`, { genre: 'dotations', ...x })),
+          valeur('bagage', { genre: 'bagage', objets: bagageDuBrouillon(d, cat) }),
+        ]
+      : []),
   ];
 }
 
@@ -952,7 +991,7 @@ const compte = (genre: 'augmentees' | 'talents', n: number): RetenuDeLaPage | nu
 /** Ce que chaque page retient et le gain qu'elle vaut : l'espèce (`gainDEspece`), sa variante, la carrière
  *  (`gainDeCarriere`), la méthode des Caractéristiques une fois les dix 2d10 tombés ou les Points choisis
  *  (`gainDesCaracteristiques`), le signe (`starXp`), les Compétences augmentées de race et de carrière, les Talents
- *  acquis (`resolvedSpeciesTalents` et celui de carrière), les possessions (`dotationsDuBrouillon`) et la bourse tirée,
+ *  acquis (`resolvedSpeciesTalents` et celui de carrière), les possessions (`bagageDuBrouillon`) et la bourse tirée,
  *  le nom ; la présentation ne retient rien. LDB 04 l.91 ; LDB 05 l.210-212, l.337-341, l.484, l.535, l.542-583 ;
  *  ADE II 03 l.36 */
 const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<AcquisDeLaPage, 'page'>> = {
@@ -976,7 +1015,7 @@ const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<A
   'skills.race': (d) => sansGain(compte('augmentees', d.speciesPlus5.length + d.speciesPlus3.length)),
   'skills.career': (d) => sansGain(compte('augmentees', Object.values(d.skillAdvances).filter((n) => n > 0).length)),
   'skills.talents': (d, cat) => sansGain(compte('talents', resolvedSpeciesTalents(d, cat).length + (d.careerTalent ? 1 : 0))),
-  trappings: (d, cat) => sansGain(d.careerId ? { genre: 'possessions', n: dotationsDuBrouillon(d, cat).length, bourse: d.wealthRoll ? draftWealth(d, undefined, cat).montant : null } : null),
+  trappings: (d, cat) => sansGain(d.careerId ? { genre: 'possessions', n: bagageDuBrouillon(d, cat).length, bourse: d.wealthRoll ? draftWealth(d, undefined, cat).montant : null } : null),
   details: (d) => sansGain(d.label ? { genre: 'nom', nom: d.label } : null),
   presentation: () => sansGain(null),
 };

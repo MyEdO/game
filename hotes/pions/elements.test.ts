@@ -17,7 +17,7 @@ import { sceneDuColporteur } from '../../src/noyau/marchand.testkit';
 import { composerLeJeu } from '../../src/hote/catalogue';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { zonesDeLEtat } from '../../src/hote/ecran.testkit';
-import type { CompendiumOuvert, Jeu, PanneauDeLHote } from '../../src/hote/elements';
+import { bouton, type CompendiumOuvert, type Jeu, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { t } from '../../src/i18n';
 import { tenueDesJetons } from '../../src/hote/partie';
@@ -30,6 +30,7 @@ import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { menerLaCreation } from './creation.testkit';
 import { dessinerLesZones } from './elements';
+import { monterLaGestion } from './pageDeGestion';
 
 /** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */
 const DESSINS: DessinsDeLHote = {
@@ -283,6 +284,19 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     menerLaCreation(e.racine, e.cliquer, () => o.partie.etat(), e.viderLesFenetres);
     expect(o.partie.etat().party).toHaveLength(2);
     expect(e.panneau()).toBeNull();
+  });
+
+  it('la création montrée par la page de gestion porte le menu de la partie que sa vue lui donne, comme la fondation (#6916)', () => {
+    const o = auBourg({ lieuOuvert: false, tailleDuGroupe: 2 });
+    const { panneau } = jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, null);
+    const racine = document.createElement('div');
+    const { afficher } = monterLaGestion(racine, DESSINS, () => {});
+    const zones = zonesDeLEtat(o.partie.etat(), panneau);
+    afficher({ type: 'panneau', refus: null, menu: bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }), zones });
+    expect(racine.querySelector('[data-piece="etapes"]'), 'au gabarit `parcours`').not.toBeNull();
+    expect(racine.querySelector('.vue > .coin-de-partie #menu-de-partie [data-id="sauvegardes"]'), 'le menu de la partie en coin').not.toBeNull();
+    afficher({ type: 'panneau', refus: null, zones });
+    expect(racine.querySelector('.coin-de-partie'), 'sans menu, aucun coin').toBeNull();
   });
 
   it('un appel qui demande un héros (`heros_a_creer`), le groupe plein : aucune création ne se montre, le refus d’ouvrir dit au bouton « Nouveau héros » (#6048)', () => {
