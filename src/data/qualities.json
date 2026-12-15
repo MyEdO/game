@@ -675,6 +675,9 @@
     "polarite": "atout",
     "subType": "arme",
     "desc": "Quand vous effectuez un Test pour savoir si un adversaire s'empêtre dans un filet lesté, le filet a une Force de 55.",
+    "indice": {
+      "label": "Force"
+    },
     "source": {
       "book": "aux-armes",
       "page": 96

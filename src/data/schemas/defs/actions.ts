@@ -46,7 +46,7 @@ export const GATES_D_ACTION = [
   'course-possible', 'depense-offerte', 'determination-en-reserve', 'attaque-libre-frenesie', 'pietinement-gratuit', 'set-commutable', 'etat-porte', 'sans-l-etat',
   'remede-atteignable', 'etat-recuperable-par-test', 'avantage-sous-plafond', 'tir-immobile-armable', 'tir-dans-le-tas-armable',
   'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'coop', 'equipage-suffisant', 'navire-action',
-  'arme-a-recharger', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'set-de-melee', 'tireur',
+  'arme-a-recharger', 'arme-qui-entrave', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'set-de-melee', 'tireur',
   'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'poste-servi',
   'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
@@ -58,7 +58,7 @@ export type GateDAction = (typeof GATES_D_ACTION)[number];
 export const SELECTEURS_D_ACTION = [
   'montures-adjacentes', 'pieces-servables', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'sorts-dissipables',
   'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'etats-retirables',
-  'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'munitions-compatibles', 'manoeuvres-sur-soi',
+  'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'munitions-compatibles', 'manoeuvres-sur-soi',
   'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents',
 ] as const;
 export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
@@ -66,7 +66,7 @@ export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
 /** Les ENTRÉES d'offre qu'une action nomme (`run`), implémentées par `ENTREES_PAR_RUN` : chaque verbe de la barre
  *  (`VerbesDeLaBarre`, `src/noyau/actionsDuNoyau.ts`), puis les entrées hors de la barre. */
 export const RUNS_D_ACTION = [
-  'armerLIntention', 'armerLeMode', 'armerLAttaque', 'lancerLAttaqueDeZone', 'prendreLaVisee', 'rechargerLArme',
+  'armerLIntention', 'armerLeMode', 'armerLAttaque', 'lancerLAttaqueDeZone', 'prendreLaVisee', 'rechargerLArme', 'mettreFinALEntrave',
   'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'prendreLaDefensive', 'rompreLEngagement',
   'gagnerLAvantage', 'seRemettreDeLEtat', 'seRelever', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'entrerEnFrenesie',
   'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',

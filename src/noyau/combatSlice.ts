@@ -253,6 +253,7 @@ import {
   poseDeterminationCanceller,
   isActionLocked,
   retirerLEtat,
+  retirerLesPions,
   raisonVerrouEtat,
   removeActiveEffects,
 } from '../engine/conditions';
@@ -1851,6 +1852,20 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active) return;
       const recharge = rechargeDuTour(active, battle, weaponUid, get().catalogue);
       if (recharge) ouvrirLaRecharge(get, set, recharge.porteur, recharge.arme);
+    },
+    // LDB 62 l.258 ; CRB 086 l.238
+    mettreFinALEntrave: (weaponUid: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      if (!active?.weapons.some((w) => w.uid === weaponUid)) return;
+      const journal: EntreeDuJournal[] = [];
+      for (const c of battle.combatants) retirerLesPions(c, (p) => p.armeQuiEntrave === weaponUid, journal, get().catalogue);
+      if (!journal.length) return;
+      set(touchActors(get()));
+      const b = get().battle!;
+      set({ battle: { ...b, action: null, log: [...b.log, ...evLines(journal, 'etat', active.id, undefined, entiteDAction('liberation-de-l-arme'))] } });
+      bus.emit(EVT.SCENE_DIRTY);
     },
     seRemettreDeLEtat: (etat: string) => {
       const { battle } = get();

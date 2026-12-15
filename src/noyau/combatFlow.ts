@@ -548,6 +548,7 @@ import {
   sourceDeLEtat,
   poserLEtat,
   testStatePenaltyParts,
+  armeTientUnPion,
 } from '../engine/conditions';
 import {
   armeDesTentacules,
@@ -1217,7 +1218,7 @@ export function paireDesDeuxArmes(get: Get<JeuAvecCatalogue>, c: Combatant): { p
 
 /** Refus d'une attaque de `active` à l'arme `w` qui ne dépendent pas de la cible : effectif de la pièce
  *  servie, portée que ses statuts interdisent (`conditionGating`), arme qui entrave un combattant
- *  (`ConditionInstance.armeQuiEntrave`), puis, pour un tir, légalité et ressource.
+ *  par un pion qu'elle tient (`armeTientUnPion`), puis, pour un tir, légalité et ressource.
  *  LDB 14 l.41 ; LDB 62 l.335 ; NADJ 06 l.181 ; AA 10 l.148 ; CRB 042 l.61 ; LDB 62 l.258 ; CRB 086 l.238 */
 function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w: Weapon): RefusDuTir | null {
   const b = get().battle;
@@ -1225,7 +1226,7 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
     return { reason: 'sous-effectif', detail: tr('cf.refusSousEffectif', { name: nomDe(active), arme: w.label }) };
   if (conditionGating(active, catalogueDu(get())).interdit.has(w.type === 'distance' ? 'distance' : 'melee'))
     return { reason: 'interdite', detail: tr('cf.refusAttaqueInterdite', { name: nomDe(active), arme: w.label }) };
-  if (w.uid != null && (b?.combatants ?? []).some((c) => c.conditions.some((x) => x.armeQuiEntrave === w.uid)))
+  if (w.uid != null && armeTientUnPion(b?.combatants ?? [], w.uid))
     return { reason: 'entrave', detail: tr('cf.refusArmeQuiEntrave', { name: nomDe(active), arme: w.label }) };
   if (w.type !== 'distance') return null;
   // Sans la Spé du Groupe, aucun Test de Projectiles, sauf un Groupe maniable sans Augmentation. LDB 62 l.180 ; CRB 086 l.104
@@ -7046,8 +7047,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   }
   const cibles = ciblesDeStructureIA(battle, enemy, get().catalogue);
   const poussee = cibles.length && enemy.mannedPoste?.item.kind === 'melee' ? preparerPoussee(battle, scene, enemy) : null;
-  const armesDeMelee = cibles.length ? enemy.weapons.filter((arme) => arme.type === 'melee'
-    && effectifDeLArmeSuffisant(enemy, arme, battle.combatants, get().catalogue)) : [];
+  const armesDeMelee = cibles.length ? enemy.weapons.filter((arme) => arme.type === 'melee' && !refusDeLArmeSansCible(get, enemy, arme)) : [];
   const smoke = smokeOf(battle);
   const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, enemy) : undefined; // LDB 10 l.767-773
   return {
@@ -7057,9 +7057,9 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // du Test (`retenuParLaPeur`, LDB 21 l.27).
     deplacementRetenu: (to) => refuses.has(tileKey(to.x, to.y, to.z ?? 0)) || (battle.fearGate === 'failed' && !!fearedSourceTowards(get, battle, enemy, to)),
     attaqueRetenue: (id) => ciblesRefusees.has(id),
-    // Ce que la porte du joueur imposera au geste : le tir qu'elle refuse sur l'arme qu'elle teste pour l'offre que le
+    // Ce que la porte du joueur imposera au geste : l'attaque qu'elle refuse sur l'arme qu'elle teste pour l'offre que le
     // geste arme (`offreDuGeste`), et sur l'arme décidée ; la cible de la Frénésie (LDB 21 l.33).
-    tirRefuse: (w, cible) => !!firedAttackBlock(get, enemy, cible, offreDuGeste(get, enemy, w.uid)?.weaponUid) || !!firedAttackBlock(get, enemy, cible, w.uid),
+    attaqueRefusee: (w, cible) => !!firedAttackBlock(get, enemy, cible, offreDuGeste(get, enemy, w.uid)?.weaponUid) || !!firedAttackBlock(get, enemy, cible, w.uid),
     cibleDeFrenesie: frenzyTarget(get, enemy),
     sansAction: !!refusActionIndisponible(battle, enemy, get().catalogue),
     smoke, flying: mouvementDeVol(geom) != null, perceived, facing: get().facing, squad,

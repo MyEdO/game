@@ -11,6 +11,7 @@ import {
   valeurParIndiceSchema,
 } from '../grammaire/valeurs';
 import { tableTotale } from '../../../lib/tableTotale';
+import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/flowCore';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
@@ -205,7 +206,8 @@ const doc = document(
   'traits',
   famille,
   {
-    indice: nommerChamps(z.strictObject({ label: z.string() }), { label: { label: 'Libellé' } }).optional(),
+    /** `defaut` : la valeur d'une pose qui n'en imprime pas, lue par `resoudreTrait`. MDG 16 l.9-13 */
+    indice: nommerChamps(z.strictObject({ label: z.string(), defaut: z.number().int().positive().optional() }), { label: { label: 'Libellé' }, defaut: { label: 'Valeur par défaut' } }).optional(),
     /** LDB 85 l.37-39 */
     parLocalisation: z.boolean().optional(),
     range: z.boolean().optional(),
@@ -317,6 +319,9 @@ const doc = document(
         if (bonus !== undefined && Object.keys(bonus).length !== 1) {
           ctx.addIssue({ code: 'custom', path: ['bonusDeCaracteristiqueAppris'], message: 'Le bonus doit désigner exactement une caractéristique.' });
         }
+        // MyEdO/game#6968
+        if (!v.indice && litLIndiceDeLInstance([v.effects, (v as { variants?: unknown }).variants]))
+          ctx.addIssue({ code: 'custom', path: ['indice'], message: `Trait « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; le Trait déclare son « indice ».` });
         for (const e of (v as { effects?: { trigger: string; flow: unknown }[] }).effects ?? []) {
           if (porteLaCondition(e.flow, 'allieAuContact') && e.trigger !== 'onRoundStart') {
             ctx.addIssue({ code: 'custom', message: `Condition « allieAuContact » sur le déclencheur « ${e.trigger} » : elle ne se lit qu'au début du Round (onRoundStart, LDB 85 l.335).` });

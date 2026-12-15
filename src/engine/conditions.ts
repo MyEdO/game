@@ -271,7 +271,7 @@ function durcirDifficulte(existing: ConditionInstance, difficulte: Difficulty | 
   else delete existing.difficulte;
 }
 
-export type PoseDEtat = Pick<ConditionInstance, 'armeQuiEntrave' | 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & ConditionLocks & {
+export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & Pick<PionLie, 'armeQuiEntrave'> & ConditionLocks & {
   critiqueId?: string;
   pionDistinct?: true;
   deverrouillerSeulement?: true;
@@ -385,7 +385,6 @@ function poserLesPions(
     if (unlockBy != null) existing.unlockBy = unlockBy;
     if (derivedFrom) existing.derivedFrom = derivedFrom;
     if (sourceId != null) existing.sourceId = sourceId;
-    if (armeQuiEntrave != null) existing.armeQuiEntrave = armeQuiEntrave;
     if (!duree) { delete existing.roundsLeft; delete existing.finDeRencontre; }
     else if ('finDeRencontre' in duree) { if (existing.roundsLeft != null) { delete existing.roundsLeft; existing.finDeRencontre = true; } }
     else if ('roundsLeft' in duree && existing.roundsLeft != null) existing.roundsLeft = Math.max(existing.roundsLeft, duree.roundsLeft);
@@ -402,7 +401,6 @@ function poserLesPions(
       ...(unlockBy != null ? { unlockBy } : {}),
       ...(derivedFrom ? { derivedFrom } : {}),
       ...(sourceId != null ? { sourceId } : {}),
-      ...(armeQuiEntrave != null ? { armeQuiEntrave } : {}),
       ...(entreeDe('etats', id, cat)?.effects?.some((e) => e.tousLes != null) ? { roundsDepuisLaPose: 0 } : {}),
       ...(!derivedFrom && retraitsDifferes(c, cat).includes(id) ? { retraitDiffere: true as const } : {}),
     });
@@ -415,13 +413,13 @@ function poserLesPions(
     const inst = existing ?? etats[etats.length - 1];
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
-  if (distinct || (pose.critiqueId && !derivedFrom && !etatNonCumulable(id, cat))) {
+  if (distinct || ((pose.critiqueId || armeQuiEntrave != null) && !derivedFrom && !etatNonCumulable(id, cat))) {
     const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }),
         ...(distinct && pose.lockedUntil && { lockedUntil: pose.lockedUntil }), ...(distinct && pose.unlockBy && { unlockBy: pose.unlockBy, ...(pose.deverrouillerSeulement && { deverrouillerSeulement: true as const }) }), ...(echeance != null && { jusquA: echeance }),
-        ...(rounds != null && { roundsLeft: rounds }) });
+        ...(rounds != null && { roundsLeft: rounds }), ...(armeQuiEntrave != null && { armeQuiEntrave }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -575,7 +573,7 @@ type PionLie = NonNullable<ConditionInstance['pionsLies']>[number];
 const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stacks ?? 0);
 
 function protege(p: PionLie, c: Combatant, cat: Catalogue): boolean {
-  return p.jusquA != null || p.roundsLeft != null || p.unlockBy != null || (!!p.lockedUntil && !evalCondition(p.lockedUntil, conditionLockCtx(c, cat), cat));
+  return p.jusquA != null || (p.roundsLeft != null && p.critiqueId != null) || p.unlockBy != null || (!!p.lockedUntil && !evalCondition(p.lockedUntil, conditionLockCtx(c, cat), cat));
 }
 
 function nombreProtege(inst: ConditionInstance, c: Combatant, cat: Catalogue): number {
@@ -624,19 +622,25 @@ function retirerPionsCibles(c: Combatant, inst: ConditionInstance, cible: (p: Pi
   else solderLesCritiques(c, cat);
 }
 
-/** Échéance d'un pion sans raccourcir la durée de ses voisins. CRB 038 l.117+155 */
-function echoirLesPions(c: Combatant, echu: (p: PionLie) => boolean, journal: Applique, cat: Catalogue): void {
+/** Retire de `c` les pions liés que `vise` désigne, sans toucher leurs voisins, chaque retrait dit par son fait. CRB 038
+ *  l.117+155 ; LDB 62 l.258 ; CRB 086 l.238 */
+export function retirerLesPions(c: Combatant, vise: (p: PionLie) => boolean, journal: Applique, cat: Catalogue): void {
   for (const inst of [...c.conditions]) {
-    const n = inst.pionsLies?.filter(echu).length;
+    const n = inst.pionsLies?.filter(vise).length;
     if (!n) continue;
     journal.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: -n }));
-    retirerPionsCibles(c, inst, echu, journal, cat);
+    retirerPionsCibles(c, inst, vise, journal, cat);
   }
+}
+
+/** L'arme d'uid `uid` tient-elle un pion d'un des `combattants` ? LDB 62 l.258 ; CRB 086 l.238 */
+export function armeTientUnPion(combattants: readonly Combatant[], uid: string): boolean {
+  return combattants.some((c) => c.conditions.some((x) => x.pionsLies?.some((p) => p.armeQuiEntrave === uid)));
 }
 
 /** Retire les pions dont l’échéance individuelle est atteinte à la minute donnée. */
 export function echoirPionsLies(c: Combatant, a: number, journal: Applique, cat: Catalogue = catalogueDuProcessus()): void {
-  echoirLesPions(c, (p) => p.jusquA != null && p.jusquA <= a, journal, cat);
+  retirerLesPions(c, (p) => p.jusquA != null && p.jusquA <= a, journal, cat);
 }
 
 /** Les pions qu'un retrait peut ôter : les natifs libres (`pionsRetirables`), les natifs verrou compris, ou tous ceux
@@ -1524,7 +1528,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     for (const p of x.pionsLies ?? []) if (p.roundsLeft != null) p.roundsLeft--;
     if (x.roundsDepuisLaPose != null) x.roundsDepuisLaPose++; // CRB 042 l.73
   }
-  echoirLesPions(c, (p) => p.roundsLeft != null && p.roundsLeft <= 0, log, cat);
+  retirerLesPions(c, (p) => p.roundsLeft != null && p.roundsLeft <= 0, log, cat);
   // États à DURÉE posés par un sort (« qui dure N Rounds ») : décrément, dissipation à 0.
   if (c.conditions.some((x) => x.roundsLeft != null)) {
     for (const x of inscriptible(c).conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;

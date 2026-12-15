@@ -477,14 +477,16 @@ export interface ConditionInstance {
   /** Tous les critiques partageant ce pion non cumulable. CRB 038 l.202 */
   critiquesLies?: string[];
   /** Rangs des seuls pions natifs qui ont leur propre suite. CRB 038 l.111+114+117+132 */
-  pionsLies?: (ConditionLocks & { rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true })[];
+  pionsLies?: (ConditionLocks & {
+    rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
+    /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
+    armeQuiEntrave?: string;
+  })[];
   /** id de l'État (slug d'etats.json) — ≠ libellé (résolu à l'affichage via `conditionLabel`). */
   id: ConditionId;
   value: number; // certains États s'empilent (ex. Hémorragique)
   /** Source de l'État (id du Combatant) — pour le Test opposé de « se libérer » d'un Empêtré (LDB 16 l.66). */
   sourceId?: string;
-  /** Uid de l'arme de la source qui tient l'État : l'arme ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 */
-  armeQuiEntrave?: string;
   /** Force d'évasion FIGÉE d'un État à Test opposé (Empêtré « se libérer » — LDB 16 l.66) : posée par
    *  l'op `condition.escapeStrength` (ex. Force Mentale du lanceur d'un Enchevêtrement). Si présente, le
    *  flux de récupération l'oppose AU LIEU de la Force de la source vivante — vaut même lanceur absent. */

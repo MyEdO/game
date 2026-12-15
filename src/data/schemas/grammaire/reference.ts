@@ -53,6 +53,7 @@ import {
   type Parmi,
 } from './ref';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { litLIndiceDeLInstance } from '../../../engine/flowCore';
 import { RACINE_D_APPARENCE } from './sousListes';
 import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
 import { cibleDeLArg, estCibleType, individusNommes, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';
@@ -160,7 +161,14 @@ const refIndicee = <T extends 'quality' | 'navalTrait'>(type: T) => ref(type, { 
  *  l'importe (#1463 L-gram-2). C'est la référence INDICÉE ci-dessus : ce que le livre imprime entre parenthèses
  *  (`AA 08 l.87` « Taillade (XA) ») est une MAGNITUDE, portée par `value` et déclarée par la qualité
  *  (`QualityData.indice`) ; aucune `spec`. */
-export const qualityRefSchema = refIndicee('quality');
+export const qualityRefSchema = affinerAvecCatalogues(refIndicee('quality'), (lire) => {
+  const cat = lire.catalogueLu('quality');
+  return (q, ctx) => {
+    // MyEdO/game#6968
+    if (q.value === undefined && entreeDe('qualities', q.id, cat())?.indice)
+      ctx.addIssue({ code: 'custom', path: ['value'], message: `Qualité « ${q.id} » : elle déclare un Indice ; sa référence porte sa valeur.` });
+  };
+});
 export type QualityRef = z.infer<typeof qualityRefSchema>;
 
 /** ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
@@ -199,6 +207,10 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
     const valeurs = CLES_DE_VALEUR_DU_TRAIT.filter((k) => t[k] !== undefined);
     if (valeurs.length > 1) ctx.addIssue({ code: 'custom', path: [valeurs[1]], message: `Trait « ${t.id} » : « ${valeurs.join(' » et « ')} » disent tous deux sa valeur — une seule de ces clés.` });
     if (t.parLocalisation && t.arg !== undefined) ctx.addIssue({ code: 'custom', path: ['arg'], message: `Trait « ${t.id} » : un Indice par Localisation nomme ses zones, sans Aspect.` });
+    const indice = entreeDe('traits', t.id, cat())?.indice;
+    // MyEdO/game#6968
+    if (indice && indice.defaut === undefined && valeurs.length === 0 && litLIndiceDeLInstance(entreeDe('traits', t.id, cat())?.effects))
+      ctx.addIssue({ code: 'custom', path: ['value'], message: `Trait « ${t.id} » : un effet lit son Indice, sans valeur par défaut ; la pose porte sa valeur.` });
     if (t.plage && !(Number.isInteger(t.plage.min) && Number.isInteger(t.plage.max) && t.plage.min >= 0 && t.plage.min < t.plage.max)) ctx.addIssue({ code: 'custom', path: ['plage'], message: `Trait « ${t.id} » : une fourchette d'Indice va d'un entier positif ou nul à un entier plus grand.` });
     const source = t.profilDArme === undefined && t.shape === undefined && t.matiere === undefined ? undefined : entreeDe('traits', t.id, cat())?.specsSource;
     const armant = source === 'weaponsMelee' || source === 'weaponsRanged';

@@ -5,6 +5,7 @@ import { document } from '../grammaire/document';
 import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
 import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
 import { refs } from '../grammaire/ref';
+import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/flowCore';
 
 export const file = 'qualities.json';
 export const famille = 'entite';
@@ -151,7 +152,15 @@ const doc = document(
     codex: { keys: ['qualities'] },
     edit: { dataset: 'qualities' },
   },
-  { exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect'] } },
+  {
+    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect'] },
+    // MyEdO/game#6968
+    affinerEntree: (entree) =>
+      entree.superRefine((v, ctx) => {
+        if (!v.indice && litLIndiceDeLInstance([v.effects, (v as { variants?: unknown }).variants]))
+          ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
+      }),
+  },
 );
 
 export const schema = doc.schema;
