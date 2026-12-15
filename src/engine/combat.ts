@@ -146,6 +146,8 @@ import {
   rangedOpposeWeapon,
   isMagicWeapon,
   resolveQualities,
+  initiativeAdjust,
+  qualiteACapacite,
 } from './qualities/dispatch';
 import { RULE_REF, RANGEES_DE_REGLE } from './ruleRefs';
 import { ligneDeRegle, ligneDeValeur, ligneParSeuil, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
@@ -960,7 +962,8 @@ export function attackModifiers(
     // Portée RÉSOLUE à l'usage (jet `{bf}` → BF×N ; mètres fixes inchangés) + modificateur de la munition tirée.
     const rangeM = opts.distanceTiles == null ? null : porteeDeTir(opts.resolveTrapping, attacker, weapon, cat);
     const band = opts.distanceTiles != null && rangeM != null ? rangeBandId(opts.distanceTiles, rangeM, opts.metresPerTile, cat, reglesIgnorees(attacker, weapon, cat)) : null;
-    if (band) {
+    const sansPorteeAuContact = !!target && isEngagedWith(attacker, target, cat) && qualiteACapacite(weapon, 'sansModificateurDePorteeAuContact', cat) !== undefined; // CRB 086 l.254
+    if (band && !sansPorteeAuContact) {
       const l = ligneDeRegle('portee-d-une-arme', band, { ajuste: (mod) => sniperRangeAdjust(attacker, band, mod, cat) }, cat); // LDB 10 ; CRB 021 l.604
       if (l && montantDe(l)) verser(out, l);
     }
@@ -994,9 +997,9 @@ export function attackModifiers(
   // Localisation visée (LDB 14 l.73) — SAUF contre une créature de Taille ≥ 2 catégories
   // supérieure : on choisit GRATUITEMENT la zone la plus proche / en Ligne de Vue (LDB « Point
   // d'Impact des Créatures » p.312 / `76` l.39).
-  // Frappe assommante (Tête + arme Assommante) / Tir mortel (distance) : pas de pénalité (LDB 10).
+  // Frappe assommante / Tir mortel : LDB 10.
   if (opts.location && !(target && sizeGap(target.size, attacker.size, cat) >= 2)
-      && !ignoresCalledShotPenalty(attacker, opts.kind, opts.location, hasQuality(weapon, 'assommante', cat), cat)) verser(out, ligneDeRegle('viser-une-localisation', 'localisation', undefined, cat));
+      && !ignoresCalledShotPenalty(attacker, opts.kind, opts.location, weapon, cat)) verser(out, ligneDeRegle('viser-une-localisation', 'localisation', undefined, cat));
   // ADE II 2 l.651 ; ADE II 2 l.753. Arme naturelle ou sizeless : jamais (`Weapon.natural`, `Weapon.sizeless`).
   if (!weapon.natural && !weapon.sizeless && !possessionASaTaille(weapon.sizeFor, attacker.size)) {
     verser(out, ligneDeRegle('possession-pas-a-sa-taille', 'possession-pas-a-sa-taille', undefined, cat));
@@ -1075,12 +1078,12 @@ export function paireTenue(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return principale && secondaire && maniable(principale) && maniable(secondaire) ? { principale, secondaire } : undefined;
 }
 
-/** Le bonus d'Initiative de combat (`bonusDInitiative`) de l'arme de la main principale de `c`, une arme de profil sans main
+/** Le bonus d'Initiative de combat (`initiativeAdjust`) de l'arme de la main principale de `c`, une arme de profil sans main
  *  à défaut ; nul quand `c` tient une paire (`paireTenue`). CRB 086 l.224 ; M3 de #6968 */
 export function bonusDInitiativeDeLArme(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const arme = c.weapons.find((w) => w.hand === 'main') ?? c.weapons.find((w) => w.hand === undefined);
   if (!arme || paireTenue(c, cat)) return 0;
-  return resolveQualities(arme, cat).reduce((n, r) => n + (r.caps?.bonusDInitiative ?? 0), 0);
+  return initiativeAdjust(arme, cat);
 }
 
 /** L'arme `arme` de `c` porte-t-elle la Parade : capacité `parade` de ses qualités, ou forme que nomme une capacité

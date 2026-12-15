@@ -2885,7 +2885,9 @@
       "page": 138
     },
     "combat": {
-      "ignoreCalledShotHead": true
+      "ignoreCalledShotHead": [
+        "assommante"
+      ]
     }
   },
   {

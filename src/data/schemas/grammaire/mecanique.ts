@@ -806,12 +806,18 @@ const DECLARATIONS_D_OPS = {
     plusUnits: z.boolean().optional(),
     negateAtouts: z.boolean().optional(),
     chargeGated: z.boolean().optional(),
+    /** CRB 086 l.304 ; LDB 62 l.327 */
+    armureDoublee: z.boolean().optional(),
+    /** CRB 086 l.304 ; LDB 62 l.327 */
+    sansMinimumDeBlessure: z.boolean().optional(),
   }), {
     op: { label: "opération" },
     mode: { label: "mode" },
     plusUnits: { label: "ajouter le dé des unités" },
     negateAtouts: { label: "annuler les Atouts de Dégâts" },
     chargeGated: { label: "exiger une Charge" },
+    armureDoublee: { label: "PA doublés contre l’arme" },
+    sansMinimumDeBlessure: { label: "sans minimum de 1 Blessure" },
   }),
   weaponRollMod: nommerChamps(z.strictObject({
     op: z.literal('weaponRollMod'),
@@ -822,10 +828,11 @@ const DECLARATIONS_D_OPS = {
       paradeAdverse: 'parade adverse',
       defenseAdverse: 'défense adverse',
       testRate: 'Test raté',
+      initiative: 'Initiative de combat',
     }),
     drMod: z.number().optional(),
     flatMod: z.number().optional(),
-  }), { op: { label: "opération" }, phase: { label: "phase" }, drMod: { label: "modificateur de DR" }, flatMod: { label: "modificateur au Test" } }),
+  }), { op: { label: "opération" }, phase: { label: "phase" }, drMod: { label: "modificateur de DR" }, flatMod: { label: "modificateur au jet" } }),
 
   narrative: proseNommee(nommerChamps(z.strictObject({ op: z.literal('narrative'), nombre: formulaSchema.optional() }), { op: { label: 'opération'  }, nombre: { label: 'nombre tiré', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }), 'narrative.text'),
   banish: nommerChamps(z.strictObject({ op: z.literal('banish'), narration: banishNarrationSchema.optional(), onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional() }), { op: { label: "opération"  }, narration: { label: "narration"  }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} } }),

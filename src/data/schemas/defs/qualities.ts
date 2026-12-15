@@ -16,8 +16,6 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   fastStrike: z.boolean().optional(),
   /** Lente : frappe en dernier. */
   slowStrike: z.boolean().optional(),
-  /** Bonus à l'Initiative de combat de l'arme de la main principale, hors paire tenue. CRB 086 l.224 */
-  bonusDInitiative: z.number().optional(),
   /** Dangereuse : Maladresse sur tout Test raté incluant un 9. */
   fumbleOn9: z.boolean().optional(),
   /** Chiffres de Maladresse (dizaines OU unités). AA 08 l.542 */
@@ -34,6 +32,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   firearm: z.boolean().optional(),
   /** Pistolet : tir au contact. */
   canFireWhileEngaged: z.boolean().optional(),
+  /** CRB 086 l.254 */
+  sansModificateurDePorteeAuContact: z.boolean().optional(),
   /** À Répétition : chargeur (Indice). */
   magazine: z.boolean().optional(),
   /** Salve : chargeur (Indice), pénalité de chaque tir suivant du Round. */
@@ -79,7 +79,6 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
 }), {
   fastStrike: { label: 'Frappe rapide' },
   slowStrike: { label: 'Frappe lente' },
-  bonusDInitiative: { label: 'Bonus d’Initiative de combat' },
   fumbleOn9: { label: 'Maladresse sur un 9' },
   fumbleDigits: { label: 'Chiffres de maladresse' },
   pushback: { label: 'Repousse' },
@@ -88,6 +87,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   damagesArmour: { label: 'Dommages à l’armure' },
   firearm: { label: 'Arme à feu' },
   canFireWhileEngaged: { label: 'Tir au contact' },
+  sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
   areaFire: { label: 'Tir de zone' },

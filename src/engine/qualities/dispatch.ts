@@ -159,6 +159,11 @@ export function attackDRAdjust(w: QualityCarrier | undefined, success: boolean, 
   return rollModSum(w, 'attaque', cat) + (success ? rollModSum(w, 'attaqueReussie', cat) : 0) + (crewedTeamIndice(w, cat) >= 3 ? -1 : 0);
 }
 
+/** Le modificateur d'Initiative de combat des `weaponRollMod` de phase `initiative` de l'arme `w`. CRB 086 l.224 */
+export function initiativeAdjust(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return rollModSum(w, 'initiative', cat, 'flatMod');
+}
+
 /** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.331). */
 export function vsDefenseDRAdjust(attackerWeapon: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return rollModSum(attackerWeapon, 'defenseAdverse', cat);

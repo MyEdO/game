@@ -75,6 +75,7 @@ import {
   qualityIndice,
   resolveQualities,
   magazineSize,
+  qualiteACapacite,
   type QualityCarrier,
 } from './qualities/dispatch';
 import { rollDice, type RNG } from './dice';
@@ -922,7 +923,7 @@ export function isOffHandEligible(it: ItemInstance, cat: Catalogue = catalogueDu
   if (weaponHands(it, undefined, cat) !== 1) return false;
   if (sangle) return secondaireAvecSangle(sangle, it, cat);
   if (it.kind === 'melee') return true;
-  return hasQuality(it, 'pistolet', cat); // Atout Pistolet (qualities.json id) — seule arme à distance utilisable de la 2nde main
+  return qualiteACapacite(it, 'canFireWhileEngaged', cat) !== undefined;
 }
 
 /** Les couches d'armure, la table de la fiche dans cet ordre. LDB 63 l.60, l.74 */

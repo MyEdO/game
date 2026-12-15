@@ -7,7 +7,7 @@ import type { Combatant, EffectSource, RangeBandId, ReverseQuery, Weapon } from 
 import { isShieldItem } from '../items';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { canStrikeFirst, coupsRestants } from '../qualities/dispatch';
+import { canStrikeFirst, coupsRestants, resolveQualities } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
 import { indiceDeRecharge } from '../crewedWeapon';
 import { groupeAPoudre } from '../weaponGroup';
@@ -118,17 +118,19 @@ export function talentRangedAPIgnore(c: Combatant, cat: Catalogue = catalogueDuP
   return levelSum(c, (d) => !!d.rangedAPIgnore, cat);
 }
 
-/** La pénalité de Localisation visée est-elle annulée ? Frappe assommante (Tête + arme Assommante,
- *  mêlée) / Tir mortel (à distance). LDB 10. */
+/** La pénalité de Localisation visée est-elle annulée ? À distance, par `ignoreCalledShotRanged` ; en mêlée à la Tête,
+ *  quand l'arme `weapon` porte l'une des qualités que nomme un `ignoreCalledShotHead` de `c`. LDB 10 */
 export function ignoresCalledShotPenalty(
   c: Combatant,
   kind: 'melee' | 'distance',
   location: string | null | undefined,
-  weaponHasAssommante: boolean,
+  weapon: Weapon,
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   if (kind === 'distance') return featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotRanged);
-  return location === 'tete' && weaponHasAssommante && featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotHead);
+  if (location !== 'tete') return false;
+  const qualites = new Set(resolveQualities(weapon, cat).map((r) => r.id));
+  return featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotHead?.some((id) => qualites.has(id)));
 }
 
 /** Les règles chiffrées dont `c` ignore les lignes à l'arme `arme` : `reglesIgnorees` de ses Talents et Psychologies

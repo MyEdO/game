@@ -31,7 +31,7 @@ export const QUALITES_D_ARME: readonly Qualite[] = [
   qualite('dangereuse', 'Dangereuse', 'defaut', { capabilities: { fumbleOn9: true } }),
   qualite('epuisante', 'Épuisante', 'defaut', { passive: [{ op: 'weaponDamageMod', chargeGated: true }] }),
   qualite('imprecise', 'Imprécise', 'defaut', { passive: [{ op: 'weaponRollMod', phase: 'attaque', drMod: -1 }], capabilities: { beats: ['precise'] } }),
-  qualite('inoffensive', 'Inoffensive', 'defaut', { passive: [{ op: 'weaponDamageMod', negateAtouts: true }] }),
+  qualite('inoffensive', 'Inoffensive', 'defaut', { passive: [{ op: 'weaponDamageMod', negateAtouts: true, armureDoublee: true, sansMinimumDeBlessure: true }] }),
   qualite('lente', 'Lente', 'defaut', { passive: [{ op: 'weaponRollMod', phase: 'defenseAdverse', drMod: 1 }], capabilities: { slowStrike: true, beats: ['rapide'] } }),
   qualite('recharge', 'Recharge', 'defaut'),
 ];
