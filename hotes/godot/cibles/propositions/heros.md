@@ -92,15 +92,19 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - À valider : « Suivant » refusé tant qu'il reste des points.
 
 ## creation-talents (7/10)
+- Les trois états montent le gabarit `creation` du kit à `CREATION['skills.talents']` : l'acquis, le choix de la race,
+  les tirés (leur jet au dé de leur table, leur état, leur utilisation, leur relance) et le Talent de carrière aux
+  rangées ; au détail, la page de l'option choisie (`pageDuTalent`, `src/hote/creation.ts` : Maxi `talentMaxLabel`,
+  Tests et description de `talents.json`, le niveau de carrière) et le compteur des sorts qu'elle inclut.
 - Race et carrière sur une page ; les trois tirages en sceaux (LDB 05 l.514-531) ; le Talent de carrière parmi quatre
   lignes (un seul : LDB 05 l.535), une grisée, sa raison en bulle au survol.
 - État `doublon` (`creation-talents-doublon`) : le tirage 68 rend « Perspicace », déjà retenu « Au choix » ; la ligne
   dit « Maxi atteint : sans effet si gardé » et offre « Relancer Perspicace » (`relancerLeTalent(adresse)`,
-  `src/noyau/creation/vueDeLaCreation.ts:320-321` ; LDB 05 l.484, table l.505-531). Un Talent sous son Maxi dit
+  `src/noyau/creation/vueDeLaCreation.ts:661` ; LDB 05 l.484, table l.505-531). Un Talent sous son Maxi dit
   « Déjà possédé ». Le tirage d'exemple remplace « Chanceux ».
 - État `sorts-mineurs` (`creation-talents-sorts-mineurs`) : autre héros d'exemple, une Sorcière novice dont le Talent de
   carrière retenu est « Magie mineure » ; la page du centre liste les Sorts de Magie mineure en pastilles, « Magie
-  mineure (3 sorts) » et son compte ; les trois retenus en laiton (`sortMineur(id)`, `vueDeLaCreation.ts:331-336`),
+  mineure (3 sorts) » et son compte ; les trois retenus en laiton (`sortMineur(id)`, `vueDeLaCreation.ts:672-675`),
   les autres fermés, « Plus rien à répartir. » au survol. Quota = Bonus de Force Mentale (LDB 10 l.714 ; 3 est un
   exemple). Prose : extrait verbatim du Talent (`src/data/talents.json`, `magie-mineure`).
 - À valider : pastille « Utilisation » ; l'état `doublon` garde la page du Talent de carrière au centre ; vingt-cinq

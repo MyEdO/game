@@ -5,7 +5,15 @@
 import { describe, expect, it } from 'vitest';
 import { avecLesFaces } from '../noyau/creation/remplir.testkit';
 import { zonesDeLaCreation } from './creation';
-import { acquisDuBrouillon, etatInitialDuJeu, pagesAtteignables, pagesDeCreation, refusDeLaPage, type PageDeCreation } from '../noyau/index';
+import {
+  acquisDuBrouillon,
+  etatInitialDuJeu,
+  pagesAtteignables,
+  pagesDeCreation,
+  refusDeLaPage,
+  type GesteDuBrouillon,
+  type PageDeCreation,
+} from '../noyau/index';
 import { t } from '../i18n';
 import {
   apercuDuHeros,
@@ -25,6 +33,9 @@ import {
   withSpeciesSkillTier,
   withEvenCareerSkillAdvances,
   speciesTalentRandomTables,
+  speciesTalentRandomDrawn,
+  rollDraftTalents,
+  withPettySpellToggled,
   avecLeSecondLancer,
   withCareer,
   withCareerTalent,
@@ -50,6 +61,7 @@ import { formatMoney } from '../engine/money';
 import { CHAR_KEYS, CHAR_LABELS } from '../engine/types';
 import { effectiveChar, effectiveMaxWounds } from '../engine/characteristics';
 import { skillBaseValue, skillCharKeyById } from '../engine/skills';
+import { talentMaxLabel } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
@@ -196,6 +208,29 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(parId<Choix>(avecSpecs, 'specialisations').libelle).toMatch(/^Spécialisation (d’|de )/);
     const desc = competences.map((c) => c.page!).find((p) => p.elements.some((e) => e.id === 'texte/1'))!;
     expect(desc.elements.filter((e) => e.id.startsWith('texte/')).length).toBeGreaterThan(1);
+  });
+
+  it('les Talents : un tiré dit le jet qui l’a tiré au dé de sa table ; une option de carrière ouvre son nom nu, son niveau, son Maxi, ses Tests, sa description (LDB 05 l.484 ; LDB 10 l.18)', () => {
+    const d = rollDraftTalents(soldat());
+    const [x] = speciesTalentRandomDrawn(d);
+    const tire = de<Puce>(d, 'skills.talents', `tire/${x.adresse}`).page!;
+    expect(tire.elements.find((e): e is Puce => e.id === 'de')).toMatchObject({ libelle: formatDice(x.de), valeur: String(x.jet) });
+    const option = de<Choix>(d, 'skills.talents', 'talentDeCarriere').valeurs[0];
+    const page = option.page!;
+    const puceDe = (id: string) => page.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
+    const talent = entreeDe('talents', (option.jeu as { creation: Extract<GesteDuBrouillon, { geste: 'talentDeCarriere' }> }).creation.args[0].id, catalogueDuProcessus());
+    expect(puceDe('maxi')).toMatchObject({ libelle: t('crea.vue.maxi'), valeur: talentMaxLabel(talent?.max ?? null) });
+    expect(puceDe('tests')?.valeur ?? null).toBe(talent?.test?.raw ?? null);
+    expect(page.elements.find((e): e is Ligne => e.id === 'note')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
+  });
+
+  it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.714)', () => {
+    const sorcier = withCareerTalent(withCareer(humain(7), 'sorcier'), { id: 'magie-mineure' });
+    const quota = pettySpellQuota(sorcier);
+    const premier = de<Choix>(sorcier, 'skills.talents', 'sorts').valeurs[0];
+    const un = withPettySpellToggled(sorcier, (premier.jeu as { creation: { args: [string] } }).creation.args[0]);
+    const reste = de<Choix>(un, 'skills.talents', 'sorts').page!.elements.find((e): e is Jauge => e.id === 'reste')!;
+    expect([reste.libelle, reste.courant, reste.max]).toEqual([t('crea.vue.aRepartir'), quota - 1, quota]);
   });
 
   it('un emplacement à Atouts dit chaque combinaison par ses Atouts', () => {

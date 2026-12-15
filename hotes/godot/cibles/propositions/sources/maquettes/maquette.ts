@@ -1365,29 +1365,6 @@ export interface PageDuSigne {
   page: { constellation: string; classique: string; dates: string; ciel: string; attributs: { carac: Carac; valeur: number }[]; texte: string };
 }
 
-/** Un Talent tiré au d100 : le dé, le Talent ; `utilisation`, il se précise ; déjà retenu, ce qu'il en reste et le geste
- *  qui le relance. */
-export interface TalentTire {
-  de: number;
-  nom: string;
-  precision?: string;
-  utilisation?: true;
-  doublon?: { raison: string; relance: string };
-}
-
-/** Les Talents : ceux de la race, acquis et au choix ; les trois tirages ; le Talent de carrière ; la page du Talent de
- *  carrière retenu (son pictogramme, son niveau, son Maxi, ses Tests, son texte), ou celle des Sorts qu'il inclut
- *  (combien, lesquels sont retenus, la raison de ceux qu'on ne peut plus prendre, son texte). */
-export interface PageDesTalents {
-  etape: 'talents';
-  race: { acquis: string[]; auChoix: Option[] };
-  tirages: TalentTire[];
-  carriere: Option[];
-  page:
-    | { talent: string; icone: string; niveau: string; maxi: string; tests: string; texte: string }
-    | { talent: string; niveau: string; reste: Compte; sorts: { nom: string; retenu?: true; survol?: true }[]; refus: string; texte: string };
-}
-
 /** Un objet du bagage : son dessin, son nom, sa note, son nombre, la somme qu'il contient ; `choisi`. */
 export interface ObjetDuBagage {
   id: 'costume' | 'dague' | 'bourse' | 'pinceau' | 'pince' | 'cure' | 'peigne';
@@ -1458,7 +1435,7 @@ export interface Creation {
   gabarit: 'fiche';
   etapes: string[];
   rang: number;
-  page: PageDuSigne | PageDesTalents | PageDesPossessions | PageDeLIdentite | PageDeLaPresentation;
+  page: PageDuSigne | PageDesPossessions | PageDeLIdentite | PageDeLaPresentation;
   heros: HerosEnCreation;
   groupe: HerosDuGroupe[];
 }

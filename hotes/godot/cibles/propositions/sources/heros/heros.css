@@ -31,7 +31,7 @@
 .deux{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
 .trois{display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px}
 .pan .rub+.lignes,.pan .rub+.deux,.pan .rub+.trois{margin-top:3px}
-.pan .lignes+.rub,.pan .deux+.rub,.pan .trois+.rub,.pan .tire+.rub{margin-top:10px}
+.pan .lignes+.rub,.pan .deux+.rub,.pan .trois+.rub{margin-top:10px}
 .ligne-de-liste .bulle-refus{left:auto;right:6px;top:calc(100% + 11px);bottom:auto;transform:none}
 .ligne-de-liste .bulle-refus::before{left:auto;right:24px;top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
 .ligne-de-liste .raison{font-family:"Fell SC";font-size:10.5px;letter-spacing:.9px;color:var(--rouille)}
@@ -53,9 +53,8 @@
 .page-c>.sous-titre{white-space:nowrap}
 .page-c>.filet{align-self:stretch;margin:7px 40px}
 .page-c>.rub{align-self:stretch;margin:10px 0 5px}
-.page-c>.pills,.page-c>.tete-l{align-self:stretch}
+.page-c>.pills{align-self:stretch}
 .prose{margin:6px 0 0;font-family:"Spectral";font-size:13px;line-height:18px;color:var(--encre);text-align:left;align-self:stretch}
-.prose.pied{margin-top:auto}
 .vignette{align-self:stretch;flex:none;height:96px;padding:3px;border-radius:2px;box-shadow:0 3px 8px var(--brou),0 0 0 1px var(--contour)}
 .vignette>svg{display:block;width:100%;height:100%;box-shadow:inset 0 0 0 1px var(--noir)}
 .faits{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
@@ -65,7 +64,6 @@
 .attributs{display:flex;gap:5px;margin-top:2px}
 .pills{display:flex;flex-wrap:wrap;gap:5px}
 .pills>.etiquette{position:relative}
-.filigrane{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);opacity:.5}
 
 /* ───────── création : la colonne du choix, ses places (`choix/*`, `PLACES` de `hotes/kit/ecran.ts`) ───────── */
 #choix .place{display:flex;flex-direction:column}
@@ -98,16 +96,6 @@
 .variante{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;margin-top:6px}
 .variante .pills{grid-column:1 / -1;gap:4px}
 .signe .page-c>.vignette{margin-top:2px}
-
-/* ───────── création : les Talents ───────── */
-.talents .ligne-de-liste .raison{margin-left:auto}
-.tire{display:flex;align-items:center;gap:10px;height:38px}
-.tire>.ligne-de-liste{flex:1}
-.tire .plaque{flex:none}
-.talents .page-c>.medaillon{margin-top:6px}
-.mineurs{gap:4px}
-.mineurs .bulle-refus{left:calc(100% + 11px);bottom:auto;top:50%;transform:translateY(-50%)}
-.mineurs .bulle-refus::before{left:-5px;bottom:auto;top:calc(50% - 5px);box-shadow:-2px 2px 0 var(--contour)}
 
 /* ───────── création : les possessions ───────── */
 .possessions .tirage .col .somme{font-size:23px;line-height:26px;color:var(--encre)}

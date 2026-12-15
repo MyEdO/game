@@ -5191,6 +5191,8 @@ export const fr = {
   'crea.vue.utilisation': 'Utilisation de {nom}',
   'crea.vue.talentDeCarriere': 'Talent de carrière',
   'crea.vue.sortsMineurs': 'Magie mineure ({n} sorts)',
+  'crea.vue.maxi': 'Maxi',
+  'crea.vue.tests': 'Tests',
   'crea.vue.tirerBourse': 'Tirer la bourse',
   'crea.vue.bourse': 'Bourse',
   'crea.vue.auChoix': 'Au choix',

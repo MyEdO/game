@@ -59,7 +59,7 @@ Variantes : **3**, celles du kit. Restent hors de la note : la prose (`p.prose`,
 
 #### Étiquette : `etiquette`
 
-Signature : `etiquette({ texte, variante, teinte, valeur })`, `etiquette` de `hotes/kit/textes.ts`, `.etiquette` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. Au repos : liseré `--filet-or-vif` sur `--ombre`, texte `--ivoire` sur bois ; liseré `--trait-encre` sur `--voile`, texte `--encre` sur parchemin. `teinte` : `or`, `cire` ou `fer`, la même sur les deux fonds. `valeur` : le nombre qui suit le texte, en Chiffres 10,5. La classe émise est `.etiquette`.
+Signature : `etiquette({ texte, variante, teinte, valeur, attrs })`, `etiquette` de `hotes/kit/textes.ts`, `.etiquette` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. Au repos : liseré `--filet-or-vif` sur `--ombre`, texte `--ivoire` sur bois ; liseré `--trait-encre` sur `--voile`, texte `--encre` sur parchemin. `teinte` : `or`, `cire` ou `fer`, la même sur les deux fonds. `valeur` : le nombre qui suit le texte, en Chiffres 10,5. `attrs` : ceux du geste qu'elle joue, la valeur d'un choix en pastille. La classe émise est `.etiquette`.
 
 | Variante | Forme | Portée |
 |---|---|---|

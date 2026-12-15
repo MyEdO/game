@@ -1,5 +1,5 @@
 /* Héros : création, fiche et progression, images d'intention (#3935, #4411). Les dessins de la famille, que
-   `../rendu.js` pose : le ciel du signe astral, les objets du bagage, le filigrane et la signature d'une page.
+   `../rendu.js` pose : le ciel du signe astral, les objets du bagage et la signature d'une page.
    Maquette hors du jeu. */
 /* le ciel du signe astral : l'archer bandant son arc, au-dessus des toits */
 const ciel = () => {

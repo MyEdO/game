@@ -176,6 +176,45 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([...detail.querySelectorAll('.prose')].map((p) => p.textContent)).toEqual(['Créez.', 'Outils.']);
   });
 
+  it('les Talents : les acquis cochés, le choix de la race, les tirés à leur jet (l’état, l’utilisation, la relance), le Talent de carrière ; au détail, le choisi et ses faits', () => {
+    const talent = (nom: string, suite: Element[] = []) => entite('talent', nom, [ligne('note', 'Apprentie'), ...suite]);
+    const tire = (i: number, nom: string, de: number, etat: string | null = null): Puce => ({ ...puce(`tire/${i}`, nom, etat), page: entite(`tire/${i}`, nom, [puce('de', 'd100', String(de))]) });
+    const z = zones('skills.talents', [
+      { ...puce('acquis/0', 'Destinée'), page: entite('acquis/0', 'Destinée', []) },
+      choix('option/0', [bouton('option/0/0', 'Affable'), bouton('option/0/1', 'Perspicace', { presse: true })]),
+      tire(0, 'Artiste', 15), choix('utilisation/0', [bouton('utilisation/0/0', 'Peinture')]), tire(1, 'Perspicace', 68, 'Maxi atteint'), bouton('relance/1', 'Relancer Perspicace'),
+      choix('talentDeCarriere', [bouton('talentDeCarriere/0', 'Artiste (Au choix)', { page: talent('Artiste', [puce('specialisation', 'Au choix')]) }),
+        bouton('talentDeCarriere/1', 'Infatigable', { presse: true, icone: 'melee/poing', page: talent('Infatigable', [puce('maxi', 'Maxi', 'Bonus de Force'), puce('tests', 'Tests', 'Natation'), ligne('texte/0', 'L’échine.')]) })]),
+    ]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
+    const page = poser(z, 'talentDeCarriere');
+    expect(place(page, 'rangee-1')!.querySelector('.ligne-de-liste')!.textContent).toBe('DestinéeAcquis');
+    expect(place(page, 'rangee-2')!.querySelector('.choisie')!.textContent).toBe('Perspicace');
+    const tires = [...place(page, 'rangee-3')!.querySelectorAll('.tire')];
+    expect(place(page, 'rangee-3')!.querySelector('.rub')!.textContent).toBe('2 Talents au d100');
+    expect(tires.map((t) => [t.querySelector('.sceau')!.textContent, t.querySelector('.precision')?.textContent ?? '', t.querySelector('.etiquette')?.textContent ?? '', t.querySelector<HTMLElement>('.plaque')?.dataset.id ?? ''])).toEqual([['15', '', 'Utilisation ', ''], ['68', 'Maxi atteint', '', 'relance/1']]);
+    const carriere = place(page, 'rangee-4')!;
+    expect(carriere.querySelector('.rub')!.textContent).toBe('Talent de carrière un seul');
+    expect(carriere.querySelector('small')!.textContent).toBe('(Au choix)');
+    const detail = page.querySelector<HTMLElement>('#detail')!;
+    expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Talent de carrière', 'Infatigable', 'Apprentie']);
+    expect(detail.querySelector('.medaillon')).not.toBeNull();
+    expect([...detail.querySelectorAll('.faits .libelle-valeur')].map((f) => f.textContent)).toEqual(['MaxiBonus de Force', 'TestsNatation']);
+    expect([detail.querySelector('.prose')!.className, detail.querySelector('.filigrane') !== null]).toEqual(['prose', true]);
+  });
+
+  it('les Talents d’une lanceuse : au détail, les sorts qu’inclut le Talent choisi, ce qu’il en reste, chacun en pastille qui joue son geste, la description au pied', () => {
+    const sorts = { ...choix('sorts', ['Lumière', 'Drain'].map((n, k) => bouton(`sorts/${k}`, n, { presse: !k, refus: k ? 'Plus rien à répartir.' : null })), entite('sorts', 'Magie mineure (1 sort)', [jauge('reste', 'À répartir', 0, 1)])), libelle: 'Magie mineure (1 sort)' };
+    const z = zones('skills.talents', [
+      choix('talentDeCarriere', [bouton('talentDeCarriere/0', 'Magie mineure', { presse: true, page: entite('talent', 'Magie mineure', [ligne('note', 'Novice'), ligne('texte/0', 'Des sorts.')]) })]), sorts,
+    ]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
+    const detail = poser(z).querySelector<HTMLElement>('#detail')!;
+    expect(detail.querySelector('.tete-l')!.textContent).toBe('Magie mineure (1 sort)À répartir · 0 / 1');
+    expect([...detail.querySelectorAll<HTMLElement>('.mineurs .etiquette')].map((e) => [e.dataset.id, e.className.replace('etiquette pastille', '').trim()])).toEqual([['sorts/0', 'or'], ['sorts/1', 'fer']]);
+    expect([detail.querySelector('.faits'), detail.querySelector('.filigrane'), detail.querySelector('.prose')!.className]).toEqual([null, null, 'prose pied']);
+  });
+
   it('le héros en création : son nom échappé, un acquis par page, ce qu’il retient ou ses PX ; la suivante fermée de son refus, la précédente après', () => {
     const page = poser(zones('chars', [METHODE], 'Total 96/100.'));
     const heros = page.querySelector<HTMLElement>('#heros-neuf')!;

@@ -1241,13 +1241,12 @@
   };
 
   /* ───────── le héros : sa création, sa fiche, sa progression ───────── */
-  /* la note seule d'un bloc ; la Caractéristique d'une ligne ; le nom d'une Compétence et sa précision */
+  /* la Caractéristique d'une ligne ; le nom d'une Compétence et sa précision */
   const car = (c) => Kit.etiquette({ texte: c });
   const nomDe = (n, precision) => `${echapper(n)}${precision ? ` <small>(${echapper(precision)})</small>` : ''}`;
   /* un compte : `or` à tenir, `cire` à corriger, `fer` épuisé */
   const compte = (texte, teinte = '') => Kit.etiquette({ texte, variante: 'compte', teinte });
   const px = (n) => `${n} PX`;
-  const reste = (r, teinte = 'or') => compte(`À répartir${Kit.separateur()}${r.n} / ${r.sur}`, teinte);
   /* une ligne d'une liste à choisir : cochée, ou fermée et sa raison au survol */
   const optionDe = (o, fin = '') => Kit.ligneDeListe({ marque: Kit.puce(o.choisie ? dessin('coche') : ''), nom: nomDe(o.nom, o.precision), cle: `${echapper(o.nom)}${o.precision ? ` ${echapper(o.precision)}` : ''}`,
     fin: `${fin}${o.refus && o.survol ? raison(echapper(o.refus)) : ''}`, choisie: !!o.choisie, refusee: !!o.refus });
@@ -1285,22 +1284,6 @@
       <div class="faits">${faitDu({ rubrique: 'Nom classique', valeur: p.page.classique })}${faitDu({ rubrique: 'Dates', valeur: p.page.dates })}${faitDu({ rubrique: 'Dans le ciel', valeur: p.page.ciel })}
         ${Kit.ligne({ libelle: 'Attributs de départ', valeur: `<div class="attributs">${p.page.attributs.map((a) => compte(`${a.carac} ${Kit.avecSigne(a.valeur)}`, a.valeur < 0 ? 'cire' : 'or')).join('')}</div>`, variante: 'empilee' })}</div>
       <p class="prose" data-texte="texte du signe">${echapper(p.page.texte)}</p>`],
-    talents: (p) => {
-      const tirage = (t) => `<div class="tire">${Kit.sceau(t.de, 'petit')}${Kit.ligneDeListe({ nom: nomDe(t.nom, t.precision), cle: echapper(t.nom), precision: t.doublon ? echapper(t.doublon.raison) : '',
-        fin: `${t.utilisation ? Kit.etiquette({ texte: `Utilisation ${Kit.picto(dessin('chevron_d'), 12, '', 2)}`, variante: 'pastille' }) : ''}${t.doublon ? Kit.plaque(echapper(t.doublon.relance), '', { taille: 'petite' }) : ''}` })}</div>`;
-      const page = 'sorts' in p.page
-        ? `${nomDuDetail(p.page.talent, echapper(p.page.niveau))}${teteDeListe(Kit.rubrique({ texte: `${echapper(p.page.talent)} (${pluriel(p.page.reste.sur, 'sort')})` }), reste(p.page.reste))}
-          <div class="pills mineurs">${p.page.sorts.map((s) => Kit.etiquette({ texte: `${echapper(s.nom)}${s.survol ? raison(echapper(p.page.refus)) : ''}`, variante: 'pastille', teinte: s.retenu ? 'or' : 'fer' })).join('')}</div>
-          <p class="prose pied" data-texte="texte du talent">${echapper(p.page.texte)}</p>`
-        : `${Kit.medaillon(dessin(p.page.icone), { taille: 'grand' })}${nomDuDetail(p.page.talent, echapper(p.page.niveau))}${Kit.filet({ fondu: true, losange: true })}
-          <div class="faits">${faitDu({ rubrique: 'Maxi', valeur: p.page.maxi })}${faitDu({ rubrique: 'Tests', valeur: p.page.tests })}</div>
-          <p class="prose" data-texte="texte du talent">${echapper(p.page.texte)}</p>${Kit.FILIGRANE}`;
-      return [places('choix', { 'rangee-1': `${Kit.rubrique({ texte: 'Talents de race' })}<div class="deux">${p.race.acquis.map((t) => Kit.ligneDeListe({ marque: Kit.rond(dessin('coche'), 'Fait', '', 'menu', { arme: true, marque: true }), nom: echapper(t), cle: echapper(t), fin: '<span class="raison">Acquis</span>' })).join('')}</div>`,
-        'rangee-2': `${Kit.rubrique({ texte: 'Au choix' })}<div class="deux">${p.race.auChoix.map((o) => optionDe(o)).join('')}</div>`,
-        'rangee-3': `${Kit.filet({ fondu: true, losange: true })}${Kit.rubrique({ texte: `${pluriel(p.tirages.length, 'Talent')} au d100` })}${p.tirages.map(tirage).join('')}`,
-        'rangee-4': `${Kit.filet({ fondu: true, losange: true })}${Kit.rubrique({ texte: 'Talent de carrière', note: 'un seul' })}<div class="deux">${p.carriere.map((o) => optionDe(o)).join('')}</div>` }),
-      'Talent de carrière', page];
-    },
     possessions: (p) => {
       const note = (o) => [o.note && echapper(o.note), o.nombre && `× ${o.nombre}`, o.somme !== undefined && prix(o.somme)].filter(Boolean).join(Kit.separateur());
       const objet = (o) => `<div class="objet${o.choisi ? ' choisi' : ''}"><div class="img laiton"><div>${dessinDObjet(o.id)}</div></div><b>${echapper(o.nom)}</b>${note(o) ? `<i>${note(o)}</i>` : ''}</div>`;
@@ -1361,7 +1344,8 @@
   const bandeDu = (profil, caseDe, titre = 'Caractéristiques') => Kit.cadre(profil.map(caseDe).join(''), { fond: 'parchemin', ruban: titre, classe: 'bande', attrs: pose('bande', { piece: 'profil' }) });
 
   /* la fiche du héros ou sa création, au gabarit du kit (`Kit.monterLeGabarit`) sur ses zones, l'élément pressé ouvert ;
-     la raison du refus du bouton survolé en bulle ouverte, dans sa plaque ou après son rond ; le groupe */
+     la raison du refus du bouton survolé en bulle ouverte, dans sa plaque, sa ligne ou son étiquette, ou après son rond ;
+     le groupe */
   const boutonsDe = (els, id) => els.flatMap((e) => [...(e.type === 'bouton' && e.id === id ? [e] : []), ...boutonsDe([...(e.elements ?? []), ...(e.page ? [e.page] : []), ...(e.valeurs ?? [])], id)]);
   const survole = (html, id, zones) => {
     if (!id) return html;
@@ -1370,6 +1354,7 @@
     const b = t.content.querySelector(`[data-element="bouton"][data-id="${id}"]`);
     const bulle = raison(echapper(boutonsDe(Object.values(zones).flat(), id)[0].refus));
     if (b.classList.contains('plaque')) b.firstElementChild.insertAdjacentHTML('beforeend', bulle);
+    else if (b.matches('.ligne-de-liste, .etiquette')) b.insertAdjacentHTML('beforeend', bulle);
     else b.insertAdjacentHTML('afterend', bulle);
     return t.innerHTML;
   };

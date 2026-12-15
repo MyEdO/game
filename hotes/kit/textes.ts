@@ -45,6 +45,6 @@ export const ligne = ({ libelle, valeur, variante = 'courante', format = 'texte'
     : `<div class="libelle-valeur ${variante}${etat ? ` ${etat}` : ''}" data-primitive="ligne">${rubrique({ texte: libelle })}<div class="valeur ${format}"${releve(cle)}>${valeur}</div>${dessous}</div>`;
 
 /** L'étiquette : `rectangle`, `pastille` ou `compte` (en chiffres) ; `teinte` or, cire ou fer, sinon au repos ; `valeur` :
- *  le nombre qui suit le texte. */
-export const etiquette = ({ texte, variante = 'rectangle', teinte = '', valeur }: { texte: string; variante?: 'rectangle' | 'pastille' | 'compte'; teinte?: '' | 'or' | 'cire' | 'fer'; valeur?: number | string }) =>
-  `<span class="etiquette ${variante}${teinte ? ` ${teinte}` : ''}" data-primitive="etiquette">${texte}${valeur == null ? '' : `<em>${valeur}</em>`}</span>`;
+ *  le nombre qui suit le texte ; `attrs` : ceux du geste qu'elle joue. */
+export const etiquette = ({ texte, variante = 'rectangle', teinte = '', valeur, attrs = '' }: { texte: string; variante?: 'rectangle' | 'pastille' | 'compte'; teinte?: '' | 'or' | 'cire' | 'fer'; valeur?: number | string; attrs?: string }) =>
+  `<span class="etiquette ${variante}${teinte ? ` ${teinte}` : ''}"${attrs ? ` ${attrs}` : ''} data-primitive="etiquette">${texte}${valeur == null ? '' : `<em>${valeur}</em>`}</span>`;

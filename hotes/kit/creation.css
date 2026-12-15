@@ -76,7 +76,6 @@
    comptes au pied ; au détail, les cartes des Compétences prises à chaque palier, le Test de la pressée, le filigrane */
 .scene-fixe:has(#heros-neuf) .ligne-de-liste>.etiquette.rectangle,.scene-fixe:has(#heros-neuf) .competence>.etiquette.rectangle{width:32px;justify-content:center}
 .scene-fixe:has(#heros-neuf) .paliers{flex:none;display:flex;gap:5px}
-.scene-fixe:has(#heros-neuf) .paliers>span:not(.etiquette){display:contents}
 .scene-fixe:has(#heros-neuf) .paliers .etiquette{width:32px;justify-content:center}
 .scene-fixe:has(#heros-neuf) .race.sans{visibility:hidden}
 .scene-fixe:has(#heros-neuf) .race>.etiquette{width:32px;justify-content:center}
@@ -93,6 +92,18 @@
 .scene-fixe:has(#heros-neuf) .test b{font-family:"Fell";font-weight:400;font-size:15px;color:var(--encre)}
 .scene-fixe:has(#heros-neuf) .page-c>.pills{align-self:stretch}
 .scene-fixe:has(#heros-neuf) .filigrane{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);opacity:.5}
+/* les Talents : les acquis cochés et leur raison, les tirés à leur sceau, le Talent ouvert à son médaillon, ses faits, les
+   sorts qu'il inclut en pastilles (la raison d'un refus à droite), sa description au pied après eux */
+.scene-fixe:has(#heros-neuf) .talents .ligne-de-liste .raison{margin-left:auto}
+.scene-fixe:has(#heros-neuf) .tire{display:flex;align-items:center;gap:10px;height:38px}
+.scene-fixe:has(#heros-neuf) .tire>.ligne-de-liste{flex:1}
+.scene-fixe:has(#heros-neuf) .tire .plaque{flex:none}
+.scene-fixe:has(#heros-neuf) .talents .page-c>.medaillon{margin-top:6px}
+.scene-fixe:has(#heros-neuf) .page-c>.tete-l{align-self:stretch}
+.scene-fixe:has(#heros-neuf) .mineurs{gap:4px}
+.scene-fixe:has(#heros-neuf) .mineurs .bulle-refus{left:calc(100% + 11px);bottom:auto;top:50%;transform:translateY(-50%)}
+.scene-fixe:has(#heros-neuf) .mineurs .bulle-refus::before{left:-5px;bottom:auto;top:calc(50% - 5px);box-shadow:-2px 2px 0 var(--contour)}
+.scene-fixe:has(#heros-neuf) .prose.pied{margin-top:auto}
 /* le héros en création : sa figure et ce qu'il a retenu ; un libellé d'acquis passe à la ligne au séparateur, sa marque de
    PX avec lui, qui déborde la ligne de sa rubrique sans la grandir */
 .scene-fixe:has(#heros-neuf) #heros-neuf>.fond{display:flex;gap:12px}

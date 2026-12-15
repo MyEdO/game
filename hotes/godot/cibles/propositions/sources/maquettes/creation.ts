@@ -7,7 +7,7 @@
  */
 import type { Bouton, Element, Entite } from '../../../../../../src/hote/elements.ts';
 import { bouton, choix, entite, jauge, ligne, puce } from './elements.ts';
-import type { Acquis, Carac, Creation, CreationDuHeros, Ecran, HerosDuGroupe, HerosEnCreation, TalentTire } from './maquette.ts';
+import type { Acquis, Carac, CreationDuHeros, Ecran, HerosDuGroupe, HerosEnCreation } from './maquette.ts';
 
 const ETAPES = ['Race', 'Carrière', 'Caractéristiques', 'Signe astral', 'Compétences de race', 'Compétences de carrière', 'Talents', 'Possessions', 'Identité', 'Présentation'];
 
@@ -98,11 +98,13 @@ const acquisALaPage = (page: string, a: Acquis) => entite(`acquis/${page}`, a.ru
 ]);
 
 /** L'état `nom` de la page `page` de la création : ses éléments `corps`, l'élément `pressee` ouvert, ce que le héros a
- *  acquis à chaque page jusqu'à elle (`acquis`) ; `refus`, celui de la suivante, lu au survol. */
-const pageDeLaCreation = (nom: string, page: string, corps: Element[], acquis: Acquis[], pressee: string, refus?: string): CreationDuHeros => {
+ *  acquis à chaque page jusqu'à elle (`acquis`) ; `refus`, celui de la suivante, lu au survol, sinon celui du bouton
+ *  `survol` ; `neuf`, ce que le groupe montre du héros neuf. */
+const pageDeLaCreation = (nom: string, page: string, corps: Element[], acquis: Acquis[], pressee: string,
+  { refus, survol = refus && 'suivante', neuf = {} }: { refus?: string; survol?: string; neuf?: Partial<HerosDuGroupe> } = {}): CreationDuHeros => {
   const rang = PAGES.indexOf(page);
   return {
-    nom, gabarit: 'fiche', kit: 'creation', pressee, ...(refus ? { survol: 'suivante' } : {}), groupe: groupe(),
+    nom, gabarit: 'fiche', kit: 'creation', pressee, ...(survol ? { survol } : {}), groupe: groupe(neuf),
     zones: {
       'creation.titre': [{ ...ligne('page', `${ETAPES[rang]} (${rang + 1}/10)`), etapes: PAGES.map((p, k) => geste(p, ETAPES[k], null, p === page)) }],
       'creation.corps': corps,
@@ -116,7 +118,7 @@ const pageDeLaCreation = (nom: string, page: string, corps: Element[], acquis: A
 /** L'état `nom` de la page des Caractéristiques à la méthode `methode` : chaque Caractéristique porte `porte`, la page
  *  retient `retenu` ; `refus`, celui de la suivante, lu au survol. */
 const pageDesCaracteristiques = (nom: string, methode: Methode, porte: number[], retenu: Acquis, refus?: string): CreationDuHeros =>
-  pageDeLaCreation(nom, 'chars', caracteristiques(methode, porte), [...ACQUIS.slice(0, 2), retenu], 'carac/Dex', refus);
+  pageDeLaCreation(nom, 'chars', caracteristiques(methode, porte), [...ACQUIS.slice(0, 2), retenu], 'carac/Dex', { refus });
 
 /* ───────── les Compétences, aux zones de la création du kit ───────── */
 /** Une Compétence d'exemple : sa Caractéristique et sa valeur, son nom, sa spécialisation. */
@@ -174,28 +176,51 @@ const competencesDeCarriere = (): Element[] => [
   }),
 ];
 
+/* ───────── les Talents, aux zones de la création du kit ───────── */
 const MINEURS = ['Alerte', 'Amitié animale', 'Bruits', 'Choc', 'Conservation', 'Coup de vent', 'Créer un petit animal', 'Drain', 'Éblouissant', 'En catimini', 'Feux follets', 'Flamme magique', 'Fléchette', 'Lumière', 'Murmures', 'Pas léger', 'Protection contre la pluie', 'Purification de l\'eau', 'Putréfaction', 'Repères', 'Secousse', 'Serrure ouverte', 'Sommeil', 'Source', 'Tendre l\'oreille'];
 const RETENUS = ['Fléchette', 'Lumière', 'Sommeil'];
-const TIRAGE_FIN = { de: 99, nom: 'Vivacité' };
-const talents = (nom: string, deuxieme: TalentTire, sorciere: boolean): Creation => ({
-  nom, gabarit: 'fiche', etapes: ETAPES, rang: 7,
-  page: {
-    etape: 'talents',
-    race: { acquis: ['Destinée'], auChoix: [{ nom: 'Affable' }, { nom: 'Perspicace', choisie: true }] },
-    tirages: [{ de: 15, nom: 'Artiste', precision: 'Peinture', utilisation: true }, deuxieme, TIRAGE_FIN],
-    carriere: sorciere
-      ? [{ nom: 'Harmonisation aethyrique' }, { nom: 'Lire/Écrire' }, { nom: 'Magie mineure', choisie: true }, { nom: 'Seconde vue' }]
-      : [{ nom: 'Artiste', precision: 'Au choix' }, { nom: 'Infatigable', choisie: true }, { nom: 'Persévérant' }, { nom: 'Vivacité', refus: 'Maxi atteint', survol: true }],
-    page: sorciere
-      ? { talent: 'Magie mineure', niveau: 'Sorcière novice', reste: { n: 0, sur: 3 }, refus: 'Plus rien à répartir.',
-        sorts: MINEURS.map((s) => (RETENUS.includes(s) ? { nom: s, retenu: true } : s === 'Tendre l\'oreille' ? { nom: s, survol: true } : { nom: s })),
-        texte: 'Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale.' }
-      : { talent: 'Infatigable', icone: 'poing', niveau: 'Artiste Apprentie', maxi: 'Bonus de Force', tests: 'Ramer et Natation',
-        texte: 'Vous avez l\'échine solide, rompue au dur labeur. Vous pouvez ajouter vos Niveaux d\'Infatigable à votre DR dans tous les Tests opposés de Force et vous pouvez porter un nombre de Points supplémentaires d\'Encombrement équivalent à votre Niveau d\'Infatigable.' },
-  },
-  heros: heros([...(sorciere ? [ACQUIS[0], { rubrique: 'Carrière · Lettrés', valeur: 'Sorcière', px: 50 }, ...ACQUIS.slice(2)] : ACQUIS), COMPETENCES, TALENTS], 0.7),
-  groupe: groupe(sorciere ? { carriere: 'Sorcière' } : {}),
-});
+/** Un Talent d'exemple : son nom, sa spécialisation, le jet qui l'a tiré, la note de sa page, son Maxi, ses Tests, sa
+ *  description ; en option, son pictogramme, s'il est choisi, sa raison de refus. */
+type Talent = { nom: string; precision?: string; de?: number; note?: string; maxi?: string; tests?: string; texte?: string; icone?: string; choisi?: true; refus?: string };
+/** La page d'id `id` du Talent `t` (`pageDuTalent`, `src/hote/creation.ts`). */
+const pageDuTalent = (id: string, t: Talent) => entite(id, t.nom, [
+  ...(t.precision ? [puce('specialisation', t.precision, null)] : []), ...(t.de ? [puce('de', 'd100', String(t.de))] : []), ...(t.note ? [ligne('note', t.note)] : []),
+  ...(t.maxi ? [puce('maxi', 'Maxi', t.maxi)] : []), ...(t.tests ? [puce('tests', 'Tests', t.tests)] : []), ...(t.texte ? [ligne('texte/0', t.texte)] : []),
+]);
+/** Le libellé d'un Talent, sa spécialisation entre parenthèses. */
+const libelleDuTalent = (t: Talent) => (t.precision ? `${t.nom} (${t.precision})` : t.nom);
+/** Un Talent tiré au d100 : son état, sa page ; sa relance, son utilisation. */
+type Tire = Talent & { etat?: string; relance?: string; utilisation?: true };
+const tire = (t: Tire, i: number): Element[] => [
+  { ...puce(`tire/${i}`, libelleDuTalent(t), t.etat ?? null), page: pageDuTalent(`tire/${i}`, t) },
+  ...(t.relance ? [geste(`relance/${i}`, t.relance)] : []),
+  ...(t.utilisation ? [choix(`utilisation/${i}`, `Utilisation de ${t.nom}`, ['Peinture', 'Sculpture'].map((u, k) => geste(`utilisation/${i}/${k}`, u, null, u === t.precision)))] : []),
+];
+const INFATIGABLE: Talent = { nom: 'Infatigable', icone: 'melee/poing', note: NIVEAU, maxi: 'Bonus de Force', tests: 'Ramer et Natation', choisi: true,
+  texte: 'Vous avez l\'échine solide, rompue au dur labeur. Vous pouvez ajouter vos Niveaux d\'Infatigable à votre DR dans tous les Tests opposés de Force et vous pouvez porter un nombre de Points supplémentaires d\'Encombrement équivalent à votre Niveau d\'Infatigable.' };
+const MAGIE_MINEURE: Talent = { nom: 'Magie mineure', note: 'Sorcière novice', choisi: true,
+  texte: 'Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale.' };
+/** Les éléments de la page des Talents : l'acquis de la race, son choix, les trois tirés (`deuxieme` au milieu), le
+ *  Talent de carrière d'une Artiste, ou d'une Sorcière et les sorts de Magie mineure qu'il inclut. */
+const talents = (deuxieme: Tire, sorciere: boolean): Element[] => {
+  const carriere: Talent[] = sorciere
+    ? [{ nom: 'Harmonisation aethyrique' }, { nom: 'Lire/Écrire' }, MAGIE_MINEURE, { nom: 'Seconde vue' }]
+    : [{ nom: 'Artiste', precision: 'Au choix' }, INFATIGABLE, { nom: 'Persévérant' }, { nom: 'Vivacité', refus: 'Maxi atteint' }];
+  return [
+    { ...puce('acquis/0', 'Destinée', null), page: pageDuTalent('acquis/0', { nom: 'Destinée' }) },
+    choix('option/0', 'Affable ou Perspicace', ['Affable', 'Perspicace'].map((n, k) => geste(`option/0/${k}`, n, null, k === 1))),
+    ...[{ de: 15, nom: 'Artiste', precision: 'Peinture', utilisation: true } as Tire, deuxieme, { de: 99, nom: 'Vivacité' }].flatMap(tire),
+    choix('talentDeCarriere', 'Talent de carrière', carriere.map((t, k) => ({ ...geste(`talentDeCarriere/${k}`, libelleDuTalent(t), t.refus ?? null, !!t.choisi), ...(t.icone ? { icone: t.icone } : {}), page: pageDuTalent('talent', t) }))),
+    ...(sorciere
+      ? [{ ...choix('sorts', 'Magie mineure (3 sorts)', MINEURS.map((m, k) => geste(`sorts/${k}`, m, RETENUS.includes(m) ? null : PLUS_RIEN, RETENUS.includes(m))), 'liste'), page: entite('sorts', 'Magie mineure (3 sorts)', [jauge('reste', 'À répartir', 0, 3)]) }]
+      : []),
+  ];
+};
+/** L'état `nom` de la page des Talents, `deuxieme` tiré au milieu ; d'une Sorcière, `sorciere`. La raison de refus
+ *  lue au survol : Vivacité au Maxi, ou le dernier sort que le quota ferme. */
+const pageDesTalents = (nom: string, deuxieme: Tire, sorciere: boolean): CreationDuHeros => pageDeLaCreation(nom, 'skills.talents', talents(deuxieme, sorciere),
+  [...(sorciere ? [ACQUIS[0], { rubrique: 'Carrière · Lettrés', valeur: 'Sorcière', px: 50 }, ...ACQUIS.slice(2)] : ACQUIS), COMPETENCES, TALENTS], 'talentDeCarriere',
+  { survol: sorciere ? `sorts/${MINEURS.length - 1}` : 'talentDeCarriere/3', ...(sorciere ? { neuf: { carriere: 'Sorcière' } } : {}) });
 
 export default {
   etats: [
@@ -217,12 +242,12 @@ export default {
       },
       heros: heros(ACQUIS, 0.42), groupe: groupe(),
     },
-    pageDeLaCreation('creation-competences-de-race', 'skills.race', competencesDeRace(), [...ACQUIS, { rubrique: 'Compétences de race', valeur: '5 sur 6' }], 'palier/0', 'Encore une Compétence de race à +3.'),
+    pageDeLaCreation('creation-competences-de-race', 'skills.race', competencesDeRace(), [...ACQUIS, { rubrique: 'Compétences de race', valeur: '5 sur 6' }], 'palier/0', { refus: 'Encore une Compétence de race à +3.' }),
     pageDeLaCreation('creation-competences-de-carriere', 'skills.career', competencesDeCarriere(),
-      [...ACQUIS, { rubrique: 'Compétences de race', valeur: 'Six augmentées' }, { rubrique: 'Compétences de carrière', valeur: '34 sur 40' }], 'competence/0', 'Six Augmentations restent à répartir.'),
-    talents('creation-talents', { de: 24, nom: 'Chanceux' }, false),
-    talents('creation-talents-doublon', { de: 68, nom: 'Perspicace', doublon: { raison: 'Maxi atteint : sans effet si gardé', relance: 'Relancer Perspicace' } }, false),
-    talents('creation-talents-sorts-mineurs', { de: 24, nom: 'Chanceux' }, true),
+      [...ACQUIS, { rubrique: 'Compétences de race', valeur: 'Six augmentées' }, { rubrique: 'Compétences de carrière', valeur: '34 sur 40' }], 'competence/0', { refus: 'Six Augmentations restent à répartir.' }),
+    pageDesTalents('creation-talents', { de: 24, nom: 'Chanceux' }, false),
+    pageDesTalents('creation-talents-doublon', { de: 68, nom: 'Perspicace', etat: 'Maxi atteint : sans effet si gardé', relance: 'Relancer Perspicace' }, false),
+    pageDesTalents('creation-talents-sorts-mineurs', { de: 24, nom: 'Chanceux' }, true),
     {
       nom: 'creation-possessions', gabarit: 'fiche', etapes: ETAPES, rang: 8,
       page: {
