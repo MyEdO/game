@@ -33,11 +33,11 @@ export const mesureDesBlessures = (pv: number, max: number): string =>
 
 /** Une case de Caractéristique : son abréviation, `sur` ce qui se lit au-dessus de la valeur, sa valeur, `sous` ce qui se
  *  lit dessous (HTML rendu), `marquee` : cernée de laiton ; `reglage` : son −/+ autour de la valeur (`moinsPlus`) ;
- *  `apercu` : son détail au survol. */
-export interface CaseDeCarac { abr: string; valeur: number | string; sur?: string; sous?: string; marquee?: boolean; reglage?: Reglage; apercu?: Apercu }
-export const caseDeCarac = ({ abr, valeur, sur = '', sous = '', marquee = false, reglage, apercu }: CaseDeCarac): string => {
+ *  `apercu` : son détail au survol ; `attrs` : ceux de sa racine (le geste qu'elle joue). */
+export interface CaseDeCarac { abr: string; valeur: number | string; sur?: string; sous?: string; marquee?: boolean; reglage?: Reglage; apercu?: Apercu; attrs?: string }
+export const caseDeCarac = ({ abr, valeur, sur = '', sous = '', marquee = false, reglage, apercu, attrs = '' }: CaseDeCarac): string => {
   const v = `<span class="v chiffres">${valeur}</span>`;
-  return `<div class="carac${marquee ? ' marquee' : ''}"${apercu ? apercuDe(apercu) : ''} data-primitive="caseDeCarac"><span class="ab">${esc(abr)}</span>${sur}${reglage ? moinsPlus(v, reglage) : v}${sous}</div>`;
+  return `<div class="carac${marquee ? ' marquee' : ''}" ${attrs}${apercu ? apercuDe(apercu) : ''} data-primitive="caseDeCarac"><span class="ab">${esc(abr)}</span>${sur}${reglage ? moinsPlus(v, reglage) : v}${sous}</div>`;
 };
 
 /** L'identité : le `portrait` rendu, le `nom`, ses `lignes` (ce qu'il est), une `precision` en note, ses Blessures, le
@@ -284,14 +284,14 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const jetons = elementsDeLaPlace(identite.places.reserves, lues).filter((e): e is Puce => e.type === 'puce');
   const placesDuPorteur = Object.values(identite.places).flatMap((p) => elementsDeLaPlace(p, lues));
   const restes = [...porteur.elements.filter((e) => !placesDuPorteur.includes(e)), ...(z['fiche.source'] ?? [])];
-  const cases = (z['fiche.profil'] ?? []).map((p) => `<div class="c" ${gesteDeLaPuce(p)}${p.detail ? apercuDe({ nom: esc(p.detail) }) : ''}><span class="ab">${esc(p.libelle)}</span><span class="v">${esc(p.valeur ?? '')}</span></div>`).join('');
+  const cases = (z['fiche.profil'] ?? []).map((p) => caseDeCarac({ abr: p.libelle, valeur: esc(p.valeur ?? ''), attrs: gesteDeLaPuce(p), ...(p.detail ? { apercu: { nom: esc(p.detail) } } : {}) })).join('');
   const tete = auxPlaces('identite-du-heros', {
     portrait: d.portrait(porteur.id, 'affiche'),
     reserves: reserves(jetonsDesReserves(jetons, d), 'grand'),
     nom: `${nomme({ texte: esc(porteur.nom), taille: 'grand', cle: 'nom' })}${lignes.join('')}`,
     mesures: mesures.join(''),
     etats: restes.map((e) => (e.type === 'puce' ? `<span ${gesteDeLaPuce(e)}>${etiquette({ texte: esc(e.libelle), variante: e.jeu ? 'pastille' : 'rectangle', teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>` : dessinerLesElements([e], d))).join(''),
-    profil: cases && `${rubrique({ texte: MOTS.profil })}<div class="cases">${cases}</div>`,
+    profil: cases && `${rubrique({ texte: MOTS.profil })}<div class="profil-en-cases">${cases}</div>`,
   }, 'ficheDuHeros');
   const toutes = z['fiche.sections'] ?? [];
   const placees = Object.entries(sections.places).flatMap(([ou, p]) => elementsDeLaPlace({ ...p, ids: p.ids.slice(0, 1) }, z).flatMap((e) => (e.type === 'entite' ? [[ou, e] as const] : [])));

@@ -16,12 +16,8 @@
 .scene-fixe:has(#identite) .identite-du-heros [data-place$="/etats"]>[data-jeu]{cursor:pointer}
 .scene-fixe:has(#identite) .identite-du-heros [data-place$="/etats"]>[data-id="bourse"]{flex:0 0 100%}
 .scene-fixe:has(#identite) .identite-du-heros [data-place$="/profil"]{display:flex;flex-direction:column;gap:3px}
-.scene-fixe:has(#identite) .identite-du-heros .cases{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
-.scene-fixe:has(#identite) .identite-du-heros .c{display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
-.scene-fixe:has(#identite) .identite-du-heros .c:not(:nth-child(6n+1)){border-left:1px solid var(--filet-encre)}
-.scene-fixe:has(#identite) .identite-du-heros .c:nth-child(n+7){border-top:1px solid var(--filet-encre)}
-.scene-fixe:has(#identite) .identite-du-heros .c .ab{font-family:"Fell SC";font-size:11.5px;line-height:14px;letter-spacing:.8px;color:var(--rouille)}
-.scene-fixe:has(#identite) .identite-du-heros .c .v{font-family:"Chiffres";font-size:19px;line-height:23px;color:var(--encre)}
+.scene-fixe:has(#identite) .identite-du-heros .profil-en-cases{flex:1;grid-auto-rows:1fr}
+.scene-fixe:has(#identite) .identite-du-heros .profil-en-cases .carac{justify-content:center;cursor:pointer}
 
 /* les possessions */
 .scene-fixe:has(#identite) .sections>.fond{display:flex;flex-direction:column}
