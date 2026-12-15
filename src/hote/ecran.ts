@@ -1487,6 +1487,16 @@ const LIBELLE_DE_PRIVATION = {
   faim: 'prov.faim', soif: 'prov.soif', froid: 'exp.labelFroid', chaleur: 'exp.labelChaleur', air: 'suff.libelle',
 } as const satisfies Record<Extract<FaitVisible, { genre: 'privation' }>['besoin'], MsgKey>;
 
+/** La puce d'une désignation : l'option retenue pour l'emplacement de carrière, le composant et son Sort, la personne
+ *  désignée. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327 */
+function puceDeDesignation(d: Extract<FaitVisible, { genre: 'designation' }>['designe'], cle: string, ton: Ton): Puce {
+  switch (d.quoi) {
+    case 'creneau': return puce(cle, 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent), t('ecran.designation.creneau'), null, ton);
+    case 'composant': return puce(cle, d.objet.nom, t('ecran.designation.composant', { spell: refLabel('spells', d.sort) }), null, ton);
+    case 'personne': return puce(cle, t('ecran.designation.personne'), d.personne.nom, null, ton);
+  }
+}
+
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
 type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
 function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
@@ -1541,6 +1551,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'equipage': return puce(`${cle}/equipage/${i}`, t('ecran.bien.equipage'), avecSigne(f.valeur), f.role?.nom ?? null, ton);
     case 'chargement': return puce(`${cle}/chargement/${f.contenu}/${i}`, f.objet ? f.objet.nom : t('ecran.bien.eau'), avecSigne(f.valeur), f.porteur?.nom ?? null, ton);
     case 'amelioration': return puce(`${cle}/amelioration/${f.amelioration.id}/${i}`, f.amelioration.nom, avecSigne(f.valeur), null, ton);
+    case 'designation': return puceDeDesignation(f.designe, `${cle}/designation/${f.designe.quoi}/${i}`, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom, t(`ecran.objet.${f.issue}`), null, ton);
   }
 }

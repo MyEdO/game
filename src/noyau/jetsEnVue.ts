@@ -91,6 +91,7 @@ import {
   type DureeDuFait,
   type FaitApplique,
   type FaitDeChargement,
+  type FaitDeDesignation,
   type FaitDeJauge,
   type IssueDeMaladie,
   type IssueDObjet,
@@ -470,6 +471,16 @@ export interface DetailDAmelioration {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327
+ */
+export interface DetailDeDesignation {
+  /** Ce que la cible désigne : l'option d'un emplacement de carrière (`creneau`, sa Compétence ou son Talent), le Sort
+   *  qu'un composant sert (`composant`, l'objet et son Sort), ou la personne envers qui un effet est tenu (`personne`). */
+  designe: FaitDeDesignation['designe'];
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `equipage`. MDG 12 l.85 ; MDG 14 l.293-302
  */
 export interface DetailDEquipage {
@@ -547,7 +558,9 @@ export type DetailDeConsequence =
   /** Genre `chargement`. */
   | DetailDeChargement
   /** Genre `amelioration`. */
-  | DetailDAmelioration;
+  | DetailDAmelioration
+  /** Genre `designation`. */
+  | DetailDeDesignation;
 
 /**
  * @contrat Vue

@@ -29,6 +29,7 @@ import {
   casesDeMain,
   mainsDuPorteur,
   setCompatibleAvecSangle,
+  objetTenu,
   unitesDeLObjet,
 } from '../engine/items';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
@@ -170,6 +171,7 @@ import {
   retirerPourLaDestinee,
 } from './successionDeDestinee';
 import { garanti } from '../lib/garanti';
+import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
 
@@ -670,8 +672,7 @@ export function designerLeCreneau(get: Get, set: Set, heroId: string, slotKey: s
       refus = t('pf.designateRefused', { name: nomDe(h), reason: verdict.refus });
       return h;
     }
-    const label = refLabel(slot.kind === 'skill' ? 'skills' : 'talents', option, undefined, cat); // AFFICHAGE seul
-    msg = ligneDeTexte(t('pf.designated', { name: nomDe(h), label }));
+    msg = entreeDeFait(h, { genre: 'designation', cible: h.id, camp: campOf(h), valeur: 0, designe: slot.kind === 'skill' ? { quoi: 'creneau', competence: option } : { quoi: 'creneau', talent: option } });
     return verdict.heros;
   }));
   if (msg) get().ecrireAuJournal(msg);
@@ -792,7 +793,7 @@ export function refusAchatDeComposant(hero: Combatant | undefined, spellId: stri
 export function refusDeDesignation(hero: Combatant, uid: string, spellId: string, cat: Catalogue = catalogueDuProcessus()): string | null {
   const it = garanti(hero.items?.find((i) => i.uid === uid), uid, 'objet du héros');
   if (!itemCapability(it, 'isSpellComponent')) return t('pf.componentNotAComponent', { item: it.label });
-  if (it.sortLie) return t('pf.componentAlreadyBound', { item: it.label, spell: entreeDe('spells', it.sortLie, cat)?.label ?? it.sortLie });
+  if (it.sortLie) return t('pf.componentAlreadyBound', { item: it.label, spell: garanti(entreeDe('spells', it.sortLie, cat), it.sortLie, 'Sort lié au composant').label });
   return refusDuSortDuComposant(hero, spellId, cat);
 }
 
@@ -808,7 +809,8 @@ export function designerLeComposant(get: Get, set: Set, uid: string, spellId: st
   mutLoadout(set, heroId, (c) => {
     c.items!.find((i) => i.uid === uid)!.sortLie = spellId;
   });
-  get().ecrireAuJournal(ligneDeTexte(t('pf.componentBound', { name: nomDe(hero), spell: entreeDe('spells', spellId, cat)!.label })));
+  const it = hero.items!.find((i) => i.uid === uid)!;
+  get().ecrireAuJournal(entreeDeFait(hero, { genre: 'designation', cible: hero.id, camp: campOf(hero), valeur: 0, designe: { quoi: 'composant', objet: objetTenu(it), sort: { id: spellId } } }));
 }
 
 const LONGUEUR_DE_LA_DESTINEE = 300;
