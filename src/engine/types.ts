@@ -17,6 +17,7 @@ import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete'
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { CibleEtendue, ModeDeTouche, NatureDeMention } from '../data/schemas/grammaire/valeurs';
+import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
@@ -861,9 +862,9 @@ export interface ActiveEffect {
   competencesDeRelance?: string[];
   /** La relance gratuite (`freeReroll`) ne vaut qu'après un échec. LDB 41 l.64 ; CRB 066 l.101 */
   relanceSurEchecSeulement?: true;
-  /** « Deux lancers, choisissez le meilleur » quand le PORTEUR inflige une Blessure Critique
-   *  (Bénédiction de Sauvagerie, LDB 41) — lu par `resolveCritique` via l'attaquant. */
-  critRollTwice?: boolean;
+  /** Les dés que le porteur lance deux fois pour garder l'un tant que l'effet dure (op `critTwice`), lus par
+   *  `lanceDeuxFois`. LDB 41 l.170 */
+  deuxJets?: GenreDeDeuxJets[];
   /** « Ne subit aucune pénalité causée par les États » (Endurance de l'anachorète, LDB 42) —
    *  lu par combatTestPenalty/testStatePenalty. */
   ignoreStatePenalties?: boolean;

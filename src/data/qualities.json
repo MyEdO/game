@@ -1512,6 +1512,9 @@
           "book": "core-rulebook-5e",
           "page": 305,
           "note": "CRB 086 l.302-304 ; CRB 086 l.214 ; LDB 62 l.327"
+        },
+        "capabilities": {
+          "critiqueAuPlusBas": true
         }
       }
     ]

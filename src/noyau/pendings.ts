@@ -625,7 +625,7 @@ export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {
    *  l'ouverture ; offre l'auto-succès via `jetResister('corruption')`. */
   menace?: MenaceId;
 }
-/** Contexte d'un Critique (qui l'inflige + l'arme/sort en libellé) — modale enrichie + B. de Sauvagerie.
+/** Contexte d'un Critique (qui l'inflige + l'arme/sort en libellé) — modale enrichie + garde de sa sévérité.
  *  Forme identique au `ctx` d'`applyCriticalToTarget` : source UNIQUE du type. */
 export interface DeviationCtx {
   attackerId?: string;
@@ -634,7 +634,9 @@ export interface DeviationCtx {
   /** Arme RÉELLE de l'attaquant (≠ `weapon`, son libellé d'affichage) — permet au bus d'émettre `onCrit`
    *  d'un Critique OPPOSÉ / dévié avec les Atouts d'arme du porteur (Taillade → Hémorragique, #316). */
   weaponObj?: Weapon;
-  critTwice?: boolean;
+  /** La garde de la sévérité tirée deux fois (`combatFlow.gardeDuCritique`) : au choix du porteur, ou imposée au plus
+   *  bas ; absente, un seul jet. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
+  critTwice?: 'auChoix' | 'auPlusBas';
   /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.584). */
   coup?: CoupDeTouche;
 }
@@ -738,7 +740,8 @@ export type PendingCritSeverity = CoupSuspendu & {
   origine: OrigineCritique;
   /** Les Blessures critiques du coup déjà tranchées, avant celle-ci (#1595 c.6220635824). */
   decides: readonly DecisionDeCritique[];
-  twice?: boolean; // LDB 41 l.170 — pose `keepHighest: 2` sur la déclaration et garde la bifurcation AA
+  /** La garde de la sévérité (`DeviationCtx.critTwice`) : elle double l'étape et garde la bifurcation AA. LDB 41 l.170 */
+  twice?: DeviationCtx['critTwice'];
 };
 /**
  * LE REBOND d'un Projectile « Attaques en chaîne » (op `chain`, `LDB 47 l.340`) en DONNÉE (#1508) : ce
@@ -1948,8 +1951,7 @@ export type CascadeActorCounter = 'sinPoints';
 /**
  * LE DÉ D'UNE ÉTAPE DE CASCADE — la DÉCLARATION, sérialisable (coop) : quel
  * modificateur appliqué au naturel (`mod`, `modPerActor`), quel dé IMPOSÉ (`forcedRoll` — dé posé par
- * un siège, ou injection d'un résolveur moteur), combien de tirages dont on retient le meilleur
- * (`keepHighest`). `result` absent = dé non jeté (interaction `'de'`).
+ * un siège, ou injection d'un résolveur moteur). `result` absent = dé non jeté (interaction `'de'`).
  *
  * FORME UNIQUE des deux LECTURES du dé : nue (le total EST la conséquence — hauteur de chute, unités
  * d'une amputation, dés de dégâts) et en TABLE (`CascadeTableDecl` ci-dessous, qui l'ÉTEND d'un
@@ -1966,13 +1968,6 @@ export interface CascadeDeTirage {
    *  l'étape ferait tirer une rafale de Colères au compteur périmé (la 1ʳᵉ expie, la 2ᵉ garderait
    *  l'ancien total). Le `mod` posé à la construction reste ADDITIF (les deux se cumulent). */
   modPerActor?: { counter: CascadeActorCounter; factor: number };
-  /** N tirages NATURELS, dont l'étape retient le PLUS ÉLEVÉ (défaut 1). Déclaré par la situation qui
-   *  multiplie le lancer : Bénédiction de Sauvagerie, LDB 41 l.170 — « Quand votre cible inflige par la
-   *  suite des Blessures Critiques, effectuez deux lancers et choisissez le meilleur résultat. » Le RAW
-   *  confie le tri au porteur béni ; « le plus élevé » est la POLITIQUE appliquée à un choix non
-   *  surfacé (attaquant conduit par l'IA, cadence auto), et la surface joueur de ce choix est portée
-   *  par #982. `forcedRoll` PRIME (un dé POSÉ n'est jamais re-tiré, cf. `roulerDe`). */
-  keepHighest?: number;
   /** UNITÉ du total, pour la rangée qui le montre (« m », « jours », « Blessures ») — AFFICHAGE pur :
    *  aucune logique ne la lit. Absente = le total se lit nu. */
   unite?: string;

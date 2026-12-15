@@ -242,7 +242,7 @@ import {
 } from './combat/desengagement';
 import { adversairesEngages, bouclierDuBinomeEnJeu, effectifAuContactParmi, surnombreDeLAttaque } from './combat/surnombre';
 import { ancreDeLaScene, corpsDe, distanceDeCombat, distanceDeContact, footprintN, footprintChebyshev } from './monde/footprint';
-import { isUnbreakable, hasQuality, dangerousNine, hasBladeTrap, strikesLast, bouclierQuiCompte } from '../engine/qualities/dispatch';
+import { isUnbreakable, hasQuality, dangerousNine, hasBladeTrap, strikesLast, bouclierQuiCompte, qualiteACapacite } from '../engine/qualities/dispatch';
 import {
   applyTriggeredEffects,
   maneuverEffectsOf,
@@ -268,7 +268,7 @@ import {
   canPreemptRanged,
   tirRapideDe,
   hasInstinctiveDiction,
-  hasCritRollTwiceTalent,
+  lanceDeuxFois,
   fleeMovementBonus,
   attackModesFor,
   secondeArmeSansMomentum,
@@ -552,14 +552,15 @@ import {
 } from '../engine/creatureAttacks';
 import { consumeActiveFlag, hasActiveFlag } from '../engine/activeFlags';
 
-/** Deux lancers de Blessure Critique, dont le porteur CHOISIT le résultat gardé (LDB 41 l.170) :
- *  Bénédiction de Sauvagerie (drapeau TEMPORAIRE `hasActiveFlag`) OU Frappe blessante — variante AA
- *  (AA 13 l.57, capacité PERMANENTE de talent `hasCritRollTwiceTalent`). Point de fusion UNIQUE —
- *  `resolveCritique` ne connaît que le booléen, et le tri des deux dés se déclare sur l'étape à table
- *  (`CascadeTableDecl.keepHighest` : politique du maximum, défaut de l'IA — le choix que le RAW
- *  confie au porteur n'est pas surfacé au joueur, #982). */
-function critRollTwiceFor(c: Combatant | undefined | null, cat: Catalogue): boolean {
-  return !!c && (hasActiveFlag(c, 'critRollTwice') || hasCritRollTwiceTalent(c, cat));
+/** La garde de la sévérité d'une Blessure critique que `c` inflige avec `arme` : au choix du porteur (`lanceDeuxFois`
+ *  `critique`), imposée au plus bas (capacité `critiqueAuPlusBas` de l'arme), un seul jet sans l'une ni l'autre ou avec
+ *  les deux, qui s'annulent (valeur maison révisable, #6968). Point de fusion unique. LDB 41 l.170 ; AA 13 l.57 ;
+ *  CRB 086 l.304 ; CRB 024 l.54 */
+function gardeDuCritique(c: Combatant | undefined | null, arme: Weapon | undefined, cat: Catalogue): DeviationCtx['critTwice'] {
+  const auChoix = !!c && lanceDeuxFois(c, 'critique', cat);
+  const auPlusBas = qualiteACapacite(arme, 'critiqueAuPlusBas', cat) !== undefined;
+  if (auChoix === auPlusBas) return undefined;
+  return auChoix ? 'auChoix' : 'auPlusBas';
 }
 import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironmentBonus, domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { decayZones, discTiles, wallTiles, clampZoneTiles, resolveZoneMeters, casesDeLaZdE, casesCouvrent, type BattleZone } from './monde/zones';
@@ -976,6 +977,8 @@ import {
   pushTableDone,
   pushTable,
   pushChoice,
+  gardeDeDeuxJets,
+  plusBas,
   choiceStep,
   pushBand,
   pushDisplay,
@@ -1240,13 +1243,13 @@ export function strayShotVictim(res: AttackResult, penalite: Parameters<typeof r
   return engages[rng.int(0, engages.length - 1)];
 }
 
-/** Les engagés de `cible`, `attaquant` exclu, quand son tir est un tir dans la mêlée : la rangée en vigueur existe et
+/** Les engagés de `cible`, `attaquant` compris, quand son tir est un tir dans la mêlée : la rangée en vigueur existe et
  *  la cible est engagée avec l'un de ceux que nomme son `engageeAvec` (un allié de l'attaquant, ou quiconque) ; aucun
  *  sinon. LDB 14 l.114 ; CRB 036 l.203 */
 export function engagesDuTirDansLaMelee(battle: BattleState, attaquant: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const rangee = rangeeDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', cat);
   if (!rangee) return [];
-  const engages = engagesDe(cible, battle.combatants, cat).filter((c) => c.id !== attaquant.id);
+  const engages = engagesDe(cible, battle.combatants, cat);
   const allie = (c: Combatant) => relationBetween({ id: attaquant.id, camp: campOf(attaquant) }, { id: c.id, camp: campOf(c) }) === 'allie';
   return rangee.engageeAvec !== 'allie' || engages.some(allie) ? engages : [];
 }
@@ -1425,7 +1428,7 @@ function visibiliteDeLAttaque(get: Get<JeuAvecCatalogue>, weapon: Weapon, distan
 /** Environnement d'attaque (LdV/couvert/météo/mouvement/tir-mêlée/surnombre/monture) — SOURCE UNIQUE
  *  des modificateurs positionnels/scéniques, partagée par la RÉSOLUTION (`resolveAttack`) ET l'APERÇU
  *  (`previewAttack`), pour que l'aperçu affiche EXACTEMENT ce que le jet appliquera (R4). Pur (lit l'état).
- *  `blocked` = tir sans Ligne de Vue ; `inMelee` (les engagés de la cible, tireur exclu, quand le tir est dans la
+ *  `blocked` = tir sans Ligne de Vue ; `inMelee` (les engagés de la cible, tireur compris, quand le tir est dans la
  *  mêlée, vide sinon), `crowd`/`cm` servent à la résolution (tir dévié, « Tirer dans le tas ») — l'aperçu n'utilise que `env`/`blocked`. */
 export interface AttackEnv { env: LigneDeModificateur[]; blocked: boolean; inMelee: Combatant[]; crowd: Combatant[]; cm: LigneDeModificateur | null; flankRear?: boolean; }
 export function attackEnv(
@@ -1686,7 +1689,7 @@ function tirDevieDansLaMelee(
   const l = ligneDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', { canal: 'distance' }, cat);
   const penalite = l && 'sens' in l ? (l.sens === 'desavantage' ? { ...l, sens: l.sens } : null) : l;
   if (!penalite) return { res };
-  const ally = strayShotVictim(res, penalite, inMelee, battleRng(), cat);
+  const ally = strayShotVictim(res, penalite, inMelee.filter((c) => c.id !== attacker.id), battleRng(), cat);
   if (!ally) return { res };
   const ad = res.attackerDetail!;
   const atk = rejeuSansLaLigne(hydrateAttackTR(ad, cat), penalite, getTestPolicy(cat));
@@ -2761,33 +2764,39 @@ export function critSeverityDecl(
   return {
     tableId: tableDeSeverite(jeu, critTableKeyFor(location), cat),
     mod: REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat), clamp: 'minimum',
-    ...(twice ? { keepHighest: 2 } : {}),
   };
 }
 
+/** L'étape de sévérité `etape` d'une Blessure critique que `choisit` inflige : doublée par la porte de garde sous
+ *  `garde` (`gardeDuCritique`), imposée au plus bas sous `auPlusBas`. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
+function etapeDeSeverite(get: Get, etape: TableSpec, choisit: string, garde: DeviationCtx['critTwice']): BuiltCascadeStep | undefined {
+  return garde ? gardeDeDeuxJets(get, etape, choisit, garde === 'auPlusBas' ? plusBas : undefined) : tableStep(etape);
+}
+
 /**
- * SEAM du d100 de SÉVÉRITÉ d'une Blessure critique (#942 L4) : le dé passe par le résolveur d'étape
- * UNIQUE (`rollTableStep`) — Sauvagerie comprise (`keepHighest` : les DEUX lancers sont consommés là,
- * et le dé RETENU est celui qui s'affiche) — puis le moteur (`resolveCritique`) résout la ligne sur CE dé
- * naturel. Rend le Critique ET la déclaration résolue (portée par l'étape poussée → dé et ligne
- * visibles, journal « dé fixé » compris).
+ * SEAM du d100 de SÉVÉRITÉ d'une Blessure critique tirée hors de toute fenêtre (#942 L4) : le dé passe par la porte
+ * (`etapeDeSeverite`), le jet gardé d'une sévérité doublée étant celui que la porte retient d'office ; puis le moteur
+ * (`resolveCritique`) résout la ligne sur CE dé naturel. Rend le Critique ET la déclaration résolue.
  *
- * `forcedNatural` = dé POSÉ (mode table) : aucun dé consommé, et `keepHighest` ne s'applique pas
- * (`rollTableStep` : `forcedRoll` PRIME). Le multi-lancer (`LDB 41 l.170`, `AA 13 l.57`) confie le
- * résultat gardé au porteur ; un dé posé nomme ce résultat directement — le RAW n'impose ici aucune
- * contrainte défavorable qu'un dé unique escamoterait. `twice` reste passé au moteur : il ne pèse
- * plus sur les dés (déjà tirés ici) mais garde la bifurcation AA exacte (`critSeverityInSeam`).
+ * `forcedNatural` = dé POSÉ (mode table) : aucun dé consommé, aucune garde (`gardeDeDeuxJets`). `garde` garde aussi
+ * la bifurcation AA exacte (`critSeverityInSeam`). LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304
  */
 export function resolveCritSeverity(
-  target: Combatant, location: HitLocation, overkill: number, twice?: boolean, forcedNatural?: number, ctx?: TableStepCtx,
+  target: Combatant, location: HitLocation, overkill: number, garde: DeviationCtx['critTwice'], forcedNatural: number | undefined,
+  ctx: TableStepCtx & { choisit?: string },
 ): { crit: CriticalResolved; table?: CascadeTableDone } {
-  const cat = catalogueDu(ctx?.get() ?? {});
-  if (!critSeverityInSeam(twice, cat)) {
-    return { crit: resolveCritique('aa', target, location, battleRng(), { overkill, twice }, cat) };
+  const cat = catalogueDu(ctx.get());
+  if (!critSeverityInSeam(!!garde, cat)) {
+    return { crit: resolveCritique('aa', target, location, battleRng(), { overkill }, cat) };
   }
-  const decl = critSeverityDecl(target, location, overkill, twice, cat);
-  const rolled = rollTableStep({ ...decl, forcedRoll: forcedNatural }, battleRng(), ctx);
-  const crit = resolveCritique(jeuDeCritique(twice, cat), target, location, battleRng(), { overkill, twice, forcedRoll: rolled.roll }, cat);
+  const decl: CascadeTableDecl = { ...critSeverityDecl(target, location, overkill, !!garde, cat), forcedRoll: forcedNatural };
+  const etape = etapeDeSeverite(ctx.get, {
+    id: `severite-${target.id}-${location}`, kind: 'deviation', actorId: target.id, label: tr('step.blessureCritique'), table: decl,
+    stake: combatStakeRef('critique-severite', undefined, cat),
+  }, ctx.choisit ?? target.id, garde);
+  const gardee = etape?.deuxJets?.jets[Number(etape.chosen ?? etape.defaultChoice)];
+  const rolled = gardee && 'lines' in gardee ? gardee : rollTableStep(decl, battleRng(), ctx);
+  const crit = resolveCritique(jeuDeCritique(!!garde, cat), target, location, battleRng(), { overkill, forcedRoll: rolled.roll }, cat);
   return { crit, table: { ...decl, forcedRoll: rolled.roll, result: rolled } };
 }
 
@@ -2922,12 +2931,13 @@ export function faitsPrevusDuCritique(s: Jeu & Partial<CatalogueDeLaPartie>, dev
   if (dev.mode !== 'self') {
     const attaquant = porteurParId(s, dev.attackerId);
     if (!attaquant) return [];
-    twice = critRollTwiceFor(attaquant, cat);
+    const coup = dev.mode === 'marin' ? dev.coupDuMarin : dev;
+    twice = gardeDuCritique(attaquant, coup.mode === 'melee' ? coup.weapon : undefined, cat);
     const { compte, lieu: duCoup } = recompteurDuCoup(attaquant, porteur, dev, cat)(dev.decides.filter((d) => d.deviation === 'devier').length);
     if (compte.blessures > 0) dejaBlesse = duCoup;
     sansReactionAuxEtats(() => preEncaisser(cible, duCoup, compte.blessures, dev, null, cat));
   }
-  const jeu = jeuDeCritique(twice, cat);
+  const jeu = jeuDeCritique(!!twice, cat);
   const plaies = jeu === 'crb' ? plaiesDuCoup(porteur, dejaBlesse) : new Map<HitLocation, number>();
   const ctx = { now: s.gameTime, catalogue: cat };
   const localisation: FaitApplique = { genre: 'localisation', cible: cible.id, camp: campOf(cible), valeur: lieu };
@@ -2968,7 +2978,7 @@ export function applyCriticalToTarget(
   log: EntreeDuJournal[],
   set: SetFn,
   opts: {
-    ctx?: DeviationCtx; // qui inflige le coup + l'arme (→ modale enrichie) ; critTwice = B. de Sauvagerie de l'attaquant
+    ctx?: DeviationCtx; // qui inflige le coup + l'arme (→ modale enrichie) ; critTwice = garde de la sévérité
     prerolled?: CriticalResolved; // Critique déjà tiré (déviation : on a montré CE Critique → on l'applique tel quel, sans re-tirer)
     suppressReveal?: boolean; // la modale de déviation a DÉJÀ affiché le Critique → ne pas re-pousser une révélation
     /** D'où naît la Blessure (Personnage) : titre de sa révélation. */
@@ -3004,11 +3014,11 @@ export function applyCriticalToTarget(
   // honore aussi la loc choisie « Je ne faillirai pas ! » / le Critique pré-montré ; overkill = loc de
   // touche) et passée telle quelle : `applyCriticalToTarget` ne re-tire JAMAIS la loc → zéro double tirage.
   const loc = location;
-  const severity = prerolled ? undefined : resolveCritSeverity(target, loc, overkill, ctx?.critTwice, undefined, { get });
+  const severity = prerolled ? undefined : resolveCritSeverity(target, loc, overkill, ctx?.critTwice, undefined, { get, choisit: ctx?.attackerId });
   const crit = prerolled ?? severity!.crit;
   surLeCritique?.(crit);
   // AA 07 l.79
-  const jeu = jeuDeCritique(ctx?.critTwice, cat);
+  const jeu = jeuDeCritique(!!ctx?.critTwice, cat);
   const aaTrivial = critiqueTriviale(jeu, crit.critique.localisation, crit.roll, cat);
   const critiqueId = ouvrirLeCritique(target, crit.critique.rangee.id, jeu);
   if (!critiqueId && !aaTrivial) target.criticalWounds = (target.criticalWounds ?? 0) + 1;
@@ -3314,9 +3324,9 @@ interface DeviationStepSpec {
   pretire?: PendingDeviation;
 }
 
-/** Pousse l'étape « Blessure critique » — tirage de sévérité et/ou choix Dévier/Subir dans UNE fenêtre.
- *  Builder UNIQUE des 3 chemins. Rend l'id de l'étape poussée. */
-function pushDeviationStep(set: SetFn, spec: DeviationStepSpec, cat: Catalogue): string {
+/** Pousse l'étape « Blessure critique » — tirage de sévérité et/ou choix Dévier/Subir dans UNE fenêtre, la sévérité
+ *  doublée par sa garde (`etapeDeSeverite`). Builder UNIQUE des 3 chemins. Rend l'id de l'étape poussée. */
+function pushDeviationStep(get: Get, set: SetFn, spec: DeviationStepSpec, cat: Catalogue): string {
   let etapeId = '';
   const options = spec.offerte
     ? [{ key: 'devier', label: tr('opt.devier') }, { key: 'subir', label: tr('opt.subir') }]
@@ -3328,7 +3338,7 @@ function pushDeviationStep(set: SetFn, spec: DeviationStepSpec, cat: Catalogue):
   // FABRIQUE : « il distingue deux étapes de MÊME clé dans une séquence »).
   if (spec.severite) {
     const sev = spec.severite;
-    pushTable(set, (index) => ({
+    pushStep(set, (index) => etapeDeSeverite(get, {
       id: (etapeId = `cons-deviation-${spec.targetId}-${sev.charge.location}-${index}`),
       // Le titre d'étape porte la LOCALISATION : c'est elle qui dit sur QUELLE table le dé se pose.
       kind: 'deviation', actorId: spec.targetId, icon: 'journal/critique',
@@ -3339,7 +3349,7 @@ function pushDeviationStep(set: SetFn, spec: DeviationStepSpec, cat: Catalogue):
       // Avant le dé, l'enjeu est celui du TABLEAU (fiche `blessures-critiques`) ; après, la re-pose
       // le fait descendre à la Blessure tirée (catégorie déclarée par la table de la Localisation).
       stake: combatStakeRef('critique-severite', undefined, cat),
-    }));
+    }, sev.charge.attackerId, sev.charge.twice), 'combat');
     return etapeId;
   }
   const dev = spec.pretire!;
@@ -3410,17 +3420,17 @@ export function applyCoupCritiqueSec(
     breakBacleArmour(victim, loc, log, cat);
     return;
   }
-  // B. de Sauvagerie (LDB 41) : l'attaquant à l'origine du double tire deux lancers de Critique.
+  // LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304
   const heroConcerned = victim.kind === 'heros' || auteur?.kind === 'heros';
-  const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.kind, critTwice: auteur ? critRollTwiceFor(auteur, cat) : undefined };
+  const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.kind, critTwice: gardeDuCritique(auteur, ctx.weaponObj, cat) };
   const deviable = regleActive('combat-deviation-critique', cat) && deviatableArmourAt(victim, loc, cat);
   if (deviable && !tenuParUnHumain(get(), victim.id)) {
     if (autoDeviate(set, victim, loc, ctx, roll, log, heroConcerned, cat)) { breakBacleArmour(victim, loc, log, cat); return; }
   } else if (deviable) {
     // Porteur blindé TENU : on SUSPEND pour son choix Dévier/Subir (étape `self`, Critique « sec » pré-tiré).
-    const { crit } = resolveCritSeverity(victim, loc, 0, c2.critTwice, undefined, { get });
+    const { crit } = resolveCritSeverity(victim, loc, 0, c2.critTwice, undefined, { get, choisit: c2.attackerId });
     const reveal = previewCritEntry(victim, crit, entree.origine, ctx);
-    const etapeId = pushDeviationStep(set, { targetId: victim.id, offerte: true, pretire: {
+    const etapeId = pushDeviationStep(get, set, { targetId: victim.id, offerte: true, pretire: {
       mode: 'self', attackerId: ctx.attackerId ?? '', targetId: victim.id, location: loc, crit,
       origine: entree.origine, overkill: 0, reveal, resumeAfter: true, ctx: c2,
     } }, cat);
@@ -3543,7 +3553,8 @@ interface PlanDesCritiques {
   decides: readonly DecisionDeCritique[];
   /** Sous-attaque, porteur non tenu : aucune étape ; Surpris conservé (LDB 16 l.139 ; LDB 63 l.30). */
   sousAttaque: boolean;
-  twice: boolean;
+  /** La garde de la sévérité (`gardeDuCritique`). */
+  twice: DeviationCtx['critTwice'];
 }
 
 const libelleDuCoup = (coup: CoupSuspendu): string | undefined => {
@@ -3571,20 +3582,20 @@ function planifierLesCritiques(get: Get, set: SetFn, p: PlanDesCritiques): { pla
   if (!fenetre) return { plan, compte };
   const { entree, lieu: cloc, deviable } = fenetre;
   const charge = { attackerId: p.attacker.id, targetId: target.id, decides: plan };
-  if (critSeverityInSeam(twice, s.catalogue)) {
-    pushDeviationStep(set, {
+  if (critSeverityInSeam(!!twice, s.catalogue)) {
+    pushDeviationStep(get, set, {
       targetId: target.id, offerte: deviable,
       severite: {
-        decl: critSeverityDecl(target, cloc, entree.overkill, twice, s.catalogue),
+        decl: critSeverityDecl(target, cloc, entree.overkill, !!twice, s.catalogue),
         charge: { ...p.coup, ...charge, location: cloc, overkill: entree.overkill, origine: entree.origine, twice },
         label: stepPrecision(tr('step.blessureCritique'), locationLabel(cloc, target.bodyShape)),
       },
     }, s.catalogue);
     return null; // suspendu — la résolution part de l'applier 'deviation'
   }
-  const crit = resolveCritSeverity(target, cloc, entree.overkill, twice, undefined, { get }).crit;
+  const crit = resolveCritSeverity(target, cloc, entree.overkill, twice, undefined, { get, choisit: p.attacker.id }).crit;
   const reveal = previewCritEntry(target, crit, entree.origine, { attackerId: p.attacker.id, weapon: libelleDuCoup(p.coup) });
-  pushDeviationStep(set, { targetId: target.id, offerte: true, pretire: { ...p.coup, ...charge, crit, reveal, resumeAfter: true } }, s.catalogue);
+  pushDeviationStep(get, set, { targetId: target.id, offerte: true, pretire: { ...p.coup, ...charge, crit, reveal, resumeAfter: true } }, s.catalogue);
   return null; // suspendu — la résolution part de l'applier 'deviation'
 }
 
@@ -3612,7 +3623,7 @@ function deroulerLesCritiques(s: Jeu, p: PlanDesCritiques, cat: Catalogue): { pl
     const deviable = regime.fenetre && !!regleActive('combat-deviation-critique', cat)
       && deviatableArmourAt(apresDeviations(target, lieu, devies(), { casse }, cat), lieu, cat);
     if (deviable && !tenu) { plan.push({ deviation: 'devier', auto: true }); continue; }
-    if (!regime.fenetre || (p.sousAttaque && !tenu) || !(deviable || critSeverityInSeam(p.twice, cat))) { plan.push({}); continue; }
+    if (!regime.fenetre || (p.sousAttaque && !tenu) || !(deviable || critSeverityInSeam(!!p.twice, cat))) { plan.push({}); continue; }
     return { plan, compte, fenetre: { entree, lieu, deviable } };
   }
   return { plan, compte, fenetre: null };
@@ -3649,7 +3660,7 @@ export function faitsAuJet(
   const tiers = touche.encaisses.flatMap(({ porteur, pb }) => blessures(porteur, Math.min(pb, porteur.wounds.current)));
   const p: PlanDesCritiques = {
     attacker: attaquant, target: cible, coup: { mode: 'melee', weapon: arme, res },
-    decides: [], sousAttaque: false, twice: critRollTwiceFor(attaquant, cat),
+    decides: [], sousAttaque: false, twice: gardeDuCritique(attaquant, arme, cat),
   };
   let d = deroulerLesCritiques(s, p, cat);
   for (; d.fenetre && !d.fenetre.deviable; d = deroulerLesCritiques(s, { ...p, decides: [...d.plan, {}] }, cat));
@@ -3702,7 +3713,7 @@ function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: 
   let lancerDuTableau: number | undefined;
   let infligees = 0;
   // CRB 038 l.53+72
-  const crb = jeuDeCritique(ctx.critTwice, cat) === 'crb';
+  const crb = jeuDeCritique(!!ctx.critTwice, cat) === 'crb';
   const plaies = crb ? plaiesDuCoup(a.avantLeCoup, compte.blessures > 0 ? touche : undefined) : undefined;
   const finsDuCoup: FinsDuCoup | undefined = a.plan.length > 1 && crb ? { fins: [], enAttente: false } : undefined;
   for (let i = 0; i < a.plan.length && issue !== 'letale'; i++) {
@@ -3842,7 +3853,7 @@ function encaisserLeCoupDuMarin(get: Get, set: SetFn, coup: CoupDuMarin, decides
     : { hit: !!coup.touche.mres.hit, roll: coup.touche.mres.roll ?? 0, arme: undefined, libelle: coup.touche.spell.label };
   const lignes: EntreeDuJournal[] = [];
   if (!touche.hit) return lignes;
-  const twice = critRollTwiceFor(attaquant, get().catalogue);
+  const twice = gardeDuCritique(attaquant, touche.arme, get().catalogue);
   const planifie = planifierLesCritiques(get, set, { attacker: attaquant, target: marin, coup: { mode: 'marin', coupDuMarin: coup }, decides, sousAttaque: true, twice });
   if (!planifie) return null;
   const perdues = Math.min(planifie.compte.compte.blessures, marin.wounds.current);
@@ -3999,7 +4010,7 @@ function appliquerLaTouche(
     return res; // application complète (mort-auto) — non suspendu côté cascade d'attaque
   }
   // LES BLESSURES CRITIQUES DU COUP : `planifierLesCritiques`.
-  const twice = critRollTwiceFor(attacker, get().catalogue);
+  const twice = gardeDuCritique(attacker, weapon, get().catalogue);
   const suspendu: CoupSuspendu = { mode: 'melee', weapon, res, ...(suite ? { suite } : {}) };
   const planifie = planifierLesCritiques(get, set, {
     attacker, target, coup: suspendu, decides, sousAttaque, twice,
@@ -5629,7 +5640,7 @@ function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: C
   if (dual && offDual && res.attackerDetail && ciblesDual.length) {
     // LDB 10 l.773 ; LDB 18 l.53 ; #1595 c.6229354257, c.6229550544.
     const cat = get().catalogue;
-    const jet = lancerDeLaSecondeMain(touche, res.attackerDetail.roll, battleRng(), critRollTwiceFor(attacker, cat), cat);
+    const jet = lancerDeLaSecondeMain(touche, res.attackerDetail.roll, battleRng(), cat);
     if (dual.par === 'fenetre') set({ pendingDualStrike: { attackerId: attacker.id, offWeaponUid: dual.offWeaponUid, jet } });
     else if (!(offDual.uid && seuleLaSecondeMainGatee(attacker, offDual.uid) && !aiHandGate(get, set, attacker, offDual.uid))) {
       const { dualMain: _jouee, ...reste } = suite!;
@@ -7542,7 +7553,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   // LDB 43 l.107 ; LDB 14 l.3.
   if (toucheAvecPrise(coup) && (mres.woundsLost || mres.degatsTransferes || plaieSurDegats(cible, loc, coup))) {
     const avantLeCoup = instantaneAvantLeCoup(cible);
-    const twice = critRollTwiceFor(caster, get().catalogue);
+    const twice = gardeDuCritique(caster, undefined, get().catalogue);
     const touche: ToucheDeProjectile = { ...ch, mres };
     const suspendu: CoupSuspendu = { mode: 'projectile', touche };
     const planifie = planifierLesCritiques(get, set, {
@@ -11870,7 +11881,7 @@ export const TABLES = {
       const s = get();
       const target = porteurParId(s, p.targetId);
       if (!target) return step;
-      const crit = resolveCritique(jeuDeCritique(p.twice, s.catalogue), target, p.location, battleRng(), { overkill: p.overkill, twice: p.twice, forcedRoll: rolled.roll }, s.catalogue);
+      const crit = resolveCritique(jeuDeCritique(!!p.twice, s.catalogue), target, p.location, battleRng(), { overkill: p.overkill, forcedRoll: rolled.roll }, s.catalogue);
       const reveal = previewCritEntry(target, crit, p.origine, { attackerId: p.attackerId, weapon: libelleDuCoup(p) });
       const { attackerId, targetId, decides, location: _lieu, overkill: _depassement, origine: _origine, twice: _twice, ...coup } = p;
       const dev: PendingDeviation = { ...coup, attackerId, targetId, crit, decides, reveal, resumeAfter: true };

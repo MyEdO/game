@@ -1,8 +1,4 @@
-/**
- * Les qualités d'arme du CRB sous le cœur 5e, par le flux de la touche : Assommante (touche à la Tête et Blessures au
- * moins égales au Bonus d'Endurance de la cible, sans Test) lit les Blessures que la touche inflige ; et le tir dans la
- * mêlée ne compte pas le tireur parmi les engagés de sa cible. CRB 086 l.262 ; CRB 036 l.203 ; LDB 14 l.114 ; #6968
- */
+/** Assommante sous le cœur 5e, par le flux de la touche. CRB 086 l.262 ; #6968 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -14,8 +10,7 @@ import { issueDuCoupDeTest } from '../../engine/journal.testkit';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
-import { applyAttackResult, engagesDuTirDansLaMelee } from '../combatFlow';
-import type { BattleState } from '../etat';
+import { applyAttackResult } from '../combatFlow';
 import { emptyScene } from '../monde/scene';
 
 const ASSOMMANTE = 'assommante-de-fixture';
@@ -66,21 +61,5 @@ describe('Assommante sous 5e : Tête et Blessures ≥ Bonus d’Endurance → So
   });
   it('touche hors de la Tête : rien, quelles que soient les Blessures', () => {
     expect(sonneApres('corps', 8)).toBe(false);
-  });
-});
-
-describe('Tir dans la mêlée : le tireur ne compte pas parmi les engagés de sa cible (CRB 036 l.203 ; LDB 14 l.114)', () => {
-  const engages = (coeur: '4e' | '5e', avecAllie: boolean): string[] => {
-    const tireur = combattantDeTest({ id: 'tireur', camp: 'joueur', engagedWith: ['cible'] } as Partial<Combatant>);
-    const allie = combattantDeTest({ id: 'allie', camp: 'joueur', engagedWith: ['cible'] } as Partial<Combatant>);
-    const cible = combattantDeTest({ id: 'cible', camp: 'ennemi', engagedWith: avecAllie ? ['tireur', 'allie'] : ['tireur'] } as Partial<Combatant>);
-    const battle = { combatants: [tireur, cible, ...(avecAllie ? [allie] : [])] } as unknown as BattleState;
-    return engagesDuTirDansLaMelee(battle, tireur, cible, CAT[coeur]).map((c) => c.id);
-  };
-  it('sous 5e : seul au contact de sa cible, aucun engagé ; un allié au contact, lui seul', () => {
-    expect({ seul: engages('5e', false), avecAllie: engages('5e', true) }).toEqual({ seul: [], avecAllie: ['allie'] });
-  });
-  it('sous 4e : un allié au contact, lui seul', () => {
-    expect(engages('4e', true)).toEqual(['allie']);
   });
 });

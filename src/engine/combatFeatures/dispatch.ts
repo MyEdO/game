@@ -249,17 +249,10 @@ export function sourceDuVolDeTousLesAvantages(c: Combatant, cat: Catalogue = cat
   return featuresOf(c, cat).find(({ def }) => def.stealAdvantage)?.ctx.source;
 }
 
-/** Frappe blessante — variante « Nouveaux talents et talents mis à jour » (AA 13 l.57) : porte-t-il la
- *  capacité PERMANENTE « deux lancers, garde le préféré » sur le tableau de Blessures Critiques ? Même
- *  drapeau conceptuel que `hasActiveFlag(c, 'critRollTwice')` (Bénédiction de Sauvagerie, LDB 41,
- *  temporaire) — les deux sources s'ORent au point de résolution du Critique (`combatFlow.ts`). */
-export function hasCritRollTwiceTalent(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.critRollTwice);
-}
-
-/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un ? MSRC 17 l.307 */
+/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un, par ses capacités de combat ou un effet actif
+ *  (op `critTwice`) ? MSRC 17 l.307 ; LDB 41 l.170 */
 export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre));
+  return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre)) || (c.activeEffects ?? []).some((e) => e.deuxJets?.includes(genre));
 }
 
 /** Les personnes que la Maîtrise du combat de `c` ajoute à son camp `camp` du Surnombre. LDB 10 l.765 ; CRB 021 l.137 */

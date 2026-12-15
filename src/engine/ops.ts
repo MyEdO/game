@@ -2108,7 +2108,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
-          critRollTwice: true,
+          deuxJets: ['critique'],
         });
         appliquer(o, duree);
         break;

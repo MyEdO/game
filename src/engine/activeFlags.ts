@@ -4,8 +4,6 @@
  *  - `freeReroll` : une relance gratuite, d'un Test des seules `competencesDeRelance` s'il y en a, après un échec
  *    seulement si `relanceSurEchecSeulement` (LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101) — consommée À L'USAGE au
  *    point de relance des flux de jet (`consommerLaRelance`) ;
- *  - `critRollTwice` : « effectuez deux lancers et choisissez le meilleur résultat »
- *    quand le porteur INFLIGE une Blessure Critique (Bénédiction de Sauvagerie, LDB 41) ;
  *  - `ignoreStatePenalties` : « ne subit aucune pénalité causée par les États »
  *    (Endurance de l'anachorète, LDB 42) ;
  *  - `mortSuspendue` : op `deathWard`, lu par les sources des morts sans nouveaux Dégâts (`inDeathCondition`,
@@ -14,7 +12,7 @@
  */
 import type { ActiveEffect, Combatant } from './types';
 
-export type ActiveFlag = 'freeReroll' | 'critRollTwice' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'attackWardFM' | 'noHunger' | 'drunkIgnore' | 'maladresseIgnoree' | 'mortSuspendue' | 'vivresAssures' | 'penalitesDeStatutIgnorees';
+export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'attackWardFM' | 'noHunger' | 'drunkIgnore' | 'maladresseIgnoree' | 'mortSuspendue' | 'vivresAssures' | 'penalitesDeStatutIgnorees';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */
 export function hasActiveFlag(c: Combatant, flag: ActiveFlag): boolean {

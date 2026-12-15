@@ -176,21 +176,21 @@ import {
 } from './critical';
 import { objetSourceDeLArme } from './weaponLoad';
 
-/** Jet de la seconde frappe du Maniement de deux armes : le lancer du tableau des Critiques au dé de sa table
- *  (`lancerDuTableau`) ; sans Localisation (objet inanimé, `isInanimate`), le dé du Test. LDB 10 l.773 ; LDB 18 l.53 ;
- *  LDB 41 l.170 ; #1595 c.6229550544 ; #1667. */
+/** Jet de la seconde frappe du Maniement de deux armes : le lancer du tableau des Critiques que la Blessure critique
+ *  infligée a tiré (`lancerDuTableau`, gardé par la porte quand il se tire deux fois) ; sans lui, un lancer au dé de la
+ *  table (`lancerDuTableau`) ; sans Localisation (objet inanimé, `isInanimate`), le dé du Test. LDB 10 l.773 ;
+ *  LDB 18 l.53 ; #1595 c.6229550544 ; #1667. */
 export function lancerDeLaSecondeMain(
   touche: Pick<AttackResult, 'critical' | 'lancerDuTableau' | 'critLocation' | 'location'>,
   mainRoll: number,
   rng: RNG,
-  twice: boolean,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   if (!touche.critical) return reverseRoll(mainRoll);
   if (touche.lancerDuTableau != null) return touche.lancerDuTableau;
   const lieu = touche.critLocation ?? touche.location;
-  if (lieu) return lancerDuTableau(jeuDeCritique(twice, cat), lieu, rng, twice, cat);
-  return twice ? Math.max(d100(rng), d100(rng)) : d100(rng);
+  if (lieu) return lancerDuTableau(jeuDeCritique(false, cat), lieu, rng, cat);
+  return d100(rng);
 }
 
 // ── Localisation des coups — FOYER UNIQUE data-driven (`src/data/localisation.json`) ──────────────

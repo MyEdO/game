@@ -2920,7 +2920,9 @@
         },
         "combat": {
           "critExtraWounds": false,
-          "critRollTwice": true
+          "deuxJets": [
+            "critique"
+          ]
         }
       }
     ]
