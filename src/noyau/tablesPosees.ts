@@ -27,6 +27,7 @@ import type * as sites from './sites';
 import type * as gesteDArete from './gesteDArete';
 import type * as authorPerils from './authorPerils';
 import type * as roundHooks from './combat/roundHooks';
+import type * as initiativeDeCombat from './combat/initiativeDeCombat';
 import type * as triggeredTest from './combat/triggeredTest';
 import type * as turnHooks from './combat/turnHooks';
 import type * as combatEffects from './combatEffects';
@@ -89,6 +90,7 @@ export type GenreDEtape =
   | (typeof sites.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
+  | (typeof initiativeDeCombat.GENRES_D_ETAPE)[number]
   | (typeof triggeredTest.GENRES_D_ETAPE)[number]
   | (typeof turnHooks.GENRES_D_ETAPE)[number]
   | (typeof combatEffects.GENRES_D_ETAPE)[number]

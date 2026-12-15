@@ -558,6 +558,7 @@
     "group": "Combat",
     "kind": "mode",
     "default": "fixed-i",
+    "coeur": "4e",
     "options": [
       "fixed-i",
       "roll-i",
@@ -582,6 +583,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Option « effectuer un lancer pour chaque Round » : au début de chaque Round, l’Initiative de tous les combattants est re-tirée (selon la Méthode d’Initiative ci-dessus) et l’ordre recalculé — les plus lents ne sont plus toujours derniers. Désactivé (défaut) = l’ordre d’ouverture est conservé pour tout le combat."
   },
   {

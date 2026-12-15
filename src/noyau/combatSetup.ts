@@ -1,7 +1,6 @@
 /**
- * Mise en place d'un combat — MODULE FEUILLE (n'importe RIEN de combatFlow ; combatFlow le ré-exporte).
- * Extrait du corps de `store.lancerLeCombat` les points NOMMÉS surchargeables, pour ouvrir des coutures
- * d'extension (cf. refonte par hooks, plan transient-dancing-shamir.md) sans éditer le monolithe.
+ * Mise en place d'un combat — MODULE FEUILLE (n'importe RIEN de combatFlow ; combatFlow le ré-exporte) : l'Initiative
+ * d'ouverture et l'ordre qu'elle donne.
  */
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
@@ -14,15 +13,8 @@ import { strikesLast } from '../engine/qualities/dispatch';
 import { isPassengerInBattle } from './monde/shipPostes';
 import { isControlledMount } from './mount';
 
-/**
- * Initiative d'un combattant au début du combat — POINT NOMMÉ, seam de la règle optionnelle « méthode
- * d'Initiative » (`combat-methode-initiative`). Combat instinctif (LDB 10 : +10 × niveau) toujours ajouté via
- * `talentInitiativeBonus`. Le `rng` est passé par l'appelant (un `rng.int(1,10)` par combattant dans
- * `roll-i`/`roll-bi`) → l'ordre de tirage est préservé par la boucle appelante.
- *  - `fixed-i` (DÉFAUT) : tri par Initiative, SANS dé (LDB 13 l.29 ; ne consomme pas le RNG).
- *  - `roll-i` : 1d10 + Initiative (méthode aléatoire optionnelle, LDB 13 l.40).
- *  - `roll-bi` : 1d10 + Bonus d'Initiative + Bonus d'Agilité (méthode aléatoire optionnelle).
- */
+/** Initiative d'un combattant à l'ouverture d'un combat au cœur 4e, selon `combat-methode-initiative`, Combat instinctif
+ *  compris (`talentInitiativeBonus`). LDB 13 l.29, l.40 ; LDB 10 (Combat instinctif) */
 export function rollInitiative(c: Combatant, rng: RNG): number {
   const talent = talentInitiativeBonus(c);
   switch (rule('combat-methode-initiative')) {
@@ -35,18 +27,27 @@ export function rollInitiative(c: Combatant, rng: RNG): number {
   }
 }
 
+/** Le départage d'un ordre d'Initiative : les combattants, Initiative déjà fixée, dans l'ordre où ils agissent. */
+export type Departage = (all: readonly Combatant[]) => Combatant[];
+
+/** Le départage du cœur 4e (`initiativeOrder`) : Initiative, puis Agilité, puis un Test d'Agilité tiré par `rng`.
+ *  LDB 13 l.31 */
+export const departageEn4e = (rng: RNG): Departage => (all) => initiativeOrder([...all], rng);
+
+/** L'ordre de deux combattants au cœur 5e : Initiative de combat décroissante, puis Initiative décroissante ; `0` pour une
+ *  égalité exacte, que tranche un Test d'Initiative opposé. CRB 033 l.29 */
+export const comparerEn5e = (a: Combatant, b: Combatant): number =>
+  (b.initiative ?? 0) - (a.initiative ?? 0) || baseWithTraits(b, 'initiative') - baseWithTraits(a, 'initiative');
+
+/** Le départage du cœur 5e (`comparerEn5e`) : une égalité exacte garde l'ordre d'entrée. CRB 033 l.29 */
+export const departageEn5e: Departage = (all) => [...all].sort(comparerEn5e);
+
 /**
- * Ordre d'initiative (`battle.order`) à partir des combattants (Initiative DÉJÀ fixée) : trie par Initiative
- * (`initiativeOrder`), puis place les porteurs d'arme « Lente » en dernier (LDB 62 l.331). À l'échelle MER, EXCLUT
- * les PASSAGERS (`isPassengerInBattle` : équipage d'une coque — le NAVIRE agit en unité, MDG 14), et les montures sans
- * tour propre sous `cat` (`isControlledMount`). Les exclus RESTENT dans `battle.combatants` ; seul leur slot d'`order`
- * est retiré. LDB 14 l.182 ; CRB 115 l.274. PUR.
- * `rng` : départage RAW des égalités EXACTES d'Initiative+Agilité par Test d'Agilité (LDB 13 l.31),
- * propagé à `initiativeOrder`.
+ * Ordre d'Initiative (`battle.order`) des combattants triés par `departage` (celui du cœur 4e par défaut, tiré par `rng`), les porteurs d'arme Lente en dernier, sans les
+ * PASSAGERS de coque à l'échelle MER (`isPassengerInBattle`) ni les montures sans tour propre (`isControlledMount`), qui
+ * restent dans `battle.combatants`. LDB 62 l.331 ; MDG 14 ; LDB 14 l.182 ; CRB 115 l.274
  */
-export function combatOrder(all: Combatant[], merScale: boolean, rng: RNG, cat: Catalogue): string[] {
-  // Exclus de l'ordre, restés dans `combatants` : PASSAGERS de coque (MDG 14) et montures sans tour propre
-  // (`isControlledMount`, LDB 14 l.182 ; CRB 115 l.274).
-  const ordered = initiativeOrder(all, rng).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat));
+export function combatOrder(all: Combatant[], merScale: boolean, rng: RNG, cat: Catalogue, departage: Departage = departageEn4e(rng)): string[] {
+  const ordered = departage(all).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat));
   return [...ordered.filter((c) => !strikesLast(c.weapons)), ...ordered.filter((c) => strikesLast(c.weapons))].map((c) => c.id);
 }

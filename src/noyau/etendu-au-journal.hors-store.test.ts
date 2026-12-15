@@ -8,7 +8,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { franchirLeTour, openRoundEndCascade } from './combatFlow';
 import { testScene } from '../scenes/test-fixture';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -57,6 +57,7 @@ function combatContreUnEnnemi(cat: Catalogue): { heros: Combatant; ennemi: Comba
   banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })] });
   g().lancerLaScene(testScene());
   g().lancerLeCombat('enc-mutants');
+  void draineCascade(g); // la phase d'Initiative du cœur 5e précède la pause de début de Round (CRB 033 l.29)
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;

@@ -1139,7 +1139,38 @@
     },
     "combat": {
       "initiativeBonus": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-reflexes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a4d8ab83243569ce"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.141"
+        },
+        "combat": {
+          "deuxJets": [
+            "initiative"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "combattant-au-contact",
@@ -5228,7 +5259,36 @@
       "counterOnDefenseWin": true,
       "counterRequiresFastParry": true,
       "counterDeclaredPerLevel": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "riposte",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7ccff345ae2f067c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.526"
+        },
+        "combat": {
+          "counterOnDefenseWin": true
+        }
+      }
+    ]
   },
   {
     "id": "robuste",
