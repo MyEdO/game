@@ -3257,7 +3257,6 @@ export const fr = {
   'eff.porteSecreteTest': 'Examiner les lieux',
   'eff.porteSecreteTrouvee': 'Un examen attentif révèle une porte dérobée.',
   'fouille.geste': 'Fouiller la pièce',
-  'fouille.journal': 'Le groupe fouille la pièce.',
   'fouille.refus.horsExploration': 'On ne fouille une pièce qu’en exploration, jamais en plein combat.',
   'fouille.refus.horsPiece': 'Le groupe ne se tient dans aucune pièce à fouiller.',
   'pont.gestes': 'Gestes du groupe',
@@ -3432,16 +3431,12 @@ export const fr = {
   'store.sceneMissing': 'Scène « {scene} » introuvable : le groupe reste où il est.',
   'store.searchedAlready': '{what} : rien de plus à trouver.',
   'store.searchedFallback': 'Déjà fouillé',
-  'store.actionJouee': '{what} : {action}…',
-  'store.searchPlaceFallback': 'les lieux',
   'store.propInerte': '{what} : rien à en tirer.',
   'store.propInerteFallback': 'Ce décor',
   'bourse.montantRefuse': 'Pas assez d’argent : il faut {cost}.',
   'bourse.prixSansPayeur': 'Aucun héros ne paie ce prix.',
 
   // ── ASSISE (`noyau/monde/seating.ts`, `seating.*`) : le meneur prend place à un meuble, ou s'en relève. ──
-  'seating.sat': 'Vous prenez place.',
-  'seating.stood': 'Vous vous levez.',
   'seating.occupied': 'Toutes les places sont occupées.',
   'seating.mustReachApproach': 'Vous devez rejoindre la place pour vous y asseoir.',
 
@@ -3491,7 +3486,6 @@ export const fr = {
   'tf.refusMode': 'Ce mode de voyage ne dessert pas cette route.',
   'tf.refusMonture': 'Chaque héros doit être en selle pour voyager monté.',
   'tf.refusSansTarif': 'Aucun passage n’est proposé pour ce mode sur cette route.',
-  'tf.billetPresente': 'Le groupe présente son billet ({mode}).',
   'tf.depart': '— En route vers {to} ({km} km, {mode}{allure}) —',
   'tf.fragmentDAllure': ', {allure}',
   'tf.reprise': '— Le voyage reprend —',
@@ -3541,7 +3535,6 @@ export const fr = {
   'tf.titreDuJourForce': 'Journée de route — allure forcée',
   'tf.abandonSurLaRoute': 'Abandon sur la route',
   'tf.incidentDeMonture': '{incident} — Chevaucher',
-  'tf.pasTousMontes': 'Le groupe n’est plus monté au complet — la route continue à pied.',
   'tf.voyageInterrompu': '(Voyage vers {to} interrompu — il pourra reprendre depuis la carte.)',
   'tf.perilDAuteur': 'Péripétie : {label}',
   'tf.perilEvite': 'Péripétie évitée : {label}',
@@ -3744,7 +3737,6 @@ export const fr = {
   'rf.heat': 'la chaleur',
   'rf.heatFailDrop': "{name} rate son Test d'Exposition (chaleur) — {item} pourrait être jeté pour l'annuler.",
   'rf.fractureFallback': 'Fracture',
-  'rf.tentUp': 'La tente est montée — le groupe dort à l’abri.',
   'rf.nightInn': 'Nuit à l’auberge',
   'rf.nightHome': 'Nuit chez soi',
   'rf.nightAboard': 'Nuit à bord',
@@ -4244,7 +4236,6 @@ export const fr = {
   'tp.supplementChoix': 'Temps libre · {name} · Activité de voyage supplémentaire',
   'tp.supplementPratiquer': '{activite} : {competence}',
   'tp.supplementRenoncer': 'Renoncer à l’Activité supplémentaire',
-  'tp.campForfeit': '{name} renonce aux {n} DR du camp qui restent.',
 
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
@@ -4294,13 +4285,8 @@ export const fr = {
   // LDB 07/09/10/46/64/73). `pf.refused` et `pf.charNeedsMentor` servent les TROIS achats
   // (Caractéristique / Compétence / Talent) : une phrase, trois sites. La carrière d'arrivée était
   // rendue par son ID (« carrière → chasseur-de-primes ») : elle passe par `findCareerById`.
-  'pf.give': '{from} donne {item} à {to}.',
   'pf.don': 'Don',
-  'pf.swapLayer': '{name} troque {out} contre {item} (même couche).',
-  'pf.stow': '{name} range {item}{bag}.',
-  'pf.fragInBag': ' dans {bag}',
   'pf.stowTooBig': '{name} : {item} ne tient pas dans ce contenant.',
-  'pf.unstow': '{name} sort {item} de son contenant.',
   'pf.charNeedsMentor': '{name} : {what} hors carrière — un mentor est requis.',
   'pf.refused': '{name} : {what} — {reason}.',
   'pf.skillNotAcquirable': '{name} : « {what} » hors carrière, non acquérable.',

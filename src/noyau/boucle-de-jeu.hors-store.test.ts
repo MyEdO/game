@@ -1823,7 +1823,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
   it('le journal NOMME le geste joué (et non « Vous fouillez » pour toute action)', () => {
     poser([{ id: 'ouvrir', label: 'Ouvrir', flow: don(1) }]);
     banc.getState().jouerAction('coffre', 'ouvrir');
-    expect(banc.getState().journal.map((e) => texteRedige(e)).join(' ')).toContain('Coffre : Ouvrir…');
+    expect(banc.getState().journal).toContainEqual({ sorte: 'geste', acteur: null, geste: { verbe: 'accepterLOffre', offre: 'Ouvrir', lieu: 'Coffre' } });
   });
 
   /**
