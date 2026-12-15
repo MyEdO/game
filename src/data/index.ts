@@ -1246,10 +1246,6 @@ export function taillesDeLaRace(race: string): import('../engine/size').SizeCate
   return [...new Set(species.filter((sp) => sp.refChar === race).map(speciesSize))];
 }
 
-/** LDB 05 l.208-214 ; MDG 09 l.9 ; AA 02 l.109-128 ; VDM 03 l.17-31 */
-export function carrieresTirables(sp: SpeciesData, avecPortion: boolean): CareerData[] {
-  return carrieresSousCatalogue.carrieresTirables(sp, avecPortion, catalogueDuProcessus());
-}
 /** LDB 05 l.208-214, l.314-316 ; MDG 09 l.9 */
 export function careersForSpecies(sp: SpeciesData, ignoreRestrictions = false): CareerData[] {
   return carrieresSousCatalogue.careersForSpecies(sp, ignoreRestrictions, catalogueDuProcessus());
