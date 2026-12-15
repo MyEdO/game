@@ -21,10 +21,10 @@
 .parchemin .pas>i.vide{background:rgba(255,245,215,.3);box-shadow:0 0 0 1px rgba(60,40,20,.6)}
 .pas.petit>i{width:11px;height:11px}
 .pas.cire>i:not(.vide){background:linear-gradient(135deg,#d2553a,#7c1f14)}
-.pas.clous{gap:3px}
+.pas.clous{flex-wrap:wrap;align-content:center;gap:3px;max-width:121px}
 .pas.clous>i{width:9px;height:9px;transform:none;border-radius:50%;border:1px solid var(--laiton-ombre);background:radial-gradient(circle at 36% 30%,var(--or-eclat),var(--or-moyen) 70%);box-shadow:0 1px 2px var(--brou)}
 .pas.clous>i.vide{border-color:var(--trait-encre);background:rgba(60,40,20,.08);box-shadow:none}
-.pas.clous>i:nth-child(5){margin-right:4px}
+.pas.clous>i:nth-child(10n+5){margin-right:4px}
 
 /* un choix parmi quelques valeurs : sur parchemin ou sur bois ; `egaux` : des cases de 46 */
 .segments{display:inline-flex;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--trait-encre)}

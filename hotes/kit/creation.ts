@@ -40,7 +40,7 @@ export const CREATION: Parcours<PageDeCreation> = {
         'rangee-1': { zone: CORPS, ids: ['tirage', 'relance', 'variante/', 'tirees'], piece: 'tirees', rubrique: 'Au dé', classe: 'deux' },
         'colonne-1': { zone: CORPS, ids: ['classe'], piece: 'liste', rubrique: 'Classe', classe: 'lignes' },
         'colonne-2': { zone: CORPS, ids: ['carriere'], piece: 'liste', rubrique: 'Carrière', classe: 'lignes' },
-        'rangee-4': { zone: CORPS, ids: ['restrictions', 'cotiers', 'dotationsDuNiveauSuivant'], piece: 'bascules', filet: true },
+        'rangee-4': { zone: CORPS, ids: ['restrictions', 'cotiers'], piece: 'bascules', filet: true },
       },
       detail: { ruban: 'Carrière', ids: ['carriereChoisie'], piece: 'entite' },
     },

@@ -7,7 +7,7 @@ import { planche } from './planche';
  *  peinture (`peinture.ts`), qui ne rendent aucune pièce. */
 const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./*.testkit.ts', '!./planche.ts', '!./peinture.ts'], { eager: true });
 /** Les exports du kit qui ne sont pas une primitive de la planche. Les outils DOM : l'échappement, « de » élidé,
- *  l'attribut d'aperçu, celui du relevé, les textures, les survols, la place d'un rectangle, une place d'un cadre et le contenu d'un cadre à ses places et le cartouche de titre
+ *  l'attribut d'aperçu, celui du relevé, les textures, les survols, le pli des lignes de liste, la place d'un rectangle, une place d'un cadre et le contenu d'un cadre à ses places et le cartouche de titre
  *  posé à la sienne, l'ancrage et l'échelle de la scène, la lecture des fichiers, les filtres de listes et de domaines, la préférence de mouvement réduit, l'id des
  *  motifs d'un plan, les gestes du pointeur, le zoom d'un champ et la pose des ronds du zoom, le tracé du rail d'une frise, et la lecture du jeu d'un clic, d'un curseur ou d'un formulaire et son branchement. Les interprètes
  *  du type de l'hôte qui composent les primitives : les éléments de la vue (`Element`) et ceux d'une place, un bouton et les attributs de
@@ -21,7 +21,7 @@ const OUTILS = new Set([
   'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',
   'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',
-  'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'aLaPlace', 'auxPlaces', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom', 'tracerLaFrise',
+  'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'plierLesLignes', 'gloserAvec', 'place', 'aLaPlace', 'auxPlaces', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom', 'tracerLaFrise',
   'refDesMotifs', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',
   'dessinerLesElements', 'elementsDeLaPlace', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'dansLaCarte', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'annoterLePlan', 'groupeDuDecor', 'monterLeGabarit', 'hameauDuKit', 'voyageDuKit', 'lieu', 'barreDuTour', 'campDuJet', 'facesDuD100', 'bandeauDeJet', 'fenetreDeCombat', 'attenteDuTour',
   'jetonsDesReserves', 'gesteDeLaPuce', 'designe', 'presse', 'saisie', 'saisieALaPlace', 'ficheDuHeros', 'parcoursParEtapes', 'friseDesEtapes', 'registreDesEtapes', 'gestesDePas', 'bandeDuGroupe',

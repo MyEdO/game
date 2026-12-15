@@ -17,6 +17,16 @@ export interface LigneDeListe { marque?: string; nom: string; precision?: string
 export const ligneDeListe = ({ marque = '', nom, precision = '', fin = '', choisie = false, refusee = false, apercu, cle = '', attrs = '' }: LigneDeListe) =>
   `<div class="ligne-de-liste${precision ? ' a-precision' : ''}${choisie ? ' choisie' : ''}${refusee ? ' refusee' : ''}"${apercu ? apercuDe(apercu) : ''}${attrs ? ` ${attrs}` : ''} data-primitive="ligneDeListe">${marque}<span class="n"${releve(cle)}>${precision ? `<span>${nom}</span><small class="precision">${precision}</small>` : nom}</span>${fin}</div>`;
 
+/** Plie chaque ligne de liste posée sous `racine` dont le nom ne tient pas sur une ligne : libre de se couper, il en
+ *  prend deux, et la ligne passe à 44 de haut (`a-deux-lignes`). */
+export function plierLesLignes(racine: ParentNode): void {
+  for (const l of racine.querySelectorAll<HTMLElement>('.ligne-de-liste:not(.a-precision)')) {
+    const n = l.querySelector<HTMLElement>(':scope>.n')!;
+    l.classList.add('a-deux-lignes');
+    l.classList.toggle('a-deux-lignes', n.offsetHeight > 1.5 * parseFloat(getComputedStyle(n).lineHeight));
+  }
+}
+
 /** Entre deux textes d'une même ligne : le point médian entre deux espaces, où la ligne peut se couper. */
 export const separateur = () => '<span class="separateur median" data-primitive="separateur"> · </span>';
 

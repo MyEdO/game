@@ -15,8 +15,9 @@ const ETAPES = ['Race', 'Carrière', 'Caractéristiques', 'Signe astral', 'Comp�
 /** La compagnie que le héros rejoint, aux zones de la création : chaque héros, son portrait et ce qu'il est. */
 const COMPAGNIE: Entite[] = [entite('bjorn', 'Bjorn', [portrait('bjorn'), ligne('carriere', 'Chasseur')]), entite('mira', 'Mira', [portrait('mira'), ligne('carriere', 'Éclaireuse')])];
 
-/** Ce qu'une page a retenu au registre du héros : sa rubrique, ce qu'elle retient, ses PX de création. */
-type Acquis = { rubrique: string; valeur?: string; px?: number };
+/** Ce qu'une page a retenu au registre du héros : sa rubrique, ce qu'elle retient, ses PX de création ou son gain en
+ *  toutes lettres. */
+type Acquis = { rubrique: string; valeur?: string; px?: number; gain?: string };
 /** Ce que le héros d'exemple a retenu aux quatre premières étapes. */
 const ACQUIS: Acquis[] = [
   { rubrique: 'Race', valeur: 'Humains (Reiklander)', px: 20 },
@@ -116,7 +117,7 @@ function caracteristiques(methode: Methode, porte: number[]): Element[] {
 
 /** Un acquis du héros en création à la page `page` : sa rubrique, ce qu'il retient, ses PX. */
 const acquisALaPage = (page: string, a: Acquis) => entite(`acquis/${page}`, a.rubrique, [
-  ...(a.valeur ? [puce('valeur', a.valeur, null)] : []), ...(a.px ? [gainDePx(`+${a.px} PX`)] : []),
+  ...(a.valeur ? [puce('valeur', a.valeur, null)] : []), ...(a.px ? [gainDePx(`+${a.px} PX`)] : []), ...(a.gain ? [puce('gain/carriere', a.rubrique, a.gain)] : []),
 ]);
 
 /** L'état `nom` de la page `page` de la création : ses éléments `corps`, l'élément `pressee` ouvert, ce que le héros a
@@ -402,6 +403,46 @@ const carriere = (jets?: { resultat: string; tirees: string[]; relance: string }
 ];
 const TIREE = ACQUIS[0];
 
+/* ───────── les données longues : un gain en toutes lettres, des dotations au choix, une prose à table, des noms longs ───────── */
+/** Ce que la carrière tirée et les jets gardés rapportent, en toutes lettres. */
+const GAINS_LONGS = { carriere: '2 dotation(s) du niveau 2', garder: '+6 aux Caractéristiques de carrière', reassigner: '+3 aux Caractéristiques de carrière' };
+const TEXTE_DE_L_AGITATEUR = ['*Charismatique et beau parleur, vous défendez votre cause face à l\'ordre établi.*',
+  'Les Agitateurs font pression pour diverses causes politiques, en utilisant des affiches, en manifestant et en prenant la parole en public. Ils gagnent la sympathie et le soutien des populations les plus pauvres, mais doivent faire attention à ne pas attirer l\'attention des Sigmarites ou des nains, très conservateurs. Les Agitateurs les plus dangereux parviennent à mettre à mal l\'autorité de nobles, de villes, et même quelquefois de provinces entières. Les Pamphlétaires placardent des tracts sur les panneaux d\'affichage ou les distribuent sur les places de marché.',
+  'Les Agitateurs religieux parviennent à gagner leur vie en étant prêcheurs de rue, recevant l\'aumône de la part des fidèles les plus pieux et attirent des disciples en la personne des flagellants et des fanatiques. Les Agitateurs qui survivent assez longtemps pour devenir Démagogues sont la plupart du temps soutenus par des alliés qui restent dans l\'ombre et qui cherchent à imposer un changement aux motivations, souvent connues d\'eux seuls.'];
+const DE_L_AGITATEUR = pageDeLaCarriere('Agitateur', 'Citadins · Pamphlétaire', 'Bronze 1', 'Nécessaire d\'écriture, Marteau, Clou et Tract (pile de prospectus)', ['CT', 'Int', 'Soc'],
+  ['Art (Écriture)', 'Charme', 'Marchandage', 'Métier (Imprimerie)', 'Ragot', 'Résistance à l\'alcool', 'Savoir (Politique)', 'Subornation'], ['Baratiner', 'Faire la manche', 'Lire/Écrire', 'Sociable'], TEXTE_DE_L_AGITATEUR);
+const CITADINS = ['Agitateur', 'Artisan', 'Bourgeois', 'Enquêteur', 'Marchand', 'Mendiant', 'Milicien', 'Ratier'];
+/** Les éléments de la page d'une carrière tirée dont la relance et le gain se disent en toutes lettres, et le choix des
+ *  dotations du niveau suivant, qu'aucune place ne nomme. */
+const carriereAuxDotations = (): Element[] => [
+  jet('tirage', { libelle: 'Carrière au d100', resultat: '1' }), geste('relance', 'Deux jets de plus (1 dotation(s) du niveau 2)'), options('tirees', 'Tirées', ['Agitateur'], 0),
+  options('classe', 'Classe', ['Citadins', ...CLASSES.filter((c) => c !== 'Citadins')], 0), options('carriere', 'Carrière', CITADINS, 0),
+  geste('restrictions', 'Ignorer les restrictions de race'), geste('cotiers', 'Côtiers à la place des Riverains', 'Avant le premier jet de carrière.'),
+  choix('dotationsDuNiveauSuivant', 'Dotations du niveau 2 (2 au choix)', ['Veste de cuir', 'Porte-voix', 'Pinceau', 'Pot de colle'].map((x, k) => geste(`dotationsDuNiveauSuivant/${k}`, x, null, k === 0))),
+  { ...puce('carriereChoisie', DE_L_AGITATEUR.nom, null), page: DE_L_AGITATEUR },
+];
+const MOUVEMENT = 'Le Mouvement est utilisé pour déterminer vos vitesses de marche et de course. Le Mouvement humain standard est de 4. Si vous utilisez une grille pour le déplacement, cela indique le nombre de cases que vous pouvez parcourir en un Round, ou de centimètres sur une table. À plus long terme, il indique combien de kilomètres par heure vous pouvez aisément parcourir à pied. Pour plus de détails sur le Mouvement, voir page 164.\n\n| Mouvement | Marche | Charge |\n| --- | --- | --- |\n| 3 | 6 | 12 |\n| 4 | 8 | 16 |\n| 5 | 10 | 20 |';
+/** Ce que le héros a retenu jusqu'aux Caractéristiques, ses gains en toutes lettres. */
+const ACQUIS_LONGS: Acquis[] = [TIREE, { rubrique: 'Carrière', valeur: 'Agitateur', gain: GAINS_LONGS.carriere }, { rubrique: 'Caractéristiques', valeur: 'Garder les jets', gain: GAINS_LONGS.garder }];
+/** Les éléments des Caractéristiques aux jets gardés, les gains des méthodes en toutes lettres et le Mouvement à sa
+ *  description du livre, table comprise. */
+const caracteristiquesAuxGainsLongs = (): Element[] => caracteristiques('garder', JETS).map((e) => (e.id === 'methode' && e.type === 'choix'
+  ? { ...e, valeurs: e.valeurs.map((b, k) => ({ ...b, page: entite('methode', b.libelle, k === 0 ? [puce('gain/carriere', 'Caractéristiques de carrière', GAINS_LONGS.garder)] : k === 1 ? [puce('gain/carriere', 'Caractéristiques de carrière', GAINS_LONGS.reassigner)] : []) })) }
+  : e.id === 'carac/M' && 'page' in e && e.page ? { ...e, page: { ...e.page, elements: [...e.page.elements.slice(0, 2), ligne('texte', MOUVEMENT), ...e.page.elements.slice(2)] } } : e));
+/** Le héros présenté d'une carrière aux noms longs, son portrait dessiné. */
+const ASTRID_PAMPHLETAIRE: Element[] = [
+  puce('espece', 'Humains (Reiklander)', null), puce('carriere', 'Pamphlétaire', null), puce('classe', 'Citadins', null),
+  puce('statut', 'Statut', 'Bronze 1'), puce('bourse', 'Bourse', '32 sc'),
+  puce('age', 'Âge', '20'), puce('taille', 'Taille', '169 cm'), puce('yeux', 'Yeux', 'Gris'), puce('cheveux', 'Cheveux', 'Brun foncé'),
+  jauge('blessures', 'Blessures', 12, 12),
+  ...([['fate', 'Destin', 'ressource/destin', 5], ['fortune', 'Chance', 'interface/etoile', 4]] as const).map(([id, nom, icone, n]) => ({ ...puce(`reserve/${id}`, nom, String(n)), icone })),
+  ...([['profil/m', 'M', 4], ['carac/CC', 'CC', 36], ['carac/CT', 'CT', 39], ['carac/F', 'F', 35], ['carac/E', 'E', 35], ['carac/I', 'I', 30], ['carac/Ag', 'Ag', 32],
+    ['carac/Dex', 'Dex', 25], ['carac/Int', 'Int', 26], ['carac/FM', 'FM', 32], ['carac/Soc', 'Soc', 25], ['profil/b', 'B', 12]] as const).map(([id, c, n]) => puce(id, c, String(n))),
+  ...([['Art', 'Écriture', 30], ['Calme', null, 37], ['Charme', null, 35], ['Évaluation', null, 31], ['Langue', 'Reikspiel', 56], ['Marchandage', null, 30], ['Métier', 'Imprimerie', 30], ['Ragot', null, 35],
+    ['Résistance à l\'alcool', null, 40], ['Savoir', 'Politique', 31], ['Soin aux animaux', null, 31], ['Subornation', null, 30]] as [string, string | null, number][]).map(competence),
+  ...['Destinée', 'Coopératif', 'Brouet', 'Réflexes foudroyants', 'Tireur de précision', 'Baratiner'].map((nom, k) => puce(`talent/${k}`, nom, null)),
+];
+
 export default {
   etats: [
     pageDeLaCreation('creation-race', 'species', race(TIRER_LA_RACE), [], 'espece', { refus: 'Choisissez une race, ou tirez-la.' }),
@@ -430,6 +471,11 @@ export default {
     pageDeLaCreation('creation-identite-nom-en-saisie', 'details', identite('nomDuHeros'), AVANT_L_IDENTITE, 'age', { heros: entite('heros', 'Astrid Alt', ETAT_CIVIL) }),
     pageDeLaCreation('creation-race-refus', 'species', race(TIRER_LA_RACE), [], 'espece', { refus: 'Choisissez une race, ou tirez-la.', survol: '', avis: 'Choisissez une race, ou tirez-la.' }),
     pageDeLaCreation('creation-race-au-de', 'species', race(TIRER_LA_RACE), [], 'espece', { refus: 'Choisissez une race, ou tirez-la.', survol: '', fenetre: DE_DE_LA_RACE }),
+    pageDeLaCreation('creation-carriere-dotations', 'career', carriereAuxDotations(), ACQUIS_LONGS.slice(0, 2), 'carriereChoisie'),
+    pageDeLaCreation('creation-caracteristiques-gain-long', 'chars', caracteristiquesAuxGainsLongs(), ACQUIS_LONGS, 'carac/Dex'),
+    pageDeLaCreation('creation-caracteristiques-table', 'chars', caracteristiquesAuxGainsLongs(), ACQUIS_LONGS, 'carac/M'),
+    pageDeLaCreation('creation-presentation-noms-longs', 'presentation', presentation(), [...ACQUIS_LONGS, ACQUIS[3], ...COMPETENCES_PAR_PAGE, TALENTS, { rubrique: 'Possessions', valeur: 'Onze, et 32 sc en bourse' }], 'nom',
+      { heros: entite('mira', 'Astrid Altdorfer', ASTRID_PAMPHLETAIRE), avance: geste('engager', 'Engager') }),
     pageDeLaCreation('creation-presentation', 'presentation', presentation(), AVANT_L_IDENTITE, 'nom', { heros: entite('astrid', 'Astrid Altdorfer', ASTRID), avance: geste('engager', 'Engager') }),
   ],
 } satisfies Ecran;

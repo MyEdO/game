@@ -10,6 +10,7 @@ import { parcoursParEtapes } from './parcours';
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '', figurine: () => '',
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
+  table: (bloc) => (bloc.startsWith('|') ? { headers: ['Mouvement', 'Marche'], rows: [['4', '8']] } : null),
 };
 const bouton = (id: string, libelle: string, o: Partial<Bouton> = {}): Bouton => ({
   type: 'bouton', id, libelle, jeu: { type: id, args: [] }, presse: false, focus: false, touche: null, refus: null, detail: null, ...o,
@@ -235,7 +236,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     const detail = poser(z).querySelector<HTMLElement>('#detail')!;
     expect(detail.querySelector('.tete-l')!.textContent).toBe('Magie mineure (1 sort)À répartir · 0 / 1');
     expect([...detail.querySelectorAll<HTMLElement>('.mineurs .etiquette')].map((e) => [e.dataset.id, e.className.replace('etiquette pastille', '').trim()])).toEqual([['sorts/0', 'or'], ['sorts/1', 'fer']]);
-    expect([detail.querySelector('.faits'), detail.querySelector('.filigrane'), detail.querySelector('.prose')!.className]).toEqual([null, null, 'prose pied']);
+    expect([detail.querySelector('.faits'), detail.querySelector('.filigrane'), detail.querySelector('.proses')!.className]).toEqual([null, null, 'defile proses pied']);
   });
 
   it('les possessions : la bourse tombée (son dé, la somme, le Statut et sa formule), le choix du niveau sous son nom, chaque dotation et ses objets ; au détail, le bagage à ses vignettes et l’objet pris', () => {
@@ -408,5 +409,32 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(['colonne-1', 'colonne-2'].map((c) => [place(page, c)!.querySelector('.rub')!.textContent, place(page, c)!.querySelector('.choisie')!.textContent])).toEqual([['Classe', 'Courtisans'], ['Carrière', 'Artiste']]);
     expect([...place(page, 'rangee-4')!.querySelectorAll<HTMLElement>('.bascule')].map((b) => [b.dataset.id, b.className.includes('allumee')])).toEqual([['restrictions', true], ['cotiers', false]]);
     expect([page.querySelector('#detail .ruban')!.textContent, page.querySelector('#detail .sous-titre')!.textContent, page.querySelector('#detail .faits .valeur')!.textContent]).toEqual(['Carrière', 'Courtisans', 'Argent 1']);
+  });
+
+  it('un compteur aux valeurs espacées compte ce que disent ses valeurs : quinze clous, dix pleins, pour 0, 5, 10 et 15', () => {
+    const page = entite('competence/0', 'Calme', [puce('carac', 'FM', '32'), puce('test', 'Test', '42')]);
+    const z = zones('chars', [choix('competence/0', [0, 5, 10, 15].map((n) => bouton(`competence/0/${n}`, String(n), { presse: n === 10 })), page)]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.career', 'Carrière', { presse: true })] }];
+    const clous = poser(z).querySelector('[data-place="choix/corps"] .pas.clous')!;
+    expect([clous.querySelectorAll('i').length, clous.querySelectorAll('i:not(.vide)').length, clous.getAttribute('aria-label')]).toEqual([15, 10, '10 sur 15']);
+  });
+
+  it('ce qu’aucune place de l’étape ne nomme défile à la suite de sa dernière place, sans quitter celles qui le nomment', () => {
+    const dotations = { ...choix('dotations', [bouton('dotations/0', 'Veste de cuir', { presse: true }), bouton('dotations/1', 'Porte-voix')]), libelle: 'Dotations du niveau 2' };
+    const page = poser(zones('career', [bouton('restrictions', 'Ignorer les restrictions'), dotations, { ...puce('carriereChoisie', 'Artiste'), page: entite('carriereChoisie', 'Artiste', []) }]));
+    const restes = place(page, 'rangee-4')!.querySelector('.restes > .defile')!;
+    expect([...restes.querySelectorAll<HTMLElement>('[data-id]')].map((b) => b.dataset.id)).toEqual(expect.arrayContaining(['dotations/0', 'dotations/1']));
+    expect([place(page, 'rangee-4')!.querySelector<HTMLElement>('.bascule')!.dataset.id, restes.querySelector('.bascule'), restes.textContent!.includes('Artiste')]).toEqual(['restrictions', null, false]);
+    expect(poser(zones('career', [bouton('restrictions', 'Ignorer les restrictions')])).querySelector('.restes')).toBeNull();
+  });
+
+  it('la prose d’une page : ses paragraphes, la table que lit l’hôte et sa liste, le gras et l’italique rendus, le reste échappé', () => {
+    const texte = '*Vif* et **fort** <ici>.\n\n| Mouvement | Marche |\n| --- | --- |\n| 4 | 8 |\n\n- un\n- deux';
+    const page = poser({ ...zones('chars', []), 'creation.titre': [{ ...ligne('page', 'titre'), etapes: [bouton('variante', 'Variante', { presse: true })] }], 'creation.corps': [
+      choix('variante', [bouton('variante/0', 'Armure 2', { presse: true })]), { ...puce('varianteChoisie', 'Armure 2'), page: entite('varianteChoisie', 'Armure 2', [ligne('texte/0', texte)]) }] });
+    const proses = [...page.querySelectorAll('#detail .proses > .prose')];
+    expect(proses.map((x) => x.tagName)).toEqual(['P', 'TABLE', 'UL']);
+    expect([proses[0].innerHTML, [...proses[1].querySelectorAll('th')].map((c) => c.textContent), [...proses[1].querySelectorAll('td')].map((c) => c.textContent), [...proses[2].querySelectorAll('li')].map((c) => c.textContent)])
+      .toEqual(['<i>Vif</i> et <b>fort</b> &lt;ici&gt;.', ['Mouvement', 'Marche'], ['4', '8'], ['un', 'deux']]);
   });
 });

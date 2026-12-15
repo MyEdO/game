@@ -3,18 +3,19 @@
  * l'étape ouverte à ses places (`choix/<place>`, `PLACES`), le détail de l'élément pressé, le registre de ce que chaque
  * étape a retenu au porteur du parcours (`registreDesEtapes`), les gestes de pas au coin (`gestesDePas`) et le groupe en
  * bande (`bandeDuGroupe`). Un parcours est une donnée (`Parcours`) : ses zones, les places de chaque étape et la pièce
- * de chacune (`PIECES`, `DETAILS`) ; ce qu'aucune place ne prend va à la place sans ids quand l'étape en déclare une.
- * Chaînes HTML que dispose `parcours.css`.
+ * de chacune (`PIECES`, `DETAILS`) ; ce qu'aucune place ne prend va à la place sans ids quand l'étape en déclare une,
+ * sinon à la suite de sa dernière place, où il défile (`restes`). Chaînes HTML que dispose `parcours.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Element, Entite, Ligne } from '../../src/hote/elements';
 import { decisionDuGroupe } from './decision';
 import { CADRES, auxPlaces, cadreA, ecran, place } from './ecran';
-import { bandeDuGroupe, elementsDeLaPlace, type DessinsDeLHote } from './elements';
+import { bandeDuGroupe, dessinerLesElements, elementsDeLaPlace, type DessinsDeLHote } from './elements';
 import { friseDesEtapes, gestesDePas, registreDesEtapes } from './etapes';
 import type { PlaceDuGabarit } from './gabarits';
 import { cadre, esc } from './kit';
 import { filet } from './listes';
+import { defile } from './pages';
 import { DETAILS, PIECES } from './pieces';
 import { fenetreDeCombat } from './tour';
 
@@ -60,7 +61,8 @@ const rubanDu = (ruban: DispositionDeLEtape['detail']['ruban'], pressee: Element
   (typeof ruban === 'string' ? ruban : 'selon' in ruban ? selon(ruban.selon, pressee?.id)?.[1] ?? '' : 'ligne' in ruban ? parId(pressee && 'page' in pressee ? pressee.page?.elements : undefined, 'ligne', ruban.ligne)?.texte ?? '' : parId(porteur?.elements, 'puce', ruban.porteur)?.libelle ?? '');
 
 /** Le parcours `p` au gabarit (`GABARITS.parcours`) sur les zones `z` : la frise des étapes de son titre et la croix du
- *  bouton qui l'ouvre ; le choix de l'étape ouverte, chaque place de sa disposition sa pièce ; le détail de l'élément
+ *  bouton qui l'ouvre ; le choix de l'étape ouverte, chaque place de sa disposition sa pièce, et à la suite de la dernière
+ *  ce que ni une place ni le détail ne prend, rendu par le kit (`dessinerLesElements`), qui y défile ; le détail de l'élément
  *  pressé (`o.pressee`, le premier sinon) ; le registre de son porteur (la page du bouton qui l'ouvre), les gestes de
  *  pas au coin, `o.avis`, la bulle du refus que l'hôte dit (`bulle`), sur celui qui avance, et le groupe en bande ; la fenêtre qui tient la main
  *  (`decisionDuGroupe` à la disposition `o.disposition`, sinon `fenetreDeCombat`) posée devant le parcours, inerte sous elle. Vide sans étape ouverte. */
@@ -76,9 +78,13 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
   const ouverts = elementsDeLaPlace({ zone: p.zones.corps, ids: detail.ids }, lues);
   const pressee = ouverts.find((e) => e.id === o.pressee) ?? ouverts[0];
   const placees = Object.values(disposition.choix).filter((x) => x.ids && !x.lit).flatMap((x) => elementsDeLaPlace(x, lues));
-  const contenus = Object.fromEntries(Object.entries(disposition.choix).map(([nom, x]) => {
+  const duDetail = elementsDeLaPlace({ zone: p.zones.corps, ids: [...detail.ids, ...Object.values(detail.avec ?? {})] }, lues);
+  const places = Object.entries(disposition.choix);
+  const restes = places.some(([, x]) => !x.ids) ? [] : zone('corps').filter((e) => !placees.includes(e) && !duDetail.includes(e));
+  const contenus = Object.fromEntries(places.map(([nom, x], k) => {
     const els = x.ids ? elementsDeLaPlace(x, lues) : zone('corps').filter((e) => !placees.includes(e));
-    return [nom, els.length ? `${x.filet ? filet({ fondu: true, losange: true }) : ''}${PIECES[x.piece](els, x, d, pressee?.id, ouvrir?.page)}` : ''];
+    const piece = els.length ? `${x.filet ? filet({ fondu: true, losange: true }) : ''}${PIECES[x.piece](els, x, d, pressee?.id, ouvrir?.page)}` : '';
+    return [nom, k === places.length - 1 && restes.length ? `${piece}<div class="restes">${defile(dessinerLesElements(restes, d), { liste: true })}</div>` : piece];
   }));
   const [prefixe, suite] = selon(detail.avec, pressee?.id) ?? [];
   const avec = suite === undefined ? undefined : zone('corps').find((e) => e.id === `${suite}${prefixe!.endsWith('/') ? pressee!.id.slice(prefixe!.length) : ''}`);
