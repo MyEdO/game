@@ -53,7 +53,7 @@ import {
 import { advancementLabel, careerLabelFor, displayLabelForSex, refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, ouvertParSaRegle } from '../../data/schemas/catalogue/catalogue';
-import { libelleDeCouleur } from '../../data/schemas/catalogue/creation';
+import { deDAge, deDeTaille, deDuTableauDeCouleur, libelleDeCouleur } from '../../data/schemas/catalogue/creation';
 import { fabricationAtouts } from '../../data/schemas/catalogue/objets';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
@@ -184,7 +184,7 @@ describe('la création en pages', () => {
     expect(heros.details?.eyes).toEqual(attendu);
     const rouvert = draftFromHero(heros, 7, cat);
     expect(rouvert.eyes).toEqual(attendu);
-    expect(donnee(rubriquesDeLaPage(rouvert, 'details', undefined, cat), 'yeux')).toEqual({ genre: 'yeux', couleurs: attendu.map((ref, i) => ({ ref, nom: noms[i] })) });
+    expect(donnee(rubriquesDeLaPage(rouvert, 'details', undefined, cat), 'yeux')).toEqual({ genre: 'yeux', couleurs: attendu.map((ref, i) => ({ ref, nom: noms[i] })), jet: null });
 
     const autresTirages = (d: CreatorDraft) => ({
       bourse: rollDraftWealth(d).wealthRoll,
@@ -206,7 +206,7 @@ describe('la création en pages', () => {
     expect(premier.eyes).toEqual([{ id: 'au-choix', colonne: 'haut-elfe' }]);
     expect(rubrique(page(premier), 'physique')).toMatchObject({ genre: 'geste' });
     const deux = prendre(premier, 'choixSecondeCouleur', 1, 'bleu');
-    expect(donnee(page(deux), 'yeux')).toEqual({ genre: 'yeux', couleurs: [{ ref: { id: 'au-choix', colonne: 'haut-elfe' }, nom: 'Jais' }, { ref: { id: 'bleu', colonne: 'haut-elfe' }, nom: 'Saphir' }] });
+    expect(donnee(page(deux), 'yeux')).toEqual({ genre: 'yeux', couleurs: [{ ref: { id: 'au-choix', colonne: 'haut-elfe' }, nom: 'Jais' }, { ref: { id: 'bleu', colonne: 'haut-elfe' }, nom: 'Saphir' }], jet: null });
     const modifie = prendre(deux, 'choixYeux', 0, 'bleu');
     expect(buildHero(modifie, idsDeTest, 'heros-choisi', cat).details?.eyes).toEqual([
       { id: 'bleu', colonne: 'haut-elfe' }, { id: 'bleu', colonne: 'haut-elfe' },
@@ -476,10 +476,12 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
   it('l’âge en années, la taille en centimètres, les couleurs par leur cellule ; sans taille, pas de rubrique de taille', () => {
     const d = rollDraftDetails(soldat(), cat);
     const page = rubriquesDeLaPage(d, 'details', undefined, cat);
-    expect(donnee(page, 'age')).toEqual({ genre: 'age', ans: d.age });
-    expect(donnee(page, 'taille')).toEqual({ genre: 'taille', cm: d.height });
+    const race = draftSpecies(d, cat)!.refChar;
+    const jets = d.jetsDuPhysique!;
+    expect(donnee(page, 'age')).toEqual({ genre: 'age', ans: d.age, jet: { de: deDAge(race, cat), n: [jets.age] } });
+    expect(donnee(page, 'taille')).toEqual({ genre: 'taille', cm: d.height, jet: { de: deDeTaille(race, cat), n: [jets.height] } });
     expect(d.hair).toHaveProperty('colonne');
-    expect(donnee(page, 'cheveux')).toEqual({ genre: 'cheveux', couleur: { ref: d.hair, nom: libelleDeCouleur('hairs', d.hair, cat) } });
+    expect(donnee(page, 'cheveux')).toEqual({ genre: 'cheveux', couleur: { ref: d.hair, nom: libelleDeCouleur('hairs', d.hair, cat) }, jet: { de: deDuTableauDeCouleur('hairs', cat), n: [jets.hair] } });
     expect(rubriquesDeLaPage({ ...d, height: undefined }, 'details', undefined, cat).map((r) => r.id)).not.toContain('taille');
   });
 

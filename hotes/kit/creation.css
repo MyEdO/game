@@ -124,6 +124,32 @@
 .scene-fixe:has(#heros-neuf) .dot>span small{font-family:"Fell";font-size:13px;letter-spacing:0;color:var(--encre-2)}
 .scene-fixe:has(#heros-neuf) .objet-pris{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:auto;padding:8px 12px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
 .scene-fixe:has(#heros-neuf) .objet-pris .chiffres{margin-left:auto;font-size:15px;color:var(--encre)}
+/* l'identité : le sexe en plaques, les lignes écrites et leur plume, le physique tiré à ses sceaux ; au détail, les faits
+   en quatre colonnes, le paraphe au pied */
+.scene-fixe:has(#heros-neuf) .plaques{display:flex;gap:8px;margin-top:5px}
+.scene-fixe:has(#heros-neuf) .plaques .plaque{flex:1}
+.scene-fixe:has(#heros-neuf) #choix .tete-l>.plaques{margin-top:0}
+.scene-fixe:has(#heros-neuf) .physique{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:6px}
+.scene-fixe:has(#heros-neuf) .physique .mesure{display:flex;align-items:center;gap:11px}
+.scene-fixe:has(#heros-neuf) .physique .mesure>.libelle-valeur{flex:1;min-width:0}
+.scene-fixe:has(#heros-neuf) .ligne-ecrite{align-self:stretch;margin-top:9px}
+.scene-fixe:has(#heros-neuf) #choix .ligne-ecrite{margin-top:0}
+.scene-fixe:has(#heros-neuf) .ligne-ecrite .ecrit{margin-top:2px;height:30px;display:flex;align-items:flex-end;padding:0 4px 3px;border-bottom:1px solid var(--trait-encre);font-family:"Fell";font-style:italic;font-size:17px;line-height:23px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
+.scene-fixe:has(#heros-neuf) .ligne-ecrite.saisi .ecrit{border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour);padding:0 8px 2px}
+.scene-fixe:has(#heros-neuf) .ligne-ecrite .ecrit svg{flex:none;margin:0 0 3px auto;color:var(--encre-2)}
+.scene-fixe:has(#heros-neuf) .ligne-ecrite .ecrit u{display:inline-block;width:1.5px;height:20px;background:#2b1a3a;margin-left:2px;text-decoration:none}
+.scene-fixe:has(#heros-neuf) .faits.quatre{grid-template-columns:repeat(4,auto);justify-content:space-between}
+.scene-fixe:has(#heros-neuf) .signature{align-self:stretch;display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:auto}
+/* la présentation : la tête du héros, ce qu'il est et son physique, ses Blessures, ses réserves, son signe, son Statut et
+   sa bourse ; au pied, ce qui s'écrit ; au détail, son profil, ses Compétences en deux colonnes, ses Talents */
+.scene-fixe:has(#heros-neuf) .ident .tete .faits{margin-top:10px}
+.scene-fixe:has(#heros-neuf) .ident .libelle-valeur.mesure{margin-top:14px}
+.scene-fixe:has(#heros-neuf) .ident .faits.trois{grid-template-columns:repeat(3,auto);justify-content:space-between;margin-bottom:8px}
+.scene-fixe:has(#heros-neuf) .ident .en-reserve{justify-content:space-between}
+.scene-fixe:has(#heros-neuf) .motivation{margin-top:2px;font-family:"Fell";font-style:italic;font-size:16px;line-height:21px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
+.scene-fixe:has(#heros-neuf) .presentation .competences{align-self:stretch;row-gap:0;column-gap:12px}
+.scene-fixe:has(#heros-neuf) .presentation .page-c>.rub{margin:8px 0 3px}
+.scene-fixe:has(#heros-neuf) .presentation .filet{margin:6px 26px}
 /* le héros en création : sa figure et ce qu'il a retenu ; un libellé d'acquis passe à la ligne au séparateur, sa marque de
    PX avec lui, qui déborde la ligne de sa rubrique sans la grandir */
 .scene-fixe:has(#heros-neuf) #heros-neuf>.fond{display:flex;gap:12px}

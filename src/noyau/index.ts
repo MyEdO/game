@@ -801,6 +801,7 @@ export {
   simulerAchatsDeProgression,
 } from './partyFlow';
 export {
+  apercuDuHeros,
   buildHero,
   especesOffertes,
   newDraft,
@@ -819,7 +820,9 @@ export {
   apresLeGeste,
   brouillonDeLaPartie,
   cleDuGesteDeCreation,
+  etatCivilDuBrouillon,
   faitsDuProfil,
+  nomDeLaCompetence,
   nomsDesGestesDuBrouillon,
   pagesAtteignables,
   pagesDeCreation,

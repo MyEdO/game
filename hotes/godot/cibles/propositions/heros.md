@@ -16,9 +16,9 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
   `progression-depense-d-experience-sorts` ;
 - `changement-de-carriere` : `progression-changement-de-carriere`, `progression-changement-de-carriere-saut`.
 
-Les dessins de la famille (figure du héros, ciel du signe, objets du bagage, signature) vivent dans
+Les dessins de la famille (figure du héros, fonds du signe et du bagage) vivent dans
 `sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css`, sur le bandeau de `sources/lieux-et-nuit/` ; le
-filigrane au pied d'une page est au kit (`FILIGRANE`, `hotes/kit/creation.ts`).
+filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`, `hotes/kit/creation.ts`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
 
 La création suit le découpage du code (`src/noyau/creation/vueDeLaCreation.ts:402-413`) : dix étapes, dont « Signe
@@ -67,6 +67,10 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   `src/noyau/creation/brouillon.ts:1018` ; `validatePointBuy`, `src/engine/creation.ts:108-131`).
 
 ## creation-signe-astral (4/10)
+- L'état monte le gabarit `creation` du kit à `CREATION.star` : le jet et sa page (les variantes de l'Étoile du
+  Sorcier), la liste des signes, les tables au pied, la page du signe pressé au détail sous son fond (`fondDuHeros`,
+  `sources/heros/heros.js`, par l'id de donnée). La figure se pose au rang de la page (0,4) : accord de Clément du
+  2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7725470133).
 - Le dé d'abord (sceau, signe tiré, +25 PX si gardé : ADE II 03 l.36, `src/engine/creation.ts:53`), les vingt signes
   en deux colonnes, la page du signe sous un ciel nocturne (`src/data/stars.json`).
 - L'Étoile du Sorcier est le vingtième signe ; ses quatre variantes (Sixième sens, Seconde vue, Magie mineure,
@@ -119,6 +123,11 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - À valider : titre « Le bagage » ; pictogrammes d'objets neufs.
 
 ## creation-identite (9/10)
+- Le gabarit `creation` du kit porte la page à `CREATION.details` : le sexe et le nom (pièce `nom`), le physique à ses
+  sceaux (pièce `physique`, le dé de chaque trait et son jet : `jetsDuPhysique`, `src/noyau/creation/brouillon.ts`) ; au
+  détail, le héros, son espèce et son Niveau (`etatCivilDuBrouillon`), ses traits, ses lignes écrites, le paraphe
+  (`SIGNATURE`, `hotes/kit/creation.ts`). L'état reste sur `rendu.js` : son rendu validé nomme les trois lignes écrites
+  « 0 », « 1 », « 2 » (rang de `ecrits.map(ecrit)`), le gabarit leur rubrique : l'écart attend la décision de Clément.
 - Ce que les dés donnent (sexe, âge 15 + d10 : LDB 05 l.711, taille 145 + 5d10 : l.728, yeux, cheveux), le
   physique en un seul tirage (plaque « Physique aux dés », `tirerLePhysique`, `vueDeLaCreation.ts:83`) ; le nom tiré
   ou écrit (LDB 05 l.590) ; un feuillet signé où s'écrivent Motivation (l.432) et Ambitions (l.732), champs à plume.
@@ -126,9 +135,13 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   `withEtatCivil`, `brouillon.ts:808` ; #3009).
 
 ## creation-presentation (10/10)
+- L'état monte le gabarit `creation` du kit à `CREATION.presentation` : la tête, les Blessures, les réserves, le signe,
+  le Statut et la bourse au corps du choix, lus de la page du héros en création (son état civil, `etatCivilDuBrouillon`,
+  et son profil, `profilDuHeros`, `src/hote/creation.ts`) ; ce qui s'écrit au pied ; le profil, les Compétences et les
+  Talents au détail, sous le Niveau de la carrière. La figure ne tient plus de palette : accord de Clément du
+  2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7725481863).
 - Le héros achevé : identité, profil, Compétences, Talents, figure pleine, total des PX, « Engager ».
-- À valider : la vue ne sert ni Blessures, ni réserves, ni Compétences, ni Talents, ni signe, ni bourse ; Blessures
-  calculées de tête.
+- À valider : la Motivation et le total des PX du héros en création n'ont pas encore de producteur.
 
 ## progression-depense-d-experience
 - Gabarit de la fiche : PX en jeton, exigences du niveau cochées, bande de profil pressable (cases de carrière en

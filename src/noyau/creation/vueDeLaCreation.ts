@@ -34,7 +34,10 @@ import {
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { offreDuJet, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import {
+  deDAge,
+  deDeTaille,
   deDuSousTirageDesSignes,
+  deDuTableauDeCouleur,
   documentDeRace,
   libelleDeCouleur,
   starDie,
@@ -286,10 +289,14 @@ type DonneeDeValeur =
   | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | null; talent: TalentEnVue; jet: { de: DiceSpec; n: number } | null }
   | { genre: 'langue'; id: string; spec?: string; nom: PlayerText; points: number }
   | { genre: 'nom'; nom: string }
-  | { genre: 'age'; ans: number }
-  | { genre: 'taille'; cm: number }
-  | { genre: 'yeux'; couleurs: CouleurEnVue[] }
-  | { genre: 'cheveux'; couleur: CouleurEnVue | null };
+  | { genre: 'age'; ans: number; jet: JetDuPhysique | null }
+  | { genre: 'taille'; cm: number; jet: JetDuPhysique | null }
+  | { genre: 'yeux'; couleurs: CouleurEnVue[]; jet: JetDuPhysique | null }
+  | { genre: 'cheveux'; couleur: CouleurEnVue | null; jet: JetDuPhysique | null };
+
+/** Le tirage d'un trait du physique : le dé de sa table, le total naturel de chaque jet (`jetsDuPhysique`).
+ *  LDB 05 l.701-768 */
+type JetDuPhysique = { de: DiceSpec; n: readonly number[] };
 
 /** Ce qu'un compteur règle (`Compteur`) : ce qu'il reste à répartir de son quota (`repartition`), la valeur qu'il fait
  *  (`null` : non publiée). */
@@ -311,7 +318,7 @@ const choix = (id: string, sujet: SujetDuChoix | null, options: OptionDeCreation
   ({ genre: 'choix', id, sujet, options, ...(compteur ? { compteur } : {}), ...(desc ? { desc } : {}) });
 const nomme = (nom: PlayerText, g: GesteDuBrouillon, choisie: boolean, refus: string | null = null): OptionDeCreation => ({ genre: 'nom', nom, geste: g, choisie, refus });
 const nombre = (n: number, g: GesteDuBrouillon, choisie: boolean, refus: string | null = null): OptionDeCreation => ({ genre: 'nombre', n, geste: g, choisie, refus });
-const valeur = (id: string, donnee: DonneeDeValeur, desc: string | null = null): RubriqueDeCreation => ({ genre: 'valeur', id, donnee, desc });
+const valeur = (id: string, donnee: DonneeDeValeur, desc: string | null = null): Extract<RubriqueDeCreation, { genre: 'valeur' }> => ({ genre: 'valeur', id, donnee, desc });
 /** La spécialisation d'une référence, quand elle en a une. */
 const specDe = (spec: string | undefined): { spec?: string } => (spec === undefined ? {} : { spec });
 
@@ -335,6 +342,47 @@ function famillesDEspeces(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue): {
 }
 
 const libelleDeCarriere = (d: CreatorDraft, id: string, cat: Catalogue) => careerLabelFor({ career: id, appearance: { sex: d.apparence.sex } }, cat);
+
+/** Le nom du Niveau 1 de la carrière du brouillon `d`, au sexe du héros ; `null` sans carrière. */
+function nomDuNiveau(d: CreatorDraft, cat: Catalogue): PlayerText | null {
+  const niveau = draftLevel(d, 1, cat);
+  return niveau ? displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF) : null;
+}
+
+/** Le physique du brouillon `d` tiré ou choisi : son âge et sa taille, ses yeux, ses cheveux, chacun avec le dé de sa
+ *  table et son jet quand il est tiré. LDB 05 l.701-768 */
+function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueDeCreation, { genre: 'valeur' }>[] {
+  const sp = draftSpecies(d, cat);
+  const jet = sp && d.jetsDuPhysique ? { race: sp.refChar, jets: d.jetsDuPhysique } : null;
+  return [
+    ...(d.age === undefined ? [] : [
+      valeur('age', { genre: 'age', ans: d.age, jet: jet && { de: deDAge(jet.race, cat), n: [jet.jets.age] } }),
+      ...(d.height === undefined ? [] : [valeur('taille', { genre: 'taille', cm: d.height, jet: jet && { de: deDeTaille(jet.race, cat), n: [jet.jets.height] } })]),
+    ]),
+    ...(d.age !== undefined || d.eyes ? [valeur('yeux', { genre: 'yeux', couleurs: d.eyes?.flatMap((c) => couleurEnVue('eyes', c, cat) ?? []) ?? [], jet: jet && { de: deDuTableauDeCouleur('eyes', cat), n: jet.jets.eyes } })] : []),
+    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('hairs', d.hair, cat), jet: jet && { de: deDuTableauDeCouleur('hairs', cat), n: [jet.jets.hair] } })]),
+  ];
+}
+
+/** L'état civil du héros que crée le brouillon `d` : le nom de son espèce, celui du Niveau 1 de sa carrière
+ *  (`nomDuNiveau`) et de sa classe, `null` tant qu'ils ne sont pas choisis ; son signe astral ; son Statut et sa bourse
+ *  (`draftWealth`) ; son physique (`physiqueDuBrouillon`). LDB 05 l.204-212, l.542-583, l.701-768 ; ADE II 03 l.36 */
+export function etatCivilDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): {
+  espece: PlayerText | null; carriere: PlayerText | null; classe: PlayerText | null; signe: PlayerText | null; statut: Status; bourse: Money; physique: Extract<RubriqueDeCreation, { genre: 'valeur' }>[];
+} {
+  const sp = draftSpecies(d, cat);
+  const classe = d.careerId ? entreeDe('careers', d.careerId, cat)?.class.id : undefined;
+  const signe = entreeDe('stars', d.star, cat);
+  return {
+    espece: sp ? dataLabel(sp.label) : null,
+    carriere: nomDuNiveau(d, cat),
+    classe: classe ? libelleOuAbsence(entreeDe('classes', classe, cat), 'classe', classe) : null,
+    signe: signe ? dataLabel(signe.label) : null,
+    statut: draftStatus(d, undefined, cat),
+    bourse: draftWealth(d, undefined, cat).montant,
+    physique: physiqueDuBrouillon(d, cat),
+  };
+}
 
 /** 1) La race (LDB 04 l.87-101) : le tirage, puis la famille et sa lignée. */
 function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
@@ -448,7 +496,7 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
     return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: paires.length ? valeurs[cle] : null, composition: composition(cle) }, desc(cle));
   };
   const reserves = sp?.fate;
-  const niveau = draftLevel(d, 1, cat);
+  const niveau = nomDuNiveau(d, cat);
   const relancer = geste('relancerLesCaracteristiques');
   /** Le sujet du compteur de la réserve `champ` : elle, et la part de l'espèce en Destin et Résilience. */
   const reserve = (champ: 'fate' | 'resilience'): SujetDuChoix => ({ genre: 'reserves', champ, espece: sp && reserves ? { nom: dataLabel(sp.label), destin: reserves.fate, resilience: reserves.resilience } : null });
@@ -460,7 +508,7 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
     ...CHAR_KEYS.map(carac),
     ...(sp ? [valeur('carac/blessure', { genre: 'blessures', n: d.charMode === 'repartition' || paires.length ? effectiveMaxWounds(apercuDuHeros(d, cat), cat) : null }, desc('blessure'))] : []),
     ...careerCharKeys(d, cat).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`,
-      { genre: 'augmentation', cle, niveau: niveau ? displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF) : null }, avecAugmentations(cle), cat)),
+      { genre: 'augmentation', cle, niveau }, avecAugmentations(cle), cat)),
     ...(repartition(d, 'destin', cat).quota
       ? [compteur(d, { genre: 'destin', k: 'fate' }, 'destin', reserve('fate'), (reserves?.fate ?? 0) + d.fateSplit.fate, cat, desc('destin')),
           compteur(d, { genre: 'destin', k: 'resilience' }, 'resilience', reserve('resilience'), (reserves?.resilience ?? 0) + d.fateSplit.resilience, cat, desc('resilience'))]
@@ -544,6 +592,10 @@ const PALIERS = [0, 3, 5] as const;
 
 const descDeLaCompetence = (id: string, cat: Catalogue): string | undefined => entreeDe('skills', id, cat)?.desc;
 
+/** Le nom nu de la Compétence `ref` et sa spécialisation, `null` sans elle. */
+export const nomDeLaCompetence = (ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): { nom: PlayerText; precision: PlayerText | null } =>
+  ({ nom: refLabel('skills', { id: ref.id }, undefined, cat), precision: ref.spec ? specLabel('skills', ref.id, ref.spec, cat) : null });
+
 /** Les Compétences en vue d'une page du brouillon `d` (`CompetenceEnVue`), sur un seul aperçu du héros, bâti à la première lecture : chacune par
  *  la référence `tenue` qui la désigne entière (`null` : un joker encore sans spécialisation), celle qui la teste
  *  (`designee`) et son nom `nom` ; la note, les paliers et le palier hors du plafond de la page. Le sujet d'une Compétence
@@ -554,8 +606,7 @@ function competencesEnVue(d: CreatorDraft, note: PlayerText | null, paliers: Com
     const heros = (apercu ??= apercuDuHeros(d, cat));
     const carac = effectiveSkillCharKey(heros, { skill: designee }, undefined, cat);
     return {
-      nom: tenue?.spec ? refLabel('skills', { id: tenue.id }, undefined, cat) : nom,
-      precision: tenue?.spec ? specLabel('skills', tenue.id, tenue.spec, cat) : null,
+      ...(tenue?.spec ? nomDeLaCompetence(tenue, cat) : { nom, precision: null }),
       carac,
       base: effectiveChar(heros, carac, cat),
       test: skillBaseValue(heros, { skill: designee }, cat),
@@ -600,9 +651,8 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
 /** 4b) Les Compétences de carrière (LDB 05 l.535) : 40 Augmentations, 10 au plus par Compétence, la spécialisation
  *  d'un joker augmenté. */
 function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
-  const niveau = draftLevel(d, 1, cat);
   const { plafondAvecLEspece } = procedureDe(d).competencesDeCarriere;
-  const enVue = competencesEnVue(d, niveau ? displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF) : null, [], cat, plafondAvecLEspece ? null : Math.max(...PALIERS));
+  const enVue = competencesEnVue(d, nomDuNiveau(d, cat), [], cat, plafondAvecLEspece ? null : Math.max(...PALIERS));
   return [
     gesteDe('defaut', geste('competencesDeCarriere')),
     ...careerSkillEntries(d, cat).flatMap((c) => {
@@ -643,8 +693,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const quota = pettySpellQuota(d, cat);
   const sp = draftSpecies(d, cat);
   const espece = sp ? dataLabel(sp.label) : null;
-  const niveau = draftLevel(d, 1, cat);
-  const duNiveau = niveau ? displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF) : null;
+  const duNiveau = nomDuNiveau(d, cat);
   return [
     ...speciesTalentFixedEntries(d, cat).map((r, i) => valeur(`acquis/${i}`, { genre: 'talent', id: r.id, ...specDe(r.spec), nom: refLabel('talents', r, undefined, cat), etat: null, talent: talentEnVue(r, espece, cat), jet: null }, descDuTalent(r.id, cat))),
     ...speciesTalentChoiceEntries(d, cat).map((e) => {
@@ -754,14 +803,8 @@ function pageDeLIdentite(d: CreatorDraft, contexte: ContexteDeCreation, cat: Cat
     gesteDe('nom', geste('tirerUnNom', graineDuNom), { genre: 'nom', race: race && emprunt ? dataLabel(race.individu) : null }),
     ...(emprunt ? [gesteDe('nom-d-emprunt', geste('tirerUnNom', graineDuNom, true), { genre: 'nom', race: dataLabel(emprunt.individu) })] : []),
     { genre: 'nomDuHeros', id: 'nomDuHeros', valeur: d.label },
-    ...(d.age === undefined
-      ? [gesteDe('physique', geste('tirerLePhysique'))]
-      : [
-          valeur('age', { genre: 'age', ans: d.age }),
-          ...(d.height === undefined ? [] : [valeur('taille', { genre: 'taille', cm: d.height })]),
-        ]),
-    ...(d.age !== undefined || d.eyes ? [valeur('yeux', { genre: 'yeux', couleurs: d.eyes?.flatMap((c) => couleurEnVue('eyes', c, cat) ?? []) ?? [] })] : []),
-    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('hairs', d.hair, cat) })]),
+    ...(d.age === undefined ? [gesteDe('physique', geste('tirerLePhysique'))] : []),
+    ...physiqueDuBrouillon(d, cat),
     ...choixDeCouleurDesYeux(d, cat),
   ];
 }
