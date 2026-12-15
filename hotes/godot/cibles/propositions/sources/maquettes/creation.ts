@@ -252,7 +252,7 @@ const MAGIE_MINEURE: Talent = { nom: 'Magie mineure', note: 'Sorcière novice', 
   texte: 'Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale.' };
 const ARTISTE_PEINTRE: Tire = { de: 15, nom: 'Artiste', precision: 'Peinture', utilisation: true };
 const UTILISATIONS_D_ARTISTE = ['Calligraphie', 'Cartographie', 'Écriture', 'Gravure', 'Icones', 'Mosaïque', 'Peinture', 'Sculpture', 'Tatouage', 'Tissage'];
-/** L'Artiste tiré dont l'utilisation reste à préciser, sa page entière. LDB 08 p.132 */
+/** L'Artiste tiré dont l'utilisation reste à préciser, sa page entière. */
 const ARTISTE_A_PRECISER: Tire = { de: 15, nom: 'Artiste', utilisation: true, utilisations: UTILISATIONS_D_ARTISTE, note: RACE, maxi: 'Bonus de Dextérité', tests: 'Art (Au choix)',
   texte: 'Vous possédez un talent naturel pour l\'art, et vous pouvez produire des dessins précis avec un peu de temps et le support approprié. Cette capacité offre plusieurs usages dans le jeu, allant de la création d\'avis de recherche à l\'illustration de journaux spécialisés, et présente des Avantages spécifiques déterminés par le MJ. Ajoutez également Art (Au choix) à n\'importe quelle Carrière que vous entamez ; si c\'est déjà inclus dans la Carrière, vous pouvez à la place acheter la Compétence pour 5 PX de moins par Augmentation.' };
 /** Les éléments de la page des Talents : l'acquis de la race, son choix, les trois tirés (`premier`, `deuxieme` au

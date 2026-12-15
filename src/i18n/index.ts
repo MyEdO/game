@@ -99,9 +99,9 @@ export function compteEnLettres(n: number, genre: 'm' | 'f' = 'm'): string {
   return estUneCle(cle) ? t(cle) : String(n);
 }
 
-/** `texte` en tête de phrase : sa première lettre en capitale, à la locale courante. */
+/** `texte` en tête de phrase : sa première lettre en capitale. */
 export function enTete(texte: string): string {
-  return texte.charAt(0).toLocaleUpperCase(locale) + texte.slice(1);
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
 /** Marque du pluriel d'un compte affiché (« 1 point », « 2 points », « -2 points ») : `s` au-delà de 1 en
