@@ -55,9 +55,17 @@ function perdreConnaissance(c: Combatant, a: Applique, be: number, cat: Catalogu
   return (c.suffocationCountdown = be);
 }
 
+/** `c` a-t-il un Round de suffocation à jouer (`suffocationTick`) : il suffoque sans `noBreath`, ou porte un décompte,
+ *  un souffle retenu ou un arrosage à solder. LDB 18 l.344-346 ; MDG 16 l.19 */
+export function suffocationAuRound(c: Readonly<Combatant>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (c.dead || c.outOfRencontre) return false;
+  return !!c.wateredThisRound || c.suffocationCountdown != null || c.breathHoldSeconds != null
+    || ((hasActiveFlag(c, 'suffocates') || offTerrainSuffocates(c, cat)) && !hasActiveFlag(c, 'noBreath'));
+}
+
 /** Tick de fin de Round d'un combattant qui suffoque. Mute `c`, retourne le journal. LDB 18 l.344-346 ; MDG 16 l.19 */
 export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
-  if (c.dead || c.outOfRencontre) return [];
+  if (!suffocationAuRound(c, cat)) return [];
   const wateredThisRound = !!c.wateredThisRound; // drapeau maison, MDG 16 l.19 ; #497
   if (wateredThisRound) delete c.wateredThisRound;
   const marineSuffocating = offTerrainSuffocates(c, cat) && !wateredThisRound;

@@ -70,12 +70,13 @@ import {
   echoirLesEffets,
   echoirPionsLies,
   echuAHorloge,
+  pionLieEchu,
   purgerLesEtats,
   removeActiveEffects,
   syncDerivedConditions,
 } from '../engine/conditions';
 import { nomDe } from '../engine/nom';
-import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
+import { type CastPenalty, type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -165,16 +166,29 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   return expiredLog;
 }
 
+/** Un contrecoup d'incantation échu à la minute `a`. */
+const contrecoupEchu = (a: number) => (p: CastPenalty): boolean => p.untilTime != null && p.untilTime <= a;
+/** Un État d'horloge échu à la minute `a`. LDB 72 l.18 */
+const etatEchu = (a: number) => (x: ConditionInstance): boolean => x.untilTime != null && x.untilTime <= a;
+
+/** Une purge d'horloge est-elle due chez `h` d'ici la minute `a` (`purgerLHorlogeDuPorteur`), lue sur ses prédicats
+ *  d'échéance : contrecoup, effet, État ou pion lié échu, ou péril d'exposition à rejuger. #6400 */
+export function purgeDHorlogeDue(h: Readonly<Combatant>, a: number): boolean {
+  return (h.castPenalties ?? []).some(contrecoupEchu(a))
+    || (h.activeEffects ?? []).some((e) => echuAHorloge(a)(e) || perilDExposition(e))
+    || h.conditions.some((x) => etatEchu(a)(x) || !!x.pionsLies?.some(pionLieEchu(a)));
+}
+
 /** Ce qui, chez `h`, est échu à la minute `a` : contrecoups, effets (`echoirLesEffets` : le « + » gelé, le reste
  *  retiré, fins jouées) et États d'horloge. Rend le journal, et si un gel a muté le porteur sans rien dire. */
 function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): { lignes: EntreeDuJournal[]; mute: boolean } {
   const { catalogue: cat } = get();
   const lignes: EntreeDuJournal[] = [];
-  const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= a);
+  const exp = (h.castPenalties ?? []).filter(contrecoupEchu(a));
   const dissipes = exp.map((p) => p.label);
   const abri: Applique = [];
   if (exp.length) {
-    h.castPenalties = h.castPenalties!.filter((p) => !(p.untilTime != null && p.untilTime <= a));
+    h.castPenalties = h.castPenalties!.filter((p) => !contrecoupEchu(a)(p));
   }
   // CRB 037 l.57-59 ; #6164 c.7652158286. La protection peut elle-même expirer dans le lot.
   if (h.activeEffects?.some(perilDExposition)) {
@@ -196,8 +210,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
     } else lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: e.label })));
   }
   lignes.push(...jouerLesFinsDEffet(get, set, h, echus), ...porte);
-  // LDB 72 l.18
-  const echu = (x: ConditionInstance) => x.untilTime != null && x.untilTime <= a;
+  const echu = etatEchu(a);
   const reveilDiffere = differerReveilDuDormeur(h, echu, cat);
   const sortie: Applique = [];
   echoirPionsLies(h, a, sortie, cat);

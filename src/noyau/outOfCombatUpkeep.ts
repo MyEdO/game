@@ -15,7 +15,10 @@ import {
   pendingPlusExtensions,
   prolongationDue,
   spellDurationPlusSource,
+  hasCondition,
+  limiteDeCritiques,
 } from '../engine/conditions';
+import { suffocationAuRound } from '../engine/suffocation';
 import { escaladeEnCours } from '../engine/trauma';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { testDePerteDeSang } from './combat/turnHooks';
@@ -30,7 +33,7 @@ import { applyTriggeredEffects, sourcesDEtats } from './triggeredEffects';
 import { betesHorsRencontre, porteurParId } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
-import { purgerLHorlogeAuRound } from './upkeep';
+import { purgeDHorlogeDue, purgerLHorlogeAuRound } from './upkeep';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { ficheGardee, fichesGardees } from './monde/sceneNpc';
 import { hebergerLePnjGarde } from './combatPlacement';
@@ -126,6 +129,23 @@ function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
   return sortie;
 }
 
+/** Les Rounds muets devant `c` d'ici la minute `fin`, que son entretien (`reprendreEntretienDesRounds`) passerait sans dé,
+ *  sans ligne, sans État posé ou retiré ni échéance : 0 dès que le Round parlerait ou au doute, le Round du seuil se
+ *  jouant seul ; `Infinity` sans borne, ou pour un porteur que le Round passe. Patron : `pasDeLAttente`. #6400 ;
+ *  LDB 18 l.15 ; LDB 16 l.115 ; CRB 038 l.9 */
+function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catalogue): number {
+  const effets = effetsDEtatEnFinDeRound(c, catalogue);
+  if (effets.some((e) => infligeDesDegats(e) || joueSansPeril(e)) || faitPasserUnRound(c, fin, catalogue) || c.roundsAvantMortParCritiques != null) return 0;
+  if (c.wounds.current > 0) return Infinity;
+  if (effets.length || pendingPlusExtensions(c).some((o) => prolongationDue(o, fin)) || purgeDHorlogeDue(c, fin)
+    || hasCondition(c, COND.hemorragique, catalogue) || inDeathCondition(c, catalogue) || suffocationAuRound(c, catalogue)) return 0;
+  if (regimeDesBlessures(catalogue).regime === 'crb') return Infinity;
+  const limite = limiteDeCritiques(c, catalogue);
+  const compte = c.roundsAtZero ?? 0;
+  if (compte <= limite) return limite - compte;
+  return hasCondition(c, COND.inconscient, catalogue) ? Infinity : 0;
+}
+
 /** Les Rounds que `minutes` font passer hors combat jusqu'à la minute `fin`, joués par l'entretien du groupe, de la
  *  réserve soumise à l'entretien (`reserveSoumiseALEntretien`), des bêtes qui suivent le groupe (`betesHorsRencontre`),
  *  puis des fiches gardées des PNJ de scène (`fichesGardees`), où que soit leur scène. #5350 ; MyEdO/game#5585 ; #6143 */
@@ -162,6 +182,29 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
   let { rounds, index, roundActif, entretien } = reprise;
   let mute = false;
   while (rounds > 0) {
+    // Les Rounds muets pour tous les porteurs passent d'un pas : seule l'agonie sans dé y avance. #6400
+    if (rounds >= 2 && index === 0 && !entretien) {
+      const { catalogue } = get();
+      let muets = rounds;
+      for (const p of porteurs) {
+        if (muets < 2) break;
+        const lu = porteurDesRounds(get, p);
+        if (lu && !lu.dead) muets = Math.min(muets, roundsMuetsDevant(lu, finDesRounds, catalogue));
+      }
+      if (muets >= 2) {
+        for (const p of porteurs) {
+          const lu = porteurDesRounds(get, p);
+          if (!lu || lu.dead || lu.wounds.current > 0) continue;
+          const c = p.sceneId === undefined ? lu as Combatant : hebergerLePnjGarde(get, set, p.sceneId, lu);
+          mute = true;
+          const sortie: Applique = [];
+          tickDeath(c, sortie, catalogue, muets);
+          if (sortie.length) direLEntretien(get, set, c, sortie);
+        }
+        rounds -= muets;
+        continue;
+      }
+    }
     const instant = instantDuRound({ rounds, fin: finDesRounds });
     const enCours = (suite: Pick<RepriseEntretienDesRounds, 'index' | 'entretien'>): RepriseEntretienDesRounds => ({ rounds, fin: finDesRounds, porteurs, roundActif, ...suite });
     for (; index < porteurs.length; index++, entretien = undefined) {

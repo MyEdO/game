@@ -632,9 +632,12 @@ function echoirLesPions(c: Combatant, echu: (p: PionLie) => boolean, journal: Ap
   }
 }
 
+/** Un pion lié dont l'échéance d'horloge est atteinte à la minute `a`. */
+export const pionLieEchu = (a: number) => (p: PionLie): boolean => p.jusquA != null && p.jusquA <= a;
+
 /** Retire les pions dont l’échéance individuelle est atteinte à la minute donnée. */
 export function echoirPionsLies(c: Combatant, a: number, journal: Applique, cat: Catalogue = catalogueDuProcessus()): void {
-  echoirLesPions(c, (p) => p.jusquA != null && p.jusquA <= a, journal, cat);
+  echoirLesPions(c, pionLieEchu(a), journal, cat);
 }
 
 /** Les pions qu'un retrait peut ôter : les natifs libres (`pionsRetirables`), les natifs verrou compris, ou tous ceux
@@ -1762,13 +1765,13 @@ export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogu
   loseWounds(c, avant - w.current, null, a, null, cat);
 }
 
-/** Upkeep de mort en fin de Round, émis dans `a` : LDB 18 l.15 ; MDG 13 l.656, l.674. */
-export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+/** Upkeep de mort à la fin de `rounds` Rounds, émis dans `a` : LDB 18 l.15 ; LDB 16 l.115 ; MDG 13 l.656, l.674. */
+export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus(), rounds = 1): void {
   if (c.dead || c.outOfRencontre || isInanimate(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
   if (REGIMES_DE_CRITIQUE[tablesDuCoeur].aZero === 'critiquesSeules') {
     // CRB 038 l.9 et l.92
-    if (regime === 'crb' && c.roundsAvantMortParCritiques != null && c.roundsAvantMortParCritiques > 0) c.roundsAvantMortParCritiques--;
+    if (regime === 'crb' && c.roundsAvantMortParCritiques != null) c.roundsAvantMortParCritiques = Math.max(0, c.roundsAvantMortParCritiques - rounds);
     return;
   }
   if (c.wounds.current > 0) {
@@ -1777,8 +1780,8 @@ export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueD
   }
   const avant = c.roundsAtZero ?? 0;
   const limite = limiteDeCritiques(c, cat);
-  c.roundsAtZero = avant + 1;
-  if (avant <= limite && c.roundsAtZero > limite) {
+  c.roundsAtZero = avant + rounds;
+  if (c.roundsAtZero > limite && (avant <= limite || !porteEtat(c, COND.inconscient))) {
     a.push(...poserLEtat(c, COND.inconscient, 1, cat, { auteur: null })); // LDB 18 l.15 ; LDB 16 l.115
   }
 }
