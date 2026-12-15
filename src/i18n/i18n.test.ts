@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { t, interpolate, getLocale } from './index';
+import { t, interpolate, getLocale, compteEnLettres, enTete } from './index';
 import { fr } from './messages/fr';
 import { CHAR_LABELS, libelleDeDifficulte, DIFFICULTY_NAMES, HIT_LOCATION_LABELS, BODY_SHAPE_LOC_LABELS } from '../engine/types';
 import { DEFENSE_LABEL } from '../engine/combat';
@@ -77,5 +77,17 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     expect(t('op.sansPsychologieAFinir', { name: 'n', psych: psychologyLabel(psy) })).toContain(psychologyLabel(psy));
     expect(t('ref.armeDuGroupeAuChoix', { groupe: groupLabel(groupe) })).toContain(groupLabel(groupe));
     expect(t('eff.psychologieSocialeEnvers', { mods: 'm', groupes: groupesLabel([groupe]) })).toContain(groupLabel(groupe));
+  });
+});
+
+describe('les comptes en lettres et la tête de phrase', () => {
+  it('un compte de 0 à 20 s’écrit en lettres, accordé au féminin quand il s’en distingue ; au-delà, en chiffres', () => {
+    expect([0, 1, 6, 7, 12, 17, 20].map((n) => compteEnLettres(n))).toEqual(['zéro', 'un', 'six', 'sept', 'douze', 'dix-sept', 'vingt']);
+    expect([compteEnLettres(1, 'f'), compteEnLettres(6, 'f')]).toEqual(['une', 'six']);
+    expect([compteEnLettres(21), compteEnLettres(-1), compteEnLettres(2.5)]).toEqual(['21', '-1', '2.5']);
+  });
+
+  it('en tête de phrase, la première lettre en capitale, accentuée comprise', () => {
+    expect([enTete(compteEnLettres(12, 'f')), enTete('éclaireuse'), enTete('')]).toEqual(['Douze', 'Éclaireuse', '']);
   });
 });

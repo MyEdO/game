@@ -1275,7 +1275,7 @@
 
   /* la fiche du héros ou sa création, au gabarit du kit (`Kit.monterLeGabarit`) sur ses zones, l'élément pressé ouvert ;
      la raison du refus du bouton survolé en bulle ouverte, dans sa plaque, sa ligne ou son étiquette, ou après son rond ;
-     le groupe */
+     la fenêtre qui tient la main, posée par-dessus ses cadres ; le groupe */
   const boutonsDe = (els, id) => els.flatMap((e) => [...(e.type === 'bouton' && e.id === id ? [e] : []), ...boutonsDe([...(e.elements ?? []), ...(e.page ? [e.page] : []), ...(e.valeurs ?? [])], id)]);
   const survole = (html, id, zones) => {
     if (!id) return html;
@@ -1289,7 +1289,7 @@
     return t.innerHTML;
   };
   const auKitDuHeros = (f) => [
-    survole(Kit.monterLeGabarit(f.kit, f.zones, { icone: (id) => Kit.ICON_DEFS[id], fond: fondDuHeros, portrait: (id, taille = 'affiche') => portraitDuBuste(id, { taille }) }, { pressee: f.pressee }), f.survol, f.zones),
+    survole(Kit.monterLeGabarit(f.kit, f.zones, { icone: (id) => Kit.ICON_DEFS[id], fond: fondDuHeros, portrait: (id, taille = 'affiche') => portraitDuBuste(id, { taille }), table: Kit.tableDuLivre }, { pressee: f.pressee, ...(f.avis ? { avis: raison(echapper(f.avis)) } : {}) }), f.survol, f.zones).replace('data-piece="fenetre"', 'data-piece="fenetre" data-surcouche'),
     ...(f.groupe ? [bandeauDu(f.groupe)] : []), coinsHorsCombat(),
   ];
 

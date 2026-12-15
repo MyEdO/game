@@ -62,6 +62,14 @@ describe('fourchette — graphie d’une bande de table', () => {
     expect(fourchette(1, 10)).toBe('1–10');
   });
 
+  it('d100 : la face 100 s’écrit « 00 », seule ou en borne (LDB 04 l.101 ; LDB 46 l.55)', () => {
+    expect(fourchette(100, 100, 100)).toBe('00');
+    expect(fourchette(96, 100, 100)).toBe('96–00');
+    expect(fourchette(1, 90, 100)).toBe('01–90');
+    expect(fourchette(99, 99, 100)).toBe('99');
+    expect(fourchette(100, 100, 1000)).toBe('100');
+  });
+
   it('bande initiale sans plancher (`min: null`, MDG 14 l.199 « 50 ou moins ») : « ≤50 », en donnée comme ouverte', () => {
     expect(fourchette(null, 50)).toBe('≤50');
     expect(fourchette(Number.NEGATIVE_INFINITY, 50)).toBe('≤50');

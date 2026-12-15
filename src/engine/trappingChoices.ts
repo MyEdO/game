@@ -47,11 +47,14 @@ type EmplacementABranches = Extract<EmplacementDeDotation, { sorte: 'branches' }
 type EmplacementJoker = Extract<EmplacementDeDotation, { sorte: 'joker' }>;
 type EmplacementAtout = Extract<EmplacementDeDotation, { sorte: 'atout' }>;
 
+/** Les dotations de la classe de la carrière `careerId`. LDB 05 l.552 */
+export function dotationsDeLaClasse(careerId: string, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
+  return entreeDe('classes', entreeDe('careers', careerId, cat)?.class.id, cat)?.trappings ?? [];
+}
+
 /** LDB 05 l.552, l.572 ; EDO 11 l.19 */
 export function dotationsDuHeros(careerId: string, careerLevel: number = 1, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
-  const career = entreeDe('careers', careerId, cat);
-  const classe = entreeDe('classes', career?.class.id, cat);
-  return [...(classe?.trappings ?? []), ...dotationsDuPnj(careerId, careerLevel, cat)];
+  return [...dotationsDeLaClasse(careerId, cat), ...dotationsDuPnj(careerId, careerLevel, cat)];
 }
 
 /** EDO 11 l.19 */

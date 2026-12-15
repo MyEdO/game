@@ -20,3 +20,4 @@ export * from '../../../../kit/textes';
 export { planDeVille } from '../../../../kit/ville';
 export { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, ICON_DEFS } from '../../../../../src/noyau';
 export { avecSigne } from '../../../../../src/lib/avecSigne';
+export { tableDuLivre } from '../../../../../src/hote/texteDuLivre';

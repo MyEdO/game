@@ -42,12 +42,12 @@ export function tableOuverte<T extends BandeOuverte>(bandes: readonly T[]): (T &
 }
 
 /** GRAPHIE UNIQUE d'une bande, telle qu'elle se lit sur le tableau imprimé : bornes cadrées sur les
- *  faces du dé quand la table se tire au dé (d100 → « 01–50 », d10 → « 1–5 »), « 96+ » pour la bande
+ *  faces du dé quand la table se tire au dé (d100 → « 01–50 », sa face 100 en « 00 » ; d10 → « 1–5 »), « 96+ » pour la bande
  *  ouverte en haut, « ≤50 » pour la bande ouverte en bas (`null` ou `tableOuverte`). Une ligne à
  *  borne unique ne s'écrit pas « 7–7 ». Une borne négative prend le signe moins « − » et la bande
  *  le séparateur « à » (« −4 à −3 », MDG 13 l.74). docs/ajouter-un-flux-de-jet.md, « Bande de table ». PUR. */
 export function fourchette(min: number | null, max: number | null, dieMax = 0): string {
-  const borne = (n: number) => (n < 0 ? `−${-n}` : dieMax >= 100 ? String(n).padStart(2, '0') : String(n));
+  const borne = (n: number) => (n < 0 ? `−${-n}` : dieMax === 100 && n === 100 ? '00' : dieMax >= 100 ? String(n).padStart(2, '0') : String(n));
   const bas = min ?? Number.NEGATIVE_INFINITY;
   const haut = max ?? Number.POSITIVE_INFINITY;
   const basOuvert = bas === Number.NEGATIVE_INFINITY;
