@@ -640,3 +640,72 @@ describe('plateau d’un navire privé — édition des terrains', () => {
     expect(lu(CAT)).toEqual(avant);
   });
 });
+
+describe('plateauDeLaScene — le regard tactique coupe le navire qui surplombe un allié (#6615)', () => {
+  /** Le bassin où la barge est posée en (10, 2) au cap O, sous le catalogue `cat`. */
+  const bassinDeLaBarge = (cat: Catalogue): Scene => {
+    const bassin = emptyScene('bassin-de-la-barge', 16, 8, cat);
+    bassin.layers[0].tiles.fill('eau');
+    bassin.entities = [{ id: 'barge', kind: 'personnage', vehicule: { id: BARGE }, pos: { x: 10, y: 2 }, facing: 'O' }];
+    return poserLesNavires(bassin, cat);
+  };
+  const n = bassinDeLaBarge(CAT);
+  const toit = { x: 10, y: 3, z: 2 };
+  const cleToit = `${toit.x},${toit.y},${toit.z}`;
+  const lu = (allies: readonly Pt[], s = n, cat = CAT) => ({
+    coupes: plateauDeLaScene(s, {}, allies, 'tactique', cat).coupesDesNavires,
+    montrees: casesMontrees(volumeDepuis(s, null, undefined, cat).volume, masqueDuRegard(s, allies, 'tactique', cat)),
+  });
+
+  it('la barge pose sa cale, son pont et le toit de sa cabine', () => {
+    const pose = provenanceDesNavires(n, CAT).cases;
+    expect(pose.get(cleToit)).toBe('barge');
+    expect(heightAt(n, toit.x, toit.y, toit.z)).toBe(2.2);
+    expect(pose.get('10,3,1')).toBe('barge');
+    expect(heightAt(n, 10, 3, 1)).toBe(0.8);
+    expect(pose.get('12,3,0')).toBe('barge');
+  });
+
+  it('un allié sous le toit de la cabine coupe la barge à 2,2 m et retire le toit', () => {
+    const { coupes, montrees } = lu([{ x: 10, y: 3, z: 1 }]);
+    expect(coupes).toEqual({ barge: 2.2 });
+    expect(montrees.has(cleToit), 'le toit au-dessus de sa tête est retiré').toBe(false);
+  });
+
+  it('un allié dans la cale coupe la barge à son pont, 0,8 m', () => {
+    const { coupes, montrees } = lu([{ x: 12, y: 3, z: 0 }]);
+    expect(coupes).toEqual({ barge: 0.8 });
+    expect(montrees.has('12,3,1'), 'le pont au-dessus de sa tête est retiré').toBe(false);
+    expect(montrees.has(cleToit), 'le toit de la cabine est retiré').toBe(false);
+  });
+
+  it('un allié sur le pont à ciel ouvert ne coupe rien', () => {
+    const { coupes, montrees } = lu([{ x: 13, y: 3, z: 1 }]);
+    expect(coupes).toEqual({});
+    expect(montrees.has(cleToit)).toBe(true);
+  });
+
+  it('un allié sur le toit de la cabine ne coupe rien', () => {
+    expect(lu([toit]).coupes).toEqual({});
+  });
+
+  it('un allié sous le toit et un allié dessus ne coupent rien : rien ne dépasse le pied le plus haut', () => {
+    const { coupes, montrees } = lu([{ x: 10, y: 3, z: 1 }, toit]);
+    expect(coupes).toEqual({});
+    expect(montrees.has(cleToit)).toBe(true);
+  });
+
+  it('un allié sous le plus haut de deux sols au-dessus du pont coupe la barge au plus bas des deux', () => {
+    const vigie = { x: 12, y: 3, z: 2 };
+    const deuxSols = catalogueDeTest({
+      ...livreDe(CAT),
+      'vehicles.json': [{ ...barge, ponts: [[cale, pont, cabine.replace('   r r     ', '   r   v   ')], { ...cotes, v: 3 }] }],
+    });
+    const s = bassinDeLaBarge(deuxSols);
+    expect(provenanceDesNavires(s, deuxSols).cases.get(`${vigie.x},${vigie.y},${vigie.z}`)).toBe('barge');
+    expect(heightAt(s, vigie.x, vigie.y, vigie.z)).toBe(3);
+    const { coupes, montrees } = lu([{ x: 12, y: 3, z: 1 }], s, deuxSols);
+    expect(coupes).toEqual({ barge: 2.2 });
+    expect(montrees.has(cleToit), 'le toit de la cabine, hors de sa colonne, est retiré').toBe(false);
+  });
+});

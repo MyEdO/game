@@ -72,7 +72,7 @@ describe('la caraque posée dans la scène À bord de la caraque', () => {
 
   it('le plateau coupe le navire sous le pont le plus bas que le regard retire au-dessus du groupe', () => {
     const coupe = (regard: string) => vueDe(appel('regarder', { regard })).plateau!.coupesDesNavires;
-    expect([coupe('tactique'), coupe('plateau'), coupe('immersion')]).toEqual([{}, { caraque: 5.6 }, {}]);
+    expect([coupe('tactique'), coupe('plateau'), coupe('immersion')]).toEqual([{ caraque: 5.6 }, { caraque: 5.6 }, {}]);
     coupe('tactique');
   });
 
