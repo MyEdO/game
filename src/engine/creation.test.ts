@@ -242,23 +242,26 @@ describe('Richesse initiale (LDB 05 l.578-583)', () => {
 describe('Détails (LDB 05 l.701-768)', () => {
   it('âge et taille au dé du document de la race', () => {
     for (let seed = 1; seed <= 10; seed++) {
-      const a = rollAge('nain', makeRNG(seed), cat); // 15 + 3d10
+      const a = rollAge('nain', makeRNG(seed), cat).valeur; // 15 + 3d10
       expect(a).toBeGreaterThanOrEqual(18);
       expect(a).toBeLessThanOrEqual(45);
-      const t = rollHeight('humain', makeRNG(seed), cat); // 150 + 1d10
+      const t = rollHeight('humain', makeRNG(seed), cat).valeur; // 150 + 1d10
       expect(t).toBeGreaterThanOrEqual(151);
       expect(t).toBeLessThanOrEqual(160);
     }
-    expect(rollAge('humain', deMax, cat)).toBe(30);
-    expect(rollHeight('nain', deMax, cat)).toBe(160);
+    expect(rollAge('humain', deMax, cat)).toEqual({ valeur: 30, jet: 10 });
+    expect(rollHeight('nain', deMax, cat)).toEqual({ valeur: 160, jet: 10 });
   });
 
   it('deux tirages sur le tableau des yeux : âge, taille, 2d10 deux fois sur les yeux, puis cheveux (LDB 05 l.716, l.742-768)', () => {
     const rng = desEnSuite([4, 5, 1, 2, 9, 9, 3, 4, 9]);
     expect(tirerLesDetails('gnome', rng, cat)).toEqual({
-      age: 24, height: 155,
-      eyes: [{ id: 'yeux-clairs', colonne: 'gnome' }, { id: 'yeux-sombres', colonne: 'gnome' }],
-      hair: { id: 'cheveux-de-test', colonne: 'gnome' },
+      details: {
+        age: 24, height: 155,
+        eyes: [{ id: 'yeux-clairs', colonne: 'gnome' }, { id: 'yeux-sombres', colonne: 'gnome' }],
+        hair: { id: 'cheveux-de-test', colonne: 'gnome' },
+      },
+      jets: { age: 4, height: 5, eyes: [3, 18], hair: 7 },
     });
     expect(rng.int(1, 10)).toBe(9);
   });
@@ -266,9 +269,12 @@ describe('Détails (LDB 05 l.701-768)', () => {
   it('un seul tirage sur les yeux entre la taille et les cheveux (LDB 05 l.716, l.742-768)', () => {
     const rng = desEnSuite([7, 1, 2, 2, 2, 2, 9]);
     expect(tirerLesDetails('humain', rng, cat)).toEqual({
-      age: 27, height: 151,
-      eyes: [{ id: 'yeux-de-test', colonne: 'humain' }],
-      hair: { id: 'cheveux-de-test', colonne: 'humain' },
+      details: {
+        age: 27, height: 151,
+        eyes: [{ id: 'yeux-de-test', colonne: 'humain' }],
+        hair: { id: 'cheveux-de-test', colonne: 'humain' },
+      },
+      jets: { age: 7, height: 1, eyes: [4], hair: 4 },
     });
     expect(rng.int(1, 10)).toBe(9);
   });
@@ -296,8 +302,8 @@ describe('Couleurs des yeux et des cheveux au dé de leur table', () => {
         const face = Math.min(3, total - 1);
         const seuil = race === 'gnome' ? 4 : 3;
         const id = total <= seuil ? 'premiere' : 'seconde';
-        expect(tirer(race, desEnSuite([face, total - face]), court)).toEqual({ id, colonne: race });
-        expect(libelleDeCouleur(tableau, tirer(race, desEnSuite([face, total - face]), court), court)).toBe(id === 'premiere' ? 'Première' : 'Seconde');
+        expect(tirer(race, desEnSuite([face, total - face]), court)).toEqual({ valeur: { id, colonne: race }, jet: total });
+        expect(libelleDeCouleur(tableau, tirer(race, desEnSuite([face, total - face]), court).valeur, court)).toBe(id === 'premiere' ? 'Première' : 'Seconde');
       }
     }
     expect(() => tirer('gnome', deMax, sous(4))).toThrow(new RegExp(`${tableau}, race gnome.*8`, 'i'));

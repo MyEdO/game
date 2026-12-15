@@ -336,16 +336,15 @@ export interface ObjetTenu {
   nom: PlayerText;
 }
 
-/** Ce qu'un fait a fait d'une pièce d'armure à une Localisation, ou d'un objet tenu. LDB 63 l.19, l.21 ; LDB 62 l.280 ;
- *  LDB 60 l.30, l.50 */
-export type FaitDObjet = FaitSurUneCible & {
-  genre: 'objet';
-  /** −1 : un point d'arme ou de PA perdu, ou l'objet brisé ou perdu ; 0 sinon. */
-  valeur: -1 | 0;
-} & (
-  /** `forme` : la silhouette du porteur, qui nomme sa Localisation. */
-  | { objet: { armure: HitLocation }; forme?: BodyShape; issue: 'usee' | 'brisee' }
-  | { objet: ObjetTenu; issue: IssueDObjet });
+/** Ce qu'un fait a fait d'une pièce d'armure à une Localisation, ou d'un objet tenu. LDB 63 l.19, l.21, l.64 ; LDB 62 l.135,
+ *  l.280 ; LDB 60 l.30, l.50 */
+export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
+  /** `forme` : la silhouette du porteur, qui nomme sa Localisation. `valeur` −1 : un point d'arme ou de PA perdu, ou
+   *  l'objet brisé ou perdu ; 0 sinon. */
+  | { objet: { armure: HitLocation }; forme?: BodyShape; issue: 'usee' | 'brisee'; valeur: -1 | 0 }
+  | { objet: ObjetTenu; issue: IssueDObjet; valeur: -1 | 0 }
+  /** L'objet remis en état chez un artisan. */
+  | { objet: ObjetTenu; issue: 'reparee'; valeur: 1 });
 
 /** Le fait d'objet `f` porte-t-il sur une pièce d'armure ? */
 export const surUnePieceDArmure = (f: FaitDObjet): f is Extract<FaitDObjet, { objet: { armure: HitLocation } }> => 'armure' in f.objet;
@@ -469,15 +468,16 @@ export interface FaitDAideMedicale extends FaitSurUneCible {
   valeur: 1;
 }
 
-/** Un Test de Résistance à l'alcool raté. LDB 09 l.475 */
-export interface FaitDIvresse extends FaitSurUneCible {
-  genre: 'ivresse';
-  valeur: 1;
-  /** Les Tests ratés après le fait. */
-  total: number;
-  /** Id de la rangée du Tableau d'Ivresse tirée au seuil (`drunkenness.json`). */
-  ivre?: string;
-}
+/** Un Test de Résistance à l'alcool raté (+1), ou l'ivresse dissipée au dessoûlage (−1). LDB 09 l.475, l.485 */
+export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
+  | {
+    valeur: 1;
+    /** Les Tests ratés après le fait. */
+    total: number;
+    /** Id de la rangée du Tableau d'Ivresse tirée au seuil (`drunkenness.json`). */
+    ivre?: string;
+  }
+  | { valeur: -1 });
 
 /** Une chute de `valeur` mètres, lue sur la table de hauteur `table` quand elle en vient. LDB 15 l.80 ; MDG 13 l.684 */
 export interface FaitDeChute extends FaitSurUneCible {
@@ -506,10 +506,11 @@ export const estUnGain = (f: FaitApplique): boolean => (f.genre === 'possession'
 /** Le fait d'objet `issue` sur la pièce d'armure à la Localisation `objet.armure` de `cible`, ou sur son objet tenu
  *  `objet` ; une pièce d'armure ne se lâche pas. */
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation }, issue: 'usee' | 'brisee'): FaitDObjet;
-export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet): FaitDObjet;
-export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation } | ObjetTenu, issue: IssueDObjet): FaitDObjet {
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet | 'reparee'): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation } | ObjetTenu, issue: IssueDObjet | 'reparee'): FaitDObjet {
   const forme = 'armure' in objet && cible.bodyShape ? { forme: cible.bodyShape } : {};
-  return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur: issue === 'usee' || issue === 'brisee' || issue === 'perdue' ? -1 : 0, issue } as FaitDObjet;
+  const valeur = issue === 'reparee' ? 1 : issue === 'usee' || issue === 'brisee' || issue === 'perdue' ? -1 : 0;
+  return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur, issue } as FaitDObjet;
 }
 
 /** Le fait de prix de `valeur` points de pourcentage (signée) dans le sens `sens`, marchandé par `cible`, du `prix`

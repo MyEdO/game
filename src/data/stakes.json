@@ -2614,6 +2614,21 @@
     }
   },
   {
+    "id": "initiative-test-oppose",
+    "type": "stakes",
+    "label": "Égalité d’Initiative — Test opposé",
+    "cascade": "combat",
+    "rule": {
+      "id": "tests-opposes",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 161,
+      "note": "CRB 033 l.29"
+    }
+  },
+  {
     "id": "embuscade-vigilance",
     "type": "stakes",
     "label": "Vigilance — éviter la Surprise",

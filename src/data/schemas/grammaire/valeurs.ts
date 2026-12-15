@@ -636,8 +636,8 @@ export const specsSchema = listeCle(specEntrySchema, 'id', { espace: {} });
 
 export const castingKindSchema = z.enum(['mineure', 'arcane', 'invocation', 'beni', 'chaos']);
 
-/** Les dés qu'une capacité « lancez deux fois, gardez l'un » double (`deuxJets`). MSRC 17 l.307 */
-export const genreDeDeuxJetsSchema = z.enum(['mutation']);
+/** Les dés qu'une capacité « lancez deux fois, gardez l'un » double (`deuxJets`). MSRC 17 l.307 ; CRB 021 l.141 */
+export const genreDeDeuxJetsSchema = z.enum(['mutation', 'initiative']);
 
 /** Les modes de touche qu'un combattant arme avant sa Melee Attack, qui la consomme. LDB 62 l.272-274 ; CRB 021 l.63 ;
  *  CRB 021 l.195 */

@@ -62,9 +62,8 @@ export function fiche(o: { identite: Identite; bande: CaseDeCarac[]; gauche: Pan
 /** La sanguine de la figure du héros. */
 const SANG = '#8f2a1a';
 
-/** La figure du héros dans sa niche : `pose` dit jusqu'où la sanguine est posée (0 = tout au trait, 1 = achevée) ;
- *  `palette`, l'artiste en tient une. */
-export const figure = (pose: number, { palette = false } = {}): string => {
+/** La figure du héros dans sa niche : `pose` dit jusqu'où la sanguine est posée (0 = tout au trait, 1 = achevée). */
+export const figure = (pose: number): string => {
   const bas = Math.round(40 + pose * 380);
   return `<svg viewBox="0 0 200 430" preserveAspectRatio="xMidYMid meet" data-primitive="figure">
   <defs><linearGradient id="sang" gradientUnits="userSpaceOnUse" x1="0" y1="${Math.max(30, bas - 150)}" x2="0" y2="${bas}"><stop offset="0" stop-color="#7c2416" stop-opacity=".92"/><stop offset="1" stop-color="#7c2416" stop-opacity="${pose >= 1 ? .92 : 0}"/></linearGradient></defs>
@@ -76,9 +75,7 @@ export const figure = (pose: number, { palette = false } = {}): string => {
     <path d="M100 100c-17 0-34 8-40 22l-10 112 12 4 5-74-4 142h74l-4-142 5 74 12-4-10-112c-6-14-23-22-40-22z"/>
     <circle cx="100" cy="76" r="21"/>
     <path d="M70 64c-3-20 22-27 40-25 17 2 26 12 21 24-19-6-41-6-61 1z"/>
-    ${palette ? '<path d="M150 226c14-3 26 5 26 16 0 9-8 14-17 13-5-1-4-6-9-7-6-1-9-5-8-10 1-6 4-11 8-12z"/><path d="M48 240l-16 46" stroke-width="2.200"/>' : ''}
   </g>
-  ${palette ? `<g fill="#e9dcc0"><circle cx="158" cy="236" r="2.200"/><circle cx="166" cy="242" r="2.200"/><circle cx="164" cy="250" r="2.200"/></g>` : ''}
 </svg>`;
 };
 

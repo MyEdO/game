@@ -7,7 +7,7 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
+  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, objetTenu, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
 } from '../engine/items';
 import { effetActif, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -18,7 +18,7 @@ import {
 } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { entreeDeFait, faitDArgent, faitDePossession, faitDePrix, objetPossede, type Applique, type ObjetPossede } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDObjet, faitDePossession, faitDePrix, objetPossede, type Applique, type ObjetPossede } from '../engine/faits';
 import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
@@ -1310,16 +1310,16 @@ export function objetsAReparer(s: Jeu, m: MerchantState, resolveTrapping: Trappi
 function reparerLObjet(get: Get, set: Set, uid: string): void {
   const s = get();
   const cat = s.catalogue;
-  const { heros: { id: heroId }, item } = garanti(objetDUnMembre(s, uid), uid, 'objet réparé');
-  const cost = coutDeReparation(item, objetDuNarratif(s.campaignNarratif, cat));
-  payWithAllocation(get, set, { debits: soloPayer(heroId, cost), motif: 'reparation' });
-  set((s) => ecrireActeur(s, heroId, (h) => {
+  const { heros, item } = garanti(objetDUnMembre(s, uid), uid, 'objet réparé');
+  const debits = soloPayer(heros.id, coutDeReparation(item, objetDuNarratif(s.campaignNarratif, cat)));
+  payWithAllocation(get, set, { debits, motif: 'reparation' });
+  set((s) => ecrireActeur(s, heros.id, (h) => {
     const clone: Combatant = structuredClone(h);
     const it = clone.items?.find((i) => i.uid === uid); if (it) remettreEnEtat(it);
     recomputeLoadout(clone, cat);
     return clone;
   }));
-  get().ecrireAuJournal(ligneDeTexte(msg('mf.reparationFaite', { label: item.label })));
+  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t('mf.reparation') }), entreeDeFait(heros, faitDObjet(heros, objetTenu(item), 'reparee'))]);
 }
 
 /** Ouvre le Marchandage des négociateurs `negociateurs`, soutenus par le groupe, contre l'`opposant` et son jet figé à

@@ -1,7 +1,6 @@
-/* Héros : création, fiche et progression, images d'intention (#3935, #4411). Les dessins de la famille, que
-   `../rendu.js` pose : le ciel du signe astral et la signature d'une page ; les objets du bagage, fonds du gabarit du kit
-   (`DessinsDeLHote.fond`).
-   Maquette hors du jeu. */
+/* Héros : création, fiche et progression, images d'intention (#3935, #4411). Les fonds du gabarit du kit
+   (`DessinsDeLHote.fond`), que `../rendu.js` lui passe, par l'id de leur donnée : le ciel d'un signe astral, les objets du
+   bagage. Maquette hors du jeu. */
 /* le ciel du signe astral : l'archer bandant son arc, au-dessus des toits */
 const ciel = () => {
   const r = alea(41);
@@ -31,8 +30,9 @@ const DESSINS = {
   'cure-oreille': `<path d="M14 50l32-32M46 18c2-5 8-5 8 0s-5 6-8 4"/><path d="M22 54l30-30" opacity=".55"/>`,
   peigne: `<path d="M10 20h44v10H10zM14 30v20M20 30v20M26 30v20M32 30v20M38 30v20M44 30v20M50 30v20"/>`,
 };
-const dessinDObjet = (id) => `<svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DESSINS[id]}</svg>`;
-/* la signature d'un feuillet */
-const SIGNATURE = '<svg width="120" height="34" viewBox="0 0 120 34" fill="none" stroke="#2b1a3a" stroke-width="1.300" stroke-linecap="round"><path d="M4 24c8-14 14-18 16-10 2 8-6 14-8 6-1-8 14-14 20-6 4 6 8 8 12 0 3-6 8-6 10 0 2 6 6 6 10-2 3-6 8-8 12-2 3 5 10 6 28-6M10 30c30-4 60-4 96-6"/></svg>';
+const dessinDObjet = (trace) => `<svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${trace}</svg>`;
+/* chaque fond par l'id de sa donnée : le ciel du signe astral (`stars.json`), chaque objet du bagage */
+const FONDS = { 'le-trait-du-peintre': ciel, ...Object.fromEntries(Object.entries(DESSINS).map(([id, trace]) => [id, () => dessinDObjet(trace)])) };
+const fondDuHeros = (id) => FONDS[id]();
 // Partagé avec `../rendu.js`, chargé avant ce script.
-Object.assign(globalThis, { ciel, dessinDObjet, SIGNATURE });
+Object.assign(globalThis, { fondDuHeros });

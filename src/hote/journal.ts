@@ -46,7 +46,7 @@ import {
   type FaitDObjet,
   type ChampDeReserve,
   type IconId,
-  type IssueDObjet,
+  type ObjetTenu,
   penaliteDIvresse,
   rangeeDIvresse,
   humanizeLevee,
@@ -751,8 +751,9 @@ function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
 }
 
 /** La phrase d'un Test de Résistance à l'alcool raté : les échecs et leur pénalité, puis la rangée du Tableau d'Ivresse
- *  tirée au seuil, son texte lu au Codex (AGENTS.md règle 5). LDB 09 l.475 */
+ *  tirée au seuil, son texte lu au Codex (AGENTS.md règle 5) ; ou celle du dessoûlage. LDB 09 l.475, l.485 */
 function texteDIvresse(f: FaitDIvresse, name: string): string {
+  if (f.valeur === -1) return t('drunk.soberUp', { name });
   const echecs = t('drunk.failedTest', { name, n: f.total, malus: avecSigne(penaliteDIvresse(f.total)) });
   return f.ivre ? `${echecs} ${t('drunk.isDrunk', { name, desc: rangeeDIvresse(f.ivre).desc })}` : echecs;
 }
@@ -760,8 +761,8 @@ function texteDIvresse(f: FaitDIvresse, name: string): string {
 /** La phrase d'un objet tenu par l'issue d'un fait d'objet ; `null` : un objet sauvé par son dé, que sa rangée dit. */
 const TEXTE_DE_L_OBJET_TENU = {
   usee: 'journal.objet.usee', brisee: 'journal.objet.brisee', lachee: 'journal.objet.lachee', perdue: 'journal.objet.perdue',
-  intacte: 'journal.objet.intacte', sauvee: null, imperdable: 'journal.objet.imperdable',
-} as const satisfies Record<IssueDObjet, MsgKey | null>;
+  intacte: 'journal.objet.intacte', sauvee: null, imperdable: 'journal.objet.imperdable', reparee: 'mf.reparationFaite',
+} as const satisfies Record<Extract<FaitDObjet, { objet: ObjetTenu }>['issue'], MsgKey | null>;
 
 /** La phrase d'un fait d'objet : la pièce d'armure par sa Localisation, l'objet tenu par son nom ; `null` pour un objet
  *  sauvé par son dé. */
