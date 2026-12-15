@@ -17,8 +17,10 @@ import {
   libelleDuChoix,
   CHAR_LABELS,
   charAbr,
+  facesDuDe,
   formatDice,
   formatMoney,
+  fourchette,
   formuleDeRevenus,
   libelleDuStatut,
   nomDeLaCompetence,
@@ -30,13 +32,14 @@ import {
   refusDOuvrirLaCreation,
   rubriquesDeLaPage,
   type CharKey,
+  type DeDeTable,
   type Gain,
   type GesteDuBrouillon,
   type PageDeCreation,
   type RubriqueDeCreation,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { deElide, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { compteEnLettres, deElide, enTete, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { RESERVES } from './journal';
 import { parNom, profilDeLaFiche, reservesDuPorteur, talentsDeLaFiche } from './fiche';
@@ -175,8 +178,8 @@ function pageDeLaBourse(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'bourse' }>
   ]);
 }
 
-/** La plage d'une variante au dé de sa table : son seul nombre, ou ses deux bornes. */
-const plage = (v: { min: number; max: number }): string => (v.min === v.max ? String(v.min) : t('crea.vue.plage', v));
+/** La plage `v` au dé `de` de sa table, telle que le tableau imprimé l'écrit (`fourchette`). */
+const plage = (de: DeDeTable, v: { min: number; max: number }): string => fourchette(v.min, v.max, facesDuDe(de));
 
 /** La page du jet du signe `j`, nommée `libelle` : ce que vaut le signe gardé tel que le dé l'a tiré (ADE II 03 l.36) ;
  *  la table du d10 de chaque signe qui en porte une, chaque variante à sa plage, la tirée pressée, refusée tant que le
@@ -186,7 +189,7 @@ function pageDuSigneTire(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'signe' }>
     ligne('note', t('crea.vue.signeGardeTelQueTire')),
     ...j.tables.map((tb): Choix => ({
       type: 'choix', id: `variantes/${tb.signe.id}`, ton: 'neutre', libelle: t('crea.vue.varianteAuDe', { die: formatDice(tb.de) }), focus: false, refus: null,
-      valeurs: tb.variantes.map((v) => ({ ...bouton(`variantes/${tb.signe.id}/${v.id}`, v.nom, null, v.refus, v.tiree), page: entite('variante', v.nom, [puce('plage', formatDice(tb.de), plage(v))]) })),
+      valeurs: tb.variantes.map((v) => ({ ...bouton(`variantes/${tb.signe.id}/${v.id}`, v.nom, null, v.refus, v.tiree), page: entite('variante', v.nom, [puce('plage', formatDice(tb.de), plage(tb.de, v))]) })),
       page: entite(`variantes/${tb.signe.id}`, tb.signe.nom, [ligne('note', t('crea.vue.duSigneSeul', { signe: tb.signe.nom }))]),
     })),
   ]);
@@ -253,7 +256,7 @@ function libelleDOption(o: Rubrique<'choix'>['options'][number]): Pick<Bouton, '
   switch (o.genre) {
     case 'nom': return {
       libelle: o.nom,
-      ...(o.gain || o.plage ? { page: entite('option', o.nom, [...pucesDuGain(o.gain ?? {}), ...(o.plage ? [puce('plage', formatDice(o.plage.de), plage(o.plage))] : [])]) } : {}),
+      ...(o.gain || o.plage ? { page: entite('option', o.nom, [...pucesDuGain(o.gain ?? {}), ...(o.plage ? [puce('plage', formatDice(o.plage.de), plage(o.plage.de, o.plage))] : [])]) } : {}),
     };
     case 'atouts': return { libelle: o.atouts.map((a) => a.nom).join(', ') };
     case 'nombre': return { libelle: String(o.n) };
@@ -403,21 +406,30 @@ function pageDuSigne(v: Extract<Rubrique<'valeur'>['donnee'], { genre: 'signe' }
 type ValeurDe<G extends Rubrique<'valeur'>['donnee']['genre']> = Extract<Rubrique<'valeur'>['donnee'], { genre: G }>;
 type Caracteristiques = ValeurDe<'espece'>['espece']['caracteristiques'];
 
-/** La variation d'une Caractéristique d'espèce : ses d10 et sa part fixe (`formatDice`), sans dé sa part fixe. */
-const variationEnMots = ({ des, fixe }: Caracteristiques[number]['variation']): string => (des ? formatDice({ n: des, sides: 10, plus: fixe }) : String(fixe));
+type Variation = Caracteristiques[number]['variation'];
 
-/** Les Caractéristiques d'une espèce en puces : une seule (`toutes`) quand toutes varient de même ; sinon chacune à son
- *  abréviation, celles de la variation la plus partagée ensemble, en dernier (`autres`). */
+/** La variation d'une Caractéristique d'espèce entière : ses d10 (`formatDice`) et sa part fixe ; sans dé, sa part fixe. */
+const variationEnMots = ({ des, fixe }: Variation): string => {
+  const de = formatDice({ n: des, sides: 10 });
+  return !des ? String(fixe) : fixe ? t('crea.vue.desEtFixe', { de, signe: fixe < 0 ? '−' : '+', fixe: Math.abs(fixe) }) : de;
+};
+
+/** Les Caractéristiques d'une espèce en puces : une seule (`toutes`) quand toutes varient de même, sa variation entière ;
+ *  sinon chacune à son abréviation, celles de la variation la plus partagée ensemble, en dernier (`autres`), chacune
+ *  sa seule part fixe signée quand toutes ont les mêmes dés. */
 function pucesDesCaracteristiques(cs: Caracteristiques): Puce[] {
-  const parVariation = new Map<string, CharKey[]>();
-  for (const c of cs) parVariation.set(variationEnMots(c.variation), [...(parVariation.get(variationEnMots(c.variation)) ?? []), c.cle]);
-  const groupes = [...parVariation];
-  if (groupes.length === 1) return [puce('toutes', t('crea.vue.toutes'), groupes[0][0])];
-  const [commune, cles] = groupes.reduce((a, b) => (b[1].length > a[1].length ? b : a));
-  const seules = cles.length > 1 ? cs.filter((c) => !cles.includes(c.cle)) : cs;
+  const cle = (v: Variation) => `${v.des}/${v.fixe}`;
+  const parVariation = new Map<string, { variation: Variation; cles: CharKey[] }>();
+  for (const c of cs) parVariation.set(cle(c.variation), { variation: c.variation, cles: [...(parVariation.get(cle(c.variation))?.cles ?? []), c.cle] });
+  const groupes = [...parVariation.values()];
+  if (groupes.length === 1) return [puce('toutes', t('crea.vue.toutes'), variationEnMots(groupes[0].variation))];
+  const memesDes = cs.every((c) => c.variation.des === cs[0].variation.des);
+  const enMots = (v: Variation) => (memesDes && v.des ? avecSigne(v.fixe) : variationEnMots(v));
+  const commune = groupes.reduce((a, b) => (b.cles.length > a.cles.length ? b : a));
+  const seules = commune.cles.length > 1 ? cs.filter((c) => !commune.cles.includes(c.cle)) : cs;
   return [
-    ...seules.map((c) => puce(c.cle, charAbr(c.cle), variationEnMots(c.variation), CHAR_LABELS[c.cle])),
-    ...(cles.length > 1 ? [puce('autres', t('crea.vue.lesAutres'), commune)] : []),
+    ...seules.map((c) => puce(c.cle, charAbr(c.cle), enMots(c.variation), CHAR_LABELS[c.cle])),
+    ...(commune.cles.length > 1 ? [puce('autres', t('crea.vue.lesAutres'), enMots(commune.variation))] : []),
   ];
 }
 
@@ -430,7 +442,7 @@ const nomsEnEntite = (id: string, nom: string, prefixe: string, noms: readonly s
 function pageDeLEspece(id: string, v: ValeurDe<'espece'>, desc: string | null): Entite {
   const e = v.espece;
   return entite(id, v.nom, [
-    ligne('sous', t('crea.vue.competencesDeRace', { n: e.competences })),
+    ligne('sous', enTete(t('crea.vue.competencesDeRace', { n: compteEnLettres(e.competences, 'f') }))),
     puce('fait/mouvement', t('codex.fiche.mouvement'), String(e.mouvement)),
     puce('fait/supplementaires', t('crea.vue.pointsSupplementaires'), String(e.reserves.supplementaires)),
     puce('fait/destin', t('codex.fiche.destin'), String(e.reserves.destin)),
@@ -501,15 +513,19 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[]): Puce {
 }
 
 /** Ce qu'une page a retenu, en mots : l'entité choisie, aucune variante, la méthode des Caractéristiques, les
- *  Compétences augmentées, les Talents acquis, les possessions et la bourse tirée, le nom. */
+ *  Compétences augmentées, les Talents acquis, les possessions et la bourse tirée, chaque compte en lettres en tête
+ *  (`compteEnLettres`, `enTete`), le nom. */
 function retenuEnMots(r: NonNullable<ReturnType<typeof acquisDuBrouillon>[number]['retenu']>): string {
   switch (r.genre) {
     case 'entite': return r.nom;
     case 'aucuneVariante': return t('crea.vue.aucuneVariante');
     case 'methode': return t(`crea.vue.methode.${r.methode}`);
-    case 'augmentees': return t('crea.vue.augmentees', { n: r.n, s: pluriel(r.n) });
-    case 'talents': return t('crea.vue.talentsAcquis', { n: r.n });
-    case 'possessions': return r.bourse ? t('crea.vue.possessionsEtBourse', { n: r.n, bourse: formatMoney(r.bourse) }) : String(r.n);
+    case 'augmentees': return enTete(t('crea.vue.augmentees', { n: compteEnLettres(r.n, 'f'), s: pluriel(r.n) }));
+    case 'talents': return enTete(t('crea.vue.talentsAcquis', { n: compteEnLettres(r.n) }));
+    case 'possessions': {
+      const n = compteEnLettres(r.n, 'f');
+      return enTete(r.bourse ? t('crea.vue.possessionsEtBourse', { n, bourse: formatMoney(r.bourse) }) : n);
+    }
     case 'nom': return r.nom;
   }
 }

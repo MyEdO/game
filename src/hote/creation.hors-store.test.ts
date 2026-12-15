@@ -17,7 +17,7 @@ import {
   type GesteDuBrouillon,
   type PageDeCreation,
 } from '../noyau/index';
-import { t } from '../i18n';
+import { compteEnLettres, enTete, t } from '../i18n';
 import {
   apercuDuHeros,
   draftLevel,
@@ -62,8 +62,9 @@ import {
   XP_STAR_ROLLED,
   variantesDuSigneAuJet,
 } from '../engine/creation';
-import { deDAge, deDuTableauDeCouleur } from '../data/schemas/catalogue/creation';
+import { deDAge, deDuSousTirageDesSignes, deDuTableauDeCouleur } from '../data/schemas/catalogue/creation';
 import { formatDice } from '../engine/dice';
+import { facesDuDe, fourchette } from '../engine/tables';
 import { formatMoney, formuleDeRevenus, libelleDuStatut } from '../engine/money';
 import { CHAR_KEYS, CHAR_LABELS } from '../engine/types';
 import { effectiveChar, effectiveMaxWounds } from '../engine/characteristics';
@@ -415,8 +416,19 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(familles.length).toBeGreaterThan(1);
     for (const f of familles) {
       const rangee = table.entries.find((e) => e.ids.includes((f.jeu as { creation: GesteDuBrouillon }).creation.args[0] as string))!;
-      expect(f.page!.elements).toEqual([expect.objectContaining({ id: 'plage', libelle: formatDice(table.die), valeur: rangee.min === rangee.max ? String(rangee.min) : `${rangee.min}-${rangee.max}` })]);
+      expect(f.page!.elements).toEqual([expect.objectContaining({ id: 'plage', libelle: formatDice(table.die), valeur: fourchette(rangee.min, rangee.max, facesDuDe(table.die)) })]);
     }
+    expect(familles.some((f) => f.page!.elements.some((e) => (e as Puce).valeur === '00'))).toBe(table.entries.some((e) => e.min === 100));
+  });
+
+  it('chaque variante d’un signe porte à sa page sa plage au d10 de sa table, comme le tableau imprimé l’écrit (ADE II 03 l.63)', () => {
+    const cat = catalogueDuProcessus();
+    const rangees = collectionDuCatalogue('stars', cat).filter((s) => !s.sub);
+    const aVariantes = rangees.find((r) => variantesDuSigneAuJet(r.min, cat).length)!;
+    const simple = rangees.find((r) => !variantesDuSigneAuJet(r.min, cat).length)!;
+    const d10 = deDuSousTirageDesSignes(cat);
+    const table = de<Jet>(avecLeJetDuSigne(soldat(), simple.min, undefined), 'star', 'tirage').page!.elements.find((e): e is Choix => e.type === 'choix')!;
+    expect(table.valeurs.map((b) => b.page!.elements[0])).toEqual(variantesDuSigneAuJet(aVariantes.min, cat).map((v) => expect.objectContaining({ id: 'plage', libelle: formatDice(d10), valeur: fourchette(v.min, v.max, facesDuDe(d10)) })));
   });
 
   it('la race choisie ouvre sa page : ses Compétences de race, Mouvement, Points supplémentaires, Destin, Résilience, Caractéristiques, Talents, description (LDB 05 l.337, l.426-458, l.484)', () => {
@@ -425,14 +437,14 @@ describe('l’hôte compose la création depuis ses données', () => {
     const page = de<Puce>(d, 'species', 'espece').page!;
     expect(page.elements.map((e) => e.id)).toEqual(['sous', 'fait/mouvement', 'fait/supplementaires', 'fait/destin', 'fait/resilience', 'profil', 'talents',
       ...(sp.desc ?? '').split('\n\n').filter(Boolean).map((_x, k) => `texte/${k}`)]);
-    expect((page.elements[0] as Ligne).texte).toBe(`${speciesSkillRefs(d).length} Compétences de race`);
+    expect((page.elements[0] as Ligne).texte).toBe(`${enTete(compteEnLettres(speciesSkillRefs(d).length, 'f'))} Compétences de race`);
     expect(page.elements.slice(1, 5).map((e) => [(e as Puce).libelle, (e as Puce).valeur])).toEqual([
       ['Mouvement', String(sp.movement)], ['Points supplémentaires', String(sp.fate.extra)], ['Destin', String(sp.fate.fate)], ['Résilience', String(sp.fate.resilience)],
     ]);
     expect((page.elements[6] as Entite).elements.map((e) => (e as Puce).libelle)).toEqual(sp.talents.map((a) => advancementLabel('talents', a)));
   });
 
-  it('les Caractéristiques d’une race : toutes d’une puce quand elles varient de même, sinon chacune, celles de la variation la plus partagée ensemble en dernier (LDB 05 l.337)', () => {
+  it('les Caractéristiques d’une race : toutes d’une puce, « 2d10 + 20 », quand elles varient de même ; sinon chacune, celles de la variation la plus partagée ensemble en dernier, à leur seule part fixe signée (LDB 05 l.337)', () => {
     for (const sp of especesOffertes(newDraft(1))) {
       const profil = (de<Puce>(withSpecies(newDraft(1), sp.id), 'species', 'espece').page!.elements.find((e) => e.id === 'profil') as Entite).elements as Puce[];
       const [autres] = profil.filter((p) => p.id === 'autres' || p.id === 'toutes');
@@ -443,7 +455,7 @@ describe('l’hôte compose la création depuis ses données', () => {
         if (autres) expect(seules.every((p) => p.valeur !== autres.valeur), sp.id).toBe(true);
         expect(seules.length, sp.id).toBeLessThan(CHAR_KEYS.length - 1);
       }
-      expect(profil.every((p) => /^\d+(d10[+-]\d+)?$|^\d+d10$/.test(p.valeur ?? '')), sp.id).toBe(true);
+      expect(profil.every((p) => (p.id === 'toutes' ? /^\d+d10( [+−] \d+)?$/ : /^[+−]\d+$/).test(p.valeur ?? '')), sp.id).toBe(true);
     }
   });
 
@@ -478,9 +490,9 @@ describe('l’hôte compose la création depuis ses données', () => {
     for (const page of ['species', 'chars', 'trappings'] as const) expect(heros(page).elements[0]).toMatchObject({ id: 'px', libelle: 'PX de création', valeur: String(xpTotal(d)) });
     const valeur = (page: PageDeCreation) => ((heros('presentation').elements.find((e) => e.id === `acquis/${page}`) as Entite).elements.find((e) => e.id === 'valeur') as Puce).libelle;
     const acquis = (page: PageDeCreation) => acquisDuBrouillon(d, 'presentation').find((a) => a.page === page)!.retenu as { n: number };
-    expect(valeur('skills.race')).toBe(`${acquis('skills.race').n} augmentées`);
-    expect(valeur('skills.talents')).toBe(`${acquis('skills.talents').n} acquis`);
-    expect(valeur('trappings')).toBe(`${dotationsDuBrouillon(d).length}, et ${formatMoney(draftWealth(d).montant)} en bourse`);
+    expect(valeur('skills.race')).toBe(`${enTete(compteEnLettres(acquis('skills.race').n, 'f'))} augmentées`);
+    expect(valeur('skills.talents')).toBe(`${enTete(compteEnLettres(acquis('skills.talents').n))} acquis`);
+    expect(valeur('trappings')).toBe(`${enTete(compteEnLettres(dotationsDuBrouillon(d).length, 'f'))}, et ${formatMoney(draftWealth(d).montant)} en bourse`);
     expect(valeur('details')).toBe(d.label);
   });
 });

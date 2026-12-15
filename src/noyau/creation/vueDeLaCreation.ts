@@ -64,6 +64,7 @@ import { BLESSURES_PAR_TAILLE, tailleCourante, type SizeCategory } from '../../e
 import { basesDesReserves } from '../../engine/talentEffects';
 import { gainDeStatut, type Money, type Status } from '../../engine/money';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
+import type { DeDeTable } from '../../engine/tables';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import {
   atoutChoisi,
@@ -213,7 +214,7 @@ type JetDeCreation =
 
 /** La table du d10 d'un signe astral qui en porte une : ce signe, le dé de son sous-tirage, chaque variante à sa plage,
  *  la tirée, chacune refusée tant que le jet n'a pas tiré ce signe. ADE II 03 l.63 */
-type TableDesVariantes = { signe: Nomme; de: DiceSpec; variantes: { id: string; nom: PlayerText; min: number; max: number; tiree: boolean; refus: string | null }[] };
+type TableDesVariantes = { signe: Nomme; de: DeDeTable; variantes: { id: string; nom: PlayerText; min: number; max: number; tiree: boolean; refus: string | null }[] };
 
 /** Ce qu'un choix règle ; `null` quand son id le dit. */
 type SujetDuChoix =
@@ -263,7 +264,7 @@ type CompositionDeLaCaracteristique = {
 };
 
 /** La plage d'une option au dé de la table qui la tire. LDB 04 l.91 */
-type PlageAuDe = { de: DiceSpec; min: number; max: number };
+type PlageAuDe = { de: DeDeTable; min: number; max: number };
 
 /** Une option d'un choix : ce qu'elle vaut (un nom, un nombre, un jet des dix 2d10 et la Caractéristique qui le tient, un
  *  palier, une méthode et son gain, un Talent en vue), le geste qui la choisit et l'identifie, si elle est la choisie, pourquoi elle se refuse. */
@@ -441,7 +442,7 @@ function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catal
   const lignees = contexte.choixComplets ? offertes : famille?.especes ?? [];
   const ligneeChoisie = contexte.choixComplets ? lignees.find((s) => s.id === sp?.id) : sp;
   const table = randomSpeciesTable(offertes, cat);
-  const de: DiceSpec = table.die;
+  const de = table.die;
   const plage = (f: (typeof familles)[number]): { plage?: PlageAuDe } => {
     const rangee = table.entries.find((e) => e.ids.includes(f.especes[0].id));
     return rangee ? { plage: { de, min: rangee.min, max: rangee.max } } : {};

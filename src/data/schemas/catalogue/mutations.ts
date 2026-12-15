@@ -1,6 +1,7 @@
 import { rollDice, type RNG } from '../../../engine/dice';
 import { findTableEntry, type DeDeTable } from '../../../engine/tables';
 import type { Mutation } from '../../../engine/corruption';
+import { enTete } from '../../../i18n';
 import type { PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
@@ -37,8 +38,7 @@ function tableOf(table: string, cat: Catalogue): MutationTable {
 }
 
 export function mutationTablePlayerLabel(table: string, cat: Catalogue): PlayerText {
-  const l = stripBookMarker(tableOf(table, cat).label, cat);
-  return dataLabel(l.charAt(0).toUpperCase() + l.slice(1));
+  return dataLabel(enTete(stripBookMarker(tableOf(table, cat).label, cat)));
 }
 
 /** Lignes d'étape d'une table — mémoïsées : une seule projection par table, rendue PAR RÉFÉRENCE. */
