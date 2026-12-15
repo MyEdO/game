@@ -47,7 +47,7 @@ const doc = document(
       from: { label: 'Caractéristique d’origine' },
       chars: { label: 'Caractéristiques' },
     }).optional(),
-    combatAdvantage: nommerChamps(z.strictObject({ cap: charKeySchema }), { cap: { label: 'Plafond' } }).optional(),
+    combatAdvantage: nommerChamps(z.strictObject({ cap: charKeySchema }), { cap: { label: 'Plafond' } }).nullable().optional(),
     /** `gate` : l'adversaire a Peur du porteur, celle que l'action `peurDeLAction` du porteur a causée quand elle est
      *  nommée ; `leveSurEchec` : la défense perdue dans la Compétence lève, chez tous, la Peur que cette action du porteur
      *  a causée. LDB 09 l.204-207, l.287 */
