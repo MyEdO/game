@@ -331,13 +331,34 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(espece.elements.find((e) => e.id === 'valeur')).toMatchObject({ libelle: (acquis[0].retenu as { nom: string }).nom });
   });
 
-  it('le héros en création porte son état civil : son espèce, le Niveau 1 de sa carrière au sexe du héros (LDB 05 l.701-768)', () => {
-    const d = soldat();
+  it('le héros en création porte son état civil : son espèce, le Niveau 1 de sa carrière au sexe du héros, sa classe, son Statut, sa bourse, son physique (LDB 05 l.204-212, l.542-583, l.701-768)', () => {
+    const d = rollDraftDetails(soldat());
     const heros = zonesDeLaCreation(creant(d), { page: 'details' })['groupe.gestes'][0].page!;
     const niveau = draftLevel(d, 1)!;
-    expect(heros.elements.flatMap((e) => (e.type === 'puce' ? [[e.id, e.libelle]] : []))).toEqual([
-      ['espece', dataLabel(draftSpecies(d)!.label)], ['carriere', displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF)],
+    const civil = ['espece', 'carriere', 'classe', 'signe', 'statut', 'bourse', 'age', 'taille', 'yeux', 'cheveux'];
+    expect(heros.elements.flatMap((e) => (e.type === 'puce' && civil.includes(e.id) ? [[e.id, e.libelle, e.valeur]] : []))).toEqual([
+      ['espece', dataLabel(draftSpecies(d)!.label), null], ['carriere', displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF), null],
+      ['classe', dataLabel(entreeDe('classes', entreeDe('careers', 'soldat', catalogueDuProcessus())!.class.id, catalogueDuProcessus())!.label), null],
+      ['statut', 'Statut', libelleDuStatut(niveau.status)], ['bourse', 'Bourse', formatMoney(draftWealth(d).montant)],
+      ['age', 'Âge', String(d.age)], ['taille', 'Taille', `${d.height} cm`], ['yeux', 'Yeux', expect.any(String)], ['cheveux', 'Cheveux', expect.any(String)],
     ]);
+    expect(zonesDeLaCreation(creant(humain(7)), { page: 'species' })['groupe.gestes'][0].page!.elements.filter((e) => e.type !== 'entite').map((e) => e.id)).toEqual(['espece']);
+  });
+
+  it('le héros en création porte son profil, sa carrière choisie : Blessures, réserves, profil, Compétences par nom, Talents (LDB 05 l.426, l.535)', () => {
+    const parId = <T extends Element>(page: Entite | undefined, id: string) => page!.elements.find((e) => e.id === id) as T;
+    const d = soldat();
+    const h = apercuDuHeros(d);
+    const heros = zonesDeLaCreation(creant(d), { page: 'details' })['groupe.gestes'][0].page!;
+    expect(parId<Jauge>(heros, 'blessures')).toMatchObject({ courant: effectiveMaxWounds(h), max: effectiveMaxWounds(h) });
+    expect(parId<Puce>(heros, 'reserve/fate').valeur).toBe(String(h.fate));
+    expect(parId<Puce>(heros, 'profil/b').valeur).toBe(String(effectiveMaxWounds(h)));
+    const competences = heros.elements.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('competence/'));
+    expect(competences.map((c) => c.libelle)).toEqual(competences.map((c) => c.libelle).sort((a, b) => a.localeCompare(b, 'fr')));
+    expect(competences).toHaveLength(h.skills.length);
+    const precisee = competences.find((c) => c.page!.elements.length)!;
+    expect(precisee.libelle).toBe(`${precisee.page!.nom} (${parId<Puce>(precisee.page, 'specialisation').libelle})`);
+    expect(heros.elements.filter((e) => e.id.startsWith('talent/'))).toHaveLength(new Set(h.talents.map((x) => `${x.talentId}/${x.spec ?? ''}`)).size);
   });
 
   it('un trait du physique tiré ouvre le dé de sa table et son jet ; avant le tirage, aucun (LDB 05 l.701-768)', () => {

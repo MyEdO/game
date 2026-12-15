@@ -8,9 +8,11 @@
  */
 import {
   acquisDuBrouillon,
+  apercuDuHeros,
   creationDuSiege,
   etatCivilDuBrouillon,
   faitsDuProfil,
+  ficheDuCombattant,
   GESTES_DE_LA_CREATION,
   libelleDuChoix,
   CHAR_LABELS,
@@ -19,6 +21,7 @@ import {
   formatMoney,
   formuleDeRevenus,
   libelleDuStatut,
+  nomDeLaCompetence,
   pagesAtteignables,
   pagesDeCreation,
   PARTS_DU_GAIN,
@@ -36,6 +39,7 @@ import { avecSigne } from '../lib/avecSigne';
 import { deElide, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { RESERVES } from './journal';
+import { parNom, profilDeLaFiche, reservesDuPorteur, talentsDeLaFiche } from './fiche';
 import {
   entite,
   jauge,
@@ -431,10 +435,30 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[]): Puce {
 const retenuEnMots = (r: NonNullable<ReturnType<typeof acquisDuBrouillon>[number]['retenu']>): string =>
   (r.genre === 'entite' ? r.nom : t(`crea.vue.methode.${r.methode}`));
 
+/** Le profil du héros que crée le brouillon `d`, sa carrière choisie (`apercuDuHeros`, `ficheDuCombattant`) : ses
+ *  Blessures en jauge, ses réserves de Points (`reservesDuPorteur`), son profil (`profilDeLaFiche`), ses Compétences par
+ *  nom, chacune la valeur de son Test, qui ouvre son nom nu et sa spécialisation (`nomDeLaCompetence`), ses Talents
+ *  (`talentsDeLaFiche`) ; rien avant sa carrière. */
+function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Parameters<typeof acquisDuBrouillon>[2]): Element[] {
+  const f = d.careerId ? ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat) : null;
+  if (!f) return [];
+  return [
+    jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
+    ...reservesDuPorteur(f.reserves, 'fiche'),
+    ...profilDeLaFiche(f),
+    ...[...f.competences].sort(parNom).map((c, i) => {
+      const { nom, precision } = nomDeLaCompetence(c, cat);
+      return { ...puce(`competence/${i}`, c.libelle, String(c.valeur)), page: entite(c.id, nom, precision ? [puce('specialisation', precision, null)] : []) };
+    }),
+    ...talentsDeLaFiche(f),
+  ];
+}
+
 /** Le héros que le brouillon `d` crée, ouvert à la page `page` : son nom (« Nouveau héros » tant qu'il n'en a pas), ce que
  *  chaque page jusqu'à elle a acquis (`acquisDuBrouillon`), en entité `acquis/<page>` nommée de sa page : ce qu'elle a
  *  retenu (`valeur`), son gain (`gain/<part>`) ; son état civil (`etatCivilDuBrouillon`) : son espèce, le Niveau de sa
- *  carrière. */
+ *  carrière et sa classe, son signe, son Statut et sa bourse une fois sa carrière choisie, son physique ; son profil
+ *  (`profilDuHeros`). */
 function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, cat: Parameters<typeof acquisDuBrouillon>[2]): Entite {
   const civil = etatCivilDuBrouillon(d, cat);
   return entite('heros', d.label || t('ecran.creation.creer'), [
@@ -444,6 +468,11 @@ function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageD
     ])),
     ...(civil.espece ? [puce('espece', civil.espece, null)] : []),
     ...(civil.carriere ? [puce('carriere', civil.carriere, null)] : []),
+    ...(civil.classe ? [puce('classe', civil.classe, null)] : []),
+    ...(civil.signe ? [puce('signe', t('crea.page.star'), civil.signe)] : []),
+    ...(civil.carriere ? [puce('statut', t('codex.fiche.statut'), libelleDuStatut(civil.statut)), puce('bourse', t('ecran.bourse'), formatMoney(civil.bourse))] : []),
+    ...civil.physique.map((r) => puceDeValeur(r, () => [])),
+    ...profilDuHeros(d, cat),
   ]);
 }
 

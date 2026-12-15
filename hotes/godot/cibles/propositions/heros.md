@@ -135,9 +135,13 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   `withEtatCivil`, `brouillon.ts:808` ; #3009).
 
 ## creation-presentation (10/10)
+- L'état monte le gabarit `creation` du kit à `CREATION.presentation` : la tête, les Blessures, les réserves, le signe,
+  le Statut et la bourse au corps du choix, lus de la page du héros en création (son état civil, `etatCivilDuBrouillon`,
+  et son profil, `profilDuHeros`, `src/hote/creation.ts`) ; ce qui s'écrit au pied ; le profil, les Compétences et les
+  Talents au détail, sous le Niveau de la carrière. La figure ne tient plus de palette : accord de Clément du
+  2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7725481863).
 - Le héros achevé : identité, profil, Compétences, Talents, figure pleine, total des PX, « Engager ».
-- À valider : la vue ne sert ni Blessures, ni réserves, ni Compétences, ni Talents, ni signe, ni bourse ; Blessures
-  calculées de tête.
+- À valider : la Motivation et le total des PX du héros en création n'ont pas encore de producteur.
 
 ## progression-depense-d-experience
 - Gabarit de la fiche : PX en jeton, exigences du niveau cochées, bande de profil pressable (cases de carrière en

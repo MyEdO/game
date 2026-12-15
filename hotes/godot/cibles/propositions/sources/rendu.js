@@ -1265,7 +1265,7 @@
   const valeurDeLAcquis = (a) => `${echapper(a.valeur)}${a.bourse === undefined ? '' : `, et ${prix(a.bourse)} en bourse`}`;
   const acquisDe = (a) => Kit.ligne({ libelle: `${echapper(a.rubrique)}${a.px && a.valeur !== undefined ? compte(`+${px(a.px)}`) : ''}`, variante: 'empilee', cle: `acquis ${echapper(a.rubrique)}`,
     ...(a.valeur === undefined ? { valeur: px(a.px), format: 'nombre' } : { valeur: valeurDeLAcquis(a) }) });
-  const herosEnCreation = (h) => Kit.cadre(`<div class="niche laiton"><div>${Kit.figure(h.pose, { palette: !!h.palette })}</div></div>
+  const herosEnCreation = (h) => Kit.cadre(`<div class="niche laiton"><div>${Kit.figure(h.pose)}</div></div>
     <div class="acquis">${Kit.nom({ texte: echapper(h.nom ?? 'Nouveau héros'), taille: 'grand', cle: 'nom du héros' })}${h.acquis.map(acquisDe).join('')}
       <div class="gestes">${Kit.plaque(`${echapper(h.geste.libelle)} ${Kit.picto(dessin('chevron_d'), 16, '', 2)}`, '', { armee: !h.geste.refus, fermee: !!h.geste.refus, bulle: h.geste.refus && h.geste.survol ? raison(echapper(h.geste.refus)) : '' })}
         ${Kit.plaque(`${Kit.picto(dessin('chevron_g'), 15, '', 2)} Précédent`, '', { taille: 'petite' })}</div></div>`, { fond: 'bois', classe: 'pan', attrs: pose('heros-neuf') });
@@ -1286,16 +1286,6 @@
         <div class="faits quatre">${p.physique.map((x) => faitDu({ rubrique: x.nom, valeur: x.valeur })).join('')}</div>
         ${p.ecrits.map(ecrit).join('')}<div class="signature">${Kit.SIGNATURE}${Kit.sceau(dessin(p.marque), 'moyen')}</div>`];
     },
-    presentation: (p) => [places('choix', { corps: `<div class="tete">${portraitDuBuste(p.buste, { taille: 'affiche' })}<div class="q">${Kit.nom({ texte: echapper(p.nom), taille: 'grand', cle: 'nom' })}<div class="l">${echapper(p.espece)}</div><div class="l">${echapper(p.carriere)}${Kit.separateur()}${echapper(p.classe)}</div>
-        <div class="faits">${p.physique.map(faitDu).join('')}</div></div></div>
-      ${Kit.ligne({ libelle: 'Blessures', valeur: `${p.blessures.n} / ${p.blessures.sur}`, variante: 'mesure', format: 'nombre', dessous: Kit.jauge(p.blessures.n / p.blessures.sur, { taille: 'forte' }) })}
-      ${Kit.filet({ fondu: true, losange: true })}${Kit.reserves(p.reserves.map(jetonDe), 'grand')}${Kit.filet({ fondu: true, losange: true })}
-      <div class="faits trois">${faitDu({ rubrique: 'Signe astral', valeur: p.signe })}${faitDu({ rubrique: 'Statut', valeur: p.statut })}${faitDu({ rubrique: 'Bourse', valeur: prix(p.bourse) })}</div>`,
-      pied: `${Kit.rubrique({ texte: 'Motivation' })}<div class="motivation" data-texte="motivation">${echapper(p.motivation)}</div>` }),
-    echapper(p.carriere),
-    `<div class="profil-c"><div class="fond">${p.profil.map((x) => `<div class="c"><span class="ab">${x.carac}</span><span class="v">${x.valeur}</span></div>`).join('')}</div></div>
-      ${Kit.rubrique({ texte: 'Compétences' })}<div class="deux competences">${p.competences.map((x) => Kit.ligneDeListe({ nom: nomDe(x.nom, x.precision), cle: echapper(x.nom), fin: `<span class="val">${x.valeur}</span>` })).join('')}</div>
-      ${Kit.rubrique({ texte: 'Talents' })}${pills(p.talents)}`, 'ident'],
   };
   /* la création : la frise, le choix à gauche, le détail au milieu, le héros en création à droite ; le groupe */
   const creation = (c) => {

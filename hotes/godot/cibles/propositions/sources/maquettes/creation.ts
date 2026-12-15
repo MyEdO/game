@@ -5,7 +5,7 @@
  * (l.542-583), identité (l.432, l.590, l.705-768), présentation. Vue : `rubriquesDeLaPage` (`src/noyau/creation/vueDeLaCreation.ts`).
  * Les étapes Race et Carrière suivent les images proposées (`../../../maquettes/`).
  */
-import type { Bouton, Element, Entite } from '../../../../../../src/hote/elements.ts';
+import type { Bouton, Element, Entite, Puce } from '../../../../../../src/hote/elements.ts';
 import { bouton, choix, entite, jauge, jet, ligne, puce } from './elements.ts';
 import type { Acquis, Carac, CreationDuHeros, Ecran, HerosDuGroupe, HerosEnCreation } from './maquette.ts';
 
@@ -30,6 +30,36 @@ const TALENTS: Acquis = { rubrique: 'Talents', valeur: 'Six acquis' };
 const POSSESSIONS: Acquis = { rubrique: 'Possessions', valeur: 'Sept', bourse: 84 };
 const SUIVANT = { libelle: 'Suivant', principal: true } as const;
 const heros = (acquis: Acquis[], pose: number, refus?: string): HerosEnCreation => ({ acquis, pose, geste: refus ? { ...SUIVANT, refus, survol: true } : SUIVANT });
+
+/* ───────── la présentation, aux zones de la création du kit (`GABARITS.creation`, `hotes/kit/creation.ts`) ───────── */
+/** Ce que le héros présenté a retenu aux quatre premières étapes. */
+const PRESENTE: Acquis[] = [
+  { rubrique: 'Race tirée au d100', valeur: 'Humains (Reiklander)', px: 20 }, { rubrique: 'Carrière tirée au d100', valeur: 'Artiste', px: 50 },
+  { rubrique: 'Caractéristiques', valeur: 'Jets gardés', px: 50 }, { rubrique: 'Signe tiré au d100', valeur: 'Le Trait du Peintre', px: 25 },
+];
+/** Une Compétence du héros présenté : sa Caractéristique, son nom nu, sa spécialisation, la valeur de son Test. */
+const competence = ([nom, precision, valeur]: [string, string | null, number], k: number): Puce =>
+  ({ ...puce(`competence/${k}`, precision ? `${nom} (${precision})` : nom, String(valeur)), page: entite(nom, nom, precision ? [puce('specialisation', precision, null)] : []) });
+/** Le héros présenté, achevé : son état civil, son physique, ses Blessures, ses réserves, son profil, ses Compétences, ses
+ *  Talents. */
+const ASTRID: Element[] = [
+  puce('espece', 'Humains (Reiklander)', null), puce('carriere', 'Artiste Apprentie', null), puce('classe', 'Courtisans', null),
+  puce('signe', 'Signe astral', 'Le Trait du Peintre'), puce('statut', 'Statut', 'Argent 1'), puce('bourse', 'Bourse', '7/–'),
+  puce('age', 'Âge', '23 ans'), puce('taille', 'Taille', '172 cm'), puce('yeux', 'Yeux', 'Marron'), puce('cheveux', 'Cheveux', 'Brun foncé'),
+  jauge('blessures', 'Blessures', 10, 10),
+  ...([['fate', 'Destin', 'ressource/destin', 3], ['fortune', 'Chance', 'interface/etoile', 4], ['resilience', 'Résilience', 'ressource/resilience', 3], ['resolve', 'Détermination', 'melee/poing', 3]] as const)
+    .map(([id, nom, icone, n]) => ({ ...puce(`reserve/${id}`, nom, String(n)), icone })),
+  ...([['profil/m', 'M', 4], ['carac/CC', 'CC', 28], ['carac/CT', 'CT', 30], ['carac/F', 'F', 27], ['carac/E', 'E', 33], ['carac/I', 'I', 41], ['carac/Ag', 'Ag', 32],
+    ['carac/Dex', 'Dex', 39], ['carac/Int', 'Int', 37], ['carac/FM', 'FM', 29], ['carac/Soc', 'Soc', 35], ['profil/b', 'B', 10]] as const).map(([id, c, n]) => puce(id, c, String(n))),
+  ...([['Art', 'Peinture', 49], ['Calme', null, 37], ['Charme', null, 40], ['Discrétion', 'Urbaine', 37], ['Évaluation', null, 47], ['Langue', 'Bretonnien', 40],
+    ['Marchandage', null, 38], ['Perception', null, 46], ['Ragot', null, 45], ['Résistance', null, 36], ['Résistance à l\'alcool', null, 35]] as [string, string | null, number][]).map(competence),
+  ...['Artiste (Peinture)', 'Chanceux', 'Destinée', 'Infatigable', 'Perspicace', 'Vivacité'].map((nom, k) => puce(`talent/${k}`, nom, null)),
+];
+/** Les éléments de la présentation : le nom du héros, son espèce, sa carrière, ses PX de création ; sa Motivation. */
+const presentation = (): Element[] => [
+  puce('nom', 'Astrid Altdorfer', null), puce('espece', 'Humains (Reiklander)', null), puce('carriere', 'Artiste', null), puce('px', 'PX de création', '145'),
+  puce('motivation', 'Motivation', 'Peindre ce que nul n’ose regarder'),
+];
 
 /* ───────── les Caractéristiques, aux zones de la création du kit (`GABARITS.creation`, `hotes/kit/creation.ts`) ───────── */
 const NOMS: [Carac, string][] = [['CC', 'Capacité de Combat'], ['CT', 'Capacité de Tir'], ['F', 'Force'], ['E', 'Endurance'], ['I', 'Initiative'], ['Ag', 'Agilité'], ['Dex', 'Dextérité'], ['Int', 'Intelligence'], ['FM', 'Force Mentale'], ['Soc', 'Sociabilité']];
@@ -99,17 +129,19 @@ const acquisALaPage = (page: string, a: Acquis) => entite(`acquis/${page}`, a.ru
 
 /** L'état `nom` de la page `page` de la création : ses éléments `corps`, l'élément `pressee` ouvert, ce que le héros a
  *  acquis à chaque page jusqu'à elle (`acquis`) ; `refus`, celui de la suivante, lu au survol, sinon celui du bouton
- *  `survol` ; `neuf`, ce que le groupe montre du héros neuf. */
+ *  `survol` ; `neuf`, ce que le groupe montre du héros neuf, son id et son nom ceux du héros ; `heros`, ce que le héros
+ *  porte d'autre ; `avance`, le geste qui avance. */
 const pageDeLaCreation = (nom: string, page: string, corps: Element[], acquis: Acquis[], pressee: string,
-  { refus, survol = refus && 'suivante', neuf = {} }: { refus?: string; survol?: string; neuf?: Partial<HerosDuGroupe> } = {}): CreationDuHeros => {
+  { refus, survol = refus && 'suivante', neuf = {}, heros = [], avance = geste('suivante', 'Suivant', refus ?? null) }:
+  { refus?: string; survol?: string; neuf?: Partial<HerosDuGroupe>; heros?: Element[]; avance?: Bouton } = {}): CreationDuHeros => {
   const rang = PAGES.indexOf(page);
   return {
     nom, gabarit: 'fiche', kit: 'creation', pressee, ...(survol ? { survol } : {}), groupe: groupe(neuf),
     zones: {
       'creation.titre': [{ ...ligne('page', `${ETAPES[rang]} (${rang + 1}/10)`), etapes: PAGES.map((p, k) => geste(p, ETAPES[k], null, p === page)) }],
       'creation.corps': corps,
-      'creation.gestes': [geste('precedente', 'Précédent'), geste('suivante', 'Suivant', refus ?? null)],
-      'groupe.gestes': [{ ...geste('creer', 'Nouveau héros'), page: entite('heros', 'Nouveau héros', acquis.map((a, k) => acquisALaPage(PAGES[k], a))) }],
+      'creation.gestes': [geste('precedente', 'Précédent'), avance],
+      'groupe.gestes': [{ ...geste('creer', 'Nouveau héros'), page: entite(neuf.id ?? 'heros', neuf.nom ?? 'Nouveau héros', [...acquis.map((a, k) => acquisALaPage(PAGES[k], a)), ...heros]) }],
       'groupe.heros': [],
     },
   };
@@ -289,27 +321,9 @@ export default {
       },
       heros: { ...heros([...ACQUIS, COMPETENCES, TALENTS, POSSESSIONS], 0.9), nom: 'Astrid Altdorfer' }, groupe: groupe({ nom: 'Astrid Altdorfer' }),
     },
-    {
-      nom: 'creation-presentation', gabarit: 'fiche', etapes: ETAPES, rang: 10,
-      page: {
-        etape: 'presentation', buste: 'astrid', nom: 'Astrid Altdorfer', espece: 'Humains (Reiklander)', carriere: 'Artiste Apprentie', classe: 'Courtisans',
-        physique: [{ rubrique: 'Âge', valeur: '23 ans' }, { rubrique: 'Taille', valeur: '172 cm' }, { rubrique: 'Yeux', valeur: 'Marron' }, { rubrique: 'Cheveux', valeur: 'Brun foncé' }],
-        blessures: { n: 10, sur: 10 },
-        reserves: [{ id: 'destin', nom: 'Destin', valeur: 3 }, { id: 'chance', nom: 'Chance', valeur: 4 }, { id: 'resilience', nom: 'Résilience', valeur: 3 }, { id: 'determination', nom: 'Détermination', valeur: 3 }],
-        signe: 'Le Trait du Peintre', statut: 'Argent 1', bourse: 84, motivation: 'Peindre ce que nul n’ose regarder',
-        profil: ([['M', 4], ['CC', 28], ['CT', 30], ['F', 27], ['E', 33], ['I', 41], ['Ag', 32], ['Dex', 39], ['Int', 37], ['FM', 29], ['Soc', 35], ['B', 10]] as [Carac, number][]).map(([carac, valeur]) => ({ carac, valeur })),
-        competences: [
-          { carac: 'Dex', nom: 'Art', precision: 'Peinture', valeur: 49 }, { carac: 'FM', nom: 'Calme', valeur: 37 }, { carac: 'Soc', nom: 'Charme', valeur: 40 },
-          { carac: 'Ag', nom: 'Discrétion', precision: 'Urbaine', valeur: 37 }, { carac: 'Int', nom: 'Évaluation', valeur: 47 }, { carac: 'Int', nom: 'Langue', precision: 'Bretonnien', valeur: 40 },
-          { carac: 'Soc', nom: 'Marchandage', valeur: 38 }, { carac: 'I', nom: 'Perception', valeur: 46 }, { carac: 'Soc', nom: 'Ragot', valeur: 45 },
-          { carac: 'E', nom: 'Résistance', valeur: 36 }, { carac: 'E', nom: 'Résistance à l\'alcool', valeur: 35 }],
-        talents: ['Artiste (Peinture)', 'Chanceux', 'Destinée', 'Infatigable', 'Perspicace', 'Vivacité'],
-      },
-      heros: {
-        nom: 'Astrid Altdorfer', pose: 1, palette: true, geste: { libelle: 'Engager', principal: true },
-        acquis: [{ rubrique: 'Race tirée au d100', valeur: 'Humains (Reiklander)', px: 20 }, { rubrique: 'Carrière tirée au d100', valeur: 'Artiste', px: 50 }, { rubrique: 'Caractéristiques', valeur: 'Jets gardés', px: 50 }, { rubrique: 'Signe tiré au d100', valeur: 'Le Trait du Peintre', px: 25 }, { rubrique: 'PX de création', px: 145 }],
-      },
-      groupe: groupe({ id: 'astrid', nom: 'Astrid Altdorfer', blessures: 10, max: 10 }),
-    },
+    pageDeLaCreation('creation-presentation', 'presentation', presentation(), PRESENTE, 'nom', {
+      neuf: { id: 'astrid', nom: 'Astrid Altdorfer', blessures: 10, max: 10 }, heros: [entite('acquis/presentation', 'PX de création', [gainDePx('145 PX')]), ...ASTRID],
+      avance: geste('engager', 'Engager'),
+    }),
   ],
 } satisfies Ecran;

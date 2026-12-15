@@ -1344,12 +1344,11 @@ export interface Acquis {
 }
 
 /** Le héros en création, à droite : son nom (sans nom, il n'en a pas encore), ses acquis, jusqu'où la sanguine est posée
- *  (de 0, au trait, à 1, achevé) ; `palette`, il tient la palette ; le geste qui avance. */
+ *  (de 0, au trait, à 1, achevé) ; le geste qui avance. */
 export interface HerosEnCreation {
   nom?: string;
   acquis: Acquis[];
   pose: number;
-  palette?: true;
   geste: Geste;
 }
 
@@ -1374,27 +1373,6 @@ export interface PageDeLIdentite {
   marque: string;
 }
 
-/** La présentation, le héros achevé : son buste, son nom, son espèce, sa carrière et sa Classe, son physique, ses
- *  Blessures, ses réserves, son signe, son Statut, sa bourse, sa Motivation ; son profil, ses Compétences, ses Talents. */
-export interface PageDeLaPresentation {
-  etape: 'presentation';
-  buste: string;
-  nom: string;
-  espece: string;
-  carriere: string;
-  classe: string;
-  physique: Fait[];
-  blessures: Compte;
-  reserves: Reserve[];
-  signe: string;
-  statut: string;
-  bourse: Sous;
-  motivation: string;
-  profil: { carac: Carac; valeur: number }[];
-  competences: { carac: Carac; nom: string; precision?: string; valeur: number }[];
-  talents: string[];
-}
-
 /** La création d'un héros, écran à étapes posé sur le mur : les étapes et celle qui s'ouvre (son rang, de 1), sa page, le
  *  héros en création, le groupe. */
 export interface Creation {
@@ -1402,7 +1380,7 @@ export interface Creation {
   gabarit: 'fiche';
   etapes: string[];
   rang: number;
-  page: PageDeLIdentite | PageDeLaPresentation;
+  page: PageDeLIdentite;
   heros: HerosEnCreation;
   groupe: HerosDuGroupe[];
 }

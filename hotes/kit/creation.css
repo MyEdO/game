@@ -140,6 +140,16 @@
 .scene-fixe:has(#heros-neuf) .ligne-ecrite .ecrit u{display:inline-block;width:1.5px;height:20px;background:#2b1a3a;margin-left:2px;text-decoration:none}
 .scene-fixe:has(#heros-neuf) .faits.quatre{grid-template-columns:repeat(4,auto);justify-content:space-between}
 .scene-fixe:has(#heros-neuf) .signature{align-self:stretch;display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:auto}
+/* la présentation : la tête du héros, ce qu'il est et son physique, ses Blessures, ses réserves, son signe, son Statut et
+   sa bourse ; au pied, ce qui s'écrit ; au détail, son profil, ses Compétences en deux colonnes, ses Talents */
+.scene-fixe:has(#heros-neuf) .ident .tete .faits{margin-top:10px}
+.scene-fixe:has(#heros-neuf) .ident .libelle-valeur.mesure{margin-top:14px}
+.scene-fixe:has(#heros-neuf) .ident .faits.trois{grid-template-columns:repeat(3,auto);justify-content:space-between;margin-bottom:8px}
+.scene-fixe:has(#heros-neuf) .ident .en-reserve{justify-content:space-between}
+.scene-fixe:has(#heros-neuf) .motivation{margin-top:2px;font-family:"Fell";font-style:italic;font-size:16px;line-height:21px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
+.scene-fixe:has(#heros-neuf) .presentation .competences{align-self:stretch;row-gap:0;column-gap:12px}
+.scene-fixe:has(#heros-neuf) .presentation .page-c>.rub{margin:8px 0 3px}
+.scene-fixe:has(#heros-neuf) .presentation .filet{margin:6px 26px}
 /* le héros en création : sa figure et ce qu'il a retenu ; un libellé d'acquis passe à la ligne au séparateur, sa marque de
    PX avec lui, qui déborde la ligne de sa rubrique sans la grandir */
 .scene-fixe:has(#heros-neuf) #heros-neuf>.fond{display:flex;gap:12px}
