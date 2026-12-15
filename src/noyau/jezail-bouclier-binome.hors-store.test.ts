@@ -35,7 +35,10 @@ const LIBELLE = 'Bouclier de jezaïl';
 /** `id`, du camp `kind`, en `pos`, qui tient en main le premier des objets `objets` du catalogue. */
 function porteur(id: string, kind: Combatant['kind'], pos: { x: number; y: number }, objets: string[]): Combatant {
   const items = objets.map((o) => ({ ...itemFromTrappingById(o, idsDeTest)!, ...(o === JEZAIL ? { loaded: true } : {}) }));
-  const c = combattantDeTest({ id, label: id, kind, pos, movement: 4, items, loadouts: [{ id: 'l', main: items[0].uid }] as never, activeLoadoutId: 'l' });
+  const c = combattantDeTest({
+    id, label: id, kind, pos, movement: 4, items,
+    skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 0 }],
+    loadouts: [{ id: 'l', main: items[0].uid }] as never, activeLoadoutId: 'l' });
   recomputeLoadout(c);
   return c;
 }

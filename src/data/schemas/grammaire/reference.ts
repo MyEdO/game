@@ -380,7 +380,8 @@ export const consequenceDeManiementSchema = nommerChamps(z.strictObject({
 /** `ManiementAlternatif` (`schemas/trappings.types.ts`), keyé par les Groupes d'arme dont la Spécialisation manie
  *  aussi l'arme : `TrappingData.manieAussi`, `GroupeDArme.manieAussi`. AA 08 l.188 ; AA 08 l.194 ; AA 08 l.343 ;
  *  LDB 62 l.188-192 ; CRB 086 l.27 ; CRB 086 l.110 ; CRB 086 l.118 */
-export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(consequenceDeManiementSchema.extend({
+export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(z.strictObject({
+  ...consequenceDeManiementSchema.shape,
   aPied: z.literal(true).optional(),
   mains: z.literal(1).optional(),
 }), {

@@ -9,7 +9,7 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { seedBattleRng, battleRng } from './battleRng';
 import type { Combatant, Weapon } from '../engine/types';
 import type { BattleState } from './etat';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -29,8 +29,7 @@ const rangedMachine = (minRangeBand: 'courte' | 'moyenne'): Weapon =>
   ({ name: 'Pièce', type: 'distance', range: 120, damage: { plusBF: false, flat: 10 }, qualities: [], minRangeBand, uid: 'piece' }) as unknown as Weapon;
 
 const gunner = (w: Weapon): Combatant =>
-  ({ id: 'gunner', name: 'Servant', kind: 'heros', pos: { x: 0, y: 0 }, conditions: [], weapons: [w], loaded: true,
-    characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } }) as unknown as Combatant;
+  combattantDeTest({ id: 'gunner', label: 'Servant', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [w], characteristics: { 'capacite-de-tir': 40 } });
 const enemyAt = (x: number): Combatant => ({ id: `e${x}`, name: 'cible', kind: 'ennemi', pos: { x, y: 0 }, conditions: [], weapons: [] }) as unknown as Combatant;
 
 const battle = (combatants: Combatant[]): BattleState =>

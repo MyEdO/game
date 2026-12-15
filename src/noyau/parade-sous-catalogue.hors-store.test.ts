@@ -38,7 +38,7 @@ function cataloguesDeParade() {
   const documents = bibliothequeDe(repli);
   const groupes = collectionDuCatalogue('weaponGroups', repli);
   const B = catalogueDeTest({ ...documents, 'weaponGroups.json': groupes });
-  const defensive = entreeDe('weaponGroups', 'parade', B)!.qualities!.find((qualite) => qualite.id === 'defensive')!;
+  const defensive = { id: 'defensive' } as const;
   const A = catalogueDeTest({
     ...documents,
     'weaponGroups.json': groupes.map((groupe) =>

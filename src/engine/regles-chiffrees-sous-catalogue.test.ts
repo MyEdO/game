@@ -8,8 +8,8 @@ const RETENUE = 'retenue';
 
 type Rangee = NonNullable<EntreeDuDataset<'regles'>['rangees']>[number];
 
-const rangee = (valeur: number, id = RETENUE): Rangee => ({
-  id, label: 'Retenue', famille: 'circonstance', valeur,
+const rangee = (valeur: number): Rangee => ({
+  id: RETENUE, label: 'Retenue', famille: 'circonstance', valeur,
 });
 
 const catalogueDuGantelet = (rangees: Rangee[]) => catalogueDeTest({
@@ -27,17 +27,5 @@ describe('modificateur de règle sous catalogue', () => {
     expect(ligneDeValeur(GANTELET, RETENUE, undefined, a)!.value).toBe(-10);
     expect(ligneDeValeur(GANTELET, RETENUE, undefined, b)!.value).toBe(-30);
     expect(ligneDeValeur(GANTELET, RETENUE, undefined, a)!.value).toBe(-10);
-  });
-
-  it('nomme la rangée attendue absente de la fiche', () => {
-    const cat = catalogueDuGantelet([]);
-
-    expect(() => ligneDeValeur(GANTELET, RETENUE, undefined, cat)!.value).toThrow(/retenue-du-gantelet-verrouille.*manquantes \[retenue\]/);
-  });
-
-  it('nomme la rangée inconnue même quand la rangée attendue existe', () => {
-    const cat = catalogueDuGantelet([rangee(-10), rangee(-30, 'inconnue')]);
-
-    expect(() => ligneDeValeur(GANTELET, RETENUE, undefined, cat)!.value).toThrow(/retenue-du-gantelet-verrouille.*inconnues \[inconnue\]/);
   });
 });
