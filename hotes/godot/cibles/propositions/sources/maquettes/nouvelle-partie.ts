@@ -37,6 +37,7 @@ export default {
   etats: [
     { ...NOUVELLE_PARTIE, nom: 'pretires', onglet: 'pretires', salle: { voyageurs: PRETIRES, total: 15 }, libre: { ...LIBRE, dit: 'Le groupe peut partir à trois.' } },
     { ...NOUVELLE_PARTIE, nom: 'roster', onglet: 'roster', salle: { voyageurs: MES_PERSONNAGES, total: 3 }, libre: { ...LIBRE, dit: 'Le groupe peut partir à trois.' }, modifier: true },
+    { ...NOUVELLE_PARTIE, nom: 'coeur', onglet: 'pretires', salle: { voyageurs: PRETIRES, total: 15 }, libre: { ...LIBRE, dit: 'Le groupe peut partir à trois.' }, coeur: { valeurs: ['4e', '5e'], tenue: 0 } },
     { ...NOUVELLE_PARTIE, nom: 'coop', onglet: 'pretires', salle: { voyageurs: PRETIRES, total: 15 }, libre: { ...LIBRE, siege: { valeurs: ['Vous', 'Lena', 'Otto'], tenue: 1 } }, modifier: true },
   ],
 } satisfies Ecran;

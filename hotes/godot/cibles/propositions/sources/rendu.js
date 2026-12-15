@@ -555,7 +555,8 @@
   const renvoi = (modifier) => `<div class="renvoi"><span>${Kit.picto(dessin('croix'), 11, '', 1.8)}<span class="rubrique">Renvoyer</span></span>${modifier ? `<span>${Kit.picto(dessin('plume'), 12)}<span class="rubrique">Modifier</span></span>` : ''}</div>`;
   const placeLibre = (l) => (l.siege ? { html: `<div class="siege"><span class="rubrique">Siège</span>${Kit.segments(l.siege.valeurs.map((v, k) => [String(k), echapper(v)]), String(l.siege.tenue), '')}</div>` } : { texte: echapper(l.dit) });
   const nouvellePartie = (n) => [
-    Kit.cartouche({ icone: dessin('chope'), nom: echapper(n.titre.nom), sous: `${echapper(n.titre.sous)}${Kit.separateur()}${n.titre.places.n} sur ${n.titre.places.sur}`, taille: 'titre', cle: 'titre', attrs: AU_TITRE }), Kit.croix(dessin('croix'), 'data-piece="fermer"'),
+    Kit.cartouche({ icone: dessin('chope'), nom: echapper(n.titre.nom), sous: `${echapper(n.titre.sous)}${Kit.separateur()}${n.titre.places.n} sur ${n.titre.places.sur}`, taille: 'titre', cle: 'titre', attrs: AU_TITRE,
+      fin: n.coeur ? `<div id="edition"><span class="rubrique">Règles</span><div class="deux">${n.coeur.valeurs.map((v, k) => Kit.plaque(echapper(v), '', { armee: k === n.coeur.tenue, taille: 'petite' })).join('')}</div></div>` : '' }), Kit.croix(dessin('croix'), 'data-piece="fermer"'),
     recruter(n), salleDe(n), campagnesDe(n),
     bandeau({ ...Object.fromEntries(n.groupe.map((h) => [h.id, { html: renvoi(n.modifier) }])), libre: placeLibre(n.libre) },
       { groupe: [...n.groupe.map((h) => ({ id: h.id, nom: echapper(h.nom), car: echapper(h.carriere) })), { nom: echapper(n.libre.nom), car: echapper(n.libre.sous) }] }),

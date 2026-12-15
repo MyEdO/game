@@ -1847,6 +1847,7 @@ export interface NouvellePartie {
   groupe: HerosDuGroupe[];
   libre: { nom: string; sous: string; dit?: string; siege?: { valeurs: string[]; tenue: number } };
   modifier?: true;
+  coeur?: { valeurs: string[]; tenue: number };
 }
 
 /** Une entrée d'une liste du Compendium : son nom, le sigle de son livre ; `pointee`, celle dont la fiche est lue. */
