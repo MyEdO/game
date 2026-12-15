@@ -7,14 +7,14 @@
  * Plans de carrière et profil DÉCLARÉS par la suite.
  */
 import { describe, expect, it } from 'vitest';
-import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { ECHOPPE, ouvrirLeBancDuPlan } from './delegationDuPlan.testkit';
 import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 import type { Combatant } from '../engine/types';
-import type { Jeu } from './etat';
+import type { EntreeDuJournal } from '../engine/journal';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { JeuOuvert } from '../hote/partie';
@@ -51,17 +51,28 @@ const PROFIL: ProfilDeCompagnie<Livre> = { effectif: 2, recrues: [recrue('soldat
 function ouvrir(graine = 1) {
   const banc = ouvrirLeBanc({ graine, catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: PROFIL } } });
   const g = banc.getState;
+  const journal = journalDuBanc(banc);
   g().creerLaCompagnie('Bande', 'pillards');
   const id = g().compagnies[g().compagnies.length - 1].id;
   return {
-    banc, g, t0: g().gameTime,
+    banc, g, journal, t0: g().gameTime,
     membres: (): Combatant[] => effectifDeLaCompagnie(g(), id),
     dernierTour: () => compagnieParId(g(), id)?.pilotage?.dernierTour,
   };
 }
 
-/** Les PX que la récompense de la compagnie « Bande » a crédités à `h`, lus au journal. */
-const pxRecus = (s: Jeu, h: Combatant): number => s.journal
+/** Chaque entrée que le banc `banc` écrit au journal, au-delà de ce que son plafond retient (`lignesAuJournal`). */
+function journalDuBanc(banc: Pick<Banc, 'subscribe'>): EntreeDuJournal[] {
+  const ecrites: EntreeDuJournal[] = [];
+  banc.subscribe((etat, prev) => {
+    const neuves = etat.lignesAuJournal - prev.lignesAuJournal;
+    if (neuves > 0) ecrites.push(...etat.journal.slice(-neuves));
+  });
+  return ecrites;
+}
+
+/** Les PX que la récompense de la compagnie « Bande » a crédités à `h`, lus au journal `journal`. */
+const pxRecus = (journal: readonly EntreeDuJournal[], h: Combatant): number => journal
   .flatMap((e) => (e.sorte === 'fait' && e.source !== undefined && 'libelle' in e.source && e.source.libelle === 'Bande' && e.fait.genre === 'px' && e.fait.cible === h.id ? [e.fait.valeur] : []))
   .reduce((a, b) => a + b, 0);
 /** Les points d'Augmentation d'Endurance de `h`, que le plan de la suite achète. */
@@ -71,14 +82,14 @@ const fiches = (hs: readonly Combatant[]) => hs.map((h) => [h.career, h.planDeCa
 
 describe('le tour d’une compagnie de l’IA', () => {
   it('trois périodes : chaque tour récompense les membres, engage la recrue suivante par budget et plan, puis suit le plan', () => {
-    const { g, t0, membres, dernierTour } = ouvrir();
+    const { g, journal, t0, membres, dernierTour } = ouvrir();
     g().avancerLeTemps(PERIODE);
     expect([fiches(membres()), dernierTour()]).toEqual([[['soldat', PLAN_A]], t0 + PERIODE]);
     const enduranceDeA = endurance(membres()[0]);
     g().avancerLeTemps(2 * PERIODE);
     const [a, b] = membres();
     expect(fiches(membres())).toEqual([['soldat', PLAN_A], ['chasseur', PLAN_B]]);
-    expect([pxRecus(g(), a), pxRecus(g(), b)], 'A reçoit les récompenses des 2e et 3e tours, B celle du 3e').toEqual([2 * RECOMPENSE, RECOMPENSE]);
+    expect([pxRecus(journal, a), pxRecus(journal, b)], 'A reçoit les récompenses des 2e et 3e tours, B celle du 3e').toEqual([2 * RECOMPENSE, RECOMPENSE]);
     expect([endurance(a) > enduranceDeA, endurance(b) > 0], 'chacun dépense ses PX par son plan').toEqual([true, true]);
     expect(dernierTour()).toBe(t0 + 3 * PERIODE);
   });
@@ -189,6 +200,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(refusDuProfil({ ...profil, recrues: [{ fiche: { ref: 'bete-absente' } }] }, catalogue, null)).toBe('Aucune créature ne porte l’id « bete-absente ».');
     const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: true, profilsDeCompagnie: { betes: profil } } });
     const g = banc.getState;
+    const journal = journalDuBanc(banc);
     g().creerLaCompagnie('Bande', 'betes');
     const id = g().compagnies[g().compagnies.length - 1].id;
     const membres = () => effectifDeLaCompagnie(g(), id);
@@ -196,7 +208,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     g().avancerLeTemps(3 * profil.periode);
     expect(vivants()).toEqual([[BETE_DE_FIXTURE, undefined], [SECONDE, 'soldat']]);
     const [a, b] = membres();
-    expect([pxRecus(g(), a), pxRecus(g(), b)], 'chaque fiche reçoit les récompenses des tours qui la comptent').toEqual([2 * RECOMPENSE, RECOMPENSE]);
+    expect([pxRecus(journal, a), pxRecus(journal, b)], 'chaque fiche reçoit les récompenses des tours qui la comptent').toEqual([2 * RECOMPENSE, RECOMPENSE]);
     expect([a.xp, (b.xp ?? 0) < RECOMPENSE], 'la fiche sans carrière garde ses PX, celle du parcours les dépense par son plan').toEqual([2 * RECOMPENSE, true]);
     banc.setState((s) => ecrireActeur(s, a.id, (h) => ({ ...h, dead: true })));
     g().avancerLeTemps(2 * profil.periode);
