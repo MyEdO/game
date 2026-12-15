@@ -120,7 +120,7 @@ async function fondation(page, clic) {
   await clic('.vue [data-piece="fermer"]')
   await clic('[data-a="onglet"][data-k="bande"]')
   await clic('[data-id="recruter"]')
-  await largeurDeLaVue(page, '[data-zone="creation.corps"]')
+  await largeurDeLaVue(page, '.vue [data-piece="etapes"]')
 }
 
 /** Le centre du premier élément de `locator` touche-t-il cet élément au pointeur, une fois amené dans la vue de la page

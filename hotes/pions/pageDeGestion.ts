@@ -12,6 +12,7 @@ import { halteDeNuit } from '../kit/nuit';
 import { routeDeVoyage } from '../kit/route';
 import { bordDuNavire } from '../kit/bord';
 import { etapeDuComptoir } from '../kit/comptoir';
+import { tracerLaFrise } from '../kit/etapes';
 import { segments } from '../kit/saisies';
 import { menuDePartie } from '../kit/menuDePartie';
 import { glose, rubrique } from '../kit/textes';
@@ -130,10 +131,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     const zones = v.type === 'panneau' ? v.zones : v.type === 'onglets' && !('membres' in v.contenu) ? v.contenu : null;
     const porteur = zones?.['fiche.porteur'][0]?.id;
     fiche = zones && porteur ? { vue: v, porteur, pressee: fiche?.porteur === porteur ? fiche.pressee : '' } : undefined;
-    if (zones && fiche) {
-      vue.innerHTML = monterLeGabarit('fiche', zones, dessins, { pressee: fiche.pressee, avis: message });
+    // La création cède l'écran à la fenêtre qui tient la main (son dé), puis le reprend.
+    if (zones && (fiche || (zones['creation.corps'].length && !zones['fenetre.gestes'].length))) {
+      vue.innerHTML = fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: fiche.pressee, avis: message })
+        : message + monterLeGabarit('parcours', zones, dessins);
       taille?.observe(vue.querySelector('.ecran-plein')!);
-      return poserLaVue(vue, 720);
+      poserLaVue(vue, 720);
+      return tracerLaFrise(vue);
     }
     if (v.type !== 'onglets') {
       cadence.replaceChildren();
@@ -183,8 +187,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       return poserLaVue(vue);
     }
     const z = v.contenu;
-    const panneaux = dessinerLesZones({ ...z, 'journal.lignes': [], 'exploration.gestes': [], 'groupe.heros': [],
-      'groupe.gestes': z['creation.corps'].length ? z['groupe.gestes'] : [] }, dessins);
+    const panneaux = dessinerLesZones({ ...z, 'journal.lignes': [], 'exploration.gestes': [], 'groupe.heros': [], 'groupe.gestes': [] }, dessins);
     const membres = z['groupe.heros'].map((h) => rangDeLEntite(h, dessins)).join('');
     const comptes = z['groupe.titre'].map((e) => dessinerLesElements(e.elements.filter((x) => x.type !== 'ligne'), dessins)).join('');
     const equipe = cadre(`<div class="comptes">${comptes}</div><div data-zone="groupe.heros">${membres}</div>${recrutement}`,
