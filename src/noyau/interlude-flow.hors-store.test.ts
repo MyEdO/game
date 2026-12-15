@@ -127,7 +127,9 @@ describe('Interlude — flux start/end', () => {
     hero.careerLevel = 3;
     banc.getState().fenetreValider('interlude');
     expect(banc.getState().party[0].careerLevel).toBe(2);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/néglig/);
+    expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'niveauDeCarriere')).toEqual([
+      { genre: 'niveauDeCarriere', cible: hero.id, camp: 'groupe', valeur: -1, niveau: 2, raison: 'sansRevenus' },
+    ]);
   });
 
   it('Effet d’éditeur interlude : applyEffects ouvre l’interlude', () => {
