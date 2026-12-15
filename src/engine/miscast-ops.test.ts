@@ -23,7 +23,7 @@ import { TIME_COST } from './timeCost';
 import type { Flow } from './flowCore';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
+import { FIN } from './journal.testkit';
 import { faitsDe } from './faits';
 import { drFixe, verdictFixe } from './tests.testkit';
 
@@ -55,7 +55,7 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
     expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10); // round 1 restant
     const log = endOfRound(c, makeRNG(1), idsDeTest, undefined, cat).journal;
     expect(castingValue(c, incantationArcane(), cat)).toBe(base); // expiré
-    expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/Langue maladroite se dissipe/);
+    expect(log).toContainEqual(FIN(c, 'Langue maladroite'));
   });
 
   it('blocage : « Vous abusez de ma patience » interdit les Tests de Prière', () => {

@@ -69,14 +69,15 @@ describe('wallTiles — Mur de feu perpendiculaire à l’axe lanceur→centre',
 });
 
 describe('decayZones — TTL en Rounds', () => {
-  it('décrémente et dissipe à 0', () => {
-    const { zones, log } = decayZones([
+  it('décrémente, dissipe à 0, et dit la dissipation par la zone nommée', () => {
+    const SRC = { kind: 'sort', id: 'sort-de-la-fixture-6926' } as const;
+    expect(decayZones([
       { label: 'Fumée', tiles: [{ x: 1, y: 1 }], rounds: 2 },
-      { label: 'Mur de feu', tiles: [{ x: 2, y: 2 }], rounds: 1 },
-    ]);
-    expect(zones).toHaveLength(1);
-    expect(zones[0].rounds).toBe(1);
-    expect(log.join(' ')).toMatch(/Mur de feu se dissipe/);
+      { label: 'Mur (fixture)', source: SRC, tiles: [{ x: 2, y: 2 }], rounds: 1 },
+    ])).toEqual({
+      zones: [{ label: 'Fumée', tiles: [{ x: 1, y: 1 }], rounds: 1 }],
+      journal: [{ sorte: 'zone', zone: { entite: SRC, libelle: 'Mur (fixture)' }, issue: 'dissipee' }],
+    });
   });
 });
 

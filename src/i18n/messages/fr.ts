@@ -1991,9 +1991,6 @@ export const fr = {
   'cond.issueLEmporte': 'l’hémorragie l’emporte',
   'cond.issueSuspendue': 'la mort est suspendue',
   'cond.issueSurvit': 'survit à l’hémorragie',
-  'cond.dissipate': '{name} : un État {cond} se dissipe.',
-  'cond.effectExpire': '{name} : {label} se dissipe.',
-  'cond.effectExtended': '{name} : {label} est prolongé (Test de Force Mentale réussi, +1 Round).',
   'cond.lockReleased': "{name} : l'État {cond} est levé par le soin (Blessure critique).",
   'cond.lockedByAct': 'l’État ne se lève que par {acte}',
   'cond.lockedJusquALaFinDeLaRencontre': 'l’État ne se lève que par {acte} ou la fin de la rencontre',
@@ -2168,7 +2165,6 @@ export const fr = {
   'turn.redoutableOpposingFeed': '{name} (Redoutable) génère {n} Avantage(s) pour la réserve adverse.',
   'turn.redoutableOpposingFeedMomentum': '{name} (Redoutable) génère {n} Momentum pour la réserve adverse.',
   // ── Phase C : narration de manœuvres de créature (noyau/combatManeuvers). ──
-  'manv.smoke': 'La zone se remplit de fumée — Lignes de vue bloquées {dur} Round(s).',
   'souffle.enjeu.pa': ', PA ignorées',
   'souffle.enjeu.puis': ', puis {suites}',
   'souffle.enjeu.et': ' et ',
@@ -2452,7 +2448,6 @@ export const fr = {
   'cf.sortHorsDePortee': '{spell} : cible hors de portée ({range} cases).',
   'cf.souffleSansGenre': 'Souffle : lanceur sans Domaine des Arcanes — Souffle sans Type.',
   'cf.sortRebondit': '{spell} rebondit sur {name} !',
-  'cf.zonePersistePlusieursRounds': '{spell} : la zone persiste {rounds} Round(s).',
   'cf.traverseeDeZone': '{name} traverse {zone} !',
   'cf.refusSousEffectif': '{name} : Équipe trop réduite pour servir {arme}.',
   'cf.refusEngagePistolet': '{name} est Engagé : {arme} ne peut pas tirer (Atout Pistolet requis).',
@@ -3320,7 +3315,6 @@ export const fr = {
   'eff.marcheHorsPort': '{label} : aucun port d’escale, le marché ne change pas.',
   'eff.marcheSansAutrePort': '{label} : aucun autre port connu sur la carte, la rumeur ne mène nulle part.',
   'eff.provisionsSansSuivi': 'Provisions de bord : le ravitaillement de l’équipage n’est pas suivi sur ce navire — sans effet.',
-  'eff.pendantJours': '{label} : pendant {n} jour(s).',
   'eff.roleSansTitulaire': 'Aucun marin ne tient le rôle « {role} » : sans effet.',
   'eff.participantsHorsDuTest': 'Effet à « on: participants » hors de la branche d’un Test : il vise les héros qui ont participé au Test dont il est la réussite ou l’échec.',
   'eff.membreDuBordAttaque': 'Un membre de l’équipage est attaqué par {assaillant} : {role}.',
@@ -3729,7 +3723,6 @@ export const fr = {
   'crew.shantyPorte': '« {shanty} » porte {min} minute(s) : {desc}',
   'crew.shantyPorteSansTexte': '« {shanty} » porte {min} minute(s).',
   'crew.shantyAPlat': 'La chanson tombe à plat — aucun effet (le quart est consommé).',
-  'crew.shantyEnd': "La chanson de {name} s'interrompt.",
   'crew.vagueDAbordage': '{ship} : {n} marin(s) de plus montent à l’abordage ({restant} en réserve).',
   'crew.moraleDelta': "Moral de l'équipage : {delta} ({before} → {after}).",
   // La PROSE citée est la `desc` de la bande de Moral (donnée) — seuls les guillemets sont de la locale.
@@ -4124,10 +4117,7 @@ export const fr = {
   'mt.collapse': "{mount} s'effondre d'épuisement (Sonné, À Terre).",
   'mt.wearyDay': '{mount} termine la journée fourbue (+{n} Exténué).',
 
-  // ── #1318 V8c₄ — ENTRETIEN QUOTIDIEN (`noyau/upkeep.ts`, `upkeep.*`). `upkeep.fades` sert les DEUX
-  // purges d'horloge (pénalité d'incantation ET effet actif) : une seule phrase, deux sites.
-  'upkeep.fades': '{name} : {what} se dissipe.',
-  'upkeep.fadesAdventure': "{name} : {what} se dissipe (fin de l'aventure).",
+  // ── #1318 V8c₄ — ENTRETIEN QUOTIDIEN (`noyau/upkeep.ts`, `upkeep.*`).
   'plaie.infectee': '{name} contracte une Infection de plaie.',
   'plaie.pansee': '{name} a reçu des soins pour sa plaie ouverte.',
   'plaie.traitee': '{name} guérit d’une Infection de plaie.',
@@ -4670,6 +4660,11 @@ export const fr = {
   'journal.effet': '{name} {effet}{envers}{lieu}{duree} ({src}).',
   'journal.effet.envers': ' envers {envers}',
   'journal.effet.lieu': ' — {lieu}',
+  'journal.effet.fin': '{name} : {effet} se dissipe.',
+  'journal.effet.prolonge': '{name} : {effet} est prolongé{duree}.',
+  'journal.zone.posee': '{zone} : la zone persiste {rounds} Round(s){vue}.',
+  'journal.zone.bloqueLaVue': ' — Lignes de vue bloquées',
+  'journal.zone.dissipee': '{zone} se dissipe.',
   'journal.mutation': '{name} mute : {mutation}{duree}.',
   'journal.maladie.contractee': '{name} contracte : {disease}.',
   'journal.maladie.declaree': '{name} : les symptômes de « {disease} » se déclarent.',

@@ -167,8 +167,8 @@ describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du So
     expect(dissipateSpell([vue(cible.id)], CHAMON, mage.id, recueil)).toHaveLength(1);
     const c = vue(cible.id);
     for (const id of ETATS) expect(stacks(c, id), `l’État ${id} a survécu à la Dissipation`).toBe(0);
-    expect(recueil, 'la Dissipation retire trois États en silence').toHaveLength(4);
-    expect(faitsDe(recueil).map((f) => (f.genre === 'etat' ? `${f.id}:${f.valeur}` : f.genre)).sort()).toEqual(['assourdi:-1', 'aveugle:-1', 'extenue:1', 'sonne:-1']);
+    expect(recueil, 'la Dissipation dit la fin de chaque effet du Sort et retire trois États').toHaveLength(9);
+    expect(faitsDe(recueil).map((f) => (f.genre === 'etat' ? `${f.id}:${f.valeur}` : f.genre)).sort()).toEqual(['assourdi:-1', 'aveugle:-1', 'effet', 'effet', 'effet', 'effet', 'effet', 'extenue:1', 'sonne:-1']);
   });
 
   it('la Surincantation de Durée (+2 pas) fait tenir les pions ×3 Rounds (×(1+n), LDB 47)', () => {
