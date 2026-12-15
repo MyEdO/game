@@ -747,7 +747,7 @@
       paies: a.choix?.parts && `<div class="choix paies">${cartes}</div>`,
       parts: a.choix?.parts && Kit.cadre(partsDu(a.choix.parts), { fond: 'bois', ferre: false }),
       geste: a.choix && Kit.plaque(echapper(a.choix.geste.libelle), '', { armee: !!a.choix.geste.principal }),
-    })}${a.de ? Kit.sceau(a.de.valeur, 'maitre', { de: a.de.de }) : ''}`, { fond: 'parchemin', ruban: echapper(a.ruban), attrs: pose('evenement', { piece: 'carton' }) });
+    })}${a.de ? `<span class="de">${Kit.d10(String(a.de), 'grand')}</span>` : ''}`, { fond: 'parchemin', ruban: echapper(a.ruban), attrs: pose('evenement', { piece: 'carton' }) });
   };
   /* une journée de route, de descente ou en mer : l'objet du temps, le récit, la carte du trajet, le navire et les écrans
      qu'il ouvre, la frise, le billet du jet, le carton de l'arrêt ; le groupe, ou la fenêtre du Test */

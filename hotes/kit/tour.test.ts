@@ -345,10 +345,10 @@ describe('la fenêtre place par place', () => {
     expect(jeuDuClic(page.querySelector('#suites .plaque.armee')!)).toEqual(geste.jeu);
   });
 
-  it('montre le tirage d’une table à tirer, son sceau vide, son libellé et ce qu’il dit', () => {
+  it('montre le tirage d’une table à tirer, son dé vide, son libellé et ce qu’il dit', () => {
     const page = places([mira([ligne('motif', 'Critique')]), table([{ ...avant, id: 'tirage', cible: null, libelle: 'Tableau des Oups !' }, ligne('dit', 'à tirer au d100'), ligne('texte', 'Tirez.')])]);
     const tirage = page.querySelector('[data-place="fenetre/large"] .tete-c .tirage')!;
-    expect(tirage.querySelector('.sceau.vide')).not.toBeNull();
+    expect(tirage.querySelector('[data-primitive="d10"]')?.textContent).toBe('');
     expect(tirage.querySelector('.rubrique')?.innerHTML).toBe('Tableau des Oups !<br>à tirer au d100');
     expect(page.querySelector('[data-place="fenetre/large"] .defile p')?.textContent).toBe('Tirez.');
   });

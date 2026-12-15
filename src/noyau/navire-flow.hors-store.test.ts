@@ -777,8 +777,8 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     jour('marsouin-amical');
     const [mod] = get().vessel!.modificateurs!;
     expect(mod).toMatchObject({ evite: ['rocher', 'bas-fonds'] });
-    const pose = faitsDe(get().journal).find((f) => f.genre === 'effet' && f.op.op === 'navireMod');
-    if (pose?.genre !== 'effet' || pose.op.op !== 'navireMod' || typeof pose.op.jusqua !== 'object' || typeof pose.op.jusqua.jours !== 'number') {
+    const pose = faitsDe(get().journal).find((f) => f.genre === 'effet' && 'op' in f && f.op.op === 'navireMod');
+    if (pose?.genre !== 'effet' || !('op' in pose) || pose.op.op !== 'navireMod' || typeof pose.op.jusqua !== 'object' || typeof pose.op.jusqua.jours !== 'number') {
       throw new Error('la pose du Marsouin dit ses jours tirés');
     }
     const { jours } = pose.op.jusqua;
@@ -1654,7 +1654,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     escale('offre-de-mission');
     avanceEtapeCascade(get, undefined, () => 'oui');
     expect(get().vessel!.commissions).toEqual([{ label: expect.any(String), placeId: 'A', brass: 200 * 240 }]);
-    expect(faitsDe(get().journal).filter((f) => f.genre === 'effet' && f.op.op === 'commission')).toEqual([expect.objectContaining({
+    expect(faitsDe(get().journal).filter((f) => f.genre === 'effet' && 'op' in f && f.op.op === 'commission')).toEqual([expect.objectContaining({
       cible: get().vessel!.uid, valeur: 1, op: expect.objectContaining({ montant: { brass: 200 * 240 } }), lieu: { id: 'A', nom: deuxPorts.places[0].label },
     })]);
     const avant = toBrass(partyMoneyTotal(get));

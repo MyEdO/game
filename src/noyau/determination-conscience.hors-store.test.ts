@@ -47,7 +47,7 @@ import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -143,7 +143,7 @@ describe('Détermination et État porté par un passif (LDB 20 l.170)', () => {
     const c0 = banc.getState().party[0];
     expect(c0.activeEffects?.some((e) => e.effectId === determinationWindowId('inconscient')) ?? false, 'la fenêtre a survécu à son échéance').toBe(false);
     expect(stacks(c0, 'inconscient'), 'l’Inconscient n’est pas revenu à l’échéance').toBe(1);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join(' | '), 'la dissipation n’est pas journalisée').toMatch(/Inconscient|Fièvre|Malade/);
+    expect(banc.getState().journal.filter(estUneFinDEffet), 'la fin de la fenêtre n’est pas journalisée').toEqual([FIN(h, 'Détermination (conscience)')]);
   });
 
   it('sur un État NON dérivé, la dépense reste le retrait d’UN pion (LDB 17 l.61) — aucune fenêtre', () => {

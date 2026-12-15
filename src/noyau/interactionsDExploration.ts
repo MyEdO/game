@@ -2,7 +2,7 @@
  *  l'assise et la fouille de pièce (#1687). */
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeGeste, ligneDeTexte } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
@@ -30,6 +30,7 @@ import { ccDuTesteur, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvri
 import { garanti } from '../lib/garanti';
 import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { refusDAcces } from './worldMap';
+import { membreParId } from './compagnies';
 import type { OffreDEtablissement, TempsDActivite } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow, Suite } from './pendings';
@@ -218,7 +219,8 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
 /** CONCLUT la prise `prise`, que `refusDeLOffre` a laissée passer, à la variation `pct` de son Marchandage (`0` : sans
  *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`), ou ses apports
  *  (`payWithAllocation`), dont le refus se dit
- *  (`refuserGeste`) et arrête la prise, la ligne de journal, le Flow joué (`runFlow`), porté par le `preneur` quand il
+ *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de son preneur (sinon du premier membre vivant de sa
+ *  compagnie, sinon du groupe), le Flow joué (`runFlow`), porté par le `preneur` quand il
  *  est donné, puis l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de
  *  `jouerAction`, de `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 */
 export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: number): void {
@@ -228,7 +230,11 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
     ? (payWithAllocation(get, set, { debits: Object.fromEntries(Object.entries(prise.debits).map(([id, n]) => [id, fromBrass(n)])), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
     : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, preneur?.heroId), { libelle: dataLabel(nom ?? libelle) }) : null;
   if (refus) return void refuserGeste(get, set, refus);
-  get().ecrireAuJournal(ligneDeTexte(t('store.actionJouee', { what: nom ?? t('store.searchPlaceFallback'), action: libelle })));
+  const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
+    : compagnie === undefined ? undefined : porteursDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
+  get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
+    verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),
+  }));
   const minutes = minutesDeLOffre(get(), offre, compagnie);
   // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis celles du porteur. L'horloge tire les effets PROGRAMMÉS et
   // les ticks — jouée devant un dé de chute, elle les tirerait sur des Blessures qui n'ont pas encaissé.
@@ -349,12 +355,13 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
  *  c'est la bascule du même intent, prioritaire sur toute autre affordance du meuble. */
 function seLeverDe(get: Get, set: Set, entityId: string): boolean {
   const { scene, catalogue } = get();
-  if (!scene || !meneurDuMonde(get())) return false;
+  const meneur = meneurDuMonde(get());
+  if (!scene || !meneur) return false;
   const occupant = { kind: 'groupe', rang: RANG_MENEUR } as const;
   if (!placesDe(scene, entityId, catalogue).length) return false;
   if (seatPoseOf(scene, occupant, catalogue)?.propId !== entityId) return false;
   set({ scene: releaseSeat(scene, occupant) });
-  get().ecrireAuJournal(ligneDeTexte(t('seating.stood')));
+  get().ecrireAuJournal(entreeDeGeste({ id: meneur.id, nom: nomDe(meneur) }, { verbe: 'seLever' }));
   bus.emit(EVT.SCENE_DIRTY);
   return true;
 }
@@ -364,8 +371,9 @@ function seLeverDe(get: Get, set: Set, entityId: string): boolean {
  *  quand le joueur a choisi l'offre `sasseoir`. */
 function sasseoirA(get: Get, set: Set, entityId: string): void {
   const { scene, partyPos, catalogue } = get();
-  const leaderId = meneurDuMonde(get())?.id;
-  if (!scene || !leaderId) return;
+  const meneur = meneurDuMonde(get());
+  if (!scene || !meneur) return;
+  const leaderId = meneur.id;
   const places = placesDe(scene, entityId, catalogue);
   if (!places.length) return;
   const occupant = { kind: 'groupe', rang: RANG_MENEUR } as const;
@@ -387,7 +395,7 @@ function sasseoirA(get: Get, set: Set, entityId: string): void {
       return { scene: res.scene };
     });
     if (gagnee.pose) {
-      get().ecrireAuJournal(ligneDeTexte(t('seating.sat')));
+      get().ecrireAuJournal(entreeDeGeste({ id: meneur.id, nom: nomDe(meneur) }, { verbe: 'sAsseoir' }));
       // POSE UNIQUE : le cap du GROUPE suit celui de la place — le corps, la vue subjective et tout
       // ce qui lit le regard d'exploration regardent la table, pas la direction d'où l'on venait.
       set((s) => ({ facing: poserCapDuGroupe(s.facing, gagnee.pose!.facing) }));
@@ -525,8 +533,8 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       const jeu = get();
       const fouille = fouilleOuverte(jeu);
       if ('refus' in fouille) return void refuserGeste(get, set, t(fouille.refus, fouille.vars));
-      // La MÊME ligne qu'il y ait des portes ou non, qu'un Test échoue ou non : seule une réussite parle.
-      get().ecrireAuJournal(ligneDeTexte(t('fouille.journal')));
+      // La MÊME entrée qu'il y ait des portes ou non, qu'un Test échoue ou non : seule une réussite parle.
+      get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'fouiller' }));
       cloturer(get, set, runFlow(get, set, fouilleDeLaPiece(fouille.scene, fouille.piece, jeu.catalogue), t('eff.titreDeDecouverte')), [
         { verbe: 'avancerHorloge', minutes: regle('fouille-piece-minutes', jeu.catalogue) },
       ]);

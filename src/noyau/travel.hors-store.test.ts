@@ -839,7 +839,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       // La bascule à pied se joue en tête de la journée suivante (#4804).
       if (banc.getState().pendingRest) banc.getState().fenetreValider('repos');
       const st = banc.getState();
-      if (st.journal.some((l) => texteDe(l).includes('la route continue à pied'))) {
+      if (st.journal.some((l) => l.sorte === 'geste' && l.geste.verbe === 'continuerAPied')) {
         degraded = true;
         // Le plan (s'il court encore) est repassé à pied.
         if (st.travelPlan) expect(st.travelPlan.mode).toBe('pied');
