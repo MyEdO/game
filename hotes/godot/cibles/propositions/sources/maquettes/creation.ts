@@ -97,18 +97,82 @@ const acquisALaPage = (page: string, a: Acquis) => entite(`acquis/${page}`, a.ru
   ...(typeof a.valeur === 'string' ? [puce('valeur', a.valeur, null)] : []), ...(a.px ? [gainDePx(`+${a.px} PX`)] : []),
 ]);
 
+/** L'état `nom` de la page `page` de la création : ses éléments `corps`, l'élément `pressee` ouvert, ce que le héros a
+ *  acquis à chaque page jusqu'à elle (`acquis`) ; `refus`, celui de la suivante, lu au survol. */
+const pageDeLaCreation = (nom: string, page: string, corps: Element[], acquis: Acquis[], pressee: string, refus?: string): CreationDuHeros => {
+  const rang = PAGES.indexOf(page);
+  return {
+    nom, gabarit: 'fiche', kit: 'creation', pressee, ...(refus ? { survol: 'suivante' } : {}), groupe: groupe(),
+    zones: {
+      'creation.titre': [{ ...ligne('page', `${ETAPES[rang]} (${rang + 1}/10)`), etapes: PAGES.map((p, k) => geste(p, ETAPES[k], null, p === page)) }],
+      'creation.corps': corps,
+      'creation.gestes': [geste('precedente', 'Précédent'), geste('suivante', 'Suivant', refus ?? null)],
+      'groupe.gestes': [{ ...geste('creer', 'Nouveau héros'), page: entite('heros', 'Nouveau héros', acquis.map((a, k) => acquisALaPage(PAGES[k], a))) }],
+      'groupe.heros': [],
+    },
+  };
+};
+
 /** L'état `nom` de la page des Caractéristiques à la méthode `methode` : chaque Caractéristique porte `porte`, la page
  *  retient `retenu` ; `refus`, celui de la suivante, lu au survol. */
-const pageDesCaracteristiques = (nom: string, methode: Methode, porte: number[], retenu: Acquis, refus?: string): CreationDuHeros => ({
-  nom, gabarit: 'fiche', kit: 'creation', pressee: 'carac/Dex', ...(refus ? { survol: 'suivante' } : {}), groupe: groupe(),
-  zones: {
-    'creation.titre': [{ ...ligne('page', 'Caractéristiques (3/10)'), etapes: PAGES.map((p, k) => geste(p, ETAPES[k], null, p === 'chars')) }],
-    'creation.corps': caracteristiques(methode, porte),
-    'creation.gestes': [geste('precedente', 'Précédent'), geste('suivante', 'Suivant', refus ?? null)],
-    'groupe.gestes': [{ ...geste('creer', 'Nouveau héros'), page: entite('heros', 'Nouveau héros', [...ACQUIS.slice(0, 2), retenu].map((a, k) => acquisALaPage(PAGES[k], a))) }],
-    'groupe.heros': [],
-  },
-});
+const pageDesCaracteristiques = (nom: string, methode: Methode, porte: number[], retenu: Acquis, refus?: string): CreationDuHeros =>
+  pageDeLaCreation(nom, 'chars', caracteristiques(methode, porte), [...ACQUIS.slice(0, 2), retenu], 'carac/Dex', refus);
+
+/* ───────── les Compétences, aux zones de la création du kit ───────── */
+/** Une Compétence d'exemple : sa Caractéristique et sa valeur, son nom, sa spécialisation. */
+type Competence = { carac: Carac; base: number; nom: string; precision?: string };
+/** La page d'une Compétence `c` d'id `id` : sa Caractéristique, sa spécialisation, son Test `test`, ses points d'espèce
+ *  `espece`, la note de la page `note`, puis `suite`. */
+const pageDeLaCompetence = (id: string, c: Competence, test: number, note: string, suite: Element[], espece = 0) => entite(id, c.nom, [
+  puce('carac', c.carac, String(c.base), NOMS.find(([x]) => x === c.carac)![1]), ...(c.precision ? [puce('specialisation', c.precision, null)] : []),
+  puce('test', 'Test', String(test)), ...(espece ? [puce('espece', `+${espece}`, null)] : []), ligne('note', note), ...suite,
+]);
+const RACE = 'Humains (Reiklander)';
+/** Les paliers de l'espèce, du plus fort : ce qui en est pris, sur combien. */
+const PALIERS_DE_RACE = [{ n: 5, pris: 3, quota: 3 }, { n: 3, pris: 2, quota: 3 }];
+const COMPETENCES_DE_RACE: (Competence & { palier: number })[] = [
+  { carac: 'FM', base: 29, nom: 'Calme', palier: 3 }, { carac: 'Soc', base: 35, nom: 'Charme', palier: 5 }, { carac: 'Soc', base: 35, nom: 'Commandement', palier: 0 },
+  { carac: 'CC', base: 28, nom: 'Corps à corps', precision: 'Base', palier: 0 }, { carac: 'Int', base: 37, nom: 'Évaluation', palier: 5 },
+  { carac: 'Int', base: 37, nom: 'Langue', precision: 'Bretonnien', palier: 0 }, { carac: 'Int', base: 37, nom: 'Langue', precision: 'Wastelander', palier: 0 },
+  { carac: 'Soc', base: 35, nom: 'Marchandage', palier: 3 }, { carac: 'CT', base: 30, nom: 'Projectiles', precision: 'Arc', palier: 0 }, { carac: 'Soc', base: 35, nom: 'Ragot', palier: 5 },
+  { carac: 'Int', base: 37, nom: 'Savoir', precision: 'Reikland', palier: 0 }, { carac: 'Int', base: 37, nom: 'Soin aux animaux', palier: 0 }];
+/** Les éléments de la page des Compétences de race : le geste de la répartition par défaut, chaque Compétence au palier
+ *  pris, un palier épuisé refusé. */
+const competencesDeRace = (): Element[] => [
+  geste('defaut', 'Répartition par défaut'),
+  ...COMPETENCES_DE_RACE.map((c, i) => {
+    const plein = (n: number) => PALIERS_DE_RACE.some((p) => p.n === n && p.pris === p.quota);
+    const palier = (n: number) => ({ ...geste(`palier/${i}/${n}`, n ? `+${n}` : '0', n !== c.palier && plein(n) ? PLUS_RIEN : null, n === c.palier), page: entite(`palier/${n}`, n ? `+${n}` : '0', []) });
+    const nom = c.precision ? `${c.nom} (${c.precision})` : c.nom;
+    return { ...choix(`palier/${i}`, nom, [0, 3, 5].map(palier)), page: pageDeLaCompetence(`palier/${i}`, c, c.base + c.palier, RACE, PALIERS_DE_RACE.map((p) => jauge(`palier/${p.n}`, `+${p.n}`, p.pris, p.quota))) };
+  }),
+];
+
+const NIVEAU = 'Artiste Apprentie';
+const COMPETENCES_DE_CARRIERE: (Competence & { augmentations: number; race: number })[] = [
+  { carac: 'Dex', base: 39, nom: 'Art', precision: 'Peinture', augmentations: 10, race: 0 }, { carac: 'FM', base: 29, nom: 'Calme', augmentations: 4, race: 3 },
+  { carac: 'Ag', base: 32, nom: 'Discrétion', precision: 'Urbaine', augmentations: 2, race: 0 }, { carac: 'Int', base: 37, nom: 'Évaluation', augmentations: 5, race: 5 },
+  { carac: 'I', base: 41, nom: 'Perception', augmentations: 5, race: 0 }, { carac: 'Soc', base: 35, nom: 'Ragot', augmentations: 4, race: 5 },
+  { carac: 'E', base: 33, nom: 'Résistance', augmentations: 2, race: 0 }, { carac: 'E', base: 33, nom: 'Résistance à l\'alcool', augmentations: 2, race: 0 }];
+const RESTE_DE_CARRIERE = 6;
+const SPECIALISATIONS_D_ART = ['Calligraphie', 'Cartographie', 'Écriture', 'Gravure', 'Icones', 'Mosaïque', 'Peinture', 'Sculpture', 'Tatouage', 'Tissage', 'Boucherie', 'Rédaction', 'Dessin'];
+const TEXTE_D_ART = ['Créez des œuvres d\'art avec le moyen d\'expression de votre choix.', 'Ne pas avoir accès aux Outils de la profession appropriés entraînera une pénalité à vos Tests. Le DR obtenu détermine la qualité de l\'œuvre finale.'];
+/** Les éléments de la page des Compétences de carrière : le geste de la répartition simple, chaque Compétence en
+ *  compteur de ses Augmentations, sa page (ce qu'il reste à répartir, son Test, son plafond, les points d'espèce hors du
+ *  barème ; celle d'Art, ses spécialisations et son texte). */
+const competencesDeCarriere = (): Element[] => [
+  geste('defaut', 'Répartition simple'),
+  ...COMPETENCES_DE_CARRIERE.map((c, i) => {
+    const id = `competence/${i}`;
+    const art = c.precision === 'Peinture';
+    const page = pageDeLaCompetence(id, c, c.base + c.augmentations + c.race, NIVEAU, [
+      jauge('reste', 'À répartir', RESTE_DE_CARRIERE, 40), ligne('sous', `${NOMS.find(([x]) => x === c.carac)![1]} ${c.base}, ${pluriel(c.augmentations, 'Augmentation')}`),
+      ligne('plafond', '10 Augmentations au plus par Compétence.'), puce('horsDuPlafond', '+5', 'Augmentations de race : acquises, hors des 40 et des 10.'),
+      ...(art ? [{ ...choix('specialisations', 'Spécialisation d’Art', SPECIALISATIONS_D_ART.map((x, k) => geste(`specialisations/${k}`, x, null, x === c.precision))) }, ...TEXTE_D_ART.map((x, k) => ligne(`texte/${k}`, x))] : []),
+    ], c.race);
+    return compteur(id, c.augmentations, 10, RESTE_DE_CARRIERE, page);
+  }),
+];
 
 const MINEURS = ['Alerte', 'Amitié animale', 'Bruits', 'Choc', 'Conservation', 'Coup de vent', 'Créer un petit animal', 'Drain', 'Éblouissant', 'En catimini', 'Feux follets', 'Flamme magique', 'Fléchette', 'Lumière', 'Murmures', 'Pas léger', 'Protection contre la pluie', 'Purification de l\'eau', 'Putréfaction', 'Repères', 'Secousse', 'Serrure ouverte', 'Sommeil', 'Source', 'Tendre l\'oreille'];
 const RETENUS = ['Fléchette', 'Lumière', 'Sommeil'];
@@ -153,41 +217,9 @@ export default {
       },
       heros: heros(ACQUIS, 0.42), groupe: groupe(),
     },
-    {
-      nom: 'creation-competences-de-race', gabarit: 'fiche', etapes: ETAPES, rang: 5,
-      page: {
-        etape: 'competencesDeRace', espece: 'Humains (Reiklander)',
-        paliers: [{ palier: 5, pris: { n: 3, sur: 3 } }, { palier: 3, pris: { n: 2, sur: 3 } }],
-        competences: [
-          { carac: 'FM', base: 29, nom: 'Calme', palier: 3 }, { carac: 'Soc', base: 35, nom: 'Charme', palier: 5 }, { carac: 'Soc', base: 35, nom: 'Commandement', palier: 0 },
-          { carac: 'CC', base: 28, nom: 'Corps à corps', precision: 'Base', palier: 0 }, { carac: 'Int', base: 37, nom: 'Évaluation', palier: 5 },
-          { carac: 'Int', base: 37, nom: 'Langue', precision: 'Bretonnien', palier: 0 }, { carac: 'Int', base: 37, nom: 'Langue', precision: 'Wastelander', palier: 0 },
-          { carac: 'Soc', base: 35, nom: 'Marchandage', palier: 3 }, { carac: 'CT', base: 30, nom: 'Projectiles', precision: 'Arc', palier: 0 }, { carac: 'Soc', base: 35, nom: 'Ragot', palier: 5 },
-          { carac: 'Int', base: 37, nom: 'Savoir', precision: 'Reikland', palier: 0 }, { carac: 'Int', base: 37, nom: 'Soin aux animaux', palier: 0 }],
-      },
-      heros: heros([...ACQUIS, { rubrique: 'Compétences de race', valeur: { n: 5, sur: 6 } }], 0.5, 'Encore une Compétence de race à +3.'), groupe: groupe(),
-    },
-    {
-      nom: 'creation-competences-de-carriere', gabarit: 'fiche', etapes: ETAPES, rang: 6,
-      page: {
-        etape: 'competencesDeCarriere', niveau: 'Artiste Apprentie', reste: { n: 6, sur: 40 },
-        competences: [
-          { carac: 'Dex', nom: 'Art', precision: 'Peinture', augmentations: { n: 10, sur: 10 }, race: 0, test: 49, pressee: true },
-          { carac: 'FM', nom: 'Calme', augmentations: { n: 4, sur: 10 }, race: 3, test: 36 },
-          { carac: 'Ag', nom: 'Discrétion', precision: 'Urbaine', augmentations: { n: 2, sur: 10 }, race: 0, test: 34 },
-          { carac: 'Int', nom: 'Évaluation', augmentations: { n: 5, sur: 10 }, race: 5, test: 47 },
-          { carac: 'I', nom: 'Perception', augmentations: { n: 5, sur: 10 }, race: 0, test: 46 },
-          { carac: 'Soc', nom: 'Ragot', augmentations: { n: 4, sur: 10 }, race: 5, test: 44 },
-          { carac: 'E', nom: 'Résistance', augmentations: { n: 2, sur: 10 }, race: 0, test: 35 },
-          { carac: 'E', nom: 'Résistance à l\'alcool', augmentations: { n: 2, sur: 10 }, race: 0, test: 35 }],
-        page: {
-          carac: { nom: 'Dextérité', valeur: 39 },
-          specialisations: ['Calligraphie', 'Cartographie', 'Écriture', 'Gravure', 'Icones', 'Mosaïque', 'Peinture', 'Sculpture', 'Tatouage', 'Tissage', 'Boucherie', 'Rédaction', 'Dessin'],
-          texte: ['Créez des œuvres d\'art avec le moyen d\'expression de votre choix.', 'Ne pas avoir accès aux Outils de la profession appropriés entraînera une pénalité à vos Tests. Le DR obtenu détermine la qualité de l\'œuvre finale.'],
-        },
-      },
-      heros: heros([...ACQUIS, { rubrique: 'Compétences de race', valeur: 'Six augmentées' }, { rubrique: 'Compétences de carrière', valeur: { n: 34, sur: 40 } }], 0.6, 'Six Augmentations restent à répartir.'), groupe: groupe(),
-    },
+    pageDeLaCreation('creation-competences-de-race', 'skills.race', competencesDeRace(), [...ACQUIS, { rubrique: 'Compétences de race', valeur: '5 sur 6' }], 'palier/0', 'Encore une Compétence de race à +3.'),
+    pageDeLaCreation('creation-competences-de-carriere', 'skills.career', competencesDeCarriere(),
+      [...ACQUIS, { rubrique: 'Compétences de race', valeur: 'Six augmentées' }, { rubrique: 'Compétences de carrière', valeur: '34 sur 40' }], 'competence/0', 'Six Augmentations restent à répartir.'),
     talents('creation-talents', { de: 24, nom: 'Chanceux' }, false),
     talents('creation-talents-doublon', { de: 68, nom: 'Perspicace', doublon: { raison: 'Maxi atteint : sans effet si gardé', relance: 'Relancer Perspicace' } }, false),
     talents('creation-talents-sorts-mineurs', { de: 24, nom: 'Chanceux' }, true),

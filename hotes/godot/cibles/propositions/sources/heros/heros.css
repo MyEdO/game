@@ -36,19 +36,13 @@
 .ligne-de-liste .bulle-refus::before{left:auto;right:24px;top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
 .ligne-de-liste .raison{font-family:"Fell SC";font-size:10.5px;letter-spacing:.9px;color:var(--rouille)}
 /* la Caractéristique d'une ligne : une colonne de 32 */
-:is(.ligne-de-liste,.competence)>.etiquette.rectangle{width:32px;justify-content:center}
+.ligne-de-liste>.etiquette.rectangle{width:32px;justify-content:center}
 .val{flex:none;font-family:"Chiffres";font-size:14px;font-weight:600;color:var(--encre);min-width:24px;text-align:right}
-.comptes{display:flex;align-items:center;gap:9px;margin-top:9px}
 .trou{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--trait-encre);background:rgba(60,40,20,.08)}
 .tirage{display:flex;gap:18px;align-items:center}
 .tirage .col{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 
-/* paliers, clous d'Augmentation */
-.paliers{flex:none;display:flex;gap:5px}
-.paliers>.etiquette{width:32px;justify-content:center}
-/* l'Augmentation de race, rappelée sur la page de la carrière : hors des dix clous (LDB 05 l.535) */
-.race.sans{visibility:hidden}
-.race>.etiquette{width:32px;justify-content:center}
+/* clous d'Augmentation */
 .ligne-de-liste>.pas{flex:none}
 .ligne-de-liste .moins-plus{flex:none}
 
@@ -81,7 +75,6 @@
 #choix .place>.defile{flex:1}
 #choix .defile>*{flex:none}
 #choix .tirage{flex:none;height:72px}
-#choix .comptes:first-child{margin-top:0}
 #choix .ligne-ecrite{margin-top:0}
 
 /* ───────── création : le profil de la présentation ───────── */
@@ -105,17 +98,6 @@
 .variante{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;margin-top:6px}
 .variante .pills{grid-column:1 / -1;gap:4px}
 .signe .page-c>.vignette{margin-top:2px}
-
-/* ───────── création : les Compétences ───────── */
-.rangee{align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.competence{position:relative;min-height:74px;padding:6px 8px 7px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
-.competence .disque{position:absolute;right:6px;top:6px}
-.competence .n{margin-top:5px;font-family:"Fell";font-size:14.5px;line-height:17px;color:var(--encre);white-space:nowrap;overflow:hidden}
-.competence .calc{font-size:11px;color:var(--encre-2)}
-.competence.vide{border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;display:grid;place-items:center}
-.competence.vide span{font-family:"Fell SC";font-size:12px;letter-spacing:1px;color:var(--rouille)}
-.test{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:2px}
-.test b{font-family:"Fell";font-weight:400;font-size:15px;color:var(--encre)}
 
 /* ───────── création : les Talents ───────── */
 .talents .ligne-de-liste .raison{margin-left:auto}

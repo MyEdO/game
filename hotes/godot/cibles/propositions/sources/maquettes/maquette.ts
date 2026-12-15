@@ -1334,11 +1334,11 @@ export interface Fait {
   valeur: string;
 }
 
-/** Ce que le héros en création a retenu à une étape : sa rubrique, ce qui est retenu (un mot, ou un compte sur un total),
- *  sa bourse, les PX qu'il vaut ; sans rien de retenu, le total des PX. */
+/** Ce que le héros en création a retenu à une étape : sa rubrique, ce qui est retenu, sa bourse, les PX qu'il vaut ; sans
+ *  rien de retenu, le total des PX. */
 export interface Acquis {
   rubrique: string;
-  valeur?: string | Compte;
+  valeur?: string;
   bourse?: Sous;
   px?: number;
 }
@@ -1363,45 +1363,6 @@ export interface PageDuSigne {
   tenu: string;
   variantes: { d10: string; nom: string }[];
   page: { constellation: string; classique: string; dates: string; ciel: string; attributs: { carac: Carac; valeur: number }[]; texte: string };
-}
-
-/** Une Compétence de race : sa Caractéristique et sa valeur, son nom, sa précision, le palier pris. */
-export interface CompetenceDeRace {
-  carac: Carac;
-  base: number;
-  nom: string;
-  precision?: string;
-  palier: 0 | 3 | 5;
-}
-
-/** Les Compétences de race : l'espèce, les Compétences, chaque palier et ce qui en est pris. */
-export interface PageDesCompetencesDeRace {
-  etape: 'competencesDeRace';
-  espece: string;
-  competences: CompetenceDeRace[];
-  paliers: { palier: 3 | 5; pris: Compte }[];
-}
-
-/** Une Compétence de carrière : sa Caractéristique, son nom, sa précision, ses Augmentations de carrière sur leur
- *  maximum, celles de race, son Test ; `pressee`. */
-export interface CompetenceDeCarriere {
-  carac: Carac;
-  nom: string;
-  precision?: string;
-  augmentations: Compte;
-  race: number;
-  test: number;
-  pressee?: true;
-}
-
-/** Les Compétences de carrière : le niveau, les Compétences, ce qui reste à répartir ; la page de la Compétence pressée
- *  (sa Caractéristique et sa valeur, ses spécialisations, son texte). */
-export interface PageDesCompetencesDeCarriere {
-  etape: 'competencesDeCarriere';
-  niveau: string;
-  competences: CompetenceDeCarriere[];
-  reste: Compte;
-  page: { carac: { nom: string; valeur: number }; specialisations: string[]; texte: string[] };
 }
 
 /** Un Talent tiré au d100 : le dé, le Talent ; `utilisation`, il se précise ; déjà retenu, ce qu'il en reste et le geste
@@ -1497,7 +1458,7 @@ export interface Creation {
   gabarit: 'fiche';
   etapes: string[];
   rang: number;
-  page: PageDuSigne | PageDesCompetencesDeRace | PageDesCompetencesDeCarriere | PageDesTalents | PageDesPossessions | PageDeLIdentite | PageDeLaPresentation;
+  page: PageDuSigne | PageDesTalents | PageDesPossessions | PageDeLIdentite | PageDeLaPresentation;
   heros: HerosEnCreation;
   groupe: HerosDuGroupe[];
 }

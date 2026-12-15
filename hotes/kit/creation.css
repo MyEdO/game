@@ -23,7 +23,6 @@
 .scene-fixe:has(#heros-neuf) #choix .place{display:flex;flex-direction:column}
 .scene-fixe:has(#heros-neuf) #choix .place>.filet:first-child{margin:4px 26px 5px}
 .scene-fixe:has(#heros-neuf) #choix .tete-l{flex:none;height:28px;margin:0 0 4px}
-.scene-fixe:has(#heros-neuf) .ligne-de-liste>.etiquette.rectangle{width:32px;justify-content:center}
 .scene-fixe:has(#heros-neuf) .ligne-de-liste>.pas{flex:none}
 .scene-fixe:has(#heros-neuf) .ligne-de-liste .moins-plus{flex:none}
 .scene-fixe:has(#heros-neuf) .methodes .etiquette{margin-left:auto}
@@ -73,6 +72,27 @@
 .scene-fixe:has(#heros-neuf) .jet{display:flex;align-items:center;gap:5px;padding:2px 6px 2px 2px;border:2px solid transparent;border-radius:3px}
 .scene-fixe:has(#heros-neuf) .jet i{font-family:"Fell SC";font-style:normal;font-size:11px;letter-spacing:.8px;color:var(--rouille)}
 .scene-fixe:has(#heros-neuf) .jet.pris{border-color:var(--laiton);background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour)}
+/* les Compétences : la liste et ses paliers ou ses réglages, les points d'espèce (hors des clous, LDB 05 l.535), les
+   comptes au pied ; au détail, les cartes des Compétences prises à chaque palier, le Test de la pressée, le filigrane */
+.scene-fixe:has(#heros-neuf) .ligne-de-liste>.etiquette.rectangle,.scene-fixe:has(#heros-neuf) .competence>.etiquette.rectangle{width:32px;justify-content:center}
+.scene-fixe:has(#heros-neuf) .paliers{flex:none;display:flex;gap:5px}
+.scene-fixe:has(#heros-neuf) .paliers>span:not(.etiquette){display:contents}
+.scene-fixe:has(#heros-neuf) .paliers .etiquette{width:32px;justify-content:center}
+.scene-fixe:has(#heros-neuf) .race.sans{visibility:hidden}
+.scene-fixe:has(#heros-neuf) .race>.etiquette{width:32px;justify-content:center}
+.scene-fixe:has(#heros-neuf) .comptes{display:flex;align-items:center;gap:9px;margin-top:9px}
+.scene-fixe:has(#heros-neuf) #choix .comptes:first-child{margin-top:0}
+.scene-fixe:has(#heros-neuf) .rangee{align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scene-fixe:has(#heros-neuf) .competence{position:relative;min-height:74px;padding:6px 8px 7px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
+.scene-fixe:has(#heros-neuf) .competence .disque{position:absolute;right:6px;top:6px}
+.scene-fixe:has(#heros-neuf) .competence .n{margin-top:5px;font-family:"Fell";font-size:14.5px;line-height:17px;color:var(--encre);white-space:nowrap;overflow:hidden}
+.scene-fixe:has(#heros-neuf) .competence .calc{font-size:11px;color:var(--encre-2)}
+.scene-fixe:has(#heros-neuf) .competence.vide{border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;display:grid;place-items:center}
+.scene-fixe:has(#heros-neuf) .competence.vide span{font-family:"Fell SC";font-size:12px;letter-spacing:1px;color:var(--rouille)}
+.scene-fixe:has(#heros-neuf) .test{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:2px}
+.scene-fixe:has(#heros-neuf) .test b{font-family:"Fell";font-weight:400;font-size:15px;color:var(--encre)}
+.scene-fixe:has(#heros-neuf) .page-c>.pills{align-self:stretch}
+.scene-fixe:has(#heros-neuf) .filigrane{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);opacity:.5}
 /* le héros en création : sa figure et ce qu'il a retenu ; un libellé d'acquis passe à la ligne au séparateur, sa marque de
    PX avec lui, qui déborde la ligne de sa rubrique sans la grandir */
 .scene-fixe:has(#heros-neuf) #heros-neuf>.fond{display:flex;gap:12px}

@@ -140,6 +140,42 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(detail.querySelector('.prose')!.textContent).toBe('Les natifs.');
   });
 
+  it('les Compétences de race : chaque palier en pastille (le pris au laiton, l’épuisé au fer), le geste en tête, ce qui n’en est pas une au kit ; au pied et au détail, chaque palier et ses cartes', () => {
+    const paliers = [jauge('palier/5', '+5', 1, 1), jauge('palier/3', '+3', 0, 2)];
+    const competence = (i: number, nom: string, palier: number) => ({
+      ...choix(`palier/${i}`, [0, 3, 5].map((n) => bouton(`palier/${i}/${n}`, n ? `+${n}` : '0', { presse: n === palier, refus: n === 5 && palier !== 5 ? 'Plus rien à répartir.' : null, page: entite(`palier/${n}`, n ? `+${n}` : '0', []) }))),
+      page: entite(`palier/${i}`, nom, [puce('carac', 'Soc', '35'), puce('test', 'Test', String(35 + palier)), ligne('note', 'Humains'), ...paliers]),
+    });
+    const z = { ...zones('chars', [bouton('defaut', 'Par défaut'), puce('langue/0', 'Reikspiel', 'courante'), competence(0, 'Charme', 5), competence(1, 'Ragot', 0)]) };
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.race', 'Race', { presse: true })] }];
+    const page = poser(z);
+    const corps = place(page, 'corps')!;
+    expect(corps.querySelector('.tete-l')!.textContent).toMatch(/Compétences de race\s*Par défaut/);
+    expect([...corps.querySelectorAll('.paliers')].map((p) => [...p.querySelectorAll('.etiquette')].map((e) => e.className.replace('etiquette compte', '').trim()))).toEqual([['', '', 'or'], ['or', '', 'fer']]);
+    expect(corps.querySelector('[data-id="langue/0"]')).not.toBeNull();
+    expect([...place(page, 'pied')!.querySelectorAll('.etiquette')].map((e) => [e.textContent, e.className.includes('fer')])).toEqual([['À +5 · 1 / 1', true], ['À +3 · 0 / 2', false]]);
+    const detail = page.querySelector<HTMLElement>('#detail')!;
+    expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Humains', 'Compétences de race', '1 à +5 · 2 à +3']);
+    expect([...detail.querySelectorAll('.rangee')].map((r) => [...r.querySelectorAll('.competence')].map((c) => c.textContent))).toEqual([['Soc40CharmeSoc 35 +5'], ['À choisir', 'À choisir']]);
+  });
+
+  it('les Compétences de carrière : chacune réglée, ses points d’espèce, la pressée choisie et ouverte ; au pied, ce qu’il reste et le plafond', () => {
+    const competence = (i: number, nom: string, n: number, espece: Puce[], suite: Element[] = []) => compteur(`competence/${i}`, n, 10, entite(`competence/${i}`, nom, [
+      puce('carac', 'Dex', '39'), puce('test', 'Test', String(39 + n)), ...espece, ligne('note', 'Apprentie'), jauge('reste', 'À répartir', 6, 40), ligne('plafond', '10 au plus.'), ...suite]));
+    const specs = { ...choix('specialisations', [bouton('s/0', 'Gravure'), bouton('s/1', 'Peinture', { presse: true })]), libelle: 'Spécialisation d’Art' };
+    const z = { ...zones('chars', [bouton('defaut', 'Simple'), competence(0, 'Calme', 4, [puce('espece', '+3')]), competence(1, 'Art', 10, [puce('specialisation', 'Peinture')], [ligne('sous', 'Dextérité 39, 10 Augmentations'), specs, ligne('texte/0', 'Créez.'), ligne('texte/1', 'Outils.')])]) };
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.career', 'Carrière', { presse: true })] }];
+    const page = poser(z, 'competence/1');
+    const lignes = [...place(page, 'corps')!.querySelectorAll('.ligne-de-liste')];
+    expect(lignes.map((l) => [l.classList.contains('choisie'), l.querySelector('.race')!.className, l.querySelector('.val')!.textContent])).toEqual([[false, 'race', '43'], [true, 'race sans', '49']]);
+    expect(place(page, 'pied')!.textContent).toBe('À répartir · 6 / 4010 au plus.');
+    const detail = page.querySelector<HTMLElement>('#detail')!;
+    expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent, detail.querySelector('.test')!.textContent])
+      .toEqual(['Apprentie', 'Art', 'Peinture · ', expect.stringMatching(/^49\s*Test\s*Dextérité 39, 10 Augmentations$/)]);
+    expect([...detail.querySelectorAll('.pills .etiquette')].map((e) => e.className.includes('or'))).toEqual([false, true]);
+    expect([...detail.querySelectorAll('.prose')].map((p) => p.textContent)).toEqual(['Créez.', 'Outils.']);
+  });
+
   it('le héros en création : son nom échappé, un acquis par page, ce qu’il retient ou ses PX ; la suivante fermée de son refus, la précédente après', () => {
     const page = poser(zones('chars', [METHODE], 'Total 96/100.'));
     const heros = page.querySelector<HTMLElement>('#heros-neuf')!;

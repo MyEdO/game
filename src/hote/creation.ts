@@ -30,7 +30,7 @@ import {
   type RubriqueDeCreation,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { listeEt, t, type MsgKey } from '../i18n';
+import { deElide, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { RESERVES } from './journal';
 import {
@@ -200,7 +200,7 @@ function libelleDuChoixDeCreation(r: Rubrique<'choix'>): string {
     case 'reserves': return t(RESERVES[s.champ].libelle);
     case 'augmentation': return t('crea.vue.augmentation', { carac: charAbr(s.cle) });
     case 'competence': case 'talent': case 'dotation': return s.nom;
-    case 'specialite': return t('crea.vue.specialite', { nom: s.competence.nom });
+    case 'specialite': return t('crea.vue.specialite', { nom: deElide(s.competence.nom) });
     case 'utilisation': return t('crea.vue.utilisation', { nom: s.talent.nom });
     case 'sorts': return t('crea.vue.sortsMineurs', { n: s.quota });
     case 'dotationsDuNiveauSuivant': return t('crea.vue.dotationsDuNiveauSuivant', { n: s.quota });
@@ -209,7 +209,7 @@ function libelleDuChoixDeCreation(r: Rubrique<'choix'>): string {
 }
 
 /** Le libellé d'une option et sa page : son nom ; ses Atouts, joints par une virgule ; son nombre ; un jet des dix 2d10,
- *  la Caractéristique qui le tient à sa page ; un palier de Compétence de race, signé ; une méthode et son gain, son nom
+ *  la Caractéristique qui le tient à sa page ; un palier de Compétence de race, signé, sa page d'id `palier/<n>` ; une méthode et son gain, son nom
  *  et son gain à sa page ; la couleur unique des yeux. */
 function libelleDOption(o: Rubrique<'choix'>['options'][number]): Pick<Bouton, 'libelle' | 'page'> {
   switch (o.genre) {
@@ -217,7 +217,10 @@ function libelleDOption(o: Rubrique<'choix'>['options'][number]): Pick<Bouton, '
     case 'atouts': return { libelle: o.atouts.map((a) => a.nom).join(', ') };
     case 'nombre': return { libelle: String(o.n) };
     case 'jet': return { libelle: String(o.n), page: entite('jet', String(o.n), [puce('carac', charAbr(o.tenuPar), null, CHAR_LABELS[o.tenuPar])]) };
-    case 'palier': return { libelle: o.n ? avecSigne(o.n) : '0' };
+    case 'palier': {
+      const libelle = o.n ? avecSigne(o.n) : '0';
+      return { libelle, page: entite(`palier/${o.n}`, libelle, []) };
+    }
     case 'methode': {
       const methode = t(`crea.vue.methode.${o.methode}`);
       const gain = libelleDuGain(o.gain);
@@ -297,9 +300,44 @@ function pageDuCompteur(r: Rubrique<'choix'>, libelle: string): Entite | undefin
   ]);
 }
 
-/** La page d'un choix : celle de la Caractéristique qu'il règle, quand elle se compose, ou celle de son compteur. */
+type CompetenceEnVue = Extract<NonNullable<Rubrique<'choix'>['sujet']>, { genre: 'competence' }>['competence'];
+
+/** La page d'une Compétence `c` que règle le choix `r` : son nom nu, la Caractéristique qui la teste (son abréviation et
+ *  sa valeur), sa spécialisation, son Test, ses points d'espèce, la note de sa page ; chaque palier de l'espèce, ce qui
+ *  en est pris sur son quota (`palier/<n>`) ; pour un compteur, ce qu'il reste à répartir, ce dont le Test se compose (`sous` :
+ *  la Caractéristique entière, sa valeur, les Augmentations pressées), le plafond (la dernière option) et le palier de
+ *  l'espèce qui reste hors du barème ; ses spécialisations, la retenue pressée ; sa description, un paragraphe par
+ *  ligne (`texte/<k>`). */
+function pageDeLaCompetence(r: Rubrique<'choix'>, c: CompetenceEnVue): Entite {
+  const n = (o: Rubrique<'choix'>['options'][number] | undefined) => (o?.genre === 'nombre' ? o.n : 0);
+  const plafond = n(r.options[r.options.length - 1]);
+  const k = r.compteur;
+  return entite(r.id, c.nom, [
+    puce('carac', charAbr(c.carac), String(c.base), CHAR_LABELS[c.carac]),
+    ...(c.precision ? [puce('specialisation', c.precision, null)] : []),
+    puce('test', t('jet.test'), String(c.test)),
+    ...(c.espece ? [puce('espece', avecSigne(c.espece), null)] : []),
+    ...(c.note ? [ligne('note', c.note)] : []),
+    ...c.paliers.map((p) => jauge(`palier/${p.n}`, avecSigne(p.n), [p.pris, p.quota])),
+    ...(k
+      ? [jauge('reste', t('crea.vue.aRepartir'), [k.reste, k.quota]),
+          ligne('sous', t('crea.vue.testDeLaCompetence', { carac: CHAR_LABELS[c.carac], base: c.base, n: n(r.options.find((o) => o.choisie)), s: pluriel(n(r.options.find((o) => o.choisie))) })),
+          ligne('plafond', t('crea.vue.plafondParCompetence', { n: plafond })),
+          ...(c.horsDuPlafond ? [puce('horsDuPlafond', avecSigne(c.horsDuPlafond), t('crea.vue.especeHorsDuBareme', { quota: k.quota, plafond }))] : [])]
+      : []),
+    ...(c.specialisations.length
+      ? [{ type: 'choix', id: 'specialisations', ton: 'neutre', libelle: t('crea.vue.specialite', { nom: deElide(c.nom) }), focus: false, refus: null,
+          valeurs: c.specialisations.map((x, i) => bouton(`specialisations/${i}`, x.nom, null, null, x.retenue)) } satisfies Choix]
+      : []),
+    ...(r.desc ?? '').split('\n\n').filter(Boolean).map((x, i) => ligne(`texte/${i}`, x)),
+  ]);
+}
+
+/** La page d'un choix : celle de la Caractéristique qu'il règle, quand elle se compose, celle de la Compétence, ou celle
+ *  de son compteur. */
 function pageDuChoix(r: Rubrique<'choix'>, libelle: string, faits: () => Puce[]): Entite | undefined {
   if (r.sujet?.genre === 'carac' && r.sujet.composition) return pageDeLaCarac(r.sujet.cle, r.sujet.composition, r.desc, faits, r.compteur);
+  if (r.sujet?.genre === 'competence') return pageDeLaCompetence(r, r.sujet.competence);
   return pageDuCompteur(r, libelle);
 }
 

@@ -417,11 +417,11 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Exploration` :1288 | `'exploration'` | **forme** : pas d'`actes` (`R:1764`) |
 | `CarteDuMonde` :1333 | `'carte-du-monde'` | `decor` `reikland` |
 | `Dossier` :1167 | `'dossier'` | **forme** : `'possession' in etat` (`R:1507`) |
-| `Creation` :1495 | `'creation'` | **forme** : `'etapes' in e` (`R:1457`) |
-| `FicheDuHeros` :1507 | `'fiche-du-heros'` | **forme** : `'kit' in e` (`R:1457`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |
-| `CreationDuHeros` :1520 | `'creation'` | **forme** : `'kit' in e` (`R:1457`), le gabarit `creation` du kit (`hotes/kit/creation.ts`) |
-| `DepenseDExperience` :1584 | `'depense'` | **forme** : `'competences' in e` (`R:1457`) |
-| `ChangementDeCarriere` :1615 | `'changement'` | **forme** : aucun des quatre (`R:1457`) |
+| `Creation` :1456 | `'creation'` | **forme** : `'etapes' in e` (`R:1430`) |
+| `FicheDuHeros` :1468 | `'fiche-du-heros'` | **forme** : `'kit' in e` (`R:1430`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |
+| `CreationDuHeros` :1481 | `'creation'` | **forme** : `'kit' in e` (`R:1430`), le gabarit `creation` du kit (`hotes/kit/creation.ts`) |
+| `DepenseDExperience` :1545 | `'depense'` | **forme** : `'competences' in e` (`R:1430`) |
+| `ChangementDeCarriere` :1576 | `'changement'` | **forme** : aucun des quatre (`R:1430`) |
 | `Options` :861 | `'options'` | **forme** : `'domaines' in etat` (`R:1784`) |
 | `Coop` :1974 | `'coop'` | **forme** : `'sieges' in etat` (`R:1785`) |
 | `Sauvegardes` :1870 | `'sauvegardes'` | **forme** : ni l'un ni l'autre (`R:1784-1786`) |

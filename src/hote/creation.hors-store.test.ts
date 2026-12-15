@@ -21,6 +21,9 @@ import {
   avecLeJetDuSigne,
   rollDraftWealth,
   speciesSkillRefs,
+  quotasDEspece,
+  withSpeciesSkillTier,
+  withEvenCareerSkillAdvances,
   speciesTalentRandomTables,
   avecLeSecondLancer,
   withCareer,
@@ -45,7 +48,8 @@ import {
 import { formatDice } from '../engine/dice';
 import { formatMoney } from '../engine/money';
 import { CHAR_KEYS, CHAR_LABELS } from '../engine/types';
-import { effectiveMaxWounds } from '../engine/characteristics';
+import { effectiveChar, effectiveMaxWounds } from '../engine/characteristics';
+import { skillBaseValue, skillCharKeyById } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
@@ -160,6 +164,38 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(de<Choix>(soldat(), 'chars', 'destin').libelle).toBe('Destin');
     const sorcier = withCareerTalent(withCareer(humain(7), 'sorcier'), { id: 'magie-mineure' });
     expect(de<Choix>(sorcier, 'skills.talents', 'sorts').libelle).toBe(`Magie mineure (${pettySpellQuota(sorcier)} sorts)`);
+  });
+
+  it('les Compétences de race : chacune sa Caractéristique, son Test, l’espèce en note, ce qui est pris de chaque palier (LDB 05 l.484)', () => {
+    const ref = speciesSkillRefs(soldat())[0];
+    const d = withSpeciesSkillTier(soldat(), ref, 5);
+    const page = de<Choix>(d, 'skills.race', 'palier/0').page!;
+    const parId = <T extends Element>(id: string) => page.elements.find((e) => e.id === id) as T;
+    const h = apercuDuHeros(d);
+    const carac = skillCharKeyById(ref.id)!;
+    expect([parId<Puce>('carac').libelle, parId<Puce>('carac').valeur, parId<Puce>('test').valeur]).toEqual([charAbr(carac), String(effectiveChar(h, carac)), String(skillBaseValue(h, { skill: ref }))]);
+    expect(parId<Ligne>('note').texte).toBe(dataLabel(draftSpecies(d)!.label));
+    const { plus5, plus3 } = quotasDEspece(d);
+    expect(page.elements.filter((e): e is Jauge => e.type === 'jauge').map((j) => [j.id, j.libelle, j.courant, j.max])).toEqual([['palier/5', '+5', 1, plus5], ['palier/3', '+3', 0, plus3]]);
+    expect(de<Choix>(d, 'skills.race', 'palier/0').valeurs.map((b) => [b.page!.id, b.presse])).toEqual([['palier/0', false], ['palier/3', false], ['palier/5', true]]);
+  });
+
+  it('les Compétences de carrière : ce qu’il reste à répartir, le Test et son plafond, l’espèce hors du barème, les spécialisations et le texte (LDB 05 l.535)', () => {
+    const d = withEvenCareerSkillAdvances(soldat());
+    const competences = corps(d, 'skills.career').filter((e): e is Choix => e.id.startsWith('competence/'));
+    const page = competences[0].page!;
+    const parId = <T extends Element>(p: Entite, id: string) => p.elements.find((e) => e.id === id) as T;
+    const reste = parId<Jauge>(page, 'reste');
+    expect([reste.libelle, reste.max]).toEqual([t('crea.vue.aRepartir'), 40]);
+    expect(parId<Ligne>(page, 'plafond').texte).toBe(t('crea.vue.plafondParCompetence', { n: Number(competences[0].valeurs[competences[0].valeurs.length - 1].libelle) }));
+    expect(parId<Puce>(page, 'horsDuPlafond').libelle).toBe('+5');
+    expect(parId<Ligne>(page, 'note').texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
+    const n = competences[0].valeurs.findIndex((b) => b.presse);
+    expect(parId<Ligne>(page, 'sous').texte).toMatch(new RegExp(`, ${n} Augmentation`));
+    const avecSpecs = competences.find((c) => c.page!.elements.some((e) => e.id === 'specialisations'))!.page!;
+    expect(parId<Choix>(avecSpecs, 'specialisations').libelle).toMatch(/^Spécialisation (d’|de )/);
+    const desc = competences.map((c) => c.page!).find((p) => p.elements.some((e) => e.id === 'texte/1'))!;
+    expect(desc.elements.filter((e) => e.id.startsWith('texte/')).length).toBeGreaterThan(1);
   });
 
   it('un emplacement à Atouts dit chaque combinaison par ses Atouts', () => {

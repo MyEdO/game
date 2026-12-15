@@ -55,6 +55,7 @@ import {
 } from '../../engine/creation';
 import { refKey, talentMaxReached } from '../../engine/careerSlots';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
+import { effectiveSkillCharKey, skillBaseValue } from '../../engine/skills';
 import { BLESSURES_PAR_TAILLE, tailleCourante, type SizeCategory } from '../../engine/size';
 import { basesDesReserves } from '../../engine/talentEffects';
 import type { Money } from '../../engine/money';
@@ -216,7 +217,7 @@ type SujetDuChoix =
   | { genre: 'jetEcarte' }
   | { genre: 'augmentation'; cle: CharKey; niveau: PlayerText | null }
   | { genre: 'reserves'; champ: 'fate' | 'resilience'; espece: { nom: PlayerText; destin: number; resilience: number } | null }
-  | { genre: 'competence'; id: string; spec?: string; nom: PlayerText }
+  | { genre: 'competence'; id: string; spec?: string; nom: PlayerText; competence: CompetenceEnVue }
   | { genre: 'specialite'; competence: Nomme }
   | { genre: 'talent'; nom: PlayerText }
   | { genre: 'utilisation'; talent: Nomme }
@@ -224,6 +225,24 @@ type SujetDuChoix =
   | { genre: 'dotationsDuNiveauSuivant'; quota: number }
   | { genre: 'branche' }
   | { genre: 'dotation'; nom: PlayerText };
+
+/** Une Compétence d'une page des Compétences, au héros que crée le brouillon : son nom nu et sa spécialisation, la
+ *  Caractéristique qui la teste et sa valeur, son Test (`skillBaseValue`), ses points d'espèce (`speciesSkillTier`), les
+ *  spécialisations de sa donnée et la retenue ; la note de sa page (l'espèce, le niveau de carrière), les paliers de
+ *  l'espèce, du plus fort, et ce qui en est pris (`quotasDEspece`), le palier de l'espèce qui reste hors du barème de carrière.
+ *  LDB 05 l.484, l.535 ; CRB 008 l.55-59, CRB 015 l.29 */
+type CompetenceEnVue = {
+  nom: PlayerText;
+  precision: PlayerText | null;
+  carac: CharKey;
+  base: number;
+  test: number;
+  espece: number;
+  specialisations: { nom: PlayerText; retenue: boolean }[];
+  note: PlayerText | null;
+  paliers: { n: number; pris: number; quota: number }[];
+  horsDuPlafond: number | null;
+};
 
 /** Ce dont une Caractéristique se compose : ce qui la porte (le dé lu, `jetLu`, ou ses Points et leurs bornes), la part
  *  fixe de l'espèce et son nom, ses Augmentations, sa valeur. LDB 05 l.337-341 ; CRB 014 l.5-17 */
@@ -518,6 +537,30 @@ function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
 
 const PALIERS = [0, 3, 5] as const;
 
+const descDeLaCompetence = (id: string, cat: Catalogue): string | undefined => entreeDe('skills', id, cat)?.desc;
+
+/** Les Compétences en vue d'une page du brouillon `d` (`CompetenceEnVue`), sur un seul aperçu du héros : chacune par
+ *  la référence `tenue` qui la désigne entière (`null` : un joker encore sans spécialisation), celle qui la teste
+ *  (`designee`) et son nom `nom` ; la note, les paliers et le palier hors du plafond de la page. */
+function competencesEnVue(d: CreatorDraft, note: PlayerText | null, paliers: CompetenceEnVue['paliers'], cat: Catalogue, horsDuPlafond: number | null = null) {
+  const heros = apercuDuHeros(d, cat);
+  return (tenue: RefDesignee | null, designee: RefDesignee, nom: PlayerText): CompetenceEnVue => {
+    const carac = effectiveSkillCharKey(heros, { skill: designee }, undefined, cat);
+    return {
+      nom: tenue?.spec ? refLabel('skills', { id: tenue.id }, undefined, cat) : nom,
+      precision: tenue?.spec ? specLabel('skills', tenue.id, tenue.spec, cat) : null,
+      carac,
+      base: effectiveChar(heros, carac, cat),
+      test: skillBaseValue(heros, { skill: designee }, cat),
+      espece: speciesSkillTier(d, designee, cat),
+      specialisations: (entreeDe('skills', designee.id, cat)?.specs ?? []).map((s) => ({ nom: specLabel('skills', designee.id, s.id, cat), retenue: s.id === tenue?.spec })),
+      note,
+      paliers,
+      horsDuPlafond,
+    };
+  };
+}
+
 /** 4a) Les Compétences de race (LDB 05 l.484 ; CRB 008 l.55-59) : les langues courantes, puis chaque Compétence de la liste
  *  à un palier que la procédure ouvre, la spécialisation d'un joker. */
 function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
@@ -525,6 +568,7 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
   const quotas = quotasDEspece(d, cat);
   const paliers = PALIERS.filter((p) => p === 0 || (p === 5 ? quotas.plus5 : quotas.plus3) > 0);
   const langues = languesDEspece(d, cat);
+  const enVue = competencesEnVue(d, dataLabel(sp.label), [...paliers].reverse().flatMap((n) => (n ? [{ n, pris: (n === 5 ? d.speciesPlus5 : d.speciesPlus3).length, quota: n === 5 ? quotas.plus5 : quotas.plus3 }] : [])), cat);
   return [
     ...langues.refs.map((r, i) => valeur(`langue/${i}`, { genre: 'langue', id: r.id, ...specDe(r.spec), nom: refLabel('skills', r, undefined, cat), points: langues.points })),
     gesteDe('defaut', geste('competencesDEspece')),
@@ -535,8 +579,8 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
       const nom = retenue?.spec ? refLabel('skills', retenue, undefined, cat) : advancementLabel('skills', ref, cat);
       const autres = [...d.speciesPlus5, ...d.speciesPlus3].filter((r) => r !== retenue);
       return [
-        choix(`palier/${i}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom },
-          paliers.map((p): OptionDeCreation => ({ genre: 'palier', n: p, geste: geste('palier', ref, p), choisie: p === palier, refus: p !== palier && withSpeciesSkillTier(d, ref, p, cat) === d ? t('crea.vue.rienAREpartir') : null }))),
+        choix(`palier/${i}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, competence: enVue(retenue?.spec ? retenue : ref.choix == null ? ref : null, designee, nom) },
+          paliers.map((p): OptionDeCreation => ({ genre: 'palier', n: p, geste: geste('palier', ref, p), choisie: p === palier, refus: p !== palier && withSpeciesSkillTier(d, ref, p, cat) === d ? t('crea.vue.rienAREpartir') : null })), undefined, descDeLaCompetence(designee.id, cat)),
         ...(ref.choix != null && retenue
           ? [choix(`specialite/${i}`, { genre: 'specialite', competence: { id: ref.id, nom: refLabel('skills', { id: ref.id }, undefined, cat) } },
               poolDuJoker('skill', ref, cat).filter(libreDEspece(sp, ref, autres)).map((s) => nomme(specLabel('skills', ref.id, s, cat), geste('specialiteDEspece', ref, s), retenue.spec === s)))]
@@ -549,13 +593,16 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
 /** 4b) Les Compétences de carrière (LDB 05 l.535) : 40 Augmentations, 10 au plus par Compétence, la spécialisation
  *  d'un joker augmenté. */
 function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
+  const niveau = draftLevel(d, 1, cat);
+  const { plafondAvecLEspece } = procedureDe(d).competencesDeCarriere;
+  const enVue = competencesEnVue(d, niveau ? displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF) : null, [], cat, plafondAvecLEspece ? null : Math.max(...PALIERS));
   return [
     gesteDe('defaut', geste('competencesDeCarriere')),
     ...careerSkillEntries(d, cat).flatMap((c) => {
       const designee = c.designee ?? c.ref;
       const nom = c.designee ? refLabel('skills', c.designee, undefined, cat) : advancementLabel('skills', c.ref, cat);
       return [
-        compteur(d, { genre: 'competence', cle: c.cle }, `competence/${c.adresse}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom }, null, cat),
+        compteur(d, { genre: 'competence', cle: c.cle }, `competence/${c.adresse}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, competence: enVue(c.designee ?? (c.ref.choix == null ? c.ref : null), designee, nom) }, null, cat, descDeLaCompetence(designee.id, cat) ?? undefined),
         ...(c.ref.choix != null && (contexte.choixComplets || (d.skillAdvances[c.cle] ?? 0) > 0)
           ? [choix(`specialite/${c.adresse}`, { genre: 'specialite', competence: { id: c.ref.id, nom: refLabel('skills', { id: c.ref.id }, undefined, cat) } },
               poolDuJoker('skill', c.ref, cat).filter(c.libre).map((s) => nomme(specLabel('skills', c.ref.id, s, cat), geste('specialiteDeCarriere', c.adresse, s), d.specChoices[c.adresse] === s)))]
