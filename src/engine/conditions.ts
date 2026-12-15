@@ -622,8 +622,8 @@ function retirerPionsCibles(c: Combatant, inst: ConditionInstance, cible: (p: Pi
   else solderLesCritiques(c, cat);
 }
 
-/** Retire de `c` les pions liés que `vise` désigne, sans toucher leurs voisins, chaque retrait dit par son fait. CRB 038
- *  l.117+155 ; LDB 62 l.258 ; CRB 086 l.238 */
+/** Retire de `c` les pions liés que `vise` désigne, sans toucher leurs voisins, chaque retrait dit par son fait.
+ *  CRB 038 l.117+155 ; LDB 62 l.258 ; CRB 086 l.238 */
 export function retirerLesPions(c: Combatant, vise: (p: PionLie) => boolean, journal: Applique, cat: Catalogue): void {
   for (const inst of [...c.conditions]) {
     const n = inst.pionsLies?.filter(vise).length;
