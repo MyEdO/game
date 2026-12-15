@@ -49,7 +49,7 @@ import { maxBy } from '../engine/pick';
 import { semainesCompletes } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
 import { applyOps } from '../engine/ops';
-import { removeActiveEffects, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
+import { finDEffet, removeActiveEffects, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { battleRng } from './battleRng';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -420,15 +420,18 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
 /** FIN DE CHANT (MDG 09 l.38 : « Si le Personnage subit des Dégâts ou rate un Test opposé, sa Chanson de
  *  marin prend fin ») : retire l'effet de la chanson de TOUS les combattants (retrait par IDENTITÉ
  *  d'`effectId` = `shantyId` stable, ≠ libellé FR ; même chemin que l'expiration — `removeActiveEffects`).
- *  Renvoie une ligne de journal, ou []. */
+ *  Rend, par porteur, la fin de chaque effet de chant puis ses États portés. */
 export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
   const song = singer.singingShanty;
   if (!song) return [];
   delete singer.singingShanty;
-  const combatants = get().battle?.combatants ?? get().party;
-  const porte: Applique = []; // États PORTÉS par la chanson (#1695) : ils partent avec elle, et ça se dit
-  for (const c of combatants) removeActiveEffects(c, (e) => e.effectId === song.shantyId, porte, get().catalogue);
-  return [ligneDeTexte(t('crew.shantyEnd', { name: nomDe(singer) })), ...porte];
+  const sortie: EntreeDuJournal[] = [];
+  for (const c of get().battle?.combatants ?? get().party) {
+    const local: Applique = [];
+    const echus = removeActiveEffects(c, (e) => e.effectId === song.shantyId, local, get().catalogue);
+    sortie.push(...echus.map((e) => finDEffet(c, e)), ...local);
+  }
+  return sortie;
 }
 
 /**

@@ -1292,12 +1292,11 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
   return reste.length ? { ...e, ops: reste } : null;
 }
 /** La feuille `e` dont la durée `pendantJours` est TIRÉE une fois (sur `sujet`) puis bakée en échéance
- *  d'horloge, sous la source du Flow ; la durée se dit au journal. MDG 15 l.211-212, l.233-234 */
+ *  d'horloge, sous la source du Flow ; sa durée se dit par la `duree` des faits de ses poses. MDG 15 l.211-212, l.233-234 */
 function avecDureeTiree(env: EffectEnv, e: EffectOp, pendantJours: Formula, sujet: Combatant, rng: RNG): EffectOp {
   const { pendantJours: _tiree, ...reste } = e;
   const jours = Math.max(0, Math.round(resolveFormula(pendantJours, sujet, rng, undefined, undefined, undefined, undefined, undefined, undefined, env.get().catalogue)));
   const label = e.label ?? env.label;
-  env.get().ecrireAuJournal(ligneDeTexte(t('eff.pendantJours', { label: label ?? t('eff.titreDeFlux'), n: jours })));
   return { ...reste, untilTime: env.get().gameTime + jours * MINUTES_PER_DAY, ...(label ? { label } : {}) };
 }
 

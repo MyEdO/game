@@ -16,7 +16,6 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 /** Stock RESTANT par fichier de production (`src/`, `hotes/`). */
 const RESTANT: Record<string, number> = {
   'hotes/godot/pont/pont.ts': 2,
-  'src/engine/conditions.ts': 2,
   'src/engine/exposure.ts': 1,
   'src/engine/ops.ts': 2,
   'src/engine/trauma.ts': 1,
@@ -26,9 +25,9 @@ const RESTANT: Record<string, number> = {
   'src/noyau/authorPerils.ts': 2,
   'src/noyau/chapitreRecap.ts': 2,
   'src/noyau/combat/advantagePool.ts': 1,
-  'src/noyau/combatEffects.ts': 17,
-  'src/noyau/combatFlow.ts': 44,
-  'src/noyau/combatManeuvers.ts': 2,
+  'src/noyau/combatEffects.ts': 16,
+  'src/noyau/combatFlow.ts': 42,
+  'src/noyau/combatManeuvers.ts': 1,
   'src/noyau/combatPlacement.ts': 1,
   'src/noyau/combatSlice.ts': 6,
   'src/noyau/corruptionFlow.ts': 4,
@@ -53,7 +52,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/seaActivities.ts': 3,
   'src/noyau/seaVoyageFlow.ts': 31,
   'src/noyau/sequenceCore.ts': 1,
-  'src/noyau/shipCrew.ts': 3,
+  'src/noyau/shipCrew.ts': 2,
   'src/noyau/shipManeuver.ts': 3,
   'src/noyau/shipwreck.ts': 2,
   'src/noyau/summonFlow.ts': 2,
@@ -62,7 +61,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/testsDeScene.ts': 2,
   'src/noyau/travelFlow.ts': 23,
   'src/noyau/travelPostes.ts': 2,
-  'src/noyau/upkeep.ts': 4,
+  'src/noyau/upkeep.ts': 1,
   'src/noyau/voyageCadence.ts': 1,
 };
 
