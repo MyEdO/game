@@ -1219,10 +1219,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
     charAdvancesAlloc: augmentations,
     careerTalent: d.careerTalent,
     skillAdvances: d.skillAdvances,
-    speciesSkillAdvances: {
-      plus5: d.speciesPlus5.length === quotas.plus5 ? d.speciesPlus5 : defauts.plus5,
-      plus3: d.speciesPlus3.length === quotas.plus3 ? d.speciesPlus3 : defauts.plus3,
-    },
+    speciesSkillAdvances: d.speciesPlus5.length === quotas.plus5 && d.speciesPlus3.length === quotas.plus3 ? { plus5: d.speciesPlus5, plus3: d.speciesPlus3 } : defauts,
     seed: d.seed,
     speciesTalentChoices: d.speciesTalentChoices,
     randomSpecPicks: d.randomSpecPicks,
