@@ -24,6 +24,7 @@ import { procedureDe, type CharMode, type Gain } from './procedure';
 import {
   advancementLabel,
   careerLabelFor,
+  displayLabelForSex,
   libelleOuAbsence,
   refLabel,
   specLabel,
@@ -38,7 +39,7 @@ import { CHAR_KEYS, type CharKey, type CouleurDePersonnage, type EntrepriseDeDep
 import { baseDEspece, cleDOption, libreDEspece, poolDuJoker } from '../../engine/character';
 import { randomSpeciesTable, rangeeDuSigne, signesAuChoix, XP_STAR_ROLLED, type BornesDesPoints } from '../../engine/creation';
 import { refKey, talentMaxReached } from '../../engine/careerSlots';
-import { effectiveChar } from '../../engine/characteristics';
+import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
 import type { Money } from '../../engine/money';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
@@ -169,10 +170,12 @@ type Nomme = { id: string; nom: PlayerText };
 /** Une couleur du héros : sa cellule au tableau (`null` pour une couleur saisie d'un héros rouvert), son nom résolu. */
 type CouleurEnVue = { ref: ReferenceDeCouleur | null; nom: PlayerText };
 
-/** Ce qu'un geste tire : le dé de sa table et son gain, la relance de carrière et son gain (vide : sans gain), la
- *  carrière du second lancer, les Talents tirés et les dés de leurs tables, le Talent relancé, l'origine du nom. */
+/** Ce qu'un geste tire : le dé de sa table et son gain, le gain du geste qui retire (vide : sans gain), la relance de
+ *  carrière et son gain, la carrière du second lancer, les Talents tirés et les dés de leurs tables, le Talent relancé,
+ *  l'origine du nom. */
 type DonneesDuGeste =
   | { genre: 'tirage'; de: DiceSpec; gain: Gain }
+  | { genre: 'gain'; gain: Gain }
   | { genre: 'relance'; de: DiceSpec; gain: Gain }
   | { genre: 'variante'; carriere: Nomme }
   | { genre: 'talents'; n: number; des: DiceSpec[] }
@@ -190,7 +193,8 @@ type JetDeCreation =
 type SujetDuChoix =
   | { genre: 'carac'; cle: CharKey; composition: CompositionDeLaCaracteristique | null }
   | { genre: 'jetEcarte' }
-  | { genre: 'augmentation'; cle: CharKey }
+  | { genre: 'augmentation'; cle: CharKey; niveau: PlayerText | null }
+  | { genre: 'reserves'; espece: PlayerText; destin: number; resilience: number }
   | { genre: 'competence'; id: string; spec?: string; nom: PlayerText }
   | { genre: 'specialite'; competence: Nomme }
   | { genre: 'talent'; nom: PlayerText }
@@ -229,6 +233,8 @@ type DonneeDeValeur =
   | { genre: 'pxTotal'; px: number }
   | { genre: 'ohFickleFate'; destin: number }
   | { genre: 'carac'; cle: CharKey; valeur: number | null; composition?: CompositionDeLaCaracteristique | null }
+  | { genre: 'mouvement'; n: number; espece: PlayerText }
+  | { genre: 'blessures'; n: number | null }
   | { genre: 'entite'; id: string; nom: PlayerText }
   | { genre: 'astre'; astre: PlayerText; signe: PlayerText }
   | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | null }
@@ -249,14 +255,14 @@ export type RubriqueDeCreation =
   | { genre: 'nomDuHeros'; id: string; valeur: string }
   | { genre: 'geste'; id: string; geste: GesteDuBrouillon; donnees: DonneesDuGeste | null; presse: boolean; refus: string | null }
   | { genre: 'jet'; id: string; jet: JetDeCreation }
-  | { genre: 'choix'; id: string; sujet: SujetDuChoix | null; options: OptionDeCreation[]; compteur?: ReglageDuCompteur }
+  | { genre: 'choix'; id: string; sujet: SujetDuChoix | null; options: OptionDeCreation[]; compteur?: ReglageDuCompteur; desc?: string }
   | { genre: 'valeur'; id: string; donnee: DonneeDeValeur; desc: string | null };
 
 const gesteDe = (id: string, g: GesteDuBrouillon, donnees: DonneesDuGeste | null = null, refus: string | null = null, presse = false): RubriqueDeCreation =>
   ({ genre: 'geste', id, geste: g, donnees, presse, refus });
 const jet = (id: string, j: JetDeCreation): RubriqueDeCreation => ({ genre: 'jet', id, jet: j });
-const choix = (id: string, sujet: SujetDuChoix | null, options: OptionDeCreation[], compteur?: ReglageDuCompteur): RubriqueDeCreation =>
-  ({ genre: 'choix', id, sujet, options, ...(compteur ? { compteur } : {}) });
+const choix = (id: string, sujet: SujetDuChoix | null, options: OptionDeCreation[], compteur?: ReglageDuCompteur, desc?: string): RubriqueDeCreation =>
+  ({ genre: 'choix', id, sujet, options, ...(compteur ? { compteur } : {}), ...(desc ? { desc } : {}) });
 const nomme = (nom: PlayerText, g: GesteDuBrouillon, choisie: boolean, refus: string | null = null): OptionDeCreation => ({ genre: 'nom', nom, geste: g, choisie, refus });
 const nombre = (n: number, g: GesteDuBrouillon, choisie: boolean, refus: string | null = null): OptionDeCreation => ({ genre: 'nombre', n, geste: g, choisie, refus });
 const valeur = (id: string, donnee: DonneeDeValeur, desc: string | null = null): RubriqueDeCreation => ({ genre: 'valeur', id, donnee, desc });
@@ -347,21 +353,24 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
 
 /** Le compteur `c` en choix de ses valeurs, de son plancher à son plafond (`bornesDuCompteur`) : une valeur au-delà de
  *  ce qui reste à répartir se refuse. */
-function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix | null, valeur: number | null, cat: Catalogue): RubriqueDeCreation {
+function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix | null, valeur: number | null, cat: Catalogue, desc?: string): RubriqueDeCreation {
   const { min, max } = bornesDuCompteur(d, c, cat);
   const courante = valeurDuCompteur(d, c);
   const { total, quota } = repartition(d, c.genre, cat);
   const plafond = c.genre === 'points' ? max : c.genre === 'competence' ? plafondDeLaCompetence(d, c.cle) : quota;
   const pas = pasDuCompteur(d, c);
   return choix(id, sujet, Array.from({ length: Math.floor((plafond - min) / pas) + 1 }, (_, i) => min + i * pas).map((v) =>
-    nombre(v, geste('compteur', c, v), v === courante, v > max && v > courante ? t('crea.vue.rienAREpartir') : null)), { reste: quota - total, quota, valeur });
+    nombre(v, geste('compteur', c, v), v === courante, v > max && v > courante ? t('crea.vue.rienAREpartir') : null)), { reste: quota - total, quota, valeur }, desc);
 }
 
 const METHODES: readonly CharMode[] = ['tire', 'reassigne', 'repartition'];
 
-/** 3) Les Caractéristiques (LDB 05 l.319-464) : la méthode, les dix 2d10 tirés puis relancés, chaque Caractéristique
- *  (tirée, réassignée à un jet, ou achetée), les 5 Augmentations de carrière, Destin et Résilience. */
+/** 3) Les Caractéristiques (LDB 05 l.319-464) : la méthode, les dix 2d10 tirés puis relancés et le gain de la relance,
+ *  le Mouvement de l'espèce, chaque Caractéristique (tirée, réassignée à un jet, ou achetée), les Blessures qu'elles
+ *  font (LDB 05 l.365), les 5 Augmentations de carrière et le niveau qui les donne, Destin et Résilience et la part de
+ *  l'espèce ; chacune sa description au Codex. */
 function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const desc = (id: string) => entreeDe('characteristics', id, cat)?.desc ?? undefined;
   const valeurs = draftChars(d, cat);
   const paires = charRollPairs(d);
   const sp = draftSpecies(d, cat);
@@ -386,22 +395,28 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
     const tenuPar = (i: number) => CHAR_KEYS.find((k) => d.assignment[k] === i)!;
     if (d.charMode === 'reassigne' && paires.length) {
       return choix(`carac/${cle}`, existe ? { genre: 'carac', cle, composition: composition(cle) } : { genre: 'jetEcarte' },
-        paires.map((p, i): OptionDeCreation => ({ genre: 'jet', n: lu(p), tenuPar: tenuPar(i), geste: geste('assigner', cle, i), choisie: d.assignment[cle] === i, refus: null })));
+        paires.map((p, i): OptionDeCreation => ({ genre: 'jet', n: lu(p), tenuPar: tenuPar(i), geste: geste('assigner', cle, i), choisie: d.assignment[cle] === i, refus: null })), undefined, desc(cle));
     }
-    if (!existe) return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: valeurs[cle] });
-    if (d.charMode === 'repartition') return compteur(d, { genre: 'points', k: cle }, `carac/${cle}`, { genre: 'carac', cle, composition: composition(cle) }, avecAugmentations(cle), cat);
-    return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: paires.length ? valeurs[cle] : null, composition: composition(cle) });
+    if (!existe) return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: valeurs[cle] }, desc(cle));
+    if (d.charMode === 'repartition') return compteur(d, { genre: 'points', k: cle }, `carac/${cle}`, { genre: 'carac', cle, composition: composition(cle) }, avecAugmentations(cle), cat, desc(cle));
+    return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: paires.length ? valeurs[cle] : null, composition: composition(cle) }, desc(cle));
   };
   const reserves = sp?.fate;
+  const niveau = draftLevel(d, 1, cat);
+  const relancer = geste('relancerLesCaracteristiques');
+  const reservesDEspece: SujetDuChoix | null = sp && reserves ? { genre: 'reserves', espece: dataLabel(sp.label), destin: reserves.fate, resilience: reserves.resilience } : null;
   return [
     choix('methode', null, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, gain: gainDeLaMethode(d, m, cat), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
     ...(d.charMode === 'repartition' ? []
-      : [gesteDe('tirage', paires.length ? geste('relancerLesCaracteristiques') : geste('tirerLesCaracteristiques'))]),
+      : [paires.length ? gesteDe('tirage', relancer, { genre: 'gain', gain: gainDesCaracteristiques(apresLeGeste(d, relancer, cat), cat) }) : gesteDe('tirage', geste('tirerLesCaracteristiques'))]),
+    ...(sp ? [valeur('carac/mouvement', { genre: 'mouvement', n: sp.movement, espece: dataLabel(sp.label) }, desc('mouvement'))] : []),
     ...CHAR_KEYS.map(carac),
-    ...careerCharKeys(d, cat).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`, { genre: 'augmentation', cle }, avecAugmentations(cle), cat)),
+    ...(sp ? [valeur('carac/blessure', { genre: 'blessures', n: d.charMode === 'repartition' || paires.length ? effectiveMaxWounds(apercuDuHeros(d, cat), cat) : null }, desc('blessure'))] : []),
+    ...careerCharKeys(d, cat).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`,
+      { genre: 'augmentation', cle, niveau: niveau ? displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF) : null }, avecAugmentations(cle), cat)),
     ...(repartition(d, 'destin', cat).quota
-      ? [compteur(d, { genre: 'destin', k: 'fate' }, 'destin', null, (reserves?.fate ?? 0) + d.fateSplit.fate, cat),
-          compteur(d, { genre: 'destin', k: 'resilience' }, 'resilience', null, (reserves?.resilience ?? 0) + d.fateSplit.resilience, cat)]
+      ? [compteur(d, { genre: 'destin', k: 'fate' }, 'destin', reservesDEspece, (reserves?.fate ?? 0) + d.fateSplit.fate, cat, desc('destin')),
+          compteur(d, { genre: 'destin', k: 'resilience' }, 'resilience', reservesDEspece, (reserves?.resilience ?? 0) + d.fateSplit.resilience, cat, desc('resilience'))]
       : []),
     ...gains(gainDesCaracteristiques(d, cat)),
   ];

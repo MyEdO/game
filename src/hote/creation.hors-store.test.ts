@@ -8,6 +8,8 @@ import { zonesDeLaCreation } from './creation';
 import { acquisDuBrouillon, etatInitialDuJeu, pagesAtteignables, pagesDeCreation, refusDeLaPage, type PageDeCreation } from '../noyau/index';
 import { t } from '../i18n';
 import {
+  apercuDuHeros,
+  draftLevel,
   draftSpecies,
   draftWealth,
   especesOffertes,
@@ -40,7 +42,12 @@ import {
 } from '../engine/creation';
 import { formatDice } from '../engine/dice';
 import { formatMoney } from '../engine/money';
-import { CHAR_LABELS } from '../engine/types';
+import { CHAR_KEYS, CHAR_LABELS } from '../engine/types';
+import { effectiveMaxWounds } from '../engine/characteristics';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { displayLabelForSex } from '../data/schemas/catalogue/libelles';
 import {
   advancementLabel,
   careerLabelFor,
@@ -156,6 +163,33 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(parId<Jauge>(points.page, 'reste')).toMatchObject({ courant: expect.any(Number), max: 100 });
     expect(parId<Ligne>(points.page, 'bornes').texte).toMatch(/^De \d+ à \d+ points/);
     expect(parId<Puce>(points.page, 'points').valeur).toBe(points.valeurs.find((b) => b.presse)!.libelle);
+  });
+
+  it('la page d’une Caractéristique porte sa description ; le Mouvement et les Blessures ont leur case ; la répartition sa note ; la relance son gain', () => {
+    const parId = <T extends Element>(page: Entite | undefined, id: string) => page!.elements.find((e) => e.id === id) as T;
+    const cat = catalogueDuProcessus();
+    const d = avecLesFaces(soldat());
+    const sp = draftSpecies(d)!;
+    const ids = corps(d, 'chars').map((e) => e.id).filter((id) => id.startsWith('carac/'));
+    expect(ids).toEqual(['carac/mouvement', ...CHAR_KEYS.map((k) => `carac/${k}`), 'carac/blessure']);
+    expect(parId<Ligne>(de<Puce>(d, 'chars', 'carac/force').page, 'texte').texte).toBe(entreeDe('characteristics', 'force', cat)!.desc);
+    expect(parId<Ligne>(de<Choix>(withCharMode(d, 'repartition'), 'chars', 'carac/force').page, 'texte').texte).toBe(entreeDe('characteristics', 'force', cat)!.desc);
+
+    const m = de<Puce>(d, 'chars', 'carac/mouvement');
+    expect([m.libelle, m.valeur]).toEqual(['M', String(sp.movement)]);
+    expect(parId<Puce>(m.page, 'origine').libelle).toBe(dataLabel(sp.label));
+    const b = de<Puce>(d, 'chars', 'carac/blessure');
+    expect([b.libelle, b.valeur]).toEqual(['B', String(effectiveMaxWounds(apercuDuHeros(d)))]);
+    expect(parId<Puce>(b.page, 'origine').libelle).toBe('calculé');
+
+    const augmentation = corps(d, 'chars').find((e): e is Choix => e.id.startsWith('augmentation/'))!;
+    expect(parId<Ligne>(augmentation.page, 'note').texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d)!.label, draftLevel(d)!.labelF));
+    expect(parId<Ligne>(de<Choix>(d, 'chars', 'destin').page, 'note').texte).toBe(`${dataLabel(sp.label)} : ${sp.fate.fate} et ${sp.fate.resilience}`);
+
+    const relance = de<Bouton>(d, 'chars', 'tirage');
+    expect(relance.libelle).toBe('Relancer les dix 2d10 (sans PX)');
+    expect([relance.page!.nom, parId<Puce>(relance.page, 'gain/px').valeur]).toEqual(['Relancer les dix 2d10', 'sans PX']);
+    expect(de<Bouton>(humain(), 'species', 'tirage').page!.nom).toBe(`Race au ${deDEspece(humain())}`);
   });
 
   it('la frise : une étape par page, l’ouverte pressée, celles au-delà de la bloquante fermées de sa raison', () => {
