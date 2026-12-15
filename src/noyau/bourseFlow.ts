@@ -155,12 +155,13 @@ export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, p
   return prix.objets.map((o) => refusDesObjets(s, porteurs, o.objet, o.nombre)).find((r) => r !== null) ?? refusDuFret(s, prix.fret);
 }
 
-/** Paie le prix résolu, son montant, ses objets (le journal dit le fait de possession de chaque payeur, sous `source`,
- *  ce qui le fait payer) puis son fret, ou rend son refus sans rien débiter. */
+/** Paie le prix résolu, son montant, ses objets (le journal dit le fait d'argent et de possession de chaque payeur, sous
+ *  `source`, ce qui le fait payer) puis son fret, ou rend son refus sans rien débiter. MyEdO/game#6850 */
 export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: SourceDuFait | undefined): string | null {
   const refus = refusDuPrix(get(), prix);
   if (refus) return refus;
-  payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
+  const debits = payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
+  if (debits) get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, source));
   for (const o of prix.objets) get().ecrireAuJournal(prendreLesObjets(get, set, porteursDeLaCotisation(get(), prix.cotisation), o.objet, o.nombre, source));
   return prendreLeFret(get, set, prix.fret);
 }
@@ -214,7 +215,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(position ? { lieuEvalue: position.lieu } : {}),
     ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, enInterlude: !!s.interlude,
-    contenanceAFlot: position ? contenanceAFlot({ vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,
+    contenanceAFlot: position ? contenanceAFlot({ party: s.party, compagnies: s.compagnies, compagnieDuGroupe: s.compagnieDuGroupe, vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,
     faveursDues: (s.favors ?? []).filter((f) => f.sens === 'due'),
     entreprises: s.entreprises ?? {},
     niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {}, worldMap: s.worldMap ?? null }),

@@ -371,7 +371,7 @@ describe('une seule source d’arme entre la décision et la porte du tir (`offr
     ['arc puis arbalète vide', [ARC, ARBALETE], true],
     ['arbalète vide puis arc', [ARBALETE, ARC], false],
   ] as const)('%s : la décision dit ce que le geste fait, sans refus ni re-décision', (_, armes, tire) => {
-    const e = C('ennemi', 'e', 4, { weapons: [...armes] });
+    const e = C('ennemi', 'e', 4, { weapons: [...armes], skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 0 }] });
     poser([e, C('heros', 'h', 16, { aiControlled: true })], ['e', 'h']);
     expect(decision('e').kind === 'tir', 'la décision lit la porte du geste').toBe(tire);
     seedBattleRng(1);

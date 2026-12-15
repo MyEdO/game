@@ -85,6 +85,7 @@ describe('le catalogue de la partie', () => {
       'crew-roles.json': roles,
       'creatures.json': profils,
       'etats.json': collectionDuCatalogue('etats', base),
+      'sizes.json': base['sizes.json'],
     });
     const a = catalogueDuNavire(coque.crew + 2);
     const b = catalogueDuNavire(coque.crew + 1);

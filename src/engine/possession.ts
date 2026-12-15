@@ -14,8 +14,6 @@ import { mountProfileForCreature } from './mountTravel';
 import type { MountInjury } from './mountTravel';
 import { mountIncidentEffects } from './travelTables';
 import type { CrewHire, ShipMoraleState } from './crewMorale';
-import type { LotDeVivres } from './provisions';
-import type { ManannMood, MeteoImposeeDuNavire, ModificateurDuNavire } from './seaVoyage';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { tableTotale } from '../lib/tableTotale';
 import { sizeShipboardEnc, type SizeCategory } from './size';
@@ -43,25 +41,9 @@ interface PossessionCommon {
   destroyed?: boolean; // perdue/morte — journal, filtrée partout
 }
 
-/** Champs d'INSTANCE navals (miroir de `CampaignVessel`, `noyau/etat.ts` — T2/#267 y migre le singleton) — vehicleId/label/wounds/upgrades/cargo
- *  restent au tronc `Possession`/variante `navire` (mêmes champs que les autres natures) ; `crew` reste
- *  un champ propre de la variante `navire` (individuation marins nommés #250, T2). */
+/** L'état naval PROPRE d'un navire possédé : le Moral de son équipage. MDG 14 */
 export interface NavalPossessionState {
   morale: ShipMoraleState;
-  fouling?: { level: number; lastTestDay?: number };
-  reparationTemporaire?: true;
-  manann?: ManannMood;
-  saboteurDR?: number;
-  criticals?: string[];
-  modificateurs?: ModificateurDuNavire[];
-  meteosImposees?: MeteoImposeeDuNavire[];
-  waterLitres?: number;
-  provisions?: LotDeVivres[];
-  lastVoyageMilles?: number;
-  crewLost?: number;
-  wagesOwed?: number;
-  recueillisSansSolde?: CrewHire[];
-  perteAuDechargement?: number;
 }
 
 /** CORPS — union discriminée : zéro champ étranger à sa nature. */
@@ -99,7 +81,7 @@ export type Possession = PossessionCommon &
         wounds?: { current: number; max: number };
         upgrades?: NavalTraitRef[]; // MDG 12, MSRC 12
         crew?: CrewHire[]; // marins nommés #250 (individuation)
-        naval: NavalPossessionState; // cf. CampaignVessel (T2/#267)
+        naval: NavalPossessionState;
       }
     | {
         // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 02 l.335-339
@@ -226,7 +208,7 @@ function livingSize(ref: LivingRef, cat: Catalogue): SizeCategory {
  *  (`vehicles.json`, LDB 70/MDG 12) ; bête/serviteur : Enc qu'occupe un ÊTRE selon sa Taille à bord
  *  (`sizeShipboardEnc`, MDG 12 l.25-33) ; engin : `enc` numérique de `siege-engines.json` (AA 10 l.175-193),
  *  0 sans lui. */
-function ownEnc(p: Possession, cat: Catalogue): number {
+export function ownEnc(p: Possession, cat: Catalogue): number {
   switch (p.nature) {
     case 'vehicule':
     case 'navire':

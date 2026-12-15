@@ -86,7 +86,7 @@ import { vivrePerissable, type QuantitesDeVivres } from '../engine/provisions';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
-import { faitsDeCargaison } from './carriers';
+import { chargeDuNavireDeCampagne, faitsDeCargaison, type CarrierStateSlice } from './carriers';
 
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -176,19 +176,21 @@ export function alterLeMarche(get: Get, set: Set, o: Extract<GameOp, { op: 'marc
 }
 
 
-/** Contenance libre NOMINALE du navire (Contenance − cargaison embarquée, min 0) — headroom SANS surcharge. PUR. */
-export function encLibreNominale(vessel: Jeu['vessel'], cat: Catalogue = catalogueDuProcessus()): number {
-  if (!vessel) return 0;
-  const capacity = entreeDe('vehicles', vessel.vehicleId, cat)?.ship?.capacity ?? 0;
-  return Math.max(0, capacity - cargoTotalEnc(vessel.cargo ?? []));
+/** Contenance libre NOMINALE du navire de campagne (Contenance − sa charge, `chargeDuNavireDeCampagne`, min 0) — headroom
+ *  SANS surcharge. PUR. */
+export function encLibreNominale(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
+  if (!s.vessel) return 0;
+  const capacity = entreeDe('vehicles', s.vessel.vehicleId, cat)?.ship?.capacity ?? 0;
+  return Math.max(0, capacity - chargeDuNavireDeCampagne(s, cat));
 }
 
-/** Enc EMBARQUABLE avant le plafond DUR de surcharge (MDG 12 l.75 : Contenance × 150 % − cargaison). Au-delà de
- *  la Contenance nominale = zone de SURCHARGE (paliers d'assiette, `cargoOverload`) — l'achat y AVERTIT (#243). PUR. */
-export function encEmbarquable(vessel: Jeu['vessel'], cat: Catalogue = catalogueDuProcessus()): number {
-  if (!vessel) return 0;
-  const capacity = entreeDe('vehicles', vessel.vehicleId, cat)?.ship?.capacity ?? 0;
-  return Math.max(0, overloadMaxEnc(capacity, cat) - cargoTotalEnc(vessel.cargo ?? []));
+/** Enc EMBARQUABLE avant le plafond DUR de surcharge (MDG 12 l.75 : Contenance × 150 % − charge du navire de campagne,
+ *  `chargeDuNavireDeCampagne`). Au-delà de la Contenance nominale = zone de SURCHARGE (paliers d'assiette,
+ *  `cargoOverload`) — l'achat y AVERTIT (#243). PUR. */
+export function encEmbarquable(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
+  if (!s.vessel) return 0;
+  const capacity = entreeDe('vehicles', s.vessel.vehicleId, cat)?.ship?.capacity ?? 0;
+  return Math.max(0, overloadMaxEnc(capacity, cat) - chargeDuNavireDeCampagne(s, cat));
 }
 
 
@@ -213,8 +215,8 @@ export type DevisDAchatEnPort = { enc: number; max: number; estimationGold: numb
 export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: IdDePorteurDeCargaison, cargoId: string, enc?: number): DevisDAchatEnPort {
   const offre = s.port?.offers.find((o) => o.cargoId === cargoId);
   const cat = catalogueDu(s);
-  const libre = encLibreNominale(s.vessel, cat);
-  const max = offre ? Math.min(offre.enc, encEmbarquable(s.vessel, cat)) : 0;
+  const libre = encLibreNominale(s, cat);
+  const max = offre ? Math.min(offre.enc, encEmbarquable(s, cat)) : 0;
   const voulu = enc ?? (offre ? Math.min(offre.enc, Math.max(libre, 1)) : 0);
   const want = Math.max(0, Math.min(Math.floor(voulu), max));
   const termes = offre ? termesDAchatAuPort(s, want, offre) : null;
@@ -318,7 +320,7 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
   const offre = port?.offers.find((o) => o.cargoId === a.cargoId);
   if (!port || !vessel || !offre) return refusDuNegoce([]);
   const cat = catalogueDu(s);
-  const enc = Math.max(0, Math.min(a.want, offre.enc, encEmbarquable(vessel, cat)));
+  const enc = Math.max(0, Math.min(a.want, offre.enc, encEmbarquable(s, cat)));
   if (enc <= 0) return refusDuNegoce([entreeDeRefus({ motif: 'calePleine' })]);
   const { prixGoldAu, refus } = termesDAchatAuPort(s, enc, { ...offre, basePrice: a.basePrice });
   if (refus) return refusDuNegoce([refus.entree]);
@@ -333,7 +335,7 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
     ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(s), toBrass(prix)), -1, source),
   ];
   const capacity = entreeDe('vehicles', vessel.vehicleId, cat)?.ship?.capacity ?? 0;
-  const over = cargoOverload(cargoTotalEnc(vessel.cargo ?? []) + enc, capacity, cat);
+  const over = cargoOverload(chargeDuNavireDeCampagne(s, cat) + enc, capacity, cat);
   if (over.palierId) lignes.push(ligneDeTexte(t('port.overloaded', { pct: over.ratioPct, label: over.label, m: over.mMod, dr: over.drDeManoeuvre })));
   return { refus: false, port, vessel, offre, enc, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
 }
@@ -504,7 +506,7 @@ export function devisMarchandeAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step
     const a = achatDeLEtape(step);
     const offre = s.port?.offers.find((o) => o.cargoId === a.cargoId);
     if (!offre || !s.vessel) return;
-    const enc = Math.min(a.want, offre.enc, encEmbarquable(s.vessel, catalogueDu(s)));
+    const enc = Math.min(a.want, offre.enc, encEmbarquable(s, catalogueDu(s)));
     const { prixGoldAu } = termesDAchatAuPort(s, enc, { ...offre, basePrice: a.basePrice });
     return { sens: 'achat' as const, lot: offre.label, enc, estimation: toMoney({ gold: prixGoldAu(0) }) };
   }

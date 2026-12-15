@@ -16,6 +16,7 @@ const doc = document(
     ...profilDArmeDeCatalogueSchema.shape,
     categorie: categorieDArmeSchema,
     subType: ref('weaponGroup'),
+    weaponGroup: ref('weaponGroup').optional(),
     siegeFootprint: z.number().optional(),
     /** La famille qu'une règle lit (`removeShipPoste`). MDG 12 l.385, l.393 */
     famille: familleDEnginSchema.optional(),
@@ -29,6 +30,10 @@ const doc = document(
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
     categorie: { label: 'Catégorie' },
     subType: { label: 'Sous-type', inverseCodex: true },
+    weaponGroup: {
+      label: 'Groupe d’armes',
+      hint: 'Groupe d’armes régissant cette arme (Qualités communes, Spécialisation de Groupe)',
+    },
     siegeFootprint: { label: 'Empreinte au sol' },
     famille: { label: 'Famille' },
     enc: { label: 'Encombrement' },

@@ -34,7 +34,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
 import { activitiesFor } from '../engine/activities';
-import { faitsDeCargaison, nomDuNavire } from './carriers';
+import { chargeDuNavireDeCampagne, faitsDeCargaison, nomDuNavire } from './carriers';
 import { estLeNavireDeCampagne, estUneCoqueNavale, lierLaCoqueDeCampagne, uidDeCampagnePourLaCoque } from './monde/coqueDeCampagne';
 import { ouvrirLeRepos } from './restFlow';
 import { preparerLEntretienQuotidien } from './horloge';
@@ -563,7 +563,7 @@ export function voyageShip(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): { vess
   if (voiesDEau) projeterLesEtats(hull, [...hull.conditions, { id: VOIE_D_EAU, value: voiesDEau }]);
   hull.upgrades = vessel.upgrades ? [...vessel.upgrades] : undefined;
   hull.saboteurDR = vessel.saboteurDR;
-  hull.cargoEnc = cargoTotalEnc(vessel.cargo ?? []); // #243 — surcharge (cargoOverload) sur la manœuvre de trajet
+  hull.cargoEnc = chargeDuNavireDeCampagne(s, cat); // #243 — surcharge (cargoOverload) sur la manœuvre de trajet
   return { vessel, hull };
 }
 
@@ -680,12 +680,12 @@ export function mDeCroisiere(navire: NavireDeMer, cat: Catalogue = catalogueDuPr
  *  cale chargée au-delà du plafond dur (MDG 12 l.70-75). */
 export type RefusDAppareiller = { motif: 'immobile' } | { motif: 'cale'; ratioPct: number };
 
-/** Refus d'appareiller du navire (`null` : en état). Source unique du départ en mer (`buildSeaPlan`)
+/** Refus d'appareiller du navire sous sa `charge` (`null` : en état). Source unique du départ en mer (`buildSeaPlan`)
  *  et de l'écran de la carte du monde (#3059). PUR. */
-export function refusDAppareiller(navire: NavireDeMer & { cargo?: CargoLot[] }, cat: Catalogue = catalogueDuProcessus()): RefusDAppareiller | null {
+export function refusDAppareiller(navire: NavireDeMer, charge: number, cat: Catalogue = catalogueDuProcessus()): RefusDAppareiller | null {
   if (mDeCroisiere(navire, cat) <= 0) return { motif: 'immobile' };
   const contenance = garanti(entreeDe('vehicles', navire.vehicleId, cat)?.ship, navire.vehicleId, 'profil naval').capacity;
-  const cale = cargoOverload(cargoTotalEnc(navire.cargo ?? []), contenance, cat);
+  const cale = cargoOverload(charge, contenance, cat);
   return cale.canSail ? null : { motif: 'cale', ratioPct: cale.ratioPct };
 }
 
@@ -707,7 +707,8 @@ export function blessuresDeCoqueARestaurer(vessel: CampaignVessel, cat: Catalogu
 export function refusDuDepartEnMer(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): string | null {
   const ship = voyageShip(get);
   if (!ship) return t('tf.sansNavire');
-  const refus = refusDAppareiller(ship.vessel, catalogueDu(get()));
+  const cat = catalogueDu(get());
+  const refus = refusDAppareiller(ship.vessel, chargeDuNavireDeCampagne(get(), cat), cat);
   return refus ? raisonDuRefusDAppareiller(refus) : null;
 }
 
@@ -729,7 +730,7 @@ function effectiveSeaM(get: Get): { m: number | null; sail: boolean; mode: Propu
   // Voile/Ramer du jour a été RÉUSSI ('reussite' — posé par la boucle à l'étape Progression).
   const pace = sea.paceToday === 'reussite' ? sea.forcePace ?? 0 : 0;
   // Surcharge de la cale (MDG 12 l.72-74) : −1/−2/−3 M par palier d'Encombrement supplémentaire.
-  const overloadM = cargoOverload(cargoTotalEnc(vessel?.cargo ?? []), vd?.capacity ?? 0, get().catalogue).mMod;
+  const overloadM = cargoOverload(chargeDuNavireDeCampagne(get(), get().catalogue), vd?.capacity ?? 0, get().catalogue).mMod;
   // MDG 13 l.487-489
   const entangleM = empetrementDuNavire(hull, get().catalogue)?.penalite.mMod ?? 0;
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.184-185, l.187-188, l.228
@@ -945,7 +946,7 @@ function buildProgressionChoiceStep(get: Get): BuiltCascadeStep | undefined {
 function seaStrandingPenalty(get: Get): ModLine[] {
   const { vessel, catalogue } = get();
   const shipEnc = entreeDe('vehicles', vessel?.vehicleId, catalogue)?.enc ?? 0;
-  const cargoEnc = cargoTotalEnc(vessel?.cargo ?? []);
+  const cargoEnc = chargeDuNavireDeCampagne(get(), catalogue);
   const line = strandingPenaltyLine(shipEnc, cargoEnc, RULE_REF['echouer-en-mer']);
   return line ? [line] : [];
 }
@@ -1420,7 +1421,7 @@ export function buildSeaPlan(
   opts: { pace?: number; cadence?: VoyageCadence } = {},
 ): TravelPlan | null {
   const ship = voyageShip(get);
-  if (!ship || refusDAppareiller(ship.vessel, get().catalogue)) return null;
+  if (!ship || refusDAppareiller(ship.vessel, chargeDuNavireDeCampagne(get(), get().catalogue), get().catalogue)) return null;
   const heading = route.seaHeading;
   if (!heading) throw new Error(`buildSeaPlan: route mer sans seaHeading — cap requis, jamais de défaut silencieux (#416, pit #408)`);
   const rng = battleRng();

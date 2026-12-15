@@ -30,8 +30,12 @@ function makeNavalParty(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const party = groupeVitrineDeScenario(idNeuf);
   for (const id of GUNNERS) {
     const g = party.find((h) => h.id === id);
+    if (!g) continue;
+    // Valeur d'adaptation (#6968) : la Spé du servant, sans Augmentation. MDG 12 l.442
+    if (!g.skills.some((k) => k.id === 'projectiles' && k.spec === 'poudre-noire'))
+      g.skills = [...g.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
     // Chargé d'emblée → tir dès le 1er Round. L'état de charge vit sur CHAQUE arme (arbitrage 2026-08-16).
-    if (g) for (const w of g.weapons.filter((x) => x.type === 'distance')) loadWeapon((id) => entreeDe('trappings', id, cat), g, w);
+    for (const w of g.weapons.filter((x) => x.type === 'distance')) loadWeapon((id) => entreeDe('trappings', id, cat), g, w);
   }
   return party;
 }

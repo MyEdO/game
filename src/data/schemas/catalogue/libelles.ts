@@ -16,7 +16,7 @@ import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
 import type { CountSpec, Sexe, SourceRef, SpecsSource } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
-import { collectionDuCatalogue, entreeBruteDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { rangeesNommees } from './effectTables';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
 import type { SkillRef, TalentRef } from './refFormatLivre';
@@ -72,7 +72,7 @@ export function charAbr(k: CharKey, cat: Catalogue): PlayerText {
 
 /** LDB 62 l.7 */
 export function weaponGroupLabel(id: string | null | undefined, cat: Catalogue): PlayerText {
-  return dataLabel(id ? entreeBruteDe('weaponGroups', id, cat)?.label : '', id ?? '');
+  return dataLabel(id ? entreeDuCoeurDe('weaponGroups', id, cat)?.label : '', id ?? '');
 }
 
 /** Choix d'AFFICHAGE masculin/féminin (source unique) : `labelF` si sexe F et disponible, sinon
@@ -86,12 +86,12 @@ export interface PorteurDeSexe { readonly appearance?: { readonly sex?: Sexe }; 
 /** LE sexe d'un personnage, source unique du nom, du corps et du libellé de Carrière (#3724) : celui de son apparence
  *  résolue, sinon celui que pose l'auteur, sinon celui de sa fiche du bestiaire. */
 export function sexeDuPorteur(c: PorteurDeSexe, cat: Catalogue): Sexe | undefined {
-  return c.appearance?.sex ?? c.appearanceOverride?.sex ?? entreeBruteDe('creatures', c.creatureId, cat)?.appearance?.sex;
+  return c.appearance?.sex ?? c.appearanceOverride?.sex ?? entreeDuCoeurDe('creatures', c.creatureId, cat)?.appearance?.sex;
 }
 /** Libellé de Carrière à AFFICHER pour un personnage (forme féminine si sexe F). Bord UI — le
  *  retour est du texte d'affichage, JAMAIS une clé. */
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe, cat: Catalogue): PlayerText {
-  const career = entreeBruteDe('careers', c.career, cat);
+  const career = entreeDuCoeurDe('careers', c.career, cat);
   if (!career) return dataLabel(c.career);
   return displayLabelForSex(sexeDuPorteur(c, cat), career.label, career.labelF);
 }

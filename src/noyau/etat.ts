@@ -35,7 +35,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
 import { t } from '../i18n';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
-import type { NavalPossessionState, Possession } from '../engine/possession';
+import type { Possession } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import type { FinDeSeance } from './partyFlow';
@@ -386,7 +386,7 @@ export interface CampaignVessel {
    *  sur la coque au départ (`voyageShip`). */
   upgrades?: import('../engine/types').NavalTraitRef[];
   /** Salissures (MDG 13 l.144-159) : niveau 0-5 + garde hebdomadaire du Test. */
-  fouling?: NavalPossessionState['fouling'];
+  fouling?: { level: number; lastTestDay?: number };
   /** Coque tenue par une réparation temporaire, jusqu'à la réparation au port (`portRepairVessel`). MDG 13 l.651 */
   reparationTemporaire?: true;
   /** Humeur de Manann (MDG 15 l.83-125) — par navire, registre des facteurs déjà appliqués. */

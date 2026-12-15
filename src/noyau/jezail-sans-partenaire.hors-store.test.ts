@@ -102,6 +102,7 @@ describe('la fenêtre d’attaque dit la perte du jezaïl tiré seul — ZI 13 l
     const { H, E, patch } = auContact(garde);
     const jezail = { ...itemFromTrappingById(JEZAIL, idsDeTest)!, loaded: true };
     H.items = [...(H.items ?? []), jezail, itemFromTrappingById('balle-et-poudre', idsDeTest)!];
+    H.skills = [...H.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
     H.loadouts = [{ id: 'j', main: jezail.uid }] as never;
     H.activeLoadoutId = 'j';
     recomputeLoadout(H);

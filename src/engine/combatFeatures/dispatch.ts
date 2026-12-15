@@ -131,10 +131,15 @@ export function ignoresCalledShotPenalty(
   return location === 'tete' && weaponHasAssommante && featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotHead);
 }
 
-/** Les règles chiffrées dont `c` ignore les lignes (`reglesIgnorees` de ses Talents et Traits). LDB 10 « Tireur d'élite »,
- *  « Combattant en espace clos » */
-export function reglesIgnorees(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ReadonlySet<NonNullable<CombatFeature['reglesIgnorees']>[number]> {
-  return new Set(featuresOf(c, cat).flatMap(({ def }) => def.reglesIgnorees ?? []));
+/** Les règles chiffrées dont `c` ignore les lignes à l'arme `arme` : `reglesIgnorees` de ses Talents et Psychologies
+ *  (`featuresOf`), et ceux de l'arme, sinon de son Groupe (`groupeDeLArme`). LDB 10 « Tireur d'élite », « Combattant en
+ *  espace clos » ; LDB 62 l.74 ; LDB 62 l.101 ; CRB 086 l.198 */
+export function reglesIgnorees(
+  c: Combatant, arme: Pick<Weapon, 'trappingId' | 'weaponGroup' | 'subType'> | undefined, cat: Catalogue = catalogueDuProcessus(),
+): ReadonlySet<NonNullable<CombatFeature['reglesIgnorees']>[number]> {
+  const groupe = arme && entreeDe('weaponGroups', groupeDeLArme(arme, cat), cat);
+  const deLArme = (arme && entreeDe('trappings', arme.trappingId, cat)?.reglesIgnorees) ?? (groupe?.kind === 'weapon' ? groupe.reglesIgnorees : undefined);
+  return new Set([...featuresOf(c, cat).flatMap(({ def }) => def.reglesIgnorees ?? []), ...(deLArme ?? [])]);
 }
 
 /** Tireur embusqué (LDB 10) : ajuste le modificateur `mod` de la bande de portée `band`. */

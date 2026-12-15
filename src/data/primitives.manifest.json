@@ -229,7 +229,7 @@
     "type": "primitives.manifest",
     "label": "depenserPx",
     "fichier": "src/noyau/partyFlow.ts",
-    "concept": "dépense de PX d'un héros : refus en combat, puis écriture par id",
+    "concept": "dépense de PX d'un héros : refus en combat, puis écriture par id, et le fait `px` de l'écart non nul sous la source de la dépense",
     "perimetre": "tout achat de progression, rachat de prothèse, changement de Carrière (#2312)",
     "verrou": "couture-de-retour.hors-store.test.ts"
   },

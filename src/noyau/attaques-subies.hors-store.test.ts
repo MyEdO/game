@@ -578,7 +578,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
    *  Tête du héros (d100 20 → 02) : la Défense perdue, l'étape `testDeclenche` de l'Atout ouverte. */
   function assommanteALaTete() {
     const { banc, H } = horsBataille(testScene());
-    const brute = { type: 'statblock', label: 'Brute', char: { 'capacite-de-combat': 35, force: 60 }, traits: [{ id: 'arme', value: 5, arg: 'marteau-a-bec-de-corbin' }] };
+    const brute = { type: 'statblock', label: 'Brute', char: { 'capacite-de-combat': 35, force: 60 }, skills: [{ id: 'corps-a-corps', spec: 'cavalerie', value: 35 }], traits: [{ id: 'arme', value: 5, arg: 'marteau-a-bec-de-corbin' }] };
     const opBrute = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({ op: 'attaquesSubies', assaillant: { statblock: brute }, nombre: { dice: { n: 1, sides: 10 } } }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [opBrute] }]);
     imposerLesD100(20, 23, 20, 23, 20);

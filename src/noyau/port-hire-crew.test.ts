@@ -25,7 +25,7 @@ function mkStore(vessel: CampaignVessel | null) {
   const worldMap = { id: 'm', label: 'Mer', places: [{ id: 'A', label: 'Port', pos: { x: 0, y: 0 } }], routes: [] };
   const initial = etatInitialDuJeu();
   let state = {
-    vessel, party: [hero], journal: [] as EntreeDuJournal[], net: initialNet(), compagnieDuGroupe: initial.compagnieDuGroupe,
+    vessel, party: [hero], possessions: [], journal: [] as EntreeDuJournal[], net: initialNet(), compagnieDuGroupe: initial.compagnieDuGroupe,
     ...avecLaPosition(initial, { lieu: lieuDeTest('A') }), worldMap,
   };
   const log = (msg: EntreeDuJournal | EntreeDuJournal[]) => {

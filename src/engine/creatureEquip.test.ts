@@ -162,11 +162,11 @@ describe('matière de l’arme d’un Trait d’arme (LDB 48 l.134 ; LRCC 23 l.2
 
 describe('profil d’arme dans le Trait posé', () => {
   it('admet références de qualités et Allonge canoniques sur les Traits d’arme', () => {
-    const melee = { id: 'arme', profilDArme: { qualites: [{ id: 'defensive' }], retire: ['percutante'], allonge: 'Moyenne' } };
+    const melee = { id: 'arme', profilDArme: { qualites: [{ id: 'defensive' }], removeQualities: ['percutante'], allonge: 'Moyenne' } };
     expect(jugerSousCatalogue(cat, () => traitInstanceSchema.parse(melee))).toEqual(melee);
-    expect(parserSousCatalogue(traitInstanceSchema, { id: 'a-distance', profilDArme: { retire: ['imprecise'] } }, cat).success).toBe(true);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'a-distance', profilDArme: { removeQualities: ['imprecise'] } }, cat).success).toBe(true);
     expect(parserSousCatalogue(traitInstanceSchema, { ...melee, id: 'a-distance' }, cat).success).toBe(false);
     expect(parserSousCatalogue(traitInstanceSchema, { ...melee, id: 'morsure' }, cat).success).toBe(false);
-    expect(parserSousCatalogue(traitInstanceSchema, { ...melee, profilDArme: { retire: ['Inconnue'] } }, cat).success).toBe(false);
+    expect(parserSousCatalogue(traitInstanceSchema, { ...melee, profilDArme: { removeQualities: ['Inconnue'] } }, cat).success).toBe(false);
   });
 });

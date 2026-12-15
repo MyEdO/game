@@ -35,7 +35,7 @@ import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../..
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
 import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
-import { manieAussiSchema, perteSansEquipeSchema, qualiteDObjetRefSchema, weaponSchema, type QualiteDObjetRef } from '../grammaire/reference';
+import { consequenceDeManiementSchema, manieAussiSchema, qualiteDObjetRefSchema, weaponSchema, type QualiteDObjetRef } from '../grammaire/reference';
 import {
   affinerAvecCatalogues,
   idDe,
@@ -49,7 +49,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'reglesIgnorees'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -89,11 +89,10 @@ const effetsAToucheDeCampagne = effetsDArmeDe(triggeredEffectSchema, (objet) => 
   if (!estObjet(objet)) return {};
   const genre = objet.categorie;
   const subType = estObjet(objet.subType) && typeof objet.subType.id === 'string' ? objet.subType.id : undefined;
-  const weaponGroup = estObjet(objet.weaponGroup) && typeof objet.weaponGroup.id === 'string' ? objet.weaponGroup.id : undefined;
   const qualities = Array.isArray(objet.qualities)
     ? objet.qualities.flatMap((q: unknown) => estObjet(q) && typeof q.id === 'string' ? [{ id: q.id }] : [])
     : [];
-  if ((genre !== 'melee' && genre !== 'distance') || !dansLaSousListe(INSTANCIABLE_PAR_ID, objet) || hasQuality({ subType, weaponGroup, qualities }, 'equipe'))
+  if ((genre !== 'melee' && genre !== 'distance') || !dansLaSousListe(INSTANCIABLE_PAR_ID, objet) || hasQuality({ subType, qualities }, 'equipe'))
     return { refus: 'Une référence locale à la touche exige une arme de campagne maniable sans poste.' };
   return { genre };
 });
@@ -139,14 +138,13 @@ const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowDeConsommable
 
 export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   hands: z.union([z.literal(1), z.literal(2)]).optional(),
-  weaponGroup: ref('weaponGroup').optional(),
   /** #3771 */
   rendu: ref('rendu').optional(),
   /** AA 10 l.169-171. */
   indirect: z.boolean().optional(),
   /** ADE II 08 l.251-253. */
   minRangeBand: z.enum(RANGEES_DE_REGLE['portee-d-une-arme']).optional(),
-  perteSansEquipe: perteSansEquipeSchema.optional(),
+  perteSansEquipe: consequenceDeManiementSchema.optional(),
   onHitEffects: z.array(triggeredEffectSchema).optional(),
   /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.410-424 ; ADE II 02 l.712 */
   munitions: refs('trapping', { sousListe: 'ammunition' }).optional(),
@@ -156,10 +154,6 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   qualities: listeSansCle(z.array(qualiteDObjetRefSchema)),
 }), {
   hands: { label: 'Mains requises', hint: '1 ou 2 mains pour manier l’objet' },
-  weaponGroup: {
-    label: 'Groupe d’armes',
-    hint: 'Groupe d’armes régissant cette arme (Qualités communes, Spécialisation de Groupe)',
-  },
   rendu: { label: 'Rendu du coup', hint: 'Rendu visuel et sonore de l’arme à la place de celui de son Groupe' },
   indirect: { label: 'Tir indirect', hint: 'Tir en arc qui vise une case' },
   minRangeBand: { label: 'Portée minimale de tir', hint: 'Bande sous laquelle l’arme ne peut pas tirer' },
@@ -191,7 +185,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   shape?: { id: string };
   gatedByRule?: { id: string };
   remplace?: readonly string[];
-  variants?: readonly Partial<QualitesDuProfil>[];
+  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType'>>)[];
 };
 
 function affinerLesQualites(
@@ -262,6 +256,8 @@ const doc = document(
     requiresMastery: z.boolean().optional(),
     /** AA 08 l.188 ; AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343 */
     manieAussi: manieAussiSchema.optional(),
+    /** LDB 62 l.101 ; CRB 086 l.198 */
+    reglesIgnorees: refs('regle', { min: 1 }).optional(),
     /** LDB 73 l.19/23 */
     prosthesisTraining: z.array(entrainementDeProtheseSchema).optional(),
     /** LDB 61 l.5 */
@@ -357,8 +353,9 @@ const doc = document(
     },
     manieAussi: {
       label: 'Aussi maniée en',
-      hint: 'Par Groupe de Corps à corps qui manie aussi l’arme : ses Atouts et Défauts, ses mains, à pied seulement',
+      hint: 'Par Groupe d’arme dont la Spécialisation manie aussi l’arme : ses Atouts et Défauts, son DR, ses Dégâts, ses mains, à pied seulement',
     },
+    reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas à l’arme' },
     prosthesisTraining: {
       label: 'Paliers d’entraînement (prothèse)',
       hint: 'Paliers d’achat qui réduisent ou lèvent la pénalité de la prothèse, dans l’ordre',
@@ -443,21 +440,30 @@ const doc = document(
         const { refusDeLEntree } = lire.catalogue('weaponGroup');
         return (v, ctx) => {
           const e = v as EntreeDePossessionAAffiner;
-          if (e.subType && estGroupeDeSiege(e.subType.id)) {
-            ctx.addIssue({ code: 'custom', path: ['subType', 'id'], message: `${e.id} : un engin de siège a son propre catalogue` });
+          const formes = [{ categorie: e.categorie, subType: e.subType, chemin: [] as (string | number)[] }, ...(e.variants ?? []).flatMap((variante, i) =>
+            variante.categorie === undefined && variante.subType === undefined ? [] : [{
+              categorie: variante.categorie ?? e.categorie,
+              subType: variante.subType !== undefined ? variante.subType : e.subType,
+              chemin: ['variants', i],
+            }])];
+          for (const { categorie, subType, chemin } of formes) {
+            if (subType && estGroupeDeSiege(subType.id)) {
+              ctx.addIssue({ code: 'custom', path: [...chemin, 'subType', 'id'], message: `${e.id} : un engin de siège a son propre catalogue` });
+            }
+            if (categorie !== 'armor') continue;
+            const refus = subType === null ? 'aucun type d’armure' : refusDeLEntree('armour', subType);
+            if (refus !== null) ctx.addIssue({ code: 'custom', path: [...chemin, 'subType'], message: `${e.id} : une armure porte un type d'armure — ${refus}` });
           }
+          // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
+          if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
+            ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
           affinerLesQualites(e, e, ctx);
-          e.variants?.forEach((variante, i) => affinerLesQualites(e, {
+          e.variants?.forEach((variante, i) => affinerLesQualites({ ...e, categorie: variante.categorie ?? e.categorie }, {
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,
           }, ctx, ['variants', i]));
           if (e.remplace !== undefined && (e.gatedByRule === undefined || e.categorie !== 'armor'))
             ctx.addIssue({ code: 'custom', path: ['remplace'], message: `${e.id} : seule une armure gardée par une règle optionnelle (\`gatedByRule\`) remplace des types d'armure` });
-          if (e.categorie !== 'armor') return;
-          const refus = e.subType === null ? 'aucun type d’armure' : refusDeLEntree('armour', e.subType);
-          if (refus !== null) ctx.addIssue({ code: 'custom', path: ['subType'], message: `${e.id} : une armure porte un type d'armure — ${refus}` });
-          // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
-          if (e.shape === undefined) ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
         };
       }),
   },
