@@ -771,6 +771,21 @@ describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {
   });
 });
 
+describe('le journal rédige le Trait psychologique accordé envers un individu, et le trauma des cauchemars (#6840 ; ADE II 09 l.9, l.15 ; VDM 10 l.327 ; LDB 21 l.95)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  const animosite = refLabel('psychologies', { id: 'animosite' });
+  it.each<[string, FaitApplique, string]>([
+    ['envers un Groupe, que la donnée nomme', { genre: 'effet', ...sur, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { id: 'skaven' } }, valeur: 1 },
+      `Cobaye gagne l'état psychologique ${animosite} (${refLabel('groups', { id: 'skaven' })}) (Source du banc).`],
+    ['envers un individu, nommé à la naissance du fait', { genre: 'effet', ...sur, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
+      `Cobaye gagne l'état psychologique ${animosite} envers Grogne (Source du banc).`],
+    ['les cauchemars', { genre: 'psychologie', ...sur, trauma: 'cauchemars', valeur: 1 },
+      'Cobaye est marqué par un trauma : des cauchemars le hanteront chaque nuit (Source du banc).'],
+  ])('%s', (_cas, f, texte) => {
+    expect(redigerLEntree(entreeDeFait(heros(), f, { libelle: fixtureText('Source du banc') }))).toBe(texte);
+  });
+});
+
 describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
   const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true } as const satisfies Record<RaisonDuRetrait, true>;
   for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {
@@ -970,6 +985,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
     invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune case libre pour son invocation.']],
     sansPersonneADesigner: [[{ motif: 'sansPersonneADesigner' }, 'Cobaye : aucune personne à désigner, sans effet.']],
+    cibleAcquiseAbsente: [[{ motif: 'cibleAcquiseAbsente' }, 'Cobaye : aucune Cible retenue pour son Trait psychologique acquis, sans effet.']],
     roleSansTitulaire: [[{ motif: 'roleSansTitulaire', role: 'role-du-banc' }, `Cobaye : aucun marin ne tient le rôle « ${refLabel('crewRoles', { id: 'role-du-banc' })} », sans effet.`]],
     sansVolontaire: [[{ motif: 'sansVolontaire' }, t('eff.volontairesAucun', { question: 'Cobaye' })]],
     pillageSansCargaison: [[{ motif: 'pillageSansCargaison' }, 'Cobaye : les pillards ne trouvent aucune cargaison à prendre.']],
