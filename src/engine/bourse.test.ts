@@ -9,7 +9,7 @@ describe('Bourse personnelle', () => {
   it('matérialise la bourse du catalogue reçu pour un même solde', () => {
     const catalogue = (label: string) => catalogueDeTest({
       'trappings.json': [{
-        id: 'bourse', type: 'trappings', label, categorie: 'trapping', subType: null,
+        id: 'bourse', type: 'trappings', accord: 'masculin', label, categorie: 'trapping', subType: null,
         availability: null, price: null, qualities: [], source: { book: 'livre-de-base', page: 301 },
       }],
     });

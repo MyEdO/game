@@ -83,7 +83,7 @@ const catalogueDArmement = (flat: number, siege: boolean) => catalogueDeTest({
     source: qualite.source, qualities: siege ? [{ id: 'solide', value: 2 }, { id: idQualiteStructures }] : [],
   }],
   'trappings.json': [{
-    id: 'arme-improvisee', type: 'trappings', categorie: 'melee', label: 'Repli', subType: { id: 'base' },
+    id: 'arme-improvisee', type: 'trappings', categorie: 'melee', label: 'Repli', accord: 'masculin', subType: { id: 'base' },
     damage: { plusBF: true, flat }, qualities: [], improvised: true, reach: 'Variable', enc: 'Variable',
     source: qualite.source, availability: null, price: null,
   }],

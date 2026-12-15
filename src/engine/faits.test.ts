@@ -134,10 +134,10 @@ describe('applyOps rend ses faits en entrées', () => {
   const catalogueDeLaBabiole = () => {
     const source = { book: 'livre-de-base', page: 1 } as const;
     return catalogueDeTest({ 'trappings.json': [{
-      id: 'babiole-de-fixture', type: 'trappings', label: 'Babiole de la fixture', categorie: 'trapping', subType: null,
+      id: 'babiole-de-fixture', type: 'trappings', label: 'Babiole de la fixture', accord: 'feminin', categorie: 'trapping', subType: null,
       availability: 'commune', qualities: [], price: { gold: 0, silver: 1, brass: 0 }, source,
     }, {
-      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee', subType: null,
       availability: null, qualities: [], price: null, source, unarmed: true, damage: { plusBF: true, flat: 0 },
     }] });
   };

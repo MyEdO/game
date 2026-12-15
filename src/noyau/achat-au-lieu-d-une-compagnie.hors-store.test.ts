@@ -51,13 +51,13 @@ const LICENCE = 'licence-guilde-des-medecins';
 const source = { book: 'livre-de-base', page: 291 };
 const CATALOGUE = catalogueAvec({
   'trappings.json': [{
-    type: 'trappings', id: ARTICLE, label: 'Article de test', categorie: 'trapping', subType: null, qualities: [],
+    type: 'trappings', id: ARTICLE, label: 'Article de test', accord: 'masculin', categorie: 'trapping', subType: null, qualities: [],
     availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, source,
   }, {
-    type: 'trappings', id: PAIN, label: 'Pain de test', categorie: 'trapping', subType: null, qualities: [],
+    type: 'trappings', id: PAIN, label: 'Pain de test', accord: 'masculin', categorie: 'trapping', subType: null, qualities: [],
     availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, aliment: true, source,
   }, {
-    type: 'trappings', id: RARE, label: 'Rare de test', categorie: 'trapping', subType: null, qualities: [],
+    type: 'trappings', id: RARE, label: 'Rare de test', accord: 'masculin', categorie: 'trapping', subType: null, qualities: [],
     availability: 'rare', price: { gold: 0, silver: 1, brass: 0 }, source,
   }],
   'merchants.json': [{

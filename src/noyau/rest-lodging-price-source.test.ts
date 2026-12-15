@@ -30,7 +30,7 @@ const couchagePrive = { id: 'chambre', source } as const;
 const couchageRepas = { id: 'repas', source } as const;
 
 const tarif = (id: string, brass: number): NonNullable<LivreDeTest['trappings.json']>[number] => ({
-  id, type: 'trappings', label: id, categorie: 'trapping', subType: null, availability: 'commune',
+  id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, availability: 'commune',
   damage: null, qualities: [], price: fromBrass(brass), source, service: true,
 });
 

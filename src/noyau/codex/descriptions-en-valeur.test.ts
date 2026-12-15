@@ -12,7 +12,7 @@ const ETAT = 'sonne';
 const SOURCE = { book: 'livre-des-descriptions-de-test', page: 1 };
 
 const OBJET = {
-  id: 'dague' as const, type: 'trappings' as const, label: 'Dague du témoin', categorie: 'trapping' as const,
+  id: 'dague' as const, type: 'trappings' as const, label: 'Dague du témoin', accord: 'feminin' as const, categorie: 'trapping' as const,
   subType: null, availability: null, qualities: [], price: null, source: SOURCE,
 };
 

@@ -4,9 +4,27 @@
  * cases, deux panneaux à ruban ou à onglets. Le kit ne lit aucune donnée de jeu : il reçoit des libellés, des nombres et
  * du HTML déjà rendu par ses primitives. Chaînes HTML que dessine `fiche.css`.
  */
-import { CADRES, cadreA, type Rect } from './ecran';
-import { apercuDe, esc, jauge, moinsPlus, type Apercu, type Reglage } from './kit';
-import { glose, ligne, nom as nomme } from './textes';
+import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { Bouton, Choix, Element, Entite, Icone, Jauge, Ligne, Puce } from '../../src/hote/elements';
+import { CADRES, aLaPlace, auxPlaces, cadreA, ecran, type Rect } from './ecran';
+import {
+  carteDeLEntite,
+  dansLaCarte,
+  dessinerLesElements,
+  elementsDeLaPlace,
+  gesteDeLaPuce,
+  gesteDuBouton,
+  jetonsDesReserves,
+  TEINTE,
+  type DessinsDeLHote,
+} from './elements';
+import { carteIllustree, cartouche } from './figures';
+import type { Gabarit } from './gabarits';
+import { apercuDe, croix, esc, jauge, moinsPlus, onglets, picto, plaque, rond, type Apercu, type Reglage } from './kit';
+import { ligneDeListe, puce as puceDeListe, separateur } from './listes';
+import { reserves, sceau } from './marques';
+import { defile } from './pages';
+import { etiquette, glose, ligne, nom as nomme, rubrique } from './textes';
 
 /** Les Blessures `pv` sur `max`, en mesure du kit (`ligne`), et leur jauge, sous une racine sans boîte
  *  (`.mesure-des-blessures`, `lignes.css`). */
@@ -39,4 +57,266 @@ export function fiche(o: { identite: Identite; bande: CaseDeCarac[]; gauche: Pan
       ${cadreA(CADRES.profil, o.bande.map(caseDeCarac).join(''), { ruban: 'Caractéristiques', classe: 'bande' })}
       ${panneau(CADRES['progression-gauche'], 'gauche', o.gauche)}
       ${panneau(CADRES['progression-droite'], 'droite', o.droite)}</div>`;
+}
+
+/** La sanguine de la figure du héros. */
+const SANG = '#8f2a1a';
+
+/** La figure du héros dans sa niche : `pose` dit jusqu'où la sanguine est posée (0 = tout au trait, 1 = achevée) ;
+ *  `palette`, l'artiste en tient une. */
+export const figure = (pose: number, { palette = false } = {}): string => {
+  const bas = Math.round(40 + pose * 380);
+  return `<svg viewBox="0 0 200 430" preserveAspectRatio="xMidYMid meet" data-primitive="figure">
+  <defs><linearGradient id="sang" gradientUnits="userSpaceOnUse" x1="0" y1="${Math.max(30, bas - 150)}" x2="0" y2="${bas}"><stop offset="0" stop-color="#7c2416" stop-opacity=".92"/><stop offset="1" stop-color="#7c2416" stop-opacity="${pose >= 1 ? .92 : 0}"/></linearGradient></defs>
+  <g fill="none" stroke="${SANG}" stroke-width=".8" stroke-dasharray="3 4" opacity="${pose >= 1 ? .35 : .8}"><path d="M100 22v386M38 122h124"/><circle cx="100" cy="76" r="29"/></g>
+  <ellipse cx="100" cy="398" rx="64" ry="9" fill="none" stroke="${SANG}" stroke-width="1"/>
+  <ellipse cx="100" cy="398" rx="44" ry="5.500" fill="none" stroke="${SANG}" stroke-width=".7" opacity=".7"/>
+  <g fill="url(#sang)" stroke="${SANG}" stroke-width="1.400" stroke-linejoin="round">
+    <path d="M74 300l-3 86-11 8h36l3-94zM126 300l3 86 11 8h-36l-3-94z"/>
+    <path d="M100 100c-17 0-34 8-40 22l-10 112 12 4 5-74-4 142h74l-4-142 5 74 12-4-10-112c-6-14-23-22-40-22z"/>
+    <circle cx="100" cy="76" r="21"/>
+    <path d="M70 64c-3-20 22-27 40-25 17 2 26 12 21 24-19-6-41-6-61 1z"/>
+    ${palette ? '<path d="M150 226c14-3 26 5 26 16 0 9-8 14-17 13-5-1-4-6-9-7-6-1-9-5-8-10 1-6 4-11 8-12z"/><path d="M48 240l-16 46" stroke-width="2.200"/>' : ''}
+  </g>
+  ${palette ? `<g fill="#e9dcc0"><circle cx="158" cy="236" r="2.200"/><circle cx="166" cy="242" r="2.200"/><circle cx="164" cy="250" r="2.200"/></g>` : ''}
+</svg>`;
+};
+
+/** Le gabarit de la fiche du héros (`fiche-du-heros`, #6916) : l'identité et ses places (`identite-du-heros/<place>`,
+ *  `PLACES`), chacune les éléments du porteur qu'elle prend par leur id, les autres et la source du profil à la place
+ *  des États, le profil à la sienne ; les sections, l'onglet de chacune à sa place (`sections-du-heros/onglet-<k>`), une
+ *  place tenant l'onglet de son premier id et absorbant les autres sections qu'elle prend (l'armure portée, que la page
+ *  des possessions montre), la possession ouverte (`fiche.objet`) ; la croix de `fiche.gestes`, le groupe au socle. */
+export const FICHE = {
+  cadres: [
+    {
+      role: 'identite-du-heros', ruban: '', places: {
+        nom: { zone: 'fiche.porteur', ids: ['espece', 'carriere'] },
+        reserves: { zone: 'fiche.porteur', ids: ['reserve/'] },
+        mesures: { zone: 'fiche.porteur', ids: ['blessures'] },
+      },
+      zones: ['fiche.source', 'fiche.profil'],
+    },
+    {
+      role: 'sections-du-heros', ruban: '', places: {
+        'onglet-1': { zone: 'fiche.sections', ids: ['section/attaques'] },
+        'onglet-2': { zone: 'fiche.sections', ids: ['section/competences'] },
+        'onglet-3': { zone: 'fiche.sections', ids: ['section/talents'] },
+        'onglet-4': { zone: 'fiche.sections', ids: ['section/sorts'] },
+        'onglet-5': { zone: 'fiche.sections', ids: ['section/possessions', 'section/armure'] },
+      },
+      zones: ['fiche.objet'],
+    },
+  ],
+  socle: ['groupe.heros'],
+  geste: 'fiche.gestes',
+} as const satisfies Gabarit;
+
+/** Les mots de la fiche que les éléments ne portent pas : la rubrique du profil, la note des panoplies, la main vide ou
+ *  prise par l'autre, la couche d'armure sans pièce, la note des Sorts à lier, ce qu'un palier d'entraînement acquis dit. */
+const MOTS = {
+  profil: 'Caractéristiques', panoplies: 'celle que le héros tient est cernée de laiton', vide: 'Vide', prise: 'Prise', sans: '—', lier: 'd’Arcane ou de Domaine, connu', acquis: 'acquis',
+};
+
+/** Les attributs d'un bouton sur la pièce qui le porte, sa raison de refus en bulle. */
+const gesteDe = (b: Bouton) => `${gesteDuBouton(b)}${b.refus ? ` data-bulle="${esc(b.refus)}"` : ''}`;
+/** Le bouton `id` parmi `els`. */
+const boutonDe = (els: readonly Element[], id: string) => els.find((e): e is Bouton => e.type === 'bouton' && e.id === id);
+/** La puce `id` parmi `els`. */
+const puceDe = (els: readonly Element[], id: string) => els.find((e): e is Puce => e.type === 'puce' && e.id === id);
+/** La jauge `id` parmi `els`. */
+const jaugeDe = (els: readonly Element[], id: string) => els.find((e): e is Jauge => e.type === 'jauge' && e.id === id);
+/** La ligne `id` parmi `els`. */
+const ligneDe = (els: readonly Element[], id: string) => els.find((e): e is Ligne => e.type === 'ligne' && e.id === id);
+/** L'entité `id` parmi `els`. */
+const entiteDe = (els: readonly Element[], id: string) => els.find((e): e is Entite => e.type === 'entite' && e.id === id);
+/** Une jauge en mesure, au trait de cire. */
+const mesureDe = (j: Jauge) => ligne({ libelle: esc(j.libelle), valeur: `${j.courant} / ${j.max}`, variante: 'mesure', format: 'nombre', dessous: jauge(j.courant / j.max, { teinte: 'cire', taille: 'forte' }) });
+
+/** Une main d'une panoplie (`main`, `secondaire`) : son nom, l'arme qu'elle tient, vide, ou prise par l'arme de l'autre
+ *  main (ton `ferme`). */
+const mainDu = (p: Puce | undefined, d: DessinsDeLHote) => {
+  const prise = p?.ton === 'ferme';
+  const arme = p?.valeur ?? null;
+  return `<div class="main${arme === null ? ' vide' : ''}${prise ? ' refusee' : ''}"><i>${esc(p?.libelle ?? '')}</i>${arme === null ? `<b>${prise ? MOTS.prise : MOTS.vide}</b>`
+    : `${p?.icone ? picto(d.icone(p.icone), 16, '', 1.5) : ''}<b data-texte="main ${esc(arme)}">${esc(arme)}</b>`}</div>`;
+};
+/** Une panoplie : ses deux mains, cernée de laiton quand le héros la tient (ton `reussite`), le geste qui la prend sur
+ *  elle ; le rond qui l'ôte, fermé de sa raison. */
+const setDu = (e: Entite, d: DessinsDeLHote) => {
+  const prendre = boutonDe(e.elements, 'prendre');
+  const oter = boutonDe(e.elements, 'oter');
+  return `<div class="set${e.ton === 'reussite' ? ' en-main' : ''}"${prendre ? ` ${gesteDuBouton(prendre)}` : ''}>${mainDu(puceDe(e.elements, 'main'), d)}${mainDu(puceDe(e.elements, 'secondaire'), d)}
+    <div class="oter">${oter ? rond(d.icone('interface/fermer'), esc(oter.libelle), gesteDuBouton(oter), 'menu', oter.refus ? { ferme: true } : { arme: true }) : ''}</div></div>`;
+};
+/** Le dessin de la page `page` (son élément `icone`). */
+const iconeDe = (page: Entite | undefined) => page?.elements.find((e): e is Icone => e.type === 'icone')?.icone;
+/** Une ligne d'objet : le pictogramme, le nom nu de sa page, où il est ou combien il en a ; pressée, choisie. */
+const objetDu = (b: Bouton, d: DessinsDeLHote) => {
+  const els = b.page?.elements ?? [];
+  const icone = iconeDe(b.page);
+  const fin = puceDe(els, 'ou') ?? puceDe(els, 'nombre');
+  const n = esc(b.page?.nom ?? b.libelle);
+  return ligneDeListe({ marque: icone ? picto(d.icone(icone), 17, '', 1.5) : '', nom: n, cle: n, choisie: b.presse, fin: `<span class="raison">${esc(fin?.libelle ?? '')}</span>`, attrs: gesteDuBouton(b) });
+};
+/** Une Faveur due : son sceau, son créancier, son niveau et son solde ; pressée, choisie. */
+const faveurDu = (b: Bouton, d: DessinsDeLHote) => {
+  const els = b.page?.elements ?? [];
+  const icone = iconeDe(b.page);
+  const solde = jaugeDe(els, 'solde');
+  const n = esc(b.page?.nom ?? b.libelle);
+  return ligneDeListe({ marque: icone ? sceau(d.icone(icone), 'menu') : '', nom: n, cle: n, choisie: b.presse, attrs: gesteDuBouton(b),
+    fin: `<span class="raison">${esc(puceDe(els, 'niveau')?.libelle ?? '')}${solde ? `${separateur()}${solde.courant} / ${solde.max}` : ''}</span>` });
+};
+/** Un geste de l'objet ouvert en plaque : un bouton, armé quand il a le focus ; une liste, vers sa première valeur. */
+const gesteDObjet = (e: Element) => {
+  if (e.type === 'bouton') return plaque(esc(e.libelle), gesteDe(e), { armee: e.focus, fermee: e.refus !== null, taille: 'petite' });
+  if (e.type !== 'choix' && e.type !== 'liste') return '';
+  const [vers] = e.valeurs;
+  return plaque(esc(e.libelle), vers ? gesteDe(vers) : '', { fermee: e.refus !== null || !vers, prix: vers ? esc(vers.libelle) : '', taille: 'petite' });
+};
+/** L'objet ouvert (`fiche.objet`) : son cartouche (le dessin, le nom et ce qu'il est, de sa `page`), son nom qui ouvre
+ *  le Compendium sur lui (`renvoi`), ses faits
+ *  (`fait/`), les Sorts auxquels le lier (`lier`), son entraînement (`entrainement`), la nature d'une Faveur, son solde
+ *  et ce que coûte la rompre ; ses gestes, deux par rang. */
+function ouvertDu(o: Entite, d: DessinsDeLHote): string {
+  const els = o.page?.elements ?? [];
+  const icone = iconeDe(o.page);
+  const faits = els.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('fait/'));
+  const lier = els.find((e): e is Choix => (e.type === 'choix' || e.type === 'liste') && e.id === 'lier');
+  const entrainement = entiteDe(els, 'entrainement');
+  const nature = ligneDe(els, 'nature');
+  const solde = jaugeDe(els, 'solde');
+  const rompre = puceDe(els, 'rompre');
+  const coche = d.icone('interface/fait');
+  const renvoi = boutonDe(o.elements, 'renvoi');
+  const nom = esc(o.page?.nom ?? o.nom);
+  return `<div class="ouvert">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: renvoi ? `<span ${gesteDuBouton(renvoi)}>${nom}</span>` : nom, sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
+    ${faits.length ? `<div class="faits trois">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
+    ${lier ? `${rubrique({ texte: esc(lier.libelle), note: MOTS.lier })}<div class="deux">${lier.valeurs.map((s) => ligneDeListe({ marque: puceDeListe(s.presse ? coche : undefined), nom: esc(s.libelle), cle: esc(s.libelle), choisie: s.presse, refusee: s.refus !== null, attrs: gesteDuBouton(s), fin: `<span class="cout">${esc(s.detail ?? '')}</span>` })).join('')}</div>` : ''}
+    ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
+      marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
+      fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteDe(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
+    ${nature ? `<p class="prose nature" data-texte="nature de la Faveur">${esc(nature.texte)}</p>${solde ? ligneDeListe({ nom: esc(solde.libelle), fin: `<span class="val">${solde.courant} / ${solde.max}</span>` }) : ''}
+      ${rompre ? glose({ texte: esc(rompre.libelle), variante: 'avertissement' }) : ''}` : ''}
+    <div class="gestes-o">${o.elements.filter((e) => e !== renvoi).map(gesteDObjet).join('')}</div></div>`;
+}
+
+/** Une arme de la page des Attaques en carte illustrée : son dessin, son nom, son Test, ses Dégâts (`degats`, leur
+ *  total entre parenthèses), son Allonge ou sa Portée, ses Atouts et Défauts en pastilles qui ouvrent le Compendium, la
+ *  note de ses Dégâts conditionnels ; son renvoi au Compendium, le geste de la carte. */
+const armeDu = (a: Entite, d: DessinsDeLHote) => {
+  const els = a.elements;
+  const test = puceDe(els, 'test');
+  const [degats, total] = [puceDe(els, 'degats'), puceDe(els, 'degats/total')];
+  const mesure = (p: Puce, valeur = esc(p.valeur ?? '')) => ({ libelle: esc(p.libelle), valeur });
+  const portee = puceDe(els, 'allonge') ?? puceDe(els, 'portee');
+  const conditionnels = puceDe(els, 'conditionnels');
+  const renvoi = boutonDe(els, 'renvoi');
+  return carteIllustree({
+    vignette: picto(d.icone(iconeDe(a) ?? 'objet/divers'), 100, '', 1.3), nom: esc(a.nom),
+    ...(test ? { test: { libelle: esc(test.libelle), valeur: test.valeur ?? '' } } : {}),
+    mesures: [...(degats ? [mesure(degats, `${esc(degats.valeur ?? '')}${total ? ` (${esc(total.valeur ?? '')})` : ''}`)] : []), ...(portee ? [mesure(portee)] : [])],
+    atouts: els.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('qualite/')).map((q) => `<span ${gesteDeLaPuce(q)}>${etiquette({ texte: esc(q.libelle), variante: 'pastille' })}</span>`),
+    corps: conditionnels ? glose({ texte: esc(conditionnels.libelle) }) : '',
+    attrs: renvoi ? gesteDuBouton(renvoi) : '',
+  });
+};
+
+/** La page des Attaques ouverte : chaque arme en carte illustrée (`armeDu`), deux par rang, qui défilent. */
+const pageDesAttaques = (page: Entite, _objet: Entite | undefined, d: DessinsDeLHote) =>
+  defile(page.elements.flatMap((e) => (e.type === 'entite' ? [armeDu(e, d)] : [])).join(''), { classe: 'attaques', liste: true });
+
+/** L'armure portée (`armure`) en table : une rangée par localisation, la pièce de chacune de ses couches (`couche/`,
+ *  son nom, vide sans valeur, cernée quand elle est l'objet ouvert, ton `reussite`) qui ouvre l'objet à la presse, et
+ *  ses Points d'Armure (`pa`) ; une rangée sans couche (la cape) tient sa pièce sur la largeur des couches. */
+const armureDu = (e: Entite) => {
+  const rangees = e.elements.filter((x): x is Entite => x.type === 'entite');
+  const couches = (r: Entite) => r.elements.filter((x): x is Puce => x.type === 'puce' && x.id.startsWith('couche/'));
+  const piece = (p: Puce, large = false) => `<span class="couche${large ? ' large' : ''}${p.valeur === null ? ' sans' : ''}${p.ton === 'reussite' ? ' choisie' : ''}" ${gesteDeLaPuce(p)}${p.valeur === null ? '' : ` data-bulle="${esc(p.valeur)}" data-texte="piece ${esc(p.valeur)}"`}>${esc(p.valeur ?? MOTS.sans)}</span>`;
+  const modele = rangees.find((r) => couches(r).length);
+  return `<div class="armure">${rubrique({ texte: esc(e.nom) })}<div class="table"><i></i>${modele ? `${couches(modele).map((c) => `<i>${esc(c.libelle)}</i>`).join('')}<i class="pa">${esc(puceDe(modele.elements, 'pa')?.libelle ?? '')}</i>` : ''}
+    ${rangees.map((r) => `<b>${esc(r.nom)}</b>${couches(r).length ? couches(r).map((c) => piece(c)).join('') : r.elements.flatMap((x) => (x.type === 'puce' ? [piece(x, true)] : [])).join('')}<span class="val pa">${esc(puceDe(r.elements, 'pa')?.valeur ?? '')}</span>`).join('')}</div></div>`;
+};
+
+/** La page des possessions ouverte : l'armure portée par localisation (`armure`) et, à côté d'elle, les panoplies
+ *  (`panoplies`) l'une sous l'autre et le geste qui en crée une ; sous elles la liste qui défile, ce qui est porté
+ *  (`porte`), en vrac ou rangé (`vrac`), les Faveurs dues (`faveurs`), et l'objet ouvert sous les panoplies. */
+function pageDesPossessions(page: Entite, objet: Entite | undefined, d: DessinsDeLHote): string {
+  const armure = entiteDe(page.elements, 'armure');
+  const panoplies = entiteDe(page.elements, 'panoplies');
+  const creer = panoplies && boutonDe(panoplies.elements, 'creer');
+  const lignes = (e: Entite | undefined, piece: (b: Bouton, d: DessinsDeLHote) => string) => (e ? `<div class="groupe" data-groupe="${e.id}">${rubrique({ texte: esc(e.nom) })}<div class="lignes">${e.elements.filter((x): x is Bouton => x.type === 'bouton').map((b) => piece(b, d)).join('')}</div></div>` : '');
+  const sets = panoplies?.elements.filter((e): e is Entite => e.type === 'entite') ?? [];
+  return `<div class="inventaire">${armure ? armureDu(armure) : ''}
+        ${panoplies ? `<div class="tenue">${rubrique({ texte: esc(panoplies.nom), note: MOTS.panoplies })}
+          <div class="sets">${sets.map((s) => setDu(s, d)).join('')}<div class="set neuf"${creer ? ` ${gesteDuBouton(creer)} data-bulle="${esc(creer.libelle)}"` : ''}>${picto(d.icone('interface/ajouter'), 16, '', 1.8)}</div></div></div>` : ''}
+        ${defile(`${lignes(entiteDe(page.elements, 'porte'), objetDu)}
+          ${lignes(entiteDe(page.elements, 'vrac'), objetDu)}
+          ${lignes(entiteDe(page.elements, 'faveurs'), faveurDu)}`, { classe: 'liste', liste: true })}
+        ${objet ? ouvertDu(objet, d) : ''}</div>`;
+}
+
+/** Une section dont chaque élément est un terme (une puce : Compétence, Talent, Sort, Trait, Points d'Armure) : chacun
+ *  en ligne, sa valeur au bout, son détail au survol, le Compendium à la presse ; en colonnes, qui défilent. */
+const pageDesTermes = (termes: readonly Puce[]) => defile(`<div class="termes">${termes.map((p) => ligneDeListe({
+  nom: esc(p.libelle), cle: esc(p.libelle), attrs: gesteDeLaPuce(p), ...(p.detail ? { apercu: { nom: esc(p.libelle), texte: esc(p.detail) } } : {}),
+  fin: p.valeur === null ? '' : `<span class="val">${esc(p.valeur)}</span>`,
+})).join('')}</div>`, { liste: true });
+
+/** Le rendu de la page d'une section, par la place de la table `FICHE` qui la tient. */
+const PAGES_PAR_PLACE: Partial<Record<keyof typeof FICHE.cadres[1]['places'], (page: Entite, objet: Entite | undefined, d: DessinsDeLHote) => string>> = {
+  'onglet-1': pageDesAttaques,
+  'onglet-5': pageDesPossessions,
+};
+
+/** La fiche du héros (`FICHE`) sur les zones `z` : l'identité (le portrait de son porteur par son id, `d.portrait`, ses
+ *  réserves en jetons à côté de lui, son nom, ses lignes, ses mesures, sa bourse et ses États, son profil en cases) ;
+ *  les sections, l'onglet de chacune à sa place tant que la table les prend toutes (celles qu'une place absorbe sans
+ *  onglet), tous se partageant la largeur du
+ *  cadre dès qu'une section est hors de la table ; l'ouverte (`o.pressee`, la première sinon) en page quand elle en a
+ *  une, par la place qui la tient (`PAGES_PAR_PLACE`), en termes quand elle n'a que des puces (`pageDesTermes`), ses
+ *  éléments sinon ; la croix ; `o.avis`, le refus que l'hôte dit ; le groupe au socle. */
+export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { pressee?: string; avis?: string } = {}): string {
+  const [identite, sections] = FICHE.cadres;
+  const porteur = z['fiche.porteur']?.[0];
+  if (!porteur) return '';
+  const lues = { 'fiche.porteur': porteur.elements };
+  const lignes = elementsDeLaPlace(identite.places.nom, lues).flatMap((e) => (e.type === 'puce' ? [`<div class="l"><span ${gesteDeLaPuce(e)}>${esc(e.libelle)}</span></div>`] : []));
+  const mesures = elementsDeLaPlace(identite.places.mesures, lues).flatMap((e) => (e.type === 'jauge' ? [mesureDe(e)] : []));
+  const jetons = elementsDeLaPlace(identite.places.reserves, lues).filter((e): e is Puce => e.type === 'puce');
+  const placesDuPorteur = Object.values(identite.places).flatMap((p) => elementsDeLaPlace(p, lues));
+  const restes = [...porteur.elements.filter((e) => !placesDuPorteur.includes(e)), ...(z['fiche.source'] ?? [])];
+  const cases = (z['fiche.profil'] ?? []).map((p) => `<div class="c" ${gesteDeLaPuce(p)}${p.detail ? apercuDe({ nom: esc(p.detail) }) : ''}><span class="ab">${esc(p.libelle)}</span><span class="v">${esc(p.valeur ?? '')}</span></div>`).join('');
+  const tete = auxPlaces('identite-du-heros', {
+    portrait: d.portrait(porteur.id, 'affiche'),
+    reserves: reserves(jetonsDesReserves(jetons, d), 'grand'),
+    nom: `${nomme({ texte: esc(porteur.nom), taille: 'grand', cle: 'nom' })}${lignes.join('')}`,
+    mesures: mesures.join(''),
+    etats: restes.map((e) => (e.type === 'puce' ? `<span ${gesteDeLaPuce(e)}>${etiquette({ texte: esc(e.libelle), variante: e.jeu ? 'pastille' : 'rectangle', teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>` : dessinerLesElements([e], d))).join(''),
+    profil: cases && `${rubrique({ texte: MOTS.profil })}<div class="cases">${cases}</div>`,
+  }, 'ficheDuHeros');
+  const toutes = z['fiche.sections'] ?? [];
+  const placees = Object.entries(sections.places).flatMap(([ou, p]) => elementsDeLaPlace({ ...p, ids: p.ids.slice(0, 1) }, z).flatMap((e) => (e.type === 'entite' ? [[ou, e] as const] : [])));
+  const prises = Object.values(sections.places).flatMap((p) => elementsDeLaPlace(p, z));
+  const autres = toutes.filter((e) => !prises.includes(e));
+  const ouverte = toutes.find((e) => e.id === o.pressee) ?? placees[0]?.[1] ?? toutes[0];
+  const ancre = (id: string) => (autres.length ? 'data-onglet="partage"' : aLaPlace('sections-du-heros', placees.find(([, e]) => e.id === id)![0], 'ficheDuHeros', [21, -18]));
+  const tetes: [string, string][] = [...placees.map(([, e]) => e), ...autres].map((e) => [e.id, esc(e.nom)]);
+  const objet = z['fiche.objet']?.[0];
+  const rendu = PAGES_PAR_PLACE[placees.find(([, e]) => e === ouverte)?.[0] as keyof typeof PAGES_PAR_PLACE];
+  const elements = ouverte?.elements ?? [];
+  const contenu = ouverte?.page && rendu ? rendu(ouverte.page, objet, d)
+    : elements.length && elements.every((e) => e.type === 'puce') ? pageDesTermes(elements)
+      : defile(dessinerLesElements(elements, d), { liste: true });
+  const fermer = z['fiche.gestes']?.find((b) => b.id === 'fermer');
+  const cadres = [
+    '<div id="mur" class="bois"></div>',
+    cadreA(CADRES['identite-du-heros'], tete, { classe: 'identite-du-heros', attrs: 'id="identite" data-piece="identite-du-heros"' }),
+    cadreA(CADRES['sections-du-heros'], contenu, { tete: onglets(tetes, ouverte?.id ?? '', { place: ancre }), classe: 'sections', attrs: 'id="sections" data-piece="sections-du-heros"' }),
+    fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
+    o.avis ?? '',
+  ].join('');
+  const cartes = (z['groupe.heros'] ?? []).map((e) => carteDeLEntite({ ...e, elements: e.elements.filter(dansLaCarte) }, d));
+  return ecran({ nom: porteur.nom, cadres, ...(cartes.length ? { socle: { cartes } } : {}) });
 }

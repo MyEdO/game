@@ -54,7 +54,7 @@ type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];
 type TalentDeTest = NonNullable<LivreDeTest['talents.json']>[number];
 type CompetenceDeTest = NonNullable<LivreDeTest['skills.json']>[number];
 const objet = (id: string, availability: ObjetDeTest['availability'], price: ObjetDeTest['price']): ObjetDeTest =>
-  ({ id, type: 'trappings', label: `Objet ${id}`, categorie: 'trapping', subType: null, availability, qualities: [], price, source });
+  ({ id, type: 'trappings', label: `Objet ${id}`, accord: 'masculin', categorie: 'trapping', subType: null, availability, qualities: [], price, source });
 const talent = (id: string, extra: Partial<TalentDeTest> = {}): TalentDeTest =>
   ({ id, type: 'talents', label: `Talent ${id}`, max: 3, test: null, specs: [], source, ...extra });
 const competence = (id: string, characteristic: CompetenceDeTest['characteristic'], acces: CompetenceDeTest['acces'], extra: Partial<CompetenceDeTest> = {}): CompetenceDeTest =>

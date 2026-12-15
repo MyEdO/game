@@ -10,7 +10,7 @@ const livre = {
 } satisfies NonNullable<LivreDeTest['books.json']>[number];
 const source = { book: idDeFixtureSousCatalogue('book', livre.id, undefined, catalogueDeTest({ 'books.json': [livre] })), page: 1 };
 const vivres = {
-  id: 'vivres-de-cale-de-test', type: 'trappings', label: 'Vivres de cale de test', categorie: 'trapping',
+  id: 'vivres-de-cale-de-test', type: 'trappings', label: 'Vivres de cale de test', accord: 'masculinPluriel', categorie: 'trapping',
   subType: null, availability: null, qualities: [], price: null, source,
 } satisfies NonNullable<LivreDeTest['trappings.json']>[number];
 const tonneau = { ...vivres, id: 'tonneau-de-cale-de-test', label: 'Tonneau de cale de test' };

@@ -60,7 +60,7 @@ const composition: Composition = {
 };
 
 const preset = { id: 'composition-preset' as EntreeDuDataset<'presetsDePersonnage'>['id'], type: 'presets-de-personnage', label: 'Porteur de test', source: SOURCE, ...composition } as const;
-const trappings = { type: 'trappings', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE } satisfies Omit<NonNullable<LivreDeTest['trappings.json']>[number], 'id' | 'label'>;
+const trappings = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE } satisfies Omit<NonNullable<LivreDeTest['trappings.json']>[number], 'id' | 'label'>;
 const gardeRobe = { type: 'garde-robe' } as const;
 const couleur = { type: 'materials', domain: 'couleur' } as const;
 const cat = catalogueDeTest({
@@ -84,10 +84,10 @@ const cat = catalogueDeTest({
     { ...gardeRobe, id: EMBLEME, kind: 'embleme', label: 'Sceau de test', svg: '<svg viewBox="0 0 1 1"></svg>' },
   ],
   'trappings.json': [
-    { ...trappings, id: LAME, label: 'Lame de test', shape: { id: FORME } },
-    { ...trappings, id: DAGUE, label: 'Dague de test', shape: { id: FORME }, rangement: { id: FLANC } },
+    { ...trappings, accord: 'feminin', id: LAME, label: 'Lame de test', shape: { id: FORME } },
+    { ...trappings, accord: 'feminin', id: DAGUE, label: 'Dague de test', shape: { id: FORME }, rangement: { id: FLANC } },
     { ...trappings, id: OBJET_VETU, label: 'Objet d’ensemble', shape: { id: FORME } },
-    { ...trappings, id: ARMURE, label: 'Armure de test', categorie: 'armor', loc: 'Corps' },
+    { ...trappings, accord: 'feminin', id: ARMURE, label: 'Armure de test', categorie: 'armor', loc: 'Corps' },
     { ...trappings, id: SERVICE, label: 'Service de test', service: true, shape: { id: FORME }, rangement: { id: DOS } },
   ],
   'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],

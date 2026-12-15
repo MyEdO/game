@@ -7,11 +7,11 @@ import { planche } from './planche';
  *  peinture (`peinture.ts`), qui ne rendent aucune pièce. */
 const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./*.testkit.ts', '!./planche.ts', '!./peinture.ts'], { eager: true });
 /** Les exports du kit qui ne sont pas une primitive de la planche. Les outils DOM : l'échappement, « de » élidé,
- *  l'attribut d'aperçu, celui du relevé, les textures, les survols, la place d'un rectangle, le contenu d'un cadre à ses places et le cartouche de titre
+ *  l'attribut d'aperçu, celui du relevé, les textures, les survols, la place d'un rectangle, une place d'un cadre et le contenu d'un cadre à ses places et le cartouche de titre
  *  posé à la sienne, l'ancrage et l'échelle de la scène, la lecture des fichiers, les filtres de listes et de domaines, la préférence de mouvement réduit, l'id des
- *  motifs d'un plan, les gestes du pointeur, le zoom d'un champ et la pose des ronds du zoom, et la lecture du jeu d'un clic, d'un curseur ou d'un formulaire et son branchement. Les interprètes
+ *  motifs d'un plan, les gestes du pointeur, le zoom d'un champ et la pose des ronds du zoom, le tracé du rail d'une frise, et la lecture du jeu d'un clic, d'un curseur ou d'un formulaire et son branchement. Les interprètes
  *  du type de l'hôte qui composent les primitives : les éléments de la vue (`Element`) et ceux d'une place, un bouton et les attributs de
- *  son jeu, la carte et le rang d'une entité, les symboles, le décor et les annotations d'un plan, et le gabarit d'un écran. */
+ *  son jeu, les attributs d'une puce et les jetons de réserve de ses puces, la carte d'une entité, ce qui entre dans sa carte et son rang, les symboles, le décor et les annotations d'un plan, et les gabarits d'un écran (la fiche du héros, sa création). */
 const OUTILS = new Set([
   // Les gabarits de gestion composent les primitives à partir des zones du moteur.
   'commerce', 'lieuDeCommerce', 'suiteDuCommerce', 'contexteDuMarche', 'repriseDuMarche',
@@ -21,9 +21,10 @@ const OUTILS = new Set([
   'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',
   'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',
-  'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'auxPlaces', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom',
+  'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'aLaPlace', 'auxPlaces', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom', 'tracerLaFrise',
   'refDesMotifs', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',
-  'dessinerLesElements', 'elementsDeLaPlace', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'annoterLePlan', 'groupeDuDecor', 'monterLeGabarit', 'hameauDuKit', 'voyageDuKit', 'lieu', 'barreDuTour', 'campDuJet', 'facesDuD100', 'bandeauDeJet', 'fenetreDeCombat', 'attenteDuTour',
+  'dessinerLesElements', 'elementsDeLaPlace', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'dansLaCarte', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'annoterLePlan', 'groupeDuDecor', 'monterLeGabarit', 'hameauDuKit', 'voyageDuKit', 'lieu', 'barreDuTour', 'campDuJet', 'facesDuD100', 'bandeauDeJet', 'fenetreDeCombat', 'attenteDuTour',
+  'jetonsDesReserves', 'gesteDeLaPuce', 'ficheDuHeros', 'creationDuHeros',
 ]);
 const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filter(([n, v]) => typeof v === 'function' && !OUTILS.has(n)).map(([n]) => n));
 

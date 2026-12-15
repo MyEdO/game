@@ -155,6 +155,8 @@ const NOMMES = [
   'arriere|lateral|face',
   // Gabarit des barèmes de pose (MDG 12 l.195-364 ; MSRC 12 l.21-25).
   'maritime|fluvial',
+  // `accord` d'un libellé, clé d'enveloppe des documents (#6916).
+  'masculin|feminin|masculinPluriel|femininPluriel',
   // `voie` du catalogue des cargaisons (#1684) : la table du livre qui porte l'entrée (MDG 15, MSRC 13).
   'mer|terre',
   // `buildingAnchorSchema` (#1715) : où un ornement d'identité s'accroche sur un bâtiment.

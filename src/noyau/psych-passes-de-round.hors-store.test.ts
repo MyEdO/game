@@ -133,7 +133,7 @@ describe('Traits ciblés : premier Test au début, re-test selon l’entrée (LD
     it(`${type} née au Round N : re-testée à la fin de N+1 puis de N+2, jamais à la fin de N ni au début`, () => {
       const { h, e } = cibles(type);
       // L'affliction se dit quand le porteur y tombe, pas à chaque re-Test raté qui la prolonge (LDB 21 l.9).
-      const tombe = (id: string) => (x: EntreeDuJournal) => x.sorte === 'fait' && x.fait.genre === 'psychologie' && x.fait.cible === id && x.fait.id === type && x.fait.valeur === 1;
+      const tombe = (id: string) => (x: EntreeDuJournal) => x.sorte === 'fait' && x.fait.genre === 'psychologie' && x.fait.cible === id && 'id' in x.fait && x.fait.id === type && x.fait.valeur === 1;
       debut(1);
       expect(reTestHeros()).toEqual([[type, 1]]);
       jouer();

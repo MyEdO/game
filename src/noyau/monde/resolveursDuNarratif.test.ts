@@ -30,7 +30,7 @@ const humain = {
   source: SOURCE,
 } satisfies NonNullable<LivreDeTest['creatures.json']>[number];
 const objet = (id: string, label: string): NarratifBlock['objets'][number] => ({
-  id, type: 'trappings', label, categorie: 'trapping', subType: null, qualities: [],
+  id, type: 'trappings', accord: 'masculin', label, categorie: 'trapping', subType: null, qualities: [],
   availability: null, price: null, source: SOURCE,
 });
 const catalogue = catalogueDeTest({

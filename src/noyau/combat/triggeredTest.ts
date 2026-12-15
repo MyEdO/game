@@ -73,6 +73,7 @@ import { geometrieDuBrise, effectSourcesOf, fireOwnTestFailed } from '../trigger
 import { emitCombatEvent } from '../combatEvents';
 import { inBattleId, actorIn, coqueParId, rencontreEngagee, porteurParId } from '../monde/combatants';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
+import { nomDIndividu } from '../monde/sceneNpc';
 import { tenuParUnHumain } from '../sieges';
 import {
   choixDesPersonnesConnues,
@@ -499,7 +500,7 @@ function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow)
 export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   const etat = ctx.get();
   const { catalogue } = etat;
-  const oc: OpsCtx = { rng: battleRng(), idNeuf: etat.forgerUnId, caster: ctx.caster, ...ctx.opsCtx, catalogue, auteurId: auteurDuFlow(ctx.opsCtx, ctx.caster) };
+  const oc: OpsCtx = { rng: battleRng(), idNeuf: etat.forgerUnId, nomDIndividu: nomDIndividu(etat), caster: ctx.caster, ...ctx.opsCtx, catalogue, auteurId: auteurDuFlow(ctx.opsCtx, ctx.caster) };
   // La reprise n'est formée que si le Flow tire une valeur : son contexte doit alors franchir la porte des dés.
   const lie = tiragesDuFlow(flow).definitions.size
     ? lierLaSuite(ctx.get, ctx.set, suiteDeCombat(ctx, garanti(ctx.target ?? ctx.caster, oc.auteurId ?? undefined, 'porteur du Flow'), oc, structuredClone(flow)))
@@ -1092,9 +1093,9 @@ export const TABLES = {
       if (!hero || hero.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const choisie = step.options?.find((o) => o.key === step.chosen)?.key;
       const cible = choisie === undefined ? undefined : ciblePsyLue(choisie, get().catalogue);
-      const ligne = cible ? poserLeTraitAcquis(get, hero, type, cible) : t('op.cibleAcquiseAbsente', { name: nomDe(hero) });
+      const entree = cible ? poserLeTraitAcquis(get, hero, type, cible) : entreeDeSansObjet(nomDe(hero), { motif: 'cibleAcquiseAbsente' });
       set(touchActors(get()));
-      return { applique: [ligneDeTexte(ligne)] };
+      return { applique: [entree] };
     },
     /**
      * Étape `traitDeTraumatisme` (ADE II 09 l.21 ; LDB 21 l.93 ; #4056) : le porteur a choisi (`chosen`) le Trait de son

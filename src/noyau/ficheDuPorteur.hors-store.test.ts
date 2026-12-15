@@ -107,6 +107,37 @@ describe('la fiche en données (#4574)', () => {
     });
   });
 
+  it('l’état et l’icône d’une possession : en main, portée, dans une autre panoplie, composant lié ou à lier ; l’icône de la fiche, de la forme, du Groupe, à défaut divers (#6916)', () => {
+    auLancement('dome', (etat) => {
+      /** Le document `fichier`, chaque `icon` retirée, celles de `icones` posées. */
+      const icones = (fichier: 'trappings.json' | 'apparences.json' | 'weaponGroups.json', poses: Record<string, string>) => ({
+        [fichier]: (documents[fichier] as readonly { id: string; icon?: string }[]).map(({ icon: _, ...x }) => (x.id in poses ? { ...x, icon: poses[x.id] } : x)),
+      });
+      const fixe = catalogueDeTest({
+        ...documents,
+        ...icones('trappings.json', { besace: 'objet/couronne' }),
+        ...icones('apparences.json', { dague: 'objet/masque' }),
+        ...icones('weaponGroups.json', { base: 'objet/fleau', 'sacs-et-contenants': 'objet/tonneau' }),
+      });
+      const de = (id: string) => itemFromTrappingById(id, fab, undefined, undefined, fixe)!;
+      const h = structuredClone(etat.party[0]);
+      const [tenue, rangee, besace, lie, aLier] = [de('arme-simple'), de('dague'), { ...de('besace'), equipped: true }, { ...de('composant-d-incantation'), sortLie: 'mur-de-feu' }, de('composant-d-incantation')];
+      const vrac = { ...de('bourse'), trappingId: undefined, subType: undefined, shape: undefined };
+      h.items = [tenue, rangee, besace, lie, aLier, vrac];
+      h.loadouts = [{ id: 'l1', main: tenue.uid }, { id: 'l2', main: rangee.uid }];
+      h.activeLoadoutId = 'l1';
+      recomputeLoadout(h, fixe);
+      const f = ficheDuCombattant(h, () => undefined, fixe)!;
+      const par = new Map(f.possessions.map((p) => [p.uid, p]));
+      expect([tenue, rangee, besace, lie, aLier, vrac].map((x) => par.get(x.uid)?.etat)).toEqual([
+        { sorte: 'enMain' }, { sorte: 'autrePanoplie' }, { sorte: 'portee' }, { sorte: 'composant', lie: 'Mur de feu' }, { sorte: 'composant', lie: null }, null,
+      ]);
+      expect([tenue, rangee, besace, vrac].map((x) => par.get(x.uid)?.icone), 'le Groupe, la forme, la fiche, le repli')
+        .toEqual(['objet/fleau', 'objet/masque', 'objet/couronne', 'objet/divers']);
+      expect(f.armes.map((a) => a.icone), 'l’arme tenue, puis la rangée, par la même icône').toEqual(['objet/fleau', 'objet/masque']);
+    });
+  });
+
   it('l’armure par localisation : son id et son nom', () => {
     auLancement('dome', (etat) => {
       expect(ficheDuPorteur(etat, 'enemy-enc-dome-1')?.armure[0]).toEqual({ localisation: { id: 'tete', nom: 'Tête' }, pa: 3 });

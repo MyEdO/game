@@ -23,9 +23,9 @@ const catalogue = catalogueDeTest({
   'reglesOptionnelles.json': [...LIVRE_DE_SCENE['reglesOptionnelles.json'],
     { type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', ref: 'LDB 08 l.93-101', group: 'Social', kind: 'flag', default: false }],
   'trappings.json': [MAINS_NUES_DE_TEST, {
-    id: 'bourse', type: 'trappings', label: 'Bourse de fixture', categorie: 'trapping', subType: null, availability: null, price: null, qualities: [], source,
+    id: 'bourse', type: 'trappings', label: 'Bourse de fixture', accord: 'feminin', categorie: 'trapping', subType: null, availability: null, price: null, qualities: [], source,
   }, {
-    id: 'lame-de-fixture', type: 'trappings', label: 'Lame de fixture', categorie: 'melee', subType: null, availability: 'commune',
+    id: 'lame-de-fixture', type: 'trappings', label: 'Lame de fixture', accord: 'feminin', categorie: 'melee', subType: null, availability: 'commune',
     qualities: [], price: { gold: 0, silver: 0, brass: 1200 }, source, damage: { plusBF: true, flat: 4 },
   }],
   'calendarMonths.json': MOIS_DE_FIXTURE,

@@ -796,8 +796,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'mortSuspendue': return t('journal.mortSuspendue', { name });
     case 'retrait': return t(`journal.retrait.${f.raison}`, { name });
     case 'psychologie': {
-      const psych = refLabel('psychologies', { id: f.id });
       const src = lot?.libelle ? ` (${lot.libelle})` : '';
+      if ('trauma' in f) return t(`journal.psychologie.${f.trauma}`, { name, src });
+      const psych = refLabel('psychologies', { id: f.id });
       return f.valeur > 0 ? t('op.debutDePsychologie', { name, psych, src }) : t('op.finDePsychologie', { name, de: elision('de', psych), psych, src });
     }
     case 'privation': {
@@ -872,10 +873,11 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     }
     case 'effet': {
       const duree = fragmentPendant(f.duree);
-      const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.op);
+      const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.envers && f.op.op === 'grantPsychTrait' ? { ...f.op, cible: undefined } : f.op);
       const src = nomDeSource({ label: source });
+      const envers = f.envers ? t('journal.effet.envers', { envers: f.envers.nom }) : '';
       const lieu = f.lieu ? t('journal.effet.lieu', { lieu: f.lieu.nom }) : '';
-      return f.arme ? t('journal.effet.arme', { name, effet, arme: f.arme.nom, duree, src }) : t('journal.effet', { name, effet, lieu, duree, src });
+      return f.arme ? t('journal.effet.arme', { name, effet, arme: f.arme.nom, duree, src }) : t('journal.effet', { name, effet, envers, lieu, duree, src });
     }
     default: return null;
   }

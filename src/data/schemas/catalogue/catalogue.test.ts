@@ -119,7 +119,7 @@ describe('composer — les variantes du cœur de la partie (#1816)', () => {
 describe('profils d’objet sous le catalogue reçu', () => {
   const OBJET = 'objet-prive-de-la-composition';
   const fiche = (page: number, pageRevisee: number): NonNullable<LivreDeTest['trappings.json']>[number] => ({
-    id: OBJET, type: 'trappings', label: 'Objet privé de test', categorie: 'trapping',
+    id: OBJET, type: 'trappings', label: 'Objet privé de test', accord: 'masculin', categorie: 'trapping',
     subType: null, availability: null, qualities: [], price: null,
     source: { book: LIVRE, page },
     variants: [{ when: { rule: REGLE }, source: { book: LIVRE, page: pageRevisee } }],

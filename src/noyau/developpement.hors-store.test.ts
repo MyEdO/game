@@ -36,7 +36,7 @@ const CHARTE = 'charte-de-test';
 const source = { book: 'livre-de-base', page: 302 };
 const CATALOGUE = catalogueAvec({
   'trappings.json': [{
-    type: 'trappings', id: BOIS, label: 'Bois de test', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' }, qualities: [],
+    type: 'trappings', id: BOIS, label: 'Bois de test', accord: 'masculin', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' }, qualities: [],
     availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, source,
   }],
   'lieux-services.json': [{

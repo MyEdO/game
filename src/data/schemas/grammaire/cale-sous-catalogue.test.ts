@@ -18,7 +18,7 @@ const navigation = navigationDeTest(source, 1);
 function catalogueAvecCale(vivre?: typeof BISCUITS | typeof CONSERVES) {
   return catalogueDeTest({
     'trappings.json': [BISCUITS, CONSERVES, TONNEAU].map((id) => ({
-      id, type: 'trappings', label: id, categorie: 'trapping', subType: null,
+      id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null,
       availability: null, qualities: [], price: null, source,
     })),
     'vehicles.json': [{

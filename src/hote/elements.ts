@@ -13,6 +13,7 @@ import type {
   Etiquette,
   GesteDEdition,
   GesteDuNoyau,
+  GesteFermable,
   GesteDuCompendium,
   GesteDuBrouillon,
   IdDeCouche,
@@ -38,6 +39,9 @@ export type Ton = 'neutre' | (typeof TONS_DU_THEME)[number] | 'ferme';
  *  jouer (la case libre d'un emplacement rapide). */
 export interface Ligne {
   type: 'ligne'; id: string; ton: Ton; texte: string; detail: string | null; touche: Touche | null;
+  /** Les pages d'un parcours à étapes, chacune un bouton qui y va : la pressée, l'ouverte ; refusée, une page au-delà de
+   *  la première qui ne se quitte pas. Le texte dit l'ouverte et son rang. Le kit les rend, Godot non (`ChampDuKit`). */
+  etapes?: ChampDuKit<Bouton[]>;
   /** Une issue du prix avant le dé, en points de pourcentage. Le texte reste lisible seul. */
   enjeu?: { issue: string; pourcent: number; enPlus: boolean; seuil?: number; mefiance?: boolean };
   /** Les deux montants déjà libellés, pour barrer le prix initial. */
@@ -59,6 +63,8 @@ export interface Puce {
   type: 'puce'; id: string; ton: Ton; libelle: string; valeur: string | null; detail: string | null; jeu: Jeu | null;
   /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
   icone?: string;
+  /** ce qu'elle désigne, ouvert (`Bouton.page`). */
+  page?: Entite;
 }
 
 /** Une jauge : sa valeur courante sur son maximum, et ce qu'elle dit. */
@@ -105,10 +111,12 @@ export interface Jet {
   /** les réserves que son testeur peut dépenser sur ce Test, une puce par réserve (`reserve/<champ>`) ; absent : nul
    *  ne les dépense ici. Le kit les rend, Godot non (`ChampDuKit`). */
   reserves?: ChampDuKit<Puce[]>;
+  /** ce qu'il a tiré, ouvert (`Bouton.page`). */
+  page?: Entite;
 }
 
-/** Une entité de jeu et ce qui la décrit. */
-export interface Entite { type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[] }
+/** Une entité de jeu et ce qui la décrit ; `page` : ce qu'elle désigne, ouvert (`Bouton.page`). */
+export interface Entite { type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[]; page?: Entite }
 
 /** Un verbe de la partie et ses arguments. */
 export interface Appel { type: string; args: unknown[] }
@@ -182,6 +190,9 @@ export interface Bouton {
   touche: Touche | null;
   /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
   icone?: string;
+  /** ce qu'il désigne, ouvert : son nom nu, ses parts et ses faits en éléments placés par leur id ; le libellé dit le
+   *  même en mots, composé dans le même appel. Absent : rien à ouvrir. */
+  page?: Entite;
 }
 
 /**
@@ -205,6 +216,8 @@ export interface Choix {
   valeurs: Bouton[];
   /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
   icone?: string;
+  /** ce qu'il règle, ouvert (`Bouton.page`). */
+  page?: Entite;
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
@@ -377,10 +390,23 @@ export const bouton = (id: string, libelle: string, jeu: Jeu, presse = false, re
 export const boutonDeGeste = (id: string, libelle: string, g: GesteDuNoyau, refus: string | null, presse = false): Bouton =>
   bouton(id, libelle, { type: g.verbe, args: g.args }, presse, refus);
 
+/** Un formulaire d'un geste du noyau : chaque argument que le geste pose en saisie fixe, puis `saisies`. */
+export function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: string; args: unknown[] }; refus: string | null }, saisies: Saisie[]): Formulaire {
+  const fixes = f.geste.args.map((valeur, i): Saisie => ({ type: 'fixe', id: `${id}/${i}`, nom: String(i), optionnel: false, valeur }));
+  return { type: 'formulaire', id, libelle, verbe: f.geste.verbe, focus: false, refus: f.refus, champs: [...fixes, ...saisies.map((x) => ({ ...x, id: `${id}/${x.id}` }))] };
+}
+
+/** Un geste du noyau nommé en bouton (`boutonDeGeste`). */
+export const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }): Bouton => boutonDeGeste(id, g.libelle, g.geste, g.refus);
+
+
 /** Un choix (ou une liste) parmi les boutons `valeurs`. */
 export const choix = (id: string, libelle: string, valeurs: Bouton[], type: Choix['type'] = 'choix'): Choix => ({
   type, id, ton: 'neutre', libelle, focus: false, refus: null, valeurs,
 });
+
+/** Une entité `id` de nom `nom`, faite de `elements`, à son ton. */
+export const entite = (id: string, nom: string, elements: Element[], ton: Ton = 'neutre'): Entite => ({ type: 'entite', id, ton, nom, elements });
 
 /** Une ligne. */
 export const ligne = (id: string, texte: string, ton: Ton = 'neutre', detail: string | null = null): Ligne => ({ type: 'ligne', id, ton, texte, detail, touche: null });

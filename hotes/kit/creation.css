@@ -1,0 +1,139 @@
+/* La création d'un héros du kit (`creationDuHeros`, `creation.ts`), sur la scène fixe qui porte le héros neuf : la niche,
+   la frise, le choix de la page, le détail de l'élément pressé, le héros en création ; le mur, les panneaux et leurs
+   lignes sont ceux de la fiche (`heros.css`). Hors de cette scène, aucune règle. */
+/* la niche de la figure du héros neuf */
+.scene-fixe:has(#heros-neuf) .niche{flex:none;width:100%;height:100%;padding:4px;border-radius:2px;box-shadow:0 4px 10px var(--ombre),0 0 0 1px var(--contour)}
+.scene-fixe:has(#heros-neuf) .niche>div{width:100%;height:100%;background:radial-gradient(90% 70% at 50% 34%,#eadbb4,#d3bf90 60%,#b9a070);box-shadow:inset 0 0 0 1px var(--ombre),inset 0 0 22px var(--brou)}
+.scene-fixe:has(#heros-neuf) .niche svg{display:block;width:100%;height:100%}
+
+/* la création : la frise des pages, cochées, le ruban de l'ouverte, les clous à venir */
+.scene-fixe:has(#heros-neuf) #etapes .suite{position:absolute;left:24px;right:70px;top:0;bottom:0;display:flex;justify-content:space-between}
+.scene-fixe:has(#heros-neuf) #etapes .rail{position:absolute;top:27px;height:2px;background:rgba(0,0,0,.6);box-shadow:0 1px 0 var(--reflet)}
+.scene-fixe:has(#heros-neuf) #etapes .rail.fait{background:linear-gradient(180deg,var(--or-eclat),var(--laiton));box-shadow:0 1px 2px var(--ombre-forte)}
+.scene-fixe:has(#heros-neuf) .etape{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:18px}
+.scene-fixe:has(#heros-neuf) .etape>.clou{position:static;width:9px;height:9px;margin-top:5px}
+.scene-fixe:has(#heros-neuf) .etape>.rubrique{margin-top:4px;font-size:10.5px;line-height:13px;color:var(--creme-2);white-space:nowrap}
+.scene-fixe:has(#heros-neuf) .etape.a-venir>.rubrique{margin-top:8px;color:var(--eteint)}
+.scene-fixe:has(#heros-neuf) .etape.en-cours{padding-top:12px}
+.scene-fixe:has(#heros-neuf) .etape.en-cours>.ruban{position:static;transform:none;display:flex;align-items:baseline;gap:9px}
+.scene-fixe:has(#heros-neuf) .etape.en-cours>.ruban small{font-size:11.5px;color:var(--or-eclat)}
+.scene-fixe:has(#heros-neuf) #etapes .croix{right:13px;top:6px}
+/* le choix de la page, à ses places (`choix/*`) : la Caractéristique d'une ligne, une colonne de 32 ; les pas et le réglage
+   d'un compteur */
+.scene-fixe:has(#heros-neuf) #choix .place{display:flex;flex-direction:column}
+.scene-fixe:has(#heros-neuf) #choix .place>.filet:first-child{margin:4px 26px 5px}
+.scene-fixe:has(#heros-neuf) #choix .tete-l{flex:none;height:28px;margin:0 0 4px}
+.scene-fixe:has(#heros-neuf) .ligne-de-liste>.pas{flex:none}
+.scene-fixe:has(#heros-neuf) .ligne-de-liste .moins-plus{flex:none}
+.scene-fixe:has(#heros-neuf) .methodes .etiquette{margin-left:auto}
+.scene-fixe:has(#heros-neuf) .tirage-c{display:flex;align-items:center;gap:10px;height:44px;margin-top:4px}
+.scene-fixe:has(#heros-neuf) .tirage-c>.l{flex:1}
+.scene-fixe:has(#heros-neuf) .tirage-c .plaque{flex:none;width:250px}
+/* le détail de l'élément pressé : le profil, la page de la Caractéristique, les jets qu'elle échange, ses faits */
+.scene-fixe:has(#heros-neuf) .page-c{display:flex;flex-direction:column;align-items:center;height:100%}
+.scene-fixe:has(#heros-neuf) .page-c>*{flex:none}
+.scene-fixe:has(#heros-neuf) .page-c>.titre{text-align:center;max-width:100%;overflow:hidden}
+.scene-fixe:has(#heros-neuf) .page-c>.sous-titre{white-space:nowrap}
+.scene-fixe:has(#heros-neuf) .page-c>.filet{align-self:stretch;margin:7px 40px}
+.scene-fixe:has(#heros-neuf) .page-c>.rub{align-self:stretch;margin:10px 0 5px}
+.scene-fixe:has(#heros-neuf) .faits.pied{margin-top:auto}
+.scene-fixe:has(#heros-neuf) .vignette{align-self:stretch;flex:none;height:96px;padding:3px;border-radius:2px;box-shadow:0 3px 8px var(--brou),0 0 0 1px var(--contour)}
+.scene-fixe:has(#heros-neuf) .vignette>svg{display:block;width:100%;height:100%;box-shadow:inset 0 0 0 1px var(--noir)}
+.scene-fixe:has(#heros-neuf) .attributs{display:flex;gap:5px;margin-top:2px}
+/* le signe astral : le jet tiré et l'option gardée, la liste des signes en deux colonnes, la table du d10 et ses pastilles */
+.scene-fixe:has(#heros-neuf) .tirage{display:flex;gap:18px;align-items:center}
+.scene-fixe:has(#heros-neuf) .tirage .col{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.scene-fixe:has(#heros-neuf) #choix .tirage{flex:none;height:72px}
+.scene-fixe:has(#heros-neuf) #choix .place>.defile{flex:1}
+.scene-fixe:has(#heros-neuf) #choix .defile>*{flex:none}
+.scene-fixe:has(#heros-neuf) .deux{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.scene-fixe:has(#heros-neuf) .pan .rub+.deux{margin-top:3px}
+.scene-fixe:has(#heros-neuf) .pills{display:flex;flex-wrap:wrap;gap:5px}
+.scene-fixe:has(#heros-neuf) .pills>.etiquette{position:relative}
+.scene-fixe:has(#heros-neuf) .variante{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;margin-top:6px}
+.scene-fixe:has(#heros-neuf) .variante .pills{grid-column:1 / -1;gap:4px}
+.scene-fixe:has(#heros-neuf) .pan.signe .tirage{margin-bottom:-2px}
+.scene-fixe:has(#heros-neuf) .pan.signe .tirage .etiquette{margin-left:auto}
+.scene-fixe:has(#heros-neuf) .pan.signe .filet{margin:6px 26px}
+.scene-fixe:has(#heros-neuf) .pan.signe .page-c>.vignette{margin-top:2px}
+.scene-fixe:has(#heros-neuf) .profil-c{align-self:stretch;flex:none;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.25)}
+.scene-fixe:has(#heros-neuf) .profil-c>.fond{display:grid;grid-template-columns:repeat(6,1fr)}
+.scene-fixe:has(#heros-neuf) .profil-c .c{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0}
+.scene-fixe:has(#heros-neuf) .profil-c .c+.c{border-left:1px solid var(--filet-encre)}
+.scene-fixe:has(#heros-neuf) .profil-c .c:nth-child(n+7){border-top:1px solid var(--filet-encre)}
+.scene-fixe:has(#heros-neuf) .profil-c .c:nth-child(7){border-left:0}
+.scene-fixe:has(#heros-neuf) .profil-c .c.carr::before{content:"";position:absolute;inset:2px;border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.45);box-shadow:0 0 0 1px var(--contour)}
+.scene-fixe:has(#heros-neuf) .profil-c .c>*{position:relative}
+.scene-fixe:has(#heros-neuf) .profil-c .ab{font-family:"Fell SC";font-size:12px;line-height:14px;letter-spacing:1px;color:var(--rouille)}
+.scene-fixe:has(#heros-neuf) .profil-c .v{font-family:"Chiffres";font-size:19px;line-height:23px;color:var(--encre)}
+.scene-fixe:has(#heros-neuf) .profil-c .pts{height:22px;display:grid;place-items:center;font-family:"Fell SC";font-size:10px;letter-spacing:.6px;color:var(--rouille)}
+.scene-fixe:has(#heros-neuf) .profil-c .pts.nb{font-family:"Chiffres";font-size:13.5px;font-weight:600;letter-spacing:0;color:var(--encre-2)}
+.scene-fixe:has(#heros-neuf) .jets{align-self:stretch;display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:2px 0}
+.scene-fixe:has(#heros-neuf) .jet{display:flex;align-items:center;gap:5px;padding:2px 6px 2px 2px;border:2px solid transparent;border-radius:3px}
+.scene-fixe:has(#heros-neuf) .jet i{font-family:"Fell SC";font-style:normal;font-size:11px;letter-spacing:.8px;color:var(--rouille)}
+.scene-fixe:has(#heros-neuf) .jet.pris{border-color:var(--laiton);background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour)}
+/* les Compétences : la liste et ses paliers ou ses réglages, les points d'espèce (hors des clous, LDB 05 l.535), les
+   comptes au pied ; au détail, les cartes des Compétences prises à chaque palier, le Test de la pressée, le filigrane */
+.scene-fixe:has(#heros-neuf) .ligne-de-liste>.etiquette.rectangle,.scene-fixe:has(#heros-neuf) .competence>.etiquette.rectangle{width:32px;justify-content:center}
+.scene-fixe:has(#heros-neuf) .paliers{flex:none;display:flex;gap:5px}
+.scene-fixe:has(#heros-neuf) .paliers .etiquette{width:32px;justify-content:center}
+.scene-fixe:has(#heros-neuf) .race.sans{visibility:hidden}
+.scene-fixe:has(#heros-neuf) .race>.etiquette{width:32px;justify-content:center}
+.scene-fixe:has(#heros-neuf) .comptes{display:flex;align-items:center;gap:9px;margin-top:9px}
+.scene-fixe:has(#heros-neuf) #choix .comptes:first-child{margin-top:0}
+.scene-fixe:has(#heros-neuf) .rangee{align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scene-fixe:has(#heros-neuf) .competence{position:relative;min-height:74px;padding:6px 8px 7px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
+.scene-fixe:has(#heros-neuf) .competence .disque{position:absolute;right:6px;top:6px}
+.scene-fixe:has(#heros-neuf) .competence .n{margin-top:5px;font-family:"Fell";font-size:14.5px;line-height:17px;color:var(--encre);white-space:nowrap;overflow:hidden}
+.scene-fixe:has(#heros-neuf) .competence .calc{font-size:11px;color:var(--encre-2)}
+.scene-fixe:has(#heros-neuf) .competence.vide{border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;display:grid;place-items:center}
+.scene-fixe:has(#heros-neuf) .competence.vide span{font-family:"Fell SC";font-size:12px;letter-spacing:1px;color:var(--rouille)}
+.scene-fixe:has(#heros-neuf) .test{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:2px}
+.scene-fixe:has(#heros-neuf) .test b{font-family:"Fell";font-weight:400;font-size:15px;color:var(--encre)}
+.scene-fixe:has(#heros-neuf) .page-c>.pills{align-self:stretch}
+.scene-fixe:has(#heros-neuf) .filigrane{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);opacity:.5}
+/* les Talents : les acquis cochés et leur raison, les tirés à leur sceau, le Talent ouvert à son médaillon, ses faits, les
+   sorts qu'il inclut en pastilles (la raison d'un refus à droite), sa description au pied après eux */
+.scene-fixe:has(#heros-neuf) .talents .ligne-de-liste .raison{margin-left:auto}
+.scene-fixe:has(#heros-neuf) .tire{display:flex;align-items:center;gap:10px;height:38px}
+.scene-fixe:has(#heros-neuf) .tire>.ligne-de-liste{flex:1}
+.scene-fixe:has(#heros-neuf) .tire .plaque{flex:none}
+.scene-fixe:has(#heros-neuf) .talents .page-c>.medaillon{margin-top:6px}
+.scene-fixe:has(#heros-neuf) .page-c>.tete-l{align-self:stretch}
+.scene-fixe:has(#heros-neuf) .mineurs{gap:4px}
+.scene-fixe:has(#heros-neuf) .mineurs .bulle-refus{left:calc(100% + 11px);bottom:auto;top:50%;transform:translateY(-50%)}
+.scene-fixe:has(#heros-neuf) .mineurs .bulle-refus::before{left:-5px;bottom:auto;top:calc(50% - 5px);box-shadow:-2px 2px 0 var(--contour)}
+.scene-fixe:has(#heros-neuf) .prose.pied{margin-top:auto}
+/* les possessions : la bourse tombée et sa somme, le choix du niveau en trois colonnes, les dotations en lignes ; au
+   détail, le bagage à ses vignettes, l'objet pris au pied */
+.scene-fixe:has(#heros-neuf) .trois:not(.faits){display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px}
+.scene-fixe:has(#heros-neuf) .pan .rub+.trois:not(.faits){margin-top:3px}
+.scene-fixe:has(#heros-neuf) .possessions .tirage .col .somme{font-size:23px;line-height:26px;color:var(--encre)}
+.scene-fixe:has(#heros-neuf) .objets{align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px}
+.scene-fixe:has(#heros-neuf) .objet{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.scene-fixe:has(#heros-neuf) .objet .img{width:68px;height:68px;padding:3px;border-radius:2px;box-shadow:0 3px 6px var(--brou),0 0 0 1px var(--contour)}
+.scene-fixe:has(#heros-neuf) .objet .img>div{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(90% 90% at 40% 30%,#4a3020,var(--chene-nuit) 78%);box-shadow:inset 0 0 0 1px var(--noir),inset 0 0 14px var(--ombre)}
+.scene-fixe:has(#heros-neuf) .objet .img svg{width:52px;height:52px}
+.scene-fixe:has(#heros-neuf) .objet.choisi .img{box-shadow:0 3px 6px var(--brou),0 0 0 1px var(--contour),0 0 14px var(--halo-vif)}
+.scene-fixe:has(#heros-neuf) .objet b{font-family:"Fell";font-weight:400;font-size:13px;line-height:15px;color:var(--encre);text-align:center}
+.scene-fixe:has(#heros-neuf) .objet i{font-family:"Fell SC";font-style:normal;font-size:11px;letter-spacing:.8px;line-height:13px;color:var(--rouille);white-space:nowrap}
+.scene-fixe:has(#heros-neuf) .dots{row-gap:0}
+.scene-fixe:has(#heros-neuf) .dot{display:flex;align-items:baseline;gap:8px;height:28px;padding-top:5px;font-family:"Fell";font-size:15px;color:var(--encre);border-bottom:1px solid var(--filet-encre);white-space:nowrap;min-width:0}
+.scene-fixe:has(#heros-neuf) .dot>span{min-width:0;overflow:hidden}
+.scene-fixe:has(#heros-neuf) .dot small{font-family:"Fell SC";font-size:11px;letter-spacing:.8px;color:var(--rouille)}
+.scene-fixe:has(#heros-neuf) .dot>span small{font-family:"Fell";font-size:13px;letter-spacing:0;color:var(--encre-2)}
+.scene-fixe:has(#heros-neuf) .objet-pris{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:auto;padding:8px 12px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
+.scene-fixe:has(#heros-neuf) .objet-pris .chiffres{margin-left:auto;font-size:15px;color:var(--encre)}
+/* le héros en création : sa figure et ce qu'il a retenu ; un libellé d'acquis passe à la ligne au séparateur, sa marque de
+   PX avec lui, qui déborde la ligne de sa rubrique sans la grandir */
+.scene-fixe:has(#heros-neuf) #heros-neuf>.fond{display:flex;gap:12px}
+.scene-fixe:has(#heros-neuf) #heros-neuf .niche{width:104px}
+.scene-fixe:has(#heros-neuf) .acquis{flex:1;min-width:0;display:flex;flex-direction:column}
+.scene-fixe:has(#heros-neuf) .acquis>.nom-propre{flex:none;white-space:nowrap;overflow:hidden;margin-bottom:4px}
+.scene-fixe:has(#heros-neuf) .acquis>.libelle-valeur{margin-bottom:4px}
+.scene-fixe:has(#heros-neuf) .acquis .libelle-valeur>.rub{white-space:normal}
+.scene-fixe:has(#heros-neuf) .acquis .rub>.etiquette{margin:-3px 0 -3px 6px}
+.scene-fixe:has(#heros-neuf) .acquis .gestes{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.scene-fixe:has(#heros-neuf) .acquis .gestes .plaque{flex:none}
+.scene-fixe:has(#heros-neuf) .acquis .gestes .bulle-refus{left:auto;right:0;transform:none}
+.scene-fixe:has(#heros-neuf) .acquis .gestes .bulle-refus::before{left:auto;right:60px}

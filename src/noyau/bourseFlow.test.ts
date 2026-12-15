@@ -33,7 +33,7 @@ const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 // LDB 64 l.11
 const CAT = catalogueDeTest({
   'trappings.json': [{
-    id: 'bourse', type: 'trappings', label: 'Bourse de la partie', categorie: 'trapping', subType: null,
+    id: 'bourse', type: 'trappings', label: 'Bourse de la partie', accord: 'feminin', categorie: 'trapping', subType: null,
     availability: null, price: null, qualities: [], source: { book: 'livre-de-base', page: 301 },
   }],
 });

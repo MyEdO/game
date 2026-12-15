@@ -121,7 +121,7 @@ const CAT = catalogueDeTest({
     },
   ],
   'trappings.json': [{
-    id: DAGUE, type: 'trappings', label: 'Dague du banc', categorie: 'melee', subType: null,
+    id: DAGUE, type: 'trappings', label: 'Dague du banc', accord: 'feminin', categorie: 'melee', subType: null,
     qualities: [], availability: null, price: null, source: personnage.source,
   }],
 });

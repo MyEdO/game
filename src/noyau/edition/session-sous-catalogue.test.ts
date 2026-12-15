@@ -204,7 +204,7 @@ it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalo
     'creatures.json': [ficheDuPorteur],
     'planDeBestiaire.json': [{ id: 'humain', type: 'planDeBestiaire', label: 'Humain de la fixture', omis: 'fixture', localisations: 'humanoide', source }],
     'trappings.json': [{
-      id: 'mains-nues', type: 'trappings', label: 'Mains nues de la fixture', categorie: 'melee',
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues de la fixture', accord: 'femininPluriel', categorie: 'melee',
       subType: null, availability: null, qualities: [], price: null, unarmed: true,
       damage: { plusBF: true, flat: 0 }, source: { ...source, page: 294 },
     }],
@@ -215,7 +215,7 @@ it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalo
     'trappings.json': [
       ...commun['trappings.json'],
       {
-        id, type: 'trappings', label: 'Chemise de mailles de la suite', categorie: 'armor', subType: { id: 'mailles' },
+        id, type: 'trappings', label: 'Chemise de mailles de la suite', accord: 'feminin', categorie: 'armor', subType: { id: 'mailles' },
         loc: 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
       },
     ],

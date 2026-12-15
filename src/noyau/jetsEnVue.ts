@@ -93,6 +93,7 @@ import {
   type FaitDeChargement,
   type FaitDeChute,
   type FaitDeJauge,
+  type IssueDeMaladie,
   type IssueDObjet,
   type MitigationDesBlessures,
   type ObjetTenu,
@@ -327,10 +328,11 @@ export interface DetailDePlanDInvention {
  * @contrat Vue
  * Le détail d'une conséquence de genre `psychologie`.
  */
-export interface DetailDePsychologie {
+export type DetailDePsychologie =
   /** L'identifiant de l'état psychologique. */
-  id: string;
-}
+  | { id: string }
+  /** Le trauma subi. LDB 21 l.95 */
+  | { trauma: 'cauchemars' };
 
 /**
  * @contrat Vue
@@ -369,6 +371,14 @@ export interface DetailDeSequelle {
 export interface DetailDeMaladie {
   /** L'id de la maladie (`maladies.json`). */
   id: string;
+  /** Genre `maladie` : ce qui lui arrive, `contractee`, `declaree`, `gangrene`, `guerie`, `aggravee` ou `muee`. LDB 20 l.10-14 */
+  issue?: IssueDeMaladie['issue'];
+  /** Les échecs cumulés d'une Gangrène. LDB 20 l.176 */
+  echecs?: number;
+  /** La Localisation perdue à la Gangrène. LDB 20 l.176 */
+  perdue?: true;
+  /** L'id de la maladie qui la remplace, aggravée ou muée (`maladies.json`). LDB 20 l.200 ; EDOC 08 l.122 */
+  vers?: string;
 }
 
 /**
@@ -570,7 +580,8 @@ export interface ConsequenceEnVue {
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un combattant qui meurt ou qui sort de la rencontre,
    *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, +1 d'un objet réparé, nombre d'objets reçus,
-   *  +1 d'une affliction psychologique où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
+   *  +1 d'une affliction psychologique où il tombe ou d'un trauma subi et −1 de celle dont il sort,
+   *  +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
    *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise,
    *  +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
    *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté, −1 d'une

@@ -47,6 +47,7 @@ import { listeEt, t } from '../../i18n';
 import {
   createHero,
   resolveSpeciesTalentsDetail,
+  type TalentDEspece,
   competencesDeCarriere,
   repartitionDeCarriere,
   speciesSkillDefaults,
@@ -745,19 +746,11 @@ export function speciesTalentRandomTables(d: CreatorDraft, cat: Catalogue = cata
 export function speciesTalentRandomCount(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number {
   return speciesTalentRandomTables(d, cat).reduce((n, a) => n + a.pick, 0);
 }
-/** Un Talent tiré (`TalentDEspece.tirage`) ; `auMaxi` : doublon dont le Maxi est déjà atteint
- *  (LDB 10 l.18), sans effet s'il est gardé ; `utilisations` : le pool de `rollRandomTalent`
- *  (`specPoolOf`, LDB 10 l.17), vide quand la table fixe la spécialisation (CRB 006 l.35) ; `utilisationChoisie` :
- *  `randomSpecPicks[adresse]` s'il est de ce pool. */
-export interface TirageDeTalent {
-  ref: RefDesignee;
-  adresse: AdresseDeCreation;
-  rang: number;
-  doublon: boolean;
-  auMaxi: boolean;
-  utilisations: string[];
-  utilisationChoisie: string | null;
-}
+/** Un Talent tiré (`TalentDEspece.tirage` : son adresse, son rang, le dé de sa table et le jet qui l'a tiré) ;
+ *  `auMaxi` : doublon dont le Maxi est déjà atteint (LDB 10 l.18), sans effet s'il est gardé ; `utilisations` : le pool
+ *  de `rollRandomTalent` (`specPoolOf`, LDB 10 l.17), vide quand la table fixe la spécialisation (CRB 006 l.35) ;
+ *  `utilisationChoisie` : `randomSpecPicks[adresse]` s'il est de ce pool. */
+export type TirageDeTalent = NonNullable<TalentDEspece['tirage']> & { ref: RefDesignee; auMaxi: boolean; utilisationChoisie: string | null };
 /** Les Talents tirés (LDB 05 l.484, l.514-531), tels que le geste 5c les découvre — VIDE tant que le
  *  joueur n'a pas tiré (#393 agentivité). Utilisation : `withRandomTalentSpec` ; relance : `rerollDraftTalent`. */
 export function speciesTalentRandomDrawn(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TirageDeTalent[] {

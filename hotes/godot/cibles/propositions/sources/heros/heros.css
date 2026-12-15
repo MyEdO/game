@@ -31,24 +31,18 @@
 .deux{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
 .trois{display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px}
 .pan .rub+.lignes,.pan .rub+.deux,.pan .rub+.trois{margin-top:3px}
-.pan .lignes+.rub,.pan .deux+.rub,.pan .trois+.rub,.pan .tire+.rub{margin-top:10px}
+.pan .lignes+.rub,.pan .deux+.rub,.pan .trois+.rub{margin-top:10px}
 .ligne-de-liste .bulle-refus{left:auto;right:6px;top:calc(100% + 11px);bottom:auto;transform:none}
 .ligne-de-liste .bulle-refus::before{left:auto;right:24px;top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
 .ligne-de-liste .raison{font-family:"Fell SC";font-size:10.5px;letter-spacing:.9px;color:var(--rouille)}
 /* la Caractéristique d'une ligne : une colonne de 32 */
-:is(.ligne-de-liste,.competence)>.etiquette.rectangle{width:32px;justify-content:center}
+.ligne-de-liste>.etiquette.rectangle{width:32px;justify-content:center}
 .val{flex:none;font-family:"Chiffres";font-size:14px;font-weight:600;color:var(--encre);min-width:24px;text-align:right}
-.comptes{display:flex;align-items:center;gap:9px;margin-top:9px}
 .trou{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--trait-encre);background:rgba(60,40,20,.08)}
 .tirage{display:flex;gap:18px;align-items:center}
 .tirage .col{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 
-/* paliers, clous d'Augmentation */
-.paliers{flex:none;display:flex;gap:5px}
-.paliers>.etiquette{width:32px;justify-content:center}
-/* l'Augmentation de race, rappelée sur la page de la carrière : hors des dix clous (LDB 05 l.535) */
-.race.sans{visibility:hidden}
-.race>.etiquette{width:32px;justify-content:center}
+/* clous d'Augmentation */
 .ligne-de-liste>.pas{flex:none}
 .ligne-de-liste .moins-plus{flex:none}
 
@@ -59,9 +53,8 @@
 .page-c>.sous-titre{white-space:nowrap}
 .page-c>.filet{align-self:stretch;margin:7px 40px}
 .page-c>.rub{align-self:stretch;margin:10px 0 5px}
-.page-c>.pills,.page-c>.tete-l{align-self:stretch}
+.page-c>.pills{align-self:stretch}
 .prose{margin:6px 0 0;font-family:"Spectral";font-size:13px;line-height:18px;color:var(--encre);text-align:left;align-self:stretch}
-.prose.pied{margin-top:auto}
 .vignette{align-self:stretch;flex:none;height:96px;padding:3px;border-radius:2px;box-shadow:0 3px 8px var(--brou),0 0 0 1px var(--contour)}
 .vignette>svg{display:block;width:100%;height:100%;box-shadow:inset 0 0 0 1px var(--noir)}
 .faits{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
@@ -71,9 +64,8 @@
 .attributs{display:flex;gap:5px;margin-top:2px}
 .pills{display:flex;flex-wrap:wrap;gap:5px}
 .pills>.etiquette{position:relative}
-.filigrane{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);opacity:.5}
 
-/* ───────── création : la colonne du choix, ses places (`choix/*`, `../rendu.js`) ───────── */
+/* ───────── création : la colonne du choix, ses places (`choix/*`, `PLACES` de `hotes/kit/ecran.ts`) ───────── */
 #choix .place{display:flex;flex-direction:column}
 #choix .place>.filet:first-child{margin:4px 26px 5px}
 #choix .tete-l{flex:none;height:28px;margin:0 0 4px}
@@ -81,14 +73,9 @@
 #choix .place>.defile{flex:1}
 #choix .defile>*{flex:none}
 #choix .tirage{flex:none;height:72px}
-#choix .comptes:first-child{margin-top:0}
 #choix .ligne-ecrite{margin-top:0}
 
-/* ───────── création : les Caractéristiques ───────── */
-.methodes .etiquette{margin-left:auto}
-.tirage-c{display:flex;align-items:center;gap:10px;height:44px;margin-top:4px}
-.tirage-c>.l{flex:1}
-.tirage-c .plaque{flex:none;width:250px}
+/* ───────── création : le profil de la présentation ───────── */
 .profil-c{align-self:stretch;flex:none;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.25)}
 .profil-c>.fond{display:grid;grid-template-columns:repeat(6,1fr)}
 .profil-c .c{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0}
@@ -101,10 +88,6 @@
 .profil-c .v{font-family:"Chiffres";font-size:19px;line-height:23px;color:var(--encre)}
 .profil-c .pts{height:22px;display:grid;place-items:center;font-family:"Fell SC";font-size:10px;letter-spacing:.6px;color:var(--rouille)}
 .profil-c .pts.nb{font-family:"Chiffres";font-size:13.5px;font-weight:600;letter-spacing:0;color:var(--encre-2)}
-.jets{align-self:stretch;display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:2px 0}
-.jet{display:flex;align-items:center;gap:5px;padding:2px 6px 2px 2px;border:2px solid transparent;border-radius:3px}
-.jet i{font-family:"Fell SC";font-style:normal;font-size:11px;letter-spacing:.8px;color:var(--rouille)}
-.jet.pris{border-color:var(--laiton);background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour)}
 
 /* ───────── création : le signe astral ───────── */
 .signe .tirage{margin-bottom:-2px}
@@ -114,44 +97,6 @@
 .variante .pills{grid-column:1 / -1;gap:4px}
 .signe .page-c>.vignette{margin-top:2px}
 
-/* ───────── création : les Compétences ───────── */
-.rangee{align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.competence{position:relative;min-height:74px;padding:6px 8px 7px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
-.competence .disque{position:absolute;right:6px;top:6px}
-.competence .n{margin-top:5px;font-family:"Fell";font-size:14.5px;line-height:17px;color:var(--encre);white-space:nowrap;overflow:hidden}
-.competence .calc{font-size:11px;color:var(--encre-2)}
-.competence.vide{border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;display:grid;place-items:center}
-.competence.vide span{font-family:"Fell SC";font-size:12px;letter-spacing:1px;color:var(--rouille)}
-.test{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:2px}
-.test b{font-family:"Fell";font-weight:400;font-size:15px;color:var(--encre)}
-
-/* ───────── création : les Talents ───────── */
-.talents .ligne-de-liste .raison{margin-left:auto}
-.tire{display:flex;align-items:center;gap:10px;height:38px}
-.tire>.ligne-de-liste{flex:1}
-.tire .plaque{flex:none}
-.talents .page-c>.medaillon{margin-top:6px}
-.mineurs{gap:4px}
-.mineurs .bulle-refus{left:calc(100% + 11px);bottom:auto;top:50%;transform:translateY(-50%)}
-.mineurs .bulle-refus::before{left:-5px;bottom:auto;top:calc(50% - 5px);box-shadow:-2px 2px 0 var(--contour)}
-
-/* ───────── création : les possessions ───────── */
-.possessions .tirage .col .somme{font-size:23px;line-height:26px;color:var(--encre)}
-.objets{align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px}
-.objet{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.objet .img{width:68px;height:68px;padding:3px;border-radius:2px;box-shadow:0 3px 6px var(--brou),0 0 0 1px var(--contour)}
-.objet .img>div{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(90% 90% at 40% 30%,#4a3020,var(--chene-nuit) 78%);box-shadow:inset 0 0 0 1px var(--noir),inset 0 0 14px var(--ombre)}
-.objet .img svg{width:52px;height:52px}
-.objet.choisi .img{box-shadow:0 3px 6px var(--brou),0 0 0 1px var(--contour),0 0 14px var(--halo-vif)}
-.objet b{font-family:"Fell";font-weight:400;font-size:13px;line-height:15px;color:var(--encre);text-align:center}
-.objet i{font-family:"Fell SC";font-style:normal;font-size:11px;letter-spacing:.8px;line-height:13px;color:var(--rouille);white-space:nowrap}
-.dots{row-gap:0}
-.dot{display:flex;align-items:baseline;gap:8px;height:28px;padding-top:5px;font-family:"Fell";font-size:15px;color:var(--encre);border-bottom:1px solid var(--filet-encre);white-space:nowrap;min-width:0}
-.dot>span{min-width:0;overflow:hidden}
-.dot small{font-family:"Fell SC";font-size:11px;letter-spacing:.8px;color:var(--rouille)}
-.dot>span small{font-family:"Fell";font-size:13px;letter-spacing:0;color:var(--encre-2)}
-.objet-pris{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:auto;padding:8px 12px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
-.objet-pris .chiffres{margin-left:auto;font-size:15px;color:var(--encre)}
 
 /* ───────── création : l'identité ───────── */
 .plaques{display:flex;gap:8px;margin-top:5px}
@@ -225,33 +170,7 @@
 .acquis .gestes .bulle-refus{left:auto;right:0;transform:none}
 .acquis .gestes .bulle-refus::before{left:auto;right:60px}
 
-/* ───────── la fiche : les possessions ───────── */
-.sections>.fond{display:flex;flex-direction:column}
-.sections .rub+.sets{margin-top:10px}
-.sets{display:flex;gap:10px}
-.set{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;height:46px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
-.set.en-main{border:2px solid var(--laiton);background:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou)}
-.set.neuf{flex:none;width:46px;display:grid;grid-template-columns:none;place-items:center;border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;color:var(--encre-2)}
-.main{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:6px;padding:0 9px;min-width:0;color:var(--encre)}
-.main+.main{border-left:1px solid var(--filet-encre)}
-.main i{grid-column:1 / -1;font-family:"Fell SC";font-style:normal;font-size:10px;line-height:13px;letter-spacing:.9px;color:var(--rouille);white-space:nowrap}
-.main b{font-family:"Fell";font-weight:400;font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden}
-.main.vide b{grid-column:1 / -1;font-style:italic;color:rgba(42,29,18,.5)}
-.main.refusee i{color:rgba(90,58,28,.55)}
-.set .oter{position:absolute;right:-8px;top:-9px}
-.set .oter .bulle-refus{left:auto;right:-50px;bottom:calc(100% + 5px);transform:none}
-.set .oter .bulle-refus::before{left:auto;right:55px}
-.inventaire{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:16px;margin-top:8px}
-.inventaire .liste>.rub{margin-top:6px}
-.inventaire .liste>.rub:first-child{margin-top:0}
-.ouvert{display:flex;flex-direction:column;gap:4px;padding:9px 12px 10px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.34);box-shadow:0 2px 6px var(--brou);min-width:0}
-.ouvert .deux{column-gap:8px}
-.ouvert .ligne-de-liste>.plaque{flex:none;width:76px}
-.ouvert .nature{font-style:italic;margin:0}
-.gestes-o{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.gestes-o .plaque:has(.prix),.gestes-o .plaque:is(:first-child,:has(.prix)+*):is(:last-child,:has(+.plaque .prix)){grid-column:1 / -1}
-.gestes-o .bulle-refus{left:auto;right:0;transform:none}
-.gestes-o .bulle-refus::before{left:auto;right:60px}
+/* le coût au bout d'une ligne */
 .cout{margin-left:auto;font-family:"Chiffres";font-size:11.5px;font-weight:600;color:var(--encre-2)}
 .ligne-de-liste.choisie .cout{color:var(--encre)}
 

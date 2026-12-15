@@ -42,6 +42,7 @@ function construireNarratif(): NarratifBlock {
       id: ID_CLE_DU_CAVEAU,
       type: 'trappings',
       label: 'Clé en fer',
+      accord: 'feminin',
       categorie: 'trapping',
       subType: { id: 'outils-et-necessaires' },
       enc: 0,

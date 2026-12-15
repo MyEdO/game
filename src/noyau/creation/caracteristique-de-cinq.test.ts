@@ -65,7 +65,7 @@ describe('sous la création 4e, la Caractéristique à base −5 ne lance qu’u
     const d = withCharMode(tire(VARIEES, cat4e), 'reassigne');
     const ligne = (cle: CharKey) => {
       const r = rubriquesDeLaPage(d, 'chars', undefined, cat4e).find((x) => x.id === `carac/${cle}`);
-      return r?.genre === 'choix' ? r.options.map((o) => (o.genre === 'nombre' ? o.n : null)) : null;
+      return r?.genre === 'choix' ? r.options.map((o) => (o.genre === 'jet' ? o.n : null)) : null;
     };
     expect(ligne(SOC)).toEqual(CHAR_KEYS.map((_, j) => draftChars(withAssignment(d, SOC, j), cat4e)[SOC]));
     expect(ligne('force')).toEqual(charRollPairs(d).map(([a, b]) => a + b));

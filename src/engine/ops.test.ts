@@ -49,7 +49,7 @@ const invocation = 'invocation-des-ops';
 
 type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];
 const arme = (id: string, label: string, options: Partial<ObjetDeTest> = {}): ObjetDeTest => ({
-  id, label, type: 'trappings', categorie: 'melee', subType: null, availability: null, price: null, qualities: [],
+  id, label, type: 'trappings', accord: 'masculin', categorie: 'melee', subType: null, availability: null, price: null, qualities: [],
   damage: { flat: 2, plusBF: true }, source, ...options,
 });
 const priereDeTest = (id: string, family: 'beni' | 'invocation', mod: number): NonNullable<LivreDeTest['spells.json']>[number] => ({
