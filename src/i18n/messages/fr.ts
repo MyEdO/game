@@ -705,6 +705,7 @@ export const fr = {
   'ecran.designation.creneau': 'choix de carrière',
   'ecran.designation.composant': 'lié à {spell}',
   'ecran.designation.personne': 'Personne désignée',
+  'ecran.chute': 'Chute de {m}\u00a0m',
   'ecran.aideMedicale': 'Aide Médicale',
   'ecran.ivresse': 'Ivresse',
   'ecran.experience': 'PX',
@@ -1996,8 +1997,6 @@ export const fr = {
   'op.blessures': '{name} subit {n} Blessure(s){mitig}{src}.',
   'op.soin': '{name} regagne {n} Blessure(s).',
   'op.soinNul': '{name} ne regagne aucune Blessure.',
-  'op.chute': '{name} — {table} : chute de {m} m.',
-  'op.chute.sansTable': '{name} : chute de {m} m.',
   // Les deux DÉS de la chute, tels que la porte les montre (#1508) — la hauteur (MDG 13 l.684) puis les
   // Dégâts (LDB 15 l.80). Le libellé dit ce que le dé DÉCIDE, l'unité vit sur la déclaration.
   'op.chute.deHauteur': 'Hauteur de chute — {table}',
@@ -2206,12 +2205,8 @@ export const fr = {
   // chacun tombe sous `pf.spellAlreadyKnown` ou `pf.spellCannotLearn`, d'où les deux causes.
   'eff.sortSansApprenti': 'Personne ne peut apprendre {spell} (déjà connu ou Talent manquant).',
   'eff.navirePossede': 'Le groupe prend possession du navire : {name}.',
-  // Ce QU'UN tombant encaisse, dit à la résolution de son dé de chute (applier `chuteDe`, #1508) —
-  // même forme que la ligne de l'op `fall`.
+  // La hauteur d'un tentant dans l'enjeu de la chute volontaire à plusieurs hauteurs (`suiteDeLaChute`).
   'eff.chuteDeLaCible': '{name} — chute de {m} m.',
-  // L'Effet d'auteur ANNONCE la chute ; ce que chacun encaisse se dit à la résolution de SON dé
-  // (étape à dé nu ouverte par `ouvrirChute`, #1508).
-  'eff.chuteOuverte': 'Chute de {m}\u00a0m : {noms}.',
   'eff.rituelGaranti': '{name} incante {sort} (rituel garanti).',
   'eff.chuteAtterrissageRefuse': 'Chute annulée : rien ne porterait le groupe à l’arrivée.',
   'eff.titreDeMaladie': 'Maladie — {disease}',
@@ -4735,6 +4730,8 @@ export const fr = {
   'journal.designation.personne': '{src} : {personne} est la personne désignée pour {name}.',
   'journal.monture.monte': '{name} enfourche {monture}.',
   'journal.monture.descend': '{name} quitte sa monture ({monture}).',
+  'journal.chute': '{name} chute de {m}\u00a0m.',
+  'journal.chute.table': '{name} chute de {m}\u00a0m ({table}).',
   'journal.effet.arme': '{name} {effet} ({arme}){duree} ({src}).',
   'journal.objet.armure.usee': '{name} : son armure perd 1 PA ({lieu}).',
   'journal.objet.armure.brisee': '{name} : son armure devient inutilisable ({lieu}).',

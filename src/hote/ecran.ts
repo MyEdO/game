@@ -1448,6 +1448,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'mutation': return puce(`${cle}/mutation/${f.id}/${i}`, refLabel('mutations', { id: f.id }),
       f.duree && !('parRound' in f.duree) ? texteDeDuree(f.duree) : t('ecran.mutation.acquise'), null, ton);
     case 'monture': return puce(`${cle}/monture/${i}`, t('ecran.monture'), avecSigne(f.valeur), f.monture.nom, ton);
+    case 'chute': return puce(`${cle}/chute/${i}`, t('ecran.chute', { m: f.valeur }), null, null, ton);
     case 'dureeDeMaladie': return puce(`${cle}/dureeDeMaladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }), t('ecran.maladie.jours', { n: avecSigne(f.valeur) }), null, ton);
     case 'aideMedicale': return puce(`${cle}/aideMedicale/${i}`, t('ecran.aideMedicale'), null, null, ton);
     case 'ivresse': return puce(`${cle}/ivresse/${i}`, t('ecran.ivresse'), avecSigne(penaliteDIvresse(f.total)), null, ton);

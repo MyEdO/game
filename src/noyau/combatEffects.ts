@@ -44,7 +44,17 @@ import { petitePriereAnswered } from '../engine/prayer';
 import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import { referentDuLancer, valeurAuxDes, type Referent } from '../engine/formule';
-import { entreeDeFait, faitDeChargement, faitDEquipage, faitDePossession, objetPossede, sourceDuLot, type Applique, type FaitApplique } from '../engine/faits';
+import {
+  entreeDeFait,
+  faitDeChargement,
+  faitDeChute,
+  faitDEquipage,
+  faitDePossession,
+  objetPossede,
+  sourceDuLot,
+  type Applique,
+  type FaitApplique,
+} from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
 import { corruptionTarget, poseCorruptionPending, expositionPending, crochetsDeCorruption } from './corruptionFlow';
@@ -2623,7 +2633,6 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (e.to && !surLaFile) poserLeGroupe(env.get, env.set, e.to);
       if (targets.length) {
         env.set(touchActors(env.get()));
-        env.get().ecrireAuJournal(ligneDeTexte(t('eff.chuteOuverte', { m, noms: targets.map(nomDe).join(', ') })));
         for (const c of targets) ouvrirChute(env.set, c, m);
       }
     },
@@ -3491,7 +3500,7 @@ export const TABLES = {
       const chute: Applique = [];
       applyFall(hero, metres, step.de.result.total, chute, get().catalogue);
       set(touchActors(get()));
-      return { applique: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres })), ...chute] };
+      return { applique: [entreeDeFait(hero, faitDeChute(hero, metres)), ...chute] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

@@ -11,7 +11,6 @@ import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/cata
 import type { Flow } from './flowCore';
 import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
 
 const source = { book: 'livre-de-base', page: 168 };
 const traitDeTest = 'vertige-de-la-fixture';
@@ -172,6 +171,6 @@ describe('DR d’Incantation (`OpsCtx.drDIncantation`) lu par une op (LRCC 23 l.
 
   it('`fall { metres }` : la chute d’une hauteur formulée, sans table ni coque', () => {
     const lignes = applyOps(dummy(), [{ op: 'fall', hauteur: { metres: { sl: 'incantation' } } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: -2, drDIncantation: 4 });
-    expect(lignes.map((l) => texteDe(l))).toContain('X : chute de 4 m.');
+    expect(lignes[0], 'LDB 15 l.80').toEqual({ sorte: 'fait', fait: { genre: 'chute', cible: 'x', camp: 'hostile', valeur: 4 }, nom: 'X' });
   });
 });

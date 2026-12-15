@@ -186,7 +186,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
 });
 
 /** Le ton de chaque conséquence de maladie, de soin et d'alcool sur un héros du groupe : `tonDuFait`, seule dérivation. */
-describe('le ton d’une conséquence de maladie, de soin ou d’alcool se dérive de son sens pour la cible (#4574)', () => {
+describe('le ton d’une conséquence de maladie, de soin, d’alcool ou de chute se dérive de son sens pour la cible (#4574)', () => {
   const sequelle = (valeur: number): FaitApplique => ({ genre: 'sequelle', ...sur, fiches: [{ fiche: 'amputation-plaie', unites: 1 }], localisation: 'brasD', valeur });
   const MATRICE: [string, FaitApplique, string][] = [
     ['maladie contractée', { genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'echec'],
@@ -197,15 +197,16 @@ describe('le ton d’une conséquence de maladie, de soin ou d’alcool se déri
     ['séquelle posée', sequelle(1), 'echec'],
     ['séquelle guérie', sequelle(-1), 'reussite'],
     ['Aide Médicale reçue', { genre: 'aideMedicale', ...sur, valeur: 1 }, 'reussite'],
+    ['chute', { genre: 'chute', ...sur, valeur: 4 }, 'echec'],
   ];
   it.each(MATRICE)('%s → %s', (_nom, f, ton) => {
     expect(tonDeLEntree(fait(f))).toBe(ton);
   });
 });
 
-/** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation et de psychologie, à la révélation d'une étape (`zonesDeLEcran`). */
-describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de psychologie ou de désignation (#4574 ; #6840 ; #6952)', () => {
-  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition, air, Trait accordé envers un individu, cauchemars et désignations : leur libellé, leur valeur, leur ton', () => {
+/** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation, de chute, de psychologie et de désignation, à la révélation d'une étape (`zonesDeLEcran`). */
+describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de chute, de psychologie ou de désignation (#4574 ; #6840 ; #6952)', () => {
+  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition, air, chute, Trait accordé envers un individu, cauchemars et désignations : leur libellé, leur valeur, leur ton', () => {
     const catalogue = catalogueDeLaPartie([]);
     const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
     try {
@@ -222,6 +223,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
         { genre: 'privation', ...lui, besoin: 'air', valeur: 0, souffle: 10 },
         { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
         { genre: 'privation', ...lui, besoin: 'air', valeur: 0, roundsAvantMort: 1 },
+        { genre: 'chute', ...lui, valeur: 4 },
         { genre: 'effet', ...lui, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
         { genre: 'psychologie', ...lui, trauma: 'cauchemars', valeur: 1 },
         { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
@@ -244,6 +246,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
         ['Suffocation', '10 s d’air', null, 'neutre'],
         ['Suffocation', '+1', null, 'echec'],
         ['Suffocation', 'mort dans 1 Round', null, 'neutre'],
+        ['Chute de 4\u00a0m', null, null, 'echec'],
         [refLabel('psychologies', { id: 'animosite' }), 'Grogne', null, 'neutre'],
         ['Cauchemars', '+1', null, 'neutre'],
         ['competence-du-banc', 'choix de carrière', null, 'neutre'],
