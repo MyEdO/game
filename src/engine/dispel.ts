@@ -14,7 +14,7 @@
  */
 import { Combatant, ActiveEffect } from './types';
 import type { Applique } from './faits';
-import { removeActiveEffects } from './conditions';
+import { finDEffet, removeActiveEffects } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -60,11 +60,13 @@ export interface EffetsRetires {
 
 /** Retire de TOUS les combattants les effets actifs d'un Sort DISSIPÉ (réversion propre des octrois via
  *  `removeActiveEffects`, comme l'expiration naturelle). Rend, par combattant nettoyé, les effets retirés : le Sort
- *  dissipé s'achève, sa fin (`flowAtExpiry`) se joue (LDB 46 l.160 ; VDM 08 l.518). `recueil` reçoit ce que la
- *  réconciliation dit des États PORTÉS qui partent avec le Sort (#1695), que l'appelant verse à son journal. */
+ *  dissipé s'achève, sa fin (`flowAtExpiry`) se joue (LDB 46 l.160 ; VDM 08 l.518). `recueil` reçoit, par porteur, la
+ *  fin de chaque effet puis ses États PORTÉS qui partent avec le Sort (#1695), que l'appelant verse à son journal. */
 export function dissipateSpell(combatants: Combatant[], spellId: string, casterId: string, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): EffetsRetires[] {
   return combatants.flatMap((porteur) => {
-    const echus = removeActiveEffects(porteur, (e) => isFromSpell(e, spellId, casterId), recueil, cat);
+    const local: Applique = [];
+    const echus = removeActiveEffects(porteur, (e) => isFromSpell(e, spellId, casterId), local, cat);
+    recueil.push(...echus.map((e) => finDEffet(porteur, e)), ...local);
     return echus.length ? [{ porteur, echus }] : [];
   });
 }
