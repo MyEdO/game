@@ -23,6 +23,7 @@ import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { bourg } from '../bourg';
 import { vueDeGestion } from '../../../hotes/pions/partieDeGestion';
 import { demarrer } from '../page';
+import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { t } from '../../../src/i18n';
@@ -71,31 +72,9 @@ function page(stockage: Stockage) {
     o.partie.fermer();
     return etat;
   };
-  /** La création ouverte menée de sa page courante jusqu'à « Engager » : chaque tirage de la page, la fenêtre qu'il
-   *  ouvre menée (`mener`), puis chaque choix ouvert à sa première valeur libre. */
-  const achever = () => {
-    const corps = () => [...racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] > [data-element]')];
-    const libre = (b: HTMLElement) => !b.hasAttribute('disabled') && b.getAttribute('aria-pressed') !== 'true';
-    const valeurs = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('button[data-jeu]')];
-    const choix = () => corps().filter((c) => c.dataset.element === 'choix' || c.dataset.element === 'liste');
-    const suivante = () => $('[data-zone="creation.gestes"] [data-id="suivante"]');
-    const aTrancher = () => {
-      const ouvert = choix().find((c) => !valeurs(c).some((b) => b.getAttribute('aria-pressed') === 'true'));
-      return ouvert ? valeurs(ouvert).find(libre) ?? null : corps().find((c) => c.dataset.element === 'bouton' && libre(c)) ?? null;
-    };
-    for (let page = 0; page < 12 && suivante(); page++) {
-      for (const id of ['tirage', 'defaut', 'bourse', 'nom', 'physique']) {
-        const tirage = corps().find((c) => c.dataset.element === 'bouton' && c.dataset.id === id && !c.hasAttribute('disabled'));
-        if (tirage) {
-          cliquer(tirage);
-          mener();
-        }
-      }
-      for (let n = 0; n < 40 && suivante()!.hasAttribute('disabled'); n++) cliquer(aTrancher());
-      cliquer(suivante());
-    }
-    cliquer($('[data-zone="creation.gestes"] [data-id="engager"]:not([disabled])'));
-  };
+  /** La création ouverte menée de sa page courante jusqu'à « Engager » (`menerLaCreation`), chaque fenêtre qu'un geste
+   *  ouvre menée (`mener`). */
+  const achever = () => menerLaCreation(racine, cliquer, gardee, () => mener());
   /** Un membre créé par la création générique, ouverte par `ouvrir`, menée jusqu'à « Engager » (`achever`). */
   const creer = (ouvrir: HTMLElement | null) => {
     cliquer(ouvrir);
@@ -170,8 +149,6 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect([chef!.gages, chef!.patron], 'le chef, ni à gages ni lié').toEqual([undefined, undefined]);
     for (const h of membres) expect([!!h.gages, h.patron], `${h.label}, à gages et lié au chef`).toEqual([true, chef!.id]);
 
-    fondation.cliquer(fondation.$('.vue [data-element="bouton"][data-id="creation"]'));
-    expect([...fondation.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].length, 'le journal écrit la levée').toBeGreaterThan(0);
 
     const p = page(stockage);
     expect(!!p.$('.vue [data-a="onglet"]'), 'la bande rouverte, hors de la fondation').toBe(true);
@@ -186,11 +163,38 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(p.$('.vue [data-piece="sections-du-heros"] .armure')?.textContent, 'son onglet ouvre les Possessions, l’armure portée en tête').toContain('Armure portée');
   }, 60_000);
 
+  it('au parcours de la création, une Caractéristique pressée ouvre son détail et le nom écrit au champ nomme le héros engagé (#6916)', () => {
+    const p = page(stockageEnMemoire());
+    const faits = { carac: false, nom: false };
+    p.cliquer(p.$('.vue [data-element="bouton"][data-id="creation"]'));
+    menerLaCreation(p.racine, p.cliquer, p.gardee, () => {
+      p.mener();
+      const etape = p.$('[data-piece="etapes"] .en-cours')?.dataset.id;
+      const derniere = [...p.racine.querySelectorAll<HTMLElement>('[data-piece="detail"] .carac[data-a="presse"]')].pop();
+      if (etape === 'chars' && !faits.carac && derniere) {
+        faits.carac = true;
+        expect(derniere.getAttribute('aria-pressed'), 'témoin : la dernière case n’est pas ouverte').toBe('false');
+        p.cliquer(derniere);
+        const pressee = p.$('[data-piece="detail"] .carac[aria-pressed="true"]')!;
+        expect([pressee.dataset.id, pressee.classList.contains('marquee')], 'la case pressée, cernée').toEqual([derniere.dataset.id, true]);
+      }
+      const nom = p.$('[data-piece="choix"] .ligne-ecrite input') as HTMLInputElement | null;
+      if (etape === 'details' && !faits.nom && nom) {
+        faits.nom = true;
+        nom.value = 'Gunther le Juste';
+        nom.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(p.gardee().creation!.brouillon.label, 'le nom écrit, gardé au brouillon').toBe('Gunther le Juste');
+      }
+    });
+    expect(faits, 'les deux gestes joués').toEqual({ carac: true, nom: true });
+    expect(p.gardee().party.map((h) => h.label)).toEqual(['Gunther le Juste']);
+  }, 60_000);
+
   it('recruter depuis la bande rend la création visible sans devoir changer d’onglet', () => {
     const p = page(stockageDUneBande(12, MEMBRES_POUR_LIVRER));
     p.onglet('bande');
     p.cliquer(p.$('.renforts [data-id="recruter"]'));
-    expect(p.$('.vue [data-zone]')?.dataset.zone).toBe('creation.corps');
+    expect(p.$('.vue [data-piece="etapes"] .etape.en-cours'), 'la création au gabarit `parcours`, sa frise à la page en cours').not.toBeNull();
   });
 
   it('la bataille contre une bande adverse levée se joue dans l’écran de combat et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
@@ -487,8 +491,9 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     return p.$('.refus')?.textContent;
   };
 
-  it('le chef seul et une création ouverte, « Renvoyer » le chef est fermé, la raison dite, et refusé au clic ; abandonnée puis engagée, « Renvoyer » et « Engager » se rouvrent (#6048)', () => {
-    const p = page(stockageEnMemoire());
+  it('le chef seul et une création ouverte, la page rouverte, « Renvoyer » le chef est fermé, la raison dite, et refusé au clic ; abandonnée puis engagée, « Renvoyer » et « Engager » se rouvrent (#6048)', () => {
+    const stockage = stockageEnMemoire();
+    let p = page(stockage);
     const creation = () => p.$('.vue [data-element="bouton"][data-id="creation"]');
     p.creer(creation());
     const [chef] = p.gardee().party;
@@ -500,10 +505,13 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(ouverts.map(([ferme]) => ferme), 'témoin : sans création, les deux ouverts').toEqual([false, false]);
 
     p.cliquer(creation());
-    expect(fermes([renvoyer()]), 'la création ouverte, « Renvoyer » fermé, la raison dite').toEqual([[true, raison]]);
+    expect(renvoyer(), 'la création montrée tient l’écran au gabarit `parcours`').toBeNull();
+    p = page(stockage);
+    expect(fermes([renvoyer()]), 'la création en cours, « Renvoyer » fermé, la raison dite').toEqual([[true, raison]]);
     expect(forcer(p, renvoyer()), 'le renvoi reçu malgré tout, refusé au clic').toBe(raison);
     expect(p.gardee().party.map((h) => h.id), 'le chef gardé').toEqual([chef!.id]);
 
+    p.cliquer(creation());
     p.cliquer(creation());
     expect([p.gardee().creation, fermes([renvoyer(), engager()])], 'abandonnée, les deux rouverts').toEqual([null, ouverts]);
     p.creer(creation());
@@ -621,7 +629,7 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
   function aLaVariante(p: ReturnType<typeof page>, espece: string): void {
     p.cliquer(p.$('.vue [data-element="bouton"][data-id="creation"]'));
     p.cliquer(p.jouant((j) => 'creation' in j && j.creation?.geste === 'espece' && j.creation.args[0] === espece)[0] ?? null);
-    p.cliquer(p.$('[data-zone="creation.gestes"] [data-id="suivante"]'));
+    p.cliquer(p.$('[data-piece="pas-du-parcours"] [data-id="suivante"]'));
   }
 
   it('sous la création 5e, la page « Variante » d’un orc offre les Optional Traits de son profil CRB, aucune autre que la sienne', () => {
@@ -631,7 +639,7 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
     const lue = reprendre(stockage)!;
     const painless = entreeDe('traits', 'insensible-a-la-douleur', lue.partie.etat().catalogue)!.label;
     lue.partie.fermer();
-    const options = [...p.racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] [data-element="choix"] button[data-jeu]')]
+    const options = [...p.racine.querySelectorAll<HTMLElement>('[data-piece="choix"] .ligne-de-liste[data-jeu]')]
       .filter((b) => (JSON.parse(b.dataset.jeu!) as Jeu & { creation?: { args: unknown[] } }).creation?.args[0] !== null)
       .map((b) => b.textContent?.trim());
     expect(options, 'CRB 107 l.99').toEqual([painless]);
@@ -640,7 +648,7 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
   it('la page « Variante » d’un gobelin dessine la fenêtre du dé de la variante, qui se mène jusqu’à la variante tranchée', () => {
     const p = page(stockageEnMemoire());
     aLaVariante(p, 'gobelins');
-    p.cliquer(p.$('[data-zone="creation.corps"] [data-element="bouton"][data-id="tirage"]'));
+    p.cliquer(p.$('[data-piece="choix"] [data-element="bouton"][data-id="tirage"]'));
     expect(p.$('.vue [data-zone="fenetre.gestes"]'), 'la fenêtre du dé dessinée').toBeTruthy();
     const ouverte = p.gardee().pendingCascade!;
     expect(ouverte.participants.map((x) => x.kind), 'le dé de la variante tient la main').toContain('facultatifsALaCreation');
@@ -656,9 +664,9 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
     const lue = reprendre(stockage)!;
     const venin = entreeDe('traits', 'venin', lue.partie.etat().catalogue)!.label;
     lue.partie.fermer();
-    const options = [...p.racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] [data-element="choix"] button[data-jeu]')];
+    const options = [...p.racine.querySelectorAll<HTMLElement>('[data-piece="choix"] .ligne-de-liste[data-jeu]')];
     p.cliquer(options.find((b) => b.textContent?.trim() === venin) ?? null);
-    p.cliquer(p.$('[data-zone="creation.gestes"] [data-id="suivante"]'));
+    p.cliquer(p.$('[data-piece="pas-du-parcours"] [data-id="suivante"]'));
     p.achever();
     const o = reprendre(stockage)!;
     try {

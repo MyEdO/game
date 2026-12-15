@@ -503,7 +503,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
   TraitData: ['difficulte', 'grantSpecGroups', 'provenanceDeLaValeur', 'specsOpen'],
   TrappingData: ['consumableDuration', 'container', 'service'],
-  WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege'],
+  WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege', 'uneMainMonte'],
 };
 
 /** Raison d'un zéro LU hors du type de l'entrée, mesurée par la jointure (lecture reliée au dataset sous
@@ -535,6 +535,7 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'WeaponGroupData.opposeSansMainSecondaire': 'lu par clé dynamique : marqueur `opposeSansMainSecondaire` (`porteLeMarqueur`, `opposeSansMainSecondaire`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.poudre': 'lu par clé dynamique : marqueur `poudre` (`porteLeMarqueur`, `groupeAPoudre`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`)',
+  'WeaponGroupData.uneMainMonte': 'lu par clé dynamique : marqueur `uneMainMonte` (`porteLeMarqueur`, `weaponHands`, `src/engine/items.ts`)',
 };
 
 /** CLIQUET des champs du SCHÉMA ABSENTS du type TS de leur cible (divergence schéma↔type), hors clés

@@ -24,7 +24,7 @@ import type { Combatant } from '../engine/types';
 import { estObjet } from '../lib/objet.mjs';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
-import { entreeBruteDe } from './schemas/catalogue/catalogue';
+import { entreeDuCoeurDe } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const RULE = 'magie-vdm-incantation';
@@ -82,7 +82,7 @@ describe('point de lecture UNIQUE — `findSpellById` rend la forme EFFECTIVE', 
   it('règle ÉTEINTE : aucune variante active, l’entrée du Livre de base est rendue telle quelle', () => {
     for (const id of CARRIERS) {
       const s = findSpellById(id)!;
-      expect(s).toBe(entreeBruteDe('spells', id, catalogueDuProcessus()));
+      expect(s).toBe(entreeDuCoeurDe('spells', id, catalogueDuProcessus()));
       expect(s.source.book, id).toBe('livre-de-base');
     }
   });

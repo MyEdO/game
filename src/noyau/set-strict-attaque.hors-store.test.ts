@@ -99,6 +99,7 @@ describe('set de TIR pur : aucune arme de mêlée fabriquée (#1348)', () => {
 describe('tir en étant Engagé — Atout Pistolet (LDB 14 l.41)', () => {
   it('Pistolet : le tir PART sans commuter de set', () => {
     const h = shooter('pistolet');
+    h.skills = [...h.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
     const e = battleWith(h, true);
     expect(firedAttackBlock(banc.getState, live(h.id), live(e.id))).toBeNull();
     cliquerSurLeCombattant(banc.getState, e.id, { confirm: true });

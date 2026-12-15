@@ -48,6 +48,8 @@
 .retour>span{width:124px;height:36px;display:flex;align-items:flex-end;font-size:14.5px;line-height:18px;color:var(--ivoire)}
 /* hors combat : le journal et le système, 30 / 23 du coin bas-droit */
 .coins-de-l-ecran{position:absolute;right:30px;bottom:23px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px}
+/* le menu de la partie posé au coin de l'écran y tient sa place */
+.coins-de-l-ecran>.coin-de-partie{position:static}
 /* ouvrir un écran posé sur celui-ci : la pastille du bord droit, à 24 */
 .ouvrir{position:absolute;right:24px;display:flex;align-items:center;justify-content:flex-end;gap:11px}
 .ouvrir span{flex:none;width:124px;text-align:right;font-size:13.5px;color:var(--ivoire);white-space:nowrap}

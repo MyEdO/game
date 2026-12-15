@@ -91,9 +91,9 @@ describe('#1692 — aucune écriture de dataset hors du seam `overrides.ts`', ()
   });
 
   it('CONTRÔLE POSITIF : les lecteurs du catalogue peuvent rendre la donnée même du livre', () => {
-    const catalogue = `import { entreeDe, entreeBruteDe, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+    const catalogue = `import { entreeDe, entreeDuCoeurDe, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
       entreeDe('etats', 'brise', cat)!.label = 'X';
-      delete entreeBruteDe('etats', 'brise', cat)!.perStack;
+      delete entreeDuCoeurDe('etats', 'brise', cat)!.perStack;
       collectionDuCatalogue('etats', cat)[0].label = 'Y';`;
     expect(ecrituresHorsSeam('src/engine/copie.ts', catalogue, parBinding)).toHaveLength(3);
   });

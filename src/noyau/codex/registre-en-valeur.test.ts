@@ -104,7 +104,7 @@ describe('registre du Codex sous le couple bibliothèque et catalogue', () => {
 
     for (const [catalogue, label, fouille, sub] of [
       [a, 'Site A', 'Fouille A', '1d10 1–10'],
-      [b, 'Site B', 'Fouille B', '1d100 01–100'],
+      [b, 'Site B', 'Fouille B', '1d100 01–00'],
       [a, 'Site A', 'Fouille A', '1d10 1–10'],
     ] as const) {
       expect(codexLookupById('citesTemples', idSite, bibliotheque, catalogue)).toMatchObject({
@@ -140,7 +140,7 @@ describe('registre du Codex sous le couple bibliothèque et catalogue', () => {
 
     for (const [cat, group, label, talent, book, sub] of [
       [a, 'Table régionale', 'Crue', 'Nage', 'ATA', '2–10'],
-      [b, 'Table personnelle', 'Rencontre', 'Éloquence', 'ATB', '01–100'],
+      [b, 'Table personnelle', 'Rencontre', 'Éloquence', 'ATB', '01–00'],
       [a, 'Table régionale', 'Crue', 'Nage', 'ATA', '2–10'],
     ] as const) {
       expect(codexLookupById('effectTableRows', idRangee, bibliotheque, cat)).toMatchObject({

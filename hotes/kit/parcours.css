@@ -15,6 +15,12 @@
 .parcours-par-etapes #choix .defile>*{flex:none}
 .parcours-par-etapes #choix .comptes:first-child{margin-top:0}
 .parcours-par-etapes #choix .ligne-ecrite{margin-top:0}
+/* ce qu'aucune place ne prend, à la suite de la dernière : chaque élément sur la largeur, un choix sa rubrique puis ses
+   valeurs côte à côte ; il défile dans la hauteur laissée */
+.parcours-par-etapes #choix .place>.restes{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:8px}
+.parcours-par-etapes #choix .restes>.defile{flex:0 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-bottom:3px}
+.parcours-par-etapes #choix .restes :is([data-element="choix"],[data-element="liste"]){display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px}
+.parcours-par-etapes #choix .restes :is([data-element="choix"],[data-element="liste"])>.rub{flex:0 0 100%}
 /* la page du détail : ses pièces en colonne, centrées, le filet et les rubriques sur sa largeur */
 .parcours-par-etapes .page-c>.filet{align-self:stretch;margin:7px 40px}
 .parcours-par-etapes .page-c>.rub{align-self:stretch;margin:10px 0 5px}

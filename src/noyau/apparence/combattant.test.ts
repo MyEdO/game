@@ -48,6 +48,7 @@ const POINT_DU_COIFFANT = 'combattant-point-du-coiffant' as Id<'gardeRobe', 'emp
 const POINT_DE_L_ORNEMENT = 'combattant-point-de-l-ornement' as Id<'gardeRobe', 'emplacement'>;
 const GROUPE_CUIR = 'combattant-groupe-cuir';
 const GROUPE_METAL = 'combattant-groupe-metal';
+const GROUPE_CAVALERIE = 'combattant-cavalerie' as Id<'weaponGroup'>;
 const TEINTE_CUIR = 'combattant-teinte-cuir' as Id<'material', 'objet'>;
 const TEINTE_METAL = 'combattant-teinte-metal' as Id<'material', 'objet'>;
 const COQUE = 'combattant-coque';
@@ -138,6 +139,7 @@ const cat = catalogueDeTest({
   'weaponGroups.json': [
     groupeCuir,
     groupeMetal,
+    { type: 'weaponGroups', id: GROUPE_CAVALERIE, label: 'Cavalerie de test', kind: 'weapon', combat: 'melee', source: SOURCE, uneMainMonte: true },
   ],
   'mutations.json': [{ ...mutation, formesDeTete: { visage_inverse: 0.8 } }],
   'materials.json': [
@@ -203,7 +205,7 @@ describe('porteeDuCombattant', () => {
   });
 
   it('porte la forme de l’arme tenue à sa main et celle de l’arme rangée au point du trapping', () => {
-    const tenue = buildWeapon({ label: 'Arme tenue', uid: ARME, trappingId: ARME, type: 'melee', subType: 'cavalerie', hands: 2, hand: 'main', damage: { aucun: true }, shape: { id: FORME } });
+    const tenue = buildWeapon({ label: 'Arme tenue', uid: ARME, trappingId: ARME, type: 'melee', subType: GROUPE_CAVALERIE, hands: 2, hand: 'main', damage: { aucun: true }, shape: { id: FORME } });
     const rangee = objet(ARME_RANGEE, { kind: 'melee', equipped: false, shape: { id: FORME } });
     const c = heros({ weapons: [tenue], items: [rangee], loadouts: [{ id: 'tenue', main: ARME }, { id: 'rangee', main: ARME_RANGEE }] });
     const { portees } = porteeDuCombattant(c, cat)!;

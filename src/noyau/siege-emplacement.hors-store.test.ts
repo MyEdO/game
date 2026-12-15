@@ -263,7 +263,7 @@ describe('(F) Arc — emplacement au sol : omni sans side, sinon arc relatif au 
   const groundGunner = (side?: FireArc, facing = 'N') => {
     const poste: ShipPoste = {
       item: {
-        uid: 'piece', label: 'Artillerie de banc', kind: 'distance', subType: 'armes-de-siege',
+        uid: 'piece', label: 'Artillerie de banc', kind: 'distance', subType: 'armes-de-siege', weaponGroup: 'catapulte',
         range: 30, damage: { plusBF: false, flat: 14 }, qualities: [{ id: 'recharge', value: 4 }],
         enc: 0, equipped: false,
       },
@@ -275,6 +275,7 @@ describe('(F) Arc — emplacement au sol : omni sans side, sinon arc relatif au 
       ...(side ? { side } : {}),
     };
     const gunner = mkGunner('g', 'heros', { x: 5, y: 5 });
+    gunner.skills = [{ id: 'projectiles', spec: 'catapulte', characteristic: 'capacite-de-tir', advances: 0 }];
     const east = mkEnemy('east', 9, 5);
     const west = mkEnemy('west', 1, 5);
     const combatants = [mkEmplacement(poste), gunner, east, west];

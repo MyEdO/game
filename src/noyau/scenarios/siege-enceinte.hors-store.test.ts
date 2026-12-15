@@ -62,6 +62,7 @@ it.each(GATE_COLS)('Siège, colonne %i : le joueur tire une flèche de la cour s
   const stock = fleches.qty!;
   H.items = [arc, fleches];
   H.weapons = [weaponFromItem(arc)];
+  H.skills = [...H.skills, { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 0 }];
   poser(H, { x, y: INNER_ROW + 1, z: 0 });
   poser(E, { x, y: MOUTH_ROW - 1, z: 0 });
 

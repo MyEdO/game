@@ -1,6 +1,6 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { combatValue, defenseValue, hasWeaponGroupSkill, weaponGroupSkillMode, weaponUnmastered } from './combat';
+import { combatValue, defenseValue, hasWeaponGroupSkill, manieSansAugmentation, weaponUnmastered } from './combat';
 import type { Combatant, ItemInstance, Weapon, Main } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -82,56 +82,54 @@ describe('combatValue — Spécialisation de Projectiles (LDB 62 l.180/184)', ()
     const c = hero({ skills: [sk('ingenierie', 22)] });
     expect(combatValue(c, 'distance', wpn('poudre-noire', 'distance'))).toBe(62);
     expect(combatValue(c, 'distance', wpn('explosifs', 'distance'))).toBe(62);
-    expect(combatValue(c, 'distance', wpn('poudre-noire-et-ingenierie', 'distance'))).toBe(62);
     // mais pas un Arc
     expect(combatValue(c, 'distance', wpn('arc', 'distance'))).toBe(40);
   });
 });
 
-describe('combatValue/weaponGroupSkillMode — exceptions Groupes d’Armes à distance (LDB 62 l.184-192)', () => {
+describe('combatValue — exceptions Groupes d’Armes à distance (LDB 62 l.184-192)', () => {
   const sk = (spec: string, advances: number) =>
     ({ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances } as Combatant['skills'][number]);
 
-  it('Arbalète/Lancer tirés avec N’IMPORTE QUELLE Spé de Tir → bonus intégral, mode dégradé (l.184)', () => {
+  it('Arbalète/Lancer sans leur Spé : Test sur la CT seule, sans Augmentation, les Augmentations d’une autre Spé ne comptent pas (l.184)', () => {
     const c = hero({ skills: [sk('arc', 18)] });
-    expect(combatValue(c, 'distance', wpn('arbalete', 'distance'))).toBe(58); // CT 40 + 18 (Compétence de Tir)
-    expect(weaponGroupSkillMode(c, wpn('arbalete', 'distance'), 'distance')).toBe('degrade');
-    expect(combatValue(c, 'distance', wpn('lancer', 'distance'))).toBe(58);
-    expect(weaponGroupSkillMode(c, wpn('lancer', 'distance'), 'distance')).toBe('degrade');
-    // dégradé ≠ « Spé du Groupe » (AA 10 l.228-247, Qualification d'Arme d'équipe) : `hasWeaponGroupSkill`
-    // reste strict — seul un match PLEIN qualifie une pièce servie.
+    expect(combatValue(c, 'distance', wpn('arbalete', 'distance'))).toBe(40);
+    expect(manieSansAugmentation(c, wpn('arbalete', 'distance'), 'distance')).toBe(true);
+    expect(combatValue(c, 'distance', wpn('lancer', 'distance'))).toBe(40);
+    // sans Augmentation ≠ « Spé du Groupe » (AA 10 l.228-247, Qualification d'Arme d'équipe).
     expect(hasWeaponGroupSkill(c, wpn('arbalete', 'distance'), 'distance')).toBe(false);
   });
 
-  it('Arbalète tirée avec la Spé Arbalète elle-même → mode plein (pas de dégradation)', () => {
+  it('Arbalète tirée avec la Spé Arbalète elle-même → Augmentations comptées, Spé du Groupe', () => {
     const c = hero({ skills: [sk('arbalete', 25)] });
     expect(combatValue(c, 'distance', wpn('arbalete', 'distance'))).toBe(65);
-    expect(weaponGroupSkillMode(c, wpn('arbalete', 'distance'), 'distance')).toBe('complet');
+    expect(hasWeaponGroupSkill(c, wpn('arbalete', 'distance'), 'distance')).toBe(true);
+    expect(manieSansAugmentation(c, wpn('arbalete', 'distance'), 'distance')).toBe(false);
   });
 
-  it('sans AUCUNE Spé de Projectiles → mode none, carac brute', () => {
+  it('sans AUCUNE Spé de Projectiles → carac brute, sans Augmentation', () => {
     const c = hero({ skills: [] });
     expect(combatValue(c, 'distance', wpn('arbalete', 'distance'))).toBe(40);
-    expect(weaponGroupSkillMode(c, wpn('arbalete', 'distance'), 'distance')).toBe('aucun');
+    expect(manieSansAugmentation(c, wpn('arbalete', 'distance'), 'distance')).toBe(true);
     expect(hasWeaponGroupSkill(c, wpn('arbalete', 'distance'), 'distance')).toBe(false);
   });
 
-  it('Ingénierie utilisée via Poudre noire → bonus intégral, mode dégradé (l.188)', () => {
+  it('Ingénierie maniée en Poudre noire → Augmentations de Poudre noire, mais pas la Spé du Groupe (l.188)', () => {
     const c = hero({ skills: [sk('poudre-noire', 20)] });
     expect(combatValue(c, 'distance', wpn('ingenierie', 'distance'))).toBe(60);
-    expect(weaponGroupSkillMode(c, wpn('ingenierie', 'distance'), 'distance')).toBe('degrade');
+    expect(hasWeaponGroupSkill(c, wpn('ingenierie', 'distance'), 'distance')).toBe(false);
   });
 
-  it('Ingénierie utilisée via Ingénierie elle-même → mode plein', () => {
+  it('Ingénierie utilisée via Ingénierie elle-même → Spé du Groupe', () => {
     const c = hero({ skills: [sk('ingenierie', 12)] });
     expect(combatValue(c, 'distance', wpn('ingenierie', 'distance'))).toBe(52);
-    expect(weaponGroupSkillMode(c, wpn('ingenierie', 'distance'), 'distance')).toBe('complet');
+    expect(hasWeaponGroupSkill(c, wpn('ingenierie', 'distance'), 'distance')).toBe(true);
   });
 
-  it('Poudre noire/Explosifs via Ingénierie reste SANS pénalité (non-régression, l.192)', () => {
+  it('Poudre noire/Explosifs via Ingénierie reste SANS pénalité (l.192)', () => {
     const c = hero({ skills: [sk('ingenierie', 22)] });
-    expect(weaponGroupSkillMode(c, wpn('poudre-noire', 'distance'), 'distance')).toBe('complet');
-    expect(weaponGroupSkillMode(c, wpn('explosifs', 'distance'), 'distance')).toBe('complet');
+    expect(hasWeaponGroupSkill(c, wpn('poudre-noire', 'distance'), 'distance')).toBe(true);
+    expect(hasWeaponGroupSkill(c, wpn('explosifs', 'distance'), 'distance')).toBe(true);
   });
 });
 

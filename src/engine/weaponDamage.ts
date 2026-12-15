@@ -3,14 +3,14 @@ import type { Weapon, WeaponEnchant, ArmourBypass, WeaponRangeSpec, AmmoRangeMod
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
-import type { TrappingResolver } from '../data/schemas/trappings.types';
+import type { ConsequenceDeManiement, TrappingResolver } from '../data/schemas/trappings.types';
 import { appliquerAtoutOptionnel } from './atoutsOptionnels';
 import { t } from '../i18n';
-import type { ManiementRetenu } from './weaponGroup';
+import { sansAugmentationDuGroupe, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
 import type { OpPassive } from './ops';
-import { isAtoutQuality, isUnbreakable, qualityIndice, resolveQualities } from './qualities/dispatch';
-import { qualityInstance } from '../data/schemas/catalogue/objets';
+import { isUnbreakable, qualityIndice } from './qualities/dispatch';
+import { groupeDeLArme, qualityInstance } from '../data/schemas/catalogue/objets';
 import { longerThanShort } from './engagement';
 
 /** LDB 60 l.30 */
@@ -138,10 +138,9 @@ export interface WeaponContext {
   charged?: boolean;
   /** L'attaquant est monté (`Combatant.mountId`). */
   mounted?: boolean;
-  /** L'attaquant possède la Spécialisation de Corps à corps du Groupe de l'arme (`hasWeaponGroupSkill`). */
-  hasGroupSkill?: boolean;
-  /** LDB 62 l.184, l.188 */
-  groupSkillMode?: 'complet' | 'degrade' | 'aucun';
+  /** L'attaquant manie l'arme sans Augmentation dans la Spé de son Groupe (`manieSansAugmentation`). LDB 62 l.139 ;
+   *  CRB 086 l.19 */
+  sansAugmentation?: boolean;
   /** LDB 62 l.176 */
   auContact?: boolean;
   /** ADE II 08 l.249 */
@@ -170,50 +169,42 @@ export function retraitsDits(
   ];
 }
 
-/** AA 10 l.148 ; ZI 13 l.193 */
-export function armeSansEquipe(w: Weapon): Weapon {
-  const perte = w.perteSansEquipe;
-  if (!perte) return w;
+/** `w` sous la conséquence `c` d'un maniement ou d'un tir sans équipe : ses qualités de même id remplacées par
+ *  `qualites`, ses retraits (`removedQualities`, `removedTypes`) étendus, ses Dégâts décalés de `damageBonus` ; `w` tel
+ *  quel sans conséquence. Le DR de `c` pèse sur le Test (`attackModifiers`). AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343 ;
+ *  AA 10 l.148 ; ZI 13 l.193 ; LDB 62 l.139 ; CRB 086 l.19 ; CRB 086 l.98 */
+export function armeSousLaConsequence(w: Weapon, c: ConsequenceDeManiement | undefined): Weapon {
+  if (!c || (!c.qualites?.length && !c.removeQualities?.length && !c.removeType && !c.damageBonus)) return w;
+  const remplacees = c.qualites ?? [];
   return {
     ...w,
-    ...(perte.removeQualities?.length ? { removedQualities: [...new Set([...(w.removedQualities ?? []), ...perte.removeQualities])] } : {}),
-    ...(perte.removeType ? { removedTypes: [...new Set([...(w.removedTypes ?? []), perte.removeType])] } : {}),
+    ...(remplacees.length ? { qualities: [...w.qualities.filter((q) => !remplacees.some((r) => r.id === q.id)), ...remplacees.map(qualityInstance)] } : {}),
+    ...(c.removeQualities?.length ? { removedQualities: [...new Set([...(w.removedQualities ?? []), ...c.removeQualities])] } : {}),
+    ...(c.removeType ? { removedTypes: [...new Set([...(w.removedTypes ?? []), c.removeType])] } : {}),
+    ...(c.damageBonus && 'flat' in w.damage ? { damage: { ...w.damage, flat: w.damage.flat + c.damageBonus } } : {}),
   };
 }
 
-/** LDB 62 l.58/135/147/176/184/188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ;
- *  AA 10 l.148 ; ZI 13 l.193 */
+/** LDB 62 l.58/135/139/147/176/184/188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ;
+ *  AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 */
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const profil = appliquerAtoutOptionnel(arme, undefined, cat);
-  const w = ctx?.sansEquipe ? armeSansEquipe(profil) : profil;
+  const w = ctx?.sansEquipe ? armeSousLaConsequence(profil, profil.perteSansEquipe) : profil;
   if (isImprovised(w, cat)) return improvisedProfile(w, undefined, cat); // LDB 62 l.135
   // LDB 62 l.58 ; AA 08 l.212
   if (ctx?.charged === false && w.capabilities?.improvisedWithoutCharge) return improvisedProfile(w, undefined, cat);
+  // CRB 086 l.23
+  const groupe = entreeDe('weaponGroups', groupeDeLArme(w, cat), cat);
+  if (ctx?.mounted === false && w.hands !== 2 && !ctx.maniement?.aPied && groupe?.kind === 'weapon' && groupe.improviseeAPied) return improvisedProfile(w, undefined, cat);
   // LDB 62 l.176
   if (ctx?.auContact && longerThanShort(w)) return improvisedProfile(w, undefined, cat);
   if (ctx?.improvised) return improvisedProfile(w, undefined, cat); // ADE II 08 l.249
   // ADE II 02 l.720
   if (ctx?.harpoonRopeCut) return { ...w, range: 60, qualities: w.qualities.filter((q) => q.id !== 'immobilisante') };
   // AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343
-  const remplacees = ctx?.maniement?.qualites ?? [];
-  const otees = ctx?.maniement?.retire ?? [];
-  const manie = remplacees.length || otees.length
-    ? {
-        ...w,
-        qualities: [...w.qualities.filter((q) => !remplacees.some((r) => r.id === q.id)), ...remplacees.map(qualityInstance)],
-        ...(otees.length ? { removedQualities: [...(w.removedQualities ?? []), ...otees] } : {}),
-      }
-    : w;
-
-  // LDB 62 l.146-147
-  if (ctx?.hasGroupSkill === false && manie.subType === 'fleau') return { ...manie, qualities: [{ id: 'dangereuse' }], noFamilyQualities: true };
-
-  // LDB 62 l.184/188
-  if (ctx?.groupSkillMode === 'degrade') {
-    const kept = resolveQualities(manie, cat).filter((r) => !isAtoutQuality(r.id, cat)).map((r) => r.instance);
-    return { ...manie, qualities: kept, noFamilyQualities: true };
-  }
-  return manie;
+  const manie = armeSousLaConsequence(w, ctx?.maniement);
+  if (!ctx?.sansAugmentation) return manie;
+  return armeSousLaConsequence(manie, sansAugmentationDuGroupe(manie, cat)); // LDB 62 l.139 ; LDB 62 l.147 ; CRB 086 l.19 ; CRB 086 l.31
 }
 
 /** LDB 62 l.135, l.262 */
