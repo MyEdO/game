@@ -58,7 +58,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { stepDetail, stepManche, stepPrecision, idDansLaSequence } from './rollSeam';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeGeste, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { garanti } from '../lib/garanti';
 
 /** Spécification d'auteur d'une poursuite (posée par l'Effet `startPursuit`). */
 export interface PursuitSpec {
@@ -407,11 +408,11 @@ function pursuitClose(ctx: { get: Get; seq: PursuitSequence; mancheClose: Manche
   // Camp PNJ : sa POLITIQUE tranche (a), puis on enchaîne sur (b)/(c).
   if (npcSacrificeChoice(p.policy, laggard, camps.fleeing) === 'affronter') {
     // LDB 15 l.94
-    log.push(ligneDeTexte(t('pursuit.stand', { who: laggard.label })));
+    log.push(entreeDeGeste(null, { verbe: 'poursuite', choix: 'faireFace', camp: 'adversaires', retardataire: { id: laggard.id, nom: laggard.label } }));
     return { suite: 'fin', issue: 'caught', chargeUtile: apres, log };
   }
   // LDB 15 l.94
-  log.push(ligneDeTexte(t('pursuit.sacrifice', { who: laggard.label })));
+  log.push(entreeDeGeste(null, { verbe: 'poursuite', choix: 'abandonner', camp: 'adversaires', retardataire: { id: laggard.id, nom: laggard.label } }));
   return decisionPoursuivants(seq, { ...apres, phase: 'choix-poursuivants' }, log);
 }
 
@@ -423,11 +424,11 @@ function decisionPoursuivants(seq: PursuitSequence, p: PursuitPayload, log: Entr
   const choix = npcPursuerChoice(p.policy, pris.laggard, pris.pursuers);
   if (choix.go === 'ignorer') {
     // LDB 15 l.94
-    log.push(ligneDeTexte(t('pursuit.ignored', { who: pris.laggard.label })));
+    log.push(entreeDeGeste(null, { verbe: 'poursuite', choix: 'ignorer', camp: 'adversaires', retardataire: { id: pris.laggard.id, nom: pris.laggard.label } }));
     return recalcul(seq, p, undefined, log);
   }
   // LDB 15 l.94
-  log.push(ligneDeTexte(t('pursuit.stops', { who: choix.who.label, laggard: pris.laggard.label })));
+  log.push(entreeDeGeste({ id: choix.who.id, nom: choix.who.label }, { verbe: 'poursuite', choix: 'affronter', camp: 'adversaires', retardataire: { id: pris.laggard.id, nom: pris.laggard.label } }));
   return recalcul(seq, p, choix.who.id, log);
 }
 
@@ -441,23 +442,23 @@ function closeDecision(seq: PursuitSequence, done: MancheClose): SequenceVerdict
   if (p.phase === 'choix-fuyards') {
     if (chosen !== 'sacrifier') {
       // LDB 15 l.94
-      log.push(ligneDeTexte(t('pursuit.partyStand')));
+      log.push(entreeDeGeste(null, { verbe: 'poursuite', choix: 'faireFace', camp: 'groupe', retardataire: { id: pris.laggard.id, nom: pris.laggard.label } }));
       return { suite: 'fin', issue: 'caught', chargeUtile: p, log };
     }
     // LDB 15 l.94
-    log.push(ligneDeTexte(t('pursuit.partySacrifice', { who: pris.laggard.label })));
+    log.push(entreeDeGeste(null, { verbe: 'poursuite', choix: 'abandonner', camp: 'groupe', retardataire: { id: pris.laggard.id, nom: pris.laggard.label } }));
     return decisionPoursuivants(seq, { ...p, phase: 'choix-poursuivants' }, log);
   }
   // (b)/(c) tranchées par le groupe poursuivant.
   if (chosen === 'ignorer' || !chosen) {
     // LDB 15 l.94
-    log.push(ligneDeTexte(t('pursuit.partyIgnores', { who: pris.laggard.label })));
+    log.push(entreeDeGeste(null, { verbe: 'poursuite', choix: 'ignorer', camp: 'groupe', retardataire: { id: pris.laggard.id, nom: pris.laggard.label } }));
     return recalcul(seq, p, undefined, log);
   }
   const whoId = chosen.slice('arreter:'.length);
-  const who = pris.pursuers.find((r) => r.id === whoId);
+  const who = garanti(pris.pursuers.find((r) => r.id === whoId), whoId, 'poursuivant qui s’arrête');
   // LDB 15 l.94
-  log.push(ligneDeTexte(t('pursuit.heroStops', { who: who?.label ?? whoId, laggard: pris.laggard.label })));
+  log.push(entreeDeGeste({ id: who.id, nom: who.label }, { verbe: 'poursuite', choix: 'affronter', camp: 'groupe', retardataire: { id: pris.laggard.id, nom: pris.laggard.label } }));
   return recalcul(seq, p, whoId, log);
 }
 
@@ -523,12 +524,9 @@ export const TABLES = {
     /** Applier de la BANDE de manche : l'issue est GLOBALE, le réducteur de séquence compare tous les DR à la clôture ;
      *  chaque dé est dit par sa rangée. */
     [PURSUIT_MOVE_KIND]: () => ({}),
-    /** Applier de l'étape de DÉCISION (l.94) : la voie choisie est lue par le réducteur de clôture — ici,
-     *  seule la phrase de ce qui a été décidé entre au récit. */
-    [PURSUIT_CHOICE_KIND]: (_get, _set, step) => {
-      const choisi = step.options?.find((o) => o.key === step.chosen);
-      return choisi ? { applique: [ligneDeTexte(choisi.label)] } : undefined;
-    },
+    /** Applier de l'étape de DÉCISION (l.94) : il n'applique rien, la voie choisie est lue par le réducteur de clôture
+     *  (`closeDecision`). */
+    [PURSUIT_CHOICE_KIND]: () => ({}),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   sequences: {
     [PURSUIT_SEQUENCE]: {

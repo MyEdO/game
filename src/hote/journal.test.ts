@@ -30,8 +30,9 @@ import {
 import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritKey, type ShipCritTable } from '../data/schemas/catalogue/shipCriticals';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
+import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { inanimateCombatant } from '../engine/inanimate';
-import { locationLabel } from '../engine/types';
+import { libelleDeDifficulte, locationLabel } from '../engine/types';
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, lireCritiqueDeStructure, type CritiqueDeStructure } from '../engine/structureCritical';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -41,7 +42,7 @@ import { careers, regles, refLabel, species } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { humanizeRefus, jourImperial, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
   ChiffresDuCoup,
@@ -901,7 +902,6 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     ['ouvrage installé', entreeDeFait(heros(), { ...ouvrage, etape: 'engage', valeur: 1, dr: 10, metier: { id: 'metier-du-banc', spec: 'forge' } }),
       `Cobaye installe son ouvrage : ${label} (10 DR à atteindre, ${refLabel('skills', { id: 'metier-du-banc', spec: 'forge' })}).`],
     ['placement posé', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: 1 }), `Cobaye investit ${M} (Indice d'intérêts 4 — 4 % de gains, faillite sur ≤ 4).`],
-    ['Mécénat posé', entreeDeFait(heros(), { ...depot, depot: 'mecenat', valeur: 1 }), `Cobaye sponsorise un dramaturge prometteur : ${M} (retrait par Test d'Évaluation Intermédiaire).`],
     ['planque posée', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 1 }), `Cobaye planque ${M} (retrait libre — découverte sur ≤ 10).`],
     ['dépôt retiré', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 0 }), `Cobaye retire son dépôt de ${M}.`],
     ['placement perdu', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: -1 }), `Cobaye — la banque a fait faillite : ${M} perdus !`],
@@ -913,6 +913,23 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
       'Au prochain interlude : Cobaye obtient Épée du banc (Effet).'],
   ])('%s', (_cas, e, texte) => {
     expect(redigerLEntree(e)).toBe(texte);
+  });
+
+  it('Mécénat posé : le Test du retrait est celui que déclare l’Activité de Mécénat du catalogue, sa Compétence à sa Difficulté (ACE 12 l.49)', () => {
+    const livre = livreDe(catalogueDuProcessus());
+    const source = { book: 'livre-de-base', page: 1 };
+    const cat = catalogueDeTest({
+      ...livre,
+      'skills.json': [...(livre['skills.json'] ?? []), { id: 'competence-du-mecene', type: 'skills', label: 'Compétence du mécène', characteristic: 'intelligence', acces: 'base', specs: [], source }],
+      'activities.json': [{ id: 'mecenat-de-fixture', type: 'activities', label: 'Mécénat de fixture', icon: 'scenario/opera', contexts: ['interlude'], tests: [{ skill: { id: 'competence-du-mecene' }, difficulty: 'difficile' }], resolver: 'mecenat', source }],
+    });
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => cat);
+    try {
+      expect(redigerLEntree(entreeDeFait(heros(), { ...depot, depot: 'mecenat', valeur: 1 }))).toBe(`Cobaye sponsorise un dramaturge prometteur : ${M} (retrait par Test de Compétence du mécène ${libelleDeDifficulte('difficile', coeurDeLaPartie(cat))}).`);
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
   });
 
   it('un fait différé prend le ton de son fait', () => {

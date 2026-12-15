@@ -16,6 +16,9 @@ import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { advanceTurn, applyAttackResult, declarerLaCharge, journaliserLEscalade, runEnemyAI, startDisengage } from './combatFlow';
 import { runCombatFlow } from './combat/triggeredTest';
 import { applyZoneCrossings } from './combatPlacement';
+import { conclureLaPrise } from './interactionsDExploration';
+import { beteDeTest } from './monde/beteDeTest.testkit';
+import { EMPTY_FLOW } from '../engine/flowCore';
 import type { GameOp } from '../engine/ops';
 import { setGrapple } from '../engine/grapple';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
@@ -364,5 +367,43 @@ describe('la traversée d’une zone se dit par les faits de ses ops, sourcés p
     expect(g().battle!.log.slice(n).map((l) => l.entree)).toEqual([
       { sorte: 'fait', fait: { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' }, nom: 'Hans', source: { libelle: 'Zone (fixture)' } },
     ]);
+  });
+});
+
+describe('donner un objet se dit par le geste quand aucun fait de possession ne le dit (C14 ; LDB 58 l.9)', () => {
+  const h = () => combattant({ id: 'h', label: 'Hans', items: [objet('e', EPEE, 'melee')] });
+  const avec = (destinataire: object) => banc.setState({ mode: 'exploration', battle: null, ...destinataire });
+
+  it('à sa propre bête : le geste `transmettre`, sans fait', () => {
+    avec({ party: [h()], possessions: [{ ...beteDeTest('h'), label: 'Mule (fixture)' }] });
+    const entrees = capterLesEntrees(banc);
+    g().transmettreLObjet('e', 'pos-fixture');
+    expect(entrees).toEqual([{ sorte: 'geste', acteur: { id: 'h', nom: 'Hans' }, geste: { verbe: 'transmettre', objet: O(EPEE), a: { id: 'pos-fixture', nom: 'Mule (fixture)' } } }]);
+  });
+
+  it('à un autre héros : les faits de possession le disent, sans geste', () => {
+    avec({ party: [h(), combattant({ id: 'b', label: 'Berta' })], possessions: [] });
+    const entrees = capterLesEntrees(banc);
+    g().transmettreLObjet('e', 'b');
+    expect(entrees.filter((e) => e.sorte === 'geste')).toEqual([]);
+  });
+});
+
+describe('prendre une offre se dit par le geste de son preneur, sinon du groupe (C16 ; LDB 23 l.197)', () => {
+  // L'entrée d'offre d'interlude, qui n'avance aucune minute d'horloge (`minutesDeLOffre`).
+  const prise = { offre: { temps: { activites: 1 } }, flow: EMPTY_FLOW, nom: 'Échoppe (fixture)', libelle: 'Offre (fixture)', clotures: [] };
+
+  it('avec un preneur : son geste `accepterLOffre`, au lieu de l’offre', () => {
+    banc.setState({ mode: 'exploration', battle: null, party: [combattant({ id: 'h', label: 'Hans' })] });
+    const entrees = capterLesEntrees(banc);
+    conclureLaPrise(g, banc.setState, { ...prise, preneur: { heroId: 'h' } }, 0);
+    expect(entrees).toEqual([{ sorte: 'geste', acteur: { id: 'h', nom: 'Hans' }, geste: { verbe: 'accepterLOffre', offre: 'Offre (fixture)', lieu: 'Échoppe (fixture)' } }]);
+  });
+
+  it('sans preneur ni compagnie : le geste du groupe', () => {
+    banc.setState({ mode: 'exploration', battle: null, party: [combattant({ id: 'h', label: 'Hans' })] });
+    const entrees = capterLesEntrees(banc);
+    conclureLaPrise(g, banc.setState, prise, 0);
+    expect(entrees).toEqual([{ sorte: 'geste', acteur: null, geste: { verbe: 'accepterLOffre', offre: 'Offre (fixture)', lieu: 'Échoppe (fixture)' } }]);
   });
 });

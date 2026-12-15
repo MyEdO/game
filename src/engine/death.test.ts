@@ -1,5 +1,19 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { appliquerMortSubite, isOutOfAction, usesSuddenDeath, applyZeroWounds, tickDeath, hasCondition, inDeathCondition } from './conditions';
+import {
+  appliquerMortSubite,
+  isOutOfAction,
+  usesSuddenDeath,
+  applyZeroWounds,
+  tickDeath,
+  hasCondition,
+  inDeathCondition,
+  setConditionGainedHook,
+  stacks,
+  poserLEtat,
+} from './conditions';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { setRule, resetRule } from './policy';
 import type { Combatant } from './types';
 import { ELAN_NUL } from './elan';
@@ -111,6 +125,85 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
     tickDeath(h, []);
     expect(h.dead ?? false).toBe(false);
     expect(inDeathCondition(h)).toBe(true);
+  });
+  it.each(['ldb', 'aa'] as const)("tickDeath (%s) : passé le seuil, l'Inconscient porté ne se regagne pas (LDB 18 l.15 ; LDB 16 l.115)", (regime) => {
+    if (regime === 'aa') setRule('combat-aa-blessures', 'aa');
+    const rounds: number[] = [];
+    let round = 0;
+    const precedent = setConditionGainedHook((_c, id) => { if (id === 'inconscient') rounds.push(round); });
+    try {
+      const h = mk({ wounds: blessuresDeBase(12, 0) }); // BE=3
+      for (round = 1; round <= 10; round++) tickDeath(h, []);
+      expect(rounds).toEqual([4]);
+      expect(stacks(h, 'inconscient')).toBe(1);
+    } finally {
+      setConditionGainedHook(precedent);
+      resetRule('combat-aa-blessures');
+    }
+  });
+  it("tickDeath : l'Inconscient d'une Critique porté avant le seuil devient durable au franchissement, une réaction, puis plus rien (LDB 18 l.15, l.53)", () => {
+    const h = mk({ wounds: blessuresDeBase(12, 0) }); // BE=3
+    poserLEtat(h, 'inconscient', 1, catalogueDuProcessus(), { auteur: 'source', duree: { finDeRencontre: true } });
+    const rounds: number[] = [];
+    let round = 0;
+    const precedent = setConditionGainedHook((_c, id) => { if (id === 'inconscient') rounds.push(round); });
+    try {
+      const duree = () => h.conditions.find((x) => x.id === 'inconscient')?.finDeRencontre;
+      for (round = 1; round <= 3; round++) tickDeath(h, []);
+      expect(duree()).toBe(true);
+      for (; round <= 10; round++) tickDeath(h, []);
+      expect(rounds).toEqual([4]);
+      expect(duree()).toBeUndefined();
+      expect(stacks(h, 'inconscient')).toBe(1);
+    } finally {
+      setConditionGainedHook(precedent);
+    }
+  });
+  it.each(['ldb', 'aa'] as const)("tickDeath (%s) : la limite passée sous le compte sans franchissement pose l'Inconscient absent, une fois (LDB 18 l.15)", (regime) => {
+    if (regime === 'aa') setRule('combat-aa-blessures', 'aa');
+    const rounds: number[] = [];
+    let round = 0;
+    const precedent = setConditionGainedHook((_c, id) => { if (id === 'inconscient') rounds.push(round); });
+    try {
+      const h = mk({ wounds: blessuresDeBase(12, 0) });
+      h.characteristics.endurance = 40; // BE=4
+      for (round = 1; round <= 4; round++) tickDeath(h, []);
+      h.characteristics.endurance = 20; // BE=2, sous le compte de 4
+      for (; round <= 10; round++) tickDeath(h, []);
+      expect(rounds).toEqual([5]);
+      expect(stacks(h, 'inconscient')).toBe(1);
+    } finally {
+      setConditionGainedHook(precedent);
+      resetRule('combat-aa-blessures');
+    }
+  });
+  describe.each(['ldb', 'aa'] as const)('tickDeath (%s) : n Rounds d’un appel valent n appels (LDB 18 l.15)', (regime) => {
+    it.each([
+      { depart: 0, n: 2 }, { depart: 1, n: 3 }, { depart: 2, n: 4 }, { depart: 0, n: 9 }, { depart: 5, n: 3 },
+    ])('à $depart Rounds à 0, $n Rounds', ({ depart, n }) => {
+      if (regime === 'aa') setRule('combat-aa-blessures', 'aa');
+      try {
+        const dUnCoup = mk({ id: 'h', wounds: blessuresDeBase(12, 0), roundsAtZero: depart });
+        const unParUn = mk({ id: 'h', wounds: blessuresDeBase(12, 0), roundsAtZero: depart });
+        const a: Applique = [];
+        const b: Applique = [];
+        tickDeath(dUnCoup, a, catalogueDuProcessus(), n);
+        for (let i = 0; i < n; i++) tickDeath(unParUn, b);
+        expect(dUnCoup).toEqual(unParUn);
+        expect(a.map(donneeDe)).toEqual(b.map(donneeDe));
+      } finally {
+        resetRule('combat-aa-blessures');
+      }
+    });
+  });
+  it.each([2, 3, 5, 8])('tickDeath (crb) : %i Rounds d’un appel décomptent la mort lente comme autant d’appels, plancher 0 (CRB 038 l.92)', (n) => {
+    const cat = composer({ 'reglesOptionnelles.json': REGLES_DES_FLUX }, { coeur: '5e', regles: {} });
+    const dUnCoup = mk({ wounds: blessuresDeBase(12, 0), roundsAvantMortParCritiques: 5 });
+    const unParUn = mk({ wounds: blessuresDeBase(12, 0), roundsAvantMortParCritiques: 5 });
+    tickDeath(dUnCoup, [], cat, n);
+    for (let i = 0; i < n; i++) tickDeath(unParUn, [], cat);
+    expect(dUnCoup).toEqual(unParUn);
+    expect(dUnCoup.roundsAvantMortParCritiques).toBe(Math.max(0, 5 - n));
   });
   it('tickDeath : un combattant guéri (PB>0) remet roundsAtZero à 0', () => {
     const h = mk({ wounds: blessuresDeBase(12, 5), roundsAtZero: 2 });

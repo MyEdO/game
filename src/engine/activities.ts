@@ -247,7 +247,7 @@ export function testsDeLActivite(def: Pick<ActivityDef, 'tests'>): TestDesigne[]
 export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
 
 /** Résolveurs qui DÉRIVENT leur compétence du héros au moment d'ouvrir le jet (`openCatalogActivity`,
- *  `src/noyau/interludeFlow.ts`) : leur Activité n'a donc pas de `tests` en donnée ; elle LANCE quand elle déclare la
+ *  `src/noyau/interludeFlow.ts`) : leurs `tests` en donnée, s'il y en a, ne fixent pas la voie ; elle LANCE quand elle déclare la
  *  Difficulté du Test (`difficulty`), ou quand sa cible la porte (`DIFFICULTE_DE_LA_CIBLE`). SOURCE UNIQUE consommée par
  *  `activityRolls` — une Activité de plus dans ce cas = une ligne ici. */
 const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'craftExtended', 'learnTalent', 'reputation', 'ritualFocus']);
@@ -700,20 +700,22 @@ export function bankWithdrawOutcome(kind: DepotRetirable, rate: number, roll: nu
   return roll <= seuilDePerteBancaire(kind, rate) ? 'perdu' : 'recu';
 }
 
-/** Somme d'un dépôt récupéré avec intérêts (« les fonds de départ, plus les intérêts générés »,
- *  l.157 — taux = Indice %). La planque ne rapporte jamais d'intérêts (l.159). */
+/** Pourcentage d'intérêts d'un dépôt `kind` à l'Indice `rate`. LDB 23 l.168, l.170 */
+export function tauxDInteretBancaire(kind: DepotRetirable, rate: number): number {
+  return kind === 'planque' ? 0 : Math.max(1, Math.min(10, rate));
+}
+
+/** Somme d'un dépôt récupéré avec ses intérêts (`tauxDInteretBancaire`). LDB 23 l.168, l.170 */
 export function bankPayout(kind: DepotRetirable, amountBrass: number, rate: number): number {
-  if (kind === 'planque') return amountBrass;
-  return amountBrass + Math.floor((amountBrass * Math.max(1, Math.min(10, rate))) / 100);
+  return amountBrass + Math.floor((amountBrass * tauxDInteretBancaire(kind, rate)) / 100);
 }
 
 // ── Catalogues des Activités (pour des sélecteurs UI alimentés par la DONNÉE — fini la saisie
 //    du libellé exact). Tout reste cité ; les arbitrages « jeu sans MJ » sont documentés. ──────
 
-/** Compétence Métier (≥ 1 avance) du héros — porte d'entrée RAW de l'Artisanat (LDB 23 l.76 :
- *  « si vous possédez les Compétences Métier appropriées »). */
-export function metierOf(c: Combatant): SkillInstance | undefined {
-  return c.skills.find((s) => s.id === 'metier' && (s.advances ?? 0) > 0);
+/** La Compétence (≥ 1 avance) du héros `c` que couvre un Test de l'Activité `def` (`tests`). LDB 23 l.76 ; CRB 048 l.100 */
+export function metierOf(c: Combatant, def: Pick<ActivityDef, 'tests'>): SkillInstance | undefined {
+  return c.skills.find((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
 }
 
 /** Prix listé en sous de cuivre (`priceToMoney` = SOURCE UNIQUE de la conversion, marques comprises). */

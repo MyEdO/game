@@ -24,6 +24,8 @@ import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { tableSpec, tableStepNaturalRange } from './cascade';
 import { fixtureText } from '../i18n/fixtureText';
+import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
 import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
 
 let banc: Banc;
@@ -226,7 +228,7 @@ describe('Al-zahr — la partie au store', () => {
       if (st.actorId === b.id && st.table && !st.table.result && !fenetreDeB) { fenetreDeB = true; fermeEntreDeuxManches('fenêtre de B'); }
       avanceEtapeCascade(get);
     }
-    expect(get().journal.map((e) => texteDe(e))).toContain(`${a.label} abandonne la manche.`);
+    expect(get().journal).toContainEqual({ sorte: 'geste', acteur: { id: a.id, nom: a.label }, geste: { verbe: 'abandonnerLaManche' } });
     expect(fenetreDeB, 'B garde ses fenêtres après le pli').toBe(true);
     expect(fenetres.filter((f) => f !== 'B'), 'ni le plié, ni un habitué n’ont de fenêtre').toEqual([]);
     expect((get().sequence?.chargeUtile as { manche?: number } | undefined)?.manche, 'la manche suivante s’ouvre').toBe(2);
@@ -282,10 +284,10 @@ describe('Al-zahr — la partie au store', () => {
     expect(payload().net?.[a.id], 'le héros a engagé sa mise').toBe(-100);
     expect(Object.values(payload().mises ?? {}).reduce((x, y) => x + y, 0), 'Σ mises = pot').toBe(300);
     expect(payload().target).toBe(9);
-    const journal = get().journal.map((e) => texteDe(e));
-    const mise = journal.findIndex((l) => l.startsWith('Manche 1 : chacun mise'));
+    const journal = get().journal;
+    const mise = journal.findIndex((l) => texteDe(l).startsWith('Manche 1 : chacun mise'));
     expect(mise, 'la mise est journalisée').toBeGreaterThanOrEqual(0);
-    expect(journal.findIndex((l) => l === `${a.label} annonce le nombre cible : 9.`), 'puis la cible').toBeGreaterThan(mise);
+    expect(journal[mise + 1], 'puis la cible').toEqual({ sorte: 'geste', acteur: { id: a.id, nom: a.label }, geste: { verbe: 'annoncerLeNombre', nombre: 9 } });
   });
 
   it('REPRISE au-delà de sa mise (l.17) : Σ mises = pot à chaque instant, et l’interruption ANNULE la manche', () => {
@@ -330,7 +332,7 @@ describe('Al-zahr — la partie au store', () => {
     const { trace, journal } = await drain({ des: [2] });
     const sien = trace.filter((s) => s.kind === 'tavernePotTour' && s.manche === 1 && s.actorId === a.id);
     expect(sien, 'un seul lancer du héros dans la manche : le 2 l’en a sorti').toHaveLength(1);
-    const quitte = journal.findIndex((l) => l.includes(`${a.label} quitte la manche`));
+    const quitte = journal.findIndex((l) => l === t('tavern.potTotal', { who: nomDe(a), total: 2, quoi: t('seqPot.issueSort') }));
     expect(quitte, 'le journal dit la sortie').toBeGreaterThanOrEqual(0);
     // La manche CONTINUE sans lui : les autres joueurs enchaînent leurs tours après sa sortie, et
     // jusqu'à la manche SUIVANTE (où il remise), plus une seule ligne ne le nomme.

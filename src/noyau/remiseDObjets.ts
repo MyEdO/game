@@ -30,7 +30,7 @@ export function remettreEtPorter(heros: Combatant, dotations: readonly DotationR
   const porteur = remise.heros;
   if (!remise.objets.length) return porteur;
   for (const i of remise.objets) {
-    if (sePorteAReception(i)) applyEquip({ items: porteur.items ?? [], loadouts: porteur.loadouts }, i.uid, true, nomDe(porteur), cat);
+    if (sePorteAReception(i)) applyEquip({ items: porteur.items ?? [], loadouts: porteur.loadouts }, i.uid, true, { id: porteur.id, nom: nomDe(porteur) }, cat);
   }
   recomputeLoadout(porteur, cat);
   return porteur;
