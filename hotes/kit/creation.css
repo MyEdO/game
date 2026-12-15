@@ -1,26 +1,7 @@
-/* La création d'un héros du kit (`creationDuHeros`, `creation.ts`), sur la scène fixe qui porte le héros neuf : le mur,
-   les panneaux, la frise, le choix de la page, le détail de l'élément pressé, le héros en création. Hors de cette scène,
-   aucune règle. */
-/* le mur de bois derrière la création, le ruban d'un cadre au-dessus de ses onglets */
-.scene-fixe:has(#heros-neuf) #mur{position:absolute;inset:0;filter:brightness(.5) saturate(.9)}
-.scene-fixe:has(#heros-neuf) #mur::after{content:"";position:absolute;inset:0;background:
-  repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 128px,rgba(0,0,0,.55) 128px 130px),
-  radial-gradient(120% 90% at 50% 38%,rgba(0,0,0,0) 40%,rgba(0,0,0,.72) 100%),
-  linear-gradient(180deg,rgba(0,0,0,0) 72%,rgba(0,0,0,.8) 100%)}
-.scene-fixe:has(#heros-neuf) .cadre>.ruban{z-index:2}
-/* les panneaux */
-.scene-fixe:has(#heros-neuf) .pan>.fond{padding:15px 19px 14px}
-.scene-fixe:has(#heros-neuf) .pan>.fond.bois{padding:14px 16px}
-.scene-fixe:has(#heros-neuf) .pan .filet{margin:9px 26px}
-.scene-fixe:has(#heros-neuf) .tete-l{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 5px}
-.scene-fixe:has(#heros-neuf) .lignes{display:flex;flex-direction:column}
-.scene-fixe:has(#heros-neuf) .pan .lignes+.rub{margin-top:10px}
-.scene-fixe:has(#heros-neuf) .ligne-de-liste .bulle-refus{left:auto;right:6px;top:calc(100% + 11px);bottom:auto;transform:none}
-.scene-fixe:has(#heros-neuf) .ligne-de-liste .bulle-refus::before{left:auto;right:24px;top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
-.scene-fixe:has(#heros-neuf) .ligne-de-liste .raison{font-family:"Fell SC";font-size:10.5px;letter-spacing:.9px;color:var(--rouille)}
-.scene-fixe:has(#heros-neuf) .val{flex:none;font-family:"Chiffres";font-size:14px;font-weight:600;color:var(--encre);min-width:24px;text-align:right}
-.scene-fixe:has(#heros-neuf) .prose{margin:6px 0 0;font-family:"Spectral";font-size:13px;line-height:18px;color:var(--encre);text-align:left;align-self:stretch}
-.scene-fixe:has(#heros-neuf) .faits{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+/* La création d'un héros du kit (`creationDuHeros`, `creation.ts`), sur la scène fixe qui porte le héros neuf : la niche,
+   la frise, le choix de la page, le détail de l'élément pressé, le héros en création ; le mur, les panneaux et leurs
+   lignes sont ceux de la fiche (`heros.css`). Hors de cette scène, aucune règle. */
+/* la niche de la figure du héros neuf */
 .scene-fixe:has(#heros-neuf) .niche{flex:none;width:100%;height:100%;padding:4px;border-radius:2px;box-shadow:0 4px 10px var(--ombre),0 0 0 1px var(--contour)}
 .scene-fixe:has(#heros-neuf) .niche>div{width:100%;height:100%;background:radial-gradient(90% 70% at 50% 34%,#eadbb4,#d3bf90 60%,#b9a070);box-shadow:inset 0 0 0 1px var(--ombre),inset 0 0 22px var(--brou)}
 .scene-fixe:has(#heros-neuf) .niche svg{display:block;width:100%;height:100%}
