@@ -76,7 +76,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'ivresse', ...sur, valeur: 1, total: 4 }, 'Cobaye : 4 échec(s) à l’alcool, −30 aux CC, CT, Ag, Dex et Int.'],
   [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
   // LDB 20 l.10-14
-  [{ genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
+  [{ genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
   // LDB 19 l.76 ; EDOC 13 l.276
   [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1 }, 'Cobaye mute : Pattes d’animaux.'],
   [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1, duree: { rounds: 5 } }, 'Cobaye mute : Pattes d’animaux pendant 5 Rounds.'],
@@ -189,7 +189,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
 describe('le ton d’une conséquence de maladie, de soin ou d’alcool se dérive de son sens pour la cible (#4574)', () => {
   const sequelle = (valeur: number): FaitApplique => ({ genre: 'sequelle', ...sur, fiches: [{ fiche: 'amputation-plaie', unites: 1 }], localisation: 'brasD', valeur });
   const MATRICE: [string, FaitApplique, string][] = [
-    ['maladie contractée', { genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'echec'],
+    ['maladie contractée', { genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'echec'],
     ['Durée allongée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 3 }, 'echec'],
     ['Durée raccourcie', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -1 }, 'reussite'],
     ['Durée inchangée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'neutre'],
@@ -212,7 +212,8 @@ describe('la puce d’une conséquence de maladie, de soin ou d’alcool (#4574)
       const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
       const lui = { cible: heros.id, camp: 'groupe' } as const;
       const faits: FaitApplique[] = [
-        { genre: 'maladie', ...lui, id: 'rhume-commun', valeur: 1 },
+        { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'contractee', valeur: 1 },
+        { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'guerie', valeur: -1 },
         { genre: 'dureeDeMaladie', ...lui, id: 'rhume-commun', valeur: -2 },
         { genre: 'aideMedicale', ...lui, valeur: 1 },
         { genre: 'ivresse', ...lui, valeur: 1, total: 4 },
@@ -225,6 +226,7 @@ describe('la puce d’une conséquence de maladie, de soin ou d’alcool (#4574)
       const rhume = refLabel('maladies', { id: 'rhume-commun' });
       expect(puces.map((p) => [p.libelle, p.valeur, p.detail, p.ton])).toEqual([
         [rhume, 'contractée', null, 'echec'],
+        [rhume, 'guérie', null, 'reussite'],
         [rhume, '−2 j', null, 'reussite'],
         ['Aide Médicale', null, null, 'reussite'],
         ['Ivresse', '−30', null, 'echec'],

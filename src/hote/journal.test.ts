@@ -783,6 +783,23 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
   });
 });
 
+describe('le journal rédige l’issue d’une maladie, issue par issue (LDB 20 l.10-14, l.172-178, l.200 ; EDOC 08 l.122)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  const disease = refLabel('maladies', { id: 'mal-du-banc' });
+  const vers = refLabel('maladies', { id: 'suite-du-banc' });
+  it.each<[string, FaitApplique, string]>([
+    ['contractée', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'contractee', valeur: 1 }, t('journal.maladie.contractee', { name: 'Cobaye', disease })],
+    ['déclarée', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'declaree', valeur: 1 }, t('journal.maladie.declaree', { name: 'Cobaye', disease })],
+    ['Gangrène qui progresse', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'gangrene', echecs: 2, valeur: 1 }, t('journal.maladie.gangrene', { name: 'Cobaye', echecs: 2 })],
+    ['Gangrène perdue', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'gangrene', echecs: 3, perdue: true, valeur: 1 }, t('journal.maladie.gangrene.perdue', { name: 'Cobaye' })],
+    ['guérie', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'guerie', valeur: -1 }, t('journal.maladie.guerie', { name: 'Cobaye', disease })],
+    ['aggravée', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'aggravee', vers: 'suite-du-banc', valeur: 1 }, t('journal.maladie.aggravee', { name: 'Cobaye', disease, vers })],
+    ['muée', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'muee', vers: 'suite-du-banc', valeur: 1 }, t('journal.maladie.muee', { name: 'Cobaye', disease, vers })],
+  ])('%s', (_issue, f, texte) => {
+    expect(redigerLEntree(entreeDeFait(heros(), f))).toBe(texte);
+  });
+});
+
 describe('le journal rédige un score du navire, l’effectif de son équipage et une solde impayée (MDG 14 l.143, l.293-302 ; MDG 13 l.148)', () => {
   const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
   const PAS_DE_PAIE = { id: 'pas-de-paie', nom: 'Pas de paie' };

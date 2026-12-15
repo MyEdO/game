@@ -184,7 +184,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     const log = consequence(c, specs[0], { success: true }, desDuTest); // issue INJECTÉE : réussite
     expect(c.diseases).toHaveLength(0); // guérie en moins d’une journée — plus de durée « ≈ 1 jour » parasite
     expect(c.diseaseImmunities).toContain('mal-de-mer');
-    expect(log.some((l) => /guérit/.test(texteDe(l)))).toBe(true);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: c.id, camp: campOf(c), id: 'mal-de-mer', issue: 'guerie', valeur: -1 }]);
   });
 
   it('incubation → active : les symptômes se déclarent, puis comptent', () => {
@@ -197,7 +197,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     const log = avancer(c, 2 * MINUTES_PER_DAY, seq([]), ignore);
     expect(c.diseases![0].phase).toBe('active');
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY);
-    expect(log.some((l) => /se déclarent/.test(texteDe(l)))).toBe(true);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: c.id, camp: campOf(c), id: 'infection-mineure', issue: 'declaree', valeur: 1 }]);
     expect(extenuePorte(c)).toBe(1);
     expect(diseaseBlesseCount(c, catalogue)).toBe(1);
   });
@@ -210,7 +210,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     avancer(c, MINUTES_PER_DAY, seq([]), defer);
     const log = specs.flatMap((s) => consequence(c, s, { success: true }, desDuTest));
     expect(c.diseases!.length).toBe(0);
-    expect(log.some((l) => /guérit/.test(texteDe(l)))).toBe(true);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: c.id, camp: campOf(c), id: 'infection-mineure', issue: 'guerie', valeur: -1 }]);
   });
 
   it('blessé raté → développe une Blessure Purulente (l.110)', () => {
@@ -234,7 +234,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     const log = avancer(c, MINUTES_PER_DAY, seq([]), (spec) => kinds.push(spec.kind));
     expect(kinds.sort()).toEqual(['maladie-persistance', 'maladie-test-quotidien']); // Blessé → étape générique 'maladie-test-quotidien'
     expect(c.diseases![0].endTestPending).toBe(true); // la maladie attend la validation de son étape
-    expect(log.some((l) => /guérit|persiste|Purulente|Gangrène/.test(texteDe(l)))).toBe(false); // RIEN pré-résolu
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie' || f.genre === 'dureeDeMaladie'), 'RIEN pré-résolu').toEqual([]);
     // Résolution à la validation des étapes : le Test de cycle réussi serait un no-op (onFail non appliqué
     // par l'applier `maladie-test-quotidien` côté state) ; persistant réussi → guérison.
     applyDiseasePersist(c, 'infection-mineure', true, 2, seq([]), catalogue);
@@ -262,7 +262,10 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     consequence(c, specs.find((s) => s.kind === 'maladie-test-quotidien')!, { success: true }, desDuTest);
     const log = consequence(c, specs.find((s) => s.kind === 'maladie-persistance')!, { success: false, sl: -10 }, seq([5]));
     expect(c.diseases!.map((d) => d.id)).toContain('infection-du-sang');
-    expect(log.some((l) => /stupéfiant/.test(texteDe(l)))).toBe(true);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([
+      { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'blessure-purulente', issue: 'aggravee', vers: 'infection-du-sang', valeur: 1 },
+      { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'infection-du-sang', issue: 'contractee', valeur: 1 },
+    ]);
   });
 
   it('intégration Psychologie du corpus — grantPsychTrait des symptômes actifs (Rage meurtrière) : Haine + Frénésie EFFECTIFS tant que la maladie est active, retirés à la guérison', () => {
@@ -527,7 +530,6 @@ describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + écla
 import { activeDiseaseTestMod } from './disease';
 import { dropExpiredGrantedTraits } from './grantedTraits';
 import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
-import { texteDe } from './journal.testkit';
 
 describe('MSRC 16 — Vers de carie : Traits de table PERMANENTS (l.103)', () => {
   it('grantTrait SANS durée = effet permanent → survit à la guérison + à un balayage d’effets expirés', () => {

@@ -696,6 +696,16 @@ const TEXTE_DE_PRIVATION = {
   soif: { tombe: 'prov.parched', aggrave: 'prov.dehydrating', sort: 'prov.quenched' },
 } satisfies Record<Extract<FaitApplique, { genre: 'privation' }>['besoin'], Record<'tombe' | 'aggrave' | 'sort', MsgKey>>;
 
+/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.172-178, l.200 ; EDOC 08 l.122 */
+function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: string): string {
+  const disease = refLabel('maladies', { id: f.id });
+  switch (f.issue) {
+    case 'gangrene': return t(f.perdue ? 'journal.maladie.gangrene.perdue' : 'journal.maladie.gangrene', { name, echecs: f.echecs });
+    case 'aggravee': case 'muee': return t(`journal.maladie.${f.issue}`, { name, disease, vers: refLabel('maladies', { id: f.vers }) });
+    default: return t(`journal.maladie.${f.issue}`, { name, disease });
+  }
+}
+
 /** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 08 l.122 ; LDB 41 l.84 ; LDB 20 l.200 */
 function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
@@ -780,7 +790,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     }
     case 'peche': return t(f.valeur > 0 ? 'op.pecheAjoute' : 'op.pecheRetire', { name, n: Math.abs(f.valeur), s: pluriel(Math.abs(f.valeur)), total: f.total });
     case 'sequelle': return texteDeSequelle(f, name);
-    case 'maladie': return t('dz.contract', { name, disease: refLabel('maladies', { id: f.id }) });
+    case 'maladie': return texteDeMaladie(f, name);
     case 'mutation': return t('journal.mutation', { name, mutation: refLabel('mutations', { id: f.id }), duree: fragmentPendant(f.duree) });
     case 'monture': return t(f.valeur > 0 ? 'journal.monture.monte' : 'journal.monture.descend', { name, monture: f.monture.nom });
     case 'dureeDeMaladie': return texteDeDureeDeMaladie(f, name);

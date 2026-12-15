@@ -10,6 +10,7 @@ import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './ba
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
 import { ligneDeTexte } from '../engine/journal';
 import { t } from '../i18n';
+import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { contractDisease } from '../engine/disease';
@@ -18,7 +19,6 @@ import { poserLEtat } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 
 type ObjetDuBanc = Extract<NonNullable<LivreDeTest['trappings.json']>[number], { categorie: 'trapping' }>;
 type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
@@ -77,9 +77,9 @@ describe('L’usage d’un objet dit sa conséquence sur les biens (LDB 13 l.106
     const potion = heros(banc).items![0];
     banc.actions.utiliserLObjet('objet');
     expect(garde(banc), 'la potion est bue').toBe(false);
-    expect(journal.slice(0, 2), 'le geste dit la perte, puis la potion sa guérison').toEqual([
+    expect(journal, 'le geste dit la perte, puis la potion sa guérison, sourcée à la potion (LDB 20 l.13)').toEqual([
       entreeDeFait(heros(banc), faitDePossession(heros(banc), objetPossede(potion), -1), { entite: { kind: 'action', id: 'usage-objet' } }),
-      ligneDeTexte(t('rest.cured', { name: 'Hans', disease: refLabel('maladies', { id: poux }, undefined, banc.getState().catalogue) })),
+      entreeDeFait(heros(banc), { genre: 'maladie', cible: 'h', camp: 'groupe', id: poux, issue: 'guerie', valeur: -1 }, { entite: { kind: 'objet', id: 'potion-du-banc' }, libelle: fixtureText('potion-du-banc') }),
     ]);
   });
 

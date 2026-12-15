@@ -387,13 +387,25 @@ export interface FaitDeSequelle extends FaitSurUneCible {
   cumul?: { nombre: number; de: string };
 }
 
-/** Une maladie contractée. LDB 20 l.10-14 */
-export interface FaitDeMaladie extends FaitSurUneCible {
+/** Ce qui arrive à une maladie portée ; `vers`, id de la maladie qui la remplace (`maladies.json`). */
+export type IssueDeMaladie =
+  /** LDB 20 l.10-14 */
+  | { issue: 'contractee'; valeur: 1 }
+  /** LDB 20 l.12-14 */
+  | { issue: 'declaree'; valeur: 1 }
+  /** LDB 20 l.172-178 */
+  | { issue: 'gangrene'; valeur: 1; echecs: number; perdue?: true }
+  /** LDB 20 l.13 */
+  | { issue: 'guerie'; valeur: -1 }
+  /** LDB 20 l.200 ; EDOC 08 l.122 */
+  | { issue: 'aggravee' | 'muee'; valeur: 1; vers: string };
+
+/** Une maladie et son issue. LDB 20 l.10-14 */
+export type FaitDeMaladie = FaitSurUneCible & {
   genre: 'maladie';
   /** Id de la maladie (`maladies.json`). */
   id: string;
-  valeur: 1;
-}
+} & IssueDeMaladie;
 
 /** Une mutation acquise. LDB 19 l.76 ; EDOC 13 l.276 */
 export interface FaitDeMutation extends FaitSurUneCible {
