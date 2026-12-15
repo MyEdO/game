@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { porteEnJeu, porteMasquee, porteTentee, type Scene, type WallSeg } from './monde/scene';
 import { buildScene, type WallSpec } from './mapSpec';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -58,6 +58,8 @@ function explorer(scene: Scene, pos: { x: number; y: number }) {
   banc.setState({ partyPos: pos, lightLevel: 1, dialogue: null });
 }
 const fouiller = () => banc.getState().fouillerLaPiece();
+/** Le geste du groupe qui fouille la pièce, qu'un Test suive ou non. */
+const FOUILLE = { sorte: 'geste', acteur: null, geste: { verbe: 'fouiller' } };
 /** Durée de la fouille : la maison `fouille-piece-minutes` (LDB 12 l.200). */
 const DUREE = 10;
 const resoudre = (success: boolean) => {
@@ -86,10 +88,11 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     resoudre(false);
     expect(porteMasquee(banc.getState().scene!, seg(A))).toBe(true);
     const avant = banc.getState().gameTime;
+    const entrees = capterLesEntrees(banc);
     fouiller();
     expect(banc.getState().pendingTest).toBeNull();
     expect(banc.getState().gameTime).toBe(avant + DUREE);
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('fouille.journal'));
+    expect(entrees, 'le geste du groupe, seul').toEqual([FOUILLE]);
   });
 
   it('deux portes → deux Tests en séquence, chacun sa difficulté ; l’horloge avance UNE fois', () => {
@@ -115,13 +118,14 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     expect(banc.getState().pendingTest).toBeNull();
   });
 
-  it('face découvrable hors de la pièce → aucun Test ; même ligne de journal, même temps', () => {
+  it('face découvrable hors de la pièce → aucun Test ; le même geste du groupe, seul, même temps (C13)', () => {
     explorer(plan([C]), { x: 1, y: 2 });
     const avant = banc.getState().gameTime;
+    const entrees = capterLesEntrees(banc);
     fouiller();
     expect(banc.getState().pendingTest).toBeNull();
     expect(porteTentee(banc.getState().scene!, seg(C))).toBe(false);
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('fouille.journal'));
+    expect(entrees).toEqual([FOUILLE]);
     expect(banc.getState().gameTime).toBe(avant + DUREE);
   });
 

@@ -2136,6 +2136,8 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
 });
 
 describe('#4804 — la route passe à pied en tête de la journée où un héros n’est plus en selle', () => {
+  /** Le geste du groupe qui continue à pied. */
+  const A_PIED = { sorte: 'geste', acteur: null, geste: { verbe: 'continuerAPied' } };
   /** Trajet de `km` en selle (63 km le premier jour) ; le héros descend à la halte du premier soir, puis dort. */
   function descendreALaHalte(km: number): void {
     reglerLaPartie('voyage-allures', true);
@@ -2154,11 +2156,11 @@ describe('#4804 — la route passe à pied en tête de la journée où un héros
     for (let i = 0; i < 40 && get().pendingCascade; i++) avanceEtapeCascade(get);
     expect(get().travelPlan?.mode).toBe('pied');
     expect(get().travelPlan?.interrupted ?? false).toBe(false);
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('tf.pasTousMontes'));
+    expect(get().journal).toContainEqual(A_PIED);
     expect(get().journal).not.toContainEqual(entreeDeRefus({ motif: 'surcharge' }));
     const log = get().travelPlan?.log ?? [];
     const jourDuLendemain = log[log.length - 1];
-    expect(jourDuLendemain?.lines.map((l) => texteDe(l.entree))).toContain(t('tf.pasTousMontes'));
+    expect(jourDuLendemain?.lines.map((l) => l.entree)).toContainEqual(A_PIED);
   });
 
   it('arrivée le jour du passage à pied : le récit de voyage dit « à pied »', () => {

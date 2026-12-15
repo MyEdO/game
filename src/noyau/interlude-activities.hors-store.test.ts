@@ -6,7 +6,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
+import { draineCascade, poseSurDeNonTombe, TESTE_DE_TEST } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
 import { toBrass, fromBrass, priceToMoney, PA_PER_CO } from '../engine/money';
@@ -233,25 +233,40 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(st().left).toBe(1);
   });
 
-  it('Banque, placement (LDB 23 l.168) : l’Indice choisi s’applique ; absent, il se tire au d10 de la graine ; hors placement ou hors 1-10, refusé et dit', () => {
+  it('Banque, placement (LDB 23 l.168) : sans Indice choisi, un d10 de monde le tire et le dépôt se constitue à sa chute ; choisi, aucun dé ; refusé, ni dé ni débit', () => {
     const itl = banc.getState().interlude!;
     itl.perHero[hero().id] = { ...st(), modificateurs: undefined, left: 6 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    const indices = () => banc.getState().bank.map((d) => d.rate);
-    banc.getState().deposerALaBanque(hero().id, 'investir', 120, 1);
-    banc.getState().deposerALaBanque(hero().id, 'investir', 120, 10);
-    expect(indices()).toEqual([1, 10]);
-    banc.getState().ensemencerLeTirage(5);
+    const bourse = () => toBrass(partyMoneyTotal(banc.getState));
+    const avant = bourse();
+    const src = { libelle: t('if.deBancaireTitre') };
+
     banc.getState().deposerALaBanque(hero().id, 'investir', 120);
-    banc.getState().ensemencerLeTirage(5);
-    banc.getState().deposerALaBanque(hero().id, 'investir', 120);
-    const [, , tire, retire] = indices();
-    expect([tire >= 1 && tire <= 10, retire]).toEqual([true, tire]);
-    banc.getState().deposerALaBanque(hero().id, 'planque', 120, 3);
-    expect([indices().length, banc.getState().refus?.texte]).toEqual([4, t('if.bankIndiceHorsPlacement')]);
-    banc.getState().deposerALaBanque(hero().id, 'investir', 120, 11 as never);
-    expect([indices().length, banc.getState().refus?.texte]).toEqual([4, t('if.bankIndiceHorsBornes', { indice: 11 })]);
-    expect(st().left).toBe(2);
+    expect(banc.getState().pendingCascade?.participants.map((p) => [p.kind, p.worldOwner, p.de?.spec]), 'un seul d10, de monde').toEqual([['interetBancaire', true, { n: 1, sides: 10 }]]);
+    expect([banc.getState().bank, bourse(), st().left], 'rien ne se débite ni ne se dépose avant sa chute').toEqual([[], avant, 6]);
+    const debut = banc.getState().journal.length;
+    draineCascade(banc.getState, 10, poseSurDeNonTombe(7));
+    const [depot] = banc.getState().bank;
+    expect(banc.getState().bank, 'le placement à l’Indice tombé').toEqual([{ uid: depot.uid, heroId: hero().id, kind: 'investir', brass: 120, rate: 7 }]);
+    expect([bourse(), st().left], 'débité une fois, une Activité').toEqual([avant - 120, 5]);
+    expect(banc.getState().journal.slice(debut).filter((e) => e.sorte === 'fait'), 'le débit puis le dépôt, son Indice').toEqual([
+      { ...entreeDeFait(hero(), faitDArgent(hero(), -120), src), deFixe: true },
+      { ...entreeDeFait(hero(), { genre: 'depot', cible: hero().id, camp: 'groupe', depot: 'investir', indice: 7, montant: 120, valeur: 1 }, src), deFixe: true },
+    ]);
+
+    banc.getState().deposerALaBanque(hero().id, 'investir', 120, 3);
+    expect([banc.getState().pendingCascade, banc.getState().bank.map((d) => d.rate)], 'l’Indice choisi : aucun dé').toEqual([null, [7, 3]]);
+
+    const refuse = (indice: number | undefined, texte: string) => {
+      const solde = bourse();
+      banc.getState().deposerALaBanque(hero().id, 'investir', 120, indice as never);
+      expect([banc.getState().pendingCascade, banc.getState().bank.length, bourse(), banc.getState().refus?.texte], `refus « ${texte} » : ni dé ni débit`).toEqual([null, 2, solde, texte]);
+    };
+    refuse(11, t('if.bankIndiceHorsBornes', { indice: 11 }));
+    hero().career = 'Agitateur';
+    hero().careerLevel = 1;
+    refuse(undefined, t('if.bankTierKo', { name: nomDe(hero()) }));
+    expect(st().left).toBe(4);
   });
 
   it('Apprentissage particulier (LDB 23 l.66-72) : échec = PX et argent perdus « en vain » + acharnement +10 ; succès = Talent acquis', () => {

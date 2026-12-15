@@ -258,7 +258,7 @@ function refusDInvestir(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'world
 }
 
 /** L'Activité de Mécénat, variante d'Opération bancaire. ACE 12 l.45-49 */
-const activiteDeMecenat = (cat: Catalogue): ActivityDef | undefined => collectionDuCatalogue('activities', cat).find((a) => a.resolver === 'mecenat');
+export const activiteDeMecenat = (cat: Catalogue): ActivityDef | undefined => collectionDuCatalogue('activities', cat).find((a) => a.resolver === 'mecenat');
 
 /** La table d'événements d'intermède `tableId` (`tables.json`), lue à l'appel (une édition au Codex s'y voit). */
 export const tableDIntermede = (tableId: string, cat: Catalogue = catalogueDuProcessus()) => findEffectTableById(tableId, cat);
@@ -466,12 +466,12 @@ const herosDe = (s: EtatDInterlude, heroId: string): Combatant | undefined => s.
 /** Refus d'engager un Artisanat : tirage, ouvrage en cours, Métier absent, puis l'ouvrage `trappingId`
  *  (inconnu, hors commerce, matériaux hors de la bourse). Sans ouvrage choisi, seul le héros est jugé.
  *  Verdict UNIQUE de l'ouvrage composé (`refusDeLaComposition`) et du volet. LDB 23 l.74-78 */
-export function refusDArtisanat(s: EtatDInterlude, heroId: string, trappingId?: string): string | null {
+export function refusDArtisanat(s: EtatDInterlude, heroId: string, def: Pick<ActivityDef, 'tests'>, trappingId?: string): string | null {
   const refus = refusAvantLesActivites(s, heroId);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
   if (h.craft) return t('if.craftBusy', { name: nomDe(h), label: entreeDe('trappings', h.craft.trappingId, catalogueDu(s))?.label ?? h.craft.trappingId });
-  if (!metierOf(h)) return t('if.craftNoSkill', { name: nomDe(h) });
+  if (!metierOf(h, def)) return t('if.craftNoSkill', { name: nomDe(h) });
   if (trappingId == null) return null;
   const tr = findTrappingEnVente(trappingId, catalogueDu(s));
   if (!tr) return t('if.trappingUnknown', { id: trappingId });
@@ -1265,7 +1265,7 @@ export function refusDeLaComposition(s: EtatDeComposition, heroId: string, c: Co
 function refusDeComposer(s: EtatDeComposition, heroId: string, c: CompositionDActivite, conclue: boolean): string | null {
   const def = garanti(activityById(c.activite, catalogueDu(s)), c.activite, 'Activité composée');
   const aChoisir = (cle: MsgKey) => (conclue ? t(cle) : null);
-  if (def.resolver === 'craftExtended' && !herosDe(s, heroId)?.craft) return refusDArtisanat(s, heroId, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('interlude.choisir.ouvrage') : null);
+  if (def.resolver === 'craftExtended' && !herosDe(s, heroId)?.craft) return refusDArtisanat(s, heroId, def, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('interlude.choisir.ouvrage') : null);
   if (def.resolver === 'craftExtended' && herosDe(s, heroId)?.craft?.etape) return refusDeConstruction(s, heroId);
   if (def.resolver === 'invention') return refusDInvention(s, heroId, def, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('interlude.choisir.ouvrage') : null);
   if (def.resolver === 'entrainement') return c.entrainement === undefined ? refusDeLActivite(s, heroId, def) ?? aChoisir('interlude.choisir.entrainement') : refusDEntrainement(s, heroId, def.id, c.entrainement);
@@ -1433,8 +1433,8 @@ function voiesDuTest(
     }
     case 'craftExtended': {
       const ouvrage = ctx.ouvrage ?? h.craft;
-      const metier = metierOf(h);
-      return ouvrage ? { voies: [{ test: { skill: { id: 'metier', ...(metier?.spec ? { spec: metier.spec } : {}) } }, difficulty: ouvrage.difficulty }] } : undefined;
+      const metier = metierOf(h, def);
+      return ouvrage && metier ? { voies: [{ test: { skill: { id: metier.id, ...(metier.spec ? { spec: metier.spec } : {}) } }, difficulty: ouvrage.difficulty }] } : undefined;
     }
     case 'learnTalent': {
       const talent = entreeDe('talents', cibles.talentId, cat);

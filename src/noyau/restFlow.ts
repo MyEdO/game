@@ -30,7 +30,7 @@ import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
 import { cibleMesuree } from '../engine/tests';
 import type { RollBreakdown } from '../engine/combat';
-import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
+import { entreeDeGeste, ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { fireClockTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
@@ -688,7 +688,7 @@ function construireLesEtapesDeLaNuitReglee(
     const camperIds = campers.map((h) => h.id);
     // LDB 12 l.187-200
     const abri = nuit.tente || p.abriAuCoucher !== undefined ? undefined : tenterLAbri(party, camperIds, catalogue);
-    if (nuit.tente) log.push(ligneDeTexte(t('rf.tentUp')));
+    if (nuit.tente) log.push(entreeDeGeste(null, { verbe: 'monterLaTente' }));
     if (abri) steps.push(abri);
     else {
       const vagues = p.abriAuCoucher ? exposureTestCount(nuit.severite, true, catalogue) : nuit.tests;

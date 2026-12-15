@@ -18,7 +18,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import type { Possession } from '../engine/possession';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
@@ -38,13 +38,13 @@ const objetParId = (id: string) => entreeDe('trappings', id, CAT);
  *  les deux ; `poserLApparence` (loadout, héros seul) ne lit/écrit que `party` (via mutLoadout). Le `set`
  *  fonctionnel de Zustand est miroité (merge du partiel renvoyé). */
 function makeHarness(party: Combatant[], possessions: Possession[] = [], catalogue = CAT) {
-  const messages: string[] = [];
-  const ecrireAuJournal: JeuDuNoyau['ecrireAuJournal'] = (entree) => { messages.push(...[entree].flat().map((ligne) => texteDe(ligne))); };
+  const entrees: EntreeDuJournal[] = [];
+  const ecrireAuJournal: JeuDuNoyau['ecrireAuJournal'] = (entree) => { entrees.push(...[entree].flat()); };
   let state = { party, compagnies, compagnieDuGroupe, possessions, catalogue, campaignNarratif: emptyNarratif(), ecrireAuJournal } as unknown as JeuDuNoyau;
   const get: Get = () => state;
   const set: Set = (p) => { state = { ...state, ...(typeof p === 'function' ? p(state) : p) }; };
   const recomposer = (nouveau: Catalogue) => { state = { ...state, catalogue: nouveau }; };
-  return { get, set, recomposer, messages };
+  return { get, set, recomposer, entrees };
 }
 
 /** Possession minimale porteuse d'items (`nature: 'bete'`, mule de bât) — #620 Lot 1a. */
@@ -223,12 +223,11 @@ describe('transmettreLObjet — contenants et objets rangés (#612)', () => {
     const cat = catalogueDeTest({ ...LIVRE, 'creatures.json': [{ ...fiche, label: 'Mule des collines' }] });
     const { from } = twoHeroes([itemFromTrappingById('sac', idsDeTest, undefined, undefined, cat)!]);
     const mule = { ...makeMulePossession([]), label: undefined };
-    const { get, set, messages } = makeHarness([from], [mule], cat);
+    const { get, set, entrees } = makeHarness([from], [mule], cat);
 
     transmettreLObjet(get, set, from.items![0].uid, mule.uid);
 
-    expect(messages).toHaveLength(1);
-    expect(messages[0]).toContain('Mule des collines');
+    expect(entrees.map((e) => e.sorte === 'geste' && e.geste.verbe === 'transmettre' && e.geste.a)).toEqual([{ id: mule.uid, nom: 'Mule des collines' }]);
   });
 
   it('transférer un sac (contenant) déplace aussi son contenu, sans orphelin ni PA fantôme', () => {
