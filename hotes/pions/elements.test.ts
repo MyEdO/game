@@ -294,7 +294,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const zones = zonesDeLEtat(o.partie.etat(), panneau);
     afficher({ type: 'panneau', refus: null, menu: bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }), zones });
     expect(racine.querySelector('[data-piece="etapes"]'), 'au gabarit `parcours`').not.toBeNull();
-    expect(racine.querySelector('.vue > .coin-de-partie #menu-de-partie [data-id="sauvegardes"]'), 'le menu de la partie en coin').not.toBeNull();
+    expect(racine.querySelector('[data-piece="coins"] > .coin-de-partie #menu-de-partie [data-id="sauvegardes"]'), 'le menu de la partie au coin de l’écran').not.toBeNull();
     afficher({ type: 'panneau', refus: null, zones });
     expect(racine.querySelector('.coin-de-partie'), 'sans menu, aucun coin').toBeNull();
   });

@@ -5,7 +5,7 @@
  * d'une place ; `DETAILS` : celles de la page de l'élément pressé. Le kit ne lit aucune donnée de jeu : il lit les pages
  * des éléments, par leurs ids.
  */
-import type { Bouton, Choix, Element, Entite, Fond, Formulaire, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite, Fond, Formulaire, Icone, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { designe, dessinerLesElements, gesteDuBouton, jetonsDesReserves, presse, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
 import { caseDeCarac, mesureDesBlessures } from './fiche';
 import { cartouche } from './figures';
@@ -159,7 +159,8 @@ export const PIECES = {
    *  note de la place, dans sa liste (`classe`). */
   options: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
     const niveau = parId(pageDe(els[0])?.elements, 'ligne', 'note');
-    return `${rubrique({ texte: `${esc(p.rubrique ?? '')}${niveau ? `${separateur()}${esc(niveau.texte)}` : ''}`, note: esc(p.note ?? '') })}<div class="${p.classe ?? ''}">${els.flatMap(valeursDe).map((b) => optionDe(b, d)).join('')}</div>`;
+    const options = els.flatMap(valeursDe);
+    return !options.length ? '' : `${rubrique({ texte: `${esc(p.rubrique ?? '')}${niveau ? `${separateur()}${esc(niveau.texte)}` : ''}`, note: esc(p.note ?? '') })}<div class="${p.classe ?? ''}">${options.map((b) => optionDe(b, d)).join('')}</div>`;
   },
   /** Le tirage : le sceau des dés, la rubrique, le geste qui tire et son gain ; sans lui, ce qu'il reste à répartir des
    *  éléments qui se règlent et leurs bornes. */
@@ -208,12 +209,11 @@ export const PIECES = {
     const formule = parId(jet.page?.elements, 'ligne', 'formule');
     return `<div class="tirage">${sceau(esc(du?.valeur ?? ''), 'maitre')}<div class="col">${rubrique({ texte: esc(jet.libelle) })}<span class="somme chiffres">${esc(jet.resultat ?? '')}</span>${statut ? rubrique({ texte: `${esc(statut.libelle)}${separateur()}${esc(statut.valeur ?? '')}`, note: esc(formule?.texte ?? '') }) : ''}</div></div>`;
   },
-  /** Une dotation : son origine, chaque objet en ligne (son nom, sa spécialisation, sa note ; l'option choisie d'un choix,
+  /** Chaque dotation de la place : son origine, chaque objet en ligne (son nom, sa spécialisation, sa note ; l'option choisie d'un choix,
    *  « Choisi »). */
   dotations: (els: readonly Element[]) => {
-    const page = pageDe(els[0]);
     const dot = (o: Element) => `<div class="dot"><span data-texte="dotation ${esc(pageDe(o)?.nom ?? '')}">${nomPrecise(pageDe(o))}</span>${noteDeLObjet(o, MOTS.choisi) ? `<small>${noteDeLObjet(o, MOTS.choisi)}</small>` : ''}</div>`;
-    return `${rubrique({ texte: esc(page?.nom ?? '') })}${defile((page?.elements ?? []).map(dot).join(''), { classe: 'lignes dots', liste: true })}`;
+    return els.map(pageDe).map((page) => `${rubrique({ texte: esc(page?.nom ?? '') })}${defile((page?.elements ?? []).map(dot).join(''), { classe: 'lignes dots', liste: true })}`).join('');
   },
   /** Le sexe, chaque valeur en plaque, la tenue armée ; sous la rubrique et la note de la place, les gestes qui tirent le
    *  nom et sa ligne écrite. */
@@ -368,7 +368,7 @@ export const DETAILS = {
         ${avec && 'libelle' in avec ? `${teteDeListe(rubrique({ texte: esc(avec.libelle) }), reparti ? reste(reparti, 'or') : '')}<div class="pills mineurs bulles-a-droite">${valeursDe(avec).map((b) => pastilleDe(b, 'pastille')).join('')}</div>` : ''}
         ${proseDeLaPage(textes, 'texte du talent', d, avec ? 'pied' : '')}${avec ? '' : FILIGRANE}`;
   },
-  /** Le bagage : son nom, ce qu'il compte et la bourse tombée ; chaque objet à sa vignette (le fond de sa page), son nom,
+  /** Le bagage : son nom, ce qu'il compte et la bourse tombée ; chaque objet à sa vignette (le fond de sa page, sinon son icône), son nom,
    *  sa note, l'option pressée d'un choix cernée ; l'objet pris (cette option) : son pictogramme, son nom, ce qu'il est,
    *  son prix. */
   bagage: (els: readonly Element[], _pressee: Element | undefined, d: DessinsDeLHote) => {
@@ -377,9 +377,9 @@ export const DETAILS = {
     const objets = page?.elements ?? [];
     const pris = objets.find((e): e is Bouton => e.type === 'bouton' && e.presse);
     const objet = (o: Element) => {
-      const fond = pageDe(o)?.elements.find((e): e is Fond => e.type === 'fond');
+      const image = pageDe(o)?.elements.find((e): e is Fond | Icone => e.type === 'fond' || e.type === 'icone');
       const note = noteDeLObjet(o, MOTS.auChoix);
-      return `<div class="objet${o === pris ? ' choisi' : ''}"><div class="img laiton"><div>${fond ? d.fond(fond.fond) : ''}</div></div><b>${esc(pageDe(o)?.nom ?? '')}</b>${note ? `<i>${note}</i>` : ''}</div>`;
+      return `<div class="objet${o === pris ? ' choisi' : ''}"><div class="img laiton"><div>${image?.type === 'fond' ? d.fond(image.fond) : image ? picto(d.icone(image.icone), 52) : ''}</div></div><b>${esc(pageDe(o)?.nom ?? '')}</b>${note ? `<i>${note}</i>` : ''}</div>`;
     };
     const sous = parId(pris?.page?.elements, 'ligne', 'sous');
     return `${titre({ texte: esc(page?.nom ?? ''), cle: 'titre de page' })}${sousTitre({ texte: `${MOTS.possessions(objets.length)}${jet ? `${separateur()}${MOTS.bourse} ${esc(jet.resultat ?? '')}` : ''}` })}${filet({ fondu: true, losange: true })}

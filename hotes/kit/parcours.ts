@@ -3,7 +3,7 @@
  * l'étape ouverte à ses places (`choix/<place>`, `PLACES`), le détail de l'élément pressé, le registre de ce que chaque
  * étape a retenu au porteur du parcours (`registreDesEtapes`), les gestes de pas au coin (`gestesDePas`) et le groupe en
  * bande (`bandeDuGroupe`). Un parcours est une donnée (`Parcours`) : ses zones, les places de chaque étape et la pièce
- * de chacune (`PIECES`, `DETAILS`) ; ce qu'aucune place ne prend va à la place sans ids quand l'étape en déclare une,
+ * de chacune (`PIECES`, `DETAILS`) ; ce qu'aucune place ne prend, hors son gain, va à la place sans ids quand l'étape en déclare une,
  * sinon à la suite de sa dernière place, où il défile (`restes`). Chaînes HTML que dispose `parcours.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
@@ -13,7 +13,7 @@ import { CADRES, auxPlaces, cadreA, ecran, place } from './ecran';
 import { bandeDuGroupe, dessinerLesElements, elementsDeLaPlace, type DessinsDeLHote } from './elements';
 import { friseDesEtapes, gestesDePas, registreDesEtapes } from './etapes';
 import type { PlaceDuGabarit } from './gabarits';
-import { cadre, esc } from './kit';
+import { cadre, coins, esc } from './kit';
 import { filet } from './listes';
 import { defile } from './pages';
 import { DETAILS, PIECES } from './pieces';
@@ -21,9 +21,9 @@ import { fenetreDeCombat } from './tour';
 
 /** Une place du choix d'une étape : les éléments qu'elle prend au corps du parcours (`PlaceDuGabarit` ; sans `ids`, ceux
  *  qu'aucune autre place ne prend), la pièce qui les rend (`PIECES`) ; `rubrique`, `note` : les mots qu'elle porte ;
- *  `classe` : celle de sa liste ; `lit`, elle lit ses éléments sans les prendre aux autres places ; `filet`, elle se pose
- *  sous un filet. */
-export type PlaceDuParcours = PlaceDuGabarit & { piece: keyof typeof PIECES; note?: string; lit?: true; filet?: true };
+ *  `classe` : celle de sa liste ; `lit`, elle lit ses éléments sans les prendre aux autres places ; `suite`, elle prend
+ *  ceux de son rang jusqu'au dernier ; `filet`, elle se pose sous un filet. */
+export type PlaceDuParcours = PlaceDuGabarit & { piece: keyof typeof PIECES; note?: string; lit?: true; suite?: true; filet?: true };
 
 /** Ce qu'une étape dit selon l'élément pressé, par son id, ou par le préfixe de son id (fini par `/`). */
 type SelonLePresse = Readonly<Record<string, string>>;
@@ -39,11 +39,13 @@ export interface DispositionDeLEtape {
 }
 
 /** Un parcours : ses zones (le titre qui porte ses étapes, `Ligne.etapes` ; le corps de l'étape ouverte ; ses gestes de
- *  pas ; celle du bouton qui l'ouvre, dont la page est son porteur ; son groupe), les mots de son groupe en bande, la
- *  disposition de chaque étape, par son id. */
+ *  pas ; celle du bouton qui l'ouvre, dont la page est son porteur ; son groupe), les mots de son groupe en bande, les
+ *  ids de ce qu'une étape gagne (`gains`), que le registre dit et qu'aucune place n'attend, la disposition de chaque
+ *  étape, par son id. */
 export interface Parcours<E extends string = string> {
   zones: Readonly<Record<'etapes' | 'corps' | 'pas' | 'porteur' | 'groupe', keyof ZonesDeLEcran>>;
   groupe: { titre: string; vide: string };
+  gains: readonly string[];
   etapes: Readonly<Record<E, DispositionDeLEtape>>;
 }
 
@@ -64,9 +66,10 @@ const rubanDu = (ruban: DispositionDeLEtape['detail']['ruban'], pressee: Element
  *  bouton qui l'ouvre ; le choix de l'étape ouverte, chaque place de sa disposition sa pièce, et à la suite de la dernière
  *  ce que ni une place ni le détail ne prend, rendu par le kit (`dessinerLesElements`), qui y défile ; le détail de l'élément
  *  pressé (`o.pressee`, le premier sinon) ; le registre de son porteur (la page du bouton qui l'ouvre), les gestes de
- *  pas au coin, `o.avis`, la bulle du refus que l'hôte dit (`bulle`), sur celui qui avance, et le groupe en bande ; la fenêtre qui tient la main
+ *  pas au coin, `o.avis`, la bulle du refus que l'hôte dit (`bulle`), sur celui qui avance, le groupe en bande et, au coin
+ *  bas-droit de l'écran, ce que l'hôte y pose (`o.coin`, `coins`) ; la fenêtre qui tient la main
  *  (`decisionDuGroupe` à la disposition `o.disposition`, sinon `fenetreDeCombat`) posée devant le parcours, inerte sous elle. Vide sans étape ouverte. */
-export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: DessinsDeLHote, o: { pressee?: string; avis?: string; disposition?: string } = {}): string {
+export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: DessinsDeLHote, o: { pressee?: string; avis?: string; disposition?: string; coin?: string } = {}): string {
   const lues: Partial<Record<string, readonly Element[]>> = z;
   const zone = (nom: keyof Parcours['zones']) => lues[p.zones[nom]] ?? [];
   const etapes = zone('etapes').find((l): l is Ligne & { etapes: Bouton[] } => l.type === 'ligne' && !!l.etapes)?.etapes;
@@ -77,12 +80,13 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
   const detail = disposition.detail;
   const ouverts = elementsDeLaPlace({ zone: p.zones.corps, ids: detail.ids }, lues);
   const pressee = ouverts.find((e) => e.id === o.pressee) ?? ouverts[0];
-  const placees = Object.values(disposition.choix).filter((x) => x.ids && !x.lit).flatMap((x) => elementsDeLaPlace(x, lues));
+  const elementsDe = (x: PlaceDuParcours) => (x.suite ? elementsDeLaPlace({ ...x, rang: undefined }, lues).slice(x.rang) : elementsDeLaPlace(x, lues));
+  const placees = Object.values(disposition.choix).filter((x) => x.ids && !x.lit).flatMap(elementsDe);
   const duDetail = elementsDeLaPlace({ zone: p.zones.corps, ids: [...detail.ids, ...Object.values(detail.avec ?? {})] }, lues);
   const places = Object.entries(disposition.choix);
-  const restes = places.some(([, x]) => !x.ids) ? [] : zone('corps').filter((e) => !placees.includes(e) && !duDetail.includes(e));
+  const restes = places.some(([, x]) => !x.ids) ? [] : zone('corps').filter((e) => !placees.includes(e) && !duDetail.includes(e) && !p.gains.includes(e.id));
   const contenus = Object.fromEntries(places.map(([nom, x], k) => {
-    const els = x.ids ? elementsDeLaPlace(x, lues) : zone('corps').filter((e) => !placees.includes(e));
+    const els = x.ids ? elementsDe(x) : zone('corps').filter((e) => !placees.includes(e));
     const piece = els.length ? `${x.filet ? filet({ fondu: true, losange: true }) : ''}${PIECES[x.piece](els, x, d, pressee?.id, ouvrir?.page)}` : '';
     return [nom, k === places.length - 1 && restes.length ? `${piece}<div class="restes">${defile(dessinerLesElements(restes, d), { liste: true })}</div>` : piece];
   }));
@@ -100,6 +104,7 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
     cadreA(CADRES['registre-des-etapes'], registreDesEtapes(ouvrir?.page, etapes), { fond: 'bois', classe: 'panneau-de-pieces', attrs: 'id="registre-des-etapes" data-piece="registre-des-etapes"' }),
     cadreA(CADRES['pas-du-parcours'], gestesDePas(zone('pas').filter((b): b is Bouton => b.type === 'bouton'), d, o.avis), { fond: 'bois', attrs: 'id="pas" data-piece="pas-du-parcours"' }),
     cadreA(CADRES['groupe-en-bande'], bandeDuGroupe(zone('groupe').filter((e): e is Entite => e.type === 'entite'), d, p.groupe), { fond: 'bois', attrs: 'id="groupe-en-bande" data-piece="groupe-en-bande"' }),
+    o.coin ? coins(o.coin, 'data-piece="coins"') : '',
   ].join('');
   return ecran({ nom: ouverte.libelle, cadres: `<div class="parcours-par-etapes"${fenetre ? ' inert' : ''}>${cadres}</div>${fenetre}` });
 }

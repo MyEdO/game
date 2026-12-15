@@ -420,10 +420,10 @@ describe('la création d’un héros au gabarit du kit', () => {
   });
 
   it('ce qu’aucune place de l’étape ne nomme défile à la suite de sa dernière place, sans quitter celles qui le nomment', () => {
-    const dotations = { ...choix('dotations', [bouton('dotations/0', 'Veste de cuir', { presse: true }), bouton('dotations/1', 'Porte-voix')]), libelle: 'Dotations du niveau 2' };
+    const dotations = { ...choix('dotationsDuNiveauSuivant', [bouton('dotationsDuNiveauSuivant/0', 'Veste de cuir', { presse: true }), bouton('dotationsDuNiveauSuivant/1', 'Porte-voix')]), libelle: 'Dotations du niveau 2' };
     const page = poser(zones('career', [bouton('restrictions', 'Ignorer les restrictions'), dotations, { ...puce('carriereChoisie', 'Artiste'), page: entite('carriereChoisie', 'Artiste', []) }]));
     const restes = place(page, 'rangee-4')!.querySelector('.restes > .defile')!;
-    expect([...restes.querySelectorAll<HTMLElement>('[data-id]')].map((b) => b.dataset.id)).toEqual(expect.arrayContaining(['dotations/0', 'dotations/1']));
+    expect([...restes.querySelectorAll<HTMLElement>('[data-id]')].map((b) => b.dataset.id)).toEqual(expect.arrayContaining(['dotationsDuNiveauSuivant/0', 'dotationsDuNiveauSuivant/1']));
     expect([place(page, 'rangee-4')!.querySelector<HTMLElement>('.bascule')!.dataset.id, restes.querySelector('.bascule'), restes.textContent!.includes('Artiste')]).toEqual(['restrictions', null, false]);
     expect(poser(zones('career', [bouton('restrictions', 'Ignorer les restrictions')])).querySelector('.restes')).toBeNull();
   });
@@ -436,5 +436,25 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(proses.map((x) => x.tagName)).toEqual(['P', 'TABLE', 'UL']);
     expect([proses[0].innerHTML, [...proses[1].querySelectorAll('th')].map((c) => c.textContent), [...proses[1].querySelectorAll('td')].map((c) => c.textContent), [...proses[2].querySelectorAll('li')].map((c) => c.textContent)])
       .toEqual(['<i>Vif</i> et <b>fort</b> &lt;ici&gt;.', ['Mouvement', 'Marche'], ['4', '8'], ['un', 'deux']]);
+  });
+
+  it('les possessions : sans choix, la rangée des options reste vide ; les dotations au-delà de la première, à la suite l’une de l’autre ; l’objet du bagage sans fond, à son icône', () => {
+    const dotation = (k: number, nom: string) => ({ ...puce(`dotations/${k}`, nom), page: entite(`dotations/${k}`, nom, [{ ...puce('objet/0', 'Cape'), page: entite('objet/0', 'Cape', []) }]) });
+    const bagage = { ...puce('bagage', 'Le bagage'), page: entite('bagage', 'Le bagage', [{ ...puce('objet/0', 'Cape'), page: entite('cape', 'Cape', [{ type: 'icone', id: 'icone', icone: 'objet/cape' }]) }]) };
+    const z = zones('chars', [dotation(0, 'Dotation : Citadins'), dotation(1, 'Dotation : Agitateur'), dotation(2, 'Dotation : Pamphlétaire'), bagage]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('trappings', 'Possessions', { presse: true })] }];
+    const page = poser(z);
+    expect((place(page, 'rangee-2')?.textContent ?? '').trim()).toBe('');
+    expect(['rangee-3', 'rangee-4'].map((r) => [...place(page, r)!.querySelectorAll('.rub')].map((x) => x.textContent))).toEqual([['Dotation : Citadins'], ['Dotation : Agitateur', 'Dotation : Pamphlétaire']]);
+    expect(page.querySelector('#detail .objet .img svg[data-primitive="picto"]')).not.toBeNull();
+  });
+
+  it('la race tirée et gardée : sa ligne cochée dit le gain de la page, quelle que soit sa part', () => {
+    const jet: Jet = { type: 'jet', id: 'tirage', ton: 'neutre', qui: null, combattant: null, libelle: 'Race au d100', cible: null, resultat: '63', dr: null, verdict: null, modificateurs: [], detail: 'Humains' };
+    const gardee = (gain: Puce[]) => place(poser(zones('species', [jet, ...gain])), 'rangee-1')!.querySelector('.ligne-de-liste')!;
+    expect(['px', 'fortune'].map((part) => { const l = gardee([puce(part, 'Gain', `+1 ${part}`)]); return [l.classList.contains('choisie'), l.querySelector('.etiquette')!.textContent]; })).toEqual([[true, '+1 px'], [true, '+1 fortune']]);
+    expect(gardee([]).classList.contains('choisie')).toBe(false);
+    const chars = poser(zones('chars', [METHODE, puce('bonusDeCarriere', 'Caractéristiques de carrière', '+6')]));
+    expect(chars.querySelector('.restes'), 'le gain d’une page se dit au registre, pas à la suite de ses places').toBeNull();
   });
 });

@@ -132,7 +132,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .objets{align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px}
 .panneau-de-pieces .objet{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .panneau-de-pieces .objet .img{width:68px;height:68px;padding:3px;border-radius:2px;box-shadow:0 3px 6px var(--brou),0 0 0 1px var(--contour)}
-.panneau-de-pieces .objet .img>div{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(90% 90% at 40% 30%,#4a3020,var(--chene-nuit) 78%);box-shadow:inset 0 0 0 1px var(--noir),inset 0 0 14px var(--ombre)}
+.panneau-de-pieces .objet .img>div{width:100%;height:100%;display:grid;place-items:center;color:var(--creme);background:radial-gradient(90% 90% at 40% 30%,#4a3020,var(--chene-nuit) 78%);box-shadow:inset 0 0 0 1px var(--noir),inset 0 0 14px var(--ombre)}
 .panneau-de-pieces .objet .img svg{width:52px;height:52px}
 .panneau-de-pieces .objet.choisi .img{box-shadow:0 3px 6px var(--brou),0 0 0 1px var(--contour),0 0 14px var(--halo-vif)}
 .panneau-de-pieces .objet b{font-family:"Fell";font-weight:400;font-size:13px;line-height:15px;color:var(--encre);text-align:center}

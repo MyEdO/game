@@ -145,8 +145,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     const etape = zones?.['creation.titre'].flatMap((l) => l.etapes ?? []).find((b) => b.presse)?.id;
     parcours = zones && !fiche && etape ? { vue: v, etape, pressee: parcours?.etape === etape ? parcours.pressee : '' } : undefined;
     if (zones && (fiche || parcours)) {
-      vue.innerHTML = coin + (fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: fiche.pressee, avis: message })
-        : monterLeGabarit('parcours', zones, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }));
+      vue.innerHTML = (fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: fiche.pressee, avis: message, coin })
+        : monterLeGabarit('parcours', zones, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin, ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }));
       taille?.observe(vue.querySelector('.ecran-plein')!);
       poserLaVue(vue, 720);
       plierLesLignes(vue);
