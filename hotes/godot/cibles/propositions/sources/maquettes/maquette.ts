@@ -603,7 +603,7 @@ export interface Arret {
   jour?: true;
   texte: string;
   vignette: 'pont' | 'barrage' | 'port' | 'paie' | 'chaudiere';
-  de?: { valeur: number; de: 'd10' | 'd100' };
+  de?: number;
   choix?: { cartes: Carte[]; geste: Geste; parts?: Part[] };
 }
 

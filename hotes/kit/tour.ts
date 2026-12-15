@@ -160,7 +160,7 @@ function heros(e: Entite, d: DessinsDeLHote): string {
   const marques = avant.map((x) => (x.type === 'puce' ? ` ${etiquette({ texte: esc(x.libelle) })}` : '')).join('');
   const sous = avant.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : [])).join(separateur());
   const rangee = jet?.type === 'jet'
-    ? `<div class="des">${facesDuD100(jet.resultat).map(d10).join('')}${apres.map((x) => (x.type === 'puce' ? sceau(esc(x.valeur ?? ''), 'grand') : '')).join('')}${issueDeLaRangee(apres)}</div>`
+    ? `<div class="des">${facesDuD100(jet.resultat).map((f) => d10(f)).join('')}${apres.map((x) => (x.type === 'puce' ? sceau(esc(x.valeur ?? ''), 'grand') : '')).join('')}${issueDeLaRangee(apres)}</div>`
     : '';
   return `<div class="camp${e.ton === 'alerte' ? ' touche lanceur' : ''}">${visage?.type === 'portrait' ? d.portrait(visage.combattant) : ''}<div>${nom({ texte: esc(e.nom) + marques })}${sousTitre({ texte: sous })}${rangee}</div></div>`;
 }
@@ -190,7 +190,7 @@ function autre(e: Entite, d: DessinsDeLHote): string {
 const critique = (e: Entite): string =>
   `<div id="critique">${titreDuPanneau({ texte: esc(e.nom) })}<p data-texte="texte du critique">${e.elements.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : [])).join(' ')}</p></div>`;
 
-/** La table qu'un jet impose : son nom en titre ; le jet qui la tire, son sceau (vide avant le dé), son libellé et les
+/** La table qu'un jet impose : son nom en titre ; le jet qui la tire, son dé (vide avant le jet), son libellé et les
  *  lignes qui le suivent, l'une sous l'autre ; sa dernière ligne, le texte, qui défile. */
 function table(e: Entite): string {
   const lignes = e.elements.filter((x) => x.type === 'ligne');
@@ -199,8 +199,7 @@ function table(e: Entite): string {
   const texte = defile(`<p data-texte="texte de la table">${esc(lignes[lignes.length - 1].texte)}</p>`);
   if (tirage?.type !== 'jet') return `<div id="critique">${nomme}${texte}</div>`;
   const dit = [tirage.libelle, ...lignes.slice(0, -1).map((l) => l.texte)].map(esc).join('<br>');
-  const marque = tirage.resultat === null ? sceau('', 'moyen', { etat: 'vide' }) : sceau(esc(tirage.resultat), 'moyen');
-  return `<div id="critique"><div class="tete-c">${nomme}<div class="tirage">${marque}<span class="rubrique">${dit}</span></div></div>${texte}</div>`;
+  return `<div id="critique"><div class="tete-c">${nomme}<div class="tirage">${d10(esc(tirage.resultat ?? ''))}<span class="rubrique">${dit}</span></div></div>${texte}</div>`;
 }
 
 /** Le choix d'une localisation (`LOCALISATIONS`) : sa partie et le jeu de chaque valeur, celle du hasard (sans partie) à
