@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
-import { toBrass, fromBrass, formatMoney, priceToMoney, PA_PER_CO } from '../engine/money';
+import { toBrass, fromBrass, priceToMoney, PA_PER_CO } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { findTrappingById, findSpellById } from '../data';
@@ -27,7 +27,8 @@ import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
 import { pratiquer } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
-import { texteDe } from '../engine/journal.testkit';
+import { entreeDeFait, faitDArgent } from '../engine/faits';
+import type { EntreeDuJournal } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -370,14 +371,17 @@ describe('Activités d’interlude (LDB 23)', () => {
       const before = toBrass(partyMoneyTotal(banc.getState));
       banc.getState().retirerDeLaBanque('depot-1');
       expect(banc.getState().pendingCascade?.participants.map((p) => [p.kind, p.target]), 'le dé est une étape de la porte').toEqual([['deBancaire', 10]]);
+      const debut = banc.getState().journal.length;
       draineCascade(banc.getState, 10, () => de);
       expect(banc.getState().bank).toHaveLength(0);
       expect(toBrass(partyMoneyTotal(banc.getState)), 'la bourse ne bouge pas pendant l’interlude').toBe(before);
       expect(st().retraitsBrass, `d100 = ${de}`).toBe(rendu);
-      const consequence = rendu
-        ? t('if.bankWithdraw', { name: nomDe(hero()), money: formatMoney(fromBrass(rendu)), extra: '' })
-        : t('if.bankLost', { name: nomDe(hero()), what: t('if.bankFailStash'), money: formatMoney(fromBrass(240)) });
-      expect(banc.getState().journal.map((e) => texteDe(e)), `d100 = ${de} : la ligne dit la conséquence, la rangée dit le dé`).toContain(consequence);
+      const planque = { genre: 'depot', cible: hero().id, camp: 'groupe', depot: 'planque', montant: 240 } as const;
+      const src = { libelle: t('if.deBancaireTitre') };
+      const consequence: EntreeDuJournal[] = rendu
+        ? [{ ...entreeDeFait(hero(), { ...planque, valeur: 0 }, src), deFixe: true }, { sorte: 'differe', echeance: 'cloture', fait: faitDArgent(hero(), rendu), nom: nomDe(hero()), deFixe: true }]
+        : [{ ...entreeDeFait(hero(), { ...planque, valeur: -1 }, src), deFixe: true }];
+      expect(banc.getState().journal.slice(debut).filter((e) => e.sorte === 'fait' || e.sorte === 'differe'), `d100 = ${de} : le fait dit la conséquence, la rangée dit le dé`).toEqual(consequence);
     }
   });
 

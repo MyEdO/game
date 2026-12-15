@@ -10,10 +10,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
-import { ligneDeTexte } from '../engine/journal';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { avecSigne } from '../lib/avecSigne';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
@@ -232,7 +230,7 @@ describe('Raise Reputation, sans Test : le gain maximal d’Income dépensé, St
 });
 
 describe('Raise Reputation, sans Test : la dépense dite par son fait d’argent, à la source de l’Activité (CRB 048 l.188)', () => {
-  it('le journal du geste reçoit EXACTEMENT le fait d’argent du coût, puis le Standing à poser', () => {
+  it('le journal du geste reçoit EXACTEMENT le fait d’argent du coût, puis le Standing différé à la clôture', () => {
     const REPUTATION = auLivre('reputation-5e', 'fx-reputation', 'core-rulebook-5e');
     avecActivite(REPUTATION, () => {
       const banc = apresLeTirage(heros('tueur-5e', 1, '5e'));
@@ -240,7 +238,7 @@ describe('Raise Reputation, sans Test : la dépense dite par son fait d’argent
       pratiquer(banc.getState, lui(banc).id, 'fx-reputation');
       expect(journal).toEqual([
         entreeDeFait(lui(banc), faitDArgent(lui(banc), -40), { entite: { kind: 'activite', id: 'fx-reputation' } }),
-        ligneDeTexte(t('if.reputationAPoser', { name: nomDe(lui(banc)), delta: avecSigne(1) })),
+        { sorte: 'differe', echeance: 'cloture', fait: { genre: 'effet', cible: lui(banc).id, camp: 'groupe', op: { op: 'statusMod', amount: 1 }, valeur: 1 }, nom: nomDe(lui(banc)) },
       ]);
     });
   });

@@ -262,6 +262,28 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
   });
 });
 
+/** La puce d'un ouvrage dit son étape, celle d'un dépôt son issue. CRB 048 l.163-169 ; LDB 23 l.76, l.164-172 */
+describe('la puce d’un ouvrage, par son étape, et d’un dépôt, par son issue (#4574 ; #6846)', () => {
+  it('plan achevé, plan manqué, ouvrage installé, puis dépôt posé, retiré et perdu : leur libellé, leur valeur, leur ton', () => {
+    const ouvrage = refLabel('trappings', { id: 'ouvrage-du-banc' });
+    expect(pucesDesFaits((lui) => [
+      { genre: 'ouvrage', ...lui, ouvrage: { id: 'ouvrage-du-banc' }, etape: 'plan', valeur: 1, bonus: 2 },
+      { genre: 'ouvrage', ...lui, ouvrage: { id: 'ouvrage-du-banc' }, etape: 'plan', valeur: -1 },
+      { genre: 'ouvrage', ...lui, ouvrage: { id: 'ouvrage-du-banc' }, etape: 'engage', valeur: 1, dr: 10, metier: { id: 'metier-du-banc' } },
+      { genre: 'depot', ...lui, depot: 'investir', indice: 4, montant: 240, valeur: 1 },
+      { genre: 'depot', ...lui, depot: 'planque', montant: 240, valeur: 0 },
+      { genre: 'depot', ...lui, depot: 'mecenat', montant: 240, valeur: -1 },
+    ])).toEqual([
+      [ouvrage, '+2', null, 'reussite'],
+      [ouvrage, 'échec', null, 'echec'],
+      [ouvrage, '10 DR à atteindre', null, 'reussite'],
+      ['Investir', '+1 CO', null, 'reussite'],
+      ['Planquer', 'retiré', null, 'neutre'],
+      ['Mécénat', '−1 CO', null, 'echec'],
+    ]);
+  });
+});
+
 /** La puce d'un Niveau de carrière perdu dit sa raison, celle d'un Standing perdu aux devoirs du rang le Statut d'arrivée. */
 describe('la puce d’un Niveau de carrière perdu, par sa raison, et d’un Standing perdu aux devoirs du rang (#4574 ; LDB 23 l.33, l.141 ; CRB 048 l.19-25)', () => {
   it('sans Revenus, devoirs du rang, parjure, puis le Standing : leur libellé, leur valeur, leur ton', () => {

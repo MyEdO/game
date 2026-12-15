@@ -10,7 +10,7 @@
 import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, type IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { Jeu } from './etat';
 import { marchandageEnVue, type MarchandageEnVue } from './marchandageEnVue';
-import { activityById } from '../engine/activities';
+import { activityById, type GenreDeDepot } from '../engine/activities';
 import { drDuSoin } from './drDuSoin';
 import { bandageSeul, type HealMode, type TestDeSoin } from '../engine/healing';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -316,17 +316,6 @@ export interface DetailDeLogement {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `planDInvention`.
- */
-export interface DetailDePlanDInvention {
-  /** L'identifiant de l'objet dont le plan a été tenté. */
-  ouvrage: string;
-  /** Le bonus à la Construction lorsque le plan est achevé. */
-  bonus?: number;
-}
-
-/**
- * @contrat Vue
  * Le détail d'une conséquence de genre `psychologie`.
  */
 export type DetailDePsychologie =
@@ -548,8 +537,28 @@ export type DetailDeConsequence =
   | DetailDeGages
   /** Genre `logement`. */
   | DetailDeLogement
-  /** Genre `planDInvention`. */
-  | DetailDePlanDInvention
+  /** Genre `ouvrage`. CRB 048 l.163-169 ; LDB 23 l.76 */
+  | {
+    /** L'objet que l'ouvrage produit. */
+    ouvrage: { id: string };
+    /** `plan` : le plan de l'invention, achevé (`valeur` 1) ou manqué (−1) ; `engage` : l'ouvrage installé. */
+    etape: Extract<FaitApplique, { genre: 'ouvrage' }>['etape'];
+    /** Le bonus de DR à la Construction, quand le plan est achevé. */
+    bonus?: number;
+    /** Les DR à atteindre au Test étendu de l'ouvrage installé. */
+    dr?: number;
+    /** La Compétence Métier de l'ouvrage installé. */
+    metier?: RefDesignee;
+  }
+  /** Genre `depot`. LDB 23 l.164-172 ; CRB 048 l.59, l.64 ; ACE 12 l.45-65 */
+  | {
+    /** Le genre du dépôt : `investir`, `planque` ou `mecenat`. */
+    depot: GenreDeDepot;
+    /** Les sous de cuivre déposés. */
+    montant: number;
+    /** L'Indice d'intérêts d'un placement (`investir`). */
+    indice?: number;
+  }
   /** Genre `effet`. */
   | DetailDEffet
   /** Genre `psychologie`. */
@@ -592,11 +601,12 @@ export type DetailDeConsequence =
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `peche`, `reserve`, `argent`, `standing`,
    *  `niveauDeCarriere`, `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `possession`, `px`, `effet`,
-   *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `mutation`, `monture`, `dureeDeMaladie`, `aideMedicale`, `ivresse`
+   *  `ouvrage`, `depot`, `psychologie`, `privation`, `sequelle`, `maladie`, `mutation`, `monture`, `dureeDeMaladie`, `aideMedicale`, `ivresse`
    *  ou `chute`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,
-   *  −1 d'un Niveau de carrière perdu,
+   *  −1 d'un Niveau de carrière perdu, +1 d'un plan achevé ou d'un ouvrage installé et −1 d'un plan manqué, +1 d'un dépôt posé, 0 d'un
+   *  dépôt retiré et −1 d'un dépôt perdu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un combattant qui meurt ou qui sort de la rencontre,
    *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, nombre d'objets reçus, +1 d'une affliction psychologique
