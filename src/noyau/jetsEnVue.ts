@@ -93,6 +93,7 @@ import {
   type FaitDeChargement,
   type FaitDeDesignation,
   type FaitDeJauge,
+  type FaitDeNiveauDeCarriere,
   type IssueDeMaladie,
   type IssueDObjet,
   type MitigationDesBlessures,
@@ -290,8 +291,8 @@ export interface DetailDePossession {
 export interface DetailDeStanding {
   /** Le Statut perçu après le fait. */
   statut: Status;
-  /** Présent si les Revenus ont rétabli le Standing. */
-  raison?: 'revenus';
+  /** `revenus` : les Revenus ont rétabli le Standing ; `chargesDuPouvoir` : les devoirs du rang négligés l'ont coûté. */
+  raison?: 'revenus' | 'chargesDuPouvoir';
 }
 
 /**
@@ -536,6 +537,13 @@ export type DetailDeConsequence =
   | DetailDObjet
   /** Genre `standing`. */
   | DetailDeStanding
+  /** Genre `niveauDeCarriere`. LDB 23 l.33, l.141 ; CRB 048 l.19-25 */
+  | {
+    /** Le Niveau de carrière d'arrivée. */
+    niveau: number;
+    /** Ce qui le coûte : `sansRevenus`, `chargesDuPouvoir` ou `parjure`. */
+    raison: FaitDeNiveauDeCarriere['raison'];
+  }
   /** Genre `possession`. */
   | DetailDePossession
   /** Genre `gages`. */
@@ -585,11 +593,12 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `peche`, `reserve`, `argent`, `standing`,
-   *  `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `possession`, `px`, `effet`,
+   *  `niveauDeCarriere`, `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `possession`, `px`, `effet`,
    *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `mutation`, `monture`, `dureeDeMaladie`, `aideMedicale`, `ivresse`
    *  ou `chute`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,
+   *  −1 d'un Niveau de carrière perdu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un combattant qui meurt ou qui sort de la rencontre,
    *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, +1 d'un objet réparé, nombre d'objets reçus,
