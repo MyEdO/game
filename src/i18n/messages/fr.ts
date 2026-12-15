@@ -675,6 +675,10 @@ export const fr = {
   'ecran.peche': 'Péché',
   'ecran.argent': 'Argent',
   'ecran.standing': 'Statut perçu',
+  'ecran.niveauDeCarriere': 'Niveau de carrière',
+  'ecran.niveauDeCarriere.sansRevenus': 'Niveau {niveau}, sans Revenus',
+  'ecran.niveauDeCarriere.chargesDuPouvoir': 'Niveau {niveau}, devoirs du rang négligés',
+  'ecran.niveauDeCarriere.parjure': 'Niveau {niveau}, parjure',
   'ecran.trainDeVie': 'Train de vie',
   'ecran.gages': 'Gages',
   'ecran.gages.depart': 'Départ',
@@ -710,6 +714,7 @@ export const fr = {
   'ecran.chute': 'Chute de {m}\u00a0m',
   'ecran.aideMedicale': 'Aide Médicale',
   'ecran.ivresse': 'Ivresse',
+  'ecran.ivresse.dissipee': 'dissipée',
   'ecran.experience': 'PX',
   'ecran.prix.achat': 'Prix d’achat',
   'ecran.prix.vente': 'Prix de vente',
@@ -722,6 +727,7 @@ export const fr = {
   'ecran.objet.intacte': 'sans dommage',
   'ecran.objet.sauvee': 'Sauvegarde tenue',
   'ecran.objet.imperdable': 'Sauvegarde sans dé',
+  'ecran.objet.reparee': 'réparé',
   'ecran.action': 'Action',
   'ecran.action.libre': 'disponible',
   'ecran.action.prise': 'jouée',
@@ -2736,13 +2742,16 @@ export const fr = {
   'if.mecenatLoss': '{name} perd son investissement de mécène ({invested}).',
   // CRB 048 l.19-25
   'if.chargesDuPouvoirTitre': 'Devoirs du rang',
-  'if.standingPerdu': '{name} a négligé les devoirs de son rang : un Standing perdu pour de bon.',
-  'if.standingRegagne': '{name} regagne un Standing perdu aux devoirs de son rang.',
-  'if.careerDemotion': '{name} a négligé ses responsabilités (pas de Revenus) : retour au Niveau {level} de sa Carrière.',
+  'journal.standing.chargesDuPouvoir': '{name} a négligé les devoirs de son rang : un Standing perdu pour de bon ({statut}).',
+  'journal.standing.revenus': '{name} regagne un Standing perdu aux devoirs de son rang ({statut}).',
+  // LDB 23 l.33 ; CRB 048 l.19-25 ; LDB 23 l.141
+  'journal.niveauDeCarriere.sansRevenus': '{name} a négligé ses responsabilités (pas de Revenus) : retour au Niveau {level} de sa Carrière.',
+  'journal.niveauDeCarriere.chargesDuPouvoir': '{name} a négligé les devoirs de son rang : retour au Niveau {level} de sa Carrière.',
+  'journal.niveauDeCarriere.parjure': '{name} : la rumeur de sa perfidie se répand, retour au Niveau {level} de sa Carrière.',
   'if.gaspillage': 'Gaspillage',
 
   // Système de Faveurs (LDB 23 l.139-151, #509).
-  'favor.granted': '{name} contracte une Faveur {level} envers {owedTo}.',
+  'favor.contractee': '{name} contracte une Faveur {level} envers {owedTo}.',
   'favor.mecene.owedTo': 'Mécène de {lieu}',
   'favor.notable.owedTo': 'Notable de {lieu}',
   'favor.creancier.desc': 'Pour un intérêt manqué, tu dois une Faveur à {creancier}.',
@@ -2753,13 +2762,12 @@ export const fr = {
   'favor.acquise': '{name} gagne une Faveur {level} de {owedTo}.',
   'favor.acquiseNonDue': 'Cette Faveur est due au héros : elle ne s’acquitte pas.',
   'favor.importanteHorsActivite': 'Une Faveur Importante ne s’acquitte pas par des Activités : elle se joue en aventure.',
-  'favor.settled': '{name} s’acquitte de sa Faveur {level} envers {owedTo}.',
-  'favor.progressed': '{name} avance l’acquittement de sa Faveur {level} envers {owedTo} ({progress}/{required} Activités consécutives).',
+  'favor.acquittee': '{name} s’acquitte de sa Faveur {level} envers {owedTo}.',
+  'favor.avancee': '{name} avance l’acquittement de sa Faveur {level} envers {owedTo} ({progress}/{required} Activités consécutives).',
   'favor.rabaissee': 'La Faveur de {name} envers {owedTo} descend au niveau {level}.',
-  'favor.brokenTier': '{name} rompt sa Faveur {level} envers {owedTo} — nul ne se fie à un parjure : Statut réduit à {status}.',
+  'favor.rompue': '{name} rompt sa Faveur {level} envers {owedTo}.',
+  'favor.rompue.statut': '{name} rompt sa Faveur {level} envers {owedTo} — nul ne se fie à un parjure : Statut réduit à {status}.',
   'favor.parjure': 'Parjure',
-  'favor.brokenRumor': '{name} rompt sa Faveur {level} envers {owedTo} — la rumeur de la perfidie se répand : Niveau réduit à {lvl}.',
-  'favor.brokenSilent': '{name} rompt sa Faveur {level} envers {owedTo} — la rumeur ne s’est pas répandue cette fois (règle maison désactivée).',
 
   // Registre des Possessions (#615/#616, embarquement §5).
   'pos.embarkNotFound': 'Embarquement refusé : possession ou hôte introuvable.',
@@ -2930,7 +2938,8 @@ export const fr = {
   'mf.trocExige': 'Troc : il faut {n} × {label} à céder ({dispo} disponible(s)).',
   'mf.trocSansStock': 'Troc : stock insuffisant chez le marchand.',
   'mf.bourseInsuffisantePourLaReparation': 'Bourse insuffisante pour réparer {label}.',
-  'mf.reparationFaite': 'Réparation : {label}.',
+  'mf.reparation': 'Réparation',
+  'mf.reparationFaite': '{name} fait réparer {objet}.',
   'mf.rechercheSansDisponibilite': 'Ce marché ne tient pas de Disponibilité : rien à chercher.',
   'mf.rechercheHorsDuGroupe': 'La recherche active n’est pas proposée à une compagnie hors du groupe.',
   'mf.rienARefuser': 'Aucun marché négocié de ce côté à refuser.',
@@ -4787,7 +4796,7 @@ export const fr = {
   // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.471-487).
   'drunk.failedTest': '{name} : {n} échec(s) à l’alcool, {malus} aux CC, CT, Ag, Dex et Int.',
   'drunk.isDrunk': '{name} est IVRE ! {desc}',
-  'drunk.soberUp': '{name} dessoûle (effets dissipés après {h} h).',
+  'drunk.soberUp': '{name} dessoûle.',
 
   // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items.ts`, `ammo.*`, hint
   // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.410-424).

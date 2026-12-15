@@ -94,6 +94,7 @@ import {
   type FaitDAcquis,
   type FaitDeDesignation,
   type FaitDeJauge,
+  type FaitDeNiveauDeCarriere,
   type IssueDeMaladie,
   type IssueDObjet,
   type MitigationDesBlessures,
@@ -252,8 +253,9 @@ export interface DetailDObjet {
   /** La silhouette du porteur de la pièce d'armure, qui nomme sa Localisation. */
   forme?: BodyShape;
   /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable), `sauvee`
-   *  (Sauvegarde Solide tenue sur son dé) ou `imperdable` (sauvée sans dé). */
-  issue: IssueDObjet;
+   *  (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé) ou `reparee` (objet tenu remis en état chez un
+   *  artisan). */
+  issue: IssueDObjet | 'reparee';
 }
 
 /**
@@ -290,8 +292,8 @@ export interface DetailDePossession {
 export interface DetailDeStanding {
   /** Le Statut perçu après le fait. */
   statut: Status;
-  /** Présent si les Revenus ont rétabli le Standing. */
-  raison?: 'revenus';
+  /** `revenus` : les Revenus ont rétabli le Standing ; `chargesDuPouvoir` : les devoirs du rang négligés l'ont coûté. */
+  raison?: 'revenus' | 'chargesDuPouvoir';
 }
 
 /**
@@ -404,7 +406,8 @@ export interface DetailDeMonture {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `ivresse`. LDB 09 l.475
+ * Le détail d'une conséquence de genre `ivresse` : un Test de Résistance à l'alcool raté. L'ivresse dissipée au
+ * dessoûlage n'en porte aucun. LDB 09 l.475
  */
 export interface DetailDIvresse {
   /** Les Tests de Résistance à l'alcool ratés après le fait. */
@@ -547,6 +550,13 @@ export type DetailDeConsequence =
   | DetailDObjet
   /** Genre `standing`. */
   | DetailDeStanding
+  /** Genre `niveauDeCarriere`. LDB 23 l.33, l.141 ; CRB 048 l.19-25 */
+  | {
+    /** Le Niveau de carrière d'arrivée. */
+    niveau: number;
+    /** Ce qui le coûte : `sansRevenus`, `chargesDuPouvoir` ou `parjure`. */
+    raison: FaitDeNiveauDeCarriere['raison'];
+  }
   /** Genre `possession`. */
   | DetailDePossession
   /** Genre `gages`. */
@@ -598,19 +608,21 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `peche`, `reserve`, `argent`, `standing`,
-   *  `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `possession`, `px`, `effet`,
+   *  `niveauDeCarriere`, `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `possession`, `px`, `effet`,
    *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `mutation`, `monture`, `dureeDeMaladie`, `aideMedicale`, `ivresse`
    *  ou `chute`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,
+   *  −1 d'un Niveau de carrière perdu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un combattant qui meurt ou qui sort de la rencontre,
-   *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, nombre d'objets reçus, +1 d'une affliction psychologique
-   *  où il tombe ou d'un trauma subi et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
+   *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, +1 d'un objet réparé, nombre d'objets reçus,
+   *  +1 d'une affliction psychologique où il tombe ou d'un trauma subi et −1 de celle dont il sort,
+   *  +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
    *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise,
    *  +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
-   *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté, mètres d'une chute), ou l'id de ce que la
-   *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
+   *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté, −1 d'une
+   *  ivresse dissipée, mètres d'une chute), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */
   qui: string | null;
