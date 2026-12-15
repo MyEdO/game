@@ -1,27 +1,6 @@
 /* Héros : création, fiche et progression, images d'intention (#3935, #4411). Les dessins de la famille, que
-   `../rendu.js` pose : la figure du héros qui se dessine, le ciel du signe astral, les objets du bagage, le filigrane
-   et la signature d'une page. Maquette hors du jeu. */
-const SANG = '#8f2a1a';
-
-/* la figure du héros neuf : `pose` dit jusqu'où la sanguine est posée (0 = tout au trait, 1 = achevée) */
-const figure = (pose, { palette = false } = {}) => {
-  const bas = Math.round(40 + pose * 380);
-  return `<svg viewBox="0 0 200 430" preserveAspectRatio="xMidYMid meet">
-  <defs><linearGradient id="sang" gradientUnits="userSpaceOnUse" x1="0" y1="${Math.max(30, bas - 150)}" x2="0" y2="${bas}"><stop offset="0" stop-color="#7c2416" stop-opacity=".92"/><stop offset="1" stop-color="#7c2416" stop-opacity="${pose >= 1 ? .92 : 0}"/></linearGradient></defs>
-  <g fill="none" stroke="${SANG}" stroke-width=".8" stroke-dasharray="3 4" opacity="${pose >= 1 ? .35 : .8}"><path d="M100 22v386M38 122h124"/><circle cx="100" cy="76" r="29"/></g>
-  <ellipse cx="100" cy="398" rx="64" ry="9" fill="none" stroke="${SANG}" stroke-width="1"/>
-  <ellipse cx="100" cy="398" rx="44" ry="5.500" fill="none" stroke="${SANG}" stroke-width=".7" opacity=".7"/>
-  <g fill="url(#sang)" stroke="${SANG}" stroke-width="1.400" stroke-linejoin="round">
-    <path d="M74 300l-3 86-11 8h36l3-94zM126 300l3 86 11 8h-36l-3-94z"/>
-    <path d="M100 100c-17 0-34 8-40 22l-10 112 12 4 5-74-4 142h74l-4-142 5 74 12-4-10-112c-6-14-23-22-40-22z"/>
-    <circle cx="100" cy="76" r="21"/>
-    <path d="M70 64c-3-20 22-27 40-25 17 2 26 12 21 24-19-6-41-6-61 1z"/>
-    ${palette ? '<path d="M150 226c14-3 26 5 26 16 0 9-8 14-17 13-5-1-4-6-9-7-6-1-9-5-8-10 1-6 4-11 8-12z"/><path d="M48 240l-16 46" stroke-width="2.200"/>' : ''}
-  </g>
-  ${palette ? `<g fill="#e9dcc0"><circle cx="158" cy="236" r="2.200"/><circle cx="166" cy="242" r="2.200"/><circle cx="164" cy="250" r="2.200"/></g>` : ''}
-</svg>`;
-};
-
+   `../rendu.js` pose : le ciel du signe astral, les objets du bagage, le filigrane et la signature d'une page.
+   Maquette hors du jeu. */
 /* le ciel du signe astral : l'archer bandant son arc, au-dessus des toits */
 const ciel = () => {
   const r = alea(41);
@@ -56,4 +35,4 @@ const dessinDObjet = (id) => `<svg width="62" height="62" viewBox="0 0 64 64" fi
 const FILIGRANE = '<svg class="filigrane" width="92" height="92" viewBox="0 0 100 100" fill="none" stroke="rgba(90,58,28,.45)" stroke-width="1"><circle cx="50" cy="30" r="22"/><circle cx="50" cy="70" r="22"/><circle cx="30" cy="50" r="22"/><circle cx="70" cy="50" r="22"/><path d="M50 38l12 12-12 12-12-12z"/></svg>';
 const SIGNATURE = '<svg width="120" height="34" viewBox="0 0 120 34" fill="none" stroke="#2b1a3a" stroke-width="1.300" stroke-linecap="round"><path d="M4 24c8-14 14-18 16-10 2 8-6 14-8 6-1-8 14-14 20-6 4 6 8 8 12 0 3-6 8-6 10 0 2 6 6 6 10-2 3-6 8-8 12-2 3 5 10 6 28-6M10 30c30-4 60-4 96-6"/></svg>';
 // Partagé avec `../rendu.js`, chargé avant ce script.
-Object.assign(globalThis, { figure, ciel, dessinDObjet, FILIGRANE, SIGNATURE });
+Object.assign(globalThis, { ciel, dessinDObjet, FILIGRANE, SIGNATURE });

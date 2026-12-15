@@ -139,7 +139,7 @@ describe('#1189 — UPSERT : un second Test contre la MÊME source ne dédouble 
 
 /** Les faits `psychologie` que rapporte l'application de `ops` à `c`, en `[id, valeur]`. */
 const transitions = (c: Combatant, ops: Parameters<typeof applyOps>[1], sl = 0) =>
-  faitsDe(applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl })).flatMap((f) => (f.genre === 'psychologie' ? [[f.id, f.valeur]] : []));
+  faitsDe(applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl })).flatMap((f) => (f.genre === 'psychologie' && 'id' in f ? [[f.id, f.valeur]] : []));
 
 describe('le fait `psychologie` dit une TRANSITION de l’affliction, jamais une pose (LDB 21 l.9, l.19, l.25, l.56 ; LDB 10 l.1051)', () => {
   const PEUR: PsychAffliction = { type: 'peur', sourceId: 's', indice: 3, calmeDR: 0 };

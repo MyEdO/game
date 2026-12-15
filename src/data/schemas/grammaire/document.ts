@@ -13,6 +13,7 @@
 import { tableTotale } from '../../../lib/tableTotale';
 import { z } from 'zod';
 import {
+  accordSchema,
   deDeTirageSchema,
   idDIconeSchema,
   maisonSchema,
@@ -36,12 +37,12 @@ import { champsDeMarque } from './marque';
 export type FamilleDocument = 'entite' | 'config' | 'record';
 
 /** Clés de l'ENVELOPPE — posées par la fabrique, jamais par un def. */
-export const CLES_ENVELOPPE = ['id', 'type', 'label', 'labelF', 'desc', 'descRef', 'source', 'alsoIn', 'variants', 'maison', 'icon'] as const;
+export const CLES_ENVELOPPE = ['id', 'type', 'label', 'labelF', 'desc', 'descRef', 'source', 'alsoIn', 'variants', 'maison', 'icon', 'accord'] as const;
 export type CleEnveloppe = (typeof CLES_ENVELOPPE)[number];
 
 /** Clés hors d'une variante COMPLÈTE (`options.variantes: 'completes'`) : l'identité et l'affichage neutre de
  *  l'entrée, sa marque (`champsDeMarque`) et son rendu de geste comprises. #6165 */
-const CLES_NEUTRES_D_UNE_VARIANTE = ['id', 'type', 'label', 'labelF', 'icon', 'variants', 'rendu', ...Object.keys(champsDeMarque) as (keyof typeof champsDeMarque)[]] as const;
+const CLES_NEUTRES_D_UNE_VARIANTE = ['id', 'type', 'label', 'labelF', 'icon', 'accord', 'variants', 'rendu', ...Object.keys(champsDeMarque) as (keyof typeof champsDeMarque)[]] as const;
 type CleNeutreDUneVariante = (typeof CLES_NEUTRES_D_UNE_VARIANTE)[number];
 
 /**
@@ -61,6 +62,7 @@ export const LIBELLES_ENVELOPPE: Readonly<Record<CleEnveloppe, string>> = {
   variants: 'Variantes',
   maison: 'Arbitrage maison',
   icon: 'Icône',
+  accord: 'Accord du libellé',
 };
 
 /** Clés de CHARGE que la fabrique pose : `entries` (le contenu du document) et, sur un document à
@@ -503,6 +505,7 @@ function enveloppe(type: string, idDocument?: z.ZodType<string>, exiges: readonl
      */
     maison: champEnveloppe(maisonSchema, requis('maison')),
     icon: champEnveloppe(idDIconeSchema, requis('icon')),
+    accord: champEnveloppe(accordSchema, requis('accord')),
   };
 }
 

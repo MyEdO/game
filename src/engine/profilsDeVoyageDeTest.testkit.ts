@@ -197,7 +197,7 @@ export const LIVRE_DE_LA_CARTE = {
     },
     tablesDEtape,
   },
-  carte: { id: CARTE_DE_FIXTURE, type: 'trappings', label: 'Carte de fixture', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, specsSource: 'lieuxDeLaCarte' },
+  carte: { id: CARTE_DE_FIXTURE, type: 'trappings', label: 'Carte de fixture', accord: 'feminin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, specsSource: 'lieuxDeLaCarte' },
 } as const satisfies { profil: NonNullable<LivreDeTest['profils-de-voyage.json']>[number]; carte: NonNullable<LivreDeTest['trappings.json']>[number] };
 
 /** Le catalogue `cat`, ses profils de voyage remplacés par ceux de la fixture et les tables d'Étape qu'ils tirent posées,

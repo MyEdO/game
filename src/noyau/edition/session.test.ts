@@ -2427,7 +2427,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
       [{ id: 'etat-1', label: 'Nouvel état', forme: { kind: 'heros' } }],
     ]);
     expect(n.presetsPnj).toEqual([{ id: 'pnj-1', base: { id: [...creatures].sort((a, b) => a.label.localeCompare(b.label))[0].id } }]);
-    expect(n.objets).toEqual([{ id: 'objet-1', type: 'trappings', label: 'Nouvel objet', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }]);
+    expect(n.objets).toEqual([{ id: 'objet-1', type: 'trappings', label: 'Nouvel objet', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }]);
     expect([crees.sel, crees.historique.passe.length]).toEqual([{ type: 'objets', id: 'objet-1' }, s.historique.passe.length + 6]);
   });
 

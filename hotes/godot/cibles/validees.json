@@ -404,25 +404,55 @@
     "empreinte": "1e7a78cac9591416bf3c1b25e6e094ed3694eaf7dddc1ec61a63c7f956682eac",
     "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
   },
+  "fiche-du-heros-fiche-armure-piece": {
+    "date": "2026-12-14",
+    "empreinte": "71b464d556dce64692f0bdc72695c70ae0a6f1391acb0d360c864a21b0af21f2",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+  },
+  "fiche-du-heros-fiche-armure": {
+    "date": "2026-12-14",
+    "empreinte": "6ff2a2baf4e5a0bb4649e45b2401665158a54ebd5b66412ea60662089518e5e3",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+  },
+  "fiche-du-heros-fiche-attaques": {
+    "date": "2026-12-14",
+    "empreinte": "26272786185330183ba04bd919f4889c40fd3b1d1725424d221bcef5bac02481",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+  },
+  "fiche-du-heros-fiche-competences": {
+    "date": "2026-12-14",
+    "empreinte": "d0157f16392534c8f4cc0610c22fc5d6fd9c3a2a5623834d625986453d20cd14",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+  },
+  "fiche-du-heros-fiche-longue-liste": {
+    "date": "2026-12-14",
+    "empreinte": "f7f672e56f4ddc62356b0293d45cfc3d63983e529b2028a75df0e5e97b2bdc60",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+  },
   "fiche-du-heros-fiche-possessions-composant": {
-    "date": "2026-12-03",
-    "empreinte": "7aa9e1737fb08e8364567e786ecdc0cc94982abd16f7ed18796991359e72992c",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+    "date": "2026-12-14",
+    "empreinte": "223088caa1c4d22dc595acb34b5a9bb141efaa55dd2a586525871517b1eeb675",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
   },
   "fiche-du-heros-fiche-possessions-faveur": {
-    "date": "2026-12-03",
-    "empreinte": "99a2f80a701986ff480ff1175cd0d66262d1f3b6f10edc34cf2b5ed185f8e171",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+    "date": "2026-12-14",
+    "empreinte": "40ef118e97fac4bd0a0c44f225003a6a55384ce4ee463205a740f4a6f98f3d64",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
   },
   "fiche-du-heros-fiche-possessions-prothese": {
-    "date": "2026-12-03",
-    "empreinte": "674b195d9c2cc3091651cc3da64617045e3fd4b1a1caf061d2ad982ae61be8be",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+    "date": "2026-12-14",
+    "empreinte": "4e98776b95cfc88598f99e118bf0a271b87ffc8d68c0637924b6eed14a9f6e8e",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
   },
   "fiche-du-heros-fiche-possessions": {
-    "date": "2026-12-03",
-    "empreinte": "f60ec7edfd8a1ceae773ad5110aa92288df9d1c01ab6925f6ea8e568553b90fb",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+    "date": "2026-12-14",
+    "empreinte": "e15039435500e198f32d685d321b9393642248b3c5e21b0def1fa067d729e67e",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+  },
+  "fiche-du-heros-fiche-sept-onglets": {
+    "date": "2026-12-14",
+    "empreinte": "78fef55f1a7de883991e89f5f20db2deefb2526b33ffbb5b5940f4e82fb9a03d",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
   },
   "fin-de-seance-fin-de-seance": {
     "date": "2026-12-03",

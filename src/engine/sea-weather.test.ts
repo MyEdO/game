@@ -32,7 +32,7 @@ const catMeteo = catalogueDeTest({
   'books.json': [{ id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', language: 'VF', folder: null }],
   'sea-navigation.json': navigation,
   'trappings.json': [...navigation.longsVoyages.vivresDeCale, navigation.longsVoyages.tonneauDeCale].map(({ id }) => ({
-    id, type: 'trappings', label: id, categorie: 'trapping', subType: null,
+    id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null,
     availability: null, qualities: [], price: null, source,
   })),
   'reglesOptionnelles.json': [{

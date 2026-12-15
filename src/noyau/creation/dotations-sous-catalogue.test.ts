@@ -30,7 +30,7 @@ type Armure = Extract<Objet, { categorie: 'armor' }>;
 type Niveau = NonNullable<LivreDeTest['careerLevels.json']>[number];
 
 const armure = (id: string, pa: number): Armure => ({
-  id, type: 'trappings', label: id, categorie: 'armor', subType: null,
+  id, type: 'trappings', label: id, accord: 'masculin', categorie: 'armor', subType: null,
   availability: null, qualities: [], price: null, source: SOURCE, pa, loc: 'Corps',
 });
 
@@ -41,7 +41,7 @@ const niveau = (level: number, trappings: Niveau['trappings']): Niveau => ({
 });
 
 const mainsNues: Objet = {
-  id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+  id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee', subType: null,
   availability: null, qualities: [], price: null, source: SOURCE, unarmed: true, damage: { plusBF: true, flat: 0 },
 };
 

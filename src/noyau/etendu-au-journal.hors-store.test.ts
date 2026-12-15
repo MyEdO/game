@@ -288,7 +288,7 @@ function roundDActivite(dr: number): EntreeDuJournal[] {
 describe('C2-a — l’ouvrage dit son cumul, sa remise par son seul fait, sa rupture (LDB 23 l.78, l.102 ; CRB 076 l.113)', () => {
   /** L'ouvrage de fixture, au livre du cœur qui l'offre (`offertASonEdition`). */
   const ouvrageDuLivre = (book: string) => ({
-    id: 'ouvrage-de-la-fixture-6921', type: 'trappings', label: 'Ouvrage de test', categorie: 'trapping', subType: null,
+    id: 'ouvrage-de-la-fixture-6921', type: 'trappings', label: 'Ouvrage de test', accord: 'masculin', categorie: 'trapping', subType: null,
     availability: 'commune', qualities: [], price: { gold: 0, silver: 0, brass: 8 }, source: { book, page: 1 },
   } as const);
   const OUVRAGE = ouvrageDuLivre('livre-de-base');

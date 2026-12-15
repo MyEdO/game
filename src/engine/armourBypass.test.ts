@@ -57,12 +57,12 @@ const cat = catalogueDeTest({
   ],
   'trappings.json': [
     {
-      id: 'mains-nues', type: 'trappings', label: 'Mains nues de la fixture', categorie: 'melee',
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues de la fixture', accord: 'femininPluriel', categorie: 'melee',
       subType: null, availability: null, qualities: [], price: null, unarmed: true,
       damage: { plusBF: true, flat: 0 }, source: { ...source, page: 294 },
     },
     {
-      id: 'chemise-de-mailles', type: 'trappings', label: 'Chemise de mailles', categorie: 'armor',
+      id: 'chemise-de-mailles', type: 'trappings', label: 'Chemise de mailles', accord: 'feminin', categorie: 'armor',
       subType: { id: 'mailles' }, loc: 'Corps', pa: 2, qualities: [{ id: 'flexible' }],
       availability: null, price: null,
       source: { ...source, page: 300 },

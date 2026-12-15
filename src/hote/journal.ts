@@ -6,6 +6,7 @@ import {
   CHAR_LABELS,
   conditionLabel,
   exposureFirstFailChars,
+  findFallTable,
   SECOND_FAIL,
   libelleDeDifficulte,
   formatMoney,
@@ -99,7 +100,7 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true, chute: true,
 };
 
 /** Chaque réserve de Points, par le champ qu'elle écrit : son libellé, celui de la fiche, et l'id de son dessin au registre
@@ -794,8 +795,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'mortSuspendue': return t('journal.mortSuspendue', { name });
     case 'retrait': return t(`journal.retrait.${f.raison}`, { name });
     case 'psychologie': {
-      const psych = refLabel('psychologies', { id: f.id });
       const src = lot?.libelle ? ` (${lot.libelle})` : '';
+      if ('trauma' in f) return t(`journal.psychologie.${f.trauma}`, { name, src });
+      const psych = refLabel('psychologies', { id: f.id });
       return f.valeur > 0 ? t('op.debutDePsychologie', { name, psych, src }) : t('op.finDePsychologie', { name, de: elision('de', psych), psych, src });
     }
     case 'privation': {
@@ -824,6 +826,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'maladie': return texteDeMaladie(f, name);
     case 'mutation': return t('journal.mutation', { name, mutation: refLabel('mutations', { id: f.id }), duree: fragmentPendant(f.duree) });
     case 'monture': return t(f.valeur > 0 ? 'journal.monture.monte' : 'journal.monture.descend', { name, monture: f.monture.nom });
+    case 'chute': return f.table
+      ? t('journal.chute.table', { name, m: f.valeur, table: findFallTable(f.table.id)?.label ?? f.table.id })
+      : t('journal.chute', { name, m: f.valeur });
     case 'dureeDeMaladie': return texteDeDureeDeMaladie(f, name);
     case 'aideMedicale': return t('tra.medicalAid', { name });
     case 'ivresse': return texteDIvresse(f, name);
@@ -867,10 +872,11 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     }
     case 'effet': {
       const duree = fragmentPendant(f.duree);
-      const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.op);
+      const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.envers && f.op.op === 'grantPsychTrait' ? { ...f.op, cible: undefined } : f.op);
       const src = nomDeSource({ label: source });
+      const envers = f.envers ? t('journal.effet.envers', { envers: f.envers.nom }) : '';
       const lieu = f.lieu ? t('journal.effet.lieu', { lieu: f.lieu.nom }) : '';
-      return f.arme ? t('journal.effet.arme', { name, effet, arme: f.arme.nom, duree, src }) : t('journal.effet', { name, effet, lieu, duree, src });
+      return f.arme ? t('journal.effet.arme', { name, effet, arme: f.arme.nom, duree, src }) : t('journal.effet', { name, effet, envers, lieu, duree, src });
     }
     default: return null;
   }

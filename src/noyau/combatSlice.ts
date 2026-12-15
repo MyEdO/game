@@ -500,8 +500,8 @@ function refuseParSonEntree(get: Get, set: Set, entree: string, active: Combatan
 
 /** Animosité & Haine sur Destin dépensé (ADE II 09 l.15) : sur un Test de Calme raté (`calmeDAcquisition`), le
  *  Trait envers l'une des Cibles qu'offre le tueur `foeId` (`ciblesDAnimositeAcquise`, `acquerirLeTrait`) ; rend
- *  sa ligne de journal, `null` sans Trait posé d'office. */
-function acquireAnimositeOnFate(get: Get, set: Set, hero: Combatant, foeId: string | undefined): string | null {
+ *  son entrée de journal, `null` sans Trait posé d'office. */
+function acquireAnimositeOnFate(get: Get, set: Set, hero: Combatant, foeId: string | undefined): EntreeDuJournal | null {
   const jeu = get();
   const tueur = foeId === undefined ? undefined : porteurParId(jeu, foeId);
   if (!tueur) return null;
@@ -2512,7 +2512,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const sacrifice = varierLaReserve(hero, 'fate', -1);
       const anim = acquireAnimositeOnFate(get, set, hero, p.cause.assaillantId); // ADE II 09 l.15
       journaliser(get, set, sacrifice ? [entreeDeFait(hero, sacrifice, { libelle: t('journal.destin.eviter') })] : [], 'information', { actorId: hero.id });
-      if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
+      if (anim) journaliser(get, set, [anim], 'peur', { actorId: hero.id });
       reprendreApresLeChoix(p, 'eviter');
     },
     survivre: () => {
@@ -2525,7 +2525,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       if (!survivreParLeDestin(hero, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), !!get().battle, sortie, get().catalogue)) return; // #237
       const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
       journaliser(get, set, sortie, 'information', { actorId: hero.id });
-      if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
+      if (anim) journaliser(get, set, [anim], 'peur', { actorId: hero.id });
       reprendreApresLeChoix(p, 'survivre');
     },
     accepter: () => {

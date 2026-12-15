@@ -101,8 +101,8 @@ const cat = catalogueDeTest({
   ],
   'trappings.json': [
     ...LIVRE_DES_ASSISES['trappings.json'].filter((o) => o.id === 'mains-nues'),
-    { id: BATON, type: 'trappings', label: 'Bâton de test', categorie: 'melee', subType: null, availability: null, qualities: [], price: { gold: 2, silver: 0, brass: 0 }, source, damage: { plusBF: true, flat: 4 } },
-    { id: PLASTRON, type: 'trappings', label: 'Plastron de test', categorie: 'armor', subType: null, availability: null, qualities: [], price: { gold: 5, silver: 0, brass: 0 }, source, loc: 'Corps', pa: 2 },
+    { id: BATON, type: 'trappings', label: 'Bâton de test', accord: 'masculin', categorie: 'melee', subType: null, availability: null, qualities: [], price: { gold: 2, silver: 0, brass: 0 }, source, damage: { plusBF: true, flat: 4 } },
+    { id: PLASTRON, type: 'trappings', label: 'Plastron de test', accord: 'masculin', categorie: 'armor', subType: null, availability: null, qualities: [], price: { gold: 5, silver: 0, brass: 0 }, source, loc: 'Corps', pa: 2 },
   ],
   'creatures.json': [
     creature(REFERENCE),

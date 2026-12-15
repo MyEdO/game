@@ -194,10 +194,8 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   // Les 1d10 de TOUS les tombants s'ouvrent ENSEMBLE (`ouvrirChute`, patron de l'Effet `fall` à plusieurs
   // cibles et de `collapseStructure`) : la séquence compte d'emblée chaque dé de la chute.
   for (const { c, m } of chutes) {
-    if (m > 0) {
-      get().ecrireAuJournal(ligneDeTexte(t('eff.chuteOuverte', { m, noms: nomDe(c) })));
-      ouvrirChute(set, c, m);
-    } else get().ecrireAuJournal(entreeDeSansObjet(nomDe(c), { motif: 'chuteSansDegat' }));
+    if (m > 0) ouvrirChute(set, c, m);
+    else get().ecrireAuJournal(entreeDeSansObjet(nomDe(c), { motif: 'chuteSansDegat' }));
   }
 }
 

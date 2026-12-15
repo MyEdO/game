@@ -497,7 +497,7 @@ describe('garde-fou i18n — narration moteur (Phase C, #410 inversé)', () => {
     expect(refsFormesTardives("return 'La bataille s\\'achève sans vainqueur clair.';")).toEqual([]);
     expect(refsFormesTardives('return [`Le groupe arrive à ${to}.`];')).toEqual([]);
     // Un littéral sous appel imbriqué est du catalogue, et un ternaire d'ids n'est pas du texte.
-    expect(refsFormesTardives("return t(haine ? 'cs.haineGain' : 'cs.animositeGain', { name });")).toEqual([]);
+    expect(refsFormesTardives("return t(haine ? 'journal.effet' : 'journal.effet.arme', { name });")).toEqual([]);
     expect(refsFormesTardives("return haine ? 'haine' : 'animosite';")).toEqual([]);
   });
 

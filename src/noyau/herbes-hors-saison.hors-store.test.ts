@@ -24,7 +24,7 @@ const PRINTANIERE = 'herbe-printaniere-de-test';
 const COMMUNE = 'herbe-commune-de-test';
 const source = { book: 'mort-sur-le-reik-compagnon', page: 9 };
 const herbe = (id: string, availability: Availability) => ({
-  type: 'trappings', id, label: id, categorie: 'trapping', subType: null, qualities: [], availability,
+  type: 'trappings', id, label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability,
   price: { gold: 1, silver: 0, brass: 0 }, saisons: ['printemps'], source,
 });
 const CATALOGUE = catalogueAvec({

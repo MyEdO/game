@@ -7,7 +7,7 @@ import { ciblePsy } from './psych/ciblage';
 const C = (o: Partial<Combatant>): Combatant => ({ id: 'c', label: 'C', kind: 'heros', ...o }) as unknown as Combatant;
 
 /** Les ids des afflictions de `c` qu'éclipse un effet dominant (`psychologiesEclipsees`). */
-const eclipsees = (c: Combatant): string[] => faitsDe(psychologiesEclipsees(c)).flatMap((f) => (f.genre === 'psychologie' ? [f.id] : []));
+const eclipsees = (c: Combatant): string[] => faitsDe(psychologiesEclipsees(c)).flatMap((f) => (f.genre === 'psychologie' && 'id' in f ? [f.id] : []));
 
 /** Immunités psychologiques croisées (LDB 21), pilotées par psychology.json (`immuneToFromTarget`,
  *  `endedByOtherPsych`) — aucune entité nommée dans le moteur. */

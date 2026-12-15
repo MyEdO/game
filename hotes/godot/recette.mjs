@@ -97,7 +97,7 @@
 //   ses Talents pressée à son onglet ouvre le Compendium sur son entrée, l'atelier caché, et « Fermer » le cache sur la
 //   fiche ; puis le statbloc d'un ennemi de l'ordre du tour, donc en vue, dont la case montre le monde (`auMonde`), ouvert au clic droit sur elle, et la fiche fermée par son bouton « Fermer ».
 // - `inventaire` (`--scenario porte-close`) : l'entrée de la scène poursuivie à l'Entrée, le statbloc de Apothicaire, sa
-//   carte amenée à la molette dans la rangée du groupe, son armure choisie à l'onglet de ses possessions puis ôtée par « Porter », sa potion choisie.
+//   carte amenée à la molette dans la rangée du groupe, son armure choisie à l'onglet de ses possessions puis ôtée par « Ôter », sa potion choisie.
 // - `creation` (`--scenario marche-equipement`) : l'entrée de la scène poursuivie à l'Entrée, « Nouveau héros », pressé
 //   au menu de la partie ouvert par sa pastille comme tout geste du groupe ou de la partie (`presserAuMenu`), ouvre
 //   la création sur la race, sans résultat ni suivante avant le d100 ; le d100 tiré, la suivante à l'Entrée ; la
@@ -2018,7 +2018,7 @@ async function parcoursInventaire() {
   await capturer('3328-inventaire-1-armure-portee')
   await cliquerBouton({ element: 'bouton/porter' })
   await attendreLaVue(`v.zones['fiche.objet'][0]?.ton === 'neutre'`)
-  noter('« Porter » pressé : l’armure ôtée')
+  noter('« Ôter » pressé : l’armure ôtée')
   await capturer('3328-inventaire-2-armure-otee')
   v = await vue()
   await cliquerBouton(bouton(possession('Potion de guérison')))

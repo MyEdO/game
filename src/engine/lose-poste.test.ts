@@ -28,7 +28,7 @@ const engin = (id: string, label: string, famille?: 'canon' | 'pierrier') => ({
 });
 const cat = catalogueDeTest({
   'trappings.json': [{
-    id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+    id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee', subType: null,
     availability: null, qualities: [], price: null, source, unarmed: true, damage: { plusBF: true, flat: 0 },
   }],
   'siege-engines.json': [engin('canon-de-fixture', 'Canon', 'canon'), engin('pierrier-de-fixture', 'Pierrier', 'pierrier'), engin('baliste-de-fixture', 'Baliste')],

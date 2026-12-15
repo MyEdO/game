@@ -16,7 +16,7 @@ const groupe = jugerSousCatalogue(catalogueDuGroupe, () => idDe('weaponGroup').p
 const idDuBoulet = 'boulet-de-la-piece-nommee';
 const idDeLaMitraille = 'mitraille-de-la-piece-nommee';
 const munition = (id: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({
-  id, type: 'trappings', label: id, categorie: 'ammunition', subType: { id: groupe },
+  id, type: 'trappings', label: id, accord: 'masculin', categorie: 'ammunition', subType: { id: groupe },
   availability: 'commune', price: null, qualities: [], source,
 });
 

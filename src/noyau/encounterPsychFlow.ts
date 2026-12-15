@@ -55,7 +55,6 @@ import { touchActors } from './combatOrParty';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { battleRng } from './battleRng';
 import { type Applique } from '../engine/faits';
-import { ligneDeTexte } from '../engine/journal';
 
 /** Les fiches des PNJ « personnage » présents dans la scène (`ficheDuPnjDeScene` : groups/causesPeur/Terreur/size).
  *  Un embusqueur caché n'inspire pas la Peur avant le combat. */
@@ -218,7 +217,7 @@ function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl,
   const cat = get().catalogue;
   const phobie = psychResolution(ep.kind, cat).mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, sceneFearSources(get()).find((n) => n.id === ep.sourceId)) : null;
   // Immunités croisées (LDB 21) : un effet psy dominant (Peur/Terreur) annule l'Animosité/Préjugé.
-  return [...applique, ...(phobie ? [ligneDeTexte(phobie)] : []), ...psychologiesEclipsees(hero, cat)];
+  return [...applique, ...(phobie ? [phobie] : []), ...psychologiesEclipsees(hero, cat)];
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

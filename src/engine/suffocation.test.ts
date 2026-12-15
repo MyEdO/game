@@ -18,7 +18,7 @@ import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/sche
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const contenant = (id: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({
-  id, type: 'trappings', label: id, categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source,
+  id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source,
   capabilities: { waterContainer: true },
 });
 /** Les entrées que la suffocation lit : l'Inconscient et l'À Terre qu'elle pose, un Trait qui suffoque hors de l'eau et un qui ne le

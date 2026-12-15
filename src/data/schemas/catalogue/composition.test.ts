@@ -37,7 +37,7 @@ const BIB = bibliothequeDe(catalogueDeTest({
     { id: 'armure-de-la-composition', type: 'weaponGroups', label: 'Armure de la composition', kind: 'armour', matiere: 'leather', couche: 1, seuil: 0, source: SOURCE },
   ],
   'trappings.json': [{
-    id: OBJET, type: 'trappings', label: 'Objet de la composition', categorie: 'trapping', subType: null, availability: null,
+    id: OBJET, type: 'trappings', label: 'Objet de la composition', accord: 'masculin', categorie: 'trapping', subType: null, availability: null,
     qualities: [], price: null, source: SOURCE,
     variants: [{ when: { rule: REGLE }, availability: 'rare' }],
   }],
@@ -212,7 +212,7 @@ describe('composerLaComposition — le livre d’un jeu ajoute ses entrées à l
 
   it('une entrée du livre à `variants` est effective sous les règles de la composition', () => {
     const objet = {
-      id: 'objet-du-livre-de-la-composition', type: 'trappings', label: 'Objet du livre', categorie: 'trapping', subType: null,
+      id: 'objet-du-livre-de-la-composition', type: 'trappings', label: 'Objet du livre', accord: 'masculin', categorie: 'trapping', subType: null,
       availability: null, qualities: [], price: null, source: SOURCE, variants: [{ when: { rule: REGLE }, availability: 'rare' }],
     };
     expect(entreeDe('trappings', objet.id, avecLivre({ 'trappings.json': [objet] }, { [REGLE]: true }))).toMatchObject({ availability: 'rare' });

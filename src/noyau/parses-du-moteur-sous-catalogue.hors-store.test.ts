@@ -17,7 +17,7 @@ const ROLE = 'role-du-temoin-des-parses-du-moteur';
 const ETAT = 'etat-du-temoin-des-parses-du-moteur';
 
 const CAT = catalogueAvec({
-  'trappings.json': [{ id: OBJET, type: 'trappings', label: 'Objet du témoin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, availability: 'commune', price: { gold: 0, silver: 0, brass: 1 }, source: { book: 'livre-de-base', page: 1 }, qualities: [] }],
+  'trappings.json': [{ id: OBJET, type: 'trappings', label: 'Objet du témoin', accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, availability: 'commune', price: { gold: 0, silver: 0, brass: 1 }, source: { book: 'livre-de-base', page: 1 }, qualities: [] }],
   'crew-roles.json': [{ id: ROLE, type: 'crew-roles', label: 'Rôle du témoin', skills: [], profil: { id: 'officier-mer-des-griffes' }, desc: 'Rôle du témoin.' }],
   'etats.json': [{ id: ETAT, type: 'etats', label: 'État du témoin', desc: 'État du témoin.', source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#123456' }],
 });

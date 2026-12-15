@@ -16,7 +16,7 @@ describe('sous-liste DISCRIMINÉE — le champ qui la porte se lit au catalogue 
   it('une valeur que seul le catalogue jugé porte (`subType` d’un groupe neuf) désigne sa sous-liste', () => {
     const cat = catalogueDeTest({
       'weaponGroups.json': [{ id: GROUPE, type: 'weaponGroups', label: 'Groupe du témoin', kind: 'inventory', source: SOURCE }],
-      'trappings.json': [{ id: OBJET, type: 'trappings', label: 'Objet du témoin', categorie: 'trapping', subType: { id: GROUPE }, availability: null, qualities: [], price: null, source: SOURCE }],
+      'trappings.json': [{ id: OBJET, type: 'trappings', label: 'Objet du témoin', accord: 'masculin', categorie: 'trapping', subType: { id: GROUPE }, availability: null, qualities: [], price: null, source: SOURCE }],
     });
     expect(idsDeLaSousListe('trapping', GROUPE, cat)).toEqual([OBJET]);
   });

@@ -134,7 +134,7 @@ describe('parserSousCatalogue — les lectures d’ids des defs et les décision
   });
 
   it('`lire.catalogue(…).ids()` d’un marchand voit un objet présent SEULEMENT au catalogue', () => {
-    const cat = catalogueDeTest({ 'trappings.json': [{ id: OBJET, type: 'trappings', label: 'Objet du livre de test', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: { book: LIVRE, page: 1 } }] });
+    const cat = catalogueDeTest({ 'trappings.json': [{ id: OBJET, type: 'trappings', label: 'Objet du livre de test', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: { book: LIVRE, page: 1 } }] });
     expect(fautes(parserSousCatalogue(licencesDeGuildeSchema, [{ id: OBJET }], cat))).toEqual([
       { path: [0, 'id'], message: `« ${OBJET} » ne désigne pas une licence de Guilde identifiée.` },
     ]);

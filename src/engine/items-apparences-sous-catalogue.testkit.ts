@@ -28,7 +28,7 @@ export function cataloguesDApparenceDObjetDeTest(
 
   const possessions: NonNullable<LivreDeTest['trappings.json']> = [
     {
-      id: OBJET, type: 'trappings', label: 'Objet de la fixture', categorie: 'trapping', subType: null,
+      id: OBJET, type: 'trappings', label: 'Objet de la fixture', accord: 'masculin', categorie: 'trapping', subType: null,
       availability: null, qualities: [], price: null, source: SOURCE,
       shape: { id: racineAdmise }, formChoices: [racineAdmise],
     },

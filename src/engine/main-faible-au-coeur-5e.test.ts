@@ -38,10 +38,10 @@ const fixtures = (offHandPenalty: { perLevel: number; zeroAt: number }): Omit<Li
     { id: DEUX_ARMES, type: 'talents', label: 'Deux armes de fixture', max: 1, test: null, desc: '', specs: [], source: SOURCE, combat: { paradeADeuxArmes: ['dague'] } },
   ],
   'trappings.json': [{
-    id: DAGUE, type: 'trappings', label: 'Dague de fixture', categorie: 'melee', subType: { id: idDeFixture('weaponGroup', GROUPE) }, enc: 0,
+    id: DAGUE, type: 'trappings', label: 'Dague de fixture', accord: 'feminin', categorie: 'melee', subType: { id: idDeFixture('weaponGroup', GROUPE) }, enc: 0,
     availability: null, reach: 'Très courte', loc: null, pa: null, damage: { plusBF: true, flat: 2 }, qualities: [], price: null, source: SOURCE, shape: { id: 'dague' },
   }, {
-    id: TARGE, type: 'trappings', label: 'Targe de fixture', categorie: 'melee', subType: { id: idDeFixture('weaponGroup', GROUPE_DEFENSIF) }, shield: true, enc: 0,
+    id: TARGE, type: 'trappings', label: 'Targe de fixture', accord: 'feminin', categorie: 'melee', subType: { id: idDeFixture('weaponGroup', GROUPE_DEFENSIF) }, shield: true, enc: 0,
     availability: null, reach: 'Personnelle', loc: null, pa: null, damage: { plusBF: true, flat: 1 },
     qualities: [{ id: 'protectrice', value: 1 }, { id: 'inoffensive' }], price: null, source: SOURCE,
     variants: [{ when: { coeur: '5e' }, source: SOURCE, qualities: [{ id: 'protectrice', value: 1 }, { id: 'defensive' }, { id: 'inoffensive' }, { id: PARADE_ID }] }],

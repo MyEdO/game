@@ -38,7 +38,21 @@ import { remplacerLaBibliotheque } from './catalogue';
 import { t } from '../i18n';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { estObjet } from '../lib/objet.mjs';
-import { bouton, choix, ligne, puce, SANS_BORNE, type Appel, type Bouton, type Choix, type Entite, type Formulaire, type Ligne, type Puce } from './elements';
+import {
+  bouton,
+  choix,
+  entite,
+  ligne,
+  puce,
+  SANS_BORNE,
+  type Appel,
+  type Bouton,
+  type Choix,
+  type Entite,
+  type Formulaire,
+  type Ligne,
+  type Puce,
+} from './elements';
 import { ErreurDeGeste, valider } from './partie';
 import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type ElementDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
 
@@ -133,8 +147,6 @@ function elementsDeLaRangee(s: SessionDuCompendium, id: string, r: CodexRow): (L
     case 'nb': return [ligne(id, r.text)];
   }
 }
-
-const entite = (id: string, nom: string, elements: Entite['elements']): Entite => ({ type: 'entite', id, ton: 'neutre', nom, elements });
 
 /** La fiche de l'entrée `item` de la catégorie `categorie`, instance `instance` : sa tête (sous-titre, faits, statbloc,
  *  raison maison, source), chaque section de ses onglets (sinon chaque section) titrée de son onglet, sa prose et chaque

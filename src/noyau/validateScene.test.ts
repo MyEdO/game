@@ -94,7 +94,7 @@ const CAT = catalogueDeTest({
     dispoPct: [], barterRatios: [], colonneParTaille: { 1: 'village' }, provenanceDeColonneParTaille: { maison: 'Taille du port de test.' },
   },
   'trappings.json': [{
-    id: 'arme-simple', type: 'trappings', label: 'Arme de test', categorie: 'melee', subType: { id: 'base' },
+    id: 'arme-simple', type: 'trappings', label: 'Arme de test', accord: 'feminin', categorie: 'melee', subType: { id: 'base' },
     enc: 1, availability: 'commune', reach: 'Moyenne', loc: null, pa: null, damage: { plusBF: true, flat: 4 },
     qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source,
   }],

@@ -39,7 +39,7 @@ const DES_CIMES = 'herbe-des-cimes-de-fixture';
 const PRINTANIERE = 'herbe-printaniere-de-fixture';
 const HERBES = [DES_PINS, DES_PRES, DU_MARAIS, DES_CIMES, PRINTANIERE];
 const herbe = (id: string, availability: string, milieux: readonly string[], saisons: readonly string[]) => ({
-  type: 'trappings', id, label: id, categorie: 'trapping', subType: null, qualities: [], availability,
+  type: 'trappings', id, label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability,
   price: { gold: 1, silver: 0, brass: 0 }, milieux, saisons, source,
 });
 const AJOUTS = {

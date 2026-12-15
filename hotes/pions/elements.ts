@@ -10,7 +10,6 @@ import { cadre, esc } from '../kit/kit';
 /** Les zones d'un écran dans l'ordre de leur disposition : un panneau par surface, ses zones dans l'ordre. */
 const PANNEAUX: readonly (readonly (keyof ZonesDeLEcran | keyof ZonesDeLaSuite)[])[] = [
   ['creation.corps', 'creation.gestes'],
-  ['fiche.porteur', 'fiche.gestes', 'fiche.profil', 'fiche.sections', 'fiche.source', 'fiche.objet'],
   ['compendium.gestes', 'compendium.familles', 'compendium.categories', 'compendium.recherche', 'compendium.liste', 'compendium.fiche'],
   ['fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes'],
   ['combat.tour', 'combat.avis', 'combat.actif', 'combat.apercu', 'combat.offres', 'combat.rapides'],

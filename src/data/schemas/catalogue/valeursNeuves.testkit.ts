@@ -21,7 +21,7 @@ export function refusHorsSentinelle(schema: z.ZodType<unknown>, valeur: unknown,
 const source = { book: 'livre-de-l-atelier-de-test', page: 1 };
 
 export const OBJET_DE_L_ATELIER = {
-  id: 'ration-du-banc-de-l-atelier', type: 'trappings', label: 'Ration de l’atelier',
+  id: 'ration-du-banc-de-l-atelier', type: 'trappings', label: 'Ration de l’atelier', accord: 'feminin',
   categorie: 'trapping', subType: null, availability: null, qualities: [], price: null,
   source,
 } satisfies NonNullable<LivreDeTest['trappings.json']>[number];

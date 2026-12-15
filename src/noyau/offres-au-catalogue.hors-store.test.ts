@@ -21,7 +21,7 @@ const OUTRE = 'outre-du-temoin';
 const FRENESIE = 'frenesie-du-temoin';
 const MARINS = ['premier-marin-du-temoin', 'second-marin-du-temoin'] as const;
 const ETAT = { type: 'etats', marqueCouleur: '#885555', source: SOURCE } as const;
-const TRAPPING = { type: 'trappings' as const, categorie: 'trapping' as const, subType: null, availability: null, price: null, qualities: [], source: SOURCE };
+const TRAPPING = { type: 'trappings' as const, accord: 'masculin' as const, categorie: 'trapping' as const, subType: null, availability: null, price: null, qualities: [], source: SOURCE };
 
 function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
   const a = lettre === 'A';
@@ -50,7 +50,7 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
       })),
     ],
     'trappings.json': [
-      { ...TRAPPING, id: OUTRE, label: 'Outre du témoin', capabilities: { waterContainer: true } },
+      { ...TRAPPING, accord: 'feminin', id: OUTRE, label: 'Outre du témoin', capabilities: { waterContainer: true } },
       { ...TRAPPING, id: OBJET, label: `Remède ${lettre}`, consumable: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } } },
     ],
     'reglesOptionnelles.json': REGLES_DES_FLUX,

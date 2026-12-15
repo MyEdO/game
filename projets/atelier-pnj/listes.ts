@@ -3,6 +3,7 @@
  *  Atouts et défauts, niveaux de carrière, texte, source), ou depuis l'aide de création qu'elle désigne. Aucun texte de
  *  livre ici : tout vient du catalogue. MyEdO/game#5814 */
 import { t } from '../../src/i18n';
+import { estEquipee, type PossessionDeLaFiche } from '../../src/noyau';
 import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import { entreesDuCodex, libelleDe, prixDeLaPossession, type CodexItem } from './atelier';
 import type { ListeDAtelier as Branche, FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from '../../hotes/pions/pageDAtelier';
@@ -133,10 +134,10 @@ export function termeDuCodex(r: { categorie: string; id: string }): Terme | unde
 
 /** Les pièces d'armure parmi les possessions `possessions` équipées de la fiche : chacune ses PA, son Emplacement et ses
  *  Atouts et défauts, tels que le Compendium les imprime. MyEdO/game#5817 */
-export function piecesDArmure(possessions: readonly { libelle: string; renvoi: { categorie: string; id: string } | null; equipee: boolean }[]): PieceDArmure[] {
+export function piecesDArmure(possessions: readonly Pick<PossessionDeLaFiche, 'libelle' | 'renvoi' | 'etat'>[]): PieceDArmure[] {
   return possessions.flatMap((p) => {
     const r = p.renvoi;
-    if (!p.equipee || r?.categorie !== 'trappings' || parSousTitre('trappings')(r.id)[0] !== 'Armures') return [];
+    if (!estEquipee(p) || r?.categorie !== 'trappings' || parSousTitre('trappings')(r.id)[0] !== 'Armures') return [];
     const faits = faitsDuCodex('trappings', r.id);
     const qualites = entreeDuCodex('trappings', r.id)?.sections?.find((s) => s.title === 'Qualités')?.rows.flatMap((q) => (q.t === 'ref' ? [{ libelle: q.show, renvoi: { categorie: 'qualities', id: q.id } }] : [])) ?? [];
     return [{ libelle: p.libelle, renvoi: r, pa: faits.PA ?? '0', emplacement: faits.Emplacement ?? '', qualites }];

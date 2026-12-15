@@ -3,6 +3,7 @@
     "id": "armes-d-hast",
     "type": "weaponGroups",
     "label": "Armes d'hast",
+    "icon": "objet/lance",
     "kind": "weapon",
     "combat": "melee",
     "rendu": {
@@ -18,6 +19,7 @@
     "id": "bagarre",
     "type": "weaponGroups",
     "label": "Bagarre",
+    "icon": "melee/poing",
     "kind": "weapon",
     "combat": "melee",
     "rendu": {
@@ -33,6 +35,7 @@
     "id": "base",
     "type": "weaponGroups",
     "label": "Base",
+    "icon": "objet/arme",
     "kind": "weapon",
     "combat": "melee",
     "rendu": {
@@ -48,6 +51,7 @@
     "id": "cavalerie",
     "type": "weaponGroups",
     "label": "Cavalerie",
+    "icon": "objet/lance",
     "kind": "weapon",
     "combat": "melee",
     "rendu": {
@@ -63,6 +67,7 @@
     "id": "deux-mains",
     "type": "weaponGroups",
     "label": "Deux-mains",
+    "icon": "objet/arme",
     "kind": "weapon",
     "combat": "melee",
     "rendu": {
@@ -78,6 +83,7 @@
     "id": "escrime",
     "type": "weaponGroups",
     "label": "Escrime",
+    "icon": "objet/arme",
     "kind": "weapon",
     "combat": "melee",
     "qualities": [
@@ -116,6 +122,7 @@
     "id": "fleau",
     "type": "weaponGroups",
     "label": "Fléau",
+    "icon": "objet/fleau",
     "kind": "weapon",
     "combat": "melee",
     "qualities": [
@@ -139,6 +146,7 @@
     "id": "parade",
     "type": "weaponGroups",
     "label": "Parade",
+    "icon": "objet/bouclier",
     "kind": "weapon",
     "combat": "melee",
     "qualities": [
@@ -176,6 +184,7 @@
     "id": "arbalete",
     "type": "weaponGroups",
     "label": "Arbalète",
+    "icon": "objet/arbalete",
     "kind": "weapon",
     "combat": "distance",
     "rendu": {
@@ -191,6 +200,7 @@
     "id": "arc",
     "type": "weaponGroups",
     "label": "Arc",
+    "icon": "action/tirer",
     "kind": "weapon",
     "combat": "distance",
     "rendu": {
@@ -206,6 +216,7 @@
     "id": "entraves",
     "type": "weaponGroups",
     "label": "Entraves",
+    "icon": "nautique/cordage",
     "kind": "weapon",
     "combat": "distance",
     "rendu": {
@@ -221,6 +232,7 @@
     "id": "explosifs",
     "type": "weaponGroups",
     "label": "Explosifs",
+    "icon": "feu/explosif",
     "kind": "weapon",
     "combat": "distance",
     "rendu": {
@@ -237,6 +249,7 @@
     "id": "fronde",
     "type": "weaponGroups",
     "label": "Fronde",
+    "icon": "action/tirer",
     "kind": "weapon",
     "combat": "distance",
     "rendu": {
@@ -252,6 +265,7 @@
     "id": "lancer",
     "type": "weaponGroups",
     "label": "Lancer",
+    "icon": "objet/lance",
     "kind": "weapon",
     "combat": "distance",
     "rendu": {
@@ -268,6 +282,7 @@
     "id": "ingenierie",
     "type": "weaponGroups",
     "label": "Ingénierie",
+    "icon": "objet/canon",
     "kind": "weapon",
     "combat": "distance",
     "rendu": {
@@ -284,6 +299,7 @@
     "id": "poudre-noire",
     "type": "weaponGroups",
     "label": "Poudre noire",
+    "icon": "objet/canon",
     "kind": "weapon",
     "combat": "distance",
     "rendu": {
@@ -300,6 +316,7 @@
     "id": "catapulte",
     "type": "weaponGroups",
     "label": "Catapulte",
+    "icon": "objet/baliste",
     "kind": "weapon",
     "combat": "distance",
     "source": {
@@ -312,6 +329,7 @@
     "id": "poudre-noire-et-ingenierie",
     "type": "weaponGroups",
     "label": "Poudre noire et ingénierie",
+    "icon": "objet/munition",
     "kind": "ammo",
     "poudre": true,
     "source": {
@@ -324,6 +342,7 @@
     "id": "cuir-souple",
     "type": "weaponGroups",
     "label": "Cuir souple",
+    "icon": "objet/armure",
     "kind": "armour",
     "matiere": "leather",
     "couche": 0,
@@ -345,6 +364,7 @@
     "id": "cuir-bouilli",
     "type": "weaponGroups",
     "label": "Cuir bouilli",
+    "icon": "objet/armure",
     "kind": "armour",
     "matiere": "leather",
     "couche": 1,
@@ -365,6 +385,7 @@
     "id": "mailles",
     "type": "weaponGroups",
     "label": "Mailles",
+    "icon": "objet/armure",
     "kind": "armour",
     "matiere": "metal",
     "couche": 2,
@@ -389,6 +410,7 @@
     "id": "plate",
     "type": "weaponGroups",
     "label": "Plate",
+    "icon": "objet/armure",
     "kind": "armour",
     "matiere": "metal",
     "couche": 3,
@@ -413,6 +435,7 @@
     "id": "armure-du-chaos",
     "type": "weaponGroups",
     "label": "Armure du Chaos",
+    "icon": "objet/armure",
     "kind": "armour",
     "matiere": "chaos",
     "couche": 4,
@@ -437,6 +460,7 @@
     "id": "sacs-et-contenants",
     "type": "weaponGroups",
     "label": "Sacs et Contenants",
+    "icon": "objet/sac",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
@@ -448,6 +472,7 @@
     "id": "vetements-et-accessoires",
     "type": "weaponGroups",
     "label": "Vêtements et Accessoires",
+    "icon": "objet/cape",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
@@ -459,6 +484,7 @@
     "id": "nourriture-boisson-et-hebergement",
     "type": "weaponGroups",
     "label": "Nourriture, Boisson et Hébergement",
+    "icon": "ressource/vivres",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
@@ -470,6 +496,7 @@
     "id": "outils-et-necessaires",
     "type": "weaponGroups",
     "label": "Outils et nécessaires",
+    "icon": "objet/divers",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
@@ -481,6 +508,7 @@
     "id": "livres-et-documents",
     "type": "weaponGroups",
     "label": "Livres et documents",
+    "icon": "fichier/document",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
@@ -492,6 +520,7 @@
     "id": "outils-professionnels-et-ateliers",
     "type": "weaponGroups",
     "label": "Outils professionnels et ateliers",
+    "icon": "objet/marteau",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
@@ -503,6 +532,7 @@
     "id": "animaux-et-vehicules",
     "type": "weaponGroups",
     "label": "Animaux et véhicules",
+    "icon": "voyage/charrette",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
@@ -514,6 +544,7 @@
     "id": "drogues-et-poisons",
     "type": "weaponGroups",
     "label": "Drogues et poisons",
+    "icon": "objet/pot",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
@@ -525,6 +556,7 @@
     "id": "herbes-et-potions",
     "type": "weaponGroups",
     "label": "Herbes et potions",
+    "icon": "objet/pot",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
@@ -536,6 +568,7 @@
     "id": "protheses",
     "type": "weaponGroups",
     "label": "Prothèses",
+    "icon": "medical/jambe",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
@@ -547,6 +580,7 @@
     "id": "possessions-diverses",
     "type": "weaponGroups",
     "label": "Possessions diverses",
+    "icon": "objet/divers",
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
@@ -558,6 +592,7 @@
     "id": "armes-de-siege",
     "type": "weaponGroups",
     "label": "Armes de siège",
+    "icon": "objet/baliste",
     "kind": "weapon",
     "siege": true,
     "source": {
@@ -570,6 +605,7 @@
     "id": "munition-de-siege",
     "type": "weaponGroups",
     "label": "Munitions de siège",
+    "icon": "objet/munition",
     "kind": "weapon",
     "source": {
       "book": "aux-armes",
@@ -581,6 +617,7 @@
     "id": "machine-de-guerre",
     "type": "weaponGroups",
     "label": "Machine de guerre",
+    "icon": "objet/canon",
     "kind": "weapon",
     "combat": "distance",
     "source": {

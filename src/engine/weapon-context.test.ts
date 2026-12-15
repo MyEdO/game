@@ -27,7 +27,7 @@ const SOURCE = { book: 'livre-de-base', page: 294 } as const;
 const AA = { rule: 'combat-aa-armement' } as const;
 const groupe = (id: string, champs: Partial<Groupe> = {}): Groupe =>
   ({ id, type: 'weaponGroups', label: id, kind: 'weapon', combat: 'melee', source: SOURCE, ...champs });
-const melee = { type: 'trappings', categorie: 'melee', availability: null, price: null, source: SOURCE } as const;
+const melee = { type: 'trappings', accord: 'masculin', categorie: 'melee', availability: null, price: null, source: SOURCE } as const;
 
 /** Le catalogue de la suite, sous les règles `regles`. */
 const sous = (regles: LivreDeTest['regles'] = {}): Catalogue => catalogueDeTest({
@@ -66,7 +66,7 @@ const sous = (regles: LivreDeTest['regles'] = {}): Catalogue => catalogueDeTest(
       ...melee, id: 'bouclier', label: 'Bouclier', subType: { id: 'base' }, shield: true, reach: 'Très courte',
       damage: { plusBF: true, flat: 2 }, qualities: [{ id: 'protectrice', value: 2 }, { id: 'defensive' }, { id: 'inoffensive' }],
     },
-    { ...melee, id: 'rapiere', label: 'Rapière', subType: { id: 'escrime' }, reach: 'Longue', damage: { plusBF: true, flat: 4 }, qualities: [] },
+    { ...melee, accord: 'feminin', id: 'rapiere', label: 'Rapière', subType: { id: 'escrime' }, reach: 'Longue', damage: { plusBF: true, flat: 4 }, qualities: [] },
     { ...melee, id: 'fleuret', label: 'Fleuret', subType: { id: 'escrime' }, reach: 'Moyenne', damage: { plusBF: true, flat: 3 }, qualities: [{ id: 'pointue' }, { id: 'inoffensive' }] },
     {
       ...melee, id: 'main-gauche', label: 'Main gauche', subType: { id: 'parade' }, reach: 'Très courte', damage: { plusBF: true, flat: 2 },

@@ -272,6 +272,8 @@ export type FaitDEffet = FaitSurUneCible & {
   arme?: ObjetTenu;
   /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.261 */
   lieu?: Designe;
+  /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 09 l.9, l.15 ; VDM 10 l.327 */
+  envers?: Designe;
 } & ({ op: OpAppliquee; valeur: 1 } | { op: OpLevable; valeur: -1 });
 
 /** La Localisation qu'une Blessure critique frappe. */
@@ -340,13 +342,13 @@ export interface FaitDePossession extends FaitSurUneCible {
   total?: number;
 }
 
-/** Une affliction psychologique où la cible tombe (`valeur` 1) ou dont elle sort (`valeur` −1). LDB 21 l.9 */
-export interface FaitDePsychologie extends FaitSurUneCible {
-  genre: 'psychologie';
+/** Une affliction psychologique où la cible tombe (`valeur` 1) ou dont elle sort (`valeur` −1), ou le trauma qu'elle
+ *  subit. LDB 21 l.9, l.95 */
+export type FaitDePsychologie = FaitSurUneCible & { genre: 'psychologie' } & (
   /** Id de l'état psychologique. */
-  id: string;
-  valeur: 1 | -1;
-}
+  | { id: string; valeur: 1 | -1 }
+  | { trauma: 'cauchemars'; valeur: 1 }
+);
 
 /** Ce qu'une privation fait à sa cible : elle y tombe ou s'y aggrave (`valeur` 1), ou en sort (`valeur` −1). */
 export type IssueDePrivation =
@@ -455,6 +457,15 @@ export interface FaitDIvresse extends FaitSurUneCible {
   ivre?: string;
 }
 
+/** Une chute de `valeur` mètres, lue sur la table de hauteur `table` quand elle en vient. LDB 15 l.80 ; MDG 13 l.684 */
+export interface FaitDeChute extends FaitSurUneCible {
+  genre: 'chute';
+  /** Mètres. */
+  valeur: number;
+  /** La table de hauteur de chute (`ship-criticals.json#tablesDeChute`). */
+  table?: { id: string };
+}
+
 /** CRB 048 l.165, l.169 */
 export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; ouvrage: string }
   & ({ valeur: 1; bonus: number } | { valeur: -1 });
@@ -463,7 +474,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
-  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration;
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeChute;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -499,6 +510,10 @@ export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: numbe
 
 /** Le fait de `valeur` PX (signée) reçus par `cible`. */
 export const faitDePx = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDePx => ({ genre: 'px', cible: cible.id, camp: campOf(cible), valeur });
+
+/** Le fait de la chute de `metres` de `cible`, depuis la table de hauteur `table` quand elle en vient. */
+export const faitDeChute = (cible: Pick<Combatant, 'id' | 'kind'>, metres: number, table?: { id: string }): FaitDeChute =>
+  ({ genre: 'chute', cible: cible.id, camp: campOf(cible), valeur: metres, ...(table ? { table } : {}) });
 
 /** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ impayé. */
 export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: true): FaitDeGages =>
