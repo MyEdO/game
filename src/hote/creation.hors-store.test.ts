@@ -57,7 +57,7 @@ import {
   variantesDuSigneAuJet,
 } from '../engine/creation';
 import { formatDice } from '../engine/dice';
-import { formatMoney } from '../engine/money';
+import { formatMoney, formuleDeRevenus, libelleDuStatut } from '../engine/money';
 import { CHAR_KEYS, CHAR_LABELS } from '../engine/types';
 import { effectiveChar, effectiveMaxWounds } from '../engine/characteristics';
 import { skillBaseValue, skillCharKeyById } from '../engine/skills';
@@ -163,6 +163,17 @@ describe('l’hôte compose la création depuis ses données', () => {
     const { montant, faces } = draftWealth(d);
     const bourse = de<Jet>(d, 'trappings', 'bourse');
     expect([bourse.libelle, bourse.resultat, bourse.detail]).toEqual(['Bourse', formatMoney(montant), faces.join(' · ')]);
+  });
+
+  it('la bourse ouverte : ses dés et leurs faces, le Statut du niveau 1, la formule de son gain par Standing (LDB 05 l.576-578)', () => {
+    const d = rollDraftWealth(soldat());
+    const { faces } = draftWealth(d);
+    const statut = draftLevel(d, 1)!.status;
+    const page = de<Jet>(d, 'trappings', 'bourse').page!;
+    const puceDe = (id: string) => page.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
+    expect([puceDe('de')?.libelle, puceDe('de')?.valeur]).toEqual([formatDice({ n: faces.length, sides: 10 }), faces.join(' · ')]);
+    expect(puceDe('statut')).toMatchObject({ libelle: 'Statut', valeur: libelleDuStatut(statut) });
+    expect(page.elements.find((e): e is Ligne => e.id === 'formule')!.texte).toBe(`${formuleDeRevenus(statut.tier)} × Standing`);
   });
 
   it('les options : la méthode et son gain, le palier signé, le compteur nu', () => {

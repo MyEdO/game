@@ -16,6 +16,8 @@ import {
   charAbr,
   formatDice,
   formatMoney,
+  formuleDeRevenus,
+  libelleDuStatut,
   pagesAtteignables,
   pagesDeCreation,
   PARTS_DU_GAIN,
@@ -137,7 +139,8 @@ function libelleDuGeste(r: Rubrique<'geste'>): string {
 }
 
 /** Un jet tombé : son libellé au dé de sa table, son résultat (les jets de carrière et leur second lancer, la bourse),
- *  son détail (les espèces, le signe, les faces de la bourse). */
+ *  son détail (les espèces, le signe, les faces de la bourse) ; la page du signe (`pageDuSigneTire`), de la bourse
+ *  (`pageDeLaBourse`). */
 function jetTombe(r: Rubrique<'jet'>): Jet {
   const j = r.jet;
   const [libelle, resultat, detail] = ((): [string, string, string | null] => {
@@ -152,8 +155,18 @@ function jetTombe(r: Rubrique<'jet'>): Jet {
       case 'bourse': return [t('crea.vue.bourse'), formatMoney(j.montant), j.faces.join(t('crea.vue.separateur'))];
     }
   })();
-  const page = j.tirage === 'signe' ? pageDuSigneTire(j, libelle) : undefined;
+  const page = j.tirage === 'signe' ? pageDuSigneTire(j, libelle) : j.tirage === 'bourse' ? pageDeLaBourse(j, libelle) : undefined;
   return { type: 'jet', id: r.id, ton: 'neutre', qui: null, combattant: null, libelle, cible: null, resultat, dr: null, verdict: null, modificateurs: [], detail, ...(page ? { page } : {}) };
+}
+
+/** La page de la bourse tombée `j`, nommée `libelle` : ses dés et leurs faces, le Statut qui les donne et la formule de
+ *  son gain par Standing. LDB 05 l.576-578 */
+function pageDeLaBourse(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'bourse' }>, libelle: string): Entite {
+  return entite('bourse', libelle, [
+    puce('de', formatDice(j.de), j.faces.join(t('crea.vue.separateur'))),
+    puce('statut', t('codex.fiche.statut'), libelleDuStatut(j.statut)),
+    ligne('formule', t('crea.vue.formuleDeLaBourse', { formule: formuleDeRevenus(j.statut.tier) })),
+  ]);
 }
 
 /** La plage d'une variante au dé de sa table : son seul nombre, ou ses deux bornes. */

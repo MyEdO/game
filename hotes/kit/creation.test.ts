@@ -215,6 +215,30 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([detail.querySelector('.faits'), detail.querySelector('.filigrane'), detail.querySelector('.prose')!.className]).toEqual([null, null, 'prose pied']);
   });
 
+  it('les possessions : la bourse tombée (son dé, la somme, le Statut et sa formule), le choix du niveau sous son nom, chaque dotation et ses objets ; au détail, le bagage à ses vignettes et l’objet pris', () => {
+    const pinceau = bouton('dotation/6/0', 'Pinceau (brosse)', { presse: true, icone: 'objet/palette', page: entite('option', 'Pinceau', [puce('specialisation', 'brosse'), ligne('sous', 'Outils'), puce('prix', 'Prix', '4/–'), { type: 'fond', id: 'vignette', fond: 'pinceau' }]) });
+    const objet = (id: string, nom: string, note: string | null = null): Puce => ({ ...puce(id, nom, note), page: entite(id, nom, [{ type: 'fond', id: 'vignette', fond: nom }]) });
+    const bourse: Jet = { type: 'jet', id: 'bourse', ton: 'neutre', qui: null, combattant: null, libelle: 'Bourse', cible: null, resultat: '7/–', dr: null, verdict: null, modificateurs: [], detail: '7',
+      page: entite('bourse', 'Bourse', [puce('de', '1d10', '7'), puce('statut', 'Statut', 'Argent 1'), ligne('formule', '1d10 pistoles × Standing')]) };
+    const z = zones('trappings', [
+      bourse, choix('dotation/6', [pinceau, bouton('dotation/6/1', 'Ciseau')], entite('dotation/6', 'Au choix', [ligne('note', 'Apprentie')])),
+      { ...puce('dotations/0', 'Classe'), page: entite('dotations/0', 'Dotation des Courtisans', [objet('objet/0', 'Dague'), objet('objet/1', 'Cure-oreille', '× 2')]) },
+      { ...puce('dotations/1', 'Niveau'), page: entite('dotations/1', 'Dotation de l’Apprentie', [pinceau]) },
+      { ...puce('bagage', 'Le bagage'), page: entite('bagage', 'Le bagage', [objet('objet/0', 'Dague'), pinceau]) },
+    ]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('trappings', 'Possessions', { presse: true })] }];
+    const page = poser(z, 'bagage');
+    const tirage = place(page, 'rangee-1')!;
+    expect([tirage.querySelector('.sceau')!.textContent, tirage.querySelector('.somme')!.textContent, [...tirage.querySelectorAll('.rub')].map((r) => r.textContent)]).toEqual(['7', '7/–', ['Bourse', 'Statut · Argent 1 1d10 pistoles × Standing']]);
+    expect([place(page, 'rangee-2')!.querySelector('.rub')!.textContent, place(page, 'rangee-2')!.querySelector('.choisie small')!.textContent]).toEqual(['Au choix · Apprentie un seul', '(brosse)']);
+    expect([...place(page, 'rangee-3')!.querySelectorAll('.dot')].map((d) => d.textContent)).toEqual(['Dague', 'Cure-oreille× 2']);
+    expect([place(page, 'rangee-4')!.querySelector('.rub')!.textContent, place(page, 'rangee-4')!.querySelector('.dot')!.textContent]).toEqual(['Dotation de l’Apprentie', 'Pinceau (brosse)Choisi']);
+    const detail = page.querySelector<HTMLElement>('#detail')!;
+    expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Possessions', '2 possessions · bourse 7/–']);
+    expect([...detail.querySelectorAll('.objet')].map((o) => [o.className, o.textContent])).toEqual([['objet', 'Dague'], ['objet choisi', 'PinceauAu choix']]);
+    expect([detail.querySelector('.objet-pris .cartouche')!.textContent, detail.querySelector('.objet-pris>.chiffres')!.textContent]).toEqual(['Pinceau (brosse)Outils', '4/–']);
+  });
+
   it('le héros en création : son nom échappé, un acquis par page, ce qu’il retient ou ses PX ; la suivante fermée de son refus, la précédente après', () => {
     const page = poser(zones('chars', [METHODE], 'Total 96/100.'));
     const heros = page.querySelector<HTMLElement>('#heros-neuf')!;

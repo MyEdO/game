@@ -5195,6 +5195,7 @@ export const fr = {
   'crea.vue.tests': 'Tests',
   'crea.vue.tirerBourse': 'Tirer la bourse',
   'crea.vue.bourse': 'Bourse',
+  'crea.vue.formuleDeLaBourse': '{formule} × Standing',
   'crea.vue.auChoix': 'Au choix',
   'crea.vue.jetEcarte': 'Jet écarté',
   'crea.vue.sexe': 'Sexe',

@@ -111,6 +111,9 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   Sorts du Livre de base montrés, la liste réelle est celle que sert le noyau (`idsDeLaSousListe('spell', 'mineure')`).
 
 ## creation-possessions (8/10)
+- L'état monte le gabarit `creation` du kit à `CREATION.trappings` : la bourse tombée (son dé, le Statut du niveau 1 et
+  la formule de son gain, `pageDeLaBourse`, `src/hote/creation.ts`), le choix du niveau, chaque dotation en liste ; au
+  détail, le bagage à ses vignettes (fonds de `heros.js`, `DessinsDeLHote.fond`) et l'objet pris.
 - La bourse au dé (1d10 × Standing : LDB 05 l.578), le seul choix réel en trois lignes, la dotation de Classe en
   liste ; « Le bagage » en vignettes d'objets.
 - À valider : titre « Le bagage » ; pictogrammes d'objets neufs.

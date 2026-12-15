@@ -8,7 +8,7 @@
  */
 import {
   apercuDuHeros, caracteristiquesTirees, careerCharKeys, careerSkillEntries, carrieresOffertes, careerTalentOptions, gainDeCarriere, gainDuProchainJet, charRollPairs, jetLu, gainDesCaracteristiques, choixDesYeux,
-  gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
+  gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftStatus, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
   dotationsDuBrouillon, dotationsDuNiveauSuivantOffertes, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
   rerollDraftChars, rerollDraftTalent, rollDraftDetails, rollDraftName,
@@ -58,7 +58,7 @@ import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics'
 import { effectiveSkillCharKey, skillBaseValue } from '../../engine/skills';
 import { BLESSURES_PAR_TAILLE, tailleCourante, type SizeCategory } from '../../engine/size';
 import { basesDesReserves } from '../../engine/talentEffects';
-import type { Money } from '../../engine/money';
+import { gainDeStatut, type Money, type Status } from '../../engine/money';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import {
@@ -205,7 +205,7 @@ type JetDeCreation =
   | { tirage: 'espece'; de: DiceSpec; jet: number; especes: Nomme[] }
   | { tirage: 'carriere'; de: DiceSpec; jets: { jet: number; second: number | null }[] }
   | { tirage: 'signe'; de: DiceSpec; jet: number; signe: Nomme | null; tables: TableDesVariantes[] }
-  | { tirage: 'bourse'; montant: Money; faces: number[] };
+  | { tirage: 'bourse'; montant: Money; faces: number[]; de: DiceSpec; statut: Status };
 
 /** La table du d10 d'un signe astral qui en porte une : ce signe, le dé de son sous-tirage, chaque variante à sa plage,
  *  la tirée, chacune refusée tant que le jet n'a pas tiré ce signe. ADE II 03 l.63 */
@@ -704,12 +704,14 @@ function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, 
   }
 }
 
-/** 5) Les possessions (LDB 05 l.542-583) : la bourse tirée, puis chaque emplacement de dotation à trancher. */
+/** 5) Les possessions (LDB 05 l.542-583) : la bourse tirée, ses dés et le Statut qui les donne (`gainDeStatut`, LDB 05
+ *  l.576-578), puis chaque emplacement de dotation à trancher. */
 function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const bourse = draftWealth(d, undefined, cat);
+  const statut = draftStatus(d, undefined, cat);
   return [
     d.wealthRoll
-      ? jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces })
+      ? jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de: gainDeStatut(statut.tier, statut.standing).de, statut })
       : gesteDe('bourse', geste('tirerLaBourse')),
     ...(draftLevel(d, undefined, cat) ? emplacementsDeDotation(dotationsDuBrouillon(d, cat)).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)) : []),
   ];

@@ -1365,27 +1365,6 @@ export interface PageDuSigne {
   page: { constellation: string; classique: string; dates: string; ciel: string; attributs: { carac: Carac; valeur: number }[]; texte: string };
 }
 
-/** Un objet du bagage : son dessin, son nom, sa note, son nombre, la somme qu'il contient ; `choisi`. */
-export interface ObjetDuBagage {
-  id: 'costume' | 'dague' | 'bourse' | 'pinceau' | 'pince' | 'cure' | 'peigne';
-  nom: string;
-  note?: string;
-  nombre?: number;
-  somme?: Sous;
-  choisi?: true;
-}
-
-/** Les possessions : la bourse au dé (le jet, la somme, le Statut, la formule), le choix du niveau, les dotations ; le
- *  bagage, l'objet pris (son pictogramme, son nom, ce qu'il est, son prix). */
-export interface PageDesPossessions {
-  etape: 'possessions';
-  bourse: { de: number; somme: Sous; statut: string; formule: string };
-  auChoix: { niveau: string; options: Option[] };
-  dotations: { rubrique: string; objets: { nom: string; precision?: string; note?: string; nombre?: number }[] }[];
-  bagage: ObjetDuBagage[];
-  pris: { icone: string; nom: string; sous: string; prix: Sous };
-}
-
 /** Un trait du physique tiré aux dés : le jet, son nom, sa formule, ce qu'il donne. */
 export interface Physique {
   de: number;
@@ -1435,7 +1414,7 @@ export interface Creation {
   gabarit: 'fiche';
   etapes: string[];
   rang: number;
-  page: PageDuSigne | PageDesPossessions | PageDeLIdentite | PageDeLaPresentation;
+  page: PageDuSigne | PageDeLIdentite | PageDeLaPresentation;
   heros: HerosEnCreation;
   groupe: HerosDuGroupe[];
 }

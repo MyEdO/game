@@ -6,7 +6,7 @@
  * Les étapes Race et Carrière suivent les images proposées (`../../../maquettes/`).
  */
 import type { Bouton, Element, Entite } from '../../../../../../src/hote/elements.ts';
-import { bouton, choix, entite, jauge, ligne, puce } from './elements.ts';
+import { bouton, choix, entite, jauge, jet, ligne, puce } from './elements.ts';
 import type { Acquis, Carac, CreationDuHeros, Ecran, HerosDuGroupe, HerosEnCreation } from './maquette.ts';
 
 const ETAPES = ['Race', 'Carrière', 'Caractéristiques', 'Signe astral', 'Compétences de race', 'Compétences de carrière', 'Talents', 'Possessions', 'Identité', 'Présentation'];
@@ -222,6 +222,27 @@ const pageDesTalents = (nom: string, deuxieme: Tire, sorciere: boolean): Creatio
   [...(sorciere ? [ACQUIS[0], { rubrique: 'Carrière · Lettrés', valeur: 'Sorcière', px: 50 }, ...ACQUIS.slice(2)] : ACQUIS), COMPETENCES, TALENTS], 'talentDeCarriere',
   { survol: sorciere ? `sorts/${MINEURS.length - 1}` : 'talentDeCarriere/3', ...(sorciere ? { neuf: { carriere: 'Sorcière' } } : {}) });
 
+/* ───────── les possessions, aux zones de la création du kit ───────── */
+/** Un objet d'exemple : son id (le dessin de sa vignette), son nom, sa spécialisation, sa note. */
+type Objet = { id: string; nom: string; precision?: string; note?: string };
+/** L'objet `o` d'id `id` en puce, sa note à sa valeur ; sa page, sa spécialisation et sa vignette. */
+const objet = (id: string, o: Objet) => ({ ...puce(id, o.nom, o.note ?? null), page: entite(id, o.nom, [...(o.precision ? [puce('specialisation', o.precision, null)] : []), { type: 'fond', id: 'vignette', fond: o.id }]) } as Element);
+/** L'option choisie du choix du niveau, son pictogramme ; sa page : sa spécialisation, ce qu'elle est, son prix, sa vignette. */
+const PINCEAU = { ...geste('dotation/6/0', 'Pinceau (brosse)', null, true), icone: 'objet/palette',
+  page: entite('option', 'Pinceau', [puce('specialisation', 'brosse', null), ligne('sous', 'Outils et nécessaires · Encombrement 0'), puce('prix', 'Prix', '4/–'), { type: 'fond', id: 'vignette', fond: 'pinceau' }]) };
+const COURTISANS: Objet[] = [{ id: 'vetements', nom: 'Vêtements', precision: 'costume luxueux', note: 'Raffiné' }, { id: 'dague', nom: 'Dague' }, { id: 'bourse', nom: 'Bourse' }, { id: 'pince-a-epiler', nom: 'Pince à épiler' }, { id: 'cure-oreille', nom: 'Cure-oreille', note: '× 2' }, { id: 'peigne', nom: 'Peigne' }];
+/** Les éléments de la page des possessions : la bourse tirée (son dé, le Statut et sa formule), le choix du niveau, la
+ *  dotation de la classe et celle du niveau, le bagage (chaque objet à sa vignette, le choisi). */
+const possessions = (): Element[] => [
+  { ...jet('bourse', { libelle: 'Bourse', resultat: '7/–' }), page: entite('bourse', 'Bourse', [puce('de', 'd10', '7'), puce('statut', 'Statut', 'Argent 1'), ligne('formule', '1d10 pistoles d\'argent × Standing')]) },
+  { ...choix('dotation/6', 'Au choix', [PINCEAU, ...['Ciseau', 'Plume d\'oie'].map((n, k) => ({ ...geste(`dotation/6/${k + 1}`, n), page: entite('option', n, []) }))]), page: entite('dotation/6', 'Au choix', [ligne('note', NIVEAU)]) },
+  { ...puce('dotations/0', 'Dotation des Courtisans', null), page: entite('dotations/0', 'Dotation des Courtisans', COURTISANS.map((o, k) => objet(`objet/${k}`, o))) },
+  { ...puce('dotations/1', 'Dotation de l\'Artiste Apprentie', null), page: entite('dotations/1', 'Dotation de l\'Artiste Apprentie', [PINCEAU]) },
+  { ...puce('bagage', 'Le bagage', null), page: entite('bagage', 'Le bagage', [
+    ...COURTISANS.slice(0, 3).map((o, k) => objet(`objet/${k}`, o.id === 'bourse' ? { ...o, note: '7/–' } : { ...o, precision: undefined })), PINCEAU,
+    ...COURTISANS.slice(3).map((o, k) => objet(`objet/${k + 4}`, o))]) },
+];
+
 export default {
   etats: [
     pageDesCaracteristiques('creation-caracteristiques', 'garder', JETS, ACQUIS[2]),
@@ -248,22 +269,7 @@ export default {
     pageDesTalents('creation-talents', { de: 24, nom: 'Chanceux' }, false),
     pageDesTalents('creation-talents-doublon', { de: 68, nom: 'Perspicace', etat: 'Maxi atteint : sans effet si gardé', relance: 'Relancer Perspicace' }, false),
     pageDesTalents('creation-talents-sorts-mineurs', { de: 24, nom: 'Chanceux' }, true),
-    {
-      nom: 'creation-possessions', gabarit: 'fiche', etapes: ETAPES, rang: 8,
-      page: {
-        etape: 'possessions',
-        bourse: { de: 7, somme: 84, statut: 'Argent 1', formule: '1d10 pistoles d\'argent × Standing' },
-        auChoix: { niveau: 'Artiste Apprentie', options: [{ nom: 'Pinceau', precision: 'brosse', choisie: true }, { nom: 'Ciseau' }, { nom: 'Plume d\'oie' }] },
-        dotations: [
-          { rubrique: 'Dotation des Courtisans', objets: [{ nom: 'Vêtements', precision: 'costume luxueux', note: 'Raffiné' }, { nom: 'Dague' }, { nom: 'Bourse' }, { nom: 'Pince à épiler' }, { nom: 'Cure-oreille', nombre: 2 }, { nom: 'Peigne' }] },
-          { rubrique: 'Dotation de l\'Artiste Apprentie', objets: [{ nom: 'Pinceau', precision: 'brosse', note: 'Choisi' }] }],
-        bagage: [
-          { id: 'costume', nom: 'Vêtements', note: 'Raffiné' }, { id: 'dague', nom: 'Dague' }, { id: 'bourse', nom: 'Bourse', somme: 84 }, { id: 'pinceau', nom: 'Pinceau', note: 'Au choix', choisi: true },
-          { id: 'pince', nom: 'Pince à épiler' }, { id: 'cure', nom: 'Cure-oreille', nombre: 2 }, { id: 'peigne', nom: 'Peigne' }],
-        pris: { icone: 'palette', nom: 'Pinceau (brosse)', sous: 'Outils et nécessaires · Encombrement 0', prix: 48 },
-      },
-      heros: heros([...ACQUIS, COMPETENCES, TALENTS, POSSESSIONS], 0.8), groupe: groupe(),
-    },
+    pageDeLaCreation('creation-possessions', 'trappings', possessions(), [...ACQUIS, COMPETENCES, TALENTS, { rubrique: 'Possessions', valeur: 'Sept, et 7/– en bourse' }], 'bagage'),
     {
       nom: 'creation-identite', gabarit: 'fiche', etapes: ETAPES, rang: 9,
       page: {

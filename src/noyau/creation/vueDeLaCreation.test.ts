@@ -464,11 +464,12 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(reparti.sujet).toMatchObject({ genre: 'carac', cle: 'force', composition: { porte: { points: expect.any(Number) } } });
   });
 
-  it('la bourse : son montant en Money et les faces de ses dés', () => {
+  it('la bourse : son montant en Money, les faces de ses dés, autant que les dés du Statut du niveau 1 (LDB 05 l.576-578)', () => {
     const d = rollDraftWealth(soldat());
     const { montant, faces } = draftWealth(d, undefined, cat);
     expect(faces.length).toBeGreaterThan(0);
-    expect(du(rubriquesDeLaPage(d, 'trappings', undefined, cat), 'bourse', 'jet').jet).toEqual({ tirage: 'bourse', montant, faces });
+    const { jet } = du(rubriquesDeLaPage(d, 'trappings', undefined, cat), 'bourse', 'jet');
+    expect(jet).toMatchObject({ tirage: 'bourse', montant, faces, statut: draftLevel(d, 1, cat)!.status, de: { n: faces.length, sides: 10 } });
   });
 
   it('l’âge en années, la taille en centimètres, les couleurs par leur cellule ; sans taille, pas de rubrique de taille', () => {
