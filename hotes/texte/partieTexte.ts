@@ -134,9 +134,10 @@ function fnv1a(donnees: object): string {
   return h.toString(16).padStart(8, '0');
 }
 
-/** Les champs qui DISENT sans être un fait de jeu : le journal de la partie, son compte (`lignesAuJournal`), et le refus
- *  opposé au geste (`refusVisible.ts`). Un geste qui ne change qu'eux n'a rien changé à la partie. */
-const PAROLE = ['journal', 'lignesAuJournal', 'refus'] as const satisfies readonly (keyof Jeu)[];
+/** Les champs qui DISENT sans être un fait de jeu : le journal de la partie, son compte (`lignesAuJournal`), l'archive de
+ *  ses faits du tour (`faitsDuTour`), et le refus opposé au geste (`refusVisible.ts`). Un geste qui ne change qu'eux n'a
+ *  rien changé à la partie. */
+const PAROLE = ['journal', 'lignesAuJournal', 'faitsDuTour', 'refus'] as const satisfies readonly (keyof Jeu)[];
 
 /** L'empreinte de l'état, pour comparer deux rejeux ou l'état d'avant et d'après un geste : ses données hors de son
  *  catalogue, le contenu que la partie possède (`CatalogueDeLaPartie.catalogue`), que seul `Partie.recomposer` remplace,

@@ -31,7 +31,7 @@ const sansArgument = (verbe: string, siege?: number): Intention => ({ type: verb
 /** Le refus du dernier geste de `partie`, dit à l’écran (`refuserGeste`). */
 const derniere = (partie: Partie): string | undefined => partie.etat().refus?.texte;
 /** L'état sans fonction ni journal, ni bannière de refus : ce qu'un geste refusé ne doit pas changer. */
-const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, refus: undefined });
+const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined });
 
 /** Chaque régime de la table : la session, les sièges admis par la route de l'hôte, et les sièges qui jouent localement. */
 const REGIMES: readonly (readonly [string, Partial<NetState>, readonly number[]])[] = [

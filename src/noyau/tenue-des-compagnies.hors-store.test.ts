@@ -78,7 +78,7 @@ function bandeRecrutee(carte = false) {
 const REFUS = t('compagnie.tenueParLIA', { compagnie: 'Bande' });
 const intention = (type: string, args: unknown[]): Intention => ({ type, args }) as unknown as Intention;
 /** L'état sans journal ni bannière de refus : ce qu'un geste refusé ne doit pas changer. */
-const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, refus: undefined });
+const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined });
 /** Les gestes humains du cas canonique sur le membre `m` et la compagnie pilotée `bande`. */
 const gestes = (s: Jeu, m: string, bande: string): [string, unknown[]][] => [
   ['acheterLaCompetence', [m, 'athletisme']],

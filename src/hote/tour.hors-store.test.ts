@@ -39,29 +39,13 @@ import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../noyau/betesDeFixture.testk
 import { initialNet } from '../noyau/etat';
 import { preferenceDef } from '../noyau/preferences';
 import { t } from '../i18n';
-import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre, type ReglageDuTour } from '../noyau/tourDeCampagne';
+import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre } from '../noyau/tourDeCampagne';
 import type { GameOp } from '../engine/ops';
 import type { WorldMap } from '../noyau/worldMap';
 import type { Scene } from '../noyau/monde/scene';
-import type { ProfilDeCompagnie } from '../noyau/profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
-
-const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
-const LIEUX = [A, B, C, D, E];
-const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre' };
-/** Le combat de chaque route des cartes du tour : la scène de route, à la rencontre du réglage. MyEdO/game#6082 */
-const COMBAT_DE_ROUTE = { scene: { id: 'scene-route' }, encounter: 'rencontre' };
-const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } as const;
-/** Le profil des conquérants : la période passe la partie, le pilote ne recrute pas pendant les tours. */
-const CONQUERANTS: ProfilDeCompagnie = {
-  effectif: 1, recrues: [{ carriere: 'soldat', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
-  periode: 10_000_000, recompense: { bareme: 'seance/bonne' }, ordres: { buts: { conquerir: 1 }, portee: 10 },
-};
-const JEU: JeuOuvert = {
-  tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null,
-  profilsDeCompagnie: { conquerants: CONQUERANTS }, reglageDuTour: REGLAGE, composition: { regles: {} },
-};
+import { A, B, COMBAT_DE_ROUTE, CONQUERANTS, D, E, ENTREES, JEU, LIEUX, REGLAGE, poserSous } from '../noyau/tourDeCampagne.testkit';
 
 /** La scène du lieu `lieu` : la rencontre du réglage, son adversaire ancré au point d'entrée `adverse` ; `cote` cases de
  *  côté. */
@@ -88,13 +72,7 @@ afterAll(() => remplacerLaBibliotheque(bibliotheque));
  *  recrute `n` membres `<prefixe>1` à `<prefixe>n`, cinq par défaut, tirés sous `sous` (`engage`), la pose à `lieu` et la rallie à `faction`, par les ops
  *  du monde d'un Flow de la scène courante. */
 function poser(o: PartieOuverte, label: string, prefixe: string, lieu: string, faction: string, profil: string | null = 'conquerants', n = 5, sous?: Catalogue): string {
-  o.partie.etat().creerLaCompagnie(label, profil ?? undefined);
-  const { compagnies } = o.partie.etat();
-  const id = compagnies[compagnies.length - 1].id;
-  for (let i = 1; i <= n; i++) o.partie.etat().recruterLeHeros(engage(`${prefixe}${i}`, undefined, sous), id);
-  const ops = [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } }, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } }] as GameOp[];
-  o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', ops } } });
-  return id;
+  return poserSous(o, label, Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`), lieu, faction, profil ?? undefined, sous);
 }
 
 /** La partie du jeu `jeu` lancée sur la carte à la cadence `cadence`, sous l'entrée de cœur `coeur`, qui tire ses recrues, le groupe vide : G1 (guilde) en B, G2 (guilde) en
@@ -221,7 +199,7 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
     try {
       jouerLeTourDeCampagne(o, JEU);
       o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
-      expect(o.partie.etat().tourDeCampagne?.rencontres, 'la rencontre attend en D').toEqual([{ lieu: { lieu: D }, camps: [[g1], [l1]] }]);
+      expect(o.partie.etat().tourDeCampagne?.rencontres, 'la rencontre attend en D').toEqual([{ lieu: { lieu: D }, camps: [[g1], [l1]], fait: expect.any(Number) }]);
       const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
       const tombes = ['l1', 'l2'];
       const compagnies = save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (tombes.includes(m.heros.id)
@@ -330,7 +308,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       const groupe = o.partie.etat().compagnieDuGroupe;
       expect([o.partie.etat().party.map((h) => h.id), compagnieParId(o.partie.etat(), groupe)!.reserve.map((m) => m.heros.id)], 'le meneur engagé, la recrue en réserve').toEqual([['meneur'], ['recrue']]);
       o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
-      expect(o.partie.etat().tourDeCampagne!.rencontres, 'le groupe au premier camp').toEqual([{ lieu: { lieu: A }, camps: [[groupe], [gardes]] }]);
+      expect(o.partie.etat().tourDeCampagne!.rencontres, 'le groupe au premier camp').toEqual([{ lieu: { lieu: A }, camps: [[groupe], [gardes]], fait: expect.any(Number) }]);
       const { data } = partieDeLaRencontre(snapshotSave(o.partie.etat(), '2026-12-06T00:00:00.000Z'));
       const derive = compagnieParId(data, groupe)!;
       expect([data.party.map((h) => h.id), derive.position, derive.reserve.map((m) => m.heros.id)], 'la partie dérivée').toEqual([['meneur'], { lieu: A }, ['recrue']]);
