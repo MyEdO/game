@@ -11,14 +11,14 @@ import { bibliothequeDe, composer, type Catalogue, type Composition } from './ca
 /** Un document déclaré par une suite : ses entrées nomment leurs propres ids (`EntreeVivante`). */
 type DocumentDeTest<D> = D extends readonly (infer E)[] ? readonly EntreeVivante<E>[] : D;
 
-/** Les documents et les règles qu'une suite déclare. Un catalogue composé ne s'étale pas en livre (`composition`
+/** Les documents, les règles et le cœur qu'une suite déclare. Un catalogue composé ne s'étale pas en livre (`composition`
  *  refusée) : sa composition s'y perdrait ; ses documents passent par `bibliothequeDe`, ses règles par `regles`. */
 export type LivreDeTest = { readonly [F in Exclude<keyof Catalogue, 'composition'>]?: DocumentDeTest<Catalogue[F]> }
-  & { readonly regles?: Composition['regles']; readonly composition?: never };
+  & { readonly regles?: Composition['regles']; readonly coeur?: Composition['coeur']; readonly composition?: never };
 
 export function catalogueDeTest(livre: LivreDeTest): Catalogue {
-  const { regles = {}, ...documents } = livre;
-  return composer(documents, { regles });
+  const { regles = {}, coeur, ...documents } = livre;
+  return composer(documents, { regles, ...(coeur ? { coeur } : {}) });
 }
 
 /** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`) et ses règles, à étendre en un autre livre. */

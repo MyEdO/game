@@ -42,11 +42,13 @@ export const CADRES = {
   round: [22, 16, 214, 66], ordre: [22, 96, 134, 616], systeme: [1214, 18, 44, 44], 'fin-du-tour': [1133, 582, 104, 116],
   'journal-entier': [856, 70, 400, 236],
   /* la fiche : l'identité, le profil, ses panneaux ; celle du héros, son identité et ses sections sous leurs onglets,
-     que la croix borde ; la création */
+     que la croix borde ; le parcours par étapes : sa frise, le choix de l'étape ouverte, son détail, le registre des
+     étapes, le groupe en bande sous ses panneaux, les gestes de pas au coin, à côté des ronds du système */
   identite: [26, 20, 340, 536], profil: [384, 20, 800, 96], figure: [384, 136, 180, 420], sections: [582, 136, 674, 420],
   'identite-du-heros': [26, 20, 300, 536], 'sections-du-heros': [344, 38, 862, 518],
   'progression-gauche': [384, 136, 470, 420], 'progression-droite': [872, 136, 384, 420],
-  etapes: [26, 12, 1228, 74], choix: [26, 96, 484, 460], detail: [527, 96, 370, 460], 'heros-neuf': [914, 96, 340, 460],
+  etapes: [26, 12, 1228, 74], choix: [26, 96, 484, 532], detail: [527, 96, 370, 532], 'registre-des-etapes': [914, 96, 340, 472],
+  'groupe-en-bande': [26, 640, 871, 68], 'pas-du-parcours': [914, 580, 272, 128],
   /* la gestion et l'ouverture */
   fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], registre: [420, 60, 674, 636], signets: [1096, 66, 176, 626],
   affaire: [420, 76, 836, 620], emplacements: [24, 196, 1232, 286], avis: [28, 520, 371, 28],
@@ -98,9 +100,9 @@ const prefixees = (prefixe: string, table: Record<string, number[]>): Record<str
  *  L'identité d'un héros (`ficheDuHeros`, `fiche.ts`) : son portrait, ses réserves à côté de lui, son nom et ce qu'il
  *  est, ses mesures, sa bourse et ses États, son profil ; les cinq onglets de ses sections, une section absente laissant
  *  le sien vide.
- *  Le choix de la création (`creationDuHeros`, `creation.ts`) : quatre rangées, les deux dernières sous un filet, la
- *  rangée haute des deuxième et troisième ; le corps, la liste et son pied ; une place en couvre d'autres seulement
- *  quand aucune page ne les porte ensemble.
+ *  Le choix d'un parcours par étapes (`parcoursParEtapes`, `parcours.ts`) : quatre rangées, les deux dernières sous un filet, la
+ *  rangée haute des deuxième et troisième, ou ses deux colonnes ; le corps, la liste et son pied ; une place en couvre
+ *  d'autres seulement quand aucune page ne les porte ensemble.
  *  L'issue (`issueAuxPlaces`) : sous la bannière, ce que l'issue laisse, sur sa largeur ; la sortie.
  *  Le carton d'un arrêt : la vignette, le titre, le texte jusqu'au geste (de toute la largeur du titre sans sceau à
  *  droite : `texte-plein`), les cartes du choix (ou les paies et les parts qui les règlent) posées sur le bas du texte
@@ -125,8 +127,9 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'identite-du-heros/portrait': [19, 15, 136, 168], 'identite-du-heros/reserves': [165, 15, 98, 168], 'identite-du-heros/nom': [19, 189, 244, 76],
   'identite-du-heros/mesures': [19, 269, 244, 44], 'identite-du-heros/etats': [19, 321, 244, 58], 'identite-du-heros/profil': [19, 385, 244, 119],
   ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections-du-heros/onglet-${k + 1}`, [8 + 164 * k, -18, 160, 32] as Rect])),
-  'choix/rangee-1': [19, 15, 428, 104], 'choix/rangee-2': [19, 119, 428, 48], 'choix/rangee-3': [19, 167, 428, 149], 'choix/rangee-4': [19, 316, 428, 112],
-  'choix/rangees-2-3': [19, 119, 428, 197], 'choix/corps': [19, 15, 428, 352], 'choix/pied': [19, 375, 428, 53],
+  'choix/rangee-1': [19, 15, 428, 104], 'choix/rangee-2': [19, 119, 428, 56], 'choix/rangee-3': [19, 175, 428, 201], 'choix/rangee-4': [19, 376, 428, 124],
+  'choix/rangees-2-3': [19, 119, 428, 257], 'choix/colonne-1': [19, 119, 170, 257], 'choix/colonne-2': [201, 119, 246, 257],
+  'choix/corps': [19, 15, 428, 424], 'choix/pied': [19, 447, 428, 53],
   'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   'carton/gestes': [20, 218, 902, 40],
 };

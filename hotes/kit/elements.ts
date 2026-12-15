@@ -344,6 +344,16 @@ export function rangDeLEntite(e: Entite, d: DessinsDeLHote): string {
   return `<div ${nomme('entite', e.id, e.ton)} data-entite>${rang({ portrait, nom: esc(e.nom), gothique: 'petit', sous, corps, fin: boutons.map((b) => bouton(b, d, 'petite')).join('') })}</div>`;
 }
 
+/** Le groupe en bande : sous son `titre`, chaque héros au `rang` du kit (son portrait à la taille d'une liste, son nom, ce
+ *  qu'il est), côte à côte ; sans personne, ce que la bande en dit (`vide`). */
+export function bandeDuGroupe(heros: readonly Entite[], d: DessinsDeLHote, mots: { titre: string; vide: string }): string {
+  const membre = (e: Entite) => {
+    const visage = e.elements.find((x) => x.type === 'portrait');
+    return `<div ${nomme('entite', e.id, e.ton)} data-entite>${rang({ portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu') : '', nom: esc(e.nom), gothique: 'petit', sous: partsDeLEntite(e, d).sous })}</div>`;
+  };
+  return `<div class="bande-du-groupe">${rubrique({ texte: esc(mots.titre) })}${heros.length ? heros.map(membre).join('') : glose({ texte: esc(mots.vide) })}</div>`;
+}
+
 /** Le texte `texte` lu en JSON, `null` s'il est illisible (`JSON.parse_string`, `saisie.gd`). */
 function jsonLu(texte: string): unknown {
   try {

@@ -136,7 +136,8 @@
 #jet div.libelle-valeur.empilee>.valeur{justify-content:flex-start}
 #jet .place>p[data-texte="note"]{margin:0;font-style:italic;font-size:12.5px;line-height:16px;color:#2a1d12;text-align:left}
 /* les bascules d'un jet avant le dé, côte à côte ; entre les deux camps, une bascule passe à la ligne */
-#jet .bascules{display:flex;gap:16px;align-items:center;height:100%}
+.bascules{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#jet .bascules{flex-wrap:nowrap;height:100%}
 #jet .bascules .bascule span{line-height:14px}
 #jet .place .bascules .bascule{white-space:normal}
 /* le Critique et la table tirée au centre ; ce que le jet vise, sa vie en jauge ; la consigne d'une suite de frappe */

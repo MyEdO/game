@@ -12,7 +12,9 @@ import { effectiveMovement } from './encumbrance';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher } from './grid';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
+import { slBonus } from './formule';
 
 /**
  * Le plus PETIT Mouvement effectif (`effectiveMovement`) des membres fournis ; liste vide → 0, plancher
@@ -105,29 +107,14 @@ export function resolveSurfaceClimb(
   return { success: t.success, roll: t.roll, target: t.target, dr: t.sl, metres: t.success ? Math.max(0, Math.floor(movement / 2) + t.sl) : 0, impossible: false };
 }
 
-/**
- * Chute VOLONTAIRE — « à dessein » (LDB 15 l.82). `difficulty` est la Difficulté RÉSOLUE du Test (fiche
- * `chute`, `testDeRegle`), jamais relue ici. Renvoie la hauteur EFFECTIVE de chute (à passer à `applyFall`)
- * après réduction ; seul un DR POSITIF réduit. Pur ; ne mute rien.
- */
-export function resolveDeliberateFall(
-  jet: JetDeTest,
-  athletics: number,
-  difficulty: Difficulty,
-  metres: number,
-  rng: RNG,
-  cat: Catalogue = catalogueDuProcessus(),
-): IssueDeChute {
-  return fallFromTest(rollTest(jet, athletics, difficulty, rng, 0, getTestPolicy(cat)), metres);
-}
-
 /** Issue rangée d'une chute volontaire : le jet (cible mesurée) et la hauteur effective. */
 export type IssueDeChute = { success: boolean; roll: number; dr: number; effectiveMetres: number } & CibleMesuree;
-/** PROJECTION PURE d'un jet posé (`JetPose`) sur l'issue d'une chute volontaire (−1 m par DR positif,
- *  LDB 15 l.82). SÉPARE le jet de sa lecture : le règlement de la bande de chute (`noyau/gesteDArete.ts`) la joue sur
- *  la rangée jetée, influences comprises, sans recopier la formule. */
-export function fallFromTest(t: JetPose, metres: number): IssueDeChute {
-  const reduction = Math.max(0, t.sl); // −1 m par DR (positif) ; échec = aucune réduction
+/** PROJECTION PURE d'un jet posé (`JetPose`) sur l'issue d'une chute volontaire, réduite par la `reductionDeChute` de la
+ *  fiche `chute` sous `cat`. SÉPARE le jet de sa lecture : le règlement de la bande de chute (`noyau/gesteDArete.ts`) la
+ *  joue sur la rangée jetée, influences comprises, sans recopier la formule. LDB 15 l.82 ; CRB 032 l.43 */
+export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueDeChute {
+  const { aLaReussite, perSL } = garanti(entreeDe('regles', 'chute', cat)?.reductionDeChute, 'chute', 'réduction de la chute');
+  const reduction = (t.success ? aLaReussite : 0) + slBonus({ sl: t.sl }, perSL);
   return { success: t.success, roll: t.roll, ...cibleMesuree(t), dr: t.sl, effectiveMetres: Math.max(0, metres - reduction) };
 }
 
@@ -136,7 +123,7 @@ export function fallFromTest(t: JetPose, metres: number): IssueDeChute {
  * 3 Dégâts par mètre + 1d10, réduits par le Bonus d'Endurance et par lui seul ; si les Blessures
  * subies dépassent le BE, l'État À Terre est posé. MUTE `c`.
  *
- * Vit ICI, avec les deux autres briques de chute du chapitre (`resolveDeliberateFall`, `fallFromTest`) :
+ * Vit ICI, avec l'autre brique de chute du chapitre (`fallFromTest`) :
  * toute chute du jeu — repositionnement de groupe (Effet `fall`), effondrement d'une passerelle
  * (`collapseStructure`), incident de monture, op `fall` du gréement (MDG 13 l.678) — s'y applique.
  *

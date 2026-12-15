@@ -161,21 +161,21 @@ export function gestesDeplacantsOuverts(s: Jeu): boolean {
 }
 
 /**
- * Atterrissage d'une chute VOLONTAIRE (LDB 15 l.82 ; EDO 01 l.231) : chaque TOMBANT subit SA hauteur — chute pleine
+ * Atterrissage d'une chute VOLONTAIRE (LDB 15 l.82 ; CRB 032 l.43 ; EDO 01 l.231) : chaque TOMBANT subit SA hauteur — chute pleine
  * (`metresRetenus`) sans Test, celle de sa rangée jetée dans `rangees` sinon (`fallFromTest`) ; à 0 m ou moins, AUCUN
  * Dégât (bypass EXPLICITE : `applyFall(c,0,rng)` ne garantit PAS 0 dégât seul, cf. son d10). Le Test TENTÉ consomme
  * l'Action (LDB 13 l.86-88, patron de l'`escalade` « surface »). Exploration : le PAS du groupe (`poserLeGroupe`, ses
  * déclencheurs) d'abord, puis une chute par tombant ; combat : le seul tombant.
  */
 function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: readonly BatchParticipant[]): void {
-  const { scene, mode, battle } = get();
+  const { scene, mode, battle, catalogue } = get();
   if (!scene) return;
   const pool = mode === 'battle' ? (battle?.combatants ?? []) : get().party;
   const chutes = chute.tombants.flatMap((d) => {
     const c = pool.find((x) => x.id === d.id);
     const retenus = metresRetenus(chute, d);
     const jet = rangees.find((r) => r.id === d.id)?.result;
-    const m = d.tenter && estJete(jet) ? fallFromTest(jet, retenus).effectiveMetres : retenus;
+    const m = d.tenter && estJete(jet) ? fallFromTest(jet, retenus, catalogue).effectiveMetres : retenus;
     return c ? [{ c, m: Math.max(0, m) }] : [];
   });
   // Le tour se solde À LA TENTATIVE (LDB 13 l.86-88 : c'est le Test tenté qui consomme l'Action), donc
