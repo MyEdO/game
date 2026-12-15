@@ -61,7 +61,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
   vue.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
-    const section = (ev.target as Element).closest<HTMLElement>('[data-piece="sections"] [data-a="onglet"]');
+    const section = (ev.target as Element).closest<HTMLElement>('[data-piece="sections-du-heros"] [data-a="onglet"]');
     if (section && fiche) {
       ev.stopPropagation();
       fiche.pressee = section.dataset.k ?? '';

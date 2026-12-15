@@ -169,6 +169,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect([...p.racine.querySelectorAll<HTMLElement>('.membre')].map((m) => m.dataset.id)).toEqual([chef!.id, ...membres.map((h) => h.id)]);
     p.cliquer(p.$(`.membre[data-id="${membres[0]!.id}"]`));
     expect(p.$('.vue [data-piece="identite-du-heros"]')?.textContent).toContain(membres[0]!.label);
+    p.cliquer(p.$('.vue [data-piece="sections-du-heros"] [data-a="onglet"][data-k="section/possessions"]'));
+    expect(p.$('.vue [data-piece="sections-du-heros"] .armure')?.textContent, 'son onglet ouvre les Possessions, l’armure portée en tête').toContain('Armure portée');
   }, 60_000);
 
   it('recruter depuis la bande rend la création visible sans devoir changer d’onglet', () => {
