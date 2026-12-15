@@ -4027,6 +4027,64 @@
           "difficulty": "accessible"
         }
       }
+    ],
+    "reductionDeChute": {
+      "aLaReussite": 0,
+      "perSL": {
+        "every": 1,
+        "amount": 1
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "032",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "jumping-down",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "20522c78c8583b1d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 157,
+          "note": "CRB 032 l.41-43"
+        },
+        "tests": [
+          {
+            "id": "tenter",
+            "label": "Chute volontaire",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 157,
+              "note": "CRB 032 l.43"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            }
+          }
+        ],
+        "reductionDeChute": {
+          "aLaReussite": 1,
+          "perSL": {
+            "every": 1,
+            "amount": 1,
+            "apresLePremier": true
+          }
+        }
+      }
     ]
   },
   {

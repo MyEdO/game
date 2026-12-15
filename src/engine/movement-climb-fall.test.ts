@@ -1,12 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST } from './tests.testkit';
-import { resolveSurfaceClimb, resolveDeliberateFall } from './movement';
+import { resolveSurfaceClimb, fallFromTest } from './movement';
+import { jetPose, rollTest } from './tests';
+import { getTestPolicy } from './testPolicy';
+import { testDeRegle } from './reglesChiffrees';
+import type { Coeur } from './modeleDeProgression';
+import { garanti } from '../lib/garanti';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
   pursuitOutcome, pursuitMoveBonus, pursuitLaggard, npcSacrificeChoice, npcPursuerChoice,
   PURSUIT_ESCAPE_DISTANCE, type PursuitRunner,
 } from './pursuit';
 import { deFixe } from './dice.testkit';
-import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /** Les règles de Test que lit tout jet (`getTestPolicy`). */
 const cat = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX });
@@ -28,26 +34,69 @@ describe('Escalade (LDB 15 l.53-57)', () => {
   });
 });
 
-describe('Chute volontaire (LDB 15 l.82)', () => {
-  it('réussite : −1 m de chute par DR', () => {
-    const r = resolveDeliberateFall(JET_DE_TEST, 80, 'accessible', 6, fixed(1), cat); // 01 → réussite, gros DR
-    expect(r.success).toBe(true);
-    expect(r.effectiveMetres).toBeLessThan(6);
+type Regles = NonNullable<LivreDeTest['regles.json']>;
+const ldb = { book: 'livre-de-base', page: 166 } as const;
+const crb = { book: 'core-rulebook-5e', page: 157 } as const;
+const tenter = (difficulty: 'accessible' | 'intermediaire', source: typeof ldb | typeof crb) =>
+  [{ id: 'tenter', label: 'Chute volontaire', source, test: { skill: { id: 'athletisme' }, difficulty } }];
+const PAR_DR = { every: 1, amount: 1 };
+const APRES_LE_PREMIER = { ...PAR_DR, apresLePremier: true } as const;
+
+/** La chute du livre : Accessible et −1 m par DR au LDB, Intermédiaire et −1 m à la réussite puis par DR au-delà du premier
+ *  au CRB. */
+const CHUTE: Regles = [{ id: 'chute', type: 'regles', label: 'Chute', desc: 'Chute de fixture.', source: ldb,
+  tests: tenter('accessible', ldb), reductionDeChute: { aLaReussite: 0, perSL: PAR_DR },
+  variants: [{ when: { coeur: '5e' }, source: crb, tests: tenter('intermediaire', crb), reductionDeChute: { aLaReussite: 1, perSL: APRES_LE_PREMIER } }] }];
+/** La même chute déclarée à rebours : la base dit le CRB, la variante du cœur 5e le LDB. */
+const CHUTE_INVERSEE: Regles = [{ id: 'chute', type: 'regles', label: 'Chute', desc: 'Chute inversée.', source: ldb,
+  tests: tenter('intermediaire', ldb), reductionDeChute: { aLaReussite: 1, perSL: APRES_LE_PREMIER },
+  variants: [{ when: { coeur: '5e' }, source: crb, tests: tenter('accessible', crb), reductionDeChute: { aLaReussite: 0, perSL: PAR_DR } }] }];
+
+const chute = (coeur: Coeur, regles: Regles = CHUTE) =>
+  catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, 'regles.json': regles, coeur });
+
+/** La Difficulté de la chute volontaire sous `cat`, et la hauteur effective d'une chute de 6 m sur un jet de `roll`
+ *  contre `cible`, résolu sous la politique de Test de `cat`. */
+function chuteVolontaire(cat: Catalogue, roll: number, cible: number) {
+  const { difficulty } = testDeRegle('chute', 'tenter', cat);
+  const t = jetPose(rollTest(JET_DE_TEST, cible, garanti(difficulty, 'chute', 'Difficulté'), fixed(roll), 0, getTestPolicy(cat)));
+  const issue = fallFromTest(t, 6, cat);
+  return { difficulty, success: issue.success, dr: issue.dr, effectiveMetres: issue.effectiveMetres };
+}
+
+/** Jets d'un porteur à 30 avant Difficulté : un échec, puis des jets de 30, 20 et 10, réussites à DR 0, 1 et 2 sous un Test
+ *  Intermédiaire, à DR 2, 3 et 4 sous un Test Accessible. */
+const JETS = { echec: 99, de30: 30, de20: 20, de10: 10 } as const;
+const issues = (cat: Catalogue, cible: number) =>
+  Object.fromEntries(Object.entries(JETS).map(([k, roll]) => [k, chuteVolontaire(cat, roll, cible)]));
+
+/** L'issue de `JETS` sous la chute du LDB. */
+const difficulty = 'accessible';
+const LDB = {
+  echec: { difficulty, success: false, dr: expect.any(Number), effectiveMetres: 6 },
+  de30: { difficulty, success: true, dr: 2, effectiveMetres: 4 },
+  de20: { difficulty, success: true, dr: 3, effectiveMetres: 3 },
+  de10: { difficulty, success: true, dr: 4, effectiveMetres: 2 },
+};
+
+describe('Chute volontaire : la fiche déclarée décide, sous chaque cœur (LDB 15 l.82 ; CRB 032 l.43)', () => {
+  it('LDB : Test Accessible, −1 m par DR, aucune réduction à l’échec', () => {
+    expect(issues(chute('4e'), 30)).toEqual(LDB);
   });
-  it('DR suffisant → chute ramenée à 0 (aucun Dégât)', () => {
-    const r = resolveDeliberateFall(JET_DE_TEST, 100, 'accessible', 2, fixed(1), cat); // DR ≥ 2 attendu
-    expect(r.effectiveMetres).toBe(0);
+  it('CRB : Test Intermédiaire, −1 m à la réussite à DR 0 ou 1, puis −1 m par DR au-delà du premier ; rien à l’échec', () => {
+    expect(issues(chute('5e'), 30)).toEqual({
+      echec: { difficulty: 'intermediaire', success: false, dr: expect.any(Number), effectiveMetres: 6 },
+      de30: { difficulty: 'intermediaire', success: true, dr: 0, effectiveMetres: 5 },
+      de20: { difficulty: 'intermediaire', success: true, dr: 1, effectiveMetres: 5 },
+      de10: { difficulty: 'intermediaire', success: true, dr: 2, effectiveMetres: 4 },
+    });
   });
-  it('échec : aucune réduction (on ne tombe pas de plus haut)', () => {
-    const r = resolveDeliberateFall(JET_DE_TEST, 20, 'accessible', 6, fixed(99), cat); // échec
-    expect(r.effectiveMetres).toBe(6);
+  it('fiche inversée : le champ décide, pas le cœur', () => {
+    expect(issues(chute('5e', CHUTE_INVERSEE), 30)).toEqual(LDB);
+    expect(chuteVolontaire(chute('4e', CHUTE_INVERSEE), 30, 30)).toEqual({ difficulty: 'intermediaire', success: true, dr: 0, effectiveMetres: 5 });
   });
-  it('le Test se résout sous la politique du catalogue reçu : DR rapide = dizaines du jet (LDB 12 l.102)', () => {
-    const drRapide = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'test-dr-rapide': true } });
-    const rapide = resolveDeliberateFall(JET_DE_TEST, 60, 'accessible', 6, fixed(21), drRapide); // cible 80, jet 21
-    expect([rapide.dr, rapide.effectiveMetres]).toEqual([2, 4]);
-    const standard = resolveDeliberateFall(JET_DE_TEST, 60, 'accessible', 6, fixed(21), cat);
-    expect([standard.dr, standard.effectiveMetres]).toEqual([6, 0]);
+  it('un DR suffisant ramène la chute à 0 m, jamais en dessous', () => {
+    expect(chuteVolontaire(chute('5e'), 1, 90).effectiveMetres).toBe(0);
   });
 });
 
