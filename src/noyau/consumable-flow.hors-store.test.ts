@@ -251,7 +251,7 @@ describe('rhum tord-boyaux (MDG 16 l.411) — un Test, l’échec vaut deux verr
     expect(charme(h)).toBe(sobre - 20);
     expect(hasTrait(h.traits, 'perturbant')).toBe(true);
 
-    soberUpDissipate(h, 0, []);
+    soberUpDissipate(h, []);
     expect(h.drunk).toBeUndefined();
     expect(h.activeEffects?.some((effet) => effet.ignoreAnimosity)).toBe(false);
     expect(charme(h)).toBe(sobre);

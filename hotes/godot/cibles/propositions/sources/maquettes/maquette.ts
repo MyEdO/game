@@ -1328,124 +1328,22 @@ export interface Option {
   survol?: true;
 }
 
-/** Un fait lu sur une page : sa rubrique, sa valeur. */
-export interface Fait {
-  rubrique: string;
-  valeur: string;
-}
-
-/** Ce que le héros en création a retenu à une étape : sa rubrique, ce qui est retenu (un mot, ou un compte sur un total),
- *  sa bourse, les PX qu'il vaut ; sans rien de retenu, le total des PX. */
+/** Ce que le héros en création a retenu à une étape : sa rubrique, ce qui est retenu, sa bourse, les PX qu'il vaut ; sans
+ *  rien de retenu, le total des PX. */
 export interface Acquis {
   rubrique: string;
-  valeur?: string | Compte;
+  valeur?: string;
   bourse?: Sous;
   px?: number;
 }
 
 /** Le héros en création, à droite : son nom (sans nom, il n'en a pas encore), ses acquis, jusqu'où la sanguine est posée
- *  (de 0, au trait, à 1, achevé) ; `palette`, il tient la palette ; le geste qui avance. */
+ *  (de 0, au trait, à 1, achevé) ; le geste qui avance. */
 export interface HerosEnCreation {
   nom?: string;
   acquis: Acquis[];
   pose: number;
-  palette?: true;
   geste: Geste;
-}
-
-/** Le signe astral : le d100 et le signe qu'il tire, ses PX ; les vingt signes, le signe tenu ; les variantes que le d10
- *  départage ; la page du signe (son nom de constellation, son nom classique, ses dates, ce qu'on voit au ciel, ses
- *  attributs de départ, son texte). */
-export interface PageDuSigne {
-  etape: 'signe';
-  tirage: { de: number; px: number };
-  signes: string[];
-  tenu: string;
-  variantes: { d10: string; nom: string }[];
-  page: { constellation: string; classique: string; dates: string; ciel: string; attributs: { carac: Carac; valeur: number }[]; texte: string };
-}
-
-/** Une Compétence de race : sa Caractéristique et sa valeur, son nom, sa précision, le palier pris. */
-export interface CompetenceDeRace {
-  carac: Carac;
-  base: number;
-  nom: string;
-  precision?: string;
-  palier: 0 | 3 | 5;
-}
-
-/** Les Compétences de race : l'espèce, les Compétences, chaque palier et ce qui en est pris. */
-export interface PageDesCompetencesDeRace {
-  etape: 'competencesDeRace';
-  espece: string;
-  competences: CompetenceDeRace[];
-  paliers: { palier: 3 | 5; pris: Compte }[];
-}
-
-/** Une Compétence de carrière : sa Caractéristique, son nom, sa précision, ses Augmentations de carrière sur leur
- *  maximum, celles de race, son Test ; `pressee`. */
-export interface CompetenceDeCarriere {
-  carac: Carac;
-  nom: string;
-  precision?: string;
-  augmentations: Compte;
-  race: number;
-  test: number;
-  pressee?: true;
-}
-
-/** Les Compétences de carrière : le niveau, les Compétences, ce qui reste à répartir ; la page de la Compétence pressée
- *  (sa Caractéristique et sa valeur, ses spécialisations, son texte). */
-export interface PageDesCompetencesDeCarriere {
-  etape: 'competencesDeCarriere';
-  niveau: string;
-  competences: CompetenceDeCarriere[];
-  reste: Compte;
-  page: { carac: { nom: string; valeur: number }; specialisations: string[]; texte: string[] };
-}
-
-/** Un Talent tiré au d100 : le dé, le Talent ; `utilisation`, il se précise ; déjà retenu, ce qu'il en reste et le geste
- *  qui le relance. */
-export interface TalentTire {
-  de: number;
-  nom: string;
-  precision?: string;
-  utilisation?: true;
-  doublon?: { raison: string; relance: string };
-}
-
-/** Les Talents : ceux de la race, acquis et au choix ; les trois tirages ; le Talent de carrière ; la page du Talent de
- *  carrière retenu (son pictogramme, son niveau, son Maxi, ses Tests, son texte), ou celle des Sorts qu'il inclut
- *  (combien, lesquels sont retenus, la raison de ceux qu'on ne peut plus prendre, son texte). */
-export interface PageDesTalents {
-  etape: 'talents';
-  race: { acquis: string[]; auChoix: Option[] };
-  tirages: TalentTire[];
-  carriere: Option[];
-  page:
-    | { talent: string; icone: string; niveau: string; maxi: string; tests: string; texte: string }
-    | { talent: string; niveau: string; reste: Compte; sorts: { nom: string; retenu?: true; survol?: true }[]; refus: string; texte: string };
-}
-
-/** Un objet du bagage : son dessin, son nom, sa note, son nombre, la somme qu'il contient ; `choisi`. */
-export interface ObjetDuBagage {
-  id: 'costume' | 'dague' | 'bourse' | 'pinceau' | 'pince' | 'cure' | 'peigne';
-  nom: string;
-  note?: string;
-  nombre?: number;
-  somme?: Sous;
-  choisi?: true;
-}
-
-/** Les possessions : la bourse au dé (le jet, la somme, le Statut, la formule), le choix du niveau, les dotations ; le
- *  bagage, l'objet pris (son pictogramme, son nom, ce qu'il est, son prix). */
-export interface PageDesPossessions {
-  etape: 'possessions';
-  bourse: { de: number; somme: Sous; statut: string; formule: string };
-  auChoix: { niveau: string; options: Option[] };
-  dotations: { rubrique: string; objets: { nom: string; precision?: string; note?: string; nombre?: number }[] }[];
-  bagage: ObjetDuBagage[];
-  pris: { icone: string; nom: string; sous: string; prix: Sous };
 }
 
 /** Un trait du physique tiré aux dés : le jet, son nom, sa formule, ce qu'il donne. */
@@ -1469,27 +1367,6 @@ export interface PageDeLIdentite {
   marque: string;
 }
 
-/** La présentation, le héros achevé : son buste, son nom, son espèce, sa carrière et sa Classe, son physique, ses
- *  Blessures, ses réserves, son signe, son Statut, sa bourse, sa Motivation ; son profil, ses Compétences, ses Talents. */
-export interface PageDeLaPresentation {
-  etape: 'presentation';
-  buste: string;
-  nom: string;
-  espece: string;
-  carriere: string;
-  classe: string;
-  physique: Fait[];
-  blessures: Compte;
-  reserves: Reserve[];
-  signe: string;
-  statut: string;
-  bourse: Sous;
-  motivation: string;
-  profil: { carac: Carac; valeur: number }[];
-  competences: { carac: Carac; nom: string; precision?: string; valeur: number }[];
-  talents: string[];
-}
-
 /** La création d'un héros, écran à étapes posé sur le mur : les étapes et celle qui s'ouvre (son rang, de 1), sa page, le
  *  héros en création, le groupe. */
 export interface Creation {
@@ -1497,7 +1374,7 @@ export interface Creation {
   gabarit: 'fiche';
   etapes: string[];
   rang: number;
-  page: PageDuSigne | PageDesCompetencesDeRace | PageDesCompetencesDeCarriere | PageDesTalents | PageDesPossessions | PageDeLIdentite | PageDeLaPresentation;
+  page: PageDeLIdentite;
   heros: HerosEnCreation;
   groupe: HerosDuGroupe[];
 }

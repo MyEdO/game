@@ -135,6 +135,7 @@ Un échec ne se relance pas à volonté. Pour qu'un personnage **répète un Tes
 - `CRB 024 l.120` — *Typical Test* : exemple déroulant l'ordre description → arbitrage de la GM (Skill + Difficulty) → lancer
 - `CRB 024 l.146` — *Getting Help* : on ne peut assister un Test d'Advanced Skill sans au moins un Advance dans la Skill testée (topic porteur : Getting Help)
 - `CRB 020 l.5-33` — les **trois types de Skill** (Basic, Advanced, Grouped) et la borne d'Advance par Specialisation — aire `competences` (fiche à extraire)
+- `CRB 020 l.147-149`, `CRB 020 l.161-165`, `CRB 020 l.177-179`, `CRB 020 l.211-213` — **Intuition**, **Lore**, **Outdoor Survival** et **Pray** : leur texte ne leur donne aucun gain d'Advantage en combat (#6168) — aire `competences` (fiche à extraire)
 
 > « Routine actions and anything with an obvious outcome simply succeed, without the need for a Test. When the outcome of an action is uncertain or opposed by another character, you make a Test. » — `CRB 023 l.5`
 

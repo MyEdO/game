@@ -1,44 +1,101 @@
 /**
- * #4898 — les 64 Carrières du livre de base 5e (`<id v4>-5e`), source de Carrières de plus derrière la règle
- * optionnelle `carrieres-crb` (`gatedByRule`, servie par `ouvertParSaRegle`), leurs listes jouées par les ids 4e.
+ * Les 64 Carrières du livre de base 5e (`<id v4>-5e`), à leur cœur (`coeur: '5e'`) : sous cœur 5e, chacune remplace sa
+ * jumelle LDB au choix, au tirage et au changement de carrière ; sous cœur 4e, la règle optionnelle `carrieres-crb` les
+ * ajoute. Les carrières de supplément s'offrent aux deux cœurs. Leurs listes se jouent par les ids 4e. #1816 ; #4898 ;
+ * #6168
  */
-import { afterEach, describe, expect, it } from 'vitest';
-import { careerLevels, careers, ouvertParSaRegle, carrieresTirables, findSpeciesById, offreDuJet } from '.';
-import { resetRule, setRule } from '../engine/policy';
+import { describe, expect, it } from 'vitest';
+import { careerLevels, careers } from '.';
+import { bibliothequeDe, coeurDeLEntree, composer, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
+import { careersForSpecies, carrieresTirables, offreDuJet } from './schemas/catalogue/carrieresAleatoires';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { avecLeJetDeCarriere, gainDeCarriere, newDraft, validateStep, withSpecies } from '../noyau/creation/brouillon';
+import { procedureDe } from '../noyau/creation/procedure';
 
-const REGLE = 'carrieres-crb';
 const CRB = careers.filter((c) => c.id.endsWith('-5e'));
 const niveauxDe = (career: string) =>
   careerLevels.filter((l) => l.career.id === career).sort((a, b) => a.level - b.level);
 
-afterEach(() => resetRule(REGLE));
+const BIBLIOTHEQUE = bibliothequeDe(catalogueDuBanc());
+const CHEVAUCHEUR = { 'creation-chevaucheur-de-blaireau': true } as const;
+const SOUS_5E = composer(BIBLIOTHEQUE, { regles: CHEVAUCHEUR, coeur: '5e' });
+const SOUS_4E = composer(BIBLIOTHEQUE, { regles: CHEVAUCHEUR, coeur: '4e' });
+const SOUS_4E_CRB = composer(BIBLIOTHEQUE, { regles: { ...CHEVAUCHEUR, 'carrieres-crb': true }, coeur: '4e' });
 
-describe('Carrières du CRB derrière leur règle optionnelle', () => {
-  it('règle inactive (défaut) : aucune Carrière -5e ouverte ; active : les 64', () => {
-    expect(CRB).toHaveLength(64);
-    expect(CRB.filter(ouvertParSaRegle)).toEqual([]);
-    setRule(REGLE, true);
-    expect(CRB.filter(ouvertParSaRegle)).toHaveLength(64);
+const espece = (id: string, cat: Catalogue) => entreeDe('species', id, cat)!;
+const offre = (sp: string, tiree: string, cat: Catalogue) => offreDuJet(espece(sp, cat), { id: tiree }, cat);
+const editionDe = (career: string, cat: Catalogue) => coeurDeLEntree(entreeDe('careers', career, cat)!, cat);
+const auChoix = (sp: string, cat: Catalogue) => careersForSpecies(espece(sp, cat), false, cat).map((c) => c.id);
+
+describe('chaque Carrière du CRB tient son cœur 5e et se prend à la place de sa jumelle LDB', () => {
+  it.each(CRB.map((c) => c.id))('%s', (id) => {
+    const c = CRB.find((x) => x.id === id)!;
+    expect(editionDe(id, SOUS_5E)).toBe('5e');
+    expect(c.aLaPlaceDe?.id).toBe(id.slice(0, -'-5e'.length));
+    expect(editionDe(c.aLaPlaceDe!.id, SOUS_5E)).toBe('4e');
   });
 });
 
-describe('Au tirage, la Carrière du CRB s’offre à la place de sa jumelle, aux espèces de sa Classe (CRB 013 l.7-11)', () => {
-  const espece = (id: string) => findSpeciesById(id)!;
-
-  it('règle active : le jet du Soldat offre aussi soldat-5e ; inactive : la seule jumelle', () => {
-    expect(offreDuJet(espece('humains-reiklander'), { id: 'soldat' })).toEqual(['soldat']);
-    setRule(REGLE, true);
-    expect(offreDuJet(espece('humains-reiklander'), { id: 'soldat' })).toEqual(['soldat', 'soldat-5e']);
+describe('sous cœur 5e, le tirage offre la Carrière du CRB à la place de sa jumelle (CRB 013 l.9-13)', () => {
+  it('le Soldat tiré offre soldat-5e, puis les substitutions de supplément', () => {
+    expect(offre('humains-reiklander', 'soldat', SOUS_5E)).toEqual(['soldat-5e']);
+    expect(offre('humains-tileens', 'soldat', SOUS_5E)).toEqual(['soldat-5e', 'piquier']);
+    expect(offre('halflings', 'soldat', SOUS_5E)).toEqual(['soldat-5e', 'chevaucheur-de-blaireau']);
   });
 
-  it('la Classe borne l’espèce : le Tueur du CRB aux seuls Nains (CRB 018 l.3029)', () => {
-    setRule(REGLE, true);
-    expect(carrieresTirables(espece('nains'), false).map((c) => c.id)).toContain('tueur-5e');
-    expect(carrieresTirables(espece('humains-reiklander'), false).map((c) => c.id)).not.toContain('tueur-5e');
+  it('une substitution LDB devient sa jumelle du CRB ; une carrière de supplément tirée reste offerte', () => {
+    expect(offre('humains-tileens', 'flagellant', SOUS_5E)).toEqual(['flagellant-5e', 'nonne-5e', 'pretre-5e']);
+    expect(offre('humains-reiklander', 'frere-loup', SOUS_5E)).toEqual(['frere-loup', 'flagellant-5e']);
   });
 
-  it('chaque Carrière du CRB se substitue à sa jumelle v4', () => {
-    expect(CRB.filter((c) => c.aLaPlaceDe?.id !== c.id.slice(0, -'-5e'.length))).toEqual([]);
+  it('la Classe borne l’espèce : le Tueur du CRB aux seuls Nains (CRB 018 l.3027)', () => {
+    expect(carrieresTirables(espece('nains', SOUS_5E), false, SOUS_5E).map((c) => c.id)).toContain('tueur-5e');
+    expect(carrieresTirables(espece('humains-reiklander', SOUS_5E), false, SOUS_5E).map((c) => c.id)).not.toContain('tueur-5e');
+    expect(auChoix('humains-reiklander', SOUS_5E)).not.toContain('tueur-5e');
+  });
+});
+
+describe('le choix suit le cœur de la partie', () => {
+  it('sous cœur 5e, aucune carrière du LDB ; la Carrière du CRB et celles de supplément au choix', () => {
+    const choix = auChoix('humains-reiklander', SOUS_5E);
+    expect(choix.filter((id) => editionDe(id, SOUS_5E) === '4e')).toEqual([]);
+    expect(choix).toContain('soldat-5e');
+    expect(careersForSpecies(undefined, true, SOUS_5E).filter((c) => coeurDeLEntree(c, SOUS_5E) === '4e')).toEqual([]);
+  });
+
+  it('sous cœur 4e sans la règle, aucune Carrière du CRB, même hors restrictions', () => {
+    expect(auChoix('humains-reiklander', SOUS_4E).filter((id) => editionDe(id, SOUS_4E) === '5e')).toEqual([]);
+    expect(careersForSpecies(undefined, true, SOUS_4E).filter((c) => coeurDeLEntree(c, SOUS_4E) === '5e')).toEqual([]);
+    expect(offre('humains-reiklander', 'soldat', SOUS_4E)).toEqual(['soldat']);
+  });
+
+  it('sous cœur 4e, la règle `carrieres-crb` ajoute la Carrière du CRB à sa jumelle', () => {
+    expect(offre('humains-reiklander', 'soldat', SOUS_4E_CRB)).toEqual(['soldat', 'soldat-5e']);
+    expect(auChoix('humains-reiklander', SOUS_4E_CRB)).toEqual(expect.arrayContaining(['soldat', 'soldat-5e']));
+  });
+
+  it('une carrière de supplément s’offre aux deux cœurs', () => {
+    for (const cat of [SOUS_4E, SOUS_5E]) expect(auChoix('humains-tileens', cat)).toContain('piquier');
+  });
+});
+
+describe('à la création sous cœur 5e, le jet de carrière engage la Carrière offerte (CRB 013 l.9-13 ; #4968)', () => {
+  /** Le premier jet de carrière d'un Humain qui donne le Soldat. LDB 05 l.214-299 */
+  const SOLDAT = 32;
+  const premierJet = (sp: string, jet: number, cat: Catalogue) => avecLeJetDeCarriere(withSpecies(newDraft(7, cat), sp), jet, cat);
+
+  it('le Soldat tiré engage soldat-5e, avec le gain du premier jet', () => {
+    const d = premierJet('humains-reiklander', SOLDAT, SOUS_5E);
+    const tire = premierJet('humains-reiklander', SOLDAT, SOUS_4E);
+    expect([tire.careerId, d.careerId]).toEqual(['soldat', 'soldat-5e']);
+    expect(gainDeCarriere(d, SOUS_5E)).toEqual(procedureDe(d).carriere.premier);
+  });
+
+  it('une espèce des peuples du bestiaire valide son premier jet', () => {
+    const cat = composer(BIBLIOTHEQUE, { regles: { 'creation-peuples-du-bestiaire': true }, coeur: '5e' });
+    const d = premierJet('gobelins', 1, cat);
+    expect(auChoix('gobelins', cat)).toContain(d.careerId);
+    expect(validateStep(d, 'career', cat)).toBeNull();
   });
 });
 

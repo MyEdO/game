@@ -35,6 +35,7 @@ import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALa
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
+import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import {
@@ -369,11 +370,11 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   };
 }
 
-/** Toutes les autres carrières au premier niveau, rangées par Classe. La vue chiffre et refuse le changement
+/** Les autres carrières offertes (`careersForSpecies`) au premier niveau, rangées par Classe. La vue chiffre et refuse le changement
  *  exactement comme le geste. Les retours et sauts de la carrière actuelle sont déjà dans ses `targets`. */
 export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: AdvancementView) {
   const cat = catalogueDu(s);
-  const carrieres = collectionDuCatalogue('careers', cat);
+  const carrieres = careersForSpecies(undefined, true, cat);
   if (!vue.career) return [];
   return collectionDuCatalogue('classes', cat).flatMap((classe) => {
     const offres = carrieres.filter((c) => c.id !== vue.career && c.class.id === classe.id).map((c) => ({

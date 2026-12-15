@@ -52,7 +52,7 @@ export {
   type EffectSource,
 } from '../engine/types';
 export { elanDe, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
-export { avecLeMontant, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
+export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
@@ -68,7 +68,7 @@ export {
   type ChampDeReserve,
   type FaitDEtat,
   type FaitDObjet,
-  type IssueDObjet,
+  type ObjetTenu,
 } from '../engine/faits';
 export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet, refusDit } from './codex/humanize';
 export { opRow } from './codex/opRows';
@@ -801,6 +801,7 @@ export {
   simulerAchatsDeProgression,
 } from './partyFlow';
 export {
+  apercuDuHeros,
   buildHero,
   especesOffertes,
   newDraft,
@@ -819,7 +820,9 @@ export {
   apresLeGeste,
   brouillonDeLaPartie,
   cleDuGesteDeCreation,
+  etatCivilDuBrouillon,
   faitsDuProfil,
+  nomDeLaCompetence,
   nomsDesGestesDuBrouillon,
   pagesAtteignables,
   pagesDeCreation,

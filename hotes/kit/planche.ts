@@ -248,7 +248,7 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
     colonnes: [['M', 4], ['CC', 33], ['CT', 34], ['F', 30], ['E', 35], ['I', 32], ['Ag', 36], ['Dex', 30], ['Int', 30], ['FM', 31], ['Soc', 30], ['B', 12]],
     rubriques: [{ titre: 'Traits', lignes: [{ libelle: 'Vision nocturne', texte: 'Voit dans la pénombre.' }] }],
   }))),
-  suite(piece('figure(1)', large(100, figure(1)), 120), piece('figure(0.4, { palette: true })', large(100, figure(0.4, { palette: true })), 120)),
+  suite(piece('figure(1)', large(100, figure(1)), 120), piece('figure(0.4)', large(100, figure(0.4)), 120)),
   suite(piece("ecran({ nom, cadres: fiche({ identite, bande, gauche, droite }), socle, fermer })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
     nom: 'Bjorn', fermer: D.fermer,
     cadres: fiche({

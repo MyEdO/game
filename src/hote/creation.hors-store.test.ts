@@ -5,7 +5,15 @@
 import { describe, expect, it } from 'vitest';
 import { avecLesFaces } from '../noyau/creation/remplir.testkit';
 import { zonesDeLaCreation } from './creation';
-import { acquisDuBrouillon, etatInitialDuJeu, pagesAtteignables, pagesDeCreation, refusDeLaPage, type PageDeCreation } from '../noyau/index';
+import {
+  acquisDuBrouillon,
+  etatInitialDuJeu,
+  pagesAtteignables,
+  pagesDeCreation,
+  refusDeLaPage,
+  type GesteDuBrouillon,
+  type PageDeCreation,
+} from '../noyau/index';
 import { t } from '../i18n';
 import {
   apercuDuHeros,
@@ -19,9 +27,16 @@ import {
   avecLeJetDeCarriere,
   avecLeJetDEspece,
   avecLeJetDuSigne,
+  rollDraftDetails,
   rollDraftWealth,
   speciesSkillRefs,
+  quotasDEspece,
+  withSpeciesSkillTier,
+  withEvenCareerSkillAdvances,
   speciesTalentRandomTables,
+  speciesTalentRandomDrawn,
+  rollDraftTalents,
+  withPettySpellToggled,
   avecLeSecondLancer,
   withCareer,
   withCareerTalent,
@@ -42,10 +57,13 @@ import {
   XP_STAR_ROLLED,
   variantesDuSigneAuJet,
 } from '../engine/creation';
+import { deDAge, deDuTableauDeCouleur } from '../data/schemas/catalogue/creation';
 import { formatDice } from '../engine/dice';
-import { formatMoney } from '../engine/money';
+import { formatMoney, formuleDeRevenus, libelleDuStatut } from '../engine/money';
 import { CHAR_KEYS, CHAR_LABELS } from '../engine/types';
-import { effectiveMaxWounds } from '../engine/characteristics';
+import { effectiveChar, effectiveMaxWounds } from '../engine/characteristics';
+import { skillBaseValue, skillCharKeyById } from '../engine/skills';
+import { talentMaxLabel } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
@@ -149,6 +167,17 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect([bourse.libelle, bourse.resultat, bourse.detail]).toEqual(['Bourse', formatMoney(montant), faces.join(' · ')]);
   });
 
+  it('la bourse ouverte : ses dés et leurs faces, le Statut du niveau 1, la formule de son gain par Standing (LDB 05 l.576-578)', () => {
+    const d = rollDraftWealth(soldat());
+    const { faces } = draftWealth(d);
+    const statut = draftLevel(d, 1)!.status;
+    const page = de<Jet>(d, 'trappings', 'bourse').page!;
+    const puceDe = (id: string) => page.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
+    expect([puceDe('de')?.libelle, puceDe('de')?.valeur]).toEqual([formatDice({ n: faces.length, sides: 10 }), faces.join(' · ')]);
+    expect(puceDe('statut')).toMatchObject({ libelle: 'Statut', valeur: libelleDuStatut(statut) });
+    expect(page.elements.find((e): e is Ligne => e.id === 'formule')!.texte).toBe(`${formuleDeRevenus(statut.tier)} × Standing`);
+  });
+
   it('les options : la méthode et son gain, le palier signé, le compteur nu', () => {
     const libelles = (d: CreatorDraft, page: PageDeCreation, id: string) => de<Choix>(d, page, id).valeurs.map((b) => b.libelle);
     expect(libelles(soldat(), 'chars', 'methode')).toEqual([`Garder les jets (+${XP_CHARS_KEPT} PX)`, `Réassigner les jets (+${XP_CHARS_REASSIGNED} PX)`, 'Répartir 100 points']);
@@ -160,6 +189,61 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(de<Choix>(soldat(), 'chars', 'destin').libelle).toBe('Destin');
     const sorcier = withCareerTalent(withCareer(humain(7), 'sorcier'), { id: 'magie-mineure' });
     expect(de<Choix>(sorcier, 'skills.talents', 'sorts').libelle).toBe(`Magie mineure (${pettySpellQuota(sorcier)} sorts)`);
+  });
+
+  it('les Compétences de race : chacune sa Caractéristique, son Test, l’espèce en note, ce qui est pris de chaque palier (LDB 05 l.484)', () => {
+    const ref = speciesSkillRefs(soldat())[0];
+    const d = withSpeciesSkillTier(soldat(), ref, 5);
+    const page = de<Choix>(d, 'skills.race', 'palier/0').page!;
+    const parId = <T extends Element>(id: string) => page.elements.find((e) => e.id === id) as T;
+    const h = apercuDuHeros(d);
+    const carac = skillCharKeyById(ref.id)!;
+    expect([parId<Puce>('carac').libelle, parId<Puce>('carac').valeur, parId<Puce>('test').valeur]).toEqual([charAbr(carac), String(effectiveChar(h, carac)), String(skillBaseValue(h, { skill: ref }))]);
+    expect(parId<Ligne>('note').texte).toBe(dataLabel(draftSpecies(d)!.label));
+    const { plus5, plus3 } = quotasDEspece(d);
+    expect(page.elements.filter((e): e is Jauge => e.type === 'jauge').map((j) => [j.id, j.libelle, j.courant, j.max])).toEqual([['palier/5', '+5', 1, plus5], ['palier/3', '+3', 0, plus3]]);
+    expect(de<Choix>(d, 'skills.race', 'palier/0').valeurs.map((b) => [b.page!.id, b.presse])).toEqual([['palier/0', false], ['palier/3', false], ['palier/5', true]]);
+  });
+
+  it('les Compétences de carrière : ce qu’il reste à répartir, le Test et son plafond, l’espèce hors du barème, les spécialisations et le texte (LDB 05 l.535)', () => {
+    const d = withEvenCareerSkillAdvances(soldat());
+    const competences = corps(d, 'skills.career').filter((e): e is Choix => e.id.startsWith('competence/'));
+    const page = competences[0].page!;
+    const parId = <T extends Element>(p: Entite, id: string) => p.elements.find((e) => e.id === id) as T;
+    const reste = parId<Jauge>(page, 'reste');
+    expect([reste.libelle, reste.max]).toEqual([t('crea.vue.aRepartir'), 40]);
+    expect(parId<Ligne>(page, 'plafond').texte).toBe(t('crea.vue.plafondParCompetence', { n: Number(competences[0].valeurs[competences[0].valeurs.length - 1].libelle) }));
+    expect(parId<Puce>(page, 'horsDuPlafond').libelle).toBe('+5');
+    expect(parId<Ligne>(page, 'note').texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
+    const n = competences[0].valeurs.findIndex((b) => b.presse);
+    expect(parId<Ligne>(page, 'sous').texte).toMatch(new RegExp(`, ${n} Augmentation`));
+    const avecSpecs = competences.find((c) => c.page!.elements.some((e) => e.id === 'specialisations'))!.page!;
+    expect(parId<Choix>(avecSpecs, 'specialisations').libelle).toMatch(/^Spécialisation (d’|de )/);
+    const desc = competences.map((c) => c.page!).find((p) => p.elements.some((e) => e.id === 'texte/1'))!;
+    expect(desc.elements.filter((e) => e.id.startsWith('texte/')).length).toBeGreaterThan(1);
+  });
+
+  it('les Talents : un tiré dit le jet qui l’a tiré au dé de sa table ; une option de carrière ouvre son nom nu, son niveau, son Maxi, ses Tests, sa description (LDB 05 l.484 ; LDB 10 l.18)', () => {
+    const d = rollDraftTalents(soldat());
+    const [x] = speciesTalentRandomDrawn(d);
+    const tire = de<Puce>(d, 'skills.talents', `tire/${x.adresse}`).page!;
+    expect(tire.elements.find((e): e is Puce => e.id === 'de')).toMatchObject({ libelle: formatDice(x.de), valeur: String(x.jet) });
+    const option = de<Choix>(d, 'skills.talents', 'talentDeCarriere').valeurs[0];
+    const page = option.page!;
+    const puceDe = (id: string) => page.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
+    const talent = entreeDe('talents', (option.jeu as { creation: Extract<GesteDuBrouillon, { geste: 'talentDeCarriere' }> }).creation.args[0].id, catalogueDuProcessus());
+    expect(puceDe('maxi')).toMatchObject({ libelle: t('crea.vue.maxi'), valeur: talentMaxLabel(talent?.max ?? null) });
+    expect(puceDe('tests')?.valeur ?? null).toBe(talent?.test?.raw ?? null);
+    expect(page.elements.find((e): e is Ligne => e.id === 'note')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
+  });
+
+  it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.714)', () => {
+    const sorcier = withCareerTalent(withCareer(humain(7), 'sorcier'), { id: 'magie-mineure' });
+    const quota = pettySpellQuota(sorcier);
+    const premier = de<Choix>(sorcier, 'skills.talents', 'sorts').valeurs[0];
+    const un = withPettySpellToggled(sorcier, (premier.jeu as { creation: { args: [string] } }).creation.args[0]);
+    const reste = de<Choix>(un, 'skills.talents', 'sorts').page!.elements.find((e): e is Jauge => e.id === 'reste')!;
+    expect([reste.libelle, reste.courant, reste.max]).toEqual([t('crea.vue.aRepartir'), quota - 1, quota]);
   });
 
   it('un emplacement à Atouts dit chaque combinaison par ses Atouts', () => {
@@ -241,10 +325,51 @@ describe('l’hôte compose la création depuis ses données', () => {
     const d = avecLesFaces(avecLeJetDeCarriere(avecLeJetDEspece(newDraft(1), 42), 1));
     const heros = zonesDeLaCreation(creant(d), { page: 'chars' })['groupe.gestes'][0].page!;
     const acquis = acquisDuBrouillon(d, 'chars');
-    expect(heros.elements.map((e) => [e.id, (e as Entite).nom])).toEqual(acquis.map((a) => [`acquis/${a.page}`, t(`crea.page.${a.page}`)]));
+    expect(heros.elements.flatMap((e) => (e.type === 'entite' ? [[e.id, e.nom]] : []))).toEqual(acquis.map((a) => [`acquis/${a.page}`, t(`crea.page.${a.page}`)]));
     const espece = heros.elements[0] as Entite;
     expect(espece.elements.find((e) => e.id === 'gain/px')).toMatchObject({ type: 'puce', valeur: `+${XP_SPECIES_ACCEPTED} PX` });
     expect(espece.elements.find((e) => e.id === 'valeur')).toMatchObject({ libelle: (acquis[0].retenu as { nom: string }).nom });
+  });
+
+  it('le héros en création porte son état civil : son espèce, le Niveau 1 de sa carrière au sexe du héros, sa classe, son Statut, sa bourse, son physique (LDB 05 l.204-212, l.542-583, l.701-768)', () => {
+    const d = rollDraftDetails(soldat());
+    const heros = zonesDeLaCreation(creant(d), { page: 'details' })['groupe.gestes'][0].page!;
+    const niveau = draftLevel(d, 1)!;
+    const civil = ['espece', 'carriere', 'classe', 'signe', 'statut', 'bourse', 'age', 'taille', 'yeux', 'cheveux'];
+    expect(heros.elements.flatMap((e) => (e.type === 'puce' && civil.includes(e.id) ? [[e.id, e.libelle, e.valeur]] : []))).toEqual([
+      ['espece', dataLabel(draftSpecies(d)!.label), null], ['carriere', displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF), null],
+      ['classe', dataLabel(entreeDe('classes', entreeDe('careers', 'soldat', catalogueDuProcessus())!.class.id, catalogueDuProcessus())!.label), null],
+      ['statut', 'Statut', libelleDuStatut(niveau.status)], ['bourse', 'Bourse', formatMoney(draftWealth(d).montant)],
+      ['age', 'Âge', String(d.age)], ['taille', 'Taille', `${d.height} cm`], ['yeux', 'Yeux', expect.any(String)], ['cheveux', 'Cheveux', expect.any(String)],
+    ]);
+    expect(zonesDeLaCreation(creant(humain(7)), { page: 'species' })['groupe.gestes'][0].page!.elements.filter((e) => e.type !== 'entite').map((e) => e.id)).toEqual(['espece']);
+  });
+
+  it('le héros en création porte son profil, sa carrière choisie : Blessures, réserves, profil, Compétences par nom, Talents (LDB 05 l.426, l.535)', () => {
+    const parId = <T extends Element>(page: Entite | undefined, id: string) => page!.elements.find((e) => e.id === id) as T;
+    const d = soldat();
+    const h = apercuDuHeros(d);
+    const heros = zonesDeLaCreation(creant(d), { page: 'details' })['groupe.gestes'][0].page!;
+    expect(parId<Jauge>(heros, 'blessures')).toMatchObject({ courant: effectiveMaxWounds(h), max: effectiveMaxWounds(h) });
+    expect(parId<Puce>(heros, 'reserve/fate').valeur).toBe(String(h.fate));
+    expect(parId<Puce>(heros, 'profil/b').valeur).toBe(String(effectiveMaxWounds(h)));
+    const competences = heros.elements.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('competence/'));
+    expect(competences.map((c) => c.libelle)).toEqual(competences.map((c) => c.libelle).sort((a, b) => a.localeCompare(b, 'fr')));
+    expect(competences).toHaveLength(h.skills.length);
+    const precisee = competences.find((c) => c.page!.elements.length)!;
+    expect(precisee.libelle).toBe(`${precisee.page!.nom} (${parId<Puce>(precisee.page, 'specialisation').libelle})`);
+    expect(heros.elements.filter((e) => e.id.startsWith('talent/'))).toHaveLength(new Set(h.talents.map((x) => `${x.talentId}/${x.spec ?? ''}`)).size);
+  });
+
+  it('un trait du physique tiré ouvre le dé de sa table et son jet ; avant le tirage, aucun (LDB 05 l.701-768)', () => {
+    const d = rollDraftDetails(soldat());
+    const race = draftSpecies(d)!.refChar;
+    const jets = d.jetsDuPhysique!;
+    const deDe = (id: string) => de<Puce>(d, 'details', id).page!.elements.find((e): e is Puce => e.id === 'de');
+    expect([deDe('age')?.libelle, deDe('age')?.valeur]).toEqual([formatDice(deDAge(race, catalogueDuProcessus())), String(jets.age)]);
+    expect([deDe('yeux')?.libelle, deDe('yeux')?.valeur]).toEqual([formatDice(deDuTableauDeCouleur('eyes', catalogueDuProcessus())), jets.eyes.join(' · ')]);
+    expect(deDe('cheveux')?.valeur).toBe(String(jets.hair));
+    expect(corps(soldat(), 'details').find((e) => e.id === 'age')).toBeUndefined();
   });
 
   it('le gain de PX d’une page est signé, le total de la présentation un nombre nu', () => {

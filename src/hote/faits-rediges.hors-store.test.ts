@@ -185,8 +185,9 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   });
 });
 
-/** Le ton de chaque conséquence de maladie, de soin et d'alcool sur un héros du groupe : `tonDuFait`, seule dérivation. */
-describe('le ton d’une conséquence de maladie, de soin, d’alcool ou de chute se dérive de son sens pour la cible (#4574)', () => {
+/** Le ton de chaque conséquence de maladie, de soin, d'alcool, de chute et de réparation sur un héros du groupe : `tonDuFait`,
+ *  seule dérivation. */
+describe('le ton d’une conséquence de maladie, de soin, d’alcool, de chute ou de réparation se dérive de son sens pour la cible (#4574)', () => {
   const sequelle = (valeur: number): FaitApplique => ({ genre: 'sequelle', ...sur, fiches: [{ fiche: 'amputation-plaie', unites: 1 }], localisation: 'brasD', valeur });
   const MATRICE: [string, FaitApplique, string][] = [
     ['maladie contractée', { genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'echec'],
@@ -194,19 +195,22 @@ describe('le ton d’une conséquence de maladie, de soin, d’alcool ou de chut
     ['Durée raccourcie', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -1 }, 'reussite'],
     ['Durée inchangée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'neutre'],
     ['échec à l’alcool', { genre: 'ivresse', ...sur, valeur: 1, total: 1 }, 'echec'],
+    ['ivresse dissipée', { genre: 'ivresse', ...sur, valeur: -1 }, 'reussite'],
     ['séquelle posée', sequelle(1), 'echec'],
     ['séquelle guérie', sequelle(-1), 'reussite'],
     ['Aide Médicale reçue', { genre: 'aideMedicale', ...sur, valeur: 1 }, 'reussite'],
     ['chute', { genre: 'chute', ...sur, valeur: 4 }, 'echec'],
+    ['objet réparé', { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'reparee', valeur: 1 }, 'reussite'],
   ];
   it.each(MATRICE)('%s → %s', (_nom, f, ton) => {
     expect(tonDeLEntree(fait(f))).toBe(ton);
   });
 });
 
-/** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation, de chute et de psychologie, à la révélation d'une étape (`zonesDeLEcran`). */
-describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de chute ou de psychologie (#4574 ; #6840)', () => {
-  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition, air, chute, Trait accordé envers un individu et cauchemars : leur libellé, leur valeur, leur ton', () => {
+/** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation, de chute, de psychologie, de désignation et de
+ *  réparation, à la révélation d'une étape (`zonesDeLEcran`). */
+describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de chute, de psychologie, de désignation ou de réparation (#4574 ; #6840 ; #6952)', () => {
+  it('maladie, Durée, Aide Médicale, Ivresse et son dessoûlage, séquelle guérie, Exposition, air, chute, objet réparé, Trait accordé envers un individu, cauchemars et désignations : leur libellé, leur valeur, leur ton', () => {
     const catalogue = catalogueDeLaPartie([]);
     const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
     try {
@@ -218,14 +222,19 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
         { genre: 'dureeDeMaladie', ...lui, id: 'rhume-commun', valeur: -2 },
         { genre: 'aideMedicale', ...lui, valeur: 1 },
         { genre: 'ivresse', ...lui, valeur: 1, total: 4 },
+        { genre: 'ivresse', ...lui, valeur: -1 },
         { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 },
         { genre: 'privation', ...lui, besoin: 'froid', valeur: 1, aggrave: true },
         { genre: 'privation', ...lui, besoin: 'air', valeur: 0, souffle: 10 },
         { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
         { genre: 'privation', ...lui, besoin: 'air', valeur: 0, roundsAvantMort: 1 },
         { genre: 'chute', ...lui, valeur: 4 },
+        { genre: 'objet', ...lui, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'reparee', valeur: 1 },
         { genre: 'effet', ...lui, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
         { genre: 'psychologie', ...lui, trauma: 'cauchemars', valeur: 1 },
+        { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
+        { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'composant', objet: { id: 'composant-du-banc', nom: fixtureText('Racine du banc') }, sort: { id: 'sort-du-banc' } } },
+        { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Grogne' } } },
       ];
       const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Révélation'), lines: [], subjectId: heros.id }, 0, { faits });
       const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
@@ -238,14 +247,19 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
         [rhume, '−2 j', null, 'reussite'],
         ['Aide Médicale', null, null, 'reussite'],
         ['Ivresse', '−30', null, 'echec'],
+        ['Ivresse', 'dissipée', null, 'reussite'],
         ['Déchirure musculaire (Mineure)', 'Bras gauche', null, 'reussite'],
         ['Exposition (froid)', '+1', null, 'echec'],
         ['Suffocation', '10 s d’air', null, 'neutre'],
         ['Suffocation', '+1', null, 'echec'],
         ['Suffocation', 'mort dans 1 Round', null, 'neutre'],
         ['Chute de 4\u00a0m', null, null, 'echec'],
+        ['Dague', 'réparé', null, 'reussite'],
         [refLabel('psychologies', { id: 'animosite' }), 'Grogne', null, 'neutre'],
         ['Cauchemars', '+1', null, 'neutre'],
+        ['competence-du-banc', 'choix de carrière', null, 'neutre'],
+        ['Racine du banc', 'lié à sort-du-banc', null, 'neutre'],
+        ['Personne désignée', 'Grogne', null, 'neutre'],
       ]);
     } finally {
       partie.fermer();

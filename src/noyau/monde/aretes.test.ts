@@ -496,6 +496,12 @@ describe('plateauDeLaScene — le couvercle d’une pièce sous un étage (#3476
     expect(cases([{ x: 1, y: 1, z: 1 }], 'tactique')).toEqual(entier);
     expect(cases([{ x: 3, y: 3 }], 'tactique')).toEqual(entier);
   });
+  it('un pion hors du groupe, dans la salle, découvre l’étage au-dessus de lui, et rien quand le groupe s’y tient (#6953)', () => {
+    const s = salleSousEtage();
+    const montrees = (groupe: Pt) => casesMontrees(volumeDuMonde(s, undefined, CAT), masqueDuRegard(s, [groupe], 'tactique', CAT, [{ x: 1, y: 1 }]));
+    expect(['1,1,1', '2,1,1', '1,2,1', '2,2,1'].filter((c) => montrees({ x: 3, y: 3 }).has(c))).toEqual([]);
+    expect(montrees({ x: 3, y: 3, z: 1 })).toEqual(cases([], 'immersion'));
+  });
 });
 
 describe('plateauDeLaScene — ce que chaque regard retire (#3476)', () => {
@@ -689,10 +695,18 @@ describe('plateauDeLaScene — le regard tactique coupe le navire qui surplombe 
     expect(lu([toit]).coupes).toEqual({});
   });
 
-  it('un allié sous le toit et un allié dessus ne coupent rien : rien ne dépasse le pied le plus haut', () => {
-    const { coupes, montrees } = lu([{ x: 10, y: 3, z: 1 }, toit]);
-    expect(coupes).toEqual({});
-    expect(montrees.has(cleToit)).toBe(true);
+  it('un allié dans la cale et un allié sur le toit : le pont au-dessus du premier est retiré, la case du second gardée (#6953)', () => {
+    const { coupes, montrees } = lu([{ x: 12, y: 3, z: 0 }, toit]);
+    expect(coupes).toEqual({ barge: 0.8 });
+    expect(montrees.has('12,3,1'), 'le pont au-dessus de l’allié de la cale est retiré').toBe(false);
+    expect(montrees.has(cleToit), 'la case où se tient l’allié du toit est gardée').toBe(true);
+  });
+
+  it('un pion hors du groupe, dans la cale sous le groupe sur le pont, ne retire rien du pont (#6953)', () => {
+    const groupe = [{ x: 13, y: 3, z: 1 }, { x: 14, y: 3, z: 1 }];
+    const montrees = casesMontrees(volumeDepuis(n, null, undefined, CAT).volume, masqueDuRegard(n, groupe, 'tactique', CAT, [{ x: 12, y: 3, z: 0 }]));
+    const pontEtToit = [...provenanceDesNavires(n, CAT).cases.keys()].filter((cle) => !cle.endsWith(',0'));
+    expect(pontEtToit.filter((cle) => !montrees.has(cle))).toEqual([]);
   });
 
   it('un allié sous le plus haut de deux sols au-dessus du pont coupe la barge au plus bas des deux', () => {

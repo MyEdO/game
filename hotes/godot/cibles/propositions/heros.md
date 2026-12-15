@@ -16,8 +16,9 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
   `progression-depense-d-experience-sorts` ;
 - `changement-de-carriere` : `progression-changement-de-carriere`, `progression-changement-de-carriere-saut`.
 
-Les dessins de la famille (figure du héros, ciel du signe, objets du bagage, filigrane, signature) vivent dans
-`sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css`, sur le bandeau de `sources/lieux-et-nuit/`.
+Les dessins de la famille (figure du héros, fonds du signe et du bagage) vivent dans
+`sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css`, sur le bandeau de `sources/lieux-et-nuit/` ; le
+filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`, `hotes/kit/creation.ts`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
 
 La création suit le découpage du code (`src/noyau/creation/vueDeLaCreation.ts:402-413`) : dix étapes, dont « Signe
@@ -66,6 +67,10 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   `src/noyau/creation/brouillon.ts:1018` ; `validatePointBuy`, `src/engine/creation.ts:108-131`).
 
 ## creation-signe-astral (4/10)
+- L'état monte le gabarit `creation` du kit à `CREATION.star` : le jet et sa page (les variantes de l'Étoile du
+  Sorcier), la liste des signes, les tables au pied, la page du signe pressé au détail sous son fond (`fondDuHeros`,
+  `sources/heros/heros.js`, par l'id de donnée). La figure se pose au rang de la page (0,4) : accord de Clément du
+  2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7725470133).
 - Le dé d'abord (sceau, signe tiré, +25 PX si gardé : ADE II 03 l.36, `src/engine/creation.ts:53`), les vingt signes
   en deux colonnes, la page du signe sous un ciel nocturne (`src/data/stars.json`).
 - L'Étoile du Sorcier est le vingtième signe ; ses quatre variantes (Sixième sens, Seconde vue, Magie mineure,
@@ -74,11 +79,16 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - À valider : champ « Dieux » absent.
 
 ## creation-competences-de-race (5/10)
+- L'état monte le gabarit `creation` du kit à `CREATION['skills.race']` : la liste au corps (avec ce qui n'est pas une
+  Compétence, langues et spécialisations, rendu par le kit), les comptes des paliers au pied, les cartes au détail, lus
+  de la page de chaque choix `palier/<i>` (`pageDeLaCompetence`, `src/hote/creation.ts`).
 - Les douze Compétences de la race, trois pastilles 0 / +3 / +5 chacune ; six cartes au centre ; « Répartition par
   défaut » (3 à +5, 3 à +3 : LDB 05 l.484). Les cartes portent la Caractéristique de la présentation (Int 37,
   Évaluation 42 à ce stade). « Suivant » fermé, sa raison en bulle au survol.
 
 ## creation-competences-de-carriere (6/10)
+- L'état monte le gabarit `creation` du kit à `CREATION['skills.career']` : les compteurs au corps, ce qu'il reste et
+  le plafond de la pressée au pied, sa page au détail (Test, spécialisations, texte de `skills.json`).
 - Huit lignes à dix clous et pastilles −/+, « À répartir » ; la Compétence pressée au centre avec ses
   spécialisations (40 Augmentations, 10 au plus : LDB 05 l.535). L'Augmentation de race est une pastille de cire
   devant les dix clous, hors des quarante et des dix ; les Tests sont ceux de la présentation (Évaluation 47,
@@ -86,26 +96,38 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - À valider : « Suivant » refusé tant qu'il reste des points.
 
 ## creation-talents (7/10)
+- Les trois états montent le gabarit `creation` du kit à `CREATION['skills.talents']` : l'acquis, le choix de la race,
+  les tirés (leur jet au dé de leur table, leur état, leur utilisation, leur relance) et le Talent de carrière aux
+  rangées ; au détail, la page de l'option choisie (`pageDuTalent`, `src/hote/creation.ts` : Maxi `talentMaxLabel`,
+  Tests et description de `talents.json`, le niveau de carrière) et le compteur des sorts qu'elle inclut.
 - Race et carrière sur une page ; les trois tirages en sceaux (LDB 05 l.514-531) ; le Talent de carrière parmi quatre
   lignes (un seul : LDB 05 l.535), une grisée, sa raison en bulle au survol.
 - État `doublon` (`creation-talents-doublon`) : le tirage 68 rend « Perspicace », déjà retenu « Au choix » ; la ligne
   dit « Maxi atteint : sans effet si gardé » et offre « Relancer Perspicace » (`relancerLeTalent(adresse)`,
-  `src/noyau/creation/vueDeLaCreation.ts:320-321` ; LDB 05 l.484, table l.505-531). Un Talent sous son Maxi dit
+  `src/noyau/creation/vueDeLaCreation.ts:661` ; LDB 05 l.484, table l.505-531). Un Talent sous son Maxi dit
   « Déjà possédé ». Le tirage d'exemple remplace « Chanceux ».
 - État `sorts-mineurs` (`creation-talents-sorts-mineurs`) : autre héros d'exemple, une Sorcière novice dont le Talent de
   carrière retenu est « Magie mineure » ; la page du centre liste les Sorts de Magie mineure en pastilles, « Magie
-  mineure (3 sorts) » et son compte ; les trois retenus en laiton (`sortMineur(id)`, `vueDeLaCreation.ts:331-336`),
+  mineure (3 sorts) » et son compte ; les trois retenus en laiton (`sortMineur(id)`, `vueDeLaCreation.ts:672-675`),
   les autres fermés, « Plus rien à répartir. » au survol. Quota = Bonus de Force Mentale (LDB 10 l.714 ; 3 est un
   exemple). Prose : extrait verbatim du Talent (`src/data/talents.json`, `magie-mineure`).
 - À valider : pastille « Utilisation » ; l'état `doublon` garde la page du Talent de carrière au centre ; vingt-cinq
   Sorts du Livre de base montrés, la liste réelle est celle que sert le noyau (`idsDeLaSousListe('spell', 'mineure')`).
 
 ## creation-possessions (8/10)
+- L'état monte le gabarit `creation` du kit à `CREATION.trappings` : la bourse tombée (son dé, le Statut du niveau 1 et
+  la formule de son gain, `pageDeLaBourse`, `src/hote/creation.ts`), le choix du niveau, chaque dotation en liste ; au
+  détail, le bagage à ses vignettes (fonds de `heros.js`, `DessinsDeLHote.fond`) et l'objet pris.
 - La bourse au dé (1d10 × Standing : LDB 05 l.578), le seul choix réel en trois lignes, la dotation de Classe en
   liste ; « Le bagage » en vignettes d'objets.
 - À valider : titre « Le bagage » ; pictogrammes d'objets neufs.
 
 ## creation-identite (9/10)
+- Le gabarit `creation` du kit porte la page à `CREATION.details` : le sexe et le nom (pièce `nom`), le physique à ses
+  sceaux (pièce `physique`, le dé de chaque trait et son jet : `jetsDuPhysique`, `src/noyau/creation/brouillon.ts`) ; au
+  détail, le héros, son espèce et son Niveau (`etatCivilDuBrouillon`), ses traits, ses lignes écrites, le paraphe
+  (`SIGNATURE`, `hotes/kit/creation.ts`). L'état reste sur `rendu.js` : son rendu validé nomme les trois lignes écrites
+  « 0 », « 1 », « 2 » (rang de `ecrits.map(ecrit)`), le gabarit leur rubrique : l'écart attend la décision de Clément.
 - Ce que les dés donnent (sexe, âge 15 + d10 : LDB 05 l.711, taille 145 + 5d10 : l.728, yeux, cheveux), le
   physique en un seul tirage (plaque « Physique aux dés », `tirerLePhysique`, `vueDeLaCreation.ts:83`) ; le nom tiré
   ou écrit (LDB 05 l.590) ; un feuillet signé où s'écrivent Motivation (l.432) et Ambitions (l.732), champs à plume.
@@ -113,9 +135,13 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   `withEtatCivil`, `brouillon.ts:808` ; #3009).
 
 ## creation-presentation (10/10)
+- L'état monte le gabarit `creation` du kit à `CREATION.presentation` : la tête, les Blessures, les réserves, le signe,
+  le Statut et la bourse au corps du choix, lus de la page du héros en création (son état civil, `etatCivilDuBrouillon`,
+  et son profil, `profilDuHeros`, `src/hote/creation.ts`) ; ce qui s'écrit au pied ; le profil, les Compétences et les
+  Talents au détail, sous le Niveau de la carrière. La figure ne tient plus de palette : accord de Clément du
+  2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7725481863).
 - Le héros achevé : identité, profil, Compétences, Talents, figure pleine, total des PX, « Engager ».
-- À valider : la vue ne sert ni Blessures, ni réserves, ni Compétences, ni Talents, ni signe, ni bourse ; Blessures
-  calculées de tête.
+- À valider : la Motivation et le total des PX du héros en création n'ont pas encore de producteur.
 
 ## progression-depense-d-experience
 - Gabarit de la fiche : PX en jeton, exigences du niveau cochées, bande de profil pressable (cases de carrière en

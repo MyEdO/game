@@ -23,6 +23,7 @@ import { poolDuJoker } from '../../engine/character';
 import type { CharKey, Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { bandeDe } from '../../data/schemas/catalogue/objets';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -211,11 +212,12 @@ export function offreDAchat(s: Jeu, heroId: string, a: Exclude<AchatAuNoyau, Ach
   }
 }
 
-/** Le plan de carrière de `c` : celui que désigne `c.planDeCarriere` s'il vise sa carrière, sinon celui qui porte
- *  l'id de sa carrière (`plans-de-carriere.json`), le plan par défaut de la carrière. */
+/** Le plan de carrière de `c` : celui que désigne `c.planDeCarriere` s'il vise sa carrière sous l'édition de la partie
+ *  (`carriereSousLEdition`), sinon celui qui porte l'id de sa carrière (`plans-de-carriere.json`), le plan par défaut de
+ *  la carrière. #1816 */
 export function planDe(c: Pick<Combatant, 'career' | 'planDeCarriere'>, cat: Catalogue = catalogueDuProcessus()): PlanDeCarriere | undefined {
   const designe = entreeDe('plansDeCarriere', c.planDeCarriere, cat);
-  return designe?.carriere.id === c.career ? designe : entreeDe('plansDeCarriere', c.career, cat);
+  return designe && carriereSousLEdition(designe.carriere.id, cat) === c.career ? designe : entreeDe('plansDeCarriere', c.career, cat);
 }
 
 /** Un pas d'un plan de carrière : son niveau de carrière, l'achat qu'il nomme et sa cible, le rang du Talent, 1 pour un

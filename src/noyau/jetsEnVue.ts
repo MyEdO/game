@@ -91,7 +91,7 @@ import {
   type DureeDuFait,
   type FaitApplique,
   type FaitDeChargement,
-  type FaitDeChute,
+  type FaitDeDesignation,
   type FaitDeJauge,
   type IssueDeMaladie,
   type IssueDObjet,
@@ -100,6 +100,7 @@ import {
   type OpAppliquee,
   type PrixDuNegoce,
   type RaisonDEquipage,
+  type FaitDeChute,
 } from '../engine/faits';
 import type { SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
@@ -250,8 +251,9 @@ export interface DetailDObjet {
   /** La silhouette du porteur de la pièce d'armure, qui nomme sa Localisation. */
   forme?: BodyShape;
   /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable), `sauvee`
-   *  (Sauvegarde Solide tenue sur son dé) ou `imperdable` (sauvée sans dé). */
-  issue: IssueDObjet;
+   *  (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé) ou `reparee` (objet tenu remis en état chez un
+   *  artisan). */
+  issue: IssueDObjet | 'reparee';
 }
 
 /**
@@ -402,7 +404,8 @@ export interface DetailDeMonture {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `ivresse`. LDB 09 l.475
+ * Le détail d'une conséquence de genre `ivresse` : un Test de Résistance à l'alcool raté. L'ivresse dissipée au
+ * dessoûlage n'en porte aucun. LDB 09 l.475
  */
 export interface DetailDIvresse {
   /** Les Tests de Résistance à l'alcool ratés après le fait. */
@@ -467,6 +470,16 @@ export interface DetailDeChargement {
 export interface DetailDAmelioration {
   /** L'Amélioration installée : son id (`navalTraits`) et son libellé à la naissance du fait. */
   amelioration: Designe;
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327
+ */
+export interface DetailDeDesignation {
+  /** Ce que la cible désigne : l'option d'un emplacement de carrière (`creneau`, sa Compétence ou son Talent), le Sort
+   *  qu'un composant sert (`composant`, l'objet et son Sort), ou la personne envers qui un effet est tenu (`personne`). */
+  designe: FaitDeDesignation['designe'];
 }
 
 /**
@@ -559,6 +572,8 @@ export type DetailDeConsequence =
   | DetailDeChargement
   /** Genre `amelioration`. */
   | DetailDAmelioration
+  /** Genre `designation`. */
+  | DetailDeDesignation
   /** Genre `chute`. */
   | DetailDeChute;
 
@@ -577,12 +592,13 @@ export interface ConsequenceEnVue {
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un combattant qui meurt ou qui sort de la rencontre,
-   *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, nombre d'objets reçus, +1 d'une affliction psychologique
-   *  où il tombe ou d'un trauma subi et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
+   *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, +1 d'un objet réparé, nombre d'objets reçus,
+   *  +1 d'une affliction psychologique où il tombe ou d'un trauma subi et −1 de celle dont il sort,
+   *  +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
    *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise,
    *  +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
-   *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté, mètres d'une chute), ou l'id de ce que la
-   *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
+   *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté, −1 d'une
+   *  ivresse dissipée, mètres d'une chute), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */
   qui: string | null;

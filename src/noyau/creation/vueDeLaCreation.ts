@@ -8,7 +8,7 @@
  */
 import {
   apercuDuHeros, caracteristiquesTirees, careerCharKeys, careerSkillEntries, carrieresOffertes, careerTalentOptions, gainDeCarriere, gainDuProchainJet, charRollPairs, jetLu, gainDesCaracteristiques, choixDesYeux,
-  gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
+  gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftStatus, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
   dotationsDuBrouillon, dotationsDuNiveauSuivantOffertes, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
   rerollDraftChars, rerollDraftTalent, rollDraftDetails, rollDraftName,
@@ -34,7 +34,10 @@ import {
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { offreDuJet, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import {
+  deDAge,
+  deDeTaille,
   deDuSousTirageDesSignes,
+  deDuTableauDeCouleur,
   documentDeRace,
   libelleDeCouleur,
   starDie,
@@ -42,7 +45,7 @@ import {
   type TableauDeCouleur,
 } from '../../data/schemas/catalogue/creation';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { CHAR_KEYS, type CharKey, type CouleurDePersonnage, type EntrepriseDeDepart, type ReferenceDeCouleur } from '../../engine/types';
+import { CHAR_KEYS, type CharKey, type Combatant, type CouleurDePersonnage, type EntrepriseDeDepart, type ReferenceDeCouleur } from '../../engine/types';
 import { baseDEspece, cleDOption, libreDEspece, poolDuJoker } from '../../engine/character';
 import {
   randomSpeciesTable,
@@ -53,11 +56,12 @@ import {
   XP_STAR_ROLLED,
   type BornesDesPoints,
 } from '../../engine/creation';
-import { refKey, talentMaxReached } from '../../engine/careerSlots';
+import { refKey, talentMaxLabel, talentMaxReached } from '../../engine/careerSlots';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
+import { effectiveSkillCharKey, skillBaseValue } from '../../engine/skills';
 import { BLESSURES_PAR_TAILLE, tailleCourante, type SizeCategory } from '../../engine/size';
 import { basesDesReserves } from '../../engine/talentEffects';
-import type { Money } from '../../engine/money';
+import { gainDeStatut, type Money, type Status } from '../../engine/money';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import {
@@ -204,7 +208,7 @@ type JetDeCreation =
   | { tirage: 'espece'; de: DiceSpec; jet: number; especes: Nomme[] }
   | { tirage: 'carriere'; de: DiceSpec; jets: { jet: number; second: number | null }[] }
   | { tirage: 'signe'; de: DiceSpec; jet: number; signe: Nomme | null; tables: TableDesVariantes[] }
-  | { tirage: 'bourse'; montant: Money; faces: number[] };
+  | { tirage: 'bourse'; montant: Money; faces: number[]; de: DiceSpec; statut: Status };
 
 /** La table du d10 d'un signe astral qui en porte une : ce signe, le dé de son sous-tirage, chaque variante à sa plage,
  *  la tirée, chacune refusée tant que le jet n'a pas tiré ce signe. ADE II 03 l.63 */
@@ -216,7 +220,7 @@ type SujetDuChoix =
   | { genre: 'jetEcarte' }
   | { genre: 'augmentation'; cle: CharKey; niveau: PlayerText | null }
   | { genre: 'reserves'; champ: 'fate' | 'resilience'; espece: { nom: PlayerText; destin: number; resilience: number } | null }
-  | { genre: 'competence'; id: string; spec?: string; nom: PlayerText }
+  | { genre: 'competence'; id: string; spec?: string; nom: PlayerText; competence: CompetenceEnVue }
   | { genre: 'specialite'; competence: Nomme }
   | { genre: 'talent'; nom: PlayerText }
   | { genre: 'utilisation'; talent: Nomme }
@@ -224,6 +228,28 @@ type SujetDuChoix =
   | { genre: 'dotationsDuNiveauSuivant'; quota: number }
   | { genre: 'branche' }
   | { genre: 'dotation'; nom: PlayerText };
+
+/** Une Compétence d'une page des Compétences, au héros que crée le brouillon : son nom nu et sa spécialisation, la
+ *  Caractéristique qui la teste et sa valeur, son Test (`skillBaseValue`), ses points d'espèce (`speciesSkillTier`), les
+ *  spécialisations de sa donnée et la retenue ; la note de sa page (l'espèce, le niveau de carrière), les paliers de
+ *  l'espèce, du plus fort, et ce qui en est pris (`quotasDEspece`), le palier de l'espèce qui reste hors du barème de carrière.
+ *  LDB 05 l.484, l.535 ; CRB 008 l.55-59, CRB 015 l.29 */
+type CompetenceEnVue = {
+  nom: PlayerText;
+  precision: PlayerText | null;
+  carac: CharKey;
+  base: number;
+  test: number;
+  espece: number;
+  specialisations: { nom: PlayerText; retenue: boolean }[];
+  note: PlayerText | null;
+  paliers: { n: number; pris: number; quota: number }[];
+  horsDuPlafond: number | null;
+};
+
+/** Un Talent d'une page des Talents : son nom nu et sa spécialisation, son Maxi (`talentMaxLabel`) et ses Tests, tels que
+ *  `talents.json` les écrit, sa description, la note de sa page (l'espèce, le niveau de carrière). LDB 10 l.18 */
+type TalentEnVue = { nom: PlayerText; precision: PlayerText | null; maxi: string; tests: string | null; texte: string | null; note: PlayerText | null };
 
 /** Ce dont une Caractéristique se compose : ce qui la porte (le dé lu, `jetLu`, ou ses Points et leurs bornes), la part
  *  fixe de l'espèce et son nom, ses Augmentations, sa valeur. LDB 05 l.337-341 ; CRB 014 l.5-17 */
@@ -236,7 +262,7 @@ type CompositionDeLaCaracteristique = {
 };
 
 /** Une option d'un choix : ce qu'elle vaut (un nom, un nombre, un jet des dix 2d10 et la Caractéristique qui le tient, un
- *  palier, une méthode et son gain), le geste qui la choisit et l'identifie, si elle est la choisie, pourquoi elle se refuse. */
+ *  palier, une méthode et son gain, un Talent en vue), le geste qui la choisit et l'identifie, si elle est la choisie, pourquoi elle se refuse. */
 type OptionDeCreation = { geste: GesteDuBrouillon; choisie: boolean; refus: string | null } & (
   | { genre: 'nom'; nom: PlayerText; gain?: Gain }
   | { genre: 'atouts'; atouts: Nomme[] }
@@ -244,11 +270,12 @@ type OptionDeCreation = { geste: GesteDuBrouillon; choisie: boolean; refus: stri
   | { genre: 'jet'; n: number; tenuPar: CharKey }
   | { genre: 'palier'; n: number }
   | { genre: 'methode'; methode: CharMode; gain: Gain }
+  | { genre: 'talent'; nom: PlayerText; talent: TalentEnVue }
   | { genre: 'uneSeuleCouleur' }
 );
 
 /** Une valeur : une part d'un gain, un total de PX, le Destin des premiers tirages gardés, une Caractéristique, une
- *  entité retenue, un Talent et son état, une langue courante et ses points, un nom, un âge, une taille, des couleurs. */
+ *  entité retenue, un Talent en vue, son état et le jet qui l'a tiré, une langue courante et ses points, un nom, un âge, une taille, des couleurs. */
 type DonneeDeValeur =
   | { genre: 'gain'; part: keyof Gain; n: number }
   | { genre: 'pxTotal'; px: number }
@@ -259,13 +286,17 @@ type DonneeDeValeur =
   | { genre: 'entite'; id: string; nom: PlayerText }
   | { genre: 'signe'; id: string; nom: PlayerText; constellation: PlayerText | null; classique: PlayerText | null; dates: PlayerText | null; apparence: PlayerText | null; attributs: { cle: CharKey; mod: number }[] }
   | { genre: 'astre'; astre: PlayerText; signe: PlayerText }
-  | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | null }
+  | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | null; talent: TalentEnVue; jet: { de: DiceSpec; n: number } | null }
   | { genre: 'langue'; id: string; spec?: string; nom: PlayerText; points: number }
   | { genre: 'nom'; nom: string }
-  | { genre: 'age'; ans: number }
-  | { genre: 'taille'; cm: number }
-  | { genre: 'yeux'; couleurs: CouleurEnVue[] }
-  | { genre: 'cheveux'; couleur: CouleurEnVue | null };
+  | { genre: 'age'; ans: number; jet: JetDuPhysique | null }
+  | { genre: 'taille'; cm: number; jet: JetDuPhysique | null }
+  | { genre: 'yeux'; couleurs: CouleurEnVue[]; jet: JetDuPhysique | null }
+  | { genre: 'cheveux'; couleur: CouleurEnVue | null; jet: JetDuPhysique | null };
+
+/** Le tirage d'un trait du physique : le dé de sa table, le total naturel de chaque jet (`jetsDuPhysique`).
+ *  LDB 05 l.701-768 */
+type JetDuPhysique = { de: DiceSpec; n: readonly number[] };
 
 /** Ce qu'un compteur règle (`Compteur`) : ce qu'il reste à répartir de son quota (`repartition`), la valeur qu'il fait
  *  (`null` : non publiée). */
@@ -287,7 +318,7 @@ const choix = (id: string, sujet: SujetDuChoix | null, options: OptionDeCreation
   ({ genre: 'choix', id, sujet, options, ...(compteur ? { compteur } : {}), ...(desc ? { desc } : {}) });
 const nomme = (nom: PlayerText, g: GesteDuBrouillon, choisie: boolean, refus: string | null = null): OptionDeCreation => ({ genre: 'nom', nom, geste: g, choisie, refus });
 const nombre = (n: number, g: GesteDuBrouillon, choisie: boolean, refus: string | null = null): OptionDeCreation => ({ genre: 'nombre', n, geste: g, choisie, refus });
-const valeur = (id: string, donnee: DonneeDeValeur, desc: string | null = null): RubriqueDeCreation => ({ genre: 'valeur', id, donnee, desc });
+const valeur = (id: string, donnee: DonneeDeValeur, desc: string | null = null): Extract<RubriqueDeCreation, { genre: 'valeur' }> => ({ genre: 'valeur', id, donnee, desc });
 /** La spécialisation d'une référence, quand elle en a une. */
 const specDe = (spec: string | undefined): { spec?: string } => (spec === undefined ? {} : { spec });
 
@@ -311,6 +342,47 @@ function famillesDEspeces(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue): {
 }
 
 const libelleDeCarriere = (d: CreatorDraft, id: string, cat: Catalogue) => careerLabelFor({ career: id, appearance: { sex: d.apparence.sex } }, cat);
+
+/** Le nom du Niveau 1 de la carrière du brouillon `d`, au sexe du héros ; `null` sans carrière. */
+function nomDuNiveau(d: CreatorDraft, cat: Catalogue): PlayerText | null {
+  const niveau = draftLevel(d, 1, cat);
+  return niveau ? displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF) : null;
+}
+
+/** Le physique du brouillon `d` tiré ou choisi : son âge et sa taille, ses yeux, ses cheveux, chacun avec le dé de sa
+ *  table et son jet quand il est tiré. LDB 05 l.701-768 */
+function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueDeCreation, { genre: 'valeur' }>[] {
+  const sp = draftSpecies(d, cat);
+  const jet = sp && d.jetsDuPhysique ? { race: sp.refChar, jets: d.jetsDuPhysique } : null;
+  return [
+    ...(d.age === undefined ? [] : [
+      valeur('age', { genre: 'age', ans: d.age, jet: jet && { de: deDAge(jet.race, cat), n: [jet.jets.age] } }),
+      ...(d.height === undefined ? [] : [valeur('taille', { genre: 'taille', cm: d.height, jet: jet && { de: deDeTaille(jet.race, cat), n: [jet.jets.height] } })]),
+    ]),
+    ...(d.age !== undefined || d.eyes ? [valeur('yeux', { genre: 'yeux', couleurs: d.eyes?.flatMap((c) => couleurEnVue('eyes', c, cat) ?? []) ?? [], jet: jet && { de: deDuTableauDeCouleur('eyes', cat), n: jet.jets.eyes } })] : []),
+    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('hairs', d.hair, cat), jet: jet && { de: deDuTableauDeCouleur('hairs', cat), n: [jet.jets.hair] } })]),
+  ];
+}
+
+/** L'état civil du héros que crée le brouillon `d` : le nom de son espèce, celui du Niveau 1 de sa carrière
+ *  (`nomDuNiveau`) et de sa classe, `null` tant qu'ils ne sont pas choisis ; son signe astral ; son Statut et sa bourse
+ *  (`draftWealth`) ; son physique (`physiqueDuBrouillon`). LDB 05 l.204-212, l.542-583, l.701-768 ; ADE II 03 l.36 */
+export function etatCivilDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): {
+  espece: PlayerText | null; carriere: PlayerText | null; classe: PlayerText | null; signe: PlayerText | null; statut: Status; bourse: Money; physique: Extract<RubriqueDeCreation, { genre: 'valeur' }>[];
+} {
+  const sp = draftSpecies(d, cat);
+  const classe = d.careerId ? entreeDe('careers', d.careerId, cat)?.class.id : undefined;
+  const signe = entreeDe('stars', d.star, cat);
+  return {
+    espece: sp ? dataLabel(sp.label) : null,
+    carriere: nomDuNiveau(d, cat),
+    classe: classe ? libelleOuAbsence(entreeDe('classes', classe, cat), 'classe', classe) : null,
+    signe: signe ? dataLabel(signe.label) : null,
+    statut: draftStatus(d, undefined, cat),
+    bourse: draftWealth(d, undefined, cat).montant,
+    physique: physiqueDuBrouillon(d, cat),
+  };
+}
 
 /** 1) La race (LDB 04 l.87-101) : le tirage, puis la famille et sa lignée. */
 function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
@@ -424,7 +496,7 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
     return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: paires.length ? valeurs[cle] : null, composition: composition(cle) }, desc(cle));
   };
   const reserves = sp?.fate;
-  const niveau = draftLevel(d, 1, cat);
+  const niveau = nomDuNiveau(d, cat);
   const relancer = geste('relancerLesCaracteristiques');
   /** Le sujet du compteur de la réserve `champ` : elle, et la part de l'espèce en Destin et Résilience. */
   const reserve = (champ: 'fate' | 'resilience'): SujetDuChoix => ({ genre: 'reserves', champ, espece: sp && reserves ? { nom: dataLabel(sp.label), destin: reserves.fate, resilience: reserves.resilience } : null });
@@ -436,7 +508,7 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
     ...CHAR_KEYS.map(carac),
     ...(sp ? [valeur('carac/blessure', { genre: 'blessures', n: d.charMode === 'repartition' || paires.length ? effectiveMaxWounds(apercuDuHeros(d, cat), cat) : null }, desc('blessure'))] : []),
     ...careerCharKeys(d, cat).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`,
-      { genre: 'augmentation', cle, niveau: niveau ? displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF) : null }, avecAugmentations(cle), cat)),
+      { genre: 'augmentation', cle, niveau }, avecAugmentations(cle), cat)),
     ...(repartition(d, 'destin', cat).quota
       ? [compteur(d, { genre: 'destin', k: 'fate' }, 'destin', reserve('fate'), (reserves?.fate ?? 0) + d.fateSplit.fate, cat, desc('destin')),
           compteur(d, { genre: 'destin', k: 'resilience' }, 'resilience', reserve('resilience'), (reserves?.resilience ?? 0) + d.fateSplit.resilience, cat, desc('resilience'))]
@@ -518,13 +590,43 @@ function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
 
 const PALIERS = [0, 3, 5] as const;
 
+const descDeLaCompetence = (id: string, cat: Catalogue): string | undefined => entreeDe('skills', id, cat)?.desc;
+
+/** Le nom nu de la Compétence `ref` et sa spécialisation, `null` sans elle. */
+export const nomDeLaCompetence = (ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): { nom: PlayerText; precision: PlayerText | null } =>
+  ({ nom: refLabel('skills', { id: ref.id }, undefined, cat), precision: ref.spec ? specLabel('skills', ref.id, ref.spec, cat) : null });
+
+/** Les Compétences en vue d'une page du brouillon `d` (`CompetenceEnVue`), sur un seul aperçu du héros, bâti à la première lecture : chacune par
+ *  la référence `tenue` qui la désigne entière (`null` : un joker encore sans spécialisation), celle qui la teste
+ *  (`designee`) et son nom `nom` ; la note, les paliers et le palier hors du plafond de la page. Le sujet d'une Compétence
+ *  la lit par un accesseur : la page qu'on ne fait que jouer ne bâtit pas l'aperçu. */
+function competencesEnVue(d: CreatorDraft, note: PlayerText | null, paliers: CompetenceEnVue['paliers'], cat: Catalogue, horsDuPlafond: number | null = null) {
+  let apercu: Combatant | undefined;
+  return (tenue: RefDesignee | null, designee: RefDesignee, nom: PlayerText): CompetenceEnVue => {
+    const heros = (apercu ??= apercuDuHeros(d, cat));
+    const carac = effectiveSkillCharKey(heros, { skill: designee }, undefined, cat);
+    return {
+      ...(tenue?.spec ? nomDeLaCompetence(tenue, cat) : { nom, precision: null }),
+      carac,
+      base: effectiveChar(heros, carac, cat),
+      test: skillBaseValue(heros, { skill: designee }, cat),
+      espece: speciesSkillTier(d, designee, cat),
+      specialisations: (entreeDe('skills', designee.id, cat)?.specs ?? []).map((s) => ({ nom: specLabel('skills', designee.id, s.id, cat), retenue: s.id === tenue?.spec })),
+      note,
+      paliers,
+      horsDuPlafond,
+    };
+  };
+}
+
 /** 4a) Les Compétences de race (LDB 05 l.484 ; CRB 008 l.55-59) : les langues courantes, puis chaque Compétence de la liste
  *  à un palier que la procédure ouvre, la spécialisation d'un joker. */
 function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
-  const sp = draftSpecies(d, cat)!;
+  const sp = draftSpecies(d, cat);
   const quotas = quotasDEspece(d, cat);
   const paliers = PALIERS.filter((p) => p === 0 || (p === 5 ? quotas.plus5 : quotas.plus3) > 0);
   const langues = languesDEspece(d, cat);
+  const enVue = competencesEnVue(d, sp ? dataLabel(sp.label) : null, [...paliers].reverse().flatMap((n) => (n ? [{ n, pris: (n === 5 ? d.speciesPlus5 : d.speciesPlus3).length, quota: n === 5 ? quotas.plus5 : quotas.plus3 }] : [])), cat);
   return [
     ...langues.refs.map((r, i) => valeur(`langue/${i}`, { genre: 'langue', id: r.id, ...specDe(r.spec), nom: refLabel('skills', r, undefined, cat), points: langues.points })),
     gesteDe('defaut', geste('competencesDEspece')),
@@ -535,11 +637,11 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
       const nom = retenue?.spec ? refLabel('skills', retenue, undefined, cat) : advancementLabel('skills', ref, cat);
       const autres = [...d.speciesPlus5, ...d.speciesPlus3].filter((r) => r !== retenue);
       return [
-        choix(`palier/${i}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom },
-          paliers.map((p): OptionDeCreation => ({ genre: 'palier', n: p, geste: geste('palier', ref, p), choisie: p === palier, refus: p !== palier && withSpeciesSkillTier(d, ref, p, cat) === d ? t('crea.vue.rienAREpartir') : null }))),
+        choix(`palier/${i}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, get competence() { return enVue(retenue?.spec ? retenue : ref.choix == null ? ref : null, designee, nom); } },
+          paliers.map((p): OptionDeCreation => ({ genre: 'palier', n: p, geste: geste('palier', ref, p), choisie: p === palier, refus: p !== palier && withSpeciesSkillTier(d, ref, p, cat) === d ? t('crea.vue.rienAREpartir') : null })), undefined, descDeLaCompetence(designee.id, cat)),
         ...(ref.choix != null && retenue
           ? [choix(`specialite/${i}`, { genre: 'specialite', competence: { id: ref.id, nom: refLabel('skills', { id: ref.id }, undefined, cat) } },
-              poolDuJoker('skill', ref, cat).filter(libreDEspece(sp, ref, autres)).map((s) => nomme(specLabel('skills', ref.id, s, cat), geste('specialiteDEspece', ref, s), retenue.spec === s)))]
+              poolDuJoker('skill', ref, cat).filter(libreDEspece(sp!, ref, autres)).map((s) => nomme(specLabel('skills', ref.id, s, cat), geste('specialiteDEspece', ref, s), retenue.spec === s)))]
           : []),
       ];
     }),
@@ -549,13 +651,15 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
 /** 4b) Les Compétences de carrière (LDB 05 l.535) : 40 Augmentations, 10 au plus par Compétence, la spécialisation
  *  d'un joker augmenté. */
 function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
+  const { plafondAvecLEspece } = procedureDe(d).competencesDeCarriere;
+  const enVue = competencesEnVue(d, nomDuNiveau(d, cat), [], cat, plafondAvecLEspece ? null : Math.max(...PALIERS));
   return [
     gesteDe('defaut', geste('competencesDeCarriere')),
     ...careerSkillEntries(d, cat).flatMap((c) => {
       const designee = c.designee ?? c.ref;
       const nom = c.designee ? refLabel('skills', c.designee, undefined, cat) : advancementLabel('skills', c.ref, cat);
       return [
-        compteur(d, { genre: 'competence', cle: c.cle }, `competence/${c.adresse}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom }, null, cat),
+        compteur(d, { genre: 'competence', cle: c.cle }, `competence/${c.adresse}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, get competence() { return enVue(c.designee ?? (c.ref.choix == null ? c.ref : null), designee, nom); } }, null, cat, descDeLaCompetence(designee.id, cat) ?? undefined),
         ...(c.ref.choix != null && (contexte.choixComplets || (d.skillAdvances[c.cle] ?? 0) > 0)
           ? [choix(`specialite/${c.adresse}`, { genre: 'specialite', competence: { id: c.ref.id, nom: refLabel('skills', { id: c.ref.id }, undefined, cat) } },
               poolDuJoker('skill', c.ref, cat).filter(c.libre).map((s) => nomme(specLabel('skills', c.ref.id, s, cat), geste('specialiteDeCarriere', c.adresse, s), d.specChoices[c.adresse] === s)))]
@@ -568,14 +672,30 @@ function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: ContexteDeCreat
 const descDuTalent = (id: string, cat: Catalogue): string | null => entreeDe('talents', id, cat)?.desc ?? null;
 const memeRef = (a: RefDesignee | undefined, b: RefDesignee): boolean => !!a && refKey(a.id, a.spec) === refKey(b.id, b.spec);
 
+/** Le Talent `ref` en vue (`TalentEnVue`), à la note `note` de sa page. */
+function talentEnVue(ref: RefDesignee, note: PlayerText | null, cat: Catalogue): TalentEnVue {
+  const e = entreeDe('talents', ref.id, cat);
+  return {
+    nom: refLabel('talents', { id: ref.id }, undefined, cat),
+    precision: ref.spec ? specLabel('talents', ref.id, ref.spec, cat) : null,
+    maxi: talentMaxLabel(e?.max ?? null),
+    tests: e?.test?.raw ?? null,
+    texte: e?.desc ?? null,
+    note,
+  };
+}
+
 /** 4c) Les Talents (LDB 05 l.484, l.535 ; LDB 10 l.714) : ceux de race (acquis, « A ou B », tirés, leur
  *  relance et leur utilisation), le Talent de carrière, les sorts de Magie mineure qu'un Talent inclut. */
 function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const tirages = speciesTalentRandomTables(d, cat);
   const probe = probeHero(d, false, undefined, cat);
   const quota = pettySpellQuota(d, cat);
+  const sp = draftSpecies(d, cat);
+  const espece = sp ? dataLabel(sp.label) : null;
+  const duNiveau = nomDuNiveau(d, cat);
   return [
-    ...speciesTalentFixedEntries(d, cat).map((r, i) => valeur(`acquis/${i}`, { genre: 'talent', id: r.id, ...specDe(r.spec), nom: refLabel('talents', r, undefined, cat), etat: null }, descDuTalent(r.id, cat))),
+    ...speciesTalentFixedEntries(d, cat).map((r, i) => valeur(`acquis/${i}`, { genre: 'talent', id: r.id, ...specDe(r.spec), nom: refLabel('talents', r, undefined, cat), etat: null, talent: talentEnVue(r, espece, cat), jet: null }, descDuTalent(r.id, cat))),
     ...speciesTalentChoiceEntries(d, cat).map((e) => {
       const retenue = d.speciesTalentChoices[e.adresse];
       return choix(`option/${e.adresse}`, { genre: 'talent', nom: advancementLabel('talents', e.ref, cat) },
@@ -588,22 +708,22 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
       const talent = { id: x.ref.id, nom: refLabel('talents', { id: x.ref.id }, undefined, cat) };
       const utilise = x.utilisationChoisie == null ? { id: x.ref.id } : x.ref;
       return [
-        valeur(`tire/${x.adresse}`, { genre: 'talent', id: x.ref.id, ...specDe(utilise.spec), nom: refLabel('talents', utilise, undefined, cat), etat: !x.doublon ? null : x.auMaxi ? 'auMaxi' : 'dejaPossede' }, descDuTalent(x.ref.id, cat)),
+        valeur(`tire/${x.adresse}`, { genre: 'talent', id: x.ref.id, ...specDe(utilise.spec), nom: refLabel('talents', utilise, undefined, cat), etat: !x.doublon ? null : x.auMaxi ? 'auMaxi' : 'dejaPossede', talent: talentEnVue(utilise, espece, cat), jet: { de: x.de, n: x.jet } }, descDuTalent(x.ref.id, cat)),
         ...(x.doublon ? [gesteDe(`relance/${x.adresse}`, geste('relancerLeTalent', x.adresse), { genre: 'relanceDeTalent', talent })] : []),
         ...(x.utilisations.length
           ? [choix(`utilisation/${x.adresse}`, { genre: 'utilisation', talent }, x.utilisations.map((u) => nomme(specLabel('talents', x.ref.id, u, cat), geste('utilisation', x.adresse, u), x.utilisationChoisie === u)))]
           : []),
       ];
     }),
-    choix('talentDeCarriere', null, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r) => {
+    choix('talentDeCarriere', null, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r): OptionDeCreation => {
       const nom = refLabel('talents', r, undefined, cat);
-      return nomme(nom, geste('talentDeCarriere', r), memeRef(d.careerTalent, r), talentMaxReached(probe, r.id, r.spec, cat) ? t('crea.maxiAtteint', { nom }) : null);
+      return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: talentMaxReached(probe, r.id, r.spec, cat) ? t('crea.maxiAtteint', { nom }) : null };
     })),
     ...(quota
       ? [choix('sorts', { genre: 'sorts', quota }, magieMineureOuverte(probe, cat).map((id) => {
           const retenu = d.pettySpells.includes(id);
           return nomme(dataLabel(entreeDe('spells', id, cat)!.label), geste('sortMineur', id), retenu, !retenu && d.pettySpells.length >= quota ? t('crea.vue.rienAREpartir') : null);
-        }))]
+        }), { reste: quota - d.pettySpells.length, quota, valeur: null })]
       : []),
   ];
 }
@@ -633,12 +753,14 @@ function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, 
   }
 }
 
-/** 5) Les possessions (LDB 05 l.542-583) : la bourse tirée, puis chaque emplacement de dotation à trancher. */
+/** 5) Les possessions (LDB 05 l.542-583) : la bourse tirée, ses dés et le Statut qui les donne (`gainDeStatut`,
+ *  LDB 05 l.576-578), puis chaque emplacement de dotation à trancher. */
 function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const bourse = draftWealth(d, undefined, cat);
+  const statut = draftStatus(d, undefined, cat);
   return [
     d.wealthRoll
-      ? jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces })
+      ? jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de: gainDeStatut(statut.tier, statut.standing).de, statut })
       : gesteDe('bourse', geste('tirerLaBourse')),
     ...(draftLevel(d, undefined, cat) ? emplacementsDeDotation(dotationsDuBrouillon(d, cat)).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)) : []),
   ];
@@ -681,14 +803,8 @@ function pageDeLIdentite(d: CreatorDraft, contexte: ContexteDeCreation, cat: Cat
     gesteDe('nom', geste('tirerUnNom', graineDuNom), { genre: 'nom', race: race && emprunt ? dataLabel(race.individu) : null }),
     ...(emprunt ? [gesteDe('nom-d-emprunt', geste('tirerUnNom', graineDuNom, true), { genre: 'nom', race: dataLabel(emprunt.individu) })] : []),
     { genre: 'nomDuHeros', id: 'nomDuHeros', valeur: d.label },
-    ...(d.age === undefined
-      ? [gesteDe('physique', geste('tirerLePhysique'))]
-      : [
-          valeur('age', { genre: 'age', ans: d.age }),
-          ...(d.height === undefined ? [] : [valeur('taille', { genre: 'taille', cm: d.height })]),
-        ]),
-    ...(d.age !== undefined || d.eyes ? [valeur('yeux', { genre: 'yeux', couleurs: d.eyes?.flatMap((c) => couleurEnVue('eyes', c, cat) ?? []) ?? [] })] : []),
-    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('hairs', d.hair, cat) })]),
+    ...(d.age === undefined ? [gesteDe('physique', geste('tirerLePhysique'))] : []),
+    ...physiqueDuBrouillon(d, cat),
     ...choixDeCouleurDesYeux(d, cat),
   ];
 }

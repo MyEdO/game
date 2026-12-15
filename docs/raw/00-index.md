@@ -29,7 +29,7 @@ d'outil n'y prouve RIEN. Fichiers de l'Atlas concernés (garde
 - [`4e/catalogue-sorts.md`](4e/catalogue-sorts.md)
 - [`4e/catalogue-carrieres.md`](4e/catalogue-carrieres.md)
 - [`4e/catalogue-divers.md`](4e/catalogue-divers.md)
-- [`implemente.generated.md`](implemente.generated.md) (généré, `npm run raw:implemente`)
+- `implemente.generated.md`, rapport généré par `npm run raw:implemente`, hors du dépôt
 
 Même piège hors Atlas : `src/data/*.json` volumineux (`creatures.json`, `spells.json`,
 `careerLevels.json`, `trappings.json`) — liste gelée dans la même garde ; sous `Source/`, `git grep` fait foi
