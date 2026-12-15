@@ -862,7 +862,7 @@ l'état, jamais dans le code des systèmes. Avant 0.2, le banc recueille les fai
 | PNJ nommés à Skeggi | membres des compagnies posées à un lieu de Skeggi | 40 au plus |
 | Or total | la fonction d'or de la partie du lot 0.7, sur tous les détenteurs, la même que son test de conservation | entre la moitié et le double du départ |
 | Expéditions | comptes de faits | 3 parties au moins, 1 rentrée au moins |
-| Durée | horloge autour des 40 tours d'une graine | moins d'une minute ; **bloquée par #5982** |
+| Durée | horloge autour des 40 tours d'une graine | trois minutes (décision du porteur, 2026-12-15, #5982) ; **bloquée par #5982** (lots 1 et 3) |
 | Sauvegarde | octets de `exporterLaSauvegarde(sauver(...))` au dernier tour, archive des faits comprise | moins de 2 Mo |
 
 **Le seuil par graines** : `bornes.ts` pose le seuil des quatre premières lignes comme une fraction, quatre
