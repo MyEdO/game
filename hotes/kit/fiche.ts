@@ -31,13 +31,13 @@ import { etiquette, glose, ligne, nom as nomme, rubrique } from './textes';
 export const mesureDesBlessures = (pv: number, max: number): string =>
   `<div class="mesure-des-blessures" data-primitive="mesureDesBlessures">${ligne({ libelle: 'Blessures', valeur: `${pv} / ${max}`, variante: 'mesure', format: 'nombre', dessous: jauge(pv / Math.max(1, max), { taille: 'forte' }) })}</div>`;
 
-/** Une case de Caractéristique : son abréviation, sa valeur, `sous` ce qui se lit sous la valeur (HTML rendu),
- *  `marquee` : cernée de laiton ; `reglage` : son −/+ autour de la valeur (`moinsPlus`) ; `apercu` : son détail au
- *  survol. */
-export interface CaseDeCarac { abr: string; valeur: number | string; sous?: string; marquee?: boolean; reglage?: Reglage; apercu?: Apercu }
-export const caseDeCarac = ({ abr, valeur, sous = '', marquee = false, reglage, apercu }: CaseDeCarac): string => {
+/** Une case de Caractéristique : son abréviation, `sur` ce qui se lit au-dessus de la valeur, sa valeur, `sous` ce qui se
+ *  lit dessous (HTML rendu), `marquee` : cernée de laiton ; `reglage` : son −/+ autour de la valeur (`moinsPlus`) ;
+ *  `apercu` : son détail au survol ; `attrs` : ceux de sa racine (le geste qu'elle joue). */
+export interface CaseDeCarac { abr: string; valeur: number | string; sur?: string; sous?: string; marquee?: boolean; reglage?: Reglage; apercu?: Apercu; attrs?: string }
+export const caseDeCarac = ({ abr, valeur, sur = '', sous = '', marquee = false, reglage, apercu, attrs = '' }: CaseDeCarac): string => {
   const v = `<span class="v chiffres">${valeur}</span>`;
-  return `<div class="carac${marquee ? ' marquee' : ''}"${apercu ? apercuDe(apercu) : ''} data-primitive="caseDeCarac"><span class="ab">${esc(abr)}</span>${reglage ? moinsPlus(v, reglage) : v}${sous}</div>`;
+  return `<div class="carac${marquee ? ' marquee' : ''}" ${attrs}${apercu ? apercuDe(apercu) : ''} data-primitive="caseDeCarac"><span class="ab">${esc(abr)}</span>${sur}${reglage ? moinsPlus(v, reglage) : v}${sous}</div>`;
 };
 
 /** L'identité : le `portrait` rendu, le `nom`, ses `lignes` (ce qu'il est), une `precision` en note, ses Blessures, le
@@ -62,9 +62,8 @@ export function fiche(o: { identite: Identite; bande: CaseDeCarac[]; gauche: Pan
 /** La sanguine de la figure du héros. */
 const SANG = '#8f2a1a';
 
-/** La figure du héros dans sa niche : `pose` dit jusqu'où la sanguine est posée (0 = tout au trait, 1 = achevée) ;
- *  `palette`, l'artiste en tient une. */
-export const figure = (pose: number, { palette = false } = {}): string => {
+/** La figure du héros dans sa niche : `pose` dit jusqu'où la sanguine est posée (0 = tout au trait, 1 = achevée). */
+export const figure = (pose: number): string => {
   const bas = Math.round(40 + pose * 380);
   return `<svg viewBox="0 0 200 430" preserveAspectRatio="xMidYMid meet" data-primitive="figure">
   <defs><linearGradient id="sang" gradientUnits="userSpaceOnUse" x1="0" y1="${Math.max(30, bas - 150)}" x2="0" y2="${bas}"><stop offset="0" stop-color="#7c2416" stop-opacity=".92"/><stop offset="1" stop-color="#7c2416" stop-opacity="${pose >= 1 ? .92 : 0}"/></linearGradient></defs>
@@ -76,9 +75,7 @@ export const figure = (pose: number, { palette = false } = {}): string => {
     <path d="M100 100c-17 0-34 8-40 22l-10 112 12 4 5-74-4 142h74l-4-142 5 74 12-4-10-112c-6-14-23-22-40-22z"/>
     <circle cx="100" cy="76" r="21"/>
     <path d="M70 64c-3-20 22-27 40-25 17 2 26 12 21 24-19-6-41-6-61 1z"/>
-    ${palette ? '<path d="M150 226c14-3 26 5 26 16 0 9-8 14-17 13-5-1-4-6-9-7-6-1-9-5-8-10 1-6 4-11 8-12z"/><path d="M48 240l-16 46" stroke-width="2.200"/>' : ''}
   </g>
-  ${palette ? `<g fill="#e9dcc0"><circle cx="158" cy="236" r="2.200"/><circle cx="166" cy="242" r="2.200"/><circle cx="164" cy="250" r="2.200"/></g>` : ''}
 </svg>`;
 };
 
@@ -287,14 +284,14 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const jetons = elementsDeLaPlace(identite.places.reserves, lues).filter((e): e is Puce => e.type === 'puce');
   const placesDuPorteur = Object.values(identite.places).flatMap((p) => elementsDeLaPlace(p, lues));
   const restes = [...porteur.elements.filter((e) => !placesDuPorteur.includes(e)), ...(z['fiche.source'] ?? [])];
-  const cases = (z['fiche.profil'] ?? []).map((p) => `<div class="c" ${gesteDeLaPuce(p)}${p.detail ? apercuDe({ nom: esc(p.detail) }) : ''}><span class="ab">${esc(p.libelle)}</span><span class="v">${esc(p.valeur ?? '')}</span></div>`).join('');
+  const cases = (z['fiche.profil'] ?? []).map((p) => caseDeCarac({ abr: p.libelle, valeur: esc(p.valeur ?? ''), attrs: gesteDeLaPuce(p), ...(p.detail ? { apercu: { nom: esc(p.detail) } } : {}) })).join('');
   const tete = auxPlaces('identite-du-heros', {
     portrait: d.portrait(porteur.id, 'affiche'),
     reserves: reserves(jetonsDesReserves(jetons, d), 'grand'),
     nom: `${nomme({ texte: esc(porteur.nom), taille: 'grand', cle: 'nom' })}${lignes.join('')}`,
     mesures: mesures.join(''),
     etats: restes.map((e) => (e.type === 'puce' ? `<span ${gesteDeLaPuce(e)}>${etiquette({ texte: esc(e.libelle), variante: e.jeu ? 'pastille' : 'rectangle', teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>` : dessinerLesElements([e], d))).join(''),
-    profil: cases && `${rubrique({ texte: MOTS.profil })}<div class="cases">${cases}</div>`,
+    profil: cases && `${rubrique({ texte: MOTS.profil })}<div class="profil-en-cases">${cases}</div>`,
   }, 'ficheDuHeros');
   const toutes = z['fiche.sections'] ?? [];
   const placees = Object.entries(sections.places).flatMap(([ou, p]) => elementsDeLaPlace({ ...p, ids: p.ids.slice(0, 1) }, z).flatMap((e) => (e.type === 'entite' ? [[ou, e] as const] : [])));
@@ -312,8 +309,8 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const fermer = z['fiche.gestes']?.find((b) => b.id === 'fermer');
   const cadres = [
     '<div id="mur" class="bois"></div>',
-    cadreA(CADRES['identite-du-heros'], tete, { classe: 'identite-du-heros', attrs: 'id="identite" data-piece="identite-du-heros"' }),
-    cadreA(CADRES['sections-du-heros'], contenu, { tete: onglets(tetes, ouverte?.id ?? '', { place: ancre }), classe: 'sections', attrs: 'id="sections" data-piece="sections-du-heros"' }),
+    cadreA(CADRES['identite-du-heros'], tete, { classe: 'panneau-de-pieces identite-du-heros', attrs: 'id="identite" data-piece="identite-du-heros"' }),
+    cadreA(CADRES['sections-du-heros'], contenu, { tete: onglets(tetes, ouverte?.id ?? '', { place: ancre }), classe: 'panneau-de-pieces sections', attrs: 'id="sections" data-piece="sections-du-heros"' }),
     fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
     o.avis ?? '',
   ].join('');

@@ -640,7 +640,8 @@ export function issueEntiere<P extends { second?: CascadeSecondRead; result?: Ca
  * grandeurs distinctes. PURE.
  */
 export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFreeze, defBase?: number) {
-  return resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0), base: defBase }, undefined, opp.defenderMustWin ? 'defenseur' : 'attaquant');
+  const initiateur = opp.sansInitiateur ? null : opp.defenderMustWin ? 'defenseur' : 'attaquant';
+  return resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0), base: defBase }, undefined, initiateur);
 }
 
 /** L'opposition d'une étape mono jetée `jet` contre le jet figé de son `meta.opposed` (`resoudreOppositionDeCascade`) ;
@@ -811,6 +812,7 @@ export function stepOpposedFreeze(step: Pick<CascadeStep, 'meta'> | undefined): 
     aT: opp.aT,
     ...(opp.bonusSL != null ? { bonusSL: opp.bonusSL } : {}),
     ...(opp.defenderMustWin ? { defenderMustWin: true } : {}),
+    ...(opp.sansInitiateur ? { sansInitiateur: true } : {}),
   };
 }
 
@@ -1129,12 +1131,13 @@ let fenetreInsertion: { apres: string; inseres: CascadeStep[]; retires: string[]
  * s'ADDITIONNENT (`||`), le `restNights` déjà en place l'emporte (`??`), les suites de séquence
  * (`apresSequence`) se CONCATÈNENT, celle en place d'abord.
  */
-type BornesDuFragment = Pick<PendingCascade, 'travelHalt' | 'turnBoundary' | 'mortaliteDuRound' | 'roundBoundary' | 'combatEndBoundary' | 'restNights' | 'apresSequence'>;
+type BornesDuFragment = Pick<PendingCascade, 'travelHalt' | 'turnBoundary' | 'mortaliteDuRound' | 'ouvertureDuCombat' | 'roundBoundary' | 'combatEndBoundary' | 'restNights' | 'apresSequence'>;
 
 function fusionnerLesBornes(cur: BornesDuFragment, f: Partial<BornesDuFragment>): BornesDuFragment {
   const travelHalt = cur.travelHalt || f.travelHalt;
   const turnBoundary = cur.turnBoundary || f.turnBoundary;
   const mortaliteDuRound = cur.mortaliteDuRound ?? f.mortaliteDuRound;
+  const ouvertureDuCombat = cur.ouvertureDuCombat ?? f.ouvertureDuCombat;
   const roundBoundary = cur.roundBoundary || f.roundBoundary;
   const combatEndBoundary = cur.combatEndBoundary || f.combatEndBoundary;
   const restNights = cur.restNights ?? f.restNights;
@@ -1143,6 +1146,7 @@ function fusionnerLesBornes(cur: BornesDuFragment, f: Partial<BornesDuFragment>)
     ...(travelHalt !== undefined ? { travelHalt } : {}),
     ...(turnBoundary !== undefined ? { turnBoundary } : {}),
     ...(mortaliteDuRound ? { mortaliteDuRound } : {}),
+    ...(ouvertureDuCombat ? { ouvertureDuCombat } : {}),
     ...(roundBoundary !== undefined ? { roundBoundary } : {}),
     ...(combatEndBoundary !== undefined ? { combatEndBoundary } : {}),
     ...(restNights !== undefined ? { restNights } : {}),

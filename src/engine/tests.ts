@@ -616,9 +616,9 @@ function openValues(attacker: TestResult, defender: TestResult): [number, number
 }
 
 /** LDB 12 l.160 ; CRB 024 l.81-83 ; arbitrage du 2026-12-06 sur #6162 (`+0` bat `−0`). `initiateur` : le camp qui a
- *  lancé le jet, lu au seul `5e` (CRB 024 l.83). */
+ *  lancé le jet, lu au seul `5e` (CRB 024 l.83) ; `null` pour un Test opposé sans initiateur. CRB 033 l.29 ; M5 de #6968 */
 export function resolveOpposed(
-  attacker: TestResult, defender: TestResult, policy: TestPolicy = getTestPolicy(), initiateur: 'attaquant' | 'defenseur' = 'attaquant',
+  attacker: TestResult, defender: TestResult, policy: TestPolicy = getTestPolicy(), initiateur: 'attaquant' | 'defenseur' | null = 'attaquant',
 ): OpposedResult {
   const netSL = Math.abs(attacker.sl - defender.sl);
   const issue = (winner: VainqueurOppose, decidedBy: OpposedResult['decidedBy']): OpposedResult =>
@@ -626,7 +626,8 @@ export function resolveOpposed(
   const parLeDR = attacker.sl !== defender.sl ? issue(attacker.sl > defender.sl ? 'attaquant' : 'defenseur', 'dr') : null;
   if (policy.departage === 'initiateur') {
     if (parLeDR) return parLeDR;
-    return attacker.success === defender.success ? issue(initiateur, 'initiateur') : issue(attacker.success ? 'attaquant' : 'defenseur', 'dr');
+    if (attacker.success !== defender.success) return issue(attacker.success ? 'attaquant' : 'defenseur', 'dr');
+    return initiateur ? issue(initiateur, 'initiateur') : issue('egalite', 'egalite');
   }
   const [aVal, dVal] = openValues(attacker, defender);
   if (parLeDR) return parLeDR;

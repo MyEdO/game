@@ -1595,12 +1595,10 @@ function appliquerLesChargesDuPouvoir(get: Get, set: Set, step: CascadeStep, her
   const cat = get().catalogue;
   const niveau = perdreUnStanding(hero, refLabel('regles', { id: 'charges-du-pouvoir' }, undefined, cat), cat);
   set({ party: [...get().party] });
-  return [ligneDuStanding(hero, niveau)];
+  return [niveau === null
+    ? entreeDeFait(hero, { genre: 'standing', cible: hero.id, camp: campOf(hero), valeur: -1, statut: actorStatus(hero, cat), raison: 'chargesDuPouvoir' })
+    : entreeDeFait(hero, { genre: 'niveauDeCarriere', cible: hero.id, camp: campOf(hero), valeur: -1, niveau, raison: 'chargesDuPouvoir' })];
 }
-
-/** Le Standing de `h` perdu (`null`) ou son Échelon retombé à `niveau`. */
-const ligneDuStanding = (h: Combatant, niveau: number | null): EntreeDuJournal =>
-  ligneDeTexte(niveau === null ? msg('if.standingPerdu', { name: nomDe(h) }) : msg('if.careerDemotion', { name: nomDe(h), level: niveau }));
 
 /** Les investisseurs de l'Entreprise du héros `heroId` (`entrepriseDuHeros`) refusent son intérêt ou renient sa dette
  *  (`refus`), ou paient (`undefined`) à la clôture (`interetsDeCloture`) ; sans Entreprise, rien. ADE3 07 l.23, l.29 */
@@ -1649,7 +1647,7 @@ function cloreLInterlude(get: Get, set: Set): void {
   for (const { heroId, niveau } of devis.retrogradations) {
     const h = get().party.find((x) => x.id === heroId)!;
     h.careerLevel = niveau;
-    lines.push(ligneDuStanding(h, niveau));
+    lines.push(entreeDeFait(h, { genre: 'niveauDeCarriere', cible: h.id, camp: campOf(h), valeur: -1, niveau, raison: 'sansRevenus' }));
   }
   const interets = reglerLesInterets(get, set, devis.interets);
   cloreLesEntreprises(get, set);

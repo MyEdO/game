@@ -38,3 +38,7 @@
 /* le rang hors de combat (`classe: 'hors'`) : le portrait désaturé, le nom voilé */
 .rang.hors .portrait{filter:grayscale(1);opacity:.6}
 .rang.hors :is(.nom,.nom-propre){opacity:.6}
+/* le groupe en bande (`bandeDuGroupe`, `elements.ts`) : sa rubrique puis ses rangs côte à côte, sur une ligne */
+.bande-du-groupe{display:flex;align-items:center;gap:22px;height:100%}
+.bande-du-groupe>.rub{flex:none}
+.bande-du-groupe .rang{gap:8px}

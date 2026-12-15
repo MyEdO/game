@@ -43,8 +43,8 @@ export type ZonesDeLaFenetre = Parameters<typeof monterLeGabarit<'fenetreDeComba
 /** Les zones que la fiche du kit lit (`GABARITS.fiche`). */
 export type ZonesDeLaFiche = Parameters<typeof monterLeGabarit<'fiche'>>[1];
 
-/** Les zones que la création du kit lit (`GABARITS.creation`). */
-export type ZonesDeLaCreation = Parameters<typeof monterLeGabarit<'creation'>>[1];
+/** Les zones que la création du kit lit (`GABARITS.parcours`). */
+export type ZonesDeLaCreation = Parameters<typeof monterLeGabarit<'parcours'>>[1];
 
 /** Les zones de la fenêtre de combat : celles de `zones`, les autres vides. */
 export const zonesDeLaFenetre = (zones: Partial<ZonesDeLaFenetre>): ZonesDeLaFenetre => ({

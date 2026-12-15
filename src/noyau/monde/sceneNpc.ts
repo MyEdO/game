@@ -133,7 +133,7 @@ function fiche(
   if (ent.faction) c.faction = ent.faction.id;
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {
-    c.details = tirerLesDetails(individu.race, makeRNG(hashSeed(`details:${ent.id}`)), cat);
+    c.details = tirerLesDetails(individu.race, makeRNG(hashSeed(`details:${ent.id}`)), cat).details;
   }
   return c;
 }

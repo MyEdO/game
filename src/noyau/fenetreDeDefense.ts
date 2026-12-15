@@ -105,8 +105,8 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     const avantage = spendableAdvantage(s.battle, defenseur);
     return avantage < coutDuBouclier ? libelleDElan('manqueALaDefense', { cout: coutDuBouclier, nom: garanti(nomEnVue(s, defenseur.id), defenseur.id, 'défenseur'), avantage }, cat) : null;
   };
-  // LDB 10 l.1037
-  const contre = pd.mode === 'parade' ? contreSurDefenseGagnee(defenseur, parade, cat) : null;
+  // LDB 10 l.1037 ; CRB 021 l.526
+  const contre = contreSurDefenseGagnee(defenseur, pd.mode === 'parade' ? parade : undefined, cat);
   const portees = contre ? contresEpuisees(defenseur, contre) : null;
   const plafond = contre?.plafond;
   const refusDeLaRiposte = portees != null && plafond != null ? t('defense.refus.ripostesPortees', { n: portees, plafond }) : null;

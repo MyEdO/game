@@ -220,12 +220,14 @@ it.each([['rangees', RANGEES_DE_REGLE], ['tests', TESTS_DE_REGLE]] as const)(
 );
 
 /**
- * Les Tests NOMMÉS lus en donnée, confrontés au LIVRE (#1173) : compétence et Difficulté imprimées à la
- * réf. La table couvre EXACTEMENT le vocabulaire `TESTS_DE_REGLE`.
+ * Les Tests NOMMÉS lus en donnée, confrontés au LIVRE (#1173), sous chaque cœur (#1816) : compétence et Difficulté
+ * imprimées à la réf. `LIVRE_TESTS` couvre EXACTEMENT le vocabulaire `TESTS_DE_REGLE` sous le cœur 4e, `CRB_TESTS` les
+ * Tests que le CRB republie, sous le cœur 5e.
  */
 type TestAttendu = { skill: string; difficulty: Difficulty; ref: string };
+type TestsDuCoeur = { [R in RegleATest]?: Record<(typeof TESTS_DE_REGLE)[R][number], TestAttendu> };
 
-const LIVRE_TESTS: { [R in RegleATest]: Record<(typeof TESTS_DE_REGLE)[R][number], TestAttendu> } = {
+const LIVRE_TESTS: Required<TestsDuCoeur> = {
   course: { courir: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.41' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.82' } },
   saut: {
@@ -246,13 +248,20 @@ const LIVRE_TESTS: { [R in RegleATest]: Record<(typeof TESTS_DE_REGLE)[R][number
   'temps-de-voyage': { 'marche-forcee': { skill: 'resistance', difficulty: 'intermediaire', ref: 'LDB 51 l.195' } },
 };
 
-describe('tests nommés — la donnée porte la compétence et la Difficulté du livre', () => {
-  for (const regle of Object.keys(LIVRE_TESTS) as RegleATest[]) {
-    const attendus = LIVRE_TESTS[regle] as Record<string, TestAttendu>;
+const CRB_TESTS: TestsDuCoeur = {
+  chute: { tenter: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 032 l.43' } },
+};
+
+describe.each([
+  { coeur: '4e', table: LIVRE_TESTS as TestsDuCoeur, cat: CAT_4E },
+  { coeur: '5e', table: CRB_TESTS, cat: CAT_5E },
+])('tests nommés — la donnée porte la compétence et la Difficulté du livre, sous le cœur $coeur', ({ table, cat }) => {
+  for (const regle of Object.keys(table) as RegleATest[]) {
+    const attendus = table[regle] as Record<string, TestAttendu>;
     it(`${regle} : tests et Difficultés du livre`, () => {
       expect(Object.keys(attendus)).toEqual([...TESTS_DE_REGLE[regle]]);
       for (const [cle, a] of Object.entries(attendus)) {
-        const t = testDeRegle(regle, cle as never);
+        const t = testDeRegle(regle, cle as never, cat);
         expect({ skill: t.skill?.id, difficulty: t.difficulty }, `${regle}/${cle} — ${a.ref}`).toEqual({ skill: a.skill, difficulty: a.difficulty });
       }
     });

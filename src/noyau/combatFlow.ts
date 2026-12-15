@@ -9265,7 +9265,7 @@ function ordreDuRound(base: string[], combatants: Combatant[], cat: Catalogue): 
  *  (pré-emption, Maladresse) n'y survit pas (LDB 17 l.22-25). `null` sous la règle optionnelle
  *  `combat-relancer-initiative` (LDB 13 l.43) : il n'est pas encore tiré. */
 export function ordreDuRoundSuivant(battle: Pick<BattleState, 'baseOrder' | 'order' | 'combatants'>, cat: Catalogue = catalogueDuProcessus()): string[] | null {
-  return regle('combat-relancer-initiative', cat) ? null : ordreDuRound(battle.baseOrder ?? battle.order, battle.combatants, cat);
+  return regleActive('combat-relancer-initiative', cat) ? null : ordreDuRound(battle.baseOrder ?? battle.order, battle.combatants, cat);
 }
 
 export function advanceTurn(get: Get, set: SetFn) {

@@ -1073,6 +1073,14 @@ export function paireTenue(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return principale && secondaire && maniable(principale) && maniable(secondaire) ? { principale, secondaire } : undefined;
 }
 
+/** Le bonus d'Initiative de combat (`bonusDInitiative`) de l'arme de la main principale de `c`, une arme de profil sans main
+ *  à défaut ; nul quand `c` tient une paire (`paireTenue`). CRB 086 l.224 ; M3 de #6968 */
+export function bonusDInitiativeDeLArme(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  const arme = c.weapons.find((w) => w.hand === 'main') ?? c.weapons.find((w) => w.hand === undefined);
+  if (!arme || paireTenue(c, cat)) return 0;
+  return resolveQualities(arme, cat).reduce((n, r) => n + (r.caps?.bonusDInitiative ?? 0), 0);
+}
+
 /** L'arme `arme` de `c` porte-t-elle la Parade : capacité `parade` de ses qualités, ou forme que nomme une capacité
  *  `paradeADeuxArmes` de `c` quand l'arme est de sa paire tenue (`paireTenue`). CRB 086 l.246 ; CRB 021 l.232 */
 export function porteLaParade(c: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
