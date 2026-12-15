@@ -7,7 +7,6 @@ import { poserLEtat, removeActiveEffects } from './conditions';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import type * as ivresse from '../data/schemas/defs/drunkenness';
 import { t } from '../i18n';
-import { nomDe } from './nom';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -80,15 +79,14 @@ export function drunkStaggers(c: Combatant): boolean {
 /** Id des ActiveEffect d'ivresse : posé par l'op d'alcool (`applyOps`), retiré au dessoûlage. */
 export const EFFET_D_IVRESSE = 'ivresse';
 
-/** 1ᵉʳ Test du dessoûlage (l.485) : le DR fixe la dissipation (10 − DR h). Lève l'état d'Ivresse et retire
- *  les ActiveEffect d'ivresse (marqués `effectId:'ivresse'` — identité, jamais le libellé). `{ log: [] }`
- *  si le combattant n'était pas ivre (no-op). Mute `c`. */
-export function soberUpDissipate(c: Combatant, drDissipation: number, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): { log: string[] } {
-  if (!c.drunk) return { log: [] };
-  const dissipH = Math.max(0, 10 - drDissipation);
+/** 1ᵉʳ Test du dessoûlage : lève l'état d'Ivresse et retire les ActiveEffect d'ivresse (marqués `effectId:'ivresse'`),
+ *  leurs retraits versés à `recueil` ; rend le fait d'ivresse −1, rien si `c` n'était pas ivre. Mute `c`. LDB 09 l.485 ;
+ *  #6849 */
+export function soberUpDissipate(c: Combatant, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): Applique {
+  if (!c.drunk) return [];
   removeActiveEffects(c, (e) => e.effectId === EFFET_D_IVRESSE, recueil, cat);
   c.drunk = undefined;
-  return { log: [t('drunk.soberUp', { name: nomDe(c), h: dissipH })] };
+  return [entreeDeFait(c, { genre: 'ivresse', cible: c.id, camp: campOf(c), valeur: -1 })];
 }
 
 /** 2ᵉ Test du dessoûlage : la gueule de bois que fixe le DR `drHangover`, posée à durée d'horloge dès `now` (minute
