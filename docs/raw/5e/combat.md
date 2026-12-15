@@ -1477,7 +1477,7 @@ Le chapitre `037` se clôt sur les autres façons courantes de subir des dégât
 
 ### Falling — la chute
 
-On subit **3 Damage par yard** de chute, réduits par le **Toughness Bonus** mais **pas** par l'armure. Si l'on perd **plus de Wounds que son Toughness Bonus**, on fait un **Challenging (+0 SL) Endurance** Test ; en cas d'échec, on tombe ***Prone*** et l'on subit **immédiatement une Critical Wound à la jambe** ; sur une **Astounding Failure**, on subit **en plus une Critical Wound à une localisation aléatoire**. Un saut volontaire vers le bas peut atténuer les dégâts (**Jumping Down**, aire `deplacement`, `CRB 032 l.41-43`) (`CRB 037 l.45`). Un accident de véhicule se traite comme une chute (aire `deplacement`, `CRB 032 l.63`).
+On subit **3 Damage par yard** de chute, réduits par le **Toughness Bonus** mais **pas** par l'armure. Si l'on perd **plus de Wounds que son Toughness Bonus**, on fait un **Challenging (+0 SL) Endurance** Test ; en cas d'échec, on tombe ***Prone*** et l'on subit **immédiatement une Critical Wound à la jambe** ; sur une **Astounding Failure**, on subit **en plus une Critical Wound à une localisation aléatoire**. Un saut volontaire vers le bas peut atténuer les dégâts (**Jumping Down**, [deplacement.md](deplacement.md#jumping-down--chute-volontaire), `CRB 032 l.41-43`) (`CRB 037 l.45`). Un accident de véhicule se traite comme une chute (aire `deplacement`, `CRB 032 l.63`).
 
 ### Drowning and Suffocation — noyade et asphyxie
 
@@ -1555,7 +1555,7 @@ La règle du froid renvoie aux Trappings — « Certain Trappings may provide bo
 - [Advantage and Disadvantage in combat — inventaire des sources](#advantage-and-disadvantage-in-combat--inventaire-des-sources)
 - [Critical Wounds — les deux voies et la perte de Wounds additionnelle](traumatisme.md#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle), [Death — mourir de ses blessures et Sudden Death](traumatisme.md#death--mourir-de-ses-blessures-et-sudden-death), [CHARACTERISTIC LOSS et HEALING TIMES AND DOWNTIME — encadrés](traumatisme.md#characteristic-loss-et-healing-times-and-downtime--encadrés) (`CRB 038`)
 - [Prone — à terre](etats.md#prone--à-terre), [Unconscious — inconscient, Helpless et réveil](etats.md#unconscious--inconscient-helpless-et-réveil), [Fatigued — fatigué : -1 SL et repos](etats.md#fatigued--fatigué---1-sl-et-repos) (`CRB 042`)
-- aire `deplacement` (fiche à extraire) — Jumping Down, véhicules (`CRB 032`)
+- [Jumping Down — chute volontaire](deplacement.md#jumping-down--chute-volontaire) (`CRB 032`) ; véhicules : aire `deplacement`, #6977
 - aire `equipement` (fiche à extraire) — **Coat** (`CRB 089 l.39`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatsilence-raw-without-food-and-water)

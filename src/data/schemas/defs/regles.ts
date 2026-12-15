@@ -15,7 +15,7 @@ import { document } from '../grammaire/document';
 import { difficultySchema, enumNomme, maisonSchema, palierSchema, porteeDAssautSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
-import { sensDuJetonSchema, testFixeSchema, porteurDeTestFixe, peurInfligeeSchema } from '../grammaire/mecanique';
+import { sensDuJetonSchema, testFixeSchema, porteurDeTestFixe, peurInfligeeSchema, quantiteDuTestSchema } from '../grammaire/mecanique';
 
 export const file = 'regles.json';
 export const famille = 'entite';
@@ -93,9 +93,9 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
+export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique'] as const;
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute'] as const;
 
 const doc = document(
   'regles',
@@ -129,6 +129,8 @@ const doc = document(
     penaliteDEchec: enumNomme({ caracteristiques: 'Pénalité aux Caractéristiques', desavantage: 'Désavantage' }).optional(),
     /** CRB 037 l.57-67 */
     chuteSansCritique: z.boolean().optional(),
+    /** LDB 15 l.82 ; CRB 032 l.43 */
+    reductionDeChute: quantiteDuTestSchema.optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -147,6 +149,7 @@ const doc = document(
     augmentationExigee: { label: 'Augmentation exigée pour soutenir', hint: 'Quand l’aidant d’un Soutien doit posséder une Augmentation dans la Compétence du Test' },
     penaliteDEchec: { label: 'Pénalité d’échec', hint: 'Ce qu’inflige un Test de privation échoué : −10 aux Caractéristiques nommées, ou le Désavantage aux Tests qu’elles fondent' },
     chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
+    reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
   },
   {
     codex: { keys: ['regles'] },
