@@ -5,6 +5,7 @@ import { collapseStructure } from './combatFlow';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { hasCondition } from '../engine/conditions';
+import { faitsDe } from '../engine/faits';
 import { isWalkable, tileCollapsed, structureIsDown, type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { testScene } from '../scenes/test-fixture';
@@ -126,7 +127,7 @@ describe('Effondrement de passerelle quand la structure portante est abattue', (
     draineCascade(banc.getState);
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === foes[0].id)!.pos).toMatchObject({ x: EDGE.x, y: EDGE.y, z: 1 });
-    expect(JSON.stringify(b.log)).toMatch(/chute de 2 m/);
+    expect(faitsDe(b.log.map((l) => l.entree)).filter((f) => f.genre === 'chute'), 'LDB 15 l.80').toEqual([{ genre: 'chute', cible: foes[0].id, camp: 'hostile', valeur: 2 }]);
   });
 
   it('aucune surface sous la passerelle : cas NOMMÉ au journal, le corps gît à la couche de base', () => {

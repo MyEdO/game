@@ -81,6 +81,7 @@ import {
   faitDePossession,
   objetPossede,
   faitDArgent,
+  faitDeChute,
   faitDObjet,
   nomDeSource,
   type Applique,
@@ -2469,10 +2470,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ? de('hauteur')
           : formuleDuCtx(hauteur, sujets, ctx);
         const d10Chute = de('degats');
-        // La ligne de chute, puis les faits que `applyFall` émet (LDB 15 l.80, l.84).
+        // Le fait de la chute, puis ceux que `applyFall` émet (LDB 15 l.80, l.84).
         const chute: Applique = [];
         applyFall(target, metres, d10Chute, chute, cat);
-        lines.push(ligneDeTexte(table === undefined ? t('op.chute.sansTable', { name: nomDe(target), m: metres }) : t('op.chute', { name: nomDe(target), table, m: metres })));
+        emettre(target, faitDeChute(target, metres, table));
         absorber(chute);
         break;
       }

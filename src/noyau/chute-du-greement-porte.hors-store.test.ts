@@ -8,10 +8,13 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { rollShipCritical } from '../engine/shipCritical';
-import { SHIP_CRIT_SET } from '../data/shipCriticals';
+import { SHIP_CRIT_SET, findFallTable } from '../data/shipCriticals';
+import { t } from '../i18n';
 import { hullShipSize } from '../engine/shipBuild';
 import { makeRNG } from '../engine/dice';
 import { hasCondition } from '../engine/conditions';
+import { faitsDe } from '../engine/faits';
+import { garanti } from '../lib/garanti';
 import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
 import type { Combatant } from '../engine/types';
@@ -54,6 +57,8 @@ function coqueMoyenne(): Combatant {
 /** CE QUE LE JOUEUR LIT : une chute jouée COMBAT OUVERT va au journal de COMBAT
  *  (`combatLog.journaliser`, seule surface ouverte alors) ; hors combat, au journal d'exploration. */
 const lu = (): string[] => [...(get().battle?.log ?? []).map((e) => texteDe(e.entree)), ...get().journal.map((e) => texteDe(e))];
+/** Les faits de chute du journal du combat puis de celui de la partie. LDB 15 l.80 ; MDG 13 l.684 */
+const chutesLues = () => faitsDe([...(get().battle?.log ?? []).map((e) => e.entree), ...get().journal]).flatMap((f) => (f.genre === 'chute' ? [f] : []));
 
 /** Le nœud RÉEL de « Mât brisé » (MDG 13 l.718) — jamais un littéral. */
 const noeudMatBrise = () => rollShipCritical('greement', makeRNG(1), 10, SHIP_CRIT_SET).crewHit!.test!;
@@ -108,6 +113,8 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     const pourLe = (id: string) => ouvertes.filter((s) => s.actorId === id);
     expect(pourLe(gabier.id).map((s) => s.de!.spec), 'gréement d’une coque Moyenne = 2d10 m (l.686), puis les Dégâts')
       .toEqual([{ n: 2, sides: 10 }]);
+    expect(pourLe(gabier.id).map((s) => s.label), 'le dé de hauteur nomme sa table (MDG 13 l.684)')
+      .toEqual([t('op.chute.deHauteur', { table: garanti(findFallTable('tomberDuGreement'), 'tomberDuGreement', 'table').label })]);
     expect(pourLe(vigie.id).map((s) => s.de!.spec), 'nid-de-pie : hauteur FIXE (25 m, l.687) — seuls les Dégâts se tirent')
       .toEqual([{ n: 1, sides: 10 }]);
     for (const h of get().party) expect(h.wounds.current, `${h.id} a encaissé AVANT ses dés`).toBe(pvAvant.get(h.id));
@@ -116,8 +123,9 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     draineCascade(get);
     const de = (id: string) => get().party.find((h) => h.id === id)!;
     const perte = (id: string) => pvAvant.get(id)! - de(id).wounds.current;
-    const dit = JSON.stringify(get().journal);
-    const hauteurDe = (c: Combatant) => Number(new RegExp(`${c.label} — Tomber du gréement : chute de (\\d+) m`).exec(dit)![1]);
+    const chutes = chutesLues();
+    expect(chutes.map((f) => f.table), 'MDG 13 l.684').toEqual([{ id: 'tomberDuGreement' }, { id: 'tomberDuGreement' }]);
+    const hauteurDe = (c: Combatant) => garanti(chutes.find((f) => f.cible === c.id), c.id, 'chute').valeur;
     expect(hauteurDe(de(gabier.id)), 'gréement d’une coque Moyenne = 2d10 m (l.686)').toBeGreaterThanOrEqual(2);
     expect(hauteurDe(de(gabier.id))).toBeLessThanOrEqual(20);
     expect(hauteurDe(de(vigie.id)), 'nid-de-pie d’une coque Moyenne = 25 m, hauteur FIXE (l.687)').toBe(25);
@@ -173,7 +181,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     expect(ouverte, 'aucun dé de chute : la coque de la FILE n’a pas été retrouvée').toBeTruthy();
     expect(ouverte!.de!.spec, 'coque Moyenne au gréement').toEqual({ n: 2, sides: 10 });
     draineCascade(get);
-    expect(JSON.stringify(lu())).toMatch(/chute de [0-9]+ m/);
+    expect(chutesLues().map((f) => [f.cible, f.table]), 'MDG 13 l.684').toEqual([[gabier.id, { id: 'tomberDuGreement' }]]);
     const tombe = get().battle!.combatants.find((c) => c.id === gabier.id)!;
     expect(tombe.wounds.current, 'le gabier n’est pas tombé').toBeLessThan(tombe.wounds.max);
     banc.setState({ battle: null } as never);
@@ -233,10 +241,10 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     expect(hauteur!.de!.unite).toBe('m');
     expect(hauteur!.de!.result, 'aucun siège ne le tient : le socle le tire à l’ouverture').not.toBeNull();
 
-    const lignes = [...draineCascade(get), ...lu()];
-    const chute = lu().find((l) => /Tomber du gréement/.test(l));
-    expect(chute, `la voie inline n’a rien dit de la chute : ${lignes.join(' | ')}`).toBeTruthy();
-    expect(chute).toMatch(/[0-9]+ m/);
+    draineCascade(get);
+    const chute = chutesLues().find((f) => f.cible === 'gabier');
+    expect(chute?.table, `la voie inline n’a rien dit de la chute : ${lu().join(' | ')}`).toEqual({ id: 'tomberDuGreement' });
+    expect(chute!.valeur).toBeGreaterThan(0);
     const apres = get().battle!.combatants.find((c) => c.id === 'gabier')!;
     expect(200 - apres.wounds.current, 'la chute est ENCAISSÉE par le PNJ en jeu').toBeGreaterThan(0);
     expect(hasCondition(apres, 'a-terre'), 'À Terre (LDB 15 l.80)').toBe(true);

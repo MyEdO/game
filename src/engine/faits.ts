@@ -457,6 +457,15 @@ export interface FaitDIvresse extends FaitSurUneCible {
   ivre?: string;
 }
 
+/** Une chute de `valeur` mètres, lue sur la table de hauteur `table` quand elle en vient. LDB 15 l.80 ; MDG 13 l.684 */
+export interface FaitDeChute extends FaitSurUneCible {
+  genre: 'chute';
+  /** Mètres. */
+  valeur: number;
+  /** La table de hauteur de chute (`ship-criticals.json#tablesDeChute`). */
+  table?: { id: string };
+}
+
 /** CRB 048 l.165, l.169 */
 export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; ouvrage: string }
   & ({ valeur: 1; bonus: number } | { valeur: -1 });
@@ -465,7 +474,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
-  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration;
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeChute;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -501,6 +510,10 @@ export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: numbe
 
 /** Le fait de `valeur` PX (signée) reçus par `cible`. */
 export const faitDePx = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDePx => ({ genre: 'px', cible: cible.id, camp: campOf(cible), valeur });
+
+/** Le fait de la chute de `metres` de `cible`, depuis la table de hauteur `table` quand elle en vient. */
+export const faitDeChute = (cible: Pick<Combatant, 'id' | 'kind'>, metres: number, table?: { id: string }): FaitDeChute =>
+  ({ genre: 'chute', cible: cible.id, camp: campOf(cible), valeur: metres, ...(table ? { table } : {}) });
 
 /** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ impayé. */
 export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: true): FaitDeGages =>
