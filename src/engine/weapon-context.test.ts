@@ -1,7 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectiveWeapon, effectiveWeaponDamage } from './weaponDamage';
 import { resolveMelee, hasWeaponGroupSkill, combatValue, attackTestOf } from './combat';
@@ -18,7 +18,7 @@ import {
 
 // Règles d'arme CONTEXTUELLES de Groupe (Issue #43.1, LDB 62) :
 //  - 43.1c Lance de cavalerie hors Charge → Arme improvisée (l.59)
-//  - 43.1a Cavalerie (2M) à pied → vraie arme à Deux Mains (l.142-143)
+//  - 43.1a Cavalerie (2M) à pied → vraie arme à Deux Mains (l.143)
 
 type Groupe = Extract<NonNullable<LivreDeTest['weaponGroups.json']>[number], { kind: 'weapon' }>;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -36,7 +36,7 @@ const sous = (regles: LivreDeTest['regles'] = {}): Catalogue => catalogueDeTest(
   'etats.json': ETATS_DU_COMBAT,
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, REGLE_AA_ARMEMENT],
   'weaponGroups.json': [
-    groupe('base'), groupe('cavalerie'), groupe('deux-mains'), groupe('armes-d-hast'),
+    groupe('base'), groupe('cavalerie', { uneMainMonte: true }), groupe('deux-mains'), groupe('armes-d-hast'),
     groupe('escrime', { variants: [{ when: AA, source: SOURCE, manieAussi: { base: {} } }] }),
     groupe('fleau'),
     groupe('parade', { manieLesDefensives: true, opposeSansMainSecondaire: true }),
@@ -150,21 +150,22 @@ describe('Fléau sans la Spécialisation : le Test se fait sur la Caractéristiq
   });
 });
 
-describe('43.1a — Cavalerie (2M) à pied → Deux Mains (LDB 62 l.142-143)', () => {
-  it('weaponHands : cavalerie hands:2 → 2 à pied, 1 monté', () => {
-    const it = { subType: 'cavalerie', hands: 2 as const };
-    expect(weaponHands(it)).toBe(2);                    // ctx absent = à pied (défaut)
-    expect(weaponHands(it, { mounted: false })).toBe(2); // à pied : vraie arme à Deux Mains
-    expect(weaponHands(it, { mounted: true })).toBe(1);  // monté : maniée à une main (rênes)
+describe('43.1a — une arme à deux mains d’un Groupe `uneMainMonte` se tient à une main monté (LDB 62 l.143 ; CRB 086 l.23)', () => {
+  const sous5e = (): Catalogue => composer(bibliothequeDe(cat), { regles: {}, coeur: '5e' });
+  it.each([['4e', () => cat], ['5e', sous5e]] as const)('sous %s : deux mains à pied, une monté, que l’arme dise son Groupe par `subType` ou par `weaponGroup`', (_coeur, catalogue) => {
+    const c = catalogue();
+    for (const it of [{ subType: 'cavalerie', hands: 2 as const }, { weaponGroup: 'cavalerie', hands: 2 as const }]) {
+      expect(weaponHands(it, undefined, c)).toBe(2);
+      expect(weaponHands(it, { mounted: false }, c)).toBe(2);
+      expect(weaponHands(it, { mounted: true }, c)).toBe(1);
+    }
   });
-  it('n’affecte que la Cavalerie : une arme « deux-mains » reste 2 même montée', () => {
-    expect(weaponHands({ subType: 'deux-mains', hands: 2 }, { mounted: true })).toBe(2);
-    expect(weaponHands({ subType: 'cavalerie', hands: 1 }, { mounted: false })).toBe(1); // lance 1-main inchangée
+  it('un Groupe sans le marqueur garde ses deux mains monté ; une arme de Cavalerie à une main reste à une main', () => {
+    expect(weaponHands({ subType: 'deux-mains', hands: 2 }, { mounted: true }, cat)).toBe(2);
+    expect(weaponHands({ subType: 'cavalerie', hands: 1 }, { mounted: false }, cat)).toBe(1);
   });
   it('recomputeLoadout : Marteau à bec-de-corbin dérive 2 mains à pied, 1 main monté', () => {
     const marteau = objet('marteau-a-bec-de-corbin');
-    expect(marteau.subType).toBe('cavalerie');
-    expect(marteau.hands).toBe(2);
     const onFoot = combatant({ items: [{ ...marteau, equipped: true }] });
     recomputeLoadout(onFoot, cat);
     expect(onFoot.weapons.find((w) => w.label.includes('bec-de-corbin'))?.hands).toBe(2);

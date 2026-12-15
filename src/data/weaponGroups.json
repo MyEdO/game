@@ -72,8 +72,22 @@
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
-    }
+      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19. Cavalerie, LDB 62 l.143 ; CRB 086 l.23."
+    },
+    "uneMainMonte": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 300,
+          "note": "CRB 086 l.23"
+        },
+        "improviseeAPied": true
+      }
+    ]
   },
   {
     "id": "deux-mains",
@@ -268,7 +282,22 @@
       "book": "livre-de-base",
       "page": 297,
       "note": "Groupes d'Armes à distance, LDB 62 l.178."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 297,
+          "note": "LDB 62 l.74 ; LDB 62 l.101"
+        },
+        "reglesIgnorees": [
+          "portee-d-une-arme"
+        ]
+      }
+    ]
   },
   {
     "id": "explosifs",

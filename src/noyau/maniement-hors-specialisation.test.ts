@@ -69,7 +69,7 @@ const LIVRE: LivreDeTest = {
   'trappings.json': [
     arme('rapiere', 'escrime', 'melee', [{ id: 'rapide' }, { id: 'empaleuse' }]),
     arme('fleau-a-grain', 'fleau', 'melee', [{ id: 'imprecise' }, { id: 'perturbante' }, { id: 'a-enroulement' }]),
-    arme('lance-a-une-main', 'deux-mains', 'melee', [{ id: 'empaleuse' }], { manieAussi: { base: { damage: { plusBF: true, flat: 2 } } } }),
+    arme('lance-a-une-main', 'deux-mains', 'melee', [{ id: 'empaleuse' }, { id: 'rapide' }], { manieAussi: { base: { damageBonus: -1, removeQualities: ['rapide'] } } }),
     arme('arc-court', 'arc', 'distance', [{ id: 'empaleuse' }]),
     arme('arbalete', 'arbalete', 'distance', [{ id: 'empaleuse' }, { id: 'imprecise' }]),
     arme('pistolet', 'poudre-noire', 'distance', [{ id: 'empaleuse' }, { id: 'imprecise' }]),
@@ -144,9 +144,9 @@ describe('Ingénierie maniée en Poudre noire (LDB 62 l.188 ; CRB 086 l.118), Po
   });
 });
 
-describe('un maniement remplace les Dégâts de l’arme (`damage`)', () => {
-  it('maniée en Base : les Dégâts du maniement', () => {
-    expect(attaque(porteur([cac('base')]), tenue('lance-a-une-main', C4), C4).degats).toEqual({ plusBF: true, flat: 2 });
+describe('un maniement décale les Dégâts de l’arme de son `damageBonus` signé (CRB 086 l.98)', () => {
+  it('maniée en Base : –1 Dégât et Rapide perdue', () => {
+    expect(attaque(porteur([cac('base')]), tenue('lance-a-une-main', C4), C4)).toMatchObject({ degats: { plusBF: true, flat: 3 }, qualites: ['empaleuse'] });
   });
 });
 

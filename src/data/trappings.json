@@ -2055,7 +2055,22 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.182 ; CRB 086 l.198"
+        },
+        "reglesIgnorees": [
+          "portee-d-une-arme"
+        ]
+      }
+    ]
   },
   {
     "id": "filet",

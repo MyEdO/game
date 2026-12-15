@@ -49,7 +49,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'reglesIgnorees'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -256,6 +256,8 @@ const doc = document(
     requiresMastery: z.boolean().optional(),
     /** AA 08 l.188 ; AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343 */
     manieAussi: manieAussiSchema.optional(),
+    /** LDB 62 l.101 ; CRB 086 l.198 */
+    reglesIgnorees: refs('regle', { min: 1 }).optional(),
     /** LDB 73 l.19/23 */
     prosthesisTraining: z.array(entrainementDeProtheseSchema).optional(),
     /** LDB 61 l.5 */
@@ -353,6 +355,7 @@ const doc = document(
       label: 'Aussi maniée en',
       hint: 'Par Groupe d’arme dont la Spécialisation manie aussi l’arme : ses Atouts et Défauts, son DR, ses Dégâts, ses mains, à pied seulement',
     },
+    reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas à l’arme' },
     prosthesisTraining: {
       label: 'Paliers d’entraînement (prothèse)',
       hint: 'Paliers d’achat qui réduisent ou lèvent la pénalité de la prothèse, dans l’ordre',

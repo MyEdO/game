@@ -7,13 +7,13 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { enumNomme, genreDArmeSchema, matiereDArmureSchema, palierSchema } from '../grammaire/valeurs';
 import { consequenceDeManiementSchema, manieAussiSchema, qualityRefSchema } from '../grammaire/reference';
-import { affinerAvecCatalogues, ref } from '../grammaire/ref';
+import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { variantesPiecesSchema, varierSesPieces } from './garde-robe';
 import { varianteDePiece } from '../catalogue/garde-robe';
 
 export const file = 'weaponGroups.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees'] as const;
 
 const KINDS = { weapon: 'Groupe d’arme', ammo: 'Munitions', armour: 'Armure', inventory: 'Inventaire' } as const;
 
@@ -21,7 +21,7 @@ type Kind = keyof typeof KINDS;
 
 /** CHARGE par `kind` (`espace.chargeParDiscriminant`) : seul le `kind` qui la déclare porte une clé. #3076 */
 const chargeParDiscriminant = {
-  weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'sansAugmentation', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire'],
+  weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'sansAugmentation', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'improviseeAPied', 'reglesIgnorees'],
   ammo: ['poudre'],
   armour: ['matiere', 'couche', 'seuil', 'teinte', 'variantesPieces'],
   inventory: [],
@@ -73,6 +73,12 @@ const doc = document(
     manieLesDefensives: z.literal(true).optional(),
     /** LDB 62 l.151 ; LDB 14 l.78 */
     opposeSansMainSecondaire: z.literal(true).optional(),
+    /** LDB 62 l.143 ; CRB 086 l.23 */
+    uneMainMonte: z.literal(true).optional(),
+    /** CRB 086 l.23 */
+    improviseeAPied: z.literal(true).optional(),
+    /** LDB 62 l.74 ; LDB 62 l.101 */
+    reglesIgnorees: refs('regle', { min: 1 }).optional(),
   },
   {
     kind: {
@@ -101,6 +107,9 @@ const doc = document(
     luComme: { label: 'Lu comme', hint: 'Groupe sous lequel se lit ce Groupe : ses armes en sont, sa Spécialisation devient la sienne' },
     manieLesDefensives: { label: 'Manie les armes Défensives', hint: 'Sa Spécialisation manie aussi toute arme Défensive à une main d’un autre Groupe' },
     opposeSansMainSecondaire: { label: 'Oppose sans malus de main secondaire', hint: 'Sa Spécialisation oppose une attaque sans la pénalité de main secondaire' },
+    uneMainMonte: { label: 'Tenue à une main monté', hint: 'Une arme à deux mains du Groupe se tient à une main quand son porteur est monté' },
+    improviseeAPied: { label: 'Improvisée à pied', hint: 'Une arme à une main du Groupe compte comme une arme improvisée quand son porteur n’est pas monté, sauf maniement à pied' },
+    reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas aux armes du Groupe, à défaut des leurs' },
   },
   {
     codex: { keys: ['weaponGroups'] },
@@ -111,10 +120,11 @@ const doc = document(
   // `poudre` : la sous-liste des Groupes à poudre (`groupeAPoudre`, `src/engine/weaponGroup.ts`) ;
   // `siege` : la sous-liste des Groupes d'engins de siège (`groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`) ;
   // `lancee` : la sous-liste des Groupes d'armes lancées (`isThrownWeapon`, `src/engine/weaponGroup.ts`) ;
-  // `manieLesDefensives`, `opposeSansMainSecondaire` : les Groupes que lisent `maniementRetenu` et `parryPenalty`.
+  // `manieLesDefensives`, `opposeSansMainSecondaire` : les Groupes que lisent `maniementRetenu` et `parryPenalty` ;
+  // `uneMainMonte` : les Groupes que lit `weaponHands`.
   {
     variantes: VARIANT_RESOLVED_FIELDS,
-    espace: { discriminant: ['combat', 'kind'], champDeCharge: 'kind', chargeParDiscriminant, requisesParDiscriminant, marqueurs: ['poudre', 'siege', 'lancee', 'manieLesDefensives', 'opposeSansMainSecondaire'] },
+    espace: { discriminant: ['combat', 'kind'], champDeCharge: 'kind', chargeParDiscriminant, requisesParDiscriminant, marqueurs: ['poudre', 'siege', 'lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte'] },
     affinerEntree: (entree) => affinerAvecCatalogues(
       entree
         .refine((g: { seuil?: number }) => g.seuil === undefined || g.seuil >= 0, { path: ['seuil'], message: 'le palier de PA d’un Groupe d’armure est ≥ 0' })

@@ -44,6 +44,7 @@ import {
   qualitesDesPiecesDuLivre, qualityInstance,
 } from '../data/schemas/catalogue/objets';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import type { ArmeDerivee, ConsequenceDeManiement, ItemCapabilities, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { t } from '../i18n';
@@ -877,16 +878,18 @@ export function emptyArmour(ap = 0): ArmourPoints {
  *  retenu (`maniementRetenu`), qui peut la tenir à une main (AA 08 l.343) — lus par `weaponHands`. */
 export interface ContexteDeManiement { mounted?: boolean; maniement?: ManiementRetenu }
 
-/** Mains qu'occupe une arme : celles du maniement retenu, sinon sa latéralité typée (`hands`, née de
- *  `TrappingData.hands` sur l'instance), sinon son Groupe « Deux-mains » pour une arme sans `hands` (statbloc,
- *  arme synthétique). LDB 62 ; AA 08 l.343 */
-export function weaponHands(it: { hands?: 1 | 2; subType?: string }, ctx?: ContexteDeManiement): 1 | 2 {
-  // LDB 62 l.142-143
-  if (ctx?.mounted && it.subType === 'cavalerie' && it.hands === 2) return 1;
+/** Mains qu'occupe une arme : une à un porteur monté pour une arme à deux mains d'un Groupe `uneMainMonte`, celles du
+ *  maniement retenu, sinon sa latéralité typée (`hands`, née de `TrappingData.hands` sur l'instance), sinon son Groupe
+ *  (`groupeDeLArme`) « Deux-mains » pour une arme sans `hands` (statbloc, arme synthétique). LDB 62 ; LDB 62 l.143 ;
+ *  CRB 086 l.23 ; AA 08 l.343 */
+export function weaponHands(
+  it: Pick<Weapon, 'hands' | 'subType' | 'weaponGroup'>, ctx: ContexteDeManiement | undefined, cat: Catalogue,
+): 1 | 2 {
+  const groupe = groupeDeLArme(it, cat);
+  if (ctx?.mounted && it.hands === 2 && !!groupe && porteLeMarqueur('weaponGroup', 'uneMainMonte', groupe, cat)) return 1;
   if (ctx?.maniement?.mains) return ctx.maniement.mains; // AA 08 l.343
   if (it.hands === 1 || it.hands === 2) return it.hands;
-  if (it.subType === 'deux-mains') return 2; // Groupe « Deux-mains » (id stable, donnée typée)
-  return 1;
+  return groupe === 'deux-mains' ? 2 : 1;
 }
 
 /** Arme portée par `c` : ses mains (`hands`), ses Groupes (`manieAussi`, `weaponGroup`, `subType`), ses Atouts et
@@ -903,7 +906,7 @@ function contexteDuPorteur(c: Combatant, it: ArmePortee, uneSeuleMain: boolean, 
 
 /** Mains qu'occupe l'arme `it` tenue par `c` (`contexteDuPorteur`). LDB 62 l.143 ; AA 08 l.343 */
 export function mainsDuPorteur(c: Combatant, it: ArmePortee, uneSeuleMain = false, cat: Catalogue = catalogueDuProcessus()): 1 | 2 {
-  return weaponHands(it, contexteDuPorteur(c, it, uneSeuleMain, cat));
+  return weaponHands(it, contexteDuPorteur(c, it, uneSeuleMain, cat), cat);
 }
 
 /** La main principale du set `lo` tient, pour son porteur `c`, une arme qu'aucun maniement ne tient à une
@@ -916,7 +919,7 @@ export function setADeuxMains(c: Combatant, lo: WeaponLoadout, cat: Catalogue = 
 /** LDB 14 l.138 */
 export function isOffHandEligible(it: ItemInstance, cat: Catalogue = catalogueDuProcessus(), sangle?: ItemInstance): boolean {
   if (it.kind !== 'melee' && it.kind !== 'distance') return false;
-  if (weaponHands(it) !== 1) return false;
+  if (weaponHands(it, undefined, cat) !== 1) return false;
   if (sangle) return secondaireAvecSangle(sangle, it, cat);
   if (it.kind === 'melee') return true;
   return hasQuality(it, 'pistolet', cat); // Atout Pistolet (qualities.json id) — seule arme à distance utilisable de la 2nde main
@@ -1409,7 +1412,7 @@ function projeterLArmeDeLObjet(
     damage: it.damage ?? { aucun: true },
     qualities: it.qualities, subType: it.subType, weaponGroup: it.weaponGroup, defaultAmmo: it.defaultAmmo,
     reload: qualityIndice(it, 'recharge', cat) ?? 0, damageTaken: it.damageTaken,
-    ...(it.teinte ? { teinte: it.teinte } : {}), apparence: it.apparence, hands: weaponHands(it, ctx), hand, uid,
+    ...(it.teinte ? { teinte: it.teinte } : {}), apparence: it.apparence, hands: weaponHands(it, ctx, cat), hand, uid,
     mountSide: it.mountSide, resolveChar: warMachineResolveChar(it),
   });
   return applyEnchants(appliquerProfilDuTrait(arme, profil, cat), it.enchants ?? []);
@@ -1526,7 +1529,7 @@ export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = cat
   // `uneSeuleMain` : l'autre main tient un objet ; l'amputation (LDB 18 l.263) en laisse une seule aussi.
   const toWeapon = (it: ItemInstance, hand: Main, uneSeuleMain = false): Weapon | null => {
     const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c, cat), cat);
-    if (weaponHands(it, ctx) === 2 && (partieDuBrasInutilisable(c, 'main') || partieDuBrasInutilisable(c, 'secondaire') || cannotWieldTwoHanded(c, cat))) return null; // LDB 18 l.263
+    if (weaponHands(it, ctx, cat) === 2 && (partieDuBrasInutilisable(c, 'main') || partieDuBrasInutilisable(c, 'secondaire') || cannotWieldTwoHanded(c, cat))) return null; // LDB 18 l.263
     const t = armesDeFiche.get(it.uid);
     return weaponFromItem(it, hand, ctx, t && profilDArmeDuTrait(t, cat), cat);
   };
@@ -1664,7 +1667,7 @@ export function porteurALEquipementEffectif(c: Combatant, cat: Catalogue = catal
 export function mannedPosteWeapon(c: Combatant, poste: ShipPoste, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const it: ItemInstance = { ...poste.item, mountSide: poste.side };
   if (it.destroyed) return undefined;
-  if (weaponHands(it) === 2 && cannotWieldTwoHanded(c, cat)) return undefined;
+  if (weaponHands(it, undefined, cat) === 2 && cannotWieldTwoHanded(c, cat)) return undefined;
   return weaponFromItem(it, 'main', undefined, undefined, cat);
 }
 

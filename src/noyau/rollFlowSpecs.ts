@@ -134,6 +134,7 @@ import {
   deAuChoixContre,
   porteeDuTir,
 } from '../engine/combat';
+import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { lignesDuTestRateALObjet } from '../engine/qualities/dispatch';
 import {
   clampTarget,
@@ -902,7 +903,7 @@ export const FLOWS = paresseux({
         const [attaquant, cible, cat] = [porteurParId(s, p.attackerId), actorIn(s, p.targetId), catalogueDu(s)];
         if (!attaquant || !cible || !p.weapon) return false;
         const portee = p.weapon.type === 'distance'
-          ? porteeDuTir(p.distanceTiles, porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attaquant, p.weapon, cat), sceneMetresPerTile(s.scene), cat)
+          ? porteeDuTir(p.distanceTiles, porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attaquant, p.weapon, cat), sceneMetresPerTile(s.scene), cat, reglesIgnorees(attaquant, p.weapon, cat))
           : 'melee';
         return deAuChoixContre(cible, portee, cat);
       },

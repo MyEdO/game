@@ -7,7 +7,7 @@ import type * as trappingsDef from './defs/trappings';
 import type { EmplacementId } from './defs/garde-robe';
 import type { QualiteDObjetRef, QualityRef } from './grammaire/reference';
 import type { MatiereDArmure, SecondaryRef, SourceRef } from './grammaire/valeurs';
-import type { Availability, Weapon, WeaponDamageSpec, WeaponEnchant } from '../../engine/types';
+import type { Availability, Weapon, WeaponEnchant } from '../../engine/types';
 import type { ConsumableDuration, PeriodeDeDose } from '../../engine/consumables';
 import type { TriggeredEffect } from '../../engine/flowCore';
 import type { Money } from '../../engine/money';
@@ -256,13 +256,12 @@ export type TrappingResolver = (id: string) => TrappingData | undefined;
 export type ArmeDerivee = Omit<Weapon, 'subType' | 'weaponGroup'> & { subType?: { id: string }; weaponGroup?: { id: string } };
 /** Ce que subit une arme maniée hors de sa Spécialisation ou tirée sans équipe : `qualites` remplacent celles de même
  *  id de l'arme, `removeQualities` ôte les qualités nommées (de l'arme ou de son Groupe), `removeType` tous ses Atouts,
- *  `dr` pèse sur le Test d'attaque, `damage` remplace ses Dégâts. Au vocabulaire des retraits de `WeaponEnchant`.
- *  LDB 62 l.139 ; CRB 086 l.19 ; AA 10 l.148 */
-export interface ConsequenceDeManiement extends Pick<WeaponEnchant, 'removeQualities'> {
+ *  `dr` pèse sur le Test d'attaque, `damageBonus` s'ajoute à ses Dégâts, signé. Au vocabulaire de `WeaponEnchant`.
+ *  LDB 62 l.139 ; CRB 086 l.19 ; CRB 086 l.98 ; AA 10 l.148 */
+export interface ConsequenceDeManiement extends Pick<WeaponEnchant, 'removeQualities' | 'damageBonus'> {
   qualites?: QualityRef[];
   removeType?: 'atout';
   dr?: number;
-  damage?: WeaponDamageSpec;
 }
 
 /** Maniement d'une arme par la Spécialisation d'un autre Groupe que le sien, ouvert au porteur qui la possède, avec sa

@@ -10,7 +10,7 @@ import { sansAugmentationDuGroupe, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
 import type { OpPassive } from './ops';
 import { isUnbreakable, qualityIndice } from './qualities/dispatch';
-import { qualityInstance } from '../data/schemas/catalogue/objets';
+import { groupeDeLArme, qualityInstance } from '../data/schemas/catalogue/objets';
 import { longerThanShort } from './engagement';
 
 /** LDB 60 l.30 */
@@ -170,29 +170,32 @@ export function retraitsDits(
 }
 
 /** `w` sous la conséquence `c` d'un maniement ou d'un tir sans équipe : ses qualités de même id remplacées par
- *  `qualites`, ses retraits (`removedQualities`, `removedTypes`) étendus, ses Dégâts remplacés ; `w` tel quel sans
- *  conséquence. Le DR de `c` pèse sur le Test (`attackModifiers`). AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343 ;
- *  AA 10 l.148 ; ZI 13 l.193 ; LDB 62 l.139 ; CRB 086 l.19 */
+ *  `qualites`, ses retraits (`removedQualities`, `removedTypes`) étendus, ses Dégâts décalés de `damageBonus` ; `w` tel
+ *  quel sans conséquence. Le DR de `c` pèse sur le Test (`attackModifiers`). AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343 ;
+ *  AA 10 l.148 ; ZI 13 l.193 ; LDB 62 l.139 ; CRB 086 l.19 ; CRB 086 l.98 */
 export function armeSousLaConsequence(w: Weapon, c: ConsequenceDeManiement | undefined): Weapon {
-  if (!c || (!c.qualites?.length && !c.removeQualities?.length && !c.removeType && !c.damage)) return w;
+  if (!c || (!c.qualites?.length && !c.removeQualities?.length && !c.removeType && !c.damageBonus)) return w;
   const remplacees = c.qualites ?? [];
   return {
     ...w,
     ...(remplacees.length ? { qualities: [...w.qualities.filter((q) => !remplacees.some((r) => r.id === q.id)), ...remplacees.map(qualityInstance)] } : {}),
     ...(c.removeQualities?.length ? { removedQualities: [...new Set([...(w.removedQualities ?? []), ...c.removeQualities])] } : {}),
     ...(c.removeType ? { removedTypes: [...new Set([...(w.removedTypes ?? []), c.removeType])] } : {}),
-    ...(c.damage ? { damage: { ...c.damage } } : {}),
+    ...(c.damageBonus && 'flat' in w.damage ? { damage: { ...w.damage, flat: w.damage.flat + c.damageBonus } } : {}),
   };
 }
 
 /** LDB 62 l.58/135/139/147/176/184/188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ;
- *  AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.27 ; CRB 086 l.31 */
+ *  AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 */
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const profil = appliquerAtoutOptionnel(arme, undefined, cat);
   const w = ctx?.sansEquipe ? armeSousLaConsequence(profil, profil.perteSansEquipe) : profil;
   if (isImprovised(w, cat)) return improvisedProfile(w, undefined, cat); // LDB 62 l.135
   // LDB 62 l.58 ; AA 08 l.212
   if (ctx?.charged === false && w.capabilities?.improvisedWithoutCharge) return improvisedProfile(w, undefined, cat);
+  // CRB 086 l.23
+  const groupe = entreeDe('weaponGroups', groupeDeLArme(w, cat), cat);
+  if (ctx?.mounted === false && w.hands !== 2 && !ctx.maniement?.aPied && groupe?.kind === 'weapon' && groupe.improviseeAPied) return improvisedProfile(w, undefined, cat);
   // LDB 62 l.176
   if (ctx?.auContact && longerThanShort(w)) return improvisedProfile(w, undefined, cat);
   if (ctx?.improvised) return improvisedProfile(w, undefined, cat); // ADE II 08 l.249

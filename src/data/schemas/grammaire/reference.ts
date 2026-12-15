@@ -361,20 +361,20 @@ export type QualiteDObjetRef = (QualityRef & { majoration?: never }) | (z.infer<
 
 /** `ConsequenceDeManiement` (`schemas/trappings.types.ts`) : ce que subit une arme maniée par une autre Spécialisation
  *  (`manieAussi`), sans Augmentation dans son Groupe (`GroupeDArme.sansAugmentation`) ou tirée sans équipe
- *  (`perteSansEquipe`). LDB 62 l.139 ; LDB 62 l.147 ; LDB 62 l.184-188 ; CRB 086 l.19 ; CRB 086 l.114-118 ; AA 10 l.148 ;
- *  ZI 13 l.193 */
+ *  (`perteSansEquipe`). LDB 62 l.139 ; LDB 62 l.147 ; LDB 62 l.184-188 ; CRB 086 l.19 ; CRB 086 l.98 ; CRB 086 l.114-118 ;
+ *  AA 10 l.148 ; ZI 13 l.193 */
 export const consequenceDeManiementSchema = nommerChamps(z.strictObject({
   qualites: listeSansCle(z.array(qualityRefSchema)).optional(),
   removeQualities: refs('quality').optional(),
   removeType: z.literal('atout').optional(),
   dr: z.number().int().negative().optional(),
-  damage: weaponDamageSpecSchema.optional(),
+  damageBonus: z.number().int().optional(),
 }), {
   qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
   removeQualities: { label: 'Atouts et Défauts ôtés', hint: 'Ôtés de l’arme et de son Groupe' },
   removeType: { label: 'Perd tous ses Atouts' },
   dr: { label: 'DR du Test', hint: 'Modificateur de DR du Test d’attaque' },
-  damage: { label: 'Dégâts', hint: 'Remplacent ceux de l’arme' },
+  damageBonus: { label: 'Dégâts', hint: 'Ajoutés aux Dégâts de l’arme, ôtés s’ils sont négatifs' },
 });
 
 /** `ManiementAlternatif` (`schemas/trappings.types.ts`), keyé par les Groupes d'arme dont la Spécialisation manie
