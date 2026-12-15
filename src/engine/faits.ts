@@ -7,6 +7,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
+import type { GenreDeDepot } from './activities';
 import type { SensDuPrix } from './bargain';
 import type { UniteDElan } from './elan';
 import type { ChampsDesReserves } from './modeleDeProgression';
@@ -510,13 +511,19 @@ export interface FaitDeChute extends FaitSurUneCible {
   table?: { id: string };
 }
 
-/** CRB 048 l.165, l.169 */
-export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; ouvrage: string }
-  & ({ valeur: 1; bonus: number } | { valeur: -1 });
+/** Un ouvrage d'Artisanat : le plan de son invention achevé (`valeur` 1, `bonus` de DR à sa Construction) ou manqué
+ *  (−1), ou l'ouvrage installé, `dr` à atteindre au Test étendu de son `metier`. CRB 048 l.163-169 ; LDB 23 l.76 */
+export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage'; ouvrage: { id: string } }
+  & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee });
+
+/** Un dépôt de `montant` sous de cuivre posé (`valeur` 1), retiré (0) ou perdu (−1) ; un placement porte son `indice`
+ *  d'intérêts. LDB 23 l.164-172 ; CRB 048 l.59, l.64 ; ACE 12 l.45-65 */
+export type FaitDeDepot = FaitSurUneCible & { genre: 'depot'; montant: number; valeur: 1 | 0 | -1 }
+  & ({ depot: 'investir'; indice: number } | { depot: Exclude<GenreDeDepot, 'investir'> });
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
   | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDAcquis;
 
