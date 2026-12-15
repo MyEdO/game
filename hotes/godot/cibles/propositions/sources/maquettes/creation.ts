@@ -43,7 +43,7 @@ const BORNES = { min: 4, max: 18 };
 type Methode = 'garder' | 'reassigner' | 'points';
 const METHODES: { id: Methode; nom: string; px?: number }[] = [{ id: 'garder', nom: 'Garder les jets', px: 50 }, { id: 'reassigner', nom: 'Réassigner les jets', px: 25 }, { id: 'points', nom: 'Répartir 100 points' }];
 const DEXTERITE = 'Elle indique votre capacité à accomplir des tâches manuelles délicates telles que jouer d\'un instrument de musique ou confectionner habilement des objets. Elle vous aide aussi pour les tours de passe-passe ou pour faire les poches.';
-const FAITS = [puce('fait/blessures', 'Blessures', 'BF + (2 × BE) + BFM'), puce('fait/chance', 'Chance, Détermination', 'Destin, Résilience')];
+const FAITS = [puce('fait/blessures', 'Blessures', 'BF + (2 × BE) + BFM'), puce('fait/reserves', 'Chance, Détermination', 'Destin, Résilience')];
 const PLUS_RIEN = 'Plus rien à répartir.';
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 

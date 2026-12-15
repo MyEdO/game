@@ -40,6 +40,8 @@ import { baseDEspece, cleDOption, libreDEspece, poolDuJoker } from '../../engine
 import { randomSpeciesTable, rangeeDuSigne, signesAuChoix, XP_STAR_ROLLED, type BornesDesPoints } from '../../engine/creation';
 import { refKey, talentMaxReached } from '../../engine/careerSlots';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
+import { BLESSURES_PAR_TAILLE, tailleCourante, type SizeCategory } from '../../engine/size';
+import { basesDesReserves } from '../../engine/talentEffects';
 import type { Money } from '../../engine/money';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
@@ -718,6 +720,14 @@ const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<A
   details: SANS_ACQUIS,
   presentation: SANS_ACQUIS,
 };
+
+/** Ce que le profil du héros que crée `d` déduit de ses Caractéristiques : les termes de ses Blessures à sa Taille
+ *  (`BLESSURES_PAR_TAILLE`), chaque réserve regagnée et le champ qui porte sa base (`basesDesReserves`). LDB 05 l.365 ;
+ *  LDB 17 l.41, l.53 ; CRB 116 l.35 */
+export function faitsDuProfil(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { blessures: (typeof BLESSURES_PAR_TAILLE)[SizeCategory]; reserves: ReturnType<typeof basesDesReserves> } {
+  const heros = apercuDuHeros(d, cat);
+  return { blessures: BLESSURES_PAR_TAILLE[tailleCourante(heros)], reserves: basesDesReserves(heros) };
+}
 
 /** Les acquis du brouillon `d`, de sa première page à la page `page` incluse, au rang de `pagesDeCreation` : ce que
  *  chacune a retenu et le gain qu'elle vaut (`ACQUIS`) ; leurs PX font `xpTotal`. */

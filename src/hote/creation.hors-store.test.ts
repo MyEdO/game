@@ -192,6 +192,16 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(de<Bouton>(humain(), 'species', 'tirage').page!.nom).toBe(`Race au ${deDEspece(humain())}`);
   });
 
+  it('chaque colonne du profil porte la formule des Blessures à la Taille du héros et les réserves de départ', () => {
+    const parId = (page: Entite | undefined, id: string) => page!.elements.find((e) => e.id === id) as Puce;
+    const d = avecLesFaces(soldat());
+    for (const id of ['carac/mouvement', 'carac/force', 'carac/blessure']) {
+      const page = de<Puce>(d, 'chars', id).page;
+      expect([parId(page, 'fait/blessures').libelle, parId(page, 'fait/blessures').valeur]).toEqual(['Blessures', 'BF + (2 × BE) + BFM']);
+      expect([parId(page, 'fait/reserves').libelle, parId(page, 'fait/reserves').valeur]).toEqual(['Chance et Détermination', 'Destin et Résilience']);
+    }
+  });
+
   it('la frise : une étape par page, l’ouverte pressée, celles au-delà de la bloquante fermées de sa raison', () => {
     const d = avecLeJetDeCarriere(avecLeJetDEspece(newDraft(1), 42), 1);
     const titre = zonesDeLaCreation(creant(d), { page: 'chars' })['creation.titre'][0] as Ligne;

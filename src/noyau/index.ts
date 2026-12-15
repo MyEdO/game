@@ -817,6 +817,7 @@ export {
   apresLeGeste,
   brouillonDeLaPartie,
   cleDuGesteDeCreation,
+  faitsDuProfil,
   nomsDesGestesDuBrouillon,
   pagesAtteignables,
   pagesDeCreation,

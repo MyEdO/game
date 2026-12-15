@@ -9,6 +9,7 @@
 import {
   acquisDuBrouillon,
   creationDuSiege,
+  faitsDuProfil,
   GESTES_DE_LA_CREATION,
   libelleDuChoix,
   CHAR_LABELS,
@@ -208,12 +209,33 @@ function libelleDOption(o: Rubrique<'choix'>['options'][number]): Pick<Bouton, '
   }
 }
 
+type FaitsDuProfil = ReturnType<typeof faitsDuProfil>;
+
+/** Un terme des Blessures en mots : le Bonus de sa Caractéristique, par son abréviation, fois son nombre ; son nombre
+ *  seul. */
+const termeDesBlessures = ({ n, bonus }: FaitsDuProfil['blessures']['termes'][number]): string => {
+  if (!bonus) return String(n);
+  const b = t('crea.vue.bonusDe', { abr: charAbr(bonus) });
+  return n > 1 ? t('crea.vue.termeMultiple', { n, terme: b }) : b;
+};
+
+/** Les faits du profil `f` en puces : les Blessures et leur formule à la Taille du héros (`fait/blessures`), les
+ *  réserves regagnées et celles qui portent leur base (`fait/reserves`), par leurs libellés (`RESERVES`). */
+function pucesDuProfil(f: FaitsDuProfil): Puce[] {
+  const somme = f.blessures.termes.map(termeDesBlessures).join(t('crea.vue.plus'));
+  const reserves = (cle: 'champ' | 'base') => listeEt(f.reserves.map((r) => t(RESERVES[r[cle]].libelle)));
+  return [
+    puce('fait/blessures', t('ecran.jauge.blessures'), f.blessures.facteur > 1 ? t('crea.vue.sommeParFacteur', { somme, facteur: f.blessures.facteur }) : somme),
+    puce('fait/reserves', reserves('champ'), reserves('base')),
+  ];
+}
+
 type Composition = NonNullable<Extract<Rubrique<'valeur'>['donnee'], { genre: 'carac' }>['composition']>;
 
 /** La page de la Caractéristique `cle` qui se compose de `c` : son nom entier ; son dé ou ses Points, sa valeur ; ce
  *  dont elle se compose ; les bornes de ses Points ; ce qu'il reste à répartir du compteur `compteur` qui la règle ; sa
- *  description `desc`. */
-function pageDeLaCarac(cle: CharKey, c: Composition, desc: string | null | undefined, compteur?: Rubrique<'choix'>['compteur']): Entite {
+ *  description `desc` ; les faits du profil `faits`. */
+function pageDeLaCarac(cle: CharKey, c: Composition, desc: string | null | undefined, faits: () => Puce[], compteur?: Rubrique<'choix'>['compteur']): Entite {
   const porte = 'de' in c.porte ? t('crea.vue.auxDes', { n: c.porte.de }) : t('crea.vue.enPoints', { n: c.porte.points });
   return entite(`carac/${cle}`, CHAR_LABELS[cle], [
     puce('de' in c.porte ? 'de' : 'points', porte, String('de' in c.porte ? c.porte.de : c.porte.points)),
@@ -222,13 +244,14 @@ function pageDeLaCarac(cle: CharKey, c: Composition, desc: string | null | undef
     ...('points' in c.porte ? [ligne('bornes', t('crea.vue.bornesDesPoints', { ...c.porte.bornes }))] : []),
     ...(compteur ? [jauge('reste', t('crea.vue.aRepartir'), [compteur.reste, compteur.quota])] : []),
     ...(desc ? [ligne('texte', desc)] : []),
+    ...faits(),
   ]);
 }
 
 /** La page d'une colonne du profil qui ne se compose pas (le Mouvement, les Blessures) : son nom entier `nom`, d'où elle
- *  vient (`origine`), sa valeur `valeur` d'abréviation `abrege`, sa description `desc`. */
-const pageDeLaColonne = (id: string, nom: string, origine: string, abrege: string, valeur: string | null, desc: string | null): Entite =>
-  entite(id, nom, [puce('origine', origine, null), puce('valeur', abrege, valeur), ...(desc ? [ligne('texte', desc)] : [])]);
+ *  vient (`origine`), sa valeur `valeur` d'abréviation `abrege`, sa description `desc`, les faits du profil `faits`. */
+const pageDeLaColonne = (id: string, nom: string, origine: string, abrege: string, valeur: string | null, desc: string | null, faits: () => Puce[]): Entite =>
+  entite(id, nom, [puce('origine', origine, null), puce('valeur', abrege, valeur), ...(desc ? [ligne('texte', desc)] : []), ...faits()]);
 
 /** La note de ce qu'un compteur règle : le niveau de carrière d'une Augmentation, la part de l'espèce en Destin et
  *  Résilience ; aucune sinon. */
@@ -257,8 +280,8 @@ function pageDuCompteur(r: Rubrique<'choix'>, libelle: string): Entite | undefin
 }
 
 /** La page d'un choix : celle de la Caractéristique qu'il règle, quand elle se compose, ou celle de son compteur. */
-function pageDuChoix(r: Rubrique<'choix'>, libelle: string): Entite | undefined {
-  if (r.sujet?.genre === 'carac' && r.sujet.composition) return pageDeLaCarac(r.sujet.cle, r.sujet.composition, r.desc, r.compteur);
+function pageDuChoix(r: Rubrique<'choix'>, libelle: string, faits: () => Puce[]): Entite | undefined {
+  if (r.sujet?.genre === 'carac' && r.sujet.composition) return pageDeLaCarac(r.sujet.cle, r.sujet.composition, r.desc, faits, r.compteur);
   return pageDuCompteur(r, libelle);
 }
 
@@ -266,7 +289,7 @@ function pageDuChoix(r: Rubrique<'choix'>, libelle: string): Entite | undefined 
  *  part du gain d'une page se dit par sa part (`partDuGain`), le total de la présentation un nombre, les premiers tirages
  *  gardés leur Destin, une langue courante ses points, un astre du thème son signe ; une entité, un Talent ou le nom du
  *  héros (`nom`) se nomment au libellé. */
-function puceDeValeur(r: Rubrique<'valeur'>): Puce {
+function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[]): Puce {
   const v = r.donnee;
   const [libelle, valeur, detail] = ((): [string, string | null, string | null] => {
     switch (v.genre) {
@@ -287,9 +310,9 @@ function puceDeValeur(r: Rubrique<'valeur'>): Puce {
       case 'cheveux': return [t('crea.vue.cheveux'), v.couleur?.nom ?? null, null];
     }
   })();
-  const page = v.genre === 'carac' && v.composition ? pageDeLaCarac(v.cle, v.composition, r.desc)
-    : v.genre === 'mouvement' ? pageDeLaColonne(r.id, detail!, v.espece, libelle, valeur, r.desc)
-      : v.genre === 'blessures' ? pageDeLaColonne(r.id, detail!, t('crea.vue.calcule'), libelle, valeur, r.desc) : undefined;
+  const page = v.genre === 'carac' && v.composition ? pageDeLaCarac(v.cle, v.composition, r.desc, faits)
+    : v.genre === 'mouvement' ? pageDeLaColonne(r.id, detail!, v.espece, libelle, valeur, r.desc, faits)
+      : v.genre === 'blessures' ? pageDeLaColonne(r.id, detail!, t('crea.vue.calcule'), libelle, valeur, r.desc, faits) : undefined;
   return { type: 'puce', id: r.id, ton: 'neutre', libelle, valeur, detail: resume(detail ?? r.desc), jeu: null, ...(page ? { page } : {}) };
 }
 
@@ -308,8 +331,9 @@ function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageD
 }
 
 /** Une rubrique de la page en élément : un geste en bouton, un jet tombé, un choix en rangée ou en liste (chaque option
- *  un bouton, la choisie pressée), une valeur en puce, son détail résumé (`resume`). */
-function element(r: RubriqueDeCreation): Element {
+ *  un bouton, la choisie pressée), une valeur en puce, son détail résumé (`resume`) ; la page d'une colonne du profil
+ *  porte les faits du profil `faits`. */
+function element(r: RubriqueDeCreation, faits: () => Puce[]): Element {
   switch (r.genre) {
     case 'nomDuHeros': {
       const { verbe, fenetre, axe } = GESTES_DE_LA_CREATION.renommer;
@@ -330,14 +354,14 @@ function element(r: RubriqueDeCreation): Element {
     case 'jet': return jetTombe(r);
     case 'choix': {
       const libelle = libelleDuChoixDeCreation(r);
-      const page = pageDuChoix(r, libelle);
+      const page = pageDuChoix(r, libelle, faits);
       return {
         type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle, focus: false, refus: null,
         valeurs: r.options.map((o, i) => ({ ...bouton(`${r.id}/${i}`, '', o.geste, o.refus, o.choisie), ...libelleDOption(o) })),
         ...(page ? { page } : {}),
       } satisfies Choix;
     }
-    case 'valeur': return puceDeValeur(r);
+    case 'valeur': return puceDeValeur(r, faits);
   }
 }
 
@@ -391,11 +415,13 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   const refus = suivante ? refusDeLaPage(brouillon, page, cat) : refusDEngagement(etat, brouillon, entree);
   const atteignables = pagesAtteignables(brouillon, cat);
   const bloquante = atteignables[atteignables.length - 1];
+  let profil: Puce[] | undefined;
+  const faits = () => (profil ??= pucesDuProfil(faitsDuProfil(brouillon, cat)));
   const etapes = pages.map((p) => bouton(p, t(`crea.page.${p}`), { geste: 'page', args: [p] }, atteignables.includes(p) ? null : refusDeLaPage(brouillon, bloquante, cat), p === page));
   return {
     'groupe.gestes': [{ ...creer, page: herosEnCreation(brouillon, page, cat) }],
     'creation.titre': [{ ...ligne('page', t('ecran.creation.page', { page: t(`crea.page.${page}`), rang: rang + 1, total: pages.length })), etapes }],
-    'creation.corps': rubriquesDeLaPage(brouillon, page, undefined, cat).map(element),
+    'creation.corps': rubriquesDeLaPage(brouillon, page, undefined, cat).map((r) => element(r, faits)),
     'creation.gestes': [
       ...(precedente ? [bouton('precedente', t('ecran.creation.precedent'), { geste: 'page', args: [precedente] })] : []),
       suivante
