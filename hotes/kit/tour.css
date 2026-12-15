@@ -71,7 +71,6 @@
 .fenetre-du-tour [data-zone="fenetre.gestes"]:not(#suites) { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; max-height: 100%; overflow: auto; scrollbar-width: thin; }
 .fenetre-du-tour .duel .plaque { height: auto; min-width: 0; flex: 0 1 auto; max-width: 100%; }
 .fenetre-du-tour .duel .plaque > div { white-space: normal; font-size: 13px; line-height: 1.1; padding: 3px 6px; }
-.fenetre-du-tour .duel .plaque[aria-pressed=true] { outline: 2px solid var(--or); }
 .fenetre-du-tour .enjeu-du-jet strong { font-variant:small-caps; color:var(--sang); margin-right:4px; }
 .fenetre-du-tour .enjeu-du-jet + .enjeu-du-jet { margin-top:5px; }
 .fenetre-du-tour .duel .glose { margin: 0; }
