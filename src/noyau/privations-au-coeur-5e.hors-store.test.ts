@@ -11,7 +11,9 @@ import { passiveMods } from '../engine/trauma';
 import type { UpkeepDeferTest } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { rollBatchParticipant } from './cascade';
+import { applierDe, rollBatchParticipant } from './cascade';
+import { buildStageSteps } from './travelPostes';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { nightBands } from './nightBands';
 import { deferredUpkeepSteps, etapesDuCamp } from './restFlow';
@@ -111,7 +113,15 @@ describe('Faim et soif au cœur 5e', () => {
 });
 
 describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
-  const sous = (coeur: '4e' | '5e') => composer({ ...livreDe(catalogueDuBanc()), 'talents.json': [BROUET] }, { coeur, regles: {} });
+  const livreDuBanc = livreDe(catalogueDuBanc());
+  /** EDOC 08 l.145 ; LDB 09 l.560 */
+  const FOURRAGE = {
+    id: 'fourrage-de-test', type: 'activities', label: 'Fourrage de test', icon: 'action/consommer', contexts: ['voyage'],
+    source: { book: 'livre-de-base', page: 131 }, tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], resolver: 'forage',
+  } satisfies NonNullable<LivreDeTest['activities.json']>[number];
+  const sous = (coeur: '4e' | '5e') => composer({
+    ...livreDuBanc, 'talents.json': [BROUET], 'activities.json': [...(livreDuBanc['activities.json'] ?? []), FOURRAGE],
+  }, { coeur, regles: {} });
   const porteur = () => {
     const h = blesseDeTest(0, { id: 'b', kind: 'heros', fate: 0, characteristics: { endurance: 30 } });
     h.talents = [{ talentId: 'brouet', times: 1 }];
@@ -126,14 +136,30 @@ describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
     expect(draineCascade(get, 10, () => 99)).toContain('campement');
     return rationCount(get().party[0]);
   };
+  const rationsApresUneEtapeRatee = (coeur: '4e' | '5e') => {
+    const banc = ouvrirLeBanc({ catalogue: sous(coeur), cadence: 'manuel', desFixes: true });
+    banc.setState({
+      party: [porteur()], battle: null, scene: null, worldMap: { routes: [{ id: 'r' }] } as never,
+      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { b: { activityId: FOURRAGE.id } } } as never,
+    });
+    const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0);
+    const postes = steps.find((st) => st.kind === 'etapePosteEnBande')!;
+    for (const r of postes.participants!) r.result = { roll: 99, target: r.target, sl: drFixe(-3), success: verdictFixe(false) };
+    applierDe('etapePosteEnBande')!(banc.getState, banc.setState, postes, undefined, { steps: [postes], index: 0 });
+    const bilan = steps.find((st) => st.kind === 'etapeBilan')!;
+    applierDe('etapeBilan')!(banc.getState, banc.setState, bilan, undefined, { steps, index: steps.indexOf(bilan) });
+    return rationCount(banc.getState().party[0]);
+  };
 
   it('cœur 4e : Brouet subsiste avec peu, et un fourrage raté ne le nourrit pas', () => {
     expect(ops('4e')).toEqual(['subsisterAvecPeu']);
     expect(rationsApresUnCampRate('4e')).toBe(0);
+    expect(rationsApresUneEtapeRatee('4e')).toBe(0);
   });
 
   it('cœur 5e : plus de subsistance avec peu ; un fourrage raté du groupe nourrit le porteur', () => {
     expect(ops('5e')).toEqual(['nourriParLeFourrage']);
     expect(rationsApresUnCampRate('5e')).toBe(1);
+    expect(rationsApresUneEtapeRatee('5e')).toBe(1);
   });
 });
