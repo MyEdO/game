@@ -33,7 +33,7 @@ const source = { book: 'livre-de-base', page: 291 };
 /** Les entrées que le banc déclare au catalogue ; une suite qui en déclare d'autres les étend. */
 export const DECLARES = {
   'trappings.json': [{
-    type: 'trappings', id: ARTICLE, label: 'Article de test', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' }, qualities: [],
+    type: 'trappings', id: ARTICLE, label: 'Article de test', accord: 'masculin', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' }, qualities: [],
     availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, source,
   }],
   'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE] }],

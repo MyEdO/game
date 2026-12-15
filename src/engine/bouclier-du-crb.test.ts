@@ -40,7 +40,7 @@ const fixtures = {
     qualiteDeFixture(DESEQUILIBREE, {}, { capabilities: { beats: [DEFENSIVE] } }),
   ],
   'trappings.json': [{
-    id: BOUCLIER_T, type: 'trappings', label: 'Bouclier de fixture', categorie: 'melee', subType: { id: 'base' }, shield: true, enc: 1,
+    id: BOUCLIER_T, type: 'trappings', label: 'Bouclier de fixture', accord: 'masculin', categorie: 'melee', subType: { id: 'base' }, shield: true, enc: 1,
     availability: null, reach: 'Très courte', loc: null, pa: null, damage: { plusBF: true, flat: 2 },
     qualities: [{ id: idDeFixture('quality', SHIELD), value: 2 }], price: null, source: LDB,
     variants: [{ when: { coeur: '5e' }, source: CRB, damage: { plusBF: true, flat: 1 }, reach: 'Personnelle' }],

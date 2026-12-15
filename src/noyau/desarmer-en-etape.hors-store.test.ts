@@ -54,7 +54,7 @@ function documentsDuDesarmer(): Record<string, unknown> {
     }],
     'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'desarmer'), ACTION],
     'trappings.json': [...(base['trappings.json'] ?? []), {
-      id: LAME, type: 'trappings', label: 'Lame de la fixture', categorie: 'melee', subType: { id: 'base' }, enc: 0, availability: 'commune', reach: 'Moyenne',
+      id: LAME, type: 'trappings', label: 'Lame de la fixture', accord: 'feminin', categorie: 'melee', subType: { id: 'base' }, enc: 0, availability: 'commune', reach: 'Moyenne',
       loc: null, pa: null, damage: { plusBF: true, flat: 2 }, qualities: [], price: { gold: 0, silver: 1, brass: 0 }, source: SOURCE,
     }],
   };
