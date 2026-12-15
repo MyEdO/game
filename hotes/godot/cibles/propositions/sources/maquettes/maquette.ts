@@ -8,14 +8,14 @@
 import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur.ts';
 import type { ZonesDuRecit } from '../../../../../../src/hote/recit.ts';
 import type { PlanDEdition } from '../../../../../kit/gabarits.ts';
-import type { ZonesDeLaFenetre } from './elements.ts';
+import type { ZonesDeLaCreation, ZonesDeLaFenetre, ZonesDeLaFiche } from './elements.ts';
 
 /** Un écran : ses états, chacun à son nom. */
 export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeCombat | EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | Creation | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeCombat | EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | Creation | CreationDuHeros | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
   | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition;
 
 /* ───────── le combat ───────── */
@@ -1353,44 +1353,6 @@ export interface HerosEnCreation {
   geste: Geste;
 }
 
-/** Une case du profil en création : la Caractéristique, son nom, sa valeur ; ce qu'elle porte (le 2d10 tiré, ou les
- *  points répartis), ou d'où elle vient ; ses Augmentations de carrière. */
-export interface CaseEnCreation {
-  carac: Carac;
-  nom: string;
-  valeur: number;
-  de?: number;
-  points?: number;
-  origine?: string;
-  augmentations?: number;
-}
-
-/** Une répartition d'Augmentations : sa rubrique et sa note, ce qui reste sur le total ; ses lignes (la Caractéristique,
- *  le nom, les Augmentations sur leur maximum, la valeur qui en sort). */
-export interface Repartition {
-  rubrique: string;
-  note: string;
-  reste: Compte;
-  lignes: { carac?: Carac; nom: string; augmentations: Compte; valeur: number }[];
-}
-
-/** Les Caractéristiques : la méthode tenue parmi les trois et ce qu'elle rapporte, les points à répartir et leurs bornes ;
- *  l'espèce et ce qu'elle ajoute, le profil, la Caractéristique pressée, sa page, ce que les dés portent quand on les
- *  réassigne ; les répartitions de carrière, de Destin et de Résilience. */
-export interface PageDesCaracteristiques {
-  etape: 'caracteristiques';
-  methodes: { id: 'garder' | 'reassigner' | 'points'; nom: string; px?: number }[];
-  methode: 'garder' | 'reassigner' | 'points';
-  points?: { reste: Compte; min: number; max: number };
-  espece: { nom: string; valeur: number };
-  profil: CaseEnCreation[];
-  pressee: Carac;
-  texte?: string;
-  faits: Fait[];
-  jets?: { de: number; carac: Carac }[];
-  repartitions: Repartition[];
-}
-
 /** Le signe astral : le d100 et le signe qu'il tire, ses PX ; les vingt signes, le signe tenu ; les variantes que le d10
  *  départage ; la page du signe (son nom de constellation, son nom classique, ses dates, ce qu'on voit au ciel, ses
  *  attributs de départ, son texte). */
@@ -1535,80 +1497,33 @@ export interface Creation {
   gabarit: 'fiche';
   etapes: string[];
   rang: number;
-  page: PageDesCaracteristiques | PageDuSigne | PageDesCompetencesDeRace | PageDesCompetencesDeCarriere | PageDesTalents | PageDesPossessions | PageDeLIdentite | PageDeLaPresentation;
+  page: PageDuSigne | PageDesCompetencesDeRace | PageDesCompetencesDeCarriere | PageDesTalents | PageDesPossessions | PageDeLIdentite | PageDeLaPresentation;
   heros: HerosEnCreation;
   groupe: HerosDuGroupe[];
 }
 
-/** Une main d'un set d'armes : l'arme (son pictogramme, son nom), ou vide. */
-export type Main = { id: string; nom: string } | null;
-
-/** Un set d'armes : ses deux mains ; `enMain`, celui que le héros tient ; `deuxMains`, l'arme prend la seconde main ;
- *  le refus de le supprimer, lu au survol. */
-export interface SetDArmes {
-  principale: Main;
-  secondaire: Main;
-  enMain?: true;
-  deuxMains?: true;
-  refus?: string;
-  survol?: true;
-}
-
-/** Un objet du héros : son pictogramme, son nom, sa précision, où il est, ou combien il en a ; `pressee`. */
-export interface ObjetDuHeros {
-  id: string;
-  nom: string;
-  precision?: string;
-  ou?: string;
-  nombre?: number;
-  pressee?: true;
-}
-
-/** Un geste sur l'objet ouvert : son libellé, ce vers quoi il va ; `principal` ; fermé, sa raison, lue au survol. */
-export interface GesteDObjet extends Geste {
-  vers?: string;
-}
-
-/** La ligne pressée, ouverte : son pictogramme, son nom, ce qu'il est ; ses faits, les Sorts auxquels le lier, les paliers
- *  d'un entraînement et les PX à dépenser, la Faveur (sa nature, son solde, ce que coûte la rompre) ; ses gestes. */
-export interface ObjetOuvert {
-  icone: string;
-  nom: string;
-  sous: string;
-  faits?: Fait[];
-  lier?: { nom: string; ni: number; choisi?: true }[];
-  entrainement?: { px: number; paliers: { texte: string; px: number; acquis?: true }[] };
-  faveur?: { nature: string; solde: Compte; rompre: string };
-  gestes: GesteDObjet[];
-}
-
-/** L'identité du héros sur sa fiche : son buste, son nom, son espèce, sa carrière, ses Blessures, ses réserves. */
-export interface IdentiteDuHeros {
-  id: string;
-  nom: string;
-  espece: string;
-  carriere: string;
-  blessures: Compte;
-  reserves: Reserve[];
-}
-
-/** Une section de la fiche du héros ; ses onglets suivent cet ordre, un héros sans Sorts laisse leur place vide. */
-export type SectionDeLaFiche = 'attaques' | 'competences' | 'talents' | 'sorts' | 'possessions';
-
-/** La fiche du héros, ouverte sur ses possessions : l'identité, le profil, les sections ; les sets d'armes, ce qu'il porte,
- *  ce qui est en vrac ou rangé, les Faveurs dues (le créancier, le niveau, le solde), la ligne ouverte ; le groupe. */
+/** La fiche du héros : les zones de la fiche que le kit monte (`GABARITS.fiche`, `hotes/kit/fiche.ts`), la section
+ *  `pressee` ouverte ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ; le groupe. */
 export interface FicheDuHeros {
   nom: string;
   gabarit: 'fiche';
-  identite: IdentiteDuHeros;
-  profil: { carac: Carac; valeur: number }[];
-  sections: SectionDeLaFiche[];
-  ouverte: SectionDeLaFiche;
-  sets: SetDArmes[];
-  porte: ObjetDuHeros[];
-  vrac: ObjetDuHeros[];
-  faveurs?: { creancier: string; niveau: string; solde: Compte; pressee?: true }[];
-  ouvert: ObjetOuvert;
+  kit: 'fiche';
+  zones: ZonesDeLaFiche;
+  pressee: string;
+  survol?: string;
+  groupe: HerosDuGroupe[];
+}
+
+/** La création d'un héros au kit : les zones de la création qu'il monte (`GABARITS.creation`, `hotes/kit/creation.ts`),
+ *  l'élément `pressee` ouvert au détail ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ; le
+ *  groupe. */
+export interface CreationDuHeros {
+  nom: string;
+  gabarit: 'fiche';
+  kit: 'creation';
+  zones: ZonesDeLaCreation;
+  pressee: string;
+  survol?: string;
   groupe: HerosDuGroupe[];
 }
 

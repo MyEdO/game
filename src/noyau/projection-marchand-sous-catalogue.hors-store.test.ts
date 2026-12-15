@@ -20,7 +20,7 @@ function catalogueDuMarchand(label: string, availability: Availability, famille:
     'calendarIntercalary.json': commun['calendarIntercalary.json'],
     'calendarPhases.json': commun['calendarPhases.json'],
     'trappings.json': [{
-      type: 'trappings', id: ARTICLE, label, categorie: 'trapping', subType: null, qualities: [],
+      type: 'trappings', accord: 'masculin', id: ARTICLE, label, categorie: 'trapping', subType: null, qualities: [],
       availability, price: { gold: 0, silver: 0, brass: 30 }, source,
     }],
     'merchantFamilies.json': [

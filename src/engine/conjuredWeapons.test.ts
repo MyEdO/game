@@ -18,7 +18,7 @@ describe('Formes d’arme invoquée', () => {
     const b = catalogueDeTest({ 'weaponGroups.json': [{ ...groupe, combat: 'distance' }] });
     const groupeId = jugerSousCatalogue(a, () => idDe('weaponGroup').parse(groupe.id));
     const modele = {
-      id: 'hampe-du-banc', type: 'trappings', label: 'Hampe du banc', source,
+      id: 'hampe-du-banc', type: 'trappings', label: 'Hampe du banc', accord: 'feminin', source,
       categorie: 'melee', subType: { id: groupeId }, availability: null, price: null,
       reach: 'Longue', hands: 2, qualities: [],
     } satisfies NonNullable<LivreDeTest['trappings.json']>[number];
@@ -46,7 +46,7 @@ describe('Formes d’arme invoquée', () => {
         specsSource: 'weaponGroupsMelee', characteristic: 'capacite-de-combat', acces: 'base',
       }],
       'trappings.json': [{
-        id: 'rapiere-du-banc', type: 'trappings', label: 'Rapière du banc', source,
+        id: 'rapiere-du-banc', type: 'trappings', label: 'Rapière du banc', accord: 'feminin', source,
         categorie: 'melee', subType: { id: 'escrime' }, availability: null, price: null, qualities: [],
       }],
     });
@@ -69,7 +69,7 @@ describe('Formes d’arme invoquée', () => {
     const catalogueDesQualites = catalogueDeTest({ 'qualities.json': [inoffensive, atout] });
     const atoutId = jugerSousCatalogue(catalogueDesQualites, () => idDe('quality').parse(atout.id));
     const arme = {
-      id: 'arme-a-invoquer-du-banc', type: 'trappings', label: 'Arme à invoquer du banc', source,
+      id: 'arme-a-invoquer-du-banc', type: 'trappings', label: 'Arme à invoquer du banc', accord: 'feminin', source,
       categorie: 'melee', subType: { id: 'base' }, availability: null, price: null,
       qualities: [{ id: 'inoffensive' }, { id: atoutId }],
     } satisfies NonNullable<LivreDeTest['trappings.json']>[number];

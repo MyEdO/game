@@ -25,7 +25,7 @@ type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 type Trait = NonNullable<LivreDeTest['traits.json']>[number];
 type Manoeuvre = NonNullable<LivreDeTest['maneuvers.json']>[number];
 const arme = (id: string, label: string, champs: Partial<Objet>): Objet => ({
-  type: 'trappings', categorie: 'melee', subType: { id: 'base' }, reach: 'Moyenne', qualities: [], availability: null, price: null, source,
+  type: 'trappings', accord: 'masculin', categorie: 'melee', subType: { id: 'base' }, reach: 'Moyenne', qualities: [], availability: null, price: null, source,
   id, label, damage: { plusBF: true, flat: 4 }, ...champs,
 });
 const cat = catalogueDeTest({

@@ -31,7 +31,7 @@ const DES_BOIS = 'potion-des-bois-de-fixture';
 const DES_PRES = 'potion-des-pres-de-fixture';
 const SATUREE = 'potion-saturee-de-fixture';
 const objet = (id: string, label: string, champs: object = {}) => ({
-  type: 'trappings', id, label, categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source, ...champs,
+  type: 'trappings', id, label, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source, ...champs,
 });
 const potion = (id: string, label: string, difficulteDesIngredients: number, milieux?: readonly string[]) =>
   objet(id, label, { difficulteDesIngredients, ...(milieux ? { milieux } : {}) });

@@ -85,7 +85,7 @@ export function catalogueDuDuel(composition: Composition = { regles: {} }, ajout
       defense: 'auto', ciblage: 'melee', effects: [], source: SOURCE, stake: 'Morsure', stakeForm: 'descripteur' }],
     'weaponGroups.json': [HAST_FX],
     'qualities.json': [QUALITE_SANGLE_FX, ...(ajouts.qualities ?? [])],
-    'trappings.json': [{ id: LAME, type: 'trappings', label: 'Lame du duel', categorie: 'melee', subType: { id: 'base' }, reach: 'Moyenne', enc: 0,
+    'trappings.json': [{ id: LAME, type: 'trappings', label: 'Lame du duel', accord: 'feminin', categorie: 'melee', subType: { id: 'base' }, reach: 'Moyenne', enc: 0,
       damage: { plusBF: true, flat: 3 }, qualities: [], availability: null, price: null, source: SOURCE }],
   } as never, composition);
 }

@@ -14,7 +14,7 @@ const it_ = (p: Partial<ItemInstance>): ItemInstance =>
 
 const SOURCE = { book: 'livre-de-base', page: 294 } as const;
 const MAINS_NUES = {
-  id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+  id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee', subType: null,
   availability: null, price: null, qualities: [], source: SOURCE, unarmed: true,
   damage: { plusBF: true, flat: 0 }, reach: REACH_LABELS.personnelle,
 } satisfies NonNullable<LivreDeTest['trappings.json']>[number];

@@ -20,20 +20,20 @@ import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testki
 
 const sourceLdb = { book: 'livre-de-base', page: 294 } as const;
 const cavalerie = {
-  type: 'trappings', categorie: 'melee', subType: { id: 'cavalerie' },
+  type: 'trappings', accord: 'masculin', categorie: 'melee', subType: { id: 'cavalerie' },
   capabilities: { improvisedWithoutCharge: true },
   availability: null, price: null,
 } as const;
 const cat = catalogueDeTest({
   'trappings.json': [
     {
-      id: 'arme-improvisee', type: 'trappings', label: 'Arme improvisée', categorie: 'melee',
+      id: 'arme-improvisee', type: 'trappings', label: 'Arme improvisée', accord: 'feminin', categorie: 'melee',
       subType: { id: 'base' }, damage: { plusBF: true, flat: 1 }, qualities: [{ id: 'inoffensive' }],
       reach: 'Variable', enc: 'Variable', improvised: true, source: sourceLdb,
       availability: null, price: null,
     },
     {
-      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null, unarmed: true,
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee', subType: null, unarmed: true,
       damage: { plusBF: true, flat: 0 }, qualities: [], availability: null, price: null, source: sourceLdb,
     },
     {
@@ -259,7 +259,7 @@ describe('improvisedProfile — profil de l’Arme improvisée', () => {
 it('effectiveWeapon lit le profil improvisé et les Atouts optionnels dans le catalogue reçu', () => {
   const id = 'arme-privee-a-options';
   const profil = {
-    id, type: 'trappings', label: 'Arme de la fixture', categorie: 'melee', subType: null, source: sourceLdb,
+    id, type: 'trappings', label: 'Arme de la fixture', accord: 'feminin', categorie: 'melee', subType: null, source: sourceLdb,
     availability: null, price: null,
   } as const;
   const impro = trapping('arme-improvisee')!;

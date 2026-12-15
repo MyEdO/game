@@ -44,7 +44,7 @@ const GROUPE_SKAVEN = idDeFixture('groupe', 'skaven');
 /** La pièce, sans liste de munitions : elle charge sa famille (`chargeLArme`). */
 const piece: NonNullable<LivreDeTest['siege-engines.json']>[number] = { id: PIECE, type: 'siege-engines', label: 'Pièce', categorie: 'distance', subType: { id: FAMILLE }, qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 0 }, source: SOURCE };
 /** La munition `id` de la famille `famille`. */
-const munition = (id: string, famille: typeof FAMILLE): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: id, categorie: 'ammunition', subType: { id: famille }, qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 0 }, source: SOURCE });
+const munition = (id: string, famille: typeof FAMILLE): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: id, accord: 'masculin', categorie: 'ammunition', subType: { id: famille }, qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 0 }, source: SOURCE });
 
 const CAT = catalogueDeTest({
   'vehicles.json': [navireDuLivreDeTest()],

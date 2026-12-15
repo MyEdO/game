@@ -11,6 +11,7 @@ import { chargerLesPreferences } from '../../src/hote/preferences';
 import { zonesDesSauvegardes, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
+import { dansLaCarte } from '../kit/elements';
 import type { BandeAMontrer } from './bande';
 import { brancherLaCadence } from './cadence';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
@@ -57,7 +58,7 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
     zones['exploration.gestes'] = [];
     zones['groupe.gestes'] = [];
     if (disposition !== 'repos' && disposition !== 'jeuxDeTaverne') zones['groupe.heros'] = lieu || montrerGroupe || disposition === 'marchand' || disposition === 'marcheDeTerre' || disposition === 'port'
-      ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter((e) => e.type !== 'bouton' || 'fiche' in e.jeu) }))
+      ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter(dansLaCarte) }))
       : [];
   }
   return { lieu, disposition, zones: refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e)) };

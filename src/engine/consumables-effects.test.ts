@@ -28,7 +28,7 @@ const source = { book: 'livre-de-base', page: 307 } as const;
 const visee = idDeFixtureSousCatalogue('maladie', 'maladie-visee', undefined, catalogueDeTest({}));
 const effet = (ops: OpsDAuteur): FlowDAuteur => ({ kind: 'effet', effet: { type: 'ops', ops } });
 const consommable = (id: string, consumable: FlowDAuteur, consumableDuration?: Objet['consumableDuration']): Objet => ({
-  id, type: 'trappings', label: id, categorie: 'trapping', subType: null, qualities: [],
+  id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [],
   availability: null, price: null, source, consumable, ...(consumableDuration ? { consumableDuration } : {}),
 });
 

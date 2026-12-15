@@ -31,7 +31,7 @@ const source = { book: 'livre-de-base', page: 1 } as const;
 const catalogue = catalogueDeTest({
   'creatures.json': LIVRE_DU_PERSONNAGE['creatures.json'],
   'trappings.json': [{
-    id: BOURSE_TRAPPING_ID, type: 'trappings', label: 'Bourse du dialogue', categorie: 'trapping', subType: null,
+    id: BOURSE_TRAPPING_ID, type: 'trappings', label: 'Bourse du dialogue', accord: 'feminin', categorie: 'trapping', subType: null,
     availability: null, price: null, qualities: [], source,
   }],
 });

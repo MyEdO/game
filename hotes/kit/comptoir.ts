@@ -4,7 +4,7 @@ import type { Entite, Ligne } from '../../src/hote/elements';
 import { carteDeLaCote, panoramaDeLaColonie } from './cote';
 import { menuDePartie } from './menuDePartie';
 import { champ } from './saisies';
-import { type DessinsDeLHote, carteDeLEntite, dessinerLesElements } from './elements';
+import { type DessinsDeLHote, carteDeLEntite, dansLaCarte, dessinerLesElements } from './elements';
 import { cadre, esc, plaque } from './kit';
 import { glose, ligne, rubrique } from './textes';
 
@@ -97,8 +97,7 @@ export function tableauDuComptoir({
     : `<div class="paysage-colonie${surPlace ? ' escale' : ''}">${cadre(paysage + consulter, { ruban: carte ? 'Carte de la côte' : 'La colonie', fond: 'bois' })}
       ${cadre(texte + graineDuDepart + '<div class="gestes">' + boutons + '</div>' + detail, { ruban: esc(lieu?.nom ?? nom), fond: 'parchemin' })}</div>`;
   const cartes = heros.map((h) => carteDeLEntite({
-    ...h, elements: h.elements.filter((e) => e.type === 'portrait' || e.type === 'ligne' || e.type === 'jauge' ||
-      (!accueil && !fin && !jouer && e.type === 'bouton' && 'fiche' in e.jeu)),
+    ...h, elements: h.elements.filter((e) => dansLaCarte(e) && (e.type !== 'bouton' || (!accueil && !fin && !jouer))),
   }, dessins)).join('');
   return (refus ? `<p role="alert">${esc(refus)}</p>` : '') + contenu
     + (cartes ? cadre('<div class="colons">' + cartes + '</div>', { ruban: 'La compagnie', fond: 'bois' }) : '');

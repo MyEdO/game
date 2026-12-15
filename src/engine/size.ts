@@ -12,7 +12,7 @@ import { datasetDe } from '../data/schemas/datasets';
 import { garanti } from '../lib/garanti';
 import type { QualityId } from './qualities/ids';
 import type { TraitsDesignes } from './statEntry';
-import type { ActiveEffect } from './types';
+import type { ActiveEffect, CharKey } from './types';
 import type { Coeur } from './modeleDeProgression';
 import { replier } from '../lib/ordre.mjs';
 
@@ -140,26 +140,29 @@ export function forceOpposedOutcome(a: SizeCategory | undefined, b: SizeCategory
   return 'normal';
 }
 
-/** Points de Blessure de base par catégorie de Taille (LDB 85 l.393-401). bf/be/bfm = Bonus de F/E/FM ;
- *  `avantTaille` s'ajoute avant le multiplicateur de Taille (Endurant, LDB 85 l.130). */
+/** Un terme des Blessures de base : `n` fois le Bonus de la Caractéristique `bonus`, ou `n` seul. */
+export type TermeDesBlessures = { readonly n: number; readonly bonus?: Extract<CharKey, 'force' | 'endurance' | 'force-mentale'> };
+
+/** Les termes des Blessures de base d'une Taille Moyenne et au-delà. LDB 85 l.399 */
+const TERMES_DE_LA_MOYENNE: readonly TermeDesBlessures[] = [{ n: 1, bonus: 'force' }, { n: 2, bonus: 'endurance' }, { n: 1, bonus: 'force-mentale' }];
+
+/** Les Blessures de base de chaque catégorie de Taille : la somme de ses termes, fois son facteur. LDB 85 l.393-401 */
+export const BLESSURES_PAR_TAILLE: Readonly<Record<SizeCategory, { readonly termes: readonly TermeDesBlessures[]; readonly facteur: number }>> = {
+  minuscule: { termes: [{ n: 1 }], facteur: 1 },
+  tresPetite: { termes: [{ n: 1, bonus: 'endurance' }], facteur: 1 },
+  petite: { termes: [{ n: 2, bonus: 'endurance' }, { n: 1, bonus: 'force-mentale' }], facteur: 1 },
+  moyenne: { termes: TERMES_DE_LA_MOYENNE, facteur: 1 },
+  grande: { termes: TERMES_DE_LA_MOYENNE, facteur: 2 },
+  enorme: { termes: TERMES_DE_LA_MOYENNE, facteur: 4 },
+  monstrueuse: { termes: TERMES_DE_LA_MOYENNE, facteur: 8 },
+};
+
+/** Points de Blessure de base à la Taille `size` (`BLESSURES_PAR_TAILLE`). bf/be/bfm = Bonus de F/E/FM ; `avantTaille`
+ *  s'ajoute avant le facteur de Taille (Endurant, LDB 85 l.130). */
 export function woundsForSize(bf: number, be: number, bfm: number, size: SizeCategory = 'moyenne', avantTaille = 0): number {
-  const moyenne = bf + 2 * be + bfm + avantTaille;
-  switch (size) {
-    case 'minuscule':
-      return 1 + avantTaille;
-    case 'tresPetite':
-      return be + avantTaille;
-    case 'petite':
-      return 2 * be + bfm + avantTaille;
-    case 'moyenne':
-      return moyenne;
-    case 'grande':
-      return moyenne * 2;
-    case 'enorme':
-      return moyenne * 4;
-    case 'monstrueuse':
-      return moyenne * 8;
-  }
+  const bonus = { force: bf, endurance: be, 'force-mentale': bfm };
+  const { termes, facteur } = BLESSURES_PAR_TAILLE[size];
+  return (termes.reduce((s, t) => s + t.n * (t.bonus ? bonus[t.bonus] : 1), 0) + avantTaille) * facteur;
 }
 
 /**

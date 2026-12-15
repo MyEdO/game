@@ -29,7 +29,7 @@ const PAQUET = 'paquet-de-la-fixture';
 const BAGUE = 'bague-de-la-fixture';
 const SORT = 'sort-de-la-fixture';
 const fiche = (id: string, label: string) => ({
-  id, type: 'trappings', label, categorie: 'trapping', subType: null, enc: 1, availability: 'commune', qualities: [], price: { gold: 0, silver: 1, brass: 0 }, source: SOURCE,
+  id, type: 'trappings', label, accord: 'masculin', categorie: 'trapping', subType: null, enc: 1, availability: 'commune', qualities: [], price: { gold: 0, silver: 1, brass: 0 }, source: SOURCE,
 });
 /** Le catalogue de la suite : un objet au prix, un paquet de munitions, une bague, et un Sort d'Arcane. */
 const CAT = catalogueAvec({

@@ -36,7 +36,7 @@ function groupe(nom: string, source: ReturnType<typeof sourceDeTest>) {
 }
 
 function objet(nom: string, source: ReturnType<typeof sourceDeTest>) {
-  return { ...fiche('trappings', nom), categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source };
+  return { ...fiche('trappings', nom), accord: 'feminin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source };
 }
 
 /** L'écriture `invalide` de `cle`, que le lecteur `lecteur` refuse avec `diagnostic`, rend la bibliothèque reçue et la

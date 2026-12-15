@@ -49,17 +49,17 @@ function qualite(id: string, patch: Partial<QualiteDeTest> = {}): QualiteDeTest 
 
 type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];
 const objet = {
-  type: 'trappings', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source,
-} satisfies Pick<ObjetDeTest, 'type' | 'categorie' | 'subType' | 'availability' | 'qualities' | 'price' | 'source'>;
+  type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source,
+} satisfies Pick<ObjetDeTest, 'type' | 'accord' | 'categorie' | 'subType' | 'availability' | 'qualities' | 'price' | 'source'>;
 const arme = { ...objet, categorie: 'melee', damage: { plusBF: true, flat: 0 } } as const;
 const trappings: readonly ObjetDeTest[] = [
   { ...arme, id: 'baton-de-combat', label: 'Bâton de combat' },
-  { ...arme, id: 'dague', label: 'Dague' },
+  { ...arme, accord: 'feminin', id: 'dague', label: 'Dague' },
   { ...arme, id: 'fleuret', label: 'Fleuret' },
-  { ...arme, id: 'grande-hache', label: 'Grande hache', subType: { id: 'deux-mains' } },
-  { ...arme, id: 'rapiere', label: 'Rapière' },
+  { ...arme, accord: 'feminin', id: 'grande-hache', label: 'Grande hache', subType: { id: 'deux-mains' } },
+  { ...arme, accord: 'feminin', id: 'rapiere', label: 'Rapière' },
   { ...objet, id: 'costume-de-cour', label: 'Habit de cour', enc: 1 },
-  { ...objet, id: 'fleche', label: 'Flèche', categorie: 'ammunition' },
+  { ...objet, accord: 'feminin', id: 'fleche', label: 'Flèche', categorie: 'ammunition' },
 ];
 const construireCatalogue = ({
   objets = trappings,
@@ -292,7 +292,7 @@ describe('valeursDeLEmplacement — le domaine d’une arme au choix', () => {
     };
     const catalogueAvecGroupes = (grantGroups: typeof espece.grantGroups) => catalogueDeTest({
       'groups.json': [ficheGroupe],
-      'trappings.json': [{ ...arme, id, label: 'Arme réservée de test', reserveeA: { id: groupe } }],
+      'trappings.json': [{ ...arme, accord: 'feminin', id, label: 'Arme réservée de test', reserveeA: { id: groupe } }],
       'species.json': [{ ...espece, grantGroups }],
     });
     const a = catalogueAvecGroupes([groupe]);

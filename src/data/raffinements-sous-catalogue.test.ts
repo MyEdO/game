@@ -86,7 +86,7 @@ const CAT = catalogueDeTest({
   'species.json': ESPECES,
   'races.json': RACES,
   'books.json': LIVRES,
-  'trappings.json': [{ id: OBJET, type: 'trappings', label: 'Objet du livre de test', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE }],
+  'trappings.json': [{ id: OBJET, type: 'trappings', label: 'Objet du livre de test', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE }],
   'apparences.json': [{ id: APPARENCE, type: 'apparences', label: 'Apparence du livre de test' }],
   'obsessions.json': { id: 'obsessions', type: 'obsessions', label: 'Obsessions', die: { n: 1, sides: 10 }, source: SOURCE, entries: [{ id: GROUPE_TIRE, min: 1, max: 10 }] },
   'reglesOptionnelles.json': [],
@@ -158,7 +158,7 @@ describe('la forme d’un Trait d’arme (`traitInstanceSchema.shape`) se lit da
       { id: RACINE, type: 'apparences', label: 'Forme d’arme du livre de test' },
       { id: VARIANTE, type: 'apparences', label: 'Variante d’arme du livre de test', forme: { id: idDeFixture('apparence', RACINE) } },
     ],
-    'trappings.json': [{ id: ARME, type: 'trappings', label: 'Arme du catalogue du livre de test', categorie: 'melee', subType: null, availability: null, qualities: [], price: null, source: SOURCE }],
+    'trappings.json': [{ id: ARME, type: 'trappings', label: 'Arme du catalogue du livre de test', accord: 'feminin', categorie: 'melee', subType: null, availability: null, qualities: [], price: null, source: SOURCE }],
   });
   const shape = { id: RACINE };
   const refus = (trait: object) => messages(traitInstanceSchema, trait, CAT_DES_ARMES);
@@ -219,7 +219,7 @@ describe('l’apparence d’un objet se lit dans le catalogue passé', () => {
   const RACINE = 'racine-du-livre-de-test';
   const VARIANTE = 'variante-du-livre-de-test';
   const OBJET_A_FORME = 'objet-a-forme-du-livre-de-test';
-  const objetDeLaRacine = (id: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: 'Objet à forme du livre de test', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE, shape: { id: idDeFixture('apparence', RACINE) } });
+  const objetDeLaRacine = (id: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: 'Objet à forme du livre de test', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE, shape: { id: idDeFixture('apparence', RACINE) } });
   /** Une racine et sa variante du seul catalogue, et un objet dont la forme est la racine. */
   const CAT_DES_FORMES = catalogueDeTest({
     'books.json': LIVRES,
@@ -393,7 +393,7 @@ describe('les règles d’un preset (`compositionSchema`) se lisent dans la gard
   const OBJET_HABILLE = 'objet-habille-du-livre-de-test';
   const OBJET_DE_TETE = 'objet-de-tete-du-livre-de-test';
   const TENUE = 'tenue-du-livre-de-test';
-  const objet = (id: string, loc?: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: id, categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, ...(loc ? { loc } : {}), source: SOURCE });
+  const objet = (id: string, loc?: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, ...(loc ? { loc } : {}), source: SOURCE });
   const CAT_DE_LA_GARDE_ROBE = catalogueDeTest({
     'garde-robe.json': [
       { id: 'tete-du-livre-de-test', type: 'garde-robe', label: 'Tête', kind: 'tete', svg: '<svg viewBox="-20 -30 40 40"></svg>', sommet: -10 },

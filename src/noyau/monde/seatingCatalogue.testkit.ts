@@ -25,12 +25,12 @@ export const LIVRE_DES_ASSISES = {
   ...LIVRE_DU_PERSONNAGE,
   'trappings.json': [
     {
-      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee', subType: null,
       availability: null, qualities: [], price: null, source: { book: 'livre-de-base', page: 1 },
       unarmed: true, damage: { plusBF: true, flat: 0 },
     },
     {
-      id: 'bourse', type: 'trappings', label: 'Bourse du convive', categorie: 'trapping', subType: null,
+      id: 'bourse', type: 'trappings', label: 'Bourse du convive', accord: 'feminin', categorie: 'trapping', subType: null,
       availability: null, qualities: [], price: null, source: { book: 'livre-de-base', page: 1 },
       container: { capacity: 1 },
     },

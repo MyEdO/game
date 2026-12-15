@@ -56,7 +56,7 @@ const fiche: NonNullable<LivreDeTest['sea-navigation.json']> = {
 const catalogueDeNavigation = (die = fiche.orientation.changementDeCap.die) => catalogueDeTest({
   'sea-navigation.json': { ...fiche, orientation: { ...fiche.orientation, changementDeCap: { ...fiche.orientation.changementDeCap, die } } },
   'trappings.json': [{
-    type: 'trappings', id: 'boussole', label: 'Boussole', categorie: 'trapping', subType: { id: 'outils-et-necessaires' },
+    type: 'trappings', id: 'boussole', label: 'Boussole', accord: 'feminin', categorie: 'trapping', subType: { id: 'outils-et-necessaires' },
     enc: 0, availability: 'limitee', reach: null, loc: null, pa: null, damage: null, qualities: [], desc: '', source,
     price: null, passive: [{ op: 'skillDRBonus', skill: { id: 'orientation' }, bonus: 1 }],
   }],

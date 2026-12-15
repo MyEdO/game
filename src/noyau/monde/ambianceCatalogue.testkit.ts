@@ -50,7 +50,7 @@ export const LIVRE_D_AMBIANCE = {
     { ...decorBoiteDeTest('brasero'), light: { radiusM: 8 } },
   ],
   'trappings.json': [{
-    id: 'lanterne', type: 'trappings', label: 'Lanterne du banc', categorie: 'trapping', subType: null,
+    id: 'lanterne', type: 'trappings', label: 'Lanterne du banc', accord: 'feminin', categorie: 'trapping', subType: null,
     availability: null, qualities: [], price: null, source, passive: [{ op: 'light', radiusM: 20, tone: { id: 'lanterne' } }],
   }],
   'traits.json': [

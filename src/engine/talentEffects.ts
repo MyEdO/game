@@ -32,7 +32,7 @@ import type { ChampDeReserve, FaitDeReserve } from './faits';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { modeleDe } from './modeleDeProgression';
+import { modeleDe, type ChampsDesReserves } from './modeleDeProgression';
 import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } from './careerSlots';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { passiveMods, sommeAttrMods } from './trauma';
@@ -90,10 +90,20 @@ type Reserve = 'fortune' | 'resolve';
 /** Champ de la réserve que gonfle un `attrMod{attr}` de `hero` (CRB 116 l.35). */
 const champDeLaReserve = (hero: Combatant, attr: Reserve): Reserve => (attr === 'fortune' ? 'fortune' : modeleDe(hero).reserves.determination);
 
-/** Maximum de la réserve `champ` : sa base (Fortune : `baseDeLaFortune` ; Détermination : la Résilience), plus les
- *  `attrMod` passifs de tout porteur (Chanceux, Obstiné, LDB 10) et les effets actifs qui la gonflent. */
+/** Le champ du modèle (`ChampsDesReserves`) qui porte la base du maximum de chaque réserve regagnée. LDB 17 l.41,
+ *  l.53 ; CRB 116 l.35 */
+const BASE_DES_RESERVES = { fortune: 'baseDeLaFortune', resolve: 'resilience' } as const satisfies Record<Reserve, keyof ChampsDesReserves>;
+
+/** Chaque réserve regagnée de `hero`, sans double, et le champ qui porte la base de son maximum (`BASE_DES_RESERVES`). */
+export function basesDesReserves(hero: Pick<Combatant, 'progression'>): { champ: Reserve; base: ChampsDesReserves[(typeof BASE_DES_RESERVES)[Reserve]] }[] {
+  const { reserves } = modeleDe(hero);
+  return [...new Set<Reserve>(['fortune', reserves.determination])].map((champ) => ({ champ, base: reserves[BASE_DES_RESERVES[champ]] }));
+}
+
+/** Maximum de la réserve `champ` : sa base (`BASE_DES_RESERVES`), plus les `attrMod` passifs de tout porteur
+ *  (Chanceux, Obstiné, LDB 10) et les effets actifs qui la gonflent. */
 function maxDeLaReserve(hero: Combatant, champ: Reserve, cat: Catalogue): number {
-  const base = champ === 'fortune' ? (hero[modeleDe(hero).reserves.baseDeLaFortune] ?? 0) : resilienceDe(hero);
+  const base = hero[modeleDe(hero).reserves[BASE_DES_RESERVES[champ]]] ?? 0;
   return (['fortune', 'resolve'] as const)
     .filter((attr) => champDeLaReserve(hero, attr) === champ)
     .reduce((s, attr) => s + sommeAttrMods(passiveMods(hero, cat), attr, hero, cat) + activeAttrSum(hero, attr), base);

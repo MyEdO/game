@@ -23,7 +23,7 @@ it('la fiche du même veilleur dépend du catalogue reçu', () => {
     'skills.json': skills,
     'planDeBestiaire.json': [{ id: 'humain', type: 'planDeBestiaire', label: 'Humain de la fixture', omis: 'fixture', localisations: 'humanoide', maison: 'fixture' }],
     'trappings.json': [{
-      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee',
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee',
       subType: null, availability: null, qualities: [], price: null, unarmed: true,
       damage: { plusBF: true, flat: 0 }, source: creature.source,
     }],

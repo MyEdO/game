@@ -16,7 +16,7 @@ it('sélectionne parmi les possessions du héros celle qui a un prix dans le cat
   const ids = ['possession-privee-a', 'possession-privee-b'] as const;
   const catalogueAvecPrix = (objetAPrix: string) => catalogueDeTest({
     'trappings.json': ids.map<NonNullable<LivreDeTest['trappings.json']>[number]>((id) => ({
-      id, type: 'trappings', label: id, categorie: 'trapping', subType: null, availability: null,
+      id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, availability: null,
       qualities: [], price: id === objetAPrix ? { gold: 0, silver: 0, brass: 1 } : null, source: SOURCE,
     })),
   });
@@ -34,7 +34,7 @@ it('sélectionne parmi les possessions du héros celle qui a un prix dans le cat
 describe('la valeur qui classe l’objet le plus précieux (LDB 22 l.107)', () => {
   type Prix = { gold: number; silver: number; brass: number };
   const fiche = (id: string, categorie: string, price: Prix | null, extra: Record<string, unknown> = {}) => ({
-    id, type: 'trappings', label: id, categorie, subType: null, availability: null, qualities: [], price, source: SOURCE, ...extra,
+    id, type: 'trappings', label: id, accord: 'masculin', categorie, subType: null, availability: null, qualities: [], price, source: SOURCE, ...extra,
   }) as NonNullable<LivreDeTest['trappings.json']>[number];
   const QUALITE = { id: 'atout-d-objet-de-fixture', type: 'qualities', label: 'Atout d’objet de fixture', polarite: 'atout', subType: 'objet', desc: 'Qualité de fixture.', source: SOURCE } as NonNullable<LivreDeTest['qualities.json']>[number];
   const cat = catalogueDeTest({
@@ -125,7 +125,7 @@ function profil(flat: number, id: typeof imprimeeA) {
 
 function ficheArme(base: ReturnType<typeof profil>, variante: ReturnType<typeof profil>): NonNullable<LivreDeTest['trappings.json']>[number] {
   return {
-    id: ARME, type: 'trappings', label: 'Arme de la fixture', categorie: 'melee', subType: null,
+    id: ARME, type: 'trappings', label: 'Arme de la fixture', accord: 'feminin', categorie: 'melee', subType: null,
     availability: null, price: null, source: SOURCE, ...base,
     variants: [{ when: { rule: ARMEMENT_AA }, ...variante }],
   };
