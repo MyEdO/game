@@ -3178,6 +3178,10 @@ export const fr = {
   'step.jetDeGarde': '{roll} — {ligne}',
   'step.jetGarde': 'jet gardé',
   'step.jetEcarte': 'jet écarté',
+  // Initiative de combat du cœur 5e (combat/initiativeDeCombat), CRB 033 l.29
+  'step.initiativeDeCombat': 'Initiative de combat',
+  'step.initiativeOpposee': 'Test d’Initiative opposé',
+  'step.initiativeAvantApres': 'Agir avant ou après {autre}',
   // Nuit, repos, Étape
   'step.exposition': 'Exposition',
   'step.froid': 'froid',
@@ -3250,6 +3254,8 @@ export const fr = {
   // Un bouton de choix est du texte joueur au même titre que le titre d'étape (`step.*`) ; il en est
   // séparé parce qu'il se lit en position d'ACTION, pas de situation. ──
   'opt.renoncer': 'Renoncer',
+  'opt.agirAvant': 'Agir avant',
+  'opt.agirApres': 'Agir après',
   'opt.auCout': '{invite} ({cout})',
   'opt.avantageInsuffisant': 'Avantages insuffisants : {n} requis, {dispo} disponible(s).',
   'opt.momentumInsuffisant': 'Momentum insuffisant : {n} requis, {dispo} disponible(s).',

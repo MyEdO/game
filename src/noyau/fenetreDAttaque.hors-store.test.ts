@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, fenetreDAttaque, LOCALISATIONS_DE_COUP, type EntreesDeLaPartie, type FenetreDAttaque, type Partie } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
+import { draineCascade } from './cascade.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 import { bibliothequeDe, coeurDeLaPartie, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
@@ -23,6 +24,7 @@ const ENTREES: EntreesDeLaPartie = { graine: 7, catalogue: CATALOGUE, cadence: '
 function duel() {
   const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
   ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+  draineCascade(ouverture.etat);
   ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
   const garde = ouverture.etat();
   ouverture.fermer();
@@ -135,6 +137,7 @@ it.each<[string, Catalogue, boolean, { id: string; unite?: string; n?: number }]
   const ouverture = creerPartie(etatInitialDuJeu(), entrees);
   const heros = coeurDeLaPartie(catalogue) === '5e' ? { ...heroDuDuel(), progression: '5e' as const } : heroDuDuel();
   ouverture.lancer({ party: [heros], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+  draineCascade(ouverture.etat);
   ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
   const garde = ouverture.etat();
   ouverture.fermer();
