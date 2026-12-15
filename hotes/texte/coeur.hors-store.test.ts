@@ -19,6 +19,8 @@ import type { GesteDeLAgent } from './serveur';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import { t as traduire } from '../../src/i18n';
+import { redigerLEntree } from '../../src/hote/journal';
+import { entreeDeGeste } from '../../src/engine/journal';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -250,7 +252,8 @@ describe('une réponse dit ce qui attendait le geste suivant, et qui tient la ma
     const charge = t.jouer(clic).texte;
     const cible = /^enemy-enc-dome-1 (.+?) · ennemi/m.exec(charge)?.[1];
     expect(cible, charge).toBeTruthy();
-    expect(charge, 'la Charge nomme sa cible comme la vue la nomme').toContain(`Ilyanwe la Voilée charge ${cible}`);
+    expect(charge, 'la Charge nomme sa cible comme la vue la nomme').toContain(
+      redigerLEntree(entreeDeGeste({ id: 'sorciere', nom: 'Ilyanwe la Voilée' }, { verbe: 'joue', entite: { kind: 'action', id: 'charge' }, cible: { id: 'enemy-enc-dome-1', nom: cible! } })));
   });
 });
 

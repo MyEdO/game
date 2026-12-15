@@ -1806,7 +1806,7 @@ export function createCombatSlice(get: Get, set: Set) {
       recomputeLoadout(hero, get().catalogue); // re-dérive les armes actives
       set(touchActors(get()));
       const b = get().battle;
-      if (b) set({ battle: { ...b, loadoutSwapped: true, log: [...b.log, evDuGeste('detail', { id: hero.id, nom: nomDe(hero) }, { verbe: 'prendreLaPanoplie', armes: armesDuSet(hero, lo, get().catalogue).map(objetTenu) }, { kind: 'action', id: 'panoplie' })] } });
+      if (b) set({ battle: { ...b, loadoutSwapped: true, log: [...b.log, evDuGeste('detail', { id: hero.id, nom: nomDe(hero) }, { verbe: 'degainer', armes: armesDuSet(hero, lo, get().catalogue).map(objetTenu) }, { kind: 'action', id: 'panoplie' })] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 

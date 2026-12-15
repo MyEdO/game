@@ -201,9 +201,9 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
       ? t('journal.geste.joue.cible', { name, entite: libelleDeLEntite(g.entite), cible: g.cible.nom })
       : t('journal.geste.joue', { name, entite: libelleDeLEntite(g.entite) });
     case 'utiliser': return t('journal.geste.utiliser', { name, objet: g.objet.nom });
-    case 'prendreLaPanoplie': return g.armes.length
-      ? t('journal.geste.prendreLaPanoplie', { name, armes: listeEt(g.armes.map((a) => a.nom)) })
-      : t('journal.geste.prendreLaPanoplie.mainsNues', { name });
+    case 'degainer': return g.armes.length
+      ? t('journal.geste.degainer', { name, armes: listeEt(g.armes.map((a) => a.nom)) })
+      : t('journal.geste.degainer.mainsNues', { name });
     case 'servirLaPiece': case 'quitterLaPiece': return t(`journal.geste.${g.verbe}`, { name, piece: g.piece.nom });
     case 'courir':
       if (g.cases === 0) return t('journal.geste.courir.trebuche', { name });
@@ -222,10 +222,10 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'franchir': return t(`journal.geste.franchir.${g.passage}`, { name });
     case 'virerDeBord': return t('journal.geste.virerDeBord', { name, cap: g.cap });
     case 'avancer': return t('journal.geste.avancer', { name, cases: g.cases, s: pluriel(g.cases), cap: g.cap });
-    case 'prendreLOffre': return g.lieu
-      ? t('journal.geste.prendreLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
-      : t('journal.geste.prendreLOffre', { name, offre: g.offre });
-    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'mettrePiedATerre': case 'refuserLeTribut': case 'abandonnerLaManche':
+    case 'accepterLOffre': return g.lieu
+      ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
+      : t('journal.geste.accepterLOffre', { name, offre: g.offre });
+    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'continuerAPied': case 'refuserLeTribut': case 'abandonnerLaManche':
       return t(`journal.geste.${g.verbe}`, { name });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
     case 'ranger': return g.dans
