@@ -56,12 +56,12 @@ function sousLEdition(id: string, cat: Catalogue): string[] {
   return jumelle ? [jumelle.id] : [];
 }
 
-/** La carrière `c` se tire-t-elle pour `sp` : ouverte par sa règle, sa race dans ses `races`, et une carrière sous
- *  l'édition de la partie (`sousLEdition`), elle-même ou sa jumelle. CRB 013 l.9-13 ; #1816 */
 /** La carrière que joue, sous l'édition de `cat`, une carrière nommée par une donnée (profil de compagnie, plan de
  *  carrière) : elle-même ou sa jumelle (`sousLEdition`), aucune sinon. CRB 013 l.9-13 ; #1816 */
 export const carriereSousLEdition = (id: string, cat: Catalogue): string | undefined => sousLEdition(id, cat)[0];
 
+/** La carrière `c` se tire-t-elle pour `sp` : ouverte par sa règle, sa race dans ses `races`, et une carrière sous
+ *  l'édition de la partie (`carriereSousLEdition`), elle-même ou sa jumelle. CRB 013 l.9-13 ; #1816 */
 const admiseAuTirage = (c: CareerData | undefined, sp: SpeciesData, cat: Catalogue): boolean =>
   c !== undefined && ouvertParSaRegle(c, cat) && c.races?.includes(sp.refChar) === true && carriereSousLEdition(c.id, cat) !== undefined;
 
