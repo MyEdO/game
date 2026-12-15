@@ -346,10 +346,10 @@ export const libelleDuModificateur = (m: ModificateurDIntermede): string => {
     .find(Boolean)) || t('if.eventGeneric');
 };
 
-/** Les modificateurs de la période qui valent pour le héros : à l'interlude où il est, les siens et ceux du groupe ; puis
- *  ceux de son Entreprise (`modificateursDeLEntreprise`), hors interlude compris. LECTEUR UNIQUE de l'état posé par les ops
- *  d'intermède. LDB 22 l.5 ; ADE3 09 l.15 ; ADE3 18 l.31 */
-export function modificateursDe(s: Pick<Jeu, 'interlude'> & Partial<EtatDesEntreprises>, heroId: string): ModificateurDIntermede[] {
+/** Les modificateurs de la période qui valent pour le héros : à l'entre-deux `s.interlude` où il est, les siens et ceux
+ *  de cet entre-deux ; puis ceux de son Entreprise (`modificateursDeLEntreprise`), hors entre-deux compris. LECTEUR UNIQUE
+ *  de l'état posé par les ops d'intermède. LDB 22 l.5 ; ADE3 09 l.15 ; ADE3 18 l.31 */
+export function modificateursDe(s: { interlude: Pick<NonNullable<Jeu['interlude']>, 'perHero' | 'modificateurs'> | null } & Partial<EtatDesEntreprises>, heroId: string): ModificateurDIntermede[] {
   const itl = s.interlude;
   const propre = itl?.perHero[heroId];
   const deLEntreprise = s.entreprises ? modificateursDeLEntreprise({ ...s, entreprises: s.entreprises, worldMap: s.worldMap ?? null }, heroId) : [];
@@ -357,7 +357,7 @@ export function modificateursDe(s: Pick<Jeu, 'interlude'> & Partial<EtatDesEntre
 }
 
 /** Les modificateurs d'un genre `op` qui valent pour le héros. */
-function modificateursDuGenre<K extends ModificateurDIntermede['op']>(s: Pick<Jeu, 'interlude'> & Partial<EtatDesEntreprises>, heroId: string, op: K): Extract<ModificateurDIntermede, { op: K }>[] {
+function modificateursDuGenre<K extends ModificateurDIntermede['op']>(s: Parameters<typeof modificateursDe>[0], heroId: string, op: K): Extract<ModificateurDIntermede, { op: K }>[] {
   return modificateursDe(s, heroId).filter((m): m is Extract<ModificateurDIntermede, { op: K }> => m.op === op);
 }
 
@@ -1502,7 +1502,7 @@ export function preJetDActivite(
 }
 
 /** L'état que lit le devis de clôture. */
-export type EtatDeCloture = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'pendingOrders' | 'gameTime' | 'entreprises' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>;
+export type EtatDeCloture = Pick<Jeu, 'party' | 'bank' | 'pendingOrders' | 'gameTime' | 'entreprises' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>;
 
 type LotDeCloture = NonNullable<NonNullable<Jeu['interlude']>['perHero'][string]['closeOps']>[number];
 
@@ -1518,7 +1518,7 @@ export interface InteretDeCloture { entreprise: RefDeLieu; montant: number; crea
 export interface DevisDeCloture {
   /** Les intérêts des Entreprises endettées, débités avant le gaspillage. ADE3 07 l.19 */
   interets: InteretDeCloture[];
-  /** Les bourses non vides après les intérêts, chacune dépensée en totalité. LDB 23 l.15 ; ADE3 07 l.19 */
+  /** Les bourses non vides après les intérêts, chacune dépensée en totalité. LDB 23 l.15 ; CRB 048 l.53 ; ADE3 07 l.19 */
   gaspillages: MontantDeHeros[];
   gaspille: number;
   /** Ce que chaque participant reçoit après le gaspillage : ses Revenus, les fonds retirés de ses dépôts, et, sans Revenus
@@ -1550,11 +1550,13 @@ export const periodeDeLInterlude = (gameTime: number, weeks: number, cat: Catalo
   return { jours, reprise: aubeApresNuits(gameTime, jours, cat) };
 };
 
-/** Les intérêts que doivent les Entreprises endettées de `s` à la clôture (`interetDu`) : chacun payé par les bourses de
- *  ses investisseurs vivants, dans leur ordre (`debitsDesPorteurs`), s'ils le couvrent en entier et ne refusent ni
- *  l'intérêt ni la dette ; sinon manqué. PUR. ADE3 06 l.36 ; ADE3 07 l.19, l.23, l.29 */
-export function interetsDeCloture(s: EtatDeCloture): InteretDeCloture[] {
-  return etablissementsDEntreprise(s).flatMap((ref) => {
+/** Les intérêts que doivent à la clôture les Entreprises endettées de `s` dont un des `membres` est investisseur
+ *  (`entrepriseDuHeros`, `interetDu`) : chacun payé par les bourses de ses investisseurs vivants, dans leur ordre
+ *  (`debitsDesPorteurs`), s'ils le couvrent en entier et ne refusent ni l'intérêt ni la dette ; sinon manqué. PUR.
+ *  ADE3 06 l.36 ; ADE3 07 l.19, l.23, l.29 */
+export function interetsDeCloture(s: EtatDeCloture, membres: readonly Combatant[]): InteretDeCloture[] {
+  const siennes = new Set(membres.flatMap((h) => { const ref = entrepriseDuHeros(s, h.id); return ref ? [cleDuNoeud(ref)] : []; }));
+  return etablissementsDEntreprise(s).filter((ref) => siennes.has(cleDuNoeud(ref))).flatMap((ref) => {
     const e = entrepriseDe(s, ref)!;
     const montant = interetDu(s, ref);
     if (!e.dette || montant <= 0) return [];
@@ -1565,21 +1567,20 @@ export function interetsDeCloture(s: EtatDeCloture): InteretDeCloture[] {
   });
 }
 
-/** Le devis de clôture de l'interlude ouvert, ou `null` hors interlude. Devoirs du rang (`devoirsDuPouvoir` du modèle),
- *  sommes remises, ouvrages et issues différées visent les participants VIVANTS (`perHero`) ; les intérêts des Entreprises
- *  (`interetsDeCloture`), puis le gaspillage, toutes les bourses du groupe après les intérêts. LDB 23 l.15, l.33, l.191 ;
- *  CRB 047 l.93 ; CRB 048 l.19, l.176 ; ADE3 07 l.19 */
-export function devisDeCloture(s: EtatDeCloture): DevisDeCloture | null {
-  const itl = s.interlude;
-  if (!itl) return null;
+/** Le devis de clôture de l'entre-deux `itl` des `membres` : celui de l'interlude du groupe, ou celui de la période d'une
+ *  compagnie à son poste (`entreDeuxALaPaie`). Devoirs du rang (`devoirsDuPouvoir` du modèle), sommes remises, ouvrages et
+ *  issues différées visent les participants VIVANTS (`perHero`) ; les intérêts des Entreprises des membres
+ *  (`interetsDeCloture`), puis le gaspillage, toutes les bourses des membres après les intérêts ; les dépôts, ceux des
+ *  membres. LDB 23 l.15, l.33, l.191 ; CRB 044 l.25 ; CRB 047 l.93 ; CRB 048 l.19, l.176 ; ADE3 07 l.19 */
+export function devisDeCloture(s: EtatDeCloture, membres: readonly Combatant[], itl: Pick<NonNullable<Jeu['interlude']>, 'perHero' | 'modificateurs' | 'weeks'>): DevisDeCloture {
   const cat = catalogueDu(s);
-  const participants = s.party.filter((h) => itl.perHero[h.id] && !h.dead);
+  const participants = membres.filter((h) => itl.perHero[h.id] && !h.dead);
   // Lustria 86 l.100
-  const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
+  const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && modificateursDuGenre({ ...s, interlude: itl }, h.id, 'devoirsDuPouvoirLeves').length === 0);
   const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
-  const interets = interetsDeCloture(s);
+  const interets = interetsDeCloture(s, membres);
   const paye = (heroId: string) => interets.reduce((n, i) => n + (i.debits?.[heroId] ?? 0), 0);
-  const gaspillages = s.party.map((h) => ({ heroId: h.id, brass: toBrass(bourseOf(h)) - paye(h.id) })).filter((g) => g.brass > 0);
+  const gaspillages = membres.map((h) => ({ heroId: h.id, brass: toBrass(bourseOf(h)) - paye(h.id) })).filter((g) => g.brass > 0);
   const revenus = participants.map((h) => {
     const st = itl.perHero[h.id];
     const piece = !st.didRevenus && modeleDe(h).intermede.pieceSansRevenus ? toBrass(enPieces(gainDeStatut(actorStatus(h, cat).tier, 1).unite, 1)) : 0;
@@ -1598,7 +1599,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture | null {
     testsDeGain: sansRevenus
       .filter((h) => devoirs(h).type === 'testDeGain' && (h.careerLevel ?? 1) >= levelsForCareer(h.career ?? '', cat).length && voiesDeGain(h, cat).length > 0)
       .map((h) => h.id),
-    conserve: (s.bank ?? []).reduce((n, b) => n + b.brass, 0),
+    conserve: (s.bank ?? []).filter((b) => membres.some((h) => h.id === b.heroId)).reduce((n, b) => n + b.brass, 0),
     commandes: (s.pendingOrders ?? []).flatMap((o) => (o.genre === 'commande' ? [o.trappingId] : [])),
     ouvrages: participants.flatMap((h) => (h.craft ? [{ heroId: h.id, trappingId: h.craft.trappingId }] : [])),
     lots: participants

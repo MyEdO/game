@@ -1364,9 +1364,9 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       expect(revenus, 'un Revenus de la semaine').toHaveLength(1);
       expect(revenus[0]).toBeGreaterThan(0);
       expect(logementDe(r, m).bourse, 'crédité à sa bourse').toBe(avant + revenus[0]);
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la semaine payée').toEqual({ semaine: S + 1, depuis: { [m]: S } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la semaine payée, sa paie gardée').toEqual({ semaine: S + 1, depuis: { [m]: S }, paie: { [m]: revenus[0] } });
       r = rouvertAvec(r, (h) => h, sansCible(JEU_D_UN_JOUR));
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la save rouverte au travail').toEqual({ semaine: S + 1, depuis: { [m]: S } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la save rouverte au travail').toEqual({ semaine: S + 1, depuis: { [m]: S }, paie: { [m]: revenus[0] } });
       const save = snapshotSave(r.partie.etat(), '2026-12-04T00:00:00.000Z');
       const compagnies = save.data.compagnies!.map((x) => (x.id === c ? { ...x, travail: { semaine: S + 2, depuis: { [m]: -1 } } } : x));
       expect(lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null), 'une semaine de travail de membre négative refusée').toBe('sceneInvalide');
@@ -1430,6 +1430,29 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
     } finally {
       r.partie.fermer();
     }
+  });
+
+  it('quatre tours d’une semaine valent quatre fois `joursParSemaine` tours d’un jour : mêmes semaines payées, aucune nuit débitée (MyEdO/game#7009, LDB 08 l.105-112)', () => {
+    /** Les tours de `jours` jours chacun joués jusqu'à quatre semaines : les semaines payées depuis la mise au travail, et
+     *  les sorties de bourse du membre hors la dépense de fin d'entre-deux. */
+    const auTravail = (jours: (J: number) => number) => {
+      const o = lancerSur(carteDuTravail(true), sansCible(JEU_D_UN_JOUR));
+      const { c, m } = guildeDe(o);
+      const J = joursParSemaine(o.partie.etat().catalogue);
+      const jeuDuTour = sansCible(jeu({ ...REGLAGE, duree: jours(J) * MINUTES_PER_DAY }));
+      const r = rouvertAvec(o, aSous(NOTE_DU_JOUR - 1), jeuDuTour);
+      try {
+        const S = semaineCourante(r.partie.etat());
+        for (let n = 0; n < (4 * J) / jours(J); n++) auSiege(r, 'resoudreLeTour');
+        const nuits = r.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === m && e.fait.valeur < 0 && e.source?.libelle !== t('if.gaspillage') ? [e.fait.valeur] : []));
+        return { semaines: garanti(compagnieParId(r.partie.etat(), c)?.travail, c, 'travail de la guilde').semaine - S, nuits };
+      } finally {
+        r.partie.fermer();
+      }
+    };
+    const parSemaine = auTravail((J) => J);
+    expect(parSemaine, 'quatre semaines payées, aucune nuit débitée').toEqual({ semaines: 4, nuits: [] });
+    expect(auTravail(() => 1)).toEqual(parSemaine);
   });
 
   it('sous un tour de 8 h, la dernière nuit d’une semaine au travail n’est pas débitée après ses Revenus : sa bourse ne bouge que de ses Revenus', () => {
@@ -1903,6 +1926,33 @@ describe('les levées (MyEdO/game#5959)', () => {
     } finally {
       o.partie.fermer();
     }
+  });
+
+  it('un tour d’une semaine lève autant de compagnies que `joursParSemaine` tours d’un jour, chacune sous le plafond (MyEdO/game#7009)', () => {
+    /** Les compagnies de la ligue levées par les tours de `jours` jours chacun joués jusqu'à une semaine, au rythme d'un
+     *  jour et au plafond `plafond`, et les compagnies que nomme un fait `levee`, relevées à chaque écriture : le journal ne
+     *  garde que ses dernières lignes. */
+    const leveesAuxTours = (jours: (J: number) => number, plafond: number) => {
+      const o = lancerSur(carteDesRefuges(), jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, plafond));
+      const J = joursParSemaine(o.partie.etat().catalogue);
+      const r = rouvertAvec(o, (h) => h, jeuDeLevee({ ...REGLAGE, duree: jours(J) * MINUTES_PER_DAY }, 1, plafond));
+      const faits = new Set<string>();
+      const desabonner = r.partie.abonner((e) => {
+        for (const x of e.journal) if (x.sorte === 'tour' && x.fait.genre === 'levee') faits.add(x.fait.compagnie.id);
+      });
+      try {
+        for (let n = 0; n < J / jours(J); n++) auSiege(r, 'resoudreLeTour');
+        return { J, compagnies: r.partie.etat().compagnies.filter((c) => c.faction === LIGUE).length, faits: faits.size };
+      } finally {
+        desabonner();
+        r.partie.fermer();
+      }
+    };
+    const semaine = leveesAuxTours((J) => J, 100);
+    expect(semaine.compagnies, 'un tour d’une semaine au rythme d’un jour : une levée par jour franchi').toBe(semaine.J);
+    expect(semaine.faits, 'chacune son fait `levee`').toBe(semaine.J);
+    expect(leveesAuxTours(() => 1, 100).compagnies, 'autant que ses tours d’un jour').toBe(semaine.compagnies);
+    expect(leveesAuxTours((J) => J, 3).compagnies, 'sous un plafond de 3 : trois, puis rien').toBe(3);
   });
 
   it('la levée se tient au lieu de la faction où elle compte le moins de compagnies, sans hostile vivant, égalité par l’ordre de la carte ; fait `levee` au journal', () => {

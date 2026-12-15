@@ -42,7 +42,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { avecLaCompagnie, avecLaPosition } from './compagnies';
+import { avecLaCompagnie, avecLaPosition, compagnieParId } from './compagnies';
 import { clore, jetSansEffet, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { validateDataset } from '../data/schemas/validate';
@@ -57,7 +57,7 @@ import { entrepriseDe, entrepriseDuHeros, interetDu, sourceDeGain, sourcesDeLEnt
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { payerLeTravail } from './travailDesCompagnies';
 import { ravitaillementDuLieu, sourcesAtteintes } from '../engine/croissances';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { semaineCourante } from '../engine/gages';
 import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
@@ -364,7 +364,7 @@ describe('l’intérêt à la clôture de l’interlude (ADE3 07 l.19, l.23 ; AD
     const banc = monter({ meneur: 2400 });
     fonder(banc, [[MENEUR, N1.minimum]]);
     const ref = entrepriseDuHeros(banc.getState(), MENEUR)!;
-    const devis = devisDeCloture(banc.getState())!;
+    const devis = devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!);
     expect([devis.interets, devis.gaspillages.find((g) => g.heroId === MENEUR)?.brass]).toEqual([
       [{ entreprise: ref, montant: N1.interet, creancier: PRETEUR, debits: { [MENEUR]: N1.interet } }], 2400 - N1.minimum - N1.interet,
     ]);
@@ -373,6 +373,23 @@ describe('l’intérêt à la clôture de l’interlude (ADE3 07 l.19, l.23 ; AD
       { investi: { [MENEUR]: N1.minimum + N1.interet }, dette: { montant: N1.cout - N1.minimum, creancier: PRETEUR, impayes: 0 } },
       [{ nature: 'interetPaye', montant: N1.interet, creancier: PRETEUR }],
     ]);
+  });
+
+  it('la clôture de la période d’une compagnie à son poste ne débite pas l’intérêt d’une Entreprise du groupe (MyEdO/game#7009)', () => {
+    const banc = monter({ meneur: 2400 });
+    fonder(banc, [[MENEUR, N1.minimum]]);
+    const avant = { entreprise: entreprise(banc), bourse: bourse(banc, MENEUR) };
+    const g = banc.getState;
+    banc.setState({ tientUneReserve: true, profilsDeCompagnie: { poste: { effectif: 1, recrues: [], periode: 60, recompense: { bareme: 'seance/bonne' } } } });
+    g().creerLaCompagnie('Poste', 'poste');
+    const ia = g().compagnies[g().compagnies.length - 1].id;
+    g().mettreEnReserve(ASSOCIE);
+    g().changerDeCompagnie(ASSOCIE, ia);
+    const periode = regle('entre-deux-a-poste-semaines', g().catalogue);
+    banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, ia, (c) => ({ ...c, travail: { semaine: semaineCourante(s) - periode, depuis: { [ASSOCIE]: semaineCourante(s) - periode } } })) }));
+    payerLeTravail(g, banc.setState);
+    expect(compagnieParId(g(), ia)?.travail?.paie, 'témoin : la période close, sa paie retirée').toBeUndefined();
+    expect([entreprise(banc), bourse(banc, MENEUR), interetsAuJournal(banc)]).toEqual([avant.entreprise, avant.bourse, []]);
   });
 
   it('le revenu de la période ne le paie pas : bourse vide, il est manqué, le revenu reste au héros, et la Conversation suit le repos', () => {
@@ -390,7 +407,7 @@ describe('l’intérêt à la clôture de l’interlude (ADE3 07 l.19, l.23 ; AD
     const banc = monter({ meneur: 2400 });
     fonder(banc, [[MENEUR, N1.minimum]]);
     banc.actions.fenetreChoisir('interlude', 'refus', 'interet', MENEUR);
-    expect([entreprise(banc)?.refus, devisDeCloture(banc.getState())!.interets[0].debits]).toEqual(['interet', null]);
+    expect([entreprise(banc)?.refus, devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).interets[0].debits]).toEqual(['interet', null]);
     clore(banc, auPalier('oui'));
     expect(entreprise(banc)).toEqual({ investi: { [MENEUR]: N1.minimum }, dette: { montant: N1.cout - N1.minimum, creancier: PRETEUR, impayes: 1, majoration: 3 } });
   });
@@ -488,7 +505,7 @@ describe('les intérêts manqués et leur créancier (ADE3 07 l.23, l.27-29)', (
     pratiquer(banc.getState, MENEUR, SALAIRE);
     clore(banc, auPalier('oui'));
     rouvrir(banc);
-    expect(devisDeCloture(banc.getState())!.interets[0]).toMatchObject({ montant: 3 * N1.interet, debits: { [MENEUR]: 3 * N1.interet } });
+    expect(devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).interets[0]).toMatchObject({ montant: 3 * N1.interet, debits: { [MENEUR]: 3 * N1.interet } });
     clore(banc);
     const ref = entrepriseDuHeros(banc.getState(), MENEUR)!;
     expect([entreprise(banc), interetDu(banc.getState(), ref)]).toEqual([
@@ -513,7 +530,7 @@ describe('les intérêts manqués et leur créancier (ADE3 07 l.23, l.27-29)', (
     const banc = monter({ meneur: 2400 });
     fonder(banc, [[MENEUR, N1.minimum]]);
     banc.actions.fenetreChoisir('interlude', 'refus', 'dette', MENEUR);
-    expect(devisDeCloture(banc.getState())!.interets[0].debits).toBeNull();
+    expect(devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).interets[0].debits).toBeNull();
     clore(banc, auPalier('oui'));
     expect([batis(banc), banc.getState().entreprises, faveurs(banc)]).toEqual([[], {}, []]);
   });

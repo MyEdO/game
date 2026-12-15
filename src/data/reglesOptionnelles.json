@@ -1293,6 +1293,20 @@
     "hint": "Lors d’une Entreprise comme la Planification de bataille, le meneur et chaque personne qui participe au jet dépensent une de leurs trois Activités. Si cette option est désactivée, seul le meneur en dépense une."
   },
   {
+    "id": "entre-deux-a-poste-semaines",
+    "type": "reglesOptionnelles",
+    "label": "Entre-deux d’une compagnie à son poste (semaines)",
+    "ref": "LDB 23 l.5",
+    "maison": "LDB 23 l.5 vaut « quelle que soit la durée de la période entre deux aventures » sans fixer cette durée : valeur maison, quatre semaines par défaut.",
+    "group": "Activités",
+    "kind": "param",
+    "default": 4,
+    "min": 1,
+    "max": 52,
+    "step": 1,
+    "hint": "Nombre de semaines au bout desquelles une compagnie qui travaille à son poste clôt son entre-deux : sa paie de la période lui reste, le reste de son argent est dépensé. Par défaut : 4."
+  },
+  {
     "id": "auberge-recueillir-informations-minutes",
     "type": "reglesOptionnelles",
     "label": "Recueillir des informations à l’auberge — durée",
