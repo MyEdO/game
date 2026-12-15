@@ -554,7 +554,7 @@ import { consumeActiveFlag, hasActiveFlag } from '../engine/activeFlags';
 
 /** La garde de la sévérité d'une Blessure critique que `c` inflige avec `arme` : au choix du porteur (`lanceDeuxFois`
  *  `critique`), imposée au plus bas (capacité `critiqueAuPlusBas` de l'arme), un seul jet sans l'une ni l'autre ou avec
- *  les deux, qui s'annulent (valeur maison révisable, #6968). Point de fusion unique. LDB 41 l.170 ; AA 13 l.57 ;
+ *  les deux, qui s'annulent (valeur maison, #6968). Point de fusion unique. LDB 41 l.170 ; AA 13 l.57 ;
  *  CRB 086 l.304 ; CRB 024 l.54 */
 function gardeDuCritique(c: Combatant | undefined | null, arme: Weapon | undefined, cat: Catalogue): DeviationCtx['critTwice'] {
   const auChoix = !!c && lanceDeuxFois(c, 'critique', cat);
