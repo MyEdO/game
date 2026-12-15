@@ -1,7 +1,7 @@
 /**
  * Intimider, Encourager, Seigneur de guerre et le transfert d'Avantage au cœur `4e` (#6165), joués sous le jeu des tests
- * 4e (`DUEL_4E`), depuis le LDB, chacun avec son témoin `5e` (`DUEL_5E`) : LDB 09 l.124-128, l.273, l.287 ;
- * LDB 10 l.1079-1085 ; LDB 14 l.208 ; LDB 21 l.9.
+ * 4e (`DUEL_4E`), depuis le LDB, chacun avec son témoin `5e` (`DUEL_5E`) : LDB 09 l.124-128, l.204-207, l.273, l.287 ;
+ * LDB 10 l.1079-1085 ; LDB 14 l.208 ; LDB 21 l.9 ; LDB 85 l.179 ; M1, M3 de #6901.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -9,7 +9,8 @@ import { testScene } from '../scenes/test-fixture';
 import { apprendre, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_4E, DUEL_5E } from './elanDuDuel.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
-import { aiTurnLog, clearAiTurnLog, openRoundEndCascade, runEnemyAI } from './combatFlow';
+import { advanceTurn, aiTurnLog, clearAiTurnLog, openRoundEndCascade, runEnemyAI } from './combatFlow';
+import { actionGate, offresDeLActif } from './actionRegistry';
 import { combatAdvanceBlocked } from './combatGate';
 import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
@@ -25,6 +26,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
+import type { IdDIntimidation } from './designations';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -54,6 +56,11 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
     applyOps(vif(c), ops as never, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: banc.getState().catalogue });
   };
   const effrayer = (c: Combatant, source: Combatant): void => poser(c, [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: source.id, indice: 2 }]);
+  /** La Peur que l'action `cause` de `source` a posée sur `c`, d'Indice `indice` quand il est nommé. */
+  const effrayerPar = (c: Combatant, source: Combatant, cause: string, indice?: number): void =>
+    poser(c, [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: source.id, cause: { id: cause }, ...(indice !== undefined ? { indice } : {}) }]);
+  /** Chaque Peur de `c` : sa source, sa cause, son Indice. */
+  const causes = (c: Combatant) => (vif(c).psychState ?? []).filter(sousPeur).map((p) => [p.sourceId, p.cause, p.indice]);
   /** Le Test de scène ouvert, jeté au résultat `d100` et validé ; rend son DR. */
   function jeterLeTest(d100: number): number {
     banc.getState().jetLancer('test');
@@ -64,9 +71,10 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
   }
   const peurs = (c: Combatant) => (vif(c).psychState ?? []).filter(sousPeur).map((p) => [p.sourceId, indiceDePeur(p)]);
   const encouragements = (c: Combatant) => (vif(c).activeEffects ?? []).filter((e) => e.testModContexte === 'psych').map((e) => e.testMod);
-  /** L'étape d'Intimider ouverte contre `foeId`, jetée et validée ; rend l'étape et le DR net de l'opposition. */
-  function intimider(foeId: string): { opposant: string | undefined; cibles: string[]; difficulty: string | undefined; net: number } {
-    banc.getState().tenterDIntimider(foeId);
+  /** L'étape de l'action d'intimidation `action` ouverte contre `foeId`, jetée et validée ; rend l'étape et le DR net de
+   *  l'opposition. */
+  function intimider(foeId: string, action: IdDIntimidation = 'intimider'): { opposant: string | undefined; cibles: string[]; difficulty: string | undefined; net: number } {
+    banc.getState().tenterDIntimider(action, foeId);
     const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'intimider')!;
     banc.getState().jetLancer('cascade', etape.id);
     const jete = banc.getState().pendingCascade!.participants.find((s) => s.id === etape.id)!;
@@ -104,28 +112,38 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect([peurs(E[0]), peurs(E[1]), elanDe(vif(H))]).toEqual([[[H.id, 1 + Math.max(0, net - 1)]], [], 0]);
     });
 
-    it('4e : la défense sociale perdue ôte la Peur que le défenseur cause à l’attaquant, pas celle d’une autre source', () => {
-      const { H: [H, A], E: [E] } = combat([herosDeLElan(), herosDeLElan('A')], 1);
+    /** L'attaque de `E` sur `H`, que `H` défend par sa Compétence sociale au résultat `d100`. */
+    function defendre(E: Combatant, H: Combatant, d100: number): void {
+      banc.setState({ pendingDefense: {
+        attackerId: E.id, defenderId: H.id, weapon: vif(E).weapons[0], location: null, defenseEnv: { parade: [], esquive: [] },
+        atk: { roll: 35, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
+        mode: 'parade', def: null, result: null, suite: { mode: 'machine', coup: {} },
+      } as never });
+      banc.getState().jetRegler('defense', 'reaction', 'social');
+      imposerLesD100(d100);
+      banc.getState().jetLancer('defense');
+      banc.getState().jetValider('defense');
+      banc.jusquA((s) => !s.pendingDefense);
+    }
+
+    it('4e : la défense en Intimidation perdue ôte la Peur de ses Intimidations à tous, pas celle de son Trait', () => {
+      const { H: [H], E: [E1, E2, E3] } = combat([herosDeLElan()], 3);
       vif(H).skills = [...vif(H).skills, { id: 'intimidation', characteristic: 'force', advances: 6 }];
-      effrayer(E, H);
-      effrayer(E, A);
-      /** L'attaque de `E` sur `H`, que `H` défend par son Intimidation au résultat `d100`. */
-      const defendre = (d100: number): void => {
-        banc.setState({ pendingDefense: {
-          attackerId: E.id, defenderId: H.id, weapon: vif(E).weapons[0], location: null, defenseEnv: { parade: [], esquive: [] },
-          atk: { roll: 35, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
-          mode: 'parade', def: null, result: null, suite: { mode: 'machine', coup: {} },
-        } as never });
-        banc.getState().jetRegler('defense', 'reaction', 'social');
-        imposerLesD100(d100);
-        banc.getState().jetLancer('defense');
-        banc.getState().jetValider('defense');
-        banc.jusquA((s) => !s.pendingDefense);
-      };
-      defendre(1);
-      expect(peurs(E).map(([s]) => s), 'la défense sociale gagnée : la Peur reste').toEqual([H.id, A.id]);
-      defendre(99);
-      expect(peurs(E).map(([s]) => s)).toEqual([A.id]);
+      effrayerPar(E1, H, 'intimider', 1);
+      effrayerPar(E2, H, 'intimider', 1);
+      effrayer(E3, H);
+      defendre(E1, H, 1);
+      expect([E1, E2, E3].map(peurs), 'la défense gagnée : tout reste').toEqual([[[H.id, 1]], [[H.id, 1]], [[H.id, 2]]]);
+      defendre(E1, H, 99);
+      expect([E1, E2, E3].map(peurs)).toEqual([[], [], [[H.id, 2]]]);
+    });
+
+    it('4e : la défense en Dressage perdue n’ôte rien', () => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+      vif(H).skills = [...vif(H).skills, { id: 'dressage', spec: 'chien', characteristic: 'intelligence', advances: 6 }];
+      effrayerPar(E, H, 'dresser');
+      defendre(E, H, 99);
+      expect(causes(E)).toEqual([[H.id, 'dresser', undefined]]);
     });
 
     it('4e : l’ennemi dont l’Intimidation passe sa frappe intimide sa cible', () => {
@@ -134,6 +152,98 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       tourDeLIA(C, 1);
       banc.abandonner();
       expect(peurs(H).map(([source]) => source)).toEqual([C.id]);
+    });
+
+    it('4e : la cible immunisée à la Psychologie ne prend aucune Peur, et l’IA ne l’intimide pas (#6929)', () => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+      vif(H).psychImmune = true;
+      Object.assign(vif(E).characteristics, { force: 70, 'capacite-de-combat': 10 });
+      clearAiTurnLog();
+      tourDeLIA(E, 1);
+      banc.abandonner();
+      expect([aiTurnLog().map((t) => t.action), peurs(H)]).toEqual([[`melee ${H.id}`], []]);
+      const { H: [I], E: [F] } = combat([herosDeLElan()], 1);
+      vif(F).psychImmune = true;
+      imposerLesD100(96, 1);
+      intimider(F.id);
+      expect([peurs(F), elanDe(vif(I))]).toEqual([[], 1]);
+    });
+  });
+
+  describe('Dresser (LDB 09 l.204-207 ; M1 de #6901)', () => {
+    const CHIEN = 'chien';
+    /** `c` possède Dressage (`spec`). */
+    const dresseur = (c: Combatant, spec = CHIEN): void => { vif(c).skills = [...vif(c).skills, { id: 'dressage', spec, characteristic: 'intelligence', advances: 20 }]; };
+    /** `E` devient un animal de statbloc de la Spécialisation de Dressage `spec`. */
+    const animal = (E: Combatant, spec = CHIEN): void => {
+      const { statblock } = vif(E).porteurDeFiche!;
+      vif(E).porteurDeFiche = { statblock: { ...statblock!, specialisationDeDressage: spec } };
+    };
+    /** L'offre de Dresser de l'actif `c`, et son verdict contre `cible` ; rien quand elle n'est pas offerte. */
+    const offre = (c: Combatant, cible: Combatant) => {
+      const s = banc.getState();
+      const ctx = { scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue };
+      return offresDeLActif({ ...ctx, state: s }).some((o) => o.actionId === 'dresser') ? { gate: actionGate('dresser', { ...ctx, args: { targetId: cible.id } }) } : undefined;
+    };
+    /** Le Turn courant finit ; la pause de début de Round, s'il en ouvre une, se valide. */
+    const finDuTour = (): void => {
+      advanceTurn(banc.getState, banc.setState);
+      if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
+    };
+
+    it('4e : offert contre un animal de sa Spécialisation, de statbloc comme du Bestiaire ; fermé contre un autre', () => {
+      const { H: [H], E: [E1, E2, E3] } = combat([herosDeLElan()], 3);
+      expect(offre(H, E1), 'sans Dressage').toBeUndefined();
+      dresseur(H);
+      animal(E1);
+      vif(E2).porteurDeFiche = { ref: 'chien-de-garde' };
+      animal(E3, 'cheval');
+      expect([E1, E2, E3].map((e) => offre(H, e)?.gate.ok)).toEqual([true, true, false]);
+    });
+
+    it('5e témoin : jamais offert', () => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
+      dresseur(H);
+      animal(E);
+      expect(offre(H, E)).toBeUndefined();
+    });
+
+    it('4e : réussi, la Peur de cause Dresser sans Indice, +1 Avantage, levée à la fin du prochain tour du dresseur sans Test en fin de Round', () => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+      dresseur(H);
+      animal(E);
+      imposerLesD100(96, 1);
+      const { opposant, cibles } = intimider(E.id, 'dresser');
+      vi.restoreAllMocks();
+      expect([opposant, cibles], 'opposé par l’animal seul').toEqual([E.id, [E.id]]);
+      expect([causes(E), elanDe(vif(H))]).toEqual([[[H.id, 'dresser', undefined]], 1]);
+      expect(offre(H, E)?.gate.ok, 'l’animal déjà tenu').toBe(false);
+      finDuTour();
+      expect(causes(E), 'la fin du tour du dresseur').toEqual([[H.id, 'dresser', undefined]]);
+      finDuTour();
+      expect([banc.getState().battle!.round, causes(E)], 'la fin du Round, sans Test étendu').toEqual([2, [[H.id, 'dresser', undefined]]]);
+      expect(banc.getState().battle!.order[banc.getState().battle!.turn], 'prémisse : le tour du dresseur').toBe(H.id);
+      finDuTour();
+      expect(causes(E)).toEqual([]);
+    });
+
+    it('4e : raté, rien', () => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+      dresseur(H);
+      animal(E);
+      imposerLesD100(1, 96);
+      intimider(E.id, 'dresser');
+      expect([causes(E), elanDe(vif(H))]).toEqual([[], 0]);
+    });
+
+    it('4e : l’animal immunisé à la Psychologie ne prend aucune Peur (#6929)', () => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+      dresseur(H);
+      animal(E);
+      vif(E).psychImmune = true;
+      imposerLesD100(96, 1);
+      intimider(E.id, 'dresser');
+      expect(causes(E)).toEqual([]);
     });
   });
 

@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import {
   psychBranchOps, sousPeur, isAfflictionActive, endEncounterPsych, type PsychAffliction,
 } from './psychology';
-import { applyOps } from './ops';
+import { applyOps, opSansObjet } from './ops';
 import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
 import type { Combatant } from './types';
@@ -30,6 +30,7 @@ const devenue = psychologies.find((p) => p.id === devenant?.becomes?.id);
 const etendue = psychologies.find((p) => p.resolution === 'etendu');
 const ciblee = psychologies.find((p) => p.cibles && !p.targetCauses);
 const nonCiblee = psychologies.find((p) => !p.cibles && !p.becomes);
+const sansIndice = psychologies.find((p) => !p.cibles && !p.becomes && p.resolution !== 'etendu');
 const groupe = groups[0];
 
 describe('préconditions de forme', () => {
@@ -39,6 +40,7 @@ describe('préconditions de forme', () => {
     expect(etendue).toBeDefined();
     expect(ciblee).toBeDefined();
     expect(nonCiblee).toBeDefined();
+    expect(sansIndice).toBeDefined();
     expect(groupe).toBeDefined();
   });
 });
@@ -50,7 +52,7 @@ describe('schéma de la pose d’auteur (LDB 21 l.56, l.17-19)', () => {
     const refus = parse(opPsy.pose(devenant!.id));
     expect(refus.success).toBe(false);
     expect(JSON.stringify(refus.error?.issues)).toMatch(/becomes/);
-    expect(parse(opPsy.pose(devenue!.id)).success).toBe(true);
+    expect(parse(opPsy.pose(devenue!.id, { indice: 1 })).success).toBe(true);
   });
 
   it('une Cible n’est admise que sur un type ciblé, pour la pose comme pour l’octroi', () => {
@@ -77,9 +79,15 @@ describe('schéma de la pose d’auteur (LDB 21 l.56, l.17-19)', () => {
   });
 
   it('les champs de RÉSOLUTION ne s’écrivent pas en donnée', () => {
-    for (const champ of [{ sourceId: 'x' }, { calmeDR: 1 }, { surmontee: true }, { lastTestRound: 1 }, { fromTest: true }]) {
-      expect(parse({ ...opPsy.pose(etendue!.id), ...champ }).success, JSON.stringify(champ)).toBe(false);
+    expect(parse(opPsy.pose(etendue!.id, { indice: 1 })).success, 'prémisse : la pose nue est admise').toBe(true);
+    for (const champ of [{ sourceId: 'x' }, { cause: { id: 'intimider' } }, { calmeDR: 1 }, { surmontee: true }, { lastTestRound: 1 }, { fromTest: true }]) {
+      expect(parse({ ...opPsy.pose(etendue!.id, { indice: 1 }), ...champ }).success, JSON.stringify(champ)).toBe(false);
     }
+  });
+
+  it('une pose d’auteur d’un état à Test étendu nomme son Indice (LDB 21 l.25)', () => {
+    expect(parse(opPsy.pose(etendue!.id)).success).toBe(false);
+    expect(parse(opPsy.pose(sansIndice!.id)).success).toBe(true);
   });
 });
 
@@ -114,6 +122,22 @@ describe('upsert de la pose (LDB 21 l.9, l.25, l.54-56)', () => {
     const c = porteur();
     applyOps(c, psychBranchOps({ kind: type(), sourceId: 'src', indice: 3 }, { success: false, calmeDR: 1, surmontee: false }), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.psychState![0]).toMatchObject({ fromTest: true, calmeDR: 1, surmontee: false });
+  });
+
+  it('la Peur qu’une action de la source cause est une entrée de plus, et le Test étendu de chacune ne met à jour que la sienne (LDB 09 l.287 ; LDB 21 l.25)', () => {
+    const c = porteur([{ type: type(), sourceId: 'src', indice: 2, calmeDR: 0 }]);
+    applyOps(c, [opPsy.pose(type(), { indice: 1, sourceId: 'src', cause: { id: 'intimider' }, calmeDR: 0 })], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    expect(c.psychState!.map((p) => [p.cause, p.indice])).toEqual([[undefined, 2], ['intimider', 1]]);
+    applyOps(c, psychBranchOps({ kind: type(), sourceId: 'src', cause: 'intimider', indice: 1 }, { success: true, calmeDR: 1, surmontee: true, round: 1 }), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    expect(c.psychState!.map((p) => [p.cause, !!p.surmontee])).toEqual([[undefined, false], ['intimider', true]]);
+  });
+
+  it('deux poses sans cause d’un même état et d’une même source ne font qu’une entrée, la seconde sans objet', () => {
+    const c = porteur();
+    applyOps(c, [opPsy.pose(sansIndice!.id)], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    expect(opSansObjet(c, opPsy.pose(sansIndice!.id), {})).toMatchObject({ op: 'beginPsych' });
+    applyOps(c, [opPsy.pose(sansIndice!.id)], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    expect(c.psychState).toHaveLength(1);
   });
 
   it('une pose d’auteur d’un Trait ciblé le fait subir', () => {
