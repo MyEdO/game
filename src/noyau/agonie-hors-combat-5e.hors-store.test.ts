@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { COND, hasCondition, poserLEtat, setConditionGainedHook } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { TIME_COST } from '../engine/timeCost';
 import type { Combatant } from '../engine/types';
@@ -89,6 +89,23 @@ describe('Hors combat, l’entretien des Rounds au cœur 5e', () => {
     lesDesA(8, 95, () => avancer(2));
     expect(porteur().roundsAvantMortParCritiques).toBe(1);
     expect(porteur().dead).toBeFalsy();
+  });
+
+  it('à zéro sans Hémorragique, 30 Rounds ne posent ni ne font regagner l’Inconscient (CRB 038 l.9)', () => {
+    const { journal, avancer, porteur } = groupe(blesseDeTest(0, { id: 'h', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 30 } }));
+    const reactions: string[] = [];
+    const precedent = setConditionGainedHook((c, id, faits) => {
+      if (id === COND.inconscient) reactions.push(c.id);
+      precedent?.(c, id, faits);
+    });
+    try {
+      avancer(30);
+    } finally {
+      setConditionGainedHook(precedent);
+    }
+    expect(hasCondition(porteur(), COND.inconscient, catalogue)).toBe(false);
+    expect(faitsDe(journal).filter((f) => f.genre === 'etat' && f.id === COND.inconscient)).toEqual([]);
+    expect(reactions).toEqual([]);
   });
 
   it.each([{ lots: [3] }, { lots: [2, 1] }, { lots: [1, 1, 1] }, { lots: [8] }])(

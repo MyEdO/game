@@ -110,7 +110,7 @@ export function carteDeLustrie(cat: Catalogue): WorldMap {
     port('swamp-town', 65, 39, 1, structures(3, 1, 1, 0, monument('benediction-de-chance', 'ranald')), ['bois-terre', 'produits-de-luxe-terre'], ['vivres']),
     // Santa Magritta n'a pas d'inventaire imprimé. Deux fermes nourrissent le port et la salle (#6499).
     port('santa-magritta', 65, 70, 2, structures(2, 1, 1, 1), ['bois-terre', 'commerce-terre'], ['armement', 'vivres']),
-    port('citadelle-du-crepuscule', 72, 89, 4, structures(6, 5, 2, 0, monument('benediction-de-protection', 'myrmidia'), 'Quartiers de l’amiral'), ['commerce-terre'], ['bois-terre']),
+    port('citadelle-du-crepuscule', 72, 89, 4, structures(6, 6, 2, 0, monument('benediction-de-protection', 'myrmidia'), 'Quartiers de l’amiral'), ['commerce-terre'], ['bois-terre']),
   ];
   const routes: Route[] = [];
   const ports = comptoirs.map(({ etapes, ...p }) => {

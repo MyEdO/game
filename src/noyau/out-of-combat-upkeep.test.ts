@@ -1,19 +1,22 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { hasCondition, stacks } from '../engine/conditions';
+import { hasCondition, poserLEtat, setConditionGainedHook, stacks } from '../engine/conditions';
+import { faitsDe } from '../engine/faits';
 import { resolveSoinDEtat } from '../engine/healing';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resolveCritique } from '../engine/critical';
-import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
-import type { Combatant } from '../engine/types';
+import type { ActiveEffect, Combatant } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { applyCriticalToTarget } from './combatFlow';
+import { garderLesFichesDesPnj } from './combatPlacement';
 import { battleRng } from './battleRng';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 
@@ -184,7 +187,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     const immunise = () => Object.assign(mk({ id: 'Immune', conditions: [{ id: 'en-flammes', value: 1 }] }), { traits: [{ id: 'immunite', arg: 'feu' }] });
     const auRound = immunise();
     const sondeAuRound = espionneEffets(auRound, []);
-    avancer(decor([auRound]), 1);
+    avancer(decor([auRound]), 2);
     const immune = immunise();
     const sonde = espionneEffets(immune, []);
     const banc = decor([immune]);
@@ -244,6 +247,25 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(hasCondition(porteur(banc, c), 'a-terre')).toBe(true);
   });
 
+  it('à 0 PB, l’Inconscient du seuil tombe une fois : une ligne, une réaction en 30 Rounds (LDB 18 l.15 ; LDB 16 l.115)', () => {
+    const c = mk({ current: 0, endurance: 30 });
+    const banc = decor([c]);
+    const journal = capterLesEntrees(banc);
+    const reactions: string[] = [];
+    const precedent = setConditionGainedHook((porteurDeLEtat, id, faits) => {
+      if (id === 'inconscient') reactions.push(porteurDeLEtat.id);
+      precedent?.(porteurDeLEtat, id, faits);
+    });
+    try {
+      avancer(banc, 30);
+    } finally {
+      setConditionGainedHook(precedent);
+    }
+    expect(faitsDe(journal).filter((f) => f.genre === 'etat' && f.id === 'inconscient')).toEqual([expect.objectContaining({ cible: c.id, valeur: 1 })]);
+    expect(reactions).toEqual([c.id]);
+    expect(stacks(porteur(banc, c), 'inconscient')).toBe(1);
+  });
+
   it.each([1, 0])('hémorragie mortelle : le sort du héros dépend de sa réserve de Destin (%s)', (fate) => {
     const c = mk({ current: 3, conditions: [{ id: 'hemorragique', value: 3 }], fate });
     const banc = decor([c], { graine: 7 });
@@ -261,5 +283,130 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     avancer(banc);
     expect(porteur(banc, c).dead).toBeFalsy();
     expect(porteur(banc, c).fate).toBe(0);
+  });
+});
+
+/** Les porteurs d'un rejeu, et sa minute de départ (`gameTime`), le départ de la campagne par défaut. */
+type PorteursDuRejeu = { party: Combatant[]; gardees?: Combatant[]; gameTime?: number };
+
+/** #6400 : `minutes` d'un pas, puis minute par minute, chacune sur un banc neuf de même graine, chaque Test d'entretien
+ *  réussi au d100 de 10. Rend, pour chaque rejeu, ce qui doit être égal (`egal` : porteurs du groupe et fiches gardées,
+ *  journal capté, étapes drainées, réactions aux États, graine, heure) et le pas de chaque réaction (`pasDesReactions`). */
+function deuxRejeux(catalogue: Catalogue, porteurs: (cat: Catalogue) => PorteursDuRejeu, minutes: number) {
+  const rejouer = (pas: number[]) => {
+    const { party, gardees, gameTime } = porteurs(catalogue);
+    const banc = ouvrirLeBanc({ graine: 1, desFixes: true, catalogue, etat: { party, ...(gameTime === undefined ? {} : { gameTime }) } });
+    if (gardees) garderLesFichesDesPnj(banc.getState, banc.setState, gardees, 'ailleurs');
+    const journal = capterLesEntrees(banc);
+    const etapes: string[] = [];
+    const reactions: string[] = [];
+    const pasDesReactions: number[] = [];
+    let n = 0;
+    const precedent = setConditionGainedHook((c, id, faits) => {
+      reactions.push(`${c.id}:${id}`);
+      pasDesReactions.push(n);
+      precedent?.(c, id, faits);
+    });
+    try {
+      for (const m of pas) {
+        n += m;
+        banc.getState().avancerLeTemps(m * TIME_COST.combatRound);
+        etapes.push(...draineEtapes(banc.getState, 50, () => 10).map((e) => e.kind));
+      }
+    } finally {
+      setConditionGainedHook(precedent);
+    }
+    const s = banc.getState();
+    const egal = structuredClone({ party: s.party, fichesDesPnj: s.fichesDesPnj, pnjsHeberges: s.pnjsHeberges, journal, etapes, reactions, graine: battleRng().graine(), gameTime: s.gameTime });
+    return { egal, pasDesReactions };
+  };
+  return { dUnPas: rejouer([minutes]), parMinute: rejouer(Array.from({ length: minutes }, () => 1)) };
+}
+
+const aZero = (id = 'h1', endurance = 30) => mk({ id, current: 0, endurance });
+const avec = (c: Combatant, changer: (c: Combatant) => void) => { changer(c); return c; };
+const effetEnRounds = (left: number): ActiveEffect => ({ label: 'Bénédiction', bonus: 10, characteristic: 'capacite-de-combat', duration: { scale: 'rounds', left } });
+const inconscientPorte = (id = 'h1') => mk({ id, current: 0, endurance: 30, conditions: [{ id: 'inconscient', value: 1 }] });
+
+describe.each([
+  ['ldb', () => catalogueDuBanc()],
+  ['aa', () => catalogueDuBanc({ 'combat-aa-blessures': 'aa' })],
+  ['crb', () => catalogueDuJeu5e()],
+] as const)('#6400 — N minutes d’un pas valent N pas d’une minute (%s)', (regime, catalogueDuRegime) => {
+  const oracle = (porteurs: (cat: Catalogue) => PorteursDuRejeu, minutes: number) => {
+    const { dUnPas, parMinute } = deuxRejeux(catalogueDuRegime(), porteurs, minutes);
+    expect(dUnPas.egal).toEqual(parMinute.egal);
+    return { ...dUnPas.egal, pasDesReactions: parMinute.pasDesReactions };
+  };
+  const inconscients = (r: ReturnType<typeof oracle>) => faitsDe(r.journal).filter((f) => f.genre === 'etat' && f.id === 'inconscient');
+  const jets = (r: ReturnType<typeof oracle>) => r.journal.filter((e) => e.sorte === 'jet');
+
+  it.runIf(regime !== 'crb')('muet, la fenêtre franchit deux seuils : chaque État tombe à son Round, une ligne chacun (LDB 18 l.15)', () => {
+    const r = oracle(() => ({ party: [aZero('be3', 30), aZero('be2', 20)] }), 10);
+    expect(inconscients(r).map((f) => f.cible)).toEqual(['be2', 'be3']);
+    expect(r.pasDesReactions).toEqual([3, 4]);
+  });
+
+  it.runIf(regime !== 'crb')('Inconscient durable porté avant le seuil : une réaction, au Round du franchissement seul (LDB 18 l.15 ; LDB 16 l.115)', () => {
+    const r = oracle(() => ({ party: [inconscientPorte()] }), 8);
+    expect(r.reactions).toEqual(['h1:inconscient']);
+    expect(r.pasDesReactions).toEqual([4]);
+  });
+
+  it.runIf(regime !== 'crb')('la limite sous le compte, rien de porté : une pose au Round suivant, puis aucune (LDB 18 l.15)', () => {
+    const r = oracle(() => ({ party: [avec(aZero(), (c) => { c.roundsAtZero = 5; })] }), 10);
+    expect(inconscients(r)).toHaveLength(1);
+    expect(r.pasDesReactions).toEqual([1]);
+  });
+
+  it('muet, État déjà porté, les 1 439 Rounds d’une journée, minuit non franchi (LDB 16 l.115 ; CRB 038 l.9)', () => {
+    const r = oracle((cat) => ({ party: [inconscientPorte()], gameTime: dayIndex(campaignStart(cat)) * MINUTES_PER_DAY }), MINUTES_PER_DAY - 1);
+    expect(stacks(r.party[0], 'inconscient')).toBe(1);
+  });
+
+  it('Hémorragique à 0 Blessure : rien n’est sauté, les dés tombent aux mêmes Rounds (LDB 16 l.105 ; AA 07 l.5-7 ; CRB 042 l.53-55)', () => {
+    const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] })] }), 10);
+    expect(jets(r).length + r.etapes.length).toBeGreaterThan(1);
+  });
+
+  it('critiques au-delà de la limite : la mort au même Round (LDB 18 l.34 ; CRB 038 l.92)', () => {
+    const r = oracle((cat) => ({ party: [avec(mk({ current: regime === 'crb' ? 5 : 0, endurance: 30 }), (c) => {
+      c.criticalWounds = 4;
+      if (regime === 'crb') poserLEtat(c, 'inconscient', 1, cat, { auteur: 'source', pose: { causeDInconscience: 'attaque' } });
+    })] }), 10);
+    expect(r.party[0].dead).toBe(true);
+  });
+
+  it.runIf(regime === 'crb')('suffocation en cours (CRB 037 l.51)', () => {
+    const r = oracle(() => ({ party: [avec(aZero(), (c) => {
+      c.activeEffects = [{ label: 'Noyade', bonus: 0, duration: { scale: 'clock', until: Number.MAX_SAFE_INTEGER }, suffocates: true }];
+    })] }), 10);
+    expect(r.party[0].dead).toBe(true);
+  });
+
+  it.runIf(regime !== 'aa')('une durée en Rounds échoit dans la fenêtre (LDB 47 l.311)', () => {
+    const r = oracle(() => ({ party: [avec(aZero(), (c) => { c.activeEffects = [effetEnRounds(6)]; })] }), 20);
+    expect(r.party[0].activeEffects).toEqual([]);
+  });
+
+  it.runIf(regime !== 'aa')('une échéance d’horloge posée par un Round tombe dans la fenêtre, avant le seuil d’un autre porteur', () => {
+    const r = oracle(() => ({ party: [aZero('be5', 50), avec(inconscientPorte(), (c) => {
+      c.roundsAtZero = 10;
+      c.activeEffects = [{ label: 'Chute', bonus: 0, duration: { scale: 'rounds', left: 2 }, opsPerRound: [{ op: 'condition', id: { id: 'a-terre' }, value: 1, durationMinutes: 1 }] }];
+    })] }), 20);
+    expect(r.party[1].activeEffects).toEqual([]);
+    expect(hasCondition(r.party[1], 'a-terre')).toBe(false);
+  });
+
+  it.runIf(regime !== 'aa')('deux porteurs, l’un muet, l’autre parle au Round 6 : même ordre des lignes', () => {
+    const r = oracle(() => ({ party: [inconscientPorte('muet'), avec(aZero('parle', 50), (c) => { c.activeEffects = [effetEnRounds(6)]; })] }), 20);
+    expect(r.party[1].activeEffects).toEqual([]);
+  });
+
+  it.runIf(regime !== 'aa')('un PNJ gardé à 0 Blessure, hébergé puis libéré (#5350)', () => {
+    const pnj = combattantDeTest({ id: 'pnj', label: 'PNJ', kind: 'pnj', characteristics: { endurance: 30 }, wounds: blessuresDeBase(10, 0) });
+    const r = oracle(() => ({ party: [], gardees: [structuredClone(pnj)] }), 20);
+    expect(r.pnjsHeberges).toEqual([]);
+    expect(r.fichesDesPnj.map((g) => g.fiche.roundsAtZero)).toEqual([regime === 'crb' ? undefined : 20]);
   });
 });
