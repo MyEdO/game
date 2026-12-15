@@ -705,6 +705,7 @@ export const fr = {
   'ecran.chute': 'Chute de {m}\u00a0m',
   'ecran.aideMedicale': 'Aide Médicale',
   'ecran.ivresse': 'Ivresse',
+  'ecran.ivresse.dissipee': 'dissipée',
   'ecran.experience': 'PX',
   'ecran.prix.achat': 'Prix d’achat',
   'ecran.prix.vente': 'Prix de vente',
@@ -717,6 +718,7 @@ export const fr = {
   'ecran.objet.intacte': 'sans dommage',
   'ecran.objet.sauvee': 'Sauvegarde tenue',
   'ecran.objet.imperdable': 'Sauvegarde sans dé',
+  'ecran.objet.reparee': 'réparé',
   'ecran.action': 'Action',
   'ecran.action.libre': 'disponible',
   'ecran.action.prise': 'jouée',
@@ -2907,7 +2909,8 @@ export const fr = {
   'mf.trocExige': 'Troc : il faut {n} × {label} à céder ({dispo} disponible(s)).',
   'mf.trocSansStock': 'Troc : stock insuffisant chez le marchand.',
   'mf.bourseInsuffisantePourLaReparation': 'Bourse insuffisante pour réparer {label}.',
-  'mf.reparationFaite': 'Réparation : {label}.',
+  'mf.reparation': 'Réparation',
+  'mf.reparationFaite': '{name} fait réparer {objet}.',
   'mf.rechercheSansDisponibilite': 'Ce marché ne tient pas de Disponibilité : rien à chercher.',
   'mf.rechercheHorsDuGroupe': 'La recherche active n’est pas proposée à une compagnie hors du groupe.',
   'mf.rienARefuser': 'Aucun marché négocié de ce côté à refuser.',
@@ -4754,7 +4757,7 @@ export const fr = {
   // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.471-487).
   'drunk.failedTest': '{name} : {n} échec(s) à l’alcool, {malus} aux CC, CT, Ag, Dex et Int.',
   'drunk.isDrunk': '{name} est IVRE ! {desc}',
-  'drunk.soberUp': '{name} dessoûle (effets dissipés après {h} h).',
+  'drunk.soberUp': '{name} dessoûle.',
 
   // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items.ts`, `ammo.*`, hint
   // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.410-424).
