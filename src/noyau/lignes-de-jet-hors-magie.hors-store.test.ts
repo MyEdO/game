@@ -177,7 +177,7 @@ describe('flux figés : la ligne posée à l’ouverture est celle que le résol
     const falaise = emptyScene('scene-test', 4, 4, banc.getState().catalogue);
     falaise.layers[0].height = Array.from({ length: 16 }, (_, i) => (i === 2 ? 4 : 0));
     banc.setState({ battle: null, mode: 'exploration', party: [heros()], partyPos: { x: 2, y: 0 }, scene: falaise, pendingCascade: null });
-    banc.getState().franchirLArete({ x: 2, y: 1 });
+    banc.getState().franchirLArete({ x: 2, y: 1 }, 'chute');
     const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
     banc.getState().jetRegler('cascade', 'choix', 'tenter', courante().id);
     banc.getState().jetValider('cascade');
