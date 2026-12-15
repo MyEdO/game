@@ -79,7 +79,7 @@ export default {
       arret: {
         ruban: 'Panne de vapeur', titre: 'Fuite de vapeur', ou: 'À la chaudière', jour: true, vignette: 'chaudiere',
         texte: 'Fuite de vapeur : un jet de vapeur jaillit de la chaudière. La personne qui s’occupe du moteur doit réussir un Test d’Initiative sous peine d’être ébouillantée et de subir 1d10–5 Dégâts (1 minimum), qui ignorent l’Armure.',
-        de: { valeur: 47, de: 'd100' },
+        de: 47,
       },
       fenetre: {
         titre: 'Test d’Initiative',
