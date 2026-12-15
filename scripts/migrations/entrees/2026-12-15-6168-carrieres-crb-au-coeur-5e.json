@@ -1,0 +1,514 @@
+[
+  {
+    "id": "conseiller-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "agitateur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "apothicaire-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "artisan-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "artiste-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "bailli-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "mendiant-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "batelier-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "chasseur-de-primes-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "cavalier-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "charlatan-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "cocher-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "duelliste-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "ingenieur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "saltimbanque-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "emissaire-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "receleur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "flagellant-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "pilleur-de-tombes-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "garde-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "sorcier-de-village-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "herboriste-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "chasseur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "enqueteur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "entremetteur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "chevalier-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "juriste-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "marchand-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "messager-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "mineur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "mystique-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "noble-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "nonne-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "hors-la-loi-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "colporteur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "medecin-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "nautonier-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "gladiateur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "pretre-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "spadassin-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "ranconneur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "ratier-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "patrouilleur-fluvial-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "femme-du-fleuve-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "patrouilleur-routier-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "marin-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "erudit-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "eclaireur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "serviteur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "tueur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "contrebandier-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "soldat-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "espion-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "debardeur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "voleur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "bourgeois-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "villageois-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "intendant-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "pretre-guerrier-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "milicien-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "sorcier-dissident-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "repurgateur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "sorcier-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  },
+  {
+    "id": "naufrageur-5e",
+    "avant": "2507c5be06b0d6f6",
+    "apres": {
+      "gatedByRule": null,
+      "coeur": "5e"
+    }
+  }
+]

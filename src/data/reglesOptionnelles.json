@@ -964,7 +964,8 @@
     "group": "Création",
     "kind": "flag",
     "default": false,
-    "hint": "Ajoute les 64 Carrières du livre de base 5e aux Carrières du Livre de base et des suppléments, ouvertes à tout héros ; leurs Compétences, Talents et Possessions se jouent par leurs équivalents 4e. Désactivé par défaut."
+    "coeur": "4e",
+    "hint": "Sous le cœur 4e, ajoute les 64 Carrières du livre de base 5e aux Carrières du Livre de base et des suppléments, chacune ouverte aux races de sa Classe et offerte au tirage avec sa jumelle 4e ; leurs Compétences, Talents et Possessions se jouent par leurs équivalents 4e. Désactivé par défaut."
   },
   {
     "id": "creation-signes-astraux",
