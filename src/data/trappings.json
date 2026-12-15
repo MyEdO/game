@@ -40,7 +40,34 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.87"
+        },
+        "qualities": [
+          {
+            "id": "defensive"
+          },
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "inoffensive"
+          }
+        ],
+        "damage": {
+          "plusBF": true,
+          "flat": 3
+        }
+      }
+    ]
   },
   {
     "id": "hallebarde",
@@ -91,7 +118,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -102,6 +130,20 @@
           "taille",
           "empaleuse"
         ]
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.85"
+        },
+        "damage": {
+          "plusBF": true,
+          "flat": 5
+        }
       }
     ],
     "matiere": "metal"
@@ -145,7 +187,36 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.88, l.98"
+        },
+        "qualities": [
+          {
+            "id": "rapide"
+          },
+          {
+            "id": "empaleuse"
+          }
+        ],
+        "manieAussi": {
+          "armes-d-hast": {
+            "removeQualities": [
+              "rapide"
+            ],
+            "damageBonus": -1,
+            "mains": 1
+          }
+        }
+      }
+    ]
   },
   {
     "id": "pique",
@@ -186,7 +257,19 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.86"
+        }
+      }
+    ]
   },
   {
     "id": "mains-nues",
@@ -216,7 +299,19 @@
     "source": {
       "book": "livre-de-base",
       "page": 294
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.69"
+        }
+      }
+    ]
   },
   {
     "id": "coup-de-poing",
@@ -249,7 +344,19 @@
     "shape": {
       "id": "poing"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.68"
+        }
+      }
+    ]
   },
   {
     "id": "arme-improvisee",
@@ -286,12 +393,31 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
           "page": 91,
           "note": "AA 08 l.135"
+        },
+        "qualities": [
+          {
+            "id": "desequilibree"
+          },
+          {
+            "id": "inoffensive"
+          }
+        ]
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.63"
         },
         "qualities": [
           {
@@ -346,7 +472,29 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.62"
+        },
+        "qualities": [
+          {
+            "id": "desequilibree"
+          }
+        ],
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "bouclier",
@@ -425,7 +573,8 @@
           "silver": 0,
           "brass": 0
         },
-        "reach": "Personnelle"
+        "reach": "Personnelle",
+        "enc": 2
       }
     ]
   },
@@ -582,6 +731,10 @@
           "gold": 1,
           "silver": 0,
           "brass": 0
+        },
+        "enc": 1,
+        "subType": {
+          "id": "escrime"
         }
       }
     ]
@@ -625,7 +778,19 @@
       "id": "ceinture_avant"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.61"
+        }
+      }
+    ]
   },
   {
     "id": "dague",
@@ -662,7 +827,19 @@
       "id": "ceinture_d"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.60"
+        }
+      }
+    ]
   },
   {
     "id": "cimeterre",
@@ -917,7 +1094,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -939,6 +1117,24 @@
             }
           ]
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.72, l.96"
+        },
+        "qualities": [
+          {
+            "id": "devastatrice"
+          },
+          {
+            "id": "empaleuse"
+          }
+        ]
       }
     ],
     "matiere": "metal"
@@ -987,7 +1183,25 @@
         "aPied": true
       }
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.71"
+        },
+        "availability": "rare",
+        "price": {
+          "gold": 4,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "epee-batarde",
@@ -1035,7 +1249,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -1055,6 +1270,35 @@
             "mains": 1
           }
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.90, l.100"
+        },
+        "price": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "manieAussi": {
+          "base": {
+            "qualites": [
+              {
+                "id": "desequilibree"
+              }
+            ],
+            "removeQualities": [
+              "devastatrice"
+            ],
+            "mains": 1
+          }
+        },
+        "enc": 2
       }
     ],
     "matiere": "metal"
@@ -1108,7 +1352,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -1116,6 +1361,27 @@
           "note": "AA 08 l.360"
         },
         "availability": "commune"
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.91"
+        },
+        "qualities": [
+          {
+            "id": "devastatrice"
+          },
+          {
+            "id": "taille"
+          },
+          {
+            "id": "desequilibree"
+          }
+        ]
       }
     ],
     "matiere": "metal"
@@ -1165,7 +1431,37 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.93"
+        },
+        "qualities": [
+          {
+            "id": "devastatrice"
+          },
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "desequilibree"
+          }
+        ],
+        "availability": "limitee",
+        "price": {
+          "gold": 4,
+          "silver": 0,
+          "brass": 0
+        },
+        "reach": "Longue"
+      }
+    ]
   },
   {
     "id": "pioche-a-deux-mains",
@@ -1212,7 +1508,36 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.92"
+        },
+        "qualities": [
+          {
+            "id": "devastatrice"
+          },
+          {
+            "id": "perforante"
+          },
+          {
+            "id": "desequilibree"
+          }
+        ],
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        },
+        "reach": "Longue"
+      }
+    ]
   },
   {
     "id": "zweihander",
@@ -1257,7 +1582,24 @@
       "id": "dos"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.94"
+        },
+        "price": {
+          "gold": 16,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "fleuret",
@@ -1310,7 +1652,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -1331,6 +1674,16 @@
             "id": "empaleuse"
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.75"
+        }
       }
     ],
     "matiere": "metal"
@@ -1377,7 +1730,19 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.77"
+        }
+      }
+    ]
   },
   {
     "id": "fleau",
@@ -1420,7 +1785,34 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.80"
+        },
+        "qualities": [
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "a-enroulement"
+          },
+          {
+            "id": "desequilibree"
+          }
+        ],
+        "damage": {
+          "plusBF": true,
+          "flat": 4
+        }
+      }
+    ]
   },
   {
     "id": "fleau-a-grain",
@@ -1465,7 +1857,35 @@
     },
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.81"
+        },
+        "qualities": [
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "imprecise"
+          }
+        ],
+        "price": {
+          "gold": 0,
+          "silver": 5,
+          "brass": 0
+        },
+        "reach": "Longue",
+        "enc": 2,
+        "hands": 2
+      }
+    ]
   },
   {
     "id": "fleau-d-armes",
@@ -1515,7 +1935,38 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.82"
+        },
+        "qualities": [
+          {
+            "id": "devastatrice"
+          },
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "a-enroulement"
+          },
+          {
+            "id": "desequilibree"
+          }
+        ],
+        "damage": {
+          "plusBF": true,
+          "flat": 5
+        },
+        "enc": 3
+      }
+    ]
   },
   {
     "id": "brise-epee",
@@ -1594,7 +2045,16 @@
           {
             "id": "piege-lame"
           }
-        ]
+        ],
+        "availability": "rare",
+        "damage": {
+          "plusBF": true,
+          "flat": 1
+        },
+        "enc": 0,
+        "subType": {
+          "id": "escrime"
+        }
       }
     ],
     "matiere": "metal"
@@ -1676,7 +2136,12 @@
           {
             "id": "parade"
           }
-        ]
+        ],
+        "availability": "limitee",
+        "reach": "Courte",
+        "subType": {
+          "id": "escrime"
+        }
       }
     ],
     "matiere": "metal"
@@ -1722,7 +2187,20 @@
     "rangement": {
       "id": "dos"
     },
-    "organicProjectile": true
+    "organicProjectile": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.173"
+        },
+        "range": 50
+      }
+    ]
   },
   {
     "id": "arbalete-de-poing",
@@ -1763,7 +2241,30 @@
     "rangement": {
       "id": "ceinture_d"
     },
-    "organicProjectile": true
+    "organicProjectile": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.174"
+        },
+        "qualities": [
+          {
+            "id": "pistolet"
+          },
+          {
+            "id": "recharge",
+            "value": 1
+          }
+        ],
+        "availability": "rare",
+        "range": 20
+      }
+    ]
   },
   {
     "id": "arbalete-lourde",
@@ -1809,7 +2310,36 @@
     "rangement": {
       "id": "dos"
     },
-    "organicProjectile": true
+    "organicProjectile": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.175"
+        },
+        "qualities": [
+          {
+            "id": "recharge",
+            "value": 2
+          }
+        ],
+        "availability": "limitee",
+        "damage": {
+          "plusBF": false,
+          "flat": 10
+        },
+        "price": {
+          "gold": 8,
+          "silver": 0,
+          "brass": 0
+        },
+        "range": 60
+      }
+    ]
   },
   {
     "id": "arc",
@@ -1847,7 +2377,23 @@
     "rangement": {
       "id": "dos"
     },
-    "organicProjectile": true
+    "organicProjectile": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.169"
+        },
+        "damage": {
+          "plusBF": true,
+          "flat": 4
+        }
+      }
+    ]
   },
   {
     "id": "arc-court",
@@ -1885,7 +2431,24 @@
     "rangement": {
       "id": "dos"
     },
-    "organicProjectile": true
+    "organicProjectile": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.171"
+        },
+        "damage": {
+          "plusBF": true,
+          "flat": 3
+        },
+        "range": 40
+      }
+    ]
   },
   {
     "id": "arc-elfique",
@@ -1972,7 +2535,25 @@
     "rangement": {
       "id": "dos"
     },
-    "organicProjectile": true
+    "organicProjectile": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.170"
+        },
+        "price": {
+          "gold": 8,
+          "silver": 0,
+          "brass": 0
+        },
+        "range": 60
+      }
+    ]
   },
   {
     "id": "fouet",
@@ -2013,7 +2594,37 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.83"
+        },
+        "qualities": [
+          {
+            "id": "a-enroulement"
+          },
+          {
+            "id": "desequilibree"
+          },
+          {
+            "id": "inoffensive"
+          }
+        ],
+        "reach": "Très longue",
+        "enc": 1,
+        "range": null,
+        "subType": {
+          "id": "fleau"
+        },
+        "categorie": "melee"
+      }
+    ]
   },
   {
     "id": "lasso",
@@ -2068,7 +2679,9 @@
         },
         "reglesIgnorees": [
           "portee-d-une-arme"
-        ]
+        ],
+        "enc": 1,
+        "hands": 2
       }
     ]
   },
@@ -2107,7 +2720,30 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.183"
+        },
+        "damage": {
+          "aucun": true
+        },
+        "price": {
+          "gold": 0,
+          "silver": 6,
+          "brass": 0
+        },
+        "range": {
+          "bf": 1
+        }
+      }
+    ]
   },
   {
     "id": "bombe",
@@ -2159,7 +2795,19 @@
     },
     "capabilities": {
       "detruitAuLancer": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.185, l.196"
+        }
+      }
+    ]
   },
   {
     "id": "bombe-calcinante",
@@ -2285,7 +2933,23 @@
     },
     "capabilities": {
       "detruitAuLancer": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.186, l.196"
+        },
+        "damage": {
+          "plusBF": false,
+          "flat": 8
+        }
+      }
+    ]
   },
   {
     "id": "fronde",
@@ -2321,7 +2985,20 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.188"
+        },
+        "range": 40
+      }
+    ]
   },
   {
     "id": "fustibale",
@@ -2358,7 +3035,21 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.189"
+        },
+        "availability": "commune",
+        "range": 50
+      }
+    ]
   },
   {
     "id": "bolas",
@@ -2401,7 +3092,22 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.181"
+        },
+        "subType": {
+          "id": "entraves"
+        }
+      }
+    ]
   },
   {
     "id": "couteau-de-lancer",
@@ -2439,7 +3145,20 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.194"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "flechette",
@@ -2510,8 +3229,8 @@
       }
     ],
     "price": {
-      "gold": 0,
-      "silver": 1,
+      "gold": 1,
+      "silver": 0,
       "brass": 0
     },
     "source": {
@@ -2523,7 +3242,20 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.193"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "javelot",
@@ -2566,7 +3298,19 @@
     "rangement": {
       "id": "dos"
     },
-    "organicProjectile": true
+    "organicProjectile": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.191"
+        }
+      }
+    ]
   },
   {
     "id": "rocher",
@@ -2601,7 +3345,29 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.192"
+        },
+        "qualities": [
+          {
+            "id": "inoffensive"
+          }
+        ],
+        "availability": null,
+        "damage": {
+          "plusBF": true,
+          "flat": 1
+        }
+      }
+    ]
   },
   {
     "id": "arquebus-a-repetition",
@@ -2660,7 +3426,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -2680,6 +3447,26 @@
             "value": 4
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.177, l.196"
+        },
+        "damage": {
+          "plusBF": false,
+          "flat": 10
+        },
+        "price": {
+          "gold": 50,
+          "silver": 0,
+          "brass": 0
+        },
+        "range": 40
       }
     ]
   },
@@ -2742,7 +3529,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -2765,6 +3553,26 @@
             "value": 4
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.178, l.196"
+        },
+        "damage": {
+          "plusBF": false,
+          "flat": 9
+        },
+        "price": {
+          "gold": 40,
+          "silver": 0,
+          "brass": 0
+        },
+        "range": 20
       }
     ]
   },
@@ -2821,7 +3629,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -2837,6 +3646,32 @@
             "value": 3
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.166, l.196"
+        },
+        "qualities": [
+          {
+            "id": "recharge",
+            "value": 3
+          }
+        ],
+        "damage": {
+          "plusBF": false,
+          "flat": 10
+        },
+        "price": {
+          "gold": 16,
+          "silver": 0,
+          "brass": 0
+        },
+        "range": 40
       }
     ]
   },
@@ -2896,7 +3731,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -2919,6 +3755,32 @@
           "gold": 50,
           "silver": 0,
           "brass": 0
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.179, l.196"
+        },
+        "qualities": [
+          {
+            "id": "pointue"
+          },
+          {
+            "id": "recharge",
+            "value": 4
+          }
+        ],
+        "damage": {
+          "plusBF": false,
+          "flat": 10
+        },
+        "subType": {
+          "id": "ingenierie"
         }
       }
     ]
@@ -2975,7 +3837,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -2991,6 +3854,34 @@
             "value": 1
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.167, l.196"
+        },
+        "qualities": [
+          {
+            "id": "pistolet"
+          },
+          {
+            "id": "recharge",
+            "value": 2
+          }
+        ],
+        "damage": {
+          "plusBF": false,
+          "flat": 9
+        },
+        "price": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        }
       }
     ]
   },
@@ -3056,7 +3947,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -3076,6 +3968,35 @@
             "value": 3
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.165, l.196"
+        },
+        "qualities": [
+          {
+            "id": "a-explosion",
+            "value": 3
+          },
+          {
+            "id": "dangereuse"
+          },
+          {
+            "id": "recharge",
+            "value": 3
+          }
+        ],
+        "price": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "enc": 2
       }
     ]
   },
@@ -3115,6 +4036,18 @@
         "page": 98,
         "quote": "Carreau (12)"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.155"
+        }
+      }
     ]
   },
   {
@@ -3152,6 +4085,18 @@
         "book": "aux-armes",
         "page": 98,
         "quote": "Flèche (12)"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.152"
+        }
       }
     ]
   },
@@ -3206,7 +4151,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -3231,6 +4177,25 @@
             "id": "perforante"
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.153"
+        },
+        "qualities": [
+          {
+            "id": "empaleuse"
+          }
+        ],
+        "damage": null,
+        "ammoRangeMod": {
+          "add": 10
+        }
       }
     ]
   },
@@ -3269,6 +4234,23 @@
         "book": "aux-armes",
         "page": 98,
         "quote": "Projectile de pierre (12)"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.158"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 0,
+          "brass": 1
+        }
       }
     ]
   },
@@ -3333,6 +4315,19 @@
         "page": 102,
         "quote": "Balle et poudre (12)"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.148"
+        },
+        "damage": null
+      }
     ]
   },
   {
@@ -3387,6 +4382,22 @@
         "book": "aux-armes",
         "page": 102,
         "quote": "Munitions improvisées et poudre"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.149"
+        },
+        "damage": {
+          "plusBF": false,
+          "flat": -1
+        }
       }
     ]
   },
@@ -3449,6 +4460,18 @@
         "note": "AA 08 l.499 (lot de 12).",
         "quote": "Petites munitions et poudre (12)"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.150"
+        }
+      }
     ]
   },
   {
@@ -3483,7 +4506,24 @@
     },
     "shape": {
       "id": "calotte"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.67"
+        },
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "jambieres-en-cuir",
@@ -3513,7 +4553,24 @@
     },
     "shape": {
       "id": "jambieres"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.70"
+        },
+        "price": {
+          "gold": 3,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "justaucorps-de-cuir",
@@ -3543,7 +4600,24 @@
     },
     "shape": {
       "id": "justaucorps"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.69"
+        },
+        "price": {
+          "gold": 2,
+          "silver": 10,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "veste-de-cuir",
@@ -3573,7 +4647,24 @@
     },
     "shape": {
       "id": "veste"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.68"
+        },
+        "price": {
+          "gold": 3,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "plastron-de-cuir",
@@ -3643,7 +4734,24 @@
     },
     "shape": {
       "id": "jambieres"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.72"
+        },
+        "price": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "chemise-de-mailles",
@@ -3680,7 +4788,25 @@
     },
     "shape": {
       "id": "justaucorps"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.75"
+        },
+        "availability": "commune",
+        "price": {
+          "gold": 16,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "coiffe-de-mailles",
@@ -3724,7 +4850,25 @@
     },
     "shape": {
       "id": "coiffe"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.74"
+        },
+        "price": {
+          "gold": 6,
+          "silver": 0,
+          "brass": 0
+        },
+        "enc": 1
+      }
+    ]
   },
   {
     "id": "cotte-de-mailles",
@@ -3761,7 +4905,25 @@
     },
     "shape": {
       "id": "veste"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.73"
+        },
+        "availability": "limitee",
+        "price": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "brassards",
@@ -3801,7 +4963,25 @@
     },
     "shape": {
       "id": "brassards"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.77"
+        },
+        "price": {
+          "gold": 12,
+          "silver": 0,
+          "brass": 0
+        },
+        "enc": 2
+      }
+    ]
   },
   {
     "id": "heaume",
@@ -3845,7 +5025,24 @@
     },
     "shape": {
       "id": "heaume"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.79"
+        },
+        "price": {
+          "gold": 5,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "heaume-ouvert",
@@ -3886,7 +5083,24 @@
     },
     "shape": {
       "id": "heaume-ouvert"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.80"
+        },
+        "price": {
+          "gold": 3,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "jambieres-d-acier",
@@ -3926,7 +5140,24 @@
     },
     "shape": {
       "id": "jambieres"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.81"
+        },
+        "price": {
+          "gold": 12,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "plastron",
@@ -3966,7 +5197,24 @@
     },
     "shape": {
       "id": "plastron"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.78"
+        },
+        "price": {
+          "gold": 15,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "armure-legere",
@@ -4007,6 +5255,25 @@
     "remplace": [
       "cuir-souple",
       "cuir-bouilli"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.93"
+        },
+        "qualities": [],
+        "price": {
+          "gold": 8,
+          "silver": 0,
+          "brass": 0
+        },
+        "enc": 0
+      }
     ]
   },
   {
@@ -4055,6 +5322,25 @@
     },
     "remplace": [
       "mailles"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.94"
+        },
+        "price": {
+          "gold": 44,
+          "silver": 0,
+          "brass": 0
+        },
+        "enc": 4,
+        "pa": 3
+      }
     ]
   },
   {
@@ -4106,6 +5392,25 @@
     },
     "remplace": [
       "plate"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.95"
+        },
+        "price": {
+          "gold": 88,
+          "silver": 0,
+          "brass": 0
+        },
+        "enc": 10,
+        "pa": 5
+      }
     ]
   },
   {
@@ -12893,7 +14198,19 @@
     },
     "shape": {
       "id": "lacet_etrangleur"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.67"
+        }
+      }
+    ]
   },
   {
     "id": "matraque-2",
@@ -13478,6 +14795,18 @@
         "book": "livre-de-base",
         "page": 296,
         "quote": "Balle de plomb (12)"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.157"
+        }
       }
     ]
   },
