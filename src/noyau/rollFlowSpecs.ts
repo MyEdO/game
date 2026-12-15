@@ -257,9 +257,8 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
     // défense de la résolution (`defenseEnv`) — jamais un défaut forgé.
     // LDB 18 l.30 ; AA 07 l.59
     const mode = dd.mode ?? bestDefenseMode(target, cat);
-    // Substitution sociale (Intimidation/Dressage, LDB 09 l.207/287) : base et libelle viennent du jet
-    // de defense FIGE. Sans eux, la rangee defenseur repartait sur une Parade a base 0.
-    const sub = mode === 'social' ? { base: dd.base, label: dd.label } : undefined;
+    // La substitution sociale vient du jet de défense figé. LDB 09 l.207, l.287
+    const sub = dd.substituteSkillId ? { base: dd.base, label: dd.label, skillId: dd.substituteSkillId } : undefined;
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
     return weapon.type === 'distance'
       ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { rng: battleRng(), fige: r.critLocation }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)

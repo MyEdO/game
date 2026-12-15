@@ -63,36 +63,35 @@ describe('Applications de combat — cumuler l’Avantage (LDB 09 l.305-308)', (
   });
 });
 
-describe('Applications de combat — substitution sociale (LDB 09 l.207/287)', () => {
-  const defender = () => mk({ id: 'def', skills: [{ id: 'intimidation', advances: 4 } as never] });
-  const attacker = (fearsDef: boolean) => mk({
+describe('Applications de combat — substitution sociale (LDB 09 l.204-207, l.287)', () => {
+  const defender = () => mk({ id: 'def', skills: [{ id: 'intimidation', advances: 4 } as never, { id: 'dressage', spec: 'chien', advances: 4 } as never] });
+  /** L'adversaire qui a Peur de `def` : par un Trait (sans cause), ou par l'action `cause` de `def`. */
+  const attacker = (...peurs: (string | undefined)[]) => mk({
     id: 'atk',
-    psychState: fearsDef ? [{ type: 'peur', sourceId: 'def', indice: 2, calmeDR: 0 } as never] : [],
+    psychState: peurs.map((cause) => ({ type: 'peur', sourceId: 'def', indice: 2, calmeDR: 0, ...(cause ? { cause } : {}) }) as never),
   });
 
-  it('gate `fear` : l’adversaire doit avoir Peur SOURCÉE par le personnage', () => {
-    expect(fearsBy(attacker(true), defender())).toBe(true);
-    expect(fearsBy(attacker(false), defender())).toBe(false);
+  it('`fearsBy` : une Peur sourcée par le personnage, de l’action nommée quand elle l’est', () => {
+    expect([fearsBy(attacker(undefined), defender()), fearsBy(attacker(), defender())]).toEqual([true, false]);
+    expect([fearsBy(attacker('dresser'), defender(), 'dresser'), fearsBy(attacker(undefined), defender(), 'dresser'), fearsBy(attacker('intimider'), defender(), 'dresser')]).toEqual([true, false, false]);
   });
-  it('Intimidation substitue Corps à corps en DÉFENSE quand l’attaquant a peur du défenseur', () => {
-    const sub = combatSubstitute(defender(), attacker(true), 'defense', cat);
-    expect(sub?.skillId).toBe('intimidation');
-    expect(sub?.value).toBe(44); // F 40 + 4 Augmentations
+  it('Intimidation substitue Corps à corps face à qui a peur du personnage, quelle qu’en soit la cause (LDB 09 l.287)', () => {
+    for (const cause of [undefined, 'intimider']) expect(combatSubstitute(defender(), attacker(cause), 'defense', cat)?.skillId, String(cause)).toBe('intimidation');
+    expect(combatSubstitute(defender(), attacker(undefined), 'defense', cat)?.value).toBe(44); // F 40 + 4 Augmentations
   });
-  it('pas de peur → pas de substitution', () => {
-    expect(combatSubstitute(defender(), attacker(false), 'defense', cat)).toBeNull();
+  it('Dressage ne substitue que contre la cible à qui Dresser a instillé la peur (LDB 09 l.204-207)', () => {
+    const dresseur = () => mk({ id: 'def', skills: [{ id: 'dressage', spec: 'chien', advances: 4 } as never] });
+    expect(combatSubstitute(dresseur(), attacker('dresser'), 'defense', cat)?.skillId).toBe('dressage');
+    expect(combatSubstitute(dresseur(), attacker(undefined), 'defense', cat)).toBeNull();
+    expect(combatSubstitute(dresseur(), attacker('intimider'), 'defense', cat)).toBeNull();
   });
-  it('substitution aussi en ATTAQUE (role both) contre une cible effrayée', () => {
-    const sub = combatSubstitute(defender(), attacker(true), 'attaque', cat);
-    expect(sub?.skillId).toBe('intimidation');
-  });
-  it('sans la Compétence sociale → pas de substitution', () => {
-    const plainDef = mk({ id: 'def' });
-    expect(combatSubstitute(plainDef, attacker(true), 'defense', cat)).toBeNull();
+  it('pas de peur, ou pas la Compétence → pas de substitution', () => {
+    expect(combatSubstitute(defender(), attacker(), 'defense', cat)).toBeNull();
+    expect(combatSubstitute(mk({ id: 'def' }), attacker(undefined), 'defense', cat)).toBeNull();
   });
   it('la valeur de substitution == skillBaseValue (source UNIQUE offre==résolution)', () => {
     const d = defender();
-    expect(combatSubstitute(d, attacker(true), 'defense', cat)!.value).toBe(skillBaseValue(d, { skill: { id: 'intimidation' } }, cat));
+    expect(combatSubstitute(d, attacker(undefined), 'defense', cat)!.value).toBe(skillBaseValue(d, { skill: { id: 'intimidation' } }, cat));
   });
 });
 
@@ -112,13 +111,14 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
     expect(ligneDe(mods, contexte.ref!)).toBeUndefined();
   });
-  it('finishMelee(social) : le breakdown défenseur porte le libellé + la base de la Compétence', () => {
+  it('finishMelee(social) : le breakdown défenseur porte le libellé, la base et l’id de la Compétence', () => {
     const def = defender(); const atk = attacker();
     const sub = combatSubstitute(def, atk, 'defense', cat)!;
     const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), undefined, undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, cat);
     const aRoll = { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false };
-    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', { rng: makeRNG(1595) }, undefined, [], undefined, undefined, undefined, false, { base: sub.value, label: 'Intimidation' }, undefined, undefined, cat);
+    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', { rng: makeRNG(1595) }, undefined, [], undefined, undefined, undefined, false, { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, undefined, undefined, cat);
     expect(res.defenderDetail?.mode).toBe('social');
+    expect(res.defenderDetail?.substituteSkillId).toBe('intimidation');
     expect(res.defenderDetail?.label).toBe('Intimidation');
     expect(res.defenderDetail?.base).toBe(sub.value); // = F + Augmentations d'Intimidation
   });

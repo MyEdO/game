@@ -613,6 +613,8 @@ export interface RollBreakdown extends JetPose {
   /** Mode de défense STRUCTUREL (≠ libellé d'affichage) — renseigné sur le jet du DÉFENSEUR pour que
    *  le moteur branche sur la nature de la défense (Esquive = Test de Déplacement) sans matcher le texte. */
   mode?: DefenseMode;
+  /** La Compétence substituée d'une défense `social` (`SubstitutionJetee.skillId`). LDB 09 l.207, l.287 ; CRB 021 l.262 */
+  substituteSkillId?: string;
   /** Valeur de Compétence/Caractéristique de base (avant modificateurs) — la valeur TESTÉE dont la
    *  ligne rend « base + modificateurs = cible ». En COMBAT elle porte encore les modificateurs de la
    *  VALEUR (`combatValueMods`/`defenseValueMods`) : elle n'est donc pas le Niveau de Compétence nu. */
@@ -914,16 +916,19 @@ export function psychDRAdjust(attacker: Combatant, target: Combatant | null, cat
   // CRB 041 l.39
   const toujours = traitsToujoursEnvers(attacker, sourceCombattant(target), cat);
   for (const d of toujours) if (d.attackDR?.vs === 'group') dr += d.attackDR.amount;
+  // LDB 21 l.27
+  const dejaComptees = new Set<string>();
   for (const p of psy) {
     const entree = entreeDe('psychologies', p.type, cat);
     const adr = entree?.attackDR;
     if (!adr || (adr.vs === 'group' && entree.enversLaCibleToujours)) continue;
     const applies = adr.vs === 'source'
-      ? p.sourceId === target.id && sousPeur(p)
+      ? p.sourceId === target.id && sousPeur(p) && !dejaComptees.has(p.type)
       : adr.vs === 'group'
         ? !!p.active && !!p.cible && vise(p.cible, sourceCombattant(target), 'appartenance', attacker, cat) // LDB 21 l.41 ; #3045
         : !!p.active; // 'any' : Amour/Camaraderie (défense), dès lors qu'actif
     if (!applies || (adr.amount < 0 && fearCancelled)) continue; // malus de Peur effacé par Haine/Amour
+    if (adr.vs === 'source') dejaComptees.add(p.type);
     dr += adr.amount;
   }
   return dr;
@@ -1418,7 +1423,7 @@ export function finishMelee(
   dmgProxy: AttackOptions['dmgProxy'] | undefined = undefined, // Charge montée : Force+Taille de la monture pour les dégâts (LDB 14 l.183)
   parryWeapon: Weapon | undefined = defaultParryWeapon(defender), // arme de parade choisie (spé + Atouts + pénalité main 2nde)
   withhold = false, // LDB 18 l.30 ; AA 07 l.59, l.61
-  sub: DefenseSub | undefined = undefined, // substitution sociale (mode 'social') : base + libellé de la Compétence substituée
+  sub: SubstitutionJetee | undefined = undefined, // substitution sociale (mode 'social') : la Compétence substituée
   compo: AttackComposition | undefined = undefined, // Difficulté FIGÉE par la résolution d'origine (#1153 L4) ; absente = composée ici
   bouclierDuBinome: Weapon | undefined = undefined, // ZI 13 l.193
   cat: Catalogue = catalogueDuProcessus(),
@@ -1444,7 +1449,7 @@ function combineOpposed(
   defenseMode: DefenseMode,
   atkBd: ReturnType<typeof bd>,
   tirage: TirageDeLocalisation,
-  opts: { location?: HitLocation; dmgProxy?: AttackOptions['dmgProxy']; parryWeapon?: Weapon; defenseEnv?: LignesDeDefense; withhold?: boolean; sub?: DefenseSub; bouclierDuBinome?: Weapon },
+  opts: { location?: HitLocation; dmgProxy?: AttackOptions['dmgProxy']; parryWeapon?: Weapon; defenseEnv?: LignesDeDefense; withhold?: boolean; sub?: SubstitutionJetee; bouclierDuBinome?: Weapon },
   cat: Catalogue,
 ): AttackResult {
   const { location, dmgProxy } = opts;
@@ -1453,7 +1458,7 @@ function combineOpposed(
   // Difficulté de la DÉFENSE : mêmes modificateurs que le jet réellement roulé (`defenseTargetMods`,
   // Rapide compris) — sans lui, la ligne résolue annoncerait une Difficulté que la cible contredit. Son DR compté
   // (`modsDR`) est celui qu'oppose la défense. CRB 024 l.58-75
-  const defBd = bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, opts.defenseEnv, parryWeapon, weapon, cat), cat), cat, defenseMode);
+  const defBd = { ...bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, opts.defenseEnv, parryWeapon, weapon, cat), cat), cat, defenseMode), ...(opts.sub ? { substituteSkillId: opts.sub.skillId } : {}) };
   const atkSL = attackTestDR(attacker, defender, weapon, atkBd, weapon.type === 'distance' ? 'distance' : 'melee', cat);
   const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat) + bonusDOpposition(defender, defenseMode, opts.bouclierDuBinome, cat)
     + (defenseMode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0)

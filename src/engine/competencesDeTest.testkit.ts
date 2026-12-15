@@ -33,8 +33,9 @@ const COMPETENCES = [
   }),
   competence('intimidation', 'force', 'base', {
     altChar: { gatedByRule: { id: REGLE_INTIMIDATION_CARAC }, chars: { FM: 'force-mentale', Int: 'intelligence', max: ['force', 'force-mentale', 'intelligence'] } },
-    combatSubstitute: { role: 'lesDeux', gate: 'peur' },
+    combatSubstitute: { role: 'lesDeux', gate: 'peur', leveSurEchec: { id: 'intimider' } },
   }),
+  competence('dressage', 'intelligence', 'avancee', { specsOpen: true, combatSubstitute: { role: 'lesDeux', gate: 'peur', peurDeLAction: { id: 'dresser' } } }),
   competence('intuition', 'initiative', 'base', { combatAdvantage: { cap: 'intelligence' } }),
   competence('survie-en-exterieur', 'intelligence', 'base', { combatAdvantage: { cap: 'intelligence' } }),
   competence('savoir', 'intelligence', 'avancee', { combatAdvantage: { cap: 'intelligence' } }),

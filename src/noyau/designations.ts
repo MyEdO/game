@@ -6,6 +6,7 @@
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
 import type { Jeu } from './etat';
+import type { ActionId } from '../data';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { actesDeSoin, actesDeSoinOfferts, libelleDeLActe, type HealMode } from '../engine/healing';
@@ -116,6 +117,9 @@ export type IdDIndice = string;
 export type IdDePretire = string;
 /** Une offre du registre des actions qui arme une intention (`run: armerLIntention`, `actions.json`), par son `id`. */
 export type IdDIntention = string;
+/** Une offre du registre des actions qui intimide (`run: tenterDIntimider`, `actions.json`), par son `id`. LDB 09 l.204,
+ *  l.273 */
+export type IdDIntimidation = ActionId;
 /** Un article du stock du marchand ouvert, par l'id de son entrée de catalogue (`catalogEntryOf`, `merchantFlow.ts`). */
 export type IdDArticle = string;
 /** Un article visé par le geste d’achat de l’échoppe ouverte (`lignesDAchat`). */
@@ -397,6 +401,11 @@ export const DESIGNATIONS = {
   IdDIntention: {
     mot: 'id d’intention',
     lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'armerLIntention')),
+    nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
+  },
+  IdDIntimidation: {
+    mot: 'id d’intimidation',
+    lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'tenterDIntimider')),
     nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
   },
   IdDArticle: { mot: 'id d’article', lire: (s) => ids(s.merchant?.stock ?? []), nom: (_s) => nomDArticle },

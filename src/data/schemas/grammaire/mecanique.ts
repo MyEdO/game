@@ -533,6 +533,17 @@ const modDeMouvementExecuteSchema = nommerChamps(
   { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, perSL: { label: 'par DR' } },
 );
 
+/** L'échéance qu'une op pose en donnée : ses Rounds, ou la fin du prochain Tour de son auteur ; aucune, celle de son
+ *  porteur (`dureeDeclaree`, `engine/ops.ts`). CRB 021 l.63 ; CRB 021 l.199 ; CRB 021 l.592 */
+const CHAMPS_D_ECHEANCE = { durationRounds: formulaSchema.optional(), jusquALaFinDuProchainTour: z.literal(true).optional() };
+const META_D_ECHEANCE = {
+  durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+  jusquALaFinDuProchainTour: { label: 'jusqu’à la fin du prochain Tour de son auteur' },
+} as const;
+const uneSeuleEcheance = (o: { durationRounds?: unknown; jusquALaFinDuProchainTour?: true; finDeRencontre?: true }): boolean =>
+  !(o.jusquALaFinDuProchainTour && (o.durationRounds !== undefined || o.finDeRencontre));
+const ECHEANCE_UNIQUE = { path: ['jusquALaFinDuProchainTour'], message: 'Une op a une seule échéance ; celle au Turn finit avec la rencontre.' };
+
 const ciblePsyDeGroupe = ref(idDe('groupe', undefined, { nue: true }));
 const ciblePsyIndividuelle = nommerChamps(z.strictObject({ personnage: z.string() }), {
   personnage: { label: 'personnage', texte: { regime: 'technique', usage: 'identifiant du personnage ciblé à l’exécution' } },
@@ -557,6 +568,8 @@ const posePsyExecutee = nommerChamps(z.strictObject({
   ...champsDePosePsy,
   cible: ciblePsyExecutee.optional(),
   sourceId: z.string().optional(),
+  cause: ref('action').optional(),
+  ...CHAMPS_D_ECHEANCE,
   calmeDR: formulaSchema.optional(),
   surmontee: z.boolean().optional(),
   lastTestRound: z.number().optional(),
@@ -565,6 +578,8 @@ const posePsyExecutee = nommerChamps(z.strictObject({
   ...metaDePosePsy,
   cible: { label: 'cible' },
   sourceId: { label: 'source de l’état', texte: { regime: 'technique', usage: 'identifiant de la source à l’exécution' } },
+  cause: { label: 'action qui l’a causé' },
+  ...META_D_ECHEANCE,
   calmeDR: { label: 'DR de calme' },
   surmontee: { label: 'surmontée' },
   lastTestRound: { label: 'Round du dernier Test' },
@@ -678,16 +693,6 @@ export type TenantDesigne = z.output<typeof tenantDesigneSchema>;
  *  tout catalogue ; l'op la refuse si la partie ne l'a pas. #5753 */
 export const compagnieDeLaPartieSchema = ref(z.string());
 
-/** L'échéance qu'une op pose en donnée : ses Rounds, ou la fin du prochain Tour de son auteur ; aucune, celle de son
- *  porteur (`dureeDeclaree`, `engine/ops.ts`). CRB 021 l.63 ; CRB 021 l.199 ; CRB 021 l.592 */
-const CHAMPS_D_ECHEANCE = { durationRounds: formulaSchema.optional(), jusquALaFinDuProchainTour: z.literal(true).optional() };
-const META_D_ECHEANCE = {
-  durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
-  jusquALaFinDuProchainTour: { label: 'jusqu’à la fin du prochain Tour de son auteur' },
-} as const;
-const uneSeuleEcheance = (o: { durationRounds?: unknown; jusquALaFinDuProchainTour?: true; finDeRencontre?: true }): boolean =>
-  !(o.jusquALaFinDuProchainTour && (o.durationRounds !== undefined || o.finDeRencontre));
-const ECHEANCE_UNIQUE = { path: ['jusquALaFinDuProchainTour'], message: 'Une op a une seule échéance ; celle au Turn finit avec la rencontre.' };
 
 /**
  * Payload STRICT par op (`src/engine/ops.ts`, union `GameOp`). Chaque entrée est un contrat POSITIF
@@ -1442,16 +1447,27 @@ const DECLARATIONS_D_OPS = {
     cible: ciblePsyDeGroupe.optional(),
   }), (lire) => {
     const ciblage = lireLesCiblesPsy(lire);
-    return (o, ctx) => refuserLaCibleHorsCiblage(o.type.id, o.cible, ctx, ciblage);
+    const psy = lire.catalogueLu('psychology');
+    return (o, ctx) => {
+      refuserLaCibleHorsCiblage(o.type.id, o.cible, ctx, ciblage);
+      // LDB 21 l.25 ; R1 de #6901
+      if (o.indice === undefined && entreeDe('psychologies', o.type.id, psy())?.resolution === 'etendu') {
+        ctx.addIssue({ code: 'custom', path: ['indice'], message: `« ${o.type.id} » se surmonte par un Test étendu vers son Indice : « indice » est requis.` });
+      }
+    };
   }), { ...metaDePosePsy, cible: { label: 'Cible', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } } }),
-  /** Fin des états d'un TYPE, ou de l'INSTANCE dont l'effet porte l'op (`instance`, réservé à la famille de
-   *  `defs/psychology.ts` : ailleurs aucune instance ne voyage dans le contexte). */
+  /** Fin des états d'un TYPE, de ceux d'un type qu'une action d'une source a causés (`sourceId` et `cause`, posés à
+   *  l'exécution), ou de l'INSTANCE dont l'effet porte l'op (`instance`, réservé à la famille de `defs/psychology.ts` :
+   *  ailleurs aucune instance ne voyage dans le contexte). LDB 09 l.204, l.287 */
   endPsych: declarerPayload({
     op: z.literal('endPsych'),
     type: ref(idDe('psychology', undefined, { nue: true })).optional(),
+    sourceId: reserve(z.string().optional()),
+    cause: reserve(ref('action').optional()),
     instance: reserve(z.literal('courante').optional()),
-  }, { op: { label: "opération" }, type: { label: "état psychologique", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, instance: { label: "l’instance en cours" } }, z.superRefine((o, ctx) => {
+  }, { op: { label: "opération" }, type: { label: "état psychologique", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, sourceId: { label: "source de l’état", texte: { regime: "technique", usage: "identifiant de la source à l’exécution" } }, cause: { label: "action qui l’a causé" }, instance: { label: "l’instance en cours" } }, z.superRefine((o, ctx) => {
     if ((o.type === undefined) === (o.instance === undefined)) ctx.addIssue({ code: 'custom', message: 'fin d’état psychologique : « type » (un état du catalogue) OU « instance » (celle de l’effet qui porte l’op), exactement l’un des deux.' });
+    if ((o.sourceId === undefined) !== (o.cause === undefined) || (o.sourceId !== undefined && o.type === undefined)) ctx.addIssue({ code: 'custom', message: 'fin d’état psychologique : « sourceId » et « cause » visent ensemble les états d’un « type ».' });
   })),
   /** `envers`, `resistanceSiAmis` et les durées sont réservés à la famille des sorts (`defs/spells.ts`) :
    *  une mutation ou une maladie, qui pose son Trait sans `applyOps`, les refuse au parse. VDM 10 l.327-330 */
@@ -2530,15 +2546,18 @@ export const chefDeGuerreSchema = z.discriminatedUnion('kind', [
   })), { raison: 'le DR que le Niveau d’un chef prête aux alliés qui le voient : seul le def des Talents la compose', ticket: 6165 }),
 ]);
 
-/** La Peur qu'une règle fait subir : son Indice, plus `parDRApresLePremier` par DR au-delà du premier ; `maison` trace
- *  une valeur que le livre ne chiffre pas. LDB 09 l.287 ; CRB 037 l.33 */
+/** La Peur qu'une règle fait subir : son Indice, plus `parDRApresLePremier` par DR au-delà du premier, absent pour une Peur
+ *  sans Test étendu ; son échéance ; `maison` trace une valeur que le livre ne chiffre pas. LDB 09 l.204, l.287 ;
+ *  CRB 037 l.33 */
 export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  indice: z.number().int().min(1),
-  parDRApresLePremier: z.number().int().min(0),
+  indice: z.number().int().min(1).optional(),
+  parDRApresLePremier: z.number().int().min(0).optional(),
+  jusquALaFinDuProchainTour: CHAMPS_D_ECHEANCE.jusquALaFinDuProchainTour,
   maison: maisonSchema.optional(),
 }), {
   indice: { label: 'Indice de Peur' },
   parDRApresLePremier: { label: 'Indice en plus par DR après le premier' },
+  jusquALaFinDuProchainTour: META_D_ECHEANCE.jusquALaFinDuProchainTour,
   maison: { label: 'Valeur maison', texte: { regime: 'technique' } },
 }), { raison: 'la Peur qu’une règle fait subir : seul le def des Règles la compose', ticket: 6165 });
 

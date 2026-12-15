@@ -8,10 +8,7 @@
  *     Avantage, jusqu'à un maximum = Bonus de la Caractéristique `cap` — Intuition/Savoir/Survie en
  *     extérieur (Int, l.308/493/556), Prière (Soc, l.419). `skillAdvantageCap` renvoie ce plafond.
  *
- *  B) SUBSTITUER une Compétence sociale à la Compétence de COMBAT (l.207/287) : Intimidation « à la place
- *     de Corps à corps … face à ceux qui ont peur de vous » (défense) et « attaquer de telles cibles »
- *     (attaque) ; Dressage « au lieu de Corps à corps » après avoir instillé la peur à l'animal. Gate
- *     `fear` : l'ADVERSAIRE est sous une Peur SOURCÉE par ce personnage (`sourceId` = son id, non surmontée).
+ *  B) SUBSTITUER une Compétence sociale à la Compétence de COMBAT (l.207, l.287), selon son `combatSubstitute`.
  *
  * PUR : lit la Compétence dans le catalogue + `bonusDe` ; ne mute rien. La couche combat/UI consomme
  * ces primitives (surface d'attaque/défense) — cette FEUILLE ne connaît ni le store ni le rendu.
@@ -44,21 +41,22 @@ export function combatAdvantageSkills(c: Combatant, cat: Catalogue = catalogueDu
 
 // ── B) Substitution sociale en combat ───────────────────────────────────────
 
-/** `foe` est-il sous une Peur SOURCÉE par `self` (`sousPeur`) — gate `fear` des substitutions (l.287) ? */
-export function fearsBy(foe: Combatant, self: Combatant): boolean {
-  return (foe.psychState ?? []).some((p) => p.sourceId === self.id && sousPeur(p));
+/** `foe` est-il sous une Peur SOURCÉE par `self` (`sousPeur`), celle que l'action `cause` de `self` a causée quand elle est
+ *  nommée ? LDB 09 l.204-207, l.287 */
+export function fearsBy(foe: Combatant, self: Combatant, cause?: string): boolean {
+  return (foe.psychState ?? []).some((p) => p.sourceId === self.id && sousPeur(p) && (cause === undefined || p.cause === cause));
 }
 
 /** Compétence sociale que `self` peut SUBSTITUER à sa Compétence de combat contre `foe`, pour un `role`
  *  (défense/attaque), avec sa valeur de Test — ou `null` si aucune (pas la Compétence, ou gate non rempli).
- *  RAW : Intimidation/Dressage « à la place de / au lieu de Corps à corps » quand `foe` a peur de `self`. */
+ *  LDB 09 l.204-207, l.287 */
 export function combatSubstitute(self: Combatant, foe: Combatant, role: 'defense' | 'attaque', cat: Catalogue = catalogueDuProcessus()): { skillId: string; value: number } | null {
   let best: { skillId: string; value: number } | null = null;
   for (const inst of self.skills ?? []) {
     const sub = entreeDe('skills', inst.id, cat)?.combatSubstitute;
     if (!sub || (sub.role !== 'lesDeux' && sub.role !== role)) continue;
     if (!possesses(self, { id: inst.id }, cat)) continue;
-    if (sub.gate === 'peur' && !fearsBy(foe, self)) continue;
+    if (!fearsBy(foe, self, sub.peurDeLAction?.id)) continue;
     const value = skillBaseValue(self, { skill: inst }, cat); // même valeur que la défense sociale résolue
     if (!best || value > best.value) best = { skillId: inst.id, value };
   }

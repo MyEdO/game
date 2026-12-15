@@ -1,7 +1,8 @@
 /**
  * La Peur et la Terreur au cœur 5e, par les passes de Round : un allié connu n'en cause pas, et plusieurs sources se
  * testent en un seul Test contre l'Indice le plus haut, dont l'issue vaut pour toute source d'Indice égal ou inférieur ;
- * le cœur 4e garde une source, un Test. CRB 041 l.23, l.43 ; LDB 21 l.25, l.54 ; LDB 85 l.264 ; lecture A32 de #6165 ; #6027
+ * le cœur 4e garde une source, un Test ; la Peur qu'une action cause garde sa cause. CRB 041 l.23, l.43 ; LDB 21 l.25, l.54 ;
+ * LDB 85 l.264 ; LDB 09 l.204, l.287 ; lecture A32 de #6165 ; #6027 ; M1, M2 de #6901
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -18,6 +19,8 @@ import type { CascadeStep } from './pendings';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { sourceCombattant, targetCausedTrigger } from '../engine/psychology';
+import { applyOps } from '../engine/ops';
+import { desDuTest } from '../engine/dice.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -45,6 +48,11 @@ function setup(coeur: Coeur, heros: number, ennemis: number) {
   banc.setState({ battle: { ...b, round: 1 }, pendingCascade: null });
   return { H: H.map((c) => c.id), E: E.slice(0, ennemis).map((c) => c.id) };
 }
+
+/** La Peur que l'action `cause` de `source` a posée sur `porteur`, d'Indice `indice` quand il est nommé. */
+const effrayerPar = (porteur: string, source: string, cause: string, indice?: number): void => void applyOps(lu(porteur),
+  [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: source, cause: { id: cause }, ...(indice !== undefined ? { indice } : {}) }] as never,
+  { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: g().catalogue });
 
 /** Les rangées de `id` dans les bandes ouvertes, par type de Psychologie et Indice. */
 const rangeesDe = (id: string) => bandes().filter((s) => s.participants!.some((p) => p.id === id)).map((s) => [s.psychologieDeCombat!.kind, s.psychologieDeCombat!.indice]);
@@ -155,5 +163,58 @@ describe('Deux Phobies en vue hors combat : le Test au plus haut Indice au cœur
       return targetCausedTrigger(h, [sourceCombattant(a), sourceCombattant(b)], cat)?.indice;
     };
     expect([indice('5e'), indice('4e')]).toEqual([3, 1]);
+  });
+});
+
+describe('La Peur qu’une action cause garde sa cause (LDB 09 l.204, l.287 ; LDB 21 l.25 ; M1, M2 de #6901)', () => {
+  /** Chaque Peur de `id` : sa source, sa cause, son Round de Test, surmontée ou non. */
+  const peurs = (id: string) => psy(id, 'peur').map((p) => [p.sourceId, p.cause, p.lastTestRound, !!p.surmontee]);
+
+  it('4e : la Peur d’une Intimidation n’efface pas la rencontre du Trait de la même source', () => {
+    const { H: [h], E: [e] } = setup('4e', 1, 1);
+    effrayerPar(h, e, 'intimider', 1);
+    lu(e).causesPeur = 2;
+    debut(1);
+    expect(psy(h, 'peur').map((p) => [p.cause, p.indice])).toEqual([['intimider', 1], [undefined, 2]]);
+  });
+
+  it('4e : le Trait et l’Intimidation d’une même source, un Test étendu à l’Indice le plus haut dont l’issue vaut pour les deux', () => {
+    const { H: [h], E: [e] } = setup('4e', 1, 1);
+    lu(e).causesPeur = 2;
+    debut(1);
+    effrayerPar(h, e, 'intimider', 1);
+    fin(1);
+    expect(rangeesDe(h)).toEqual([['peur', 2]]);
+    void draineCascade(g);
+    expect(peurs(h).map(([, cause, round]) => [cause, round])).toEqual([[undefined, 1], ['intimider', 1]]);
+  });
+
+  it('5e : la réussite du Test unique surmonte la Peur du Trait et celle de l’Intimidation de la même source', () => {
+    const { H: [h], E: [e] } = setup('5e', 1, 1);
+    lu(e).causesPeur = 2;
+    debut(1);
+    effrayerPar(h, e, 'intimider', 1);
+    fin(1);
+    expect(rangeesDe(h)).toEqual([['peur', 2]]);
+    void draineCascade(g, 200, (_etape, rangee) => (rangee ? 1 : undefined));
+    expect(peurs(h)).toEqual([[e, undefined, 1, true], [e, 'intimider', 1, true]]);
+  });
+
+  it('5e : deux sources, le Test contre l’Intimidation vaut pour le Trait de l’autre sans lui prêter sa cause', () => {
+    const { H: [h], E: [e1, e2] } = setup('5e', 1, 2);
+    lu(e1).causesPeur = 1;
+    debut(1);
+    effrayerPar(h, e2, 'intimider', 3);
+    fin(1);
+    expect(rangeesDe(h)).toEqual([['peur', 3]]);
+    void draineCascade(g, 200, (_etape, rangee) => (rangee ? 1 : undefined));
+    expect(peurs(h)).toEqual([[e1, undefined, 1, true], [e2, 'intimider', 1, true]]);
+  });
+
+  it('4e : la Peur d’un Dresser, sans Indice, ne se teste pas à la fin du Round et reste', () => {
+    const { H: [h], E: [e] } = setup('4e', 1, 1);
+    effrayerPar(e, h, 'dresser');
+    fin(1);
+    expect([rangeesDe(e), peurs(e)]).toEqual([[], [[h, 'dresser', undefined, false]]]);
   });
 });

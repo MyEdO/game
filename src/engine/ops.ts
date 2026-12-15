@@ -1145,18 +1145,18 @@ function rangDuTraitARetirer(c: Combatant, o: Extract<GameOp, { op: 'removePsych
 type OpPose = Extract<GameOp, { op: 'beginPsych' }>;
 
 /** Rang dans `list` de l'entrée que la pose `o` met à jour : même identité de ciblage pour un Trait CIBLÉ, même
- *  `type` et `sourceId` sinon ; −1 si elle en crée une. */
+ *  `type`, `sourceId` et `cause` sinon ; −1 si elle en crée une. LDB 21 l.25 ; LDB 09 l.287 */
 function rangDeLaPose(list: readonly PsychAffliction[], o: OpPose): number {
   const cible = o.cible === undefined ? undefined : cibleDeRef(o.cible);
-  if (cible === undefined) return list.findIndex((p) => p.type === o.type.id && p.sourceId === o.sourceId);
+  if (cible === undefined) return list.findIndex((p) => p.type === o.type.id && p.sourceId === o.sourceId && p.cause === o.cause?.id);
   const identite = identiteDeCiblage(o.type.id, cible);
   return list.findIndex((p) => identiteDeCiblage(p.type, p.cible) === identite);
 }
 
-/** La pose `o` est-elle NUE (aucun champ de résolution : Indice, Calme, Round du Test, issue) sur un état déjà subi
+/** La pose `o` est-elle NUE (aucun champ de résolution : Indice, échéance, Calme, Round du Test, issue) sur un état déjà subi
  *  par `c` (actif pour un Trait ciblé) ? Elle ne lui changerait rien. LDB 21 */
 function poseSansEffet(c: Combatant, o: OpPose, cat: Catalogue): boolean {
-  if (o.indice != null || o.calmeDR != null || o.surmontee != null || o.lastTestRound != null || o.fromTest != null || o.active === false) return false;
+  if (o.indice != null || o.durationRounds != null || o.jusquALaFinDuProchainTour || o.calmeDR != null || o.surmontee != null || o.lastTestRound != null || o.fromTest != null || o.active === false) return false;
   const list = c.psychState ?? [];
   const entree = list[rangDeLaPose(list, o)];
   return !!entree && (!estCibleType(entree.type, cat) || entree.active === true);
@@ -1175,11 +1175,12 @@ const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag)
 export type ContexteDeRetrait = Pick<OpsCtx, 'sl' | 'drDIncantation' | 'source' | 'affliction' | 'sourceSpellId' | 'divinite' | 'catalogue'> & { avantLeJet?: boolean };
 
 /** Les afflictions de `c` auxquelles `o` met fin : l'instance du contexte (`instance`, par son identité de
- *  ciblage), ou celles du type ; une affliction ciblée seulement si elle est ACTIVE. */
+ *  ciblage), celles du type qu'une action de la source a causées (`sourceId` et `cause`), ou celles du type ; une
+ *  affliction ciblée seulement si elle est ACTIVE. LDB 09 l.204, l.287 */
 function afflictionsFinies(c: Combatant, o: Extract<GameOp, { op: 'endPsych' }>, ctx: ContexteDeRetrait, cat: Catalogue): PsychAffliction[] {
   const visee = o.instance
     ? (p: PsychAffliction) => !!ctx.affliction && identiteDeCiblage(p.type, p.cible) === identiteDeCiblage(ctx.affliction.type, ctx.affliction.cible)
-    : (p: PsychAffliction) => p.type === o.type?.id;
+    : (p: PsychAffliction) => p.type === o.type?.id && (o.sourceId === undefined || (p.sourceId === o.sourceId && p.cause === o.cause?.id));
   return (c.psychState ?? []).filter((p) => visee(p) && (!estCibleType(p.type, cat) || p.active === true));
 }
 
@@ -1645,8 +1646,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'beginPsych': {
         // Pose/mise à jour d'un état psychologique porté (collection `psychState`, ≠ `conditions`).
-        // UPSERT par identité pour un Trait CIBLÉ, par (`type` + `sourceId`) sinon : un re-Test contre la
-        // MÊME source met à jour SON entrée au lieu d'en empiler une seconde. #1816
+        // UPSERT par identité pour un Trait CIBLÉ, par (`type` + `sourceId` + `cause`) sinon (`rangDeLaPose`). #1816
         if (!psychologieOfferte(o.type.id, cat)) break;
         const list = [...(target.psychState ?? [])];
         const type = o.type.id;
@@ -1661,6 +1661,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           type,
           ...(cible !== undefined ? { cible } : {}),
           ...(o.sourceId != null ? { sourceId: o.sourceId } : {}),
+          ...(o.cause != null ? { cause: o.cause.id } : {}),
           ...(o.indice != null ? { indice: Math.max(0, formuleDuCtx(o.indice, sujets, ctx)) } : {}),
           ...(o.calmeDR != null ? { calmeDR: Math.max(0, formuleDuCtx(o.calmeDR, sujets, ctx)) } : {}),
           ...(o.surmontee != null ? { surmontee: o.surmontee } : {}),
@@ -1673,6 +1674,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.psychState = list;
         const apres = isPsychAfflictionActive(next, cat);
         if (avant !== apres) emettre(target, { genre: 'psychologie', ...sur(target), id: type, valeur: apres ? 1 : -1 });
+        // L'échéance que la pose déclare : l'effet porteur met fin, à son expiration, à l'entrée de même identité. LDB 09 l.204
+        if (o.durationRounds != null || o.jusquALaFinDuProchainTour) {
+          const fin: GameOp = { op: 'endPsych', type: o.type, ...(o.sourceId !== undefined && o.cause ? { sourceId: o.sourceId, cause: o.cause } : {}) };
+          poserUnPorteur(target, { flowAtExpiry: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [fin] } } }, ctx, dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)));
+        }
         break;
       }
       case 'grantPsychTrait': {

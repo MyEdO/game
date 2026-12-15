@@ -864,6 +864,34 @@
     ]
   },
   {
+    "id": "dresser-en-combat",
+    "type": "regles",
+    "label": "Dresser en combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dressage-int-avancee-groupee",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "36fd6310f7ccea1f"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 121,
+      "note": "LDB 09 l.204"
+    },
+    "peurInfligee": {
+      "jusquALaFinDuProchainTour": true,
+      "maison": "La Peur de Dresser n’a pas d’Indice : la règle spécifique prime, elle dure jusqu’à la fin du prochain Tour du dresseur, sans Test étendu de Calme (M1, https://github.com/MyEdO/game/issues/6901#issuecomment-7718456576)."
+    }
+  },
+  {
     "id": "sur-la-defensive",
     "type": "regles",
     "label": "Sur la défensive",
