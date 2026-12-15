@@ -31,6 +31,7 @@ import {
 import { avecSigne } from '../lib/avecSigne';
 import { listeEt, t, type MsgKey } from '../i18n';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
+import { RESERVES } from './journal';
 import {
   entite,
   jauge,
@@ -161,8 +162,6 @@ const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
   classe: 'crea.vue.classe',
   carriere: 'crea.vue.carriere',
   methode: 'crea.vue.methode',
-  destin: 'ecran.destin',
-  resilience: 'ecran.fiche.resilience',
   signe: 'crea.vue.signe',
   talentDeCarriere: 'crea.vue.talentDeCarriere',
   sexe: 'crea.vue.sexe',
@@ -179,7 +178,7 @@ function libelleDuChoixDeCreation(r: Rubrique<'choix'>): string {
   switch (s.genre) {
     case 'carac': return charAbr(s.cle);
     case 'jetEcarte': return t('crea.vue.jetEcarte');
-    case 'reserves': return t(LIBELLE_DU_CHOIX[r.id]);
+    case 'reserves': return t(RESERVES[s.champ].libelle);
     case 'augmentation': return t('crea.vue.augmentation', { carac: charAbr(s.cle) });
     case 'competence': case 'talent': case 'dotation': return s.nom;
     case 'specialite': return t('crea.vue.specialite', { nom: s.competence.nom });
@@ -236,7 +235,7 @@ const pageDeLaColonne = (id: string, nom: string, origine: string, abrege: strin
 function noteDuCompteur(s: Rubrique<'choix'>['sujet']): string | null {
   switch (s?.genre) {
     case 'augmentation': return s.niveau;
-    case 'reserves': return t('crea.vue.reservesDEspece', { espece: s.espece, destin: s.destin, resilience: s.resilience });
+    case 'reserves': return s.espece && t('crea.vue.reservesDEspece', { espece: s.espece.nom, destin: s.espece.destin, resilience: s.espece.resilience });
     default: return null;
   }
 }

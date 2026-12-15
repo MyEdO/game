@@ -194,7 +194,7 @@ type SujetDuChoix =
   | { genre: 'carac'; cle: CharKey; composition: CompositionDeLaCaracteristique | null }
   | { genre: 'jetEcarte' }
   | { genre: 'augmentation'; cle: CharKey; niveau: PlayerText | null }
-  | { genre: 'reserves'; espece: PlayerText; destin: number; resilience: number }
+  | { genre: 'reserves'; champ: 'fate' | 'resilience'; espece: { nom: PlayerText; destin: number; resilience: number } | null }
   | { genre: 'competence'; id: string; spec?: string; nom: PlayerText }
   | { genre: 'specialite'; competence: Nomme }
   | { genre: 'talent'; nom: PlayerText }
@@ -404,7 +404,8 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
   const reserves = sp?.fate;
   const niveau = draftLevel(d, 1, cat);
   const relancer = geste('relancerLesCaracteristiques');
-  const reservesDEspece: SujetDuChoix | null = sp && reserves ? { genre: 'reserves', espece: dataLabel(sp.label), destin: reserves.fate, resilience: reserves.resilience } : null;
+  /** Le sujet du compteur de la réserve `champ` : elle, et la part de l'espèce en Destin et Résilience. */
+  const reserve = (champ: 'fate' | 'resilience'): SujetDuChoix => ({ genre: 'reserves', champ, espece: sp && reserves ? { nom: dataLabel(sp.label), destin: reserves.fate, resilience: reserves.resilience } : null });
   return [
     choix('methode', null, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, gain: gainDeLaMethode(d, m, cat), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
     ...(d.charMode === 'repartition' ? []
@@ -415,8 +416,8 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
     ...careerCharKeys(d, cat).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`,
       { genre: 'augmentation', cle, niveau: niveau ? displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF) : null }, avecAugmentations(cle), cat)),
     ...(repartition(d, 'destin', cat).quota
-      ? [compteur(d, { genre: 'destin', k: 'fate' }, 'destin', reservesDEspece, (reserves?.fate ?? 0) + d.fateSplit.fate, cat, desc('destin')),
-          compteur(d, { genre: 'destin', k: 'resilience' }, 'resilience', reservesDEspece, (reserves?.resilience ?? 0) + d.fateSplit.resilience, cat, desc('resilience'))]
+      ? [compteur(d, { genre: 'destin', k: 'fate' }, 'destin', reserve('fate'), (reserves?.fate ?? 0) + d.fateSplit.fate, cat, desc('destin')),
+          compteur(d, { genre: 'destin', k: 'resilience' }, 'resilience', reserve('resilience'), (reserves?.resilience ?? 0) + d.fateSplit.resilience, cat, desc('resilience'))]
       : []),
     ...gains(gainDesCaracteristiques(d, cat)),
   ];
