@@ -205,7 +205,7 @@ const colonne = (id: string, abrege: string, valeur: number, nom: string, regle:
 
 /** Le profil du statbloc de `f`, une puce par colonne, son nom au détail : le Mouvement, chaque Caractéristique par
  *  son abréviation, les Blessures à leur maximum. */
-const profilDeLaFiche = (f: FicheDuPorteur): Puce[] => [
+export const profilDeLaFiche = (f: FicheDuPorteur): Puce[] => [
   colonne('profil/m', t('ecran.statbloc.m'), f.mouvement, t('ecran.jauge.mouvement'), 'mouvement'),
   ...f.caracteristiques.map((c) => colonne(`carac/${c.cle}`, c.abrege, c.valeur, c.libelle, c.cle)),
   colonne('profil/b', t('ecran.statbloc.b'), f.blessures[1], t('ecran.jauge.blessures'), 'blessure'),
@@ -227,6 +227,12 @@ const SECTIONS_DU_STATBLOC = {
   possessions: 'ecran.statbloc.possessions',
   progression: 'ecran.statbloc.progression',
 } as const;
+
+/** L'ordre des entrées de la fiche : par leur nom. */
+export const parNom = (a: { libelle: string }, b: { libelle: string }): number => a.libelle.localeCompare(b.libelle, 'fr');
+
+/** Les Talents de `f`, chacun en puce (`terme`), son nombre et le premier paragraphe de sa description au détail. */
+export const talentsDeLaFiche = (f: FicheDuPorteur): Puce[] => f.talents.map((x, i) => terme(puce(`talent/${i}`, x.libelle, nombre(x.fois), resume(x.desc)), x));
 
 /** Une entrée nommée du profil en puce (`terme`), le premier paragraphe de sa description au détail. */
 const entrees = (id: string, liste: readonly EntreeDeLaFiche[]): Puce[] => liste.map((x, i) => terme(puce(`${id}/${i}`, x.libelle, null, resume(x.desc)), x));
@@ -259,8 +265,8 @@ function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte):
         const k = carac.get(c.caracteristique)!;
         return terme(puce(`competence/${i}`, c.libelle, String(c.valeur), t('ecran.fiche.competence', { carac: k.abrege, base: k.valeur, avances: c.avances })), c);
       })
-      .sort((a, b) => a.libelle.localeCompare(b.libelle, 'fr')),
-    talents: f.talents.map((x, i) => terme(puce(`talent/${i}`, x.libelle, nombre(x.fois), resume(x.desc)), x)),
+      .sort(parNom),
+    talents: talentsDeLaFiche(f),
     destinee: elementsDeLaDestinee(f.destinee),
     sorts: entrees('sort', f.sorts),
     prieres: entrees('priere', f.prieres),

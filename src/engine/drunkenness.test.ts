@@ -137,7 +137,7 @@ describe('Ivresse — Résistance à l’alcool (LDB 09 l.471-487)', () => {
     applyDrunkOps(c, rate(c, 2, d10fixed(1)));
     expect(isDrunk(c)).toBe(true);
     const now = 1000;
-    soberUpDissipate(c, 2, [], CAT);
+    soberUpDissipate(c, [], CAT);
     soberUpHangover(c, now, 1, CAT);
     expect(isDrunk(c)).toBe(false);
     expect(drunkPenalty(c)).toBe(0);

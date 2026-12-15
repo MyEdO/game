@@ -38,6 +38,7 @@ function setup(coeur: Coeur, heros: number, ennemis: number) {
   banc.setState({ party });
   g().lancerLaScene(testScene());
   g().lancerLeCombat('enc-mutants');
+  void draineCascade(g); // la phase d'Initiative du cœur 5e précède la pause de début de Round (CRB 033 l.29)
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;

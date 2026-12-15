@@ -214,6 +214,16 @@ describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.33
   });
 });
 
+describe('le journal rédige le dessoûlage et la réparation (LDB 09 l.485 ; LDB 63 l.64 ; LDB 62 l.135)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  it('l’ivresse dissipée, sans durée ; l’objet remis en état, par son nom', () => {
+    expect([
+      redigerLEntree(entreeDeFait(heros(), { genre: 'ivresse', ...sur, valeur: -1 })),
+      redigerLEntree(entreeDeFait(heros(), { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'reparee', valeur: 1 })),
+    ]).toEqual(['Cobaye dessoûle.', 'Cobaye fait réparer Dague.']);
+  });
+});
+
 describe('le journal rédige la chute (LDB 15 l.80 ; MDG 13 l.684)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it('sa hauteur, et la table d’où elle vient', () => {

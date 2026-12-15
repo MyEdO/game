@@ -1414,14 +1414,11 @@ export const TABLES = {
       const cat = get().catalogue;
       return { applique: applySoifTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance', cat)), battleRng(), cat).log };
     }),
-    dessoulage: bandeDeNuit((get, _set, band, row, hero) => {
-      // Dessoûlage (LDB 09 l.485) : le 1ᵉʳ Test INFLUENÇABLE fixe la dissipation (10−DR h). Le 2ᵉ Test — « Une
-      // fois tous les effets dissipés, effectuez un nouveau Test » — devient sa PROPRE rangée influençable
-      // (patron `insert`, re-bandée par la fabrique) : AUCUN jet silencieux (#253), et la gueule de bois
-      // est due par TOUTE rangée du dessoûlage, pas seulement par les perdantes.
+    dessoulage: bandeDeNuit((get, _set, band, _row, hero) => {
+      // LDB 09 l.485 ; #253
       const { catalogue } = get();
       const retraits: Applique = [];
-      const d = soberUpDissipate(hero, row.result!.sl, retraits);
+      const dissipee = soberUpDissipate(hero, retraits);
       const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
       const hangover = monoStep({
         id: `dessoulage-hangover-${hero.id}`, kind: 'dessoulage-gueule-de-bois', actor: hero, icon: 'temps/nuit',
@@ -1430,7 +1427,7 @@ export const TABLES = {
         ligne: { test: alcool },
         ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}),
       }, catalogue);
-      return { applique: [...d.log.map((x) => ligneDeTexte(x)), ...retraits], insert: hangover ? [hangover] : [] };
+      return { applique: [...dissipee, ...retraits], insert: hangover ? [hangover] : [] };
     }),
     'dessoulage-gueule-de-bois': bandeDeNuit((get, _set, _band, row, hero) => {
       // LDB 09 l.485

@@ -1014,12 +1014,11 @@ export interface PendingCasseDArme {
   reprise: RepriseDeCasse;
 }
 
-/** Charge SÉRIALISABLE d'une étape de garde (`rollSeam.gardeDeDeuxJets`) : la déclaration de l'étape doublée
- *  (sa table sans dé posé) et les deux jets tirés au montage. MSRC 17 l.307 */
-export interface PendingDeuxJets {
-  etape: import('./rollSeam').TableSpec;
-  jets: import('./rollSeam').DeuxJets;
-}
+/** Charge SÉRIALISABLE d'une étape de garde (`rollSeam.gardeDeDeuxJets`) : la déclaration de l'étape doublée, à table
+ *  ou à dé nu, sans dé posé, et les deux jets tirés au montage. MSRC 17 l.307 ; CRB 021 l.141 */
+export type PendingDeuxJets =
+  | { etape: import('./rollSeam').TableSpec; jets: import('./rollSeam').DeuxJets }
+  | { etape: import('./rollSeam').DieStepSpec; jets: import('./rollSeam').DeuxDes };
 /** La colonne du Tableau de Corruption de chaque nature de mutation qu'une source désigne. EDOC 13 l.143 */
 export type ColonnesDeMutation = NonNullable<NonNullable<import('../data').CareerData['mutationALEntreeDeNiveau']>['colonnes']>;
 /** Contexte SÉRIALISABLE des tirages CHAÎNÉS d'une mutation de Corruption (#942 L5, LDB 19 l.73-83) :
@@ -1457,6 +1456,9 @@ export interface OpposedFreeze {
    *  defenderMustWin` figé. Absent : le jeteur RÉSISTE (Assommante, l.235). Lu aux SEULS cas d'égalité :
    *  parfaite (`opposedBranchSuccess`, LDB 12 l.160), et d'issues au `5e`, où il est l'initiateur (CRB 024 l.83). */
   defenderMustWin?: boolean;
+  /** Test opposé SANS initiateur : à DR et issue égaux, ni camp ne l'emporte (`resolveOpposed`, `initiateur` nul), et le
+   *  jet est un statu quo. CRB 033 l.29 ; M5 de #6968 */
+  sansInitiateur?: boolean;
   /** Le masque de la ligne de l'attaquant une fois révélée (`'value'` : sa cible reste cachée, son dé et son DR se
    *  montrent) ; absent : la ligne entière se montre. */
   masque?: RollMask;
@@ -1464,7 +1466,7 @@ export interface OpposedFreeze {
 
 /** Ce qu'une RANGÉE lit du freeze pour trancher son issue (`stepOpposedFreeze` → `opposedCascadeRoll`) :
  *  le jet figé et les deux paramètres de verdict. L'identité/affichage de l'attaquant n'y entre pas. */
-export type OpposedRowFreeze = Pick<OpposedFreeze, 'aT' | 'bonusSL' | 'defenderMustWin'>;
+export type OpposedRowFreeze = Pick<OpposedFreeze, 'aT' | 'bonusSL' | 'defenderMustWin' | 'sansInitiateur'>;
 /** Contexte SÉRIALISABLE d'une DÉFENSE de manœuvre de ZONE (Souffle/Vomi/Regard/Étreinte/Langue, LDB 85)
  *  porté par une étape de cascade `defenseDeManoeuvre` : le héros ciblé JETTE sa réaction (Esquive/Initiative/
  *  Parade) opposée au jet d'attaquant FIGÉ (dans `meta.opposed.aT`), influençable (Chance/Résilience). À la
@@ -2390,6 +2392,9 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
   turnBoundary?: boolean;
   /** Le début de l'entretien a déjà joué. Reprendre au jet de mortalité après les Résistances. CRB 042 l.53-55 */
   mortaliteDuRound?: { round: number; lignes: EntreeDuJournal[] };
+  /** Phase d'Initiative du cœur 5e : à sa clôture, l'ordre se calcule et l'ouverture du combat reprend, la Surprise
+   *  `surprise` comprise (`combatSlice.reprendreLOuverture`). CRB 033 l.29 */
+  ouvertureDuCombat?: { surprise?: 'groupe' | 'ennemis' };
   /** Cascade de PEUR de FIN de Round (combat) : à sa fermeture, le store ré-appelle `resolveRoundBoundary`
    *  pour enchaîner sur la pause de début de Round (la Peur est marquée testée ce Round). */
   roundBoundary?: boolean;
