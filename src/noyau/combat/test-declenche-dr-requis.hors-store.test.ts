@@ -4,7 +4,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { testScene } from '../../scenes/test-fixture';
-import { bandeTriggeredTest, resolveFlowTest } from './triggeredTest';
+import { bandeTriggeredTest, resolveFlowTest, surLeDRDuJeteur } from './triggeredTest';
 import { runFlow } from '../combatEffects';
 import { startCascade } from '../cascade';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
@@ -84,6 +84,10 @@ const REUSSITE = ECHEC;
 
 describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à son DR (LDB 62 l.280 ; CRB 086 l.272)', () => {
   afterEach(() => { vi.restoreAllMocks(); });
+
+  it('la ligne du bonus renvoie à la fiche du foyer de l’enjeu du Test', () => {
+    expect(surLeDRDuJeteur(BONUS).surLeDR).toEqual([expect.objectContaining({ dr: 2, ref: { category: 'etats', id: MARQUE } })]);
+  });
 
   it('Test de scène (`openSkillTest`) : DR +1 et +2 accordés atteignent le DR exigé, branche réussite', () => {
     const H = heros();

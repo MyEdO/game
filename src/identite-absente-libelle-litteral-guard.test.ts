@@ -34,7 +34,7 @@ const EXEMPTES = new Map<string, string>([
   ['src/hote/coop/relay.ts|env.name ?? \'\'', OUTILLAGE],
   ['src/noyau/cascade.ts|st.label ?? \'Conséquences\'', AUTHORE],
   ['src/noyau/combat/triggeredTest.ts|step.label ?? \'Réaction\'', AUTHORE],
-  ['src/noyau/combatFlow.ts|parryWeaponObj?.label ?? \'arme\'', SANS_ARME],
+  ['src/noyau/combatFlow.ts|parade?.label ?? \'arme\'', SANS_ARME],
   ['src/noyau/triggeredEffects.ts|eff.flow.test.label ?? \'Réaction\'', AUTHORE],
   ['src/noyau/jetsEnVue.ts|s.label ?? \'\'', AUTHORE],
   ['src/noyau/creation/brouillon.ts|hero.label ?? \'\'', CHOIX_OUVERT],
