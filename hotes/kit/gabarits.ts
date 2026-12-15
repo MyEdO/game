@@ -25,7 +25,7 @@ import {
   type DessinsDeLHote,
   type GesteDePage,
 } from './elements';
-import { cartouche } from './figures';
+import { cartouche, choixDesRegles } from './figures';
 import { options } from './jet';
 import { actionDeCoin, cadre, esc, picto, plaque } from './kit';
 import { LIEU, lieu, type ChoixDuLieu } from './lieu';
@@ -59,10 +59,10 @@ export type CadreDuGabarit =
   | { role: keyof typeof CADRES; ruban: string; places: Readonly<Record<string, PlaceDuGabarit>>; zones?: readonly Zone[] };
 
 /** Un gabarit : le titre s'il en a un (l'id de son icône, la zone de l'entité qui le nomme, posé au cartouche ou,
- *  `au: 'issue'`, en bannière d'issue), ses cadres, les zones de son socle dans leur ordre, la zone du geste qui le
+ *  `au: 'issue'`, en bannière d'issue, la zone du choix posé au bout de son cartouche, `fin`), ses cadres, les zones de son socle dans leur ordre, la zone du geste qui le
  *  ferme (`geste`) ; `classe` : `lieu`, l'écran est la scène même, sans dialogue (`ecran`). */
 export interface Gabarit {
-  titre?: { icone: string; zone: Zone; au?: 'cartouche' | 'issue' };
+  titre?: { icone: string; zone: Zone; au?: 'cartouche' | 'issue'; fin?: Zone };
   cadres: readonly CadreDuGabarit[];
   socle: readonly Zone[];
   geste?: Zone;
@@ -92,7 +92,7 @@ const GABARITS_PAR_ZONES = {
     socle: [],
   },
   gestion: {
-    titre: { icone: 'repos/chope', zone: 'groupe.titre' },
+    titre: { icone: 'repos/chope', zone: 'groupe.titre', fin: 'groupe.coeur' },
     cadres: [
       { role: 'colonne-gauche', ruban: 'Recruter', zones: ['groupe.gestes', 'groupe.candidats', 'groupe.pretires', 'groupe.roster', 'groupe.import'] },
       { role: 'campagnes', ruban: 'Campagnes', zones: ['groupe.campagnes'] },
@@ -131,7 +131,7 @@ type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
 type ZonesDuCadre<C> = (C extends { zones: readonly (infer Z)[] } ? Z : never) | (C extends { places: infer P } ? P[keyof P] extends infer Q ? Q extends { zone: infer Z } ? Z : never : never : never);
 /** Les zones que nomme le gabarit `N`. */
-type ZonesDuGabarit<N extends keyof Gabarits> = Extract<(Gabarits[N] extends { titre: { zone: infer T } } ? T : never) | Gabarits[N]['socle'][number] | ZonesDuCadre<Gabarits[N]['cadres'][number]>
+type ZonesDuGabarit<N extends keyof Gabarits> = Extract<(Gabarits[N] extends { titre: { zone: infer T } } ? T : never) | (Gabarits[N] extends { titre: { fin: infer F } } ? F : never) | Gabarits[N]['socle'][number] | ZonesDuCadre<Gabarits[N]['cadres'][number]>
   | (Gabarits[N] extends { geste: infer G } ? G : never), Zone>;
 
 /** Les éléments `els` d'une zone dans un cadre : chaque entité à son rang (`rangDeLEntite`), les autres éléments du kit. */
@@ -267,7 +267,11 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'gestion' && o.compagnie && t && o.geste) {
     const recrutement = GABARITS.gestion.cadres[0];
     const cartes = g.socle.flatMap((z) => casesDuSocle(zone(z), d));
-    const titreDeLaPhase = titre.map((e) => cartouche({ ...cartoucheDuTitre(e, t.icone, d), taille: 'titre' })).join('');
+    const regles = zone(GABARITS.gestion.titre.fin).filter((e): e is Choix => e.type === 'choix').map((c) => choixDesRegles({
+      libelle: esc(c.libelle),
+      valeurs: c.valeurs.map((b) => ({ libelle: esc(b.libelle), presse: b.presse, refus: b.refus === null ? null : esc(b.refus), attrs: `${gesteDuBouton(b)} aria-pressed="${b.presse}"` })),
+    })).join('');
+    const titreDeLaPhase = titre.map((e) => cartouche({ ...cartoucheDuTitre(e, t.icone, d), taille: 'titre', fin: regles })).join('');
     const composer = (o.raccourcis ?? []).map((r) => bouton(r, d, 'appel')).join('');
     const candidats = recrutement.zones.filter((z) => z !== 'groupe.gestes' || cartes.length).map((z) => dessinerLaZone(zone(z), d)).join('');
     const recruter = cadre(candidats, { ruban: recrutement.ruban, fond: 'parchemin', classe: 'recrutement' });

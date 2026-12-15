@@ -815,7 +815,7 @@ export {
   type StepId,
 } from './creation/brouillon';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
-export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
+export { careersForSpecies, carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 export { cheminLisible, fauteLisible, type Faute } from '../data/schemas/validate';
 export {
   acquisDuBrouillon,

@@ -31,8 +31,8 @@ const DATE = '2026-01-01T00:00:00.000Z';
 
 describe('la création remplie sous le catalogue qu’elle reçoit (MyEdO/game#5218)', () => {
   it('un brouillon de l’espèce d’un livre se remplit sous le catalogue à livre ; sous la base, qui l’ignore, son espèce se tire parmi celles qu’elle offre, hors partie branchée', () => {
-    const avecLivre = composerLeJeu({ regles: { 'creation-5e': true }, livre: LIVRE_D_UNE_ESPECE });
-    const base = composerLeJeu({ regles: { 'creation-5e': true } });
+    const avecLivre = composerLeJeu({ coeur: '5e', regles: {}, livre: LIVRE_D_UNE_ESPECE });
+    const base = composerLeJeu({ coeur: '5e', regles: {} });
     const d = withSpecies(newDraft(1, avecLivre), ESPECE_DU_LIVRE);
     expect(brouillonAuxJets(d, 'presentation', avecLivre).speciesId).toBe(ESPECE_DU_LIVRE);
     const sousLaBase = brouillonAuxJets(d, 'presentation', base).speciesId;
@@ -72,9 +72,9 @@ interface ApresLaBataille {
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 8, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
-  { graine: 5, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: true },
-  { graine: 35, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
+  { graine: 120, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
+  { graine: 138, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: true },
+  { graine: 23, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
