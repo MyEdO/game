@@ -44,7 +44,17 @@ import { petitePriereAnswered } from '../engine/prayer';
 import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import { referentDuLancer, valeurAuxDes, type Referent } from '../engine/formule';
-import { entreeDeFait, faitDeChargement, faitDEquipage, faitDePossession, objetPossede, sourceDuLot, type Applique, type FaitApplique } from '../engine/faits';
+import {
+  entreeDeFait,
+  faitDAcquis,
+  faitDeChargement,
+  faitDEquipage,
+  faitDePossession,
+  objetPossede,
+  sourceDuLot,
+  type Applique,
+  type FaitApplique,
+} from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
 import { corruptionTarget, poseCorruptionPending, expositionPending, crochetsDeCorruption } from './corruptionFlow';
@@ -2439,7 +2449,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if ('refus' in a) return void env.get().ecrireAuJournal(ligneDeTexte(a.refus));
       const { sp, who } = a;
       env.mutateHero(who.id, (h) => ({ ...h, spells: [...(h.spells ?? []), sp.id] }));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.sortAppris', { name: nomDe(who), spell: sp.label })));
+      env.get().ecrireAuJournal(entreeDeFait(who, faitDAcquis(who, { quoi: 'sort', sort: { id: sp.id } }, false)));
     },
   },
   petitePriere: {

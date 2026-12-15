@@ -802,6 +802,28 @@ describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ;
   });
 });
 
+describe('le journal rédige une progression acquise, chose par chose, et la dépense de PX signée (#6845)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  const acquis = (a: Extract<FaitApplique, { genre: 'acquis' }>['acquis'], horsCarriere?: true): FaitApplique => ({ genre: 'acquis', ...sur, valeur: 1, acquis: a, ...(horsCarriere ? { horsCarriere } : {}) });
+  it.each<[string, FaitApplique, string]>([
+    ['la Caractéristique hors carrière', acquis({ quoi: 'caracteristique', caracteristique: { id: 'intelligence' } }, true), 'Cobaye : Intelligence +1, hors carrière.'],
+    ['la Compétence', acquis({ quoi: 'competence', competence: { id: 'competence-du-banc' } }), 'Cobaye : competence-du-banc +1.'],
+    ['le Talent et ses sorts de Magie mineure', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' }, sortsMineurs: 2 }),
+      'Cobaye : Talent talent-du-banc. 2 sorts de Magie mineure inclus — à mémoriser (Avancement).'],
+    ['le Talent hors carrière', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' } }, true), 'Cobaye : Talent talent-du-banc, hors carrière.'],
+    ['le Sort et sa remise', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, remise: 100 }), 'Cobaye apprend sort-du-banc, remise de 100 PX — Recherche universitaire.'],
+    ['le Sort inclus au Talent', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, inclus: true }), 'Cobaye reçoit sort-du-banc (inclus au Talent).'],
+    ['la main secondaire', acquis({ quoi: 'main' }), 'Cobaye entraîne sa main secondaire et réduit son malus de mêlée de 1 DR.'],
+    ['la carrière', acquis({ quoi: 'carriere', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'Cobaye : carrière → Carrière du banc (niv. 2).'],
+    ['le palier de prothèse', acquis({ quoi: 'palier', objet: { id: 'prothese-du-banc', nom: fixtureText('Crochet du banc') }, palier: fixtureText('Palier du banc') }),
+      "Cobaye s'entraîne à Crochet du banc — Palier du banc."],
+    ['les PX dépensés', { genre: 'px', ...sur, valeur: -100 }, 'Cobaye perd 100 PX (Source du banc).'],
+    ['les PX gagnés', { genre: 'px', ...sur, valeur: 50 }, 'Cobaye gagne 50 PX (Source du banc).'],
+  ])('%s', (_cas, f, texte) => {
+    expect(redigerLEntree(entreeDeFait(heros(), f, { libelle: fixtureText('Source du banc') }))).toBe(texte);
+  });
+});
+
 describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
   const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true } as const satisfies Record<RaisonDuRetrait, true>;
   for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {

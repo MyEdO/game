@@ -91,6 +91,7 @@ import {
   type DureeDuFait,
   type FaitApplique,
   type FaitDeChargement,
+  type FaitDAcquis,
   type FaitDeDesignation,
   type FaitDeJauge,
   type IssueDeMaladie,
@@ -481,6 +482,18 @@ export interface DetailDeDesignation {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `acquis`. LDB 07 l.91-148 ; LDB 46 l.14-20 ; CRB 038 l.280 ; LDB 73 l.19, l.23
+ */
+export interface DetailDAcquis {
+  /** Ce que la progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent, un Sort, la main
+   *  secondaire, un Niveau de carrière ou un palier d'entraînement d'une prothèse. */
+  acquis: FaitDAcquis['acquis'];
+  /** Acquise hors de la carrière de la cible. */
+  horsCarriere?: true;
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `equipage`. MDG 12 l.85 ; MDG 14 l.293-302
  */
 export interface DetailDEquipage {
@@ -560,7 +573,9 @@ export type DetailDeConsequence =
   /** Genre `amelioration`. */
   | DetailDAmelioration
   /** Genre `designation`. */
-  | DetailDeDesignation;
+  | DetailDeDesignation
+  /** Genre `acquis`. */
+  | DetailDAcquis;
 
 /**
  * @contrat Vue

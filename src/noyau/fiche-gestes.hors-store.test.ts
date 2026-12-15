@@ -20,7 +20,7 @@ import { possessionLabel, type Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { ditParLAppel, lignesDeLAppel } from './banc.testkit';
+import { ditParLAppel } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -246,7 +246,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       expect(hors.refus, 'la vue offre un achat que le geste refuse').toBe(t('pf.charNeedsMentor', { name: nomDe(heros), what: hors.label }));
       const refuse = partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, hors.key] });
       expect(partie.etat().party[0].xp, 'le geste a dépensé des PX que la vue refusait').toBe(5000);
-      expect(lignesDeLAppel(refuse)).toEqual([hors.refus]);
+      expect(ditParLAppel(partie, refuse)).toEqual({ journal: [], refus: hors.refus });
       expect(dans.refus, 'témoin : la Caractéristique de carrière reste offerte').toBeNull();
       partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, dans.key] });
       expect(partie.etat().party[0].xp).toBe(5000 - dans.nextCost!);
@@ -262,7 +262,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       expect(vue.refusPx(0)).toBeNull();
       const appel = partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, c.key] });
       expect(partie.etat().party[0].charAdvances?.[c.key] ?? 0, 'le geste a acheté ce que la vue refusait').toBe(heros.charAdvances?.[c.key] ?? 0);
-      expect(lignesDeLAppel(appel)).toEqual([c.refus]);
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: c.refus });
     });
   });
 
@@ -282,7 +282,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       ];
       for (const [nom, refus, envoyer] of lignes) {
         expect(refus, `${nom} : la vue l’offre à 0 PX`).toBeTruthy();
-        expect(lignesDeLAppel(envoyer()), `${nom} : la vue et le geste ne disent pas la même chose`).toEqual([refus]);
+        expect(ditParLAppel(partie, envoyer()), `${nom} : la vue et le geste ne disent pas la même chose`).toEqual({ journal: [], refus });
       }
       expect(partie.etat().party[0].xp).toBe(0);
     });
@@ -295,7 +295,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       for (const cible of ['agitateur', 'carriere-inconnue']) {
         const refus = v.refusChangementVers(cible);
         expect(refus, `${cible} : la vue offre un changement que le geste refuse`).toBeTruthy();
-        expect(lignesDeLAppel(partie.envoyer({ type: 'changerDeCarriere', args: [heros.id, cible, 1] })), `${cible} : la vue et le geste ne disent pas la même chose`).toEqual([refus]);
+        expect(ditParLAppel(partie, partie.envoyer({ type: 'changerDeCarriere', args: [heros.id, cible, 1] })), `${cible} : la vue et le geste ne disent pas la même chose`).toEqual({ journal: [], refus });
       }
       expect(partie.etat().party[0].career).toBe('soldat');
     });
@@ -303,7 +303,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
     avecPartie({ ...etatInitialDuJeu(), party: [riche], flags: {} }, (partie) => {
       const refus = buildAdvancementView(partie.etat(), partie.etat().party[0]).refusChangementVers('carriere-inconnue');
       expect(refus, 'PX suffisants : la vue offre une carrière que la validation du geste refuse').toBeTruthy();
-      expect(lignesDeLAppel(partie.envoyer({ type: 'changerDeCarriere', args: [riche.id, 'carriere-inconnue', 1] }))).toEqual([refus]);
+      expect(ditParLAppel(partie, partie.envoyer({ type: 'changerDeCarriere', args: [riche.id, 'carriere-inconnue', 1] }))).toEqual({ journal: [], refus });
     });
   });
 
@@ -319,7 +319,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       const xp = partie.etat().party[0].xp;
       const appel = partie.envoyer({ type: 'acheterLeTalent', args: [heros.id, { id: ligne.talentId!, spec: ligne.spec }] });
       expect(partie.etat().party[0].xp, 'le geste a dépensé au-delà du Maxi').toBe(xp);
-      expect(lignesDeLAppel(appel)).toEqual([ligne.refus]);
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: ligne.refus });
     });
   });
 });

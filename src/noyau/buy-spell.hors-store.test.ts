@@ -18,7 +18,8 @@ import { file as fichierDesSorts } from '../data/schemas/defs/spells';
 import { catalogueDu } from '../engine/catalogueDu';
 import { talentMaxById } from '../engine/careerSlots';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
+import { donneeDe, texteDe } from '../engine/journal.testkit';
+import { faitDAcquis } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,7 +47,7 @@ describe('acheterLeSort', () => {
     expect(after.xp).toBe(10);
     banc.getState().acheterLeSort(w.id, 'eblouissant'); // 3 connus → bande ×2 : 100 PX > 10 restants
     expect(banc.getState().party[0].spells).not.toContain('eblouissant');
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('pf.notEnoughXp', { name: nomDe(w), cost: 100 }));
+    expect(banc.getState().refus?.texte).toBe(t('pf.notEnoughXp', { name: nomDe(w), cost: 100 }));
   });
 
   it('Bénédictions du culte : 0 PX (incluses au Talent Béni)', () => {
@@ -120,7 +121,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
     const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // spec = id de Domaine (domains.json:3)
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toContain('cauteriser');
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.sortAppris', { name: nomDe(s), spell: cauteriser().label }));
+    expect(banc.getState().journal.map(donneeDe)).toContainEqual(faitDAcquis(s, { quoi: 'sort', sort: { id: 'cauteriser' } }, false));
   });
 
   it('joue un apprentissage privé sous le seul catalogue de la partie', () => {
@@ -139,9 +140,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
       const get = () => ({ ...banc.getState(), catalogue });
       applyEffects(get, banc.setState, [{ type: 'learnSpell', sort: { id }, heroId: s.id }]);
       expect(banc.getState().party[0].spells).toEqual(appris ? [id] : []);
-      expect(banc.getState().journal.map((entree) => texteDe(entree))).toEqual(
-        appris ? [t('eff.sortAppris', { name: nomDe(s), spell: label })] : [],
-      );
+      expect(banc.getState().journal.map(donneeDe)).toEqual(appris ? [faitDAcquis(s, { quoi: 'sort', sort: { id } }, false)] : []);
       expect(entreeDe('spells', id, catalogueDu({}))).toBeUndefined();
     };
     jouer(prive, true);
@@ -164,7 +163,6 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
     expect(banc.getState().party[0].spells).toEqual(['cauteriser']);
     expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('pf.spellAlreadyKnown', { name: nomDe(s), spell: cauteriser().label }));
     expect(banc.getState().journal.map((e) => texteDe(e))).not.toContain(refus(s));
-    expect(banc.getState().journal.map((e) => texteDe(e))).not.toContain(t('eff.sortAppris', { name: nomDe(s), spell: cauteriser().label }));
   });
 
   it('`heroId` authoré absent du groupe : le journal dit l’ID introuvable, pas le refus de GROUPE', () => {

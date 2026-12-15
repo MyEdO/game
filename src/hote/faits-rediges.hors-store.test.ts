@@ -204,8 +204,8 @@ describe('le ton d’une conséquence de maladie, de soin ou d’alcool se déri
 });
 
 /** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation et de psychologie, à la révélation d'une étape (`zonesDeLEcran`). */
-describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de psychologie ou de désignation (#4574 ; #6840 ; #6952)', () => {
-  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition, air, Trait accordé envers un individu, cauchemars et désignations : leur libellé, leur valeur, leur ton', () => {
+describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de psychologie, de désignation ou de progression (#4574 ; #6840 ; #6952 ; #6845)', () => {
+  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition, air, Trait accordé envers un individu, cauchemars, désignations et progressions acquises : leur libellé, leur valeur, leur ton', () => {
     const catalogue = catalogueDeLaPartie([]);
     const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
     try {
@@ -227,6 +227,13 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
         { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
         { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'composant', objet: { id: 'composant-du-banc', nom: fixtureText('Racine du banc') }, sort: { id: 'sort-du-banc' } } },
         { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Grogne' } } },
+        { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'caracteristique', caracteristique: { id: 'intelligence' } }, horsCarriere: true },
+        { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'competence', competence: { id: 'competence-du-banc' } } },
+        { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'talent', talent: { id: 'talent-du-banc' } } },
+        { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'sort', sort: { id: 'sort-du-banc' } } },
+        { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'main' } },
+        { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'carriere', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 } },
+        { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'palier', objet: { id: 'prothese-du-banc', nom: fixtureText('Crochet du banc') }, palier: fixtureText('Palier du banc') } },
       ];
       const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Révélation'), lines: [], subjectId: heros.id }, 0, { faits });
       const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
@@ -249,6 +256,13 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
         ['competence-du-banc', 'choix de carrière', null, 'neutre'],
         ['Racine du banc', 'lié à sort-du-banc', null, 'neutre'],
         ['Personne désignée', 'Grogne', null, 'neutre'],
+        ['Intelligence', '+1', null, 'reussite'],
+        ['competence-du-banc', '+1', null, 'reussite'],
+        ['talent-du-banc', '+1', null, 'reussite'],
+        ['sort-du-banc', '+1', null, 'reussite'],
+        ['Main secondaire', '+1', null, 'reussite'],
+        ['Carrière du banc', 'Niveau 2', null, 'reussite'],
+        ['Crochet du banc', 'Palier du banc', null, 'reussite'],
       ]);
     } finally {
       partie.fermer();

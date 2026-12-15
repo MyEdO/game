@@ -99,7 +99,7 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true, designation: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true, designation: true, acquis: true,
 };
 
 /** Chaque réserve de Points, par le champ qu'elle écrit : son libellé, celui de la fiche, et l'id de son dessin au registre
@@ -772,6 +772,23 @@ function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designation' }>['
   }
 }
 
+/** La phrase d'une progression acquise, dite hors carrière quand le fait le porte. LDB 07 l.91-148 ; LDB 46 l.14-20 ;
+ *  ACE 12 l.55 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
+function texteDAcquis(f: Extract<FaitApplique, { genre: 'acquis' }>, name: string): string {
+  const hors = f.horsCarriere ? t('journal.acquis.horsCarriere') : '';
+  const a = f.acquis;
+  switch (a.quoi) {
+    case 'caracteristique': return t('journal.acquis.caracteristique', { name, what: CHAR_LABELS[a.caracteristique.id], hors });
+    case 'competence': return t('journal.acquis.competence', { name, what: refLabel('skills', a.competence), hors });
+    case 'talent': return t('journal.acquis.talent', { name, label: refLabel('talents', a.talent), hors, mineurs: a.sortsMineurs ? t('pf.minorMagicIncluded', { n: a.sortsMineurs }) : '' });
+    case 'sort': return a.inclus ? t('pf.spellGranted', { name, spell: refLabel('spells', a.sort) })
+      : t('journal.acquis.sort', { name, spell: refLabel('spells', a.sort), remise: a.remise ? t('pf.fragSpellDiscount', { n: a.remise }) : '' });
+    case 'main': return t('journal.acquis.main', { name });
+    case 'carriere': return t('journal.acquis.carriere', { name, career: a.carriere.nom, level: a.niveau });
+    case 'palier': return t('journal.acquis.palier', { name, item: a.objet.nom, tier: a.palier });
+  }
+}
+
 /** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `lot`, ce qui applique son lot, dit par son nom
  *  (`nomDeSource`), et pour une Psychologie par le seul libellé que la donnée lui donne. `null` pour un genre muet
  *  (`GENRE_AVEC_LIGNE`) ou un objet sauvé par son dé. */
@@ -872,7 +889,8 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       solde: f.solde !== undefined ? t('journal.equipage.solde', { solde: formatMoney(fromBrass(f.solde)) }) : '',
     });
     case 'designation': return texteDeDesignation(f.designe, name, source);
-    case 'px': return t('op.px', { name, n: f.valeur, src: nomDeSource({ label: source }) });
+    case 'acquis': return texteDAcquis(f, name);
+    case 'px': return t('op.px', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), n: Math.abs(f.valeur), src: nomDeSource({ label: source }) });
     case 'planDInvention': {
       const label = refLabel('trappings', { id: f.ouvrage });
       return f.valeur === 1 ? t('if.inventionPlanOk', { name, label, dr: f.bonus }) : t('if.inventionPlanKo', { name, label });
