@@ -306,12 +306,12 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'geste'; acteur: Designe | null; geste: GesteJoue }
 );
 
-/** Le geste que joue un acteur, par verbe fermé ; cibles et objets en références. `prendreLaPanoplie` : `armes` vide, les
+/** Le geste que joue un acteur, par verbe fermé ; cibles et objets en références. `degainer` : `armes` vide, les
  *  mains nues ; `courir` : `cases` 0, il trébuche. */
 export type GesteJoue =
   | { verbe: 'joue'; entite: EffectSource; cible?: Designe }
   | { verbe: 'utiliser'; objet: ObjetTenu }
-  | { verbe: 'prendreLaPanoplie'; armes: readonly ObjetTenu[] }
+  | { verbe: 'degainer'; armes: readonly ObjetTenu[] }
   | { verbe: 'servirLaPiece' | 'quitterLaPiece'; piece: ObjetTenu }
   | { verbe: 'courir'; cases: number; court?: true }
   | { verbe: 'seDesengager'; voie: 'plusPetits' | 'couvert' }
@@ -325,8 +325,8 @@ export type GesteJoue =
   | { verbe: 'franchir'; passage: 'escalade' | 'rebord' }
   | { verbe: 'virerDeBord'; cap: Dir8 }
   | { verbe: 'avancer'; cases: number; cap: Dir8 }
-  | { verbe: 'prendreLOffre'; offre: PlayerText; lieu?: PlayerText }
-  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'mettrePiedATerre' | 'refuserLeTribut' | 'abandonnerLaManche' }
+  | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
+  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'continuerAPied' | 'refuserLeTribut' | 'abandonnerLaManche' }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
   | { verbe: 'sortir'; objet: ObjetTenu }

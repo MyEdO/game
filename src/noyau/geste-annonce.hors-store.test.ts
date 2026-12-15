@@ -84,13 +84,13 @@ describe('prendre la panoplie : les armes du set pris, jamais celles en main (C2
   it('le set pris : sa main, puis sa main secondaire (LDB 13 l.106)', () => {
     poser(banc, [panoplies()], 'h');
     g().prendreLaPanoplie('h', 'lo-paire');
-    expect(g().battle!.log.slice(-1)[0]!.entree).toEqual({ sorte: 'geste', acteur: { id: 'h', nom: 'Hans' }, geste: { verbe: 'prendreLaPanoplie', armes: [O(EPEE), O(DAGUE)] } });
+    expect(g().battle!.log.slice(-1)[0]!.entree).toEqual({ sorte: 'geste', acteur: { id: 'h', nom: 'Hans' }, geste: { verbe: 'degainer', armes: [O(EPEE), O(DAGUE)] } });
   });
 
   it('le set vide : les mains nues', () => {
     poser(banc, [panoplies()], 'h');
     g().prendreLaPanoplie('h', 'lo-vide');
-    expect(g().battle!.log.slice(-1)[0]!.entree).toEqual({ sorte: 'geste', acteur: { id: 'h', nom: 'Hans' }, geste: { verbe: 'prendreLaPanoplie', armes: [] } });
+    expect(g().battle!.log.slice(-1)[0]!.entree).toEqual({ sorte: 'geste', acteur: { id: 'h', nom: 'Hans' }, geste: { verbe: 'degainer', armes: [] } });
   });
 });
 
@@ -105,9 +105,9 @@ describe('l’IA qui change de set le dit, nommé par l’action de panoplie (C3
     poser(banc, [ia, h], 'ia');
     runEnemyAI(g, banc.setState, 'ia');
     banc.abandonner();
-    const panoplie = g().battle!.log.filter((l) => l.entree.sorte === 'geste' && l.entree.geste.verbe === 'prendreLaPanoplie');
+    const panoplie = g().battle!.log.filter((l) => l.entree.sorte === 'geste' && l.entree.geste.verbe === 'degainer');
     expect(panoplie).toEqual([
-      { kind: 'detail', entree: { sorte: 'geste', acteur: A(ia), geste: { verbe: 'prendreLaPanoplie', armes: [O(EPEE)] } }, actorId: 'ia', entite: act('panoplie') },
+      { kind: 'detail', entree: { sorte: 'geste', acteur: A(ia), geste: { verbe: 'degainer', armes: [O(EPEE)] } }, actorId: 'ia', entite: act('panoplie') },
     ]);
   });
 });
