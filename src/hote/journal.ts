@@ -100,7 +100,7 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, niveauDeCarriere: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true, designation: true, chute: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, niveauDeCarriere: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, ouvrage: true, depot: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true, designation: true, chute: true,
 };
 
 /** Chaque réserve de Points, par le champ qu'elle écrit : son libellé, celui de la fiche, et l'id de son dessin au registre
@@ -173,6 +173,10 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     }
     case 'etendu': return texteDeLEtendu(e);
     case 'sansObjet': return humanizeSansObjet(e.raison, e.nom);
+    case 'differe': {
+      const fait = texteDuFait(e.fait, e.nom);
+      return fait === null ? null : t(`journal.differe.${e.echeance}`, { fait });
+    }
     case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
     case 'narration': return e.nombre === undefined ? e.texte : t('op.nombreNarratif', { text: e.texte, n: e.nombre });
@@ -604,14 +608,14 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   return libelle;
 }
 
-/** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée,
+/** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait, différé ou non (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
  *  un Effondrement, pour une chute de passerelle, pour une qualité jugée, pour une Faveur, pour un échange de ravitaillement, pour une op
  *  sans objet, pour une conséquence perdue, pour une narration et pour le Round d'un Test étendu qui tient ; l'échec du
  *  groupe pour la méfiance d'un marchand et pour un Test étendu rompu ou échoué. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
-    case 'fait': return tonDuFait(e.fait);
+    case 'fait': case 'differe': return tonDuFait(e.fait);
     case 'plaie': return 'neutre';
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
@@ -886,9 +890,16 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     });
     case 'designation': return texteDeDesignation(f.designe, name, source);
     case 'px': return t('op.px', { name, n: f.valeur, src: nomDeSource({ label: source }) });
-    case 'planDInvention': {
-      const label = refLabel('trappings', { id: f.ouvrage });
-      return f.valeur === 1 ? t('if.inventionPlanOk', { name, label, dr: f.bonus }) : t('if.inventionPlanKo', { name, label });
+    case 'ouvrage': {
+      const label = refLabel('trappings', f.ouvrage);
+      if (f.etape === 'engage') return t('journal.ouvrage.engage', { name, label, dr: f.dr, skill: refLabel('skills', f.metier) });
+      return f.valeur === 1 ? t('journal.ouvrage.plan.reussi', { name, label, dr: f.bonus }) : t('journal.ouvrage.plan.rate', { name, label });
+    }
+    case 'depot': {
+      const montant = formatMoney(fromBrass(f.montant));
+      if (f.valeur === 0) return t('journal.depot.solde', { name, montant });
+      const issue = f.valeur === 1 ? 'pose' : 'perdu';
+      return f.depot === 'investir' ? t(`journal.depot.${issue}.investir`, { name, montant, indice: f.indice }) : t(`journal.depot.${issue}.${f.depot}`, { name, montant });
     }
     case 'effet': {
       const duree = fragmentPendant(f.duree);
