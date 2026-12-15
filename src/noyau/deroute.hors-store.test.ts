@@ -20,9 +20,12 @@ import type { SpellData } from '../data';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
 import type { CascadeStep } from './pendings';
 import { drFixe } from '../engine/tests.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 
 const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
-const BOMBE = { label: 'Bombe', type: 'distance', damage: { flat: 30 }, qualities: [{ id: 'a-explosion', value: 30 }] } as unknown as Weapon;
+const EXPLOSION = 'explosion-de-test';
+const BOMBE = { label: 'Bombe', type: 'distance', damage: { flat: 30 }, qualities: [{ id: EXPLOSION, value: 30 }] } as unknown as Weapon;
 /** Un sort sans effet : seul compte qu'il vise. */
 const SORT = { id: 'sort-de-test', label: 'Sort de test', cn: 0, range: 'Toucher', target: '1', duration: 'Instantanée', effects: [] } as unknown as SpellData;
 /** La Mort subite d'Aux Armes : un figurant à 0 Blessure est hors de combat. AA 07 */
@@ -30,7 +33,7 @@ const MORT_SUBITE: Composition['regles'] = { 'combat-aa-blessures': 'aa' };
 
 /** Le groupe `heros` contre les trois Mutants de la scène de banc, sous les règles `regles`, le combat ouvert. */
 function rencontre(regles: Composition['regles'] = {}, heros = ['b1', 'b2', 'b3', 'b4']): Banc {
-  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueDuBanc(regles), etat: { tailleDuGroupe: heros.length } });
+  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueAvec({ 'qualities.json': [qualiteDeFixture(EXPLOSION, { explosion: 'radius' })] as never }, { regles }), etat: { tailleDuGroupe: heros.length } });
   banc.getState().lancerLaScene(testScene());
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
   banc.getState().lancerLeCombat('enc-mutants');
