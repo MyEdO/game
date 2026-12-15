@@ -572,7 +572,7 @@ Comme les Personnages, les navires ont des **Caractéristiques** qui décrivent 
 
 **Coût** : prix d'un bateau neuf sortant du chantier (`MDG 12 l.17`).
 
-**Équipage** : nombre de membres que le navire porte sans problème de place et normalement attendu à bord. Au-delà, le surnombre inflige les pénalités liées à la **Contenance** (`MDG 12 l.21`). Chaque occupant consomme de l'espace d'Équipage **et** de la Contenance selon sa Taille :
+**Équipage** : nombre de membres que le navire porte sans problème de place et normalement attendu à bord. Au-delà, le surnombre inflige les pénalités liées à la **Contenance** (`MDG 12 l.21`). Chaque occupant consomme de l'espace d'Équipage **ou** de la Contenance selon sa Taille (`MDG 12 l.23`) :
 
 | Taille | Espaces d'équipage occupés | Enc |
 |---|---|---|
@@ -585,6 +585,8 @@ Comme les Personnages, les navires ont des **Caractéristiques** qui décrivent 
 | Monstrueuse | 27 | 162 |
 
 Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : tant qu'un objet n'atteint pas le volume d'une petite caisse (≈30 cm³), il est ignoré pour l'Encombrement du bateau ; le MJ tranche les cas limites (`MDG 12 l.35`).
+
+> « Quelques créatures Minuscules n'ajoutent ni à l'Équipage ni à l'Encombrement mais des douzaines devraient y ajouter. » — `MDG 12 l.35`
 
 **Voiles M (É)** et **Avirons M (É)** : Caractéristique en deux nombres. Le premier (**M**) est le Mouvement du navire avec l'équipage minimum, temps beau, allure modérée. Le second (**É**) est l'effectif minimum requis pour tenir cette vitesse sur une **Période de travail** (8 h pour la voile ; 2 h pour la rame) — un effectif plus important est nécessaire pour une durée plus longue (`MDG 12 l.39`, `MDG 12 l.41`, `MDG 12 l.45`).
 
@@ -608,6 +610,8 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 | Supérieur de 20 % à la Contenance | –2 M, –2 DR Manœuvre |
 | Supérieur de 40 % à la Contenance | –3 M, –3 DR Manœuvre |
 | Supérieur de 50 % à la Contenance | Impossible de prendre la mer |
+
+> « Les objets personnels que les membres d'équipage portent sur eux ou dans leur sac ne sont normalement pas comptés dans l'occupation de la Contenance. » — `MDG 12 l.77`
 
 **Traits et Améliorations** : les **Traits** sont intégrés à la construction initiale (immuables), les **Améliorations** peuvent être ajoutées/retirées plus tard (`MDG 12 l.81`).
 

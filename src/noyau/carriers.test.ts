@@ -1,8 +1,9 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Characteristics, Combatant, ItemInstance } from '../engine/types';
+import type { CustomStatblock } from '../engine/statblock';
 import type { CargoLot } from '../engine/cargo';
-import { carrierUsedEnc } from '../engine/cargo';
+import { carrierFreeEnc, carrierUsedEnc } from '../engine/cargo';
 import type { Possession } from '../engine/possession';
 import {
   partyCarriers,
@@ -11,8 +12,16 @@ import {
   bulkCargoRefs,
   partyCargoTotalEnc,
   persistCarriersCargo,
+  chargeDuNavireDeCampagne,
+  contenanceAFlot,
   type CarrierStateSlice,
 } from './carriers';
+import { encEmbarquable } from './portFlow';
+import { refusDuDepartEnMer } from './seaVoyageFlow';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
+import { t } from '../i18n';
+import { ouvrirLeBanc } from './banc.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
@@ -134,5 +143,67 @@ describe('primaryCargoCarrier / bulkCargoRefs / persist (#327 lot C)', () => {
     const mule = beastPossession('m1', 'nel', 'mule', [lot('vin-eau-de-vie', 6)]);
     const patch = persistCarriersCargo(slice({ party: [h], possessions: [mule] }), [{ carrierId: 'm1', cargo: [lot('vin-eau-de-vie', 2)] }]);
     expect(patch.possessions![0].cargo).toEqual([lot('vin-eau-de-vie', 2)]);
+  });
+});
+
+describe('la charge du navire de campagne : surnombre et ce qui embarque avec le groupe (MDG 12 l.21-35, l.77)', () => {
+  const NAVIRE = 'navire-d-equipage-15-du-livre-de-test';
+  const BARQUE = 'barque-fluviale-du-livre-de-test';
+  const CHARRETTE = 'charrette-du-livre-de-test';
+  const cale = { crew: 15, manoeuvre: 0, lengthM: 20, capacity: 100, oars: { m: 3, crew: 2 }, traits: [] };
+  const CAT = catalogueAvec({ 'vehicles.json': [
+    { ...vehiculeDuLivreDeTest(NAVIRE), ship: cale },
+    { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', propulsion: 'fluvial', footprint: 3 }, ship: cale },
+    { id: CHARRETTE, type: 'vehicles', label: CHARRETTE, source: { book: 'livre-du-navire-de-test', page: 1 }, enc: 10, chargement: 25 },
+  ] });
+  const morale = { score: 75, lastMoraleWeek: 0, factors: [] };
+  const navire = (over: Partial<NonNullable<CarrierStateSlice['vessel']>> = {}): CarrierStateSlice['vessel'] => ({ uid: 'navire', vehicleId: NAVIRE, morale, ...over });
+  const statbloc = (label: string, traits: { id: string; arg: string }[] = []) => ({ custom: { type: 'statblock', label, char: {}, traits } as unknown as CustomStatblock });
+  /** Un cheval Grand (Trait Taille), sans profil de monture. */
+  const cheval = (uid: string, ownerId: string, over: Partial<Possession> = {}): Possession =>
+    ({ uid, ownerId, nature: 'bete', ref: statbloc('Cheval', [{ id: 'taille', arg: 'Grande' }]), location: { kind: 'avec-son-proprietaire' }, items: [], ...over } as Possession);
+  const quatreHeros = ['a', 'b', 'c', 'd'].map((id) => hero(id));
+
+  it('surnombre : 4 héros Moyens (24) et un cheval Grand (18) au-delà des postes que les pertes laissent vacants', () => {
+    const s = (crewLost?: number) => slice({ party: quatreHeros, possessions: [cheval('ch', 'a')], vessel: navire({ crewLost }) });
+    expect(chargeDuNavireDeCampagne(s(), CAT)).toBe(42);
+    expect(chargeDuNavireDeCampagne(s(6), CAT)).toBe(6); // 42 − 6 × 6
+    expect(chargeDuNavireDeCampagne(s(10), CAT)).toBe(0);
+  });
+
+  it('charge portée : sacoches et vrac de la bête, vrac du serviteur sans ses objets, corps et charge du véhicule, corps de l’engin', () => {
+    const possessions: Possession[] = [
+      cheval('ch', 'a', { items: [item('sacoche', { enc: 2 })], cargo: [lot('sel', 5)] }),
+      { uid: 'sv', ownerId: 'a', nature: 'serviteur', ref: statbloc('Valet'), location: { kind: 'avec-son-proprietaire' }, items: [item('malle', { enc: 3 })], cargo: [lot('vin', 4)] },
+      { uid: 'ca', ownerId: 'a', nature: 'vehicule', vehicleId: CHARRETTE, location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [lot('grain', 6)] },
+      { uid: 'en', ownerId: 'a', nature: 'engin', trappingId: 'canon-petit', location: { kind: 'avec-son-proprietaire' }, items: [] },
+    ];
+    // Occupants 6 + 18 + 6 = 30 ≤ 10 postes vacants × 6 : aucun surnombre ; portée 7 + 4 + 16 + 30 (canon-petit, AA 02).
+    expect(chargeDuNavireDeCampagne(slice({ party: [hero('a')], possessions, vessel: navire({ crewLost: 10 }) }), CAT)).toBe(57);
+  });
+
+  it('le groupe loin de la barque fluviale : sa cale seule', () => {
+    const etat = slice({ party: quatreHeros, possessions: [cheval('ch', 'a')], vessel: navire({ vehicleId: BARQUE, escale: lieuDeTest('A'), cargo: [lot('sel', 30)] }) });
+    expect(chargeDuNavireDeCampagne({ ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('B') }) }, CAT)).toBe(30);
+    expect(chargeDuNavireDeCampagne({ ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('A') }) }, CAT)).toBe(72);
+  });
+
+  it('le surnombre fait refuser d’appareiller au-delà de 150 % quand la cale seule passerait', () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [], vessel: navire({ cargo: [lot('sel', 140)] }) } });
+    expect(refusDuDepartEnMer(banc.getState)).toBeNull();
+    banc.setState({ party: quatreHeros });
+    expect(refusDuDepartEnMer(banc.getState)).toBe(t('sv.refusCale', { pct: 164 }));
+  });
+
+  it('l’achat au marché terrestre et l’Enc embarquable voient la place que prend le groupe', () => {
+    const s = slice({ party: quatreHeros, vessel: navire({ cargo: [lot('sel', 50)] }) });
+    expect(carrierFreeEnc(primaryCargoCarrier(s, CAT)!)).toBe(26); // 100 − (50 + 24)
+    expect(encEmbarquable(s, CAT)).toBe(76); // 150 − (50 + 24)
+  });
+
+  it('contenanceAFlot : un navire possédé au lieu, sous ce qu’il embarque', () => {
+    const possede: Possession = { uid: 'np', ownerId: 'a', nature: 'navire', vehicleId: NAVIRE, naval: { morale }, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('A') } }, items: [] };
+    const embarque = cheval('ch', 'a', { location: { kind: 'embarquee', hostUid: 'np' }, cargo: [lot('sel', 5)] });
+    expect(contenanceAFlot(slice({ party: [hero('a')], possessions: [possede, embarque] }), lieuDeTest('A'), CAT)).toBe(77); // 100 − (18 + 5)
   });
 });

@@ -213,7 +213,8 @@ export interface CargoCarrier extends PorteurLocalise {
   /** Capacité en Points d'Enc (source de la donnée du maillon). `Infinity` = non plafonné (convoi abstrait
    *  sans véhicule matérialisé : « information, pas plafond », landMarketFlow). */
   capacity: number;
-  /** Enc des objets DISCRETS non-vrac déjà portés (héros : `totalEncumbrance` ; sinon 0). */
+  /** Enc déjà occupé HORS vrac, résolu par la couture d'état : héros, ses objets discrets (`totalEncumbrance`) ; navire de
+   *  campagne, le surnombre et la charge de ce qui embarque avec le groupe (MDG 12 l.21-35) ; autres porteurs, 0. */
   discreteEnc: number;
   /** Cargaison en VRAC (cale/convoi/bât) — canal `CargoLot`. Vide, pas absent, pour l'uniformité. */
   cargo: CargoLot[];
