@@ -89,7 +89,7 @@ describe('la touche suspendue au tour de l’IA reprend une fois : #6166', () =>
     it(`« ${issue} » : l’attaque s’applique une fois, puis le tour passe au héros dans le même Round`, () => {
       const { banc, H, E } = duel('5e');
       const g = banc.getState;
-      donnerUnTourNeuf(banc, E.id);
+      donnerUnTourNeuf(banc, E.id, { order: [E.id, H.id], turn: 0 }); // E agit avant H, quel que soit le d10 d'Initiative (CRB 033 l.29)
       const { round } = g().battle!;
       const l0 = g().battle!.log.length;
       imposerLesD100(...Array(40).fill(21));
