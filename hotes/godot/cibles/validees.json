@@ -174,65 +174,105 @@
     "empreinte": "217b67fcb5f0c7f44472575ce7c3bb54b126df46811876b6a6cb748c9b79bb4c",
     "accord": "https://github.com/MyEdO/game/issues/5742#issuecomment-7459000684"
   },
-  "creation-creation-caracteristiques-points": {
-    "date": "2026-12-03",
-    "empreinte": "c7a8312cd9c9e3ca527662c2d185d7257cad393bef4440facd4e5e5697f47c7b",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+  "creation-creation-race": {
+    "date": "2026-12-15",
+    "empreinte": "b1b2f9d05afd95b2a5dddb0f21f0c6de17fcba208469a152a647eb844c6d0f50",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
   },
-  "creation-creation-caracteristiques-reassigner": {
-    "date": "2026-12-03",
-    "empreinte": "647aed92435dd684262f1ce7be94d47900b7d3ce3b338e7554a901a330338626",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+  "creation-creation-race-tiree": {
+    "date": "2026-12-15",
+    "empreinte": "e9d64a1119e3922d23788b78bf1120e7b6ad01ae068da8a7957f0c74c6bd5798",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-race-choisie": {
+    "date": "2026-12-15",
+    "empreinte": "7ce908bb0bae02b5fe92a4fc7ee5a5d9b73974f95f9ee89ba57ce9bcebe735ec",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-race-premier-heros": {
+    "date": "2026-12-15",
+    "empreinte": "124dfb0d955b153fcd3065a8c2420320e155e5ff7d3c224732bc076c9f9f3a63",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-variante": {
+    "date": "2026-12-15",
+    "empreinte": "ca310f5e9529929d0cdd24b547629420d17c71f3e94527fa7d0e8c32e8043935",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-carriere": {
+    "date": "2026-12-15",
+    "empreinte": "a16b774b259cd04e87f208c8983e8613157cd55e2e2c31db329ee6a441c29fac",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-carriere-tiree": {
+    "date": "2026-12-15",
+    "empreinte": "d4fa80d1e87795612f14a34df3d5925fd01e3772b7662c77d33d667b2f30a491",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-carriere-trois-jets": {
+    "date": "2026-12-15",
+    "empreinte": "1fd76a4a1e7ab9a1cd7b30ea9db9aa3ac8c8c7a4d498f047457c76e65a6da62f",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
   },
   "creation-creation-caracteristiques": {
-    "date": "2026-12-03",
-    "empreinte": "5bd1bdae95b876551bb3ad2aec828bcc633d1b38e5bcd54a7956860866ca4da3",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
-  },
-  "creation-creation-competences-de-carriere": {
-    "date": "2026-12-03",
-    "empreinte": "2eb4fa91fa085160aa41c76ba8f5234dc7192dab908a9a63c1f81d160268c580",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
-  },
-  "creation-creation-competences-de-race": {
-    "date": "2026-12-06",
-    "empreinte": "68fb608649c1c675ad203219f959a949fd692c2168f00200db07d0ce1816ab5a",
-    "accord": "https://github.com/MyEdO/game/issues/5742#issuecomment-7459000684"
-  },
-  "creation-creation-identite": {
-    "date": "2026-12-03",
-    "empreinte": "edf008bbc731e807a7e75ae14c44d2c97c11fa026f3f8ec9b2d55010391963fe",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
-  },
-  "creation-creation-possessions": {
-    "date": "2026-12-06",
-    "empreinte": "eb1370b9f1c581e80a1fbf87b1cb03eaebdd0e83c7faceb4be15889f97087757",
-    "accord": "https://github.com/MyEdO/game/issues/5742#issuecomment-7459000684"
-  },
-  "creation-creation-presentation": {
     "date": "2026-12-15",
-    "empreinte": "455ccc00c9f59c9f7476a27a1ba1401fcd7d9c16b290b1d98161a7e53cec4d2e",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7725481863"
+    "empreinte": "b26d80c8fb2e09b6d2b9255f5b60f2dfea6b5ddb587101a3b6eddde732ff83cc",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-caracteristiques-reassigner": {
+    "date": "2026-12-15",
+    "empreinte": "c9a94f4cc6bcec1f7448ba7a157a2c25f926fa0e38843a457728ccc472a67a1c",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-caracteristiques-points": {
+    "date": "2026-12-15",
+    "empreinte": "d6ba7be011a4d720a2f117f7459e30231de2184830b867314b9eefd56129e40b",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
   },
   "creation-creation-signe-astral": {
     "date": "2026-12-15",
-    "empreinte": "d433138bbb978a9651f75134e8903bdf490d305f7b4ad67591baa1f2d0acccf3",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7725470133"
+    "empreinte": "3fdf6114e306453e6958a0f763faf4a18e52dd4ffca426813961e515735eb551",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
   },
-  "creation-creation-talents-doublon": {
-    "date": "2026-12-03",
-    "empreinte": "c844b12fd0934b30217122323f74ca9316ed761b369cf20fe5ebc8b4d88b7398",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+  "creation-creation-competences-de-race": {
+    "date": "2026-12-15",
+    "empreinte": "44ae99dd0eabc0f1007101b6c4680462b3a91dbc39645a0c19e0c39110ce2e8c",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
   },
-  "creation-creation-talents-sorts-mineurs": {
-    "date": "2026-12-03",
-    "empreinte": "7c9b5c8b934c9c638c7afa77f66f8466639909c176338721e2b3e4c0c5e6f8ad",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+  "creation-creation-competences-de-carriere": {
+    "date": "2026-12-15",
+    "empreinte": "449e9c89da3da548dba1f16a487d0609a1b3f87543da33155aba16d3edcbd5f8",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
   },
   "creation-creation-talents": {
-    "date": "2026-12-03",
-    "empreinte": "151e61e4a35e131818b4648363f892dece69257dc2672596b215e59cc018632d",
-    "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+    "date": "2026-12-15",
+    "empreinte": "6a58dfbb438e2c5d2e796427aab4a4ffb4993473874546bb45fc20e5a62c9087",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-talents-doublon": {
+    "date": "2026-12-15",
+    "empreinte": "d6befd24096bd31eb5d893bbc90d52b120c5afec4f74fbfefa95009917888c05",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-talents-sorts-mineurs": {
+    "date": "2026-12-15",
+    "empreinte": "1487bc749ccc7a01508a3f61bb4f1ed6c4b3ab09a012c5b64c75282149577671",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-possessions": {
+    "date": "2026-12-15",
+    "empreinte": "e7e9bd82a2d70af739e654cedaf3d730b52c268879ce5d18397612353d595762",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-identite": {
+    "date": "2026-12-15",
+    "empreinte": "1f6ad74da6ef0ca305e8d97fb9ec5fada35faecafecbe7cf5e3adedb60d0320e",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
+  },
+  "creation-creation-presentation": {
+    "date": "2026-12-15",
+    "empreinte": "5cefdceab72083a6a8d27d9e40057dfc564fcb559462e28eb1f191732bfdc47d",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351"
   },
   "debut-du-round-debut-du-round-tir-rapide": {
     "date": "2026-12-03",
@@ -405,54 +445,54 @@
     "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
   },
   "fiche-du-heros-fiche-armure-piece": {
-    "date": "2026-12-14",
-    "empreinte": "71b464d556dce64692f0bdc72695c70ae0a6f1391acb0d360c864a21b0af21f2",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+    "date": "2026-12-15",
+    "empreinte": "894eb18225b16cb362dadc1fd8a36153f94ed128d0cf33b70adfc296a65234df",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7729521313"
   },
   "fiche-du-heros-fiche-armure": {
-    "date": "2026-12-14",
-    "empreinte": "6ff2a2baf4e5a0bb4649e45b2401665158a54ebd5b66412ea60662089518e5e3",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+    "date": "2026-12-15",
+    "empreinte": "5f88dbb1ba278b4d52a677fb8a00348cff56b8940bf4466a0ab29d1de79158be",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7729521313"
   },
   "fiche-du-heros-fiche-attaques": {
-    "date": "2026-12-14",
-    "empreinte": "26272786185330183ba04bd919f4889c40fd3b1d1725424d221bcef5bac02481",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+    "date": "2026-12-15",
+    "empreinte": "08ec4d207aa49986f435770ceb97c9417a6ba36880fa7cc9572769b7485128cb",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7729521313"
   },
   "fiche-du-heros-fiche-competences": {
-    "date": "2026-12-14",
-    "empreinte": "d0157f16392534c8f4cc0610c22fc5d6fd9c3a2a5623834d625986453d20cd14",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+    "date": "2026-12-15",
+    "empreinte": "04e8f0567c4fa303872e8b9973ba3c2502ab3f161e337cc971476ad89276008a",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7729521313"
   },
   "fiche-du-heros-fiche-longue-liste": {
-    "date": "2026-12-14",
-    "empreinte": "f7f672e56f4ddc62356b0293d45cfc3d63983e529b2028a75df0e5e97b2bdc60",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+    "date": "2026-12-15",
+    "empreinte": "0177480268afbcb434f6b6921ffc7647e79a9aaaa8edc0acbf8a70b963ae2ccf",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7729521313"
   },
   "fiche-du-heros-fiche-possessions-composant": {
-    "date": "2026-12-14",
-    "empreinte": "223088caa1c4d22dc595acb34b5a9bb141efaa55dd2a586525871517b1eeb675",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+    "date": "2026-12-15",
+    "empreinte": "4082262a90c7e95eb4f43e3ea603bd509be1b1c27fbfe0569456ad1d7e1fd548",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7729521313"
   },
   "fiche-du-heros-fiche-possessions-faveur": {
-    "date": "2026-12-14",
-    "empreinte": "40ef118e97fac4bd0a0c44f225003a6a55384ce4ee463205a740f4a6f98f3d64",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+    "date": "2026-12-15",
+    "empreinte": "94afaa0b80aca44bea7ec808c1978765cde2c229ca23eed0988d1f97facb0ba1",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7729521313"
   },
   "fiche-du-heros-fiche-possessions-prothese": {
-    "date": "2026-12-14",
-    "empreinte": "4e98776b95cfc88598f99e118bf0a271b87ffc8d68c0637924b6eed14a9f6e8e",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+    "date": "2026-12-15",
+    "empreinte": "eef3245644fe1f0b0432c965e2deb08564b3740356ea9d08e427f8ec56e915b8",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7729521313"
   },
   "fiche-du-heros-fiche-possessions": {
-    "date": "2026-12-14",
-    "empreinte": "e15039435500e198f32d685d321b9393642248b3c5e21b0def1fa067d729e67e",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+    "date": "2026-12-15",
+    "empreinte": "ab5277c007f96d093e319810aef00ebeb676c35227bc4742d69d40c5860bc813",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7729521313"
   },
   "fiche-du-heros-fiche-sept-onglets": {
-    "date": "2026-12-14",
-    "empreinte": "78fef55f1a7de883991e89f5f20db2deefb2526b33ffbb5b5940f4e82fb9a03d",
-    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7715126817"
+    "date": "2026-12-15",
+    "empreinte": "4d40e68a7ddeda8ba31a183a2ed418a4d5b03f6e97b68386c2954c5cda601e99",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7729521313"
   },
   "fin-de-seance-fin-de-seance": {
     "date": "2026-12-03",

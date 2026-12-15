@@ -15,7 +15,7 @@ export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeCombat | EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | Creation | CreationDuHeros | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeCombat | EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | CreationDuHeros | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
   | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition;
 
 /* ───────── le combat ───────── */
@@ -1328,57 +1328,6 @@ export interface Option {
   survol?: true;
 }
 
-/** Ce que le héros en création a retenu à une étape : sa rubrique, ce qui est retenu, sa bourse, les PX qu'il vaut ; sans
- *  rien de retenu, le total des PX. */
-export interface Acquis {
-  rubrique: string;
-  valeur?: string;
-  bourse?: Sous;
-  px?: number;
-}
-
-/** Le héros en création, à droite : son nom (sans nom, il n'en a pas encore), ses acquis, jusqu'où la sanguine est posée
- *  (de 0, au trait, à 1, achevé) ; le geste qui avance. */
-export interface HerosEnCreation {
-  nom?: string;
-  acquis: Acquis[];
-  pose: number;
-  geste: Geste;
-}
-
-/** Un trait du physique tiré aux dés : le jet, son nom, sa formule, ce qu'il donne. */
-export interface Physique {
-  de: number;
-  nom: string;
-  formule: string;
-  valeur: string;
-}
-
-/** L'identité : le sexe tenu, le nom, le physique ; la Motivation et les Ambitions, celle qu'on écrit ; l'espèce, la
- *  carrière, la marque de la signature. */
-export interface PageDeLIdentite {
-  etape: 'identite';
-  sexe: { valeurs: string[]; tenue: number };
-  nom: string;
-  physique: Physique[];
-  ecrits: { nom: string; texte: string; saisi?: true }[];
-  espece: string;
-  carriere: string;
-  marque: string;
-}
-
-/** La création d'un héros, écran à étapes posé sur le mur : les étapes et celle qui s'ouvre (son rang, de 1), sa page, le
- *  héros en création, le groupe. */
-export interface Creation {
-  nom: string;
-  gabarit: 'fiche';
-  etapes: string[];
-  rang: number;
-  page: PageDeLIdentite;
-  heros: HerosEnCreation;
-  groupe: HerosDuGroupe[];
-}
-
 /** La fiche du héros : les zones de la fiche que le kit monte (`GABARITS.fiche`, `hotes/kit/fiche.ts`), la section
  *  `pressee` ouverte ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ; le groupe. */
 export interface FicheDuHeros {
@@ -1391,17 +1340,15 @@ export interface FicheDuHeros {
   groupe: HerosDuGroupe[];
 }
 
-/** La création d'un héros au kit : les zones de la création qu'il monte (`GABARITS.creation`, `hotes/kit/creation.ts`),
- *  l'élément `pressee` ouvert au détail ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ; le
- *  groupe. */
+/** La création d'un héros au kit : les zones de la création qu'il monte (`GABARITS.parcours`, `hotes/kit/creation.ts`),
+ *  l'élément `pressee` ouvert au détail ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte. */
 export interface CreationDuHeros {
   nom: string;
   gabarit: 'fiche';
-  kit: 'creation';
+  kit: 'parcours';
   zones: ZonesDeLaCreation;
   pressee: string;
   survol?: string;
-  groupe: HerosDuGroupe[];
 }
 
 /** L'identité du héros qui progresse : son buste, son nom, son espèce, son niveau, sa Classe et son rang ; ses PX et ce

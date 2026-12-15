@@ -101,7 +101,7 @@ Les rects sont ceux de `CADRES` ; cette table dit qui occupe chaque rôle.
 | `carte-du-monde`, `carte-de-la-ville` | les cartes d'un lieu |
 | `round`, `ordre`, `systeme`, `fin-du-tour`, `journal-entier` | la borne du round, l'ordre d'initiative (l'actif en bas), le système en combat, la fin du tour, le journal entier ouvert |
 | `identite`, `profil`, `figure`, `sections`, `progression-gauche`, `progression-droite` | la fiche et les dossiers : identité, bande du profil (ou chemin de carrière), silhouette, sections ; les deux panneaux de la progression |
-| `etapes`, `choix`, `detail`, `heros-neuf` | la création : frise des étapes, choix, détail, héros en création |
+| `etapes`, `choix`, `detail`, `registre-des-etapes`, `pas-du-parcours`, `groupe-en-bande` | le parcours par étapes (`parcoursParEtapes`, la création d'un héros) : frise des étapes, choix de l'étape ouverte, détail, registre de ce que chaque étape a retenu, gestes de pas au coin, groupe en bande |
 | `fermer`, `colonne-gestion`, `registre`, `signets`, `affaire`, `emplacements`, `avis`, `feuillets-de-seance`, `groupe-de-seance`, `campagnes`, `tablee`, `volet-droit` | les écrans de gestion : croix, panneau de commande, registre et ses signets, affaire du carnet, sauvegardes, fin de séance, nouvelle partie, coop |
 | `titre-libre`, `entrees`, `outils`, `seance-du-chapitre` | l'ouverture : grand titre, colonne des entrées, outils de l'accueil, fin de séance d'un chapitre |
 | `barre-d-outils`, `volets`, `plan`, `pied`, `inspecteur` | l'outil d'édition |
@@ -173,8 +173,10 @@ registre et ses `signets`, ses lignes défilent ; l'action principale au pied de
 
 **3. Fiche** (fiche du héros, progression, création, dossiers) : `identite`, `profil`, puis `figure` et `sections`, ou
 les deux panneaux de la progression ; le groupe réduit au `socle` (une case par héros autre que celui de la fiche) ;
-`fermer`, le système dans `coins`. La création : `etapes` (la croix dedans), `choix`, `detail`, `heros-neuf`, avec
-« Suivant » au-dessus de « Précédent » au pied du héros. Un panneau de section montre deux colonnes au plus : une
+`fermer`, le système dans `coins`. Le parcours par étapes (`GABARITS.parcours`, la création d'un héros ; disposition
+validée le 2026-12-15, https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351) : `etapes` (la croix dedans),
+`choix`, `detail`, `registre-des-etapes` (le porteur et ce que chaque étape a retenu, sans figure), le retour au-dessus
+de l'avance dans `pas-du-parcours`, à côté des `coins`, et le groupe en bande dans `groupe-en-bande`, sans `socle`. Un panneau de section montre deux colonnes au plus : une
 troisième devient un onglet de plus. La fiche d'un combattant reste un mobile réduit, pour laisser voir l'ordre
 d'initiative.
 
@@ -417,11 +419,10 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Exploration` :1288 | `'exploration'` | **forme** : pas d'`actes` (`R:1764`) |
 | `CarteDuMonde` :1333 | `'carte-du-monde'` | `decor` `reikland` |
 | `Dossier` :1167 | `'dossier'` | **forme** : `'possession' in etat` (`R:1424`) |
-| `Creation` :1412 | `'creation'` | **forme** : `'etapes' in e` (`R:1404`) |
-| `FicheDuHeros` :1424 | `'fiche-du-heros'` | **forme** : `'kit' in e` (`R:1404`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |
-| `CreationDuHeros` :1437 | `'creation'` | **forme** : `'kit' in e` (`R:1404`), le gabarit `creation` du kit (`hotes/kit/creation.ts`) |
-| `DepenseDExperience` :1501 | `'depense'` | **forme** : `'competences' in e` (`R:1404`) |
-| `ChangementDeCarriere` :1532 | `'changement'` | **forme** : aucun des quatre (`R:1404`) |
+| `FicheDuHeros` :1333 | `'fiche-du-heros'` | **forme** : `'kit' in e` (`R:1346`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |
+| `CreationDuHeros` :1345 | `'creation'` | **forme** : `'kit' in e` (`R:1346`), le gabarit `parcours` du kit (`hotes/kit/parcours.ts`) sur la table `CREATION` (`hotes/kit/creation.ts`) |
+| `DepenseDExperience` :1408 | `'depense'` | **forme** : `'competences' in e` (`R:1346`) |
+| `ChangementDeCarriere` :1439 | `'changement'` | **forme** : ni l'un ni l'autre (`R:1346`) |
 | `Options` :861 | `'options'` | **forme** : `'domaines' in etat` (`R:1784`) |
 | `Coop` :1974 | `'coop'` | **forme** : `'sieges' in etat` (`R:1785`) |
 | `Sauvegardes` :1870 | `'sauvegardes'` | **forme** : ni l'un ni l'autre (`R:1784-1786`) |

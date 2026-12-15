@@ -1,0 +1,30 @@
+/* Les étapes d'un parcours du kit (`etapes.ts`) : la frise (`friseDesEtapes`), cochées, le ruban de l'ouverte, les clous
+   à venir ; le registre (`registreDesEtapes`), la rubrique d'une étape et son gain à droite, ce qu'elle retient dessous,
+   l'ouverte au liseré de laiton, celles à venir éteintes sur une ligne ; les gestes de pas (`gestesDePas`), en colonne
+   au bas de ce qui les porte, leur bulle de refus tenue dans leur largeur. */
+.suite-d-etapes{position:relative;display:flex;justify-content:space-between}
+.suite-d-etapes .rail{position:absolute;top:27px;height:2px;background:rgba(0,0,0,.6);box-shadow:0 1px 0 var(--reflet)}
+.suite-d-etapes .rail.fait{background:linear-gradient(180deg,var(--or-eclat),var(--laiton));box-shadow:0 1px 2px var(--ombre-forte)}
+.suite-d-etapes .etape{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:18px}
+.suite-d-etapes .etape>.clou{position:static;width:9px;height:9px;margin-top:5px}
+.suite-d-etapes .etape>.rubrique{margin-top:4px;font-size:10.5px;line-height:13px;color:var(--creme-2);white-space:nowrap}
+.suite-d-etapes .etape.a-venir>.rubrique{margin-top:8px;color:var(--eteint)}
+.suite-d-etapes .etape.en-cours{padding-top:12px}
+.suite-d-etapes .etape.en-cours>.ruban{position:static;transform:none;display:flex;align-items:baseline;gap:9px}
+.suite-d-etapes .etape.en-cours>.ruban small{font-size:11.5px;color:var(--or-eclat)}
+.tete-du-registre{display:flex;flex-direction:column;gap:12px}
+.tete-du-registre .nom-propre{white-space:nowrap;overflow:hidden}
+.tete-du-registre .libelle-valeur>.rub{color:var(--or-eclat)}
+.registre-d-etapes{display:flex;flex-direction:column;justify-content:space-between}
+.etape-du-registre{padding:1px 0 1px 9px;border-left:2px solid transparent}
+.etape-du-registre .rub{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:15px}
+.etape-du-registre .rub>.etiquette{flex:none;margin:-3px 0}
+.etape-du-registre>.libelle-valeur>.valeur{line-height:18px;white-space:nowrap}
+.etape-du-registre>.libelle-valeur>.valeur:empty{display:none}
+.etape-du-registre.ouverte{border-left-color:var(--laiton);background:linear-gradient(90deg,rgba(214,170,84,.16),transparent 70%)}
+.etape-du-registre.ouverte .rub{color:var(--or-eclat)}
+.etape-du-registre.a-venir .rub{color:var(--eteint)}
+.gestes-de-pas{height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.gestes-de-pas .plaque{flex:none}
+.gestes-de-pas .bulle-refus{left:auto;right:0;transform:none;max-width:236px}
+.gestes-de-pas .bulle-refus::before{left:auto;right:60px}

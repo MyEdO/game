@@ -1,0 +1,32 @@
+/* Le gabarit du parcours par étapes du kit (`parcoursParEtapes`, `parcours.ts`) : où se posent la frise, les places du
+   choix, la page du détail, le registre des étapes et le groupe en bande, et leurs écarts. Aucune allure : celle des
+   étapes vit dans `etapes.css`, celle des pièces dans `pieces.css`. */
+.parcours-par-etapes{display:contents}
+/* la frise dans son cadre, la croix à son bout */
+.parcours-par-etapes #etapes .suite-d-etapes{position:absolute;left:24px;right:70px;top:0;bottom:0}
+.parcours-par-etapes #etapes .croix{right:13px;top:6px}
+/* le choix, à ses places (`choix/*`) : chacune en colonne, son filet en tête, sa liste sur la hauteur laissée */
+.parcours-par-etapes #choix .place{display:flex;flex-direction:column}
+.parcours-par-etapes #choix .place>.filet:first-child{margin:4px 26px 5px}
+.parcours-par-etapes #choix .tete-l{flex:none;height:28px;margin:0 0 4px}
+.parcours-par-etapes #choix .tete-l>.plaques{margin-top:0}
+.parcours-par-etapes #choix .tirage{flex:none;height:72px}
+.parcours-par-etapes #choix .place>.defile{flex:1}
+.parcours-par-etapes #choix .defile>*{flex:none}
+.parcours-par-etapes #choix .comptes:first-child{margin-top:0}
+.parcours-par-etapes #choix .ligne-ecrite{margin-top:0}
+/* la page du détail : ses pièces en colonne, centrées, le filet et les rubriques sur sa largeur */
+.parcours-par-etapes .page-c>.filet{align-self:stretch;margin:7px 40px}
+.parcours-par-etapes .page-c>.rub{align-self:stretch;margin:10px 0 5px}
+/* les panneaux d'une étape dense (`serre`) : leurs filets, leurs rubriques et leurs listes resserrés */
+.parcours-par-etapes .serre .filet{margin:6px 26px}
+.parcours-par-etapes .serre .page-c>.rub{margin:8px 0 3px}
+.parcours-par-etapes .serre .competences{row-gap:0;column-gap:12px}
+/* le médaillon en tête d'une page de détail */
+.parcours-par-etapes .page-c>.medaillon{margin-top:6px}
+/* le registre : sa tête, son filet, ses étapes sur la hauteur laissée */
+.parcours-par-etapes #registre-des-etapes>.fond{display:flex;flex-direction:column;gap:12px}
+.parcours-par-etapes #registre-des-etapes>.fond>.filet{margin:7px 0 8px}
+.parcours-par-etapes #registre-des-etapes .registre-d-etapes{flex:1;min-height:0}
+/* le groupe en bande, dans la hauteur de son cadre */
+.parcours-par-etapes #groupe-en-bande>.fond{padding:4px 16px}
