@@ -5,7 +5,7 @@
  */
 import type { IdDIntimidation } from './designations';
 import { avecSigne } from '../lib/avecSigne';
-import { elanDe, fragmentDuGain, libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
+import { elanDe, libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
@@ -3066,22 +3066,24 @@ export function cloturesDuCombat(get: Get, set: Set) {
           mover.gainedAdvThisRound = true;
           // LDB 15 l.49
           for (const f of adversairesEngages({ active: mover, battle: b })) desengagerLeCouple(b, mover, f);
-          log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageDodge', { name: nomDe(mover), gain: gain ? t('cs.fragEsquiveGagnante', { gain: fragmentDuGain(gain) }) : '' })), mover.id, foe.id));
+          log.push(evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: 'esquive', cible: { id: foe.id, nom: nomDe(foe) }, reussi: true }, entiteDAction('desengagement')));
+          if (gain) log.push(ev('detail', entreeDeFait(mover, gain), mover.id));
           const geom = mountOf(b, mover) ?? mover;
           set({
             battle: { ...b, action: null, reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue), log },
           });
         } else if (pd.result === 'egalite') {
           // LDB 12 l.160 ; LDB 15 l.49
-          log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageNeutral', { name: nomDe(mover) })), mover.id, foe.id));
+          log.push(evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: 'esquive', cible: { id: foe.id, nom: nomDe(foe) }, reussi: false }, entiteDAction('desengagement')));
           set({ battle: { ...b, action: null, reachable: new Map(), log } });
         } else {
           const gainAuLDB = campGain(get, foe, 1, 'desengagementAdverseRate'); // LDB 15 l.49
           foe.gainedAdvThisRound = true;
           const gainsAuCRB = adversairesEngages({ active: mover, battle: b }).map((f) => ({ f, gain: campGain(get, f, 1, 'desengagementAdversesRate') })); // CRB 035 l.51
           for (const { f, gain } of gainsAuCRB) if (gain) f.gainedAdvThisRound = true;
-          const gainDuFoe = gainAuLDB ?? gainsAuCRB.find(({ f }) => f.id === foe.id)?.gain;
-          log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageFail', { name: nomDe(mover), gain: gainDuFoe ? t('cs.fragGagne', { foe: nomDe(foe), gain: fragmentDuGain(gainDuFoe) }) : '' })), mover.id, foe.id));
+          log.push(evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: 'esquive', cible: { id: foe.id, nom: nomDe(foe) }, reussi: false }, entiteDAction('desengagement')));
+          if (gainAuLDB) log.push(ev('detail', entreeDeFait(foe, gainAuLDB), foe.id));
+          for (const { f, gain } of gainsAuCRB) if (gain) log.push(ev('detail', entreeDeFait(f, gain), f.id));
           set({ battle: { ...b, action: null, reachable: new Map(), log } });
         }
         bus.emit(EVT.SCENE_DIRTY);
