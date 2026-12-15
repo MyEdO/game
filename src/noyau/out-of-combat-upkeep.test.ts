@@ -18,7 +18,7 @@ import { seatOwns } from './sieges';
 import { applyCriticalToTarget } from './combatFlow';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { battleRng } from './battleRng';
-import { texteDe } from '../engine/journal.testkit';
+import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 
 function espionneEffets(c: Combatant, effets: unknown[]): { lectures: number } {
   const sonde = { lectures: 0 };
@@ -234,7 +234,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     const banc = decor([c]);
     avancer(banc, 6);
     expect(porteur(banc, c).activeEffects).toHaveLength(0);
-    expect(banc.getState().journal.filter((ligne) => texteDe(ligne).includes('Bénédiction'))).toHaveLength(1);
+    expect(banc.getState().journal.filter(estUneFinDEffet)).toEqual([FIN(c, 'Bénédiction')]);
     expect(stacks(porteur(banc, c), 'aveugle')).toBe(2);
   });
 

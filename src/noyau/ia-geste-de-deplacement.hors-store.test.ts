@@ -17,12 +17,10 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { t } from '../i18n';
 import { poserLEtat } from '../engine/conditions';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import { ciblePsy } from '../engine/psych/ciblage';
-import { texteDe } from '../engine/journal.testkit';
 
 /**
  * #5042 — le tour de l'IA se joue par les GESTES du joueur (`cliquerLaCase` sous le pilote IA). V1, le déplacement : la
@@ -66,7 +64,6 @@ function tourDe(id: string, graine: number): void {
   banc.reprendreTout();
 }
 
-const lignes = () => g().battle!.log.map((l) => texteDe(l.entree));
 /** Les verdicts des jets de `nom` au journal du combat, dans leur ordre. */
 const jetsDe = (nom: string) => g().battle!.log.flatMap((l) => (l.entree.sorte === 'jet' && l.entree.camp.nom === nom ? [l.entree.reussi] : []));
 const ici = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
@@ -185,7 +182,8 @@ describe('le Vol porte le Déplacement, pas la Course ni la Charge (LDB 85 l.433
     g().jetValider('cascade');
     const h = ici(H.id);
     expect(chebyshev(h.pos!, { x: 10, y: 10 }), 'il a avancé sur sa ligne').toBeGreaterThan(0);
-    expect(lignes()).not.toContain(t('cs.runStumble', { name: 'H' }));
+    const courses = g().battle!.log.flatMap((l) => l.entree.sorte === 'geste' && l.entree.geste.verbe === 'courir' ? [l.entree.geste] : []);
+    expect(courses, 'le geste dit les cases courues, jamais le trébuchement').toEqual([{ verbe: 'courir', cases: chebyshev(h.pos!, { x: 10, y: 10 }), court: true }]);
   });
 });
 

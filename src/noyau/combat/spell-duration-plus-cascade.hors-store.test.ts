@@ -14,6 +14,7 @@ import { desDuTest } from '../../engine/dice.testkit';
 import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.testkit';
 import { collectHeroRoundEndUpkeep, TABLES } from './roundHooks';
 import { poserLesSorts, sortDeTest } from '../sortDeTest.testkit';
+import { jetsEnVue } from '../jetsEnVue';
 
 /** Un sort de fixture à Durée « + » en Rounds. LDB 47 l.311 */
 const ARME = sortDeTest('arme-prolongeable', { label: 'Arme prolongeable', duration: { kind: 'rounds', value: 1, plus: true } });
@@ -125,6 +126,32 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
     expect(h.activeEffects).toHaveLength(1);
     expect(h.activeEffects![0].awaitingExtension).toBeUndefined();
     expect(h.activeEffects![0].duration).toEqual({ scale: 'rounds', left: 1 });
+  });
+
+  it('C3v : Test réussi → la rangée du jet publie la prolongation de chaque effet du Sort (#6926)', () => {
+    seedBattleRng(5);
+    const { H } = setup();
+    const SRC = { kind: 'sort', id: ARME.id } as const;
+    const effet = (characteristic: ActiveEffect['characteristic'], casterId: string): ActiveEffect => ({
+      label: ARME.label, source: SRC, characteristic, bonus: 5, duration: { scale: 'rounds', left: 1 }, sourceSpellId: ARME.id, spell: { spellId: ARME.id, ni: 1, casterId, label: ARME.label },
+    });
+    // Le Sort d'un second lanceur garde la cascade ouverte sur son offre, la rangée validée reste lisible.
+    H.activeEffects = [effet('agilite', 'mage-a'), effet('dexterite', 'mage-a'), effet('force-mentale', 'mage-b')];
+    endOfRound(H, desDuTest, idsDeTest, undefined, banc.getState().catalogue);
+    H.characteristics['force-mentale'] = 95;
+    banc.setState({ battle: { ...banc.getState().battle! } });
+    openRoundEndCascade(banc.getState, banc.setState);
+    const choice = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'sortProlongeChoix')!;
+    banc.getState().jetRegler('cascade', 'choix', 'oui', choice.id);
+    banc.getState().jetValider('cascade');
+    const test = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'sortProlongeTest')!;
+    banc.getState().jetLancer('cascade', test.id);
+    banc.getState().jetValider('cascade');
+    const p = banc.getState().pendingCascade!;
+    expect(p.participants[p.cursor]?.kind, 'prémisse : l’offre du second lanceur attend, la rangée validée reste dans la pile').toBe('sortProlongeChoix');
+    const pile = jetsEnVue({ ...banc.getState(), pendingCascade: { ...p, cursor: p.participants.length } });
+    const P = { genre: 'effet', valeur: 0, qui: H.id, ton: 'neutre', detail: { effetActif: { entite: SRC, libelle: ARME.label }, duree: { rounds: 1 } } };
+    expect(pile.flatMap((j) => j.lignes).flatMap((l) => l.consequences ?? [])).toEqual([P, P]);
   });
 
   it('Test raté → expiration NORMALE (retrait effectif)', () => {

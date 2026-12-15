@@ -8,4 +8,4 @@ export const faitsDuJournal = <G extends FaitApplique['genre']>(log: readonly Co
 
 /** Le nombre de tours perdus posés sur `cible` que dit `log` : ses faits `effet` de l'op `loseTurn`, à `valeur` 1. */
 export const toursPerdusPosesSur = (log: readonly CombatEvent[], cible: string): number =>
-  faitsDuJournal(log, 'effet').filter(({ fait }) => fait.cible === cible && fait.op.op === 'loseTurn' && fait.valeur === 1).length;
+  faitsDuJournal(log, 'effet').filter(({ fait }) => fait.cible === cible && 'op' in fait && fait.op.op === 'loseTurn' && fait.valeur === 1).length;

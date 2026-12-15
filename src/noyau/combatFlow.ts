@@ -530,7 +530,6 @@ import {
   COND,
   isActionLocked,
   sansReactionAuxEtats,
-  ligneDeFinDEffet,
   ecoulerLeTourDe,
   basculerHorsDeCombat,
   sortirDeLaRencontre,
@@ -561,7 +560,7 @@ function critRollTwiceFor(c: Combatant | undefined | null, cat: Catalogue): bool
   return !!c && (hasActiveFlag(c, 'critRollTwice') || hasCritRollTwiceTalent(c, cat));
 }
 import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironmentBonus, domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
-import { decayZones, discTiles, wallTiles, clampZoneTiles, resolveZoneMeters, casesDeLaZdE, casesCouvrent, type BattleZone } from './monde/zones';
+import { decayZones, discTiles, entreeDeZone, wallTiles, clampZoneTiles, resolveZoneMeters, casesDeLaZdE, casesCouvrent, type BattleZone } from './monde/zones';
 import { carryOverState, entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
 import { contractionDue, applyContraction, symptomeALaCapacite, diseaseDefs, type PorteurDeMaladies } from '../engine/disease';
@@ -620,7 +619,7 @@ import {
   type WeaponContext,
 } from '../engine/weaponDamage';
 import { deDeDispersion, demiDistance, rangeeADistance, rangeeDeDispersion, scatter } from '../engine/scatter';
-import { dissipateSpell, type DispellableSpell } from '../engine/dispel';
+import { dissipateSpell, type DispellableSpell, type EffetsRetires } from '../engine/dispel';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -1003,7 +1002,7 @@ import type { Cloture, PendingCascade } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 
@@ -2128,7 +2127,7 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
   const libre = voieDeDepartLibre(ctx, get().catalogue);
   const couverts = libre === 'sans-desengagement' ? [] : adversairesCouverts(ctx, get().catalogue);
   for (const f of couverts) desengagerLeCouple(battle, mover, f);
-  if (libre || couverts.length) battle.log.push(ev('deplacement', ligneDeTexte(tr(libre === 'sans-desengagement' ? 'cf.ecarteLesPlusPetits' : 'cf.retraiteCouverte', { name: nomDe(mover) })), mover.id));
+  if (libre || couverts.length) battle.log.push(evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: libre === 'sans-desengagement' ? 'plusPetits' : 'couvert' }));
   const foes = adversairesEngages(ctx);
   if (!foes.length || libre) {
     if (libre) for (const f of foes) desengagerLeCouple(battle, mover, f);
@@ -4052,7 +4051,7 @@ function appliquerLaTouche(
     const dd = res.defenderDetail;
     // (a) Attaquant : Critique au jet mais échange PERDU (pas de touche) → le défenseur subit un Critique sec.
     if (ad && ad.success && isDoubleRoll(ad.roll) && !res.retenu && !res.hit && !isOutOfAction(target, get().catalogue)) {
-      critLog.push(ligneDeTexte(tr('cf.critiqueMalgreLaDefaite', { name: nomDe(attacker) })));
+      critLog.push(entreeDeGeste({ id: attacker.id, nom: nomDe(attacker) }, { verbe: 'placerUnCritique', cible: { id: target.id, nom: nomDe(target) }, circonstance: 'malgreLaDefaite' }));
       applyCoupCritiqueSec(get, set, target, ad.roll, 'double', { attackerId: attacker.id, weapon: weapon?.label, weaponObj: weapon }, critLog, attacker, avantLeCoup);
     }
     // (b) Défenseur : LDB 13 l.183 ; LDB 62 l.278. `res.parryWeapon` n'est posé qu'en Parade (finishMelee).
@@ -4063,7 +4062,7 @@ function appliquerLaTouche(
         const pbt: PendingBladeTrap = { defenderId: target.id, attackerId: attacker.id, weapon, parryWeaponUid: res.parryWeapon.uid!, defSL: dd.sl, roll: dd.roll };
         proposerLePiegeALame(set, pbt, target, attacker, res.parryWeapon);
       } else {
-        critLog.push(ligneDeTexte(tr('cf.critiqueEnDefense', { name: nomDe(target) })));
+        critLog.push(entreeDeGeste({ id: target.id, nom: nomDe(target) }, { verbe: 'placerUnCritique', cible: { id: attacker.id, nom: nomDe(attacker) }, circonstance: 'enDefense' }));
         applyCoupCritiqueSec(get, set, attacker, dd.roll, 'double', { attackerId: target.id, weapon: res.parryWeapon?.label, weaponObj: res.parryWeapon }, critLog, target, instantaneAvantLeCoup(attacker));
       }
     }
@@ -4127,9 +4126,13 @@ function appliquerLaTouche(
     // LRCC 23 l.69 : lancer l'arme conjurée met fin à son Sort, rien ne tombe (`refusDePoser`, objetsAuSol).
     const sort = lancee?.conjured ? attacker.activeEffects?.find((e) => e.conjuredSet?.itemUid === lancee.uid)?.spell : undefined;
     if (sort) {
-      const portes: Applique = [];
-      const retraits = dissipateSpell(battle ? battle.combatants : [attacker], sort.spellId, sort.casterId, portes);
-      log.push(...evLines(portes, 'etat', attacker.id), ev('sort', ligneDeFinDEffet(attacker, sort.label), attacker.id));
+      const retraits: EffetsRetires[] = [];
+      for (const porteur of battle ? battle.combatants : [attacker]) {
+        const local: Applique = [];
+        const [r] = dissipateSpell([porteur], sort.spellId, sort.casterId, local);
+        log.push(...evLines(local, 'etat', porteur.id));
+        if (r) retraits.push(r);
+      }
       for (const { porteur, echus } of retraits) log.push(...evLines(jouerLesFinsDEffet(get, set, porteur, echus), 'sort', porteur.id));
     }
     const objet = lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
@@ -4845,7 +4848,7 @@ function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, attacker
       }
     }
     for (const d of corpsDuCouple(battle, defender)) desengagerLeCouple(battle, attacker, d); // « ne plus être considéré comme Engagé »
-    log.push(ev('detail', ligneDeTexte(tr('cf.reactionDeBouclierPoussee', { name: nomDe(defender), foe: nomDe(attacker) })), defender.id, attacker.id));
+    log.push(evDuGeste('detail', { id: defender.id, nom: nomDe(defender) }, { verbe: 'repousserAuBouclier', cible: { id: attacker.id, nom: nomDe(attacker) } }));
   set({ battle: { ...get().battle!, log } });
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
@@ -4864,18 +4867,17 @@ export function defenseEnCours(s: Pick<Jeu, 'pendingDefense'>): boolean {
   return s.pendingDefense != null;
 }
 
-/** L'étape de choix Piéger ou Critique d'une parade Piège-lame (LDB 62 l.278-280), avec ses lignes de portée et
- *  d'issue : le flux de la mêlée et l'outillage de recette la poussent (`pushChoice`). */
+/** L'étape de choix Piéger ou Critique d'une parade Piège-lame (LDB 62 l.278-280), avec le geste du Critique en parade,
+ *  lame à portée : le flux de la mêlée et l'outillage de recette la poussent (`pushChoice`). */
 export function choixPiegeLame(pbt: PendingBladeTrap, defenseur: Combatant, attaquant: Combatant, parade: Weapon): ChoiceSpec {
   return {
     id: `cons-piege-a-lame-${pbt.defenderId}`, kind: 'piegeALame', actorId: pbt.defenderId, icon: 'objet/arme',
     label: tr('step.paradePiegerLame'),
     options: [{ key: 'piege', label: tr('opt.piegerLame') }, { key: 'critique', label: tr('opt.coupCritique') }],
     defaultChoice: 'critique', piegeLame: pbt, meta: { differeLaSuite: true },
-    outcome: recapDe([
-      ligneDeTexte(tr('cf.piegeLamePortee', { name: nomDe(defenseur), parade: parade.label, foe: nomDe(attaquant), weapon: pbt.weapon.label })),
-      ligneDeTexte(tr('cf.piegeLameIssue', { dr: pbt.defSL, foe: nomDe(attaquant) })),
-    ]),
+    outcome: recapDe([entreeDeGeste({ id: defenseur.id, nom: nomDe(defenseur) }, {
+      verbe: 'placerUnCritique', cible: { id: attaquant.id, nom: nomDe(attaquant) }, circonstance: 'enDefense', piege: { parade: objetTenu(parade), lame: objetTenu(pbt.weapon) },
+    })]),
   };
 }
 
@@ -5899,7 +5901,7 @@ function jouerLApresToucheDeManoeuvre(get: Get, set: SetFn, attacker: Combatant,
   if (!placerLeCouple(b, get().scene, tgt, r.dest, get().catalogue)) return [];
   for (const id of porteursDuDeplacement(b, tgt)) bus.emit(EVT.ANIM_MOVE, { id, path: [{ ...r.dest }] });
   applyZoneCrossings(get, set, tgt, [...tilesBetween(from, r.dest), { ...r.dest }]); // une traction TRAVERSE (Mur de feu, L11)
-  return [ligneDeTexte(tr('cs.tonguePull', { name: nomDe(attacker), foe: nomDe(tgt) }))];
+  return [entreeDeGeste({ id: attacker.id, nom: nomDe(attacker) }, { verbe: 'entrainer', cible: { id: tgt.id, nom: nomDe(tgt) } })];
 }
 
 /** Hurlement fantomatique, geste `lancerLAttaqueDeZone` : PAS de jet d'attaquant ; l'Avantage que débite sa manœuvre
@@ -8074,7 +8076,7 @@ function placeZoneFromOp(get: Get, caster: Combatant, pose: PoseDeZone, opDeZone
     ...(pz.rendu ? { rendu: pz.rendu } : {}),
   };
   battle.zones = [...(battle.zones ?? []), zone];
-  logLines.push(ligneDeTexte(tr('cf.zonePersistePlusieursRounds', { spell: label, rounds })));
+  logLines.push(entreeDeZone(zone, 'posee'));
   bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles, ...(source?.kind === 'sort' ? { sort: source.id } : {}), ...(pz.rendu ? { rendu: pz.rendu.id } : {}) });
 }
 
@@ -8118,20 +8120,19 @@ function ouvrirLaDispersion(set: SetFn, d: DispersionDifferee, cat: Catalogue): 
 
 /** Pose ce qui tombe de la Dispersion `d` à sa case d'arrivée, la rangée `direction` décalée de `metres`. LDB 14 l.142-151 ;
  *  CRB 021 l.195 */
-function faireTomber(get: Get, set: SetFn, d: DispersionDifferee, direction: number, metres: number): Applique {
+function faireTomber(get: Get, set: SetFn, d: DispersionDifferee, direction: number, metres: number): void {
   const s = get();
   const land = scatter(d.depuis, d.vers, direction, metres, sceneMetresPerTile(s.scene), s.scene?.dimensions, s.catalogue);
   const chute = d.chute;
   if (chute.genre === 'armeDesarmee') {
     lacherAuSol(get, set, chute.objet, land);
-    return [];
+    return;
   }
   const attacker = porteurParId(s, chute.attaquantId);
   const target = porteurParId(s, chute.cibleId);
   bus.emit(EVT.ANIM_FLOAT, { pos: land, text: tr('cf.dispersionFlottante'), kind: 'rate' });
   if (attacker && target) poserLesZonesALArrivee(get, set, attacker, target, chute.arme, land);
   if (chute.objet) lacherAuSol(get, set, chute.objet, land);
-  return attacker ? [ligneDeTexte(tr('cf.dispersion', { name: nomDe(attacker) }))] : [];
 }
 
 /** La distance et la direction de la Dispersion d'une arme désarmée que le vainqueur d'un Désarmer choisit. LDB 10 l.306 */
@@ -8151,7 +8152,7 @@ function desarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant
   const vers = garanti(porteur.pos, porteur.id, 'case du désarmé');
   for (const objet of envoles) {
     const d: DispersionDifferee = { depuis: attaquant.pos ?? vers, vers, distance: DISTANCE_DU_DESARMEMENT, unite: 'pieds', chute: { genre: 'armeDesarmee', objet }, ...pose };
-    if (d.direction !== undefined && d.distancePosee !== undefined) lignes.push(...faireTomber(get, set, d, d.direction, d.distancePosee * METRES_PAR_UNITE[d.unite]));
+    if (d.direction !== undefined && d.distancePosee !== undefined) faireTomber(get, set, d, d.direction, d.distancePosee * METRES_PAR_UNITE[d.unite]);
     else ouvrirLaDispersion(set, d, get().catalogue);
   }
   set(touchActors(get()));
@@ -8287,7 +8288,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
     onPoussee: (op, metres, cible, ctx) => {
       const battle = get().battle;
       const scene = get().scene;
-      const immobile = { lignes: [], parcourus: 0, heurte: null };
+      const immobile = { parcourus: 0, heurte: null };
       // Le couple de la cible recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
       const corps = battle && (mountOf(battle, cible) ?? cible);
       if (!battle || !scene || !corps?.pos || isOutOfAction(cible, get().catalogue)) return immobile;
@@ -8298,32 +8299,29 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const r = pushAway(scene, sens, corps.pos, casesDansLaPortee(metres, mpt), { blocked: occupied(battle, corps, get().catalogue) }, get().catalogue);
       const depart = { ...corps.pos };
       const bouge = r.pushed > 0 && placerLeCouple(battle, scene, cible, r.dest, get().catalogue);
-      const lignes: EntreeDuJournal[] = [];
       if (bouge) {
         for (const id of porteursDuDeplacement(battle, cible)) bus.emit(EVT.ANIM_MOVE, { id, path: [{ ...r.dest }] });
-        lignes.push(ligneDeTexte(tr('cf.pousse', { name: nomDe(cible), m: r.pushed * mpt })));
         applyZoneCrossings(get, set, cible, [...tilesBetween(depart, r.dest), { ...r.dest }]); // une poussée TRAVERSE (Mur de feu, L11)
       }
-      if (r.heurte) lignes.push(ligneDeTexte(tr(r.heurte === 'obstacle' ? 'cf.percuteUnObstacle' : 'cf.percuteUnOccupant', { name: nomDe(cible) })));
-      return { lignes, parcourus: bouge ? r.pushed * mpt : 0, heurte: r.heurte };
+      return { parcourus: bouge ? r.pushed * mpt : 0, heurte: r.heurte };
     },
   };
 }
 
 /** TÉLÉPORTATION (op `teleport`) de sa cible, lanceur compris : elle entre dans la file `battle.teleportes`, dont la tête
  *  choisit sa case d'arrivée au mode `teleportation`, parmi les cases que sa distance survole (`teleportationEnTete`).
- *  LDB 47 l.517-519 ; VDM 08 l.247 */
+ *  Rend si elle se téléporte : hors grille, sans file ; hors de combat, non. LDB 47 l.517-519 ; VDM 08 l.247 */
 export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onTeleportation'>> {
   return {
     onTeleportation: (_op, metres, cible) => {
       const battle = get().battle;
       const scene = get().scene;
-      if (!battle || !scene || !cible.pos) return [ligneDeTexte(tr('cf.teleportationLibre', { name: nomDe(cible), m: metres }))];
-      if (isOutOfAction(cible, get().catalogue)) return [];
+      if (!battle || !scene || !cible.pos) return true;
+      if (isOutOfAction(cible, get().catalogue)) return false;
       const teleportes = [...(battle.teleportes ?? []), { id: cible.id, cases: casesDansLaPortee(metres, sceneMetresPerTile(scene)) }];
       set({ battle: { ...battle, ...teleportationEnTete(scene, { ...battle, teleportes }, get().catalogue) } });
       bus.emit(EVT.SCENE_DIRTY);
-      return [ligneDeTexte(tr('cf.teleportationAuChoix', { name: nomDe(cible), m: metres }))];
+      return true;
     },
   };
 }
@@ -9447,7 +9445,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   if (battle.zones?.length) {
     const d = decayZones(battle.zones);
     battle.zones = d.zones;
-    for (const l of d.log) battle.log.push(ev('information', ligneDeTexte(l)));
+    for (const e of d.journal) battle.log.push(ev('information', e));
   }
   // « Avantages et Magie » : la convergence de Domaine ne vaut que DANS le Round (LDB 46 l.123-125).
   if (battle.domainCasts?.length) battle.domainCasts = undefined;
@@ -9820,13 +9818,12 @@ export function emettreLApproche(battle: Pick<BattleState, 'combatants'>, acteur
   return parcours.length > 1 ? porteurs : undefined;
 }
 
-/** Grimpant (LDB 85 l.160-162) : le chemin de `mover` franchit une arête `WallSeg.climb` SANS Test — pas un jet
- *  silencieux, journalisé comme l'escalade d'arête (`franchirLArete`, #504, MÊME clé i18n). Le clic-sol et l'approche
- *  qui précède une frappe (`attackClickCommit`) l'écrivent. */
+/** Le geste `franchir` d'escalade de `mover` dont le chemin franchit une arête `WallSeg.climb` sans Test, celui de
+ *  `franchirLArete` ; le clic-sol et l'approche qui précède une frappe (`attackClickCommit`) l'écrivent. LDB 85 l.160-162 ; #504 */
 export function journaliserLEscalade(get: Get, mover: Combatant, path: readonly Pt[]): void {
   const scene = get().scene;
   if (scene && path.some((p, i) => i > 0 && climbEdgeBetween(scene, path[i - 1], p, get().catalogue)?.climb)) {
-    get().battle!.log.push(ev('deplacement', ligneDeTexte(tr('climb.auto', { name: nomDe(mover) })), mover.id));
+    get().battle!.log.push(evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'escalade' }));
   }
 }
 
@@ -10069,14 +10066,14 @@ export function perdreToutLElan(c: Combatant, regle: RegleDElan, cat: Catalogue)
   return elanDe(c) < avant ? [ev('detail', entreeDeFait(c, faitDElan(c, elanDe(c) - avant, elanDe(c), cat)), c.id)] : [];
 }
 
-/** Pose ou retire l'état au contact du vainqueur `mover` et de `foe` selon son `choix`, `null` à l'égalité ; rend la
- *  ligne du journal. LDB 62 l.176 ; LDB 12 l.160 */
+/** Pose ou retire l'état au contact du vainqueur `mover` et de `foe` selon son `choix`, `null` à l'égalité ; rend
+ *  l'entrée du geste. LDB 62 l.176 ; LDB 12 l.160 */
 function applyAuContact(get: Get, set: SetFn, mover: Combatant, foe: Combatant, choix: 'normal' | 'contact' | null): EntreeDuJournal {
   if (choix === 'contact') setContact(mover, foe);
   else if (choix === 'normal') clearContact(mover, foe);
   set(touchActors(get()));
   bus.emit(EVT.SCENE_DIRTY);
-  return ligneDeTexte(tr(choix === 'contact' ? 'cs.auContactClose' : choix === 'normal' ? 'cs.auContactNormal' : 'cs.auContactTie', { name: nomDe(mover), foe: nomDe(foe) }));
+  return entreeDeGeste({ id: mover.id, nom: nomDe(mover) }, { verbe: 'auContact', cible: { id: foe.id, nom: nomDe(foe) }, choix });
 }
 
 /** Pose `acted` (Action du Tour consommée, ou tour d'une coque IA joué : MDG 14 l.37 ; #1852 ; #1595)
@@ -10411,7 +10408,7 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
   }
   const stop = stopIdx >= 0 ? chemin[stopIdx] : null;
   let cost = 0;
-  let ligne = tr('cs.runStumble', { name: nomDe(c) });
+  let court = false;
   if (stop && (stop.x !== from.x || stop.y !== from.y)) {
     const sub = chemin.slice(0, stopIdx + 1);
     cost = reach.get(`${stop.x},${stop.y}`) ?? sub.length;
@@ -10422,9 +10419,9 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
     for (const k of corps) get().orienterSelonLeChemin(k.id, sub);
     for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: sub, allure: 'course' });
     const dest = chemin[chemin.length - 1];
-    ligne = tr('cs.run', { name: nomDe(c), cost, short: stop.x !== dest.x || stop.y !== dest.y ? tr('cs.fragRunShort') : '' });
+    court = stop.x !== dest.x || stop.y !== dest.y;
   }
-  const lignes = [ligneDeTexte(ligne)];
+  const lignes = [entreeDeGeste({ id: c.id, nom: nomDe(c) }, { verbe: 'courir', cases: cost, ...(court ? { court: true as const } : {}) })];
   const b = markActed(get, set);
   set({ battle: { ...b, action: null, runBudget, movementUsed: (battle.movementUsed ?? 0) + cost, reachable: new Map(), preview: null } });
   journaliser(get, set, lignes, 'deplacement', { actorId: c.id, entite: entiteDAction('course') });
@@ -11507,7 +11504,7 @@ export const TABLES = {
       const sortie = retirerLEtat(actor, COND.empetre, 'tous', get().catalogue);
       set(touchActors(get()));
       bus.emit(EVT.SCENE_DIRTY);
-      return { applique: [ligneDeTexte(tr('cs.grappleBreak', { name: nomDe(actor), foe: nomDe(foe) })), ...sortie] };
+      return { applique: [entreeDeGeste({ id: actor.id, nom: nomDe(actor) }, { verbe: 'briserLEmpoignade', cible: { id: foe.id, nom: nomDe(foe) } }), ...sortie] };
     },
     // Le prix du Test (la gratuite `membre`, sinon `payerLesActions`), la prise résolue ce tour (`cleDeLaPriseResolue`),
     // l'Avantage du vainqueur et les pertes du vaincu, puis l'issue : la réussite insère le choix du vainqueur, l'égalité ne change rien. LDB 14 l.161, l.167, l.208,
@@ -11646,10 +11643,10 @@ export const TABLES = {
       const d = step.meta?.dispersion;
       if (!d || !step.de?.result) return;
       const total = step.de.result.total;
-      if (d.direction !== undefined) return { applique: faireTomber(get, set, d, d.direction, Math.min(total * METRES_PAR_UNITE[d.unite], d.plafondM ?? Infinity)) };
-      if (!rangeeADistance(rangeeDeDispersion(total, get().catalogue))) return { applique: faireTomber(get, set, d, total, 0) };
-      if (d.distancePosee !== undefined) return { applique: faireTomber(get, set, d, total, d.distancePosee * METRES_PAR_UNITE[d.unite]) };
-      ouvrirLaDispersion(set, { ...d, direction: total }, get().catalogue);
+      if (d.direction !== undefined) faireTomber(get, set, d, d.direction, Math.min(total * METRES_PAR_UNITE[d.unite], d.plafondM ?? Infinity));
+      else if (!rangeeADistance(rangeeDeDispersion(total, get().catalogue))) faireTomber(get, set, d, total, 0);
+      else if (d.distancePosee !== undefined) faireTomber(get, set, d, total, d.distancePosee * METRES_PAR_UNITE[d.unite]);
+      else ouvrirLaDispersion(set, { ...d, direction: total }, get().catalogue);
       return { applique: [] };
     },
     /** La saisie au vol de l'arme désarmée est décidée : saisie, l'arme va à l'attaquant contre son Momentum ; sinon, ou
@@ -11811,7 +11808,7 @@ export const TABLES = {
         // Coup Critique normal sur la défense (le défenseur place le Critique sur l'attaquant).
         const parryWeaponObj = defender.weapons.find((w) => w.uid === pbt.parryWeaponUid);
         const parryWeaponName = parryWeaponObj?.label ?? 'arme';
-        const lines = [ligneDeTexte(tr('cf.critiqueEnDefense', { name: nomDe(defender) }))];
+        const lines = [entreeDeGeste({ id: defender.id, nom: nomDe(defender) }, { verbe: 'placerUnCritique', cible: { id: attacker.id, nom: nomDe(attacker) }, circonstance: 'enDefense' })];
         applyCoupCritiqueSec(get, set, attacker, pbt.roll, 'double', { attackerId: defender.id, weapon: parryWeaponName, weaponObj: parryWeaponObj }, lines, defender, avantLeCoup);
         journaliser(get, set, lines, 'information', { actorId: defender.id, targetId: attacker.id });
         set(touchActors(get()));
@@ -11882,7 +11879,7 @@ export const TABLES = {
       const fuite = f && laFuite(s, f.moverId, f.foeId);
       if (!fuite) return [];
       const brise = sansReactionAuxEtats(() => poserLeBrise(structuredClone(fuite.mover), f.broken, cat));
-      return [ligneDeTexte(tr('cs.fuiteReprise', { name: nomDe(fuite.mover), foe: nomDe(fuite.foe) })), ...brise];
+      return [entreeDeGeste({ id: fuite.mover.id, nom: nomDe(fuite.mover) }, { verbe: 'seDesengager', voie: 'fuite', cible: { id: fuite.foe.id, nom: nomDe(fuite.foe) } }), ...brise];
     },
   } satisfies PartDeTable<'annonces', readonly ['mouvementDeFuite']>,
   tablesTirables: {},

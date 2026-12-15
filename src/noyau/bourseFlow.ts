@@ -193,8 +193,9 @@ export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etat
   & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan'>> & Partial<CatalogueDeLaPartie>;
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
- *  porteurs (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de
- *  lieu (`MondeEnLecture.lieuEvalue`) et celui de la contenance à flot (`contenanceAFlot`) ; les Faveurs dues de la
+ *  drapeaux (`Compagnie.flags`, ceux de la partie pour la compagnie du groupe), ses porteurs
+ *  (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de lieu
+ *  (`MondeEnLecture.lieuEvalue`) et celui de la contenance à flot (`contenanceAFlot`) ; les Faveurs dues de la
  *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour le groupe en route, son
  *  trajet (`TravelPlan.routeId`), la lignée de sa région et les Savoirs qu'elle déclare, et les héros que leur devoir
  *  retient (`elfDuty`), et l'Étape ouverte de son voyage (`TravelPlan.stage`, `ConditionCtx.enRoute.etape`). Forme PURE,
@@ -204,7 +205,8 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   const party = porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie));
   const devoirs = s.interlude ? Object.fromEntries(Object.entries(s.interlude.perHero).flatMap(([id, st]) => (st.elfDuty ? [[id, true as const]] : []))) : undefined;
-  const ctx = conditionCtx({ flags: s.flags, gameTime: s.gameTime, party, money: totalDesBourses(party), etats: s.etats, activites, devoirs });
+  const flags = compagnie === s.compagnieDuGroupe ? s.flags : compagnieParId(s, compagnie)?.flags ?? {};
+  const ctx = conditionCtx({ flags, gameTime: s.gameTime, party, money: totalDesBourses(party), etats: s.etats, activites, devoirs });
   const porteurs = effectifDeLaCompagnie(s, compagnie);
   const position = compagnieParId(s, compagnie)?.position ?? null;
   const route = compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : undefined;

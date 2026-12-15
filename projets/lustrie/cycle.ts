@@ -1,16 +1,16 @@
 /** La campagne du comptoir (MyEdO/game#6497, #6504, #6506, #6509). Les choix du trajet,
  * du marché et de la fouille restent ceux de la partie. Aucune progression parallèle à la sauvegarde. */
-import type { Jeu, Ligne } from '../../../../src/hote/elements';
-import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../../../src/hote/jouerLeJeu';
-import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
+import type { Jeu, Ligne } from '../../src/hote/elements';
+import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   COND, devisDeTrajet, encumbrancePenalties, flowFromEffects, gesteDuRepos, hasCondition, refusDeSoins,
   domainesEnVue, echoppesDuLieu, fenetreDuJeu, formatMoney, interludeEnVue, isOutOfAction, lieuDuGroupe, marchandEnVue, nomEnVue, poursuitesEnVue, refusDeLaBoutique, refusDuMarche, refusDuPort,
   trajetsDepuis, vehiculeAuPas, type ResultatDeLAppel,
-} from '../../../../src/noyau';
+} from '../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR } from './cote';
 import { recrues } from './colons';
-import { ouvrirLInterlude, RUINE } from './lustrie';
+import { ouvrirLInterlude, RUINE } from './partie';
 import { DEFI_DU_MAITRE, pillage } from './pillage';
 
 const enConvalescence = (s: Etat) => s.party.every((h) => isOutOfAction(h, s.catalogue));

@@ -45,7 +45,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
-import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait } from './faits';
+import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
@@ -1046,7 +1046,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
+import { campDuJet, type EntreeDuJournal, type SourceDuFait } from './journal';
 export { passivePartLine };
 
 // `effectRef` (couture UNIQUE effet→fiche Codex) vit dans `types.ts`, à côté de la table
@@ -1460,10 +1460,9 @@ export interface RetraitDEffets {
   echus: ActiveEffect[];
 }
 
-/** La ligne de fin d'un effet porté par `c` : seul rédacteur de `cond.effectExpire`. */
-export function ligneDeFinDEffet(c: Combatant, label: string): EntreeDuJournal {
-  return ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label }));
-}
+/** La fin de l'effet `e` porté par `c` : un effet actif ou un contrecoup d'incantation. */
+export const finDEffet = (c: Combatant, e: Pick<ActiveEffect, 'label' | 'source'>): EntreeDuJournal =>
+  entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: sourceDuLot(e), valeur: -1 });
 
 /** Résout l'offre de prolongation (LDB 47 l.311) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test de
  *  Force Mentale réussi) → +1 Round, effets dégelés ; refus/échec → expiration NORMALE (mêmes réversions
@@ -1477,11 +1476,11 @@ export function resolvePlusExtension(
       e.awaitingExtension = undefined;
       e.duration = { scale: 'rounds', left: 1 };
     }
-    return { journal: [ligneDeTexte(t('cond.effectExtended', { name: nomDe(c), label: offre.label }))], echus: [] };
+    return { journal: offre.effets.map((e) => entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: sourceDuLot(e), valeur: 0, duree: { rounds: 1 } })), echus: [] };
   }
   const porte: Applique = []; // États PORTÉS par les effets gelés (#1695) : leur départ se dit au même journal
   const echus = removeActiveEffects(c, (x) => offre.effets.includes(x), porte, cat);
-  return { journal: [...echus.map((x) => ligneDeFinDEffet(c, x.label)), ...porte], echus };
+  return { journal: [...echus.map((x) => finDEffet(c, x)), ...porte], echus };
 }
 
 /** La fin d'un Turn de `parId`, joué ou sauté (`tour`), ou sa sortie de l'ordre du Round (`sortie`) : les effets de `c`
@@ -1494,7 +1493,7 @@ export function ecoulerLeTourDe(c: Combatant, parId: string, fin: 'tour' | 'sort
   }
   const porte: Applique = [];
   const { echus } = echoirLesEffets(c, (e) => e.duration.scale === 'tours' && e.duration.left <= 0, porte, cat);
-  return { journal: [...echus.map((e) => ligneDeFinDEffet(c, e.label)), ...porte], echus };
+  return { journal: [...echus.map((e) => finDEffet(c, e)), ...porte], echus };
 }
 
 /**
@@ -1517,7 +1516,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     // LDB 47 l.311 ; LRCC 23 l.107
     const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
     echus = echoirLesEffets(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0, porte, cat).echus;
-    for (const e of echus) log.push(ligneDeFinDEffet(c, e.label));
+    for (const e of echus) log.push(finDEffet(c, e));
     log.push(...porte);
   }
   // CRB 038 l.155
@@ -1537,7 +1536,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   if (c.castPenalties?.some((p) => p.roundsLeft != null)) {
     for (const p of c.castPenalties) if (p.roundsLeft != null) p.roundsLeft -= 1;
     const done = c.castPenalties.filter((p) => p.roundsLeft != null && p.roundsLeft <= 0);
-    for (const p of done) log.push(ligneDeFinDEffet(c, p.label));
+    for (const p of done) log.push(finDEffet(c, p));
     c.castPenalties = c.castPenalties.filter((p) => !(p.roundsLeft != null && p.roundsLeft <= 0));
   }
   // Réserve de Focalisation aboutie (`roundsDeReserveAboutie`). LDB 46 l.130, l.136

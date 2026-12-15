@@ -1,7 +1,6 @@
 /** Côte de Lustrie (MyEdO/game#6497, #6499, #6502, #6503). La carte, ses scènes et le livre d'établissements
- * sont les données du roguelite. Le noyau décide de la croissance, du ravitaillement, du marché et de la traversée. */
-import { carteEcrite, entreeDe, idDeLieuSchema, resolvePortRef, type Catalogue, type Scene, type WorldMap } from '../../../../src/noyau';
-import { sceneDeLaPlace } from './hameau';
+ * sont les données du projet. Le noyau décide de la croissance, du ravitaillement, du marché et de la traversée. */
+import { arena, carteEcrite, entreeDe, idDeLieuSchema, resolvePortRef, type Catalogue, type Scene, type WorldMap } from '../../src/noyau';
 import { sceneDuSite } from './maitre';
 
 type Carte = Parameters<typeof carteEcrite>[0];
@@ -111,7 +110,7 @@ export function carteDeLustrie(cat: Catalogue): WorldMap {
     port('swamp-town', 65, 39, 1, structures(3, 1, 1, 0, monument('benediction-de-chance', 'ranald')), ['bois-terre', 'produits-de-luxe-terre'], ['vivres']),
     // Santa Magritta n'a pas d'inventaire imprimé. Deux fermes nourrissent le port et la salle (#6499).
     port('santa-magritta', 65, 70, 2, structures(2, 1, 1, 1), ['bois-terre', 'commerce-terre'], ['armement', 'vivres']),
-    port('citadelle-du-crepuscule', 72, 89, 4, structures(6, 5, 2, 0, monument('benediction-de-protection', 'myrmidia'), 'Quartiers de l’amiral'), ['commerce-terre'], ['bois-terre']),
+    port('citadelle-du-crepuscule', 72, 89, 4, structures(6, 6, 2, 0, monument('benediction-de-protection', 'myrmidia'), 'Quartiers de l’amiral'), ['commerce-terre'], ['bois-terre']),
   ];
   const routes: Route[] = [];
   const ports = comptoirs.map(({ etapes, ...p }) => {
@@ -138,8 +137,9 @@ export function carteDeLustrie(cat: Catalogue): WorldMap {
   });
 }
 
-/** Une scène de séjour distincte par lieu pour que l'exploration, puis la sortie, ramènent au même nœud. */
+/** Une scène de séjour distincte par lieu pour que l'exploration, puis la sortie, ramènent au même nœud. Une place de
+ *  huit cases sur huit, le groupe en (2, 4) : valeur d'adaptation MyEdO/game#6497. */
 export const scenesDeLustrie = (carte: WorldMap, cat: Catalogue): Scene[] =>
   carte.places.map((p) => p.site
     ? sceneDuSite(p.site.rangee ?? 'rien-ne-subsiste', p.scene.id, p.label, cat)
-    : sceneDeLaPlace(p.scene.id, { label: p.label }));
+    : arena({ id: p.scene.id, label: p.label, w: 8, h: 8, heroStart: { x: 2, y: 4 } }));

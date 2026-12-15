@@ -7,8 +7,8 @@ import { fenetreADessiner } from '../../../src/hote/gestes';
 import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { projeter, PROJECTION_SANS_BORNE } from '../../../src/hote/projection';
 import { effetDArgentDuGroupe, fenetreDuJeu, flowFromEffects, marcheEnVue, type ResultatDeLAppel } from '../../../src/noyau';
-import { apres, cycle } from '../src/noyau/cycle';
-import { garder, ouvrir } from '../src/noyau/lustrie';
+import { apres, cycle } from '../cycle';
+import { garder, ouvrir } from '../partie';
 
 function sauvegarde(o: PartieDeLHote): Record<string, string> {
   const contenu = new Map<string, string>();

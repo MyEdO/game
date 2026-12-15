@@ -8,7 +8,6 @@ import {
 import { displayStep, hostStep, tableStep } from './rollSeam';
 import { stepInteraction, tableStepPosee } from './cascade';
 import { fixtureText } from '../i18n/fixtureText';
-import { t } from '../i18n';
 import { combatStakeRef } from '../data';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { setDesFixes } from '../engine/fixedDie';
@@ -284,7 +283,7 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
     g().jetValider('cascade');
     const brise = { sorte: 'fait', nom: nomDe(fuyard), fait: { genre: 'etat', cible: fuyard.id, camp: 'groupe', id: 'brise', valeur: 2 } };
     expect(parKind('mouvementDeFuite')!.outcome?.map((l) => l.entree), 'l’étape DIT la fuite qu’elle complète').toEqual([
-      { sorte: 'ligne', texte: t('cs.fuiteReprise', { name: nomDe(fuyard), foe: nomDe(frappeur) }) },
+      { sorte: 'geste', acteur: { id: fuyard.id, nom: nomDe(fuyard) }, geste: { verbe: 'seDesengager', voie: 'fuite', cible: { id: frappeur.id, nom: nomDe(frappeur) } } },
       brise,
     ]);
     g().jetValider('cascade');

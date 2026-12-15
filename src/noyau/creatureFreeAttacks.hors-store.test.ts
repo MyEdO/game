@@ -10,8 +10,10 @@ import { areGrappling, empoigner, membreDeLaPrise } from '../engine/grapple';
 import { setCadence } from '../engine/cadence';
 import { draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 
 let banc: Banc;
@@ -180,14 +182,30 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(smoke.tiles.some((s) => s.x === H.pos!.x && s.y === H.pos!.y)).toBe(true); // la cible est dans la fumée
   });
 
-  it('Fumée : −1 Round par frontière de Round, dissipation à 0', () => {
+  it('Fumée : −1 Round par frontière de Round, dissipation à 0, dite par la zone', () => {
     setup();
     const b0 = banc.getState().battle!;
     banc.setState({ battle: { ...b0, zones: [{ label: 'Fumée', tiles: [{ x: 5, y: 5 }], rounds: 2, blocksLoS: true }] } });
     resolveRoundBoundary(banc.getState, banc.setState);
     expect(banc.getState().battle!.zones).toEqual([{ label: 'Fumée', tiles: [{ x: 5, y: 5 }], rounds: 1, blocksLoS: true }]);
+    const l0 = banc.getState().battle!.log.length;
     resolveRoundBoundary(banc.getState, banc.setState);
     expect(banc.getState().battle!.zones ?? []).toEqual([]); // épuisée → dissipée
+    expect(banc.getState().battle!.log.slice(l0).filter((e) => e.kind === 'information' && e.entree.sorte === 'zone').map((e) => e.entree))
+      .toEqual([{ sorte: 'zone', zone: { libelle: 'Fumée' }, issue: 'dissipee' }]);
+  });
+
+  it('C9d : le Souffle de fumée dit la pose de sa zone, BE Rounds, Lignes de vue bloquées (LDB 85 l.329)', () => {
+    const livre = livreDe(catalogueDuBanc(SANS_DEROUTE));
+    const FUMEE = { id: 'fumee-de-la-fixture-6926', type: 'breath-types', label: 'Fumée (fixture)', source: { book: 'livre-de-base', page: 341 }, fumee: true, rendu: { id: idDeFixture('rendu', 'rendu-de-la-fixture-6926') } } satisfies NonNullable<LivreDeTest['breath-types.json']>[number];
+    banc = ouvrirLeBanc({ catalogue: catalogueDeTest({ ...livre, 'breath-types.json': [...(livre['breath-types.json'] ?? []), FUMEE] }) });
+    banc.getState().ensemencerLeTirage(2);
+    const { E } = setup();
+    E.traits = [{ id: 'souffle', value: 0, arg: FUMEE.id }]; poserLElan(E, 2); E.characteristics['capacite-de-tir'] = 85; E.characteristics.endurance = 40;
+    const l0 = banc.getState().battle!.log.length;
+    aiCreatureFreeAttacks(banc.getState, E);
+    expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree).filter((e) => e.sorte === 'zone'))
+      .toEqual([{ sorte: 'zone', zone: { libelle: 'Fumée' }, issue: 'posee', rounds: 4, bloqueLaVue: true }]);
   });
 
   it('Regard pétrifiant, joué au tour de l’IA par le geste du joueur : dépense tout l’Avantage, marge ≥ 6 DR → cible Pétrifiée', () => {

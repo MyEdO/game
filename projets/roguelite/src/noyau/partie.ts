@@ -4,7 +4,7 @@
  */
 import { redigerLEntree } from '../../../../src/hote/journal';
 import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type CampsDuCombat, type IssueDuCombat } from '../../../../src/hote/combat';
-import type { LotAuSol, RencontreClose } from '../../../../src/hote/rencontre';
+import { choisirSansJoueur, intentionDuGeste, type LotAuSol, type RencontreClose } from '../../../../src/hote/rencontre';
 import { chargerLesPreferences } from '../../../../src/hote/preferences';
 import type { JeuQuiSauvegarde } from '../../../../src/hote/sauvegardes';
 import type { Stockage } from '../../../../src/lib/stockage';
@@ -32,18 +32,12 @@ import {
   snapshotSave,
   type RegleOptionnelleId,
   type RuleValue,
-  stepInteraction,
   surchargerUneSaisie,
   surchargesHorsPartie,
-  VERBE_DE_CHOIX,
-  VERBE_DE_REGLAGE,
   VERBE_DE_VALIDATION,
-  verbeDeJetDe,
   type Combatant,
-  type FenetreDuJeu,
   type FlowDeScene,
   type GesteDuJeu,
-  type Jeu,
   PREFERENCES,
   preferenceDef,
 } from '../../../../src/noyau';
@@ -151,24 +145,6 @@ export function entrerEnAuto(o: PartieAuGroupe, entree: EntreeEnScene, ecouter: 
   return p;
 }
 
-function choixDuRoguelite(f: FenetreDuJeu, s: Jeu): Intention | null {
-  // LDB 17 l.67
-  if (f.cle === 'renier') return { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as unknown as Intention;
-  if (f.cle !== 'cascade') return null;
-  const fermetures = fermeturesDeLaFenetre(s, f);
-  const validation = f.gestes.find((g) =>
-    g.flux === 'cascade' && verbeDeJetDe(g.verbe) === 'valider' && !fermetures.get(cleDuGeste(g)),
-  );
-  if (validation) return intentionDuGeste(validation);
-
-  const etape = f.etape;
-  if (!etape || stepInteraction(etape) !== 'choix' || etape.chosen != null || etape.defaultChoice == null) return null;
-  const reglage = f.gestes.find((g) =>
-    g.verbe === VERBE_DE_REGLAGE && g.flux === 'cascade' && g.reglage === 'choix' && !fermetures.get(cleDuGeste(g)),
-  );
-  return reglage ? { type: VERBE_DE_REGLAGE, args: ['cascade', 'choix', etape.defaultChoice, etape.id] } : null;
-}
-
 /** Plafond de tours de `pomper` : une partie qui rend toujours la main s'arrête plutôt que de boucler. */
 const PLAFOND_DE_POMPE = 200;
 
@@ -208,7 +184,7 @@ export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly 
   const scene = areneDuCombat({ effectif: groupe.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain, lisiere: lieu.lisiere, victoire });
   const o = ouvrirLaPartieAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }));
   try {
-    const issue = jouerLeCombat(o, [o.lancement], { choisir: choixDuRoguelite });
+    const issue = jouerLeCombat(o, [o.lancement], { choisir: choisirSansJoueur });
     return issue.issue === 'victoire' ? { ...issue, groupe: ramasser(groupe, issue.groupe, issue.auSol) } : issue;
   } finally {
     o.partie.fermer();
@@ -270,8 +246,8 @@ export function ramassageDesLots(o: PartieAuGroupe): (close: RencontreClose) => 
 }
 
 /** Joue sans écran, jusqu'à son issue, le combat entré dans la partie de la compagnie (`entrerEnCombat`), le résultat de
- *  son entrée non repris (`jouerLeCombat`), le roguelite répondant aux choix sans défaut (`choixDuRoguelite`). */
-export const jouerLeCombatDansLaPartie = (o: PartieAuGroupe, entree: Resultat): IssueDuCombat => jouerLeCombat(o, [entree], { choisir: choixDuRoguelite });
+ *  son entrée non repris (`jouerLeCombat`), sans joueur aux choix sans défaut (`choisirSansJoueur`). */
+export const jouerLeCombatDansLaPartie = (o: PartieAuGroupe, entree: Resultat): IssueDuCombat => jouerLeCombat(o, [entree], { choisir: choisirSansJoueur });
 
 /** Ouvre la partie (`ouvrirLaPartieAuto`) et en file les jetons de son lancement ; chaque résultat reçu passe d'abord à
  *  `ecouter`. */
@@ -301,11 +277,8 @@ export function piloterLaPartie({ partie, jetons }: PartieAuGroupe, ecouter: (r:
   return { partie, recevoir, envoyer, pomper, jouerDansLaFenetre };
 }
 
-/** L'intention qui joue le geste `g` d'une fenêtre : son verbe, sur le flux ou la fenêtre qu'il vise. */
-const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
-
 /** Joue la fenêtre qui tient la main : son drive, à défaut sa validation, si rien ne la ferme
- *  (`fermeturesDeLaFenetre`), à défaut le choix que le roguelite tranche (`choixDuRoguelite`). Faux s'il n'y a rien à
+ *  (`fermeturesDeLaFenetre`), à défaut le choix d'un combat sans joueur (`choisirSansJoueur`). Faux s'il n'y a rien à
  *  jouer (aucune fenêtre, ou une fenêtre qui attend un autre choix sans défaut). */
 function jouerLaFenetre(partie: PartieOuverte, recevoir: (r: Resultat) => void): boolean {
   const s = partie.etat();
@@ -316,7 +289,7 @@ function jouerLaFenetre(partie: PartieOuverte, recevoir: (r: Resultat) => void):
     for (const g of suite) recevoir(partie.envoyer(intentionDuGeste(g)));
     return true;
   }
-  const choix = choixDuRoguelite(f, s);
+  const choix = choisirSansJoueur(f, s);
   if (choix) recevoir(partie.envoyer(choix));
   return !!choix;
 }

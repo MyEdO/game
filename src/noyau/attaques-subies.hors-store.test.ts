@@ -553,7 +553,8 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   it('Piège-lame en Parade, « Coup Critique » : le Critique placé sur l’assaillant se dit, la série se poursuit : LDB 62 l.278, LDB 14 l.3', () => {
     const { banc, H } = piegeALameDansLaSerie('critique');
     const s = banc.getState();
-    expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.critiqueEnDefense', { name: nomDe(H) }));
+    const assaillant = s.serieSubie!.assaillant;
+    expect(s.journal).toContainEqual({ sorte: 'geste', acteur: { id: H.id, nom: nomDe(H) }, geste: { verbe: 'placerUnCritique', cible: { id: assaillant.id, nom: nomDe(assaillant) }, circonstance: 'enDefense' } });
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 1 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });
