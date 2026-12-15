@@ -458,18 +458,6 @@ function entreeLue({ id, book, page, noeud, label, note }, lecteur) {
   return { id, book, page, desc, label, note }
 }
 
-/** L'emplacement où la prose de `rec` s'imprime : `source`, sauf un `descRef` d'un autre livre, alors l'`alsoIn` de ce
- *  livre ; sans lui, LÈVE (#6168).
- *  @param {Record<string, unknown>} rec @param {Record<string, unknown>} source @param {string} id
- *  @returns {{ book: string, page: number, note?: unknown }} */
-function lieuDeLaProse(rec, source, id) {
-  const livre = estObjet(rec.descRef) ? rec.descRef.book : source.book
-  if (livre === source.book) return /** @type {{ book: string, page: number, note?: unknown }} */ (source)
-  const lieu = Array.isArray(rec.alsoIn) ? rec.alsoIn.find((a) => estObjet(a) && a.book === livre && typeof a.page === 'number') : undefined
-  if (!lieu) throw new Error(`${id} : descRef au livre ${String(livre)}, sans alsoIn de ce livre`)
-  return lieu
-}
-
 /** Le walk de `citedEntriesOf`, sans lecture du Source. @param {unknown} data @returns {EntreeCitee[]} */
 function entreesCitees(data) {
   /** @type {EntreeCitee[]} */
@@ -486,15 +474,13 @@ function entreesCitees(data) {
     if (estObjet(src)) {
       const s = /** @type {Record<string, unknown>} */ (src)
       if (typeof s.book === 'string' && typeof s.page === 'number' && (typeof rec.desc === 'string' || rec.descRef !== undefined)) {
-        const id = typeof rec.id === 'string' ? rec.id : path || '?'
-        const lieu = lieuDeLaProse(rec, s, id)
         out.push({
-          id,
-          book: lieu.book,
-          page: lieu.page,
+          id: typeof rec.id === 'string' ? rec.id : path || '?',
+          book: s.book,
+          page: s.page,
           noeud: rec,
           label: typeof rec.label === 'string' ? rec.label : undefined,
-          note: typeof lieu.note === 'string' ? lieu.note : undefined,
+          note: typeof s.note === 'string' ? s.note : undefined,
         })
       }
     }

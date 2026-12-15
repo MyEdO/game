@@ -1,7 +1,7 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { Combatant } from '../../engine/types';
-import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, coeurDeLEntree, composer, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
@@ -197,19 +197,19 @@ describe('autresCarrieres — le changement de carrière offre les carrières du
     const sous: Catalogue = composer(bibliothequeDe(cat), { regles: {}, coeur });
     const etat = { ...HORS_COMBAT, catalogue: sous };
     const ids = autresCarrieres(etat, hero(), buildAdvancementView(etat, hero())).flatMap((c) => c.offres.map((o) => o.id));
-    return { ids, livres: new Set(ids.map((id) => entreeDe('careers', id, sous)!.source.book)) };
+    return { ids, editions: new Set(ids.map((id) => coeurDeLEntree(entreeDe('careers', id, sous)!, sous))) };
   };
 
   it('sous cœur 5e, la Carrière du CRB et aucune jumelle du LDB', () => {
-    const { ids, livres } = offertes('5e');
+    const { ids, editions } = offertes('5e');
     expect(ids).toContain('soldat-5e');
-    expect(livres.has('livre-de-base')).toBe(false);
+    expect(editions.has('4e')).toBe(false);
   });
 
   it('sous cœur 4e sans la règle `carrieres-crb`, aucune Carrière du CRB', () => {
-    const { ids, livres } = offertes('4e');
+    const { ids, editions } = offertes('4e');
     expect(ids).toContain('soldat');
-    expect(livres.has('core-rulebook-5e')).toBe(false);
+    expect(editions.has('5e')).toBe(false);
   });
 });
 

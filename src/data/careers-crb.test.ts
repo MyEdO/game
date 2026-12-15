@@ -1,12 +1,12 @@
 /**
- * Les 64 Carrières du livre de base 5e (`<id v4>-5e`), à leur livre (`source` au CRB) : sous cœur 5e, chacune remplace sa
+ * Les 64 Carrières du livre de base 5e (`<id v4>-5e`), à leur cœur (`coeur: '5e'`) : sous cœur 5e, chacune remplace sa
  * jumelle LDB au choix, au tirage et au changement de carrière ; sous cœur 4e, la règle optionnelle `carrieres-crb` les
  * ajoute. Les carrières de supplément s'offrent aux deux cœurs. Leurs listes se jouent par les ids 4e. #1816 ; #4898 ;
  * #6168
  */
 import { describe, expect, it } from 'vitest';
 import { careerLevels, careers } from '.';
-import { bibliothequeDe, composer, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
+import { bibliothequeDe, coeurDeLEntree, composer, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
 import { careersForSpecies, carrieresTirables, offreDuJet } from './schemas/catalogue/carrieresAleatoires';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { avecLeJetDeCarriere, gainDeCarriere, newDraft, validateStep, withSpecies } from '../noyau/creation/brouillon';
@@ -24,15 +24,15 @@ const SOUS_4E_CRB = composer(BIBLIOTHEQUE, { regles: { ...CHEVAUCHEUR, 'carriere
 
 const espece = (id: string, cat: Catalogue) => entreeDe('species', id, cat)!;
 const offre = (sp: string, tiree: string, cat: Catalogue) => offreDuJet(espece(sp, cat), { id: tiree }, cat);
-const livreDe = (career: string, cat: Catalogue) => entreeDe('careers', career, cat)!.source.book;
+const editionDe = (career: string, cat: Catalogue) => coeurDeLEntree(entreeDe('careers', career, cat)!, cat);
 const auChoix = (sp: string, cat: Catalogue) => careersForSpecies(espece(sp, cat), false, cat).map((c) => c.id);
 
-describe('chaque Carrière du CRB tient son livre et se prend à la place de sa jumelle LDB', () => {
+describe('chaque Carrière du CRB tient son cœur 5e et se prend à la place de sa jumelle LDB', () => {
   it.each(CRB.map((c) => c.id))('%s', (id) => {
     const c = CRB.find((x) => x.id === id)!;
-    expect(c.source.book).toBe('core-rulebook-5e');
+    expect(editionDe(id, SOUS_5E)).toBe('5e');
     expect(c.aLaPlaceDe?.id).toBe(id.slice(0, -'-5e'.length));
-    expect(livreDe(c.aLaPlaceDe!.id, SOUS_5E)).toBe('livre-de-base');
+    expect(editionDe(c.aLaPlaceDe!.id, SOUS_5E)).toBe('4e');
   });
 });
 
@@ -58,14 +58,14 @@ describe('sous cœur 5e, le tirage offre la Carrière du CRB à la place de sa j
 describe('le choix suit le cœur de la partie', () => {
   it('sous cœur 5e, aucune carrière du LDB ; la Carrière du CRB et celles de supplément au choix', () => {
     const choix = auChoix('humains-reiklander', SOUS_5E);
-    expect(choix.filter((id) => livreDe(id, SOUS_5E) === 'livre-de-base')).toEqual([]);
+    expect(choix.filter((id) => editionDe(id, SOUS_5E) === '4e')).toEqual([]);
     expect(choix).toContain('soldat-5e');
-    expect(careersForSpecies(undefined, true, SOUS_5E).filter((c) => c.source.book === 'livre-de-base')).toEqual([]);
+    expect(careersForSpecies(undefined, true, SOUS_5E).filter((c) => coeurDeLEntree(c, SOUS_5E) === '4e')).toEqual([]);
   });
 
   it('sous cœur 4e sans la règle, aucune Carrière du CRB, même hors restrictions', () => {
-    expect(auChoix('humains-reiklander', SOUS_4E).filter((id) => livreDe(id, SOUS_4E) === 'core-rulebook-5e')).toEqual([]);
-    expect(careersForSpecies(undefined, true, SOUS_4E).filter((c) => c.source.book === 'core-rulebook-5e')).toEqual([]);
+    expect(auChoix('humains-reiklander', SOUS_4E).filter((id) => editionDe(id, SOUS_4E) === '5e')).toEqual([]);
+    expect(careersForSpecies(undefined, true, SOUS_4E).filter((c) => coeurDeLEntree(c, SOUS_4E) === '5e')).toEqual([]);
     expect(offre('humains-reiklander', 'soldat', SOUS_4E)).toEqual(['soldat']);
   });
 

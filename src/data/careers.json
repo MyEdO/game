@@ -1906,17 +1906,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 45,
-      "note": "CRB 018 l.83"
+      "book": "livre-de-base",
+      "page": 62,
+      "note": "LDB 08 l.682"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 62,
-        "quote": "Conseiller"
+        "book": "core-rulebook-5e",
+        "page": 45,
+        "quote": "Adviser"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "agitateur-5e",
@@ -1949,17 +1950,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 46,
-      "note": "CRB 018 l.141"
+      "book": "livre-de-base",
+      "page": 53,
+      "note": "LDB 08 l.163"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 53,
-        "quote": "Agitateur"
+        "book": "core-rulebook-5e",
+        "page": 46,
+        "quote": "Agitator"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "apothicaire-5e",
@@ -1992,17 +1994,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 47,
-      "note": "CRB 018 l.203"
+      "book": "livre-de-base",
+      "page": 85,
+      "note": "LDB 08 l.2003"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 85,
-        "quote": "Apothicaire"
+        "book": "core-rulebook-5e",
+        "page": 47,
+        "quote": "Apothecary"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "artisan-5e",
@@ -2037,17 +2040,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 48,
-      "note": "CRB 018 l.263"
+      "book": "livre-de-base",
+      "page": 54,
+      "note": "LDB 08 l.224"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 54,
+        "book": "core-rulebook-5e",
+        "page": 48,
         "quote": "Artisan"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "artiste-5e",
@@ -2081,17 +2085,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 49,
-      "note": "CRB 018 l.321"
+      "book": "livre-de-base",
+      "page": 61,
+      "note": "LDB 08 l.633"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 61,
-        "quote": "Artiste"
+        "book": "core-rulebook-5e",
+        "page": 49,
+        "quote": "Artist"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "bailli-5e",
@@ -2127,17 +2132,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 50,
-      "note": "CRB 018 l.377"
+      "book": "livre-de-base",
+      "page": 109,
+      "note": "LDB 08 l.3425"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 109,
-        "quote": "Bailli"
+        "book": "core-rulebook-5e",
+        "page": 50,
+        "quote": "Bailiff"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "mendiant-5e",
@@ -2178,17 +2184,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 51,
-      "note": "CRB 018 l.439"
+      "book": "livre-de-base",
+      "page": 58,
+      "note": "LDB 08 l.454"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 58,
-        "quote": "Mendiant"
+        "book": "core-rulebook-5e",
+        "page": 51,
+        "quote": "Beggar"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "batelier-5e",
@@ -2222,17 +2229,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 52,
-      "note": "CRB 018 l.501"
+      "book": "livre-de-base",
+      "page": 93,
+      "note": "LDB 08 l.2493"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 93,
-        "quote": "Batelier"
+        "book": "core-rulebook-5e",
+        "page": 52,
+        "quote": "Boatman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "chasseur-de-primes-5e",
@@ -2267,17 +2275,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 53,
-      "note": "CRB 018 l.565"
+      "book": "livre-de-base",
+      "page": 77,
+      "note": "LDB 08 l.1519"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 77,
-        "quote": "Chasseur de primes"
+        "book": "core-rulebook-5e",
+        "page": 53,
+        "quote": "Bounty Hunter"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "cavalier-5e",
@@ -2313,17 +2322,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 54,
-      "note": "CRB 018 l.627"
+      "book": "livre-de-base",
+      "page": 69,
+      "note": "LDB 08 l.1063"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 69,
-        "quote": "Cavalier"
+        "book": "core-rulebook-5e",
+        "page": 54,
+        "quote": "Cavalryman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "charlatan-5e",
@@ -2356,17 +2366,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 55,
-      "note": "CRB 018 l.685"
+      "book": "livre-de-base",
+      "page": 101,
+      "note": "LDB 08 l.2963"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 101,
+        "book": "core-rulebook-5e",
+        "page": 55,
         "quote": "Charlatan"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "cocher-5e",
@@ -2399,17 +2410,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 56,
-      "note": "CRB 018 l.745"
+      "book": "livre-de-base",
+      "page": 78,
+      "note": "LDB 08 l.1578"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 78,
-        "quote": "Cocher"
+        "book": "core-rulebook-5e",
+        "page": 56,
+        "quote": "Coachman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "duelliste-5e",
@@ -2441,17 +2453,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 57,
-      "note": "CRB 018 l.805"
+      "book": "livre-de-base",
+      "page": 63,
+      "note": "LDB 08 l.743"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 63,
-        "quote": "Duelliste"
+        "book": "core-rulebook-5e",
+        "page": 57,
+        "quote": "Duellist"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "ingenieur-5e",
@@ -2492,17 +2505,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 58,
-      "note": "CRB 018 l.865"
+      "book": "livre-de-base",
+      "page": 87,
+      "note": "LDB 08 l.2155"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 87,
-        "quote": "Ingénieur"
+        "book": "core-rulebook-5e",
+        "page": 58,
+        "quote": "Engineer"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "saltimbanque-5e",
@@ -2544,17 +2558,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 59,
-      "note": "CRB 018 l.923"
+      "book": "livre-de-base",
+      "page": 84,
+      "note": "LDB 08 l.1950"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 84,
-        "quote": "Saltimbanque"
+        "book": "core-rulebook-5e",
+        "page": 59,
+        "quote": "Entertainer"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "emissaire-5e",
@@ -2591,17 +2606,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 60,
-      "note": "CRB 018 l.979"
+      "book": "livre-de-base",
+      "page": 64,
+      "note": "LDB 08 l.802"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 64,
-        "quote": "Émissaire"
+        "book": "core-rulebook-5e",
+        "page": 60,
+        "quote": "Envoy"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "receleur-5e",
@@ -2635,17 +2651,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 61,
-      "note": "CRB 018 l.1041"
+      "book": "livre-de-base",
+      "page": 106,
+      "note": "LDB 08 l.3264"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 106,
-        "quote": "Receleur"
+        "book": "core-rulebook-5e",
+        "page": 61,
+        "quote": "Fence"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "flagellant-5e",
@@ -2680,17 +2697,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 62,
-      "note": "CRB 018 l.1103"
+      "book": "livre-de-base",
+      "page": 80,
+      "note": "LDB 08 l.1698"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 80,
+        "book": "core-rulebook-5e",
+        "page": 62,
         "quote": "Flagellant"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "pilleur-de-tombes-5e",
@@ -2722,17 +2740,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 63,
-      "note": "CRB 018 l.1159"
+      "book": "livre-de-base",
+      "page": 104,
+      "note": "LDB 08 l.3152"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 104,
-        "quote": "Pilleur de tombes"
+        "book": "core-rulebook-5e",
+        "page": 63,
+        "quote": "Grave Robber"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "garde-5e",
@@ -2770,17 +2789,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 64,
-      "note": "CRB 018 l.1221"
+      "book": "livre-de-base",
+      "page": 71,
+      "note": "LDB 08 l.1171"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 71,
-        "quote": "Garde"
+        "book": "core-rulebook-5e",
+        "page": 64,
+        "quote": "Guard"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "sorcier-de-village-5e",
@@ -2814,17 +2834,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 65,
-      "note": "CRB 018 l.1279"
+      "book": "livre-de-base",
+      "page": 115,
+      "note": "LDB 08 l.3743"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 115,
-        "quote": "Sorcier de village"
+        "book": "core-rulebook-5e",
+        "page": 65,
+        "quote": "Hedge Witch"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "herboriste-5e",
@@ -2858,17 +2879,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 66,
-      "note": "CRB 018 l.1339"
+      "book": "livre-de-base",
+      "page": 112,
+      "note": "LDB 08 l.3584"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 112,
-        "quote": "Herboriste"
+        "book": "core-rulebook-5e",
+        "page": 66,
+        "quote": "Herbalist"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "chasseur-5e",
@@ -2903,17 +2925,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 67,
-      "note": "CRB 018 l.1395"
+      "book": "livre-de-base",
+      "page": 110,
+      "note": "LDB 08 l.3490"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 110,
-        "quote": "Chasseur"
+        "book": "core-rulebook-5e",
+        "page": 67,
+        "quote": "Hunter"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "enqueteur-5e",
@@ -2947,17 +2970,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 68,
-      "note": "CRB 018 l.1451"
+      "book": "livre-de-base",
+      "page": 56,
+      "note": "LDB 08 l.336"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 56,
-        "quote": "Enquêteur"
+        "book": "core-rulebook-5e",
+        "page": 68,
+        "quote": "Investigator"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "entremetteur-5e",
@@ -2990,17 +3014,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 69,
-      "note": "CRB 018 l.1513"
+      "book": "livre-de-base",
+      "page": 102,
+      "note": "LDB 08 l.3024"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 102,
-        "quote": "Entremetteur"
+        "book": "core-rulebook-5e",
+        "page": 69,
+        "quote": "Knave"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "chevalier-5e",
@@ -3037,17 +3062,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
+      "book": "livre-de-base",
       "page": 70,
-      "note": "CRB 018 l.1573"
+      "note": "LDB 08 l.1116"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
+        "book": "core-rulebook-5e",
         "page": 70,
-        "quote": "Chevalier"
+        "quote": "Knight"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "juriste-5e",
@@ -3084,17 +3110,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 71,
-      "note": "CRB 018 l.1629"
+      "book": "livre-de-base",
+      "page": 88,
+      "note": "LDB 08 l.2192"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 88,
-        "quote": "Juriste"
+        "book": "core-rulebook-5e",
+        "page": 71,
+        "quote": "Lawyer"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "marchand-5e",
@@ -3128,17 +3155,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 72,
-      "note": "CRB 018 l.1691"
+      "book": "livre-de-base",
+      "page": 57,
+      "note": "LDB 08 l.405"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 57,
-        "quote": "Marchand"
+        "book": "core-rulebook-5e",
+        "page": 72,
+        "quote": "Merchant"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "messager-5e",
@@ -3173,17 +3201,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 73,
-      "note": "CRB 018 l.1751"
+      "book": "livre-de-base",
+      "page": 81,
+      "note": "LDB 08 l.1755"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 81,
-        "quote": "Messager"
+        "book": "core-rulebook-5e",
+        "page": 73,
+        "quote": "Messenger"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "mineur-5e",
@@ -3216,17 +3245,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 74,
-      "note": "CRB 018 l.1809"
+      "book": "livre-de-base",
+      "page": 113,
+      "note": "LDB 08 l.3637"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 113,
-        "quote": "Mineur"
+        "book": "core-rulebook-5e",
+        "page": 74,
+        "quote": "Miner"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "mystique-5e",
@@ -3258,17 +3288,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 75,
-      "note": "CRB 018 l.1867"
+      "book": "livre-de-base",
+      "page": 114,
+      "note": "LDB 08 l.3684"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 114,
-        "quote": "Mystique"
+        "book": "core-rulebook-5e",
+        "page": 75,
+        "quote": "Mystic"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "noble-5e",
@@ -3306,17 +3337,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 76,
-      "note": "CRB 018 l.1929"
+      "book": "livre-de-base",
+      "page": 67,
+      "note": "LDB 08 l.953"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 67,
+        "book": "core-rulebook-5e",
+        "page": 76,
         "quote": "Noble"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "nonne-5e",
@@ -3350,17 +3382,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 77,
-      "note": "CRB 018 l.1989"
+      "book": "livre-de-base",
+      "page": 90,
+      "note": "LDB 08 l.2310"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 90,
-        "quote": "Nonne"
+        "book": "core-rulebook-5e",
+        "page": 77,
+        "quote": "Nun"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "hors-la-loi-5e",
@@ -3397,17 +3430,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 78,
-      "note": "CRB 018 l.2049"
+      "book": "livre-de-base",
+      "page": 103,
+      "note": "LDB 08 l.3089"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 103,
-        "quote": "Hors-la-loi"
+        "book": "core-rulebook-5e",
+        "page": 78,
+        "quote": "Outlaw"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "colporteur-5e",
@@ -3440,17 +3474,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
+      "book": "livre-de-base",
       "page": 79,
-      "note": "CRB 018 l.2111"
+      "note": "LDB 08 l.1635"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
+        "book": "core-rulebook-5e",
         "page": 79,
-        "quote": "Colporteur"
+        "quote": "Pedlar"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "medecin-5e",
@@ -3483,17 +3518,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 80,
-      "note": "CRB 018 l.2171"
+      "book": "livre-de-base",
+      "page": 89,
+      "note": "LDB 08 l.2253"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 89,
-        "quote": "Médecin"
+        "book": "core-rulebook-5e",
+        "page": 80,
+        "quote": "Physician"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "nautonier-5e",
@@ -3527,17 +3563,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 81,
-      "note": "CRB 018 l.2227"
+      "book": "livre-de-base",
+      "page": 99,
+      "note": "LDB 08 l.2849"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 99,
-        "quote": "Nautonier"
+        "book": "core-rulebook-5e",
+        "page": 81,
+        "quote": "Pilot"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "gladiateur-5e",
@@ -3572,17 +3609,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 82,
-      "note": "CRB 018 l.2289"
+      "book": "livre-de-base",
+      "page": 72,
+      "note": "LDB 08 l.1232"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 72,
-        "quote": "Gladiateur"
+        "book": "core-rulebook-5e",
+        "page": 82,
+        "quote": "Pit Fighter"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "pretre-5e",
@@ -3617,17 +3655,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 83,
-      "note": "CRB 018 l.2351"
+      "book": "livre-de-base",
+      "page": 91,
+      "note": "LDB 08 l.2379"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 91,
-        "quote": "Prêtre"
+        "book": "core-rulebook-5e",
+        "page": 83,
+        "quote": "Priest"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "spadassin-5e",
@@ -3661,17 +3700,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 84,
-      "note": "CRB 018 l.2413"
+      "book": "livre-de-base",
+      "page": 75,
+      "note": "LDB 08 l.1397"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 75,
-        "quote": "Spadassin"
+        "book": "core-rulebook-5e",
+        "page": 84,
+        "quote": "Protagonist"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "ranconneur-5e",
@@ -3706,17 +3746,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 85,
-      "note": "CRB 018 l.2475"
+      "book": "livre-de-base",
+      "page": 105,
+      "note": "LDB 08 l.3211"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 105,
-        "quote": "Rançonneur"
+        "book": "core-rulebook-5e",
+        "page": 85,
+        "quote": "Racketeer"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "ratier-5e",
@@ -3749,17 +3790,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 86,
-      "note": "CRB 018 l.2535"
+      "book": "livre-de-base",
+      "page": 60,
+      "note": "LDB 08 l.576"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 60,
-        "quote": "Ratier"
+        "book": "core-rulebook-5e",
+        "page": 86,
+        "quote": "Rat Catcher"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "patrouilleur-fluvial-5e",
@@ -3796,17 +3838,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 87,
-      "note": "CRB 018 l.2595"
+      "book": "livre-de-base",
+      "page": 100,
+      "note": "LDB 08 l.2900"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 100,
-        "quote": "Patrouilleur fluvial"
+        "book": "core-rulebook-5e",
+        "page": 87,
+        "quote": "Riverwarden"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "femme-du-fleuve-5e",
@@ -3838,17 +3881,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 88,
-      "note": "CRB 018 l.2655"
+      "book": "livre-de-base",
+      "page": 96,
+      "note": "LDB 08 l.2664"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 96,
-        "quote": "Femme du fleuve"
+        "book": "core-rulebook-5e",
+        "page": 88,
+        "quote": "Riverwoman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "patrouilleur-routier-5e",
@@ -3884,17 +3928,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 89,
-      "note": "CRB 018 l.2717"
+      "book": "livre-de-base",
+      "page": 82,
+      "note": "LDB 08 l.1822"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 82,
-        "quote": "Patrouilleur routier"
+        "book": "core-rulebook-5e",
+        "page": 89,
+        "quote": "Roadwarden"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "marin-5e",
@@ -3927,17 +3972,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 90,
-      "note": "CRB 018 l.2777"
+      "book": "livre-de-base",
+      "page": 97,
+      "note": "LDB 08 l.2731"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 97,
-        "quote": "Marin"
+        "book": "core-rulebook-5e",
+        "page": 90,
+        "quote": "Sailor"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "erudit-5e",
@@ -3972,17 +4018,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 91,
-      "note": "CRB 018 l.2839"
+      "book": "livre-de-base",
+      "page": 86,
+      "note": "LDB 08 l.2072"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 86,
-        "quote": "Érudit"
+        "book": "core-rulebook-5e",
+        "page": 91,
+        "quote": "Scholar"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "eclaireur-5e",
@@ -4017,17 +4064,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 92,
-      "note": "CRB 018 l.2901"
+      "book": "livre-de-base",
+      "page": 111,
+      "note": "LDB 08 l.3539"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 111,
-        "quote": "Éclaireur"
+        "book": "core-rulebook-5e",
+        "page": 92,
+        "quote": "Scout"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "serviteur-5e",
@@ -4060,17 +4108,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 93,
-      "note": "CRB 018 l.2963"
+      "book": "livre-de-base",
+      "page": 68,
+      "note": "LDB 08 l.1008"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 68,
-        "quote": "Serviteur"
+        "book": "core-rulebook-5e",
+        "page": 93,
+        "quote": "Servant"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "tueur-5e",
@@ -4101,17 +4150,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 94,
-      "note": "CRB 018 l.3027"
+      "book": "livre-de-base",
+      "page": 76,
+      "note": "LDB 08 l.1460"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 76,
-        "quote": "Tueur"
+        "book": "core-rulebook-5e",
+        "page": 94,
+        "quote": "Slayer"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "contrebandier-5e",
@@ -4145,17 +4195,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 95,
-      "note": "CRB 018 l.3091"
+      "book": "livre-de-base",
+      "page": 94,
+      "note": "LDB 08 l.2556"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 94,
-        "quote": "Contrebandier"
+        "book": "core-rulebook-5e",
+        "page": 95,
+        "quote": "Smuggler"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "soldat-5e",
@@ -4194,17 +4245,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 96,
-      "note": "CRB 018 l.3153"
+      "book": "livre-de-base",
+      "page": 74,
+      "note": "LDB 08 l.1344"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 74,
-        "quote": "Soldat"
+        "book": "core-rulebook-5e",
+        "page": 96,
+        "quote": "Soldier"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "espion-5e",
@@ -4239,17 +4291,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 97,
-      "note": "CRB 018 l.3211"
+      "book": "livre-de-base",
+      "page": 65,
+      "note": "LDB 08 l.853"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 65,
-        "quote": "Espion"
+        "book": "core-rulebook-5e",
+        "page": 97,
+        "quote": "Spy"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "debardeur-5e",
@@ -4282,17 +4335,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 98,
-      "note": "CRB 018 l.3273"
+      "book": "livre-de-base",
+      "page": 95,
+      "note": "LDB 08 l.2613"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 95,
-        "quote": "Débardeur"
+        "book": "core-rulebook-5e",
+        "page": 98,
+        "quote": "Stevedore"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "voleur-5e",
@@ -4326,17 +4380,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 99,
-      "note": "CRB 018 l.3335"
+      "book": "livre-de-base",
+      "page": 108,
+      "note": "LDB 08 l.3366"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 108,
-        "quote": "Voleur"
+        "book": "core-rulebook-5e",
+        "page": 99,
+        "quote": "Thief"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "bourgeois-5e",
@@ -4370,17 +4425,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 100,
-      "note": "CRB 018 l.3397"
+      "book": "livre-de-base",
+      "page": 55,
+      "note": "LDB 08 l.277"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 55,
-        "quote": "Bourgeois"
+        "book": "core-rulebook-5e",
+        "page": 100,
+        "quote": "Townsman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "villageois-5e",
@@ -4413,17 +4469,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 101,
-      "note": "CRB 018 l.3457"
+      "book": "livre-de-base",
+      "page": 116,
+      "note": "LDB 08 l.3804"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 116,
-        "quote": "Villageois"
+        "book": "core-rulebook-5e",
+        "page": 101,
+        "quote": "Villager"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "intendant-5e",
@@ -4461,17 +4518,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 102,
-      "note": "CRB 018 l.3519"
+      "book": "livre-de-base",
+      "page": 66,
+      "note": "LDB 08 l.900"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 66,
-        "quote": "Intendant"
+        "book": "core-rulebook-5e",
+        "page": 102,
+        "quote": "Warden"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "pretre-guerrier-5e",
@@ -4506,17 +4564,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 103,
-      "note": "CRB 018 l.3581"
+      "book": "livre-de-base",
+      "page": 73,
+      "note": "LDB 08 l.1285"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 73,
-        "quote": "Prêtre guerrier"
+        "book": "core-rulebook-5e",
+        "page": 103,
+        "quote": "Warrior Priest"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "milicien-5e",
@@ -4554,17 +4613,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 104,
-      "note": "CRB 018 l.3639"
+      "book": "livre-de-base",
+      "page": 59,
+      "note": "LDB 08 l.521"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 59,
-        "quote": "Milicien"
+        "book": "core-rulebook-5e",
+        "page": 104,
+        "quote": "Watchman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "sorcier-dissident-5e",
@@ -4599,17 +4659,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 105,
-      "note": "CRB 018 l.3701"
+      "book": "livre-de-base",
+      "page": 107,
+      "note": "LDB 08 l.3317"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 107,
-        "quote": "Sorcier dissident"
+        "book": "core-rulebook-5e",
+        "page": 105,
+        "quote": "Witch"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "repurgateur-5e",
@@ -4643,17 +4704,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 106,
-      "note": "CRB 018 l.3761"
+      "book": "livre-de-base",
+      "page": 83,
+      "note": "LDB 08 l.1883"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 83,
-        "quote": "Répurgateur"
+        "book": "core-rulebook-5e",
+        "page": 106,
+        "quote": "Witch Hunter"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "sorcier-5e",
@@ -4686,17 +4748,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 107,
-      "note": "CRB 018 l.3819"
+      "book": "livre-de-base",
+      "page": 92,
+      "note": "LDB 08 l.2440"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 92,
-        "quote": "Sorcier"
+        "book": "core-rulebook-5e",
+        "page": 107,
+        "quote": "Wizard"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "naufrageur-5e",
@@ -4733,17 +4796,18 @@
       ]
     },
     "source": {
-      "book": "core-rulebook-5e",
-      "page": 108,
-      "note": "CRB 018 l.3879"
+      "book": "livre-de-base",
+      "page": 98,
+      "note": "LDB 08 l.2798"
     },
     "alsoIn": [
       {
-        "book": "livre-de-base",
-        "page": 98,
-        "quote": "Naufrageur"
+        "book": "core-rulebook-5e",
+        "page": 108,
+        "quote": "Wrecker"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "brise-fer",

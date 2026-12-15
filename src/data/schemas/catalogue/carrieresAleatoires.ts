@@ -3,7 +3,7 @@ import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { tableDeCarrieres as tableAvecPortion } from '../defs/carrieres-aleatoires';
 import {
-  coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, ouvertParSaRegle, regleActive, type Catalogue, type EntreeDuDataset,
+  coeurDeLaPartie, coeurDeLEntree, collectionDuCatalogue, entreeDe, offertASonEdition, ouvertParSaRegle, regleActive, type Catalogue, type EntreeDuDataset,
 } from './catalogue';
 
 type TableDeCarrieres = EntreeDuDataset<'carrieresAleatoires'>;
@@ -45,20 +45,24 @@ const offerte = (c: CareerData, cat: Catalogue): boolean =>
   ouvertParSaRegle(c, cat) && (offertASonEdition(c, coeurDeLaPartie(cat), cat) || !!regleActive('carrieres-crb', cat));
 
 /** La carrière `id` sous l'édition de `cat` : elle-même si elle est offerte (`offerte`), sinon la carrière offerte qui se
- *  prend à sa place (`aLaPlaceDe`) et dont le livre porte le cœur de la partie, sinon aucune. CRB 013 l.9-13 ; #1816 */
+ *  prend à sa place (`aLaPlaceDe`) et dont l'édition (`coeurDeLEntree`) est le cœur de la partie, sinon aucune.
+ *  CRB 013 l.9-13 ; #1816 */
 function sousLEdition(id: string, cat: Catalogue): string[] {
   const c = entreeDe('careers', id, cat);
   if (c && offerte(c, cat)) return [id];
   const coeur = coeurDeLaPartie(cat);
   const jumelle = collectionDuCatalogue('careers', cat)
-    .find((x) => x.aLaPlaceDe?.id === id && offerte(x, cat) && entreeDe('books', x.source.book, cat)?.coeur === coeur);
+    .find((x) => x.aLaPlaceDe?.id === id && offerte(x, cat) && coeurDeLEntree(x, cat) === coeur);
   return jumelle ? [jumelle.id] : [];
 }
 
+/** La carrière `c` se tire-t-elle pour `sp` : ouverte par sa règle, sa race dans ses `races`, et une carrière sous
+ *  l'édition de la partie (`sousLEdition`), elle-même ou sa jumelle. CRB 013 l.9-13 ; #1816 */
 const admiseAuTirage = (c: CareerData | undefined, sp: SpeciesData, cat: Catalogue): boolean =>
-  c !== undefined && ouvertParSaRegle(c, cat) && c.races?.includes(sp.refChar) === true;
+  c !== undefined && ouvertParSaRegle(c, cat) && c.races?.includes(sp.refChar) === true && sousLEdition(c.id, cat).length > 0;
 
-/** ADE I 07 l.9-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */
+/** Les carrières admises au tirage (`admiseAuTirage`) à la place de `tiree`. ADE I 07 l.9-23 ; Middenheim 09 l.57 ;
+ *  AA 05 l.135-140 ; VDM 03 l.11 ; #1816 */
 export function substitutionsDe(tiree: string, sp: SpeciesData, cat: Catalogue): string[] {
   return collectionDuCatalogue('careers', cat)
     .filter((c) => c.aLaPlaceDe?.id === tiree

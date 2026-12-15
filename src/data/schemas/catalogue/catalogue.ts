@@ -162,10 +162,21 @@ export const ouvertParSaRegle = (
 ): boolean =>
   !entree.gatedByRule || !!regleActive(entree.gatedByRule.id, cat);
 
-/** Entrée OFFERTE à l'édition `edition` sous `cat` : son livre source ne porte pas de cœur (supplément), ou porte
- *  celui-là. CRB 116 l.3-35 ; #1816 */
-export const offertASonEdition = (entree: { readonly source: { readonly book: string } }, edition: string, cat: Catalogue): boolean => {
-  const coeur = entreeDe('books', entree.source.book, cat)?.coeur;
+/** L'édition de l'entrée sous `cat` : son `coeur` propre, sinon celui de son livre source, aucune pour un supplément.
+ *  #1816 ; #6168 */
+export const coeurDeLEntree = (
+  entree: { readonly source: { readonly book: string }; readonly coeur?: Coeur | null },
+  cat: Catalogue,
+): Coeur | null | undefined => entree.coeur ?? entreeDe('books', entree.source.book, cat)?.coeur;
+
+/** Entrée OFFERTE à l'édition `edition` sous `cat` : sans édition (`coeurDeLEntree`, supplément), ou de celle-là.
+ *  CRB 116 l.3-35 ; #1816 */
+export const offertASonEdition = (
+  entree: { readonly source: { readonly book: string }; readonly coeur?: Coeur | null },
+  edition: string,
+  cat: Catalogue,
+): boolean => {
+  const coeur = coeurDeLEntree(entree, cat);
   return coeur == null || coeur === edition;
 };
 

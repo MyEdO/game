@@ -1,12 +1,12 @@
 /**
- * Migration #6168 — les 64 Carrières du livre de base 5e (`<id v4>-5e`, `src/data/careers.json`) tiennent leur édition
- * de leur livre : `source` au CRB (page et ligne du titre de la Carrière, CRB 018), le LDB en `alsoIn` (page et libellé
- * de la jumelle), `gatedByRule` retiré. `descRef` (prose VF, LDB 08) et `aLaPlaceDe` restent.
+ * Migration #6168 — les 64 Carrières du livre de base 5e (`<id v4>-5e`, `src/data/careers.json`) déclarent leur édition
+ * par `coeur: '5e'`, `gatedByRule` retiré. `source`, `alsoIn`, `descRef` (prose VF, LDB 08) et `aLaPlaceDe` restent.
  *
  * POURQUOI : l'offre de carrières suit le cœur de la partie (`offertASonEdition`, #1816) ; sous cœur 5e, la Carrière du
- * CRB remplace sa jumelle LDB, sous cœur 4e la règle `carrieres-crb` l'ajoute (#4898).
+ * CRB remplace sa jumelle LDB, sous cœur 4e la règle `carrieres-crb` l'ajoute (#4898). Leur livre (`source`, LDB, où
+ * s'ancre leur prose : grammaire V2b) ne dit pas leur édition.
  *
- * ENTRÉE DE CONVERSION : `scripts/migrations/entrees/2026-12-15-6168-carrieres-crb-a-leur-livre.json`, une décision par
+ * ENTRÉE DE CONVERSION : `scripts/migrations/entrees/2026-12-15-6168-carrieres-crb-au-coeur-5e.json`, une décision par
  * Carrière : `{ id, avant, apres }`. `apres` porte les champs réécrits (`null` = champ retiré), `avant` l'empreinte
  * (`sha256`, 16 hex) de ces mêmes champs à leur forme d'avant (champ absent = `null`).
  *
@@ -22,7 +22,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
 const CIBLE = fileURLToPath(new URL('../../src/data/careers.json', import.meta.url));
-const ENTREE = fileURLToPath(new URL('./entrees/2026-12-15-6168-carrieres-crb-a-leur-livre.json', import.meta.url));
+const ENTREE = fileURLToPath(new URL('./entrees/2026-12-15-6168-carrieres-crb-au-coeur-5e.json', import.meta.url));
 
 /** Empreinte des champs `cles` de `c`, dans l'ordre de `cles`. */
 const empreinte = (c, cles) =>
@@ -50,4 +50,4 @@ if (arrets.length) {
   process.exit(1);
 }
 if (gestes) writeFileSync(CIBLE, serializeDataset(doc), 'utf8');
-console.log(`migration 6168 (carrières du CRB à leur livre) : ${gestes} Carrière(s).`);
+console.log(`migration 6168 (carrières du CRB au cœur 5e) : ${gestes} Carrière(s).`);
