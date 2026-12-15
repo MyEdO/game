@@ -1,6 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { hasCondition, stacks } from '../engine/conditions';
+import { hasCondition, setConditionGainedHook, stacks } from '../engine/conditions';
+import { faitsDe } from '../engine/faits';
 import { resolveSoinDEtat } from '../engine/healing';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resolveCritique } from '../engine/critical';
@@ -8,7 +9,7 @@ import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
@@ -242,6 +243,25 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     draineEtapes(banc.getState, 12, () => 98);
     expect(porteur(banc, c).wounds.current).toBe(0);
     expect(hasCondition(porteur(banc, c), 'a-terre')).toBe(true);
+  });
+
+  it('à 0 PB, l’Inconscient du seuil tombe une fois : une ligne, une réaction en 30 Rounds (LDB 18 l.15 ; LDB 16 l.115)', () => {
+    const c = mk({ current: 0, endurance: 30 });
+    const banc = decor([c]);
+    const journal = capterLesEntrees(banc);
+    const reactions: string[] = [];
+    const precedent = setConditionGainedHook((porteurDeLEtat, id, faits) => {
+      if (id === 'inconscient') reactions.push(porteurDeLEtat.id);
+      precedent?.(porteurDeLEtat, id, faits);
+    });
+    try {
+      avancer(banc, 30);
+    } finally {
+      setConditionGainedHook(precedent);
+    }
+    expect(faitsDe(journal).filter((f) => f.genre === 'etat' && f.id === 'inconscient')).toEqual([expect.objectContaining({ cible: c.id, valeur: 1 })]);
+    expect(reactions).toEqual([c.id]);
+    expect(stacks(porteur(banc, c), 'inconscient')).toBe(1);
   });
 
   it.each([1, 0])('hémorragie mortelle : le sort du héros dépend de sa réserve de Destin (%s)', (fate) => {

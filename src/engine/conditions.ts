@@ -1775,8 +1775,10 @@ export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueD
     c.roundsAtZero = 0;
     return;
   }
-  c.roundsAtZero = (c.roundsAtZero ?? 0) + 1;
-  if (c.roundsAtZero > limiteDeCritiques(c, cat)) {
-    a.push(...poserLEtat(c, COND.inconscient, 1, cat, { auteur: null })); // LDB 18 l.15
+  const avant = c.roundsAtZero ?? 0;
+  const limite = limiteDeCritiques(c, cat);
+  c.roundsAtZero = avant + 1;
+  if (avant <= limite && c.roundsAtZero > limite) {
+    a.push(...poserLEtat(c, COND.inconscient, 1, cat, { auteur: null })); // LDB 18 l.15 ; LDB 16 l.115
   }
 }
