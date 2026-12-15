@@ -14,7 +14,7 @@ const doc = document(
   'psychology',
   famille,
   {
-    /** L'attaque d'Arme gratuite « disponible » de l'État psy, plafonnée par `plafondsDesGratuitesDArme` (`noyau/refusDuTour.ts`). LDB 21 l.33 */
+    /** L'attaque d'Arme gratuite « disponible » de l'État psy, plafonnée par `sourcesDesGratuitesDArme` (`noyau/refusDuTour.ts`). LDB 21 l.33 */
     passive: passifsDe(mecaniqueDe({ attaquesGratuites: 'admis' }).gameOp).optional(),
     /** Effets d'une affliction : seuls à lire son instance (`endPsych.instance`) et sa Cible en vue (Condition
      *  `cibleEnVue`). LDB 21 l.19, l.39, l.48 */
@@ -136,7 +136,7 @@ const doc = document(
     variantes: 'completes',
     // `psychImmune` : sous-liste marquée de `traits.json › capabilities.psychType` ; `becomes` : de l'op `beginPsych`.
     espace: { marqueurs: ['psychImmune', 'becomes'] },
-    // `plafondsDesGratuitesDArme` (`noyau/refusDuTour.ts`) ne joue que l'attaque gratuite « proposée ». #5676
+    // `sourcesDesGratuitesDArme` (`noyau/refusDuTour.ts`) ne joue que l'attaque gratuite « proposée ». #5676
     affinerEntree: (entree) => entree.superRefine((valeur, ctx) => {
       (valeur as { passive?: readonly { op: string; when?: string }[] }).passive?.forEach((o, i) => {
         if (o.op === 'grantFreeAttack' && o.when !== 'available')

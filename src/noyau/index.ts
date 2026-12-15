@@ -79,11 +79,13 @@ export {
   ligneDeTexte,
   type CampDuJet,
   type ContexteDuJet,
+  type Designe,
   type EntreeDuCoup,
   type EntreeDuJournal,
   type EtenduAcheveParUnFait,
   type FaitDuGrappin,
   type FaitDuTour,
+  type GesteJoue,
   type RecapTone,
   type SourceDuFait,
   type SujetDuCamp,
@@ -111,7 +113,7 @@ export {
   type DayPhaseId,
   type ImperialDate,
 } from '../engine/clock';
-export { libelleDeDistance } from '../engine/travel';
+export { libelleDeDistance, travelModeLabels } from '../engine/travel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres } from '../engine/seaWeather';

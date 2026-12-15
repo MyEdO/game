@@ -8,8 +8,6 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
-import { ligneDeTexte } from '../engine/journal';
-import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -18,7 +16,6 @@ import { desDuTest } from '../engine/dice.testkit';
 import { poserLEtat } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
 
 type ObjetDuBanc = Extract<NonNullable<LivreDeTest['trappings.json']>[number], { categorie: 'trapping' }>;
 type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
@@ -87,7 +84,7 @@ describe('L’usage d’un objet dit sa conséquence sur les biens (LDB 13 l.106
     const banc = avecLObjet('outil-du-banc', porte(poux));
     const journal = capterLesEntrees(banc);
     banc.actions.utiliserLObjet('objet');
-    expect(journal[0]).toEqual(ligneDeTexte(t('cs.useConsumable', { name: 'Hans', item: 'outil-du-banc' })));
+    expect(journal[0]).toEqual({ sorte: 'geste', acteur: { id: 'h', nom: 'Hans' }, geste: { verbe: 'utiliser', objet: { id: 'outil-du-banc', nom: 'outil-du-banc' } } });
   });
 });
 
@@ -110,7 +107,7 @@ describe('Objet réutilisable — l’usage ne le consomme pas', () => {
     const banc = avecLObjet('trousse-du-banc', (h) => poserLEtat(h, 'extenue', 1, catalogueDuProcessus()));
     const avant = banc.getState().journal.length;
     banc.actions.utiliserLObjet('objet');
-    expect(banc.getState().journal.slice(avant).map((e) => texteDe(e))).toContain('Hans utilise : trousse-du-banc.');
+    expect(banc.getState().journal.slice(avant)).toContainEqual({ sorte: 'geste', acteur: { id: 'h', nom: 'Hans' }, geste: { verbe: 'utiliser', objet: { id: 'trousse-du-banc', nom: 'trousse-du-banc' } } });
     expect(garde(banc), 'la trousse reste').toBe(true);
   });
 });
