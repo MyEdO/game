@@ -11,7 +11,7 @@ const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.
  *  posé à la sienne, l'ancrage et l'échelle de la scène, la lecture des fichiers, les filtres de listes et de domaines, la préférence de mouvement réduit, l'id des
  *  motifs d'un plan, les gestes du pointeur, le zoom d'un champ et la pose des ronds du zoom, le tracé du rail d'une frise, et la lecture du jeu d'un clic, d'un curseur ou d'un formulaire et son branchement. Les interprètes
  *  du type de l'hôte qui composent les primitives : les éléments de la vue (`Element`) et ceux d'une place, un bouton et les attributs de
- *  son jeu, les attributs d'une puce et les jetons de réserve de ses puces, la carte d'une entité, ce qui entre dans sa carte et son rang, les symboles, le décor et les annotations d'un plan, et les gabarits d'un écran (la fiche du héros, le parcours par étapes : sa frise, son registre, ses gestes de pas, son groupe en bande). */
+ *  son jeu, les attributs d'une puce et les jetons de réserve de ses puces, ceux qui désignent un élément et celui qui se presse, une saisie et sa place, la carte d'une entité, ce qui entre dans sa carte et son rang, les symboles, le décor et les annotations d'un plan, et les gabarits d'un écran (la fiche du héros, le parcours par étapes : sa frise, son registre, ses gestes de pas, son groupe en bande). */
 const OUTILS = new Set([
   // Les gabarits de gestion composent les primitives à partir des zones du moteur.
   'commerce', 'lieuDeCommerce', 'suiteDuCommerce', 'contexteDuMarche', 'repriseDuMarche',
@@ -24,7 +24,7 @@ const OUTILS = new Set([
   'esc', 'de', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec', 'place', 'aLaPlace', 'auxPlaces', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom', 'tracerLaFrise',
   'refDesMotifs', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',
   'dessinerLesElements', 'elementsDeLaPlace', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'dansLaCarte', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'annoterLePlan', 'groupeDuDecor', 'monterLeGabarit', 'hameauDuKit', 'voyageDuKit', 'lieu', 'barreDuTour', 'campDuJet', 'facesDuD100', 'bandeauDeJet', 'fenetreDeCombat', 'attenteDuTour',
-  'jetonsDesReserves', 'gesteDeLaPuce', 'ficheDuHeros', 'parcoursParEtapes', 'friseDesEtapes', 'registreDesEtapes', 'gestesDePas', 'bandeDuGroupe',
+  'jetonsDesReserves', 'gesteDeLaPuce', 'designe', 'presse', 'saisie', 'saisieALaPlace', 'ficheDuHeros', 'parcoursParEtapes', 'friseDesEtapes', 'registreDesEtapes', 'gestesDePas', 'bandeDuGroupe',
 ]);
 const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filter(([n, v]) => typeof v === 'function' && !OUTILS.has(n)).map(([n]) => n));
 

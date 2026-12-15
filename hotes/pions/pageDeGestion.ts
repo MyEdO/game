@@ -6,7 +6,7 @@ import type { Bouton, Choix, Jeu } from '../../src/hote/elements';
 import { ajusterLaScene } from '../kit/ecran';
 import { bouton, brancherLesElements, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
-import { cadre, esc, onglets } from '../kit/kit';
+import { bulle, cadre, esc, onglets } from '../kit/kit';
 import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commerce } from '../kit/commerce';
 import { halteDeNuit } from '../kit/nuit';
 import { routeDeVoyage } from '../kit/route';
@@ -59,6 +59,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let selection: { membre?: string; service?: string } = {};
   // La fiche montrée, l'id de son porteur et la section pressée, que le clic de son onglet change.
   let fiche: { vue: Vue; porteur: string; pressee: string } | undefined;
+  // Le parcours montré, son étape ouverte et l'élément pressé, que le clic d'un élément qui se presse change.
+  let parcours: { vue: Vue; etape: string; pressee: string } | undefined;
   const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
   vue.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
@@ -67,6 +69,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       ev.stopPropagation();
       fiche.pressee = section.dataset.k ?? '';
       afficher(fiche.vue);
+      return;
+    }
+    const presse = (ev.target as Element).closest<HTMLElement>('.parcours-par-etapes [data-a="presse"]');
+    if (presse && parcours) {
+      parcours.pressee = presse.dataset.id ?? '';
+      // Un geste pressé dans l'élément se joue ensuite, et sa vue le redessine.
+      if (!(ev.target as Element).closest('[data-jeu]')) afficher(parcours.vue);
       return;
     }
     const bord = (ev.target as Element).closest<HTMLElement>('[data-bord], [data-bord-heros]');
@@ -131,10 +140,11 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     const zones = v.type === 'panneau' ? v.zones : v.type === 'onglets' && !('membres' in v.contenu) ? v.contenu : null;
     const porteur = zones?.['fiche.porteur'][0]?.id;
     fiche = zones && porteur ? { vue: v, porteur, pressee: fiche?.porteur === porteur ? fiche.pressee : '' } : undefined;
-    // La création cède l'écran à la fenêtre qui tient la main (son dé), puis le reprend.
-    if (zones && (fiche || (zones['creation.corps'].length && !zones['fenetre.gestes'].length))) {
+    const etape = zones?.['creation.titre'].flatMap((l) => l.etapes ?? []).find((b) => b.presse)?.id;
+    parcours = zones && !fiche && etape ? { vue: v, etape, pressee: parcours?.etape === etape ? parcours.pressee : '' } : undefined;
+    if (zones && (fiche || parcours)) {
       vue.innerHTML = fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: fiche.pressee, avis: message })
-        : message + monterLeGabarit('parcours', zones, dessins);
+        : monterLeGabarit('parcours', zones, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) });
       taille?.observe(vue.querySelector('.ecran-plein')!);
       poserLaVue(vue, 720);
       return tracerLaFrise(vue);

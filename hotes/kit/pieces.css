@@ -131,11 +131,15 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .physique{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:6px}
 .physique .mesure{display:flex;align-items:center;gap:11px}
 .physique .mesure>.libelle-valeur{flex:1;min-width:0}
+[data-a="presse"]{cursor:pointer}
 .ligne-ecrite{align-self:stretch;margin-top:9px}
-.ligne-ecrite .ecrit{margin-top:2px;height:30px;display:flex;align-items:flex-end;padding:0 4px 3px;border-bottom:1px solid var(--trait-encre);font-family:"Fell";font-style:italic;font-size:17px;line-height:23px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
-.ligne-ecrite.saisi .ecrit{border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour);padding:0 8px 2px}
-.ligne-ecrite .ecrit svg{flex:none;margin:0 0 3px auto;color:var(--encre-2)}
-.ligne-ecrite .ecrit u{display:inline-block;width:1.5px;height:20px;background:#2b1a3a;margin-left:2px;text-decoration:none}
+.ligne-ecrite>[data-saisie="saisieTexte"]{margin-top:2px;height:30px;display:flex;align-items:flex-end;padding:0 4px 3px;border-bottom:1px solid var(--trait-encre);font-family:"Fell";font-style:italic;font-size:17px;line-height:23px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
+.ligne-ecrite:is(.saisi,:focus-within)>[data-saisie="saisieTexte"]{border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour);padding:0 8px 2px}
+.ligne-ecrite svg{flex:none;margin:0 0 3px auto;color:var(--encre-2)}
+.ligne-ecrite .champ{flex:1;min-width:0;font:inherit}
+.ligne-ecrite .champ>input{width:calc(100% + 4px);height:23px;margin-left:-4px;padding:0;text-indent:4px;color:inherit;caret-color:currentColor;background:none;border-radius:0;box-shadow:none}
+.ligne-ecrite .champ>.valeur-saisie{align-items:flex-end;padding:0;overflow:visible;color:inherit}
+.ligne-ecrite .curseur-texte{width:1.5px;margin-left:2px;background:currentColor}
 .signature{align-self:stretch;display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:auto}
 .motivation{margin-top:2px;font-family:"Fell";font-style:italic;font-size:16px;line-height:21px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
 /* le porteur présenté dans un panneau d'identité (`ident`) : ses faits sous ce qu'il est, sa mesure, ses réserves sur la

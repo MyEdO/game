@@ -2,9 +2,9 @@
 // MyEdO/game#6916
 import { describe, expect, it } from 'vitest';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Bouton, Choix, Element, Entite, Formulaire, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite, Formulaire, Jauge, Jet, Jeu, Ligne, Puce } from '../../src/hote/elements';
 import { CREATION } from './creation';
-import type { DessinsDeLHote } from './elements';
+import { brancherLesElements, type DessinsDeLHote } from './elements';
 import { parcoursParEtapes } from './parcours';
 
 const dessins: DessinsDeLHote = {
@@ -94,7 +94,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(page.querySelector('#detail .carac.marquee .pts.nb')!.textContent).toBe('9');
   });
 
-  it('le détail : le profil, la pressée cernée, sa page ; les jets qu’elle échange quand ses valeurs en portent', () => {
+  it('le détail : le profil, chaque case qui se presse, la pressée cernée, sa page ; les jets qu’elle échange quand ses valeurs en portent', () => {
     const jets = choix('carac/I', [
       bouton('carac/I/0', '11', { page: entite('jet', '11', [puce('carac', 'CC')]) }),
       bouton('carac/I/1', '14', { presse: true, page: entite('jet', '14', [puce('carac', 'I')]) }),
@@ -102,6 +102,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     const page = poser(zones('chars', [tiree('F', 'Force', 11, 31), { ...jets, libelle: 'I' }]), 'carac/I');
     const cases = [...page.querySelectorAll<HTMLElement>('#detail .profil-en-cases .carac')];
     expect(cases.map((c) => [c.querySelector('.ab')!.textContent, c.querySelector('.v')!.textContent, c.classList.contains('marquee')])).toEqual([['F', '31', false], ['I', '36', true]]);
+    expect(cases.map((c) => [c.dataset.a, c.dataset.element, c.dataset.id, c.getAttribute('aria-pressed')])).toEqual([['presse', 'puce', 'carac/F', 'false'], ['presse', 'choix', 'carac/I', 'true']]);
     const detail = page.querySelector<HTMLElement>('#detail')!;
     expect(detail.querySelector('.ruban')!.textContent).toBe('Profil');
     expect(detail.querySelector('.titre')!.textContent).toBe('Initiative');
@@ -156,7 +157,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([...detail.querySelectorAll('.rangee')].map((r) => [...r.querySelectorAll('.competence')].map((c) => c.textContent))).toEqual([['Soc40CharmeSoc 35 +5'], ['À choisir', 'À choisir']]);
   });
 
-  it('les Compétences de carrière : chacune réglée, ses points d’espèce, la pressée choisie et ouverte ; au pied, ce qu’il reste et le plafond', () => {
+  it('les Compétences de carrière : chacune réglée, ses points d’espèce, chacune se presse, la pressée choisie et ouverte, la première sans pressée ; au pied, ce qu’il reste et le plafond', () => {
     const competence = (i: number, nom: string, n: number, espece: Puce[], suite: Element[] = []) => compteur(`competence/${i}`, n, 10, entite(`competence/${i}`, nom, [
       puce('carac', 'Dex', '39'), puce('test', 'Test', String(39 + n)), ...espece, ligne('note', 'Apprentie'), jauge('reste', 'À répartir', 6, 40), ligne('plafond', '10 au plus.'), ...suite]));
     const specs = { ...choix('specialisations', [bouton('s/0', 'Gravure'), bouton('s/1', 'Peinture', { presse: true })]), libelle: 'Spécialisation d’Art' };
@@ -165,6 +166,10 @@ describe('la création d’un héros au gabarit du kit', () => {
     const page = poser(z, 'competence/1');
     const lignes = [...place(page, 'corps')!.querySelectorAll('.ligne-de-liste')];
     expect(lignes.map((l) => [l.classList.contains('choisie'), l.querySelector('.race')!.className, l.querySelector('.val')!.textContent])).toEqual([[false, 'race', '43'], [true, 'race sans', '49']]);
+    expect(lignes.map((l) => [l.getAttribute('data-a'), l.getAttribute('data-id'), l.getAttribute('aria-pressed')])).toEqual([['presse', 'competence/0', 'false'], ['presse', 'competence/1', 'true']]);
+    const sansPressee = poser(z);
+    expect([...place(sansPressee, 'corps')!.querySelectorAll('.ligne-de-liste')].map((l) => l.classList.contains('choisie')), 'sans pressée, la première').toEqual([true, false]);
+    expect(sansPressee.querySelector('#detail .titre')!.textContent).toBe('Calme');
     expect(place(page, 'pied')!.textContent).toBe('À répartir · 6 / 4010 au plus.');
     const detail = page.querySelector<HTMLElement>('#detail')!;
     expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent, detail.querySelector('.test')!.textContent])
@@ -198,6 +203,27 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(detail.querySelector('.medaillon')).not.toBeNull();
     expect([...detail.querySelectorAll('.faits .libelle-valeur')].map((f) => f.textContent)).toEqual(['MaxiBonus de Force', 'TestsNatation']);
     expect([detail.querySelector('.prose')!.className, detail.querySelector('.filigrane') !== null]).toEqual(['prose', true]);
+    expect(tires.map((t) => [t.getAttribute('data-a'), t.getAttribute('data-id'), t.getAttribute('aria-pressed'), t.querySelector('.etiquette')?.className.includes('cire') ?? null]), 'chaque tiré se presse, son utilisation à la cire tant qu’elle reste à préciser')
+      .toEqual([['presse', 'tire/0', 'false', true], ['presse', 'tire/1', 'false', null]]);
+  });
+
+  it('un Talent tiré pressé : sa ligne choisie ; au détail, sous son ruban, sa page et son utilisation, chaque valeur en pastille qui joue son geste, la retenue au laiton', () => {
+    const tire = (i: number, nom: string): Puce => ({ ...puce(`tire/${i}`, nom), page: entite(`tire/${i}`, nom, [puce('de', 'd100', '15'), ligne('note', 'Humains'), ligne('texte/0', 'Un talent.')]) });
+    const utilisation = { ...choix('utilisation/0', [bouton('utilisation/0/0', 'Peinture'), bouton('utilisation/0/1', 'Sculpture', { presse: true })]), libelle: 'Utilisation de Artiste' };
+    const z = zones('skills.talents', [tire(0, 'Artiste'), utilisation, tire(1, 'Chanceux'),
+      choix('talentDeCarriere', [bouton('talentDeCarriere/0', 'Infatigable', { presse: true, page: entite('talent', 'Infatigable', []) })])]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
+    const page = poser(z, 'tire/0');
+    const tires = [...place(page, 'rangee-3')!.querySelectorAll('.tire')];
+    expect(tires.map((t) => [t.getAttribute('aria-pressed'), t.querySelector('.ligne-de-liste')!.classList.contains('choisie'), t.querySelector('.etiquette')?.className.includes('cire') ?? null])).toEqual([['true', true, false], ['false', false, null]]);
+    const detail = page.querySelector<HTMLElement>('#detail')!;
+    expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent, detail.querySelector('.tete-l')!.textContent])
+      .toEqual(['Talent tiré', 'Artiste', 'Humains', 'Utilisation de Artiste']);
+    expect([...detail.querySelectorAll<HTMLElement>('.mineurs .etiquette')].map((e) => [e.dataset.id, JSON.parse(e.dataset.jeu!), e.className.includes('or')]))
+      .toEqual([['utilisation/0/0', { type: 'utilisation/0/0', args: [] }, false], ['utilisation/0/1', { type: 'utilisation/0/1', args: [] }, true]]);
+    const autre = poser(z, 'tire/1').querySelector<HTMLElement>('#detail')!;
+    expect([autre.querySelector('.titre')!.textContent, autre.querySelector('.mineurs'), autre.querySelector('.filigrane') !== null], 'un tiré sans utilisation : sa page seule').toEqual(['Chanceux', null, true]);
+    expect(poser(z, 'talentDeCarriere').querySelector('#detail .ruban')!.textContent).toBe('Talent de carrière');
   });
 
   it('les Talents d’une lanceuse : au détail, les sorts qu’inclut le Talent choisi, ce qu’il en reste, chacun en pastille qui joue son geste, la description au pied', () => {
@@ -236,9 +262,9 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([detail.querySelector('.objet-pris .cartouche')!.textContent, detail.querySelector('.objet-pris>.chiffres')!.textContent]).toEqual(['Pinceau (brosse)Outils', '4/–']);
   });
 
-  it('l’identité : le sexe en plaques, le tirage du nom et sa ligne écrite, le physique à ses sceaux ; au détail, le héros, son espèce et son Niveau, ses traits, chaque ligne écrite et l’emblème de sa carrière', () => {
+  it('l’identité : le sexe en plaques, le tirage du nom et sa ligne écrite au champ du kit, jouée dès qu’elle est écrite, le physique à ses sceaux ; au détail, le héros, son espèce et son Niveau, ses traits, chaque ligne écrite et l’emblème de sa carrière', () => {
     const ecrit = (id: string, libelle: string, valeur: string, focus = false): Formulaire => ({ type: 'formulaire', id, libelle, verbe: 'renommer', focus, refus: null,
-      champs: [{ type: 'saisieTexte', id: 'nom', nom: 'valeur', optionnel: false, ton: 'neutre', libelle, valeur }] });
+      champs: [{ type: 'fixe', id: 'axe', nom: 'axe', optionnel: false, valeur: id }, { type: 'saisieTexte', id: 'nom', nom: 'valeur', optionnel: false, ton: 'neutre', libelle, valeur }] });
     const trait = (id: string, nom: string, valeur: string, de: string, n: string): Puce => ({ ...puce(id, nom, valeur), page: entite(id, nom, [puce('de', de, n)]) });
     const z = zones('details', [
       { ...choix('sexe', [bouton('sexe/0', 'Masculin'), bouton('sexe/1', 'Féminin', { presse: true })]), libelle: 'Sexe' },
@@ -250,13 +276,20 @@ describe('la création d’un héros au gabarit du kit', () => {
     const page = poser(z);
     const nom = place(page, 'rangee-1')!;
     expect([...nom.querySelectorAll('.plaque')].map((p) => [p.textContent!.trim(), p.classList.contains('armee')])).toEqual([['Masculin', false], ['Féminin', true], ['Tirer un nom', false]]);
-    expect([[...nom.querySelectorAll('.rub')].map((r) => r.textContent), nom.querySelector('.ligne-ecrite .ecrit')!.textContent]).toEqual([['Sexe', 'Nom tiré ou écrit'], 'Astrid <A>']);
+    expect([[...nom.querySelectorAll('.rub')].map((r) => r.textContent), nom.querySelector<HTMLInputElement>('form.ligne-ecrite[data-id="nomDuHeros"] .champ input')!.value]).toEqual([['Sexe', 'Nom tiré ou écrit'], 'Astrid <A>']);
+    const joues: Jeu[] = [];
+    brancherLesElements(page, (jeu) => joues.push(jeu));
+    const champDuNom = nom.querySelector<HTMLInputElement>('.ligne-ecrite input')!;
+    champDuNom.value = 'Brunhilde';
+    champDuNom.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(joues, 'le nom écrit joue son formulaire').toEqual([{ type: 'renommer', args: ['nomDuHeros', 'Brunhilde'] }]);
     expect([...place(page, 'rangee-3')!.querySelectorAll('.mesure')].map((m) => [m.querySelector('.sceau')!.textContent, m.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([['8', '8Âge 1d10+1523'], ['16', '16Yeux 2d10Marron']]);
     expect(place(page, 'rangee-4')!.querySelector('[data-id="choixYeux"]')).not.toBeNull();
     const detail = page.querySelector<HTMLElement>('#detail')!;
     expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Identité', 'Astrid <A>', 'Humains · Artiste Apprentie']);
     expect([...detail.querySelectorAll('.faits.quatre>.libelle-valeur')].map((f) => f.textContent)).toEqual(['Âge23', 'YeuxMarron']);
-    expect([...detail.querySelectorAll('.ligne-ecrite')].map((l) => [l.className, l.textContent])).toEqual([['ligne-ecrite saisi', 'MotivationPeindre']]);
+    expect([...detail.querySelectorAll('.ligne-ecrite')].map((l) => [l.className, l.querySelector('.rub')!.textContent, l.querySelector('input')!.value, l.querySelector('.champ')!.className, l.querySelector('.valeur-saisie')!.textContent]))
+      .toEqual([['ligne-ecrite saisi', 'Motivation', 'Peindre', 'champ en-saisie', 'Peindre']]);
     expect([...detail.querySelector('.signature')!.children].map((e) => e.tagName === 'svg' ? 'svg' : e.className.split(' ')[0])).toEqual(['svg', 'sceau']);
   });
 
@@ -298,6 +331,24 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(gestes(poser(zones('chars', [METHODE], 'Total 96/100.')))).toEqual([['precedente', false], ['suivante', true]]);
     expect(page0().querySelector('#registre-des-etapes .plaque')).toBeNull();
     expect(gestes(poser({ ...zones('species', []), 'creation.gestes': [bouton('suivante', 'Suivant')] }))).toEqual([['suivante', false]]);
+  });
+
+  it('le refus que l’hôte dit : sa bulle sur le geste qui avance, aucune sans lui', () => {
+    const page = document.createElement('main');
+    page.innerHTML = parcoursParEtapes(zones('chars', [METHODE], 'Total 96/100.'), CREATION, dessins, { avis: '<span class="bulle-refus">Refusé.</span>' });
+    expect(page.querySelector('#pas [data-id="suivante"] .bulle-refus')!.textContent).toBe('Refusé.');
+    expect(page0().querySelector('.bulle-refus')).toBeNull();
+  });
+
+  it('la fenêtre qui tient la main : posée devant le parcours, inerte sous elle, son geste jouable ; sans elle, le parcours joue', () => {
+    const lancer = bouton('lancer', 'Lancer le dé', { focus: true });
+    const jet: Jet = { type: 'jet', id: 'jets/0/0', ton: 'neutre', libelle: 'Race au d100', qui: null, combattant: null, cible: null, resultat: null, dr: null, verdict: null, modificateurs: [], detail: null };
+    const page = poser({ ...zones('chars', [METHODE]), 'fenetre.titre': [ligne('titre', 'Race')], 'fenetre.corps': [jet], 'fenetre.gestes': [lancer] });
+    expect(page.querySelector('.parcours-par-etapes')!.hasAttribute('inert')).toBe(true);
+    const fenetre = page.querySelector<HTMLElement>('.scene-fixe > .epreuve-du-groupe [data-piece="fenetre"]')!;
+    expect([fenetre.querySelector('.ruban')!.textContent, fenetre.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee')!.dataset.id]).toEqual(['Race', 'lancer']);
+    expect(fenetre.closest('.parcours-par-etapes')).toBeNull();
+    expect([page0().querySelector('.parcours-par-etapes')!.hasAttribute('inert'), page0().querySelector('[data-piece="fenetre"]')]).toEqual([false, null]);
   });
 
   it('la compagnie en bande : chaque héros au rang, son portrait et ce qu’il est, sans ses mesures ; sans personne, ce qu’elle en dit ; aucun socle', () => {

@@ -149,8 +149,6 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect([chef!.gages, chef!.patron], 'le chef, ni à gages ni lié').toEqual([undefined, undefined]);
     for (const h of membres) expect([!!h.gages, h.patron], `${h.label}, à gages et lié au chef`).toEqual([true, chef!.id]);
 
-    fondation.cliquer(fondation.$('.vue [data-element="bouton"][data-id="creation"]'));
-    expect([...fondation.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].length, 'le journal écrit la levée').toBeGreaterThan(0);
 
     const p = page(stockage);
     expect(!!p.$('.vue [data-a="onglet"]'), 'la bande rouverte, hors de la fondation').toBe(true);
@@ -163,6 +161,33 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(p.$('.vue [data-piece="identite-du-heros"]')?.textContent).toContain(membres[0]!.label);
     p.cliquer(p.$('.vue [data-piece="sections-du-heros"] [data-a="onglet"][data-k="section/possessions"]'));
     expect(p.$('.vue [data-piece="sections-du-heros"] .armure')?.textContent, 'son onglet ouvre les Possessions, l’armure portée en tête').toContain('Armure portée');
+  }, 60_000);
+
+  it('au parcours de la création, une Caractéristique pressée ouvre son détail et le nom écrit au champ nomme le héros engagé (#6916)', () => {
+    const p = page(stockageEnMemoire());
+    const faits = { carac: false, nom: false };
+    p.cliquer(p.$('.vue [data-element="bouton"][data-id="creation"]'));
+    menerLaCreation(p.racine, p.cliquer, p.gardee, () => {
+      p.mener();
+      const etape = p.$('[data-piece="etapes"] .en-cours')?.dataset.id;
+      const derniere = [...p.racine.querySelectorAll<HTMLElement>('[data-piece="detail"] .carac[data-a="presse"]')].pop();
+      if (etape === 'chars' && !faits.carac && derniere) {
+        faits.carac = true;
+        expect(derniere.getAttribute('aria-pressed'), 'témoin : la dernière case n’est pas ouverte').toBe('false');
+        p.cliquer(derniere);
+        const pressee = p.$('[data-piece="detail"] .carac[aria-pressed="true"]')!;
+        expect([pressee.dataset.id, pressee.classList.contains('marquee')], 'la case pressée, cernée').toEqual([derniere.dataset.id, true]);
+      }
+      const nom = p.$('[data-piece="choix"] .ligne-ecrite input') as HTMLInputElement | null;
+      if (etape === 'details' && !faits.nom && nom) {
+        faits.nom = true;
+        nom.value = 'Gunther le Juste';
+        nom.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(p.gardee().creation!.brouillon.label, 'le nom écrit, gardé au brouillon').toBe('Gunther le Juste');
+      }
+    });
+    expect(faits, 'les deux gestes joués').toEqual({ carac: true, nom: true });
+    expect(p.gardee().party.map((h) => h.label)).toEqual(['Gunther le Juste']);
   }, 60_000);
 
   it('recruter depuis la bande rend la création visible sans devoir changer d’onglet', () => {
@@ -466,8 +491,9 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     return p.$('.refus')?.textContent;
   };
 
-  it('le chef seul et une création ouverte, « Renvoyer » le chef est fermé, la raison dite, et refusé au clic ; abandonnée puis engagée, « Renvoyer » et « Engager » se rouvrent (#6048)', () => {
-    const p = page(stockageEnMemoire());
+  it('le chef seul et une création ouverte, la page rouverte, « Renvoyer » le chef est fermé, la raison dite, et refusé au clic ; abandonnée puis engagée, « Renvoyer » et « Engager » se rouvrent (#6048)', () => {
+    const stockage = stockageEnMemoire();
+    let p = page(stockage);
     const creation = () => p.$('.vue [data-element="bouton"][data-id="creation"]');
     p.creer(creation());
     const [chef] = p.gardee().party;
@@ -479,10 +505,13 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(ouverts.map(([ferme]) => ferme), 'témoin : sans création, les deux ouverts').toEqual([false, false]);
 
     p.cliquer(creation());
-    expect(fermes([renvoyer()]), 'la création ouverte, « Renvoyer » fermé, la raison dite').toEqual([[true, raison]]);
+    expect(renvoyer(), 'la création montrée tient l’écran au gabarit `parcours`').toBeNull();
+    p = page(stockage);
+    expect(fermes([renvoyer()]), 'la création en cours, « Renvoyer » fermé, la raison dite').toEqual([[true, raison]]);
     expect(forcer(p, renvoyer()), 'le renvoi reçu malgré tout, refusé au clic').toBe(raison);
     expect(p.gardee().party.map((h) => h.id), 'le chef gardé').toEqual([chef!.id]);
 
+    p.cliquer(creation());
     p.cliquer(creation());
     expect([p.gardee().creation, fermes([renvoyer(), engager()])], 'abandonnée, les deux rouverts').toEqual([null, ouverts]);
     p.creer(creation());

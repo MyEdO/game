@@ -83,7 +83,7 @@ export const CREATION: Parcours<PageDeCreation> = {
         'rangee-3': { zone: CORPS, ids: ['tirage', 'tire/', 'relance/', 'utilisation/'], piece: 'tires', filet: true },
         'rangee-4': { zone: CORPS, ids: ['talentDeCarriere'], piece: 'options', rubrique: 'Talent de carrière', note: 'un seul', classe: 'deux', filet: true },
       },
-      detail: { ruban: 'Talent de carrière', ids: ['talentDeCarriere', 'sorts'], piece: 'talent' },
+      detail: { ruban: { selon: { talentDeCarriere: 'Talent de carrière', 'tire/': 'Talent tiré' } }, ids: ['talentDeCarriere', 'tire/'], piece: 'talent', avec: { talentDeCarriere: 'sorts', 'tire/': 'utilisation/' } },
     },
     trappings: {
       choix: {
