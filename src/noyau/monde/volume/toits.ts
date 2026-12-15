@@ -50,7 +50,7 @@ import { massFootprintCells } from '../buildings';
 import { apparenceDArete, edgeKey, facadeEdges, facadeWallFeatureAppearance } from '../facades';
 import { WALL_H_M } from '../iso';
 import { roomTilesById, isRoomZone, occupiedRoomIds, roomTiles } from '../rooms';
-import { cutawayForSection, type ClearedSpace } from './architectureVisibility';
+import { cutawayForSection, spaceCellKey, type ClearedSpace } from './architectureVisibility';
 import type { Face, GP, RoofEl } from './types';
 import { viewedBuilder, type Viewed, type ViewRule } from './viewTruth';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
@@ -1099,6 +1099,9 @@ const espaceRetenu = memoByRefDeps<SceneDesToits, ClearedSpace>();
  *
  *  Un allié à ciel ouvert ne dégage rien — aucune pièce, aucune emprise ne le contient ni ne le coiffe.
  *
+ *  Le couvercle de chaque allié, sous la clé `x,y,z` de sa case (`spaceCellKey`), se lit dans `overheadCellsByAlly`
+ *  (MyEdO/game#6953).
+ *
  *  Résolu une fois par scène, par catalogue et par cases des alliés (`memoByRefDeps`) : ses lecteurs d'un même pas (nappes,
  *  arêtes, couvercle) reçoivent le même espace. */
 export function clearedSpace(scene: SceneDesToits, allies: readonly { x: number; y: number; z?: number }[], cat: Catalogue = catalogueDuProcessus()): ClearedSpace {
@@ -1110,7 +1113,8 @@ function espaceDegage(scene: SceneDesToits, allies: readonly { x: number; y: num
   const zoneCells = new Map<string, ReadonlySet<string>>();
   const roomlessCells = new Set<string>();
   const overheadCells = new Set<string>();
-  if (!allies.length) return { zoneIds, zoneCells, roomlessCells, overheadCells };
+  const overheadCellsByAlly = new Map<string, ReadonlySet<string>>();
+  if (!allies.length) return { zoneIds, zoneCells, roomlessCells, overheadCells, overheadCellsByAlly };
   const masses = effectiveArchitecture(scene, cat).flatMap((body) =>
     body.masses.map((mass) => ({ mass, cells: massFootprintCells(mass.footprint) })));
   const tilesById = roomTilesById(scene); // les cases d'une pièce : UNE dérivation (`noyau/monde/rooms`)
@@ -1119,23 +1123,26 @@ function espaceDegage(scene: SceneDesToits, allies: readonly { x: number; y: num
     const x = Math.round(ally.x);
     const y = Math.round(ally.y);
     const z = ally.z ?? 0;
+    const dessus = new Set<string>();
     const rooms = occupiedRoomIds(scene, [{ x, y, z }]);
     for (const id of rooms) zoneIds.add(id);
     for (const id of rooms)
       for (const key of tilesById.get(id) ?? []) {
         const [rx, ry] = key.split(',');
-        for (const lz of couches) if (lz > z) overheadCells.add(`${rx},${ry},${lz}`);
+        for (const lz of couches) if (lz > z) dessus.add(`${rx},${ry},${lz}`);
       }
     for (const { mass, cells } of masses) {
       if (!massCovers(mass, cells, x, y, z)) continue;
       const bottom = mass.z - mass.levels + 1;
       if (!rooms.size && z >= bottom) for (const key of massSpaceCells(mass, cells)) roomlessCells.add(key);
       for (let mz = Math.max(z + 1, bottom); mz <= mass.z; mz++)
-        for (const key of cells) overheadCells.add(`${key},${mz}`);
+        for (const key of cells) dessus.add(`${key},${mz}`);
     }
+    for (const key of dessus) overheadCells.add(key);
+    overheadCellsByAlly.set(spaceCellKey(x, y, z), dessus);
   }
   for (const id of zoneIds) zoneCells.set(id, tilesById.get(id) ?? new Set<string>());
-  return { zoneIds, zoneCells, roomlessCells, overheadCells };
+  return { zoneIds, zoneCells, roomlessCells, overheadCells, overheadCellsByAlly };
 }
 
 /** Forme résolue + emprise + `roomZoneIds` dérivés d'une masse — calcul PARTAGÉ par les nappes
