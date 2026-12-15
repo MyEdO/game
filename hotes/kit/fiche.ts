@@ -87,8 +87,9 @@ export const figure = (pose: number, { palette = false } = {}): string => {
 
 /** Le gabarit de la fiche du héros (`fiche-du-heros`, #6916) : l'identité et ses places (`identite-du-heros/<place>`,
  *  `PLACES`), chacune les éléments du porteur qu'elle prend par leur id, les autres et la source du profil à la place
- *  des États, le profil à la sienne ; les sections, l'onglet de chacune à sa place (`sections-du-heros/onglet-<k>`), la
- *  possession ouverte (`fiche.objet`) ; la croix de `fiche.gestes`, le groupe au socle. */
+ *  des États, le profil à la sienne ; les sections, l'onglet de chacune à sa place (`sections-du-heros/onglet-<k>`), une
+ *  place tenant l'onglet de son premier id et absorbant les autres sections qu'elle prend (l'armure portée, que la page
+ *  des possessions montre), la possession ouverte (`fiche.objet`) ; la croix de `fiche.gestes`, le groupe au socle. */
 export const FICHE = {
   cadres: [
     {
@@ -105,7 +106,7 @@ export const FICHE = {
         'onglet-2': { zone: 'fiche.sections', ids: ['section/competences'] },
         'onglet-3': { zone: 'fiche.sections', ids: ['section/talents'] },
         'onglet-4': { zone: 'fiche.sections', ids: ['section/sorts'] },
-        'onglet-5': { zone: 'fiche.sections', ids: ['section/possessions'] },
+        'onglet-5': { zone: 'fiche.sections', ids: ['section/possessions', 'section/armure'] },
       },
       zones: ['fiche.objet'],
     },
@@ -274,7 +275,8 @@ const PAGES_PAR_PLACE: Partial<Record<keyof typeof FICHE.cadres[1]['places'], (p
 
 /** La fiche du héros (`FICHE`) sur les zones `z` : l'identité (le portrait de son porteur par son id, `d.portrait`, ses
  *  réserves en jetons à côté de lui, son nom, ses lignes, ses mesures, sa bourse et ses États, son profil en cases) ;
- *  les sections, l'onglet de chacune à sa place tant que la table les place toutes, tous se partageant la largeur du
+ *  les sections, l'onglet de chacune à sa place tant que la table les prend toutes (celles qu'une place absorbe sans
+ *  onglet), tous se partageant la largeur du
  *  cadre dès qu'une section est hors de la table ; l'ouverte (`o.pressee`, la première sinon) en page quand elle en a
  *  une, par la place qui la tient (`PAGES_PAR_PLACE`), en termes quand elle n'a que des puces (`pageDesTermes`), ses
  *  éléments sinon ; la croix ; `o.avis`, le refus que l'hôte dit ; le groupe au socle. */
@@ -298,8 +300,9 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
     profil: cases && `${rubrique({ texte: MOTS.profil })}<div class="cases">${cases}</div>`,
   }, 'ficheDuHeros');
   const toutes = z['fiche.sections'] ?? [];
-  const placees = Object.entries(sections.places).flatMap(([ou, p]) => elementsDeLaPlace(p, z).flatMap((e) => (e.type === 'entite' ? [[ou, e] as const] : [])));
-  const autres = toutes.filter((e) => !placees.some(([, x]) => x === e));
+  const placees = Object.entries(sections.places).flatMap(([ou, p]) => elementsDeLaPlace({ ...p, ids: p.ids.slice(0, 1) }, z).flatMap((e) => (e.type === 'entite' ? [[ou, e] as const] : [])));
+  const prises = Object.values(sections.places).flatMap((p) => elementsDeLaPlace(p, z));
+  const autres = toutes.filter((e) => !prises.includes(e));
   const ouverte = toutes.find((e) => e.id === o.pressee) ?? placees[0]?.[1] ?? toutes[0];
   const ancre = (id: string) => (autres.length ? 'data-onglet="partage"' : aLaPlace('sections-du-heros', placees.find(([, e]) => e.id === id)![0], 'ficheDuHeros', [21, -18]));
   const tetes: [string, string][] = [...placees.map(([, e]) => e), ...autres].map((e) => [e.id, esc(e.nom)]);

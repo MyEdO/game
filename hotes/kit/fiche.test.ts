@@ -100,6 +100,19 @@ describe('les possessions de la fiche du héros (#6916)', () => {
     expect(table.querySelector('.couche.large')?.textContent, 'la cape, hors des couches').toBe('Cape');
   });
 
+  it('l’armure du statbloc n’a pas d’onglet : la place des possessions l’absorbe ; une section hors de la table en prend un', () => {
+    const onglets = (sections: Entite[]) => {
+      const page = document.createElement('main');
+      page.innerHTML = ficheDuHeros({ 'fiche.porteur': [entite('berta', 'Berta', [])], 'fiche.sections': sections }, dessins);
+      return [...page.querySelectorAll('#sections .onglets .place, #sections .onglets > *')].map((o) => o.textContent?.trim());
+    };
+    const armure = entite('section/armure', 'Armure', [puce('pa', 'PA', '5')]);
+    const possessions = entite('section/possessions', 'Possessions', [puce('sac', 'Sac', null)]);
+    expect(onglets([armure, possessions])).toContain('Possessions');
+    expect(onglets([armure, possessions])).not.toContain('Armure');
+    expect(onglets([armure, possessions, entite('section/traits', 'Traits', [puce('t', 'Rapide', null)])])).toContain('Traits');
+  });
+
   it('la liste tient ce qui est porté d’autre et le vrac, l’objet ouvert à côté d’elle', () => {
     expect([...afficher().querySelectorAll('.inventaire > .liste [data-groupe]')].map((g) => (g as HTMLElement).dataset.groupe)).toEqual(['porte', 'vrac']);
     expect(afficher().querySelector('.inventaire > .ouvert')).toBeNull();
