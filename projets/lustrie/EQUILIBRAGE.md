@@ -34,7 +34,7 @@ Dix des onze carrières proposées apparaissent. Aucun tueur sur ces 16 tirages.
 Depuis la racine du dépôt, avec les dépendances installées, exécuter
 
 ```sh
-node --import tsx projets/roguelite/equilibrage-lustrie.ts 1 16
+node --import tsx projets/lustrie/equilibrage.ts 1 16
 ```
 
 Le premier argument fixe la graine initiale, le second le nombre de graines consécutives. Chaque ligne JSON correspond à une partie indépendante. Une erreur de pilotage est signalée avec la graine, le site et un code de sortie non nul. Elle ne compte jamais comme une défaite. Le script ne lit ni n’écrit de sauvegarde. Il rétablit la cadence de combat en sortant.

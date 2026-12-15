@@ -28,7 +28,6 @@ interface Commande {
 export interface Colonie extends Pick<GestionDeCompagnie, 'ouvrir' | 'reprendre' | 'garder' | 'jeu'> {
   titre: string;
   introduction: string;
-  anciennePartie: { page: string; titre: string };
   cycle(o: PartieDeLHote): { objectif: string; aide: string; issue: 'victoire' | 'defaite' | null; commandes: Commande[] };
   apres(o: PartieDeLHote, jeu?: Jeu, avant?: Etat): { journal: Ligne[]; refus?: string };
 }
@@ -66,7 +65,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const sauve = page === 'sauvegardes';
     const accueil = !fondee || page === 'nouvelle';
     barre.innerHTML = sauve ? '' : enTeteDuComptoir({
-      titre: config.titre, anciennePartie: config.anciennePartie, menu, fondee, accueil, journal: page === 'journal', objectif, vueDuJeu, aide,
+      titre: config.titre, menu, fondee, accueil, journal: page === 'journal', objectif, vueDuJeu, aide,
     }, dessins);
     if (sauve || vueDuJeu) tableau.replaceChildren();
     tableau.hidden = sauve || vueDuJeu;

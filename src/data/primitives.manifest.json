@@ -1537,5 +1537,14 @@
     "concept": "empreinte FNV-1a 32 bits déterministe (Math.imul) : de parts textuelles ou numériques, séparées ; d’un tableau numérique pris au millième, sa longueur comprise, poursuivie depuis une empreinte de départ, sans passer par son texte",
     "perimetre": "toute couche : empreintes des morceaux, nappes et couronnes du volume du monde (src/noyau/monde/volume/volume.ts), clés du plateau (src/noyau/monde/aretes.ts)",
     "verrou": "src/lib/hash.test.ts"
+  },
+  {
+    "id": "tableauMarkdown",
+    "type": "primitives.manifest",
+    "label": "tableauMarkdown/nomEtId",
+    "fichier": "scripts/docs/lib/tableauMarkdown.mjs",
+    "concept": "table Markdown rendue d'un en-tête et de lignes de cellules (sans échappement ni alignement), et libellé `nom (id)` d'une entrée de catalogue",
+    "perimetre": "générateurs de docs (`scripts/docs/build-*.mjs`) et catalogues de projet (`projets/roguelite/catalogue.ts`, `projets/lustrie/catalogue.ts`)",
+    "verrou": "npm run docs:check (sorties des générateurs) ; projets/roguelite/src/jeu/catalogue.test.ts, projets/lustrie/suites/catalogue.test.ts"
   }
 ]

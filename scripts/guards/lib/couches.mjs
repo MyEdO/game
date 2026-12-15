@@ -154,6 +154,7 @@ export const COUCHES = Object.freeze({
       'projets/roguelite/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'projets/roguelite/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
       'projets/roguelite/recette/images.mjs': ['scripts/recette/ecart.mjs'],
+      'projets/roguelite/catalogue.ts': ['scripts/docs/lib/tableauMarkdown.mjs'],
     },
   }),
   'jeu-de-role': ligneDeProjet('projets/jeu-de-role', {
@@ -175,6 +176,14 @@ export const COUCHES = Object.freeze({
   ubersreik: ligneDeProjet('projets/ubersreik', {
     affichages: ['pions'],
     outillage: { 'projets/ubersreik/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
+  }),
+  lustrie: ligneDeProjet('projets/lustrie', {
+    affichages: ['pions'],
+    outillage: {
+      'projets/lustrie/construire.mjs': ['scripts/web/construire-une-page.mjs'],
+      'projets/lustrie/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
+      'projets/lustrie/catalogue.ts': ['scripts/docs/lib/tableauMarkdown.mjs'],
+    },
   }),
   scenes: {
     importe: ['noyau', 'data', 'schemas', 'engine', ...FEUILLES],

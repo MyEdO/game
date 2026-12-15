@@ -1,13 +1,13 @@
 /** Les postes du comptoir et la relève après une perte. MyEdO/game#6497, #6507. */
-import { projeterLesEtats } from '../../../../src/engine/conditions';
+import { projeterLesEtats } from '../../../src/engine/conditions';
 import { describe, expect, it } from 'vitest';
-import { jouerLeJeu, jouerLeResultat } from '../../../../src/hote/jouerLeJeu';
-import { entreesDuJeu, ouvrirAuGroupe } from '../../../../src/hote/partie';
-import { lancementDuProjet, parserSousCatalogue, placeServiceSchema } from '../../../../src/noyau';
-import { colons, recrues } from './colons';
-import { carteDeLustrie, COLONIE, RELAIS_DU_COMPTOIR, scenesDeLustrie } from './cote';
-import { cycle } from './cycle';
-import { JEU } from './lustrie';
+import { jouerLeJeu, jouerLeResultat } from '../../../src/hote/jouerLeJeu';
+import { entreesDuJeu, ouvrirAuGroupe } from '../../../src/hote/partie';
+import { lancementDuProjet, parserSousCatalogue, placeServiceSchema } from '../../../src/noyau';
+import { colons, recrues } from '../colons';
+import { carteDeLustrie, COLONIE, RELAIS_DU_COMPTOIR, scenesDeLustrie } from '../cote';
+import { cycle } from '../cycle';
+import { JEU } from '../partie';
 
 function auComptoir(etat: 'complet' | 'vacant' | 'mort' | 'sans-relais' | 'deroute' | 'inconscients') {
   const o = { ...ouvrirAuGroupe(entreesDuJeu(7, JEU.composition.regles), JEU, () => {}), lignes: 0, jour: null };
