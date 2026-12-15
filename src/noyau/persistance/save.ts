@@ -490,7 +490,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  en plus autre que 1 ou sur une sorte dont le niveau n'en apporte pas (`fauteDuRavitaillementEnPlus`), une Bénédiction d'établissement fautive (`fauteDeLaBenediction`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
  *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), le
  *  motif gardé de son pilotage (`Compagnie.pilotage.motif`) par sa forme ou par une cible hors de cette carte, sa
- *  défaite (`Compagnie.vaincue`) autre que `true` ou hors de toute position, une faction d'une compagnie, d'un
+ *  défaite (`Compagnie.vaincue`) autre que `true` ou hors de toute position, ses drapeaux (`Compagnie.flags`) hors de leur forme, une faction d'une compagnie, d'un
  *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), la tenue d'un lieu, d'un établissement ou
  *  d'une région de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), une région
  *  parente, d'un lieu ou d'une route que la carte ne porte pas, des régions qui se contiennent (`fautesDImbrication`), le
@@ -531,6 +531,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success) return true;
     if (compagnie.vaincue !== undefined && (compagnie.vaincue !== true || !compagnie.position)) return true;
+    if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
     const motif = compagnie.pilotage?.motif;
     if (motif !== undefined && (!z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema }).safeParse(motif).success || !resolu(motif.cible))) return true;
     for (const membre of compagnie.reserve) {

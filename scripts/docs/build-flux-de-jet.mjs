@@ -20,6 +20,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import * as ts from 'typescript/unstable/ast'
 import { loadSource, firstSentence, jsdocBody } from './lib/jsdocUnion.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
+import { tableauMarkdown } from './lib/tableauMarkdown.mjs'
 
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
 function rendu() {
@@ -203,7 +204,6 @@ function rendu() {
 
   // ── Rendu ────────────────────────────────────────────────────────────────────────────────────────
 
-  const table = (rows, entete, l) => `| ${entete.join(' | ')} |\n|${entete.map(() => '---').join('|')}|\n${rows.map(l).join('\n')}`
   const MONO = FLUX.filter((f) => f.kind === 'mono')
   const MULTI = FLUX.filter((f) => f.kind === 'multi')
   const SANS_MODALE = FLUX.filter((f) => !MODAL_KEYS.has(f.cle)).map((f) => f.cle)
@@ -254,13 +254,13 @@ le voit refuser, et le dit (\`creerVerbesDeJet\`).
 Un flux mono déclare son **porteur du jet** (\`jetOwner\`) : l'acteur dont les verbes DÉPENSENT les
 ressources. C'est obligatoire — aucun repli silencieux sur le propriétaire de la fenêtre.
 
-${table(MONO, ['Flux', 'Déclaré', 'Porteur du jet', 'Verbes', 'Modale (`auto`)'], (f) => `| \`${f.cle}\` | \`${VERBS}:${f.l}\` | ${f.porteur ?? '—'} | ${f.verbes.map((v) => `\`${v}\``).join(', ')} | ${MODAL_KEYS.has(f.cle) ? `\`${MODAL_KEYS.get(f.cle) ?? '?'}\`` : '—'} |`)}
+${tableauMarkdown(['Flux', 'Déclaré', 'Porteur du jet', 'Verbes', 'Modale (`auto`)'], MONO.map((f) => [`\`${f.cle}\``, `\`${VERBS}:${f.l}\``, `${f.porteur ?? '—'}`, `${f.verbes.map((v) => `\`${v}\``).join(', ')}`, `${MODAL_KEYS.has(f.cle) ? `\`${MODAL_KEYS.get(f.cle) ?? '?'}\`` : '—'}`]))}
 
 ### Flux MULTI (${MULTI.length})
 
 Un flux multi déclare \`pidIsActor\` (à qui appartient la rangée \`pid\` que vise un geste de jet).
 
-${table(MULTI, ['Flux', 'Déclaré', '`pidIsActor`', 'Verbes', 'Modale (`auto`)'], (f) => `| \`${f.cle}\` | \`${VERBS}:${f.l}\` | ${f.pidIsActor ?? '—'} | ${f.verbes.map((v) => `\`${v}\``).join(', ')} | ${MODAL_KEYS.has(f.cle) ? `\`${MODAL_KEYS.get(f.cle) ?? '?'}\`` : '—'} |`)}
+${tableauMarkdown(['Flux', 'Déclaré', '`pidIsActor`', 'Verbes', 'Modale (`auto`)'], MULTI.map((f) => [`\`${f.cle}\``, `\`${VERBS}:${f.l}\``, `${f.pidIsActor ?? '—'}`, `${f.verbes.map((v) => `\`${v}\``).join(', ')}`, `${MODAL_KEYS.has(f.cle) ? `\`${MODAL_KEYS.get(f.cle) ?? '?'}\`` : '—'}`]))}
 
 ${SANS_MODALE.length ? `Flux sans clé du même nom dans \`MODAL_DEFS\` : ${SANS_MODALE.map((k) => `\`${k}\``).join(', ')}. Cette comparaison de clés ne dit pas quelle fenêtre héberge un flux.` : 'Tous les flux ont une clé du même nom dans `MODAL_DEFS`.'}
 
@@ -313,7 +313,7 @@ migre sur la cascade (#6639).
 
 ## 3. Fabriques et lentilles PARTAGÉES — à réutiliser avant d'écrire une branche
 
-${table(PARTAGES, ['Primitive', 'Site', 'Rôle (JSDoc)'], (p) => `| \`${p.nom}\` | \`${p.site}\` | ${p.role ?? '—'} |`)}
+${tableauMarkdown(['Primitive', 'Site', 'Rôle (JSDoc)'], PARTAGES.map((p) => [`\`${p.nom}\``, `\`${p.site}\``, `${p.role ?? '—'}`]))}
 
 Le résolveur d'un flux est **UN SEUL** \`resolve\` pour tous les cas : jet normal (RNG), réussite
 forcée par défaut, dé CHOISI par le joueur, et DR imposé par la Résistance. Un flux qui n'expose pas
@@ -355,7 +355,7 @@ par les gestes du pont. Pour une recette d'écran, suivre la
 La garde anti-dérive (\`${DRIFT}\`) exige la présence de ces atomes dans le registre des flux — cette
 liste est LUE dans la garde, jamais recopiée ici :
 
-${table(ATOMES, ['Atome', 'Site', 'Rôle (JSDoc)'], (a) => `| \`${a.nom}\` | \`${a.site}\` | ${a.role ?? '—'} |`)}
+${tableauMarkdown(['Atome', 'Site', 'Rôle (JSDoc)'], ATOMES.map((a) => [`\`${a.nom}\``, `\`${a.site}\``, `${a.role ?? '—'}`]))}
 
 ## 6. Interdits
 
@@ -370,7 +370,7 @@ ${table(ATOMES, ['Atome', 'Site', 'Rôle (JSDoc)'], (a) => `| \`${a.nom}\` | \`$
 
 ## Gardes
 
-${table(GARDES_MESUREES, ['Garde', 'Ce qu’elle verrouille (son propre `describe`)'], (g) => `| \`${g.p}\` | ${g.quoi} |`)}
+${tableauMarkdown(['Garde', 'Ce qu’elle verrouille (son propre `describe`)'], GARDES_MESUREES.map((g) => [`\`${g.p}\``, `${g.quoi}`]))}
 
 \`npm run typecheck\` après tout ajout : le type dérivé de \`FLOW_VERBS\` casse immédiatement si le
 registre et les handlers divergent.

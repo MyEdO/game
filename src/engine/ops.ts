@@ -911,11 +911,12 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/combatFlow.crochetDePoussee`) : REPOUSSE `cible` de `metres` (DR compris) et
    *  rend la distance parcourue en mètres et ce qu'elle heurte. Sans crochet (moteur pur), l'op reste inerte. #5698 */
   onPoussee?: (op: Extract<GameOp, { op: 'push' }>, metres: number, cible: Combatant, ctx: OpsCtx) => {
-    lignes: EntreeDuJournal[]; parcourus: number; heurte: 'obstacle' | 'occupant' | null;
+    parcourus: number; heurte: 'obstacle' | 'occupant' | null;
   };
   /** Branché par la couche state (`noyau/combatFlow.crochetDeTeleportation`) : OUVRE le choix de la case où `cible` se
-   *  téléporte, à `metres` au plus (DR compris). Sans crochet (moteur pur), l'op reste inerte. #5698 */
-  onTeleportation?: (op: Extract<GameOp, { op: 'teleport' }>, metres: number, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
+   *  téléporte, à `metres` au plus (DR compris), et rend si elle se téléporte. Sans crochet (moteur pur), l'op reste
+   *  inerte. #5698 */
+  onTeleportation?: (op: Extract<GameOp, { op: 'teleport' }>, metres: number, cible: Combatant, ctx: OpsCtx) => boolean;
   /** Point où se pose la zone d'une op `zone` quand ce n'est pas la case de sa cible : le point d'arrivée d'une arme
    *  lancée qui manque (LDB 14 l.142 ; #4202). */
   centreDeZone?: { x: number; y: number; z?: number };
@@ -2499,7 +2500,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'push': {
         if (!ctx.onPoussee) break;
         const poussee = ctx.onPoussee(o, distanceDuCtx(o, sujets, ctx), target, ctx);
-        lines.push(...poussee.lignes);
+        if (poussee.parcourus > 0) appliquer({ op: 'push', meters: poussee.parcourus });
         // LDB 47 l.479 ; VDM 07 l.465 ; LDB 13 l.159
         if (o.impact && (poussee.heurte === 'obstacle' || (poussee.heurte === 'occupant' && o.impact.personnages))) {
           const degats = o.impact.degats === 'distance' ? poussee.parcourus : formuleDuCtx(o.impact.degats, sujets, ctx);
@@ -2507,9 +2508,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         }
         break;
       }
-      case 'teleport':
-        if (ctx.onTeleportation) lines.push(...ctx.onTeleportation(o, distanceDuCtx(o, sujets, ctx), target, ctx));
+      case 'teleport': {
+        const metres = distanceDuCtx(o, sujets, ctx);
+        if (ctx.onTeleportation?.(o, metres, target, ctx)) appliquer({ op: 'teleport', meters: metres });
         break;
+      }
       case 'grantFreeAttack':
       case 'interruptFocus':
       case 'breakBlade':

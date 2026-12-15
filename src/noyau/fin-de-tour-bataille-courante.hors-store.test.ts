@@ -1,10 +1,8 @@
 /** #6819 — Une fin d'effet déclenche deux Tests de traversée en ligne pendant le passage de Tour. */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { FIN } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
-import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
 import { advanceTurn, etatDeTourNeuf } from './combatFlow';
 import { emptyScene } from './monde/scene';
@@ -48,9 +46,6 @@ function franchir(fin: 'round' | 'tour sauté') {
   expect(cible.pos).toEqual(ARRIVEE);
   expect(cible.activeEffects).toEqual([]);
   const lignes = bataille.log.filter((l) => l.actorId === e.id);
-  expect(lignes.filter((l) => l.kind === 'deplacement').map((l) => l.entree)).toEqual(
-    ['Seuil', 'Fossé'].map((zone) => ligneDeTexte(t('cf.traverseeDeZone', { name: nomDe(cible), zone }))),
-  );
   expect(lignes.filter((l) => l.entree.sorte === 'jet')).toMatchObject([
     { kind: 'detail', entree: { camp: { sujet: { teste: { characteristic: 'agilite' } } } } },
     { kind: 'detail', entree: { camp: { sujet: { teste: { characteristic: 'force' } } } } },
@@ -58,7 +53,7 @@ function franchir(fin: 'round' | 'tour sauté') {
   const etats = lignes.filter((l) => l.kind === 'etat').map((l) => l.entree);
   expect(etats).toEqual([
     FIN(cible, EFFET),
-    ligneDeTexte(t('cf.pousse', { name: nomDe(cible), m: 4 })),
+    { sorte: 'fait', fait: { genre: 'effet', cible: e.id, camp: 'hostile', op: { op: 'push', meters: 4 }, valeur: 1 }, nom: nomDe(cible), source: { libelle: EFFET } },
   ]);
   expect(getState().pendingLogQueue).toEqual([]);
   return bataille;

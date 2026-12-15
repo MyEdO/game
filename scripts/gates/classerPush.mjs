@@ -78,8 +78,8 @@ export const CI_SEULEMENT_DE_GATE = {
     gates: ['godot:rendus'],
   },
   [COMMANDE_NAVIGATEUR_EPINGLE]: {
-    raison: 'navigateur épinglé du seul `roguelite:recette`, sautable avec lui',
-    gates: ['roguelite:recette'],
+    raison: 'navigateur épinglé de `roguelite:recette` et de `lustrie:recette`, sautable avec la gate qu’il sert dans son job',
+    gates: ['roguelite:recette', 'lustrie:recette'],
   },
 }
 

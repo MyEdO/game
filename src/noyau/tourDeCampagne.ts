@@ -44,7 +44,7 @@ import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, worldSeat } from '.
 import { distancesDepuis, otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { nourrieAuLieu, retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
-import { condCtx, faitsDuMouvement, payFromGroup } from './bourseFlow';
+import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
 import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, refusDuTrajet, type DevisDeTrajet } from './travelFlow';
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
@@ -228,7 +228,7 @@ function modesDeLaCompagnie(s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: Id
 
 /** Les routes du lieu `lieu` ouvertes à la compagnie `id` (`routesFrom`) par au moins un mode (`modesDeLaCompagnie`). */
 const routesOuvertes = (s: Jeu, id: IdDeCompagnie, lieu: IdDeLieu): MapRoute[] =>
-  (s.worldMap ? routesFrom(s.worldMap, lieu, condCtx(() => s)) : []).filter((r) => modesDeLaCompagnie(s, id, r, lieu).length > 0);
+  (s.worldMap ? routesFrom(s.worldMap, lieu, conditionCtxDe(s, id)) : []).filter((r) => modesDeLaCompagnie(s, id, r, lieu).length > 0);
 
 /** Le devis du voyage de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure `heuresParJour` :
  *  le devis du trajet de la compagnie (`devisDeTrajet`). */
@@ -285,7 +285,7 @@ function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne
     return t('tour.refus.allure', { heures: ordre.heuresParJour, max: maxHoursPerDay(s.worldMap) });
   }
   const lieu = c.position.lieu;
-  const route = ordre.verbe === 'deplacer' && s.worldMap ? routesFrom(s.worldMap, lieu, condCtx(() => s)).find((r) => r.id === ordre.route) : undefined;
+  const route = ordre.verbe === 'deplacer' && s.worldMap ? routesFrom(s.worldMap, lieu, conditionCtxDe(s, compagnie)).find((r) => r.id === ordre.route) : undefined;
   const refus = route && ordre.verbe === 'deplacer' ? refusDuTrajet(s, { compagnie }, route, lieu, ordre.mode, { hoursPerDay: ordre.heuresParJour }) : null;
   if (refus) return refus;
   return ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre)) ? null : t('tour.refus.horsOffre');

@@ -14,6 +14,9 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { poser } from './combatDeTest.testkit';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { advanceTurn, applyAttackResult, declarerLaCharge, journaliserLEscalade, runEnemyAI, startDisengage } from './combatFlow';
+import { runCombatFlow } from './combat/triggeredTest';
+import { applyZoneCrossings } from './combatPlacement';
+import type { GameOp } from '../engine/ops';
 import { setGrapple } from '../engine/grapple';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { entiteDeLaLigne } from './combatLog';
@@ -308,6 +311,58 @@ describe('franchir et briser disent leur geste (C9, C9b ; LDB 85 l.160-162 ; LDB
     expect(g().battle!.log.slice(n).map((l) => l.entree)).toEqual([
       { sorte: 'geste', acteur: A(h), geste: { verbe: 'briserLEmpoignade', cible: A(f) } },
       { sorte: 'fait', fait: { genre: 'etat', cible: 'h', camp: 'groupe', id: 'empetre', valeur: -1, tous: true }, nom: 'Hans' },
+    ]);
+  });
+});
+
+describe('un déplacement forcé par une op se dit par le fait `effet` de l’op (C10, C11 ; LDB 47 l.479, l.517-519 ; VDM 07 l.465)', () => {
+  /** Joue `op` sur Fritz par le Flow de combat de Hans, sur une scène à 1 m par case ; rend la lecture de la tranche du
+   *  journal, file d'attente comprise. */
+  const jouer = (op: GameOp, autres: Combatant[] = []) => {
+    const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 4 } });
+    const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 3, y: 4 } });
+    poser(banc, [h, f, ...autres], 'h');
+    banc.setState({ scene: { ...g().scene!, metresPerTile: 1 } });
+    const n = g().battle!.log.length;
+    runCombatFlow({ get: g, set: banc.setState, target: f, caster: h, label: 'Poussée (fixture)' }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
+    return () => [...g().battle!.log.slice(n).map((l) => l.entree), ...g().pendingLogQueue.map((q) => q.entree)];
+  };
+  const POUSSEE: GameOp = { op: 'push', meters: 4, direction: 'E', impact: { degats: 3, personnages: true } };
+
+  it('arrêtée par un occupant à 1 m : l’op au mètre parcouru, puis les Blessures du choc', () => {
+    const tranche = jouer(POUSSEE, [combattant({ id: 'o', label: 'Otto', kind: 'ennemi', pos: { x: 5, y: 4 } })]);
+    expect(tranche()).toEqual([
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', meters: 1 }, valeur: 1 }, nom: 'Fritz' },
+      { sorte: 'fait', fait: { genre: 'blessures', cible: 'f', camp: 'hostile', valeur: -1, mitigation: { pa: 'touches', be: 'deduit' } }, nom: 'Fritz' },
+    ]);
+  });
+
+  it('sans obstacle : l’op aux 4 m parcourus', () => {
+    expect(jouer(POUSSEE)()).toEqual([
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', meters: 4 }, valeur: 1 }, nom: 'Fritz' },
+    ]);
+  });
+
+  it('la téléportation au choix : l’op à sa distance, et l’atterrissage n’ajoute rien', () => {
+    const tranche = jouer({ op: 'teleport', meters: 4 });
+    expect(g().battle!.action).toBe('teleportation');
+    g().cliquerLaCase({ x: 6, y: 4 });
+    expect(g().battle!.combatants.find((c) => c.id === 'f')!.pos).toEqual({ x: 6, y: 4 });
+    expect(tranche()).toEqual([
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'teleport', meters: 4 }, valeur: 1 }, nom: 'Fritz' },
+    ]);
+  });
+});
+
+describe('la traversée d’une zone se dit par les faits de ses ops, sourcés par la zone (C12 ; LDB 47)', () => {
+  it('une zone de fixture qui blesse de 1 : le seul fait des Blessures', () => {
+    const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 4 } });
+    poser(banc, [h], 'h');
+    banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Zone (fixture)', tiles: [{ x: 3, y: 4 }], rounds: 3, onCross: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] }] } });
+    const n = g().battle!.log.length;
+    applyZoneCrossings(g, banc.setState, g().battle!.combatants[0]!, [{ x: 3, y: 4 }]);
+    expect(g().battle!.log.slice(n).map((l) => l.entree)).toEqual([
+      { sorte: 'fait', fait: { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' }, nom: 'Hans', source: { libelle: 'Zone (fixture)' } },
     ]);
   });
 });
