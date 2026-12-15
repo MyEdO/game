@@ -116,7 +116,7 @@ export function rosterImport(str: string, cat: Catalogue): RosterImportResult {
   if (!doc || typeof doc !== 'object' || doc.kind !== EXPORT_KIND) return { error: t('picker.import.error') };
   if (doc.version !== FORMAT_EXPORT_HEROS) return { error: t('picker.import.error.autreFormat') };
   if (!doc.hero || typeof doc.hero.id !== 'string' || !doc.wealth || !doc.draft) return { error: t('picker.import.error') };
-  const refus = refusDuBrouillon(doc.draft, cat) ?? refusDeLEdition({ brouillon: doc.draft }, cat);
+  const refus = refusDuBrouillon(doc.draft, cat) ?? refusDeLEdition(doc.draft.procedure, cat);
   if (refus) return { error: refus };
   const { porteurs: [hero], retraits } = elaguerLePersiste({ porteurs: [doc.hero] }, cat);
   return { entry: { hero: { ...hero, id: doc.hero.id }, wealth: doc.wealth, draft: doc.draft }, ...(rienDElague(retraits) ? {} : { retraits }) };

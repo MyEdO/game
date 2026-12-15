@@ -91,9 +91,13 @@ export function entreeBruteDe<K extends CleDeListe>(cle: K, id: string | null | 
   return (origineParEntreeEffective.get(effective) as EntreeDuDataset<K> | undefined) ?? effective;
 }
 
-/** Le cœur de règles de la partie de `cat` : celui de sa composition, `'4e'` sans lui ou sans partie (`null`). #6161 */
+/** Le cœur de règles qu'une composition déclare, `'4e'` sans lui. #6161 #6167 */
+export const coeurDeLaComposition = (composition: { readonly coeur?: Coeur }): Coeur => composition.coeur ?? '4e';
+
+/** Le cœur de règles de la partie de `cat` : celui de sa composition (`coeurDeLaComposition`), `'4e'` sans partie
+ *  (`null`). #6161 */
 export function coeurDeLaPartie(cat: Catalogue | null): Coeur {
-  return cat?.composition.coeur ?? '4e';
+  return coeurDeLaComposition(cat?.composition ?? {});
 }
 
 /** La règle optionnelle `regle` est-elle offerte sous le cœur `coeur` : sans cœur, elle l'est sous tous. #6161 */

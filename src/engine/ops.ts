@@ -2084,6 +2084,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: duree,
           freeReroll: true,
           ...(o.competences ? { competencesDeRelance: [...o.competences] } : {}),
+          ...(o.surEchecSeulement ? { relanceSurEchecSeulement: true } : {}),
         });
         appliquer(o, duree);
         break;

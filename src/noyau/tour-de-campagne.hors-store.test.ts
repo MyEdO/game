@@ -15,7 +15,7 @@
  * déclarées compagnies de départ de la carte (plan § 3.12).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouvrirAuGroupe, ouvrirLeLancement, rouvrirLaSauvegarde, ErreurDeGeste, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from '../hote/partie';
 import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
@@ -179,13 +179,13 @@ const jouerLesOps = (o: PartieOuverte, ...ops: GameOp[]) => o.partie.jouerLeFlow
 const poser = (o: PartieOuverte, label: string, membre: string, lieu: string, faction: string | null, pilotee = true): string =>
   poserSous(o, label, [membre], lieu, faction, pilotee ? 'conquerants' : undefined);
 
-/** Crée la compagnie `label` (pilotée sous le profil `profil`, s'il est donné), y recrute `membres`, la pose à `lieu` et
- *  la rallie à `faction`. */
-function poserSous(o: PartieOuverte, label: string, membres: readonly string[], lieu: string, faction: string | null, profil: string | undefined): string {
+/** Crée la compagnie `label` (pilotée sous le profil `profil`, s'il est donné), y recrute `membres`, tirés sous `sous`
+ *  (`engage`), la pose à `lieu` et la rallie à `faction`. */
+function poserSous(o: PartieOuverte, label: string, membres: readonly string[], lieu: string, faction: string | null, profil: string | undefined, sous?: Catalogue): string {
   o.partie.etat().creerLaCompagnie(label, profil);
   const { compagnies } = o.partie.etat();
   const id = compagnies[compagnies.length - 1].id;
-  for (const membre of membres) o.partie.etat().recruterLeHeros(engage(membre), id);
+  for (const membre of membres) o.partie.etat().recruterLeHeros(engage(membre, undefined, sous), id);
   jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } } as GameOp, { op: 'changerDeFaction', compagnie: { id }, faction: faction && { id: faction } } as GameOp);
   return id;
 }
@@ -997,8 +997,8 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
 
   it('cœur 5e : à 8 h par jour, la tranche donne la Fatigue d’Encombrement, sans Test de marche forcée, règle du seul LDB (LDB 51 l.195 ; CRB 085 l.51 ; #1816)', () => {
     const jeu5e: JeuOuvert = { ...JEU, composition: { regles: {}, coeur: '5e' } };
-    const o = lancerSur(carteDeBase(40));
-    const c = poserSous(o, 'Marcheurs', ['ma', 'mb'], X, GUILDE, 'marcheurs');
+    const o = lancerSur(carteDeBase(40), jeu5e);
+    const c = poserSous(o, 'Marcheurs', ['ma', 'mb'], X, GUILDE, 'marcheurs', o.partie.etat().catalogue);
     const r = avecLesMouvements(o, { ma: 4, mb: 4 }, { ma: 10 }, [], jeu5e);
     try {
       expect(coeurDeLaPartie(r.partie.etat().catalogue), 'rouverte au cœur 5e').toBe('5e');

@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { creerPartie, etatInitialDuJeu } from './index';
 import * as horloge from '../engine/clock';
-import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+import { chargerLaSave, exporterLaSauvegarde, lireSave, packHouseRules, snapshotSave } from './persistance/save';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { resetRule, rule, setRule, type RegleOptionnelleId } from '../engine/policy';
 import { findTrappingEnVente, trappingsInstanciables } from '../data';
@@ -64,7 +64,7 @@ describe('le catalogue de la partie', () => {
       expect(chargerLaSave(save, catalogue).etat.gameTime).toBe(debut);
       expect(instantane).toMatchObject({ gameTime: debut, lastNightDay: 8, travelDayHours: { day: 8 } });
       expect(appliquerLInstantane(instantane, etatInitialDuJeu(0)).etat.gameTime).toBe(debut);
-      expect(appliquerLInstantane({}, depart).etat.gameTime).toBe(debut);
+      expect(appliquerLInstantane(packHouseRules({}, {}, '4e'), depart).etat.gameTime).toBe(debut);
       expect(calculDuDepart).not.toHaveBeenCalled();
     } finally {
       calculDuDepart.mockRestore();
