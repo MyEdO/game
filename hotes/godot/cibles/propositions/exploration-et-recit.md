@@ -59,7 +59,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
 - Les gestes que la situation ouvre s'empilent au bord gauche au-dessus de « Le lieu » : « Soigner », « Se
   reposer », « Fouiller la pièce ». Une dague au sol porte son infobulle « Ramasser » ; la croisée porte un poste
   « Enjamber la fenêtre » ; « Carnet d'enquête » s'ouvre sous « Carte du monde ».
-- Verbes : `fouillerLaPiece()`, `ramasserLObjet(entityId, key, heroId?)`, `franchirLArete(vers)`,
+- Verbes : `fouillerLaPiece()`, `ramasserLObjet(entityId, key, heroId?)`, `franchirLArete(vers, geste)`,
   `ouvrirLeRepos(hebergementId?)`, `ouvrirLeMedecin(patientId?)` (`src/noyau/actionsDuNoyau.ts`). L'ouverture du
   carnet est un geste d'hôte. Libellés : `fouille.geste`, `usable.ramasser`, `arete.enjamberFenetre`,
   `ecran.offre.soins` (`src/i18n/messages/fr.ts`).
@@ -78,10 +78,9 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
 - En haut à droite, le cartouche « Regard » : « Isométrique », « Dessus », « Première personne », le regard tenu doré,
   et sa touche (V, exemple : la touche par défaut de `changer_de_regard`, `hotes/godot/projet/project.godot:52`).
 - Verbes : ceux de `exploration-gestes`. Le regard se change par la méthode du pont `regarder({ regard })`
-  (`hotes/godot/pont/pont.ts:1668`), l'un de `REGARDS` = `tactique`, `plateau`, `immersion`
-  (`src/noyau/monde/aretes.ts:125`) ; la touche joue `plateau.regardSuivant` (`src/noyau/monde/aretes.ts:269`,
-  `hotes/godot/projet/scripts/combat.gd:464`). Aucun verbe à créer : le regard est un état de l'hôte, pas du noyau
-  (à l'hôte web : `toggleViewMode`, `togglePov`, `src/state/store.ts:248`).
+  (`hotes/godot/pont/pont.ts:1698`), l'un de `REGARDS` = `tactique`, `plateau`, `immersion`
+  (`src/noyau/monde/aretes.ts:366`) ; la touche joue `plateau.regardSuivant` (`src/noyau/monde/aretes.ts:530`,
+  `hotes/godot/projet/scripts/combat.gd:526`). Aucun verbe à créer : le regard est un état de l'hôte, pas du noyau.
 - Décision : « les trois vues restent supportées » (utilisateur, 2026-11-17, consignée sur #3935).
 - À valider : le cartouche « Regard » à trois segments cliquables, que le pont ne sert pas encore (seul le regard
   suivant se joue, à la touche) ; sa pose sur les quatre états, `exploration` compris ; les libellés « Isométrique »,
@@ -100,7 +99,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   actionId)` ou `ramasserLObjet(entityId, key, heroId?)` selon ce qu'elle porte. `ui_cancel` libère la souris pour le
   chrome, un clic la reprend. Regard : comme `exploration-dessus`.
 - Décision : « Pourquoi faut réinventer le mode libre ? Pour moi les cases n ont de sens qu en combat mais c est
-  tout » (utilisateur, 2026-11-17). `pivoterLeGroupe` et `avancerDUnPas` (`src/noyau/actionsDuNoyau.ts:254`, `:261`)
+  tout » (utilisateur, 2026-11-17). `pivoterLeGroupe` et `avancerDUnPas` (`src/noyau/actionsDuNoyau.ts:310`, `:317`)
   sont donc à retirer du noyau : aucune vue ne les joue.
 - À valider : l'infobulle sur ce que vise le point de mire et les pastilles des choses à portée, que l'immersion
   n'affiche pas aujourd'hui ; les PNJ visibles dans cette vue.

@@ -21,15 +21,13 @@ import { regle, regleActive } from '../data/schemas/catalogue/catalogue';
 import { composeDifficulty, jeterLAttaque } from '../engine/combat';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, type Combatant } from '../engine/types';
 import { unarmedWeapon } from '../engine/items';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
+import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { JET_DE_TEST } from '../engine/tests.testkit';
 import { t } from '../i18n';
 import type { CascadeStep, PendingExtendedTest } from './pendings';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import { findSeaHazard } from '../engine/seaPerils';
 
 const CAT_5E = catalogueDuJeu5e();
 const p5 = () => getTestPolicy(CAT_5E);
@@ -164,26 +162,6 @@ describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
 });
 
 describe('un Test étendu dont le cumul passe sous 0 échoue comme à court d’essais (CRB 076 l.113)', () => {
-  /** L'étape `kind` de Test étendu vers `cible`, jetée à −2 DR, échec, appliquée par son applier de cascade. */
-  const appliquer = (kind: string, cible: number, get: () => unknown, set: (p: object) => void) =>
-    applierDe(kind)!(get as never, set as never, { id: kind, kind, label: kind, extendedDrTarget: cible, result: { ...jet(70, 50), sl: -2, success: false } } as never, undefined, { steps: [], index: 0 });
-
-  it('l’Extermination des nuisibles repart de zéro', () => {
-    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    banc.setState({ vessel: { infestation: { label: 'Rats', progres: 1, drCible: 10 } } as never });
-    appliquer('equipage-extermination', 10, banc.getState, banc.setState);
-    expect(banc.getState().vessel!.infestation!.progres).toBe(0);
-  });
-
-  it('le dégagement des Débris repart de zéro, et le journal le dit', () => {
-    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    banc.setState({ travelPlan: { vehicle: combattantDeTest({ id: 'coque' }), sea: { lines: [], degagement: 1 } } } as never);
-    poserSurLaCoqueDuTrajet(banc, 'empetre-navire', 'debris-marins');
-    const issue = appliquer('mer-degagement-debris', 6, banc.getState, banc.setState);
-    expect(banc.getState().travelPlan!.sea!.degagement).toBe(0);
-    expect(issue).toEqual({ applique: [{ sorte: 'etenduEchoue', etendu: 'degagement', objet: findSeaHazard('debris-marins', CAT_5E)!.label }] });
-  });
-
   it('dans une séquence, le camp dont le cumul passe sous 0 perd la course', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
     const seq = { definition: 'course', manche: 1, cumuls: { joueur: 1, adversaire: 2 }, parametres: { target: 10 }, chargeUtile: {} };

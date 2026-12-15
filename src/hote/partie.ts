@@ -43,6 +43,7 @@ import {
 import { composerLeJeu } from './catalogue';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CompositionDeclaree, Livre, LivreVide } from '../data/schemas/catalogue/composition';
+import { coeurSchema } from '../data/schemas/grammaire/valeurs';
 
 /** Ce que le jeu déclare à chaque ouverture de sa partie (`ouvrirAuGroupe`) : le nombre de héros qu'engage son groupe,
  *  le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet, le critère de
@@ -85,27 +86,39 @@ export interface EntreesDeLEntete {
   regles: Readonly<Record<string, RuleValue>>;
   cadence: Cadence;
   desFixes: boolean;
+  /** Le cœur de règles sous lequel la partie s'ouvre (`compositionDeLaPartie`) ; absent : celui du jeu. #6167 */
+  coeur?: CompositionDeclaree['coeur'];
 }
 
 /** Les entrées d'une partie neuve, ou l'erreur de validation qui les refuse ; cadence et dés fixés sont jugés par la
- *  table des préférences (`valeurDEntree`). */
-export function nouvellesEntrees(options: { graine?: number; cadence?: unknown; desFixes?: unknown; regles?: Record<string, unknown> }): EntreesDeLEntete {
+ *  table des préférences (`valeurDEntree`), le cœur par `coeurSchema`. */
+export function nouvellesEntrees(options: { graine?: number; cadence?: unknown; desFixes?: unknown; regles?: Record<string, unknown>; coeur?: unknown }): EntreesDeLEntete {
   const graine = options.graine ?? 1;
   valider(Number.isInteger(graine), `graine non entière : ${graine}`);
   const regles = options.regles ?? {};
   const refus = refusDesSurcharges(regles);
   valider(refus.length === 0, `règles refusées : ${refus.map((r) => r.raison).join(' ; ')}`);
+  const coeur = options.coeur === undefined ? undefined : coeurSchema.safeParse(options.coeur);
+  valider(coeur === undefined || coeur.success, `cœur de règles non conforme : ${JSON.stringify(options.coeur)} (${coeurSchema.options.join(', ')})`);
   return {
     graine, regles: regles as Readonly<Record<string, RuleValue>>,
     cadence: preference('combat-cadence', options.cadence) as Cadence,
     desFixes: preference('des-fixes', options.desFixes) as boolean,
+    ...(coeur?.success ? { coeur: coeur.data } : {}),
   };
 }
 
-/** Les entrées d'une partie du jeu à la graine `graine` : les règles maison `regles`, et la cadence et les dés fixés
- *  en vigueur aux préférences de l'hôte, que l'ouverture de la partie repose. */
-export function entreesDuJeu(graine: number, regles: Readonly<Record<string, RuleValue>>): EntreesDeLEntete {
-  return nouvellesEntrees({ graine, regles, cadence: preferenceDef('combat-cadence')!.get(), desFixes: preferenceDef('des-fixes')!.get() });
+/** Les entrées d'une partie du jeu à la graine `graine` : les règles maison `regles`, le cœur de règles `coeur`
+ *  (absent : celui du jeu), et la cadence et les dés fixés en vigueur aux préférences de l'hôte, que l'ouverture de la
+ *  partie repose. */
+export function entreesDuJeu(graine: number, regles: Readonly<Record<string, RuleValue>>, coeur?: unknown): EntreesDeLEntete {
+  return nouvellesEntrees({ graine, regles, coeur, cadence: preferenceDef('combat-cadence')!.get(), desFixes: preferenceDef('des-fixes')!.get() });
+}
+
+/** La composition de la partie du jeu `jeu` : celle du jeu, sous les règles maison `regles` et, quand il est donné, le
+ *  cœur de règles `coeur`, qui remplace celui du jeu. #6167 */
+function compositionDeLaPartie(jeu: JeuOuvert<Livre>, { regles, coeur }: Pick<EntreesDeLEntete, 'regles' | 'coeur'>): CompositionDeclaree {
+  return { ...jeu.composition, regles, ...(coeur ? { coeur } : {}) };
 }
 
 /** La valeur de la préférence `id` qu'une entrée `v` donne (`valeurDEntree`), ou l'erreur de validation qui la refuse. */
@@ -171,10 +184,10 @@ export interface PartieOuverte extends PartieAuGroupe {
  *  sa carte (`poserLesCompagniesDeDepart`), chacune d'un profil que le jeu déclare (`refusDesCompagniesDeDepart`), sans
  *  quoi la partie se ferme. Une partie sans tour (`EtatDeJeu.tourDeCampagne`, celui d'une sauvegarde rouverte)
  *  d'un jeu qui déclare un réglage s'ouvre au tour 1 (`premierTour`). Son catalogue est la bibliothèque sous les règles
- *  des entrées, les modifications et le livre de la composition du jeu (`composerLeJeu`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
+ *  des entrées, sous leur cœur de règles, les modifications et le livre de la composition du jeu (`compositionDeLaPartie`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
 export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
-  return ouvrirSousLeCatalogue(entrees, jeu, composerLeJeu({ ...jeu.composition, regles: entrees.regles }), persisterLeHeros, premierJeton, etat);
+  return ouvrirSousLeCatalogue(entrees, jeu, composerLeJeu(compositionDeLaPartie(jeu, entrees)), persisterLeHeros, premierJeton, etat);
 }
 
 /** Ouvre ce qu'ouvre `ouvrirAuGroupe`, sous le catalogue `catalogue` déjà composé. */
@@ -216,8 +229,8 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
 }
 
 /** Rouvre sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
- *  ses règles maison, ses dés repris à la graine que la save a gardée (`graine`). La composition du jeu sous les règles
- *  de la save, composée une fois, est le catalogue du chargement et de la partie (MyEdO/game#5081) ; une compagnie sauvegardée y perd le
+ *  ses règles maison et son cœur de règles, ses dés repris à la graine que la save a gardée (`graine`). La composition de
+ *  la partie sous les règles et le cœur de la save (`compositionDeLaPartie`), composée une fois, est le catalogue du chargement et de la partie (MyEdO/game#5081) ; une compagnie sauvegardée y perd le
  *  pilotage d'un profil que le jeu ne déclare pas (`sansPilotageInconnu`). `retraits` : ce que cette version du jeu ne
  *  connaît plus et que le chargement a retiré, ces profils compris. MyEdO/game#5214 */
 export function rouvrirLaSauvegarde(
@@ -228,10 +241,10 @@ export function rouvrirLaSauvegarde(
   pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>,
 ): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
   const reglesRetenues = elaguerLePersiste({ regles: save.rules }).regles;
-  const catalogue = composerLeJeu({ ...jeu.composition, regles: reglesRetenues });
+  const catalogue = composerLeJeu(compositionDeLaPartie(jeu, { regles: reglesRetenues, coeur: save.coeur }));
   const { etat, regles, graine, retraits } = chargerLaSave(save, catalogue);
   const { compagnies, profils } = sansPilotageInconnu(etat.compagnies, jeu.profilsDeCompagnie);
-  const entrees = pilotage ? nouvellesEntrees({ graine, regles, ...pilotage }) : entreesDuJeu(graine, regles);
+  const entrees = pilotage ? nouvellesEntrees({ graine, regles, coeur: save.coeur, ...pilotage }) : entreesDuJeu(graine, regles, save.coeur);
   return {
     ...ouvrirSousLeCatalogue(entrees, jeu, catalogue, persisterLeHeros, premierJeton, { ...etat, compagnies }),
     retraits: profils.length ? cumulerLesRetraits(retraits, { regles: [], etats: [], groupes: [], entrees: {}, profils }) : retraits,

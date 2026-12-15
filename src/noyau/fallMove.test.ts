@@ -53,10 +53,10 @@ describe('planFranchissement — falaise', () => {
     expect(planFranchissement(cliffScene(), foot, top)).toEqual({ kind: 'none', raison: 'aucune-surface' });
   });
 
-  it('arête grimpable (`climb`) → flux dédié', () => {
+  it('arête grimpable (`climb`) prise du haut → le saut à dessein, hauteur RÉELLE, à l’arrivée de l’escalade (LDB 15 l.82)', () => {
     const s = cliffScene();
     s.walls = [{ x: 2, y: 1, side: 'N', climb: { kind: 'surface' } }];
-    expect(planFranchissement(s, top, foot)).toEqual({ kind: 'none', raison: 'escalade' });
+    expect(planFranchissement(s, top, foot)).toEqual({ kind: 'fall', metres: 4, to: { x: 2, y: 1, z: 0 } });
   });
 
   it('mur plein sur l’arête → murée', () => {

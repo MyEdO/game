@@ -4,18 +4,21 @@
  * d'erreur laisse le fichier intact ; un geste d'offre appliqué s'y écrit ; un geste sans effet se refuse ; les arguments de
  * `jouer` se contrôlent contre le type du verbe ; une suite de gestes s'arrête au premier refusé. Le serveur en
  * sous-processus : `serveur.hors-store.test.ts` ; les bornes : `bornes.hors-store.test.ts` ; la vue : `projection.hors-store.test.ts`.
+ * L'en-tête porte le cœur de règles de la partie, rejoué tel qu'écrit ; un scénario dont un héros est d'une édition que
+ * le cœur refuse ne se lance pas (#6167).
  */
 import { elanDe, poserLElan } from '../../src/engine/elan';
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { empreinte, jouerUnGeste, lireLeFichier, rejouer } from './partieTexte';
+import { empreinte, jouerUnGeste, ligneDuFichier, lireLeFichier, rejouer } from './partieTexte';
 import { nouvelEntete } from '../../src/hote/partieDeTest';
 import { fermerLaTable, partie, table, verbe } from './hote.testkit';
 import type { GesteDeLAgent } from './serveur';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
+import { t as traduire } from '../../src/i18n';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -98,7 +101,7 @@ describe('la partie et son fichier', () => {
   it('un geste refusé qui a touché l’état (son refus) ne laisse rien en mémoire : la partie est rejouée depuis le fichier', () => {
     const t = partie('pont-vitrine', verbe('avancerDUnPas', 'arriere'));
     const avant = t.lire('vue').texte;
-    refuse(t, verbe('franchirLArete', { x: 13, y: 13 }), 'regle', /franchirLArete sans effet : /);
+    refuse(t, verbe('franchirLArete', { x: 13, y: 13 }, 'chute'), 'regle', /franchirLArete sans effet : /);
     expect(t.lire('vue').texte, 'la mémoire a divergé du fichier : la vue garde le refus').toBe(avant);
   });
   it('deux rejeux d’un fichier dans un même processus rendent la même empreinte (les séquences d’ids repartent de zéro)', () => {
@@ -248,5 +251,20 @@ describe('une réponse dit ce qui attendait le geste suivant, et qui tient la ma
     const cible = /^enemy-enc-dome-1 (.+?) · ennemi/m.exec(charge)?.[1];
     expect(cible, charge).toBeTruthy();
     expect(charge, 'la Charge nomme sa cible comme la vue la nomme').toContain(`Ilyanwe la Voilée charge ${cible}`);
+  });
+});
+
+describe('le cœur de règles de l’en-tête (#6167)', () => {
+  it('l’en-tête écrit avec son cœur se relit à l’identique', () => {
+    const entete = nouvelEntete(CATALOGUE, 'dome', { graine: 7, coeur: '5e' });
+    expect(entete.coeur).toBe('5e');
+    expect(lireLeFichier(CATALOGUE, ligneDuFichier(entete)).entete).toEqual(entete);
+  });
+  it('un scénario aux héros d’édition 4e, lancé sous le cœur 5e, est refusé avec la raison de l’engagement, rien ne s’écrit', () => {
+    const t = table();
+    const r = t.nouvelle('dome', { graine: 7, coeur: '5e' });
+    expect(r.erreur, r.texte).toBe('validation');
+    expect(r.texte.split('\n  ').join(' ')).toContain(traduire('party.editionHorsCoeur', { edition: '4e', coeur: '5e' }));
+    expect(t.fichier()).toBe('');
   });
 });

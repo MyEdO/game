@@ -2,7 +2,7 @@
  * LES OUTILS DE L'HÔTE TEXTE (#2898 lot D) : le serveur MCP de l'hôte (`scripts/hote-texte.mjs`) en sert trois,
  * `nouvelle`, `lire` et `jouer`, décrits ici une seule fois : les instructions du serveur, la description de chaque outil
  * et le schéma de ses entrées. Module feuille (zod seul) : le lanceur les inscrit, le doc (`npm run docs:hote-texte`) les
- * écrit, et les valeurs que le noyau énumère (scénarios, cadences) y entrent par `outils`, jamais recopiées. Ses refus
+ * écrit, et les valeurs que le noyau énumère (scénarios, cadences, cœurs de règles) y entrent par `outils`, jamais recopiées. Ses refus
  * de schéma parlent français (`src/lib/zodEnFrancais.ts`).
  */
 import { z } from 'zod';
@@ -46,10 +46,12 @@ export const INSTRUCTIONS = [
   'Une erreur dit sa catégorie : validation (un argument faux), permission (un siège qui ne tient pas la main, une partie tenue par un autre serveur), regle (un geste que le jeu refuse ou qui ne change rien).',
 ].join('\n');
 
-/** Les valeurs énumérées que le noyau fournit : les ids de scénario (`null` : une chaîne, pour le doc) et les cadences. */
+/** Les valeurs énumérées que le noyau fournit : les ids de scénario (`null` : une chaîne, pour le doc), les cadences et
+ *  les cœurs de règles (`coeurSchema`). */
 export interface Enumerations {
   scenarios: readonly string[] | null;
   cadences: readonly string[];
+  coeurs: readonly string[];
 }
 
 const enumere = (valeurs: readonly string[] | null) => (valeurs?.length ? z.enum(valeurs as [string, ...string[]]) : z.string());
@@ -58,13 +60,13 @@ const nomDePartie = (description: string) => z.string().regex(NOM_DE_PARTIE).des
 const PARTIE_LUE = nomDePartie('le nom de la partie ; par défaut, la dernière ouverte par ce serveur').optional();
 
 /** Les trois outils : la description (but, entrées, exemple, limites, frontière avec les deux autres) et le schéma. */
-export function outils({ scenarios, cadences }: Enumerations) {
+export function outils({ scenarios, cadences, coeurs }: Enumerations) {
   return {
     nouvelle: {
       description: [
         `Commence une partie neuve d’un scénario de test, nommée \`partie\` : écrit l’en-tête de ${DOSSIER_DES_PARTIES}/<partie>.jsonl (il remplace une partie de ce nom) et rend la vue.`,
         '`scenario` : un id de la liste. `graine` : la graine des dés (1 par défaut). `cadence` : manuel par défaut, chaque jet attend son verbe.',
-        '`desFixes` : chaque dé se pose à la main, APRÈS le jet, par le verbe de pose que la ligne « verbes » de la vue nomme. `regles` : les règles maison, {id: valeur}.',
+        '`desFixes` : chaque dé se pose à la main, APRÈS le jet, par le verbe de pose que la ligne « verbes » de la vue nomme. `regles` : les règles maison, {id: valeur}. `coeur` : le cœur de règles de la partie, celui du jeu par défaut ; un héros d’une autre édition qu’il refuse ferme le lancement.',
         'Exemple : {"partie":"essai-1","scenario":"<id de la liste>","graine":7}.',
         'Ne sert pas à reprendre une partie : une partie existante se lit par `lire` et se joue par `jouer`, qui la rejouent depuis son fichier.',
       ].join('\n'),
@@ -75,6 +77,7 @@ export function outils({ scenarios, cadences }: Enumerations) {
         cadence: enumere(cadences).optional().describe('cadence des jets, manuel par défaut'),
         desFixes: z.boolean().optional().describe('vrai : chaque dé se pose à la main après le jet'),
         regles: z.record(z.string(), z.unknown()).optional().describe('règles maison {id: valeur}'),
+        coeur: enumere(coeurs).optional().describe('cœur de règles de la partie, celui du jeu par défaut'),
       },
     },
     lire: {

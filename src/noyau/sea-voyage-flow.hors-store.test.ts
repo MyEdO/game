@@ -80,7 +80,7 @@ import { savoirOceansBonus, seaMilesPerDay } from '../engine/seaNavigation';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import { buildBand, displayStep, stepPrecision, testeurDOffice } from './rollSeam';
 import { rollLine } from './ligneDeJet';
-import { ligneDeTexte } from '../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { hasCoat } from '../engine/exposure';
 import { applyOps, entreeSansObjet } from '../engine/ops';
@@ -5999,6 +5999,8 @@ describe('l’événement de bord tombe le jour où son compteur arrive à zéro
 
 describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
   beforeEach(freshState);
+  /** L'entrée de la voile improvisée installée : son Test étendu atteint. MDG 13 l.718 */
+  const voileInstallee = (e: EntreeDuJournal): boolean => e.sorte === 'etendu' && e.test === 'voile' && !e.echoue && e.cumul >= e.cible;
 
   function jouerLaJourneeAvecCritique(localisation?: number, d10?: number, {
     reparer = false, tempete = false, equipage = false, critiquesAvant = [] as readonly number[], observer = () => {},
@@ -6137,7 +6139,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     const critiques = get().vessel!.criticals!;
     expect(critiques).toHaveLength(1);
     expect(reparationDeVoile(critiques[0])?.improvisee).toBe(true);
-    expect(get().travelPlan?.log?.[0]?.lines.some((ligne) => texteDe(ligne.entree) === t('sact.entretienVoileInstallee'))).toBe(true);
+    expect(get().travelPlan?.log?.[0]?.lines.some((ligne) => voileInstallee(ligne.entree))).toBe(true);
   });
 
   it.each([false, true])('deux mâts brisés demandent une seule voile de secours au jour 1 (voiles détruites : %s)', (voilesDetruites) => {
@@ -6147,7 +6149,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     const critiques = get().vessel!.criticals!;
     expect(critiques.map((cle) => reparationDeVoile(cle)?.improvisee)).toEqual(voilesDetruites ? [true, undefined, true] : [true, true]);
     const plan = get().travelPlan!;
-    expect(plan.log?.[0]?.lines.filter((ligne) => texteDe(ligne.entree) === t('sact.entretienVoileInstallee'))).toHaveLength(1);
+    expect(plan.log?.[0]?.lines.filter((ligne) => voileInstallee(ligne.entree))).toHaveLength(1);
 
     set({ pendingRest: null, travelRecap: null });
     applyVesselCritical(get, set, rollShipCritical('greement', battleRng(), 10), true);

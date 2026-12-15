@@ -5,14 +5,18 @@
 import { newDraft, type CreatorDraft } from './brouillon';
 import { brouillonAuxJets } from './remplir.testkit';
 import type { HerosEngage } from './engagement';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
-let complet: CreatorDraft | null = null;
+/** Le brouillon complet tiré sous chaque catalogue (`undefined` : celui du processus). */
+const complets = new Map<Catalogue | undefined, CreatorDraft>();
 
-/** Un brouillon complet (`brouillonAuxJets` jusqu'à la présentation), nommé `label`. */
-export function brouillonComplet(label = 'Aventurier'): CreatorDraft {
-  complet ??= brouillonAuxJets(newDraft(4242), 'presentation');
+/** Un brouillon complet (`brouillonAuxJets` jusqu'à la présentation) tiré sous `cat` (absent : le catalogue du
+ *  processus), à la procédure de son cœur, nommé `label`. */
+export function brouillonComplet(label = 'Aventurier', cat?: Catalogue): CreatorDraft {
+  let complet = complets.get(cat);
+  if (!complet) complets.set(cat, (complet = brouillonAuxJets(newDraft(4242, cat), 'presentation', cat)));
   return { ...complet, label };
 }
 
-/** L'engagement du brouillon complet nommé `label`, sous l'id `id`. */
-export const engage = (id: string, label = `Héros ${id}`): HerosEngage => ({ brouillon: brouillonComplet(label), id });
+/** L'engagement du brouillon complet tiré sous `cat` (`brouillonComplet`), nommé `label`, sous l'id `id`. */
+export const engage = (id: string, label = `Héros ${id}`, cat?: Catalogue): HerosEngage => ({ brouillon: brouillonComplet(label, cat), id });

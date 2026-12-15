@@ -1,10 +1,15 @@
 /**
  * Le pont compose sous la composition du contenu que le jeu lui remet (#5232) : sans partie, son catalogue ; une partie
- * ouverte, le sien, qui garde les modifications du jeu quand une écriture confirmée du Compendium le recompose.
- * Fixtures : une couleur modifiée par la composition du contenu, un Groupe supprimé au Compendium.
+ * ouverte, le sien, qui garde les modifications du jeu quand une écriture confirmée du Compendium le recompose, et que
+ * le Compendium sert, sous le cœur de règles de la partie (#6167).
+ * Fixtures : une couleur modifiée par la composition du contenu, un Groupe supprimé au Compendium, un Groupe à variante
+ * de cœur.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { suiteDe, table } from './pont.testkit';
+import { remplacerLaBibliotheque } from '../../../src/hote/catalogue';
+import { BIBLIOTHEQUE } from '../../../src/data/_racines-vivantes.generated';
+import type { ZonesDuCompendium } from '../../../src/hote/compendium';
 import {
   COULEUR_A_MODIFIER, GROUPE_A_MODIFIER, poserLaCouleurAModifier, poserLeGroupeAModifier, remettreLaDonnee, renommerLaCouleur,
 } from '../../../src/hote/catalogue.testkit';
@@ -43,6 +48,27 @@ describe('le pont sous la composition du contenu du jeu', () => {
     expect(couleurDe(appel), 'la partie ouverte').toBe('Couleur renommée');
     supprimerLeGroupe(appel);
     expect(couleurDe(appel), 'la partie recomposée après l’écriture du Compendium').toBe('Couleur renommée');
+    appel('quitter');
+  });
+
+  it('une partie ouverte sous le cœur 5e, le Compendium s’ouvre sous son catalogue (#6167)', () => {
+    const id = 'groupe-a-variante-de-coeur';
+    remplacerLaBibliotheque({
+      ...BIBLIOTHEQUE,
+      'weaponGroups.json': [
+        ...(BIBLIOTHEQUE['weaponGroups.json'] as readonly unknown[]),
+        { id, type: 'weaponGroups', label: 'Groupe du cœur 4e', kind: 'inventory', source: { book: 'livre-de-base', page: 1 }, variants: [{ when: { coeur: '5e' }, label: 'Groupe du cœur 5e' }] },
+      ],
+    });
+    const { appel } = table();
+    const nom = (): string => {
+      const r = appel('compendium', { ouvrir: true, categorie: 'weaponGroups', id });
+      expect(r.ok, JSON.stringify(r).slice(0, 400)).toBe(true);
+      return (r as unknown as { zones: ZonesDuCompendium }).zones['compendium.fiche'][0].nom;
+    };
+    expect(nom(), 'témoin : sans partie, le cœur 4e du jeu').toBe('Groupe du cœur 4e');
+    suiteDe(appel('ouvrir', { graine: 7, coeur: '5e' }));
+    expect(nom(), 'la partie ouverte sous le cœur 5e').toBe('Groupe du cœur 5e');
     appel('quitter');
   });
 

@@ -17,7 +17,7 @@ import { distanceDeContact } from '../../noyau/monde/footprint';
 import { currentTargetingMode } from '../../noyau/targetingModes';
 import { capEnCombat, pontsAuContact, provenanceDesNavires } from '../../noyau/planDeNavire';
 import { manoeuvrerLeNavirePose } from '../../noyau/shipManeuver';
-import { capaciteDuPas } from '../../noyau/aretes';
+import { capacitesDuPas } from '../../noyau/aretes';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { franchirLeRound, lancerLeRoundDu } from '../ouvertureDuTour.testkit';
 import { lesDesA } from '../battleRng.testkit';
@@ -215,9 +215,9 @@ describe('Combat naval e2e — VICTOIRE par ABORDAGE', () => {
     const sommet = { x: 6, y: 7, z: 1 };
     expect([cases.get('5,7,1'), cases.get('6,7,1')]).toEqual([BARGE, COGUE]);
     expect(marcherJusquA(tueur, pied)).toBe(true);
-    expect(capaciteDuPas(banc.getState().scene!, pied, sommet)).toBe('escalade');
+    expect(capacitesDuPas(banc.getState().scene!, pied, sommet)).toEqual(['escalade']);
     donnerUnTourNeuf(banc, tueur);
-    banc.getState().franchirLArete(sommet);
+    banc.getState().franchirLArete(sommet, 'escalade');
     expect(byId(banc.getState().battle!, tueur).pos).toMatchObject(sommet);
 
     // 3. Il rejoint chaque pirate encore debout par un chemin réel et l'abat au corps à corps ; la bande peut fuir avant.
