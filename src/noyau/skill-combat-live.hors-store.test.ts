@@ -3,6 +3,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
+import { offresDeLActif } from './actionRegistry';
 import { fenetreDeDefense } from './fenetreDeDefense';
 
 import type { BattleState } from './etat';
@@ -133,5 +135,34 @@ describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.305-308)', () 
     combat();
     banc.getState().gagnerLAvantage('corps-a-corps');
     expect(banc.getState().pendingTest).toBeNull();
+  });
+});
+
+/** LDB 09 l.305-308 ; CRB 020 l.147-213 ; #6168 */
+describe('Cumuler l’Avantage par une Compétence suit le cœur de la partie', () => {
+  beforeEach(() => { banc.setState({ screen: 'campaign' }); });
+
+  /** Les offres de l'action `avantage` à l'actif `H`, sous le catalogue du banc. */
+  const offresDAvantage = (H: Combatant) => {
+    const s = banc.getState();
+    return offresDeLActif({ scene: s.scene, active: H, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s })
+      .filter((o) => o.actionId === 'avantage').map((o) => o.porteurId);
+  };
+
+  it('sous cœur 4e, Intuition s’offre et ouvre son Test d’Avantage', () => {
+    const { H } = combat();
+    expect(offresDAvantage(H)).toContain('intuition');
+    banc.getState().gagnerLAvantage('intuition');
+    expect(banc.getState().pendingTest?.combatAdvantage?.combatantId).toBe(H.id);
+  });
+
+  it('sous cœur 5e, aucune Compétence ne s’offre ni n’ouvre de Test d’Avantage', () => {
+    banc.recomposer(composer(bibliothequeDe(cat), { regles: {}, coeur: '5e' }));
+    const { H } = combat();
+    expect(offresDAvantage(H)).toEqual([]);
+    for (const id of ['intuition', 'savoir', 'survie-en-exterieur', 'priere']) {
+      banc.getState().gagnerLAvantage(id);
+      expect(banc.getState().pendingTest, id).toBeNull();
+    }
   });
 });

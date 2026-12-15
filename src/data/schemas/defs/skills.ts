@@ -105,7 +105,7 @@ const doc = document(
   /** LDB 09 l.40 */
   {
     exiges: ['desc', 'source'],
-    variantes: ['descRef', 'source', 'combatSubstitute'],
+    variantes: ['descRef', 'source', 'combatSubstitute', 'combatAdvantage'],
     espace: { marqueurs: ['specsOpen'] },
     affinerEntree: (entree) => entree.superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']])),
   },
