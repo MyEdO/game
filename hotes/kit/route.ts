@@ -4,7 +4,7 @@ import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Element, Plan } from '../../src/hote/elements';
 import { arrivee } from './arrivee';
 import { CADRES, cadreA, ecran, place } from './ecran';
-import { gesteDuBouton, carteDeLEntite, dessinerLesElements, type DessinsDeLHote } from './elements';
+import { gesteDuBouton, carteDeLEntite, dansLaCarte, dessinerLesElements, type DessinsDeLHote } from './elements';
 import { esc, plaque } from './kit';
 import { nom, rubrique, sousTitre } from './textes';
 import { fenetreDeCombat } from './tour';
@@ -113,8 +113,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     // Les décisions sont à côté de la fiche, jamais des boutons dans son bouton.
     const fixes: Element[] = [], choix: Element[] = [];
     for (const e of h.elements) {
-      const fiche = e.type === 'bouton' && 'fiche' in e.jeu;
-      if (fiche || e.type === 'portrait' || e.type === 'ligne' || e.type === 'jauge' || (e.type === 'puce' && !e.jeu)) fixes.push(e);
+      if (dansLaCarte(e)) fixes.push(e);
       else if (e.type !== 'jet' || !jets.length) choix.push(e.type === 'jet' ? { ...e, combattant: null } : e);
     }
     if (enBande) {

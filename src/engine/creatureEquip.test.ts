@@ -27,12 +27,12 @@ const cat = catalogueDeTest({
   })),
   'trappings.json': [
     {
-      id: 'arc-de-campagne', type: 'trappings', label: 'Arc de campagne', categorie: 'distance',
+      id: 'arc-de-campagne', type: 'trappings', label: 'Arc de campagne', accord: 'masculin', categorie: 'distance',
       subType: null, availability: null, qualities: [], price: null, source,
       damage: { plusBF: true, flat: 3 },
     },
     {
-      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee',
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee',
       subType: null, availability: null, qualities: [], price: null, source,
       unarmed: true, damage: { plusBF: true, flat: 0 },
     },

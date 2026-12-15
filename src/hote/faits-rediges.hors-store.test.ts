@@ -204,9 +204,9 @@ describe('le ton d’une conséquence de maladie, de soin, d’alcool ou de chut
   });
 });
 
-/** La puce de chaque conséquence de maladie, de soin, d'alcool et de privation, à la révélation d'une étape (`zonesDeLEcran`). */
-describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation ou de chute (#4574)', () => {
-  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition, air et chute : leur libellé, leur valeur, leur ton', () => {
+/** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation, de chute et de psychologie, à la révélation d'une étape (`zonesDeLEcran`). */
+describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de chute ou de psychologie (#4574 ; #6840)', () => {
+  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition, air, chute, Trait accordé envers un individu et cauchemars : leur libellé, leur valeur, leur ton', () => {
     const catalogue = catalogueDeLaPartie([]);
     const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
     try {
@@ -224,6 +224,8 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
         { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
         { genre: 'privation', ...lui, besoin: 'air', valeur: 0, roundsAvantMort: 1 },
         { genre: 'chute', ...lui, valeur: 4 },
+        { genre: 'effet', ...lui, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
+        { genre: 'psychologie', ...lui, trauma: 'cauchemars', valeur: 1 },
       ];
       const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Révélation'), lines: [], subjectId: heros.id }, 0, { faits });
       const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
@@ -242,6 +244,8 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
         ['Suffocation', '+1', null, 'echec'],
         ['Suffocation', 'mort dans 1 Round', null, 'neutre'],
         ['Chute de 4\u00a0m', null, null, 'echec'],
+        [refLabel('psychologies', { id: 'animosite' }), 'Grogne', null, 'neutre'],
+        ['Cauchemars', '+1', null, 'neutre'],
       ]);
     } finally {
       partie.fermer();

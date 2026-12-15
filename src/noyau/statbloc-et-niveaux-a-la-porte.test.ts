@@ -64,7 +64,7 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
     { id: 'competence-a-specialites-de-la-fixture', type: 'skills', label: 'Compétence à spécialités', characteristic: 'agilite', acces: 'base', desc: '', source,
       specs: [{ id: 'specialite-a', label: 'Spécialité A' }, { id: 'specialite-b', label: 'Spécialité B' }, { id: 'specialite-c', label: 'Spécialité C' }] }]);
   poserLeDataset('trappings', (livre) => [...livre,
-    { id: ARME, type: 'trappings', label: 'Arme de la fixture', categorie: 'melee', subType: null, availability: null, price: null, source, damage: { plusBF: true, flat: 3 }, reach: null, qualities: [] }]);
+    { id: ARME, type: 'trappings', label: 'Arme de la fixture', accord: 'feminin', categorie: 'melee', subType: null, availability: null, price: null, source, damage: { plusBF: true, flat: 3 }, reach: null, qualities: [] }]);
   poserLeDataset('planDeBestiaire', (livre) => [...livre,
     { id: RACE, type: 'planDeBestiaire', label: 'Espèce humanoïde de la fixture', omis: 'fixture', localisations: 'humanoide', source },
     { id: QUADRUPEDE, type: 'planDeBestiaire', label: 'Espèce quadrupède de la fixture', omis: 'fixture', localisations: 'quadrupede', source }]);

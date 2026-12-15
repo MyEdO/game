@@ -11,10 +11,11 @@ export const puce = (coche?: DessinDIcone) =>
 
 /** La ligne d'une liste, 28 de haut : sa `marque` devant le nom (une `puce`, un pictogramme, un portrait, un sceau) ; sa
  *  `precision`, sous le nom, la porte à 44 ; `fin` au bout (chiffres, étiquette, plaques) ; `choisie` : bordure de laiton ;
- *  `refusee` : pâlie ; `apercu` : son détail au survol ; `cle` : le rôle du nom au relevé. */
-export interface LigneDeListe { marque?: string; nom: string; precision?: string; fin?: string; choisie?: boolean; refusee?: boolean; apercu?: Apercu; cle?: string }
-export const ligneDeListe = ({ marque = '', nom, precision = '', fin = '', choisie = false, refusee = false, apercu, cle = '' }: LigneDeListe) =>
-  `<div class="ligne-de-liste${precision ? ' a-precision' : ''}${choisie ? ' choisie' : ''}${refusee ? ' refusee' : ''}"${apercu ? apercuDe(apercu) : ''} data-primitive="ligneDeListe">${marque}<span class="n"${releve(cle)}>${precision ? `<span>${nom}</span><small class="precision">${precision}</small>` : nom}</span>${fin}</div>`;
+ *  `refusee` : pâlie ; `apercu` : son détail au survol ; `cle` : le rôle du nom au relevé ; `attrs`, ceux du geste
+ *  qu'elle joue. */
+export interface LigneDeListe { marque?: string; nom: string; precision?: string; fin?: string; choisie?: boolean; refusee?: boolean; apercu?: Apercu; cle?: string; attrs?: string }
+export const ligneDeListe = ({ marque = '', nom, precision = '', fin = '', choisie = false, refusee = false, apercu, cle = '', attrs = '' }: LigneDeListe) =>
+  `<div class="ligne-de-liste${precision ? ' a-precision' : ''}${choisie ? ' choisie' : ''}${refusee ? ' refusee' : ''}"${apercu ? apercuDe(apercu) : ''}${attrs ? ` ${attrs}` : ''} data-primitive="ligneDeListe">${marque}<span class="n"${releve(cle)}>${precision ? `<span>${nom}</span><small class="precision">${precision}</small>` : nom}</span>${fin}</div>`;
 
 /** Entre deux textes d'une même ligne : le point médian entre deux espaces, où la ligne peut se couper. */
 export const separateur = () => '<span class="separateur median" data-primitive="separateur"> · </span>';

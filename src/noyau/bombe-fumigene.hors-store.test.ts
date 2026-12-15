@@ -34,7 +34,7 @@ const LIEN = 'lien-du-test';
 const MUNITION = 'munition-du-test';
 const BOULET = 'boulet-du-test';
 const objet = (id: string, categorie: string, groupe: string, profil: object) => ({
-  id, type: 'trappings', label: id, categorie, subType: { id: groupe }, qualities: [], enc: 0,
+  id, type: 'trappings', label: id, accord: 'masculin', categorie, subType: { id: groupe }, qualities: [], enc: 0,
   price: null, availability: null, source: { book: 'livre-de-base', page: 1 }, ...profil,
 });
 const EXPLOSION = 'explosion-du-test';

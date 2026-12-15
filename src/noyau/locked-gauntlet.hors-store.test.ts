@@ -6,7 +6,7 @@ import { resolveCritique } from '../engine/critical';
 import { desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { seedBattleRng } from './battleRng';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { ficheDuPorteur } from './ficheDuPorteur';
+import { estEquipee, ficheDuPorteur } from './ficheDuPorteur';
 import { auContact, heroDuDuel, ouvrirLeCombat, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -84,7 +84,7 @@ describe('Gantelet verrouillé : la fiche le porte', () => {
   it('la fiche dit le gantelet porté équipé', () => {
     auGroupe(1);
     porter('g1');
-    expect(ficheDuPorteur(banc.getState(), heros().id)!.possessions.find((p) => p.uid === 'g1')?.equipee).toBe(true);
+    expect(estEquipee(ficheDuPorteur(banc.getState(), heros().id)!.possessions.find((p) => p.uid === 'g1')!)).toBe(true);
   });
 
   it('porter un gantelet tenu le retire de la main : il ne couvre qu’une main, l’arme de la main d’arme reste retenue', () => {

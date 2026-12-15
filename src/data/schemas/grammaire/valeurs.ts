@@ -117,6 +117,10 @@ export const familleDEnginSchema = enumNomme({ canon: 'Canons', pierrier: 'Pierr
 /** Id d'icône du registre `src/data/schemas/icons/` (`npm run gen`) : un id hors registre se refuse au parse. */
 export const idDIconeSchema = enumNomme(LIBELLES_DES_ICONES);
 
+/** L'accord d'un libellé, son genre et son nombre : ce qui s'accorde à lui à l'écran (« Porté », « Portée »). #6916 */
+export const accordSchema = enumNomme({ masculin: 'Masculin', feminin: 'Féminin', masculinPluriel: 'Masculin pluriel', femininPluriel: 'Féminin pluriel' });
+export type Accord = z.infer<typeof accordSchema>;
+
 /** Id d'un motif de carte du registre `src/data/schemas/motifs/` (`npm run gen`) qui se POSE seul, semé ou symbole :
  *  celui d'un lieu (`MapPlace.motif`) ou d'une pose du décor (`Pose.motif`) ; un id hors registre ou d'une autre
  *  nature se refuse au parse. */
