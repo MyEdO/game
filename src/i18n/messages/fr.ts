@@ -825,7 +825,7 @@ export const fr = {
   'ecran.fiche.panoplies': 'Panoplies',
   'ecran.fiche.prendre': 'Prendre',
   'ecran.fiche.oter': 'Ôter',
-  'ecran.fiche.creerLaPanoplie': 'Nouvelle panoplie',
+  'ecran.fiche.nouvellePanoplie': 'Nouvelle panoplie',
   'ecran.fiche.porte': 'Porté',
   'ecran.fiche.portee': 'Portée',
   'ecran.fiche.portes': 'Portés',

@@ -364,11 +364,11 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
       return entite(`panoplie/${lo.id}`, loadoutLabel(lo, heros, cat), [
         main('main', lo.main),
         main('secondaire', lo.secondaire, setADeuxMains(heros, lo, cat) ? 'ferme' : 'neutre'),
-        boutonDeGeste('prendre', t('ecran.fiche.prendre'), { verbe: 'prendreLaPanoplie', args: [f.id, lo.id] }, null, tenue),
-        boutonDeGeste('oter', t('ecran.fiche.oter'), { verbe: 'supprimerLaPanoplie', args: [f.id, lo.id] }, refusDeSupprimerSet(etat, heros, lo.id)),
+        boutonDeGeste('prendre', t('ecran.fiche.prendre'), { verbe: NOM_DE_VERBE.prendreLaPanoplie, args: [f.id, lo.id] }, null, tenue),
+        boutonDeGeste('oter', t('ecran.fiche.oter'), { verbe: NOM_DE_VERBE.supprimerLaPanoplie, args: [f.id, lo.id] }, refusDeSupprimerSet(etat, heros, lo.id)),
       ], tenue ? 'reussite' : 'neutre');
     }),
-    boutonDeGeste('creer', t('ecran.fiche.creerLaPanoplie'), { verbe: 'creerLaPanoplie', args: [f.id] }, null),
+    boutonDeGeste('creer', t('ecran.fiche.nouvellePanoplie'), { verbe: NOM_DE_VERBE.creerLaPanoplie, args: [f.id] }, null),
   ])] : [];
   const c = porteurDeLaFiche(etat, f.id)!;
   const items = c.items ?? [];
@@ -420,7 +420,7 @@ function faveurDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[] 
   const nom = t('ecran.faveur.nom', { niveau: t(`ecran.faveur.${x.level}`) });
   const requises = favorRequiredActivities(x.level);
   return [{
-    ...entite(objet, nom, [boutonDeGeste('rompre', t('ecran.faveur.rompre'), { verbe: 'rompreLaFaveur', args: [f.id, x.id] }, null)]),
+    ...entite(objet, nom, [boutonDeGeste('rompre', t('ecran.faveur.rompre'), { verbe: NOM_DE_VERBE.rompreLaFaveur, args: [f.id, x.id] }, null)]),
     page: entite(x.id, nom, [
       ICONE_DE_FAVEUR,
       ligne('sous', t('ecran.faveur.due', { creancier: x.owedTo })),
