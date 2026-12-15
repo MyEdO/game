@@ -45,7 +45,7 @@ const doc = document(
   {
     class: { label: 'Classe', inverseCodex: true },
     grantGroups: { label: 'Groupes accordés' },
-    races: { label: 'Races', hint: 'Présentes : seules ces races tirent cette carrière au Tableau des Classes et Carrières aléatoires, et ce sont les races à qui elle s’ouvre au choix, au Tableau ou hors de lui ; absentes, la carrière s’ouvre au choix des seules races dont le Tableau la porte' },
+    races: { label: 'Races', hint: 'Présentes : seules ces races la tirent au second lancer ou la prennent à la place d’une carrière tirée au Tableau des Classes et Carrières aléatoires ; la carrière s’ouvre au choix de ces races et de celles dont le Tableau la porte. Absentes : au choix des seules races dont le Tableau la porte' },
     aLaPlaceDe: { label: 'À la place de', hint: 'Présente : qui tire cette carrière au Tableau peut choisir celle-ci à la place' },
     especesALaPlaceDe: {
       label: 'Espèces de la substitution',

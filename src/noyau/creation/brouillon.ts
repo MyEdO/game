@@ -482,11 +482,13 @@ const JETS_DE_CARRIERE_A_BONUS = 3;
 /** Le brouillon `d` et son `jet` de carrière (`carriereAuJet`, sa colonne avec ou sans les Côtiers) : le premier engage
  *  sa carrière, les deux de plus s'offrent au choix, une relance libre engage la sienne. LDB 05 l.210-212 ; MDG 09 l.9 */
 export function avecLeJetDeCarriere(d: CreatorDraft, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const r = carriereAuJet(garanti(draftSpecies(d, cat), d.seed, 'espèce du jet de carrière'), d.coastalSwap, jet, cat);
+  const sp = garanti(draftSpecies(d, cat), d.seed, 'espèce du jet de carrière');
+  const r = carriereAuJet(sp, d.coastalSwap, jet, cat);
   const careerRolls = [...d.careerRolls, r];
   // LDB 05 l.211
   if (careerRolls.length > 1 && careerRolls.length <= JETS_DE_CARRIERE_A_BONUS) return { ...d, careerRolls };
-  return withCareer({ ...d, careerRolls }, r.id);
+  // CRB 013 l.9-13
+  return withCareer({ ...d, careerRolls }, offreDuJet(sp, r, cat)[0]);
 }
 /** La variante de la carrière du jet `i` de `d` que son second lancer tirerait (`varianteDe`) : aucune si ce jet l'a
  *  déjà fait, ou si sa carrière n'en a pas pour l'espèce. AA 02 l.109-113 ; VDM 03 l.17-19 */

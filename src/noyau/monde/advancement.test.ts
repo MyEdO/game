@@ -1,11 +1,11 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { Combatant } from '../../engine/types';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
-import { buildAdvancementView } from './advancement';
+import { autresCarrieres, buildAdvancementView } from './advancement';
 import { refKey, parseRefKey } from '../../engine/careerSlots';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { HORS_COMBAT } from './planDuNiveau';
@@ -191,6 +191,28 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
 // Issue #10 : les entités POSSÉDÉES (talents/compétences) sont appariées contre les emplacements
 // de carrière par id (+spec), plus par libellé round-trippé. Ces cas verrouillent le chemin de
 // match-possédé (faiblement couvert auparavant). Les libellés D'AFFICHAGE restent inchangés.
+/** #1816 ; #4898 ; #6168 */
+describe('autresCarrieres — le changement de carrière offre les carrières du cœur de la partie', () => {
+  const offertes = (coeur: '4e' | '5e') => {
+    const sous: Catalogue = composer(bibliothequeDe(cat), { regles: {}, coeur });
+    const etat = { ...HORS_COMBAT, catalogue: sous };
+    const ids = autresCarrieres(etat, hero(), buildAdvancementView(etat, hero())).flatMap((c) => c.offres.map((o) => o.id));
+    return { ids, livres: new Set(ids.map((id) => entreeDe('careers', id, sous)!.source.book)) };
+  };
+
+  it('sous cœur 5e, la Carrière du CRB et aucune jumelle du LDB', () => {
+    const { ids, livres } = offertes('5e');
+    expect(ids).toContain('soldat-5e');
+    expect(livres.has('livre-de-base')).toBe(false);
+  });
+
+  it('sous cœur 4e sans la règle `carrieres-crb`, aucune Carrière du CRB', () => {
+    const { ids, livres } = offertes('4e');
+    expect(ids).toContain('soldat');
+    expect(livres.has('core-rulebook-5e')).toBe(false);
+  });
+});
+
 describe('buildAdvancementView — Maxi et coût d\'un emplacement « (Au choix) » (LDB 10 l.17-18, l.548 ; LDB 07 l.105)', () => {
   // Patrouilleur routier Niveau 3 : « Haine (Au choix) » ; FM 30 → Maxi 3.
   const haineAuChoix = (times: number) =>

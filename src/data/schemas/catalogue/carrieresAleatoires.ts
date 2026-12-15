@@ -2,7 +2,9 @@ import { deDeLaTableTiree, type DeDeTable } from '../../../engine/tables';
 import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { tableDeCarrieres as tableAvecPortion } from '../defs/carrieres-aleatoires';
-import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from './catalogue';
+import {
+  coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, ouvertParSaRegle, regleActive, type Catalogue, type EntreeDuDataset,
+} from './catalogue';
 
 type TableDeCarrieres = EntreeDuDataset<'carrieresAleatoires'>;
 type DocumentDeCarrieres<K extends TableDeCarrieres['kind']> = Extract<TableDeCarrieres, { kind: K }>;
@@ -37,6 +39,22 @@ export function tableDeCarrieres(
   return { die: deDeLaTableTiree(base), entries: tableAvecPortion(base.entries, portion?.entries) };
 }
 
+/** La carrière `c` est-elle offerte sous `cat` : ouverte par sa règle (`ouvertParSaRegle`), et offerte à l'édition de la
+ *  partie (`offertASonEdition`) ou sous la règle `carrieres-crb`. #1816 ; #4898 */
+const offerte = (c: CareerData, cat: Catalogue): boolean =>
+  ouvertParSaRegle(c, cat) && (offertASonEdition(c, coeurDeLaPartie(cat), cat) || !!regleActive('carrieres-crb', cat));
+
+/** La carrière `id` sous l'édition de `cat` : elle-même si elle est offerte (`offerte`), sinon la carrière offerte qui se
+ *  prend à sa place (`aLaPlaceDe`) et dont le livre porte le cœur de la partie, sinon aucune. CRB 013 l.9-13 ; #1816 */
+function sousLEdition(id: string, cat: Catalogue): string[] {
+  const c = entreeDe('careers', id, cat);
+  if (c && offerte(c, cat)) return [id];
+  const coeur = coeurDeLaPartie(cat);
+  const jumelle = collectionDuCatalogue('careers', cat)
+    .find((x) => x.aLaPlaceDe?.id === id && offerte(x, cat) && entreeDe('books', x.source.book, cat)?.coeur === coeur);
+  return jumelle ? [jumelle.id] : [];
+}
+
 const admiseAuTirage = (c: CareerData | undefined, sp: SpeciesData, cat: Catalogue): boolean =>
   c !== undefined && ouvertParSaRegle(c, cat) && c.races?.includes(sp.refChar) === true;
 
@@ -56,10 +74,11 @@ export function varianteDe(tiree: string, sp: SpeciesData, cat: Catalogue): Docu
     .find((d): d is DocumentDeCarrieres<'variante'> => d.kind === 'variante' && d.carriere === tiree);
 }
 
-/** AA 02 l.109-113 ; VDM 03 l.17-19 ; ADE I 07 l.9-23 */
+/** La carrière tirée par `jet`, puis ses substitutions, chacune sous l'édition de la partie (`sousLEdition`).
+ *  AA 02 l.109-113 ; VDM 03 l.17-19 ; ADE I 07 l.9-23 ; CRB 013 l.9-13 */
 export function offreDuJet(sp: SpeciesData, jet: { id: string; second?: { id: string } }, cat: Catalogue): string[] {
   const finale = jet.second && admiseAuTirage(entreeDe('careers', jet.second.id, cat), sp, cat) ? jet.second.id : jet.id;
-  return [finale, ...substitutionsDe(finale, sp, cat)];
+  return [...new Set([finale, ...substitutionsDe(finale, sp, cat)].flatMap((id) => sousLEdition(id, cat)))];
 }
 
 /** LDB 05 l.208-214 ; MDG 09 l.9 ; AA 02 l.109-128 ; VDM 03 l.17-31 */
@@ -87,17 +106,17 @@ function surLaTable(sp: SpeciesData, cat: Catalogue): ReadonlySet<string> {
 }
 
 const ouverteSelon = (c: CareerData, sp: SpeciesData, table: ReadonlySet<string>, cat: Catalogue): boolean =>
-  ouvertParSaRegle(c, cat) && (c.races?.includes(sp.refChar) ?? table.has(c.id));
+  offerte(c, cat) && (c.races?.includes(sp.refChar) || table.has(c.id));
 
-/** La carrière `c` est-elle ouverte au choix de l'espèce `sp` : ouverte par sa règle, et sa race dans ses `races`, sinon
- *  sur la table de l'espèce (`surLaTable`). LDB 05 l.208, l.310-312 ; CRB 013 l.7 ; CRB 048 l.72 */
+/** La carrière `c` est-elle ouverte au choix de l'espèce `sp` : offerte (`offerte`), et sa race dans ses `races`, ou
+ *  sur la table de l'espèce (`surLaTable`). LDB 05 l.208, l.310-312 ; CRB 013 l.7 ; CRB 048 l.72 ; CRB 102 l.19 */
 export const carriereOuverteA = (c: CareerData, sp: SpeciesData, cat: Catalogue): boolean => ouverteSelon(c, sp, surLaTable(sp, cat), cat);
 
-/** Les carrières ouvertes au choix de `sp` (`carriereOuverteA`), aucune sans espèce ; toutes celles qu'ouvre leur
- *  règle si `ignoreRestrictions`, espèce ou non. LDB 05 l.208, l.310-316 ; CRB 013 l.7 */
+/** Les carrières ouvertes au choix de `sp` (`carriereOuverteA`), aucune sans espèce ; toutes les carrières offertes
+ *  (`offerte`) si `ignoreRestrictions`, espèce ou non. LDB 05 l.208, l.310-316 ; CRB 013 l.7 */
 export function careersForSpecies(sp: SpeciesData | undefined, ignoreRestrictions: boolean, cat: Catalogue): CareerData[] {
   const careers = collectionDuCatalogue('careers', cat);
-  if (ignoreRestrictions) return careers.filter((c) => ouvertParSaRegle(c, cat));
+  if (ignoreRestrictions) return careers.filter((c) => offerte(c, cat));
   if (!sp) return [];
   const table = surLaTable(sp, cat);
   return careers.filter((c) => ouverteSelon(c, sp, table, cat));

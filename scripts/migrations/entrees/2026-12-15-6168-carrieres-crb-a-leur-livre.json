@@ -1,0 +1,1218 @@
+[
+  {
+    "id": "conseiller-5e",
+    "avant": "48de76f8e0213786",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 45,
+        "note": "CRB 018 l.83"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 62,
+          "quote": "Conseiller"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "agitateur-5e",
+    "avant": "e53c2eaec1481a04",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 46,
+        "note": "CRB 018 l.141"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 53,
+          "quote": "Agitateur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "apothicaire-5e",
+    "avant": "b9247d5803141d4d",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 47,
+        "note": "CRB 018 l.203"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 85,
+          "quote": "Apothicaire"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "artisan-5e",
+    "avant": "256f8989d679027c",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 48,
+        "note": "CRB 018 l.263"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 54,
+          "quote": "Artisan"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "artiste-5e",
+    "avant": "ebfdacdc8fba7d6a",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 49,
+        "note": "CRB 018 l.321"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 61,
+          "quote": "Artiste"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "bailli-5e",
+    "avant": "0dc7cbe296a0e50b",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 50,
+        "note": "CRB 018 l.377"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 109,
+          "quote": "Bailli"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "mendiant-5e",
+    "avant": "37b61c32662f1797",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 51,
+        "note": "CRB 018 l.439"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 58,
+          "quote": "Mendiant"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "batelier-5e",
+    "avant": "4632a6a4c20f5524",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 52,
+        "note": "CRB 018 l.501"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 93,
+          "quote": "Batelier"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "chasseur-de-primes-5e",
+    "avant": "73483b8086d9ab64",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 53,
+        "note": "CRB 018 l.565"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 77,
+          "quote": "Chasseur de primes"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "cavalier-5e",
+    "avant": "ac4ecb34944ab811",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 54,
+        "note": "CRB 018 l.627"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 69,
+          "quote": "Cavalier"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "charlatan-5e",
+    "avant": "4a825357a2195f84",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 55,
+        "note": "CRB 018 l.685"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 101,
+          "quote": "Charlatan"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "cocher-5e",
+    "avant": "89619a32c9399761",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 56,
+        "note": "CRB 018 l.745"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 78,
+          "quote": "Cocher"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "duelliste-5e",
+    "avant": "277bbbf8987a5433",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 57,
+        "note": "CRB 018 l.805"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 63,
+          "quote": "Duelliste"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "ingenieur-5e",
+    "avant": "dc7ce53e8d559523",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 58,
+        "note": "CRB 018 l.865"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 87,
+          "quote": "Ingénieur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "saltimbanque-5e",
+    "avant": "8e99e25ff25fa5b0",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 59,
+        "note": "CRB 018 l.923"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 84,
+          "quote": "Saltimbanque"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "emissaire-5e",
+    "avant": "c5ab3bab0623b05c",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 60,
+        "note": "CRB 018 l.979"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 64,
+          "quote": "Émissaire"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "receleur-5e",
+    "avant": "d4300236dbc15f16",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 61,
+        "note": "CRB 018 l.1041"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 106,
+          "quote": "Receleur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "flagellant-5e",
+    "avant": "434f2293fa80cb76",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 62,
+        "note": "CRB 018 l.1103"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 80,
+          "quote": "Flagellant"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "pilleur-de-tombes-5e",
+    "avant": "45c296e871e6b20f",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 63,
+        "note": "CRB 018 l.1159"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 104,
+          "quote": "Pilleur de tombes"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "garde-5e",
+    "avant": "3d5444ca81d13f20",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 64,
+        "note": "CRB 018 l.1221"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 71,
+          "quote": "Garde"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "sorcier-de-village-5e",
+    "avant": "c50ff380e03b4cdd",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 65,
+        "note": "CRB 018 l.1279"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 115,
+          "quote": "Sorcier de village"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "herboriste-5e",
+    "avant": "5ce738099fcc029b",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 66,
+        "note": "CRB 018 l.1339"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 112,
+          "quote": "Herboriste"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "chasseur-5e",
+    "avant": "7f26951e5a806d59",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 67,
+        "note": "CRB 018 l.1395"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 110,
+          "quote": "Chasseur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "enqueteur-5e",
+    "avant": "aff1061c1a634536",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 68,
+        "note": "CRB 018 l.1451"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 56,
+          "quote": "Enquêteur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "entremetteur-5e",
+    "avant": "a9c57fc5f188bc91",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 69,
+        "note": "CRB 018 l.1513"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 102,
+          "quote": "Entremetteur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "chevalier-5e",
+    "avant": "310d62811e5952e4",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 70,
+        "note": "CRB 018 l.1573"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 70,
+          "quote": "Chevalier"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "juriste-5e",
+    "avant": "6ac9ef7fb66d5d8e",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 71,
+        "note": "CRB 018 l.1629"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 88,
+          "quote": "Juriste"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "marchand-5e",
+    "avant": "a310aaa0fcc1aec3",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 72,
+        "note": "CRB 018 l.1691"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 57,
+          "quote": "Marchand"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "messager-5e",
+    "avant": "b32f980c7c1de9f7",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 73,
+        "note": "CRB 018 l.1751"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 81,
+          "quote": "Messager"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "mineur-5e",
+    "avant": "f677c2f26ac73824",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 74,
+        "note": "CRB 018 l.1809"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 113,
+          "quote": "Mineur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "mystique-5e",
+    "avant": "f2d83d611ad99ade",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 75,
+        "note": "CRB 018 l.1867"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 114,
+          "quote": "Mystique"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "noble-5e",
+    "avant": "995671055e852ae0",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 76,
+        "note": "CRB 018 l.1929"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 67,
+          "quote": "Noble"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "nonne-5e",
+    "avant": "6288fcd5b6f9be51",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 77,
+        "note": "CRB 018 l.1989"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 90,
+          "quote": "Nonne"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "hors-la-loi-5e",
+    "avant": "7f1e89ada08dcc52",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 78,
+        "note": "CRB 018 l.2049"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 103,
+          "quote": "Hors-la-loi"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "colporteur-5e",
+    "avant": "6965d73cf6f6584a",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 79,
+        "note": "CRB 018 l.2111"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 79,
+          "quote": "Colporteur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "medecin-5e",
+    "avant": "956be0db359a61a6",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 80,
+        "note": "CRB 018 l.2171"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 89,
+          "quote": "Médecin"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "nautonier-5e",
+    "avant": "eda01a5e79d9df8f",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 81,
+        "note": "CRB 018 l.2227"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 99,
+          "quote": "Nautonier"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "gladiateur-5e",
+    "avant": "315dd746d45210b1",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 82,
+        "note": "CRB 018 l.2289"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 72,
+          "quote": "Gladiateur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "pretre-5e",
+    "avant": "84104e81cdd5833e",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 83,
+        "note": "CRB 018 l.2351"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 91,
+          "quote": "Prêtre"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "spadassin-5e",
+    "avant": "a2ab5467b2da1581",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 84,
+        "note": "CRB 018 l.2413"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 75,
+          "quote": "Spadassin"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "ranconneur-5e",
+    "avant": "ccbed33367d97c72",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 85,
+        "note": "CRB 018 l.2475"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 105,
+          "quote": "Rançonneur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "ratier-5e",
+    "avant": "1e40e5a32e3ba9d7",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 86,
+        "note": "CRB 018 l.2535"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 60,
+          "quote": "Ratier"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "patrouilleur-fluvial-5e",
+    "avant": "5ed7d49514a18619",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 87,
+        "note": "CRB 018 l.2595"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 100,
+          "quote": "Patrouilleur fluvial"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "femme-du-fleuve-5e",
+    "avant": "e0cad66720418f66",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 88,
+        "note": "CRB 018 l.2655"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 96,
+          "quote": "Femme du fleuve"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "patrouilleur-routier-5e",
+    "avant": "fd764e1ed5a5defe",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 89,
+        "note": "CRB 018 l.2717"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 82,
+          "quote": "Patrouilleur routier"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "marin-5e",
+    "avant": "4711ef9e44092d8f",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 90,
+        "note": "CRB 018 l.2777"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 97,
+          "quote": "Marin"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "erudit-5e",
+    "avant": "8e9ce01895d0bd2c",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 91,
+        "note": "CRB 018 l.2839"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 86,
+          "quote": "Érudit"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "eclaireur-5e",
+    "avant": "36187a460abc4ac7",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 92,
+        "note": "CRB 018 l.2901"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 111,
+          "quote": "Éclaireur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "serviteur-5e",
+    "avant": "96b80d067fa9af8e",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 93,
+        "note": "CRB 018 l.2963"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 68,
+          "quote": "Serviteur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "tueur-5e",
+    "avant": "a9085bbb900dd80f",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 94,
+        "note": "CRB 018 l.3027"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 76,
+          "quote": "Tueur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "contrebandier-5e",
+    "avant": "7c5b4c03831b400d",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 95,
+        "note": "CRB 018 l.3091"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 94,
+          "quote": "Contrebandier"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "soldat-5e",
+    "avant": "efe21e2a504c7c01",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 96,
+        "note": "CRB 018 l.3153"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 74,
+          "quote": "Soldat"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "espion-5e",
+    "avant": "5f3b0147b8431296",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 97,
+        "note": "CRB 018 l.3211"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 65,
+          "quote": "Espion"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "debardeur-5e",
+    "avant": "28006c6c34306720",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 98,
+        "note": "CRB 018 l.3273"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 95,
+          "quote": "Débardeur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "voleur-5e",
+    "avant": "6ef78ab7ca30d255",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 99,
+        "note": "CRB 018 l.3335"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 108,
+          "quote": "Voleur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "bourgeois-5e",
+    "avant": "272c1274310a6f7f",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 100,
+        "note": "CRB 018 l.3397"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 55,
+          "quote": "Bourgeois"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "villageois-5e",
+    "avant": "a0451f4dab7627e7",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 101,
+        "note": "CRB 018 l.3457"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 116,
+          "quote": "Villageois"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "intendant-5e",
+    "avant": "c9aa2be691aa0900",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 102,
+        "note": "CRB 018 l.3519"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 66,
+          "quote": "Intendant"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "pretre-guerrier-5e",
+    "avant": "9fd144287e071788",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 103,
+        "note": "CRB 018 l.3581"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 73,
+          "quote": "Prêtre guerrier"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "milicien-5e",
+    "avant": "4ad8eff19d0a0dfc",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 104,
+        "note": "CRB 018 l.3639"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 59,
+          "quote": "Milicien"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "sorcier-dissident-5e",
+    "avant": "cb651a4861cbeaac",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 105,
+        "note": "CRB 018 l.3701"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 107,
+          "quote": "Sorcier dissident"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "repurgateur-5e",
+    "avant": "dd52bf0e031428a9",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 106,
+        "note": "CRB 018 l.3761"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 83,
+          "quote": "Répurgateur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "sorcier-5e",
+    "avant": "26d491c749807f57",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 107,
+        "note": "CRB 018 l.3819"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 92,
+          "quote": "Sorcier"
+        }
+      ],
+      "gatedByRule": null
+    }
+  },
+  {
+    "id": "naufrageur-5e",
+    "avant": "876e467509cb8fb7",
+    "apres": {
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 108,
+        "note": "CRB 018 l.3879"
+      },
+      "alsoIn": [
+        {
+          "book": "livre-de-base",
+          "page": 98,
+          "quote": "Naufrageur"
+        }
+      ],
+      "gatedByRule": null
+    }
+  }
+]
