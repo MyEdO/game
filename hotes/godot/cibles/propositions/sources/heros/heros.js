@@ -1,5 +1,6 @@
 /* Héros : création, fiche et progression, images d'intention (#3935, #4411). Les dessins de la famille, que
-   `../rendu.js` pose : le ciel du signe astral, les objets du bagage, le filigrane et la signature d'une page.
+   `../rendu.js` pose : le ciel du signe astral et la signature d'une page ; les objets du bagage, fonds du gabarit du kit
+   (`DessinsDeLHote.fond`).
    Maquette hors du jeu. */
 /* le ciel du signe astral : l'archer bandant son arc, au-dessus des toits */
 const ciel = () => {
@@ -19,20 +20,19 @@ const ciel = () => {
 </svg>`;
 };
 
-/* les objets du bagage, dessinés à la plume d'or sur leur vignette */
+/* les objets du bagage, par l'id de leur donnée (`trappings.json`), dessinés à la plume d'or sur leur vignette */
 const O = '#e9d7a4';
 const DESSINS = {
-  costume: `<path d="M22 10l10 6 10-6 12 8-5 12-5-3v27H20V27l-5 3-5-12z"/><path d="M32 16v38M26 24h0M38 24h0M22 10c3 5 17 5 20 0"/>`,
+  vetements: `<path d="M22 10l10 6 10-6 12 8-5 12-5-3v27H20V27l-5 3-5-12z"/><path d="M32 16v38M26 24h0M38 24h0M22 10c3 5 17 5 20 0"/>`,
   dague: `<path d="M46 10L22 40l-3 7 7-3 24-30zM18 36l10 10M14 50l6-6"/>`,
   bourse: `<path d="M25 18h14l-3-7h-8zM25 18c-8 6-12 14-12 22 0 8 8 12 19 12s19-4 19-12c0-8-4-16-12-22M25 18c4 3 10 3 14 0"/>`,
   pinceau: `<path d="M12 52l22-22M34 30l6 6M34 30l4-4 6 6-4 4M42 24c4-8 10-12 14-12-1 5-4 11-12 14"/>`,
-  pince: `<path d="M14 50L44 14c4-3 8 1 5 5L14 50zM14 50l22-34"/>`,
-  cure: `<path d="M14 50l32-32M46 18c2-5 8-5 8 0s-5 6-8 4"/><path d="M22 54l30-30" opacity=".55"/>`,
+  'pince-a-epiler': `<path d="M14 50L44 14c4-3 8 1 5 5L14 50zM14 50l22-34"/>`,
+  'cure-oreille': `<path d="M14 50l32-32M46 18c2-5 8-5 8 0s-5 6-8 4"/><path d="M22 54l30-30" opacity=".55"/>`,
   peigne: `<path d="M10 20h44v10H10zM14 30v20M20 30v20M26 30v20M32 30v20M38 30v20M44 30v20M50 30v20"/>`,
 };
 const dessinDObjet = (id) => `<svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DESSINS[id]}</svg>`;
-/* le filigrane au pied d'une page, la signature d'un feuillet */
-const FILIGRANE = '<svg class="filigrane" width="92" height="92" viewBox="0 0 100 100" fill="none" stroke="rgba(90,58,28,.45)" stroke-width="1"><circle cx="50" cy="30" r="22"/><circle cx="50" cy="70" r="22"/><circle cx="30" cy="50" r="22"/><circle cx="70" cy="50" r="22"/><path d="M50 38l12 12-12 12-12-12z"/></svg>';
+/* la signature d'un feuillet */
 const SIGNATURE = '<svg width="120" height="34" viewBox="0 0 120 34" fill="none" stroke="#2b1a3a" stroke-width="1.300" stroke-linecap="round"><path d="M4 24c8-14 14-18 16-10 2 8-6 14-8 6-1-8 14-14 20-6 4 6 8 8 12 0 3-6 8-6 10 0 2 6 6 6 10-2 3-6 8-8 12-2 3 5 10 6 28-6M10 30c30-4 60-4 96-6"/></svg>';
 // Partagé avec `../rendu.js`, chargé avant ce script.
-Object.assign(globalThis, { ciel, dessinDObjet, FILIGRANE, SIGNATURE });
+Object.assign(globalThis, { ciel, dessinDObjet, SIGNATURE });

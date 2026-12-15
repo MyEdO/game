@@ -326,16 +326,17 @@ export function speciesSkillDefaults(sp: SpeciesData, prendre: Prendre = proposi
 /** Tire un Talent sur le Tableau des Talents aléatoires (LDB 05 l.484, l.514-531). `doublon` : Talent déjà dans
  *  `possedes`, toutes utilisations confondues (LDB 10 l.17). Utilisation : `specChoisie` (`randomSpecPicks`,
  *  écrit par `withRandomTalentSpec`) si `poolDeSpecs` la propose, sinon tirée sur `rng` parmi les non possédées, sinon parmi toutes. */
-function rollRandomTalent(table: ReturnType<typeof tableDeTalents>, rng: RNG, possedes: readonly RefDesignee[], specChoisie: string | undefined, cat: Catalogue): { ref: RefDesignee; doublon: boolean; utilisations: string[] } {
-  const rangee = findTableEntry(table.entries, rollDice(table.die, rng));
+function rollRandomTalent(table: ReturnType<typeof tableDeTalents>, rng: RNG, possedes: readonly RefDesignee[], specChoisie: string | undefined, cat: Catalogue): { ref: RefDesignee; jet: number; doublon: boolean; utilisations: string[] } {
+  const jet = rollDice(table.die, rng);
+  const rangee = findTableEntry(table.entries, jet);
   const entry = garanti(entreeDe('talents', rangee.id, cat), rangee.id, 'Talent');
   const doublon = possedes.some((p) => p.id === entry.id);
-  if (rangee.spec) return { ref: { id: entry.id, spec: rangee.spec }, doublon, utilisations: [] }; // CRB 006 l.35, l.39
+  if (rangee.spec) return { ref: { id: entry.id, spec: rangee.spec }, jet, doublon, utilisations: [] }; // CRB 006 l.35, l.39
   const utilisations = poolDeSpecs(entry, cat); // tirage JOUEUR : ce que le Talent PROPOSE
-  if (!utilisations.length) return { ref: { id: entry.id }, doublon, utilisations };
-  if (specChoisie && utilisations.includes(specChoisie)) return { ref: { id: entry.id, spec: specChoisie }, doublon, utilisations };
+  if (!utilisations.length) return { ref: { id: entry.id }, jet, doublon, utilisations };
+  if (specChoisie && utilisations.includes(specChoisie)) return { ref: { id: entry.id, spec: specChoisie }, jet, doublon, utilisations };
   const libres = utilisations.filter((s) => !possedes.some((p) => p.id === entry.id && p.spec === s));
-  return { ref: { id: entry.id, spec: tirerUn(libres.length ? libres : utilisations, rng)! }, doublon, utilisations };
+  return { ref: { id: entry.id, spec: tirerUn(libres.length ? libres : utilisations, rng)! }, jet, doublon, utilisations };
 }
 
 /**
@@ -353,11 +354,12 @@ export function resolveSpeciesTalents(sp: SpeciesData, opts: OptionsDeResolution
 type OptionsDeResolution = Pick<ChoixDeCreation, 'seed' | 'speciesTalentChoices' | 'specChoices' | 'randomSpecPicks' | 'talentRerolls' | 'talentsRolled'>;
 
 /** Un Talent d'espèce résolu ; `tirage` pour un Talent tiré (LDB 05 l.484) : son adresse
- *  (`adresseDeCreation.especeTirage`), son rang de relance effectif, `doublon` au regard des Talents
- *  résolus avant lui, et les utilisations que le joueur choisit (vide quand la table fixe la spécialisation). */
+ *  (`adresseDeCreation.especeTirage`), son rang de relance effectif, le dé de sa table et le jet qui l'a tiré,
+ *  `doublon` au regard des Talents résolus avant lui, et les utilisations que le joueur choisit (vide quand la table
+ *  fixe la spécialisation). */
 export interface TalentDEspece {
   ref: RefDesignee;
-  tirage?: { adresse: AdresseDeCreation; rang: number; doublon: boolean; utilisations: string[] };
+  tirage?: { adresse: AdresseDeCreation; rang: number; de: ReturnType<typeof tableDeTalents>['die']; jet: number; doublon: boolean; utilisations: string[] };
 }
 
 /** `resolveSpeciesTalents`, chaque Talent tiré portant son `tirage`. */
@@ -370,7 +372,7 @@ export function resolveSpeciesTalentsDetail(sp: SpeciesData, opts: OptionsDeReso
     let rang = 0;
     let t = aRang(rang);
     while (t.doublon && rang < relances) t = aRang(++rang);
-    result.push({ ref: t.ref, tirage: { adresse, rang, doublon: t.doublon, utilisations: t.utilisations } });
+    result.push({ ref: t.ref, tirage: { adresse, rang, de: table.die, jet: t.jet, doublon: t.doublon, utilisations: t.utilisations } });
   };
   optionsDesTalentsDEspece(sp, opts.speciesTalentChoices).forEach((choisie, i) => {
     const adresse = adresseDeCreation.especeTalent(i);

@@ -1241,13 +1241,12 @@
   };
 
   /* ───────── le héros : sa création, sa fiche, sa progression ───────── */
-  /* la note seule d'un bloc ; la Caractéristique d'une ligne ; le nom d'une Compétence et sa précision */
+  /* la Caractéristique d'une ligne ; le nom d'une Compétence et sa précision */
   const car = (c) => Kit.etiquette({ texte: c });
   const nomDe = (n, precision) => `${echapper(n)}${precision ? ` <small>(${echapper(precision)})</small>` : ''}`;
   /* un compte : `or` à tenir, `cire` à corriger, `fer` épuisé */
   const compte = (texte, teinte = '') => Kit.etiquette({ texte, variante: 'compte', teinte });
   const px = (n) => `${n} PX`;
-  const reste = (r, teinte = 'or') => compte(`À répartir${Kit.separateur()}${r.n} / ${r.sur}`, teinte);
   /* une ligne d'une liste à choisir : cochée, ou fermée et sa raison au survol */
   const optionDe = (o, fin = '') => Kit.ligneDeListe({ marque: Kit.puce(o.choisie ? dessin('coche') : ''), nom: nomDe(o.nom, o.precision), cle: `${echapper(o.nom)}${o.precision ? ` ${echapper(o.precision)}` : ''}`,
     fin: `${fin}${o.refus && o.survol ? raison(echapper(o.refus)) : ''}`, choisie: !!o.choisie, refusee: !!o.refus });
@@ -1263,7 +1262,7 @@
     : k === rang - 1 ? `<div class="etape en-cours">${Kit.ruban(`${echapper(nom)}<small class="chiffres">${rang}/${etapes.length}</small>`)}</div>`
       : `<div class="etape a-venir"><i class="clou"></i>${k === rang ? `<span class="rubrique">${echapper(nom)}</span>` : ''}</div>`)).join('')}</div>${Kit.croix(dessin('croix'), '')}`, { fond: 'bois', attrs: pose('etapes') });
   /* ce que le héros en création a retenu : sa rubrique et ses PX, ce qui est retenu ; sans rien, le total des PX */
-  const valeurDeLAcquis = (a) => (typeof a.valeur === 'string' ? `${echapper(a.valeur)}${a.bourse === undefined ? '' : `, et ${prix(a.bourse)} en bourse`}` : `${a.valeur.n} sur ${a.valeur.sur}`);
+  const valeurDeLAcquis = (a) => `${echapper(a.valeur)}${a.bourse === undefined ? '' : `, et ${prix(a.bourse)} en bourse`}`;
   const acquisDe = (a) => Kit.ligne({ libelle: `${echapper(a.rubrique)}${a.px && a.valeur !== undefined ? compte(`+${px(a.px)}`) : ''}`, variante: 'empilee', cle: `acquis ${echapper(a.rubrique)}`,
     ...(a.valeur === undefined ? { valeur: px(a.px), format: 'nombre' } : { valeur: valeurDeLAcquis(a) }) });
   const herosEnCreation = (h) => Kit.cadre(`<div class="niche laiton"><div>${Kit.figure(h.pose, { palette: !!h.palette })}</div></div>
@@ -1285,60 +1284,6 @@
       <div class="faits">${faitDu({ rubrique: 'Nom classique', valeur: p.page.classique })}${faitDu({ rubrique: 'Dates', valeur: p.page.dates })}${faitDu({ rubrique: 'Dans le ciel', valeur: p.page.ciel })}
         ${Kit.ligne({ libelle: 'Attributs de départ', valeur: `<div class="attributs">${p.page.attributs.map((a) => compte(`${a.carac} ${Kit.avecSigne(a.valeur)}`, a.valeur < 0 ? 'cire' : 'or')).join('')}</div>`, variante: 'empilee' })}</div>
       <p class="prose" data-texte="texte du signe">${echapper(p.page.texte)}</p>`],
-    competencesDeRace: (p) => {
-      const pris = (palier) => p.paliers.find((x) => x.palier === palier).pris;
-      const pastille = (c, palier) => compte(palier ? `+${palier}` : '0', palier === c.palier ? 'or' : palier && pris(palier).n === pris(palier).sur ? 'fer' : '');
-      const carte = (c, palier) => `<div class="competence">${car(c.carac)}${Kit.disque(c.base + palier)}<div class="n" data-texte="carte ${echapper(c.nom)}">${nomDe(c.nom, c.precision)}</div><span class="calc chiffres">${c.carac} ${c.base} +${palier}</span></div>`;
-      const groupe = ({ palier, pris: { sur } }) => { const cartes = p.competences.filter((c) => c.palier === palier);
-        return `${Kit.rubrique({ texte: `Augmentations à +${palier}` })}<div class="rangee">${cartes.map((c) => carte(c, palier)).join('')}${'<div class="competence vide"><span>À choisir</span></div>'.repeat(sur - cartes.length)}</div>`; };
-      return [places('choix', { corps: `${teteDeListe(Kit.rubrique({ texte: 'Compétences de race' }), Kit.plaque('Répartition par défaut', '', { taille: 'petite' }))}
-        ${Kit.defile(p.competences.map((c) => Kit.ligneDeListe({ marque: car(c.carac), nom: nomDe(c.nom, c.precision), cle: `${echapper(c.nom)} ${echapper(c.precision ?? '')}`, fin: `<div class="paliers">${[0, 3, 5].map((k) => pastille(c, k)).join('')}</div>` })).join(''), { classe: 'lignes', liste: true })}`,
-        pied: `<div class="comptes">${p.paliers.map((x) => compte(`À +${x.palier}${Kit.separateur()}${x.pris.n} / ${x.pris.sur}`, x.pris.n === x.pris.sur ? 'fer' : 'or')).join('')}</div>` }),
-      echapper(p.espece),
-      `${nomDuDetail('Compétences de race', p.paliers.map((x) => `${x.pris.sur} à +${x.palier}`).join(Kit.separateur()))}${Kit.filet({ fondu: true, losange: true })}${p.paliers.map(groupe).join('')}${FILIGRANE}`];
-    },
-    competencesDeCarriere: (p) => {
-      const c = p.competences.find((x) => x.pressee);
-      const race = (n) => `<span class="race${n ? '' : ' sans'}">${compte(`+${n}`, 'cire')}</span>`;
-      return [places('choix', { corps: `${teteDeListe(Kit.rubrique({ texte: 'Compétences de carrière' }), Kit.plaque('Répartition simple', '', { taille: 'petite' }))}
-        ${Kit.defile(p.competences.map((x) => Kit.ligneDeListe({ marque: car(x.carac), nom: nomDe(x.nom, x.precision), cle: echapper(x.nom), choisie: !!x.pressee,
-          fin: `${race(x.race)}${Kit.rangDePas({ pleins: x.augmentations.n, total: x.augmentations.sur, forme: 'clous' })}${Kit.moinsPlus('', { ...REGLAGE, moins: x.augmentations.n > 0, plus: p.reste.n > 0 && x.augmentations.n < x.augmentations.sur })}<span class="val">${x.test}</span>` })).join(''), { classe: 'lignes', liste: true })}`,
-        pied: `<div class="comptes">${reste(p.reste)}${Kit.glose({ texte: `${c.augmentations.sur} Augmentations au plus par Compétence.` })}</div>
-        <div class="comptes">${race(5)}${Kit.glose({ texte: `Augmentations de race : acquises, hors des ${p.reste.sur} et des ${c.augmentations.sur}.` })}</div>` }),
-      echapper(p.niveau),
-      `${nomDuDetail(c.nom, `${c.precision ? `${echapper(c.precision)}${Kit.separateur()}` : ''}${echapper(p.page.carac.nom)}`)}${Kit.filet({ fondu: true, losange: true })}
-        <div class="test">${Kit.disque(c.test, { taille: 'grand' })}<div>${Kit.rubrique({ texte: 'Test' })}<b>${echapper(p.page.carac.nom)} ${p.page.carac.valeur}, ${pluriel(c.augmentations.n, 'Augmentation')}</b></div></div>
-        ${Kit.rubrique({ texte: `Spécialisation d’${echapper(c.nom)}` })}${pills(p.page.specialisations, c.precision)}
-        ${p.page.texte.map((t, k) => `<p class="prose" data-texte="texte de la compétence ${k + 1}">${echapper(t)}</p>`).join('')}`];
-    },
-    talents: (p) => {
-      const tirage = (t) => `<div class="tire">${Kit.sceau(t.de, 'petit')}${Kit.ligneDeListe({ nom: nomDe(t.nom, t.precision), cle: echapper(t.nom), precision: t.doublon ? echapper(t.doublon.raison) : '',
-        fin: `${t.utilisation ? Kit.etiquette({ texte: `Utilisation ${Kit.picto(dessin('chevron_d'), 12, '', 2)}`, variante: 'pastille' }) : ''}${t.doublon ? Kit.plaque(echapper(t.doublon.relance), '', { taille: 'petite' }) : ''}` })}</div>`;
-      const page = 'sorts' in p.page
-        ? `${nomDuDetail(p.page.talent, echapper(p.page.niveau))}${teteDeListe(Kit.rubrique({ texte: `${echapper(p.page.talent)} (${pluriel(p.page.reste.sur, 'sort')})` }), reste(p.page.reste))}
-          <div class="pills mineurs">${p.page.sorts.map((s) => Kit.etiquette({ texte: `${echapper(s.nom)}${s.survol ? raison(echapper(p.page.refus)) : ''}`, variante: 'pastille', teinte: s.retenu ? 'or' : 'fer' })).join('')}</div>
-          <p class="prose pied" data-texte="texte du talent">${echapper(p.page.texte)}</p>`
-        : `${Kit.medaillon(dessin(p.page.icone), { taille: 'grand' })}${nomDuDetail(p.page.talent, echapper(p.page.niveau))}${Kit.filet({ fondu: true, losange: true })}
-          <div class="faits">${faitDu({ rubrique: 'Maxi', valeur: p.page.maxi })}${faitDu({ rubrique: 'Tests', valeur: p.page.tests })}</div>
-          <p class="prose" data-texte="texte du talent">${echapper(p.page.texte)}</p>${FILIGRANE}`;
-      return [places('choix', { 'rangee-1': `${Kit.rubrique({ texte: 'Talents de race' })}<div class="deux">${p.race.acquis.map((t) => Kit.ligneDeListe({ marque: Kit.rond(dessin('coche'), 'Fait', '', 'menu', { arme: true, marque: true }), nom: echapper(t), cle: echapper(t), fin: '<span class="raison">Acquis</span>' })).join('')}</div>`,
-        'rangee-2': `${Kit.rubrique({ texte: 'Au choix' })}<div class="deux">${p.race.auChoix.map((o) => optionDe(o)).join('')}</div>`,
-        'rangee-3': `${Kit.filet({ fondu: true, losange: true })}${Kit.rubrique({ texte: `${pluriel(p.tirages.length, 'Talent')} au d100` })}${p.tirages.map(tirage).join('')}`,
-        'rangee-4': `${Kit.filet({ fondu: true, losange: true })}${Kit.rubrique({ texte: 'Talent de carrière', note: 'un seul' })}<div class="deux">${p.carriere.map((o) => optionDe(o)).join('')}</div>` }),
-      'Talent de carrière', page];
-    },
-    possessions: (p) => {
-      const note = (o) => [o.note && echapper(o.note), o.nombre && `× ${o.nombre}`, o.somme !== undefined && prix(o.somme)].filter(Boolean).join(Kit.separateur());
-      const objet = (o) => `<div class="objet${o.choisi ? ' choisi' : ''}"><div class="img laiton"><div>${dessinDObjet(o.id)}</div></div><b>${echapper(o.nom)}</b>${note(o) ? `<i>${note(o)}</i>` : ''}</div>`;
-      const dot = (o) => `<div class="dot"><span data-texte="dotation ${echapper(o.nom)}">${nomDe(o.nom, o.precision)}</span>${note(o) ? `<small>${note(o)}</small>` : ''}</div>`;
-      return [places('choix', { 'rangee-1': `<div class="tirage">${Kit.sceau(p.bourse.de, 'maitre')}<div class="col">${Kit.rubrique({ texte: 'Bourse' })}<span class="somme chiffres">${prix(p.bourse.somme)}</span>${Kit.rubrique({ texte: `Statut${Kit.separateur()}${echapper(p.bourse.statut)}`, note: echapper(p.bourse.formule) })}</div></div>`,
-        'rangee-2': `${Kit.rubrique({ texte: `Au choix${Kit.separateur()}${echapper(p.auChoix.niveau)}`, note: 'un seul' })}<div class="trois">${p.auChoix.options.map((o) => optionDe(o)).join('')}</div>`,
-        ...Object.fromEntries(p.dotations.map((d, k) => [`rangee-${k + 3}`, `${Kit.filet({ fondu: true, losange: true })}${Kit.rubrique({ texte: echapper(d.rubrique) })}${Kit.defile(d.objets.map(dot).join(''), { classe: 'lignes dots', liste: true })}`])) }),
-      'Possessions',
-      `${nomDuDetail('Le bagage', `${pluriel(p.bagage.length, 'possession')}${Kit.separateur()}bourse ${prix(p.bourse.somme)}`)}${Kit.filet({ fondu: true, losange: true })}
-        <div class="objets">${p.bagage.map(objet).join('')}</div>
-        <div class="objet-pris">${Kit.cartouche({ icone: dessin(p.pris.icone), nom: echapper(p.pris.nom), sous: echapper(p.pris.sous) })}<span class="chiffres">${prix(p.pris.prix)}</span></div>`];
-    },
     identite: (p) => {
       const ecrit = (e, tete = Kit.rubrique({ texte: echapper(e.nom) })) => `<div class="ligne-ecrite${e.saisi ? ' saisi' : ''}">${tete}<div class="ecrit" data-texte="${echapper(e.nom)}">${echapper(e.texte)}${e.saisi ? '<u></u>' : ''}${Kit.picto(dessin('plume'), 16, '', 1.5)}</div></div>`;
       return [places('choix', { 'rangee-1': `${teteDeListe(Kit.rubrique({ texte: 'Sexe' }), `<div class="plaques">${p.sexe.valeurs.map((v, k) => Kit.plaque(echapper(v), '', { armee: k === p.sexe.tenue, taille: 'petite' })).join('')}</div>`)}
@@ -1387,7 +1332,8 @@
   const bandeDu = (profil, caseDe, titre = 'Caractéristiques') => Kit.cadre(profil.map(caseDe).join(''), { fond: 'parchemin', ruban: titre, classe: 'bande', attrs: pose('bande', { piece: 'profil' }) });
 
   /* la fiche du héros ou sa création, au gabarit du kit (`Kit.monterLeGabarit`) sur ses zones, l'élément pressé ouvert ;
-     la raison du refus du bouton survolé en bulle ouverte, dans sa plaque ou après son rond ; le groupe */
+     la raison du refus du bouton survolé en bulle ouverte, dans sa plaque, sa ligne ou son étiquette, ou après son rond ;
+     le groupe */
   const boutonsDe = (els, id) => els.flatMap((e) => [...(e.type === 'bouton' && e.id === id ? [e] : []), ...boutonsDe([...(e.elements ?? []), ...(e.page ? [e.page] : []), ...(e.valeurs ?? [])], id)]);
   const survole = (html, id, zones) => {
     if (!id) return html;
@@ -1396,11 +1342,12 @@
     const b = t.content.querySelector(`[data-element="bouton"][data-id="${id}"]`);
     const bulle = raison(echapper(boutonsDe(Object.values(zones).flat(), id)[0].refus));
     if (b.classList.contains('plaque')) b.firstElementChild.insertAdjacentHTML('beforeend', bulle);
+    else if (b.matches('.ligne-de-liste, .etiquette')) b.insertAdjacentHTML('beforeend', bulle);
     else b.insertAdjacentHTML('afterend', bulle);
     return t.innerHTML;
   };
   const auKitDuHeros = (f) => [
-    survole(Kit.monterLeGabarit(f.kit, f.zones, { icone: (id) => Kit.ICON_DEFS[id], portrait: (id) => portraitDuBuste(id, { taille: 'affiche' }) }, { pressee: f.pressee }), f.survol, f.zones),
+    survole(Kit.monterLeGabarit(f.kit, f.zones, { icone: (id) => Kit.ICON_DEFS[id], fond: dessinDObjet, portrait: (id) => portraitDuBuste(id, { taille: 'affiche' }) }, { pressee: f.pressee }), f.survol, f.zones),
     bandeauDu(f.groupe), coinsHorsCombat(),
   ];
 
