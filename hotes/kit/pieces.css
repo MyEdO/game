@@ -1,0 +1,146 @@
+/* Le panneau de pièces du kit (`panneau-de-pieces`) : le panneau d'une fiche ou d'un parcours, sur le mur de bois, et les
+   pièces qui y montrent des éléments de l'hôte (`pieces.ts`, `fiche.ts`), chacune à l'allure de la donnée qu'elle
+   montre. Une seule source, que `kit.css` et la feuille des maquettes
+   (`hotes/godot/cibles/propositions/sources/gestes.css`) importent. */
+/* le mur de bois derrière les panneaux, le ruban d'un panneau au-dessus de ses onglets */
+div#mur{position:absolute;inset:0;filter:brightness(.5) saturate(.9)}
+div#mur::after{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 128px,rgba(0,0,0,.55) 128px 130px),
+  radial-gradient(120% 90% at 50% 38%,rgba(0,0,0,0) 40%,rgba(0,0,0,.72) 100%),
+  linear-gradient(180deg,rgba(0,0,0,0) 72%,rgba(0,0,0,.8) 100%)}
+.panneau-de-pieces>.ruban{z-index:2}
+/* le panneau : ses marges, son filet ; la tête d'une liste (sa rubrique à gauche, ce qui se règle à droite), ses lignes en
+   colonne, en deux ou trois colonnes (`auto` : à la largeur de chacune), l'écart d'une rubrique à ce qui la suit */
+.panneau-de-pieces>.fond{padding:15px 19px 14px}
+.panneau-de-pieces>.fond.bois{padding:14px 16px}
+.panneau-de-pieces .filet{margin:9px 26px}
+.panneau-de-pieces .tete-l{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 5px}
+.panneau-de-pieces .lignes{display:flex;flex-direction:column}
+.panneau-de-pieces .deux{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.panneau-de-pieces .trois{display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px}
+.panneau-de-pieces .trois.auto{grid-template-columns:repeat(3,auto)}
+.panneau-de-pieces :is(.rub+.lignes,.rub+.deux,.rub+.trois){margin-top:3px}
+.panneau-de-pieces :is(.lignes+.rub,.deux+.rub,.trois+.rub,.tire+.rub){margin-top:10px}
+/* une ligne de liste : sa bulle de refus dessous, calée à droite ; sa raison ; la Caractéristique qui la marque, une
+   colonne de 32 ; la valeur chiffrée à son bout ; ses pas et son réglage à leur largeur */
+.panneau-de-pieces .ligne-de-liste .bulle-refus{left:auto;right:6px;top:calc(100% + 11px);bottom:auto;transform:none}
+.panneau-de-pieces .ligne-de-liste .bulle-refus::before{left:auto;right:24px;top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
+.panneau-de-pieces .ligne-de-liste .raison{font-family:"Fell SC";font-size:10.5px;letter-spacing:.9px;color:var(--rouille)}
+.panneau-de-pieces :is(.ligne-de-liste,.competence)>.etiquette.rectangle{width:32px;justify-content:center}
+.panneau-de-pieces .ligne-de-liste>:is(.pas,.moins-plus){flex:none}
+.panneau-de-pieces .val{flex:none;font-family:"Chiffres";font-size:14px;font-weight:600;color:var(--encre);min-width:24px;text-align:right}
+/* la prose d'une page ; les faits, deux par rang, trois ou quatre à leur largeur, au pied ; les étiquettes en rangée (les
+   pastilles, les comptes, les attributs d'un fait, les paliers d'une ligne) ; une bulle de refus à droite de ce qu'elle
+   refuse */
+.panneau-de-pieces .prose{margin:6px 0 0;font-family:"Spectral";font-size:13px;line-height:18px;color:var(--encre);text-align:left;align-self:stretch}
+.panneau-de-pieces .prose.pied{margin-top:auto}
+.panneau-de-pieces .faits{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:6px 16px}
+.panneau-de-pieces .faits:is(.trois,.quatre){justify-content:space-between}
+.panneau-de-pieces .faits.trois{grid-template-columns:repeat(3,auto)}
+.panneau-de-pieces .faits.quatre{grid-template-columns:repeat(4,auto)}
+.panneau-de-pieces .faits.pied{margin-top:auto}
+.panneau-de-pieces .faits>.libelle-valeur:has(.attributs){grid-column:1 / -1}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pills>.etiquette{position:relative}
+.pills.mineurs{gap:4px}
+.attributs{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.panneau-de-pieces .comptes{display:flex;align-items:center;gap:9px;margin-top:9px}
+.panneau-de-pieces .paliers{flex:none;display:flex;gap:5px}
+.panneau-de-pieces :is(.paliers,.race)>.etiquette{width:32px;justify-content:center}
+.panneau-de-pieces .race.sans{visibility:hidden}
+.bulles-a-droite .bulle-refus{left:calc(100% + 11px);bottom:auto;top:50%;transform:translateY(-50%)}
+.bulles-a-droite .bulle-refus::before{left:-5px;bottom:auto;top:calc(50% - 5px);box-shadow:-2px 2px 0 var(--contour)}
+/* un tirage au dé : avant lui, son sceau, sa rubrique et le geste qui tire ; tombé, son résultat au sceau maître et ce
+   qu'il donne, sa somme ; les tirées en pastilles et le geste qui relance ; un tiré d'une liste à son sceau ; la table
+   d'un dé, ses valeurs à leur plage */
+.tirage-c{flex:none;display:flex;align-items:center;gap:10px;height:44px;margin-top:4px}
+.tirage-c>.l{flex:1}
+.tirage-c .plaque{flex:none;width:250px}
+.panneau-de-pieces .tirage{display:flex;gap:18px;align-items:center}
+.panneau-de-pieces .tirage .col{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.panneau-de-pieces .tirage .col .somme{font-size:23px;line-height:26px;color:var(--encre)}
+.tirees{flex:none;height:52px;display:flex;align-items:flex-start;gap:10px;margin-top:6px}
+.tirees>.pills{flex:1;min-width:0}
+.tirees>.plaque{flex:none;width:214px}
+.panneau-de-pieces .tire{display:flex;align-items:center;gap:10px;height:38px}
+.panneau-de-pieces .tire>.ligne-de-liste{flex:1}
+.panneau-de-pieces .tire .plaque{flex:none}
+.panneau-de-pieces .variante{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;margin-top:6px}
+.panneau-de-pieces .variante .pills{grid-column:1 / -1;gap:4px}
+/* la page du détail : ses pièces en colonne, centrées ; son titre, ce qu'il est ; la vignette d'une entité ; ce qu'elle
+   dit tant que rien n'est choisi ; le filigrane à son pied */
+.page-c{display:flex;flex-direction:column;align-items:center;height:100%}
+.page-c>*{flex:none}
+.page-c>.titre{text-align:center;max-width:100%;overflow:hidden}
+.page-c>.sous-titre{white-space:nowrap}
+.page-c>:is(.pills,.tete-l){align-self:stretch}
+.page-c>.glose.consigne{margin-top:auto;margin-bottom:auto}
+.panneau-de-pieces .vignette{align-self:stretch;flex:none;height:96px;padding:3px;border-radius:2px;box-shadow:0 3px 8px var(--brou),0 0 0 1px var(--contour)}
+.panneau-de-pieces .vignette>svg{display:block;width:100%;height:100%;box-shadow:inset 0 0 0 1px var(--noir)}
+.filigrane{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);opacity:.5}
+/* le profil en cases (`caseDeCarac`), six par rang : l'abréviation, ce qui porte la valeur, la valeur, son réglage ; la
+   pressée cernée de laiton ; les jets qu'une Caractéristique échange, le pris cerné */
+.profil-en-cases{align-self:stretch;flex:none;display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.25)}
+.profil-en-cases .carac{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0}
+.profil-en-cases .carac+.carac{border-left:1px solid var(--filet-encre)}
+.profil-en-cases .carac:nth-child(n+7){border-top:1px solid var(--filet-encre)}
+.profil-en-cases .carac:nth-child(7){border-left:0}
+.profil-en-cases .carac.marquee::before{content:"";position:absolute;inset:2px;border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.45);box-shadow:0 0 0 1px var(--contour)}
+.profil-en-cases .carac>*{position:relative}
+.profil-en-cases .carac .ab{font-family:"Fell SC";font-size:12px;line-height:14px;letter-spacing:1px;color:var(--rouille)}
+.profil-en-cases .carac .v{font-family:"Chiffres";font-size:19px;line-height:23px;color:var(--encre)}
+.profil-en-cases .carac .pts{height:22px;display:grid;place-items:center;font-family:"Fell SC";font-size:10px;letter-spacing:.6px;color:var(--rouille)}
+.profil-en-cases .carac .pts.nb{font-family:"Chiffres";font-size:13.5px;font-weight:600;letter-spacing:0;color:var(--encre-2)}
+.panneau-de-pieces .jets{align-self:stretch;display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:2px 0}
+.panneau-de-pieces .jet{display:flex;align-items:center;gap:5px;padding:2px 6px 2px 2px;border:2px solid transparent;border-radius:3px}
+.panneau-de-pieces .jet i{font-family:"Fell SC";font-style:normal;font-size:11px;letter-spacing:.8px;color:var(--rouille)}
+.panneau-de-pieces .jet.pris{border-color:var(--laiton);background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour)}
+/* une Compétence en carte, trois par rang : sa Caractéristique, son Test, son nom, ce qui le fait ; la place libre ; le
+   Test d'une Compétence ouverte */
+.panneau-de-pieces .rangee{align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.panneau-de-pieces .competence{position:relative;min-height:74px;padding:6px 8px 7px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
+.panneau-de-pieces .competence .disque{position:absolute;right:6px;top:6px}
+.panneau-de-pieces .competence .n{margin-top:5px;font-family:"Fell";font-size:14.5px;line-height:17px;color:var(--encre);white-space:nowrap;overflow:hidden}
+.panneau-de-pieces .competence .calc{font-size:11px;color:var(--encre-2)}
+.panneau-de-pieces .competence.vide{border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;display:grid;place-items:center}
+.panneau-de-pieces .competence.vide span{font-family:"Fell SC";font-size:12px;letter-spacing:1px;color:var(--rouille)}
+.panneau-de-pieces .test{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:2px}
+.panneau-de-pieces .test b{font-family:"Fell";font-weight:400;font-size:15px;color:var(--encre)}
+/* un objet : en vignette, quatre par rang, le choisi au halo ; en ligne d'une dotation, sa note au bout ; l'objet pris,
+   son prix au bout */
+.panneau-de-pieces .objets{align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px}
+.panneau-de-pieces .objet{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.panneau-de-pieces .objet .img{width:68px;height:68px;padding:3px;border-radius:2px;box-shadow:0 3px 6px var(--brou),0 0 0 1px var(--contour)}
+.panneau-de-pieces .objet .img>div{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(90% 90% at 40% 30%,#4a3020,var(--chene-nuit) 78%);box-shadow:inset 0 0 0 1px var(--noir),inset 0 0 14px var(--ombre)}
+.panneau-de-pieces .objet .img svg{width:52px;height:52px}
+.panneau-de-pieces .objet.choisi .img{box-shadow:0 3px 6px var(--brou),0 0 0 1px var(--contour),0 0 14px var(--halo-vif)}
+.panneau-de-pieces .objet b{font-family:"Fell";font-weight:400;font-size:13px;line-height:15px;color:var(--encre);text-align:center}
+.panneau-de-pieces .objet i{font-family:"Fell SC";font-style:normal;font-size:11px;letter-spacing:.8px;line-height:13px;color:var(--rouille);white-space:nowrap}
+.dots{row-gap:0}
+.dot{display:flex;align-items:baseline;gap:8px;height:28px;padding-top:5px;font-family:"Fell";font-size:15px;color:var(--encre);border-bottom:1px solid var(--filet-encre);white-space:nowrap;min-width:0}
+.dot>span{min-width:0;overflow:hidden}
+.dot small{font-family:"Fell SC";font-size:11px;letter-spacing:.8px;color:var(--rouille)}
+.dot>span small{font-family:"Fell";font-size:13px;letter-spacing:0;color:var(--encre-2)}
+.objet-pris{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:auto;padding:8px 12px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
+.objet-pris .chiffres{flex:none;margin-left:auto;font-size:15px;color:var(--encre)}
+.objet-pris .sous-titre{white-space:normal}
+/* des plaques côte à côte, de même largeur ; un trait du physique tiré, à son sceau ; la ligne écrite et sa plume, cernée
+   en saisie ; le paraphe au pied d'une page ; ce qu'un porteur a écrit */
+.panneau-de-pieces .plaques{display:flex;gap:8px;margin-top:5px}
+.panneau-de-pieces .plaques .plaque{flex:1}
+.physique{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:6px}
+.physique .mesure{display:flex;align-items:center;gap:11px}
+.physique .mesure>.libelle-valeur{flex:1;min-width:0}
+.ligne-ecrite{align-self:stretch;margin-top:9px}
+.ligne-ecrite .ecrit{margin-top:2px;height:30px;display:flex;align-items:flex-end;padding:0 4px 3px;border-bottom:1px solid var(--trait-encre);font-family:"Fell";font-style:italic;font-size:17px;line-height:23px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
+.ligne-ecrite.saisi .ecrit{border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour);padding:0 8px 2px}
+.ligne-ecrite .ecrit svg{flex:none;margin:0 0 3px auto;color:var(--encre-2)}
+.ligne-ecrite .ecrit u{display:inline-block;width:1.5px;height:20px;background:#2b1a3a;margin-left:2px;text-decoration:none}
+.signature{align-self:stretch;display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:auto}
+.motivation{margin-top:2px;font-family:"Fell";font-style:italic;font-size:16px;line-height:21px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
+/* le porteur présenté dans un panneau d'identité (`ident`) : ses faits sous ce qu'il est, sa mesure, ses réserves sur la
+   largeur */
+.panneau-de-pieces.ident .tete .faits{margin-top:10px}
+.panneau-de-pieces.ident .libelle-valeur.mesure{margin-top:14px}
+.panneau-de-pieces.ident .faits.trois{margin-bottom:8px}
+.panneau-de-pieces.ident .en-reserve{justify-content:space-between}

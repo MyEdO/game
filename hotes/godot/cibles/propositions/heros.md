@@ -5,10 +5,14 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
 `sources/maquettes/`, chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
 `sources/rendu.html` au gabarit 3 « Fiche » de `dispositions.md` (`node sources/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) :
-- `creation` : un écran à étapes, un état par étape et par variante (`creation-caracteristiques`,
+- `creation` : un écran à étapes, un état par étape et par variante (`creation-race`, `creation-race-tiree`,
+  `creation-race-choisie`, `creation-race-premier-heros`, `creation-variante`, `creation-carriere`,
+  `creation-carriere-tiree`, `creation-carriere-trois-jets`, `creation-caracteristiques`,
   `creation-caracteristiques-reassigner`, `creation-caracteristiques-points`, `creation-signe-astral`,
   `creation-competences-de-race`, `creation-competences-de-carriere`, `creation-talents`, `creation-talents-doublon`,
-  `creation-talents-sorts-mineurs`, `creation-possessions`, `creation-identite`, `creation-presentation`) ;
+  `creation-talents-sorts-mineurs`, `creation-possessions`, `creation-identite`, `creation-presentation`), au gabarit
+  `parcours` du kit (`parcoursParEtapes`, `hotes/kit/parcours.ts`) sur la table `CREATION` (`hotes/kit/creation.ts`),
+  disposition validée le 2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351) ;
 - `fiche-du-heros` : `fiche-possessions`, `fiche-possessions-composant`, `fiche-possessions-prothese`,
   `fiche-possessions-faveur`, `fiche-armure`, `fiche-armure-piece`, `fiche-longue-liste`, `fiche-attaques`,
   `fiche-competences`, `fiche-sept-onglets`, validés avec la disposition du 2026-12-14 ;
@@ -18,7 +22,7 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
 
 Les dessins de la famille (figure du héros, fonds du signe et du bagage) vivent dans
 `sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css`, sur le bandeau de `sources/lieux-et-nuit/` ; le
-filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`, `hotes/kit/creation.ts`).
+filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`, `hotes/kit/pieces.ts`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
 
 La création suit le découpage du code (`src/noyau/creation/vueDeLaCreation.ts:402-413`) : dix étapes, dont « Signe
@@ -50,7 +54,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   qui les répartit, et le pictogramme est le même partout ensuite.
 
 ## creation-caracteristiques (3/10)
-- Les trois états montent le gabarit `creation` du kit (`hotes/kit/creation.ts`) sur les zones de l'hôte : les places
+- Les trois états montent le gabarit `parcours` du kit (`hotes/kit/parcours.ts`) sur les zones de l'hôte : les places
   de la page à `CREATION.chars`, le détail de la Caractéristique pressée à la page de son élément.
 - `creation-caracteristiques` : la méthode en trois plaques avec leur gain (`geste('methode', m)` : « Garder les
   jets +50 PX », « Réassigner les jets +25 PX », « Répartir 100 points » ; LDB 05 l.337-341), « Relancer les dix
@@ -67,7 +71,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   `src/noyau/creation/brouillon.ts:1018` ; `validatePointBuy`, `src/engine/creation.ts:108-131`).
 
 ## creation-signe-astral (4/10)
-- L'état monte le gabarit `creation` du kit à `CREATION.star` : le jet et sa page (les variantes de l'Étoile du
+- L'état monte le gabarit `parcours` du kit à `CREATION.star` : le jet et sa page (les variantes de l'Étoile du
   Sorcier), la liste des signes, les tables au pied, la page du signe pressé au détail sous son fond (`fondDuHeros`,
   `sources/heros/heros.js`, par l'id de donnée). La figure se pose au rang de la page (0,4) : accord de Clément du
   2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7725470133).
@@ -79,7 +83,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - À valider : champ « Dieux » absent.
 
 ## creation-competences-de-race (5/10)
-- L'état monte le gabarit `creation` du kit à `CREATION['skills.race']` : la liste au corps (avec ce qui n'est pas une
+- L'état monte le gabarit `parcours` du kit à `CREATION['skills.race']` : la liste au corps (avec ce qui n'est pas une
   Compétence, langues et spécialisations, rendu par le kit), les comptes des paliers au pied, les cartes au détail, lus
   de la page de chaque choix `palier/<i>` (`pageDeLaCompetence`, `src/hote/creation.ts`).
 - Les douze Compétences de la race, trois pastilles 0 / +3 / +5 chacune ; six cartes au centre ; « Répartition par
@@ -87,7 +91,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   Évaluation 42 à ce stade). « Suivant » fermé, sa raison en bulle au survol.
 
 ## creation-competences-de-carriere (6/10)
-- L'état monte le gabarit `creation` du kit à `CREATION['skills.career']` : les compteurs au corps, ce qu'il reste et
+- L'état monte le gabarit `parcours` du kit à `CREATION['skills.career']` : les compteurs au corps, ce qu'il reste et
   le plafond de la pressée au pied, sa page au détail (Test, spécialisations, texte de `skills.json`).
 - Huit lignes à dix clous et pastilles −/+, « À répartir » ; la Compétence pressée au centre avec ses
   spécialisations (40 Augmentations, 10 au plus : LDB 05 l.535). L'Augmentation de race est une pastille de cire
@@ -96,7 +100,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - À valider : « Suivant » refusé tant qu'il reste des points.
 
 ## creation-talents (7/10)
-- Les trois états montent le gabarit `creation` du kit à `CREATION['skills.talents']` : l'acquis, le choix de la race,
+- Les trois états montent le gabarit `parcours` du kit à `CREATION['skills.talents']` : l'acquis, le choix de la race,
   les tirés (leur jet au dé de leur table, leur état, leur utilisation, leur relance) et le Talent de carrière aux
   rangées ; au détail, la page de l'option choisie (`pageDuTalent`, `src/hote/creation.ts` : Maxi `talentMaxLabel`,
   Tests et description de `talents.json`, le niveau de carrière) et le compteur des sorts qu'elle inclut.
@@ -115,7 +119,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   Sorts du Livre de base montrés, la liste réelle est celle que sert le noyau (`idsDeLaSousListe('spell', 'mineure')`).
 
 ## creation-possessions (8/10)
-- L'état monte le gabarit `creation` du kit à `CREATION.trappings` : la bourse tombée (son dé, le Statut du niveau 1 et
+- L'état monte le gabarit `parcours` du kit à `CREATION.trappings` : la bourse tombée (son dé, le Statut du niveau 1 et
   la formule de son gain, `pageDeLaBourse`, `src/hote/creation.ts`), le choix du niveau, chaque dotation en liste ; au
   détail, le bagage à ses vignettes (fonds de `heros.js`, `DessinsDeLHote.fond`) et l'objet pris.
 - La bourse au dé (1d10 × Standing : LDB 05 l.578), le seul choix réel en trois lignes, la dotation de Classe en
@@ -123,11 +127,12 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - À valider : titre « Le bagage » ; pictogrammes d'objets neufs.
 
 ## creation-identite (9/10)
-- Le gabarit `creation` du kit porte la page à `CREATION.details` : le sexe et le nom (pièce `nom`), le physique à ses
+- L'état monte le gabarit `parcours` du kit à `CREATION.details` : le sexe et le nom (pièce `nom`), le physique à ses
   sceaux (pièce `physique`, le dé de chaque trait et son jet : `jetsDuPhysique`, `src/noyau/creation/brouillon.ts`) ; au
   détail, le héros, son espèce et son Niveau (`etatCivilDuBrouillon`), ses traits, ses lignes écrites, le paraphe
-  (`SIGNATURE`, `hotes/kit/creation.ts`). L'état reste sur `rendu.js` : son rendu validé nomme les trois lignes écrites
-  « 0 », « 1 », « 2 » (rang de `ecrits.map(ecrit)`), le gabarit leur rubrique : l'écart attend la décision de Clément.
+  (`SIGNATURE`, `hotes/kit/pieces.ts`). Les trois lignes écrites portent leur rubrique (Motivation, Ambition à court
+  terme, Ambition à long terme) : décision de Clément du 2026-12-15
+  (https://github.com/MyEdO/game/issues/6916#issuecomment-7727720719).
 - Ce que les dés donnent (sexe, âge 15 + d10 : LDB 05 l.711, taille 145 + 5d10 : l.728, yeux, cheveux), le
   physique en un seul tirage (plaque « Physique aux dés », `tirerLePhysique`, `vueDeLaCreation.ts:83`) ; le nom tiré
   ou écrit (LDB 05 l.590) ; un feuillet signé où s'écrivent Motivation (l.432) et Ambitions (l.732), champs à plume.
@@ -135,12 +140,12 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   `withEtatCivil`, `brouillon.ts:808` ; #3009).
 
 ## creation-presentation (10/10)
-- L'état monte le gabarit `creation` du kit à `CREATION.presentation` : la tête, les Blessures, les réserves, le signe,
+- L'état monte le gabarit `parcours` du kit à `CREATION.presentation` : la tête, les Blessures, les réserves, le signe,
   le Statut et la bourse au corps du choix, lus de la page du héros en création (son état civil, `etatCivilDuBrouillon`,
   et son profil, `profilDuHeros`, `src/hote/creation.ts`) ; ce qui s'écrit au pied ; le profil, les Compétences et les
-  Talents au détail, sous le Niveau de la carrière. La figure ne tient plus de palette : accord de Clément du
-  2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7725481863).
-- Le héros achevé : identité, profil, Compétences, Talents, figure pleine, total des PX, « Engager ».
+  Talents au détail, sous le Niveau de la carrière. Le registre des étapes tient la place de la figure, comme à
+  chaque étape : le héros se montre par son portrait en tête du choix.
+- Le héros achevé : identité, profil, Compétences, Talents, total des PX au registre, « Engager » au coin.
 - À valider : la Motivation et le total des PX du héros en création n'ont pas encore de producteur.
 
 ## progression-depense-d-experience

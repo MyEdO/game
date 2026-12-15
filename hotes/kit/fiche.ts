@@ -31,13 +31,13 @@ import { etiquette, glose, ligne, nom as nomme, rubrique } from './textes';
 export const mesureDesBlessures = (pv: number, max: number): string =>
   `<div class="mesure-des-blessures" data-primitive="mesureDesBlessures">${ligne({ libelle: 'Blessures', valeur: `${pv} / ${max}`, variante: 'mesure', format: 'nombre', dessous: jauge(pv / Math.max(1, max), { taille: 'forte' }) })}</div>`;
 
-/** Une case de Caractéristique : son abréviation, sa valeur, `sous` ce qui se lit sous la valeur (HTML rendu),
- *  `marquee` : cernée de laiton ; `reglage` : son −/+ autour de la valeur (`moinsPlus`) ; `apercu` : son détail au
- *  survol. */
-export interface CaseDeCarac { abr: string; valeur: number | string; sous?: string; marquee?: boolean; reglage?: Reglage; apercu?: Apercu }
-export const caseDeCarac = ({ abr, valeur, sous = '', marquee = false, reglage, apercu }: CaseDeCarac): string => {
+/** Une case de Caractéristique : son abréviation, `sur` ce qui se lit au-dessus de la valeur, sa valeur, `sous` ce qui se
+ *  lit dessous (HTML rendu), `marquee` : cernée de laiton ; `reglage` : son −/+ autour de la valeur (`moinsPlus`) ;
+ *  `apercu` : son détail au survol. */
+export interface CaseDeCarac { abr: string; valeur: number | string; sur?: string; sous?: string; marquee?: boolean; reglage?: Reglage; apercu?: Apercu }
+export const caseDeCarac = ({ abr, valeur, sur = '', sous = '', marquee = false, reglage, apercu }: CaseDeCarac): string => {
   const v = `<span class="v chiffres">${valeur}</span>`;
-  return `<div class="carac${marquee ? ' marquee' : ''}"${apercu ? apercuDe(apercu) : ''} data-primitive="caseDeCarac"><span class="ab">${esc(abr)}</span>${reglage ? moinsPlus(v, reglage) : v}${sous}</div>`;
+  return `<div class="carac${marquee ? ' marquee' : ''}"${apercu ? apercuDe(apercu) : ''} data-primitive="caseDeCarac"><span class="ab">${esc(abr)}</span>${sur}${reglage ? moinsPlus(v, reglage) : v}${sous}</div>`;
 };
 
 /** L'identité : le `portrait` rendu, le `nom`, ses `lignes` (ce qu'il est), une `precision` en note, ses Blessures, le
@@ -309,8 +309,8 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const fermer = z['fiche.gestes']?.find((b) => b.id === 'fermer');
   const cadres = [
     '<div id="mur" class="bois"></div>',
-    cadreA(CADRES['identite-du-heros'], tete, { classe: 'identite-du-heros', attrs: 'id="identite" data-piece="identite-du-heros"' }),
-    cadreA(CADRES['sections-du-heros'], contenu, { tete: onglets(tetes, ouverte?.id ?? '', { place: ancre }), classe: 'sections', attrs: 'id="sections" data-piece="sections-du-heros"' }),
+    cadreA(CADRES['identite-du-heros'], tete, { classe: 'panneau-de-pieces identite-du-heros', attrs: 'id="identite" data-piece="identite-du-heros"' }),
+    cadreA(CADRES['sections-du-heros'], contenu, { tete: onglets(tetes, ouverte?.id ?? '', { place: ancre }), classe: 'panneau-de-pieces sections', attrs: 'id="sections" data-piece="sections-du-heros"' }),
     fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
     o.avis ?? '',
   ].join('');

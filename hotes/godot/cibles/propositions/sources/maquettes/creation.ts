@@ -3,21 +3,20 @@
  * (LDB 05 l.319-464 ; méthodes l.337-341), signe astral (ADE II 03 l.36-63 ; `src/data/stars.json`), Compétences de race
  * (LDB 05 l.484), Compétences de carrière (l.535), Talents (l.484, l.514-531, l.535 ; Magie mineure LDB 10 l.714), possessions
  * (l.542-583), identité (l.432, l.590, l.705-768), présentation. Vue : `rubriquesDeLaPage` (`src/noyau/creation/vueDeLaCreation.ts`).
- * Les étapes Race et Carrière suivent les images proposées (`../../../maquettes/`).
+ * La race (LDB 04 l.87-101 ; `src/data/especes-aleatoires.json`), sa variante (LDB 76 l.45) et la carrière (LDB 05 l.204-212 ;
+ * `src/data/carrieres-aleatoires.json`) ouvrent la création.
  */
-import type { Bouton, Element, Entite, Puce } from '../../../../../../src/hote/elements.ts';
-import { bouton, choix, entite, jauge, jet, ligne, puce } from './elements.ts';
-import type { Acquis, Carac, CreationDuHeros, Ecran, HerosDuGroupe, HerosEnCreation } from './maquette.ts';
+import type { Bouton, Element, Entite, Formulaire, Puce } from '../../../../../../src/hote/elements.ts';
+import { bouton, choix, entite, jauge, jet, ligne, portrait, puce } from './elements.ts';
+import type { Carac, CreationDuHeros, Ecran } from './maquette.ts';
 
 const ETAPES = ['Race', 'Carrière', 'Caractéristiques', 'Signe astral', 'Compétences de race', 'Compétences de carrière', 'Talents', 'Possessions', 'Identité', 'Présentation'];
 
-/** Le groupe en création : le héros neuf se dessine tant qu'il n'a pas de portrait. */
-const groupe = (neuf: Partial<HerosDuGroupe> = {}): HerosDuGroupe[] => [
-  { id: 'bjorn', nom: 'Bjorn', carriere: 'Chasseur', blessures: 16, max: 16 },
-  { id: 'mira', nom: 'Mira', carriere: 'Éclaireuse', blessures: 11, max: 11 },
-  { id: 'esquisse', nom: 'Nouveau héros', carriere: 'Artiste', choisi: true, ...neuf },
-];
+/** La compagnie que le héros rejoint, aux zones de la création : chaque héros, son portrait et ce qu'il est. */
+const COMPAGNIE: Entite[] = [entite('bjorn', 'Bjorn', [portrait('bjorn'), ligne('carriere', 'Chasseur')]), entite('mira', 'Mira', [portrait('mira'), ligne('carriere', 'Éclaireuse')])];
 
+/** Ce qu'une page a retenu au registre du héros : sa rubrique, ce qu'elle retient, ses PX de création. */
+type Acquis = { rubrique: string; valeur?: string; px?: number };
 /** Ce que le héros d'exemple a retenu aux quatre premières étapes. */
 const ACQUIS: Acquis[] = [
   { rubrique: 'Race', valeur: 'Humains (Reiklander)', px: 20 },
@@ -25,18 +24,11 @@ const ACQUIS: Acquis[] = [
   { rubrique: 'Caractéristiques', valeur: 'Jets gardés', px: 50 },
   { rubrique: 'Signe astral', valeur: 'Le Trait du Peintre', px: 25 },
 ];
-const COMPETENCES: Acquis = { rubrique: 'Compétences', valeur: 'Six de race, huit de carrière' };
+/** Ce que les deux pages des Compétences retiennent, chacune la sienne. */
+const COMPETENCES_PAR_PAGE: Acquis[] = [{ rubrique: 'Compétences de race', valeur: 'Six augmentées' }, { rubrique: 'Compétences de carrière', valeur: 'Huit augmentées' }];
 const TALENTS: Acquis = { rubrique: 'Talents', valeur: 'Six acquis' };
-const POSSESSIONS: Acquis = { rubrique: 'Possessions', valeur: 'Sept', bourse: 84 };
-const SUIVANT = { libelle: 'Suivant', principal: true } as const;
-const heros = (acquis: Acquis[], pose: number, refus?: string): HerosEnCreation => ({ acquis, pose, geste: refus ? { ...SUIVANT, refus, survol: true } : SUIVANT });
-
-/* ───────── la présentation, aux zones de la création du kit (`GABARITS.creation`, `hotes/kit/creation.ts`) ───────── */
-/** Ce que le héros présenté a retenu aux quatre premières étapes. */
-const PRESENTE: Acquis[] = [
-  { rubrique: 'Race tirée au d100', valeur: 'Humains (Reiklander)', px: 20 }, { rubrique: 'Carrière tirée au d100', valeur: 'Artiste', px: 50 },
-  { rubrique: 'Caractéristiques', valeur: 'Jets gardés', px: 50 }, { rubrique: 'Signe tiré au d100', valeur: 'Le Trait du Peintre', px: 25 },
-];
+const POSSESSIONS: Acquis = { rubrique: 'Possessions', valeur: 'Sept, et 7/– en bourse' };
+/* ───────── la présentation, aux zones de la création du kit (`GABARITS.parcours`, `hotes/kit/creation.ts`) ───────── */
 /** Une Compétence du héros présenté : sa Caractéristique, son nom nu, sa spécialisation, la valeur de son Test. */
 const competence = ([nom, precision, valeur]: [string, string | null, number], k: number): Puce =>
   ({ ...puce(`competence/${k}`, precision ? `${nom} (${precision})` : nom, String(valeur)), page: entite(nom, nom, precision ? [puce('specialisation', precision, null)] : []) });
@@ -61,7 +53,7 @@ const presentation = (): Element[] => [
   puce('motivation', 'Motivation', 'Peindre ce que nul n’ose regarder'),
 ];
 
-/* ───────── les Caractéristiques, aux zones de la création du kit (`GABARITS.creation`, `hotes/kit/creation.ts`) ───────── */
+/* ───────── les Caractéristiques, aux zones de la création du kit (`GABARITS.parcours`, `hotes/kit/creation.ts`) ───────── */
 const NOMS: [Carac, string][] = [['CC', 'Capacité de Combat'], ['CT', 'Capacité de Tir'], ['F', 'Force'], ['E', 'Endurance'], ['I', 'Initiative'], ['Ag', 'Agilité'], ['Dex', 'Dextérité'], ['Int', 'Intelligence'], ['FM', 'Force Mentale'], ['Soc', 'Sociabilité']];
 /** Les pages de la création, par leur id, dans l'ordre des étapes. */
 const PAGES = ['species', 'career', 'chars', 'star', 'skills.race', 'skills.career', 'skills.talents', 'trappings', 'details', 'presentation'];
@@ -124,25 +116,26 @@ function caracteristiques(methode: Methode, porte: number[]): Element[] {
 
 /** Un acquis du héros en création à la page `page` : sa rubrique, ce qu'il retient, ses PX. */
 const acquisALaPage = (page: string, a: Acquis) => entite(`acquis/${page}`, a.rubrique, [
-  ...(typeof a.valeur === 'string' ? [puce('valeur', a.valeur, null)] : []), ...(a.px ? [gainDePx(`+${a.px} PX`)] : []),
+  ...(a.valeur ? [puce('valeur', a.valeur, null)] : []), ...(a.px ? [gainDePx(`+${a.px} PX`)] : []),
 ]);
 
 /** L'état `nom` de la page `page` de la création : ses éléments `corps`, l'élément `pressee` ouvert, ce que le héros a
- *  acquis à chaque page jusqu'à elle (`acquis`) ; `refus`, celui de la suivante, lu au survol, sinon celui du bouton
- *  `survol` ; `neuf`, ce que le groupe montre du héros neuf, son id et son nom ceux du héros ; `heros`, ce que le héros
- *  porte d'autre ; `avance`, le geste qui avance. */
+ *  acquis à chaque page jusqu'à elle (`acquis`) et la somme de ses PX ; `refus`, celui de la suivante, lu au survol, sinon
+ *  celui du bouton `survol` ; `pages`, celles de la création et leurs noms quand l'espèce en ajoute ; `compagnie`, celle
+ *  que le héros rejoint ; `heros`, son id, son nom et ce qu'il porte d'autre ; `avance`, le geste qui avance. */
 const pageDeLaCreation = (nom: string, page: string, corps: Element[], acquis: Acquis[], pressee: string,
-  { refus, survol = refus && 'suivante', neuf = {}, heros = [], avance = geste('suivante', 'Suivant', refus ?? null) }:
-  { refus?: string; survol?: string; neuf?: Partial<HerosDuGroupe>; heros?: Element[]; avance?: Bouton } = {}): CreationDuHeros => {
-  const rang = PAGES.indexOf(page);
+  { refus, survol = refus && 'suivante', pages = PAGES, etapes = ETAPES, compagnie = COMPAGNIE, heros = entite('heros', 'Nouveau héros', []), avance = geste('suivante', 'Suivant', refus ?? null) }:
+  { refus?: string; survol?: string; pages?: string[]; etapes?: string[]; compagnie?: Entite[]; heros?: Entite; avance?: Bouton } = {}): CreationDuHeros => {
+  const rang = pages.indexOf(page);
   return {
-    nom, gabarit: 'fiche', kit: 'creation', pressee, ...(survol ? { survol } : {}), groupe: groupe(neuf),
+    nom, gabarit: 'fiche', kit: 'parcours', pressee, ...(survol ? { survol } : {}),
     zones: {
-      'creation.titre': [{ ...ligne('page', `${ETAPES[rang]} (${rang + 1}/10)`), etapes: PAGES.map((p, k) => geste(p, ETAPES[k], null, p === page)) }],
+      'creation.titre': [{ ...ligne('page', `${etapes[rang]} (${rang + 1}/${pages.length})`), etapes: pages.map((p, k) => geste(p, etapes[k], null, p === page)) }],
       'creation.corps': corps,
-      'creation.gestes': [geste('precedente', 'Précédent'), avance],
-      'groupe.gestes': [{ ...geste('creer', 'Nouveau héros'), page: entite(neuf.id ?? 'heros', neuf.nom ?? 'Nouveau héros', [...acquis.map((a, k) => acquisALaPage(PAGES[k], a)), ...heros]) }],
-      'groupe.heros': [],
+      'creation.gestes': [...(rang ? [geste('precedente', 'Précédent')] : []), avance],
+      'groupe.gestes': [{ ...geste('creer', 'Nouveau héros'), page: entite(heros.id, heros.nom, [
+        puce('px', 'PX de création', String(acquis.reduce((n, a) => n + (a.px ?? 0), 0))), ...acquis.map((a, k) => acquisALaPage(pages[k], a)), ...heros.elements]) }],
+      'groupe.heros': compagnie,
     },
   };
 };
@@ -274,8 +267,8 @@ const talents = (deuxieme: Tire, sorciere: boolean): Element[] => {
 /** L'état `nom` de la page des Talents, `deuxieme` tiré au milieu ; d'une Sorcière, `sorciere`. La raison de refus
  *  lue au survol : Vivacité au Maxi, ou le dernier sort que le quota ferme. */
 const pageDesTalents = (nom: string, deuxieme: Tire, sorciere: boolean): CreationDuHeros => pageDeLaCreation(nom, 'skills.talents', talents(deuxieme, sorciere),
-  [...(sorciere ? [ACQUIS[0], { rubrique: 'Carrière · Lettrés', valeur: 'Sorcière', px: 50 }, ...ACQUIS.slice(2)] : ACQUIS), COMPETENCES, TALENTS], 'talentDeCarriere',
-  { survol: sorciere ? `sorts/${MINEURS.length - 1}` : 'talentDeCarriere/3', ...(sorciere ? { neuf: { carriere: 'Sorcière' } } : {}) });
+  [...(sorciere ? [ACQUIS[0], { rubrique: 'Carrière · Lettrés', valeur: 'Sorcière', px: 50 }, ...ACQUIS.slice(2)] : ACQUIS), ...COMPETENCES_PAR_PAGE, TALENTS], 'talentDeCarriere',
+  { survol: sorciere ? `sorts/${MINEURS.length - 1}` : 'talentDeCarriere/3' });
 
 /* ───────── les possessions, aux zones de la création du kit ───────── */
 /** Un objet d'exemple : son id (le dessin de sa vignette), son nom, sa spécialisation, sa note. */
@@ -298,8 +291,113 @@ const possessions = (): Element[] => [
     ...COURTISANS.slice(3).map((o, k) => objet(`objet/${k + 4}`, o))]) },
 ];
 
+/* ───────── l'identité, aux zones de la création du kit ───────── */
+/** Une ligne écrite d'id `id`, sous la rubrique `libelle`, son texte ; en saisie, `focus`. */
+const ecrit = (id: string, libelle: string, texte: string, focus = false): Formulaire => ({
+  type: 'formulaire', id, libelle, verbe: 'renommer', focus, refus: null,
+  champs: [{ type: 'saisieTexte', id: 'texte', nom: 'valeur', optionnel: false, ton: 'neutre', libelle, valeur: texte }],
+});
+/** Un trait du physique tiré : son nom, sa valeur ; sa page, le dé de sa table et son jet. */
+const trait = (id: string, nom: string, valeur: string, de: string, n: number) => ({ ...puce(id, nom, valeur), page: entite(id, nom, [puce('de', de, String(n))]) });
+/** Les éléments de la page de l'identité : le sexe, le tirage du nom et sa ligne écrite, le tirage du physique et chaque
+ *  trait tiré ; la Motivation et les Ambitions écrites. */
+const identite = (): Element[] => [
+  choix('sexe', 'Sexe', ['Masculin', 'Féminin'].map((v, k) => geste(`sexe/${k}`, v, null, k === 1))),
+  geste('nom', 'Nom aux dés'),
+  ecrit('nomDuHeros', 'Nom', 'Astrid Altdorfer'),
+  geste('physique', 'Physique aux dés'),
+  trait('age', 'Âge', '23 ans', '15 + d10', 8), trait('taille', 'Taille', '172 cm', '145 + 5d10', 27),
+  trait('yeux', 'Yeux', 'Marron', '2d10', 16), trait('cheveux', 'Cheveux', 'Brun foncé', '2d10', 13),
+  ecrit('motivation', 'Motivation', 'Peindre ce que nul n’ose regarder', true),
+  ecrit('ambition/courte', 'Ambition à court terme', 'Trouver un mécène à Altdorf'),
+  ecrit('ambition/longue', 'Ambition à long terme', 'Voir une de ses toiles au palais impérial'),
+];
+/** L'état civil du héros en création : son espèce, le Niveau de sa carrière et son emblème. */
+const ETAT_CIVIL = [puce('espece', RACE, null), { ...puce('carriere', NIVEAU, null), icone: 'objet/palette' }];
+/** Ce que le héros a retenu à chaque page avant l'identité. */
+const AVANT_L_IDENTITE = [...ACQUIS, ...COMPETENCES_PAR_PAGE, TALENTS, POSSESSIONS];
+
+/* ───────── la race, sa variante et la carrière, aux zones de la création du kit ───────── */
+/** Une option nommée d'un choix : `n`, la pressée ; `plage`, la sienne au dé de la table qui la tire. */
+const options = (id: string, libelle: string, noms: string[], n: number, plages: string[] = []) => choix(id, libelle, noms.map((x, k) => ({
+  ...geste(`${id}/${k}`, x, null, k === n), ...(plages[k] ? { page: entite('option', x, [puce('plage', 'd100', plages[k])]) } : {}),
+})), noms.length > 11 ? 'liste' : 'choix');
+const RACES = ['Humains', 'Halflings', 'Nains', 'Hauts elfes', 'Elfes sylvains'];
+const PLAGES_DES_RACES = ['01–90', '91–94', '95–98', '99', '00'];
+const LIGNEES = { Humains: ['Reiklander', 'Altdorf — Rive Sud', 'Altdorf — Quartier Est', 'Altdorf — Hexxerbezrik', 'Altdorf — Docks', 'Middenheim', 'Middenland', 'Nordland', 'Tiléens', 'Bjornling Norse', 'Sarl Norse', 'Skaeling Norse'], Nains: ['Nains', 'Altdorf', 'Norse'] };
+/** La page d'une race : ce qu'elle est, ses faits, ce que son profil porte, ses Talents, sa description. */
+const pageDeLaRace = (nom: string, sous: string, faits: [string, string][], profil: [string, string][], talents: string[], textes: string[]) => entite('espece', nom, [
+  ligne('sous', sous), ...faits.map(([l, v], k) => puce(`fait/${k}`, l, v)),
+  entite('profil', 'Caractéristiques', profil.map(([c, v]) => puce(c, c, v))), entite('talents', 'Talents', talents.map((x, k) => puce(`talent/${k}`, x, null))),
+  ...textes.map((x, k) => ligne(`texte/${k}`, x)),
+]);
+const DES_HUMAINS = pageDeLaRace('Humains (Reiklander)', 'Douze Compétences de race', [['Mouvement', '4'], ['Points supplémentaires', '3'], ['Destin', '2'], ['Résilience', '1']],
+  [['Toutes', '2d10 + 20']], ['Destinée', 'Affable ou Perspicace', '3 Talents aléatoires'],
+  ['Les humains constituent la race civilisée la plus répandue du Vieux Monde. Depuis les plaines des Royaumes estaliens aux provinces gelées de Kislev, les humains occupent chaque région du continent, et ils y prospèrent. Le plus grand et le plus puissant royaume humain est l\'Empire, une mosaïque de provinces puissantes couvertes de forêts apparemment sans fin. Situé au cœur de l\'Empire, le Reikland en est la région la plus riche et la plus cosmopolite.']);
+const DES_NAINS = pageDeLaRace('Nains', 'Douze Compétences de race', [['Mouvement', '3'], ['Points supplémentaires', '2'], ['Destin', '0'], ['Résilience', '2']],
+  [['CC', '+30'], ['E', '+30'], ['Dex', '+30'], ['FM', '+40'], ['Ag', '+10'], ['Soc', '+10'], ['Les autres', '+20']], ['Costaud', 'Déterminé ou Obstiné', 'Lire/Écrire ou Impitoyable', 'Résistance à la magie', 'Vision nocturne'],
+  ['Les nains, ou Dawi, le nom qu\'ils se donnent – sont légendairement bourrus et têtus. Bien que la majorité vive dans de vastes constructions à flanc de montagne, connues sous le nom de « forteresses », la plupart des grandes villes et la capitale du Reikland abritent également des populations naines.']);
+const TIRER_LA_RACE = { ...geste('tirage', 'Race au d100 (+20 PX)'), page: entite('tirage', 'Race au d100', [gainDePx('+20 PX')]) };
+const RACE_TIREE = jet('tirage', { libelle: 'Race au d100', resultat: '14', detail: 'Humains (Reiklander)' });
+/** Les éléments de la page de la race : le tirage ou le jet tombé, les races à leur plage, la lignée de la choisie, sa
+ *  page et le gain de la tirée gardée. */
+const race = (tirage: Element, choisie?: 'Humains' | 'Nains', gardee = false): Element[] => [
+  tirage, options('famille', 'Race', RACES, choisie ? RACES.indexOf(choisie) : -1, PLAGES_DES_RACES),
+  ...(choisie ? [options('lignee', 'Lignée', LIGNEES[choisie], 0), { ...puce('espece', choisie === 'Nains' ? 'Nains' : 'Humains (Reiklander)', null), page: choisie === 'Nains' ? DES_NAINS : DES_HUMAINS }] : []),
+  ...(gardee ? [puce('px', 'PX de création', '+20 PX')] : []),
+];
+
+const PAGES_DU_GOR = ['species', 'variante', ...PAGES.slice(1)];
+const ETAPES_DU_GOR = ['Race', 'Variante', ...ETAPES.slice(1)];
+const FACULTATIFS: [string, string][] = [['Aucune variante', ''], ['Armure 2', 'La créature est protégée par une armure ou une peau épaisse. Elle a Indice PA à toutes ses Localisations.'], ['Corruption (Mineure)', ''], ['Infecté', ''], ['Parasité', ''], ['Taille (Grande)', '']];
+/** Les éléments de la page de la variante : le tirage, aucune ou chaque Facultatif offert, la page du choisi. */
+const variante = (n: number): Element[] => [
+  geste('tirage', 'Tirer la variante'), options('variante', 'Variante', FACULTATIFS.map(([x]) => x), n),
+  { ...puce('varianteChoisie', FACULTATIFS[n][0], null), page: entite('varianteChoisie', FACULTATIFS[n][0], [ligne('sous', 'Trait facultatif des Gors'), ligne('texte/0', FACULTATIFS[n][1])]) },
+];
+
+const CLASSES = ['Citadins', 'Courtisans', 'Guerriers', 'Itinérants', 'Lettrés', 'Riverains', 'Roublards', 'Ruraux'];
+const CARRIERES = { Courtisans: ['Artiste', 'Conseiller', 'Duelliste', 'Émissaire', 'Espion', 'Intendant', 'Noble', 'Serviteur'], Riverains: ['Batelier', 'Contrebandier', 'Débardeur', 'Femme du fleuve', 'Marin', 'Naufrageur', 'Nautonier', 'Patrouilleur fluvial'] };
+const TEXTE_DE_L_ARTISTE = ['Vous possédez un talent artistique inné, un de ceux qui transcendent la vie de tous les jours et qui exaltent l\'âme d\'autrui.',
+  'Les Artistes utilisent leurs talents – pour la peinture, la sculpture, l\'écriture ou autre – pour créer des œuvres d\'art raffinées. Souvent, ils débutent leur Carrière en tant qu\'Étudiants en Arts auprès d\'Artistes de renom, même si certains sont déjà de purs prodiges.'];
+/** La page d'une carrière : sa Classe et son premier niveau, son Statut et sa dotation, ses Augmentations, ses
+ *  Compétences, ses Talents, sa description. */
+const pageDeLaCarriere = (nom: string, sous: string, statut: string, dotation: string, augmentations: string[], competences: string[], talentsDuNiveau: string[], textes: string[]) => entite('carriereChoisie', nom, [
+  ligne('sous', sous), puce('fait/statut', 'Statut', statut), puce('fait/dotation', 'Dotation', dotation),
+  entite('profil', 'Augmentations', augmentations.map((c) => puce(c, c, null))),
+  entite('competences', 'Compétences', competences.map((x, k) => puce(`competence/${k}`, x, null))),
+  entite('talents', 'Talents', talentsDuNiveau.map((x, k) => puce(`talent/${k}`, x, null))),
+  ...textes.map((x, k) => ligne(`texte/${k}`, x)),
+]);
+const DE_L_ARTISTE = pageDeLaCarriere('Artiste', 'Courtisans · Artiste Apprentie', 'Argent 1', 'Pinceau, Ciseau ou Plume d\'oie', ['F', 'I', 'Dex'],
+  ['Art', 'Calme', 'Discrétion (Urbaine)', 'Évaluation', 'Perception', 'Ragot', 'Résistance', 'Résistance à l\'alcool'], ['Artiste', 'Infatigable', 'Persévérant', 'Vivacité'], TEXTE_DE_L_ARTISTE);
+const DU_CONTREBANDIER = pageDeLaCarriere('Contrebandier', 'Riverains · Coureuse de rivières', 'Bronze 2', 'Cinq objets, dont un au choix', ['Ag', 'Dex', 'FM'],
+  ['Athlétisme', 'Calme', 'Discrétion', 'Natation', 'Ramer', 'Résistance à l\'alcool', 'Subornation', 'Voile'], ['Bon marcheur (Marécages)', 'Criminel', 'Infatigable', 'Pêcheur'],
+  ['Vous faites de la contrebande de cargaisons, cherchant à éviter les taxes et esquiver les patrouilleurs fluviaux afin d\'encaisser le maximum de bénéfice.']);
+/** Les éléments de la page de la carrière : le tirage, ou ses jets `jets`, leurs tirées (`tirees`, la `n`ᵉ choisie) et la
+ *  relance `relance` ; les classes, les carrières de celle de la choisie ; ce qui ouvre le choix ; la page de la choisie. */
+const carriere = (jets?: { resultat: string; tirees: string[]; relance: string }, classe?: keyof typeof CARRIERES, n = 0, page?: Entite): Element[] => [
+  ...(jets
+    ? [jet('tirage', { libelle: 'Carrière au d100', resultat: jets.resultat }), geste('relance', jets.relance), options('tirees', 'Tirées', jets.tirees, classe ? jets.tirees.indexOf(CARRIERES[classe][n]) : -1)]
+    : [{ ...geste('tirage', 'Carrière au d100 (+50 PX)'), page: entite('tirage', 'Carrière au d100', [gainDePx('+50 PX')]) }]),
+  options('classe', 'Classe', CLASSES, classe ? CLASSES.indexOf(classe) : -1),
+  ...(classe ? [options('carriere', 'Carrière', CARRIERES[classe], n)] : []),
+  geste('restrictions', 'Ignorer les restrictions de race'), geste('cotiers', 'Côtiers à la place des Riverains', jets ? 'Avant le premier jet de carrière.' : null),
+  ...(page ? [{ ...puce('carriereChoisie', page.nom, null), page }] : []),
+];
+const TIREE = ACQUIS[0];
+
 export default {
   etats: [
+    pageDeLaCreation('creation-race', 'species', race(TIRER_LA_RACE), [], 'espece', { refus: 'Choisissez une race, ou tirez-la.' }),
+    pageDeLaCreation('creation-race-tiree', 'species', race(RACE_TIREE, 'Humains', true), [TIREE], 'espece'),
+    pageDeLaCreation('creation-race-choisie', 'species', race(RACE_TIREE, 'Nains'), [{ rubrique: 'Race', valeur: 'Nains' }], 'espece'),
+    pageDeLaCreation('creation-race-premier-heros', 'species', race(RACE_TIREE, 'Humains', true), [TIREE], 'espece', { compagnie: [] }),
+    pageDeLaCreation('creation-variante', 'variante', variante(1), [{ rubrique: 'Race', valeur: 'Gors' }, { rubrique: 'Variante', valeur: 'Armure 2' }], 'varianteChoisie', { pages: PAGES_DU_GOR, etapes: ETAPES_DU_GOR }),
+    pageDeLaCreation('creation-carriere', 'career', carriere(), [TIREE], 'carriereChoisie', { refus: 'Choisissez une carrière, ou tirez-la.' }),
+    pageDeLaCreation('creation-carriere-tiree', 'career', carriere({ resultat: '14', tirees: ['Artiste'], relance: 'Deux jets de plus (+25 PX)' }, 'Courtisans', 0, DE_L_ARTISTE), [TIREE, ACQUIS[1]], 'carriereChoisie'),
+    pageDeLaCreation('creation-carriere-trois-jets', 'career', carriere({ resultat: '14 · 62 · 31', tirees: ['Artiste', 'Contrebandier', 'Soldat'], relance: 'Relancer' }, 'Riverains', 1, DU_CONTREBANDIER),
+      [TIREE, { rubrique: 'Carrière · Riverains', valeur: 'Contrebandier', px: 25 }], 'carriereChoisie'),
     pageDesCaracteristiques('creation-caracteristiques', 'garder', JETS, ACQUIS[2]),
     pageDesCaracteristiques('creation-caracteristiques-reassigner', 'reassigner', [9, 8, 7, 13, 14, 10, 16, 12, 11, 15], { rubrique: 'Caractéristiques', valeur: 'Jets réassignés', px: 25 }),
     pageDesCaracteristiques('creation-caracteristiques-points', 'points', [9, 8, 7, 13, 14, 10, 16, 10, 4, 5], { rubrique: 'Caractéristiques', valeur: 'Cent points répartis' }, 'Répartition des 100 Points : total 96/100 Points.'),
@@ -310,20 +408,8 @@ export default {
     pageDesTalents('creation-talents', { de: 24, nom: 'Chanceux' }, false),
     pageDesTalents('creation-talents-doublon', { de: 68, nom: 'Perspicace', etat: 'Maxi atteint : sans effet si gardé', relance: 'Relancer Perspicace' }, false),
     pageDesTalents('creation-talents-sorts-mineurs', { de: 24, nom: 'Chanceux' }, true),
-    pageDeLaCreation('creation-possessions', 'trappings', possessions(), [...ACQUIS, COMPETENCES, TALENTS, { rubrique: 'Possessions', valeur: 'Sept, et 7/– en bourse' }], 'bagage'),
-    {
-      nom: 'creation-identite', gabarit: 'fiche', etapes: ETAPES, rang: 9,
-      page: {
-        etape: 'identite', sexe: { valeurs: ['Masculin', 'Féminin'], tenue: 1 }, nom: 'Astrid Altdorfer',
-        physique: [{ de: 8, nom: 'Âge', formule: '15 + d10', valeur: '23 ans' }, { de: 27, nom: 'Taille', formule: '145 + 5d10', valeur: '172 cm' }, { de: 16, nom: 'Yeux', formule: '2d10', valeur: 'Marron' }, { de: 13, nom: 'Cheveux', formule: '2d10', valeur: 'Brun foncé' }],
-        ecrits: [{ nom: 'Motivation', texte: 'Peindre ce que nul n’ose regarder', saisi: true }, { nom: 'Ambition à court terme', texte: 'Trouver un mécène à Altdorf' }, { nom: 'Ambition à long terme', texte: 'Voir une de ses toiles au palais impérial' }],
-        espece: 'Humains (Reiklander)', carriere: 'Artiste Apprentie', marque: 'palette',
-      },
-      heros: { ...heros([...ACQUIS, COMPETENCES, TALENTS, POSSESSIONS], 0.9), nom: 'Astrid Altdorfer' }, groupe: groupe({ nom: 'Astrid Altdorfer' }),
-    },
-    pageDeLaCreation('creation-presentation', 'presentation', presentation(), PRESENTE, 'nom', {
-      neuf: { id: 'astrid', nom: 'Astrid Altdorfer', blessures: 10, max: 10 }, heros: [entite('acquis/presentation', 'PX de création', [gainDePx('145 PX')]), ...ASTRID],
-      avance: geste('engager', 'Engager'),
-    }),
+    pageDeLaCreation('creation-possessions', 'trappings', possessions(), [...ACQUIS, ...COMPETENCES_PAR_PAGE, TALENTS, POSSESSIONS], 'bagage'),
+    pageDeLaCreation('creation-identite', 'details', identite(), AVANT_L_IDENTITE, 'age', { heros: entite('heros', 'Astrid Altdorfer', ETAT_CIVIL) }),
+    pageDeLaCreation('creation-presentation', 'presentation', presentation(), AVANT_L_IDENTITE, 'nom', { heros: entite('astrid', 'Astrid Altdorfer', ASTRID), avance: geste('engager', 'Engager') }),
   ],
 } satisfies Ecran;
