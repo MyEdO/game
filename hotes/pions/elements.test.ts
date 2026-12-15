@@ -17,7 +17,7 @@ import { sceneDuColporteur } from '../../src/noyau/marchand.testkit';
 import { composerLeJeu } from '../../src/hote/catalogue';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { zonesDeLEtat } from '../../src/hote/ecran.testkit';
-import type { CompendiumOuvert, Jeu, PanneauDeLHote } from '../../src/hote/elements';
+import { bouton, type CompendiumOuvert, type Jeu, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { t } from '../../src/i18n';
 import { tenueDesJetons } from '../../src/hote/partie';
@@ -28,7 +28,9 @@ import { ICON_DEFS } from '../../src/data/schemas/icons';
 import { DESSINS_DES_MOTIFS } from '../../src/data/schemas/motifs';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
+import { menerLaCreation } from './creation.testkit';
 import { dessinerLesZones } from './elements';
+import { monterLaGestion } from './pageDeGestion';
 
 /** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */
 const DESSINS: DessinsDeLHote = {
@@ -57,8 +59,8 @@ function auBourg(etat: Partial<EtatDeJeu> = {}, conditions: Combatant['condition
 }
 
 /** L'écran de `o` rendu dans un conteneur, rejoué à chaque jeu de ses éléments (`jouerLeJeu`) : la fiche ouverte au
- *  gabarit du kit, sa section `pressee` ouverte, comme la page de gestion (`monterLaGestion`) ; les autres zones en
- *  panneaux (`dessinerLesZones`). */
+ *  gabarit du kit, sa section `pressee` ouverte, et la création au gabarit `parcours` hors d'une fenêtre, comme la page de
+ *  gestion (`monterLaGestion`) ; les autres zones en panneaux (`dessinerLesZones`). */
 function ecran(o: PartieDeLHote) {
   const racine = document.createElement('div');
   let panneau: PanneauDeLHote = null;
@@ -66,7 +68,8 @@ function ecran(o: PartieDeLHote) {
   let pressee = '';
   const rendre = () => {
     const z = zonesDeLEtat(o.partie.etat(), panneau);
-    racine.innerHTML = z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee }) : dessinerLesZones(z, DESSINS);
+    racine.innerHTML = z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee })
+      : z['creation.corps'].length && !z['fenetre.gestes'].length ? monterLeGabarit('parcours', z, DESSINS) : dessinerLesZones(z, DESSINS);
   };
   brancherLesElements(racine, (jeu) => {
     try {
@@ -88,7 +91,7 @@ function ecran(o: PartieDeLHote) {
   const appel = (verbe: string, ...args: unknown[]) => (jeu: Jeu) => 'type' in jeu && jeu.type === verbe && args.every((a, i) => jeu.args[i] === a);
   /** Clique la plaque armée de chaque fenêtre, tant qu'une fenêtre se dessine. */
   const viderLesFenetres = () => {
-    for (let n = 0; fenetreADessiner(o.partie.etat()) && n < 20; n++) cliquer(racine.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee'));
+    for (let n = 0; fenetreADessiner(o.partie.etat()) && n < 40; n++) cliquer(racine.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee'));
   };
   /** Ouvre la section `id` de la fiche. */
   const presser = (id: string) => {
@@ -266,52 +269,34 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     });
   });
 
-  it('la création d’un héros, page après page, jusqu’à son engagement au groupe', () => {
+  it('la création d’un héros au gabarit `parcours` : la frise à sa première page, le registre de son porteur, ses gestes de pas, le groupe en bande ; menée page après page, le héros engagé au groupe', () => {
     const o = auBourg({ lieuOuvert: false, tailleDuGroupe: 2 });
     const e = ecran(o);
-    /** Les éléments posés à même le corps de la page. */
-    const corps = () => [...e.racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] > [data-element]')];
-    const nom = 'Eva <de la Lune> & Étoiles';
-    const libre = (b: HTMLElement) => !b.hasAttribute('disabled') && b.getAttribute('aria-pressed') !== 'true';
-    const valeurs = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('button[data-jeu]')];
-    const choix = () => corps().filter((c) => c.dataset.element === 'choix' || c.dataset.element === 'liste');
-    const suivante = () => e.racine.querySelector<HTMLElement>('[data-zone="creation.gestes"] [data-id="suivante"]');
-    /** Le premier choix sans valeur tenue, à sa première valeur libre ; à défaut, le premier bouton libre. */
-    const aTrancher = () => {
-      const ouvert = choix().find((c) => !valeurs(c).some((b) => b.getAttribute('aria-pressed') === 'true'));
-      return ouvert ? valeurs(ouvert).find(libre) : corps().find((c) => c.dataset.element === 'bouton' && libre(c));
-    };
     e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="groupe.gestes"] [data-id="creation"]'));
-    for (let page = 0; page < 12 && suivante(); page++) {
-      const formulaire = corps().find((c) => c.dataset.id === 'nomDuHeros');
-      if (formulaire) {
-        const champ = formulaire.querySelector<HTMLInputElement>('[data-saisie="saisieTexte"] input')!;
-        expect(champ.value).toBe('');
-        champ.value = 'Eva';
-        e.cliquer(formulaire.querySelector<HTMLElement>('[data-a="formulaire"]'));
-        const reprise = corps().find((c) => c.dataset.id === 'nomDuHeros')!;
-        const saisie = reprise.querySelector<HTMLInputElement>('[data-saisie="saisieTexte"] input')!;
-        expect(saisie.value).toBe('Eva');
-        saisie.value = nom;
-        expect(reprise.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))).toBe(false);
-        expect(o.partie.etat().creation?.brouillon.label).toBe(nom);
-      }
-      for (const id of ['tirage', 'defaut', 'bourse', 'physique']) {
-        const tirage = corps().find((c) => c.dataset.element === 'bouton' && c.dataset.id === id && !c.hasAttribute('disabled'));
-        if (tirage) e.cliquer(tirage);
-        e.viderLesFenetres();
-      }
-      const augmentation = choix().find((c) => c.dataset.id!.startsWith('augmentation/'));
-      if (augmentation) e.cliquer(valeurs(augmentation).find((b) => b.textContent === '5'));
-      const destin = choix().find((c) => c.dataset.id === 'destin');
-      if (destin) e.cliquer(valeurs(destin).reverse()[0]);
-      for (let n = 0; n < 40 && suivante()!.hasAttribute('disabled'); n++) e.cliquer(aTrancher());
-      e.cliquer(suivante());
-    }
-    e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="creation.gestes"] [data-id="engager"]:not([disabled])'));
+    const piece = (nom: string) => e.racine.querySelector<HTMLElement>(`[data-piece="${nom}"]`);
+    const etapes = [...piece('etapes')!.querySelectorAll<HTMLElement>('.etape')];
+    expect(etapes.map((x) => x.className), 'la frise : la première page en cours, les autres à venir')
+      .toEqual(etapes.map((_, k) => `etape ${k ? 'a-venir' : 'en-cours'}`));
+    expect(piece('etapes')!.querySelector('.croix [data-id="creation"]'), 'la croix qui abandonne la création').not.toBeNull();
+    expect(piece('registre-des-etapes')!.querySelectorAll('.etape-du-registre').length, 'le registre, une ligne par page').toBe(etapes.length);
+    expect(piece('pas-du-parcours')!.querySelector('[data-id="suivante"]')?.hasAttribute('disabled'), 'la suivante fermée, la race à choisir').toBe(true);
+    expect(piece('groupe-en-bande')!.textContent, 'le groupe en bande').toContain(o.partie.etat().party[0].label);
+    menerLaCreation(e.racine, e.cliquer, () => o.partie.etat(), e.viderLesFenetres);
     expect(o.partie.etat().party).toHaveLength(2);
-    expect(o.partie.etat().party.map(h => h.label)).toContain(nom);
     expect(e.panneau()).toBeNull();
+  });
+
+  it('la création montrée par la page de gestion porte le menu de la partie que sa vue lui donne, comme la fondation (#6916)', () => {
+    const o = auBourg({ lieuOuvert: false, tailleDuGroupe: 2 });
+    const { panneau } = jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, null);
+    const racine = document.createElement('div');
+    const { afficher } = monterLaGestion(racine, DESSINS, () => {});
+    const zones = zonesDeLEtat(o.partie.etat(), panneau);
+    afficher({ type: 'panneau', refus: null, menu: bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }), zones });
+    expect(racine.querySelector('[data-piece="etapes"]'), 'au gabarit `parcours`').not.toBeNull();
+    expect(racine.querySelector('[data-piece="coins"] > .coin-de-partie #menu-de-partie [data-id="sauvegardes"]'), 'le menu de la partie au coin de l’écran').not.toBeNull();
+    afficher({ type: 'panneau', refus: null, zones });
+    expect(racine.querySelector('.coin-de-partie'), 'sans menu, aucun coin').toBeNull();
   });
 
   it('un appel qui demande un héros (`heros_a_creer`), le groupe plein : aucune création ne se montre, le refus d’ouvrir dit au bouton « Nouveau héros » (#6048)', () => {

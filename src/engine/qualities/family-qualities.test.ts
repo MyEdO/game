@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, composer } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { idDe } from '../../data/schemas/grammaire/ref';
@@ -10,29 +11,35 @@ const source = { book: 'livre-de-base', page: 296 } as const;
 const cat = catalogueDeTest({
   'weaponGroups.json': [
     {
-      id: 'escrime', type: 'weaponGroups', label: 'Escrime', kind: 'weapon', source,
-      qualities: [{ id: 'rapide' }, { id: 'empaleuse' }],
+      id: 'poudre-noire', type: 'weaponGroups', label: 'Poudre noire', kind: 'weapon', source,
+      qualities: [{ id: 'a-poudre-noire' }, { id: 'devastatrice' }],
+    },
+    {
+      id: 'explosifs', type: 'weaponGroups', label: 'Explosifs', kind: 'weapon', source,
+      variants: [{ when: { coeur: '5e' }, source, qualities: [{ id: 'a-poudre-noire' }, { id: 'devastatrice' }] }],
     },
     { id: 'base', type: 'weaponGroups', label: 'Base', kind: 'weapon', source },
   ],
 });
+const cat5e = composer(bibliothequeDe(cat), { regles: {}, coeur: '5e' });
 
 describe('resolveQualities — qualités de famille', () => {
-  it('rapière : Rapide et Empaleuse viennent de la famille', () => {
-    const rapiere = { subType: 'escrime', qualities: [] };
-    expect(resolveQualities(rapiere, cat).map((r) => r.id).sort()).toEqual(['empaleuse', 'rapide']);
-  });
-
-  it('fleuret : la famille et les qualités propres sont fusionnées sans doublon', () => {
-    const fleuret = { subType: 'escrime', qualities: [{ id: 'pointue' }, { id: 'inoffensive' }] };
-    expect(resolveQualities(fleuret, cat).map((r) => r.id).sort()).toEqual(['empaleuse', 'inoffensive', 'pointue', 'rapide']);
+  it('les Qualités du Groupe s’ajoutent après celles de l’arme', () => {
+    const pistolet = { subType: 'poudre-noire', qualities: [{ id: 'pistolet' }] };
+    expect(resolveQualities(pistolet, cat).map((r) => r.id)).toEqual(['pistolet', 'a-poudre-noire', 'devastatrice']);
   });
 
   it('la qualité propre prime sur celle de la famille de même id', () => {
-    const arme = { subType: 'escrime', qualities: [{ id: 'empaleuse', value: 2 }] };
+    const arme = { subType: 'poudre-noire', qualities: [{ id: 'devastatrice', value: 2 }] };
     const resolved = resolveQualities(arme, cat);
-    expect(resolved.filter((r) => r.id === 'empaleuse').map((r) => r.indice)).toEqual([2]);
-    expect(resolved.map((r) => r.id)).toContain('rapide');
+    expect(resolved.filter((r) => r.id === 'devastatrice').map((r) => r.indice)).toEqual([2]);
+    expect(resolved.map((r) => r.id)).toContain('a-poudre-noire');
+  });
+
+  it('les Qualités d’un Groupe se lisent sous le cœur de la partie (variante de cœur)', () => {
+    const bombe = { subType: 'explosifs', qualities: [{ id: 'dangereuse' }] };
+    expect(resolveQualities(bombe, cat).map((r) => r.id)).toEqual(['dangereuse']);
+    expect(resolveQualities(bombe, cat5e).map((r) => r.id)).toEqual(['dangereuse', 'a-poudre-noire', 'devastatrice']);
   });
 
   it('un groupe sans qualité de famille laisse les qualités propres seules', () => {
@@ -65,7 +72,7 @@ describe('resolveQualities — qualités de famille', () => {
       'qualities.json': [definition],
       'weaponGroups.json': [{ ...groupe, qualities: [{ id: idLu.data, value: 2 }] }],
     });
-    const arme = { weaponGroup: idGroupe, subType: 'escrime', qualities: [] };
+    const arme = { weaponGroup: idGroupe, subType: 'poudre-noire', qualities: [] };
 
     function lire(cat: Catalogue) {
       const [qualite] = resolveQualities(arme, cat);

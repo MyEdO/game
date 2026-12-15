@@ -105,8 +105,7 @@ import {
   rangedDefenseModes,
   rollRangedAttacker,
   combatValue,
-  hasWeaponGroupSkill,
-  weaponGroupSkillMode,
+  manieSansAugmentation,
   attackModifiers,
   rollMeleeAttacker,
   rollDisengageAttack,
@@ -774,7 +773,7 @@ import {
   temperatureDef,
 } from '../engine/travelStages';
 import { exposureShelterFromTent, exposureTestCount, type ExposureKind, type ExposureSeverity } from '../engine/exposure';
-import { groupeAPoudre, isThrownWeapon, maniementRetenu } from '../engine/weaponGroup';
+import { groupeAPoudre, isThrownWeapon, maniementRetenu, sansAugmentationDuGroupe } from '../engine/weaponGroup';
 import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, estUnEspaceClos, Pt } from './monde/path';
 import { terrainEntree } from './monde/terrain';
 import { casesDansLaPortee, chebyshev, porteeEnCases } from '../engine/grid';
@@ -1112,8 +1111,7 @@ export function weaponContextOf(attacker: Combatant, w: Weapon, target: Combatan
   return {
     charged: !!attacker.chargedThisTurn,
     mounted: !!attacker.mountId,
-    hasGroupSkill: hasWeaponGroupSkill(attacker, w, w.type === 'distance' ? 'distance' : 'melee', cat),
-    groupSkillMode: weaponGroupSkillMode(attacker, w, w.type === 'distance' ? 'distance' : 'melee', cat), // LDB 62 l.184/188
+    sansAugmentation: manieSansAugmentation(attacker, w, w.type === 'distance' ? 'distance' : 'melee', cat), // LDB 62 l.139 ; CRB 086 l.19
     auContact: !!target && areInContact(attacker, target),
     improvised: !!target && ramVsNonDoor(w, target, cat), // Bélier hors-porte → improvisée (ADE II 8 l.249)
     // Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.720) : choix joueur (`opts`, #476) GATÉ sur
@@ -1149,7 +1147,7 @@ function effectifDeLArmeSuffisant(active: Combatant, arme: Weapon, combatants: C
   return !poste || arme.uid !== poste.item.uid || pushCrewOk(poste, arme, combatants, cat);
 }
 
-interface RefusDuTir { reason: 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'engaged' | 'interdite'; detail: string; need?: string }
+interface RefusDuTir { reason: 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'engaged' | 'interdite' | 'sans-specialisation'; detail: string; need?: string }
 
 /** Tir refusé, quel que soit le porteur — LÉGALITÉ de l'arme employée (tir en étant *Engagé*, `LDB 14 l.41` ; armes à distance
  *  bannies de la rencontre) ou RESSOURCE : arme à défaut Recharge non chargée (LDB 62 l.335) ou plus
@@ -1213,6 +1211,9 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
   if (conditionGating(active, catalogueDu(get())).interdit.has(w.type === 'distance' ? 'distance' : 'melee'))
     return { reason: 'interdite', detail: tr('cf.refusAttaqueInterdite', { name: nomDe(active), arme: w.label }) };
   if (w.type !== 'distance') return null;
+  // Sans la Spé du Groupe, aucun Test de Projectiles, sauf un Groupe maniable sans Augmentation. LDB 62 l.180 ; CRB 086 l.104
+  if (manieSansAugmentation(active, w, 'distance', catalogueDu(get())) && !sansAugmentationDuGroupe(w, catalogueDu(get())))
+    return { reason: 'sans-specialisation', detail: tr('cf.refusSansSpecialisation', { name: nomDe(active), arme: w.label }) };
   // Tir en étant *Engagé* : impossible sauf Atout d'arme Pistolet (`LDB 14 l.41`, `LDB 62 l.284-285`).
   // Refus AVANT les gates de ressource : recharger ne débloquerait rien.
   if (isEngaged(active, b?.combatants ?? []) && !canFireWhileEngaged(w, catalogueDu(get())))
@@ -1525,7 +1526,7 @@ export function attackEnv(
   // L'espace clos de l'attaquant, au rang d'Allonge de son arme : LDB 14 l.74 ; CRB 036 l.168 ; LDB 10 « Combattant en espace clos ».
   const rang = meleeReachRank(weapon);
   const moyenne = REACH_IDS.indexOf('moyenne');
-  if (rang !== null && rang >= moyenne && !reglesIgnorees(attacker, cat).has('espace-clos') && estUnEspaceClos(scene, caseAttaquant, cat))
+  if (rang !== null && rang >= moyenne && !reglesIgnorees(attacker, weapon, cat).has('espace-clos') && estUnEspaceClos(scene, caseAttaquant, cat))
     poser(ligneDeRegle('espace-clos', rang > moyenne ? 'allonge-superieure' : 'allonge-moyenne', { canal }, cat));
   // Le coup par-dessus une arête : arbitrages #4105 du 2026-11-13 et #4291 du 2026-11-15 ; croisée, règle `combat-croisee-melee-difficulte`.
   if (corpsA && corpsC) {
@@ -1575,7 +1576,7 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
     ? (['combat-rapproche-dans-le-noir', 'obscurite'] as const).map((cle) => ligneDeRegle('cible-dissimulee', cle, { canal: 'melee' }, cat))
     : [];
   const rang = meleeReachRank(armeDeParade);
-  const clos = rang !== null && rang > REACH_IDS.indexOf('moyenne') && !reglesIgnorees(defenseur, cat).has('espace-clos') && estUnEspaceClos(s.scene!, caseDuDefenseur, cat)
+  const clos = rang !== null && rang > REACH_IDS.indexOf('moyenne') && !reglesIgnorees(defenseur, armeDeParade, cat).has('espace-clos') && estUnEspaceClos(s.scene!, caseDuDefenseur, cat)
     ? [ligneDeRegle('espace-clos', 'parade-allonge-superieure', { canal: 'melee' }, cat)]
     : [];
   const plusGrand = attaquant.swarm || defenseur.swarm ? null : ligneParSeuil('defense-contre-les-grosses-creatures', sizeGap(attaquant.size, defenseur.size, cat), cat);
@@ -1641,7 +1642,7 @@ export function resolveAttack(
     // Les lignes de contexte de la défense que le jet lit, à l'arme avec laquelle il parera (`parryWeaponOf`), l'Esquive
     // fût-elle la meilleure défense ; rendues pour que l'attente les fige.
     const auTir = bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, bouclierDuBinomeEnJeu(get(), target, cat), cat);
-    const lignesDeDefense = defenseEnv(s, target, attacker, parryWeaponOf(target, { parryWeaponUid: auTir?.parryWeapon?.uid }));
+    const lignesDeDefense = defenseEnv(s, target, attacker, parryWeaponOf(target, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat));
     const modsDR = visibiliteDeLAttaque(get, weapon, dist * mpt, tirIndirect);
     // LDB 14 l.106
     if (dansLeTas) {
@@ -1670,7 +1671,7 @@ export function resolveAttack(
   // fenêtre réactive (`maybeOpenDefense`, chemin IA) opposera le jet de défense au jet figé.
   const surfaced = defenseSurfaced(get(), target);
   const defense = surfaced || sansOpposition ? 'aucune' : feinte ? 'social' : bestDefenseMode(target, cat);
-  const lignesDeDefense = defenseEnv(s, target, attacker, defaultParryWeapon(target));
+  const lignesDeDefense = defenseEnv(s, target, attacker, defaultParryWeapon(target, cat));
   return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense, ...(feinte && !surfaced ? { sub: substitutionJetee(target, feinte.id, cat) } : {}), location, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
 }
 
@@ -1728,12 +1729,12 @@ export function resolveDualSecond(
     // Les lignes de contexte de la défense que le jet lit, à l'arme avec laquelle il parera (`parryWeaponOf`), l'Esquive
     // fût-elle la meilleure défense ; rendues pour que l'attente les fige.
     const auTir = bestRangedDefense(resolveTrapping, attacker, target, arme, dist, true, mpt, bouclierDuBinomeEnJeu(get(), target, cat), cat);
-    const lignesDeDefense = defenseEnv(s, target, attacker, parryWeaponOf(target, { parryWeaponUid: auTir?.parryWeapon?.uid }));
+    const lignesDeDefense = defenseEnv(s, target, attacker, parryWeaponOf(target, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat));
     const res = resolveRanged(resolveTrapping, attacker, target, arme, battleRng(), dist, opts?.location, env, defenseAutoDuTir(get, target, auTir, lignesDeDefense), mpt, false, visibiliteDeLAttaque(get, arme, dist * mpt), jet, cat);
     return { ...tirDevieDansLaMelee(attacker, arme, res, inMelee, undefined, cat), weapon: arme, defenseEnv: lignesDeDefense };
   }
   applyIncomingMeleeAdvantage(get, attacker, target, arme); // LDB 16 l.125
-  const lignesDeDefense = defenseEnv(s, target, attacker, defaultParryWeapon(target));
+  const lignesDeDefense = defenseEnv(s, target, attacker, defaultParryWeapon(target, cat));
   const m = attackModifiers(attacker, target, arme, { kind: 'melee', location: opts?.location, env }, cat);
   const valeur = combatValue(attacker, 'melee', arme, cat); // `TestResult.base` : départage du Test opposé (LDB 12 l.160), même grandeur que `rollMeleeAttacker`
   // Cible par le MONTEUR CANONIQUE (#1153) : plafond des Difficultés (LDB 14 l.91-96) puis MÊME
@@ -1749,7 +1750,7 @@ export function resolveDualSecond(
   const mode = (cannotDefend(target, cat) || isInanimate(target) || defenseSurfaced(get(), target)) ? 'aucune' : bestDefenseMode(target, cat); // OBJET INANIMÉ (structure/véhicule/affût) : jamais de défense
   const res = mode === 'aucune'
     ? resolveMeleePassive(attacker, target, arme, atk, { rng: battleRng(), catalogue: cat }, opts?.location, env, undefined, false, compo)
-    : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), lignesDeDefense, defaultParryWeapon(target), arme, undefined, cat), mode, { rng: battleRng() }, opts?.location, env, lignesDeDefense, undefined, defaultParryWeapon(target), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
+    : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), lignesDeDefense, defaultParryWeapon(target, cat), arme, undefined, cat), mode, { rng: battleRng() }, opts?.location, env, lignesDeDefense, undefined, defaultParryWeapon(target, cat), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
   if (res.hit && tueDOffice(target, 'melee', cat)) res.autoKill = true;
   return { res, weapon: arme, defenseEnv: lignesDeDefense };
 }
@@ -1829,7 +1830,7 @@ export function previewAttack(
   const distanceTiles = kind === 'distance' ? dist : undefined;
   const m = attackModifiers(attacker, target, weapon, { kind, location, distanceTiles, env, metresPerTile: mpt, resolveTrapping }, catalogueDu(get()));
   const rangeM = porteeDeTir(resolveTrapping, attacker, weapon, catalogueDu(get())); // Portée résolue (jet `{bf}` → BF×N) + modificateur de la munition sélectionnée ; null = hors bande
-  const inRange = kind === 'distance' ? (rangeM != null && rangeBandId(dist, rangeM, mpt, catalogueDu(get())) != null) : dist <= reachTiles(weapon, mpt);
+  const inRange = kind === 'distance' ? (rangeM != null && rangeBandId(dist, rangeM, mpt, catalogueDu(get()), reglesIgnorees(attacker, weapon, catalogueDu(get()))) != null) : dist <= reachTiles(weapon, mpt);
   // Ligne montée par le MONTEUR CANONIQUE (#1153) : base de combat NUE, composantes fondues dans la
   // valeur (lignes volatiles de Caractéristique — issue #202 — et mods de Test char-qualifiés) en
   // chips, PALIER composé par les circonstances (LDB 14 l.91-96) et MÊME écrêtage que le jet
@@ -1879,7 +1880,7 @@ export function previewDefense(
   const sub = ctx?.sub;
   const armee = ctx?.mode ?? bestDefenseMode(defender, cat);
   const mode = sub ? 'social' : armee;
-  const arme = ctx && 'parryWeapon' in ctx ? ctx.parryWeapon : defaultParryWeapon(defender);
+  const arme = ctx && 'parryWeapon' in ctx ? ctx.parryWeapon : defaultParryWeapon(defender, cat);
   const { mods, modsDR, sources, difficulty, difficultyCombined, difficultyParts } = ligneDeDefense(defender, { ...ctx, mode, parryWeapon: arme, socialBase: sub?.base }, cat);
   return {
     label: sub?.label ?? DEFENSE_LABEL[armee], test: defenseTestOf(defender, mode, arme, sub?.skillId, cat), mods, difficulty,
@@ -4348,7 +4349,7 @@ function maladresseDeLAttaquant(get: Get, set: SetFn, attacker: Combatant, weapo
  *  l'arme qui a PARÉ ; son jet ne tire pas, aucun Incident de Tir (LDB 14 l.34). Substitution sociale :
  *  pas un Test d'arme, aucune Maladresse. */
 function maladresseDuDefenseur(get: Get, set: SetFn, target: Combatant, res: AttackResult, suivant: QueueDuCoup): boolean {
-  const arme = res.parryWeapon ?? defaultParryWeapon(target);
+  const arme = res.parryWeapon ?? defaultParryWeapon(target, get().catalogue);
   if (!arme || !res.defenderDetail || res.defenderDetail.mode === 'social' || isOutOfAction(target, get().catalogue)) return false;
   if (!defenderFumbled(res, target, get().catalogue)) return false;
   return ecrireLaMaladresse(get, set, target, arme, null, suivant);
@@ -4424,7 +4425,7 @@ export function inFiringBand(resolveTrapping: TrappingResolver, scene: Scene | n
   if (!shooter.pos || !target.pos) return true;
   if (weapon.type === 'distance') {
     const rm = porteeDeTir(resolveTrapping, shooter, weapon, cat);
-    return rm != null && rangeBandId(distanceDeCombat(scene, shooter, target, cat), rm, sceneMetresPerTile(scene), cat) != null;
+    return rm != null && rangeBandId(distanceDeCombat(scene, shooter, target, cat), rm, sceneMetresPerTile(scene), cat, reglesIgnorees(shooter, weapon, cat)) != null;
   }
   return distanceDeContact(scene, shooter, target, cat) <= reachTiles(weapon, sceneMetresPerTile(scene));
 }
@@ -4981,7 +4982,7 @@ export function maybeOpenDefense(
       atkCompo: composeAttack(avecDR(attackModifiers(attacker, target, weapon, { kind: 'distance', distanceTiles: dist, env, metresPerTile: mpt, resolveTrapping }, get().catalogue), visibiliteDeLAttaque(get, weapon, dist * mpt)), get().catalogue),
     };
     const best = bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, bouclierDuBinomeEnJeu(get(), target, get().catalogue), get().catalogue);
-    const lignesDeDefense = defenseEnv(get(), target, attacker, parryWeaponOf(target, { parryWeaponUid: best?.parryWeapon?.uid }));
+    const lignesDeDefense = defenseEnv(get(), target, attacker, parryWeaponOf(target, { parryWeaponUid: best?.parryWeapon?.uid }, get().catalogue));
     set({
       pendingDefense: {
         attackerId: attacker.id, defenderId: target.id, weapon, location: null, atk, env, atkCompo, defenseEnv: lignesDeDefense,
@@ -5007,7 +5008,7 @@ export function maybeOpenDefense(
   // l'opposition différée le perdrait (le chemin inline le passe, resolveAttack).
   const dmgProxy = chargeDmgProxy(get().battle?.combatants, attacker, fromCharge, get().catalogue);
   const defense = defenseDeMelee(target, feinte, get().catalogue);
-  const lignesDeDefense = defenseEnv(get(), target, attacker, defaultParryWeapon(target));
+  const lignesDeDefense = defenseEnv(get(), target, attacker, defaultParryWeapon(target, get().catalogue));
   set({
     pendingDefense: {
       attackerId: attacker.id,

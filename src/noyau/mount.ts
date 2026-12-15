@@ -365,7 +365,7 @@ export function mountedAttackMods(battle: BattleState, attacker: Combatant, targ
  *  de `defenseEnv`, que lisent le jet résolu, la défense réactive et le pré-jet (#1153 L4). LDB 14 l.184 ; LDB 10 l.30 ;
  *  CRB 036 l.244 ; CRB 021 l.698-700 */
 export function mountedDodgeMods(defender: Combatant, cat: Catalogue): LigneDeModificateur[] {
-  const l = defender.mountId && !reglesIgnorees(defender, cat).has('esquive-montee') ? ligneDeRegle('esquive-montee', 'esquive-montee', undefined, cat) : null;
+  const l = defender.mountId && !reglesIgnorees(defender, undefined, cat).has('esquive-montee') ? ligneDeRegle('esquive-montee', 'esquive-montee', undefined, cat) : null;
   return l ? [l] : [];
 }
 

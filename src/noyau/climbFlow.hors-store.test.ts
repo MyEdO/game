@@ -12,7 +12,6 @@ import { draineCascade } from './cascade.testkit';
 import { t } from '../i18n';
 import { planFranchissement } from './fallMove';
 import { REFUS_FRANCHISSEMENT } from './gesteDArete';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -176,7 +175,7 @@ describe('franchirLArete, escalade — combat', () => {
     expect(hc.pos).toMatchObject({ x: 2, y: 0 });
     expect(b.acted).toBe(false); // pas de Test → pas d'Action consommée
     expect(b.movementUsed).toBe(1); // coût NORMAL (1 case), pas la ½ vitesse du Talent joueur
-    expect(b.log.some((e) => texteDe(e.entree).includes('Grimpant'))).toBe(true);
+    expect(b.log.at(-1)!.entree).toEqual({ sorte: 'geste', acteur: { id: H.id, nom: hc.label }, geste: { verbe: 'franchir', passage: 'escalade' } });
   });
 
   it('un échec à −4 DR en montée depuis le pied laisse le héros au sol sans dé de dégâts', () => {

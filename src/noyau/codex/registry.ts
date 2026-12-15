@@ -16,7 +16,7 @@ import type { CleCodex } from '../../data/schemas/_cles-de-dataset.generated';
 import {
   coeurDeLaPartie,
   collectionDuCatalogue,
-  entreeBruteDe,
+  entreeDuCoeurDe,
   entreeDe,
   regle,
   type Catalogue,
@@ -1702,7 +1702,7 @@ const CODEX_SPECS = {
     build: (bibliotheque, cat) => {
       const groupes = collectionDuCatalogue('weaponGroups', cat);
       return groupes.filter((g) => groupeLuSous(g.id, cat) === g.id).map((g) => depuisEnveloppe(g, {
-        sub: valeurFR(fichierGroupesDArmes, 'kind', garanti(entreeBruteDe('weaponGroups', g.id, cat), g.id, 'groupe d’armes').kind),
+        sub: valeurFR(fichierGroupesDArmes, 'kind', garanti(entreeDuCoeurDe('weaponGroups', g.id, cat), g.id, 'groupe d’armes').kind),
         sections: sections(...reverseSections('weaponGroups', groupes.filter((h) => groupeLuSous(h.id, cat) === g.id).map((h) => h.id), bibliotheque, cat)),
       }, cat));
     },

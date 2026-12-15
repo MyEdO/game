@@ -9,7 +9,9 @@
 import {
   acquisDuBrouillon,
   apercuDuHeros,
+  catalogueDu,
   creationDuSiege,
+  ID_D_APERCU,
   etatCivilDuBrouillon,
   faitsDuProfil,
   ficheDuCombattant,
@@ -17,8 +19,10 @@ import {
   libelleDuChoix,
   CHAR_LABELS,
   charAbr,
+  facesDuDe,
   formatDice,
   formatMoney,
+  fourchette,
   formuleDeRevenus,
   libelleDuStatut,
   nomDeLaCompetence,
@@ -29,17 +33,20 @@ import {
   refusDEngagement,
   refusDOuvrirLaCreation,
   rubriquesDeLaPage,
+  type Catalogue,
   type CharKey,
+  type DeDeTable,
   type Gain,
   type GesteDuBrouillon,
   type PageDeCreation,
   type RubriqueDeCreation,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { deElide, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { compteEnLettres, deElide, enTete, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
+import { parLibelle } from '../lib/ordre.mjs';
 import { RESERVES } from './journal';
-import { parNom, profilDeLaFiche, reservesDuPorteur, talentsDeLaFiche } from './fiche';
+import { profilDeLaFiche, reservesDuPorteur, talentsDeLaFiche } from './fiche';
 import {
   entite,
   jauge,
@@ -77,6 +84,7 @@ const LIBELLE_DU_GESTE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
   tirerLaBourse: 'crea.vue.tirerBourse',
   tirerLePhysique: 'crea.vue.tirerPhysique',
   tirerLAstrologie: 'crea.vue.tirerAstrologie',
+  tirerUneVariante: 'crea.vue.tirerVariante',
 };
 
 /** La part d'un gain en mots, par sa part. */
@@ -86,7 +94,7 @@ const PART_DU_GAIN: Readonly<Record<keyof Gain, MsgKey>> = {
   dotations: 'crea.vue.gainDeDotations',
   bonusDeCarriere: 'crea.vue.gainDeBonusDeCarriere',
 };
-const partDuGain = (part: keyof Gain, n: number): string => t(PART_DU_GAIN[part], { n });
+const partDuGain = (part: keyof Gain, n: number): string => t(PART_DU_GAIN[part], { n, s: pluriel(n) });
 
 /** Le libellé de la valeur d'une part d'un gain. */
 const LIBELLE_DE_LA_PART: Readonly<Record<keyof Gain, MsgKey>> = {
@@ -174,8 +182,8 @@ function pageDeLaBourse(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'bourse' }>
   ]);
 }
 
-/** La plage d'une variante au dé de sa table : son seul nombre, ou ses deux bornes. */
-const plage = (v: { min: number; max: number }): string => (v.min === v.max ? String(v.min) : t('crea.vue.plage', v));
+/** La plage `v` au dé `de` de sa table, telle que le tableau imprimé l'écrit (`fourchette`). */
+const plage = (de: DeDeTable, v: { min: number; max: number }): string => fourchette(v.min, v.max, facesDuDe(de));
 
 /** La page du jet du signe `j`, nommée `libelle` : ce que vaut le signe gardé tel que le dé l'a tiré (ADE II 03 l.36) ;
  *  la table du d10 de chaque signe qui en porte une, chaque variante à sa plage, la tirée pressée, refusée tant que le
@@ -185,7 +193,7 @@ function pageDuSigneTire(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'signe' }>
     ligne('note', t('crea.vue.signeGardeTelQueTire')),
     ...j.tables.map((tb): Choix => ({
       type: 'choix', id: `variantes/${tb.signe.id}`, ton: 'neutre', libelle: t('crea.vue.varianteAuDe', { die: formatDice(tb.de) }), focus: false, refus: null,
-      valeurs: tb.variantes.map((v) => ({ ...bouton(`variantes/${tb.signe.id}/${v.id}`, v.nom, null, v.refus, v.tiree), page: entite('variante', v.nom, [puce('plage', formatDice(tb.de), plage(v))]) })),
+      valeurs: tb.variantes.map((v) => ({ ...bouton(`variantes/${tb.signe.id}/${v.id}`, v.nom, null, v.refus, v.tiree), page: entite('variante', v.nom, [puce('plage', formatDice(tb.de), plage(tb.de, v))]) })),
       page: entite(`variantes/${tb.signe.id}`, tb.signe.nom, [ligne('note', t('crea.vue.duSigneSeul', { signe: tb.signe.nom }))]),
     })),
   ]);
@@ -246,10 +254,14 @@ function pageDuTalent(id: string, v: TalentEnVue, jet: { de: Parameters<typeof f
 
 /** Le libellé d'une option et sa page : son nom ; ses Atouts, joints par une virgule ; son nombre ; un jet des dix 2d10,
  *  la Caractéristique qui le tient à sa page ; un palier de Compétence de race, signé, sa page d'id `palier/<n>` ; une méthode et son gain, son nom
- *  et son gain à sa page ; un Talent, sa page (`pageDuTalent`) ; la couleur unique des yeux. */
+ *  et son gain à sa page ; un Talent, sa page (`pageDuTalent`) ; la couleur unique des yeux. Un nom porte à sa page son
+ *  gain et sa plage au dé de sa table. */
 function libelleDOption(o: Rubrique<'choix'>['options'][number]): Pick<Bouton, 'libelle' | 'page'> {
   switch (o.genre) {
-    case 'nom': return { libelle: o.nom, ...(o.gain ? { page: entite('option', o.nom, pucesDuGain(o.gain)) } : {}) };
+    case 'nom': return {
+      libelle: o.nom,
+      ...(o.gain || o.plage ? { page: entite('option', o.nom, [...pucesDuGain(o.gain ?? {}), ...(o.plage ? [puce('plage', formatDice(o.plage.de), plage(o.plage.de, o.plage))] : [])]) } : {}),
+    };
     case 'atouts': return { libelle: o.atouts.map((a) => a.nom).join(', ') };
     case 'nombre': return { libelle: String(o.n) };
     case 'jet': return { libelle: String(o.n), page: entite('jet', String(o.n), [puce('carac', charAbr(o.tenuPar), null, CHAR_LABELS[o.tenuPar])]) };
@@ -298,7 +310,7 @@ function pageDeLaCarac(cle: CharKey, c: Composition, desc: string | null | undef
   return entite(`carac/${cle}`, CHAR_LABELS[cle], [
     puce('de' in c.porte ? 'de' : 'points', porte, String('de' in c.porte ? c.porte.de : c.porte.points)),
     puce('valeur', charAbr(cle), String(c.valeur)),
-    ligne('sous', t('crea.vue.sousDeLaCarac', { porte, fixe: c.fixe, espece: c.espece, n: c.augmentations })),
+    ligne('sous', t('crea.vue.sousDeLaCarac', { porte, fixe: c.fixe, espece: c.espece, n: c.augmentations, s: pluriel(c.augmentations) })),
     ...('points' in c.porte ? [ligne('bornes', t('crea.vue.bornesDesPoints', { ...c.porte.bornes }))] : []),
     ...(compteur ? [jauge('reste', t('crea.vue.aRepartir'), [compteur.reste, compteur.quota])] : []),
     ...(desc ? [ligne('texte', desc)] : []),
@@ -395,10 +407,87 @@ function pageDuSigne(v: Extract<Rubrique<'valeur'>['donnee'], { genre: 'signe' }
   ]);
 }
 
+type ValeurDe<G extends Rubrique<'valeur'>['donnee']['genre']> = Extract<Rubrique<'valeur'>['donnee'], { genre: G }>;
+type Caracteristiques = ValeurDe<'espece'>['espece']['caracteristiques'];
+
+type Variation = Caracteristiques[number]['variation'];
+
+/** La variation d'une Caractéristique d'espèce entière : ses d10 (`formatDice`) et sa part fixe ; sans dé, sa part fixe. */
+const variationEnMots = ({ des, fixe }: Variation): string => {
+  const de = formatDice({ n: des, sides: 10 });
+  return !des ? String(fixe) : fixe ? t('crea.vue.desEtFixe', { de, fixe: avecSigne(fixe, (a) => ` ${a}`) }) : de;
+};
+
+/** Les Caractéristiques d'une espèce en puces : une seule (`toutes`) quand toutes varient de même, sa variation entière ;
+ *  sinon chacune à son abréviation, celles de la variation la plus partagée ensemble, en dernier (`autres`), chacune
+ *  sa seule part fixe signée quand toutes ont les mêmes dés. */
+function pucesDesCaracteristiques(cs: Caracteristiques): Puce[] {
+  const cle = (v: Variation) => `${v.des}/${v.fixe}`;
+  const parVariation = new Map<string, { variation: Variation; cles: CharKey[] }>();
+  for (const c of cs) parVariation.set(cle(c.variation), { variation: c.variation, cles: [...(parVariation.get(cle(c.variation))?.cles ?? []), c.cle] });
+  const groupes = [...parVariation.values()];
+  if (groupes.length === 1) return [puce('toutes', t('crea.vue.toutes'), variationEnMots(groupes[0].variation))];
+  const memesDes = cs.every((c) => c.variation.des === cs[0].variation.des);
+  const enMots = (v: Variation) => (memesDes && v.des ? avecSigne(v.fixe) : variationEnMots(v));
+  const commune = groupes.reduce((a, b) => (b.cles.length > a.cles.length ? b : a));
+  const seules = commune.cles.length > 1 ? cs.filter((c) => !commune.cles.includes(c.cle)) : cs;
+  return [
+    ...seules.map((c) => puce(c.cle, charAbr(c.cle), enMots(c.variation), CHAR_LABELS[c.cle])),
+    ...(commune.cles.length > 1 ? [puce('autres', t('crea.vue.lesAutres'), enMots(commune.variation))] : []),
+  ];
+}
+
+/** Des noms en puces d'une entité `id` nommée `nom`, chacun `<prefixe>/<k>`. */
+const nomsEnEntite = (id: string, nom: string, prefixe: string, noms: readonly string[]): Entite => entite(id, nom, noms.map((x, k) => puce(`${prefixe}/${k}`, x, null)));
+
+/** La page de l'espèce choisie `v` : le nombre de ses Compétences de race, son Mouvement, ses Points supplémentaires,
+ *  son Destin et sa Résilience, ses Caractéristiques (`pucesDesCaracteristiques`), ses Talents de race, sa description
+ *  `desc`. LDB 05 l.337, l.426-458, l.484 */
+function pageDeLEspece(id: string, v: ValeurDe<'espece'>, desc: string | null): Entite {
+  const e = v.espece;
+  return entite(id, v.nom, [
+    ligne('sous', enTete(t('crea.vue.competencesDeRace', { n: compteEnLettres(e.competences, 'f') }))),
+    puce('fait/mouvement', t('codex.fiche.mouvement'), String(e.mouvement)),
+    puce('fait/supplementaires', t('crea.vue.pointsSupplementaires'), String(e.reserves.supplementaires)),
+    puce('fait/destin', t('codex.fiche.destin'), String(e.reserves.destin)),
+    puce('fait/resilience', t('codex.fiche.resilience'), String(e.reserves.resilience)),
+    entite('profil', t('codex.fiche.caracteristiques'), pucesDesCaracteristiques(e.caracteristiques)),
+    nomsEnEntite('talents', t('codex.fiche.talents'), 'talent', e.talents),
+    ...paragraphes(desc),
+  ]);
+}
+
+/** La page de la carrière choisie `v` : sa classe et son Niveau 1, son Statut, ses dotations, ses Augmentations, ses
+ *  Compétences et ses Talents de carrière, sa description `desc`. LDB 05 l.204-212, l.459, l.535, l.552 */
+function pageDeLaCarriere(id: string, v: ValeurDe<'carriere'>, desc: string | null): Entite {
+  const c = v.carriere;
+  return entite(id, v.nom, [
+    ligne('sous', [c.classe, c.niveau].filter((x) => x !== null).join(t('crea.vue.separateur'))),
+    puce('fait/statut', t('codex.fiche.statut'), libelleDuStatut(c.statut)),
+    puce('fait/dotation', t('crea.vue.dotation'), listeEt(c.dotations)),
+    nomsEnEntite('profil', t('ecran.progression.augmentations'), 'augmentation', c.augmentations.map((k) => charAbr(k))),
+    nomsEnEntite('competences', t('codex.fiche.competences'), 'competence', c.competences),
+    nomsEnEntite('talents', t('codex.fiche.talents'), 'talent', c.talents),
+    ...paragraphes(desc),
+  ]);
+}
+
+/** La page de la variante choisie `v` : le Trait facultatif de son espèce, sa description `desc`. LDB 76 l.45 */
+const pageDeLaVariante = (id: string, v: ValeurDe<'variante'>, desc: string | null): Entite =>
+  entite(id, v.nom, [ligne('sous', t('crea.vue.traitFacultatif', { espece: v.espece })), ...paragraphes(desc)]);
+
+/** La page du bagage `objets`, nommée `libelle` : chaque objet en puce, son nombre à sa valeur ; sa page, son nom et son
+ *  icône. */
+const pageDuBagage = (libelle: string, objets: ValeurDe<'bagage'>['objets']): Entite => entite('bagage', libelle, objets.map((o, k) => ({
+  ...puce(`objet/${k}`, o.libelle, o.nombre > 1 ? t('ecran.fiche.nombre', { nombre: o.nombre }) : null),
+  page: entite(o.uid, o.libelle, [{ type: 'icone', id: 'icone', icone: o.icone }]),
+})));
+
 /** Une valeur en puce : son libellé, sa valeur, son détail (la Caractéristique en toutes lettres, la description). Une
  *  part du gain d'une page se dit par sa part (`partDuGain`), le total de la présentation un nombre, les premiers tirages
  *  gardés leur Destin, une langue courante ses points, un astre du thème son signe ; une entité, un Talent ou le nom du
- *  héros (`nom`) se nomment au libellé ; un trait du physique tiré porte à sa page le dé de sa table et ses jets (`de`).
+ *  héros (`nom`) se nomment au libellé, l'espèce, la carrière et la variante choisies aussi, leur page en vue
+ *  (`pageDeLEspece`, `pageDeLaCarriere`, `pageDeLaVariante`) ; un trait du physique tiré porte à sa page le dé de sa table et ses jets (`de`).
  *  LDB 05 l.701-768 */
 function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[]): Puce {
   const v = r.donnee;
@@ -411,11 +500,13 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[]): Puce {
       case 'carac': return [charAbr(v.cle), v.valeur === null ? null : String(v.valeur), CHAR_LABELS[v.cle]];
       case 'mouvement': return [t('ecran.statbloc.m'), String(v.n), t('ecran.jauge.mouvement')];
       case 'blessures': return [t('ecran.statbloc.b'), v.n === null ? null : String(v.n), t('ecran.jauge.blessures')];
-      case 'entite': case 'signe': return [v.nom, null, null];
+      case 'entite': case 'signe': case 'espece': case 'carriere': case 'variante': return [v.nom, null, null];
       case 'astre': return [v.astre, v.signe, null];
       case 'talent': return [v.nom, v.etat && t(`crea.vue.${v.etat}`), null];
       case 'nom': return [v.nom, null, null];
-      case 'age': return [t('crea.vue.age'), String(v.ans), null];
+      case 'dotations': return [t('crea.vue.dotationDe', { source: v.source }), null, null];
+      case 'bagage': return [t('crea.vue.bagage'), null, null];
+      case 'age': return [t('crea.vue.age'), t('codex.fiche.ans', { v: v.ans }), null];
       case 'taille': return [t('crea.vue.taille'), t('crea.vue.centimetres', { n: v.cm }), null];
       case 'yeux': return [t('crea.vue.yeux'), v.couleurs.length ? listeEt(v.couleurs.map((c) => c.nom)) : null, null];
       case 'cheveux': return [t('crea.vue.cheveux'), v.couleur?.nom ?? null, null];
@@ -423,30 +514,49 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[]): Puce {
   })();
   const jet = v.genre === 'age' || v.genre === 'taille' || v.genre === 'yeux' || v.genre === 'cheveux' ? v.jet : null;
   const page = v.genre === 'signe' ? pageDuSigne(v, r.desc)
+    : v.genre === 'espece' ? pageDeLEspece(r.id, v, r.desc)
+    : v.genre === 'carriere' ? pageDeLaCarriere(r.id, v, r.desc)
+    : v.genre === 'variante' ? pageDeLaVariante(r.id, v, r.desc)
     : jet ? entite(r.id, libelle, [puce('de', formatDice(jet.de), jet.n.join(t('crea.vue.separateur')))])
     : v.genre === 'talent' ? pageDuTalent(r.id, v.talent, v.jet)
+    : v.genre === 'dotations' ? entite(r.id, libelle, v.objets.map((o, k) => ({ ...puce(`objet/${k}`, o, null), page: entite(`objet/${k}`, o, []) })))
+    : v.genre === 'bagage' ? pageDuBagage(libelle, v.objets)
     : v.genre === 'carac' && v.composition ? pageDeLaCarac(v.cle, v.composition, r.desc, faits)
     : v.genre === 'mouvement' ? pageDeLaColonne(r.id, detail!, v.espece, libelle, valeur, r.desc, faits)
       : v.genre === 'blessures' ? pageDeLaColonne(r.id, detail!, t('crea.vue.calcule'), libelle, valeur, r.desc, faits) : undefined;
   return { type: 'puce', id: r.id, ton: 'neutre', libelle, valeur, detail: resume(detail ?? r.desc), jeu: null, ...(page ? { page } : {}) };
 }
 
-/** Ce qu'une page a retenu, en mots : l'entité choisie, la méthode des Caractéristiques. */
-const retenuEnMots = (r: NonNullable<ReturnType<typeof acquisDuBrouillon>[number]['retenu']>): string =>
-  (r.genre === 'entite' ? r.nom : t(`crea.vue.methode.${r.methode}`));
+/** Ce qu'une page a retenu, en mots : l'entité choisie, aucune variante, la méthode des Caractéristiques, les
+ *  Compétences augmentées, les Talents acquis, les possessions et la bourse tirée, chaque compte en lettres en tête
+ *  (`compteEnLettres`, `enTete`), le nom. */
+function retenuEnMots(r: NonNullable<ReturnType<typeof acquisDuBrouillon>[number]['retenu']>): string {
+  switch (r.genre) {
+    case 'entite': return r.nom;
+    case 'aucuneVariante': return t('crea.vue.aucuneVariante');
+    case 'methode': return t(`crea.vue.methode.${r.methode}`);
+    case 'augmentees': return enTete(t('crea.vue.augmentees', { n: compteEnLettres(r.n, 'f'), s: pluriel(r.n) }));
+    case 'talents': return enTete(t('crea.vue.talentsAcquis', { n: compteEnLettres(r.n) }));
+    case 'possessions': {
+      const n = compteEnLettres(r.n, 'f');
+      return enTete(r.bourse ? t('crea.vue.possessionsEtBourse', { n, bourse: formatMoney(r.bourse) }) : n);
+    }
+    case 'nom': return r.nom;
+  }
+}
 
 /** Le profil du héros que crée le brouillon `d`, sa carrière choisie (`apercuDuHeros`, `ficheDuCombattant`) : ses
  *  Blessures en jauge, ses réserves de Points (`reservesDuPorteur`), son profil (`profilDeLaFiche`), ses Compétences par
  *  nom, chacune la valeur de son Test, qui ouvre son nom nu et sa spécialisation (`nomDeLaCompetence`), ses Talents
  *  (`talentsDeLaFiche`) ; rien avant sa carrière. */
-function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Parameters<typeof acquisDuBrouillon>[2]): Element[] {
+function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Catalogue): Element[] {
   const f = d.careerId ? ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat) : null;
   if (!f) return [];
   return [
     jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
     ...reservesDuPorteur(f.reserves, 'fiche'),
-    ...profilDeLaFiche(f),
-    ...[...f.competences].sort(parNom).map((c, i) => {
+    ...profilDeLaFiche(f, cat),
+    ...[...f.competences].sort((a, b) => parLibelle(a.libelle, b.libelle)).map((c, i) => {
       const { nom, precision } = nomDeLaCompetence(c, cat);
       return { ...puce(`competence/${i}`, c.libelle, String(c.valeur)), page: entite(c.id, nom, precision ? [puce('specialisation', precision, null)] : []) };
     }),
@@ -454,14 +564,16 @@ function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Paramete
   ];
 }
 
-/** Le héros que le brouillon `d` crée, ouvert à la page `page` : son nom (« Nouveau héros » tant qu'il n'en a pas), ce que
+/** Le héros que le brouillon `d` crée, à l'id de son aperçu (`ID_D_APERCU`, que `combattantDeLEcran` résout), ouvert à la page `page` : son nom (« Nouveau héros » tant qu'il n'en a pas), ses PX
+ *  de création (`px`, `etatCivilDuBrouillon`), ce que
  *  chaque page jusqu'à elle a acquis (`acquisDuBrouillon`), en entité `acquis/<page>` nommée de sa page : ce qu'elle a
  *  retenu (`valeur`), son gain (`gain/<part>`) ; son état civil (`etatCivilDuBrouillon`) : son espèce, le Niveau de sa
  *  carrière et sa classe, son signe, son Statut et sa bourse une fois sa carrière choisie, son physique ; son profil
  *  (`profilDuHeros`). */
-function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, cat: Parameters<typeof acquisDuBrouillon>[2]): Entite {
+function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, cat: Catalogue): Entite {
   const civil = etatCivilDuBrouillon(d, cat);
-  return entite('heros', d.label || t('ecran.creation.creer'), [
+  return entite(ID_D_APERCU, d.label || t('ecran.creation.creer'), [
+    puce('px', t('crea.vue.px'), String(civil.px)),
     ...acquisDuBrouillon(d, page, cat).map((a) => entite(`acquis/${a.page}`, t(`crea.page.${a.page}`), [
       ...(a.retenu ? [puce('valeur', retenuEnMots(a.retenu), null)] : []),
       ...pucesDuGain(a.gain),
@@ -551,7 +663,7 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   const refusDOuvrir = enCours ? null : refusDOuvrirLaCreation(etat, {});
   const creer = bouton('creation', t('ecran.creation.creer'), montree ? null : { geste: 'ouvrir', args: [] }, montree ? null : refusDOuvrir, !!montree);
   if (!montree) return { 'groupe.gestes': [creer], 'creation.titre': [], 'creation.corps': [], 'creation.gestes': [] };
-  const cat = etat.catalogue;
+  const cat = catalogueDu(etat);
   const { brouillon, entree } = enCours;
   const pages = pagesDeCreation(brouillon, cat);
   const rang = Math.max(0, c.page === null ? -1 : pages.indexOf(c.page));

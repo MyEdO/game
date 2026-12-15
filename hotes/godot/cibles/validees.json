@@ -928,5 +928,25 @@
     "date": "2026-12-03",
     "empreinte": "4e9ddf3bdc0a661924fdfd4b8d776e0701e71fa559890587767831184285233f",
     "accord": "https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817"
+  },
+  "creation-creation-carriere-dotations": {
+    "date": "2026-12-15",
+    "empreinte": "59e7ec661dea4418fc181ca88a9e03c73327fa86f3506db2ab2db48b053ec350",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7737822666"
+  },
+  "creation-creation-caracteristiques-gain-long": {
+    "date": "2026-12-15",
+    "empreinte": "3f5c377387dd8a6d7375e93cdf0d7849d55b34d847d0307ef39594fa25fac4bc",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7737822666"
+  },
+  "creation-creation-caracteristiques-table": {
+    "date": "2026-12-15",
+    "empreinte": "237dd94c3268d701ed35f5534abab90f15ccc740278cd3ba688c61858e3e77d6",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7737822666"
+  },
+  "creation-creation-presentation-noms-longs": {
+    "date": "2026-12-15",
+    "empreinte": "a2d294e919a7707a96ab214fd663a20dfb91618a9edc88b7291f0bea4f3448c3",
+    "accord": "https://github.com/MyEdO/game/issues/6916#issuecomment-7737822666"
   }
 }

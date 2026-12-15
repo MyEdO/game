@@ -91,7 +91,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       const { lieu, zones, disposition } = vueDeGestion(o, panneau, config.refusDuJeu);
       return { disposition, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
-    if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), refus });
+    if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), menu, refus });
     const bande = config.bande(etat);
     const geste = ({ id, titre, refus: raison }: Action) => ({ id, libelle: t(titre), refus: raison(etat) });
     if (fonder) {

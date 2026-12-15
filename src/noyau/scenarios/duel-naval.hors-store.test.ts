@@ -231,6 +231,9 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     banc.avancer(5000);
     draineCascade(banc.getState, 200, poseSurDeNonTombe(1));
     banc.avancer(20000);
+    // Fin du Round : le Test de l'État Brisé que l'Atout À Poudre noire a posé au pirate. LDB 62 l.99
+    draineCascade(banc.getState, 200, poseSurDeNonTombe(1));
+    banc.avancer(20000);
 
     expect(bordees, 'une seule bordée').toHaveBeenCalledTimes(1);
     expect(banc.getState().facing['cogue-duel'], 'le tour du navire ne se rejoue pas').toBe(cap);

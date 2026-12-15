@@ -532,6 +532,7 @@ Le chapitre de combat ne dit pas comment réparer (le texte de l'armure dit « p
 **Sources RAW** :
 - `CRB 036 l.58` — **Damaged Weapons** : –1 Damage par point, à +0 (ou +SB + 0) Improvised Weapon, Improvised endommagée inutile en mêlée
 - `CRB 036 l.62-64` — **Damaged Armour** : –1 AP à la localisation, à 0 l'armure y est inutile
+- `CRB 087 l.89-95` — **Quick Armour** : Light, Medium et Heavy Armour, AP 1 / 3 / 5 à toutes les localisations ; lue au catalogue des trappings sous le cœur 5e (#6968)
 - `CRB 031 l.13-23` — **Repairing Weapons**, **Repairing Armour** (aire `artisanat`)
 
 > « Some Fumble results (see page 165) or Spells may damage your weapon. For each point of Damage your weapon receives, reduce its Damage by –1. If the Damage is reduced to +0 (or +SB + 0), the weapon is mangled beyond all recognition, and now counts as an Improvised Weapon. If an Improvised Weapon is damaged, it is considered useless for melee combat. » — `CRB 036 l.58`
@@ -699,6 +700,7 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 - `CRB 036 l.121-129` — **Weapon Groups** : Specialisation par groupe ; mêlée hors groupe sur Weapon Skill sans Qualities et avec Flaws ; distance hors groupe interdite sauf trois exceptions
 - `CRB 036 l.133-138` — **Melee Weapon Group Special Rules** : Cavalry, Fencing, Flail
 - `CRB 020 l.169`, `CRB 086 l.73-78` — Specialisations de Melee, sans Parry ; armes du groupe **Fencing**
+- `CRB 086 l.144-198` — table des armes à distance par groupe (Price, Enc, Range, Damage, Qualities and Flaws) et munitions ; lue au catalogue des trappings sous le cœur 5e (#6968)
 - `CRB 036 l.142-145` — **Melee Weapon Reach** : +1 SL en défense contre une arme plus courte ; engagement à 4 / 6 yards
 - `CRB 086 l.33-47`, `CRB 086 l.252-254` — catégories de Reach, Reach and Defence, Quality *Pistol* (aire `equipement`)
 

@@ -45,10 +45,11 @@ describe('firedWeapon — règles d’arme contextuelles repliées sur le profil
     expect(hasQuality(w, 'perturbante')).toBe(true);
   });
   it('Lance de cavalerie : improvisée hors Charge, normale en Charge', () => {
-    const notCharged = firedWeapon(findTrappingById, null, mk({ weapons: [lance] }), target, 'la');
+    const skills = [{ id: 'corps-a-corps', spec: 'cavalerie', characteristic: 'capacite-de-combat', advances: 0 }] as Combatant['skills'];
+    const notCharged = firedWeapon(findTrappingById, null, mk({ weapons: [lance], skills }), target, 'la');
     expect(notCharged.damage).toEqual({ plusBF: true, flat: 1 });
     expect(hasQuality(notCharged, 'inoffensive')).toBe(true);
-    const charged = firedWeapon(findTrappingById, null, mk({ weapons: [lance], chargedThisTurn: true }), target, 'la');
+    const charged = firedWeapon(findTrappingById, null, mk({ weapons: [lance], chargedThisTurn: true, skills }), target, 'la');
     expect(charged.damage).toEqual({ plusBF: true, flat: 6 });
     expect(hasQuality(charged, 'empaleuse')).toBe(true);
   });

@@ -9,10 +9,12 @@ import { entree as trappingEntree } from '../../data/schemas/defs/trappings';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
-/** Un objet de campagne : une entrée ENTIÈRE du catalogue des possessions, sous son id de campagne, entrée par le parse de
- *  son schéma sous le catalogue `cat` (#4171) ; une entrée refusée lève. */
+/** Un objet de campagne : une entrée du catalogue des possessions à profil fixe, sans ses variantes réservées au
+ *  catalogue global, sous son id de campagne, entrée par le parse de son schéma sous le catalogue `cat` (#4171) ; une
+ *  entrée refusée lève. */
 export function objetDeCampagne(proprietes: Partial<TrappingData>, cat: Catalogue) {
-  const lu = parserSousCatalogue(trappingEntree, { ...entreeDe('trappings', 'arme-simple', cat)!, type: 'trappings', id: 'arme-de-campagne', label: 'Arme de campagne', shape: { id: 'epee' }, formChoices: ['epee', 'hache'], ...proprietes }, cat);
+  const { variants: _variants, ...profilFixe } = { ...entreeDe('trappings', 'arme-simple', cat)!, type: 'trappings', id: 'arme-de-campagne', label: 'Arme de campagne', shape: { id: 'epee' }, formChoices: ['epee', 'hache'], ...proprietes };
+  const lu = parserSousCatalogue(trappingEntree, profilFixe, cat);
   if (!lu.success) throw lu.error;
   return lu.data;
 }
