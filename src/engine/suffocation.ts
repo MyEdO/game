@@ -1,47 +1,16 @@
 /**
- * Noyade et Suffocation (LDB 18 l.346) : « si vous n'avez pas eu le temps de vous préparer et
- * que vous vous retrouvez brutalement privé d'air, vous suffoquez immédiatement. Vous perdez
- * 1 Point de blessure par Round que vous passez à suffoquer. Si vos Points de blessure passent
- * à 0, gagnez immédiatement l'État Inconscient. Après cela, et au bout d'un nombre de Rounds
- * égal à votre Bonus d'Endurance, vous mourez par suffocation ou par noyade. »
- *
- * Le drapeau `suffocates` est porté par un ActiveEffect (sorts : Ombres étrangleuses,
- * Transmutation de Chamon) OU dérivé POSITIONNELLEMENT (`offTerrainSuffocates`, `engine/ops.ts` —
- * Créature marine hors de l'eau, « sinon elles se mettent à suffoquer », MDG 16 l.19). `noBreath`
- * (Bénédiction de Souffle, LDB 41 : « n'a pas besoin de respirer et ignore les règles de
- * suffocation ») immunise. La MORT passe par le canal mort-lente existant (`inDeathCondition` lit
- * `suffocationCountdown`) → un héros à Destin est suspendu (pendingFateSave) comme pour toute mort
- * lente.
- *
- * Rétention de souffle (LDB 18 l.346) : « si vous êtes suffisamment préparé, vous pouvez retenir
- * votre souffle pendant un nombre de secondes égal à votre Bonus d'Endurance x 10 sans avoir à
- * effectuer un Test. À l'inverse, si vous n'avez pas eu le temps de vous préparer et que vous vous
- * retrouvez brutalement privé d'air, vous suffoquez immédiatement. » Une plongée ANTICIPÉE appelle
- * `prepareBreathHold` (pose `breathHoldSeconds = BE×10`) : tant que ce crédit dure, la suffocation ne
- * fait perdre aucune Blessure. Le crédit est décompté par Round via la règle `combat-round-secondes`
- * (LDB 13 l.13 — « c'est le MJ qui décide » de la durée d'un Round ; hypothèse de calibrage 10 s,
- * non RAW). Privé d'air brutalement (`breathHoldSeconds` absent) = suffocation immédiate.
- *
- * Contre-mesure « aspergée d'eau » (Créature marine, MDG 16 l.19 : « elles doivent être
- * régulièrement aspergées d'eau, sinon elles se mettent à suffoquer ») — le RAW nomme le geste mais
- * ne chiffre AUCUNE mécanique (pas de Test, pas de coût, pas de cadence en Rounds) : `c.wateredThisRound`
- * est un drapeau MAISON qui immunise le Round où il est posé, puis se consomme (« régulièrement » =
- * à reposer chaque Round pour rester immunisé). Posé par l'Action de combat « Asperger d'eau »
- * (#497, `aspergerDEau`/`WATER_MODE`, `noyau/targetingModes.ts`) : une main PORTE un contenant d'eau
- * (capacité `waterContainer`, `hasWaterContainer` ci-dessous) et cible une Créature marine adjacente
- * hors de l'eau (`offTerrainSuffocates`) — aucun jet, aucun décompte de doses (l'eau se repuise, le
- * RAW n'en chiffre aucune).
+ * Noyade et Suffocation. LDB 18 l.344-346 ; MDG 16 l.19 ; LDB 41 ; LDB 13 l.13 ; #497
  */
 import type { Combatant } from './types';
 import { hasActiveFlag } from './activeFlags';
 import { loseWounds, poserLEtat } from './conditions';
-import type { Applique } from './faits';
+import { entreeDeFait, type Applique } from './faits';
+import { campOf } from './relations';
 import { bonus, effectiveChar } from './characteristics';
 import { offTerrainSuffocates } from './ops';
 import { itemCapability } from './capabilities';
 import { t } from '../i18n';
-import { nomDe } from './nom';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import type { EntreeDuJournal } from './journal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -65,9 +34,7 @@ export function waterSprayCandidates(active: Combatant, pool: Combatant[], cat: 
   return pool.filter((t) => t.id !== active.id && isWaterSprayTarget(t, cat));
 }
 
-/** Durée d'un Round de combat en secondes — LDB 13 l.13 : « c'est le MJ qui décide » ; hypothèse de
- *  calibrage maison (règle `combat-round-secondes`), PAS une certitude canon. Utilisée pour décompter
- *  la rétention de souffle. */
+/** Durée d'un Round de combat en secondes, règle maison `combat-round-secondes`. LDB 13 l.13 */
 const secondsPerRound = (cat: Catalogue): number => Number(regle('combat-round-secondes', cat));
 
 /** Souffle retenable sans Test (LDB 18 l.346) : Bonus d'Endurance × 10 secondes. Pur. */
@@ -88,36 +55,28 @@ function perdreConnaissance(c: Combatant, a: Applique, be: number, cat: Catalogu
   return (c.suffocationCountdown = be);
 }
 
-/** Tick de fin de Round d'un combattant qui suffoque. Mute `c`, retourne le journal. */
+/** Tick de fin de Round d'un combattant qui suffoque. Mute `c`, retourne le journal. LDB 18 l.344-346 ; MDG 16 l.19 */
 export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   if (c.dead || c.outOfRencontre) return [];
-  // Contre-mesure MAISON « aspergée d'eau » (MDG 16 l.19) : immunise CE Round, puis se consomme —
-  // à reposer chaque Round pour rester immunisé (« régulièrement »).
-  const wateredThisRound = !!c.wateredThisRound;
+  const wateredThisRound = !!c.wateredThisRound; // drapeau maison, MDG 16 l.19 ; #497
   if (wateredThisRound) delete c.wateredThisRound;
   const marineSuffocating = offTerrainSuffocates(c, cat) && !wateredThisRound;
   if ((!hasActiveFlag(c, 'suffocates') && !marineSuffocating) || hasActiveFlag(c, 'noBreath')) {
-    // L'air revient (effet expiré / immunité / de retour dans l'eau / aspergée) : on arrête de mourir
-    // ET on récupère son souffle.
     if (c.suffocationCountdown != null) delete c.suffocationCountdown;
     if (c.breathHoldSeconds != null) delete c.breathHoldSeconds;
     return [];
   }
-  // Rétention de souffle (l.346) : tant que le crédit dure, aucune Blessure perdue — on l'entame.
+  const air = { genre: 'privation', cible: c.id, camp: campOf(c), besoin: 'air' } as const;
   if ((c.breathHoldSeconds ?? 0) > 0) {
     c.breathHoldSeconds = Math.max(0, c.breathHoldSeconds! - secondsPerRound(cat));
-    return [ligneDeTexte(c.breathHoldSeconds > 0
-      ? t('suff.holding', { name: nomDe(c), s: c.breathHoldSeconds })
-      : t('suff.noAir', { name: nomDe(c) }))];
+    return [entreeDeFait(c, c.breathHoldSeconds > 0 ? { ...air, valeur: 0, souffle: c.breathHoldSeconds } : { ...air, valeur: 1 })];
   }
   const lines: EntreeDuJournal[] = [];
   if (c.wounds.current > 0) {
-    lines.push(ligneDeTexte(t('suff.lose', { name: nomDe(c) })));
-    loseWounds(c, 1, null, lines, 'sans', cat);
+    loseWounds(c, 1, null, lines, 'sans', cat, undefined, { libelle: t('suff.libelle') });
     if (c.wounds.current > 0) return lines;
   }
-  // LDB 18 l.346
   const reste = c.suffocationCountdown == null ? perdreConnaissance(c, lines, bonus(effectiveChar(c, 'endurance', cat)), cat) : (c.suffocationCountdown -= 1);
-  if (reste > 0) lines.push(ligneDeTexte(t('suff.countdown', { name: nomDe(c), n: reste })));
+  if (reste > 0) lines.push(entreeDeFait(c, { ...air, valeur: 0, roundsAvantMort: reste }));
   return lines;
 }

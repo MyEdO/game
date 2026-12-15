@@ -6,7 +6,6 @@ import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
-import { ligneDeTexte } from './journal';
 import { nomDe } from './nom';
 import { t } from '../i18n';
 
@@ -26,12 +25,14 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
   }) as Combatant);
 
 describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
-  it('1er échec : −10 Int/FM, dits par la ligne de pénalité, et le fait de +1 Exténué à la source de l’Exposition', () => {
+  it('1er échec : −10 Int/FM, dits par le fait de privation, et le fait de +1 Exténué à la source de l’Exposition', () => {
     const c = dummy({});
     const { log } = applyExposureFailure(c, 1, makeRNG(1), 'chaleur', 0, cat);
     const chars = (c.activeEffects ?? []).map((e) => e.characteristic).sort();
     expect(chars).toEqual(['force-mentale', 'intelligence']);
-    expect(log.filter((e) => e.sorte === 'ligne')).toEqual([ligneDeTexte(t('exp.heatstruck', { name: nomDe(c) }))]);
+    expect(log.filter((e) => e.sorte === 'fait' && e.fait.genre === 'privation')).toEqual([
+      { sorte: 'fait', fait: { genre: 'privation', cible: c.id, camp: 'groupe', besoin: 'chaleur', valeur: 1 }, nom: nomDe(c) },
+    ]);
     expect(log.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toMatchObject([
       { sorte: 'fait', fait: { genre: 'etat', cible: c.id, id: 'extenue', valeur: 1 }, source: { entite: { kind: 'regle', id: 'exposition' }, libelle: t('exp.labelChaleur') } },
     ]);
@@ -60,7 +61,9 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
     expect(c.wounds.current).toBe(0);
     expect(faitsDe(r.log)).toContainEqual(expect.objectContaining({ genre: 'blessures', valeur: -1 }));
     expect(faitsDe(r.log).filter((f) => f.genre === 'etat' && f.id === 'inconscient')).toMatchObject([{ genre: 'etat', cible: c.id, id: 'inconscient', valeur: 1 }]);
-    expect(r.log.filter((e) => e.sorte === 'ligne')).toEqual([ligneDeTexte(t('exp.frozen', { name: nomDe(c) }))]);
+    expect(r.log.filter((e) => e.sorte === 'fait' && e.fait.genre === 'privation')).toEqual([
+      { sorte: 'fait', fait: { genre: 'privation', cible: c.id, camp: 'groupe', besoin: 'froid', valeur: 1, aggrave: true }, nom: nomDe(c) },
+    ]);
     expect((c.conditions ?? []).some((x) => x.id === 'inconscient')).toBe(true);
   });
 });

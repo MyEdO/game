@@ -5,7 +5,7 @@
  * LDB 18 l.326-334 ; LDB 65 l.44 ; EDOC 08 l.90, l.92
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
 import { emptyScene } from './monde/scene';
@@ -16,6 +16,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { donneeDe, texteDe } from '../engine/journal.testkit';
+import { ligneDeTexte } from '../engine/journal';
+import type { FaitApplique } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -176,7 +178,7 @@ describe('l’échec de chaleur joue sa suite, la possession lourde gardée ou n
     banc.setState({ party: [heros('a')], journal: [] });
     nuitDehors(ETUVE, (n) => n > 0);
     const journal = get().journal;
-    const echec = journal.findIndex((e) => texteDe(e) === t('exp.heatstruck', { name: 'Héros a' }));
+    const echec = journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'privation' && e.fait.besoin === 'chaleur');
     const suite = journal.findIndex((e) => JSON.stringify(donneeDe(e)).includes('"aveugle"'));
     expect([echec, suite].every((i) => i >= 0), `prémisse : les deux lignes au journal\n${journal.map((e) => JSON.stringify(donneeDe(e))).join('\n')}`).toBe(true);
     expect(echec).toBeLessThan(suite);
@@ -413,5 +415,25 @@ describe('la nuit pendant une Étape lit la saison de l’Étape : la maladie de
     nuitDehors('pluie', (n) => n > 0);
     expect(effetsDe('a', 'froid'), 'prémisse : l’échec s’applique').toEqual(FROID_1);
     expect((get().party[0].diseases ?? []).map((d) => d.id)).toEqual(maladie);
+  });
+});
+
+describe('l’échec d’Exposition au froid se dit par son fait de privation, puis par son aggravation. LDB 18 l.334 ; #6952', () => {
+  it('cœur 4e, 1er puis 2e échec de l’effet de scène', () => {
+    const h = heros('a');
+    banc.setState({ party: [h] });
+    const H = { cible: h.id, camp: 'groupe' } as const;
+    const E = (fait: FaitApplique) => ({ sorte: 'fait', fait, nom: nomDe(h) });
+    const de = ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), n: 100 }));
+    const entrees = capterLesEntrees(banc);
+    froidDeScene(() => 100);
+    const premier = entrees.splice(0);
+    froidDeScene(() => 100);
+    expect([premier, entrees]).toEqual([
+      [de, E({ genre: 'privation', ...H, besoin: 'froid', valeur: 1 })],
+      // LDB 18 l.334
+      [de, E({ genre: 'privation', ...H, besoin: 'froid', valeur: 1, aggrave: true }),
+        E({ genre: 'blessures', ...H, valeur: -1 }), E({ genre: 'blessures', ...H, valeur: -2 }), E({ genre: 'blessures', ...H, valeur: -1 })],
+    ]);
   });
 });

@@ -14,7 +14,6 @@ import { effectiveChar } from '../engine/characteristics';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../engine/ops';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { lignesDeLApplier } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { faitsDe, nomDeSource } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -117,7 +116,7 @@ describe('Effet exposureNight (LDB 18 l.326-334) — BANDE influençable par VAG
     commitRows([{ roll: 99, target: row.target, sl: drFixe(-5), success: verdictFixe(false) }]);
     const h = banc.getState().party[0];
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(true);
-    expect(banc.getState().journal.map((e) => texteDe(e)).some((l) => /chaleur|suffoque|accablé/i.test(l))).toBe(true);
+    expect(privationsDuJournal()).toEqual([{ genre: 'privation', cible: h.id, camp: 'groupe', besoin: 'chaleur', valeur: 1 }]);
   });
 });
 
@@ -162,7 +161,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(1); // conservé
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(true); // 1ᵉʳ échec chaleur (l.330)
-    expect(/chaleur|suffoque|accablé/i.test(lignesDeLApplier(out).join(' '))).toBe(true);
+    expect(faitsDe((out && out.applique) ?? []).filter((f) => f.genre === 'privation')).toEqual([{ genre: 'privation', cible: h.id, camp: 'groupe', besoin: 'chaleur', valeur: 1 }]);
   });
 
   it('escalade : la vague SUIVANTE se construit APRÈS le délestage — l’échec annulé ne compte pas dans son rang', () => {
@@ -182,9 +181,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     banc.setState({ journal: [] });
     commitRows([{ roll: 88, target: wave1.participants![0].target, sl: drFixe(-4), success: verdictFixe(false) }]);
     // Ce 2ᵉ Test GENUINE est donc le 1ᵉʳ échec RÉEL (l.330 : −10 Int/FM + Exténué), PAS le 2ᵉ.
-    const journal = banc.getState().journal.map((e) => texteDe(e)).join(' | ');
-    expect(journal).toMatch(/suffoque/);
-    expect(journal).not.toMatch(/accablé/);
+    expect(privationsDuJournal()).toEqual([{ genre: 'privation', cible: party[0].id, camp: 'groupe', besoin: 'chaleur', valeur: 1 }]);
   });
 });
 

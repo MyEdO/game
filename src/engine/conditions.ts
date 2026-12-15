@@ -1586,7 +1586,7 @@ function resoudreHemorragieImmediate(c: Combatant, sortie: Applique, cat: Catalo
 
 /** LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31 ; CRB 042 l.55. */
 export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { died: boolean; log: EntreeDuJournal[] } {
-  if (hemorragieImmediate(c, cat)) return { died: true, log: [ligneDeTexte(t('cond.dixHemorragies', { name: nomDe(c) }))] };
+  if (hemorragieImmediate(c, cat)) return { died: true, log: [] };
   const n = pionsPortes(c, COND.hemorragique);
   const eligible = !c.dead && !c.outOfRencontre && n > 0 && porteEtat(c, COND.inconscient); // AA 07 l.7 ; LDB 16 l.105 ; #2915
   if (!eligible) return { died: false, log: [] };

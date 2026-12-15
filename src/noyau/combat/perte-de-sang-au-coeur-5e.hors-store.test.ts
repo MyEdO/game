@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
-import { hasCondition, projeterLesEtats } from '../../engine/conditions';
+import { hasCondition, ligneDeFinDEffet, projeterLesEtats } from '../../engine/conditions';
+import { nomDe } from '../../engine/nom';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from '../banc.testkit';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { applyOps } from '../../engine/ops';
@@ -191,5 +192,23 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     expect([bataille().round, bataille().order[bataille().turn]]).toEqual([1, 'autre']);
     avancer();
     expect([bataille().round, tests().length]).toEqual([2, 0]);
+  });
+});
+
+describe('l’Hémorragie qui emporte au dixième pion se dit par le seul fait de mort (CRB 042 l.55 ; ISS 14 l.31 ; #6952)', () => {
+  it('sous une Mort suspendue d’un Round, le dixième pion attend la frontière : la fin de l’effet, puis la mort', () => {
+    const { avancer, actif, bataille, catalogue } = duel(0, { inconscient: true });
+    const h = actif('h');
+    h.fate = 0;
+    applyOps(h, [{ op: 'deathWard' }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: aucunDe, round: 1, label: 'Mort suspendue (fixture)', defaultDurationRounds: 1 });
+    projeterLesEtats(h, h.conditions.map((e) => (e.id === 'hemorragique' ? { ...e, value: 9 } : e)));
+    applyOps(h, [{ op: 'condition', id: { id: 'hemorragique' } }], { catalogue, auteurId: 'source', idNeuf: idsDeTest, rng: aucunDe, round: 1 });
+    expect([h.dead, h.conditions.find((e) => e.id === 'hemorragique')?.value], 'prémisse : vivant au dixième pion').toEqual([undefined, 10]);
+    const depuis = bataille().log.length;
+    avancer();
+    expect(bataille().log.slice(depuis).filter((e) => e.actorId === 'h').map((e) => e.entree)).toEqual([
+      ligneDeFinDEffet(h, 'Mort suspendue (fixture)'),
+      { sorte: 'fait', fait: { genre: 'mort', cible: 'h', camp: 'groupe', cause: 'hemorragie', valeur: -1 }, nom: nomDe(h) },
+    ]);
   });
 });

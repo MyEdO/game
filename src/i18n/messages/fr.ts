@@ -697,6 +697,8 @@ export const fr = {
   'ecran.maladie.aggravee': 'aggravée',
   'ecran.maladie.muee': 'transformée',
   'ecran.maladie.jours': '{n} j',
+  'ecran.privation.souffle': '{s} s d’air',
+  'ecran.privation.roundsAvantMort': 'mort dans {n} Round{s}',
   'ecran.mutation.acquise': 'acquise',
   'ecran.monture': 'Monture',
   'ecran.aideMedicale': 'Aide Médicale',
@@ -1957,7 +1959,6 @@ export const fr = {
   'cond.derivedLoss': '{name} perd l’État {cond} — {src} ne le porte plus.',
   'cond.derivedSrcFallback': 'un mal qu’il traîne',
   'cond.refusDeterminationVerrou': '{cond} ne se lèvera pas avant la guérison ({src}).',
-  'cond.dixHemorragies': "L’hémorragie emporte {name} dès le dixième pion.",
   // ── Phase C : narration moteur (GameOp/applyOps). Patrons byte-identiques. ──
   'op.blessures': '{name} subit {n} Blessure(s){mitig}{src}.',
   'op.soin': '{name} regagne {n} Blessure(s).',
@@ -4023,7 +4024,7 @@ export const fr = {
   // ── #1318 V8c₄ — SUFFOCATION (`engine/suffocation.ts`, `suff.*`, LDB 18 l.345-346).
   'suff.holding': "{name} retient son souffle ({s} s d'air).",
   'suff.noAir': "{name} n'a plus d'air — la suffocation commence.",
-  'suff.lose': '{name} suffoque.',
+  'suff.libelle': 'Suffocation',
   'suff.countdown': '{name} étouffe — mort dans {n} Round(s).',
 
   // ── #1318 V8c₄ — EXPOSITION (`engine/exposure.ts`, `exp.*`, LDB 18 l.330/334, MDG 14 l.277). La
@@ -4035,10 +4036,10 @@ export const fr = {
   'exp.tousLesTests': 'tous',
   'exp.peril': 'Exposition mortelle',
   'exp.sombre': '{name} mourra dans {heures} h sans protection.',
-  'exp.shivers': '{name} grelotte — −10 CT/Agilité/Dextérité (Exposition au froid).',
-  'exp.frozen': '{name} est transi — −10 à toutes les autres Caractéristiques.',
-  'exp.heatstruck': '{name} suffoque de chaleur — −10 Intelligence/Force Mentale.',
-  'exp.overwhelmed': '{name} est accablé — −10 à toutes les autres Caractéristiques.',
+  'exp.shivers': '{name} grelotte — −10 {caracs} (Exposition au froid).',
+  'exp.frozen': '{name} est transi — −10 {caracs}.',
+  'exp.heatstruck': '{name} suffoque de chaleur — −10 {caracs}.',
+  'exp.overwhelmed': '{name} est accablé — −10 {caracs}.',
   'exp.sealskinHeld': '{name} — la peau de phoque retient le froid (échec de justesse tenu, +1 DR).',
 
   // ── #1318 V8c₄ — LOCALISATIONS DE BATEAU (`engine/shipCritical.ts`, `shipLoc.*`, MDG 13 l.575-582
