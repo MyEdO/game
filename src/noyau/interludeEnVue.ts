@@ -184,7 +184,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
   const itl = s.interlude;
   if (!itl || fenetreDuJeu(s)?.cle !== 'interlude') return null;
   const cat = catalogueDu(s);
-  const gaspille = itl.phase === 'activities' ? devisDeCloture(s)?.gaspille : null;
+  const gaspille = itl.phase === 'activities' ? devisDeCloture(s, s.party, itl).gaspille : null;
   return {
     semaines: itl.weeks,
     gaspille: gaspille ? fromBrass(gaspille) : null,

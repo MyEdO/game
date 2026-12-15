@@ -74,7 +74,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
   it('trois héros, plusieurs bourses, Revenus, Mécénat, un mort de Niveau 4 (gaspillé, non rétrogradé) : devis littéral, puis appliqué tel quel', () => {
     const banc = groupeDeTrois();
     const [a, b, c] = banc.getState().party.map((h) => h.id);
-    const devis = devisDeCloture(banc.getState());
+    const devis = devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!);
     expect(devis).toEqual({
       interets: [], // aucune Entreprise endettée
       gaspillages: [{ heroId: a, brass: 3600 }, { heroId: b, brass: 60 }], gaspille: 3660,
@@ -160,7 +160,7 @@ describe('Clôture — devis = geste = oracle, sur 60 groupes tirés', () => {
     });
     const s0 = banc.getState();
     const vivants = s0.party.filter((h) => s0.interlude!.perHero[h.id] && !h.dead);
-    const devis = devisDeCloture(s0)!;
+    const devis = devisDeCloture(s0, s0.party, s0.interlude!);
     // Oracle (LDB 23 l.15, l.33, l.191), écrit sans le devis.
     expect({ gaspille: devis.gaspille, retro: devis.retrogradations.map((r) => r.heroId), reprise: devis.reprise, conserve: devis.conserve, lots: devis.lots.map((l) => l.heroId) }).toEqual({
       gaspille: s0.party.reduce((a, h) => a + toBrass(bourseOf(h)), 0),

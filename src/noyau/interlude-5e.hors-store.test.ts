@@ -149,7 +149,7 @@ describe('Banking : le d100 du retrait d’un placement, par la porte des jets (
 describe('Clôture : Money to Burn et Hardly Working (CRB 047 l.93, CRB 048 l.174-178)', () => {
   it('5e sans Income : la bourse part, une pièce de son Échelon reste (1 s pour l’Argent)', () => {
     const banc = apresLeTirage(heros('soldat-5e', 2, '5e'));
-    expect(devisDeCloture(banc.getState())!.revenus).toEqual([{ heroId: lui(banc).id, brass: 12 }]);
+    expect(devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).revenus).toEqual([{ heroId: lui(banc).id, brass: 12 }]);
     banc.actions.fenetreValider('interlude');
     expect(bourse(banc)).toBe(12);
   });
@@ -170,7 +170,7 @@ describe('Clôture : Money to Burn et Hardly Working (CRB 047 l.93, CRB 048 l.17
 describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB 048 l.17-25)', () => {
   /** Tueur 5e de Niveau 4 (Bronze 2), clôture sans Income, Test de gain posé à `de`. */
   function cloture(banc: Banc, de: number): void {
-    expect(devisDeCloture(banc.getState())!.testsDeGain, 'le devis annonce le Test').toEqual([lui(banc).id]);
+    expect(devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).testsDeGain, 'le devis annonce le Test').toEqual([lui(banc).id]);
     banc.actions.fenetreValider('interlude');
     expect(banc.getState().pendingCascade?.participants.map((p) => p.kind), 'le Test est une étape de la porte').toEqual(['chargesDuPouvoir']);
     avanceEtapeCascade(banc.getState, () => de);
@@ -194,7 +194,7 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
   it('les devoirs du rang levés (op `devoirsDuPouvoirLeves`) : aucun Test de gain à la clôture (Lustria 86 l.100)', () => {
     const banc = apresLeTirage(heros('tueur-5e', 4, '5e'));
     jouerLOpDIntermede(banc.getState, banc.setState, { op: 'devoirsDuPouvoirLeves' }, [lui(banc).id]);
-    expect(devisDeCloture(banc.getState())!.testsDeGain).toEqual([]);
+    expect(devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).testsDeGain).toEqual([]);
   });
 
   it('l’Income d’après rend le Standing perdu, jusqu’au maximum du Niveau', () => {

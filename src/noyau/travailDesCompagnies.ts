@@ -3,20 +3,28 @@
  * pilotée qui tient dans une agglomération, dont les bourses ne couvrent pas un jour de son logement, se met au travail
  * dès la semaine courante (`seMettreAuTravail`, `Compagnie.travail`) ; une compagnie qui marche n'y entre pas. Chaque semaine complète au travail, chaque membre vivant qui y travaille depuis son début fait ses Revenus (`payerLeTravail`), nets
  * de sa subsistance : l'entretien ne lui débite ni la nuit ni la pitance d'une semaine où il travaille (`runDailyUpkeep`). Elle ne
- * repart qu'au premier jour d'une semaine (`retenueAuTravail`). LDB 08 l.105-112 ; CRB 048 l.143-153
+ * repart qu'au premier jour d'une semaine (`retenueAuTravail`). Sa paie vaut Revenus pris : à la fin de chaque période
+ * d'entre-deux (`entre-deux-a-poste-semaines`), elle clôt l'entre-deux de ses membres par le devis de l'interlude
+ * (`entreDeuxALaPaie`, `devisDeCloture`, `appliquerLeDevis`). LDB 08 l.105-112 ; LDB 23 l.5 ; CRB 044 l.25 ;
+ * CRB 048 l.19, l.143-153 ; MyEdO/game#7009
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
+import type { Combatant } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { compagnieParId, effectifDeLaCompagnie, avecLaCompagnie } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, avecLaCompagnie, membreParId, reserveDuHeros } from './compagnies';
 import { lieuDuGroupe, type MapPlace } from './worldMap';
 import { estUneAgglomeration } from '../engine/croissances';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
 import { bourseCouvre, creditBourse } from './bourseFlow';
-import { revenusDeLaPeriode, testDeGain } from './verdictsDInterlude';
+import { devisDeCloture, revenusDeLaPeriode, testDeGain } from './verdictsDInterlude';
+import { appliquerLeDevis, regagnerUnStandingAuxRevenus } from './interludeFlow';
+import { ecrireActeur } from './monde/combatants';
+import { regle } from '../data/schemas/catalogue/catalogue';
+import { bourseOf } from '../engine/bourse';
 import { composeRollLabel, monoStep, ouvrirLEtape } from './rollSeam';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { battleRng } from './battleRng';
@@ -79,12 +87,28 @@ export function seMettreAuTravail(get: Get, set: Set, id: IdDeCompagnie): void {
   logerLaCompagnieASonLieu(get, set, id);
 }
 
+/** L'entre-deux de la période de la compagnie au travail `id` de `s` : ses membres (`effectifDeLaCompagnie`), et l'état
+ *  de chaque membre vivant que dit sa paie de la période (`Compagnie.travail.paie`) : payé, il a pris ses Revenus, qui lui
+ *  restent dans la limite de sa bourse ; ni Activité ni modificateur de la période ; la période de
+ *  `entre-deux-a-poste-semaines` semaines. PUR. LDB 23 l.5, l.33 ; CRB 044 l.25 ; CRB 048 l.19 ; MyEdO/game#7009 */
+export function entreDeuxALaPaie(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { membres: Combatant[]; itl: Parameters<typeof devisDeCloture>[2] } {
+  const paie = compagnieParId(s, id)?.travail?.paie ?? {};
+  const membres = effectifDeLaCompagnie(s, id);
+  const perHero = Object.fromEntries(membres.filter((h) => !h.dead).map((h) => [h.id, {
+    left: 0, granted: 0, didRevenus: paie[h.id] !== undefined, revenueBrass: Math.min(toBrass(bourseOf(h)), paie[h.id] ?? 0),
+  }]));
+  return { membres, itl: { perHero, weeks: regle('entre-deux-a-poste-semaines', s.catalogue) } };
+}
+
 /** Les Revenus des semaines complètes au travail : pour chaque compagnie pilotée au travail, chaque semaine de
  *  `travail.semaine` à la semaine courante exclue, chaque membre vivant qui y travaille (`travail.depuis`) fait son Test de
  *  gain (`testDeGain`), par la Source de son Entreprise qui passe son Statut (`sourceDeGain`) s'il en a une, au modificateur
  *  de ses Tests de gain (`modDeGain`) sur la cible, par l'étape mono (`monoStep`, résolue à l'applier
- *  `revenusDuTravail`) ; puis `travail.semaine` passe à la semaine courante. Hors
- *  combat seulement. LDB 08 l.105-112 ; CRB 048 l.143-153 ; ADE3 06 l.40 ; valeur maison (M28, #5481) */
+ *  `revenusDuTravail`) ; la semaine qui finit une période d'entre-deux (`entre-deux-a-poste-semaines`), la compagnie clôt
+ *  l'entre-deux de ses membres (`entreDeuxALaPaie`, `devisDeCloture`, `appliquerLeDevis`), chaque membre payé y regagnant
+ *  un Standing perdu aux devoirs du rang (`regagnerUnStandingAuxRevenus`), et sa paie de la période retirée ; puis `travail.semaine`
+ *  passe à la semaine courante. Hors combat seulement. LDB 08 l.105-112 ; LDB 23 l.5 ; CRB 044 l.25 ; CRB 048 l.19,
+ *  l.143-153 ; ADE3 06 l.40 ; valeur maison (M28, #5481) ; MyEdO/game#7009 */
 export function payerLeTravail(get: Get, set: Set): void {
   if (get().battle) return;
   const semaine = semaineCourante(get());
@@ -104,8 +128,20 @@ export function payerLeTravail(get: Get, set: Set): void {
         }, cat);
         if (step) ouvrirLEtape(get, set, step, gain.revenus.label);
       }
+      if ((w + 1) % regle('entre-deux-a-poste-semaines', get().catalogue) !== 0) continue;
+      const { membres, itl } = entreDeuxALaPaie(get(), id);
+      const { lignes } = appliquerLeDevis(get, set, devisDeCloture(get(), membres, itl), membres);
+      for (const heroId of Object.keys(itl.perHero).filter((h) => itl.perHero[h].didRevenus)) {
+        const lu = { ...garanti(membreParId(get(), heroId), heroId, 'membre payé') };
+        const regagne = regagnerUnStandingAuxRevenus(lu, get().catalogue);
+        if (!regagne.length) continue;
+        set((s: Jeu) => ecrireActeur(s, heroId, (h) => ({ ...h, activeEffects: lu.activeEffects })));
+        lignes.push(...regagne);
+      }
+      set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...garanti(c.travail, id, 'travail de la compagnie'), paie: undefined } })) }));
+      for (const l of lignes) get().ecrireAuJournal(l);
     }
-    set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...travail, semaine } })) }));
+    set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...garanti(c.travail, id, 'travail de la compagnie'), semaine } })) }));
   }
 }
 
@@ -129,6 +165,13 @@ export const TABLES = {
       const { tier, standing } = statutDesGains(actorStatus(hero, cat), source?.statut);
       const pct = source ? revenusDeLaPeriode(get(), hero, source.id).pct : 0;
       const gain = Math.max(0, Math.floor((toBrass(statusIncome(tier, standing, battleRng(), bande.payoutPct)) * (100 + pct)) / 100));
+      const { compagnie } = garanti(reserveDuHeros(get(), hero.id), hero.id, 'membre d’une compagnie au travail');
+      set((s: Jeu) => ({
+        compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => {
+          const travail = garanti(c.travail, compagnie, 'travail de la compagnie');
+          return { ...c, travail: { ...travail, paie: { ...travail.paie, [hero.id]: (travail.paie?.[hero.id] ?? 0) + gain } } };
+        }),
+      }));
       if (gain === 0) return {};
       creditBourse(get, set, hero.id, fromBrass(gain));
       return { applique: [entreeDeFait(hero, faitDArgent(hero, gain))] };
