@@ -95,6 +95,9 @@ function withArg(effects: TriggeredEffect[], arg?: string, value?: number): Trig
   const diff = arg ? difficulteDeLArg(arg) : undefined;
   // Un gabarit de champ requis reçoit le paramètre d'instance avant l'exécution. Sans ce paramètre, le Flow omet l'op.
   const substOp = (op: GameOp): GameOp | null => {
+    if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
+      return value === undefined ? null : substOp({ ...op, escapeStrength: value });
+    }
     if (op.op === 'condition' && op.argDifficulty) {
       // L'État prend la Difficulté de l'arg (Venin, `LDB 85 l.423`) ; sans arg, il n'en porte aucune (`LDB 85 l.425`).
       const pose = { ...op };
@@ -585,7 +588,7 @@ export function applyTriggeredEffects(
       const battle = get().battle;
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
-      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
         ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetDePerteHorsCoup(get, ctx.set) } : {}),

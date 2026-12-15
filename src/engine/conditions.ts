@@ -271,7 +271,7 @@ function durcirDifficulte(existing: ConditionInstance, difficulte: Difficulty | 
   else delete existing.difficulte;
 }
 
-export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & ConditionLocks & {
+export type PoseDEtat = Pick<ConditionInstance, 'armeQuiEntrave' | 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & ConditionLocks & {
   critiqueId?: string;
   pionDistinct?: true;
   deverrouillerSeulement?: true;
@@ -352,7 +352,7 @@ function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
   let duree = dureeDeLInstance(dureeDeLaPose);
-  const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte, derivedFrom } = pose;
+  const { armeQuiEntrave, escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte, derivedFrom } = pose;
   // CRB 038 l.111+114+117+155. Un verrou ou une échéance peut n'appartenir qu'aux nouveaux pions.
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
@@ -385,6 +385,7 @@ function poserLesPions(
     if (unlockBy != null) existing.unlockBy = unlockBy;
     if (derivedFrom) existing.derivedFrom = derivedFrom;
     if (sourceId != null) existing.sourceId = sourceId;
+    if (armeQuiEntrave != null) existing.armeQuiEntrave = armeQuiEntrave;
     if (!duree) { delete existing.roundsLeft; delete existing.finDeRencontre; }
     else if ('finDeRencontre' in duree) { if (existing.roundsLeft != null) { delete existing.roundsLeft; existing.finDeRencontre = true; } }
     else if ('roundsLeft' in duree && existing.roundsLeft != null) existing.roundsLeft = Math.max(existing.roundsLeft, duree.roundsLeft);
@@ -401,6 +402,7 @@ function poserLesPions(
       ...(unlockBy != null ? { unlockBy } : {}),
       ...(derivedFrom ? { derivedFrom } : {}),
       ...(sourceId != null ? { sourceId } : {}),
+      ...(armeQuiEntrave != null ? { armeQuiEntrave } : {}),
       ...(entreeDe('etats', id, cat)?.effects?.some((e) => e.tousLes != null) ? { roundsDepuisLaPose: 0 } : {}),
       ...(!derivedFrom && retraitsDifferes(c, cat).includes(id) ? { retraitDiffere: true as const } : {}),
     });

@@ -124,13 +124,13 @@ export type HoverTargeting =
    *  qui la dit par `refuserGeste`. `engaged` = mêlée verrouillée par l'Engagement (Désengagement
    *  requis) ; `unloaded` = arme à Recharge non chargée (recharger d'abord) ; `noammo` = plus de
    *  munition ; `sous-effectif` = machine de guerre ADE II sous la moitié de l'Équipe requise
-   *  (ch.08 l.233) ; `approche-non-armee` = hors de portée ET la Charge n'est pas armée (spec HUD
-   *  § 2026-08-19) ; `sans-sort-dissipable` = mode Dissiper armé, mais la cible ne porte aucun Sort
+   *  (ch.08 l.233) ; `entrave` = l'arme entrave un combattant (LDB 62 l.258) ; `approche-non-armee` = hors de
+   *  portée ET la Charge n'est pas armée (spec HUD § 2026-08-19) ; `sans-sort-dissipable` = mode Dissiper armé, mais la cible ne porte aucun Sort
    *  permanent (LDB 46 l.158-162) ; `hors-d-etat` = le porteur ne peut agir (LDB 16 l.125) ou un État
    *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
    *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
    *  d'une attaque qui coûte l'Action, l'Action dépensée. */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'interdite' | 'sans-specialisation' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'interdite' | 'entrave' | 'sans-specialisation' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
   /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`modesDOuverture`). */
   | { kind: 'invalid'; reason: 'sans-soin-de-combat' }
   | {

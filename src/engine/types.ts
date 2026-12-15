@@ -483,6 +483,8 @@ export interface ConditionInstance {
   value: number; // certains États s'empilent (ex. Hémorragique)
   /** Source de l'État (id du Combatant) — pour le Test opposé de « se libérer » d'un Empêtré (LDB 16 l.66). */
   sourceId?: string;
+  /** Uid de l'arme de la source qui tient l'État : l'arme ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 */
+  armeQuiEntrave?: string;
   /** Force d'évasion FIGÉE d'un État à Test opposé (Empêtré « se libérer » — LDB 16 l.66) : posée par
    *  l'op `condition.escapeStrength` (ex. Force Mentale du lanceur d'un Enchevêtrement). Si présente, le
    *  flux de récupération l'oppose AU LIEU de la Force de la source vivante — vaut même lanceur absent. */
