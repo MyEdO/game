@@ -7,6 +7,7 @@ import {
   endOfRound,
   bleedDeathRoll,
   tickDeath,
+  hemorragieImmediate,
   inDeathCondition,
   causeDeLaMortLente,
   sourceDeLEtat,
@@ -15,7 +16,8 @@ import {
   pendingPlusExtensions,
   prolongationDue,
   spellDurationPlusSource,
-  hasCondition,
+  saigneAuRound,
+  inconscientAuSeuil,
   limiteDeCritiques,
 } from '../engine/conditions';
 import { suffocationAuRound } from '../engine/suffocation';
@@ -138,12 +140,12 @@ function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catal
   if (effets.some((e) => infligeDesDegats(e) || joueSansPeril(e)) || faitPasserUnRound(c, fin, catalogue) || c.roundsAvantMortParCritiques != null) return 0;
   if (c.wounds.current > 0) return Infinity;
   if (effets.length || pendingPlusExtensions(c).some((o) => prolongationDue(o, fin)) || purgeDHorlogeDue(c, fin)
-    || hasCondition(c, COND.hemorragique, catalogue) || inDeathCondition(c, catalogue) || suffocationAuRound(c, catalogue)) return 0;
+    || hemorragieImmediate(c, catalogue) || saigneAuRound(c) || inDeathCondition(c, catalogue) || suffocationAuRound(c, catalogue)) return 0;
   if (regimeDesBlessures(catalogue).regime === 'crb') return Infinity;
   const limite = limiteDeCritiques(c, catalogue);
   const compte = c.roundsAtZero ?? 0;
   if (compte <= limite) return limite - compte;
-  return hasCondition(c, COND.inconscient, catalogue) ? Infinity : 0;
+  return inconscientAuSeuil(c, compte, compte + 1, limite) ? 0 : Infinity;
 }
 
 /** Les Rounds que `minutes` font passer hors combat jusqu'à la minute `fin`, joués par l'entretien du groupe, de la
