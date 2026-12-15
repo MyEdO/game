@@ -5139,7 +5139,7 @@ export const fr = {
   'crea.vue.pointsSupplementaires': 'Points supplémentaires',
   'crea.vue.toutes': 'Toutes',
   'crea.vue.lesAutres': 'Les autres',
-  'crea.vue.desEtFixe': '{de} {signe} {fixe}',
+  'crea.vue.desEtFixe': '{de} {fixe}',
   'crea.vue.dotation': 'Dotation',
   'crea.vue.augmentees': '{n} augmentée{s}',
   'crea.vue.talentsAcquis': '{n} acquis',

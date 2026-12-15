@@ -412,7 +412,7 @@ type Variation = Caracteristiques[number]['variation'];
 /** La variation d'une Caractéristique d'espèce entière : ses d10 (`formatDice`) et sa part fixe ; sans dé, sa part fixe. */
 const variationEnMots = ({ des, fixe }: Variation): string => {
   const de = formatDice({ n: des, sides: 10 });
-  return !des ? String(fixe) : fixe ? t('crea.vue.desEtFixe', { de, signe: fixe < 0 ? '−' : '+', fixe: Math.abs(fixe) }) : de;
+  return !des ? String(fixe) : fixe ? t('crea.vue.desEtFixe', { de, fixe: avecSigne(fixe, (a) => ` ${a}`) }) : de;
 };
 
 /** Les Caractéristiques d'une espèce en puces : une seule (`toutes`) quand toutes varient de même, sa variation entière ;
