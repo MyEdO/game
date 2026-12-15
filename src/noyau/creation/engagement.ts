@@ -101,19 +101,17 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): string | nul
 }
 
 /** Le verdict de `h` dans `s` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de
- *  roster posé), absent pour un brouillon sans id ou une fiche ; sinon la raison qui le refuse (pré-tiré inconnu, fiche
+ *  roster posé), absent pour un brouillon sans id ou une fiche ; sinon la raison qui le refuse : son édition hors du cœur
+ *  de la partie (`refusDeLEdition`), dont l'offre jugerait ses étapes, puis (pré-tiré inconnu, fiche
  *  refusée (`refusDeLaFiche`), étape invalide,
  *  niveau absent de sa carrière, niveau et budget posés ensemble, budget refusé (`refusDuBudget`), plan de carrière
  *  inconnu ou d'une autre carrière, ou
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
- *  `refusDeDecisionDeGroupe`), puis son édition hors du cœur de la partie (`refusDeLEdition`).
- *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
+ *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
 export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
   const cat = catalogueDu(s);
-  const verdict = verdictDeLaForme(s, h, cat);
-  if ('refus' in verdict) return verdict;
   const refus = refusDeLEdition(editionDeLEngagement(h), cat);
-  return refus === null ? verdict : { refus };
+  return refus === null ? verdictDeLaForme(s, h, cat) : { refus };
 }
 
 /** Le verdict de `h` dans `s` sous `cat` propre à sa forme (`verdictDEngagement`). */
@@ -331,11 +329,11 @@ export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJug
 }
 
 /** Le refus d'engager `d` par l'entrée `entree` pour le siège qui décide : le refus de l'entrée
- *  (`refusDeLEntreeDeLEngagement`), puis la première étape invalide (`refusDuBrouillon`), puis son édition
- *  (`refusDeLEdition`). `null` s'il s'engage. */
+ *  (`refusDeLEntreeDeLEngagement`), puis son édition (`refusDeLEdition`), puis la première étape invalide
+ *  (`refusDuBrouillon`). `null` s'il s'engage. #6168 */
 export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): string | null {
   const cat = catalogueDu(s);
-  return refusDeLEntreeDeLEngagement(s, entree) ?? refusDuBrouillon(d, cat) ?? refusDeLEdition(d.procedure, cat);
+  return refusDeLEntreeDeLEngagement(s, entree) ?? refusDeLEdition(d.procedure, cat) ?? refusDuBrouillon(d, cat);
 }
 
 /** Ce que l'engagement de `d` écrit au roster : le héros sous l'id `heroId` (celui du héros édité, ou celui de son

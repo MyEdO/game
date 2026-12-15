@@ -83,10 +83,14 @@ describe('le cœur de règles de la partie', () => {
     expect(verdictDEngagement(etat, brouillon5e)).not.toHaveProperty('refus');
   });
 
-  it('sous le cœur 4e, les deux éditions sont admises à l’engagement', () => {
+  it('sous le cœur 4e, les deux éditions sont admises à l’engagement ; une carrière du CRB, sous la seule règle `carrieres-crb` (#4898)', () => {
     poserLesPretires();
     const etat = partie4e.etat();
-    for (const h of [pretire, brouillon4e, brouillon5e]) expect(verdictDEngagement(etat, h)).not.toHaveProperty('refus');
+    const procedure5eSous4e: HerosEngage = { brouillon: brouillonSous(composerLeJeu({ regles: { 'creation-5e': true } })) };
+    expect(procedure5eSous4e.brouillon.procedure).toBe('5e');
+    for (const h of [pretire, brouillon4e, procedure5eSous4e]) expect(verdictDEngagement(etat, h)).not.toHaveProperty('refus');
+    expect(verdictDEngagement(etat, brouillon5e)).toEqual({ refus: t('crea.carriereHorsEspece') });
+    expect(verdictDEngagement({ ...etat, catalogue: composerLeJeu({ regles: { 'carrieres-crb': true } }) }, brouillon5e)).not.toHaveProperty('refus');
   });
 
   it('l’engagement au roster et l’import d’un héros jugent la même édition', () => {
