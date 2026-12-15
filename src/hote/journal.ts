@@ -96,7 +96,7 @@ export const texteDeLaMarque = (m: MarqueDEtat): PlayerText =>
   m.perte ? t('fx.perteDue', { perte: t(LIBELLE_DE_LA_PERTE[m.perte]), cause: libelleDeLEntite(m.id) }) : nomALaValeur(m.id, m.valeur);
 
 /** Le nom de ce qui applique un lot (`SourceDuFait`) : son libellé quand la donnée en porte un, à défaut celui de son entité. */
-const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle ?? libelleDeLEntite(s.entite) : s.libelle);
+export const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle ?? libelleDeLEntite(s.entite) : s.libelle);
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
@@ -180,6 +180,9 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
     case 'narration': return e.nombre === undefined ? e.texte : t('op.nombreNarratif', { text: e.texte, n: e.nombre });
+    case 'zone': return e.issue === 'dissipee'
+      ? t('journal.zone.dissipee', { zone: libelleDeLaSource(e.zone) })
+      : t('journal.zone.posee', { zone: libelleDeLaSource(e.zone), rounds: e.rounds, vue: e.bloqueLaVue ? t('journal.zone.bloqueLaVue') : '' });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -611,7 +614,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait, différé ou non (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
  *  un Effondrement, pour une chute de passerelle, pour une qualité jugée, pour une Faveur, pour un échange de ravitaillement, pour une op
- *  sans objet, pour une conséquence perdue, pour une narration et pour le Round d'un Test étendu qui tient ; l'échec du
+ *  sans objet, pour une conséquence perdue, pour une narration, pour une zone et pour le Round d'un Test étendu qui tient ; l'échec du
  *  groupe pour la méfiance d'un marchand et pour un Test étendu rompu ou échoué. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
@@ -619,7 +622,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'plaie': return 'neutre';
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';
     case 'mefiance': case 'recolteVide': return 'echec';
@@ -903,6 +906,10 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     }
     case 'effet': {
       const duree = fragmentPendant(f.duree);
+      if ('effetActif' in f) {
+        const effet = libelleDeLaSource(f.effetActif);
+        return f.valeur === 0 ? t('journal.effet.prolonge', { name, effet, duree }) : t('journal.effet.fin', { name, effet });
+      }
       const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.envers && f.op.op === 'grantPsychTrait' ? { ...f.op, cible: undefined } : f.op);
       const src = nomDeSource({ label: source });
       const envers = f.envers ? t('journal.effet.envers', { envers: f.envers.nom }) : '';

@@ -286,7 +286,7 @@ export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Applique
 export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'loseTurn' | 'commission' }>;
 
 /** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
- *  source de son lot (`sourceDuLot`). */
+ *  source de son lot (`sourceDuLot`) ; ou un effet actif qui prend fin (−1) ou est prolongé (0), nommé dans le fait. */
 export type FaitDEffet = FaitSurUneCible & {
   genre: 'effet';
   /** Durée de la pose, quand elle est bornée. */
@@ -297,7 +297,15 @@ export type FaitDEffet = FaitSurUneCible & {
   lieu?: Designe;
   /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 09 l.9, l.15 ; VDM 10 l.327 */
   envers?: Designe;
-} & ({ op: OpAppliquee; valeur: 1 } | { op: OpLevable; valeur: -1 });
+} & (
+  | { op: OpAppliquee; valeur: 1 }
+  | { op: OpLevable; valeur: -1 }
+  /** Un effet actif ou un contrecoup d'incantation qui prend fin (échu, dissipé, interrompu, mis à l'abri, purgé), nommé
+   *  comme sa pastille : son libellé et l'entité qui l'a posé (`sourceDuLot`). */
+  | { effetActif: SourceDuFait; valeur: -1; duree?: never }
+  /** Le même, prolongé de `duree`. LDB 47 l.311 ; LRCC 23 l.107 */
+  | { effetActif: SourceDuFait; valeur: 0; duree: { rounds: number } }
+);
 
 /** La Localisation qu'une Blessure critique frappe. */
 export interface FaitDeLocalisation extends FaitSurUneCible {
@@ -589,10 +597,12 @@ export function nomDeSource(ctx: { label?: string } | undefined, nature: NatureD
 export type Applique = EntreeDuJournal[];
 
 /** Ce qui applique le lot d'ops de `ctx` : son entité source et son libellé, l'un ou l'autre, `undefined` sans l'un ni l'autre. */
-export const sourceDuLot = (ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined => {
+export function sourceDuLot(ctx: { source?: EffectSource; label: string }): SourceDuFait;
+export function sourceDuLot(ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined;
+export function sourceDuLot(ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined {
   const libelle = ctx.label !== undefined ? { libelle: dataLabel(ctx.label) } : undefined;
   return ctx.source ? { entite: ctx.source, ...libelle } : libelle;
-};
+}
 
 /** L'entrée du fait `f` sur `cible`, nommée comme le groupe la connaît (`nomDe`) ; `source`, ce qui applique son lot. */
 export const entreeDeFait = (cible: Pick<Combatant, 'id' | 'label'>, f: FaitApplique, source?: SourceDuFait): EntreeDuJournal =>

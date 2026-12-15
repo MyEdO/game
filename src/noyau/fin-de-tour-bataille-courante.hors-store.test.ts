@@ -1,8 +1,8 @@
 /** #6819 — Une fin d'effet déclenche deux Tests de traversée en ligne pendant le passage de Tour. */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { ligneDeFinDEffet } from '../engine/conditions';
 import { ligneDeTexte } from '../engine/journal';
+import { FIN } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -57,7 +57,7 @@ function franchir(fin: 'round' | 'tour sauté') {
   ]);
   const etats = lignes.filter((l) => l.kind === 'etat').map((l) => l.entree);
   expect(etats).toEqual([
-    ligneDeFinDEffet(cible, EFFET),
+    FIN(cible, EFFET),
     ligneDeTexte(t('cf.pousse', { name: nomDe(cible), m: 4 })),
   ]);
   expect(getState().pendingLogQueue).toEqual([]);

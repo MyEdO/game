@@ -11,9 +11,8 @@ import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { purgeClockEffects } from './upkeep';
 import { itemFromTrappingById } from '../engine/items';
-import { nomDe } from '../engine/nom';
-import { t } from '../i18n';
 import type { EntreeDuJournal } from '../engine/journal';
+import { FIN } from '../engine/journal.testkit';
 import type { BattleState } from './etat';
 import { franchirLeTour } from './combatFlow';
 import { createHero } from '../engine/character';
@@ -126,27 +125,28 @@ describe('fin de durée d’horloge — jouée à la purge, perte puis Test', ()
   });
 });
 
-/** La ligne de fin de l'effet `label` de `c` dans `entrees`, et l'entrée qui la suit. */
-function finEtSuite(entrees: readonly EntreeDuJournal[], ligne: string): { index: number; suite: EntreeDuJournal | undefined } {
-  const index = entrees.findIndex((e) => e.sorte === 'ligne' && e.texte === ligne);
-  return { index, suite: entrees[index + 1] };
+/** La fin d'effet dans `entrees`, et l'entrée qui la suit. */
+const estUneFin = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'effet' && 'effetActif' in e.fait;
+function finEtSuite(entrees: readonly EntreeDuJournal[]): { fin: EntreeDuJournal | undefined; suite: EntreeDuJournal | undefined } {
+  const index = entrees.findIndex(estUneFin);
+  return { fin: entrees[index], suite: index < 0 ? undefined : entrees[index + 1] };
 }
 const estExtenue = (e: EntreeDuJournal | undefined) => e?.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === COND.extenue && e.fait.valeur > 0;
 
-describe('fin de durée — son journal suit la ligne de fin d’effet, la file différée vidée', () => {
-  it('purge d’horloge : le fait de fin juste après « se dissipe »', () => {
+describe('fin de durée — son journal suit le fait de fin d’effet, la file différée vidée', () => {
+  it('purge d’horloge : le fait de l’État juste après la fin de l’effet', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     banc.setState({ party: [h], gameTime: 8 * 60 });
     poserLaFin(h, EXTENUE, { defaultUntilTime: 8 * 60 + 10 });
     const entrees = capterLesEntrees(banc);
     banc.getState().avancerLeTemps(11);
-    const { index, suite } = finEtSuite(entrees, t('upkeep.fades', { name: nomDe(h), what: 'Fin de durée' }));
-    expect(index).toBeGreaterThanOrEqual(0);
+    const { fin, suite } = finEtSuite(entrees);
+    expect(fin).toEqual(FIN(h, 'Fin de durée'));
     expect(estExtenue(suite)).toBe(true);
     expect(banc.getState().pendingLogQueue).toEqual([]);
   });
 
-  it('Rounds hors combat : rien après 2 Rounds, la fin au 3e, juste après « se dissipe »', () => {
+  it('Rounds hors combat : rien après 2 Rounds, la fin au 3e, juste après la fin de l’effet', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     banc.setState({ party: [h], gameTime: 8 * 60 });
     poserLaFin(h, EXTENUE, { defaultDurationRounds: 3 });
@@ -156,15 +156,15 @@ describe('fin de durée — son journal suit la ligne de fin d’effet, la file 
     expect(stacks(banc.getState().party[0], COND.extenue)).toBe(avant);
     banc.getState().avancerLeTemps(1);
     expect(stacks(banc.getState().party[0], COND.extenue)).toBe(avant + 1);
-    const { index, suite } = finEtSuite(entrees, t('cond.effectExpire', { name: nomDe(h), label: 'Fin de durée' }));
-    expect(index).toBeGreaterThanOrEqual(0);
+    const { fin, suite } = finEtSuite(entrees);
+    expect(fin).toEqual(FIN(h, 'Fin de durée'));
     expect(estExtenue(suite)).toBe(true);
     expect(banc.getState().pendingLogQueue).toEqual([]);
   });
 });
 
 describe('fin de durée — un héros en bataille la vit une fois, sur sa copie de bataille', () => {
-  it('purge d’horloge en combat : une ligne de fin, un État, sur la copie vivante', () => {
+  it('purge d’horloge en combat : une fin, un État, sur la copie vivante', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     poserLaFin(h, EXTENUE, { defaultUntilTime: 8 * 60 + 10 });
     banc.setState({ party: [h], gameTime: 8 * 60 });
@@ -176,8 +176,7 @@ describe('fin de durée — un héros en bataille la vit une fois, sur sa copie 
     const avant = stacks(copie, COND.extenue);
     banc.setState({ gameTime: 8 * 60 + 11 });
     const lignes = purgeClockEffects(banc.getState, banc.setState);
-    const fin = t('upkeep.fades', { name: nomDe(h), what: 'Fin de durée' });
-    expect(lignes.filter(({ entree }) => entree.sorte === 'ligne' && entree.texte === fin)).toHaveLength(1);
+    expect(lignes.map(({ entree }) => entree).filter(estUneFin)).toEqual([FIN(h, 'Fin de durée')]);
     expect(stacks(copie, COND.extenue)).toBe(avant + 1);
   });
 });

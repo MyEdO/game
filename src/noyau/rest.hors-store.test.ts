@@ -19,7 +19,7 @@ import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { FIN, texteDe } from '../engine/journal.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from '../engine/faits';
 import { isDeepStrictEqual } from 'node:util';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -204,7 +204,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     const repas = faitDePrivation(h2, 'faim', { valeur: -1 });
 
     expect(bilan.filter((ligne) => faitsDe(ligne.issue ?? []).some((f) => isDeepStrictEqual(f, repas)))).toMatchObject([{ actorId: 'b' }]);
-    expect(bilan.filter((ligne) => (ligne.issue ?? []).map((x) => texteDe(x)).join(' ') === `${label} : Pensez à vos actes se dissipe.`)).toMatchObject([{ actorId: 'b' }]);
+    expect(bilan.filter((ligne) => (ligne.issue ?? []).some((x) => isDeepStrictEqual(x, FIN(h2, 'Pensez à vos actes'))))).toMatchObject([{ actorId: 'b' }]);
     expect(faitsDe(banc.getState().journal).filter((f) => isDeepStrictEqual(f, repas))).toHaveLength(1);
   });
 

@@ -252,7 +252,7 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  `refus` : un geste, un Test ou une étape de flux qui n'a pas lieu, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
  *  (`absent`), n'est pas en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
- *  tiré qu'elle annonce. */
+ *  tiré qu'elle annonce. `zone` : une zone de bataille posée ou dissipée. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
@@ -301,6 +301,10 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'refus'; raison: RaisonDuRefus }
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
   | { sorte: 'narration'; texte: PlayerText; nombre?: number }
+  /** La pose d'une zone de bataille pour `rounds` Rounds, ou sa dissipation ; `zone`, son entité et son libellé (`sourceDuLot`) ;
+   *  `bloqueLaVue`, une zone qui coupe les Lignes de vue. LDB 47 l.15, l.28 ; LDB 85 l.329 */
+  | { sorte: 'zone'; zone: SourceDuFait; issue: 'posee'; rounds: number; bloqueLaVue?: true }
+  | { sorte: 'zone'; zone: SourceDuFait; issue: 'dissipee' }
 );
 
 /** L'entrée qui dit qu'une op, un Effet, un événement tiré ou une étape est resté sans objet, `nom` son sujet (le

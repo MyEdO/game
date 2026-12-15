@@ -91,7 +91,7 @@ import { chebyshev, porteeEnCases } from '../engine/grid';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { smokeZone } from './monde/lineOfSight';
-import { clampZoneTiles, discTiles } from './monde/zones';
+import { clampZoneTiles, discTiles, entreeDeZone, type BattleZone } from './monde/zones';
 import { applyTriggeredEffects, effetsDesTraits, maneuverEffects } from './triggeredEffects';
 import { emitCombatEvent } from './combatEvents';
 import {
@@ -651,9 +651,9 @@ export function resolveManeuver(
       // ne bloque pas la Ligne de Vue à un autre étage de même (x,y).
       const cz = center.pos!.z;
       const tiles = cz ? rawTiles.map((tl) => ({ ...tl, z: cz })) : rawTiles;
-      const zones = [...(get().battle!.zones ?? []), { label: t('manv.smokeZone'), tiles, rounds: dur, blocksLoS: true, ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) }];
-      lines.push(ligneDeTexte(t('manv.smoke', { dur })));
-      set({ battle: { ...get().battle!, zones } });
+      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, rounds: dur, blocksLoS: true, ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
+      lines.push(entreeDeZone(zone, 'posee'));
+      set({ battle: { ...get().battle!, zones: [...(get().battle!.zones ?? []), zone] } });
     }
   } else if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
     emitAoe(get, attacker.id, attacker.pos, radius!, def.rendu?.id);

@@ -17,7 +17,7 @@ import { actorStatus } from '../engine/social';
 import { conditionCtx, evalCondition } from '../engine/flowCore';
 import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
+import { FIN } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { humanizeRefus } from './codex/humanize';
 
@@ -240,10 +240,11 @@ describe('Réputation — le Standing se pose à la clôture, pour l’aventure 
   it('l’effet posé à la clôture porte le libellé de l’Activité, et se dissipe sous ce libellé à l’interlude suivant', () => {
     const { banc } = apresUneReputation(true, 3);
     banc.actions.fenetreValider('interlude');
-    expect(banc.getState().party[0].activeEffects?.filter((e) => e.statusMod).map((e) => e.label)).toEqual(['Réputation']);
+    const reputation = banc.getState().party[0].activeEffects?.filter((e) => e.statusMod) ?? [];
+    expect(reputation.map((e) => e.label)).toEqual(['Réputation']);
     const journal = banc.getState().journal.length;
     banc.actions.ouvrirLInterlude(1);
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(journal)).toContain('Vétéran : Réputation se dissipe (fin de l\'aventure).');
+    expect(banc.getState().journal.slice(journal)).toContainEqual(FIN(banc.getState().party[0], 'Réputation', reputation[0].source));
   });
 
   it('Échec Stupéfiant : après la clôture, Argent 1 devient Bronze 5 pendant l’aventure (LDB 08 l.101)', () => {

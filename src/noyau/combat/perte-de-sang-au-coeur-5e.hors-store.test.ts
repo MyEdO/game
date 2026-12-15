@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
-import { hasCondition, ligneDeFinDEffet, projeterLesEtats } from '../../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../../engine/conditions';
+import { FIN } from '../../engine/journal.testkit';
 import { nomDe } from '../../engine/nom';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from '../banc.testkit';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
@@ -207,7 +208,7 @@ describe('l’Hémorragie qui emporte au dixième pion se dit par le seul fait d
     const depuis = bataille().log.length;
     avancer();
     expect(bataille().log.slice(depuis).filter((e) => e.actorId === 'h').map((e) => e.entree)).toEqual([
-      ligneDeFinDEffet(h, 'Mort suspendue (fixture)'),
+      FIN(h, 'Mort suspendue (fixture)'),
       { sorte: 'fait', fait: { genre: 'mort', cible: 'h', camp: 'groupe', cause: 'hemorragie', valeur: -1 }, nom: nomDe(h) },
     ]);
   });
