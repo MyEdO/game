@@ -78,7 +78,14 @@ import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView } from '../engine/actorView';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
-import { applyTriggeredTestBranch, brancheDuWalkerDeCombat, entreeDuTestDeclenche, routeTriggeredTest, runCombatFlow, surLeDRDuJeteur } from './combat/triggeredTest';
+import {
+  applyTriggeredTestBranch,
+  brancheDuWalkerDeCombat,
+  entreeDuTestDeclenche,
+  routeTriggeredTest,
+  runCombatFlow,
+  surLeDRDuJeteur,
+} from './combat/triggeredTest';
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
  *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où
