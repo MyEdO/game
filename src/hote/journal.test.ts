@@ -213,6 +213,17 @@ describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.33
   });
 });
 
+describe('le journal rédige la chute (LDB 15 l.80 ; MDG 13 l.684)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  it('sa hauteur, et la table d’où elle vient', () => {
+    const table = garanti(jeuDesCritiquesMaritimes(catalogueDuProcessus()).tablesDeChute?.[0], 'chute', 'table de hauteur');
+    expect([
+      redigerLEntree(entreeDeFait(heros(), { genre: 'chute', ...sur, valeur: 4 })),
+      redigerLEntree(entreeDeFait(heros(), { genre: 'chute', ...sur, valeur: 6, table: { id: table.id } })),
+    ]).toEqual(['Cobaye chute de 4\u00a0m.', `Cobaye chute de 6\u00a0m (${table.label}).`]);
+  });
+});
+
 /** Un camp de Test : la Caractéristique `characteristic`, à la Difficulté `difficulte`. */
 const campDe = (characteristic: CharKey, extra: Partial<Pick<CampDuJet, 'nom' | 'sujet' | 'roll' | 'cible' | 'dr'>> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
   ({ ...campDuJet(fixtureText('Brawn'), { teste: { characteristic }, difficulte }, { roll: 45, target: 60, success: true, sl: 2 }), ...extra });

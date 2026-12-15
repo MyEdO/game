@@ -186,7 +186,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
 });
 
 /** Le ton de chaque conséquence de maladie, de soin et d'alcool sur un héros du groupe : `tonDuFait`, seule dérivation. */
-describe('le ton d’une conséquence de maladie, de soin ou d’alcool se dérive de son sens pour la cible (#4574)', () => {
+describe('le ton d’une conséquence de maladie, de soin, d’alcool ou de chute se dérive de son sens pour la cible (#4574)', () => {
   const sequelle = (valeur: number): FaitApplique => ({ genre: 'sequelle', ...sur, fiches: [{ fiche: 'amputation-plaie', unites: 1 }], localisation: 'brasD', valeur });
   const MATRICE: [string, FaitApplique, string][] = [
     ['maladie contractée', { genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'echec'],
@@ -197,6 +197,7 @@ describe('le ton d’une conséquence de maladie, de soin ou d’alcool se déri
     ['séquelle posée', sequelle(1), 'echec'],
     ['séquelle guérie', sequelle(-1), 'reussite'],
     ['Aide Médicale reçue', { genre: 'aideMedicale', ...sur, valeur: 1 }, 'reussite'],
+    ['chute', { genre: 'chute', ...sur, valeur: 4 }, 'echec'],
   ];
   it.each(MATRICE)('%s → %s', (_nom, f, ton) => {
     expect(tonDeLEntree(fait(f))).toBe(ton);
@@ -204,8 +205,8 @@ describe('le ton d’une conséquence de maladie, de soin ou d’alcool se déri
 });
 
 /** La puce de chaque conséquence de maladie, de soin, d'alcool et de privation, à la révélation d'une étape (`zonesDeLEcran`). */
-describe('la puce d’une conséquence de maladie, de soin, d’alcool ou de privation (#4574)', () => {
-  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition et air : leur libellé, leur valeur, leur ton', () => {
+describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation ou de chute (#4574)', () => {
+  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition, air et chute : leur libellé, leur valeur, leur ton', () => {
     const catalogue = catalogueDeLaPartie([]);
     const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
     try {
@@ -222,6 +223,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool ou de pri
         { genre: 'privation', ...lui, besoin: 'air', valeur: 0, souffle: 10 },
         { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
         { genre: 'privation', ...lui, besoin: 'air', valeur: 0, roundsAvantMort: 1 },
+        { genre: 'chute', ...lui, valeur: 4 },
       ];
       const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Révélation'), lines: [], subjectId: heros.id }, 0, { faits });
       const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
@@ -239,6 +241,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool ou de pri
         ['Suffocation', '10 s d’air', null, 'neutre'],
         ['Suffocation', '+1', null, 'echec'],
         ['Suffocation', 'mort dans 1 Round', null, 'neutre'],
+        ['Chute de 4\u00a0m', null, null, 'echec'],
       ]);
     } finally {
       partie.fermer();

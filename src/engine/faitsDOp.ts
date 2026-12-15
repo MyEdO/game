@@ -275,10 +275,10 @@ export const D10_CHUTE: DiceSpec = Object.freeze({ n: 1, sides: 10 }); // #2097
  * tombant), MDG 13 l.684-688. Partagée par la DÉCLARATION (qui annonce le dé) et par le `case 'fall'`
  * (qui le consomme) : une seconde lecture ferait diverger ce qui est annoncé de ce qui est lu.
  *
- * Rend la `Formula` de hauteur ET le libellé de la table. Table inconnue, coque absente, Taille non
+ * Rend la `Formula` de hauteur ET la référence de la table. Table inconnue, coque absente, Taille non
  * couverte, station sans colonne : anomalie NOMMÉE (une chute sans hauteur n'est pas une chute).
  */
-export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Combatant, ctx: OpsCtx): { hauteur: Formula; table?: string } {
+export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Combatant, ctx: OpsCtx): { hauteur: Formula; table?: { id: string } } {
   if ('metres' in o.hauteur) return { hauteur: o.hauteur.metres };
   const cat = catalogueDu(ctx);
   const table = findFallTable(o.hauteur.table.id, cat);
@@ -290,7 +290,7 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
   const colonne = Object.entries(bande.hauteurs).find(([station]) => station === target.shipStation)?.[1];
   const hauteur = colonne === undefined ? undefined : structuredClone(colonne); // #2097
   if (hauteur === undefined) throw new Error(`op « fall » (« ${table.label} ») : ${target.label} n'a pas de colonne de hauteur pour la station « ${target.shipStation ?? '—'} ».`);
-  return { hauteur, table: table.label };
+  return { hauteur, table: { id: table.id } };
 }
 
 type OpDeTirage = Extract<GameOp, { op: 'rollTable' }>;
@@ -331,7 +331,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     return [
       // MDG 13 l.684
       ...(typeof hauteur === 'object' && 'dice' in hauteur
-        ? [{ champ: 'hauteur' as const, spec: hauteur.dice, libelle: table === undefined ? t('op.chute.deHauteur.sansTable') : t('op.chute.deHauteur', { table }), unite: 'm' }]
+        ? [{ champ: 'hauteur' as const, spec: hauteur.dice, libelle: table === undefined ? t('op.chute.deHauteur.sansTable') : t('op.chute.deHauteur', { table: findFallTable(table.id, catalogueDu(ctx))?.label ?? table.id }), unite: 'm' }]
         : []),
       { champ: 'degats' as const, spec: D10_CHUTE, libelle: t('op.chute.deDegats') },
     ];

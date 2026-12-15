@@ -91,6 +91,7 @@ import {
   type DureeDuFait,
   type FaitApplique,
   type FaitDeChargement,
+  type FaitDeChute,
   type FaitDeJauge,
   type IssueDObjet,
   type MitigationDesBlessures,
@@ -478,6 +479,16 @@ export interface DetailDEquipage {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `chute`. LDB 15 l.80 ; MDG 13 l.684
+ */
+export interface DetailDeChute {
+  /** La table de hauteur de chute d'où vient la hauteur (`ship-criticals.json#tablesDeChute`), absente pour une hauteur
+   *  donnée en mètres. */
+  table?: FaitDeChute['table'];
+}
+
+/**
+ * @contrat Vue
  * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie et l'Aide Médicale
  * n'en portent aucun.
  */
@@ -537,7 +548,9 @@ export type DetailDeConsequence =
   /** Genre `chargement`. */
   | DetailDeChargement
   /** Genre `amelioration`. */
-  | DetailDAmelioration;
+  | DetailDAmelioration
+  /** Genre `chute`. */
+  | DetailDeChute;
 
 /**
  * @contrat Vue
@@ -548,7 +561,8 @@ export type DetailDeConsequence =
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `peche`, `reserve`, `argent`, `standing`,
    *  `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `possession`, `px`, `effet`,
-   *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `mutation`, `monture`, `dureeDeMaladie`, `aideMedicale` ou `ivresse`. */
+   *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `mutation`, `monture`, `dureeDeMaladie`, `aideMedicale`, `ivresse`
+   *  ou `chute`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
@@ -557,7 +571,7 @@ export interface ConsequenceEnVue {
    *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
    *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise,
    *  +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
-   *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté), ou l'id de ce que la
+   *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté, mètres d'une chute), ou l'id de ce que la
    *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */
