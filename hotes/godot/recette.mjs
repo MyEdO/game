@@ -1873,12 +1873,14 @@ async function parcoursRepit() {
       await nouvelEcran()
     }
   }
-  /** Les puces de l'onglet du premier héros. */
-  const puces = (v) => zone(v, 'fenetre.corps').find((e) => e.type === 'entite').elements.filter((x) => x.type === 'puce').map((x) => x.libelle)
+  /** Les puces de l'onglet du premier héros, et ses Activités restantes sur celles qu'il a reçues. */
+  const heros = (v) => zone(v, 'fenetre.corps').find((e) => e.type === 'entite').elements
+  const puces = (v) => heros(v).filter((x) => x.type === 'puce').map((x) => x.libelle)
+  const restantes = (v) => { const j = heros(v).find((x) => x.id === 'restantes'); return `${j.courant} / ${j.max}` }
   await entrer('interlude')
   let v = await vue()
-  noter(`répit : ${zone(v, 'fenetre.corps')[0].texte} ; ${puces(v).join(' ; ')}`)
-  assert.deepEqual(puces(v)[0], 'Activités : 3 / 3')
+  noter(`répit : ${zone(v, 'fenetre.corps').find((e) => e.id === 'repit/semaines').texte} ; ${puces(v).join(' ; ')}`)
+  assert.equal(restantes(v), '3 / 3')
   await capturer('3328-m1-1-repit')
   await choisirDansLaListe(undefined, 'Revenus')
   await cliquerAmene('Entreprendre', 1)
@@ -1890,7 +1892,7 @@ async function parcoursRepit() {
   await cliquerBouton('Appliquer')
   await attendreLaVue("v.disposition === 'interlude'")
   v = await vue()
-  assert.equal(puces(v)[0], 'Activités : 2 / 3', 'une Activité de moins')
+  assert.equal(restantes(v), '2 / 3', 'une Activité de moins')
   await capturer('3328-m1-3-repit-apres')
 }
 

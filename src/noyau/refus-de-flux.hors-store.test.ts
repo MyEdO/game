@@ -11,9 +11,12 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import {
   acheterAuMarche,
+  aLaHalleDeTest,
   auPortDeTest,
+  CONVOI_DE_TEST,
   etapeCourante,
   marchander,
+  NAVIRE_DE_TEST,
   poserLeDeDuMarchandeur,
   prixEnVue,
   trancher,
@@ -39,7 +42,7 @@ function achatOuvert() {
   const get = banc.getState;
   auPortDeTest(get, banc.setState, [marchand()]);
   banc.setState({ scene: emptyScene('scene-P', 2, 2) });
-  lesDesA(10, 100, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20));
+  lesDesA(10, 100, () => acheterAuMarche(get, 'port', NAVIRE_DE_TEST, 'bois-mer', 20));
   return { banc, get, set: banc.setState, reprendre: () => banc.reprendreLesEnAttente() };
 }
 
@@ -62,6 +65,25 @@ describe('l’achat au port refusé à sa conclusion se dit par sa raison', () =
     if (!prix || !('prix' in prix) || !prix.prix) throw new Error('aucun prix annoncé');
     const journal = validerLeMarchandage(get, reprendre);
     expect(journal.filter((e) => e.sorte === 'refus')).toEqual([{ sorte: 'refus', raison: { motif: 'bourseInsuffisante', cout: prix.prix.vers }, deFixe: true }]);
+  });
+});
+
+describe('l’achat à la halle refusé à sa conclusion se dit par sa raison', () => {
+  it('convoi rempli entre le choix et l’achat : le seul refus `contenance`, au porteur et à sa place libre', () => {
+    const banc = ouvrirLeBanc();
+    const get = banc.getState;
+    aLaHalleDeTest(get, banc.setState, [marchand()]);
+    let refus: string | null = null;
+    lesDesA(10, 100, () => { refus = acheterAuMarche(get, 'marcheDeTerre', CONVOI_DE_TEST, 'vin-eau-de-vie', 10); });
+    expect(refus).toBeNull();
+    expect(etapeCourante(get).options?.map((o) => o.key)).toContain('acheter');
+    const convoi = get().possessions.find((p) => p.uid === CONVOI_DE_TEST)!;
+    banc.setState({ possessions: get().possessions.map((p) => (p === convoi ? { ...p, cargo: [...(p.cargo ?? []), { uid: 'lest', cargoId: 'vin-eau-de-vie', enc: 100_000, basePriceGold: 0 }] } : p)) });
+    const avant = get().journal.length;
+    trancher(get, 'acheter');
+    expect(get().journal.slice(avant).filter((e) => e.sorte === 'refus')).toEqual([
+      { sorte: 'refus', raison: expect.objectContaining({ motif: 'contenance', libre: 0 }) },
+    ]);
   });
 });
 

@@ -116,6 +116,13 @@ function plafondDe(appel: Appel): number {
   return (aplatir(zones['reglages.regles']).find((e) => e.id === `regle/${PLAFOND.id}`) as Curseur).valeur;
 }
 
+/** Les ids des règles optionnelles que les réglages de `appel` offrent. */
+function reglesOffertes(appel: Appel): string[] {
+  const { zones } = appel('reglages') as unknown as { zones: ZonesDesReglages };
+  const aplatir = (es: readonly Element[]): Element[] => es.flatMap((e) => (e.type === 'entite' ? [e, ...aplatir(e.elements)] : [e]));
+  return aplatir(zones['reglages.regles']).flatMap((e) => (e.id.startsWith('regle/') ? [e.id.slice('regle/'.length)] : []));
+}
+
 /** Un hôte (règle maison PLAFOND à 12) du contenu `contenu` qui a ouvert une partie et recruté deux prétirés : son
  *  `appel` et sa dernière `Suite`. */
 function groupeDeLHote(contenu: ContenuDUnJeu = contenuDeTest) {
@@ -413,6 +420,19 @@ describe('le pont rejoint un salon', () => {
     } finally {
       remettreLaBibliotheque();
     }
+  });
+
+  it('le cœur de l’hôte reçu, à règles égales, recompose le catalogue de l’invité sous ce cœur (#6167)', async () => {
+    const hote = table(stockageEnMemoire(), reseau()).appel;
+    hote('reglages', { type: 'regle', args: [PLAFOND.id, 8] });
+    suiteDe(hote('ouvrir', { graine: 7, coeur: '5e' }));
+    const instantanes = instantanesAuSiege1(await hebergerAnna(hote));
+    quitterLHote(hote);
+    const { appel } = invite();
+    expect(reglesOffertes(appel), 'témoin : l’invité s’ouvre sous le cœur 4e de son jeu').toContain('creation-5e');
+    await recevoir(await assis(appel), instantanes[instantanes.length - 1]);
+    suiteDe(appel('nouvelles'));
+    expect(reglesOffertes(appel), 'le cœur 5e de l’hôte : `creation-5e` ne s’offre plus').not.toContain('creation-5e');
   });
 
   it('M3 (d) — le miroir d’un lobby : `lancer` et une règle maison en `regle` avec la raison du noyau, les règles et le stockage intacts', async () => {

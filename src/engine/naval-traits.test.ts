@@ -27,6 +27,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
+import { PLAT_BORD, platBordDuLivreDeTest, vehiculeDuLivreDeTest } from '../noyau/navireDuLivreDeTest.testkit';
 
 /**
  * EFFETS des Traits & Améliorations de navire (MDG 12) — DATA-DRIVEN : les valeurs vivent dans le catalogue
@@ -301,6 +302,39 @@ describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Am�
     expect(couvertDuPoste(coque([]), {}, CAT)).toBe('none');
     expect(couvertDuPoste(coque([{ id: 'bordage-de-test' }]), undefined, CAT)).toBe('moyenne');
     expect(couvertDuPoste(coque([{ id: 'bordage-de-test' }]), { cover: 'totale' }, CAT)).toBe('totale');
+  });
+});
+
+describe('couvert de pont : la Pénalité de Couvert propre au type de coque (AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.364 ; MSRC 12 l.111)', () => {
+  const { 'structures.json': structuresDuPlatBord, 'naval-traits.json': platBord } = platBordDuLivreDeTest();
+  const penalites = { complexe: 'complexe', difficile: 'difficile', intermediaire: 'intermediaire' } as const;
+  const CAT = catalogueAvec({
+    'structures.json': structuresDuPlatBord,
+    'naval-traits.json': platBord,
+    'vehicles.json': [
+      ...Object.values(penalites).map((p) => { const v = vehiculeDuLivreDeTest(`coque-${p}`); return { ...v, hull: { ...v.hull!, couvertPenalty: p } }; }),
+      vehiculeDuLivreDeTest('coque-sans-penalite'),
+    ],
+  });
+  /** La coque du type `type`, portant les Améliorations `upgrades`. */
+  const coque = (type: string, upgrades: { id: string }[] = []): Combatant => ({ id: 'h', creatureId: type, upgrades }) as unknown as Combatant;
+
+  it.each([
+    ['coque-complexe', 'imparfaite'],
+    ['coque-difficile', 'moyenne'],
+    ['coque-intermediaire', 'none'],
+    ['coque-sans-penalite', 'none'],
+  ] as const)('%s, sans Amélioration ni poste → %s', (type, attendu) => {
+    expect(couvertDuPoste(coque(type), {}, CAT)).toBe(attendu);
+  });
+
+  it('avec le Plat-bord, le plus protecteur sans cumul : Complexe → moyenne, Difficile → moyenne', () => {
+    expect(couvertDuPoste(coque('coque-complexe', [{ id: PLAT_BORD }]), {}, CAT)).toBe('moyenne');
+    expect(couvertDuPoste(coque('coque-difficile', [{ id: PLAT_BORD }]), {}, CAT)).toBe('moyenne');
+  });
+
+  it('un poste authoré plus couvert garde le sien', () => {
+    expect(couvertDuPoste(coque('coque-complexe'), { cover: 'totale' }, CAT)).toBe('totale');
   });
 });
 

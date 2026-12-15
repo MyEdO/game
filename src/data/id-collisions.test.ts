@@ -60,11 +60,11 @@
  *           182) vs le Trait de créature « Corruption (Degré) » (LDB 85 l.85 folio 338).
  */
 import { describe, it, expect } from 'vitest';
-import { traits, talents, qualities, maneuvers, spells, trappings, skills, creatures, props, vehicles, regles, characteristics } from './index';
+import { traits, talents, qualities, maneuvers, spells, trappings, skills, creatures, props, vehicles, structures, regles, characteristics } from './index';
 import cargoes from './cargoes.json';
 
 const CATEGORIES: Record<string, { id: string }[]> = {
-  traits, talents, qualities, maneuvers, spells, trappings, skills, creatures, props, vehicles, regles, characteristics,
+  traits, talents, qualities, maneuvers, spells, trappings, skills, creatures, props, vehicles, structures, regles, characteristics,
   cargoes,
 };
 

@@ -4,7 +4,7 @@ import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { buildSeaPlan, applySteamBreakdown, engineerOf, runSeaDay } from './seaVoyageFlow';
+import { buildSeaPlan, applySteamBreakdown, continueSeaDayAfterExhaustion, engineerOf, runSeaDay } from './seaVoyageFlow';
 import { STEAM_BREAKDOWNS } from '../data';
 import { seedBattleRng, battleRng } from './battleRng';
 import type { WorldMap } from './worldMap';
@@ -14,6 +14,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { evaluateTest, extendedTestStep, rollTest, type TestResult, cibleDuTest } from '../engine/tests';
 import { JET_DE_TEST } from '../engine/tests.testkit';
+import { getTestPolicy } from '../engine/testPolicy';
 import { testValue } from '../engine/skills';
 import { makeRNG } from '../engine/dice';
 import { tableTotale } from '../lib/tableTotale';
@@ -85,6 +86,15 @@ describe('Panne de Vapeur — résolution first-class (MDG 12 l.313-352)', () =>
     expect(get().travelPlan!.sea!.milesToday).toBeLessThan(80); // refroidissement obligatoire → immobilisation mesurable
   });
 
+  it('la panne immobilisante passe au relevé du jour clos : ses minutes et les milles qu’elle a coûtés (C8-d)', () => {
+    applySteamBreakdown(get, set, entry('rupture-du-reservoir'), battleRng());
+    continueSeaDayAfterExhaustion(get, set);
+    const [jour] = get().travelPlan!.log!;
+    expect(jour.sea!.panne).toEqual({ minutes: expect.any(Number), perdus: 80 - (jour.kmTo - jour.kmFrom) });
+    expect(jour.sea!.panne!.minutes).toBeGreaterThan(0);
+    expect(get().travelPlan!.sea!.panneDuJour, 'le jour suivant repart sans panne').toBeUndefined();
+  });
+
   it('« Feu éteint » (Test étendu de Force + Métier) : les DEUX Tests de redémarrage sont roulés', () => {
     const jBefore = get().journal.length;
     applySteamBreakdown(get, set, entry('feu-eteint'), battleRng());
@@ -102,7 +112,7 @@ describe('Panne de Vapeur — résolution first-class (MDG 12 l.313-352)', () =>
       for (let i = 0; total < force.drCible! && i < 20; i++) total = pas(total, rollTest(JET_DE_TEST, valeur, force.test.difficulty, rng));
       return total >= force.drCible!;
     };
-    const cumul = (total: number, r: TestResult) => extendedTestStep(total, r, force.drCible!, '4e').total;
+    const cumul = (total: number, r: TestResult) => extendedTestStep(total, r, force.drCible!, getTestPolicy(get().catalogue)).total;
     const seed = Array.from({ length: 500 }, (_, i) => i + 1).find((s) => issue(s, cumul) !== issue(s, (total, r) => total + Math.max(0, r.sl)));
     expect(seed, 'une graine où plancher chaque DR à 0 change l’issue').toBeDefined();
     const jBefore = get().journal.length;

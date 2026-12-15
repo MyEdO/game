@@ -128,6 +128,8 @@ export function validerLeMarchandage(get: () => Jeu, reprendre: () => void, d100
 export const PORT_DE_TEST: PortProfile = { taille: 10, richesse: 4, production: [] } as PortProfile;
 /** Le convoi qui porte la cargaison de la halle de test. */
 export const CONVOI_DE_TEST = 'convoi-test';
+/** L'identité du navire de campagne du port de test (`auPortDeTest`), son porteur de cargaison. */
+export const NAVIRE_DE_TEST = 'navire-de-test';
 const SCENE_DU_MARCHE = { id: 'scene-P', label: 'Port', dimensions: { w: 2, h: 2 }, layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }], entities: [], dialogues: [], triggers: [] };
 
 /** Le groupe `party` à quai au port de test : le lot `lot-1` (20 Enc de bois à 10 CO) en cale, une offre de bois, 5000 CO
@@ -137,7 +139,7 @@ export function auPortDeTest(get: Get, set: Set, party: Combatant[]): void {
   set({
     party, battle: null, journal: [], pendingCascade: null, scene: SCENE_DU_MARCHE,
     worldMap: { id: 'm', nom: 'x', places: [{ id: 'P', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'scene-P' }, port: PORT_DE_TEST }], routes: [] },
-    vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 20, basePriceGold: 10 }], lastVoyageMilles: 0 },
+    vessel: { uid: NAVIRE_DE_TEST, vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 20, basePriceGold: 10 }], lastVoyageMilles: 0 },
     port: { placeId: 'P', label: 'Port', port: structuredClone(PORT_DE_TEST), offers: [{ cargoId: 'bois-mer', label: 'Bois', enc: 40, basePrice: 10, surplus: false }] },
   } as never);
   creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });

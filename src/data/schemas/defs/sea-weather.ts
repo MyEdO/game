@@ -5,6 +5,7 @@ import { document, tableTiree } from '../grammaire/document';
 import {
   difficultySchema,
   enumNomme,
+  maisonSchema,
   meteoMarineSchema,
   parSaison,
   plageSchema,
@@ -140,10 +141,11 @@ const champs = {
     failCritLocation: { label: 'Localisation du critique à l’échec' },
     driftPctOfSpeed: { label: 'Dérive (% de vitesse)' },
   }),
-  encalmine: nommerChamps(z.strictObject({ currentM: z.number(), towM: z.number(), towManDR: z.number() }), {
+  encalmine: nommerChamps(z.strictObject({ currentM: z.number(), towM: z.number(), towManDR: z.number(), maison: maisonSchema.optional() }), {
     currentM: { label: 'Mouvement du courant' },
     towM: { label: 'Mouvement de remorquage' },
     towManDR: { label: 'DR de manœuvre en remorquage' },
+    maison: { label: 'Arbitrage maison' },
   }),
 };
 

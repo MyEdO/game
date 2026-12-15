@@ -19,7 +19,6 @@ import {
   isImpressiveFailure,
   isAstoundingSuccess,
   isAstoundingFailure,
-  seuilsDesPaliers,
   ISSUE_AVANT_LE_JET,
   type CibleMesuree,
   type DR,
@@ -162,7 +161,8 @@ import { groupsFor } from '../engine/groups';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
 import { skillCharacteristicById } from '../engine/character';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refLabel, skillInstanceLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -290,6 +290,9 @@ export interface BankDeposit {
 // groupe (CRB 044 l.21 ; CRB 046 l.5), puis un tirage PAR héros sur la table de son modèle (LDB 22 l.5 ; CRB 047 l.5),
 // puis le dénouement de GROUPE (les bourses) une fois tous les dés tombés.
 // ---------------------------------------------------------------------------
+
+/** Les Activités d'un héros par semaine d'interlude, et leur plafond. LDB 23 l.5 ; CRB 048 l.5 */
+export const RYTHME_DES_ACTIVITES = { parSemaine: 1, plafond: 3 } as const;
 
 /** La séquence des tirages est SA propre séquence (`purpose:'interlude'`, doctrine du slot #942 L1) :
  *  l'interlude ne s'ouvre jamais en combat, et aucun autre `purpose` hors-combat ne doit y fusionner. */
@@ -462,7 +465,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), commande ? { entite: { kind: 'activite', id: commande.id } } : { libelle: msg('interlude.commande') }));
     }
   }
-  const baseLeft = Math.min(3, w); // « 1/semaine, max 3 » (LDB 23 l.5)
+  const baseLeft = Math.min(RYTHME_DES_ACTIVITES.plafond, RYTHME_DES_ACTIVITES.parSemaine * w);
   const perHero: Record<string, InterludeHeroState> = {};
   for (const h of party) {
     // LDB 23 l.54-56 ; CRB 048 l.35
@@ -1021,11 +1024,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return source ? { ...revenus, patch: { ...revenus.patch, sourcesDeRevenus: [...st.sourcesDeRevenus ?? [], source.id] } } : revenus;
     }
     case 'craftExtended': {
-      // Artisanat = Test ÉTENDU de Métier (LDB 23 l.78, l.102) : « les DR obtenus à chaque Round sont
-      // additionnés jusqu'à atteindre une valeur cible » (LDB 12 l.174), 1 lancer par Activité —
-      // qui progresse (ou régresse) MÊME sur échec. À l'achèvement, l'objet est créé avec ses
-      // Atouts/Défauts choisis. Le travail inachevé est conservé (l.102) via `h.craft` (Combatant —
-      // survit à la clôture de l'interlude, #897).
+      // LDB 23 l.78, l.102 ; LDB 12 l.174 ; #897
       if (!h.craft) return { lines: [] };
       const { total: drDone, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible d’Artisanat');
       if (done) {
@@ -1037,39 +1036,30 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         return { lines: [entreeDeFait(h, faitDePossession(h, objetPossede(it), unitesDeLObjet(it)), artisanat ? { entite: artisanat } : undefined)] };
       }
       const advanceLabel = trappingLabelOf(h.craft.trappingId, cat);
+      const ouvrage = { sorte: 'etendu', test: 'ouvrage', porteur: nomDe(h), objet: dataLabel(advanceLabel), cible: h.craft.drTarget } as const;
       if (echoue) { // CRB 076 l.113
         h.craft = { ...h.craft, drDone: 0 };
-        return { lines: [{ sorte: 'etenduEchoue', etendu: 'ouvrage', porteur: nomDe(h), objet: dataLabel(advanceLabel) }] };
+        return { lines: [{ ...ouvrage, cumul: 0, echoue: true }] };
       }
       h.craft = { ...h.craft, drDone };
-      return {
-        lines: [ligneDeTexte(msg('if.craftProgress', { name: nomDe(h), dr: drDone, target: h.craft.drTarget, label: advanceLabel }))],
-      };
+      return { lines: [{ ...ouvrage, cumul: drDone }] };
     }
     case 'ritualFocus': {
-      // Rituel (Activité « Accomplir un Rituel », `VDM 02 l.777`) : Round de Focalisation cumulé par
-      // `progresDActivite` (LDB 12 l.174). `pa.sl` porte le DR du Round (`FocusResult` via
-      // `FLOWS.activite`) : `dr` sur une réussite, le DR brut sur un échec. Composants/Conditions/
-      // Sacrifices/Conséquences restent en PROSE non structurée (`SpellData['ritual']`), non appliqués
-      // ici. `h.ritual` (Combatant) survit à la clôture de l'interlude, #897.
+      // VDM 02 l.777 ; LDB 12 l.174 ; #897
       if (!h.ritual) return { lines: [] };
       if (pa.malepierreConsumed) consumeMalepierre(h, pa.malepierreConsumed, cat);
       const { total: drDone, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible de Rituel');
-      const label = entreeDe('spells', h.ritual.spellId, cat)?.label ?? h.ritual.spellId;
+      const rituel = { sorte: 'etendu', test: 'rituel', porteur: nomDe(h), objet: refLabel('spells', { id: h.ritual.spellId }, undefined, cat), cible: h.ritual.drTarget } as const;
       if (done) {
         h.ritual = undefined;
-        return {
-          lines: [ligneDeTexte(t('if.rituelDone', { name: nomDe(h), label }))],
-        };
+        return { lines: [{ ...rituel, cumul: drDone }] };
       }
       if (echoue) { // CRB 076 l.113
         h.ritual = { ...h.ritual, drDone: 0 };
-        return { lines: [{ sorte: 'etenduEchoue', etendu: 'rituel', porteur: nomDe(h), objet: dataLabel(label) }] };
+        return { lines: [{ ...rituel, cumul: 0, echoue: true }] };
       }
       h.ritual = { ...h.ritual, drDone };
-      return {
-        lines: [ligneDeTexte(msg('if.ritualProgress', { name: nomDe(h), label, dr: drDone, target: h.ritual.drTarget }))],
-      };
+      return { lines: [{ ...rituel, cumul: drDone }] };
     }
     case 'learnTalent': {
       // Apprentissage particulier (LDB 23 l.66-72) : « Sur un succès, vous avez appris le Talent. Sinon,
@@ -1099,25 +1089,25 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     }
     case 'identify': {
       // ADE II 4 l.43-52 ; paliers du cœur, CRB 024 l.97-108
-      const coeur = coeurDeLaPartie(cat);
+      const { paliers } = getTestPolicy(cat);
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
       if (pa.success) {
         it.identified = true; // « le Personnage est capable d'identifier l'objet » (tout succès l'identifie)
-        if (isImpressiveSuccess(pa.success, pa.sl, coeur)) {
+        if (isImpressiveSuccess(pa.success, pa.sl, paliers)) {
           it.magicKnown = true;
           delete it.suspectedQualities;
-          return { lines: [ligneDeTexte(msg(isAstoundingSuccess(pa.success, pa.sl, coeur) ? 'if.identifyAstounding' : 'if.identifyImpressive', { name: nomDe(h), item: it.label }))] };
+          return { lines: [ligneDeTexte(msg(isAstoundingSuccess(pa.success, pa.sl, paliers) ? 'if.identifyAstounding' : 'if.identifyImpressive', { name: nomDe(h), item: it.label }))] };
         }
-        if (pa.sl < seuilsDesPaliers(coeur).normal) {
+        if (pa.sl < paliers.normal) {
           it.magicKnown = true;
           delete it.suspectedQualities;
           return { lines: [ligneDeTexte(msg('if.identifyMinimal', { name: nomDe(h), item: it.label }))] };
         }
         return { lines: [ligneDeTexte(msg('if.identifySuccess', { name: nomDe(h), item: it.label }))] };
       }
-      if (isImpressiveFailure(pa.success, pa.sl, coeur)) {
-        const fakes = falseQualities(it, isAstoundingFailure(pa.success, pa.sl, coeur) ? 2 : 1, cat);
+      if (isImpressiveFailure(pa.success, pa.sl, paliers)) {
+        const fakes = falseQualities(it, isAstoundingFailure(pa.success, pa.sl, paliers) ? 2 : 1, cat);
         if (fakes.length) {
           it.suspectedQualities = [...new Set([...(it.suspectedQualities ?? []), ...fakes])];
           return { lines: [ligneDeTexte(msg('if.identifyFakes', { name: nomDe(h), item: it.label, fakes: fakes.join(msg('if.fakesJoin')) }))] };
@@ -1144,7 +1134,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // ACE 12 l.33-42 ; paliers du cœur, CRB 024 l.97-108
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
-      if (pa.sl >= seuilsDesPaliers(coeurDeLaPartie(cat)).impressionnant) {
+      if (pa.sl >= getTestPolicy(cat).paliers.impressionnant) {
         it.identified = true;
         it.magicKnown = true;
         delete it.suspectedQualities;
@@ -1185,7 +1175,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     case 'reputation': {
       const entite = activitySource(pa);
       return depenserPourLaReputation(get, set, h, pa.costBrass ?? 0,
-        isAstoundingSuccess(pa.success, pa.sl, coeurDeLaPartie(cat)) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl, coeurDeLaPartie(cat)) ? -1 : 0,
+        isAstoundingSuccess(pa.success, pa.sl, getTestPolicy(cat).paliers) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl, getTestPolicy(cat).paliers) ? -1 : 0,
         entite && { entite });
     }
     case 'dissensionScout': {

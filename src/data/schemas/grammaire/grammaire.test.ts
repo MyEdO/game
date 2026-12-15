@@ -738,6 +738,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'etats.json · desc',
     'etats.json · source',
     'maladies.json · desc',
+    'maladies.json · source',
     'maneuvers.json · source',
     'naval-ports.json · source',
     'naval-traits.json · desc',

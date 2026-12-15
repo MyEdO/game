@@ -47,20 +47,22 @@ import {
 } from './negoceDeCargaison';
 import type { CascadeStep, CascadeStepMeta } from './pendings';
 import { garanti } from '../lib/garanti';
-import { fromBrass, formatMoney, PA_PER_CO, type Money } from '../engine/money';
-import { payFromGroup, distributeCredit, bourseCouvre, conditionCtxDe, refusDuMontant } from './bourseFlow';
-import { refusDit } from './codex/humanize';
+import { fromBrass, formatMoney, PA_PER_CO, toBrass, type Money } from '../engine/money';
+import {
+  payFromGroup, distributeCredit, bourseCouvre, conditionCtxDe, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, mouvementDeLaBourseDuGroupe,
+  perHead, porteursDeLaCotisation,
+} from './bourseFlow';
 import {
   type LandMarketProfile, rollFindMerchant, rollCargoQuantity, rollRandomLandCargo, landCargoBasePrice,
   sellDemandTarget, sellOfferPct, landDumpingPct, rollMerchantSkill, partialSurchargePct, minCargoEnc,
   wineEvalDifficulty, wineEvalReveal, rollTradeRumour, gossipRule,
   type TradeRumour, tradeRumourMult, type QualiteSecreteDuVin,
 } from '../engine/landCargo';
-import { type CargoLot, type CargoCarrier, findCargoById, loadCargo, carrierCanLoad, carrierFreeEnc, transferCargo } from '../engine/cargo';
+import { type CargoLot, type CargoCarrier, cargoTotalEnc, findCargoById, loadCargo, carrierCanLoad, carrierFreeEnc, transferCargo } from '../engine/cargo';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { bulkCarriers, lotDeCargaison, persistCarriersCargo, planDuTransfertDemande } from './carriers';
+import { bulkCarriers, faitsDeCargaison, lotDeCargaison, persistCarriersCargo, planDuTransfertDemande } from './carriers';
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
 
 import { refuserGeste } from './refusVisible';
@@ -72,8 +74,10 @@ import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
+import type { PlayerText } from '../i18n/playerText';
 
 /** Une offre d'achat générée à l'étape (l.36-42) — Enc disponible + prix de base NOTÉ en CO par point d'Enc
  *  (`landCargoBasePrice` ; le Vin fige sa qualité secrète / son prix ICI, l.93-104). `wine` : cargaison à
@@ -256,8 +260,11 @@ export function deplacerLaCargaison(get: Get, set: Set, lotId: IdDeCargaison, to
   const { from, to, lot } = plan;
   const res = transferCargo(from, to, lotId, plan.enc, s.forgerUnId);
   set(persistCarriersCargo(s, [{ carrierId: from.id, cargo: res.from.cargo }, { carrierId: to.id, cargo: res.to.cargo }]));
-  const label = findCargoById(lot.cargoId, s.catalogue)?.label ?? lot.cargoId;
-  log(get, set, [ligneDeTexte(t('lm.transfert', { enc: res.moved, label, de: from.label, vers: to.label }))]);
+  const source = { libelle: t('lm.sourceTransfert') };
+  log(get, set, [
+    ...faitsDeCargaison(get(), from.id, [{ cargoId: lot.cargoId, enc: -res.moved }], cargoTotalEnc(res.from.cargo), source),
+    ...faitsDeCargaison(get(), to.id, [{ cargoId: lot.cargoId, enc: res.moved }], cargoTotalEnc(res.to.cargo), source),
+  ]);
 }
 
 /** Pourquoi un lot ne s'achète pas, avant le Marchandage (MSRC 13 l.131 ; EDOC 7). */
@@ -266,18 +273,18 @@ export type RefusDAchatDeCargaison =
   | { motif: 'rien' }
   | { motif: 'lot-minimal'; min: number }
   | { motif: 'sans-porteur' }
-  | { motif: 'contenance'; porteur: string; libre: number; capacite: number }
+  | { motif: 'contenance'; porteur: PlayerText; libre: number; capacite: number }
   | { motif: 'bourse'; plancher: number }
   | { motif: 'prix-regional'; raison: string };
 
 /** Libellé d'un refus d'achat de cargaison. */
 export function raisonDuRefusDAchatDeCargaison(refus: RefusDAchatDeCargaison): string {
   switch (refus.motif) {
-    case 'offre-absente': return t('lm.offreAbsente');
+    case 'offre-absente': return humanizeRefus({ motif: 'offreRetiree' });
     case 'rien': return t('lm.rienAAcheter');
     case 'lot-minimal': return t('lm.lotMinimal', { min: refus.min });
     case 'sans-porteur': return t('lm.sansPorteur');
-    case 'contenance': return t('lm.contenance', { porteur: refus.porteur, libre: refus.libre, capacite: refus.capacite });
+    case 'contenance': return humanizeRefus(refus);
     case 'bourse': return t('cargo.bourseSousPlancher', { plancher: formatMoney(fromBrass(refus.plancher * PA_PER_CO)) });
     case 'prix-regional': return refus.raison;
   }
@@ -322,7 +329,7 @@ export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison
   const min = minCargoEnc(cat);
   if (want < min) return { ...base, refus: { motif: 'lot-minimal', min } };
   if (!porteur) return { ...base, refus: { motif: 'sans-porteur' } };
-  if (!carrierCanLoad(porteur, want)) return { ...base, refus: { motif: 'contenance', porteur: porteur.label, libre, capacite: porteur.capacity } };
+  if (!carrierCanLoad(porteur, want)) return { ...base, refus: { motif: 'contenance', porteur: dataLabel(porteur.label), libre, capacite: porteur.capacity } };
   if (refus) return { ...base, refus: { motif: 'prix-regional', raison: refus.raison } };
   if (!bourseCouvre(s.party, fromBrass(plancherGold * PA_PER_CO))) return { ...base, refus: { motif: 'bourse', plancher: plancherGold } };
   return { ...base, porteur, refus: null };
@@ -343,16 +350,22 @@ function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, 
   const offre = st?.offers.find((o) => o.cargoId === a.cargoId);
   const porteur = bulkCarriers(s, cat).find((c) => c.id === a.porteurId);
   if (!st || !offre || !porteur) return refusDuNegoce([]);
-  const { partiel, prixGoldAu, refus: refusDuPrix } = termesDAchatALaHalle(s, offre, a.want, cat);
+  const { prixGoldAu, refus: refusDuPrix } = termesDAchatALaHalle(s, offre, a.want, cat);
   const prixAu: PrixAu = (pct) => fromBrass(prixGoldAu(pct) * PA_PER_CO);
   const prix = prixAu(issue.pct);
-  const refus = a.want > offre.enc ? t('lm.offreAbsente')
-    : !carrierCanLoad(porteur, a.want) ? t('lm.contenance', { porteur: porteur.label, libre: carrierFreeEnc(porteur), capacite: porteur.capacity }) : null;
-  if (!refus && refusDuPrix) return refusDuNegoce([refusDuPrix.entree]);
-  const motif = refus ?? refusDit(refusDuMontant(s, prix));
-  const lignes = [...(refus ? [] : ligneDuPrixTelQuel(issue)), ligneDeTexte(motif ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(prix) }))];
-  if (refus) return refusDuNegoce(lignes);
-  return motif ? refusDuNegoce([...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)]) : { refus: false, st, offre, porteur, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
+  const refus: RaisonDuRefus | null = a.want > offre.enc ? { motif: 'offreRetiree' }
+    : !carrierCanLoad(porteur, a.want) ? { motif: 'contenance', porteur: dataLabel(porteur.label), libre: carrierFreeEnc(porteur), capacite: porteur.capacity } : null;
+  if (refus) return refusDuNegoce([entreeDeRefus(refus)]);
+  if (refusDuPrix) return refusDuNegoce([refusDuPrix.entree]);
+  const refusDeLaBourse = refusDuMontant(s, prix);
+  if (refusDeLaBourse) return refusDuNegoce([...ligneDuPrixTelQuel(issue), entreeDeRefus(refusDeLaBourse), ...entreesDuNegoce(issue, 'achat', prixAu)]);
+  const source = { libelle: t('port.actionBuy') };
+  return { refus: false, st, offre, porteur, prix, applique: [
+    ...ligneDuPrixTelQuel(issue),
+    ...faitsDeCargaison(s, porteur.id, [{ cargoId: a.cargoId, enc: a.want }], cargoTotalEnc(porteur.cargo) + a.want, source),
+    ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(s), toBrass(prix)), -1, source),
+    ...entreesDuNegoce(issue, 'achat', prixAu),
+  ] };
 }
 
 /** Conclut l'ACHAT décidé par `decisionDAchatALaHalle` : débité au groupe, CHARGÉ sur le porteur désigné, offre
@@ -466,17 +479,21 @@ function prixDuMarchandageDeVenteALaHalle(s: Jeu, step: CascadeStep, cat: Catalo
 /** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, ses termes (`termesDeVenteALaHalle`).
  *  SOURCE UNIQUE de l'étape de conclusion, qui l'affiche, et de son application. Le prix fait par le Marchandage est un
  *  fait de son étape (`appliqueDuMarchandageDeVente`). PUR. */
-function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, cat: Catalogue): DecisionDuNegoce<{ porteur: CargoCarrier; lot: CargoLot; prix: Money }> {
+function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, cat: Catalogue): DecisionDuNegoce<{ porteur: CargoCarrier; lot: CargoLot; prix: Money; credits: Record<string, Money> }> {
   const st = s.landMarket;
   const tenu = lotDeCargaison(s, v.lotId, cat);
   if (!st || !tenu) return refusDuNegoce([]);
   const { porteur, lot } = tenu;
-  const label = findCargoById(lot.cargoId, cat)?.label ?? lot.cargoId;
-  const { offerPct, rumourMult, prixAu, refus } = termesDeVenteALaHalle(s, st, v, lot, cat);
+  const { prixAu, refus } = termesDeVenteALaHalle(s, st, v, lot, cat);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const lignes = [...ligneDuPrixTelQuel(issue), ligneDeTexte(t('lm.vendu', { enc: v.sellEnc, label, pct: offerPct, rumeur: rumourMult > 1 ? t('lm.fragRumeur') : '', prix: formatMoney(prix) }))];
-  return { refus: false, porteur, lot, prix, applique: lignes };
+  const credits = perHead(s.party, prix);
+  const source = { libelle: t('port.actionSell') };
+  return { refus: false, porteur, lot, prix, credits, applique: [
+    ...ligneDuPrixTelQuel(issue),
+    ...faitsDeCargaison(s, porteur.id, [{ cargoId: lot.cargoId, enc: -v.sellEnc }], cargoTotalEnc(porteur.cargo) - v.sellEnc, source),
+    ...faitsDuMouvement(s, credits, 1, source),
+  ] };
 }
 
 /** Conclut la VENTE décidée par `decisionDeVenteALaHalle` : retire le lot (ou la fraction vendue) du porteur, crédite
@@ -487,7 +504,7 @@ function conclureLaVenteALaHalle(get: Get, set: Set, v: VenteALaHalle, issue: Is
   const { porteur, lot } = d;
   const lots = porteur.cargo;
   const newCargo = v.sellEnc >= lot.enc ? lots.filter((l) => l.uid !== v.lotId) : lots.map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
-  distributeCredit(get, set, d.prix);
+  distributeCredit(get, set, d.prix, d.credits);
   set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: newCargo }]));
   return d.applique;
 }
@@ -584,12 +601,16 @@ export function jeterALaHalle(get: Get, set: Set, lotId: IdDeCargaison): void {
   const termes = termesDeBradageALaHalle(s, st, lot.cargoId, cat);
   if (termes.refus) { refuserGeste(get, set, termes.refus); return; }
   const pct = garanti(termes.pct, st.placeId, 'pourcentage de bradage');
-  const label = findCargoById(lot.cargoId, cat)?.label ?? lot.cargoId;
   const prix = prixBradeALaHalle(lot, pct, termes.facteur);
-  // Bradage de cargaison de GROUPE (l.160) → crédit réparti par tête sur les bourses.
-  distributeCredit(get, set, prix);
-  set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: porteur.cargo.filter((l) => l.uid !== lotId) }]));
-  log(get, set, [ligneDeTexte(t('lm.brade', { enc: lot.enc, label, pct, prix: formatMoney(prix) }))]);
+  // MSRC 13 l.160
+  const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix));
+  const reste = porteur.cargo.filter((l) => l.uid !== lotId);
+  set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: reste }]));
+  const source = { libelle: t('ecran.marche.braderie') };
+  log(get, set, [
+    ...faitsDeCargaison(get(), porteur.id, [{ cargoId: lot.cargoId, enc: -lot.enc }], cargoTotalEnc(reste), source),
+    ...faitsDuMouvement(get(), credits, 1, source),
+  ]);
 }
 
 export function sortiesDuMarcheTerrestre(_get: Get, set: Set) {

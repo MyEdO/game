@@ -6,6 +6,8 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
  * `icon` et `maison` sont des clés d'ENVELOPPE, posées par la fabrique.
  */
 import { z } from 'zod';
+import type { Coeur } from '../../../engine/modeleDeProgression';
+import { POLITIQUES_DU_COEUR } from '../../../engine/politiqueDuCoeur';
 import { difficultySchema, formulaSchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
@@ -90,6 +92,8 @@ const doc = document(
     heuresParDefaut: formulaSchema.optional(),
     /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
     aLaSortie: executeesDe().optional(),
+    /** CRB 042 l.137 */
+    revientSiSaCauseTient: z.literal(true).optional(),
     /** EDOC 12 l.170-197 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** LDB 85 l.174 ; VDM 10 l.153 */
@@ -126,6 +130,7 @@ const doc = document(
     persistsAfterCombat: { label: 'Persiste hors combat' },
     heuresParDefaut: { label: 'Durée par défaut (heures)', hint: 'Un pion posé sans durée, sans verrou et hors d’un Critique tombe après ce nombre d’heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     aLaSortie: { label: 'À la sortie', hint: 'États gagnés quand le dernier pion de cet État quitte son porteur, quelle que soit la voie' },
+    revientSiSaCauseTient: { label: 'Revient si sa cause tient', hint: 'Retiré par une dépense de réserve à fenêtre, l’État revient à la fin de la fenêtre si son verrou tient encore' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },
     typeDeDegats: { label: 'Type de Dégâts', hint: 'Les effets déclenchés de l’État sont des Dégâts de ce Type : une Immunité à ce Type les annule' },
     ...META_DE_LA_MARQUE,
@@ -138,9 +143,10 @@ const doc = document(
     exiges: ['desc', 'source'],
     variantes: 'completes',
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
-      const e = v as { variants?: readonly { when?: { coeur?: string }; passive?: readonly { op: string; unite?: string }[] | null }[] };
+      const e = v as { variants?: readonly { when?: { coeur?: Coeur }; passive?: readonly { op: string; unite?: string }[] | null }[] };
       (e.variants ?? []).forEach((variante, i) => {
-        if (variante.when?.coeur !== '5e') return;
+        const coeur = variante.when?.coeur;
+        if (!coeur || POLITIQUES_DU_COEUR[coeur].echelle !== 'dr') return;
         (variante.passive ?? []).forEach((op, j) => {
           if (op.op === 'testMod' && !op.unite) ctx.addIssue({ code: 'custom', path: ['variants', i, 'passive', j, 'unite'], message: 'Un modificateur de Test d’une variante du cœur 5e se compte en DR ou en Désavantage (CRB 042 l.13) : « unite » manque.' });
         });

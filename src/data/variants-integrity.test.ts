@@ -30,6 +30,7 @@ import * as skillsDef from './schemas/defs/skills';
 import * as encumbranceTiersDef from './schemas/defs/encumbranceTiers';
 import * as actionsDef from './schemas/defs/actions';
 import * as stakesDef from './schemas/defs/stakes';
+import * as characteristicsDef from './schemas/defs/characteristics';
 import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -73,6 +74,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [encumbranceTiersDef.file, [...encumbranceTiersDef.cles]],
   [actionsDef.file, [...actionsDef.cles]],
   [stakesDef.file, [...stakesDef.cles]],
+  [characteristicsDef.file, [...characteristicsDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -289,6 +291,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [encumbranceTiersDef.file, encumbranceTiersDef.VARIANT_RESOLVED_FIELDS],
   [actionsDef.file, actionsDef.VARIANT_RESOLVED_FIELDS],
   [stakesDef.file, stakesDef.VARIANT_RESOLVED_FIELDS],
+  [characteristicsDef.file, characteristicsDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
 /** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */

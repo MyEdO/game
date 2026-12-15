@@ -14,6 +14,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { JetDecidable, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from './catalogueDu';
+import { peutLancerLeTest } from './structures';
 
 /** Ce que la décision lit d'un Test : le jet et sa décision, son soutien. */
 type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport'>;
@@ -80,7 +81,7 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
   const dynamique = !ligne ? declaree : 'crans' in ligne ? easeDifficulty(declaree, ligne.crans) : ligne.difficulty;
   const allegePar = causeDAllegement(ft, ctx, cat);
   return {
-    joue: (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat),
+    joue: (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || peutLancerLeTest(ctx.sujet, ft)),
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),

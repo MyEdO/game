@@ -11,18 +11,20 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
 import { emptyScene } from './monde/scene';
 import { testValue } from '../engine/skills';
-import { entreeDeFait, faitDArgent, faitDePrix } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDeChargement, faitDePrix } from '../engine/faits';
+import { findCargoById } from '../engine/cargo';
+import { possessionLabel } from '../engine/possession';
+import { navireVise } from './navireOps';
 import type { EntreeDuJournal } from '../engine/journal';
-import { formatMoney, fromBrass, PA_PER_CO, toBrass, toMoney } from '../engine/money';
+import { fromBrass, PA_PER_CO, toBrass, toMoney } from '../engine/money';
 import { redigerLEntree } from '../hote/journal';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { nomDe } from '../engine/nom';
 import { ouvrirMarchandage, prixDuMarchandage } from './merchantFlow';
 import { creditBourse, drainGroup, partyMoneyTotal, payFromGroup } from './bourseFlow';
 import { devisDAchatEnPort } from './portFlow';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { devisDAchatDeCargaison, vendreALaHalle } from './landMarketFlow';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -38,6 +40,7 @@ import {
   ouvrirLeMarchandageDeVente,
   poserLeDeDuMarchandeur,
   validerLeMarchandage,
+  NAVIRE_DE_TEST,
 } from './cargaison.testkit';
 import { draineCascadeDifferee } from './cascade.testkit';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -120,11 +123,13 @@ describe('Marchandage raté de beaucoup — le marchand se méfie (LDB 59 l.43)'
 const faitsDePrix = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait] : []));
 
 describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son fait (MDG 15 l.335, l.385)', () => {
-  it('achat au port : la ligne d’embarquement sans Marchandage, puis le fait de prix', () => {
+  /** MUTATION : retirer l'argent de l'achat (`decisionDAchatAuPort`, portFlow.ts). I-L6.1 (#6869) */
+  it('C10-a — achat au port : le chargement embarqué, l’argent de chaque héros débité, puis le fait de prix', () => {
     const H = marchandeur(45);
-    auPortDeTest(get, set, [H]);
+    const [, autre] = tousLesHerosDeScenario(idsDeTest);
+    auPortDeTest(get, set, [H, autre]);
     const j0 = get().journal.length;
-    acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20);
+    acheterAuMarche(get, 'port', NAVIRE_DE_TEST, 'bois-mer', 20);
     const de = deDuMarchandeur(marchander(get), 3);
     poserLeDeDuMarchandeur(get, de);
     get().jetValider('cascade');
@@ -134,15 +139,18 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     const [prix] = faitsDePrix(entrees);
     expect(prix).toMatchObject({ sens: 'achat', valeur: -10 });
     const { de: avant, vers } = garanti(prix.prix, 'achat', 'prix conclu');
-    const fixe = ` ${t('journal.deFixe')}`;
-    expect(entrees.map(redigerLEntree)).toEqual([
-      expect.stringContaining(`d100 à ${de}.`),
-      t('port.loaded', { enc: 20, label: 'Bois', money: formatMoney(vers) }) + fixe,
-      t('prix.achatConclu', { name: nomDe(H), variation: '−10', de: formatMoney(avant), vers: formatMoney(vers) }) + fixe,
+    const coque = garanti(navireVise(get()), NAVIRE_DE_TEST, 'navire du port de test').coque;
+    const objet = { id: 'bois-mer', nom: garanti(findCargoById('bois-mer', get().catalogue), 'bois-mer', 'cargaison achetée').label };
+    const source = { libelle: t('port.actionBuy') };
+    expect(redigerLEntree(entrees[0])).toContain(`d100 à ${de}.`);
+    expect(entrees.slice(1)).toEqual([
+      { ...entreeDeFait(coque, faitDeChargement(coque, 'cargaison', 20, 40, { objet }), source), deFixe: true },
+      { ...entreeDeFait(H, faitDArgent(H, -toBrass(vers)), source), deFixe: true },
+      { ...entreeDeFait(H, faitDePrix(H, -10, 'achat', { de: avant, vers })), deFixe: true },
     ]);
   });
 
-  it('vente au port : le fait de prix, puis la ligne de vente que le Marchandage conclut', () => {
+  it('vente au port : le fait de prix, puis le chargement vendu et l’argent que le Marchandage conclut', () => {
     const H = marchandeur(45);
     auPortDeTest(get, set, [H]);
     const j0 = get().journal.length;
@@ -156,11 +164,42 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     const [prix] = faitsDePrix(entrees);
     expect(prix).toMatchObject({ sens: 'vente', valeur: 20 });
     const { de: avant, vers } = garanti(prix.prix, 'vente', 'prix conclu');
-    expect(entrees.map(redigerLEntree)).toEqual([
-      expect.stringContaining('d100 à 1.'),
-      expect.stringContaining(`${H.label} : d100 à 1.`),
-      `${t('prix.venteConclu', { name: nomDe(H), variation: '+20', de: formatMoney(avant), vers: formatMoney(vers) })} ${t('journal.deFixe')}`,
-      `${t('port.sold', { enc: 20, label: 'Bois', pct: 100, money: formatMoney(vers) })} ${t('journal.deFixe')}`,
+    const coque = garanti(navireVise(get()), NAVIRE_DE_TEST, 'navire du port de test').coque;
+    const objet = { id: 'bois-mer', nom: garanti(findCargoById('bois-mer', get().catalogue), 'bois-mer', 'cargaison vendue').label };
+    const source = { libelle: t('port.actionSell') };
+    expect(entrees.slice(0, 2).map(redigerLEntree)).toEqual([expect.stringContaining('d100 à 1.'), expect.stringContaining(`${H.label} : d100 à 1.`)]);
+    expect(entrees.slice(2)).toEqual([
+      { ...entreeDeFait(H, faitDePrix(H, 20, 'vente', { de: avant, vers })), deFixe: true },
+      { ...entreeDeFait(coque, faitDeChargement(coque, 'cargaison', -20, 0, { objet }), source), deFixe: true },
+      { ...entreeDeFait(H, faitDArgent(H, toBrass(vers)), source), deFixe: true },
+    ]);
+  });
+});
+
+describe('Négoce de cargaison à la halle — la vente rend ses biens, puis son argent (MSRC 13 l.133-160)', () => {
+  /** MUTATION : créditer sans allocation, aucun argent (`decisionDeVenteALaHalle`, landMarketFlow.ts). I-L6.1 (#6869) */
+  it('C10-b — vente à la halle : le chargement sorti du convoi, puis l’argent de chaque héros crédité par tête', () => {
+    const H = marchandeur(45);
+    const [, autre] = tousLesHerosDeScenario(idsDeTest);
+    aLaHalleDeTest(get, set, [H, autre]);
+    const j0 = get().journal.length;
+    vendreALaHalle(get, set, 'lot-2');
+    ouvrirLeMarchandageDeVente(get, reprendre, 10, 100);
+    poserLeDeDuMarchandeur(get, 1);
+    get().jetValider('cascade');
+    reprendre();
+    draineCascadeDifferee(get, reprendre);
+    const entrees = get().journal.slice(j0).filter((e) => e.sorte === 'fait' && e.fait.genre !== 'prix');
+    const [prix] = faitsDePrix(get().journal.slice(j0));
+    const vers = toBrass(garanti(prix.prix, 'vente', 'prix conclu').vers);
+    const cat = get().catalogue;
+    const convoi = garanti(get().possessions.find((p) => p.uid === CONVOI_DE_TEST), CONVOI_DE_TEST, 'convoi de la halle');
+    const objet = { id: 'vin-eau-de-vie', nom: garanti(findCargoById('vin-eau-de-vie', cat), 'vin-eau-de-vie', 'cargaison vendue').label };
+    const source = { libelle: t('port.actionSell') };
+    expect(entrees).toEqual([
+      { ...entreeDeFait(H, faitDeChargement(H, 'cargaison', -20, 0, { objet, porteur: { id: CONVOI_DE_TEST, nom: possessionLabel(convoi, cat) } }), source), deFixe: true },
+      { ...entreeDeFait(H, faitDArgent(H, vers - Math.floor(vers / 2)), source), deFixe: true },
+      { ...entreeDeFait(autre, faitDArgent(autre, Math.floor(vers / 2)), source), deFixe: true },
     ]);
   });
 });
@@ -169,8 +208,8 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
 const MARCHES = [
   {
     nom: 'port', poser: (h: Combatant) => auPortDeTest(get, set, [h]),
-    acheter: () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20),
-    plein: () => toBrass(toMoney({ gold: devisDAchatEnPort(get(), 'vessel', 'bois-mer', 20).estimationGold })),
+    acheter: () => acheterAuMarche(get, 'port', NAVIRE_DE_TEST, 'bois-mer', 20),
+    plein: () => toBrass(toMoney({ gold: devisDAchatEnPort(get(), NAVIRE_DE_TEST, 'bois-mer', 20).estimationGold })),
   },
   {
     nom: 'halle', poser: (h: Combatant) => aLaHalleDeTest(get, set, [h]),

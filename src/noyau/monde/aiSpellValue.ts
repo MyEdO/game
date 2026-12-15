@@ -11,27 +11,25 @@
  * ZÉRO `battleRng()`/`rollTest`/entropie : le planning doit rester déterministe (coop/tests
  * reproductibles). Les magnitudes de dés sont des MOYENNES (`formulaExpectation`), jamais tirées.
  */
-import { ELAN_NUL } from '../../engine/elan';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
-import { tableTotale } from '../../lib/tableTotale';
-import { memoParIdentite } from '../../lib/memoParIdentite';
-import { Combatant, Weapon, ArmourPoints, CHAR_KEYS, sommeDesModificateursDR, type EffectSource } from '../../engine/types';
-import { bonus, effectiveChar, blessuresPosees, forceDuPorteur } from '../../engine/characteristics';
+import { Combatant, Weapon, sommeDesModificateursDR, type EffectSource } from '../../engine/types';
+import { bonus, effectiveChar, forceDuPorteur } from '../../engine/characteristics';
 import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { combatValue, attackModifiers, combineMods, psychDRAdjust, woundsFromHit, type AttackModOpts } from '../../engine/combat';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { missileDamage } from '../../engine/magic';
-import { formulaExpectation, applyOps, opSansObjet, type Formula, type GameOp } from '../../engine/ops';
+import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
 import { probabiliteDeReussite, cibleDuJetDeCombat } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { evalCondition, spellOps, spellOpsVisees } from '../../engine/flowCore';
+import { evalCondition, spellOps } from '../../engine/flowCore';
+import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl } from '../../engine/polariteDesOps';
 import { combatConditionCtx } from '../combat/flowEval';
 import { etatExige } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
@@ -101,17 +99,6 @@ export function isNeutralized(h: Combatant): boolean {
 // Évaluateur de sort générique (op-driven)
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Cible neutre STABLE pour `bestAttackEV` quand aucun ennemi de référence n'existe (carac. moyennes). */
-const DUMMY_SANS_BLESSURES: Omit<Combatant, 'wounds'> = {
-  id: '__ai-dummy__', label: 'cible', kind: 'ennemi',
-  characteristics: tableTotale(CHAR_KEYS, () => 30),
-  advantage: ELAN_NUL, conditions: [], weapons: [], armour: {} as ArmourPoints,
-  skills: [], talents: [], movement: 4,
-};
-const GENERIC_DUMMY = memoParIdentite((cat: Catalogue): Combatant => ({
-  ...DUMMY_SANS_BLESSURES, wounds: blessuresPosees(DUMMY_SANS_BLESSURES, undefined, undefined, cat),
-}));
-
 /** K ≈ 3 Rounds : horizon de bénéfice d'un buff (borne le bénéfice marginal). */
 export const HORIZON_DE_BENEFICE = 3;
 /** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff. */
@@ -141,11 +128,12 @@ function missileComponent(caster: Combatant, target: Combatant | null, spell: Sp
 }
 
 /** Sortie BRUTE (Blessures, sans escompte de réussite) d'UNE op de DÉGÂTS (`wounds`/`reduceToZero`/
- *  `banish`) sur `target` ; 0 pour toute autre op. Gates de Groupe (`onlyGroups`) honorés. */
-function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null, cat: Catalogue): number {
+ *  `banish`) sur `target` ; 0 pour toute autre op. Gates de Groupe (`onlyGroups`) honorés ; `indice` : celui de la
+ *  manœuvre qui joue l'op (`{indiceOf}`). */
+function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null, cat: Catalogue, indice: number | undefined = undefined): number {
   if (op.op === 'wounds') {
     if (target && op.onlyGroups && !op.onlyGroups.some((g) => groupMatch(g, groupesDe(target, cat), cat))) return 0;
-    let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat)), 0) + slBonus(DRS_MEDIANS, op.perSL);
+    let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat), indice), 0) + slBonus(DRS_MEDIANS, op.perSL);
     // `wounds` d'`applyOps` (`engine/ops.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
     if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance', cat)), 0) : 0) + (op.ignoreAP === false ? bodyPA(target, cat) : 0);
     return Math.max(op.min ?? 0, dmg);
@@ -178,10 +166,17 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
  * HORS `on:caster` (effets du lanceur, pas un mal à la cible) et hors escompte de réussite (l'appelant ×landProb).
  */
 export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): number {
-  let harm = expectedSpellOutput(caster, target, spell, cat);
-  for (const op of spellOps(spell.effects, 'target')) {
-    if (opIsDamage(op)) continue; // déjà dans expectedSpellOutput
-    if (opIsHostileControl(op, cat)) harm += opValue(op, caster, target, { refEnemy: null, horizon: 1, catalogue: cat });
+  return missileComponent(caster, target, spell, cat) + harmOfOps(caster, target, spellOps(spell.effects, 'target'), cat);
+}
+
+/** MAL des ops `ops` de `caster` sur UNE cible (Blessures-équivalent) : leurs Dégâts et la menace de leur contrôle hostile ;
+ *  `indice` : celui de la manœuvre qui les joue (`{indiceOf}`). Lu par `spellTargetHarm` et par l'estimation d'une touche
+ *  de manœuvre. */
+export function harmOfOps(caster: Combatant, target: Combatant, ops: readonly GameOp[], cat: Catalogue, indice: number | undefined = undefined): number {
+  let harm = 0;
+  for (const op of ops) {
+    if (opIsDamage(op)) harm += damageOpOutput(op, caster, target, cat, indice);
+    else if (opIsHostileControl(op, cat)) harm += opValue(op, caster, target, { refEnemy: null, horizon: 1, catalogue: cat });
   }
   return harm;
 }
@@ -225,66 +220,6 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
   } catch (e) {
     if (e instanceof RefIrresoluble) return count * 6;
     throw e;
-  }
-}
-
-/** Montant d'une op à quantité de base et quantité par DR (`perSL`) : son signe est celui de la quantité posée, une
- *  Formule à son espérance sur la cible neutre. */
-function montantSigne(op: { amount: Formula; perSL?: { amount: number } }, cat: Catalogue): number {
-  const cible = GENERIC_DUMMY(cat);
-  return formulaExpectation(op.amount, cible, cat, cible) + (op.perSL?.amount ?? 0);
-}
-
-/** Une op est-elle de DÉGÂTS directs ? */
-export function opIsDamage(op: GameOp): boolean {
-  return op.op === 'wounds' || op.op === 'reduceToZero' || op.op === 'banish';
-}
-
-/** Une op est-elle BÉNÉFIQUE ? (data-driven, par `op` — pas de nom de sort.) Couvre octrois, soins et toute op
- *  à montant SIGNÉ lue à son signe. Sert le DÉFAUT signé de `opValue` (longue traîne des ops) et la polarité
- *  d'un sort (`spellAffinity`). #6023 #6035 */
-export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
-  switch (op.op) {
-    case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease':
-    case 'reduceDiseaseDays': case 'suppressSymptom': case 'preventInfection': case 'aideMedicale': case 'removeCondition': case 'endPsych':
-    case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
-    case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage':
-    case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
-    case 'noBreath': case 'noHunger': case 'weatherWard': case 'deathWard': case 'castWard': case 'arrowWard':
-    case 'domeWard': case 'attackWardFM': case 'martyr': case 'giveTrapping':
-    case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
-    case 'grantCareerSkill': case 'grantCareerTalent':
-      return true;
-    case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
-    case 'charMod': return op.mod > 0;
-    case 'skillMod': case 'deitySkillMod': return op.mod > 0;
-    case 'testMod': case 'diseaseTestMod': return op.amount > 0;
-    case 'gainResource': return montantSigne(op, cat) > 0;
-    case 'corruption': return montantSigne(op, cat) < 0;
-    case 'ap': return montantSigne({ amount: op.amount }, cat) > 0;
-    case 'castPenalty': return (op.mod ?? 0) > 0 && !op.blocked && !op.maxZeroDR;
-    default: return false;
-  }
-}
-
-/** Une op est-elle HOSTILE sans dégât direct ? (État, op à montant SIGNÉ lue à son signe, suffocation,
- *  maladie, poussée…). Les dégâts (`opIsDamage`) sont exclus ici. #6023 #6035 */
-export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProcessus()): boolean {
-  switch (op.op) {
-    case 'condition': return true;
-    case 'corruption': return montantSigne(op, cat) > 0;
-    case 'suffocate': case 'exposeDisease': case 'contractDisease':
-    case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
-    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents':
-      return true;
-    case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
-    case 'charMod': return op.mod < 0;
-    case 'skillMod': case 'deitySkillMod': return op.mod < 0;
-    case 'testMod': case 'diseaseTestMod': return op.amount < 0;
-    case 'gainResource': return montantSigne(op, cat) < 0;
-    case 'ap': return montantSigne({ amount: op.amount }, cat) < 0;
-    case 'castPenalty': return (op.mod ?? 0) < 0 || op.blocked === true || op.maxZeroDR === true;
-    default: return false;
   }
 }
 
@@ -348,14 +283,6 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
     default:
       return opIsBeneficial(op, cat) ? 2 : opIsHostileControl(op, cat) ? 2 : 0;
   }
-}
-
-/** Polarité d'un sort, DATA-DRIVEN (jamais un nom) : OFFENSIF s'il est un Projectile magique OU si ses ops
- *  VISÉES (`spellOpsVisees`) portent une op de DÉGÂT ou de CONTRÔLE hostile sur la cible. Sinon BÉNÉFIQUE
- *  (soin/buff/invocation). Sert l'énumération (cibles ennemies vs alliées) de l'IA. #6035 */
-export function spellIsOffensive(spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (spell.missile === true) return true;
-  return spellOpsVisees(spell.effects, 'target').some((o) => opIsDamage(o) || opIsHostileControl(o, cat));
 }
 
 /** Escompte d'OPPOSITION (RAW Sorts de Contact/résistés, LDB 46 l.103-105), déterministe : un Sort de

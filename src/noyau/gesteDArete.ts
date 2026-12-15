@@ -1,6 +1,6 @@
 /**
  * PORTEUR D'UN GESTE D'ARÊTE (#700, #2190) — prédicat UNIQUE de « ce mobile peut-il, maintenant,
- * accomplir ce geste depuis cette case ? ». Lu par l'ACTION (`franchirLArete`, ci-dessous) et par l'AFFICHAGE (marqueurs d'arête, `gameIso/stage/MondeDeCampagne.tsx`) :
+ * accomplir ce geste depuis cette case ? ». Lu par l'ACTION (`franchirLArete`, ci-dessous) et par l'OFFRE (`aretesOffertes`, `gestesDExploration.ts`) :
  * afficher et agir ne peuvent pas répondre différemment (`netOwnership.ts`, `humanControlled`).
  *
  * Exploration : le mobile est le meneur DEBOUT (`meneurDeboutDuMonde`), sa case `partyPos`. Combat : le
@@ -11,11 +11,10 @@ import { entreeDeSansObjet, ligneDeTexte } from '../engine/journal';
 import type { Jeu, BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
-import type { IdDeCombattant } from './designations';
 import type { MsgKey } from '../i18n';
-import { capaciteDuPas, caseOpposee, type AreteUtilisable, type CapaciteArete } from './aretes';
+import { capacitesDuPas, caseOpposee, estDeplacant, type AreteUtilisable, type GesteDeplacant } from './aretes';
 import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranchissement, mouvementDeLEnjambee, mouvementDEscalade } from './fallMove';
-import { type Scene, isWalkable } from './monde/scene';
+import { type Scene, escaladeDuPas, isWalkable } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -52,27 +51,20 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { nomDe } from '../engine/nom';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** Les capacités d'arête qui DÉPLACENT le mobile — les trois gestes de ce prédicat, que joue `franchirLArete`, de
- *  l'ancrage à la case d'en face (`caseOpposee`). */
-export const GESTES_DEPLACANTS = ['escalade', 'chute', 'enjamber'] as const satisfies readonly CapaciteArete[];
-export type GesteDeplacant = (typeof GESTES_DEPLACANTS)[number];
-
-/** Le geste d'un dénivelé : `franchirLArete`, de la case du mobile (l'ancrage) à la case d'en face. */
-export type GesteDeDenivele = { verbe: 'franchirLArete'; args: [vers: Pt] };
-
-const estDeplacant = (c: CapaciteArete): c is GesteDeplacant => (GESTES_DEPLACANTS as readonly CapaciteArete[]).includes(c);
+/** Le geste d'un dénivelé : `franchirLArete`, de la case du mobile (l'ancrage) à la case d'en face, par le geste
+ *  déplaçant que l'arête offre. */
+export type GesteDeDenivele = { verbe: 'franchirLArete'; args: [vers: Pt, geste: GesteDeplacant] };
 
 /** Le geste d'une arête qui déplace le mobile, `null` pour une autre capacité. */
 export const gesteDeDenivele = (a: AreteUtilisable): GesteDeDenivele | null =>
-  estDeplacant(a.capacite) ? { verbe: 'franchirLArete', args: [caseOpposee(a)] } : null;
+  estDeplacant(a.capacite) ? { verbe: 'franchirLArete', args: [caseOpposee(a), a.capacite] } : null;
 
 /** Le geste qu'une arête offre, en verbe du noyau : un dénivelé (`gesteDeDenivele`), le geste de l'accès
- *  (`gesteDuPortail`), la structure qu'on frappe par le clic de son Combattant, sur sa case (`cliquerLaCase`). */
-export function gesteDeLArete(s: Jeu, a: AreteUtilisable): GesteDeDenivele | GesteDuPortail | { verbe: 'cliquerLaCase'; args: [Pt, IdDeCombattant] } | null {
+ *  (`gesteDuPortail`). */
+export function gesteDeLArete(s: Jeu, a: AreteUtilisable): GesteDeDenivele | GesteDuPortail | null {
   const denivele = gesteDeDenivele(a);
   if (denivele) return denivele;
-  if (a.portail) return gesteDuPortail(s, a.portail);
-  return a.cid ? { verbe: 'cliquerLaCase', args: [a.ancrage, a.cid] } : null;
+  return a.portail ? gesteDuPortail(s, a.portail) : null;
 }
 
 /** Les arêtes offertes : un geste déplaçant n'est offert que si le mobile peut le jouer maintenant (`ouverts`,
@@ -108,7 +100,6 @@ export const REFUS_FRANCHISSEMENT: Readonly<Record<RefusFranchissement, MsgKey>>
   'non-adjacente': 'franchir.refus.nonAdjacente',
   'aucune-surface': 'franchir.refus.aucuneSurface',
   muree: 'franchir.refus.muree',
-  escalade: 'franchir.refus.escalade',
   marche: 'franchir.refus.marche',
 };
 
@@ -322,9 +313,13 @@ function soldeDeLAction(get: Get, set: Set, actionSpent: boolean, mouvement: num
 type CorpsDuFranchissement = (get: Get, set: Set, verdict: GesteOuvert, from: Pt, to: Pt) => void;
 
 const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchissement>> = {
-  escalade: (get, set, verdict, from, to) => {
+  escalade: (get, set, verdict, from, vers) => {
     const { mobile: mover, scene, battle } = verdict;
     const cat = get().catalogue;
+    // L'arrivée se relit au pas (`escaladeDuPas`), comme la chute la relit à son plan (`planFranchissement`).
+    const escalade = escaladeDuPas(scene, from, vers, cat);
+    if (!escalade) throw new Error('franchirLArete : l’arête d’escalade ne porte pas de grimpe');
+    const to = escalade.arrivee;
     // Grimpeur (LDB 15 l.57) : porté par le mobile du geste (`gesteDArete`). Grimpant
     // (LDB 85 l.160-162, créature, combat seulement) : `autoClimb` dispense de tout Test — et de la garde
     // `requiresGrimpeur`, réservée au Talent joueur (`planClimb` arbitre `autoSucceed`, réf ci-dessous).
@@ -418,15 +413,13 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
 
 export function creerActionsDeFranchissement(get: Get, set: Set) {
   return {
-    franchirLArete: (vers) => {
+    franchirLArete: (vers, geste) => {
       const verdict = gesteDArete(get());
       if ('refus' in verdict) return void refuserGeste(get, set, t(verdict.refus, verdict.vars));
       const de = verdict.case;
-      const capacite = capaciteDuPas(verdict.scene, de, vers);
-      if (capacite && estDeplacant(capacite)) return CORPS_DU_FRANCHISSEMENT[capacite](get, set, verdict, de, vers);
+      if (capacitesDuPas(verdict.scene, de, vers).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
       const plan = planFranchissement(verdict.scene, de, vers);
-      if (plan.kind !== 'none') throw new Error(`franchirLArete : le pas planifie un franchissement (${plan.kind}) que l'arête n'offre pas`);
-      refuserGeste(get, set, t(REFUS_FRANCHISSEMENT[plan.raison]));
+      refuserGeste(get, set, t(plan.kind === 'none' ? REFUS_FRANCHISSEMENT[plan.raison] : 'franchir.refus.nonOffert'));
     },
   } satisfies FabriqueDuNoyau;
 }

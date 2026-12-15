@@ -6,12 +6,13 @@ import { jetDe } from '../../engine/journal.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { testScenarios } from '../../scenes/test-scenarios/index';
-import { seedBattleRng } from '../../noyau/battleRng';
+import { battleRng, seedBattleRng } from '../../noyau/battleRng';
 import { fromBrass, toBrass } from '../../engine/money';
 import { distributeCredit, drainGroup, partyMoneyTotal, payFromGroup } from '../../noyau/bourseFlow';
 import { riverNavigation } from '../../data';
-import { damageCampaignVessel, setVesselHull } from '../seaVoyageFlow';
-import { CAMPAIGN_VESSEL_CARRIER_ID, primaryCargoCarrier } from '../../noyau/carriers';
+import { setVesselHull } from '../seaVoyageFlow';
+import { appliquerAuNavire } from '../navireOps';
+import { primaryCargoCarrier } from '../../noyau/carriers';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { encDeLaCapacite } from '../../engine/items';
 import { testValue } from '../../engine/skills';
@@ -123,7 +124,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     const offer = offers[0];
     // #327
     const carrierId = primaryCargoCarrier(get())!.id;
-    expect(carrierId).toBe(CAMPAIGN_VESSEL_CARRIER_ID);
+    expect(carrierId).toBe(get().vessel!.uid);
     const buyEnc = Math.min(carrierFreeEnc(primaryCargoCarrier(get())!), offer.enc);
     const purseBeforeBuy = toBrass(partyMoneyTotal(get));
     acheterAuMarche(get, 'marcheDeTerre', carrierId, offer.cargoId, buyEnc);
@@ -310,7 +311,9 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
 
     jouerLOffre('reparerLeNavire');
     expect(avanceEtapeCascade(get, () => 25)).toBe(TEST);
-    damageCampaignVessel(get, banc.setState, 4);
+    appliquerAuNavire(get, banc.setState, { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }] }, {
+      idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: 'Écueil',
+    });
     expect(get().vessel?.wounds?.current).toBe(max - 4);
     expect(draineCascade(get, 10, (etape) => etape.kind === DEGATS ? 9 : 4)).toContain(DUREE);
     expect(etatDeLaReparation()).toEqual({ ...avant, coque: { max, current: max - 4 }, minutes: avant.minutes + 4 * 60 });
@@ -428,7 +431,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     expect(decisions.length, 'le barrage posé est rencontré').toBeGreaterThan(0);
     expect(new Set(decisions), 'le barrage (MSRC 7 l.128) est la seule décision de la descente').toEqual(new Set(['fleuveChoixDObstacle']));
     expect(positionDuGroupe(get())?.lieu).toBe('p-altdorf');
-    const jours = journal.filter((l) => /^Progression du jour/.test(l)).length;
+    const jours = journal.filter((l) => /^Vent du jour/.test(l)).length; // une annonce du vent par jour de descente
     expect(jours, `journal :\n${journal.join('\n')}`).toBeGreaterThan(1);
     // Un dé d'Exposition par jour, et un Test de Résistance par héros pour chaque exposition.
     const jets = entrees.flatMap((e) => (e.sorte === 'jet' ? [e] : []));

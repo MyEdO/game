@@ -291,14 +291,9 @@ const V8C2: Site[] = [
     apres: t('step.sujetPrecision', { sujet: 'Fièvre', precision: MALADIE }),
   },
   {
-    site: 'combatEffects.ts — Humeur de Manann (le SIGNE est porté par l’appelant)',
-    avant: `Humeur de Manann : ${''}${-3} (${'Tempête essuyée'}).`,
-    apres: t('eff.facteurDeManann', { delta: `${''}${-3}`, factor: 'Tempête essuyée' }),
-  },
-  {
     site: 'combatEffects.ts — ajustement du navire (fragments joints par l’appelant)',
-    avant: `Ajustement du navire : ${['nom « La Sirène »', 'moral 5'].join(', ')}.`,
-    apres: t('eff.navireModifie', { parts: [t('eff.navireNom', { label: NAVIRE }), t('eff.navireMoral', { n: 5 })].join(', ') }),
+    avant: `Ajustement du navire : ${['nom « La Sirène »', 'sabotage 2 DR'].join(', ')}.`,
+    apres: t('eff.navireModifie', { parts: [t('eff.navireNom', { label: NAVIRE }), t('eff.navireSabotage', { n: 2 })].join(', ') }),
   },
   {
     site: 'combatEffects.ts — protection magique contre l’exposition (fragment de 2ᵉ clé)',
@@ -316,19 +311,9 @@ const V8C2: Site[] = [
     apres: t('store.avancerLeNavire', { ship: NAVIRE, n: 2, s: 's', dir: 'NE' }),
   },
   {
-    site: 'issueDeCombat.ts — vol terrestre (issue + fragment « porteurs » optionnels)',
-    avant: `Vol terrestre — ${'le convoi fuit'} : ${12} Enc de cargaison pillée (${30} %${`, ${2} porteurs`}).`,
-    apres: t('store.cargoRaid', { issue: t('store.cargoRaidFled'), enc: 12, pct: 30, porteurs: t('store.fragCargoPorters', { n: 2 }) }),
-  },
-  {
     site: 'testsDeScene.ts — la porte tient (DEUX pluriels dans la même phrase)',
     avant: `${'Porte de chêne'} : ${3} dégât${'s'}, reste ${1} Blessure${''}.`,
     apres: t('store.doorHolds', { label: 'Porte de chêne', n: 3, s: 's', left: 1, sB: '' }),
-  },
-  {
-    site: 'combatFlow.ts — dissipation (clé `cs.*` REPRISE, fragment optionnel)',
-    avant: `${'Dard de feu'} est dissipé${` (${3} cibles libérées)`}.`,
-    apres: t('cs.dispelDone', { spell: 'Dard de feu', extra: t('cs.fragTargetsFreed', { n: 3 }) }),
   },
   {
     site: 'travelFlow.ts — départ (fragment d’allure optionnel, minuscules du LABEL de donnée)',
@@ -340,16 +325,6 @@ const V8C2: Site[] = [
     site: 'travelFlow.ts — soin de monture à l’étape (cavalier + issue en 2ᵉ clé)',
     avant: `${BETE}${` (${HEROS3})`} est ${'soignée'} à l'étape.`,
     apres: t('tf.montureSoignee', { mount: BETE, owner: HEROS3, soin: t('tf.montureGuerie') }),
-  },
-  {
-    site: 'riverVoyageFlow.ts — progression du jour (branche DÉRIVE, tiret cadratin + %)',
-    avant: `Progression du jour : ${18} km${' (dérive — 25 % de la vitesse).'}`,
-    apres: t('fleuve.progression', { km: 18, note: t('fleuve.fragmentDeDerive', { pct: 25 }) }),
-  },
-  {
-    site: 'riverVoyageFlow.ts — échouage (le renflouage est une entrée de jet rattachée)',
-    avant: `Le bateau s'échoue (coque −${12} Dégâts, l.99).`,
-    apres: t('fleuve.echouage', { dmg: 12 }),
   },
   {
     site: 'riverVoyageFlow.ts — vent du jour (force lue à la DONNÉE + direction en 2ᵉ clé)',
@@ -416,30 +391,10 @@ const V8C3: Site[] = [
     apres: t('crew.shantyStart', { name: HEROS3, shanty: CHANSON, min: 3 + Math.max(0, 2) }),
   },
   {
-    site: 'shipCrew.ts — delta d’effectif (le SIGNE − U+2212 est porté par l’appelant)',
-    avant: `Équipage : ${'−'}${3} membre(s) (reste ${17}/${20}).`,
-    apres: t('crew.crewDelta', { delta: `${'−'}${3}`, left: 17, nominal: 20 }),
-  },
-  {
     // CORRIGÉ (micro-passe) : la clé rendait « babord » ; MDG 13 l.322 écrit « bâbord ».
     site: 'seaVoyageFlow.ts — changement de cap (CÔTÉ de dérive lu au catalogue, MDG 13 l.322)',
     avant: `Changement de cap (${'1d10'} ${3}, dérive ${'bâbord'}) : ${'Le navire pique vers la côte.'}`,
     apres: t('sv.courseChange', { die: '1d10', roll: 3, side: t('sv.sideBabord'), desc: 'Le navire pique vers la côte.' }),
-  },
-  {
-    site: 'seaVoyageFlow.ts — Encalminé (suite optionnelle : dérive chiffrée)',
-    avant: `Encalminé — le bateau ne peut pas se déplacer grâce à ses voiles.${` Le courant l'entraîne (${3} milles).`}`,
-    apres: t('sv.becalmedLine', { suite: t('sv.fragDrift', { drift: 3 }) }),
-  },
-  {
-    site: 'seaVoyageFlow.ts — vivres d’équipage (U+2212 + pluriel porté par la variable)',
-    avant: `Vivres d'équipage : −${4} (reste ${12} jour${'s'}-homme).`,
-    apres: t('sv.crewFoodLeft', { need: 4, left: 12, s: 's' }),
-  },
-  {
-    site: 'seaVoyageFlow.ts — carénage (fragment de coût optionnel, deux valeurs)',
-    avant: `Coque raclée en cale sèche${` (${12} CO — ${25} % du coût de base)`}.`,
-    apres: t('sv.careened', { cost: t('sv.fragCareenCost', { cost: 12, pct: 25 }) }),
   },
   {
     site: 'voyageCadence.ts — résumé DR d’un Test d’équipage (signe + issue en 2ᵉ clé)',
@@ -507,11 +462,6 @@ const V8C4: Site[] = [
     site: 'upkeep.ts — privation de sommeil (pluriel porté par la variable, deux-points final)',
     avant: `${HEROS3} — privation de sommeil (${2} nuit${'s'} sans dormir) :`,
     apres: t('upkeep.sleepDeprived', { name: HEROS3, n: 2, s: 's' }),
-  },
-  {
-    site: 'medicFlow.ts — passe de Chirurgie (signe du DR)',
-    avant: `${HEROS3} ${'opère'} ${'Kurt'} — passe : DR ${'+2'} (total ${5}/${10}).`,
-    apres: t('medic.pass', { healer: HEROS3, verb: t('medic.verbSurgery'), patient: 'Kurt', dr: '+2', cum: 5, target: 10 }),
   },
   {
     site: 'seaActivities.ts — Planque de Cartographie (≤ typographique, monnaie formatée)',
@@ -590,7 +540,7 @@ const V8C5: Site[] = [
     apres: t('shipManv.failLine', { helmsman: t('shipManv.crewFallback'), ship: 'La Mouette', dr: -2 }),
   },
   {
-    site: 'shipwreck.ts — la coque coule corps et biens (MDG 13 l.674)',
+    site: 'hote/document.ts — la coque coule corps et biens (MDG 13 l.674)',
     avant: `${'La Mouette'} sombre corps et biens.`,
     apres: t('wreck.sinks', { ship: 'La Mouette' }),
   },
@@ -648,11 +598,11 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(12);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(19);
-    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(14);
-    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(14);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(14);
+    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(10);
+    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(13);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(96);
+    expect(TOUS.length).toBe(86);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

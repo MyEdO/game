@@ -6,6 +6,7 @@
  *  - les bornes de sortie (`BORNES`, hotes/texte/vue.ts), par l'AST TypeScript ;
  *  - les catégories d'erreur (`CategorieDErreur`), src/hote/partie.ts, et le plafond de reprises de l'horloge
  *    virtuelle (`PLAFOND_DE_REPRISES`), src/noyau/horlogeVirtuelle.ts ; les cadences (`CADENCE_MODES`, src/engine/cadence.ts) ;
+ *    les cœurs de règles (`coeurSchema`, src/data/schemas/grammaire/valeurs.ts) ;
  *  - les verbes de la partie et la forme de leurs arguments, lus du type du noyau par le vérificateur
  *    (`verbesDeLaPartie`, scripts/docs/lib/verbesDeLaPartie.mjs), écrits par `parametresEcrits` (src/hote/formes.ts) :
  *    la même lecture que celle de la cible de code `src/hote/verbes.generated.ts` (scripts/gen-verbes.mjs), qui
@@ -30,6 +31,7 @@ const OUTIL = 'build-hote-texte'
 const OUT = 'docs/hote-texte.md'
 const OUTILS = 'hotes/texte/outils.ts'
 const CADENCE = 'src/engine/cadence.ts'
+const VALEURS = 'src/data/schemas/grammaire/valeurs.ts'
 const VUE = 'hotes/texte/vue.ts'
 const PROJECTION = 'src/hote/projection.ts'
 const COMMUN = 'src/hote/partie.ts'
@@ -108,6 +110,15 @@ function constante(rel, nom) {
   return litteral(d.initializer, `${rel} \`${nom}\``)
 }
 
+/** Les valeurs de l'enum nommé `nom` de `rel` (`enumNomme({ valeur: libellé })`) : les clés de sa table littérale. */
+function valeursNommees(rel, nom) {
+  const ts = typescript()
+  const d = declarations(rel).get(nom)
+  const appel = d?.initializer
+  if (!appel || !ts.isCallExpression(appel) || appel.expression.getText() !== 'enumNomme' || !appel.arguments[0]) abandon(`enum nommé \`${nom}\` introuvable dans ${rel}`)
+  return Object.keys(litteral(appel.arguments[0], `${rel} \`${nom}\``))
+}
+
 /** Les membres chaîne de l'union `nom` de `rel`. */
 function unionDeChaines(rel, nom) {
   const ts = typescript()
@@ -152,7 +163,7 @@ function rendu() {
   const categories = unionDeChaines(COMMUN, 'CategorieDErreur')
   const plafond = constante(HORLOGE, 'PLAFOND_DE_REPRISES')
   const cadences = constante(CADENCE, 'CADENCE_MODES')
-  const definitions = outils({ scenarios: null, cadences })
+  const definitions = outils({ scenarios: null, cadences, coeurs: valeursNommees(VALEURS, 'coeurSchema') })
   const verbes = verbesDeLaPartie()
   const sansCas = categories.filter((c) => !CAS_D_ERREUR[c])
   if (sansCas.length) abandon(`catégorie(s) d'erreur sans cas décrit : ${sansCas.join(', ')}`)

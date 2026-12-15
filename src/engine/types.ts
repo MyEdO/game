@@ -23,6 +23,7 @@ import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { Coeur } from './modeleDeProgression';
+import { POLITIQUES_DU_COEUR, type PolitiqueDuCoeur } from './politiqueDuCoeur';
 import type { Elan } from './elan';
 
 declare const MAXIMUM_DES_BLESSURES: unique symbol;
@@ -858,11 +859,13 @@ export interface ActiveEffect {
    *  durée + la réf de l'enchant à retirer à l'expiration (`dropExpiredGrantedWeapons`). Calqué sur
    *  `conjuredSet`. (L'arme invoquée n'en a pas : son objet est retiré en bloc.) */
   enchantRef?: { itemUid: string; enchantId: string };
-  /** « Peut relancer le prochain Test auquel elle échoue » (Bénédiction de Chance, LDB 41) —
-   *  consommé à l'usage au point de relance des flux de jet (engine/activeFlags). */
+  /** Relance gratuite, consommée à l'usage au point de relance des flux de jet (engine/activeFlags).
+   *  LDB 41 ; CRB 048 l.76, l.96 */
   freeReroll?: boolean;
   /** La relance gratuite (`freeReroll`) ne vaut que pour un Test de ces Compétences (ids). CRB 048 l.76, l.96 */
   competencesDeRelance?: string[];
+  /** La relance gratuite (`freeReroll`) ne vaut qu'après un échec. LDB 41 l.64 ; CRB 066 l.101 */
+  relanceSurEchecSeulement?: true;
   /** « Deux lancers, choisissez le meilleur » quand le PORTEUR inflige une Blessure Critique
    *  (Bénédiction de Sauvagerie, LDB 41) — lu par `resolveCritique` via l'attaquant. */
   critRollTwice?: boolean;
@@ -893,6 +896,10 @@ export interface ActiveEffect {
   /** État (id) dont une dépense de Détermination retire tous les pions (op `retraitParDetermination`), lu par
    *  `retireEtatParDetermination` (noyau/combatSlice). Lustria 86 l.90 */
   retraitParDetermination?: string;
+  /** Instance NATIVE d'un État qu'une dépense de réserve a retirée (`EtatData.revientSiSaCauseTient`), reposée telle
+   *  quelle à l'échéance de l'effet si son verrou tient encore (`raisonVerrouEtat`, `removeActiveEffects`) ; un acte de
+   *  soin la voit (`releaseConditionLocks`). CRB 042 l.137 */
+  etatMisDeCote?: ConditionInstance;
   /** Le groupe du porteur se nourrit et s'abreuve sans entamer ses vivres (op `vivresAssures`), lu par l'entretien
    *  quotidien (`noyau/upkeep.ts`). Lustria 88 l.68 */
   vivresAssures?: true;
@@ -1998,24 +2005,24 @@ export type CouvertDifficulty = (typeof COUVERT_DIFFICULTES)[number];
 /** La Difficulté d'un Test pour lequel aucune n'est indiquée (`LDB 12 l.166`). */
 export const DIFFICULTE_PAR_DEFAUT: Difficulty = 'intermediaire';
 
-/** Les deux colonnes de chaque Difficulté : le modificateur de la valeur au `4e` (`LDB 12 l.92-94`) et le modificateur
- *  de DR au `5e` (`CRB 024 l.67-75`) ; EDO App.2 l.156-165 sous `5e` : arbitrage #6162 du 2026-12-06. */
-const DIFFICULTES: Record<Difficulty, { readonly seuil: number; readonly dr: number }> = {
-  tresFacile: { seuil: 60, dr: 6 },
-  facile: { seuil: 40, dr: 4 },
-  accessible: { seuil: 20, dr: 2 },
-  intermediaire: { seuil: 0, dr: 0 },
-  complexe: { seuil: -10, dr: -1 },
-  difficile: { seuil: -20, dr: -2 },
-  tresDifficile: { seuil: -30, dr: -3 },
-  presqueImpossible: { seuil: -40, dr: -4 },
-  impossible: { seuil: -50, dr: -5 },
+/** Les deux colonnes de chaque Difficulté, une par échelle (`PolitiqueDuCoeur.echelle`) : le modificateur de la valeur
+ *  au `4e` (`LDB 12 l.92-94`) et le modificateur de DR au `5e` (`CRB 024 l.67-75`) ; EDO App.2 l.156-165 sous `5e` :
+ *  arbitrage #6162 du 2026-12-06. */
+export const DIFFICULTES: Record<Difficulty, Readonly<Record<PolitiqueDuCoeur['echelle'], number>>> = {
+  tresFacile: { valeur: 60, dr: 6 },
+  facile: { valeur: 40, dr: 4 },
+  accessible: { valeur: 20, dr: 2 },
+  intermediaire: { valeur: 0, dr: 0 },
+  complexe: { valeur: -10, dr: -1 },
+  difficile: { valeur: -20, dr: -2 },
+  tresDifficile: { valeur: -30, dr: -3 },
+  presqueImpossible: { valeur: -40, dr: -4 },
+  impossible: { valeur: -50, dr: -5 },
 };
 
-/** Le modificateur de la Difficulté `id` sous le cœur `coeur` : de valeur au `4e`, de DR au `5e`. Seule lecture de la
- *  table. LDB 12 l.92-94 ; CRB 024 l.67-75 */
+/** Le modificateur de la Difficulté `id` dans la colonne de la politique du cœur `coeur`. LDB 12 l.92-94 ; CRB 024 l.67-75 */
 export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
-  return coeur === '5e' ? DIFFICULTES[id].dr : DIFFICULTES[id].seuil;
+  return DIFFICULTES[id][POLITIQUES_DU_COEUR[coeur].echelle];
 }
 
 /** VOCABULAIRE FERMÉ des étapes qui se jettent en bande par la machinerie de nuit (`nightBands`, #1117) — la cascade
@@ -2132,4 +2139,4 @@ export const DIFFICULTY_NAMES: Record<Difficulty, string> = {
 /** Une Difficulté telle qu'elle s'affiche sous le cœur `coeur` : son nom et son modificateur, de valeur au `4e`
  *  (« Difficile (−20) »), de DR au `5e` (« Difficile (−2 DR) »). LDB 12 l.143-151 ; CRB 024 l.67-75 */
 export const libelleDeDifficulte = (d: Difficulty, coeur: Coeur): string =>
-  t(coeur === '5e' ? 'difficulty.cranDR' : 'difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(modificateurDeDifficulte(d, coeur)) });
+  t(POLITIQUES_DU_COEUR[coeur].echelle === 'dr' ? 'difficulty.cranDR' : 'difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(modificateurDeDifficulte(d, coeur)) });

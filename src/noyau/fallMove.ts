@@ -1,6 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { Scene, WallSeg, wallIsOpen, edgeOf, heightAt, surfaceDAtterrissage, climbEdgeBetween, metresDEscalade } from './monde/scene';
+import { Scene, WallSeg, wallIsOpen, edgeOf, heightAt, surfaceDAtterrissage, escaladeDuPas, metresDEscalade } from './monde/scene';
 import { gradeBetween } from './monde/relief';
 import { aretesA } from './monde/wallIndex';
 import type { Pt } from './monde/path';
@@ -24,7 +24,6 @@ export type RefusFranchissement =
   | 'non-adjacente' // pas une case cardinale voisine
   | 'aucune-surface' // rien de marchable à atteindre en (to.x, to.y)
   | 'muree' // l'arête barre le pas et n'est pas franchissable
-  | 'escalade' // arête grimpable → flux dédié (`franchirLArete`, Escalade)
   | 'marche'; // pas ordinaire sans arête franchissable : la marche, pas un geste
 
 /** `fall` : `suspendu` = hauteur de chute de qui SE SUSPEND d'abord (EDO 01 l.231), présente
@@ -55,8 +54,11 @@ function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
   if (atterrissage.kind === 'aucune-surface') return refus('aucune-surface');
   // L'arête se lit à la couche la PLUS HAUTE du pas (patron `path.ts::neighborsOf`).
   const zHaut = Math.max(from.z ?? 0, atterrissage.to.z ?? 0);
-  const barrent = aretesA(scene, e.x, e.y, e.side, zHaut).filter((w) => !wallIsOpen(scene, w));
-  if (barrent.some((w) => !!w.climb)) return refus('escalade');
+  // Du HAUT d'une escalade (son arrivée plus basse que le départ), le segment grimpable ne barre pas le saut, sauf
+  // franchissable (son allège se compte) ; du bas, il reste un mur. LDB 15 l.82 ; CRB 032 l.41-43
+  const escalade = escaladeDuPas(scene, from, to, cat);
+  const segDescendu = escalade && heightAt(scene, escalade.arrivee.x, escalade.arrivee.y, escalade.arrivee.z ?? 0) < hDepart ? escalade.seg : undefined;
+  const barrent = aretesA(scene, e.x, e.y, e.side, zHaut).filter((w) => !wallIsOpen(scene, w) && (w !== segDescendu || estFranchissable(w)));
   const franchissables = barrent.length > 0 && barrent.every(estFranchissable) ? barrent : null;
   if (barrent.length > 0 && !franchissables) return refus('muree');
   // UNE arête, UN segment (#1624) : l'arête franchie est la première.
@@ -96,10 +98,13 @@ export function mouvementDeLEnjambee(allege: number, metresParCase: number): num
 }
 
 /** Mouvement (cases) que coûte l'escalade de `from` à `to` à un mobile sans Trait de grimpe : ses mètres
- *  (`metresDEscalade`), et l'allège du segment franchissable qui porte la grimpe (`climbEdgeBetween`). LDB 15 l.55 */
+ *  (`metresDEscalade`), et l'allège du segment franchissable que l'escalade passe sur leur arête, de la couche de l'une à
+ *  celle de l'autre. LDB 15 l.55 */
 export function mouvementDEscalade(scene: Scene, from: Pt, to: Pt, metresParCase: number): number {
-  const seg = climbEdgeBetween(scene, from, to);
-  const allege = seg && estFranchissable(seg) ? mouvementDeLAllege(seg.allege, metresParCase) : 0;
+  const e = edgeOf(from.x, from.y, to.x, to.y);
+  const [zBas, zHaut] = [Math.min(from.z ?? 0, to.z ?? 0), Math.max(from.z ?? 0, to.z ?? 0)];
+  const alleges = e ? scene.layers.filter(({ z }) => z >= zBas && z <= zHaut).flatMap(({ z }) => aretesA(scene, e.x, e.y, e.side, z)).filter(estFranchissable).map((w) => w.allege) : [];
+  const allege = alleges.length ? mouvementDeLAllege(Math.max(...alleges), metresParCase) : 0;
   return climbMovementCost(metresDEscalade(scene, from, to), metresParCase) + allege;
 }
 

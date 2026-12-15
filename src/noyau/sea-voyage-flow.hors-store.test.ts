@@ -19,7 +19,7 @@ import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import {
   buildSeaPlan, portRepairVessel, installerLAmelioration, runSeaDay, continueSeaDayAfterCascade, continueSeaDayAfterExhaustion, continuerLeTempsEnMer,
-  resolvePortArrival, damageVesselHull, healVesselHull,
+  resolvePortArrival, damageVesselHull, healVesselHull, heurterLePeril,
   buildOverspeedSteps, engineerOf, etapeDEquipage, entrerDansLeTourbillon, applyVesselCritical, type SeaVoyageState,
   millesDeCroisiere, mDeCroisiere, SEA_BOARD_EVENT_TABLE,
 } from './seaVoyageFlow';
@@ -54,7 +54,8 @@ import { voyageEnVue } from './voyageEnVue';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
 import { imposerLesD100 } from './battleRng.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { applyVesselCrewLoss, navigationDuNavire, shipboardSouls } from './shipCrew';
+import { applyVesselCrewLoss, navigationDuNavire, resolveVesselWeek, shipboardSouls } from './shipCrew';
+import { navireVise } from './navireOps';
 import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { applierDe, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
 import { feedFromMeal, noterLeRepas, rationCount } from '../engine/provisions';
@@ -75,25 +76,27 @@ import {
 } from './cascade.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { crewRoleValue } from '../engine/crewMorale';
-import { savoirOceansBonus } from '../engine/seaNavigation';
+import { savoirOceansBonus, seaMilesPerDay } from '../engine/seaNavigation';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import { buildBand, displayStep, stepPrecision, testeurDOffice } from './rollSeam';
 import { rollLine } from './ligneDeJet';
-import { ligneDeTexte } from '../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { hasCoat } from '../engine/exposure';
-import { applyOps } from '../engine/ops';
+import { applyOps, entreeSansObjet } from '../engine/ops';
 import { checkBattleOver } from './combatFlow';
 import { seaBoardEventById } from '../engine/seaVoyage';
 import { tonDuFait, type RecapEvent } from './recapLine';
-import { findSeaHazard } from '../engine/seaPerils';
-import { shipSizeOfLength } from '../engine/coque';
-import { overspeedRow, foulingEffects } from '../engine/seaNavigation';
+import { findSeaHazard, penaliteDEmpetrement, type SeaHazardDef } from '../engine/seaPerils';
+import { nomDe } from '../engine/nom';
+import { hullShipSize, shipSizeOfLength } from '../engine/coque';
+import { overspeedRow } from '../engine/seaNavigation';
 import type { RegleOptionnelleId } from '../engine/policy';
-import { COND, isOutOfAction, stacks } from '../engine/conditions';
+import { COND, hasCondition, isOutOfAction, sourceDeLEtat, stacks } from '../engine/conditions';
+import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
-import type { NetState } from './etat';
+import type { CampaignVessel, NetState } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { avancerLesMaladies, contagiousDiseases, contractDisease } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
@@ -109,7 +112,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
+import { entreeDeFait, faitDePossession, faitsDe, objetPossede, type FaitApplique } from '../engine/faits';
 import { texteDe, texteOuNomDe, jetDe, entreeDeMaladie } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -140,6 +143,16 @@ function poserLaRegle(id: RegleOptionnelleId, valeur: string | number | boolean)
 }
 const permettreLeSuccesDEquipageAZero = (): void => poserLaRegle('equipage-zero-dr-succes', true);
 const set: Banc['setState'] = (e) => banc.setState(e);
+
+/** Pose sur la coque de trajet l'État `id` du péril `perilId`. MDG 13 l.473, l.485 */
+const etatDuPeril = (id: 'echoue' | 'empetre-navire', perilId: string) => poserSurLaCoqueDuTrajet(banc, id, perilId);
+
+/** Recompose le banc avec le péril `perilId` réécrit par `reecrire`. */
+function avecLePeril(perilId: string, reecrire: (h: SeaHazardDef) => SeaHazardDef): void {
+  const cat = get().catalogue;
+  const perils = cat['sea-perils.json'];
+  banc.recomposer(catalogueDeTest({ ...livreDe(cat), 'sea-perils.json': { ...perils, hazards: perils.hazards.map((h) => (h.id === perilId ? reecrire(h) : h)) } }));
+}
 
 function enjeuDe(etape: CascadeStep['stake']) {
   if (!etape || !('key' in etape)) throw new Error('Enjeu attendu dans le catalogue');
@@ -426,10 +439,10 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
   it('un Dégât de coque en cours de traversée se lit IDENTIQUEMENT sur vessel (damageVesselHull)', () => {
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
     set({ travelPlan: plan });
-    damageVesselHull(get, set, get().travelPlan!.vehicle!, 8);
+    damageVesselHull(get, set, get().travelPlan!.vehicle!, 8, { label: 'Écueil' });
     expect(get().vessel!.wounds!.current).toBe(get().travelPlan!.vehicle!.wounds.current);
     expect(get().vessel!.wounds!.current).toBe(plan.vehicle!.wounds.max - 8);
-    healVesselHull(get, set, get().travelPlan!.vehicle!, 3);
+    healVesselHull(get, set, get().travelPlan!.vehicle!, 3, { label: 'Calfatage' });
     expect(get().vessel!.wounds!.current).toBe(get().travelPlan!.vehicle!.wounds.current);
     expect(get().vessel!.wounds!.current).toBe(plan.vehicle!.wounds.max - 5);
   });
@@ -459,7 +472,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
   it('la journée close ne porte que le DELTA de coque ; après un soin, la coque vive suit et la chronique du jour clos garde son delta', () => {
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     const hull0 = get().travelPlan!.vehicle!.wounds.current;
-    damageVesselHull(get, set, get().travelPlan!.vehicle!, 10);
+    damageVesselHull(get, set, get().travelPlan!.vehicle!, 10, { label: 'Écueil' });
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
       if (!get().pendingCascade) break;
       stepCascade();
@@ -467,7 +480,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
     const day = get().travelPlan!.log!.slice(-1)[0]!;
     expect(day.sea!.hullDelta).toBe(-10); // ce que la journée a coûté à la coque
     // Réparation APRÈS la clôture : la surface vive suit, et la chronique du jour clos garde son delta.
-    healVesselHull(get, set, get().travelPlan!.vehicle!, 10);
+    healVesselHull(get, set, get().travelPlan!.vehicle!, 10, { label: 'Calfatage' });
     expect(get().vessel!.wounds!.current).toBe(hull0);
     expect(day.sea!.hullDelta).toBe(-10);
   });
@@ -935,11 +948,12 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   }
 
   it('Extermination à DR négatif : au soir, le dé `nombre` sur le héros tiré, la journée close, `chaqueNuit` jouée ; puis la série', () => {
+    set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 100, basePriceGold: 1 }] } });
     const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 1);
     expect(s.travelPlan!.kmDone).toBeGreaterThan(0);
     expect(s.pendingRest).toBeTruthy();
     expect(s.vessel!.infestation!.assaillie).toBeUndefined();
-    expect(s.journal.map((e) => texteDe(e))).toContain(t('eff.cargaisonPerdueEnc', { enc: 0 }));
+    expect(faitsDe(s.journal).filter((f) => f.genre === 'chargement' && f.contenu === 'cargaison')).toEqual([expect.objectContaining({ cible: s.vessel!.uid, valeur: s.vessel!.cargo![0].enc - 100 })]);
     expect(s.pendingCascade).toMatchObject({ purpose: 'sequence' });
     const [etape, ...autres] = etapesDAttaques(s);
     expect(autres).toEqual([]);
@@ -1474,7 +1488,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
   });
 });
 
-describe('progression — message « Encalminé »/« Voiles affalées » piloté par la STRUCTURE (sailsDown / m===null), pas par le libellé FR du vent', () => {
+describe('progression — cause « encalminé »/« affalé » pilotée par la STRUCTURE (sailsDown / m===null), pas par le libellé FR du vent', () => {
   beforeEach(freshState);
 
   // Mer calme (calme-plat → cellule `encalmine` sur TOUS les aspects, ch.13 l.276) → eff.m === null,
@@ -1485,31 +1499,27 @@ describe('progression — message « Encalminé »/« Voiles affalées » pilot�
     set({ travelPlan: { ...plan, sea } });
   }
 
-  it('mer calme (eff.m === null), voiles NON affalées → message « Encalminé »', () => {
+  it('mer calme (eff.m === null), voiles NON affalées → cause « encalminé »', () => {
     planAtProgression(false);
     runSeaDay(get, set);
-    const journal = get().journal;
-    expect(journal.some((l) => texteDe(l).includes('Encalminé'))).toBe(true);
-    expect(journal.some((l) => texteDe(l).includes('affalées'))).toBe(false);
+    expect(get().travelPlan!.sea!.causeDuJour).toMatchObject({ cause: 'encalmine' });
   });
 
-  it('voiles affalées (sailsDown), MÊME mer calme → message « Voiles affalées » (la structure prime sur le libellé du vent)', () => {
+  it('voiles affalées (sailsDown), MÊME mer calme → cause « affalé » (la structure prime sur le libellé du vent)', () => {
     planAtProgression(true);
     runSeaDay(get, set);
-    const journal = get().journal;
-    expect(journal.some((l) => texteDe(l).includes('affalées'))).toBe(true);
-    expect(journal.some((l) => texteDe(l).includes('Encalminé'))).toBe(false);
+    expect(get().travelPlan!.sea!.causeDuJour).toMatchObject({ cause: 'affale' });
   });
 });
 
 describe('voiles affalées sans ancre : la dérive est créditée le long du trajet (MDG 13 l.294, l.262-270)', () => {
-  function derive(windFrom: 'ouest' | 'est' | 'nord', upgrades?: { id: string }[]): { miles: number; ligne: string | undefined } {
+  function derive(windFrom: 'ouest' | 'est' | 'nord', upgrades?: { id: string }[]): { miles: number; cause: SeaVoyageState['causeDuJour'] } {
     freshState();
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
     const vehicle = upgrades ? { ...plan.vehicle!, upgrades } : plan.vehicle!;
     set({ travelPlan: { ...plan, vehicle, kmDone: 100, sea: { ...plan.sea!, windFrom, sailsDown: true } } });
     runSeaDay(get, set);
-    return { miles: get().travelPlan!.sea!.milesToday, ligne: get().journal.map((e) => texteDe(e)).find((l) => l.includes('affalées')) };
+    return { miles: get().travelPlan!.sea!.milesToday, cause: get().travelPlan!.sea!.causeDuJour };
   }
 
   it('cap est : vent d’ouest → vers l’avant, vent d’est → vers l’arrière, vent du nord → nul ; même dérive', () => {
@@ -1520,13 +1530,43 @@ describe('voiles affalées sans ancre : la dérive est créditée le long du tra
     expect(arriere.miles).toBeGreaterThan(0);
     expect(face.miles).toBe(-arriere.miles);
     expect(lateral.miles).toBe(0);
-    expect(arriere.ligne).toContain(`${arriere.miles} milles gagnés`);
-    expect(face.ligne).toContain(`${arriere.miles} milles perdus`);
-    expect(lateral.ligne).toContain('aucun mille');
+    expect([arriere.cause, face.cause, lateral.cause]).toEqual([
+      { cause: 'affale', derive: arriere.miles, vent: 1 }, { cause: 'affale', derive: arriere.miles, vent: -1 }, { cause: 'affale', derive: arriere.miles, vent: 0 },
+    ]);
   });
 
   it('ancre jetée : aucune dérive', () => {
-    expect(derive('ouest', [{ id: 'ancre' }]).miles).toBe(0);
+    expect(derive('ouest', [{ id: 'ancre' }])).toEqual({ miles: 0, cause: { cause: 'affale', ancre: true } });
+  });
+});
+
+// MDG 13 l.294, l.298 ; sea-weather.json `encalmine.maison` (#6869)
+describe('le jour de mer clos porte la cause de sa Progression dans son chrome, la distance dans kmFrom/kmTo', () => {
+  beforeEach(freshState);
+
+  /** Le jour dont l'état naval passe par `poser`, joué jusqu'à la halte du soir ; rend son relevé. */
+  function jourClos(poser: (sea: SeaVoyageState) => Partial<SeaVoyageState>) {
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
+    set({ travelPlan: { ...plan, kmDone: 100, sea: { ...plan.sea!, ...poser(plan.sea!) } } });
+    runSeaDay(get, set);
+    for (let i = 0; i < 80 && get().pendingCascade && !get().pendingRest; i++) stepCascade();
+    expect(get().pendingRest, 'prémisse : le jour se clôt sur la halte').toBeTruthy();
+    return get().travelPlan!.log![0];
+  }
+
+  it('encalminé sans ancre : la cause porte la dérive au courant de la donnée, et le jour ne gagne aucun mille (C8-a)', () => {
+    const origine = get().catalogue;
+    const meteo = origine['sea-weather.json'];
+    banc.recomposer(catalogueDeTest({ ...livreDe(origine), 'sea-weather.json': { ...meteo, encalmine: { ...meteo.encalmine, currentM: 3 } } }));
+    const jour = jourClos((sea) => ({ weather: { ...sea.weather, vent: 'calme-plat' } }));
+    expect(jour.sea!.progression).toEqual({ cause: 'encalmine', derive: Math.round(seaMilesPerDay(3, true, 0, get().catalogue)) });
+    expect(jour.kmTo).toBe(jour.kmFrom);
+  });
+
+  it('affalé sous un vent de face : la cause porte la dérive et le vent, et le jour recule d’autant (C8-b)', () => {
+    const jour = jourClos(() => ({ windFrom: 'est', sailsDown: true }));
+    expect(jour.sea!.progression).toEqual({ cause: 'affale', derive: jour.kmFrom - jour.kmTo, vent: -1 });
+    expect(jour.kmTo).toBeLessThan(jour.kmFrom);
   });
 });
 
@@ -1851,12 +1891,13 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     const prefixeManche = t('sv.chase', { label: '§', issue: '', gain: '', distance: '', escapeAt: '' }).split('§')[0];
     const ancreA = (at: number): WorldMap => ({ ...abordageMap, routes: [{ ...abordageMap.routes[0], ambush: { scene: { id: 'ls-abordage' }, encounter: 'enc-abordage', at } }] });
     /** Le groupe aux rôles ÉPINGLÉS, le plan posé (compteur d'événement de bord à 3). */
-    function monter(roles: string[], { cadence = 'jourParJour', kmDone = 270, at = 0.5, sea = {} }: { cadence?: 'jourParJour' | 'commande'; kmDone?: number; at?: number; sea?: Partial<SeaVoyageState> } = {}) {
+    function monter(roles: string[], { cadence = 'jourParJour', kmDone = 270, at = 0.5, sea = {}, echoue }: { cadence?: 'jourParJour' | 'commande'; kmDone?: number; at?: number; sea?: Partial<SeaVoyageState>; echoue?: string } = {}) {
       const map = ancreA(at);
       freshAmbush(map);
       set({ party: get().party.map((h, i) => ({ ...h, shipRole: roles[i] })) } as never);
       const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), map.routes[0], { cadence })!;
       set({ vessel: { ...get().vessel!, daysToEvent: 3 }, travelPlan: { ...plan, kmDone, sea: { ...plan.sea!, ...sea } } });
+      if (echoue) etatDuPeril('echoue', echoue);
     }
     function gagner() {
       const b = get().battle!;
@@ -1898,7 +1939,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     for (const cadence of ['jourParJour', 'commande'] as const) it.each([
       { cas: 'B, aucun PJ au rôle de la Progression (repos ×3), embuscade ancrée', roles: ['repos', 'repos', 'repos'], opts: {} },
       { cas: 'B, aucun PJ au rôle de la Progression (artilleur, chirurgien, cuisinier), embuscade ancrée', roles: ['artilleur', 'chirurgien', 'cuisinier'], opts: {} },
-      { cas: 'B2, échoué, embuscade ancrée sans vigie', roles: ['artilleur', 'chirurgien', 'cuisinier'], opts: { kmDone: 280, sea: { stranded: { hazardId: 'recif', label: 'Récif' } } } },
+      { cas: 'B2, échoué, embuscade ancrée sans vigie', roles: ['artilleur', 'chirurgien', 'cuisinier'], opts: { kmDone: 280, echoue: 'rocher' } },
       { cas: 'C, Poursuite « rattrapé » sans titulaire', roles: ['vigie', 'artilleur', 'chirurgien'], opts: { kmDone: 10, at: 1, sea: { crisis: crise } } },
     ])(`$cas (${cadence}) : le jour de l’abordage est annoncé, décompté, bâti et compté une fois ; l’événement de bord tombe au jour du livre`, ({ roles, opts }) => {
       monter(roles, { ...opts, cadence });
@@ -1919,7 +1960,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     });
 
     for (const geste of ['Suivant', 'Tout résoudre'] as const) it.each([
-      { cas: 'repli sans vigie après le Dégagement d’un échoué', roles: ['artilleur', 'chirurgien', 'cuisinier'], opts: { kmDone: 280, sea: { stranded: { hazardId: 'recif', label: 'Récif' } } } },
+      { cas: 'repli sans vigie après le Dégagement d’un échoué', roles: ['artilleur', 'chirurgien', 'cuisinier'], opts: { kmDone: 280, echoue: 'rocher' } },
       { cas: 'Test de Perception d’équipage après la Progression', roles: ['chansonnier', 'repos', 'repos'], opts: {} },
     ])(`embuscade en DERNIÈRE étape du jour au slot, par « ${geste} » ($cas) : le jour attend sous le combat, puis un seul soir`, ({ cas, roles, opts }) => {
       monter(roles, opts);
@@ -2205,17 +2246,17 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     driveFast();
     const v = get().vessel!;
     expect(quantitesDeCale(v.provisions)).toEqual({});
-    expect(v.morale.factors).toContain('nourriture-insuffisante');
+    expect(v.morale.ponctuels).toContain('nourriture-insuffisante');
   });
 
   it('#245 — l’équipage mange le frais, puis la nourriture préservée, puis les biscuits de mer (MDG 14 l.238, l.263)', () => {
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [BISCUITS]: 70, [PRESERVEE]: 100, [FRAIS]: 30 }), morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-insuffisante'] } } });
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [BISCUITS]: 70, [PRESERVEE]: 100, [FRAIS]: 30 }), morale: { score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['nourriture-insuffisante'] } } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     const v = get().vessel!;
     // 15 PNJ et 3 héros × 7 jours = 126 : les 30 frais, puis 96 des 100 préservées ; les biscuits restent entiers.
     expect(quantitesDeCale(v.provisions)).toEqual({ [PRESERVEE]: 4, [BISCUITS]: 70 });
-    expect(v.morale.factors).not.toContain('nourriture-insuffisante');
+    expect(v.morale.ponctuels ?? []).not.toContain('nourriture-insuffisante');
   });
 
   // 15 PNJ × 7 jours et 3 héros × 7 jours = 126 rations ; le dernier repas de l'équipage (15 rations, avant les 3 des
@@ -2226,50 +2267,53 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     driveFast();
     const v = get().vessel!;
     expect(quantitesDeCale(v.provisions)).toEqual({ [BISCUITS]: 24 });
-    expect(v.morale.factors).toEqual(['nourriture-biscuits-de-mer']);
+    expect(v.morale.ponctuels).toEqual(['nourriture-biscuits-de-mer']);
   });
 
   it('#1652 — dernier jour mêlé (nourriture préservée puis biscuits) → aucun facteur de nourriture (MDG 14 l.166)', () => {
     // Avant le dernier repas de l'équipage, 108 rations mangées : il prend les 7 dernières préservées et 8 biscuits.
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [PRESERVEE]: 115, [BISCUITS]: 70 }), morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-biscuits-de-mer'] } } });
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [PRESERVEE]: 115, [BISCUITS]: 70 }), morale: { score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['nourriture-biscuits-de-mer'] } } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     const v = get().vessel!;
     expect(quantitesDeCale(v.provisions)).toEqual({ [BISCUITS]: 59 });
-    expect(v.morale.factors).toEqual([]);
+    expect(v.morale.ponctuels).toBeUndefined();
   });
 
   it('#1652 — jour court sur des biscuits → « nourriture-insuffisante » seul, les deux facteurs s’excluent (MDG 14 l.166, l.171)', () => {
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [BISCUITS]: 100 }), morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-biscuits-de-mer'] } } });
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [BISCUITS]: 100 }), morale: { score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['nourriture-biscuits-de-mer'] } } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     const v = get().vessel!;
     expect(quantitesDeCale(v.provisions)).toEqual({});
-    expect(v.morale.factors).toEqual(['nourriture-insuffisante']);
+    expect(v.morale.ponctuels).toEqual(['nourriture-insuffisante']);
   });
 
   it('#4058 — frais pour tout l’effectif chaque jour → « nourriture-au-dessus-des-rations » (MDG 14 l.156)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 130, [BISCUITS]: 50 }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
-    expect(get().vessel!.morale.factors).toEqual(['nourriture-au-dessus-des-rations']);
+    expect(get().vessel!.morale.ponctuels).toEqual(['nourriture-au-dessus-des-rations']);
   });
 
   it('#4058 — frais épuisé, dernier jour aux biscuits → « nourriture-biscuits-de-mer » remplace le facteur du frais (MDG 14 l.156, l.166)', () => {
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 30, [BISCUITS]: 100 }), morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-au-dessus-des-rations'] } } });
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 30, [BISCUITS]: 100 }), morale: { score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['nourriture-au-dessus-des-rations'] } } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
-    expect(get().vessel!.morale.factors).toEqual(['nourriture-biscuits-de-mer']);
+    expect(get().vessel!.morale.ponctuels).toEqual(['nourriture-biscuits-de-mer']);
   });
 
   it('#4058 — dernier jour mêlé (frais puis préservée) → aucun facteur de nourriture (MDG 14 l.156)', () => {
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 100, [PRESERVEE]: 50 }), morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-au-dessus-des-rations'] } } });
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 100, [PRESERVEE]: 50 }), morale: { score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['nourriture-au-dessus-des-rations'] } } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
-    expect(get().vessel!.morale.factors).toEqual([]);
+    expect(get().vessel!.morale.ponctuels).toBeUndefined();
   });
 
   describe('#4058 — le frais pourrit (règle `mer-vivres-frais-peremption-jours`, MDG 14 l.238)', () => {
+    /** Les faits des vivres pourris jetés de la cale. */
+    const pourris = () => get().journal.flatMap((e) => (e.sorte === 'fait' && e.source?.libelle === t('upkeep.sourceVivresPourris') ? [e.fait] : []));
+
     it('le voyage rapide ne mange pas un lot qui pourrit en route : l’équipage passe aux biscuits', () => {
       banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 3 }));
       // Frais embarqué la veille : pourri au 3e jour de la traversée (jour 2 depuis le départ).
@@ -2281,7 +2325,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       const v = get().vessel!;
       // 15 PNJ : 2 jours de frais (30), 5 jours de biscuits (75) ; 3 héros : 1 jour de frais (3), 6 de biscuits (18).
       expect(quantitesDeCale(v.provisions)).toEqual({ [BISCUITS]: 7 });
-      expect(v.morale.factors).toEqual(['nourriture-biscuits-de-mer']);
+      expect(v.morale.ponctuels).toEqual(['nourriture-biscuits-de-mer']);
     });
 
     it('en mer, le frais pourri sort de la cale au passage de l’horloge, journal à l’appui', () => {
@@ -2292,7 +2336,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       // 3 jours de frais pour l'équipage (45) et 2 pour les héros (6), puis 10 préservées et 10 biscuits, le reste à court ;
       // au 3e jour, les 149 frais pourris partent.
       expect(quantitesDeCale(get().vessel!.provisions)).toEqual({});
-      expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.provisionsPourries', { perdues: 149, vivre: 'Nourriture, courses/journée', total: 20 }));
+      expect(pourris()).toEqual([expect.objectContaining({ genre: 'possession', cible: get().vessel!.uid, objet: expect.objectContaining({ trapping: FRAIS }), valeur: -149, total: 0 })]);
     });
 
     it('à quai, la durée suit la règle : posée à 1 jour, le frais de la veille est jeté, la préservée et les biscuits restent', () => {
@@ -2300,7 +2344,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       set({ vessel: { ...get().vessel!, provisions: cale({ [FRAIS]: 12, [PRESERVEE]: 5, [BISCUITS]: 7 }) }, journal: [] });
       get().avancerLeTemps(24 * 60);
       expect(quantitesDeCale(get().vessel!.provisions)).toEqual({ [PRESERVEE]: 5, [BISCUITS]: 7 });
-      expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.provisionsPourries', { perdues: 12, vivre: 'Nourriture, courses/journée', total: 12 }));
+      expect(pourris()).toEqual([expect.objectContaining({ genre: 'possession', cible: get().vessel!.uid, objet: expect.objectContaining({ trapping: FRAIS }), valeur: -12, total: 0 })]);
     });
   });
 
@@ -2420,8 +2464,12 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       expect(get().travelPlan).toBeNull();
       expect(sacs()).toEqual([5, 5, 5]);
       expect(quantitesDeCale(get().vessel!.provisions)).toEqual({ [BISCUITS]: 500 - 18 * 7 });
-      expect(get().journal.map((e) => texteDe(e))).toContain(t('upkeep.holdUsed', { n: 3, left: 500 - 18 * 7, s: 's' }));
-      expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession'), 'la cale nourrit : le sac ne dit rien').toEqual([]);
+      const coque = get().vessel!.uid;
+      const repas = get().journal.flatMap((e) => (e.sorte === 'fait' && e.source?.libelle === t('upkeep.sourceRepasALaCale') ? [e.fait] : []));
+      expect(repas.length, 'un repas du groupe à la cale par jour').toBeGreaterThan(0);
+      expect(repas, 'chaque repas sort 3 rations de la cale, sur la coque').toEqual(repas.map(() => expect.objectContaining({ genre: 'possession', cible: coque, valeur: -3 })));
+      expect(repas[repas.length - 1]).toMatchObject({ total: 500 - 18 * 7 });
+      expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.cible !== coque), 'la cale nourrit : le sac ne dit rien').toEqual([]);
     });
 
     it('un vivre frais de la cale remet à zéro le compte des jours sans vivre frais', () => {
@@ -2730,7 +2778,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
       expect(contamines()).toEqual(pjs);
       const effectif = shipboardSouls(get()).crew;
       expect(effectif).toBeGreaterThan(0);
-      applyVesselCrewLoss(get, set, effectif, () => 1);
+      applyVesselCrewLoss(get, set, effectif, () => 1, 'perte');
       expect(get().vessel!.porteurDeLEquipage).toBeUndefined();
     } finally {
       fermer();
@@ -2823,6 +2871,43 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     expect(get().vessel!.cargo!.reduce((n, l) => n + l.enc, 0)).toBe(0); // cale vidée (pirate-pillage-pct 100 %)
     const p2 = get().pendingCascade;
     expect(p2?.participants.some((s) => s.kind === 'merPiratesTribut')).toBe(true); // choix du tribut offert
+  });
+
+  /** Livre un marin au tribut de Stromfels par la sommation réelle (« soumettre », puis « livrer ») ; rend les faits
+   *  d'équipage et de jauge que le tribut dit. */
+  function livrerUnMarin(): FaitApplique[] {
+    forceHail();
+    const sommation = get().pendingCascade!.participants[get().pendingCascade!.cursor];
+    get().jetRegler('cascade', 'choix', 'soumettre', sommation.id);
+    get().jetValider('cascade');
+    const tribut = get().pendingCascade!.participants[get().pendingCascade!.cursor];
+    expect(tribut.kind).toBe('merPiratesTribut');
+    const avant = get().journal.length;
+    get().jetRegler('cascade', 'choix', 'livrer', tribut.id);
+    get().jetValider('cascade');
+    draineCascade(get);
+    set({ pendingRest: null });
+    return faitsDe(get().journal.slice(avant)).filter((f) => f.genre === 'equipage' || f.genre === 'jauge');
+  }
+
+  it('« livrer » : UN fait d’équipage, sans jet de Moral ; le déplaisir de Manann joue au seul recalcul qui suit, une fois pour deux tributs (MDG 14 l.143, l.170)', () => {
+    const tribut = livrerUnMarin();
+    const coque = navireVise(get())!.coque;
+    expect(tribut).toEqual([{ genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'tribut', valeur: -1, effectif: 14, nominal: 15 }]);
+    expect(get().vessel!.morale).toEqual({ score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['deplaisir-de-manann'] });
+    livrerUnMarin();
+    expect(get().vessel!.morale.ponctuels, 'deux tributs la même semaine').toEqual(['deplaisir-de-manann']);
+    const semaine = (vessel: CampaignVessel, w: number) => resolveVesselWeek(vessel, coque, [], null, w, false, makeRNG(1), get().catalogue);
+    const suivante = semaine(get().vessel!, 1);
+    expect(suivante.factorRolls.map((r) => r.id), 'un seul jet au recalcul').toEqual(['deplaisir-de-manann']);
+    expect(suivante.vessel.morale).not.toHaveProperty('ponctuels');
+    expect(semaine(suivante.vessel, 2).factorRolls, 'la troisième semaine ne le rejoue pas').toEqual([]);
+  });
+
+  it('« livrer », règle `mer-moral-deplaisir-de-manann-au-tribut` désactivée : le tribut ne suscite aucun facteur', () => {
+    poserLaRegle('mer-moral-deplaisir-de-manann-au-tribut', false);
+    expect(livrerUnMarin().map((f) => f.genre)).toEqual(['equipage']);
+    expect(get().vessel!.morale).not.toHaveProperty('ponctuels');
   });
 });
 
@@ -2991,7 +3076,7 @@ describe('services portuaires (#30)', () => {
     set({ vessel: { ...get().vessel!, escale: lieuDeTest('A') } });
     creditBourse(get, set, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
     const lines = installerLAmelioration(get, set, 'nid-de-pie');
-    expect(texteDe(lines[0])).toContain('Nid-de-pie');
+    expect(faitsDe(lines)[0]).toMatchObject({ genre: 'amelioration', amelioration: { id: 'nid-de-pie' }, valeur: 1 });
     expect(partyMoneyTotal(get).gold).toBe(5);
     expect(get().vessel!.upgrades).toEqual([{ id: 'nid-de-pie' }]);
     // Un Trait de CONSTRUCTION ne se pose pas après coup (ch.12 l.169).
@@ -3318,12 +3403,13 @@ describe('Épuisement — les impliqués testent à la fin de la Période de tra
 
   /** Joue UNE journée par `runSeaDay`, comme un joueur, jusqu'à la bande d'Épuisement ; `undefined` si
    *  la journée se clôt sans elle. */
-  function bandeDuJour(opts: { pace?: number; poser?: PoseDe; voie?: 'nav' | 'crew'; sea?: Partial<SeaVoyageState>; cadence?: 'jourParJour' | 'commande' } = {}): CascadeStep | undefined {
+  function bandeDuJour(opts: { pace?: number; poser?: PoseDe; voie?: 'nav' | 'crew'; sea?: Partial<SeaVoyageState>; cadence?: 'jourParJour' | 'commande'; echoue?: string } = {}): CascadeStep | undefined {
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: opts.cadence ?? 'jourParJour', ...(opts.pace ? { pace: opts.pace } : {}) })!;
     set({
       vessel: { ...get().vessel!, daysToEvent: 99 },
       travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 1, ...opts.sea, weather: { ...plan.sea!.weather, ...tempsClement, ...opts.sea?.weather } } },
     });
+    if (opts.echoue) etatDuPeril('echoue', opts.echoue);
     runSeaDay(get, set);
     return jusquaLaBande(opts);
   }
@@ -3388,17 +3474,17 @@ describe('Épuisement — les impliqués testent à la fin de la Période de tra
   });
 
   it('affalé, encalminé, échoué ou à vapeur : aucune Période de travail, aucune bande', () => {
-    const cas: [string, () => void, Partial<SeaVoyageState>][] = [
-      ['affalé', () => {}, { weather: { vent: 'violente-tempete' } as SeaVoyageState['weather'] }],
-      ['encalminé', () => {}, { weather: { vent: 'calme-plat' } as SeaVoyageState['weather'] }],
-      ['échoué', () => {}, { stranded: { hazardId: 'bas-fonds', label: 'un banc de sable' } }],
+    const cas: [string, () => void, Parameters<typeof bandeDuJour>[0]][] = [
+      ['affalé', () => {}, { sea: { weather: { vent: 'violente-tempete' } as SeaVoyageState['weather'] } }],
+      ['encalminé', () => {}, { sea: { weather: { vent: 'calme-plat' } as SeaVoyageState['weather'] } }],
+      ['échoué', () => {}, { echoue: 'bas-fonds' }],
       ['à vapeur', () => set({ vessel: { ...get().vessel!, upgrades: [{ id: 'propulsion-a-vapeur' }] } }), {}],
     ];
-    for (const [nom, navire, sea] of cas) {
+    for (const [nom, navire, opts] of cas) {
       freshState();
       equipage(['timonier', 'mousse'], [0, 1]);
       navire();
-      expect(bandeDuJour({ sea }), nom).toBeUndefined();
+      expect(bandeDuJour(opts), nom).toBeUndefined();
       expect(get().pendingRest, `${nom} : la journée s’est close`).toBeTruthy();
     }
   });
@@ -3677,19 +3763,38 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     expect(seaBoardEventById('collision-soudaine', get().catalogue)?.consequence).toEqual({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'perilDeMer', collision: { id: 'rocher' } }] } });
   });
 
-  it('le dégât suit l’IC ÉDITÉ en donnée (pas 47 figé) — modifier `sea-perils.json` en mémoire change le résultat', () => {
-    const rocher = findSeaHazard('rocher')!;
-    const originalIc = rocher.ic;
-    try {
-      rocher.ic = 5; // valeur ÉDITÉE, jamais l'ancien magic number 47
+  /** Les Blessures que la coque a perdues sous le péril `libelle`, telles que le journal les dit. */
+  const blessuresDuPeril = (libelle: string) => get().journal.flatMap((e) => (
+    e.sorte === 'fait' && e.fait.genre === 'blessures' && e.source?.libelle === libelle ? [e.fait.valeur] : []));
+
+  // MDG 13 l.446, l.475-479
+  it('heurter un péril dit les Blessures que perd la coque du groupe, sous le péril', () => {
+    set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
+    const coque = get().travelPlan!.vehicle!;
+    const avant = coque.wounds.current;
+    const j = heurterLePeril(get, set, coque, 'iceberg', battleRng());
+    const perte = get().travelPlan!.vehicle!.wounds.current - avant;
+    expect(perte).toBeLessThan(0);
+    expect(j).toEqual([{
+      sorte: 'fait', nom: nomDe(coque), source: { libelle: findSeaHazard('iceberg')!.label },
+      fait: { genre: 'blessures', cible: get().vessel!.uid, camp: 'groupe', valeur: perte, mitigation: 'sans' },
+    }]);
+  });
+
+  it('le dégât suit l’IC de la donnée : dix points d’IC de plus, dix Blessures de plus', () => {
+    const blessuresSousLIC = (ic: number) => {
+      freshState();
+      const cat = get().catalogue;
+      const perils = cat['sea-perils.json'];
+      banc.recomposer(catalogueDeTest({ ...livreDe(cat), 'sea-perils.json': { ...perils, hazards: perils.hazards.map((h) => (h.id === 'rocher' ? { ...h, ic } : h)) } }));
       const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
       set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'collision-soudaine' } } });
       runSeaDay(get, set);
-      expect(get().journal.some((l) => texteDe(l).includes('Rocher IC 5'))).toBe(true);
-      expect(get().journal.some((l) => texteDe(l).includes('IC 47'))).toBe(false);
-    } finally {
-      rocher.ic = originalIc;
-    }
+      const [valeur, ...autres] = blessuresDuPeril(findSeaHazard('rocher', get().catalogue)!.label);
+      expect(autres).toEqual([]);
+      return valeur;
+    };
+    expect(blessuresSousLIC(40) - blessuresSousLIC(30)).toBe(-10);
   });
 
   it('l’op `perilDeMer` résout chacun des 4 périls de la donnée (dégâts de coque encaissés)', () => {
@@ -3701,24 +3806,22 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
       const before = get().travelPlan!.vehicle!.wounds.current;
       runSeaDay(get, set);
       const hazard = findSeaHazard(id)!;
-      expect(get().journal.some((l) => texteDe(l).includes(`${hazard.label} IC ${hazard.ic}`))).toBe(true);
-      expect(get().travelPlan!.vehicle!.wounds.current).toBeLessThanOrEqual(before);
+      expect(blessuresDuPeril(hazard.label)).toEqual([get().travelPlan!.vehicle!.wounds.current - before]);
     }
   });
 
-  it('Rocher/Bas-fonds : Échouage possible (`strandingOccurs`) → `sea.stranded` posé, dégagement = Test de Force (#444)', () => {
-    const rocher = findSeaHazard('rocher')!;
-    const originalPct = rocher.strandChancePct;
-    try {
-      rocher.strandChancePct = 100; // force l'Échouage (garantit le branchement, indépendant du hasard)
-      const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
-      set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'collision-soudaine' } } });
-      runSeaDay(get, set);
-      expect(get().travelPlan!.sea!.stranded).toBeTruthy();
-      expect(get().travelPlan!.sea!.stranded!.hazardId).toBe('rocher');
-    } finally {
-      rocher.strandChancePct = originalPct;
-    }
+  /** Les faits d'État `id` que le journal du voyage porte. */
+  const faitsDEtat = (id: string) => get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === id ? [e.fait] : []));
+
+  it('Rocher : l’Échouage pose l’État « Échoué » sur la coque, au camp du groupe, à la source du péril ; le dégagement = Test de Force (MDG 13 l.471-473, #444)', () => {
+    avecLePeril('rocher', (h) => ({ ...h, strandChancePct: 100 }));
+    forceHazard('rocher');
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
+    set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'collision-soudaine' } } });
+    runSeaDay(get, set);
+    const coque = get().travelPlan!.vehicle!;
+    expect(faitsDEtat('echoue')).toEqual([expect.objectContaining({ id: 'echoue', cible: coque.id, camp: 'groupe', valeur: 1 })]);
+    expect(sourceDeLEtat(coque, 'echoue')).toBe('rocher');
   });
 
   /**
@@ -3740,45 +3843,30 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
       for (let i = 0; i < limite; i++) if (neuf.int(0, 2 ** 30) === suivante) return i;
       throw new Error('flux du RNG introuvable — la mesure ne vaut rien');
     };
-    const debris = findSeaHazard('debris-marins')!;
-    const pctOriginal = debris.entangleChancePct;
     const consomme = (chance: number | undefined): number => {
-      forceHazard('debris-marins');
       freshState(); // renseème à 1
-      debris.entangleChancePct = chance;
+      avecLePeril('debris-marins', ({ entangleChancePct: _, ...reste }) => (chance === undefined ? reste : { ...reste, entangleChancePct: chance }));
+      forceHazard('debris-marins');
       const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
       set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'collision-soudaine' } } });
       runSeaDay(get, set);
       return tiragesConsommes(1);
     };
-    try {
-      const avecDonnee = consomme(0);
-      const sansDonnee = consomme(undefined);
-      expect(avecDonnee - sansDonnee, 'le dé d’empêtrement se tire APRÈS le garde — un péril sans chance n’en consomme aucun').toBe(1);
-    } finally {
-      debris.entangleChancePct = pctOriginal;
-      freshState();
-    }
+    const avecDonnee = consomme(0);
+    const sansDonnee = consomme(undefined);
+    expect(avecDonnee - sansDonnee, 'le dé d’empêtrement se tire APRÈS le garde — un péril sans chance n’en consomme aucun').toBe(1);
   });
 
-  it('Débris marins : empêtrement possible (`debrisEntangleFor`) → `sea.entangled` posé avec manDR/mMod de la donnée', () => {
+  it('Débris marins : l’empêtrement pose l’État « Empêtré » sur la coque à la source du péril (MDG 13 l.485)', () => {
+    avecLePeril('debris-marins', (h) => ({ ...h, entangleChancePct: 100 }));
     forceHazard('debris-marins');
-    const debris = findSeaHazard('debris-marins')!;
-    const originalPct = debris.entangleChancePct;
-    try {
-      debris.entangleChancePct = 100; // force l'empêtrement
-      const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
-      set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'collision-soudaine' } } });
-      runSeaDay(get, set);
-      const entangled = get().travelPlan!.sea!.entangled;
-      expect(entangled).toBeTruthy();
-      expect(entangled!.hazardId).toBe('debris-marins');
-      expect(entangled!.need).toBe(debris.freeTest!.drCible); // cogue = Taille moyenne → bande moyenne/grande
-      expect(entangled!.manDR).toBe(-1);
-      expect(entangled!.mMod).toBe(0);
-    } finally {
-      debris.entangleChancePct = originalPct;
-    }
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
+    set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'collision-soudaine' } } });
+    runSeaDay(get, set);
+    const coque = get().travelPlan!.vehicle!;
+    expect(faitsDEtat('empetre-navire')).toEqual([expect.objectContaining({ id: 'empetre-navire', cible: coque.id, camp: 'groupe', valeur: 1 })]);
+    expect(sourceDeLEtat(coque, 'empetre-navire')).toBe('debris-marins');
+    expect(get().travelPlan!.sea!.degagement).toBe(0);
   });
   // MDG 13 l.485-491 ; MDG 12 l.122-129 ; #5338
   it.each([
@@ -3787,19 +3875,20 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     { longueur: 100, taille: 'monstrueuse', manDR: 0 },
   ] as const)('Débris marins, navire de Taille $taille : empêtré (Man $manDR DR), son Test étendu de dégagement entre au jour', ({ longueur, taille, manDR }) => {
     const cat = get().catalogue;
-    const perils = cat['sea-perils.json'];
     banc.recomposer(catalogueDeTest({
       ...livreDe(cat),
       'vehicles.json': cat['vehicles.json'].map((v) => (v.id === get().vessel!.vehicleId ? { ...v, ship: { ...v.ship!, lengthM: longueur } } : v)),
-      'sea-perils.json': { ...perils, hazards: perils.hazards.map((h) => (h.id === 'debris-marins' ? { ...h, entangleChancePct: 100 } : h)) },
     }));
+    avecLePeril('debris-marins', (h) => ({ ...h, entangleChancePct: 100 }));
     expect(shipSizeOfLength(longueur, get().catalogue)).toBe(taille);
     forceHazard('debris-marins');
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'collision-soudaine' } } });
     runSeaDay(get, set);
     const etapes = draineCascade(get);
-    expect(get().travelPlan!.sea!.entangled).toMatchObject({ hazardId: 'debris-marins', manDR, mMod: 0, progress: expect.any(Number) });
+    const coque = get().travelPlan!.vehicle!;
+    expect(sourceDeLEtat(coque, 'empetre-navire')).toBe('debris-marins');
+    expect(penaliteDEmpetrement(findSeaHazard('debris-marins', get().catalogue)!, hullShipSize(coque, get().catalogue)!)).toEqual({ manDR, mMod: 0 });
     expect(etapes, 'le Test étendu de dégagement se joue le jour de la collision').toContain('mer-degagement-debris');
   });
 });
@@ -3819,65 +3908,74 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     applierDe(kind)!(get, set, step(kind, sl, success), undefined, { steps: [], index: 0 });
 
   it('Débris marins : l’étape de dégagement met en jeu SON enjeu (MDG 13 l.487-491), pas la progression bloquée de l’Échouage', () => {
-    const plan = planWithSea();
-    const need = findSeaHazard('debris-marins')!.freeTest!.drCible;
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, entangled: { hazardId: 'debris-marins', label: 'Débris marins', need, progress: 0, manDR: -1, mMod: 0, difficulty: 'accessible' } } } });
+    planWithSea();
+    etatDuPeril('empetre-navire', 'debris-marins');
+    const need = findSeaHazard('debris-marins', get().catalogue)!.freeTest!.drCible;
     const st = apply('equipage-progression', 2, true)?.insert?.find((s) => s.kind === 'mer-degagement-debris');
     expect(st).toBeTruthy();
     expect(st?.stake).toHaveProperty('key.kind', 'mer-degagement-debris');
     expect(enjeuDe(st!.stake).text).toContain(`total de ${need} DR`); // MDG 13 l.491
   });
 
-  it('mer-degagement : succès → `sea.stranded` levé', () => {
-    const plan = planWithSea();
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, stranded: { hazardId: 'rocher', label: 'Rocher' } } } });
-    apply('mer-degagement', 3, true);
-    expect(get().travelPlan!.sea!.stranded).toBeUndefined();
+  it('mer-degagement : succès → l’État « Échoué » levé de la coque (MDG 13 l.473)', () => {
+    planWithSea();
+    etatDuPeril('echoue', 'rocher');
+    const coque = () => get().travelPlan!.vehicle!;
+    expect(apply('mer-degagement', 3, true)?.applique).toEqual([
+      expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'etat', id: 'echoue', cible: coque().id, valeur: -1 }) }),
+    ]);
+    expect(hasCondition(coque(), 'echoue', get().catalogue)).toBe(false);
   });
 
-  it('mer-degagement : échec → `sea.stranded` PERSISTE (à retenter)', () => {
-    const plan = planWithSea();
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, stranded: { hazardId: 'rocher', label: 'Rocher' } } } });
+  it('mer-degagement : échec → l’État « Échoué » PERSISTE (à retenter)', () => {
+    planWithSea();
+    etatDuPeril('echoue', 'rocher');
     apply('mer-degagement', -2, false);
-    expect(get().travelPlan!.sea!.stranded).toBeTruthy();
+    expect(hasCondition(get().travelPlan!.vehicle!, 'echoue', get().catalogue)).toBe(true);
   });
 
   const degager = (sl: number) =>
     applierDe('mer-degagement-debris')!(get, set, { ...step('mer-degagement-debris', sl, true), extendedDrTarget: 10 }, undefined, { steps: [], index: 0 });
 
-  it('mer-degagement-debris : l’étape ouverte porte le total de l’empêtrement en cible de Test étendu (MDG 13 l.491)', () => {
-    const plan = planWithSea();
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, entangled: { hazardId: 'debris-marins', label: 'Débris de fixture', need: 7, progress: 0, manDR: -1, mMod: 0, difficulty: 'accessible' } } } });
+  it('mer-degagement-debris : l’étape ouverte porte le total du péril en cible de Test étendu (MDG 13 l.491)', () => {
+    avecLePeril('debris-marins', (h) => ({ ...h, freeTest: { ...h.freeTest!, drCible: 7 } }));
+    planWithSea();
+    etatDuPeril('empetre-navire', 'debris-marins');
     runSeaDay(get, set);
     expect(ouvrirLEtapeEtendue('mer-degagement-debris')).toEqual({ cible: 7, sorte: 'etendu' });
   });
 
-  it('mer-degagement-debris : Test ÉTENDU — cumule jusqu’au total DR de l’étape, puis lève `sea.entangled`', () => {
+  it('mer-degagement-debris : Test ÉTENDU — cumule jusqu’au total DR de l’étape, puis lève l’État « Empêtré » (MDG 13 l.491)', () => {
     const plan = planWithSea();
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, entangled: { hazardId: 'debris-marins', label: 'Débris marins', need: 10, progress: 6, manDR: -1, mMod: 0, difficulty: 'accessible' } } } });
+    etatDuPeril('empetre-navire', 'debris-marins');
+    set({ travelPlan: { ...get().travelPlan!, sea: { ...plan.sea!, degagement: 6 } } });
     degager(5); // 6 + 5 = 11 ≥ 10 → dégagé
-    expect(get().travelPlan!.sea!.entangled).toBeUndefined();
+    expect(hasCondition(get().travelPlan!.vehicle!, 'empetre-navire', get().catalogue)).toBe(false);
+    expect(get().travelPlan!.sea!.degagement).toBeUndefined();
   });
 
-  it('mer-degagement-debris : progression insuffisante → `sea.entangled` PERSISTE avec le total cumulé', () => {
+  it('mer-degagement-debris : progression insuffisante → l’État « Empêtré » PERSISTE avec le total cumulé', () => {
     const plan = planWithSea();
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, entangled: { hazardId: 'debris-marins', label: 'Débris marins', need: 10, progress: 0, manDR: -1, mMod: 0, difficulty: 'accessible' } } } });
+    etatDuPeril('empetre-navire', 'debris-marins');
+    set({ travelPlan: { ...get().travelPlan!, sea: { ...plan.sea!, degagement: 0 } } });
     degager(3);
-    expect(get().travelPlan!.sea!.entangled?.progress).toBe(3);
+    expect(hasCondition(get().travelPlan!.vehicle!, 'empetre-navire', get().catalogue)).toBe(true);
+    expect(get().travelPlan!.sea!.degagement).toBe(3);
   });
 
   it('ÉCHOUÉ : aucune Progression le temps du dégagement (`buildSeaDayCascade` route un Test de Force, milesToday reste à 0)', () => {
-    const plan = planWithSea();
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, stranded: { hazardId: 'rocher', label: 'Rocher' } } } });
+    planWithSea();
+    etatDuPeril('echoue', 'rocher');
     runSeaDay(get, set);
     expect(get().travelPlan!.sea!.milesToday).toBe(0);
-    expect(get().journal.some((l) => texteDe(l).includes('ÉCHOUÉ'))).toBe(true);
+    expect(get().travelPlan!.sea!.causeDuJour).toEqual({ cause: 'echoue' });
   });
 
   it('ÉCHOUÉ, cargaison de 18 Enc : le Test de Force de dégagement reste Intermédiaire et porte −18 sur la cible (MDG 13 l.473)', () => {
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-6', cargoId: 'vin', enc: 18, basePriceGold: 0 }] } });
     const plan = planWithSea();
-    set({ travelPlan: { ...plan, orders: { cadence: 'jourParJour' }, sea: { ...plan.sea!, stranded: { hazardId: 'rocher', label: 'Rocher' } } } });
+    set({ travelPlan: { ...plan, orders: { cadence: 'jourParJour' } } });
+    etatDuPeril('echoue', 'rocher');
     runSeaDay(get, set);
     const st = get().pendingCascade?.participants.find((x) => x.kind === 'mer-degagement');
     expect(st?.difficulty).toBe('intermediaire');
@@ -3913,14 +4011,15 @@ describe('Précipitations sur le pont — Tests d’équipage du jour de mer (MD
   });
 
   /** Le plan du jour sous Précipitations `precip`, à la cadence `cadence` (ordres permanents). */
-  const sousLaPluie = (precip: 'aucune' | 'tres-abondantes', cadence: 'jourParJour' | 'commande', sea: Record<string, unknown> = {}) => {
+  const sousLaPluie = (precip: 'aucune' | 'tres-abondantes', cadence: 'jourParJour' | 'commande') => {
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence })!;
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, ...sea, weather: { ...plan.sea!.weather, precipitations: precip, vent: 'brise-fraiche' } } } });
+    set({ travelPlan: { ...plan, sea: { ...plan.sea!, weather: { ...plan.sea!.weather, precipitations: precip, vent: 'brise-fraiche' } } } });
   };
   const METEO_CARAC = { label: 'Météo : Très abondantes', value: -10, famille: 'circonstance' };
 
   it('ÉCHOUÉ un jour Très abondantes : le Test de Force de dégagement porte « Météo » (Test de Caractéristique, −10) sur la cible', () => {
-    sousLaPluie('tres-abondantes', 'jourParJour', { stranded: { hazardId: 'rocher', label: 'Rocher' } });
+    sousLaPluie('tres-abondantes', 'jourParJour');
+    etatDuPeril('echoue', 'rocher');
     runSeaDay(get, set);
     const st = get().pendingCascade?.participants.find((x) => x.kind === 'mer-degagement');
     expect(st?.mods).toContainEqual(expect.objectContaining(METEO_CARAC));
@@ -4441,7 +4540,8 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
   });
 
   it('« Dégagement » (échouage) : la cible porte le Soutien (aucun résidu)', () => {
-    seaDay({ stranded: { hazardId: 'bas-fonds', label: 'un banc de sable' } });
+    seaDay({});
+    etatDuPeril('echoue', 'bas-fonds');
     runSeaDay(get, set);
     const st = soutenues().find((x) => x.kind === 'mer-degagement');
     expect(st, 'l’étape de Dégagement est posée ET soutenue').toBeTruthy();
@@ -4711,7 +4811,7 @@ describe('#1341 (site maritime) — `engineerOf` demande la spec Métier par ID,
 describe('aucun PJ apte : la journée se joue au plancher de Manque de bras (MDG 14 l.55)', () => {
   beforeEach(freshState);
 
-  it('la Progression est journalisée au plancher, sans Test d’équipage posé, puis la défaite est CONSTATÉE', () => {
+  it('la Progression se fait au plancher, sans Test d’équipage posé, puis la défaite est CONSTATÉE', () => {
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
     set({
       travelPlan: plan,
@@ -4719,10 +4819,12 @@ describe('aucun PJ apte : la journée se joue au plancher de Manque de bras (MDG
       journal: [],
       partyWiped: false,
     });
+    const causes: unknown[] = [];
+    const desabonner = banc.subscribe((etat) => { const cause = etat.travelPlan?.sea?.causeDuJour; if (cause && !causes.includes(cause)) causes.push(cause); });
     runSeaDay(get, set);
+    desabonner();
 
-    const journal = get().journal.map((e) => texteDe(e)).join(' | ');
-    expect(journal, 'la Progression du jour n’est pas journalisée au plancher').toMatch(/Progression du jour, au plancher de Manque de bras/);
+    expect(causes, 'la Progression du jour se fait au plancher').toEqual([{ cause: 'manqueDeBras' }]);
     const etapes: CascadeStep[] = get().pendingCascade?.participants ?? [];
     expect(etapes.some((e) => e.kind === 'equipage-progression'), 'une étape de Progression a été posée sans PJ apte').toBe(false);
 
@@ -4795,7 +4897,8 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
   }
   /** Le dé de Salissures n'a qu'UNE surface (#1291) : aucune entrée de procès-verbal ne le recopie. */
   const entreeSalissures = () => (get().travelPlan?.procesVerbal ?? []).find((e) => e.id?.startsWith('mer-salissures'));
-  const lignesDeMer = () => (get().travelPlan?.sea?.lines ?? []).map((e) => texteDe(e));
+  /** Ce que le Test de Salissures dit au fil de la journée : ses faits de jauge et ses sans-objet. */
+  const ditDesSalissures = () => (get().travelPlan?.sea?.lines ?? []).filter((e) => (e.sorte === 'fait' && e.fait.genre === 'jauge') || e.sorte === 'sansObjet');
 
   it('le septième jour ne déclenche aucun Test (MDG 13 l.148)', () => {
     jourDeMer(7);
@@ -4871,28 +4974,29 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     expect(get().vessel!.fouling).toEqual({ level: 1, lastTestDay: 11 });
   });
 
-  it('échec → +1 niveau, semaine notée, conséquence au fil de la journée, aucune entrée de procès-verbal', () => {
+  it('échec → +1 niveau, semaine notée, le fait de jauge au fil de la journée, aucune entrée de procès-verbal', () => {
     jourDeMer();
     jusquAuxSalissures(96);
     expect(get().vessel!.fouling).toEqual({ level: 1, lastTestDay: 11 });
-    expect(lignesDeMer()).toContain(t('sv.fouling', { level: 1, desc: foulingEffects(1, get().catalogue).desc }));
+    const coque = get().travelPlan!.vehicle!;
+    expect(ditDesSalissures()).toEqual([entreeDeFait(coque, { genre: 'jauge', cible: coque.id, camp: 'groupe', jauge: 'salissures', valeur: 1, total: 1 })]);
     expect(entreeSalissures()).toBeUndefined();
   });
 
-  it('réussite → niveau inchangé, semaine notée, conséquence au fil de la journée', () => {
+  it('réussite → niveau inchangé, semaine notée, la rangée du Test le dit seule', () => {
     jourDeMer();
     jusquAuxSalissures(5);
     expect(get().vessel!.fouling).toEqual({ level: 0, lastTestDay: 11 });
-    expect(lignesDeMer()).toContain(t('sv.foulingHolds'));
+    expect(ditDesSalissures()).toEqual([]);
     expect(entreeSalissures()).toBeUndefined();
   });
 
-  it('échec au niveau MAXIMUM → niveau inchangé, conséquence dite quand même', () => {
+  it('échec au niveau MAXIMUM → niveau inchangé, le sans-objet dit la borne, aucun fait de jauge', () => {
     set({ vessel: { ...get().vessel!, fouling: { level: 5 } } });
     jourDeMer();
     jusquAuxSalissures(96);
     expect(get().vessel!.fouling).toEqual({ level: 5, lastTestDay: 11 });
-    expect(lignesDeMer(), 'aucun jet silencieux, même sans effet').toContain(t('sv.foulingMax', { level: 5 }));
+    expect(ditDesSalissures()).toEqual([entreeSansObjet(get().travelPlan!.vehicle!, { motif: 'salissuresAuPire', niveau: 5 })]);
   });
 
   it('après sauvegarde, reprendre le même jour ne rejoue pas le Test, et le suivant tombe au seizième jour de mer', () => {
@@ -5092,10 +5196,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       jusquAuSlotLibre((etape) => etape.kind === 'equipage-progression' ? 1 : undefined);
       uneJourneeComptee(cas);
       const recap = get().travelPlan!.log![0];
-      const progression = recap.lines.filter((l) => texteDe(l.entree).startsWith('Progression du jour'));
-      expect(progression, cas).toHaveLength(d10 === 7 ? 0 : 1);
+      expect(recap.sea!.progression, cas).toEqual(d10 === 7 ? { cause: 'avaries' } : { cause: 'test' });
       expect(recap.kmTo > recap.kmFrom, cas).toBe(d10 === 2);
-      expect(recap.lines.some((l) => texteDe(l.entree) === t('sv.avariesImmobiles')), cas).toBe(d10 === 7);
     }
   });
 
@@ -5133,7 +5235,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       const recap = get().travelPlan!.log![0];
       const testDeProgression = String(entreeDe('crewTestTypes', 'progression', get().catalogue)!.label);
       expect(etapes.includes('equipage-progression') || recap.lines.some((l) => texteDe(l.entree).startsWith(testDeProgression)), `l’équipage joue son Test de Progression (${cas})`).toBe(true);
-      expect(recap.lines.filter((l) => texteDe(l.entree).startsWith('Progression du jour')), `Progression appliquée (${cas})`).toHaveLength(1);
+      expect(recap.sea!.progression, `Progression appliquée (${cas})`).toEqual({ cause: 'test' });
       expect(recap.kmTo, `milles parcourus (${cas})`).toBeGreaterThan(recap.kmFrom);
       expect(etapes.includes('equipage-orientation') || recap.lines.some((l) => texteDe(l.entree).startsWith('Orientation')), `l’Orientation suit (${cas})`).toBe(true);
     }
@@ -5259,7 +5361,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
         { id: symptome, type: 'symptoms', label: 'Toux', desc: 'La toux expose les personnes proches.', capabilities: { contagious: true } },
       ],
       'maladies.json': [...catalogue['maladies.json'], {
-        id: contagieuse, type: 'maladies', label: 'Infection', desc: 'Infection contagieuse.',
+        id: contagieuse, type: 'maladies', label: 'Infection', desc: 'Infection contagieuse.', source: { book: 'livre-de-base', page: 1 },
         contractDifficulty: 'accessible',
         incubation: { dice: { n: 1, sides: 10 }, unit: 'days' },
         duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
@@ -5522,6 +5624,26 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     jusquAuSlotLibre();
     uneJourneeComptee('jourParJour');
     expect(get().travelPlan!.interrupted, 'le voyage reste interrompu').toBe(true);
+  });
+
+  it('un jour tronqué par un péril d’auteur après un jour joué : son relevé ne porte aucune cause de Progression, pas celle de la veille', () => {
+    const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
+    const vessel = get().vessel;
+    get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: seaMap, projet: null });
+    set({ vessel } as never); // lancerLaScene remet le vessel de campagne — repose-le
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'jourParJour' })!;
+    set({ vessel: { ...get().vessel!, daysToEvent: 5 }, travelPlan: plan });
+    runSeaDay(get, set);
+    jusquAuSlotLibre(affalerRate);
+    expect(get().travelPlan!.log![0].sea!.progression, 'prémisse : le premier jour a joué sa Progression').toBeDefined();
+    set({ pendingRest: null, worldMap: { ...seaMap, routes: [{ ...seaMap.routes[0], perils: [{ label: 'Écueil', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'ilot' } }] }] }] } } as never);
+    runSeaDay(get, set);
+    expect(etapeAuSlot(), 'prémisse : le péril tient le slot, en tête du jour').toBe('perilDeScene');
+    jusquAuSlotLibre();
+    expect(get().travelPlan!.interrupted, 'prémisse : le péril a tronqué le jour').toBe(true);
+    const [, tronque] = get().travelPlan!.log!;
+    expect(tronque.sea).toMatchObject({ hullDelta: expect.any(Number) });
+    expect(tronque.sea!.progression).toBeUndefined();
   });
 
   /** Le jour de mer dont le premier péril joue `effects(priant)` (le priant a Prière à 200 avances, sa Petite Prière
@@ -5797,7 +5919,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       jusquAuSlotLibre();
       const plan = get().travelPlan!;
       expect(plan.kmDone).toBe(plan.km - 1);
-      expect(plan.log?.[0]?.lines.some((l) => texteDe(l.entree).includes('reste ÉCHOUÉ'))).toBe(true);
+      expect(plan.log?.[0]?.sea?.progression).toEqual({ cause: 'echoue' });
       expect(get().pendingShoreLeave).toBeNull();
       uneJourneeComptee(cadence);
     });
@@ -5877,6 +5999,8 @@ describe('l’événement de bord tombe le jour où son compteur arrive à zéro
 
 describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
   beforeEach(freshState);
+  /** L'entrée de la voile improvisée installée : son Test étendu atteint. MDG 13 l.718 */
+  const voileInstallee = (e: EntreeDuJournal): boolean => e.sorte === 'etendu' && e.test === 'voile' && !e.echoue && e.cumul >= e.cible;
 
   function jouerLaJourneeAvecCritique(localisation?: number, d10?: number, {
     reparer = false, tempete = false, equipage = false, critiquesAvant = [] as readonly number[], observer = () => {},
@@ -6015,7 +6139,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     const critiques = get().vessel!.criticals!;
     expect(critiques).toHaveLength(1);
     expect(reparationDeVoile(critiques[0])?.improvisee).toBe(true);
-    expect(get().travelPlan?.log?.[0]?.lines.some((ligne) => texteDe(ligne.entree) === t('sact.entretienVoileInstallee'))).toBe(true);
+    expect(get().travelPlan?.log?.[0]?.lines.some((ligne) => voileInstallee(ligne.entree))).toBe(true);
   });
 
   it.each([false, true])('deux mâts brisés demandent une seule voile de secours au jour 1 (voiles détruites : %s)', (voilesDetruites) => {
@@ -6025,7 +6149,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     const critiques = get().vessel!.criticals!;
     expect(critiques.map((cle) => reparationDeVoile(cle)?.improvisee)).toEqual(voilesDetruites ? [true, undefined, true] : [true, true]);
     const plan = get().travelPlan!;
-    expect(plan.log?.[0]?.lines.filter((ligne) => texteDe(ligne.entree) === t('sact.entretienVoileInstallee'))).toHaveLength(1);
+    expect(plan.log?.[0]?.lines.filter((ligne) => voileInstallee(ligne.entree))).toHaveLength(1);
 
     set({ pendingRest: null, travelRecap: null });
     applyVesselCritical(get, set, rollShipCritical('greement', battleRng(), 10), true);
@@ -6090,13 +6214,10 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
   it('un voilier immobilisé sans ancre dérive par tempête sans Test d’Affaler', () => {
     expect(jouerLaJourneeAvecCritique(0, 7, { tempete: true })).toMatchObject({ m: 0, milles: 23, dr: undefined });
     expect(get().vessel?.criticals).toHaveLength(1);
-    const lignes = get().travelPlan!.log![0].lines.map((ligne) => texteDe(ligne.entree));
-    expect(lignes.some((l) => l.startsWith('Navire livré au vent') && l.includes('23 milles'))).toBe(true);
-    expect(lignes.some((l) => l.startsWith('Progression du jour') || l.startsWith('Voiles affalées'))).toBe(false);
+    expect(get().travelPlan!.log![0].sea!.progression).toEqual({ cause: 'affale', derive: 23, vent: 1 });
   });
 
-  it.each([false, true])('Coque 8 : la Voie d’eau touche la coque en voyage (ancien format sans UID : %s)', (sansUid) => {
-    if (sansUid) set({ vessel: { ...get().vessel!, uid: undefined } });
+  it('Coque 8 : la Voie d’eau touche la coque en voyage', () => {
     const avant = get().party.map((h) => h.wounds.current);
     jouerLaJourneeAvecCritique(1, 8);
     expect(stacks(get().travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);

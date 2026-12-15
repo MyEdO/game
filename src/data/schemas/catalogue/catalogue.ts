@@ -91,9 +91,13 @@ export function entreeBruteDe<K extends CleDeListe>(cle: K, id: string | null | 
   return (origineParEntreeEffective.get(effective) as EntreeDuDataset<K> | undefined) ?? effective;
 }
 
-/** Le cœur de règles de la partie de `cat` : celui de sa composition, `'4e'` sans lui ou sans partie (`null`). #6161 */
+/** Le cœur de règles qu'une composition déclare, `'4e'` sans lui. #6161 #6167 */
+export const coeurDeLaComposition = (composition: { readonly coeur?: Coeur }): Coeur => composition.coeur ?? '4e';
+
+/** Le cœur de règles de la partie de `cat` : celui de sa composition (`coeurDeLaComposition`), `'4e'` sans partie
+ *  (`null`). #6161 */
 export function coeurDeLaPartie(cat: Catalogue | null): Coeur {
-  return cat?.composition.coeur ?? '4e';
+  return coeurDeLaComposition(cat?.composition ?? {});
 }
 
 /** La règle optionnelle `regle` est-elle offerte sous le cœur `coeur` : sans cœur, elle l'est sous tous. #6161 */
@@ -164,6 +168,26 @@ export const offertASonEdition = (entree: { readonly source: { readonly book: st
   const coeur = entreeDe('books', entree.source.book, cat)?.coeur;
   return coeur == null || coeur === edition;
 };
+
+/** L'entrée `id` du dataset `cle` de `cat`, effective et offerte à l'édition de la partie (`offertASonEdition`), `undefined`
+ *  si aucune ou si son livre est d'un autre cœur. `cle` ne nomme qu'un dataset dont toute entrée porte sa `source`.
+ *  CRB 116 l.3-35 ; #1816 */
+export function entreeOfferteDe<K extends CleDeListe>(
+  cle: K & { [C in CleDeListe]: EntreeDuDataset<C> extends { readonly source: { readonly book: string } } ? C : never }[CleDeListe],
+  id: string | null | undefined,
+  cat: Catalogue,
+): EntreeDuDataset<K> | undefined {
+  const entree = entreeDe(cle, id, cat) as (EntreeDuDataset<K> & { readonly source: { readonly book: string } }) | undefined;
+  return entree && offertASonEdition(entree, coeurDeLaPartie(cat), cat) ? entree : undefined;
+}
+
+/** Une dépense de réserve (`characteristics.options`), effective sous le cœur de la partie. */
+export type DepenseDeReserve = NonNullable<EntreeDuDataset<'characteristics'>['options']>[number];
+
+/** La dépense `id` de la réserve `reserve` telle que l'édition de la partie l'offre (`characteristics.options`, variante
+ *  de son cœur), `undefined` si aucune. LDB 17 l.19-68 ; CRB 025 l.7-32 */
+export const depenseOfferteDe = (reserve: EntreeDuDataset<'characteristics'>['id'], id: string, cat: Catalogue): DepenseDeReserve | undefined =>
+  entreeDe('characteristics', reserve, cat)?.options?.find((o) => o.id === id);
 
 /** L'entrée porte-t-elle des variantes réglées ? */
 const aDesVariantes = (e: unknown): e is { readonly variants: readonly VarianteReglee[] } => estObjet(e) && Array.isArray(e.variants);

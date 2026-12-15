@@ -10,7 +10,7 @@
  * mutations passent par le tronc (`loadCargo`/`unloadCargo`/`transferCargo`) puis sont RE-PERSISTÉES sur
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
-import { positionDuGroupe } from './compagnies';
+import { membreParId, positionDuGroupe } from './compagnies';
 import { porteurLocalise } from './monde/carrier';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -28,22 +28,26 @@ import {
   cargoTotalEnc,
   carrierFreeEnc,
   carriersColocated,
+  findCargoById,
   spoilCargoByPct,
   cargoRaidLossPct,
   type CargoRaidOutcome,
 } from '../engine/cargo';
 import { t } from '../i18n';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PatchDeFlux } from './flowTypes';
 import { estBateauFluvial } from './worldMap';
 import { nomDe } from '../engine/nom';
+import { garanti } from '../lib/garanti';
+import { catalogueDu } from '../engine/catalogueDu';
+import { entreeDeFait, faitDeChargement } from '../engine/faits';
+import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
+import { navireVise } from './navireOps';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
 export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>;
-
-/** id STABLE du porteur « navire de campagne » (un seul en jeu). */
-export const CAMPAIGN_VESSEL_CARRIER_ID = 'vessel';
 
 /** Le lieu d'un porteur qui suit le groupe (héros engagé, navire de campagne) : avec la compagnie du groupe. */
 const avecLeGroupe = (s: Pick<CarrierStateSlice, 'compagnieDuGroupe'>): LieuDuPorteur => ({ kind: 'avec', compagnie: s.compagnieDuGroupe });
@@ -87,7 +91,7 @@ const capaciteDeLaCoque = (vehicleId: string, cat: Catalogue): number => entreeD
 function vesselCarrier(s: Pick<CarrierStateSlice, 'vessel' | 'compagnies' | 'compagnieDuGroupe'>, cat: Catalogue): CargoCarrier | undefined {
   const { vessel } = s;
   if (!vessel || (vessel.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel, cat))) return undefined;
-  return { id: CAMPAIGN_VESSEL_CARRIER_ID, label: nomDuNavire(vessel, cat), hull: 'coque', capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: 0, cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
+  return { id: vessel.uid, label: nomDuNavire(vessel, cat), hull: 'coque', capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: 0, cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
 }
 
 /** Une coque à flot au lieu : le navire de campagne à quai, ou un navire possédé laissé au lieu. */
@@ -219,20 +223,43 @@ export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessio
 /** VOL TERRESTRE GRADUÉ (#327 A5.1, arbitrage 2026-07-11) : quand une péripétie dangereuse terrestre se
  *  solde par un combat, la cargaison des porteurs du convoi subit un % d'Enc SELON L'ISSUE — combat gagné
  *  = rien ; fuite = `vol-terrestre-fuite-pct` ; défaite = `vol-terrestre-defaite-pct` (params maison). Retire des lots
- *  RÉELS (tronc `spoilCargoByPct`) et renvoie le patch d'état (`persistCarriersCargo`) + l'Enc perdu par
- *  porteur — le call-site (store) journalise en entrées structurées (`Applique`). */
+ *  RÉELS (tronc `spoilCargoByPct`) et renvoie le patch d'état (`persistCarriersCargo`) + les pertes de chaque porteur
+ *  touché, lot par lot, et l'Enc qui lui reste — le call-site les dit en faits (`faitsDeCargaison`). */
 export function applyLandCargoRaid(
   s: CarrierStateSlice, outcome: CargoRaidOutcome, cat: Catalogue = catalogueDuProcessus(),
-): { patch: PatchDeFlux; pct: number; losses: { label: string; removed: number }[] } {
+): { patch: PatchDeFlux; pct: number; pertes: { porteurId: string; pertes: { cargoId: string; enc: number }[]; reste: number }[] } {
   const pct = cargoRaidLossPct(outcome, regle('vol-terrestre-fuite-pct', cat), regle('vol-terrestre-defaite-pct', cat));
-  const losses: { label: string; removed: number }[] = [];
+  const pertes: { porteurId: string; pertes: { cargoId: string; enc: number }[]; reste: number }[] = [];
   const updates: { carrierId: string; cargo: CargoLot[] }[] = [];
   if (pct > 0) for (const c of landBulkCarriers(s, cat)) {
     if (!c.cargo.length) continue;
     const r = spoilCargoByPct(c.cargo, pct);
-    if (r.removed) { updates.push({ carrierId: c.id, cargo: r.lots }); losses.push({ label: c.label, removed: r.removed }); }
+    if (r.pertes.length) { updates.push({ carrierId: c.id, cargo: r.lots }); pertes.push({ porteurId: c.id, pertes: r.pertes, reste: cargoTotalEnc(r.lots) }); }
   }
-  return { patch: updates.length ? persistCarriersCargo(s, updates) : {}, pct, losses };
+  return { patch: updates.length ? persistCarriersCargo(s, updates) : {}, pct, pertes };
+}
+
+/** Les faits `chargement` de cargaison du porteur `porteurId`, un par lot de `variations` (Enc signés), dans leur ordre,
+ *  chacun au stock du porteur après lui (`reste` après le dernier), sous `source` : sur la coque du navire de campagne,
+ *  ou sur le propriétaire de la Possession qui porte, désignée en `porteur`. I-L4.2, I-L4.4 (#6869) */
+export function faitsDeCargaison(
+  s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string, variations: readonly { cargoId: string; enc: number }[], reste: number, source: SourceDuFait | undefined,
+): EntreeDuJournal[] {
+  if (!variations.length) return [];
+  const cat = catalogueDu(s);
+  const surLaCoque = s.vessel?.uid === porteurId;
+  const possession = surLaCoque ? undefined : garanti(s.possessions.find((p) => p.uid === porteurId), porteurId, 'Possession qui porte la cargaison');
+  const cible = possession
+    ? garanti(membreParId(s, possession.ownerId), possession.ownerId, 'propriétaire de la Possession qui porte la cargaison')
+    : garanti(navireVise(s), porteurId, 'coque du navire de campagne').coque;
+  const porteur = possession ? { porteur: { id: possession.uid, nom: possessionLabel(possession, cat) } } : {};
+  let stock = reste - variations.reduce((n, v) => n + v.enc, 0);
+  return variations.map(({ cargoId, enc }) => {
+    stock += enc;
+    return entreeDeFait(cible, faitDeChargement(cible, 'cargaison', enc, stock, {
+      objet: { id: cargoId, nom: garanti(findCargoById(cargoId, cat), cargoId, 'cargaison au catalogue').label }, ...porteur,
+    }), source);
+  });
 }
 
 /** RE-PERSISTE la cargaison de N porteurs sur leur source unique (verrou 1) : cale du navire
@@ -242,9 +269,8 @@ export function applyLandCargoRaid(
 export function persistCarriersCargo(s: Pick<CarrierStateSlice, 'vessel' | 'possessions'>, updates: { carrierId: string; cargo: CargoLot[] }[]): PatchDeFlux {
   const map = new Map(updates.map((u) => [u.carrierId, u.cargo]));
   const patch: PatchDeFlux = {};
-  if (s.vessel && map.has(CAMPAIGN_VESSEL_CARRIER_ID)) {
-    patch.vessel = { ...s.vessel, cargo: map.get(CAMPAIGN_VESSEL_CARRIER_ID)! };
-  }
+  const cale = s.vessel && map.get(s.vessel.uid);
+  if (s.vessel && cale) patch.vessel = { ...s.vessel, cargo: cale };
   let touched = false;
   const possessions = s.possessions.map((p) => {
     if (!map.has(p.uid)) return p;

@@ -200,6 +200,23 @@ describe('la composition d’une rencontre', () => {
     expect(vide.querySelector<HTMLElement>('.vue')!.hidden).toBe(false);
   });
 
+  it('chaque zone du placement à sa place : nom, plateau, Jouer et Mesurer en barre de tête ; PNJ à poser aux volets ; pion choisi à l’inspecteur ; refus au pied (#6787)', () => {
+    const racine = composition([range(CARRIERE, 'Duel'), range(PROFIL, 'Duel')], [rencontreComposee('Duel', [[CARRIERE, 'allie']])], 'Duel');
+    const cadre = (role: string) => racine.querySelector<HTMLElement>(`.composition .edition-${role}`)!;
+    const ids = (role: string) => [...cadre(role).querySelectorAll<HTMLElement>('[data-id]')].map((e) => e.dataset.id);
+    expect(ids('barre-d-outils')).toEqual(expect.arrayContaining(['rencontre', 'plateau', 'jouer', 'mesurer']));
+    expect(ids('volets')).toEqual(expect.arrayContaining(['aPoser-0', 'aPoser-1']));
+    expect(ids('pied')).toEqual(['refus-de-lancer']);
+    expect(racine.querySelector('.composition .surface-de-l-ecran .plateau'), 'le plateau occupe la surface, sous les cadres').not.toBeNull();
+    expect(racine.querySelector('.composition .hud .plateau')).toBeNull();
+    const [{ scene }] = rencontresGardees();
+    const { x, y } = scene.entities.find((e) => e.kind === 'personnage')!.pos;
+    const losange = racine.querySelector(`.editeur-de-la-rencontre .case[data-cle="${x},${y}"]`)!;
+    pointer('pointerdown', losange, centre(x, y, scene.dimensions));
+    pointer('pointerup', losange, centre(x, y, scene.dimensions), 0);
+    expect(ids('inspecteur')).toEqual(expect.arrayContaining([`rencontre/${RENCONTRE_DE_L_ARENE}/allie`, `rencontre/${RENCONTRE_DE_L_ARENE}/ennemi`, `rencontre/${RENCONTRE_DE_L_ARENE}/enrole`, `rencontre/${RENCONTRE_DE_L_ARENE}/ia`, 'entite/supprimer']));
+  });
+
   it('« Jouer » et « Mesurer » sont fermés, leur raison écrite dessous, tant qu’un camp de la rencontre qu’on lance est vide', () => {
     const rencontres = [rencontreComposee('Embuscade', [[CARRIERE, 'ennemi'], [PROFIL, 'ennemi']]), rencontreComposee('Duel', [[STATBLOC, 'allie'], [PROFIL, 'ennemi']])];
     expect(lancement(composition([], rencontres, 'Embuscade'))).toEqual([true, true, 'Ajoutez au moins un PNJ aux alliés pour lancer la rencontre.']);

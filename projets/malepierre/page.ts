@@ -9,7 +9,7 @@ import { entrerEnBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
 import {
   JEU, entrerALaBande, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, lierAuChef, MEMBRES_POUR_LIVRER, optionsDuMembre,
-  ouvrir, ouvrirLInterlude, refusDeLivrer, refusDuJeu, renvoyerLaBandeAdverse, reprendre,
+  ouvrir, ouvrirLInterlude, peutSeBattre, refusDeLivrer, refusDuJeu, renvoyerLaBandeAdverse, reprendre,
 } from './partie';
 
 /** Hommes de main à louer à l'ouverture, valeur d'adaptation. MyEdO/game#5201 § 7 */
@@ -28,7 +28,8 @@ const gestion: GestionDeCompagnie = {
   bataille: {
     id: 'bataille', titre: 'malepierre.geste.bataille', refus: refusDeLivrer,
     ouvrir(o) {
-      const effectif = o.partie.etat().party.filter((h) => !h.dead).length;
+      const etat = o.partie.etat();
+      const effectif = etat.party.filter((h) => peutSeBattre(etat, h)).length;
       const { adversaire, journal } = leverLaBandeAdverse(o, effectif);
       const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
       return {

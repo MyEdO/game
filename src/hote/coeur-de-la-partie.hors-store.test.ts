@@ -1,10 +1,12 @@
 /**
  * Le cœur de règles d'une partie (#6161) : déclaré par la composition de son jeu, il fait son catalogue, la procédure de
  * création de ses brouillons, les règles optionnelles que ses réglages offrent et l'édition des héros qu'elle engage.
+ * Entrée de l'ouverture (#6167), il remplace celui du jeu, suit la partie dans sa sauvegarde et son instantané de coop, et
+ * le lancement refuse un membre du groupe d'une édition qu'il refuse.
  */
 import { afterAll, describe, expect, it } from 'vitest';
 import { composerLeJeu } from './catalogue';
-import { ouvrirAuGroupe, nouvellesEntrees, ErreurDeGeste, type PartieAuGroupe } from './partie';
+import { ouvrirAuGroupe, ouvrirLeLancement, nouvellesEntrees, rouvrirLaSauvegarde, ErreurDeGeste, type EntreesDeLEntete, type PartieAuGroupe } from './partie';
 import { jouerUnReglage, zonesDesReglages } from './reglages';
 import { ENTREES_DU_BANC, JEU_DE_TEST, JEU_DE_TEST_5E } from '../noyau/banc.testkit';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
@@ -14,6 +16,10 @@ import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { engagement, refusDEngagement, verdictDEngagement, type HerosEngage } from '../noyau/creation/engagement';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
 import { rosterExport, rosterImport } from '../noyau/persistance/roster';
+import { lireSave, snapshotSave, unpackHouseRules } from '../noyau/persistance/save';
+import { instantaneDeLaCoop } from '../noyau/coop';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
 
 const ouvrir = (jeu: typeof JEU_DE_TEST | typeof JEU_DE_TEST_5E): PartieAuGroupe['partie'] =>
@@ -91,5 +97,64 @@ describe('le cœur de règles de la partie', () => {
     const exporte = rosterExport(engagement(d, roster, roster('hero'), cat4e));
     expect(rosterImport(exporte, cat5e).error).toBe(REFUS_4E_SOUS_5E);
     expect(rosterImport(exporte, cat4e).error).toBeUndefined();
+  });
+});
+
+describe('le cœur de règles, entrée de l’ouverture de la partie (#6167)', () => {
+  /** La partie du jeu `jeu` ouverte sous l'entrée de cœur `coeur`. */
+  const ouvrirSous = (jeu: typeof JEU_DE_TEST | typeof JEU_DE_TEST_5E, coeur?: EntreesDeLEntete['coeur']): PartieAuGroupe['partie'] =>
+    ouvrirAuGroupe(nouvellesEntrees({ graine: 1, coeur }), jeu, ENTREES_DU_BANC.persisterLeHeros).partie;
+
+  it('ouvre la partie sous le cœur de l’entrée, ses brouillons à sa procédure ; sans entrée, sous celui du jeu, que l’entrée remplace', () => {
+    const parties = [ouvrirSous(JEU_DE_TEST, '5e'), ouvrirSous(JEU_DE_TEST), ouvrirSous(JEU_DE_TEST_5E), ouvrirSous(JEU_DE_TEST_5E, '4e')];
+    try {
+      expect(parties.map((p) => coeurDeLaPartie(p.etat().catalogue))).toEqual(['5e', '4e', '5e', '4e']);
+      expect(parties[0].tirerUnBrouillon().procedure).toBe('5e');
+    } finally {
+      for (const p of parties) p.fermer();
+    }
+  });
+
+  it('une entrée de cœur que `coeurSchema` refuse est une erreur de validation', () => {
+    expect(() => nouvellesEntrees({ coeur: '6e' })).toThrow(ErreurDeGeste);
+  });
+
+  it('la sauvegarde d’une partie 5e porte son cœur et se rouvre en 5e ; une sauvegarde d’un cœur inconnu est refusée', () => {
+    const partie = ouvrirSous(JEU_DE_TEST, '5e');
+    let rouverte: PartieAuGroupe | null = null;
+    try {
+      const save = snapshotSave(partie.etat(), '2026-12-14T00:00:00.000Z');
+      const lue = lireSave(JSON.stringify(save), null);
+      if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+      rouverte = rouvrirLaSauvegarde(lue, JEU_DE_TEST, ENTREES_DU_BANC.persisterLeHeros);
+      expect(coeurDeLaPartie(rouverte.partie.etat().catalogue)).toBe('5e');
+      expect(rouverte.partie.tirerUnBrouillon().procedure).toBe('5e');
+      expect(typeof lireSave(JSON.stringify({ ...save, coeur: '6e' }), null), 'un cœur inconnu').toBe('string');
+    } finally {
+      partie.fermer();
+      rouverte?.partie.fermer();
+    }
+  });
+
+  it('l’instantané de coop d’une partie 5e porte son cœur', () => {
+    const partie = ouvrirSous(JEU_DE_TEST, '5e');
+    try {
+      expect(unpackHouseRules(JSON.parse(JSON.stringify(instantaneDeLaCoop(partie.etat())))).coeur).toBe('5e');
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('le lancement sous le cœur 5e refuse un membre du groupe d’édition 4e, avec la raison de l’engagement, et lance un membre 5e', () => {
+    /** Le lancement d'un membre d'édition `progression` (absente : la 4e, `cleDeProgression`). */
+    const lancer = (progression?: '5e') => ouvrirLeLancement(nouvellesEntrees({ graine: 1, coeur: '5e' }), JEU_DE_TEST,
+      () => ({ party: [combattantDeTest({ id: 'membre', ...(progression ? { progression } : {}) })], scene: testScene(), projet: null }), ENTREES_DU_BANC.persisterLeHeros);
+    expect(() => lancer()).toThrow(REFUS_4E_SOUS_5E);
+    const lancee = lancer('5e');
+    try {
+      expect(lancee.partie.etat().party.map((h) => h.id), 'témoin : le membre 5e est lancé').toEqual(['membre']);
+    } finally {
+      lancee.partie.fermer();
+    }
   });
 });

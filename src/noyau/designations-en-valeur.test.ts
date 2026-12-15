@@ -385,7 +385,7 @@ it('nomme l’objet à ramasser d’une action de décor sous le catalogue de la
 it('nomme le lot en cale selon la fiche de marchandise du catalogue de la partie', () => {
   const lot = { uid: 'lot-en-cale', cargoId: 'marchandise-du-temoin', enc: 1, basePriceGold: 1 };
   const vessel = {
-    vehicleId: 'barge-fluviale', label: 'La Mouette', cargo: [lot],
+    uid: 'navire-1', vehicleId: 'barge-fluviale', label: 'La Mouette', cargo: [lot],
     morale: { score: 75, lastMoraleWeek: 0, factors: [] },
   } satisfies NonNullable<Jeu['vessel']>;
   const etat = { ...ouvrirLeBanc().getState(), vessel };

@@ -5,6 +5,7 @@
  * LDB 85 l.387 ; LDB 85 l.237 ; LDB 85 l.47 — #1765.
  */
 import { poserLElan } from '../engine/elan';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -51,7 +52,7 @@ function engage(tourDe: 'heros' | 'creature'): { H: Combatant; E: Combatant } {
   H.wounds = blessuresDeBase(300, 300, H);
   E.wounds = blessuresDeBase(300, 300, E);
   E.engagedWith = [H.id]; H.engagedWith = [E.id];
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(porteur.id), action: null, movementUsed: 0, acted: false } });
+  donnerUnTourNeuf(banc, porteur.id);
   return { H, E };
 }
 

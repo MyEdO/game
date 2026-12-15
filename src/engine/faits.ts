@@ -116,10 +116,11 @@ export interface FaitDeTrainDeVie extends FaitSurUneCible {
   valeur: number;
 }
 
-/** Les gages d'un membre engagé à gages : payés par sa compagnie, ou impayés et le membre part. LDB 75 l.5 ; MyEdO/game#5222 */
+/** Les gages d'un membre engagé à gages, ou la solde de l'équipage d'un navire : payés, ou impayés (et le membre part
+ *  s'il est `depart`). LDB 75 l.5 ; MDG 14 l.143 ; MyEdO/game#5222 */
 export interface FaitDeGages extends FaitSurUneCible {
   genre: 'gages';
-  /** Ce que sa compagnie a payé, en sous de cuivre ; 0 quand il part impayé. */
+  /** Ce qui a été payé, en sous de cuivre ; 0 quand rien ne l'est. */
   valeur: number;
   depart?: true;
 }
@@ -183,6 +184,63 @@ export interface FaitDePeche extends FaitSurUneCible {
   total: number;
 }
 
+/** Un score du navire qui varie : le Moral de l'équipage, l'Humeur de Manann, le niveau de Salissures. MDG 14 l.141-143 ;
+ *  MDG 15 l.83-125 ; MDG 13 l.148 */
+export interface FaitDeJauge extends FaitSurUneCible {
+  genre: 'jauge';
+  jauge: 'moral' | 'manann' | 'salissures';
+  /** Variation signée réelle ; jamais 0 (la borne se dit par `entreeSansObjet`). */
+  valeur: number;
+  /** La jauge après le fait. */
+  total: number;
+  /** Le facteur qui a joué (`crewMoraleFactors`, `seaManannFactors`). */
+  facteur?: Designe;
+  /** La bande de Moral atteinte, quand le fait en change. */
+  bande?: Designe;
+}
+
+/** L'eau ou la cargaison d'un porteur qui varie. MDG 14 l.242 ; MDG 15 l.33-36, l.250 ; #327 */
+export interface FaitDeChargement extends FaitSurUneCible {
+  genre: 'chargement';
+  contenu: 'eauDouce' | 'cargaison';
+  /** La cargaison (`cargoes`) touchée ; absent pour l'eau. */
+  objet?: Designe;
+  /** La Possession qui porte le chargement, quand la cible est son propriétaire (charrette, bête). */
+  porteur?: Designe;
+  /** Variation signée : litres (eau), Enc (cargaison) ; jamais 0. */
+  valeur: number;
+  /** Le stock du même contenu sur le porteur après le fait. */
+  total: number;
+}
+
+/** Pourquoi l'effectif de l'équipage, ou un de ses registres, varie. */
+export type RaisonDEquipage = 'perte' | 'mort' | 'desertion' | 'tribut' | 'recrue' | 'recueilli' | 'engage' | 'congedie' | 'ajustement';
+
+/** L'effectif de l'équipage d'un navire, ou un de ses registres, qui varie. MDG 12 l.85 ; MDG 14 l.293-302 */
+export interface FaitDEquipage extends FaitSurUneCible {
+  genre: 'equipage';
+  raison: RaisonDEquipage;
+  /** Marins entrés (+) ou sortis (−) ; pour `engage`, les recueillis passés à la paie normale. */
+  valeur: number;
+  /** Effectif présent après le fait. */
+  effectif: number;
+  /** Effectif nominal du navire. */
+  nominal: number;
+  /** Le rôle, quand le fait en vise un. */
+  role?: Designe;
+  /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre (embauche, congé). */
+  solde?: number;
+}
+
+/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.197 */
+export interface FaitDAmelioration extends FaitSurUneCible {
+  genre: 'amelioration';
+  /** L'Amélioration installée, entrée de `navalTraits`. */
+  amelioration: Designe;
+  /** Unités installées (`value` du trait installé) ; 1 sans valeur. */
+  valeur: number;
+}
+
 /** Points d'Expérience reçus ou perdus. */
 export interface FaitDePx extends FaitSurUneCible {
   genre: 'px';
@@ -202,7 +260,7 @@ type Appliquee<O> = Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsomm
 export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Appliquee<O> : never) : never;
 
 /** Les ops dont un effet posé se consomme ou se lève (`FaitDEffet` à `valeur` −1). */
-export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'loseTurn' }>;
+export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'loseTurn' | 'commission' }>;
 
 /** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
  *  source de son lot (`sourceDuLot`). */
@@ -212,6 +270,8 @@ export type FaitDEffet = FaitSurUneCible & {
   duree?: DureeDuFait;
   /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
   arme?: ObjetTenu;
+  /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.261 */
+  lieu?: Designe;
 } & ({ op: OpAppliquee; valeur: 1 } | { op: OpLevable; valeur: -1 });
 
 /** La Localisation qu'une Blessure critique frappe. */
@@ -276,6 +336,8 @@ export interface FaitDePossession extends FaitSurUneCible {
   objet: ObjetPossede;
   /** Le nombre d'unités entrées (+) ou sorties (−) ; jamais 0. */
   valeur: number;
+  /** Le nombre d'unités du même objet que la cible détient après le fait (les vivres d'une cale). */
+  total?: number;
 }
 
 /** Une affliction psychologique où la cible tombe (`valeur` 1) ou dont elle sort (`valeur` −1). LDB 21 l.9 */
@@ -383,7 +445,8 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
-  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
+  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -404,9 +467,10 @@ export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, 
 export const faitDePrix = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, sens: SensDuPrix, prix?: FaitDePrix['prix']): FaitDePrix =>
   ({ genre: 'prix', cible: cible.id, camp: campOf(cible), valeur, sens, ...(prix ? { prix } : {}) });
 
-/** Le fait de possession de `valeur` unités (signée) du bien `objet` sur `cible`. */
-export const faitDePossession = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetPossede, valeur: number): FaitDePossession =>
-  ({ genre: 'possession', cible: cible.id, camp: campOf(cible), objet, valeur });
+/** Le fait de possession de `valeur` unités (signée) du bien `objet` sur `cible`, qui en détient `total` après lui quand
+ *  le fait le dit. */
+export const faitDePossession = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetPossede, valeur: number, total?: number): FaitDePossession =>
+  ({ genre: 'possession', cible: cible.id, camp: campOf(cible), objet, valeur, ...(total !== undefined ? { total } : {}) });
 
 /** Le bien qu'est l'instance `it` : son trapping, ou son profil personnalisé, par son libellé à la naissance du fait. */
 export const objetPossede = (it: Pick<ItemInstance, 'trappingId' | 'label'>): ObjetPossede =>
@@ -422,6 +486,25 @@ export const faitDePx = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number):
 /** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ impayé. */
 export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: true): FaitDeGages =>
   ({ genre: 'gages', cible: cible.id, camp: campOf(cible), valeur, ...(depart ? { depart } : {}) });
+
+/** Le fait de jauge `jauge` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sous le `facteur` qui a joué et
+ *  vers la `bande` atteinte. */
+export const faitDeJauge = (cible: Pick<Combatant, 'id' | 'kind'>, jauge: FaitDeJauge['jauge'], valeur: number, total: number, detail: Pick<FaitDeJauge, 'facteur' | 'bande'> = {}): FaitDeJauge =>
+  ({ genre: 'jauge', cible: cible.id, camp: campOf(cible), jauge, valeur, total, ...detail });
+
+/** Le fait d'équipage de `cible` (la coque) pour la `raison` : `valeur` marins entrés (+) ou sortis (−), l'`effectif`
+ *  présent et `nominal` après le fait, le `role` visé et la `solde` hebdomadaire quand le fait les dit. */
+export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'kind'>, raison: RaisonDEquipage, valeur: number, effectif: number, nominal: number, detail: Pick<FaitDEquipage, 'role' | 'solde'> = {}): FaitDEquipage =>
+  ({ genre: 'equipage', cible: cible.id, camp: campOf(cible), raison, valeur, effectif, nominal, ...detail });
+
+/** Le fait de chargement `contenu` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sur la cargaison `objet` et
+ *  la Possession `porteur` quand le fait les dit. */
+export const faitDeChargement = (cible: Pick<Combatant, 'id' | 'kind'>, contenu: FaitDeChargement['contenu'], valeur: number, total: number, detail: Pick<FaitDeChargement, 'objet' | 'porteur'> = {}): FaitDeChargement =>
+  ({ genre: 'chargement', cible: cible.id, camp: campOf(cible), contenu, ...detail, valeur, total });
+
+/** Le fait de l'Amélioration `amelioration` (`navalTraits`) installée sur `cible` (la coque), en `valeur` unités. */
+export const faitDAmelioration = (cible: Pick<Combatant, 'id' | 'kind'>, amelioration: Designe, valeur: number): FaitDAmelioration =>
+  ({ genre: 'amelioration', cible: cible.id, camp: campOf(cible), amelioration, valeur });
 
 /** Le fait de logement de `cible` pour la prise `prise` : `valeur` sous de cuivre (négative) payés, ou son départ impayé. */
 export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'kind'>, prise: FaitDeLogement['prise'], valeur: number, depart?: true): FaitDeLogement =>

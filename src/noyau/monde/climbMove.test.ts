@@ -4,6 +4,7 @@ import { chuteSurEchecDEscalade, planClimb } from './climbMove';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
 import { LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
+import { terrainAbsent } from './terrain';
 
 const source = { book: 'livre-de-base', page: 165, note: 'LDB 15 l.53-57' } as const;
 const appui = 'appui-de-l-escalade';
@@ -135,8 +136,11 @@ describe('planClimb', () => {
 
   it('en montée depuis un palier, la chute part de l’appui occupé et atteint celui dessous', () => {
     const scene = cliffScene({ kind: 'surface' });
-    for (const [z, hauteur] of [[1, 2], [2, 4]]) {
-      scene.layers.push({ z, tiles: new Array(16).fill('plancher'), height: new Array(16).fill(hauteur) });
+    // Le palier (couche 1, 2 m) porte le pied (2,1) et s'arrête au sommet (2,0), que porte la couche 2 (4 m), ouverte
+    // au-dessus du pied ; le sol du sommet est à 1 m : l'escalade mène du palier à la couche 2 (#6633).
+    scene.layers[0].height![0 * 4 + 2] = 1;
+    for (const [z, hauteur, ouverte] of [[1, 2, 0 * 4 + 2], [2, 4, 1 * 4 + 2]]) {
+      scene.layers.push({ z, tiles: Array.from({ length: 16 }, (_, i) => (i === ouverte ? terrainAbsent(cat) : 'plancher')), height: new Array(16).fill(hauteur) });
     }
     scene.walls = [{ ...from, z: 1, side: 'N', climb: { kind: 'surface' } }];
     const plan = planClimb(scene, { ...from, z: 1 }, { ...to, z: 2 }, false, {}, cat);

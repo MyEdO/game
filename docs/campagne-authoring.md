@@ -189,7 +189,8 @@ pour les scènes de TRAVERSÉE ; réserver le modèle navire-unité au jour où 
 
 Six formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
 `allEnemiesDead` · `destroyStructure` (arête) · `surviveRounds` · `reachZone` (rect) · `woundsThreshold`
-(une cible à `atOrBelowPercent` % de ses Blessures ou moins sort du combat ; sans `targetId`, chaque adversaire) · `firstBlood` (fin de rencontre au premier
+(une cible à `atOrBelowPercent` % de ses Blessures ou moins sort du combat ; avec `targetId`, la victoire vient à son seuil
+ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `firstBlood` (fin de rencontre au premier
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
 par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
 

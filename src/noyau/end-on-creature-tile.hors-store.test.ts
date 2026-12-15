@@ -1,4 +1,5 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
@@ -104,8 +105,7 @@ describe('intégration store — un héros ne peut pas FINIR sur la case d\'un e
     H.pos = { x: 6, y: 10 };
     E.size = 'petite';
     E.pos = { x: 8, y: 10 };
-    const b = banc.getState().battle!;
-    banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false } });
+    donnerUnTourNeuf(banc, H.id);
 
     const battle = banc.getState().battle!;
     const hero = inBattleId(battle, H.id)!;
@@ -133,8 +133,7 @@ describe('intégration store — un héros ne peut pas FINIR sur la case d\'un e
     H.engagedWith = []; // non Engagé : garde de computeRunReach (la Course exige le Mouvement libre)
     E.size = 'petite';
     E.pos = { x: 8, y: 10 };
-    const b = banc.getState().battle!;
-    banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false } });
+    donnerUnTourNeuf(banc, H.id);
 
     const run = computeRunReach(banc.getState);
     expect(run.size).toBeGreaterThan(0); // la Course produit bien des cases (sinon l'assertion serait vacue)

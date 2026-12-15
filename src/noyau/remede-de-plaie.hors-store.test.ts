@@ -6,6 +6,7 @@ import {
   catalogueDeTest,
   idDeFixtureSousCatalogue,
   MAINS_NUES_DE_TEST,
+  REGLES_DE_GUERISON,
   REGLES_DES_FLUX,
   type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -27,6 +28,7 @@ const maladie = idDeFixtureSousCatalogue('maladie', 'maladie-du-temoin', undefin
 const produit = 'herbe-du-temoin';
 const livre = {
   'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': REGLES_DE_GUERISON,
   'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du témoin',
     cranCRB: neutre, compteAuSurnombre: neutre, shipboardEnc: neutre, footprintSide: neutre },
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],

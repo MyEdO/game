@@ -51,7 +51,7 @@ describe('issue d’un Test au 5e', () => {
   });
 
   it('la politique du cœur 5e ne lit aucune règle optionnelle du 4e', () => {
-    expect(p5()).toMatchObject({ coeur: '5e', autoSuccessMax: 5, autoFailMin: 96, targetMax: Number.POSITIVE_INFINITY });
+    expect(p5()).toMatchObject({ autoSuccessMax: 5, autoFailMin: 96, targetMax: Number.POSITIVE_INFINITY, etendu: { drMinimum: true, sousZero: 'echoue' } });
   });
 
   it('Markus : Discrétion 39, dé 41, Difficulté Moyenne (+2 DR) : réussite +1 (CRB 024 l.120)', () => {
@@ -87,7 +87,7 @@ describe('issue d’un Test au 5e', () => {
   });
 
   it('les paliers du Tableau des Résultats (CRB 024 l.97-108)', () => {
-    expect([0, 1, -2, 3, -4, 5].map((sl) => slTier(sl, '5e'))).toEqual(['minime', 'normal', 'normal', 'impressionnant', 'impressionnant', 'stupefiant']);
+    expect([0, 1, -2, 3, -4, 5].map((sl) => slTier(sl, p5().paliers))).toEqual(['minime', 'normal', 'normal', 'impressionnant', 'impressionnant', 'stupefiant']);
   });
 });
 
@@ -128,12 +128,12 @@ describe('Test opposé au 5e', () => {
 
 describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
   it('une réussite apporte au moins +1, un échec retire au moins 1', () => {
-    expect(extendedTestStep(2, { success: true, sl: 0 }, 5, '5e')).toMatchObject({ sl: 1, total: 3, echoue: false });
-    expect(extendedTestStep(2, { success: false, sl: 0 }, 5, '5e')).toMatchObject({ sl: -1, total: 1, echoue: false });
+    expect(extendedTestStep(2, { success: true, sl: 0 }, 5, p5())).toMatchObject({ sl: 1, total: 3, echoue: false });
+    expect(extendedTestStep(2, { success: false, sl: 0 }, 5, p5())).toMatchObject({ sl: -1, total: 1, echoue: false });
   });
 
   it('un cumul qui passe sous 0 fait échouer le Test', () => {
-    expect(extendedTestStep(1, { success: false, sl: -2 }, 5, '5e')).toEqual({ total: -1, done: false, repart: false, echoue: true, sl: -2 });
+    expect(extendedTestStep(1, { success: false, sl: -2 }, 5, p5())).toEqual({ total: -1, done: false, repart: false, echoue: true, sl: -2 });
   });
 
   it('un Test étendu de scène qui échoue se ferme', () => {
@@ -162,25 +162,6 @@ describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
 });
 
 describe('un Test étendu dont le cumul passe sous 0 échoue comme à court d’essais (CRB 076 l.113)', () => {
-  /** L'étape `kind` de Test étendu vers `cible`, jetée à −2 DR, échec, appliquée par son applier de cascade. */
-  const appliquer = (kind: string, cible: number, get: () => unknown, set: (p: object) => void) =>
-    applierDe(kind)!(get as never, set as never, { id: kind, kind, label: kind, extendedDrTarget: cible, result: { ...jet(70, 50), sl: -2, success: false } } as never, undefined, { steps: [], index: 0 });
-
-  it('l’Extermination des nuisibles repart de zéro', () => {
-    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    banc.setState({ vessel: { infestation: { label: 'Rats', progres: 1, drCible: 10 } } as never });
-    appliquer('equipage-extermination', 10, banc.getState, banc.setState);
-    expect(banc.getState().vessel!.infestation!.progres).toBe(0);
-  });
-
-  it('le dégagement des Débris repart de zéro, et le journal le dit', () => {
-    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    banc.setState({ travelPlan: { sea: { lines: [], entangled: { label: 'Débris', progress: 1, need: 6 } } } as never });
-    const issue = appliquer('mer-degagement-debris', 6, banc.getState, banc.setState);
-    expect(banc.getState().travelPlan!.sea!.entangled!.progress).toBe(0);
-    expect(issue).toEqual({ applique: [{ sorte: 'etenduEchoue', etendu: 'degagement', objet: 'Débris' }] });
-  });
-
   it('dans une séquence, le camp dont le cumul passe sous 0 perd la course', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
     const seq = { definition: 'course', manche: 1, cumuls: { joueur: 1, adversaire: 2 }, parametres: { target: 10 }, chargeUtile: {} };
@@ -277,13 +258,6 @@ describe('un jet relu garde le DR de sa Difficulté (CRB 024 l.58-63, l.67-75 ; 
   it('le jet posé porte ses −2', () => {
     const get = ouvrir();
     expect(issue(pose(get))).toEqual(issue(jet(pose(get).roll!, 50, 'difficile')));
-  });
-
-  it('la Chance ajoute +1 DR aux −2 de la Difficulté', () => {
-    const get = ouvrir();
-    const { roll, success } = pose(get);
-    get().jetAjouterUnDR('activite');
-    expect(issue(pose(get))).toEqual({ success, sl: jet(roll!, 50, 'complexe').sl });
   });
 
   it('la relance jette un dé neuf sous les mêmes −2', () => {

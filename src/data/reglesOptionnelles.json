@@ -166,7 +166,16 @@
       "label": "Regagner la Chance maintenant",
       "icon": "ressource/chance",
       "run": "restaurerLaFortune"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "ref": "CRB 076 l.73",
+        "hint": "« Non » : la Chance se regagne seulement au début de la séance. « Manuelle » : utilisez « Regagner la Chance maintenant » environ toutes les quatre heures de jeu lors d’une longue séance. « À titre indicatif » : surveillez vous-même le temps écoulé. Ce choix ne déclenche ni rappel ni récupération automatique."
+      }
+    ]
   },
   {
     "id": "combat-plafond-avantage",
@@ -1667,6 +1676,7 @@
     "group": "Maladies",
     "kind": "param",
     "default": 5,
+    "coeur": "4e",
     "min": 1,
     "max": 60,
     "step": 1,
@@ -1936,6 +1946,17 @@
     "kind": "flag",
     "default": true,
     "hint": "Au recalcul hebdomadaire du Moral, le facteur « La maladie fait rage au sein de l'équipage » (–2d10) compte quand au moins un Personnage vivant porte une maladie contagieuse déclarée (toux et éternuements), incubation exclue. Désactiver : ce facteur ne compte jamais de lui-même."
+  },
+  {
+    "id": "mer-moral-deplaisir-de-manann-au-tribut",
+    "type": "reglesOptionnelles",
+    "label": "Le tribut à Stromfels suscite le déplaisir de Manann",
+    "ref": "MDG 14 l.143, l.170",
+    "maison": "MDG 14 l.170 donne le facteur « Les circonstances à bord vont très certainement susciter le déplaisir de Manann | –2d10 » sans dire quelles circonstances le suscitent ; l.143 (« Le Moral doit être recalculé une fois par semaine ») le place au recalcul hebdomadaire : défaut maison = livrer un marin au tribut de Stromfels en est une, comptée au seul recalcul qui suit.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "hint": "Livrer un marin au tribut de Stromfels fait compter le facteur « Les circonstances à bord vont très certainement susciter le déplaisir de Manann » (–2d10) une fois, au recalcul hebdomadaire du Moral qui suit ; deux tributs dans la même semaine ne le comptent qu'une fois. Désactiver : le tribut ne suscite aucun facteur."
   },
   {
     "id": "exposition-tests-nuit-difficile",

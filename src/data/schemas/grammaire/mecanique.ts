@@ -168,8 +168,20 @@ const apFromSchema = enumNomme(
   { membreAttaquant: 'LRCC 23 l.245 : tête (morsure, cornes), bras de la main de l’arme ou des mains nues ; maison : jambe droite (piétinement), bras directeur sans main, Corps pour les autres attaques (#6026).' },
 );
 
+const LIBELLES_DES_RESSOURCES_DE_DESTIN = { fortune: 'Chance', fate: 'Destin' } as const;
+
 /** Ressource de destin que l'op `gainResource` crédite. */
-export const ressourceDeDestinSchema = enumNomme({ fortune: 'Chance', fate: 'Destin' });
+export const ressourceDeDestinSchema = enumNomme(LIBELLES_DES_RESSOURCES_DE_DESTIN);
+
+/** Réserve qu'une dépense débite ou qu'un producteur fait varier (`varierLaReserve`) : la Chance et le Destin tels quels, la
+ *  Détermination et la perte de Résilience par le modèle de l'édition. LDB 17 ; CRB 025 l.30 ; CRB 116 l.35 */
+export const reserveVarieeSchema = enumNomme({ ...LIBELLES_DES_RESSOURCES_DE_DESTIN, determination: 'Détermination', perteDeResilience: 'perte de Résilience' });
+
+/** Moment où le Destin se dépense (`FateSaveSource`) : sous un coup mortel, à l'hémorragie mortelle, à la mort lente, ou
+ *  avant les Dégâts d'une attaque qui touche. LDB 17 l.29-32 ; CRB 025 l.25-27 */
+export const momentDuDestinSchema = enumNomme({
+  hit: 'coup mortel', immediate: 'hémorragie mortelle', slow: 'mort lente', avantLesDegats: 'avant les Dégâts',
+});
 
 /** Sens d'arrondi de la fraction de l'op `lifeSteal`. */
 const arrondiSchema = enumNomme({ floor: 'inférieur', ceil: 'supérieur' });
@@ -691,8 +703,9 @@ const DECLARATIONS_D_OPS = {
   critTwice: nommerChamps(z.strictObject({ op: z.literal('critTwice') }), { op: { label: "opération" } }),
   /** CRB 021 l.195 : `saisie`, l’auteur saisit au vol l’arme perdue, dans sa main libre sinon son inventaire. */
   disarm: nommerChamps(z.strictObject({ op: z.literal('disarm'), saisie: z.literal(true).optional() }), { op: { label: "opération" }, saisie: { label: "saisie au vol par l’auteur" } }),
-  /** CRB 048 l.76, l.96 : `competences`, la relance ne vaut que pour un Test de ces Compétences. */
-  freeReroll: nommerChamps(z.strictObject({ op: z.literal('freeReroll'), competences: refs('skill', { min: 1 }).optional(), ...champsDuModExecute }), { op: { label: "opération" }, competences: { label: "Compétences relancées", texte: { regime: "technique" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  /** CRB 048 l.76, l.96 : `competences`, la relance ne vaut que pour un Test de ces Compétences.
+   *  LDB 41 l.64 ; CRB 066 l.101 : `surEchecSeulement`, après un échec seulement. */
+  freeReroll: nommerChamps(z.strictObject({ op: z.literal('freeReroll'), competences: refs('skill', { min: 1 }).optional(), surEchecSeulement: z.literal(true).optional(), ...champsDuModExecute }), { op: { label: "opération" }, competences: { label: "Compétences relancées", texte: { regime: "technique" } }, surEchecSeulement: { label: 'après un échec seulement' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   handGate: nommerChamps(z.strictObject({ op: z.literal('handGate'), dernierSaignement: z.literal(true).optional() }), { op: { label: "opération" }, dernierSaignement: { label: 'lié au dernier pion Hémorragique' } }),
   ignoreAnimosity: nommerChamps(z.strictObject({ op: z.literal('ignoreAnimosity') }), { op: { label: "opération" } }),
   interruptFocus: nommerChamps(z.strictObject({ op: z.literal('interruptFocus') }), { op: { label: "opération" } }),
@@ -1387,6 +1400,8 @@ const DECLARATIONS_D_OPS = {
   loseTurn: nommerChamps(z.strictObject({ op: z.literal('loseTurn'), what: loseTurnWhatSchema.optional(), cause: loseTurnCauseSchema.optional() }), { op: { label: "opération"  }, what: { label: "objet"  }, cause: { label: "cause"  } }),
   noBreath: nommerChamps(z.strictObject({ op: z.literal('noBreath') }), { op: { label: "opération"  } }),
   noHunger: nommerChamps(z.strictObject({ op: z.literal('noHunger') }), { op: { label: "opération"  } }),
+  /** LDB 10 l.139 */
+  subsisterAvecPeu: nommerChamps(z.strictObject({ op: z.literal('subsisterAvecPeu') }), { op: { label: "opération"  } }),
   /** `grantTrait` — le Trait OCTROYÉ est un Trait posé (`traitInstanceSchema`), son Indice lu sur le lanceur
    *  (LDB 47 l.441). Sa Cible est
    *  posée (`trait.arg`) ou TIRÉE (`cible`, `pick` tirages sur une table de Cibles) : EDOC 12 l.217, l.241.
@@ -3163,7 +3178,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   attackKeyword: 'Mot-clé d’attaque (ex. magique)',
   mitigateIncoming: 'Mitige les Dégâts entrants (Éthéré)',
   ignoreStatePenalties: 'Ignore les pénalités d’État',
-  freeReroll: 'Relance gratuite (prochain échec)',
+  freeReroll: 'Relance gratuite',
   critTwice: 'Deux lancers de Critique (meilleur)',
   gainResource: 'Points de Chance / Destin',
   gainAdvantage: 'Gagner de l’Avantage',
@@ -3286,6 +3301,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   suffocate: 'Suffocation',
   noBreath: 'Plus besoin de respirer',
   noHunger: 'Plus besoin de manger',
+  subsisterAvecPeu: 'Subsister avec la moitié des vivres',
   ignoreAnimosity: 'Ignore Préjugés/Animosités',
   weatherWard: 'Immunité aux intempéries',
   deathWard: 'Suspendre la mort',

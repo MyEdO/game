@@ -5,7 +5,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { MELEE, reluDans } from './combatDeTest.testkit';
+import { MELEE, donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, catalogueDuDuel, FEINTE, INTUITION, RANG } from './elanDuDuel.testkit';
 import { advanceTurn, finalizeBattle, runEnemyAI } from './combatFlow';
@@ -70,8 +70,6 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     const s = banc.getState();
     return offresDeLActif({ scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s }).find((o) => o.actionId === actionId);
   };
-  /** Le Turn de `c` devient le Turn courant. */
-  const auTourDe = (c: Combatant): void => { banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(c.id) } }); };
   const distrait = (c: Combatant) => effetActif(vif(c), EFFET_DISTRAIT);
   /** L'étape du Test de Distraire de la cascade ouverte (`tenterDeDistraire`). */
   const etape = () => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'distraire');
@@ -235,7 +233,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       vif(H).characteristics.initiative = initiative;
       vif(E).weapons = [MELEE];
       setEngaged(vif(H), vif(E));
-      auTourDe(E);
+      donnerUnTourNeuf(banc, E.id);
       runEnemyAI(banc.getState, banc.setState, E.id);
       for (let i = 0; i < 6 && banc.enAttente() && !banc.getState().pendingDefense; i++) banc.reprendreLesEnAttente();
       const pd = banc.getState().pendingDefense;

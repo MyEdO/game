@@ -38,7 +38,7 @@ function mkStore(vessel: CampaignVessel | null) {
 }
 
 const baseVessel = (crew?: CampaignVessel['crew']): CampaignVessel => ({
-  vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: lieuDeTest('A'), ...(crew ? { crew } : {}),
+  uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: lieuDeTest('A'), ...(crew ? { crew } : {}),
 });
 
 describe('recruterLEquipage / renvoyerLEquipage (#228)', () => {

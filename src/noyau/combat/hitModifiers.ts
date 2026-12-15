@@ -4,7 +4,8 @@
  * touche » vivent ICI, chacune étant un modifier ordonné par `order` qui TESTE
  * une condition et TRANSFORME `res` (l'`AttackResult`). SITE UNIQUE des deux chemins de touche :
  * le coup physique (`applyAttackResult`) et le Projectile magique (`applyCast`/`appliquerTouchePourCible`),
- * qui n'a pas d'arme — la nature du coup se lit sur `ctx.attaque`, jamais sur `weapon.type`.
+ * qui n'a pas d'arme — la nature du coup se lit sur `ctx.attaque`, jamais sur `weapon.type`. La décision du Destin avant
+ * les Dégâts (`destinAvantLesDegats`) y vit aussi pour le sort non Projectile et la manœuvre, qui n'ont pas de chaîne.
  *
  * N'importe RIEN de combatFlow → pas de cycle. Les helpers propres aux sauvegardes (`martyrGuardOf`,
  * `wardedAgainst`, `organicProjectile`) vivent ici.
@@ -12,22 +13,25 @@
  * SÉMANTIQUE DE CHAÎNAGE : `runHitModifiers` enchaîne les modifiers dans l'ordre `order`, chacun
  * RE-TESTANT le `res` COURANT (`toucher`) puis écrivant ce qu'il a réécrit (`ecrire`) avant que le suivant
  * lise (un modifier qui annule déjà les Dégâts fait court-circuiter les suivants via leur propre garde
- * `res.woundsLost`). Renvoie le `res` final ; `toucheAuJet` rend le même sans rien écrire. Aucun modifier ne SUSPEND (pas de `pushCombatStep`/pending) : autoKill et l'offre de
- * Déviation Critique restent INLINE dans `applyAttackResult`, APRÈS cette chaîne.
+ * `res.woundsLost`). Renvoie le `res` final ; `toucheAuJet` rend le même sans rien écrire. Un modifier ne suspend
+ * qu'en le DÉCLARANT (`IssueDuModifier.seuils`, `IssueDuModifier.destin`) : l'appelant ouvre la fenêtre et la chaîne
+ * s'arrête ; autoKill et l'offre de Déviation Critique restent INLINE dans `applyAttackResult`, APRÈS cette chaîne.
  *
  * ORDRE (encodé par `order`, figé par `hitSaves.golden.hors-store.test`) :
  *   5 Réveil d'un dormeur → 8 Bouclier anti-flèches (le projectile est détruit AVANT d'être un coup
- *   reçu) → 10 sauvegarde « 1d10 ≥ Indice » (traits propres + Trait octroyé par un Dôme) → 40 Martyr
- *   → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
+ *   reçu) → 10 sauvegarde « 1d10 ≥ Indice » (traits propres + Trait octroyé par un Dôme) → 20 Destin avant
+ *   les Dégâts → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
  */
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
-import type { Get } from '../flowTypes';
+import type { Get, Set as SetFn } from '../flowTypes';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
-import { armeADesarmer, toucheAvecPrise, type AttackResult, type SuiteDuMode } from '../../engine/combat';
+import { armeDeLaParadeOuDeLaMain, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
+import { fateSaveOptions } from '../../engine/fortune';
 import { sizeGap } from '../../engine/size';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../pendings';
@@ -155,6 +159,26 @@ export function toucheSauvee(res: AttackResult): AttackResult {
   return { ...res, woundsLost: 0, damage: 0, autoKill: false, sansPrise: 'sauvegarde' };
 }
 
+/** Le Destin de `cible` sur une attaque qui la touche, SITE UNIQUE de sa décision (coup, Projectile, sort, manœuvre) :
+ *  `decision` déjà prise à sa fenêtre, `nie` ou `garde` ; sinon `offert` quand la cible en a et que le cœur l'offre
+ *  avant les Dégâts. CRB 025 l.25 ; CRB 076 l.71 ; lecture #6166 du 2026-12-14 */
+export function destinAvantLesDegats(cible: Combatant, decision: AttackResult['destin'], cat: Catalogue): 'offert' | 'nie' | 'garde' {
+  if (decision) return decision.nie ? 'nie' : 'garde';
+  return (cible.fate ?? 0) > 0 && fateSaveOptions('avantLesDegats', cat).includes('eviter') ? 'offert' : 'garde';
+}
+
+/** L'issue d'une attaque niée par le Destin de `cible` : tenue pour manquée. CRB 025 l.25 */
+export function issueNiee(attaquant: Combatant, cible: Combatant, sort: CampsDuCoup['sort']): CampsDuCoup & { id: 'manque' } {
+  return { id: 'manque', attaquant: nomDe(attaquant), cible: nomDe(cible), ...(sort ? { sort } : {}) };
+}
+
+/** Ouvre la fenêtre de Destin `p` : elle prend le slot `pendingFateSave` s'il est libre, sinon son rang dans la file
+ *  (`fateSaveQueue`) ; une fenêtre en vol n'est jamais écrasée. LDB 17 l.29 ; CRB 025 l.25 */
+export function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu['pendingFateSave']>): void {
+  if (get().pendingFateSave) set({ fateSaveQueue: [...get().fateSaveQueue, p] });
+  else set({ pendingFateSave: p });
+}
+
 /** Projectile « constitué de matière organique » (Bouclier anti-flèches, LDB 47) — flag maison
  *  éditable, keyé par id (`Weapon.organicProjectile`). */
 export function organicProjectile(w: Weapon): boolean {
@@ -209,11 +233,11 @@ function battement({ etat, attacker, target }: LectureDeTouche): ReturnType<Effe
 const DR_DU_DESARMEMENT = 4;
 
 /** Disarm : la frappe de l'attaquant à `DR_DU_DESARMEMENT` ou plus renonce à ses Dégâts, et son après-coup fait perdre à la
- *  cible l'arme tenue (`armeADesarmer`) ; contre un adversaire de Taille supérieure ou sans arme à perdre, la touche garde
+ *  cible l'arme tenue (`armeDeLaParadeOuDeLaMain`) ; contre un adversaire de Taille supérieure ou sans arme à perdre, la touche garde
  *  ses Dégâts. CRB 021 l.195 ; CRB 115 l.204-215 */
 function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   if (res.netSL < DR_DU_DESARMEMENT || sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
-  if (!armeADesarmer(target, res.parryWeapon, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat)), catalogueDu(etat))) return null;
+  if (!armeDeLaParadeOuDeLaMain(target, res.parryWeapon, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat)))) return null;
   return { issue: { id: 'desarmement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'desarmement' };
 }
 
@@ -239,6 +263,9 @@ export interface HitModifierCtx {
    *  touche telle qu'il la voit — l'appelant pousse l'étape de dé (`pousserSauvegarde`) et SUSPEND sa
    *  résolution avant toute mutation. Canal REQUIS : c'est la seule façon d'obtenir un dé ici. */
   ouvrirSauvegarde: (seuils: SeuilDeSauvegarde[], res: AttackResult) => void;
+  /** LA PORTE du choix du Destin avant les Dégâts (CRB 025 l.25) : l'appelant ouvre la fenêtre de Destin de la cible sur
+   *  la touche `res` et SUSPEND sa résolution avant toute mutation. Canal REQUIS, comme `ouvrirSauvegarde`. #6166 */
+  ouvrirLeDestin: (res: AttackResult) => void;
   /** Un TIERS a encaissé à la place de la cible (Martyr) — l'appelant en tire ce qui ne relève pas des
    *  modificateurs (l'interruption de Focalisation vit dans `combatFlow`, que ce module n'importe pas). */
   encaisse?: (c: Combatant, pb: number) => void;
@@ -253,19 +280,21 @@ export type TypeDAttaque = 'melee' | 'distance' | 'magique';
 export type LectureDeTouche = Pick<HitModifierCtx, 'attacker' | 'target' | 'weapon' | 'attaque' | 'res' | 'differe'>
   & { etat: Jeu & Partial<CatalogueDeLaPartie> };
 
-/** Ce qu'un modifier fait d'une touche : le `res` réécrit ; les seuils d'une sauvegarde à DÉCLARER (la chaîne s'arrête
- *  là) ; le tiers qui encaisse à la place de la cible (Martyr) ; l'écriture que l'application joue, et ses lignes. */
+/** Ce qu'un modifier fait d'une touche : le `res` réécrit ; les seuils d'une sauvegarde, ou le choix du Destin de la
+ *  cible, à DÉCLARER (la chaîne s'arrête là) ; le tiers qui encaisse à la place de la cible (Martyr) ; l'écriture que
+ *  l'application joue, et ses lignes. */
 export interface IssueDuModifier {
   res: AttackResult;
   seuils?: SeuilDeSauvegarde[];
+  destin?: true;
   encaisse?: { porteur: Combatant; pb: number };
   ecrire?: () => EntreeDuJournal[];
 }
 
 /** Un modifier de touche = une sauvegarde NOMMÉE qui TRANSFORME `res`. `order` fixe sa position dans la séquence
  *  (l'ordre RAW est encodé par `order`). `toucher` RE-TESTE `res` et le réécrit, PUR : l'application (`runHitModifiers`)
- *  joue son écriture, la prévision (`toucheAuJet`) ne la joue pas. Un modifier ne suspend RIEN : quand il lui faut un
- *  dé, il en rend les seuils. */
+ *  joue son écriture, la prévision (`toucheAuJet`) ne la joue pas. Un modifier ne suspend RIEN lui-même : quand il lui
+ *  faut un dé, il en rend les seuils ; un choix du Destin, il le déclare (`destin`). */
 export interface HitModifier {
   id: string;
   order: number;
@@ -298,14 +327,16 @@ export interface ToucheApresModifiers {
 }
 
 /** Enchaîne les modifiers dans l'ordre `order`, chacun lisant le `res` laissé par le précédent ; `surIssue` reçoit
- *  chaque issue sans seuils et rend le `res` que lit le suivant. Un seuil rendu ARRÊTE la chaîne et la rend suspendue. */
+ *  chaque issue sans suspension et rend le `res` que lit le suivant. Un seuil ou un choix du Destin rendu ARRÊTE la
+ *  chaîne et la rend suspendue. */
 function enchainer(
   lire: () => LectureDeTouche['etat'], l: Omit<LectureDeTouche, 'etat'>, surIssue: (issue: IssueDuModifier) => AttackResult,
-): { res: AttackResult; suspendu: boolean; seuils?: SeuilDeSauvegarde[] } {
+): { res: AttackResult; suspendu: boolean; seuils?: SeuilDeSauvegarde[]; destin?: true } {
   let res = l.res;
   for (const h of modifiersPoses()) {
     const issue = h.toucher({ ...l, etat: lire(), res });
     if (issue.seuils) return { res, suspendu: true, seuils: issue.seuils };
+    if (issue.destin) return { res, suspendu: true, destin: true };
     res = surIssue(issue);
   }
   return { res, suspendu: false };
@@ -326,6 +357,7 @@ export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
     return issue.res;
   });
   if (fin.seuils) ctx.ouvrirSauvegarde(fin.seuils, fin.res);
+  if (fin.destin) ctx.ouvrirLeDestin(fin.res);
   return { res: fin.res, suspendu: fin.suspendu, consequences };
 }
 
@@ -401,6 +433,21 @@ export const TABLES = {
           return { res: { ...res, woundsLost: 0, damage: 0, sansPrise: 'bouclier-anti-fleches' } };
         }
         return { res };
+      },
+    },
+    {
+      // CRB 025 l.25 ; CRB 076 l.71 ; CRB 070 l.31 : la touche d'une attaque, Projectile magique compris, sur un porteur de Destin, au cœur qui offre `eviter` avant les
+      // Dégâts, attend son choix ; niée, elle compte comme manquée (lecture #6166 du 2026-12-14). Après la sauvegarde
+      // « 1d10 ≥ Indice », dé de l'attaque (CRB 115 l.378), avant Martyr et le mode de touche, qui écrivent.
+      id: 'destin-avant-les-degats',
+      order: 20,
+      toucher: ({ etat, attacker, target, res }) => {
+        if (!res.destin && !toucheAvecPrise(res)) return { res };
+        const destin = destinAvantLesDegats(target, res.destin, catalogueDu(etat));
+        if (destin === 'offert') return { res, destin: true };
+        if (destin === 'garde') return { res };
+        const sort = 'cible' in res.issue ? res.issue.sort : undefined;
+        return { res: { ...toucheSauvee(res), sansPrise: 'destin', advantageTo: null, issue: issueNiee(attacker, target, sort) } };
       },
     },
     {

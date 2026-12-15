@@ -164,7 +164,7 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
     const v = get().vessel!;
     expect(v.morale.lastMoraleWeek).toBe(semaine);
     expect(rationsDuVivre(v.provisions, 'nourriture-courses-journee')).toBe(0);
-    expect(v.morale.factors).toContain('nourriture-biscuits-de-mer');
+    expect(v.morale.ponctuels).toContain('nourriture-biscuits-de-mer');
   });
 
   it('à quai : l’écran Port ouvre et propose réparation + offres de commerce', () => {

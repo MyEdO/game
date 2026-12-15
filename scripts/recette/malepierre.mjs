@@ -46,7 +46,7 @@ async function partie(graine, preparer, jouer) {
       return url.origin === origine && path.startsWith(base + sep) && existsSync(path)
         ? route.fulfill({ path }) : route.fulfill({ status: 404 })
     })
-    await page.goto(origine + '/recette.html')
+    await page.goto(origine + '/index.html')
     const cliquer = async (selecteur) => {
       await page.locator(selecteur).first().click()
       assert.equal(await page.locator('.refus').count(), 0, 'un geste a été refusé')
@@ -121,6 +121,44 @@ async function fondation(page, clic) {
   await clic('[data-a="onglet"][data-k="bande"]')
   await clic('[data-id="recruter"]')
   await largeurDeLaVue(page, '[data-zone="creation.corps"]')
+}
+
+/** Le centre du premier élément de `locator` touche-t-il cet élément au pointeur, une fois amené dans la vue de la page
+ *  (`amener`), ou là où il est ? */
+async function sousLePointeur(locator, amener = true) {
+  if (amener) await locator.scrollIntoViewIfNeeded()
+  return locator.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+  })
+}
+
+// À 1280 × 720, à la souris : chaque échoppe du bourg s'ouvre de sa plaque, chaque héros de la répartition se presse,
+// et la répartition reste fermée par sa raison tant qu'aucune ration n'est choisie. MyEdO/game#5742
+async function echoppeALaSouris(page, clic) {
+  await clic('[data-geste="bourg"]')
+  const echoppes = page.locator('.etapes button').filter({ hasText: /Commercer/ })
+  assert.ok(await echoppes.count() >= 2)
+  for (const b of await echoppes.all()) {
+    assert.ok(await sousLePointeur(b), await b.innerText() + ' sous un autre panneau')
+    assert.ok(await b.evaluate((el) => {
+      const [r, c] = [el, el.closest('.cadre')].map((e) => e.getBoundingClientRect())
+      return r.top >= c.top && r.bottom <= c.bottom
+    }), await b.innerText() + ' hors de son panneau')
+  }
+  await echoppes.last().click()
+  await page.getByRole('button', { name: /^Ajouter · Vivres, 1 jour/ }).click()
+  await clic('[data-element="bouton"][data-id="payer"]')
+  const repartir = page.locator('.compte form [data-a="formulaire"]')
+  assert.equal(await repartir.isDisabled(), true)
+  assert.ok(await repartir.getAttribute('data-bulle'))
+  const heros = page.locator('.compte [data-nom="pid"] button')
+  assert.ok(await heros.count() >= MEMBRES_POUR_LIVRER)
+  for (const h of await heros.all()) assert.ok(await sousLePointeur(h, false), await h.innerText() + ' hors de son panneau')
+  await page.locator('.compte [data-nom="valeur"] button').first().click()
+  await heros.last().click()
+  assert.equal(await repartir.isDisabled(), false)
+  await clic('.compte form [data-a="formulaire"]')
 }
 
 async function interlude(page, clic) {
@@ -200,6 +238,8 @@ async function defenseEnPaysage(page, clic) {
 try {
   await partie(1, (o) => leverLesCandidats(o, 9), fondation)
   console.log('Fondation, sauvegarde manuelle, reprise, combat et retour à la bande vérifiés.')
+  await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), echoppeALaSouris)
+  console.log('Échoppes du bourg et répartition à la souris vérifiées.')
   await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), interlude)
   console.log('Bourg, marchand, banque, fiche, activité reprise et clôture vérifiés.')
   await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), defenseEnPaysage)

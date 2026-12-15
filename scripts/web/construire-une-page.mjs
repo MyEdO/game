@@ -1,24 +1,23 @@
-// Les constructions web du kit commun (`hotes/kit`), par vite. `construireUnePage` construit la page web d'un projet
-// pour le navigateur, sous `sortie` : `noyau.js` (la façade du noyau du projet, et tout module du dépôt qu'elle tire, une
+// Les constructions web du kit commun (`hotes/kit`), par vite, sur les options de `options-de-vite.mjs`.
+// `construireUnePage` construit la page web d'un projet pour le navigateur, sous `sortie` : `noyau.js` (la façade du noyau du projet, et tout module du dépôt qu'elle tire, une
 // seule fois avec ses états de module), `jeu.js` (l'entrée de la page), qui en importe la façade et ces modules par
-// `./noyau.js`, la page `index.html`, sa feuille `pions.css` (les feuilles du thème recollées dans l'ordre de la cascade), le kit
-// commun (`hotes/kit` : `kit.css`, les feuilles qu'il importe, dont sa tête `jetons.css`, et ses polices, sous
-// `polices/`) et la page de recette `recette.html`, la page enveloppée en document complet (`enveloppe`). Lu par
-// l'exception `outillage` de la ligne de `COUCHES` du projet. #5582
+// `./noyau.js`, la page `index.html` en document complet (`enveloppe`), sa feuille `pions.css` (les feuilles du thème
+// recollées dans l'ordre de la cascade) et le kit commun (`hotes/kit` : `kit.css`, les feuilles qu'il importe, dont sa
+// tête `jetons.css`, et ses polices, sous `polices/`). Lu par l'exception `outillage` de la ligne de `COUCHES` du
+// projet. #5582, MyEdO/game#5742
 // `construireLePaquetDuKit` construit le paquet du kit d'une page chargée par `<script>` hors module (`file://`), qui
 // publie les exports de son entrée sous `globalThis.Kit`. #5236
 import { build } from 'vite';
 import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs';
 
 /** Le kit commun que toute page de projet lit à côté d'elle. */
 const KIT = join(dirname(fileURLToPath(import.meta.url)), '../../hotes/kit');
 
-/** Les options de vite communes aux constructions du kit, depuis le dossier `racine`. */
-const options = (racine) => ({ root: racine, configFile: false, publicDir: false, logLevel: 'warn' });
-/** Les options de sortie communes : un paquet minifié pour le navigateur, qui laisse le reste de son dossier. */
-const SORTIE = { emptyOutDir: false, target: 'es2022', minify: true, reportCompressedSize: false };
+/** La sortie d'une page : un paquet minifié pour le navigateur. */
+const SORTIE = { ...SORTIE_DE_VITE, target: 'es2022', minify: true };
 
 /** Les feuilles dans l'ordre de la cascade. Seul l'hôte choisit leurs chemins. */
 const page = 'page.css';
@@ -99,7 +98,7 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
   mkdirSync(sortie, { recursive: true });
   // Un seul paquet aux deux entrées, dont la façade exporte de plus ce que la page tire du dépôt avec elle. #5547
   await build({
-    ...options(racine),
+    ...optionsDeVite(racine),
     plugins: [pointDEntree(resolve(racine, entree)), ...greffons],
     build: {
       lib: { entry: { ...(facade && { noyau: join(racine, facade) }), jeu: join(racine, entree) }, formats: ['es'], fileName: (_format, nom) => `${nom}.js` },
@@ -109,12 +108,10 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
     },
   });
   writeFileSync(join(sortie, feuilleDePage), feuilles.map((f) => readFileSync(f, 'utf8')).join('\n'));
-  writeFileSync(join(sortie, 'index.html'), html);
+  writeFileSync(join(sortie, 'index.html'), enveloppe(html));
   const kit = readFileSync(join(KIT, 'kit.css'), 'utf8');
   for (const feuille of ['kit.css', ...[...kit.matchAll(/@import url\(([^)]+)\)/g)].map(([, url]) => url)]) copyFileSync(join(KIT, feuille), join(sortie, feuille));
   cpSync(join(KIT, 'polices'), join(sortie, 'polices'), { recursive: true });
-  // La page de recette : la page enveloppée, jamais publiée.
-  writeFileSync(join(sortie, 'recette.html'), enveloppe(html));
 }
 
 /**
@@ -129,10 +126,11 @@ const pointDEntree = (entree) => ({
 });
 
 /**
- * Le document complet d'une page `html`, enveloppée comme l'hôte des artefacts l'enveloppe.
+ * Le document complet d'une page `html` : rendu en mode standard, lu en UTF-8, à la largeur de l'appareil.
+ * MyEdO/game#5742
  * @param {string} html
  */
-export const enveloppe = (html) =>
+const enveloppe = (html) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${html}</body></html>`;
 
 /**
@@ -146,7 +144,7 @@ export async function construireLePaquetDuKit(entree, fichier) {
   const atelier = mkdtempSync(join(dirname(fichier), '.paquet-'));
   try {
     await build({
-      ...options(dirname(entree)),
+      ...optionsDeVite(dirname(entree)),
       // Le paquet ne garde de la façade du noyau que ce que son entrée réexporte (`ICON_DEFS`). #5236
       build: { lib: { entry: entree, formats: ['iife'], name: 'Kit', fileName: () => 'kit.js' }, outDir: atelier, ...SORTIE, rollupOptions: { treeshake: { moduleSideEffects: false } } },
     });

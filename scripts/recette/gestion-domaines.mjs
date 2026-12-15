@@ -18,7 +18,7 @@ try {
   const erreurs = []
   page.on('pageerror', (e) => erreurs.push(e.message))
   page.on('requestfailed', (r) => erreurs.push(r.url()))
-  await page.goto(new URL('recette.html', dossier).href)
+  await page.goto(new URL('index.html', dossier).href)
   const clic = (cible) => page.locator(cible).first().click()
   const colonie = () => page.evaluate(() => window.lireLesDomaines().find((d) => d.ici))
   const services = page.locator('.interlude .services')

@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
-import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyOps } from './ops';
 import { applyContraction, applyDiseasePersist, avancerLesMaladies, contractDisease, contractDiseaseOnce, tickDisease, type Disease } from './disease';
 import { resolveWoundsHeal } from './healing';
@@ -42,6 +42,7 @@ const catalogue = catalogueDeTest({
     maladie('mue-du-banc', { mutation: { afterDays: 1, into: fievre } }),
     maladie('persistante-du-banc'),
   ],
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
 });
 const contexte = { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, catalogue };
 const heros = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', ...over });

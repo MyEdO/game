@@ -669,7 +669,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'reduceToZero': return t('codex.op.reductionAZero');
     case 'banish': return t('codex.op.bannissement');
     case 'ignoreStatePenalties': return o.count ? (o.count === 1 ? t('codex.op.ignorerLesMalusDEtat.pire') : t('codex.op.ignorerLesMalusDEtat.pires', { n: o.count })) : t('codex.op.ignorerLesMalusDEtat');
-    case 'freeReroll': return (o.competences ? t('codex.op.relanceGratuite.competence', { noms: o.competences.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') }) : t('codex.op.relanceGratuite'))
+    case 'freeReroll': return (o.competences
+      ? t(o.surEchecSeulement ? 'codex.op.relanceGratuite.surEchec.competence' : 'codex.op.relanceGratuite.competence', { noms: o.competences.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') })
+      : t(o.surEchecSeulement ? 'codex.op.relanceGratuite.surEchec' : 'codex.op.relanceGratuite'))
       + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'critTwice': return t('codex.op.critiqueDouble');
     case 'damageArmour': return t('codex.op.armureEndommagee');
@@ -684,6 +686,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'martyr': return t('codex.op.martyr');
     case 'noBreath': return t('codex.op.sansSouffle');
     case 'noHunger': return t('codex.op.sansFaim');
+    case 'subsisterAvecPeu': return t('codex.op.moitieDesRations');
     case 'ignoreAnimosity': return t('codex.op.ignorerLAnimosite');
     case 'testMod': {
       if (o.duBras) return t('codex.op.modificateurDeTest.bras', { mod: avecSigne(o.amount) });
@@ -1064,13 +1067,14 @@ const sourceNommee = (id: string, cat: Catalogue): string =>
   sourcesDuCatalogue(cat).find((src) => src.id === id)?.label ?? id;
 
 /** La levée de l'effet que l'op `o` a posé : un Trait accordé retiré, un effet durable levé, une Maladresse ignorée
- *  consommée. */
+ *  consommée, une commission livrée. */
 export function humanizeLevee(o: OpLevable, cat: Catalogue = catalogueDuProcessus()): string {
   switch (o.op) {
     case 'grantTrait': return t('codex.op.retraitDeTrait', { trait: traitLisible(o.trait, undefined, cat) });
     case 'effetDurable': return t('codex.op.retraitDEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
     case 'maladresseIgnoree': return t('codex.op.retraitDeMaladresseIgnoree');
     case 'loseTurn': return t('codex.op.tourRendu', { quoi: quoiDuTourPerdu(o) });
+    case 'commission': return t('codex.op.retraitDeCommission');
   }
   return assertNever(o);
 }
@@ -1143,6 +1147,7 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'roleSansTitulaire': return t('sansObjet.roleSansTitulaire', { name, role: refLabel('crewRoles', { id: r.role }, undefined, cat) });
     case 'sansVolontaire': return t('eff.volontairesAucun', { question: name });
     case 'pillageSansCargaison': return t('sansObjet.pillageSansCargaison', { name });
+    case 'salissuresAuPire': return t('sansObjet.salissuresAuPire', { name, niveau: r.niveau });
     case 'bourseIntacte': return t('if.noPurseEvent');
     case 'marinSansFiche': return t('sansObjet.marinSansFiche', { name });
     case 'chuteSansDegat': return t('fall.jumpSafe', { name });
@@ -1173,7 +1178,8 @@ const CLE_DU_MOTIF = {
   aucuneBlessureARestaurer: 'sv.aucuneBlessureARestaurer',
   entretienSansNavire: 'sact.entretienSansNavire',
   entretienIndisponible: 'sact.entretienIndisponible',
-} as const satisfies Record<Exclude<RaisonDuRefus['motif'], 'nonTentable' | 'pose' | 'bourseInsuffisante' | 'sansMise'>, MsgKey>;
+  offreRetiree: 'lm.offreAbsente',
+} as const satisfies Record<Exclude<RaisonDuRefus['motif'], 'nonTentable' | 'pose' | 'bourseInsuffisante' | 'sansMise' | 'contenance'>, MsgKey>;
 
 /** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
  *  action. */
@@ -1189,6 +1195,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
     case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
     case 'sansMise': return t('sact.tradeNoStake', { name: r.qui });
+    case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });
     default: return t(CLE_DU_MOTIF[r.motif]);
   }
 }

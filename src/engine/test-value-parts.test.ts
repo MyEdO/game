@@ -8,7 +8,7 @@ import { COND, passivePartLine, poserLEtat } from './conditions';
 import { talentPassiveMods } from './talentEffects';
 import { etats, findMutationById, qualities, refLabel, skills, spells, talents, trappings, traits } from '../data';
 import type { Combatant, CharKey, SkillInstance } from './types';
-import { RULE_REF } from './ruleRefs';
+import { refDeRegle } from './reglesChiffrees';
 import { t } from '../i18n';
 
 /**
@@ -306,7 +306,7 @@ describe('#1153 — `testValueParts` décompose EXHAUSTIVEMENT `testValue` (socl
 
   it('D1 bis — la Faim renvoie à sa règle (LDB 18 l.342)', () => {
     const affame = hero({ characteristics: { force: 40 } as Combatant['characteristics'], hunger: { days: 3, tests: 0, failures: 2 } } as Partial<Combatant>);
-    expect(volatileCharLines(affame, 'force').map((l) => [l.label, l.ref])).toEqual([[refLabel('regles', RULE_REF['faim-et-soif']), RULE_REF['faim-et-soif']]]);
+    expect(volatileCharLines(affame, 'force').map((l) => [l.label, l.ref])).toEqual([[refLabel('regles', refDeRegle('faim-et-soif')), refDeRegle('faim-et-soif')]]);
   });
 
   /** Le NOM n'a AUCUNE exception : c'est l'entité attachée qui le porte, elle l'a toujours. */

@@ -10,22 +10,21 @@
  * réconciliable) vit dans `damageVesselHull`/`healVesselHull` (`seaVoyageFlow.ts`, réutilisées par
  * `riverVoyageFlow.ts`) — UNE écriture par appel, jamais un chemin bare parallèle.
  */
-import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
-import { applyOps } from '../../engine/ops';
+import { applyOps, type OpsCtx } from '../../engine/ops';
 import { battleRng } from '../battleRng';
 
 /** Inflige `amount` Dégâts de coque (valeur finale, ignore BE+PA) au Combattant-coque. Mute `hull` en
- *  place ; renvoie le journal `applyOps`. */
-export function damageHull(hull: Combatant, amount: number, idNeuf: FabriqueDId): EntreeDuJournal[] {
+ *  place ; renvoie le journal `applyOps`, ses faits sous la source de `lot` (`sourceDuLot`). */
+export function damageHull(hull: Combatant, amount: number, lot: Pick<OpsCtx, 'idNeuf' | 'label' | 'source'>): EntreeDuJournal[] {
   if (amount <= 0) return [];
-  return applyOps(hull, [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }], { idNeuf, rng: battleRng(), auteurId: null });
+  return applyOps(hull, [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }], { ...lot, rng: battleRng(), auteurId: null });
 }
 
 /** Restaure `amount` Blessures de coque (plafonné au max) au Combattant-coque. Mute `hull` en place ;
- *  renvoie le journal `applyOps`. */
-export function healHull(hull: Combatant, amount: number, idNeuf: FabriqueDId): EntreeDuJournal[] {
+ *  renvoie le journal `applyOps`, ses faits sous la source de `lot` (`sourceDuLot`). */
+export function healHull(hull: Combatant, amount: number, lot: Pick<OpsCtx, 'idNeuf' | 'label' | 'source'>): EntreeDuJournal[] {
   if (amount <= 0) return [];
-  return applyOps(hull, [{ op: 'heal', amount }], { idNeuf, rng: battleRng(), auteurId: null });
+  return applyOps(hull, [{ op: 'heal', amount }], { ...lot, rng: battleRng(), auteurId: null });
 }

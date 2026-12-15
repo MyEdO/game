@@ -169,8 +169,10 @@ export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalog
 }
 
 /** Couvert de qui se tient sur le pont de la coque `hull` : le plus protecteur entre celui du poste qu'il sert (gun-port
- *  authoré, `poste`) et celui des Améliorations de la coque (`navalDeckCover`). MDG 12 l.362-364 ; MSRC 12 l.85 ;
- *  MSRC 12 l.111 ; AA 10 l.23. PUR. */
+ *  authoré, `poste`), celui des Améliorations de la coque (`navalDeckCover`) et la Pénalité de Couvert propre à son
+ *  type (`hull.couvertPenalty`). AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111. PUR. */
 export function couvertDuPoste(hull: Combatant, poste: { cover?: DeckCoverClass } = {}, cat: Catalogue = catalogueDuProcessus()): CoverClass {
-  return couvertLePlusProtecteur(poste.cover ?? 'none', navalDeckCover(hullNavalTraits(hull, cat), cat));
+  const coque = entreeDe('vehicles', hull.creatureId, cat)?.hull?.couvertPenalty;
+  const sources: CoverClass[] = [poste.cover ?? 'none', navalDeckCover(hullNavalTraits(hull, cat), cat), coque ? couvertDepuisDifficulte(coque) : 'none'];
+  return sources.reduce(couvertLePlusProtecteur);
 }

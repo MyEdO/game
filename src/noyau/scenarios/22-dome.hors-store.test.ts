@@ -1,4 +1,5 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/22-dome';
@@ -69,7 +70,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
     expect(archer.weapons?.some((w) => w.type === 'distance'), 'l’arc vient de la DONNÉE du scénario').toBe(true);
     const b = banc.getState().battle!;
     const avant = b.log.length;
-    banc.setState({ battle: { ...b, turn: b.order.indexOf(archer.id), acted: false, action: null, movementUsed: 0 } });
+    donnerUnTourNeuf(banc, archer.id);
     runEnemyAI(banc.getState, banc.setState, archer.id);
     banc.reprendreLesEnAttente();
     const lignes = banc.getState().battle!.log.slice(avant);

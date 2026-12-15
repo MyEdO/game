@@ -47,6 +47,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Tests', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'test-critiques-doubles', label: 'Succès / échec stupéfiants', ref: 'LDB 12 l.127',
     group: 'Tests', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'test-etendu-dr-minimum', label: 'Tests étendus : DR 0 = ±1 minimum', ref: 'LDB 12 l.185',
+    group: 'Tests', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'test-largeur-bandes-auto', label: 'Largeur des bandes automatiques', ref: 'LDB 12 l.32',
     group: 'Tests', kind: 'param', default: 5, min: 0, max: 10 },
   { type: 'reglesOptionnelles', id: 'maladie-mode', label: 'Utilisation des maladies', ref: 'LDB 20 l.35',
@@ -67,6 +69,25 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'param', default: 0.5, min: 0, max: 1 },
   { type: 'reglesOptionnelles', id: 'espace-clos-seuil', label: 'Seuil de l’espace clos', ref: 'LDB 14 l.74',
     group: 'Combat', kind: 'param', default: 6, min: 1, max: 8 },
+];
+
+/** La Guérison des Blessures que tout repos, toute avance d'horloge et tout soin lisent (`momentDeLaRecuperation`,
+ *  `plaiesOuvertesActives`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.294-300 ; CRB 038 l.13-35 */
+export const REGLES_DE_GUERISON: NonNullable<LivreDeTest['regles.json']> = [
+  { id: 'guerison-des-blessures', type: 'regles', label: 'Guérison des Blessures', desc: 'Guérison de fixture.',
+    source: { book: 'livre-de-base', page: 181 },
+    momentDeLaRecuperation: 'apresLeSommeil', soinDesAnimauxParSoinAuxAnimaux: false, maladresseDuSoin: false, plaiesOuvertes: false,
+    variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 },
+      momentDeLaRecuperation: 'finDuJour', soinDesAnimauxParSoinAuxAnimaux: true, maladresseDuSoin: true, plaiesOuvertes: true }] },
+];
+
+/** La Faim et la Soif que tout entretien et tout Test de privation lisent (`penaliteDEchec`, `chuteSansCritique`, rangée
+ *  `test-suivant`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.336-342 ; CRB 037 l.61-67 */
+export const REGLES_DE_FAIM_ET_SOIF: NonNullable<LivreDeTest['regles.json']> = [
+  { id: 'faim-et-soif', type: 'regles', label: 'Faim et Soif', desc: 'Privation de fixture.', source: { book: 'livre-de-base', page: 181 },
+    penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', valeur: -10, famille: 'jet' }],
+    variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 }, penaliteDEchec: 'desavantage', chuteSansCritique: true,
+      rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }] }] },
 ];
 
 /** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */

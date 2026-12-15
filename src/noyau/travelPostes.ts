@@ -216,12 +216,11 @@ function bandeDePostes(get: Get, postes: readonly (readonly [Combatant, StagePos
     if (!def) continue;
     const spec = travelActivitySpec(hero, def, { skillMod: weatherModOf(def, weather), stages, freeSkill: posting.freeSkill });
     if (!spec) continue; // poste non tenu (`postingTenu`, EDOC 8 l.172)
-    // Test étendu DÉJÀ ACHEVÉ (LDB 12 l.170-186 : un Test étendu SE TERMINE à la cible — il ne se relance
-    // PAS chaque jour, sinon le cumul déborde son plafond « 5/2 », « 6/2 » à chaque re-complétion) : le
-    // poste n'a plus d'objet → un pas d'AFFICHAGE « achevée », aucun jet ni accumulation (F1).
-    if (spec.drTarget != null && (plan?.extendedProgress ?? 0) >= spec.drTarget) {
+    // LDB 12 l.170-186
+    const cumul = plan?.extendedProgress ?? 0;
+    if (spec.drTarget != null && cumul >= spec.drTarget) {
       steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePosteFini', actorId: hero.id, icon: POSTE_ICON[def.id] ?? 'voyage/boussole',
-        label: dataLabel(def.label), outcome: recapDe([ligneDeTexte(t('tp.activityDone', { label: def.label, dr: spec.drTarget }))]) }));
+        label: dataLabel(def.label), outcome: recapDe([{ sorte: 'etendu', test: 'activite', objet: dataLabel(def.label), cumul, cible: spec.drTarget }]) }));
       continue;
     }
     if (spec.target == null) {
@@ -438,7 +437,7 @@ export const GENRES_HOTES = ['etapePosteFini'] as const;
  *  des rangées comme leurs barres), et les camps de TOUTE l'Étape avec l'indice du premier camp neuf, celui que la chaîne
  *  de camp ouvre (`etapePosteCamp` relit la liste entière). Lu par son application.
  *  EDOC 8 l.161, l.180 ; LDB 12 l.170-185 */
-function bilanDeLEtape(s: Jeu, stages: number, depuis: number) {
+function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, stages: number, depuis: number) {
   const plan = s.travelPlan;
   const tous = plan?.stage?.results;
   if (!plan || !tous) return null;
@@ -451,15 +450,16 @@ function bilanDeLEtape(s: Jeu, stages: number, depuis: number) {
     fourrages: [...fourrages],
     camps: aggregateActivityOutcomes(tous).aRepartir.campCare ?? [],
     premierCamp: aggregateActivityOutcomes(tous.slice(0, depuis)).aRepartir.campCare?.length ?? 0,
-    carte: jetsDeCarte.length ? carteDeLEtape(jetsDeCarte, plan.extendedProgress ?? 0, cible) : null,
+    carte: jetsDeCarte.length ? carteDeLEtape(jetsDeCarte, plan.extendedProgress ?? 0, cible, s.catalogue) : null,
   };
 }
 
-/** La progression des `jets` de carte depuis `prev` vers `cible`, et le jet qui l'achève (`acheveur`). EDOC 8 l.161 ;
- *  LDB 12 l.170-185 */
-function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number) {
-  const { cloture, ...progres } = extendedTestSteps(prev, jets, cible, getTestPolicy().coeur);
-  return { cible, ...progres, acheveur: cloture === undefined ? undefined : jets[cloture] };
+/** La progression des `jets` de carte depuis `prev` vers `cible`, le jet qui l'achève (`acheveur`), et `objet`, l'Activité
+ *  du premier jet telle que le groupe la connaît. EDOC 8 l.161 ; LDB 12 l.170-185 */
+function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number, cat: Catalogue) {
+  const { cloture, ...progres } = extendedTestSteps(prev, jets, cible, getTestPolicy(cat));
+  const objet = dataLabel(garanti(activityById(jets[0].activityId, cat), jets[0].activityId, 'Activité du Test étendu').label);
+  return { cible, objet, ...progres, acheveur: cloture === undefined ? undefined : jets[cloture] };
 }
 
 /** Applique à l'auteur du jet `acheveur`, qui achève un Test étendu, ce que son Activité déclare à l'achèvement
@@ -471,11 +471,6 @@ function appliquerLAchevement(get: Get, acheveur: JetDEtendu): Applique {
   return ops && auteur ? appliquerLesOpsDeLActivite(get, auteur, def, ops) : [];
 }
 
-/** Les lignes du bilan `b` : les cartes. */
-function lignesDuBilan(b: NonNullable<ReturnType<typeof bilanDeLEtape>>): string[] {
-  return b.carte ? [b.carte.done ? t('tp.mapDone', { dr: b.carte.cible }) : b.carte.echoue ? t('tp.mapFailed') : t('tp.mapProgress', { total: b.carte.total, target: b.carte.cible })] : [];
-}
-
 /** Solde le bilan `bilanDeLEtape(depuis)` : les rations, la progression des cartes, et la chaîne de camp insérée.
  *  EDOC 8 l.145, l.161, l.180 ; LDB 09 l.558-560 */
 function solderLeBilan(get: Get, set: Set, stages: number, depuis: number): { applique: Applique; insert: BuiltCascadeStep[] } | undefined {
@@ -483,13 +478,22 @@ function solderLeBilan(get: Get, set: Set, stages: number, depuis: number): { ap
   if (!bilan) return undefined;
   const vivants = get().party.filter((x) => !x.dead && !x.outOfRencontre);
   const rations = bilan.fourrages.flatMap(([id, n]) => donnerLesRations(vivants, n, get().forgerUnId, get().catalogue, { entite: { kind: 'activite', id } }));
-  // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
-  if (bilan.carte) set({ travelPlan: { ...get().travelPlan!, extendedProgress: bilan.carte.done ? bilan.carte.cible : bilan.carte.echoue ? 0 : bilan.carte.total } }); // CRB 076 l.113
-  const acheve = bilan.carte?.acheveur ? appliquerLAchevement(get, bilan.carte.acheveur) : [];
+  const { carte } = bilan;
+  let etendu: Applique = [];
+  let acheve: Applique = [];
+  if (carte) {
+    // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
+    const cumul = carte.done ? carte.cible : carte.echoue ? 0 : carte.total; // CRB 076 l.113
+    set({ travelPlan: { ...get().travelPlan!, extendedProgress: cumul } });
+    acheve = carte.acheveur ? appliquerLAchevement(get, carte.acheveur) : [];
+    const activite = { sorte: 'etendu', test: 'activite', objet: carte.objet, cumul, cible: carte.cible } as const;
+    if (carte.echoue) etendu = [{ ...activite, echoue: true }];
+    else if (!acheve.length) etendu = [activite];
+  }
   set({ party: [...get().party] });
   const insert: BuiltCascadeStep[] = [];
   pousseSi(insert, choixDuCamp(get(), bilan.camps, bilan.premierCamp));
-  return { applique: [...rations, ...lignesDuBilan(bilan).map((x) => ligneDeTexte(x)), ...acheve], insert };
+  return { applique: [...rations, ...etendu, ...acheve], insert };
 }
 
 function soinDuCamp(campeur: Combatant, patient: Combatant, soignes: readonly string[], cat: Catalogue): number {

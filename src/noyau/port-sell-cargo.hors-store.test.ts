@@ -17,6 +17,7 @@ import { entreeDeRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { humanizeRefus } from './codex/humanize';
 import { toMoney } from '../engine/money';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,7 +52,7 @@ function setup(port: PortProfile, party: Combatant[], enc = 40): void {
     party, scene,
     battle: null,
     worldMap: { id: 'm', nom: 'x', places: [{ id: 'P', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'scene-P' }, port }], routes: [] },
-    vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc, basePriceGold: 10 }], lastVoyageMilles: 0 },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc, basePriceGold: 10 }], lastVoyageMilles: 0 },
     port: { placeId: 'P', label: 'Port', port: structuredClone(port), offers: [] },
     journal: [],
     pendingCascade: null,
@@ -93,7 +94,7 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     await drain();
     expect(get().pendingCascade).toBeNull();
     expect(get().vessel!.cargo).toHaveLength(0); // lot ENTIER vendu
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /vendus.*: (?!0 sc)\S/.test(l))).toBe(true); // revenu conclu (> 0)
+    expect(faitsDe(get().journal).some((f) => f.genre === 'argent' && f.valeur > 0)).toBe(true); // revenu conclu (> 0)
     expect(get().journal.map((e) => texteDe(e)).some((l) => /Aucun marchandeur — prix d’offre pris tel quel/.test(l))).toBe(true);
   });
 
@@ -161,7 +162,7 @@ function setupBuy(party: Combatant[], offerEnc = 20, basePrice = 10): void {
     party, scene,
     battle: null,
     worldMap: { id: 'm', nom: 'x', places: [{ id: 'P', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'scene-P' }, port }], routes: [] },
-    vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [], lastVoyageMilles: 0 },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [], lastVoyageMilles: 0 },
     port: { placeId: 'P', label: 'Port', port: structuredClone(port), offers: [{ cargoId: 'bois-mer', label: 'Bois', enc: offerEnc, basePrice, surplus: false }] },
     journal: [],
     pendingCascade: null,
@@ -175,7 +176,7 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
   it('groupe VIDE / sans bourse → refusé AVANT tout jet : la bourse ne couvre pas le prix plancher (MDG 15 l.335)', () => {
     // Sans marchandeur, le plancher est le prix plein : 10 Enc × 10 CO. Aucune bourse → refus du devis.
     setupBuy([]);
-    acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 10);
+    acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 10);
     expect(get().pendingCascade).toBeNull(); // aucun Test de Marchandage ouvert
     expect(get().vessel!.cargo).toHaveLength(0);
     expect(get().refus?.texte).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 100 }) }));
@@ -185,7 +186,7 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
     setSkill(hero, 'marchandage', 90);
     setupBuy([hero]);
-    acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 10);
+    acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 10);
     // Le Marchandage doit se résoudre dans la modale AVANT tout embarquement : cale intacte, cascade ouverte.
     expect(get().pendingCascade).not.toBeNull();
     expect(get().vessel!.cargo).toHaveLength(0);
@@ -196,7 +197,7 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
     setSkill(hero, 'marchandage', 90);
     setupBuy([hero]);
     const before = partyMoneyTotal(get).gold;
-    acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 10);
+    acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 10);
     await drain();
     expect(get().pendingCascade).toBeNull();
     expect(get().vessel!.cargo).toHaveLength(1);
@@ -208,14 +209,14 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
     setSkill(hero, 'marchandage', 90);
     setupBuy([hero]);
-    acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 10);
+    acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 10);
     await drain();
     const spentA = 5000 - partyMoneyTotal(get).gold;
 
     const hero2 = tousLesHerosDeScenario(idsDeTest)[0];
     setSkill(hero2, 'marchandage', 90);
     setupBuy([hero2]);
-    acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 10);
+    acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 10);
     await drain();
     const spentB = 5000 - partyMoneyTotal(get).gold;
 
@@ -234,7 +235,7 @@ describe('Marchandage portuaire et Négociateur (MDG 15 l.335/385 → LDB 59 l.4
     hero.talents = [...hero.talents, { talentId: 'negociateur', times: 1 }];
     setSkill(hero, 'marchandage', 90);
     setupBuy([hero]);
-    lesDesA(1, 95, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20));
+    lesDesA(1, 95, () => acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 20));
     expect(marchandeEtLit(deDuMarchandeur(marchander(get), 6))).toBe(-30);
   });
 

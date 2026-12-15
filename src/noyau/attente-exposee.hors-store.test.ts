@@ -22,7 +22,7 @@ const documents = {
     temperatures: TEMPERATURES_DE_TEST.map(({ id, label, testEveryHours, difficulty, exposure, source }) =>
       ({ id, label, testEveryHours, difficulty, exposure, source })),
   },
-  'stakes.json': ['exposition-nocturne', 'exposition-crb', 'soif-crb'].map((id) => ({
+  'stakes.json': ['exposition-nocturne', 'soif'].map((id) => ({
     id, type: 'stakes' as const, label: id, cascade: 'nuit' as const, template: 'Résister.', form: 'descripteur' as const,
     source: { book: 'core-rulebook-5e', page: 170 },
   })),

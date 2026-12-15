@@ -177,7 +177,7 @@
     "rightCumulativePenalty": -5,
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "ch.5 « Navigation fluviale » — TABLEAU DES VENTS, notes 4-5 (l.40-41)."
     }
   },
@@ -185,7 +185,7 @@
     "navPenalty": -20,
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "ch.5 « Navigation fluviale » — TABLEAU DES VENTS, note 5 (l.41)."
     }
   },
@@ -195,7 +195,8 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
       "note": "ch.5 « Navigation fluviale » — S’échouer (l.97-99)."
-    }
+    },
+    "maison": "MSRC 7 l.99 (« Il doit être tiré afin d'être remis à l'eau ») et MDG 13 l.473 (« Le vaisseau ne peut plus bouger jusqu'à ce qu'il soit dégagé du péril ») tiennent le bateau échoué tant que le Test de Force n'a pas réussi, sans dire quand un Test raté se retente : défaut maison = un nouvel essai par jour de voyage, comme le dégagement en mer (#6869)."
   },
   "permanentRepairCarpenterPenalty": -10,
   "permanentRepairGoldPerDamage": 1,

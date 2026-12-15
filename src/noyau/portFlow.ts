@@ -24,7 +24,7 @@ import { ouvrirEtal } from './etalLotFlow';
 import { estBateauFluvial, lieuDuGroupe, placeById, portDuLieu, type MapPlace } from './worldMap';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
-import type { Applique } from '../engine/faits';
+import { entreeDeFait, faitDEquipage, type Applique } from '../engine/faits';
 import {
   appliqueDuChoixDeNegoce,
   marchandeurDuGroupe,
@@ -48,8 +48,11 @@ import {
   type IssueConclue,
   type IssueDuNegoce,
 } from './negoceDeCargaison';
-import { toBrass, fromBrass, formatMoney, PA_PER_CO, toMoney, priceToMoney, type Money } from '../engine/money';
-import { payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, type EtatDesConditions } from './bourseFlow';
+import { toBrass, fromBrass, PA_PER_CO, toMoney, priceToMoney, type Money } from '../engine/money';
+import {
+  payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, mouvementDeLaBourseDuGroupe, perHead,
+  porteursDeLaCotisation, type EtatDesConditions,
+} from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './merchantFlow';
 import { refuserGeste } from './refusVisible';
 import type { CrewRoleData } from '../data';
@@ -59,8 +62,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { ajouterDeLEau, ajouterDesRations } from './navireOps';
-import { applyVesselCrewLoss, inscrireLesRecrues } from './shipCrew';
+import { ajouterDeLEau, ajouterDesRations, navireVise } from './navireOps';
+import { applyVesselCrewLoss, inscrireLesRecrues, shipboardSouls } from './shipCrew';
 import { t } from '../i18n';
 import { soldeDuRole, weeklyCrewWageBrass } from '../engine/crewMorale';
 import {
@@ -83,7 +86,7 @@ import { vivrePerissable, type QuantitesDeVivres } from '../engine/provisions';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
-import { CAMPAIGN_VESSEL_CARRIER_ID } from './carriers';
+import { faitsDeCargaison } from './carriers';
 
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -220,7 +223,7 @@ export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
   const plancherGold = termes?.prixGoldAu(consigne ?? -remiseMaximaleDeMarchandage(s.party, cat)) ?? 0;
   const base = { enc: want, max, estimationGold: termes?.prixGoldAu(consigne ?? 0) ?? 0, plancherGold, surcharge: want > libre, offre };
   const refus = !offre || !s.vessel ? t('port.offreAbsente')
-    : porteurId !== CAMPAIGN_VESSEL_CARRIER_ID ? t('port.horsDuNavire') : want <= 0 ? humanizeRefus({ motif: 'calePleine' })
+    : porteurId !== s.vessel.uid ? t('port.horsDuNavire') : want <= 0 ? humanizeRefus({ motif: 'calePleine' })
     : termes?.refus?.raison ?? refusDit(refusDuMontant(s, toMoney({ gold: plancherGold })));
   return refus === null && offre ? { ...base, offre, refus } : { ...base, refus: refus ?? t('port.offreAbsente') };
 }
@@ -323,7 +326,12 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
   const prix = prixAu(issue.pct);
   const refusDeLaBourse = refusDuMontant(s, prix);
   if (refusDeLaBourse) return refusDuNegoce([...ligneDuPrixTelQuel(issue), entreeDeRefus(refusDeLaBourse), ...entreesDuNegoce(issue, 'achat', prixAu)]);
-  const lignes = [...ligneDuPrixTelQuel(issue), ligneDeTexte(t('port.loaded', { enc, label: offre.label, money: formatMoney(prix) }))];
+  const source = { libelle: t('port.actionBuy') };
+  const lignes = [
+    ...ligneDuPrixTelQuel(issue),
+    ...faitsDeCargaison(s, vessel.uid, [{ cargoId: a.cargoId, enc }], cargoTotalEnc(vessel.cargo ?? []) + enc, source),
+    ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(s), toBrass(prix)), -1, source),
+  ];
   const capacity = entreeDe('vehicles', vessel.vehicleId, cat)?.ship?.capacity ?? 0;
   const over = cargoOverload(cargoTotalEnc(vessel.cargo ?? []) + enc, capacity, cat);
   if (over.palierId) lignes.push(ligneDeTexte(t('port.overloaded', { pct: over.ratioPct, label: over.label, m: over.mMod, dr: over.drDeManoeuvre })));
@@ -422,16 +430,20 @@ const prixDuMarchandageDeVenteAuPort = (s: Jeu, step: CascadeStep): PrixAu => {
 /** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, son prix (`termesDeVenteAuPort`).
  *  SOURCE UNIQUE de l'étape de conclusion, qui l'affiche, et de son application. Le prix fait par le Marchandage est un
  *  fait de son étape (`appliqueDuMarchandageDeVente`). PUR. */
-function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAuPort, issue: IssueConclue): DecisionDuNegoce<{ vessel: CampaignVessel; lot: CargoLot; prix: Money }> {
+function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAuPort, issue: IssueConclue): DecisionDuNegoce<{ vessel: CampaignVessel; lot: CargoLot; prix: Money; credits: Record<string, Money> }> {
   const cale = lotALaCale(s, v.lotId);
   if (!cale) return refusDuNegoce([]);
   const { vessel, lot } = cale;
-  const label = findCargoById(lot.cargoId, catalogueDu(s))?.label ?? lot.cargoId;
   const { prixAu, refus } = termesDeVenteAuPort(s, v, lot);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const lignes = [...ligneDuPrixTelQuel(issue), ligneDeTexte(t('port.sold', { enc: v.sellEnc, label, pct: v.offerPct, money: formatMoney(prix) }))];
-  return { refus: false, vessel, lot, prix, applique: lignes };
+  const credits = perHead(s.party, prix);
+  const source = { libelle: t('port.actionSell') };
+  return { refus: false, vessel, lot, prix, credits, applique: [
+    ...ligneDuPrixTelQuel(issue),
+    ...faitsDeCargaison(s, vessel.uid, [{ cargoId: lot.cargoId, enc: -v.sellEnc }], cargoTotalEnc(vessel.cargo ?? []) - v.sellEnc, source),
+    ...faitsDuMouvement(s, credits, 1, source),
+  ] };
 }
 
 /** Conclut la VENTE décidée par `decisionDeVenteAuPort` : retire le lot (ou la fraction vendue) de la cale, crédite
@@ -441,7 +453,7 @@ function conclureLaVenteAuPort(get: Get, set: Set, v: VenteAuPort, issue: IssueC
   if (d.refus) return d.applique;
   const { vessel, lot } = d;
   const nextCargo = v.sellEnc >= lot.enc ? (vessel.cargo ?? []).filter((l) => l.uid !== v.lotId) : (vessel.cargo ?? []).map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
-  distributeCredit(get, set, d.prix);
+  distributeCredit(get, set, d.prix, d.credits);
   set({ vessel: { ...vessel, cargo: nextCargo } });
   return d.applique;
 }
@@ -581,7 +593,7 @@ function dechargerLeLot(get: Get, set: Set, uid: string): EntreeDuJournal[] {
   const cargo = (vessel.cargo ?? []).flatMap((l) => (l.uid !== uid ? [l] : l.enc > perdus ? [{ ...l, enc: l.enc - perdus }] : []));
   const { perteAuDechargement: _p, ...reste } = vessel;
   set({ vessel: { ...reste, cargo } });
-  return [ligneDeTexte(t('eff.perteDechargee', { enc: perdus, cargo: findCargoById(lot.cargoId, get().catalogue)?.label ?? lot.cargoId }))];
+  return perdus ? faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: -perdus }], cargoTotalEnc(cargo), { libelle: t('eff.sourcePerteAuDechargement') }) : [];
 }
 
 /** Refus de brader le lot `cargoId` au port ouvert : port qui ne rachète pas ce lot (`dumpingPricePct` nul,
@@ -625,12 +637,15 @@ export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   if (decharger(get, set, lotId)) return;
   const { vessel, lot } = garanti(lotALaCale(get(), lotId), lotId, 'lot bradé');
   const pct = garanti(termes.pct, lot.cargoId, 'pourcentage de bradage');
-  const label = findCargoById(lot.cargoId, get().catalogue)?.label ?? lot.cargoId;
   const prix = prixBradeAuPort(lot, pct, termes.facteur);
   const nextCargo = (vessel.cargo ?? []).filter((l) => l.uid !== lotId);
-  distributeCredit(get, set, prix);
+  const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix));
   set({ vessel: { ...vessel, cargo: nextCargo } });
-  log(get, set, [ligneDeTexte(t('port.dumped', { enc: lot.enc, label, pct, money: formatMoney(prix) }))]);
+  const source = { libelle: t('ecran.marche.braderie') };
+  log(get, set, [
+    ...faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: -lot.enc }], cargoTotalEnc(nextCargo), source),
+    ...faitsDuMouvement(get(), credits, 1, source),
+  ]);
 }
 
 /** Rôles recrutables à quai : ceux dont le profil porte un barème d'embauche (`soldeDuRole`, MDG 14 l.293-302). */
@@ -655,7 +670,7 @@ export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refus
  *  dans le roster `vessel.crew` (`CrewHire[]`, #216). La solde HEBDOMADAIRE (`soldeDuRole`,
  *  MDG 14 l.293-302) est prélevée à l'entretien (`resolveVesselWeek`) : le moteur ne débite JAMAIS à
  *  l'embauche (aucune avance dans le modèle), la bourse ne bouge pas ici. Un rôle sans barème n'est
- *  pas recrutable. Renvoie le journal (ligne de solde totale recalculée). */
+ *  pas recrutable. Renvoie le journal (fait `equipage` `recrue`, solde totale recalculée). */
 export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1): EntreeDuJournal[] {
   const etat = get();
   const refus = refusDEmbauche(roleId, refusDit(refusDeGesteAQuai(etat)), etat.catalogue);
@@ -667,7 +682,11 @@ export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1)
   const recrute = inscrireLesRecrues(vessel, roleId, count, etat.catalogue);
   if (!recrute.admis) { refuserGeste(get, set, t('eff.equipageComplet')); return []; }
   set({ vessel: recrute.vessel });
-  const lines = [ligneDeTexte(t('port.hired', { count: recrute.admis, role: role.label, wage: formatMoney(priceToMoney(solde.weekly)), total: formatMoney(fromBrass(weeklyCrewWageBrass(recrute.vessel.crew, etat.catalogue))) }))];
+  const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de l’embauche');
+  const { crew: effectif } = shipboardSouls(get());
+  const lines = [entreeDeFait(coque, faitDEquipage(coque, 'recrue', recrute.admis, effectif, effectif + (recrute.vessel.crewLost ?? 0), {
+    role: { id: role.id, nom: role.label }, solde: weeklyCrewWageBrass(recrute.vessel.crew, etat.catalogue),
+  }))];
   log(get, set, lines);
   return lines;
 }
@@ -682,12 +701,9 @@ export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1)
   const vessel = garanti(get().vessel, 'vessel', 'navire du débarquement');
   const inscrits = (vessel.crew ?? []).reduce((n, h) => n + (h.roleId === roleId ? h.count : 0), 0);
   const demandes = Math.max(0, Math.min(Math.floor(count), inscrits));
-  const { variation } = applyVesselCrewLoss(get, set, demandes, { roleId, registre: 'crew' });
-  if (!variation) return [];
-  const role = entreeDe('crewRoles', roleId, cat);
-  const lines = [ligneDeTexte(t('port.dismissed', { count: variation, role: role?.label ?? roleId, total: formatMoney(fromBrass(weeklyCrewWageBrass(get().vessel?.crew, cat))) }))];
-  log(get, set, lines);
-  return lines;
+  const { applique } = applyVesselCrewLoss(get, set, demandes, { roleId, registre: 'crew' }, 'congedie');
+  log(get, set, applique);
+  return applique;
 }
 
 /** Les vivres de la cale qui s'achètent à quai, au prix de l'unité (ration-jour) : ceux que le catalogue fait tenir
@@ -737,12 +753,13 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
 export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeVivres, tonneaux: number): EntreeDuJournal[] {
   const devis = devisDAvitaillement(get(), quantites, tonneaux);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return []; }
-  payFromGroup(get, set, devis.total, { motif: 'avitaillement' });
+  const debits = garanti(payFromGroup(get, set, devis.total, { motif: 'avitaillement' }), 'avitaillement', 'débit de l’avitaillement que le devis couvre');
   const achats = (Object.entries(quantites) as [Id<'trapping'>, number][]).filter(([, n]) => n > 0);
+  const source = { libelle: t('ecran.escale.avitailler') };
   const lines = [
-    ligneDeTexte(t('port.avitaille', { rations: achats.reduce((s, [, n]) => s + n, 0), tonneaux, cost: formatMoney(devis.total) })),
-    ...achats.flatMap(([id, n]) => ajouterDesRations(get, set, n, id)),
-    ...(tonneaux > 0 ? ajouterDeLEau(get, set, tonneaux) : []),
+    ...achats.flatMap(([id, n]) => ajouterDesRations(get, set, n, id, source)),
+    ...(tonneaux > 0 ? ajouterDeLEau(get, set, tonneaux, source) : []),
+    ...faitsDuMouvement(get(), debits, -1, source),
   ];
   get().ecrireAuJournal(lines);
   return lines;

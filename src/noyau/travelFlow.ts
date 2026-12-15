@@ -72,8 +72,10 @@ import { ouvrirChute, jouerFlowEntier, applyEffectsLoot } from './combatEffects'
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
+import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
+import { rollTest, testDetail, type TestResult } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import type { Applique } from '../engine/faits';
 import type { Money } from '../engine/money';
@@ -107,7 +109,7 @@ import {
   synchroniserAvariesDuNavire,
   coqueDuNavireDeCampagne,
 } from './seaVoyageFlow';
-import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
+import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente, type RiverVoyageState } from './riverVoyageFlow';
 import type { BuiltCascadeStep } from './stepBrand';
 import { sommeDesModificateursDR, verser, type Combatant, type Difficulty, type ModificateursDuTest } from '../engine/types';
 
@@ -129,6 +131,7 @@ import {
 } from '../engine/journal';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { hasCondition, poserLEtat } from '../engine/conditions';
 import { humanizeRefus } from './codex/humanize';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
@@ -196,8 +199,6 @@ export interface TravelPlan {
   /** Allure EDOC (règle `voyage-allures`) : en selle = pas/trot/galop (EDOC 07 l.140-144) ; sur un
    *  attelage, `'galop'` = allure forcée (EDOC 07 l.229). Absent = cadence de base. */
   allure?: Allure;
-  /** Attelage « Endommagé » (Problème de véhicule) : au pas jusqu'à réparation (EDOC 07 l.278-280). */
-  vehicleLame?: boolean;
   km: number;
   kmDone: number;
   /** Interrompu par une péripétie (combat/transition) — reprise via `reprendreLeVoyage`. */
@@ -232,7 +233,7 @@ export interface TravelPlan {
   sea?: import('./seaVoyageFlow').SeaVoyageState;
   /** État FLUVIAL du trajet (route `river` — MSRC 7) : vent, dérive/chavirage, jours à flot.
    *  Présent = la résolution du jour est déléguée à `riverVoyageFlow.runRiverDays`. */
-  river?: import('./riverVoyageFlow').RiverVoyageState;
+  river?: RiverVoyageState;
   /** L'Étape EDOC en cours (météo/saison/postes accumulés) — posée par `buildStageSteps` à son ouverture, lue par les
    *  appliers de poste/exposition et par chaque jour de l'Étape, remplacée par l'Étape suivante. EDOC 08 l.9, l.90 */
   stage?: StageContext;
@@ -271,7 +272,7 @@ export interface LandDayContext {
   /** La SUITE différée d'une péripétie qui interrompt (`travelPlan.interrupted`) : le combat ou l'embuscade qui attend le récit. */
   interrupt?: TravelThen;
   /** Progression et état de l'attelage surfacé, relus à la clôture pour poser `kmDone` et l'allure (#270). */
-  forcedPaceResult?: { km: number; hours: number; vehicleOut: boolean; vehicleLame: boolean };
+  forcedPaceResult?: { km: number; hours: number; vehicleOut: boolean };
 }
 
 const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
@@ -619,7 +620,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // Dégâts des Problèmes de véhicule (`applyVehicleProblem`). Créée sous les Étapes EDOC, ou dès que
   // l'allure est FORCÉE (EDOC 07 l.253 : Échec Stupéfiant de Conduite d'attelage → Problème de véhicule).
   const vehicle = mode !== 'pied' && mode !== 'monture' && (regle('voyage-etapes', catalogue) || allure === 'galop')
-    ? (() => { const v = entreeDe('vehicles', mode, catalogue); return v ? vehicleCombatant(v) : undefined; })()
+    ? (() => { const v = entreeDe('vehicles', mode, catalogue); const coque = v && vehicleCombatant(v); return coque && { ...coque, kind: 'heros' as const }; })()
     : undefined;
   const plan: TravelPlan = {
     routeId, fromPlaceId: from.id, toPlaceId: to.id, mode, departAt: get().gameTime,
@@ -652,8 +653,8 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   const coque = coqueDuNavireDeCampagne(plan, vessel);
   if (coque && vessel) {
     vehicle = { ...coque };
-    if (plan.sea) synchroniserAvariesDuNavire(vehicle, vessel);
-    else syncHullWoundsFromVessel(vehicle, vessel);
+    if (plan.sea) synchroniserAvariesDuNavire(vehicle, vessel, get().catalogue);
+    else syncHullWoundsFromVessel(vehicle, vessel, get().catalogue);
   }
   // Le jour INTERROMPU, resté sur `plan.recap` (l'embuscade a lu sa météo), est un jour FINI : il entre
   // au log, et la suite part d'une journée neuve ou de la halte (`runTravelDays`, #2533).
@@ -713,8 +714,9 @@ function runTravelDays(get: Get, set: Set): void {
     }
 
     // Vitesse du jour (à pied, l'Encombrement/les États du moment comptent ; en selle, l'allure et les
-    // Incidents de monte de la veille — recalculée chaque jour). Attelage Endommagé → cadence de base.
-    const kmh = vitesseSurLaRoute(worldMap, route, party, get().possessions, plan.mode, plan.vehicleLame ? undefined : plan.allure, get().catalogue);
+    // Incidents de monte de la veille — recalculée chaque jour). EDOC 07 l.280
+    const auPas = vehiculeAuPas(plan, get().catalogue);
+    const kmh = vitesseSurLaRoute(worldMap, route, party, get().possessions, plan.mode, auPas ? undefined : plan.allure, get().catalogue);
     if (kmh <= 0) {
       set({ travelPlan: { ...plan, interrupted: true } });
       log(get, set, [entreeDeRefus({ motif: 'surcharge' })]);
@@ -752,7 +754,7 @@ function runTravelDays(get: Get, set: Set): void {
     // Attelage FORCÉ au pas de course (EDOC 07 l.229) : la progression du jour se joue km par km
     // (Tests de Conduite d'attelage) — sinon, progression linéaire à la vitesse du mode.
     const kmLeft = plan.km - plan.kmDone;
-    const forcedEligible = plan.allure === 'galop' && plan.mode !== 'monture' && !plan.vehicleLame && !!vehicleTravel(plan.mode, get().catalogue)?.draft;
+    const forcedEligible = plan.allure === 'galop' && plan.mode !== 'monture' && !auPas && !!vehicleTravel(plan.mode, get().catalogue)?.draft;
     // Sans conducteur qui puisse tenter la Conduite d'attelage (`peutTenter`, lu par `forcedPaceDriver`),
     // l'attelage ne part pas au pas de course : la journée suit la cadence de base.
     const forcedDriver = forcedEligible ? forcedPaceDriver(get) : null;
@@ -789,14 +791,8 @@ function runTravelDays(get: Get, set: Set): void {
     recap?.days.push(recapDay);
     if (forced) {
       log(get, set, forced.lines);
-      // Conséquences d'attelage : Endommagé → au pas jusqu'à réparation (l.272-280) ; Cassé/Accident ou
-      // coque à 0 Blessure → véhicule hors d'usage, la route continue à pied.
-      if (forced.vehicleLame) set({ travelPlan: { ...get().travelPlan!, vehicleLame: true } });
-      if (forced.vehicleOut) {
-        set({ travelPlan: { ...get().travelPlan!, mode: 'pied', allure: undefined } });
-        log(get, set, [ligneDeTexte(t('tf.vehiculeHorsDUsage'))]);
-        recapDay.lines.push({ entree: ligneDeTexte(t('tf.vehiculeHorsDUsage'), { ton: 'echec' }) });
-      }
+      // EDOC 07 l.268, l.274
+      if (forced.vehicleOut) set({ travelPlan: { ...get().travelPlan!, mode: 'pied', allure: undefined } });
     }
 
     // Fin de journée de route À PIED : fatigue d'Encombrement (non-jetée) + recensement des héros en MARCHE FORCÉE
@@ -812,7 +808,7 @@ function runTravelDays(get: Get, set: Set): void {
       // jour calendaire (`marched`) — un seul Test de Résistance par jour, quel que soit le nombre de trajets.
       const totalFoot = prior.foot + hoursToday;
       const crossedFatigue = prior.foot < base - 1e-9 && totalFoot >= base - 1e-9;
-      const overBudget = totalFoot > base + 1e-9 && !prior.marched && offertASonEdition(entreeDe('regles', 'temps-de-voyage', get().catalogue)!, coeurDeLaPartie(get().catalogue), get().catalogue);
+      const overBudget = totalFoot > base + 1e-9 && !prior.marched && !!entreeOfferteDe('regles', 'temps-de-voyage', get().catalogue);
       for (const h of party) {
         if (h.dead || h.outOfRencontre) continue;
         if (crossedFatigue) { const fatigue = applyTravelFatigue(h, get().catalogue); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
@@ -1032,12 +1028,8 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   if (fp) {
     const kmDone = Math.min(plan.km, plan.kmDone + fp.km);
     set({ travelPlan: { ...get().travelPlan!, kmDone } });
-    if (fp.vehicleLame) set({ travelPlan: { ...get().travelPlan!, vehicleLame: true } });
-    if (fp.vehicleOut) {
-      set({ travelPlan: { ...get().travelPlan!, mode: 'pied', allure: undefined } });
-      log(get, set, [ligneDeTexte(t('tf.vehiculeHorsDUsage'))]);
-      recapDay?.lines.push({ entree: ligneDeTexte(t('tf.vehiculeHorsDUsage'), { ton: 'echec' }) });
-    }
+    // EDOC 07 l.268, l.274
+    if (fp.vehicleOut) set({ travelPlan: { ...get().travelPlan!, mode: 'pied', allure: undefined } });
     if (recapDay) { recapDay.kmTo = get().travelPlan?.kmDone ?? recapDay.kmTo; recapDay.hours = fp.hours; }
   }
   // Arrivée recalculée depuis `plan.kmDone` À JOUR (posé au build sur le chemin synchrone, ci-dessus
@@ -1167,8 +1159,6 @@ interface ForcedPaceDayResult {
   entries: NonNullable<TravelRecapDay['entries']>;
   /** Cassé/Accident ou coque à 0 Blessure : véhicule hors d'usage. */
   vehicleOut: boolean;
-  /** Endommagé : au pas jusqu'à réparation (EDOC 07 l.278-280). */
-  vehicleLame: boolean;
 }
 
 /** Les bêtes de l'attelage telles que le résolveur pur les attend : `draft.count` pions du MÊME profil
@@ -1207,7 +1197,7 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
   const draft = mountProfileById(veh.draft!.montureId, get().catalogue)!;
   const gallopKmh = draft.m * ALLURE_KMH_PER_M.galop; // vitesse au pas de course = M de l'attelage × 3 (l.140)
   const walkKmh = veh.movement;
-  const out: ForcedPaceDayResult = { km: 0, hours: 0, lines: [], entries: [], vehicleOut: false, vehicleLame: false };
+  const out: ForcedPaceDayResult = { km: 0, hours: 0, lines: [], entries: [], vehicleOut: false };
   const driverLine = supportSplit(driver.value, driver.support); // base RÉELLE du conducteur + sa ligne de Soutien
   let galloped = 0;
   while (out.hours < plan.hoursPerDay - 1e-9 && out.km < kmLeft - 1e-9) {
@@ -1230,7 +1220,7 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
       out.hours += 1 / gallopKmh;
       continue;
     }
-    const stupefiant = roll.sl <= -seuilsDesPaliers(coeurDeLaPartie(get().catalogue)).stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
+    const stupefiant = roll.sl <= -getTestPolicy(get().catalogue).paliers.stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
     out.entries.push({
       actorId: driver.actor.id, icon: 'voyage/charrette', label: 'Conduite d’attelage (allure forcée)',
       // La rangée du récap NOMME ce qui compose la valeur : le Soutien des passagers (LDB 12, fondu
@@ -1243,7 +1233,6 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
     if (stupefiant) {
       const pb = applyVehicleProblemToTravel(get, set, out);
       out.vehicleOut = pb.vehicleOut;
-      out.vehicleLame = pb.vehicleLame;
     }
     // Reste de la journée à la cadence de base du transport (au pas si Endommagé — même vitesse LDB).
     if (!out.vehicleOut) {
@@ -1263,9 +1252,9 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
  * véhicule allant plus vite que la marche : « Incontrôlable » non maîtrisé → Accident (l.284) et
  * « Cassé » se traite comme un Accident (l.276) — le remap se fait AVANT d'appliquer les Dégâts.
  */
-function applyVehicleProblemToTravel(get: Get, set: Set, out: Pick<ForcedPaceDayResult, 'lines' | 'entries'>): { vehicleOut: boolean; vehicleLame: boolean } {
+function applyVehicleProblemToTravel(get: Get, set: Set, out: Pick<ForcedPaceDayResult, 'lines' | 'entries'>): { vehicleOut: boolean } {
   const vehicle = get().travelPlan?.vehicle;
-  if (!vehicle) return { vehicleOut: false, vehicleLame: false }; // garde : coque toujours créée en allure forcée
+  if (!vehicle) return { vehicleOut: false }; // garde : coque toujours créée en allure forcée
   const roll = rollDice(vehicleProblemDie(get().catalogue), battleRng());
   let entry = rollVehicleProblem(roll, get().catalogue);
   if (entry.id === 'incontrolable') {
@@ -1277,7 +1266,7 @@ function applyVehicleProblemToTravel(get: Get, set: Set, out: Pick<ForcedPaceDay
       // Repli IA/synchrone (`forcedPaceDay`) : aucune rangée nulle part pour ce jet — le journal est
       // la SEULE surface.
       out.lines.push(entreeDeRepriseDeControle(driver.actor, rt));
-      if (rt.success) return { vehicleOut: false, vehicleLame: false };
+      if (rt.success) return { vehicleOut: false };
     } else out.lines.push(ligneDeTexte(t('tf.sansConducteur')));
     entry = rollVehicleProblem(96, get().catalogue); // 96-00 = Accident (table verbatim)
   } else if (entry.id === 'casse') {
@@ -1288,13 +1277,20 @@ function applyVehicleProblemToTravel(get: Get, set: Set, out: Pick<ForcedPaceDay
   return applyVehicleProblemEffects(get, set, entry, out.lines);
 }
 
+const VEHICULE_ENDOMMAGE = 'vehicule-endommage';
+const VEHICULE_HORS_D_USAGE = 'vehicule-hors-d-usage';
+
+/** Le véhicule du trajet `plan` ne roule qu'au pas. EDOC 07 l.274 */
+export const vehiculeAuPas = (plan: TravelPlan, cat: Catalogue): boolean =>
+  !!plan.vehicle && hasCondition(plan.vehicle, VEHICULE_ENDOMMAGE, cat);
+
 /** Dégâts d'un Problème de véhicule DÉJÀ tranché (Cassé/Accident remappés le cas échéant) — coque
  *  (`applyVehicleProblem`) + occupants (`occupantOps`). Partagé par le chemin synchrone
  *  (`applyVehicleProblemToTravel`, conducteur IA) et la chaîne cascade `rythmeForceATerre`/
  *  `rythmeForceATerreControle` (conducteur JOUEUR, #270) — SOURCE UNIQUE des Dégâts. */
-function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof rollVehicleProblem>, lines: EntreeDuJournal[]): { vehicleOut: boolean; vehicleLame: boolean } {
+function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof rollVehicleProblem>, lines: EntreeDuJournal[]): { vehicleOut: boolean } {
   const vehicle = get().travelPlan?.vehicle;
-  if (!vehicle) return { vehicleOut: false, vehicleLame: false };
+  if (!vehicle) return { vehicleOut: false };
   const r = applyVehicleProblem(vehicle, entry.min, battleRng(), get().forgerUnId, get().catalogue);
   lines.push(...r.lines);
   // Dégâts aux occupants (Cassé : 1 Blessure ignorant BE et PA ; Accident : 2d10 − BE − PA, min 1) —
@@ -1308,8 +1304,14 @@ function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof
     set({ party: [...get().party] });
     lines.push(...opLines);
   }
-  if (r.entry.id === 'endommage') return { vehicleOut: false, vehicleLame: true };
-  return { vehicleOut: r.entry.id === 'accident' || vehicle.wounds.current <= 0, vehicleLame: false };
+  const source = { libelle: dataLabel(r.entry.label) };
+  const cat = get().catalogue;
+  // EDOC 07 l.268, l.274, l.280
+  const vehicleOut = r.entry.id === 'accident' || vehicle.wounds.current <= 0;
+  if (r.entry.id === 'endommage') lines.push(...poserLEtat(vehicle, VEHICULE_ENDOMMAGE, 1, cat, { source }));
+  if (vehicleOut) lines.push(...poserLEtat(vehicle, VEHICULE_HORS_D_USAGE, 1, cat, { source }));
+  set({ travelPlan: { ...get().travelPlan! } });
+  return { vehicleOut };
 }
 
 /** Ce que teste le conducteur d'un attelage forcé. EDOC 07 l.229 */
@@ -1356,18 +1358,18 @@ function buildForcedPaceStep(party: Combatant[], conducteur: Combatant | undefin
 
 // CRB 038 l.13. Un franchissement en route précède les choix du camp du soir.
 function ordreDuTrajet(get: Get, etapes: BuiltCascadeStep[], sante: BuiltCascadeStep[]): BuiltCascadeStep[] {
-  return coeurDeLaPartie(get().catalogue) === '5e'
+  return momentDeLaRecuperation(get().catalogue) === 'finDuJour'
     ? [...sante, ...etapes] : [...etapes, ...sante];
 }
 
 type Trajet = 'terrestre' | 'fleuve' | 'naufrage';
 
-/** LDB 20 l.206, EDOC 09 l.21, CRB 038 l.13+31. En 5e, les Tests du jour
+/** LDB 20 l.206, EDOC 09 l.21, CRB 038 l.13+31. Récupération en fin de jour : les Tests du jour
  *  se jouent avant le reliquat de trajet. L’étape de reprise reste dans la
  *  séquence du voyage, y compris si la table est sauvée à minuit. */
 export function avancerLeTrajet(get: Get, set: Set, minutes: number, trajet: Trajet = 'terrestre'): BuiltCascadeStep[] {
   const { catalogue, gameTime } = get();
-  if (coeurDeLaPartie(catalogue) !== '5e') return avancerAvecExposition(get, set, minutes, trajet);
+  if (momentDeLaRecuperation(catalogue) !== 'finDuJour') return avancerAvecExposition(get, set, minutes, trajet);
   if (minutes <= 0) return [];
   const minuit = minutesUntilNext(gameTime, 0) || MINUTES_PER_DAY;
   const duree = Math.min(minutes, minuit);
@@ -1590,21 +1592,21 @@ export const TABLES = {
           const suivant = buildForcedPaceStep(get().party, driver.actor, kmLeft, galloped + 1, km, hours, get().catalogue);
           if (suivant) return { applique: [], insert: [suivant] };
         }
-        return finalizeForcedPace(get, set, { km: Math.min(km, kmLeft), hours, vehicleOut: false, vehicleLame: false }, []);
+        return finalizeForcedPace(get, set, { km: Math.min(km, kmLeft), hours, vehicleOut: false }, []);
       }
-      const stupefiant = step.result.sl <= -seuilsDesPaliers(coeurDeLaPartie(get().catalogue)).stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
+      const stupefiant = step.result.sl <= -getTestPolicy(get().catalogue).paliers.stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
       const j: EntreeDuJournal[] = [ligneDeTexte(t('tf.marcheForceeRatee', { name }))];
       // MÊME résolveur pur que le repli synchrone (`forcedPaceBeastCheck`) : le Test de Résistance de
       // l.229 et son aggravation de l.253 n'ont qu'une définition. Le conducteur, lui, a déjà roulé —
       // c'est l'étape INFLUENÇABLE de la cascade (`step.result`), pas un `rollTest` d'ici.
       j.push(...forcedPaceBeastLines(draftAnimals(veh.draft!.count, draft.e).map((a) => forcedPaceBeastCheck(a, battleRng()))));
       // Reste de la JOURNÉE (pas de l'ensemble du trajet) à la cadence de base — plafonné par le budget
-      // d'heures RESTANT du jour (`plan.hoursPerDay - hours`), EXACTEMENT `forcedPaceDay` (l.795).
+      // d'heures RESTANT du jour (`plan.hoursPerDay - hours`), EXACTEMENT `forcedPaceDay`.
       const remaining = Math.max(0, kmLeft - km);
       const restHours = walkKmh > 0 ? Math.min(plan.hoursPerDay - hours, remaining / walkKmh) : 0;
       const finalKm = Math.min(kmLeft, km + restHours * walkKmh), finalHours = hours + restHours;
       if (!stupefiant) {
-        return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, vehicleOut: false, vehicleLame: false }, j);
+        return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, vehicleOut: false }, j);
       }
       const roll = rollDice(vehicleProblemDie(get().catalogue), battleRng());
       let entry = rollVehicleProblem(roll, get().catalogue);
@@ -1630,7 +1632,7 @@ export const TABLES = {
         if (driver) {
           const rt = rollSansPilote(get, driver.actor, CONDUITE_D_ATTELAGE, driver.value, DIFFICULTE_DE_REPRISE, battleRng(), 0, undefined, driver.support);
           j.push(entreeDeRepriseDeControle(driver.actor, rt));
-          if (rt.success) return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, vehicleOut: false, vehicleLame: false }, j);
+          if (rt.success) return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, vehicleOut: false }, j);
         } else j.push(ligneDeTexte(t('tf.sansConducteur')));
         entry = rollVehicleProblem(96, get().catalogue);
       } else if (entry.id === 'casse') {
@@ -1646,7 +1648,7 @@ export const TABLES = {
       if (!step.result) return;
       const m = step.meta!;
       const finalKm = Number(m.finalKm), finalHours = Number(m.finalHours);
-      if (step.result.success) return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, vehicleOut: false, vehicleLame: false }, []);
+      if (step.result.success) return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, vehicleOut: false }, []);
       const j: EntreeDuJournal[] = [];
       const entry = rollVehicleProblem(96, get().catalogue); // 96-00 = Accident (table verbatim)
       const outcome = applyVehicleProblemEffects(get, set, entry, j);

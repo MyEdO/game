@@ -1,5 +1,5 @@
 /** Issue d'un combat : victoire, défaite, butin, vol de cargaison (#327). */
-import { entreeDeSansObjet, ligneDeTexte } from '../engine/journal';
+import { entreeDeSansObjet } from '../engine/journal';
 import {
   applyEffects,
   confierLaSuite,
@@ -12,7 +12,7 @@ import {
 } from './combatEffects';
 import * as massBattleFlow from './massBattleFlow';
 import { resumeSuspendedCascade } from './cascade';
-import { applyLandCargoRaid } from './carriers';
+import { applyLandCargoRaid, faitsDeCargaison } from './carriers';
 import { t } from '../i18n';
 import { avecLaPosition } from './compagnies';
 import { lieuDuGroupe, placeById } from './worldMap';
@@ -30,12 +30,11 @@ export function creerActionsDIssueDeCombat(get: Get, set: Set) {
     denouerLeVol: (outcome) => {
       const etat = get();
       if (!etat.cargoRaid) return;
-      const { patch, pct, losses } = applyLandCargoRaid(etat, outcome, etat.catalogue);
-      const total = losses.reduce((n, l) => n + l.removed, 0);
+      const { patch, pct, pertes } = applyLandCargoRaid(etat, outcome, etat.catalogue);
       set({ ...patch, cargoRaid: false });
-      if (total > 0) {
-        // Conséquence structurée (#295) — issue en donnée + total, jamais un jet silencieux.
-        get().ecrireAuJournal(ligneDeTexte(t('store.cargoRaid', { issue: t(outcome === 'fuite' ? 'store.cargoRaidFled' : 'store.cargoRaidBroken'), enc: total, pct, porteurs: losses.length > 1 ? t('store.fragCargoPorters', { n: losses.length }) : '' })));
+      if (pertes.length) {
+        const source = { libelle: t(outcome === 'fuite' ? 'store.cargoRaidFled' : 'store.cargoRaidBroken') };
+        get().ecrireAuJournal(pertes.flatMap((p) => faitsDeCargaison(get(), p.porteurId, p.pertes.map((l) => ({ ...l, enc: -l.enc })), p.reste, source)));
       } else if (outcome !== 'victoire' && pct > 0) {
         get().ecrireAuJournal(entreeDeSansObjet(t('store.leConvoi'), { motif: 'pillageSansCargaison' }));
       }

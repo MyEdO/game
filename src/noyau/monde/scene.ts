@@ -41,7 +41,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import type { Dir8 } from '../../geometry/dir8';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Calage } from '../../data/schemas/props.types';
-import type { Pt } from './path';
+import { pointDeCase, type Pt } from './path';
 import { estAbsent, terrainHorsGrille, terrainWalkable } from './terrain';
 import { entityBlockedAt } from './sceneRules';
 import { gradeBetween, STEP_MAX_M } from './relief';
@@ -742,19 +742,68 @@ export function climbAt(scene: Pick<Scene, 'walls'>, x: number, y: number, side:
   return aretesA(scene, x, y, side, z).find((w) => !!w.climb);
 }
 
-/** Segment ESCALADABLE sur l'arête CANONIQUE (cardinale) séparant deux cases adjacentes `a`/`b`, ou
- *  undefined (non adjacentes cardinales, ou pas de grimpe posée). Réutilise `edgeOf` (arête canonique
- *  partagée avec `wallBetween`). La paroi se pose à la couche du PIED, la plus basse des deux cases :
- *  `(a, b)` et `(b, a)` lisent le même segment, la montée et la descente voient la même arête
- *  (LDB 15 l.57). PUR. */
+/**
+ * OÙ MÈNE L'ESCALADE du pas de `de` vers la case cardinale voisine `vers` : le segment grimpable (`climb`) de leur arête
+ * (`edgeOf`) dont `de` est un bout, et l'autre bout, la case d'arrivée ; `undefined` sans un tel segment. Seule réponse
+ * à cette question : l'offre (`noyau/aretes.ts`), le geste, le dessin de l'échelle et le Grimpant la lisent.
+ *
+ * Les deux bouts d'un segment de la couche z sont ses deux cases à sa couche ; quand l'une s'y tient (`isWalkable`) et
+ * que l'autre ne s'y tient pas, celle-ci est remplacée par la case de sa colonne, à une autre couche, la plus proche du
+ * sol de la première, où l'on se tient, en falaise (`gradeBetween`), sans segment fermé, ni franchissable ni grimpable,
+ * sur l'arête aux couches que l'escalade gagne, sans plancher qui sépare (`solSepare`) ni sol entre les deux
+ * (`plancherPresent`). Chaque sens lit le segment de la couche de son départ : le retour d'une escalade entre couches
+ * peut donc mener à une autre case que celle d'où l'on vient. #6633 ; LDB 15 l.53-57 ; CRB 032 l.13. PUR.
+ */
+export function escaladeDuPas(
+  scene: SceneDuVolume & Pick<Scene, 'zoneJouable'>,
+  de: { x: number; y: number; z?: number },
+  vers: { x: number; y: number },
+  cat: Catalogue = catalogueDuProcessus(),
+): { seg: WallSeg; arrivee: Pt } | undefined {
+  const e = edgeOf(de.x, de.y, vers.x, vers.y);
+  if (!e) return undefined;
+  const zDe = de.z ?? 0;
+  const tient = (x: number, y: number, z: number) => isWalkable(scene, x, y, z, undefined, cat);
+  /** Le bout du segment de la couche `z` du côté `cible`, vu de son bout `pied` (case de l'autre côté, à la couche `z`). */
+  const boutEnFace = (pied: { x: number; y: number }, cible: { x: number; y: number }, z: number): Pt => {
+    const enFace = pointDeCase(cible.x, cible.y, z);
+    if (!tient(pied.x, pied.y, z) || tient(cible.x, cible.y, z)) return enFace;
+    const hPied = heightAt(scene, pied.x, pied.y, z);
+    const arrivee = scene.layers
+      .filter((l) => l.z !== z && tient(cible.x, cible.y, l.z))
+      .map((l) => ({ z: l.z, h: heightAt(scene, cible.x, cible.y, l.z) }))
+      .filter(({ z: zA, h }) => {
+        if (gradeBetween(hPied, h) !== 'cliff') return false;
+        const [bas, hBas, hHaut] = hPied < h ? [{ ...pied, z }, hPied, h] : [{ ...cible, z: zA }, h, hPied];
+        if (solSepare(scene, bas, hHaut, cat)) return false;
+        const gagnees = scene.layers.filter((l) => l.z !== z && (l.z - z) * (zA - l.z) >= 0);
+        if (gagnees.some((l) => aretesA(scene, e.x, e.y, e.side, l.z).some((w) => !wallIsOpen(scene, w) && !w.crossable && !w.climb))) return false;
+        return !scene.layers.some((l) => l.z !== z && l.z !== zA && plancherPresent(scene, cible.x, cible.y, l.z, cat)
+          && heightAt(scene, cible.x, cible.y, l.z) > hBas && heightAt(scene, cible.x, cible.y, l.z) < hHaut);
+      })
+      .sort((a, b) => Math.abs(a.h - hPied) - Math.abs(b.h - hPied))[0];
+    return arrivee ? pointDeCase(cible.x, cible.y, arrivee.z) : enFace;
+  };
+  const couches = [zDe, ...scene.layers.map((l) => l.z).filter((z) => z !== zDe)];
+  for (const z of couches) {
+    const seg = climbAt(scene, e.x, e.y, e.side, z);
+    if (!seg) continue;
+    if (z === zDe) return { seg, arrivee: boutEnFace(de, vers, z) };
+    if ((boutEnFace(vers, de, z).z ?? 0) === zDe) return { seg, arrivee: pointDeCase(vers.x, vers.y, z) };
+  }
+  return undefined;
+}
+
+/** Segment ESCALADABLE du pas de `a` à la case cardinale voisine `b` qui mène à `b`, à sa couche (`escaladeDuPas`), ou
+ *  undefined. PUR. */
 export function climbEdgeBetween(
-  scene: Pick<Scene, 'walls'>,
+  scene: SceneDuVolume & Pick<Scene, 'zoneJouable'>,
   a: { x: number; y: number; z?: number },
   b: { x: number; y: number; z?: number },
+  cat: Catalogue = catalogueDuProcessus(),
 ): WallSeg | undefined {
-  const e = edgeOf(a.x, a.y, b.x, b.y);
-  if (!e) return undefined;
-  return climbAt(scene, e.x, e.y, e.side, Math.min(a.z ?? 0, b.z ?? 0));
+  const escalade = escaladeDuPas(scene, a, b, cat);
+  return escalade && (escalade.arrivee.z ?? 0) === (b.z ?? 0) ? escalade.seg : undefined;
 }
 
 /** Les mètres que franchit l'escalade de `from` à `to` à travers leur arête (`climbEdgeBetween`) : l'écart de leurs sols

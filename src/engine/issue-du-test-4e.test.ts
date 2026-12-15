@@ -8,7 +8,7 @@ import { getTestPolicy, type TestPolicy } from './testPolicy';
 import { modificateurDeDifficulte } from './types';
 import { JET_DE_TEST } from './tests.testkit';
 
-const P4: TestPolicy = { ...getTestPolicy(), coeur: '4e' };
+const P4: TestPolicy = getTestPolicy();
 
 describe('bumpSL au 4e : le DR monte, le reste du jet posé est intact', () => {
   it('jet forcé (Résistance, DR imposé 3) puis Chance : DR 4, toujours réussi', () => {

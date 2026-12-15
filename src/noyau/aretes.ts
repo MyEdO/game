@@ -3,64 +3,52 @@
  *
  * Jumeau de `noyau/monde/usable.ts` (lot 2) pour les arêtes : là où `actionsDe` dérive les actions d'une
  * ENTITÉ, `aretesUtilisables` dérive les gestes portés par les arêtes — franchir une porte, grimper,
- * sauter en bas, frapper une fortification. Une capacité N+1 = une fonction interne et une ligne de
- * `PRIORITE_ARETES`.
+ * sauter en bas, enjamber. Une capacité N+1 = une fonction interne et une ligne de `PRIORITE_ARETES`.
  *
- * PUR et FEUILLE : aucune lecture de store, aucune géométrie d'écran (`tileEdge` reste chez l'hôte),
- * aucun libellé en dur (`t()`/`MsgKey`, ou le `label` du Combattant pour une structure). Le CONTEXTE
- * (brouillard, contrôleur, couche active, combat) est FOURNI par l'appelant.
+ * PUR et FEUILLE : aucune lecture de store, aucune géométrie d'écran, aucun libellé en dur (`t()`/`MsgKey`).
+ * Le CONTEXTE (brouillard, contrôleur, couche active) est FOURNI par l'appelant.
  *
- * PORTEUR UNIQUE CÔTÉ HÔTE (lot 1b-3) : toutes les capacités reçoivent le MÊME mobile — le groupe hors
- * combat, l'actif que ce siège mène (`controlsCombatant`) (`ContexteAretes.controleur` = `doorCtrls[0] ?? null`,
- * `gameIso/stage/MondeDeCampagne.tsx`, cardinal ≤ 1). L'unité du porteur est le contrat : deux
- * capacités qui répondraient à deux mobiles différents offriraient deux gestes sur la même arête.
+ * PORTEUR UNIQUE : toutes les capacités reçoivent le MÊME mobile (`ContexteAretes.controleur`). L'unité du porteur est
+ * le contrat : deux capacités qui répondraient à deux mobiles différents offriraient deux gestes sur la même arête.
  *
- * Les divergences que ce module a HÉRITÉES des quatre overlays d'origine et qui vivent encore :
- *  (a) INTERROGATION DU PORTEUR — les deux capacités de dénivelé ne lisent pas le même mobile de la
- *      même façon : l'escalade exige qu'il BORDE l'arête, la chute et l'enjambée sondent ses quatre
- *      cardinaux (`denivelesDuMobile`) ; la structure, elle, ne l'interroge pas du tout — on pilonne à distance,
- *      et le porteur n'y OUVRE que l'offre : pas de frappeur en main, pas de frappe offerte. Son
- *      geste, lui, part de la case du MUR comme le clic de n'importe quel jeton ennemi ;
- *  (c) BROUILLARD — porte et structure/escalade ne bâtissent pas leur clé de visibilité de la même
- *      façon (`portal.from.z ?? portal.z` contre `w.z ?? 0`).
- *
- * LIFT — l'élévation d'écran ne se lit plus ici : les arêtes que le peintre unique rend et que le
- * picking résout sont projetées une seule fois par l'hôte, au lift MÉTRIQUE de la case d'ancrage
- * (`gameIso/stage/aretesProjetees.ts`). `AreteUtilisable.z` ne porte que l'INDEX de couche, qui sert à
- * la clé et au brouillard.
+ * BROUILLARD — porte et dénivelés ne bâtissent pas leur clé de visibilité de la même façon (`portal.from.z ?? portal.z`
+ * contre la couche active). `AreteUtilisable.z` porte l'INDEX de couche, qui sert à la clé et au brouillard ;
+ * l'élévation d'écran se lit chez l'hôte.
  *
  * PORTES : les accès du CONTRÔLEUR, `portalsForParty(scene, controleur)` (`roomPortals.ts`) — la même
  * réponse que la navigation d'exploration (`exploreNav.ts`) ; aucun contrôleur, aucun accès.
  */
 import { t, type MsgKey } from '../i18n';
-import { heightAt, edgeOf, isWalkable, porteMasquee, structureIsDown, type Scene, type WallSeg, type WallSide } from './monde/scene';
+import { escaladeDuPas, heightAt, edgeOf, isWalkable, type Scene, type WallSide } from './monde/scene';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { aretesA, cleArete } from './monde/wallIndex';
 import { mouvementDeLEnjambee, mouvementDEscalade, planFranchissement } from './fallMove';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { inBattleId } from './monde/combatants';
 import { portalsForParty, type RoomPortal } from './monde/roomPortals';
 import type { Pt } from './monde/path';
-import type { BattleState } from './etat';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { nomDe } from '../engine/nom';
-import { idDeLaStructure } from '../engine/structures';
 import type { PlayerText } from '../i18n/playerText';
 
 /** Ce qu'une arête OFFRE. Identité STABLE (le libellé est de l'affichage). */
-export type CapaciteArete = 'structure' | 'chute' | 'enjamber' | 'escalade' | 'porte';
+export type CapaciteArete = 'chute' | 'enjamber' | 'escalade' | 'porte';
+
+/** Les capacités d'arête qui DÉPLACENT le mobile, que joue `franchirLArete`, de l'ancrage à la case d'en face
+ *  (`caseOpposee`). */
+export const GESTES_DEPLACANTS = ['escalade', 'chute', 'enjamber'] as const satisfies readonly CapaciteArete[];
+export type GesteDeplacant = (typeof GESTES_DEPLACANTS)[number];
+
+export const estDeplacant = (c: CapaciteArete): c is GesteDeplacant => (GESTES_DEPLACANTS as readonly CapaciteArete[]).includes(c);
 
 /**
- * PRIORITÉ entre capacités sur une MÊME arête, du plus fort au plus faible. Elle est ÉCRITE ici et
- * nulle part ailleurs : ni l'ordre de peinture ni l'ordre d'un `if` ne la disent. L'ordre de la liste
- * rendue par `aretesUtilisables` EST cette priorité. `enjamber` suit `chute` : les deux sortent du
- * MÊME plan (`planFranchissement`), exclusifs sur une arête, et passent avant la structure, l'escalade et la
- * porte : une Structure franchissable (`WallSeg.crossable`) se frappe par le clic de son jeton, son arête
- * offre l'enjambée.
+ * ORDRE des capacités, du plus fort au plus faible. Il est ÉCRIT ici et nulle part ailleurs : ni l'ordre de peinture
+ * ni l'ordre d'un `if` ne le disent. L'ordre de la liste rendue par `aretesUtilisables` EST cet ordre. Sur une MÊME
+ * arête, il départage les familles : un geste déplaçant (`GESTES_DEPLACANTS`) masque la porte. Les gestes déplaçants
+ * d'une arête se rendent tous, au choix du joueur : du haut d'une escalade, la chute et l'escalade. `enjamber` suit
+ * `chute` : les deux sortent du MÊME plan (`planFranchissement`), exclusifs sur une arête.
  */
-export const PRIORITE_ARETES: readonly CapaciteArete[] = ['chute', 'enjamber', 'structure', 'escalade', 'porte'];
+export const PRIORITE_ARETES: readonly CapaciteArete[] = ['chute', 'enjamber', 'escalade', 'porte'];
 
 
 /** Une arête et le geste qu'elle offre au contrôleur. */
@@ -73,18 +61,13 @@ export interface AreteUtilisable {
   z: number;
   capacite: CapaciteArete;
   /** La case QUE LE GESTE VISE, et le pied de sa géométrie d'écran : `from` du portail, case du mobile
-   *  pour l'escalade et la chute, case du MUR pour une structure — celle de son Combattant
-   *  (`noyau/combatSlice.ts`, `c.pos = { x: w.x, y: w.y }`), d'où la prise se projette AU LIFT DU MUR
-   *  et le survol tombe sur le jeton visé. TOUJOURS posée : une arête sans case à viser n'est pas une
-   *  offre, et tous les dériveurs la construisent avant de rendre l'offre. */
+   *  pour un dénivelé. TOUJOURS posée : une arête sans case à viser n'est pas une offre, et tous les
+   *  dériveurs la construisent avant de rendre l'offre. */
   ancrage: Pt;
   /** Texte JOUEUR déjà résolu. */
   libelle: PlayerText;
-  /** Combattant-structure visé par le geste de siège (`cliquerLaCase`). */
-  cid?: string;
-  /** Accès de pièce que le geste FRANCHIT (ouvrir la porte, marcher jusqu'à `to`) — jumeau de `cid`
-   *  pour la capacité `porte` : la clé d'arête dit OÙ, ce champ dit avec QUOI le geste s'exécute
-   *  (`kind` et `to` ne se retrouvent pas depuis l'arête). */
+  /** Accès de pièce que le geste FRANCHIT (ouvrir la porte, marcher jusqu'à `to`), pour la capacité `porte` : la clé
+   *  d'arête dit OÙ, ce champ dit avec QUOI le geste s'exécute (`kind` et `to` ne se retrouvent pas depuis l'arête). */
   portail?: RoomPortal;
 }
 
@@ -94,11 +77,10 @@ export interface ContexteAretes {
   catalogue?: Catalogue;
   /** Cases éclaircies, clés `x,y,z` (brouillard de guerre). */
   visible: ReadonlySet<string>;
-  /** Groupe hors combat, actif que ce siège mène (`controlsCombatant`), `null` sinon
-   *  (`gameIso/stage/MondeDeCampagne.tsx`, `doorCtrls`) — le MÊME porteur pour toutes les capacités. */
+  /** Case du mobile qui joue les gestes (groupe hors combat, mobile du tour en combat), `null` sans mobile — le MÊME
+   *  porteur pour toutes les capacités. */
   controleur: Pt | null;
   activeZ: number;
-  battle?: BattleState | null;
 }
 
 const CARDINAUX: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -113,10 +95,11 @@ const vue = (visible: ReadonlySet<string>, a: Pt, b: Pt, z: number): boolean =>
   visible.has(`${a.x},${a.y},${z}`) || visible.has(`${b.x},${b.y},${z}`);
 
 /**
- * La case D'EN FACE, vue depuis l'ancrage : le second bout du geste (grimper vers elle, sauter vers
- * elle). Dérivée des deux cases que l'arête sépare (`cotes`) plutôt que portée en champ de plus, qui
- * dirait deux fois la même géométrie. TOUJOURS définie : tous les dériveurs ancrent sur l'un des
- * deux côtés de l'arête (case de départ du portail, case du mobile, case du mur) — un ancrage qui ne
+ * La case D'EN FACE, vue depuis l'ancrage, à la couche de l'arête : la case que vise le pas du geste (grimper vers elle,
+ * sauter vers elle), l'argument de `franchirLArete`. Son arrivée, le geste la relit : l'escalade par `escaladeDuPas`, la
+ * chute et l'enjambée par `planFranchissement`. Dérivée des deux cases que l'arête sépare (`cotes`) plutôt que portée en
+ * champ de plus, qui dirait deux fois la même géométrie. TOUJOURS définie : tous les dériveurs ancrent sur l'un des
+ * deux côtés de l'arête (case de départ du portail, case du mobile) — un ancrage qui ne
  * la borde pas est une invariante VIOLÉE, qui LÈVE en se nommant au lieu de rendre un `null` qu'un
  * appelant avalerait en silence.
  */
@@ -172,27 +155,11 @@ interface Denivele {
   vars?: Record<string, number>;
 }
 
-/** Les segments grimpables (`climb`) de `scene`, par la clé `x,y,z` de chacune des deux cases qu'ils séparent, dans
- *  l'ordre du document. Mémoïsés par scène. */
-const grimpablesParCase = memoByRef((scene: Scene): ReadonlyMap<string, WallSeg[]> => {
-  const parCase = new Map<string, WallSeg[]>();
-  for (const w of scene.walls ?? []) {
-    if (!w.climb || (w.side !== 'N' && w.side !== 'E')) continue;
-    for (const c of cotes(w.x, w.y, w.side)) {
-      const k = `${c.x},${c.y},${w.z ?? 0}`;
-      const bordants = parCase.get(k);
-      if (bordants) bordants.push(w);
-      else parCase.set(k, [w]);
-    }
-  }
-  return parCase;
-});
-
 /**
  * Les DÉNIVELÉS du mobile posé en (x, y, z), hors brouillard. FRANCHISSEMENTS : ses quatre cardinaux, sondés par
  * `planFranchissement` — un plan `fall` (dénivelé descendant, arête franchissable comprise) donne une CHUTE, un plan
- * `enjamber` (arête franchissable de plain-pied) une ENJAMBÉE. ESCALADE : chaque arête `climb` de sa couche qu'il
- * BORDE ; on grimpe depuis sa case vers celle d'en face, le texte disant le sens du dénivelé.
+ * `enjamber` (arête franchissable de plain-pied) une ENJAMBÉE, et le pas qui s'escalade (`escaladeDuPas`) une ESCALADE,
+ * le texte disant le sens du dénivelé jusqu'à son arrivée.
  */
 function denivelesDuMobile(scene: Scene, x: number, y: number, z: number): Denivele[] {
   const offre = (e: { x: number; y: number; side: WallSide }, capacite: CapaciteArete, libelle: MsgKey, vars?: Record<string, number>): Denivele => ({
@@ -207,12 +174,8 @@ function denivelesDuMobile(scene: Scene, x: number, y: number, z: number): Deniv
     const plan = planFranchissement(scene, { x, y, z }, { x: x + dx, y: y + dy, z });
     if (plan.kind === 'fall') out.push(offre(e, 'chute', 'arete.sauterEnBas', { m: Math.round(plan.metres) }));
     if (plan.kind === 'enjamber') out.push(offre(e, 'enjamber', aretesA(scene, e.x, e.y, e.side, z).some((w) => w.window) ? 'arete.enjamberFenetre' : 'arete.enjamber'));
-  }
-  for (const w of grimpablesParCase(scene).get(`${x},${y},${z}`) ?? []) {
-    const [c1, c2] = cotes(w.x, w.y, w.side);
-    const vers = c1.x === x && c1.y === y ? c2 : c1;
-    const monte = heightAt(scene, vers.x, vers.y, z) > heightAt(scene, x, y, z);
-    out.push(offre(w, 'escalade', monte ? 'arete.escalader' : 'arete.descendreEnEscalade'));
+    const arrivee = escaladeDuPas(scene, { x, y, z }, { x: x + dx, y: y + dy })?.arrivee;
+    if (arrivee) out.push(offre(e, 'escalade', heightAt(scene, arrivee.x, arrivee.y, arrivee.z ?? 0) > heightAt(scene, x, y, z) ? 'arete.escalader' : 'arete.descendreEnEscalade'));
   }
   return out;
 }
@@ -245,11 +208,12 @@ export function casesADenivele(scene: Scene, z: number, cat: Catalogue = catalog
   return cases;
 }
 
-/** Un franchissement que le geste `franchirLArete` joue depuis la case `de` : son argument `vers`, la case d'arrivée et le
- *  Mouvement (cases) qu'il coûte à un mobile sans Trait de grimpe (LDB 15 l.55). */
+/** Un franchissement que le geste `franchirLArete` joue depuis la case `de` : ses arguments `vers` et `geste`, la case
+ *  d'arrivée et le Mouvement (cases) qu'il coûte à un mobile sans Trait de grimpe (LDB 15 l.55). */
 export interface Franchissement {
   de: Pt;
   vers: Pt;
+  geste: 'escalade' | 'enjamber';
   arrivee: Pt;
   mouvement: number;
 }
@@ -257,17 +221,18 @@ export interface Franchissement {
 const franchissementsParScene = memoByRefDeps<Scene, readonly Franchissement[]>();
 
 /** Les franchissements de `scene` qu'un mobile mène de lui-même, d'une case où il se tient (`casesADenivele`) : enjamber
- *  et escalader, chacun le geste que le pas offre (`capaciteDuPas`). La chute ouvre la chaîne des déclarations de ses tombants (`gesteDArete`, LDB 15 l.82). Calculés une fois par scène. PUR. */
+ *  et escalader, chacun un geste que le pas offre (`capacitesDuPas`). La chute ouvre la chaîne des déclarations de ses tombants (`gesteDArete`, LDB 15 l.82). Calculés une fois par scène. PUR. */
 export function franchissementsDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): readonly Franchissement[] {
   const mpt = sceneMetresPerTile(scene);
   return franchissementsParScene(scene, [cat], () => scene.layers.flatMap(({ z }) => casesADenivele(scene, z, cat).flatMap(({ x, y }) =>
     denivelesDe(scene, x, y, z).flatMap(({ arete }): Franchissement[] => {
       const de = { x, y, z };
       const vers = caseOpposee(arete);
-      if (capaciteDuPas(scene, de, vers) !== arete.capacite) return [];
-      if (arete.capacite === 'escalade') return [{ de, vers, arrivee: vers, mouvement: mouvementDEscalade(scene, de, vers, mpt) }];
+      if (!capacitesDuPas(scene, de, vers).some((geste) => geste === arete.capacite)) return [];
+      const arrivee = arete.capacite === 'escalade' ? escaladeDuPas(scene, de, vers, cat)?.arrivee : undefined;
+      if (arrivee) return [{ de, vers, geste: 'escalade', arrivee, mouvement: mouvementDEscalade(scene, de, arrivee, mpt) }];
       const plan = arete.capacite === 'enjamber' ? planFranchissement(scene, de, vers, cat) : null;
-      return plan?.kind === 'enjamber' ? [{ de, vers, arrivee: { ...plan.to, z: plan.to.z ?? z }, mouvement: mouvementDeLEnjambee(plan.allege, mpt) }] : [];
+      return plan?.kind === 'enjamber' ? [{ de, vers, geste: 'enjamber', arrivee: { ...plan.to, z: plan.to.z ?? z }, mouvement: mouvementDeLEnjambee(plan.allege, mpt) }] : [];
     }))));
 }
 
@@ -280,39 +245,7 @@ const deniveles = (capacite: CapaciteArete) => ({ scene, visible, controleur, ac
       .filter(({ arete }) => arete.capacite === capacite && vue(visible, ...cotes(arete.x, arete.y, arete.side), activeZ))
       .map(({ arete, libelle, vars }) => ({ ...arete, ancrage: { ...arete.ancrage }, libelle: t(libelle, vars) }));
 
-/** STRUCTURE (AA 10 l.94-102) : arête `structure` debout de la couche active, ENRÔLÉE dans la file de
- *  combat (le Combattant tient la cible ; à la brèche il disparaît et l'arête avec). Aucune garde
- *  d'adjacence — on la pilonne à distance. Le FRAPPEUR n'ouvre que l'OFFRE (sans héros en main, hors
- *  de mon tour, une enceinte ne se frappe pas) ; l'ANCRAGE est la case du MUR, celle du
- *  Combattant-structure : le geste d'une structure EST le clic de son jeton, et l'étage d'arête ne lui
- *  donne que la prise géométrique que le rayon ne rend pas (#1297). */
-function structures(ctx: ContexteAretes): AreteUtilisable[] {
-  const { scene, battle, activeZ } = ctx;
-  if (!battle || !ctx.controleur) return [];
-  const out: AreteUtilisable[] = [];
-  for (const w of scene.walls ?? []) {
-    if (!w.structure || (w.z ?? 0) !== activeZ || (w.side !== 'N' && w.side !== 'E')) continue;
-    if (structureIsDown(scene, w) || porteMasquee(scene, w)) continue;
-    const z = w.z ?? 0;
-    const cid = idDeLaStructure(w);
-    const sc = inBattleId(battle, cid);
-    if (!sc) continue;
-    const [c1, c2] = cotes(w.x, w.y, w.side);
-    if (!vue(ctx.visible, c1, c2, z)) continue;
-    out.push({
-      cle: cleArete(w.x, w.y, w.side, z),
-      x: w.x, y: w.y, side: w.side, z,
-      capacite: 'structure',
-      ancrage: { x: w.x, y: w.y, z },
-      libelle: nomDe(sc),
-      cid,
-    });
-  }
-  return out;
-}
-
 const DERIVEURS: Readonly<Record<CapaciteArete, (ctx: ContexteAretes) => AreteUtilisable[]>> = {
-  structure: structures,
   chute: deniveles('chute'),
   enjamber: deniveles('enjamber'),
   escalade: deniveles('escalade'),
@@ -320,33 +253,35 @@ const DERIVEURS: Readonly<Record<CapaciteArete, (ctx: ContexteAretes) => AreteUt
 };
 
 /**
- * Les arêtes utilisables du contexte, DANS L'ORDRE DE PRIORITÉ (`PRIORITE_ARETES`) : une arête qui
- * porte plusieurs capacités n'en rend qu'UNE, la plus forte — une enceinte enrôlée en combat se
- * frappe, elle ne s'ouvre pas. `capacites` borne la dérivation à celles qu'il nomme.
+ * Les arêtes utilisables du contexte, DANS L'ORDRE DE PRIORITÉ (`PRIORITE_ARETES`) : sur une arête qui porte des
+ * capacités de familles différentes, la plus forte masque les autres ; les gestes déplaçants d'une arête sortent tous
+ * (`estDeplacant`). `capacites` borne la dérivation à celles qu'il nomme.
  */
 export function aretesUtilisables(ctx: ContexteAretes, capacites: readonly CapaciteArete[] = PRIORITE_ARETES): AreteUtilisable[] {
   const out: AreteUtilisable[] = [];
-  const prises = new Set<string>();
+  /** Clé d'arête → la capacité qui l'a prise est-elle déplaçante ? */
+  const prises = new Map<string, boolean>();
   for (const capacite of PRIORITE_ARETES) {
     if (!capacites.includes(capacite)) continue;
     for (const arete of DERIVEURS[capacite](ctx)) {
-      if (prises.has(arete.cle)) continue;
-      prises.add(arete.cle);
+      const prise = prises.get(arete.cle);
+      if (prise !== undefined && !(prise && estDeplacant(capacite))) continue;
+      prises.set(arete.cle, estDeplacant(capacite));
       out.push(arete);
     }
   }
   return out;
 }
 
-/** La capacité de l'arête que franchit le pas `de` → `vers` (case cardinale d'en face), telle que le dériveur la rend au
- *  mobile posé en `de`, à sa couche, sans brouillard ; `null` sans arête qui offre un geste. */
-export function capaciteDuPas(scene: Scene, de: Pt, vers: Pt): CapaciteArete | null {
+/** Les gestes déplaçants de l'arête que franchit le pas `de` → `vers` (case cardinale d'en face), tels que le dériveur
+ *  les rend au mobile posé en `de`, à sa couche, sans brouillard, dans l'ordre de priorité ; vide sans arête qui en
+ *  offre. */
+export function capacitesDuPas(scene: Scene, de: Pt, vers: Pt): GesteDeplacant[] {
   const z = de.z ?? 0;
   const ctx: ContexteAretes = { scene, visible: new Set([`${de.x},${de.y},${z}`]), controleur: { ...de, z }, activeZ: z };
-  const arete = aretesUtilisables(ctx).find((a) => {
+  const borde = (p: Pt, q: Pt) => p.x === de.x && p.y === de.y && q.x === vers.x && q.y === vers.y;
+  return aretesUtilisables(ctx, GESTES_DEPLACANTS).flatMap((a) => {
     const [c1, c2] = cotes(a.x, a.y, a.side);
-    const borde = (p: Pt, q: Pt) => p.x === de.x && p.y === de.y && q.x === vers.x && q.y === vers.y;
-    return borde(c1, c2) || borde(c2, c1);
+    return estDeplacant(a.capacite) && (borde(c1, c2) || borde(c2, c1)) ? [a.capacite] : [];
   });
-  return arete?.capacite ?? null;
 }

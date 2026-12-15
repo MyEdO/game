@@ -51,7 +51,7 @@ const KNOWN: Record<string, number> = {
   'src/hote/creation.ts': 1,
   'src/hote/ecran.ts': 7,
   'src/hote/editeur.ts': 1,
-  'src/hote/journal.ts': 5,
+  'src/hote/journal.ts': 4,
   'src/hote/projection.ts': 1,
   'projets/atelier-pnj/conversion-v1.ts': 1,
   'projets/jeu-de-role/scenarios/documents-edo.ts': 1,
@@ -99,7 +99,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/engine/engagement.ts': 2,
   'src/engine/magic.ts': 2,
   'src/engine/menace.ts': 1,
-  'src/engine/provisions.ts': 1,
   'src/engine/psychology.ts': 1,
   // 3 → 2 (L2 #1548, commit 3b) : le Test d'équipage d'un Critique fluvial désigne une CARACTÉRISTIQUE
   // (`crewTest.char === 'initiative'`), plus un id de registre de Compétence.

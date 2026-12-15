@@ -1,4 +1,5 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -272,14 +273,14 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
     invoque.summon = { byId: hero.id };
     invoque.pos = freeTilesNear(banc.getState().scene!, battle, cheval.pos!, 1, invoque, catalogueDuProcessus())[0];
     inscrireEnBataille(battle, invoque, hero.id);
-    banc.setState({ battle: { ...battle, acted: false, movementUsed: 0, turn: battle.order.indexOf(invoque.id), action: null } });
+    donnerUnTourNeuf(banc, invoque.id);
     expect(mountablesNear(banc.getState(), banc.getState().battle!, banc.getState().scene, invoque), 'le cheval n’est pas offert à l’invocation').toEqual([]);
     runEnemyAI(banc.getState, banc.setState, invoque.id);
     banc.abandonner();
     expect(inBattleId(banc.getState().battle!, invoque.id)!.mountId).toBeUndefined();
 
     const b = banc.getState().battle!;
-    banc.setState({ battle: { ...b, acted: false, movementUsed: 0, turn: b.order.indexOf(hero.id), action: null } });
+    donnerUnTourNeuf(banc, hero.id);
     expect(mountablesNear(banc.getState(), banc.getState().battle!, banc.getState().scene, inBattleId(b, hero.id)!).map((m) => m.id)).toEqual([cheval.id]);
     banc.getState().monterEnSelle(cheval.id);
     expect(inBattleId(banc.getState().battle!, hero.id)!.mountId).toBe(cheval.id);

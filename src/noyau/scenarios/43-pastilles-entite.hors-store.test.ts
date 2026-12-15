@@ -1,4 +1,5 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/43-pastilles-entite';
@@ -34,7 +35,7 @@ function ouvrir() {
   // exerce en recette (même patron que `42-belier-porte.hors-store.test`, dont la poussée exige l'actif chef).
   const b = banc.getState().battle!;
   const soldat = b.combatants.find((c) => c.kind === 'heros' && !!c.mannedPoste)!;
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(soldat.id), acted: false, action: null, movementUsed: 0 } });
+  donnerUnTourNeuf(banc, soldat.id);
   return banc.getState();
 }
 

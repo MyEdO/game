@@ -4,7 +4,7 @@
  * élagage, son chargement en état de jeu et le refus de l'écrire. La procédure sur les emplacements d'un stockage : `hote/sauvegardes.ts`.
  *
  * Snapshot ZÉRO-MAINTENANCE : toute clé de `etatInitialDuJeu()` entre dans la save, hors `HORS_SAVE` ; aucune liste
- * de champs tenue à la main. Les règles du catalogue de la partie (hors état) voyagent à part dans `rules`, l'état du
+ * de champs tenue à la main. Les règles du catalogue de la partie (hors état) voyagent à part dans `rules`, son cœur dans `coeur`, l'état du
  * tirage de la partie (`battleRng`, hors état) dans `tirage` (#5304).
  *
  * FORMAT (#2404, `.claude/memory/user-arbitrage-saves-reset-pas-migration.md`, #3041) : l'écriture prend
@@ -13,6 +13,7 @@
  * partie qui la reprend se charge élaguée de ces ids (`elaguerSave`, #1463 LD.1, MyEdO/game#5081).
  */
 import type { RuleValue } from '../../engine/policy';
+import type { Coeur } from '../../engine/modeleDeProgression';
 import { weeklyCrewWageBrass } from '../../engine/crewMorale';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
@@ -40,14 +41,14 @@ import { fauteDeLaBenediction, fauteDuNiveau, fauteDuRavitaillementEnPlus, nivea
 import { cleDuNoeud, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refs } from '../../data/schemas/grammaire/ref';
-import { statutSchema } from '../../data/schemas/grammaire/valeurs';
+import { coeurSchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { noeudDe } from '../../engine/factions';
 import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import { siteDuLieuSchema } from '../../data/schemas/grammaire/sites';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
 import { decalageMeteoSchema } from '../../data/schemas/grammaire/region';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { effectTableDie } from '../../data/schemas/catalogue/effectTables';
 import { facesDuDe } from '../../engine/tables';
@@ -68,6 +69,8 @@ export interface SaveGame {
   data: DonneesDeSave;
   /** Surcharges de règles maison (`policy.ts`) actives à la sauvegarde. */
   rules: Record<string, RuleValue>;
+  /** Le cœur de règles de la partie à la sauvegarde (`coeurDeLaPartie`), sous lequel elle se rouvre. #6167 */
+  coeur: Coeur;
   /** L'état du tirage de la partie à la sauvegarde : la graine qui, posée à son chargement, reprend la suite de ses
    *  tirages (`RNGAGraine.graine`). */
   tirage: number;
@@ -114,6 +117,7 @@ export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: str
     gameTime: etat.gameTime,
     data: copie,
     rules: { ...etat.catalogue.composition.regles },
+    coeur: coeurDeLaPartie(etat.catalogue),
     tirage: battleRng().graine(),
   };
 }
@@ -134,16 +138,19 @@ function purgeFoldMemo(v: unknown): void {
 
 /** Clé réservée du snapshot COOP qui transporte les règles maison (hors état). */
 const HOUSE_RULES_KEY = '__houseRules';
+/** Clé réservée du snapshot COOP qui transporte le cœur de règles de la partie (hors état). #6167 */
+const COEUR_KEY = '__coeur';
 
-/** Joint les règles maison au snapshot coop (sous la clé réservée). */
-export function packHouseRules(data: Record<string, unknown>, rules: Record<string, RuleValue>): Record<string, unknown> {
-  return { ...data, [HOUSE_RULES_KEY]: rules };
+/** Joint les règles maison et le cœur de règles `coeur` au snapshot coop (sous leurs clés réservées). */
+export function packHouseRules(data: Record<string, unknown>, rules: Record<string, RuleValue>, coeur: Coeur): Record<string, unknown> {
+  return { ...data, [HOUSE_RULES_KEY]: rules, [COEUR_KEY]: coeur };
 }
 
-/** Sépare les règles maison du reste du snapshot coop (clé réservée retirée de `game`). */
-export function unpackHouseRules(data: Record<string, unknown>): { game: Record<string, unknown>; rules?: Record<string, RuleValue> } {
-  const { [HOUSE_RULES_KEY]: rules, ...game } = data;
-  return { game, rules: rules as Record<string, RuleValue> | undefined };
+/** Sépare les règles maison et le cœur de règles du reste du snapshot coop (clés réservées retirées de `game`) ; un
+ *  cœur que `coeurSchema` refuse lève. */
+export function unpackHouseRules(data: Record<string, unknown>): { game: Record<string, unknown>; rules?: Record<string, RuleValue>; coeur: Coeur } {
+  const { [HOUSE_RULES_KEY]: rules, [COEUR_KEY]: coeur, ...game } = data;
+  return { game, rules: rules as Record<string, RuleValue> | undefined, coeur: coeurSchema.parse(coeur) };
 }
 
 const participantsDeCampagneSchema = z.array(z.strictObject({ id: z.int().positive(), nom: z.string().refine((nom) => nom.trim().length > 0) }))
@@ -222,9 +229,10 @@ function dossiersDeDestineeValides(data: DonneesDeSave): boolean {
 /** Validation de l'enveloppe de sauvegarde à la lecture. */
 function isValidSave(s: unknown): s is SaveGame {
   if (!s || typeof s !== 'object') return false;
-  const { version, savedAt, data, tirage } = s as SaveGame;
+  const { version, savedAt, data, tirage, coeur } = s as SaveGame;
   return version === FORMAT_SAVE
     && typeof savedAt === 'string'
+    && coeurSchema.safeParse(coeur).success
     && !!data && typeof data === 'object'
     && participantsDeCampagneSchema.safeParse(data.participantsDeCampagne).success
     && successionDeDestineeValide(data.successionDeDestinee, data.participantsDeCampagne.length)

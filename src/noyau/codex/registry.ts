@@ -1212,14 +1212,14 @@ function arcaneTableRows(t: ArcaneTable, cat: Catalogue): CodexRow[] {
 }
 
 /**
- * CORPS AFFICHÉ d'une dépense de ressource (`characteristics.options`). La DONNÉE reste le VERBATIM
- * recollable de la Source, puce de liste comprise (« - **Je te renie ! :** … », règle 5) : c'est
+ * CORPS AFFICHÉ d'une dépense de ressource (`characteristics.options`), sa prose matérialisée (`desc`). La DONNÉE reste
+ * le VERBATIM recollable de la Source, puce de liste comprise (« - **Je te renie ! :** … », règle 5) : c'est
  * l'AFFICHAGE qui retire ce que le sous-en-tête dit DÉJÀ — la puce orpheline et le libellé répété.
  * Retrait STRUCTUREL (le préfixe est reconnu depuis le `label` de l'option, jamais réécrit) : une
  * option dont le verbatim ne commence pas par son nom est rendue telle quelle.
  */
-export function optionBody(o: { label: string; desc: string }): string {
-  const sansPuce = o.desc.replace(/^\s*[-*]\s+/, '');
+export function optionBody(o: { label: string; desc?: string }): string {
+  const sansPuce = (o.desc ?? '').replace(/^\s*[-*]\s+/, '');
   const echappe = o.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return sansPuce.replace(new RegExp(`^\\*\\*${echappe}\\s*:\\*\\*\\s*`), '');
 }
@@ -1587,7 +1587,9 @@ const CODEX_SPECS = {
         c.options?.length
           ? {
             title: tr('codex.fiche.depenses'), layout: 'list' as const,
-            rows: c.options.flatMap((o, i) => [{ t: 'sub', label: o.label } as CodexRow, { t: 'text', text: optionBody(o), porteur: { chemin: `options[${i}].desc` } } as CodexRow]),
+            // Les dépenses qui adressent le même passage (`descRef`) le rendent une fois, sous le dernier de leurs libellés.
+            rows: c.options.flatMap((o, i, toutes) => [{ t: 'sub', label: o.label } as CodexRow,
+              ...(toutes[i + 1]?.desc === o.desc ? [] : [{ t: 'text', text: optionBody(o), porteur: { chemin: `options[${i}].desc` } } as CodexRow])]),
           }
           : null,
         ...reverseSections('characteristics', c.id, bibliotheque, cat),

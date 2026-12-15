@@ -57,7 +57,7 @@ function freshSea() {
     battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null,
     pendingRest: null,
     gameTime: 8 * 60, lastUpkeepDay: 0,
-    vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     journal: [], net: { ...banc.getState().net, mode: 'local' },
   } as never);
 }
@@ -286,7 +286,7 @@ describe('descente FLUVIALE COMMANDÉE (#91) — routine sans modale par jet', (
     runRiverDays(get, set);
     expect(get().pendingCascade).toBeNull(); // #91 : plus de modale par jet en route commandée
     expect(get().pendingRest).toBeTruthy(); // la journée s’est jouée puis la halte de nuit s’ouvre
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /Progression du jour/.test(l))).toBe(true); // trace du jour au PV
+    expect(get().travelPlan!.log, 'le jour joué est relevé').toHaveLength(1);
   });
 
   it('en JOUR-PAR-JOUR la même journée ouvre la cascade influençable (comportement historique)', () => {

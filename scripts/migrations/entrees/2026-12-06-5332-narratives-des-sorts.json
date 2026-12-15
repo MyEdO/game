@@ -10386,7 +10386,8 @@
                   "competences": [
                     "langue",
                     "focalisation"
-                  ]
+                  ],
+                  "surEchecSeulement": true
                 }
               ]
             }

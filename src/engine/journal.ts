@@ -144,9 +144,9 @@ export type IssueDeLIncantation =
   | { id: 'nonMaitrisee'; competence: TestDesigne };
 
 /** L'issue d'un Round de Focalisation : réussi à son DR ou raté ; ou la perte des DR de la réserve. LDB 46 l.128-132 ;
- *  `perdue` : LDB 46 l.130, l.144 ; `evacuee` : VDM 02 l.141 */
+ *  `critique` : LDB 46 l.136 (`lancable`), VDM 02 l.145 (`bonus`) ; `perdue` : LDB 46 l.130, l.144 ; `evacuee` : VDM 02 l.141 */
 export type IssueDeLaFocalisation =
-  | { id: 'reussie'; dr: number } | { id: 'echec' }
+  | { id: 'reussie'; dr: number; critique?: 'lancable' | 'bonus' } | { id: 'echec' }
   | { id: 'perdue'; dr: number } | { id: 'evacuee'; dr: number };
 
 /** Un coup : son issue, et pour une touche ses chiffres et ce qui lui ôte prise sur sa cible. */
@@ -201,7 +201,9 @@ export type RaisonDuRefus =
   | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }
   | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
   | { motif: 'entretienSansNavire' | 'entretienIndisponible' }
-  | { motif: 'sansMise'; qui: PlayerText };
+  | { motif: 'sansMise'; qui: PlayerText }
+  | { motif: 'offreRetiree' }
+  | { motif: 'contenance'; porteur: PlayerText; libre: number; capacite: number };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 
@@ -215,6 +217,22 @@ export type FaitDuGrappin =
   | { genre: 'reunies'; coque: PlayerText }
   | { genre: 'echappee' };
 
+/** Un Test étendu mené par un porteur nommé. LDB 62 l.335 ; CRB 086 l.296 ; LDB 21 l.25 ; LDB 10 l.184 ; LDB 46 l.128-132 ;
+ *  LDB 23 l.78, l.102 ; VDM 02 l.777 */
+type EtenduMene = 'recharge' | 'rechargeEnActions' | 'peur' | 'chirurgie' | 'reeducation' | 'focalisation' | 'ouvrage' | 'rituel';
+/** Un Test étendu tenté par une équipe, un équipage ou le groupe. LDB 46 l.160 ; LDB 12 l.174 ; MDG 13 l.491, l.528, l.718 ;
+ *  MDG 14 l.100 ; EDOC 08 l.161 */
+type EtenduCollectif = 'dissipation' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'voile';
+/** Les Tests étendus dont le cumul se rompt : ceux que le cœur 5e mène, et le Test de scène à ses tentatives épuisées.
+ *  CRB 076 l.113 ; CRB 038 l.88, l.142 ; CRB 086 l.296 ; CRB 048 l.98-127 ; MDG 15 l.274-286 ; MDG 13 l.491, l.528, l.718 ;
+ *  MDG 14 l.100 ; EDOC 08 l.161 */
+type EtenduRompu = 'peur' | 'reeducation' | 'dissipation' | 'ouvrage' | 'rituel' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'voile';
+/** Les Tests étendus dont l'achèvement se dit par le fait de sa conséquence, jamais par l'entrée. LDB 21 l.25 ; LDB 23 l.102 ;
+ *  MDG 13 l.491 */
+export type EtenduAcheveParUnFait = 'peur' | 'ouvrage' | 'degagement';
+
+type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
+
 /** Une entrée du journal du noyau : une donnée que chaque hôte rédige (#4574). `ligne` : texte déjà rédigé par le
  *  noyau, stock à résorber (#4574), avec le ton et l'icône AUTHORÉS de sa ligne. `fait` : ce qu'une op a fait, sans
  *  phrase ; `nom`, le nom de sa cible tel que le groupe le connaît à sa naissance (`nomDe`) ; `source`, ce qui applique son
@@ -225,13 +243,12 @@ export type FaitDuGrappin =
  *  `critiqueDeStructure` : un Critique de Structure. `effondrementDeStructure` : l'Effondrement d'une Structure, `structure`
  *  son nom tel que le groupe le connaît (`nomDe`). `chuteDeLaPasserelle` : la chute d'un occupant de la passerelle effondrée,
  *  `nom` le sien (`nomDe`), `sansSurface` quand rien de praticable n'est dessous. `tour` : un fait du tour de campagne.
- *  `recharge` : le cumul d'un rechargement vers l'Indice de l'arme, en DR, ou en Actions sous `unite`, `porteur` et
- *  `arme` tels que le groupe les connaît à sa naissance. LDB 62 l.335 ; CRB 086 l.296 `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
- *  le groupe le connaît. LDB 59 l.43 `peur` : le cumul de DR du Test étendu d'une Peur qui tient vers son Indice, `porteur`
- *  et `source` tels que le groupe les connaît à sa naissance. LDB 21 l.25 ; `qualiteJugee` : la qualité qu'un évaluateur
+ *  `etendu` : le Round d'un Test étendu `test`, son `cumul` après le Round vers sa `cible`, atteint à `cumul >= cible`,
+ *  rompu sous `echoue` ; `objet` ce qu'il vise et `porteur` qui le mène, tels que le groupe les connaît à sa naissance.
+ *  LDB 12 l.174 ; CRB 076 l.111-113 ; `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
+ *  le groupe le connaît. LDB 59 l.43 ; `qualiteJugee` : la qualité qu'un évaluateur
  *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 ;
- *  `etenduEchoue` : le Test étendu dont l'échec ramène le cumul à zéro, `objet` ce qu'il vise et `porteur` qui le mène, tels
- *  que le groupe les connaît. CRB 076 l.113 ; `sansObjet` : une op, un Effet, un événement ou une étape resté sans objet sur son sujet `nom`, et sa `raison`.
+ *  `sansObjet` : une op, un Effet, un événement ou une étape resté sans objet sur son sujet `nom`, et sa `raison`.
  *  `refus` : un geste, un Test ou une étape de flux qui n'a pas lieu, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
  *  (`absent`), n'est pas en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
@@ -255,7 +272,10 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'grappin'; fait: FaitDuGrappin }
   | { sorte: 'effondrementDeStructure'; structure: PlayerText }
   | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean }
-  | { sorte: 'recharge'; porteur: PlayerText; arme: PlayerText; cumul: number; indice: number; unite?: 'actions' }
+  | ({ sorte: 'etendu'; test: EtenduMene; porteur: PlayerText; echoue?: never } & CumulDeLEtendu)
+  | ({ sorte: 'etendu'; test: EtenduCollectif; echoue?: never } & CumulDeLEtendu)
+  | ({ sorte: 'etendu'; test: Extract<EtenduRompu, EtenduMene>; porteur: PlayerText; echoue: true } & CumulDeLEtendu)
+  | ({ sorte: 'etendu'; test: Extract<EtenduRompu, EtenduCollectif>; echoue: true } & CumulDeLEtendu)
   | { sorte: 'mefiance'; marchand: PlayerText }
   | { sorte: 'recolteVide'; preneur: PlayerText }
   | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
@@ -265,15 +285,11 @@ export type EntreeDuJournal = HabitCommun & (
   /** Une Faveur due par le héros `nom` envers `owedTo` acquittée (`acquitterLaFaveur`), ou rabaissée au niveau `level`
    *  (`rabaisserLaFaveur`). LDB 23 l.147-149 ; Lustria 87 l.83 ; ADE3 16 l.31 */
   | { sorte: 'faveurAcquittee' | 'faveurRabaissee'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText }
-  | { sorte: 'peur'; porteur: PlayerText; source: PlayerText; cumul: number; indice: number }
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
   /** Soignant et patient connus du groupe au moment de l'acte. Opération simple (CRB 038 l.88),
-   *  passe de chirurgie ou de rééducation et perte du cumul (LDB 10 l.184, 12 l.170-174, CRB 038 l.142+192). */
+   *  perte du cumul (LDB 12 l.170-174). */
   | { sorte: 'chirurgie'; phase: 'operation'; soignant: PlayerText; patient: PlayerText; reussie: boolean }
-  | { sorte: 'chirurgie'; phase: 'passe'; soignant: PlayerText; patient: PlayerText; acte: 'chirurgie' | 'reeducation'; dr: number; cumul: number; cible: number }
   | { sorte: 'chirurgie'; phase: 'interruption'; soignant: PlayerText }
-  | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }
-  | { sorte: 'etenduEchoue'; etendu: 'ouvrage' | 'rituel'; porteur: PlayerText; objet: PlayerText }
   | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
   | { sorte: 'refus'; raison: RaisonDuRefus }
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }

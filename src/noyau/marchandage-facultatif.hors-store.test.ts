@@ -10,7 +10,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
   acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, etapeCourante, marchander, PORT_DE_TEST, poserLeDeDuMarchandeur, prixEnVue,
-  trancher, trouverLAcheteur,
+  NAVIRE_DE_TEST, trancher, trouverLAcheteur,
 } from './cargaison.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
@@ -68,8 +68,8 @@ const LIEUX: Lieu[] = [
     conclusion: 'port-vente-conclusion', moitie: 'port-vente-moitie', acheteur: 'acheteurAuPort', lotId: 'lot-1',
     encTenu: (s) => s.vessel?.cargo?.find((l) => l.uid === 'lot-1')?.enc ?? 0,
     recette: (_s, pct) => Math.round(20 * 10 * (offerPricePct(PORT_DE_TEST, 'bois-mer') / 100) * (1 + pct / 100)) * PA_PER_CO,
-    achat: { offre: 'bois-mer', porteur: 'vessel', enc: 20 },
-    prixPlein: (s) => toBrass(toMoney({ gold: devisDAchatEnPort(s, 'vessel', 'bois-mer', 20).estimationGold })),
+    achat: { offre: 'bois-mer', porteur: NAVIRE_DE_TEST, enc: 20 },
+    prixPlein: (s) => toBrass(toMoney({ gold: devisDAchatEnPort(s, NAVIRE_DE_TEST, 'bois-mer', 20).estimationGold })),
     charge: (s) => (s.vessel?.cargo ?? []).filter((l) => l.uid !== 'lot-1').reduce((n, l) => n + l.enc, 0),
     sansMarchander: t('cargo.sansMarchanderPrixDOffre'),
     acheteurRare: () => set({ port: { ...get().port!, port: { ...structuredClone(PORT_DE_TEST), taille: 5 } } }),

@@ -10,8 +10,8 @@ import { t } from '../../src/i18n';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
-  intentionDeCreationDeCompagnie, refusDEngager, snapshotSave,
-  type AdversaireDuCombat, type Jeu as Partie, type CreatorDraft, type EntreeDeLEngagement, type ResultatDeLAppel, type SaveGame,
+  intentionDeCreationDeCompagnie, isOutOfAction, refusDEngager, snapshotSave,
+  type AdversaireDuCombat, type Combatant, type JeuDuNoyau, type Jeu as Partie, type CreatorDraft, type EntreeDeLEngagement, type ResultatDeLAppel, type SaveGame,
 } from '../../src/noyau';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
@@ -54,7 +54,7 @@ export function reprendre(stockage: Stockage | null, slot?: AnySlot): PartieDeLH
   return save && recharger(save);
 }
 
-/** Le nombre de membres vivants que la bande aligne pour livrer bataille. MyEdO/game#5201 § 1, § 2 */
+/** Le nombre de membres en état de se battre (`peutSeBattre`) que la bande aligne pour livrer bataille. MyEdO/game#5201 § 1, § 2 */
 export const MEMBRES_POUR_LIVRER = 5;
 
 /** Le refus d'un geste qui changerait l'effectif de la bande pendant la création d'un membre de la partie `etat`, dont
@@ -69,12 +69,15 @@ const VERBES_DE_L_EFFECTIF: ReadonlySet<string> = new Set([NOM_DE_VERBE.renvoyer
 export const refusDuJeu = (etat: Partie, jeu: Jeu): string | null =>
   ('type' in jeu && VERBES_DE_L_EFFECTIF.has(jeu.type) ? refusPendantLaCreation(etat) : null);
 
+/** Le membre `h` de la partie `etat` en état de se battre : ni hors de combat (`isOutOfAction`) ni à 0 Blessure. #5742 */
+export const peutSeBattre = (etat: JeuDuNoyau, h: Combatant): boolean => !isOutOfAction(h, etat.catalogue) && h.wounds.current > 0;
+
 /** Le refus de livrer bataille de la partie `etat`, où le chef peut tomber : une création en cours
  *  (`refusPendantLaCreation`), ou sa bande, la compagnie du groupe, qui aligne moins de `MEMBRES_POUR_LIVRER` membres
- *  vivants ; `null` si elle se livre. */
-export function refusDeLivrer(etat: Partie): string | null {
-  const vivants = effectifDeLaCompagnie(etat, etat.compagnieDuGroupe).filter((h) => !h.dead).length;
-  return refusPendantLaCreation(etat) ?? (vivants < MEMBRES_POUR_LIVRER ? t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }) : null);
+ *  en état de se battre (`peutSeBattre`) ; `null` si elle se livre. #5742 */
+export function refusDeLivrer(etat: JeuDuNoyau): string | null {
+  const valides = effectifDeLaCompagnie(etat, etat.compagnieDuGroupe).filter((h) => peutSeBattre(etat, h)).length;
+  return refusPendantLaCreation(etat) ?? (valides < MEMBRES_POUR_LIVRER ? t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }) : null);
 }
 
 /** L'interlude d'une semaine qui suit la bataille (MyEdO/game#5673). */

@@ -12,7 +12,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { cibleDuTest, evaluateTest, extendedTestStep } from '../engine/tests';
-import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
+import { getTestPolicy } from '../engine/testPolicy';
 import { draineEtLit } from './cascade.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -74,7 +74,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     it('un navire de campagne possédé (vessel non-null) mais SANS voyage maritime ET SANS combat d\'abordage : pas atSea (régression)', () => {
       const w = wizard('cieux');
       freshCastState(w, null);
-      banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } as never });
+      banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } as never });
       banc.getState().ensemencerLeTirage(21);
       banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId, missile: false, result: null } });
       banc.getState().jetLancer('incantation');
@@ -160,7 +160,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       const cible = cibleDuTest(VALEUR, 'intermediaire');
       for (const de of [1, 10, 20]) {
         const { success, sl } = evaluateTest(de, cible);
-        const attendu = extendedTestStep(0, { success, sl: success ? 2 * Math.max(0, sl) : sl }, NI, coeurDeLaPartie(CAT)).total;
+        const attendu = extendedTestStep(0, { success, sl: success ? 2 * Math.max(0, sl) : sl }, NI, getTestPolicy(CAT)).total;
         expect([roundAuDe(de, 'naturel', { mode: 'mer' }).dr, roundAuDe(de, 'saisi', { mode: 'mer' }).dr], `dé ${de}`).toEqual([attendu, attendu]);
       }
     });

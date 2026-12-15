@@ -1,7 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee } from '../engine/journal';
-import { entreeDeFait, faitDePrivation, type Applique, type FaitApplique, type IssueDePrivation } from '../engine/faits';
+import {
+  entreeDeFait,
+  faitDeChargement,
+  faitDAmelioration,
+  faitDEquipage,
+  faitDeGages,
+  faitDeJauge,
+  faitDePossession,
+  faitDePrivation,
+  type Applique,
+  type FaitApplique,
+  type IssueDePrivation,
+} from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -348,6 +360,11 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     expect(redigerLEntree(focalisation({ id: 'echec' }))).toBe(`Elsa échoue à focaliser ${nomDuSort}.`);
   });
 
+  it('une Focalisation critique dit son critique à la place de sa réussite (LDB 46 l.136 ; VDM 02 l.145)', () => {
+    expect(redigerLEntree(focalisation({ id: 'reussie', dr: 4, critique: 'lancable' }))).toBe(`Elsa — Focalisation CRITIQUE : ${nomDuSort} est lançable au prochain Round (NI 0) !`);
+    expect(redigerLEntree(focalisation({ id: 'reussie', dr: 4, critique: 'bonus' }))).toBe(`Elsa — Focalisation CRITIQUE : ${nomDuSort} (+4 DR, plus le Bonus de Force Mentale).`);
+  });
+
   it('la perte d’une réserve de Focalisation a sa phrase (LDB 46 l.130, l.144)', () => {
     expect(redigerLEntree(focalisation({ id: 'perdue', dr: 3 }))).toBe(`Elsa perd les 3 DR focalisés sur ${nomDuSort}.`);
   });
@@ -364,6 +381,72 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     // @ts-expect-error un nom brut ne se pose pas sur un champ `PlayerText`
     const brut: EntreeDuJournal = { sorte: 'incantation', lanceur: 'Elsa', sort, issue: { id: 'echec' } };
     expect([horsVocabulaire, charge, brut]).toHaveLength(3);
+  });
+});
+
+describe('le journal rédige le Round d’un Test étendu, par son test et sa phase (#6921 ; LDB 12 l.174 ; CRB 076 l.113)', () => {
+  const porteur = fixtureText('Ada');
+  const [arbalete, gobelin, kurt, dome, dague, pierre, serrure, debris, remous, rats, cartes, mouette] = [
+    'Arbalète', 'Gobelin', 'Kurt', 'Dôme', 'Dague', 'Pierre', 'Serrure', 'Débris', 'Remous', 'Rats', 'Cartes', 'La Mouette',
+  ].map((nom) => fixtureText(nom));
+
+  it('chaque phase de chaque test a sa phrase, et la rupture est au ton de l’échec', () => {
+    const cas: [EntreeDuJournal, string, 'neutre' | 'echec'][] = [
+      [{ sorte: 'etendu', test: 'recharge', porteur, objet: arbalete, cumul: 2, cible: 3 }, 'Ada recharge Arbalète (2/3 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'recharge', porteur, objet: arbalete, cumul: 4, cible: 3 }, 'Ada a rechargé Arbalète.', 'neutre'],
+      [{ sorte: 'etendu', test: 'rechargeEnActions', porteur, objet: arbalete, cumul: 1, cible: 2 }, 'Ada recharge Arbalète (1/2 Actions).', 'neutre'],
+      [{ sorte: 'etendu', test: 'rechargeEnActions', porteur, objet: arbalete, cumul: 2, cible: 2 }, 'Ada a rechargé Arbalète.', 'neutre'],
+      [{ sorte: 'etendu', test: 'peur', porteur, objet: gobelin, cumul: 1, cible: 3 }, "Ada reste sous l'emprise de la Peur de Gobelin (1/3 DR).", 'neutre'],
+      [{ sorte: 'etendu', test: 'peur', porteur, objet: gobelin, cumul: 3, cible: 3 }, "Ada reste sous l'emprise de la Peur de Gobelin (3/3 DR).", 'neutre'],
+      [{ sorte: 'etendu', test: 'peur', porteur, objet: gobelin, cumul: 0, cible: 3, echoue: true }, "Ada reste sous l'emprise de la Peur de Gobelin : le cumul repart de zéro.", 'echec'],
+      [{ sorte: 'etendu', test: 'chirurgie', porteur, objet: kurt, cumul: 5, cible: 7 }, 'Ada opère Kurt — passe (total 5/7).', 'neutre'],
+      [{ sorte: 'etendu', test: 'chirurgie', porteur, objet: kurt, cumul: 7, cible: 7 }, "Ada achève l'opération de Kurt (7/7).", 'neutre'],
+      [{ sorte: 'etendu', test: 'reeducation', porteur, objet: kurt, cumul: 4, cible: 6 }, 'Ada rééduque Kurt — passe (total 4/6).', 'neutre'],
+      [{ sorte: 'etendu', test: 'reeducation', porteur, objet: kurt, cumul: 6, cible: 6 }, 'Ada achève la rééducation de Kurt (6/6).', 'neutre'],
+      [{ sorte: 'etendu', test: 'reeducation', porteur, objet: kurt, cumul: 0, cible: 6, echoue: true }, 'Ada rate la passe sur Kurt : la rééducation est interrompue, le travail est à refaire.', 'echec'],
+      [{ sorte: 'etendu', test: 'focalisation', porteur, objet: dome, cumul: 4, cible: 7 }, 'Focalisation : 4/7 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'focalisation', porteur, objet: dome, cumul: 7, cible: 7 }, 'Ada a focalisé assez de magie pour lancer Dôme (NI 0).', 'neutre'],
+      [{ sorte: 'etendu', test: 'dissipation', objet: dome, cumul: 2, cible: 3 }, 'Dissipation de Dôme : cumul 2/3 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'dissipation', objet: dome, cumul: 3, cible: 3 }, 'Dôme est dissipé.', 'neutre'],
+      [{ sorte: 'etendu', test: 'dissipation', objet: dome, cumul: 0, cible: 3, echoue: true }, 'La Dissipation de Dôme échoue.', 'echec'],
+      [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 3, cible: 5 }, 'Ada avance son ouvrage : 3/5 DR (Dague).', 'neutre'],
+      [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 5, cible: 5 }, 'Ada avance son ouvrage : 5/5 DR (Dague).', 'neutre'],
+      [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 0, cible: 5, echoue: true }, 'Ada rate son ouvrage (Dague) : le travail repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'rituel', porteur, objet: pierre, cumul: 2, cible: 4 }, 'Ada focalise Pierre : 2/4 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'rituel', porteur, objet: pierre, cumul: 4, cible: 4 }, 'Ada achève le Rituel Pierre !', 'neutre'],
+      [{ sorte: 'etendu', test: 'rituel', porteur, objet: pierre, cumul: 0, cible: 4, echoue: true }, 'Ada rate le Rituel Pierre : la Focalisation repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 2, cible: 6 }, 'Serrure : DR cumulé 2 / 6.', 'neutre'],
+      [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 7, cible: 6 }, 'Serrure : réussi (DR cumulé 7 / 6).', 'neutre'],
+      [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 3, cible: 6, echoue: true }, 'Serrure : échoué (DR cumulé 3 / 6).', 'echec'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 3, cible: 6 }, 'Débris : le dégagement progresse (3/6 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 6, cible: 6 }, 'Débris : le dégagement progresse (6/6 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 0, cible: 6, echoue: true }, 'Débris : le dégagement échoue, il repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 4, cible: 10 }, 'Remous : évasion 4/10 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 11, cible: 10 }, "Remous : le navire s'en arrache (11/10 DR).", 'neutre'],
+      [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 0, cible: 10, echoue: true }, "Remous : l'évasion échoue, elle repart de zéro.", 'echec'],
+      [{ sorte: 'etendu', test: 'extermination', objet: rats, cumul: 7, cible: 10 }, 'Rats : la purge avance (7/10 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'extermination', objet: rats, cumul: 10, cible: 10 }, 'Rats : la vermine est exterminée (10/10 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'extermination', objet: rats, cumul: 0, cible: 10, echoue: true }, 'Rats : la purge échoue, elle repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 2, cible: 4 }, 'Cartes : 2/4 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 4, cible: 4 }, 'Cartes : achevée (4/4 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 0, cible: 4, echoue: true }, 'Cartes : manquée, le cumul repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 5, cible: 80 }, 'La Mouette : voile improvisée, 5/80 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 80, cible: 80 }, 'L’équipage a installé une voile improvisée.', 'neutre'],
+      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 0, cible: 80, echoue: true }, "La Mouette : l'installation de la voile improvisée échoue, elle repart de zéro.", 'echec'],
+    ];
+    expect(cas.map(([e]) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual(cas.map(([, phrase, ton]) => [phrase, ton]));
+  });
+
+  it('la forme refuse la rupture d’un test qui ne se rompt pas, et un porteur à un test collectif', () => {
+    // @ts-expect-error la Focalisation ne rompt rien au cœur LDB (LDB 46 l.130)
+    const rompue: EntreeDuJournal = { sorte: 'etendu', test: 'focalisation', porteur, objet: fixtureText('Dôme'), cumul: 0, cible: 7, echoue: true };
+    // @ts-expect-error la dissipation est collective : un test d'équipe ne porte pas de meneur (LDB 46 l.160)
+    const menee: EntreeDuJournal = { sorte: 'etendu', test: 'dissipation', porteur, objet: fixtureText('Dôme'), cumul: 2, cible: 3, echoue: true };
+    // @ts-expect-error la chirurgie n'est un Test étendu qu'au cœur LDB, où son cumul ne se rompt pas (LDB 10 l.184 ; CRB 038 l.88)
+    const passeRompue: EntreeDuJournal = { sorte: 'etendu', test: 'chirurgie', porteur, objet: fixtureText('Kurt'), cumul: 0, cible: 7, echoue: true };
+    // @ts-expect-error le Test de scène est collectif : il ne porte pas de meneur (LDB 12 l.174)
+    const sceneMenee: EntreeDuJournal = { sorte: 'etendu', test: 'scene', porteur, objet: fixtureText('Serrure'), cumul: 2, cible: 6 };
+    expect([rompue, menee, passeRompue, sceneMenee]).toHaveLength(4);
   });
 });
 
@@ -700,6 +783,73 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
   });
 });
 
+describe('le journal rédige un score du navire, l’effectif de son équipage et une solde impayée (MDG 14 l.143, l.293-302 ; MDG 13 l.148)', () => {
+  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
+  const PAS_DE_PAIE = { id: 'pas-de-paie', nom: 'Pas de paie' };
+  it.each<[string, FaitApplique, string, string]>([
+    ['Moral, facteur et bande', faitDeJauge(coque(), 'moral', -12, 63, { facteur: PAS_DE_PAIE, bande: { id: 'satisfait', nom: 'Satisfait' } }), 'La Sirène : Moral −12 (63) (Pas de paie) — « Satisfait ».', 'echec'],
+    ['Humeur de Manann en hausse', faitDeJauge(coque(), 'manann', 4, 14), 'La Sirène : Humeur de Manann +4 (14).', 'reussite'],
+    ['Salissures en hausse, une perte', faitDeJauge(coque(), 'salissures', 1, 2), 'La Sirène : Salissures +1 (niveau 2).', 'echec'],
+    ['perte', faitDEquipage(coque(), 'perte', -2, 13, 15), 'La Sirène : l’équipage perd 2 membre(s) (reste 13/15).', 'echec'],
+    ['mort, au rôle', faitDEquipage(coque(), 'mort', -1, 14, 15, { role: { id: 'navigateur', nom: 'Navigateur' } }), 'La Sirène : 1 membre(s) de l’équipage mort(s) (« Navigateur ») (reste 14/15).', 'echec'],
+    ['désertion', faitDEquipage(coque(), 'desertion', -3, 12, 15), 'La Sirène : 3 marin(s) ne sont pas revenus à bord (reste 12/15).', 'echec'],
+    ['tribut', faitDEquipage(coque(), 'tribut', -1, 14, 15), 'La Sirène : 1 marin(s) livré(s) au tribut (reste 14/15).', 'echec'],
+    ['recrue, sa solde', faitDEquipage(coque(), 'recrue', 2, 15, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 576 }), 'La Sirène : 2 recrue(s) à l’équipage (« Mousse ») (effectif 15/15) ; solde hebdomadaire 2 CO 8/–.', 'reussite'],
+    ['recueilli', faitDEquipage(coque(), 'recueilli', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) sans solde jusqu’au prochain port (effectif 15/15).', 'reussite'],
+    ['engagé', faitDEquipage(coque(), 'engage', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) rejoignent l’équipage pour une paie normale (effectif 15/15).', 'reussite'],
+    ['congédié, sa solde', faitDEquipage(coque(), 'congedie', -1, 14, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 0 }), 'La Sirène : 1 membre(s) débarqué(s) (« Mousse ») (effectif 14/15) ; solde hebdomadaire 0 sc.', 'echec'],
+    ['ajustement', faitDEquipage(coque(), 'ajustement', 3, 15, 15), 'La Sirène : registre de l’équipage +3 (effectif 15/15).', 'reussite'],
+    ['solde impayée', faitDeGages(coque(), 0), 'Les gages de La Sirène ne sont pas payés.', 'neutre'],
+  ])('%s', (_, fait, phrase, ton) => {
+    const e = entreeDeFait(coque(), fait);
+    expect(redigerLEntree(e)).toBe(phrase);
+    expect(tonDeLEntree(e)).toBe(ton);
+  });
+});
+
+describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d’un vivre de cale et le port d’une commission (MDG 14 l.242 ; MDG 15 l.33-36, l.250, l.261 ; #6869)', () => {
+  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
+  const VIN = { id: 'vin', nom: 'Vin' };
+  const CHARRETTE = { id: 'pos-1', nom: 'Charrette' };
+  const tempete = { libelle: fixtureText('Tempête') };
+  it.each<[string, FaitApplique, string, string]>([
+    ['eau embarquée', faitDeChargement(coque(), 'eauDouce', 200, 450), 'La Sirène : +200 L d’eau douce (reste 450 L) (Tempête).', 'reussite'],
+    ['eau bue', faitDeChargement(coque(), 'eauDouce', -30, 420), 'La Sirène : −30 L d’eau douce (reste 420 L) (Tempête).', 'echec'],
+    ['tonneaux à sec', faitDeChargement(coque(), 'eauDouce', -20, 0), 'La Sirène : −20 L d’eau douce, les tonneaux sont à sec (Tempête).', 'echec'],
+    ['lot chargé', faitDeChargement(coque(), 'cargaison', 10, 60, { objet: VIN }), 'La Sirène : +10 Enc de Vin (reste 60 Enc) (Tempête).', 'reussite'],
+    ['lot perdu d’une Possession', faitDeChargement(coque(), 'cargaison', -30, 10, { objet: VIN, porteur: CHARRETTE }), 'La Sirène : −30 Enc de Vin (« Charrette ») (reste 10 Enc) (Tempête).', 'echec'],
+    ['dernier lot perdu', faitDeChargement(coque(), 'cargaison', -10, 0, { objet: VIN }), 'La Sirène : −10 Enc de Vin, plus aucune cargaison (Tempête).', 'echec'],
+    ['vivre de cale, son reste', faitDePossession(coque(), { trapping: 'ration', nom: fixtureText('Ration') }, -9, 3), 'La Sirène perd 9× Ration (reste 3) (Tempête).', 'echec'],
+  ])('%s', (_, fait, phrase, ton) => {
+    const e = entreeDeFait(coque(), fait, tempete);
+    expect(redigerLEntree(e)).toBe(phrase);
+    expect(tonDeLEntree(e)).toBe(ton);
+  });
+
+  it('la pose d’une commission dit le port qui l’attend', () => {
+    const c = coque();
+    const pose = (lieu?: { id: string; nom: string }) => entreeDeFait(c, {
+      genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'commission', montant: { brass: 48_000 } }, valeur: 1, ...(lieu ? { lieu } : {}),
+    }, tempete);
+    expect(redigerLEntree(pose({ id: 'altdorf', nom: 'Altdorf' }))).toBe(redigerLEntree(pose())?.replace(' (Tempête).', ' — Altdorf (Tempête).'));
+  });
+});
+
+describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 12 l.197 ; MDG 15 l.261 ; #6869)', () => {
+  const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
+  const chantier = { libelle: fixtureText('Chantier') };
+  it.each<[string, FaitApplique, string, string]>([
+    ['une Amélioration', faitDAmelioration(coque(), { id: 'ancre', nom: 'Ancre' }, 1), 'La Sirène : Ancre installée (Chantier).', 'reussite'],
+    ['deux unités', faitDAmelioration(coque(), { id: 'cabine', nom: 'Cabine' }, 2), 'La Sirène : Cabine installée ×2 (Chantier).', 'reussite'],
+    ['la commission livrée à son port', { genre: 'effet', cible: 'n', camp: 'groupe', op: { op: 'commission', montant: { brass: 48_000 } }, valeur: -1, lieu: { id: 'altdorf', nom: 'Altdorf' } },
+      'La Sirène livre le colis — Altdorf (Chantier).', 'neutre'],
+  ])('%s', (_, fait, phrase, ton) => {
+    const e = entreeDeFait(coque(), fait, chantier);
+    expect(redigerLEntree(e)).toBe(phrase);
+    expect(tonDeLEntree(e)).toBe(ton);
+  });
+});
+
 describe('le journal rédige l’op, l’Effet, l’événement ou l’étape resté sans objet, raison par raison, en ton neutre', () => {
   /** Un péril de la collection, quel qu'il soit : sa phrase le nomme par son libellé. */
   const PERIL = garanti(catalogueDuProcessus()['sea-perils.json']?.hazards[0], 'hazards', 'un péril en mer au catalogue');
@@ -779,6 +929,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     roleSansTitulaire: [[{ motif: 'roleSansTitulaire', role: 'role-du-banc' }, `Cobaye : aucun marin ne tient le rôle « ${refLabel('crewRoles', { id: 'role-du-banc' })} », sans effet.`]],
     sansVolontaire: [[{ motif: 'sansVolontaire' }, t('eff.volontairesAucun', { question: 'Cobaye' })]],
     pillageSansCargaison: [[{ motif: 'pillageSansCargaison' }, 'Cobaye : les pillards ne trouvent aucune cargaison à prendre.']],
+    salissuresAuPire: [[{ motif: 'salissuresAuPire', niveau: 5 }, 'Cobaye : les Salissures sont déjà au pire (niveau 5).']],
     bourseIntacte: [[{ motif: 'bourseIntacte' }, t('if.noPurseEvent')]],
     marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],

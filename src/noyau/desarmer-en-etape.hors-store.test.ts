@@ -5,7 +5,7 @@
  * fixtures du catalogue.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { armeADesarmer } from '../engine/combat';
+import { armeADesarmer, armeDeLaParadeOuDeLaMain } from '../engine/combat';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -160,14 +160,16 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
       expect(actionGate('desarmer', { ...contexte, args: { targetId: 'h' } })).toEqual({ ok: false, reason: t('agate.aucuneArmeADesarmer') });
     });
 
-    it('une arme en main secondaire seule se perd au 4e et seulement sur sa parade au 5e', () => {
+    /** La mécanique est celle de l'appelant, sous un même catalogue au cœur 4e : l'action perd toute arme tenue
+     *  (LDB 10 l.308), le mode de touche seulement celle de la parade ou de la main (CRB 021 l.195). */
+    it('une arme en main secondaire seule se perd à l’action, et au mode de touche seulement sur sa parade', () => {
       const uid = duel();
       const e = vif('e');
       Object.assign(e.loadouts![0], { main: undefined, secondaire: uid });
       recomputeLoadout(e, CAT);
-      expect(armeADesarmer(e, undefined, trappingDuCatalogue(CAT), CAT)?.uid).toBe(uid);
-      expect(armeADesarmer(e, undefined, trappingDuCatalogue(CAT_5E), CAT_5E)).toBeUndefined();
-      expect(armeADesarmer(e, e.weapons.find((w) => w.uid === uid), trappingDuCatalogue(CAT_5E), CAT_5E)?.uid).toBe(uid);
+      expect(armeADesarmer(e, trappingDuCatalogue(CAT), CAT)?.uid).toBe(uid);
+      expect(armeDeLaParadeOuDeLaMain(e, undefined, trappingDuCatalogue(CAT))).toBeUndefined();
+      expect(armeDeLaParadeOuDeLaMain(e, e.weapons.find((w) => w.uid === uid), trappingDuCatalogue(CAT))?.uid).toBe(uid);
       expect(offre()?.gate).toEqual({ ok: true });
     });
 

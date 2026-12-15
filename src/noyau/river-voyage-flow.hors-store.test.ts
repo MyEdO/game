@@ -14,14 +14,15 @@ import {
   continueRiverDayAfterCascade,
   continueRiverDayAfterExposure,
   hasBatelier,
-  applyEchouage,
 } from './riverVoyageFlow';
+import { hasCondition } from '../engine/conditions';
+import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { findRiverPeril } from '../engine/riverNavigation';
-import { applierDe } from './cascade';
+import { applierDe, runCascadeImmediate } from './cascade';
 import { inexplique, soutienDe, avanceEtapeCascade, cascadeDeTest, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { composeRollLabel, libelleDuTeste, testeurDOffice } from './rollSeam';
 import { t } from '../i18n';
-import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { feedFromMeal } from '../engine/provisions';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -125,6 +126,21 @@ function launch(withSavoir = false, km = 45, extra: Partial<MapRouteTrace> = {})
   g.chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap(km, extra), projet: null });
   set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
   creditBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 }); // bourse du groupe (péages/auberges) — SOCLE POSSESSIONS #531
+}
+
+/** Le péril `eaux-peu-profondes` du catalogue `cat`, réécrit pour échouer le bateau à coup sûr, sans Dégâts propres. */
+const perilsAEchouageCertain = (cat: Catalogue): Catalogue['river-perils.json'] => {
+  const perils = cat['river-perils.json'];
+  return { ...perils, perils: perils.perils.map((p) => (p.id === 'eaux-peu-profondes' ? { ...p, onHit: { hullDamage: 0, echouageChancePct: 100 } } : p)) };
+};
+
+/** La Détection ratée du péril `eaux-peu-profondes` par le premier héros : rend l'issue de son applier. MSRC 7 l.142-144 */
+function rateLaDetection(): ReturnType<NonNullable<ReturnType<typeof applierDe>>> {
+  const detect = {
+    id: 'river-peril-0', kind: 'fleuveDetectionDePeril' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Détection'),
+    result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) }, meta: { perilId: 'eaux-peu-profondes' },
+  };
+  return applierDe('fleuveDetectionDePeril')!(get, set, detect, undefined, { steps: [detect], index: 0 });
 }
 
 describe('buildRiverPlan — la descente exige un batelier et une embarcation', () => {
@@ -314,8 +330,9 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     const jour = (force: string, dir: typeof river.windDir, debris = false) => {
       set({ travelPlan: {
         ...plan, vehicle: { ...coque, characteristics: { ...coque.characteristics, endurance: 20 } },
-        river: { ...river, windForce: force, windDir: dir, broken: debris, horsDeControle: debris },
+        river: { ...river, windForce: force, windDir: dir },
       } });
+      if (debris) for (const id of ['derive', 'hors-de-controle']) poserSurLaCoqueDuTrajet(banc, id);
       const { steps } = buildRiverDayCascade(getDuVoyage, set, debris ? { ...trajet, riverPerils: [{ perilId: 'debris', chancePct: 100 }] } : trajet);
       return (kind: CascadeStep['kind']) => garanti(steps.find((s) => s.kind === kind), kind, 'étape du jour');
     };
@@ -345,10 +362,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
       continueRiverDayAfterCascade(getDuVoyage, set);
       const km = second ? 16 : 50;
       expect(get().travelPlan?.kmDone).toBe(km);
-      expect(get().journal.map((e) => texteDe(e))).toContain(second
-        ? 'Progression du jour : 16 km (dérive — 40 % de la vitesse).'
-        : 'Progression du jour : 50 km (vent +25 %).');
-      expect(get().travelPlan?.log).toMatchObject([{ kmFrom: 0, kmTo: km, river: { derive: second, vent: { force: 'leger', direction: 'arriere' } } }]);
+      expect(get().travelPlan?.log).toMatchObject([{ kmFrom: 0, kmTo: km, river: { derive: second, pourcentageDuVent: second ? 0 : 25, vent: { force: 'leger', direction: 'arriere' } } }]);
       expect(get().travelPlan?.river?.windForce).toBe('leger');
     } finally {
       vent.mockRestore();
@@ -503,7 +517,8 @@ describe('jour fluvial sans personne qui sache : les refus sont des entrées `re
   it('ni Navigation ni réparation du gréement possibles : refus du groupe, dérive au journal, relevé sans réparateur', () => {
     const r = get().worldMap!.routes[0];
     const plan = garanti(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), r, 'barge-fluviale'), r.id, 'plan fluvial');
-    set({ travelPlan: { ...plan, river: { ...plan.river!, broken: true } } });
+    set({ travelPlan: plan });
+    poserSurLaCoqueDuTrajet(banc, 'derive');
     set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'ramer' && s.id !== 'voile' && s.id !== 'metier') })) });
     const competence = propulsionDuNavire(plan.vehicle!.creatureId, plan.vehicle!.upgrades, 'fluvial', undefined, get().catalogue)!.competence;
     const { log } = buildRiverDayCascade(get, set, r);
@@ -512,7 +527,6 @@ describe('jour fluvial sans personne qui sache : les refus sont des entrées `re
       { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { action: t('step.riverRepair') } } },
       { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { skill: competence } } },
     ]);
-    expect(log[log.indexOf(refus[1]) + 1]).toEqual(ligneDeTexte(t('fleuve.sansBarreur')));
     expect(get().travelPlan?.river?.day).toMatchObject({ sansReparateur: true, sansBarreur: true });
   });
 });
@@ -572,7 +586,6 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     const j = get().journal.map((e) => texteDe(e)).join('\n');
     expect(j).toContain('Vent du jour'); // table des vents (l.21)
     expect(j).toMatch(/cap|barre|contrôle/); // conséquence de Navigation de l'étape (l.15), #295 Lot 1
-    expect(j).toContain('Progression du jour');
     // ENCHAÎNEMENT : la journée s'achève sur une halte de nuit OU l'arrivée (45 km ≈ une journée de barge).
     expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B').toBeTruthy();
   });
@@ -633,7 +646,7 @@ describe('GOLDEN — km / Dégâts de coque figés à graine égale', () => {
     // Chavirage évité : aucun Round de redressement inséré. MSRC 7 l.40
     expect(draineCascade(get)).toEqual(['fleuveNavigation', 'fleuveChavirage']);
     const plan = get().travelPlan!;
-    expect(plan.river!.sunk).toBeFalsy();
+    expect(hasCondition(plan.vehicle!, 'naufrage', get().catalogue)).toBe(false);
     expect(plan.kmDone).toBe(12); // dérive = 25 % de la vitesse de base
     expect(plan.vehicle!.wounds.current).toBe(60);
   });
@@ -649,12 +662,9 @@ it('l’évitement et les Dégâts d’échouage suivent le catalogue de la mêm
   const debris = perils.perils.find((peril) => peril.id === 'debris')!;
   const catalogueDuPeril = (variante: boolean) => catalogueDeTest({
     ...livreDe(origine),
-    'river-perils.json': {
-      ...perils,
-      perils: [{ ...debris, label: variante ? 'Arbres charriés' : 'Débris flottants',
-        onFail: variante ? { hullHits: 3, damagePerHit: 4 } : { hullHits: 2, damagePerHit: 10 } }],
-    },
     'river-navigation.json': { ...navigation, echouage: { ...navigation.echouage, hullDamage: variante ? 7 : 12 } },
+    'river-perils.json': { ...perils, perils: [{ ...debris, label: variante ? 'Arbres charriés' : 'Débris flottants',
+      onFail: variante ? { hullHits: 3, damagePerHit: 4 } : { hullHits: 2, damagePerHit: 10 } }, ...perilsAEchouageCertain(origine).perils.filter((p) => p.id === 'eaux-peu-profondes')] },
   });
   const a = catalogueDuPeril(false);
   const b = catalogueDuPeril(true);
@@ -674,11 +684,11 @@ it('l’évitement et les Dégâts d’échouage suivent le catalogue de la mêm
     applierDe(rate.kind)!(get, set, rate, get().party[0], { steps: [rate], index: 0 });
     const apresCollision = avant - (variante ? 12 : 20);
     expect(coque()).toBe(apresCollision);
-    const lignes: EntreeDuJournal[] = [];
-    applyEchouage(get, set, (entrees) => lignes.push(...entrees));
     const echouage = variante ? 7 : 12;
+    expect(rateLaDetection()?.applique).toContainEqual(expect.objectContaining({
+      sorte: 'fait', source: { libelle: t('fleuve.sourceEchouage') }, fait: expect.objectContaining({ genre: 'blessures', valeur: -echouage }),
+    }));
     expect(coque()).toBe(apresCollision - echouage);
-    expect(texteDe(lignes[0])).toBe(t('fleuve.echouage', { dmg: echouage }));
   }
 });
 
@@ -702,9 +712,9 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     expect(cur.kind).toBe('fleuveChoixDObstacle');
     expect(cur.options!.map((o) => o.key).sort()).toEqual(['deblayer', 'forcer']);
     expect(cur.defaultChoice, 'MSRC 7 l.128 : le choix revient aux Personnages').toBeUndefined();
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /^Progression du jour/.test(l)), 'le jour est suspendu au choix').toBe(false);
+    expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', 'le jour est suspendu au choix').toBeFalsy();
     drainChoosing('forcer');
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /^Progression du jour/.test(l)), `journal :\n${get().journal.map((e) => texteDe(e)).join('\n')}`).toBe(true);
+    expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', `journal :\n${get().journal.map((e) => texteDe(e)).join('\n')}`).toBeTruthy();
   });
 
   it('cadence COMMANDÉE (#2545) : après la décision, la suite du jour (Débris) se résout d’un bloc — aucun jet n’attend le joueur', () => {
@@ -719,16 +729,20 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     get().jetValider('cascade'); // « Valider » : le geste du joueur qui tranche
     const apres = get().pendingCascade;
     expect(apres?.purpose ?? null, `la fenêtre du JOUR s’est refermée — journal :\n${get().journal.map((e) => texteDe(e)).join('\n')}`).not.toBe('travelDay');
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /^Progression du jour/.test(l)), 'le jour est allé à son terme').toBe(true);
+    expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', 'le jour est allé à son terme').toBeTruthy();
   });
 
-  it('FORCER au bélier → +10 Dégâts à la coque (l.128), journal explicite', () => {
+  it('FORCER au bélier → +10 Dégâts à la coque du groupe (l.128), dits sous le barrage', () => {
     launch(false, 45, { riverPerils: [{ perilId: 'barrage', chancePct: 100 }] });
     seedBattleRng(7);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     drainChoosing('forcer');
     expect(get().travelPlan!.vehicle!.wounds.current).toBe(50); // 60 − 10 (ram, l.128)
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('forcé au bélier');
+    const blessures = get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' ? [{ fait: e.fait, source: e.source }] : []));
+    expect(blessures).toEqual([{
+      fait: { genre: 'blessures', cible: get().travelPlan!.vehicle!.id, camp: 'groupe', valeur: -10, mitigation: 'sans' },
+      source: { libelle: findRiverPeril('barrage', get().catalogue)!.label },
+    }]);
   });
 
   it('DÉBLAYER à la main → coque INTACTE, objets/Enc déblayés, progression du jour amputée', () => {
@@ -745,8 +759,10 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
 });
 
 describe('renflouage à l\'échouage (l.99) — l\'Enc de la CARGAISON entre dans le malus de Force', () => {
-  function strand(cargoEnc: number): EntreeDuJournal[] {
+  /** La Détection ratée d'Eaux peu profondes échoue le bateau, cargaison `cargoEnc` embarquée : rend son issue. */
+  function strand(cargoEnc: number) {
     launch();
+    banc.recomposer(catalogueDeTest({ ...livreDe(get().catalogue), 'river-perils.json': perilsAEchouageCertain(get().catalogue) }));
     const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
     // La cargaison vit sur un porteur RÉEL embarqué (chariot de convoi, Possession — SOCLE POSSESSIONS
     // #617/#618) — `partyCargoTotalEnc` la lit (#327).
@@ -756,56 +772,35 @@ describe('renflouage à l\'échouage (l.99) — l\'Enc de la CARGAISON entre dan
     ];
     set({ possessions, travelPlan: plan, journal: [] });
     seedBattleRng(7);
-    const entrees: EntreeDuJournal[] = [];
-    applyEchouage(get, set, (l) => entrees.push(...l));
-    return entrees;
+    const issue = rateLaDetection();
+    return { applique: issue?.applique ?? [], renflouage: issue?.insert?.find((st) => st.kind === 'fleuveEchouageForce') };
   }
-  /** Le jet de renflouage d'un échouage : Force Intermédiaire, l'Encombrement qui fait son malus. */
-  const renflouage = (bateau: number, cargaison: number) =>
-    jetDe({ characteristic: 'force' }, {}, { contexte: { id: 'renflouage', encombrement: { bateau, cargaison } } });
+  /** Le malus de renflouage de l'Encombrement `enc` (bateau et cargaison). MSRC 7 l.99 */
+  const malusDEnc = (enc: number) => expect.objectContaining({ value: -enc, famille: 'circonstance', ref: RULE_REF['navigation-echouage'] });
 
-  it('une barge vide porte le malus de son propre Encombrement', () => {
-    const j = strand(0);
-    expect(texteDe(j[0])).toContain('s\'échoue');
-    expect(j).toContainEqual(renflouage(100, 0));
+  it('une barge vide s’échoue : l’État « Échoué » sur la coque au camp du groupe, et le renflouage porte le malus de son propre Encombrement', () => {
+    const { applique, renflouage } = strand(0);
+    const coque = get().travelPlan!.vehicle!;
+    expect(applique.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toEqual([
+      expect.objectContaining({ source: { libelle: t('fleuve.sourceEchouage') }, fait: expect.objectContaining({ genre: 'etat', id: 'echoue', cible: coque.id, camp: 'groupe', valeur: 1 }) }),
+    ]);
+    expect(renflouage?.mods).toContainEqual(malusDEnc(100));
   });
 
   it('CHARGÉE lourdement → Force Intermédiaire, malus = Enc totale (bateau + cargaison), l.99', () => {
-    const j = strand(80);
-    expect(j).toContainEqual(renflouage(100, 80));
-    expect(j, 'Force Intermédiaire').toContainEqual(expect.objectContaining({ camp: expect.objectContaining({ sujet: expect.objectContaining({ difficulte: 'intermediaire' }) }) }));
+    const { renflouage } = strand(80);
+    expect(renflouage?.difficulty).toBe('intermediaire');
+    expect(renflouage?.mods).toContainEqual(malusDEnc(180));
   });
 
   it('cargaison légère ≠ cargaison lourde → malus DIFFÉRENT (l\'Enc suivie)', () => {
-    expect(strand(20)).toContainEqual(renflouage(100, 20));
-    expect(strand(120)).toContainEqual(renflouage(100, 120));
+    expect(strand(20).renflouage?.mods).toContainEqual(malusDEnc(120));
+    expect(strand(120).renflouage?.mods).toContainEqual(malusDEnc(220));
   });
 
   it('la coque encaisse 12 Dégâts à l\'échouage (l.99), cargaison ou non', () => {
     strand(50);
     expect(get().travelPlan!.vehicle!.wounds.current).toBe(48); // 60 − 12
-  });
-
-  it('étape JOUEUR `fleuveEchouageForce` (péril Eaux peu profondes, l.142-144) : Force Intermédiaire, −Enc en circonstance (l.99)', () => {
-    launch();
-    const ownerId = get().party[0].id;
-    const possessions: Possession[] = [
-      { uid: 'convoi-1', ownerId, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [{ uid: 'lot-2', cargoId: 'vin-eau-de-vie', enc: 30, basePriceGold: 10 }] },
-    ];
-    const detect = {
-      id: 'river-peril-0', kind: 'fleuveDetectionDePeril' as const, actorId: ownerId, icon: 'nautique/louvoyage' as const, label: fixtureText('Détection'),
-      result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) }, meta: { perilId: 'eaux-peu-profondes' },
-    };
-    const echouage = Array.from({ length: 40 }, (_, seed) => {
-      set({ possessions, travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!, journal: [] });
-      seedBattleRng(seed);
-      return applierDe('fleuveDetectionDePeril')!(get, set, detect, undefined, { steps: [detect], index: 0 })?.insert?.find((s) => s.kind === 'fleuveEchouageForce');
-    }).find(Boolean);
-    expect(echouage, 'un échouage (40 %) sur 40 graines').toBeTruthy();
-    expect(echouage!.difficulty).toBe('intermediaire');
-    expect((echouage!.mods ?? [])).toContainEqual(
-      expect.objectContaining({ value: -130, famille: 'circonstance', ref: RULE_REF['navigation-echouage'] }),
-    );
   });
 });
 
@@ -1130,12 +1125,12 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     const pilote2 = testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'role')!;
     expect(round1!.target).toBe(pilote2.value + modificateurDeDifficulte('accessible', '4e') - 5);
     expect(inexplique(round1!)).toBe(0);
-    expect(get().travelPlan!.river!.sunk).toBeFalsy();
+    expect(hasCondition(get().travelPlan!.vehicle!, 'naufrage', get().catalogue)).toBe(false);
 
     // Dernier Round (index BE−1) échoué → naufrage.
     const last = { ...round1!, meta: { ...round1!.meta, rightRound: be - 1 }, result: { roll: 99, target: 50, sl: drFixe(-5), success: verdictFixe(false) } };
     applierDe('fleuveRedressement')!(get, set, last, undefined, { steps: [last], index: 0 });
-    expect(get().travelPlan!.river!.sunk).toBe(true);
+    expect(hasCondition(get().travelPlan!.vehicle!, 'naufrage', get().catalogue)).toBe(true);
   });
 
   it('personne ne peut tenter le redressement : chaque Round échoue sans jet, le bateau coule (LDB 09 l.30)', () => {
@@ -1146,7 +1141,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     const step = capsizeStep();
     const out = applierDe('fleuveChavirage')!(get, set, step, undefined, { steps: [step], index: 0 });
     expect(out?.insert ?? []).toEqual([]);
-    expect(get().travelPlan!.river!.sunk).toBe(true);
+    expect(hasCondition(get().travelPlan!.vehicle!, 'naufrage', get().catalogue)).toBe(true);
   });
 
   it('un Round réussi redresse le bateau — aucun Round de plus n’est inséré', () => {
@@ -1160,7 +1155,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     };
     const out = applierDe('fleuveRedressement')!(get, set, round0, undefined, { steps: [round0], index: 0 });
     expect(out?.insert ?? []).toEqual([]);
-    expect(get().travelPlan!.river!.sunk).toBeFalsy();
+    expect(hasCondition(get().travelPlan!.vehicle!, 'naufrage', get().catalogue)).toBe(false);
   });
 });
 
@@ -1188,7 +1183,8 @@ describe('Navigation du jour — Difficulté déclarée, malus NOMMÉS (#1112)',
   it('hors de contrôle : la Difficulté RESTE celle du RAW, le −20 est une chip NOMMÉE comprise dans la cible', () => {
     launch(false, 45);
     const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
-    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere', horsDeControle: true } } });
+    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
+    poserSurLaCoqueDuTrajet(banc, 'hors-de-controle');
     const built = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
     const nav = built.steps.find((s) => s.kind === 'fleuveNavigation')!;
     expect(nav.difficulty).toBe('intermediaire'); // le malus n'est PAS une Difficulté
@@ -1208,7 +1204,8 @@ describe('péril fluvial — l’évitement porte les malus de dérive/hors-cont
   it('hors de contrôle : l’étape insérée porte la chip NOMMÉE et une cible qui l’inclut', () => {
     launch(false, 45, { riverPerils: [{ perilId: 'debris', chancePct: 100 }] });
     const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
-    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere', horsDeControle: true } } });
+    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
+    poserSurLaCoqueDuTrajet(banc, 'hors-de-controle');
     const built = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
     const check = built.steps.find((s) => s.kind === 'fleuveTestDePeril')!;
     seedBattleRng(2);
@@ -1264,7 +1261,8 @@ describe('enjeu des étapes de voyage — data-driven, valeurs calculées (#1117
     launch(false, 45);
     const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
     // Vent fort de côté : louvoyage ET sauvegardes de vent sont au programme du jour.
-    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'tres-fort', windDir: 'cote', broken: true } } });
+    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'tres-fort', windDir: 'cote' } } });
+    poserSurLaCoqueDuTrajet(banc, 'derive');
     const built = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
     const jets = built.steps.filter((s) => s.target != null);
     expect(jets.length).toBeGreaterThanOrEqual(3);
@@ -1487,7 +1485,8 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
     const bran = charpentier();
     get().fixerLeGroupe([...get().party, bran]);
     const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
-    set({ travelPlan: { ...plan, river: { ...plan.river!, broken: true } } });
+    set({ travelPlan: plan });
+    poserSurLaCoqueDuTrajet(banc, 'derive');
     const { steps } = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
     const repair = steps.find((s) => s.kind === 'fleuveReparationDeCommande');
     expect(repair, 'gréement brisé → une étape de réparation est montée').toBeTruthy();
@@ -1637,8 +1636,9 @@ it.each(['arrivée', 'naufrage', 'halte'] as const)('un minuit fluvial en 5e sou
   h.wounds.current = h.wounds.max - 1;
   set({
     gameTime: debut, lastUpkeepDay: 0,
-    travelPlan: { ...plan, river: { ...plan.river!, sunk: issue === 'naufrage', pendingFinish: { etape: 'exposition', jour } } },
+    travelPlan: { ...plan, river: { ...plan.river!, pendingFinish: { etape: 'exposition', jour } } },
   });
+  if (issue === 'naufrage') poserSurLaCoqueDuTrajet(banc, 'naufrage');
   continueRiverDayAfterExposure(get, set);
   expect(get().gameTime).toBe(MINUTES_PER_DAY);
   expect(get().travelPlan?.river?.pendingFinish?.etape).toBe('contagion');
@@ -1651,4 +1651,100 @@ it.each(['arrivée', 'naufrage', 'halte'] as const)('un minuit fluvial en 5e sou
   expect(get().gameTime).toBe(MINUTES_PER_DAY + (issue === 'halte' ? 18 * 60 : debut));
   if (issue === 'halte') expect(get().pendingRest?.travelHalt).toBe(true);
   else expect(get().travelPlan).toBeNull();
+});
+
+// MSRC 07 l.38-41, l.72-105 ; #4574 L2
+describe('États du bateau fluvial : la coque du trajet en porte la seule vérité', () => {
+  const coque = () => get().travelPlan!.vehicle!;
+  const faitsDEtat = (a: readonly EntreeDuJournal[] | undefined) => (a ?? []).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' ? [e] : []));
+  const rate = { roll: 99, target: 60, sl: drFixe(-4), success: verdictFixe(false) };
+  const reussi = { roll: 5, target: 60, sl: drFixe(5), success: verdictFixe(true) };
+  /** L'étape `kind` jouée par le premier héros, à l'issue `result` : rend l'issue de son applier. */
+  function jouer(kind: CascadeStep['kind'], result: CascadeStep['result'], meta?: CascadeStep['meta']) {
+    const step = {
+      id: kind, kind, actorId: get().party[0].id, icon: 'nautique/vent' as const, label: fixtureText(kind), rollLabel: 'Voile',
+      teste: TESTE_DE_TEST, base: 40, difficulty: 'accessible' as const, target: 60, result, interactive: true, ...(meta ? { meta } : {}),
+    };
+    return applierDe(kind)!(get, set, step, get().party[0], { steps: [step], index: 0 });
+  }
+  /** Le fait d'État `id` de valeur `valeur` sur la coque du trajet, au camp du groupe. */
+  const etatDeLaCoque = (id: string, valeur: number) => expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'etat', id, cible: coque().id, camp: 'groupe', valeur }) });
+
+  beforeEach(() => {
+    launch(false, 45);
+    set({ travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
+  });
+
+  it('bateau de route, Critique au gréement : l’entrée du Critique de navire, puis « Dérive » sur la coque, que la journée suivante lit', () => {
+    seedBattleRng(3);
+    const applique = jouer('fleuveGreement', rate)?.applique ?? [];
+    const i = applique.findIndex((e) => e.sorte === 'critiqueDeNavire');
+    expect(applique[i]).toMatchObject({ sorte: 'critiqueDeNavire', critique: { localisation: 'greement' } });
+    expect(applique[i + 1]).toEqual(etatDeLaCoque('derive', 1));
+    expect(hasCondition(coque(), 'derive', get().catalogue)).toBe(true);
+    const plan = get().travelPlan!;
+    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
+    const { steps } = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
+    expect(steps.map((s) => s.kind)).toContain('fleuveReparationDeCommande');
+    expect(malus(steps.find((s) => s.kind === 'fleuveNavigation')!).map((m) => m.ref)).toContainEqual(RULE_REF['navigation-derive']); // MSRC 07 l.38
+  });
+
+  it('chavirage raté : « Chaviré » +1 sur la coque ; le redressement réussi le lève (−1)', () => {
+    expect(faitsDEtat(jouer('fleuveChavirage', rate)?.applique)).toEqual([etatDeLaCoque('chavire', 1)]);
+    expect(faitsDEtat(jouer('fleuveRedressement', reussi, { rightRound: 0, rightRounds: 3 })?.applique)).toEqual([etatDeLaCoque('chavire', -1)]);
+    expect(hasCondition(coque(), 'chavire', get().catalogue)).toBe(false);
+  });
+
+  it('calfatage réussi d’une voie d’eau : Blessures rendues, « Voie d’eau » −1, puis « Réparation temporaire » +1, dans cet ordre', () => {
+    poserSurLaCoqueDuTrajet(banc, 'voie-d-eau');
+    coque().wounds.current = 30;
+    const applique = (jouer('fleuveReparationDeBreche', reussi)?.applique ?? []).filter((e) => e.sorte === 'fait');
+    expect(applique).toEqual([
+      expect.objectContaining({ fait: expect.objectContaining({ genre: 'blessures', cible: coque().id, valeur: expect.any(Number) }) }),
+      etatDeLaCoque('voie-d-eau', -1),
+      etatDeLaCoque('reparation-temporaire', 1),
+    ]);
+  });
+
+  it('échoué, renflouage raté : la journée ne progresse pas, son relevé le dit, et le renflouage se rouvre ; sa réussite lève « Échoué » (MSRC 7 l.99)', () => {
+    poserSurLaCoqueDuTrajet(banc, 'echoue');
+    runRiverDays(get, set);
+    expect(draineCascade(get, 50, () => 100)).toContain('fleuveEchouageForce');
+    const [jour] = get().travelPlan!.log!;
+    expect(jour.kmTo).toBe(jour.kmFrom);
+    expect(jour.river?.echoue).toBe(true);
+    expect(hasCondition(coque(), 'echoue', get().catalogue)).toBe(true);
+    const renflouage = buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveEchouageForce');
+    expect(renflouage).toBeTruthy();
+    expect(faitsDEtat(jouer('fleuveEchouageForce', reussi)?.applique)).toEqual([etatDeLaCoque('echoue', -1)]);
+  });
+
+  it('réparateur non piloté : la voie d’eau ouvre l’étape de calfatage, que la cascade résout d’office (#1508)', () => {
+    banc.recomposer(catalogueDeTest({ ...livreDe(get().catalogue), 'river-perils.json': {
+      ...get().catalogue['river-perils.json'],
+      perils: get().catalogue['river-perils.json'].perils.map((p) => (p.id === 'rochers' ? { ...p, onHit: { hullDamage: 0, holeChancePct: 100 } } : p)),
+    } }));
+    set({ party: get().party.map((h) => ({ ...h, aiControlled: true })) });
+    seedBattleRng(8);
+    const detect = {
+      id: 'river-peril-0', kind: 'fleuveDetectionDePeril' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Détection'),
+      result: rate, meta: { perilId: 'rochers' },
+    };
+    const issue = applierDe('fleuveDetectionDePeril')!(get, set, detect, undefined, { steps: [detect], index: 0 });
+    const breche = issue?.insert?.find((s) => s.kind === 'fleuveReparationDeBreche');
+    expect(breche?.actorId).toBe(get().party[0].id);
+    const [resolue] = runCascadeImmediate(get, set, [breche!]) ?? [];
+    expect(resolue?.result, 'le calfatage est jeté d’office').toBeTruthy();
+    expect(hasCondition(coque(), resolue!.result!.success ? 'reparation-temporaire' : 'naufrage', get().catalogue)).toBe(true);
+  });
+
+  it('chavirage sans barreur : « Naufrage » +1 sur la coque, à la source du chavirage sans barreur', () => {
+    set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'ramer' && s.id !== 'voile') })) });
+    const plan = get().travelPlan!;
+    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'tres-fort', windDir: 'cote' } } });
+    const { log } = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
+    expect(faitsDEtat(log).filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'naufrage')).toEqual([
+      expect.objectContaining({ source: { libelle: t('fleuve.chavirageSansBarreur') }, fait: { genre: 'etat', id: 'naufrage', cible: coque().id, camp: 'groupe', valeur: 1 } }),
+    ]);
+  });
 });

@@ -127,9 +127,9 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
     const banc = bancDe(heros('soldat-5e', '5e'));
     ouvrir(banc);
     pratiquer(banc.getState, lui(banc).id, COMBAT.id);
-    expect([banc.getState().pendingActivity, accordees(banc) - restantes(banc), freeRerollOf(lui(banc), 'corps-a-corps')]).toEqual([null, 1, false]);
+    expect([banc.getState().pendingActivity, accordees(banc) - restantes(banc), freeRerollOf(lui(banc), 'corps-a-corps', true)]).toEqual([null, 1, false]);
     clore(banc);
-    expect([freeRerollOf(lui(banc), 'corps-a-corps'), freeRerollOf(lui(banc), 'charme')]).toEqual([true, false]);
+    expect([freeRerollOf(lui(banc), 'corps-a-corps', true), freeRerollOf(lui(banc), 'charme', true)]).toEqual([true, false]);
   });
 
   it('cumulable : deux Endeavours, deux relances', () => {
@@ -147,7 +147,7 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
     pratiquer(banc.getState, lui(banc).id, entree5e((a) => a.resolver === 'income').id);
     jouerLeJet(banc, true);
     clore(banc);
-    expect(freeRerollOf(lui(banc), 'projectiles')).toBe(true);
+    expect(freeRerollOf(lui(banc), 'projectiles', true)).toBe(true);
   });
 });
 
@@ -172,9 +172,9 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     pratiquer(banc.getState, 'B', CONSULTER.id);
     expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.sujet]).toEqual(['B', { skill: { id: 'ragot' } }]);
     confirmerLeTestDuFlow(banc, true, 1);
-    expect([hB(banc).expertConnu, banc.getState().favors?.map((f) => [f.heroId, f.level, f.sens]), freeRerollOf(hB(banc), 'savoir')])
+    expect([hB(banc).expertConnu, banc.getState().favors?.map((f) => [f.heroId, f.level, f.sens]), freeRerollOf(hB(banc), 'savoir', true)])
       .toEqual([true, [['B', NIVEAU, 'due']], true]);
-    expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir')]).toEqual([undefined, false]);
+    expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir', true)]).toEqual([undefined, false]);
   });
 
   it('échec : ni expert, ni Faveur, ni relance (maison), l’Endeavour dépensé', () => {
@@ -183,7 +183,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     const avant = banc.getState().interlude!.perHero.B.left;
     pratiquer(banc.getState, 'B', CONSULTER.id);
     confirmerLeTestDuFlow(banc, false, -1);
-    expect([hB(banc).expertConnu, banc.getState().favors ?? [], freeRerollOf(hB(banc), 'savoir'), banc.getState().interlude!.perHero.B.left])
+    expect([hB(banc).expertConnu, banc.getState().favors ?? [], freeRerollOf(hB(banc), 'savoir', true), banc.getState().interlude!.perHero.B.left])
       .toEqual([undefined, [], false, avant - 1]);
   });
 
@@ -192,7 +192,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     ouvrir(banc);
     const avant = banc.getState().interlude!.perHero.B.left;
     pratiquer(banc.getState, 'B', CONSULTER.id);
-    expect([banc.getState().pendingTest, avant - banc.getState().interlude!.perHero.B.left, banc.getState().favors?.map((f) => f.heroId), freeRerollOf(hB(banc), 'savoir')])
+    expect([banc.getState().pendingTest, avant - banc.getState().interlude!.perHero.B.left, banc.getState().favors?.map((f) => f.heroId), freeRerollOf(hB(banc), 'savoir', true)])
       .toEqual([null, 1, ['B'], true]);
   });
 });

@@ -72,7 +72,7 @@ function embarquer(cat: typeof catA, party: Combatant[]) {
   const morale = { score: 70, lastMoraleWeek: 0, factors: [] };
   const vehicleId = 'coque-du-banc';
   banc.setState({
-    party, vessel: { vehicleId, label: 'Alouette', morale },
+    party, vessel: { uid: 'coque', vehicleId, label: 'Alouette', morale },
     possessions: [{
       uid: 'coque', nature: 'navire', vehicleId, ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' },
       label: 'Cale du banc', items: [], naval: { morale },
@@ -100,18 +100,15 @@ function denouerLesTestsDeNatation() {
   expect(get().pendingCascade).toBeNull();
 }
 
-const coque = t('wreck.sinks', { ship: 'Alouette' });
-const cargaison = t('wreck.cargoSinks', { label: 'Cale du banc' });
-
 describe('naufrage sous le catalogue de la partie', () => {
   it('monte le Test du pilote et préroule celui du marin sous A/B/A', () => {
     for (const { cat, temoin } of allerRetour) {
       const { version, diff, mod, cible, issue } = temoin;
       embarquer(cat, [nageur('Pilote'), nageur('Mousse', true), inconscient()]);
       beginShipwreck(get, banc.setState);
-      expect(journal.slice(0, 3)).toEqual([t('wreck.banner'), coque, cargaison]);
+      expect(journal.slice(0, 1)).toEqual([t('wreck.banner')]);
       expect(morts(), 'le marin inconscient se noie, dit après la bannière et l’ouverture').toEqual([noye('Marin')]);
-      expect(faitsDe(entrees.slice(3, 5))).toEqual([coquePerdue('Pilote'), noye('Marin')]);
+      expect(faitsDe(entrees.slice(1, 3))).toEqual([coquePerdue('Pilote'), noye('Marin')]);
       const [pilote, mousse] = banc.getState().pendingCascade!.participants;
       for (const step of [pilote, mousse]) {
         expect(step).toMatchObject({
@@ -183,8 +180,8 @@ describe('naufrage sous le catalogue de la partie', () => {
     expect(banc.getState().document).toMatchObject({
       genre: 'naufrage', navire: { nom: 'Alouette' }, heros: [{ id: 'Marin', nom: 'Marin', issue: 'inconscient' }],
     });
-    expect(journal.slice(0, 3)).toEqual([t('wreck.banner'), coque, cargaison]);
-    expect(faitsDe(entrees.slice(3, 5))).toEqual([coquePerdue('Marin'), noye('Marin')]);
+    expect(journal.slice(0, 1)).toEqual([t('wreck.banner')]);
+    expect(faitsDe(entrees.slice(1, 3))).toEqual([coquePerdue('Marin'), noye('Marin')]);
     expect(morts()).toEqual([noye('Marin')]);
     expect(banc.getState().partyWiped).toBe(true);
   });

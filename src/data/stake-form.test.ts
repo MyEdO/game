@@ -75,18 +75,28 @@ const LIVRES_FORGES = { [livreExtraitDe('livre-de-base').dir]: { '99 - Chapitre 
 const avecChapitreForge = (fn: (lines: string[]) => void) =>
   avecLivresForges(LIVRES_FORGES, (lecteur) => fn(chapterLines('livre-de-base', NOTE_FORGEE, lecteur)));
 
+/** Chaque forme d'un enjeu : sa base, puis chacune de ses variantes, qui hérite de la base tout champ qu'elle ne
+ *  republie pas ; nommée `<id>` ou `<id> › <cœur>`. #1816 */
+const formesDesEnjeux = () => STAKES.flatMap((e) => [
+  { nom: e.id, cascade: e.cascade, form: e.form, template: e.template, source: e.source },
+  ...(e.variants ?? []).map((v) => ({
+    nom: `${e.id} › ${Object.values(v.when).join(' ')}`, cascade: e.cascade,
+    form: v.form ?? e.form, template: v.template ?? e.template, source: v.source ?? e.source,
+  })),
+]);
+
 describe('stakes — la FORME de chaque enjeu est déclarée et tenue (#1117 L0b)', () => {
-  it('tout `template` déclaré VERBATIM est contigu au chapitre cité, bloc par bloc', () => {
-    const defauts = defautsDeContiguite(STAKES.filter((e) => e.form === 'verbatim')
-      .map((e) => ({ id: e.id, book: e.source.book, note: e.source.note ?? '', texte: e.template! })));
+  it('tout `template` déclaré VERBATIM, base ou variante, est contigu au chapitre cité, bloc par bloc', () => {
+    const defauts = defautsDeContiguite(formesDesEnjeux().filter((e) => e.form === 'verbatim')
+      .map((e) => ({ id: e.nom, book: e.source.book, note: e.source.note ?? '', texte: e.template! })));
     expect(defauts, 'un assemblage qui se présente comme du verbatim : le déclarer `descripteur` ou le rendre contigu').toEqual([]);
   });
 
   it('le stock d’assemblages de la NUIT est NOMMÉ et borné', () => {
     // Chaque `descripteur` de nuit est un choix motivé, pas un repli.
     // CRB 037 l.55-67, CRB 038 l.13+31 et CRB 039 l.173-175. Les enjeux de la VO résument les paliers et les effets en français.
-    expect(STAKES.filter((e) => e.cascade === 'nuit' && e.form === 'descripteur').map((e) => e.id).sort())
-      .toEqual(['cauchemar', 'exposition-crb', 'faim-crb', 'infection-plaie', 'maladie-test-quotidien', 'plaie-ouverte', 'recuperation-crb', 'soif-crb']);
+    expect(formesDesEnjeux().filter((e) => e.cascade === 'nuit' && e.form === 'descripteur').map((e) => e.nom).sort())
+      .toEqual(['cauchemar', 'exposition-nocturne › 5e', 'faim › 5e', 'infection-plaie', 'maladie-test-quotidien', 'plaie-ouverte', 'recuperation › 5e', 'soif › 5e']);
   });
 
   it('FAIL-CLOSED : un fragment fabriqué ou à cheval sur deux lignes est DÉTECTÉ', () => {

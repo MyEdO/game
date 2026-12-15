@@ -3,6 +3,7 @@
  * `incomingAttackMod`), lancés par le flux d'incantation réel (`castSpell`, `forcerLaReussite`).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
@@ -43,7 +44,8 @@ function terrain() {
   A.pos = { x: 10 + cases(4), y: 10 };
   E.pos = { x: 10, y: 10 + cases(4) };
   F.pos = { x: 10 - cases(4) - 3, y: 10 };
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(W.id), action: null, acted: false, movementUsed: 0, movedPreAction: false }, net: { ...banc.getState().net, ...NET_SOLO }, pendingCascade: null, pendingLogQueue: [] });
+  banc.setState({ net: { ...banc.getState().net, ...NET_SOLO }, pendingCascade: null, pendingLogQueue: [] });
+  donnerUnTourNeuf(banc, W.id, { movedPreAction: false });
   applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: W.id, sort: { id: 'nuee-de-mouches' }, targetId: W.id, mode: 'forcerLaReussite' }]);
   return { W: W.id, A: A.id, E: E.id, F: F.id, caseM };
 }

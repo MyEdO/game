@@ -214,7 +214,7 @@ describe('deplacerLaCargaison — co-localisation des porteurs de cargaison (`ca
   it('hors carte, la cale du navire et la mule, tous deux avec le groupe, échangent leur vrac', () => {
     const h = heroDuDuel();
     const mule = { uid: 'pos-mule', ownerId: h.id, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [] } as unknown as Possession;
-    const vessel = { vehicleId: 'barge-fluviale', cargo: [{ uid: 'lot-1', cargoId: 'vin-eau-de-vie', enc: 10, basePriceGold: 1 }] } as unknown as EtatDeJeu['vessel'];
+    const vessel = { uid: 'navire-1', vehicleId: 'barge-fluviale', cargo: [{ uid: 'lot-1', cargoId: 'vin-eau-de-vie', enc: 10, basePriceGold: 1 }] } as unknown as EtatDeJeu['vessel'];
     avecPartie({ ...etatInitialDuJeu(), party: [h], possessions: [mule], vessel, worldMap: null }, (partie) => {
       partie.envoyer({ type: 'deplacerLaCargaison', args: ['lot-1', 'pos-mule', 2] });
       expect(partie.etat().vessel!.cargo).toEqual([{ uid: 'lot-1', cargoId: 'vin-eau-de-vie', enc: 8, basePriceGold: 1 }]);

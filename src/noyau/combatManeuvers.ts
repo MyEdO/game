@@ -32,12 +32,13 @@ import {
   attackTestOf,
   defenseTestOf,
   armeADesarmer,
+  armeDeLaParadeOuDeLaMain,
   armeDeMainPrincipale,
 } from '../engine/combat';
-import { isInanimate } from '../engine/structures';
+import { isInanimate, peutLancerLeTest } from '../engine/structures';
 import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, type TestDesigne } from '../engine/skills';
+import { hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { isBestial, traitCapability, maneuverPaidByMovement } from '../engine/traits/dispatch';
@@ -68,11 +69,12 @@ import { inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
 import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
-import type { CascadeStep, PendingDefense } from './pendings';
+import type { CascadeStep, PendingDefense, ToucheDeManoeuvre } from './pendings';
+import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { sizeGap } from '../engine/size';
 import { EFFET_BATTU } from '../engine/effetsActifs';
-import { distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
+import { armeLeModeDeTouche, distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Op d'attaque gratuite (Frénésie/talent) — narrowing partagé. */
@@ -108,7 +110,7 @@ import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
@@ -178,6 +180,23 @@ export function applyManeuverEffects(
   const pull = tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, hadEmpetre);
   if (pull && pull.length) lines.push(...pull);
   return lines;
+}
+
+/** LA TOUCHE D'UNE MANŒUVRE SUR UNE CIBLE, RÉ-ENTRANTE (#6166) : une attaque qui la touche, son Destin s'offre avant les
+ *  effets (`destinAvantLesDegats`) et la reprise de sa fenêtre la rappelle avec la décision ; niée, la manœuvre n'a aucun
+ *  effet sur elle, sinon `applyManeuverEffects`. Lu par la voie silencieuse et par l'applier `defenseDeManoeuvre`.
+ *  CRB 025 l.25 ; LDB 85 */
+export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: ToucheDeManoeuvre): EntreeDuJournal[] {
+  const attacker = inBattleId(get().battle, touche.attackerId);
+  const tgt = inBattleId(get().battle, touche.targetId);
+  if (!attacker || !tgt) return [entreeDeConsequencePerdue({ libelle: dataLabel(touche.def.label) }, 'cible')];
+  const destin = destinAvantLesDegats(tgt, touche.destin, get().catalogue);
+  if (destin === 'offert') {
+    ouvrirLaFenetreDuDestin(get, set, { heroId: tgt.id, source: 'avantLesDegats', suite: { mode: 'manoeuvre', touche }, cause: { genre: 'coup', assaillantId: attacker.id } });
+    return [];
+  }
+  if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(attacker, tgt, undefined) }];
+  return applyManeuverEffects(get, set, attacker, touche.def, tgt, touche.indice, touche.margin, battleRng());
 }
 
 /** Adversaire ADJACENT, encore actif, plus petit que `c` d'au moins `ecart` catégories de Taille.
@@ -463,11 +482,12 @@ function measureMeters(spec: ManeuverMeasure | undefined, ref: Combatant, cat: C
 }
 
 /** Jet du DÉFENSEUR opposé à la manœuvre, selon `def.defense`. `null` = pas d'opposition (Résistance/
- *  auto sans jet — le `test` op de l'effet roule lui-même, Hurlement). 'init' = Initiative (Regard) ;
+ *  auto sans jet — le `test` op de l'effet roule lui-même, Hurlement ; défenseur qui ne peut lancer ce Test). 'init' = Initiative (Regard) ;
  *  'auto' = meilleure réaction ; 'esquive'/'parade' = explicite. */
 function defenderRoll(tgt: Combatant, defense: ManeuverDef['defense'], cat: Catalogue): { teste: TestDesigne; res: TestResult } | null {
   if (!defense || defense === 'resist') return null;
   const jet = { porteur: tgt.id, teste: maneuverDefenseTest(tgt, defense, cat) };
+  if (!peutLancerLeTest(tgt, jet.teste)) return null; // MDG 13 l.612 ; LDB 12 l.160
   if (defense === 'init') { // Regard, opposé à l'Initiative (LDB 85)
     const init = effectiveChar(tgt, 'initiative', cat);
     return { teste: jet.teste, res: { ...rollTest(jet, init, 'intermediaire', battleRng(), 0, getTestPolicy(cat)), base: init } };
@@ -530,13 +550,20 @@ function indiceContre(attacker: Combatant, indice: number, projectile: Incantati
   return projectile ? degatsDuProjectileContre(attacker, indice, projectile, tgt, cat) : indice;
 }
 
+/** La touche de `def` sur `tgt`, en donnée (`ToucheDeManoeuvre`). */
+const toucheDeManoeuvre = (attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, margin: number | undefined): ToucheDeManoeuvre =>
+  ({ attackerId: attacker.id, targetId: tgt.id, def: structuredClone(def), indice, ...(margin != null ? { margin } : {}) });
+
 /** Les défenseurs SURFACÉS d'une manœuvre — influençables, ils jouent leur défense en cascade
  *  (`defenseDeManoeuvre`) et rien ne leur est appliqué à la résolution. MÊME prédicat que TOUTES les autres
  *  défenses (`defenseSurfaced`, #989). Opposition réelle exigée : jet d'attaquant présent, défense ≠
- *  `resist`, effets à subir (pas de fumée pure) ; un défenseur Surpris (`cannotDefend`) ne réagit pas. */
+ *  `resist`, effets à subir (pas de fumée pure) ; un défenseur Surpris (`cannotDefend`) ne réagit pas, ni celui qui ne peut
+ *  lancer le Test de sa défense (`peutLancerLeTest`). */
 function defenseursSurfacesDeManoeuvre(s: Jeu, def: ManeuverDef, atk: TestResult | null, affected: Combatant[], cat: Catalogue): Combatant[] {
   const canDefend = !!atk && !!def.defense && def.defense !== 'resist' && (def.effects?.length ?? 0) > 0;
-  return canDefend ? affected.filter((t) => defenseSurfaced(s, t) && !isOutOfAction(t, cat) && !cannotDefend(t, cat)) : [];
+  return canDefend
+    ? affected.filter((t) => defenseSurfaced(s, t) && !isOutOfAction(t, cat) && !cannotDefend(t, cat) && peutLancerLeTest(t, maneuverDefenseTest(t, def.defense!, cat)))
+    : [];
 }
 
 /**
@@ -595,7 +622,7 @@ export function resolveManeuver(
       margin = opp.netSL + (def.modeDAvantage === 'variable' ? spent : 0);
     }
     emitCoupDeManoeuvre(attacker, def, tgt, true);
-    lines.push(...applyManeuverEffects(get, set, attacker, def, tgt, indiceContre(attacker, indice, projectile, tgt, cat), margin, rng));
+    lines.push(...appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, tgt, indiceContre(attacker, indice, projectile, tgt, cat), margin)));
   };
 
   // SUR SOI (transformation, mue, auto-buff) : aucune cible adverse ni opposition — jamais de cascade.
@@ -782,9 +809,9 @@ export function resolveBattement(get: Get, foe: Combatant, jet: { success: boole
 }
 
 /** Distraire (`LDB 10 l.364` · `AA 13 l.51`) est-il déclarable par `attacker` contre `foe` ? Conditions
- *  mesurées ici : camp opposé, `foe` actif. */
+ *  mesurées ici : camp opposé, `foe` peut tenter le Calme du Test opposé (`peutTenter`). LDB 12 l.160 */
 export function distraireEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return campOf(foe) !== campOf(attacker) && !isOutOfAction(foe, cat);
+  return campOf(foe) !== campOf(attacker) && peutTenter(foe, CALME, cat);
 }
 
 /** Les Tests que `mover` mène pour son Distraire (`distraireDe`) : chaque Compétence de son Talent qu'il peut tester
@@ -826,12 +853,15 @@ export function distraireFoes(scene: Scene | null, mover: Combatant, battle: Bat
     && (portee === undefined || distanceDeContact(scene, mover, c, cat) * sceneMetresPerTile(scene) <= portee));
 }
 
-/** Adversaires ÉLIGIBLES au désarmement de `c` : Engagés, pas de Taille supérieure, une arme tenue à perdre
- *  (`armeADesarmer`) — SOURCE UNIQUE : gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.306 ;
- *  CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
+/** Adversaires ÉLIGIBLES au désarmement de `c` : Engagés, pas de Taille supérieure, une arme tenue à perdre, celle du
+ *  mode de touche que `c` arme (`armeDeLaParadeOuDeLaMain`), sinon celle de l'action (`armeADesarmer`) — SOURCE UNIQUE :
+ *  gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
 export function adversairesADesarmer(c: Combatant, combatants: readonly Combatant[], resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const armeAPerdre = armeLeModeDeTouche(c, 'desarmement', cat)
+    ? (f: Combatant) => armeDeLaParadeOuDeLaMain(f, undefined, resolveTrapping)
+    : (f: Combatant) => armeADesarmer(f, resolveTrapping, cat);
   return engagesDe(c, combatants, cat).filter((f) =>
-    campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeADesarmer(f, undefined, resolveTrapping, cat));
+    campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeAPerdre(f));
 }
 
 /** Les alliés au contact de `c` (`alliesAuContactParmi`) qui portent comme lui le Talent qui transmet le Momentum au rang
@@ -910,7 +940,7 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
   const { teste, ligne } = corpsACorps(mover, armeDeMainPrincipale(mover, cat));
   const { flags, gameTime } = get();
   const bonusSlOnSuccess = talentTestSLBonus(mover, teste, (cond) => evalCondition(cond, { flags, gameTime, roundDeCombat: true, actionDuTest: 'desarmer' }, cat), cat);
-  const tenue = armeADesarmer(foe, undefined, objetDuNarratif(get().campaignNarratif, cat), cat);
+  const tenue = armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, cat), cat);
   const adverse = corpsACorps(foe, tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat));
   const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, 0, cat, adverse.ligne);
   return monoStep({
@@ -941,10 +971,11 @@ const COMMANDEMENT: TestDesigne = { skill: { id: 'commandement' } };
 /** La clé de choix d'Intimider qui désigne la bande `camp` en entier. */
 const CLE_DE_BANDE = 'bande:';
 
-/** Les adversaires de `mover` en vue, encore en action : ceux qu'Intimider peut viser. CRB 037 l.33 */
+/** Les adversaires de `mover` en vue qui peuvent tenter le Calme du Test opposé (`peutTenter`) : ceux qu'Intimider peut
+ *  viser. CRB 037 l.33 ; LDB 09 l.273 */
 export function adversairesAIntimider(battle: BattleState, scene: Scene | null, mover: Combatant, cat: Catalogue): Combatant[] {
   if (!scene) return [];
-  return [...sourcesEnVue(battle, scene, mover, (s) => campOf(s) !== campOf(mover) && campOf(s) !== 'neutre' && !isOutOfAction(s, cat), cat)];
+  return [...sourcesEnVue(battle, scene, mover, (s) => campOf(s) !== campOf(mover) && campOf(s) !== 'neutre' && peutTenter(s, CALME, cat), cat)];
 }
 
 /** L'opposant du Test d'Intimider le groupe `cibles` de la bande `camp` : son chef s'il la mène bien, debout, ni Brisé ni
@@ -1068,7 +1099,7 @@ export const TABLES = {
       // +1 DR/Avantage variable), puis on applique les effets.
       const margin = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la défense de manœuvre').netSL + (def.modeDAvantage === 'variable' ? md.spent : 0);
       emitCoupDeManoeuvre(attacker, def, hero, true);
-      const journal = applyManeuverEffects(get, set, attacker, def, hero, indiceContre(attacker, md.indice, md.projectile, hero, get().catalogue), margin, battleRng());
+      const journal = appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, hero, indiceContre(attacker, md.indice, md.projectile, hero, get().catalogue), margin));
       syncManeuver();
       return { applique: journal };
     },

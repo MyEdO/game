@@ -167,6 +167,8 @@ interface RegimeCritique {
   severite(target: Combatant, overkill: number, cat: Catalogue): number;
   /** Une perte de Blessures hors d'un coup ouvre ses Blessures critiques (`OpsCtx.onPerteHorsCoup`). CRB 038 l.9 */
   perteHorsCoup: boolean;
+  /** Ce qu'emporte le passage à 0 Blessure, lu sur les tables du cœur. LDB 18 l.15 ; CRB 038 l.9 */
+  aZero: 'aTerreEtDecompte' | 'critiquesSeules';
 }
 
 /**
@@ -178,15 +180,15 @@ const severiteParBlessure = (_target: Combatant, overkill: number): number => aa
 
 /** Rattache chaque jeu de tables au calcul de sévérité de ses rangées. */
 export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>> = {
-  ldb: { severite: severiteLdb, perteHorsCoup: false },
-  aa: { severite: severiteParBlessure, perteHorsCoup: false },
-  crb: { severite: severiteParBlessure, perteHorsCoup: true },
+  ldb: { severite: severiteLdb, perteHorsCoup: false, aZero: 'aTerreEtDecompte' },
+  aa: { severite: severiteParBlessure, perteHorsCoup: false, aZero: 'aTerreEtDecompte' },
+  crb: { severite: severiteParBlessure, perteHorsCoup: true, aZero: 'critiquesSeules' },
 };
 
 /** LDB 41 l.170 ; AA 06 l.556 */
 export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcessus()): JeuDeCritique {
-  const { coeur, regime } = regimeDesBlessures(cat);
-  return twice ? coeur : regime;
+  const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
+  return twice ? tablesDuCoeur : regime;
 }
 
 /** Porteur d'une Blessure critique : le régime qui compte les Critiques d'un coup. */

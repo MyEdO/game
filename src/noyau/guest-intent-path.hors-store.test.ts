@@ -350,7 +350,7 @@ describe('#3311 — chaque verbe de jet, joué par un siège, suit la possession
     const falaise = emptyScene('scene-test', 4, 4);
     falaise.layers[0].height = Array.from({ length: 16 }, (_, i) => (i === 2 ? 4 : 0));
     banc.setState({ battle: null, mode: 'exploration', party: [mk('h1', 'heros', { x: 2, y: 0 }), mk('h2', 'heros', { x: 2, y: 0 })], partyPos: { x: 2, y: 0 }, scene: falaise });
-    banc.getState().franchirLArete({ x: 2, y: 1 });
+    banc.getState().franchirLArete({ x: 2, y: 1 }, 'chute');
     expect(courante(), 'prémisse : la déclaration de l’initiateur').toMatchObject({ kind: 'declaration-de-chute', actorId: 'h1' });
     expect(applyIntent(0, 'jetRegler', ['cascade', 'choix', 'tenter', courante().id])).toBe('appliquee');
     expect(applyIntent(0, 'jetValider', ['cascade'])).toBe('appliquee');

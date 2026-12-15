@@ -36,7 +36,7 @@ export function lireLeFichier(catalogue: readonly TestScenario[], texte: string)
   const [tete, ...reste] = json;
   valider(estObjet(tete), 'en-tête : objet JSON attendu');
   const e = tete as Record<string, unknown>;
-  const entete = nouvelEntete(catalogue, String(e.scenario), { graine: e.graine as number, cadence: e.cadence, desFixes: e.desFixes, regles: estObjet(e.regles) ? e.regles : {} });
+  const entete = nouvelEntete(catalogue, String(e.scenario), { graine: e.graine as number, cadence: e.cadence, desFixes: e.desFixes, regles: estObjet(e.regles) ? e.regles : {}, coeur: e.coeur });
   return { entete, gestes: reste.map(lireGeste) };
 }
 

@@ -40,7 +40,7 @@ import { spawnEnemy } from '../monde/spawn';
 import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleOffertePour, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
@@ -111,7 +111,7 @@ export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'co
   const cat = catalogueDu(s);
   const verdict = verdictDeLaForme(s, h, cat);
   if ('refus' in verdict) return verdict;
-  const refus = refusDeLEdition(h, cat);
+  const refus = refusDeLEdition(editionDeLEngagement(h), cat);
   return refus === null ? verdict : { refus };
 }
 
@@ -207,12 +207,14 @@ function editionDeLEngagement(h: HerosEngage): Coeur {
   return 'brouillon' in h ? h.brouillon.procedure : cleDeProgression({});
 }
 
-/** Ce qui refuse l'édition du héros que `h` bâtira (`editionDeLEngagement`) sous le cœur de `cat` (`coeurDeLaPartie`) :
- *  un héros hors de l'édition 5e sous le cœur 5e ; `null` s'il est admis. #6161 */
-export function refusDeLEdition(h: HerosEngage, cat: Catalogue): string | null {
+/** Ce qui refuse un héros de l'édition `edition` (`cleDeProgression`, `editionDeLEngagement`) sous le cœur de `cat`
+ *  (`coeurDeLaPartie`) : une autre édition sous un cœur qui n'offre pas la règle `creation-5e` (`regleOffertePour`) ;
+ *  `null` s'il est admis. #6161 #6167 */
+export function refusDeLEdition(edition: Coeur, cat: Catalogue): string | null {
   const coeur = coeurDeLaPartie(cat);
-  const edition = editionDeLEngagement(h);
-  return coeur === '5e' && edition !== coeur ? t('party.editionHorsCoeur', { edition, coeur }) : null;
+  if (edition === coeur) return null;
+  const creation5e = garanti(entreeDe('reglesOptionnelles', 'creation-5e', cat), 'creation-5e', 'règle optionnelle');
+  return regleOffertePour(creation5e, coeur) ? null : t('party.editionHorsCoeur', { edition, coeur });
 }
 
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à
@@ -331,7 +333,7 @@ export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJug
  *  (`refusDeLEdition`). `null` s'il s'engage. */
 export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): string | null {
   const cat = catalogueDu(s);
-  return refusDeLEntreeDeLEngagement(s, entree) ?? refusDuBrouillon(d, cat) ?? refusDeLEdition({ brouillon: d }, cat);
+  return refusDeLEntreeDeLEngagement(s, entree) ?? refusDuBrouillon(d, cat) ?? refusDeLEdition(d.procedure, cat);
 }
 
 /** Ce que l'engagement de `d` écrit au roster : le héros sous l'id `heroId` (celui du héros édité, ou celui de son

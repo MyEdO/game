@@ -82,8 +82,8 @@ describe('#4227 — identité du navire de campagne en combat', () => {
     expect(mine).toMatchObject({ creatureId: 'cogue', label: 'Le Cormoran', wounds: { current: 12 } });
     expect(foe).toMatchObject({ creatureId: 'cogue', label: findVehicleById('cogue')!.label, wounds: { current: foe.wounds.max } });
     expect(seaMagicContext(banc.getState()).atSea).toBe(true);
-    expect(reparationTemporaireTient(banc.getState, mine)).toBe(true);
-    expect(reparationTemporaireTient(banc.getState, foe)).toBe(false);
+    expect(reparationTemporaireTient(mine, banc.getState().catalogue)).toBe(true);
+    expect(reparationTemporaireTient(foe, banc.getState().catalogue)).toBe(false);
     mine.wounds.current = 9;
     foe.wounds.current = 19;
     finalizeBattle(banc.getState, banc.setState);

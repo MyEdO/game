@@ -4,7 +4,7 @@
  */
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { composer, type Catalogue, type Composition } from './schemas/catalogue/catalogue';
+import { composer, fichierDuDataset, type Catalogue, type CleDeListe, type Composition } from './schemas/catalogue/catalogue';
 import type { LivreDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 
@@ -27,3 +27,22 @@ export function catalogueAvec(ajouts: Omit<LivreDeTest, 'regles'>, composition: 
 
 /** La source d'une entrée de fixture offerte au cœur `coeur` (`offertASonEdition`) : le livre de base de ce cœur. #1816 */
 export const sourceDuCoeur = (coeur: Coeur) => ({ book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 });
+
+/** Une réserve de `characteristics.json` et l'une de ses dépenses (`options`), à leur type de fixture. */
+type ReserveDeTest = NonNullable<LivreDeTest['characteristics.json']>[number];
+type DepenseDeTest = NonNullable<ReserveDeTest['options']>[number];
+
+/** Une dépense de réserve de fixture (`characteristics.options`), sourcée au livre de base du cœur `coeur`. #6166 */
+export const depense = (id: string, coeur: Coeur, champs: Partial<DepenseDeTest> = {}): DepenseDeTest =>
+  ({ id, label: id, desc: 'Dépense de fixture.', source: sourceDuCoeur(coeur), ...champs });
+
+/** Une réserve de fixture (`characteristics.json`) : ses dépenses du LDB, et celles de sa variante 5e quand la suite les déclare. #6166 */
+export const reserve = (id: ReserveDeTest['id'], options: DepenseDeTest[], options5e?: DepenseDeTest[]): ReserveDeTest => ({
+  id, type: 'characteristics', abr: '', label: id, nature: 'compteur', desc: 'Réserve de fixture.', source: sourceDuCoeur('4e'),
+  options, ...(options5e ? { variants: [{ when: { coeur: '5e' }, options: options5e }] } : {}),
+});
+
+/** Le document du dataset `cle` de `bibliotheque`, où chaque entrée de `fixtures` remplace celle de même id. #6166 */
+export const remplacerLesEntrees = (bibliotheque: Readonly<Record<string, unknown>>, cle: CleDeListe, fixtures: readonly { id: string }[]) => ({
+  [fichierDuDataset(cle)]: (bibliotheque[fichierDuDataset(cle)] as readonly { id: string }[]).map((e) => fixtures.find((f) => f.id === e.id) ?? e),
+});

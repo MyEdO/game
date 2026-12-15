@@ -5,9 +5,10 @@ import { structureCombatant } from '../engine/structures';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /**
- * Catalogue AA « Tableau des Structures Courantes » (AA 10 l.26-92, VERBATIM) — 19 entrées ajoutées
- * au catalogue `structures.json` (5 colonnes ENC / Limite d'Encombrement / Endurance / Blessures /
- * Pénalité de Couvert, DISTINCT du profil ADE II 8 à 2 colonnes BE/B). `BE` se dérive de
+ * Catalogue AA « Tableau des Structures Courantes » (AA 10 l.26-92, VERBATIM) — les 11 lignes « Structures »
+ * (AA 10 l.40-51) au catalogue `structures.json` (5 colonnes ENC / Limite d'Encombrement / Endurance / Blessures /
+ * Pénalité de Couvert, DISTINCT du profil ADE II 8 à 2 colonnes BE/B) ; ses lignes « Véhicules » et « Navires
+ * fluviaux » (AA 10 l.30-39) sont des entrées de `vehicles.json`, qui citent AA en `alsoIn`. `BE` se dérive de
  * l'Endurance BRUTE de la table par troncature à la dizaine (convention Bonus = dizaines).
  * « Mur de pierre » (AA 10 l.47) coexiste avec « mur-en-pierre » (ADE II, BE 12/B 40, Impénétrable) :
  * collision de livres à valeurs DIVERGENTES, résolue par coexistence sourcée (#450), pas par tranchage.
@@ -30,22 +31,6 @@ describe('Structures AA (AA 10 l.26-92)', () => {
     expect(s.couvertPenalty).toBe('tresDifficile');
   });
 
-  it('Charrette : ENC 10, Limite 30, Endurance 25 → BE 2, Blessures 10, Couvert Intermédiaire', () => {
-    const s = findStructureById('charrette')!;
-    expect(s.enc).toBe(10);
-    expect(s.encLimit).toBe(30);
-    expect(s.char).toEqual({ BE: 2, B: 10 });
-    expect(s.couvertPenalty).toBe('intermediaire');
-  });
-
-  it("Bateau de patrouille : ENC 130, Limite 50, Endurance 60 → BE 6, Blessures 120, Couvert Difficile", () => {
-    const s = findStructureById('bateau-de-patrouille')!;
-    expect(s.enc).toBe(130);
-    expect(s.encLimit).toBe(50);
-    expect(s.char).toEqual({ BE: 6, B: 120 });
-    expect(s.couvertPenalty).toBe('difficile');
-  });
-
   it('Herse et Solide porte en bois : aucune Pénalité de Couvert (N/A dans la table)', () => {
     expect(findStructureById('herse')!.couvertPenalty).toBeUndefined();
     expect(findStructureById('solide-porte-en-bois')!.couvertPenalty).toBeUndefined();
@@ -65,12 +50,11 @@ describe('Structures AA (AA 10 l.26-92)', () => {
   });
 
   it("Solide porte en bois : SEULE nouvelle entrée AA de kind 'porte' (Bélier applicable)", () => {
-    const ids = ['charrette', 'chariot-leger', 'chariot-moyen', 'chariot-lourd', 'diligence',
-      'barge-moyenne', 'bateau-de-patrouille', 'chaloupe', 'cloture-en-clayonnage', 'herse',
+    const ids = ['cloture-en-clayonnage', 'herse',
       'mantelet-de-bois', 'mur-a-ossature-en-bois', 'mur-de-chateau', 'mur-de-forteresse-naine',
       'mur-de-pierre-aa', 'mur-en-pierres-seches', 'palissade-de-pieux', 'solide-porte-en-bois',
       'terrassement'];
-    expect(ids).toHaveLength(19);
+    expect(ids).toHaveLength(11);
     for (const id of ids) {
       const s = findStructureById(id);
       expect(s, `${id} manquant`).toBeTruthy();

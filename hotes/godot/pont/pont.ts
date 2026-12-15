@@ -20,6 +20,7 @@
  */
 import {
   CLIC_DU_CHAMP,
+  coeurDeLaPartie,
   estUnPointDeReprise,
   nommerLesRetraits,
   pointDeRepriseAGarder,
@@ -863,9 +864,10 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   abonner: partie.abonner,
   relever: () => verser(partie.relever()),
   recevoir: (instantane) => {
-    const { rules = {} } = unpackHouseRules(instantane);
-    const { composition } = partie.etat().catalogue;
-    if (!memesRegles(rules, composition.regles)) partie.recomposer(composerLeJeu({ ...composition, regles: rules }));
+    const { rules = {}, coeur } = unpackHouseRules(instantane);
+    const { catalogue } = partie.etat();
+    const { composition } = catalogue;
+    if (!memesRegles(rules, composition.regles) || coeur !== coeurDeLaPartie(catalogue)) partie.recomposer(composerLeJeu({ ...composition, regles: rules, coeur }));
     const { neuve, autreScene, ...resultat } = partie.recevoir(instantane);
     return { ...verser(resultat), neuve, autreScene };
   },
@@ -1042,19 +1044,18 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /** Le catalogue que le pont sert : celui de la partie qu'il tient, sinon celui de l'hôte sous la composition du contenu
    *  et les règles du joueur. */
   const catalogueDuPont = (): Catalogue => (ouverte ?? jonction)?.partie.etat().catalogue ?? composerLeJeu({ ...contenu.composition, regles });
-  /** Remet le catalogue de l'hôte sous la composition du contenu et les règles du joueur aux sessions de l'éditeur et du
-   *  Compendium. */
+  /** Remet le catalogue que le pont sert (`catalogueDuPont`) aux sessions de l'éditeur et du Compendium. */
   const remettreLesSessions = (): void => {
-    const cat = composerLeJeu({ ...contenu.composition, regles });
+    const cat = catalogueDuPont();
     if (codex) codex = { ...codex, catalogue: cat };
     if (edition) edition = { ...edition, session: { ...edition.session, catalogue: cat } };
   };
-  /** Remet le catalogue de l'hôte aux sessions (`remettreLesSessions`) et le recompose dans la partie tenue, sous sa
-   *  composition, après qu'une écriture du Compendium a remplacé la bibliothèque de l'hôte. */
+  /** Recompose le catalogue de la partie tenue sous sa composition, puis remet le catalogue du pont aux sessions
+   *  (`remettreLesSessions`), après qu'une écriture du Compendium a remplacé la bibliothèque de l'hôte. */
   const remettre = (): void => {
-    remettreLesSessions();
     const tenue = (ouverte ?? jonction)?.partie;
     tenue?.recomposer(composerLeJeu(tenue.etat().catalogue.composition));
+    remettreLesSessions();
   };
   /** Ce qui construit le lancement de la dernière scène mise à l'essai par l'éditeur, que `demarrer { essai }` ouvre. */
   let essai: Parameters<typeof ouvrirLeLancement>[2] | null = null;
@@ -1353,18 +1354,20 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       return suite((ouverte = tenir(o)));
     },
     /**
-     * `{ graine? }` : la graine des dés (entier ; sans elle, tirée de l'entropie de l'hôte, `graineDEntropie`)
+     * `{ graine?, coeur? }` : la graine des dés (entier ; sans elle, tirée de l'entropie de l'hôte, `graineDEntropie`) ;
+     * le cœur de règles de la partie (`'4e'` ou `'5e'`, `coeurSchema` ; sans lui, celui du jeu)
      *
      * @returns une `Suite` : la partie ouverte au groupe, sans scène ni lancement. Son groupe se
      * compose par les verbes du noyau que portent les zones `groupe.pretires` et `groupe.heros` (`jouer`), par le
      * roster du jeu (`roster`) et par la création d'un héros (`creation`) ; `lancer` la lance. Elle s'ouvre aux
-     * règles maison, à la cadence et aux dés fixés en vigueur (`reglages`). Refusé quand une partie est ouverte.
+     * règles maison, à la cadence et aux dés fixés en vigueur (`reglages`), sous le cœur demandé. Refusé quand une partie
+     * est ouverte ; refusé (`validation`) sur un cœur que `coeurSchema` refuse.
      */
     ouvrir(json) {
-      const e = entreeDe('ouvrir', json, ['graine']);
+      const e = entreeDe('ouvrir', json, ['graine', 'coeur']);
       sansPartie('ouvrir');
       reposerLesReglages();
-      const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles);
+      const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles, e.coeur);
       return suite((ouverte = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton))));
     },
     /**
@@ -2164,7 +2167,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const gardes = e.calques === undefined ? undefined : calquesGardes(e.calques as string);
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const servis = { gardes, manifeste, entreesDeFiche: entreesServies, tester: true };
-        const catalogue = composerLeJeu({ ...contenu.composition, regles });
+        const catalogue = catalogueDuPont();
         session = e.projet === undefined ? ouvrirLEdition(paquetDuJeu(campagne!), { ...servis, duDepot: false }, catalogue) : ouvrirLEdition(projetServi(campagne!.id, e.projet, catalogue), { ...servis, duDepot: true }, catalogue);
       } else {
         valider(edition !== null, 'editer : aucune carte ouverte, editer { ouvrir } d’abord');
@@ -2237,7 +2240,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         valider(cible === undefined || (typeof cible.categorie === 'string' && typeof cible.id === 'string' && (cible.instance === undefined || typeof cible.instance === 'string')), 'compendium : categorie et id, l’entrée où il s’ouvre, instance son libellé montré');
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const paquets = campagnes.map((c) => ({ fichier: c.fichier, projet: paquetDisqueDuJeu(c) }));
-        codex = compendiumOuvert(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, composerLeJeu({ ...contenu.composition, regles }));
+        codex = compendiumOuvert(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, catalogueDuPont());
       } else {
         valider(codex !== null, 'compendium : aucun Compendium ouvert, compendium { ouvrir } d’abord');
         const s = codex!;

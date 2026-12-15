@@ -7,7 +7,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { MELEE, reluDans } from './combatDeTest.testkit';
+import { MELEE, donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, DUEL_4E, catalogueDuDuel, BATTEMENT, DESARMER } from './elanDuDuel.testkit';
 import { advanceTurn, applyAttackResult, finalizeBattle, maybeOpenDefense } from './combatFlow';
@@ -70,8 +70,6 @@ describe('La touche sans Dégâts au cœur 5e', () => {
   });
   const frapper = (a: Combatant, d: Combatant, res: AttackResult): void => { applyAttackResult(banc.getState, banc.setState, vif(a), vif(d), MELEE, res); };
   const battu = (c: Combatant): boolean => !!effetActif(vif(c), EFFET_BATTU);
-  /** Le Turn de `c` devient le Turn courant. */
-  const auTourDe = (c: Combatant): void => { banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(c.id) } }); };
   /** Un allié A, sans bouclier, adjacent au premier héros, ajouté au duel. */
   const allieAdjacent = (): Combatant => herosDeLElan('A');
   const placerLAllie = (H: Combatant, A: Combatant): void => {
@@ -159,11 +157,11 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       frapper(H, E, coup(true));
       const effet = () => effetActif(vif(E), EFFET_BATTU);
       expect([effet()?.duration, effet()?.source], 'posé, nommé par le Talent').toEqual([{ scale: 'tours', par: H.id, left: fins }, { kind: 'talent', id: BATTEMENT }]);
-      auTourDe(E);
+      donnerUnTourNeuf(banc, E.id);
       advanceTurn(banc.getState, banc.setState);
       expect(effet()?.duration, 'la fin du Turn de E ne compte pas').toEqual({ scale: 'tours', par: H.id, left: fins });
       for (let n = fins - 1; n >= 0; n--) {
-        auTourDe(H);
+        donnerUnTourNeuf(banc, H.id);
         advanceTurn(banc.getState, banc.setState);
         expect(effet()?.duration, `après une fin de Turn de H, reste ${n}`).toEqual(n === 0 ? undefined : { scale: 'tours', par: H.id, left: n });
       }
@@ -176,9 +174,9 @@ describe('La touche sans Dégâts au cœur 5e', () => {
         banc.setState({ battle: { ...banc.getState().battle!, order, baseOrder: order } });
       }
       apprendre(vif(H), BATTEMENT);
-      auTourDe(H);
+      donnerUnTourNeuf(banc, H.id);
       banc.getState().basculerLeModeDeTouche('battement');
-      auTourDe(E);
+      donnerUnTourNeuf(banc, E.id);
       frapper(H, E, coup(true));
       expect(battu(E), 'prémisse : E battu jusqu’à la fin du prochain Turn de H').toBe(true);
       vif(H).outOfRencontre = true;
@@ -650,7 +648,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
     }
     /** Les actions de mode de touche que la barre ouvre à E à son Turn. */
     const modesOfferts = (E: Combatant): string[] => {
-      auTourDe(E);
+      donnerUnTourNeuf(banc, E.id);
       return offres(E).flatMap((o) => (o.gate.ok && o.def.modeDeTouche ? [o.def.modeDeTouche] : [])).sort();
     };
 

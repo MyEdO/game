@@ -81,6 +81,15 @@
     "verrou": "raison-sans-objet.hors-store.test.ts, journal.test.ts"
   },
   {
+    "id": "etenduAuJournal",
+    "type": "primitives.manifest",
+    "label": "extendedTestStep/EtenduAcheveParUnFait/redigerLEntree",
+    "fichier": "src/engine/journal.ts",
+    "concept": "le cumul d'un Test étendu (LDB 12 l.174 ; CRB 076 l.111-113) : le pas commun `extendedTestStep` (`src/engine/tests.ts`), le progrès de chaque flux (`src/noyau/progresEtendu.ts`), l'entrée `etendu` du journal (`test`, `porteur` et `objet` figés par `nomDe`, `cumul` après le Round, `cible`, `echoue` à la rupture ; l'atteint se lit `cumul >= cible`), rédigée par le seul `texteDeLEtendu` (`src/hote/journal.ts`) ; un test dont un fait dit l'achèvement (`EtenduAcheveParUnFait`) ne le redit pas",
+    "perimetre": "recharge, Peur, passe de chirurgie et de rééducation, Focalisation, dissipation",
+    "verrou": "src/noyau/etendu-au-journal.hors-store.test.ts"
+  },
+  {
     "id": "campDuJet",
     "type": "primitives.manifest",
     "label": "campDuJet",
@@ -247,7 +256,7 @@
     "type": "primitives.manifest",
     "label": "poserLEtat/retirerLEtat/purgerLesEtats/projeterLesEtats",
     "fichier": "src/engine/conditions.ts",
-    "concept": "portes du champ `conditions` d'un porteur (#6842) : `poserLEtat` pose un État et rend son fait (sa durée comprise, `ModalitesDePose`), puis le fait `avantage` de l'élan que la pose fait perdre (`perdreLElan`, sauf perte déléguée au Talent qui lit `elanEnJeu`), puis ses suites ; l'auteur d'un État à auteur est exigé par le type (`EtatSansAuteur`) ; `retirerLEtat` retire `n` pions ou `'tous'` et rend son fait, `tous` lu au résultat, puis les suites de sortie ; `purgerLesEtats` retire, chacun tout entier, les États qu'un prédicat désigne ; `projeterLesEtats` recopie des États dont la variation est déjà dite (patron `reposerLesEffetsActifs`) ; la réconciliation des pions portés (`syncDerivedConditions`) passe par le même cœur ; le champ est fermé (`readonly`, `engine/types.ts`) : ses seules écritures passent par l'accès `inscriptible` de `conditions.ts` (patron `Inscriptible` d'`elan.ts`), refusés au type l'assignation, `push`/`splice` et la mutation d'un champ d'instance ; non murés : la reconstruction par décomposition et `Object.assign`",
+    "concept": "portes du champ `conditions` d'un porteur (#6842) : `poserLEtat` pose un État et rend son fait (sa durée comprise, `ModalitesDePose`), puis le fait `avantage` de l'élan que la pose fait perdre (`perdreLElan`, sauf perte déléguée au Talent qui lit `elanEnJeu`), puis ses suites ; l'auteur d'un État à auteur est exigé par le type (`EtatSansAuteur`) ; `retirerLEtat` retire `n` pions ou `'tous'`, natifs libres ou verrou compris, et rend son fait, `tous` lu au résultat, puis les suites de sortie ; `purgerLesEtats` retire, chacun tout entier, les États qu'un prédicat désigne ; `projeterLesEtats` recopie des États dont la variation est déjà dite (patron `reposerLesEffetsActifs`) ; la réconciliation des pions portés (`syncDerivedConditions`) passe par le même cœur ; le champ est fermé (`readonly`, `engine/types.ts`) : ses seules écritures passent par l'accès `inscriptible` de `conditions.ts` (patron `Inscriptible` d'`elan.ts`), refusés au type l'assignation, `push`/`splice` et la mutation d'un champ d'instance ; non murés : la reconstruction par décomposition et `Object.assign`",
     "perimetre": "toute pose, tout retrait et toute purge d'État du moteur et du noyau ; le recueil requis de `removeActiveEffects`, `echoirLesEffets` et `dissipateSpell`",
     "verrou": "poser-et-retirer-un-etat.test.ts (engine) ; conditions-champ-ferme.test.ts (engine) ; etats-de-rencontre-dits.hors-store.test.ts ; sortie-d-etat.hors-store.test.ts"
   },
@@ -353,7 +362,7 @@
   {
     "id": "shipDamage",
     "type": "primitives.manifest",
-    "label": "damageHull/healHull/damageVesselHull/healVesselHull/damageCampaignVessel",
+    "label": "damageHull/healHull/damageVesselHull/healVesselHull",
     "fichier": "src/noyau/monde/shipDamage.ts",
     "concept": "dégâts/soin de coque, source unique de state.vessel.wounds",
     "perimetre": "voyage fluvial/maritime + combat naval",

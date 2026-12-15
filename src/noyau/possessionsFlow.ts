@@ -15,7 +15,7 @@ import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
 import { dotationsDuHeros, resolveTrappingChoices } from '../engine/trappingChoices';
 import type { Get, Set } from './flowTypes';
-import { coquesAQuai, nomDuNavire } from './carriers';
+import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/ops';
 import { entreeDeDonnee, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
@@ -23,7 +23,7 @@ import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { actorIn, ecrireActeur, rencontreEngagee } from './monde/combatants';
 import { cocherLaDotation } from '../engine/casesDeCarriere';
-import type { Jeu } from './etat';
+import type { CampaignVessel, Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
 import { t } from '../i18n';
 import { makeRNG, hashSeed } from '../engine/dice';
@@ -279,17 +279,20 @@ export function detruireLaPossession(get: Get, set: Set, uid: string, source: So
   return [entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: uid, nom } }, -1), source)];
 }
 
-/** Le navire de campagne `vessel` perdu : levé de l'état, et le navire possédé qui le porte (même fiche de véhicule), avec
- *  ce qu'il embarque, détruits (`detruireLaPossession`, sous `source`) ; rend ce navire possédé, `undefined` sans lui, et les
- *  faits de ces pertes. MDG 13 l.674 ; Lustria 87 l.35 */
+/** Le navire de campagne `vessel` perdu : chaque lot de sa cale dit perdu sur sa coque, puis levé de l'état, et la
+ *  Possession navire qui est ce navire (même `uid`), avec ce qu'elle embarque, détruites (`detruireLaPossession`), tous
+ *  sous `source` ; rend cette Possession, `undefined` sans elle, et les faits de ces pertes. MDG 13 l.674 ; Lustria 87 l.35 ;
+ *  I-L4.1, I-L4.3 (#6869) */
 export function perdreLeNavireDeCampagne(
-  get: Get, set: Set, vessel: { vehicleId: string }, source: SourceDuFait | undefined,
+  get: Get, set: Set, vessel: CampaignVessel, source: SourceDuFait | undefined,
 ): { sombre: Possession | undefined; applique: Applique } {
-  const sombre = get().possessions.find((p) => p.nature === 'navire' && p.vehicleId === vessel.vehicleId && !p.destroyed);
+  const cale = vessel.cargo ?? [];
+  const cargaison = faitsDeCargaison(get(), vessel.uid, cale.filter((l) => l.enc > 0).map((l) => ({ cargoId: l.cargoId, enc: -l.enc })), 0, source);
+  const sombre = get().possessions.find((p) => p.nature === 'navire' && p.uid === vessel.uid && !p.destroyed);
   const coule = (p: Possession) => p.uid === sombre?.uid || (p.location.kind === 'embarquee' && p.location.hostUid === sombre?.uid);
   set({ vessel: null });
   const perdues = sombre ? get().possessions.filter((p) => !p.destroyed && coule(p)) : [];
-  return { sombre, applique: perdues.flatMap((p) => detruireLaPossession(get, set, p.uid, source)) };
+  return { sombre, applique: [...cargaison, ...perdues.flatMap((p) => detruireLaPossession(get, set, p.uid, source))] };
 }
 
 /** Ajoute un trait appris (`learnedTraits`, nature `bete` uniquement — LDB 23 → LDB 85, dresse-*). */

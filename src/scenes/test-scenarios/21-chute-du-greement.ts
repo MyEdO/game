@@ -58,10 +58,10 @@ function construireScene(cat: Catalogue): Scene {
     upgrades: [{ id: 'nid-de-pie' }],
   };
 
-  /** La coque ADVERSE — même déclaration que celle des héros, sans équipage posté. */
+  /** La coque ADVERSE et son équipage. MDG 15 l.171 ; MDG 14 l.128. Valeur d'adaptation : deux pirates à bord. */
   const coguePirate: SceneEntity = {
     id: 'cogue-pirate', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 16, y: 6 }, facing: 'O',
-    label: 'La cogue pirate',
+    label: 'La cogue pirate', crewIds: ['pirate-1', 'pirate-2'],
   };
 
   const scene = buildScene({
@@ -80,6 +80,8 @@ function construireScene(cat: Catalogue): Scene {
       cogueDEssai,
       // La coque adverse ouvre la rencontre. Le Critique se joue dans le combat naval, comme dans « Duel naval ».
       coguePirate,
+      { id: 'pirate-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 16, y: 5 }, label: 'Pirate' },
+      { id: 'pirate-2', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 16, y: 7 }, label: 'Pirate' },
     ],
     encounters: [
       {
@@ -88,6 +90,8 @@ function construireScene(cat: Catalogue): Scene {
         members: [
           { entityId: { id: 'cogue-test' }, side: 'allie' },
           { entityId: { id: 'cogue-pirate' }, side: 'ennemi' },
+          { entityId: { id: 'pirate-1' }, side: 'ennemi' },
+          { entityId: { id: 'pirate-2' }, side: 'ennemi' },
         ],
       },
     ],

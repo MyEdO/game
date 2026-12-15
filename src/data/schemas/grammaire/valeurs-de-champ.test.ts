@@ -171,6 +171,9 @@ const NOMMES = [
   'main|bras',
   'pied|jambe',
   'appuis|appuisIndispensables|priseDouble|parole|menace|attrait',
+  'apresLeSommeil|finDuJour',
+  // `regles.penaliteDEchec` : ce qu'inflige un Test de privation échoué (LDB 18 l.329-342 ; CRB 037 l.57-67).
+  'caracteristiques|desavantage',
   'vue|ouie|odorat',
   'toute|khorne|nurgle|slaanesh|tzeentch',
   'vue|ouie',
@@ -197,6 +200,10 @@ const NOMMES = [
   // `armeAdverseSchema` (#6026) : ce qui touche le porteur, lu par la Condition `armeAdverse`.
   'corps|metal|leather|chaos|peau',
   'fortune|fate',
+  // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`.
+  'fortune|fate|determination|perteDeResilience',
+  // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
+  'hit|immediate|slow|avantLesDegats',
   'floor|ceil',
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',
@@ -253,6 +260,8 @@ const NOMMES = [
   'requis|pourAvancee',
   // `classeDeCarriere.depuis` : la Classe de l'une des carrières du porteur, passées comprises (AA 12 l.5).
   'toujours',
+  // `regles.augmentationExigee` : quand l'aidant d'un Soutien doit posséder une Augmentation (LDB 12 l.195 ; CRB 024 l.146).
+  'toujours|competenceAvancee',
   'intermediaire|complexe|difficile|tresDifficile',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.

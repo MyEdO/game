@@ -124,7 +124,7 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), worldMap: mer, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60, lastUpkeepDay: 0, suspendedCascades: [],
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-      vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     } as never);
     const t0 = armeLEcheance();
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
@@ -140,7 +140,7 @@ describe('l’équipage collectif avance avec l’horloge (#4243)', () => {
   function navire(equipage: CampaignVessel['porteurDeLEquipage'], escale?: string): void {
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), scene: emptyScene('scene-test', 10, 10), gameTime: campaignStart(),
-      vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, porteurDeLEquipage: equipage, ...(escale ? { escale: lieuDeTest(escale) } : {}) },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, porteurDeLEquipage: equipage, ...(escale ? { escale: lieuDeTest(escale) } : {}) },
     });
   }
 
