@@ -9,7 +9,6 @@ import { JEU_DU_ROGUELITE, libelleDEspece, offreDAchat, progression, type CibleD
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { byId, fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
 import { ouvrirLeBancDesAchats } from '../../recette/noyau.testkit';
-import { ditParLAppel } from '../../../../src/noyau/banc.testkit';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
 /** La partie et sa recrue 5e, `xp` PX à dépenser. */
@@ -76,7 +75,8 @@ export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchat
         if (!offre) throw new Error(`Achat absent de la vue : ${JSON.stringify(achat)}`);
         const avant = heros().xp ?? 0;
         const { verbe, args } = offre.geste;
-        const { refus } = ditParLAppel(partie, partie.envoyer({ type: verbe, args } as unknown as Intention));
+        partie.envoyer({ type: verbe, args } as unknown as Intention);
+        const refus = partie.etat().refus?.texte ?? null;
         if (avant === (heros().xp ?? 0)) {
           if (refus === null) throw new Error(`Achat sans débit ni refus : ${JSON.stringify(achat)}`);
           if (depart !== avant) couts.push(depart - avant);
